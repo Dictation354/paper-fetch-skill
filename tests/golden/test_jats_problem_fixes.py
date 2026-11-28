@@ -3,12 +3,11 @@
 from types import SimpleNamespace
 
 import pytest
-from bs4 import BeautifulSoup
 
 from paper_fetch.models.markdown import iter_markdown_images
 from tests.golden_criteria import golden_criteria_sample_for_doi, source_selections
 from tests.paths import REPO_ROOT
-from tests.support.canonical_content import source_prose_blocks
+from tests.support.canonical_content import source_prose_blocks, source_xml_soup
 from tests.support.object_content import assert_object_position
 from tests.support.test_evidence import evidence_cache
 from tests.support.verified_source_inputs import (
@@ -34,7 +33,7 @@ def _source(doi, provider):
     raw = (REPO_ROOT / row["source"]).read_bytes()
     identity = inspect_original(raw, provider, doi, row["source_url"])
     assert identity and identity["identity"] == "matched"
-    return BeautifulSoup(raw, "xml"), build_verified_source_article(
+    return source_xml_soup(raw), build_verified_source_article(
         {**row, "identity": identity}
     )
 
@@ -180,7 +179,7 @@ def test_registered_plos_declarations_and_roles_are_owned_by_their_source_author
         assets = sample["assets"]
         if sample["publisher"] != "plos" or "original.xml" not in assets:
             continue
-        soup = BeautifulSoup((REPO_ROOT / assets["original.xml"]).read_bytes(), "xml")
+        soup = source_xml_soup((REPO_ROOT / assets["original.xml"]).read_bytes())
         markdown = (REPO_ROOT / assets["extracted.md"]).read_text()
         meta = soup.find("article-meta")
         if not meta:
@@ -229,7 +228,7 @@ def test_copernicus_dates_follow_the_source_calendar_fields():
         assets = sample["assets"]
         if sample["publisher"] != "copernicus" or sample.get("route_kind") != "xml":
             continue
-        soup = BeautifulSoup((REPO_ROOT / assets["original.xml"]).read_bytes(), "xml")
+        soup = source_xml_soup((REPO_ROOT / assets["original.xml"]).read_bytes())
         markdown = (REPO_ROOT / assets["extracted.md"]).read_text()
         dates = json.loads(
             next(

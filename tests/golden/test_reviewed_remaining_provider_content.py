@@ -23,7 +23,11 @@ from tests.golden_criteria import (
     golden_criteria_manifest,
     golden_criteria_sample_for_doi,
 )
-from tests.support.canonical_content import comparable_cell, source_reference_text
+from tests.support.canonical_content import (
+    comparable_cell,
+    source_reference_text,
+    source_soup,
+)
 from tests.support.replay import build_article_from_fixture
 from tests.support.reviewed_html_publisher_content import _table_cell
 from tests.support.reviewed_publisher_content import _words
@@ -45,10 +49,7 @@ pytestmark = pytest.mark.filterwarnings(
 def _review(doi):
     sample = golden_criteria_sample_for_doi(doi)
     fixture = GoldenCorpusFixture(sample["sample_id"], sample)
-    soup = BeautifulSoup(
-        fixture.raw_path.read_text(encoding="utf-8"),
-        "xml" if fixture.raw_path.suffix == ".xml" else "lxml",
-    )
+    soup = source_soup(fixture)
     article = build_article_from_fixture(fixture)
     markdown = article.to_ai_markdown(
         include_refs="all", asset_profile="all", max_tokens="full_text"

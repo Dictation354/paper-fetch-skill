@@ -8,7 +8,6 @@ from xml.etree import ElementTree as ET
 
 import pymupdf
 import pytest
-from bs4 import BeautifulSoup
 
 from paper_fetch.models.markdown import iter_markdown_images
 from tests.golden_criteria import golden_criteria_asset
@@ -18,7 +17,7 @@ from tests.support.asset_evidence_replay import (
     replay_completed_signed_paper,
     replay_plos_captured_inline_formulas,
 )
-from tests.support.canonical_content import source_prose_blocks
+from tests.support.canonical_content import source_prose_blocks, source_xml_soup
 from tests.support.object_content import assert_object_position
 
 ARXIV_BODY_COUNTS = {
@@ -141,7 +140,7 @@ def test_p19_real_inline_formula_pixels_assemble_with_full_source_asset_denomina
         if "pbio" in doi
         else "original.xml"
     )
-    soup = BeautifulSoup(golden_criteria_asset(doi, source_file).read_bytes(), "xml")
+    soup = source_xml_soup(golden_criteria_asset(doi, source_file).read_bytes())
     runs = [
         run
         for _, group in source_prose_blocks(
