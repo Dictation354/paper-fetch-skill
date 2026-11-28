@@ -11,6 +11,7 @@ from bs4 import BeautifulSoup
 from paper_fetch.providers import _elsevier_html
 from paper_fetch.publisher_identity import extract_doi, normalize_doi
 from tests.golden_criteria import golden_criteria_asset, iter_manifest_samples
+from tests.support.canonical_content import source_xml_soup
 from tests.support.elsevier_structure import assert_numbering_and_list_structure
 from tests.support.reviewed_publisher_content import _words
 
@@ -29,7 +30,7 @@ def article(request):
     provenance = json.loads(path.with_name("provenance.json").read_text())
     assert hashlib.sha256(path.read_bytes()).hexdigest() == provenance["sha256"]
     source = BeautifulSoup(html, "lxml")
-    xml = BeautifulSoup(golden_criteria_asset(doi, "original.xml").read_bytes(), "xml")
+    xml = source_xml_soup(golden_criteria_asset(doi, "original.xml").read_bytes())
     md, extraction = _elsevier_html.extract_markdown(
         html, provenance["final_url"], metadata={"doi": doi}
     )

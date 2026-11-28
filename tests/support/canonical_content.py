@@ -12,6 +12,7 @@ from copy import deepcopy
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from bs4 import BeautifulSoup, Tag
+from bs4.builder import LXMLTreeBuilderForXML
 from markdown_it import MarkdownIt
 
 from tests.support.scientific_content import preserve_dom_scripts
@@ -81,9 +82,32 @@ def source_soup(fixture):
     return _source_soup(fixture.raw_path)
 
 
+class _SourceXMLBuilder(LXMLTreeBuilderForXML):
+    """Retain namespace prefixes in the reviewed source object hashes."""
+
+    def __init__(self):
+        super().__init__()
+        self._pending_namespaces = {}
+
+    def start_ns(self, prefix, uri):
+        self._pending_namespaces[prefix] = uri
+
+    def start(self, tag, attrib, nsmap=None):
+        # lxml 6.2 reports namespace declarations separately from start events.
+        namespaces = nsmap or self._pending_namespaces
+        self._pending_namespaces = {}
+        super().start(tag, attrib, namespaces)
+
+
+def source_xml_soup(markup):
+    return BeautifulSoup(markup, builder=_SourceXMLBuilder())
+
+
 @evidence_cache
 def _source_soup(path):
-    return BeautifulSoup(path.read_text(), "xml" if path.suffix == ".xml" else "lxml")
+    if path.suffix == ".xml":
+        return source_xml_soup(path.read_text())
+    return BeautifulSoup(path.read_text(), "lxml")
 
 
 def source_authors(fixture, soup):
