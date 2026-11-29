@@ -14,6 +14,7 @@ from typing import Any
 
 from ..extraction.html import decode_html
 from ..extraction.html.assets.figures import figure_download_candidates
+from ..extraction.html.assets.state import AssetFetchResponse
 from ..extraction.html.signals import detect_html_block, summarize_visible_html
 from ..http.headers import header_value
 from ..models import AssetProfile
@@ -40,6 +41,7 @@ from .browser_workflow.fetchers import (
 from .browser_workflow.fetchers.context import (
     _browser_response_headers,
     _browser_response_status,
+    runtime_article_page_session,
 )
 from .browser_workflow.fetchers.image import (
     _ImageFetchBudget,
@@ -76,6 +78,8 @@ class _IeeePreviewWarmImageFetcher:
         self,
         fetcher: _MemoizedImageDocumentFetcher,
         shared_page_session: _SharedBrowserPageSession | None = None,
+        article_session: _SharedBrowserPageSession | None = None,
+        article_url: str = "",
     ) -> None:
         self._fetcher = fetcher
         self.browser_backend = fetcher.browser_backend
@@ -83,6 +87,9 @@ class _IeeePreviewWarmImageFetcher:
         self._warm_lock = threading.Lock()
         self._preview_warm_attempted = False
         self._shared_page_session = shared_page_session
+        self._article_session = article_session
+        self._article_url = article_url
+        self._asset_timings: dict[str, dict[str, float]] = {}
         self._article_failures: dict[str, dict[str, Any]] = {}
         self._article_link_index: dict[str, Mapping[str, Any]] | None = None
         self._article_index_page: Any = None
@@ -91,12 +98,21 @@ class _IeeePreviewWarmImageFetcher:
 
     def __call__(
         self, image_url: str, asset: Mapping[str, Any]
-    ) -> dict[str, Any] | None:
+    ) -> Mapping[str, Any] | None:
         normalized_url = normalize_text(image_url)
         preview_url = normalize_text(
             str(asset.get("preview_url") or asset.get("url") or "")
         )
         with self._warm_lock:
+            original = bool(normalized_url and normalized_url != preview_url)
+            timings = self._asset_timings[normalized_url] = {}
+            ready_session = self._ready_article_session()
+            if original and ready_session is not None:
+                original_payload = self._fetch_article_original(
+                    normalized_url, ready_session, timings
+                )
+                if original_payload is not None:
+                    return original_payload
             if (
                 not self._preview_warm_attempted
                 and preview_url
@@ -104,12 +120,42 @@ class _IeeePreviewWarmImageFetcher:
                 and preview_url != normalized_url
             ):
                 self._preview_warm_attempted = True
+                started = time.monotonic()
                 self._fetcher(preview_url, asset)
-            if normalized_url and normalized_url != preview_url:
-                payload = self._fetch_article_original(normalized_url)
-                if payload is not None:
-                    return payload
-            return self._fetcher(normalized_url or image_url, asset)
+                timings["preview_warmup"] = time.monotonic() - started
+            if original and ready_session is None:
+                original_payload = self._fetch_article_original(
+                    normalized_url, self._shared_page_session, timings
+                )
+                if original_payload is not None:
+                    return original_payload
+            payload = self._fetcher(normalized_url or image_url, asset)
+            if payload is not None and timings:
+                response = AssetFetchResponse.from_mapping(payload).copy()
+                return self._with_article_timings(response, timings)
+            return payload
+
+    @staticmethod
+    def _with_article_timings(
+        response: AssetFetchResponse, timings: Mapping[str, float]
+    ) -> AssetFetchResponse:
+        attempts = response.recovery_attempts
+        if not attempts or attempts[-1].get("stage") != "browser":
+            attempts.append({"stage": "browser"})
+        attempts[-1]["article_image_timings_seconds"] = dict(timings)
+        return response
+
+    def _ready_article_session(self):
+        if self._article_session is not None and self._article_session.accepted_at(
+            self._article_url
+        ):
+            return self._article_session
+        session = self._shared_page_session
+        if session is not None and session.page is not None:
+            url = str(session.page.url)
+            if session.seed_is_ready(url) and session.is_at(url):
+                return session
+        return None
 
     def _invalidate_article_index(self, frame: Any = None) -> None:
         if frame is None or frame == self._article_index_page.main_frame:
@@ -148,14 +194,20 @@ class _IeeePreviewWarmImageFetcher:
                     self._article_link_index.setdefault(str(entry["url"]), entry)
         return self._article_link_index.get(image_url)
 
-    def _fetch_article_original(self, image_url: str) -> dict[str, Any] | None:
-        session = self._shared_page_session
+    def _fetch_article_original(
+        self,
+        image_url: str,
+        session: _SharedBrowserPageSession | None,
+        timings: dict[str, float],
+    ) -> AssetFetchResponse | None:
         if session is None or session.page is None or session.context is None:
             return None
         page = session.page
         budget = _ImageFetchBudget(10.0)
         popup = None
         figure = False
+        click_started = None
+        bytes_started = None
         try:
             # Match the actual original URL, including table links without a
             # data-fig-id. An asset label alone cannot establish this identity.
@@ -169,6 +221,7 @@ class _IeeePreviewWarmImageFetcher:
                 return None
             figure = bool(entry.get("figure"))
             link = page.locator(f"#article a[href={json.dumps(entry['href'])}]").first
+            click_started = time.monotonic()
             with session.context.expect_event(
                 "response",
                 predicate=lambda response: (
@@ -192,9 +245,12 @@ class _IeeePreviewWarmImageFetcher:
                         )
                     popup = popup_info.value
             response = response_info.value
+            timings["article_click"] = time.monotonic() - click_started
+            bytes_started = time.monotonic()
             headers = _browser_response_headers(response)
             status = _browser_response_status(response)
             body = response.body()
+            timings["read_bytes"] = time.monotonic() - bytes_started
             content_type = header_value(headers, "content-type")
             if (
                 status is None
@@ -208,13 +264,20 @@ class _IeeePreviewWarmImageFetcher:
                     "content_type": content_type,
                 }
                 return None
-            return {
-                "status_code": status,
-                "headers": headers,
-                "body": body,
-                "url": response.url,
-            }
+            payload = AssetFetchResponse.from_mapping(
+                {
+                    "status_code": status,
+                    "headers": headers,
+                    "body": body,
+                    "url": response.url,
+                }
+            )
+            return self._with_article_timings(payload, timings)
         except Exception as exc:
+            if click_started is not None:
+                timings.setdefault("article_click", time.monotonic() - click_started)
+            if bytes_started is not None:
+                timings.setdefault("read_bytes", time.monotonic() - bytes_started)
             self._article_failures[image_url] = {
                 "reason": "article_original_load_failed",
                 "error_type": type(exc).__name__,
@@ -239,7 +302,13 @@ class _IeeePreviewWarmImageFetcher:
             return {
                 **(failure or article_failure),
                 "recovery_attempts": [
-                    {"stage": "article_original", **article_failure},
+                    {
+                        "stage": "article_original",
+                        **article_failure,
+                        "article_image_timings_seconds": self._asset_timings.get(
+                            image_url, {}
+                        ),
+                    },
                     *list((failure or {}).get("recovery_attempts") or []),
                 ],
             }
@@ -487,7 +556,12 @@ def download_ieee_assets_with_browser(
             )
         )
         memoized_fetcher.browser_backend = browser_runtime_config.backend
-        return _IeeePreviewWarmImageFetcher(memoized_fetcher, shared_page_session)
+        return _IeeePreviewWarmImageFetcher(
+            memoized_fetcher,
+            shared_page_session,
+            runtime_article_page_session(runtime_context, "ieee"),
+            str(seed.get("browser_final_url") or canonical_landing_url),
+        )
 
     def file_fetcher_factory(**request: Any):
         if not request.get("attempt_supplementary_assets"):

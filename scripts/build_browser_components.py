@@ -18,11 +18,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 def build(destination: Path, *, frozen: Path | None = None) -> None:
     from paper_fetch.browser_runtime_policy import selected_backend
     from paper_fetch.providers.browser_runtime.byparr_preparation import (
-        PreparationBudget,
         prepare_source,
         runtime_location,
         valid_cache,
     )
+    from paper_fetch.providers.browser_runtime.preparation import PreparationBudget
 
     if selected_backend({}, provider="") != "byparr":
         return
@@ -35,7 +35,7 @@ def build(destination: Path, *, frozen: Path | None = None) -> None:
             if not valid_cache(source, identity):
                 raise ValueError("Frozen Byparr component is missing or corrupt")
         else:
-            source = prepare_source(cache, PreparationBudget(600))
+            source = prepare_source(cache, PreparationBudget(600, backend="byparr"))
         if destination.exists():
             shutil.rmtree(destination)
         shutil.copytree(

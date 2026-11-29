@@ -283,10 +283,6 @@ def test_wiley_preflight_accepts_leading_login_navigation_after_body_readiness(
     )
     context = Context()
 
-    def fetch_html_with_playwright(*args, warm_wait_seconds=None, **kwargs):
-        del warm_wait_seconds
-        return html_fetcher.fetch_browser_html(*args, **kwargs)
-
     with (
         mock.patch.object(
             browser_preflight,
@@ -297,7 +293,7 @@ def test_wiley_preflight_accepts_leading_login_navigation_after_body_readiness(
         mock.patch.object(
             browser_preflight,
             "fetch_html_with_browser",
-            side_effect=fetch_html_with_playwright,
+            side_effect=html_fetcher.fetch_browser_html,
         ),
         mock.patch.object(
             html_fetcher,

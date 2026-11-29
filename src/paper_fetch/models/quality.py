@@ -257,7 +257,12 @@ def coerce_asset_timing(value: Any) -> dict[str, Any]:
     if not isinstance(value, Mapping):
         return {}
     result: dict[str, Any] = {}
-    for field_name in _ASSET_TIMING_FIELDS:
+    optional_fields = (
+        field
+        for field in ("direct_first_attempt_ms", "direct_retry_attempt_ms")
+        if field in value
+    )
+    for field_name in (*_ASSET_TIMING_FIELDS, *optional_fields):
         try:
             elapsed = max(float(value.get(field_name) or 0.0), 0.0)
             result[field_name] = round(elapsed, 3)

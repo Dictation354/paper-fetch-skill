@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
+import inspect
 import re
 import time
 
@@ -39,6 +41,41 @@ def managed_action(page, *, timeout_ms, mode="file"):
     else:
         with navigator.action(page, timeout_ms=timeout_ms, mode=mode):
             yield
+
+
+def call_browser_operation(target, method, *args, deadline, cancel_check=None):
+    """Bound a Playwright call on its thread even when the renderer stalls."""
+    if cancel_check is not None:
+        cancel_check()
+    if time.monotonic() >= deadline:
+        raise TimeoutError(f"Browser {method} deadline exceeded.")
+
+    # The pinned Playwright variants expose the async operation under the
+    # generated sync facade. Its dispatcher stays on the caller's thread.
+    async_method = getattr(getattr(target, "_impl_obj", None), method, None)
+    sync = getattr(target, "_sync", None)
+    if not callable(sync) or not inspect.iscoroutinefunction(async_method):
+        return getattr(target, method)(*args)
+
+    async def wait():
+        task = asyncio.create_task(async_method(*args))
+        try:
+            while True:
+                if cancel_check is not None:
+                    cancel_check()
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError(f"Browser {method} deadline exceeded.")
+                finished, _ = await asyncio.wait({task}, timeout=min(0.1, remaining))
+                if finished:
+                    if cancel_check is not None:
+                        cancel_check()
+                    return task.result()
+        finally:
+            if not task.done():
+                task.cancel()
+
+    return sync(wait())
 
 
 def _challenge_payload(navigator, *, body=b"", headers=None, title=""):

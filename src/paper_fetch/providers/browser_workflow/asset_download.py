@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from ...asset_budget import AssetBudget, current_asset_budget
+from ...config import DEFAULT_ASSET_DOWNLOAD_CONCURRENCY
 from ...extraction.html.assets import (
     FIGURE_KIND,
     SUPPLEMENTARY_KIND,
@@ -33,12 +34,17 @@ from ..browser_runtime import (
     merge_browser_context_seeds,
 )
 from .assets import (
+    BROWSER_WORKFLOW_ASSET_RETRY_POLICY,
     _discover_browser_workflow_figure_originals,
     _download_asset_match_tokens,
     _merge_download_attempt_results,
 )
 from .profile import DEFAULT_BROWSER_WORKFLOW_POLICY
 from .shared import BrowserWorkflowDeps
+
+_OVERLAPPED_ASSET_PROVIDERS = frozenset(
+    {"pnas", "annualreviews", "science", "aip", "ams", "acs"}
+)
 
 
 @dataclass(frozen=True)
@@ -241,10 +247,22 @@ def download_browser_backed_related_assets(
             download_settings=download_settings,
             deps=deps,
         )
-    return {
-        "assets": [*result.body_results, *result.supplementary_results],
-        "asset_failures": result.failures,
-    }
+    assets = [*result.body_results, *result.supplementary_results]
+    if recovery.provider in _OVERLAPPED_ASSET_PROVIDERS and plan.supplementary_assets:
+        policy = browser_asset_policy(recovery.provider)
+        key = (policy.retry_policy or BROWSER_WORKFLOW_ASSET_RETRY_POLICY).key_fn
+        source_order: dict[tuple[Any, ...], int] = {}
+        for index, asset in enumerate([*plan.body_assets, *plan.supplementary_assets]):
+            source_order.setdefault(key(asset), index)
+
+        def position(asset: Mapping[str, Any]) -> int:
+            return source_order.get(
+                key(asset), len(plan.body_assets) + len(plan.supplementary_assets)
+            )
+
+        assets.sort(key=position)
+        result.failures.sort(key=position)
+    return {"assets": assets, "asset_failures": result.failures}
 
 
 def _asset_failure_allows_browser_recovery(failure: Mapping[str, Any]) -> bool:
@@ -557,12 +575,14 @@ def _download_body_assets(
         headers=_seeded_asset_headers(recovery, seed_snapshot),
         browser_context_seed=seed_snapshot,
         figure_page_fetcher=active_figure_page_fetcher,
-        asset_budget=getattr(recovery.runtime_context, "asset_budget", None),
+        asset_budget=attempt_settings.get("asset_budget")
+        or getattr(recovery.runtime_context, "asset_budget", None),
         artifact_store=getattr(recovery.runtime_context, "artifact_store", None),
         provider_name=recovery.provider,
         route_name="assets" if recovery.provider == "elsevier" else None,
         runtime_context=recovery.runtime_context,
         host_recovery_circuit=AssetHostRecoveryCircuit(),
+        during_direct_workers=attempt_settings.get("during_direct_workers"),
     )
     if policy.body_scheduler is not None and common_options.asset_budget is None:
         common_options = replace(
@@ -731,7 +751,8 @@ def _download_supplementary_assets(
     common_options = AssetDownloadOptions(
         headers=_seeded_asset_headers(recovery, seed_snapshot),
         browser_context_seed=seed_snapshot,
-        asset_budget=getattr(recovery.runtime_context, "asset_budget", None),
+        asset_budget=attempt_settings.get("asset_budget")
+        or getattr(recovery.runtime_context, "asset_budget", None),
         artifact_store=getattr(recovery.runtime_context, "artifact_store", None),
         provider_name=recovery.provider,
         route_name="assets" if recovery.provider == "elsevier" else None,
@@ -865,6 +886,43 @@ def _run_browser_asset_download_attempt(
         attempt_settings=attempt_settings,
         deps=deps,
     )
+    supplementary_result = None
+
+    def download_supplements_during_body() -> None:
+        nonlocal supplementary_result
+        if supplementary_result is None:
+            supplementary_result = run_supplementary()
+
+    if (
+        recovery.runtime is not None
+        and recovery.provider
+        in {"pnas", "annualreviews", "science", "aip", "ams", "acs"}
+        and policy.click_supplements
+        and policy.body_scheduler is None
+        and plan.fetch_policy == "direct_then_browser"
+        and attempt_body_assets
+        and attempt_supplementary_assets
+    ):
+        route_cap = compile_route_execution_policy_for_kind(
+            recovery.provider, "assets"
+        ).asset_concurrency_cap
+        budget = (
+            getattr(recovery.runtime_context, "asset_budget", None)
+            or current_asset_budget()
+            or AssetBudget(route_concurrency_cap=route_cap)
+        )
+        concurrency = budget.effective_concurrency(
+            attempt_settings.get("asset_download_concurrency")
+            or DEFAULT_ASSET_DOWNLOAD_CONCURRENCY,
+            route_concurrency_cap=route_cap,
+        )
+        if concurrency > 1:
+            attempt_settings.update(
+                asset_budget=budget,
+                asset_download_concurrency=concurrency - 1,
+                during_direct_workers=download_supplements_during_body,
+            )
+
     try:
         if (
             attempt_body_assets
@@ -881,7 +939,8 @@ def _run_browser_asset_download_attempt(
                 supplementary_result = supplementary_future.result()
         else:
             body_result = run_body()
-            supplementary_result = run_supplementary()
+            download_supplements_during_body()
+        assert supplementary_result is not None
         return BrowserAssetDownloadResult(
             body_results=[
                 dict(asset) for asset in list(body_result.get("assets") or [])

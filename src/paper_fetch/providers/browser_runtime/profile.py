@@ -141,12 +141,20 @@ def _native_profile_occupied(path: Path, backend: str) -> bool:
         return False
 
 
-def profile_backend_matches(data: dict[str, Any], path: Path, backend: str) -> bool:
+def profile_backend_matches(
+    data: dict[str, Any],
+    path: Path,
+    backend: str,
+    *,
+    require_current_stamp: bool = False,
+) -> bool:
     recorded = data.get("backend")
-    if recorded is not None:
-        return recorded == backend
+    if recorded is not None and recorded != backend:
+        return False
     # Older summaries already recorded the backend-specific native file stamp.
-    return bool(data.get("native_stamp") == _native_stamp(path, backend))
+    if recorded is None or require_current_stamp:
+        return data.get("native_stamp") == _native_stamp(path, backend)
+    return True
 
 
 def trusted_profile_digest(
@@ -170,9 +178,9 @@ def trusted_profile_digest(
         data = _metadata(path)
         if data.get("provider") != provider or not data.get("state_sha256"):
             return None
-        if not profile_backend_matches(data, path, backend):
-            return None
-        if not locked and data.get("native_stamp") != _native_stamp(path, backend):
+        if not profile_backend_matches(
+            data, path, backend, require_current_stamp=not locked
+        ):
             return None
         return str(data["state_sha256"])
     except (FileLockTimeout, OSError, BrowserRuntimeFailure):
@@ -245,7 +253,9 @@ class PublisherProfileManager:
         if self.runtime_context is not None:
             if self.runtime_context.browser_deadline_monotonic is not None:
                 self.runtime_context.browser_deadline_monotonic += waited
-            self.runtime_context.start_browser_budget(self.config.timeout_ms / 1000)
+            self.runtime_context.start_browser_budget(
+                (self.config.browser_budget_ms or self.config.timeout_ms) / 1000
+            )
             self.runtime_context.report_progress(
                 "stage",
                 stage="executing_browser",

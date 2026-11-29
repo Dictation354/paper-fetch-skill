@@ -255,7 +255,7 @@ def test_independent_iop_index_expands_only_declared_directory_files(monkeypatch
     monkeypatch.setattr(
         supplementary,
         "_fetch_browser_index",
-        lambda *args: SimpleNamespace(
+        lambda *args, **kwargs: SimpleNamespace(
             html=golden_criteria_asset(doi, "original.html").read_text(),
             browser_context_seed={},
             final_url=page,

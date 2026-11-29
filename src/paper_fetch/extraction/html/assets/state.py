@@ -166,6 +166,9 @@ def _finalize_asset_timing(
         public_name: round(max(0.0, float(merged_timings.get(phase, 0.0))) * 1000, 3)
         for phase, public_name in _ASSET_TIMING_PHASES
     }
+    for phase in ("direct_first_attempt", "direct_retry_attempt"):
+        if phase in merged_timings:
+            asset_timing[f"{phase}_ms"] = round(merged_timings[phase] * 1000, 3)
     asset_timing["total_ms"] = round(total_seconds * 1000, 3)
     asset_timing["status"] = status
     finalized["asset_timing"] = asset_timing
@@ -671,6 +674,7 @@ def _resolve_asset_collection_in_parallel(
     work_items: Sequence[Any],
     *,
     max_workers: int,
+    during_workers: Callable[[], None] | None = None,
 ) -> None:
     executor = ThreadPoolExecutor(max_workers=max_workers)
     futures = {
@@ -678,6 +682,8 @@ def _resolve_asset_collection_in_parallel(
         for index, item in enumerate(work_items)
     }
     try:
+        if during_workers is not None:
+            during_workers()
         for future in as_completed(futures):
             index = futures[future]
             try:
@@ -726,6 +732,7 @@ def resolve_and_collect_downloads_as_completed(
         Callable[[AssetDownloadResolution], AssetDownloadResolution | None] | None
     ) = None,
     force_worker_thread: bool = False,
+    during_workers: Callable[[], None] | None = None,
     route_concurrency_cap: int | None = None,
     terminal_failure_factory: (
         Callable[[AssetWorkItem, Mapping[str, Any]], dict[str, Any]] | None
@@ -755,13 +762,14 @@ def resolve_and_collect_downloads_as_completed(
         caller_thread_resolver=caller_thread_resolver,
     )
 
-    if max_workers <= 1 and not force_worker_thread:
+    if max_workers <= 1 and not force_worker_thread and during_workers is None:
         _resolve_asset_collection_serially(state, work_items)
     else:
         _resolve_asset_collection_in_parallel(
             state,
             work_items,
             max_workers=max_workers,
+            during_workers=during_workers,
         )
 
     if state.deferred_items and not asset_budget.internally_cancelled:

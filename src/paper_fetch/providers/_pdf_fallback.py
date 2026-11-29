@@ -1525,6 +1525,7 @@ def fetch_pdf_over_http(
         request, maximum_pdf_bytes=maximum_pdf_bytes
     )
     last_failure: PdfFetchFailure | None = None
+    timeout_details: Mapping[str, Any] | None = None
     download_ns = 0
 
     for attempt_index, url in enumerate(candidate_urls):
@@ -1533,7 +1534,7 @@ def fetch_pdf_over_http(
                 context, request_deadline, maximum=timeout
             )
         except PdfFetchFailure as exc:
-            last_failure = exc
+            timeout_details = exc.details
             break
         per_request_headers = dict(request_headers)
         cookie_header = _cookie_header_for_url(browser_cookies, url)
@@ -1581,23 +1582,22 @@ def fetch_pdf_over_http(
             _write_pdf_failure_html(
                 artifact_dir, exc.body, context=context, attempt_index=attempt_index
             )
+            failure_details = details or {"source_url": url}
+            if time.monotonic() >= request_deadline:
+                timeout_details = failure_details
+                break
             last_failure = PdfFetchFailure(
                 "pdf_download_failed",
                 f"Failed to download PDF fallback candidate: {exc}",
-                details=details or {"source_url": url},
+                details=failure_details,
             )
-            if time.monotonic() >= request_deadline:
-                last_failure = _pdf_timeout_failure(
-                    timeout, request_started_at, last_failure.details
-                )
-                break
             continue
 
         download_ns += time.perf_counter_ns() - download_started_at
         try:
             _remaining_pdf_timeout_seconds(context, request_deadline, maximum=timeout)
         except PdfFetchFailure as exc:
-            last_failure = exc
+            timeout_details = exc.details
             break
 
         final_url = str(response.get("url") or url)
@@ -1661,23 +1661,21 @@ def fetch_pdf_over_http(
             )
         except PdfFetchFailure as exc:
             propagate_paywall(exc)
-            last_failure = exc
             if time.monotonic() >= request_deadline:
-                last_failure = _pdf_timeout_failure(
-                    timeout, request_started_at, exc.details
-                )
+                timeout_details = exc.details
                 break
+            last_failure = exc
             continue
 
-    if last_failure is None:
-        last_failure = PdfFetchFailure(
-            "empty_pdf_attempts", "No PDF fallback candidates were attempted."
-        )
-    if last_failure.kind == "pdf_fallback_timeout":
-        last_failure = _pdf_timeout_failure(
+    if timeout_details is not None:
+        raise _pdf_timeout_failure(
             timeout,
             request_started_at,
-            {**last_failure.details, "download_ms": round(download_ns / 1_000_000, 3)},
+            {**timeout_details, "download_ms": round(download_ns / 1_000_000, 3)},
+        )
+    if last_failure is None:
+        raise PdfFetchFailure(
+            "empty_pdf_attempts", "No PDF fallback candidates were attempted."
         )
     raise last_failure
 

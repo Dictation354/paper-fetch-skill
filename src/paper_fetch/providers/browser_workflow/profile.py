@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
+from ...config import BROWSER_TIMEOUT_MS_ENV_VAR
 from ...provider_catalog import (
     provider_base_domains,
     provider_crossref_pdf_position,
@@ -19,6 +20,7 @@ from ..browser_runtime import BrowserHtmlReadiness
 
 if TYPE_CHECKING:
     from ...provider_catalog import ProviderSpec
+    from ...runtime import RuntimeContext
 
 
 @dataclass
@@ -90,6 +92,28 @@ class ProviderBrowserProfile:
     html_readiness: BrowserHtmlReadiness | None = None
     policy: BrowserWorkflowPolicy = DEFAULT_BROWSER_WORKFLOW_POLICY
     scoped_asset_extractor: Callable[..., list[dict[str, Any]]] | None = None
+
+
+def supplementary_browser_budget(
+    config, env, *, download: bool, context: RuntimeContext | None = None
+):
+    if (
+        download
+        and getattr(config, "provider", None) in {"pnas", "annualreviews"}
+        and BROWSER_TIMEOUT_MS_ENV_VAR not in env
+    ):
+        budget_ms = 180_000
+        if (
+            context is not None
+            and context.browser_deadline_monotonic is not None
+            and context.browser_execution_started_at is not None
+        ):
+            context.browser_deadline_monotonic = max(
+                context.browser_deadline_monotonic,
+                context.browser_execution_started_at + budget_ms / 1000,
+            )
+        return replace(config, browser_budget_ms=budget_ms)
+    return config
 
 
 def make_browser_profile(

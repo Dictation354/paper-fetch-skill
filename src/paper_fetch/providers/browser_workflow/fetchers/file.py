@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Callable, Mapping
 from typing import Any
 
@@ -15,13 +16,14 @@ from ....extraction.html.shared import (
 from ....runtime import RuntimeContext
 from ....utils import normalize_text
 from ...browser_runtime.navigation import context_get
-from .click import fetch_file_with_page_click
+from .click import ArticlePageInvalidated, fetch_file_with_page_click
 from .context import (
     BrowserDocumentFetcherOptions,
     _BaseBrowserDocumentFetcher,
     _browser_response_headers,
     _browser_response_status,
     _ThreadLocalSharedDocumentFetcher,
+    runtime_article_page_session,
 )
 
 
@@ -56,6 +58,21 @@ class _SharedBrowserFileDocumentFetcher(_BaseBrowserDocumentFetcher):
         normalized_url = normalize_text(file_url)
         if not normalized_url:
             return None
+        if self._file_fetch_mode == "page_click":
+            session = runtime_article_page_session(
+                self._runtime_context, getattr(self._browser_config, "provider", "")
+            )
+            source_page = str(
+                asset.get("source_page_url")
+                or asset.get("referer_url")
+                or self._current_seed().get("browser_final_url")
+                or next(iter(self._seed_urls()), "")
+            )
+            if session is not None and session.accepted_at(source_page):
+                with contextlib.suppress(ArticlePageInvalidated):
+                    return fetch_file_with_page_click(
+                        self, normalized_url, asset, article_session=session
+                    )
         if self._ensure_context(normalized_url) is None:
             return None
 

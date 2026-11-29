@@ -441,14 +441,12 @@ class ProviderRequestOptionsTests(unittest.TestCase):
 
         self.assertEqual(mocked_fetch.call_count, 2)
         self.assertEqual(mocked_fetch.call_args_list[0].kwargs["wait_seconds"], 0)
-        self.assertEqual(mocked_fetch.call_args_list[0].kwargs["warm_wait_seconds"], 0)
         self.assertLessEqual(
             mocked_fetch.call_args_list[0].kwargs["max_timeout_ms"],
             15000,
         )
         self.assertIs(mocked_fetch.call_args_list[0].kwargs["disable_media"], True)
         self.assertEqual(mocked_fetch.call_args_list[1].kwargs["wait_seconds"], 8)
-        self.assertEqual(mocked_fetch.call_args_list[1].kwargs["warm_wait_seconds"], 1)
         self.assertGreater(
             mocked_fetch.call_args_list[1].kwargs["max_timeout_ms"],
             100000,

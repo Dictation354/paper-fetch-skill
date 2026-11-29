@@ -363,6 +363,7 @@ class ArxivClient(ProviderClient):
             diagnostics={
                 "availability_diagnostics": extraction.diagnostics,
                 "extraction": extraction.diagnostics.get("extraction"),
+                "body_image_urls": sorted(extraction.body_image_urls),
                 "semantic_losses": extraction.diagnostics.get("semantic_losses"),
             },
             reason="Downloaded full text from arXiv official HTML.",
@@ -676,15 +677,19 @@ class ArxivClient(ProviderClient):
             markdown_text = inline_arxiv_source_assets_in_markdown(
                 markdown_text, downloaded_assets
             )
+            body_urls = content.diagnostics.get("body_image_urls") if content else None
             downloaded_assets = list(
                 reconcile_arxiv_body_assets(
                     markdown_text,
                     content.extracted_assets if content is not None else [],
                     downloaded_assets or [],
                     article_html=content.body.decode("utf-8", errors="replace")
-                    if content
+                    if content and body_urls is None
                     else "",
                     source_url=content.source_url if content else "",
+                    body_image_urls=set(body_urls)
+                    if isinstance(body_urls, list)
+                    else None,
                 )
             )
         default_route = PDF_FALLBACK if route == PDF_FALLBACK else "html"

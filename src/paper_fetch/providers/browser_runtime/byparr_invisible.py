@@ -19,7 +19,7 @@ from types import ModuleType
 from urllib.parse import urlsplit
 
 from .byparr_adapter import supported_challenge
-from .byparr_preparation import PreparationBudget
+from .preparation import PreparationBudget
 
 
 class SyncCalls(ast.NodeTransformer):
@@ -151,7 +151,9 @@ def start(owner, binary, runtime):
 class Operation:
     def __init__(self, owner, page, timeout_ms, mode="html", action="navigate"):
         self.owner, self.page = owner, page
-        self.budget = PreparationBudget(timeout_ms / 1000, owner.runtime_context)
+        self.budget = PreparationBudget(
+            timeout_ms / 1000, owner.runtime_context, backend="byparr"
+        )
         self.operation = secrets.token_urlsafe(16)
         self.documents, self.events, self.responses = [], [], []
         self.downloads, self.pages, self.listeners = [], {page}, []

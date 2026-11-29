@@ -206,7 +206,9 @@ def _html_assets(client, html_text, source_url, context):
     )
 
 
-def _fetch_browser_index(client, doi, metadata, context, candidates=None):
+def _fetch_browser_index(
+    client, doi, metadata, context, candidates=None, *, download=False
+):
     from . import browser_runtime
     from .browser_runtime import (
         BrowserHtmlFetchOptions,
@@ -222,6 +224,7 @@ def _fetch_browser_index(client, doi, metadata, context, candidates=None):
         candidates = client.html_candidates(doi, metadata)
         options = BrowserHtmlFetchOptions(
             supplementary_index=True,
+            retain_article_page=download,
             blocked_resource_types=policy.blocked_resource_types or None,
             empty_script_response_urls=policy.empty_script_response_urls,
             readiness_budget_seconds=policy.html_readiness_budget_seconds,
@@ -255,10 +258,15 @@ def _fetch_browser_index(client, doi, metadata, context, candidates=None):
         ) from exc
 
 
-def _browser_index(client, doi, metadata, context):
-    result = _fetch_browser_index(client, doi, metadata, context)
+def _browser_index(client, doi, metadata, context, *, download=False):
+    from .browser_workflow.fetchers.context import runtime_article_page_session
+
+    result = _fetch_browser_index(client, doi, metadata, context, download=download)
     observed = parse_html_metadata(result.html, result.final_url)
     _verify_identity(metadata, observed)
+    article_session = runtime_article_page_session(context, client.name)
+    if article_session is not None:
+        article_session.confirm_article(result.final_url)
     raw = RawFulltextPayload(
         provider=client.name,
         content=ProviderContent(
@@ -614,7 +622,13 @@ def fetch_provider_supplementary(
     else:
         try:
             raw = (
-                _browser_index(client, doi, metadata, context)
+                _browser_index(
+                    client,
+                    doi,
+                    metadata,
+                    context,
+                    download=output_dir is not None and context.asset_profile != "none",
+                )
                 if browser_index_client
                 else None
             )

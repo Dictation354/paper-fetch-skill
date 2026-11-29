@@ -155,6 +155,7 @@ class ArxivHtmlExtraction:
     section_hints: list[dict[str, Any]]
     diagnostics: dict[str, Any]
     warnings: list[str]
+    body_image_urls: set[str]
 
 
 @dataclass(frozen=True)
@@ -465,6 +466,7 @@ def _extract_arxiv_html_markdown(
     from ._arxiv_assets import (
         _annotate_arxiv_inline_figure_images,
         _extract_arxiv_html_assets,
+        arxiv_body_image_urls,
     )
     from ._arxiv_authors import _clean_official_html_latexml_noise
     from ._arxiv_metadata import (
@@ -476,6 +478,7 @@ def _extract_arxiv_html_markdown(
         _prepare_arxiv_semantic_blocks,
     )
 
+    body_image_urls = arxiv_body_image_urls(soup.find("article") or soup, source_url)
     prepare_retained_object_links(article, source_url)
     html_frontmatter = _extract_arxiv_html_frontmatter(
         soup,
@@ -629,4 +632,5 @@ def _extract_arxiv_html_markdown(
         section_hints=[dict(item) for item in section_hints],
         diagnostics=diagnostics,
         warnings=[*semantic_preparation.warnings, *insertion_warnings],
+        body_image_urls=body_image_urls,
     )

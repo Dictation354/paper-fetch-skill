@@ -664,19 +664,6 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
                 else "Full text was extracted from the Wiley TDM API PDF fallback after the HTML path was not usable."
             ),
         )
-        steps = (
-            [api_step, browser_step]
-            if self.tdm_client_token and bootstrap.runtime is not None
-            else (
-                [api_step]
-                if self.tdm_client_token
-                else (
-                    [browser_step, api_step]
-                    if bootstrap.runtime is not None
-                    else [api_step]
-                )
-            )
-        )
         if tdm_first:
             steps = [
                 api_step,
@@ -688,6 +675,12 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
                 ),
                 browser_step,
             ]
+        elif bootstrap.runtime is None:
+            steps = [api_step]
+        elif self.tdm_client_token:
+            steps = [api_step, browser_step]
+        else:
+            steps = [browser_step, api_step]
 
         return run_provider_waterfall(
             steps,

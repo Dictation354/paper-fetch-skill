@@ -31,13 +31,13 @@ from ...base import (
 from .. import byparr_engine, html_fetcher
 from .. import paths as runtime_paths
 from ..byparr_preparation import (
-    PreparationBudget,
     bundled_component_root,
     prepare_components,
     runtime_location,
     valid_cache,
 )
 from ..context import browser_context
+from ..preparation import PreparationBudget
 from ..profile import profile_path
 from ..types import (
     DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS,
@@ -180,7 +180,9 @@ class ByparrBackend:
     def prepare(
         self, config: BrowserRuntimeConfig, *, runtime_context: Any = None
     ) -> Path:
-        budget = PreparationBudget(config.timeout_ms / 1000, runtime_context)
+        budget = PreparationBudget(
+            config.timeout_ms / 1000, runtime_context, backend="byparr"
+        )
         budget.check()
         byparr_engine.prepare_executable(config.binary_path)
         budget.check()
@@ -374,7 +376,6 @@ class ByparrBackend:
         config: BrowserRuntimeConfig,
         **kwargs: Any,
     ) -> BrowserFetchedHtml:
-        kwargs.pop("warm_wait_seconds", None)
         config = replace(config, backend=self.name)
         result = html_fetcher.fetch_browser_html(
             candidate_urls,

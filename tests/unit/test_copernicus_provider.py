@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -278,6 +279,87 @@ class CopernicusProviderTests(unittest.TestCase):
             ("GET", figure_url),
             [(call["method"], call["url"]) for call in transport.calls],
         )
+
+    def test_figures_publish_while_a_supplement_is_transferring(self) -> None:
+        from paper_fetch.asset_budget import AssetBudget
+        from paper_fetch.extraction.html.assets import download as asset_download
+        from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+        from paper_fetch.runtime import RuntimeContext
+
+        figure_url = LANDING_URL + "figure.png"
+        supplement_url = LANDING_URL + "supplement.pdf"
+        transport = RecordingTransport(
+            {
+                ("GET", figure_url): http_response(
+                    figure_url, b"\x89PNG\r\n\x1a\nfigure", "image/png"
+                ),
+                ("GET", supplement_url): http_response(
+                    supplement_url, b"%PDF-1.7 supplement", "application/pdf"
+                ),
+            }
+        )
+        request = transport.request
+        figure_saved = threading.Event()
+        supplement_started = threading.Event()
+        client = CopernicusClient(transport, {})
+        payload = RawFulltextPayload(
+            provider="copernicus",
+            content=ProviderContent(
+                route_kind="xml",
+                source_url=XML_URL,
+                content_type="application/xml",
+                body=b"",
+                extracted_assets=[
+                    {"kind": "figure", "section": "body", "url": figure_url},
+                    {
+                        "kind": "supplementary",
+                        "section": "supplementary",
+                        "url": supplement_url,
+                    },
+                ],
+            ),
+        )
+
+        def wait_for_peer(method, url, **kwargs):
+            if url == supplement_url:
+                supplement_started.set()
+                assert figure_saved.wait(5)
+            else:
+                assert supplement_started.wait(5)
+            return request(method, url, **kwargs)
+
+        save_resolution = asset_download.save_asset_resolution
+
+        def record_save(kind, resolved, **kwargs):
+            saved = save_resolution(kind, resolved, **kwargs)
+            if kind.name == "figure":
+                assert Path(saved["path"]).is_file()
+                figure_saved.set()
+            return saved
+
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            RuntimeContext(
+                env={}, asset_budget=AssetBudget(max_concurrency=2)
+            ) as context,
+            mock.patch.object(transport, "request", side_effect=wait_for_peer),
+            mock.patch.object(
+                asset_download, "save_asset_resolution", side_effect=record_save
+            ),
+        ):
+            result = client.download_related_assets(
+                DOI,
+                {"doi": DOI},
+                payload,
+                Path(directory),
+                asset_profile="all",
+                context=context,
+            )
+            self.assertFalse(result["asset_failures"])
+            self.assertEqual(
+                [asset["kind"] for asset in result["assets"]],
+                ["figure", "supplementary"],
+            )
 
     def test_xml_failure_skips_landing_html_and_falls_back_to_pdf(self) -> None:
         html_body = (

@@ -7,12 +7,15 @@ import time
 import urllib.parse
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
+from concurrent.futures import Future, ThreadPoolExecutor
+from contextvars import copy_context
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
 from bs4 import BeautifulSoup, Tag
 
+from ..asset_budget import AssetBudget, current_asset_budget
 from ..config import build_publisher_user_agent, resolve_asset_download_concurrency
 from ..extraction.html._metadata import merge_html_metadata
 from ..extraction.html.assets import (
@@ -44,6 +47,7 @@ from ..models import (
     metadata_only_article,
 )
 from ..provider_catalog import (
+    compile_route_execution_policy_for_kind,
     provider_domains,
     provider_landing_path_templates,
     provider_pdf_path_templates,
@@ -754,29 +758,23 @@ class CopernicusClient(ProviderClient):
             or normalize_text(str(metadata.get("title") or ""))
             or raw_payload.content.source_url
         )
-        body_result = (
-            download_assets(
-                FIGURE_KIND,
-                self.transport,
-                article_id=article_id,
-                assets=downloadable_body_assets,
-                output_dir=output_dir,
-                user_agent=self.user_agent,
-                asset_profile=asset_profile,
-                options=AssetDownloadOptions(
-                    headers=self._html_headers(),
-                    asset_download_concurrency=resolve_asset_download_concurrency(
-                        context.env
-                    ),
-                    provider_name="copernicus",
-                    runtime_context=context,
-                ),
-            )
-            if downloadable_body_assets
-            else empty_asset_results()
+        concurrency = resolve_asset_download_concurrency(context.env)
+        route_cap = compile_route_execution_policy_for_kind(
+            self.name, "assets"
+        ).asset_concurrency_cap
+        budget = (
+            context.asset_budget
+            or current_asset_budget()
+            or AssetBudget(route_concurrency_cap=route_cap)
         )
-        supplementary_result = (
-            download_assets(
+        concurrency = budget.effective_concurrency(
+            concurrency, route_concurrency_cap=route_cap
+        )
+
+        def run_supplementary(workers):
+            if not supplementary_assets or asset_profile != "all":
+                return empty_asset_results()
+            return download_assets(
                 SUPPLEMENTARY_KIND,
                 self.transport,
                 article_id=article_id,
@@ -786,16 +784,60 @@ class CopernicusClient(ProviderClient):
                 asset_profile=asset_profile,
                 options=AssetDownloadOptions(
                     headers=self._html_headers(),
-                    asset_download_concurrency=resolve_asset_download_concurrency(
-                        context.env
-                    ),
-                    provider_name="copernicus",
+                    asset_download_concurrency=workers,
+                    asset_budget=budget,
+                    provider_name=self.name,
                     runtime_context=context,
                 ),
             )
-            if supplementary_assets and asset_profile == "all"
-            else empty_asset_results()
-        )
+
+        def run_body(workers, *, during_workers=None):
+            if not downloadable_body_assets:
+                return empty_asset_results()
+            return download_assets(
+                FIGURE_KIND,
+                self.transport,
+                article_id=article_id,
+                assets=downloadable_body_assets,
+                output_dir=output_dir,
+                user_agent=self.user_agent,
+                asset_profile=asset_profile,
+                options=AssetDownloadOptions(
+                    headers=self._html_headers(),
+                    asset_download_concurrency=workers,
+                    asset_budget=budget,
+                    during_direct_workers=during_workers,
+                    provider_name=self.name,
+                    runtime_context=context,
+                ),
+            )
+
+        if (
+            downloadable_body_assets
+            and supplementary_assets
+            and asset_profile == "all"
+            and concurrency > 1
+        ):
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                supplements: Future[dict[str, list[dict[str, Any]]]] | None = None
+
+                def start_supplementary() -> None:
+                    nonlocal supplements
+                    supplements = executor.submit(
+                        copy_context().run, run_supplementary, 1
+                    )
+
+                body_result = run_body(
+                    concurrency - 1, during_workers=start_supplementary
+                )
+                supplementary_result = (
+                    supplements.result()
+                    if supplements is not None
+                    else run_supplementary(concurrency)
+                )
+        else:
+            body_result = run_body(concurrency)
+            supplementary_result = run_supplementary(concurrency)
         return {
             "assets": [
                 *list(body_result.get("assets") or []),

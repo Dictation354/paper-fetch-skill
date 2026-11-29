@@ -20,7 +20,6 @@ from .seed import (
 from .types import (
     DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS,
     DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS,
-    DEFAULT_BROWSER_RUNTIME_WARM_WAIT_SECONDS,
     BrowserContextSeed,
     BrowserFetchedHtml,
     BrowserHtmlFetchOptions,
@@ -47,7 +46,6 @@ __all__ = [
     "CLOUDFLARE_COOKIE_NAMES",
     "DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS",
     "DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS",
-    "DEFAULT_BROWSER_RUNTIME_WARM_WAIT_SECONDS",
     "_CLOUDFLARE_COOKIE_PREFIXES",
     "BrowserContextSeed",
     "BrowserFetchedHtml",

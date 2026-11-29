@@ -296,6 +296,7 @@ class OxfordAcademicClient(ProviderClient):
             attempt.final_url,
             metadata=attempt.metadata,
             asset_profile=asset_profile,
+            metadata_already_merged=True,
         )
         diagnostics = HtmlQualityAssessor(self.name).assess(
             extraction.markdown_text,

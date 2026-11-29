@@ -1007,3 +1007,32 @@ def test_pnas_requests_original_bytes_before_page_image_recovery(tmp_path, recov
     assert fetched.call_count == int(recovery not in {"context", "article"})
     assert poll.call_count == int(recovery == "failed")
     assert page.goto.call_count == int(recovery in {"navigation", "failed"})
+
+
+@pytest.mark.parametrize("provider", ["pnas", "annualreviews", "science"])
+@pytest.mark.parametrize("download", [False, True])
+@pytest.mark.parametrize("explicit", [False, True])
+def test_supplementary_browser_budget_does_not_change_html_operation_cap(
+    provider, download, explicit, tmp_path
+):
+    from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
+    from paper_fetch.providers.browser_workflow.profile import (
+        supplementary_browser_budget,
+    )
+
+    env = {"PAPER_FETCH_BROWSER_TIMEOUT_MS": "90000"} if explicit else {}
+    timeout_ms = 90_000 if explicit else 120_000
+    config = BrowserRuntimeConfig(
+        provider, "10.5555/budget", tmp_path, True, None, timeout_ms=timeout_ms
+    )
+    expected = 180_000 if download and not explicit and provider != "science" else None
+    with RuntimeContext(env=env) as context:
+        context.start_browser_budget(timeout_ms / 1000)
+        active = supplementary_browser_budget(
+            config, env, download=download, context=context
+        )
+        assert active.timeout_ms == timeout_ms
+        assert active.browser_budget_ms == expected
+        assert context.browser_deadline_monotonic == (
+            context.browser_execution_started_at + (expected or timeout_ms) / 1000
+        )

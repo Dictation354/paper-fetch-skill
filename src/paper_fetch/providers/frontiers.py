@@ -611,6 +611,7 @@ class FrontiersClient(ProviderClient):
         metadata: Mapping[str, Any],
         *,
         discover_landing: bool = True,
+        context: RuntimeContext | None = None,
     ) -> list[FrontiersArticleRoutes]:
         routes: list[FrontiersArticleRoutes] = []
         seen: set[tuple[str | None, str]] = set()
@@ -661,12 +662,36 @@ class FrontiersClient(ProviderClient):
                 if isinstance(landing.metadata, Mapping)
                 else {}
             )
-            append_route(
-                _routes_from_landing_metadata(
-                    final_url=landing.final_url,
-                    raw_meta=raw_meta if isinstance(raw_meta, Mapping) else {},
-                )
+            route = _routes_from_landing_metadata(
+                final_url=landing.final_url,
+                raw_meta=raw_meta if isinstance(raw_meta, Mapping) else {},
             )
+            append_route(route)
+            if context is not None and route is not None:
+                observed_doi = normalize_doi(landing.metadata.get("doi"))
+                expected_doi = normalize_doi(doi)
+                canonical = _canonical_routes_from_url(landing.final_url)
+                canonical_matches = bool(
+                    canonical and canonical.landing_url == route.landing_url
+                )
+                route_matches = route.landing_url.endswith(f"/{expected_doi}/full")
+                if (
+                    expected_doi
+                    and route_matches
+                    and (
+                        observed_doi == expected_doi
+                        or (not observed_doi and canonical_matches)
+                    )
+                ):
+                    key = (
+                        "frontiers_original_graphics",
+                        expected_doi,
+                        route.landing_url,
+                    )
+                    context.set_session_cache(
+                        key,
+                        _frontiers_original_graphics_from_landing(landing.html_text),
+                    )
 
         append_route(_legacy_routes_from_doi(doi))
         if routes:
@@ -889,6 +914,7 @@ class FrontiersClient(ProviderClient):
             doi,
             metadata,
             discover_landing=True,
+            context=context,
         )
         direct_keys = {(route.xml_url, route.pdf_url) for route in direct_routes}
         routes = [
@@ -1064,7 +1090,10 @@ class FrontiersClient(ProviderClient):
                     or ""
                 )
             )
-            original_graphics = self._landing_original_graphics(landing_url)
+            key = ("frontiers_original_graphics", normalize_doi(doi), landing_url)
+            original_graphics = context.get_session_cache(key)
+            if original_graphics is None:
+                original_graphics = self._landing_original_graphics(landing_url)
             if original_graphics:
                 promoted_assets, replacements = _promote_frontiers_original_graphics(
                     content.extracted_assets,

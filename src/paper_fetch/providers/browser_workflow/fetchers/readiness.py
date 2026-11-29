@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import time
 from collections.abc import Mapping
@@ -11,6 +12,7 @@ from typing import Any
 from ....http import RequestCancelledError
 from ....provider_catalog import provider_body_text_thresholds
 from ....utils import normalize_text
+from ...browser_runtime.navigation import call_browser_operation
 
 ATYPON_BODY_READY_SELECTORS: Mapping[str, tuple[str, ...]] = {
     "elsevier": ("#body",),
@@ -228,6 +230,13 @@ def wait_for_atypon_body_dom_ready(
     started_at = time.monotonic()
     operation_deadline = started_at + timeout_budget_seconds
     previous_ready_fingerprint = ""
+    owner_sync = getattr(page, "_sync", None) if normalized_provider == "pnas" else None
+    wait_for_timeout = getattr(page, "wait_for_timeout", None)
+    probe_args = {
+        "selectors": list(selectors),
+        "minChars": min_chars,
+        "provider": normalized_provider,
+    }
     last_result = BodyDomReadinessResult(
         attempted=True,
         ready=False,
@@ -238,14 +247,17 @@ def wait_for_atypon_body_dom_ready(
         if callable(cancel_check):
             cancel_check()
         try:
-            payload = evaluate(
-                _BODY_READY_SCRIPT,
-                {
-                    "selectors": list(selectors),
-                    "minChars": min_chars,
-                    "provider": normalized_provider,
-                },
-            )
+            if normalized_provider == "pnas":
+                payload = call_browser_operation(
+                    page,
+                    "evaluate",
+                    _BODY_READY_SCRIPT,
+                    probe_args,
+                    deadline=operation_deadline,
+                    cancel_check=cancel_check,
+                )
+            else:
+                payload = evaluate(_BODY_READY_SCRIPT, probe_args)
         except RequestCancelledError:
             raise
         except Exception:
@@ -257,6 +269,8 @@ def wait_for_atypon_body_dom_ready(
             elapsed_ms=elapsed_ms,
         )
         last_result = current
+        if normalized_provider == "pnas" and time.monotonic() >= operation_deadline:
+            return replace(current, ready=False)
         if current.blocking_reason:
             return current
         if current.ready and current.fingerprint:
@@ -286,8 +300,10 @@ def wait_for_atypon_body_dom_ready(
             )
 
         wait_ms = min(interval_ms, max(1, int(remaining_seconds * 1000)))
-        wait_for_timeout = getattr(page, "wait_for_timeout", None)
-        if callable(wait_for_timeout):
+        if callable(owner_sync):
+            # Advance the owning event loop without a remote browser command.
+            owner_sync(asyncio.sleep(wait_ms / 1000))
+        elif callable(wait_for_timeout):
             with contextlib.suppress(Exception):
                 wait_for_timeout(wait_ms)
 

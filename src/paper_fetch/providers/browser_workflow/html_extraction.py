@@ -9,6 +9,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, cast
 
+from ...extraction.html._metadata import parse_html_metadata
 from ...extraction.html.assets import extract_scoped_html_assets
 from ...extraction.html.signals import (
     HtmlExtractionFailure,
@@ -23,6 +24,7 @@ from ...page_diagnostics import (
     capture_page_diagnostic,
     is_empty_article_shell,
 )
+from ...publisher_identity import normalize_doi
 from ...quality.access_boundary import (
     propagate_paywall,
     raise_for_paywall,
@@ -43,7 +45,7 @@ from ...reason_codes import (
 from ...runtime import RuntimeContext
 from ...tracing import fulltext_event
 from ...utils import normalize_text
-from .._registry import provider_bundle
+from .._registry import browser_asset_policy, provider_bundle
 from ..atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
     extract_browser_workflow_asset_html_scopes,
@@ -58,9 +60,9 @@ from ..browser_runtime import (
 )
 from ..browser_runtime.api import (
     DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS,
-    DEFAULT_BROWSER_RUNTIME_WARM_WAIT_SECONDS,
     fetch_html_with_browser,
 )
+from .fetchers.context import runtime_article_page_session
 from .shared import normalize_browser_url
 
 logger = logging.getLogger("paper_fetch.providers.browser_workflow")
@@ -70,7 +72,6 @@ if TYPE_CHECKING:
 
 _FAST_BROWSER_HTML_TIMEOUT_MS = 15000
 _FAST_BROWSER_HTML_WAIT_SECONDS = 0
-_FAST_BROWSER_HTML_WARM_WAIT_SECONDS = 0
 _FAST_BROWSER_HTML_RETRY_KINDS = {
     AWS_WAF_CHALLENGE,
     CLOUDFLARE_CHALLENGE,
@@ -111,7 +112,6 @@ _HTTP_ACCESS_STATUS_REVIEW_KEY = "http_access_status_review"
 class BrowserHtmlFetchPolicy:
     disable_media: bool = False
     wait_seconds: int = DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS
-    warm_wait_seconds: int = DEFAULT_BROWSER_RUNTIME_WARM_WAIT_SECONDS
     max_timeout_ms: int | None = None
     attempt: int = 1
 
@@ -466,7 +466,6 @@ def _fetch_browser_html_payload(
         "publisher": client.name,
         "config": runtime,
         "wait_seconds": policy.wait_seconds,
-        "warm_wait_seconds": policy.warm_wait_seconds,
         "max_timeout_ms": operation_timeout_ms,
         "disable_media": policy.disable_media,
         "runtime_context": context,
@@ -474,6 +473,12 @@ def _fetch_browser_html_payload(
             blocked_resource_types=profile.policy.blocked_resource_types or None,
             empty_script_response_urls=profile.policy.empty_script_response_urls,
             readiness_budget_seconds=profile.policy.html_readiness_budget_seconds,
+            retain_article_page=(
+                context.asset_profile == "all"
+                and getattr(context.artifact_store, "asset_download_dir", None)
+                is not None
+                and browser_asset_policy(client.name).click_supplements
+            ),
         ),
     }
     if profile.html_readiness is not None:
@@ -667,6 +672,16 @@ def _fetch_browser_html_payload(
         fetcher=fetcher_name,
         warnings=[*list(warnings or []), *storage_warnings],
     )
+    article_session = runtime_article_page_session(context, client.name)
+    if article_session is not None:
+        expected = normalize_doi(metadata.get("doi"))
+        observed = normalize_doi(
+            parse_html_metadata(html_result.html, html_result.final_url).get("doi")
+        )
+        if expected and observed == expected:
+            article_session.confirm_article(html_result.final_url)
+        else:
+            article_session.close()
     return html_result, payload
 
 
@@ -798,7 +813,6 @@ def _fetch_browser_html_payload_with_fast_path(
             policy=BrowserHtmlFetchPolicy(
                 disable_media=True,
                 wait_seconds=_FAST_BROWSER_HTML_WAIT_SECONDS,
-                warm_wait_seconds=_FAST_BROWSER_HTML_WARM_WAIT_SECONDS,
                 max_timeout_ms=_FAST_BROWSER_HTML_TIMEOUT_MS,
                 attempt=1,
             ),
@@ -893,7 +907,6 @@ __all__ = [
     "_FAST_BROWSER_HTML_RETRY_KINDS",
     "_FAST_BROWSER_HTML_TIMEOUT_MS",
     "_FAST_BROWSER_HTML_WAIT_SECONDS",
-    "_FAST_BROWSER_HTML_WARM_WAIT_SECONDS",
     "_browser_workflow_html_payload",
     "_cached_browser_workflow_assets",
     "_cached_browser_workflow_markdown",

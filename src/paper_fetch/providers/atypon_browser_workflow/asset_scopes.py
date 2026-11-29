@@ -17,6 +17,7 @@ from ...extraction.html.semantics import (
 )
 from ...extraction.html.shared import short_text as _short_text
 from ...extraction.html.signals import HtmlExtractionFailure
+from ...quality._container_cleanup import ordered_selector_candidates
 from ...quality.html_availability import (
     HTML_CONTAINER_DROP_BROWSER_WORKFLOW,
     clean_container,
@@ -96,20 +97,11 @@ def _is_atypon_browser_workflow_supplementary_section(node: Any) -> bool:
 def _atypon_browser_workflow_supplementary_sections(container: Tag) -> list[Tag]:
     candidates: list[Tag] = []
     seen: set[int] = set()
-    for selector in ATYPON_BROWSER_WORKFLOW_SUPPLEMENTARY_SECTION_SELECTORS:
-        try:
-            matches = container.select(selector)
-        except Exception:
-            continue
-        for match in matches:
-            if not isinstance(
-                match, Tag
-            ) or not _is_atypon_browser_workflow_supplementary_section(match):
-                continue
-            match_id = id(match)
-            if match_id in seen:
-                continue
-            seen.add(match_id)
+    for match in ordered_selector_candidates(
+        container, ATYPON_BROWSER_WORKFLOW_SUPPLEMENTARY_SECTION_SELECTORS
+    ):
+        if _is_atypon_browser_workflow_supplementary_section(match):
+            seen.add(id(match))
             candidates.append(match)
 
     for section in container.find_all("section"):

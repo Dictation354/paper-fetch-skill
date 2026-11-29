@@ -1076,6 +1076,15 @@ def inline_arxiv_source_assets_in_markdown(
     return rendered
 
 
+def arxiv_body_image_urls(article: Tag, source_url: str) -> set[str]:
+    return {
+        url
+        for image in article.find_all("img")
+        if _arxiv_inline_figure_for_image(image, article) is not None
+        for url in _arxiv_image_url_candidates(image, source_url)
+    }
+
+
 def reconcile_arxiv_body_assets(
     markdown_text: str,
     extracted_assets: Sequence[Mapping[str, Any]],
@@ -1083,6 +1092,7 @@ def reconcile_arxiv_body_assets(
     *,
     article_html: str = "",
     source_url: str = "",
+    body_image_urls: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     """Keep undispatched/failed body images visible to local-asset acceptance."""
     assets = [dict(asset) for asset in downloaded_assets]
@@ -1092,18 +1102,13 @@ def reconcile_arxiv_body_assets(
         if not urls.intersection(known_urls):
             assets.append(dict(asset))
             known_urls.update(urls)
-    # Audit retained body figure nodes, not badges/icons in article frontmatter.
-    soup = BeautifulSoup(article_html, ARXIV_HTML_PARSER)
-    article = soup.find("article") or soup
-    body_urls = set().union(
-        *(
-            set(_arxiv_image_url_candidates(image, source_url))
-            for image in article.find_all("img")
-            if _arxiv_inline_figure_for_image(image, article) is not None
+    if body_image_urls is None:
+        soup = BeautifulSoup(article_html, ARXIV_HTML_PARSER)
+        body_image_urls = arxiv_body_image_urls(
+            soup.find("article") or soup, source_url
         )
-    )
     for image in iter_markdown_images(markdown_text):
-        if image.url in body_urls and image.url not in known_urls:
+        if image.url in body_image_urls and image.url not in known_urls:
             assets.append(
                 {
                     "kind": "figure",

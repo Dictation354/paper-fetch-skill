@@ -21,9 +21,14 @@ PublisherProfileManager → ByparrManager → InvisiblePlaywright (Firefox)
 
 一个 `RuntimeContext` 在 owning thread 内复用同一出版社 context；正文 HTML、PDF、
 figure page discovery、图片、附件、auth 与 preflight 均通过同一 runtime 入口获取会话。
-各阶段只关闭自己创建的页面，batch 结束、取消升级或 runtime 关闭时统一释放 manager、
-所属浏览器会话及其控制资源。Playwright sync 对象不跨线程共享；资产调度通过
-caller-thread 机制调用浏览器，direct HTTP 仍可并行。
+文章页通过身份校验后可交给同一请求、同一浏览器线程的附件点击流程。交接前移除
+正文阶段的监听器和资源拦截。图页有独立会话。附件按实际来源 URL 选页，连续点击同一
+目录的文件时保留目录页。文章页关闭、发生文档导航或与来源不符时，沿原路径导航并校验
+控件和响应。请求结束或取消时，由所属线程释放页面和 manager。
+
+PNAS、Annual Reviews、Science、AIP、AMS 和 ACS 可在附件串行点击期间并行直连
+正文图片。附件占用一个已有资产并发名额，图片的浏览器恢复仍在所属线程执行。
+有效并发为 1 时顺序执行。
 
 `BrowserSessions` 负责 manager 创建/复用、profile 冲突、出版社切换、诊断与关闭；`RuntimeContext` 保留取消、提交屏障、transport 和请求缓存。batch child 各自拥有会话 owner，只共享 transport。关闭先释放所属线程的缓存页面与 manager，再清理请求缓存，最后关闭自有 transport；其他线程的会话及关闭中的 manager 仍保留句柄，外层关闭只 fence 提交，等待 worker 收敛。
 
@@ -50,13 +55,13 @@ provider preparation 前的快照，之后重新捕获以保留展开的引用�
 
 ### 补充材料索引
 
-独立 `target=supplementary` 任务的浏览器索引模式复用同一受管浏览器 runtime 和页面附件下载路径，不要求正文就绪，允许摘要页及正文付费页上的公开材料索引；附件自身仍遵守访问限制。材料范围与逐项诊断见 [CLI 说明](cli.md#独立补充材料任务)。
+独立 `target=supplementary` 任务的浏览器索引模式允许从摘要页及正文付费页发现公开材料。附件自身仍遵守访问限制。独立任务下载附件以及正文任务使用 `--asset-profile all` 下载时，PNAS 和 Annual Reviews 默认拥有 180 秒的浏览器总预算。显式的 `PAPER_FETCH_BROWSER_TIMEOUT_MS` 优先，正文导航和单次点击仍适用各自的上限。浏览器在所属线程等待文件字节，等待达到传输上限或请求剩余预算时取消。逐篇资产诊断记录来源导航、控件就绪、点击到匹配响应、取字节时间及剩余预算。材料范围见 [CLI 说明](cli.md#独立补充材料任务)。
 
 ### PNAS 获取边界
 
 PNAS 正文使用浏览器 DOM；就绪采样覆盖 `p` 和 `[role="paragraph"]`，从选中正文
 容器的 `textContent` 生成指纹，避免布局变化重置稳定性判断。仍要求两次相同指纹、
-750ms 观察间隔和每候选 8 秒预算；首次同步浏览器调用可能受页面执行阻塞影响。
+750ms 观察间隔和 8 秒就绪预算。每次 PNAS DOM 探测由所属线程使用剩余预算发起限时调用。
 正文图片先直连，失败后复用同主机恢复决策；浏览器恢复
 优先通过同会话 `context_get` 携带 cookie 和文章 Referer 收取原始字节，成功即返回，
 失败才进入原有页面请求与图片恢复路径，同一轮不重复 context request。原图候选、

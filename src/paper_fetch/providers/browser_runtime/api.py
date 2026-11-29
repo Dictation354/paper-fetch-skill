@@ -48,9 +48,6 @@ from .types import (
 from .types import (
     DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS as DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS,
 )
-from .types import (
-    DEFAULT_BROWSER_RUNTIME_WARM_WAIT_SECONDS as DEFAULT_BROWSER_RUNTIME_WARM_WAIT_SECONDS,
-)
 from .types import BrowserFetchedHtml, BrowserRuntimeConfig, BrowserWarmResult
 
 
@@ -278,7 +275,6 @@ def fetch_html_with_browser(
         )
     from .html_fetcher import fetch_browser_html
 
-    kwargs.pop("warm_wait_seconds", None)
     return fetch_browser_html(
         candidate_urls, publisher=publisher, config=config, **kwargs
     )

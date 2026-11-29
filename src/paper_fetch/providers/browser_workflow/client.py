@@ -65,7 +65,7 @@ from .fetchers import (
     _MemoizedFigurePageFetcher,
     _MemoizedImageDocumentFetcher,
 )
-from .profile import ProviderBrowserProfile
+from .profile import ProviderBrowserProfile, supplementary_browser_budget
 from .shared import (
     BrowserWorkflowDeps,
     build_browser_workflow_html_candidates,
@@ -641,6 +641,12 @@ class BrowserWorkflowClient(ProviderClient):
                 self.env,
                 provider=self.name,
                 doi=normalized_doi,
+            )
+            runtime = supplementary_browser_budget(
+                runtime,
+                self.env,
+                download=bool(plan.supplementary_assets),
+                context=context,
             )
             self.deps.ensure_runtime_ready(runtime)
         scrapling_backend = runtime is not None

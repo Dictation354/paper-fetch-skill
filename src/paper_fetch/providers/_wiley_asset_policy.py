@@ -12,21 +12,27 @@ from .browser_workflow.asset_download import _attempt_from_failure, _matching_fa
 from .browser_workflow.fetchers.readiness import wait_for_atypon_body_dom_ready
 
 
-def _wiley_link(page, urls, remaining_ms, set_phase):
+def _wiley_link(page, urls, remaining_ms, set_phase, *, article_ready=False):
+    supporting = page.locator("section.article-section__supporting").first
+    selectors: list[str] = []
+    for url in urls:
+        parsed = urlsplit(url)
+        relative = urlunsplit(("", "", parsed.path, parsed.query, parsed.fragment))
+        selectors.extend(f"a[href={json.dumps(value)}]" for value in (url, relative))
+    if article_ready:
+        visible = supporting.locator(
+            ", ".join(f"{selector}:visible" for selector in selectors)
+        ).first
+        if visible.is_visible():
+            return visible
+    link = supporting.locator(", ".join(selectors)).first
     readiness = wait_for_atypon_body_dom_ready(
         page, "wiley", timeout_seconds=remaining_ms() / 1000.0
     )
     if not readiness.ready:
         raise ValueError("article_not_ready")
     set_phase("panel_not_ready")
-    supporting = page.locator("section.article-section__supporting").first
     supporting.wait_for(state="attached", timeout=remaining_ms())
-    selectors: list[str] = []
-    for url in urls:
-        parsed = urlsplit(url)
-        relative = urlunsplit(("", "", parsed.path, parsed.query, parsed.fragment))
-        selectors.extend(f"a[href={json.dumps(value)}]" for value in (url, relative))
-    link = supporting.locator(", ".join(selectors)).first
     set_phase("link_missing")
     link.wait_for(state="attached", timeout=remaining_ms())
     panel = link.locator(

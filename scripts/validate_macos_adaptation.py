@@ -257,6 +257,7 @@ def validate_contract(
     for key, expected in {
         "profile_subdirectory": policy.CHROMIUM_PROFILE_SUBDIRECTORY,
         "controller_lifetime": "private_pipe",
+        "article_page_handoff": "request_owner_thread",
         "shutdown_grace_seconds": launcher.SHUTDOWN_GRACE_SECONDS,
         "forced_cleanup_scope": "owned_process_groups",
     }.items():

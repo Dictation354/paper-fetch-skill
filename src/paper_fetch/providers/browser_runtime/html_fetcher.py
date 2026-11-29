@@ -44,6 +44,7 @@ from ..browser_workflow.fetchers.context import (
     _browser_response_headers,
     _browser_response_status,
     _runtime_figure_page_session,
+    runtime_article_page_session,
 )
 from .context import open_browser_context
 from .navigation import navigate_page, settle_page_navigation
@@ -689,11 +690,11 @@ def _install_page_route_filter(
     empty_script_response_urls: frozenset[str],
     empty_request: Callable[[str], bool] | None,
     trace: dict[str, Any],
-) -> None:
+) -> Callable[[Any], None] | None:
     if not (
         active_blocked_resource_types or empty_script_response_urls or empty_request
     ):
-        return
+        return None
     observed_blocked_resource_types: set[str] = set()
 
     def route_handler(route: Any) -> None:
@@ -735,8 +736,11 @@ def _install_page_route_filter(
             with contextlib.suppress(Exception):
                 route.continue_()
 
-    with contextlib.suppress(Exception):
+    try:
         page.route("**/*", route_handler)
+    except Exception:
+        return None
+    return route_handler
 
 
 def _capture_browser_html(
@@ -1272,10 +1276,20 @@ def fetch_browser_html(
     page = None
     page_diagnostic_listeners: list[tuple[str, Callable[[Any], None]]] = []
     document_request_diagnostics: dict[int, tuple[dict[str, Any], float]] = {}
-    shared_page_session = _runtime_figure_page_session(
-        runtime_context,
-        create=bool(options.reuse_runtime_page),
-    )
+    if options.retain_article_page:
+        shared_page_session = runtime_article_page_session(
+            runtime_context, publisher, create=True
+        )
+        if shared_page_session is not None:
+            shared_page_session.close()
+    else:
+        shared_page_session = (
+            _runtime_figure_page_session(runtime_context, create=True)
+            if options.reuse_runtime_page
+            else None
+        )
+    route_handler = None
+    retained_url = None
 
     try:
         if runtime_context is not None:
@@ -1337,7 +1351,7 @@ def fetch_browser_html(
             page_policy=page_policy,
         )
         owned_tracker.install(page, page_diagnostic_listeners)
-        _install_page_route_filter(
+        route_handler = _install_page_route_filter(
             page,
             active_blocked_resource_types=active_blocked_resource_types,
             empty_script_response_urls=empty_script_response_urls,
@@ -1458,6 +1472,7 @@ def fetch_browser_html(
                         latest_browser_context_seed=latest_browser_context_seed,
                     )
                 if result is not None:
+                    retained_url = result.final_url
                     return result
             except RequestCancelledError:
                 candidate_trace["duration_seconds"] = round(
@@ -1503,9 +1518,21 @@ def fetch_browser_html(
         trace["remaining_ms"] = remaining_timeout_ms()
         _remove_page_diagnostic_listeners(page, page_diagnostic_listeners)
         if (
-            shared_page_session is None
-            or shared_page_session.context is not browser_context
+            shared_page_session is not None
+            and shared_page_session.context is browser_context
         ):
+            if route_handler is not None and page is not None:
+                try:
+                    page.unroute("**/*", route_handler)
+                except Exception:
+                    shared_page_session.close()
+                    retained_url = None
+            if options.retain_article_page:
+                if retained_url:
+                    shared_page_session.stage_article(retained_url)
+                else:
+                    shared_page_session.close()
+        else:
             _safe_close(page)
             _safe_close(manager)
 

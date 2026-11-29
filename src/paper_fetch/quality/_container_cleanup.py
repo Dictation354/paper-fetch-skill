@@ -5,8 +5,10 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any, Literal
 
+import soupsieve
 from bs4 import BeautifulSoup, Tag
 
 from ..common_patterns import HEADING_TAG_PATTERN
@@ -328,29 +330,58 @@ def _is_page_level_container(node: Tag | None) -> bool:
     return normalize_text(node.name or "").lower() in {"html", "body"}
 
 
+@lru_cache(maxsize=128)
+def _grouped_selectors(selectors: tuple[str, ...]):
+    # Complex selectors retain their own query and error handling.
+    simple = []
+    individual = []
+    for index, selector in enumerate(selectors):
+        if any(character in selector for character in ",:>+~\\"):
+            individual.append((index, selector))
+            continue
+        try:
+            simple.append((index, selector, soupsieve.compile(selector)))
+        except soupsieve.SelectorSyntaxError:
+            continue
+    joined = ", ".join(selector for _, selector, _ in simple)
+    return joined, tuple(simple), tuple(individual)
+
+
+def ordered_selector_candidates(
+    root: Tag,
+    selectors: tuple[str, ...],
+) -> list[Tag]:
+    grouped, simple, individual = _grouped_selectors(selectors)
+    matches_by_priority: dict[int, list[Tag]] = {}
+    if grouped:
+        for node in root.select(grouped):
+            for index, _, matcher in simple:
+                if matcher.match(node):
+                    matches_by_priority.setdefault(index, []).append(node)
+                    break
+    for index, selector in individual:
+        try:
+            matches_by_priority[index] = root.select(selector)
+        except Exception:
+            continue
+    seen: set[int] = set()
+    candidates = []
+    for index in sorted(matches_by_priority):
+        for node in matches_by_priority[index]:
+            if id(node) not in seen:
+                seen.add(id(node))
+                candidates.append(node)
+    return candidates
+
+
 def _collect_container_candidates(
     soup: BeautifulSoup,
     candidate_selectors: list[str] | tuple[str, ...],
     fallback_tags: tuple[str, ...],
 ) -> list[Tag]:
-    candidates: list[Tag] = []
-    seen: set[int] = set()
-    for selector in candidate_selectors:
-        try:
-            matches = soup.select(selector)
-        except Exception:
-            continue
-        for match in matches:
-            if not isinstance(match, Tag) or id(match) in seen:
-                continue
-            seen.add(id(match))
-            candidates.append(match)
+    candidates = ordered_selector_candidates(soup, tuple(candidate_selectors))
     if not candidates and fallback_tags:
-        for node in soup.find_all(fallback_tags):
-            if not isinstance(node, Tag) or id(node) in seen:
-                continue
-            seen.add(id(node))
-            candidates.append(node)
+        return list(soup.find_all(fallback_tags))
     return candidates
 
 
@@ -428,10 +459,7 @@ def select_container(
     # post-mutation snapshot only if tie-breaking across alternatives is needed.
     def refine_with_live_dom(node: Tag) -> Tag:
         base_node = (
-            ancestor_fn(
-                node,
-                lambda candidate: (raw_completeness(candidate), raw_score(candidate)),
-            )
+            new_snapshot().ancestor(node)
             if active_policy.prefer_complete_ancestor
             else node
         )

@@ -19,10 +19,8 @@ from ...http import RequestCancelledError
 from ...logging_utils import redact_log_value
 from ...utils import sanitize_filename
 from . import byparr_engine
-from .byparr_preparation import (
-    PreparationBudget,
-    prepare_components,
-)
+from .byparr_preparation import prepare_components
+from .preparation import PreparationBudget
 from .types import BrowserRuntimeConfig, BrowserRuntimeFailure
 
 
@@ -39,7 +37,9 @@ class ByparrManager:
         self.runtime_context = runtime_context
         self.local_check = local_check
         self.native_profile = native_profile
-        self.budget = PreparationBudget(config.timeout_ms / 1000, runtime_context)
+        self.budget = PreparationBudget(
+            config.timeout_ms / 1000, runtime_context, backend="byparr"
+        )
         self.context: Any = None
         self.browser: Any = None
         self._invisible_session: Any = None

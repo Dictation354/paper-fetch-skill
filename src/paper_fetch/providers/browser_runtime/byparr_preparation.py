@@ -17,40 +17,8 @@ from typing import Any
 from filelock import FileLock, Timeout
 
 from ...browser_runtime_policy import BYPARR_MANIFEST_PATH as MANIFEST_PATH
-from ...http import RequestCancelledError
-from ...http.transport import request_cancel_check
-from .preparation import fetch_browser_preparation, preparation_cancel_check
+from .preparation import PreparationBudget, fetch_browser_preparation
 from .types import BrowserRuntimeFailure
-
-
-class PreparationBudget:
-    def __init__(self, seconds: float, runtime_context: Any = None):
-        self.deadline = time.monotonic() + seconds
-        self.context = runtime_context
-        self.cancel_check = preparation_cancel_check.get()
-
-    def remaining(self) -> float:
-        if self.context is not None:
-            self.context.raise_if_cancelled()
-        else:
-            self.cancel_check()
-            cancelled = request_cancel_check.get()
-            if cancelled is not None and cancelled():
-                raise RequestCancelledError("Byparr preparation or access cancelled.")
-        remaining = self.deadline - time.monotonic()
-        if self.context is not None:
-            remaining = min(
-                remaining, self.context.browser_remaining_seconds(remaining)
-            )
-        if remaining <= 0:
-            raise BrowserRuntimeFailure(
-                "byparr_timeout",
-                "Byparr browser preparation/access deadline exhausted.",
-            )
-        return remaining
-
-    def check(self):
-        self.remaining()
 
 
 @contextlib.contextmanager

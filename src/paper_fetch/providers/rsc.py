@@ -43,7 +43,13 @@ _PROFILE = browser_workflow.make_browser_profile(
     "rsc",
     catalog=_DEFINITION.catalog,
     fallback_author_extractor=None,
-    html_readiness=BrowserHtmlReadiness(wait_for_article_body=False),
+    html_readiness=BrowserHtmlReadiness(
+        wait_for_article_body=False,
+        selector=(
+            f"{_rsc_html.FULLTEXT_SELECTOR} {_rsc_html.BODY_PARAGRAPH_SELECTOR}"
+            r':text-matches("\\S")'
+        ),
+    ),
     policy=browser_workflow.BrowserWorkflowPolicy(fast_html_attempt=False),
     scoped_asset_extractor=_rsc_html.extract_scoped_assets,
 )

@@ -197,6 +197,8 @@ def with_browser_recovery_diagnostics(
     direct_attempt: AssetDownloadAttempt | None,
 ) -> AssetFetchResponse:
     recovered = response.copy()
+    if direct_attempt is not None and direct_attempt.failure is not None:
+        recovered.timing.update(direct_attempt.failure.timing)
     direct_diagnostic = (
         direct_attempt.failure.diagnostic
         if direct_attempt is not None and direct_attempt.failure is not None
@@ -273,7 +275,8 @@ def request_failure_attempt(
                 reason=normalize_text(str(getattr(exc, "reason_code", "") or ""))
                 or str(exc),
                 error_category=str(getattr(exc, "error_category", "") or ""),
-            )
+            ),
+            timing=exc.asset_attempt_timings,
         ),
     )
 

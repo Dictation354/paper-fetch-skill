@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from bisect import bisect_right
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import asdict
 from pathlib import Path
 from string import ascii_letters, digits
@@ -19,7 +19,7 @@ from ..manifest import (
     ManifestOutputArtifactSpec,
     ManifestRecord,
 )
-from ..models import TRUNCATION_WARNING, RenderOptions
+from ..models import TRUNCATION_WARNING, FetchEnvelope, RenderOptions
 from ..models.markdown import iter_markdown_images
 from ..redaction import is_sensitive_configuration_name, redact_text_for_diagnostics
 from ..targeted_assets import IMAGE_KINDS, asset_urls, context_from_envelope
@@ -148,6 +148,62 @@ def public_diagnostics(value: Any, *, compact_body_metrics: bool = False) -> Any
     return value
 
 
+def _supplementary_click_diagnostics(envelope: FetchEnvelope) -> list[dict[str, Any]]:
+    if envelope.supplementary is not None:
+        assets = envelope.supplementary.assets
+        failures = envelope.supplementary.asset_failures
+    elif envelope.article is not None:
+        assets = [
+            asdict(asset)
+            for asset in envelope.article.assets
+            if asset.kind == "supplementary"
+        ]
+        failures = envelope.quality.asset_failures
+    else:
+        return []
+
+    clicks = [
+        {
+            "heading": asset.get("heading"),
+            "path": asset.get("path"),
+            "asset_timing": asset.get("asset_timing"),
+            **attempt,
+        }
+        for asset in assets
+        for attempt in asset.get("recovery_attempts") or ()
+        if isinstance(attempt, Mapping) and attempt.get("stage") == "page_click"
+    ]
+    for failure in failures:
+        route = failure.get("asset_route") or failure
+        if not isinstance(route, Mapping) or route.get("mode") != "page_click":
+            continue
+        clicks.append(
+            {
+                "heading": failure.get("heading"),
+                "reason": failure.get("reason"),
+                "asset_timing": failure.get("asset_timing"),
+                **{
+                    key: value
+                    for key, value in route.items()
+                    if key
+                    in {
+                        "mode",
+                        "click_page_url",
+                        "original_href",
+                        "click_target_url",
+                        "source_page_reused",
+                        "article_page_reused",
+                        "click_timings_seconds",
+                        "remaining_click_budget_ms",
+                        "remaining_browser_budget_ms",
+                        "click_timed_out",
+                    }
+                },
+            }
+        )
+    return clicks
+
+
 _PERCENT_ESCAPE = re.compile(r"%([0-9a-fA-F]{2})")
 _UNRESERVED = frozenset(ascii_letters + digits + "-._~")
 _ESCAPE_PREFIX = re.compile(r"\\+$")
@@ -252,12 +308,22 @@ def save_reading_artifacts(
         artifacts.append(
             ManifestOutputArtifactSpec(path=str(index.resolve()), kind="image_index")
         )
+    supplementary_clicks = (
+        _supplementary_click_diagnostics(envelope) if envelope is not None else []
+    )
     diagnostics = store.write_json_file(
         directory / "diagnostics.json",
         public_diagnostics(
             {
                 **({"body_path": str(body.resolve())} if markdown else {}),
-                "diagnostics": envelope.diagnostics,
+                "diagnostics": {
+                    **envelope.diagnostics,
+                    **(
+                        {"supplementary_clicks": supplementary_clicks}
+                        if supplementary_clicks
+                        else {}
+                    ),
+                },
                 "trace": envelope.to_dict().get("trace"),
                 "warnings": envelope.quality.warnings,
             }

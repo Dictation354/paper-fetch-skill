@@ -8,6 +8,7 @@ import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from typing import Any, Literal
+from urllib.parse import urldefrag
 
 from ....logging_utils import emit_structured_log
 from ....runtime import RuntimeContext
@@ -58,6 +59,8 @@ class _SharedBrowserPageSession:
         self.ready_seed_urls: set[str] = set()
         self.cookies_seeded = False
         self.navigation_count = 0
+        self._article_url: str | None = None
+        self._article_accepted = False
         self._closed = False
 
     def bind(
@@ -71,6 +74,51 @@ class _SharedBrowserPageSession:
         self.context = context
         self.page = page
         self._closed = False
+
+    def stage_article(self, url: str) -> None:
+        self.invalidate_article()
+        page = self.page
+        if page is not None and self.is_at(url):
+            self._article_url = str(page.url)
+            page.on("framenavigated", self._article_navigated)
+
+    def confirm_article(self, url: str) -> None:
+        if self._article_url and urldefrag(self._article_url).url == urldefrag(url).url:
+            self._article_accepted = self.is_at(url)
+
+    def _article_navigated(self, frame: Any) -> None:
+        if self.page is not None and frame == self.page.main_frame:
+            url = str(frame.url)
+            # Tab controls can change only the fragment of the same document.
+            if (
+                self._article_url
+                and url != self._article_url
+                and urldefrag(url).url == urldefrag(self._article_url).url
+            ):
+                self._article_url = url
+            else:
+                self.invalidate_article()
+
+    def is_at(self, url: str) -> bool:
+        if not url or self.page is None:
+            return False
+        with contextlib.suppress(Exception):
+            closed = getattr(self.page, "is_closed", lambda: False)()
+            return (
+                not closed and urldefrag(str(self.page.url)).url == urldefrag(url).url
+            )
+        return False
+
+    def accepted_at(self, url: str) -> bool:
+        return self._article_accepted and self.is_at(url)
+
+    def invalidate_article(self) -> None:
+        if self._article_url is not None:
+            self._article_url = None
+            self._article_accepted = False
+            if self.page is not None:
+                with contextlib.suppress(Exception):
+                    self.page.remove_listener("framenavigated", self._article_navigated)
 
     def mark_seed_ready(self, seed_url: str) -> None:
         normalized_url = normalize_text(seed_url)
@@ -88,6 +136,7 @@ class _SharedBrowserPageSession:
         if self._closed:
             return
         self._closed = True
+        self.invalidate_article()
         for value in (self.page, self.manager):
             if value is not None:
                 with contextlib.suppress(Exception):
@@ -110,6 +159,22 @@ def _runtime_shared_page_session(
         copy_value=False,
     )
     return value if isinstance(value, _SharedBrowserPageSession) else None
+
+
+def runtime_article_page_session(
+    runtime_context: RuntimeContext | None,
+    provider: str,
+    *,
+    create: bool = False,
+) -> _SharedBrowserPageSession | None:
+    if runtime_context is None:
+        return None
+    key = ("browser_workflow", "article_page", provider, threading.get_ident())
+    session = runtime_context.get_session_cache(key, copy_value=False)
+    if session is None and create:
+        session = _SharedBrowserPageSession()
+        runtime_context.set_session_cache(key, session, copy_value=False)
+    return session
 
 
 def _runtime_figure_page_session(

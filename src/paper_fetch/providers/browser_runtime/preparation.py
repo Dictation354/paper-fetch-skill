@@ -14,7 +14,7 @@ from concurrent.futures import Future
 from contextvars import ContextVar
 from importlib import metadata
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from filelock import FileLock, Timeout
 
@@ -35,10 +35,17 @@ def package_versions(site_packages: str | Path | None = None) -> dict[str, str]:
 
 
 class PreparationBudget:
-    def __init__(self, seconds: float, runtime_context: Any = None):
+    def __init__(
+        self,
+        seconds: float,
+        runtime_context: Any = None,
+        *,
+        backend: Literal["byparr", "scrapling"],
+    ):
         self.deadline = time.monotonic() + seconds
         self.context = runtime_context
         self.cancel_check = preparation_cancel_check.get()
+        self._backend = backend
 
     def remaining(self) -> float:
         if self.context is not None:
@@ -47,7 +54,10 @@ class PreparationBudget:
             self.cancel_check()
             cancelled = request_cancel_check.get()
             if cancelled is not None and cancelled():
-                raise RequestCancelledError("Chromium preparation or access cancelled.")
+                browser = "Byparr" if self._backend == "byparr" else "Chromium"
+                raise RequestCancelledError(
+                    f"{browser} preparation or access cancelled."
+                )
         remaining = self.deadline - time.monotonic()
         if self.context is not None:
             remaining = min(
@@ -55,8 +65,10 @@ class PreparationBudget:
             )
         if remaining <= 0:
             raise BrowserRuntimeFailure(
-                "scrapling_timeout",
-                "Chromium preparation or access deadline exhausted.",
+                f"{self._backend}_timeout",
+                "Byparr browser preparation/access deadline exhausted."
+                if self._backend == "byparr"
+                else "Chromium preparation or access deadline exhausted.",
             )
         return remaining
 
@@ -226,7 +238,9 @@ def prepare_chromium(
     verify_package_installation()
     if config.binary_path:
         return Path(config.binary_path)
-    budget = budget or PreparationBudget(config.timeout_ms / 1000, runtime_context)
+    budget = budget or PreparationBudget(
+        config.timeout_ms / 1000, runtime_context, backend="scrapling"
+    )
     env = runtime_context.env if runtime_context is not None else os.environ
     cache = config.browser_cache_dir or browser_cache_dir(env)
 

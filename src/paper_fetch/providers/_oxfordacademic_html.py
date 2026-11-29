@@ -542,12 +542,14 @@ def extract_markdown(
     *,
     metadata: Mapping[str, Any],
     asset_profile: AssetProfile = "all",
+    metadata_already_merged: bool = False,
 ) -> OxfordAcademicExtraction:
-    merged_metadata = merge_metadata_with_html(
-        metadata,
-        html_text,
-        source_url,
-        doi=str(metadata.get("doi") or ""),
+    merged_metadata = (
+        dict(metadata)
+        if metadata_already_merged
+        else merge_metadata_with_html(
+            metadata, html_text, source_url, doi=str(metadata.get("doi") or "")
+        )
     )
     title = str(merged_metadata.get("title") or merged_metadata.get("doi") or "")
     soup = BeautifulSoup(html_text, choose_parser())

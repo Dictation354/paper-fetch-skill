@@ -14,6 +14,7 @@ from .providers.browser_runtime import byparr_preparation as preparation
 from .providers.browser_runtime.backends.byparr import DEFAULT_BYPARR_BACKEND
 from .providers.browser_runtime.byparr_engine import prepare_executable
 from .providers.browser_runtime.byparr_manager import ByparrManager
+from .providers.browser_runtime.preparation import PreparationBudget
 from .providers.browser_runtime.types import BrowserRuntimeFailure
 
 if TYPE_CHECKING:
@@ -74,7 +75,7 @@ def prepare(
             "Byparr cache", "preparing", f"{cache}; download budget 10 minutes"
         )
         runtime = preparation.prepare_components(
-            cache, preparation.PreparationBudget(600)
+            cache, PreparationBudget(600, backend="byparr")
         )
         setup.report(
             "Byparr local launch",

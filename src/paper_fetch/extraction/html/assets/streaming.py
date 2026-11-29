@@ -182,6 +182,8 @@ def stream_asset_candidate(
 ) -> AssetFetchResponse:
     last_failure: RequestFailure | None = None
     retry_wait_seconds = 0.0
+    aip_figure = request_context.provider_name == "aip" and kind.name == "figure"
+    attempt_timings: dict[str, float] = {}
     request_policy = HttpRequestPolicy(
         allowed_hosts=request_context.allowed_hosts,
         sensitive_headers=request_context.sensitive_headers,
@@ -209,6 +211,10 @@ def stream_asset_candidate(
         reservation = request_context.asset_budget.reserve()
         staging_path = unique_asset_staging_path(request_context.staging_dir)
         reservation.register_staging(staging_path)
+        started = time.monotonic()
+        attempt_phase = (
+            "direct_first_attempt" if stream_attempt == 0 else "direct_retry_attempt"
+        )
         try:
             raw_response = transport.stream_to_file(
                 "GET",
@@ -225,6 +231,10 @@ def stream_asset_candidate(
                     on_chunk=reservation.consume,
                 ),
             )
+            if aip_figure:
+                attempt_timings[attempt_phase] = (
+                    attempt_timings.get(attempt_phase, 0) + time.monotonic() - started
+                )
             dimensions = (
                 image_dimensions_from_path(staging_path)
                 if kind.name == "figure"
@@ -256,6 +266,7 @@ def stream_asset_candidate(
                 if transport_timings is not None
                 else {}
             )
+            streamed.timing.update(attempt_timings)
             streamed = with_asset_timing(
                 streamed,
                 "retry_wait",
@@ -279,6 +290,14 @@ def stream_asset_candidate(
             raise
         except RequestFailure as exc:
             reservation.rollback()
+            if aip_figure:
+                attempt_timings[attempt_phase] = (
+                    attempt_timings.get(attempt_phase, 0) + time.monotonic() - started
+                )
+                exc.asset_attempt_timings = {
+                    **attempt_timings,
+                    "retry_wait": retry_wait_seconds,
+                }
             last_failure = exc
             reason_code = normalize_text(str(getattr(exc, "reason_code", "") or ""))
             if reason_code in {

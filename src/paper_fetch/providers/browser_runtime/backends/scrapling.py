@@ -56,7 +56,9 @@ class ScraplingManager:
             raise RuntimeError("Chromium must be used on its owning thread.")
 
     def _budget(self, timeout_ms: float) -> PreparationBudget:
-        return PreparationBudget(timeout_ms / 1000, self.runtime_context)
+        return PreparationBudget(
+            timeout_ms / 1000, self.runtime_context, backend="scrapling"
+        )
 
     def new_context(self) -> Any:
         self._check_owner()

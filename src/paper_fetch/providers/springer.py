@@ -906,13 +906,31 @@ class SpringerClient(ProviderClient):
         fallback_caption: str = "",
         allow_image_asset: bool = False,
         allow_degraded_placeholder: bool = False,
+        table_responses: dict[str, tuple[Any, str]] | None = None,
+        trace: list[TraceEvent] | None = None,
     ) -> tuple[str | None, str | None, dict[str, Any] | None]:
         try:
-            response, response_url = self._fetch_html_response(
-                table_url,
-                context=context,
+            cached_response = (
+                table_responses.get(table_url) if table_responses is not None else None
             )
+            if cached_response is None:
+                started = perf_counter()
+                response, response_url = self._fetch_html_response(
+                    table_url, context=context
+                )
+                if trace is not None:
+                    trace.append(
+                        _springer_html_timing("springer_table_page", started, "ok")
+                    )
+                if table_responses is not None:
+                    table_responses[table_url] = (response, response_url)
+            else:
+                response, response_url = cached_response
         except ProviderFailure as exc:
+            if trace is not None:
+                trace.append(
+                    _springer_html_timing("springer_table_page", started, "fail")
+                )
             propagate_paywall(exc)
             reason = f"Springer inline table supplement for {fallback_label} could not be fetched ({exc.code}: {exc.message})."
             if allow_degraded_placeholder:
@@ -1020,8 +1038,9 @@ class SpringerClient(ProviderClient):
         *,
         context: RuntimeContext,
         asset_profile: AssetProfile = "all",
+        trace: list[TraceEvent] | None = None,
     ) -> tuple[str, list[dict[str, str]], list[str], list[dict[str, Any]]]:
-
+        table_responses: dict[str, tuple[Any, str]] = {}
         soup = BeautifulSoup(html_text, choose_parser())
         table_entries: list[dict[str, str]] = []
         warnings: list[str] = []
@@ -1103,6 +1122,8 @@ class SpringerClient(ProviderClient):
                 fallback_caption=caption,
                 allow_image_asset=allow_image_fallback,
                 allow_degraded_placeholder=True,
+                table_responses=table_responses,
+                trace=trace,
             )
             rendered_page_markdown = table_page_result[0]
             page_warning = table_page_result[1]
@@ -1212,6 +1233,7 @@ class SpringerClient(ProviderClient):
                 response_url,
                 context=context,
                 asset_profile=asset_profile,
+                trace=trace,
             )
         )
         started = perf_counter()

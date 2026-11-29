@@ -73,6 +73,7 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         contract["browser"]["runtime_bundle_built_in"] = True
         contract["browser"]["python_requirements"] = ["scrapling>=0.5.1"]
         contract["browser"]["controller_lifetime"] = "marker"
+        contract["browser"]["article_page_handoff"] = "shared"
         contract["browser"]["shutdown_grace_seconds"] = 60
         contract["browser"]["forced_cleanup_scope"] = "shared"
 
@@ -87,6 +88,9 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         self.assertIn("browser.system_chrome_required must be false", diagnostic)
         self.assertIn("browser.runtime_bundle_built_in must be false", diagnostic)
         self.assertIn("browser.controller_lifetime must be 'private_pipe'", diagnostic)
+        self.assertIn(
+            "browser.article_page_handoff must be 'request_owner_thread'", diagnostic
+        )
         self.assertIn("browser.shutdown_grace_seconds must be 5", diagnostic)
         self.assertIn(
             "browser.forced_cleanup_scope must be 'owned_process_groups'", diagnostic

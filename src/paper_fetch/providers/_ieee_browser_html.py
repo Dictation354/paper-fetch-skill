@@ -43,6 +43,7 @@ from .browser_runtime import (
     merge_browser_context_seeds,
 )
 from .browser_runtime.navigation import navigate_page
+from .browser_workflow.fetchers.context import runtime_article_page_session
 from .browser_workflow.shared import BROWSER_HTML_BLOCKED_RESOURCE_TYPES
 
 IEEE_BROWSER_HTML_NAVIGATION_TIMEOUT_MS = 60000
@@ -134,6 +135,7 @@ def fetch_ieee_browser_html_payload(
         invalid_response_count=0,
     )
     request_started = time.monotonic()
+    retain_page = False
 
     try:
         _remaining_timeout_ms(context, runtime_config.timeout_ms)
@@ -306,7 +308,7 @@ def fetch_ieee_browser_html_payload(
                 fetcher=f"{runtime_config.backend}_ieee_html",
             ),
         )
-        return build_ieee_browser_payload(
+        payload = build_ieee_browser_payload(
             payload_request,
             IeeeBrowserPayloadSource(
                 html_text=html_text,
@@ -340,6 +342,23 @@ def fetch_ieee_browser_html_payload(
                 ),
             ),
         )
+        if has_article_dom and context.asset_profile in {"body", "all"}:
+            with contextlib.suppress(Exception):
+                page.remove_listener("response", remember_rest_response)
+                if BROWSER_HTML_BLOCKED_RESOURCE_TYPES:
+                    page.unroute("**/*", route_handler)
+                article_session = runtime_article_page_session(
+                    context, provider_name, create=True
+                )
+                if article_session is not None:
+                    article_session.close()
+                    article_session.bind(
+                        manager=None, context=active_browser_context, page=page
+                    )
+                    article_session.stage_article(browser_final_url)
+                    article_session.confirm_article(browser_final_url)
+                    retain_page = article_session.accepted_at(browser_final_url)
+        return payload
     except BrowserRuntimeFailure as exc:
         propagate_paywall(exc)
         raise _browser_failure_as_provider_failure(
@@ -355,7 +374,7 @@ def fetch_ieee_browser_html_payload(
             ERROR, f"IEEE browser HTML fallback failed ({message})."
         ) from exc
     finally:
-        if page is not None:
+        if page is not None and not retain_page:
             with contextlib.suppress(Exception):
                 page.close()
         if browser_session_scope is not None:

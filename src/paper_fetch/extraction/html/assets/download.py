@@ -151,6 +151,7 @@ class AssetDownloadOptions:
     artifact_store: Any | None = None
     runtime_context: Any | None = None
     host_recovery_circuit: AssetHostRecoveryCircuit | None = None
+    during_direct_workers: Callable[[], None] | None = None
     _fallback_candidate_builder: Callable[..., list[str]] | None = None
 
     def __post_init__(self) -> None:
@@ -1179,6 +1180,11 @@ def download_assets(
             else None
         ),
         asset_download_concurrency=effective_concurrency,
+        during_workers=(
+            active_options.during_direct_workers
+            if not caller_thread_browser or two_stage_caller_thread_recovery
+            else None
+        ),
         force_worker_thread=(
             kind.name == "figure"
             and active_document_fetcher is not None

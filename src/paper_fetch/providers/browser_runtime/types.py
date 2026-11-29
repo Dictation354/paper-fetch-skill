@@ -9,7 +9,6 @@ from typing import Any, TypedDict
 
 DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS = 120000
 DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS = 8
-DEFAULT_BROWSER_RUNTIME_WARM_WAIT_SECONDS = 1
 
 
 @dataclass(frozen=True)
@@ -26,6 +25,7 @@ class BrowserRuntimeConfig:
     backend: str = "scrapling"
     browser_cache_dir: Path | None = None
     component_cache_dir: Path | None = None
+    browser_budget_ms: int | None = None
 
 
 @dataclass(frozen=True)
@@ -57,6 +57,7 @@ class BrowserHtmlFetchOptions:
     empty_script_response_urls: frozenset[str] | tuple[str, ...] = frozenset()
     readiness_budget_seconds: float | None = None
     reuse_runtime_page: bool = False
+    retain_article_page: bool = False
 
 
 @dataclass(frozen=True)

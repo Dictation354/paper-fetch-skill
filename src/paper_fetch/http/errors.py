@@ -52,6 +52,7 @@ class RequestFailure(Exception):
         self.headers = dict(headers or {})
         self.url = url
         self.retry_after_seconds = retry_after_seconds
+        self.asset_attempt_timings: dict[str, float] = {}
         self.error_category = _normalize_request_error_category(error_category)
         self.retryable = retryable
         # Additive detail for callers that expose machine-readable diagnostics.
