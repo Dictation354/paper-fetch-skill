@@ -19,13 +19,16 @@ paper-fetch fetch --progress text --query "10.1186/1471-2105-11-421"
 
 需要跨会话保留新结果时，用 `--preset cacheable_read` 并通过 `--output-dir` 指定任务输出目录。交接时记录论文身份、验收范围、`body_path`、`section_index_path`、`manifest_path`、`image_index_path`，以及已下载图片的 asset ID 和实际路径。
 
-批量抓取时，在 `dois.txt` 中每行写一个 DOI。以下命令将 stdout 中的逐篇 JSON 回执写入 `receipts.jsonl`（每行一篇），进度仍输出到 stderr。
+批量抓取时，在 `dois.txt` 中每行写一个 DOI。跨目录任务先用 `lookup --query-file` 和多个 `--output-dir` 查找已验收全文，只将缺项交给 `fetch`。每批创建独立的汇总与 stdout 回执路径。
 
 ```bash
-paper-fetch fetch --query-file dois.txt --batch-concurrency 4 --output-dir ./papers > receipts.jsonl
+mkdir -p ./papers
+batch_dir=$(mktemp -d ./papers/batch.XXXXXX)
+paper-fetch fetch --query-file dois.txt --batch-concurrency 4 --output-dir ./papers \
+  --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
 ```
 
-通过 `identity`、`target_satisfied`、`acceptance` 和 `error` 确认实际交付，并保留回执供后续复用。默认紧凑回执 `paper-fetch/receipt` 在顶层提供 `body_path`、`section_index_path` 和 `image_index_path`。直接用这些字段定位文件，完整产物清单见逐篇 manifest 的 `output_artifacts`。默认正文及索引保存在独立系统临时目录，命令退出后仍可读取。Nature 文章的无标题引言可从 `Main` 起读。
+通过 `identity` 和 `error` 核对身份与失败原因。紧凑回执按 `target_satisfied` 统计目标满足数，按 `acceptance.has_fulltext` 统计全文。最终 manifest 按 `acceptance.content.has_fulltext` 统计全文。默认紧凑回执 `paper-fetch/receipt` 在顶层提供 `body_path`、`section_index_path` 和 `image_index_path`。直接用这些字段定位文件，完整产物清单见逐篇 manifest 的 `output_artifacts`。默认正文及索引保存在独立系统临时目录，命令退出后仍可读取。Nature 文章的无标题引言可从 `Main` 起读。
 
 读取方法章时，按每篇回执分别操作。
 
@@ -56,7 +59,7 @@ paper-fetch fetch --progress text --target supplementary --query DOI --output-di
 
 - 尊重用户明确的来源、路径、资产范围及覆盖授权。默认预设只补全未指定选项。
 - 建库从逐篇回执或最终 `batch-results.jsonl` 读取，按 DOI、已验证规范 URL、最后按 manifest 路径识别论文，保留实际获取状态。普通目录扫描排除 `.paper-fetch-results`，避免重复计入正文快照。
-- 同一任务的同出版社 DOI 一起交给 `--query-file`，由批内调度安排名额。宿主截断输出后，从文本进度开头提示的运行目录读取 `<index>/receipt.json`。保存每篇身份、路径及实际阅读进度。
+- 同一任务的同出版社 DOI 一起交给 `--query-file`，由批内调度安排名额。宿主有硬超时时，用 `--progress jsonl --control-stdin` 在超时前发出协作取消，再用 `run_id` 打开已落盘的回执。命令见[进度与取消](references/cli-workflow.md#进度与取消)。
 - 仅解析用 `paper-fetch resolve --query ...`；仅探测用 `paper-fetch check --query ...`，都支持 query-file；探测不自动升级为抓取。
 - 依据 `target_satisfied`、acceptance 和实际文件判断交付，`status` 只表示任务生命周期。依据 acceptance 判断全文、摘要、元数据及降级。全文降级结果仍可成功；仅摘要、元数据或失败退出码为 1，保留文件回执；参数错误为 2。
 - AMS 联网正文、附件和补图必须先有 `paper-fetch auth ams` 成功且原生 profile 重开验证通过的状态。交互 CLI 缺少状态时先认证再继续；非交互及 `--control-stdin` 返回 `auth_required`。兼容缓存和已有本地文件可直接复用；resolve/check 不自动认证。

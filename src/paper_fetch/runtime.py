@@ -131,6 +131,9 @@ class RuntimeContext:
     deadline_monotonic: float | None = None
     browser_deadline_monotonic: float | None = None
     browser_execution_started_at: float | None = None
+    wiley_navigation_timeouts: dict[tuple[Path, str], float] | None = field(
+        default=None, init=False, repr=False
+    )
     _parse_cache_lock: threading.RLock = field(
         default_factory=threading.RLock, init=False, repr=False
     )

@@ -3,6 +3,9 @@
 import base64
 import contextlib
 import os
+import signal
+import subprocess
+import sys
 import threading
 import time
 from dataclasses import replace
@@ -12,6 +15,10 @@ from pathlib import Path
 import pytest
 
 from paper_fetch.providers.browser_runtime.api import fetch_html_with_browser
+from paper_fetch.providers.browser_runtime.chromium_launcher import (
+    descendant_process_groups,
+)
+from paper_fetch.providers.browser_runtime.context import browser_context
 from paper_fetch.providers.browser_runtime.navigation import navigate_page
 from paper_fetch.providers.browser_runtime.types import (
     BrowserHtmlFetchOptions,
@@ -133,6 +140,125 @@ def _config(tmp_path, provider="pnas"):
         user_data_dir=tmp_path / f"{provider}-scrapling",
         backend="scrapling",
     )
+
+
+_CONTROLLER = """
+import sys
+import time
+from dataclasses import replace
+from pathlib import Path
+from paper_fetch.providers.browser_runtime.api import load_runtime_config
+from paper_fetch.providers.browser_runtime.backends.scrapling import ScraplingManager
+from paper_fetch.providers.browser_runtime.context import open_browser_context
+from paper_fetch.providers.browser_runtime.navigation import navigate_page
+
+phase, directory, url, executable = sys.argv[1:]
+root = Path(directory)
+config = load_runtime_config({
+    "PAPER_FETCH_BROWSER_BINARY_PATH": executable,
+    "XDG_DATA_HOME": directory,
+}, provider="pnas", doi="10.1073/pnas.test")
+config = replace(config, profile_dir=root / "profile")
+original_wait = ScraplingManager._wait_for
+
+def notify(manager):
+    (root / "launcher").write_text(str(manager.process.process.pid))
+
+def wait_for(manager, path, budget, page=None):
+    if phase == "startup" and path.name == "ready.json":
+        notify(manager)
+    return original_wait(manager, path, budget, page)
+
+ScraplingManager._wait_for = wait_for
+manager, context = open_browser_context(config)
+if phase == "reopen":
+    assert context.new_page().url == "about:blank"
+    manager.close()
+    sys.exit()
+notify(manager.manager)
+if phase == "navigation":
+    navigate_page(context.new_page(), url, timeout_ms=20000)
+time.sleep(30)
+"""
+
+
+def _process_running(pid):
+    status = subprocess.run(
+        ["/bin/ps", "-o", "stat=", "-p", str(pid)],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    return bool(status and not status.startswith("Z"))
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX controller lifetime pipe")
+@pytest.mark.parametrize("phase", ["startup", "idle", "navigation", "stalled_shutdown"])
+def test_controller_killed_reaps_chromium_and_preserves_external_browser(
+    prepared, site, tmp_path, phase
+):
+    base, _, calls = site
+    executable = os.environ["PAPER_FETCH_BROWSER_BINARY_PATH"]
+    config = replace(_config(tmp_path), binary_path=executable)
+    external_config = replace(config, profile_dir=tmp_path / "external")
+    launcher_file = tmp_path / "launcher"
+    log_path = tmp_path / "controller.log"
+    launcher_pid = None
+    groups = set()
+    command = [sys.executable, "-c", _CONTROLLER]
+    arguments = [str(tmp_path), base + "/slow", executable]
+    with browser_context(external_config) as external, log_path.open("w+") as log:
+        external_page = external.context.new_page()
+        with subprocess.Popen(
+            [*command, phase, *arguments],
+            stdout=log,
+            stderr=log,
+        ) as controller:
+            try:
+                deadline = time.monotonic() + 15
+                while time.monotonic() < deadline and controller.poll() is None:
+                    pid_text = (
+                        launcher_file.read_text() if launcher_file.exists() else ""
+                    )
+                    if pid_text and (phase != "navigation" or "/slow" in calls):
+                        launcher_pid = int(pid_text)
+                        break
+                    time.sleep(0.02)
+                assert launcher_pid is not None, log_path.read_text()
+                groups = descendant_process_groups(launcher_pid)
+                if phase != "startup":
+                    assert groups
+                if phase == "stalled_shutdown":
+                    for group in groups:
+                        os.killpg(group, signal.SIGSTOP)
+                killed_at = time.monotonic()
+                controller.kill()
+                assert controller.wait(timeout=5) == -signal.SIGKILL
+                deadline = time.monotonic() + 7
+                while time.monotonic() < deadline and any(
+                    _process_running(pid) for pid in groups | {launcher_pid}
+                ):
+                    time.sleep(0.05)
+                assert not any(_process_running(pid) for pid in groups | {launcher_pid})
+                if phase == "stalled_shutdown":
+                    assert time.monotonic() - killed_at >= 4.9
+                reopened = subprocess.run(
+                    [*command, "reopen", *arguments],
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                    check=False,
+                )
+                assert reopened.returncode == 0, reopened.stderr
+                external_page.goto(base)
+                assert external_page.title() == "Local article"
+            finally:
+                if controller.poll() is None:
+                    controller.kill()
+                for group in groups | ({launcher_pid} if launcher_pid else set()):
+                    if _process_running(group):
+                        with contextlib.suppress(ProcessLookupError):
+                            os.killpg(group, signal.SIGKILL)
 
 
 @pytest.mark.parametrize("provider", ["pnas", "elsevier"])

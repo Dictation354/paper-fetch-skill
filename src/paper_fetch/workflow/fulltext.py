@@ -34,6 +34,7 @@ from ..quality.access_boundary import (
 from ..reason_codes import (
     ABSTRACT_ONLY,
     AUTH_REQUIRED,
+    BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
     ERROR,
     FULLTEXT,
     IDENTITY_MISMATCH,
@@ -416,6 +417,17 @@ def _try_official_provider(
             )
         if provider_name == "ams" and exc.code == AUTH_REQUIRED:
             raise PaperFetchFailure.from_provider_failure(exc) from error
+        if (
+            provider_name == "science"
+            and exc.diagnostics.error_category == BROWSER_PROFILE_EXTERNAL_OCCUPANCY
+        ):
+            raise PaperFetchFailure.from_provider_failure(
+                exc.with_updates(
+                    trace=merge_trace(events, merge_trace(workflow_trace, exc.trace)),
+                    warnings=[*warnings, *exc.warnings],
+                ),
+                doi=doi,
+            ) from error
         if confirmed_paywall(exc):
             if not strategy.allow_metadata_only_fallback:
                 raise PaperFetchFailure.from_provider_failure(exc) from error

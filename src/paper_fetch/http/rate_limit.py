@@ -5,6 +5,13 @@ from __future__ import annotations
 import threading
 import urllib.parse
 from collections.abc import Callable
+from typing import Protocol
+
+
+class HostSlot(Protocol):
+    def acquire(self) -> object: ...
+
+    def release(self) -> None: ...
 
 
 class RequestRateGate:
@@ -18,12 +25,14 @@ class RequestRateGate:
         sleep: Callable[[float], None],
         has_cancel_hooks: Callable[[], bool],
         check_cancelled: Callable[[], None],
+        remaining_time: Callable[[], float],
     ) -> None:
         self.per_host_concurrency = max(1, int(per_host_concurrency))
         self._clock = clock
         self._sleep = sleep
         self._has_cancel_hooks = has_cancel_hooks
         self._check_cancelled = check_cancelled
+        self._remaining_time = remaining_time
         self._host_semaphores: dict[str, threading.BoundedSemaphore] = {}
         self._host_semaphores_lock = threading.Lock()
         self._cooldown_until: dict[str, float] = {}
@@ -60,7 +69,7 @@ class RequestRateGate:
 
     def sleep_without_host_slot(
         self,
-        semaphore: threading.BoundedSemaphore | None,
+        semaphore: HostSlot | None,
         seconds: float,
     ) -> None:
         if seconds <= 0:
@@ -77,7 +86,7 @@ class RequestRateGate:
     def wait_for_cooldown(
         self,
         key: str,
-        semaphore: threading.BoundedSemaphore | None,
+        semaphore: HostSlot | None,
     ) -> None:
         while key:
             with self._cooldown_lock:
@@ -96,7 +105,7 @@ class RequestRateGate:
         self,
         key: str,
         minimum_interval_seconds: float,
-        semaphore: threading.BoundedSemaphore | None,
+        semaphore: HostSlot | None,
     ) -> None:
         interval = max(0.0, float(minimum_interval_seconds))
         if not key or interval <= 0:
@@ -137,21 +146,29 @@ class RequestRateGate:
     def _acquire_rate_start_gate(
         self,
         gate: threading.Lock,
-        semaphore: threading.BoundedSemaphore | None,
+        semaphore: HostSlot | None,
     ) -> None:
         if semaphore is not None:
             semaphore.release()
+        acquired = False
         try:
             if not self._has_cancel_hooks():
                 gate.acquire()
+                acquired = True
                 return
             while True:
                 self._check_cancelled()
-                if gate.acquire(timeout=0.05):
+                if gate.acquire(timeout=min(0.05, self._remaining_time())):
+                    acquired = True
                     return
         finally:
             if semaphore is not None:
-                semaphore.acquire()
+                try:
+                    semaphore.acquire()
+                except BaseException:
+                    if acquired:
+                        gate.release()
+                    raise
 
 
 __all__ = ["RequestRateGate"]

@@ -33,7 +33,7 @@ bundle 的 `BrowserAssetPolicy` 显式声明附件点击和 figure page 能力�
 请求期限。切换出版社前关闭上一会话并释放锁，不交叉持锁等待。外部占用、归属冲突、
 元数据损坏和等待超时明确报错，不删除 Chromium 原生锁或回退临时会话。
 
-受管子进程启动 Chromium，调用线程经本机 CDP 拿到同一上下文。退出时由 Windows Job Object 或 POSIX 进程组清理所属进程。配置项见[浏览器后端](browser-backends.md#选择与配置)。
+受管子进程启动 Chromium，调用线程经本机 CDP 拿到同一上下文。POSIX launcher 从私有管道获知控制进程退出，启动、空闲或导航期间均可进入关闭流程。5 秒后仍未关闭时，launcher 只回收本次启动的进程组。Windows 由 Job Object 清理所属进程。profile 状态刷新异常时，仍会在释放目录锁前关闭浏览器。配置项见[浏览器后端](browser-backends.md#选择与配置)。
 启动进度与错误写 stderr；CLI stdout 默认只承载逐篇 JSON 回执。
 
 ## HTML 策略与资源阻断

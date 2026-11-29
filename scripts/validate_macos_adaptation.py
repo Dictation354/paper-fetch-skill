@@ -250,6 +250,17 @@ def validate_contract(
         "_paper_fetch_browser_runtime_policy",
     )
     browser = contract.get("browser", {})
+    launcher = _load_module(
+        repo_root / "src/paper_fetch/providers/browser_runtime/chromium_launcher.py",
+        "_paper_fetch_chromium_launcher",
+    )
+    for key, expected in {
+        "controller_lifetime": "private_pipe",
+        "shutdown_grace_seconds": launcher.SHUTDOWN_GRACE_SECONDS,
+        "forced_cleanup_scope": "owned_process_groups",
+    }.items():
+        if browser.get(key) != expected:
+            errors.append(f"browser.{key} must be {expected!r}")
     for key in ("system_chrome_required", "runtime_bundle_built_in"):
         if browser.get(key) is not False:
             errors.append(f"browser.{key} must be false")

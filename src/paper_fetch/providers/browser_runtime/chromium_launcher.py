@@ -5,11 +5,63 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import os
 import runpy
+import signal
+import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 from typing import Any
+
+SHUTDOWN_GRACE_SECONDS = 5
+
+
+def descendant_process_groups(root_pid: int, *, timeout: float = 1) -> set[int]:
+    # Patchright starts Chromium as a separate process-group leader on POSIX.
+    try:
+        table = subprocess.check_output(
+            ["/bin/ps", "-axo", "pid=,ppid=,pgid="], text=True, timeout=timeout
+        )
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    children: dict[int, list[tuple[int, int]]] = {}
+    for row in table.strip().splitlines():
+        pid, parent, group = map(int, row.split())
+        children.setdefault(parent, []).append((pid, group))
+    pending = [root_pid]
+    groups = set()
+    while pending:
+        for pid, group in children.get(pending.pop(), ()):
+            if pid == group:
+                groups.add(group)
+            pending.append(pid)
+    return groups
+
+
+def _watch_controller(fd: int, shutdown: threading.Event) -> None:
+    with os.fdopen(fd, "rb") as pipe:
+        pipe.read()
+    deadline = time.monotonic() + SHUTDOWN_GRACE_SECONDS
+    pid = os.getpid()
+    groups = descendant_process_groups(pid)
+    shutdown.set()
+    # Keep tracking during startup cancellation, when Patchright may still
+    # spawn Chromium. The daemon thread exits with a cleanly stopped launcher.
+    while (remaining := deadline - time.monotonic()) > 0.1:
+        time.sleep(0.1)
+        remaining = deadline - time.monotonic()
+        if remaining > 0:
+            groups.update(descendant_process_groups(pid, timeout=min(1, remaining)))
+    time.sleep(max(0.0, deadline - time.monotonic()))
+    for group in groups - {pid}:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(group, signal.SIGKILL)
+    if os.getpgrp() == pid:
+        os.killpg(pid, signal.SIGKILL)
+    else:
+        os.kill(pid, signal.SIGKILL)
 
 
 async def _target_page(context: Any, target_id: str) -> Any:
@@ -145,19 +197,44 @@ async def _serve(root: Path, settings: dict) -> None:
             await session.close()
 
 
+async def _serve_until_shutdown(
+    root: Path, settings: dict, shutdown: threading.Event
+) -> None:
+    task = asyncio.create_task(_serve(root, settings))
+    try:
+        while not shutdown.is_set() and not task.done():
+            await asyncio.wait({task}, timeout=0.02)
+        if task.done():
+            task.result()
+    finally:
+        if not task.done():
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+
+
 def main() -> None:
+    shutdown = threading.Event()
+    if len(sys.argv) > 2:
+        fd = int(sys.argv[2])
+        os.set_inheritable(fd, False)
+        threading.Thread(
+            target=_watch_controller, args=(fd, shutdown), daemon=True
+        ).start()
     config = Path(sys.argv[1])
     root = config.parent
     settings = json.loads(config.read_text(encoding="utf-8"))
     while not (root / "start").exists():
-        time.sleep(0.01)
+        if shutdown.wait(0.01):
+            return
+    if shutdown.is_set():
+        return
     sys.path[:0] = settings["site_paths"]
     sys.dont_write_bytecode = True
     if settings.get("install"):
         sys.argv = ["patchright", "install", "--no-shell", "chromium"]
         runpy.run_module("patchright", run_name="__main__", alter_sys=True)
     else:
-        asyncio.run(_serve(root, settings))
+        asyncio.run(_serve_until_shutdown(root, settings, shutdown))
 
 
 if __name__ == "__main__":

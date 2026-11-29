@@ -17,6 +17,7 @@ from filelock import Timeout as FileLockTimeout
 
 from ...http import RequestCancelledError
 from ...http.transport import request_cancel_check
+from ...reason_codes import BROWSER_PROFILE_EXTERNAL_OCCUPANCY
 from .backends.scrapling import ScraplingManager
 from .paths import _atomic_write_json, default_provider_user_data_dir
 from .types import BrowserRuntimeConfig, BrowserRuntimeFailure
@@ -219,7 +220,7 @@ class PublisherProfileManager:
             # Never remove Chromium's own locks; a live external owner must fail clearly.
             if _native_profile_occupied(self.path):
                 raise BrowserRuntimeFailure(
-                    "browser_profile_external_occupancy",
+                    BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
                     f"Native Chromium profile is externally occupied (or has a native lock): {self.path}",
                 )
             self.diagnostics["native_profile_reopened"] = self.metadata.get(
@@ -317,10 +318,12 @@ class PublisherProfileManager:
     def close(self) -> None:
         self._assert_owner()
         try:
-            if self.context is not None:
-                self.refresh()
-            if self.manager is not None:
-                self.manager.close()
+            try:
+                if self.context is not None:
+                    self.refresh()
+            finally:
+                if self.manager is not None:
+                    self.manager.close()
             if self.context is not None:
                 self.metadata["native_stamp"] = _native_stamp(self.path)
                 _atomic_write_json(self.path / METADATA_FILENAME, self.metadata)

@@ -72,6 +72,9 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         contract["browser"]["system_chrome_required"] = True
         contract["browser"]["runtime_bundle_built_in"] = True
         contract["browser"]["python_requirements"] = ["scrapling>=0.5.1"]
+        contract["browser"]["controller_lifetime"] = "marker"
+        contract["browser"]["shutdown_grace_seconds"] = 60
+        contract["browser"]["forced_cleanup_scope"] = "shared"
 
         diagnostic = "\n".join(validator.validate_contract(contract))
 
@@ -83,6 +86,11 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         self.assertIn("browser.python_requirements must match the pinned", diagnostic)
         self.assertIn("browser.system_chrome_required must be false", diagnostic)
         self.assertIn("browser.runtime_bundle_built_in must be false", diagnostic)
+        self.assertIn("browser.controller_lifetime must be 'private_pipe'", diagnostic)
+        self.assertIn("browser.shutdown_grace_seconds must be 5", diagnostic)
+        self.assertIn(
+            "browser.forced_cleanup_scope must be 'owned_process_groups'", diagnostic
+        )
 
     def test_codex_discovery_contract_drift_is_rejected(self) -> None:
         contract = validator.load_contract()

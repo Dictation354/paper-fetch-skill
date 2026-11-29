@@ -33,12 +33,13 @@ class PreparationBudget:
     def __init__(self, seconds: float, runtime_context: Any = None):
         self.deadline = time.monotonic() + seconds
         self.context = runtime_context
+        self.cancel_check = preparation_cancel_check.get()
 
     def remaining(self) -> float:
         if self.context is not None:
             self.context.raise_if_cancelled()
         else:
-            preparation_cancel_check.get()()
+            self.cancel_check()
             cancelled = request_cancel_check.get()
             if cancelled is not None and cancelled():
                 raise RequestCancelledError("Chromium preparation or access cancelled.")

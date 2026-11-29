@@ -7,6 +7,7 @@ import shutil
 import threading
 import time
 from contextlib import redirect_stderr, redirect_stdout
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -953,6 +954,117 @@ def test_batch_rejects_single_manifest_option(tmp_path: Path) -> None:
     assert "single-paper only" in stderr.getvalue()
 
 
+def test_batch_results_conflict_suggests_explicit_new_path_and_overwrite(
+    tmp_path, capsys
+):
+    queries = tmp_path / "queries.txt"
+    queries.write_text("10.1000/acceptance\n")
+    results = tmp_path / "existing.jsonl"
+    results.write_text("existing results\n")
+    assert (
+        cli.main(
+            [
+                "fetch",
+                "--query-file",
+                str(queries),
+                "--output-dir",
+                str(tmp_path),
+                "--batch-results",
+                str(results),
+            ]
+        )
+        == 1
+    )
+    reason = json.loads(capsys.readouterr().err)["reason"]
+    assert str(results) in reason
+    assert "new --batch-results path" in reason and "--overwrite" in reason
+    assert results.read_text() == "existing results\n"
+
+
+@pytest.mark.parametrize("batch", [False, True])
+def test_science_occupancy_retains_resolved_identity_and_trace(
+    batch, monkeypatch, tmp_path, capsys
+):
+    from paper_fetch import service
+    from paper_fetch.config import XDG_DATA_HOME_ENV_VAR
+    from paper_fetch.providers import _pdf_fallback
+    from paper_fetch.providers.browser_runtime.types import BrowserRuntimeFailure
+    from paper_fetch.providers.browser_workflow.shared import (
+        default_browser_workflow_deps,
+    )
+    from paper_fetch.providers.science import ScienceClient
+    from paper_fetch.resolve.query import ResolvedQuery
+    from paper_fetch.workflow import fulltext
+
+    doi = "10.1126/science.example"
+    url = f"https://www.science.org/doi/full/{doi}"
+    query = "Example Science Article"
+    env = {XDG_DATA_HOME_ENV_VAR: str(tmp_path)}
+    reason = "browser_profile_external_occupancy"
+    occupancy = mock.Mock(
+        side_effect=BrowserRuntimeFailure(reason, "Native profile is occupied")
+    )
+    pdf = mock.Mock(
+        side_effect=_pdf_fallback.PdfFetchFailure(
+            "pdf_download_failed", "HTTP PDF unavailable"
+        )
+    )
+    deps = replace(
+        default_browser_workflow_deps(),
+        ensure_runtime_ready=lambda runtime: None,
+        fetch_html_with_browser=occupancy,
+    )
+    client = ScienceClient(transport=mock.Mock(), env=env, deps=deps)
+    monkeypatch.setattr(_pdf_fallback, "fetch_pdf_over_http", pdf)
+    monkeypatch.setattr(
+        runtime_module.RuntimeContext, "get_clients", lambda self: {"science": client}
+    )
+    monkeypatch.setattr(cli, "build_runtime_env", lambda: env)
+    monkeypatch.setattr(
+        fulltext,
+        "fetch_metadata_for_resolved_query",
+        lambda *args, **kwargs: (
+            {"doi": doi, "title": query, "landing_page_url": url},
+            "science",
+            [trace_event("metadata", "crossref", "ok")],
+        ),
+    )
+
+    def resolve(value, **kwargs):
+        return ResolvedQuery(
+            query=value,
+            query_kind="title",
+            doi=doi,
+            landing_url=url,
+            provider_hint="science",
+            confidence=1.0,
+            candidates=[],
+        )
+
+    monkeypatch.setattr(cli, "resolve_paper", resolve)
+    monkeypatch.setattr(service, "resolve_paper", resolve)
+    command = ["fetch", "--output-dir", str(tmp_path)]
+    if batch:
+        queries = tmp_path / "queries.txt"
+        queries.write_text(query + "\n")
+        command.extend(["--query-file", str(queries)])
+    else:
+        command.extend(["--query", query])
+    assert cli.main(command) == 1
+    receipt = json.loads(capsys.readouterr().out)
+    assert receipt["status"] == "failed"
+    assert receipt["doi"] == doi
+    assert reason in receipt["failure_codes"]
+    assert receipt["error"]["provider"] == "science"
+    manifest = json.loads(Path(receipt["manifest_path"]).read_text())
+    assert manifest["error"]["error_category"] == reason
+    assert reason in [event.get("code") for event in manifest["trace"]]
+    assert any(event["stage"] == "resolve" for event in manifest["trace"])
+    assert any(event["stage"] == "metadata" for event in manifest["trace"])
+    occupancy.assert_called_once()
+    pdf.assert_called_once()
+
+
 def test_single_progress_jsonl_keeps_stdout_and_manifest_identical(
     tmp_path, monkeypatch, capsys
 ):
@@ -1151,10 +1263,21 @@ def test_batch_duplicate_cancellation_preserves_other_dependants(
     assert [record["record_status"] for record in records] == [
         "aborted" if index in cancel_indexes else "completed" for index in (1, 2)
     ]
-    events = [json.loads(line) for line in capsys.readouterr().err.splitlines()]
+    captured = capsys.readouterr()
+    events = [json.loads(line) for line in captured.err.splitlines()]
     assert [
         event["record"] for event in events if event["type"] == "terminal"
     ] == records
+    run_id = next(event["run_id"] for event in events if event["type"] == "run_started")
+    for receipt in map(json.loads, captured.out.splitlines()):
+        path = (
+            tmp_path
+            / ".paper-fetch-results"
+            / run_id
+            / str(receipt["index"])
+            / "receipt.json"
+        )
+        assert json.loads(path.read_text()) == receipt
 
 
 def test_batch_progress_reports_out_of_order_before_final_manifest(

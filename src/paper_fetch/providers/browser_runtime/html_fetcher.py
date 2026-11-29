@@ -1388,6 +1388,14 @@ def fetch_browser_html(
                         url=normalized_url,
                         timeout_ms=candidate_timeout_ms,
                     )
+                except BrowserRuntimeFailure as exc:
+                    if (
+                        publisher == "wiley"
+                        and exc.kind == "scrapling_timeout"
+                        and exc.details.get("stage") == "navigation"
+                    ):
+                        candidate_trace["navigation_timed_out"] = True
+                    raise
                 finally:
                     navigator = getattr(browser_context, "__dict__", {}).get(
                         "_paper_fetch_navigator"
@@ -1470,6 +1478,8 @@ def fetch_browser_html(
                 if isinstance(exc, BrowserRuntimeFailure):
                     candidate_failure = exc
                     candidate_failure.details.setdefault("browser_runtime_trace", trace)
+                    if publisher == "wiley":
+                        candidate_failure.details.setdefault("trace", trace)
                     candidate_failure.details.setdefault("stage", "navigation")
                 else:
                     candidate_failure = BrowserRuntimeFailure(

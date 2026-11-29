@@ -78,6 +78,7 @@ class PaperFetchFailure(Exception):
         failure: ProviderFailure,
         *,
         candidates: list[dict[str, Any]] | None = None,
+        doi: str | None = None,
     ) -> PaperFetchFailure:
         return cls(
             failure.code,
@@ -88,6 +89,7 @@ class PaperFetchFailure(Exception):
             trace=failure.trace,
             missing_env=failure.missing_env,
             diagnostics=failure.diagnostics,
+            doi=doi,
         )
 
 

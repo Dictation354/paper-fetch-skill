@@ -35,6 +35,7 @@ XML_ENTITIES_FORBIDDEN = "xml_entities_forbidden"
 XML_MALFORMED = "xml_malformed"
 BROWSER_CONTEXT_CREATE_FAILED = "browser_context_create_failed"
 BROWSER_PAGE_CREATE_FAILED = "browser_page_create_failed"
+BROWSER_PROFILE_EXTERNAL_OCCUPANCY = "browser_profile_external_occupancy"
 BROWSER_RUNTIME_FAILURE_CODES = frozenset(
     {
         BROWSER_CONTEXT_CREATE_FAILED,
