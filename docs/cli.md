@@ -169,18 +169,43 @@ from threading import Timer
 output = Path("papers").resolve()
 output.mkdir(exist_ok=True)
 batch = Path(tempfile.mkdtemp(prefix="batch.", dir=output))
-with (batch / "receipts.jsonl").open("w") as stdout, subprocess.Popen(
-    ["paper-fetch", "fetch", "--query-file", "queries.txt",
-     "--output-dir", str(output), "--batch-results", str(batch / "batch-results.jsonl"),
-     "--progress", "jsonl", "--control-stdin"],
-    stdin=subprocess.PIPE, stdout=stdout, stderr=subprocess.PIPE,
-    text=True, encoding="utf-8",
-) as child:
+with (
+    (batch / "receipts.jsonl").open("w") as stdout,
+    subprocess.Popen(
+        [
+            "paper-fetch",
+            "fetch",
+            "--query-file",
+            "queries.txt",
+            "--output-dir",
+            str(output),
+            "--batch-results",
+            str(batch / "batch-results.jsonl"),
+            "--progress",
+            "jsonl",
+            "--control-stdin",
+        ],
+        stdin=subprocess.PIPE,
+        stdout=stdout,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+    ) as child,
+):
+
     def cancel(run_id):
         with suppress(BrokenPipeError, ValueError):
-            child.stdin.write(json.dumps({
-                "protocol_version": 1, "run_id": run_id, "command": "cancel", "index": None,
-            }) + "\n")
+            child.stdin.write(
+                json.dumps(
+                    {
+                        "protocol_version": 1,
+                        "run_id": run_id,
+                        "command": "cancel",
+                        "index": None,
+                    }
+                )
+                + "\n"
+            )
             child.stdin.flush()
 
     run_id = None

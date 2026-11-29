@@ -8,6 +8,14 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.2.5 - 2026-11-29
+
+- Use Byparr with InvisiblePlaywright on Linux and Windows x86_64. macOS and other supported architectures use Scrapling Chromium. The browser extras and offline installers include the packages for their platform, and Chromium keeps a separate publisher profile.
+- Reuse verified article pages and supplementary index pages for attachment clicks. Share download capacity between eligible direct figure downloads and supplementary transfers, and record click, transfer, and timeout diagnostics in the article's output.
+- Improve article image discovery and retrieval, including arXiv body images, IEEE originals, and concurrent Copernicus figure and supplement downloads. Advance the extraction revision to 18 so cached results are reassessed on fetch.
+- Apply a shared full-text deadline to Copernicus landing, XML, and PDF requests, and report PDF download timing on timeout.
+- Preserve the resolved DOI in failed batch records when available and explain how to retain an existing batch results file. In eligible Wiley Chromium batches, briefly prefer the TDM PDF route after a publisher navigation timeout.
+
 ## 8.2.4 - 2026-11-28
 
 - Fix Science and PNAS supplementary downloads when Chromium reports only the final download event. Match the same-origin endpoint to the clicked link's DOI and filename, and preserve the verified filename and both URLs in the archive.

@@ -8,6 +8,14 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.2.5 - 2026-11-29
+
+- Linux 和 Windows x86_64 使用 Byparr 与 InvisiblePlaywright，macOS 及其他受支持的架构使用 Scrapling Chromium。浏览器扩展依赖和离线安装包按平台提供对应组件，Chromium 使用独立的出版社 profile。
+- 点击下载补充材料时复用已核验的文章页与附件目录页。符合条件的图片直连下载和补充材料下载共享并发额度，点击、传输和超时诊断随逐篇结果落盘。
+- 改进 arXiv 正文图片识别、IEEE 原图获取和 Copernicus 图片与补充材料并行下载。提取修订号升至 18，重新抓取时按新规则验收旧缓存。
+- Copernicus 落地页、XML 和 PDF 共享全文请求期限，PDF 下载超时时记录下载耗时。
+- 批量抓取失败时保留已解析的 DOI，并提示如何保留已有结果文件。符合条件的 Wiley Chromium 批量抓取在出版社导航超时后短时优先尝试 TDM PDF。
+
 ## 8.2.4 - 2026-11-28
 
 - 修复 Chromium 只报告最终下载事件时 Science 和 PNAS 补充材料下载失败的问题。按点击链接的 DOI 和文件名核验同源下载地址，归档时保留已核验的文件名、原始链接和实际下载地址。

@@ -1,6 +1,7 @@
 """Source-backed audit regressions; historical captures are not live evidence."""
 
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -328,7 +329,12 @@ def test_copernicus_pdf_identity_accepts_publisher_title_markup(
     )
     payload = copernicus.CopernicusClient(
         FixtureHtmlTransport({}), {}
-    )._fetch_pdf_payload(attempt, xml_failure_message="No XML", warnings=[])
+    )._fetch_pdf_payload(
+        attempt,
+        xml_failure_message="No XML",
+        warnings=[],
+        deadline=time.monotonic() + 60,
+    )
     assert results[0].diagnostics["identity"]["status"] == "match"
     assert results[0].diagnostics["identity"]["method"] == "pdf_opening_title"
     assert payload.content.markdown_text == "Opaque converter output"
