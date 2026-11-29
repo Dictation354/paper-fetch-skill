@@ -8,6 +8,13 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.3.0 - 2026-11-29
+
+- Oxford Academic 结构化摘要保留一个原文标题，小节、段落和链接按原顺序呈现。Science 许可声明保留资助机构、项目编号和作者接受稿的许可条款。Springer 和 Nature 的伦理声明与利益冲突声明保留在各自的原文章节。
+- 恢复 Copernicus XML 放在文末区的编号正文小节，保留书目中的显式数字标签。Copernicus XML 格式损坏或 AIP 页面仅提供 PDF 时，转入同篇论文的官方 PDF。
+- Springer 独立表页无法提供表格时，原表位保留题注和官方链接。RSC 附件同时记录原始相对链接和解析后的下载地址。已下载的补充材料若能唯一匹配，Markdown 链接指向本地文件。
+- 参考文献有已知 DOI 且显示文本中缺少它时，补上 DOI 链接；按输出预算缩短条目时保留完整 DOI。提取修订号升至 19，重新抓取时可刷新旧版缓存。
+
 ## 8.2.5 - 2026-11-29
 
 - Linux 和 Windows x86_64 使用 Byparr 与 InvisiblePlaywright，macOS 及其他受支持的架构使用 Scrapling Chromium。浏览器扩展依赖和离线安装包按平台提供对应组件，Chromium 使用独立的出版社 profile。

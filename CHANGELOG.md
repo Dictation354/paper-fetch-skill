@@ -8,6 +8,13 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.3.0 - 2026-11-29
+
+- Keep Oxford Academic structured abstracts under one source heading, with each subsection, paragraph and link in order. Science articles retain funding, grant numbers and accepted-manuscript license terms from the license statement. Springer and Nature articles retain ethics and competing-interest statements in their original sections.
+- Recover numbered Copernicus article sections stored in the XML back matter and preserve explicit numeric bibliography labels. Malformed Copernicus XML and AIP pages that offer only a PDF now fall back to the official article PDF.
+- Keep captions and official links when a separate Springer table page cannot supply the table. RSC attachments retain their original relative links alongside the resolved download URLs. Markdown links to downloaded supplements use the local file when the match is unique.
+- Include the DOI when it is available but missing from the displayed reference, and keep it intact when a reference is shortened to fit the output budget. Extraction revision 19 makes earlier cached extractions eligible for refresh.
+
 ## 8.2.5 - 2026-11-29
 
 - Use Byparr with InvisiblePlaywright on Linux and Windows x86_64. macOS and other supported architectures use Scrapling Chromium. The browser extras and offline installers include the packages for their platform, and Chromium keeps a separate publisher profile.
