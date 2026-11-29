@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 import urllib.parse
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
@@ -35,6 +36,7 @@ from ..http import (
     RequestFailure,
 )
 from ..http.headers import header_value
+from ..http.transport import request_timeout_limit
 from ..models import (
     AssetProfile,
     SourceKind,
@@ -51,7 +53,13 @@ from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
 from ..reason_codes import ERROR, NO_RESULT, NOT_SUPPORTED, OK, PDF_FALLBACK
 from ..runtime import RuntimeContext
-from ..tracing import TraceEvent, download_event, fulltext_event
+from ..tracing import (
+    TraceContext,
+    TraceEvent,
+    download_event,
+    fulltext_event,
+    trace_event,
+)
 from ..utils import (
     choose_public_landing_page_url,
     empty_asset_results,
@@ -97,6 +105,8 @@ from .base import (
     map_request_failure,
     summarize_capability_status,
 )
+
+_FULLTEXT_BUDGET_SECONDS = 120
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["copernicus"]
 
@@ -530,6 +540,7 @@ class CopernicusClient(ProviderClient):
         *,
         xml_failure_message: str,
         warnings: list[str],
+        deadline: float,
         context: RuntimeContext | None = None,
     ) -> RawFulltextPayload:
         if not attempt.pdf_candidates:
@@ -555,10 +566,28 @@ class CopernicusClient(ProviderClient):
                 },
                 context=context,
                 fetcher=fetch_pdf_over_http,
+                deadline_monotonic=deadline,
             ).fetch(attempt.pdf_candidates)
         except PdfFetchFailure as exc:
             propagate_paywall(exc)
-            raise ProviderFailure(NO_RESULT, exc.message) from exc
+            raise ProviderFailure(
+                NO_RESULT,
+                exc.message,
+                trace=[
+                    trace_event(
+                        "fulltext",
+                        "copernicus_pdf_transport",
+                        "fail",
+                        code=exc.kind,
+                        message=exc.message,
+                        context=TraceContext(
+                            provider=self.name,
+                            route="direct_pdf",
+                            duration_ms=exc.details.get("download_ms"),
+                        ),
+                    )
+                ],
+            ) from exc
         final_url = urllib.parse.urljoin(
             pdf_result.source_url or attempt.response_url, pdf_result.final_url
         )
@@ -597,6 +626,15 @@ class CopernicusClient(ProviderClient):
         context: RuntimeContext | None = None,
     ) -> RawFulltextPayload:
         context = self._runtime_context(context)
+        deadline = time.monotonic() + _FULLTEXT_BUDGET_SECONDS
+        if context.deadline_monotonic is not None:
+            deadline = min(deadline, context.deadline_monotonic)
+        upstream_limit = request_timeout_limit.get()
+
+        def remaining() -> float:
+            available = deadline - time.monotonic()
+            return min(available, upstream_limit()) if upstream_limit else available
+
         landing_context: dict[str, Any] = {"attempt": None}
 
         def landing_attempt() -> CopernicusLandingAttempt:
@@ -629,37 +667,39 @@ class CopernicusClient(ProviderClient):
                 attempt,
                 xml_failure_message=xml_failure_message,
                 warnings=[],
+                deadline=deadline,
                 context=context,
             )
 
-        return run_provider_waterfall(
-            [
-                ProviderWaterfallStep(
-                    label="xml",
-                    route_name="xml",
-                    run=run_xml,
-                    failure_event=fulltext_event(self.name, "fail", route="xml"),
-                    success_events=(fulltext_event(self.name, "ok", route="xml"),),
-                    continue_codes=DEFAULT_WATERFALL_CONTINUE_CODES,
-                    failure_warning=lambda failure, _state: (
-                        f"Copernicus XML route was not usable ({failure.message}); attempting PDF fallback."
-                    ),
+        steps = [
+            ProviderWaterfallStep(
+                label="xml",
+                route_name="xml",
+                run=run_xml,
+                failure_event=fulltext_event(self.name, "fail", route="xml"),
+                success_events=(fulltext_event(self.name, "ok", route="xml"),),
+                continue_codes=DEFAULT_WATERFALL_CONTINUE_CODES,
+                failure_warning=lambda failure, _state: (
+                    f"Copernicus XML route was not usable ({failure.message}); attempting PDF fallback."
                 ),
-                ProviderWaterfallStep(
-                    label="pdf",
-                    route_name="direct_pdf",
-                    run=run_pdf,
-                    failure_event=fulltext_event(self.name, "fail", route="pdf"),
-                    success_events=(
-                        fulltext_event(self.name, "ok", route=PDF_FALLBACK),
-                    ),
-                    continue_codes=DEFAULT_WATERFALL_CONTINUE_CODES,
-                    failure_warning=lambda failure, _state: (
-                        f"Copernicus PDF fallback was not usable ({failure.message})."
-                    ),
+            ),
+            ProviderWaterfallStep(
+                label="pdf",
+                route_name="direct_pdf",
+                run=run_pdf,
+                failure_event=fulltext_event(self.name, "fail", route="pdf"),
+                success_events=(fulltext_event(self.name, "ok", route=PDF_FALLBACK),),
+                continue_codes=DEFAULT_WATERFALL_CONTINUE_CODES,
+                failure_warning=lambda failure, _state: (
+                    f"Copernicus PDF fallback was not usable ({failure.message})."
                 ),
-            ],
-        )
+            ),
+        ]
+        token = request_timeout_limit.set(remaining)
+        try:
+            return run_provider_waterfall(steps)
+        finally:
+            request_timeout_limit.reset(token)
 
     def download_related_assets(
         self,

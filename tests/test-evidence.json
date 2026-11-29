@@ -4594,6 +4594,13 @@
         "reason": "本地 HTTP 进程契约，不证明外部 Crossref 或出版社内容。"
       }
     },
+    "tests/integration/test_copernicus_pdf_deadline.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "本地 HTTP 服务验证落地页、XML、PDF 候选、重定向、重试和限流等待共享正文截止时间，以及成功全文与超时摘要的验收。",
+        "reason": "本地 HTTP 合约，使用合成 PDF 与摘要。"
+      }
+    },
     "tests/unit/test_elsevier_render_fixes.py": {
       "default": {
         "kind": "mechanism",

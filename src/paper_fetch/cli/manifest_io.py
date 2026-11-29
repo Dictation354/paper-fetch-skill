@@ -252,6 +252,7 @@ def _error_payload(error: Exception) -> dict[str, Any]:
         return {
             "status": error.status,
             "reason": error.reason,
+            **({"doi": error.doi} if error.doi else {}),
             "candidates": error.candidates or None,
             "provider": error.diagnostics.provider,
             "route": error.diagnostics.route,

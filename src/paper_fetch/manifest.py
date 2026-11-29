@@ -459,7 +459,7 @@ def build_manifest_record(
         require_full_size_body_assets=effective_require_full_size,
         failure_code=failure_code,
         candidate_count=candidate_count,
-        doi=getattr(supplementary_error, "doi", None),
+        doi=getattr(manifest_error, "doi", None),
         expected_doi=expected_doi,
         title=title,
         source=source or getattr(supplementary_error, "provider", None),

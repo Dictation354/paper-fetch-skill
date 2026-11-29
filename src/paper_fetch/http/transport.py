@@ -10,7 +10,6 @@ import time
 import urllib.error
 import urllib.parse
 from collections.abc import Callable, Iterator, Mapping
-from contextlib import nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from functools import partial
@@ -50,7 +49,7 @@ from .errors import (
     classify_network_error,
     is_retryable_network_error,
 )
-from .rate_limit import RequestRateGate
+from .rate_limit import HostSlot, RequestRateGate
 from .retry import (
     DEFAULT_TRANSIENT_BACKOFF_BASE_SECONDS,
     DEFAULT_TRANSIENT_RETRIES,
@@ -159,6 +158,31 @@ class _DeadlineHTTPSPool(urllib3.HTTPSConnectionPool):
     ConnectionCls = _DeadlineHTTPSConnection
 
 
+class _DeadlineHostSlot:
+    """A per-request lease that may time out while reacquiring a host slot."""
+
+    def __init__(
+        self,
+        semaphore: threading.BoundedSemaphore,
+        remaining: Callable[[], float],
+        check_cancelled: Callable[[], None],
+    ) -> None:
+        self.semaphore = semaphore
+        self.remaining = remaining
+        self.check_cancelled = check_cancelled
+        self.held = False
+
+    def acquire(self) -> None:
+        while not self.held:
+            self.check_cancelled()
+            self.held = self.semaphore.acquire(timeout=min(0.05, self.remaining()))
+
+    def release(self) -> None:
+        if self.held:
+            self.held = False
+            self.semaphore.release()
+
+
 def _header_values(headers: Any, name: str) -> tuple[str, ...]:
     getter = getattr(headers, "getlist", None)
     if callable(getter):
@@ -253,7 +277,7 @@ class _EffectiveRequestConfig:
     timeout: float
     response_limit: int
     compressed_response_limit: int | None
-    host_semaphore: threading.BoundedSemaphore | None
+    host_semaphore: HostSlot | None
     cooldown_key: str
     retry_on_rate_limit: bool
     rate_limit_retries: int
@@ -340,9 +364,12 @@ class HttpTransport:
             clock=lambda: time.monotonic(),
             sleep=lambda seconds: self._cancellable_sleep(seconds),
             has_cancel_hooks=lambda: (
-                self._cancel_check is not None or request_cancel_check.get() is not None
+                self._cancel_check is not None
+                or request_cancel_check.get() is not None
+                or request_timeout_limit.get() is not None
             ),
             check_cancelled=self._check_cancelled,
+            remaining_time=self._remaining_request_time,
         )
         self._pool = urllib3.PoolManager(
             num_pools=self.pool_num_pools,
@@ -416,12 +443,20 @@ class HttpTransport:
         self,
         key: str,
         minimum_interval_seconds: float,
-        semaphore: threading.BoundedSemaphore | None,
+        semaphore: HostSlot | None,
     ) -> None:
         self._rate_gate.wait_for_rate_slot(key, minimum_interval_seconds, semaphore)
 
     def _rate_start_gate_for(self, key: str) -> threading.Lock:
         return self._rate_gate.rate_start_gate_for(key)
+
+    def _host_slot(self, url: str) -> HostSlot | None:
+        semaphore = self._rate_gate.host_semaphore_for_url(url)
+        if semaphore is not None and request_timeout_limit.get() is not None:
+            return _DeadlineHostSlot(
+                semaphore, self._remaining_request_time, self._check_cancelled
+            )
+        return semaphore
 
     @staticmethod
     def _enforce_response_limit(
@@ -512,7 +547,7 @@ class HttpTransport:
             ),
             response_limit=response_limit,
             compressed_response_limit=compressed_limit,
-            host_semaphore=self._rate_gate.host_semaphore_for_url(resolved_url),
+            host_semaphore=self._host_slot(resolved_url),
             cooldown_key=self._rate_gate.cooldown_key_for_url(
                 resolved_url, policy.cooldown_scope
             ),
@@ -560,6 +595,7 @@ class HttpTransport:
         timing_seconds = {"dns_policy_validation": 0.0, "connect_to_headers": 0.0}
         while True:
             self._check_cancelled()
+            self._remaining_request_time()
             policy_started_at = time.monotonic()
             try:
                 self.remote_url_policy.validate(
@@ -600,6 +636,7 @@ class HttpTransport:
                     preload_content=False,
                     retries=False,
                     redirect=False,
+                    **({"pool_timeout": hop_timeout} if timeout_limit else {}),
                 )
                 if timeout_limit is not None:
                     try:
@@ -792,7 +829,7 @@ class HttpTransport:
         decision: RetryDecision,
         *,
         cooldown_key: str,
-        host_semaphore: threading.BoundedSemaphore | None,
+        host_semaphore: HostSlot | None,
     ) -> None:
         if decision.kind == "rate_limit":
             self._rate_gate.set_cooldown(cooldown_key, decision.wait_seconds)
@@ -838,11 +875,10 @@ class HttpTransport:
         attempt = 0
         redacted_url = redact_url_for_cache(config.url)
 
-        with (
-            config.host_semaphore
-            if config.host_semaphore is not None
-            else nullcontext()
-        ):
+        with contextlib.ExitStack() as lease:
+            if config.host_semaphore is not None:
+                config.host_semaphore.acquire()
+                lease.callback(config.host_semaphore.release)
             while True:
                 rate_wait_started = time.monotonic()
                 self._wait_for_rate_slot(

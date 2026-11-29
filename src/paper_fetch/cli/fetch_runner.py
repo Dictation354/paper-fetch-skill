@@ -627,7 +627,7 @@ def run_batch_fetch(
     if requested_results_path.exists() and not overwrite:
         raise OutputOverwriteRequired(
             f"refusing to overwrite existing batch results: {requested_results_path}; "
-            "rerun with --overwrite"
+            "pass a new --batch-results path or rerun with --overwrite"
         )
 
     active_run_id = run_id or deps.uuid_factory()
@@ -671,6 +671,10 @@ def run_batch_fetch(
             cancelled=progress.is_cancelled,
         )
         item_contexts = session.contexts
+        if options.target == "paper" and options.asset_profile == "none":
+            navigation_timeouts: dict[tuple[Path, str], float] = {}
+            for item_context in item_contexts.values():
+                item_context.wiley_navigation_timeouts = navigation_timeouts
 
         for item in items:
             item_contexts[item.index].progress_callback = (
@@ -876,7 +880,10 @@ def run_batch_fetch(
             overwrite=overwrite,
         )
     except FileExistsError as exc:
-        raise OutputOverwriteRequired(str(exc)) from exc
+        raise OutputOverwriteRequired(
+            f"refusing to overwrite existing batch results: {requested_results_path}; "
+            "pass a new --batch-results path or rerun with --overwrite"
+        ) from exc
     return exit_code_for_batch_results(ordered_records)
 
 

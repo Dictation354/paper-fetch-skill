@@ -86,6 +86,7 @@ class PdfFallbackStrategy:
     context: RuntimeContext | None = None
     provider_name: str | None = None
     fetcher: Callable[..., PdfFetchResult] | None = None
+    deadline_monotonic: float | None = None
 
     def fetch(self, candidate_urls: list[str]) -> PdfFetchResult:
         execution_policy = None
@@ -114,6 +115,7 @@ class PdfFallbackStrategy:
                 expected_identity=self.expected_identity,
                 runtime=self.context,
                 provider_name=self.provider_name,
+                deadline_monotonic=self.deadline_monotonic,
             ),
         )
 
@@ -950,7 +952,9 @@ def _try_seeded_http_pdf_preflight(
             allow_pdf_only=run.allow_pdf_only,
             browser_cookies=list(run.browser_cookies),
             request=replace(
-                run.request, timeout_seconds=DEFAULT_FULLTEXT_TIMEOUT_SECONDS
+                run.request,
+                timeout_seconds=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+                deadline_monotonic=None,
             ),
         )
         return result, None
@@ -1497,7 +1501,11 @@ def fetch_pdf_over_http(
     timeout = request.timeout_seconds
     context = request.runtime
     request_started_at = time.monotonic()
-    request_deadline = _pdf_deadline(context, timeout)
+    request_deadline = (
+        request.deadline_monotonic
+        if request.deadline_monotonic is not None
+        else _pdf_deadline(context, timeout)
+    )
     request_headers = {"Accept": PDF_ACCEPT_HEADER, **dict(headers or {})}
     maximum_pdf_bytes = pdf_max_bytes()
     route_policy = _compile_pdf_direct_route_policy(
@@ -1651,6 +1659,12 @@ def fetch_pdf_over_http(
     if last_failure is None:
         last_failure = PdfFetchFailure(
             "empty_pdf_attempts", "No PDF fallback candidates were attempted."
+        )
+    if last_failure.kind == "pdf_fallback_timeout":
+        last_failure = _pdf_timeout_failure(
+            timeout,
+            request_started_at,
+            {**last_failure.details, "download_ms": round(download_ns / 1_000_000, 3)},
         )
     raise last_failure
 

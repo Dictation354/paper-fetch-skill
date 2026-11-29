@@ -63,10 +63,48 @@ paper-fetch lookup --query-file dois.txt --output-dir ./papers --include-legacy
 ## 批量抓取
 
 ```bash
-paper-fetch fetch --query-file queries.txt --output-dir ./papers --batch-concurrency 4
+mkdir -p ./papers
+batch_dir=$(mktemp -d ./papers/batch.XXXXXX)
+paper-fetch fetch --query-file queries.txt --output-dir ./papers --batch-concurrency 4 \
+  --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
 ```
 
-UTF-8 文本每行一个查询。支持 1–8 个执行名额，默认 1。按规范 DOI 去重抓取，所有输入仍有独立 index/query 和 manifest。逐篇回执按完成顺序输出，最终 --batch-results（默认 output-dir/batch-results.jsonl）按输入顺序原子保存 schema-v3 记录。有未满足目标的项即返回非零。批量不支持 --output 或单篇 --manifest。宿主截断 stdout 后，可从进度开头提示的运行目录读取 `<index>/receipt.json`。
+UTF-8 文本每行一个查询。支持 1–8 个执行名额，默认 1。按规范 DOI 去重抓取，所有输入仍有独立 index/query 和 manifest。逐篇回执按完成顺序输出，最终 `--batch-results`（默认 `output-dir/batch-results.jsonl`）按输入顺序原子保存 schema-v3 记录。每批使用独立的汇总和 stdout 文件。汇总路径已存在时，传入新的 `--batch-results` 路径，或显式传入 `--overwrite` 覆盖。批量不支持 `--output` 或单篇 `--manifest`。有未满足目标的项即返回非零。
+
+跨目录抓取 DOI 列表时，新建批次目录并先查询可复用的已验收全文。保留命中的回执，只抓取 `not_found` 项。只要有一个未命中，`lookup` 就会返回 1，仍会输出所有查询结果。
+
+```bash
+mkdir -p ./papers
+batch_dir=$(mktemp -d ./papers/batch.XXXXXX)
+paper-fetch lookup --query-file queries.txt --output-dir ./papers \
+  --output-dir ./previous-papers > "$batch_dir/lookup.jsonl"
+python3 -c 'import json, sys
+for row in map(json.loads, sys.stdin):
+    if row["status"] == "not_found":
+        print(row["doi"])' < "$batch_dir/lookup.jsonl" > "$batch_dir/missing.txt"
+if [ -s "$batch_dir/missing.txt" ]; then
+  paper-fetch fetch --query-file "$batch_dir/missing.txt" --output-dir ./papers --batch-concurrency 4 \
+    --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
+fi
+```
+
+紧凑回执分别按 `target_satisfied` 和 `acceptance.has_fulltext` 统计目标满足数与全文数。最终 manifest 的全文字段是 `acceptance.content.has_fulltext`。
+
+```bash
+python3 - "$batch_dir/receipts.jsonl" "$batch_dir/batch-results.jsonl" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+receipts, manifests = [
+    [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines()]
+    for path in sys.argv[1:]
+]
+print("target_satisfied", sum(r["target_satisfied"] is True for r in receipts), "/", len(receipts))
+print("receipt fulltext", sum(r["acceptance"]["has_fulltext"] is True for r in receipts), "/", len(receipts))
+print("manifest fulltext", sum(r["acceptance"]["content"]["has_fulltext"] is True for r in manifests), "/", len(manifests))
+PY
+```
 
 ## 任务预设
 
@@ -118,11 +156,60 @@ paper-fetch fetch --target supplementary --preset archive --query DOI --output-d
 {"protocol_version":1,"run_id":"<run_id>","command":"cancel","index":null}
 ```
 
+宿主有硬超时时，使用 `--progress jsonl --control-stdin` 启动可交互的子进程，在 `run_started` 中取得 `run_id`。提前发送全批取消命令（`index: null`），让子进程有时间写入回执。此示例在 90 秒时发出取消，stdout 写入该批的独立文件。
+
+```python
+import json
+import subprocess
+import tempfile
+from contextlib import suppress
+from pathlib import Path
+from threading import Timer
+
+output = Path("papers").resolve()
+output.mkdir(exist_ok=True)
+batch = Path(tempfile.mkdtemp(prefix="batch.", dir=output))
+with (batch / "receipts.jsonl").open("w") as stdout, subprocess.Popen(
+    ["paper-fetch", "fetch", "--query-file", "queries.txt",
+     "--output-dir", str(output), "--batch-results", str(batch / "batch-results.jsonl"),
+     "--progress", "jsonl", "--control-stdin"],
+    stdin=subprocess.PIPE, stdout=stdout, stderr=subprocess.PIPE,
+    text=True, encoding="utf-8",
+) as child:
+    def cancel(run_id):
+        with suppress(BrokenPipeError, ValueError):
+            child.stdin.write(json.dumps({
+                "protocol_version": 1, "run_id": run_id, "command": "cancel", "index": None,
+            }) + "\n")
+            child.stdin.flush()
+
+    run_id = None
+    timer = None
+    for line in child.stderr:
+        with suppress(json.JSONDecodeError):
+            event = json.loads(line)
+            if event.get("type") == "run_started":
+                run_id = event["run_id"]
+                print("run_id", run_id, flush=True)
+                timer = Timer(90, cancel, args=(run_id,))
+                timer.start()
+    if timer is not None:
+        timer.cancel()
+        timer.join()
+
+if run_id is not None:
+    for path in (output / ".paper-fetch-results" / run_id).glob("*/receipt.json"):
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        print(receipt["index"], receipt["target_satisfied"])
+```
+
 文本进度在运行开始时显示一次回执目录，逐篇终态显示状态、验收与正文范围。排队状态为 `waiting_profile`。`executing_browser` 显示排队秒数，`browser_finished` 同时显示排队和执行秒数。诊断记录 `profile_queue_seconds` 和 `browser_execution_seconds`。等待无超时，等待与执行期间均可取消。context 由所属线程关闭后释放锁。
 
 manifest 的 `trace` 以 `duration_ms` 记录 resolver 和 Crossref 元数据的耗时。Springer 另记录 `springer_html_http` 主页面请求、`springer_html_parse` 响应解码及元数据解析，以及 `springer_html_extract` 本地正文提取的耗时。
 
 Wiley TDM 和 Copernicus 直连 PDF 在逐篇 `diagnostics.json` 的 `diagnostics.pdf_fallback` 中记录 `download_ms`、`conversion_ms` 和 `pdf_markdown_cache.status`。下载耗时累计实际 HTTP 调用及重定向，转换耗时对应转换器调用。命中转换缓存时 `conversion_ms` 为 0。
+
+Copernicus 从正文获取开始使用 120 秒的 HTTP 总预算。PDF 下载超时的 trace 记录 `pdf_fallback_timeout`，该事件的 `duration_ms` 为 PDF 下载阶段的累计耗时。配有 TDM 凭据的 Wiley 无资产正文批次，在同一 profile、同一首选主机确认导航超时后的 60 秒内优先尝试 TDM，允许回退时继续浏览器路线。
 
 ## Browser 登录态
 
@@ -131,6 +218,8 @@ Wiley TDM 和 Copernicus 直连 PDF 在逐篇 `diagnostics.json` 的 `diagnostic
 所有浏览器路线使用配置解析后的实际 profile 路径作为资源键，展开用户目录、解析符号链接并按平台规范化大小写。不同 profile 可并行，同 profile 在批内与跨进程排队。等待者让出执行名额，不阻塞其他空闲 profile；HTTP/API 不申请 profile 资源，出版社限流独立保留。页面预算在取得锁后建立，同一请求内重用、页面重试及 fallback 共用剩余预算；HTTP 时限独立。
 
 外部浏览器占用报 browser_profile_external_occupancy；provider 归属冲突报 browser_profile_provider_conflict。抓取、补图、auth 和 browser-preflight 使用同一协调机制。
+
+Science 遇到占用时仍尝试独立 HTTP PDF 路线。该路线也失败时，回执保留已解析 DOI 与 `browser_profile_external_occupancy`，对应 manifest 保留抓取 trace。
 
 AMS 正文、补充材料发现／下载和定向补图的联网入口必须有 `paper-fetch auth ams` 成功且同一原生 profile 重开验证通过的已保存状态。只有目录、Cookie 或普通抓取状态不能通过；正常 Cookie 更新不要求当前摘要与最初认证摘要相同。已有认证标记无需迁移。
 

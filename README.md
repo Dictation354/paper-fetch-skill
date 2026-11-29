@@ -133,7 +133,7 @@ paper-fetch-install-image-tools     # 可选：检测/配置 Ghostscript 与 lib
 - **`cacheable_read`**：配合 `--output-dir`，优先复用目录内合格的 v8 指纹缓存并保存新结果，默认仍不下载图片，适合同一项目内跨会话阅读。
 - **`archive`**：配合 `--output-dir` 本地归档并启用缓存复用；需保存正文图表时加 `--asset-profile body`，连同补充材料一起归档用 `--asset-profile all`。
 - **批量可读性分诊**：使用 `paper-fetch check --query-file ...` 预先筛选一批条目的全文可用性。
-- **批量本地归档**：使用 `paper-fetch fetch --preset archive --query-file ... --output-dir ...` 批量抓取并按输入顺序生成 `batch-results.jsonl`。
+- **批量本地归档**：使用 `paper-fetch fetch --preset archive --query-file ... --output-dir ...` 批量抓取，显式为每批指定独立的 `--batch-results` 与 stdout 文件。
 
 ## 常用命令示例
 
@@ -176,11 +176,14 @@ paper-fetch lookup --doi "10.1038/s41586-026-10265-5" --output-dir ./papers
 paper-fetch check --query-file ./queries.txt --batch-concurrency 4
 
 # 批量抓取与归档（1–8 并发，单篇失败不阻塞其余条目，按输入顺序原子写出 batch-results.jsonl）
+mkdir -p ./papers
+batch_dir=$(mktemp -d ./papers/batch.XXXXXX)
 paper-fetch fetch \
   --preset archive \
   --query-file ./queries.txt \
   --output-dir ./papers \
-  --batch-concurrency 4
+  --batch-concurrency 4 \
+  --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
 ```
 
 ### 4. 独立获取补充材料
