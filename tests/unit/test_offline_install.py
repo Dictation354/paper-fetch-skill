@@ -30,8 +30,8 @@ class OfflineInstallTests(unittest.TestCase):
         self.assertNotIn("camoufox.ensure_runtime()", linux_script)
         self.assertNotIn('assert hasattr(camoufox, "launch")', linux_script)
         self.assertIn(
-            "from paper_fetch.providers.browser_runtime.preparation import "
-            "verify_package_installation",
+            "from paper_fetch.providers.browser_runtime.api import "
+            "verify_runtime_package_installation",
             linux_script,
         )
 

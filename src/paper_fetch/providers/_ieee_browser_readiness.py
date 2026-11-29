@@ -22,11 +22,16 @@ from .browser_runtime import BrowserRuntimeConfig, BrowserRuntimeFailure
 
 def _playwright_timeout_error(runtime_config: BrowserRuntimeConfig) -> type[Exception]:
     try:
-        from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+        if runtime_config.backend == "byparr":
+            from invisible_playwright.sync_api import (
+                TimeoutError as PlaywrightTimeoutError,
+            )
+        else:
+            from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
     except Exception as exc:  # pragma: no cover - missing dependency deployment
         raise ProviderFailure(
             ERROR,
-            "Scrapling Chromium browser runtime requires Playwright; "
+            "Publisher browser runtime requires Playwright; "
             "cannot use IEEE selected-browser HTML fallback.",
         ) from exc
     return PlaywrightTimeoutError
@@ -207,7 +212,7 @@ def _capture_failure_page_diagnostics(
                 doi=failure_context.landing_attempt.normalized_doi,
                 target_url=failure_context.rest_url,
                 final_url=invalid_rest.source_url,
-                backend="scrapling",
+                backend=failure_context.runtime_config.backend,
                 response_status=invalid_rest.status,
                 summary=summarize_visible_html(invalid_rest.html_text),
                 details={"selectors": {"article": False}},
@@ -231,7 +236,7 @@ def _capture_failure_page_diagnostics(
                 doi=failure_context.landing_attempt.normalized_doi,
                 target_url=failure_context.document_url,
                 final_url=failure_context.final_url,
-                backend="scrapling",
+                backend=failure_context.runtime_config.backend,
                 response_status=failure_context.navigation_status,
                 title=page_title,
                 summary=summarize_visible_html(page_html),

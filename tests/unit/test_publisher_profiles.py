@@ -85,12 +85,14 @@ def test_native_locks_are_preserved_and_reported(config, monkeypatch):
     path.mkdir(parents=True)
     native_lock = path / "parent.lock"
     native_lock.touch()
-    monkeypatch.setattr(profile, "_native_profile_occupied", lambda path: True)
+    monkeypatch.setattr(profile, "_native_profile_occupied", lambda path, backend: True)
     with pytest.raises(BrowserRuntimeFailure) as error:
         open_browser_context(config)
     assert error.value.kind == "browser_profile_external_occupancy"
     assert native_lock.exists()
-    monkeypatch.setattr(profile, "_native_profile_occupied", lambda path: False)
+    monkeypatch.setattr(
+        profile, "_native_profile_occupied", lambda path, backend: False
+    )
     manager, _ = open_browser_context(config)
     manager.close()
 

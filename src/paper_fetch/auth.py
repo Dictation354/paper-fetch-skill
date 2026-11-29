@@ -12,6 +12,7 @@ from typing import Any
 
 from filelock import FileLock, Timeout
 
+from .browser_runtime_policy import browser_label, selected_backend
 from .config import (
     BROWSER_HEADLESS_ENV_VAR,
     BROWSER_TIMEOUT_MS_ENV_VAR,
@@ -34,6 +35,7 @@ from .providers.browser_runtime.paths import runtime_with_default_profile
 from .providers.browser_runtime.profile import (
     PublisherProfileManager,
     _metadata,
+    profile_backend_matches,
     profile_path,
 )
 from .providers.browser_runtime.types import BrowserRuntimeConfig, BrowserRuntimeFailure
@@ -123,12 +125,19 @@ class AuthResult:
 
 
 class AuthCancelledError(ProviderFailure, RequestCancelledError):
-    def __init__(self, message: str, *, provider: str, stage: str):
+    def __init__(
+        self,
+        message: str,
+        *,
+        provider: str,
+        stage: str,
+        details: Mapping[str, Any] | None = None,
+    ):
         super().__init__(
             "request_cancelled",
             message,
             diagnostics=FailureDiagnostics(
-                provider=provider, stage=stage, retryable=False
+                provider=provider, stage=stage, retryable=False, details=details or {}
             ),
         )
 
@@ -140,7 +149,12 @@ def ams_profile_path(env: Mapping[str, str]) -> Path:
 
 def has_verified_ams_profile(env: Mapping[str, str]) -> bool:
     try:
-        data = _metadata(ams_profile_path(env))
+        path = ams_profile_path(env)
+        data = _metadata(path)
+        if not profile_backend_matches(
+            data, path, selected_backend(env, provider="ams")
+        ):
+            return False
     except (OSError, BrowserRuntimeFailure):
         return False
     auth = data.get("auth")
@@ -366,6 +380,17 @@ def _require_accepted_auth_page(
     return final_url, title
 
 
+def _auth_failure_details(
+    runtime: BrowserRuntimeConfig, substage: str, error: Exception
+) -> dict[str, Any]:
+    return {
+        "auth_stage": substage,
+        "exception_type": type(error.__cause__ or error).__name__,
+        "headless": runtime.headless,
+        "window_mode": "headless" if runtime.headless else "headed",
+    }
+
+
 def authenticate_provider_profile(
     *,
     provider: str,
@@ -405,19 +430,19 @@ def authenticate_provider_profile(
         env=runtime_env,
         provider=provider_key,
     )
-    ensure_runtime_ready(runtime)
-
     profile_dir = profile_path(runtime)
     manager: Any | None = None
     context = None
     page = None
     final_url: str | None = None
     title: str | None = None
+    substage = "browser_startup"
     try:
+        ensure_runtime_ready(runtime)
         if browser_user_agent:
             raise ProviderFailure(
                 ERROR,
-                "--browser-user-agent cannot be used with the Scrapling Chromium runtime.",
+                f"--browser-user-agent cannot be used with the {browser_label(runtime.backend)} runtime.",
             )
         manager = PublisherProfileManager(runtime)
         context = manager.new_context()
@@ -426,6 +451,7 @@ def authenticate_provider_profile(
             # native state carrying the previous successful auth marker.
             manager.metadata.pop("auth", None)
             manager.refresh()
+        substage = "navigation"
         page = context.new_page()
         navigate_page(
             page,
@@ -433,6 +459,7 @@ def authenticate_provider_profile(
             wait_until="domcontentloaded",
             timeout_ms=runtime.timeout_ms,
         )
+        substage = "manual_confirmation"
         _wait_for_manual_completion(
             provider_label=provider_label,
             url=active_url,
@@ -447,7 +474,10 @@ def authenticate_provider_profile(
         )
     except RequestCancelledError as exc:
         raise AuthCancelledError(
-            str(exc), provider=provider_key, stage="auth_manual_check"
+            str(exc),
+            provider=provider_key,
+            stage="auth_manual_check",
+            details=_auth_failure_details(runtime, substage, exc),
         ) from exc
     except ProviderFailure as error:
         error.diagnostics = error.diagnostics.with_updates(
@@ -455,8 +485,7 @@ def authenticate_provider_profile(
             stage="auth_manual_check",
             details={
                 **error.diagnostics.details,
-                "headless": runtime.headless,
-                "window_mode": "headless" if runtime.headless else "headed",
+                **_auth_failure_details(runtime, substage, error),
             },
         )
         raise
@@ -468,10 +497,7 @@ def authenticate_provider_profile(
             diagnostics=FailureDiagnostics(
                 provider=provider_key,
                 stage="auth_manual_check",
-                details={
-                    "headless": runtime.headless,
-                    "window_mode": "headless" if runtime.headless else "headed",
-                },
+                details=_auth_failure_details(runtime, substage, exc),
             ),
         ) from exc
     finally:
@@ -486,9 +512,11 @@ def authenticate_provider_profile(
     replay_runtime = replace(runtime, headless=fetch_headless)
     manager = None
     page = None
+    substage = "browser_startup"
     try:
         manager = PublisherProfileManager(replay_runtime)
         context = manager.new_context()
+        substage = "navigation"
         page = context.new_page()
         navigate_page(
             page,
@@ -496,6 +524,7 @@ def authenticate_provider_profile(
             wait_until="domcontentloaded",
             timeout_ms=runtime.timeout_ms,
         )
+        substage = "profile_reopen_verification"
         final_url, title = _require_accepted_auth_page(
             page,
             provider=provider_key,
@@ -512,11 +541,21 @@ def authenticate_provider_profile(
             "native_profile_verified": True,
             "state_replay_verified": True,
             "headless": fetch_headless,
+            "backend": replay_runtime.backend,
             "state_sha256": digest,
         }
+        with contextlib.suppress(Exception):
+            page.close()
+        page = None
+        finished_manager = manager
+        manager = None
+        finished_manager.close()
     except RequestCancelledError as exc:
         raise AuthCancelledError(
-            str(exc), provider=provider_key, stage="auth_profile_reopen"
+            str(exc),
+            provider=provider_key,
+            stage="auth_profile_reopen",
+            details=_auth_failure_details(replay_runtime, substage, exc),
         ) from exc
     except ProviderFailure as error:
         error.diagnostics = error.diagnostics.with_updates(
@@ -524,8 +563,7 @@ def authenticate_provider_profile(
             stage="auth_profile_reopen",
             details={
                 **error.diagnostics.details,
-                "headless": replay_runtime.headless,
-                "window_mode": "headless" if replay_runtime.headless else "headed",
+                **_auth_failure_details(replay_runtime, substage, error),
             },
         )
         raise
@@ -536,10 +574,7 @@ def authenticate_provider_profile(
             diagnostics=FailureDiagnostics(
                 provider=provider_key,
                 stage="auth_profile_reopen",
-                details={
-                    "headless": replay_runtime.headless,
-                    "window_mode": "headless" if replay_runtime.headless else "headed",
-                },
+                details=_auth_failure_details(replay_runtime, substage, exc),
             ),
         ) from exc
     finally:
@@ -547,7 +582,8 @@ def authenticate_provider_profile(
             with contextlib.suppress(Exception):
                 page.close()
         if manager is not None:
-            manager.close()
+            with contextlib.suppress(Exception):
+                manager.close()
 
     return AuthResult(
         provider=provider_key,

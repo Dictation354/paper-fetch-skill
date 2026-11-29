@@ -10,6 +10,7 @@ def write_verified_ams_profile(path: Path) -> None:
     """Write the credential-free summary/marker produced by successful auth."""
     import json
 
+    from paper_fetch.browser_runtime_policy import selected_backend
     from paper_fetch.providers.browser_runtime.profile import METADATA_FILENAME
 
     path.mkdir(parents=True, exist_ok=True)
@@ -17,6 +18,7 @@ def write_verified_ams_profile(path: Path) -> None:
         json.dumps(
             {
                 "provider": "ams",
+                "backend": selected_backend({}, provider="ams"),
                 "native_initialized": True,
                 "state_sha256": "a" * 64,
                 "auth": {

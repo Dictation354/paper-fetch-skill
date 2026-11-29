@@ -69,7 +69,7 @@ os.environ["PLAYWRIGHT_NODEJS_PATH"] = str(node)
 from paper_fetch.providers.browser_runtime.api import probe_runtime_status
 result = probe_runtime_status(os.environ, provider="pnas")
 assert result.available, result
-assert next(check for check in result.checks if check.name == "browser_runtime").details["backend"] == "scrapling"
+assert next(check for check in result.checks if check.name == "browser_runtime").details["backend"] == "byparr"
 '@
     Invoke-NativeChecked -FilePath $runtime -Arguments @("-X", "utf8", "-c", $runtimeCheck, $InstallRoot)
 
@@ -208,15 +208,15 @@ $installRoot = Join-Path $testRoot "install"
 $fakeProfile = Join-Path $testRoot "profile"
 $fakeAntigravity = Join-Path $testRoot "antigravity"
 $originalUserProfile = $env:USERPROFILE
-$originalBrowserCache = $env:PLAYWRIGHT_BROWSERS_PATH
-$browserCache = Join-Path $testRoot "chromium-cache"
+$originalBrowserCache = $env:INVISIBLE_PLAYWRIGHT_CACHE_DIR
+$browserCache = Join-Path $testRoot "invisible-cache"
 $originalAntigravityHome = $env:ANTIGRAVITY_HOME
 $originalUserPath = [Environment]::GetEnvironmentVariable("Path", "User")
 
 try {
     New-Item -ItemType Directory -Force -Path $fakeProfile, $fakeAntigravity | Out-Null
     $env:USERPROFILE = $fakeProfile
-    $env:PLAYWRIGHT_BROWSERS_PATH = $browserCache
+    $env:INVISIBLE_PLAYWRIGHT_CACHE_DIR = $browserCache
     $env:ANTIGRAVITY_HOME = $fakeAntigravity
 
     $installArguments = @(
@@ -235,23 +235,20 @@ try {
     Invoke-NativeChecked -FilePath $SetupPath -Arguments $installArguments
     $browserResults = Join-Path $installRoot "browser-setup-results.txt"
     if (-not (Select-String -LiteralPath $browserResults -SimpleMatch "Browser preparation: ready" -Quiet)) {
-        throw "Silent fresh install did not launch Scrapling Chromium."
+        throw "Silent fresh install did not launch Byparr with Invisible."
     }
-    $markers = @(Get-ChildItem -LiteralPath $browserCache -Recurse -Filter INSTALLATION_COMPLETE)
-    if (-not ($markers | Where-Object { $_.Directory.Name -match '^chromium-\d+$' })) {
-        throw "Silent install did not populate the pinned Chromium cache."
-    }
-    $firstMarkers = @($markers | ForEach-Object { "$($_.FullName)|$($_.LastWriteTimeUtc.Ticks)" })
     $installedRuntime = Join-Path $installRoot "runtime/python.exe"
+    $engineEvidence = 'from pathlib import Path; from invisible_core.download import engine_status; from paper_fetch.providers.browser_runtime.byparr_engine import prepare_executable; assert engine_status()[0]; path = Path(prepare_executable()); print(path, path.stat().st_mtime_ns)'
+    $firstMarkers = & $installedRuntime -c $engineEvidence
+    if ($LASTEXITCODE -ne 0) { throw "Silent install did not populate the pinned Invisible cache." }
     Invoke-NativeChecked -FilePath $installedRuntime -Arguments @(
         "-m", "paper_fetch.offline_setup", "--install-root", $installRoot,
         "--non-interactive", "--prepare-browsers", "--result", $browserResults
     )
-    $reusedMarkers = @(Get-ChildItem -LiteralPath $browserCache -Recurse -Filter INSTALLATION_COMPLETE |
-        ForEach-Object { "$($_.FullName)|$($_.LastWriteTimeUtc.Ticks)" })
-    if ((Compare-Object $firstMarkers $reusedMarkers) -or
+    $reusedMarkers = & $installedRuntime -c $engineEvidence
+    if ($LASTEXITCODE -ne 0 -or (Compare-Object $firstMarkers $reusedMarkers) -or
         -not (Select-String -LiteralPath $browserResults -SimpleMatch "Browser preparation: ready" -Quiet)) {
-        throw "Installed runtime did not reuse the prepared Chromium cache."
+        throw "Installed runtime did not reuse the prepared Invisible cache."
     }
     Invoke-InstalledSmoke -InstallRoot $installRoot
     if ($PreviousSetupPath) {
@@ -368,7 +365,7 @@ try {
     }
 } finally {
     [Environment]::SetEnvironmentVariable("Path", $originalUserPath, "User")
-    $env:PLAYWRIGHT_BROWSERS_PATH = $originalBrowserCache
+    $env:INVISIBLE_PLAYWRIGHT_CACHE_DIR = $originalBrowserCache
     $env:USERPROFILE = $originalUserProfile
     $env:ANTIGRAVITY_HOME = $originalAntigravityHome
     if ($testRoot.StartsWith(

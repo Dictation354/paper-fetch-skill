@@ -12,6 +12,7 @@ from typing import Any
 from urllib.parse import urldefrag
 
 from ..asset_budget import AssetBudget, AssetBudgetExceeded, current_asset_budget
+from ..browser_runtime_policy import selected_backend
 from ..extraction.html.assets.state import AssetBinaryPayload, AssetFetchResponse
 from ..extraction.html.signals import CHALLENGE_PATTERNS
 from ..extraction.image_payloads import (
@@ -62,10 +63,13 @@ _LOADED = r"""urls => [...document.images].some(img => {
 class WileyPageAssetFetcher(_BaseBrowserDocumentFetcher):
     """Caller-thread, request-scoped raw capture; one navigation per candidate."""
 
-    browser_backend = "scrapling"
-
     def __init__(self, *, assets: list[dict[str, Any]], **kwargs) -> None:
         super().__init__(**kwargs)
+        self.browser_backend = (
+            self._browser_config.backend
+            if self._browser_config is not None
+            else selected_backend({}, provider="wiley")
+        )
         # Always own a fresh asset context/page, while reusing the runtime's
         # browser manager. Do not borrow or close another fetcher's page session.
         self._shared_page_session = None
@@ -172,7 +176,7 @@ class WileyPageAssetFetcher(_BaseBrowserDocumentFetcher):
                         body=body,
                         downloaded_bytes=len(body),
                     ),
-                    final_fetcher="scrapling",
+                    final_fetcher=self.browser_backend,
                     diagnostics={
                         "url": response.url,
                         "status_code": response.status,

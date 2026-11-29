@@ -12,6 +12,7 @@ from typing import Any, Literal
 
 from .artifacts import ArtifactMode
 from .auth import AUTH_TARGETS, AuthTarget
+from .browser_runtime_policy import browser_label
 from .browser_runtime_policy import selected_backend as choose_backend
 from .config import (
     BROWSER_TIMEOUT_MS_ENV_VAR,
@@ -31,7 +32,7 @@ from .providers.browser_runtime import (
     probe_runtime_status,
 )
 from .providers.browser_runtime.paths import (
-    chromium_profile_dir,
+    backend_profile_dir,
     runtime_with_default_profile,
 )
 from .providers.browser_workflow.client import BrowserWorkflowClient
@@ -91,6 +92,7 @@ _NETWORK_TIMEOUT_REASON_CODES = frozenset(
         "pool_timeout",
         "browser_connect_timeout",
         "browser_navigation_timeout",
+        "byparr_timeout",
         "scrapling_timeout",
         "browser_rest_wait_timeout",
     }
@@ -217,7 +219,7 @@ def _runtime_with_preflight_profile(
     if profile_dir is not None:
         runtime = replace(
             runtime,
-            profile_dir=chromium_profile_dir(profile_dir),
+            profile_dir=backend_profile_dir(profile_dir, runtime.backend),
         )
     else:
         runtime = runtime_with_default_profile(
@@ -256,7 +258,7 @@ def _runtime_env(
     if normalized_user_agent:
         raise ProviderFailure(
             ERROR,
-            "--browser-user-agent cannot be used with the Scrapling Chromium runtime.",
+            f"--browser-user-agent cannot be used with the {browser_label()} runtime.",
         )
     return runtime_env
 
@@ -302,7 +304,7 @@ def static_browser_capabilities(
         available = (
             bool(package_states[package])
             if package in package_states
-            else importlib_util.find_spec(package) is not None
+            else importlib_util.find_spec(package.replace("-", "_")) is not None
         )
         return {
             "status": "ready" if available else "not_configured",
@@ -345,6 +347,7 @@ def static_browser_capabilities(
             "runtime_version",
             "runtime_path",
             "runtime_installed",
+            "component_installed",
         }
     }
     runtime_status = (
@@ -357,8 +360,17 @@ def static_browser_capabilities(
         "live_checked": False,
         "publisher_page_checked": False,
         "playwright": package_capability("playwright"),
-        "patchright": package_capability("patchright"),
-        "scrapling": package_capability("scrapling"),
+        **(
+            {
+                "invisible-playwright": package_capability("invisible-playwright"),
+                "invisible-core": package_capability("invisible-core"),
+            }
+            if selected_backend == "byparr"
+            else {
+                "patchright": package_capability("patchright"),
+                "scrapling": package_capability("scrapling"),
+            }
+        ),
         "browser_runtime": {
             "backend": selected_backend,
             "status": runtime_status,
@@ -425,7 +437,7 @@ def _failure_result(
                     diagnostic_payload.get("browser_runtime_trace")
                     or diagnostic_payload.get("trace")
                     or {}
-                ).get("backend", "scrapling"),
+                ).get("backend", choose_backend({}, provider=provider)),
                 details=diagnostic_payload,
             ),
         )

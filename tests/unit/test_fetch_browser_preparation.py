@@ -8,7 +8,7 @@ import pytest
 
 from paper_fetch import cli, service
 from paper_fetch.http import RequestCancelledError
-from paper_fetch.providers.browser_runtime import preparation
+from paper_fetch.providers.browser_runtime import api, preparation
 from paper_fetch.runtime import RuntimeContext
 from tests.support.fetch_fixtures import sample_article
 
@@ -24,7 +24,7 @@ def prepare(monkeypatch):
     monkeypatch.setattr(
         preparation, "package_versions", lambda: preparation.BROWSER_PACKAGE_PINS
     )
-    monkeypatch.setattr(preparation, "prepare_chromium", check)
+    monkeypatch.setattr(api, "prepare_chromium", check)
     return check
 
 

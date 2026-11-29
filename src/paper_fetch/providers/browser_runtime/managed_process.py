@@ -8,8 +8,9 @@ import signal
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, BinaryIO, cast
 
+from .chromium_launcher import SHUTDOWN_GRACE_SECONDS, descendant_process_groups
 from .paths import _atomic_write_json
 
 
@@ -18,6 +19,7 @@ class ManagedProcess:
         self.root = root
         self.log = root / "service.log"
         self.job = None
+        self.lifetime_pipe: BinaryIO | None = None
         self.groups: set[int] = set()
         config = root / "config.json"
         _atomic_write_json(
@@ -28,17 +30,34 @@ class ManagedProcess:
             },
         )
         launcher = Path(__file__).with_name("chromium_launcher.py")
-        with self.log.open("wb") as stream:
-            self.process = subprocess.Popen(
-                [sys.executable, "-I", "-S", str(launcher), str(config)],
-                stdout=stream,
-                stderr=stream,
-                env=env,
-                start_new_session=os.name != "nt",
-                creationflags=(
-                    cast(Any, subprocess).CREATE_NO_WINDOW if os.name == "nt" else 0
-                ),
-            )
+        command = [sys.executable, "-I", "-S", str(launcher), str(config)]
+        options: dict[str, Any] = {}
+        with contextlib.ExitStack() as stack:
+            if os.name != "nt":
+                reader, writer = os.pipe()
+                stack.callback(os.close, reader)
+                command.append(str(reader))
+                options["pass_fds"] = (reader,)
+                self.lifetime_pipe = os.fdopen(writer, "wb")
+            try:
+                with self.log.open("wb") as stream:
+                    self.process = subprocess.Popen(
+                        command,
+                        stdout=stream,
+                        stderr=stream,
+                        env=env,
+                        start_new_session=os.name != "nt",
+                        creationflags=(
+                            cast(Any, subprocess).CREATE_NO_WINDOW
+                            if os.name == "nt"
+                            else 0
+                        ),
+                        **options,
+                    )
+            except BaseException:
+                if self.lifetime_pipe is not None:
+                    self.lifetime_pipe.close()
+                raise
         try:
             if os.name == "nt":
                 from .windows_job import WindowsProcessJob
@@ -57,30 +76,23 @@ class ManagedProcess:
             return
         # Patchright's driver can start Chromium as a detached process-group
         # leader. Retain its group while the controller still owns the tree.
-        try:
-            table = subprocess.check_output(
-                ["/bin/ps", "-axo", "pid=,ppid=,pgid="], text=True, timeout=2
-            )
-        except (OSError, subprocess.SubprocessError):
-            return
-        children: dict[int, list[tuple[int, int]]] = {}
-        for row in table.strip().splitlines():
-            pid, parent, group = map(int, row.split())
-            children.setdefault(parent, []).append((pid, group))
-        pending = [self.process.pid]
-        while pending:
-            for pid, group in children.get(pending.pop(), ()):
-                if pid == group:
-                    self.groups.add(group)
-                pending.append(pid)
+        self.groups.update(descendant_process_groups(self.process.pid))
 
     def close(self, *, graceful: bool = False) -> None:
         self.track_process_groups()
         try:
+            if self.lifetime_pipe is not None:
+                self.lifetime_pipe.close()
+                self.lifetime_pipe = None
             if graceful and self.process.poll() is None:
-                (self.root / "shutdown").touch()
+                if os.name == "nt":
+                    (self.root / "shutdown").touch()
                 with contextlib.suppress(subprocess.TimeoutExpired):
-                    self.process.wait(timeout=5)
+                    self.process.wait(
+                        timeout=SHUTDOWN_GRACE_SECONDS
+                        if os.name == "nt"
+                        else SHUTDOWN_GRACE_SECONDS + 1
+                    )
         finally:
             if self.job is not None:
                 self.job.close()

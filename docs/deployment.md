@@ -8,7 +8,7 @@ provider 差异见 [providers.md](providers.md)，浏览器组件与状态见 [b
 
 ## 1. 安装 Python 包
 
-安装器在核心安装完成后默认准备Scrapling Chromium，首次安装、升级与重装均复用匹配的浏览器缓存，准备失败保留核心安装。跳过选项、离线预置和重试入口见
+安装器在核心安装完成后默认准备当前平台的浏览器，首次安装、升级与重装均复用匹配的浏览器缓存，准备失败保留核心安装。跳过选项、离线预置和重试入口见
 [浏览器安装与准备](#浏览器安装与准备)。后续可选配置只处理凭据、Ghostscript 和
 libvips，图片工具默认不选，不会再次启动浏览器。
 
@@ -37,7 +37,7 @@ uv sync --frozen --extra dev --extra full
 
 补充说明：
 
-- 这是在线一键安装入口：用户不需要手动准备公式后端；浏览器路径通过统一后端接口执行。CLI/library 在首次实际使用后端时自动准备组件；进入受限网络前可按 [预置说明](#浏览器安装与准备) 准备 Chromium，再用 `paper-fetch browser-preflight` 验证
+- 这是在线一键安装入口：用户不需要手动准备公式后端；浏览器路径通过统一后端接口执行。CLI/library 在首次实际使用后端时自动准备组件；进入受限网络前可按 [预置说明](#浏览器安装与准备) 准备所选引擎，再用 `paper-fetch browser-preflight` 验证
 - 如果只想安装 Python 包和配置骨架，不准备外部公式或图片转换后端，使用 `./install.sh --lite`
 - 如果要装进当前 `python3` 环境而不是 `.venv`，使用 `./install.sh --system`
 - arXiv 不需要本地转换器；official HTML 不可用或质量检测失败时直接进入 PDF fallback
@@ -52,7 +52,7 @@ python -m pip install "paper-fetch-skill[browser]"
 python -m pip install "paper-fetch-skill[full]"
 ```
 
-`full` 同时包含 PDF 能力。离线包内置锁定版本的 Scrapling、Patchright 和 Playwright Python 依赖及驱动。安装器和首次浏览器使用通过同一入口调用 `patchright install --no-shell chromium`。浏览器下载到 `PLAYWRIGHT_BROWSERS_PATH` 或 Patchright 默认的用户缓存。显式设置 `PAPER_FETCH_BROWSER_BINARY_PATH` 时直接使用对应 Chromium executable。
+`full` 同时包含 PDF 能力。Linux 和 Windows x86_64 的离线包内置 Byparr 3.1.1 源码与锁定的私有依赖，以及 InvisiblePlaywright 0.59.0 和 invisible-core 69.82.0。安装器按固定 release seal 准备 Firefox 引擎。macOS 包内置 Scrapling 0.5.1 与 Patchright 1.64.4，准备时调用 `patchright install --no-shell chromium`，使用 `PLAYWRIGHT_BROWSERS_PATH` 或平台默认缓存。两边均使用 Playwright 1.65.2。`PAPER_FETCH_BROWSER_BINARY_PATH` 可指定所选引擎的兼容 executable。
 
 在线 `--lite`、POSIX `--skip-browser-prepare` 或 Windows `/SKIPBROWSERPREPARE` 可跳过安装时的准备。进入受限网络前，在联网环境运行以下命令，也可用于准备失败后的重试。
 
@@ -60,9 +60,9 @@ python -m pip install "paper-fetch-skill[full]"
 python -m paper_fetch.offline_setup --install-root <install-dir> --env-file <config.env> --prepare-browsers
 ```
 
-`--non-interactive` 允许用户级下载。Debian/Ubuntu 缺共享库时显示 APT 指引，交互模式经确认后安装。安装器用临时 profile 打开 `about:blank` 验证 Chromium 启动，结果写入 `browser-setup-results.txt`。失败或取消保留核心安装。
+`--non-interactive` 允许用户级下载。Debian/Ubuntu 缺共享库时显示 APT 指引，交互模式经确认后安装。安装器用临时 profile 打开 `about:blank` 验证所选引擎启动，结果写入 `browser-setup-results.txt`。失败或取消保留核心安装。
 
-升级后，使用 `paper-fetch auth <provider>` 在 Chromium 重新登录。旧 Firefox profile 保留在原位，Chromium profile 位于原目录下的 `chromium/`。
+Byparr 沿用历史 Firefox profile。Chromium profile 位于原目录下的 `chromium/`，可用 `paper-fetch auth <provider>` 登录。
 
 ### 离线包
 
@@ -86,7 +86,7 @@ paper-fetch-skill-windows-x86_64-setup.exe
 
 #### 锁定依赖与更新
 
-`browser` 与 `full` 固定使用 Scrapling 0.5.1、Patchright 1.64.4 和 Playwright 1.65.2。Linux arm64 通过在线安装使用。
+`browser` 与 `full` 按[平台策略](browser-backends.md)安装互斥的引擎依赖。Linux arm64 通过在线安装使用。
 
 `uv.lock` 固定开发和 CI 版本。离线构建核对目标 wheelhouse 和实际安装的包，`offline-manifest.json` 的 `components.browser` 记录实际包版本、后端、引擎和浏览器可执行文件的分发状态。
 SBOM 与依赖快照从实际目标安装生成。quality job 在其它静态门禁之前通过独立的 `Check lockfile freshness` 步骤执行 `uv lock --check`，项目版本、依赖声明或 lock metadata 的陈旧状态会直接令 CI 失败；后续 `uv sync --frozen` 只消费已验证的锁文件，不会在常规运行中重新选择版本。Dependabot 每周为 pip、npm 和 GitHub Actions 更新创建可跟进的 PR；普通 PR 继续由 `verify.yml` 对锁定依赖执行全 extras 漏洞审计。离线 wheelhouse/hash manifest 继续负责跨平台离线资产，不替代开发锁文件。
@@ -99,7 +99,7 @@ HTML 提取依赖 trafilatura `>=2.4,<3`，开发锁定 2.4.0。
 2.4.0 保留 `$...$` 行内公式及表格锚点。普通方括号在 Markdown 源文中可转义，
 表格引用的可见文本按 CommonMark 渲染结果验收。
 
-原生 macOS 门禁验证受管 Chromium 的启动、页面响应、持久 profile 重开和清理。Linux 与 macOS 发布矩阵从各自的安装包验证安装后的 Chromium 首次准备、启动和缓存复用。Windows 在原生安装生命周期门禁执行对应检查。
+原生 macOS 门禁验证受管 Chromium 的启动、页面响应、持久 profile 重开和清理。Linux 与 macOS 发布矩阵从各自的安装包验证安装后的引擎首次准备、启动和缓存复用。Windows 在原生安装生命周期门禁执行对应检查。
 
 版本以 `pyproject.toml` 的 `[project].version` 为准，CLI 和 User-Agent 从元数据派生。
 `scripts/sync_version.py --write` 同步 Inno `AppVersion`；`--check` 验证安装器及人工维护的
@@ -212,7 +212,7 @@ source ~/.local/share/paper-fetch-skill/activate-offline.sh
 
 离线卸载：
 
-Windows 正式卸载默认保留可选工具，交互窗口提供默认关闭的清理复选框，静默卸载（包括升级先卸载）始终保留。清理仅接受 `optional-tools.json` 中本向导拥有的版本目录：Ghostscript 校对注册路径和官方卸载器摘要后调用对应可见卸载器；UAC 取消、路径不符或失败时保留并报告位置。libvips 仅删除清单内摘要未变的文件，新增/修改文件保留。清理报告保存为 `optional-cleanup-results.txt`。Linux/macOS 不卸载 APT/Homebrew 工具；三平台卸载保留共享 Chromium 缓存与用户 profile。
+Windows 正式卸载默认保留可选工具，交互窗口提供默认关闭的清理复选框，静默卸载（包括升级先卸载）始终保留。清理仅接受 `optional-tools.json` 中本向导拥有的版本目录：Ghostscript 校对注册路径和官方卸载器摘要后调用对应可见卸载器；UAC 取消、路径不符或失败时保留并报告位置。libvips 仅删除清单内摘要未变的文件，新增/修改文件保留。清理报告保存为 `optional-cleanup-results.txt`。Linux/macOS 不卸载 APT/Homebrew 工具；三平台卸载保留共享浏览器缓存与用户 profile。
 
 - Windows：在“设置 > 应用 > 已安装的应用”中卸载 `Paper Fetch Skill`，或运行 `%LOCALAPPDATA%\PaperFetchSkill\unins000.exe`。卸载器会删除其管理的 runtime、wrapper、bundled skill 和元数据，删除安装器复制的 Codex / Claude Code / Antigravity skill、用户 PATH 中的安装目录 `bin`，并移除安装器管理的 Skill 安装；`offline.env`、`downloads/` 内用户文件、其它安装根用户内容及用户手写的其它 Codex / Claude / Antigravity 配置会保留。
 - Linux：运行 `~/.local/share/paper-fetch-skill/install-offline.sh --uninstall`，自定义目录则运行该目录下的 `install-offline.sh --install-dir <path> --uninstall`。该路径不做 checksum、Python ABI 或 bundle asset 检查，只删除 Codex skill 的当前路径 `~/.agents/skills/paper-fetch-skill`、`~/.claude/skills/paper-fetch-skill`、`~/.gemini/antigravity-cli/skills/paper-fetch-skill`，并清理 shell 启动文件和用户配置中的 installer managed block；不会删除固定安装目录、`bin/`、`runtime/`、`offline.env`、`downloads/`，也不会删除用户配置中的非 managed 内容。需要删除固定安装目录时显式运行 `install-offline.sh --purge`。
@@ -231,7 +231,7 @@ Windows 正式卸载默认保留可选工具，交互窗口提供默认关闭的
 - Linux `.sh` payload 不包含仓库源码快照和 `tests/` 目录；离线安装目标是运行已打包工具，不在目标机执行项目测试
 - Linux、macOS、Windows 离线包都携带原生 texmath 0.13.3，分别位于 `formula-tools/bin/texmath` 和 `formula-tools/bin/texmath.exe`，并将它作为首选公式后端；`mathml-to-latex>=1.8.0,<2.0.0` 和随 Playwright 分发的 Node 作为二级转换回退。公式工具和离线包同时携带固定为 4.1.3 的 MathJax、TeX 字库、mhchem 与 bbm 字形扩展，预载 `bbm`、`textcomp` 及既有扩展，供源 TeX 与 MathML 转换结果的编译／排版校验使用。LitRoot 提交由 `scripts/sync_mathjax_engine.py /path/to/LitRoot` 生成的引擎副本；`--check`、副本摘要测试和独立检查器阻止内容漂移。`src/paper_fetch/resources/formula` 是 Node manifest、lockfile 和转换脚本的唯一源码位置；checkout runtime 直接引用它，Python 安装器和离线构建将它暂存到 `formula-tools`。目标机不编译 texmath，也不运行 `npm install`。CI / release 公式构建固定使用 `haskell-actions/setup` v2.12.1 的完整 SHA、GHC 9.14.1 和 Cabal 3.18.1.0。macOS 构建会把非系统 Mach-O dylib 复制到 `formula-tools/lib`，用 `@rpath` / `@loader_path` 重写引用，并对 texmath 与随包 dylib 做 ad-hoc codesign
 - Linux / macOS 会配置安装目录内 `image-tools` 作为图片转换工具查找目录；离线构建不会把构建机 PATH 上的 Ghostscript/libvips 符号链接固化进包内。运行时找到 Ghostscript 时可转 EPS，找到 libvips 时可转 TIFF；缺少对应工具时只影响 AMS `Download Figure` 源图转换，网页 JPG/PNG 候选仍可回退
-- Linux / macOS 默认写固定安装目录内的 `offline.env`、生成可在 bash/zsh 中 `source` 的 `activate-offline.sh`、复制三份 host skill，并把离线 CLI PATH、工具路径、`PAPER_FETCH_ENV_FILE`、`PYTHONUTF8`、`PYTHONIOENCODING` 等写入当前 shell 启动文件；`offline.env` 的 managed block 写入 `PAPER_FETCH_BROWSER_HEADLESS=true`，Chromium 使用浏览器自己的 UA。只有显式传 `--user-config` 才会把受标记管理的运行时块合并到用户配置；Linux 目标是 `~/.config/paper-fetch/.env`，macOS 目标是 `~/Library/Application Support/paper-fetch/.env`
+- Linux / macOS 默认写固定安装目录内的 `offline.env`、生成可在 bash/zsh 中 `source` 的 `activate-offline.sh`、复制三份 host skill，并把离线 CLI PATH、工具路径、`PAPER_FETCH_ENV_FILE`、`PYTHONUTF8`、`PYTHONIOENCODING` 等写入当前 shell 启动文件；`offline.env` 的 managed block 写入 `PAPER_FETCH_BROWSER_HEADLESS=true`，浏览器使用引擎自己的 UA。只有显式传 `--user-config` 才会把受标记管理的运行时块合并到用户配置；Linux 目标是 `~/.config/paper-fetch/.env`，macOS 目标是 `~/Library/Application Support/paper-fetch/.env`
 - Linux / macOS 离线安装创建受管的 `~/.local/bin/paper-fetch`。可在未激活环境的 shell 中直接调用这个文件或安装目录的 `bin/paper-fetch`，启动器会把随包工具目录加入 PATH。遇到符号链接或已有用户启动器时保留原路径。`--uninstall` 只移除受管启动器
 - Linux / macOS `--install-dir <path>` 只接受不存在、空目录，或同时带 schema 3 ownership manifest 与 `runtime/python-bin` marker 的既有安装目录；拒绝 HOME/祖先、非空未拥有目录及指向它的 symlink。合法升级会清理 `src/`、`tests/`、`wheelhouse/`、`dist/`、`.github/` 等残留，保留安装目录内 `offline.env`，并保留用户配置中非 managed 内容
 - Linux / macOS `--reuse-env-file <path>` 会把 `PAPER_FETCH_ENV_FILE` 指向现有文件且不修改该文件；其它 runtime 路径仍由新安装目录写入 shell / activate / 运行环境，未激活时两个 CLI 入口也默认读取该外部文件，可用显式 `PAPER_FETCH_ENV_FILE` 覆盖。后续常规升级恢复默认 `offline.env`。activate 时只做安全 dotenv 解析
@@ -261,7 +261,7 @@ Windows 构建在 PowerShell 中执行：
 
 **Payload 所有权。** Linux 产物是 shell stub 与压缩 payload 组成的单文件 `.sh` 安装器，macOS 产物是 `.tar.gz` bundle；两者都把项目和依赖安装进 `runtime/site-packages`，预编译 bytecode，并写入私有 launcher 与 paper-fetch 命令启动器。`bin/` 不包含通用 `python` wrapper，payload 不携带源码树或 wheelhouse。离线构建只从 repo-local 可重定位 runtime 暂存 Ghostscript/libvips；macOS 还会实体化 texmath、收集非系统动态库、重写 Mach-O install name 并执行 ad-hoc codesign。Windows 把 Python 包安装进 `runtime/Lib/site-packages`，Inno Setup 安装器只包含 embedded runtime、命令启动器、静态 skill、formula tools、image-tools、installer manifest、Windows helper 和离线元数据；安装后不携带顶层 `src/`、`tests/`、`.github/`、`wheelhouse/`、`dist/` 或 `pyproject.toml`。
 
-**Evidence 所有权。** GitHub Actions 中 POSIX builder 使用 `.venv/bin/python`，Windows builder 使用 `.venv/Scripts/python.exe`，使 evidence generator 复用已锁定并安装 CycloneDX CLI 的开发环境；该控制解释器不进入目标 runtime。三个平台都从最终 staging 生成 `dependency-manifest.json`、经 CycloneDX 工具校验的 `paper-fetch-sbom.cdx.json` 和目标唯一的 `dist/paper-fetch-evidence-<target>.*` sidecar，盘点实际安装的 Python distribution、Node、Patchright 与 Playwright 驱动、公式/图像/native 文件及 Windows embedded runtime digest。
+**Evidence 所有权。** GitHub Actions 中 POSIX builder 使用 `.venv/bin/python`，Windows builder 使用 `.venv/Scripts/python.exe`，使 evidence generator 复用已锁定并安装 CycloneDX CLI 的开发环境；该控制解释器不进入目标 runtime。三个平台都从最终 staging 生成 `dependency-manifest.json`、经 CycloneDX 工具校验的 `paper-fetch-sbom.cdx.json` 和目标唯一的 `dist/paper-fetch-evidence-<target>.*` sidecar，盘点实际安装的 Python distribution、Node、Byparr 组件、Patchright 与 Playwright 驱动、公式/图像/native 文件及 Windows embedded runtime digest。
 
 **可选配置向导的原生验证。** 使用正式发行包，在目标平台分别验证全部跳过、各组件独立选择、
 断网或取消、升级和卸载。macOS 覆盖 Homebrew 选择、quarantine 拒绝与 Scrapling Chromium 本地启动；
@@ -293,7 +293,7 @@ Windows offline job 对最终 EXE 执行原生安装、CLI/doctor/provider statu
 再验证覆盖升级、用户内容保留、卸载完成与残留树。Inno/HKCU 和实际安装状态必须由
 原生 Windows 提供证据。
 
-Windows 原生 lifecycle gate 验证 cp314 全新安装后，校验并安装 v7.4.2 的 cp313 基线安装器，再升级至 cp314，核对用户配置、downloads、可选工具、独立 Node 路径和非受管内容保留，同时验证 Chromium 首次启动和缓存复用，并继续验证 cp314 覆盖升级与卸载。基线 URL 和 SHA-256 固定在 `.github/workflows/offline.yml`；本地可通过 `scripts/verify-windows-installer-lifecycle.ps1 -PreviousSetupPath <已校验的旧安装器>` 复用同一验证。
+Windows 原生 lifecycle gate 验证 cp314 全新安装后，校验并安装 v7.4.2 的 cp313 基线安装器，再升级至 cp314，核对用户配置、downloads、可选工具、独立 Node 路径和非受管内容保留，同时验证 Invisible 首次启动和缓存复用，并继续验证 cp314 覆盖升级与卸载。基线 URL 和 SHA-256 固定在 `.github/workflows/offline.yml`；本地可通过 `scripts/verify-windows-installer-lifecycle.ps1 -PreviousSetupPath <已校验的旧安装器>` 复用同一验证。
 
 只需要复核 Windows 安装器时，可手动触发 `Offline packages` workflow，并在运行记录中只重跑 Windows job。
 
@@ -425,7 +425,7 @@ paper-fetch doctor --provider elsevier --detail full --json
 paper-fetch doctor --group browser --detail compact
 ```
 
-`doctor` 提供静态诊断：检查 provider 配置、配置来源、Scrapling、Patchright、Playwright 及 Chromium 缓存 和 Ghostscript/libvips，但不启动浏览器、不请求出版社页面，也不自动安装依赖。配置部分只输出变量名、来源层和是否存在，不输出 token、cookie、endpoint、文件路径或其它值；可保存 JSON 供部署排查。
+`doctor` 提供静态诊断：检查 provider 配置、配置来源、所选后端的 Python 依赖、引擎缓存和 Ghostscript/libvips，但不启动浏览器、不请求出版社页面，也不自动安装依赖。配置部分只输出变量名、来源层和是否存在，不输出 token、cookie、endpoint、文件路径或其它值；可保存 JSON 供部署排查。
 
 `full` 保留 provider checks 和本地能力；`compact` 只保留路由所需的状态、关键 reason 与建议动作。
 

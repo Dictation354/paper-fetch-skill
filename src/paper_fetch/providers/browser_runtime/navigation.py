@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import contextlib
+import re
 import time
+
+from .byparr_adapter import supported_challenge
 
 
 def navigator_for(page):
@@ -38,10 +41,15 @@ def managed_action(page, *, timeout_ms, mode="file"):
             yield
 
 
-def _challenge_payload(*, body=b"", headers=None, title=""):
+def _challenge_payload(navigator, *, body=b"", headers=None, title=""):
     html = (
         body.decode("utf-8", errors="replace") if isinstance(body, bytes) else str(body)
     )
+    if navigator.diagnostics.get("backend") == "byparr":
+        if not title:
+            match = re.search(r"<title\b[^>]*>(.*?)</title>", html, re.I | re.S)
+            title = match[1] if match else ""
+        return supported_challenge(title=title, html=html, headers=headers)
     if (headers or {}).get("cf-mitigated", "").lower() == "challenge":
         return True
     from scrapling.engines._browsers._base import StealthySessionMixin
@@ -71,7 +79,12 @@ def _recover(context, url, *, deadline, page=None):
 def context_get(context, url, *, timeout=30000, page=None, **kwargs):
     deadline = time.monotonic() + timeout / 1000
     navigator = getattr(context, "__dict__", {}).get("_paper_fetch_navigator")
-    get = context.request.get
+    get = (
+        navigator.context_request_get
+        if navigator is not None
+        and getattr(navigator, "_invisible_session", None) is not None
+        else context.request.get
+    )
     response = get(url, timeout=timeout, **kwargs)
     if navigator is None:
         return response
@@ -81,9 +94,9 @@ def context_get(context, url, *, timeout=30000, page=None, **kwargs):
         and (headers or {}).get("cf-mitigated", "").lower() != "challenge"
     ):
         return response
-    if _challenge_payload(body=response.body(), headers=headers) and _recover(
-        context, url, deadline=deadline, page=page
-    ):
+    if _challenge_payload(
+        navigator, body=response.body(), headers=headers
+    ) and _recover(context, url, deadline=deadline, page=page):
         remaining = int((deadline - time.monotonic()) * 1000)
         if remaining > 0:
             response = get(url, timeout=remaining, **kwargs)
@@ -113,9 +126,11 @@ def refetch_browser_response(context, response, *, timeout_ms):
 
 
 def recover_get_result(page, url, result, *, deadline):
-    if not isinstance(result, dict) or navigator_for(page) is None:
+    navigator = navigator_for(page)
+    if not isinstance(result, dict) or navigator is None:
         return False
     if not _challenge_payload(
+        navigator,
         body=result.get("bodySnippet", result.get("text", "")),
         title=result.get("title", ""),
         headers=result.get("headers"),
@@ -136,5 +151,5 @@ def evaluate_get(page, expression, args):
 
 
 def evaluate_main_world(page, expression: str):
-    """Read JavaScript state in the Chromium page world."""
+    """Read JavaScript state in the browser page world."""
     return page.evaluate(expression)

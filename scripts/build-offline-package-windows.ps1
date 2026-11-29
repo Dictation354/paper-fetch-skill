@@ -474,7 +474,7 @@ function Write-ManifestAndChecksums {
     $skillBundle = ($skillBundleOutput -join [Environment]::NewLine) | ConvertFrom-Json
 
     $runtimePython = Join-Path $Staging "runtime/python.exe"
-    $browserVersions = & $runtimePython -c 'import json, sys; from paper_fetch.providers.browser_runtime.preparation import package_versions; print(json.dumps(package_versions(sys.argv[1])))' (Join-Path $Staging "runtime/Lib/site-packages")
+    $browserVersions = & $runtimePython -c 'import json, sys; from paper_fetch.browser_runtime_policy import verify_browser_package_versions; print(json.dumps(verify_browser_package_versions(sys.argv[1])))' (Join-Path $Staging "runtime/Lib/site-packages")
     if ($LASTEXITCODE -ne 0) { throw "Could not verify installed browser package versions." }
     $browserVersions = ($browserVersions -join [Environment]::NewLine) | ConvertFrom-Json
 
@@ -532,8 +532,8 @@ function Write-ManifestAndChecksums {
             image_tools = "image-tools"
             browser = [ordered]@{
                 python_package = "runtime/Lib/site-packages"
-                backend = "scrapling"
-                engine = "chromium"
+                backend = "byparr"
+                engine = "invisible"
                 package_versions = $browserVersions
                 browser_binary = "not_bundled"
             }
@@ -685,6 +685,7 @@ Build-ProjectWheelhouse
 $buildPython = New-BuildVenv
 Add-EmbeddedPythonRuntime $staging
 Install-EmbeddedPythonPackages $staging
+Invoke-Native $buildPython (Join-Path $RepoDir "scripts/build_browser_components.py") --destination (Join-Path $staging "runtime/browser-components/byparr")
 Invoke-Native $PythonBin (Join-Path $RepoDir "scripts/build_node_runtime.py") --staging $staging --target windows_node_x86_64 --manifest $InstallerManifestPath --cache-dir (Join-Path $BuildDir "node-archives")
 Add-FormulaTools -Staging $staging -BuildPython $buildPython
 Add-ImageTools -Staging $staging -BuildPython $buildPython

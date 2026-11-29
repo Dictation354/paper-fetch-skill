@@ -22,6 +22,7 @@ from pathlib import Path
 from dotenv import dotenv_values
 from dotenv.parser import parse_stream
 
+from .browser_runtime_policy import browser_label, selected_backend
 from .image_tools.convert import _probe_working_binary, convert_source_image_path_to_png
 from .image_tools.paths import ghostscript_binary_candidates, vips_binary_candidates
 
@@ -454,11 +455,13 @@ class Setup:
         """Prepare and validate through the real backend with temporary state."""
         if selected is None:
             selected = confirm(
-                "Prepare and locally test Scrapling Chromium in the user cache?"
+                f"Prepare and locally test {browser_label()} in the user cache?"
             )
         if not selected:
             self.report(
-                "Chromium", "skipped", "Runtime automatic preparation remains enabled"
+                "Browser preparation",
+                "skipped",
+                "Runtime automatic preparation remains enabled",
             )
             return
         from .offline_browsers import prepare
@@ -511,7 +514,7 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--prepare-browsers",
         action="store_true",
-        help="Prepare Scrapling Chromium",
+        help="Prepare the platform browser backend",
     )
     parser.add_argument("--initialize-request", type=Path)
     parser.add_argument("--request", type=Path)
@@ -601,7 +604,7 @@ def main(argv=None) -> int:
                     ),
                 )
             if lines[2] == "1":
-                setup.step("Chromium", lambda: setup.browser(selected=True))
+                setup.step("Browser preparation", lambda: setup.browser(selected=True))
         else:
             setup.terminal()
     except (KeyboardInterrupt, EOFError):
@@ -616,7 +619,15 @@ def main(argv=None) -> int:
             name in setup.results for name in ("Browsers", "Optional configuration")
         ):
             state = "not ready"
-        elif setup.results.get("Chromium", (None, ""))[0] == "ready":
+        elif (
+            setup.results.get(
+                "Byparr"
+                if selected_backend(setup.env, provider="pnas") == "byparr"
+                else "Chromium",
+                (None, ""),
+            )[0]
+            == "ready"
+        ):
             state = "ready"
         else:
             state = "not ready"

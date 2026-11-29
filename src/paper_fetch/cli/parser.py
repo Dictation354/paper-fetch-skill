@@ -409,7 +409,7 @@ def _build_parser_bundle() -> tuple[
         help="Fetch one paper or a query-file batch.",
         description=(
             "Fetch AI-friendly full text for a paper by DOI, URL, or title. "
-            "Browser routes use managed Scrapling Chromium."
+            "Browser routes use the managed backend for this platform."
         ),
         epilog="See `paper-fetch doctor --catalog` for the browser catalog.",
     )

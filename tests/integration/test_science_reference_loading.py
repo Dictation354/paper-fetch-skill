@@ -9,6 +9,8 @@ from paper_fetch.providers._science_html import (
     prepare_browser_page,
 )
 
+pytestmark = pytest.mark.usefixtures("chromium_policy")
+
 
 @pytest.fixture
 def science_page(monkeypatch):

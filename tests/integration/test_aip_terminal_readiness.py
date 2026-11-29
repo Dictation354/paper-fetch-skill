@@ -15,6 +15,8 @@ from paper_fetch.providers.browser_workflow.fetchers.readiness import (
 from paper_fetch.runtime import RuntimeContext
 from tests.support.offline_chromium import prepared_browser
 
+pytestmark = pytest.mark.usefixtures("chromium_policy")
+
 
 def _validation_route(text, status):
     def fulfill(route):

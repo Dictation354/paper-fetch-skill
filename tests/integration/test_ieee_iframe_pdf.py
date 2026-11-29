@@ -10,6 +10,8 @@ from tests.support._paper_fetch_support import fulltext_pdf_bytes
 from tests.support.local_http import local_responses as local_responses
 from tests.support.offline_chromium import prepared_browser
 
+pytestmark = pytest.mark.usefixtures("chromium_policy")
+
 
 @pytest.mark.browser
 @pytest.mark.parametrize(

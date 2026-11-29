@@ -185,7 +185,7 @@ def _build_session_context_seed(
             "paper_fetch_html_fetcher": backend_name,
             "diagnostics": {
                 "browser_backend": backend_name,
-                "browser_engine": engine_name(),
+                "browser_engine": engine_name(backend_name),
             },
         },
     )
@@ -1235,7 +1235,7 @@ def fetch_browser_html(
     normalized_wait_for_selector = normalize_text(readiness.selector)
     trace: dict[str, Any] = {
         "backend": backend_name,
-        "engine": engine_name(),
+        "engine": engine_name(backend_name),
         "candidate_count": len(candidate_urls),
         "candidates": [],
         "navigation_count": 0,
@@ -1388,6 +1388,14 @@ def fetch_browser_html(
                         url=normalized_url,
                         timeout_ms=candidate_timeout_ms,
                     )
+                except BrowserRuntimeFailure as exc:
+                    if (
+                        publisher == "wiley"
+                        and exc.kind == "scrapling_timeout"
+                        and exc.details.get("stage") == "navigation"
+                    ):
+                        candidate_trace["navigation_timed_out"] = True
+                    raise
                 finally:
                     navigator = getattr(browser_context, "__dict__", {}).get(
                         "_paper_fetch_navigator"
@@ -1470,7 +1478,14 @@ def fetch_browser_html(
                 if isinstance(exc, BrowserRuntimeFailure):
                     candidate_failure = exc
                     candidate_failure.details.setdefault("browser_runtime_trace", trace)
-                    candidate_failure.details.setdefault("stage", "navigation")
+                    if publisher == "wiley" and backend_name == "scrapling":
+                        candidate_failure.details.setdefault("trace", trace)
+                    candidate_failure.details.setdefault(
+                        "stage",
+                        "byparr_navigation"
+                        if backend_name == "byparr"
+                        else "navigation",
+                    )
                 else:
                     candidate_failure = BrowserRuntimeFailure(
                         f"{backend_name}_request_failed",
@@ -1505,9 +1520,6 @@ def fetch_browser_html(
         with contextlib.suppress(OSError):
             artifact_dir.mkdir(parents=True, exist_ok=True)
     raise last_failure
-
-
-fetch_browser_html.paper_fetch_html_fetcher_name = "scrapling"  # type: ignore[attr-defined]
 
 
 def warm_browser_html_context(

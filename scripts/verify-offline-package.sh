@@ -5,7 +5,7 @@ set -euo pipefail
 
 PACKAGE_PATH="${1:-}"
 VERIFY_MODE="${2:-}"
-VERIFY_CHROMIUM="${PAPER_FETCH_OFFLINE_VERIFY_CHROMIUM:-0}"
+VERIFY_BROWSER="${PAPER_FETCH_OFFLINE_VERIFY_BROWSER:-${PAPER_FETCH_OFFLINE_VERIFY_CHROMIUM:-0}}"
 SKIP_FETCH_SMOKE="${PAPER_FETCH_OFFLINE_SKIP_FETCH_SMOKE:-0}"
 HOST_PYTHON_BIN="${PAPER_FETCH_OFFLINE_PYTHON_BIN:-python3}"
 TARGET_PLATFORM=""
@@ -736,10 +736,36 @@ log "Verifying browser runtime package entrypoint"
 "$RUNTIME_PYTHON" - <<'PY'
 import playwright
 import pymupdf
-from paper_fetch.providers.browser_runtime.preparation import verify_package_installation; verify_package_installation()
+from paper_fetch.providers.browser_runtime.api import verify_runtime_package_installation
+verify_runtime_package_installation()
 PY
 
-if [ "$VERIFY_CHROMIUM" = "1" ]; then
+BROWSER_BACKEND="$("$RUNTIME_PYTHON" -c 'from paper_fetch.browser_runtime_policy import selected_backend; print(selected_backend({}, provider=""))')"
+if [ "$VERIFY_BROWSER" = "1" ] && [ "$BROWSER_BACKEND" = "byparr" ]; then
+  log "Verifying first Invisible preparation and cache reuse from the installed runtime"
+  export INVISIBLE_PLAYWRIGHT_CACHE_DIR="$TMP_ROOT/invisible-cache"
+  for attempt in 1 2; do
+    "$RUNTIME_PYTHON" -m paper_fetch.offline_setup \
+      --install-root "$INSTALL_ROOT" --prepare-browsers --non-interactive \
+      --result "$TMP_ROOT/invisible-$attempt.txt"
+    grep -F -q "Browser preparation: ready" "$TMP_ROOT/invisible-$attempt.txt"
+    "$RUNTIME_PYTHON" - > "$TMP_ROOT/invisible-cache-$attempt.txt" <<'PYTHON'
+from invisible_core.download import engine_status
+from paper_fetch.providers.browser_runtime.byparr_engine import prepare_executable
+from paper_fetch.providers.browser_runtime.byparr_preparation import bundled_component_root, runtime_location, valid_cache
+
+component = bundled_component_root()
+assert component is not None
+_, _, identity = runtime_location(component)
+assert valid_cache(component, identity)
+assert engine_status()[0]
+from pathlib import Path
+path = Path(prepare_executable())
+print(path, path.stat().st_mtime_ns)
+PYTHON
+  done
+  cmp "$TMP_ROOT/invisible-cache-1.txt" "$TMP_ROOT/invisible-cache-2.txt"
+elif [ "$VERIFY_BROWSER" = "1" ]; then
   log "Verifying first Chromium preparation and cache reuse from the installed runtime"
   CHROMIUM_CACHE="$TMP_ROOT/chromium-cache"
   for attempt in 1 2; do

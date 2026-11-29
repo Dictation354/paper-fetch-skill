@@ -193,7 +193,7 @@ class CliTests(unittest.TestCase):
                 "preset default: none",
                 "--asset-profile {none,body,all}",
                 "default for the paper target: none",
-                "Browser routes use managed Scrapling Chromium.",
+                "Browser routes use the managed backend for this platform.",
                 "paper-fetch doctor --catalog",
                 "Only the supplementary target downloads attachments by default.",
                 "Use all to download supplementary materials alongside the paper",

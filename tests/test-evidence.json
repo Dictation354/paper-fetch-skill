@@ -4533,6 +4533,13 @@
         "reason": "最小片段及边界 mock；不代表 PNAS 实站验收。"
       }
     },
+    "tests/integration/test_byparr_runtime.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Native Invisible profile, session reuse and local PDF and supplementary downloads",
+        "reason": "Local HTTP fixtures exercise real browser responses without publisher access."
+      }
+    },
     "tests/integration/test_chromium_runtime.py": {
       "default": {
         "kind": "mechanism",

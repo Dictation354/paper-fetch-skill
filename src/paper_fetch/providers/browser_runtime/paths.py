@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from ...browser_runtime_policy import CHROMIUM_PROFILE_SUBDIRECTORY, selected_backend
 from ...config import (
     BROWSER_PROFILE_DIR_ENV_VAR,
     BROWSER_USER_DATA_DIR_ENV_VAR,
@@ -26,31 +27,43 @@ from .seed import filter_browser_cookies_for_url
 from .types import BrowserRuntimeConfig
 
 
-def default_provider_user_data_dir(env: Mapping[str, str], *, provider: str) -> Path:
+def backend_profile_dir(root: Path, backend: str) -> Path:
+    path = root.expanduser()
+    return path / CHROMIUM_PROFILE_SUBDIRECTORY if backend == "scrapling" else path
+
+
+def default_provider_user_data_dir(
+    env: Mapping[str, str], *, provider: str, backend: str | None = None
+) -> Path:
     provider_key = sanitize_filename(normalize_text(provider).lower() or "browser")
-    return (
-        resolve_user_data_dir(env)
-        / "publisher-browser-profiles"
-        / provider_key
-        / "chromium"
+    root = resolve_user_data_dir(env) / "publisher-browser-profiles" / provider_key
+    return backend_profile_dir(
+        root, backend or selected_backend(env, provider=provider)
     )
 
 
-def chromium_profile_dir(root: Path) -> Path:
-    return root.expanduser() / "chromium"
-
-
-def configured_user_data_dir(env: Mapping[str, str]) -> Path | None:
+def configured_user_data_dir(
+    env: Mapping[str, str], *, backend: str | None = None
+) -> Path | None:
     value = str(env.get(BROWSER_USER_DATA_DIR_ENV_VAR, "")).strip()
-    return chromium_profile_dir(Path(value)) if value else None
+    return (
+        backend_profile_dir(Path(value), backend or selected_backend(env, provider=""))
+        if value
+        else None
+    )
 
 
 def configured_profile_dir(
-    env: Mapping[str, str], *, provider: str | None = None
+    env: Mapping[str, str], *, provider: str | None = None, backend: str | None = None
 ) -> Path | None:
-    del provider
-    generic_value = str(env.get(BROWSER_PROFILE_DIR_ENV_VAR, "")).strip()
-    return chromium_profile_dir(Path(generic_value)) if generic_value else None
+    value = str(env.get(BROWSER_PROFILE_DIR_ENV_VAR, "")).strip()
+    return (
+        backend_profile_dir(
+            Path(value), backend or selected_backend(env, provider=provider or "")
+        )
+        if value
+        else None
+    )
 
 
 def runtime_with_default_profile(
@@ -66,6 +79,7 @@ def runtime_with_default_profile(
         user_data_dir=default_provider_user_data_dir(
             env,
             provider=provider,
+            backend=runtime.backend,
         ),
     )
 

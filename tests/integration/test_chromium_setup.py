@@ -12,7 +12,7 @@ from paper_fetch.browser_runtime_policy import supported_platform
 @pytest.mark.skipif(
     not supported_platform(), reason="requires a supported browser platform"
 )
-def test_invalid_explicit_chromium_reports_not_ready_preserving_core(tmp_path):
+def test_invalid_platform_executable_reports_not_ready_preserving_core(tmp_path):
     core = tmp_path / "installed-core"
     core.write_text("success")
     config = tmp_path / "offline.env"

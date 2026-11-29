@@ -10,7 +10,11 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from ...browser_runtime_policy import engine_name, selected_backend
+from ...browser_runtime_policy import (
+    engine_name,
+    selected_backend,
+    verify_browser_package_versions,
+)
 from ...config import (
     BROWSER_BINARY_PATH_ENV_VAR,
     BROWSER_HEADLESS_ENV_VAR,
@@ -28,6 +32,7 @@ from ..base import (
     provider_status_check_from_failure,
 )
 from . import paths
+from .backends.byparr import DEFAULT_BYPARR_BACKEND
 from .preparation import (
     BROWSER_PACKAGE_PINS,
     browser_cache_dir,
@@ -52,6 +57,10 @@ from .types import BrowserFetchedHtml, BrowserRuntimeConfig, BrowserWarmResult
 def load_runtime_config(
     env: Mapping[str, str], *, provider: str, doi: str
 ) -> BrowserRuntimeConfig:
+    if selected_backend(env, provider=provider) == "byparr":
+        return DEFAULT_BYPARR_BACKEND.load_runtime_config(
+            env, provider=provider, doi=doi
+        )
     binary = str(env.get(BROWSER_BINARY_PATH_ENV_VAR, "")).strip()
     path = Path(binary).expanduser().resolve() if binary else None
     if path is not None and (not path.is_file() or not os.access(path, os.X_OK)):
@@ -96,7 +105,17 @@ def load_runtime_config(
 
 
 def ensure_runtime_ready(config: BrowserRuntimeConfig) -> None:
-    verify_package_installation()
+    if config.backend == "byparr":
+        DEFAULT_BYPARR_BACKEND.ensure_runtime_ready(config)
+    else:
+        verify_package_installation()
+
+
+def verify_runtime_package_installation() -> None:
+    from importlib import import_module
+
+    for name in verify_browser_package_versions():
+        import_module(name.replace("-", "_"))
 
 
 def create_runtime_manager(
@@ -108,6 +127,8 @@ def create_runtime_manager(
 def prepare_runtime(
     config: BrowserRuntimeConfig, *, runtime_context: Any = None
 ) -> Path:
+    if config.backend == "byparr":
+        return DEFAULT_BYPARR_BACKEND.prepare(config, runtime_context=runtime_context)
     return prepare_chromium(config, runtime_context=runtime_context)
 
 
@@ -120,7 +141,11 @@ def probe_runtime_status(
 ) -> ProviderStatusResult:
     checks = []
     backend = selected_backend(env, provider=provider)
-    engine = engine_name()
+    if backend == "byparr":
+        return DEFAULT_BYPARR_BACKEND.probe_runtime_status(
+            env, provider=provider, doi=doi, deep=deep
+        )
+    engine = engine_name(backend)
     versions = package_versions()
     package_ready = versions == BROWSER_PACKAGE_PINS
     details = {
@@ -247,15 +272,16 @@ def fetch_html_with_browser(
     config: BrowserRuntimeConfig,
     **kwargs: Any,
 ) -> BrowserFetchedHtml:
+    if config.backend == "byparr":
+        return DEFAULT_BYPARR_BACKEND.fetch_html(
+            candidate_urls, publisher=publisher, config=config, **kwargs
+        )
     from .html_fetcher import fetch_browser_html
 
     kwargs.pop("warm_wait_seconds", None)
     return fetch_browser_html(
         candidate_urls, publisher=publisher, config=config, **kwargs
     )
-
-
-fetch_html_with_browser.paper_fetch_html_fetcher_name = "scrapling"  # type: ignore[attr-defined]
 
 
 def warm_browser_context(
@@ -267,6 +293,15 @@ def warm_browser_context(
     runtime_context: Any | None = None,
     lightweight: bool = False,
 ) -> BrowserWarmResult:
+    if config.backend == "byparr":
+        return DEFAULT_BYPARR_BACKEND.warm_context(
+            candidate_urls,
+            publisher=publisher,
+            config=config,
+            browser_context_seed=browser_context_seed,
+            runtime_context=runtime_context,
+            lightweight=lightweight,
+        )
     from .html_fetcher import warm_browser_html_context
 
     return warm_browser_html_context(

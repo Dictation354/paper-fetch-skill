@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from ..browser_runtime_policy import selected_backend
 from ..config import build_browser_user_agent, build_publisher_user_agent
 from ..extraction.html import decode_html
 from ..extraction.html.availability_policy import AvailabilityPolicy
@@ -153,7 +154,7 @@ class IeeeClient(ProviderClient):
                         f"is {browser_status.status}."
                     ),
                     details={
-                        "backend": "scrapling",
+                        "backend": selected_backend(self.env, provider=self.name),
                         "fallback_status": browser_status.status,
                         "fallback_available": browser_status.available,
                         "notes": list(browser_status.notes),
@@ -477,7 +478,7 @@ class IeeeClient(ProviderClient):
                         pdf_result = run_browser_pdf(Path(tempdir))
                 else:
                     pdf_result = run_browser_pdf(artifact_dir)
-                fetcher = "scrapling_browser"
+                fetcher = f"{runtime_config.backend}_browser"
             except PdfFetchFailure as browser_exc:
                 propagate_paywall(browser_exc)
                 raise PdfFetchFailure(

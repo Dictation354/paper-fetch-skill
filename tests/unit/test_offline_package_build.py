@@ -103,8 +103,8 @@ class OfflinePackageBuildTests(unittest.TestCase):
 
         self.assertNotIn("locked_camoufox_version()", script)
         self.assertNotIn('"camoufox==$CAMOUFOX_PYTHON_PACKAGE_VERSION"', runtime_block)
-        self.assertIn("verify_package_installation()", runtime_block)
-        self.assertIn("package_versions(sys.argv[1])", runtime_block)
+        self.assertIn("verify_runtime_package_installation()", runtime_block)
+        self.assertIn("verify_browser_package_versions(sys.argv[1])", runtime_block)
 
     def test_posix_manifest_records_verified_engine_versions(self) -> None:
         script = BUILD_OFFLINE_PACKAGE.read_text(encoding="utf-8")
@@ -316,8 +316,9 @@ class OfflinePackageBuildTests(unittest.TestCase):
         )
         self.assertIn("Offline install should not include the build wheelhouse", script)
         self.assertIn("Purge did not remove the install directory", script)
-        self.assertIn("verify_package_installation", script)
-        self.assertIn("verify_package_installation", script)
+        self.assertIn("verify_runtime_package_installation", script)
+        self.assertIn("INVISIBLE_PLAYWRIGHT_CACHE_DIR", script)
+        self.assertIn("PLAYWRIGHT_BROWSERS_PATH", script)
         self.assertIn("import playwright", script)
         self.assertNotIn('assert hasattr(camoufox, "launch")', script)
         self.assertIn("PAPER_FETCH_BROWSER_HEADLESS", script)
@@ -352,7 +353,7 @@ class OfflinePackageBuildTests(unittest.TestCase):
             '$sourceSkill = Join-Path (Join-Path $RepoDir "skills") $SkillName', script
         )
         self.assertIn(
-            "package_versions(sys.argv[1])",
+            "verify_browser_package_versions(sys.argv[1])",
             script,
         )
         self.assertIn('browser_binary = "not_bundled"', script)

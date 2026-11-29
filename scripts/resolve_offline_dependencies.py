@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import platform
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -55,6 +56,11 @@ def _dependency_digest(payload: dict[str, Any]) -> str:
                 "arch": target["arch"],
                 "python_tag": target["python_tag"],
                 "dependencies": target["dependencies"],
+                **(
+                    {"browser_components": target["browser_components"]}
+                    if target.get("browser_components")
+                    else {}
+                ),
             }
             for key, target in sorted(payload["targets"].items())
         },
@@ -98,6 +104,16 @@ def _project_metadata(project_root: Path) -> tuple[str, str]:
     if not name or not version:
         raise SnapshotError(f"Project name/version is empty in {pyproject}")
     return name, version
+
+
+def _target_uses_byparr(project_root: Path, platform_name: str, arch: str) -> bool:
+    policy = runpy.run_path(
+        str(project_root / "src/paper_fetch/browser_runtime_policy.py")
+    )
+    platform_id = {"windows": "win32", "macos": "darwin"}.get(
+        platform_name, platform_name
+    )
+    return policy["platform_backend"](platform_id, arch) == "byparr"
 
 
 def _host_platform() -> str:
@@ -283,6 +299,44 @@ def resolve_snapshot(args: argparse.Namespace) -> int:
                 f"with runtime dependency {runtime_version}"
             )
 
+    browser_components = {}
+    if _target_uses_byparr(project_root, actual_platform, actual_arch):
+        from scripts.build_browser_components import inventory
+
+        component = output_dir / "browser-components" / "byparr"
+        with tempfile.TemporaryDirectory(
+            prefix="paper-fetch-component-deps-"
+        ) as dependency_dir:
+            _run(
+                [
+                    sys.executable,
+                    "-m",
+                    "pip",
+                    "install",
+                    "--no-index",
+                    "--no-deps",
+                    "--target",
+                    dependency_dir,
+                    *map(str, sorted(runtime_wheels.glob("*.whl"))),
+                ]
+            )
+            # Native extension modules stay loaded until process exit on Windows.
+            # Finish the builder process before deleting its dependency directory.
+            _run(
+                [
+                    sys.executable,
+                    "-c",
+                    "from pathlib import Path; import sys; "
+                    "sys.path.insert(0, sys.argv[1]); "
+                    "from scripts.build_browser_components import build; "
+                    "build(Path(sys.argv[2]))",
+                    dependency_dir,
+                    str(component),
+                ],
+                cwd=project_root,
+            )
+        browser_components = inventory(component)
+
     fragment = {
         "schema_version": SCHEMA_VERSION,
         "generated_at_utc": _utc_now(),
@@ -300,6 +354,7 @@ def resolve_snapshot(args: argparse.Namespace) -> int:
         },
         "dependencies": dependency_records,
         "support_wheels": support_records,
+        "browser_components": browser_components,
     }
     _write_json(output_dir / "fragment.json", fragment)
     return 0
@@ -330,6 +385,7 @@ def merge_snapshots(args: argparse.Namespace) -> int:
             "python_tag": target["python_tag"],
             "dependencies": fragment["dependencies"],
             "support_wheels": fragment["support_wheels"],
+            "browser_components": fragment.get("browser_components", {}),
         }
 
     expected = set(args.expected_target)
@@ -468,6 +524,11 @@ def verify_snapshot(args: argparse.Namespace) -> int:
         target.get("support_wheels"),
         label="support",
     )
+    from scripts.build_browser_components import inventory
+
+    actual_components = inventory(snapshot_root / "browser-components" / "byparr")
+    if actual_components != target.get("browser_components", {}):
+        raise SnapshotError("Frozen browser component inventory differs")
     return 0
 
 

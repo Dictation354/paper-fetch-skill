@@ -29,6 +29,7 @@ from ..._registry import BrowserAssetPolicy, browser_asset_policy
 from ...browser_runtime.navigation import (
     managed_action,
     navigate_page,
+    navigator_for,
     refetch_browser_response,
 )
 from .context import _browser_response_headers, _browser_response_status
@@ -183,6 +184,10 @@ def fetch_file_with_page_click(fetcher, file_url: str, asset: Mapping[str, Any])
     phase = "article_not_ready"
     response = None
     pending_response = None
+    detached_response = None
+    byparr = (
+        getattr(getattr(fetcher, "_browser_config", None), "backend", None) == "byparr"
+    )
     finished = set()
     downloads = []
     popups: list[Any] = []
@@ -331,7 +336,9 @@ def fetch_file_with_page_click(fetcher, file_url: str, asset: Mapping[str, Any])
 
     def capture_download(candidate):
         nonlocal response
-        if armed and any(download_match(candidate)):
+        if armed and (
+            candidate.url in request_urls if byparr else any(download_match(candidate))
+        ):
             downloads.append(candidate)
             if pending_response is not None and pending_response.url == candidate.url:
                 response = pending_response
@@ -476,6 +483,11 @@ def fetch_file_with_page_click(fetcher, file_url: str, asset: Mapping[str, Any])
             for item in downloads:
                 if response is not None and item.url != response.url:
                     continue
+                if byparr:
+                    if response is not None:
+                        download = item
+                        break
+                    continue
                 linked, filename = download_match(item)
                 if linked or (filename and download is None):
                     download, verified_filename = item, filename
@@ -495,15 +507,13 @@ def fetch_file_with_page_click(fetcher, file_url: str, asset: Mapping[str, Any])
                 )
                 if download is not None:
                     final_url = str(download.url)
-                    shared_browser = (
-                        getattr(
-                            getattr(fetcher, "_browser_config", None), "backend", None
-                        )
-                        == "scrapling"
+                    backend = getattr(
+                        getattr(fetcher, "_browser_config", None), "backend", None
                     )
+                    shared_browser = backend in {"scrapling", "byparr"}
                     with (
                         tempfile.TemporaryDirectory(
-                            prefix="paper-fetch-scrapling-download-"
+                            prefix=f"paper-fetch-{backend}-download-"
                         )
                         if shared_browser
                         else contextlib.nullcontext()
@@ -529,7 +539,11 @@ def fetch_file_with_page_click(fetcher, file_url: str, asset: Mapping[str, Any])
                 else:
                     assert response is not None
                     final_url = str(response.url)
-                    if "attachment" in headers.get("content-disposition", "").lower():
+                    if (
+                        response is detached_response
+                        or "attachment"
+                        in headers.get("content-disposition", "").lower()
+                    ):
                         # Wait for the download event within the existing deadline.
                         page.wait_for_timeout(min(50, remaining_ms()))
                         continue
@@ -537,7 +551,7 @@ def fetch_file_with_page_click(fetcher, file_url: str, asset: Mapping[str, Any])
                     mime_type = (
                         headers.get("content-type", "").split(";", 1)[0].strip().lower()
                     )
-                    if mime_type == "text/plain" and status == 200:
+                    if not byparr and mime_type == "text/plain" and status == 200:
                         # Chromium can transcode a binary file served as text.
                         with refetch_browser_response(
                             context, response, timeout_ms=remaining_ms()
@@ -546,7 +560,23 @@ def fetch_file_with_page_click(fetcher, file_url: str, asset: Mapping[str, Any])
                             body = refreshed.body()
                         route["bytes_transport"] = "browser_request"
                     else:
-                        body = response.body()
+                        try:
+                            body = response.body()
+                        except Exception as exc:
+                            if (
+                                not byparr
+                                or getattr(
+                                    navigator_for(page), "_invisible_session", None
+                                )
+                                is None
+                                or not response.request.is_navigation_request()
+                                or "Network.getResponseBody: ERROR: cannot find session"
+                                not in str(exc)
+                            ):
+                                raise
+                            # The opener can receive the download after its popup detaches.
+                            detached_response = response
+                            continue
                 remaining_ms(transfer_started=download is not None)
                 reason = supplementary_response_block_reason(
                     headers.get("content-type", ""), body

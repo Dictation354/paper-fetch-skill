@@ -24,6 +24,8 @@ from paper_fetch.providers.browser_runtime.types import BrowserRuntimeFailure
 from paper_fetch.runtime import RuntimeContext
 from tests.support.publisher_profiles import NativeProfileDouble
 
+pytestmark = pytest.mark.usefixtures("chromium_policy")
+
 
 @pytest.fixture
 def config(tmp_path):
@@ -116,6 +118,32 @@ def test_process_lease_wait_obeys_cancel_deadline_and_releases_on_exception(
     assert error.value.kind == "browser_profile_load_failed"
     with FileLock(str(path / profile.PROFILE_LOCK_FILENAME)).acquire(timeout=0):
         pass
+
+
+def test_browser_closes_before_releasing_profile_if_refresh_raises(config, monkeypatch):
+    monkeypatch.setattr(profile, "ScraplingManager", NativeProfileDouble)
+    manager, _ = open_browser_context(config)
+    lock_path = profile.profile_path(config) / profile.PROFILE_LOCK_FILENAME
+    browser = manager.manager
+    closed = []
+
+    def refresh():
+        raise RuntimeError("refresh failed")
+
+    original_close = browser.close
+
+    def close():
+        with pytest.raises(profile.FileLockTimeout):
+            FileLock(str(lock_path)).acquire(timeout=0)
+        original_close()
+        closed.append(True)
+
+    monkeypatch.setattr(manager, "refresh", refresh)
+    monkeypatch.setattr(browser, "close", close)
+    with pytest.raises(RuntimeError, match="refresh failed"):
+        manager.close()
+    with FileLock(str(lock_path)).acquire(timeout=0):
+        assert closed == [True]
 
 
 @pytest.fixture
@@ -333,7 +361,8 @@ def test_external_native_socket_is_reported_without_removing_it(config, monkeypa
 
 
 @pytest.mark.browser
-def test_auth_reopens_same_native_profile(native_config, monkeypatch):
+@pytest.mark.parametrize("provider", ["pnas", "ams"])
+def test_auth_reopens_same_native_profile(native_config, monkeypatch, provider):
     if (
         sys.platform == "linux"
         and not os.environ.get("DISPLAY")
@@ -341,19 +370,18 @@ def test_auth_reopens_same_native_profile(native_config, monkeypatch):
     ):
         pytest.skip("headed auth requires a local display")
     from paper_fetch import auth
-    from paper_fetch.config import (
-        BROWSER_BINARY_PATH_ENV_VAR,
-        BROWSER_PROFILE_DIR_ENV_VAR,
-    )
+    from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
+    from paper_fetch.providers.browser_runtime.preparation import browser_cache_dir
 
     original = profile.ScraplingManager.new_context
     launches = []
+    target = auth.AUTH_TARGETS[provider]
 
     def routed_context(self):
         context = original(self)
         launches.append((str(self.native_profile), self.config.headless))
         context.route(
-            "https://www.pnas.org/**",
+            target.url,
             lambda route: route.fulfill(
                 body="<title>Publisher Article</title><article>Legitimate offline article</article>",
                 content_type="text/html",
@@ -362,24 +390,19 @@ def test_auth_reopens_same_native_profile(native_config, monkeypatch):
         return context
 
     monkeypatch.setattr(profile.ScraplingManager, "new_context", routed_context)
-    monkeypatch.setattr(auth, "ensure_runtime_ready", lambda runtime: None)
-    result = auth.authenticate_provider_profile(
-        provider="pnas",
-        confirm=lambda prompt: None,
-        env={
-            BROWSER_BINARY_PATH_ENV_VAR: native_config.binary_path,
-            BROWSER_PROFILE_DIR_ENV_VAR: str(
-                profile.profile_path(native_config).parent
-            ),
-        },
-    )
+    env = {
+        BROWSER_PROFILE_DIR_ENV_VAR: str(profile.profile_path(native_config).parent),
+        "PLAYWRIGHT_BROWSERS_PATH": str(browser_cache_dir(os.environ)),
+    }
+    with RuntimeContext(env=env) as runtime, runtime.fetch_browser_preparation():
+        result = auth.authenticate_provider_profile(
+            provider=provider, confirm=lambda prompt: None, env=env
+        )
     assert result.verified
     assert not (result.profile_dir / "storage-state.json").exists()
     assert launches == [
-        (str(profile.profile_path(native_config)), False),
-        (str(profile.profile_path(native_config)), True),
+        (str(result.profile_dir), False),
+        (str(result.profile_dir), True),
     ]
-    metadata = json.loads(
-        (profile.profile_path(native_config) / profile.METADATA_FILENAME).read_text()
-    )
+    metadata = json.loads((result.profile_dir / profile.METADATA_FILENAME).read_text())
     assert metadata["auth"]["native_profile_verified"] is True

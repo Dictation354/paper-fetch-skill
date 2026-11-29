@@ -156,7 +156,15 @@ def _fake_python_script(
       if [[ "$code" == *'installer_manifest_values'* ]]; then
         exec "$REAL_PYTHON" -I "$@"
       fi
-      if [[ "$code" == *'verify_package_installation'* ]]; then
+      if [[ "$code" == *'print(browser_label())'* ]]; then
+        if [[ "$(uname -s)" == Darwin ]]; then
+          printf '%s\\n' 'Scrapling Chromium'
+        else
+          printf '%s\\n' 'Byparr + Invisible'
+        fi
+        exit 0
+      fi
+      if [[ "$code" == *'verify_runtime_package_installation'* ]]; then
         exit 0
       fi
       exit 0
@@ -495,7 +503,7 @@ class OfflineInstallTests(unittest.TestCase):
                 f"{fake_bin / 'python3'}\n",
             )
             self.assertIn(
-                "Default browser backend: Scrapling Chromium (headless: true)",
+                "Default browser backend: Byparr + Invisible (headless: true)",
                 result.stdout,
             )
 

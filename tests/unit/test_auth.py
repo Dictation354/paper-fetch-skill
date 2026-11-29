@@ -336,6 +336,32 @@ def test_auth_failures_preserve_raw_challenge_and_actual_window_mode(
     assert failure.diagnostics.http_status is None
     assert failure.diagnostics.details["headless"] is headless
     assert failure.diagnostics.details["challenge_reason"] == "cloudflare_challenge"
+    expected_substage = (
+        "manual_confirmation" if blocked_attempt == 1 else "profile_reopen_verification"
+    )
+    assert failure.diagnostics.details["auth_stage"] == expected_substage
+    assert failure.diagnostics.details["exception_type"] == "ProviderFailure"
+
+
+@pytest.mark.parametrize(
+    "boundary, substage",
+    [("ensure_runtime_ready", "browser_startup"), ("navigate_page", "navigation")],
+)
+def test_ams_auth_diagnoses_startup_and_navigation_errors(
+    monkeypatch, tmp_path, boundary, substage
+):
+    _install_fake_browser_manager(monkeypatch)
+    _patch_auth_runtime(monkeypatch, tmp_path)
+
+    def fail(*args, **kwargs):
+        raise TimeoutError("stalled")
+
+    monkeypatch.setattr(auth, boundary, fail)
+    with pytest.raises(ProviderFailure) as caught:
+        auth.authenticate_provider_profile(provider="ams")
+    assert caught.value.diagnostics.stage == "auth_manual_check"
+    assert caught.value.diagnostics.details["auth_stage"] == substage
+    assert caught.value.diagnostics.details["exception_type"] == "TimeoutError"
 
 
 @pytest.mark.parametrize("cancelled", [False, True])

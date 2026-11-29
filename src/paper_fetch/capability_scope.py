@@ -24,10 +24,12 @@ UNCACHEABLE_CAPABILITY_SCOPE = "browser-state-unavailable"
 _CREDENTIAL_ENV_TOKENS = ("API_KEY", "APIKEY", "TOKEN", "ACCESS_KEY", "SECRET")
 
 
-def browser_profile_digest(path: Path, provider: str) -> str | None:
+def browser_profile_digest(
+    path: Path, provider: str, *, backend: str | None = None
+) -> str | None:
     from .providers.browser_runtime.profile import trusted_profile_digest
 
-    return trusted_profile_digest(path, provider)
+    return trusted_profile_digest(path, provider, backend=backend)
 
 
 def _resolved_path(path: Path | str) -> Path:
@@ -59,7 +61,9 @@ class BrowserStateCapabilityUse:
             backend=normalize_text(backend).lower(),
             profile_dir=str(path),
             content_sha256=(
-                browser_profile_digest(path, provider) if path.is_dir() else None
+                browser_profile_digest(path, provider, backend=backend)
+                if path.is_dir()
+                else None
             ),
             used=bool(used),
         )
@@ -181,14 +185,17 @@ def _provider_storage_state_use(
     from .providers.browser_runtime.profile import trusted_profile_digest
 
     profile = browser_paths.configured_profile_dir(
-        env, provider=provider
-    ) or browser_paths.configured_user_data_dir(env)
+        env, provider=provider, backend=backend
+    ) or browser_paths.configured_user_data_dir(env, backend=backend)
     if profile is None:
-        profile = browser_paths.default_provider_user_data_dir(env, provider=provider)
+        profile = browser_paths.default_provider_user_data_dir(
+            env, provider=provider, backend=backend
+        )
     resolved = _resolved_path(profile)
     digest = trusted_profile_digest(
         resolved,
         provider,
+        backend=backend,
     )
     if digest is None:
         return None

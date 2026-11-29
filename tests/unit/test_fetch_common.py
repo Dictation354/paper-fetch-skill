@@ -115,7 +115,7 @@ class FetchCommonTests(unittest.TestCase):
                 [str(Requirement(r).specifier) for r in scrapling_requirements],
                 ["==0.5.1"],
             )
-            self.assertIsNone(Requirement(scrapling_requirements[0]).marker)
+            self.assertIsNotNone(Requirement(scrapling_requirements[0]).marker)
 
         scrapling_packages = [
             package
@@ -190,6 +190,8 @@ class FetchCommonTests(unittest.TestCase):
             "scrapling": "0.5.1",
             "patchright": "1.64.4",
             "playwright": "1.65.2",
+            "invisible-playwright": "0.59.0",
+            "invisible-core": "69.82.0",
         }
         for dependency in dependencies:
             requirement = Requirement(dependency)

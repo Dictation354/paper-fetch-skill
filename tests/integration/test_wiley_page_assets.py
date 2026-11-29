@@ -17,6 +17,9 @@ from tests.support.offline_chromium import prepared_browser
 from tests.support.transport import configure_stream_transport
 from tests.support.wiley_page_assets import figure, formula, png_bytes
 
+pytestmark = pytest.mark.usefixtures("chromium_policy")
+
+
 ROOT = "https://example.test"
 ARTICLE = ROOT + "/article"
 

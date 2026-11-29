@@ -428,7 +428,7 @@ begin
   try
     if not WizardSilent then
     begin
-      OptionalProgress.SetText('Preparing Scrapling Chromium...',
+      OptionalProgress.SetText('Preparing Byparr with Invisible...',
         'May download. Core installation is complete. Ctrl+C in the console cancels preparation.');
       OptionalProgress.Animate;
     end;

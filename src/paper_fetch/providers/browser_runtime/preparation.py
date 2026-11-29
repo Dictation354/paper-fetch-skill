@@ -18,8 +18,9 @@ from typing import Any
 
 from filelock import FileLock, Timeout
 
-from ...browser_runtime_policy import BROWSER_PACKAGE_PINS as BROWSER_PACKAGE_PINS
-from ...browser_runtime_policy import package_versions as package_versions
+from ...browser_runtime_policy import CHROMIUM_PACKAGE_PINS as BROWSER_PACKAGE_PINS
+from ...browser_runtime_policy import browser_package_pins, selected_backend
+from ...browser_runtime_policy import package_versions as installed_package_versions
 from ...config import BROWSER_BINARY_PATH_ENV_VAR
 from ...http import RequestCancelledError
 from ...http.transport import request_cancel_check
@@ -29,16 +30,21 @@ from .managed_process import ManagedProcess
 from .types import BrowserRuntimeConfig, BrowserRuntimeFailure
 
 
+def package_versions(site_packages: str | Path | None = None) -> dict[str, str]:
+    return installed_package_versions(site_packages, backend="scrapling")
+
+
 class PreparationBudget:
     def __init__(self, seconds: float, runtime_context: Any = None):
         self.deadline = time.monotonic() + seconds
         self.context = runtime_context
+        self.cancel_check = preparation_cancel_check.get()
 
     def remaining(self) -> float:
         if self.context is not None:
             self.context.raise_if_cancelled()
         else:
-            preparation_cancel_check.get()()
+            self.cancel_check()
             cancelled = request_cancel_check.get()
             if cancelled is not None and cancelled():
                 raise RequestCancelledError("Chromium preparation or access cancelled.")
@@ -118,19 +124,23 @@ class FetchBrowserPreparation:
         return future.result()
 
     def prepare(self, env: Mapping[str, str], cancel_check: Callable[[], None]) -> None:
-        # Explicit request preparation uses the same cache as the first launch.
-        if (
-            not str(env.get(BROWSER_BINARY_PATH_ENV_VAR, "")).strip()
-            and package_versions() == BROWSER_PACKAGE_PINS
-        ):
-            from .api import load_runtime_config
+        from .api import load_runtime_config, prepare_runtime
 
+        backend = selected_backend(env, provider="pnas")
+        if (
+            backend == "byparr"
+            or not str(env.get(BROWSER_BINARY_PATH_ENV_VAR, "")).strip()
+        ) and (
+            installed_package_versions(backend="byparr")
+            if backend == "byparr"
+            else package_versions()
+        ) == browser_package_pins(backend):
             config = load_runtime_config(
                 env, provider="pnas", doi="probe://browser/prepare"
             )
             token = preparation_cancel_check.set(cancel_check)
             try:
-                prepare_chromium(config)
+                prepare_runtime(config)
             finally:
                 preparation_cancel_check.reset(token)
 

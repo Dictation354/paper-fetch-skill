@@ -4,12 +4,16 @@ import threading
 import time
 from dataclasses import replace
 
+import pytest
+
 from paper_fetch.providers.browser_runtime import profile
 from paper_fetch.providers.browser_runtime.api import load_runtime_config
 from paper_fetch.providers.browser_runtime.context import open_browser_context
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow.batch_runner import run_batch
 from tests.support.publisher_profiles import NativeProfileDouble
+
+pytestmark = pytest.mark.usefixtures("chromium_policy")
 
 
 def test_profile_wait_longer_than_page_budget_then_full_budget(tmp_path, monkeypatch):

@@ -7,6 +7,7 @@ import time
 from collections.abc import Callable, Mapping
 from typing import Any, cast
 
+from ....browser_runtime_policy import selected_backend
 from ....extraction.html.assets.state import AssetFetchResponse
 from ....extraction.html.shared import (
     html_text_snippet as _html_text_snippet,
@@ -156,7 +157,7 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         return (
             self._browser_config.backend
             if self._browser_config is not None
-            else "scrapling"
+            else selected_backend({}, provider="")
         )
 
     def __init__(

@@ -8,6 +8,8 @@ from paper_fetch.providers import _tandf_html
 from paper_fetch.providers._ieee_asset_recovery import _IeeePreviewWarmImageFetcher
 from tests.support.offline_chromium import prepared_browser
 
+pytestmark = pytest.mark.usefixtures("chromium_policy")
+
 
 @pytest.mark.browser
 def test_ieee_index_follows_navigation_and_exact_original_urls(monkeypatch):

@@ -4,12 +4,10 @@ import os
 import sys
 import tempfile
 from contextlib import contextmanager
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from paper_fetch.providers.browser_runtime.api import load_runtime_config
 from paper_fetch.providers.browser_runtime.context import browser_context
 from paper_fetch.providers.browser_runtime.preparation import (
     BROWSER_PACKAGE_PINS,
@@ -17,6 +15,7 @@ from paper_fetch.providers.browser_runtime.preparation import (
     inspect_chromium,
     package_versions,
 )
+from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
 
 
 def prepared_executable() -> Path:
@@ -38,12 +37,15 @@ def prepared_browser(monkeypatch=None, *, headless=True, main_world_eval=False):
     ):
         pytest.skip("headed Linux browser requires a display")
     with tempfile.TemporaryDirectory(prefix="paper-fetch-test-chromium-") as directory:
-        config = load_runtime_config(
-            {"PAPER_FETCH_BROWSER_BINARY_PATH": str(prepared_executable())},
+        config = BrowserRuntimeConfig(
             provider="pnas",
             doi="probe://browser/test",
+            artifact_dir=Path(directory) / "artifacts",
+            headless=headless,
+            user_agent=None,
+            binary_path=str(prepared_executable()),
+            profile_dir=Path(directory) / "profile",
+            backend="scrapling",
         )
-        with browser_context(
-            replace(config, profile_dir=Path(directory), headless=headless)
-        ) as session:
+        with browser_context(config) as session:
             yield session.context.browser

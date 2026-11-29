@@ -9,6 +9,9 @@ from paper_fetch.providers.browser_workflow.fetchers import file as file_fetcher
 from paper_fetch.providers.browser_workflow.fetchers import image as image_fetchers
 from tests.support.offline_chromium import prepared_browser
 
+pytestmark = pytest.mark.usefixtures("chromium_policy")
+
+
 TEST_CDP_ENDPOINT = "ws://127.0.0.1:9222/devtools/browser/test"
 
 

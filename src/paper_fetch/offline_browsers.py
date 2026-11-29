@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from . import offline_setup as wizard
+from .browser_runtime_policy import selected_backend
 
 if TYPE_CHECKING:
     from .offline_setup import Setup
@@ -61,7 +62,12 @@ def prepare(setup: Setup, *, interactive: bool) -> None:
                 setup.report(
                     "Browser libraries", "ready", "System dependencies rechecked"
                 )
-    setup.step("Chromium", lambda: prepare_browser(setup))
+    if selected_backend(setup.env, provider="pnas") == "byparr":
+        from .offline_byparr import prepare as prepare_byparr
+
+        setup.step("Byparr", lambda: prepare_byparr(setup, interactive=interactive))
+    else:
+        setup.step("Chromium", lambda: prepare_browser(setup))
 
 
 def prepare_browser(setup: Setup) -> None:

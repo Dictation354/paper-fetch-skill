@@ -131,6 +131,7 @@ class PdfRequestContext:
     provider_name: str | None = None
     allowed_hosts: tuple[str, ...] | None = None
     browser_only: bool = False
+    http_only: bool = False
 
     def with_deadline(self, deadline: float) -> PdfRequestContext:
         return replace(self, deadline_monotonic=deadline)
@@ -832,8 +833,12 @@ def _download_to_pdf_result(
         download_path.unlink(missing_ok=True)
 
 
-def _playwright_pdf_error_types() -> tuple[Any, Any]:
+def _playwright_pdf_error_types(backend: str) -> tuple[Any, Any]:
     try:
+        if backend == "byparr":
+            from invisible_playwright.sync_api import Error, TimeoutError
+
+            return Error, TimeoutError
         from playwright.sync_api import (
             Error as PlaywrightError,
         )
@@ -931,7 +936,7 @@ def _try_seeded_http_pdf_preflight(
 
     if (
         run.request.browser_only
-        or not (run.browser_cookies or run.seed_urls)
+        or not (run.request.http_only or run.browser_cookies or run.seed_urls)
         or run.browser_config.provider == "elsevier"
     ):
         return None, None
@@ -1066,7 +1071,10 @@ def _try_ieee_stamp_pdf_hook(
         try:
             result = read_result(iframe_response)
         except PdfFetchFailure as failure:
-            if "Network.getResponseBody" not in str(failure.__cause__):
+            if (
+                run.browser_config.backend != "scrapling"
+                or "Network.getResponseBody" not in str(failure.__cause__)
+            ):
                 raise
             timeout_ms = (
                 _remaining_pdf_timeout_seconds(
@@ -1347,9 +1355,14 @@ def fetch_pdf_with_browser(
     preflight_result, last_failure = _try_seeded_http_pdf_preflight(run)
     if preflight_result is not None:
         return preflight_result
+    if run.request.http_only:
+        assert last_failure is not None
+        raise last_failure
 
     run = run.with_deadline(time.monotonic() + budget_seconds)
-    playwright_error, playwright_timeout_error = _playwright_pdf_error_types()
+    playwright_error, playwright_timeout_error = _playwright_pdf_error_types(
+        run.browser_config.backend
+    )
 
     with _pdf_browser_session(run) as session:
         active_run, page = session.run, session.page

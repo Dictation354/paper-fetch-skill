@@ -73,7 +73,20 @@ def _preserve_explicit_formula_tools_dir() -> None:
         os.environ[PRESERVED_FORMULA_TOOLS_DIR_ENV_VAR] = str(candidate)
 
 
+@pytest.fixture
+def chromium_policy(monkeypatch):
+    """Select Chromium explicitly for scenarios built around its engine or mocks."""
+    from paper_fetch import browser_runtime_policy
+
+    monkeypatch.setattr(
+        browser_runtime_policy, "platform_backend", lambda *_: "scrapling"
+    )
+
+
 def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line(
+        "markers", "native_browser_policy: exercise real platform selection"
+    )
     config.addinivalue_line(
         "markers",
         "browser: test intentionally exercises a real browser/runtime boundary",
@@ -178,12 +191,14 @@ def _paper_fetch_test_safety(request, monkeypatch):
     from paper_fetch.providers.browser_runtime.backends.scrapling import (
         ScraplingManager,
     )
+    from paper_fetch.providers.browser_runtime.byparr_manager import ByparrManager
 
     def blocked(*args: Any, **kwargs: Any) -> None:
         layer_policy.reject("real browser runtime")
 
     monkeypatch.setattr(html_fetcher, "open_browser_context", blocked)
     monkeypatch.setattr(ScraplingManager, "new_context", blocked)
+    monkeypatch.setattr(ByparrManager, "new_context", blocked)
     original = _pdf_common._call_pdf_renderer_with_tessdata_retry
 
     def guarded_renderer(renderer, *args, **kwargs):

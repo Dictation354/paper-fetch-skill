@@ -1,6 +1,6 @@
 # Browser runtime ownership
 
-`main` 源码的浏览器请求统一使用受管 Scrapling Chromium，由 `paper_fetch.providers.browser_runtime` 管理线程、context、状态目录与资源释放。旧实现分别保留在 `feat/byparr` 和 `feat/FlareSolverr`，稳定版安装包使用其 Release 标签对应的实现。分支用途和状态目录见[浏览器后端](browser-backends.md)，安装方式见[部署指南](deployment.md#浏览器安装与准备)。
+`main` 源码在 Linux 和 Windows x86_64 使用 Byparr + Invisible，在 macOS 和 ARM64 使用受管 Scrapling Chromium，由 `paper_fetch.providers.browser_runtime` 管理线程、context、状态目录与资源释放。旧实现分别保留在 `feat/byparr` 和 `feat/FlareSolverr`，稳定版安装包使用其 Release 标签对应的实现。分支用途和状态目录见[浏览器后端](browser-backends.md)，安装方式见[部署指南](deployment.md#浏览器安装与准备)。
 
 ## 依赖方向
 
@@ -11,7 +11,8 @@ browser_runtime facade (api / html_fetcher / readiness / telemetry) + BrowserRun
         ↓
 RuntimeContext.new_browser_context_for_runtime_config → BrowserSessions（请求独立、线程归属）
         ↓
-PublisherProfileManager → ScraplingManager → AsyncStealthySession (Chromium)
+PublisherProfileManager → ByparrManager → InvisiblePlaywright (Firefox)
+                        → ScraplingManager → AsyncStealthySession (Chromium)
 ```
 
 浏览器 HTML 导航与原子 DOM 快照、就绪探测和页面遥测分别归位在 `providers.browser_runtime.{html_fetcher,readiness,telemetry}`。`RuntimeContext` 仅保留委托给 `BrowserSessions` 的会话方法。provider 只读取显式 `BrowserRuntimeConfig`，不探测 backend、不持有全局 browser，也不直接导入引擎私有实现。缺少 `browser` extra 时，静态状态返回结构化缺失依赖；core import 和非 browser provider 仍可正常工作。
@@ -31,9 +32,9 @@ bundle 的 `BrowserAssetPolicy` 显式声明附件点击和 figure page 能力�
 所有 provider 由原生 profile owner 管理持久上下文、出版社归属与目录锁；认证、预检、正文及资产共享相同目录。
 规范化目录使用进程间排他锁，同目录请求排队，不同出版社可并行；等待遵守取消和
 请求期限。切换出版社前关闭上一会话并释放锁，不交叉持锁等待。外部占用、归属冲突、
-元数据损坏和等待超时明确报错，不删除 Chromium 原生锁或回退临时会话。
+元数据损坏和等待超时明确报错，不删除引擎原生锁或回退临时会话。
 
-受管子进程启动 Chromium，调用线程经本机 CDP 拿到同一上下文。退出时由 Windows Job Object 或 POSIX 进程组清理所属进程。配置项见[浏览器后端](browser-backends.md#选择与配置)。
+Byparr 在调用线程持有 Invisible 的原生持久上下文，并沿用 Firefox profile。受管子进程启动 Chromium，调用线程经本机 CDP 拿到同一上下文。POSIX launcher 从私有管道获知控制进程退出，启动、空闲或导航期间均可进入关闭流程。5 秒后仍未关闭时，launcher 只回收本次启动的进程组。Windows 由 Job Object 清理所属进程。profile 状态刷新异常时，仍会在释放目录锁前关闭浏览器。配置项见[浏览器后端](browser-backends.md#选择与配置)。
 启动进度与错误写 stderr；CLI stdout 默认只承载逐篇 JSON 回执。
 
 ## HTML 策略与资源阻断
@@ -157,4 +158,4 @@ IEEE preflight 不以初始 HTTP 202 或 `/rest/document/` 请求作为终态：
 
 ### AMS 认证前置
 
-AMS 正文、附件发现／下载及定向补图联网前检查 provider 归属、原生状态摘要及人工认证重开验证标记。仅有目录、Cookie 或普通抓取状态不够；正常 Cookie 更新可刷新当前摘要，无需与初次认证摘要一致。旧 Firefox profile 保留，Chromium 使用重新认证获得的标记。CLI 在身份与缓存判断后，在交互终端先认证再继续；批量调度线程按实际 profile 集中认证，跨 CLI 用独立认证锁协调并在取得锁后复查，等待可取消。不预持后续抓取的 profile 租约。非交互及 control-stdin 返回 auth_required，提示写 stderr；Python 入口只报告要求。失败与取消不经 fallback 继续 AMS 获取，也不转换成元数据成功。兼容缓存及已存在的本地文件可复用；resolve/check 不自动认证。portable 检查不替代原生 macos-15 gate。
+AMS 正文、附件发现／下载及定向补图联网前检查 provider 归属、原生状态摘要及人工认证重开验证标记。仅有目录、Cookie 或普通抓取状态不够；正常 Cookie 更新可刷新当前摘要，无需与初次认证摘要一致。Byparr 复用历史 Firefox profile 的认证标记，Chromium 使用其目录内的认证标记。CLI 在身份与缓存判断后，在交互终端先认证再继续；批量调度线程按实际 profile 集中认证，跨 CLI 用独立认证锁协调并在取得锁后复查，等待可取消。不预持后续抓取的 profile 租约。非交互及 control-stdin 返回 auth_required，提示写 stderr；Python 入口只报告要求。失败与取消不经 fallback 继续 AMS 获取，也不转换成元数据成功。兼容缓存及已存在的本地文件可复用；resolve/check 不自动认证。portable 检查不替代原生 macos-15 gate。

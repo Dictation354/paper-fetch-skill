@@ -16,6 +16,7 @@ from ...config import (
 from ...extraction.html import decode_html
 from ...extraction.html.assets import AssetFetchPolicy
 from ...extraction.html.signals import HtmlExtractionFailure
+from ...failure import FailureDiagnostics
 from ...metadata.types import ProviderMetadata
 from ...models import AssetProfile
 from ...provider_catalog import provider_route, provider_routes
@@ -24,6 +25,7 @@ from ...quality.access_boundary import propagate_paywall
 from ...reason_codes import (
     ABSTRACT_ONLY,
     AWS_WAF_CHALLENGE,
+    BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
     CLOUDFLARE_CHALLENGE,
     FULLTEXT,
     NO_ACCESS,
@@ -381,12 +383,27 @@ class BrowserWorkflowClient(ProviderClient):
                 reason = (
                     bootstrap.html_failure_message or f"{self.name} HTML route failed."
                 )
+                occupied = (
+                    self.name == "science"
+                    and bootstrap.runtime is not None
+                    and bootstrap.runtime.backend == "scrapling"
+                    and bootstrap.html_failure_reason
+                    == BROWSER_PROFILE_EXTERNAL_OCCUPANCY
+                )
                 raise ProviderFailure(
                     self._html_failure_code(bootstrap.html_failure_reason),
                     (
                         f"{self.name} full text could not be retrieved via HTML or PDF fallback. "
                         f"HTML failure: {reason} PDF failure: {exc.message}"
                     ),
+                    diagnostics=FailureDiagnostics(
+                        stage="browser_context_create",
+                        route="browser_html",
+                        error_category=BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
+                        details=dict(bootstrap.html_failure_diagnostics or {}),
+                    )
+                    if occupied
+                    else None,
                     trace=(
                         [
                             trace_event(

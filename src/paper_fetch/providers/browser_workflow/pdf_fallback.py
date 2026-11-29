@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from ...http import PDF_MIME_TYPE
-from ...reason_codes import PDF_FALLBACK
+from ...reason_codes import BROWSER_PROFILE_EXTERNAL_OCCUPANCY, PDF_FALLBACK
 from ...runtime import RuntimeContext
 from ...tracing import TraceEvent, trace_event
 from .._pdf_common import (
@@ -50,6 +50,11 @@ def fetch_seeded_browser_pdf_payload(
         browser_only = provider_bundle(provider).browser_pdf_only
     except KeyError:
         browser_only = False
+    http_only = (
+        provider == "science"
+        and runtime.backend == "scrapling"
+        and html_failure_reason == BROWSER_PROFILE_EXTERNAL_OCCUPANCY
+    )
     context_warmer = active_deps.warm_browser_context
     if active_deps.pdf_browser_context_seed is not active_deps.warm_browser_context:
         from ..browser_runtime.api import (
@@ -59,7 +64,7 @@ def fetch_seeded_browser_pdf_payload(
         if active_deps.warm_browser_context is default_warm_browser_context:
             context_warmer = active_deps.pdf_browser_context_seed
 
-    if browser_only or provider == "elsevier":
+    if browser_only or http_only or provider == "elsevier":
         # Reuse the HTML session and let the PDF fetcher install its listener
         # before navigating to a URL that may start a download.
         pdf_context_seed = dict(browser_context_seed or {})
@@ -108,6 +113,7 @@ def fetch_seeded_browser_pdf_payload(
             else None,
             runtime=context,
             browser_only=browser_only,
+            http_only=http_only,
         ),
     )
     if context is not None:
