@@ -15,13 +15,50 @@ from ..extraction.html.object_links import resolve_retained_object_links
 from ..reason_codes import OFFICIAL_FULL_SIZE_NOT_EXPOSED
 from ..utils import normalize_text
 from ..xml_security import XmlParseFailure, parse_xml
-from ._article_markdown_common import child_text, iter_descendants
+from ._article_markdown_common import (
+    child_text,
+    first_child,
+    iter_children,
+    iter_descendants,
+    xml_local_name,
+)
 from ._article_markdown_jats import (
     JatsExtraction,
     parse_jats_xml,
 )
 
 CopernicusExtraction = JatsExtraction
+
+
+def misplaced_copernicus_body_blocks(
+    body: ET.Element | None, back: ET.Element | None
+) -> list[ET.Element]:
+    """Identify the numbered article body emitted at the start of Copernicus back matter."""
+    if body is None or len(body) or normalize_text(body.text):
+        return []
+    blocks = iter_children(back)
+    summary = []
+    if (
+        blocks
+        and xml_local_name(blocks[0].tag) == "notes"
+        and blocks[0].get("notes-type") == "specialsection"
+    ):
+        summary.append(blocks.pop(0))
+    if not blocks or blocks[0].get("sec-type") != "intro":
+        return []
+
+    sections = []
+    for number, block in enumerate(blocks, start=1):
+        if (
+            xml_local_name(block.tag) != "sec"
+            or block.get("sec-type") == "appendix"
+            or child_text(block, "label") != str(number)
+        ):
+            break
+        sections.append(block)
+    if not any(section.get("sec-type") == "conclusions" for section in sections):
+        return []
+    return [*summary, *sections]
 
 
 def _restore_embedded_inline_html(root: ET.Element) -> None:
@@ -253,6 +290,12 @@ def parse_copernicus_xml(
         )
     except XmlParseFailure:
         return None
+    body = first_child(root, "body")
+    back = first_child(root, "back")
+    if body is not None and back is not None:
+        for block in misplaced_copernicus_body_blocks(body, back):
+            back.remove(block)
+            body.append(block)
     _restore_embedded_inline_html(root)
     _restore_empty_bibliography_xrefs(root, source_url)
     _restore_empty_object_xrefs(root)
@@ -272,5 +315,6 @@ def parse_copernicus_xml(
 
 __all__ = [
     "CopernicusExtraction",
+    "misplaced_copernicus_body_blocks",
     "parse_copernicus_xml",
 ]

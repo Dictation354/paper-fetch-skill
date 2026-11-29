@@ -10,8 +10,9 @@ from paper_fetch.http import DEFAULT_FULLTEXT_TIMEOUT_SECONDS, RequestFailure
 from paper_fetch.providers import _pdf_common
 from paper_fetch.providers._article_markdown_copernicus import parse_copernicus_xml
 from paper_fetch.providers._article_markdown_jats import parse_jats_xml
-from paper_fetch.providers.base import ProviderFailure
+from paper_fetch.providers.base import ProviderFailure, RawFulltextPayload
 from paper_fetch.providers.copernicus import CopernicusClient
+from paper_fetch.reason_codes import XML_MALFORMED
 from paper_fetch.tracing import trace_event
 from tests.support._paper_fetch_support import (
     RecordingTransport,
@@ -110,7 +111,7 @@ def _xml_fixture(
 """.encode()
 
 
-def _abstract_only_xml_fixture(*, body: str = "<body/>") -> bytes:
+def _abstract_only_xml_fixture(*, body: str = "<body/>", back: str = "") -> bytes:
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <article xmlns:xlink="http://www.w3.org/1999/xlink" article-type="research-article">
   <front>
@@ -124,6 +125,7 @@ def _abstract_only_xml_fixture(*, body: str = "<body/>") -> bytes:
     </article-meta>
   </front>
   {body}
+  {back}
 </article>
 """.encode()
 
@@ -503,35 +505,122 @@ class CopernicusProviderTests(unittest.TestCase):
             )
         )
 
+    def test_numbered_article_sections_at_start_of_back_become_body(self) -> None:
+        xml = _abstract_only_xml_fixture(
+            back=f"""
+            <back>
+              <notes notes-type="specialsection">
+                <title>Executive summary</title><p>Summary paragraph.</p>
+              </notes>
+              <sec sec-type="intro"><label>1</label><title>Introduction</title>
+                <p>{_article_body_text()}</p>
+              </sec>
+              <sec sec-type="conclusions"><label>2</label><title>Conclusions</title>
+                <p>Conclusions paragraph.</p>
+              </sec>
+              <sec><label>3</label><title>Data availability</title><p>Data paragraph.</p></sec>
+              <sec sec-type="appendix"><label>4</label><title>Appendix</title>
+                <p>Appendix paragraph.</p>
+              </sec>
+              <ref-list><ref id="r1"><mixed-citation>Smith, A.: Reference, 2020.</mixed-citation></ref></ref-list>
+            </back>
+            """,
+        )
+        transport = RecordingTransport(
+            {
+                ("GET", LANDING_URL): http_response(
+                    LANDING_URL, _landing_html(), "text/html"
+                ),
+                ("GET", XML_URL): http_response(XML_URL, xml, "application/xml"),
+            }
+        )
+        client = CopernicusClient(transport, {})
+
+        payload = client.fetch_raw_fulltext(
+            DOI, {"doi": DOI, "landing_page_url": LANDING_URL}
+        )
+
+        self.assertEqual(payload.content.route_kind, "xml")
+        self.assertEqual(payload.content.body, xml)
+        self.assertEqual(
+            payload.content.diagnostics["extraction"]["references_count"], 1
+        )
+        self.assertEqual(
+            [
+                line
+                for line in payload.content.markdown_text.splitlines()
+                if line.startswith("## ")
+            ],
+            [
+                "## Executive summary",
+                "## 1 Introduction",
+                "## 2 Conclusions",
+                "## 3 Data availability",
+                "## Appendix",
+            ],
+        )
+
     @mock.patch(
         "paper_fetch.providers._pdf_common._render_default_pdf_markdown",
         new=lambda *a, **k: "Mock converter output. " * 120,
     )
     def test_empty_body_xml_falls_back_to_pdf(self) -> None:
+        for back in (
+            "",
+            "<back><ref-list><ref><mixed-citation>Smith, A., 2020.</mixed-citation>"
+            "</ref></ref-list></back>",
+            '<back><sec sec-type="appendix"><label>1</label><title>Appendix</title>'
+            f"<p>{_article_body_text()}</p></sec></back>",
+        ):
+            with self.subTest(back=back):
+                payload = self._fetch_with_pdf_candidate(
+                    _abstract_only_xml_fixture(back=back)
+                )
+                self.assertEqual(payload.content.route_kind, "pdf_fallback")
+                self.assertTrue(
+                    any(
+                        "missing article metadata or body sections" in warning
+                        for warning in payload.warnings
+                    )
+                )
+
+    @mock.patch(
+        "paper_fetch.providers._pdf_common._render_default_pdf_markdown",
+        new=lambda *a, **k: "Mock converter output. " * 120,
+    )
+    def test_malformed_xml_falls_back_to_pdf_and_keeps_reason(self) -> None:
+        xml = _abstract_only_xml_fixture(
+            back="<back><ref-list><ref><mixed-citation>pp. 25-35</mixed-citation>"
+            "</ref></ref-list></back>",
+        ).replace(b"25-35", b"25\x9635")
+
+        payload = self._fetch_with_pdf_candidate(xml)
+
+        self.assertEqual(payload.content.route_kind, "pdf_fallback")
+        self.assertTrue(
+            any(
+                event.code == XML_MALFORMED
+                and event.route == "xml"
+                and event.outcome == "fail"
+                for event in payload.trace
+            )
+        )
+
+    def _fetch_with_pdf_candidate(self, xml: bytes) -> RawFulltextPayload:
         pdf_bytes = fulltext_pdf_bytes(doi=DOI)
         transport = RecordingTransport(
             {
                 ("GET", LANDING_URL): http_response(
                     LANDING_URL, _landing_html(), "text/html"
                 ),
-                ("GET", XML_URL): http_response(
-                    XML_URL, _abstract_only_xml_fixture(), "application/xml"
-                ),
+                ("GET", XML_URL): http_response(XML_URL, xml, "application/xml"),
                 ("GET", PDF_URL): http_response(PDF_URL, pdf_bytes, "application/pdf"),
             }
         )
         client = CopernicusClient(transport, {})
 
-        raw_payload = client.fetch_raw_fulltext(
+        return client.fetch_raw_fulltext(
             DOI, {"doi": DOI, "landing_page_url": LANDING_URL}
-        )
-
-        self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
-        self.assertTrue(
-            any(
-                "missing article metadata or body sections" in warning
-                for warning in raw_payload.warnings
-            )
         )
 
     def test_landing_failure_continues_with_doi_derived_xml_candidate(self) -> None:

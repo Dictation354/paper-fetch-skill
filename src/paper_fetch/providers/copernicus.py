@@ -55,7 +55,14 @@ from ..provider_catalog import (
 )
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
-from ..reason_codes import ERROR, NO_RESULT, NOT_SUPPORTED, OK, PDF_FALLBACK
+from ..reason_codes import (
+    ERROR,
+    NO_RESULT,
+    NOT_SUPPORTED,
+    OK,
+    PDF_FALLBACK,
+    XML_MALFORMED,
+)
 from ..runtime import RuntimeContext
 from ..tracing import (
     TraceContext,
@@ -78,7 +85,11 @@ from ._article_markdown_common import (
     iter_descendants,
     xml_local_name,
 )
-from ._article_markdown_copernicus import CopernicusExtraction, parse_copernicus_xml
+from ._article_markdown_copernicus import (
+    CopernicusExtraction,
+    misplaced_copernicus_body_blocks,
+    parse_copernicus_xml,
+)
 from ._definitions import PROVIDER_DEFINITIONS
 from ._payloads import build_provider_payload
 from ._pdf_common import (
@@ -430,7 +441,16 @@ class CopernicusClient(ProviderClient):
             )
         article_meta = first_descendant(first_child(root, "front"), "article-meta")
         body = first_child(root, "body")
-        body_sections = list(iter_descendants(body, "sec"))
+        body_sections = iter_descendants(body, "sec")
+        if not body_sections:
+            body_sections = [
+                section
+                for block in misplaced_copernicus_body_blocks(
+                    body, first_child(root, "back")
+                )
+                if xml_local_name(block.tag) == "sec"
+                for section in iter_descendants(block, "sec")
+            ]
         body_section_paragraph_chars = 0
         body_sections_with_paragraphs = 0
         for section in body_sections:
@@ -682,7 +702,7 @@ class CopernicusClient(ProviderClient):
                 run=run_xml,
                 failure_event=fulltext_event(self.name, "fail", route="xml"),
                 success_events=(fulltext_event(self.name, "ok", route="xml"),),
-                continue_codes=DEFAULT_WATERFALL_CONTINUE_CODES,
+                continue_codes=(*DEFAULT_WATERFALL_CONTINUE_CODES, XML_MALFORMED),
                 failure_warning=lambda failure, _state: (
                     f"Copernicus XML route was not usable ({failure.message}); attempting PDF fallback."
                 ),
