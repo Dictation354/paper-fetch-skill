@@ -102,6 +102,7 @@
 | Science / PNAS | Atypon back matter 的真实 `Supplementary Material(s)` / `Supporting Information` section 子树和 publisher `/doi/suppl/.../suppl_file/...` 附件。 | 正文 figure/formula、Data Availability 链接、页内 `#supplementary-materials` 导航和 supplementary references 中的外部 PDF 不归 supplementary。 |
 | ACS | 当前 Silverchair `.widget-ArticleDataSupplements` 中的稳定 publisher `/article-supplement/` 附件。 | 嵌入 Figshare viewer/downloader、正文 figure/table asset、citation/download chrome 和机构 OpenURL 链接不归 canonical supplementary。 |
 | IEEE | `--target supplementary` 和正文的 `--asset-profile all` 均使用论文落地页和 Multimedia 附件列表。独立入口先核对落地页的论文身份和文章编号，再读取对应的 `/rest/document/{article_number}/multimedia`。 | `asset_profile=body` 只下载正文 figure/table/formula；正文 `data` / `dataset` / `code` / `media` / repository 链接和文件后缀不能单独触发 supplementary。 |
+| RSC | Silverchair 附件区的原始 `href` 存入 `source_href`，下载 URL 根据文章页解析。 | 图表与脚注沿用正文对象 ID。 |
 | Copernicus | NLM/JATS XML 中的 `supplementary-material`、`inline-supplementary-material` 和明确 `xlink:href` 附件节点。 | 正文 Data/Code Availability 普通仓库链接不凭文本或后缀升级为 supplementary。 |
 | IOP | 正文页的 `#supplDataLink` 或同 DOI `/article/{doi}/data[N]` 入口只是索引；复用文章浏览器 cookie/Referer 打开索引页后，只接受 `#supplementarydata` 内 `id=SM数字` 的真实附件。 | `/data` HTML 本身、正文 figure 的 Standard/High-resolution 控件、页脚 WeChat QR 和未编号链接都不归 supplementary；索引 challenge、DOI 不匹配或空附件必须记录 asset failure。 |
 
@@ -823,6 +824,8 @@ Elsevier HTML 的 `.display` 按图、表、附件、公式顺序分派，图注
 
 ## Science
 
+- 对包含作者接受稿条款的许可段，保留研究资助说明、项目编号、作者接受稿和 CC BY 条款，剔除段首版权套话及复用政策链接。
+
 - 适用说明：
   - [源 TeX 保真与 MathML 转换边界](#rule-formula-latex-normalization) 同时约束源 TeX 与 MathML 转换；纯公式图片 fallback 仍按 HTML 公式图片规则处理。
   - Science / Atypon 正文中的 boxed text（例如 `Box 1`）必须作为普通内容块保留，不能因为内部正文引用 `Fig. N` 就被误标成 figure caption 或触发 figure 图片注入。
@@ -873,6 +876,7 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 ### MDPI display object 必须按正文引用锚定并去重
 
 - MDPI figure、table、HTML `<table>` 和正文中的 inline figure asset 必须在 DOM 阶段按正文首次 `Figure N` / `Fig. N` / `Table N` 引用附近回填；已经插入正文的 display object 不得在 Conclusions 后或尾部 appendix 再次出现；未引用对象只按源顺序插入 References 前；Markdown image alt 只能使用短标签，caption 不得写入 `![alt]` 并破坏 Markdown 语法。
+- 新模板的图件按钮在清理前保留其论文图片。正文表格包装器按 ID 和片段链接匹配正文容器外的 `.html-table_show`，复用原图 URL、图注、表格及脚注渲染。新旧模板回放见 [MDPI golden](../tests/golden/test_mdpi_provider.py)。
 - 代表性 HTML：
   - [`../tests/fixtures/golden_criteria/10.3390_su12072826/original.html`](../tests/fixtures/golden_criteria/10.3390_su12072826/original.html)
   - [`../tests/fixtures/golden_criteria/10.3390_rs16010010/original.html`](../tests/fixtures/golden_criteria/10.3390_rs16010010/original.html)
@@ -1027,6 +1031,7 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 ### Copernicus NLM/JATS XML 必须保留正文结构、公式、图表和 references
 
 - Copernicus XML 主路径要从 NLM/JATS 结构中提取标题、作者、摘要、正文 section、figure/table caption、表格、MathML display formula、data/code availability、supplementary link 和 references，不能只把 XML 当纯文本拼接。
+- 书目中的显式数字 label 以 `1.` 等形式保留一次，正文和 DOI 取自对应的 mixed-citation。
 - 空 `xref[ref-type=bibr]` 按 `rid` 指向的真实书目 label 恢复可读引文；Copernicus natbib 标签仅取已有作者年份短标签，多目标保持源顺序。已有显示文字不改写，未知目标明确报告，链接指向同篇官方 XML 对象，不能依赖可能被过滤的本地 References。
 - 代表性 HTML / XML：
   - [`../tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/original.xml`](../tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/original.xml)
@@ -1035,6 +1040,8 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
   - PDF fallback 的正文 Markdown 走共享 PDF 转换，不适用本 XML 结构规则；PDF 图片只作为导出正文 asset 记录。
 
 ## Oxford Academic 层级、引用身份与后置内容
+
+- 结构化摘要在一个二级 Abstract 下按原件顺序保留三级小标题、段落和链接；文章模型的正文从摘要之后开始。
 
 - 图资产按同一 DOM 图片关联 `figure`、外层 `.fig-section` 和嵌套 `.graphic-wrap` 的发现结果，在下载前合并为一条逻辑资产；不同子图分别保留。原图候选只来自页面显式属性／链接（含 Silverchair 下载控件），沿用原签名，不通过去掉文件名 `m_` 猜测地址，也不改变不同尺寸 URL 的请求身份。
 - 正文原位使用显式原图 URL；下载成功后替换为本地原图，未下载时保留远程原图，不追加重复 Figures。只有原图缺失或获取失败才尝试预览；预览成功仍原位内联，记录 `download_tier=preview`、Oxford `preview_fallback` 和 `preview_accepted=false`。即使尺寸达标也保留 `asset_fidelity_degraded`，资产与整体验收为 degraded，全文获取保持成功；降级只进入报告／诊断，正文不增加提示。两种图片都失败时沿用资产失败报告。
@@ -1099,12 +1106,15 @@ Taylor & Francis 的相邻 `.NLM_disp-formula-image`／`.NLM_disp-formula` 属�
 - Oxford Academic 的 Abstract 标题和下载幻灯片控件不构成摘要内容；ACS 图像式表格计入正文资产发现和严格本地验收。ACS 表图使用所属表格标签区分身份；同为通用 `Graphic` alt 的不同表图不能在下载结果合并时互相覆盖。
 - Science 在浏览器中展开可见参考文献控件；仍缺正文引用目标时输出 `reference_targets_missing` 及缺失列表，统一验收降级。
 - Science 已加载的 `.biblioentry` 书目保留引用正文及其相邻外部 DOI 链接。IOP `citation_reference` 的会议名称和学位授予机构与其余书目字段一并保留。
-- IEEE 直接 stamp 路线未取得 PDF 时，可从同篇官方文章页点击可见 PDF 链接，捕获同篇 stamp/getPDF 的文档或下载响应（含 popup）；direct PDF 的 HTTP 502 允许进入该恢复路径。继续执行既有大小、身份和权限验收，保留 HTML 失败及 PDF 降级来源。
+- IEEE 直接 stamp 路线未取得 PDF 时，可从同篇官方文章页点击可见 PDF 链接，捕获同篇 stamp/getPDF 的文档或下载响应（含 popup）；direct PDF 的 HTTP 502 允许进入该恢复路径。Byparr 已匹配的 PDF 响应若在读取字节时丢失，可在响应所属页面重取同源 PDF。继续执行既有大小、身份和权限验收，保留 HTML 失败及 PDF 降级来源。
 - arXiv HTML 作者列表短于官方 Atom 列表时保留 Atom 的完整有序列表；长度相同仍优先 HTML，不拼接不同拼写以免重复作者。
 - Royal Society、T&F、ACS 等 browser-workflow HTML 题名的源换行作为空白归一为单行 H1；ACS HTML 小节标题同样不因源换行拆成普通段落。此行为只作用于 HTML 路线，不改写 PDF 转换器输出。
 
 <a id="rule-source-inline-and-supplementary-fidelity"></a>
 ### HTML/XML 科学格式与补充内容保留
+
+- Markdown 书目用同一格式输出完整和限额条目。当 `Reference.doi` 有值且条目正文尚未显示该 DOI 时，追加 DOI 解析链接。比较时识别 URL 编码、Markdown 转义和大小写差异。
+- 原文补充材料标题和说明中的附件链接与下载记录对应时，在原位使用持久相对路径。多个文件共用同一索引时，按各自文件身份保留。
 
 - MathML 的缺省 `mfenced separators` 使用默认逗号；显式空值表示不插入分隔符。保留源节点中的数字间隔、可见 `~` 关系符、函数运算符和 `mathvariant` 字形，包括向量的粗体数字及文字标签的斜体；保留原有脚标后间隔和列表续段缩进。内部 fallback 与外部转换进程共用节点语义；不猜补操作符、变量或矩阵列，不改写任意源 TeX。
 - 正文、图注、表注和参考文献保留强调及上下标；Elsevier `ce:inf` 按下标处理。普通文本中的 Markdown 字面字符与已有公式、链接、代码分别渲染；相邻、嵌套或词内强调使用无歧义的 `<em>/<strong>`。不因行内标签边界插入词内空格，也不将无标记的普通数字猜成下标。

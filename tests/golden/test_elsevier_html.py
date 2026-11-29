@@ -292,6 +292,10 @@ def test_final_acquisition_routes_preserve_statements_abstracts_keywords_and_doi
     }
     for route, result in results.items():
         assert result.article.source == f"elsevier_{route}"
+        if doi == "10.1016/j.edumed.2018.09.002":
+            assert "*perimortem*," in result.article.metadata.title
+            assert rendered[route].count("## Resumen\n") == 1
+            assert rendered[route].count("## Abstract\n") == 1
         for abstract in source.select("#abstracts > .abstract.author"):
             for paragraph in abstract.select(".u-margin-s-bottom, p"):
                 if paragraph.find(["div", "figure", "ul"]) is not None:

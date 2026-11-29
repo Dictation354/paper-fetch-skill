@@ -102,6 +102,22 @@
         "transport": "browser",
         "fallback_used": true
       }
+    },
+    {
+      "doi": "10.1175/bams-d-24-0270.1",
+      "provider": "ams",
+      "final_url": "https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:05:03.773708+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 1090135,
+      "sha256": "0540f965dc95c0d12f2d30590910da0b3e2f7911a76734d2bc44f9d8c66ad878",
+      "route": "browser_html",
+      "source_url": "https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml"
     }
   ]
 }

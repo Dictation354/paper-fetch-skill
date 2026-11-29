@@ -155,114 +155,113 @@ Figs. S1 to S12
 
 Table S1
 
-- [Download](https://www.science.org/doi/suppl/10.1126/sciadv.abg9690/suppl_file/sciadv.abg9690_sm.pdf)
-- 3.39 MB
+[Download, PDF (3.39 MB)](https://www.science.org/doi/suppl/10.1126/sciadv.abg9690/suppl_file/sciadv.abg9690_sm.pdf)
 
 ## References (60 total, showing 60)
 
 1. B. Huang, P. S. Schopf, J. Shukla, Coupled ocean–atmosphere variability in the tropical Atlantic Ocean, in *CLIVAR Exchanges*, Vol. 7, No. 3/4 (International CLIVAR Project Office, Southampton, United Kingdom, 2002), pp. 24–27.
 
-2. Y. Yang, S.-P. Xie, L. Wu, Y. Kosaka, J. Li, ENSO forced and local variability of North Tropical Atlantic SST: Model simulations and biases. *Climate Dynam.* **51**, 4511–4524 (2018).
+2. Y. Yang, S.-P. Xie, L. Wu, Y. Kosaka, J. Li, ENSO forced and local variability of North Tropical Atlantic SST: Model simulations and biases. *Climate Dynam.* **51**, 4511–4524 (2018). https://doi.org/10.1007/s00382-017-3679-9
 
 3. S.-P. Xie, J. A. Carton, Tropical Atlantic variability: Patterns, mechanisms, and Impacts, in *Earth’s climate* (American Geophysical Union, 2004).
 
-4. S. Hastenrath, Exploring the climate problems of Brazil’s Nordeste: A review. *Clim. Change* **112**, 243–251 (2012).
+4. S. Hastenrath, Exploring the climate problems of Brazil’s Nordeste: A review. *Clim. Change* **112**, 243–251 (2012). https://doi.org/10.1007/s10584-011-0227-1
 
 5. A. Giannini, R. Saravanan, P. Chang, Oceanic forcing of Sahel rainfall on interannual to interdecadal time scales. *Science* **302**, 1027–1030 (2003).
 
-6. W. Cai, M. J. McPhaden, A. M. Grimm, R. R. Rodrigues, A. S. Taschetto, R. D. Garreaud, B. Dewitte, G. Poveda, Y.-G. Ham, A. Santoso, B. Ng, W. Anderson, G. Wang, T. Geng, H.-S. Jo, J. A. Marengo, L. M. Alves, M. Osman, S. Li, L. Wu, C. Karamperidou, K. Takahashi, C. Vera, Climate impacts of the El Niño–Southern Oscillation on South America. *Nat. Rev. Earth Environ.* **1**, 215–231 (2020).
+6. W. Cai, M. J. McPhaden, A. M. Grimm, R. R. Rodrigues, A. S. Taschetto, R. D. Garreaud, B. Dewitte, G. Poveda, Y.-G. Ham, A. Santoso, B. Ng, W. Anderson, G. Wang, T. Geng, H.-S. Jo, J. A. Marengo, L. M. Alves, M. Osman, S. Li, L. Wu, C. Karamperidou, K. Takahashi, C. Vera, Climate impacts of the El Niño–Southern Oscillation on South America. *Nat. Rev. Earth Environ.* **1**, 215–231 (2020). https://doi.org/10.1038/s43017-020-0040-3
 
-7. J. A. Marengo, R. R. Torres, L. M. Alves, Drought in Northeast Brazil—Past, present, and future. *Theor. Appl. Climatol.* **129**, 1189–1200 (2017).
+7. J. A. Marengo, R. R. Torres, L. M. Alves, Drought in Northeast Brazil—Past, present, and future. *Theor. Appl. Climatol.* **129**, 1189–1200 (2017). https://doi.org/10.1007/s00704-016-1840-8
 
-8. J. A. Marengo, L. M. Alves, R. C. S. Alvala, A. P. Cunha, S. Brito, O. L. L. Moraes, Climatic characteristics of the 2010-2016 drought in the semiarid Northeast Brazil region. *An. Acad. Bras. Cienc.* **90**, 1973–1985 (2018).
+8. J. A. Marengo, L. M. Alves, R. C. S. Alvala, A. P. Cunha, S. Brito, O. L. L. Moraes, Climatic characteristics of the 2010-2016 drought in the semiarid Northeast Brazil region. *An. Acad. Bras. Cienc.* **90**, 1973–1985 (2018). https://doi.org/10.1590/0001-3765201720170206
 
-9. L. Xie, T. Yan, L. J. Pietrafesa, J. M. Morrison, T. Karl, Climatology and interannual variability of North Atlantic hurricane tracks. *J. Climate* **18**, 5370–5381 (2005).
+9. L. Xie, T. Yan, L. J. Pietrafesa, J. M. Morrison, T. Karl, Climatology and interannual variability of North Atlantic hurricane tracks. *J. Climate* **18**, 5370–5381 (2005). https://doi.org/10.1175/jcli3560.1
 
-10. D. J. Vimont, J. P. Kossin, The Atlantic meridional mode and hurricane activity. *Geophys. Res. Lett.* **34**, L07709 (2007).
+10. D. J. Vimont, J. P. Kossin, The Atlantic meridional mode and hurricane activity. *Geophys. Res. Lett.* **34**, L07709 (2007). https://doi.org/10.1029/2007gl029683
 
-11. G. A. Vecchi, B. J. Soden, Effect of remote sea surface temperature change on tropical cyclone potential intensity. *Nature* **450**, 1066–1070 (2007).
+11. G. A. Vecchi, B. J. Soden, Effect of remote sea surface temperature change on tropical cyclone potential intensity. *Nature* **450**, 1066–1070 (2007). https://doi.org/10.1038/nature06423
 
 12. H. Murakami, E. Levin, T. L. Delworth, R. Gudgel, P.-C. Hsu, Dominant effect of relative tropical Atlantic warming on major hurricane occurrence. *Science* **362**, 794–799 (2018).
 
-13. T. Doi, T. Tozuka, T. Yamagata, Interannual variability of the Guinea Dome and its possible link with the Atlantic Meridional Mode. *Climate Dynam.* **33**, 985–998 (2009).
+13. T. Doi, T. Tozuka, T. Yamagata, Interannual variability of the Guinea Dome and its possible link with the Atlantic Meridional Mode. *Climate Dynam.* **33**, 985–998 (2009). https://doi.org/10.1007/s00382-009-0574-z
 
-14. S. R. Signorini, R. G. Murtugudde, C. R. McClain, J. R. Christian, J. Picaut, A. J. Busalacchi, Biological and physical signatures in the tropical and subtropical Atlantic. *J. Geophys. Res.* **104**, 18367–18382 (1999).
+14. S. R. Signorini, R. G. Murtugudde, C. R. McClain, J. R. Christian, J. Picaut, A. J. Busalacchi, Biological and physical signatures in the tropical and subtropical Atlantic. *J. Geophys. Res.* **104**, 18367–18382 (1999). https://doi.org/10.1029/1999jc900134
 
-15. Y. Pradhan, S. J. Lavender, N. J. Hardman-Mountford, J. Aiken, Seasonal and inter-annual variability of chlorophyll-*a* concentration in the Mauritanian upwelling: Observation of an anomalous event during 1998–1999. *Deep Sea Res. Part II Top Stud. Oceanogr.* **53**, 1548–1559 (2006).
+15. Y. Pradhan, S. J. Lavender, N. J. Hardman-Mountford, J. Aiken, Seasonal and inter-annual variability of chlorophyll-*a* concentration in the Mauritanian upwelling: Observation of an anomalous event during 1998–1999. *Deep Sea Res. Part II Top Stud. Oceanogr.* **53**, 1548–1559 (2006). https://doi.org/10.1016/j.dsr2.2006.05.016
 
-16. Y. G. Ham, J. S. Kug, J. Y. Park, F.-F. Jin, Sea surface temperature in the North Tropical Atlantic as a trigger for El Niño/Southern Oscillation events. *Nat. Geosci.* **6**, 112–116 (2013).
+16. Y. G. Ham, J. S. Kug, J. Y. Park, F.-F. Jin, Sea surface temperature in the North Tropical Atlantic as a trigger for El Niño/Southern Oscillation events. *Nat. Geosci.* **6**, 112–116 (2013). https://doi.org/10.1038/ngeo1686
 
-17. X. Li, D. M. Holland, E. P. Gerber, C. Yoo, Impacts of the north and tropical Atlantic Ocean on the Antarctic Peninsula and sea ice. *Nature* **505**, 538–542 (2014).
+17. X. Li, D. M. Holland, E. P. Gerber, C. Yoo, Impacts of the north and tropical Atlantic Ocean on the Antarctic Peninsula and sea ice. *Nature* **505**, 538–542 (2014). https://doi.org/10.1038/nature12945
 
-18. X. Li, S.-P. Xie, S. T. Gille, C. Yoo, Atlantic-induced pan-tropical climate change over the past three decades. *Nat. Clim. Change* **6**, 275–279 (2016).
+18. X. Li, S.-P. Xie, S. T. Gille, C. Yoo, Atlantic-induced pan-tropical climate change over the past three decades. *Nat. Clim. Change* **6**, 275–279 (2016). https://doi.org/10.1038/nclimate2840
 
-19. G. R. Foltz, M. J. McPhaden, R. Lumpkin, A strong Atlantic Meridional Mode event in 2009: The role of mixed layer dynamics. *J. Climate* **25**, 363–380 (2012).
+19. G. R. Foltz, M. J. McPhaden, R. Lumpkin, A strong Atlantic Meridional Mode event in 2009: The role of mixed layer dynamics. *J. Climate* **25**, 363–380 (2012). https://doi.org/10.1175/jcli-d-11-00150.1
 
-20. L. Jiang, T. Li, Relative roles of El Niño-induced extratropical and tropical forcing in generating Tropical North Atlantic (TNA) SST anomaly. *Climate Dynam.* **53**, 3791–3804 (2019).
+20. L. Jiang, T. Li, Relative roles of El Niño-induced extratropical and tropical forcing in generating Tropical North Atlantic (TNA) SST anomaly. *Climate Dynam.* **53**, 3791–3804 (2019). https://doi.org/10.1007/s00382-019-04748-7
 
-21. J.-H. Park, T. Li, Interdecadal modulation of El Niño–tropical North Atlantic teleconnection by the Atlantic multi-decadal oscillation. *Climate Dynam.* **52**, 5345–5360 (2019).
+21. J.-H. Park, T. Li, Interdecadal modulation of El Niño–tropical North Atlantic teleconnection by the Atlantic multi-decadal oscillation. *Climate Dynam.* **52**, 5345–5360 (2019). https://doi.org/10.1007/s00382-018-4452-4
 
-22. S.-P. Xie, S. G. H. Philander, A coupled ocean–atmosphere model of relevance to the ITCZ in the eastern Pacific. *Tellus* **46**, 340–350 (1994).
+22. S.-P. Xie, S. G. H. Philander, A coupled ocean–atmosphere model of relevance to the ITCZ in the eastern Pacific. *Tellus* **46**, 340–350 (1994). https://doi.org/10.3402/tellusa.v46i4.15484
 
-23. P. Chang, L. Ji, H. Li, A decadal climate variation in the tropical Atlantic Ocean from thermodynamic air–sea interactions. *Nature* **385**, 516–518 (1997).
+23. P. Chang, L. Ji, H. Li, A decadal climate variation in the tropical Atlantic Ocean from thermodynamic air–sea interactions. *Nature* **385**, 516–518 (1997). https://doi.org/10.1038/385516a0
 
 24. L. Wu, Q. Zhang, Z. Liu, Toward understanding tropical Atlantic variability using coupled modeling surgery, in *Earth Climate: The Ocean–Atmosphere Interaction*, vol. 147 (Geophysical monograph series, American Geophysical Union, 2004), pp. 157–170.
 
-25. J. C. H. Chiang, Y. Kushnir, A. Giannini, Deconstructing Atlantic Intertropical Convergence Zone variability: Influence of the local cross-equatorial sea surface temperature gradient, and remote forcing from the eastern equatorial Pacific. *J. Geophys. Res.* **107**, 4004 (2002).
+25. J. C. H. Chiang, Y. Kushnir, A. Giannini, Deconstructing Atlantic Intertropical Convergence Zone variability: Influence of the local cross-equatorial sea surface temperature gradient, and remote forcing from the eastern equatorial Pacific. *J. Geophys. Res.* **107**, 4004 (2002). https://doi.org/10.1029/2000jd000307
 
-26. D. J. Amaya, M. J. DeFlorio, A. J. Miller, S.-P. Xie, WES feedback and the Atlantic Meridional Mode: Observations and CMIP5 comparisons. *Climate Dynam.* **49**, 1665–1679 (2017).
+26. D. J. Amaya, M. J. DeFlorio, A. J. Miller, S.-P. Xie, WES feedback and the Atlantic Meridional Mode: Observations and CMIP5 comparisons. *Climate Dynam.* **49**, 1665–1679 (2017). https://doi.org/10.1007/s00382-016-3411-1
 
-27. A. Czaja, P. van der Vaart, J. Marshall, A diagnostic study of the role of remote forcing in tropical Atlantic variability. *J. Climate* **15**, 3280–3290 (2002).
+27. A. Czaja, P. van der Vaart, J. Marshall, A diagnostic study of the role of remote forcing in tropical Atlantic variability. *J. Climate* **15**, 3280–3290 (2002). https://doi.org/10.1175/1520-0442(2002)015<3280:adsotr>2.0.co;2
 
 28. M. Visbeck, E. P. Chassignet, R. G. Curry, T. Delworth, G. Krahmann, The ocean's response to North Atlantic Oscillation variability, in *The North Atlantic Oscillation: Climate Significance and Environmental Impact*, J. W. Hurrell, Y. Kushnir, G. Ottersen, M. Visbeck, Eds. (Amer. Geophys. Union, 2003), pp. 113–146.
 
-29. R. Saravanan, P. Chang, Interaction between tropical Atlantic variability and El Niño-Southern oscillation. *J. Climate* **13**, 2177–2194 (2000).
+29. R. Saravanan, P. Chang, Interaction between tropical Atlantic variability and El Niño-Southern oscillation. *J. Climate* **13**, 2177–2194 (2000). https://doi.org/10.1175/1520-0442(2000)013<2177:ibtava>2.0.co;2
 
-30. A. S. Taschetto, R. R. Rodrigues, G. A. Meehl, S. McGregor, M. H. England, How sensitive are the Pacific–tropical North Atlantic teleconnections to the position and intensity of El Niño-related warming? *Climate Dynam.* **46**, 1841–1860 (2016).
+30. A. S. Taschetto, R. R. Rodrigues, G. A. Meehl, S. McGregor, M. H. England, How sensitive are the Pacific–tropical North Atlantic teleconnections to the position and intensity of El Niño-related warming? *Climate Dynam.* **46**, 1841–1860 (2016). https://doi.org/10.1007/s00382-015-2679-x
 
-31. P. Chang, Y. Fang, R. Saravanan, L. Ji, H. Seidel, The cause of the fragile relationship between the Pacific El Niño and the Atlantic Niño. *Nature* **443**, 324–328 (2006).
+31. P. Chang, Y. Fang, R. Saravanan, L. Ji, H. Seidel, The cause of the fragile relationship between the Pacific El Niño and the Atlantic Niño. *Nature* **443**, 324–328 (2006). https://doi.org/10.1038/nature05053
 
-32. D. B. Enfield, D. A. Mayer, Tropical Atlantic sea surface temperature variability and its relation to El Niño-Southern Oscillation. *J. Geophys. Res.* **102**, 929–945 (1997).
+32. D. B. Enfield, D. A. Mayer, Tropical Atlantic sea surface temperature variability and its relation to El Niño-Southern Oscillation. *J. Geophys. Res.* **102**, 929–945 (1997). https://doi.org/10.1029/96jc03296
 
 33. C. Wang, ENSO, Atlantic climate variability, and the Walker and Hadley circulations, in *The Hadley Circulation: Present, Past and Future* (Springer, 2004), pp. 173–202.
 
-34. J. García-Serrano, C. Cassou, H. Douville, A. Giannini, F. J. Doblas-Feyes, Revisiting the ENSO teleconnection to the tropical North Atlantic. *J. Climate* **30**, 6945–6957 (2017).
+34. J. García-Serrano, C. Cassou, H. Douville, A. Giannini, F. J. Doblas-Feyes, Revisiting the ENSO teleconnection to the tropical North Atlantic. *J. Climate* **30**, 6945–6957 (2017). https://doi.org/10.1175/jcli-d-16-0641.1
 
-35. C. Cassou, L. Terray, Dual influence of Atlantic and Pacific SST anomalies on the North Atlantic/Europe winter climate. *Geophys. Res. Lett.* **28**, 3195–3198 (2001).
+35. C. Cassou, L. Terray, Dual influence of Atlantic and Pacific SST anomalies on the North Atlantic/Europe winter climate. *Geophys. Res. Lett.* **28**, 3195–3198 (2001). https://doi.org/10.1029/2000gl012510
 
-36. D. R. Fereday, R. Chadwick, J. R. Knight, A. A. Scaife, Tropical rainfall linked to stronger future ENSO-NAO teleconnection in CMIP5 models. *Geophys. Res. Lett.* **47**, e2020GL088664 (2020).
+36. D. R. Fereday, R. Chadwick, J. R. Knight, A. A. Scaife, Tropical rainfall linked to stronger future ENSO-NAO teleconnection in CMIP5 models. *Geophys. Res. Lett.* **47**, e2020GL088664 (2020). https://doi.org/10.1029/2020gl088664
 
-37. N.-C. Lau, M. J. Nath, Impact of ENSO on the variability of the Asian–Australian monsoons as simulated in GCM experiments. *J. Climate* **13**, 4287–4309 (2000).
+37. N.-C. Lau, M. J. Nath, Impact of ENSO on the variability of the Asian–Australian monsoons as simulated in GCM experiments. *J. Climate* **13**, 4287–4309 (2000). https://doi.org/10.1175/1520-0442(2000)013<4287:ioeotv>2.0.co;2
 
-38. N.-C. Lau, M. J. Nath, Atmosphere–ocean variations in the Indo-Pacific sector during ENSO episodes. *J. Climate* **16**, 3–20 (2003).
+38. N.-C. Lau, M. J. Nath, Atmosphere–ocean variations in the Indo-Pacific sector during ENSO episodes. *J. Climate* **16**, 3–20 (2003). https://doi.org/10.1175/1520-0442(2003)016<0003:aoviti>2.0.co;2
 
-39. L. Ning, R. S. Bradley, NAO and PNA influences on winter temperature and precipitation over the eastern United States in CMIP5 GCMs. *Climate Dynam.* **46**, 1257–1276 (2016).
+39. L. Ning, R. S. Bradley, NAO and PNA influences on winter temperature and precipitation over the eastern United States in CMIP5 GCMs. *Climate Dynam.* **46**, 1257–1276 (2016). https://doi.org/10.1007/s00382-015-2643-9
 
-40. Z. Q. Zhou, S.-P. Xie, X. T. Zheng, Q. Liu, H. Wang, Global warming–induced changes in El Niño teleconnections over the North Pacific and North America. *J. Climate* **27**, 9050–9064 (2014).
+40. Z. Q. Zhou, S.-P. Xie, X. T. Zheng, Q. Liu, H. Wang, Global warming–induced changes in El Niño teleconnections over the North Pacific and North America. *J. Climate* **27**, 9050–9064 (2014). https://doi.org/10.1175/jcli-d-14-00254.1
 
-41. P. Huang, S. P. Xie, Mechanisms of change in ENSO-induced tropical Pacific rainfall variability in a warming climate. *Nat. Geosci.* **8**, 922–926 (2015).
+41. P. Huang, S. P. Xie, Mechanisms of change in ENSO-induced tropical Pacific rainfall variability in a warming climate. *Nat. Geosci.* **8**, 922–926 (2015). https://doi.org/10.1038/ngeo2571
 
-42. W. Cai, S. Borlace, M. Lengaigne, P. Van Rensch, M. Collins, G. Vecchi, A. Timmermann, A. Santoso, M. J. McPhaden, L. Wu, M. H. England, G. Wang, E. Guilyardi, F.-F. Jin, Increasing frequency of extreme El Niño events due to greenhouse warming. *Nat. Clim. Change* **4**, 111–116 (2014).
+42. W. Cai, S. Borlace, M. Lengaigne, P. Van Rensch, M. Collins, G. Vecchi, A. Timmermann, A. Santoso, M. J. McPhaden, L. Wu, M. H. England, G. Wang, E. Guilyardi, F.-F. Jin, Increasing frequency of extreme El Niño events due to greenhouse warming. *Nat. Clim. Change* **4**, 111–116 (2014). https://doi.org/10.1038/nclimate2100
 
-43. S. B. Power, F. Delage, C. T. Chung, G. Kociuba, K. Keay, Robust twenty-first century projections of El Nino and related precipitation variability. *Nature* **502**, 541–547 (2014).
+43. S. B. Power, F. Delage, C. T. Chung, G. Kociuba, K. Keay, Robust twenty-first century projections of El Nino and related precipitation variability. *Nature* **502**, 541–547 (2014). https://doi.org/10.1038/nature12580
 
 44. Z. Yan, B. Wu, T. Li, M. Collins, R. Clark, T. Zhou, J. Murphy, G. Tan, Eastward shift and extension of ENSO-induced tropical precipitation anomalies under global warming. *Sci. Adv.* **6**, eaax4177 (2019).
 
-45. W. Cai, G. Wang, B. Dewitte, L. Wu, A. Santoso, K. Takahashi, Y. Yang, A. Carreric, M. McPhaden, Increased variability of Eastern Pacific El Niño under greenhouse warming. *Nature* **564**, 201–206 (2018).
+45. W. Cai, G. Wang, B. Dewitte, L. Wu, A. Santoso, K. Takahashi, Y. Yang, A. Carreric, M. McPhaden, Increased variability of Eastern Pacific El Niño under greenhouse warming. *Nature* **564**, 201–206 (2018). https://doi.org/10.1038/s41586-018-0776-9
 
-46. Y. Yang, L. Wu, C. Fang, Will global warming suppress North Atlantic Tripole decadal variability? *J. Climate* **25**, 2040–2055 (2012).
+46. Y. Yang, L. Wu, C. Fang, Will global warming suppress North Atlantic Tripole decadal variability? *J. Climate* **25**, 2040–2055 (2012). https://doi.org/10.1175/jcli-d-11-00164.1
 
-47. T. Geng, Y. Yang, L. Wu, On the mechanisms of Pacific Decadal Oscillation Modulation in a warming climate. *J. Climate* **32**, 1443–1459 (2019).
+47. T. Geng, Y. Yang, L. Wu, On the mechanisms of Pacific Decadal Oscillation Modulation in a warming climate. *J. Climate* **32**, 1443–1459 (2019). https://doi.org/10.1175/jcli-d-18-0337.1
 
-48. S. Li, L. Wu, Y. Yang, T. Geng, W. Cai, B. Gan, Z. Chen, Z. Jing, G. Wang, X. Ma, The Pacific Decadal Oscillation less predictable under greenhouse warming. *Nat. Clim. Change* **10**, 30–34 (2020).
+48. S. Li, L. Wu, Y. Yang, T. Geng, W. Cai, B. Gan, Z. Chen, Z. Jing, G. Wang, X. Ma, The Pacific Decadal Oscillation less predictable under greenhouse warming. *Nat. Clim. Change* **10**, 30–34 (2020). https://doi.org/10.1038/s41558-019-0663-x
 
-49. K. Hu, G. Huang, P. Huang, Y. Kosaka, S.-P. Xie, Intensification of El Niño-induced atmospheric anomalies under greenhouse warming. *Nat. Geosci.* **14**, 377–382 (2021).
+49. K. Hu, G. Huang, P. Huang, Y. Kosaka, S.-P. Xie, Intensification of El Niño-induced atmospheric anomalies under greenhouse warming. *Nat. Geosci.* **14**, 377–382 (2021). https://doi.org/10.1038/s41561-021-00730-3
 
-50. D. M. Smith, A. A. Scaife, R. Eade, P. Athanasiadis, A. Bellucci, I. Bethke, R. Bilbao, L. F. Borchert, L.-P. Caron, F. Counillon, G. Danabasoglu, T. Delworth, F. J. Doblas-Reyes, N. J. Dunstone, V. Estella-Perez, S. Flavoni, L. Hermanson, N. Keenlyside, V. Kharin, M. Kimoto, W. J. Merryfield, J. Mignot, T. Mochizuki, K. Modali, P.-A. Monerie, W. A. Müller, D. Nicolí, P. Ortega, K. Pankatz, H. Pohlmann, J. Robson, P. Ruggieri, R. Sospedra-Alfonso, D. Swingedouw, Y. Wang, S. Wild, S. Yeager, X. Yang, L. Zhang, North Atlantic climate far more predictable than models imply. *Nature* **583**, 796–800 (2020).
+50. D. M. Smith, A. A. Scaife, R. Eade, P. Athanasiadis, A. Bellucci, I. Bethke, R. Bilbao, L. F. Borchert, L.-P. Caron, F. Counillon, G. Danabasoglu, T. Delworth, F. J. Doblas-Reyes, N. J. Dunstone, V. Estella-Perez, S. Flavoni, L. Hermanson, N. Keenlyside, V. Kharin, M. Kimoto, W. J. Merryfield, J. Mignot, T. Mochizuki, K. Modali, P.-A. Monerie, W. A. Müller, D. Nicolí, P. Ortega, K. Pankatz, H. Pohlmann, J. Robson, P. Ruggieri, R. Sospedra-Alfonso, D. Swingedouw, Y. Wang, S. Wild, S. Yeager, X. Yang, L. Zhang, North Atlantic climate far more predictable than models imply. *Nature* **583**, 796–800 (2020). https://doi.org/10.1038/s41586-020-2525-0
 
-51. Y. Yang, S.-P. Xie, L. Wu, Y. Kosaka, J. Li, Causes of enhanced SST variability over the equatorial Atlantic and its relationship to the Atlantic zonal mode in CMIP5. *J. Climate* **30**, 6171–6182 (2017).
+51. Y. Yang, S.-P. Xie, L. Wu, Y. Kosaka, J. Li, Causes of enhanced SST variability over the equatorial Atlantic and its relationship to the Atlantic zonal mode in CMIP5. *J. Climate* **30**, 6171–6182 (2017). https://doi.org/10.1175/jcli-d-16-0866.1
 
-52. I. Richter, S.-P. Xie, S. K. Behera, T. Doi, Y. Masumoto, Equatorial Atlantic variability and its relation to mean state biases in CMIP5. *Climate Dyn.* **42**, 171–188 (2014).
+52. I. Richter, S.-P. Xie, S. K. Behera, T. Doi, Y. Masumoto, Equatorial Atlantic variability and its relation to mean state biases in CMIP5. *Climate Dyn.* **42**, 171–188 (2014). https://doi.org/10.1007/s00382-012-1624-5
 
 53. F. Jia, W. Cai, L. Wu, B. Gan, G. Wang, F. Kucharski, P. Chang, N. Keenlyside, Weakening Atlantic Niño–Pacific connection under greenhouse warming. *Sci. Adv.* **5**, eaax4111 (2019).
 
@@ -270,12 +269,12 @@ Table S1
 
 55. J. A. Marengo, A. P. Cunha, W. R. Soares, R. R. Torres, L. M. Alves, S. S. B. Brito, L. A. Cuartas, K. Leal, N. G. Ribeiro, R. C. S. Alvalá, A. R. Magalhaes, Increase risk of drought in the semiarid lands of Northeast Brazil due to regional warming above 4 °C, in *Climate Change Risks in Brazil*, C. A. Nobre, J. A. Marengo, W. R. Soares, Eds. (Springer, 2019), pp. 181–200.
 
-56. N. A. Rayner, D. E. Parker, E. B. Horton, C. K. Folland, L. V. Alexander, D. P. Rowell, E. C. Kent, A. Kaplan, Global analyses of sea surface temperature, sea ice, and night marine air temperature since the late nineteenth century. *J. Geophys. Res.* **108**, 4407 (2003).
+56. N. A. Rayner, D. E. Parker, E. B. Horton, C. K. Folland, L. V. Alexander, D. P. Rowell, E. C. Kent, A. Kaplan, Global analyses of sea surface temperature, sea ice, and night marine air temperature since the late nineteenth century. *J. Geophys. Res.* **108**, 4407 (2003). https://doi.org/10.1029/2002jd002670
 
-57. E. Kalnay, M. Kanamitsu, R. Kistler, W. Collins, D. Deaven, L. Gandin, M. Iredell, S. Saha, G. White, J. Woollen, Y. Zhu, M. Chelliah, W. Ebisuzaki, W. Higgins, J. Janowiak, K. C. Mo, C. Ropelewski, J. Wang, A. Leetmaa, R. Reynolds, R. Jenne, D. Joseph, The NCEP/NCAR 40-year reanalysis project. *Bull. Am. Meteorol. Soc.* **77**, 437–472 (1996).
+57. E. Kalnay, M. Kanamitsu, R. Kistler, W. Collins, D. Deaven, L. Gandin, M. Iredell, S. Saha, G. White, J. Woollen, Y. Zhu, M. Chelliah, W. Ebisuzaki, W. Higgins, J. Janowiak, K. C. Mo, C. Ropelewski, J. Wang, A. Leetmaa, R. Reynolds, R. Jenne, D. Joseph, The NCEP/NCAR 40-year reanalysis project. *Bull. Am. Meteorol. Soc.* **77**, 437–472 (1996). https://doi.org/10.1175/1520-0477(1996)077<0437:tnyrp>2.0.co;2
 
-58. V. Eyring, S. Bony, G. A. Meehl, C. A. Senior, B. Stevens, R. J. Stouffer, K. E. Taylor, Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization. *Geosci. Model Dev.* **9**, 1937–1958 (2016).
+58. V. Eyring, S. Bony, G. A. Meehl, C. A. Senior, B. Stevens, R. J. Stouffer, K. E. Taylor, Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization. *Geosci. Model Dev.* **9**, 1937–1958 (2016). https://doi.org/10.5194/gmd-9-1937-2016
 
 59. E. N. Lorenz, Empirical Orthogonal Functions and Statistical Weather Prediction, in *Statistical Forecast Project Report 1* (MIT Department of Meteorology, 1956).
 
-60. P. C. Austin, J. V. Tu, Bootstrap methods for developing predictive models. *Am. Stat.* **58**, 131–137 (2004).
+60. P. C. Austin, J. V. Tu, Bootstrap methods for developing predictive models. *Am. Stat.* **58**, 131–137 (2004). https://doi.org/10.1198/0003130043277

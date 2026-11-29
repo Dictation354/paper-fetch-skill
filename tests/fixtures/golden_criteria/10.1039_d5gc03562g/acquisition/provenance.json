@@ -99,6 +99,22 @@
       "provider": "rsc",
       "status_code": 200,
       "transport": "http"
+    },
+    {
+      "doi": "10.1039/d5gc03562g",
+      "provider": "rsc",
+      "final_url": "https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:52:50.344048+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 496990,
+      "sha256": "9297349ac6b58452a63e339e770a10f2f8aadb51067f29395ad1a7ab4ec15a44",
+      "route": "browser_html",
+      "source_url": "https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane"
     }
   ],
   "html_capture_backend": "byparr"

@@ -1830,6 +1830,22 @@
         "height": 902,
         "valid": true
       }
+    },
+    {
+      "doi": "10.1175/jamc-d-24-0048.1",
+      "provider": "ams",
+      "final_url": "https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:59:26.581835+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 1356917,
+      "sha256": "d234173d8a5737d1829c3be5429ca5ddd3b0b35e8432b006b5277d578a6e3b0a",
+      "route": "browser_html",
+      "source_url": "https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml"
     }
   ]
 }

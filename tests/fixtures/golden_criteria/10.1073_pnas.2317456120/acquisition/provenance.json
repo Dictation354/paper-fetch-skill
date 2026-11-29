@@ -108,6 +108,22 @@
       "runtime_failure_code": "publisher_access_denied",
       "access_conditions": "Already delivered publisher DOM; no auth, challenge bypass, response rewriting or changed access classification; actual HTTP status retained",
       "original_body_file": "acquisition/provenance-continued-2026-09-17/000-browser_rendered_dom.html"
+    },
+    {
+      "doi": "10.1073/pnas.2317456120",
+      "provider": "pnas",
+      "final_url": "https://www.pnas.org/doi/full/10.1073/pnas.2317456120",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:51:30.579594+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 262779,
+      "sha256": "703d92c160c7b0109dc291290d8fd17a78ca88b1fe836bccb75f728feb6eafee",
+      "route": "browser_html",
+      "source_url": "https://www.pnas.org/doi/full/10.1073/pnas.2317456120"
     }
   ]
 }

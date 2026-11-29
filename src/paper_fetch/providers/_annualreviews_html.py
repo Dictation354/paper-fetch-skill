@@ -20,6 +20,7 @@ from ..extraction.html.assets import (
 )
 from ..extraction.html.assets.silverchair import promote_silverchair_srcset_originals
 from ..extraction.html.figure_links import inject_inline_figure_links
+from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.renderer import clean_rendered_markdown, render_html_markdown
 from ..extraction.html.semantics import collect_html_section_hints
@@ -302,7 +303,17 @@ def _normalize_section_headings(container: Tag) -> None:
         )
         if isinstance(label_node, Tag):
             label_node.decompose()
-        if title:
+        owner = lowest.find_parent(class_="articleSection")
+        parent_heading = (
+            owner.select_one(":scope > .articleSection > h2") if owner else None
+        )
+        if (
+            parent_heading
+            and _node_text(parent_heading).casefold() == title.casefold()
+            and lowest.find_previous(["h2", "h3"]) is parent_heading
+        ):
+            lowest.decompose()
+        elif title:
             lowest.replace_with(_new_tag_like(lowest, "h3", title))
 
     # These loaded back-matter dialogs hold article-level glossary/footnotes.
@@ -733,16 +744,25 @@ def extract_references(html_text: str) -> list[dict[str, Any]]:
         for item in list(ref.select(".citation-label")):
             if isinstance(item, Tag):
                 item.decompose()
-        for script in ref.select("sub, sup, span.jp-sub, span.jp-sup"):
-            script.name = (
-                "sub"
-                if script.name == "sub" or "jp-sub" in script.get("class", [])
-                else "sup"
-            )
-            script.replace_with(
-                f"<{script.name}>{script.get_text(strip=True)}</{script.name}>"
-            )
-        raw = normalize_text(ref.get_text(" ", strip=True))
+        for tag, selector in (
+            ("sub", ".jp-sub"),
+            ("sup", ".jp-sup"),
+            ("em", ".reference-italic, .jp-italic"),
+            ("strong", ".jp-bold"),
+        ):
+            for styled in ref.select(selector):
+                styled.name = tag
+        for field in ref.select("[class^=reference-]"):
+            previous = field.previous_sibling
+            if (
+                previous
+                and str(previous.get_text() if isinstance(previous, Tag) else previous)[
+                    -1:
+                ].isalnum()
+                and field.get_text()[:1].isalnum()
+            ):
+                field.insert_before(" ")
+        raw = normalize_text(render_html_inline_node(ref))
         raw = _REFERENCE_LEADING_LABEL_RE.sub("", raw).strip()
         raw = _PUNCT_SPACE_RE.sub(r"\1", raw)
         if not raw:

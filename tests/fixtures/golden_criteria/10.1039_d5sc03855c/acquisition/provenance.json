@@ -679,6 +679,22 @@
       "provider": "rsc",
       "status_code": 200,
       "transport": "http"
+    },
+    {
+      "doi": "10.1039/d5sc03855c",
+      "provider": "rsc",
+      "final_url": "https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:56:41.941476+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 596140,
+      "sha256": "bb386cf53f9e2e29ee965b5a297ce16a304e7b11d47c34c51eb4a785cff77fe5",
+      "route": "browser_html",
+      "source_url": "https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian"
     }
   ],
   "html_capture_backend": "byparr"

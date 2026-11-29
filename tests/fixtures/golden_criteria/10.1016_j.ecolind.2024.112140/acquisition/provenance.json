@@ -441,6 +441,22 @@
         "height": 2971,
         "valid": true
       }
+    },
+    {
+      "doi": "10.1016/j.ecolind.2024.112140",
+      "provider": "elsevier",
+      "final_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.ecolind.2024.112140?view=FULL",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/xml;charset=UTF-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:58:28.711532+00:00",
+      "body_file": "original.xml",
+      "size": 387952,
+      "sha256": "a59871f1deee860d4a50b8ae9f29961fd5b687dc0bd5c3050ed1dc0572dff2e4",
+      "route": "xml_api",
+      "source_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.ecolind.2024.112140?view=FULL"
     }
   ],
   "removed_records": [

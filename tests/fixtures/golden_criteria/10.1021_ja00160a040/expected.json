@@ -22,14 +22,14 @@
     "sample_id": "10.1021_ja00160a040",
     "provider": "acs",
     "doi": "10.1021/ja00160a040",
-    "original": "tests/fixtures/golden_criteria/10.1021_ja00160a040/acquisition/official-reacquisition-2026-09-19/raw_sources/cc41e1251976-Hupp_1990_Solvent_control_of_orbital_mixing_and_electronic_coupling_in_ligand-bridged_mixed-valence_complexes_evidence_for_an_intervalence_hole-transfer_pathway.pdf",
-    "sha256": "cc41e1251976f00119479995b2c92ce370d08bda0d7548a9c78a9896099b3e1f",
+    "original": "tests/fixtures/golden_criteria/10.1021_ja00160a040/acquisition/primary-refresh-2026-11-29/original.pdf",
+    "sha256": "c4d5de8d5beb8243a403e86e2937dc37f15abaa371244b75bebb36d04767a72a",
     "format": "pdf",
     "review_method": "2026-10-21: exact captured source, independent DOM/XML assertions and provider replay; PDF identity and converter passthrough",
     "dimensions": {
       "pdf": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_pdf_identity_and_converter_passthrough",
-        "source_count": 1,
+        "source_count": 3,
         "scope": "target identity; readable complete PDF; provider assembly; exact converter payload retained"
       }
     },

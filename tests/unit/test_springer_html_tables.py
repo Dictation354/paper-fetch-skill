@@ -427,7 +427,7 @@ class SpringerHtmlTableTests(unittest.TestCase):
         attempt = self._prepare_generic_extended_table_attempt(responses)
 
         self.assertIn(
-            "**Extended Data Table 1.** [Table body unavailable:",
+            f"**Extended Data Table 1.** Observed water yield at long-term lysimeter stations [Full table]({GENERIC_EXTENDED_TABLE_URL}) [Table body unavailable:",
             attempt.markdown_text,
         )
         self.assertNotIn(
@@ -463,7 +463,10 @@ class SpringerHtmlTableTests(unittest.TestCase):
 
         attempt = self._prepare_generic_extended_table_attempt(responses)
 
-        self.assertIn("**Table 1.** [Table body unavailable:", attempt.markdown_text)
+        self.assertIn(
+            f"**Table 1.** Observed water yield at long-term lysimeter stations [Full table]({GENERIC_EXTENDED_TABLE_URL}) [Table body unavailable:",
+            attempt.markdown_text,
+        )
         self.assertNotIn(f"![Table 1]({table_image_url})", attempt.markdown_text)
         self.assertEqual(attempt.inline_table_assets, [])
 

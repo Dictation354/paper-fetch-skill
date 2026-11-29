@@ -6,7 +6,7 @@ source: "aip_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11957
+token_estimate: 11921
 ---
 
 # Machine-learned atomic cluster expansion potentials for fast and quantum-accurate thermal simulations of wurtzite AlN
@@ -85,7 +85,7 @@ $$
 \begin{matrix} {\phi_{z_{i}z_{j}nlm} = g_{nl}^{z_{i}z_{j}}Y_{lm}^{z_{i}z_{j}}.} \end{matrix}
 $$
 
-It is noteworthy that the expansion coefficients ${\overset{\sim }{\boldsymbol{c}}}_{z_{i}{\boldsymbol{z}\boldsymbol{n}\boldsymbol{l}\boldsymbol{m}}}^{(p)}$ in Eq. [(3)](https://pubs.aip.org/aip/jap/article/135/8/085105/3266915/Machine-learned-atomic-cluster-expansion#jumplink-d3) cannot be directly used for model fitting because the many-body basis functions $\boldsymbol{A}$ do not satisfy rotational symmetries. By utilizing generalized Clebsch–Gordan coefficients to couple the elements of the basis function $\boldsymbol{A}$⁠, an invariant basis function $\boldsymbol{B}$ is obtained, $\boldsymbol{B} = {\boldsymbol{C}\boldsymbol{A}}$⁠. Consequently, a linear model invariant to translation, rotation, and permutation of like atoms can be written for the site energy of ACE,
+It is noteworthy that the expansion coefficients ${\overset{\sim }{\boldsymbol{c}}}_{z_{i}{\boldsymbol{z}\boldsymbol{n}\boldsymbol{l}\boldsymbol{m}}}^{(p)}$ in Eq. (3) cannot be directly used for model fitting because the many-body basis functions $\boldsymbol{A}$ do not satisfy rotational symmetries. By utilizing generalized Clebsch–Gordan coefficients to couple the elements of the basis function $\boldsymbol{A}$⁠, an invariant basis function $\boldsymbol{B}$ is obtained, $\boldsymbol{B} = {\boldsymbol{C}\boldsymbol{A}}$⁠. Consequently, a linear model invariant to translation, rotation, and permutation of like atoms can be written for the site energy of ACE,
 
 **Equation 7.**
 
@@ -109,7 +109,7 @@ The accuracy of our ACE potential is validated through a comparison with DFT-pre
 
 ![Figure 2](acquisition/asset-evidence-2026-09-18/42efa7908c56789c9b.jpeg)
 
-**Figure 2.** Comparison of DFT-computed and ACE-predicted (a) total energies and (b) interatomic forces for <em>w-</em>AlN. Here, “Error” represents the absolute error.
+**FIG. 2.** Comparison of DFT-computed and ACE-predicted (a) total energies and (b) interatomic forces for w- AlN. Here, “Error” represents the absolute error.
 
 Then, we assess the capability of our ACE potential to model the physical properties of *w*-AlN. Our evaluation begins by employing the ACE to predict lattice parameters, a fundamental property that significantly influences various intrinsic characteristics of a material. The lattice parameters produced by our ACE potential are as follows: $a = b = 3.115\hspace{0.1em}58\hspace{0.1em}\text{Å}$⁠, $c = 4.985\hspace{0.1em}13\hspace{0.1em}\text{Å}$⁠, and $\gamma = 120^{\circ}$⁠. These values are in excellent agreement with both our DFT calculations and experimental results[<sup>64</sup>](https://pubs.aip.org/aip/jap/article/135/8/085105/3266915/Machine-learned-atomic-cluster-expansion#c64) ([Table I](https://pubs.aip.org/aip/jap/article/135/8/085105/3266915/Machine-learned-atomic-cluster-expansion#t1)). For comparison, lattice parameters are also predicted using the S-W potential[<sup>31</sup>](https://pubs.aip.org/aip/jap/article/135/8/085105/3266915/Machine-learned-atomic-cluster-expansion#c31) here as well as using the Tersoff potential elsewhere.[<sup>35</sup>](https://pubs.aip.org/aip/jap/article/135/8/085105/3266915/Machine-learned-atomic-cluster-expansion#c35) However, it is noteworthy that the relative errors in these predictions are considerably larger than those obtained with ACE.
 
@@ -133,7 +133,7 @@ The ACE potential is subsequently employed to predict the volumetric specific he
 
 ![Figure 3](acquisition/asset-evidence-2026-09-18/b8146d10747f73adf9.jpeg)
 
-**Figure 3.** Temperature-dependent (a) specific heat capacity, (b) thermal expansion coefficients, and (c) bulk modulus of <em>w-</em>AlN. (d) Phonon dispersion and phonon density of states (DOS) of <em>w-</em>AlN at 0 K predicted by DFT and the ACE potential.
+**FIG. 3.** Temperature-dependent (a) specific heat capacity, (b) thermal expansion coefficients, and (c) bulk modulus of w- AlN. (d) Phonon dispersion and phonon density of states (DOS) of w- AlN at 0 K predicted by DFT and the ACE potential.
 
 Thermal expansion of *w*-AlN holds significant importance in practical applications, particularly when *w*-AlN is utilized as transition layers in III-V electronics, such as GaN HEMTs.<sup>22,23,25</sup> This property determines heteroepitaxial strains arising from the thermal mismatches during growth processes.[<sup>22</sup>](https://pubs.aip.org/aip/jap/article/135/8/085105/3266915/Machine-learned-atomic-cluster-expansion#c22) The coefficient of thermal expansion (CTE, denoted by $\alpha_{\mathrm{E}}$⁠) is defined as
 
@@ -205,7 +205,7 @@ in which $\boldsymbol{q}$ and $\omega$ denote the phonon branch and the frequenc
 
 ![Figure 6](acquisition/asset-evidence-2026-09-18/190504293290dede2b.jpeg)
 
-**Figure 6.** Phonon properties under different biaxial strain states. (a) Mode volumetric specific heat, (b) phonon group velocity, (c) phonon relaxation time, and (d) Grüneisen parameters.
+**FIG. 6.** Phonon properties under different biaxial strain states. (a) Mode volumetric specific heat, (b) phonon group velocity, (c) phonon relaxation time, and (d) Grüneisen parameters.
 
 The Grüneisen parameter, an indicator of lattice anharmonicity,<sup>26,27</sup> is further analyzed here to back up the influences of strains on anharmonic scattering processes \[[Fig. 6(d)](https://pubs.aip.org/aip/jap/article/135/8/085105/3266915/Machine-learned-atomic-cluster-expansion#f6)\]. Obvious increases (decreases) in the Grüneisen parameters of acoustic phonon branches are observed under the tensile (compressive) strain state, in line with the variations of phonon bandgaps. More discussions on how and why lattice strains affect the phonon anharmonicity can be found in the [supplementary material](https://doi.org/10.60893/figshare.jap.c.7048016). Consequently, the consistent variations in mode specific heat, group velocity, relaxation time, and anharmonicity lead to significant changes in the lattice thermal conductivity[<sup>26</sup>](https://pubs.aip.org/aip/jap/article/135/8/085105/3266915/Machine-learned-atomic-cluster-expansion#c26) of *w*-AlN under different strain states.
 
@@ -249,7 +249,7 @@ The ACE potential is attached in the [supplementary material](https://doi.org/10
 
 3. J. Yang, K. Liu, X. Chen, and D. Shen, “Recent advances in optoelectronic and microelectronic devices based on ultrawide-bandgap semiconductors,” Prog. Quant. Electron. 83, 100397 (2022). https://doi.org/10.1016/j.pquantelec.2022.100397
 
-4. M. Bickermann, in *III-Nitride Ultraviolet Emitters Technology and Applications*, edited by M. Kneissl and J. Rass (Springer International Publishing, Cham, 2016), pp. 27–46.
+4. M. Bickermann, in *III-Nitride Ultraviolet Emitters Technology and Applications*, edited by M. Kneissl and J. Rass (Springer International Publishing, Cham, 2016), pp. 27–46. https://doi.org/10.1007/978-3-319-24100-5
 
 5. K. Tonisch, V. Cimalla, C. Foerster, H. Romanus, O. Ambacher, and D. Dontsov, “Piezoelectric properties of polycrystalline AlN thin films for MEMS application,” Sens. Actuators Phys. 132(2), 658–663 (2006). https://doi.org/10.1016/j.sna.2006.03.001
 

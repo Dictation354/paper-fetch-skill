@@ -525,6 +525,22 @@
       "official_cli_record": "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06667v1/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes.",
       "original_body_file": "acquisition/official-reacquisition-2026-09-19/raw_sources/a22847d7d4a4-unknown_unknown_10.48550_arxiv.2605.06667v1_original.html"
+    },
+    {
+      "doi": "10.48550/arxiv.2605.06667v1",
+      "provider": "arxiv",
+      "final_url": "https://arxiv.org/html/2605.06667v1",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:01:14.328413+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 250758,
+      "sha256": "8518199961d0c8bf7444925e2d2875fe8823263e5c91fe06be04f6bdf68e67cd",
+      "route": "official_html",
+      "source_url": "https://arxiv.org/html/2605.06667v1"
     }
   ],
   "readable_derivatives": [

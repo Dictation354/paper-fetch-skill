@@ -8,7 +8,7 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9081
+token_estimate: 9050
 ---
 
 # A Generalized Simplest Equation Method and Its Application to the Boussinesq-Burgers Equation
@@ -221,108 +221,117 @@ where *d*<sub>1</sub>, *d*<sub>2</sub> and *d*<sub>3</sub> are arbitrary constan
 
 **Case 1**: *s* &gt; 1. In this case, there are three kinds of exact solutions of Eq (13) shown in the following subcases.
 
-- **Subcase 1.1**: $d_{2}^{2} + d_{3}^{2} - d_{1}^{2} > 0$, $A = \sqrt{d_{2}^{2} + d_{3}^{2} - d_{1}^{2}},A_{1} = d_{2} + \exp \lbrack d_{3}(z + d_{4})\delta_{0}\rbrack$,
+**Subcase 1.1**: $d_{2}^{2} + d_{3}^{2} - d_{1}^{2} > 0$, $A = \sqrt{d_{2}^{2} + d_{3}^{2} - d_{1}^{2}},A_{1} = d_{2} + \exp \lbrack d_{3}(z + d_{4})\delta_{0}\rbrack$,
 
-  (18)
+(18)
 
-  $$
-  \begin{array}{r} {\xi(z) = \{\begin{array}{l} {\varepsilon\hspace{1pt}\exp \left\lbrack - \frac{2\varepsilon}{\delta_{0}}\arctan \left(\frac{A\tanh \left(\frac{A}{2}\delta_{0}\left(z + d_{4}\varepsilon \right) \right) + d_{3}\varepsilon}{d_{1} - d_{2}} \right) \right\rbrack,\hspace{57.75905pt}\text{if}\hspace{4pt}d_{1} \neq d_{2}} \\ {\varepsilon\hspace{1pt}\exp \left\lbrack \frac{2}{\delta_{0}}\arccos \left(\frac{\pm d_{3}}{\sqrt{d_{2}^{2} + d_{3}^{2} + \exp \left(d_{3}\delta_{0}\left(z + d_{4} \right) \right)\left(d_{2} + A_{1} \right)}} \right) \right\rbrack,\hspace{34.14322pt}\text{if}\hspace{4pt}d_{1} = d_{2}} \end{array}\operatorname{}} \end{array}
-  $$
-- **Subcase 1.2**: $d_{2}^{2} + d_{3}^{2} - d_{1}^{2} < 0$,$A^{2} = d_{1}^{2} - d_{2}^{2} - d_{3}^{2},d_{1} \neq d_{2}$,
+$$
+\begin{array}{r} {\xi(z) = \{\begin{array}{l} {\varepsilon\hspace{1pt}\exp \left\lbrack - \frac{2\varepsilon}{\delta_{0}}\arctan \left(\frac{A\tanh \left(\frac{A}{2}\delta_{0}\left(z + d_{4}\varepsilon \right) \right) + d_{3}\varepsilon}{d_{1} - d_{2}} \right) \right\rbrack,\hspace{57.75905pt}\text{if}\hspace{4pt}d_{1} \neq d_{2}} \\ {\varepsilon\hspace{1pt}\exp \left\lbrack \frac{2}{\delta_{0}}\arccos \left(\frac{\pm d_{3}}{\sqrt{d_{2}^{2} + d_{3}^{2} + \exp \left(d_{3}\delta_{0}\left(z + d_{4} \right) \right)\left(d_{2} + A_{1} \right)}} \right) \right\rbrack,\hspace{34.14322pt}\text{if}\hspace{4pt}d_{1} = d_{2}} \end{array}\operatorname{}} \end{array}
+$$
 
-  (19)
+**Subcase 1.2**: $d_{2}^{2} + d_{3}^{2} - d_{1}^{2} < 0$,$A^{2} = d_{1}^{2} - d_{2}^{2} - d_{3}^{2},d_{1} \neq d_{2}$,
 
-  $$
-  \begin{array}{r} {\xi(z) = \varepsilon\exp \left\lbrack \frac{2}{\delta_{0}}\arctan \left(\frac{A\tan \left(- \frac{A}{2}\delta_{0}\varepsilon\left(z + d_{4} \right) \right) + d_{3}}{d_{2} - d_{1}} \right) \right\rbrack.} \end{array}
-  $$
-- **Subcase 1.3**: $d_{2}^{2} + d_{3}^{2} - d_{1}^{2} = 0$,
+(19)
 
-  (20)
+$$
+\begin{array}{r} {\xi(z) = \varepsilon\exp \left\lbrack \frac{2}{\delta_{0}}\arctan \left(\frac{A\tan \left(- \frac{A}{2}\delta_{0}\varepsilon\left(z + d_{4} \right) \right) + d_{3}}{d_{2} - d_{1}} \right) \right\rbrack.} \end{array}
+$$
 
-  $$
-  \begin{array}{r} {\xi(z) = \exp \left\lbrack - \varepsilon\hspace{2pt}\arccos \left(\frac{\pm K_{2}(z)\left(d_{1} + \varepsilon d_{2}K_{1}(z) \right) + d_{1}K_{1}^{2}(z)\left(d_{1} + d_{1}K_{1}^{2}(z) - 2\varepsilon d_{2}K_{1}(z) \right)d_{3}^{3}}{d_{3}K_{1}(z)\left(d_{1}^{4}\left(1 + K_{1}^{4}(z) \right) + 2\left(d_{3}^{4} - d_{2}^{4} \right)K_{1}^{2}(z) \right)} \right) \right\rbrack,} \end{array}
-  $$
+**Subcase 1.3**: $d_{2}^{2} + d_{3}^{2} - d_{1}^{2} = 0$,
 
-  where
+(20)
 
-  $$
-  \begin{array}{ccl} {K_{1}(z)} & = & {d_{3}\delta_{0}\left(z + d_{4} \right),} \\ {K_{2}(z)} & = & {d_{1}^{2}d_{3}^{2}K_{1}^{2}{(z)\lbrack}d_{1}^{4}K_{1}^{6}(z) + 2\theta\varepsilon{|d_{1}|}^{3}d_{2}K_{1}^{5}(z) + d_{1}^{2}d_{2}^{2} + 4\varepsilon d_{1}d_{2}^{3}K_{1}^{3}(z) + 2\varepsilon d_{1}d_{2}K_{1}(z)\left(d_{3}^{2} - d_{2}^{2} \right)} \\ & & {+ \hspace{0.166667em}K_{1}^{2}(z)\left(- d_{2}^{4} - 4d_{2}^{2}d_{3}^{2} + d_{3}^{4} \right) + K_{1}^{4}(z)\left(- d_{2}^{4} + d_{2}^{2}d_{3}^{2} + 2d_{3}^{4} \right){\rbrack.}} \end{array}
-  $$
+$$
+\begin{array}{r} {\xi(z) = \exp \left\lbrack - \varepsilon\hspace{2pt}\arccos \left(\frac{\pm K_{2}(z)\left(d_{1} + \varepsilon d_{2}K_{1}(z) \right) + d_{1}K_{1}^{2}(z)\left(d_{1} + d_{1}K_{1}^{2}(z) - 2\varepsilon d_{2}K_{1}(z) \right)d_{3}^{3}}{d_{3}K_{1}(z)\left(d_{1}^{4}\left(1 + K_{1}^{4}(z) \right) + 2\left(d_{3}^{4} - d_{2}^{4} \right)K_{1}^{2}(z) \right)} \right) \right\rbrack,} \end{array}
+$$
 
-  and
+where
 
-  $$
-  \begin{array}{r} {\theta = \{\begin{array}{l} {- 1,\hspace{4pt}\hspace{4pt}\hspace{4pt}\hspace{4pt}\hspace{4pt}\text{if}\hspace{4pt}\hspace{4pt}d_{1} > 0,} \\ {\hspace{4pt}\hspace{4pt}1,\hspace{4pt}\hspace{4pt}\hspace{4pt}\hspace{4pt}\hspace{4pt}\text{if}\hspace{4pt}\hspace{4pt}d_{1} < 0.} \end{array}\operatorname{}} \end{array}
-  $$
+$$
+\begin{array}{ccl} {K_{1}(z)} & = & {d_{3}\delta_{0}\left(z + d_{4} \right),} \\ {K_{2}(z)} & = & {d_{1}^{2}d_{3}^{2}K_{1}^{2}{(z)\lbrack}d_{1}^{4}K_{1}^{6}(z) + 2\theta\varepsilon{|d_{1}|}^{3}d_{2}K_{1}^{5}(z) + d_{1}^{2}d_{2}^{2} + 4\varepsilon d_{1}d_{2}^{3}K_{1}^{3}(z) + 2\varepsilon d_{1}d_{2}K_{1}(z)\left(d_{3}^{2} - d_{2}^{2} \right)} \\ & & {+ \hspace{0.166667em}K_{1}^{2}(z)\left(- d_{2}^{4} - 4d_{2}^{2}d_{3}^{2} + d_{3}^{4} \right) + K_{1}^{4}(z)\left(- d_{2}^{4} + d_{2}^{2}d_{3}^{2} + 2d_{3}^{4} \right){\rbrack.}} \end{array}
+$$
+
+and
+
+$$
+\begin{array}{r} {\theta = \{\begin{array}{l} {- 1,\hspace{4pt}\hspace{4pt}\hspace{4pt}\hspace{4pt}\hspace{4pt}\text{if}\hspace{4pt}\hspace{4pt}d_{1} > 0,} \\ {\hspace{4pt}\hspace{4pt}1,\hspace{4pt}\hspace{4pt}\hspace{4pt}\hspace{4pt}\hspace{4pt}\text{if}\hspace{4pt}\hspace{4pt}d_{1} < 0.} \end{array}\operatorname{}} \end{array}
+$$
 
 **Case 2**: *s* < 1. In this case, there are five kinds of exact solutions of Eq (13) shown in the following subcases.
 
-- **Subcase 2.1**: $4d_{1}d_{2} - d_{3}^{2} > 0,A = \sqrt{4d_{1}d_{2} - d_{3}^{2}},$
+**Subcase 2.1**: $4d_{1}d_{2} - d_{3}^{2} > 0,A = \sqrt{4d_{1}d_{2} - d_{3}^{2}},$
 
-  (21)
+(21)
 
-  $$
-  \begin{array}{r} {\xi(z) = \varepsilon\left\lbrack \frac{- 2d_{1}}{\varepsilon A\tan \left(\frac{\delta_{0}}{2}\left(z + d_{4} \right)A \right) + d_{3}} \right\rbrack^{\frac{1}{\delta_{0}}}.} \end{array}
-  $$
-- **Subcase 2.2**: $4d_{1}d_{2} - d_{3}^{2} < 0,d_{2} \neq 0,A^{2} = d_{3}^{2} - 4d_{1}d_{2},$
+$$
+\begin{array}{r} {\xi(z) = \varepsilon\left\lbrack \frac{- 2d_{1}}{\varepsilon A\tan \left(\frac{\delta_{0}}{2}\left(z + d_{4} \right)A \right) + d_{3}} \right\rbrack^{\frac{1}{\delta_{0}}}.} \end{array}
+$$
 
-  (22)
+**Subcase 2.2**: $4d_{1}d_{2} - d_{3}^{2} < 0,d_{2} \neq 0,A^{2} = d_{3}^{2} - 4d_{1}d_{2},$
 
-  $$
-  \begin{array}{r} {\xi(z) = \varepsilon\left\lbrack - \frac{\varepsilon A\tanh \left(\frac{\delta_{0}}{2}\left(z + d_{4} \right)A \right) + d_{3}}{2d_{2}} \right\rbrack^{\frac{1}{\delta_{0}}}.} \end{array}
-  $$
-- **Subcase 2.3**: $4d_{1}d_{2} - d_{3}^{2} < 0,d_{2} = 0,d_{3} \neq 0,$
+(22)
 
-  (23)
+$$
+\begin{array}{r} {\xi(z) = \varepsilon\left\lbrack - \frac{\varepsilon A\tanh \left(\frac{\delta_{0}}{2}\left(z + d_{4} \right)A \right) + d_{3}}{2d_{2}} \right\rbrack^{\frac{1}{\delta_{0}}}.} \end{array}
+$$
 
-  $$
-  \begin{array}{r} {\xi(z) = \varepsilon{\left\lbrack \frac{\exp \left(\varepsilon d_{3}\delta_{0}\left(z + d_{4} \right) \right) - d_{1}}{d_{3}} \right\rbrack^{\frac{1}{\delta_{0}}}.}} \end{array}
-  $$
-- **Subcase 2.4**: $4d_{1}d_{2} - d_{3}^{2} = 0,d_{1}d_{2} \neq 0,d_{3} \neq 0,$
+**Subcase 2.3**: $4d_{1}d_{2} - d_{3}^{2} < 0,d_{2} = 0,d_{3} \neq 0,$
 
-  (24)
+(23)
 
-  $$
-  \begin{array}{r} {\xi(z) = \varepsilon\left\lbrack - \frac{2d_{1}}{d_{3}} - \frac{4\varepsilon d_{1}}{d_{3}^{2}\left(z + d_{4} \right)\delta_{0}} \right\rbrack^{\frac{1}{\delta_{0}}}.} \end{array}
-  $$
-- **Subcase 2.5**: $4d_{1}d_{2} - d_{3}^{2} = 0,d_{1} = 0,d_{2} \neq 0,$ i.e., *d*<sub>1</sub> = *d*<sub>3</sub> = 0,
+$$
+\begin{array}{r} {\xi(z) = \varepsilon{\left\lbrack \frac{\exp \left(\varepsilon d_{3}\delta_{0}\left(z + d_{4} \right) \right) - d_{1}}{d_{3}} \right\rbrack^{\frac{1}{\delta_{0}}}.}} \end{array}
+$$
 
-  (25)
+**Subcase 2.4**: $4d_{1}d_{2} - d_{3}^{2} = 0,d_{1}d_{2} \neq 0,d_{3} \neq 0,$
 
-  $$
-  \begin{array}{r} {\xi(z) = \varepsilon\left\lbrack - \frac{\varepsilon}{d_{2}\delta_{0}\left(z + d_{4} \right)} \right\rbrack^{\frac{1}{\delta_{0}}}.} \end{array}
-  $$
+(24)
+
+$$
+\begin{array}{r} {\xi(z) = \varepsilon\left\lbrack - \frac{2d_{1}}{d_{3}} - \frac{4\varepsilon d_{1}}{d_{3}^{2}\left(z + d_{4} \right)\delta_{0}} \right\rbrack^{\frac{1}{\delta_{0}}}.} \end{array}
+$$
+
+**Subcase 2.5**: $4d_{1}d_{2} - d_{3}^{2} = 0,d_{1} = 0,d_{2} \neq 0,$ i.e., *d*<sub>1</sub> = *d*<sub>3</sub> = 0,
+
+(25)
+
+$$
+\begin{array}{r} {\xi(z) = \varepsilon\left\lbrack - \frac{\varepsilon}{d_{2}\delta_{0}\left(z + d_{4} \right)} \right\rbrack^{\frac{1}{\delta_{0}}}.} \end{array}
+$$
 
 **Case 3**: *s* = 1. In this case, there are four kinds of solutions of Eq (13) shown in the following subcases.
 
-- **Subcase 3.1**: $4d_{1}d_{3} - d_{2}^{2} > 0,d_{3} \neq 0,$
+**Subcase 3.1**: $4d_{1}d_{3} - d_{2}^{2} > 0,d_{3} \neq 0,$
 
-  (26)
+(26)
 
-  $$
-  \begin{array}{r} {\xi(z) = \varepsilon\exp \left\lbrack \frac{\varepsilon\sqrt{4d_{1}d_{3} - d_{2}^{2}}\tan \left(\frac{1}{2}\sqrt{4d_{1}d_{3} - d_{2}^{2}}\left(z + d_{4} \right) \right) - d_{2}}{2d_{3}} \right\rbrack.} \end{array}
-  $$
-- **Subcase 3.2**: $4d_{1}d_{3} - d_{2}^{2} < 0,d_{3} \neq 0,A^{2} = d_{2}^{2} - 4d_{1}d_{3},$
+$$
+\begin{array}{r} {\xi(z) = \varepsilon\exp \left\lbrack \frac{\varepsilon\sqrt{4d_{1}d_{3} - d_{2}^{2}}\tan \left(\frac{1}{2}\sqrt{4d_{1}d_{3} - d_{2}^{2}}\left(z + d_{4} \right) \right) - d_{2}}{2d_{3}} \right\rbrack.} \end{array}
+$$
 
-  (27)
+**Subcase 3.2**: $4d_{1}d_{3} - d_{2}^{2} < 0,d_{3} \neq 0,A^{2} = d_{2}^{2} - 4d_{1}d_{3},$
 
-  $$
-  \begin{array}{r} {\xi(z) = \varepsilon\exp \left\lbrack - \frac{\varepsilon A\tanh \left(\frac{1}{2}A\left(z + d_{4} \right) \right) + d_{2}}{2d_{3}} \right\rbrack.} \end{array}
-  $$
-- **Subcase 3.3**: $4d_{1}d_{3} - d_{2}^{2} < 0,d_{3} = 0,d_{2} \neq 0,$
+(27)
 
-  (28)
+$$
+\begin{array}{r} {\xi(z) = \varepsilon\exp \left\lbrack - \frac{\varepsilon A\tanh \left(\frac{1}{2}A\left(z + d_{4} \right) \right) + d_{2}}{2d_{3}} \right\rbrack.} \end{array}
+$$
 
-  $$
-  \begin{array}{r} {\xi(z) = \{\begin{array}{l} {\exp \left\lbrack \frac{\exp \left(d_{2}\left(z + d_{4} \right) \right) - d_{1}}{d_{2}} \right\rbrack,\hspace{48.36958pt}\text{if}\hspace{4pt}\xi(z) > 0,} \\ {- \exp \left\lbrack \frac{i\exp \left(- d_{2}\left(z + d_{4} \right) \right) - d_{1}}{d_{2}} \right\rbrack,\hspace{28.45274pt}\text{if}\hspace{4pt}\xi(z) < 0,\hspace{4pt}i^{2} = - 1.} \end{array}\operatorname{}} \end{array}
-  $$
-- **Subcase 3.4**: $4d_{1}d_{3} - d_{2}^{2} = 0,d_{3} = 0,$ i.e., *d*<sub>2</sub> = *d*<sub>3</sub> = 0,
+**Subcase 3.3**: $4d_{1}d_{3} - d_{2}^{2} < 0,d_{3} = 0,d_{2} \neq 0,$
 
-  (29)
+(28)
 
-  $$
-  \begin{array}{r} {\xi(z) = d_{4}\exp \left(\varepsilon d_{1}z \right).} \end{array}
-  $$
+$$
+\begin{array}{r} {\xi(z) = \{\begin{array}{l} {\exp \left\lbrack \frac{\exp \left(d_{2}\left(z + d_{4} \right) \right) - d_{1}}{d_{2}} \right\rbrack,\hspace{48.36958pt}\text{if}\hspace{4pt}\xi(z) > 0,} \\ {- \exp \left\lbrack \frac{i\exp \left(- d_{2}\left(z + d_{4} \right) \right) - d_{1}}{d_{2}} \right\rbrack,\hspace{28.45274pt}\text{if}\hspace{4pt}\xi(z) < 0,\hspace{4pt}i^{2} = - 1.} \end{array}\operatorname{}} \end{array}
+$$
+
+**Subcase 3.4**: $4d_{1}d_{3} - d_{2}^{2} = 0,d_{3} = 0,$ i.e., *d*<sub>2</sub> = *d*<sub>3</sub> = 0,
+
+(29)
+
+$$
+\begin{array}{r} {\xi(z) = d_{4}\exp \left(\varepsilon d_{1}z \right).} \end{array}
+$$
 
 In all of above cases, *d*<sub>4</sub> is an additional arbitrary constant of integration and *ɛ* is given in Eq (7).
 

@@ -102,6 +102,22 @@
       "sha256": "222ff1af3ba43671da3a312cfad8b3a146a061c2b0a257dd8b30967cec616a9b",
       "doi": "10.1093/pq/pqaf022",
       "provider": "oxfordacademic"
+    },
+    {
+      "doi": "10.1093/pq/pqaf022",
+      "provider": "oxfordacademic",
+      "final_url": "https://academic.oup.com/pq/article/76/1/444/8071416",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:59:27.587382+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 132590,
+      "sha256": "227cce5d349fbde2c51f87c6d8d728480ad5550e049e2f6d029e86d0a67288be",
+      "route": "direct_html",
+      "source_url": "https://academic.oup.com/pq/article/76/1/444/8071416"
     }
   ]
 }

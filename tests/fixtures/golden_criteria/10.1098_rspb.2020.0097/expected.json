@@ -22,8 +22,8 @@
     "sample_id": "10.1098_rspb.2020.0097",
     "provider": "royalsocietypublishing",
     "doi": "10.1098/rspb.2020.0097",
-    "original": "tests/fixtures/golden_criteria/10.1098_rspb.2020.0097/original.html",
-    "sha256": "18d6ffdd0d75657816a1d7741297664bcb1f6167d1e10abae9473b5ecc73aded",
+    "original": "tests/fixtures/golden_criteria/10.1098_rspb.2020.0097/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "dc84dff262f71df3251371294653bf292919209ba852af170e581dd6d1355c4b",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,13 +82,14 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
-      "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
-      "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
+      "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence."
     ],
     "author_source": "meta[name=\"citation_author\"]",
     "provenance": "tests/fixtures/golden_criteria/10.1098_rspb.2020.0097/acquisition/provenance.json",
-    "captured_image_files": [],
+    "captured_image_files": [
+      "tests/fixtures/golden_criteria/10.1098_rspb.2020.0097/acquisition/asset-evidence-2026-09-18/40f7ab442bc0e052a4.png",
+      "tests/fixtures/golden_criteria/10.1098_rspb.2020.0097/acquisition/asset-evidence-2026-09-18/84a708a3d8b8c8458f.png"
+    ],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
     ],
@@ -97,8 +98,7 @@
       "tex_checked": 0,
       "mathml_checked": 0,
       "empty_excluded": 0
-    },
-    "behavior_changes": "2026-10-20: source scientific back matter and real subsection boundaries retained; supplementary sections are excluded from body sufficiency; original DOM/XML remains the expectation source."
+    }
   },
   "source_objects": [
     {
@@ -274,6 +274,186 @@
             "−1.550",
             "0.121",
             "PC2: F ^{III}",
+            "6.190",
+            "2.400",
+            "2.579",
+            "0.010"
+          ]
+        }
+      ],
+      "mathml": []
+    },
+    {
+      "sha256": "dc84dff262f71df3251371294653bf292919209ba852af170e581dd6d1355c4b",
+      "tables": [
+        {
+          "object_index": 0,
+          "id": null,
+          "node_sha256": "9010313011768bb6acce32bbd303a6c0dec4115f2d8c49d66cfcef08bb639ff5",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            [
+              1,
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            [
+              2,
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11
+              ]
+            ],
+            [
+              4,
+              [
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              5,
+              [
+                15,
+                16,
+                17
+              ]
+            ]
+          ],
+          "cells": [
+            "",
+            "PC1",
+            "PC2",
+            "SNV length (cm)",
+            "0.532",
+            "0.261",
+            "jaw width (mm)",
+            "0.535",
+            "0.210",
+            "weight (g)",
+            "0.544",
+            "0.166",
+            "frequency of display",
+            "0.368",
+            "−0.928",
+            "proportion of variance",
+            "0.784",
+            "0.167"
+          ]
+        },
+        {
+          "object_index": 1,
+          "id": null,
+          "node_sha256": "137c2ded00490b6a13839758f072eed46b986fcf8b258124be9b04a41c90e8d1",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            ],
+            [
+              1,
+              [
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            ],
+            [
+              2,
+              [
+                10,
+                11,
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              3,
+              [
+                15,
+                16,
+                17,
+                18,
+                19
+              ]
+            ],
+            [
+              4,
+              [
+                20,
+                21,
+                22,
+                23,
+                24
+              ]
+            ],
+            [
+              5,
+              [
+                25,
+                26,
+                27,
+                28,
+                29
+              ]
+            ]
+          ],
+          "cells": [
+            "parameter",
+            "estimate",
+            "s.e.",
+            "z-value",
+            "Pr(>|z|)",
+            "intercept",
+            "−3.779",
+            "0.746",
+            "−5.068",
+            "<0.001",
+            "PC1",
+            "0.713",
+            "0.290",
+            "2.454",
+            "0.014",
+            "PC2",
+            "0.162",
+            "0.302",
+            "0.538",
+            "0.591",
+            "F^{III}",
+            "−3.372",
+            "2.176",
+            "−1.550",
+            "0.121",
+            "PC2: F^{III}",
             "6.190",
             "2.400",
             "2.579",

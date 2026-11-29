@@ -5484,6 +5484,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.1146/annurev-control-090419-075625",
+      "provider": "annualreviews",
+      "final_url": "https://www.annualreviews.org/content/journals/10.1146/annurev-control-090419-075625",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:58:51.675856+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 956352,
+      "sha256": "33fbe329bdeaf86fcd5d9113d6ebc01ad0946b12f606f953210cab5548b89d33",
+      "route": "browser_html",
+      "source_url": "https://www.annualreviews.org/content/journals/10.1146/annurev-control-090419-075625"
     }
   ]
 }

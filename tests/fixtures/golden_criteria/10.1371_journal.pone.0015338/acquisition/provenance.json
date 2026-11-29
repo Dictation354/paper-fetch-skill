@@ -945,6 +945,22 @@
         "valid": true
       },
       "original_body_file": "acquisition/assets-2026-09-15/dca0b08492ac94a7-http-1.bin"
+    },
+    {
+      "doi": "10.1371/journal.pone.0015338",
+      "provider": "plos",
+      "final_url": "https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0015338/1/pone.0015338.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/xml"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:49:29.766777+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.xml",
+      "size": 115948,
+      "sha256": "bc8131556913887e7a39e3cafb3836ac19e462701ab9756ba165ddfa5b0f2d45",
+      "route": "xml",
+      "source_url": "https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0015338/1/pone.0015338.xml"
     }
   ]
 }

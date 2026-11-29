@@ -1977,6 +1977,22 @@
       "capture_kind": "http_response_entity",
       "transport": "Camoufox response.body()",
       "captured_at_utc": "2026-09-16T06:26:11.795340+00:00"
+    },
+    {
+      "doi": "10.1029/2004GB002273",
+      "provider": "wiley",
+      "final_url": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273",
+      "status_code": null,
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:49:24.876300+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 1321120,
+      "sha256": "3dda018ad48a917aed8039674ed1e54f7a4e2bf339cf99e7a2b52c370e795ef7",
+      "route": "browser_html",
+      "source_url": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273"
     }
   ]
 }

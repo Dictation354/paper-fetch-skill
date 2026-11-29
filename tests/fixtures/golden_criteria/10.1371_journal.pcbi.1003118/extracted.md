@@ -372,11 +372,11 @@ This work was funded by the National Institutes of Health, National Human Genome
 
 ## References (15 total, showing 15)
 
-1. Gentleman RC, Carey VJ, Bates DM, et al.. (2004) Bioconductor: Open software development for computational biology and bioinformatics. Genome Biology 5: R80.
+1. Gentleman RC, Carey VJ, Bates DM, et al. (2004) Bioconductor: Open software development for computational biology and bioinformatics. Genome Biology 5: R80.
 
 2. Quinlan AR, Hall IM (2010) BEDTools: a exible suite of utilities for comparing genomic features. Bioinformatics 26: 841–842.
 
-3. Ji H, Jiang H, Ma W, Johnson DS, Myers RM, et al.. (2008) An integrated software system for analyzing ChIP-chip and ChIP-seq data. Nature Biotechnology 26: 1293–1300.
+3. Ji H, Jiang H, Ma W, Johnson DS, Myers RM, et al. (2008) An integrated software system for analyzing ChIP-chip and ChIP-seq data. Nature Biotechnology 26: 1293–1300.
 
 4. Cormen TH, Leiserson CE, Rivest RL, Stein C (2001) Introduction to algorithms. Cambridge, Mass: MIT Press.
 
@@ -384,13 +384,13 @@ This work was funded by the National Institutes of Health, National Human Genome
 
 6. Li H, Ruan J, Durbin R (2008) Mapping short DNA sequencing reads and calling variants using mapping quality scores. Genome Research 18: 1851–8.
 
-7. Morgan M, Anders S, Lawrence M, Aboyoun P, Pagues H, et al.. (2009) ShortRead: a Bioconductor package for input, quality assessment and exploration of high-throughput sequence data. Bioinformatics 25: 2607–2608.
+7. Morgan M, Anders S, Lawrence M, Aboyoun P, Pagues H, et al. (2009) ShortRead: a Bioconductor package for input, quality assessment and exploration of high-throughput sequence data. Bioinformatics 25: 2607–2608.
 
 8. Sarkar D, Gentleman R, Lawrence M, Yao Z (2013) chipseq: A package for analyzing ChIP-seq data. R package version 1.10.1. Available: [http://www.bioconductor.org/packages/2.12/bioc/html/chipseq.html](http://www.bioconductor.org/packages/2.12/bioc/html/chipseq.html).
 
 9. Lee A, Hansen KD, Bullard J, Dudoit S, Sherlock G (2008) Novel low abundance and transient RNAs in yeast revealed by tiling microarrays and ultra high-throughput sequencing are not con-served across closely related yeast species. PLoS Genet 4: e1000299.
 
-10. McDaniell R, Lee BK, Song L, Liu Z, Boyle AP, et al.. (2010) Heritable individual-specific and allele-specific chromatin signatures in humans. Science 328: 235–9.
+10. McDaniell R, Lee BK, Song L, Liu Z, Boyle AP, et al. (2010) Heritable individual-specific and allele-specific chromatin signatures in humans. Science 328: 235–9.
 
 11. Wu TD, Nacu S (2010) Fast and SNP-tolerant detection of complex variants and splicing in short reads. Bioinformatics (Oxford, England) 26: 873–81.
 

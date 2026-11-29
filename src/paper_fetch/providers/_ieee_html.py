@@ -428,6 +428,8 @@ def _extract_ieee_html(
     prepare_retained_object_links(article, source_url)
     asset_html = str(article)
     _clean_ieee_article(article)
+    for statement in article.select("h4.statement"):
+        statement["data-paper-fetch-heading-level"] = "4"
     _annotate_ieee_inline_media_blocks(article, source_url)
     marker_counts = _ieee_marker_counts(article)
     article_text = normalize_text(article.get_text(" ", strip=True))

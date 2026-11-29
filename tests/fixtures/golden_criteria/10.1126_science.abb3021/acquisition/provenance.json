@@ -36,6 +36,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.1126/science.abb3021",
+      "provider": "science",
+      "final_url": "https://www.science.org/doi/10.1126/science.abb3021",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:03:12.162967+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 484304,
+      "sha256": "b3bc21089834a7eb07486315a68020eae15b86f417f8334ae9e8ec6f3c9f89ba",
+      "route": "browser_html",
+      "source_url": "https://www.science.org/doi/10.1126/science.abb3021"
     }
   ]
 }

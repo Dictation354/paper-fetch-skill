@@ -332,6 +332,22 @@
         "valid": false,
         "reason": "FzErrorFormat: code=7: unknown image file format"
       }
+    },
+    {
+      "doi": "10.3389/fmars.2023.1101972",
+      "provider": "frontiers",
+      "final_url": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2023.1101972/xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/xml"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:49:49.898101+00:00",
+      "body_file": "original.xml",
+      "size": 123079,
+      "sha256": "54be5357383c7c3973289613058ebb3c2a9ac432ac65db82e5c15add0e171ac7",
+      "route": "xml",
+      "source_url": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2023.1101972/xml"
     }
   ],
   "scope": "Original response entity bytes after project HTTP decompression; no browser authentication or challenge bypass. Headers omit Set-Cookie only. Main golden extraction route unchanged.",

@@ -36,6 +36,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.1175/jhm-d-23-0228.1",
+      "provider": "ams",
+      "final_url": "https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:00:58.825961+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 1617795,
+      "sha256": "e0a8badd2d73c3f423a4ca1042fe7417dafd546c7ca0491a2b91db5ce2248030",
+      "route": "browser_html",
+      "source_url": "https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml"
     }
   ]
 }

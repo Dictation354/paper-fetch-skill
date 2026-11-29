@@ -10,9 +10,9 @@
     "code_availability": false
   },
   "counts": {
-    "sections": 22,
+    "sections": 24,
     "abstract_sections": 1,
-    "body_sections": 20,
+    "body_sections": 22,
     "figures": 0,
     "tables": 0,
     "references": 106
@@ -22,8 +22,8 @@
     "sample_id": "10.1111_gcb.16745",
     "provider": "wiley",
     "doi": "10.1111/gcb.16745",
-    "original": "tests/fixtures/golden_criteria/10.1111_gcb.16745/original.html",
-    "sha256": "528f8a1ab76079486ccf2b6c1949870758eda0d32dd7175c4c21958e247565b9",
+    "original": "tests/fixtures/golden_criteria/10.1111_gcb.16745/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "6167f00515ad9c1bb0e6e89d53ba784482bbf523f1c1b861ccadfafdc7b20193",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,12 +82,11 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "meta[name=\"citation_author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.1111_gcb.16745/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
@@ -278,6 +277,210 @@
             "LC",
             "Land cover (continuous)",
             "250 m",
+            "MODIS MOD44B Vegetation Cover Fraction v6 (Tree cover, non-tree vegetation)",
+            "VCF",
+            "Burned area",
+            "0.25",
+            "ESA CCI Fire",
+            "Burned/Burn frequency",
+            "Atmosphere",
+            "Wind speed",
+            "0.25",
+            "ERA5 Wind Speed",
+            "Wind speed",
+            "Cloud cover",
+            "0.25",
+            "ERA5 Total Cloud Cover",
+            "Cloud Cover/TCC",
+            "Surface temperature",
+            "0.25",
+            "ERA5 Skin Temperature",
+            "Temperature",
+            "Vapor-pressure deficit",
+            "0.04",
+            "Vapor-Pressure Deficit—Terra Climate",
+            "VPD"
+          ]
+        }
+      ],
+      "mathml": []
+    },
+    {
+      "sha256": "6167f00515ad9c1bb0e6e89d53ba784482bbf523f1c1b861ccadfafdc7b20193",
+      "tables": [
+        {
+          "object_index": 0,
+          "id": null,
+          "node_sha256": "c10c0419077dabdd2f891d4d4d61d03d20ed849cd119a6d77c2b3b56320357a5",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2,
+                3
+              ]
+            ],
+            [
+              1,
+              [
+                4,
+                4,
+                4,
+                4
+              ]
+            ],
+            [
+              2,
+              [
+                5,
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11,
+                12
+              ]
+            ],
+            [
+              4,
+              [
+                13,
+                14,
+                15,
+                16
+              ]
+            ],
+            [
+              5,
+              [
+                17,
+                18,
+                19,
+                20
+              ]
+            ],
+            [
+              6,
+              [
+                21,
+                22,
+                23,
+                24
+              ]
+            ],
+            [
+              7,
+              [
+                25,
+                26,
+                27,
+                28
+              ]
+            ],
+            [
+              8,
+              [
+                29,
+                30,
+                31,
+                32
+              ]
+            ],
+            [
+              9,
+              [
+                33,
+                34,
+                35,
+                36
+              ]
+            ],
+            [
+              10,
+              [
+                37,
+                37,
+                37,
+                37
+              ]
+            ],
+            [
+              11,
+              [
+                38,
+                39,
+                40,
+                41
+              ]
+            ],
+            [
+              12,
+              [
+                42,
+                43,
+                44,
+                45
+              ]
+            ],
+            [
+              13,
+              [
+                46,
+                47,
+                48,
+                49
+              ]
+            ],
+            [
+              14,
+              [
+                50,
+                51,
+                52,
+                53
+              ]
+            ]
+          ],
+          "cells": [
+            "Ecosystem state variable (EV)",
+            "Original resolution (degree)",
+            "Data set (source: Table S1)",
+            "Acronym^{a}",
+            "Land",
+            "Vegetation productivity",
+            "0.003",
+            "Copernicus Leaf Area Index v3",
+            "LAI",
+            "Aboveground biomass",
+            "0.1",
+            "(Xu et al., 2021)",
+            "Biomass",
+            "Vegetation functioning",
+            "0.1",
+            "Sequential Regression Slopes based on Copernicus NDVI and ERA5 precipitation",
+            "SeRGS",
+            "Surface reflectivity",
+            "0.008",
+            "ERA5 White Sky Albedo",
+            "Albedo",
+            "Soil water availability",
+            "0.25",
+            "Top Layer Soil Moisture ERA5 layer 1",
+            "Soil Moisture/SM",
+            "Land cover",
+            "300 m",
+            "ESA CCI Land Cover",
+            "LC",
+            "Land cover (continuous)",
+            "250 m",
             "MODIS MOD44B Vegetation Cover Fraction v6 (Tree cover, non-tree vegetation)",
             "VCF",
             "Burned area",

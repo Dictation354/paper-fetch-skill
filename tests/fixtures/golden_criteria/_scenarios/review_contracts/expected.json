@@ -2318,7 +2318,7 @@
       ],
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "4762c65db10b07266cc6c8e749a2a7b15bb3510e4c4ecf5d6fe31dad04dc0da1",
-        "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/provenance.json": "653ec41f11f1948169d565d224a84d31c3d29ae68b77241dd0d21d006953876f"
+        "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/provenance.json": "b2be1383bd09ccc9cd2b834aef4a3730672b0673c316875b68afaab922feaabe"
       }
     },
     {
@@ -3964,7 +3964,8 @@
         "inline": 164,
         "display": 0,
         "container_sha256": "9c50914ee3c9fbd913bf2e6bd429a14feef3946eaa8d082b245114ef40de9a44",
-        "baseline_sha256": "d13736661310968aff12fa8fe0459f9a990df707299ca099c68e2a169c05ca77"
+        "baseline_sha256": "d13736661310968aff12fa8fe0459f9a990df707299ca099c68e2a169c05ca77",
+        "baseline_path": "tests/fixtures/golden_criteria/10.1098_rsos.201188/derived/review-2026-10-22/extracted.md"
       }
     },
     "10.48550_arxiv.0811.2625v2": {
@@ -5754,7 +5755,8 @@
         "inline": 1123,
         "display": 129,
         "container_sha256": "27379a33e8585b7958e5ea0c3f77d27379bc4984fe1b81bb8311350f7fcb6c31",
-        "baseline_sha256": "b6e15019782700bf7711fadf89d8c329a3e376dfe06330642f1e54d3abf51cf0"
+        "baseline_sha256": "b6e15019782700bf7711fadf89d8c329a3e376dfe06330642f1e54d3abf51cf0",
+        "baseline_path": "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06556v1/derived/review-2026-10-22/extracted.md"
       }
     },
     "10.48550_arxiv.2605.06598v1": {
@@ -5838,7 +5840,8 @@
         "inline": 327,
         "display": 20,
         "container_sha256": "a8772b49fcc2607c3d1e408846c2763e1966186fd7806938cd001da0e022b504",
-        "baseline_sha256": "5743b9a57c6d08bbaeb442c04fa355caa37139dd07a3cf531a0e25bb83ccda68"
+        "baseline_sha256": "5743b9a57c6d08bbaeb442c04fa355caa37139dd07a3cf531a0e25bb83ccda68",
+        "baseline_path": "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06598v1/derived/review-2026-10-22/extracted.md"
       }
     },
     "10.48550_arxiv.2605.06659v1": {
@@ -5973,7 +5976,8 @@
         "inline": 43,
         "display": 4,
         "container_sha256": "8c5f39656a7db34b69634077a0aab66af980d8b926cf252c1a12523618ab4720",
-        "baseline_sha256": "e964533c9701ad1c86ad52b71a569a29d22f509bf34c23dfa9267ae3d70179c1"
+        "baseline_sha256": "e964533c9701ad1c86ad52b71a569a29d22f509bf34c23dfa9267ae3d70179c1",
+        "baseline_path": "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06659v1/derived/review-2026-10-22/extracted.md"
       }
     },
     "10.48550_arxiv.2605.06667v1": {
@@ -6003,7 +6007,8 @@
         "inline": 117,
         "display": 6,
         "container_sha256": "463c0d1d1e2f22e4b8dd4320f9501777c45b42d2ddb364bb4f512d91b1b97dc1",
-        "baseline_sha256": "8d046906c7ad0ac267c028066497dc3a9924e09cf276cc116523cd3d687c4e78"
+        "baseline_sha256": "8d046906c7ad0ac267c028066497dc3a9924e09cf276cc116523cd3d687c4e78",
+        "baseline_path": "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06667v1/derived/review-2026-10-22/extracted.md"
       }
     },
     "10.48550_arxiv.2606.00587v2": {
@@ -6085,7 +6090,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1007_s10584-011-0143-4/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "57d6ef8d0c33b63fde692bfc7026d923735a01566be0716b62bd45bdc9ba8d66",
-        "tests/fixtures/golden_criteria/10.1007_s10584-011-0143-4/article.html": "486136d1ea88a82bfa3a1cdf66538a68b6b75746315def3fd7d3fde981304750"
+        "tests/fixtures/golden_criteria/10.1007_s10584-011-0143-4/article.html": "486136d1ea88a82bfa3a1cdf66538a68b6b75746315def3fd7d3fde981304750",
+        "tests/fixtures/golden_criteria/10.1007_s10584-011-0143-4/acquisition/primary-refresh-2026-11-29/original.html": "741a6aca11e03eaedc7a24fd43eb43b8fc5fd8252dc3c1045a2f8f8ca2dad193"
       }
     },
     {
@@ -6096,7 +6102,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1007_s13158-025-00473-x/bilingual.html": "d0d769fb69f9b1c86343eda44d25ce82e6be9eb2425883256e25d5bc57caa37d"
+        "tests/fixtures/golden_criteria/10.1007_s13158-025-00473-x/bilingual.html": "d0d769fb69f9b1c86343eda44d25ce82e6be9eb2425883256e25d5bc57caa37d",
+        "tests/fixtures/golden_criteria/10.1007_s13158-025-00473-x/acquisition/primary-refresh-2026-11-29/original.html": "e01714bbd8b99c247b617025992c7ac9a1966b96e877f95993c29d86e3e9fcac"
       }
     },
     {
@@ -6107,7 +6114,8 @@
       "source_type": "xml",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1016_j.agrformet.2024.109975/original.xml": "c37ca8cc94f18bf076c7862107ecdff69259609604c92c32ed27506fb5383087"
+        "tests/fixtures/golden_criteria/10.1016_j.agrformet.2024.109975/original.xml": "c37ca8cc94f18bf076c7862107ecdff69259609604c92c32ed27506fb5383087",
+        "tests/fixtures/golden_criteria/10.1016_j.agrformet.2024.109975/acquisition/primary-refresh-2026-11-29/original.xml": "00ff6ae6fe3a96a9bb55a66eca792b9b23129c02167673f26a6b7056f28cd249"
       }
     },
     {
@@ -6175,7 +6183,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1016_j.envres.2018.12.059/original.pdf": "0782d827c467a80071d05a82070c1e65c5a1f093c737cd2395cb201c9528b96e",
-        "tests/fixtures/golden_criteria/10.1016_j.envres.2018.12.059/original.xml": "10a0412ae55960c749a17685417b3da6dce8cf59d75b7f830f6daeafd25d07e1"
+        "tests/fixtures/golden_criteria/10.1016_j.envres.2018.12.059/original.xml": "10a0412ae55960c749a17685417b3da6dce8cf59d75b7f830f6daeafd25d07e1",
+        "tests/fixtures/golden_criteria/10.1016_j.envres.2018.12.059/acquisition/primary-refresh-2026-11-29/original.xml": "f17d27218a557bd93944f127bb0a40bb9c13d69a90d02e6b5a10831279a95781"
       }
     },
     {
@@ -6278,7 +6287,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1021_acsomega.2c02828/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "aa9e2faa615456fb9473bf9fde1d165fd9219a9e7eed2bc240201974b7a8bd01",
-        "tests/fixtures/golden_criteria/10.1021_acsomega.2c02828/original.pdf": "8d096a3da495c114a04e3a45c6f742188e227a1dd4e58cee7c0e58b49f85575a"
+        "tests/fixtures/golden_criteria/10.1021_acsomega.2c02828/original.pdf": "8d096a3da495c114a04e3a45c6f742188e227a1dd4e58cee7c0e58b49f85575a",
+        "tests/fixtures/golden_criteria/10.1021_acsomega.2c02828/acquisition/primary-refresh-2026-11-29/original.html": "26d1b1928116c33df676931f0ac7f0bc4ea75c81224deaa711606b249924ec6d"
       }
     },
     {
@@ -6289,7 +6299,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1021_acsomega.3c06992/original.html": "0f23efbb54d6be022dc44e909a4517f8b0dd730b5a626000952bd3a1d84e1a59"
+        "tests/fixtures/golden_criteria/10.1021_acsomega.3c06992/original.html": "0f23efbb54d6be022dc44e909a4517f8b0dd730b5a626000952bd3a1d84e1a59",
+        "tests/fixtures/golden_criteria/10.1021_acsomega.3c06992/acquisition/primary-refresh-2026-11-29/original.html": "15c0009898dc705845b776afed30e105f4b1dd294eeaae43099810bb916d81a3"
       }
     },
     {
@@ -6300,7 +6311,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1021_acsomega.4c03987/original.html": "dafc009b36d7de2609f8ce100d460a6661523a3840cc77ce063a3eb382b010eb"
+        "tests/fixtures/golden_criteria/10.1021_acsomega.4c03987/original.html": "dafc009b36d7de2609f8ce100d460a6661523a3840cc77ce063a3eb382b010eb",
+        "tests/fixtures/golden_criteria/10.1021_acsomega.4c03987/acquisition/primary-refresh-2026-11-29/original.html": "00c4a9a306d5a3767fe3da8c25379df49ef11b388e984f5f30f398d561bf51e7"
       }
     },
     {
@@ -6311,7 +6323,8 @@
       "source_type": "pdf",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1021_ja00160a040/acquisition/official-reacquisition-2026-09-19/raw_sources/cc41e1251976-Hupp_1990_Solvent_control_of_orbital_mixing_and_electronic_coupling_in_ligand-bridged_mixed-valence_complexes_evidence_for_an_intervalence_hole-transfer_pathway.pdf": "cc41e1251976f00119479995b2c92ce370d08bda0d7548a9c78a9896099b3e1f"
+        "tests/fixtures/golden_criteria/10.1021_ja00160a040/acquisition/official-reacquisition-2026-09-19/raw_sources/cc41e1251976-Hupp_1990_Solvent_control_of_orbital_mixing_and_electronic_coupling_in_ligand-bridged_mixed-valence_complexes_evidence_for_an_intervalence_hole-transfer_pathway.pdf": "cc41e1251976f00119479995b2c92ce370d08bda0d7548a9c78a9896099b3e1f",
+        "tests/fixtures/golden_criteria/10.1021_ja00160a040/acquisition/primary-refresh-2026-11-29/original.pdf": "c4d5de8d5beb8243a403e86e2937dc37f15abaa371244b75bebb36d04767a72a"
       }
     },
     {
@@ -6319,10 +6332,11 @@
       "path": "tests/fixtures/golden_criteria/10.1021_jacs.6c10062/extracted.md",
       "doi": "10.1021/jacs.6c10062",
       "provider": "acs",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1021_jacs.6c10062/acquisition/subscription-2026-09-15/downloaded.pdf": "6d0fa530850b5a5a34f6458c5432e02b9eb281abe51532dba79bf0f2a8eb939b"
+        "tests/fixtures/golden_criteria/10.1021_jacs.6c10062/acquisition/subscription-2026-09-15/downloaded.pdf": "6d0fa530850b5a5a34f6458c5432e02b9eb281abe51532dba79bf0f2a8eb939b",
+        "tests/fixtures/golden_criteria/10.1021_jacs.6c10062/acquisition/primary-refresh-2026-11-29/original.html": "8a770f8cf311b156076ce94f0f68a1afb9ad0d69a9c5f4c75198cc377e9533d5"
       }
     },
     {
@@ -6333,7 +6347,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1029_2004gb002273/original.html": "904da548a8212efbc5d9c9e792fa61b1924234dd6eafc71985efd8465cebf215"
+        "tests/fixtures/golden_criteria/10.1029_2004gb002273/original.html": "904da548a8212efbc5d9c9e792fa61b1924234dd6eafc71985efd8465cebf215",
+        "tests/fixtures/golden_criteria/10.1029_2004gb002273/acquisition/primary-refresh-2026-11-29/original.html": "3dda018ad48a917aed8039674ed1e54f7a4e2bf339cf99e7a2b52c370e795ef7"
       }
     },
     {
@@ -6344,7 +6359,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1038_d41586-022-01795-9/original.html": "926ac358def1507fb781b26597f6bc597f62b936e2375c79013786e62372ec9d"
+        "tests/fixtures/golden_criteria/10.1038_d41586-022-01795-9/original.html": "926ac358def1507fb781b26597f6bc597f62b936e2375c79013786e62372ec9d",
+        "tests/fixtures/golden_criteria/10.1038_d41586-022-01795-9/acquisition/primary-refresh-2026-11-29/original.html": "a99c87f674b8cf9c54183ba783d167de9bd0e06677bf850ce07c9e7a39c4a8c3"
       }
     },
     {
@@ -6355,7 +6371,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1038_d41586-023-01829-w/original.html": "a95f4bf6fd36a6137d6c1b7aac333c158828bed75c55e5cd4ef871610964c762"
+        "tests/fixtures/golden_criteria/10.1038_d41586-023-01829-w/original.html": "a95f4bf6fd36a6137d6c1b7aac333c158828bed75c55e5cd4ef871610964c762",
+        "tests/fixtures/golden_criteria/10.1038_d41586-023-01829-w/acquisition/primary-refresh-2026-11-29/original.html": "858ea2ce2c30519ad8f14743691c26d3e1af64ed38e760fda5f64f751eab5ab8"
       }
     },
     {
@@ -6367,7 +6384,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1038_nature12915/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "bedea018d4b1100b80edf296c5a7241d3b4cf1c3140bc6072a40e0e9882da008",
-        "tests/fixtures/golden_criteria/10.1038_nature12915/original.html": "234646424374f405505527604f564d5bba6a6034d4c72cd30eb6e50f7d655102"
+        "tests/fixtures/golden_criteria/10.1038_nature12915/original.html": "234646424374f405505527604f564d5bba6a6034d4c72cd30eb6e50f7d655102",
+        "tests/fixtures/golden_criteria/10.1038_nature12915/acquisition/primary-refresh-2026-11-29/original.html": "efe07ad8894cd0b09a1c6ade98e655dfadad30f5ad15065d0a4e79b9445d2032"
       }
     },
     {
@@ -6379,7 +6397,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1038_nature13376/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "bc5f95490cb60d691bddca32de1c4eec0aa21c922016955adfcb49385666641e",
-        "tests/fixtures/golden_criteria/10.1038_nature13376/original.html": "4882f8c9d7abd7385c0723c3f4f0697beb90811de645dacb1b7fb453497e6128"
+        "tests/fixtures/golden_criteria/10.1038_nature13376/original.html": "4882f8c9d7abd7385c0723c3f4f0697beb90811de645dacb1b7fb453497e6128",
+        "tests/fixtures/golden_criteria/10.1038_nature13376/acquisition/primary-refresh-2026-11-29/original.html": "f27cba1c5bdfb0d8ba213177592d5daa10f05ce95850d44e1f26fa03b4ccc9e5"
       }
     },
     {
@@ -6387,10 +6406,11 @@
       "path": "tests/fixtures/golden_criteria/10.1038_s41419-026-09210-1/extracted.md",
       "doi": "10.1038/s41419-026-09210-1",
       "provider": "springer",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1038_s41419-026-09210-1/acquisition/official-reacquisition-2026-09-19/raw_sources/b48e5ce1ed78-Liu_et_al_2026_PTTG1-driven_self-amplifying_loop_with_SP1_and_ENO1_promotes_IRF4-mediated_myeloma_progression_and_bone_destruction.pdf": "b48e5ce1ed788857d555dcb9fdf3c9020c779b8a6a15b1cd2341d5044406a0a7"
+        "tests/fixtures/golden_criteria/10.1038_s41419-026-09210-1/acquisition/official-reacquisition-2026-09-19/raw_sources/b48e5ce1ed78-Liu_et_al_2026_PTTG1-driven_self-amplifying_loop_with_SP1_and_ENO1_promotes_IRF4-mediated_myeloma_progression_and_bone_destruction.pdf": "b48e5ce1ed788857d555dcb9fdf3c9020c779b8a6a15b1cd2341d5044406a0a7",
+        "tests/fixtures/golden_criteria/10.1038_s41419-026-09210-1/acquisition/primary-refresh-2026-11-29/original.html": "b3d0f862d69428d500e0f7f3a08305231b1dedc0767dbddc9ad4b212a20f755e"
       }
     },
     {
@@ -6401,7 +6421,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1038_s41467-018-07899-z/acquisition/requested-templates-2026-09-16/article-response.html": "41381a36d4fa210133ac74a36e8dc1e922eb449c4b400db914b55e6e46fac157"
+        "tests/fixtures/golden_criteria/10.1038_s41467-018-07899-z/acquisition/requested-templates-2026-09-16/article-response.html": "41381a36d4fa210133ac74a36e8dc1e922eb449c4b400db914b55e6e46fac157",
+        "tests/fixtures/golden_criteria/10.1038_s41467-018-07899-z/acquisition/primary-refresh-2026-11-29/original.html": "9998a9c5ff418b912325ffdc8fbb994105b6aa1156ee1d2acbe38400470fd751"
       }
     },
     {
@@ -6412,7 +6433,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1038_s41467-019-11472-7/acquisition/requested-templates-2026-09-16/article-response.html": "0c03e2c3fae7e6050801d62fbd0938e0bb47004a5b788fbff70e9611f9e7b6d5"
+        "tests/fixtures/golden_criteria/10.1038_s41467-019-11472-7/acquisition/requested-templates-2026-09-16/article-response.html": "0c03e2c3fae7e6050801d62fbd0938e0bb47004a5b788fbff70e9611f9e7b6d5",
+        "tests/fixtures/golden_criteria/10.1038_s41467-019-11472-7/acquisition/primary-refresh-2026-11-29/original.html": "2407076963aefd6cc24c562c02134df38b171779d10c65427b0573b667d4eaee"
       }
     },
     {
@@ -6424,7 +6446,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1038_s41467-022-30729-2/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "990a8021e48cb51a36e1758b72c10fa289f1e046375ba15876405272cdb21d6d",
-        "tests/fixtures/golden_criteria/10.1038_s41467-022-30729-2/original.html": "65e311b0fa8b9e6f4efa904626a27cb1e284521cdd5ea9656e6ee30b7fe9640c"
+        "tests/fixtures/golden_criteria/10.1038_s41467-022-30729-2/original.html": "65e311b0fa8b9e6f4efa904626a27cb1e284521cdd5ea9656e6ee30b7fe9640c",
+        "tests/fixtures/golden_criteria/10.1038_s41467-022-30729-2/acquisition/primary-refresh-2026-11-29/original.html": "88c920c4b6aec50b2b9e436ee053ce7d1588ecd29a51ba6c241e5489dccfd011"
       }
     },
     {
@@ -6435,7 +6458,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1038_s41467-022-32108-3/acquisition/template-gaps-2026-09-16/article-response.html": "bc58449b4832822e74e670fb1c9b358aa270c2c26fd06b81420f7435bab4842f"
+        "tests/fixtures/golden_criteria/10.1038_s41467-022-32108-3/acquisition/template-gaps-2026-09-16/article-response.html": "bc58449b4832822e74e670fb1c9b358aa270c2c26fd06b81420f7435bab4842f",
+        "tests/fixtures/golden_criteria/10.1038_s41467-022-32108-3/acquisition/primary-refresh-2026-11-29/original.html": "f221aded4dc2b2d38a6d767bd5bd2db83754f04b80ffa56875cbf4050cb192b8"
       }
     },
     {
@@ -6446,7 +6470,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1038_s41522-026-01027-2/acquisition/template-gaps-2026-09-16/article-response.html": "8e4929c8b3b6289b09d37cf51361a501cf64992e0b4e3c160bc183ccfd3294a5"
+        "tests/fixtures/golden_criteria/10.1038_s41522-026-01027-2/acquisition/template-gaps-2026-09-16/article-response.html": "8e4929c8b3b6289b09d37cf51361a501cf64992e0b4e3c160bc183ccfd3294a5",
+        "tests/fixtures/golden_criteria/10.1038_s41522-026-01027-2/acquisition/primary-refresh-2026-11-29/original.html": "d68216e78517e15f60ae28ec9b7254d4d5683dadf985437c704750739b2ebadd"
       }
     },
     {
@@ -6457,7 +6482,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1038_s41556-018-0103-6/acquisition/requested-templates-2026-09-16/article-response.html": "3e8d66da60dab6840537929abb0b2e401221fca3f94fc8480907cb6d4917587f"
+        "tests/fixtures/golden_criteria/10.1038_s41556-018-0103-6/acquisition/requested-templates-2026-09-16/article-response.html": "3e8d66da60dab6840537929abb0b2e401221fca3f94fc8480907cb6d4917587f",
+        "tests/fixtures/golden_criteria/10.1038_s41556-018-0103-6/acquisition/primary-refresh-2026-11-29/original.html": "7f1bb6f097c3785599a9e0d93d7935a9a663e0995d870d7d0a04676844bb7a93"
       }
     },
     {
@@ -6469,7 +6495,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1038_s41558-022-01584-2/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "c8fd4d407aed271cb40c25cf8d61fd62fd7854c473a49399df2ea27cf35f726e",
-        "tests/fixtures/golden_criteria/10.1038_s41558-022-01584-2/original.html": "9b9175332e3b4b374b727fa6db77d7747b59705889c9f7568d8766255b3571f1"
+        "tests/fixtures/golden_criteria/10.1038_s41558-022-01584-2/original.html": "9b9175332e3b4b374b727fa6db77d7747b59705889c9f7568d8766255b3571f1",
+        "tests/fixtures/golden_criteria/10.1038_s41558-022-01584-2/acquisition/primary-refresh-2026-11-29/original.html": "8ebcce30f6100f526e24d508656af9adae1db021a7a5bda0e6763d5e04d30102"
       }
     },
     {
@@ -6480,7 +6507,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1038_s41561-022-00912-7/original.html": "9b1c2c6dd07b2fdaf87ee2f5c9fe08110162fbae2fc273f995494bc02b8493ad"
+        "tests/fixtures/golden_criteria/10.1038_s41561-022-00912-7/original.html": "9b1c2c6dd07b2fdaf87ee2f5c9fe08110162fbae2fc273f995494bc02b8493ad",
+        "tests/fixtures/golden_criteria/10.1038_s41561-022-00912-7/acquisition/primary-refresh-2026-11-29/original.html": "01d486f2bae75e353012f5957c26182eb24d7a329976b00dc72c45d9e5b2824c"
       }
     },
     {
@@ -6492,7 +6520,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1038_s41561-022-00974-7/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "49d5d26a260175b828376eba3938f250d398553c90e9f6aa35b0cf38bd8c35e3",
-        "tests/fixtures/golden_criteria/10.1038_s41561-022-00974-7/original.html": "9b6d9076043182d3534536f94f199980d505b05a01d8b741c1598936022a4e47"
+        "tests/fixtures/golden_criteria/10.1038_s41561-022-00974-7/original.html": "9b6d9076043182d3534536f94f199980d505b05a01d8b741c1598936022a4e47",
+        "tests/fixtures/golden_criteria/10.1038_s41561-022-00974-7/acquisition/primary-refresh-2026-11-29/original.html": "212b8e5a71f32aa8901ca22a122768e1acd56e4b97d7cb31cd3f5555740bade8"
       }
     },
     {
@@ -6503,7 +6532,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1038_s41561-022-00983-6/original.html": "94e99d5bf2342a5e898de5f09b40e7a204bc4d5acfcaf96d462f9ad19fd202ee"
+        "tests/fixtures/golden_criteria/10.1038_s41561-022-00983-6/original.html": "94e99d5bf2342a5e898de5f09b40e7a204bc4d5acfcaf96d462f9ad19fd202ee",
+        "tests/fixtures/golden_criteria/10.1038_s41561-022-00983-6/acquisition/primary-refresh-2026-11-29/original.html": "51b293d1bbb725b745b10c3f54110afe0a301e0f26d0a6c9237e442ab538304f"
       }
     },
     {
@@ -6515,7 +6545,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1038_s41586-020-1941-5/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "3158a9714feb3a51f4439444b87a67bbbc426850ebd4d906e6119e173819a2ec",
-        "tests/fixtures/golden_criteria/10.1038_s41586-020-1941-5/original.html": "2adc5497bfba2733f3664c46e6bdb52264dd51430a2c0419bb037705d8d2ce2f"
+        "tests/fixtures/golden_criteria/10.1038_s41586-020-1941-5/original.html": "2adc5497bfba2733f3664c46e6bdb52264dd51430a2c0419bb037705d8d2ce2f",
+        "tests/fixtures/golden_criteria/10.1038_s41586-020-1941-5/acquisition/primary-refresh-2026-11-29/original.html": "0460bcc3e509692144a96ba6756a0cd3e00a24b1a69c30163f5fa6b6cbe8c7dd"
       }
     },
     {
@@ -6523,10 +6554,11 @@
       "path": "tests/fixtures/golden_criteria/10.1038_s41586-026-11124-z/extracted.md",
       "doi": "10.1038/s41586-026-11124-z",
       "provider": "springer",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1038_s41586-026-11124-z/acquisition/fulltext-baselines-2026-10-21/s41586-026-11124-z.pdf": "70e881a581dc9522f0122498844ead73ccf81148d71166013b2b47e80f481fdc"
+        "tests/fixtures/golden_criteria/10.1038_s41586-026-11124-z/acquisition/fulltext-baselines-2026-10-21/s41586-026-11124-z.pdf": "70e881a581dc9522f0122498844ead73ccf81148d71166013b2b47e80f481fdc",
+        "tests/fixtures/golden_criteria/10.1038_s41586-026-11124-z/acquisition/primary-refresh-2026-11-29/original.html": "d5eae7419313c216c9a2aad6b90f2c8e6a1fb7f4a1c86df9aacee950e5f85c3b"
       }
     },
     {
@@ -6538,7 +6570,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1038_s41612-021-00218-2/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "04312f83b96b60f16d8032a42a153af73d5e9c9a692402659555924b42fe5c68",
-        "tests/fixtures/golden_criteria/10.1038_s41612-021-00218-2/original.html": "f9d5be07dd9cf2c7e8532d5d76059a3b3bfef2ef2ad3a54405f4aa74d58e4608"
+        "tests/fixtures/golden_criteria/10.1038_s41612-021-00218-2/original.html": "f9d5be07dd9cf2c7e8532d5d76059a3b3bfef2ef2ad3a54405f4aa74d58e4608",
+        "tests/fixtures/golden_criteria/10.1038_s41612-021-00218-2/acquisition/primary-refresh-2026-11-29/original.html": "dcb8bd1a1ad5c823de2ff1417fe5bbc1c815d4b244fbd57b0d45547116e43130"
       }
     },
     {
@@ -6549,7 +6582,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1038_s42003-021-02908-2/acquisition/template-gaps-2026-09-16/article-response.html": "c806f8caed3d04288a77477b95f68d117181b06ecddc58cfee0a0a8e5f0df205"
+        "tests/fixtures/golden_criteria/10.1038_s42003-021-02908-2/acquisition/template-gaps-2026-09-16/article-response.html": "c806f8caed3d04288a77477b95f68d117181b06ecddc58cfee0a0a8e5f0df205",
+        "tests/fixtures/golden_criteria/10.1038_s42003-021-02908-2/acquisition/primary-refresh-2026-11-29/original.html": "b63cd7939def49998fa9d9b9c0d9d161542a3382513f54e3859b4cd49b2b0fdc"
       }
     },
     {
@@ -6561,7 +6595,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1038_s43247-024-01270-5/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "3cbce3a3010d77d586527675274a35fac1a245b953398fb2671701d094ab5279",
-        "tests/fixtures/golden_criteria/10.1038_s43247-024-01270-5/original.html": "27ed12e5b25e1912c4365afc4fac5b18c612f46f622b00edeb140fff8dc13d63"
+        "tests/fixtures/golden_criteria/10.1038_s43247-024-01270-5/original.html": "27ed12e5b25e1912c4365afc4fac5b18c612f46f622b00edeb140fff8dc13d63",
+        "tests/fixtures/golden_criteria/10.1038_s43247-024-01270-5/acquisition/primary-refresh-2026-11-29/original.html": "ec418e186a8ebc46b4e4ccbc26ef79428a139ad563c0cdfaaf1d62e5521c4a21"
       }
     },
     {
@@ -6573,7 +6608,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/original.html": "4ea374d45a3a8785be19dc6405657950ac20bb7899b9e7839103cb4382284e11",
-        "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/original.pdf": "88af497ffd773f8e4e54330e4fa656ba43b7c16ac8cd611f0df7c837f4a5316f"
+        "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/original.pdf": "88af497ffd773f8e4e54330e4fa656ba43b7c16ac8cd611f0df7c837f4a5316f",
+        "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/primary-refresh-2026-11-29/original.html": "84dc8c415c7cfc4bb1e35f819909e6eb98a3d1c83736d597636e5336e2200fbc"
       }
     },
     {
@@ -6585,7 +6621,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1038_s43247-024-01885-8/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "f680c1aafabb554b25894324670c4dff4e54b03578548efaa933cac880a73e8d",
-        "tests/fixtures/golden_criteria/10.1038_s43247-024-01885-8/original.html": "1f25b9e881d41c2536d2609b924b2f042358888760c19e68aa90d8bb238983b0"
+        "tests/fixtures/golden_criteria/10.1038_s43247-024-01885-8/original.html": "1f25b9e881d41c2536d2609b924b2f042358888760c19e68aa90d8bb238983b0",
+        "tests/fixtures/golden_criteria/10.1038_s43247-024-01885-8/acquisition/primary-refresh-2026-11-29/original.html": "ae86a14c6ae9c8d63c48dbd209f28d9f1affa4a459989d79b24f757637d4b97c"
       }
     },
     {
@@ -6597,7 +6634,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1038_s44221-022-00024-x/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "124a5c1783aaa58be4d0f64539ee11d9d1d2440ad1d0d9b656ad82078f11150f",
-        "tests/fixtures/golden_criteria/10.1038_s44221-022-00024-x/original.html": "b9c3d83fe81b4a4c870a12429418c5a030c5029d5e7451850b1b16a32689c860"
+        "tests/fixtures/golden_criteria/10.1038_s44221-022-00024-x/original.html": "b9c3d83fe81b4a4c870a12429418c5a030c5029d5e7451850b1b16a32689c860",
+        "tests/fixtures/golden_criteria/10.1038_s44221-022-00024-x/acquisition/primary-refresh-2026-11-29/original.html": "569444a4a3edada09aee0f9593ddb5287a1224e9424439814a6c1d8bf00ef558"
       }
     },
     {
@@ -6605,10 +6643,11 @@
       "path": "tests/fixtures/golden_criteria/10.1063_1.39658/extracted.md",
       "doi": "10.1063/1.39658",
       "provider": "aip",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1063_1.39658/acquisition/official-reacquisition-2026-09-19/raw_sources/a0f1266830f3-Gorenstein_1990_High_throughput_x-ray_astronomy.pdf": "a0f1266830f3e7b16cad54d5c51a61a62d48f2ad0333b03ee5e31d473af07662"
+        "tests/fixtures/golden_criteria/10.1063_1.39658/acquisition/official-reacquisition-2026-09-19/raw_sources/a0f1266830f3-Gorenstein_1990_High_throughput_x-ray_astronomy.pdf": "a0f1266830f3e7b16cad54d5c51a61a62d48f2ad0333b03ee5e31d473af07662",
+        "tests/fixtures/golden_criteria/10.1063_1.39658/acquisition/primary-refresh-2026-11-29/original.html": "52510337e341d0bab881a79b8864867751b0f34a6cc516c785ae852532eea72e"
       }
     },
     {
@@ -6620,7 +6659,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1063_5.0129134/original.html": "347adce3e8af9541799bd41dc554917f0bc50b0f2a40bc010e66364d2c87e024",
-        "tests/fixtures/golden_criteria/10.1063_5.0129134/original.pdf": "fb0c1dee502c81e71a7a1e65aede92fe5d7090497d4182b6ecbcdba0fd4f0e95"
+        "tests/fixtures/golden_criteria/10.1063_5.0129134/original.pdf": "fb0c1dee502c81e71a7a1e65aede92fe5d7090497d4182b6ecbcdba0fd4f0e95",
+        "tests/fixtures/golden_criteria/10.1063_5.0129134/acquisition/primary-refresh-2026-11-29/original.html": "98466c80aed7faba0ab698a756eb881697cdc9c3cb5d07e9b42f27edd12a93ee"
       }
     },
     {
@@ -6632,7 +6672,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1063_5.0188905/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "26a0dc1992fa401f64bb659f5f0e4dec5b9ed9223a8770688bf1375340b4fc62",
-        "tests/fixtures/golden_criteria/10.1063_5.0188905/original.html": "2ffa551bbcf8615e2aeba7e3fdc7099b4aa22a27820c89bf0c3e3fab26056cad"
+        "tests/fixtures/golden_criteria/10.1063_5.0188905/original.html": "2ffa551bbcf8615e2aeba7e3fdc7099b4aa22a27820c89bf0c3e3fab26056cad",
+        "tests/fixtures/golden_criteria/10.1063_5.0188905/acquisition/primary-refresh-2026-11-29/original.html": "1c9b31ce41a35c15ffb3418eb86d6aa76a18cab9e6300e0b07545f0b51e386cd"
       }
     },
     {
@@ -6640,10 +6681,11 @@
       "path": "tests/fixtures/golden_criteria/10.1063_5.0260731/extracted.md",
       "doi": "10.1063/5.0260731",
       "provider": "aip",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1063_5.0260731/acquisition/pdf-identity-recheck-2026-09-15-intermediate/response-008.bin": "b1e8ec685f88ff4636051c9f7b7f31a221bd2904552da5f8413dc604e3c0a0fb"
+        "tests/fixtures/golden_criteria/10.1063_5.0260731/acquisition/pdf-identity-recheck-2026-09-15-intermediate/response-008.bin": "b1e8ec685f88ff4636051c9f7b7f31a221bd2904552da5f8413dc604e3c0a0fb",
+        "tests/fixtures/golden_criteria/10.1063_5.0260731/acquisition/primary-refresh-2026-11-29/original.html": "ad953017fc3a9c56c2f1e6102178d0359d4f7889b13a63325c31a4bca94c52b4"
       }
     },
     {
@@ -6655,7 +6697,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1073_pnas.1915921117/acquisition/source-completion-2026-09-18/002-camoufox-selector-dom.html": "af6e8cb14bf5a0fc4090038c5aa817391367edc2f62fd73b32fd392179a1595d",
-        "tests/fixtures/golden_criteria/10.1073_pnas.1915921117/original.html": "9734be74f2be7ff2c5f02907635da25641c5a90a901950bc5a1e704aff8e78b3"
+        "tests/fixtures/golden_criteria/10.1073_pnas.1915921117/original.html": "9734be74f2be7ff2c5f02907635da25641c5a90a901950bc5a1e704aff8e78b3",
+        "tests/fixtures/golden_criteria/10.1073_pnas.1915921117/acquisition/primary-refresh-2026-11-29/original.html": "5af9919b747c23af260af09bdf3221d52ce2ffcfc5f8b06f16e13ab25bafb263"
       }
     },
     {
@@ -6667,7 +6710,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1073_pnas.2208095119/acquisition/source-completion-2026-09-18/002-camoufox-selector-dom.html": "6bd788142d9b47b639e4dac8bdd2996dd8f81bcb15f16d2f7618386e85d8acd8",
-        "tests/fixtures/golden_criteria/10.1073_pnas.2208095119/original.html": "de6146150657ba2f56694e6b9d1c6db5c7342be24f2a51a07d3a6f8880dd43bb"
+        "tests/fixtures/golden_criteria/10.1073_pnas.2208095119/original.html": "de6146150657ba2f56694e6b9d1c6db5c7342be24f2a51a07d3a6f8880dd43bb",
+        "tests/fixtures/golden_criteria/10.1073_pnas.2208095119/acquisition/primary-refresh-2026-11-29/original.html": "4751c41e68115ea432191d54eff0a33544d962dc6361c8aa8e795de3d1c2e177"
       }
     },
     {
@@ -6679,7 +6723,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1073_pnas.2305050120/acquisition/source-completion-2026-09-18/002-camoufox-selector-dom.html": "6f6566ff19b7d1c8757b9833e0fe03f31d7e5cb902149dc851f45a7d85a6f1b2",
-        "tests/fixtures/golden_criteria/10.1073_pnas.2305050120/original.html": "4c3933e45f0ab58d2ddba837236a0325e96157cc18aa755539c811330d59fa96"
+        "tests/fixtures/golden_criteria/10.1073_pnas.2305050120/original.html": "4c3933e45f0ab58d2ddba837236a0325e96157cc18aa755539c811330d59fa96",
+        "tests/fixtures/golden_criteria/10.1073_pnas.2305050120/acquisition/primary-refresh-2026-11-29/original.html": "83e077b90feb07df669244c91b3e0267f1af03e47e8d0cf08577f1878a825b72"
       }
     },
     {
@@ -6691,7 +6736,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1073_pnas.2309123120/acquisition/source-completion-2026-09-18/003-camoufox-selector-dom.html": "1d9e66f270036a77fab84209cd9bf5d5da3f7a70a5e62fd7af61f1da9b972a3f",
-        "tests/fixtures/golden_criteria/10.1073_pnas.2309123120/original.html": "10874801adfa85ac0691251f8e864f826a9849444e1bada7b5471fcee744ec2a"
+        "tests/fixtures/golden_criteria/10.1073_pnas.2309123120/original.html": "10874801adfa85ac0691251f8e864f826a9849444e1bada7b5471fcee744ec2a",
+        "tests/fixtures/golden_criteria/10.1073_pnas.2309123120/acquisition/primary-refresh-2026-11-29/original.html": "aa76255d49fac1e90b607f1412d9498d1d1700f913f1c0a499a35c65b5b0a4d9"
       }
     },
     {
@@ -6703,7 +6749,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1073_pnas.2310157121/acquisition/source-completion-2026-09-18/002-camoufox-selector-dom.html": "57680d9b1f3e979c3fdfa59915c772bcf4003450ef599ea9363c7c7a9ebb6e2c",
-        "tests/fixtures/golden_criteria/10.1073_pnas.2310157121/original.html": "22a57f28e4bb8bbc5538b657bff62e83384595938ba633b4ed4f8229eb42a51f"
+        "tests/fixtures/golden_criteria/10.1073_pnas.2310157121/original.html": "22a57f28e4bb8bbc5538b657bff62e83384595938ba633b4ed4f8229eb42a51f",
+        "tests/fixtures/golden_criteria/10.1073_pnas.2310157121/acquisition/primary-refresh-2026-11-29/original.html": "354bf2d9be34da97cf8accc14604ee523fa43cb9afcae305951f5924c047382b"
       }
     },
     {
@@ -6715,7 +6762,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1073_pnas.2314265121/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "a2709877d3c2ae0cd81d895c314202d8b668567155c09762d445a9eb7c51a9f6",
-        "tests/fixtures/golden_criteria/10.1073_pnas.2314265121/original.html": "45d1a8123125f18a927838cf2588b1c1f19384a485ea3e718f720fae8f4bd970"
+        "tests/fixtures/golden_criteria/10.1073_pnas.2314265121/original.html": "45d1a8123125f18a927838cf2588b1c1f19384a485ea3e718f720fae8f4bd970",
+        "tests/fixtures/golden_criteria/10.1073_pnas.2314265121/acquisition/primary-refresh-2026-11-29/original.html": "228c5bebb8fafb38cd367caa7d12c9cf1b5b60e952d1267f4d74a3cdf0eca585"
       }
     },
     {
@@ -6726,7 +6774,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1073_pnas.2317456120/original.html": "854661e94e31ef6b40086862bbc9ecdd3a58477fe50c9db9fae82f8421dc8dbf"
+        "tests/fixtures/golden_criteria/10.1073_pnas.2317456120/original.html": "854661e94e31ef6b40086862bbc9ecdd3a58477fe50c9db9fae82f8421dc8dbf",
+        "tests/fixtures/golden_criteria/10.1073_pnas.2317456120/acquisition/primary-refresh-2026-11-29/original.html": "703d92c160c7b0109dc291290d8fd17a78ca88b1fe836bccb75f728feb6eafee"
       }
     },
     {
@@ -6738,7 +6787,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1073_pnas.2322622121/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "48020b615979f90521dc6f15dfa563a937c6d9c6ba105a5a9b465ab34dad3d34",
-        "tests/fixtures/golden_criteria/10.1073_pnas.2322622121/original.html": "ec2082eb5210f8fb2ce0ea721bc7655d7cb99f967b4a372654602a1ef8e527f4"
+        "tests/fixtures/golden_criteria/10.1073_pnas.2322622121/original.html": "ec2082eb5210f8fb2ce0ea721bc7655d7cb99f967b4a372654602a1ef8e527f4",
+        "tests/fixtures/golden_criteria/10.1073_pnas.2322622121/acquisition/primary-refresh-2026-11-29/original.html": "0ea8b557d384078ecd62f31b27841f24d5c70a8792f8665e48b7126e1e247730"
       }
     },
     {
@@ -6750,7 +6800,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1073_pnas.2402656121/acquisition/source-completion-2026-09-18/002-camoufox-selector-dom.html": "ae959b33e9069643a1b34f44a6a37440a0d711c861d71d8e3eb878b5c350c919",
-        "tests/fixtures/golden_criteria/10.1073_pnas.2402656121/original.html": "2c64fa403ff7ed64583bbaa388a8f763ae97f8e89c995faa3c33beb9a1661cca"
+        "tests/fixtures/golden_criteria/10.1073_pnas.2402656121/original.html": "2c64fa403ff7ed64583bbaa388a8f763ae97f8e89c995faa3c33beb9a1661cca",
+        "tests/fixtures/golden_criteria/10.1073_pnas.2402656121/acquisition/primary-refresh-2026-11-29/original.html": "9e1cb702caef89f6f076825b551778bbddd320294a01b64692aec98a3dd5ba0a"
       }
     },
     {
@@ -6762,7 +6813,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1073_pnas.2406303121/original.html": "ec485f2e53f05724c1a3a6f199a4c0c75bc5a609c1bd0ec5164204315bb00302",
-        "tests/fixtures/golden_criteria/10.1073_pnas.2406303121/original.pdf": "eaba939fa2f0954e01a57136a6255a3371948042b68ca0d9c2a10da2c97c4e5e"
+        "tests/fixtures/golden_criteria/10.1073_pnas.2406303121/original.pdf": "eaba939fa2f0954e01a57136a6255a3371948042b68ca0d9c2a10da2c97c4e5e",
+        "tests/fixtures/golden_criteria/10.1073_pnas.2406303121/acquisition/primary-refresh-2026-11-29/original.html": "6f3d4206b7e031d2fc53849efb368e53361fd83ff1f0a17e5bf99bdbee58120b"
       }
     },
     {
@@ -6774,7 +6826,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1073_pnas.2410294121/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "353e3e8c373ea65f9e0017cafc95984b7bd06a8a9d72020b00f8b95ac4516304",
-        "tests/fixtures/golden_criteria/10.1073_pnas.2410294121/original.html": "26950211eef14388f04f39ac7e4f81dfb7fc8f5b1ae9add4e78ed20a3d73e96a"
+        "tests/fixtures/golden_criteria/10.1073_pnas.2410294121/original.html": "26950211eef14388f04f39ac7e4f81dfb7fc8f5b1ae9add4e78ed20a3d73e96a",
+        "tests/fixtures/golden_criteria/10.1073_pnas.2410294121/acquisition/primary-refresh-2026-11-29/original.html": "66ea0bc72ad5465bff3b8ce2e2db62e9e765d514e73fc3052305c8c12f08b5ca"
       }
     },
     {
@@ -6782,10 +6835,11 @@
       "path": "tests/fixtures/golden_criteria/10.1073_pnas.2509692123/extracted.md",
       "doi": "10.1073/pnas.2509692123",
       "provider": "pnas",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1073_pnas.2509692123/acquisition/subscription-2026-09-15/downloaded.pdf": "28a16303f56fa055fa03ab62d78047f7cdc0934858ee452aad68605c321d6d47"
+        "tests/fixtures/golden_criteria/10.1073_pnas.2509692123/acquisition/subscription-2026-09-15/downloaded.pdf": "28a16303f56fa055fa03ab62d78047f7cdc0934858ee452aad68605c321d6d47",
+        "tests/fixtures/golden_criteria/10.1073_pnas.2509692123/acquisition/primary-refresh-2026-11-29/original.html": "3084ca3855163a62b8bc772498542f7f1ecb9050d1820725fd5e96c95a880aca"
       }
     },
     {
@@ -6793,10 +6847,11 @@
       "path": "tests/fixtures/golden_criteria/10.1073_pnas.2607267123/extracted.md",
       "doi": "10.1073/pnas.2607267123",
       "provider": "pnas",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1073_pnas.2607267123/acquisition/official-reacquisition-2026-09-19/raw_sources/1d6eacec9635-Liu_et_al_2026_Reconfigurable_hydrogel_interfaces_for_soft_brain_electrodes.pdf": "1d6eacec96351d38322c7c27170f500efaa5880959b0621354b2e3d100ea87a4"
+        "tests/fixtures/golden_criteria/10.1073_pnas.2607267123/acquisition/official-reacquisition-2026-09-19/raw_sources/1d6eacec9635-Liu_et_al_2026_Reconfigurable_hydrogel_interfaces_for_soft_brain_electrodes.pdf": "1d6eacec96351d38322c7c27170f500efaa5880959b0621354b2e3d100ea87a4",
+        "tests/fixtures/golden_criteria/10.1073_pnas.2607267123/acquisition/primary-refresh-2026-11-29/original.html": "e47a6555df783b295c9ed763cf7a2a37882ebb7d581e9113a1d8ac1d21d4dd60"
       }
     },
     {
@@ -6807,7 +6862,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1080_01431161.2025.2516689/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "9ff46089e28dff180e60063e5ca7b4709fcb3d20a9e0866c7a0071e7f1e76bca"
+        "tests/fixtures/golden_criteria/10.1080_01431161.2025.2516689/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "9ff46089e28dff180e60063e5ca7b4709fcb3d20a9e0866c7a0071e7f1e76bca",
+        "tests/fixtures/golden_criteria/10.1080_01431161.2025.2516689/acquisition/primary-refresh-2026-11-29/original.html": "c6a9ef641b63f365439dfe0bedbae836d8b52197c4b406d6edde7d1dbfd4bc59"
       }
     },
     {
@@ -6819,7 +6875,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1080_08839514.2024.2375110/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "91b0a5c5bf896ab6ce93d53a9947d484df85482fa46f3c2611885e78f209d9dc",
-        "tests/fixtures/golden_criteria/10.1080_08839514.2024.2375110/original.html": "6c484caa7a8bbdebdb1230396c340c1215fe66edb1f4634ee42072b21e398801"
+        "tests/fixtures/golden_criteria/10.1080_08839514.2024.2375110/original.html": "6c484caa7a8bbdebdb1230396c340c1215fe66edb1f4634ee42072b21e398801",
+        "tests/fixtures/golden_criteria/10.1080_08839514.2024.2375110/acquisition/primary-refresh-2026-11-29/original.html": "cab05c4d17a0e0f36bba30832b776cf00a57796f1d7b477955f74fab69855139"
       }
     },
     {
@@ -6831,7 +6888,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1080_10942912.2019.1597882/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "ddca0dda79ea9e7ad3365bc65b6e8cfbf37f5224a01cc8e76652d3f6946c53fe",
-        "tests/fixtures/golden_criteria/10.1080_10942912.2019.1597882/original.html": "2ed800df40eaf89b7344b1472ff132ea76b1db3e1d211e2a0cc9d0f4e756ea49"
+        "tests/fixtures/golden_criteria/10.1080_10942912.2019.1597882/original.html": "2ed800df40eaf89b7344b1472ff132ea76b1db3e1d211e2a0cc9d0f4e756ea49",
+        "tests/fixtures/golden_criteria/10.1080_10942912.2019.1597882/acquisition/primary-refresh-2026-11-29/original.html": "8092dab347c47525fac47ab8147827d5ee59454ae9a3897a8f2f9080955c9fd4"
       }
     },
     {
@@ -6843,7 +6901,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/original.html": "94d3d5902be4edc8071d9bf9755a77fb86a04bef5251cc36c4ca78d6b9855a10",
-        "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/original.pdf": "01fcb1a6bb2de441027dcecd09812116ec3016cf216fdfa91335b16e64e9690b"
+        "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/original.pdf": "01fcb1a6bb2de441027dcecd09812116ec3016cf216fdfa91335b16e64e9690b",
+        "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/primary-refresh-2026-11-29/original.html": "e3e642e3a0475d68ac3583900b0e66506ce83a88c8cfbf9b5719b6da5d9b7314"
       }
     },
     {
@@ -6856,7 +6915,8 @@
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1080_17538947.2022.2137254/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "7a5baeb04664bae6e7e719e5fb7afb96b1111c47ba2d05fc204d2c22e04b8813",
         "tests/fixtures/golden_criteria/10.1080_17538947.2022.2137254/original.html": "a55f8af5a905d806bbb34e6b7a6fb29c7132ac70b19acb819c84ed9509b0addd",
-        "tests/fixtures/golden_criteria/10.1080_17538947.2022.2137254/original.pdf": "0fd2a779dbb1833742ca08826b46cd0eac4aa19fd3ab963526d8269650b7c849"
+        "tests/fixtures/golden_criteria/10.1080_17538947.2022.2137254/original.pdf": "0fd2a779dbb1833742ca08826b46cd0eac4aa19fd3ab963526d8269650b7c849",
+        "tests/fixtures/golden_criteria/10.1080_17538947.2022.2137254/acquisition/primary-refresh-2026-11-29/original.html": "a2c6486e43df967441515a559084e92c2b4f871b97db77ba2a76e7b3d7e089a7"
       }
     },
     {
@@ -6867,7 +6927,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1080_19455224.2025.2547671/original.html": "f54d913afe1e60a8f2a8fa4ff2bb1b820379648849e56fe66dd68b55d662c961"
+        "tests/fixtures/golden_criteria/10.1080_19455224.2025.2547671/original.html": "f54d913afe1e60a8f2a8fa4ff2bb1b820379648849e56fe66dd68b55d662c961",
+        "tests/fixtures/golden_criteria/10.1080_19455224.2025.2547671/acquisition/primary-refresh-2026-11-29/original.html": "d4a620ce8c5d12da37e9209ab82772fea5b9cbb0f12dfb1d11ac5cd3fa0edd98"
       }
     },
     {
@@ -6878,7 +6939,8 @@
       "source_type": "pdf",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1088_0034-4885_53_3_002/acquisition/official-reacquisition-2026-09-19/raw_sources/1866e0df8119-Chevalier_et_al_1990_The_structure_of_micelles_and_microemulsions.pdf": "1866e0df81193cbc5d987e3d4e9c5a42946af6e01cffe25e9df460e0e391b9d9"
+        "tests/fixtures/golden_criteria/10.1088_0034-4885_53_3_002/acquisition/official-reacquisition-2026-09-19/raw_sources/1866e0df8119-Chevalier_et_al_1990_The_structure_of_micelles_and_microemulsions.pdf": "1866e0df81193cbc5d987e3d4e9c5a42946af6e01cffe25e9df460e0e391b9d9",
+        "tests/fixtures/golden_criteria/10.1088_0034-4885_53_3_002/acquisition/primary-refresh-2026-11-29/original.pdf": "a866436f8224bdaf2aa75c954fe61e052322218aa5ac11e863a4bec4c3f4ac08"
       }
     },
     {
@@ -6889,7 +6951,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1088_1681-7575_ae1dfc/acquisition/fulltext-baselines-2026-10-21/service-001-browser_rendered_dom.html": "a6bd36d56eb8a47f8a220cef9729015de1ee5628d7bbf5daa0aeb3843910f922"
+        "tests/fixtures/golden_criteria/10.1088_1681-7575_ae1dfc/acquisition/fulltext-baselines-2026-10-21/service-001-browser_rendered_dom.html": "a6bd36d56eb8a47f8a220cef9729015de1ee5628d7bbf5daa0aeb3843910f922",
+        "tests/fixtures/golden_criteria/10.1088_1681-7575_ae1dfc/acquisition/primary-refresh-2026-11-29/original.html": "57ad9e44eacd070730b1cd0fdfba508522e062ecffd5b1f8758d9cae78b436b1"
       }
     },
     {
@@ -6897,11 +6960,12 @@
       "path": "tests/fixtures/golden_criteria/10.1088_1748-9326_aa9f73/extracted.md",
       "doi": "10.1088/1748-9326/aa9f73",
       "provider": "iop",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1088_1748-9326_aa9f73/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "09f7d5eebc158b9cb2e99749ca01dfa0bca4c7b528dab98a28d26463add11e16",
-        "tests/fixtures/golden_criteria/10.1088_1748-9326_aa9f73/original.pdf": "bbb52c0743e6ee55cb6c04f42e3d28a84c72a642d82e8d3f40c1408fef3339c2"
+        "tests/fixtures/golden_criteria/10.1088_1748-9326_aa9f73/original.pdf": "bbb52c0743e6ee55cb6c04f42e3d28a84c72a642d82e8d3f40c1408fef3339c2",
+        "tests/fixtures/golden_criteria/10.1088_1748-9326_aa9f73/acquisition/primary-refresh-2026-11-29/original.html": "158fd2149598dc161349a31a6a3cf5808d81c0f803b7512648c5e839918f949b"
       }
     },
     {
@@ -6912,7 +6976,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/original.html": "e638a78a7fd2471ea3a6124f7dd1d25c3f8b5263390dad64a7a5d125171f1d60"
+        "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/original.html": "e638a78a7fd2471ea3a6124f7dd1d25c3f8b5263390dad64a7a5d125171f1d60",
+        "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/acquisition/primary-refresh-2026-11-29/original.html": "e47678491c7ce61053557770284b9b99bbce90e86e45a2f3150598bde9f1cd55"
       }
     },
     {
@@ -6923,7 +6988,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1088_2058-9565_ac3460/original.html": "b4d33737095af6dde7748f723f48c6d4030b421ac2f0c4ab4978d84ecb6b9597"
+        "tests/fixtures/golden_criteria/10.1088_2058-9565_ac3460/original.html": "b4d33737095af6dde7748f723f48c6d4030b421ac2f0c4ab4978d84ecb6b9597",
+        "tests/fixtures/golden_criteria/10.1088_2058-9565_ac3460/acquisition/primary-refresh-2026-11-29/original.html": "cfb8dd5624e0f95478b96ec75018742ab57b77fcfdddad359d45172266971ee6"
       }
     },
     {
@@ -6934,7 +7000,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1093_beheco_arag047/original.html": "ac7bc28333f7fcafbdd3fe1644592ed92e389d6c9c141354a084cbe97c7dca99"
+        "tests/fixtures/golden_criteria/10.1093_beheco_arag047/original.html": "ac7bc28333f7fcafbdd3fe1644592ed92e389d6c9c141354a084cbe97c7dca99",
+        "tests/fixtures/golden_criteria/10.1093_beheco_arag047/acquisition/primary-refresh-2026-11-29/original.html": "d61ac4f58be9a2dbb74d2620a270c9fcccdbcf049ee2159793a575520522d140"
       }
     },
     {
@@ -6942,11 +7009,12 @@
       "path": "tests/fixtures/golden_criteria/10.1093_bioinformatics_btaa153/extracted.md",
       "doi": "10.1093/bioinformatics/btaa153",
       "provider": "oxfordacademic",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1093_bioinformatics_btaa153/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "46be9b9ab7d81b201a9f2edc1d4d43f6ddf4cb01a05ec794779024d67e4e4bb3",
-        "tests/fixtures/golden_criteria/10.1093_bioinformatics_btaa153/original.pdf": "e4a4743e6f624b205f42066947918d0d69122f0b6ffe6725a395b7f6cf2c6c6c"
+        "tests/fixtures/golden_criteria/10.1093_bioinformatics_btaa153/original.pdf": "e4a4743e6f624b205f42066947918d0d69122f0b6ffe6725a395b7f6cf2c6c6c",
+        "tests/fixtures/golden_criteria/10.1093_bioinformatics_btaa153/acquisition/primary-refresh-2026-11-29/original.html": "ca0597bd6e8ccad6d9eb5786a84a8e7c7dba86fcc48230f38d2ba796fa1f6409"
       }
     },
     {
@@ -6957,7 +7025,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1093_bioinformatics_btaa161/original.html": "14656bc425d6b8c78bc6a150dc53ce8936961217b09f4916db0688d2b89094ad"
+        "tests/fixtures/golden_criteria/10.1093_bioinformatics_btaa161/original.html": "14656bc425d6b8c78bc6a150dc53ce8936961217b09f4916db0688d2b89094ad",
+        "tests/fixtures/golden_criteria/10.1093_bioinformatics_btaa161/acquisition/primary-refresh-2026-11-29/original.html": "8e017df811549f44925b0e59fa51acba991b27a07961527195a1a9e3280b9fad"
       }
     },
     {
@@ -6968,7 +7037,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1093_bioinformatics_btaa823/original.html": "ed106201f6c3a9674f3d19c69003aba6ea8c949da4c4208753dd7b99a7112b82"
+        "tests/fixtures/golden_criteria/10.1093_bioinformatics_btaa823/original.html": "ed106201f6c3a9674f3d19c69003aba6ea8c949da4c4208753dd7b99a7112b82",
+        "tests/fixtures/golden_criteria/10.1093_bioinformatics_btaa823/acquisition/primary-refresh-2026-11-29/original.html": "f05e87eeac4250ee44a67c358cfa095cb4641c9471ff268128977baf24fbbef3"
       }
     },
     {
@@ -6990,7 +7060,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1093_molehr_gaaf013/original.html": "74656fc6bf54a4701b0f1771f31f22f9b8ec76975036aada3c0b784b995e1937"
+        "tests/fixtures/golden_criteria/10.1093_molehr_gaaf013/original.html": "74656fc6bf54a4701b0f1771f31f22f9b8ec76975036aada3c0b784b995e1937",
+        "tests/fixtures/golden_criteria/10.1093_molehr_gaaf013/acquisition/primary-refresh-2026-11-29/original.html": "9d1aedb5e4bfa93f3a855afe2e3552c1fce70a1e7c5fb8ac5664feb2a9a8bd84"
       }
     },
     {
@@ -7001,7 +7072,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1093_pq_pqaf022/acquisition/subscription-2026-09-15/response-001.bin": "5bafbc71ed4ffeb0d6afc0daecc026d896f334168239ceecb011290ff01e9c7e"
+        "tests/fixtures/golden_criteria/10.1093_pq_pqaf022/acquisition/subscription-2026-09-15/response-001.bin": "5bafbc71ed4ffeb0d6afc0daecc026d896f334168239ceecb011290ff01e9c7e",
+        "tests/fixtures/golden_criteria/10.1093_pq_pqaf022/acquisition/primary-refresh-2026-11-29/original.html": "227cce5d349fbde2c51f87c6d8d728480ad5550e049e2f6d029e86d0a67288be"
       }
     },
     {
@@ -7012,7 +7084,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1098_rsif.2019.0334/original.html": "448dff47967c8e5db4e1a93c5a459ce1dccde367498342fb43da73c69d05dd94"
+        "tests/fixtures/golden_criteria/10.1098_rsif.2019.0334/original.html": "448dff47967c8e5db4e1a93c5a459ce1dccde367498342fb43da73c69d05dd94",
+        "tests/fixtures/golden_criteria/10.1098_rsif.2019.0334/acquisition/primary-refresh-2026-11-29/original.html": "ec4657964221fb8e75971e5fa44c04d2befe5d5b9cb019c028a758a6ee346a84"
       }
     },
     {
@@ -7023,7 +7096,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1098_rsos.150470/original.html": "89477cf52efa956b2d860480de681b19eb4b0aec979585c351686996093ccb3d"
+        "tests/fixtures/golden_criteria/10.1098_rsos.150470/original.html": "89477cf52efa956b2d860480de681b19eb4b0aec979585c351686996093ccb3d",
+        "tests/fixtures/golden_criteria/10.1098_rsos.150470/acquisition/primary-refresh-2026-11-29/original.html": "85cc665d494745b6ab1875b9971b2cc5383971f473d7b41a18f7275b7a64e52c"
       }
     },
     {
@@ -7035,7 +7109,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1098_rsos.201188/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "345695bb432d64d4a8862f7064b225ced903a07f3ce94d8aa43a638c38dcc8ca",
-        "tests/fixtures/golden_criteria/10.1098_rsos.201188/original.html": "f5bfe60ebe503ec7e4a931e11aea8620d5cd6e5241f48fd550628655a03313a8"
+        "tests/fixtures/golden_criteria/10.1098_rsos.201188/original.html": "f5bfe60ebe503ec7e4a931e11aea8620d5cd6e5241f48fd550628655a03313a8",
+        "tests/fixtures/golden_criteria/10.1098_rsos.201188/acquisition/primary-refresh-2026-11-29/original.html": "4f6e1b439d111577e2090f81e69b059c44a6aa28801bc62ca9935649cbf7d288"
       }
     },
     {
@@ -7047,7 +7122,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1098_rsos.201200/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "d3836e3ce231fbca869e39dc3e7a7d94bade99767d847aca995fbb5a4c74478a",
-        "tests/fixtures/golden_criteria/10.1098_rsos.201200/original.html": "1be274bda89058f3ad8a800662c071426ed421ecffa802b18995bd90661ff642"
+        "tests/fixtures/golden_criteria/10.1098_rsos.201200/original.html": "1be274bda89058f3ad8a800662c071426ed421ecffa802b18995bd90661ff642",
+        "tests/fixtures/golden_criteria/10.1098_rsos.201200/acquisition/primary-refresh-2026-11-29/original.html": "6d704d44f43496fc8640f2b35335306dd06092e3854020d10b1aede46dd25e8b"
       }
     },
     {
@@ -7058,7 +7134,8 @@
       "source_type": "pdf",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1098_rspa.1984.0023/acquisition/official-reacquisition-2026-09-19/raw_sources/4cbf879baad9-Berry_1984_Quantal_phase_factors_accompanying_adiabatic_changes.pdf": "4cbf879baad9a367ca6ef2f00bf47f6450163660488f0052bfb44570197e5c26"
+        "tests/fixtures/golden_criteria/10.1098_rspa.1984.0023/acquisition/official-reacquisition-2026-09-19/raw_sources/4cbf879baad9-Berry_1984_Quantal_phase_factors_accompanying_adiabatic_changes.pdf": "4cbf879baad9a367ca6ef2f00bf47f6450163660488f0052bfb44570197e5c26",
+        "tests/fixtures/golden_criteria/10.1098_rspa.1984.0023/acquisition/primary-refresh-2026-11-29/original.pdf": "d17f0cbc786d2ff811304ede597a62eb5915ebbdd0ea367e8d54ffd54e764b16"
       }
     },
     {
@@ -7069,7 +7146,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1098_rspb.2020.0097/original.html": "18d6ffdd0d75657816a1d7741297664bcb1f6167d1e10abae9473b5ecc73aded"
+        "tests/fixtures/golden_criteria/10.1098_rspb.2020.0097/original.html": "18d6ffdd0d75657816a1d7741297664bcb1f6167d1e10abae9473b5ecc73aded",
+        "tests/fixtures/golden_criteria/10.1098_rspb.2020.0097/acquisition/primary-refresh-2026-11-29/original.html": "dc84dff262f71df3251371294653bf292919209ba852af170e581dd6d1355c4b"
       }
     },
     {
@@ -7080,7 +7158,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1098_rsta.2019.0558/original.html": "fcc7a408b9d6e7950e3fceffe1f789e0cf61b848594b42c606a93c360f736160"
+        "tests/fixtures/golden_criteria/10.1098_rsta.2019.0558/original.html": "fcc7a408b9d6e7950e3fceffe1f789e0cf61b848594b42c606a93c360f736160",
+        "tests/fixtures/golden_criteria/10.1098_rsta.2019.0558/acquisition/primary-refresh-2026-11-29/original.html": "216f691e48bd3e931530e21a24491823a05dcb0f83c7be8848195c290c4b8d3d"
       }
     },
     {
@@ -7088,11 +7167,12 @@
       "path": "tests/fixtures/golden_criteria/10.1098_rsta.2020.0108/extracted.md",
       "doi": "10.1098/rsta.2020.0108",
       "provider": "royalsocietypublishing",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1098_rsta.2020.0108/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "6a0cd2ad1d9443d6cdcf5093fb27c316ce4b08959d4ef79dc168009c359eec79",
-        "tests/fixtures/golden_criteria/10.1098_rsta.2020.0108/original.pdf": "90df7e7a9669fc9a3987b16f0844f651a3fbe0a8d890678e6e13f2804abf2505"
+        "tests/fixtures/golden_criteria/10.1098_rsta.2020.0108/original.pdf": "90df7e7a9669fc9a3987b16f0844f651a3fbe0a8d890678e6e13f2804abf2505",
+        "tests/fixtures/golden_criteria/10.1098_rsta.2020.0108/acquisition/primary-refresh-2026-11-29/original.html": "c69d97aae168a34187ad95b10328e23d4b64725cf3d121a1b1001e294941ed85"
       }
     },
     {
@@ -7224,7 +7304,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1111_cas.16395/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "a77a2868f8ce12b09e3051c85b8863972260505fdc9637eee619b7332b6d5bd8",
-        "tests/fixtures/golden_criteria/10.1111_cas.16395/original.html": "05518cee5ea1e17415baa26637de4ebedcb8042abea601fe1d315e95fb0ea2b3"
+        "tests/fixtures/golden_criteria/10.1111_cas.16395/original.html": "05518cee5ea1e17415baa26637de4ebedcb8042abea601fe1d315e95fb0ea2b3",
+        "tests/fixtures/golden_criteria/10.1111_cas.16395/acquisition/primary-refresh-2026-11-29/original.html": "eb5d2e7e05aea4e08ec821c74b08ee146f6afe63a861941f5dba825eb6b43943"
       }
     },
     {
@@ -7236,7 +7317,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1111_gcb.15322/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "785d6c75eb72adcc3a2473abd12f2fe60025fa7ec283c108af14b4d06abbaf5e",
-        "tests/fixtures/golden_criteria/10.1111_gcb.15322/original.html": "e7f1705df1f4c247b1fc8e7ed50bcb6d5702b665b57f4916b87d43c7038271a3"
+        "tests/fixtures/golden_criteria/10.1111_gcb.15322/original.html": "e7f1705df1f4c247b1fc8e7ed50bcb6d5702b665b57f4916b87d43c7038271a3",
+        "tests/fixtures/golden_criteria/10.1111_gcb.15322/acquisition/primary-refresh-2026-11-29/original.html": "a02e54b5030ebac7e8d20e6791d3530af62a7125b59cfbd379cc3581b21a0db1"
       }
     },
     {
@@ -7248,7 +7330,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1111_gcb.16011/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "a871448d850dc29f6b201d026258e8ec58a743858f09e8f678db6e0b53b1a595",
-        "tests/fixtures/golden_criteria/10.1111_gcb.16011/original.html": "3dd8363e66fdb26555b3212219a6ed10008a972d78b50376b8bd63748bcca56b"
+        "tests/fixtures/golden_criteria/10.1111_gcb.16011/original.html": "3dd8363e66fdb26555b3212219a6ed10008a972d78b50376b8bd63748bcca56b",
+        "tests/fixtures/golden_criteria/10.1111_gcb.16011/acquisition/primary-refresh-2026-11-29/original.html": "53aaae4e3810ff79d741c11292f4c46b0410310d0bfcc5a08538d2adf26a3940"
       }
     },
     {
@@ -7259,7 +7342,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1111_gcb.16386/original.html": "0a04f9cc3e5065a9e5703c5674bd356dfaaf1ef944f802184dc615ee38be8cb4"
+        "tests/fixtures/golden_criteria/10.1111_gcb.16386/original.html": "0a04f9cc3e5065a9e5703c5674bd356dfaaf1ef944f802184dc615ee38be8cb4",
+        "tests/fixtures/golden_criteria/10.1111_gcb.16386/acquisition/primary-refresh-2026-11-29/original.html": "f35f5b5c9a391ae9569a5dbe3d17e25a65cb9d1b0d523ec8c624d1e93e5c6297"
       }
     },
     {
@@ -7271,7 +7355,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1111_gcb.16414/original.html": "60a9ed1f385dc55acd0e9cc9dd6298627dfc7a64b07c7261ce4df1b73a1a5215",
-        "tests/fixtures/golden_criteria/10.1111_gcb.16414/original.pdf": "5eae2cd7d65cb998994be38827cd5dcc2b6805d7a04c61913776c8bbe3e8896d"
+        "tests/fixtures/golden_criteria/10.1111_gcb.16414/original.pdf": "5eae2cd7d65cb998994be38827cd5dcc2b6805d7a04c61913776c8bbe3e8896d",
+        "tests/fixtures/golden_criteria/10.1111_gcb.16414/acquisition/primary-refresh-2026-11-29/original.html": "856e8b28f584440ac80151d8549c54de27582f6db1c14fdac97ae1a5782fd00d"
       }
     },
     {
@@ -7283,7 +7368,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1111_gcb.16455/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "b22526bf439b336498b88c691ac18580e923985a3fe9dd5c2c32004dab85cc2b",
-        "tests/fixtures/golden_criteria/10.1111_gcb.16455/original.html": "3ac824463d5a2aedad3968c78c407ae9221805302ca4e5ac164704ac7331458b"
+        "tests/fixtures/golden_criteria/10.1111_gcb.16455/original.html": "3ac824463d5a2aedad3968c78c407ae9221805302ca4e5ac164704ac7331458b",
+        "tests/fixtures/golden_criteria/10.1111_gcb.16455/acquisition/primary-refresh-2026-11-29/original.html": "678d1ee90b0a91b867dda98332ddfa1ed6df15f519ea16ff64e7e8315f24fd24"
       }
     },
     {
@@ -7295,7 +7381,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1111_gcb.16561/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "ad45ae43672521578c6f2084d6b82e804932d2b93b228f8fbe408314b4ab1da6",
-        "tests/fixtures/golden_criteria/10.1111_gcb.16561/original.html": "838d60f958878ebed5dca1d4263d5fca52d3981c2e7203009165b90378199ece"
+        "tests/fixtures/golden_criteria/10.1111_gcb.16561/original.html": "838d60f958878ebed5dca1d4263d5fca52d3981c2e7203009165b90378199ece",
+        "tests/fixtures/golden_criteria/10.1111_gcb.16561/acquisition/primary-refresh-2026-11-29/original.html": "e02816c97b3f08fa101ae8a9efbe686aa1ac53cddcb630174dd2d0d35148e2f5"
       }
     },
     {
@@ -7307,7 +7394,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1111_gcb.16745/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "0de9fdd84e114b16808a7b51b91c49a58d4f1093561b26384759ddf2884c99d8",
-        "tests/fixtures/golden_criteria/10.1111_gcb.16745/original.html": "528f8a1ab76079486ccf2b6c1949870758eda0d32dd7175c4c21958e247565b9"
+        "tests/fixtures/golden_criteria/10.1111_gcb.16745/original.html": "528f8a1ab76079486ccf2b6c1949870758eda0d32dd7175c4c21958e247565b9",
+        "tests/fixtures/golden_criteria/10.1111_gcb.16745/acquisition/primary-refresh-2026-11-29/original.html": "6167f00515ad9c1bb0e6e89d53ba784482bbf523f1c1b861ccadfafdc7b20193"
       }
     },
     {
@@ -7318,7 +7406,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1111_gcb.16758/original.html": "21e34ca872711fdb4a5db8d7aec160bffbed14ce6b456ea62f0ef6f69b78a452"
+        "tests/fixtures/golden_criteria/10.1111_gcb.16758/original.html": "21e34ca872711fdb4a5db8d7aec160bffbed14ce6b456ea62f0ef6f69b78a452",
+        "tests/fixtures/golden_criteria/10.1111_gcb.16758/acquisition/primary-refresh-2026-11-29/original.html": "0e6eb333ac9d2f9c396485aa0d39a0e85a9e829f85ae7e5a467fb0bd0568c3ec"
       }
     },
     {
@@ -7329,7 +7418,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1111_gcb.16998/original.html": "31a25c2a3a349f2e2d428272f7143944517bed49694414323e543a9038411005"
+        "tests/fixtures/golden_criteria/10.1111_gcb.16998/original.html": "31a25c2a3a349f2e2d428272f7143944517bed49694414323e543a9038411005",
+        "tests/fixtures/golden_criteria/10.1111_gcb.16998/acquisition/primary-refresh-2026-11-29/original.html": "435faede535c2eca51cf83c431ab9245414094ef63f0fcfeb32e9614d5e8b11d"
       }
     },
     {
@@ -7341,7 +7431,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1111_gcb.17141/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "de4632975218394fc189cc7fc0c1922f8b67d019943faa82af7e158d7fa6c5f3",
-        "tests/fixtures/golden_criteria/10.1111_gcb.17141/original.html": "7cb8a90a78674cb244f61382d93e8d5969a014024b534c7a870e43f543bfab85"
+        "tests/fixtures/golden_criteria/10.1111_gcb.17141/original.html": "7cb8a90a78674cb244f61382d93e8d5969a014024b534c7a870e43f543bfab85",
+        "tests/fixtures/golden_criteria/10.1111_gcb.17141/acquisition/primary-refresh-2026-11-29/original.html": "ef23b410edd43e63e5fc75a64f33aea93d4c706f6cfb9c9b0840bbc05946248b"
       }
     },
     {
@@ -7353,7 +7444,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1126_sciadv.aax6869/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "2b2ffc116dd98f9308a45ecc0a71e5d61ad507d6741733c167611e4156cd62cf",
-        "tests/fixtures/golden_criteria/10.1126_sciadv.aax6869/original.html": "03b4de52ae4f22f48f5047c65c28950ae6cb804137a532f95252bfb19ae87871"
+        "tests/fixtures/golden_criteria/10.1126_sciadv.aax6869/original.html": "03b4de52ae4f22f48f5047c65c28950ae6cb804137a532f95252bfb19ae87871",
+        "tests/fixtures/golden_criteria/10.1126_sciadv.aax6869/acquisition/primary-refresh-2026-11-29/original.html": "f65682993b3a00a1043d69d5410e8964c5730e6c67438874ca05e3f84f87d00a"
       }
     },
     {
@@ -7365,7 +7457,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1126_sciadv.abf8021/original.html": "e70ab760024ed28e43c82376ddf058b5d7dc164be9841d517042f259433cf052",
-        "tests/fixtures/golden_criteria/10.1126_sciadv.abf8021/original.pdf": "449b7bf739ecf3fee25446b0777fcbefcf4e965dab53d70888c283825c40bb9e"
+        "tests/fixtures/golden_criteria/10.1126_sciadv.abf8021/original.pdf": "449b7bf739ecf3fee25446b0777fcbefcf4e965dab53d70888c283825c40bb9e",
+        "tests/fixtures/golden_criteria/10.1126_sciadv.abf8021/acquisition/primary-refresh-2026-11-29/original.html": "48def18bb2875fbcab94d6f6e4de94ed2b51805d65d0b25523ca788ae48ddf83"
       }
     },
     {
@@ -7377,7 +7470,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1126_sciadv.abg9690/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "5e3a8396f1a315bcf59447277c31ffc04019f9b573ace46dce26a58865699214",
-        "tests/fixtures/golden_criteria/10.1126_sciadv.abg9690/original.html": "2571caea99d38cf46b9bfd2b9144bd2e24e7fcad1088fae5fe289f84763dd139"
+        "tests/fixtures/golden_criteria/10.1126_sciadv.abg9690/original.html": "2571caea99d38cf46b9bfd2b9144bd2e24e7fcad1088fae5fe289f84763dd139",
+        "tests/fixtures/golden_criteria/10.1126_sciadv.abg9690/acquisition/primary-refresh-2026-11-29/original.html": "eba56cef92ec845a1d53b1d26c6b360793d1e0f518ac57b311da69dbabda8d45"
       }
     },
     {
@@ -7389,7 +7483,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1126_sciadv.abj3309/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "d8686473e20f2c99b976a737c5a99562dc4e7b9f0c29848119c2795f5b3f2827",
-        "tests/fixtures/golden_criteria/10.1126_sciadv.abj3309/original.html": "422f1c05d257b6f9b782790c8e05a28abe013440a3b99ff9c14405fd527cad59"
+        "tests/fixtures/golden_criteria/10.1126_sciadv.abj3309/original.html": "422f1c05d257b6f9b782790c8e05a28abe013440a3b99ff9c14405fd527cad59",
+        "tests/fixtures/golden_criteria/10.1126_sciadv.abj3309/acquisition/primary-refresh-2026-11-29/original.html": "d699ca20bff7957590951e2fc2b1c990e26625325c03c8879ddabe774a3a57ba"
       }
     },
     {
@@ -7401,7 +7496,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1126_sciadv.adl6155/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "66ce55713c4d0f5aef1e17171d28851f04e547bcdbdf4c626f9ad0f6e3b80394",
-        "tests/fixtures/golden_criteria/10.1126_sciadv.adl6155/original.html": "b231828115e0f5d9203e0c5046eaf601075f4d7f19b0e79b6df839bf53d8fa0b"
+        "tests/fixtures/golden_criteria/10.1126_sciadv.adl6155/original.html": "b231828115e0f5d9203e0c5046eaf601075f4d7f19b0e79b6df839bf53d8fa0b",
+        "tests/fixtures/golden_criteria/10.1126_sciadv.adl6155/acquisition/primary-refresh-2026-11-29/original.html": "a2ad71fbe585c71d5d624d34935b80ac31cdf94304ad1a6638e6b73d9b7764cd"
       }
     },
     {
@@ -7413,7 +7509,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1126_sciadv.adm9732/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "0f8cf6752cb1a70945bbead99858572d8e8c3b85b167d067a7b5f132a6a8ffa7",
-        "tests/fixtures/golden_criteria/10.1126_sciadv.adm9732/original.html": "ff9d8d13555c8f02dd86e7383a005049ffd881623031f057434152c69a2ea6eb"
+        "tests/fixtures/golden_criteria/10.1126_sciadv.adm9732/original.html": "ff9d8d13555c8f02dd86e7383a005049ffd881623031f057434152c69a2ea6eb",
+        "tests/fixtures/golden_criteria/10.1126_sciadv.adm9732/acquisition/primary-refresh-2026-11-29/original.html": "9195c55630d423850c22bd0613c51b279dc05cb09a255417f0eb7c9a80f49184"
       }
     },
     {
@@ -7425,7 +7522,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1126_science.abb3021/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "8e8670a2a1fc9e96994971785fa07c3c23a071db0e146400dcb5a66219e05b32",
-        "tests/fixtures/golden_criteria/10.1126_science.abb3021/original.html": "08198a7fd3a55cf7356ac421c8269919accec62225cfd466b578656f45d17785"
+        "tests/fixtures/golden_criteria/10.1126_science.abb3021/original.html": "08198a7fd3a55cf7356ac421c8269919accec62225cfd466b578656f45d17785",
+        "tests/fixtures/golden_criteria/10.1126_science.abb3021/acquisition/primary-refresh-2026-11-29/original.html": "b3bc21089834a7eb07486315a68020eae15b86f417f8334ae9e8ec6f3c9f89ba"
       }
     },
     {
@@ -7436,7 +7534,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1126_science.abo2812/acquisition/template-browser-user-retry-2026-09-16/000-browser_rendered_dom.html": "38f925bc8e87bdec0347f8c17a5837e5fc256e5c928d9064af70d5863fb8755c"
+        "tests/fixtures/golden_criteria/10.1126_science.abo2812/acquisition/template-browser-user-retry-2026-09-16/000-browser_rendered_dom.html": "38f925bc8e87bdec0347f8c17a5837e5fc256e5c928d9064af70d5863fb8755c",
+        "tests/fixtures/golden_criteria/10.1126_science.abo2812/acquisition/primary-refresh-2026-11-29/original.html": "e5f923238d5293fa906f7c872c790c7a9976364db8501ae79110a550b9a9b1aa"
       }
     },
     {
@@ -7448,7 +7547,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1126_science.abp8622/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "5f75cf13464ffc954bf6a76602d01f5233bb62364a26c00f71f5a3ffcb3013c8",
-        "tests/fixtures/golden_criteria/10.1126_science.abp8622/original.html": "862285fe4c02b51f10c2d4e5b79e4c4cb50d8df98f818829245d960e60035091"
+        "tests/fixtures/golden_criteria/10.1126_science.abp8622/original.html": "862285fe4c02b51f10c2d4e5b79e4c4cb50d8df98f818829245d960e60035091",
+        "tests/fixtures/golden_criteria/10.1126_science.abp8622/acquisition/primary-refresh-2026-11-29/original.html": "d3e3825c45daa94b02cd2c90f7f2d3e48fd022c45f94e71355bcd89bca87f62e"
       }
     },
     {
@@ -7460,7 +7560,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1126_science.ade0347/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "81252b72b52ac5316763fba4c1073a865be519a7b5bd15d11bd501558dfed9ea",
-        "tests/fixtures/golden_criteria/10.1126_science.ade0347/original.html": "5fc727fa096e8d6409b1544989840e5739061a789649aa89576ce622bd650fce"
+        "tests/fixtures/golden_criteria/10.1126_science.ade0347/original.html": "5fc727fa096e8d6409b1544989840e5739061a789649aa89576ce622bd650fce",
+        "tests/fixtures/golden_criteria/10.1126_science.ade0347/acquisition/primary-refresh-2026-11-29/original.html": "34df211c07859e27ce7a5a34b26abb7dcd9a01b73440ee40c2c3436b29f0bbaf"
       }
     },
     {
@@ -7472,7 +7573,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1126_science.adp0212/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "2037d4e58858b36df85ad25e03a62d032c975c78751c36c4a95bdbfdba0ab8c2",
-        "tests/fixtures/golden_criteria/10.1126_science.adp0212/original.html": "23e0e4e6713cdbe52f00056f29dc23014836d50e580a80463173979d36d9a788"
+        "tests/fixtures/golden_criteria/10.1126_science.adp0212/original.html": "23e0e4e6713cdbe52f00056f29dc23014836d50e580a80463173979d36d9a788",
+        "tests/fixtures/golden_criteria/10.1126_science.adp0212/acquisition/primary-refresh-2026-11-29/original.html": "5d3545ad7515b749c61b257c23613068866c502ec011fc02d45643e01935d031"
       }
     },
     {
@@ -7484,7 +7586,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1126_science.ady3136/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "64ae4cec3c89f810e60eaccaeb073642c03f355bb8db886039dd9f9400d0a47b",
-        "tests/fixtures/golden_criteria/10.1126_science.ady3136/original.html": "9bc2fd6e8020c7c6b544b5744b8ff871c033316e71b2bb17898806eba596373a"
+        "tests/fixtures/golden_criteria/10.1126_science.ady3136/original.html": "9bc2fd6e8020c7c6b544b5744b8ff871c033316e71b2bb17898806eba596373a",
+        "tests/fixtures/golden_criteria/10.1126_science.ady3136/acquisition/primary-refresh-2026-11-29/original.html": "d31f9cf1a397e3742cd706056e14db563f6847772ee0be9c96b640090a62192c"
       }
     },
     {
@@ -7496,7 +7599,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1126_science.adz3492/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "3b41e19ef300de6d3e7ba9b1a34f5f33f2d3b95d585cc88233d85a203f527f48",
-        "tests/fixtures/golden_criteria/10.1126_science.adz3492/original.html": "0116913e52664fbae59c148c8181ba6c7331c2cb6b859230505de9a18fea2a61"
+        "tests/fixtures/golden_criteria/10.1126_science.adz3492/original.html": "0116913e52664fbae59c148c8181ba6c7331c2cb6b859230505de9a18fea2a61",
+        "tests/fixtures/golden_criteria/10.1126_science.adz3492/acquisition/primary-refresh-2026-11-29/original.html": "5351fa86f46f65e8a0577b59434b0747607886d23a0300e6a4ba2b4bbf08db29"
       }
     },
     {
@@ -7507,7 +7611,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1126_science.aeg3511/original.html": "99e283dd45c9f4f2b6a451805d6d38a8b74fae48de6bd8f9e8c222bd371225e9"
+        "tests/fixtures/golden_criteria/10.1126_science.aeg3511/original.html": "99e283dd45c9f4f2b6a451805d6d38a8b74fae48de6bd8f9e8c222bd371225e9",
+        "tests/fixtures/golden_criteria/10.1126_science.aeg3511/acquisition/primary-refresh-2026-11-29/original.html": "94197bfc46ac95f9dafe54c49e5296e1795d52c4be15e973428bf0cb29d9d13e"
       }
     },
     {
@@ -7519,7 +7624,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1146_annurev-control-030123-013355/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "315a820e5eeb2bf57c4b967e353276813ea58576f8896377f3a8adedaf0093be",
-        "tests/fixtures/golden_criteria/10.1146_annurev-control-030123-013355/original.html": "3350e0536c236034f2aa97c8182ca2e2c9490635a96765c7a29a294aefa1093a"
+        "tests/fixtures/golden_criteria/10.1146_annurev-control-030123-013355/original.html": "3350e0536c236034f2aa97c8182ca2e2c9490635a96765c7a29a294aefa1093a",
+        "tests/fixtures/golden_criteria/10.1146_annurev-control-030123-013355/acquisition/primary-refresh-2026-11-29/original.html": "29360f924b535e690c6efc42af48ff9e9eb5fb3d25af54843820e4acaf5d13a4"
       }
     },
     {
@@ -7530,7 +7636,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "4762c65db10b07266cc6c8e749a2a7b15bb3510e4c4ecf5d6fe31dad04dc0da1"
+        "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "4762c65db10b07266cc6c8e749a2a7b15bb3510e4c4ecf5d6fe31dad04dc0da1",
+        "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/primary-refresh-2026-11-29/original.html": "33fbe329bdeaf86fcd5d9113d6ebc01ad0946b12f606f953210cab5548b89d33"
       }
     },
     {
@@ -7542,7 +7649,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1146_annurev-environ-102511-084654/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "86953449d1d6af2f960a99fb032dbce1137327d9180a345c4d69dd1badf57c7f",
-        "tests/fixtures/golden_criteria/10.1146_annurev-environ-102511-084654/original.html": "bc8e340a21f479c5b532471cbaffacb6fe079f7418473963462d9f79b03f55f7"
+        "tests/fixtures/golden_criteria/10.1146_annurev-environ-102511-084654/original.html": "bc8e340a21f479c5b532471cbaffacb6fe079f7418473963462d9f79b03f55f7",
+        "tests/fixtures/golden_criteria/10.1146_annurev-environ-102511-084654/acquisition/primary-refresh-2026-11-29/original.html": "ce131116a6571e77482a1156fcd3f2a7b9a637b16f4f85a2183dd2d2c53956cc"
       }
     },
     {
@@ -7550,11 +7658,12 @@
       "path": "tests/fixtures/golden_criteria/10.1146_annurev-med-120811-171056/extracted.md",
       "doi": "10.1146/annurev-med-120811-171056",
       "provider": "annualreviews",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1146_annurev-med-120811-171056/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "cf96d168c7722c5c387afd5170af1d6cfa7d847a5e51fa8b8388aab3efa86c65",
-        "tests/fixtures/golden_criteria/10.1146_annurev-med-120811-171056/original.pdf": "7d239afc998cf14d5b4b6a3c47ee8eeb0ea21e2f964154dbf5148a8bcac123ee"
+        "tests/fixtures/golden_criteria/10.1146_annurev-med-120811-171056/original.pdf": "7d239afc998cf14d5b4b6a3c47ee8eeb0ea21e2f964154dbf5148a8bcac123ee",
+        "tests/fixtures/golden_criteria/10.1146_annurev-med-120811-171056/acquisition/primary-refresh-2026-11-29/original.html": "bba4dc78a8c7091f1c8f6e6aa7b59849d06f899a2e6d19c9131c28f25c401a50"
       }
     },
     {
@@ -7565,7 +7674,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1146_annurev-neuro-062111-150343/original.html": "4b7f71f629c516494d342c260c982e3182a4bd8bc27f2fc4856d915436342df4"
+        "tests/fixtures/golden_criteria/10.1146_annurev-neuro-062111-150343/original.html": "4b7f71f629c516494d342c260c982e3182a4bd8bc27f2fc4856d915436342df4",
+        "tests/fixtures/golden_criteria/10.1146_annurev-neuro-062111-150343/acquisition/primary-refresh-2026-11-29/original.html": "1b3bca413adbd09c4d2581f132c84fff990e26cce9d7659fc74a2cec315c9ddf"
       }
     },
     {
@@ -7577,7 +7687,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1175_aies-d-23-0093.1/acquisition/source-completion-2026-09-18/003-user-followup-browser_rendered_dom.html": "7bc32cb47e7ae7e73301bfaa79c2895fa815c8be817a4ca1548022907788659e",
-        "tests/fixtures/golden_criteria/10.1175_aies-d-23-0093.1/original.html": "d59ccd1f8b9785436ec36c3a8c0d631c4c22c9010d874781e9288850385aa19f"
+        "tests/fixtures/golden_criteria/10.1175_aies-d-23-0093.1/original.html": "d59ccd1f8b9785436ec36c3a8c0d631c4c22c9010d874781e9288850385aa19f",
+        "tests/fixtures/golden_criteria/10.1175_aies-d-23-0093.1/acquisition/primary-refresh-2026-11-29/original.html": "a724ba1347f5997f6a82d3436a4d6356696bb9f290f4c9bc9b4aca6b0910a3eb"
       }
     },
     {
@@ -7589,7 +7700,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1175_bams-d-24-0223.1/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "3a50e8b8d6537c4e8099111af4a6526ba293a10251ec165704fea85556071578",
-        "tests/fixtures/golden_criteria/10.1175_bams-d-24-0223.1/original.html": "c190f19123f56b76385b1df5a6fb0a7cf6799c14b214ef433d61dd45c305ac5a"
+        "tests/fixtures/golden_criteria/10.1175_bams-d-24-0223.1/original.html": "c190f19123f56b76385b1df5a6fb0a7cf6799c14b214ef433d61dd45c305ac5a",
+        "tests/fixtures/golden_criteria/10.1175_bams-d-24-0223.1/acquisition/primary-refresh-2026-11-29/original.html": "04e3a2329589763c298297a17f7cdbf26196f541b7a5645bde4c07dd3ff5b38f"
       }
     },
     {
@@ -7597,11 +7709,12 @@
       "path": "tests/fixtures/golden_criteria/10.1175_bams-d-24-0270.1/extracted.md",
       "doi": "10.1175/bams-d-24-0270.1",
       "provider": "ams",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1175_bams-d-24-0270.1/acquisition/source-completion-2026-09-18/003-service_pdf_artifact.pdf": "cdaeeb53a504a208bca9e42db306b96a64c8103570e9710504e5ea3703dfba7c",
-        "tests/fixtures/golden_criteria/10.1175_bams-d-24-0270.1/original.pdf": "c76f34461d5afdc73521e1b5681de24b1a6be0b64747f467993c1ea474de0ae3"
+        "tests/fixtures/golden_criteria/10.1175_bams-d-24-0270.1/original.pdf": "c76f34461d5afdc73521e1b5681de24b1a6be0b64747f467993c1ea474de0ae3",
+        "tests/fixtures/golden_criteria/10.1175_bams-d-24-0270.1/acquisition/primary-refresh-2026-11-29/original.html": "0540f965dc95c0d12f2d30590910da0b3e2f7911a76734d2bc44f9d8c66ad878"
       }
     },
     {
@@ -7612,7 +7725,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1175_jamc-d-24-0048.1/original.html": "1f963d25078cab358ca2cce178580ab5f21feb015236be5bbbf09ddadf8d0b0e"
+        "tests/fixtures/golden_criteria/10.1175_jamc-d-24-0048.1/original.html": "1f963d25078cab358ca2cce178580ab5f21feb015236be5bbbf09ddadf8d0b0e",
+        "tests/fixtures/golden_criteria/10.1175_jamc-d-24-0048.1/acquisition/primary-refresh-2026-11-29/original.html": "d234173d8a5737d1829c3be5429ca5ddd3b0b35e8432b006b5277d578a6e3b0a"
       }
     },
     {
@@ -7624,7 +7738,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1175_jas-d-26-0015.1/acquisition/pdf-identity-recheck-2026-09-15/response-001.bin": "c6e8bba342b54dcd4ca45992432907de4eda4abc84b1b5a6ccd875fb535cdb5c",
-        "tests/fixtures/golden_criteria/10.1175_jas-d-26-0015.1/acquisition/subscription-2026-09-15/downloaded.pdf": "5af3594babc642dcdd03a7a2673885c2907b08280009b1ce1479d583d0a0b2c1"
+        "tests/fixtures/golden_criteria/10.1175_jas-d-26-0015.1/acquisition/subscription-2026-09-15/downloaded.pdf": "5af3594babc642dcdd03a7a2673885c2907b08280009b1ce1479d583d0a0b2c1",
+        "tests/fixtures/golden_criteria/10.1175_jas-d-26-0015.1/acquisition/primary-refresh-2026-11-29/original.html": "029e12177e81d45a292245d289427354f70fae69717730a216bc8fc46a2ae326"
       }
     },
     {
@@ -7636,7 +7751,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1175_jcli-d-23-0738.1/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "5b8965901daf5c9b929b77ca41e783034f4a4cb7bc521158b1ce6bc5b53bc68b",
-        "tests/fixtures/golden_criteria/10.1175_jcli-d-23-0738.1/original.html": "6bdd410809dbf0a9e6778e273d2e3260c29eebc12b3c78f991db3966e5ea1970"
+        "tests/fixtures/golden_criteria/10.1175_jcli-d-23-0738.1/original.html": "6bdd410809dbf0a9e6778e273d2e3260c29eebc12b3c78f991db3966e5ea1970",
+        "tests/fixtures/golden_criteria/10.1175_jcli-d-23-0738.1/acquisition/primary-refresh-2026-11-29/original.html": "e42dbec942a59040fc6b01878963fc9e1f228ab4b8b7d83ea1184dc4046741b0"
       }
     },
     {
@@ -7648,7 +7764,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1175_jcli-d-25-0547.1/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "9ebe3f6013774df42dd879137586454c8bcc2aa17e10180121e346bb31f08425",
-        "tests/fixtures/golden_criteria/10.1175_jcli-d-25-0547.1/original.pdf": "69c5d3d12992b2abda2456e290bae01c2818b7188c4f4bab496c33897eb387e4"
+        "tests/fixtures/golden_criteria/10.1175_jcli-d-25-0547.1/original.pdf": "69c5d3d12992b2abda2456e290bae01c2818b7188c4f4bab496c33897eb387e4",
+        "tests/fixtures/golden_criteria/10.1175_jcli-d-25-0547.1/acquisition/primary-refresh-2026-11-29/original.pdf": "43eed3f16271254e04127f9cd5ce00d717c6ab8d7e8c4a45ba52ee66ac2ff302"
       }
     },
     {
@@ -7660,7 +7777,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1175_jhm-d-23-0228.1/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "1d59c30b7c9aba339234945bea7903bd8e571ea7db4dc122d105e1087da9afc9",
-        "tests/fixtures/golden_criteria/10.1175_jhm-d-23-0228.1/original.html": "d34f9bf22402db382b6b3f2e2f2560fb64fa9af64932591b72c88c8c02c60816"
+        "tests/fixtures/golden_criteria/10.1175_jhm-d-23-0228.1/original.html": "d34f9bf22402db382b6b3f2e2f2560fb64fa9af64932591b72c88c8c02c60816",
+        "tests/fixtures/golden_criteria/10.1175_jhm-d-23-0228.1/acquisition/primary-refresh-2026-11-29/original.html": "e0a8badd2d73c3f423a4ca1042fe7417dafd546c7ca0491a2b91db5ce2248030"
       }
     },
     {
@@ -7672,7 +7790,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1175_jpo-d-23-0234.1/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "10099e40bdded47ecbcdb46cccbe792f06974780d94830d18bd99eebf2ca4c4b",
-        "tests/fixtures/golden_criteria/10.1175_jpo-d-23-0234.1/original.html": "97d2930940ed083ea5f6f556ff991c7bd7321a861be5ffcd89a85151fcaf7e72"
+        "tests/fixtures/golden_criteria/10.1175_jpo-d-23-0234.1/original.html": "97d2930940ed083ea5f6f556ff991c7bd7321a861be5ffcd89a85151fcaf7e72",
+        "tests/fixtures/golden_criteria/10.1175_jpo-d-23-0234.1/acquisition/primary-refresh-2026-11-29/original.html": "0c15afab0b02f3d2a01e378f6b69e6cd2efc49d1d4f05a9a469d89d8420b8b11"
       }
     },
     {
@@ -7683,7 +7802,8 @@
       "source_type": "pdf",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1175_jpo-d-24-0098.1/acquisition/official-reacquisition-2026-09-19/raw_sources/53651721f249-Sun_et_al_2025_Spectral_Features_of_Internal_Waves_in_the_South_China_Sea.pdf": "53651721f249a50b4884bdf68adc2d023f3b10816ee903281066b9f8078ac2ce"
+        "tests/fixtures/golden_criteria/10.1175_jpo-d-24-0098.1/acquisition/official-reacquisition-2026-09-19/raw_sources/53651721f249-Sun_et_al_2025_Spectral_Features_of_Internal_Waves_in_the_South_China_Sea.pdf": "53651721f249a50b4884bdf68adc2d023f3b10816ee903281066b9f8078ac2ce",
+        "tests/fixtures/golden_criteria/10.1175_jpo-d-24-0098.1/acquisition/primary-refresh-2026-11-29/original.pdf": "bb972d840b62823b7215e62f3057876f851c06ba8bee74861a4a1accc5cbb52b"
       }
     },
     {
@@ -7694,7 +7814,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1175_jtech-d-24-0028.1/original.html": "31640a2e020563259858756b0e8b99fa319fc6c3a67cc47549a740513bad64e4"
+        "tests/fixtures/golden_criteria/10.1175_jtech-d-24-0028.1/original.html": "31640a2e020563259858756b0e8b99fa319fc6c3a67cc47549a740513bad64e4",
+        "tests/fixtures/golden_criteria/10.1175_jtech-d-24-0028.1/acquisition/primary-refresh-2026-11-29/original.html": "082e597a6af21faa07ce711af1a6616c57edc325bb0b214c496eac9c82f615a8"
       }
     },
     {
@@ -7706,7 +7827,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1175_mwr-d-24-0060.1/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "8f3c7518c96f4405ca1db23aaba1349b75ef1109a7a27d2422ca408e0bbacb40",
-        "tests/fixtures/golden_criteria/10.1175_mwr-d-24-0060.1/original.html": "b18390c7623c0b5536f2fda18bd81d4060d294e1e9659e38709527d684a8a616"
+        "tests/fixtures/golden_criteria/10.1175_mwr-d-24-0060.1/original.html": "b18390c7623c0b5536f2fda18bd81d4060d294e1e9659e38709527d684a8a616",
+        "tests/fixtures/golden_criteria/10.1175_mwr-d-24-0060.1/acquisition/primary-refresh-2026-11-29/original.html": "6336b29e43ca4f3fb304a6441447d184c8d00b957e9d2232026e17144d28b454"
       }
     },
     {
@@ -7718,7 +7840,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1175_waf-d-24-0019.1/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "2614d7a9c78f8de0d6a3b7b6724853311d854d33b0c291f772d38682017aa2d5",
-        "tests/fixtures/golden_criteria/10.1175_waf-d-24-0019.1/original.html": "b3fd40fa727913ee621280738a8bd1249ec58e7cd039fcf1b3ca8aefcc8eff1c"
+        "tests/fixtures/golden_criteria/10.1175_waf-d-24-0019.1/original.html": "b3fd40fa727913ee621280738a8bd1249ec58e7cd039fcf1b3ca8aefcc8eff1c",
+        "tests/fixtures/golden_criteria/10.1175_waf-d-24-0019.1/acquisition/primary-refresh-2026-11-29/original.html": "650ebf5056e1027547134b9ccd5a80f028b2ab361b278cbb4556bbf08bc9e480"
       }
     },
     {
@@ -7726,10 +7849,11 @@
       "path": "tests/fixtures/golden_criteria/10.1186_s40359-026-04991-8/extracted.md",
       "doi": "10.1186/s40359-026-04991-8",
       "provider": "springer",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1186_s40359-026-04991-8/acquisition/official-reacquisition-2026-09-19/raw_sources/c865aa6e439f-Sobol_et_al_2026_Phubbing_in_pregnancy_as_a_predictor_of_postpartum_depressive_symptoms_preliminary_results.pdf": "c865aa6e439f29a8a53e83a6b338d70bb42123c304f5527476ea9bffdabccdb6"
+        "tests/fixtures/golden_criteria/10.1186_s40359-026-04991-8/acquisition/official-reacquisition-2026-09-19/raw_sources/c865aa6e439f-Sobol_et_al_2026_Phubbing_in_pregnancy_as_a_predictor_of_postpartum_depressive_symptoms_preliminary_results.pdf": "c865aa6e439f29a8a53e83a6b338d70bb42123c304f5527476ea9bffdabccdb6",
+        "tests/fixtures/golden_criteria/10.1186_s40359-026-04991-8/acquisition/primary-refresh-2026-11-29/original.html": "3515d21816d4f232dab1c8551536ea22d34239270f52f52c619578e22f59c887"
       }
     },
     {
@@ -7737,7 +7861,7 @@
       "path": "tests/fixtures/golden_criteria/10.1371_journal.pbio.0040298/extracted.md",
       "doi": "10.1371/journal.pbio.0040298",
       "provider": "plos",
-      "source_type": "pdf",
+      "source_type": "xml",
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.1371_journal.pbio.0040298/acquisition/source-completion-2026-09-18/001-http_response_entity.xml": "31d798caba6926134c0d4109b50eb521673f46e7f999000bb0f6cdc450a93686",
@@ -7763,7 +7887,8 @@
       "source_type": "xml",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.1371_journal.pone.0015338/original.xml": "c0b2ae348c5fb7098c4a8c30e85097ba7fbdedd897ce23fe7228e6f957a7f631"
+        "tests/fixtures/golden_criteria/10.1371_journal.pone.0015338/original.xml": "c0b2ae348c5fb7098c4a8c30e85097ba7fbdedd897ce23fe7228e6f957a7f631",
+        "tests/fixtures/golden_criteria/10.1371_journal.pone.0015338/acquisition/primary-refresh-2026-11-29/original.xml": "bc8131556913887e7a39e3cafb3836ac19e462701ab9756ba165ddfa5b0f2d45"
       }
     },
     {
@@ -7850,11 +7975,12 @@
       "path": "tests/fixtures/golden_criteria/10.3390_en16186655/extracted.md",
       "doi": "10.3390/en16186655",
       "provider": "mdpi",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.3390_en16186655/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "e3c3c6316d9849fb9eb434348f68518d277b288782f0305356f4a6216aa1a867",
-        "tests/fixtures/golden_criteria/10.3390_en16186655/original.pdf": "7cb86e91200f6461d6f21e6d14a0fb3e1e91c4873ac5eb0d89c974b22a589e47"
+        "tests/fixtures/golden_criteria/10.3390_en16186655/original.pdf": "7cb86e91200f6461d6f21e6d14a0fb3e1e91c4873ac5eb0d89c974b22a589e47",
+        "tests/fixtures/golden_criteria/10.3390_en16186655/acquisition/primary-refresh-2026-11-29/original.html": "6968976d2275c1009286f667e46c8c5af95c39d514e1dbc90794324fab209a8c"
       }
     },
     {
@@ -7866,7 +7992,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.3390_foods10081757/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "3cb5b7859ef0aeb9d24279795ebf6948874405d49b1ee9265fa63c72e0dc345e",
-        "tests/fixtures/golden_criteria/10.3390_foods10081757/original.html": "e488dd59b83cc6846f1a841fb30a3ce26d7bcd25b28622c29629ac360618f698"
+        "tests/fixtures/golden_criteria/10.3390_foods10081757/original.html": "e488dd59b83cc6846f1a841fb30a3ce26d7bcd25b28622c29629ac360618f698",
+        "tests/fixtures/golden_criteria/10.3390_foods10081757/acquisition/primary-refresh-2026-11-29/original.html": "e85a9e7133d8458024ff200bd4144d6bf003d037d1d8f700a6aefd0dc2590d3f"
       }
     },
     {
@@ -7878,7 +8005,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.3390_ijerph18094484/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "d800fd107fd07890606b241189a40e2be0eb218ae260f06be24f026f26e6102d",
-        "tests/fixtures/golden_criteria/10.3390_ijerph18094484/original.html": "41a73d4a1ee3b18f0e37589503812552db4d10621830f2313e61f4dc0919503e"
+        "tests/fixtures/golden_criteria/10.3390_ijerph18094484/original.html": "41a73d4a1ee3b18f0e37589503812552db4d10621830f2313e61f4dc0919503e",
+        "tests/fixtures/golden_criteria/10.3390_ijerph18094484/acquisition/primary-refresh-2026-11-29/original.html": "c7a4e1204e63b117d8a21c28609f0711149894904ef4b2a433108b79a3c28351"
       }
     },
     {
@@ -7890,7 +8018,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.3390_math11030657/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "9cbc1b131357c4f25e3c4546a534f96659b95414fefdb886731058969116fde1",
-        "tests/fixtures/golden_criteria/10.3390_math11030657/original.html": "c6ac7ce61266c0a16fa597f1e1f78f143b0d5d167f89dcdbf50fbb5cf9a83478"
+        "tests/fixtures/golden_criteria/10.3390_math11030657/original.html": "c6ac7ce61266c0a16fa597f1e1f78f143b0d5d167f89dcdbf50fbb5cf9a83478",
+        "tests/fixtures/golden_criteria/10.3390_math11030657/acquisition/primary-refresh-2026-11-29/original.html": "54421cd6cc026add14fbc5f5ee54b1c3a8a3e163730d21e2d7c9b4831ba3664d"
       }
     },
     {
@@ -7902,7 +8031,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.3390_membranes15030093/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "834aa721db070dfffc418cb80885c1610d04a664ecee185824595aff1d3593b4",
-        "tests/fixtures/golden_criteria/10.3390_membranes15030093/original.html": "9c4a67add7ab9bc3dbc067ef2e83e9afeeda1f46575f0934bd9801cf64f78295"
+        "tests/fixtures/golden_criteria/10.3390_membranes15030093/original.html": "9c4a67add7ab9bc3dbc067ef2e83e9afeeda1f46575f0934bd9801cf64f78295",
+        "tests/fixtures/golden_criteria/10.3390_membranes15030093/acquisition/primary-refresh-2026-11-29/original.html": "1e0b6e307b9d379504d935f21adc468a6d2e5518d2717ea3be09ed9dca8b1ee4"
       }
     },
     {
@@ -7914,7 +8044,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.3390_rs16010010/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "c314b7bc6418040418d6f00c04d9ecad62999f05daeb76af3aa99c6c13b511ce",
-        "tests/fixtures/golden_criteria/10.3390_rs16010010/original.html": "735d0c3ba42a64acd9073995b759dfb3721ed9e0a8a8958cbd2d33458c512444"
+        "tests/fixtures/golden_criteria/10.3390_rs16010010/original.html": "735d0c3ba42a64acd9073995b759dfb3721ed9e0a8a8958cbd2d33458c512444",
+        "tests/fixtures/golden_criteria/10.3390_rs16010010/acquisition/primary-refresh-2026-11-29/original.html": "950b47d60010357faf4ddb2153fff50b7d10d8808697b7916085269f3d82e725"
       }
     },
     {
@@ -7925,7 +8056,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.3390_s23010001/original.html": "a58d4c22ec97d2d787854222b47770bca33ae442cbe6cadd04ee9b1c233deadd"
+        "tests/fixtures/golden_criteria/10.3390_s23010001/original.html": "a58d4c22ec97d2d787854222b47770bca33ae442cbe6cadd04ee9b1c233deadd",
+        "tests/fixtures/golden_criteria/10.3390_s23010001/acquisition/primary-refresh-2026-11-29/original.html": "b240fbdb1c105377900df185b0220a6d774b9aadf20ca21a9195bdbae4fb4e16"
       }
     },
     {
@@ -7937,7 +8069,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.3390_su12072826/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "15b74511f80ba36d71b24e4f8704930a50f386ca4be13479d837e439ac2d288d",
-        "tests/fixtures/golden_criteria/10.3390_su12072826/original.html": "29330be3e5843712799dc2382f0578173620ea7e30143a207e888e3a673bf779"
+        "tests/fixtures/golden_criteria/10.3390_su12072826/original.html": "29330be3e5843712799dc2382f0578173620ea7e30143a207e888e3a673bf779",
+        "tests/fixtures/golden_criteria/10.3390_su12072826/acquisition/primary-refresh-2026-11-29/original.html": "06ff4d8f9a4f6c2335a4fd2da5afd198521c4b3dcccc471fffd57be87418f169"
       }
     },
     {
@@ -7949,7 +8082,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.3390_w15040758/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html": "ab19cbb3b74bcfc82b79eb60bdcf7f37045b2d4cb9996a5befdfb8516907cd96",
-        "tests/fixtures/golden_criteria/10.3390_w15040758/original.html": "b48decbb2cd25c958f3c360f1f9d31d59aa5e1aecbc72c778edc5f10301063d3"
+        "tests/fixtures/golden_criteria/10.3390_w15040758/original.html": "b48decbb2cd25c958f3c360f1f9d31d59aa5e1aecbc72c778edc5f10301063d3",
+        "tests/fixtures/golden_criteria/10.3390_w15040758/acquisition/primary-refresh-2026-11-29/original.html": "4146303fb09f46bc84515e7cc670c4e6e2c53234a71adf79948bbc289d7c0af7"
       }
     },
     {
@@ -7961,7 +8095,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.48550_arxiv.0811.2625v2/acquisition/fulltext-baselines-2026-10-21/92175652ed.html": "cbbd156b0780425b50fd949876fdc62c6363dcda7549585e24f291317b4d82ba",
-        "tests/fixtures/golden_criteria/10.48550_arxiv.0811.2625v2/original.pdf": "002dc6b0d02c3f9fbf504e5faafb63905f526bac897033a6f05d178a441a86fb"
+        "tests/fixtures/golden_criteria/10.48550_arxiv.0811.2625v2/original.pdf": "002dc6b0d02c3f9fbf504e5faafb63905f526bac897033a6f05d178a441a86fb",
+        "tests/fixtures/golden_criteria/10.48550_arxiv.0811.2625v2/acquisition/primary-refresh-2026-11-29/original.html": "839ac990355ce957b6f9904878e0b8de5879e23737d7c061df6e745ba0ac60f5"
       }
     },
     {
@@ -7972,7 +8107,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.48550_arxiv.0905.2326v2/acquisition/fulltext-baselines-2026-10-21/589a2bc152.html": "613957377230c067ff6e3b9304fdab4fe108c9c347ad426bde9d95ef904a0b51"
+        "tests/fixtures/golden_criteria/10.48550_arxiv.0905.2326v2/acquisition/fulltext-baselines-2026-10-21/589a2bc152.html": "613957377230c067ff6e3b9304fdab4fe108c9c347ad426bde9d95ef904a0b51",
+        "tests/fixtures/golden_criteria/10.48550_arxiv.0905.2326v2/acquisition/primary-refresh-2026-11-29/original.html": "e65941429ff1d73ce61b5640979d743a59e8aac0ed55e5ec3e2d9bd68cb4c672"
       }
     },
     {
@@ -7980,11 +8116,12 @@
       "path": "tests/fixtures/golden_criteria/10.48550_arxiv.1406.2661v1/extracted.md",
       "doi": "10.48550/arxiv.1406.2661v1",
       "provider": "arxiv",
-      "source_type": "pdf",
+      "source_type": "html",
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.48550_arxiv.1406.2661v1/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "13fdf37674ea6f27b3cfb360e611a5647547cc7006c4a22cf418cb7393db1651",
-        "tests/fixtures/golden_criteria/10.48550_arxiv.1406.2661v1/original.pdf": "ff5819e3a7b713c3bd3107b7de3d51fe0a347aa5d8444f0efdcf2345ef0a8b63"
+        "tests/fixtures/golden_criteria/10.48550_arxiv.1406.2661v1/original.pdf": "ff5819e3a7b713c3bd3107b7de3d51fe0a347aa5d8444f0efdcf2345ef0a8b63",
+        "tests/fixtures/golden_criteria/10.48550_arxiv.1406.2661v1/acquisition/primary-refresh-2026-11-29/original.html": "dd102a37a8877d896987f4cfdefe351a75ab4b76b9b12e5ef932a71ce5adae55"
       }
     },
     {
@@ -7996,7 +8133,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.48550_arxiv.2006.11239v2/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "889bf6b3d1e18930447c30ab2c32c4c9b6134777502794e2f09aa7fd4506aef5",
-        "tests/fixtures/golden_criteria/10.48550_arxiv.2006.11239v2/original.pdf": "aee5e07a802e8dfd2a386374c94fd61d1d056cb7e1e0fec4f28e8120ff5d8505"
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2006.11239v2/original.pdf": "aee5e07a802e8dfd2a386374c94fd61d1d056cb7e1e0fec4f28e8120ff5d8505",
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2006.11239v2/acquisition/primary-refresh-2026-11-29/original.html": "4450001cdca53a242f42e895c8961f874d5cdd885654fbc489bd03dc29a76da8"
       }
     },
     {
@@ -8008,7 +8146,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06556v1/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "1746ae3a09edc77d368c2ea1ae7be48ed6652a4cd1efc11a868db85bce4a734a",
-        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06556v1/original.html": "08326ede722c85f229de57b30e110f1a4d89bae1c25ec1d1124b140fce3b38a7"
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06556v1/original.html": "08326ede722c85f229de57b30e110f1a4d89bae1c25ec1d1124b140fce3b38a7",
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06556v1/acquisition/primary-refresh-2026-11-29/original.html": "5b3a1b9d1b12eb38d8d2be591d42906be1d40a29ac49c80b73ea9101ef93fee9"
       }
     },
     {
@@ -8020,7 +8159,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06598v1/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "c063dea510f1474377e359cf9b84c8e3e91d6bc14b691cb38f0bce8230db2f27",
-        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06598v1/original.html": "d210bd8dc72bda89f1099541b577c187174db07c8702e1641f551e9e5342196f"
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06598v1/original.html": "d210bd8dc72bda89f1099541b577c187174db07c8702e1641f551e9e5342196f",
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06598v1/acquisition/primary-refresh-2026-11-29/original.html": "dc71b47b456fd91d48d77f9988eb74e6caa57704777a1dde87fd3114a1355363"
       }
     },
     {
@@ -8032,7 +8172,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06653v1/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "644b4aa169cf9ae902b776c0378cae5d01968867c3ff82e4c532d55c101cda26",
-        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06653v1/original.html": "baed7117a865c381408442d7ad80838bf70b71d06fa5fdae756bcc9e00ef4b69"
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06653v1/original.html": "baed7117a865c381408442d7ad80838bf70b71d06fa5fdae756bcc9e00ef4b69",
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06653v1/acquisition/primary-refresh-2026-11-29/original.html": "7a62d319366984b96ad86cd4181038b5a1ae7a7acc3a08713d3ce6e5ba88577b"
       }
     },
     {
@@ -8044,7 +8185,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06659v1/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "cc33c87395396bf60cb258d5cea482f21a89dcfcf5bd2b4598fe5a4a5ee455aa",
-        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06659v1/original.html": "a6af6fc64dc193095ea901c25ef9a9e67f061376b236cb028fd0f8fcfe373fab"
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06659v1/original.html": "a6af6fc64dc193095ea901c25ef9a9e67f061376b236cb028fd0f8fcfe373fab",
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06659v1/acquisition/primary-refresh-2026-11-29/original.html": "526253091a247a9db8ea93e15487bd39b447f6929662883936d7f7ddadedee0b"
       }
     },
     {
@@ -8056,7 +8198,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06663v1/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "975efd41f740ee2ec6047345e36e60377da5a8b8a933220ce02e3920c70b7f68",
-        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06663v1/original.html": "1d5690e06e66fc71ef1c765cba12b7759fb963b16a6087265d3ac18d5a7380ad"
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06663v1/original.html": "1d5690e06e66fc71ef1c765cba12b7759fb963b16a6087265d3ac18d5a7380ad",
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06663v1/acquisition/primary-refresh-2026-11-29/original.html": "e4d7cbdab5480abd154e07ad19184526a9c306fe737de4234740aba69adca2e3"
       }
     },
     {
@@ -8068,7 +8211,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06665v1/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "d313bca95f25d49de8ba149036242bf1ca12eddbf7f84e8b2a810e7493a448a0",
-        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06665v1/original.html": "1ab63cb97aa733478f834a3890d624ba3bca82b01a5a261e9a41a314b0b21dc3"
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06665v1/original.html": "1ab63cb97aa733478f834a3890d624ba3bca82b01a5a261e9a41a314b0b21dc3",
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06665v1/acquisition/primary-refresh-2026-11-29/original.html": "9ca4e6780fe3a21c777ef90869efe4c0c8a99420e88415ad6d0e7724675bc1a8"
       }
     },
     {
@@ -8080,7 +8224,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06666v1/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "b9cc4a2b2783553009929d1ac4dcc2485798627662bf95201e4b1837784d1527",
-        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06666v1/original.html": "71cb8839a9927a7cdcc3401837ffeb3e3f06ffa2d1a481b238efc3cf3259b79b"
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06666v1/original.html": "71cb8839a9927a7cdcc3401837ffeb3e3f06ffa2d1a481b238efc3cf3259b79b",
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06666v1/acquisition/primary-refresh-2026-11-29/original.html": "6ffd78f360e2c913a7c052d44c763f13eb6ebf1f042816c2fc6bc43b75d94651"
       }
     },
     {
@@ -8092,7 +8237,8 @@
       "scope": "current",
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06667v1/acquisition/source-completion-2026-09-18/001-http_response_entity.html": "a22847d7d4a41cb8d9f41ec9663da22c6cb3ccd46b6a9f34d27fa1b4c311aa8f",
-        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06667v1/original.html": "22dd7e7fcc07d24d5a906223423501dd90f11b1b270751d25f3adc12637778fc"
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06667v1/original.html": "22dd7e7fcc07d24d5a906223423501dd90f11b1b270751d25f3adc12637778fc",
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06667v1/acquisition/primary-refresh-2026-11-29/original.html": "8518199961d0c8bf7444925e2d2875fe8823263e5c91fe06be04f6bdf68e67cd"
       }
     },
     {
@@ -8103,7 +8249,8 @@
       "source_type": "html",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.48550_arxiv.2606.00587v2/acquisition/fulltext-baselines-2026-10-21/499e23dcaf.html": "bf759f52be964a1f2dc26c4fc9cf09ffc353a945dc6e6092a4e6db7529ec4080"
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2606.00587v2/acquisition/fulltext-baselines-2026-10-21/499e23dcaf.html": "bf759f52be964a1f2dc26c4fc9cf09ffc353a945dc6e6092a4e6db7529ec4080",
+        "tests/fixtures/golden_criteria/10.48550_arxiv.2606.00587v2/acquisition/primary-refresh-2026-11-29/original.html": "adbbe247564d269583edfde8848cc88abfa567ce15718496d50ec47ec9180787"
       }
     },
     {
@@ -8137,7 +8284,8 @@
       "source_type": "xml",
       "scope": "current",
       "source_hashes": {
-        "tests/fixtures/golden_criteria/10.5194_amt-17-1-2024/original.xml": "8989db8d961a9d73be31251f6587b9e9f24448e88a68dda11cb472f51151d9c6"
+        "tests/fixtures/golden_criteria/10.5194_amt-17-1-2024/original.xml": "8989db8d961a9d73be31251f6587b9e9f24448e88a68dda11cb472f51151d9c6",
+        "tests/fixtures/golden_criteria/10.5194_amt-17-1-2024/acquisition/primary-refresh-2026-11-29/original.xml": "cc92718a63d5ccd71bb8ac61a79a22a94e7486bb0e6b3fa0c51e59102bb4c354"
       }
     },
     {
@@ -8242,6 +8390,105 @@
       "source_hashes": {
         "tests/fixtures/golden_criteria/10.5194_tc-18-1-2024/original.xml": "c48c07113579b59933049af95f80cdb2635a6690b947124fdbd95528aaedc125"
       }
+    },
+    {
+      "sample_id": "10.1111_cas.16117",
+      "path": "tests/fixtures/golden_criteria/10.1111_cas.16117/derived/primary-refresh-2026-11-29/extracted.md",
+      "doi": "10.1111/cas.16117",
+      "provider": "wiley",
+      "scope": "current",
+      "source_hashes": {
+        "tests/fixtures/golden_criteria/10.1111_cas.16117/acquisition/primary-refresh-2026-11-29/original.html": "4144da22ddc83e429ab6f4ca20d0f34a98e60fd57505e7f8fa7840f14a8637b8"
+      },
+      "source_type": "html"
+    },
+    {
+      "sample_id": "10.1039_c4sc02365j",
+      "path": "tests/fixtures/golden_criteria/10.1039_c4sc02365j/extracted.md",
+      "doi": "10.1039/c4sc02365j",
+      "provider": "rsc",
+      "scope": "current",
+      "source_hashes": {
+        "tests/fixtures/golden_criteria/10.1039_c4sc02365j/acquisition/primary-refresh-2026-11-29/original.html": "33240c990b89c52c8e0245a38f3ce212eab368976ffb3f2ef238d0a2e2ee766f"
+      },
+      "source_type": "html"
+    },
+    {
+      "sample_id": "10.1039_d5gc03562g",
+      "path": "tests/fixtures/golden_criteria/10.1039_d5gc03562g/extracted.md",
+      "doi": "10.1039/d5gc03562g",
+      "provider": "rsc",
+      "scope": "current",
+      "source_hashes": {
+        "tests/fixtures/golden_criteria/10.1039_d5gc03562g/acquisition/primary-refresh-2026-11-29/original.html": "9297349ac6b58452a63e339e770a10f2f8aadb51067f29395ad1a7ab4ec15a44"
+      },
+      "source_type": "html"
+    },
+    {
+      "sample_id": "10.1039_d5mh02051d",
+      "path": "tests/fixtures/golden_criteria/10.1039_d5mh02051d/extracted.md",
+      "doi": "10.1039/d5mh02051d",
+      "provider": "rsc",
+      "scope": "current",
+      "source_hashes": {
+        "tests/fixtures/golden_criteria/10.1039_d5mh02051d/acquisition/primary-refresh-2026-11-29/original.html": "3e825804fd6858739ea16be91a69bc11214ccea36b12276bb4af8a57aa9fd627"
+      },
+      "source_type": "html"
+    },
+    {
+      "sample_id": "10.1039_d5sc03855c",
+      "path": "tests/fixtures/golden_criteria/10.1039_d5sc03855c/extracted.md",
+      "doi": "10.1039/d5sc03855c",
+      "provider": "rsc",
+      "scope": "current",
+      "source_hashes": {
+        "tests/fixtures/golden_criteria/10.1039_d5sc03855c/acquisition/primary-refresh-2026-11-29/original.html": "bb386cf53f9e2e29ee965b5a297ce16a304e7b11d47c34c51eb4a785cff77fe5"
+      },
+      "source_type": "html"
+    },
+    {
+      "sample_id": "10.1093_nsr_nwae442",
+      "path": "tests/fixtures/golden_criteria/10.1093_nsr_nwae442/extracted.md",
+      "doi": "10.1093/nsr/nwae442",
+      "provider": "oxfordacademic",
+      "scope": "current",
+      "source_hashes": {
+        "tests/fixtures/golden_criteria/10.1093_nsr_nwae442/acquisition/primary-refresh-2026-11-29/original.html": "e90ee4e28545d64da87cbfd719cc158a181272f35b19d04dcb908aacbfaea496"
+      },
+      "source_type": "html"
+    },
+    {
+      "sample_id": "10.1109_MPER.1985.5526567",
+      "path": "tests/fixtures/golden_criteria/10.1109_MPER.1985.5526567/extracted.md",
+      "doi": "10.1109/MPER.1985.5526567",
+      "provider": "ieee",
+      "scope": "current",
+      "source_hashes": {
+        "tests/fixtures/golden_criteria/10.1109_MPER.1985.5526567/acquisition/primary-refresh-2026-11-29/original.pdf": "a59e5050d9bf4dcb68c131e6c24f072cfc5472d73bb94b100d840b54e1c6fddf"
+      },
+      "source_type": "pdf"
+    },
+    {
+      "sample_id": "10.1109_PGEC.1967.264619",
+      "path": "tests/fixtures/golden_criteria/10.1109_PGEC.1967.264619/extracted.md",
+      "doi": "10.1109/PGEC.1967.264619",
+      "provider": "ieee",
+      "scope": "current",
+      "source_hashes": {
+        "tests/fixtures/golden_criteria/10.1109_PGEC.1967.264619/acquisition/primary-refresh-2026-11-29/original.pdf": "ded442f53a6f077dc91d6313496105181672300a08f1337ac6cfe06a85d14184"
+      },
+      "source_type": "pdf"
+    },
+    {
+      "sample_id": "10.1038_s41467-026-79394-9",
+      "path": "tests/fixtures/golden_criteria/10.1038_s41467-026-79394-9/extracted.md",
+      "doi": "10.1038/s41467-026-79394-9",
+      "provider": "springer",
+      "scope": "current",
+      "source_hashes": {
+        "tests/fixtures/golden_criteria/10.1038_s41467-026-79394-9/acquisition/primary-refresh-2026-11-29/original.pdf": "52644ae4b74d7e852bd6a1784301efebd76ea8722c1c76c3293515f8cad91172"
+      },
+      "source_type": "pdf"
     }
   ],
   "cases": [

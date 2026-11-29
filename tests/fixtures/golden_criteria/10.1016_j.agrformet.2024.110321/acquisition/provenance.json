@@ -57,6 +57,22 @@
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes",
       "original_body_file": "acquisition/source-completion-2026-09-18/002-http_response_entity.xml"
+    },
+    {
+      "doi": "10.1016/j.agrformet.2024.110321",
+      "provider": "elsevier",
+      "final_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.agrformet.2024.110321?view=FULL",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/xml;charset=UTF-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:54:29.146257+00:00",
+      "body_file": "original.xml",
+      "size": 371953,
+      "sha256": "6911d5636d72a01ada5becf7f6b9f0c3d29deed8981c37a47bb6fe117c1b1a9f",
+      "route": "xml_api",
+      "source_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.agrformet.2024.110321?view=FULL"
     }
   ]
 }

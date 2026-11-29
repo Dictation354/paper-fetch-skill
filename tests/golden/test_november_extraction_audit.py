@@ -11,6 +11,7 @@ import pytest
 from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
+from paper_fetch.acquisition import is_pdf_article
 from paper_fetch.models.markdown import iter_markdown_images
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample
@@ -69,15 +70,13 @@ def test_audited_current_output_is_persisted_and_links_are_portable(
     output = tmp_path / "article.md"
     output.write_text(markdown)
     assert output.read_bytes() == baseline.read_bytes()
-    if fixture.route_kind != "pdf_fallback":
+    if not is_pdf_article(article):
         assert "javascript:" not in markdown
     html = BeautifulSoup(
         MarkdownIt("commonmark", {"html": True}).render(markdown), "lxml"
     )
     local_ids = {n["id"] for n in html.select("[id]")}
-    for anchor in (
-        [] if fixture.route_kind == "pdf_fallback" else html.select("a[href]")
-    ):
+    for anchor in [] if is_pdf_article(article) else html.select("a[href]"):
         href = anchor["href"]
         assert not href.startswith("/"), href
         if href.startswith("#"):
@@ -119,6 +118,7 @@ def test_audited_current_output_is_persisted_and_links_are_portable(
             assert f"![Figura {number}]" in markdown
             assert f"**Figura {number}.**" in markdown
     if fixture.provider == "frontiers":
+        assert not re.search(r"et al\.\s*\.", markdown)
         count = 6 if "fpls" in sample_id else 1
         assert markdown.count("## Supplementary") == 1
         for number in range(1, count + 1):
@@ -373,3 +373,147 @@ def test_saved_plos_xml_tables_appear_once_and_reference_names_keep_spacing():
                     for n in name.find_all(recursive=False)
                 )
                 assert expected in reference["raw"]
+
+
+@pytest.mark.parametrize(
+    "doi,count",
+    [
+        ("10.1088/1681-7575/ae1dfc", 22),
+        ("10.1088/1748-9326/ab7d02", 27),
+        ("10.1088/2058-9565/ac3460", 44),
+        ("10.1088/1748-9326/aa9f73", 70),
+    ],
+)
+def test_iop_bibliography_preserves_nonempty_publisher_slots(doi, count):
+    fixture = golden_corpus_fixture_for_doi(doi)
+    soup = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    original = soup.select('meta[name="citation_reference"]')
+    slots = [
+        index
+        for index, node in enumerate(original, 1)
+        if node.get("content", "").strip()
+    ]
+    article = build_article_from_fixture(fixture)
+    assert len(slots) == len(article.references) == count
+    assert [int(ref.raw.split(".", 1)[0]) for ref in article.references] == slots
+    if doi.endswith("ae1dfc"):
+        assert re.search(
+            r"10\s*\^\s*\{?[-−]\s*8", persisted_fixture_markdown(fixture, article)
+        )
+
+
+@pytest.mark.parametrize(
+    "doi,markers",
+    [
+        ("10.1109/TCOMM.2024.3395332", ["#### Remark 2:"]),
+        (
+            "10.1038/s41586-026-11124-z",
+            [
+                "## Acknowledgements",
+                "## Funding",
+                "## Contributions",
+                "## Ethics declarations",
+            ],
+        ),
+        (
+            "10.1126/science.ady3136",
+            [
+                "### License information:",
+                "Author Accepted Manuscript (AAM)",
+                "## Supplementary Materials",
+            ],
+        ),
+        (
+            "10.1126/science.adp0212",
+            [
+                "## Supplementary Materials",
+                "Correction (8 August 2024)",
+                "Figures 1 and 4, A to C",
+            ],
+        ),
+        (
+            "10.1111/gcb.15322",
+            ["**Equation 8.**", "By obtaining a time derivative", "**Equation 9.**"],
+        ),
+        (
+            "10.1175/jpo-d-23-0234.1",
+            [
+                "## APPENDIX A",
+                "### Numerical Solution of the Instanton Equations",
+                "This pseudocode is used",
+                "## APPENDIX B",
+            ],
+        ),
+        (
+            "10.1098/rsos.150470",
+            ["*Plesiochelys etalloni*", "## References (58 total, showing 58)"],
+        ),
+    ],
+)
+def test_source_specific_statements_and_controls(doi, markers):
+    fixture = golden_corpus_fixture_for_doi(doi)
+    article = build_article_from_fixture(fixture)
+    markdown = persisted_fixture_markdown(fixture, article)
+    pos = 0
+    for marker in markers:
+        pos = markdown.index(marker, pos) + len(marker)
+
+
+def test_arxiv_abstract_ends_before_four_figures_and_methods():
+    fixture = golden_corpus_fixture_for_doi("10.48550/arxiv.2605.06666v1")
+    soup = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    original = soup.select_one(".ltx_abstract")
+    assert original and not original.select("figure")
+    article = build_article_from_fixture(fixture)
+    markdown = persisted_fixture_markdown(fixture, article)
+    abstract, body = markdown.split("## Full text")
+    assert "![" not in abstract
+    prose, _ = body.split("## I Methods")
+    for number in range(1, 5):
+        assert f"![Figure {number}]" in prose
+
+
+def test_mdpi_new_template_equation_and_inline_variables_from_same_article():
+    fixture = golden_corpus_fixture_for_doi("10.3390/math11030657")
+    soup = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    state = json.loads(soup.select_one("#__NUXT_DATA__").string)
+    key = (
+        urlsplit(soup.select_one("link[rel=canonical]")["href"])
+        .path.strip("/")
+        .replace("/", "-")
+    )
+    record = next(entry for entry in state if isinstance(entry, dict) and key in entry)
+    contents = BeautifulSoup(state[state[record[key]]["contents"]], "lxml")
+    formula_id = "FD1-mathematics-11-00657"
+    assert soup.find(id=formula_id).find("mjx-lazy")
+    equation = contents.find(id=formula_id).math
+    assert equation.find("msub") and equation.find("msup")
+    assert equation.find("mi").get_text(strip=True) == "Y"
+    article = build_article_from_fixture(fixture)
+    markdown = persisted_fixture_markdown(fixture, article)
+    display = markdown.split("An SFA model can be described by Equation (1):", 1)[
+        1
+    ].split("where", 1)[0]
+    assert re.search(r"\$\$\s*Y_\{i\}.*?e\^\{vi - ui\}.*?\$\$\s*\(1\)", display, re.S)
+    assert re.search(r"The random error term \$[^$]*v_\{i\}[^$]+\$ is mainly", markdown)
+    assert re.search(
+        r"The non-negative error term \$[^$]*u_\{i\}[^$]+\$ takes", markdown
+    )
+
+
+def test_ieee_pdf_rejects_same_prefix_with_different_final_digit():
+    from paper_fetch.providers._pdf_common import (
+        PdfFetchFailure,
+        pdf_fetch_result_from_bytes,
+    )
+
+    fixture = golden_corpus_fixture_for_doi("10.1109/PGEC.1967.264619")
+    with pytest.raises(PdfFetchFailure) as failure:
+        pdf_fetch_result_from_bytes(
+            artifact_dir=None,
+            source_url=fixture.source_url,
+            final_url=fixture.source_url,
+            pdf_bytes=fixture.raw_path.read_bytes(),
+            expected_identity={"doi": "10.1109/PGEC.1967.264618"},
+        )
+    assert failure.value.kind == "identity_mismatch"

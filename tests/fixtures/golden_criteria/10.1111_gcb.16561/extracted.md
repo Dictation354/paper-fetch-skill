@@ -302,7 +302,7 @@ All observation-based datasets that support the findings of this study are publi
 
 29. Greve, P., Gudmundsson, L., & Seneviratne, S. (2018). Regional scaling of annual mean precipitation and water availability with global temperature change. *Earth System Dynamics*, 9, 227–240. https://doi.org/10.5194/esd-9-227-2018
 
-30. Guillevic, P., Koster, R. D., Suarez, M. J., Bounoua, L., Collatz, G. J., Los, S. O., & Mahanama, S. P. P. (2002). Influence of the interannual variability of vegetation on the surface energy balance—A global sensitivity study. *Journal of Hydrometeorology*, 3(6), 617–629. https://doi.org/10.1175/1525-7541(2002)003<0617:IOTIVO&gt;2.0.CO;2
+30. Guillevic, P., Koster, R. D., Suarez, M. J., Bounoua, L., Collatz, G. J., Los, S. O., & Mahanama, S. P. P. (2002). Influence of the interannual variability of vegetation on the surface energy balance—A global sensitivity study. *Journal of Hydrometeorology*, 3(6), 617–629. https://doi.org/10.1175/1525-7541(2002)003<0617:IOTIVO&gt;2.0.CO;2 https://doi.org/10.1175/1525-7541(2002)003<0617:iotivo>2.0.co;2
 
 31. Harris, I., Jones, P., Osborn, T., & Lister, D. (2014). Updated high-resolution grids of monthly climatic observations—The CRU TS3.10 dataset. *International Journal of Climatology*, 34(3), 623–642. https://doi.org/10.1002/joc.3711
 

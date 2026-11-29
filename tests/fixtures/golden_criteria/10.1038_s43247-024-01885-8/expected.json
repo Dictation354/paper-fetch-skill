@@ -1,10 +1,10 @@
 {
   "counts": {
     "abstract_sections": 1,
-    "body_sections": 11,
+    "body_sections": 15,
     "figures": 8,
     "references": 48,
-    "sections": 15,
+    "sections": 19,
     "tables": 0
   },
   "expected_content_kind": "fulltext",
@@ -22,8 +22,8 @@
     "sample_id": "10.1038_s43247-024-01885-8",
     "provider": "springer",
     "doi": "10.1038/s43247-024-01885-8",
-    "original": "tests/fixtures/golden_criteria/10.1038_s43247-024-01885-8/original.html",
-    "sha256": "1f25b9e881d41c2536d2609b924b2f042358888760c19e68aa90d8bb238983b0",
+    "original": "tests/fixtures/golden_criteria/10.1038_s43247-024-01885-8/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "ae86a14c6ae9c8d63c48dbd209f28d9f1affa4a459989d79b24f757637d4b97c",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,12 +82,11 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "meta[name=\"citation_author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.1038_s43247-024-01885-8/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
@@ -97,14 +96,18 @@
       "tex_checked": 0,
       "mathml_checked": 0,
       "empty_excluded": 0
-    },
-    "asset_replay": "Verified captured same-paper table pages now use the existing full Springer replay. Figure count is derived independently from original figure/figcaption nodes labeled Fig. N, excluding Table 1."
+    }
   },
   "source_objects": [
     {
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1038_s43247-024-01885-8/original.html",
       "sha256": "1f25b9e881d41c2536d2609b924b2f042358888760c19e68aa90d8bb238983b0",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "ae86a14c6ae9c8d63c48dbd209f28d9f1affa4a459989d79b24f757637d4b97c",
       "tables": [],
       "mathml": []
     }

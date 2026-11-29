@@ -9,7 +9,10 @@ from bs4 import BeautifulSoup
 from paper_fetch.providers import (
     _royalsocietypublishing_html,
 )
-from tests.golden_corpus import GoldenCorpusFixture, build_article_from_fixture
+from tests.golden_corpus import (
+    build_article_from_fixture,
+    golden_corpus_fixture_for_doi,
+)
 from tests.golden_criteria import golden_criteria_sample_for_doi
 from tests.support.acquired_publisher_inputs import CapturedSourceFixture, _record
 from tests.support.canonical_content import comparable_cell
@@ -65,9 +68,8 @@ def test_recorded_section_links_resolve_to_original_heading_targets() -> None:
     assert rendered_external == external
 
 
-def _render_markdown_for_fixture(doi: str) -> str:
-    sample = golden_criteria_sample_for_doi(doi)
-    fixture = GoldenCorpusFixture(sample_id=str(sample["sample_id"]), sample=sample)
+def _render_markdown_for_fixture(doi: str, *, historical: bool = False) -> str:
+    fixture = golden_corpus_fixture_for_doi(doi, historical=historical)
     article = build_article_from_fixture(fixture)
     return article.to_ai_markdown(include_refs="all")
 
@@ -278,7 +280,7 @@ def test_markdown_contract_pdf_fallback_fixture() -> None:
     """PDF fallback Markdown uses the shared text-only PDF conversion baseline."""
 
     # markdown-review: purpose=pdf_fallback doi=10.1098/rsta.2020.0108
-    markdown = _render_markdown_for_fixture("10.1098/rsta.2020.0108")
+    markdown = _render_markdown_for_fixture("10.1098/rsta.2020.0108", historical=True)
     assert markdown.strip()
     assert re.search(r"(?m)^#{1,6}\s+\S+", markdown) or re.search(
         r"[A-Za-z]{20,}", markdown

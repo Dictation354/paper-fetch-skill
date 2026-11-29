@@ -4,16 +4,16 @@
     "authors": true,
     "abstract": true,
     "body": true,
-    "figures": false,
+    "figures": true,
     "references": true,
     "data_availability": true,
     "code_availability": true
   },
   "counts": {
-    "sections": 21,
+    "sections": 26,
     "abstract_sections": 1,
-    "body_sections": 16,
-    "figures": 0,
+    "body_sections": 19,
+    "figures": 11,
     "tables": 0,
     "references": 66
   },
@@ -22,8 +22,8 @@
     "sample_id": "10.1038_s41561-022-00974-7",
     "provider": "springer",
     "doi": "10.1038/s41561-022-00974-7",
-    "original": "tests/fixtures/golden_criteria/10.1038_s41561-022-00974-7/original.html",
-    "sha256": "9b6d9076043182d3534536f94f199980d505b05a01d8b741c1598936022a4e47",
+    "original": "tests/fixtures/golden_criteria/10.1038_s41561-022-00974-7/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "212b8e5a71f32aa8901ca22a122768e1acd56e4b97d7cb31cd3f5555740bade8",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,12 +82,11 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "meta[name=\"citation_author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.1038_s41561-022-00974-7/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
@@ -97,14 +96,18 @@
       "tex_checked": 0,
       "mathml_checked": 0,
       "empty_excluded": 0
-    },
-    "behavior_changes": "2026-10-20: source scientific back matter and real subsection boundaries retained; supplementary sections are excluded from body sufficiency; original DOM/XML remains the expectation source."
+    }
   },
   "source_objects": [
     {
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1038_s41561-022-00974-7/original.html",
       "sha256": "9b6d9076043182d3534536f94f199980d505b05a01d8b741c1598936022a4e47",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "212b8e5a71f32aa8901ca22a122768e1acd56e4b97d7cb31cd3f5555740bade8",
       "tables": [],
       "mathml": []
     }

@@ -22,8 +22,8 @@
     "sample_id": "10.1098_rsos.201200",
     "provider": "royalsocietypublishing",
     "doi": "10.1098/rsos.201200",
-    "original": "tests/fixtures/golden_criteria/10.1098_rsos.201200/original.html",
-    "sha256": "1be274bda89058f3ad8a800662c071426ed421ecffa802b18995bd90661ff642",
+    "original": "tests/fixtures/golden_criteria/10.1098_rsos.201200/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "6d704d44f43496fc8640f2b35335306dd06092e3854020d10b1aede46dd25e8b",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,13 +82,15 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
-      "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
-      "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
+      "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence."
     ],
     "author_source": "meta[name=\"citation_author\"]",
-    "provenance": null,
-    "captured_image_files": [],
+    "provenance": "tests/fixtures/golden_criteria/10.1098_rsos.201200/acquisition/provenance.json",
+    "captured_image_files": [
+      "tests/fixtures/golden_criteria/10.1098_rsos.201200/acquisition/asset-evidence-2026-09-18/7a1a58317529528edb.png",
+      "tests/fixtures/golden_criteria/10.1098_rsos.201200/acquisition/asset-evidence-2026-09-18/820b73097b99d9f3cf.png",
+      "tests/fixtures/golden_criteria/10.1098_rsos.201200/acquisition/asset-evidence-2026-09-18/8f74f134c4f907cc84.png"
+    ],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
     ],
@@ -97,14 +99,18 @@
       "tex_checked": 0,
       "mathml_checked": 0,
       "empty_excluded": 0
-    },
-    "behavior_changes": "2026-10-20: source scientific back matter and real subsection boundaries retained; supplementary sections are excluded from body sufficiency; original DOM/XML remains the expectation source."
+    }
   },
   "source_objects": [
     {
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1098_rsos.201200/original.html",
       "sha256": "1be274bda89058f3ad8a800662c071426ed421ecffa802b18995bd90661ff642",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "6d704d44f43496fc8640f2b35335306dd06092e3854020d10b1aede46dd25e8b",
       "tables": [],
       "mathml": []
     }

@@ -226,7 +226,7 @@ The data that support the findings of this study are available from: [https://do
 
 29. Dixon, A. P., Faber-Langendoen, D., Josse, C., Morrison, J., & Loucks, C. J. (2014). Distribution mapping of world grassland types. *Journal of Biogeography*, 41(11), 2003–2019. https://doi.org/10.1111/jbi.12381
 
-30. D'Odorico, P., Porporato, A., & Runyan, C. W. (2019). Dryland Ecohydrology (2nd ed.). Springer Cham.
+30. D'Odorico, P., Porporato, A., & Runyan, C. W. (2019). Dryland Ecohydrology (2nd ed.). Springer Cham. https://doi.org/10.1007/978-3-030-23269-6
 
 31. Dubovyk, O., Ghazaryan, G., González, J., Graw, V., Löw, F., & Schreier, J. (2019). Drought Hazard in Kazakhstan in 2000–2016: A remote sensing perspective. *Environmental Monitoring and Assessment*, 191(8), 510. https://doi.org/10.1007/s10661-019-7620-z
 
@@ -238,19 +238,19 @@ The data that support the findings of this study are available from: [https://do
 
 35. Fraley, C., & Raftery, A. E. (2002). Model-based clustering, discriminant analysis, and density estimation. *Journal of the American Statistical Association*, 97(458), 611–631. https://doi.org/10.1198/016214502760047131
 
-36. Fraser, E., Dougill, A., Klaus, H., Quinn, C., Sendzimir, J., & Termansen, M. (2011). Assessing vulnerability to climate change in dryland livelihood systems: Conceptual challenges and interdisciplinary solutions. *Ecology and Society*, 16(3), 1–12.
+36. Fraser, E., Dougill, A., Klaus, H., Quinn, C., Sendzimir, J., & Termansen, M. (2011). Assessing vulnerability to climate change in dryland livelihood systems: Conceptual challenges and interdisciplinary solutions. *Ecology and Society*, 16(3), 1–12. https://doi.org/10.5751/es-03402-160303
 
 37. GCOS. (2022). Essential Climate Variables. https://gcos.wmo.int/index.php/en/essential-climate-variables
 
 38. Giuliani, G., Egger, E., Italiano, J., Poussin, C., Richard, J.-P., & Chatenoux, B. (2020). Essential variables for environmental monitoring: What are the possible contributions of earth observation data cubes? *Data*, 5(4), 100. https://doi.org/10.3390/data5040100
 
-39. Götmark, F., Götmark, E., & Jensen, A. M. (2016). Why Be a shrub? A basic model and hypotheses for the adaptive values of a common growth form. *Frontiers in Plant Science*, 7, 1095.
+39. Götmark, F., Götmark, E., & Jensen, A. M. (2016). Why Be a shrub? A basic model and hypotheses for the adaptive values of a common growth form. *Frontiers in Plant Science*, 7, 1095. https://doi.org/10.3389/fpls.2016.01095
 
 40. Greve, P., Roderick, M. L., Ukkola, A. M., & Wada, Y. (2019). The aridity index under global warming. *Environmental Research Letters*, 14(12), 124006. https://doi.org/10.1088/1748-9326/ab5046
 
 41. Huang, J., Haipeng, Y., Dai, A., Wei, Y., & Kang, L. (2017). Drylands face potential threat under 2°C global warming target. *Nature Climate Change*, 7(6), 417–422. https://doi.org/10.1038/nclimate3275
 
-42. Huang, J., Haipeng, Y., Guan, X., Wang, G., & Guo, R. (2016). Accelerated dryland expansion under climate change. *Nature Climate Change*, 6(October), 166–171.
+42. Huang, J., Haipeng, Y., Guan, X., Wang, G., & Guo, R. (2016). Accelerated dryland expansion under climate change. *Nature Climate Change*, 6(October), 166–171. https://doi.org/10.1038/nclimate2837
 
 43. Huang, W., Duan, W., & Chen, Y. (2021). Rapidly declining surface and terrestrial water resources in Central Asia driven by socio-economic and climatic changes. *Science of the Total Environment*, 784, 147193. https://doi.org/10.1016/j.scitotenv.2021.147193
 
@@ -374,7 +374,7 @@ The data that support the findings of this study are available from: [https://do
 
 103. Zhou, Y., Singh, J., Butnor, J. R., Coetsee, C., Boucher, P. B., Case, M. F., Hockridge, E. G., Davies, A. B., & Staver, A. C. (2022). Limited increases in savanna carbon stocks over decades of fire suppression. *Nature*, 603(7901), 445–449. https://doi.org/10.1038/s41586-022-04438-1
 
-104. Zhu, Z., Piao, S., Myneni, R. B., Huang, M., Zeng, Z., Canadell, J. G., Ciais, P., Sitch, S., Friedlingstein, P., Arneth, A., Cao, C., Cheng, L., Kato, E., Koven, C., Li, Y., Lian, X., Liu, Y., Liu, R., Mao, J., … Zeng, N. (2016). Greening of the earth and its drivers. *Nature Climate Change*, 6(8), 791–795.
+104. Zhu, Z., Piao, S., Myneni, R. B., Huang, M., Zeng, Z., Canadell, J. G., Ciais, P., Sitch, S., Friedlingstein, P., Arneth, A., Cao, C., Cheng, L., Kato, E., Koven, C., Li, Y., Lian, X., Liu, Y., Liu, R., Mao, J., … Zeng, N. (2016). Greening of the earth and its drivers. *Nature Climate Change*, 6(8), 791–795. https://doi.org/10.1038/nclimate3004
 
 105. Zirondi, H. L., Ooi, M. K. J., & Fidelis, A. (2021). Fire-triggered flowering is the dominant post-fire strategy in a tropical savanna. *Journal of Vegetation Science*, 32(2), e12995. https://doi.org/10.1111/jvs.12995
 

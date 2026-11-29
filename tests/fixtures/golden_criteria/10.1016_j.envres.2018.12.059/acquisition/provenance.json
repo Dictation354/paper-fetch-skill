@@ -320,6 +320,22 @@
         "first_page_excerpt": "New approach to identifying proper thresholds for a heat warning system using \nhealth risk increments \nYu-Ting Cheng1, Shih-Chun Candice Lung1,2,3*, Jing-Shiang Hwang4* \n \n1Research Center for Environmental Changes, Academia Sinica, Taipei, Taiwan 115. \n2Department of Atmospheric Sciences, National Taiwan University, Taipei, Taiwan. \n3Institute of Environmental Health, National Taiwan University, Taipei, Taiwan. \n4Institute of Statistical Science, Academia Sinica, Taipei, Taiwan. \n*Corresponding author, Shih-Chun Candice Lung, Research Center for Environmental \nChanges, Academia Sinica, No. 12",
         "valid": true
       }
+    },
+    {
+      "doi": "10.1016/j.envres.2018.12.059",
+      "provider": "elsevier",
+      "final_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.envres.2018.12.059?view=FULL",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/xml;charset=UTF-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:02:29.264198+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.xml",
+      "size": 453952,
+      "sha256": "f17d27218a557bd93944f127bb0a40bb9c13d69a90d02e6b5a10831279a95781",
+      "route": "xml_api",
+      "source_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.envres.2018.12.059?view=FULL"
     }
   ],
   "scope": "Official Elsevier PDF API response entity bytes captured with current provider helper and existing API key; no credentials retained. Existing XML/exact golden route unchanged.",

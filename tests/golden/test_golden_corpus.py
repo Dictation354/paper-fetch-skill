@@ -192,6 +192,10 @@ def test_canonical_all_source_reference_text_and_doi(fixture, subtests):
                     if actual.endswith(suffix):
                         actual = actual[: -len(suffix)].rstrip()
             else:
+                if fixture.provider == "copernicus":
+                    label = node.find("label")
+                    if label is not None and label.get_text(strip=True).isdecimal():
+                        assert reference.raw.startswith(label.get_text(strip=True) + ". ")
                 expected = source_reference_text(fixture, node)
             assert _words(actual.replace(r"\circ", "°")) == _words(expected), (
                 fixture.doi,
@@ -214,6 +218,10 @@ def test_canonical_source_prose_blocks_in_order(fixture):
 
     soup = source_soup(fixture)
     blocks = source_prose_blocks(fixture, soup)
+    if fixture.doi == "10.1063/1.39658":
+        assert blocks == []
+        assert build_article_from_fixture(fixture).source == "aip_pdf"
+        return
     assert blocks
     article = build_article_from_fixture(fixture)
     markdown = article.to_ai_markdown(
@@ -261,6 +269,14 @@ def test_canonical_pdf_identity_and_converter_passthrough(fixture):
         assert all(
             document.load_page(i).rect.width > 0 for i in range(document.page_count)
         )
+    if fixture.provider == "ieee":
+        from tests.support.verified_source_inputs import inspect_original
+
+        identity = inspect_original(
+            body, fixture.provider, fixture.doi, fixture.source_url
+        )
+        assert identity["identity"] == "matched"
+        assert identity["doi_evidence"] == "pdf_metadata"
     converted = []
     original = golden_corpus.pdf_fetch_result_from_bytes
 

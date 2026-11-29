@@ -8,7 +8,9 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import Any
+from urllib.parse import unquote, urljoin
 
+from ..acquisition import is_pdf_article
 from ..common_patterns import EXTENDED_DATA_FIGURE_LABEL
 from ..markdown.images import render_markdown_image, short_image_alt
 from ..utils import normalize_text, safe_text
@@ -71,14 +73,36 @@ def asset_link(asset: Asset) -> str:
     )
 
 
-def _rewrite_supplementary_destinations(text: str, assets: Sequence[Asset]) -> str:
-    targets = {
-        str(url): asset.path
-        for asset in assets
-        if asset.kind == "supplementary" and asset.path
-        for url in (asset.url, asset.original_url, asset.source_url)
-        if url
+def _supplementary_destinations(article: ArticleModel) -> dict[str, str]:
+    paths: dict[str, set[str]] = {}
+    for asset in article.assets:
+        if asset.kind != "supplementary":
+            continue
+        link = asset_link(asset)
+        if link and (asset.path or asset.url):
+            resolved_href = (
+                urljoin(article.metadata.landing_page_url or "", asset.source_href)
+                if asset.source_href
+                else None
+            )
+            for url in (
+                asset.url,
+                asset.download_url,
+                asset.original_url,
+                asset.source_href,
+                resolved_href,
+                asset.source_url,
+            ):
+                if url:
+                    paths.setdefault(url, set()).add(link)
+    return {
+        url: next(iter(matches))
+        for url, matches in paths.items()
+        if len(matches) == 1 and url not in matches
     }
+
+
+def _rewrite_supplementary_destinations(text: str, targets: Mapping[str, str]) -> str:
     if not targets:
         return text
 
@@ -231,6 +255,7 @@ def _build_markdown_render_plan(
         and asset_profile == "all"
         and (
             section.text.strip()
+            or "](" in section.heading
             or (
                 index + 1 < len(article.sections)
                 and article.sections[index + 1].kind == "supplementary"
@@ -249,11 +274,21 @@ def _build_markdown_render_plan(
     )
     merged_main: list[Section] = []
     by_kind: dict[Any, int] = {}
+    supplementary_targets = (
+        _supplementary_destinations(article)
+        if effective_include_supplementary and not is_pdf_article(article)
+        else {}
+    )
     for section in source_ordered_main_sections:
-        if section.kind == "supplementary":
+        if supplementary_targets and ("](" in section.heading or "](" in section.text):
             section = replace(
                 section,
-                text=_rewrite_supplementary_destinations(section.text, article.assets),
+                heading=_rewrite_supplementary_destinations(
+                    section.heading, supplementary_targets
+                ),
+                text=_rewrite_supplementary_destinations(
+                    section.text, supplementary_targets
+                ),
             )
         key = (
             section.kind
@@ -279,19 +314,27 @@ def _build_markdown_render_plan(
         article.assets,
         asset_profile=asset_profile,
     )
-    rendered_text = "\n".join(section.text for section in source_ordered_main_sections)
+    rendered_text = "\n".join(
+        render_section(section) for section in source_ordered_main_sections
+    )
     seen_supplementary = set()
     filtered_supplementary = []
     for asset in supplementary_assets:
         link = asset_link(asset)
+        if link in supplementary_targets:
+            link = supplementary_targets[link]
+            asset = replace(asset, path=link)
         key = (
             asset.path
-            or asset.original_url
+            or asset.download_url
             or asset.url
+            or asset.original_url
             or asset.anchor_key
             or asset.heading
         )
-        if key in seen_supplementary or (link and f"]({link})" in rendered_text):
+        if key in seen_supplementary or (
+            link and (f"]({link})" in rendered_text or f"](<{link}>)" in rendered_text)
+        ):
             continue
         seen_supplementary.add(key)
         filtered_supplementary.append(asset)
@@ -775,8 +818,12 @@ def asset_block_heading(default_heading: str, assets: Sequence[Asset]) -> str:
     return default_heading
 
 
-def _render_reference_line(reference_raw: str) -> str:
-    normalized = normalize_text(reference_raw)
+def _render_reference_line(reference: Reference) -> str:
+    normalized = normalize_text(reference.raw)
+    doi = normalize_text(reference.doi)
+    comparable = re.sub(r"\\([^\w\s]|_)", r"\1", unquote(normalized)).casefold()
+    if doi and unquote(doi).casefold() not in comparable:
+        normalized += f" https://doi.org/{doi}"
     if NUMBERED_REFERENCE_PATTERN.match(normalized):
         return normalized
     return f"- {normalized}"
@@ -795,7 +842,7 @@ def append_reference_block(
         [f"## References ({total_references} total, showing {shown_references})", ""]
     )
     for reference in references:
-        lines.extend([_render_reference_line(reference.raw), ""])
+        lines.extend([_render_reference_line(reference), ""])
     lines.append("")
 
 
@@ -819,23 +866,27 @@ def append_reference_block_with_budget(
     selected_references: list[RenderedBlock] = []
     remaining_after_header = context.remaining_budget - header_block.token_estimate
     for reference in references:
-        candidate_block = build_rendered_block(
-            [_render_reference_line(reference.raw), ""]
-        )
+        candidate_block = build_rendered_block([_render_reference_line(reference), ""])
         if candidate_block.token_estimate <= remaining_after_header:
             selected_references.append(candidate_block)
             remaining_after_header -= candidate_block.token_estimate
             continue
         if not math.isinf(remaining_after_header) and remaining_after_header > 16:
-            truncated_reference = truncate_text_to_tokens(
-                reference.raw, max(8, int(remaining_after_header - 2))
-            )
-            truncated_block = build_rendered_block(
-                [_render_reference_line(truncated_reference)]
-            )
-            if truncated_block.token_estimate <= remaining_after_header:
-                selected_references.append(truncated_block)
-                remaining_after_header -= truncated_block.token_estimate
+            budget = int(remaining_after_header) - 2
+            if reference.doi:
+                # Reserve the complete identifier before shortening the citation.
+                budget -= estimate_tokens(f" https://doi.org/{reference.doi}")
+            if budget >= 8:
+                raw = truncate_text_to_tokens(reference.raw, budget)
+                if reference.doi and raw.endswith("..."):
+                    # Cut at a word boundary so a partial DOI cannot survive.
+                    raw = raw[:-3].rpartition(" ")[0] + "..."
+                truncated_block = build_rendered_block(
+                    [_render_reference_line(replace(reference, raw=raw))]
+                )
+                if truncated_block.token_estimate <= remaining_after_header:
+                    selected_references.append(truncated_block)
+                    remaining_after_header -= truncated_block.token_estimate
         context.mark_truncated()
         break
 

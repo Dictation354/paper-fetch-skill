@@ -72,6 +72,22 @@
       "sha256": "7bc32cb47e7ae7e73301bfaa79c2895fa815c8be817a4ca1548022907788659e",
       "transport": "Existing paper-fetch provider/runtime; user-directed targeted follow-up",
       "access_conditions": "Existing lawful publisher access; no authentication or access-classification changes"
+    },
+    {
+      "doi": "10.1175/aies-d-23-0093.1",
+      "provider": "ams",
+      "final_url": "https://journals.ametsoc.org/view/journals/aies/3/4/AIES-D-23-0093.1.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:04:49.748637+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 1554568,
+      "sha256": "a724ba1347f5997f6a82d3436a4d6356696bb9f290f4c9bc9b4aca6b0910a3eb",
+      "route": "browser_html",
+      "source_url": "https://journals.ametsoc.org/view/journals/aies/3/4/AIES-D-23-0093.1.xml"
     }
   ]
 }

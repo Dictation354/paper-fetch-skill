@@ -469,7 +469,7 @@ All datasets used in this study are available at [https://doi.org/10.5281/zenodo
 
 - Bremnes, J. B., 2020: Ensemble postprocessing using quantile function regression based on neural networks and Bernstein polynomials. <em>Mon. Wea. Rev.</em>, **148**, 403–414, https://doi.org/10.1175/MWR-D-19-0227.1.
 
-- Brier, G. W., 1950: Verification of forecasts expressed in terms of probability. <em>Mon. Wea. Rev.</em>, **78** (1), 1–3, https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT&gt;2.0.CO;2.
+- Brier, G. W., 1950: Verification of forecasts expressed in terms of probability. <em>Mon. Wea. Rev.</em>, **78** (1), 1–3, https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1950)078<0001:vofeit>2.0.co;2
 
 - Casella, G., and R. L. Berger, 2002: *Statistical Inference*. 2nd ed. Duxbury Press, 686 pp.
 
@@ -499,7 +499,7 @@ All datasets used in this study are available at [https://doi.org/10.5281/zenodo
 
 - Guillaumin, A. P., and L. Zanna, 2021: Stochastic-deep learning parameterization of ocean momentum forcing. <em>J. Adv. Model. Earth Syst.</em>, **13**, e2021MS002534, https://doi.org/10.1029/2021MS002534.
 
-- Hamill, T. M., 2001: Interpretation of rank histograms for verifying ensemble forecasts. <em>Mon. Wea. Rev.</em>, **129**, 550–560, https://doi.org/10.1175/1520-0493(2001)129<0550:IORHFV&gt;2.0.CO;2.
+- Hamill, T. M., 2001: Interpretation of rank histograms for verifying ensemble forecasts. <em>Mon. Wea. Rev.</em>, **129**, 550–560, https://doi.org/10.1175/1520-0493(2001)129<0550:IORHFV&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(2001)129<0550:iorhfv>2.0.co;2
 
 - Haupt, S. E., W. Chapman, S. V. Adams, C. Kirkwood, J. S. Hosking, N. H. Robinson, S. Lerch, and A. C. Subramanian, 2021: Towards implementing artificial intelligence post-processing in weather and climate: Proposed actions from the Oxford 2019 workshop. <em>Philos. Trans. Roy. Soc.</em>, **A379**, 20200091, https://doi.org/10.1098/rsta.2020.0091.
 
@@ -521,7 +521,7 @@ All datasets used in this study are available at [https://doi.org/10.5281/zenodo
 
 - Lakshminarayanan, B., A. Pritzel, and C. Blundell, 2017: Simple and scalable predictive uncertainty estimation using deep ensembles. *NIPS’17: Proceedings of the 31st International Conference on Neural Information Processing Systems*, Curran Associates Inc., 6405–6416, https://dl.acm.org/doi/10.5555/3295222.3295387.
 
-- Leith, C. E., 1974: Theoretical skill of Monte Carlo forecasts. <em>Mon. Wea. Rev.</em>, **102**, 409–418, https://doi.org/10.1175/1520-0493(1974)102<0409:TSOMCF&gt;2.0.CO;2.
+- Leith, C. E., 1974: Theoretical skill of Monte Carlo forecasts. <em>Mon. Wea. Rev.</em>, **102**, 409–418, https://doi.org/10.1175/1520-0493(1974)102<0409:TSOMCF&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1974)102<0409:tsomcf>2.0.co;2
 
 - Liu, J. Z., Z. Lin, S. Padhy, D. Tran, T. Bedrax-Weiss, and B. Lakshminarayanan, 2020: Simple and principled uncertainty estimation with deterministic deep learning via distance awareness. *NIPS’20: Proceedings of the 34th International Conference on Neural Information Processing Systems*, Curran Associates Inc., 7498–7512, https://dl.acm.org/doi/10.5555/3495724.3496353.
 
@@ -537,7 +537,7 @@ All datasets used in this study are available at [https://doi.org/10.5281/zenodo
 
 - Muñoz-Esparza, D., C. Becker, J. A. Sauer, D. J. Gagne II, J. Schreck, and B. Kosović, 2022: On the application of an observations-based machine learning parameterization of surface layer fluxes within an atmospheric large-eddy simulation model. <em>J. Geophys. Res. Atmos.</em>, **127**, e2021JD036214, https://doi.org/10.1029/2021JD036214.
 
-- Murphy, A. H., 1973: A new vector partition of the probability score. <em>J. Appl. Meteor.</em>, **12**, 595–600, https://doi.org/10.1175/1520-0450(1973)012<0595:ANVPOT&gt;2.0.CO;2.
+- Murphy, A. H., 1973: A new vector partition of the probability score. <em>J. Appl. Meteor.</em>, **12**, 595–600, https://doi.org/10.1175/1520-0450(1973)012<0595:ANVPOT&gt;2.0.CO;2. https://doi.org/10.1175/1520-0450(1973)012<0595:anvpot>2.0.co;2
 
 - Murphy, K. P., 2007: *Conjugate Bayesian Analysis of the Gaussian Distribution*. University of British Columbia, 29 pp.
 

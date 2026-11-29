@@ -217,7 +217,7 @@ Laboratory icing flashover experiments were performed under dc voltage to invest
 
 ## References (22 total, showing 22)
 
-1. Y. Hu, “DC flashover performance of ice-covered insulators under complex ambient conditions,” IET Gener. Trans. Distrib. , vol. 10, no. 10, pp. 2504–2511, Jul. 2016, doi: 10.1049/iet-gtd.2015.146.
+1. Y. Hu, “DC flashover performance of ice-covered insulators under complex ambient conditions,” IET Gener. Trans. Distrib. , vol. 10, no. 10, pp. 2504–2511, Jul. 2016, doi: 10.1049/iet-gtd.2015.146. https://doi.org/10.1049/iet-gtd.2015.1463
 
 2. C. Zong, Y. Hu, X. Jiang, R. Xian, Z. Liu, and J. Sun, “AC flashover characteristics and arc development process of glaze ice-covered insulators in natural environment,” Int. J. Electr. Power Energy Syst. , vol. 135, Feb. 2022, Art. no. 107559, doi: 10.1016/j.ijepes.2021.107559.
 
@@ -229,7 +229,7 @@ Laboratory icing flashover experiments were performed under dc voltage to invest
 
 6. C. Fang, “Mapping relation of leakage currents of polluted insulators and discharge arc area,” Frontiers Energy Res. , vol. 9, Nov. 2021, Art. no. 777230, doi: 10.3389/fenrg.2021.777230.
 
-7. C. Li, “Coordinating analysis of leakage current and arc development for icing flashover prediction of HVDC outdoor insulators,” in Proc. 4th Int. Conf Dielectrics , Palermo, Italy, Jul. 2022, pp. 142–145.
+7. C. Li, “Coordinating analysis of leakage current and arc development for icing flashover prediction of HVDC outdoor insulators,” in Proc. 4th Int. Conf Dielectrics , Palermo, Italy, Jul. 2022, pp. 142–145. https://doi.org/10.1109/icd53806.2022.9863542
 
 8. M. Farzaneh, “Insulator flashover under icing conditions,” IEEE Trans. Dielectr. Electr. Insul. , vol. 21, no. 5, pp. 1997–2011, Oct. 2014, doi: 10.1109/TDEI.2014.004598.
 

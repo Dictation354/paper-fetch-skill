@@ -212,3 +212,50 @@ def test_existing_oxford_html_samples_preserve_identity_abstract_and_reference_o
                 re.sub(r"\s+", "", title.get_text())
             ) in visible_markdown(re.sub(r"\s+", "", reference.raw))
     assert "<!--" not in markdown and "citationLinks" not in markdown
+
+
+@pytest.mark.parametrize("suffix", ["btaa153", "btaa161", "btaa823"])
+def test_structured_abstract_owns_each_source_paragraph_and_link(suffix):
+    from urllib.parse import urljoin
+
+    from markdown_it import MarkdownIt
+
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+
+    fixture = golden_corpus_fixture_for_doi("10.1093/bioinformatics/" + suffix)
+    html = fixture.raw_path.read_text()
+    source = BeautifulSoup(html, "lxml").select_one("section.abstract")
+    article = build_oxford_html_article(html, fixture.source_url, fixture.doi)
+    assert article.quality.has_abstract
+    assert article.sections[0].heading == "Abstract"
+    assert article.sections[1].heading.endswith("Introduction")
+    markdown = article.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    assert markdown.splitlines().count("## Abstract") == 1
+    text = markdown.split("## Abstract\n", 1)[1].split("\n## ", 1)[0]
+    rendered = BeautifulSoup(
+        MarkdownIt("commonmark", {"html": True}).render(text), "lxml"
+    )
+    assert [h.get_text(strip=True) for h in rendered.select("h3")] == [
+        h.get_text(strip=True) for h in source.select(".sec > .title")
+    ]
+    for protected in source.select("[data-cfemail]"):
+        encoded = bytes.fromhex(protected["data-cfemail"])
+        protected.string = bytes(value ^ encoded[0] for value in encoded[1:]).decode()
+
+    def words(node):
+        return re.sub(r"\s+", "", node.get_text())
+
+    assert [words(p) for p in rendered.select("p")] == [
+        words(p) for p in source.select("p")
+    ]
+    assert [a["href"] for a in rendered.select("a")] == [
+        urljoin(fixture.source_url, a["href"]) for a in source.select("p a[href]")
+    ]
+    body = BeautifulSoup(
+        MarkdownIt("commonmark", {"html": True}).render(markdown.split("---", 2)[-1]),
+        "lxml",
+    )
+    for p in source.select("p"):
+        assert words(body).count(words(p)) == 1

@@ -36,6 +36,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.1175/jpo-d-23-0234.1",
+      "provider": "ams",
+      "final_url": "https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:04:22.050596+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 2232458,
+      "sha256": "0c15afab0b02f3d2a01e378f6b69e6cd2efc49d1d4f05a9a469d89d8420b8b11",
+      "route": "browser_html",
+      "source_url": "https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml"
     }
   ]
 }

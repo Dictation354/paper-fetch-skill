@@ -35,7 +35,7 @@
       "references": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_reference_text_and_doi",
         "source_count": 77,
-        "scope": "all structured author/title/journal/year/page/e-locator/edition/publisher/comment/web-link/suffix fields and independently decoded DOI in original reference order; plain text references checked in full"
+        "scope": "all captured reference text, numeric tokens and independently decoded DOI, in source order"
       },
       "prose": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_source_prose_blocks_in_order",
@@ -85,8 +85,8 @@
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
-    "author_source": "author-group author",
-    "provenance": null,
+    "author_source": "article > head > author-group author",
+    "provenance": "tests/fixtures/golden_criteria/10.1016_j.ecolind.2023.110326/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"

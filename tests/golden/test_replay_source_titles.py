@@ -82,8 +82,18 @@ def test_legacy_replay_json_yaml_h1_use_original_title(
         # Existing Springer normalization calls the source's Online Methods
         # section Methods; this repair does not change that convention.
         expected_headings[2] = "Methods"
-        assert list(map(_words, body_headings)) == list(map(_words, expected_headings))
-        assert len(article.sections) == 10  # source body, Abstract and Extended Data
+        retained = [
+            "Acknowledgements",
+            "Contributions",
+            "Ethics declarations",
+            "Competing interests",
+        ]
+        for label in retained:
+            assert any(h.get_text(strip=True) == label for h in soup.select("h2, h3"))
+        assert list(map(_words, body_headings)) == list(
+            map(_words, expected_headings + retained)
+        )
+        assert len(article.sections) == 14  # plus Abstract and Extended Data
 
 
 def test_plos_scientific_identifier_survives_source_to_yaml_and_rendered_title():

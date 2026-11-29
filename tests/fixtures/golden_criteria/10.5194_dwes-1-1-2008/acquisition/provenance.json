@@ -82,6 +82,32 @@
       "transport": "Existing Copernicus PDF fallback via HttpTransport.stream_to_file",
       "access_conditions": "Public same-article PDF link in captured publisher landing page; no access-policy changes",
       "original_body_file": "acquisition/source-completion-2026-09-18/003-http_stream_entity.pdf"
+    },
+    {
+      "doi": "10.5194/dwes-1-1-2008",
+      "provider": "copernicus",
+      "final_url": "https://dwes.copernicus.org/articles/1/1/2008/dwes-1-1-2008.pdf",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "application/pdf"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:55:11.275739+00:00",
+      "body_file": "original.pdf",
+      "size": 311717,
+      "sha256": "49c9989467db25ded3dc61ce5349c796e88ca55d5fa2f1dd492435931076463f",
+      "route": "direct_pdf",
+      "pdf_validation": {
+        "pdf_pages": 6,
+        "identity": {
+          "status": "match",
+          "method": "pdf_opening_title",
+          "confidence": "medium",
+          "expected_doi": "10.5194/dwes-1-1-2008",
+          "title_score": 100.0
+        }
+      },
+      "source_url": "https://dwes.copernicus.org/articles/1/1/2008/dwes-1-1-2008.pdf"
     }
   ]
 }

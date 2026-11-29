@@ -135,26 +135,33 @@ def test_filtered_mdpi_appendix_leaves_an_official_table_target():
         "science.adp0212",
     ],
 )
-def test_science_viewer_callouts_keep_their_source_object(suffix):
+@pytest.mark.parametrize("historical", [True, False], ids=["original", "current"])
+def test_science_viewer_callouts_keep_their_source_object(suffix, historical):
     import re
     from urllib.parse import urlsplit
 
     from markdown_it import MarkdownIt
 
     from tests.golden_corpus import golden_corpus_fixture_for_doi
-    from tests.golden_criteria import golden_criteria_asset
+    from tests.support.replay import build_article_from_fixture
 
-    fixture = golden_corpus_fixture_for_doi("10.1126/" + suffix)
+    fixture = golden_corpus_fixture_for_doi("10.1126/" + suffix, historical=historical)
     soup = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
-    markdown = golden_criteria_asset(fixture.doi, "extracted.md").read_text()
+    markdown = build_article_from_fixture(fixture).to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
     rendered = BeautifulSoup(
         MarkdownIt("commonmark", {"html": True}).render(markdown), "lxml"
     )
     source = {}
-    for a in soup.select('a[data-target^="core-fv-"]'):
+    viewer = historical or bool(soup.select_one('a[data-target^="core-fv-"]'))
+    selector = 'a[data-target^="core-fv-"]' if viewer else '#bodymatter a[href^="#"]'
+    for a in soup.select(selector):
         label = a.get_text(" ", strip=True)
         if re.fullmatch(r"(?:Fig\.|Table)\s+\d+", label):
-            target = a["data-target"].removeprefix("core-fv-")
+            target = (
+                a["data-target"].removeprefix("core-fv-") if viewer else a["href"][1:]
+            )
             assert soup.find(id=target)
             assert source.setdefault(label, target) == target
     assert source

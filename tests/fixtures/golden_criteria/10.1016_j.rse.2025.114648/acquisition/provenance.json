@@ -57,6 +57,22 @@
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes",
       "original_body_file": "acquisition/source-completion-2026-09-18/002-http_response_entity.xml"
+    },
+    {
+      "doi": "10.1016/j.rse.2025.114648",
+      "provider": "elsevier",
+      "final_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.rse.2025.114648?view=FULL",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/xml;charset=UTF-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:00:53.849496+00:00",
+      "body_file": "original.xml",
+      "size": 617007,
+      "sha256": "900efe9444b24b8e71d9acb9651fe415fe6f8d6b4a5c1db3b65132afe82cc976",
+      "route": "xml_api",
+      "source_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.rse.2025.114648?view=FULL"
     }
   ]
 }

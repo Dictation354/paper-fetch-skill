@@ -1,5 +1,5 @@
 ---
-title: "A field-based method for simultaneous measurements of the d18O and d13C of soil CO2 efflux"
+title: "A field-based method for simultaneous measurements of the δ18O and δ13C of soil CO2 efflux"
 authors: "Mortazavi, B., Prater, J. L., Chanton, J. P."
 journal: "Biogeosciences"
 doi: "10.5194/bg-1-1-2004"
@@ -11,7 +11,7 @@ has_abstract: true
 token_estimate: 11086
 ---
 
-# A field-based method for simultaneous measurements of the d18O and d13C of soil CO2 efflux
+# A field-based method for simultaneous measurements of the δ18O and δ13C of soil CO2 efflux
 
 Biogeosciences, 1, 1–9, 2004 www.biogeosciences.net/bg/1/1/ SRef-ID: 1726-4189/bg/2004-1-1 
 

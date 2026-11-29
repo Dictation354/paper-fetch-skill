@@ -1,0 +1,39 @@
+{
+  "records": [
+    {
+      "doi": "10.1038/s41467-026-79394-9",
+      "provider": "springer",
+      "requested_url": "https://www.nature.com/articles/s41467-026-79394-9_reference.pdf",
+      "final_url": "https://www.nature.com/articles/s41467-026-79394-9_reference.pdf",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "application/pdf"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:44:17.356482+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.pdf",
+      "size": 3623037,
+      "sha256": "52644ae4b74d7e852bd6a1784301efebd76ea8722c1c76c3293515f8cad91172",
+      "route": "direct_pdf",
+      "pdf_validation": {
+        "pdf_pages": 27
+      }
+    },
+    {
+      "doi": "10.1038/s41467-026-79394-9",
+      "provider": "springer",
+      "requested_url": "https://www.nature.com/articles/s41467-026-79394-9?error=cookies_not_supported",
+      "final_url": "https://www.nature.com/articles/s41467-026-79394-9?error=cookies_not_supported",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:43:02.144481+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/landing.html",
+      "size": 259572,
+      "sha256": "a324cce73e9a81e12ed1b4d9c473a902b4dd91c6a46d7e0f01c0ed6997e0b553",
+      "route": "direct_html"
+    }
+  ]
+}

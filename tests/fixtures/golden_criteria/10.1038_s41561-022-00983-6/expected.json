@@ -4,16 +4,16 @@
     "authors": false,
     "abstract": false,
     "body": true,
-    "figures": false,
+    "figures": true,
     "references": true,
     "data_availability": false,
     "code_availability": false
   },
   "counts": {
-    "sections": 6,
+    "sections": 7,
     "abstract_sections": 0,
     "body_sections": 6,
-    "figures": 0,
+    "figures": 1,
     "tables": 0,
     "references": 3
   },
@@ -22,10 +22,10 @@
     "sample_id": "10.1038_s41561-022-00983-6",
     "provider": "springer",
     "doi": "10.1038/s41561-022-00983-6",
-    "original": "tests/fixtures/golden_criteria/10.1038_s41561-022-00983-6/original.html",
-    "sha256": "94e99d5bf2342a5e898de5f09b40e7a204bc4d5acfcaf96d462f9ad19fd202ee",
+    "original": "tests/fixtures/golden_criteria/10.1038_s41561-022-00983-6/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "51b293d1bbb725b745b10c3f54110afe0a301e0f26d0a6c9237e442ab538304f",
     "format": "html",
-    "review_method": "2026-09-17: replaced synthetic input with exact newly captured publisher response; independent source DOM assertions",
+    "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
       "authors": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_complete_source_author_order",
@@ -82,12 +82,10 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
-      "No captured image response with an image media type registered here; image claims are limited to original index/URLs.",
-      "2026-09-17 real replacement; old source hash and claims withdrawn. No source bytes were edited."
+      "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
-    "author_source": "meta[name=\"citation_author\"]",
+    "author_source": ".c-article-author-list [data-test=\"author-name\"]",
     "provenance": "tests/fixtures/golden_criteria/10.1038_s41561-022-00983-6/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
@@ -105,6 +103,11 @@
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1038_s41561-022-00983-6/original.html",
       "sha256": "94e99d5bf2342a5e898de5f09b40e7a204bc4d5acfcaf96d462f9ad19fd202ee",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "51b293d1bbb725b745b10c3f54110afe0a301e0f26d0a6c9237e442ab538304f",
       "tables": [],
       "mathml": []
     }

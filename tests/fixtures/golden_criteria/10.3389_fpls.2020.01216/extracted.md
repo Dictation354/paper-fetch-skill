@@ -300,51 +300,51 @@ The Supplementary Material for this article can be found online at: [https://www
 
 ## References (56 total, showing 56)
 
-1. Bellasio C. Beerling D. J. Griffiths H. (2016). An Excel tool for deriving key photosynthetic parameters from combined gas exchange and chlorophyll fluorescence: theory and practice. Plant Cell Environ. 39 (6), 1180–1197. doi: 10.1111/pce.12560
+1. Bellasio C., Beerling D. J., Griffiths H. (2016). An Excel tool for deriving key photosynthetic parameters from combined gas exchange and chlorophyll fluorescence: theory and practice. Plant Cell Environ. 39 (6), 1180–1197. doi: 10.1111/pce.12560
 
-2. Bernacchi C. J. Singsaas E. L. Pimentel C. Portis A. R. Long S. P. (2001). Improved temperature response functions for models of Rubisco-limited photosynthesis. Plant Cell Environ. 24, 253–259. doi: 10.1111/j.1365-3040.2001.00668.x
+2. Bernacchi C. J., Singsaas E. L., Pimentel C., Portis A. R., Long S. P. (2001). Improved temperature response functions for models of Rubisco-limited photosynthesis. Plant Cell Environ. 24, 253–259. doi: 10.1111/j.1365-3040.2001.00668.x
 
-3. Berry J. Björkman O. (1980). Photosynthetic response and adaptation to temperature in higher plants. Annu. Rev. Plant Biol. 31, 491–543. doi: 10.1146/annurev.pp.31.060180.002423
+3. Berry J., Björkman O. (1980). Photosynthetic response and adaptation to temperature in higher plants. Annu. Rev. Plant Biol. 31, 491–543. doi: 10.1146/annurev.pp.31.060180.002423
 
-4. Busch F. A. Sage R. F. (2017). The sensitivity of photosynthesis to O<sub>2</sub> and CO<sub>2</sub> concentration identifies strong Rubisco control above the thermal optimum. New Phytol. 213 (3), 1036–1051. doi: 10.1111/nph.14258
+4. Busch F. A., Sage R. F. (2017). The sensitivity of photosynthesis to O<sub>2</sub> and CO<sub>2</sub> concentration identifies strong Rubisco control above the thermal optimum. New Phytol. 213 (3), 1036–1051. doi: 10.1111/nph.14258
 
-5. Chazdon R. L. Pearcy R. W. (1986a). Photosynthetic responses to light variation in rainforest species II. Carbon gain and photosynthetic efficiency during lightflecks. Oecologia 69, 524–531. doi: 10.1007/BF00410358
+5. Chazdon R. L., Pearcy R. W. (1986a). Photosynthetic responses to light variation in rainforest species II. Carbon gain and photosynthetic efficiency during lightflecks. Oecologia 69, 524–531. doi: 10.1007/BF00410358
 
-6. Chazdon R. L. Pearcy R. W. (1986b). Photosynthetic responses to light variation in rainforest species: I. Induction under constant and fluctuating light conditions. Oecologia 69, 517–523. doi: 10.1007/BF00410357
+6. Chazdon R. L., Pearcy R. W. (1986b). Photosynthetic responses to light variation in rainforest species: I. Induction under constant and fluctuating light conditions. Oecologia 69, 517–523. doi: 10.1007/BF00410357
 
-7. Cheesman A. W. Winter K. (2013). Growth response and acclimation of CO<sub>2</sub> exchange characteristics to elevated temperatures in tropical tree seedlings. J. Exp. Bot. 64 (12), 3817–3828. doi: 10.1093/jxb/ert211
+7. Cheesman A. W., Winter K. (2013). Growth response and acclimation of CO<sub>2</sub> exchange characteristics to elevated temperatures in tropical tree seedlings. J. Exp. Bot. 64 (12), 3817–3828. doi: 10.1093/jxb/ert211
 
-8. Davis P. A. Caylor S. Whippo C. W. Hangarter R. P. (2011). Changes in leaf optical properties associated with light-dependent chloroplast movements. Plant Cell Environ. 34 (12), 2047–2059. doi: 10.1111/j.1365-3040.2011.02402.x
+8. Davis P. A., Caylor S., Whippo C. W., Hangarter R. P. (2011). Changes in leaf optical properties associated with light-dependent chloroplast movements. Plant Cell Environ. 34 (12), 2047–2059. doi: 10.1111/j.1365-3040.2011.02402.x
 
-9. De Kauwe M. G. Lin Y. S. Wright I. J. Medlyn B. E. Crous K. Y. Ellsworth D. S. et al. . (2016). A test of the ‘one-point method’ for estimating maximum carboxylation capacity from field-measured, light-saturated photosynthesis. New Phytol. 210 (3), 1130–1144. doi: 10.1111/nph.13815
+9. De Kauwe M. G., Lin Y. S., Wright I. J., Medlyn B. E., Crous K. Y., Ellsworth D. S., et al. (2016). A test of the ‘one-point method’ for estimating maximum carboxylation capacity from field-measured, light-saturated photosynthesis. New Phytol. 210 (3), 1130–1144. doi: 10.1111/nph.13815
 
-10. Deans R. M. Farquhar G. D. Busch F. A. (2019). Estimating stomatal and biochemical limitations during photosynthetic induction. Plant Cell Environ. 42 (12), 3227–3240. doi: 10.1111/pce.13622
+10. Deans R. M., Farquhar G. D., Busch F. A. (2019). Estimating stomatal and biochemical limitations during photosynthetic induction. Plant Cell Environ. 42 (12), 3227–3240. doi: 10.1111/pce.13622
 
-11. Drake P. L. Froend R. H. Franks P. J. (2013). Smaller, faster stomata: scaling of stomatal size, rate of response, and stomatal conductance. J. Exp. Bot. 64 (2), 495–505. doi: 10.1093/jxb/ers347
+11. Drake P. L., Froend R. H., Franks P. J. (2013). Smaller, faster stomata: scaling of stomatal size, rate of response, and stomatal conductance. J. Exp. Bot. 64 (2), 495–505. doi: 10.1093/jxb/ers347
 
-12. Dutta S. Cruz J. A. Jiao Y. Chen J. Kramer D. M. Osteryoung K. W. (2015). Non-invasive, whole-plant imaging of chloroplast movement and chlorophyll fluorescence reveals photosynthetic phenotypes independent of chloroplast photorelocation defects in chloroplast division mutants. Plant J. 84 (2), 428–442. doi: 10.1111/tpj.13009
+12. Dutta S., Cruz J. A., Jiao Y., Chen J., Kramer D. M., Osteryoung K. W. (2015). Non-invasive, whole-plant imaging of chloroplast movement and chlorophyll fluorescence reveals photosynthetic phenotypes independent of chloroplast photorelocation defects in chloroplast division mutants. Plant J. 84 (2), 428–442. doi: 10.1111/tpj.13009
 
-13. Farquhar G. D. von Caemmerer S. Berry J. A. (1980). A biochemical model of photosynthetic CO<sub>2</sub> assimilation in leaves of C<sub>3</sub> species. Planta 149, 78–90. doi: 10.1007/BF00386231
+13. Farquhar G. D., von Caemmerer S., Berry J. A. (1980). A biochemical model of photosynthetic CO<sub>2</sub> assimilation in leaves of C<sub>3</sub> species. Planta 149, 78–90. doi: 10.1007/BF00386231
 
-14. Fauset S. Freitas H. C. Galbraith D. R. Sullivan M. J. P. Aidar M. P. M. Joly C. A. et al. . (2018). Differences in leaf thermoregulation and water use strategies between three co-occurring Atlantic forest tree species. Plant Cell Environ. 41 (7), 1618–1631. doi: 10.1111/pce.13208
+14. Fauset S., Freitas H. C., Galbraith D. R., Sullivan M. J. P., Aidar M. P. M., Joly C. A., et al. (2018). Differences in leaf thermoregulation and water use strategies between three co-occurring Atlantic forest tree species. Plant Cell Environ. 41 (7), 1618–1631. doi: 10.1111/pce.13208
 
-15. Kaiser E. Morales A. Harbinson J. Kromdijk J. Heuvelink E. Marcelis L. F. (2015). Dynamic photosynthesis in different environmental conditions. J. Exp. Bot. 66 (9), 2415–2426. doi: 10.1093/jxb/eru406
+15. Kaiser E., Morales A., Harbinson J., Kromdijk J., Heuvelink E., Marcelis L. F. (2015). Dynamic photosynthesis in different environmental conditions. J. Exp. Bot. 66 (9), 2415–2426. doi: 10.1093/jxb/eru406
 
-16. Kaiser E. Kromdijk J. Harbinson J. Heuvelink E. Marcelis L. F. (2017). Photosynthetic induction and its diffusional, carboxylation and electron transport processes as affected by CO<sub>2</sub> partial pressure, temperature, air humidity and blue irradiance. Ann. Bot. 119 (1), 191–205. doi: 10.1093/aob/mcw226
+16. Kaiser E., Kromdijk J., Harbinson J., Heuvelink E., Marcelis L. F. (2017). Photosynthetic induction and its diffusional, carboxylation and electron transport processes as affected by CO<sub>2</sub> partial pressure, temperature, air humidity and blue irradiance. Ann. Bot. 119 (1), 191–205. doi: 10.1093/aob/mcw226
 
-17. Kalaji H. M. Schansker G. Brestic M. Bussotti F. Calatayud A. Ferroni L. et al. . (2017). Frequently asked questions about chlorophyll fluorescence, the sequel. Photosynth. Res. 132 (1), 13–66. doi: 10.1007/s11120-016-0318-y
+17. Kalaji H. M., Schansker G., Brestic M., Bussotti F., Calatayud A., Ferroni L., et al. (2017). Frequently asked questions about chlorophyll fluorescence, the sequel. Photosynth. Res. 132 (1), 13–66. doi: 10.1007/s11120-016-0318-y
 
-18. Leakey A. D. Press M. C. Scholes J. D. (2003). High-temperature inhibition of photosynthesis is greater under sunflecks than uniform irradiance in a tropical rain forest tree seedling. Plant Cell Environ. 26, 1681–1690. doi: 10.1046/j.1365-3040.2003.01086.x
+18. Leakey A. D., Press M. C., Scholes J. D. (2003). High-temperature inhibition of photosynthesis is greater under sunflecks than uniform irradiance in a tropical rain forest tree seedling. Plant Cell Environ. 26, 1681–1690. doi: 10.1046/j.1365-3040.2003.01086.x
 
-19. Mailly D. Turbis S. Chazdon R. L. (2013). solarcalc 7.0: An enhanced version of a program for the analysis of hemispherical canopy photographs. Comput. Electron. Agric. 97, 15–20. doi: 10.1016/j.compag.2013.06.004
+19. Mailly D., Turbis S., Chazdon R. L. (2013). solarcalc 7.0: An enhanced version of a program for the analysis of hemispherical canopy photographs. Comput. Electron. Agric. 97, 15–20. doi: 10.1016/j.compag.2013.06.004
 
-20. Mekala N. R. Suorsa M. Rantala M. Aro E. M. Tikkanen M. (2015). Plants Actively Avoid State Transitions upon Changes in Light Intensity: Role of Light-Harvesting Complex II Protein Dephosphorylation in High Light. Plant Physiol. 168 (2), 721–734. doi: 10.1104/pp.15.00488
+20. Mekala N. R., Suorsa M., Rantala M., Aro E. M., Tikkanen M. (2015). Plants Actively Avoid State Transitions upon Changes in Light Intensity: Role of Light-Harvesting Complex II Protein Dephosphorylation in High Light. Plant Physiol. 168 (2), 721–734. doi: 10.1104/pp.15.00488
 
-21. Morales A. Kaiser E. Yin X. Harbinson J. Molenaar J. Driever S. M. et al. . (2018). Dynamic modelling of limitations on improving leaf CO<sub>2</sub> assimilation under fluctuating irradiance. Plant Cell Environ. 41 (3), 589–604. doi: 10.1111/pce.13119
+21. Morales A., Kaiser E., Yin X., Harbinson J., Molenaar J., Driever S. M., et al. (2018). Dynamic modelling of limitations on improving leaf CO<sub>2</sub> assimilation under fluctuating irradiance. Plant Cell Environ. 41 (3), 589–604. doi: 10.1111/pce.13119
 
-22. Mott K. A. Woodrow I. E. (1993). Effects of O<sub>2</sub> and CO<sub>2</sub> on nonsteady-state photosynthesis. Further evidence for ribulose-l,5-bisphosphate carboxylase/oxygenase limitation. Plant Physiol. 102, 859–866. doi: 10.1104/pp.102.3.859
+22. Mott K. A., Woodrow I. E. (1993). Effects of O<sub>2</sub> and CO<sub>2</sub> on nonsteady-state photosynthesis. Further evidence for ribulose-l,5-bisphosphate carboxylase/oxygenase limitation. Plant Physiol. 102, 859–866. doi: 10.1104/pp.102.3.859
 
-23. Naumburg E. Ellsworth D. S. (2000). Photosynthetic sunfleck utilization potential of understory saplings growing under elevated CO<sub>2</sub> in FACE. Oecologia 122, 163–174. doi: 10.1007/PL00008844
+23. Naumburg E., Ellsworth D. S. (2000). Photosynthetic sunfleck utilization potential of understory saplings growing under elevated CO<sub>2</sub> in FACE. Oecologia 122, 163–174. doi: 10.1007/PL00008844
 
 24. Pearcy R. W. (1983). The light environment and growth of C<sub>3</sub> and C<sub>4</sub> tree species in the understory of a Hawaiian forest. Oecologia 58, 19–25. doi: 10.1007/BF00384537
 
@@ -352,62 +352,62 @@ The Supplementary Material for this article can be found online at: [https://www
 
 26. R Core Team . (2018). R: A language and environment for statistical computing. (Vienna, Austria: R Foundation). https://www.r-project.org/
 
-27. Rijkers T. de Vries P. J. Pons T. L. Bongers F. (2000). Photosynthetic induction in saplings of three shade-tolerant tree species: comparing understorey and gap habitats in a French Guiana rain forest. Oecologia 125 (3), 331–340. doi: 10.1007/s004420000459
+27. Rijkers T., de Vries P. J., Pons T. L., Bongers F. (2000). Photosynthetic induction in saplings of three shade-tolerant tree species: comparing understorey and gap habitats in a French Guiana rain forest. Oecologia 125 (3), 331–340. doi: 10.1007/s004420000459
 
-28. Salter W. T. Merchant A. M. Richards R. A. Trethowan R. Buckley T. N. (2019). Rate of photosynthetic induction in fluctuating light varies widely among genotypes of wheat. J. Exp. Bot. 70 (10), 2787–2796. doi: 10.1093/jxb/erz100
+28. Salter W. T., Merchant A. M., Richards R. A., Trethowan R., Buckley T. N. (2019). Rate of photosynthetic induction in fluctuating light varies widely among genotypes of wheat. J. Exp. Bot. 70 (10), 2787–2796. doi: 10.1093/jxb/erz100
 
-29. Sassenrath-Cole G. F. Pearcy R. W. (1992). The role of Ribulose-1,5-Bisphosphate regeneration in the induction requirement of photosynthetic CO<sub>2</sub> exchange under transient light conditions. Plant Physiol. 99, 227–234. doi: 10.1104/pp.99.1.227
+29. Sassenrath-Cole G. F., Pearcy R. W. (1992). The role of Ribulose-1,5-Bisphosphate regeneration in the induction requirement of photosynthetic CO<sub>2</sub> exchange under transient light conditions. Plant Physiol. 99, 227–234. doi: 10.1104/pp.99.1.227
 
-30. Scafaro A. P. Galle A. Van Rie J. Carmo-Silva E. Salvucci M. E. Atwell B. J. (2016). Heat tolerance in a wild *Oryza* species is attributed to maintenance of Rubisco activation by a thermally stable Rubisco activase ortholog. New Phytol. 211 (3), 899–911. doi: 10.1111/nph.13963
+30. Scafaro A. P., Galle A., Van Rie J., Carmo-Silva E., Salvucci M. E., Atwell B. J. (2016). Heat tolerance in a wild *Oryza* species is attributed to maintenance of Rubisco activation by a thermally stable Rubisco activase ortholog. New Phytol. 211 (3), 899–911. doi: 10.1111/nph.13963
 
-31. Singsaas E. L. Sharkey T. D. (1998). The regulation of isoprene emission responses to rapid leaf temperature fluctuations. Plant Cell Environ. 21, 1181–1188. doi: 10.1046/j.1365-3040.1998.00380.x
+31. Singsaas E. L., Sharkey T. D. (1998). The regulation of isoprene emission responses to rapid leaf temperature fluctuations. Plant Cell Environ. 21, 1181–1188. doi: 10.1046/j.1365-3040.1998.00380.x
 
-32. Slot M. Winter K. (2017a). In situ temperature relationships of biochemical and stomatal controls of photosynthesis in four lowland tropical tree species. Plant Cell Environ. 40 (12), 3055–3068. doi: 10.1111/pce.13071
+32. Slot M., Winter K. (2017a). In situ temperature relationships of biochemical and stomatal controls of photosynthesis in four lowland tropical tree species. Plant Cell Environ. 40 (12), 3055–3068. doi: 10.1111/pce.13071
 
-33. Slot M. Winter K. (2017b). Photosynthetic acclimation to warming in tropical forest tree seedlings. J. Exp. Bot. 68 (9), 2275–2284. doi: 10.1093/jxb/erx071
+33. Slot M., Winter K. (2017b). Photosynthetic acclimation to warming in tropical forest tree seedlings. J. Exp. Bot. 68 (9), 2275–2284. doi: 10.1093/jxb/erx071
 
-34. Slot M. Garcia M. N. Winter K. (2016). Temperature response of CO<sub>2</sub> exchange in three tropical tree species. Funct. Plant Biol. 43 (5), 468-478. doi: 10.1071/fp15320
+34. Slot M., Garcia M. N., Winter K. (2016). Temperature response of CO<sub>2</sub> exchange in three tropical tree species. Funct. Plant Biol. 43 (5), 468-478. doi: 10.1071/fp15320
 
-35. Soleh M. A. Tanaka Y. Nomoto Y. Iwahashi Y. Nakashima K. Fukuda Y. et al. . (2016). Factors underlying genotypic differences in the induction of photosynthesis in soybean \[*Glycine max* (L.) Merr\]. Plant Cell Environ. 39 (3), 685–693. doi: 10.1111/pce.12674
+35. Soleh M. A., Tanaka Y., Nomoto Y., Iwahashi Y., Nakashima K., Fukuda Y., et al. (2016). Factors underlying genotypic differences in the induction of photosynthesis in soybean \[*Glycine max* (L.) Merr\]. Plant Cell Environ. 39 (3), 685–693. doi: 10.1111/pce.12674
 
-36. Tang Y. H. Kachi N. Furukawa A. Awang M. B. (1999). Heterogeneity of light availability and its effects on simulated carbon gain of tree leaves in a small gap and the understory in a tropical rain forest. Biotropica 31 (2), 268–278. doi: 10.1111/j.1744-7429.1999.tb00138.x
+36. Tang Y. H., Kachi N., Furukawa A., Awang M. B. (1999). Heterogeneity of light availability and its effects on simulated carbon gain of tree leaves in a small gap and the understory in a tropical rain forest. Biotropica 31 (2), 268–278. doi: 10.1111/j.1744-7429.1999.tb00138.x
 
-37. Tani M. Nik A. R. Ohtani Y. Yasuda Y. Sahat M. M. Kasran B. et al. . (2003a). “Characteristics of energy exchanges and surface conductance of a tropical rain forest in Peninsular Malaysia,” in Pasoh: Ecology of a Lowland Rain Forest in Southeast Asia. Eds. Okuda T. Manokaran N. Matsumoto Y. Niiyama K. Thomas S. C. Ashton P. S. (Tokyo, Japan: Springer), 73–89.
+37. Tani M., Nik A. R., Ohtani Y., Yasuda Y., Sahat M. M., Kasran B., et al. (2003a). “Characteristics of energy exchanges and surface conductance of a tropical rain forest in Peninsular Malaysia,” in Pasoh: Ecology of a Lowland Rain Forest in Southeast Asia. Eds. Okuda T., Manokaran N., Matsumoto Y., Niiyama K., Thomas S. C., Ashton P. S. (Tokyo, Japan: Springer), 73–89.
 
-38. Tani M. Nik A. R. Yasuda Y. Noguchi S. Shamsuddin S. A. Sahat M. M. et al. . (2003b). “Long-term estimation of evapotranspiration from a tropical rain forest in Peninsular Malaysia,” in Water Resource Systems - Water Availablity and Global Change. Eds. S. Franks, G. Bloschl, M. Kumagai, K. Musiake and D. Rosbjerg (IAHS Publication), 280, 267–274.
+38. Tani M., Nik A. R., Yasuda Y., Noguchi S., Shamsuddin S. A., Sahat M. M., et al. (2003b). “Long-term estimation of evapotranspiration from a tropical rain forest in Peninsular Malaysia,” in Water Resource Systems - Water Availablity and Global Change. Eds. S. Franks, G. Bloschl, M. Kumagai, K. Musiake and D. Rosbjerg (IAHS Publication), 280, 267–274.
 
-39. Taylor S. H. Long S. P. (2017). Slow induction of photosynthesis on shade to sun transitions in wheat may cost at least 21% of productivity. Philos. Trans. R. Soc. B: Biol. Sci. 372 (1730), 1–9. doi: 10.1098/rstb.2016.0543
+39. Taylor S. H., Long S. P. (2017). Slow induction of photosynthesis on shade to sun transitions in wheat may cost at least 21% of productivity. Philos. Trans. R. Soc. B: Biol. Sci. 372 (1730), 1–9. doi: 10.1098/rstb.2016.0543
 
-40. Thomas S. C. Noor N. S. M. Mansor M. Nadarajan J. Cheng K. A. Ishida A. et al. . (2003). Part III. Plant population and functional biology (Tokyo: Springer-Verlag).
+40. Thomas S. C., Noor N. S. M., Mansor M., Nadarajan J., Cheng K. A., Ishida A., et al. (2003). Part III. Plant population and functional biology (Tokyo: Springer-Verlag).
 
-41. Tinoco-Ojanguren C. Pearcy R. W. (1993). Stomatal dynamics and its importance to carbon gain in two rainforest *Piper* species I. VPD effects on the transient stomatal response to lightflecks. Oecologia 94, 388–394. doi: 10.1007/BF00317115
+41. Tinoco-Ojanguren C., Pearcy R. W. (1993). Stomatal dynamics and its importance to carbon gain in two rainforest *Piper* species I. VPD effects on the transient stomatal response to lightflecks. Oecologia 94, 388–394. doi: 10.1007/BF00317115
 
-42. Tomimatsu H. Tang Y. (2016). Effects of high CO<sub>2</sub> levels on dynamic photosynthesis: carbon gain, mechanisms, and environmental interactions. J. Plant Res. 129 (3), 365–377. doi: 10.1007/s10265-016-0817-0
+42. Tomimatsu H., Tang Y. (2016). Effects of high CO<sub>2</sub> levels on dynamic photosynthesis: carbon gain, mechanisms, and environmental interactions. J. Plant Res. 129 (3), 365–377. doi: 10.1007/s10265-016-0817-0
 
-43. Tomimatsu H. Sakata T. Fukayama H. Tang Y. (2019). Short-term effects of high CO<sub>2</sub> accelerate photosynthetic induction in *Populus koreana* x *trichocarpa* with always-open stomata regardless of phenotypic changes in high CO<sub>2</sub> growth conditions. Tree Physiol. 39 (3), 474–483. doi: 10.1093/treephys/tpy078
+43. Tomimatsu H., Sakata T., Fukayama H., Tang Y. (2019). Short-term effects of high CO<sub>2</sub> accelerate photosynthetic induction in *Populus koreana* x *trichocarpa* with always-open stomata regardless of phenotypic changes in high CO<sub>2</sub> growth conditions. Tree Physiol. 39 (3), 474–483. doi: 10.1093/treephys/tpy078
 
-44. Urban O. Košvancová M. Marek M. V. Lichtenthaler H. K. (2007). Induction of photosynthesis and importance of limitations during the induction phase in sun and shade leaves of five ecologically contrasting tree species from the temperate zone. Tree Physiol. 27, 1207–1215. doi: 10.1093/treephys/27.8.1207
+44. Urban O., Košvancová M., Marek M. V., Lichtenthaler H. K. (2007). Induction of photosynthesis and importance of limitations during the induction phase in sun and shade leaves of five ecologically contrasting tree species from the temperate zone. Tree Physiol. 27, 1207–1215. doi: 10.1093/treephys/27.8.1207
 
-45. Urban J. Ingwers M. W. McGuire M. A. Teskey R. O. (2017). Increase in leaf temperature opens stomata and decouples net photosynthesis from stomatal conductance in *Pinus taeda* and *Populus deltoides x nigra* . J. Exp. Bot. 68 (7), 1757–1767. doi: 10.1093/jxb/erx052
+45. Urban J., Ingwers M. W., McGuire M. A., Teskey R. O. (2017). Increase in leaf temperature opens stomata and decouples net photosynthesis from stomatal conductance in *Pinus taeda* and *Populus deltoides x nigra* . J. Exp. Bot. 68 (7), 1757–1767. doi: 10.1093/jxb/erx052
 
-46. Vanderwel M. C. Slot M. Lichstein J. W. Reich P. B. Kattge J. Atkin O. K. et al. . (2015). Global convergence in leaf respiration from estimates of thermal acclimation across time and space. New Phytol. 207 (4), 1026–1037. doi: 10.1111/nph.13417
+46. Vanderwel M. C., Slot M., Lichstein J. W., Reich P. B., Kattge J., Atkin O. K., et al. (2015). Global convergence in leaf respiration from estimates of thermal acclimation across time and space. New Phytol. 207 (4), 1026–1037. doi: 10.1111/nph.13417
 
-47. Wachendorf M. Küppers M. (2017). Effects of leaf temperature on initial stomatal opening and their roles in overall and biochemical photosynthetic induction. Trees 31 (5), 1667–1681. doi: 10.1007/s00468-017-1577-8
+47. Wachendorf M., Küppers M. (2017). Effects of leaf temperature on initial stomatal opening and their roles in overall and biochemical photosynthetic induction. Trees 31 (5), 1667–1681. doi: 10.1007/s00468-017-1577-8
 
-48. Way D. A. Pearcy R. W. (2012). Sunflecks in trees and forests: from photosynthetic physiology to global change biology. Tree Physiol. 32 (9), 1066–1081. doi: 10.1093/treephys/tps064
+48. Way D. A., Pearcy R. W. (2012). Sunflecks in trees and forests: from photosynthetic physiology to global change biology. Tree Physiol. 32 (9), 1066–1081. doi: 10.1093/treephys/tps064
 
-49. Way D. A. Aspinwall M. J. Drake J. E. Crous K. Y. Campany C. E. Ghannoum O. et al. . (2019). Responses of respiration in the light to warming in field-grown trees: a comparison of the thermal sensitivity of the Kok and Laisk methods. New Phytol. 222 (1), 132–143. doi: 10.1111/nph.15566
+49. Way D. A., Aspinwall M. J., Drake J. E., Crous K. Y., Campany C. E., Ghannoum O., et al. (2019). Responses of respiration in the light to warming in field-grown trees: a comparison of the thermal sensitivity of the Kok and Laisk methods. New Phytol. 222 (1), 132–143. doi: 10.1111/nph.15566
 
-50. Wise R. R. Olson A. J. Schrader S. M. Sharkey T. D. (2004). Electron transport is the functional limitation of photosynthesis in field-grown Pima cotton plants at high temperature. Plant Cell Environ. 27, 717–724. doi: 10.1111/j.1365-3040.2004.01171.x
+50. Wise R. R., Olson A. J., Schrader S. M., Sharkey T. D. (2004). Electron transport is the functional limitation of photosynthesis in field-grown Pima cotton plants at high temperature. Plant Cell Environ. 27, 717–724. doi: 10.1111/j.1365-3040.2004.01171.x
 
-51. Woodrow I. E. Mott K. A. (1989). Rate limitation of non-steady-state photosynthesis by ribulose-1,5-bisphosphate carboxylase in spinach. Aust. J. Plant Physiol. 16, 487–500. doi: 10.1071/PP9890487
+51. Woodrow I. E., Mott K. A. (1989). Rate limitation of non-steady-state photosynthesis by ribulose-1,5-bisphosphate carboxylase in spinach. Aust. J. Plant Physiol. 16, 487–500. doi: 10.1071/PP9890487
 
-52. Woodrow I. E. Kelly C. K. Mott K. A. (1996). Limitation of the rate of ribulosebisphosphate carboxylase activation by carbamylation and ribulosebisphosphate carboxylase activase activity: development and tests of a mechanistic model. Aust. J. Plant Physiol. 23, 141–149. doi: 10.1071/PP9960141
+52. Woodrow I. E., Kelly C. K., Mott K. A. (1996). Limitation of the rate of ribulosebisphosphate carboxylase activation by carbamylation and ribulosebisphosphate carboxylase activase activity: development and tests of a mechanistic model. Aust. J. Plant Physiol. 23, 141–149. doi: 10.1071/PP9960141
 
-53. Yamori W. Suzuki K. Noguchi K. O. Nakai M. Terashima I. (2006). Effects of Rubisco kinetics and Rubisco activation state on the temperature dependence of the photosynthetic rate in spinach leaves from contrasting growth temperatures. Plant Cell Environ. 29 (8), 1659–1670. doi: 10.1111/j.1365-3040.2006.01550.x
+53. Yamori W., Suzuki K., Noguchi K. O., Nakai M., Terashima I. (2006). Effects of Rubisco kinetics and Rubisco activation state on the temperature dependence of the photosynthetic rate in spinach leaves from contrasting growth temperatures. Plant Cell Environ. 29 (8), 1659–1670. doi: 10.1111/j.1365-3040.2006.01550.x
 
-54. Yamori W. Masumoto C. Fukayama H. Makino A. (2012). Rubisco activase is a key regulator of non-steady-state photosynthesis at any leaf temperature and, to a lesser extent, of steady-state photosynthesis at high temperature. Plant J. 71 (6), 871–880. doi: 10.1111/j.1365-313X.2012.05041.x
+54. Yamori W., Masumoto C., Fukayama H., Makino A. (2012). Rubisco activase is a key regulator of non-steady-state photosynthesis at any leaf temperature and, to a lesser extent, of steady-state photosynthesis at high temperature. Plant J. 71 (6), 871–880. doi: 10.1111/j.1365-313X.2012.05041.x
 
-55. Yamori W. Kusumi K. Iba K. Terashima I. (2020). Increased stomatal conductance induces rapid changes to photosynthetic rate in response to naturally fluctuating light conditions in rice. Plant Cell Environ. 43, 1230–1240. doi: 10.1111/pce.13725
+55. Yamori W., Kusumi K., Iba K., Terashima I. (2020). Increased stomatal conductance induces rapid changes to photosynthetic rate in response to naturally fluctuating light conditions in rice. Plant Cell Environ. 43, 1230–1240. doi: 10.1111/pce.13725
 
 56. Yamori W. (2016). Photosynthetic response to fluctuating environments and photoprotective strategies under abiotic stress. J. Plant Res. 129 (3), 379–395. doi: 10.1007/s10265-016-0816-1

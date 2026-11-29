@@ -291,7 +291,7 @@ The data supporting our findings came from published sources cited in the refere
 
 54. Miralles, D. G., de Jeu, R. A. M., Gash, J. H., Holmes, T. R. H., & Dolman, A. J. (2011). Magnitude and variability of land evaporation and its components at the global scale. *Hydrology and Earth System Sciences*, 15(3), 967–981. https://doi.org/10.5194/hess-15-967-2011
 
-55. Mittermeier, R. A., Turner, W. R., Larsen, F. W., Brooks, T. M., & Gascon, C. (2011). Global biodiversity conservation: The critical role of hotspots. In F. E. Zachos & J. C. Habel (Eds.), Biodiversity hotspots: Distribution and protection of conservation priority areas (1st ed., pp. 3–22). Springer.
+55. Mittermeier, R. A., Turner, W. R., Larsen, F. W., Brooks, T. M., & Gascon, C. (2011). Global biodiversity conservation: The critical role of hotspots. In F. E. Zachos & J. C. Habel (Eds.), Biodiversity hotspots: Distribution and protection of conservation priority areas (1st ed., pp. 3–22). Springer. https://doi.org/10.1007/978-3-642-20992-5_1
 
 56. Moraes, M. G., Carvalho, M. A. M., Franco, A. C., Pollock, C. J., & Figueiredo-Ribeiro, R. C. L. (2016). Fire and drought: Soluble carbohydrate storage and survival mechanisms in herbaceous plants from the Cerrado. *Bioscience*, 66(2), 107–117. https://doi.org/10.1093/biosci/biv178
 
@@ -301,7 +301,7 @@ The data supporting our findings came from published sources cited in the refere
 
 59. Neves, D. M., Dexter, K. G., Pennington, R. T., Bueno, M. L., & Oliveira Filho, A. T. (2015). Environmental and historical controls of floristic composition across the South American Dry Diagonal. *Journal of Biogeography*, 42(8), 1566–1576. https://doi.org/10.1111/jbi.12529
 
-60. Nobre, C. A., Sellers, P. J., & Shukla, J. (1991). Amazonian deforestation and regional climate change. *Journal of Climate*, 4(10), 957–988. https://doi.org/10.1175/1520-0442(1991)004<0957:ADARCC&gt;2.0.CO;2
+60. Nobre, C. A., Sellers, P. J., & Shukla, J. (1991). Amazonian deforestation and regional climate change. *Journal of Climate*, 4(10), 957–988. https://doi.org/10.1175/1520-0442(1991)004<0957:ADARCC&gt;2.0.CO;2 https://doi.org/10.1175/1520-0442(1991)004<0957:adarcc>2.0.co;2
 
 61. Nóbrega, R. L. B., Guzha, A. C., Torres, G. N., Kovacs, K., Lamparter, G., Amorim, R. S. S., Couto, E., & Gerold, G. (2017). Effects of conversion of native cerrado vegetation to pasture on soil hydro-physical properties, evapotranspiration and streamflow on the Amazonian agricultural frontier. *PLoS One*, 12(6), e0179414. https://doi.org/10.1371/journal.pone.0179414
 

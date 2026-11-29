@@ -87,31 +87,11 @@
     "author_source": "article-meta contrib-group contrib[contrib-type=\"author\"]",
     "provenance": "tests/fixtures/golden_criteria/10.3389_fpls.2020.01216/acquisition/provenance.json",
     "captured_image_files": [
-      {
-        "path": "tests/fixtures/golden_criteria/10.3389_fpls.2020.01216/acquisition/regression-2026-09-16/fpls-11-01216-g001.webp",
-        "sha256": "5979e0cc4e5d16312d6e71b2fc14379e7506c338d8700622636c9ddaa727ba1f",
-        "bytes": 164730
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.3389_fpls.2020.01216/acquisition/regression-2026-09-16/fpls-11-01216-g002.webp",
-        "sha256": "af9372f949ca90c928000c35aec2002af08661775069c40f7d842e652687f247",
-        "bytes": 144756
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.3389_fpls.2020.01216/acquisition/regression-2026-09-16/fpls-11-01216-g003.webp",
-        "sha256": "f13ceb132faa8c8dc3a2f8c6c59c23b2dcfc0cc4d5048ef801d8aec6a44fdf58",
-        "bytes": 144036
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.3389_fpls.2020.01216/acquisition/regression-2026-09-16/fpls-11-01216-g004.webp",
-        "sha256": "92a02942fe1543e55b9c7b53de19571c433f05be6ea62decef32821fa18f9fa3",
-        "bytes": 63110
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.3389_fpls.2020.01216/acquisition/regression-2026-09-16/fpls-11-01216-g005.webp",
-        "sha256": "00a045bf8506f5d48a2a79371781ccd6932141a18d17751528101885e88dec69",
-        "bytes": 59296
-      }
+      "tests/fixtures/golden_criteria/10.3389_fpls.2020.01216/acquisition/regression-2026-09-16/fpls-11-01216-g001.webp",
+      "tests/fixtures/golden_criteria/10.3389_fpls.2020.01216/acquisition/regression-2026-09-16/fpls-11-01216-g002.webp",
+      "tests/fixtures/golden_criteria/10.3389_fpls.2020.01216/acquisition/regression-2026-09-16/fpls-11-01216-g003.webp",
+      "tests/fixtures/golden_criteria/10.3389_fpls.2020.01216/acquisition/regression-2026-09-16/fpls-11-01216-g004.webp",
+      "tests/fixtures/golden_criteria/10.3389_fpls.2020.01216/acquisition/regression-2026-09-16/fpls-11-01216-g005.webp"
     ],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"

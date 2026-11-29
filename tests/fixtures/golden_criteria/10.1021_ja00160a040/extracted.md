@@ -14,63 +14,60 @@ acquisition:
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 5795
+token_estimate: 5772
 ---
 
 # Solvent control of orbital mixing and electronic coupling in ligand-bridged mixed-valence complexes: evidence for an intervalence hole-transfer pathway
 
-# J. Am. Chem. Soc. 1990, 112, 1563-1565 Solvent Control of Orbital Mixing and Electronic Coupling in Ligand-Bridged<sup>Mixed-Valence</sup> Complexes: Evidence for an Intervalence Hole-Transfer Pathway Joseph<sup>T.</sup> Hupp Contribution from the Department of Chemistry, Northwestern University, Evanston, Illinois<sup>60208.</sup> Received August 5, 1988. Revised Manuscript Received September 12, 1989 
+1563 
 
+# J. Am. Chem. Soc. 1990, 112, 1563-1565 Solvent Control of Orbital Mixing and Electronic Coupling in Ligand-Bridged<sup>Mixed-Valence</sup> Complexes: Evidence for an Intervalence Hole-Transfer Pathway 
 
+### Joseph<sup>T.</sup> Hupp 
 
-<!-- Start of picture text -->
-1563<br><!-- End of picture text -->
+Contribution from the Department of Chemistry, Northwestern University, Evanston, Illinois<sup>60208.</sup> Received August 5, 1988. Revised Manuscript Received September 12, 1989 
 
 Abstract: Solvent-induced electronic effects exist for intervalence charge-transfer reactions involving complexes of the type (2,2'-bipyridine)2ClRuII(pyrazine)Run,(NH3)4L4+,<sup>where L=</sup> NH3<sup>orvarious</sup> pyrazyl, pyridyl,<sup>or</sup> polypyridyl ligands. Specifically the following are found: (1) Mixing between appropriate donor and acceptor metal orbitals can be influenced substantially by<sup>thenature ofthesolvent.</sup> (2)<sup>The metal-metalinteraction</sup> energy, Rn,<sup>isalso affected.</sup> (3)<sup>Fromthesolvent</sup> effects,<sup>intervalence</sup> transfer appears to follow (in part) a hole-transfer pathway. 
 
-Recently, Chang, Fung,<sup>andCurtisdescribedtheresultsofa</sup> study<sup>of</sup> optical<sup>intervalencetransfer</sup> (eq 1)<sup>asafunction of solvent</sup> in a series of (bpy)2ClRuII(pyz)Ru,II(NH3)4L4+ complexes (bpy = 2,2'-bipyridine; pyz = pyrazine; L = NH3 or various pyrazyl, pyridyl,<sup>or</sup> polypyridyl ligands).1 Their goal was to understand (bpy)2ClRun(pyz)Runi(NH3)4L4+ —* (bpy)2ClRuIII(pyz)RuII(NH3)4L4+* (1) the way in which specific solvent-ligand interactions can help to define the Franck-Condon barrier to charge transfer. We have recently<sup>discoveredthatthedetailed</sup> experimental<sup>information</sup> collected by them can also be used to understand another interesting<sup>issue:the</sup> way<sup>inwhichthesolventmodulates the electronic</sup> part<sup>oftheintervalence</sup> charge-transfer problem. We describe here three main findings: (1) Mixing between appropriate donor and acceptor metal orbitals involved in intramolecular charge transfer can be influenced substantially by the nature of the external solvent. (2) The metal-metal interaction energy, Hn, is also affected by solvent.2 (3)<sup>Fromthesolvent</sup> effects,<sup>in-</sup> tervalence transfer in reactions like eq 1 appears to follow (in part) a hole-transfer pathway. Results and Discussion Solvent Effects. From first-order perturbation theory3"5 the extent of mixing, c132, between nonbonding valence orbitals located on bridge-separated metal sites can be written as a function of the energy (¿op), intensity (<„„,), and width at half-height (  1/2) of the metal-to-metal (or “intervalence”) charge-transfer absorption band, together<sup>withthe</sup> dipole length<sup>orsite-to-site</sup> distance (RMM): C)32 = (4.24<sup>X</sup> 10-4)emaxAP1/2/£V?MM2 (2) 
+Recently, Chang, Fung,<sup>andCurtisdescribedtheresultsofa</sup> study<sup>of</sup> optical<sup>intervalencetransfer</sup> (eq 1)<sup>asafunction of solvent</sup> in a series of (bpy)2ClRuII(pyz)Ru,II(NH3)4L4+ complexes (bpy = 2,2'-bipyridine; pyz = pyrazine; L = NH3 or various pyrazyl, pyridyl,<sup>or</sup> polypyridyl ligands).1 Their goal was to understand 
 
-Based on existing data1 for (bpy)2RuCl(pyz)Ru(NH3)4(pyridine)4+ and (bpy)2RuCl(pyz)Ru(NH3)54+ and using /?MM = 6.9 A, Figure 1 illustrates how c132 depends on solvent and on the thermodynamics of the reaction.6’7 The main observation is that as the 
+### (bpy)2ClRun(pyz)Runi(NH3)4L4+ —* (bpy)2ClRuIII(pyz)RuII(NH3)4L4+* (1) 
 
-- (1) Chang,<sup>J.</sup> P.; Fung,<sup>E.</sup> Y.; Curtis,<sup>J.C.</sup> Inorg.<sup>Chem.</sup> 1986, 25,<sup>4233.</sup> (2)<sup>Thenotation</sup> Rn<sup>isusedin</sup> anticipation<sup>ofaroleforthe</sup> bridging ligand 
+the way in which specific solvent-ligand interactions can help to define the Franck-Condon barrier to charge transfer. We have recently<sup>discoveredthatthedetailed</sup> experimental<sup>information</sup> collected by them can also be used to understand another interesting<sup>issue:the</sup> way<sup>inwhichthesolventmodulates the electronic</sup> part<sup>oftheintervalence</sup> charge-transfer problem. We describe here three main findings: (1) Mixing between appropriate donor and acceptor metal orbitals involved in intramolecular charge transfer can be influenced substantially by the nature of the external solvent. (2) The metal-metal interaction energy, Hn, is also affected by solvent.2 (3)<sup>Fromthesolvent</sup> effects,<sup>in-</sup> tervalence transfer in reactions like eq 1 appears to follow (in part) a hole-transfer pathway. 
 
-- (site 2). 
+#### Results and Discussion 
 
-- (3) Mulliken,<sup>R.</sup> S.; Person,<sup>W.B.Molecular</sup> Complexes·, Wiley:<sup>New</sup> 
+Solvent Effects. From first-order perturbation theory3"5 the extent of mixing, c132, between nonbonding valence orbitals located on bridge-separated metal sites can be written as a function of the energy (¿op), intensity (<„„,), and width at half-height (  1/2) of the metal-to-metal (or “intervalence”) charge-transfer absorption band, together<sup>withthe</sup> dipole length<sup>orsite-to-site</sup> distance (RMM): 
 
-- York,<sup>1969.</sup> 
+C)32 = (4.24<sup>X</sup> 10-4)emaxAP1/2/£V?MM2 (2) Based on existing data1 for (bpy)2RuCl(pyz)Ru(NH3)4(pyridine)4+ and (bpy)2RuCl(pyz)Ru(NH3)54+ and using /?MM = 6.9 A, Figure 1 illustrates how c132 depends on solvent and on the thermodynamics of the reaction.6’7 The main observation is that as the 
 
-(4)<sup>Foranexcellent</sup> example<sup>of</sup> applications<sup>in</sup> metal-complex chemistry, see: Richardson,<sup>D.</sup> E.; Taube, H.<sup>J.</sup> Am.<sup>Chem.Soc.</sup> 1983, 105,<sup>40.</sup> (5)<sup>Seealso:</sup> Hale,<sup>P.</sup> D.; Ratner,<sup>.</sup> A. Ini. J. Quant. Chem.·. Quant. Chem. Symp. 1984, 18, 195. 
+(1) Chang,<sup>J.</sup> P.; Fung,<sup>E.</sup> Y.; Curtis,<sup>J.C.</sup> Inorg.<sup>Chem.</sup> 1986, 25,<sup>4233.</sup> (2)<sup>Thenotation</sup> Rn<sup>isusedin</sup> anticipation<sup>ofaroleforthe</sup> bridging ligand (site 2). (3) Mulliken,<sup>R.</sup> S.; Person,<sup>W.B.Molecular</sup> Complexes·, Wiley:<sup>New</sup> York,<sup>1969.</sup> (4)<sup>Foranexcellent</sup> example<sup>of</sup> applications<sup>in</sup> metal-complex chemistry, see: Richardson,<sup>D.</sup> E.; Taube, H.<sup>J.</sup> Am.<sup>Chem.Soc.</sup> 1983, 105,<sup>40.</sup> (5)<sup>Seealso:</sup> Hale,<sup>P.</sup> D.; Ratner,<sup>.</sup> A. Ini. J. Quant. Chem.·. Quant. Chem. Symp. 1984, 18, 195. (6)<sup>Theavailableevidence for</sup> pyrazine-bridged systems suggests<sup>that</sup> c132 and R,3 are underestimated when obtained from first-order perturbation theory<sup>inthis</sup> way. Nevertheless, reasonably<sup>accuratetrendsin</sup> parameters should be obtainable. Compare, for example: de la Rosa, R.; Chang, P. J.; Salaymeh,<sup>F.;</sup> Curtis,<sup>J.C.</sup> Inorg.<sup>Chem.</sup> 1985, 24, 4231; Mayoh, B.; Day, P. Inorg. Chem. 1974, 13, 2273. 0002-7863/90/1512-1563$02.50/0 
 
-- (6)<sup>Theavailableevidence for</sup> pyrazine-bridged systems suggests<sup>that</sup> c132 
+Table I. Ligand<sup>andSolvent</sup> Dependence<sup>of</sup> Hn2<sup>for</sup> Complexes<sup>of</sup> the Type (bpy)2ClRun(pyz)Ru(NH3)4L4+ 
 
-- and R,3 are underestimated when obtained from first-order perturbation theory<sup>inthis</sup> way. Nevertheless, reasonably<sup>accuratetrendsin</sup> parameters should be obtainable. Compare, for example: de la Rosa, R.; Chang, P. J.; Salaymeh,<sup>F.;</sup> Curtis,<sup>J.C.</sup> Inorg.<sup>Chem.</sup> 1985, 24, 4231; Mayoh, B.; Day, P. Inorg. Chem. 1974, 13, 2273. 
-
-|Table I.<br>Ligand <sup>and Solvent </sup>Dependence <sup>of </sup>Hn2 <sup>for </sup>Complexes <sup>of</sup><br>the Type (bpy)2ClRun(pyz)Ru(NH3)4L4+|
-|---|
-|L<br>tf132(CH3CN)/.ff132(DMF)“|
-|nh3<br>1.7|
-|4-methylpyridine<br>2.0|
-|3,5-dimethylpyridine<br>1.4|
-|pyridine<br>2.1|
-|2,2'-bipyridine (-NH3)<br>1.4|
-|3-chloropyridine<br>1.7<br>isonicotinamide<br>1.7|
-|2,6-dimethylpyrazine<br>1.9|
-|aCalculated from eq 2 and 3 using data from ref 1.|
+|L|tf132(CH3CN)/.ff132(DMF)“|
+|---|---|
+|nh3|1.7|
+|4-methylpyridine|2.0|
+|3,5-dimethylpyridine<br>pyridine|1.4<br>2.1|
+|2,2'-bipyridine (-NH3)|1.4|
+|3-chloropyridine<br>|1.7|
+|isonicotinamide|1.7|
+|2,6-dimethylpyrazine|1.9|
 
 
 
-energy difference, AE,1<sup>betweenthetwo</sup> trapping<sup>sitesdecreases</sup> (as<sup>estimated</sup> electrochemically1), mixing<sup>betweenthemetalsites</sup> increases. The effect is substantial (ca. fourfold for the solvents considered here) and is qualitatively consistent with the simplest ideas from perturbation theory. Evidently, the primary role of the solvent in modulating orbital mixing is simply to adjust the zero-order separation energy. A more interesting question<sup>iswhetherthefundamentalin-</sup> teraction energy, Hl}, is affected. From Fermi’s golden rule, Hn2 determines (along with the Franck-Condon factors) the rate of charge<sup>transferfornonadiabaticthermal</sup> pathways.8,9 Thus, is a key quantity for kinetics studies. From perturbation theory, it is given approximately by - Ñu ~V\$Eop (3) Using<sup>theavailableliteraturedata1for</sup> (bpy)2ClRu1I(pyz)Rum(NH3)4(pyridine)4+, Figure<sup>2illustrateshow</sup> ftl2 depends<sup>onthe</sup> solvent-modulated separation energy.6 The salient finding is that the interaction energy increases with decreasing separation energy. Again,<sup>therole of thesolvent</sup> appears<sup>tobe</sup> simply<sup>to</sup> manipulate the energy gap between the donor and acceptor (however, see next section). Table I shows that the effect is a more general one. For a series of complexes where L is varied,1 fíl}2 in acetonitrile as solvent exceeds by almost twofold Hl}2 in dimethylformamide. 
+> a Calculated from eq 2 and 3 using data from ref 1. 
 
-(7)<sup>Asa</sup> crude,<sup>but</sup> very<sup>useful</sup> approximation,<sup>wehave</sup> equated<sup>theex-</sup> perimentally<sup>measureddifferencein</sup> potential<sup>for</sup> stepwise<sup>reductionofthe</sup> two Rum centers with both the free-energy change accompanying thermally induced intramolecular charge transfer and the spectroscopic zero-order separation energy. (8) See,<sup>for</sup> example: Brunschwig,<sup>B.</sup> S.; Sutin,<sup>N.Comments</sup> Inorg. Chem. 1987, 6, 209. 
+energy difference, AE,1<sup>betweenthetwo</sup> trapping<sup>sitesdecreases</sup> (as<sup>estimated</sup> electrochemically1), mixing<sup>betweenthemetalsites</sup> increases. The effect is substantial (ca. fourfold for the solvents considered here) and is qualitatively consistent with the simplest ideas from perturbation theory. Evidently, the primary role of the solvent in modulating orbital mixing is simply to adjust the zero-order separation energy. 
 
-(9) Examples<sup>of</sup> inherently<sup>nonadiabatic</sup> systems might<sup>include</sup> pyrimidine-bridged analogues<sup>ofthe</sup> present systems;<sup>for</sup> pyrazine-bridged species, thermal electron transfer is undoubtedly adiabatic, so Rn2 will have no direct impact upon<sup>therateconstant.</sup> (A secondary<sup>effect</sup> might exist, however,<sup>due</sup> to modulation of the lower adiabatic potential energy surface in the vicinity of the cusp; i.e., “barrier rounding" might occur.) 
+A more interesting question<sup>iswhetherthefundamentalin-</sup> teraction energy, Hl}, is affected. From Fermi’s golden rule, Hn2 determines (along with the Franck-Condon factors) the rate of charge<sup>transferfornonadiabaticthermal</sup> pathways.8,9 Thus, is a key quantity for kinetics studies. From perturbation theory, it is given approximately by - Ñu ~V\$Eop (3) Using<sup>theavailableliteraturedata1for</sup> (bpy)2ClRu1I(pyz)Rum(NH3)4(pyridine)4+, Figure<sup>2illustrateshow</sup> ftl2 depends<sup>onthe</sup> solvent-modulated separation energy.6 The salient finding is that the interaction energy increases with decreasing separation energy. Again,<sup>therole of thesolvent</sup> appears<sup>tobe</sup> simply<sup>to</sup> manipulate the energy gap between the donor and acceptor (however, see next section). 
 
-### &copy; 1990 American Chemical Society 
+Table I shows that the effect is a more general one. For a series of complexes where L is varied,1 fíl}2 in acetonitrile as solvent exceeds by almost twofold Hl}2 in dimethylformamide. 
+
+(7)<sup>Asa</sup> crude,<sup>but</sup> very<sup>useful</sup> approximation,<sup>wehave</sup> equated<sup>theex-</sup> perimentally<sup>measureddifferencein</sup> potential<sup>for</sup> stepwise<sup>reductionofthe</sup> two Rum centers with both the free-energy change accompanying thermally induced intramolecular charge transfer and the spectroscopic zero-order separation energy. (8) See,<sup>for</sup> example: Brunschwig,<sup>B.</sup> S.; Sutin,<sup>N.Comments</sup> Inorg. Chem. 1987, 6, 209. (9) Examples<sup>of</sup> inherently<sup>nonadiabatic</sup> systems might<sup>include</sup> pyrimidine-bridged analogues<sup>ofthe</sup> present systems;<sup>for</sup> pyrazine-bridged species, thermal electron transfer is undoubtedly adiabatic, so Rn2 will have no direct impact upon<sup>therateconstant.</sup> (A secondary<sup>effect</sup> might exist, however,<sup>due</sup> to modulation of the lower adiabatic potential energy surface in the vicinity of the cusp; i.e., “barrier rounding" might occur.) &copy; 1990 American Chemical Society 
 
 
-
-0002-7863/90/1512-1563$02.50/0 
 
 ### 1564 J. Am. Chem. Soc., Vol. 112, No. 4, 1990 
 

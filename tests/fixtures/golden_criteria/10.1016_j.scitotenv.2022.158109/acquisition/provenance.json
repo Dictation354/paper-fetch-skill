@@ -57,6 +57,22 @@
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes",
       "original_body_file": "acquisition/source-completion-2026-09-18/002-http_response_entity.xml"
+    },
+    {
+      "doi": "10.1016/j.scitotenv.2022.158109",
+      "provider": "elsevier",
+      "final_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.scitotenv.2022.158109?view=FULL",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/xml;charset=UTF-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:01:26.608669+00:00",
+      "body_file": "original.xml",
+      "size": 309602,
+      "sha256": "60aa5d1248c67918c1a1a6e3a573036a67563cb3f40827b7c8c2c33ff1a9ffc4",
+      "route": "xml_api",
+      "source_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.scitotenv.2022.158109?view=FULL"
     }
   ]
 }

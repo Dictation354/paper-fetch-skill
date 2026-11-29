@@ -19,7 +19,7 @@ def recovered_pdf(request):
         "plos": "10.1371/journal.pbio.0040298",
         "oxfordacademic": "10.1093/bioinformatics/btaa153",
     }[provider]
-    fixture = golden_corpus_fixture_for_doi(doi)
+    fixture = golden_corpus_fixture_for_doi(doi, historical=True)
     pdf_url = fixture.source_url
     transport = FixtureHtmlTransport(
         {

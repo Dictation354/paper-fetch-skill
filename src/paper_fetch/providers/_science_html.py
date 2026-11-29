@@ -759,6 +759,44 @@ def finalize_extraction(
         ]
         finalized["missing_reference_targets"] = missing
 
+    from ._html_section_markdown import render_retained_text_from_html
+
+    for license_section in soup.select('#acknowledgments [data-type="license"]'):
+        paragraphs = [
+            re.sub(
+                r"^Copyright ©.*?science-licenses-journal-article-reuse\)\.\s*(?=This research was funded)",
+                "",
+                render_retained_text_from_html(p, source_url=source_url),
+                flags=re.S,
+            )
+            for p in license_section.select('[role="paragraph"], p')
+            if "author accepted manuscript" in p.get_text(" ", strip=True).casefold()
+        ]
+        heading = license_section.find(["h2", "h3", "h4"])
+        if heading and paragraphs:
+            title = normalize_text(heading.get_text(" ", strip=True))
+            insertion = re.search(
+                r"(?im)^#{2,6} (?:supplementary materials?|references)\b", markdown_text
+            )
+            pos = insertion.start() if insertion else len(markdown_text)
+            hints = list(finalized.get("section_hints") or [])
+            for hint in hints:
+                if hint.get("heading") == title:
+                    hint["kind"] = "body"
+                    break
+            else:
+                hints.append(
+                    {"heading": title, "kind": "body", "level": 3, "order": len(hints)}
+                )
+            finalized["section_hints"] = hints
+            statement = f"### {title}\n\n" + "\n\n".join(paragraphs)
+            markdown_text = (
+                markdown_text[:pos].rstrip()
+                + "\n\n"
+                + statement
+                + "\n\n"
+                + markdown_text[pos:]
+            )
     if not re.search(
         r"(?im)^#{2,6} supplementary (?:materials?|information)\s*$", markdown_text
     ):
@@ -790,6 +828,13 @@ def finalize_extraction(
             markdown_text += "\n\n## Supplementary Materials\n\n" + "\n".join(
                 supplementary_lines
             )
+    for notice in soup.select('#backmatter #ppv-message [role="paragraph"]'):
+        if not notice.get_text(" ", strip=True).casefold().startswith("correction"):
+            continue
+        for button in notice.select('a[href="#"]'):
+            button.unwrap()
+        text = render_retained_text_from_html(notice, source_url=source_url)
+        markdown_text += "\n\n## Correction\n\n" + text
     reference_targets = {
         str(node["id"]): str(node["id"]) for node in soup.select(".citations[id]")
     }

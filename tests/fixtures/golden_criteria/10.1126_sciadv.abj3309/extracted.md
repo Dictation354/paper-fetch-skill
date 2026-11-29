@@ -1,5 +1,5 @@
 ---
-title: "Projections of future forest degradation and CO2 emissions for the Brazilian Amazon"
+title: "Projections of future forest degradation and CO<sub>2</sub> emissions for the Brazilian Amazon"
 authors: "Talita O. Assis, Ana Paula D. Aguiar, Celso von Randow, Carlos A. Nobre"
 doi: "10.1126/sciadv.abj3309"
 source: "science"
@@ -9,7 +9,7 @@ has_abstract: true
 token_estimate: 14128
 ---
 
-# Projections of future forest degradation and CO2 emissions for the Brazilian Amazon
+# Projections of future forest degradation and CO<sub>2</sub> emissions for the Brazilian Amazon
 
 ## Abstract
 
@@ -262,133 +262,133 @@ Original data sources are described in the main text. Spatial data are compiled 
 
 2. J. A. Foley, R. Defries, G. P. Asner, C. Barford, G. Bonan, S. R. Carpenter, F. S. Chapin, M. T. Coe, G. C. Daily, H. K. Gibbs, J. H. Helkowski, T. Holloway, E. A. Howard, C. J. Kucharik, C. Monfreda, J. A. Patz, I. C. Prentice, N. Ramankutty, P. K. Snyder, Global consequences of land use. *Science* **309**, 570–574 (2005).
 
-3. E. F. Lambin, P. Meyfroidt, Land use transitions: Socio-ecological feedback versus socio-economic change. *Land Use Policy* **27**, 108–118 (2010).
+3. E. F. Lambin, P. Meyfroidt, Land use transitions: Socio-ecological feedback versus socio-economic change. *Land Use Policy* **27**, 108–118 (2010). https://doi.org/10.1016/j.landusepol.2009.09.003
 
-4. A. Reenberg, N. A. Fenger, Globalizing land use transitions: The soybean acceleration. *Geografisk Tidsskrift.* **111**, 85–92 (2011).
+4. A. Reenberg, N. A. Fenger, Globalizing land use transitions: The soybean acceleration. *Geografisk Tidsskrift.* **111**, 85–92 (2011). https://doi.org/10.1080/00167223.2011.10669524
 
-5. D. C. Nepstad, A. Veríssimo, A. Alencar, C. Nobre, E. Lima, P. Lefebvre, P. Schlesinger, C. Potterk, P. Moutinho, E. Mendoza, M. Cochrane, V. Brooksk, Large-scale impoverishment of Amazonian forests by logging and fire. *Nature* **398**, 505–508 (1999).
+5. D. C. Nepstad, A. Veríssimo, A. Alencar, C. Nobre, E. Lima, P. Lefebvre, P. Schlesinger, C. Potterk, P. Moutinho, E. Mendoza, M. Cochrane, V. Brooksk, Large-scale impoverishment of Amazonian forests by logging and fire. *Nature* **398**, 505–508 (1999). https://doi.org/10.1038/19066
 
-6. J. Gerwing, Degradation of forests through logging and fire in the eastern Brazilian Amazon. *For. Ecol. Manage.* **157**, 131–141 (2002).
+6. J. Gerwing, Degradation of forests through logging and fire in the eastern Brazilian Amazon. *For. Ecol. Manage.* **157**, 131–141 (2002). https://doi.org/10.1016/s0378-1127(00)00644-7
 
-7. G. P. Asner, E. N. Broadbent, P. J. C. Oliveira, M. Keller, D. E. Knapp, J. N. M. Silva, Condition and fate of logged forests in the Brazilian Amazon. *Proc. Natl. Acad. Sci. U.S.A.* **103**, 12947–12950 (2006).
+7. G. P. Asner, E. N. Broadbent, P. J. C. Oliveira, M. Keller, D. E. Knapp, J. N. M. Silva, Condition and fate of logged forests in the Brazilian Amazon. *Proc. Natl. Acad. Sci. U.S.A.* **103**, 12947–12950 (2006). https://doi.org/10.1073/pnas.0604093103
 
-8. M. A. Cochrane, C. P. Barber, Climate change, human land use and future fires in the Amazon. *Glob. Chang. Biol.* **15**, 601–612 (2009).
+8. M. A. Cochrane, C. P. Barber, Climate change, human land use and future fires in the Amazon. *Glob. Chang. Biol.* **15**, 601–612 (2009). https://doi.org/10.1111/j.1365-2486.2008.01786.x
 
 9. “Summary for policymakers of the global assessment report on biodiversity and ecosystem services of the Intergovernmental Science-Policy Platform on Biodiversity and Ecosystem Services” (2019);
 
-10. J. Barlow, G. D. Lennox, J. Ferreira, E. Berenguer, A. C. Lees, R. M. Nally, J. R. Thomson, S. F. de B. Ferraz, J. Louzada, V. H. F. Oliveira, L. Parry, R. R. de C. Solar, I. C. G. Vieira, L. E. O. C. Aragão, R. A. Begotti, R. F. Braga, T. M. Cardoso, R. C. de Oliveira Jr., C. M. Souza Jr., N. G. Moura, S. S. Nunes, J. V. Siqueira, R. Pardini, J. M. Silveira, F. Z. Vaz-de-Mello, R. C. S. Veiga, A. Venturieri, T. A. Gardner, Anthropogenic disturbance in tropical forests can double biodiversity loss from deforestation. *Nature* **535**, 144–147 (2016).
+10. J. Barlow, G. D. Lennox, J. Ferreira, E. Berenguer, A. C. Lees, R. M. Nally, J. R. Thomson, S. F. de B. Ferraz, J. Louzada, V. H. F. Oliveira, L. Parry, R. R. de C. Solar, I. C. G. Vieira, L. E. O. C. Aragão, R. A. Begotti, R. F. Braga, T. M. Cardoso, R. C. de Oliveira Jr., C. M. Souza Jr., N. G. Moura, S. S. Nunes, J. V. Siqueira, R. Pardini, J. M. Silveira, F. Z. Vaz-de-Mello, R. C. S. Veiga, A. Venturieri, T. A. Gardner, Anthropogenic disturbance in tropical forests can double biodiversity loss from deforestation. *Nature* **535**, 144–147 (2016). https://doi.org/10.1038/nature18326
 
-11. J. Barlow, C. A. Peres, Fire-mediated dieback and compositional cascade in an Amazonian forest. *Philos. Trans. R. Soc. B Biol. Sci.* **363**, 1787–1794 (2008).
+11. J. Barlow, C. A. Peres, Fire-mediated dieback and compositional cascade in an Amazonian forest. *Philos. Trans. R. Soc. B Biol. Sci.* **363**, 1787–1794 (2008). https://doi.org/10.1098/rstb.2007.0013
 
-12. E. Berenguer, J. Ferreira, T. A. Gardner, L. E. O. C. Aragão, P. B. De Camargo, C. E. Cerri, M. Durigan, R. C. De Oliveira, I. C. G. Vieira, J. Barlow, A large-scale field assessment of carbon stocks in human-modified tropical forests. *Glob. Chang. Biol.* **20**, 3713–3726 (2014).
+12. E. Berenguer, J. Ferreira, T. A. Gardner, L. E. O. C. Aragão, P. B. De Camargo, C. E. Cerri, M. Durigan, R. C. De Oliveira, I. C. G. Vieira, J. Barlow, A large-scale field assessment of carbon stocks in human-modified tropical forests. *Glob. Chang. Biol.* **20**, 3713–3726 (2014). https://doi.org/10.1111/gcb.12627
 
-13. L. O. Anderson, L. E. O. C. Aragão, M. Gloor, E. Arai, M. Adami, S. S. Saatchi, Y. Malhi, Y. E. Shimabukuro, J. Barlow, E. Berenguer, V. Duarte, Disentangling the contribution of multiple land covers to fire-mediated carbon emissions in Amazonia during the 2010 drought. *Global Biogeochem. Cycles* **29**, 1739–1753 (2015).
+13. L. O. Anderson, L. E. O. C. Aragão, M. Gloor, E. Arai, M. Adami, S. S. Saatchi, Y. Malhi, Y. E. Shimabukuro, J. Barlow, E. Berenguer, V. Duarte, Disentangling the contribution of multiple land covers to fire-mediated carbon emissions in Amazonia during the 2010 drought. *Global Biogeochem. Cycles* **29**, 1739–1753 (2015). https://doi.org/10.1002/2014gb005008
 
-14. D. I. Rappaport, M. Keller, D. C. Morton, M. Longo, R. Dubayah, M. N. Dos-Santos, Quantifying long-term changes in carbon stocks and forest structure from Amazon forest degradation. *Environ. Res. Lett.* **13**, 065013 (2018).
+14. D. I. Rappaport, M. Keller, D. C. Morton, M. Longo, R. Dubayah, M. N. Dos-Santos, Quantifying long-term changes in carbon stocks and forest structure from Amazon forest degradation. *Environ. Res. Lett.* **13**, 065013 (2018). https://doi.org/10.1088/1748-9326/aac331
 
-15. C. H. L. Silva-Junior, L. E. O. C. Aragão, M. G. Fonseca, C. T. de Almeida, L. Vedovato, L. O. Anderson, Deforestation-induced fragmentation increases forest fire occurrence in central brazilian amazonia. *Forests* **9**, 305 (2018).
+15. C. H. L. Silva-Junior, L. E. O. C. Aragão, M. G. Fonseca, C. T. de Almeida, L. Vedovato, L. O. Anderson, Deforestation-induced fragmentation increases forest fire occurrence in central brazilian amazonia. *Forests* **9**, 305 (2018). https://doi.org/10.3390/f9060305
 
 16. Instituto Nacional de Pesquisas Espaciais, *Monitoramento da Cobertura Florestal da Amazônia por Satélites* (Instituto Nacional de Pesquisas Espaciais, 2008); http://urlib.net/rep/6qtX3pFwXQZGivnK3Y/TUfyL.
 
-17. C. G. Diniz, A. A. de A. Souza, D. C. Santos, M. C. Dias, N. C. da Luz, D. R. V. de Moraes, J. S. Maia, A. R. Gomes, I. da S. Narvaes, D. M. Valeriano, L. E. P. Maurano, M. Adami, DETER-B: The new amazon near real-time deforestation detection system. *IEEE J. Sel. Top. Appl. Earth Obs. Remote Sens.* **8**, 3619–3628 (2015).
+17. C. G. Diniz, A. A. de A. Souza, D. C. Santos, M. C. Dias, N. C. da Luz, D. R. V. de Moraes, J. S. Maia, A. R. Gomes, I. da S. Narvaes, D. M. Valeriano, L. E. P. Maurano, M. Adami, DETER-B: The new amazon near real-time deforestation detection system. *IEEE J. Sel. Top. Appl. Earth Obs. Remote Sens.* **8**, 3619–3628 (2015). https://doi.org/10.1109/jstars.2015.2437075
 
-18. H. J. Geist, E. F. Lambin, Proximate causes and underlying driving forces of tropical deforestation. *Bioscience* **52**, 143 (2002).
+18. H. J. Geist, E. F. Lambin, Proximate causes and underlying driving forces of tropical deforestation. *Bioscience* **52**, 143 (2002). https://doi.org/10.1641/0006-3568(2002)052[0143:pcaudf]2.0.co;2
 
-19. B. C. Pijanowski, D. G. Brown, B. A. Shellito, G. A. Manik, Using neural networks and GIS to forecast land use changes: a Land Transformation Model. *Comput. Environ. Urban.* **26**, 553–575 (2002).
+19. B. C. Pijanowski, D. G. Brown, B. A. Shellito, G. A. Manik, Using neural networks and GIS to forecast land use changes: a Land Transformation Model. *Comput. Environ. Urban.* **26**, 553–575 (2002). https://doi.org/10.1016/s0198-9715(01)00015-1
 
-20. D. Legesse, C. Vallet-Coulomb, F. Gasse, Hydrological response of a catchment to climate and land use changes in Tropical Africa: Case study south central Ethiopia. *J. Hydrol.* **275**, 67–85 (2003).
+20. D. Legesse, C. Vallet-Coulomb, F. Gasse, Hydrological response of a catchment to climate and land use changes in Tropical Africa: Case study south central Ethiopia. *J. Hydrol.* **275**, 67–85 (2003). https://doi.org/10.1016/s0022-1694(03)00019-2
 
-21. R. DeFries, K. N. Eshleman, Land-use change and hydrologic processes: A major focus for the future. *Hydrol. Process.* **18**, 2183–2186 (2004).
+21. R. DeFries, K. N. Eshleman, Land-use change and hydrologic processes: A major focus for the future. *Hydrol. Process.* **18**, 2183–2186 (2004). https://doi.org/10.1002/hyp.5584
 
 22. J. J. Feddema, The importance of land-cover change in simulating future climates. *Science* **310**, 1674–1678 (2005).
 
-23. R. A. Betts, P. D. Falloon, K. K. Goldewijk, N. Ramankutty, Biogeophysical effects of land use on climate: Model simulations of radiative forcing and large-scale temperature change. *Agric. For. Meteorol.* **142**, 216–233 (2007).
+23. R. A. Betts, P. D. Falloon, K. K. Goldewijk, N. Ramankutty, Biogeophysical effects of land use on climate: Model simulations of radiative forcing and large-scale temperature change. *Agric. For. Meteorol.* **142**, 216–233 (2007). https://doi.org/10.1016/j.agrformet.2006.08.021
 
-24. K. Y. Li, M. T. Coe, N. Ramankutty, R. De Jong, Modeling the hydrological impact of land-use change in West Africa. *J. Hydrol.* **337**, 258–268 (2007).
+24. K. Y. Li, M. T. Coe, N. Ramankutty, R. De Jong, Modeling the hydrological impact of land-use change in West Africa. *J. Hydrol.* **337**, 258–268 (2007). https://doi.org/10.1016/j.jhydrol.2007.01.038
 
-25. A. P. D. Aguiar, J. P. Ometto, C. Nobre, D. M. Lapola, C. Almeida, I. C. Vieira, J. V. Soares, R. Alvala, S. Saatchi, D. Valeriano, J. C. Castilla-Rubio, Modeling the spatial and temporal heterogeneity of deforestation-driven carbon emissions: The INPE-EM framework applied to the Brazilian Amazon. *Glob. Chang. Biol.* **18**, 3346–3366 (2012).
+25. A. P. D. Aguiar, J. P. Ometto, C. Nobre, D. M. Lapola, C. Almeida, I. C. Vieira, J. V. Soares, R. Alvala, S. Saatchi, D. Valeriano, J. C. Castilla-Rubio, Modeling the spatial and temporal heterogeneity of deforestation-driven carbon emissions: The INPE-EM framework applied to the Brazilian Amazon. *Glob. Chang. Biol.* **18**, 3346–3366 (2012). https://doi.org/10.1111/j.1365-2486.2012.02782.x
 
-26. R. A. Houghton, D. L. Skole, C. A. Nobre, J. L. Hackler, K. T. Lawrence, W. H. Chomentowski, Annual fluxes of carbon from deforestation and regrowth in the Brazilian Amazon. *Nature* **403**, 301–304 (2000).
+26. R. A. Houghton, D. L. Skole, C. A. Nobre, J. L. Hackler, K. T. Lawrence, W. H. Chomentowski, Annual fluxes of carbon from deforestation and regrowth in the Brazilian Amazon. *Nature* **403**, 301–304 (2000). https://doi.org/10.1038/35002062
 
-27. A. P. D. Aguiar, I. C. G. Vieira, T. O. Assis, E. L. Dalla-Nora, P. M. de Toledo, R. Araújo, M. Batistella, A. Coelho, E. K. Savaget, C. A. Nobre, J. P. H. Ometto, Land use change emission scenarios: Anticipating a forest transition process in the Brazilian Amazon? *Glob. Chang. Biol.* **22**, 1821–1840 (2016).
+27. A. P. D. Aguiar, I. C. G. Vieira, T. O. Assis, E. L. Dalla-Nora, P. M. de Toledo, R. Araújo, M. Batistella, A. Coelho, E. K. Savaget, C. A. Nobre, J. P. H. Ometto, Land use change emission scenarios: Anticipating a forest transition process in the Brazilian Amazon? *Glob. Chang. Biol.* **22**, 1821–1840 (2016). https://doi.org/10.1111/gcb.13134
 
-28. T. O. Assis, A. P. D. de Aguiar, C. von Randow, D. M. de P. Gomes, J. N. Kury, J. Ometto, C. A. Nobre, CO<sub>2</sub> emissions from forest degradation in Brazilian Amazon. *Environ. Res. Lett.* **15**, 104035 (2020).
+28. T. O. Assis, A. P. D. de Aguiar, C. von Randow, D. M. de P. Gomes, J. N. Kury, J. Ometto, C. A. Nobre, CO<sub>2</sub> emissions from forest degradation in Brazilian Amazon. *Environ. Res. Lett.* **15**, 104035 (2020). https://doi.org/10.1088/1748-9326/ab9cfc
 
-29. M. Longo, B. L. De Faria, P. M. Brando, M. N. Macedo, P. K. Panday, S. Britaldo, Current and future patterns of fire-induced forest degradation in amazonia current and future patterns of fire-induced forest degradation in amazonia. *Environ. Res. Lett.* **12**, 095005 (2017).
+29. M. Longo, B. L. De Faria, P. M. Brando, M. N. Macedo, P. K. Panday, S. Britaldo, Current and future patterns of fire-induced forest degradation in amazonia current and future patterns of fire-induced forest degradation in amazonia. *Environ. Res. Lett.* **12**, 095005 (2017). https://doi.org/10.1088/1748-9326/aa69ce
 
-30. M. G. Fonseca, L. M. Alves, A. P. D. Aguiar, E. Arai, L. O. Anderson, T. M. Rosan, Y. E. Shimabukuro, L. E. O. e Cruz de Aragão, Effects of climate and land-use change scenarios on fire probability during the 21st century in the Brazilian Amazon. *Glob. Chang. Biol.* **25**, 2931–2946 (2019).
+30. M. G. Fonseca, L. M. Alves, A. P. D. Aguiar, E. Arai, L. O. Anderson, T. M. Rosan, Y. E. Shimabukuro, L. E. O. e Cruz de Aragão, Effects of climate and land-use change scenarios on fire probability during the 21st century in the Brazilian Amazon. *Glob. Chang. Biol.* **25**, 2931–2946 (2019). https://doi.org/10.1111/gcb.14709
 
-31. Y. Le Page, D. Morton, C. Hartin, B. Bond-Lamberty, J. M. C. Pereira, G. Hurtt, G. Asrar, Synergy between land use and climate change increases future fire risk in Amazon forests. *Earth Syst. Dynam.* **8**, 1237–1246 (2017).
+31. Y. Le Page, D. Morton, C. Hartin, B. Bond-Lamberty, J. M. C. Pereira, G. Hurtt, G. Asrar, Synergy between land use and climate change increases future fire risk in Amazon forests. *Earth Syst. Dynam.* **8**, 1237–1246 (2017). https://doi.org/10.5194/esd-8-1237-2017
 
 32. A. P. D. Aguiar, T. Carneiro, P. R. Andrade, T. Assis, LuccME-TerraME: An open source framework for spatially explicit land use change modelling. *GLP News* **8**, 21–23 (2012).
 
 33. T. O. Assis, thesis, National Institute for Space Research (2020).
 
-34. H. Akaike, A new look at the statistical model identification. *IEEE Trans. Automat. Contr.* **19**, 716–723 (1974).
+34. H. Akaike, A new look at the statistical model identification. *IEEE Trans. Automat. Contr.* **19**, 716–723 (1974). https://doi.org/10.1109/tac.1974.1100705
 
-35. A. P. D. Aguiar, G. Câmara, M. I. S. Escada, Spatial statistical analysis of land-use determinants in the Brazilian Amazonia: Exploring intra-regional heterogeneity. *Ecol. Model.* **209**, 169–188 (2007).
+35. A. P. D. Aguiar, G. Câmara, M. I. S. Escada, Spatial statistical analysis of land-use determinants in the Brazilian Amazonia: Exploring intra-regional heterogeneity. *Ecol. Model.* **209**, 169–188 (2007). https://doi.org/10.1016/j.ecolmodel.2007.06.019
 
-36. M. A. Cochrane, In the line of fire understanding the impacts of tropical forest fires. *Environ. Sci. Policy Sustain. Dev.* **43**, 28–38 (2001).
+36. M. A. Cochrane, In the line of fire understanding the impacts of tropical forest fires. *Environ. Sci. Policy Sustain. Dev.* **43**, 28–38 (2001). https://doi.org/10.1080/00139150109604505
 
-37. A. A. Alencar, P. M. Brando, G. P. Asner, F. E. Putz, Landscape fragmentation, severe drought, and the new Amazon forest fire regime. *Ecol. Appl.* **25**, 1493–1505 (2015).
+37. A. A. Alencar, P. M. Brando, G. P. Asner, F. E. Putz, Landscape fragmentation, severe drought, and the new Amazon forest fire regime. *Ecol. Appl.* **25**, 1493–1505 (2015). https://doi.org/10.1890/14-1528.1
 
-38. J. Barlow, E. Berenguer, R. Carmenta, F. França, Clarifying Amazonia’s burning crisis. *Glob. Chang. Biol.* **26**, 319–321 (2020).
+38. J. Barlow, E. Berenguer, R. Carmenta, F. França, Clarifying Amazonia’s burning crisis. *Glob. Chang. Biol.* **26**, 319–321 (2020). https://doi.org/10.1111/gcb.14872
 
-39. P. H. Verburg, K. Neumann, L. Nol, Challenges in using land use and land cover data for global change studies. *Glob. Chang. Biol.* **17**, 974–989 (2011).
+39. P. H. Verburg, K. Neumann, L. Nol, Challenges in using land use and land cover data for global change studies. *Glob. Chang. Biol.* **17**, 974–989 (2011). https://doi.org/10.1111/j.1365-2486.2010.02307.x
 
-40. P. Meyfroidt, E. F. Lambin, K.-H. Erb, T. W. Hertel, P. H. Verburg, O. Mertz, G. Espindola, Globalization of land use: Distant drivers of land change and geographic displacement of land use. *Curr. Opin. Environ. Sustain.* **5**, 438–444 (2013).
+40. P. Meyfroidt, E. F. Lambin, K.-H. Erb, T. W. Hertel, P. H. Verburg, O. Mertz, G. Espindola, Globalization of land use: Distant drivers of land change and geographic displacement of land use. *Curr. Opin. Environ. Sustain.* **5**, 438–444 (2013). https://doi.org/10.1016/j.cosust.2013.04.003
 
-41. P. M. Brando, J. K. Balch, D. C. Nepstad, D. C. Morton, F. E. Putz, M. T. Coe, D. Silvério, M. N. Macedo, E. A. Davidson, C. C. Nóbrega, A. Alencar, B. S. Soares-Filho, Abrupt increases in Amazonian tree mortality due to drought–fire interactions. *Proc. Natl. Acad. Sci. U.S.A.* **111**, 6347–6352 (2014).
+41. P. M. Brando, J. K. Balch, D. C. Nepstad, D. C. Morton, F. E. Putz, M. T. Coe, D. Silvério, M. N. Macedo, E. A. Davidson, C. C. Nóbrega, A. Alencar, B. S. Soares-Filho, Abrupt increases in Amazonian tree mortality due to drought–fire interactions. *Proc. Natl. Acad. Sci. U.S.A.* **111**, 6347–6352 (2014). https://doi.org/10.1073/pnas.1305499111
 
-42. B. L. De Faria, P. M. Brando, M. N. Macedo, P. K. Panday, B. S. Soares-Filho, M. T. Coe, Current and future patterns of fire-induced forest degradation in Amazonia. *Environ. Res. Lett.* **12**, 95005 (2017).
+42. B. L. De Faria, P. M. Brando, M. N. Macedo, P. K. Panday, B. S. Soares-Filho, M. T. Coe, Current and future patterns of fire-induced forest degradation in Amazonia. *Environ. Res. Lett.* **12**, 95005 (2017). https://doi.org/10.1088/1748-9326/aa69ce
 
-43. L. E. O. C. Aragão, L. O. Anderson, M. G. Fonseca, T. M. Rosan, L. B. Vedovato, F. H. Wagner, C. V. J. Silva, C. H. L. Silva Junior, E. Arai, A. P. Aguiar, J. Barlow, E. Berenguer, M. N. Deeter, L. G. Domingues, L. Gatti, M. Gloor, Y. Malhi, J. A. Marengo, J. B. Miller, O. L. Phillips, S. Saatchi, 21st Century drought-related fires counteract the decline of Amazon deforestation carbon emissions. *Nat. Commun.* **9**, 1–12 (2018).
+43. L. E. O. C. Aragão, L. O. Anderson, M. G. Fonseca, T. M. Rosan, L. B. Vedovato, F. H. Wagner, C. V. J. Silva, C. H. L. Silva Junior, E. Arai, A. P. Aguiar, J. Barlow, E. Berenguer, M. N. Deeter, L. G. Domingues, L. Gatti, M. Gloor, Y. Malhi, J. A. Marengo, J. B. Miller, O. L. Phillips, S. Saatchi, 21st Century drought-related fires counteract the decline of Amazon deforestation carbon emissions. *Nat. Commun.* **9**, 1–12 (2018). https://doi.org/10.1038/s41467-017-02771-y
 
-44. P. H. Verburg, P. P. Schot, M. J. Dijst, A. Veldkamp, Land use change modelling: Current practice and research priorities. *GeoJournal* **61**, 309–324 (2004).
+44. P. H. Verburg, P. P. Schot, M. J. Dijst, A. Veldkamp, Land use change modelling: Current practice and research priorities. *GeoJournal* **61**, 309–324 (2004). https://doi.org/10.1007/s10708-004-4946-y
 
-45. P. H. Verburg, W. Soepboer, A. Veldkamp, R. Limpiada, V. Espaldon, S. S. A. Mastura, Modeling the spatial dynamics of regional land use; the CLUE-S model. *Environ. Manag.* **30**, 391–405 (2002).
+45. P. H. Verburg, W. Soepboer, A. Veldkamp, R. Limpiada, V. Espaldon, S. S. A. Mastura, Modeling the spatial dynamics of regional land use; the CLUE-S model. *Environ. Manag.* **30**, 391–405 (2002). https://doi.org/10.1007/s00267-002-2630-x
 
 46. A. P. Aguiar, G. Tejada, T. O. Assis, E. L. Dalla-Nora, “AMAZALERT PROJECT—Set of land-use scenarios for Brazil, linked to implications for policies: Final Report” (2014).
 
-47. A. Veldkamp, L. O. Fresco, CLUE: A conceptual model to study the conversion of land use and its effects. *Ecol. Model.* **85**, 253–270 (1996).
+47. A. Veldkamp, L. O. Fresco, CLUE: A conceptual model to study the conversion of land use and its effects. *Ecol. Model.* **85**, 253–270 (1996). https://doi.org/10.1016/0304-3800(94)00151-0
 
-48. H. Couclelis, Cellular worlds: A framework for modeling micro—Macro dynamics. *Environ Plan. A.* **17**, 585–596 (1985).
+48. H. Couclelis, Cellular worlds: A framework for modeling micro—Macro dynamics. *Environ Plan. A.* **17**, 585–596 (1985). https://doi.org/10.1068/a170585
 
 49. L. Anselin, I. Syabri, Y. Kho, *GeoDa: An Introduction to Spatial Data Analysis* (Springer Berlin Heidelberg, 2010).
 
-50. C. Spearman, The proof and measurement of association between two things. *Int. J. Epidemiol.* **39**, 1137–1150 (2010).
+50. C. Spearman, The proof and measurement of association between two things. *Int. J. Epidemiol.* **39**, 1137–1150 (2010). https://doi.org/10.1093/ije/dyq191
 
-51. P. Brando, M. Macedo, D. Silvério, L. Rattis, L. Paolucci, A. Alencar, M. Coe, C. Amorim, Amazon wildfires: Scenes from a foreseeable disaster. *Flora* **268**, 151609 (2020).
+51. P. Brando, M. Macedo, D. Silvério, L. Rattis, L. Paolucci, A. Alencar, M. Coe, C. Amorim, Amazon wildfires: Scenes from a foreseeable disaster. *Flora* **268**, 151609 (2020). https://doi.org/10.1016/j.flora.2020.151609
 
 52. S. L. Lewis, P. M. Brando, O. L. Phillips, G. M. F. van der Heijden, D. Nepstad, The 2010 amazon drought. *Science* **331**, 554 (2011).
 
-53. R. Costanza, Model goodness of fit: A multiple resolution procedure. *Ecol. Model.* **47**, 199–215 (1989).
+53. R. Costanza, Model goodness of fit: A multiple resolution procedure. *Ecol. Model.* **47**, 199–215 (1989). https://doi.org/10.1016/0304-3800(89)90001-x
 
 54. Ministério da Ciência Tecnologia e Informação (MCTI), Estimativas Anuais de Emissões de Gases de Efeito Estufa no Brasil (Ministério da Ciência, Tecnologia e Inovação, 2013), p. 168.
 
 55. J. R. dos Santos, T. Krug, L. Spinelli, G. M. Filho, C. A. de Almeida, in *X SBSR* (Foz do Iguaçu, 2001), pp. 1751–1755; http://marte.sid.inpe.br/col/dpi.inpe.br/lise/2001/09.24.10.35/doc/1751.1755.264.pdf.
 
-56. C. V. J. Silva, L. E. O. C. Aragão, P. J. Young, F. Espirito-Santo, E. Berenguer, L. O. Anderson, I. Brasil, A. Pontes-Lopes, J. Ferreira, K. Withey, F. França, P. M. L. A. Graça, L. Kirsten, H. Xaud, C. Salimon, M. A. Scaranello, B. Castro, M. Seixas, R. Farias, J. Barlow, Estimating the multi-decadal carbon deficit of burned Amazonian forests. *Environ. Res. Lett.* **15**, 114023 (2020).
+56. C. V. J. Silva, L. E. O. C. Aragão, P. J. Young, F. Espirito-Santo, E. Berenguer, L. O. Anderson, I. Brasil, A. Pontes-Lopes, J. Ferreira, K. Withey, F. França, P. M. L. A. Graça, L. Kirsten, H. Xaud, C. Salimon, M. A. Scaranello, B. Castro, M. Seixas, R. Farias, J. Barlow, Estimating the multi-decadal carbon deficit of burned Amazonian forests. *Environ. Res. Lett.* **15**, 114023 (2020). https://doi.org/10.1088/1748-9326/abb62c
 
-57. K. Withey, G. D. Lennox, F. França, J. Barlow, A. F. Palmeira, J. Ferreira, F. D. B. Espírito-Santo, L. E. O. C. Aragão, Y. Malhi, E. Berenguer, L. C. Rossi, C. V. J. Silva, Quantifying immediate carbon emissions from El Niño-mediated wildfires in humid tropical forests. *Philos. Trans. R. Soc. B Biol. Sci.* **373**, 20170312 (2018).
+57. K. Withey, G. D. Lennox, F. França, J. Barlow, A. F. Palmeira, J. Ferreira, F. D. B. Espírito-Santo, L. E. O. C. Aragão, Y. Malhi, E. Berenguer, L. C. Rossi, C. V. J. Silva, Quantifying immediate carbon emissions from El Niño-mediated wildfires in humid tropical forests. *Philos. Trans. R. Soc. B Biol. Sci.* **373**, 20170312 (2018). https://doi.org/10.1098/rstb.2017.0312
 
 58. J. Alcamo, T. Ribeiro, Environmental issue report no. 24: Scenarios as tools for international environmental assessments. European Environment Agency. Luxembourg: Office for Official Publications of the European Communities (2001); www.eea.europa.eu/publications/environmental\_issue\_report\_2001\_24.
 
-59. R. T. Folhes, A. P. D. de Aguiar, E. Stoll, E. L. Dalla-Nora, R. Araújo, A. Coelho, O. do Canto, Multi-scale participatory scenario methods and territorial planning in the Brazilian Amazon. *Futures* **73**, 86–99 (2015).
+59. R. T. Folhes, A. P. D. de Aguiar, E. Stoll, E. L. Dalla-Nora, R. Araújo, A. Coelho, O. do Canto, Multi-scale participatory scenario methods and territorial planning in the Brazilian Amazon. *Futures* **73**, 86–99 (2015). https://doi.org/10.1016/j.futures.2015.08.005
 
-60. D. P. van Vuuren, L. B. Bayer, C. Chuwah, L. Ganzeveld, W. Hazeleger, B. van den Hurk, T. van Noije, B. O’Neill, B. J. Strengers, A comprehensive view on climate change: Coupling of earth system and integrated assessment models. *Environ. Res. Lett.* **7**, 024012 (2012).
+60. D. P. van Vuuren, L. B. Bayer, C. Chuwah, L. Ganzeveld, W. Hazeleger, B. van den Hurk, T. van Noije, B. O’Neill, B. J. Strengers, A comprehensive view on climate change: Coupling of earth system and integrated assessment models. *Environ. Res. Lett.* **7**, 024012 (2012). https://doi.org/10.1088/1748-9326/7/2/024012
 
-61. B. C. O’Neill, E. Kriegler, K. Riahi, K. L. Ebi, S. Hallegatte, T. R. Carter, R. Mathur, D. P. van Vuuren, A new scenario framework for climate change research: The concept of shared socio-economic pathways. *Clim. Change* **122**, 387–400 (2014).
+61. B. C. O’Neill, E. Kriegler, K. Riahi, K. L. Ebi, S. Hallegatte, T. R. Carter, R. Mathur, D. P. van Vuuren, A new scenario framework for climate change research: The concept of shared socio-economic pathways. *Clim. Change* **122**, 387–400 (2014). https://doi.org/10.1007/s10584-013-0905-2
 
-62. D. C. Morton, M. H. Sales, C. M. Souza Jr., B. Griscom, Historic emissions from deforestation and forest degradation in Mato Grosso, Brazil: 1 source data uncertainties. *Carbon Balance Manag.* **6**, 18 (2011).
+62. D. C. Morton, M. H. Sales, C. M. Souza Jr., B. Griscom, Historic emissions from deforestation and forest degradation in Mato Grosso, Brazil: 1 source data uncertainties. *Carbon Balance Manag.* **6**, 18 (2011). https://doi.org/10.1186/1750-0680-6-18
 
 63. IPCC, *Emissions Scenarios* (IPCC, 2000).
 
-64. I. Harris, P. D. Jones, T. J. Osborn, D. H. Lister, Updated high-resolution grids of monthly climatic observations—The CRU TS3.10 Dataset. *Int. J. Climatol.* **34**, 623–642 (2014).
+64. I. Harris, P. D. Jones, T. J. Osborn, D. H. Lister, Updated high-resolution grids of monthly climatic observations—The CRU TS3.10 Dataset. *Int. J. Climatol.* **34**, 623–642 (2014). https://doi.org/10.1002/joc.3711
 
-65. S. Kobayashi, Y. Ota, Y. Harada, A. Ebita, M. Moriya, H. Onoda, K. Onogi, H. Kamahori, C. Kobayashi, H. Endo, K. Miyaoka, K. Takahashi, The JRA-55 reanalysis: General specifications and basic characteristics. *J. Meteorol. Soc. Japan Ser. II* **93**, 5–48 (2015).
+65. S. Kobayashi, Y. Ota, Y. Harada, A. Ebita, M. Moriya, H. Onoda, K. Onogi, H. Kamahori, C. Kobayashi, H. Endo, K. Miyaoka, K. Takahashi, The JRA-55 reanalysis: General specifications and basic characteristics. *J. Meteorol. Soc. Japan Ser. II* **93**, 5–48 (2015). https://doi.org/10.2151/jmsj.2015-001
 
-66. M. M. Valeriano, D. F. Rossetti, Topodata: Brazilian full coverage refinement of SRTM data. *Appl. Geogr.* **32**, 300–309 (2012).
+66. M. M. Valeriano, D. F. Rossetti, Topodata: Brazilian full coverage refinement of SRTM data. *Appl. Geogr.* **32**, 300–309 (2012). https://doi.org/10.1016/j.apgeog.2011.05.004
 
 67. M. do M. Ambiente, Download de dados Geográficos; http://mapas.mma.gov.br/i3geo/datadownload.htm.
 

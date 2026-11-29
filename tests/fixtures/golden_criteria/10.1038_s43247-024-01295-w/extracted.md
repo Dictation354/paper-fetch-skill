@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13391
+token_estimate: 13622
 ---
 
 # Hydrological drought forecasts using precipitation data depend on catchment properties and human activities
@@ -154,152 +154,166 @@ The historical and seasonal (re)forecasts from EFAS are accessible through the C
 
 All codes used to conduct the analysis presented in this paper are available online via [https://doi.org/10.4121/302cd0fd-59da-46e8-ac82-f98fad865751](https://doi.org/10.4121/302cd0fd-59da-46e8-ac82-f98fad865751).
 
-## Supplementary Materials
+## Acknowledgements
 
-- [Supplementary Information](https://static-content.springer.com/esm/art%3A10.1038%2Fs43247-024-01295-w/MediaObjects/43247_2024_1295_MOESM2_ESM.pdf)
+The research is supported by the CDHEU project, which is funded by the Wageningen Data Driven Discoveries in Changing Climate (D3-C2). I.G. was funded by the European Union (ERC Starting Grant, GROW- 101041110) and W.A.S. was funded by the Indonesia Endowment Fund for Education (LPDP) under the Ministry of Finance, Republic of Indonesia. The hydrometeorological outputs came from the EFAS that were downloaded from the Copernicus Data Store (CDS, see “Data availability” section). All data were processed using High Performance Computing Cluster Anunna hosted by Wageningen University and Research.
+
+## Contributions
+
+All authors conceived and implemented the research. Data analyses, model output analyses, and all figures have been performed by W.A.S.; S.J.S. wrote the initial version of the paper. W.A.S. and I.G. contributed to interpreting the results, discussion, and improving the paper.
+
+## Ethics declarations
+
+### Competing interests
+
+The authors declare no competing interests.
+
+## Supplementary information
+
+### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs43247-024-01295-w/MediaObjects/43247_2024_1295_MOESM2_ESM.pdf)
 
 ## References (72 total, showing 72)
 
 1. Georgi, B. et al. Urban adaptation to climate change in europe: Challenges and opportunities for cities together with supportive national and european policies. *Tech. Rep. EEA* http://www.eea.europa.eu/publications/urban-adaptation-to-climate-change (2012).
 
-2. Van Loon, A. F. & Laaha, G. Hydrological drought severity explained by climate and catchment characteristics. *J. Hydrol.* **526**, 3–14 (2015).
+2. Van Loon, A. F. & Laaha, G. Hydrological drought severity explained by climate and catchment characteristics. *J. Hydrol.* **526**, 3–14 (2015). https://doi.org/10.1016/j.jhydrol.2014.10.059
 
-3. Stahl, K. et al. Impacts of european drought events: insights from an international database of text-based reports. *Nat. Hazards Earth Syst. Sci.* **16**, 801–819 (2016).
+3. Stahl, K. et al. Impacts of european drought events: insights from an international database of text-based reports. *Nat. Hazards Earth Syst. Sci.* **16**, 801–819 (2016). https://doi.org/10.5194/nhess-16-801-2016
 
-4. Pozzi, W. et al. Toward global drought early warning capability. *B. Am. Meteorol. Soc.* **94**, 776–785 (2013).
+4. Pozzi, W. et al. Toward global drought early warning capability. *B. Am. Meteorol. Soc.* **94**, 776–785 (2013). https://doi.org/10.1175/bams-d-11-00176.1
 
-5. Sutanto, S. J., Van Lanen, H. A. J., Wetterhall, F. & Llort, X. Potential of pan-european seasonal hydro-meteorological drought forecasts obtained from a multi-hazard early warning system. *B. Am. Meteorol. Soc.* **101**, 368–393 (2020).
+5. Sutanto, S. J., Van Lanen, H. A. J., Wetterhall, F. & Llort, X. Potential of pan-european seasonal hydro-meteorological drought forecasts obtained from a multi-hazard early warning system. *B. Am. Meteorol. Soc.* **101**, 368–393 (2020). https://doi.org/10.1175/bams-d-18-0196.1
 
-6. de Brito, M. M. Compound and cascading drought impacts do not happen by chance: A proposal to quantify their relationships. *Sci. Total Environ.* **778**, 146236 (2021).
+6. de Brito, M. M. Compound and cascading drought impacts do not happen by chance: A proposal to quantify their relationships. *Sci. Total Environ.* **778**, 146236 (2021). https://doi.org/10.1016/j.scitotenv.2021.146236
 
-7. Turner, S. et al. The 2018/2019 drought in the uk: a hydrological appraisal. *Weather* **76**, 248–253 (2021).
+7. Turner, S. et al. The 2018/2019 drought in the uk: a hydrological appraisal. *Weather* **76**, 248–253 (2021). https://doi.org/10.1002/wea.4003
 
-8. Blauhut, V. et al. Lesson from the 2018-2019 european droughts: a collective need for unifying drought risk management. *Nat. Hazards Earth Syst. Sci.* **22**, 2201–2217 (2022).
+8. Blauhut, V. et al. Lesson from the 2018-2019 european droughts: a collective need for unifying drought risk management. *Nat. Hazards Earth Syst. Sci.* **22**, 2201–2217 (2022). https://doi.org/10.5194/nhess-22-2201-2022
 
-9. Sheffield, J. et al. A drought monitoring and forecasting system for sub-sahara african water resources and food security. *Bull. Amer. Meteor. Soc.* **95**, 861–882 (2014).
+9. Sheffield, J. et al. A drought monitoring and forecasting system for sub-sahara african water resources and food security. *Bull. Amer. Meteor. Soc.* **95**, 861–882 (2014). https://doi.org/10.1175/bams-d-12-00124.1
 
-10. Zink, M. et al. The german drought monitor. *Environ. Res. Lett.* **1**, 074002 (2016).
+10. Zink, M. et al. The german drought monitor. *Environ. Res. Lett.* **1**, 074002 (2016). https://doi.org/10.1088/1748-9326/11/7/074002
 
-11. Yuan, X., Zhang, M., Wang, L. & Zhou, T. Understanding and seasonal forecasting of hydrological drought in the anthropocene. *Hydrol. Earth Syst. Sci.* **21**, 5477–5492 (2017).
+11. Yuan, X., Zhang, M., Wang, L. & Zhou, T. Understanding and seasonal forecasting of hydrological drought in the anthropocene. *Hydrol. Earth Syst. Sci.* **21**, 5477–5492 (2017). https://doi.org/10.5194/hess-21-5477-2017
 
-12. Lai, C. et al. Monitoring hydrological drought using long-term satellite-based precipitation data. *Sci. Total Environ.* **649**, 1198–1208 (2019).
+12. Lai, C. et al. Monitoring hydrological drought using long-term satellite-based precipitation data. *Sci. Total Environ.* **649**, 1198–1208 (2019). https://doi.org/10.1016/j.scitotenv.2018.08.245
 
-13. Mishra, A. K. & Singh, V. P. A review of drought concepts. *J. Hydrol.* **391**, 202–216 (2010).
+13. Mishra, A. K. & Singh, V. P. A review of drought concepts. *J. Hydrol.* **391**, 202–216 (2010). https://doi.org/10.1016/j.jhydrol.2010.07.012
 
-14. Van Loon, A. F. & Van Lanen, H. A. J. A process-based typology of hydrological drought. *Hydrol. Earth Syst. Sci.* **16**, 1915–1946 (2012).
+14. Van Loon, A. F. & Van Lanen, H. A. J. A process-based typology of hydrological drought. *Hydrol. Earth Syst. Sci.* **16**, 1915–1946 (2012). https://doi.org/10.5194/hess-16-1915-2012
 
-15. Barker, L. J., Hannaford, J., Chiverton, A. & Svensson, C. From meteorological to hydrological drought using standardized indicators. *Hydrol. Earth Syst. Sci.* **20**, 2483–2505 (2016).
+15. Barker, L. J., Hannaford, J., Chiverton, A. & Svensson, C. From meteorological to hydrological drought using standardized indicators. *Hydrol. Earth Syst. Sci.* **20**, 2483–2505 (2016). https://doi.org/10.5194/hess-20-2483-2016
 
-16. Sutanto, S. J., Wetterhall, F. & Van Lanen, H. A. J. Hydrological drought forecasts outperform meteorological drought forecasts. *Environ. Res. Lett.* **15**, 084010 (2020).
+16. Sutanto, S. J., Wetterhall, F. & Van Lanen, H. A. J. Hydrological drought forecasts outperform meteorological drought forecasts. *Environ. Res. Lett.* **15**, 084010 (2020). https://doi.org/10.1088/1748-9326/ab8b13
 
-17. Van Loon, A. F., Van Huijgevoort, M. H. J. & Van Lanen, H. A. J. Evaluation of drought propagation in an ensemble mean of large-scale hydrological models. *Hydrol. Earth Syst. Sci.* **16**, 4057–4078 (2012).
+17. Van Loon, A. F., Van Huijgevoort, M. H. J. & Van Lanen, H. A. J. Evaluation of drought propagation in an ensemble mean of large-scale hydrological models. *Hydrol. Earth Syst. Sci.* **16**, 4057–4078 (2012). https://doi.org/10.5194/hess-16-4057-2012
 
 18. McKee, T. B., Doesken, N. J. & Kleist, J. The relationship of drought frequency and duration to time scale. In *Proc. of 8th Conference on Applied Climatology*, 179-184 (American Meteorological Society, 1993).
 
 19. Nalbantis, I. & Tsakiris, G. Assessment of hydrological drought revisited. *Water Resour. Manag.* **23**, 881–897 (2009).
 
-20. Bloomfield, J. P. & Marchant, B. P. Analysis of groundwater drought building on the standardized precipitation index approach. *Hydrol. Earth Syst. Sci.* **17**, 4769–4787 (2013).
+20. Bloomfield, J. P. & Marchant, B. P. Analysis of groundwater drought building on the standardized precipitation index approach. *Hydrol. Earth Syst. Sci.* **17**, 4769–4787 (2013). https://doi.org/10.5194/hess-17-4769-2013
 
-21. Thielen, J., Bartholmes, J., Ramos, M.-H. & de Roo, A. The european flood alert system-part 1: concept and development. *Hydrol. Earth Syst. Sci.* **13**, 125– 140 (2009).
+21. Thielen, J., Bartholmes, J., Ramos, M.-H. & de Roo, A. The european flood alert system-part 1: concept and development. *Hydrol. Earth Syst. Sci.* **13**, 125– 140 (2009). https://doi.org/10.5194/hess-13-125-2009
 
-22. Van Der Knijff, J. M., Younis, J. & De Roo, A. P. J. Lisflood: a gis-based distributed model for river basin scale water balance and flood simulation. *Int. J. Geogr. Inf. Sci.* **24:2**, 189–212 (2010).
+22. Van Der Knijff, J. M., Younis, J. & De Roo, A. P. J. Lisflood: a gis-based distributed model for river basin scale water balance and flood simulation. *Int. J. Geogr. Inf. Sci.* **24:2**, 189–212 (2010). https://doi.org/10.1080/13658810802549154
 
 23. Benesty, J., Chen, J., Huang, Y. & Cohen, I. Pearson correlation coefficient. In *Noise Reduction in Speech Processing*, Springer topics in signal processing, Vol. 2 (Springer, Berlin, Heidelberg, 2009).
 
-24. Ma, L. et al. Propagation dynamics and causes of hydrological drought in response to meteorological drought at seasonal timescales. *Hydrol. Res.* **53**, 193–205 (2022).
+24. Ma, L. et al. Propagation dynamics and causes of hydrological drought in response to meteorological drought at seasonal timescales. *Hydrol. Res.* **53**, 193–205 (2022). https://doi.org/10.2166/nh.2021.006
 
-25. Brier, G. W. Verification of forecasts expressed in terms of probability. *Mon. Weather Rev.* **78**, 1–3 (1950).
+25. Brier, G. W. Verification of forecasts expressed in terms of probability. *Mon. Weather Rev.* **78**, 1–3 (1950). https://doi.org/10.1175/1520-0493(1950)078<0001:vofeit>2.0.co;2
 
-26. Laguardia, G. & Niemeyer, S. On the comparison between the lisflood modelled and the ers/scat derived soil moisture estimates. *Hydrol. Earth Syst. Sci.* **12**, 1339–1351 (2008).
+26. Laguardia, G. & Niemeyer, S. On the comparison between the lisflood modelled and the ers/scat derived soil moisture estimates. *Hydrol. Earth Syst. Sci.* **12**, 1339–1351 (2008). https://doi.org/10.5194/hess-12-1339-2008
 
-27. Sarailidis, G., Vasiliades, L. & Loukas, A. Analysis of streamflow droughts using fixed and variable thresholds. *Hydrol. Process.* **33**, 414–431 (2019).
+27. Sarailidis, G., Vasiliades, L. & Loukas, A. Analysis of streamflow droughts using fixed and variable thresholds. *Hydrol. Process.* **33**, 414–431 (2019). https://doi.org/10.1002/hyp.13336
 
-28. Sutanto, S. J. & Van Lanen, H. A. J. Catchment memory explains hydrological drought forecasts performance. *Sci. Rep.* **12**, 2689 (2022).
+28. Sutanto, S. J. & Van Lanen, H. A. J. Catchment memory explains hydrological drought forecasts performance. *Sci. Rep.* **12**, 2689 (2022). https://doi.org/10.1038/s41598-022-06553-5
 
-29. Clark, M. P. & Hay, L. E. Use of medium-range numerical weather prediction model output to produce forecasts of streamflow, j. hydrometeorology. *J. Hydrometeorol.* **5**, 15–32 (2004).
+29. Clark, M. P. & Hay, L. E. Use of medium-range numerical weather prediction model output to produce forecasts of streamflow, j. hydrometeorology. *J. Hydrometeorol.* **5**, 15–32 (2004). https://doi.org/10.1175/1525-7541(2004)005<0015:uomnwp>2.0.co;2
 
-30. Nistor, M.-M. Groundwater vulnerability in europe under climate change. *Quat. Int.* **547**, 185–196 (2020).
+30. Nistor, M.-M. Groundwater vulnerability in europe under climate change. *Quat. Int.* **547**, 185–196 (2020). https://doi.org/10.1016/j.quaint.2019.04.012
 
 31. Xanke, J. & Liesch, T. Quantification and possible causes of declining groundwater resources in the euro-mediterranean region from 2003 to 2020. *Hydrogeol. J.* **30**, 379–400 (2022).
 
-32. Vitart, F. Evolution of ecmwf sub-seasonal forecast skill scores. *Q. J. R. Meteorol. Soc.* **140**, 1889–1899 (2014).
+32. Vitart, F. Evolution of ecmwf sub-seasonal forecast skill scores. *Q. J. R. Meteorol. Soc.* **140**, 1889–1899 (2014). https://doi.org/10.1002/qj.2256
 
-33. Arnal, L. et al. Skilful seasonal forecasts of streamflow over europe? *Hydrol. Earth Syst. Sci.* **22**, 2057–2072 (2018).
+33. Arnal, L. et al. Skilful seasonal forecasts of streamflow over europe? *Hydrol. Earth Syst. Sci.* **22**, 2057–2072 (2018). https://doi.org/10.5194/hess-22-2057-2018
 
-34. Bellprat, O. et al. Objective calibration of regional climate models: application over europe and north america. *J. Clim.* **29**, 819–838 (2016).
+34. Bellprat, O. et al. Objective calibration of regional climate models: application over europe and north america. *J. Clim.* **29**, 819–838 (2016). https://doi.org/10.1175/jcli-d-15-0302.1
 
 35. Ardilouze, C. et al. Multi-model assessment of the impact of soil moisture initialization on mid-latitude summer predictability. *Clim. Dyn.* **49**, 3959–3974 (2017).
 
 36. Arnal, L. et al. Efas upgrade for the extended model domain. *JRC Tech. Rep. EUR29323EN, Ispra, Italy, 58pp* (2019).
 
-37. Lorenzo-Lacruz, J., Vicente-Serrano, S. M., González-Hindalgo, J. C., López-Moreno, J. I. & Cortesi, N. Hydrological drought response to meteorological drought in the iberian peninsula. *Clim. Res.* **58**, 117–131 (2013).
+37. Lorenzo-Lacruz, J., Vicente-Serrano, S. M., González-Hindalgo, J. C., López-Moreno, J. I. & Cortesi, N. Hydrological drought response to meteorological drought in the iberian peninsula. *Clim. Res.* **58**, 117–131 (2013). https://doi.org/10.3354/cr01177
 
-38. Vicente-Serrano, S. M. & López-Moreno, J. I. Hydrological response to different time scales of climatological drought: an evaluation of the standardized precipitation index in a mountainous mediterranean basin. *Hydrol. Earth Syst. Sci.* **9**, 523–533 (2005).
+38. Vicente-Serrano, S. M. & López-Moreno, J. I. Hydrological response to different time scales of climatological drought: an evaluation of the standardized precipitation index in a mountainous mediterranean basin. *Hydrol. Earth Syst. Sci.* **9**, 523–533 (2005). https://doi.org/10.5194/hess-9-523-2005
 
-39. Kumar, R. et al. Multiscale evaluation of the standardized precipitation index as a groundwater drought indicator. *Hydrol. Earth Syst. Sci.* **20**, 1117–1131 (2016).
+39. Kumar, R. et al. Multiscale evaluation of the standardized precipitation index as a groundwater drought indicator. *Hydrol. Earth Syst. Sci.* **20**, 1117–1131 (2016). https://doi.org/10.5194/hess-20-1117-2016
 
-40. Haas, J. C. & Birk, S. Characterizing the spatiotemporal variability of groundwater levels of alluvial aquifers in different setting using drought indices. *Hydrol. Earth Syst. Sci.* **21**, 2421–2448 (2017).
+40. Haas, J. C. & Birk, S. Characterizing the spatiotemporal variability of groundwater levels of alluvial aquifers in different setting using drought indices. *Hydrol. Earth Syst. Sci.* **21**, 2421–2448 (2017). https://doi.org/10.5194/hess-21-2421-2017
 
-41. Grill, G. et al. Mapping the world’s free-flowing rivers. *Nature* **569**, 215–221 (2019).
+41. Grill, G. et al. Mapping the world’s free-flowing rivers. *Nature* **569**, 215–221 (2019). https://doi.org/10.1038/s41586-019-1111-9
 
-42. Canuto, N. et al. Influence of reservoir management on guadiana streamflow regime. *J. Hydrol. Reg. Stud.* **25**, 100628 (2019).
+42. Canuto, N. et al. Influence of reservoir management on guadiana streamflow regime. *J. Hydrol. Reg. Stud.* **25**, 100628 (2019). https://doi.org/10.1016/j.ejrh.2019.100628
 
-43. Pechlivanidis, I. G., Crochemore, I., Rosberg, J. & Bosshard, T. What are the key drivers controlling the quality of seasonal streamflow forecasts? *Water Resour. Res.* **56**, e2019WR026987 (2020).
+43. Pechlivanidis, I. G., Crochemore, I., Rosberg, J. & Bosshard, T. What are the key drivers controlling the quality of seasonal streamflow forecasts? *Water Resour. Res.* **56**, e2019WR026987 (2020). https://doi.org/10.1029/2019wr026987
 
-44. Du, Y., Clemenzi, I. & Pechlivanidis, I. G. Hydrological regimes explain the seasonal predictability of streamflow extremes. *Environ. Res. Lett.* **18**, 094060 (2023).
+44. Du, Y., Clemenzi, I. & Pechlivanidis, I. G. Hydrological regimes explain the seasonal predictability of streamflow extremes. *Environ. Res. Lett.* **18**, 094060 (2023). https://doi.org/10.1088/1748-9326/acf678
 
 45. WMO. Standardized precipitation index user guide. *WMO Rep. 1090, 24pp* https://library.wmo.int/records/item/39629-standardized-precipitation-index-user-guide (2012).
 
-46. Bachmair, S., Kohn, I. & Stahl, K. Exploring the link between drought indicators and impacts. *Nat. Hazards Earth Syst. Sci.* **15**, 1381–1397 (2015).
+46. Bachmair, S., Kohn, I. & Stahl, K. Exploring the link between drought indicators and impacts. *Nat. Hazards Earth Syst. Sci.* **15**, 1381–1397 (2015). https://doi.org/10.5194/nhess-15-1381-2015
 
-47. Shukla, S. & Wood, A. W. Use of a standardized runoff index for characterizing hydrologic drought. *Geophys. Res. Lett.* **35**, L02405 (2008).
+47. Shukla, S. & Wood, A. W. Use of a standardized runoff index for characterizing hydrologic drought. *Geophys. Res. Lett.* **35**, L02405 (2008). https://doi.org/10.1029/2007gl032487
 
-48. Tijdeman, E., Stahl, K. & Tallaksen, L. M. Drought characteristics derived based on the standardized streamflow index: a large sample comparison for parametric and nonparametric methods. *Water Resour. Res.* **56**, e2019WR026315 (2020).
+48. Tijdeman, E., Stahl, K. & Tallaksen, L. M. Drought characteristics derived based on the standardized streamflow index: a large sample comparison for parametric and nonparametric methods. *Water Resour. Res.* **56**, e2019WR026315 (2020). https://doi.org/10.1029/2019wr026315
 
-49. Van Lanen, H. A. J., Wanders, N., Tallaksen, L. M. & Van Loon, A. F. Hydrological drought across the world: impact of climate and physical catchment structure. *Hydrol. Earth Syst. Sci.* **17**, 1715–1732 (2013).
+49. Van Lanen, H. A. J., Wanders, N., Tallaksen, L. M. & Van Loon, A. F. Hydrological drought across the world: impact of climate and physical catchment structure. *Hydrol. Earth Syst. Sci.* **17**, 1715–1732 (2013). https://doi.org/10.5194/hess-17-1715-2013
 
-50. Lopez, M. G., Crochemore, L. & Pechlivanidis, I. G. Benchmarking on operational hydrological model for providing seasonal forecasts in sweden. *Hydrol. Earth Syst. Sci.* **25**, 1189–1209 (2021).
+50. Lopez, M. G., Crochemore, L. & Pechlivanidis, I. G. Benchmarking on operational hydrological model for providing seasonal forecasts in sweden. *Hydrol. Earth Syst. Sci.* **25**, 1189–1209 (2021). https://doi.org/10.5194/hess-25-1189-2021
 
-51. Trambauer, P. et al. Hydrological drought forecasting and skill assessment for the limpopo river basin, southern africa. *Hydrol. Earth Syst. Sci.* **19**, 1695–1711 (2015).
+51. Trambauer, P. et al. Hydrological drought forecasting and skill assessment for the limpopo river basin, southern africa. *Hydrol. Earth Syst. Sci.* **19**, 1695–1711 (2015). https://doi.org/10.5194/hess-19-1695-2015
 
-52. Johnson, S. J. et al. Seas5: the new ecmwf seasonal forecast system. *Geosci. Model Dev.* **12**, 1087–1117 (2019).
+52. Johnson, S. J. et al. Seas5: the new ecmwf seasonal forecast system. *Geosci. Model Dev.* **12**, 1087–1117 (2019). https://doi.org/10.5194/gmd-12-1087-2019
 
 53. Hersbach, H. et al. Global reanalysis: goodbye era-interim, hello era5. *ECMWF Newsletter No. 159* https://doi.org/10.21957/vf291hehd7 (2019).
 
-54. Wanders, N. et al. Development and evaluation of a pan-european multimodel seasonal hydrological forecasting system. *J. Hydrometeorol.* **20**, 99–115 (2019).
+54. Wanders, N. et al. Development and evaluation of a pan-european multimodel seasonal hydrological forecasting system. *J. Hydrometeorol.* **20**, 99–115 (2019). https://doi.org/10.1175/jhm-d-18-0040.1
 
-55. Tourian, M. J., Schwatke, C. & Sneeuw, N. River discharge estimation at daily resolution from satellite altimetry over an entire river basin. *J. Hydrol.* **546**, 203–247 (2017).
+55. Tourian, M. J., Schwatke, C. & Sneeuw, N. River discharge estimation at daily resolution from satellite altimetry over an entire river basin. *J. Hydrol.* **546**, 203–247 (2017). https://doi.org/10.1016/j.jhydrol.2017.01.009
 
-56. Burek, P. & Smilovic, M. The use of grdc gauging stations for calibrating large-scale hydrological models. *Earth Syst. Sci. Data* **15**, 5617–5629 (2023).
+56. Burek, P. & Smilovic, M. The use of grdc gauging stations for calibrating large-scale hydrological models. *Earth Syst. Sci. Data* **15**, 5617–5629 (2023). https://doi.org/10.5194/essd-15-5617-2023
 
-57. Tapley, B. D., Bettadpur, S., Ries, J. C., Thompson, P. F. & Watkins, M. W. Grace measurements of mass variability in the earth system. *Science* **305**, 503–505 (2004).
+57. Tapley, B. D., Bettadpur, S., Ries, J. C., Thompson, P. F. & Watkins, M. W. Grace measurements of mass variability in the earth system. *Science* **305**, 503–505 (2004). https://doi.org/10.1126/science.1099192
 
-58. Bento, V. A. et al. Persistence versus dynamical seasonal forecasts of cereal crop yields. *Sci. Rep.* **12**, 7422 (2022).
+58. Bento, V. A. et al. Persistence versus dynamical seasonal forecasts of cereal crop yields. *Sci. Rep.* **12**, 7422 (2022). https://doi.org/10.1038/s41598-022-11228-2
 
-59. Lavers, D. A., Simmons, A., Vamborg, F. & Rodwell, M. J. An evaluation of era5 precipitation for climate monitoring. *Q. J. R. Meteorol. Soc.* **148**, 3152–3165 (2022).
+59. Lavers, D. A., Simmons, A., Vamborg, F. & Rodwell, M. J. An evaluation of era5 precipitation for climate monitoring. *Q. J. R. Meteorol. Soc.* **148**, 3152–3165 (2022). https://doi.org/10.1002/qj.4351
 
 60. Stockdale, T., Johnson, S., Ferranti, L., Balmaseda, M. & Briceag, S. Ecmwf’s new long-range forecasting system seas5. *ECMWF Newsletter No. 154* https://doi.org/10.21957/tsb6n1 (2018).
 
-61. Pappenberger, F., Thielen, J. & del Medico, M. The impact of weather forecast improvements on large scale hydrology: analysing a decade of forecasts of the european flood alert system. *Hydrol. Process.* **25**, 1091–1113 (2011).
+61. Pappenberger, F., Thielen, J. & del Medico, M. The impact of weather forecast improvements on large scale hydrology: analysing a decade of forecasts of the european flood alert system. *Hydrol. Process.* **25**, 1091–1113 (2011). https://doi.org/10.1002/hyp.7772
 
 62. Cloke, H., Pappenberger, F., Thielen, J. & Thiemig, V. *Operational European flood forecasting. Environmental Modelling: Finding Simplicity in Complexity, J. Wainwright, and M. Mulligan, Eds., 2nd ed*. (John Wiley and Sons, Ltd, 2013).
 
 63. Burek, P., van der Knijff, J. & Ntegeka, V. Lisvap evaporation pre-processor for the lisflood water balance and flood simulation model. *JRC Tech. Rep. EUR26167EN, Ispra, Italy, 42pp* (2013).
 
-64. Sepulcre-Canto, G., Horion, S., Singleton, A., Carrao, H. & Vogt, J. Development of a combined drought indicator to detect agricultural drought in europe. *Nat. Hazards Earth Syst. Sci.* **12**, 3519–3531 (2012).
+64. Sepulcre-Canto, G., Horion, S., Singleton, A., Carrao, H. & Vogt, J. Development of a combined drought indicator to detect agricultural drought in europe. *Nat. Hazards Earth Syst. Sci.* **12**, 3519–3531 (2012). https://doi.org/10.5194/nhess-12-3519-2012
 
-65. Yuan, X. et al. Probabilistic seasonal forecasting of african drought by dynamical models. *J. Hydrometeorol.* **14**, 1706–1720 (2013).
+65. Yuan, X. et al. Probabilistic seasonal forecasting of african drought by dynamical models. *J. Hydrometeorol.* **14**, 1706–1720 (2013). https://doi.org/10.1175/jhm-d-13-054.1
 
-66. Van Hateren, T. C., Sutanto, S. J. & Van Lanen, H. A. J. Evaluating skill and robustness of seasonal meteorological and hydrological drought forecasts at the catchment scale-case catalonia (spain). *Environ. Int.* **133**, 105206 (2019).
+66. Van Hateren, T. C., Sutanto, S. J. & Van Lanen, H. A. J. Evaluating skill and robustness of seasonal meteorological and hydrological drought forecasts at the catchment scale-case catalonia (spain). *Environ. Int.* **133**, 105206 (2019). https://doi.org/10.1016/j.envint.2019.105206
 
-67. Trambauer, P., Maskey, S., Winsemius, H., Werner, M. & Uhlenbrook, S. A review of continental scale hydrological models and their suitability for drought forecasting in (sub-saharan) africa. *Phys. Chem. Earth* **66**, 16–26 (2013).
+67. Trambauer, P., Maskey, S., Winsemius, H., Werner, M. & Uhlenbrook, S. A review of continental scale hydrological models and their suitability for drought forecasting in (sub-saharan) africa. *Phys. Chem. Earth* **66**, 16–26 (2013). https://doi.org/10.1016/j.pce.2013.07.003
 
-68. Forzieri, G. et al. Ensemble projections of future streamflow droughts in europe. *Hydrol. Earth Syst. Sci.* **18**, 85–108 (2014).
+68. Forzieri, G. et al. Ensemble projections of future streamflow droughts in europe. *Hydrol. Earth Syst. Sci.* **18**, 85–108 (2014). https://doi.org/10.5194/hess-18-85-2014
 
-69. Sutanto, S. J. & Van Lanen, H. A. J. Streamflow drought: implication of drought definitions and its application for drought forecasting. *Hydrol. Earth Syst. Sci.* **25**, 3991–4023 (2021).
+69. Sutanto, S. J. & Van Lanen, H. A. J. Streamflow drought: implication of drought definitions and its application for drought forecasting. *Hydrol. Earth Syst. Sci.* **25**, 3991–4023 (2021). https://doi.org/10.5194/hess-25-3991-2021
 
-70. Vicente-Serrano, S. M. et al. Accurate computation of a streamflow drought index. *J. Hydrol. Eng.* **17**, 318–332 (2012).
+70. Vicente-Serrano, S. M. et al. Accurate computation of a streamflow drought index. *J. Hydrol. Eng.* **17**, 318–332 (2012). https://doi.org/10.1061/(asce)he.1943-5584.0000433
 
-71. Stagge, J. H., Tallaksen, L. M., Gudmundsson, L., van Loon, A. F. & Stahl, K. Candidate distributions for climatological drought indices (spi and spei). *Int. J. Climatol.* **35**, 4027–4040 (2015).
+71. Stagge, J. H., Tallaksen, L. M., Gudmundsson, L., van Loon, A. F. & Stahl, K. Candidate distributions for climatological drought indices (spi and spei). *Int. J. Climatol.* **35**, 4027–4040 (2015). https://doi.org/10.1002/joc.4267
 
-72. Stephenson, D. B., Coelho, C. A. S., Doblas-Reyes, F. J. & Balmaseda, M. Forecast assimilation: a unified framework for the combination of multi-model weather and climate predictions. *Tellus A: Dyn. Meteorol. Oceanogr.* **57**, 253–264 (2016).
+72. Stephenson, D. B., Coelho, C. A. S., Doblas-Reyes, F. J. & Balmaseda, M. Forecast assimilation: a unified framework for the combination of multi-model weather and climate predictions. *Tellus A: Dyn. Meteorol. Oceanogr.* **57**, 253–264 (2016). https://doi.org/10.3402/tellusa.v57i3.14664

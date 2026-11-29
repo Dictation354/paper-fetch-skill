@@ -161,6 +161,22 @@
       },
       "official_cli_record": "tests/fixtures/golden_criteria/10.1080_08839514.2024.2375110/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes."
+    },
+    {
+      "doi": "10.1080/08839514.2024.2375110",
+      "provider": "tandf",
+      "final_url": "https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:55:58.148052+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 737155,
+      "sha256": "cab05c4d17a0e0f36bba30832b776cf00a57796f1d7b477955f74fab69855139",
+      "route": "browser_html",
+      "source_url": "https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110"
     }
   ],
   "readable_derivatives": [

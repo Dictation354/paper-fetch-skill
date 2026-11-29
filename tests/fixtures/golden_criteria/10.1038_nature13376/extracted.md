@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7849
+token_estimate: 8223
 ---
 
 # Contribution of semi-arid ecosystems to interannual variability of the global carbon cycle
@@ -79,6 +79,20 @@ Measurements of FPAR were modelled from surface reflectance observed aboard the 
 
 Precipitation data from satellite (TRMM 3B43v7), reanalysis (NCEP-DOE Reanalysis II<sup>[40](https://www.nature.com/articles/nature13376#ref-CR40)</sup>, 1979-2012), and ground-based observations (CRU TS3.21<sup>[11](https://www.nature.com/articles/nature13376#ref-CR11)</sup>) were compared with one another for annual and seasonal similarities ([Extended Data Fig. 5a and b](https://www.nature.com/articles/nature13376#Fig9)). Over Australia, annual precipitation was observed as up to +205 ± 54 mm (in 2010) and +178 ± 71 mm (in 2011) above the long-term annual average of 555 ± 23 mm yr<sup>−1</sup>, with uncertainties presented as the standard deviation of the three products. An ensemble of climate indices were evaluated ([Extended Data Fig. 4a–d](https://www.nature.com/articles/nature13376#Fig8)) with data for the MEI from ref. [18](https://www.nature.com/articles/nature13376#ref-CR18), where negative values indicate the La Niña climate mode.
 
+## Acknowledgements
+
+We acknowledge support from the EU FP7 GEOCARBON programme (283080), and thank the researchers involved with collecting and maintaining the climate data at the Climate Research Unit, University of East Anglia, UK, and the National Center for Atmospheric Research, USA. We also acknowledge the World Climate Research Programme’s Working Group on Coupled Modelling, which is responsible for CMIP. We thank the climate modelling groups for producing and making available their model output. For CMIP the US Department of Energy’s Program for Climate Model Diagnosis and Intercomparison provides coordinating support and led development of software infrastructure in partnership with the Global Organization for Earth System Science Portals. We also thank M. Jung for providing the ‘upscaled’ NEE data used in our analysis. J.G.C. acknowledges the support of the Australian Climate Change Science Program. R.B.M. and S.W.R. were funded by the NASA Earth Science Division. C. Le Quéré and L. Cernusak provided comments and suggestions that improved the manuscript. This paper is a contribution to the Global Carbon Budget activity of the Global Carbon Project.
+
+## Contributions
+
+B.P., D.F., P.C. and R.B.M. designed the analyses. J.B., F.C., G.B., D.F., R.B.M., S.W.R., S.S., G.R.v.d.W., J.G.C., Y.Y.L. and N.A. contributed data to the analyses. B.P., F.C., R.B.M., S.R. and D.F. conducted the analyses. All authors contributed to the writing of the manuscript.
+
+## Ethics declarations
+
+### Competing interests
+
+The authors declare no competing financial interests.
+
 ## Extended Data
 
 **[Extended Data Figure 1](https://www.nature.com/articles/nature13376/figures/5)**
@@ -135,63 +149,63 @@ This is calculated as the difference between NPP (**a**) and *R*<sub>h</sub> (**
 
 ## References (40 total, showing 40)
 
-1. Ballantyne, A. P., Alden, C. B., Miller, J. B., Tans, P. P. & White, J. W. C. Increase in observed net carbon dioxide uptake by land and oceans during the past 50 years. *Nature* **488**, 70–72 (2012)
+1. Ballantyne, A. P., Alden, C. B., Miller, J. B., Tans, P. P. & White, J. W. C. Increase in observed net carbon dioxide uptake by land and oceans during the past 50 years. *Nature* **488**, 70–72 (2012) https://doi.org/10.1038/nature11299
 
-2. Le Quéré, C. et al. The global carbon budget 1959–2011. *Earth Syst. Sci. Data* **5**, 1107–1157 (2013)
+2. Le Quéré, C. et al. The global carbon budget 1959–2011. *Earth Syst. Sci. Data* **5**, 1107–1157 (2013) https://doi.org/10.5194/essd-5-165-2013
 
-3. Cox, P. et al. Sensitivity of tropical carbon to climate change constrained by carbon dioxide variability. *Nature* **494**, 341–344 (2013)
+3. Cox, P. et al. Sensitivity of tropical carbon to climate change constrained by carbon dioxide variability. *Nature* **494**, 341–344 (2013) https://doi.org/10.1038/nature11882
 
-4. Peters, G. P. et al. The challenge to keep global warming below 2 °C. *Nature Clim. Change* **3**, 4–6 (2012)
+4. Peters, G. P. et al. The challenge to keep global warming below 2 °C. *Nature Clim. Change* **3**, 4–6 (2012) https://doi.org/10.1038/nclimate1783
 
-5. Pan, Y. et al. A large and persistent carbon sink in the world’s forests. *Science* **333**, 988–993 (2011)
+5. Pan, Y. et al. A large and persistent carbon sink in the world’s forests. *Science* **333**, 988–993 (2011) https://doi.org/10.1126/science.1201609
 
-6. Canadell, J. G. et al. Contributions to accelerating atmospheric CO2 growth from economic activity, carbon intensity, and efficiency of natural sinks. *Proc. Natl Acad. Sci. USA* **104**, 18866–18870 (2007)
+6. Canadell, J. G. et al. Contributions to accelerating atmospheric CO2 growth from economic activity, carbon intensity, and efficiency of natural sinks. *Proc. Natl Acad. Sci. USA* **104**, 18866–18870 (2007) https://doi.org/10.1073/pnas.0702737104
 
 7. Sitch, S. et al. Trends and drivers of regional sources and sinks of carbon dioxide over the past two decades. *Biogeosci. Disc.* **10**, 20113–20177 (2013)
 
-8. Sitch, S. et al. Evaluation of ecosystem dynamics, plant geography and terrestrial carbon cycling in the LPJ dynamic global vegetation model. *Glob. Change Biol.* **9**, 161–185 (2003)
+8. Sitch, S. et al. Evaluation of ecosystem dynamics, plant geography and terrestrial carbon cycling in the LPJ dynamic global vegetation model. *Glob. Change Biol.* **9**, 161–185 (2003) https://doi.org/10.1046/j.1365-2486.2003.00569.x
 
-9. Chevallier, F. et al. CO2 surface fluxes at grid point scale estimated from a global 21 year reanalysis of atmospheric measurements. *J. Geophys. Res. D* **115**, D21307 (2010)
+9. Chevallier, F. et al. CO2 surface fluxes at grid point scale estimated from a global 21 year reanalysis of atmospheric measurements. *J. Geophys. Res. D* **115**, D21307 (2010) https://doi.org/10.1029/2010jd013887
 
-10. Francey, R. J. et al. Atmospheric verification of anthropogenic CO2 emission trends. *Nature Clim. Change* **3**, 520–524 (2013)
+10. Francey, R. J. et al. Atmospheric verification of anthropogenic CO2 emission trends. *Nature Clim. Change* **3**, 520–524 (2013) https://doi.org/10.1038/nclimate1817
 
-11. Harris, I., Jones, P. D., Osborn, T. J. & Lister, D. H. Updated high-resolution grids of monthly climatic observations–the CRU TS3.10 Dataset. *Int. J. Climatol.* **34**,. 623–642 (2013)
+11. Harris, I., Jones, P. D., Osborn, T. J. & Lister, D. H. Updated high-resolution grids of monthly climatic observations–the CRU TS3.10 Dataset. *Int. J. Climatol.* **34**,. 623–642 (2013) https://doi.org/10.1002/joc.3711
 
-12. Bastos, A., Running, S. W., Gouveia, C. & Trigo, R. M. The global NPP dependence on ENSO: La-Niña and the extraordinary year of 2011. *J. Geophys. Res.* **118**, 1247–1255 (2013)
+12. Bastos, A., Running, S. W., Gouveia, C. & Trigo, R. M. The global NPP dependence on ENSO: La-Niña and the extraordinary year of 2011. *J. Geophys. Res.* **118**, 1247–1255 (2013) https://doi.org/10.1002/jgrg.20100
 
-13. Haverd, V. et al. Multiple observation types reduce uncertainty in Australia's terrestrial carbon and water cycles. *Biogeosciences* **10**, 2011–2040 (2013)
+13. Haverd, V. et al. Multiple observation types reduce uncertainty in Australia's terrestrial carbon and water cycles. *Biogeosciences* **10**, 2011–2040 (2013) https://doi.org/10.5194/bg-10-2011-2013
 
-14. Haverd, V. et al. The Australian terrestrial carbon budget. *Biogeosciences* **10**, 851–869 (2013)
+14. Haverd, V. et al. The Australian terrestrial carbon budget. *Biogeosciences* **10**, 851–869 (2013) https://doi.org/10.5194/bg-10-851-2013
 
-15. Rotenberg, E. & Yakir, D. Contribution of semi-arid forests to the climate system. *Science* **327**, 451–454 (2010)
+15. Rotenberg, E. & Yakir, D. Contribution of semi-arid forests to the climate system. *Science* **327**, 451–454 (2010) https://doi.org/10.1126/science.1179998
 
-16. Zhu, Z. et al. Global Data Sets of Vegetation LAI3g and FPAR3g derived from GIMMS NDVI3g for the period 1981 to 2011. *Remote Sens.* **5**, 927–948 (2013)
+16. Zhu, Z. et al. Global Data Sets of Vegetation LAI3g and FPAR3g derived from GIMMS NDVI3g for the period 1981 to 2011. *Remote Sens.* **5**, 927–948 (2013) https://doi.org/10.3390/rs5020927
 
-17. Marengo, J. A., Tomasella, J., Alves, L. M., Soares, W. R. & Rodriguez, D. A. The drought of 2010 in the context of historical droughts in the Amazon region. *Geophys. Res. Lett.* **38**, L12703 (2011)
+17. Marengo, J. A., Tomasella, J., Alves, L. M., Soares, W. R. & Rodriguez, D. A. The drought of 2010 in the context of historical droughts in the Amazon region. *Geophys. Res. Lett.* **38**, L12703 (2011) https://doi.org/10.1029/2011gl047436
 
 18. Wolter, K. & Timlin, M. S. Monitoring ENSO in COADS with a seasonally adjusted principal component index. In *Proc. 17th Climate Diagnostics Workshop* 52–57 (NOAA/NMC/CAC, NSSL, Univ. Oklahoma, 1993)
 
-19. Myneni, R. B., Los, S. O. & Tucker, C. J. Satellite-based identification of linked vegetation index and sea surface temperate anomaly areas from 1982–1990 for Africa, Australia and South America. *Geophys. Res. Lett.* **23**, 729–732 (1996)
+19. Myneni, R. B., Los, S. O. & Tucker, C. J. Satellite-based identification of linked vegetation index and sea surface temperate anomaly areas from 1982–1990 for Africa, Australia and South America. *Geophys. Res. Lett.* **23**, 729–732 (1996) https://doi.org/10.1029/96gl00266
 
-20. Woodward, F. I., Lomas, M. R. & Quaife, T. Global responses of terrestrial productivity to contemporary climatic oscillations. *Phil. Trans. R. Soc. Lond. B* **363**, 2779–2785 (2008)
+20. Woodward, F. I., Lomas, M. R. & Quaife, T. Global responses of terrestrial productivity to contemporary climatic oscillations. *Phil. Trans. R. Soc. Lond. B* **363**, 2779–2785 (2008) https://doi.org/10.1098/rstb.2008.0017
 
 21. Boening, C. Willis, J. K. Landerer, F. W., Nerem, R. S. & Fasullo, J. The 2011 La Niña: so strong, the oceans fell. *Geophys. Res. Lett.* **39** http://dx.doi.org/10.1029/2012GL053055 (2012)
 
-22. Donohue, R. J., McVicar, T. R. & Roderick, M. L. Climate-related trends in Australian vegetation cover as inferred from satellite observations, 1981–2006. *Glob. Change Biol.* **15**, 1025–1039 (2009)
+22. Donohue, R. J., McVicar, T. R. & Roderick, M. L. Climate-related trends in Australian vegetation cover as inferred from satellite observations, 1981–2006. *Glob. Change Biol.* **15**, 1025–1039 (2009) https://doi.org/10.1111/j.1365-2486.2008.01746.x
 
-23. Donohue, R. J., Roderick, M. L., McVicar, T. R. & Farquhar, G. D. CO2 fertilisation has increased maximum foliage cover across the globe’s warm, arid environments. *Geophys. Res. Lett.* **40**, 3031–3035 (2013)
+23. Donohue, R. J., Roderick, M. L., McVicar, T. R. & Farquhar, G. D. CO2 fertilisation has increased maximum foliage cover across the globe’s warm, arid environments. *Geophys. Res. Lett.* **40**, 3031–3035 (2013) https://doi.org/10.1002/grl.50563
 
-24. Asner, G. P., Elmore, A. J., Olander, L. P., Martin, R. E. & Harris, A. T. Grazing systems, ecosystem responses, and global change. *Annu. Rev. Environ. Resour.* **29**, 261–299 (2004)
+24. Asner, G. P., Elmore, A. J., Olander, L. P., Martin, R. E. & Harris, A. T. Grazing systems, ecosystem responses, and global change. *Annu. Rev. Environ. Resour.* **29**, 261–299 (2004) https://doi.org/10.1146/annurev.energy.29.062403.102142
 
-25. Jung, M., Reichstein, M. & Bondeau, A. Towards global empirical upscaling of FLUXNET eddy covariance observations: validation of a model tree ensemble approach using a biosphere model. *Biogeosciences* **6**, 5271–5304 (2009)
+25. Jung, M., Reichstein, M. & Bondeau, A. Towards global empirical upscaling of FLUXNET eddy covariance observations: validation of a model tree ensemble approach using a biosphere model. *Biogeosciences* **6**, 5271–5304 (2009) https://doi.org/10.5194/bg-6-2001-2009
 
-26. Andela, N., Liu, Y. Y., van Dijk, A. I. J. M., de Jeu, R. A. M. & McVicar, T. R. Global changes in dryland vegetation dynamics (1988–2008) assessed by satellite remote sensing: combining a new passive microwave vegetation density record with reflective greenness data. *Biogeosci.* **10**, 6657–6676 (2013)
+26. Andela, N., Liu, Y. Y., van Dijk, A. I. J. M., de Jeu, R. A. M. & McVicar, T. R. Global changes in dryland vegetation dynamics (1988–2008) assessed by satellite remote sensing: combining a new passive microwave vegetation density record with reflective greenness data. *Biogeosci.* **10**, 6657–6676 (2013) https://doi.org/10.5194/bg-10-6657-2013
 
-27. Kang, S. M. et al. Modeling evidence that ozone depletion has impacted extreme precipitation in the austral summer. *Geophys. Res. Lett.* **40**, 4054–4059 (2013)
+27. Kang, S. M. et al. Modeling evidence that ozone depletion has impacted extreme precipitation in the austral summer. *Geophys. Res. Lett.* **40**, 4054–4059 (2013) https://doi.org/10.1002/grl.50769
 
 28. Wang, W. et al. Variations in atmospheric CO2 growth rates controlled by tropical temperature. *Proc. Natl Acad. Sci. USA* 10.1073/pnas.1219683110 (2013)
 
-29. Taylor, K. E., Stouffer, R. J. & Meehl, G. A. An overview of the CMIP5 and the experimental design. *Bull. Am. Meteorol. Soc.* **93**, 485–498 (2012)
+29. Taylor, K. E., Stouffer, R. J. & Meehl, G. A. An overview of the CMIP5 and the experimental design. *Bull. Am. Meteorol. Soc.* **93**, 485–498 (2012) https://doi.org/10.1175/bams-d-11-00094.1
 
 30. Le Quéré, C. et al. Global carbon budget 2013. *Earth Syst. Sci. Data Discuss.* **6**, 689–760 (2013)
 
@@ -199,18 +213,18 @@ This is calculated as the difference between NPP (**a**) and *R*<sub>h</sub> (**
 
 32. Zaehle, S., Sitch, S., Smith, B. & Hattermann, F. Effects of parameter uncertainty on the modeling of terrestrial biosphere dynamics. *Glob. Biogeochem. Cycles* **19** GB3020 http://dx.doi.org/10.1029/2004GB002395 (2005)
 
-33. Poulter, B., Frank, D., Hodson, E. L., Lischke, H. & Zimmermann, N. E. Impacts of land cover and climate data selection on understanding terrestrial carbon dynamics and the CO2 airborne fraction. *Biogeosciences* **8**, 2027–2036 (2011)
+33. Poulter, B., Frank, D., Hodson, E. L., Lischke, H. & Zimmermann, N. E. Impacts of land cover and climate data selection on understanding terrestrial carbon dynamics and the CO2 airborne fraction. *Biogeosciences* **8**, 2027–2036 (2011) https://doi.org/10.5194/bg-8-2027-2011
 
-34. Kaiser, J. W. et al. Biomass burning emissions estimated with a global fire assimilation system based on observed fire radiative power. *Biogeosciences* **9**, 527–554 (2012)
+34. Kaiser, J. W. et al. Biomass burning emissions estimated with a global fire assimilation system based on observed fire radiative power. *Biogeosciences* **9**, 527–554 (2012) https://doi.org/10.5194/bg-9-527-2012
 
 35. van der Werf, G. R. et al. Global fire emissions and the contribution of deforestation, savanna, forest, agricultural, and peat fires (1997–2009). *Atmos. Chem. Phys. Discuss.* **10**, 16153–16230 (2010)
 
-36. van der Werf, G. R. et al. Interannual variability in global biomass burning emissions from 1997-2004. *Atmos. Chem. Phys.* **6**, 3423–3441 (2006)
+36. van der Werf, G. R. et al. Interannual variability in global biomass burning emissions from 1997-2004. *Atmos. Chem. Phys.* **6**, 3423–3441 (2006) https://doi.org/10.5194/acp-6-3423-2006
 
-37. Zhao, M. & Running, S. W. Drought-induced reduction in global terrestrial net primary production from 2000 through 2009. *Science* **329**, 940–943 (2010)
+37. Zhao, M. & Running, S. W. Drought-induced reduction in global terrestrial net primary production from 2000 through 2009. *Science* **329**, 940–943 (2010) https://doi.org/10.1126/science.1192666
 
-38. Moss, R. H. et al. The next generation of scenarios for climate change research and assessment. *Nature* **463**, 747–756 (2010)
+38. Moss, R. H. et al. The next generation of scenarios for climate change research and assessment. *Nature* **463**, 747–756 (2010) https://doi.org/10.1038/nature08823
 
 39. Liu, Y. Y., van Dijk, A. I. J. M., McCabe, M. F., Evans, J. P. & de Jeu, R. A. M. Global vegetation biomass change (1988–2008) and attribution to environmental and human drivers. *Glob. Ecol. Biogeogr.* **6**, 692–705 (2012)
 
-40. Kanamitsu, M. et al. NCEP-DEO AMIP-II Reanalysis (R-2). *Bull. Am. Meteorol. Soc.* **83**, 1631–1643 (2002)
+40. Kanamitsu, M. et al. NCEP-DEO AMIP-II Reanalysis (R-2). *Bull. Am. Meteorol. Soc.* **83**, 1631–1643 (2002) https://doi.org/10.1175/bams-83-11-1631

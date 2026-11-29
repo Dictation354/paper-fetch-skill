@@ -940,6 +940,22 @@
       },
       "official_cli_record": "tests/fixtures/golden_criteria/10.1063_5.0260731/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes."
+    },
+    {
+      "doi": "10.1063/5.0260731",
+      "provider": "aip",
+      "final_url": "https://pubs.aip.org/aip/jcp/article/162/14/144111/3343998/A-basis-free-phase-space-electronic-Hamiltonian",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:58:21.565924+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 2192106,
+      "sha256": "ad953017fc3a9c56c2f1e6102178d0359d4f7889b13a63325c31a4bca94c52b4",
+      "route": "browser_html",
+      "source_url": "https://pubs.aip.org/aip/jcp/article/162/14/144111/3343998/A-basis-free-phase-space-electronic-Hamiltonian"
     }
   ],
   "readable_derivatives": [

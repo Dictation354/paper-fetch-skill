@@ -894,6 +894,22 @@
       "source_url": "https://www.pnas.org/doi/10.1073/pnas.2509692123",
       "access_conditions": "Existing provider browser state and original subscribed network; no login or challenge interaction",
       "observed_reason": "publisher_paywall"
+    },
+    {
+      "doi": "10.1073/pnas.2509692123",
+      "provider": "pnas",
+      "final_url": "https://www.pnas.org/doi/full/10.1073/pnas.2509692123",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:03:53.453712+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 311053,
+      "sha256": "3084ca3855163a62b8bc772498542f7f1ecb9050d1820725fd5e96c95a880aca",
+      "route": "browser_html",
+      "source_url": "https://www.pnas.org/doi/full/10.1073/pnas.2509692123"
     }
   ]
 }

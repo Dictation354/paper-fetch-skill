@@ -214,13 +214,13 @@ An inherent limitation of the study is that the data was only gathered after the
 
 1. C. Andersson and D. Logofatu, “Deployment of a blended learning module in statistics for engineering and computer science students,” in Proc. IEEE Glob. Eng. Educ. Conf. , 2017, pp. 542–546, doi: 10.1109/EDUCON.2017.7942899.
 
-2. C. Andersson and D. Logofatu, “A blended learning module in statistics for computer science and engineering students revisited,” Int. J. Eng. Pedagogy ,vol.7, no. 4, pp. 66–77, 2017.
+2. C. Andersson and D. Logofatu, “A blended learning module in statistics for computer science and engineering students revisited,” Int. J. Eng. Pedagogy ,vol.7, no. 4, pp. 66–77, 2017. https://doi.org/10.3991/ijep.v7i4.7441
 
-3. L. Saldanha and P. Thompson, “Conceptions of sample and their relationship to statistical inference,” Educ. Studies Math. , vol. 51, no. 3, pp. 257–270, 2002.
+3. L. Saldanha and P. Thompson, “Conceptions of sample and their relationship to statistical inference,” Educ. Studies Math. , vol. 51, no. 3, pp. 257–270, 2002. https://doi.org/10.1023/a:1023692604014
 
-4. M. H. Smith, “A sample/population size activity: Is it the sample size of the sample as a fraction of the population that matters?,” J. Stat. Educ. , vol. 12, no. 2, pp. 1–11, 2004.
+4. M. H. Smith, “A sample/population size activity: Is it the sample size of the sample as a fraction of the population that matters?,” J. Stat. Educ. , vol. 12, no. 2, pp. 1–11, 2004. https://doi.org/10.1080/10691898.2004.11910735
 
-5. K. Lipson, “The role of the sampling distribution in understanding statistical inference,” Math. Educ. Res. J. , vol.15, pp. 270–287, Dec. 2003.
+5. K. Lipson, “The role of the sampling distribution in understanding statistical inference,” Math. Educ. Res. J. , vol.15, pp. 270–287, Dec. 2003. https://doi.org/10.1007/bf03217383
 
 6. D. Ben-Zvi and J. Garfield, “Statistical literacy, reasoning, and thinking: Goals, definitions, and challenges,” in The Challenge of Developing Statistical Literacy, Reasoning and Thinking , D. Ben-Zvi and J. Garfield, Eds. Dordrecht, The Netherlands : Springer, 2004, pp. 3–15. [Online]. Available: https://doi.org/10.1007/1-4020-2278-6_1
 
@@ -228,32 +228,32 @@ An inherent limitation of the study is that the data was only gathered after the
 
 8. J. B. Garfield, D. Ben-Zvi, B. Chance, E. Medina, C. Roseth, and A. Zieffler, “Learning to reason about samples and sampling distributions,” in Developing Students’ Statistical Reasoning: Connecting Research and Teaching Practice . Dordrecht, The Netherlands : Springer, 2008, pp. 235–259. [Online]. Available: https://doi.org/10.1007/978-1-4020-8383-9_12
 
-9. G. Cumming, J. Williams, and F. Fidler, “Replication and researchers’ understanding of confidence intervals and standard error bars,” Understand. Stat. , vol. 3, no. 4, pp. 299–311, 2004.
+9. G. Cumming, J. Williams, and F. Fidler, “Replication and researchers’ understanding of confidence intervals and standard error bars,” Understand. Stat. , vol. 3, no. 4, pp. 299–311, 2004. https://doi.org/10.1207/s15328031us0304_5
 
-10. G. Cumming and R. Maillardet, “Confidence intervals and replication: Where will the next mean fall?,” Psychol. Methods , vol. 11, no. 3, pp. 217–227, 2006.
+10. G. Cumming and R. Maillardet, “Confidence intervals and replication: Where will the next mean fall?,” Psychol. Methods , vol. 11, no. 3, pp. 217–227, 2006. https://doi.org/10.1037/1082-989x.11.3.217
 
 11. C. Batanero, L. M. Tauber, and V. Sánchez, “Students’ reasoning about the normal distribution,” in The Challenge of Developing Statistical Literacy, Reasoning and Thinking , D. Ben-Zvi and J. Garfield, Eds. Dordrecht, The Netherlands : Springer, 2004, pp. 257–276. [Online]. Available: https://doi.org/10.1007/1-4020-2278-6_11
 
 12. K. M. Bower, “Some misconceptions about the normal distribution,” in Proc. Am. Soc. Qual., Six Sigma Forum , 2003, pp. 1–4.
 
-13. E. Dubinsky and M. A. Mcdonald, “APOS: A constructivist theory of learning in undergraduate mathematics education research,” in The Teaching and Learning of Mathematics at University Level (New ICMI Study Series), D. Holton, M. Artigue, U. Kirchgräber, J. Hillel, M. Niss, and A. Schoenfeld, Eds., vol. 7, Dordrecht, The Netherlands : Springer, 2001.
+13. E. Dubinsky and M. A. Mcdonald, “APOS: A constructivist theory of learning in undergraduate mathematics education research,” in The Teaching and Learning of Mathematics at University Level (New ICMI Study Series), D. Holton, M. Artigue, U. Kirchgräber, J. Hillel, M. Niss, and A. Schoenfeld, Eds., vol. 7, Dordrecht, The Netherlands : Springer, 2001. https://doi.org/10.1007/0-306-47231-7_25
 
 14. D. Mathews and J. Clark, Successful Students’ Conceptions of Mean, Standard Deviation and the Central Limit Theorem . Washington, DC, USA : Unpubl. paper, 2003.
 
-15. S. Bansilal, “Using an APOS framework to understand teachers’ responses to questions on the normal distribution,” Stat. Educ. Res. J. , vol. 13, no. 2, pp. 42–57, 2014.
+15. S. Bansilal, “Using an APOS framework to understand teachers’ responses to questions on the normal distribution,” Stat. Educ. Res. J. , vol. 13, no. 2, pp. 42–57, 2014. https://doi.org/10.52041/serj.v13i2.279
 
 16. Y. Xie, “Least squares estimation” instructional design based upon APOS depict: Laying mathematical representation and transformation bridge,” Math. Teach. Res. J. , vol. 9, no. 304, pp. 38–48, 2017.
 
-17. A. Sfard, “On the dual nature of mathematical conceptions,” Educ. Stud. Math. , vol. 22, pp. 1–36, Feb. 1991.
+17. A. Sfard, “On the dual nature of mathematical conceptions,” Educ. Stud. Math. , vol. 22, pp. 1–36, Feb. 1991. https://doi.org/10.1007/bf00302715
 
-18. D. Breidenbach, E. Dubinsky, J. Hawks, and D. Nichols, “Development of the process conception of function,” Educ. Stud. Math. , vol. 23, no. 3, pp. 247–285, 1992.
+18. D. Breidenbach, E. Dubinsky, J. Hawks, and D. Nichols, “Development of the process conception of function,” Educ. Stud. Math. , vol. 23, no. 3, pp. 247–285, 1992. https://doi.org/10.1007/bf02309532
 
 19. K. Antonis, T. Daradoumis, S. Papadakis, and C. Simos, “Evaluation of the effectiveness of a Web-based learning design for adult computer science courses,” IEEE Trans. Educ. , vol. 54, no. 3, pp. 374–380, Aug. 2011, doi: 10.1109/TE.2010.2060263.
 
 20. K. Marquardt and L. Happe, “Saving bees with computer science: A way to spark enthusiasm and interest through interdisciplinary online courses,” in Proc. 28th ACM Conf. Innov. Technol. Comput. Sci. Educ. , 2023, pp. 145–151, doi: 10.1145/3587102.3588835.
 
-21. A. E. C., Sotos, S. Vanhoof, W. Van den Noortgate, and P. Onghena, “Students’ misconceptions of statistical inference: A review of the empirical evidence from research on statistics education,” Educ. Res. Rev. , vol. 2, no. 2, pp. 98–113, 2007.
+21. A. E. C., Sotos, S. Vanhoof, W. Van den Noortgate, and P. Onghena, “Students’ misconceptions of statistical inference: A review of the empirical evidence from research on statistics education,” Educ. Res. Rev. , vol. 2, no. 2, pp. 98–113, 2007. https://doi.org/10.1016/j.edurev.2007.04.001
 
 22. I. Arnon, J. Cottrill, E. Dubinsky, and A. Oktac, “Mental structures and mechanisms: APOS theory and the construction of mathematical knowledge,” in APOS Theory , S. R. Fuentes, M. Trigueros, and K. Weller, Eds. New York, NY, USA : Springer, 2014, pp. 17–26. [Online]. Available: https://doi.org/10.1007/978-1-4614-7966-6_3
 
-23. H. Salgado and M. Trigueros, “Teaching eigenvalues and eigenvectors using models and APOS Theory,” J. Math. Behav. , vol. 39, pp. 100–120, Sep. 2015.
+23. H. Salgado and M. Trigueros, “Teaching eigenvalues and eigenvectors using models and APOS Theory,” J. Math. Behav. , vol. 39, pp. 100–120, Sep. 2015. https://doi.org/10.1016/j.jmathb.2015.06.005

@@ -64,7 +64,13 @@ SPRINGER_NATURE_SCIENTIFIC_BACK_MATTER_TITLES = (
         }
     )
     | (ANCILLARY_HEADINGS & {"additional information"})
-    | {"ethics declarations"}
+    | {
+        "ethics declarations",
+        "contributions",
+        "funding",
+        "author contributions",
+        "supplementary materials",
+    }
 )
 SPRINGER_NATURE_INLINE_ARTICLE_LINK_PATTERN = re.compile(
     r"\[([^\]]+)\]\((?:/(?:article|articles)/[^)]+|#[^)]+)\)"
@@ -225,6 +231,28 @@ def _prune_springer_nature_chrome(root: Any) -> None:
     if not isinstance(root, Tag):
         return
     cleanup_policy = cleanup_policy_for_profile("springer_nature")
+    for section in root.select('section[data-title="Author information"]'):
+        heading = section.select_one("#contributions")
+        if heading:
+            contribution = Tag(
+                name="section", attrs={"data-title": heading.get_text(" ", strip=True)}
+            )
+            for sibling in list(heading.next_siblings):
+                if isinstance(sibling, Tag) and re.fullmatch(r"h[1-3]", sibling.name):
+                    break
+                contribution.append(sibling.extract())
+            section.insert_before(contribution)
+    for heading in root.select("h3, h4"):
+        if normalize_section_title(heading.get_text(" ", strip=True)) == "open access":
+            for sibling in list(heading.next_siblings):
+                if isinstance(sibling, Tag) and sibling.name in {
+                    "h2",
+                    "h3",
+                    heading.name,
+                }:
+                    break
+                sibling.extract()
+            heading.decompose()
     for node in list(root.find_all(True)):
         if not isinstance(node, Tag):
             continue
@@ -274,32 +302,58 @@ def _prune_springer_nature_chrome(root: Any) -> None:
             node.decompose()
 
 
+def _render_nature_extended_data(
+    section: Tag, lines: list[str], source_url: str
+) -> None:
+    content = section.select_one(".c-article-section__content") or section
+    extended_lines = []
+    for item in content.select(".c-article-supplementary__item"):
+        heading = item.select_one(".c-article-supplementary__title")
+        if heading is None:
+            continue
+        link = heading.find("a", href=True)
+        label = render_heading_text_from_html(heading)
+        extended_lines.extend([f"**{label}**", ""])
+        if link and link.get("data-supp-info-image"):
+            src = urllib.parse.urljoin(source_url, str(link["data-supp-info-image"]))
+            from ..markdown.images import render_markdown_image
+
+            extended_lines.extend([render_markdown_image("figure", label, src), ""])
+        description = item.select_one(".c-article-supplementary__description")
+        if description is not None:
+            render_container_markdown(description, extended_lines, level=3)
+        if link and not link.get("data-supp-info-image"):
+            extended_lines.extend([f"[{label}]({link['href']})", ""])
+    if not extended_lines:
+        for caption in content.select(".c-article-table__figcaption"):
+            figure = caption.find_parent("figure")
+            link = (
+                figure.select_one("a[data-test='table-link'][href]") if figure else None
+            )
+            if link:
+                label = caption.get_text(" ", strip=True)
+                extended_lines.extend([f"[{label}]({link['href']})", ""])
+    if extended_lines:
+        lines.extend(["## Extended Data", "", *extended_lines])
+
+
 def _render_scientific_back_matter_sections(
     article: Any,
     main: Any,
     lines: list[str],
     *,
-    availability_only: bool = False,
+    nature_url: str = "",
 ) -> None:
-    if not isinstance(article, Tag) or not isinstance(main, Tag) or article is main:
+    if not isinstance(article, Tag) or not isinstance(main, Tag):
         return
-    seen: set[int] = set()
     for section in article.find_all("section"):
-        if (
-            not isinstance(section, Tag)
-            or id(section) in seen
-            or _is_descendant_of(section, main)
-        ):
-            continue
-        seen.add(id(section))
         title_key = _section_title_key(section)
-        if availability_only:
-            if not _is_availability_section_title(title_key) and title_key not in {
-                "supplementary information",
-                "supplementary materials",
-            }:
-                continue
-        elif not _is_scientific_back_matter_title(title_key):
+        if nature_url and title_key.startswith("extended data"):
+            _render_nature_extended_data(section, lines, nature_url)
+            continue
+        if _is_descendant_of(section, main):
+            continue
+        if not _is_scientific_back_matter_title(title_key):
             continue
         render_section_markdown(
             section,
@@ -477,6 +531,17 @@ def extract_springer_nature_markdown(html_text: str, source_url: str) -> str:
         target = urllib.parse.urljoin(source_url, str(link["href"]))
         paragraph.string = f"[Full table]({target})"
         wrapper.append(paragraph)
+    from ._springer_assets import _springer_asset_is_peer_review
+
+    for item in article.select(
+        'section[data-title="Supplementary information" i] .c-article-supplementary__item'
+    ):
+        heading = item.select_one("h3.c-article-supplementary__title")
+        if heading and _springer_asset_is_peer_review(
+            heading.get_text(" ", strip=True)
+        ):
+            item.decompose()
+            continue
     _prune_springer_nature_chrome(article)
     for anchor in article.select("figure a[href]"):
         if normalize_text(anchor.get_text(" ", strip=True)).casefold() == "source data":
@@ -551,54 +616,11 @@ def extract_springer_nature_markdown(html_text: str, source_url: str) -> str:
                 section_content_selectors=SPRINGER_NATURE_SECTION_CONTENT_SELECTORS,
             )
         _render_scientific_back_matter_sections(
-            article, main, lines, availability_only=True
+            article, main, lines, nature_url=source_url
         )
         for mention in retained_table_mentions:
             if main not in mention.parents:
                 lines.extend([mention.get_text(), ""])
-        for section in article.select("section[data-title]"):
-            if (
-                not str(section.get("data-title", ""))
-                .casefold()
-                .startswith("extended data")
-            ):
-                continue
-            content = section.select_one(".c-article-section__content") or section
-            extended_lines = []
-            for item in content.select(".c-article-supplementary__item"):
-                heading = item.select_one(".c-article-supplementary__title")
-                if heading is None:
-                    continue
-                link = heading.find("a", href=True)
-                label = render_heading_text_from_html(heading)
-                extended_lines.extend([f"**{label}**", ""])
-                if link and link.get("data-supp-info-image"):
-                    src = urllib.parse.urljoin(
-                        source_url, str(link["data-supp-info-image"])
-                    )
-                    from ..markdown.images import render_markdown_image
-
-                    extended_lines.extend(
-                        [render_markdown_image("figure", label, src), ""]
-                    )
-                description = item.select_one(".c-article-supplementary__description")
-                if description is not None:
-                    render_container_markdown(description, extended_lines, level=3)
-                if link and not link.get("data-supp-info-image"):
-                    extended_lines.extend([f"[{label}]({link['href']})", ""])
-            if not extended_lines:
-                for caption in content.select(".c-article-table__figcaption"):
-                    figure = caption.find_parent("figure")
-                    link = (
-                        figure.select_one("a[data-test='table-link'][href]")
-                        if figure
-                        else None
-                    )
-                    if link:
-                        label = caption.get_text(" ", strip=True)
-                        extended_lines.extend([f"[{label}]({link['href']})", ""])
-            if extended_lines:
-                lines.extend(["## Extended Data", "", *extended_lines])
 
     else:
         body = article.select_one("div.c-article-body") or article

@@ -25,16 +25,21 @@
       "method": "Independent original DOM/XML nodes; source spans and scientific scripts frozen without reading provider output.",
       "tables": [],
       "mathml": []
+    },
+    {
+      "sha256": "227cce5d349fbde2c51f87c6d8d728480ad5550e049e2f6d029e86d0a67288be",
+      "tables": [],
+      "mathml": []
     }
   ],
   "source_review": {
     "sample_id": "10.1093_pq_pqaf022",
     "provider": "oxfordacademic",
     "doi": "10.1093/pq/pqaf022",
-    "original": "tests/fixtures/golden_criteria/10.1093_pq_pqaf022/acquisition/subscription-2026-09-15/response-001.bin",
-    "sha256": "5bafbc71ed4ffeb0d6afc0daecc026d896f334168239ceecb011290ff01e9c7e",
+    "original": "tests/fixtures/golden_criteria/10.1093_pq_pqaf022/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "227cce5d349fbde2c51f87c6d8d728480ad5550e049e2f6d029e86d0a67288be",
     "format": "html",
-    "review_method": "2026-10-21: exact captured source, independent DOM/XML assertions and provider replay; PDF identity and converter passthrough",
+    "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
       "authors": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_complete_source_author_order",
@@ -91,11 +96,12 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
-      "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence."
+      "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
+      "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "meta[name=\"citation_author\"]",
     "provenance": "tests/fixtures/golden_criteria/10.1093_pq_pqaf022/acquisition/provenance.json",
+    "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
     ],

@@ -138,7 +138,7 @@ def test_plos_runtime_xml_route_follows_relative_and_signed_redirects() -> None:
 
 
 def test_plos_xml_redirect_failure_continues_to_pdf_fallback() -> None:
-    fixture = golden_corpus_fixture_for_doi(PDF_FALLBACK_DOI)
+    fixture = golden_corpus_fixture_for_doi(PDF_FALLBACK_DOI, historical=True)
     transport = FixtureHtmlTransport(
         {
             PDF_FALLBACK_XML_URL: http_response(
@@ -173,7 +173,7 @@ def test_plos_xml_redirect_failure_continues_to_pdf_fallback() -> None:
 
 
 def test_plos_pdf_fallback_route_uses_pdf_magic_and_rejects_html_wrapper() -> None:
-    fixture = golden_corpus_fixture_for_doi(PDF_FALLBACK_DOI)
+    fixture = golden_corpus_fixture_for_doi(PDF_FALLBACK_DOI, historical=True)
     pdf_bytes = fixture.raw_path.read_bytes()
 
     article = build_article_from_fixture(fixture)
@@ -196,7 +196,7 @@ def test_plos_pdf_fallback_route_uses_pdf_magic_and_rejects_html_wrapper() -> No
 
 
 def test_plos_runtime_pdf_fallback_rejects_html_xml_candidate() -> None:
-    fixture = golden_corpus_fixture_for_doi(PDF_FALLBACK_DOI)
+    fixture = golden_corpus_fixture_for_doi(PDF_FALLBACK_DOI, historical=True)
     html_body = (
         b"<!doctype html><html><title>Not XML</title><body>Download PDF</body></html>"
     )

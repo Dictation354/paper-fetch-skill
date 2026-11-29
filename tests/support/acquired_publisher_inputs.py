@@ -45,15 +45,16 @@ def _record(doi, filename):
 
 def capture_url_identity(url, *, provider=None):
     """Exact by default; ignore only known expiring signatures for opted-in CDNs."""
-    if provider not in {"acs", "aip", "oxfordacademic", "royalsocietypublishing"}:
-        return url
-    parts = urlsplit(url)
     cdn = {
         "acs": "acs",
         "aip": "aipp",
         "oxfordacademic": "oup",
         "royalsocietypublishing": "trs",
-    }[provider]
+        "rsc": "rscj",
+    }.get(provider)
+    if cdn is None:
+        return url
+    parts = urlsplit(url)
     if parts.hostname != cdn + ".silverchair-cdn.com":
         return url
     query = [

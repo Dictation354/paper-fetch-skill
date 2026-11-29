@@ -14,12 +14,13 @@ from paper_fetch.providers._arxiv_graphics import (
 from paper_fetch.providers._arxiv_html import _extract_arxiv_html_markdown
 from paper_fetch.runtime import RuntimeContext
 from tests.golden_corpus import golden_corpus_fixture_for_doi
+from tests.golden_criteria import golden_criteria_asset
 from tests.support.replay import build_article_from_fixture
 from tests.support.scientific_content import preserve_dom_scripts, scientific_text_key
 
 
-def source_article(doi):
-    fixture = golden_corpus_fixture_for_doi(doi)
+def source_article(doi, *, historical=False):
+    fixture = golden_corpus_fixture_for_doi(doi, historical=historical)
     soup = BeautifulSoup(
         fixture.raw_path.read_text(),
         "xml" if fixture.raw_path.suffix == ".xml" else "lxml",
@@ -151,7 +152,7 @@ def test_captured_springer_independent_tables_use_full_acquisition_path():
     for doi in ("10.1007/s10584-011-0143-4", "10.1038/s43247-024-01295-w"):
         fixture, _, _, markdown = source_article(doi)
         page = BeautifulSoup(
-            (fixture.raw_path.parent / "table1.html").read_text(), "lxml"
+            golden_criteria_asset(fixture.doi, "table1.html").read_text(), "lxml"
         )
         table = page.find("table")
         assert table is not None
@@ -165,11 +166,11 @@ def test_captured_springer_independent_tables_use_full_acquisition_path():
 
 
 def test_original_mdpi_cell_image_and_list_boundaries():
-    _, soup, _, markdown = source_article("10.3390/w15040758")
+    _, soup, _, markdown = source_article("10.3390/w15040758", historical=True)
     image = soup.select_one("table img")
     assert image is not None
     assert image["data-lsrc"] in markdown
-    _, soup, _, markdown = source_article("10.3390/s23010001")
+    _, soup, _, markdown = source_article("10.3390/s23010001", historical=True)
     assert soup.select("dl.html-simple dd")
     assert not re.search(r"(?m)^–$", markdown)
     assert "<br>• " in markdown

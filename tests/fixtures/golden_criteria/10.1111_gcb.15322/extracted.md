@@ -6,7 +6,7 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14638
+token_estimate: 14680
 ---
 
 # Accelerated rate of vegetation green-up related to warming at northern high latitudes
@@ -101,6 +101,8 @@ RVG was expressed by a linear combination of the six variables using the above e
 
 ![Formula](https://onlinelibrary.wiley.com/cms/asset/267a4a2d-3777-4989-b3b8-7faf73d52cd1/gcb15322-math-0009.png)
 
+By obtaining a time derivative of the above equation, RVG<sub>reg</sub> could be decomposed into the long-term trends of the contributions of each variable as follows:
+
 **Equation 9.**
 
 ![Formula](https://onlinelibrary.wiley.com/cms/asset/f4a6e453-f5ed-4869-bc4d-01f0602b42fd/gcb15322-math-0010.png)
@@ -191,7 +193,7 @@ The GIMMS LAI3g dataset are available on request from Zaichun Zhu (zhu.zaichun@p
 
 1. Atkinson, P. M., Jeganathan, C., Dash, J., & Atzberger, C. (2012). Inter-comparison of four models for smoothing satellite sensor time-series data to estimate vegetation phenology. *Remote Sensing of Environment*, 123, 400–417. https://doi.org/10.1016/j.rse.2012.04.001
 
-2. Badeck, F. W., Bondeau, A., Bottcher, K., Doktor, D., Lucht, W., Schaber, J., & Sitch, S. (2004). Responses of spring phenology to climate change. *New Phytologist*, 162(2), 295–309.
+2. Badeck, F. W., Bondeau, A., Bottcher, K., Doktor, D., Lucht, W., Schaber, J., & Sitch, S. (2004). Responses of spring phenology to climate change. *New Phytologist*, 162(2), 295–309. https://doi.org/10.1111/j.1469-8137.2004.01059.x
 
 3. Baldocchi, D. D. (2020). How eddy covariance flux measurements have contributed to our understanding of Global Change Biology. *Global Change Biology*. https://doi.org/10.1111/gcb.14807
 
@@ -219,7 +221,7 @@ The GIMMS LAI3g dataset are available on request from Zaichun Zhu (zhu.zaichun@p
 
 15. Hansen, M. C., Sohlberg, R., Defries, R. S., & Townshend, J. R. G. (2000). Global land cover classification at 1 km spatial resolution using a classification tree approach. *International Journal of Remote Sensing*, 21(6–7), 1331–1364. https://doi.org/10.1080/014311600210209
 
-16. Hersbach, H., Bell, B., Berrisford, P., Hirahara, S., Horányi, A., Muñoz-Sabater, J., … Simmons, A. (2020). The ERA5 global reanalysis. *Quarterly Journal of the Royal Meteorological Society*, 146(730), 1999–2049.
+16. Hersbach, H., Bell, B., Berrisford, P., Hirahara, S., Horányi, A., Muñoz-Sabater, J., … Simmons, A. (2020). The ERA5 global reanalysis. *Quarterly Journal of the Royal Meteorological Society*, 146(730), 1999–2049. https://doi.org/10.1002/qj.3803
 
 17. Jeong, S. J., Bloom, A. A., Schimel, D., Sweeney, C., Parazoo, N. C., Medvigy, D., & Miller, C. E. (2018). Accelerating rates of Arctic carbon cycling revealed by long-term atmospheric CO<sub>2</sub> measurements. *Science Advances*, 4(7), eaao1167. https://doi.org/10.1126/sciadv.aao1167
 
@@ -229,7 +231,7 @@ The GIMMS LAI3g dataset are available on request from Zaichun Zhu (zhu.zaichun@p
 
 20. Kern, A., Marjanović, H., & Barcza, Z. (2020). Spring vegetation green-up dynamics in Central Europe based on 20-year long MODIS NDVI data. *Agricultural and Forest Meteorology*, 287, 107969. https://doi.org/10.1016/j.agrformet.2020.107969
 
-21. Klosterman, S., Hufkens, K., & Richardson, A. D. (2018). Later springs green-up faster: The relation between onset and completion of green-up in deciduous forests of North America. *International Journal of Biometeorology*, 62(9), 1645–1655.
+21. Klosterman, S., Hufkens, K., & Richardson, A. D. (2018). Later springs green-up faster: The relation between onset and completion of green-up in deciduous forests of North America. *International Journal of Biometeorology*, 62(9), 1645–1655. https://doi.org/10.1007/s00484-018-1564-9
 
 22. Menzel, A., Sparks, T. H., Estrella, N., Koch, E., Aasa, A., Ahas, R., & Zust, A. (2006). European phenological response to climate change matches the warming pattern. *Global Change Biology*, 12(10), 1969–1976. https://doi.org/10.1111/j.1365-2486.2006.01193.x
 

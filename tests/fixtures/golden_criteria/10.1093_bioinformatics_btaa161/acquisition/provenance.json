@@ -197,6 +197,22 @@
       "source_url": "https://academic.oup.com/bioinformatics/article/36/11/3409/5802463",
       "access_conditions": "Existing provider browser state and original subscribed network; no login or challenge interaction",
       "observed_reason": null
+    },
+    {
+      "doi": "10.1093/bioinformatics/btaa161",
+      "provider": "oxfordacademic",
+      "final_url": "https://academic.oup.com/bioinformatics/article/36/11/3409/5802463",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:51:47.996766+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 469496,
+      "sha256": "8e017df811549f44925b0e59fa51acba991b27a07961527195a1a9e3280b9fad",
+      "route": "direct_html",
+      "source_url": "https://academic.oup.com/bioinformatics/article/36/11/3409/5802463"
     }
   ],
   "removed_records": [

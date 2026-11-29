@@ -56,6 +56,22 @@
       "capture_kind": "http_response_entity",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.1016/j.apgeog.2012.04.006",
+      "provider": "elsevier",
+      "final_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.apgeog.2012.04.006?view=FULL",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/xml;charset=UTF-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:02:03.300139+00:00",
+      "body_file": "acquisition/source-completion-2026-09-18/002-http_response_entity.xml",
+      "size": 297572,
+      "sha256": "92c0271ee9eb552ae20281c34b048f683efb399aaae8bdd7cf5745747ca8d068",
+      "route": "xml_api",
+      "source_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.apgeog.2012.04.006?view=FULL"
     }
   ]
 }

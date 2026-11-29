@@ -86,7 +86,7 @@
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "article-meta contrib-group contrib[contrib-type=\"author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.1371_journal.pone.0304873/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"

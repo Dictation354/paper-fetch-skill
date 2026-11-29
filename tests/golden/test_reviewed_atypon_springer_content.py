@@ -11,8 +11,7 @@ from urllib.parse import urljoin
 import pytest
 from bs4 import BeautifulSoup
 
-from tests.golden_corpus import GoldenCorpusFixture
-from tests.golden_criteria import golden_criteria_sample_for_doi
+from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.support.canonical_content import comparable_cell
 from tests.support.markdown_presentation import visible_markdown
 from tests.support.replay import build_article_from_fixture
@@ -41,10 +40,18 @@ CASES = [
 ]
 
 
+REFERENCE_CAPTURES = [
+    (*case, case[0].startswith(("10.1073/", "10.1126/"))) for case in CASES
+] + [
+    (doi, body, "#bibliography .citations[id]", count, False)
+    for doi, body, _, count in CASES
+    if doi.startswith(("10.1073/", "10.1126/"))
+]
+
+
 @cache
-def _review(doi):
-    sample = golden_criteria_sample_for_doi(doi)
-    fixture = GoldenCorpusFixture(sample_id=sample["sample_id"], sample=sample)
+def _review(doi, historical=False):
+    fixture = golden_corpus_fixture_for_doi(doi, historical=historical)
     soup = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
     article = build_article_from_fixture(fixture)
     return (
@@ -56,11 +63,13 @@ def _review(doi):
     )
 
 
-@pytest.mark.parametrize("doi,body_selector,ref_selector,count", CASES)
+@pytest.mark.parametrize(
+    "doi,body_selector,ref_selector,count,historical", REFERENCE_CAPTURES
+)
 def test_all_visible_reference_entries_preserve_text_and_order(
-    doi, body_selector, ref_selector, count
+    doi, body_selector, ref_selector, count, historical
 ):
-    soup, article, markdown = _review(doi)
+    soup, article, markdown = _review(doi, historical)
     originals = soup.select(ref_selector)
     assert len(originals) == len(article.references) == count
     rendered = _words(html.unescape(markdown.split("## References", 1)[1]))
@@ -380,11 +389,13 @@ def test_ams_full_boundary_layer_water_equation_and_table_bitmap_boundary():
     assert table is not None and table.select_one("table") is None
 
 
-@pytest.mark.parametrize("doi,body_selector,ref_selector,count", CASES)
+@pytest.mark.parametrize(
+    "doi,body_selector,ref_selector,count,historical", REFERENCE_CAPTURES
+)
 def test_original_body_citations_map_to_preserved_reference_entries(
-    doi, body_selector, ref_selector, count
+    doi, body_selector, ref_selector, count, historical
 ):
-    soup, article, markdown = _review(doi)
+    soup, article, markdown = _review(doi, historical)
     body = soup.select_one(body_selector)
     originals = soup.select(ref_selector)
     targets = {}

@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12598
+token_estimate: 13217
 ---
 
 # Global ecological predictors of the soil priming effect
@@ -123,162 +123,186 @@ Further information on research design is available in the [Nature Research Repo
 
 The complete dataset associated with this paper has been deposited in figshare: [https://figshare.com/s/56430026ba793775983f](https://figshare.com/s/56430026ba793775983f) (10.6084/m9.figshare.7054265). The source data underlying Fig. [1a–d](https://www.nature.com/articles/s41467-019-11472-7#MOESM3), and Supplementary Figs. [2](https://www.nature.com/articles/s41467-019-11472-7#MOESM3) and [5](https://www.nature.com/articles/s41467-019-11472-7#MOESM3) is available as Source Data file.
 
+## Acknowledgements
+
+This project has received funding from the European Union’s Horizon 2020 research and innovation programme under the Marie Sklodowska-Curie grant agreement No 702057. F.B., J.L., A.V., C.G., T.H. thank the Spanish Ministry and FEDER funds for the CICYT project AGL2017–85755-R, the CSIC projects 201740I008 and I-LINK + 2018 (LINKA20069), and funds from “Fundación Séneca” from Murcia Province (19896/GERM/15). M.D-B. acknowledges support from the Marie Sklodowska-Curie Actions of the Horizon 2020 Framework Programme H2020-MSCA-IF-2016 under REA grant agreement n°702057. S.A and F.D.A were supported by FONDECYT 1170995. C.A.P is grateful to IAI-CRN 3005. C.A.P and F.D.A were supported by PFB-23 (from CONICYT) and P05–002 (from Millennium Scientific Initiative) to the Institute of Ecology and Biodiversity, Chile. N.A.C is grateful to Churchill College (University of Cambridge) for financial support and to Dr. Vicki Parry for fieldwork assistance. S.R acknowledges support from the Department of Energy Terrestrial Ecosystem Sciences Program (DESC-0008168) and the USGS Ecosystems Mission Area. A.A.B. and F.S. acknowledge support from Jennifer Harden and Sebastian Doetterl for prior works and information about sites along the Merced Chronosequence and from Benjamin Sulman for help during sampling. The Arizona research sites were established with the support of an EPA‐STAR Graduate Fellowship (U-916251), a Merriam-Powell Center for Environmental Research Graduate Fellowship, an Achievement Rewards for College Scientists (ARCS) Foundation of Arizona Scholarship, and McIntire-Stennis appropriations to Northern Arizona University and the State of Arizona. Any use of trade, firm, or product names is for descriptive purposes only and does not imply endorsement by the U.S. Government.
+
+## Contributions
+
+F.B. and M.D.-B. designed the research and analyzed data. M.D.-B. designed the field study and coordinated all field and laboratory operations. Field data were collected by M.D.-B. D.J.E., M.A.B, S.A., F.D.A., A.A.B., N.A.C., A.G., L.GV., S.C.H., P.E.H., Z.Y.S., M.K., H.L., S.N., V.M.P.R., C.A.P., S.C.R., F.S., C.S., B.W.S. and M.A.W. Laboratory analyses were done by F.B., N.J., A.V., C.G., T.H., J.L.M., P.T., N.F. and M.D.-B. Statistical models were developed by M.D.-B. in consultation with M.A.B. and F.B. The paper was written by F.B and M.D.-B, edited by N.F., and the rest of the co-authors contributed to improve it.
+
+## Ethics declarations
+
+### Competing interests
+
+The authors declare no conflict of interest.
+
+## Supplementary information
+
+### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-11472-7/MediaObjects/41467_2019_11472_MOESM1_ESM.pdf)
+
+### [Reporting Summary (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-11472-7/MediaObjects/41467_2019_11472_MOESM2_ESM.pdf)
+
+## Supplementary Materials
+
+- [Source Data (download XLS )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-11472-7/MediaObjects/41467_2019_11472_MOESM3_ESM.xls)
+
 ## References (79 total, showing 79)
 
-1. Jobbagy, E. G. & Jackson, R. B. The vertical distribution of soil organic carbon and its relation to climate and vegetation. *Ecol. Appl.* **10**, 423–436 (2000).
+1. Jobbagy, E. G. & Jackson, R. B. The vertical distribution of soil organic carbon and its relation to climate and vegetation. *Ecol. Appl.* **10**, 423–436 (2000). https://doi.org/10.1890/1051-0761(2000)010[0423:tvdoso]2.0.co;2
 
-2. Xu, X., Thornton, P. E. & Post, W. M. A global analysis of soil microbial biomass carbon, nitrogen and phosphorus in terrestrial ecosystems. *Glob. Ecol. Biogeogr.* **22**, 737–749 (2013).
+2. Xu, X., Thornton, P. E. & Post, W. M. A global analysis of soil microbial biomass carbon, nitrogen and phosphorus in terrestrial ecosystems. *Glob. Ecol. Biogeogr.* **22**, 737–749 (2013). https://doi.org/10.1111/geb.12029
 
-3. Allison, S. D., Wallenstein, M. D. & Bradford, M. A. Soil-carbon response to warming dependent on microbial physiology. *Nat. Geosci.* **3**, 336 https://www.nature.com/articles/ngeo846 (2010).
+3. Allison, S. D., Wallenstein, M. D. & Bradford, M. A. Soil-carbon response to warming dependent on microbial physiology. *Nat. Geosci.* **3**, 336 https://www.nature.com/articles/ngeo846 (2010). https://doi.org/10.1038/ngeo846
 
-4. Singh, B. K., Bardgett, R. D., Smith, P. & Reay, D. S. Microorganisms and climate change: terrestrial feedbacks and mitigation options. *Nat. Rev. Microbiol.* **8**, 779 (2010).
+4. Singh, B. K., Bardgett, R. D., Smith, P. & Reay, D. S. Microorganisms and climate change: terrestrial feedbacks and mitigation options. *Nat. Rev. Microbiol.* **8**, 779 (2010). https://doi.org/10.1038/nrmicro2439
 
-5. Guenet, B. et al. Impact of priming on global soil carbon stocks. *Glob. Chang. Biol.* **24**, 1873–1883 (2018).
+5. Guenet, B. et al. Impact of priming on global soil carbon stocks. *Glob. Chang. Biol.* **24**, 1873–1883 (2018). https://doi.org/10.1111/gcb.14069
 
-6. Kuzyakov, Y. Review of mechanisms and quantification of priming effects. *Soil Biol. Biochem.* **32**, 1485–1498 (2000).
+6. Kuzyakov, Y. Review of mechanisms and quantification of priming effects. *Soil Biol. Biochem.* **32**, 1485–1498 (2000). https://doi.org/10.1016/s0038-0717(00)00084-5
 
-7. Kuzyakov, Y. Priming effects: interactions between living and dead organic matter. *Soil Biol. Biochem.* **42**, 1363–1371 (2010).
+7. Kuzyakov, Y. Priming effects: interactions between living and dead organic matter. *Soil Biol. Biochem.* **42**, 1363–1371 (2010). https://doi.org/10.1016/j.soilbio.2010.04.003
 
 8. Blagodatskaya, Е & Kuzyakov, Y. Mechanisms of real and apparent priming effects and their dependence on soil microbial biomass and community structure: critical review. *Biol. Fertil. Soils* **45**, 115–131 (2008).
 
-9. Luo, Z., Wang, E. & Sun, O. J. A meta-analysis of the temporal dynamics of priming soil carbon decomposition by fresh carbon inputs across ecosystems. *Soil Biol. Biochem.* **101**, 96–103 (2016).
+9. Luo, Z., Wang, E. & Sun, O. J. A meta-analysis of the temporal dynamics of priming soil carbon decomposition by fresh carbon inputs across ecosystems. *Soil Biol. Biochem.* **101**, 96–103 (2016). https://doi.org/10.1016/j.soilbio.2016.07.011
 
 10. Bengtsson, M. M., Attermeyer, K. & Catalán, N. Interactive effects on organic matter processing from soils to the ocean: are priming effects relevant in aquatic ecosystems? *Hydrobiologia* **822**, 1–17 (2018).
 
-11. Fontaine, S., Mariotti, A. & Abbadie, L. The priming effect of organic matter: a question of microbial competition? *Soil Biol. Biochem.* **35**, 837–843 (2003).
+11. Fontaine, S., Mariotti, A. & Abbadie, L. The priming effect of organic matter: a question of microbial competition? *Soil Biol. Biochem.* **35**, 837–843 (2003). https://doi.org/10.1016/s0038-0717(03)00123-8
 
-12. Bradford, M. A. Soil carbon: a leaky sink. *Nat. Clim. Chang* **7**, 475–476 (2017).
+12. Bradford, M. A. Soil carbon: a leaky sink. *Nat. Clim. Chang* **7**, 475–476 (2017). https://doi.org/10.1038/nclimate3332
 
-13. Sulman, B. N., Phillips, R. P., Oishi, A. C., Shevliakova, E. & Pacala, S. W. Microbe-driven turnover offsets mineral-mediated storage of soil carbon under elevated CO<sub>2</sub>. *Nat. Clim. Chang* **4**, 1099–1102 (2014).
+13. Sulman, B. N., Phillips, R. P., Oishi, A. C., Shevliakova, E. & Pacala, S. W. Microbe-driven turnover offsets mineral-mediated storage of soil carbon under elevated CO<sub>2</sub>. *Nat. Clim. Chang* **4**, 1099–1102 (2014). https://doi.org/10.1038/nclimate2436
 
-14. Bastida, F. et al. Can the labile carbon contribute to carbon immobilization in semiarid soils? Priming effects and microbial community dynamics. *Soil Biol. Biochem.* **57**, 892–902 (2013).
+14. Bastida, F. et al. Can the labile carbon contribute to carbon immobilization in semiarid soils? Priming effects and microbial community dynamics. *Soil Biol. Biochem.* **57**, 892–902 (2013). https://doi.org/10.1016/j.soilbio.2012.10.037
 
-15. Bradford, M. A., Fierer, N. & Reynolds, J. F. Soil Carbon stocks in experimental mesocosms are dependent on the rate of labilecarbon, nitrogen and phosphorus inputs to soils. *Funct. Ecol.* **22**, 964–974 (2008).
+15. Bradford, M. A., Fierer, N. & Reynolds, J. F. Soil Carbon stocks in experimental mesocosms are dependent on the rate of labilecarbon, nitrogen and phosphorus inputs to soils. *Funct. Ecol.* **22**, 964–974 (2008). https://doi.org/10.1111/j.1365-2435.2008.01404.x
 
-16. Fontaine, S., Bardoux, G., Abbadie, L. & Mariotti, A. Carbon input to soil may decrease soil carbon content. *Ecol. Lett.* **7**, 314–320 (2004).
+16. Fontaine, S., Bardoux, G., Abbadie, L. & Mariotti, A. Carbon input to soil may decrease soil carbon content. *Ecol. Lett.* **7**, 314–320 (2004). https://doi.org/10.1111/j.1461-0248.2004.00579.x
 
-17. Lloyd, D. A., Ritz, K., Paterson, E. & Kirk, G. J. D. Effects of soil type and composition of rhizodeposits on rhizosphere priming phenomena. *Soil Biol. Biochem.* **103**, 512–521 (2016).
+17. Lloyd, D. A., Ritz, K., Paterson, E. & Kirk, G. J. D. Effects of soil type and composition of rhizodeposits on rhizosphere priming phenomena. *Soil Biol. Biochem.* **103**, 512–521 (2016). https://doi.org/10.1016/j.soilbio.2016.10.002
 
-18. Razanamalala, K. et al. Soil microbial diversity drives the priming effect along climate gradients: a case study in Madagascar. *ISME J.* **12**, 451–462 (2018).
+18. Razanamalala, K. et al. Soil microbial diversity drives the priming effect along climate gradients: a case study in Madagascar. *ISME J.* **12**, 451–462 (2018). https://doi.org/10.1038/ismej.2017.178
 
-19. Bond-Lamberty, B., Bailey, V. L., Chen, M., Gough, C. M. & Vargas, R. Globally rising soil heterotrophic respiration over recent decades. *Nature* **560**, 80–83 (2018).
+19. Bond-Lamberty, B., Bailey, V. L., Chen, M., Gough, C. M. & Vargas, R. Globally rising soil heterotrophic respiration over recent decades. *Nature* **560**, 80–83 (2018). https://doi.org/10.1038/s41586-018-0358-x
 
-20. Dorrepaal, E. et al. Carbon respiration from subsurface peat accelerated by climate warming in the subarctic. *Nature* **460**, 616–619 (2009).
+20. Dorrepaal, E. et al. Carbon respiration from subsurface peat accelerated by climate warming in the subarctic. *Nature* **460**, 616–619 (2009). https://doi.org/10.1038/nature08216
 
-21. Lal, R. Forest soils and carbon sequestration. *Ecol. Manag.* **220**, 242–258 (2005).
+21. Lal, R. Forest soils and carbon sequestration. *Ecol. Manag.* **220**, 242–258 (2005). https://doi.org/10.1016/j.foreco.2005.08.015
 
-22. Bastida, F., Hernández, T., Albaladejo, J. & García, C. Phylogenetic and functional changes in the microbial community of long-term restored soils under semiarid climate. *Soil Biol. Biochem.* **65**, 12–21 (2013).
+22. Bastida, F., Hernández, T., Albaladejo, J. & García, C. Phylogenetic and functional changes in the microbial community of long-term restored soils under semiarid climate. *Soil Biol. Biochem.* **65**, 12–21 (2013). https://doi.org/10.1016/j.soilbio.2013.04.022
 
-23. Liu, W., Qiao, C., Yang, S., Bai, W. & Liu, L. Microbial carbon use efficiency and priming effect regulate soil carbon storage under nitrogen deposition by slowing soil organic matter decomposition. *Geoderma* **332**, 37–44 (2018).
+23. Liu, W., Qiao, C., Yang, S., Bai, W. & Liu, L. Microbial carbon use efficiency and priming effect regulate soil carbon storage under nitrogen deposition by slowing soil organic matter decomposition. *Geoderma* **332**, 37–44 (2018). https://doi.org/10.1016/j.geoderma.2018.07.008
 
-24. Hopkins, F. M. et al. Increased belowground carbon inputs and warming promote loss of soil organic carbon through complementary microbial responses. *Soil Biol. Biochem.* **76**, 57–69 (2014).
+24. Hopkins, F. M. et al. Increased belowground carbon inputs and warming promote loss of soil organic carbon through complementary microbial responses. *Soil Biol. Biochem.* **76**, 57–69 (2014). https://doi.org/10.1016/j.soilbio.2014.04.028
 
-25. Moreno, J. L., Torres, I. F., García, C., López-Mondéjar, R. & Bastida, F. Land use shapes the resistance of the soil microbial community and the C cycling response to drought in a semi-arid area. *Sci. Total Environ.* **648**, 1018–1030 (2019).
+25. Moreno, J. L., Torres, I. F., García, C., López-Mondéjar, R. & Bastida, F. Land use shapes the resistance of the soil microbial community and the C cycling response to drought in a semi-arid area. *Sci. Total Environ.* **648**, 1018–1030 (2019). https://doi.org/10.1016/j.scitotenv.2018.08.214
 
-26. Fierer, N., Strickland, M. S., Liptzin, D., Bradford, M. A. & Cleveland, C. C. Global patterns in belowground communities. *Ecol. Lett.* **12**, 1238–1249 (2009).
+26. Fierer, N., Strickland, M. S., Liptzin, D., Bradford, M. A. & Cleveland, C. C. Global patterns in belowground communities. *Ecol. Lett.* **12**, 1238–1249 (2009). https://doi.org/10.1111/j.1461-0248.2009.01360.x
 
-27. Delgado-Baquerizo, M. et al. Soil microbial communities drive the resistance of ecosystem multifunctionality to global change in drylands across the globe. *Ecol. Lett.* **20**, 1295–1305 (2017).
+27. Delgado-Baquerizo, M. et al. Soil microbial communities drive the resistance of ecosystem multifunctionality to global change in drylands across the globe. *Ecol. Lett.* **20**, 1295–1305 (2017). https://doi.org/10.1111/ele.12826
 
 28. Maestre, F. T. et al. Increasing aridity reduces soil microbial diversity and abundance in global drylands. *Proc. Natl Acal. Sci. USA* **122**, 15684–15689 (2015).
 
-29. Bastida, F. et al. The active microbial diversity drives ecosystem multifunctionality and is physiologically related to carbon availability in Mediterranean semi-arid soils. *Mol. Ecol.* **25**, 4660–4673 (2016).
+29. Bastida, F. et al. The active microbial diversity drives ecosystem multifunctionality and is physiologically related to carbon availability in Mediterranean semi-arid soils. *Mol. Ecol.* **25**, 4660–4673 (2016). https://doi.org/10.1111/mec.13783
 
-30. Lal, R. Soil carbon sequestration to mitigate climate change. *Geoderma* **123**, 1–22 (2004).
+30. Lal, R. Soil carbon sequestration to mitigate climate change. *Geoderma* **123**, 1–22 (2004). https://doi.org/10.1016/j.geoderma.2004.01.032
 
-31. Delgado-Baquerizo, M. et al. Climate legacies drive global soil carbon stocks in terrestrial ecosystems. *Sci. Adv.* **3**, 1–7 (2017).
+31. Delgado-Baquerizo, M. et al. Climate legacies drive global soil carbon stocks in terrestrial ecosystems. *Sci. Adv.* **3**, 1–7 (2017). https://doi.org/10.1126/sciadv.1602008
 
 32. Grace, J. B. *Structural Equation Modeling and Natural Systems*. (Cambridge University Press, 2006).
 
-33. Delgado‐Baquerizo, M. et al. Differences in thallus chemistry are related to species‐specific effects of biocrust‐forming lichens on soil nutrients and microbial communities. *Funct. Ecol.* **29**, 1087–1098 (2015).
+33. Delgado‐Baquerizo, M. et al. Differences in thallus chemistry are related to species‐specific effects of biocrust‐forming lichens on soil nutrients and microbial communities. *Funct. Ecol.* **29**, 1087–1098 (2015). https://doi.org/10.1111/1365-2435.12403
 
-34. Huo, C., Luo, Y. & Cheng, W. Rhizosphere priming effect: A meta-analysis. *Soil Biol. Biochem.* **111**, 78–84 (2017).
+34. Huo, C., Luo, Y. & Cheng, W. Rhizosphere priming effect: A meta-analysis. *Soil Biol. Biochem.* **111**, 78–84 (2017). https://doi.org/10.1016/j.soilbio.2017.04.003
 
-35. Bach, E. M., Williams, R. J., Hargreaves, S. K., Yang, F. & Hofmockel, K. S. Greatest soil microbial diversity found in micro-habitats. *Soil Biol. Biochem.* **118**, 217–226 (2018).
+35. Bach, E. M., Williams, R. J., Hargreaves, S. K., Yang, F. & Hofmockel, K. S. Greatest soil microbial diversity found in micro-habitats. *Soil Biol. Biochem.* **118**, 217–226 (2018). https://doi.org/10.1016/j.soilbio.2017.12.018
 
 36. Santruckova, H., Picek, T., Tykva, R., Šimek, M. & Bohumil, P. Short-term partitioning of 14C-\[U\]-glucose in the soil microbial pool under varied aeration status. *Biol. Fertil. Soils* **40**, 386–392 (2004).
 
-37. Placella, S. A., Brodie, E. L. & Firestone, M. K. Rainfall-induced carbon dioxide pulses result from sequential resuscitation of phylogenetically clustered microbial groups. *Proc. Natl Acal. Sci. USA* **109**, 10931–10936 (2012).
+37. Placella, S. A., Brodie, E. L. & Firestone, M. K. Rainfall-induced carbon dioxide pulses result from sequential resuscitation of phylogenetically clustered microbial groups. *Proc. Natl Acal. Sci. USA* **109**, 10931–10936 (2012). https://doi.org/10.1073/pnas.1204306109
 
-38. Huang, J. P., Yu, H. P., Guan, X. D., Wang, G. Y. & Guo, R. X. Accelerated dryland expansion under climate change. *Nat. Clim. Chang* **6**, 166–+ (2016).
+38. Huang, J. P., Yu, H. P., Guan, X. D., Wang, G. Y. & Guo, R. X. Accelerated dryland expansion under climate change. *Nat. Clim. Chang* **6**, 166–+ (2016). https://doi.org/10.1038/nclimate2837
 
-39. Chen, R. et al. Soil C and N availability determine the priming effect: microbial N mining and stoichiometric decomposition theories. *Glob. Chang. Biol.* **20**, 2356–2367 (2014).
+39. Chen, R. et al. Soil C and N availability determine the priming effect: microbial N mining and stoichiometric decomposition theories. *Glob. Chang. Biol.* **20**, 2356–2367 (2014). https://doi.org/10.1111/gcb.12475
 
-40. Dijkstra, F. A., Carrillo, Y., Pendall, E. & Morgan, J. A. Rhizosphere priming: a nutrient perspective. *Front. Microbiol.* **4**, 216–216 (2013).
+40. Dijkstra, F. A., Carrillo, Y., Pendall, E. & Morgan, J. A. Rhizosphere priming: a nutrient perspective. *Front. Microbiol.* **4**, 216–216 (2013). https://doi.org/10.3389/fmicb.2013.00216
 
-41. Gross, A. & Angert, A. Use of 13C- and phosphate 18O-labeled substrate for studying phosphorus and carbon cycling in soils: a proof of concept. *Rapid Commun. Mass Spectrom.* **31**, 969–977 (2017).
+41. Gross, A. & Angert, A. Use of 13C- and phosphate 18O-labeled substrate for studying phosphorus and carbon cycling in soils: a proof of concept. *Rapid Commun. Mass Spectrom.* **31**, 969–977 (2017). https://doi.org/10.1002/rcm.7863
 
-42. Cardelli, R. & Di Puccio, R. Impact of Salinity on Soil Biological Activities: A Laboratory Experiment AU-Saviozzi, Alessandro. *Commun. Soil Sci. Plant Anal.* **42**, 358–367 (2011).
+42. Cardelli, R. & Di Puccio, R. Impact of Salinity on Soil Biological Activities: A Laboratory Experiment AU-Saviozzi, Alessandro. *Commun. Soil Sci. Plant Anal.* **42**, 358–367 (2011). https://doi.org/10.1080/00103624.2011.542226
 
-43. Wichern, J., Wichern, F. & Joergensen, R. G. Impact of salinity on soil microbial communities and the decomposition of maize in acidic soils. *Geoderma* **137**, 100–108 (2006).
+43. Wichern, J., Wichern, F. & Joergensen, R. G. Impact of salinity on soil microbial communities and the decomposition of maize in acidic soils. *Geoderma* **137**, 100–108 (2006). https://doi.org/10.1016/j.geoderma.2006.08.001
 
-44. Tedersoo, L. et al. Global diversity and geography of soil fungi. *Science* **346**, 1078–107 (2014).
+44. Tedersoo, L. et al. Global diversity and geography of soil fungi. *Science* **346**, 1078–107 (2014). https://doi.org/10.1126/science.1256688
 
-45. Fontaine, S. et al. Fungi mediate long term sequestration of carbon and nitrogen in soil through their priming effect. *Soil Biol. Biochem.* **43**, 86–96 (2011).
+45. Fontaine, S. et al. Fungi mediate long term sequestration of carbon and nitrogen in soil through their priming effect. *Soil Biol. Biochem.* **43**, 86–96 (2011). https://doi.org/10.1016/j.soilbio.2010.09.017
 
-46. Crowther, T. W. et al. Environmental stress response limits microbial necromass contributions to soil organic carbon. *Soil Biol. Biochem.* **85**, 153–161 (2015).
+46. Crowther, T. W. et al. Environmental stress response limits microbial necromass contributions to soil organic carbon. *Soil Biol. Biochem.* **85**, 153–161 (2015). https://doi.org/10.1016/j.soilbio.2015.03.002
 
-47. Liang, C. & Balser, T. C. Microbial production of recalcitrant organic matter in global soils: implications for productivity and climate policy. *Nat. Rev. Microbiol.* **9**, 75 (2010).
+47. Liang, C. & Balser, T. C. Microbial production of recalcitrant organic matter in global soils: implications for productivity and climate policy. *Nat. Rev. Microbiol.* **9**, 75 (2010). https://doi.org/10.1038/nrmicro2386-c1
 
-48. Brant, J. B., Sulzman, E. W. & Myrold, D. D. Microbial community utilization of added carbon substrates in response to long-term carbon input manipulation. *Soil Biol. Biochem.* **38**, 2219–2232 (2006).
+48. Brant, J. B., Sulzman, E. W. & Myrold, D. D. Microbial community utilization of added carbon substrates in response to long-term carbon input manipulation. *Soil Biol. Biochem.* **38**, 2219–2232 (2006). https://doi.org/10.1016/j.soilbio.2006.01.022
 
-49. López-Mondéjar, R. et al. Decomposer food web in a deciduous forest shows high share of generalist microorganisms and importance of microbial biomass recycling. *ISME J.* **12**, 1768–1778 (2018).
+49. López-Mondéjar, R. et al. Decomposer food web in a deciduous forest shows high share of generalist microorganisms and importance of microbial biomass recycling. *ISME J.* **12**, 1768–1778 (2018). https://doi.org/10.1038/s41396-018-0084-2
 
-50. Morrissey, E. M. et al. Bacterial carbon use plasticity, phylogenetic diversity and the priming of soil organic matter. ISME J **11**, 1890–1899 https://www.nature.com/articles/ismej201743#supplementary-information (2017).
+50. Morrissey, E. M. et al. Bacterial carbon use plasticity, phylogenetic diversity and the priming of soil organic matter. ISME J **11**, 1890–1899 https://www.nature.com/articles/ismej201743#supplementary-information (2017). https://doi.org/10.1038/ismej.2017.43
 
 51. Carini, P. et al. Relic DNA is abundant in soil and obscures estimates of soil microbial diversity. *Nat. Microbiol*. **2**, 16242 https://www.nature.com/articles/nmicrobiol2016242#supplementary-information (2016).
 
-52. Brabcová, V., Nováková, M., Davidová, A. & Baldrian, P. Dead fungal mycelium in forest soil represents a decomposition hotspot and a habitat for a specific microbial community. *New Phytol.* **210**, 1369–1381 (2016).
+52. Brabcová, V., Nováková, M., Davidová, A. & Baldrian, P. Dead fungal mycelium in forest soil represents a decomposition hotspot and a habitat for a specific microbial community. *New Phytol.* **210**, 1369–1381 (2016). https://doi.org/10.1111/nph.13849
 
-53. Six, J., Elliott, E. T. & Paustian, K. Soil macroaggregate turnover and microaggregate formation: a mechanism for C sequestration under no-tillage agriculture. *Soil Biol. Biochem.* **32**, 2099–2103 (2000).
+53. Six, J., Elliott, E. T. & Paustian, K. Soil macroaggregate turnover and microaggregate formation: a mechanism for C sequestration under no-tillage agriculture. *Soil Biol. Biochem.* **32**, 2099–2103 (2000). https://doi.org/10.1016/s0038-0717(00)00179-6
 
-54. Six, J. & Paustian, K. Aggregate-associated soil organic matter as an ecosystem property and a measurement tool. *Soil Biol. Biochem.* **68**, A4–A9 (2014).
+54. Six, J. & Paustian, K. Aggregate-associated soil organic matter as an ecosystem property and a measurement tool. *Soil Biol. Biochem.* **68**, A4–A9 (2014). https://doi.org/10.1016/j.soilbio.2013.06.014
 
-55. Tian, J. et al. Aggregate size and their disruption affect 14C-labeled glucose mineralization and priming effect. *Appl. Soil Ecol.* **90**, 1–10 (2015).
+55. Tian, J. et al. Aggregate size and their disruption affect 14C-labeled glucose mineralization and priming effect. *Appl. Soil Ecol.* **90**, 1–10 (2015). https://doi.org/10.1016/j.apsoil.2015.01.014
 
-56. Egli, M., Favilli, F., Krebs, R., Pichler, B. & Dahms, D. Soil organic carbon and nitrogen accumulation rates in cold and alpine environments over 1Ma. *Geoderma* **183-184**, 109–123 (2012).
+56. Egli, M., Favilli, F., Krebs, R., Pichler, B. & Dahms, D. Soil organic carbon and nitrogen accumulation rates in cold and alpine environments over 1Ma. *Geoderma* **183-184**, 109–123 (2012). https://doi.org/10.1016/j.geoderma.2012.03.017
 
 57. Vitousek, P. M. & Howarth, R. W. Nitrogen limitation on land and in the sea–How can it occur. *Biogeochemistry* **13**, 87–115 (1991).
 
 58. Delgado-Baquerizo, M. et al. Changes in belowground biodiversity during ecosystem development. *Proc. Natl Acal. Sci. USA*, 201818400, https://doi.org/10.1073/pnas.1818400116 (2019).
 
-59. Maestre, F. T. et al. Plant species richness and ecosystem multifunctionality in global drylands. *Science* **335**, 214–218 (2012).
+59. Maestre, F. T. et al. Plant species richness and ecosystem multifunctionality in global drylands. *Science* **335**, 214–218 (2012). https://doi.org/10.1126/science.1215442
 
 60. Kettler, TA., Doran, J.W. & Gilbert, T.L. Simplified method for soil particle-size determination to accompany soil-quality analyses. *Soil Sci. Soc. Am. J.* **65**, 849–852 (2001)
 
 61. Olsen, S. R., Sommers, L. E. in *Method of* Soil Analysis (ed A. L. Page, Miller, R. H., Keeney, D. R.) 403 (American Society of Agronomy, Madison, 1982).
 
-62. Gunina, A. & Kuzyakov, Y. Sugars in soil and sweets for microorganisms: review of origin, content, composition and fate. *Soil Biol. Biochem.* **90**, 87–100 (2015).
+62. Gunina, A. & Kuzyakov, Y. Sugars in soil and sweets for microorganisms: review of origin, content, composition and fate. *Soil Biol. Biochem.* **90**, 87–100 (2015). https://doi.org/10.1016/j.soilbio.2015.07.021
 
-63. Derrien, D. et al. Does the addition of labile substrate destabilise old soil organic matter? *Soil Biol. Biochem.* **76**, 149–160 (2014).
+63. Derrien, D. et al. Does the addition of labile substrate destabilise old soil organic matter? *Soil Biol. Biochem.* **76**, 149–160 (2014). https://doi.org/10.1016/j.soilbio.2014.04.030
 
-64. Chenu, C. & Plante, A. F. Clay-sized organo-mineral complexes in a cultivation chronosequence: revisiting the concept of the ‘primary organo-mineral complex’. *Eur. J. Soil Sci.* **57**, 596–607 (2006).
+64. Chenu, C. & Plante, A. F. Clay-sized organo-mineral complexes in a cultivation chronosequence: revisiting the concept of the ‘primary organo-mineral complex’. *Eur. J. Soil Sci.* **57**, 596–607 (2006). https://doi.org/10.1111/j.1365-2389.2006.00834.x
 
 65. Rasmussen, C. et al. Beyond clay: towards an improved set of variables for predicting soil organic matter content. *Biogeochemistry* **137**, 297–306 (2018).
 
-66. Borken, W. & Matzner, E. Reappraisal of drying and wetting effects on C and N mineralization and fluxes in soils. *Glob. Chang. Biol.* **15**, 808–824 (2009).
+66. Borken, W. & Matzner, E. Reappraisal of drying and wetting effects on C and N mineralization and fluxes in soils. *Glob. Chang. Biol.* **15**, 808–824 (2009). https://doi.org/10.1111/j.1365-2486.2008.01681.x
 
 67. Pascault, N. et al. Stimulation of different functional groups of bacteria by various plant residues as a driver of soil priming effect. *Ecosystems* **16**, 810–822 (2013).
 
-68. Dacal, M., Bradford, M. A., Plaza, C., Maestre, F. T. & García-Palacios, P. Soil microbial respiration adapts to ambient temperature in global drylands. *Nat. Ecol. Evol.* **3**, 232–238 (2019).
+68. Dacal, M., Bradford, M. A., Plaza, C., Maestre, F. T. & García-Palacios, P. Soil microbial respiration adapts to ambient temperature in global drylands. *Nat. Ecol. Evol.* **3**, 232–238 (2019). https://doi.org/10.1038/s41559-018-0770-5
 
-69. Doetterl, S. et al. Soil carbon storage controlled by interactions between geochemistry and climate. *Nat. Geosci.* **8**, 780–783 (2015).
+69. Doetterl, S. et al. Soil carbon storage controlled by interactions between geochemistry and climate. *Nat. Geosci.* **8**, 780–783 (2015). https://doi.org/10.1038/ngeo2516
 
 70. Keiluweit, M., Wanzek, T., Kleber, M., Nico, P. & Fendorf, S. Anaerobic microsites have an unaccounted role in soil carbon stabilization. *Nat. Commun*. **8**, 1–10 (2017).
 
-71. Mehnaz, K. R., Corneo, P. E., Keitel, C. & Dijkstra, F. A. Carbon and phosphorus addition effects on microbial carbon use efficiency, soil organic matter priming, gross nitrogen mineralization and nitrous oxide emission from soil. *Soil Biol. Biochem.* **134**, 175–186 (2019).
+71. Mehnaz, K. R., Corneo, P. E., Keitel, C. & Dijkstra, F. A. Carbon and phosphorus addition effects on microbial carbon use efficiency, soil organic matter priming, gross nitrogen mineralization and nitrous oxide emission from soil. *Soil Biol. Biochem.* **134**, 175–186 (2019). https://doi.org/10.1016/j.soilbio.2019.04.003
 
-72. Coplen, T. B. et al. New guidelines for delta C-13 measurements. *Anal. Chem.* **78**, 2439–2441 (2006).
+72. Coplen, T. B. et al. New guidelines for delta C-13 measurements. *Anal. Chem.* **78**, 2439–2441 (2006). https://doi.org/10.1021/ac052027c
 
-73. Waldrop, M. P. & Firestone, M. K. Altered utilization patterns of young and old soil C by microorganisms caused by temperature shifts and N additions. *Biogeochemistry* **67**, 235–248 (2004).
+73. Waldrop, M. P. & Firestone, M. K. Altered utilization patterns of young and old soil C by microorganisms caused by temperature shifts and N additions. *Biogeochemistry* **67**, 235–248 (2004). https://doi.org/10.1023/b:biog.0000015321.51462.41
 
-74. Blagodatskaya, E. V., Blagodatsky, S. A., Anderson, T. H. & Kuzyakov, Y. Priming effects in Chernozem induced by glucose and N in relation to microbial growth strategies. *Appl Soil Ecol.* **37**, 95–105 (2007).
+74. Blagodatskaya, E. V., Blagodatsky, S. A., Anderson, T. H. & Kuzyakov, Y. Priming effects in Chernozem induced by glucose and N in relation to microbial growth strategies. *Appl Soil Ecol.* **37**, 95–105 (2007). https://doi.org/10.1016/j.apsoil.2007.05.002
 
-75. Campbell, C. D., Chapman, S. J., Cameron, C. M., Davidson, M. S. & Potts, J. M. A rapid microtiter plate method to measure carbon dioxide evolved from carbon substrate amendments so as to determine the physiological profiles of soil microbial communities by using whole soil. *Appl. Environ. Microbiol.* **69**, 3593–3599 (2003).
+75. Campbell, C. D., Chapman, S. J., Cameron, C. M., Davidson, M. S. & Potts, J. M. A rapid microtiter plate method to measure carbon dioxide evolved from carbon substrate amendments so as to determine the physiological profiles of soil microbial communities by using whole soil. *Appl. Environ. Microbiol.* **69**, 3593–3599 (2003). https://doi.org/10.1128/aem.69.6.3593-3599.2003
 
-76. Caporaso, J. G. et al. QIIME allows analysis of high-throughput community sequencing data. *Nat. Methods* **7**, 335 https://www.nature.com/articles/nmeth.f.303#supplementary-information (2010).
+76. Caporaso, J. G. et al. QIIME allows analysis of high-throughput community sequencing data. *Nat. Methods* **7**, 335 https://www.nature.com/articles/nmeth.f.303#supplementary-information (2010). https://doi.org/10.1038/nmeth.f.303
 
-77. Edgar, R. C. Search and clustering orders of magnitude faster than BLAST. *Bioinformatics* **26**, 2460–2461 (2010).
+77. Edgar, R. C. Search and clustering orders of magnitude faster than BLAST. *Bioinformatics* **26**, 2460–2461 (2010). https://doi.org/10.1093/bioinformatics/btq461
 
 78. Edgar, R. C. UNOISE2: improved error-correction for Illumina 16S and ITS amplicon sequencing. *bioRxiv*, https://doi.org/10.1101/081257 (2016).
 
-79. Kreyling, J. et al. To replicate, or not to replicate–that is the question: how to tackle nonlinear responses in ecological experiments. *Ecol. Lett.* **21**, 1629–1638 (2018).
+79. Kreyling, J. et al. To replicate, or not to replicate–that is the question: how to tackle nonlinear responses in ecological experiments. *Ecol. Lett.* **21**, 1629–1638 (2018). https://doi.org/10.1111/ele.13134

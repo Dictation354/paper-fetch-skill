@@ -22,14 +22,14 @@
     "sample_id": "10.1088_0034-4885_53_3_002",
     "provider": "iop",
     "doi": "10.1088/0034-4885/53/3/002",
-    "original": "tests/fixtures/golden_criteria/10.1088_0034-4885_53_3_002/acquisition/official-reacquisition-2026-09-19/raw_sources/1866e0df8119-Chevalier_et_al_1990_The_structure_of_micelles_and_microemulsions.pdf",
-    "sha256": "1866e0df81193cbc5d987e3d4e9c5a42946af6e01cffe25e9df460e0e391b9d9",
+    "original": "tests/fixtures/golden_criteria/10.1088_0034-4885_53_3_002/acquisition/primary-refresh-2026-11-29/original.pdf",
+    "sha256": "a866436f8224bdaf2aa75c954fe61e052322218aa5ac11e863a4bec4c3f4ac08",
     "format": "pdf",
     "review_method": "2026-10-21: exact captured source, independent DOM/XML assertions and provider replay; PDF identity and converter passthrough",
     "dimensions": {
       "pdf": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_pdf_identity_and_converter_passthrough",
-        "source_count": 1,
+        "source_count": 94,
         "scope": "target identity; readable complete PDF; provider assembly; exact converter payload retained"
       }
     },

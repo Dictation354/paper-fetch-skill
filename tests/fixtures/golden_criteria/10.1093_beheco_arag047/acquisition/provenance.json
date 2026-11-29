@@ -365,6 +365,22 @@
         "height": 2509
       },
       "source_dom_id": "arag047-f2"
+    },
+    {
+      "doi": "10.1093/beheco/arag047",
+      "provider": "oxfordacademic",
+      "final_url": "https://academic.oup.com/beheco/article/37/4/arag047/8665303",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:55:38.783631+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 354105,
+      "sha256": "d61ac4f58be9a2dbb74d2620a270c9fcccdbcf049ee2159793a575520522d140",
+      "route": "direct_html",
+      "source_url": "https://academic.oup.com/beheco/article/37/4/arag047/8665303"
     }
   ]
 }

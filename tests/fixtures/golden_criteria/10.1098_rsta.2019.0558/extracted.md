@@ -347,7 +347,7 @@ A.V.P. is supported by RF Government Act No. 211 of 16 March 2013, and RFBR(gran
 
 53. Blei DM, Kucukelbir A, McAuliffe JD. 2017 Variational inference: a review for statisticians. J. Am. Stat. Assoc., 112, 859–877. (doi:10.1080/01621459.2017.1285773)
 
-54. Beaumont MA, Zhang W, Balding DJ. 2002 Approximate Bayesian computation in population genetics. Genetics, 162, 2025–2035.
+54. Beaumont MA, Zhang W, Balding DJ. 2002 Approximate Bayesian computation in population genetics. Genetics, 162, 2025–2035. https://doi.org/10.1093/genetics/162.4.2025
 
 55. Toni T, Welch D, Strelkowa N, Ipsen A, Stumpf MP. 2008 Approximate Bayesian computation scheme for parameter inference and model selection in dynamical systems. J. R. Soc. Interface, 6, 187–202. (doi:10.1098/rsif.2008.0172)
 

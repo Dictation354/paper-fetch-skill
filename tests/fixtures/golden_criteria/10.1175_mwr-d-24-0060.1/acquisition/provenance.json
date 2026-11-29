@@ -36,6 +36,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.1175/mwr-d-24-0060.1",
+      "provider": "ams",
+      "final_url": "https://journals.ametsoc.org/view/journals/mwre/152/12/MWR-D-24-0060.1.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:02:53.479994+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 2064768,
+      "sha256": "6336b29e43ca4f3fb304a6441447d184c8d00b957e9d2232026e17144d28b454",
+      "route": "browser_html",
+      "source_url": "https://journals.ametsoc.org/view/journals/mwre/152/12/MWR-D-24-0060.1.xml"
     }
   ]
 }

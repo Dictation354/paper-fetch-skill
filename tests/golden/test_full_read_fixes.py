@@ -11,8 +11,8 @@ import pytest
 from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
-from tests.golden_corpus import GoldenCorpusFixture
-from tests.golden_criteria import iter_manifest_samples
+from tests.golden_corpus import GoldenCorpusFixture, golden_corpus_fixture_for_doi
+from tests.golden_criteria import golden_criteria_asset, iter_manifest_samples
 from tests.paths import REPO_ROOT
 from tests.support.canonical_content import BODY_SELECTORS, source_references
 from tests.support.full_read_assertions import assert_source_list_items
@@ -37,7 +37,7 @@ def fixture_for_case(case):
         == case["source_sha256"]
     )
     sample_id = Path(case["artifact"]).parent.name
-    return GoldenCorpusFixture(sample_id, SAMPLES[sample_id])
+    return golden_corpus_fixture_for_doi(SAMPLES[sample_id]["doi"], historical=True)
 
 
 def assert_record(case, fixture, source, article, markdown):
@@ -285,7 +285,9 @@ def assert_record(case, fixture, source, article, markdown):
     elif kind == "ownership":
         if fixture.provider == "arxiv":
             assert "PAPER_FETCH" not in markdown and r"PAPER\_FETCH" not in markdown
-            assert markdown.index("Table 2:") < markdown.index("x2.png")
+            assert re.search(r"Table 2[.:]", markdown).start() < markdown.index(
+                "![Figure 2]"
+            )
             assert (
                 re.search(r"Table 4[.:]", markdown).start()
                 < re.search(r"Table 5[.:]", markdown).start()
@@ -327,9 +329,8 @@ def assert_record(case, fixture, source, article, markdown):
         assert markdown.count("## Data Availability") == 1
         assert "Data deposition" in markdown
     elif kind == "frontiers":
-        capture = (
-            fixture.raw_path.parent
-            / "acquisition/regression-2026-09-16/landing-response.bin"
+        capture = golden_criteria_asset(
+            fixture.doi, "acquisition/regression-2026-09-16/landing-response.bin"
         )
         assert "files/Articles/569407/" in capture.read_text()
         assert "/files/Articles/01216/" not in markdown

@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12240
+token_estimate: 12457
 ---
 
 # Embedding machine-learnt sub-grid variability improves climate model precipitation patterns
@@ -213,27 +213,41 @@ The coarse grained high resolution Met Office Unified Model data used to train t
 
 All code used to produce the results presented is available at the following public repository: [https://zenodo.org/records/13968979](https://zenodo.org/records/13968979).
 
+## Acknowledgements
+
+SG and DG were funded by EPSRC project EP/W007711/1 “Software Environment for Actionable & VVUQ-evaluated Exascale Applications" (SEAVEA). JB was funded by EPSRC project EP/V520263/1 “Maths DTP 2020 University College London". The skew-T log-p diagram was plotted using MetPy<sup>[40](https://www.nature.com/articles/s43247-024-01885-8#ref-CR40)</sup>.
+
+## Contributions
+
+D.G.; Conceptualisation, Methodology, Software, Validation, Writing - Original Draft, Writing - Review & Editing. J.B.; Methodology, Software, Validation, Formal analysis, Writing - Original Draft, Writing - Review & Editing, Visualization. C.M.; Conceptualisation, Methodology, Data Curation, Writing - Original Draft, Writing - Review & Editing, Supervision. S.G.; Conceptualisation, Methodology, Writing - Original Draft, Writing - Review & Editing, Supervision.
+
+## Ethics declarations
+
+### Competing interests
+
+The authors declare no competing interests.
+
 ## References (48 total, showing 48)
 
 1. IPCC. *Summary for Policymakers*, 3–32 (Cambridge University Press, 2021).
 
 2. Krueger, S. K. *Cloud System Modeling*, 605–640 (Academic Press, 2000).
 
-3. Lean, H. W. et al. Characteristics of high-resolution versions of the Met Office Unified Model for forecasting convection over the United Kingdom. *Mon. Weather Rev.* **136**, 3408–3424 (2008).
+3. Lean, H. W. et al. Characteristics of high-resolution versions of the Met Office Unified Model for forecasting convection over the United Kingdom. *Mon. Weather Rev.* **136**, 3408–3424 (2008). https://doi.org/10.1175/2008mwr2332.1
 
-4. Kendon, E. J. et al. Do convection-permitting regional climate models improve projections of future precipitation change? *Bull. Am. Meteorol. Soc.* **98**, 79–93 (2017).
+4. Kendon, E. J. et al. Do convection-permitting regional climate models improve projections of future precipitation change? *Bull. Am. Meteorol. Soc.* **98**, 79–93 (2017). https://doi.org/10.1175/bams-d-15-0004.1
 
-5. Slingo, J. et al. Ambitious partnership needed for reliable climate prediction. *Nat. Clim. Change* **12**, 499–503 (2022).
+5. Slingo, J. et al. Ambitious partnership needed for reliable climate prediction. *Nat. Clim. Change* **12**, 499–503 (2022). https://doi.org/10.1038/s41558-022-01384-8
 
 6. Stensrud, D. J. *Parameterization Schemes: Keys to Understanding Numerical Weather Prediction Models* (Cambridge University Press, 2007).
 
-7. Smith, R. N. B. A scheme for predicting layer clouds and their water content in a general circulation model. *Q. J. R. Meteorol. Soc.* **116**, 435–460 (1990).
+7. Smith, R. N. B. A scheme for predicting layer clouds and their water content in a general circulation model. *Q. J. R. Meteorol. Soc.* **116**, 435–460 (1990). https://doi.org/10.1002/qj.49711649210
 
 8. Pincus, R., Barker, H. W. & Morcrette, J.-J. A fast, flexible, approximate technique for computing radiative transfer in inhomogeneous cloud fields. *J. Geophys. Res*. **108**, 4376 (2003).
 
 9. Tompkins, A. M. The parametrization of cloud cover. *European Centre for Medium-Range Weather Forecasts, Numerical Weather Prediction Course: Parameterization of Diabatic Processes*, (ECMWF Technical Memoranda, 2005).
 
-10. Van Weverberg, K., Boutle, I. A., Morcrette, C. J. & Newsom, R. K. Towards retrieving critical relative humidity from ground-based remote-sensing observations. *Q. J. R. Meteorol. Soc.* **142**, 2867–2881 (2016).
+10. Van Weverberg, K., Boutle, I. A., Morcrette, C. J. & Newsom, R. K. Towards retrieving critical relative humidity from ground-based remote-sensing observations. *Q. J. R. Meteorol. Soc.* **142**, 2867–2881 (2016). https://doi.org/10.1002/qj.2874
 
 11. Ukkonen, P., Pincus, R., Hogan, R. J., Nielsen, K. P. & Kaas, E. Accelerating radiation computations for dynamical models with targeted machine learning and code optimization. *J. Adv. Model. Earth Syst.* **12**, e2020MS002226 (2020).
 
@@ -241,31 +255,31 @@ All code used to produce the results presented is available at the following pub
 
 13. Beucler, T., Ebert-Uphoff, I., Rasp, S., Pritchard, M. & Gentine, P. *Machine Learning for Clouds and Climate*, Ch. 16, 325–345 (American Geophysical Union (AGU), 2023).
 
-14. Brenowitz, N. D. & Bretherton, C. S. Prognostic validation of a neural network unified physics parameterization. *Geophys. Res. Lett.* **45**, 6289–6298 (2018).
+14. Brenowitz, N. D. & Bretherton, C. S. Prognostic validation of a neural network unified physics parameterization. *Geophys. Res. Lett.* **45**, 6289–6298 (2018). https://doi.org/10.1029/2018gl078510
 
-15. Brenowitz, N. D. & Bretherton, C. S. Spatially extended tests of a neural network parametrization trained by coarse-graining. *J. Adv. Model. Earth Syst.* **11**, 2728–2744 (2019).
+15. Brenowitz, N. D. & Bretherton, C. S. Spatially extended tests of a neural network parametrization trained by coarse-graining. *J. Adv. Model. Earth Syst.* **11**, 2728–2744 (2019). https://doi.org/10.1029/2019ms001711
 
-16. Bretherton, C. S. et al. Correcting coarse-grid weather and climate models by machine learning from global storm-resolving simulations. *J. Adv. Model. Earth Syst.* **14**, e2021MS002794 (2022).
+16. Bretherton, C. S. et al. Correcting coarse-grid weather and climate models by machine learning from global storm-resolving simulations. *J. Adv. Model. Earth Syst.* **14**, e2021MS002794 (2022). https://doi.org/10.1029/2021ms002794
 
-17. Shamekh, S., Lamb, K. D., Huang, Y. & Gentine, P. Implicit learning of convective organization explains precipitation stochasticity. *Proc. Natl Acad. Sci. USA* **120**, 1–11 (2023).
+17. Shamekh, S., Lamb, K. D., Huang, Y. & Gentine, P. Implicit learning of convective organization explains precipitation stochasticity. *Proc. Natl Acad. Sci. USA* **120**, 1–11 (2023). https://doi.org/10.1073/pnas.2216158120
 
-18. Arcomano, T. et al. A hybrid approach to atmospheric modeling that combines machine learning with a physics-based numerical model. *J. Adv. Model. Earth Syst.* **14**, 1–21 (2022).
+18. Arcomano, T. et al. A hybrid approach to atmospheric modeling that combines machine learning with a physics-based numerical model. *J. Adv. Model. Earth Syst.* **14**, 1–21 (2022). https://doi.org/10.1029/2021ms002712
 
-19. Arcomano, T., Szunyogh, I., Wikner, A., Hunt, B. R. & Ott, E. A hybrid atmospheric model incorporating machine learning can capture dynamical processes not captured by its physics-based component. *Geophys. Res. Lett.* **50**, 1–10 (2023).
+19. Arcomano, T., Szunyogh, I., Wikner, A., Hunt, B. R. & Ott, E. A hybrid atmospheric model incorporating machine learning can capture dynamical processes not captured by its physics-based component. *Geophys. Res. Lett.* **50**, 1–10 (2023). https://doi.org/10.1029/2022gl102649
 
 20. Kochkov, D. et al. Neural general circulation models for weather and climate. *Nature* **632**, 1060–1066 (2024).
 
-21. Buizza, R., Miller, M. & Palmer, T. N. Stochastic representation of model uncertainties in the ECMWF ensemble prediction system. *Q. J. R. Meteorol. Soc.* **125**, 2887–2908 (1999).
+21. Buizza, R., Miller, M. & Palmer, T. N. Stochastic representation of model uncertainties in the ECMWF ensemble prediction system. *Q. J. R. Meteorol. Soc.* **125**, 2887–2908 (1999). https://doi.org/10.1002/qj.49712556006
 
-22. Christensen, H. M., Lock, S.-J., Moroz, I. M. & Palmer, T. N. Introducing independent patterns into the Stochastically Perturbed Parametrization Tendencies (SPPT) scheme. *Q. J. R. Meteorol. Soc.* **143**, 2168–2181 (2017).
+22. Christensen, H. M., Lock, S.-J., Moroz, I. M. & Palmer, T. N. Introducing independent patterns into the Stochastically Perturbed Parametrization Tendencies (SPPT) scheme. *Q. J. R. Meteorol. Soc.* **143**, 2168–2181 (2017). https://doi.org/10.1002/qj.3075
 
-23. Bowler, N. E., Arribas, A., Mylne, K. R., Robertson, K. B. & Beare, S. E. The MOGREPS short-range ensemble prediction system. *Q. J. R. Meteorol. Soc.* **134**, 703–722 (2008).
+23. Bowler, N. E., Arribas, A., Mylne, K. R., Robertson, K. B. & Beare, S. E. The MOGREPS short-range ensemble prediction system. *Q. J. R. Meteorol. Soc.* **134**, 703–722 (2008). https://doi.org/10.1002/qj.234
 
-24. Jankov, I. et al. Stochastically perturbed parameterizations in an HRRR-based ensemble. *Mon. Weather Rev.* **147**, 153–173 (2019).
+24. Jankov, I. et al. Stochastically perturbed parameterizations in an HRRR-based ensemble. *Mon. Weather Rev.* **147**, 153–173 (2019). https://doi.org/10.1175/mwr-d-18-0092.1
 
-25. Watson-Parris, D. Machine learning for weather and climate are worlds apart. *Philos. Trans. R. Soc. A* **379**, 20200098 (2021).
+25. Watson-Parris, D. Machine learning for weather and climate are worlds apart. *Philos. Trans. R. Soc. A* **379**, 20200098 (2021). https://doi.org/10.1098/rsta.2020.0098
 
-26. Walters, D. N. et al. The met office unified model global atmosphere 3.0/3.1 and JULES Global Land 3.0/3.1 configurations. *Geosci. Model Dev.* **4**, 919–941 (2011).
+26. Walters, D. N. et al. The met office unified model global atmosphere 3.0/3.1 and JULES Global Land 3.0/3.1 configurations. *Geosci. Model Dev.* **4**, 919–941 (2011). https://doi.org/10.5194/gmd-4-919-2011
 
 27. Morcrette, C. J. et al. Scale-aware parameterization of cloud fraction and condensate for a global atmospheric model machine-learnt from coarse-grained kilometer-scale simulations. *ESS Open Arch.* (2024). https://doi.org/10.22541/essoar.172462453.32373495/v1.
 
@@ -273,40 +287,40 @@ All code used to produce the results presented is available at the following pub
 
 29. Adler, R. et al. *Global Precipitation Climatology Project (GPCP)*. (Climate Data Record (cdr), 2016).
 
-30. Walters, D. et al. The met office unified model global atmosphere 6.0/6.1 and JULES global land 6.0/6.1 configurations. *Geosci. Model Dev.* **10**, 1487–1520 (2017).
+30. Walters, D. et al. The met office unified model global atmosphere 6.0/6.1 and JULES global land 6.0/6.1 configurations. *Geosci. Model Dev.* **10**, 1487–1520 (2017). https://doi.org/10.5194/gmd-10-1487-2017
 
 31. Bush, M. et al. The first met office unified model/JULES regional atmosphere and land configuration, RAL1. *Geosci. Model. Dev.* **13**, 1999–2029 (2019).
 
-32. Stein, T. H. M. et al. The representation of the West African monsoon vertical cloud structure in the Met Office Unified Model: an evaluation with CloudSat. *Q. J. R. Meteorol. Soc.* **141**, 3312–3324 (2015).
+32. Stein, T. H. M. et al. The representation of the West African monsoon vertical cloud structure in the Met Office Unified Model: an evaluation with CloudSat. *Q. J. R. Meteorol. Soc.* **141**, 3312–3324 (2015). https://doi.org/10.1002/qj.2614
 
-33. Webster, S., Uddstrom, M., Oliver, H. & Vosper, S. A high resolution modelling case study of a severe weather event over New Zealand. *Atmos. Sci. Lett.* **9**, 119–128 (2008).
+33. Webster, S., Uddstrom, M., Oliver, H. & Vosper, S. A high resolution modelling case study of a severe weather event over New Zealand. *Atmos. Sci. Lett.* **9**, 119–128 (2008). https://doi.org/10.1002/asl.172
 
-34. Kain, J. S. et al. Collaborative efforts between the United States and United Kingdom to advance prediction of high-impact weather. *Bull. Am. Meteorol. Soc.* **98**, 937–948 (2017).
+34. Kain, J. S. et al. Collaborative efforts between the United States and United Kingdom to advance prediction of high-impact weather. *Bull. Am. Meteorol. Soc.* **98**, 937–948 (2017). https://doi.org/10.1175/bams-d-15-00199.1
 
-35. Keat, W. J. et al. Convective initiation and storm life cycles in convection-permitting simulations of the Met Office Unified Model over South Africa. *Q. J. R. Meteorol. Soc.* **145**, 1323–1336 (2019).
+35. Keat, W. J. et al. Convective initiation and storm life cycles in convection-permitting simulations of the Met Office Unified Model over South Africa. *Q. J. R. Meteorol. Soc.* **145**, 1323–1336 (2019). https://doi.org/10.1002/qj.3487
 
-36. Donlon, C. J. et al. The operational sea surface temperature and sea ice analysis (OSTIA) system. *Remote Sens. Environ.* **116**, 140–158 (2012).
+36. Donlon, C. J. et al. The operational sea surface temperature and sea ice analysis (OSTIA) system. *Remote Sens. Environ.* **116**, 140–158 (2012). https://doi.org/10.1016/j.rse.2010.10.017
 
-37. Danabasoglu, G. et al. The community earth system model version 2 (CESM2). *J. Adv. Model. Earth Syst.* **12**, e2019MS001916 (2020).
+37. Danabasoglu, G. et al. The community earth system model version 2 (CESM2). *J. Adv. Model. Earth Syst.* **12**, e2019MS001916 (2020). https://doi.org/10.1029/2019ms001916
 
-38. de Burgh-Day, C. O. & Leeuwenburg, T. Machine learning for numerical weather and climate modelling: a review. *Geosci. Model Dev.* **16**, 6433–6477 (2023).
+38. de Burgh-Day, C. O. & Leeuwenburg, T. Machine learning for numerical weather and climate modelling: a review. *Geosci. Model Dev.* **16**, 6433–6477 (2023). https://doi.org/10.5194/gmd-16-6433-2023
 
-39. Hersbach, H. et al. The ERA5 global reanalysis. *Q. J. R. Meteorol. Soc.* **146**, 1999–2049 (2020).
+39. Hersbach, H. et al. The ERA5 global reanalysis. *Q. J. R. Meteorol. Soc.* **146**, 1999–2049 (2020). https://doi.org/10.1002/qj.3803
 
-40. May, R. M. et al. Metpy: A meteorological python library for data analysis and visualization. *Bull. Am. Meteorol. Soc.* **103**, E2273–E2284 (2022).
+40. May, R. M. et al. Metpy: A meteorological python library for data analysis and visualization. *Bull. Am. Meteorol. Soc.* **103**, E2273–E2284 (2022). https://doi.org/10.1175/bams-d-21-0125.1
 
-41. Galway, J. G. The lifted index as a predictor of latent instability. *Bull. Am. Meteorol. Soc.* **37**, 528–529 (1956).
+41. Galway, J. G. The lifted index as a predictor of latent instability. *Bull. Am. Meteorol. Soc.* **37**, 528–529 (1956). https://doi.org/10.1175/1520-0477-37.10.528
 
 42. Tian, B. & Dong, X. The Double-ITCZ bias in CMIP3, CMIP5 and CMIP6 models based on annual mean precipitation. *Geophys. Res. Lett.* **47**, e2020GL087232 (2020).
 
-43. Walters, D. N. et al. The met office unified model global atmosphere 7.0 and JULES global land 7.0 configurations. *Geosci. Model Dev.* **12**, 1909–1963 (2019).
+43. Walters, D. N. et al. The met office unified model global atmosphere 7.0 and JULES global land 7.0 configurations. *Geosci. Model Dev.* **12**, 1909–1963 (2019). https://doi.org/10.5194/gmd-12-1909-2019
 
 44. Daub, E., Strickson, O. & Barlow, N. Multi-output Gaussian process emulator https://github.com/alan-turing-institute/mogp-emulator (2022).
 
 45. Rasmussen, C. E. & Williams, C. K. I. *Gaussian Processes for Machine Learning (Adaptive Computation and Machine Learning)* (The MIT Press, 2005).
 
-46. Gopinathan, D., Heidarzadeh, M. & Guillas, S. Probabilistic quantification of tsunami current hazard using statistical emulation. *Proc. R. Soc. A* **477**, 20210180 (2021).
+46. Gopinathan, D., Heidarzadeh, M. & Guillas, S. Probabilistic quantification of tsunami current hazard using statistical emulation. *Proc. R. Soc. A* **477**, 20210180 (2021). https://doi.org/10.1098/rspa.2021.0180
 
-47. Salmanidou, D. M., Beck, J., Pazak, P. & Guillas, S. Probabilistic, high-resolution tsunami predictions in northern Cascadia by exploiting sequential design for efficient emulation. *Nat. Hazards Earth Syst. Sci.* **21**, 3789–3807 (2021).
+47. Salmanidou, D. M., Beck, J., Pazak, P. & Guillas, S. Probabilistic, high-resolution tsunami predictions in northern Cascadia by exploiting sequential design for efficient emulation. *Nat. Hazards Earth Syst. Sci.* **21**, 3789–3807 (2021). https://doi.org/10.5194/nhess-21-3789-2021
 
-48. Giles, D., Gopinathan, D., Guillas, S. & Dias, F. Faster than real time tsunami warning with associated hazard uncertainties. *Front. Earth Sci.* **8**, 597865 (2021).
+48. Giles, D., Gopinathan, D., Guillas, S. & Dias, F. Faster than real time tsunami warning with associated hazard uncertainties. *Front. Earth Sci.* **8**, 597865 (2021). https://doi.org/10.3389/feart.2020.597865

@@ -461,7 +461,7 @@ This research was supported by the National Natural Science Foundation of China 
 
 92. Weckstein, Taylor Nicole, Steffie Woolhandler, David U. Himmelstein, John Tyler Lambert, Christopher Lijia Cai, Adam Gaffney, and Samuel Lefebvre Dickman. 2025. “Heat-Related Illness Among US Patients Experiencing Homelessness.” JAMA Internal Medicine 185(8): 1034. 1034. 10.1001/jamainternmed.2025.1407.
 
-93. Wellenius, G. A., M. N. Eliot, and K. F. Bush, et al. 2017. “Heat-Related Morbidity and Mortality in New England: Evidence for Local Policy.” *Environmental Research* 156: 845–853.
+93. Wellenius, G. A., M. N. Eliot, and K. F. Bush, et al. 2017. “Heat-Related Morbidity and Mortality in New England: Evidence for Local Policy.” *Environmental Research* 156: 845–853. https://doi.org/10.1016/j.envres.2017.02.005
 
 94. Wicki, B., B. Flückiger, D. Vienneau, K. de Hoogh, M. Röösli, and M. S. Ragettli. 2024. “Socio-Environmental Modifiers of Heat-Related Mortality in Eight Swiss Cities: A Case Time Series Analysis.” *Environmental Research* 246: 118116. https://doi.org/10.1016/j.envres.2024.118116.
 

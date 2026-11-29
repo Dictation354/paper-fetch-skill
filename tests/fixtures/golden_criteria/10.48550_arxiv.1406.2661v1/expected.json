@@ -4,53 +4,273 @@
     "authors": true,
     "abstract": true,
     "body": true,
-    "figures": false,
-    "references": false,
+    "figures": true,
+    "references": true,
     "data_availability": false,
     "code_availability": false
   },
   "counts": {
-    "sections": 1,
-    "abstract_sections": 0,
-    "body_sections": 1,
-    "figures": 0,
+    "sections": 20,
+    "abstract_sections": 1,
+    "body_sections": 18,
+    "figures": 10,
     "tables": 0,
-    "references": 0
+    "references": 31
   },
   "expected_content_kind": "fulltext",
   "source_review": {
     "sample_id": "10.48550_arxiv.1406.2661v1",
     "provider": "arxiv",
     "doi": "10.48550/arxiv.1406.2661v1",
-    "original": "tests/fixtures/golden_criteria/10.48550_arxiv.1406.2661v1/original.pdf",
-    "sha256": "ff5819e3a7b713c3bd3107b7de3d51fe0a347aa5d8444f0efdcf2345ef0a8b63",
-    "format": "pdf",
-    "review_method": "original PDF identity and role validation; complete readable file; real converter return value compared unchanged through provider assembly",
+    "original": "tests/fixtures/golden_criteria/10.48550_arxiv.1406.2661v1/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "dd102a37a8877d896987f4cfdefe351a75ab4b76b9b12e5ef932a71ce5adae55",
+    "format": "html",
+    "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
-      "pdf": {
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_pdf_identity_and_converter_passthrough",
+      "authors": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_complete_source_author_order",
+        "source_count": 5,
+        "scope": "complete captured author list and order"
+      },
+      "references": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_reference_text_and_doi",
+        "source_count": 31,
+        "scope": "all captured reference text, numeric tokens and independently decoded DOI, in source order"
+      },
+      "prose": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_prose_blocks_in_order",
+        "source_count": 48,
+        "scope": "Selected source prose and heading runs in order; decimal points, signs, case and scientific script roles retained; editorial punctuation normalized. Citation/footnote markers are separately scoped."
+      },
+      "figures": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_figure_captions",
         "source_count": 1,
-        "scope": "target identity; readable complete PDF; provider assembly; exact converter payload retained"
+        "scope": "Captured caption runs preserve scientific symbols; captions bound to their own source image or original shared panel group. Explicit inline assets also checked against available retained prose neighbors."
+      },
+      "tables": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_cells",
+        "source_count": 45,
+        "scope": "Source data rows and column assignments checked within owned output table groups without reuse; scripts and fractions retained. Captured float/callout and gallery placement contracts applied; one-column boxes and semantic lists retain text checks."
+      },
+      "notes_and_statements": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_notes_and_retained_statements",
+        "source_count": 0,
+        "scope": "all captured table notes and bounded data/code availability statements"
+      },
+      "tex": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_tex_formulas_preserve_structure",
+        "source_count": 210,
+        "scope": "source TeX including scripts/fractions; whitespace, display style and equivalent delimiters normalized"
+      },
+      "mathml": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_mathml_numeric_and_structural_facts",
+        "source_count": 0,
+        "scope": "numeric content, identifiers, critical operators and minimum subscript/superscript/fraction/root structure per original expression; not full AST equivalence"
+      },
+      "citation_targets": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_citations_resolve_to_ordered_references",
+        "source_count": 44,
+        "scope": "original callout targets map to the same ordered bibliography and DOI; not a proof of all final inline anchors"
+      },
+      "image_identity": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_rendered_images_have_original_source_identity",
+        "source_count": null,
+        "scope": "each emitted image has original URL/rendition identity; every captured figure with an image maps back to that same figure DOM or same-page viewer entry; captured binaries use separate collection tests"
       }
     },
     "limitations": [
-      "PDF conversion layout, references, formulas, tables and OCR are excluded.",
-      "The existing converter is invoked and its returned text is treated as opaque; comparisons do not rate pymupdf4llm conversion quality.",
-      "Unknown historical HTTP status/final URL remain unknown in acquisition/provenance.json.",
-      "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
-      "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
+      "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
+      "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
+      "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
+      "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence."
     ],
-    "pdf": {
-      "pages": 9,
-      "encrypted": false,
-      "repaired": false,
-      "role": "main_article",
-      "role_evidence": "canonical pdf_fallback target identity and complete document; preview/supplementary rejection is covered separately"
-    },
-    "provenance": null,
-    "captured_image_files": [],
+    "author_source": "article .ltx_personname",
+    "provenance": "tests/fixtures/golden_criteria/10.48550_arxiv.1406.2661v1/acquisition/provenance.json",
+    "captured_image_files": [
+      "tests/fixtures/golden_criteria/10.48550_arxiv.1406.2661v1/acquisition/asset-evidence-2026-09-18/d9f028b208d0a878ee.svg",
+      "tests/fixtures/golden_criteria/10.48550_arxiv.1406.2661v1/acquisition/asset-evidence-2026-09-18/76c32017131ac08a3f.svg",
+      "tests/fixtures/golden_criteria/10.48550_arxiv.1406.2661v1/acquisition/asset-evidence-2026-09-18/d0d5a21e799383e7f7.svg",
+      "tests/fixtures/golden_criteria/10.48550_arxiv.1406.2661v1/acquisition/asset-evidence-2026-09-18/65279aa7e40c9256bd.svg"
+    ],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
-    ]
-  }
+    ],
+    "formula_audit": {
+      "selected": 210,
+      "tex_checked": 210,
+      "mathml_checked": 0,
+      "empty_excluded": 0
+    }
+  },
+  "source_objects": [
+    {
+      "sha256": "dd102a37a8877d896987f4cfdefe351a75ab4b76b9b12e5ef932a71ce5adae55",
+      "tables": [
+        {
+          "object_index": 0,
+          "id": "S5.T1.1",
+          "node_sha256": "df643f0de8ab12acf70e4c0ff0eb181fa98595da9bf4b1873cea096dfc39f610",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            [
+              1,
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            [
+              2,
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11
+              ]
+            ],
+            [
+              4,
+              [
+                12,
+                13,
+                14
+              ]
+            ]
+          ],
+          "cells": [
+            "Model",
+            "MNIST",
+            "TFD",
+            "DBN [3]",
+            "$138\\pm 2$",
+            "$1909\\pm 66$",
+            "Stacked CAE [3]",
+            "$121\\pm 1.6$",
+            "$\\mathbf{2110\\pm 50}$",
+            "Deep GSN [6]",
+            "$214\\pm 1.1$",
+            "$1890\\pm 29$",
+            "Adversarial nets",
+            "$\\mathbf{225\\pm 2}$",
+            "$\\mathbf{2057\\pm 26}$"
+          ]
+        },
+        {
+          "object_index": 1,
+          "id": "S5.T2.1",
+          "node_sha256": "18b3ca2032d417b598cd26390824e7df956c710cd94d4c04bbcd25a8662eebb8",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            ],
+            [
+              1,
+              [
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            ],
+            [
+              2,
+              [
+                10,
+                11,
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              3,
+              [
+                15,
+                16,
+                17,
+                18,
+                19
+              ]
+            ],
+            [
+              4,
+              [
+                20,
+                21,
+                22,
+                23,
+                24
+              ]
+            ],
+            [
+              5,
+              [
+                25,
+                26,
+                27,
+                28,
+                29
+              ]
+            ]
+          ],
+          "cells": [
+            "",
+            "Deep directed graphical models",
+            "Deep undirected graphical models",
+            "Generative autoencoders",
+            "Adversarial models",
+            "Training",
+            "Inference needed during training.",
+            "Inference needed during training. MCMC needed to approximate partition function gradient.",
+            "Enforced tradeoff between mixing and power of reconstruction generation",
+            "Synchronizing the discriminator with the generator. Helvetica.",
+            "Inference",
+            "Learned approximate inference",
+            "Variational inference",
+            "MCMC-based inference",
+            "Learned approximate inference",
+            "Sampling",
+            "No difficulties",
+            "Requires Markov chain",
+            "Requires Markov chain",
+            "No difficulties",
+            "Evaluating $p(x)$",
+            "Intractable, may be approximated with AIS",
+            "Intractable, may be approximated with AIS",
+            "Not explicitly represented, may be approximated with Parzen density estimation",
+            "Not explicitly represented, may be approximated with Parzen density estimation",
+            "Model design",
+            "Nearly all models incur extreme difficulty",
+            "Careful design needed to ensure multiple properties",
+            "Any differentiable function is theoretically permitted",
+            "Any differentiable function is theoretically permitted"
+          ]
+        }
+      ],
+      "mathml": []
+    }
+  ]
 }

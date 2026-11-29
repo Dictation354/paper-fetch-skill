@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14911
+token_estimate: 15180
 ---
 
 # Choline counteracts pregnancy undernutrition-associated colitis in sheep by restoring microbiota driven bile acid metabolism
@@ -63,7 +63,7 @@ KEGG and cluster of orthologous groups of proteins (COG) enrichment in metagenom
 
 ![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41522-026-01027-2/MediaObjects/41522_2026_1027_Fig3_HTML.png)
 
-<strong>Fig. 3: Choline improve BSH activity by increasing <em>C. bacterium</em> abundance.</strong>
+<strong>Fig. 3: Choline improve BSH activity by increasing *C. bacterium* abundance.</strong>
 
 **a** BSH activity in sheep colonic contents (*n* = 8). **b** Genera containing BSH gene in colonic microbiota are ranked according to the percentages of their BSH gene numbers (*n* = 6), in which genera whose relative abundances are in top 10 and show significant changes between the compared groups are highlighted in color. Red color indicates significantly increased genus while blue color indicates significantly decreased genus. **c** Network analysis of the co-occurrence of colonic microbiota based on core genera (top 50 abundant genera) (*n* = 6). **d** The 5 species with the highest relative abundance in the colonic microbiota (*n* = 6). **e** Correlation between the relative abundance of *C. bacterium* and BSH activity in sheep colonic contents (*n* = 6). Data were presented as mean ± SEM. Statistical analysis of data was performed using a two-tailed Student’s *t* test or a two-tailed Wilcoxon rank-sum test. \**p* < 0.05.
 
@@ -73,7 +73,7 @@ The addition of choline directly promotes the proliferation of *C. bacterium* (1
 
 ![Figure 4](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41522-026-01027-2/MediaObjects/41522_2026_1027_Fig4_HTML.png)
 
-<strong>Fig. 4: Characterization of <em>C. bacterium</em>-mediated BSH activity and colitis phenotypes.</strong>
+<strong>Fig. 4: Characterization of *C. bacterium*-mediated BSH activity and colitis phenotypes.</strong>
 
 **a** In vitro growth curves of *C. bacterium* with or without choline supplementation (*n* = 3). **b** BSH activity of *C. bacterium* at OD 600 nm = 1 following choline supplementation (*n* = 8). **c** Female BALB/c mice were maintained under SPF conditions. A pregnancy-associated CR model was established using a 50% CR regimen (*n* = 8). Mice in the CB were given 200 μL/d *C. bacterium* (1 × 10<sup>8</sup> CFU/200 μL) by oral gavage. **d**–**f** Body weight, colon photographs, and colon length of mice. **g** BSH activity of colonic content in mice. **h**, **i** Colonic HE staining sections and histological score. **j** Colonic immunofluorescence staining sections. **k**, **l** Fluorescence intensity and gene expression of tight junction proteins in the colon. **m** Colonic PAS staining sections. **n** The number of goblet cells in 40x field views in the colon. **o**, **p** Colonic pro-inflammatory cytokine concentrations and gene expression. Data were presented as mean ± SEM. Statistical analysis was performed using one-way ANOVA or non-parametric Kruskal-Wallis test. \**p* < 0.05.
 
@@ -217,128 +217,146 @@ Two-tailed Student’s *t* test (passed the Shapiro-Wilk normality test) and two
 
 Data of metagenomics, transcriptome, and metabolomics have been deposited at the Sequence Read Archive (SRA) database: PRJNA1195718, PRJNA1397498, or Figshare database: [https://figshare.com/s/d4a569b260ebba843660](http://figshare.com/s/d4a569b260ebba843660). These data are publicly available as of the date of publication.
 
+## Acknowledgements
+
+We acknowledge Figdraw (www.figdraw.com) for providing the graphical elements and images used to create the figures. We also thank Shanghai MENON Company, China, for providing the rumen-protected choline product used in this study. This work was supported by the National Natural Science Foundation of China (32402767), National Key Research and Development Program of China (2022YFD1301102), Natural Science Research Project of Anhui Province (2025AHGXZK40221), Anhui Provincial Science and Technology Aid Project for Tibet, Xinjiang, and Qinghai (202526k16020002), Anhui Provincial Natural Science Foundation (2308085QC104), and AAU Introduction of High-level Talent Funds (RC392107).
+
+## Contributions
+
+W.W., Y.X., and J.C. conceived and planned the experiments. Y.X., S.M., and J.C. designed and supervised the study. W.W. and P.J. performed the experiments and analyzed the data. W.W., P.J., Y.G., H.L., and C.F. wrote the manuscript. Y.X., Z.S., S.M., and W.W. revised the manuscript. All the authors edited the manuscript and approved the final manuscript.
+
+## Ethics declarations
+
+### Competing interests
+
+The authors declare no competing interests.
+
+## Supplementary information
+
+### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41522-026-01027-2/MediaObjects/41522_2026_1027_MOESM1_ESM.pdf)
+
 ## References (62 total, showing 62)
 
-1. Zheng, J. et al. Noninvasive, microbiome-based diagnosis of inflammatory bowel disease. *Nat. Med.* **30**, 3555–3567 (2024).
+1. Zheng, J. et al. Noninvasive, microbiome-based diagnosis of inflammatory bowel disease. *Nat. Med.* **30**, 3555–3567 (2024). https://doi.org/10.1038/s41591-024-03280-4
 
-2. Alatab, S. et al. The global, regional, and national burden of inflammatory bowel disease in 195 countries and territories, 1990–2017: a systematic analysis for the Global Burden of Disease Study 2017. *Lancet Gastroenterol. Hepatol.* **5**, 17–30 (2020).
+2. Alatab, S. et al. The global, regional, and national burden of inflammatory bowel disease in 195 countries and territories, 1990–2017: a systematic analysis for the Global Burden of Disease Study 2017. *Lancet Gastroenterol. Hepatol.* **5**, 17–30 (2020). https://doi.org/10.1016/s2468-1253(19)30333-4
 
 3. Yan, S. et al. Host–microbe interaction-mediated resistance to DSS-induced inflammatory enteritis in sheep. *Microbiome* **12**, 208 (2024).
 
-4. Abd El Hack, M. E. et al. Necrotic enteritis in broiler chickens: disease characteristics and prevention using organic antibiotic alternatives—a comprehensive review. *Poult. Sci.* **101**, 101590 (2022).
+4. Abd El Hack, M. E. et al. Necrotic enteritis in broiler chickens: disease characteristics and prevention using organic antibiotic alternatives—a comprehensive review. *Poult. Sci.* **101**, 101590 (2022). https://doi.org/10.1016/j.psj.2021.101590
 
-5. Wang, S. et al. Sulforaphane supplementation reprograms anti-oxidative genes via histone modifications in the ileum of weaning piglets. *Anim. Adv.* **2**, e026 (2025).
+5. Wang, S. et al. Sulforaphane supplementation reprograms anti-oxidative genes via histone modifications in the ileum of weaning piglets. *Anim. Adv.* **2**, e026 (2025). https://doi.org/10.48130/animadv-0025-0023
 
-6. Hu, P. et al. Vinegar residue: a sustainable alternative to conventional feedstuffs for improving nutritional value and gut health in growing pigs. *Anim. Adv.* **2**, e019 (2025).
+6. Hu, P. et al. Vinegar residue: a sustainable alternative to conventional feedstuffs for improving nutritional value and gut health in growing pigs. *Anim. Adv.* **2**, e019 (2025). https://doi.org/10.48130/animadv-0025-0017
 
-7. Wu, W. et al. Undernutrition disrupts jejunal and ileal microbiota and epithelial tissue homeostasis in a pregnant sheep model. *Anim. Nutr.* **20**, 263–276 (2024).
+7. Wu, W. et al. Undernutrition disrupts jejunal and ileal microbiota and epithelial tissue homeostasis in a pregnant sheep model. *Anim. Nutr.* **20**, 263–276 (2024). https://doi.org/10.1016/j.aninu.2024.10.004
 
-8. Wu, W. et al. Undernutrition disrupts cecal microbiota and epithelium interactions, epithelial metabolism, and immune responses in a pregnant sheep model. *Microbiol. Spectr.* **11**, e05320–05322 (2023).
+8. Wu, W. et al. Undernutrition disrupts cecal microbiota and epithelium interactions, epithelial metabolism, and immune responses in a pregnant sheep model. *Microbiol. Spectr.* **11**, e05320–05322 (2023). https://doi.org/10.1128/spectrum.05320-22
 
-9. Massironi, S. et al. Inflammation and malnutrition in inflammatory bowel disease. *Lancet Gastroenterol. Hepatol.* **8**, 579–590 (2023).
+9. Massironi, S. et al. Inflammation and malnutrition in inflammatory bowel disease. *Lancet Gastroenterol. Hepatol.* **8**, 579–590 (2023). https://doi.org/10.1016/s2468-1253(23)00011-0
 
-10. Estrela, S., Long, J. Z. & Huang, K. C. How nutrient starvation impacts the gut microbiome. *Nat. Microbiol.* **10**, 1 (2025).
+10. Estrela, S., Long, J. Z. & Huang, K. C. How nutrient starvation impacts the gut microbiome. *Nat. Microbiol.* **10**, 1 (2025). https://doi.org/10.1038/s41564-025-02139-9
 
-11. Jiao, P. et al. Malnutrition during gestation induces lipid metabolic disorders in maternal and fetal livers and eventually affects fetal development. *Anim. Adv.* **2**, e033 (2025).
+11. Jiao, P. et al. Malnutrition during gestation induces lipid metabolic disorders in maternal and fetal livers and eventually affects fetal development. *Anim. Adv.* **2**, e033 (2025). https://doi.org/10.48130/animadv-0025-0029
 
-12. Chen, J., Yang, H., Qin, Y., Zhou, X. & Ma, Q. Tryptophan ameliorates metabolic syndrome by inhibiting intestinal farnesoid X receptor signaling: the role of gut microbiota–bile acid crosstalk. *Research* **7**, 0515 (2024).
+12. Chen, J., Yang, H., Qin, Y., Zhou, X. & Ma, Q. Tryptophan ameliorates metabolic syndrome by inhibiting intestinal farnesoid X receptor signaling: the role of gut microbiota–bile acid crosstalk. *Research* **7**, 0515 (2024). https://doi.org/10.34133/research.0515
 
 13. Ye, H. et al. Early risperidone exposure impairs cognitive function by perturbation of the gut microbiome and bile acids/tyrosine-PTP1B axis. *Microbiome* **14**, 105 (2026).
 
 14. Shi, F. et al. Deoxycholic acid derived from the gut microbiota involved in the regulation of adaptive thermogenesis in response to dietary protein restriction in plateau pika. *Microbiome* **14**, 29 (2025).
 
-15. Lin, L. et al. Lignocellulolytic microbiomes orchestrating degradation cascades in the rumen of dairy cattle and their diet-influenced key degradation phases. *Anim. Adv.* **1**, e002 (2024).
+15. Lin, L. et al. Lignocellulolytic microbiomes orchestrating degradation cascades in the rumen of dairy cattle and their diet-influenced key degradation phases. *Anim. Adv.* **1**, e002 (2024). https://doi.org/10.48130/animadv-0024-0002
 
-16. Pathak, P. et al. Small molecule inhibition of gut microbial choline trimethylamine lyase activity alters host cholesterol and bile acid metabolism. *Am. J. Physiol. Heart Circ. Physiol.* **318**, H1474–H1486 (2020).
+16. Pathak, P. et al. Small molecule inhibition of gut microbial choline trimethylamine lyase activity alters host cholesterol and bile acid metabolism. *Am. J. Physiol. Heart Circ. Physiol.* **318**, H1474–H1486 (2020). https://doi.org/10.1152/ajpheart.00584.2019
 
-17. Yan, L. et al. Schisandra chinensis lignans ameliorate hepatic inflammation and steatosis in methionine choline-deficient diet-fed mice by modulating the gut-liver axis. *J. Ethnopharmacol.* **348**, 119801 (2025).
+17. Yan, L. et al. Schisandra chinensis lignans ameliorate hepatic inflammation and steatosis in methionine choline-deficient diet-fed mice by modulating the gut-liver axis. *J. Ethnopharmacol.* **348**, 119801 (2025). https://doi.org/10.1016/j.jep.2025.119801
 
-18. Dymek, A., Oleksy, Ł., Stolarczyk, A. & Bartosiewicz, A. Choline—an underappreciated component of a mother-to-be’s diet. *Nutrients* **16**, 1767 (2024).
+18. Dymek, A., Oleksy, Ł., Stolarczyk, A. & Bartosiewicz, A. Choline—an underappreciated component of a mother-to-be’s diet. *Nutrients* **16**, 1767 (2024). https://doi.org/10.3390/nu16111767
 
-19. Braun, A. et al. Alterations of phospholipid concentration and species composition of the intestinal mucus barrier in ulcerative colitis: a clue to pathogenesis. *Inflamm. Bowel Dis.* **15**, 1705–1720 (2009).
+19. Braun, A. et al. Alterations of phospholipid concentration and species composition of the intestinal mucus barrier in ulcerative colitis: a clue to pathogenesis. *Inflamm. Bowel Dis.* **15**, 1705–1720 (2009). https://doi.org/10.1002/ibd.20993
 
-20. Zheng, W. et al. Acetylcholine ameliorates colitis by promoting IL-10 secretion of monocytic myeloid-derived suppressor cells through the nAChR/ERK pathway. *Proc. Natl. Acad. Sci. USA* **118**, e2017762118 (2021).
+20. Zheng, W. et al. Acetylcholine ameliorates colitis by promoting IL-10 secretion of monocytic myeloid-derived suppressor cells through the nAChR/ERK pathway. *Proc. Natl. Acad. Sci. USA* **118**, e2017762118 (2021). https://doi.org/10.1073/pnas.2017762118
 
-21. Guo, C. et al. The effect of glycerol or rumen-protected choline chloride on rumen fermentation and blood metabolome in pregnant ewes suffering from negative energy balance. *Anim. Feed Sci. Technol.* **268**, 114594 (2020).
+21. Guo, C. et al. The effect of glycerol or rumen-protected choline chloride on rumen fermentation and blood metabolome in pregnant ewes suffering from negative energy balance. *Anim. Feed Sci. Technol.* **268**, 114594 (2020). https://doi.org/10.1016/j.anifeedsci.2020.114594
 
-22. Guo, C. et al. Urine metabolome alterations in malnutrition and the impact of glycerol or rumen-protected choline chloride supplementation in advanced pregnant ewes. *Br. J. Nutr.* **123**, 1258–1268 (2020).
+22. Guo, C. et al. Urine metabolome alterations in malnutrition and the impact of glycerol or rumen-protected choline chloride supplementation in advanced pregnant ewes. *Br. J. Nutr.* **123**, 1258–1268 (2020). https://doi.org/10.1017/s000711452000063x
 
-23. Wu, H. et al. NUR77 exerts a protective effect against inflammatory bowel disease by negatively regulating the TRAF6/TLR–IL-1R signalling axis. *J. Pathol.* **238**, 457–469 (2016).
+23. Wu, H. et al. NUR77 exerts a protective effect against inflammatory bowel disease by negatively regulating the TRAF6/TLR–IL-1R signalling axis. *J. Pathol.* **238**, 457–469 (2016). https://doi.org/10.1002/path.4670
 
-24. Hunter, P. J. et al. A modular systematic review of antenatal interventions to address undernutrition during pregnancy in the prevention of low birth weight. *Am. J. Clin. Nutr.* **117**, S134–S147 (2023).
+24. Hunter, P. J. et al. A modular systematic review of antenatal interventions to address undernutrition during pregnancy in the prevention of low birth weight. *Am. J. Clin. Nutr.* **117**, S134–S147 (2023). https://doi.org/10.1016/j.ajcnut.2023.01.024
 
-25. Nielsen, O. H., Gubatan, J. M., Kolho, K.-L., Streett, S. E. & Maxwell, C. Updates on the management of inflammatory bowel disease from periconception to pregnancy and lactation. *Lancet* **403**, 1291–1303 (2024).
+25. Nielsen, O. H., Gubatan, J. M., Kolho, K.-L., Streett, S. E. & Maxwell, C. Updates on the management of inflammatory bowel disease from periconception to pregnancy and lactation. *Lancet* **403**, 1291–1303 (2024). https://doi.org/10.1016/s0140-6736(24)00052-7
 
-26. Peterson, L. W. & Artis, D. Intestinal epithelial cells: regulators of barrier function and immune homeostasis. *Nat. Rev. Immunol.* **14**, 141–153 (2014).
+26. Peterson, L. W. & Artis, D. Intestinal epithelial cells: regulators of barrier function and immune homeostasis. *Nat. Rev. Immunol.* **14**, 141–153 (2014). https://doi.org/10.1038/nri3608
 
-27. Chelakkot, C., Ghim, J. & Ryu, S. H. Mechanisms regulating intestinal barrier integrity and its pathological implications. *Exp. Mol. Med.* **50**, 1–9 (2018).
+27. Chelakkot, C., Ghim, J. & Ryu, S. H. Mechanisms regulating intestinal barrier integrity and its pathological implications. *Exp. Mol. Med.* **50**, 1–9 (2018). https://doi.org/10.1038/s12276-018-0126-x
 
-28. Liu, X. et al. Curcumin alleviated lipopolysaccharide-induced lung injury via regulating the Nrf2-ARE and NF-κB signaling pathways in ducks. *J. Sci. Food Agric.* **102**, 6603–6611 (2022).
+28. Liu, X. et al. Curcumin alleviated lipopolysaccharide-induced lung injury via regulating the Nrf2-ARE and NF-κB signaling pathways in ducks. *J. Sci. Food Agric.* **102**, 6603–6611 (2022). https://doi.org/10.1002/jsfa.12027
 
-29. Ibrahim Marwa, K., Zambruni, M., Melby Christopher, L. & Melby Peter, C. Impact of childhood malnutrition on host defense and infection. *Clin. Microbiol. Rev.* **30**, 919–971 (2017).
+29. Ibrahim Marwa, K., Zambruni, M., Melby Christopher, L. & Melby Peter, C. Impact of childhood malnutrition on host defense and infection. *Clin. Microbiol. Rev.* **30**, 919–971 (2017). https://doi.org/10.1128/cmr.00119-16
 
-30. Roth Walter, F. et al. Nutrition in chronic inflammatory conditions: bypassing the mucosal block for micronutrients. *Allergy* **79**, 353–383 (2024).
+30. Roth Walter, F. et al. Nutrition in chronic inflammatory conditions: bypassing the mucosal block for micronutrients. *Allergy* **79**, 353–383 (2024). https://doi.org/10.1111/all.15972
 
-31. Wells, J. C. et al. The double burden of malnutrition: aetiological pathways and consequences for health. *Lancet* **395**, 75–88 (2020).
+31. Wells, J. C. et al. The double burden of malnutrition: aetiological pathways and consequences for health. *Lancet* **395**, 75–88 (2020). https://doi.org/10.1016/s0140-6736(19)32472-9
 
-32. Levy, R. A., de Jesús, G. R., de Jesús, N. R. & Klumb, E. M. Critical review of the current recommendations for the treatment of systemic inflammatory rheumatic diseases during pregnancy and lactation. *Autoimmun. Rev.* **15**, 955–963 (2016).
+32. Levy, R. A., de Jesús, G. R., de Jesús, N. R. & Klumb, E. M. Critical review of the current recommendations for the treatment of systemic inflammatory rheumatic diseases during pregnancy and lactation. *Autoimmun. Rev.* **15**, 955–963 (2016). https://doi.org/10.1016/j.autrev.2016.07.014
 
-33. Derbyshire, E. J. Choline in pregnancy and lactation: essential knowledge for clinical practice. *Nutrients* **17**, 1558 (2025).
+33. Derbyshire, E. J. Choline in pregnancy and lactation: essential knowledge for clinical practice. *Nutrients* **17**, 1558 (2025). https://doi.org/10.3390/nu17091558
 
-34. Liu, M. et al. Methionine-choline deficient diet deteriorates DSS-induced murine colitis through disturbance of gut microbes and infiltration of macrophages. *Acta Pharmacol. Sin.* **45**, 1912–1925 (2024).
+34. Liu, M. et al. Methionine-choline deficient diet deteriorates DSS-induced murine colitis through disturbance of gut microbes and infiltration of macrophages. *Acta Pharmacol. Sin.* **45**, 1912–1925 (2024). https://doi.org/10.1038/s41401-024-01291-y
 
-35. Zhang, F. et al. Choline metabolism in regulating inflammatory bowel disease-linked anxiety disorders: a multi-omics exploration of the gut-brain axis. *Neurobiol. Dis.* **191**, 106390 (2024).
+35. Zhang, F. et al. Choline metabolism in regulating inflammatory bowel disease-linked anxiety disorders: a multi-omics exploration of the gut-brain axis. *Neurobiol. Dis.* **191**, 106390 (2024). https://doi.org/10.1016/j.nbd.2023.106390
 
-36. Guo, L. et al. CDP-choline modulates cholinergic signaling and gut microbiota to alleviate DSS-induced inflammatory bowel disease. *Biochem. Pharmacol.* **217**, 115845 (2023).
+36. Guo, L. et al. CDP-choline modulates cholinergic signaling and gut microbiota to alleviate DSS-induced inflammatory bowel disease. *Biochem. Pharmacol.* **217**, 115845 (2023). https://doi.org/10.1016/j.bcp.2023.115845
 
-37. Thomas, J. P., Modos, D., Rushbrook, S. M., Powell, N. & Korcsmaros, T. The emerging role of bile acids in the pathogenesis of inflammatory bowel disease. *Front. Immunol.* **13**, 829525 (2022).
+37. Thomas, J. P., Modos, D., Rushbrook, S. M., Powell, N. & Korcsmaros, T. The emerging role of bile acids in the pathogenesis of inflammatory bowel disease. *Front. Immunol.* **13**, 829525 (2022). https://doi.org/10.3389/fimmu.2022.829525
 
-38. Cai, J., Sun, L. & Gonzalez, F. J. Gut microbiota-derived bile acids in intestinal immunity, inflammation, and tumorigenesis. *Cell Host Microbe* **30**, 289–300 (2022).
+38. Cai, J., Sun, L. & Gonzalez, F. J. Gut microbiota-derived bile acids in intestinal immunity, inflammation, and tumorigenesis. *Cell Host Microbe* **30**, 289–300 (2022). https://doi.org/10.1016/j.chom.2022.02.004
 
 39. Gu, F. et al. Gut microbiome is linked to functions of peripheral immune cells in transition cows during excessive lipolysis. *Microbiome* **11**, 40 (2023).
 
 40. He, Z. et al. Gut microbiota-derived ursodeoxycholic acid from neonatal dairy calves improves intestinal homeostasis and colitis to attenuate extended-spectrum β-lactamase-producing enteroaggregative Escherichia coli infection. *Microbiome* **10**, 79 (2022).
 
-41. Zha, A. et al. Gut Bifidobacterium pseudocatenulatum protects against fat deposition by enhancing secondary bile acid biosynthesis. *iMeta* **3**, e261 (2024).
+41. Zha, A. et al. Gut Bifidobacterium pseudocatenulatum protects against fat deposition by enhancing secondary bile acid biosynthesis. *iMeta* **3**, e261 (2024). https://doi.org/10.1002/imt2.261
 
-42. Sun, X. et al. Berberine improves DSS-induced colitis in mice by modulating the fecal-bacteria-related bile acid metabolism. *Biomed. Pharmacother.* **167**, 115430 (2023).
+42. Sun, X. et al. Berberine improves DSS-induced colitis in mice by modulating the fecal-bacteria-related bile acid metabolism. *Biomed. Pharmacother.* **167**, 115430 (2023). https://doi.org/10.1016/j.biopha.2023.115430
 
-43. Wu, H. et al. Supplementing a specific synbiotic suppressed the incidence of AOM/DSS-induced colorectal cancer in mice. *iScience* **26**, 106979 (2023).
+43. Wu, H. et al. Supplementing a specific synbiotic suppressed the incidence of AOM/DSS-induced colorectal cancer in mice. *iScience* **26**, 106979 (2023). https://doi.org/10.1016/j.isci.2023.106979
 
-44. Fu, Y. et al. Balance between bile acid conjugation and hydrolysis activity can alter outcomes of gut inflammation. *Nat. Commun.* **16**, 3434 (2025).
+44. Fu, Y. et al. Balance between bile acid conjugation and hydrolysis activity can alter outcomes of gut inflammation. *Nat. Commun.* **16**, 3434 (2025). https://doi.org/10.1038/s41467-025-58649-x
 
-45. An, X. et al. Schisandra chinensis bee pollen extract alleviates obesity by modulating gut microbiota-driven bile acid metabolism. *Nutrients* **17**, 3597 (2025).
+45. An, X. et al. Schisandra chinensis bee pollen extract alleviates obesity by modulating gut microbiota-driven bile acid metabolism. *Nutrients* **17**, 3597 (2025). https://doi.org/10.3390/nu17223597
 
-46. Yin, J., Zhang, M., Jiang, W., Huang, X. & Yin, Y. Microbial interactions with intestinal lipid digestion and absorption: emerging targets for metabolic disorders. *Research* **8**, 0904 (2025).
+46. Yin, J., Zhang, M., Jiang, W., Huang, X. & Yin, Y. Microbial interactions with intestinal lipid digestion and absorption: emerging targets for metabolic disorders. *Research* **8**, 0904 (2025). https://doi.org/10.34133/research.0904
 
-47. Aguirre, A. M., Adegbite, A. O. & Sorg, J. A. Clostridioides difficile bile salt hydrolase activity has substrate specificity and affects biofilm formation. *npj Biofilms Microbiomes* **8**, 94 (2022).
+47. Aguirre, A. M., Adegbite, A. O. & Sorg, J. A. Clostridioides difficile bile salt hydrolase activity has substrate specificity and affects biofilm formation. *npj Biofilms Microbiomes* **8**, 94 (2022). https://doi.org/10.1038/s41522-022-00358-0
 
 48. Song, Z. et al. Taxonomic profiling and populational patterns of bacterial bile salt hydrolase (BSH) genes based on worldwide human gut microbiome. *Microbiome* **7**, 9 (2019).
 
-49. Collins, S. L., Stine, J. G., Bisanz, J. E., Okafor, C. D. & Patterson, A. D. Bile acids and the gut microbiota: metabolic interactions and impacts on disease. *Nat. Rev. Microbiol.* **21**, 236–247 (2023).
+49. Collins, S. L., Stine, J. G., Bisanz, J. E., Okafor, C. D. & Patterson, A. D. Bile acids and the gut microbiota: metabolic interactions and impacts on disease. *Nat. Rev. Microbiol.* **21**, 236–247 (2023). https://doi.org/10.1038/s41579-022-00805-x
 
-50. Sinha, S. R. et al. Dysbiosis-induced secondary bile acid deficiency promotes intestinal inflammation. *Cell Host Microbe* **27**, 659–670.e655 (2020).
+50. Sinha, S. R. et al. Dysbiosis-induced secondary bile acid deficiency promotes intestinal inflammation. *Cell Host Microbe* **27**, 659–670.e655 (2020). https://doi.org/10.1016/j.chom.2020.01.021
 
-51. Fang, Q. et al. Gut microbiota derived DCA enhances FOLFOX efficacy via Ugt1a6b mediated enterohepatic circulation in colon cancer. *Pharmacol. Res.* **213**, 107636 (2025).
+51. Fang, Q. et al. Gut microbiota derived DCA enhances FOLFOX efficacy via Ugt1a6b mediated enterohepatic circulation in colon cancer. *Pharmacol. Res.* **213**, 107636 (2025). https://doi.org/10.1016/j.phrs.2025.107636
 
-52. Xu, J. et al. Secondary bile acids modified by odoribacter splanchnicus alleviate colitis by suppressing neutrophil extracellular trap formation. *Adv. Sci.* **12**, e09073 (2025).
+52. Xu, J. et al. Secondary bile acids modified by odoribacter splanchnicus alleviate colitis by suppressing neutrophil extracellular trap formation. *Adv. Sci.* **12**, e09073 (2025). https://doi.org/10.1002/advs.202509073
 
-53. Lith Sanne, C. & de Vries Carlie, J. M. Nuclear receptor Nur77: its role in chronic inflammatory diseases. *Essays Biochem.* **65**, 927–939 (2021).
+53. Lith Sanne, C. & de Vries Carlie, J. M. Nuclear receptor Nur77: its role in chronic inflammatory diseases. *Essays Biochem.* **65**, 927–939 (2021). https://doi.org/10.1042/ebc20210004
 
-54. Wang, Y., Li, N., Guan, W. & Wang, D. Controversy and multiple roles of the solitary nucleus receptor Nur77 in disease and physiology. *FASEB J.* **39**, e70468 (2025).
+54. Wang, Y., Li, N., Guan, W. & Wang, D. Controversy and multiple roles of the solitary nucleus receptor Nur77 in disease and physiology. *FASEB J.* **39**, e70468 (2025). https://doi.org/10.1096/fj.202402775rr
 
 55. Jiao, P. et al. Maternal undernutrition inhibits fetal rumen development: novel miRNA-736-mediated dual targeting of E2F2 and MYBL2 in sheep. *J. Anim. Sci. Biotechnol.* **17**, 2 (2026).
 
-56. Di Francesco, A. et al. Dietary restriction impacts health and lifespan of genetically diverse mice. *Nature* **634**, 684–692 (2024).
+56. Di Francesco, A. et al. Dietary restriction impacts health and lifespan of genetically diverse mice. *Nature* **634**, 684–692 (2024). https://doi.org/10.1038/s41586-024-08026-3
 
-57. Li, Q. et al. Enterobacter ludwigii protects DSS-induced colitis through choline-mediated immune tolerance. *Cell Rep* **40**, 111308 (2022).
+57. Li, Q. et al. Enterobacter ludwigii protects DSS-induced colitis through choline-mediated immune tolerance. *Cell Rep* **40**, 111308 (2022). https://doi.org/10.1016/j.celrep.2022.111308
 
-58. Dai, D. et al. Interactions between gastric microbiota and metabolites in gastric cancer. *Cell Death Dis.* **12**, 1104 (2021).
+58. Dai, D. et al. Interactions between gastric microbiota and metabolites in gastric cancer. *Cell Death Dis.* **12**, 1104 (2021). https://doi.org/10.1038/s41419-021-04396-y
 
-59. Zhao, L. et al. Bile acid disorders and intestinal barrier dysfunction are involved in the development of fatty liver in laying hens. *Poult. Sci.* **103**, 104422 (2024).
+59. Zhao, L. et al. Bile acid disorders and intestinal barrier dysfunction are involved in the development of fatty liver in laying hens. *Poult. Sci.* **103**, 104422 (2024). https://doi.org/10.1016/j.psj.2024.104422
 
-60. Wirtz, S. et al. Chemically induced mouse models of acute and chronic intestinal inflammation. *Nat. Protoc.* **12**, 1295–1309 (2017).
+60. Wirtz, S. et al. Chemically induced mouse models of acute and chronic intestinal inflammation. *Nat. Protoc.* **12**, 1295–1309 (2017). https://doi.org/10.1038/nprot.2017.044
 
-61. Shen, X. et al. Peptostreptococcus Anaerobius enhances dextran sulfate sodium-induced colitis by promoting nf-κB-NLRP3-Dependent macrophage pyroptosis. *Virulence* **15**, 2435391 (2024).
+61. Shen, X. et al. Peptostreptococcus Anaerobius enhances dextran sulfate sodium-induced colitis by promoting nf-κB-NLRP3-Dependent macrophage pyroptosis. *Virulence* **15**, 2435391 (2024). https://doi.org/10.1080/21505594.2024.2435391
 
-62. Chen, Q. et al. Fucoidan and galactooligosaccharides ameliorate high-fat diet–induced dyslipidemia in rats by modulating the gut microbiota and bile acid metabolism. *Nutrition* **65**, 50–59 (2019).
+62. Chen, Q. et al. Fucoidan and galactooligosaccharides ameliorate high-fat diet–induced dyslipidemia in rats by modulating the gut microbiota and bile acid metabolism. *Nutrition* **65**, 50–59 (2019). https://doi.org/10.1016/j.nut.2019.03.001

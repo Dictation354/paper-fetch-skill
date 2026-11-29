@@ -155,64 +155,63 @@ Table S1
 
 References
 
-- [Download](https://www.science.org/doi/suppl/10.1126/sciadv.adm9732/suppl_file/sciadv.adm9732_sm.pdf)
-- 880.25 KB
+[Download, PDF (880.25 KB)](https://www.science.org/doi/suppl/10.1126/sciadv.adm9732/suppl_file/sciadv.adm9732_sm.pdf)
 
 ## References (38 total, showing 38)
 
-1. B. Poulter, D. Frank, P. Ciais, R. B. Myneni, N. Andela, J. Bi, G. Broquet, J. G. Canadell, F. Chevallier, Y. Y. Liu, S. W. Running, S. Sitch, G. R. Van Der Werf, Contribution of semi-arid ecosystems to interannual variability of the global carbon cycle. *Nature* **509**, 600–603 (2014).
+1. B. Poulter, D. Frank, P. Ciais, R. B. Myneni, N. Andela, J. Bi, G. Broquet, J. G. Canadell, F. Chevallier, Y. Y. Liu, S. W. Running, S. Sitch, G. R. Van Der Werf, Contribution of semi-arid ecosystems to interannual variability of the global carbon cycle. *Nature* **509**, 600–603 (2014). https://doi.org/10.1038/nature13376
 
 2. A. Ahlström, M. R. Raupach, G. Schurgers, B. Smith, A. Arneth, M. Jung, M. Reichstein, J. G. Canadell, P. Friedlingstein, A. K. Jain, E. Kato, B. Poulter, S. Sitch, B. D. Stocker, N. Viovy, Y. P. Wang, A. Wiltshire, S. Zaehle, N. Zeng, The dominant role of semi-arid ecosystems in the trend and variability of the land CO<sub>2</sub> sink. *Science* **348**, 895–899 (2015).
 
-3. T. E. Huxman, M. D. Smith, P. Fey, Convergence across biomes to a common rain-use efficiency. *Nature* **429**, 651–654 (2004).
+3. T. E. Huxman, M. D. Smith, P. Fey, Convergence across biomes to a common rain-use efficiency. *Nature* **429**, 651–654 (2004). https://doi.org/10.1038/nature02561
 
-4. G. E. Maurer, A. J. Hallmark, R. F. Brown, O. E. Sala, S. L. Collins, Sensitivity of primary production to precipitation across the United States. *Ecol. Lett.* **23**, 527–536 (2020).
+4. G. E. Maurer, A. J. Hallmark, R. F. Brown, O. E. Sala, S. L. Collins, Sensitivity of primary production to precipitation across the United States. *Ecol. Lett.* **23**, 527–536 (2020). https://doi.org/10.1111/ele.13455
 
-5. A. J. Felton, R. K. Shriver, J. B. Bradford, K. N. Suding, B. W. Allred, P. B. Adler, Biotic vs abiotic controls on temporal sensitivity of primary production to precipitation across North American drylands. *New Phytol.* **231**, 2150–2161 (2021).
+5. A. J. Felton, R. K. Shriver, J. B. Bradford, K. N. Suding, B. W. Allred, P. B. Adler, Biotic vs abiotic controls on temporal sensitivity of primary production to precipitation across North American drylands. *New Phytol.* **231**, 2150–2161 (2021). https://doi.org/10.1111/nph.17543
 
 6. A. K. Knapp, M. D. Smith, Variation among biomes in temporal dynamics of aboveground primary production. *Science* **291**, 481–484 (2001).
 
-7. Z. Hu, Q. Guo, S. Li, S. Piao, A. K. Knapp, P. Ciais, X. Li, G. Yu, Shifts in the dynamics of productivity signal ecosystem state transitions at the biome-scale. *Ecol. Lett.* **21**, 1457–1466 (2018).
+7. Z. Hu, Q. Guo, S. Li, S. Piao, A. K. Knapp, P. Ciais, X. Li, G. Yu, Shifts in the dynamics of productivity signal ecosystem state transitions at the biome-scale. *Ecol. Lett.* **21**, 1457–1466 (2018). https://doi.org/10.1111/ele.13126
 
-8. A. Jentsch, P. White, A theory of pulse dynamics and disturbance in ecology. *Ecology* **100**, e02734 (2019).
+8. A. Jentsch, P. White, A theory of pulse dynamics and disturbance in ecology. *Ecology* **100**, e02734 (2019). https://doi.org/10.1002/ecy.2734
 
 9. B. W. Allred, W. K. Smith, D. Twidwell, J. H. Haggerty, S. W. Running, D. E. Naugle, S. D. Fuhlendorf, Ecosystem services lost to oil and gas in North America. *Science* **348**, 401–402 (2015).
 
-10. E. J. Fusco, J. T. Finn, J. K. Balch, R. Chelsea Nagy, B. A. Bradley, Invasive grasses increase fire occurrence and frequency across US ecoregions. *Proc. Natl. Acad. Sci. U.S.A.* **116**, 23594–23599 (2019).
+10. E. J. Fusco, J. T. Finn, J. K. Balch, R. Chelsea Nagy, B. A. Bradley, Invasive grasses increase fire occurrence and frequency across US ecoregions. *Proc. Natl. Acad. Sci. U.S.A.* **116**, 23594–23599 (2019). https://doi.org/10.1073/pnas.1908253116
 
 11. M. L. Brooks, B. Lair, “Ecological effects of vehicular routes in a desert ecosystem”, United States Geological Survey, Las Vegas, NV, 2 March 2005.
 
-12. A. G. Pendergrass, R. Knutti, F. Lehner, C. Deser, B. M. Sanderson, Precipitation variability increases in a warmer climate. *Sci. Rep.* **7**, 17966 (2017).
+12. A. G. Pendergrass, R. Knutti, F. Lehner, C. Deser, B. M. Sanderson, Precipitation variability increases in a warmer climate. *Sci. Rep.* **7**, 17966 (2017). https://doi.org/10.1038/s41598-017-17966-y
 
-13. L. Wang, W. Jiao, N. MacBean, M. C. Rulli, S. Manzoni, G. Vico, P. D’Odorico, Dryland productivity under a changing climate. *Nat. Clim. Change* **12**, 981–994 (2022).
+13. L. Wang, W. Jiao, N. MacBean, M. C. Rulli, S. Manzoni, G. Vico, P. D’Odorico, Dryland productivity under a changing climate. *Nat. Clim. Change* **12**, 981–994 (2022). https://doi.org/10.1038/s41558-022-01499-y
 
-14. G. P. Asner, A. J. Elmore, L. P. Olander, R. E. Martin, A. T. Harris, Grazing systems, ecosystem responses, and global change. *Annu. Rev. Environ. Resour.* **29**, 261–299 (2004).
+14. G. P. Asner, A. J. Elmore, L. P. Olander, R. E. Martin, A. T. Harris, Grazing systems, ecosystem responses, and global change. *Annu. Rev. Environ. Resour.* **29**, 261–299 (2004). https://doi.org/10.1146/annurev.energy.29.062403.102142
 
-15. D. L. Hoover, B. Bestelmeyer, N. B. Grimm, T. E. Huxman, S. C. Reed, O. Sala, T. R. Seastedt, H. Wilmer, S. Ferrenberg, Traversing the wasteland: A framework for assessing ecological threats to drylands. *Bioscience* **70**, 35–47 (2020).
+15. D. L. Hoover, B. Bestelmeyer, N. B. Grimm, T. E. Huxman, S. C. Reed, O. Sala, T. R. Seastedt, H. Wilmer, S. Ferrenberg, Traversing the wasteland: A framework for assessing ecological threats to drylands. *Bioscience* **70**, 35–47 (2020). https://doi.org/10.1093/biosci/biz126
 
-16. J. G. Pausas, J. E. Keeley, Wildfires and global change. *Front. Ecol. Environ.* **19**, 387–395 (2021).
+16. J. G. Pausas, J. E. Keeley, Wildfires and global change. *Front. Ecol. Environ.* **19**, 387–395 (2021). https://doi.org/10.1002/fee.2359
 
-17. G. Bridge, B. Özkaynak, E. Turhan, Energy infrastructure and the fate of the nation: Introduction to special issue. *Energy Res. Soc. Sci.* **41**, 1–11 (2018).
+17. G. Bridge, B. Özkaynak, E. Turhan, Energy infrastructure and the fate of the nation: Introduction to special issue. *Energy Res. Soc. Sci.* **41**, 1–11 (2018). https://doi.org/10.1016/j.erss.2018.04.029
 
-18. A. Bonet, Secondary succession of semi-arid Mediterranean old-fields in south-eastern Spain: Insights for conservation and restoration of degraded lands. *J. Arid Environ.* **56**, 213–233 (2004).
+18. A. Bonet, Secondary succession of semi-arid Mediterranean old-fields in south-eastern Spain: Insights for conservation and restoration of degraded lands. *J. Arid Environ.* **56**, 213–233 (2004). https://doi.org/10.1016/s0140-1963(03)00048-x
 
-19. C. M. D’Antonio, P. M. Vitousek, Biological invasions by exotic grasses, the grass/fire cycle, and global change. *Annu. Rev. Ecol. Syst.* **23**, 63–87 (1992).
+19. C. M. D’Antonio, P. M. Vitousek, Biological invasions by exotic grasses, the grass/fire cycle, and global change. *Annu. Rev. Ecol. Syst.* **23**, 63–87 (1992). https://doi.org/10.1146/annurev.es.23.110192.000431
 
-20. F. A. Bazzaz, The physiological ecology of plant succession. *Annu. Rev. Ecol. Syst.* **10**, 351–371 (1979).
+20. F. A. Bazzaz, The physiological ecology of plant succession. *Annu. Rev. Ecol. Syst.* **10**, 351–371 (1979). https://doi.org/10.1146/annurev.es.10.110179.002031
 
-21. M. Kleber, K. Eusterhues, M. Keiluweit, C. Mikutta, R. Mikutta, P. S. Nico, Mineral–organic associations: Formation, properties, and relevance in soil environments. *Adv. Agron.* **130**, 1–140 (2015).
+21. M. Kleber, K. Eusterhues, M. Keiluweit, C. Mikutta, R. Mikutta, P. S. Nico, Mineral–organic associations: Formation, properties, and relevance in soil environments. *Adv. Agron.* **130**, 1–140 (2015). https://doi.org/10.1016/bs.agron.2014.10.005
 
-22. L. Yahdjian, L. Gherardi, O. E. Sala, Nitrogen limitation in arid-subhumid ecosystems: A meta-analysis of fertilization studies. *J. Arid Environ.* **75**, 675–680 (2011).
+22. L. Yahdjian, L. Gherardi, O. E. Sala, Nitrogen limitation in arid-subhumid ecosystems: A meta-analysis of fertilization studies. *J. Arid Environ.* **75**, 675–680 (2011). https://doi.org/10.1016/j.jaridenv.2011.03.003
 
-23. J. Belnap, Surface disturbances: Their role in accelerating desertification. *Environ. Monit. Assess.* **37**, 39–57 (1995).
+23. J. Belnap, Surface disturbances: Their role in accelerating desertification. *Environ. Monit. Assess.* **37**, 39–57 (1995). https://doi.org/10.1007/bf00546879
 
-24. S. R. Abella, D. M. Gentilcore, L. P. Chiquoine, Resilience and alternative stable states after desert wildfires. *Ecol. Monogr.* **91**, e01432 (2021).
+24. S. R. Abella, D. M. Gentilcore, L. P. Chiquoine, Resilience and alternative stable states after desert wildfires. *Ecol. Monogr.* **91**, e01432 (2021). https://doi.org/10.1002/ecm.1432
 
-25. Z. Ratajczak, J. B. Nippert, S. L. Collins, Woody encroachment decreases diversity across North American grasslands and savannas. *Ecology* **93**, 697–703 (2012).
+25. Z. Ratajczak, J. B. Nippert, S. L. Collins, Woody encroachment decreases diversity across North American grasslands and savannas. *Ecology* **93**, 697–703 (2012). https://doi.org/10.1890/11-1199.1
 
-26. J. D. Corbin, C. M. D’Antonio, Competition between native perennial and exotic annual grasses: Implications for an historical invasion. *Ecology* **85**, 1273–1283 (2004).
+26. J. D. Corbin, C. M. D’Antonio, Competition between native perennial and exotic annual grasses: Implications for an historical invasion. *Ecology* **85**, 1273–1283 (2004). https://doi.org/10.1890/02-0744
 
-27. T. Zhang, G. Yu, Z. Chen, Z. Hu, C. Jiao, M. Yang, Z. Fu, W. Zhang, L. Han, M. Fan, R. Zhang, Z. Sun, Y. Gao, W. Li, Patterns and controls of vegetation productivity and precipitation-use efficiency across Eurasian grasslands. *Sci. Total Environ.* **741**, 140204 (2020).
+27. T. Zhang, G. Yu, Z. Chen, Z. Hu, C. Jiao, M. Yang, Z. Fu, W. Zhang, L. Han, M. Fan, R. Zhang, Z. Sun, Y. Gao, W. Li, Patterns and controls of vegetation productivity and precipitation-use efficiency across Eurasian grasslands. *Sci. Total Environ.* **741**, 140204 (2020). https://doi.org/10.1016/j.scitotenv.2020.140204
 
 28. J. Fang, S. Piao, Z. Tang, C. Peng, W. Ji, Interannual variability in net primary production and precipitation. *Science* **293**, 1723–1723 (2001).
 
@@ -220,13 +219,13 @@ References
 
 30. IPCC, Summary for policymakers, in *Climate Change 2022: Impacts, Adaptation, and Vulnerability Contribution of Working Group II to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change*, H. O. Pörtner, D. C. Roberts, E. S. Poloczanska, K. Mintenbeck, M. Tignor, A. Alegría, M. Craig, S. Langsdorf, S. Löschke, V. Möller, A. Okem, Eds. (Cambridge Univ. Press, 2022), pp. 3–33.
 
-31. N. Gorelick, M. Hancher, M. Dixon, S. Ilyushchenko, D. Thau, R. Moore, Google earth engine: Planetary-scale geospatial analysis for everyone. *Remote Sens. Environ.* **202**, 18–27 (2017).
+31. N. Gorelick, M. Hancher, M. Dixon, S. Ilyushchenko, D. Thau, R. Moore, Google earth engine: Planetary-scale geospatial analysis for everyone. *Remote Sens. Environ.* **202**, 18–27 (2017). https://doi.org/10.1016/j.rse.2017.06.031
 
 32. United States Department of Transportation, *The National Pipeline Mapping System* (United States Department of Transportation, 2004).
 
-33. N. P. Robinson, M. O. Jones, A. Moreno, T. A. Erickson, D. E. Naugle, B. W. Allred, Rangeland productivity partitioned to subpixel plant functional types. *Remote Sens.* **11**, 1427 (2019).
+33. N. P. Robinson, M. O. Jones, A. Moreno, T. A. Erickson, D. E. Naugle, B. W. Allred, Rangeland productivity partitioned to subpixel plant functional types. *Remote Sens.* **11**, 1427 (2019). https://doi.org/10.3390/rs11121427
 
-34. B. W. Allred, B. T. Bestelmeyer, C. S. Boyd, C. Brown, K. W. Davies, M. C. Duniway, L. M. Ellsworth, T. A. Erickson, S. D. Fuhlendorf, T. V. Griffiths, V. Jansen, M. O. Jones, J. Karl, A. Knight, J. D. Maestas, J. J. Maynard, S. E. McCord, D. E. Naugle, H. D. Starns, D. Twidwell, D. R. Uden, Improving Landsat predictions of rangeland fractional cover with multitask learning and uncertainty. *Methods Ecol. Evol.* **12**, 841–849 (2021).
+34. B. W. Allred, B. T. Bestelmeyer, C. S. Boyd, C. Brown, K. W. Davies, M. C. Duniway, L. M. Ellsworth, T. A. Erickson, S. D. Fuhlendorf, T. V. Griffiths, V. Jansen, M. O. Jones, J. Karl, A. Knight, J. D. Maestas, J. J. Maynard, S. E. McCord, D. E. Naugle, H. D. Starns, D. Twidwell, D. R. Uden, Improving Landsat predictions of rangeland fractional cover with multitask learning and uncertainty. *Methods Ecol. Evol.* **12**, 841–849 (2021). https://doi.org/10.1111/2041-210x.13564
 
 35. M. Thornton, R. Shrestha, Y. Wei, P. Thornton, S. Kao, B. E. Wilson, *Daymet: Daily Surface Weather Data on a 1-km Grid for North America, Version 4* (ORNL DAAC, 2022).
 

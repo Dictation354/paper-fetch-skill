@@ -85,109 +85,108 @@ Figs. S1 to S11
 
 Tables S1 and S2
 
-References ([*32*](https://www.science.org/doi/10.1126/science.ade0347#core-collateral-R32)–[*50*](https://www.science.org/doi/10.1126/science.ade0347#core-collateral-R50))
+References ([*32*](https://www.science.org/doi/10.1126/science.ade0347#R32)–[*50*](https://www.science.org/doi/10.1126/science.ade0347#R50))
 
-- [Download](https://www.science.org/doi/suppl/10.1126/science.ade0347/suppl_file/science.ade0347_sm.pdf)
-- 1.93 MB
+[Download, PDF (1.93 MB)](https://www.science.org/doi/suppl/10.1126/science.ade0347/suppl_file/science.ade0347_sm.pdf)
 
 ## References (50 total, showing 50)
 
 1. R. L. Christiansen, J. B. Lowenstern, R. B. Smith, H. Heasler, L. A. Morgan, M. Nathenson, L. G. Mastin, L. J. P. Muffler, E. Robinson *Preliminary Assessment of Volcanic and Hydrothermal Hazards in Yellowstone National Park and Vicinity* (US Geological Survey, 2007).
 
-2. C. J. Wilson, G. F. Cooper, K. J. Chamberlain, S. J. Barker, M. L. Myers, F. Illsley-Kemp, J. Farrell, No single model for supersized eruptions and their magma bodies. *Nat. Rev. Earth Environ.* **2**, 610–627 (2021).
+2. C. J. Wilson, G. F. Cooper, K. J. Chamberlain, S. J. Barker, M. L. Myers, F. Illsley-Kemp, J. Farrell, No single model for supersized eruptions and their magma bodies. *Nat. Rev. Earth Environ.* **2**, 610–627 (2021). https://doi.org/10.1038/s43017-021-00191-7
 
-3. S. Self, The effects and consequences of very large explosive volcanic eruptions. *Philos. Trans. A Math. Phys. Eng. Sci.* **364**, 2073–2097 (2006).
+3. S. Self, The effects and consequences of very large explosive volcanic eruptions. *Philos. Trans. A Math. Phys. Eng. Sci.* **364**, 2073–2097 (2006). https://doi.org/10.1098/rsta.2006.1814
 
-4. M. T. Jones, R. S. J. Sparks, P. J. Valdes, The climatic impact of supervolcanic ash blankets. *Clim. Dyn.* **29**, 553–564 (2007).
+4. M. T. Jones, R. S. J. Sparks, P. J. Valdes, The climatic impact of supervolcanic ash blankets. *Clim. Dyn.* **29**, 553–564 (2007). https://doi.org/10.1007/s00382-007-0248-7
 
-5. N. E. Matthews, J. A. Vazquez, A. T. Calvert, Age of the Lava Creek supereruption and magma chamber assembly at Yellowstone based on 40 Ar/39 Ar and U-P b dating of sanidine and zircon crystals. *Geochem. Geophys. Geosyst.* **16**, 2508–2528 (2015).
+5. N. E. Matthews, J. A. Vazquez, A. T. Calvert, Age of the Lava Creek supereruption and magma chamber assembly at Yellowstone based on 40 Ar/39 Ar and U-P b dating of sanidine and zircon crystals. *Geochem. Geophys. Geosyst.* **16**, 2508–2528 (2015). https://doi.org/10.1002/2015gc005881
 
-6. J. B. Lowenstern, S. Hurwitz, Monitoring a supervolcano in repose: Heat and volatile flux at the Yellowstone Caldera. *Elements (Quebec)* **4**, 35–40 (2008).
+6. J. B. Lowenstern, S. Hurwitz, Monitoring a supervolcano in repose: Heat and volatile flux at the Yellowstone Caldera. *Elements (Quebec)* **4**, 35–40 (2008). https://doi.org/10.2113/gselements.4.1.35
 
-7. W. L. Chang, R. B. Smith, J. Farrell, C. M. Puskas, An extraordinary episode of Yellowstone caldera uplift, 2004–2010, from GPS and InSAR observations. *Geophys. Res. Lett.* **37**, n/a (2010).
+7. W. L. Chang, R. B. Smith, J. Farrell, C. M. Puskas, An extraordinary episode of Yellowstone caldera uplift, 2004–2010, from GPS and InSAR observations. *Geophys. Res. Lett.* **37**, n/a (2010). https://doi.org/10.1029/2010gl045451
 
-8. M. E. Stelten, K. M. Cooper, J. A. Vazquez, A. T. Calvert, J. J. Glessner Mechanisms and timescales of generating eruptible rhyolitic magmas at Yellowstone caldera from zircon and sanidine geochronology and geochemistry. *J. Petrol.* **56**, 1607–1642 (2015).
+8. M. E. Stelten, K. M. Cooper, J. A. Vazquez, A. T. Calvert, J. J. Glessner Mechanisms and timescales of generating eruptible rhyolitic magmas at Yellowstone caldera from zircon and sanidine geochronology and geochemistry. *J. Petrol.* **56**, 1607–1642 (2015). https://doi.org/10.1093/petrology/egv047
 
-9. J. F. Wotzlaw, I. N. Bindeman, R. A. Stern, F. X. D’Abzac, U. Schaltegger, Rapid heterogeneous assembly of multiple magma reservoirs prior to Yellowstone supereruptions. *Sci. Rep.* **5**, 14026 (2015).
+9. J. F. Wotzlaw, I. N. Bindeman, R. A. Stern, F. X. D’Abzac, U. Schaltegger, Rapid heterogeneous assembly of multiple magma reservoirs prior to Yellowstone supereruptions. *Sci. Rep.* **5**, 14026 (2015). https://doi.org/10.1038/srep14026
 
 10. A. E. Rubin, K. M. Cooper, C. B. Till, A. J. R. Kent, F. Costa, M. Bose, D. Gravley, C. Deering, J. Cole, Rapid cooling and cold storage in a silicic magma reservoir recorded in individual crystals. *Science* **356**, 1154–1156 (2017).
 
-11. S. Husen, R. B. Smith, G. P. Waite, Evidence for gas and magmatic sources beneath the Yellowstone volcanic field from seismic tomographic imaging. *J. Volcanol. Geotherm. Res.* **131**, 397–410 (2004).
+11. S. Husen, R. B. Smith, G. P. Waite, Evidence for gas and magmatic sources beneath the Yellowstone volcanic field from seismic tomographic imaging. *J. Volcanol. Geotherm. Res.* **131**, 397–410 (2004). https://doi.org/10.1016/s0377-0273(03)00416-5
 
 12. J. C. Stachnik, K. Dueker, D. L. Schutt, H. Yuan, Imaging Yellowstone plume-lithosphere interactions from inversion of ballistic and diffusive Rayleigh wave dispersion and crustal thickness data. *Geochem. Geophys. Geosyst.* **9**, 10.1029/2008GC001992 (2008).
 
-13. J. Farrell, R. B. Smith, S. Husen, T. Diehl, Tomography from 26 years of seismicity revealing that the spatial extent of the Yellowstone crustal magma reservoir extends well beyond the Yellowstone caldera. *Geophys. Res. Lett.* **41**, 3068–3073 (2014).
+13. J. Farrell, R. B. Smith, S. Husen, T. Diehl, Tomography from 26 years of seismicity revealing that the spatial extent of the Yellowstone crustal magma reservoir extends well beyond the Yellowstone caldera. *Geophys. Res. Lett.* **41**, 3068–3073 (2014). https://doi.org/10.1002/2014gl059588
 
 14. H. H. Huang, F. C. Lin, B. Schmandt, J. Farrell, R. B. Smith, V. C. Tsai, Volcanology. The Yellowstone magmatic system from the mantle plume to the upper crust. *Science* **348**, 773–776 (2015).
 
-15. C. Jiang, B. Schmandt, J. Farrell, F. C. Lin, K. M. Ward, Seismically anisotropic magma reservoirs underlying silicic calderas. *Geology* **46**, 727–730 (2018).
+15. C. Jiang, B. Schmandt, J. Farrell, F. C. Lin, K. M. Ward, Seismically anisotropic magma reservoirs underlying silicic calderas. *Geology* **46**, 727–730 (2018). https://doi.org/10.1130/g45104.1
 
-16. R. Chu, D. V. Helmberger, D. Sun, J. M. Jackson, L. Zhu, Mushy magma beneath Yellowstone. *Geophys. Res. Lett.* **37**, n/a (2010).
+16. R. Chu, D. V. Helmberger, D. Sun, J. M. Jackson, L. Zhu, Mushy magma beneath Yellowstone. *Geophys. Res. Lett.* **37**, n/a (2010). https://doi.org/10.1029/2009gl041656
 
-17. G. Nolet, F. A. Dahlen, Wave front healing and the evolution of seismic delay times. *J. Geophys. Res.* **105** (B8), 19043–19054 (2000).
+17. G. Nolet, F. A. Dahlen, Wave front healing and the evolution of seismic delay times. *J. Geophys. Res.* **105** (B8), 19043–19054 (2000). https://doi.org/10.1029/2000jb900161
 
-18. R. Maguire, B. Schmandt, M. Chen, C. Jiang, J. Li, J. Wilgus, Resolving continental magma reservoirs with 3D surface wave tomography. *Geochem. Geophys. Geosyst.* **23**, (2022).
+18. R. Maguire, B. Schmandt, M. Chen, C. Jiang, J. Li, J. Wilgus, Resolving continental magma reservoirs with 3D surface wave tomography. *Geochem. Geophys. Geosyst.* **23**, (2022). https://doi.org/10.1029/2022gc010446
 
 19. C. Tape, Q. Liu, A. Maggi, J. Tromp, Adjoint tomography of the southern California crust. *Science* **325**, 988–992 (2009).
 
-20. M. Chen, H. Huang, H. Yao, R. van der Hilst, F. Niu, Low wave speed zones in the crust beneath SE Tibet revealed by ambient noise adjoint tomography. *Geophys. Res. Lett.* **41**, 334–340 (2014).
+20. M. Chen, H. Huang, H. Yao, R. van der Hilst, F. Niu, Low wave speed zones in the crust beneath SE Tibet revealed by ambient noise adjoint tomography. *Geophys. Res. Lett.* **41**, 334–340 (2014). https://doi.org/10.1002/2013gl058476
 
-21. A. F. Flinders, D. R. Shelly, P. B. Dawson, D. P. Hill, B. Tripoli, Y. Shen, Seismic evidence for significant melt beneath the Long Valley Caldera, California, USA. *Geology* **46**, 799–802 (2018).
+21. A. F. Flinders, D. R. Shelly, P. B. Dawson, D. P. Hill, B. Tripoli, Y. Shen, Seismic evidence for significant melt beneath the Long Valley Caldera, California, USA. *Geology* **46**, 799–802 (2018). https://doi.org/10.1130/g45094.1
 
 22. Materials and methods are available as supplementary materials.
 
-23. H. I. Shamloo, C. B. Till, Decadal transition from quiescence to supereruption: Petrologic investigation of the Lava Creek Tuff, Yellowstone Caldera, WY. *Contrib. Mineral. Petrol.* **174**, 32 (2019).
+23. H. I. Shamloo, C. B. Till, Decadal transition from quiescence to supereruption: Petrologic investigation of the Lava Creek Tuff, Yellowstone Caldera, WY. *Contrib. Mineral. Petrol.* **174**, 32 (2019). https://doi.org/10.1007/s00410-019-1570-x
 
-24. K. S. Befus, J. E. Gardner, Magma storage and evolution of the most recent effusive and explosive eruptions from Yellowstone Caldera. *Contrib. Mineral. Petrol.* **171**, 30 (2016).
+24. K. S. Befus, J. E. Gardner, Magma storage and evolution of the most recent effusive and explosive eruptions from Yellowstone Caldera. *Contrib. Mineral. Petrol.* **171**, 30 (2016). https://doi.org/10.1007/s00410-016-1244-x
 
-25. J. G. Berryman, Long-wavelength propagation in composite elastic media II. Ellipsoidal inclusions. *J. Acoust. Soc. Am.* **68**, 1820–1831 (1980).
+25. J. G. Berryman, Long-wavelength propagation in composite elastic media II. Ellipsoidal inclusions. *J. Acoust. Soc. Am.* **68**, 1820–1831 (1980). https://doi.org/10.1121/1.385172
 
-26. M. B. Holness, Melt–solid dihedral angles of common minerals in natural rocks. *J. Petrol.* **47**, 791–800 (2005).
+26. M. B. Holness, Melt–solid dihedral angles of common minerals in natural rocks. *J. Petrol.* **47**, 791–800 (2005). https://doi.org/10.1093/petrology/egi094
 
-27. Y. Takei, Effect of pore geometry on VP/VS: From equilibrium geometry to crack. *J. Geophys. Res. Solid Earth* **107**, ECV-6 (2002).
+27. Y. Takei, Effect of pore geometry on VP/VS: From equilibrium geometry to crack. *J. Geophys. Res. Solid Earth* **107**, ECV-6 (2002). https://doi.org/10.1029/2001jb000522
 
-28. K. V. Cashman, G. Giordano, Calderas and magma reservoirs. *J. Volcanol. Geotherm. Res.* **288**, 28–45 (2014).
+28. K. V. Cashman, G. Giordano, Calderas and magma reservoirs. *J. Volcanol. Geotherm. Res.* **288**, 28–45 (2014). https://doi.org/10.1016/j.jvolgeores.2014.09.007
 
-29. L. Caricchi, L. Burlini, P. Ulmer, Propagation of P and S-waves in magmas with different crystal contents: Insights into the crystallinity of magmatic reservoirs. *J. Volcanol. Geotherm. Res.* **178**, 740–750 (2008).
+29. L. Caricchi, L. Burlini, P. Ulmer, Propagation of P and S-waves in magmas with different crystal contents: Insights into the crystallinity of magmatic reservoirs. *J. Volcanol. Geotherm. Res.* **178**, 740–750 (2008). https://doi.org/10.1016/j.jvolgeores.2008.09.006
 
-30. B. Liu, C. T. Lee, Fast melt expulsion from crystal-rich mushes via induced anisotropic permeability. *Earth Planet. Sci. Lett.* **571**, 117113 (2021).
+30. B. Liu, C. T. Lee, Fast melt expulsion from crystal-rich mushes via induced anisotropic permeability. *Earth Planet. Sci. Lett.* **571**, 117113 (2021). https://doi.org/10.1016/j.epsl.2021.117113
 
-31. G. W. Bergantz, J. M. Schleicher, A. Burgisser, On the kinematics and dynamics of crystal-rich systems. *J. Geophys. Res. Solid Earth* **122**, 6131–6159 (2017).
+31. G. W. Bergantz, J. M. Schleicher, A. Burgisser, On the kinematics and dynamics of crystal-rich systems. *J. Geophys. Res. Solid Earth* **122**, 6131–6159 (2017). https://doi.org/10.1002/2017jb014218
 
-32. M. Beyreuther, R. Barsch, L. Krischer, T. Megies, Y. Behr, J. Wassermann, ObsPy: A Python toolbox for seismology. *Seismol. Res. Lett.* **81**, 530–533 (2010).
+32. M. Beyreuther, R. Barsch, L. Krischer, T. Megies, Y. Behr, J. Wassermann, ObsPy: A Python toolbox for seismology. *Seismol. Res. Lett.* **81**, 530–533 (2010). https://doi.org/10.1785/gssrl.81.3.530
 
-33. K. J. Seats, J. F. Lawrence, The seismic structure beneath the Yellowstone Volcano Field from ambient seismic noise. *Geophys. Res. Lett.* **41**, 8277–8282 (2014).
+33. K. J. Seats, J. F. Lawrence, The seismic structure beneath the Yellowstone Volcano Field from ambient seismic noise. *Geophys. Res. Lett.* **41**, 8277–8282 (2014). https://doi.org/10.1002/2014gl061913
 
-34. G. D. Bensen, M. H. Ritzwoller, M. P. Barmin, A. L. Levshin, F. Lin, M. P. Moschetti, N. M. Shapiro, Y. Yang, Processing seismic ambient noise data to obtain reliable broad-band surface wave dispersion measurements. *Geophys. J. Int.* **169**, 1239–1260 (2007).
+34. G. D. Bensen, M. H. Ritzwoller, M. P. Barmin, A. L. Levshin, F. Lin, M. P. Moschetti, N. M. Shapiro, Y. Yang, Processing seismic ambient noise data to obtain reliable broad-band surface wave dispersion measurements. *Geophys. J. Int.* **169**, 1239–1260 (2007). https://doi.org/10.1111/j.1365-246x.2007.03374.x
 
-35. K. G. Sabra, P. Gerstoft, P. Roux, W. A. Kuperman, M. C. Fehler, Extracting time-domain Green’s function estimates from ambient seismic noise. *Geophys. Res. Lett.* **32**, L03310 (2005).
+35. K. G. Sabra, P. Gerstoft, P. Roux, W. A. Kuperman, M. C. Fehler, Extracting time-domain Green’s function estimates from ambient seismic noise. *Geophys. Res. Lett.* **32**, L03310 (2005). https://doi.org/10.1029/2004gl021862
 
 36. N. M. Shapiro, M. Campillo, L. Stehly, M. H. Ritzwoller, High-resolution surface-wave tomography from ambient seismic noise. *Science* **307**, 1615–1618 (2005).
 
-37. H. Fang, R. D. Van Der Hilst, M. V. de Hoop, K. Kothari, S. Gupta, I. Dokmanić, Parsimonious seismic tomography with Poisson Voronoi projections: Methodology and validation. *Seismol. Res. Lett.* **91**, 343–355 (2020).
+37. H. Fang, R. D. Van Der Hilst, M. V. de Hoop, K. Kothari, S. Gupta, I. Dokmanić, Parsimonious seismic tomography with Poisson Voronoi projections: Methodology and validation. *Seismol. Res. Lett.* **91**, 343–355 (2020). https://doi.org/10.1785/0220190141
 
-38. M. C. White, H. Fang, N. Nakata, Y. Ben-Zion, PyKonal: A Python package for solving the eikonal equation in spherical and Cartesian coordinates using the fast marching method. *Seismol. Res. Lett.* **91**, 2378–2389 (2020).
+38. M. C. White, H. Fang, N. Nakata, Y. Ben-Zion, PyKonal: A Python package for solving the eikonal equation in spherical and Cartesian coordinates using the fast marching method. *Seismol. Res. Lett.* **91**, 2378–2389 (2020). https://doi.org/10.1785/0220190318
 
-39. B. Schmandt, F. C. Lin, K. E. Karlstrom, Distinct crustal isostasy trends east and west of the Rocky Mountain Front. *Geophys. Res. Lett.* **42**, 10–290 (2015).
+39. B. Schmandt, F. C. Lin, K. E. Karlstrom, Distinct crustal isostasy trends east and west of the Rocky Mountain Front. *Geophys. Res. Lett.* **42**, 10–290 (2015). https://doi.org/10.1002/2015gl066593
 
-40. K. Mosegaard, A. Tarantola, Monte Carlo sampling of solutions to inverse problems. *J. Geophys. Res.* **100**, 12431–12447 (1995).
+40. K. Mosegaard, A. Tarantola, Monte Carlo sampling of solutions to inverse problems. *J. Geophys. Res.* **100**, 12431–12447 (1995). https://doi.org/10.1029/94jb03097
 
-41. R. B. Herrmann, Computer programs in seismology: An evolving tool for instruction and research. *Seismol. Res. Lett.* **84**, 1081–1088 (2013).
+41. R. B. Herrmann, Computer programs in seismology: An evolving tool for instruction and research. *Seismol. Res. Lett.* **84**, 1081–1088 (2013). https://doi.org/10.1785/0220110096
 
 42. A. Fichtner, Full seismic waveform modelling and inversion. Springer Science & Business Media. (2010).
 
-43. J. Tromp, C. Tape, Q. Liu, Seismic tomography, adjoint methods, time reversal and banana-doughnut kernels. *Geophys. J. Int.* **160**, 195–216 (2005).
+43. J. Tromp, C. Tape, Q. Liu, Seismic tomography, adjoint methods, time reversal and banana-doughnut kernels. *Geophys. J. Int.* **160**, 195–216 (2005). https://doi.org/10.1111/j.1365-246x.2004.02453.x
 
 44. J. Tromp, D. Komatitsch, Q. Liu, Spectral-element and adjoint methods in seismology. *Commun. Comput. Phys.* **3**, 1–32 (2008).
 
-45. N. I. Christensen, W. D. Mooney, Seismic velocity structure and composition of the continental crust: A global view. *J. Geophys. Res.* **100** (B6), 9761–9788 (1995).
+45. N. I. Christensen, W. D. Mooney, Seismic velocity structure and composition of the continental crust: A global view. *J. Geophys. Res.* **100** (B6), 9761–9788 (1995). https://doi.org/10.1029/95jb00259
 
-46. Y. Liu, F. Niu, M. Chen, W. Yang, 3-D crustal and uppermost mantle structure beneath NE China revealed by ambient noise adjoint tomography. *Earth Planet. Sci. Lett.* **461**, 20–29 (2017).
+46. Y. Liu, F. Niu, M. Chen, W. Yang, 3-D crustal and uppermost mantle structure beneath NE China revealed by ambient noise adjoint tomography. *Earth Planet. Sci. Lett.* **461**, 20–29 (2017). https://doi.org/10.1016/j.epsl.2016.12.029
 
-47. K. Ueki, H. Iwamori, Density and seismic velocity of hydrous melts under crustal and upper mantle conditions. *Geochem. Geophys. Geosyst.* **17**, 1799–1814 (2016).
+47. K. Ueki, H. Iwamori, Density and seismic velocity of hydrous melts under crustal and upper mantle conditions. *Geochem. Geophys. Geosyst.* **17**, 1799–1814 (2016). https://doi.org/10.1002/2015gc006242
 
-48. M. Paulatto, M. Moorkamp, S. Hautmann, E. Hooft, J. V. Morgan, R. S. J. Sparks, Vertically extensive magma reservoir revealed from joint inversion and quantitative interpretation of seismic and gravity data. *J. Geophys. Res. Solid Earth* **124**, 11170–11191 (2019).
+48. M. Paulatto, M. Moorkamp, S. Hautmann, E. Hooft, J. V. Morgan, R. S. J. Sparks, Vertically extensive magma reservoir revealed from joint inversion and quantitative interpretation of seismic and gravity data. *J. Geophys. Res. Solid Earth* **124**, 11170–11191 (2019). https://doi.org/10.1029/2019jb018476
 
-49. F. Gassmann, Elastic waves through a packing of spheres. *Geophysics* **16**, 673–685 (1951).
+49. F. Gassmann, Elastic waves through a packing of spheres. *Geophysics* **16**, 673–685 (1951). https://doi.org/10.1190/1.1437718
 
 50. R. L. Christiansen, *The Quaternary and Pliocene Yellowstone Plateau Volcanic Field of Wyoming, Idaho, and Montana*, vol. 729 (US Department of the Interior, US Geological Survey, 2001).

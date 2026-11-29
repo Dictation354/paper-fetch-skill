@@ -187,7 +187,7 @@ def html_formula_latex_from_node(node: Any) -> str:
     seen: set[int] = set()
     for candidate in candidates:
         identity = id(candidate)
-        if identity in seen:
+        if identity in seen or candidate.find(["mjx-container", "math"]) is not None:
             continue
         seen.add(identity)
         latex = normalize_tex_formula_text(candidate.get_text("", strip=False))

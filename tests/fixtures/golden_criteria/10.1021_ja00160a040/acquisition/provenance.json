@@ -610,6 +610,32 @@
       },
       "official_cli_record": "tests/fixtures/golden_criteria/10.1021_ja00160a040/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes."
+    },
+    {
+      "doi": "10.1021/ja00160a040",
+      "provider": "acs",
+      "final_url": "https://pubs.acs.org/jacsat/article-pdf/112/4/1563/6587872/ja00160a040.pdf",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "application/pdf"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:56:00.077618+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.pdf",
+      "size": 458694,
+      "sha256": "c4d5de8d5beb8243a403e86e2937dc37f15abaa371244b75bebb36d04767a72a",
+      "route": "browser_pdf",
+      "pdf_validation": {
+        "pdf_pages": 3,
+        "identity": {
+          "status": "match",
+          "method": "title",
+          "confidence": "medium",
+          "expected_doi": "10.1021/ja00160a040",
+          "title_score": 100.0
+        }
+      },
+      "source_url": "https://pubs.acs.org/jacsat/article-pdf/112/4/1563/6587872/ja00160a040.pdf"
     }
   ],
   "readable_derivatives": [

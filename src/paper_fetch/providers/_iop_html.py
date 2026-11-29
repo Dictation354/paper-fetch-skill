@@ -305,47 +305,28 @@ def extract_title(html_text: str, source_url: str | None = None) -> str | None:
 
 def extract_references(html_text: str) -> list[dict[str, str | None]]:
     soup = BeautifulSoup(html_text, choose_parser())
-    references = _extract_references_from_soup(soup)
-    if not references:
-        references = _extract_references_from_metadata(
-            parse_html_metadata(html_text, "")
-        )
-    if references:
-        return references
-    return _extract_references_from_metadata(parse_html_metadata(html_text, ""))
+    return _extract_references_from_soup(soup)
 
 
 def _extract_references_from_soup(soup: BeautifulSoup) -> list[dict[str, str | None]]:
-    references = extract_numbered_references_from_soup(soup)
-    if references:
-        return references
-    containers = [
-        node
-        for node in soup.select(
-            "section[data-title*='Reference'], "
-            "section[id*='reference'], "
-            "div[id*='reference'], "
-            ".references, "
-            ".article-references"
-        )
-        if isinstance(node, Tag)
-    ]
-    parsed: list[dict[str, str | None]] = []
-    seen: set[str] = set()
-    for container in containers:
-        nodes = [
-            node
-            for node in container.select("ol > li, ul > li, .reference, .ref")
-            if isinstance(node, Tag)
-        ]
-        for index, node in enumerate(nodes, start=1):
+    for container in soup.select(
+        "section[data-title='References' i], #references-wrapper, #references, "
+        "#bibliography, .ref-list, .references, .article-references"
+    ):
+        references = extract_numbered_references_from_soup(container)
+        if references:
+            return references
+        entries = []
+        for index, node in enumerate(
+            container.select("ol > li, ul > li, .reference, .ref"), 1
+        ):
             raw = normalize_text(node.get_text(" ", strip=True))
-            if not raw or raw in seen:
-                continue
-            seen.add(raw)
-            parsed.append({"label": f"{index}.", "raw": raw, "doi": None, "year": None})
-    if parsed:
-        return parsed
+            if raw:
+                entries.append(
+                    {"label": f"{index}.", "raw": raw, "doi": None, "year": None}
+                )
+        if entries:
+            return entries
 
     # Generic HTML metadata drops empty values. Keep publisher slots here so
     # an empty citation_reference does not shift subsequent numbered callouts.

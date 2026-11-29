@@ -21,6 +21,7 @@ from ..provider_catalog import (
     host_matches_domain,
 )
 from ..publisher_identity import normalize_doi
+from ..quality.html_signals import AvailabilityOverrides, SelectorBlockingRule
 from ..utils import extend_unique, normalize_text
 from . import _aip_html, browser_workflow
 from ._definitions import PROVIDER_DEFINITIONS
@@ -160,6 +161,15 @@ PROVIDER_BUNDLE = ProviderBundle(
         availability=AvailabilityPolicy(
             name="aip",
             site_rule_overrides=AIP_SITE_RULE_OVERRIDES,
+            overrides=AvailabilityOverrides(
+                selector_blocking_rules=(
+                    SelectorBlockingRule(
+                        ".widget-ArticleFulltext .pdf-notice",
+                        "aip_pdf_only_notice",
+                        require_structure_field_false="body_paragraph_count",
+                    ),
+                )
+            ),
         ),
         dom_hooks=DomHooks(
             before_block_normalization=_aip_html.aip_before_block_normalization,

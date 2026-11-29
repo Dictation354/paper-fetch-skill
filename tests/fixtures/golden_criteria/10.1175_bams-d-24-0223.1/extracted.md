@@ -294,17 +294,17 @@ There are no new or unpublished data used in this essay.
 
 - Tallapragada, V., 2016: Overview of the NOAA/NCEP operational Hurricane Weather Research and Forecasting (HWRF) modeling system. <em>Advanced Numerical Modeling and Data Assimilation Techniques for Tropical Cyclone Prediction</em>, U. C. Mohanty and G. Gopolakrishnan, Eds., Springer, 51–106.
 
-- The Wamdi Group, 1988: The WAM model—A third generation ocean wave prediction model. <em>J. Phys. Oceanogr.</em>, **18**, 1775–1810, https://doi.org/10.1175/1520-0485(1988)018<1775:TWMTGO&gt;2.0.CO;2.
+- The Wamdi Group, 1988: The WAM model—A third generation ocean wave prediction model. <em>J. Phys. Oceanogr.</em>, **18**, 1775–1810, https://doi.org/10.1175/1520-0485(1988)018<1775:TWMTGO&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(1988)018<1775:twmtgo>2.0.co;2
 
 - Tolman, H. L., 1989: The numerical model WAVEWATCH: A third generation model for the hindcasting of wind waves on tides in shelf seas. Communications on Hydraulic and Geotechnical Engineering 89-2, Delft University of Technology, 72 pp., https://library.metoffice.gov.uk/portal/Default/en-GB/RecordView/Index/176340.
 
 - Tolman, H. L., 1990: Wind wave propagation in tidal seas. Ph.D. thesis, Delft University of Technology, 195 pp.
 
-- Tolman, H. L., 1991a: Effects of tides and storm surges on North Sea wind waves. <em>J. Phys. Oceanogr.</em>, **21**, 766–781, https://doi.org/10.1175/1520-0485(1991)021<0766:EOTASS&gt;2.0.CO;2.
+- Tolman, H. L., 1991a: Effects of tides and storm surges on North Sea wind waves. <em>J. Phys. Oceanogr.</em>, **21**, 766–781, https://doi.org/10.1175/1520-0485(1991)021<0766:EOTASS&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(1991)021<0766:eotass>2.0.co;2
 
-- Tolman, H. L., 1991b: A third-generation model for wind waves on slowly varying, unsteady, and inhomogeneous depths and currents. <em>J. Phys. Oceanogr.</em>, **21**, 782–797, https://doi.org/10.1175/1520-0485(1991)021<0782:ATGMFW&gt;2.0.CO;2.
+- Tolman, H. L., 1991b: A third-generation model for wind waves on slowly varying, unsteady, and inhomogeneous depths and currents. <em>J. Phys. Oceanogr.</em>, **21**, 782–797, https://doi.org/10.1175/1520-0485(1991)021<0782:ATGMFW&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(1991)021<0782:atgmfw>2.0.co;2
 
-- Tolman, H. L., 1992: Effects of numerics on the physics in a third-generation wind-wave model. <em>J. Phys. Oceanogr.</em>, **22**, 1095–1111, https://doi.org/10.1175/1520-0485(1992)022<1095:EONOTP&gt;2.0.CO;2.
+- Tolman, H. L., 1992: Effects of numerics on the physics in a third-generation wind-wave model. <em>J. Phys. Oceanogr.</em>, **22**, 1095–1111, https://doi.org/10.1175/1520-0485(1992)022<1095:EONOTP&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(1992)022<1095:eonotp>2.0.co;2
 
 - Tolman, H. L., 1999: User manual and system documentation of WAVEWATCH III version 1.18. NOAA/NWS/NCEP/OMB Tech. Note 166, 110 pp.
 
@@ -320,7 +320,7 @@ There are no new or unpublished data used in this essay.
 
 - Tolman, H. L., and J. Cortinas, 2020b: A strategic vision for NOAA’s Physical Environmental Modeling Enterprise. NOAA Rep., 9 pp., https://doi.org/10.25923/0rac-9017.
 
-- Tolman, H. L., B. Balasubramaniyan, L. D. Burroughs, D. V. Chalikov, Y. Y. Chao, H. S. Chen, and V. M. Gerald, 2002: Development and implementation of wind-generated ocean surface wave models NCEP. <em>Wea. Forecasting</em>, **17**, 311–333, https://doi.org/10.1175/1520-0434(2002)017<0311:DAIOWG&gt;2.0.CO;2.
+- Tolman, H. L., B. Balasubramaniyan, L. D. Burroughs, D. V. Chalikov, Y. Y. Chao, H. S. Chen, and V. M. Gerald, 2002: Development and implementation of wind-generated ocean surface wave models NCEP. <em>Wea. Forecasting</em>, **17**, 311–333, https://doi.org/10.1175/1520-0434(2002)017<0311:DAIOWG&gt;2.0.CO;2. https://doi.org/10.1175/1520-0434(2002)017<0311:daiowg>2.0.co;2
 
 - Tolman, H. L., M. L. Banner, and J. M. Kaihatu, 2013: The NOPP operational wave model improvement project. <em>Ocean Modell</em>, **70**, 2–10, https://doi.org/10.1016/j.ocemod.2012.11.011.
 
@@ -328,6 +328,6 @@ There are no new or unpublished data used in this essay.
 
 - Van Delst, P., 2008: CRTM: Fortran95 coding guidelines. Joint Center for Satellite Data Assimilation Tech. Rep., 8 pp.
 
-- Weller, R., M. Donelan, M. Briscoe, and N. Huang, 1991: Riding the crest: A tale of two wave experiments. <em>Bull. Amer. Meteor. Soc.</em>, **72**, 163–183, https://doi.org/10.1175/1520-0477(1991)072<0163:RTCATO&gt;2.0.CO;2.
+- Weller, R., M. Donelan, M. Briscoe, and N. Huang, 1991: Riding the crest: A tale of two wave experiments. <em>Bull. Amer. Meteor. Soc.</em>, **72**, 163–183, https://doi.org/10.1175/1520-0477(1991)072<0163:RTCATO&gt;2.0.CO;2. https://doi.org/10.1175/1520-0477(1991)072<0163:rtcato>2.0.co;2
 
 - Yanenko, N. N., 1971: <em>The Method of Fractional Steps.</em> Springer, 160 pp.

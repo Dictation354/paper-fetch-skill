@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14900
+token_estimate: 15026
 ---
 
 # Northern Hemisphere drought risk in a warming climate
@@ -230,121 +230,139 @@ All data from CMIP6 simulations (historical, SSP1-2.6, SSP2-4.5 and SSP5-8.5) us
 
 The postprocessing of the model output data has been done with the *Climate Data Operators*<sup>[69](https://www.nature.com/articles/s41612-021-00218-2#ref-CR69)</sup> and the corresponding Python binding. Furthermore, the computation of the FAO-56 Penman-Monteith E<sub>0</sub> and of SPEI have been done with the SPEI package ([https://cran.r-project.org/web/packages/SPEI/SPEI.pdf](https://cran.r-project.org/web/packages/SPEI/SPEI.pdf); version 1.7) in R (version 4.0.2). The used tools and packages are freely available.
 
-## Supplementary Materials
+## Acknowledgements
 
-- [Supplementary Information](https://static-content.springer.com/esm/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_MOESM1_ESM.pdf)
+Funding by the AWI Strategy Fund Project - PalEX (D.F.B.) and by the Helmholtz Climate Initiative - REKLIM (M.I.) is gratefully acknowledged. A.A. is supported by NOAA MAPP. MI and GL are supported by Helmholtz Association through the joint program ‘Changing Earth - Sustaining our Future’ (PoF IV) program of the AWI.
+
+## Funding
+
+Open Access funding enabled and organized by Projekt DEAL.
+
+## Contributions
+
+All authors contributed to the study and gave final approval for publication.
+
+## Ethics declarations
+
+### Competing interests
+
+The authors declare no competing interests.
+
+## Supplementary information
+
+### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_MOESM1_ESM.pdf)
 
 ## References (69 total, showing 69)
 
-1. Chiang, F., Mazdiyasni, O. & AghaKouchak, A. Evidence of anthropogenic impacts on global drought frequency, duration, and intensity. *Nat. Commun.* **12**, 2754 (2021).
+1. Chiang, F., Mazdiyasni, O. & AghaKouchak, A. Evidence of anthropogenic impacts on global drought frequency, duration, and intensity. *Nat. Commun.* **12**, 2754 (2021). https://doi.org/10.1038/s41467-021-22314-w
 
-2. Humphrey, V. et al. Sensitivity of atmospheric CO 2 growth rate to observed changes in terrestrial water storage. *Nature* **560**, 628–631 (2018).
+2. Humphrey, V. et al. Sensitivity of atmospheric CO 2 growth rate to observed changes in terrestrial water storage. *Nature* **560**, 628–631 (2018). https://doi.org/10.1038/s41586-018-0424-4
 
-3. Lu, J., Carbone, G. J. & Grego, J. M. Uncertainty and hotspots in 21st century projections of agricultural drought from CMIP5 models. *Sci. Rep.* **9**, 4922 (2019).
+3. Lu, J., Carbone, G. J. & Grego, J. M. Uncertainty and hotspots in 21st century projections of agricultural drought from CMIP5 models. *Sci. Rep.* **9**, 4922 (2019). https://doi.org/10.1038/s41598-019-41196-z
 
-4. Vicente-Serrano, S. M., Quiring, S. M., Peña-Gallardo, M., Yuan, S. & Domínguez-Castro, F. A review of environmental droughts: Increased risk under global warming? *Earth-Sci. Rev.* **201**, 102953 (2020).
+4. Vicente-Serrano, S. M., Quiring, S. M., Peña-Gallardo, M., Yuan, S. & Domínguez-Castro, F. A review of environmental droughts: Increased risk under global warming? *Earth-Sci. Rev.* **201**, 102953 (2020). https://doi.org/10.1016/j.earscirev.2019.102953
 
-5. Challinor, A. J., Simelton, E. S., Fraser, E. D. G., Hemming, D. & Collins, M. Increased crop failure due to climate change: assessing adaptation options using models and socio-economic data for wheat in China. *Environ. Res. Lett.* **5**, 034012 (2010).
+5. Challinor, A. J., Simelton, E. S., Fraser, E. D. G., Hemming, D. & Collins, M. Increased crop failure due to climate change: assessing adaptation options using models and socio-economic data for wheat in China. *Environ. Res. Lett.* **5**, 034012 (2010). https://doi.org/10.1088/1748-9326/5/3/034012
 
-6. Loarie, S. R. et al. The velocity of climate change. *Nature* **462**, 1052–1055 (2009).
+6. Loarie, S. R. et al. The velocity of climate change. *Nature* **462**, 1052–1055 (2009). https://doi.org/10.1038/nature08649
 
 7. Dai, A., Zhao, T. & Chen, J. Climate change and drought: a precipitation and evaporation perspective. *Curr. Clim. Change Rep.* **4**, 301–312 (2018).
 
-8. Vicente‐Serrano, S. M. et al. Global characterization of hydrological and meteorological droughts under future climate change: the importance of timescales, vegetation-CO2 feedbacks and changes to distribution functions. *Int. J. Climatol.* **40**, 2557–2567 (2019).
+8. Vicente‐Serrano, S. M. et al. Global characterization of hydrological and meteorological droughts under future climate change: the importance of timescales, vegetation-CO2 feedbacks and changes to distribution functions. *Int. J. Climatol.* **40**, 2557–2567 (2019). https://doi.org/10.1002/joc.6350
 
-9. Taylor, K. E., Stouffer, R. J. & Meehl, G. A. An overview of CMIP5 and the experiment design. *Bull. Am. Meteorol. Soc.* **93**, 485–498 (2012).
+9. Taylor, K. E., Stouffer, R. J. & Meehl, G. A. An overview of CMIP5 and the experiment design. *Bull. Am. Meteorol. Soc.* **93**, 485–498 (2012). https://doi.org/10.1175/bams-d-11-00094.1
 
-10. Seager, R. et al. Climate variability and change of mediterranean-type climates. *J. Clim.* **32**, 2887–2915 (2019).
+10. Seager, R. et al. Climate variability and change of mediterranean-type climates. *J. Clim.* **32**, 2887–2915 (2019). https://doi.org/10.1175/jcli-d-18-0472.1
 
 11. Cook, B. I., Smerdon, J. E., Seager, R. & Coats, S. Global warming and 21st century drying. *Clim. Dyn.* **43**, 2607–2627 (2014).
 
-12. Cook, E. R. et al. Old World megadroughts and pluvials during the Common Era. *Sci. Adv.* **1**, e1500561 (2015).
+12. Cook, E. R. et al. Old World megadroughts and pluvials during the Common Era. *Sci. Adv.* **1**, e1500561 (2015). https://doi.org/10.1126/sciadv.1500561
 
-13. Berg, A., Sheffield, J. & Milly, P. C. D. Divergent surface and total soil moisture projections under global warming. *Geophys. Res. Lett.* **44**, 236–244 (2017).
+13. Berg, A., Sheffield, J. & Milly, P. C. D. Divergent surface and total soil moisture projections under global warming. *Geophys. Res. Lett.* **44**, 236–244 (2017). https://doi.org/10.1002/2016gl071921
 
-14. Lemordant, L., Gentine, P., Swann, A. S., Cook, B. I. & Scheff, J. Critical impact of vegetation physiology on the continental hydrologic cycle in response to increasing CO<sub>2</sub>. *Proc. Natl Acad. Sci. USA* **115**, 4093–4098 (2018).
+14. Lemordant, L., Gentine, P., Swann, A. S., Cook, B. I. & Scheff, J. Critical impact of vegetation physiology on the continental hydrologic cycle in response to increasing CO<sub>2</sub>. *Proc. Natl Acad. Sci. USA* **115**, 4093–4098 (2018). https://doi.org/10.1073/pnas.1720712115
 
-15. Mankin, J. S., Seager, R., Smerdon, J. E., Cook, B. I. & Williams, A. P. Mid-latitude freshwater availability reduced by projected vegetation responses to climate change. *Nat. Geosci.* **12**, 983–988 (2019).
+15. Mankin, J. S., Seager, R., Smerdon, J. E., Cook, B. I. & Williams, A. P. Mid-latitude freshwater availability reduced by projected vegetation responses to climate change. *Nat. Geosci.* **12**, 983–988 (2019). https://doi.org/10.1038/s41561-019-0480-x
 
-16. Eyring, V. et al. Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization. *Geosci. Model Dev.* **9**, 1937–1958 (2016).
+16. Eyring, V. et al. Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization. *Geosci. Model Dev.* **9**, 1937–1958 (2016). https://doi.org/10.5194/gmd-9-1937-2016
 
-17. Mishra, A. K. & Singh, V. P. A review of drought concepts. *J. Hydrol.* **391**, 202–216 (2010).
+17. Mishra, A. K. & Singh, V. P. A review of drought concepts. *J. Hydrol.* **391**, 202–216 (2010). https://doi.org/10.1016/j.jhydrol.2010.07.012
 
-18. Vicente-Serrano, S. M., Beguería, S. & López-Moreno, J. I. A multiscalar drought index sensitive to global warming: the standardized precipitation evapotranspiration index. *J. Clim.* **23**, 1696–1718 (2010).
+18. Vicente-Serrano, S. M., Beguería, S. & López-Moreno, J. I. A multiscalar drought index sensitive to global warming: the standardized precipitation evapotranspiration index. *J. Clim.* **23**, 1696–1718 (2010). https://doi.org/10.1175/2009jcli2909.1
 
-19. Beguería, S., Vicente‐Serrano, S. M., Reig, F. & Latorre, B. Standardized precipitation evapotranspiration index (SPEI) revisited: parameter fitting, evapotranspiration models, tools, datasets and drought monitoring. *Int. J. Climatol.* **34**, 3001–3023 (2014).
+19. Beguería, S., Vicente‐Serrano, S. M., Reig, F. & Latorre, B. Standardized precipitation evapotranspiration index (SPEI) revisited: parameter fitting, evapotranspiration models, tools, datasets and drought monitoring. *Int. J. Climatol.* **34**, 3001–3023 (2014). https://doi.org/10.1002/joc.3887
 
-20. Markonis, Y. et al. The rise of compound warm-season droughts in Europe. *Sci. Adv.* **7**, eabb9668 (2021).
+20. Markonis, Y. et al. The rise of compound warm-season droughts in Europe. *Sci. Adv.* **7**, eabb9668 (2021). https://doi.org/10.1126/sciadv.abb9668
 
-21. Stagge, J. H., Tallaksen, L. M., Gudmundsson, L., Loon, A. F. V. & Stahl, K. Candidate distributions for climatological drought indices (SPI and SPEI). *Int. J. Climatol.* **35**, 4027–4040 (2015).
+21. Stagge, J. H., Tallaksen, L. M., Gudmundsson, L., Loon, A. F. V. & Stahl, K. Candidate distributions for climatological drought indices (SPI and SPEI). *Int. J. Climatol.* **35**, 4027–4040 (2015). https://doi.org/10.1002/joc.4267
 
-22. O’Neill, B. C. et al. The scenario model intercomparison project (ScenarioMIP) for CMIP6. *Geosci. Model Dev.* **9**, 3461–3482 (2016).
+22. O’Neill, B. C. et al. The scenario model intercomparison project (ScenarioMIP) for CMIP6. *Geosci. Model Dev.* **9**, 3461–3482 (2016). https://doi.org/10.5194/gmd-9-3461-2016
 
-23. Iturbide, M. et al. An update of IPCC climate reference regions for subcontinental analysis of climate model data: definition and aggregated datasets. *Earth Syst. Sci. Data* **12**, 2959–2970 (2020).
+23. Iturbide, M. et al. An update of IPCC climate reference regions for subcontinental analysis of climate model data: definition and aggregated datasets. *Earth Syst. Sci. Data* **12**, 2959–2970 (2020). https://doi.org/10.5194/essd-12-2959-2020
 
-24. Yamada, T. J., Seang, C. N. & Hoshino, T. Influence of the long-term temperature trend on the number of new records for annual maximum daily precipitation in Japan. *Atmosphere* **11**, 371 (2020).
+24. Yamada, T. J., Seang, C. N. & Hoshino, T. Influence of the long-term temperature trend on the number of new records for annual maximum daily precipitation in Japan. *Atmosphere* **11**, 371 (2020). https://doi.org/10.3390/atmos11040371
 
-25. Feng, S. et al. Projected climate regime shift under future global warming from multi-model, multi-scenario CMIP5 simulations. *Glob. Planet. Change* **112**, 41–52 (2014).
+25. Feng, S. et al. Projected climate regime shift under future global warming from multi-model, multi-scenario CMIP5 simulations. *Glob. Planet. Change* **112**, 41–52 (2014). https://doi.org/10.1016/j.gloplacha.2013.11.002
 
-26. Fan, X., Duan, Q., Shen, C., Wu, Y. & Xing, C. Global surface air temperatures in CMIP6: historical performance and future changes. *Environ. Res. Lett.* **15**, 104056 (2020).
+26. Fan, X., Duan, Q., Shen, C., Wu, Y. & Xing, C. Global surface air temperatures in CMIP6: historical performance and future changes. *Environ. Res. Lett.* **15**, 104056 (2020). https://doi.org/10.1088/1748-9326/abb051
 
 27. Lee, J.-Y. & Wang, B. Future change of global monsoon in the CMIP5. *Clim. Dyn.* **42**, 101–119 (2014).
 
-28. Wang, B., Jin, C. & Liu, J. Understanding future change of global monsoons projected by CMIP6 models. *J. Clim.* **33**, 6471–6489 (2020).
+28. Wang, B., Jin, C. & Liu, J. Understanding future change of global monsoons projected by CMIP6 models. *J. Clim.* **33**, 6471–6489 (2020). https://doi.org/10.1175/jcli-d-19-0993.1
 
-29. Liu, X., Li, C., Zhao, T. & Han, L. Future changes of global potential evapotranspiration simulated from CMIP5 to CMIP6 models. *Atmos. Ocean. Sci. Lett.* **13**, 568–575 (2020).
+29. Liu, X., Li, C., Zhao, T. & Han, L. Future changes of global potential evapotranspiration simulated from CMIP5 to CMIP6 models. *Atmos. Ocean. Sci. Lett.* **13**, 568–575 (2020). https://doi.org/10.1080/16742834.2020.1824983
 
 30. Orlowsky, B. & Seneviratne, S. I. Global changes in extreme events: regional and seasonal dimension. *Clim. Change* **110**, 669–696 (2012).
 
-31. Orlowsky, B. & Seneviratne, S. I. Elusive drought: uncertainty in observed trends and short- and long-term CMIP5 projections. *Hydrol. Earth Syst. Sci.* **17**, 1765–1781 (2013).
+31. Orlowsky, B. & Seneviratne, S. I. Elusive drought: uncertainty in observed trends and short- and long-term CMIP5 projections. *Hydrol. Earth Syst. Sci.* **17**, 1765–1781 (2013). https://doi.org/10.5194/hess-17-1765-2013
 
 32. Mariotti, A., Pan, Y., Zeng, N. & Alessandri, A. Long-term Climate Change in the Mediterranean region in the midst of decadal variability. *Clim. Dyn.* **44**, 1437–1456 (2015).
 
-33. Cook, B. I. et al. Twenty-first century drought projections in the CMIP6 forcing scenarios. *Earths Future* **8**, e2019EF001461 (2020).
+33. Cook, B. I. et al. Twenty-first century drought projections in the CMIP6 forcing scenarios. *Earths Future* **8**, e2019EF001461 (2020). https://doi.org/10.1029/2019ef001461
 
 34. IPCC. Climate Change 2013-The Physical Science Basis: Working Group I Contribution to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change. (Cambridge University Press, 2013). https://doi.org/10.1017/CBO9781107415324.
 
-35. Zhao, T. & Dai, A. The magnitude and causes of global drought changes in the twenty-first century under a low–moderate emissions scenario. *J. Clim.* **28**, 4490–4512 (2015).
+35. Zhao, T. & Dai, A. The magnitude and causes of global drought changes in the twenty-first century under a low–moderate emissions scenario. *J. Clim.* **28**, 4490–4512 (2015). https://doi.org/10.1175/jcli-d-14-00363.1
 
-36. Tian, L., Yuan, S. & Quiring, S. M. Evaluation of six indices for monitoring agricultural drought in the south-central United States. *Agric. Meteorol.* **249**, 107–119 (2018).
+36. Tian, L., Yuan, S. & Quiring, S. M. Evaluation of six indices for monitoring agricultural drought in the south-central United States. *Agric. Meteorol.* **249**, 107–119 (2018). https://doi.org/10.1016/j.agrformet.2017.11.024
 
-37. Zhao, C. et al. Temperature increase reduces global yields of major crops in four independent estimates. *Proc. Natl Acad. Sci. USA* **114**, 9326–9331 (2017).
+37. Zhao, C. et al. Temperature increase reduces global yields of major crops in four independent estimates. *Proc. Natl Acad. Sci. USA* **114**, 9326–9331 (2017). https://doi.org/10.1073/pnas.1701762114
 
 38. Grolle, J. Historical case studies of famines and migrations in the West African Sahel and their possible relevance now and in the future. *Popul. Environ.* **37**, 181–206 (2015).
 
-39. Barnosky, A. D. et al. Approaching a state shift in Earth’s biosphere. *Nature* **486**, 52–58 (2012).
+39. Barnosky, A. D. et al. Approaching a state shift in Earth’s biosphere. *Nature* **486**, 52–58 (2012). https://doi.org/10.1038/nature11018
 
-40. Davis, M. B. & Shaw, R. G. Range shifts and adaptive responses to quaternary climate change. *Science* **292**, 673–679 (2001).
+40. Davis, M. B. & Shaw, R. G. Range shifts and adaptive responses to quaternary climate change. *Science* **292**, 673–679 (2001). https://doi.org/10.1126/science.292.5517.673
 
-41. Koven, C. D. Boreal carbon loss due to poleward shift in low-carbon ecosystems. *Nat. Geosci.* **6**, 452–456 (2013).
+41. Koven, C. D. Boreal carbon loss due to poleward shift in low-carbon ecosystems. *Nat. Geosci.* **6**, 452–456 (2013). https://doi.org/10.1038/ngeo1801
 
-42. Anderegg, W. R. L., Kane, J. M. & Anderegg, L. D. L. Consequences of widespread tree mortality triggered by drought and temperature stress. *Nat. Clim. Change* **3**, 30–36 (2013).
+42. Anderegg, W. R. L., Kane, J. M. & Anderegg, L. D. L. Consequences of widespread tree mortality triggered by drought and temperature stress. *Nat. Clim. Change* **3**, 30–36 (2013). https://doi.org/10.1038/nclimate1635
 
 43. Cook, B. I., Mankin, J. S. & Anchukaitis, K. J. Climate change and drought: from past to future. *Curr. Clim. Change Rep.* **4**, 164–179 (2018).
 
-44. Knutti, R. & Sedláček, J. Robustness and uncertainties in the new CMIP5 climate model projections. *Nat. Clim. Change* **3**, 369–373 (2013).
+44. Knutti, R. & Sedláček, J. Robustness and uncertainties in the new CMIP5 climate model projections. *Nat. Clim. Change* **3**, 369–373 (2013). https://doi.org/10.1038/nclimate1716
 
-45. Davini, P. & D’Andrea, F. From CMIP3 to CMIP6: northern hemisphere atmospheric blocking simulation in present and future climate. *J. Clim.* **33**, 10021–10038 (2020).
+45. Davini, P. & D’Andrea, F. From CMIP3 to CMIP6: northern hemisphere atmospheric blocking simulation in present and future climate. *J. Clim.* **33**, 10021–10038 (2020). https://doi.org/10.1175/jcli-d-19-0862.1
 
-46. Trugman, A. T., Medvigy, D., Mankin, J. S. & Anderegg, W. R. L. Soil moisture stress as a major driver of carbon cycle uncertainty. *Geophys. Res. Lett.* **45**, 6495–6503 (2018).
+46. Trugman, A. T., Medvigy, D., Mankin, J. S. & Anderegg, W. R. L. Soil moisture stress as a major driver of carbon cycle uncertainty. *Geophys. Res. Lett.* **45**, 6495–6503 (2018). https://doi.org/10.1029/2018gl078131
 
-47. Seneviratne, S. I. & Hauser, M. Regional climate sensitivity of climate extremes in CMIP6 versus CMIP5 multimodel ensembles. *Earths Future* **8**, e2019EF001474 (2020).
+47. Seneviratne, S. I. & Hauser, M. Regional climate sensitivity of climate extremes in CMIP6 versus CMIP5 multimodel ensembles. *Earths Future* **8**, e2019EF001474 (2020). https://doi.org/10.1029/2019ef001474
 
-48. Vicente-Serrano, S. M. et al. Performance of drought indices for ecological, agricultural, and hydrological applications. *Earth Interact.* **16**, 1–27 (2012).
+48. Vicente-Serrano, S. M. et al. Performance of drought indices for ecological, agricultural, and hydrological applications. *Earth Interact.* **16**, 1–27 (2012). https://doi.org/10.1175/2012ei000434.1
 
-49. Hayes, M., Svoboda, M., Wall, N. & Widhalm, M. The Lincoln declaration on drought indices: universal meteorological drought index recommended. *Bull. Am. Meteorol. Soc.* **92**, 485–488 (2011).
+49. Hayes, M., Svoboda, M., Wall, N. & Widhalm, M. The Lincoln declaration on drought indices: universal meteorological drought index recommended. *Bull. Am. Meteorol. Soc.* **92**, 485–488 (2011). https://doi.org/10.1175/2010bams3103.1
 
-50. López-Moreno, J. I. et al. Hydrological response to climate variability at different time scales: a study in the Ebro basin. *J. Hydrol.* **477**, 175–188 (2013).
+50. López-Moreno, J. I. et al. Hydrological response to climate variability at different time scales: a study in the Ebro basin. *J. Hydrol.* **477**, 175–188 (2013). https://doi.org/10.1016/j.jhydrol.2012.11.028
 
 51. Allen, R. G., Smith, M., Perrier, A. & Pereira, L. S. An update for the definition of reference evapotranspiration. *ICID Bull.* **43**, 1–34 (1994).
 
-52. Harris, I., Osborn, T. J., Jones, P. & Lister, D. Version 4 of the CRU TS monthly high-resolution gridded multivariate climate dataset. *Sci. Data* **7**, 109 (2020).
+52. Harris, I., Osborn, T. J., Jones, P. & Lister, D. Version 4 of the CRU TS monthly high-resolution gridded multivariate climate dataset. *Sci. Data* **7**, 109 (2020). https://doi.org/10.1038/s41597-020-0453-3
 
-53. Haile, G. G. et al. Projected impacts of climate change on drought patterns over East Africa. *Earths Future* **8**, e2020EF001502 (2020).
+53. Haile, G. G. et al. Projected impacts of climate change on drought patterns over East Africa. *Earths Future* **8**, e2020EF001502 (2020). https://doi.org/10.1029/2020ef001502
 
 54. Mudelsee, M. Statistical analysis of climate extremes. (Cambridge University Press, 2020). https://doi.org/10.1017/9781139519441.
 
-55. Brooks, M. M. & Marron, J. S. Asymptotic optimality of the least-squares cross-validation bandwidth for kernel estimates of intensity functions. *Stoch. Process. Their Appl.* **38**, 157–165 (1991).
+55. Brooks, M. M. & Marron, J. S. Asymptotic optimality of the least-squares cross-validation bandwidth for kernel estimates of intensity functions. *Stoch. Process. Their Appl.* **38**, 157–165 (1991). https://doi.org/10.1016/0304-4149(91)90076-o
 
 56. Cox, D. R. & Lewis, P. A. W. The statistical analysis of series of events. (Springer Netherlands, 1966). https://doi.org/10.1007/978-94-011-7801-3.
 

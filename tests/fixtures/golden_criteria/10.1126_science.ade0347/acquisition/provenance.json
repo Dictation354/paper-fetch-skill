@@ -36,6 +36,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.1126/science.ade0347",
+      "provider": "science",
+      "final_url": "https://www.science.org/doi/10.1126/science.ade0347",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:03:44.162142+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 461746,
+      "sha256": "34df211c07859e27ce7a5a34b26abb7dcd9a01b73440ee40c2c3436b29f0bbaf",
+      "route": "browser_html",
+      "source_url": "https://www.science.org/doi/10.1126/science.ade0347"
     }
   ]
 }

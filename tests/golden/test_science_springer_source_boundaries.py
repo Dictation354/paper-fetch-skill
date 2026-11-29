@@ -147,8 +147,18 @@ def test_springer_methods_ethics_full_source_paragraph_and_order(doi, heading):
         < markdown.index("### " + heading)
         < markdown.index("### " + following)
     )
-    assert "## Ethics declarations" not in markdown
-    assert "### Competing interests" not in markdown
+    declarations = soup.find("section", attrs={"data-title": "Ethics declarations"})
+    interests = declarations.find("h3", string="Competing interests")
+    assert interests is not None
+    assert (
+        markdown.index("### " + following)
+        < markdown.index("## Ethics declarations")
+        < markdown.index("### Competing interests")
+    )
+    competing = next(s for s in article.sections if s.heading == "Competing interests")
+    assert plain(competing.text) == plain(
+        interests.find_next("p").get_text(" ", strip=True)
+    )
     if "32108" in doi:
         assert "46 years" in section.text
         assert "Australian Bird and Bat Banding Scheme" in section.text

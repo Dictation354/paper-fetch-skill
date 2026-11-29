@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7265
+token_estimate: 7323
 ---
 
 # Intracellular thermometry uncovers spontaneous thermogenesis and associated thermal signaling
@@ -23,7 +23,7 @@ Temperature is one of the most influential physical parameters for human beings.
 
 **Box 1 Keywords in biological studies that correlate temperature and physiological events. These indices are explained by representative literature**
 
-![Figure](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs42003-021-02908-2/MediaObjects/42003_2021_2908_Figa_HTML.png)
+![Figure](acquisition/template-gaps-2026-09-16/box1-image-response.bin)
 
 ## Temperature of individuals
 
@@ -85,6 +85,24 @@ The use of intracellular thermometric technology is expected to advance research
 ### Reporting summary
 
 Further information on research design is available in the [Nature Research Reporting Summary](https://www.nature.com/articles/s42003-021-02908-2#MOESM2) linked to this article.
+
+## Acknowledgements
+
+We are grateful for financial support from PRESTO of JST and JSPS KAKENHI (17H03075 and 20H05785).
+
+## Contributions
+
+S.U. organized this work. K.O. and S.U. wrote the paper with continuous discussion.
+
+## Ethics declarations
+
+### Competing interests
+
+The authors declare no competing interests.
+
+## Supplementary information
+
+### [Reporting Summary (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs42003-021-02908-2/MediaObjects/42003_2021_2908_MOESM2_ESM.pdf)
 
 ## References (62 total, showing 62)
 

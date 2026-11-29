@@ -8,7 +8,7 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11779
+token_estimate: 11778
 ---
 
 # Figure Text Extraction in Biomedical Literature
@@ -264,11 +264,15 @@ Our results show that only 42.2% of figure texts appear in the corresponding ful
 
 We analyzed sources of errors when figure texts appeared in the full-text. Using the best system (ED+caption+associated text in Table 2) as FigTExT, our results show that 62.4% of figure texts were correctly identified. None of the figure texts not appearing in the lexicon were extracted since they were corrected with word tokens in the lexicon. Our manual analyses of the remaining 37.6% of wrongly identified figure texts revealed the following five additional causes of errors: complexity, thick stroke, contrast, font size, and font type.
 
-- <strong>4) High Image Complexity.</strong>Biomedical figures are complex. Text and image content are frequently intertwined (an example is shown in Figure 9(a)), and as a consequence, text localization frequently detects non-text regions by mistake and decreased both the recall and precision.
-- **5) Thick Stroke.** Thick strokes not only close the loops in letters such as “a” and “e”, completely or partially, but they also often touch neighboring characters, as shown in Figure 9(b). This sometimes makes it difficult even for human to correctly identify such figure texts. As a result, character recognition and text correction can produce errors even when text localization correctly detects text regions.
-- <strong>6) Low Image Contrast.</strong> Image contrast is as important as image quality for text recognition. Color text shown in Figure 9(c) usually presents visually high contrast with background. However, its gray-level difference is much lower than that of black text. This low contrast prevents FigTExT from localizing text regions and consequently from recognizing text correctly.
-- <strong>7) Small Font Size.</strong> In general, figures have limited space for incorporating figure text. Hence, authors often use a small font size when inserting text. Small font size, however, often lowers both image quality and contrast, as in Figure 9(d), serving as another error source despite enlarging it using bicubic interpolation.
-- <strong>8) Non-Standard Font Type.</strong> Typically, the off-the-shelf OCR tool that we used in this study can recognize such standard font types as Arial, Century, and Times New Roman. However, we found that authors often use non-standard font type (e.g., outlined) to emphasize their results (e.g. Figure 9(e)). Although text localization can detect these non-standard font-type character regions, the OCR tool cannot always deal with them properly.
+<strong>4) High Image Complexity.</strong>Biomedical figures are complex. Text and image content are frequently intertwined (an example is shown in Figure 9(a)), and as a consequence, text localization frequently detects non-text regions by mistake and decreased both the recall and precision.
+
+**5) Thick Stroke.** Thick strokes not only close the loops in letters such as “a” and “e”, completely or partially, but they also often touch neighboring characters, as shown in Figure 9(b). This sometimes makes it difficult even for human to correctly identify such figure texts. As a result, character recognition and text correction can produce errors even when text localization correctly detects text regions.
+
+<strong>6) Low Image Contrast.</strong> Image contrast is as important as image quality for text recognition. Color text shown in Figure 9(c) usually presents visually high contrast with background. However, its gray-level difference is much lower than that of black text. This low contrast prevents FigTExT from localizing text regions and consequently from recognizing text correctly.
+
+<strong>7) Small Font Size.</strong> In general, figures have limited space for incorporating figure text. Hence, authors often use a small font size when inserting text. Small font size, however, often lowers both image quality and contrast, as in Figure 9(d), serving as another error source despite enlarging it using bicubic interpolation.
+
+<strong>8) Non-Standard Font Type.</strong> Typically, the off-the-shelf OCR tool that we used in this study can recognize such standard font types as Arial, Century, and Times New Roman. However, we found that authors often use non-standard font type (e.g., outlined) to emphasize their results (e.g. Figure 9(e)). Although text localization can detect these non-standard font-type character regions, the OCR tool cannot always deal with them properly.
 
 ![Figure 8](body_assets/pone.0015338.g008.png)
 
@@ -338,7 +342,7 @@ We thank Feifan Liu for comments, Shashank Agarwal and Zuofeng Li for annotating
 
 3. Yu H, Lee M 2006 Accessing bioscience images from abstract sentences. Bioinformatics 22 14 547 556
 
-4. Hearst MA, Divoli A, Guturu H, Ksikes A, Nakov P et al. 2007 BioText Search Engine: beyond abstract search. Bioinformatics 23 16 2196 2197
+4. Hearst MA, Divoli A, Guturu H, Ksikes A, Nakov P, et al. 2007 BioText Search Engine: beyond abstract search. Bioinformatics 23 16 2196 2197
 
 5. Kahn CE, Thao C 2007 GoldMiner: a radiology image search engine. American Journal of Roentgenology 188 1475 1478
 

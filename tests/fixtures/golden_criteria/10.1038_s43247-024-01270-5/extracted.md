@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10938
+token_estimate: 11070
 ---
 
 # Earlier spring greening in Northern Hemisphere terrestrial biomes enhanced net ecosystem productivity in summer
@@ -165,110 +165,128 @@ The Advanced Very High-Resolution Radiometer GIMMS LAI3g is available from Dr. Z
 
 Codes used to generate main figures are available on request from the authors.
 
+## Acknowledgements
+
+The research was supported by the National Natural Science Foundation of China (Grant no. 41971031) and the National Science Fund for Distinguished Young Scholars (Grant no. 42225107).
+
+## Contributions
+
+Conceptualization: Yijia Ren, Jianxiu Qiu, and Zhenzhong Zeng. Methodology: Yijia Ren, and Jianxiu Qiu. Investigation: Yijia Ren, Jianxiu Qiu, and Tianyao Yang. Writing—original draft: Yijia Ren, Jianxiu Qiu, and Zhenzhong Zeng. All authors contributed to reviewing & editing of this manuscript.
+
+## Ethics declarations
+
+### Competing interests
+
+The authors declare no competing interests.
+
+## Supplementary information
+
+### [Supplementary information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs43247-024-01270-5/MediaObjects/43247_2024_1270_MOESM2_ESM.pdf)
+
 ## References (53 total, showing 53)
 
-1. Penuelas, J. & Filella, I. Responses to a warming world. *Science* **294**, 793–795 (2001).
+1. Penuelas, J. & Filella, I. Responses to a warming world. *Science* **294**, 793–795 (2001). https://doi.org/10.1126/science.1066860
 
 2. Gulev S. K. et al. Changing State of the Climate System. In *Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change* (eds Masson-Delmotte et al.). (Cambridge Univ. Press, 2021).
 
-3. Schwartz, M. D., Ahas, R. & Aasa, A. Onset of spring starting earlier across the Northern Hemisphere. *Glob. Change Biol*. **12**, 343–351 (2006).
+3. Schwartz, M. D., Ahas, R. & Aasa, A. Onset of spring starting earlier across the Northern Hemisphere. *Glob. Change Biol*. **12**, 343–351 (2006). https://doi.org/10.1111/j.1365-2486.2005.01097.x
 
-4. Zhang, H., Chuine, I., Regnier, P., Ciais, P. & Yuan, W. Deciphering the multiple effects of climate warming on the temporal shift of leaf unfolding. *Nat. Clim. Change.* **12**, 193–199 (2022).
+4. Zhang, H., Chuine, I., Regnier, P., Ciais, P. & Yuan, W. Deciphering the multiple effects of climate warming on the temporal shift of leaf unfolding. *Nat. Clim. Change.* **12**, 193–199 (2022). https://doi.org/10.1038/s41558-021-01261-w
 
-5. Piao, S. et al. Plant phenology and global climate change: Current progresses and challenges. *Glob. Change Biol.* **25**, 1922–1940 (2019).
+5. Piao, S. et al. Plant phenology and global climate change: Current progresses and challenges. *Glob. Change Biol.* **25**, 1922–1940 (2019). https://doi.org/10.1111/gcb.14619
 
-6. Blackport, R., Fyfe, J. C. & Screen, J. A. Decreasing subseasonal temperature variability in the northern extratropics attributed to human influence. *Nat. Geosci.* **14**, 719–723 (2021).
+6. Blackport, R., Fyfe, J. C. & Screen, J. A. Decreasing subseasonal temperature variability in the northern extratropics attributed to human influence. *Nat. Geosci.* **14**, 719–723 (2021). https://doi.org/10.1038/s41561-021-00826-w
 
-7. Forkel, M. et al. Enhanced seasonal CO<sub>2</sub> exchange caused by amplified plant productivity in northern ecosystems. *Science* **351**, 696–699 (2016).
+7. Forkel, M. et al. Enhanced seasonal CO<sub>2</sub> exchange caused by amplified plant productivity in northern ecosystems. *Science* **351**, 696–699 (2016). https://doi.org/10.1126/science.aac4971
 
-8. Graven, H. D. et al. Enhanced Seasonal Exchange of CO<sub>2</sub> by Northern Ecosystems Since 1960. *Science* **341**, 1085–1089 (2013).
+8. Graven, H. D. et al. Enhanced Seasonal Exchange of CO<sub>2</sub> by Northern Ecosystems Since 1960. *Science* **341**, 1085–1089 (2013). https://doi.org/10.1126/science.1239207
 
-9. Myneni, R. B., Keeling, C. D., Tucker, C. J., Asrar, G. & Nemani, R. R. Increased plant growth in the northern high latitudes from 1981 to 1991. *Nature* **386**, 698–702 (1997).
+9. Myneni, R. B., Keeling, C. D., Tucker, C. J., Asrar, G. & Nemani, R. R. Increased plant growth in the northern high latitudes from 1981 to 1991. *Nature* **386**, 698–702 (1997). https://doi.org/10.1038/386698a0
 
-10. Angert, A. et al. Drier summers cancel out the CO<sub>2</sub> uptake enhancement induced by warmer springs. *Proc. Natl Acad. Sci. USA* **102**, 10823–10827 (2005).
+10. Angert, A. et al. Drier summers cancel out the CO<sub>2</sub> uptake enhancement induced by warmer springs. *Proc. Natl Acad. Sci. USA* **102**, 10823–10827 (2005). https://doi.org/10.1073/pnas.0501647102
 
-11. Buermann, W., Bikash, P. R., Jung, M., Burn, D. H. & Reichstein, M. Earlier springs decrease peak summer productivity in North American boreal forests. *Environ. Res. Lett.* **8**, 24027 (2013).
+11. Buermann, W., Bikash, P. R., Jung, M., Burn, D. H. & Reichstein, M. Earlier springs decrease peak summer productivity in North American boreal forests. *Environ. Res. Lett.* **8**, 24027 (2013). https://doi.org/10.1088/1748-9326/8/2/024027
 
-12. Buermann, W. et al. Widespread seasonal compensation effects of spring warming on northern plant productivity. *Nature* **562**, 110–114 (2018).
+12. Buermann, W. et al. Widespread seasonal compensation effects of spring warming on northern plant productivity. *Nature* **562**, 110–114 (2018). https://doi.org/10.1038/s41586-018-0555-7
 
-13. Gao, S. et al. An earlier start of the thermal growing season enhances tree growth in cold humid areas but not in dry areas. *Nat. Ecol. Evol.* **6**, 397–404 (2022).
+13. Gao, S. et al. An earlier start of the thermal growing season enhances tree growth in cold humid areas but not in dry areas. *Nat. Ecol. Evol.* **6**, 397–404 (2022). https://doi.org/10.1038/s41559-022-01668-4
 
-14. Gonsamo, A., Chen, J. M. & Ooi, Y. W. Peak season plant activity shift towards spring is reflected by increasing carbon uptake by extratropical ecosystems. *Glob. Change Biol.* **24**, 2117–2128 (2018).
+14. Gonsamo, A., Chen, J. M. & Ooi, Y. W. Peak season plant activity shift towards spring is reflected by increasing carbon uptake by extratropical ecosystems. *Glob. Change Biol.* **24**, 2117–2128 (2018). https://doi.org/10.1111/gcb.14001
 
-15. Lian, X. et al. Seasonal biological carryover dominates northern vegetation growth. *Nat. Commun.* **12**, 1–10 (2021).
+15. Lian, X. et al. Seasonal biological carryover dominates northern vegetation growth. *Nat. Commun.* **12**, 1–10 (2021). https://doi.org/10.1038/s41467-021-21223-2
 
-16. Ogle, K. et al. Quantifying ecological memory in plant and ecosystem processes. *Ecol. Lett.* **18**, 221–235 (2015).
+16. Ogle, K. et al. Quantifying ecological memory in plant and ecosystem processes. *Ecol. Lett.* **18**, 221–235 (2015). https://doi.org/10.1111/ele.12399
 
-17. Lian, X. et al. Summer soil drying exacerbated by earlier spring greening of northern vegetation. *Sci. Adv.* **6**, eaax0255 (2020).
+17. Lian, X. et al. Summer soil drying exacerbated by earlier spring greening of northern vegetation. *Sci. Adv.* **6**, eaax0255 (2020). https://doi.org/10.1126/sciadv.aax0255
 
-18. Piao, S. et al. Net carbon dioxide losses of northern ecosystems in response to autumn warming. *Nature* **451**, 49–52 (2008).
+18. Piao, S. et al. Net carbon dioxide losses of northern ecosystems in response to autumn warming. *Nature* **451**, 49–52 (2008). https://doi.org/10.1038/nature06444
 
-19. Tang, R. et al. Increasing terrestrial ecosystem carbon release in response to autumn cooling and warming. *Nat. Clim. Change* **12**, 380–385 (2022).
+19. Tang, R. et al. Increasing terrestrial ecosystem carbon release in response to autumn cooling and warming. *Nat. Clim. Change* **12**, 380–385 (2022). https://doi.org/10.1038/s41558-022-01304-w
 
-20. Ingrisch, J. & Bahn, M. Towards a comparable quantification of resilience. *Trends Ecol Evol* **33**, 251–259 (2018).
+20. Ingrisch, J. & Bahn, M. Towards a comparable quantification of resilience. *Trends Ecol Evol* **33**, 251–259 (2018). https://doi.org/10.1016/j.tree.2018.01.013
 
-21. Sitch, S. et al. Recent trends and drivers of regional sources and sinks of carbon dioxide. *Biogeosciences* **12**, 653–679 (2015).
+21. Sitch, S. et al. Recent trends and drivers of regional sources and sinks of carbon dioxide. *Biogeosciences* **12**, 653–679 (2015). https://doi.org/10.5194/bg-12-653-2015
 
-22. Chevallier, F. et al. Inferring CO<sub>2</sub> sources and sinks from satellite observations: Method and application to TOVS data. *J. Geophys* **110**, D24309 (2005).
+22. Chevallier, F. et al. Inferring CO<sub>2</sub> sources and sinks from satellite observations: Method and application to TOVS data. *J. Geophys* **110**, D24309 (2005). https://doi.org/10.1029/2005jd006390
 
-23. Rodenbeck, C., Houweling, S., Gloor, M. & Heimann, M. CO<sub>2</sub> flux history 1982–2001 inferred from atmospheric data using a global inversion of atmospheric transport. *Atmos. Chem. Phys.* **3**, 1919–1964 (2003).
+23. Rodenbeck, C., Houweling, S., Gloor, M. & Heimann, M. CO<sub>2</sub> flux history 1982–2001 inferred from atmospheric data using a global inversion of atmospheric transport. *Atmos. Chem. Phys.* **3**, 1919–1964 (2003). https://doi.org/10.5194/acp-3-1919-2003
 
-24. Pastorello, G. et al. The FLUXNET2015 dataset and the ONEFlux processing pipeline for eddy covariance data. *Sci. Data* **7**, 1–27 (2020).
+24. Pastorello, G. et al. The FLUXNET2015 dataset and the ONEFlux processing pipeline for eddy covariance data. *Sci. Data* **7**, 1–27 (2020). https://doi.org/10.1038/s41597-020-0534-3
 
-25. Zhu, Z. et al. Greening of the Earth and its drivers. *Nat. Clim. Change* **6**, 791–795 (2016).
+25. Zhu, Z. et al. Greening of the Earth and its drivers. *Nat. Clim. Change* **6**, 791–795 (2016). https://doi.org/10.1038/nclimate3004
 
-26. Lundberg, S. M. et al. From local explanations to global understanding with explainable AI for trees. *Nat. Mach. Intell.* **2**, 56–67 (2020).
+26. Lundberg, S. M. et al. From local explanations to global understanding with explainable AI for trees. *Nat. Mach. Intell.* **2**, 56–67 (2020). https://doi.org/10.1038/s42256-019-0138-9
 
 27. Lundberg S. M. & Lee S. I. A Unified Approach to Interpreting Model Predictions. 31st Annual Conference on Neural Information Processing Systems (NIPS) Long Beach, CA (2017).
 
-28. Raz-Yaseef, N. et al. Vulnerability of crops and native grasses to summer drying in the US Southern Great Plains. *Agric. Ecosyst. Environ.* **213**, 209–218 (2015).
+28. Raz-Yaseef, N. et al. Vulnerability of crops and native grasses to summer drying in the US Southern Great Plains. *Agric. Ecosyst. Environ.* **213**, 209–218 (2015). https://doi.org/10.1016/j.agee.2015.07.021
 
-29. Liu, Y., Schwalm, C. R., Samuels-Crow, K. E. & Ogle, K. Ecological memory of daily carbon exchange across the globe and its importance in drylands. *Ecol. Lett.* **22**, 1806–1816 (2019).
+29. Liu, Y., Schwalm, C. R., Samuels-Crow, K. E. & Ogle, K. Ecological memory of daily carbon exchange across the globe and its importance in drylands. *Ecol. Lett.* **22**, 1806–1816 (2019). https://doi.org/10.1111/ele.13363
 
-30. Yu, Z. et al. Global gross primary productivity and water use efficiency changes under drought stress. *Environ. Res. Lett.* **12**, 014016 (2017).
+30. Yu, Z. et al. Global gross primary productivity and water use efficiency changes under drought stress. *Environ. Res. Lett.* **12**, 014016 (2017). https://doi.org/10.1088/1748-9326/aa5258
 
-31. Seddon, A. W. R., Macias-Fauria, M., Long, P. R., Benz, D. & Willis, K. J. Sensitivity of global terrestrial ecosystems to climate variability. *Nature* **531**, 229–232 (2016).
+31. Seddon, A. W. R., Macias-Fauria, M., Long, P. R., Benz, D. & Willis, K. J. Sensitivity of global terrestrial ecosystems to climate variability. *Nature* **531**, 229–232 (2016). https://doi.org/10.1038/nature16986
 
-32. Higgins, S. I., Conradi, T. & Muhoko, E. Shifts in vegetation activity of terrestrial ecosystems attributable to climate trends. *Nat. Geosci.* **16**, 147–153 (2023).
+32. Higgins, S. I., Conradi, T. & Muhoko, E. Shifts in vegetation activity of terrestrial ecosystems attributable to climate trends. *Nat. Geosci.* **16**, 147–153 (2023). https://doi.org/10.1038/s41561-022-01114-x
 
-33. Keenan, T. F. & Riley, W. J. Greening of the land surface in the world’s cold regions consistent with recent warming. *Nat. Clim. Chang.* **8**, 825–828 (2018).
+33. Keenan, T. F. & Riley, W. J. Greening of the land surface in the world’s cold regions consistent with recent warming. *Nat. Clim. Chang.* **8**, 825–828 (2018). https://doi.org/10.1038/s41558-018-0258-y
 
-34. Kannenberg, S. A., Driscoll, A. W., Szejner, P., Anderegg, W. R. L. & Ehleringer, J. R. Rapid increases in shrubland and forest intrinsic water-use efficiency during an ongoing megadrought. *Proc. Natl Acad. Sci. USA* **118**, e2118052118 (2021).
+34. Kannenberg, S. A., Driscoll, A. W., Szejner, P., Anderegg, W. R. L. & Ehleringer, J. R. Rapid increases in shrubland and forest intrinsic water-use efficiency during an ongoing megadrought. *Proc. Natl Acad. Sci. USA* **118**, e2118052118 (2021). https://doi.org/10.1073/pnas.2118052118
 
-35. Myneni, R. B. et al. A large carbon sink in the woody biomass of Northern forests. *Proc. Natl Acad. Sci. USA* **98**, 14784–14789 (2001).
+35. Myneni, R. B. et al. A large carbon sink in the woody biomass of Northern forests. *Proc. Natl Acad. Sci. USA* **98**, 14784–14789 (2001). https://doi.org/10.1073/pnas.261555198
 
-36. Bastin, J.-F. et al. The global tree restoration potential. *Science* **365**, 76–79 (2019).
+36. Bastin, J.-F. et al. The global tree restoration potential. *Science* **365**, 76–79 (2019). https://doi.org/10.1126/science.aax0848
 
-37. Keenan, T. F. et al. Net carbon uptake has increased through warming-induced changes in temperate forest phenology. *Nat. Clim. Change* **4**, 598–604 (2014).
+37. Keenan, T. F. et al. Net carbon uptake has increased through warming-induced changes in temperate forest phenology. *Nat. Clim. Change* **4**, 598–604 (2014). https://doi.org/10.1038/nclimate2253
 
-38. Liu, X. et al. European carbon uptake has not benefited from vegetation greening. *Geophys. Res. Lett.* **48**, 1641–1650 (2021).
+38. Liu, X. et al. European carbon uptake has not benefited from vegetation greening. *Geophys. Res. Lett.* **48**, 1641–1650 (2021). https://doi.org/10.1029/2021gl094870
 
-39. Loisel, J. et al. Expert assessment of future vulnerability of the global peatland carbon sink. *Nat. Clim. Chang.* **11**, 70–7 (2021).
+39. Loisel, J. et al. Expert assessment of future vulnerability of the global peatland carbon sink. *Nat. Clim. Chang.* **11**, 70–7 (2021). https://doi.org/10.1038/s41558-020-00944-0
 
-40. Miner, K. R. et al. Permafrost carbon emissions in a changing Arctic. *Nat. Rev. Earth Environ.* **3**, 55–67 (2022).
+40. Miner, K. R. et al. Permafrost carbon emissions in a changing Arctic. *Nat. Rev. Earth Environ.* **3**, 55–67 (2022). https://doi.org/10.1038/s43017-021-00230-3
 
-41. Zhu, Z. et al. Global Data Sets of Vegetation Leaf Area Index (LAI)3g and Fraction of Photosynthetically Active Radiation (FPAR)3g Derived from Global Inventory Modeling and Mapping Studies (GIMMS) Normalized Difference Vegetation Index (NDVI3g) for the Period 1981 to 2011. *Remote Sens.* **5**, 927–948 (2013).
+41. Zhu, Z. et al. Global Data Sets of Vegetation Leaf Area Index (LAI)3g and Fraction of Photosynthetically Active Radiation (FPAR)3g Derived from Global Inventory Modeling and Mapping Studies (GIMMS) Normalized Difference Vegetation Index (NDVI3g) for the Period 1981 to 2011. *Remote Sens.* **5**, 927–948 (2013). https://doi.org/10.3390/rs5020927
 
-42. Kimball, J. S., McDonald, K. C., Running, S. W. & Frolking, S. E. Satellite radar remote sensing of seasonal growing seasons for boreal and subalpine evergreen forests. *Remote Sens. Environ.* **90**, 243–258 (2004).
+42. Kimball, J. S., McDonald, K. C., Running, S. W. & Frolking, S. E. Satellite radar remote sensing of seasonal growing seasons for boreal and subalpine evergreen forests. *Remote Sens. Environ.* **90**, 243–258 (2004). https://doi.org/10.1016/j.rse.2004.01.002
 
-43. Kim, Y., Kimball, J. S., Zhang, K. & McDonald, K. C. Satellite detection of increasing Northern Hemisphere non-frozen seasons from 1979 to 2008: Implications for regional vegetation growth. *Remote Sens. Environ* **121**, 472–487 (2012).
+43. Kim, Y., Kimball, J. S., Zhang, K. & McDonald, K. C. Satellite detection of increasing Northern Hemisphere non-frozen seasons from 1979 to 2008: Implications for regional vegetation growth. *Remote Sens. Environ* **121**, 472–487 (2012). https://doi.org/10.1016/j.rse.2012.02.014
 
-44. Jung, M. et al. Compensatory water effects link yearly global land CO<sub>2</sub> sink changes to temperature. *Nature* **541**, 516–520 (2017).
+44. Jung, M. et al. Compensatory water effects link yearly global land CO<sub>2</sub> sink changes to temperature. *Nature* **541**, 516–520 (2017). https://doi.org/10.1038/nature20780
 
-45. Martens, B. et al. GLEAM v3: satellite-based land evaporation and root-zone soil moisture. *Geosci. Model Dev.* **10**, 1903–1925 (2017).
+45. Martens, B. et al. GLEAM v3: satellite-based land evaporation and root-zone soil moisture. *Geosci. Model Dev.* **10**, 1903–1925 (2017). https://doi.org/10.5194/gmd-10-1903-2017
 
-46. Li, Y. et al. Divergent hydrological response to large-scale afforestation and vegetation greening in China. *Sci. Adv.* **4**, eaar4182 (2018).
+46. Li, Y. et al. Divergent hydrological response to large-scale afforestation and vegetation greening in China. *Sci. Adv.* **4**, eaar4182 (2018). https://doi.org/10.1126/sciadv.aar4182
 
-47. Gelaro, R. et al. The modern-era retrospective analysis for research and applications, Version 2 (MERRA-2). *J. Clim.* **30**, 5419–5454 (2017).
+47. Gelaro, R. et al. The modern-era retrospective analysis for research and applications, Version 2 (MERRA-2). *J. Clim.* **30**, 5419–5454 (2017). https://doi.org/10.1175/jcli-d-16-0758.1
 
-48. Harris, I., Osborn, T. J., Jones, P. & Lister, D. Version 4 of the CRU TS monthly high-resolution gridded multivariate climate dataset. *Sci. Data* **7**, 1–18 (2020).
+48. Harris, I., Osborn, T. J., Jones, P. & Lister, D. Version 4 of the CRU TS monthly high-resolution gridded multivariate climate dataset. *Sci. Data* **7**, 1–18 (2020). https://doi.org/10.1038/s41597-020-0453-3
 
-49. He, C. et al. Hydroclimate footprint of pan-Asian monsoon water isotope during the last deglaciation. *Sci. Adv.* **7**, eabe2611 (2021).
+49. He, C. et al. Hydroclimate footprint of pan-Asian monsoon water isotope during the last deglaciation. *Sci. Adv.* **7**, eabe2611 (2021). https://doi.org/10.1126/sciadv.abe2611
 
 50. Chen, T. & Guestrin, C. XGBoost: a scalable tree boosting system. In *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, San Francisco, California, USA*. 785–794 (Association for Computing Machinery, 2016).
 
-51. Liu, J. et al. Comparative analysis of two machine learning algorithms in predicting site-level net ecosystem exchange in major biomes. *Remote Sens*. **13**, 2242 (2021).
+51. Liu, J. et al. Comparative analysis of two machine learning algorithms in predicting site-level net ecosystem exchange in major biomes. *Remote Sens*. **13**, 2242 (2021). https://doi.org/10.3390/rs13122242
 
-52. Zhang, W., Wu, C., Zhong, H., Li, Y. & Wang, L. Prediction of undrained shear strength using extreme gradient boosting and random forest based on Bayesian optimization. *Geosci. Front.* **12**, 469–477 (2021).
+52. Zhang, W., Wu, C., Zhong, H., Li, Y. & Wang, L. Prediction of undrained shear strength using extreme gradient boosting and random forest based on Bayesian optimization. *Geosci. Front.* **12**, 469–477 (2021). https://doi.org/10.1016/j.gsf.2020.03.007
 
 53. Shapley, L. S. A value for n-person games. *Contributions to the Theory of Games*, (1953).

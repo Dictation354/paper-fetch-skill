@@ -144,6 +144,22 @@
         "date": "Wed, 16 Sep 2026 11:08:16 GMT",
         "content-type": "text/html;charset=UTF-8"
       }
+    },
+    {
+      "doi": "10.1126/science.abo2812",
+      "provider": "science",
+      "final_url": "https://www.science.org/doi/10.1126/science.abo2812",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:04:18.314684+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 553113,
+      "sha256": "e5f923238d5293fa906f7c872c790c7a9976364db8501ae79110a550b9a9b1aa",
+      "route": "browser_html",
+      "source_url": "https://www.science.org/doi/10.1126/science.abo2812"
     }
   ]
 }

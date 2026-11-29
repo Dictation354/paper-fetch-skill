@@ -38,7 +38,7 @@ def test_placeholder_mathml_is_checked_in_every_captured_paper():
         assert assert_mathml_formulas(nodes, markdown) == len(nodes)
         counts[fixture.provider] += len(nodes)
         papers[fixture.provider] += 1
-    assert counts == {"pnas": 325, "science": 44}
+    assert counts == {"pnas": 338, "science": 55}
     assert papers == {"pnas": 7, "science": 6}
 
 
@@ -100,9 +100,15 @@ def test_real_table_checks_reject_row_loss_and_whole_table_relocation():
     without = markdown[: group.start] + markdown[group.end :]
     rows = markdown[group.start : group.end].splitlines()
     assert len(rows) >= 3
+    changed, changes = re.subn(
+        r"(?<=\d)\.\d+", ".98765", markdown[group.start : group.end], count=1
+    )
+    assert changes == 1
+    wrong_value = markdown[: group.start] + changed + markdown[group.end :]
     del rows[2]
     row_loss = markdown[: group.start] + "\n".join(rows) + markdown[group.end :]
     for damaged in [
+        wrong_value,
         row_loss,
         without,
         without + "\n\n" + markdown[group.start : group.end],
@@ -111,3 +117,57 @@ def test_real_table_checks_reject_row_loss_and_whole_table_relocation():
             assert_source_tables(
                 tables, damaged, prose_runs=prose, provider=fixture.provider
             )
+
+
+def test_oxford_argmax_requires_theta_beneath_the_operator():
+    fixture = golden_corpus_fixture_for_doi("10.1093/bioinformatics/btaa153")
+    node = next(
+        n
+        for n in source_formulas(fixture, source_soup(fixture))
+        if any(
+            [c.get_text(strip=True) for c in u.find_all(recursive=False)]
+            == ["argmax", "Θ"]
+            for u in n.select("munder")
+        )
+    )
+    markdown = build_article_from_fixture(fixture).to_ai_markdown(
+        max_tokens="full_text"
+    )
+    (expression,) = [
+        s
+        for s in re.findall(r"\$\$(.*?)\$\$", markdown, re.S)
+        if r"\underset{\Theta}" in s
+    ]
+    assert assert_mathml_formulas([node], "$$\n" + expression.strip() + "\n$$") == 1
+    for changed in (
+        expression.replace(r"\underset{\Theta}", r"\underset{\Phi}"),
+        expression.replace(r"\underset", r"\overset"),
+    ):
+        with pytest.raises(AssertionError):
+            assert_mathml_formulas([node], "$$\n" + changed.strip() + "\n$$")
+
+
+@pytest.mark.parametrize(
+    "suffix,symbol,command",
+    [
+        ("sciadv.abf8021", "∫", r"\int"),
+        ("sciadv.adl6155", "∑", r"\sum"),
+    ],
+)
+def test_deleting_source_operator_fails_formula_check(suffix, symbol, command):
+    fixture = golden_corpus_fixture_for_doi("10.1126/" + suffix)
+    nodes = [
+        n
+        for n in source_formulas(fixture, source_soup(fixture))
+        if formula_route(n) == "mathml"
+        and any(m.get_text(strip=True) == symbol for m in n.select("mo"))
+    ]
+    assert len(nodes) == 1
+    markdown = build_article_from_fixture(fixture).to_ai_markdown(
+        max_tokens="full_text"
+    )
+    assert assert_mathml_formulas(nodes, markdown) == 1
+    damaged, count = re.subn(re.escape(command) + r"(?![A-Za-z])", "", markdown)
+    assert count
+    with pytest.raises(AssertionError):
+        assert_mathml_formulas(nodes, damaged)

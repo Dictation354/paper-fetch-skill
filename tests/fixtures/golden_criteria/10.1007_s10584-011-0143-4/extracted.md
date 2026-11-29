@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9782
+token_estimate: 9869
 ---
 
 # Hydrological response to climate change in a glacierized catchment in the Himalayas
@@ -242,41 +242,45 @@ In this study a combined cryospheric hydrological model is developed that explic
 
 This study shows an extensive analysis of a glacierized catchment in the central Himalayas but the results are not representative for the entire Himalayas. To arrive at a comprehensive assessment on how climate change is affecting the hydrology of the Himalayas it is recommendable to perform this analysis in reference catchments covering the east–west and north–south gradient in climatology and glacier and hydrological dynamics.
 
+## Acknowledgements
+
+This study was financially supported by the Netherlands Organisation for Scientific Research (NWO) through a CASIMIR grant (018 003 002) and by the European Commission (Call FP7-ENV-2007-1 Grant nr. 212921) as part of the CEOP- AEGIS project ([http://www.ceop-aegis.org/](http://www.ceop-aegis.org/)) coordinated by the Université de Strasbourg.
+
 ## References (39 total, showing 39)
 
-- Aerts J, Droogers P (2004) Climate change in contrasting river basins: adaptation strategies for water, food, and environment. CABI, Cambridge
+- Aerts J, Droogers P (2004) Climate change in contrasting river basins: adaptation strategies for water, food, and environment. CABI, Cambridge https://doi.org/10.1079/9780851998350.0000
 
 - Ageta Y, Higuchi K (1984) Estimation of mass balance components of a summer-accumulation type glacier in the Nepal Himalaya. *Geografiska Annaler. Series A, Physical Geography*, 66(3), p.249. Available at: http://www.jstor.org/stable/520698?origin=crossref.
 
-- Barnett TP, Adam JC, Lettenmaier DP (2005) Potential impacts of a warming climate on water availability in snow-dominated regions. Nature 438(17):303–309
+- Barnett TP, Adam JC, Lettenmaier DP (2005) Potential impacts of a warming climate on water availability in snow-dominated regions. Nature 438(17):303–309 https://doi.org/10.1038/nature04141
 
-- Beniston M (2003) Climatic change in mountain regions: a review of possible impacts. Climatic Change 59:5–31
+- Beniston M (2003) Climatic change in mountain regions: a review of possible impacts. Climatic Change 59:5–31 https://doi.org/10.1023/a:1024458411589
 
-- Bolch T et al (2008) Planimetric and volumetric glacier changes in the Khumbu Himal, Nepal, since 1962 using Corona, Landsat TM and ASTER data. J Glaciol 54(187):592–600
+- Bolch T et al (2008) Planimetric and volumetric glacier changes in the Khumbu Himal, Nepal, since 1962 using Corona, Landsat TM and ASTER data. J Glaciol 54(187):592–600 https://doi.org/10.3189/002214308786570782
 
 - Cruz R et al (2007) Asia. In: Parry ML et al (eds) Climate change 2007: impacts, adaptation and vulnerability. contribution of working group II to the fourth assessment report of the intergovernmental panel on climate change. Cambridge University Press, Cambridge
 
 - Doherty J (2005) PEST: model independent parameter estimation 5th ed. Watermark Numerical Computing, Brisbane
 
-- Glen JW (1955) The creep of polycrystalline ice. Proc. R. Soc. Lond. A, 228:519–538
+- Glen JW (1955) The creep of polycrystalline ice. Proc. R. Soc. Lond. A, 228:519–538 https://doi.org/10.1098/rspa.1955.0066
 
 - Hargreaves GL, Hargreaves GH, Riley JP (1985) Agricultural benefits for Senegal River Basin. *Irrigation and Drainage Engr.*, ASCE 111, pp 113–124
 
-- He Y (2003) Changing features of the climate and glaciers in China’s monsoonal temperate glacier region. J Geophys Res 108(D17):1–7
+- He Y (2003) Changing features of the climate and glaciers in China’s monsoonal temperate glacier region. J Geophys Res 108(D17):1–7 https://doi.org/10.1029/2002jd003365
 
-- Heuberger H et al (1984) Quaternary landslides and rock fusion in Central Nepal and in the Tyrolean Alps. Mt Res Dev 4:345–362
+- Heuberger H et al (1984) Quaternary landslides and rock fusion in Central Nepal and in the Tyrolean Alps. Mt Res Dev 4:345–362 https://doi.org/10.2307/3673238
 
-- Hewitt K (2007) Tributary glacier surges: an exceptional concentration at Panmah Glacier, Karakoram Himalaya. J Glaciol 53(181):181–188
+- Hewitt K (2007) Tributary glacier surges: an exceptional concentration at Panmah Glacier, Karakoram Himalaya. J Glaciol 53(181):181–188 https://doi.org/10.3189/172756507782202829
 
-- Hock R (2005) Glacier melt: a review of processes and their modelling. Progr Phys Geogr 29(3):362–391
+- Hock R (2005) Glacier melt: a review of processes and their modelling. Progr Phys Geogr 29(3):362–391 https://doi.org/10.1191/0309133305pp453ra
 
-- Immerzeel WW et al (2009) Large-scale monitoring of snow cover and runoff simulation in Himalayan river basins using remote sensing. Rem Sens Environ 113(1):40–49
+- Immerzeel WW et al (2009) Large-scale monitoring of snow cover and runoff simulation in Himalayan river basins using remote sensing. Rem Sens Environ 113(1):40–49 https://doi.org/10.1016/j.rse.2008.08.010
 
-- Iverson NR et al (2003) Effects of basal debris on glacier flow. Science (New York, NY) 301(5629):81–84
+- Iverson NR et al (2003) Effects of basal debris on glacier flow. Science (New York, NY) 301(5629):81–84 https://doi.org/10.1126/science.1083086
 
-- Karssenberg D et al (2001) The PCRaster software and course materials for teaching numerical modelling in the environmental sciences. Transactions in GIS 5(2):99–110
+- Karssenberg D et al (2001) The PCRaster software and course materials for teaching numerical modelling in the environmental sciences. Transactions in GIS 5(2):99–110 https://doi.org/10.1111/1467-9671.00070
 
-- Konz M et al (2007) Implementation of a process-based catchment model in a poorly gauged, highly glacierized Himalayan headwater. Hydrol Earth Syst Sci 11(1993):1323–1339
+- Konz M et al (2007) Implementation of a process-based catchment model in a poorly gauged, highly glacierized Himalayan headwater. Hydrol Earth Syst Sci 11(1993):1323–1339 https://doi.org/10.5194/hess-11-1323-2007
 
 - Kumar S, Dobhal DP (1997) Climatic effects and bedrock c ontrol on rapid fluctuations of Chhota Shigri glacier, northwest Himalaya, India. J Glaciol 43:467–472
 
@@ -292,7 +296,7 @@ This study shows an extensive analysis of a glacierized catchment in the central
 
 - Randall DA et al (2007) Climate models and their evaluation. In: Miller HL, Solomon S, Tignor M et al (eds) Climate change 2007: the physical science basis. contribution of working group I to the fourth assessment report of the intergovernmental panel on climate change. Cambridge University Press, Cambridge
 
-- Rees HG, Collins DN (2006) Regional differences in response of ow in glacier-fed Himalayan rivers to climatic warming. Hydrolog Process 20:2157–2169
+- Rees HG, Collins DN (2006) Regional differences in response of ow in glacier-fed Himalayan rivers to climatic warming. Hydrolog Process 20:2157–2169 https://doi.org/10.1002/hyp.6209
 
 - Sakai A, Fujita K, Kubota J (2004) Evaporation and percolation effect on melting at debris-covered Lirung Glacier, Nepal Himalayas, 1996. Bull Glacier Res 21:9–15
 
@@ -306,11 +310,11 @@ This study shows an extensive analysis of a glacierized catchment in the central
 
 - Shiraiwa T, Ueno K, Yamada T (1992) Distribution of mass input on glaciers in the Langtang Valley, Nepal Himalayas. Bull Glacier Res 10:21–30
 
-- Singh P, Bengtsson L (2004) Hydrological sensitivity of a large Himalayan basin to climate change. Hydrolog Process 18(13):2363–2385
+- Singh P, Bengtsson L (2004) Hydrological sensitivity of a large Himalayan basin to climate change. Hydrolog Process 18(13):2363–2385 https://doi.org/10.1002/hyp.1468
 
 - Smedema LK, Rycroft DW (1983) Land drainage—planning and design of agricultural drainage systems. Cornell University Press, Ithica
 
-- Uppala SM et al (2005) The ERA-40 re-analysis. Q J Roy Meteorol Soc 131(612):2961–3012
+- Uppala SM et al (2005) The ERA-40 re-analysis. Q J Roy Meteorol Soc 131(612):2961–3012 https://doi.org/10.1256/qj.04.176
 
 - Van de Wal RSW, Wild M (2001) Modelling the response of glaciers to climate change by applying volume-area scaling in combination with a high resolution GCM. Clim Dynam 18(3–4):359–366
 
@@ -320,4 +324,4 @@ This study shows an extensive analysis of a glacierized catchment in the central
 
 - Zemp M, Hoelzle M, Haeberli W (2009) Six decades of glacier mass-balance observations: a review of the worldwide monitoring network. *Annals of Glaciology*, 50(50), pp 101–111. Available at: http://openurl.ingenta.com/content/xref?genre=article&issn=0260-3055&volume=50&issue=50&spage=101
 
-- Zhang Y, Liu S, Ding Y (2006) Observed degree-day factors and their spatial variation on glaciers in western China. Ann Glaciol 43(1):301–306
+- Zhang Y, Liu S, Ding Y (2006) Observed degree-day factors and their spatial variation on glaciers in western China. Ann Glaciol 43(1):301–306 https://doi.org/10.3189/172756406781811952

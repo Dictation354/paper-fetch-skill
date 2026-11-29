@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup, Tag
 
 from ..elsevier_identifiers import extract_elsevier_pii_from_url
 from ..extraction.html._metadata import parse_html_metadata
+from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.semantics import collect_html_section_hints
 from ..extraction.html.signals import HtmlExtractionFailure
@@ -559,7 +560,7 @@ def extract_title(soup, *, page_metadata=None, metadata=None):
         None,
     )
     return normalize_text(
-        title_node.get_text(" ", strip=True)
+        render_html_inline_node(title_node, render_text_styles=True)
         if title_node
         else page_metadata.get("title") or metadata.get("title")
     )

@@ -163,6 +163,14 @@ def section_has_direct_renderable_content(
     return False
 
 
+def _heading_level(heading: Tag | None, level: int, preserve: bool) -> int:
+    if heading is not None and (
+        preserve or heading.has_attr("data-paper-fetch-heading-level")
+    ):
+        return int(heading.name[1])
+    return level
+
+
 def render_section_markdown(
     section: Any,
     lines: list[str],
@@ -189,11 +197,7 @@ def render_section_markdown(
         return
     if heading:
         source_heading = section.find(HEADING_TAG_PATTERN)
-        heading_level = (
-            int(source_heading.name[1])
-            if preserve_heading_levels and source_heading is not None
-            else level
-        )
+        heading_level = _heading_level(source_heading, level, preserve_heading_levels)
         lines.extend([f"{'#' * max(2, min(heading_level, 6))} {heading}", ""])
     lines.extend(rendered_content)
 
@@ -312,7 +316,7 @@ def render_container_markdown(
             ) == normalize_section_title(skip_first_heading):
                 continue
             if heading_text:
-                heading_level = int(child.name[1]) if preserve_heading_levels else level
+                heading_level = _heading_level(child, level, preserve_heading_levels)
                 lines.extend(
                     [f"{'#' * max(2, min(heading_level, 6))} {heading_text}", ""]
                 )

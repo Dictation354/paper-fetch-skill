@@ -639,7 +639,7 @@ $$
 
 - Castellana, D., S. Baars, F. W. Wubs, and H. A. Dijkstra, 2019: Transition probabilities of noise-induced transitions of the Atlantic Ocean circulation. <em>Sci. Rep.</em>, **9**, 20284, https://doi.org/10.1038/s41598-019-56435-6.
 
-- Cessi, P., 1994: A simple box model of stochastically forced thermohaline flow. <em>J. Phys. Oceanogr.</em>, **24**, 1911–1920, https://doi.org/10.1175/1520-0485(1994)024<1911:ASBMOS&gt;2.0.CO;2.
+- Cessi, P., 1994: A simple box model of stochastically forced thermohaline flow. <em>J. Phys. Oceanogr.</em>, **24**, 1911–1920, https://doi.org/10.1175/1520-0485(1994)024<1911:ASBMOS&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(1994)024<1911:asbmos>2.0.co;2
 
 - Cimatoribus, A. A., S. S. Drijfhout, and H. A. Dijkstra, 2014: Meridional overturning circulation: Stability and ocean feedbacks in a box model. <em>Climate Dyn.</em>, **42**, 311–328, https://doi.org/10.1007/s00382-012-1576-9.
 
@@ -717,7 +717,7 @@ $$
 
 - Taylor, J. R., 2005: *Classical Mechanics*. Vol. 1. Springer, 808 pp.
 
-- Timmermann, A., and G. Lohmann, 2000: Noise-induced transitions in a simplified model of the thermohaline circulation. <em>J. Phys. Oceanogr.</em>, **30**, 1891–1900, https://doi.org/10.1175/1520-0485(2000)030<1891:NITIAS&gt;2.0.CO;2.
+- Timmermann, A., and G. Lohmann, 2000: Noise-induced transitions in a simplified model of the thermohaline circulation. <em>J. Phys. Oceanogr.</em>, **30**, 1891–1900, https://doi.org/10.1175/1520-0485(2000)030<1891:NITIAS&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(2000)030<1891:nitias>2.0.co;2
 
 - van Westen, R. M., and H. A. Dijkstra, 2023: Asymmetry of AMOC hysteresis in a state-of-the-art global climate model. <em>Geophys. Res. Lett.</em>, **50**, e2023GL106088, https://doi.org/10.1029/2023GL106088.
 

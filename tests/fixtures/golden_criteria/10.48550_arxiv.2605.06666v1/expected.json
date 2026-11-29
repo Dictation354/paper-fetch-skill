@@ -22,8 +22,8 @@
     "sample_id": "10.48550_arxiv.2605.06666v1",
     "provider": "arxiv",
     "doi": "10.48550/arxiv.2605.06666v1",
-    "original": "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06666v1/original.html",
-    "sha256": "71cb8839a9927a7cdcc3401837ffeb3e3f06ffa2d1a481b238efc3cf3259b79b",
+    "original": "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06666v1/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "6ffd78f360e2c913a7c052d44c763f13eb6ebf1f042816c2fc6bc43b75d94651",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,13 +82,15 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "Author contact layout tables are excluded from scientific data cells; names are covered by the complete author list.",
-      "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
-      "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
+      "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence."
     ],
     "author_source": "article .ltx_personname",
     "provenance": "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06666v1/acquisition/provenance.json",
-    "captured_image_files": [],
+    "captured_image_files": [
+      "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06666v1/acquisition/asset-evidence-2026-09-18/304e08a60c7619a117.svg",
+      "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06666v1/acquisition/asset-evidence-2026-09-18/c5298cae817829fb50.svg",
+      "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06666v1/acquisition/asset-evidence-2026-09-18/375d0c8eb3f6832ba6.svg"
+    ],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
     ],
@@ -104,6 +106,11 @@
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.48550_arxiv.2605.06666v1/original.html",
       "sha256": "71cb8839a9927a7cdcc3401837ffeb3e3f06ffa2d1a481b238efc3cf3259b79b",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "6ffd78f360e2c913a7c052d44c763f13eb6ebf1f042816c2fc6bc43b75d94651",
       "tables": [],
       "mathml": []
     }

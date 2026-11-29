@@ -467,6 +467,22 @@
         "first_page_excerpt": "Title: Optimal representation of spring phenology on photosynthetic productivity \nacross the Northern Hemisphere forests \nRunning Head: Optimal phenology representation for GPP evaluation \n \nAuthors: Jing Fang1,2, Herman H. Shugart3, Leibin Wang4, James A. Lutz5, Xiaodong \nYan6, and Feng Liu1,2* \n1. CAS Key Laboratory of Aquatic Botany and Watershed Ecology, Wuhan \nBotanical Garden, Chinese Academy of Sciences, Wuhan 430074, China \n2. Center of Plant Ecology, Core Botanical Gardens, Chinese Academy of Sciences, \nWuhan 430074, China \n3. Department of Environmental Sciences, University of Virgin",
         "valid": true
       }
+    },
+    {
+      "doi": "10.1016/j.agrformet.2024.109975",
+      "provider": "elsevier",
+      "final_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.agrformet.2024.109975?view=FULL",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/xml;charset=UTF-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:48:59.533605+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.xml",
+      "size": 384604,
+      "sha256": "00ff6ae6fe3a96a9bb55a66eca792b9b23129c02167673f26a6b7056f28cd249",
+      "route": "xml_api",
+      "source_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.agrformet.2024.109975?view=FULL"
     }
   ],
   "scope": "Original response entity bytes after project HTTP decompression; no browser authentication or challenge bypass. Headers omit Set-Cookie only. Main golden extraction route unchanged.",

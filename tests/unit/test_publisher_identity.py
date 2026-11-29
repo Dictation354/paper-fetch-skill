@@ -17,6 +17,18 @@ from paper_fetch.providers.base import (
 
 
 class PublisherIdentityTests(unittest.TestCase):
+    def test_ieee_doi_last_digit_is_part_of_pdf_identity(self):
+        expected = {"doi": "10.1109/PGEC.1967.264619"}
+        for observed, status in [
+            (expected["doi"], "match"),
+            ("10.1109/PGEC.1967.264618", "mismatch"),
+        ]:
+            result = publisher_identity.validate_extracted_identity(
+                expected, {}, {"doi": observed}
+            )
+            self.assertEqual(result.status, status)
+            self.assertEqual(result.method, "doi")
+
     def test_normalize_doi_handles_url_and_prefix(self) -> None:
         self.assertEqual(
             publisher_identity.normalize_doi(

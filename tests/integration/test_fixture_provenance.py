@@ -174,3 +174,34 @@ def test_deduplicated_capture_aliases_resolve_to_the_recorded_entity():
             assert hashlib.sha256(logical.read_bytes()).hexdigest() == record["sha256"]
             aliases += 1
     assert aliases > 0
+
+
+def test_primary_replay_binding_identifies_its_acquisition():
+    catalog = fixture_catalog()
+    bindings = []
+    for sample in golden_criteria_manifest()["samples"].values():
+        binding = sample.get("baseline_input") or {}
+        if "acquisition_route" not in binding:
+            continue
+        bindings.append(binding)
+        original = binding["path"]
+        assert original in sample["assets"].values()
+        assert catalog[original].origin_kind == "real_replay"
+        assert (
+            hashlib.sha256((REPO_ROOT / original).read_bytes()).hexdigest()
+            == binding["sha256"]
+        )
+        evidence = REPO_ROOT / binding["evidence"]
+        assert binding["evidence"] in sample["assets"].values()
+        records = json.loads(evidence.read_text())["records"]
+        assert any(
+            str(row.get("doi") or "").casefold() == sample["doi"].casefold()
+            and row.get("provider") == sample["publisher"]
+            and evidence.parent.parent / row["body_file"] == REPO_ROOT / original
+            and row["sha256"] == binding["sha256"]
+            and row["final_url"] == binding["source_url"]
+            and row["captured_at_utc"] == binding["captured_at_utc"]
+            and row.get("route") == binding["acquisition_route"]
+            for row in records
+        ), sample["doi"]
+    assert bindings

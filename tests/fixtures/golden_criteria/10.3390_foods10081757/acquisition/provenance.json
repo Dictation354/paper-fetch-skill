@@ -36,6 +36,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.3390/foods10081757",
+      "provider": "mdpi",
+      "final_url": "https://www.mdpi.com/2304-8158/10/8/1757",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:59:43.885785+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 536483,
+      "sha256": "e85a9e7133d8458024ff200bd4144d6bf003d037d1d8f700a6aefd0dc2590d3f",
+      "route": "browser_html",
+      "source_url": "https://www.mdpi.com/2304-8158/10/8/1757"
     }
   ]
 }

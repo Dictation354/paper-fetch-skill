@@ -178,8 +178,20 @@ def render_inline_text(
                 continue
 
             local_name = xml_local_name(child.tag)
+            if local_name in {"name", "string-name", "etal"} and index:
+                previous_author = children[index - 1]
+                if (
+                    xml_local_name(previous_author.tag) in {"name", "string-name"}
+                    and not (previous_author.tail or "").strip()
+                ):
+                    while parts and not parts[-1].strip():
+                        parts.pop()
+                    if parts:
+                        parts[-1] = parts[-1].rstrip()
+                    parts.append(", ")
             if (
-                xml_local_name(node.tag) in {"name", "person-group", "element-citation"}
+                xml_local_name(node.tag)
+                in {"string-name", "name", "person-group", "element-citation"}
                 and local_name
                 in {
                     "name",
@@ -255,7 +267,9 @@ def render_inline_text(
 
                 parts.append(code_span("".join(child.itertext())))
             elif local_name == "etal":
-                parts.append("et al.")
+                parts.append(
+                    "et al" if (child.tail or "").lstrip().startswith(".") else "et al."
+                )
             elif local_name in {"bold", "italic"}:
                 body = render_inline_text(
                     child,
@@ -312,7 +326,21 @@ def render_inline_text(
                 visit(child)
 
             if child.tail:
-                parts.append(_render_xml_tail(child, next_child))
+                tail = _render_xml_tail(child, next_child)
+                if tail.lstrip().startswith("."):
+                    if local_name == "etal":
+                        tail = tail.lstrip()
+                    elif (
+                        local_name == "person-group"
+                        and len(child)
+                        and xml_local_name(child[-1].tag) == "etal"
+                        and not (child[-1].tail or "").strip()
+                    ):
+                        # The outer citation supplies the period after its last author.
+                        while parts and not parts[-1].strip():
+                            parts.pop()
+                        tail = tail.lstrip()[1:]
+                parts.append(tail)
 
     visit(element)
     return normalize_inline_markup_text(join_xml_inline_parts(parts))

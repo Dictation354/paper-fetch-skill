@@ -6,6 +6,9 @@ import unicodedata
 
 from markdown_it import MarkdownIt
 
+_THETA_ARGMAX = re.compile(
+    r"\\underset\s*\{\s*(?:\\Theta|Θ)\s*\}\s*\{\s*\\arg\s*\\max\s*\}"
+)
 _INLINE = MarkdownIt()
 _SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱ"
 _SUB = "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ"
@@ -169,10 +172,25 @@ def assert_mathml_formulas(nodes, markdown, subtests=None):
             candidates = by_numbers[expected_numbers]
             identifiers = facts["identifiers"]
             operators = facts["operators"]
+            # A limit beneath arg max can be emitted as an underset. Bind the
+            # argument and operator before counting this source subscript.
+            theta_argmax = any(
+                [
+                    math_identifier_text(c.get_text())
+                    for c in under.find_all(recursive=False)
+                ]
+                == ["argmax", "Θ"]
+                for under in node.find_all("munder")
+            )
+
             candidates = [
                 e
                 for e, text in candidates
                 if all(identifier in text for identifier in identifiers)
+                and (
+                    not theta_argmax
+                    or _THETA_ARGMAX.search(without_latex_spacing(e).replace("{}", ""))
+                )
                 and mathml_control_words_preserved(node, e)
                 and all(
                     text.count(token) >= operators.count(token)
@@ -182,7 +200,10 @@ def assert_mathml_formulas(nodes, markdown, subtests=None):
 
             assert any(
                 all(
-                    e.count(token) + (e.count("'") if token == "^" else 0) >= count
+                    e.count(token)
+                    + (e.count("'") if token == "^" else 0)
+                    + int(token == "_" and theta_argmax)
+                    >= count
                     for token, count in minimum.items()
                 )
                 for e in candidates

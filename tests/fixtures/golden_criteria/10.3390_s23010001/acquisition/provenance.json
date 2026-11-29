@@ -128,6 +128,22 @@
       "source_url": "https://www.mdpi.com/1424-8220/23/1/1",
       "access_conditions": "Existing provider browser state and original subscribed network; no login or challenge interaction",
       "observed_reason": null
+    },
+    {
+      "doi": "10.3390/s23010001",
+      "provider": "mdpi",
+      "final_url": "https://www.mdpi.com/1424-8220/23/1/1",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:01:37.935945+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 1292999,
+      "sha256": "b240fbdb1c105377900df185b0220a6d774b9aadf20ca21a9195bdbae4fb4e16",
+      "route": "browser_html",
+      "source_url": "https://www.mdpi.com/1424-8220/23/1/1"
     }
   ],
   "removed_records": [

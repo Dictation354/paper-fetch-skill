@@ -444,7 +444,7 @@ Last, the predictors and the associated priors utilized for experiments with add
 
 - Jullum, M., A. Løland, R. B. Huseby, G. Ånonsen, and J. Lorentzen, 2020: Detecting money laundering transactions with machine learning. <em>J. Money Laundering Control</em>, **23**, 173–186, https://doi.org/10.1108/JMLC-07-2019-0055.
 
-- Kelly, D. L., J. T. Schaefer, and C. A. Doswell III, 1985: Climatology of nontornadic severe thunderstorm events in the United States. <em>Mon. Wea. Rev.</em>, **113**, 1997–2014, https://doi.org/10.1175/1520-0493(1985)113<1997:CONSTE&gt;2.0.CO;2.
+- Kelly, D. L., J. T. Schaefer, and C. A. Doswell III, 1985: Climatology of nontornadic severe thunderstorm events in the United States. <em>Mon. Wea. Rev.</em>, **113**, 1997–2014, https://doi.org/10.1175/1520-0493(1985)113<1997:CONSTE&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1985)113<1997:conste>2.0.co;2
 
 - Knight, C. A., and N. C. Knight, 2001: Hailstorms. *Severe Convective Storms*, *Meteor. Monogr.*, No. 50, Amer. Meteor. Soc., 223–254, https://link.springer.com/chapter/10.1007/978-1-935704-06-5\_6.
 
@@ -528,7 +528,7 @@ Last, the predictors and the associated priors utilized for experiments with add
 
 - Vehtari, A., J. Gabry, M. Magnusson, Y. Yao, P.-C. Bürkner, T. Paananen, and A. Gelman, 2023: Efficient LOO-CV and WAIC for Bayesian models, version 2.6.0. R package, https://mc-stan.org/loo/reference/loo-package.html.
 
-- Waldvogel, A., B. Federer, and P. Grimm, 1979: Criteria for the detection of hail cells. <em>J. Appl. Meteor.</em>, **18**, 1521–1525, https://doi.org/10.1175/1520-0450(1979)018<1521:CFTDOH&gt;2.0.CO;2.
+- Waldvogel, A., B. Federer, and P. Grimm, 1979: Criteria for the detection of hail cells. <em>J. Appl. Meteor.</em>, **18**, 1521–1525, https://doi.org/10.1175/1520-0450(1979)018<1521:CFTDOH&gt;2.0.CO;2. https://doi.org/10.1175/1520-0450(1979)018<1521:cftdoh>2.0.co;2
 
 - Warren, R. A., H. A. Ramsay, S. T. Siems, M. J. Manton, J. R. Peter, A. Protat, and A. Pillalamarri, 2020: Radar-based climatology of damaging hailstorms in Brisbane and Sydney, Australia. <em>Quart. J. Roy. Meteor. Soc.</em>, **146**, 505–530, https://doi.org/10.1002/qj.3693.
 
@@ -542,7 +542,7 @@ Last, the predictors and the associated priors utilized for experiments with add
 
 - Wilson, C. J., K. Ortega, and V. Lakshmanan, 2009: Evaluating multi-radar, multi-sensor hail diagnosis with high resolution hail reports. *25th Conf. on Interactive Information Processing Systems*, Phoeniz, AZ, Amer. Meteor. Soc., P2.9, https://ams.confex.com/ams/pdfpapers/146206.pdf.
 
-- Witt, A., M. D. Eilts, G. J. Stumpf, J. T. Johnson, E. D. W. Mitchell, and K. W. Thomas, 1998: An enhanced hail detection algorithm for the WSR-88D. <em>Wea. Forecasting</em>, **13**, 286–303, https://doi.org/10.1175/1520-0434(1998)013<0286:AEHDAF&gt;2.0.CO;2.
+- Witt, A., M. D. Eilts, G. J. Stumpf, J. T. Johnson, E. D. W. Mitchell, and K. W. Thomas, 1998: An enhanced hail detection algorithm for the WSR-88D. <em>Wea. Forecasting</em>, **13**, 286–303, https://doi.org/10.1175/1520-0434(1998)013<0286:AEHDAF&gt;2.0.CO;2. https://doi.org/10.1175/1520-0434(1998)013<0286:aehdaf>2.0.co;2
 
 - Witt, A., D. W. Burgess, A. Seimon, J. T. Allen, J. C. Snyder, and H. B. Bluestein, 2018: Rapid-scan radar observations of an Oklahoma tornadic hailstorm producing giant hail. <em>Wea. Forecasting</em>, **33**, 1263–1282, https://doi.org/10.1175/WAF-D-18-0003.1.
 

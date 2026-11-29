@@ -1,10 +1,10 @@
 {
   "counts": {
     "abstract_sections": 1,
-    "body_sections": 18,
+    "body_sections": 19,
     "figures": 0,
     "references": 130,
-    "sections": 22,
+    "sections": 23,
     "tables": 0
   },
   "expected_content_kind": "fulltext",
@@ -22,8 +22,8 @@
     "sample_id": "10.1126_science.abp8622",
     "provider": "science",
     "doi": "10.1126/science.abp8622",
-    "original": "tests/fixtures/golden_criteria/10.1126_science.abp8622/original.html",
-    "sha256": "862285fe4c02b51f10c2d4e5b79e4c4cb50d8df98f818829245d960e60035091",
+    "original": "tests/fixtures/golden_criteria/10.1126_science.abp8622/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "d3e3825c45daa94b02cd2c90f7f2d3e48fd022c45f94e71355bcd89bca87f62e",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,12 +82,11 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": ".contributors [property=\"author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.1126_science.abp8622/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
@@ -97,14 +96,18 @@
       "tex_checked": 0,
       "mathml_checked": 0,
       "empty_excluded": 0
-    },
-    "behavior_changes": "2026-10-20: source scientific back matter and real subsection boundaries retained; supplementary sections are excluded from body sufficiency; original DOM/XML remains the expectation source."
+    }
   },
   "source_objects": [
     {
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1126_science.abp8622/original.html",
       "sha256": "862285fe4c02b51f10c2d4e5b79e4c4cb50d8df98f818829245d960e60035091",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "d3e3825c45daa94b02cd2c90f7f2d3e48fd022c45f94e71355bcd89bca87f62e",
       "tables": [],
       "mathml": []
     }

@@ -670,9 +670,14 @@ def _springer_table_image_markdown(asset: Mapping[str, Any], *, label: str) -> s
     return "\n".join(lines)
 
 
-def _springer_degraded_table_placeholder(label: str, reason: str) -> str:
+def _springer_degraded_table_placeholder(
+    label: str, reason: str, caption: str, table_url: str
+) -> str:
     label_text = normalize_text(label) or "Table"
-    return f"**{label_text}** [Table body unavailable: {normalize_text(reason)}]"
+    source = " ".join(filter(None, (caption, f"[Full table]({table_url})")))
+    return (
+        f"**{label_text}** {source} [Table body unavailable: {normalize_text(reason)}]"
+    )
 
 
 def _springer_inline_table_nodes(soup: BeautifulSoup) -> list[Tag]:
@@ -935,7 +940,9 @@ class SpringerClient(ProviderClient):
             reason = f"Springer inline table supplement for {fallback_label} could not be fetched ({exc.code}: {exc.message})."
             if allow_degraded_placeholder:
                 return (
-                    _springer_degraded_table_placeholder(fallback_label, reason),
+                    _springer_degraded_table_placeholder(
+                        fallback_label, reason, fallback_caption, table_url
+                    ),
                     reason,
                     None,
                 )
@@ -987,7 +994,9 @@ class SpringerClient(ProviderClient):
                 reason = f"Springer inline table supplement for {label} did not produce Markdown content."
                 if allow_degraded_placeholder:
                     return (
-                        _springer_degraded_table_placeholder(label, reason),
+                        _springer_degraded_table_placeholder(
+                            label, reason, caption, table_url
+                        ),
                         reason,
                         None,
                     )
@@ -1025,7 +1034,9 @@ class SpringerClient(ProviderClient):
         reason = f"Springer inline table supplement for {fallback_label} did not include a table element."
         if allow_degraded_placeholder:
             return (
-                _springer_degraded_table_placeholder(fallback_label, reason),
+                _springer_degraded_table_placeholder(
+                    fallback_label, reason, fallback_caption, table_url
+                ),
                 reason,
                 None,
             )

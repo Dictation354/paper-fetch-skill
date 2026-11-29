@@ -36,6 +36,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.1126/sciadv.aax6869",
+      "provider": "science",
+      "final_url": "https://www.science.org/doi/10.1126/sciadv.aax6869",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:01:48.118179+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 424548,
+      "sha256": "f65682993b3a00a1043d69d5410e8964c5730e6c67438874ca05e3f84f87d00a",
+      "route": "browser_html",
+      "source_url": "https://www.science.org/doi/10.1126/sciadv.aax6869"
     }
   ]
 }

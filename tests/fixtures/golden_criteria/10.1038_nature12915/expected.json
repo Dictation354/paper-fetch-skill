@@ -1,10 +1,10 @@
 {
   "counts": {
     "abstract_sections": 1,
-    "body_sections": 8,
-    "figures": 0,
+    "body_sections": 12,
+    "figures": 13,
     "references": 51,
-    "sections": 10,
+    "sections": 14,
     "tables": 0
   },
   "expected_content_kind": "fulltext",
@@ -14,7 +14,7 @@
     "body": true,
     "code_availability": false,
     "data_availability": false,
-    "figures": false,
+    "figures": true,
     "references": true,
     "title": true
   },
@@ -22,8 +22,8 @@
     "sample_id": "10.1038_nature12915",
     "provider": "springer",
     "doi": "10.1038/nature12915",
-    "original": "tests/fixtures/golden_criteria/10.1038_nature12915/original.html",
-    "sha256": "234646424374f405505527604f564d5bba6a6034d4c72cd30eb6e50f7d655102",
+    "original": "tests/fixtures/golden_criteria/10.1038_nature12915/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "efe07ad8894cd0b09a1c6ade98e655dfadad30f5ad15065d0a4e79b9445d2032",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,7 +82,6 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
@@ -97,14 +96,18 @@
       "tex_checked": 0,
       "mathml_checked": 0,
       "empty_excluded": 0
-    },
-    "behavior_changes": "2026-10-20: source scientific back matter and real subsection boundaries retained; supplementary sections are excluded from body sufficiency; original DOM/XML remains the expectation source."
+    }
   },
   "source_objects": [
     {
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1038_nature12915/original.html",
       "sha256": "234646424374f405505527604f564d5bba6a6034d4c72cd30eb6e50f7d655102",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "efe07ad8894cd0b09a1c6ade98e655dfadad30f5ad15065d0a4e79b9445d2032",
       "tables": [],
       "mathml": []
     }

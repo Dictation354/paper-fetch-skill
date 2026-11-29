@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any, cast
@@ -98,7 +99,21 @@ def _merge_extracted_title(
     if not extracted_title or _title_is_doi(extracted_title, doi):
         return
     current_title = normalize_text(str(article_metadata.get("title") or ""))
-    if not current_title or _title_is_doi(current_title, doi):
+
+    def plain_title(title: str) -> str:
+        return re.sub(
+            r"</?(?:sub|sup|em|i|strong|b)>|\*", "", title, flags=re.I
+        ).casefold()
+
+    if (
+        not current_title
+        or _title_is_doi(current_title, doi)
+        or (
+            extracted_title != current_title
+            and plain_title(extracted_title) == plain_title(current_title)
+            and re.search(r"<(?:sub|sup)>", extracted_title)
+        )
+    ):
         article_metadata["title"] = extracted_title
 
 

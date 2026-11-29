@@ -162,6 +162,22 @@
       "transport": "existing paper-fetch HttpTransport; one bounded direct official asset request",
       "access_conditions": "No authentication, signature, browser or access-policy changes",
       "body_file": "acquisition/asset-evidence-2026-09-18/190504293290dede2b.jpeg"
+    },
+    {
+      "doi": "10.1063/5.0188905",
+      "provider": "aip",
+      "final_url": "https://pubs.aip.org/aip/jap/article/135/8/085105/3266915/Machine-learned-atomic-cluster-expansion",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:53:24.887648+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 1520207,
+      "sha256": "1c9b31ce41a35c15ffb3418eb86d6aa76a18cab9e6300e0b07545f0b51e386cd",
+      "route": "browser_html",
+      "source_url": "https://pubs.aip.org/aip/jap/article/135/8/085105/3266915/Machine-learned-atomic-cluster-expansion"
     }
   ]
 }

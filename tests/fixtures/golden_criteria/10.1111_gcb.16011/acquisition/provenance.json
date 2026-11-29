@@ -36,6 +36,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.1111/gcb.16011",
+      "provider": "wiley",
+      "final_url": "https://onlinelibrary.wiley.com/doi/10.1111/gcb.16011",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:01:16.314806+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 1306534,
+      "sha256": "53aaae4e3810ff79d741c11292f4c46b0410310d0bfcc5a08538d2adf26a3940",
+      "route": "browser_html",
+      "source_url": "https://onlinelibrary.wiley.com/doi/10.1111/gcb.16011"
     }
   ]
 }

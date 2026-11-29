@@ -18,6 +18,22 @@
       "transport": "existing paper-fetch provider",
       "access_conditions": "Existing environment and lawful public/subscription access; no authentication interaction",
       "original_body_file": "acquisition/provenance-repair-2026-09-17/000-http_response_entity.html"
+    },
+    {
+      "doi": "10.1038/d41586-023-01829-w",
+      "provider": "springer",
+      "final_url": "https://www.nature.com/articles/d41586-023-01829-w",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:54:33.235568+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 232071,
+      "sha256": "858ea2ce2c30519ad8f14743691c26d3e1af64ed38e760fda5f64f751eab5ab8",
+      "route": "direct_html",
+      "source_url": "https://www.nature.com/articles/d41586-023-01829-w"
     }
   ]
 }

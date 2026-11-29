@@ -1,5 +1,5 @@
 ---
-title: "First report of Plesiochelys etalloni and Tropidemys langii from the Late Jurassic of the UK and the palaeobiogeography of plesiochelyid turtles"
+title: "First report of <i>Plesiochelys etalloni</i> and <i>Tropidemys langii</i> from the Late Jurassic of the UK and the palaeobiogeography of plesiochelyid turtles"
 authors: "Anquetin, Jérémy, Chapman, Sandra D."
 journal: "Royal Society Open Science"
 doi: "10.1098/rsos.150470"
@@ -11,7 +11,7 @@ has_abstract: true
 token_estimate: 20099
 ---
 
-# First report of Plesiochelys etalloni and Tropidemys langii from the Late Jurassic of the UK and the palaeobiogeography of plesiochelyid turtles
+# First report of <i>Plesiochelys etalloni</i> and <i>Tropidemys langii</i> from the Late Jurassic of the UK and the palaeobiogeography of plesiochelyid turtles
 
 ## Abstract
 
@@ -277,7 +277,7 @@ For access to specimens in their care, we thank Loïc Costeur (NMB), Silvan Thü
 
 9. Joyce WG. 2007 Phylogenetic relationships of Mesozoic turtles. *Bull. Peabody Mus. Nat. Hist.* 48, 3–102. (doi:10.3374/0079-032X(2007)48\[3:PROMT\]2.0.CO;2)
 
-10. Sterli J. 2010 Phylogenetic relationships among extinct and extant turtles: the position of Pleurodira and the effects of the fossils on rooting crown-group turtles. *Contrib. Zool.* 79, 93–106.
+10. Sterli J. 2010 Phylogenetic relationships among extinct and extant turtles: the position of Pleurodira and the effects of the fossils on rooting crown-group turtles. *Contrib. Zool.* 79, 93–106. https://doi.org/10.1163/18759866-07903002
 
 11. Anquetin J. 2012 Reassessment of the phylogenetic interrelationships of basal turtles (Testudinata). *J. Syst. Palaeontol.* 10, 3–45. (doi:10.1080/14772019.2011.558928)
 
@@ -313,7 +313,7 @@ For access to specimens in their care, we thank Loïc Costeur (NMB), Silvan Thü
 
 27. Seeley HG. 1875 Note on *Pelobatochelys blakii* and other vertebrate fossils exhibited by the Rev. J. F. Blake in illustration of his paper on Kimmeridge Clay. *Q. J. Geol. Soc.* 31, 234–237. (doi:10.1144/GSL.JGS.1875.031.01-04.16)
 
-28. Andrews CW. 1921 On a new chelonian from the Kimmeridge Clay of Swindon. *Ann. Mag. Nat. Hist. Ser. 9* 7, 145–153.
+28. Andrews CW. 1921 On a new chelonian from the Kimmeridge Clay of Swindon. *Ann. Mag. Nat. Hist. Ser. 9* 7, 145–153. https://doi.org/10.1080/00222932108632499
 
 29. Pérez-García A. 2015 Revision of the British record of *Tropidemys* (Testudines, Plesiochelyidae) and recognition of its presence in the Late Jurassic of Portugal. *J. Iber. Geol.* 41, 11–20. (doi:10.5209/rev\_JIGE.2015.v41.n1.48651)
 
@@ -355,7 +355,7 @@ For access to specimens in their care, we thank Loïc Costeur (NMB), Silvan Thü
 
 48. Meyer CA. 1989 Der Lebens- und Ablagerungsraum der Solothurner Schildkrötenkalke. *Heft Mitteilungen Naturforschenden Ges. Kantons Soloth.* 34, 187–197.
 
-49. Joyce WG, Parham JF, Gauthier JA. 2004 Developing a protocol for the conversion of rank-based taxon names to phylogenetically defined clade names, as exemplified by turtles. *J. Paleontol.* 78, 989–1013. (doi:10.1666/0022-3360(2004)078<0989:DAPFTC&gt;2.0.CO;2)
+49. Joyce WG, Parham JF, Gauthier JA. 2004 Developing a protocol for the conversion of rank-based taxon names to phylogenetically defined clade names, as exemplified by turtles. *J. Paleontol.* 78, 989–1013. (doi:10.1666/0022-3360(2004)078<0989:DAPFTC&gt;2.0.CO;2) https://doi.org/10.1666/0022-3360(2004)078<0989:dapftc>2.0.co;2
 
 50. Delair JB. 1958 The Mesozoic reptiles of Dorset. Part one. *Proc. Dorset Nat. Hist. Archaeol. Soc.* 79, 47–72.
 
@@ -371,6 +371,6 @@ For access to specimens in their care, we thank Loïc Costeur (NMB), Silvan Thü
 
 56. Sauvage Hé. 1902 Recherches sur les vertébrés du Kimméridgien supérieur de Fumel (Lot-et-Garonne). *Mém. Société Géologique Fr. Paléontol.* 25, 1–32.
 
-57. Cuny G, Buffetaut E, Cappetta H, Martin M, Mazin J-M, Rose J-M. 1991 Nouveaux restes de vertébrés du Jurassique terminal du Boulonnais (Nord de la France). *Neues Jahrb. Für Geol. Paläontol. Abh.* 180, 323–347.
+57. Cuny G, Buffetaut E, Cappetta H, Martin M, Mazin J-M, Rose J-M. 1991 Nouveaux restes de vertébrés du Jurassique terminal du Boulonnais (Nord de la France). *Neues Jahrb. Für Geol. Paläontol. Abh.* 180, 323–347. https://doi.org/10.1127/njgpa/180/1991/323
 
 58. Joyce WG. 2015 Schildkröten (Testudines). In <strong><em>Solnhofen. Ein Fenster in die Jurazeit</em></strong> (eds Arratia G, Schultze H-P, Tischlinger H, Viohl G), pp. 415–421. München, Germany: Verlag Dr. Friedrich Pfeil.

@@ -10,9 +10,9 @@
     "code_availability": false
   },
   "counts": {
-    "sections": 24,
+    "sections": 26,
     "abstract_sections": 1,
-    "body_sections": 22,
+    "body_sections": 24,
     "figures": 0,
     "tables": 0,
     "references": 62
@@ -22,8 +22,8 @@
     "sample_id": "10.1111_gcb.16011",
     "provider": "wiley",
     "doi": "10.1111/gcb.16011",
-    "original": "tests/fixtures/golden_criteria/10.1111_gcb.16011/original.html",
-    "sha256": "3dd8363e66fdb26555b3212219a6ed10008a972d78b50376b8bd63748bcca56b",
+    "original": "tests/fixtures/golden_criteria/10.1111_gcb.16011/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "53aaae4e3810ff79d741c11292f4c46b0410310d0bfcc5a08538d2adf26a3940",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,12 +82,11 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "meta[name=\"citation_author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.1111_gcb.16011/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
@@ -104,6 +103,11 @@
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1111_gcb.16011/original.html",
       "sha256": "3dd8363e66fdb26555b3212219a6ed10008a972d78b50376b8bd63748bcca56b",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "53aaae4e3810ff79d741c11292f4c46b0410310d0bfcc5a08538d2adf26a3940",
       "tables": [],
       "mathml": []
     }

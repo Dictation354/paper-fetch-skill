@@ -648,14 +648,24 @@ class OxfordAcademicClient(ProviderClient):
             list(content.extracted_assets if content is not None else []),
             list(downloaded_assets or []),
         )
+        abstract_sections = list(extraction.get("abstract_sections") or [])
         if source == "oxfordacademic_html":
+            # Structured abstracts are delivered as one model section. Keep the
+            # same complete Markdown available to raw HTML callers.
+            match abstract_sections:
+                case [{"heading": str(heading), "text": str(text)}] if text.startswith(
+                    "### "
+                ):
+                    markdown_text = markdown_text.removeprefix(
+                        f"## {heading}\n\n{text}\n\n"
+                    )
             markdown_text = rewrite_markdown_asset_links(markdown_text, assets)
         article = article_from_markdown(
             source=source,
             metadata=merged_metadata,
             doi=normalize_doi(str(merged_metadata.get("doi") or "")) or None,
             markdown_text=markdown_text,
-            abstract_sections=list(extraction.get("abstract_sections") or []),
+            abstract_sections=abstract_sections,
             section_hints=list(extraction.get("section_hints") or []),
             assets=assets,
             warnings=[

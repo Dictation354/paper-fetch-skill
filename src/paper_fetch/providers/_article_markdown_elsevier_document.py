@@ -350,7 +350,12 @@ def _build_elsevier_article_structure(
 
     prepare_xml_navigation(root)
 
-    title = normalize_text(str(metadata.get("title") or "")) or "Untitled Article"
+    source_title = first_child(first_descendant(root, "head"), "title")
+    title = (
+        render_inline_text(source_title)
+        or normalize_text(str(metadata.get("title") or ""))
+        or "Untitled Article"
+    )
     doi = normalize_text(str(metadata.get("doi") or ""))
     journal_title = normalize_text(str(metadata.get("journal_title") or ""))
     published = citation_date(metadata.get("publication_dates")) or ""

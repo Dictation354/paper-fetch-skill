@@ -56,6 +56,22 @@
       "capture_kind": "http_response_entity",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.5194/gmd-17-1-2024",
+      "provider": "copernicus",
+      "final_url": "https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "application/xml"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:59:54.956849+00:00",
+      "body_file": "acquisition/source-completion-2026-09-18/002-http_response_entity.xml",
+      "size": 534266,
+      "sha256": "82a2d900a10e58a42643ae7d1ed944b641f83b2768d2096dd37ef7f261574adb",
+      "route": "xml",
+      "source_url": "https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024.xml"
     }
   ]
 }

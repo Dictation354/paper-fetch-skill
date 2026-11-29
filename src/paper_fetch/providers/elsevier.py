@@ -1629,6 +1629,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                                 reference.raw, match["doi"]
                             )
                 xml_article_metadata = dict(article_metadata)
+                xml_article_metadata["title"] = structure.title
                 xml_article_metadata["keywords"] = list(
                     dict.fromkeys(
                         [

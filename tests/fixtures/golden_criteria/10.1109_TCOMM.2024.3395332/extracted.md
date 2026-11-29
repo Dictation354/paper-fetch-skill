@@ -61,7 +61,7 @@ Assuming that the index code transmissions happen when the network is heavily co
 
 For a linear encoding scheme, the decoding function ${\mathcal {D}}^{i}$ at receiver $R_{i}$ is a linear combination of all or a subset of the index-coded bits and a subset of its side information. At any receiver, multiple linear combinations of index-coded bits and side information could give its requested message, which we call the possible decoding strategies at that receiver. At receiver $R_{i}$, if there are $r$ different decoding strategies, they are denoted as ${\mathcal {D}}^{i}_{1}, {\mathcal {D}}^{i}_{2}, \ldots , {\mathcal {D}}^{i}_{r}$, each of which is a function of the estimated index-coded bits in $\hat {\mathbf {y}}^{i}$ as well as its side information. The following example illustrates the notations defined above.
 
-### Example 1:
+#### Example 1:
 
 Consider an ICP with $m=n=5$ and $W_{i}=x_{i}, \ \forall {i} \in \{1,2,3,4,5\}$. The messages in $\mathcal {X}$ are transmitted using BPSK over an AWGN channel in low-traffic hours. Depending upon each receiver’s threshold value or sensitivities, some of the messages are decoded while others are erased, resulting in the following side information at the receivers $K_{1}=\{\tilde {x}_{2},\tilde {x}_{3},\tilde {x}_{4},\tilde {x}_{5}\}$, $K_{2}=\{\tilde {x}_{1},\tilde {x}_{3},\tilde {x}_{4},\tilde {x}_{5}\}$, $K_{3}=\{\tilde {x}_{2}, \tilde {x}_{4}\}$, $K_{4}=\{\tilde {x}_{1}, \tilde {x}_{3}\}$, and $K_{5}=\{\tilde {x}_{3}\}$. For this ICP, the length of an optimal linear index code is $N=3$. We consider the linear encoding scheme specified by $\begin{aligned} \mathbf {L} = \begin{bmatrix} 1 & 0 & 0 & 1 & 1 \\ 1 & 1 & 1 & 1 & 1 \\ 1 & 0 & 1 & 1 & 0 \end{bmatrix}^{T} \end{aligned}$ and the index coded vector is $\mathbf {y}=(y_{1},y_{2},y_{3})$ where $\mathbf {y}=\mathbf {x}\mathbf {L}$, for $\mathbf {x} \in \mathbb {F}_{2}^{5}$. We transmit the above index code using the 8-PSK mapping given in Fig. 1 through an AWGN channel. At the receiver $R_{i}$, after performing ML decoding on the received signal, the vector of estimated index coded bits is $\mathbf {\hat {y}}^{i}= (\hat {y}^{i}_{1}, \hat {y}^{i}_{2},\hat {y}^{i}_{3})$. The different decoding strategies for each of the receivers are given below.
 
@@ -106,7 +106,7 @@ $$
 \begin{align*} P({\mathcal {D}}_{j}^{i}) & = \big \{(s_{j}, s_{k}) \ |\ j \lt k, \ \text {dist}(s_{j},s_{k}) = \Delta _{2^{N}-\text {PSK},} \text {and}~ \\ & \quad \bigoplus \limits _{s_{j}} \hat {Y}^{i}_{I({\mathcal {D}}_{j}^{i})} \neq \bigoplus \limits _{s_{k}} \hat {Y}^{i}_{I({\mathcal {D}}_{j}^{i})}\big \}. \tag {1}\end{align*}
 $$
 
-### Theorem 1:
+#### Theorem 1:
 
 For a given ICP and a chosen index code of length $N$, let the index-coded bits be transmitted after modulation using the $2^{N}$-PSK configuration $\mathcal {S}_{2^{N},\mathcal {M}}$ over an AWGN channel. For this setting, under the assumption that the receivers have noiseless side information, the probability of error ${\mathcal {P}}_{e}^{{\mathcal {D}}_{j}^{i}}$, in decoding a requested message using the decoding strategy ${\mathcal {D}}_{j}^{i}$ at receiver $R_{i}$ is upper bounded as:
 $$
@@ -133,7 +133,7 @@ $$
 $$
 where $\Gamma _{ic}^{i}=\frac {E_{s}}{N_{o}}$ is the signal-to-noise ratio observed at receiver $R_{i}$ for the $2^{N}$-PSK symbol.
 
-### Corollary 1:
+#### Corollary 1:
 
 For a given ICP and a chosen index code of length $N$ with receivers having noiseless side information, when the index-coded bits are transmitted employing any $2^{N}$-PSK configuration, the probability of error in decoding a requested message at any receiver is not proportional to the number of index-coded bits used to decode it.
 
@@ -143,7 +143,7 @@ From [(2)](https://ieeexplore.ieee.org/rest/document/10511075/?logAccess=true#de
 
 The fact that the probability of error in decoding a message is not proportional to the number of index-coded bits used in its decoding is true for any multi-level modulation scheme, not just $M$-PSK. Hence, unlike in<sup>7</sup>, the best decoding strategy, while employing multi-level modulation for index code transmission, differs from the one that minimizes the number of index-coded bits used in decoding. In the rest of this section, we consider that the side information at the receivers is noisy and obtained via binary-modulated broadcast transmissions over an AWGN channel. We derive the probability of bit error obtained using a given decoding strategy based on which we derive a criterion for selecting an optimal decoding strategy, denoted ${\mathcal {D}}^{i}_{*}$, with the best probability of bit error performance at receiver $R_{i}$.
 
-### Theorem 2:
+#### Theorem 2:
 
 For a given ICP, let the side information at the receivers be noisy. For a chosen index code of length $N$, let $\mathcal {S}_{2^{N},\mathcal {M}}$ be the PSK configuration used for transmitting the index code over an AWGN channel. In this setting, the probability of bit error obtained using a decoding strategy ${\mathcal {D}}_{j}^{i}$ is given by
 $$
@@ -180,7 +180,7 @@ which becomes tight for high values of $\Gamma _{ic}^{i}$.
 
 We can see that the expression for the probability of bit error in [(5)](https://ieeexplore.ieee.org/rest/document/10511075/?logAccess=true#deqn5) derived in Theorem 2 consists of two terms, one determined by the error in the index-coded $M$-PSK transmission and the other by the error in the BPSK-modulated message transmissions from which the side information at a receiver is obtained. In the following lemma, we determine the value of $\Gamma _{ic}^{i}$ at which, for a given decoding strategy ${\mathcal {D}}_{j}^{i}$, the first term in [(5)](https://ieeexplore.ieee.org/rest/document/10511075/?logAccess=true#deqn5) becomes equal to the second term in [(5)](https://ieeexplore.ieee.org/rest/document/10511075/?logAccess=true#deqn5). We denote this value of $\Gamma _{ic}^{i}$, which we call the *threshold value*, as $\Gamma ^{th}({\mathcal {D}}_{j}^{i})$.
 
-### Lemma 1:
+#### Lemma 1:
 
 For a given ICP and a chosen index code of length $N$, consider that the index-coded bits are transmitted using $2^{N}$-PSK modulation over an AWGN channel. Let the messages in the side information of a receiver $R_{i}$ be obtained with an SNR of $\Gamma _{si}^{i}$ through BPSK-modulated transmissions over an AWGN channel. In this scenario, the threshold value of $\Gamma _{ic}^{i}$ for a given decoding strategy ${\mathcal {D}}_{j}^{i}$ is given by
 $$
@@ -200,7 +200,7 @@ $$
 $$
 where $\beta =\frac {1}{2N \left ({{\sin ^{2}\left ({{\frac {\pi }{2^{N}}}}\right )}}\right )}$, and ${\mathcal {P}}_{e}^{si}={Q}(\sqrt {2\Gamma _{si}^{i}})$. From [(9)](https://ieeexplore.ieee.org/rest/document/10511075/?logAccess=true#deqn9), it can be seen clearly that as the value of $\Gamma _{si}^{i}$ increases, the value of $\Gamma ^{th}({\mathcal {D}}_{j}^{i})$ also increases.
 
-### Theorem 3:
+#### Theorem 3:
 
 For the setting considered in Theorem 2, at a receiver $R_{i}$ which has $r$ possible decoding strategies, an optimal decoding strategy w.r.t. probability of error is given by
 $$
@@ -226,11 +226,11 @@ $$
 $$
 Hence, in this regime, where the probability that a message in the side information of $R_{i}$ is decoded in error is very low, an optimal decoding strategy will be the one that minimizes the number of signal pairs in $P({\mathcal {D}}^{i}_{j})$, i.e., ${\mathcal {D}}^{i}_{*} = \arg \min \limits _{ j \in [r]}(|P({\mathcal {D}}^{i}_{j})|)$.
 
-### Corollary 1:
+#### Corollary 1:
 
 If the receivers have noiseless side information, then an optimal decoding strategy w.r.t. probability of error is given by ${\mathcal {D}}^{i}_{*} = \arg \min \limits _{ j \in [r]}(|P({\mathcal {D}}^{i}_{j})|)$
 
-### Remark 1:
+#### Remark 1:
 
 For a given decoding strategy ${\mathcal {D}}_{j}^{i}$, suppose we want to ensure that the probability of error falls exponentially with increasing $\Gamma _{ic}^{i}$ until a specific cut-off value, say $P_{c} = 10^{-5}$. In [(2)](https://ieeexplore.ieee.org/rest/document/10511075/?logAccess=true#deqn2), the second term is independent of $\Gamma _{ic}^{i}$, so its value will not reduce with increasing $\Gamma _{ic}^{i}$. To ensure that ${\mathcal {P}}_{e}^{{\mathcal {D}}_{j}^{i}}$ falls exponentially until $10^{-5}$, we find the value of $\Gamma _{si}^{i}$ required to get the second term equal to the cut-off value of ${\mathcal {P}}_{e}^{{\mathcal {D}}_{j}^{i}}$.
 $$
@@ -296,7 +296,7 @@ Output: Best Decoding strategy, ${\mathcal {D}}^{i}_{*}$
 
 22: **end if**
 
-### Remark 2:
+#### Remark 2:
 
 For a receiver $R_{i}$, if there is more than one decoding strategy in the set $\mathbf {\mathcal {D}}_{min}^{i}$ computed in step 13 or step 21 of Algorithm 1, any one of them can be chosen arbitrarily for obtaining the best probability of error performance. The same is also true when there are multiple decoding strategies at step 6 in Algorithm 2.
 
@@ -360,7 +360,7 @@ For the receivers $R_{3}, R_{4}$ and $R_{5}$, there is only one decoding strateg
 
 **Figure 4.** (a) Decoding at $R_{3}$: $P(\mathcal {D}^{3}_{1})$ (b) Decoding at $R_{4}$: $P(\mathcal {D}^{4}_{1})$ and (c) Decoding at $R_{5}$: $P(\mathcal {D}^{5}_{1})$.
 
-### Example 2:
+#### Example 2:
 
 Consider an ICP with $m=n=7$ and $W_{i}=x_{i} \ \forall {i} \in \{1,2,3,4,5,6,7\}$. The server transmits $\mathcal {X}$ after BPSK modulation over an AWGN channel during low traffic hours, which results in the following side information at the receivers: $K_{1}=\{\tilde {x}_{2},\tilde {x}_{3},\tilde {x}_{4},\tilde {x}_{5},\tilde {x}_{6},\tilde {x}_{7}\}$, $K_{2}=\{\tilde {x}_{1},\tilde {x}_{3},\tilde {x}_{4},\tilde {x}_{5},\tilde {x}_{7}\}$, $K_{3}=\{\tilde {x}_{1},\tilde {x}_{4},\tilde {x}_{6},\tilde {x}_{7}\}$, $K_{4}=\{\tilde {x}_{2},\tilde {x}_{5},\tilde {x}_{6}\}$, $K_{5}=\{\tilde {x}_{1},\tilde {x}_{2}\}$, $K_{6}=\{\tilde {x}_{3}\}~and~K_{7}=\phi$. For this ICP, the length of an optimal linear index code is $N=4$. We consider the linear encoding scheme specified by $\begin{aligned} \mathbf {L} = \begin{bmatrix} 1 & 1 & 0 & 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 & 1 \\ \end{bmatrix}^{T} \end{aligned}$ and the index-coded vector is $\mathbf {y}=(y_{1},y_{2},y_{3},y_{4})$ where $\mathbf {y}=\mathbf {x}\mathbf {L}$, for $\mathbf {x} \in \mathbb {F}_{2}^{7}$. We transmit the above index code using the 16-PSK constellation given in Fig. 5 over an AWGN channel. At receiver $R_{i}$, after performing ML decoding on the received signal, the vector of estimated index-coded bits is $\mathbf {\hat {y}}^{i}= (\hat {y}^{i}_{1}, \hat {y}^{i}_{2},\hat {y}^{i}_{3}, \hat {y}^{i}_{4})$. The different decoding strategies for each of the receivers are given below.
 
@@ -501,7 +501,7 @@ For an 8-PSK constellation, there exists $\frac {7!}{2}$ distinct mappings of si
 
 **Figure 12.** Different 8-PSK mappings used for modulating the index-coded bits in Example 1.
 
-### Remark 3:
+#### Remark 3:
 
 If a receiver, say $R_{i}$, has to meet a certain error threshold value when $\Gamma _{si}^{i}\gg \Gamma _{si}^{th}$, then the mapping of $M$-PSK should be done in such a way that the number of signal points given by [(1)](https://ieeexplore.ieee.org/rest/document/10511075/?logAccess=true#deqn1) is minimum for a decoding strategy at that receiver, which happens when all the signal pairs that have the same value of $\bigoplus \hat {Y}^{i}_{I({\mathcal {D}}_{j}^{i})}$ are mapped adjacent to each other.
 
@@ -513,34 +513,34 @@ For a given ICP with unprioritized receivers, we proved that when multi-level mo
 
 ## References (16 total, showing 16)
 
-1. Y. Birk and T. Kol, “Informed-source coding-on-demand (ISCOD) over broadcast channels,” in Proc. IEEE Conf. Comput. Commun. , San Francisco, CA, USA, Mar. 1998, pp. 1257–1264.
+1. Y. Birk and T. Kol, “Informed-source coding-on-demand (ISCOD) over broadcast channels,” in Proc. IEEE Conf. Comput. Commun. , San Francisco, CA, USA, Mar. 1998, pp. 1257–1264. https://doi.org/10.1109/infcom.1998.662940
 
-2. L. Ong and C. K. Ho, “Optimal index codes for a class of multicast networks with receiver side information,” in Proc. IEEE Int. Conf. Commun. (ICC) , Jun. 2012, pp. 2213–2218.
+2. L. Ong and C. K. Ho, “Optimal index codes for a class of multicast networks with receiver side information,” in Proc. IEEE Int. Conf. Commun. (ICC) , Jun. 2012, pp. 2213–2218. https://doi.org/10.1109/icc.2012.6363722
 
-3. M. A. Maddah-Ali and U. Niesen, “Fundamental limits of caching,” IEEE Trans. Inf. Theory , vol. 60, no. 5, pp. 2856–2867, May 2014.
+3. M. A. Maddah-Ali and U. Niesen, “Fundamental limits of caching,” IEEE Trans. Inf. Theory , vol. 60, no. 5, pp. 2856–2867, May 2014. https://doi.org/10.1109/tit.2014.2306938
 
-4. S. Li, M. A. Maddah-Ali, Q. Yu, and A. S. Avestimehr, “A fundamental tradeoff between computation and communication in distributed computing,” IEEE Trans. Inf. Theory , vol. 64, no. 1, pp. 109–128, Jan. 2018.
+4. S. Li, M. A. Maddah-Ali, Q. Yu, and A. S. Avestimehr, “A fundamental tradeoff between computation and communication in distributed computing,” IEEE Trans. Inf. Theory , vol. 64, no. 1, pp. 109–128, Jan. 2018. https://doi.org/10.1109/tit.2017.2756959
 
-5. Z. Bar-Yossef, Y. Birk, T. S. Jayram, and T. Kol, “Index coding with side information,” IEEE Trans. Inf. Theory , vol. 57, no. 3, pp. 1479–1494, Mar. 2011.
+5. Z. Bar-Yossef, Y. Birk, T. S. Jayram, and T. Kol, “Index coding with side information,” IEEE Trans. Inf. Theory , vol. 57, no. 3, pp. 1479–1494, Mar. 2011. https://doi.org/10.1109/tit.2010.2103753
 
-6. L. Natarajan, Y. Hong, and E. Viterbo, “Index codes for the Gaussian broadcast channel using quadrature amplitude modulation,” IEEE Commun. Lett. , vol. 19, no. 8, pp. 1291–1294, Aug. 2015.
+6. L. Natarajan, Y. Hong, and E. Viterbo, “Index codes for the Gaussian broadcast channel using quadrature amplitude modulation,” IEEE Commun. Lett. , vol. 19, no. 8, pp. 1291–1294, Aug. 2015. https://doi.org/10.1109/lcomm.2015.2439268
 
-7. A. Thomas, K. Radhakumar, C. Attada, and B. S. Rajan, “Single uniprior index coding with min–max probability of error over fading channels,” IEEE Trans. Veh. Technol. , vol. 66, no. 7, pp. 6050–6059, Jul. 2017.
+7. A. Thomas, K. Radhakumar, C. Attada, and B. S. Rajan, “Single uniprior index coding with min–max probability of error over fading channels,” IEEE Trans. Veh. Technol. , vol. 66, no. 7, pp. 6050–6059, Jul. 2017. https://doi.org/10.1109/tvt.2016.2631538
 
-8. A. A. Mahesh and B. S. Rajan, “Index coded PSK modulation,” in Proc. 47th Annu. IEEE Wireless Commun. Netw. , Apr. 2016, pp. 1890–1896.
+8. A. A. Mahesh and B. S. Rajan, “Index coded PSK modulation,” in Proc. 47th Annu. IEEE Wireless Commun. Netw. , Apr. 2016, pp. 1890–1896. https://doi.org/10.1109/wcnc.2016.7565029
 
-9. D. U. Sudhakaran and B. S. Rajan, “Index coded PSK modulation for prioritized receivers,” IEEE Trans. Veh. Technol. , vol. 66, no. 12, pp. 11151–11165, Dec. 2017.
+9. D. U. Sudhakaran and B. S. Rajan, “Index coded PSK modulation for prioritized receivers,” IEEE Trans. Veh. Technol. , vol. 66, no. 12, pp. 11151–11165, Dec. 2017. https://doi.org/10.1109/tvt.2017.2737141
 
-10. A. A. Mahesh, A. Chhetri, and B. S. Rajan, “Role of index codes in noisy broadcasting with side information and index coded QAM for prioritized receivers,” IEEE Trans. Commun. , vol. 71, no. 7, pp. 3889–3904, Jul. 2023.
+10. A. A. Mahesh, A. Chhetri, and B. S. Rajan, “Role of index codes in noisy broadcasting with side information and index coded QAM for prioritized receivers,” IEEE Trans. Commun. , vol. 71, no. 7, pp. 3889–3904, Jul. 2023. https://doi.org/10.1109/tcomm.2023.3274144
 
-11. J.-W. Kim and J.-S. No, “Index coding with erroneous side information,” IEEE Trans. Inf. Theory , vol. 63, no. 12, pp. 7687–7697, Dec. 2017.
+11. J.-W. Kim and J.-S. No, “Index coding with erroneous side information,” IEEE Trans. Inf. Theory , vol. 63, no. 12, pp. 7687–7697, Dec. 2017. https://doi.org/10.1109/tit.2017.2756663
 
-12. S. Ghosh and L. Natarajan, “On linear codes for broadcasting with noisy side information,” in Proc. 24th Nat. Conf. Commun. (NCC) , Hyderabad, India, Feb. 2018, pp. 1–6.
+12. S. Ghosh and L. Natarajan, “On linear codes for broadcasting with noisy side information,” in Proc. 24th Nat. Conf. Commun. (NCC) , Hyderabad, India, Feb. 2018, pp. 1–6. https://doi.org/10.1109/ncc.2018.8600160
 
-13. S. Ghosh and L. Natarajan, “Linear codes for broadcasting with noisy side information,” IEEE Trans. Inf. Theory , vol. 65, no. 7, pp. 4207–4226, Jul. 2019.
+13. S. Ghosh and L. Natarajan, “Linear codes for broadcasting with noisy side information,” IEEE Trans. Inf. Theory , vol. 65, no. 7, pp. 4207–4226, Jul. 2019. https://doi.org/10.1109/tit.2019.2893617
 
-14. C. Arunachala, V. K. Gangwar, and B. S. Rajan, “Linear codes for broadcasting with noisy side-information and different error thresholds,” in Proc. IEEE Global Commun. Conf. (GLOBECOM) , Waikoloa, HI, USA, Dec. 2019, pp. 1–6.
+14. C. Arunachala, V. K. Gangwar, and B. S. Rajan, “Linear codes for broadcasting with noisy side-information and different error thresholds,” in Proc. IEEE Global Commun. Conf. (GLOBECOM) , Waikoloa, HI, USA, Dec. 2019, pp. 1–6. https://doi.org/10.1109/globecom38437.2019.9013222
 
-15. A. E. Tom and B. S. Rajan, “Index coded PSK modulation with rotated constellation for prioritized receivers,” in Proc. IEEE 95th Veh. Technol. Conf. , Helsinki, Finland, Jun. 2022, pp. 1–6.
+15. A. E. Tom and B. S. Rajan, “Index coded PSK modulation with rotated constellation for prioritized receivers,” in Proc. IEEE 95th Veh. Technol. Conf. , Helsinki, Finland, Jun. 2022, pp. 1–6. https://doi.org/10.1109/vtc2022-spring54318.2022.9860774
 
-16. M. K. Simon and M. S. Alouini, Digital Communication Over Fading Channels . Hoboken, NJ, USA : Wiley, 2005.
+16. M. K. Simon and M. S. Alouini, Digital Communication Over Fading Channels . Hoboken, NJ, USA : Wiley, 2005. https://doi.org/10.1002/0471200697

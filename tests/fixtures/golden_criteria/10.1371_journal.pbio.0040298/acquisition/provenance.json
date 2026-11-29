@@ -285,6 +285,22 @@
       },
       "official_cli_record": "tests/fixtures/golden_criteria/10.1371_journal.pbio.0040298/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes."
+    },
+    {
+      "doi": "10.1371/journal.pbio.0040298",
+      "provider": "plos",
+      "final_url": "https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pbio.0040298/1/pbio.0040298.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/xml"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:53:40.431530+00:00",
+      "body_file": "acquisition/source-completion-2026-09-18/001-http_response_entity.xml",
+      "size": 98416,
+      "sha256": "31d798caba6926134c0d4109b50eb521673f46e7f999000bb0f6cdc450a93686",
+      "route": "xml",
+      "source_url": "https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pbio.0040298/1/pbio.0040298.xml"
     }
   ],
   "readable_derivatives": [

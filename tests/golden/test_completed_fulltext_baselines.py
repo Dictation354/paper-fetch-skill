@@ -14,6 +14,7 @@ from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from tests.golden_corpus import (
     golden_corpus_fixture_for_doi,
     iter_golden_corpus_fixtures,
+    replay_springer_direct_html,
     replay_springer_pdf_fallback,
 )
 from tests.golden_criteria import golden_criteria_asset
@@ -64,7 +65,9 @@ def test_complete_persisted_markdown_matches_provider_replay(fixture, tmp_path):
 def test_nature_early_access_keeps_html_failure_pdf_identity_and_degraded_acceptance():
     from bs4 import BeautifulSoup
 
-    fixture = golden_corpus_fixture_for_doi("10.1038/s41586-026-11124-z")
+    fixture = golden_corpus_fixture_for_doi(
+        "10.1038/s41586-026-11124-z", historical=True
+    )
     html = golden_criteria_asset(fixture.doi, "landing.html").read_text()
     soup = BeautifulSoup(html, "lxml")
     assert (
@@ -96,6 +99,42 @@ def test_nature_early_access_keeps_html_failure_pdf_identity_and_degraded_accept
         envelope, expected_doi=fixture.doi, asset_profile="none"
     )
     assert acceptance.overall == "degraded"
+
+
+@pytest.mark.parametrize(
+    "doi",
+    [
+        "10.1038/s41586-026-11124-z",
+        "10.1038/s41419-026-09210-1",
+        "10.1186/s40359-026-04991-8",
+    ],
+)
+def test_springer_version_of_record_delivers_direct_html(doi):
+    fixture = golden_corpus_fixture_for_doi(doi)
+    assert fixture.raw_path.suffix == ".html"
+    assert not _springer_dom.early_access_without_body(fixture.raw_path.read_text())
+    article, payload = replay_springer_direct_html(fixture)
+    assert payload.content.route_name == "direct_html"
+    assert article.source == "springer_html"
+    assert article.quality.has_fulltext
+
+
+def test_current_nature_early_preview_delivers_the_official_pdf():
+    from urllib.parse import urljoin
+
+    from bs4 import BeautifulSoup
+
+    fixture = golden_corpus_fixture_for_doi("10.1038/s41467-026-79394-9")
+    html = golden_criteria_asset(fixture.doi, "landing.html").read_text()
+    assert _springer_dom.early_access_without_body(html)
+    soup = BeautifulSoup(html, "lxml")
+    link = soup.select_one("a.c-pdf-download__link[href]")
+    assert urljoin(fixture.landing_url, link["href"]) == fixture.source_url
+    article, payload, calls = replay_springer_pdf_fallback(fixture)
+    assert calls and fixture.source_url in calls[0]
+    assert payload.content.route_name == "direct_pdf"
+    assert article.source == "springer_pdf"
+    assert article.quality.has_fulltext
 
 
 @pytest.mark.parametrize(

@@ -36,6 +36,32 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.1175/jcli-d-25-0547.1",
+      "provider": "ams",
+      "final_url": "https://journals.ametsoc.org/downloadpdf/view/journals/clim/39/10/JCLI-D-25-0547.1.pdf",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "application/pdf"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:05:22.334134+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.pdf",
+      "size": 2669192,
+      "sha256": "43eed3f16271254e04127f9cd5ce00d717c6ab8d7e8c4a45ba52ee66ac2ff302",
+      "route": "browser_pdf",
+      "pdf_validation": {
+        "pdf_pages": 3,
+        "identity": {
+          "status": "match",
+          "method": "doi",
+          "confidence": "high",
+          "expected_doi": "10.1175/jcli-d-25-0547.1",
+          "observed_doi": "10.1175/jcli-d-25-0547.1"
+        }
+      },
+      "source_url": "https://journals.ametsoc.org/downloadpdf/view/journals/clim/39/10/JCLI-D-25-0547.1.pdf"
     }
   ]
 }

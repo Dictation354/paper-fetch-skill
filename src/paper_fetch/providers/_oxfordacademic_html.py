@@ -559,7 +559,10 @@ def extract_markdown(
             anchor["href"] = urljoin(source_url, href)
     from ..extraction.html.object_links import prepare_retained_object_links
 
-    aliases = {}
+    aliases = {
+        str(node["id"]).removeprefix("jumplink-"): str(node["id"])
+        for node in soup.select(".disp-formula[id^=jumplink-]")
+    }
     for note in soup.select(".footnote[content-id]"):
         anchor = note.find_previous_sibling()
         if anchor is not None and anchor.get("id"):
@@ -586,11 +589,17 @@ def extract_markdown(
     _retain_author_footnotes(soup, body)
     for chrome in list(body.select(".copyright, .copyright-statement, .license")):
         chrome.decompose()
+    structured_title = body.select_one("section.abstract > .sec > .title")
+    structured = structured_title.find_parent("section") if structured_title else None
     panel_targets = {
         _attachment_identity(urljoin(source_url, str(link["href"])))
         for link in soup.select(".dataSuppLink a[href]")
     }
     for link in body.select("a[href]"):
+        if structured is not None and any(
+            parent is structured for parent in link.parents
+        ):
+            continue
         if not link.find_parent(class_="widget-ArticleDataSupplements") and (
             _attachment_identity(urljoin(source_url, str(link["href"])))
             in panel_targets
@@ -652,6 +661,33 @@ def extract_markdown(
         marker_node["data-paper-fetch-markdown"] = "1"
         wrapper.replace_with(marker_node)
 
+    body_html = str(body)
+    # Silverchair places the source heading just outside its abstract section.
+    for abstract in body.select("h2.abstract-title + section.abstract"):
+        abstract["data-title"] = render_heading_text_from_html(
+            abstract.find_previous_sibling()
+        )
+    structured_heading = "Abstract"
+    structured_text = ""
+    if structured is not None:
+        structured_heading = str(structured.get("data-title") or "Abstract")
+        for heading in structured.select(":scope > .sec > .title"):
+            heading.name = "h3"
+        abstract_lines: list[str] = []
+        render_container_markdown(
+            structured, abstract_lines, level=3, preserve_heading_levels=True
+        )
+        structured_text = clean_rendered_markdown(
+            "\n".join(abstract_lines), noise_profile=OXFORDACADEMIC_NOISE_PROFILE
+        )
+        heading = structured.find_previous_sibling()
+        if (
+            heading
+            and heading.name == "h2"
+            and heading.get_text(strip=True) == structured_heading
+        ):
+            heading.extract()
+        structured.extract()
     section_hints = collect_html_section_hints(body, title=title)
     # The model's body kind is the existing retained-back-matter rendering
     # category; the default reference classifier would hide these paragraphs.
@@ -664,18 +700,22 @@ def extract_markdown(
             "authors' roles",
         }:
             hint["kind"] = "body"
-    abstract_sections = [
-        block
-        for block in collect_html_abstract_blocks(
-            body,
-            text_renderer=lambda node: render_clean_text_from_html(
-                node, collapse_prose_line_breaks=True
-            ),
-        )
-        if normalize_text(str(block.get("text") or "")).casefold() != "abstract"
-        and "ajax-articleAbstract-exclude-regex"
-        not in str(block.get("source_selector") or "")
-    ]
+    abstract_sections = (
+        [{"heading": structured_heading, "kind": "abstract", "text": structured_text}]
+        if structured_text
+        else [
+            block
+            for block in collect_html_abstract_blocks(
+                body,
+                text_renderer=lambda node: render_clean_text_from_html(
+                    node, collapse_prose_line_breaks=True
+                ),
+            )
+            if normalize_text(str(block.get("text") or "")).casefold() != "abstract"
+            and "ajax-articleAbstract-exclude-regex"
+            not in str(block.get("source_selector") or "")
+        ]
+    )
     if (
         normalize_text(str(merged_metadata.get("abstract") or "")).casefold()
         == "abstract"
@@ -723,7 +763,8 @@ def extract_markdown(
             + "\n".join(supplementary_lines),
             noise_profile=OXFORDACADEMIC_NOISE_PROFILE,
         )
-    body_html = str(body)
+    if structured_text:
+        markdown = f"## {structured_heading}\n\n{structured_text}\n\n{markdown}"
     return OxfordAcademicExtraction(
         markdown_text=markdown,
         metadata=merged_metadata,

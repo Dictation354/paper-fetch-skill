@@ -1,7 +1,7 @@
 {
   "counts": {
     "abstract_sections": 1,
-    "body_sections": 16,
+    "body_sections": 17,
     "figures": 4,
     "references": 181,
     "sections": 19,
@@ -22,8 +22,8 @@
     "sample_id": "10.1146_annurev-environ-102511-084654",
     "provider": "annualreviews",
     "doi": "10.1146/annurev-environ-102511-084654",
-    "original": "tests/fixtures/golden_criteria/10.1146_annurev-environ-102511-084654/original.html",
-    "sha256": "bc8e340a21f479c5b532471cbaffacb6fe079f7418473963462d9f79b03f55f7",
+    "original": "tests/fixtures/golden_criteria/10.1146_annurev-environ-102511-084654/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "ce131116a6571e77482a1156fcd3f2a7b9a637b16f4f85a2183dd2d2c53956cc",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,12 +82,11 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "meta[name=\"citation_author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.1146_annurev-environ-102511-084654/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
@@ -111,6 +110,11 @@
       "source": "tests/fixtures/golden_criteria/10.1146_annurev-environ-102511-084654/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html",
       "sha256": "86953449d1d6af2f960a99fb032dbce1137327d9180a345c4d69dd1badf57c7f",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "ce131116a6571e77482a1156fcd3f2a7b9a637b16f4f85a2183dd2d2c53956cc",
       "tables": [],
       "mathml": []
     }

@@ -1,5 +1,5 @@
 ---
-title: "JPOD240098_proof.pdf"
+title: "Spectral Features of Internal Waves in the South China Sea"
 authors: "Hui Sun, Qingxuan Yang, Jianing Li, Wei Zhao, Jiwei Tian"
 journal: "Journal of Physical Oceanography"
 doi: "10.1175/jpo-d-24-0098.1"
@@ -11,7 +11,7 @@ has_abstract: false
 token_estimate: 22332
 ---
 
-# JPOD240098_proof.pdf
+# Spectral Features of Internal Waves in the South China Sea
 
 717 
 
@@ -49,7 +49,7 @@ DOI: 10.1175/JPO-D-24-0098.1
 
 > Ó 2025 American Meteorological Society. This published article is licensed under the terms of the default AMS reuse license. For information regarding reuse of this content and general copyright information, consult the AMS Copyright Policy (www.ametsoc.org/PUBSReuseLicenses). 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 718 
 
@@ -75,7 +75,7 @@ In this paper, using several hundred conductivity–temperature– depth (CTD) a
 
 The observational data used in this study are the same as in Yang et al. (2016), which were collected in the SCS between 2005 and 2012. We selected 405 profiles from 276 stations, where CTD and LADCP measurements were conducted simultaneously. The CTD instruments employed are the SBE 911plus/917plus and SBE 25, manufactured by Sea-Bird Electronics, working at frequencies of 24 and 8 Hz, respectively. Therefore, the raw CTD profiles have a resolution of approximately 1/24 m (SBE911) and 1/8 m (SBE25) when the dropping velocity is around 1 m s<sup>21</sup> . We then processed them by applying a smoothing window of 2 m and conducted subsequent segmental strain spectral analysis using the CTD profiles with a vertical interval of 2 m. The 300-kHz WorkHorse Sentinel LADCP (Teledyne RD Instruments) was used, sampling at a frequency of 1 Hz, with inconsistent vertical bin sizes (number of vertical layers), i.e., 4 m (25 layers), 8 m (15 layers), 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 719 
 
@@ -105,7 +105,7 @@ The temperature, salinity, and velocity profiles are divided into 320-m segments
 
 These segments are used to calculate IW spectra, which are subsequently clustered through unsupervised machine learning (see section 2e). The IW shear and������������������������strain are computed for each segment using Vz 5 �(­u/­z)<sup>2</sup> 1 (­y/­z)<sup>2</sup> and jz 5 (N<sup>2</sup> 2 N 2)/N 2, respectively, where N is the buoyancy frequency and N 2 is a quadratic fit of N2. Following Kunze et al. (2006), the IW shear and strain segments are windowed at both ends with 10% sin<sup>2</sup> tapers and then used to calculate their power spectral density, namely, the shear spectrum SVz/N<sup>(k</sup> z<sup>) and</sup> strain spectrum Sjz (kz), respectively, where kz denotes the vertical wavenumber. These spectra are then corrected and integrated to obtain the buoyancy–frequency–normalized shear variance and strain variance via hVz<sup>2i/</sup> N 2 5 �kk12<sup>SV</sup> z<sup>/</sup> N<sup>S</sup> c1<sup>dk</sup> z<sup>and</sup> hj<sup>2</sup> z<sup>i 5</sup> �kk13<sup>Sj</sup> z<sup>Sc2dkz, respectively.</sup> The shear spectral correction Sc1(kz) 5 1/(TraTbinTsupTtilt) takes into account smoothing associated with range averaging Tra 5 sinc<sup>2</sup> (kzDzt/2p)sinc<sup>2</sup> (kzDzr/2p), depth binning 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 720 
 
@@ -121,7 +121,7 @@ Tbin 5 sinc<sup>2</sup> (kzDzg/2p), superensemble preaveraging Tsup 5 sinc<sup>2
 
 length; k2 is determined as a wavenumber at which the ratio of measured shear spectrum to instrument shear noise spectrum [Snoise 5 (0:032<sup>2</sup> /120)(kz<sup>2/</sup> N 2)Sc1; Polzin et al. (2002)] is three (Naveira Garabato et al. 2004; Waterman et al. 2014; Liang et al. 2018). For the example shown in Fig. 2a, k2 stays around 0.3 rad m<sup>21</sup> . In other studies, the upper limit k2 is determined by the saturated spectrum (Kunze et al. 2006) or jointly by the noise spectrum and saturated spectrum (Takahashi and Hibiya 2019). There is no essential difference between the shear variances obtained from the two methods. The k3 is determined by �kk13<sup>Sj</sup> z<sup>dkz# 0:1toavoidcontamina-</sup> tion by instrument noise at higher wavenumbers. The shear-to-strain ratio is calculated as Rv 5 hVz<sup>2i</sup> ��N 2hj2z<sup>i</sup> �. Since Rv ffi �v<sup>2</sup> 1 f<sup>2</sup> �/ v�<sup>2</sup> − f<sup>2</sup> � under the single-wave and 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 721 
 
@@ -156,7 +156,7 @@ The main components extracted from the output of the NMF are more suitable for c
 
 Next, we will perform a cluster analysis using the GMM on the NMF-generated feature matrix, which incorporates two main components of the normalized SVz/N<sup>andtwomain</sup> components of the normalized Sjz . The GMM is a generalized probabilistic model that assumes all data points are generated from a mixture (viz., combination) of a finite number of Gaussian distributions, each representing an independent cluster with unique parameters (including mean, variance, and mixture weight). Note that the term “mixture” here has no association with vertical diffusivity or TKE dissipation rate in oceanography. Instead, the mixture weight indicates the relative proportion and significance of each Gaussian distribution in the overall distribution. The optimal number of Gaussian distributions ncluster for the data is determined using the Bayesian information criterion (BIC) score (Fig. 3b). Typically, the model with the lowest BIC score is selected, as it provides the best tradeoff between model complexity and fit performance. Figure 3b shows that the BIC score decreases rapidly when ncluster , 7 but remains relatively stable when ncluster . 7. Hence, ncluster 5 7 is chosen in this study, 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 722 
 
@@ -182,7 +182,7 @@ almost all stations, ranging from around O(10<sup>21</sup> ) (in the central SCS
 
 The value of Rv also demonstrates a significant increasing trend with depth, ranging from O(10<sup>0</sup> ) in the upper layer to O(10<sup>3</sup> ) in the deeper layer (Fig. 4c). This is due to the vertical increase of hVz<sup>2i/</sup> N 2 over several orders of magnitude [from O(10<sup>21</sup> ) in the upper layer to O(10<sup>3</sup> ) in the deeper layer], while there is only a slight vertical variation in hj<sup>2</sup> z<sup>i as opposed</sup> to that in hVz<sup>2i/</sup> N 2. Consequently, the vertical pattern of Rv is primarily regulated by the increasing trend of hVz<sup>2i/</sup> N 2. Additionally, lower values of Rv are found in the Luzon Strait, primarily attributed to higher values of hj<sup>2</sup> z<sup>itherecompared</sup> to those in the central SCS. The statistical analysis indicates that the majority of Rv values are concentrated within the range between 3 and 10; nevertheless, there are also a few extreme values (reaching up to 10<sup>2</sup> or even 10<sup>3</sup> ) (Fig. 4d). When combined with Fig. 4c, it becomes apparent that these extreme Rv values are predominantly distributed in the deep layer of the central SCS, where the stratification N 2 tends to be very small, approximately at a magnitude of O(10<sup>27</sup> ) s<sup>22</sup> . Our 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 723 
 
@@ -206,7 +206,7 @@ Let us focus on the high-wavenumber slope of the displacement spectrum qj obtain
 
 Statistical analysis reveals that the qj values in the SCS exhibit a surprising adherence to a normal distribution, ranging from 24 to 21, with a mean of 22.4 and a standard deviation of 0.5 (Fig. 5b). In contrast, the global distribution of qj (Fig. 5c; 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 724 
 
@@ -226,7 +226,7 @@ The fitted spectral slope, while capturing the power-law relationship between IW
 
 Figure 6a reveals the percentage of each cluster, and Figs. 6b and 6c show the cluster-averaged results for normalized and unnormalized shear and strain spectra, respectively. Clusters 1–5 collectively account for more than 90% of the total, with individual contributions of 27.7%, 17.2%, 23.9%, 5.6%, and 17.9%, respectively. On the other hand, clusters 6–7 only contribute to less than 10% of the total (Fig. 6a). The clustering of the normalized shear spectra (dashed curves in Fig. 6b) reveals a consistent increasing trend with kz for all but cluster 2; however, the increasing extent varies from cluster to cluster. Regarding the unnormalized shear spectra (dashed curves in Fig. 6c), although the overall spectral shape remains similar (increasing with kz), there are obvious differences across clusters in both the spectral level and increasing extent. The clustering of the normalized strain spectra (solid curves in Fig. 6b) indicates that clusters 1–5 share similar shapes, with a peak around kz 5 1 3 10<sup>21</sup> rad m<sup>21</sup> . The spectral level increases with kz when kz , 1 3 10<sup>21</sup> rad m<sup>21</sup> and decreases with kz when kz . 1 3 10<sup>21</sup> rad m<sup>21</sup> . In contrast, clusters 6–7 exhibit a more pronounced peak at higher wavenumbers (around 5–10 3 10<sup>21</sup> rad m<sup>21</sup> ). In the case of unnormalized strain spectra (solid curves in Fig. 6c), clusters 1–5 maintain consistent shapes with a peak at low wavenumbers (around 1 3 10<sup>21</sup> rad m<sup>21</sup> ), albeit with a slight decrease in spectral level from cluster 1 to cluster 5; however, there are marked 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 725 
 
@@ -238,7 +238,7 @@ S U N E T A L .
 
 FIG. 6. Results of the cluster analysis. (a) Pie chart showing the percentage of each cluster. (b) Cluster-averaged results for normalized shear spectra (dashed curves) and strain spectra (solid curves). (c) As in (b), but for unnormalized spectra. (d) Three-dimensional structure of cluster number. The Luzon Strait and the central SCS are marked by black and purple boxes, respectively. (e)–(g) Ridgeline plots of the longitude, latitude, and located depth for the segments of each cluster, respectively. A ridgeline plot, also known as a joyplot, displays a sequence of probability density distributions of multiple variables in a compact and informative way. These distributions are aligned on their x axis and offset vertically for easy comparison. 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 726 
 
@@ -260,7 +260,7 @@ By combining Figs. 4–6, it becomes evident that the strain spectrum with a dom
 
 The ridgeline plot of Rv (Fig. 7a) closely resembles that of the primary existing depth of each cluster (Fig. 6g), showing a gradual increase in Rv across clusters, from O(10<sup>0</sup> )–O(10<sup>1</sup> ) for cluster 1 to O(10<sup>3</sup> )–O(10<sup>4</sup> ) for cluster 7. This resemblance can be easily comprehended as Fig. 4c, which visually illustrates a robust positive correlation between Rv and depth. Similarly, the ridgeline plot of qj (Fig. 7b) reveals an analogous trend, with qj steadily increasing from cluster 1 (between 24 and 22) to cluster 7 (larger than 21). The reason for this 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 727 
 
@@ -286,7 +286,7 @@ Statistical analysis is conducted on the time series of rE at each grid, includi
 
 The temporal evolutions of daily and region-averaged hED2i, hED1i, hENIWi, and rE are examined in the four regions (Fig. 9). In regions A–C, diurnal ITs dominate over semidiurnal ITs, whereas in region D, they are comparable. The semidiurnal ITs in all four regions do not exhibit distinct seasonal variation (Fig. 9a), although showing a significantly high level in region D (west of the Luzon Strait). In contrast, the diurnal ITs display a semiannual cycle in all four regions: strong in winter and summer but weak in spring and autumn (Fig. 9b). Previous studies (e.g., Shang et al. 2015) showed that the ITs in the southern SCS mainly consist of mode-1 diurnal ITs, including O1, P1, and K1 components. In addition to the apparent 14-day neap–spring cycle, these diurnal ITs also have 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 728 
 
@@ -302,7 +302,7 @@ significant seasonal variation, with approximately 60% higher energy observed du
 
 Mooring observations revealed that the diurnal ITs in the Luzon Strait and northern SCS also show seasonal variation, with stronger amplitudes during winter and summer and weaker ones during spring and autumn; in contrast, there is no noticeable seasonal variation in the semidiurnal ITs (Huang et al. 2018; Zhao et al. 2019). Our results are consistent with these studies. 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 729 
 
@@ -331,7 +331,7 @@ This process can be qualitatively assessed via internal leewave energy flux:
 
 where the steepness (or inverse Froude number), FrL 5 Nboth0/|Usub|, measures the nonlinearity of internal lee waves. Here, r0 is a reference density, kh 5 (kx, ky) is the horizontal 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 730 
 
@@ -349,7 +349,7 @@ Taking the region where hENIWi and hEsubi exhibit a significant positive correla
 
 variation (subplot of Fig. 11). The internal lee-wave energy flux shows three peaks during October–November 2011, February–March 2012, and June–July 2012, respectively. The first peaks (also the most prominent one) of NIW energy, internal lee-wave energy flux, and FrL almost coincided, occurring during October–November 2011. It lasted for more than a month and was accompanied by a steepness exceeding 0.4. The third peak of NIW energy (June–September 2012) aligned with the third period of high FrL (June–September 2012), encompassing the third peak of internal lee-wave energy flux (June–July 2012) but exhibiting a longer duration. Nonetheless, it can be considered that the third peaks of all three variables also coincided. However, the second peak of NIW energy (March–April 2012) was noticeably weaker in terms of both intensity and duration. Moreover, it did not temporally align well with the second peaks (February–March 2012) of internal lee-wave energy flux and FrL. In conclusion, the breaking of the nonlinear internal lee waves played a significant role in generating deep-ocean NIWs near the Xisha 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 731 
 
@@ -373,7 +373,7 @@ In region D (west of the Luzon Strait), hENIWi and hED1i have a strong positive 
 
 To address any concerns that analyzing different depth levels might yield varying results and conclusions, a full-depth analysis of rE at two representative locations (point A0 in region A and point C0 in region C as shown in Fig. 8h) was conducted, because reanalyzing all depths of the entire SCS is beyond our reach due to the large volume of the LLC4320 output. The results indicated that at point A0, rE typically 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 732 
 
@@ -397,7 +397,7 @@ Some tests and discussions on the potential applicability of the newly derived f
 
 The ongoing study of IW spectra is not limited to the study of their spatiotemporal variability and discrepancy with the GM model. The comprehension of the underlying mechanisms driving the IW spectral energy transfer is constantly growing too. In addition to nonlocal interactions among separated scales (such as PSI, ID, and ES; McComas and Bretherton 1977; McComas and Muller¨ 1981), there also exist spectrally local interactions between adjacent scales (e.g., Wu and Pan 2023; Dematteis et al. 2024). Furthermore, it has been found that the direction of spectral energy transfer due to these interaction mechanisms is not always downscale. Wu and Pan (2023) indicated that downscale energy transfer is supplied by PSI and local interactions, while ID can cause cascades in both downscale and upscale directions depending on spectral slopes. Additionally, in the vertically symmetric IW field, ES promotes a forward frequency cascade but without any cascade in the wavenumber domain. Dematteis et al. (2024) revealed that for ID, the energy cascade occurs directly in both wavenumber and frequency; for PSI, it is direct in wavenumber but slightly inverse in frequency, whereas for ES, it is direct in frequency but slightly inverse in wavenumber. Obviously, some conclusions have not yet been unified. These analyses all begin with the GM model; however, real ocean observations sometimes deviate significantly from the GM model results. For example, Eden et al. (2019) found a dependence of IW energy dissipation on vertical wavenumber spectral slope, suggesting that using a fixed value for the slope yields a corresponding error (a factor of 4–5) in existing finescale parameterization estimates of the dissipation rate. In such cases, there may be variations in the mechanism, direction, and rate of spectral energy transfer, potentially posing challenges for the use of the current finescale 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 733 
 
@@ -464,7 +464,7 @@ TABLE A1. The parameters summary table.
 
 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 734 
 
@@ -540,7 +540,7 @@ J O U R N A L O F P H Y S I C A L O C E A N O G R A P H Y
 
 - McComas, C. H., and F. P. Bretherton, 1977: Resonant interaction of oceanic internal waves. J. Geophys. Res., 82, 1397–1412, https://doi.org/10.1029/JC082i009p01397. 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 735 
 
@@ -614,7 +614,7 @@ S U N E T A L .
 
 - Wu, Y., and Y. Pan, 2023: Energy cascade in the Garrett–Munk spectrum of internal gravity waves. J. Fluid Mech., 975, A11, https://doi.org/10.1017/jfm.2023.862. 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 736 
 
@@ -646,7 +646,7 @@ J O U R N A L O F P H Y S I C A L O C E A N O G R A P H Y
 
 - Zhou, C., W. Zhao, J. Tian, Q. Yang, and T. Qu, 2014: Variability of the deep-water overflow in the Luzon Strait. J. Phys. Oceanogr., 44, 2972–2986, https://doi.org/10.1175/JPO-D-14-0113.1. 
 
-Brought to you by Peking University | Unauthenticated | Downloaded 09/19/26 02:16 AM UTC 
+Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 
 
 

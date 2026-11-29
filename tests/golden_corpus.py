@@ -137,13 +137,20 @@ class GoldenCorpusFixture:
         return str(self.sample["doi"])
 
     @property
+    def baseline_input(self) -> dict[str, Any]:
+        if self.sample.get("captured_source_path"):
+            return {}
+        return self.sample.get("baseline_input") or {}
+
+    @property
     def title(self) -> str:
-        return str(self.sample.get("title") or self.doi)
+        return str(
+            self.baseline_input.get("title") or self.sample.get("title") or self.doi
+        )
 
     @property
     def source_url(self) -> str:
-        binding = self.sample.get("baseline_input")
-        if binding and not self.sample.get("captured_source_path"):
+        if binding := self.baseline_input:
             return str(binding["source_url"])
         return str(
             self.sample.get("source_url") or self.sample.get("landing_url") or ""
@@ -151,24 +158,25 @@ class GoldenCorpusFixture:
 
     @property
     def landing_url(self) -> str:
-        return str(
-            self.sample.get("landing_url") or self.sample.get("source_url") or ""
-        )
+        return str(self.sample.get("landing_url") or self.source_url)
 
     @property
     def route_kind(self) -> str:
-        binding = self.sample.get("baseline_input")
-        if binding and not self.sample.get("captured_source_path"):
+        if binding := self.baseline_input:
             return str(binding["route_kind"])
         return str(self.sample.get("route_kind") or "")
 
     @property
     def content_type(self) -> str:
-        return str(self.sample.get("content_type") or "")
+        return str(
+            self.baseline_input.get("content_type")
+            or self.sample.get("content_type")
+            or ""
+        )
 
     @property
     def raw_path(self) -> Path:
-        if binding := self.sample.get("baseline_input"):
+        if binding := self.baseline_input:
             from tests.paths import REPO_ROOT
 
             return REPO_ROOT / binding["path"]
@@ -234,6 +242,8 @@ def iter_golden_corpus_fixtures() -> tuple[GoldenCorpusFixture, ...]:
 
 def _has_replay_asset(sample: dict[str, Any]) -> bool:
     assets = sample.get("assets") if isinstance(sample.get("assets"), dict) else {}
+    if binding := sample.get("baseline_input"):
+        return binding["path"] in assets.values()
     return any(
         name in assets
         for name in ("original.html", "original.xml", "original.pdf", "article.html")
@@ -250,8 +260,14 @@ def _expected_contract_is_valid(expected: object) -> bool:
     )
 
 
-def golden_corpus_fixture_for_doi(doi: str) -> GoldenCorpusFixture:
+def golden_corpus_fixture_for_doi(
+    doi: str, *, historical: bool = False
+) -> GoldenCorpusFixture:
     sample = golden_criteria_sample_for_doi(doi)
+    if historical:
+        sample.pop("baseline_input", None)
+        if binding := sample.get("historical_baseline_input"):
+            sample["baseline_input"] = binding
     if "expected.json" not in sample.get("assets", {}) or not _has_replay_asset(sample):
         raise FileNotFoundError(
             f"Golden corpus fixture is missing expected.json: {doi}"
@@ -272,7 +288,7 @@ def _base_metadata(fixture: GoldenCorpusFixture) -> dict[str, Any]:
         metadata["title"] = fixture.title
         return metadata
     # fixture.title has a DOI display fallback, not bibliographic evidence.
-    title = normalize_text(str(fixture.sample.get("title") or ""))
+    title = normalize_text(fixture.title)
     if title and normalize_doi(title) != normalize_doi(fixture.doi):
         metadata["title"] = title
     return metadata
@@ -291,7 +307,10 @@ def _build_pdf_article(fixture: GoldenCorpusFixture, client_type):
     """Convert captured original bytes through the provider's existing PDF route."""
     metadata = _base_metadata(fixture)
     landing_path = golden_criteria_asset(fixture.doi, "landing.html")
-    if landing_path.is_file():
+    landing_origin = fixture.sample.get("asset_origins", {}).get(
+        "landing.html", fixture.sample.get("origin_kind")
+    )
+    if landing_path.is_file() and landing_origin != "synthetic":
         metadata = _merge_replay_source_metadata(
             metadata,
             parse_html_metadata(landing_path.read_text(), fixture.landing_url),
@@ -409,10 +428,16 @@ def _build_springer_article(fixture: GoldenCorpusFixture):
 
     captured = captured_table_pages(fixture)
     if (
-        not list(golden_criteria_dir_for_doi(fixture.doi).glob("table*.html"))
+        fixture.baseline_input.get("acquisition_route") != "direct_html"
+        and not list(golden_criteria_dir_for_doi(fixture.doi).glob("table*.html"))
         and not captured
     ):
         return _build_springer_inline_article(fixture)
+    return replay_springer_direct_html(fixture, captured)[0]
+
+
+def replay_springer_direct_html(fixture, captured=None):
+    """Run the Springer client with the recorded main entity and table pages."""
     import re
     from urllib.parse import urljoin
 
@@ -423,6 +448,10 @@ def _build_springer_article(fixture: GoldenCorpusFixture):
     responses = {
         fixture.source_url: {"body": body, "headers": {"content-type": "text/html"}}
     }
+    if captured is None:
+        from tests.support.springer_table_pages import captured_table_pages
+
+        captured = captured_table_pages(fixture)
     responses.update(captured)
     landing = springer_provider.choose_public_landing_page_url(
         fixture.landing_url, fixture.source_url
@@ -440,12 +469,13 @@ def _build_springer_article(fixture: GoldenCorpusFixture):
                     "headers": {"content-type": "text/html"},
                 }
     client = springer_provider.SpringerClient(FixtureHtmlTransport(responses), {})
-    context = RuntimeContext(asset_profile="all")
-    raw_payload = client.fetch_raw_fulltext(fixture.doi, metadata, context=context)
-    assets = _captured_body_assets(fixture, raw_payload.content.extracted_assets)
-    return client.to_article_model(
-        metadata, raw_payload, downloaded_assets=assets, context=context
-    )
+    with RuntimeContext(asset_profile="all") as context:
+        raw_payload = client.fetch_raw_fulltext(fixture.doi, metadata, context=context)
+        assets = _captured_body_assets(fixture, raw_payload.content.extracted_assets)
+        article = client.to_article_model(
+            metadata, raw_payload, downloaded_assets=assets, context=context
+        )
+    return article, raw_payload
 
 
 def replay_springer_pdf_fallback(fixture):
@@ -554,11 +584,22 @@ def _build_browser_workflow_article(fixture: GoldenCorpusFixture):
         return client.to_article_model(metadata, raw_payload)
 
     html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
-    markdown_text, extraction = client.extract_markdown(
-        html_text,
-        fixture.source_url,
-        metadata=metadata,
-    )
+    from paper_fetch.extraction.html.signals import HtmlExtractionFailure
+
+    try:
+        markdown_text, extraction = client.extract_markdown(
+            html_text, fixture.source_url, metadata=metadata
+        )
+    except HtmlExtractionFailure as exc:
+        if (
+            exc.reason != "abstract_only"
+            or fixture.provider != "aip"
+            or fixture.sample.get("route_kind") != "pdf_fallback"
+        ):
+            raise
+        return _build_pdf_article(
+            golden_corpus_fixture_for_doi(fixture.doi, historical=True), type(client)
+        )
     extracted_assets = list(extraction.get("extracted_assets") or [])
     if fixture.provider == "tandf":
         from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
@@ -622,11 +663,7 @@ def _captured_body_assets(
 
     fixture_dir = (
         golden_criteria_dir_for_doi(fixture.doi)
-        if fixture.sample.get("baseline_completion")
-        or (
-            fixture.sample.get("baseline_input")
-            and not fixture.sample.get("captured_source_path")
-        )
+        if fixture.sample.get("baseline_completion") or fixture.baseline_input
         else fixture.raw_path.parent
     )
     provenance_path = fixture_dir / "acquisition/provenance.json"
@@ -765,6 +802,8 @@ def _ieee_fixture_metadata(fixture: GoldenCorpusFixture) -> dict[str, Any]:
 
 
 def _build_ieee_article(fixture: GoldenCorpusFixture):
+    if fixture.route_kind == "pdf_fallback":
+        return _build_pdf_article(fixture, IeeeClient)
     metadata = _ieee_fixture_metadata(fixture)
     html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
     extraction = _ieee_html._extract_ieee_html(
@@ -842,18 +881,32 @@ def _build_oxfordacademic_article(fixture: GoldenCorpusFixture):
         fixture.source_url,
         metadata=metadata,
     )
-    return article_from_markdown(
-        source="oxfordacademic_html",
-        metadata=extraction.metadata,
-        doi=fixture.doi,
-        markdown_text=extraction.markdown_text,
-        abstract_sections=[],
-        section_hints=extraction.section_hints,
-        assets=_captured_body_assets(fixture, extraction.extracted_assets),
-        trace=[trace_event("fulltext", "oxfordacademic_html", "ok")],
-        warnings=_oxfordacademic_html.source_mathml_warnings(
-            extraction.source_mathml_error_count
+    from paper_fetch.providers.oxfordacademic import OxfordAcademicClient
+
+    payload = RawFulltextPayload(
+        provider="oxfordacademic",
+        content=ProviderContent(
+            route_kind="html",
+            source_url=fixture.source_url,
+            content_type="text/html",
+            body=html_text.encode(),
+            markdown_text=extraction.markdown_text,
+            merged_metadata=extraction.metadata,
+            extracted_assets=extraction.extracted_assets,
+            diagnostics={
+                "extraction": {
+                    "abstract_sections": extraction.abstract_sections,
+                    "section_hints": extraction.section_hints,
+                    "source_mathml_error_count": extraction.source_mathml_error_count,
+                }
+            },
         ),
+        trace=[trace_event("fulltext", "oxfordacademic_html", "ok")],
+    )
+    return OxfordAcademicClient(HttpTransport(), {}).to_article_model(
+        metadata,
+        payload,
+        downloaded_assets=_captured_body_assets(fixture, extraction.extracted_assets),
     )
 
 
@@ -1108,9 +1161,8 @@ def _build_frontiers_article(fixture: GoldenCorpusFixture):
             landing_url=fixture.landing_url,
         )
     )
-    landing_capture = (
-        fixture.raw_path.parent
-        / "acquisition/regression-2026-09-16/landing-response.bin"
+    landing_capture = golden_criteria_asset(
+        fixture.doi, "acquisition/regression-2026-09-16/landing-response.bin"
     )
     if landing_capture.exists():
         original_graphics = (
@@ -1128,7 +1180,9 @@ def _build_frontiers_article(fixture: GoldenCorpusFixture):
     from tests.support.acquired_publisher_inputs import _record, _response
 
     transport = FixtureHtmlTransport({})
-    api_capture = fixture.raw_path.parent / "acquisition/supplemental-data.json"
+    api_capture = golden_criteria_asset(
+        fixture.doi, "acquisition/supplemental-data.json"
+    )
     if api_capture.exists():
         record, data = _record(fixture.doi, "acquisition/supplemental-data.json")
         transport.responses[record["requested_url"]] = _response(record, data)
@@ -1491,6 +1545,8 @@ def _lightweight_annualreviews_summary(fixture: GoldenCorpusFixture) -> dict[str
 
 
 def _lightweight_ieee_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
+    if fixture.route_kind == "pdf_fallback":
+        return _article_model_positive_summary(_build_ieee_article(fixture), fixture)
     metadata = _ieee_fixture_metadata(fixture)
     html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
     extraction = _ieee_html._extract_ieee_html(
@@ -1836,6 +1892,14 @@ def _register_golden_corpus_adapters() -> None:
                 source="ieee_html",
                 primary_marker=trace_event("fulltext", "ieee_html", "ok"),
             ),
+            fallback_contracts={
+                "pdf_fallback": ProviderGoldenContract(
+                    route_kind="pdf_fallback",
+                    content_prefix="application/pdf",
+                    source="ieee_pdf",
+                    primary_marker=trace_event("fulltext", "ieee_pdf_fallback", "ok"),
+                ),
+            },
         )
     )
     register_golden_corpus_adapter(

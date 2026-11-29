@@ -1,5 +1,5 @@
 ---
-title: "Terrestrial mechanisms of interannual CO2 variability"
+title: "Terrestrial mechanisms of interannual CO<sub>2</sub> variability"
 authors: "N. Zeng, A. Mariotti, P. Wetzel"
 doi: "10.1029/2004gb002273"
 source: "wiley_browser"
@@ -9,7 +9,7 @@ has_abstract: true
 token_estimate: 15240
 ---
 
-# Terrestrial mechanisms of interannual CO2 variability
+# Terrestrial mechanisms of interannual CO<sub>2</sub> variability
 
 ## Abstract
 
@@ -185,152 +185,152 @@ F<sub><em>ta</em></sub> is sometimes referred to as net carbon exchange (NCE) or
 
 ## References (75 total, showing 75)
 
-1. Andreae, M. O. (1991), Biomass burning: Its history, use, and distribution and its impact on environmental quality and global climate, in Global Biomass Burning: Atmospheric, Climatic, and Biospheric Implications, edited by J. S. Levine, pp. 3–21, MIT Press, Cambridge, Mass.
+1. Andreae, M. O. (1991), Biomass burning: Its history, use, and distribution and its impact on environmental quality and global climate, in Global Biomass Burning: Atmospheric, Climatic, and Biospheric Implications, edited by J. S. Levine, pp. 3–21, MIT Press, Cambridge, Mass. https://doi.org/10.7551/mitpress/3286.003.0003
 
 2. Angert, A., S. Biraud, C. Bonfils, W. Buermann, and I. Fung (2004), CO<sub>2</sub> seasonality indicates origins of post-Pinatubo sink, *Geophys. Res. Lett.*, 31, L11103, doi:10.1029/2004GL019760.
 
-3. Bacastow, R. B. (1976), Modulation of atmospheric carbon dioxide by the Southern Oscillation, *Nature*, 261, 116–118.
+3. Bacastow, R. B. (1976), Modulation of atmospheric carbon dioxide by the Southern Oscillation, *Nature*, 261, 116–118. https://doi.org/10.1038/261116a0
 
 4. Barrett, D. J. (2002), Steady state turnover time of carbon in the Australian terrestrial biosphere, *Global Biogeochem. Cycles*, 16(4), 1108, doi:10.1029/2002GB001860.
 
-5. Bousquet, P., et al. (2000), Regional changes in carbon dioxide fluxes of land and oceans since 1980, *Science*, 290, 1342–1346.
+5. Bousquet, P., et al. (2000), Regional changes in carbon dioxide fluxes of land and oceans since 1980, *Science*, 290, 1342–1346. https://doi.org/10.1126/science.290.5495.1342
 
-6. Braswell, B. H., D. S. Schimel, E. Linder, and B. Moore (1997), The response of global terrestrial ecosystems to interannual temperature variability, *Science*, 278, 870–872.
+6. Braswell, B. H., D. S. Schimel, E. Linder, and B. Moore (1997), The response of global terrestrial ecosystems to interannual temperature variability, *Science*, 278, 870–872. https://doi.org/10.1126/science.278.5339.870
 
 7. Cao, M., and S. D. Prince (2002), Increasing terrestrial carbon uptake from the 1980s to the 1990s with changes in climate and atmospheric CO<sub>2</sub>, *Global Bigeochem. Cycles*, 16(4), 1092, doi:10.1029/2001GB001426.
 
-8. Ciais, P., J. W. C. White, M. Trolier, R. J. Francey, J. A. Berry, D. R. Randall, P. J. Sellers, J. G. Collatz, and D. S. Schimel (1995), Partitioning of ocean and land uptake of CO<sub>2</sub> as inferred by δ-<sup>13</sup>C measurements from the NOAA Climate Monitoring and Diagnostics Laboratory Global Air Sampling Network, *J. Geophys. Res.*, 100(D3), 5051–5070.
+8. Ciais, P., J. W. C. White, M. Trolier, R. J. Francey, J. A. Berry, D. R. Randall, P. J. Sellers, J. G. Collatz, and D. S. Schimel (1995), Partitioning of ocean and land uptake of CO<sub>2</sub> as inferred by δ-<sup>13</sup>C measurements from the NOAA Climate Monitoring and Diagnostics Laboratory Global Air Sampling Network, *J. Geophys. Res.*, 100(D3), 5051–5070. https://doi.org/10.1029/94jd02847
 
-9. Collatz, G. J., J. A. Berry, and J. S. Clark (1998), Effects of climate and atmospheric CO<sub>2</sub> partial pressure on the global distribution of C-4 grasses: Present, past, and future, *Oecologia*, 114, 441–454.
+9. Collatz, G. J., J. A. Berry, and J. S. Clark (1998), Effects of climate and atmospheric CO<sub>2</sub> partial pressure on the global distribution of C-4 grasses: Present, past, and future, *Oecologia*, 114, 441–454. https://doi.org/10.1007/s004420050468
 
-10. Conway, T. J., P. P. Tans, L. S. Waterman, K. W. Thoning, D. R. Kitzis, K. A. Masarie, and N. Zhang (1994), Evidence for interannual variability of the carbon cycle from the National Oceanic and Atmospheric Administration/Climate Monitoring and Diagnostics Laboratory Global Air Sampling Network, *J. Geophys. Res.*, 99(D11), 22,831–22,856.
+10. Conway, T. J., P. P. Tans, L. S. Waterman, K. W. Thoning, D. R. Kitzis, K. A. Masarie, and N. Zhang (1994), Evidence for interannual variability of the carbon cycle from the National Oceanic and Atmospheric Administration/Climate Monitoring and Diagnostics Laboratory Global Air Sampling Network, *J. Geophys. Res.*, 99(D11), 22,831–22,856. https://doi.org/10.1029/94jd01951
 
-11. Cox, P. M., et al. (2000), Acceleration of global warming due to carbon-cycle feedbacks in a coupled climate model, *Nature*, 408, N6809, 184–187.
+11. Cox, P. M., et al. (2000), Acceleration of global warming due to carbon-cycle feedbacks in a coupled climate model, *Nature*, 408, N6809, 184–187. https://doi.org/10.1038/35041539
 
 12. Craig, S. (1998), The response of terrestrial carbon exchange and atmospheric CO<sub>2</sub> concentrations to El Niño SST forcing, *Rep. CM-94*, 39 pp., Stockholm Univ., Stockholm, Sweden.
 
 13. Cramer, W., D. W. Kicklighter, A. Bondeau, B. Moore III, G. Churlina, B. Nemry, A. Ruimy, A. L. Schloss, and the participants of the Potsdam NPP Model Intercomparison (1999), Comparing global models of terrestrial net primary productivity (NPP): Overview and key results, Global Change Biol. 5, Suppl. 1, 1–15.
 
-14. Dai, A., and I. Y. Fung (1993), Can climate variability contribute to the “missing” CO<sub>2</sub> sink? *Global Biogeochem. Cycles*, 7(3), 599–609.
+14. Dai, A., and I. Y. Fung (1993), Can climate variability contribute to the “missing” CO<sub>2</sub> sink? *Global Biogeochem. Cycles*, 7(3), 599–609. https://doi.org/10.1029/93gb01165
 
 15. Dargaville, R. J., et al. (2002), Evaluation of terrestrial carbon cycle models with atmospheric CO<sub>2</sub> measurements: Results from transient simulations considering increasing CO<sub>2</sub>, climate, and land-use effects, *Global Biogeochem. Cycles*, 16(4), 1092, doi:10.1029/2001GB001426.
 
-16. Feely, R. A. (1987), Distribution of chemical tracers in the eastern equatorial Pacific during and after the 1982–1983 El Niño/Southern Oscillation event, *J. Geophys. Res.*, 92(C6), 6545–6558.
+16. Feely, R. A. (1987), Distribution of chemical tracers in the eastern equatorial Pacific during and after the 1982–1983 El Niño/Southern Oscillation event, *J. Geophys. Res.*, 92(C6), 6545–6558. https://doi.org/10.1029/jc092ic06p06545
 
-17. Feely, R. A., et al. (2002), Seasonal and interannual variability of CO<sub>2</sub> in the equatorial Pacific, *Deep Sea Res., Part II*, 49, 2443–2469.
+17. Feely, R. A., et al. (2002), Seasonal and interannual variability of CO<sub>2</sub> in the equatorial Pacific, *Deep Sea Res., Part II*, 49, 2443–2469. https://doi.org/10.1016/s0967-0645(02)00044-9
 
 18. Foley, J. A., A. Botta, M. T. Coe, and M. H. Costa (2002), El Niño–Southern Oscillation and the climate, ecosystems, and rivers of Amazonia, *Global Biogeochem. Cycles*, 16(4), 1132, doi:10.1029/2002GB001872.
 
-19. Francey, R. J., et al. (1995), Changes in oceanic and terrestrial carbon uptake since 1982, *Nature*, 373, 326–330.
+19. Francey, R. J., et al. (1995), Changes in oceanic and terrestrial carbon uptake since 1982, *Nature*, 373, 326–330. https://doi.org/10.1038/373326a0
 
-20. Friedlingstein, P., L. Bopp, P. Ciais, J.-L. Dufresne, L. Fairhead, H. LeTreut, P. Monfray, and J. Orr (2001), Positive feedback between future climate change and the carbon cycle, *Geophys. Res. Lett.*, 28(8), 1543–1546.
+20. Friedlingstein, P., L. Bopp, P. Ciais, J.-L. Dufresne, L. Fairhead, H. LeTreut, P. Monfray, and J. Orr (2001), Positive feedback between future climate change and the carbon cycle, *Geophys. Res. Lett.*, 28(8), 1543–1546. https://doi.org/10.1029/2000gl012015
 
 21. Gammon, R., E. Sundquist, and P. Frasier (1985), History of carbon dioxide in the atmosphere, in Atmospheric Carbon Dioxide and the Global Carbon Cycle, edited by J. R. Trabalka, pp. 25–62, U.S. Dep. of Energy, Washington, D. C.
 
-22. Gerard, J. C., B. Nemry, L. M. Francois, and P. Warnant (1999), The interannual change of atmospheric CO<sub>2</sub>: Contribution of subtropical ecosystems? *Geophys. Res. Lett.*, 26(2), 243–246.
+22. Gerard, J. C., B. Nemry, L. M. Francois, and P. Warnant (1999), The interannual change of atmospheric CO<sub>2</sub>: Contribution of subtropical ecosystems? *Geophys. Res. Lett.*, 26(2), 243–246. https://doi.org/10.1029/1998gl900269
 
-23. Giardina, C. P., and M. G. Ryan (2000), Evidence that decomposition rates of organic carbon in mineral soil do not vary with temperature, *Nature*, 404, 858–861.
+23. Giardina, C. P., and M. G. Ryan (2000), Evidence that decomposition rates of organic carbon in mineral soil do not vary with temperature, *Nature*, 404, 858–861. https://doi.org/10.1038/35009076
 
-24. Gu, L. H., et al. (2003), Response of a deciduous forest to the Mount Pinatubo eruption: Enhanced photosynthesis, *Science*, 299(5615), 2035–2038.
+24. Gu, L. H., et al. (2003), Response of a deciduous forest to the Mount Pinatubo eruption: Enhanced photosynthesis, *Science*, 299(5615), 2035–2038. https://doi.org/10.1126/science.1078366
 
 25. Gu, L., W. M. Post, and A. W. King (2004), Fast labile carbon turnover obscures sensitivity of heterotrophic respiration from soil to temperature: A model analysis, *Global Biogeochem. Cycles*, 18, GB1022, doi:10.1029/2003GB002119.
 
-26. Hansen, J., R. Ruedy, M. Sato, and R. Reynolds (1996), Global surface air temperature in 1995: Return to pre-Pinatubo level, *Geophys. Res. Lett.*, 23(13), 1665–1668.
+26. Hansen, J., R. Ruedy, M. Sato, and R. Reynolds (1996), Global surface air temperature in 1995: Return to pre-Pinatubo level, *Geophys. Res. Lett.*, 23(13), 1665–1668. https://doi.org/10.1029/96gl01040
 
-27. Houghton, R. A. (2000), Interannual variability in the global carbon cycle, *J. Geophys. Res.*, 105(D15), 20,121–20,130.
+27. Houghton, R. A. (2000), Interannual variability in the global carbon cycle, *J. Geophys. Res.*, 105(D15), 20,121–20,130. https://doi.org/10.1029/2000jd900041
 
-28. Jones, C. D., and P. M. Cox (2001), Modeling the volcanic signal in the atmospheric CO<sub>2</sub> record, *Global Biogeochem. Cycles*, 15(2), 453–465.
+28. Jones, C. D., and P. M. Cox (2001), Modeling the volcanic signal in the atmospheric CO<sub>2</sub> record, *Global Biogeochem. Cycles*, 15(2), 453–465. https://doi.org/10.1029/2000gb001281
 
-29. Jones, C. D., M. Collins, P. M. Cox, and S. A. Spall (2001), The carbon cycle response to ENSO: A coupled climate-carbon cycle model study, *J. Clim.*, 14, 4113–4129.
+29. Jones, C. D., M. Collins, P. M. Cox, and S. A. Spall (2001), The carbon cycle response to ENSO: A coupled climate-carbon cycle model study, *J. Clim.*, 14, 4113–4129. https://doi.org/10.1175/1520-0442(2001)014<4113:tccrte>2.0.co;2
 
-30. Kaduk, J., and M. Heimann (1994), The climate sensitivity of the Osnabrück-biosphere-model on the ENSO time-scale, *Ecol. Modell.*, 75, 239–256.
+30. Kaduk, J., and M. Heimann (1994), The climate sensitivity of the Osnabrück-biosphere-model on the ENSO time-scale, *Ecol. Modell.*, 75, 239–256. https://doi.org/10.1016/0304-3800(94)90022-1
 
-31. Kalnay, E., et al. (1996), The NCEP/NCAR 40 year reanalysis project, *Bull. Am. Meteorol. Soc.*, 77, 437–471.
+31. Kalnay, E., et al. (1996), The NCEP/NCAR 40 year reanalysis project, *Bull. Am. Meteorol. Soc.*, 77, 437–471. https://doi.org/10.1175/1520-0477(1996)077<0437:tnyrp>2.0.co;2
 
-32. Keeling, C. D., T. P. Whorf, M. Wahlen, and J. Vanderplicht (1995), Interannual extremes in the rate of rise of atmospheric carbon dioxide since 1980, *Nature*, 375, 666–670.
+32. Keeling, C. D., T. P. Whorf, M. Wahlen, and J. Vanderplicht (1995), Interannual extremes in the rate of rise of atmospheric carbon dioxide since 1980, *Nature*, 375, 666–670. https://doi.org/10.1038/375666a0
 
-33. Kindermann, J., G. Wurth, G. H. Kohlmaier, and F. W. Badeck (1996), Interannual variation of carbon exchange fluxes in terrestrial ecosystems, *Global Biogeochem. Cycles*, 10(4), 737–755.
+33. Kindermann, J., G. Wurth, G. H. Kohlmaier, and F. W. Badeck (1996), Interannual variation of carbon exchange fluxes in terrestrial ecosystems, *Global Biogeochem. Cycles*, 10(4), 737–755. https://doi.org/10.1029/96gb02349
 
-34. Kirschbaum, M. U. F. (2000), Will changes in soil organic carbon act as a positive or negative feedback on global warming? *Biogeochemistry*, 48(1), 21–51.
+34. Kirschbaum, M. U. F. (2000), Will changes in soil organic carbon act as a positive or negative feedback on global warming? *Biogeochemistry*, 48(1), 21–51. https://doi.org/10.1023/a:1006238902976
 
-35. Knorr, W. (2000), Annual and interannual CO<sub>2</sub> exchanges of the terrestrial biosphere: Process-based simulations and uncertainties, *Global Ecol. Biogeogr.*, 9(3), 225–252.
+35. Knorr, W. (2000), Annual and interannual CO<sub>2</sub> exchanges of the terrestrial biosphere: Process-based simulations and uncertainties, *Global Ecol. Biogeogr.*, 9(3), 225–252. https://doi.org/10.1046/j.1365-2699.2000.00159.x
 
 36. Krakauer, N. Y., and J. R. Randerson (2003), Do volcanic eruptions enhance or diminish net primary production? Evidence from tree rings, *Global Bigeochem. Cycles*, 17(4), 1118, doi:10.1029/2003GB002076.
 
 37. Langenfelds, R. L., R. J. Francey, B. C. Pak, L. P. Steele, J. Lloyd, C. M. Trudinger, and C. E. Allison (2002), Interannual growth rate variations of atmospheric CO<sub>2</sub> and its δ<sup>13</sup>C, H<sub>2</sub>, CH<sub>4</sub>, and CO between 1992 and 1999 linked to biomass burning, *Global Biogeochem. Cycles*, 16(3), 1048, doi:10.1029/2001GB001466.
 
-38. Lee, K., et al. (1998), Low interannual variability in recent oceanic uptake of atmospheric carbon dioxide, *Nature*, 396, 155–159.
+38. Lee, K., et al. (1998), Low interannual variability in recent oceanic uptake of atmospheric carbon dioxide, *Nature*, 396, 155–159. https://doi.org/10.1038/24139
 
-39. Le Quéré, C., J. C. Orr, P. Monfray, and O. Aumont (2000), Interannual variability of the oceanic sink of CO<sub>2</sub> from 1979 through 1997, *Global Biogeochem. Cycles*, 14(4), 1247–1265.
+39. Le Quéré, C., J. C. Orr, P. Monfray, and O. Aumont (2000), Interannual variability of the oceanic sink of CO<sub>2</sub> from 1979 through 1997, *Global Biogeochem. Cycles*, 14(4), 1247–1265. https://doi.org/10.1029/1999gb900049
 
-40. Le Quéré, C., et al. (2003), Two decades of ocean CO<sub>2</sub> sink and variability, *Tellus*, B55(2), 649–656.
+40. Le Quéré, C., et al. (2003), Two decades of ocean CO<sub>2</sub> sink and variability, *Tellus*, B55(2), 649–656. https://doi.org/10.1034/j.1600-0889.2003.00043.x
 
 41. Liski, J., H. Ilvesniemi, A. Makela, and C. J. Westman (1999), CO<sub>2</sub> emissions from soil in response to climatic warming are overestimated—The decomposition of old soil organic matter is tolerant of temperature, *Ambio*, 28, 171–174.
 
-42. Lucht, W., I. C. Prentice, R. B. Myneni, S. Sitch, P. Friedlingstein, W. Cramer, P. Bousquet, W. Buermann, and B. Smith (2002), Climatic control of the high-latitude vegetation greening trend and Pinatubo effect, *Science*, 296, 1687–1689.
+42. Lucht, W., I. C. Prentice, R. B. Myneni, S. Sitch, P. Friedlingstein, W. Cramer, P. Bousquet, W. Buermann, and B. Smith (2002), Climatic control of the high-latitude vegetation greening trend and Pinatubo effect, *Science*, 296, 1687–1689. https://doi.org/10.1126/science.1071828
 
-43. Mariotti, A., M. V. Struglia, N. Zeng, and K.-M. Lau (2002), The hydrological cycle in the Mediterranean region and implications for the water budget of the Mediterranean Sea, *J. Clim.*, 15, 1674–1690.
+43. Mariotti, A., M. V. Struglia, N. Zeng, and K.-M. Lau (2002), The hydrological cycle in the Mediterranean region and implications for the water budget of the Mediterranean Sea, *J. Clim.*, 15, 1674–1690. https://doi.org/10.1175/1520-0442(2002)015<1674:thcitm>2.0.co;2
 
 44. Marland, G., T. A. Boden, and R. J. Andres (2001), Global, regional, and national CO<sub>2</sub> emissions, in Trends: A Compendium of Data on Global Change, Carbon Dioxide Inf. Anal. Cent., Oak Ridge Natl. Lab., U.S. Dep. of Energy, Oak Ridge, Tenn.
 
-45. McGuire, A. D., et al. (2001), Carbon balance of the terrestrial biosphere in the twentieth century: Analyses of CO<sub>2</sub>, climate, and land use effects with four process-based ecosystem models, *Global Biogeochem. Cycles*, 15(1), 183–206.
+45. McGuire, A. D., et al. (2001), Carbon balance of the terrestrial biosphere in the twentieth century: Analyses of CO<sub>2</sub>, climate, and land use effects with four process-based ecosystem models, *Global Biogeochem. Cycles*, 15(1), 183–206. https://doi.org/10.1029/2000gb001298
 
-46. Melillo, J. M., et al. (2002), Soil warming and carbon-cycle feedbacks to the climate system, *Science*, 298, 2173–2176.
+46. Melillo, J. M., et al. (2002), Soil warming and carbon-cycle feedbacks to the climate system, *Science*, 298, 2173–2176. https://doi.org/10.1126/science.1074153
 
-47. Nakazawa, T., S. Morimoto, S. Aoki, and M. Tanaka (1997), Temporal and spatial variations of the carbon isotopic ratio of atmospheric carbon dioxide in the western Pacific region, *J. Geophys. Res.*, 102(D1), 1271–1285.
+47. Nakazawa, T., S. Morimoto, S. Aoki, and M. Tanaka (1997), Temporal and spatial variations of the carbon isotopic ratio of atmospheric carbon dioxide in the western Pacific region, *J. Geophys. Res.*, 102(D1), 1271–1285. https://doi.org/10.1029/96jd02720
 
-48. Nemani, R. R., et al. (2003), Climate-driven increases in global terrestrial net primary production from 1982 to 1999, *Science*, 300, 1560–1563.
+48. Nemani, R. R., et al. (2003), Climate-driven increases in global terrestrial net primary production from 1982 to 1999, *Science*, 300, 1560–1563. https://doi.org/10.1126/science.1082750
 
-49. New, M., M. Hulme, and P. Jones (2000), Representing twentieth-century space-time climate variability: II. Development of 1901–96 monthly grids of terrestrial surface climate, *J. Clim.*, 13, 2217–2238.
+49. New, M., M. Hulme, and P. Jones (2000), Representing twentieth-century space-time climate variability: II. Development of 1901–96 monthly grids of terrestrial surface climate, *J. Clim.*, 13, 2217–2238. https://doi.org/10.1175/1520-0442(2000)013<2217:rtcstc>2.0.co;2
 
-50. Page, S. E., et al. (2002), The amount of carbon released from peat and forest fires in Indonesia during 1997, *Nature*, 420, 61–65.
+50. Page, S. E., et al. (2002), The amount of carbon released from peat and forest fires in Indonesia during 1997, *Nature*, 420, 61–65. https://doi.org/10.1038/nature01131
 
 51. Peylin, P., P. Bousquet, C. Le Quéré, S. A. Sitch, P. Friedlingstein, G. McKinley, N. Gruber, P. Rayner, and P. Ciais (2005), Multiple constraints on regional CO<sub>2</sub> flux variations over land and oceans, *Global Biogeochem. Cycles*, GB1011, doi:10.1029/2003GB002214.
 
 52. Potter, C., S. Klooster, M. Steinbach, P. Tan, V. Kumar, S. Shekhar, R. Nemani, and R. Myneni (2003), Global teleconnections of climate to terrestrial carbon flux, *J. Geophys. Res.*, 108(D17), 4556, doi:10.1029/2002JD002979.
 
-53. Prentice, I. C., M. Heimann, and S. Sitch (2000), The carbon balance of the terrestrial biosphere: Ecosystem models and atmospheric observations, *Ecol. Appl.*, 10, 1553–1573.
+53. Prentice, I. C., M. Heimann, and S. Sitch (2000), The carbon balance of the terrestrial biosphere: Ecosystem models and atmospheric observations, *Ecol. Appl.*, 10, 1553–1573. https://doi.org/10.1890/1051-0761(2000)010[1553:tcbott]2.0.co;2
 
 54. Prentice, I. C., et al. (2001), The carbon cycle and atmospheric carbon dioxide, in The Intergovernmental Panel on Climate Change (IPCC) Third Assessment Report, edited by J. T. Houghton, and D. Yihui, pp. 183–239, Cambridge Univ. Press, New York.
 
-55. Rayner, P. J., R. M. Law, and R. Dargaville (1999), The relationship between tropical CO<sub>2</sub> fluxes and the El Niño–Southern Oscillation, *Geophys. Res. Lett.*, 26(4), 493–496.
+55. Rayner, P. J., R. M. Law, and R. Dargaville (1999), The relationship between tropical CO<sub>2</sub> fluxes and the El Niño–Southern Oscillation, *Geophys. Res. Lett.*, 26(4), 493–496. https://doi.org/10.1029/1999gl900008
 
 56. Reichenau, T. G., and G. Esser (2003), Is interannual fluctuation of atmospheric CO<sub>2</sub> dominated by combined effects of ENSO and volcanic aerosols? *Global Biogeochem. Cycles*, 17(4), 1094, doi:10.1029/2002GB002025.
 
-57. Roderick, M. L., G. D. Farquhar, S. L. Berry, and I. R. Noble (2001), On the direct effect of clouds and atmospheric particles on the productivity and structure of vegetation, *Oecologia*, 129, 21–30.
+57. Roderick, M. L., G. D. Farquhar, S. L. Berry, and I. R. Noble (2001), On the direct effect of clouds and atmospheric particles on the productivity and structure of vegetation, *Oecologia*, 129, 21–30. https://doi.org/10.1007/s004420100760
 
-58. Roedenbeck, C., S. Houweling, M. Gloor, and M. Heimann (2003), CO<sub>2</sub> flux history 1982–2001 inferred from atmospheric data using a global inversion of atmospheric transport, *Atmos. Chem. Phys.*, 3, 1919–1964.
+58. Roedenbeck, C., S. Houweling, M. Gloor, and M. Heimann (2003), CO<sub>2</sub> flux history 1982–2001 inferred from atmospheric data using a global inversion of atmospheric transport, *Atmos. Chem. Phys.*, 3, 1919–1964. https://doi.org/10.5194/acp-3-1919-2003
 
-59. Ropelewski, C. F., and M. S. Halpert (1987), Global and regional scale precipitation associated with El Niño/Southern Oscillation, *Mon. Weather Rev.*, 115, 1606–1626.
+59. Ropelewski, C. F., and M. S. Halpert (1987), Global and regional scale precipitation associated with El Niño/Southern Oscillation, *Mon. Weather Rev.*, 115, 1606–1626. https://doi.org/10.1175/1520-0493(1987)115<1606:garspp>2.0.co;2
 
 60. Schaefer, K., A. S. Denning, N. Suits, J. Kaduk, I. Baker, S. Los, and L. Prihodko (2002), Effect of climate on interannual variability of terrestrial CO<sub>2</sub> fluxes, *Global Biogeochem. Cycles*, 16(4), 1102, doi:10.1029/2002GB001928.
 
-61. Six, K. D., and E. Maier-Reimer (1996), Effects of plankton dynamics on seasonal carbon fluxes in an ocean general circulation model, *Global Biogeochem. Cycles*, 10(4), 559–583.
+61. Six, K. D., and E. Maier-Reimer (1996), Effects of plankton dynamics on seasonal carbon fluxes in an ocean general circulation model, *Global Biogeochem. Cycles*, 10(4), 559–583. https://doi.org/10.1029/96gb02561
 
-62. Stott, P. A., et al. (2000), External control of 20th century temperature by natural and anthropogenic forcings, *Science*, 290, 2133–2137.
+62. Stott, P. A., et al. (2000), External control of 20th century temperature by natural and anthropogenic forcings, *Science*, 290, 2133–2137. https://doi.org/10.1126/science.290.5499.2133
 
-63. Tian, H. Q., et al. (1998), Effect of interannual climate variability on carbon storage in Amazonian ecosystems, *Nature*, 396, 664–667.
+63. Tian, H. Q., et al. (1998), Effect of interannual climate variability on carbon storage in Amazonian ecosystems, *Nature*, 396, 664–667. https://doi.org/10.1038/25328
 
-64. Trumbore, S. E., O. A. Chadwick, and R. Amundson (1996), Rapid exchange between soil carbon and atmospheric carbon dioxide by temperature change, *Science*, 272, 393–396.
+64. Trumbore, S. E., O. A. Chadwick, and R. Amundson (1996), Rapid exchange between soil carbon and atmospheric carbon dioxide by temperature change, *Science*, 272, 393–396. https://doi.org/10.1126/science.272.5260.393
 
-65. van der Werf, G. R., J. T. Randerson, G. J. Collatz, and L. Giglio (2003), Carbon emissions from fires in tropical and subtropical ecosystems, *Global Change Biol.*, 9, 547–562.
+65. van der Werf, G. R., J. T. Randerson, G. J. Collatz, and L. Giglio (2003), Carbon emissions from fires in tropical and subtropical ecosystems, *Global Change Biol.*, 9, 547–562. https://doi.org/10.1046/j.1365-2486.2003.00604.x
 
-66. van der Werf, G. R., et al. (2004), Continental-scale partitioning of fire emissions during the 1997 to 2001 El Niño/La Niña period, *Science*, 303, 73–76.
+66. van der Werf, G. R., et al. (2004), Continental-scale partitioning of fire emissions during the 1997 to 2001 El Niño/La Niña period, *Science*, 303, 73–76. https://doi.org/10.1126/science.1090753
 
 67. Wetzel, P., A. Winguth, and E. Maier-Reimer (2005), Sea-to-air CO<sub>2</sub> flux from 1948 to 2003: A model study, *Global Biogeochem. Cycles*, doi:10.1029/2004GB002339, in press.
 
-68. Winguth, A. M. E., M. Heimann, K. D. Kurz, E. Maier-Reimer, U. Mikolajewicz, and J. Segschneider (1994), El-Niño–Southern Oscillation related fluctuations of the marine carbon cycle, *Global Bigeochem. Cycles*, 8(1), 39–63.
+68. Winguth, A. M. E., M. Heimann, K. D. Kurz, E. Maier-Reimer, U. Mikolajewicz, and J. Segschneider (1994), El-Niño–Southern Oscillation related fluctuations of the marine carbon cycle, *Global Bigeochem. Cycles*, 8(1), 39–63. https://doi.org/10.1029/93gb03134
 
-69. Zeng, N. (1999), Seasonal cycle and interannual variability in the Amazon hydrologic cycle, *J. Geophys. Res.*, 104(D8), 9097–9106.
+69. Zeng, N. (1999), Seasonal cycle and interannual variability in the Amazon hydrologic cycle, *J. Geophys. Res.*, 104(D8), 9097–9106. https://doi.org/10.1029/1998jd200088
 
-70. Zeng, N. (2003), Glacial-interglacial atmospheric CO<sub>2</sub> changes–The glacial burial hypothesis, *Adv. Atmos. Sci.*, 20, 677–693.
+70. Zeng, N. (2003), Glacial-interglacial atmospheric CO<sub>2</sub> changes–The glacial burial hypothesis, *Adv. Atmos. Sci.*, 20, 677–693. https://doi.org/10.1007/bf02915395
 
-71. Zeng, N., and J. D. Neelin (1999), A land-atmosphere interaction theory for the tropical deforestation problem, *J. Clim.*, 12, 857–872.
+71. Zeng, N., and J. D. Neelin (1999), A land-atmosphere interaction theory for the tropical deforestation problem, *J. Clim.*, 12, 857–872. https://doi.org/10.1175/1520-0442(1999)012<0857:alaitf>2.0.co;2
 
-72. Zeng, N., J. D. Neelin, and C. Chou (2000a), A quasi-equilibrium tropical circulation model—Implementation and simulation, *J. Atmos. Sci.*, 57, 1767–1796.
+72. Zeng, N., J. D. Neelin, and C. Chou (2000a), A quasi-equilibrium tropical circulation model—Implementation and simulation, *J. Atmos. Sci.*, 57, 1767–1796. https://doi.org/10.1175/1520-0469(2000)057<1767:aqetcm>2.0.co;2
 
-73. Zeng, N., J. W. Shuttleworth, and J. H. C. Gash (2000b), Influence of temporal variability of rainfall on interception loss: I. Point analysis, *J. Hydrol.*, 228, 228–241.
+73. Zeng, N., J. W. Shuttleworth, and J. H. C. Gash (2000b), Influence of temporal variability of rainfall on interception loss: I. Point analysis, *J. Hydrol.*, 228, 228–241. https://doi.org/10.1016/s0022-1694(00)00140-2
 
 74. Zeng, N., H. Qian, E. Munoz, and R. Iacono (2004), How strong is carbon-climate feedback under global warming? *Geophys. Res. Lett.*, 31, L20203, doi:10.1029/2004GL020904.
 
-75. Zhou, L. M., C. J. Tucker, R. K. Kaufmann, D. Slayback, N. V. Shabanov, V. Nikolay, and R. B. Myneni (2001), Variations in northern vegetation activity inferred from satellite data of vegetation index during 1981 to 1999, *J. Geophys. Res.*, 106(D17), 20,069–20,083.
+75. Zhou, L. M., C. J. Tucker, R. K. Kaufmann, D. Slayback, N. V. Shabanov, V. Nikolay, and R. B. Myneni (2001), Variations in northern vegetation activity inferred from satellite data of vegetation index during 1981 to 1999, *J. Geophys. Res.*, 106(D17), 20,069–20,083. https://doi.org/10.1029/2000jd000115

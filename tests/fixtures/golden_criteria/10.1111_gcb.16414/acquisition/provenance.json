@@ -1108,6 +1108,22 @@
       "body_file": "acquisition/browser-retry-2026-09-16/51b50d5743a8-dfb918e8e354-browser-http.bin",
       "size": 569220,
       "sha256": "dfb918e8e3545041c94dc4fb3631ed2c5601912a5c68b3f76ba7f489d6a57d8b"
+    },
+    {
+      "doi": "10.1111/gcb.16414",
+      "provider": "wiley",
+      "final_url": "https://onlinelibrary.wiley.com/doi/10.1111/gcb.16414",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:57:27.395776+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 1285180,
+      "sha256": "856e8b28f584440ac80151d8549c54de27582f6db1c14fdac97ae1a5782fd00d",
+      "route": "browser_html",
+      "source_url": "https://onlinelibrary.wiley.com/doi/10.1111/gcb.16414"
     }
   ],
   "scope": "Original response entity bytes after project HTTP decompression; no browser authentication or challenge bypass. Headers omit Set-Cookie only. Main golden extraction route unchanged."

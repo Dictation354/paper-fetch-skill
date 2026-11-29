@@ -89,6 +89,7 @@ def prepare_retained_object_links(
             for attr in (
                 "data-rid",
                 "data-modal-source-id",
+                "ref-data-modal-source-id",
                 "reveal-id",
                 "data-open",
                 "data-target",

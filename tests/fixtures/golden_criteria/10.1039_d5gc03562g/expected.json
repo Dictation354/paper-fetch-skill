@@ -22,53 +22,79 @@
     "sample_id": "10.1039_d5gc03562g",
     "provider": "rsc",
     "doi": "10.1039/d5gc03562g",
-    "original": "tests/fixtures/golden_criteria/10.1039_d5gc03562g/original.html",
-    "sha256": "3f6cac39d32314d4233c01fc58747d0ae2da2c3bc99dc53687b1fe35c0ca17eb",
+    "original": "tests/fixtures/golden_criteria/10.1039_d5gc03562g/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "9297349ac6b58452a63e339e770a10f2f8aadb51067f29395ad1a7ab4ec15a44",
     "format": "html",
+    "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
       "authors": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_complete_source_author_order",
         "source_count": 8,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_complete_source_author_order"
+        "scope": "complete captured author list and order"
       },
       "references": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_reference_text_and_doi",
         "source_count": 64,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_reference_text_and_doi"
+        "scope": "all captured reference text, numeric tokens and independently decoded DOI, in source order"
       },
       "prose": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_prose_blocks_in_order",
         "source_count": 48,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_prose_blocks_in_order"
+        "scope": "Selected source prose and heading runs in order; decimal points, signs, case and scientific script roles retained; editorial punctuation normalized. Citation/footnote markers are separately scoped."
       },
       "figures": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_figure_captions",
         "source_count": 5,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_figure_captions"
+        "scope": "Captured caption runs preserve scientific symbols; captions bound to their own source image or original shared panel group. Explicit inline assets also checked against available retained prose neighbors."
       },
       "tables": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_cells",
         "source_count": 0,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_cells"
+        "scope": "Source data rows and column assignments checked within owned output table groups without reuse; scripts and fractions retained. Captured float/callout and gallery placement contracts applied; one-column boxes and semantic lists retain text checks."
       },
       "notes_and_statements": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_notes_and_retained_statements",
         "source_count": 1,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_notes_and_retained_statements"
+        "scope": "all captured table notes and bounded data/code availability statements"
       },
       "tex": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_tex_formulas_preserve_structure",
         "source_count": 0,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_tex_formulas_preserve_structure"
+        "scope": "source TeX including scripts/fractions; whitespace, display style and equivalent delimiters normalized"
       },
       "mathml": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_mathml_numeric_and_structural_facts",
         "source_count": 0,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_mathml_numeric_and_structural_facts"
+        "scope": "numeric content, identifiers, critical operators and minimum subscript/superscript/fraction/root structure per original expression; not full AST equivalence"
       },
       "citation_targets": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_citations_resolve_to_ordered_references",
         "source_count": 0,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_citations_resolve_to_ordered_references"
+        "scope": "original callout targets map to the same ordered bibliography and DOI; not a proof of all final inline anchors"
       },
       "image_identity": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_rendered_images_have_original_source_identity",
         "source_count": null,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_rendered_images_have_original_source_identity"
+        "scope": "each emitted image has original URL/rendition identity; every captured figure with an image maps back to that same figure DOM or same-page viewer entry; captured binaries use separate collection tests"
       }
     },
     "limitations": [
-      "Supplementary scope covers the article-owned entry and link; its payload is outside the review."
+      "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
+      "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
+      "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
+      "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence."
+    ],
+    "author_source": "meta[name=\"citation_author\"]",
+    "provenance": "tests/fixtures/golden_criteria/10.1039_d5gc03562g/acquisition/provenance.json",
+    "captured_image_files": [
+      "tests/fixtures/golden_criteria/10.1039_d5gc03562g/body_assets/m_d5gc03562g-ga.png",
+      "tests/fixtures/golden_criteria/10.1039_d5gc03562g/body_assets/m_d5gc03562g-f1.png",
+      "tests/fixtures/golden_criteria/10.1039_d5gc03562g/body_assets/m_d5gc03562g-f2.png",
+      "tests/fixtures/golden_criteria/10.1039_d5gc03562g/body_assets/m_d5gc03562g-f3.png",
+      "tests/fixtures/golden_criteria/10.1039_d5gc03562g/body_assets/m_d5gc03562g-f4.png"
+    ],
+    "binary_tests": [
+      "tests/integration/test_fixture_provenance.py"
     ],
     "formula_audit": {
       "selected": 0,
@@ -76,5 +102,12 @@
       "mathml_checked": 0,
       "empty_excluded": 0
     }
-  }
+  },
+  "source_objects": [
+    {
+      "sha256": "9297349ac6b58452a63e339e770a10f2f8aadb51067f29395ad1a7ab4ec15a44",
+      "tables": [],
+      "mathml": []
+    }
+  ]
 }

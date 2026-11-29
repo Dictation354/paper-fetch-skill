@@ -113,6 +113,22 @@
       "sha256": "3c66eea3d46a8fb3398147efca9652caa49b5ec56d7bf449ba4618afa745a8fa",
       "doi": "10.1175/jtech-d-24-0028.1",
       "provider": "ams"
+    },
+    {
+      "doi": "10.1175/jtech-d-24-0028.1",
+      "provider": "ams",
+      "final_url": "https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:57:56.602264+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 1368002,
+      "sha256": "082e597a6af21faa07ce711af1a6616c57edc325bb0b214c496eac9c82f615a8",
+      "route": "browser_html",
+      "source_url": "https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml"
     }
   ]
 }

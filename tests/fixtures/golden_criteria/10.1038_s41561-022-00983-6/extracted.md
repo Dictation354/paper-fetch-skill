@@ -54,8 +54,8 @@ Research on the link between Arctic ozone and climate began in 2011, when one of
 
 ## References (3 total, showing 3)
 
-1. Solomon, S. A review of concepts and history. *Rev. Geophys.* **37**, 275–316 (1999). **A review article describing the history and processes of the depletion of Antarctic ozone.**
+1. Solomon, S. A review of concepts and history. *Rev. Geophys.* **37**, 275–316 (1999). **A review article describing the history and processes of the depletion of Antarctic ozone.** https://doi.org/10.1029/1999rg900008
 
-2. Thompson, D. et al. Signatures of the Antarctic ozone hole in Southern Hemisphere Surface Climate Change. *Nat. Geosci.* **4**, 741–749 (2011). **A review article describing the effects of the ozone hole on the Southern Hemisphere climate.**
+2. Thompson, D. et al. Signatures of the Antarctic ozone hole in Southern Hemisphere Surface Climate Change. *Nat. Geosci.* **4**, 741–749 (2011). **A review article describing the effects of the ozone hole on the Southern Hemisphere climate.** https://doi.org/10.1038/ngeo1296
 
-3. Manney, G. L. et al. Record-Low Arctic Stratospheric Ozone in 2020: MLS Observations of Chemical Processes and Comparisons With Previous Extreme Winters. *Geophys. Res. Lett.* **47**, e2020GL089063 (2020). **This paper describes the Arctic ozone depletion event of 2020 and puts it into context.**
+3. Manney, G. L. et al. Record-Low Arctic Stratospheric Ozone in 2020: MLS Observations of Chemical Processes and Comparisons With Previous Extreme Winters. *Geophys. Res. Lett.* **47**, e2020GL089063 (2020). **This paper describes the Arctic ozone depletion event of 2020 and puts it into context.** https://doi.org/10.1029/2020gl089063

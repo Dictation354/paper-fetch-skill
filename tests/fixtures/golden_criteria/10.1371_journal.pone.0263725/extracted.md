@@ -168,7 +168,7 @@ The data underlying the results presented in the study are available from: [http
 
 3. Ross C, Terras M, Warwick C, Welsh A. Enabled backchannel: Conference Twitter use by digital humanists. Journal of Documentation. 2011;67(2): 214–237.
 
-4. Paradis N, Knoll MA, Shah C, Lambert C, Delouya G, Bahig H, et al.. Twitter: A Platform for Dissemination and Discussion of Scientific Papers in Radiation Oncology. American Journal of Clinical Oncology. 2020;43(6):442–445. doi: [10.1097/COC.0000000000000685](https://doi.org/10.1097/COC.0000000000000685) 32167936
+4. Paradis N, Knoll MA, Shah C, Lambert C, Delouya G, Bahig H, et al. Twitter: A Platform for Dissemination and Discussion of Scientific Papers in Radiation Oncology. American Journal of Clinical Oncology. 2020;43(6):442–445. doi: [10.1097/COC.0000000000000685](https://doi.org/10.1097/COC.0000000000000685) 32167936
 
 5. Lenhart A, Purcell K, Smith A, Zickuhr K. Social Media & Mobile Internet Use among Teens and Young Adults. Millennials. Pew internet American life project. 2010.
 
@@ -194,11 +194,11 @@ The data underlying the results presented in the study are available from: [http
 
 16. Greenwood S, Perrin A, Duggan M. Social media update 2016. Pew Research Center. 2016;11(2):1–18.
 
-17. Hadjipanayis A, Efstathiou E, Altorjai P, Stiris T, Valiulis A, Koletzko B, et al.. Social media and children: what is the paediatrician’s role? European journal of pediatrics. 2019;178(10):1605–12. doi: [10.1007/s00431-019-03458-w](https://doi.org/10.1007/s00431-019-03458-w) 31468108
+17. Hadjipanayis A, Efstathiou E, Altorjai P, Stiris T, Valiulis A, Koletzko B, et al. Social media and children: what is the paediatrician’s role? European journal of pediatrics. 2019;178(10):1605–12. doi: [10.1007/s00431-019-03458-w](https://doi.org/10.1007/s00431-019-03458-w) 31468108
 
 18. Appel G, Grewal L, Hadi R, Stephen AT. The future of social media in marketing. Journal of the Academy of Marketing Science. 2020;48(1):79–95. doi: [10.1007/s11747-019-00695-1](https://doi.org/10.1007/s11747-019-00695-1) 32431463
 
-19. Chandrasekar T, Goldberg H, Klaassen Z, Wallis CJD, Leong JY, Liem S, et al.. Twitter and academic Urology in the United States and Canada: a comprehensive assessment of the Twitterverse in 2019. BJU Int. 2020;125(1):173–81. doi: [10.1111/bju.14920](https://doi.org/10.1111/bju.14920) 31602782
+19. Chandrasekar T, Goldberg H, Klaassen Z, Wallis CJD, Leong JY, Liem S, et al. Twitter and academic Urology in the United States and Canada: a comprehensive assessment of the Twitterverse in 2019. BJU Int. 2020;125(1):173–81. doi: [10.1111/bju.14920](https://doi.org/10.1111/bju.14920) 31602782
 
 20. López-Goñi I, Sánchez-Angulo M. Social networks as a tool for science communication and public engagement: focus on Twitter. FEMS Microbiology Letters. 2017;365(2).
 
@@ -236,7 +236,7 @@ The data underlying the results presented in the study are available from: [http
 
 37. Repiso R, Castillo-Esparcia A, Torres-Salinas D. Altmetrics, alternative indicators for Web of Science Communication studies journals. Scientometrics. 2019;119(2):941–58.
 
-38. Hassan S-U, Aljohani NR, Shabbir M, Ali U, Iqbal S, Sarwar R, et al.. Tweet Coupling: a social media methodology for clustering scientific publications. Scientometrics. 2020;124:973–91.
+38. Hassan S-U, Aljohani NR, Shabbir M, Ali U, Iqbal S, Sarwar R, et al. Tweet Coupling: a social media methodology for clustering scientific publications. Scientometrics. 2020;124:973–91.
 
 39. Ananiadou S, Thompson P, Nawaz R, editors. Enhancing search: Events and their discourse context. International conference on intelligent text processing and computational linguistics; 2013: Springer.
 
@@ -278,6 +278,6 @@ The data underlying the results presented in the study are available from: [http
 
 58. Hassan S-U, Bowman TD, Shabbir M, Akhtar A, Imran M, Aljohani NR. Influential tweeters in relation to highly cited articles in altmetric big data. Scientometrics. 2019;119(1):481–93.
 
-59. Nason GJ, O’Kelly F, Kelly ME, Phelan N, Manecksha RP, Lawrentschuk N, et al.. The emerging use of T witter by urological journals. BJU international. 2015;115(3):486–90. doi: [10.1111/bju.12840](https://doi.org/10.1111/bju.12840) 24925047
+59. Nason GJ, O’Kelly F, Kelly ME, Phelan N, Manecksha RP, Lawrentschuk N, et al. The emerging use of T witter by urological journals. BJU international. 2015;115(3):486–90. doi: [10.1111/bju.12840](https://doi.org/10.1111/bju.12840) 24925047
 
 60. Smith ZL, Chiang AL, Bowman D, Wallace MB. Longitudinal relationship between social media activity and article citations in the journal Gastrointestinal Endoscopy. Gastrointestinal endoscopy. 2019;90(1):77–83. doi: [10.1016/j.gie.2019.03.028](https://doi.org/10.1016/j.gie.2019.03.028) 30935934

@@ -320,7 +320,7 @@ The ERA5 reanalysis was downloaded from the Copernicus Climate Change Service Cl
 
 - Eymard, L., and Coauthors, 1999: Surface fluxes in the North Atlantic current during CATCH/FASTEX. <em>Quart. J. Roy. Meteor. Soc.</em>, **125**, 3563–3599, https://doi.org/10.1002/qj.49712556121.
 
-- Fairall, C. W., E. F. Bradley, J. E. Hare, A. A. Grachev, and J. B. Edson, 2003: Bulk parameterization of air–sea fluxes: Updates and verification for the COARE algorithm. <em>J. Climate</em>, **16**, 571–591, https://doi.org/10.1175/1520-0442(2003)016<0571:BPOASF&gt;2.0.CO;2.
+- Fairall, C. W., E. F. Bradley, J. E. Hare, A. A. Grachev, and J. B. Edson, 2003: Bulk parameterization of air–sea fluxes: Updates and verification for the COARE algorithm. <em>J. Climate</em>, **16**, 571–591, https://doi.org/10.1175/1520-0442(2003)016<0571:BPOASF&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(2003)016<0571:bpoasf>2.0.co;2
 
 - Fairall, C. W., and Coauthors, 2011: Implementation of the Coupled Ocean-Atmosphere Response Experiment flux algorithm with CO<sub>2</sub>, dimethyl sulfide, and O<sub>3</sub>. <em>J. Geophys. Res.</em>, **116**, C00F09, https://doi.org/10.1029/2010JC006884.
 
@@ -330,7 +330,7 @@ The ERA5 reanalysis was downloaded from the Copernicus Climate Change Service Cl
 
 - Goni, G. J., and Coauthors, 2019: More than 50 years of successful continuous temperature section measurements by the global expendable bathythermograph network, its integrability, societal benefits, and future. <em>Front. Mar. Sci.</em>, **6**, 452, https://doi.org/10.3389/fmars.2019.00452.
 
-- Grist, J. P., and S. A. Josey, 2003: Inverse analysis adjustment of the SOC air–sea flux climatology using ocean heat transport constraints. <em>J. Climate</em>, **16**, 3274–3295, https://doi.org/10.1175/1520-0442(2003)016<3274:IAAOTS&gt;2.0.CO;2.
+- Grist, J. P., and S. A. Josey, 2003: Inverse analysis adjustment of the SOC air–sea flux climatology using ocean heat transport constraints. <em>J. Climate</em>, **16**, 3274–3295, https://doi.org/10.1175/1520-0442(2003)016<3274:IAAOTS&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(2003)016<3274:iaaots>2.0.co;2
 
 - Hempel, S., M. König, C. Menz, D. Janke, B. Amon, T. M. Banhazi, F. Estellés, and T. Amon, 2018: Uncertainty in the measurement of indoor temperature and humidity in naturally ventilated dairy buildings as influenced by measurement technique and data variability. <em>Biosyst. Eng.</em>, **166**, 58–75, https://doi.org/10.1016/j.biosystemseng.2017.11.004.
 
@@ -350,7 +350,7 @@ The ERA5 reanalysis was downloaded from the Copernicus Climate Change Service Cl
 
 - McPhaden, M. J., and Coauthors, 2009: RAMA: The research moored array for African–Asian–Australian monsoon analysis and prediction. <em>Bull. Amer. Meteor. Soc.</em>, **90**, 459–480, https://doi.org/10.1175/2008BAMS2608.1.
 
-- Moore, G. W. K., and I. A. Renfrew, 2002: An assessment of the surface turbulent heat fluxes from the NCEP–NCAR reanalysis over the western boundary currents. <em>J. Climate</em>, **15**, 2020–2037, https://doi.org/10.1175/1520-0442(2002)015<2020:AAOTST&gt;2.0.CO;2.
+- Moore, G. W. K., and I. A. Renfrew, 2002: An assessment of the surface turbulent heat fluxes from the NCEP–NCAR reanalysis over the western boundary currents. <em>J. Climate</em>, **15**, 2020–2037, https://doi.org/10.1175/1520-0442(2002)015<2020:AAOTST&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(2002)015<2020:aaotst>2.0.co;2
 
 - Payne, R. E., and Coauthors, 2002: A comparison of buoy meteorological systems. *UOP Technical Report 02-05, Woods Hole Oceanographic Institution*, 67 pp.
 
@@ -362,7 +362,7 @@ The ERA5 reanalysis was downloaded from the Copernicus Climate Change Service Cl
 
 - Schellenberg, R., 2002: The Trouble with humidity: the hidden challenges of RH calibration. Veriteq instruments, 3 pp., http://www.vaisala.com/Vaisala%20Documents/White%20Papers/lsh-Trouble-with-Humidity.pdf.
 
-- Smith, S. R., D. M. Legler, and K. V. Verzone, 2001: Quantifying uncertainties in NCEP reanalyses using high-quality research vessel observations. <em>J. Climate</em>, **14**, 4062–4072, https://doi.org/10.1175/1520-0442(2001)014<4062:QUINRU&gt;2.0.CO;2.
+- Smith, S. R., D. M. Legler, and K. V. Verzone, 2001: Quantifying uncertainties in NCEP reanalyses using high-quality research vessel observations. <em>J. Climate</em>, **14**, 4062–4072, https://doi.org/10.1175/1520-0442(2001)014<4062:QUINRU&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(2001)014<4062:quinru>2.0.co;2
 
 - Smith, S. R., K. Briggs, M. A. Bourassa, J. Elya, and C. R. Paver, 2018: Shipboard automated meteorological and oceanographic system data archive: 2005–2017. <em>Geosci. Data J.</em>, **6**, 73–86, https://doi.org/10.1002/gdj3.59.
 
@@ -370,9 +370,9 @@ The ERA5 reanalysis was downloaded from the Copernicus Climate Change Service Cl
 
 - Taylor, S. T., and C. H. Cheng, 2010: Economizer high limit controls and why enthalpy economizers don’t work. <em>ASHRAE J.</em>, **52**, 12–28.
 
-- Thadathil, P., A. K. Ghosh, J. Pattanaik, and J. Ratnakaran, 1999: A quality-control procedure for surface temperature and surface layer inversion in the XBT data archive from the Indian Ocean. <em>J. Atmos. Oceanic Technol.</em>, **16**, 980–982, https://doi.org/10.1175/1520-0426(1999)016<0980:AQCPFS&gt;2.0.CO;2.
+- Thadathil, P., A. K. Ghosh, J. Pattanaik, and J. Ratnakaran, 1999: A quality-control procedure for surface temperature and surface layer inversion in the XBT data archive from the Indian Ocean. <em>J. Atmos. Oceanic Technol.</em>, **16**, 980–982, https://doi.org/10.1175/1520-0426(1999)016<0980:AQCPFS&gt;2.0.CO;2. https://doi.org/10.1175/1520-0426(1999)016<0980:aqcpfs>2.0.co;2
 
-- Trenberth, K. E., and J. M. Caron, 2001: Estimates of meridional atmosphere and ocean heat transports. <em>J. Climate</em>, **14**, 3433–3443, https://doi.org/10.1175/1520-0442(2001)014<3433:EOMAAO&gt;2.0.CO;2.
+- Trenberth, K. E., and J. M. Caron, 2001: Estimates of meridional atmosphere and ocean heat transports. <em>J. Climate</em>, **14**, 3433–3443, https://doi.org/10.1175/1520-0442(2001)014<3433:EOMAAO&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(2001)014<3433:eomaao>2.0.co;2
 
 - Trenberth, K. E., and J. T. Fasullo, 2010: Tracking Earth’s energy. <em>Science</em>, **328**, 316–317, https://doi.org/10.1126/science.1187272.
 

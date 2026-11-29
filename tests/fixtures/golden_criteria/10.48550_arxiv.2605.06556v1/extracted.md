@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 23424
+token_estimate: 23512
 ---
 
 # Probability of Quota Violations in Divisor Apportionment Methods with Nonzero Allocations
@@ -48,7 +48,7 @@ A state’s standard quota $q_{i}$ is the number of seats proportional to its po
 
 A *quota violation* occurs whenever a state is assigned more seats than its upper quota or fewer seats than its lower quota. That is, $a_{i}>\lceil q_{i}\rceil$ or $a_{i}<\lfloor q_{i}\rfloor$ for some state $i$. In particular, a *lower quota violation* occurs when $a_{i}<\lfloor q_{i}\rfloor$, and an *upper quota violation* occurs when $a_{i}>\lceil q_{i}\rceil$.
 
-By the *Balinski-Young Impossibility Theorem* \[[2](https://arxiv.org/html/2605.06556v1#bib.bib2)\], all apportionment methods have either quota violations or other unfair occurrences called paradoxes. Specifically, the previously defined divisor methods are without paradoxes but all are known to violate quota.
+By the *Balinski-Young Impossibility Theorem* ([Balinski and Young, 2001](https://arxiv.org/html/2605.06556v1#bib.bib2)), all apportionment methods have either quota violations or other unfair occurrences called paradoxes. Specifically, the previously defined divisor methods are without paradoxes but all are known to violate quota.
 
 ### 1.2 Nonzero Allocation Constraints
 
@@ -196,23 +196,23 @@ We assume $M\geq n$ and no ties in priority values. The following are simple lem
 
 ### Lemma 3.1.
 
-\[[2](https://arxiv.org/html/2605.06556v1#bib.bib2)\] Divisor methods satisfy neutrality and proportionality: they are invariant under permutation of the states and under positive scaling of all populations.
+([Balinski and Young, 2001](https://arxiv.org/html/2605.06556v1#bib.bib2)) Divisor methods satisfy neutrality and proportionality: they are invariant under permutation of the states and under positive scaling of all populations.
 
 Therefore, we may analyze just the standard quotas $(q_{1},\dots,q_{n})$ or the *reduced population vectors* $\left(1,\frac{p_{2}}{p_{1}},\dots,\frac{p_{n}}{p_{1}}\right)$.
 
 ### Theorem 3.2.
 
-\[[2](https://arxiv.org/html/2605.06556v1#bib.bib2)\] No single divisor-method apportionment can simultaneously contain both an upper and a lower quota violation.
+([Balinski and Young, 2001](https://arxiv.org/html/2605.06556v1#bib.bib2)) No single divisor-method apportionment can simultaneously contain both an upper and a lower quota violation.
 
 ### Theorem 3.3.
 
-\[[2](https://arxiv.org/html/2605.06556v1#bib.bib2)\] When $n=2$, no quota violations occur in any divisor method.
+([Balinski and Young, 2001](https://arxiv.org/html/2605.06556v1#bib.bib2)) When $n=2$, no quota violations occur in any divisor method.
 
 This paper builds off of the authors’ prior work. A main result is listed here for convenience which will be used later in the paper.
 
 ### Theorem 3.4.
 
-\[[13](https://arxiv.org/html/2605.06556v1#bib.bib1)\] (Lower Quota Violation Criteria Test) Let $A$ be Adams’s, Dean’s, or the Huntington-Hill method, with divisor function $\delta(s)$. Order the populations such that $p_{1}<p_{2}<p_{3}$ and calculate the standard quotas $q_{i}$. Then the apportionment $A(p_{1},p_{2},p_{3})$ on $M$ seats has a lower quota violation if and only if all three of the following statements are true:
+([Wunder and Cutrone, 2026](https://arxiv.org/html/2605.06556v1#bib.bib1)) (Lower Quota Violation Criteria Test) Let $A$ be Adams’s, Dean’s, or the Huntington-Hill method, with divisor function $\delta(s)$. Order the populations such that $p_{1}<p_{2}<p_{3}$ and calculate the standard quotas $q_{i}$. Then the apportionment $A(p_{1},p_{2},p_{3})$ on $M$ seats has a lower quota violation if and only if all three of the following statements are true:
 
 1. $q_{3}\delta(\lfloor q_{1}\rfloor)<q_{1}\delta(\lfloor q_{3}\rfloor-1)$
 2. $q_{3}\delta(\lfloor q_{2}\rfloor)<q_{2}\delta(\lfloor q_{3}\rfloor-1)$
@@ -220,9 +220,9 @@ This paper builds off of the authors’ prior work. A main result is listed here
 
 ### Remark 3.5.
 
-By repeating the arguments used in \[[13](https://arxiv.org/html/2605.06556v1#bib.bib1)\], the above test still holds for modified Webster’s and modified Jefferson’s methods.
+By repeating the arguments used in ([Wunder and Cutrone, 2026](https://arxiv.org/html/2605.06556v1#bib.bib1)), the above test still holds for modified Webster’s and modified Jefferson’s methods.
 
-An immediate extension of Theorem 5.5 in \[[13](https://arxiv.org/html/2605.06556v1#bib.bib1)\] is:
+An immediate extension of Theorem 5.5 in ([Wunder and Cutrone, 2026](https://arxiv.org/html/2605.06556v1#bib.bib1)) is:
 
 ### Theorem 3.6.
 
@@ -1015,7 +1015,7 @@ Several patterns emerge:
 
 #### Remark 5.13.
 
-The probabilities in Table [1](https://arxiv.org/html/2605.06556v1#S5.T1) for the Modified Webster method admit a particularly clean interpretation. By Theorem 4.5(b) of \[[13](https://arxiv.org/html/2605.06556v1#bib.bib1)\], Webster’s method is the unique divisor method for which no quota violations occur in the three-state case when there are no allocation constraints. Therefore, every quota violation appearing in Table [1](https://arxiv.org/html/2605.06556v1#S5.T1) for Modified Webster is entirely attributable to the nonzero allocation constraint. In this sense, Modified Webster isolates the effect of the constraint most cleanly among the five workable methods: its unmodified violation probability is exactly zero, making the values in Table [1](https://arxiv.org/html/2605.06556v1#S5.T1) a pure measure of the constraint’s impact. By contrast, the Adams, Dean, and Huntington-Hill methods have nonzero unconstrained violation probabilities for $n=3$ states, so their entries reflect a combination of the method’s inherent tendency to violate quota and the additional effect of the nonzero allocation constraint.
+The probabilities in Table [1](https://arxiv.org/html/2605.06556v1#S5.T1) for the Modified Webster method admit a particularly clean interpretation. By Theorem 4.5(b) of ([Wunder and Cutrone, 2026](https://arxiv.org/html/2605.06556v1#bib.bib1)), Webster’s method is the unique divisor method for which no quota violations occur in the three-state case when there are no allocation constraints. Therefore, every quota violation appearing in Table [1](https://arxiv.org/html/2605.06556v1#S5.T1) for Modified Webster is entirely attributable to the nonzero allocation constraint. In this sense, Modified Webster isolates the effect of the constraint most cleanly among the five workable methods: its unmodified violation probability is exactly zero, making the values in Table [1](https://arxiv.org/html/2605.06556v1#S5.T1) a pure measure of the constraint’s impact. By contrast, the Adams, Dean, and Huntington-Hill methods have nonzero unconstrained violation probabilities for $n=3$ states, so their entries reflect a combination of the method’s inherent tendency to violate quota and the additional effect of the nonzero allocation constraint.
 
 ### 5.4 Asymptotic Limit as $M\to\infty$
 
@@ -1493,7 +1493,7 @@ q_{2}=\tilde{q}_{2}+\epsilon,\quad 0<\epsilon<\frac{1}{2},
 \end{aligned}
 $$
 
-It follows then for all $y\in(y_{1}(\tau),y_{(2,+)}(\tau))$ that $\lfloor q_{2}\rfloor=\lfloor\tilde{q}_{2}\rfloor+1$ and $\lfloor q_{1}\rfloor=0$. Additionally, the corresponding decimal parts $(d_{1},d_{2})$ trace a line segment entirely below the line $y=\frac{1}{2}x$ in the unit square. Interpreting Theorem [3.4](https://arxiv.org/html/2605.06556v1#S3.Thmtheorem4) geometrically in the manner described in \[[13](https://arxiv.org/html/2605.06556v1#bib.bib1)\] as a feasible region of $\{(d_{1},d_{2})\}$ for lower quota violations and considering the largest possible feasible region given the previously stated floors grants that lower quota violations can only occur within the triangle given by $(0,\delta(1)-1),(2-\delta(1),\delta(1)-1)$, and $(0,1)$. Since the trajectory of $(d_{1},d_{2})$ lies outside this region, no lower quota violation occurs for $y_{1}(\tau)<y<y_{(2,+)}.$
+It follows then for all $y\in(y_{1}(\tau),y_{(2,+)}(\tau))$ that $\lfloor q_{2}\rfloor=\lfloor\tilde{q}_{2}\rfloor+1$ and $\lfloor q_{1}\rfloor=0$. Additionally, the corresponding decimal parts $(d_{1},d_{2})$ trace a line segment entirely below the line $y=\frac{1}{2}x$ in the unit square. Interpreting Theorem [3.4](https://arxiv.org/html/2605.06556v1#S3.Thmtheorem4) geometrically in the manner described in ([Wunder and Cutrone, 2026](https://arxiv.org/html/2605.06556v1#bib.bib1)) as a feasible region of $\{(d_{1},d_{2})\}$ for lower quota violations and considering the largest possible feasible region given the previously stated floors grants that lower quota violations can only occur within the triangle given by $(0,\delta(1)-1),(2-\delta(1),\delta(1)-1)$, and $(0,1)$. Since the trajectory of $(d_{1},d_{2})$ lies outside this region, no lower quota violation occurs for $y_{1}(\tau)<y<y_{(2,+)}.$
 
 Combing the two intervals, we conclude for $\tau>0$ no quota violations caused by nonzero allocations occur when $y<y_{\tau}^{F}$. Together with the case $\tau\leq 0$, the result follows. ∎
 
@@ -1606,9 +1606,9 @@ For clarity, the following is a list of relevant notation used in the paper.
 
 The results in this paper contribute both conceptually and practically to apportionment theory. Conceptually, $\tau$ provides a geometrically transparent coordinate that captures skewness and identifies families of distributions with uniform asymptotic behavior. Practically, the probability formulas and limits quantify how frequently common divisor methods violate quota when per‑state minimums are enforced, giving policymakers a principled basis for comparing methods.
 
-This paper is a natural continuation of the authors’ first paper. In that paper, (\[[13](https://arxiv.org/html/2605.06556v1#bib.bib1)\]) quota violations that are intrinsic to the divisor method itself (violations that arise purely from the population distribution and the method’s rounding behavior) are analyzed. This nonzero divisor paper studies a more constrained setting, isolating violations that are caused or worsened by the requirement that every state receive at least one seat. Definition [1.2](https://arxiv.org/html/2605.06556v1#S1.Thmtheorem2) makes this distinction precise. The combined results would allow one to compute, for each divisor method, the fraction of all quota violations in the constrained system that are directly attributable to the nonzero allocation constraint rather than to the method’s inherent tendency to violate quota. This is a quantity of direct practical relevance to the design of apportionment systems with minimum representation guarantees.
+This paper is a natural continuation of the authors’ first paper. In that paper, ([Wunder and Cutrone, 2026](https://arxiv.org/html/2605.06556v1#bib.bib1)) quota violations that are intrinsic to the divisor method itself (violations that arise purely from the population distribution and the method’s rounding behavior) are analyzed. This nonzero divisor paper studies a more constrained setting, isolating violations that are caused or worsened by the requirement that every state receive at least one seat. Definition [1.2](https://arxiv.org/html/2605.06556v1#S1.Thmtheorem2) makes this distinction precise. The combined results would allow one to compute, for each divisor method, the fraction of all quota violations in the constrained system that are directly attributable to the nonzero allocation constraint rather than to the method’s inherent tendency to violate quota. This is a quantity of direct practical relevance to the design of apportionment systems with minimum representation guarantees.
 
-This work extends a growing body of research on probabilistic approaches to apportionment in social choice theory and electoral mathematics. Most directly, it builds upon earlier work found in \[[13](https://arxiv.org/html/2605.06556v1#bib.bib1)\]. Additionally, it is related to analyses of systemic bias in apportionment methods \[[11](https://arxiv.org/html/2605.06556v1#bib.bib13), [12](https://arxiv.org/html/2605.06556v1#bib.bib12), [3](https://arxiv.org/html/2605.06556v1#bib.bib14), [9](https://arxiv.org/html/2605.06556v1#bib.bib15)\], and investigations into the likelihood of voting paradoxes \[[5](https://arxiv.org/html/2605.06556v1#bib.bib9), [10](https://arxiv.org/html/2605.06556v1#bib.bib17)\].
+This work extends a growing body of research on probabilistic approaches to apportionment in social choice theory and electoral mathematics. Most directly, it builds upon earlier work found in [Wunder and Cutrone, 2026](https://arxiv.org/html/2605.06556v1#bib.bib1). Additionally, it is related to analyses of systemic bias in apportionment methods ([Schuster et al., 2003](https://arxiv.org/html/2605.06556v1#bib.bib9); [Schwingenschlögl and Drton, 2004](https://arxiv.org/html/2605.06556v1#bib.bib8); [Drton and Schwingenschlögl, 2005](https://arxiv.org/html/2605.06556v1#bib.bib10); [Ichimori, 2012](https://arxiv.org/html/2605.06556v1#bib.bib11)), and investigations into the likelihood of voting paradoxes ([Gehrlein and Lepelley, 2017](https://arxiv.org/html/2605.06556v1#bib.bib7); [Pandit and Cutrone, 2025](https://arxiv.org/html/2605.06556v1#bib.bib13)).
 
 Natural next steps include refining the probabilistic model to reflect empirical population distributions (state‑size histograms or heavy‑tailed models), deriving finite‑$M$ error bounds for the Riemann‑sum approximations, computing explicit polyhedral volumes for small $n$ beyond three, and extending the analysis to combinations of constraints (e.g., regional minimum guarantees or multi-member districts). Applications range from legislative seat allocation and international treaty design to automated resource allocation systems that must satisfy fairness and minimal entitlement constraints. Further empirical and computational study will help translate the asymptotic insight provided here into concrete guidance for real-world apportionment decisions.
 
@@ -1661,28 +1661,28 @@ For the case $(p_{1},p_{2},p_{3})$ are IID and $p_{i}\sim\exp(1)$, we compare a 
 
 ## References (13 total, showing 13)
 
-- \[1\] M. L. Balinski and H. P. Young (1974) On huntington methods of apportionment. SIAM Journal on Applied Mathematics 27 (4), pp. 606–610. [https://dx.doi.org/10.1137/0127061](https://dx.doi.org/10.1137/0127061) [https://www.jstor.org/stable/2100756](https://www.jstor.org/stable/2100756)
+- Balinski and Young (1974) M. L. Balinski and H. P. Young On huntington methods of apportionment. SIAM Journal on Applied Mathematics 27 (4), pp. 606–610. [https://dx.doi.org/10.1137/0127061](https://dx.doi.org/10.1137/0127061) [https://www.jstor.org/stable/2100756](https://www.jstor.org/stable/2100756)
 
-- \[2\] M. L. Balinski and H. P. Young (2001) Fair representation: meeting the ideal of one man, one vote. 2 edition, Brookings Institution Press, Washington, DC. [https://www.jstor.org/stable/10.7864/j.ctvcb59f6](https://www.jstor.org/stable/10.7864/j.ctvcb59f6)
+- Balinski and Young (2001) M. L. Balinski and H. P. Young Fair representation: meeting the ideal of one man, one vote. 2 edition, Brookings Institution Press, Washington, DC. [https://www.jstor.org/stable/10.7864/j.ctvcb59f6](https://www.jstor.org/stable/10.7864/j.ctvcb59f6)
 
-- \[3\] M. Drton and U. Schwingenschlögl (2005) Asymptotic seat bias formulas. Metrika: International Journal for Theoretical and Applied Statistics 62 (1), pp. 23–31. [https://dx.doi.org/10.1007/s001840400352](https://dx.doi.org/10.1007/s001840400352) [https://link.springer.com/article/10.1007/s001840400352](https://link.springer.com/article/10.1007/s001840400352)
+- Drton and Schwingenschlögl (2005) M. Drton and U. Schwingenschlögl Asymptotic seat bias formulas. Metrika: International Journal for Theoretical and Applied Statistics 62 (1), pp. 23–31. [https://dx.doi.org/10.1007/s001840400352](https://dx.doi.org/10.1007/s001840400352) [https://link.springer.com/article/10.1007/s001840400352](https://link.springer.com/article/10.1007/s001840400352)
 
-- \[4\] S. El-Helaly (2019) The mathematics of voting and apportionment: an introduction. Birkhäuser / Springer, Cham, Switzerland. [https://dx.doi.org/10.1007/978-3-030-14768-6](https://dx.doi.org/10.1007/978-3-030-14768-6) [https://link.springer.com/book/10.1007/978-3-030-14768-6](https://link.springer.com/book/10.1007/978-3-030-14768-6)
+- El-Helaly (2019) S. El-Helaly The mathematics of voting and apportionment: an introduction. Birkhäuser / Springer, Cham, Switzerland. [https://dx.doi.org/10.1007/978-3-030-14768-6](https://dx.doi.org/10.1007/978-3-030-14768-6) [https://link.springer.com/book/10.1007/978-3-030-14768-6](https://link.springer.com/book/10.1007/978-3-030-14768-6)
 
-- \[5\] W. V. Gehrlein and D. Lepelley (2017) Elections, voting rules and paradoxical outcomes. Studies in Choice and Welfare, Springer International Publishing, Cham, Switzerland. [https://link.springer.com/book/10.1007/978-3-319-64659-6](https://link.springer.com/book/10.1007/978-3-319-64659-6) [https://dx.doi.org/10.1007/978-3-319-64659-6](https://dx.doi.org/10.1007/978-3-319-64659-6)
+- Gehrlein and Lepelley (2017) W. V. Gehrlein and D. Lepelley Elections, voting rules and paradoxical outcomes. Studies in Choice and Welfare, Springer International Publishing, Cham, Switzerland. [https://link.springer.com/book/10.1007/978-3-319-64659-6](https://link.springer.com/book/10.1007/978-3-319-64659-6) [https://dx.doi.org/10.1007/978-3-319-64659-6](https://dx.doi.org/10.1007/978-3-319-64659-6)
 
-- \[6\] J. K. Hodge and R. E. Klima (2018) The mathematics of voting and elections: a hands-on approach. 2 edition, Mathematical World, Vol. 30, American Mathematical Society, Providence, RI. [https://dx.doi.org/10.1090/mawrld/030](https://dx.doi.org/10.1090/mawrld/030) [https://bookstore.ams.org/mawrld-30](https://bookstore.ams.org/mawrld-30)
+- Hodge and Klima (2018) J. K. Hodge and R. E. Klima The mathematics of voting and elections: a hands-on approach. 2 edition, Mathematical World, Vol. 30, American Mathematical Society, Providence, RI. [https://dx.doi.org/10.1090/mawrld/030](https://dx.doi.org/10.1090/mawrld/030) [https://bookstore.ams.org/mawrld-30](https://bookstore.ams.org/mawrld-30)
 
-- \[7\] E. V. Huntington (1921) A new method of apportionment of representatives. Quarterly Publications of the American Statistical Association 17 (133), pp. 859–870. [https://dx.doi.org/10.1080/01621459.1921.10502491](https://dx.doi.org/10.1080/01621459.1921.10502491) [https://www.jstor.org/stable/2965187](https://www.jstor.org/stable/2965187)
+- Huntington (1921a) E. V. Huntington A new method of apportionment of representatives. Quarterly Publications of the American Statistical Association 17 (133), pp. 859–870. [https://dx.doi.org/10.1080/01621459.1921.10502491](https://dx.doi.org/10.1080/01621459.1921.10502491) [https://www.jstor.org/stable/2965187](https://www.jstor.org/stable/2965187)
 
-- \[8\] E. V. Huntington (1921) The mathematical theory of the apportionment of representatives. Proceedings of the National Academy of Sciences 7 (4), pp. 123–127. [https://dx.doi.org/10.1073/pnas.7.4.123](https://dx.doi.org/10.1073/pnas.7.4.123) [https://www.jstor.org/stable/84087](https://www.jstor.org/stable/84087)
+- Huntington (1921b) E. V. Huntington The mathematical theory of the apportionment of representatives. Proceedings of the National Academy of Sciences 7 (4), pp. 123–127. [https://dx.doi.org/10.1073/pnas.7.4.123](https://dx.doi.org/10.1073/pnas.7.4.123) [https://www.jstor.org/stable/84087](https://www.jstor.org/stable/84087)
 
-- \[9\] T. Ichimori (2012) Relaxed divisor methods and their seat biases. Journal of the Operations Research Society of Japan 55 (1), pp. 63–72. [https://dx.doi.org/10.15807/jorsj.55.63](https://dx.doi.org/10.15807/jorsj.55.63) [https://www.jstage.jst.go.jp/article/jorsj/55/1/55_KJ00008017545/_article/-char/ja/](https://www.jstage.jst.go.jp/article/jorsj/55/1/55_KJ00008017545/_article/-char/ja/)
+- Ichimori (2012) T. Ichimori Relaxed divisor methods and their seat biases. Journal of the Operations Research Society of Japan 55 (1), pp. 63–72. [https://dx.doi.org/10.15807/jorsj.55.63](https://dx.doi.org/10.15807/jorsj.55.63) [https://www.jstage.jst.go.jp/article/jorsj/55/1/55_KJ00008017545/_article/-char/ja/](https://www.jstage.jst.go.jp/article/jorsj/55/1/55_KJ00008017545/_article/-char/ja/)
 
-- \[10\] V. Pandit and J. Cutrone (2025) Evaluating fairness of voting systems: simulating violations of arrow’s conditions. Theory and Decision, pp. 1–21. [https://dx.doi.org/10.1007/s11238-025-10104-5](https://dx.doi.org/10.1007/s11238-025-10104-5) [https://doi.org/10.1007/s11238-025-10104-5](https://doi.org/10.1007/s11238-025-10104-5)
+- Pandit and Cutrone (2025) V. Pandit and J. Cutrone Evaluating fairness of voting systems: simulating violations of arrow’s conditions. Theory and Decision, pp. 1–21. [https://dx.doi.org/10.1007/s11238-025-10104-5](https://dx.doi.org/10.1007/s11238-025-10104-5) [https://doi.org/10.1007/s11238-025-10104-5](https://doi.org/10.1007/s11238-025-10104-5)
 
-- \[11\] K. Schuster, F. Pukelsheim, M. Drton, and N. R. Draper (2003) Seat biases of apportionment methods for proportional representation. Electoral Studies 22 (4), pp. 651–676. [https://dx.doi.org/10.1016/S0261-3794%2802%2900027-6](https://dx.doi.org/10.1016/S0261-3794%2802%2900027-6)
+- Schuster et al. (2003) K. Schuster, F. Pukelsheim, M. Drton, and N. R. Draper Seat biases of apportionment methods for proportional representation. Electoral Studies 22 (4), pp. 651–676. [https://dx.doi.org/10.1016/S0261-3794%2802%2900027-6](https://dx.doi.org/10.1016/S0261-3794%2802%2900027-6)
 
-- \[12\] U. Schwingenschlögl and M. Drton (2004) Seat allocation distributions and seat biases of stationary apportionment methods for proportional representation. Metrika: International Journal for Theoretical and Applied Statistics 60 (2), pp. 191–202. [https://dx.doi.org/10.1007/s001840400347](https://dx.doi.org/10.1007/s001840400347) [https://link.springer.com/article/10.1007/s001840400347](https://link.springer.com/article/10.1007/s001840400347)
+- Schwingenschlögl and Drton (2004) U. Schwingenschlögl and M. Drton Seat allocation distributions and seat biases of stationary apportionment methods for proportional representation. Metrika: International Journal for Theoretical and Applied Statistics 60 (2), pp. 191–202. [https://dx.doi.org/10.1007/s001840400347](https://dx.doi.org/10.1007/s001840400347) [https://link.springer.com/article/10.1007/s001840400347](https://link.springer.com/article/10.1007/s001840400347)
 
-- \[13\] T. C. Wunder and J. Cutrone (2026) Quantifying the balinski-young theorem: structure and probability of quota violations in divisor methods for three states (preprint). [https://arxiv.org/abs/2505.09100](https://arxiv.org/abs/2505.09100)
+- Wunder and Cutrone (2026) T. C. Wunder and J. Cutrone Quantifying the balinski-young theorem: structure and probability of quota violations in divisor methods for three states (preprint). [https://arxiv.org/abs/2505.09100](https://arxiv.org/abs/2505.09100)

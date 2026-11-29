@@ -326,6 +326,7 @@ def _ancestor_identity_text(node: Tag | None) -> str:
 def _looks_like_front_matter_paragraph(
     text: str,
     *,
+    allow_byline: bool = True,
     title: str | None = None,
     publisher: str | None = None,
 ) -> bool:
@@ -345,7 +346,7 @@ def _looks_like_front_matter_paragraph(
         and len(normalized.split()) <= 5
     ):
         return True
-    if lowered.startswith("by ") and _sentence_count(normalized) <= 1:
+    if allow_byline and lowered.startswith("by ") and _sentence_count(normalized) <= 1:
         return True
     if any(pattern.match(normalized) for pattern in FRONT_MATTER_LINE_PATTERNS):
         return True

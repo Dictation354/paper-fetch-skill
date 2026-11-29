@@ -109,7 +109,7 @@ def test_forest_body_order_and_extended_table_entry_match_source():
     )
     assert not article.metadata.abstract
     caption = soup.select_one(".c-article-table__figcaption").get_text(" ", strip=True)
-    assert caption in md
+    assert caption in re.sub(r"\.\*\*|\*\*", "", md)
     assert "https://www.nature.com/articles/s41586-020-1941-5/tables/1" in md
 
     from paper_fetch.providers._springer_markdown import extract_html_payload

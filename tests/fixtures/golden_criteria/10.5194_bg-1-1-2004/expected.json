@@ -25,11 +25,11 @@
     "original": "tests/fixtures/golden_criteria/10.5194_bg-1-1-2004/original.pdf",
     "sha256": "e471dc18bf9c1e2f9aedd6ee261c9d183032566a722f0fcd10c4fb964c4a9062",
     "format": "pdf",
-    "review_method": "original PDF identity and role validation; complete readable file; real converter return value compared unchanged through provider assembly",
+    "review_method": "2026-10-21: exact captured source, independent DOM/XML assertions and provider replay; PDF identity and converter passthrough",
     "dimensions": {
       "pdf": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_pdf_identity_and_converter_passthrough",
-        "source_count": 1,
+        "source_count": 9,
         "scope": "target identity; readable complete PDF; provider assembly; exact converter payload retained"
       }
     },
@@ -41,14 +41,9 @@
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "pdf": {
-      "pages": 9,
-      "encrypted": false,
-      "repaired": false,
-      "role": "main_article",
-      "role_evidence": "canonical pdf_fallback target identity and complete document; preview/supplementary rejection is covered separately"
+      "pages": 9
     },
-    "provenance": null,
-    "captured_image_files": [],
+    "provenance": "tests/fixtures/golden_criteria/10.5194_bg-1-1-2004/acquisition/provenance.json",
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
     ]

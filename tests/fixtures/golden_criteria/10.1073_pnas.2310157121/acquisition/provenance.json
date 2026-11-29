@@ -58,6 +58,22 @@
         "require_selector": true,
         "budget_seconds": 30
       }
+    },
+    {
+      "doi": "10.1073/pnas.2310157121",
+      "provider": "pnas",
+      "final_url": "https://www.pnas.org/doi/full/10.1073/pnas.2310157121",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:00:13.986080+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 328820,
+      "sha256": "354bf2d9be34da97cf8accc14604ee523fa43cb9afcae305951f5924c047382b",
+      "route": "browser_html",
+      "source_url": "https://www.pnas.org/doi/full/10.1073/pnas.2310157121"
     }
   ]
 }

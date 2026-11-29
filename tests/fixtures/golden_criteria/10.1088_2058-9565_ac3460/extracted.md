@@ -6,7 +6,7 @@ source: "iop_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13025
+token_estimate: 12248
 ---
 
 # Quantum pattern recognition in photonic circuits
@@ -37,72 +37,72 @@ Without loss of generality, the output state of an *M*-mode optical circuit afte
 
 $$
 \begin{equation}\vert {\psi }_{\text{in}}\rangle =\left\vert {I}_{1},{I}_{2},\dots ,{I}_{M}\right\rangle =\left(\prod\limits _{k}\frac{{\hat{a}}_{k}^{{\dagger}{I}_{k}}}{\sqrt{{I}_{k}!}}\right)\left\vert 0\right\rangle ,\end{equation}
-                                \tag{
-                                1
-                                }
+				\tag{
+				1
+				}
 $$
 
 where ${\hat{a}}_{k}^{{\dagger}}$ is the photon creation operator for the <em>k</em>th mode, *I*<sub><em>k</em></sub> is the number of photons in the <em>k</em>th mode, and ∑<sub><em>k</em></sub> *I*<sub><em>k</em></sub> = *N*. The input and output states are related by a unitary transformation,
 
 $$
 \begin{equation}\left\vert {\psi }_{\text{out}}\right\rangle =\mathbb{U}\left\vert {\psi }_{\text{in}}\right\rangle =\mathbb{U}\left(\prod\limits _{k}\frac{{\hat{a}}_{k}^{{\dagger}{I}_{k}}}{\sqrt{{I}_{k}!}}\right){\mathbb{U}}^{{\dagger}}\mathbb{U}\left\vert 0\right\rangle ,\end{equation}
-                                \tag{
-                                2
-                                }
+				\tag{
+				2
+				}
 $$
 
 where $\mathbb{U}\left\vert 0\right\rangle =\left\vert 0\right\rangle$ because a linear optical circuit preserves the photon number. Now, the operator transformation reads
 
 $$
 \begin{equation}\mathbb{U}{\hat{a}}_{k}^{{\dagger}}{\mathbb{U}}^{{\dagger}}=\sum\limits _{j}\hspace{2pt}{u}_{k,j}\enspace {a}_{j}^{{\dagger}}.\end{equation}
-                                \tag{
-                                3
-                                }
+				\tag{
+				3
+				}
 $$
 
 Again, as a linear optical circuit preserves the number of photons, then *u*<sub><em>k</em>,<em>j</em></sub> defines a unitary matrix *U*, which represents a superoperator that acts over the space of the creation operators. Then, the output state reads
 
 $$
 \begin{equation}\left\vert {\psi }_{\text{out}}\right\rangle =\left[\prod\limits _{k}\frac{{(U{\hat{a}}_{k}^{{\dagger}})}^{{I}_{k}}}{\sqrt{{I}_{k}!}}\right]\left\vert 0\right\rangle =\sum\limits _{O}\hspace{2pt}{\gamma }_{O}\underset{k}{\bigotimes}\left\vert {O}_{k}\right\rangle =\sum\limits _{O}\hspace{2pt}{\gamma }_{O}\left\vert {\psi }_{\text{O}}\right\rangle ,\end{equation}
-                                \tag{
-                                4
-                                }
+				\tag{
+				4
+				}
 $$
 
 where *O* is a photon-mode configuration containing *N* photons, *γ*<sub><em>O</em></sub> is the superposition factor of the configuration *O*, and $\left\vert {O}_{k}\right\rangle$ is the photon number state for the <em>k</em>th-output mode in the <em>O</em>th configuration. The probability of measuring configuration *O* is given by *P*<sub><em>O</em></sub> = |*γ*<sub><em>O</em></sub> |<sup>2</sup>. The probability *P*<sub><em>O</em></sub> is given by
 
 $$
 \begin{equation}{P}_{O}=\frac{{\left\vert \text{Per}[{{\Lambda}}_{\vert {\psi }_{\text{I}}\rangle ,\vert {\psi }_{\text{O}}\rangle }]\right\vert }^{2}}{{I}_{1}!\dots {I}_{M}!{O}_{1}!\dots {O}_{M}!},\end{equation}
-                                \tag{
-                                5
-                                }
+				\tag{
+				5
+				}
 $$
 
 where Per\[⋅\] is the permanent and ${{\Lambda}}_{\vert {\psi }_{\text{I}}\rangle ,\vert {\psi }_{\text{O}}\rangle }$ is an *N* × *N* matrix, which can be obtained from the elements *u*<sub><em>jk</em></sub> of that defines *U* \[[29](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460bib29)\]. The matrix ${{\Lambda}}_{\vert {\psi }_{\text{I}}\rangle ,\vert {\psi }_{\text{O}}\rangle }$ reads
 
 $$
 \begin{align}{({{\Lambda}}_{\vert {\psi }_{\text{I}}\rangle ,\vert {\psi }_{\text{O}}\rangle })}_{j,k}={U}_{p,q}={u}_{p,q}& \enspace \Longleftrightarrow\enspace {S}_{p-1}^{\text{O}}+1\leqslant j\leqslant {S}_{p}^{\text{O}},\\ & {S}_{q-1}^{\text{I}}+1\leqslant k\leqslant {S}_{q}^{\text{I}},\end{align}
-                                \tag{
-                                6
-                                }
+				\tag{
+				6
+				}
 $$
 
 where
 
 $$
 \begin{equation}{S}_{\ell }^{\text{O}}=\sum\limits _{i=1}^{\ell }{O}_{i}\quad \wedge \quad {S}_{\ell }^{\text{I}}=\sum\limits _{i=1}^{\ell }{I}_{i}\end{equation}
-                                \tag{
-                                7
-                                }
+				\tag{
+				7
+				}
 $$
 
 are the number of output and input photons until mode *ℓ*, respectively, being ${S}_{0}^{\text{I}(\text{O})}=0$. It should be borne in mind that, for any linear network with *M* modes, we have that ${S}_{M}^{\text{I}}={S}_{M}^{\text{O}}=N$. For example, if $\left\vert {\psi }_{\text{I}}\right\rangle =\left\vert {0}_{1}{1}_{2}{0}_{3}{2}_{4}\right\rangle$ and $\left\vert {\psi }_{\text{O}}\right\rangle =\left\vert {1}_{1}{0}_{2}{1}_{3}{1}_{4}\right\rangle$, then ${S}_{1}^{\text{I}}=0$, ${S}_{2}^{\text{I}}=1$, ${S}_{3}^{\text{I}}=1$, and ${S}_{4}^{\text{I}}=3$, while ${S}_{1}^{\text{O}}=1$, ${S}_{2}^{\text{O}}=1$, ${S}_{3}^{\text{O}}=2$, and ${S}_{4}^{\text{O}}=3$. Then, the matrix ${{\Lambda}}_{\vert {\psi }_{\text{I}}\rangle ,\vert {\psi }_{\text{O}}\rangle }$ reads
 
 $$
 \begin{equation}{{\Lambda}}_{\vert {\psi }_{\text{I}}\rangle ,\vert {\psi }_{\text{O}}\rangle }=\left(\begin{matrix}\hfill {U}_{1,2}\hfill & \hfill {U}_{3,2}\hfill & \hfill {U}_{4,2}\hfill \\ \hfill {U}_{1,4}\hfill & \hfill {U}_{3,4}\hfill & \hfill {U}_{4,4}\hfill \\ \hfill {U}_{1,4}\hfill & \hfill {U}_{3,4}\hfill & \hfill {U}_{4,4}\hfill \end{matrix}\right).\end{equation}
-                                \tag{
-                                8
-                                }
+				\tag{
+				8
+				}
 $$
 
 ## 3. Optical circuit for state tomography
@@ -111,18 +111,18 @@ We used a boson-sampling circuit to achieve the full QT of an unknown superposit
 
 $$
 \begin{equation}\hat{U}=\left(\begin{matrix}\hfill a\hfill & \hfill -{a}^{2}\hfill & \hfill {a}^{2}\hfill & \hfill 0\hfill \\ \hfill a\hfill & \hfill {a}^{2}\hfill & \hfill -{a}^{2}\hfill & \hfill 0\hfill \\ \hfill 0\hfill & \hfill {a}^{2}\hfill & \hfill {a}^{2}\hfill & \hfill -a\hfill \\ \hfill 0\hfill & \hfill {a}^{2}\hfill & \hfill {a}^{2}\hfill & \hfill a\hfill \end{matrix}\right)\end{equation}
-                                \tag{
-                                9
-                                }
+				\tag{
+				9
+				}
 $$
 
 where $a=1/\sqrt{2}$. The input states for the first and the last mode are coherent states given by
 
 $$
 \begin{equation}\vert {\alpha }_{j}^{(\theta )}\rangle =\sum\limits _{n}^{\infty }\frac{{\text{e}}^{-\frac{1}{2}\vert \alpha {\vert }^{2}}\enspace {\text{e}}^{\text{i}n\theta }\vert \alpha {\vert }^{n}}{\sqrt{n!}}\vert {n}_{j}\rangle ,\end{equation}
-                                \tag{
-                                10
-                                }
+				\tag{
+				10
+				}
 $$
 
 with *θ* = 0 for the mode 1 and *θ* = *π*/2 for the mode 4. The initial state for mode 2 is the vacuum state $\left\vert {0}_{2}\right\rangle$, and for the mode 3 it is an arbitrary unknown state $\vert {\eta }_{3}\rangle ={\sum }_{\ell =0}^{N}\hspace{2pt}{r}_{\ell }\enspace {\text{e}}^{\text{i}{\phi }_{\ell }}\vert {n}_{3}\rangle$.
@@ -135,45 +135,45 @@ The considered initial state of our optical circuit is given by
 
 $$
 \begin{equation}\left\vert {\Psi}\right\rangle =\sum\limits _{m,n=0}^{\infty }\sum\limits _{\ell =0}^{N}{\text{i}}^{n}\frac{{\text{e}}^{-\vert \alpha {\vert }^{2}}\vert \alpha {\vert }^{m+n}}{\sqrt{m!n!}}{r}_{\ell }\enspace {\text{e}}^{\text{i}{\phi }_{\ell }}\left\vert {m}_{1}\right\rangle \left\vert {0}_{2}\right\rangle \left\vert {\ell }_{3}\right\rangle \left\vert {n}_{4}\right\rangle .\end{equation}
-                                \tag{
-                                11
-                                }
+				\tag{
+				11
+				}
 $$
 
 This state is a superposition of different four-mode states with different number of photons. For the sake of clarity and simplicity, we rewrite the initial state as
 
 $$
 \begin{equation}\left\vert {\Psi}\right\rangle =\sum\limits _{s=0}^{\infty }\vert {\psi }_{s}^{\text{I}}\rangle ,\end{equation}
-                                \tag{
-                                12
-                                }
+				\tag{
+				12
+				}
 $$
 
 where $\vert {\psi }_{s}^{\text{I}}\rangle$ is a non-normalized state with the superposition of all the four-mode states with *s* photons, which reads
 
 $$
 \begin{equation}\vert {\psi }_{s}^{\text{I}}\rangle =\sum\limits _{\ell =0}^{N}\sum\limits _{n=0}^{s-\ell }{\text{i}}^{n}\frac{{\text{e}}^{-\vert \alpha {\vert }^{2}}\vert \alpha {\vert }^{s-\ell }}{\sqrt{(s-\ell -n)!n!}}{r}_{\ell }\enspace {\text{e}}^{\text{i}{\phi }_{\ell }}\times \left\vert {(s-\ell -n)}_{1}\right\rangle \left\vert {0}_{2}\right\rangle \left\vert {\ell }_{3}\right\rangle \left\vert {n}_{4}\right\rangle .\end{equation}
-                                \tag{
-                                13
-                                }
+				\tag{
+				13
+				}
 $$
 
 Then, the output state is a superposition of different configurations of how the photons may have arrived to their modes,
 
 $$
 \begin{equation}\vert {\psi }_{s}^{\text{O}}\rangle =\sum\limits _{{C}_{s}}\hspace{2pt}{\gamma }_{{C}_{s}}\vert ghk{f\rangle }_{{C}_{s}},\end{equation}
-                                \tag{
-                                14
-                                }
+				\tag{
+				14
+				}
 $$
 
 where *C*<sub><em>s</em></sub> denotes a particular configuration with *s* photons. The probability of measuring a configuration *C*<sub><em>s</em></sub> is given by
 
 $$
 \begin{equation}{P}_{{C}_{s}}={\text{e}}^{-2\vert \alpha {\vert }^{2}}{\left\vert \sum\limits _{\ell =0}^{{N}_{\mathrm{min}}}\sum\limits _{n=0}^{s-\ell }{\text{i}}^{n}\frac{{r}_{\ell }\enspace {\text{e}}^{\text{i}{\phi }_{\ell }}\vert \alpha {\vert }^{s-\ell }\enspace \text{Per}[{{\Lambda}}_{\vert {\psi }_{\text{I}}\rangle ,\vert {\psi }_{\text{O}}\rangle }]}{(s-\ell -n)!n!\sqrt{\ell !g!h!k!f!}}\right\vert }^{2},\end{equation}
-                                \tag{
-                                15
-                                }
+				\tag{
+				15
+				}
 $$
 
 where *N*<sub>min</sub> = min (*s*, *N*). Next, we will consider particular cases of the maximum number of photons of the state $\left\vert {\eta }_{3}\right\rangle$ (*N* = 1 and *N* = 2), and then we will extend them to an arbitrary superposition of Fock states.
@@ -184,48 +184,48 @@ The unknown state is $\vert {\eta }_{3}\rangle ={r}_{0}\vert 0\rangle +{r}_{1}\e
 
 $$
 \begin{equation}{P}_{{C}_{0}}={\text{e}}^{-2\vert \alpha {\vert }^{2}}{r}_{0}^{2}\end{equation}
-                                \tag{
-                                16
-                                }
+				\tag{
+				16
+				}
 $$
 
 where we consider *ϕ*<sub>0</sub> = 0. For *s* = 1 we have four different outputs, ${C}_{1}\in \left\{\left\vert 1000\right\rangle ,\left\vert 0100\right\rangle ,\left\vert 0010\right\rangle ,\left\vert 0001\right\rangle \right\}$, with the general formula to get the probability given by
 
 $$
 \begin{equation}{P}_{{C}_{1}}={\text{e}}^{-2\vert \alpha {\vert }^{2}}{\left\vert \vert \alpha \vert {r}_{0}(\text{Per}[{{\Lambda}}_{(\left\vert 1000\right\rangle ,\left\vert {C}_{1}\right\rangle )}]+\text{i}\enspace \text{Per}\left[\right. {\Lambda}\left[\right. (\left\vert 0001\right\rangle \left\vert {C}_{1}\right\rangle ,\left. \right]))+{r}_{1}\enspace {\text{e}}^{\text{i}{\phi }_{1}}\enspace \text{Per}\left[\right. {\Lambda}[(\left\vert 0010\right\rangle ,\left\vert {C}_{1}\right\rangle )]\right\vert }^{2}.\end{equation}
-                                \tag{
-                                17
-                                }
+				\tag{
+				17
+				}
 $$
 
 The probabilities are
 
 $$
 \begin{equation}{P}_{\left\vert 1000\right\rangle }=\frac{1}{2}\enspace {\text{e}}^{-2\vert \alpha {\vert }^{2}}\left(\vert \alpha {\vert }^{2}{r}_{0}^{2}+\frac{1}{2}{r}_{1}^{2}+\sqrt{2}\vert \alpha \vert {r}_{0}{r}_{1}\enspace \mathrm{cos}\enspace {\phi }_{1}\right),\end{equation}
-                                \tag{
-                                18
-                                }
+				\tag{
+				18
+				}
 $$
 
 $$
 \begin{equation}{P}_{\left\vert 0100\right\rangle }=\frac{1}{2}\enspace {\text{e}}^{-2\vert \alpha {\vert }^{2}}\left(\vert \alpha {\vert }^{2}{r}_{0}^{2}+\frac{1}{2}{r}_{1}^{2}-\sqrt{2}\vert \alpha \vert {r}_{0}{r}_{1}\enspace \mathrm{cos}\enspace {\phi }_{1}\right),\end{equation}
-                                \tag{
-                                19
-                                }
+				\tag{
+				19
+				}
 $$
 
 $$
 \begin{equation}{P}_{\left\vert 0010\right\rangle }=\frac{1}{2}\enspace {\text{e}}^{-2\vert \alpha {\vert }^{2}}\left(\vert \alpha {\vert }^{2}{r}_{0}^{2}+\frac{1}{2}{r}_{1}^{2}-\sqrt{2}\vert \alpha \vert {r}_{0}{r}_{1}\enspace \mathrm{sin}\enspace {\phi }_{1}\right),\end{equation}
-                                \tag{
-                                20
-                                }
+				\tag{
+				20
+				}
 $$
 
 $$
 \begin{equation}{P}_{\left\vert 0001\right\rangle }=\frac{1}{2}\enspace {\text{e}}^{-2\vert \alpha {\vert }^{2}}\left(\vert \alpha {\vert }^{2}{r}_{0}^{2}+\frac{1}{2}{r}_{1}^{2}+\sqrt{2}\vert \alpha \vert {r}_{0}{r}_{1}\enspace \mathrm{sin}\enspace {\phi }_{1}\right).\end{equation}
-                                \tag{
-                                21
-                                }
+				\tag{
+				21
+				}
 $$
 
 Note that the parameters *r*<sub>0</sub>, *r*<sub>1</sub>, and *ϕ*<sub>1</sub> are encoded in the probabilities. Therefore, these parameters can be obtained by calculating the sum or difference of the probability distributions.
@@ -236,61 +236,61 @@ In this case, we consider $\vert {\eta }_{3}\rangle ={r}_{0}\vert 0\rangle +{r}_
 
 $$
 \begin{align}{P}_{{C}_{2}}& =\frac{{\text{e}}^{-2\vert \alpha {\vert }^{2}}}{g!h!k!f!}\left[\frac{\vert \alpha {\vert }^{2}{r}_{0}}{2}\left(\text{Per}[{{\Lambda}}_{(\left\vert 2000\right\rangle ,\left\vert {C}_{2}\right\rangle )}]-\text{Per}[{{\Lambda}}_{(\left\vert 0002\right\rangle ,\left\vert {C}_{2}\right\rangle )}]+2\text{i}\enspace \text{Per}[{{\Lambda}}_{(\left\vert 1001\right\rangle ,\left\vert {C}_{2}\right\rangle )}]\right)\right.\\ & \quad {\left.+\vert \alpha \vert {r}_{1}\enspace {\text{e}}^{{\imath}{\phi }_{1}}\left(\text{Per}[{{\Lambda}}_{(\left\vert 1010\right\rangle ,\left\vert {C}_{2}\right\rangle )}]+\text{i}\enspace \text{Per}[{{\Lambda}}_{(\left\vert 0011\right\rangle ,\left\vert {C}_{2}\right\rangle )}]+\frac{{r}_{2}\enspace {\text{e}}^{{\phi }_{2}}}{\sqrt{2}}\enspace \text{Per}[{{\Lambda}}_{(\left\vert 0020\right\rangle ,\left\vert {C}_{2}\right\rangle )}]\right)\right]}^{2}.\end{align}
-                                \tag{
-                                22
-                                }
+				\tag{
+				22
+				}
 $$
 
 For *ℓ* = 0 and *g* + *h* = 2 − *n*, the permanent is given by
 
 $$
 \begin{equation}\text{Per}\left[\right. {{\Lambda}}_{\left\vert {(2-n)}_{1}\right\rangle \left\vert {0}_{2}\right\rangle \left\vert {0}_{3}\right\rangle \left\vert {n}_{4}\right\rangle ,\vert {C}_{2}\rangle \left. \right]}={(-1)}^{k}{a}^{2}(2-n)!n!\end{equation}
-                                \tag{
-                                23
-                                }
+				\tag{
+				23
+				}
 $$
 
 For *ℓ* ≠ 0, we have the case *g* + *h* − *d* = 2 − *ℓ* − *n* and *k* + *f* − *q* = *n*, where *d* + *q* = *ℓ*. Here, the corresponding permanent reads
 
 $$
 \begin{align}\text{Per}[{{\Lambda}}_{\left\vert {(2-\ell -n)}_{1}\right\rangle \left\vert {0}_{2}\right\rangle \left\vert {\ell }_{3}\right\rangle \left\vert {n}_{4}\right\rangle ,\vert {C}_{2}\rangle }]& ={B}_{\ell }^{d}\cdot {a}^{2+\ell }\cdot \left[\sum\limits _{x=0}^{d}{B}_{d}^{x}{(-1)}^{x}(2-\ell -n)!\frac{g!}{[g-(d-x)]!}\frac{h!}{(h-x)!}\right]\cdot \\ & \quad \times \left[\sum\limits _{y=0}^{q}{B}_{q}^{y}{(-1)}^{y}n!\frac{f!}{[f-(q-y)]!}\frac{k!}{(k-y)!}\right],\end{align}
-                                \tag{
-                                24
-                                }
+				\tag{
+				24
+				}
 $$
 
 where ${B}_{j}^{k}=\frac{j!}{k!(j-k)!}$ is the binomial coefficient. For example, for *ℓ* = 1, $\text{Per}[{{\Lambda}}_{\left\vert 1010\right\rangle ,\left\vert 2000\right\rangle }]$ is given by
 
 $$
 \begin{equation}\text{Per}[{{\Lambda}}_{\left\vert 1010\right\rangle ,\left\vert 2000\right\rangle }]={(-1)}^{k}{a}^{3}(g-h).\end{equation}
-                                \tag{
-                                25
-                                }
+				\tag{
+				25
+				}
 $$
 
 When *ℓ* = 2, ${\text{Per}}_{{{\Lambda}}_{\left\vert 0020\right\rangle ,\left\vert 1001\right\rangle }}$ can be written as
 
 $$
 \begin{equation}\text{Per}[{{\Lambda}}_{\left\vert 0020\right\rangle ,\left\vert 1001\right\rangle }]=2\cdot {(-1)}^{k}{a}^{4}\left[(f-k)(g-h)\right].\end{equation}
-                                \tag{
-                                26
-                                }
+				\tag{
+				26
+				}
 $$
 
 Then, the probabilities for the configurations $\left\vert 2000\right\rangle$ and $\left\vert 0020\right\rangle$ are given by
 
 $$
 \begin{align}{P}_{\left\vert 2000\right\rangle }& =\frac{1}{4}\enspace {\text{e}}^{-2\vert \alpha {\vert }^{2}}\left(\frac{\vert \alpha {\vert }^{4}{r}_{0}^{2}}{2}+\vert \alpha {\vert }^{2}{r}_{1}^{2}+\frac{{r}_{2}^{2}}{4}+\sqrt{2}\vert \alpha {\vert }^{3}{r}_{0}{r}_{1}\enspace \mathrm{cos}({\phi }_{1})\right.\\ & \quad \left.+\frac{\sqrt{2}\vert \alpha {\vert }^{2}{r}_{0}{r}_{2}\enspace \mathrm{cos}({\phi }_{2})}{2}+\vert \alpha \vert {r}_{1}{r}_{2}\enspace \mathrm{cos}({\phi }_{1}-{\phi }_{2})\right),\end{align}
-                                \tag{
-                                27
-                                }
+				\tag{
+				27
+				}
 $$
 
 $$
 \begin{align}{P}_{\left\vert 0020\right\rangle }& =\frac{1}{4}\enspace {\text{e}}^{-2\vert \alpha {\vert }^{2}}\left(\frac{\vert \alpha {\vert }^{4}{r}_{0}^{2}}{2}+\vert \alpha {\vert }^{2}{r}_{1}^{2}+\frac{{r}_{2}^{2}}{4}+\sqrt{2}\vert \alpha {\vert }^{3}{r}_{0}{r}_{1}\enspace \mathrm{sin}({\phi }_{1})\right.\\ & \quad \left.-\frac{\sqrt{2}\vert \alpha {\vert }^{2}{r}_{0}{r}_{2}\enspace \mathrm{cos}({\phi }_{2})}{2}-\vert \alpha \vert {r}_{1}{r}_{2}\enspace \mathrm{sin}({\phi }_{1}-{\phi }_{2})\right).\end{align}
-                                \tag{
-                                28
-                                }
+				\tag{
+				28
+				}
 $$
 
 For the two-photon configuration (*s* = 2), we can code the different phase differences *ϕ*<sub><em>j</em></sub> − *ϕ*<sub><em>k</em></sub> and probabilities amplitudes *r*<sub><em>j</em></sub> for *j*, *k* ∈ \{0, 1, 2\}.
@@ -303,9 +303,9 @@ Entanglement is one of the most important resources for quantum information. It 
 
 $$
 \begin{equation}S(\rho )=-\mathrm{Tr}(\rho \enspace \mathrm{ln}\enspace \rho ),\end{equation}
-                                \tag{
-                                29
-                                }
+				\tag{
+				29
+				}
 $$
 
 where *ρ* is the density operator of the composite system, while Tr(⋅) denotes the trace.
@@ -318,72 +318,72 @@ For the calculation of the initial state, we suppose that the first and last mod
 
 $$
 \begin{equation}\vert {\alpha }_{j}^{(\theta )}\rangle =\sum\limits _{n=0}^{\infty }\enspace \frac{{\text{e}}^{-\frac{1}{2}\vert \alpha {\vert }^{2}}{\text{e}}^{\text{i}n\theta }\vert \alpha {\vert }^{n}}{\sqrt{n!}}\vert {n}_{j}\rangle ,\end{equation}
-                                \tag{
-                                30
-                                }
+				\tag{
+				30
+				}
 $$
 
 with *θ* = 0 for the mode 1, *θ* = *π*/2 for the mode 4 as in the previous case, and a bipartite system for the second and third mode, it means a wave function of the following form
 
 $$
 \begin{equation}\vert \psi \rangle =\sum\limits _{j,v=0}^{N}{r}_{jv}\enspace {\text{e}}^{\text{i}{\phi }_{jv}}\vert {j}_{2}\rangle \vert {v}_{3}\rangle ,\end{equation}
-                                \tag{
-                                31
-                                }
+				\tag{
+				31
+				}
 $$
 
 where the parameters *r*<sub><em>jv</em></sub> and *ϕ*<sub><em>jv</em></sub> satisfy ${\sum }_{j,v=0}^{N}\hspace{2pt}{r}_{jv}^{2}=1$ and *ϕ*<sub><em>jv</em></sub> ∈ \[0, 2<em>π</em>\]. Then, the initial state of our optical circuit is
 
 $$
 \begin{equation}\left\vert {\Psi}\right\rangle =\sum\limits _{m,n=0}^{\infty }\sum\limits _{j,v=0}^{N}{\text{i}}^{n}\frac{{\text{e}}^{-\vert \alpha {\vert }^{2}}\vert \alpha {\vert }^{m+n}}{\sqrt{m!n!}}{r}_{jv}\enspace {\text{e}}^{\text{i}{\phi }_{jv}}\left\vert {m}_{1}\right\rangle \left\vert {j}_{2}\right\rangle \left\vert {v}_{3}\right\rangle \left\vert {n}_{4}\right\rangle .\end{equation}
-                                \tag{
-                                32
-                                }
+				\tag{
+				32
+				}
 $$
 
 We describe the bipartite system in modes 3 and 4 by the density operator *ρ*<sub><em>AB</em></sub> = |*ψ*⟩⟨*ψ*|, and the reduced density matrix of the subsystem *A*(*B*) as *ρ*<sub><em>A</em></sub> = Tr<sub><em>B</em></sub> (*ρ*<sub><em>AB</em></sub>) (*ρ*<sub><em>B</em></sub> = Tr<sub><em>A</em></sub> (*ρ*<sub><em>AB</em></sub>)). ${\mathrm{Tr}}_{\mathcal{S}}$ means tracing over subsystem $\mathcal{S}$. The entanglement *E*(*ρ*<sub><em>AB</em></sub>) of a bipartite system *ρ*<sub><em>AB</em></sub> may be defined as the von Neumann entropy of the reduced density matrix of a subsystem,
 
 $$
 \begin{equation}E({\rho }_{AB})=S({\rho }_{A})=S({\rho }_{B}).\end{equation}
-                                \tag{
-                                33
-                                }
+				\tag{
+				33
+				}
 $$
 
 For simplicity, we rewrite the state given by equation ([32](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460eqn32)) as
 
 $$
 \begin{equation}\left\vert {\Psi}\right\rangle =\sum\limits _{s=0}^{\infty }\vert {\psi }_{s}^{\text{I}}\rangle ,\end{equation}
-                                \tag{
-                                34
-                                }
+				\tag{
+				34
+				}
 $$
 
 where $\vert {\psi }_{s}^{\text{I}}\rangle$ is a non-normalized state of the superposition of all the four-mode states with *s* photons, which reads
 
 $$
 \begin{equation}\vert {\psi }_{s}^{\text{I}}\rangle =\sum\limits _{j,v=0}^{N}\sum\limits _{n=0}^{s-j-v}{\text{i}}^{n}\frac{{e}^{-\vert \alpha {\vert }^{2}}\vert \alpha {\vert }^{s-j-v}}{\sqrt{(s-j-v-n)!n!}}{r}_{jv}\enspace {\text{e}}^{\text{i}{\phi }_{jv}}\left\vert {(s-j-v-n)}_{1}\right\rangle \left\vert {j}_{2}\right\rangle \left\vert {v}_{3}\right\rangle \left\vert {n}_{4}\right\rangle .\end{equation}
-                                \tag{
-                                35
-                                }
+				\tag{
+				35
+				}
 $$
 
 Then, the output state is a superposition of the different configurations of how photons may have arrived to output modes,
 
 $$
 \begin{equation}\vert {\psi }_{s}^{\text{O}}\rangle =\sum\limits _{{C}_{s}}\hspace{2pt}{\gamma }_{{C}_{s}}\vert ghk{f\rangle }_{{C}_{s}},\end{equation}
-                                \tag{
-                                36
-                                }
+				\tag{
+				36
+				}
 $$
 
 where *C*<sub><em>s</em></sub> denotes a particular configuration with *s* photons. The probability of measuring a specific configuration *C*<sub><em>s</em></sub> reads
 
 $$
 \begin{equation}{P}_{{C}_{s}}={\text{e}}^{2\vert \alpha {\vert }^{2}}{\left\vert \sum\limits _{j,v=0}^{N}\sum\limits _{n=0}^{s-j-v}\frac{{i}^{n}\vert \alpha {\vert }^{s-j-v}\enspace {\text{e}}^{\text{i}{\phi }_{jv}}{r}_{jv}\enspace \text{Per}[{{\Lambda}}_{\left\vert {s}^{\ast }jvn\right\rangle ,\left\vert ghkf\right\rangle }]}{(s-j-v-n)!n!\sqrt{g!h!k!f!j!v!}}\right\vert }^{2},\end{equation}
-                                \tag{
-                                37
-                                }
+				\tag{
+				37
+				}
 $$
 
 where *s*\* = *s* − *j* − *v* − *n*. Now, each set of probabilities is related to a given degree of entanglement. Then, again via the use of an ML protocol based on training a pattern recognition algorithm, we can estimate this essential feature.

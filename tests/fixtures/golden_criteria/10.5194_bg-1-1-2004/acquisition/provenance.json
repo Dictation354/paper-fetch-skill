@@ -81,6 +81,32 @@
       "transport": "Existing Copernicus PDF fallback via HttpTransport.stream_to_file",
       "access_conditions": "Public same-article PDF link in captured publisher landing page; no access-policy changes",
       "original_body_file": "acquisition/source-completion-2026-09-18/003-http_stream_entity.pdf"
+    },
+    {
+      "doi": "10.5194/bg-1-1-2004",
+      "provider": "copernicus",
+      "final_url": "https://bg.copernicus.org/articles/1/1/2004/bg-1-1-2004.pdf",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "application/pdf"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:51:35.666875+00:00",
+      "body_file": "original.pdf",
+      "size": 535426,
+      "sha256": "e471dc18bf9c1e2f9aedd6ee261c9d183032566a722f0fcd10c4fb964c4a9062",
+      "route": "direct_pdf",
+      "pdf_validation": {
+        "pdf_pages": 9,
+        "identity": {
+          "status": "match",
+          "method": "pdf_opening_title",
+          "confidence": "medium",
+          "expected_doi": "10.5194/bg-1-1-2004",
+          "title_score": 100.0
+        }
+      },
+      "source_url": "https://bg.copernicus.org/articles/1/1/2004/bg-1-1-2004.pdf"
     }
   ]
 }

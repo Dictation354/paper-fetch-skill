@@ -1,434 +1,218 @@
 ---
 title: "Integrating High-Resolution Modeling with Diverse Field Campaign Observations through an Open Science Summer School"
 authors: "Maxwell A. Grover, Scott Collis, Daniel Feldman, Ann Fridlind, Ya-Chien Feng, Michael Giansiracusa, Sujata Goswami, William I. Gustafson, Thijs Heus, Robert C. Jackson, Timothy W. Juliano, Lishan Li, Joseph R. O’Brien, Damao Zhang"
-journal: "Bulletin of the American Meteorological Society"
 doi: "10.1175/bams-d-24-0270.1"
-publication_dates: [{"kind": "unspecified", "value": "2024/12/04", "source": "citation_publication_date"}]
-source: "ams_pdf"
+source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 7523
+token_estimate: 5186
 ---
 
 # Integrating High-Resolution Modeling with Diverse Field Campaign Observations through an Open Science Summer School
 
-# **Integrating High-Resolution Modeling with Diverse Field Campaign Observations through an Open Science Summer School** 
+## Integrating High-Resolution Modeling with Diverse Field Campaign Observations
 
-Maxwell A. Grover<sup>a</sup> , Scott Collis<sup>a,b</sup> , Daniel Feldman<sup>c</sup> , Ann Fridlind<sup>d</sup> , Ya-Chien Feng<sup>e</sup> , Michael Giansiracusa<sup>f</sup> , Sujata Goswami<sup>f</sup> , William I. Gustafson Jr.<sup>e</sup> , Thijs Heus<sup>g</sup> , Robert C. 
+|                                  |                                                                                                                                                                                                                                                                                                    |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <strong><em>What</em>:</strong>  | To advance atmospheric science workforce development, 23 undergraduate, graduate, and early career scientists from around the world came together to learn about ARM data and open science tools, utilizing observations and simulations to answer scientific questions and test their hypotheses. |
+| <strong><em>When</em>:</strong>  | 19–24 May 2024                                                                                                                                                                                                                                                                                     |
+| <strong><em>Where</em>:</strong> | Cleveland State University, Cleveland, Ohio                                                                                                                                                                                                                                                        |
 
-Jackson<sup>a,b</sup> , Timothy W. Juliano<sup>i</sup> , Lishan Li<sup>h</sup> , Joseph R. O’Brien<sup>a</sup> ,  Damao Zhang<sup>e</sup> 
+## 1. The summer school
 
-> a _Argonne National Laboratory, Lemont, Illinois_ 
+The Atmospheric Radiation Measurement (ARM) user facility ([Mather and Voyles 2013](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib10)) is a U.S. Department of Energy user facility that collects diverse earth system measurements aimed at improving the representation of radiatively important processes in models across scales. High-resolution modeling efforts, specifically the Large-Eddy Simulation ARM Symbiotic Simulation and Observation (LASSO; [Gustafson et al. 2020](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib6)) activity, complement and contextualize these observations by generating petabytes of simulations of the evolving atmospheric and surface structure around ARM observations. LASSO simulations currently focus on the ARM Southern Great Plains (SGP) atmospheric observatory and Sierras de Córdoba region of Argentina, which was the location of the mobile ARM facility during the Cloud, Aerosol, and Complex Terrain Interactions (CACTI) field campaign ([Varble et al. 2021](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib16)). ARM’s workforce development efforts include hosting a summer school to foster a rising class of atmospheric scientists to use the existing suite of ARM observations to advance scientific understanding of the Earth system and create a runway for them to ideate on how ARM observations can, in the future, further advance and inform this understanding of the Earth system.
 
-> b _Northwestern University, Evanston, Illinois_ 
+The summer school was sponsored by the ARM user facility, wherein travel support was provided for a majority of the attendees. The summer school student cohort consisted of undergraduate (1), graduate (18), and early career scientists (4) who were selected from a highly competitive pool of candidates, with scientific interest and financial need being the key criteria for invitations to attend ([Fig. 1](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#fig1)). A total of 23 students attended and 12 instructors participated, representing 22 institutions both domestic and abroad ([Fig. 2](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#fig2)).
 
-> c _Lawrence Berkeley National Laboratory, Berkeley, California_ 
+![Figure 1](https://journals.ametsoc.org/view/journals/bams/107/10/full-BAMS-D-24-0270.1-f1.jpg)
 
-- d _NASA Goddard Institute for Space Studies, New York, NY_ 
+**Figure 1.** A picture of all the participants and instructors in 2024 ARM Summer School at Cleveland State University.
 
-- e _Pacific Northwest National Laboratory, Richland, WA_ 
+![Figure 2](https://journals.ametsoc.org/view/journals/bams/107/10/full-BAMS-D-24-0270.1-f2.jpg)
 
-   - f _Oak Ridge National Laboratory, Oak Ridge, TN_ 
+**Figure 2.** A map of participants’ home institutions, with one undergraduate student, two masters students, 16 PhD students, four early career researchers, and 12 instructors.
 
-      - g _Cleveland State University, Cleveland, OH_ 
+While ARM has hosted summer school events in the past ([Ghate et al. 2019](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib4)), this was the first event to focus specifically on open science and the use of state-of-the-art open-source tools to analyze ARM measurements and share results. Instructors shared their expertise as it relates to the core software tools such as the Python ARM Radar Toolkit (Py-ART; [Helmus and Collis 2016](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib8)) and Atmospheric Data Community Toolkit (ACT; [Theisen et al. 2024](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib15)), atmospheric instrumentation, and core ARM data products. The schedule was designed such that it was a blend of scientific and technical lectures in the mornings, with dedicated group work time in the afternoon wherein students applied the principles from the morning lectures to their scientific projects ([Table 1](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#tbl1)).
 
-> h _The University of Oklahoma, Norman, OK_ 
+**Table 1.** Schedule from the 2024 ARM Summer School including date, time, titles, and associated links to the presentations as well as the presenters.
 
-> i _NSF National Center for Atmospheric Research, Boulder, CO_ 
+![Table 1](https://journals.ametsoc.org/view/journals/bams/107/10/full-BAMS-D-24-0270.1-t1.jpg)
 
-_Corresponding author_ : Maxwell A. Grover, mgrover@anl.gov 
+Instructors represented a wide range of scientific expertise and covered the full data workflow, including ARM instrument mentors (responsible for ensuring instruments are operational), individuals from the ARM data quality office (DQO; responsible for ensuring quality assurance and quality control are applied properly), and individuals from the ARM Data Center (ADC; responsible for ensuring all ARM data are findable, accessible, interoperable, and reproducible). Open-source software to work with the data was extensively utilized. The event served as a venue for instructors to gather feedback from and collaborate with scientific users and to ensure that the students learn new tools available from the ARM user facility. Instructors served as project mentors, collaborating with the individual teams, and offered advice and feedback on students’ own research.
 
-1 
+## 2. The projects
 
-**Early Online Release:** This preliminary version has been accepted for publication in _Bulletin of the American Meteorological Society_ , may be fully cited, and has been assigned DOI 10.1175/BAMS-D-24-0270.1. The final typeset copyedited article will replace the EOR at the above DOI when it is published. 
+On the afternoon of the first day, students were encouraged to separate into groups and present a project pitch with the following constraints:
 
-© 2024 American Meteorological Society. This is an Author Accepted Manuscript distributed under the terms of the default AMS reuse license. For information 
+- ARM data need to be used for at least part of the project.
+- Scientific questions and associated hypotheses needed to be formed around the available data.
+- All materials needed to be developed using Jupyter Notebooks ([Granger and Pérez 2021](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib5)).
+- Both observations and simulation data need to be used.
 
-regarding reuse and general copyright information, consult the AMS Copyright Policy (www.ametsoc.org/PUBSReuseLicenses). 
+Students gained valuable experience forming testable scientific hypotheses and crafting science questions to address these hypotheses. Following the project pitches and receiving feedback from instructors, students began refining their questions. They then located associated datasets and created GitHub repositories following the Project Pythia Cookbook template ([Rose et al. 2023](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib13)). Throughout the week, students wrote computational workflows that aimed to answer their questions and test their hypotheses, with daily updates at the conclusion of each day. Instructors served as mentors throughout the process, providing feedback on preliminary results and responding to technical difficulties related to cyberinfrastructure or associated open-source tools. The projects are described below, including the members of the group, scientific questions, hypotheses, and ultimate outcome from the project.
 
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
+### a. Large-scale forcing impact on shallow cumulus fields over SGP
 
-WHAT: To advance atmospheric science workforce development, twenty-three undergraduate, graduate, and early career scientists from around the world came together to learn about ARM data and open-science tools, utilizing observations and simulations to answer scientific questions and test their hypotheses. 
+The SGP-oriented group worked with LESs over the SGP site, with a specific focus on shallow cumulus clouds and the factors controlling the evolution of these cloud fields in the simulations ([Raghunathan et al. 2024](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib12)).
 
-WHEN: 19-24 May 2024 
+#### 1) Team members
 
-WHERE: Cleveland State University, Cleveland, Ohio 
+- Theresa Lincheck, University of Oklahoma.
+- Xena Mansoura, Pacific Northwest National Laboratory.
+- Tessa Rosenberger, Cleveland State University.
+- Girish Nigamanth Raghunathan, Cleveland State University.
+- Kyoungho Ryu, Boston University.
 
-# **1. The Summer School** 
+#### 2) Science questions
 
-The Atmospheric Radiation Measurement (ARM) user facility (Mather and Voyles 2013) is a U.S. Department of Energy user facility that collects diverse earth system measurements aimed at improving the representation of radiatively important processes in models across scales.  High-resolution modeling efforts, specifically the Large Eddy Simulation ARM Symbiotic Simulation and Observation (LASSO, Gustafson et al. 2020) activity, complement and contextualize these observations by generating petabytes of simulations of the evolving atmospheric and surface structure around ARM observations. LASSO simulations currently focus on the ARM Southern Great Plains (SGP) atmospheric observatory and Sierras de Córdoba region of Argentina, which was the location of the mobile ARM facility during the Cloud, Aerosol, and Complex Terrain Interactions (CACTI) field campaign (Varble et al. 2021). ARM’s workforce development efforts include hosting a summer school to foster a rising class of atmospheric scientists to use the existing suite of ARM observations to advance scientific understanding of the Earth system and create a runway for them to ideate on how ARM observations can, in the future, further advance and inform this understanding of the Earth system. 
+- What does the organization and structure of the shallow cumulus field look like in LASSO simulations on 4 April 2019?
+- How does this organization and structure of shallow cumulus differ from observations on 4 April 2019?
+- How does near-surface moisture influence evolution of shallow cumulus?
 
-The summer school was sponsored by the ARM user facility, wherein travel support was provided for a majority of the attendees. The summer school student cohort consisted of undergraduate (1), graduate (18), and early career scientists (4) who were selected from a highly competitive pool of candidates, with scientific interest and financial need being the key criteria for invitations to attend (Figure 1). A total of 23 students attended and 12 instructors participated, representing 22 institutions both domestic and abroad (Figure 2). 
+#### 3) Hypotheses
 
-2 
+- The scale of large-scale forcing that will yield results closest to observations depends on the date—there is no “one-size-fits-all” scale size.
+- Increased surface moisture will cause earlier timing of shallow cumulus creation and deeper clouds (looking at observations on LASSO case dates).
 
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
+#### 4) Outcomes
 
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
+Varying large-scale forcing scenarios, indicated by Sim 6–8 in [Fig. 3a](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#fig3), impact cloud core fraction due to differences in turbulent kinetic energy. The model should carefully choose the large-forcing length scale to represent the environment appropriately on a given day.
 
+![Figure 3](https://journals.ametsoc.org/view/journals/bams/107/10/full-BAMS-D-24-0270.1-f3.jpg)
 
+**Figure 3.** Key figures from each group project: (a) large-scale forcing impact on shallow cumulus fields over SGP, (b) CACTI deep convection initiation, (c) comparing CAO conditions at COMBLE and NSA, and (d) aerosol influence on snow albedo during SAIL.
 
-**Figure 1.** A picture of all the participants and instructors in 2024 ARM Summer School at Cleveland State University. 
+### b. CACTI deep convection initiation
 
+The CACTI group utilized ground-based precipitation and cloud radar data to investigate convection near complex terrain and the associated meteorological forcing mechanisms. They combined LASSO–CACTI simulations ([Gustafson et al. 2023](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib7)) with the observations from ARM’s mobile facility and NOAA remote sensing data ([Henao-Roldan et al. 2024](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib9)).
 
+#### 1) Team members
 
-3 
+- Alfonso Ladino, University of Illinois Urbana-Champaign.
+- Dhwanit Mise, University of Oklahoma.
+- Victor Ojo, University of North Dakota.
+- Natalia Roldan, University of Maryland.
+- Eddie Wolff, University of Illinois Urbana-Champaign.
 
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
+#### 2) Science questions
 
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
+- How is deep convection initiation controlled by local and regional meteorological conditions (thunderstorm life cycle) as well as geography?
 
-**Figure 2.** A map of participants’ home institutions, with 1 undergraduate student, 2 masters students, 16 PhD students, 4 early career researchers, and 12 instructors. 
+#### 3) Hypothesis
 
-While ARM has hosted summer school events in the past (Ghate et al. 2019), this was the first event to focus specifically on open-science and the use of state-of-the-art open source tools to analyze ARM measurements and share results. Instructors shared their expertise as it relates to the core software tools such as the Python ARM Radar Toolkit (Py-ART) (Helmus and Collis 2016) and Atmospheric data Community Toolkit (ACT) (Theisen et al. 2024), atmospheric instrumentation, and core ARM data products. The schedule was designed such that it was a blend of scientific and technical lectures in the mornings, with dedicated group work time in the afternoon wherein students applied the principles from the morning lectures to their scientific projects (Table 1). 
+- Convection initiation near the ARM site is caused largely by orographic effects, surface heating, and advection of moisture from the Pacific.
 
-Instructors represented a wide range of scientific expertise and covered the full data workflow, including ARM instrument mentors (responsible for ensuring instruments are operational), individuals from the ARM data quality office (DQO) (responsible for ensuring quality assurance and quality control are applied properly), and individuals from the ARM Data Center (ADC) (responsible for ensuring all ARM data is findable, accessible, interoperable, and reproducible). Open-source software to work with the data was extensively utilized. The event served as a venue for instructors to gather feedback from and collaborate with scientific users, and to ensure that the students learn new tools available from the ARM user facility. Instructors served as project mentors, collaborating with the individual teams and offered advice and feedback on students’ own research. 
+#### 4) Outcomes
 
-|Date|Time|Topic|Presenter|
-|---|---|---|---|
-|Sunday<br>19 May 2024|6:00 PM - 7:00 PM|Welcome and<br>Icebreaker|Maxwell Grover and<br>Scott Collis|
-|Monday<br>20 May 2024|08:30 AM - 09:30<br>AM|Intro to ARM+<br>Welcome|Sally McFarlane and<br>Jim Mather|
-|Monday<br>20 May 2024|09:30 AM - 10:00<br>AM|Coffee Break||
-|Monday<br>20 May 2024|10:00 AM - 11:00<br>AM|Intro to ARM Data<br>Workbench|Sujata Goswami and<br>Michael<br>Giansiracusa|
+Based on LASSO data, it appears that the terrain is playing a role in initiating convection with convergence along the ridge of the Sierras de Córdoba range (Argentina) adding lift to initiate convection ([Fig. 3b](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#fig3)). Subsequently, outflow from the initial storms generates more convergence and lift to help initiate more convection.
 
+### c. Comparing cold-air outbreak conditions at COMBLE and the NSA
 
+Cold-air outbreaks were the primary focus for the Cold-Air Outbreaks in the Marine Boundary Layer Experiment (COMBLE) group, with a specific investigation into the role of aerosol conditions at the various ARM sites. They also looked into planetary boundary layer characteristics as they relate to cloud structure ([Seppala et al. 2024](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib14)).
 
-4 
+#### 1) Team members
 
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
+- Jordan Eissner, University of Kansas.
+- Oye Ideki, Howard University.
+- Hannah Seppala, University of Maryland Baltimore County.
+- Shivesh Sharma, Cleveland State University.
+- Nirmal Mathew Alex, Florida Institute of Technology.
+- Ines Zabala, University of Granada.
 
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
+#### 2) Science questions
 
-|Monday<br>20 May 2024|11:00 AM - 12:00<br>PM|Intro to ARM Open<br>Source Software|Scott Collis and<br>Joseph O'Brien|
-|---|---|---|---|
-|Monday<br>20 May 2024|12:00 PM - 01:00<br>PM|Working Lunch:<br>Elevator Pitch Intros|Maxwell Grover|
-|Monday<br>20 May 2024|01:00 PM - 01:45<br>PM|Intro to COMBLE-<br>MIP|Timothy Juliano|
-|Monday<br>20 May 2024|01:45 PM - 02:30<br>PM|Intro to LASSO|William Gustafson|
-|Monday<br>20 May 2024|02:30 PM - 03:00<br>PM|Coffee Break||
-|Monday<br>20 May 2024|03:00 PM - 03:45<br>PM|Intro to SAIL and<br>WRF Model Data|Daniel Feldman|
-|Monday<br>20 May 2024|03:45 PM - 05:00<br>PM|Break into Groups!<br>Find data!|Maxwell Grover and<br>Scott Collis|
-|Tuesday<br>21 May 2024|08:30 AM - 09:30<br>AM|AI/Machine Learning<br>for Data Quality|Mia Li|
-|Tuesday<br>21 May 2024|09:30 AM - 10:00<br>AM|Coffee Break||
-|Tuesday<br>21 May 2024|10:00 AM - 11:00<br>AM|Aerosol+Profiling<br>Measurements in<br>ARM|Damao Zhang and<br>Robert Jackson|
-|Tuesday<br>21 May 2024|11:00 AM - 12:00<br>PM|Intro to ARM Radar<br>Data Products|Ya-Chien Feng and<br>Joseph O'Brien|
-|Tuesday<br>21 May 2024|12:00 PM - 01:00<br>PM|Working Lunch: Intro<br>to xwrf|Maxwell Grover|
-|Tuesday<br>21 May 2024|01:00 PM - 05:00<br>PM|Break into Groups:<br>Plot Data!||
-|Wednesday<br>22 May 2024|08:30 AM - 09:30<br>AM|An Introduction to<br>LES Modeling|Thijs Heus|
-|Wednesday<br>22 May 2024|09:30 AM - 10:00<br>AM|Coffee Break||
-|Wednesday<br>22 May 2024|10:00 AM - 11:15<br>AM|Analyzing Data from<br>LASSO at Scale|William Gustafson<br>and Maxwell Grover|
+- How do aerosol (concentration, cloud condensation nuclei, ice nuclei) conditions vary between the sites?
+- How do boundary layer (surface fluxes, turbulence) and cloud structures (cell type, characteristic size, phase) vary between the sites?
 
+#### 3) Hypotheses
 
+- Cloud condensation nuclei and aerosol concentration will be smaller than average the day after cold-air outbreak (CAO) events due to precipitation scavenging.
+- CAO index will be positively correlated with surface flux and wind direction/intensity.
+- Clouds at the North Slope of Alaska (NSA) will have different physical formation and be less glaciated due to younger age.
 
-5 
+#### 4) Outcomes
 
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
+Sites have significantly different cloud types (stratiform at the NSA, cellular at COMBLE) and phases (mixed phase at the NSA, ice at COMBLE) due to location within CAO events.
 
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
+Events sampled during COMBLE correspond with winds that are more northerly than average. CAO events in COMBLE can affect aerosol and CCN concentrations as well as aerosol activation properties. Both sensible and latent heat fluxes are correlated with the CAO index. Strong CAO events show higher surface fluxes and comparatively stronger diurnal cycles than weak CAO events ([Fig. 3c](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#fig3)). LES can be used to help explain cloud microphysical properties associated with differing event strengths and locations.
 
-|Wednesday<br>22 May 2024|11:15 AM - 12:00<br>PM|Instrument<br>Simulators 101 with<br>COMBLE|Robert Jackson|
-|---|---|---|---|
-|Wednesday<br>22 May 2024|12:00 PM - 01:00<br>PM|Working Lunch:<br>Installing Python<br>Locally|Maxwell Grover|
-|Wednesday<br>22 May 2024|01:00 PM - 05:00<br>PM|Break into Groups:<br>Ask Questions!||
-|Thursday<br>23 May 2024|08:30 AM - 10:00<br>AM|Radar Data<br>Retrievals|Joseph O'Brien|
-|Thursday<br>23 May 2024|10:00 AM - 10:30<br>AM|Coffee Break||
-|Thursday<br>23 May 2024|10:30 AM - 12:00<br>PM|Office Hours: How is<br>it going?||
-|Thursday<br>23 May 2024|12:00 PM - 01:00<br>PM|Working Lunch:<br>Dask 101|Max Grover|
-|Thursday<br>23 May 2024|01:00 PM - 05:00<br>PM|Draft Presentations<br>and Demos||
-|Friday<br>24 May 2024|08:30 AM - 09:00<br>AM|Next Steps with the<br>Jupyterhub+ARM|Michael<br>Giansiracusa|
-|Friday<br>24 May 2024|09:00 AM - 09:30<br>AM|LES and Climate<br>Modeling with<br>COMBLE|Ann Fridlind|
-|Friday<br>24 May 2024|09:00 AM - 09:30<br>AM|Survey Time+<br>Coffee|Maxwell Grover and<br>Scott Collis|
-|Friday<br>24 May 2024|10:00 AM - 12:00<br>PM|Project<br>Presentations:<br>Notebooks!||
-|Friday<br>24 May 2024|12:00 PM - 01:00<br>PM|Working Lunch:<br>Contribute to Pythia|Maxwell Grover|
-||01:00 PM - 01:30<br>PM|Closing Remarks|Maxwell Grover and<br>Scott Collis|
+### d. Aerosol influence on ground snow properties during SAIL
 
+One group focused on the Surface Atmosphere Integrated Field Laboratory (SAIL) campaign ([Feldman et al. 2023](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib2)), a field campaign focused on the Colorado River basin in Gunnison, Colorado. Their analysis utilized observations and simulations from the campaign to study changes in snow properties, specifically snow albedo, due to high aerosol loading events. Two case studies were used, 25 January 2022 and 3 April 2023, contrasting the earlier date that saw a high black carbon concentration event to the later date that saw more dust loading. This work is motivated by interest in aerosol–surface and aerosol–cloud interactions and their influence on the hydrology cycle, especially in a region of such ecological importance ([Gasparik et al. 2024](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib3)).
 
+#### 1) Team members
 
-**Table 1.** Schedule from the 2024 ARM Summer School including date, time, titles and associated links to the presentations as well as the presenter(s). 
+- Adrian Cortes Santos, University of Puerto Rico.
+- Jessica Gasparik, Brookhaven National Laboratory.
+- Joy Lai, Pacific Northwest National Laboratory.
+- Ryan Poland, University of Georgia.
+- Hayden Webb, University of Oklahoma.
+- Yan Xie, University of Michigan.
+- Maggie Zhang, Washington University in St. Louis.
 
-6 
+#### 2) Science questions
 
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
+- Where do peak dust and black carbon events occur?
+- How do these peaks correlate with changes in surface albedo/surface shortwave radiation?
+- How does snowpack change around these events?
 
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
+#### 3) Hypotheses
 
-# **2. The Projects** 
+- Decreases in local surface albedo will correlate with high aerosol loading events.
+- Increased surface heating results in snowpack depth decrease following high aerosol loading events.
+- The Weather Research and Forecasting (WRF) Model does not implement aerosols in simulations and, therefore, could mispredict the snow radiation fluxes following aerosol events.
 
-On the afternoon of the first day, students were encouraged to separate into groups and present a project pitch with the following constraints: 
+#### 4) Outcomes
 
-- ARM data needs to be used for at least part of the project. 
+The team used the SAIL campaign measurements to perform a case study of three total events, including one control event and two high aerosol loading events. In situ measurements and back-trajectory model output were used to evaluate the number concentration and size distribution of aerosols and their black carbon levels. Analysis of longwave radiation measurements further confirmed that there was a high concentration of black carbon/aerosols in the atmosphere. Snow albedo decreases were observed in the two high aerosol loading events. Meanwhile, WRF simulations did not capture such decreases in surface albedo for the dust event ([Fig. 3d](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#fig3)). Because the WRF simulations used in this project did not incorporate aerosols, the team expects that aerosols, along with other factors, can contribute to such a discrepancy between measurements and WRF simulations in terms of the snow-darkening effect of aerosols/black carbon. The hypotheses of this group were confirmed and showed that models like WRF that do not explicitly include aerosol entrainment, transport, and deposition will need corrections to their atmospheric radiation and surface albedo fields. Only with such corrections can they be fit-for-purpose for snow evolution, snowmelt, and land–atmosphere interaction studies in the winter and spring in complex terrain.
 
-- Scientific questions and associated hypotheses needed to be formed around the available data. 
+## 3. Conclusions and feedback
 
-- All materials needed to be developed using Jupyter Notebooks (Granger and Pérez 2021). 
+Over 15 years ago, the atmospheric science community received a wake-up call on the need to augment its research advancements and scientific acumen with a strong commitment to education and workforce development ([Charlevoix 2008](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib1)). More recently, the community recognized the importance of combining traditional education approaches with new tools to assist this development ([McNeal et al. 2022](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib11)). However, there can be a tension between, on the one hand, pushing into new frontiers of atmospheric science with the latest and greatest technology and science and, on the other hand, fostering and growing the body of scientists who will ultimately advance the science much further than the current set of midcareer and senior scientists can. To that end, the importance of deploying state-of-the-art multivariate instrumentation in the field to advance the understanding of atmospheric processes cannot be understated. Atmospheric Radiation Measurement (ARM) regularly does this with its multiple, simultaneous observations of the atmosphere and surface using a wide range of technologies. With this advanced instrumentation, the question naturally arises as to what are viable approaches to atmospheric science education that entrain information available from such instrumentation.
 
-- Both observations and simulation data need to be used. 
+With the 2024 ARM Summer School, an approach to atmospheric science education was taken that focused on in-person instruction followed by collaborative group research-focused activities, all supported by a strong foundation of open science tools. The results of the Summer School were shown here and indicated that the approach taken here was one that the atmospheric science community should strongly consider for field science educational advancement.
 
-Students gained valuable experience forming testable scientific hypotheses and crafting science questions to address these hypotheses. Following the project pitches and receiving feedback from instructors, students began refining their questions. They then located associated datasets and created Github repositories following the Project Pythia cookbook template (Rose et al. 2023). Throughout the week, students wrote computational workflows that aimed to answer their questions and test their hypotheses, with daily updates at the conclusion of each day. Instructors served as mentors throughout the process, providing feedback on preliminary results and responding to technical difficulties related to cyberinfrastructure or associated open-source tools. The projects are described below, including the members of the group, scientific questions, hypotheses, and ultimate outcome from the project. 
+Finally, as part of its commitment to workforce development, the ARM user facility plans another summer school event in 2025, with the focus turning to the Bankhead National Forest site. To guide improvements, the team gathered feedback from this year’s event, including how students received information about the application process and their experience at the event. Over 60% of students received information about the event from a professor or colleague. All outgoing students indicated that they now had a better understanding of the ARM user facility, data products, open-source computing tools, and resources, with 90% of students indicating they strongly agree they left with a better understanding of ARM’s capabilities and associated data products. Most students mentioned that they most enjoyed the group projects, especially the hands-on experience and collaboration with others. It is planned that the group projects will continue to be a central pillar of the summer school. Key areas of potential improvement include instructions on collaborative project management using GitHub/Git and modifying the daily working lunch to a break, allowing students to step away from the content in the middle of the day. The ARM workforce development team looks forward to the next year’s event, where they will incorporate changes based on feedback and suggestions from this year’s cohort, thereby improving the ARM Summer School for future participants. Students interested in future workforce development efforts should sign up for the ARM newsletter on [https://www.arm.gov/](https://www.arm.gov/).
 
-7 
+## Acknowledgments
 
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
+Funding has been provided by the U.S. Department of Energy, Office of Science Biological and Environmental Research, via the Atmospheric Radiation Measurement user facility. We acknowledge the advice from the Summer School Science Advisory Group: Ann Fridlind, William Gustafson, Thijs Heus, and Daniel Feldman. Pacific Northwest National Laboratory (PNNL)—Battelle Memorial Institute operates PNNL under contract DEAC05-76RL01830. The authors wish to thank Jeri Knepper of Argonne National Laboratory, as well as Katie Doersey, Rolanda Jundt, and Dawn Stringer of Pacific Northwest National Laboratory for their assistance in organizing and communicating about the event. We would also like to thank the students and faculty at Cleveland State University for being gracious hosts, providing the workspace and assisting with logistics for the summer school. Data were obtained from the ARM user facility.
 
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
+## Data availability statement
 
+All materials from the event are openly available to the community, hosted on GitHub: [https://github.com/ARM-Development/arm-summer-school-2024](https://github.com/ARM-Development/arm-summer-school-2024).
 
+## References (16 total, showing 16)
 
-**Figure 3.** Key figures from each group project: (a) Large Scale Forcing Impact on Shallow Cumulus Fields over SGP, (b) CACTI Deep Convection Initiation, (c) Comparing Cold-Air Outbreak Conditions at COMBLE and the North Slope of Alaska (NSA), (d) Aerosol Influence on Snow Albedo During SAIL. 
+- Charlevoix, D. J., 2008: Improving teaching and learning through classroom research. <em>Bull. Amer. Meteor. Soc.</em>, 89, 1659–1664, https://doi.org/10.1175/2008BAMS2162.1.
 
-# _a. Large Scale Forcing Impact on Shallow Cumulus Fields over SGP_ 
+- Feldman, D. R., and Coauthors, 2023: The Surface Atmosphere Integrated Field Laboratory (SAIL) campaign. <em>Bull. Amer. Meteor. Soc.</em>, 104, E2192–E2222, https://doi.org/10.1175/BAMS-D-22-0049.1.
 
-The SGP-oriented group worked with LES simulations over the SGP site, with a specific focus on shallow cumulus clouds and the factors controlling the evolution of these cloud fields in the simulations (Raghunathan et al. 2024). 
+- Gasparik, J. T., Y. Xie, H. Webb, R. Poland, Z. Lai, A. J. Cortes-Santos, and M. Zhang, 2024: Aerosol influence on ground snow properties during SAIL version v2024.05.24. Zenodo, accessed 12 November 2024, https://doi.org/10.5281/zenodo.11282356.
 
-1) TEAM MEMBERS 
+- Ghate, V. P., and Coauthors, 2019: The second ARM Training and Science Application Event: Training the next generation of atmospheric scientists. <em>Bull. Amer. Meteor. Soc.</em>, 100, ES5–ES9, https://doi.org/10.1175/BAMS-D-18-0242.1.
 
-   - Theresa Lincheck, University of Oklahoma 
+- Granger, B. E., and F. Pérez, 2021: Jupyter: Thinking and storytelling with code and data. <em>Comput. Sci. Eng.</em>, 23, 7–14, https://doi.org/10.1109/MCSE.2021.3059263.
 
-   - Xena Mansoura, Pacific Northwest National Laboratory 
+- Gustafson, W. I., and Coauthors, 2020: The Large-Eddy Simulation (LES) Atmospheric Radiation Measurement (ARM) Symbiotic Simulation and Observation (LASSO) activity for continental shallow convection. <em>Bull. Amer. Meteor. Soc.</em>, 101, E462–E479, https://doi.org/10.1175/BAMS-D-19-0065.1.
 
-   - Tessa Rosenberger, Cleveland State University 
+- Gustafson, W. I., A. M. Vogelmann, M. M. Delgado, S. Endo, K. L. Johnson, E. K. Schumann, A. C. Varble, and H. Xiao, 2023: LASSO-CACTI data set, 2023. Subset used: 29 January 2019. ARM DOE Data Center, accessed 23 May 2024, https://doi.org/10.5439/1905789.
 
-   - Girish Nigamanth Raghunathan, Cleveland State University 
+- Helmus, J. J., and S. M. Collis, 2016: The Python ARM Radar Toolkit (Py-ART), a library for working with weather radar data in the Python programming language. <em>J. Open Res. Software</em>, 4, e25, https://doi.org/10.5334/jors.119.
 
-   - Kyoungho Ryu, Boston University 
+- Henao-Roldan, N., E. Wolf, D. Mise, V. Ojo, A. Ladino-Rincon, and M. Grover, 2024: CACTI Deep Convection initiation version v0.0.3. Zenodo, accessed 12 November 2024, https://doi.org/10.5281/zenodo.11265276.
 
-- 2) SCIENCE QUESTIONS 
+- Mather, J. H., and J. W. Voyles, 2013: The ARM Climate Research Facility: A review of structure and capabilities. <em>Bull. Amer. Meteor. Soc.</em>, 94, 377–392, https://doi.org/10.1175/BAMS-D-11-00218.1.
 
-   - What does the organization and structure of the shallow cumulus field look like in LASSO simulations on April 4, 2019? 
+- McNeal, P., W. Flynn, C. Kirkpatrick, D. Kopacz, D. LaDue, and L. C. Maudlin, 2022: How undergraduate students learn atmospheric science: Characterizing the current body of research. <em>Bull. Amer. Meteor. Soc.</em>, 103, E389–E401, https://doi.org/10.1175/BAMS-D-20-0023.1.
 
-8 
+- Raghunathan, G. N., K. Ryu, T. Rosenberger, X. Mansoura, and T. Lincheck, 2024: Large scale forcing impact on shallow cumulus fields over SGP Version v2024.05.24.03. Zenodo, accessed 12 November 2024, https://doi.org/10.5281/zenodo.11284156.
 
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
+- Rose, B. E. J., J. Clyne, R. May, J. Munroe, A. Snyder, O. Eroglu, and K. Tyle, 2023: Collaborative research: GEO OSE TRACK 2: Project Pythia and Pangeo: Building an inclusive geoscience community through accessible, reusable, and reproducible workflows: Version v1. Zenodo, accessed 12 November 2024, https://doi.org/10.5281/zenodo.8184298.
 
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
+- Seppala, H., S. Sharma, N. M. Alex, I. Zabala, J. Eissner, and O. Ideki, 2024: High latitude ARM site comparison cookbook version v2024.05.24.2. Zenodo, accessed 12 November 2024, https://doi.org/10.5281/zenodo.11282878.
 
-- How does this organization and structure of shallow cumulus differ from observations on April 4, 2019? 
+- Theisen, A., and Coauthors, 2024: ARM-DOE/ACT: ACT release version 2.1.4. Zenodo, accessed 12 November 2024, https://doi.org/10.5281/zenodo.13685523.
 
-- How does near-surface moisture influence evolution of shallow cumulus? 
-
-# 3) HYPOTHESES 
-
-   - The scale of large-scale forcing that will yield results closest to observations depends on the date—there is no “one-size-fits-all” scale size. 
-
-   - Increased surface moisture will cause earlier timing of shallow cumulus creation and deeper clouds (looking at observations on LASSO case dates). 
-
-- 4) OUTCOMES 
-
-Varying large-scale forcing scenarios, indicated by Sim 6-8 in Figure 3a, impact cloud core fraction due to differences in turbulent kinetic energy. The model should carefully choose the large-forcing length scale to represent the environment appropriately on a given day. 
-
-_b. CACTI Deep Convection Initiation_ 
-
-The CACTI group utilized ground-based precipitation and cloud radar data to investigate convection near complex terrain and the associated meteorological forcing mechanisms. They combined LASSO-CACTI simulations (Gustafson et al. 2023) with the observations from ARM’s mobile facility and NOAA remote sensing data (Henao-Roldan et al. 2024). 
-
-# 1) TEAM MEMBERS 
-
-   - Alfonso Ladino, University of Illinois Urbana-Champaign 
-
-   - Dhwanit Mise, University of Oklahoma 
-
-   - Victor Ojo, University of North Dakota 
-
-   - Natalia Roldan, University of Maryland 
-
-   - Eddie Wolff, University of Illinois Urbana-Champaign 
-
-- 2) SCIENCE QUESTION 
-
-9 
-
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
-
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
-
-- How is deep convection initiation controlled by local and regional meteorological conditions (thunderstorm life cycle) as well as geography? 
-
-# 3) HYPOTHESIS 
-
-- Convection initiation near the ARM site is caused largely by orographic effects, surface heating, and advection of moisture from the Pacific. 
-
-# 4) OUTCOMES 
-
-Based on LASSO data, it appears that the terrain is playing a role in initiating convection with convergence along the ridge of the Sierras de Córdoba range (Argentina) adding lift to initiate convection (Fig. 3b). Subsequently, outflow from the initial storms generates more convergence and lift to help initiate more convection. 
-
-_c. Comparing Cold-Air Outbreak Conditions at COMBLE and the North Slope of Alaska (NSA)_ 
-
-Cold air outbreaks were the primary focus for the COMBLE group, with a specific investigation into the role of aerosol conditions at the various ARM sites. They also looked into planetary boundary layer characteristics as they relate to cloud structure (Seppala et al. 2024). 
-
-# 1) TEAM MEMBERS 
-
-- Jordan Eissner, University of Kansas 
-
-- Oye Ideki, Howard University 
-
-- Hannah Seppala, University of Maryland Baltimore County 
-
-- Shivesh Sharma, Cleveland State University 
-
-- Nirmal Mathew Alex, Florida Institute of Technology 
-
-- Ines Zabala, University of Granada 
-
-# 2) SCIENCE QUESTIONS 
-
-- How do aerosol (concentration, cloud condensation nuclei, ice nuclei) conditions vary between the sites? 
-
-10 
-
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
-
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
-
-- How do boundary-layer (surface fluxes, turbulence) and cloud structures (cell type, characteristic size, phase) vary between the sites? 
-
-# 3) HYPOTHESES 
-
-- Cloud condensation nuclei and aerosol concentration will be smaller than average the day after cold-air outbreak (CAO) events due to precipitation scavenging. 
-
-- CAO index will be positively correlated with surface flux and wind direction/intensity. 
-
-- Clouds at the NSA will have different physical formation and be less glaciated due to younger age. 
-
-# 4) OUTCOMES 
-
-Sites have significantly different cloud types (stratiform at the NSA, cellular at COMBLE) and phase (mixed phase at the NSA, ice at COMBLE) due to location within CAO events. 
-
-Events sampled during COMBLE correspond with winds that are more northerly than average. CAO events in COMBLE can affect aerosol and CCN concentrations as well as aerosol activation properties. Both sensible and latent heat fluxes are correlated with the CAO index. Strong CAO events show higher surface fluxes and comparatively stronger diurnal cycles than weak CAO events (Fig. 3c). LES can be used to help explain cloud microphysical properties associated with differing event strengths and locations. 
-
-_d. Aerosol Influence on Ground Snow Properties During SAIL_ 
-
-One group focused on the SAIL campaign (Feldman et al. 2023), a field campaign focused on the Colorado River Basin in Gunnison, Colorado. Their analysis utilized observations and simulations from the campaign to study changes in snow properties, specifically snow albedo, due to high aerosol loading events. Two case studies were used, 25 January 2022 and 3 April 2023, contrasting the earlier date that saw a high black carbon concentration event to the later date that saw more dust loading. This work is motivated by interest in aerosol-surface and aerosol-cloud interactions and their influence on the hydrology cycle, especially in a region of such ecological importance (Gasparik et al. 2024). 
-
-11 
-
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
-
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
-
-# 1) TEAM MEMBERS 
-
-- Adrian Cortes Santos, University of Puerto Rico 
-
-- Jessica Gasparik, Brookhaven National Laboratory 
-
-- Joy Lai, Pacific Northwest National Laboratory 
-
-- Ryan Poland, University of Georgia 
-
-- Hayden Webb, University of Oklahoma 
-
-- Yan Xie, University of Michigan 
-
-- Maggie Zhang, Washington University in St. Louis 
-
-# 2) SCIENCE QUESTIONS 
-
-- Where do peak dust and black carbon events occur? 
-
-- How do these peaks correlate with changes in surface albedo/surface shortwave radiation? 
-
-- How does snowpack change around these events? 
-
-# 3) HYPOTHESES 
-
-- Decreases in local surface albedo will correlate with high aerosol loading events. 
-
-- Increased surface heating results in snowpack depth decrease following high aerosol loading events. 
-
-- The Weather Research and Forecasting (WRF) model does not implement aerosols in simulations and, therefore, could mispredict the snow radiation fluxes following aerosol events. 
-
-# 4) OUTCOMES 
-
-The team used the SAIL campaign measurements to perform a case study of three total events, including one control event and two high aerosol loading events. In situ measurements and back-trajectory model output were used to evaluate the number concentration and size distribution of aerosols and their black carbon levels. Analysis of longwave radiation measurements further confirmed that there was a high concentration of black carbon/aerosols in the atmosphere. Snow albedo decreases were observed in the two high aerosol loading events. Meanwhile, WRF simulations did not capture such decreases in surface albedo for the dust event (Fig. 3d). Because the WRF simulations used in this project 
-
-12 
-
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
-
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
-
-did not incorporate aerosols, the team expects aerosols, along with other factors, can contribute to such a discrepancy between measurements and WRF simulations in terms of the snow-darkening effect of aerosols/black carbon. The hypotheses of this group were confirmed and showed that models like WRF that do not explicitly include aerosol entrainment, transport, and deposition will need corrections to their atmospheric radiation and surface albedo fields.  Only with such corrections can they be fit-for-purpose for snow evolution, snowmelt, and land-atmosphere interaction studies in the winter and spring in complex terrain. 
-
-# **3. Conclusions and Feedback** 
-
-Over 15 years ago, the atmospheric science community received a wake-up call on the need to augment its research advancements and scientific acumen with a strong commitment to education and workforce development (Charlevoix 2008). More recently, the community recognized the importance of combining traditional education approaches with new tools to assist this development (McNeal et al. 2022).  However, there can be a tension between, on the one hand pushing into new frontiers of atmospheric science with the latest and greatest technology and science, and on the other fostering and growing the body of scientists who will ultimately advance the science much further than the current set of mid-career and senior scientists can.   To that end, the importance of deploying state-of-the-art multivariate instrumentation in the field to advance the understanding of atmospheric processes cannot be understated. ARM regularly does this with its multiple, simultaneous observations of the atmosphere and surface using a wide range of technologies.  With this advanced instrumentation, the question naturally arises as to what are viable approaches to atmospheric science education that entrain information available from such instrumentation. 
-
-With the 2024 ARM Summer School, an approach to atmospheric science education was taken that focused on in-person instruction followed by collaborative group researchfocused activities, all supported by a strong foundation of open science tools. The results of the Summer School were shown here and indicated that the approach taken here was one that the atmospheric science community should strongly consider for field science educational advancement. 
-
-Finally, as part of its commitment to workforce development, the Atmospheric Radiation Measurement (ARM) user facility plans another summer school event in 2025, with the focus turning to the Bankhead National Forest site. To guide improvements, the team 
-
-13 
-
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
-
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
-
-gathered feedback from this year's event, including how students received information about the application process and their experience at the event. Over 60% of students received information about the event from a professor or colleague. All outgoing students indicated that they now had a better understanding of the ARM user facility, data products, open-source computing tools and resources, with 90% of students indicating they strongly agree they left with a better understanding of ARM’s capabilities and associated data products. Most students mentioned they most enjoyed the group projects, especially the hands-on experience and collaboration with others. It is planned that the group projects will continue to be a central pillar of the summer school. Key areas of potential improvement include instruction on collaborative project management using Github/Git and modifying the daily working lunch to a break, allowing students to step away from the content in the middle of the day. The ARM workforce development team looks forward to next year’s event, where they will incorporate changes based on feedback and suggestions from this year’s cohort, thereby improving the ARM Summer School for future participants. Students interested in future workforce development efforts should sign up for the ARM newsletter on <u>https://www.arm.gov/.</u> 
-
-_Acknowledgements._ 
-
-Funding has been provided by the U.S. Department of Energy, Office of Science Biological and Environmental Research, via the Atmospheric Radiation Measurement user facility. We acknowledge the advice from the Summer School Science Advisory Group: Ann Fridlind, William Gustafson, Thijs Heus, and Daniel Feldman. Pacific Northwest National Laboratory (PNNL)—Battelle Memorial Institute operates PNNL under contract DEAC0576RL01830. 
-
-The authors wish to thank Jeri Knepper of Argonne National Laboratory, as well as Katie Doersey, Rolanda Jundt, and Dawn Stringer of Pacific Northwest National Laboratory for their assistance in organizing and communicating about the event. We would also like to thank the students and faculty at Cleveland State University for being gracious hosts, providing the workspace and assisting with logistics for the summer school. Data were obtained from the ARM user facility. 
-
-14 
-
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
-
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
-
-# _Data Availability Statement._ 
-
-All materials from the event are openly available to the community, hosted on Github <u>https://github.com/ARM-Development/arm-summer-school-2024.</u> 
-
-# REFERENCES 
-
-- Charlevoix, D. J., 2008: Improving Teaching and Learning through Classroom Research. _Bull. Amer. Meteor. Soc._ , **89,** 1659– 
-
-   - 1664, <u>https://doi.org/10.1175/2008BAMS2162.1.</u> 
-
-- Feldman, D. R., and Coauthors, 2023: The Surface Atmosphere Integrated Field Laboratory (SAIL) Campaign. Bull. Amer. Meteor. Soc., **104** , E2192–E2222, https://doi.org/10.1175/BAMS-D-22-0049.1. 
-
-- Gasparik, J. T., Y. Xie, H. Webb, R. Poland, Z. Lai, A. J. Cortes-Santos, M. Zhang, 2024: Aerosol influence on ground snow properties during SAIL: Version v2024.05.24. <u>https://doi.org/10.5281/zenodo.11282356.</u> 
-
-- Ghate, V. P., and Coauthors, 2019: The Second ARM Training and Science Application Event: Training the Next Generation of Atmospheric Scientists. Bull. Amer. Meteor. Soc., **100** , ES5–ES9, https://doi.org/10.1175/BAMS-D-18-0242.1. 
-
-- Granger, B. E., and F. Pérez, 2021: Jupyter: Thinking and Storytelling With Code and Data. Computing in Science & Engineering, **23,** 7–14, https://doi.org/10.1109/MCSE.2021.3059263. 
-
-- Gustafson, W. I., and Coauthors, 2020: The Large-Eddy Simulation (LES) Atmospheric Radiation Measurement (ARM) Symbiotic Simulation and Observation (LASSO) Activity for Continental Shallow Convection. _Bull. Amer. Meteor. Soc._ , **101** , E462– E479, <u>https://doi.org/10.1175/BAMS-D-19-0065.1.</u> 
-
-- Gustafson, W. I., A. M. Vogelmann, M. M. Delgado, S. Endo, K. L. Johnson, E. K. 
-
-   - Schumann, A. C. Varble, and H. Xiao, 2023: LASSO-CACTI Data Set, 2023: Subset: 29 January 2019. ARM DOE Data Center: Oak Ridge, Tennessee, USA, accessed 23 May 2024, <u>https://doi.org/10.5439/1905789.</u> 
-
-- Helmus, J. J., and S. M. Collis, 2016: The Python ARM Radar Toolkit (Py-ART), a Library for Working with Weather Radar Data in the Python Programming Language. Journal of Open Research Software, **4** , https://doi.org/10.5334/jors.119. 
-
-15 
-
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
-
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
-
-- Henao-Roldan, N., E. Wolf, D. Mise, V. Ojo, A. Ladino-Rincon, and M. Grover, 2024: CACTI Deep Convection initiation: Version v0.0.3. https://doi.org/10.5281/zenodo.11265276 
-
-- Mather, J. H., and J. W. Voyles, 2013: The Arm Climate Research Facility: A Review of Structure and Capabilities. _Bull. Amer. Meteor. Soc._ , **94** , 377– 392, <u>https://doi.org/10.1175/BAMS-D-11-00218.1.</u> 
-
-- McNeal, P., W. Flynn, C. Kirkpatrick, D. Kopacz, D. LaDue, and L. C. Maudlin, 2022: How Undergraduate Students Learn Atmospheric Science: Characterizing the Current Body of Research. _Bull. Amer. Meteor. Soc._ , **103** , E389–E401, <u>https://doi.org/10.1175/BAMS-D20-0023.1.</u> 
-
-- Raghunathan, G. N., K. Ryu, T. Rosenberger, X. Mansoura, and T. Lincheck, 2024: Large Scale Forcing Impact on Shallow Cumulus Fields over SGP: Version v2024.05.24.03. https://doi.org/10.5281/zenodo.11284156. 
-
-- Rose, B. E. J., J. Clyne, R. May, J. Munroe, A. Snyder, O. Eroglu, and K. Tyle, 2023: Collaborative Research: GEO OSE TRACK 2: Project Pythia and Pangeo: Building an inclusive geoscience community through accessible, reusable, and reproducible workflows: Version v1. https://doi.org/10.5281/zenodo.8184298. 
-
-- Seppala, H., S. Sharma, N. M. Alex, I. Zabala, J. Eissner, and O. Ideki, 2024: High Latitude ARM Site Comparison Cookbook: Version v2024.05.24.2. https://doi.org/10.5281/zenodo.11282878 
-
-- Theisen, A., and Coauthors, 2024: ARM-DOE/ACT: Version 2.1.4. https://doi.org/10.5281/zenodo.13685523. 
-
-- Varble, A. C., and Coauthors, 2021: Utilizing a Storm-Generating Hotspot to Study Convective Cloud Transitions: The CACTI Experiment. _Bull. Amer. Meteor. Soc._ , **102** , E1597–E1620, <u>https://doi.org/10.1175/BAMS-D-20-0030.1.</u> 
-
-16 
-
-Accepted for publication in _Bulletin of the American Meteorological Society._ DOI 10.1175/BAMS-D-24-0270.1. 
-
-Brought to you by Peking University | Unauthenticated | Downloaded 05/12/26 10:23 AM UTC 
-
-
-
+- Varble, A. C., and Coauthors, 2021: Utilizing a storm-generating hotspot to study convective cloud transitions: The CACTI experiment. <em>Bull. Amer. Meteor. Soc.</em>, 102, E1597–E1620, https://doi.org/10.1175/BAMS-D-20-0030.1.

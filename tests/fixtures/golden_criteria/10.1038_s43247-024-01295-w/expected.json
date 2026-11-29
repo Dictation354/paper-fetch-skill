@@ -1,10 +1,10 @@
 {
   "counts": {
     "abstract_sections": 1,
-    "body_sections": 13,
+    "body_sections": 17,
     "figures": 5,
     "references": 72,
-    "sections": 17,
+    "sections": 23,
     "tables": 0
   },
   "expected_content_kind": "fulltext",
@@ -22,8 +22,8 @@
     "sample_id": "10.1038_s43247-024-01295-w",
     "provider": "springer",
     "doi": "10.1038/s43247-024-01295-w",
-    "original": "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/original.html",
-    "sha256": "4ea374d45a3a8785be19dc6405657950ac20bb7899b9e7839103cb4382284e11",
+    "original": "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "84dc8c415c7cfc4bb1e35f819909e6eb98a3d1c83736d597636e5336e2200fbc",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,42 +82,17 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence."
     ],
     "author_source": "meta[name=\"citation_author\"]",
     "provenance": "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/provenance.json",
     "captured_image_files": [
-      {
-        "path": "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/figure-1.png",
-        "sha256": "6bf964c4b8381c628b3b06fe3db578d7873b5b51aa74306f7293134d98affbe6",
-        "bytes": 31684
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/assets-2026-09-15/359b0318c07efb90-http-1.bin",
-        "sha256": "1ebb6760326f439970de1ddd7cdc64067bf0220d150250af1ded2c738d081330",
-        "bytes": 2168555
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/assets-2026-09-15/0b98d8c5445fca04-http-1.bin",
-        "sha256": "213ade0a6bd7ffe252ec3aabb9b50436306db4368a29da232467b9c40a5b19f0",
-        "bytes": 189722
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/assets-2026-09-15/43b03df609ddc879-http-1.bin",
-        "sha256": "212a6e1cc5a69b50f231fdeddc2192bdb46fd69f37c0ef16cb522e61a25ae60d",
-        "bytes": 804048
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/assets-2026-09-15/springer-headed-all-004-http_response_entity.bin",
-        "sha256": "8d4b334d7a32980732350dcd1a233db9fe04fe8d8e2618ba0cd8de5920489bb8",
-        "bytes": 80566
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/assets-2026-09-15/springer-headed-all-005-http_response_entity.bin",
-        "sha256": "1d6142270ee44edec0413e320a6ea9bf79e9f0a6927e60ed2fc27d58e352bfab",
-        "bytes": 1147816
-      }
+      "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/figure-1.png",
+      "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/assets-2026-09-15/359b0318c07efb90-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/assets-2026-09-15/0b98d8c5445fca04-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/assets-2026-09-15/43b03df609ddc879-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/assets-2026-09-15/springer-headed-all-004-http_response_entity.bin",
+      "tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/acquisition/assets-2026-09-15/springer-headed-all-005-http_response_entity.bin"
     ],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
@@ -134,6 +109,11 @@
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1038_s43247-024-01295-w/original.html",
       "sha256": "4ea374d45a3a8785be19dc6405657950ac20bb7899b9e7839103cb4382284e11",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "84dc8c415c7cfc4bb1e35f819909e6eb98a3d1c83736d597636e5336e2200fbc",
       "tables": [],
       "mathml": []
     }

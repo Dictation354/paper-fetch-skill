@@ -6,7 +6,7 @@ source: "royalsocietypublishing_pdf"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 8752
+token_estimate: 8784
 ---
 
 # Quantal phase factors accompanying adiabatic changes
@@ -31,7 +31,7 @@ My purpose here is to explain how the phase factor contains a circuit-dependent 
 
 r 45 ] 
 
-Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 19 September 2026 
+Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 29 November 2026 
 
 M. V. Berry 
 
@@ -79,7 +79,7 @@ The function _yn(t)_ is determined by the requirement that satisfy Schro­ dinge
 <!-- Start of picture text -->
 y n(t) = i(n(R(t))\ VRv(R(t)))'R(t). (4)<br><!-- End of picture text -->
 
-Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 19 September 2026 
+Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 29 November 2026 
 
 **_Phase factors accompanying adiabatic changes_** The total phase change of | _\jr)_ round C is given by 
 
@@ -139,7 +139,7 @@ Obviously _yn(_ C) is zero for a circuit which retraces itself and so encloses n
 
 Equations (9) and (10) embody the central results of this paper. Because the dependence on | Vn) has been eliminated, phase relations between eigenstates with different parameters are now immaterial, and (as is evident from the form of (10)), it is no longer necessary to choose | _m_ )and | to be single-valued in of (2) may be employed without affecting the value of _Vn._ This is a surprising conclusion, as can be seen by comparing (9) with _(la)_ which show that _Vn_ is the curl of a vector, _(n\Vn),_ and (n|Vn) certainly does depend on the choice of phase 
 
-Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 19 September 2026 
+Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 29 November 2026 
 
 M. V. Berry 
 
@@ -164,7 +164,7 @@ V  IP)  <  + (R)\Va(R*)\- (R) )x(-(R)\Vf i(R*<br>v+{ K ) - i m  {E+{R)-E_(R))* �
 
 Obviously _V_(R) = - V+(R),_ so that y_(C) = — y+(C). 
 
-Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 19 September 2026 
+Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 29 November 2026 
 
 **_Phase factors accompanying adiabatic changes_** 49 
 
@@ -221,7 +221,7 @@ exp (iy±(C)} = exp { + £i£?(C)},  (18)<br><!-- End of picture text -->
 
 where i2(C) is the _solid angle_ that C subtends at the degeneracy; _Q_ is, in a sense, a measure of the _view_ of the circuit as seen from the degeneracy. The phase factor is 
 
-Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 19 September 2026 
+Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 29 November 2026 
 
 M. V. Berry 
 
@@ -247,11 +247,14 @@ _El(B)_ = _kUB-s ,_ (20)
 
 where _k_ is a constant involving the gyromagnetic ratio and _s_ is the vector spin operator with 2s +1 eigenvalues _n_ with integer spacing and that lie between — s and + **S.** The eigenvalues are 
 
-_En(B)_ = _KhBn,_ (21) 
+
+
+<!-- Start of picture text -->
+En(B)  =  KhBn, (21)<br><!-- End of picture text -->
 
 and so there is a (2s + l)-fold degeneracy when 0. (The special case s = reproduces the two-fold degeneracy considered in the last section.) We consider 
 
-Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 19 September 2026 
+Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 29 November 2026 
 
 **_Phase factors accompanying adiabatic changes_** 
 
@@ -300,7 +303,7 @@ exP{i7n(c )} = exp { — mf2(C)},  (27)<br><!-- End of picture text -->
 
 where _Q{_ C) is the solid angle that C subtends at 0. Note that _yn_ depends only on the eigenvalue _n_ of the spin component along _B_ and not on the spin _s_ of the particle, so that _y n_ is insensitive to the strength + 1 of the degeneracy at _=_ 0. It follows from (27) that any phase change can be produced by varying _B_ round a suitable circuit. For fermions (half-integer a whole turn of _B_ (rotation through _2 k_ in a plane, giving _Q = 2 k )_ produces a phase factor — 1. In the special case _n_ this shows that the sign change of spinors on rotation and the sign change of wavefunctions round a degeneracy have the same mathematical origin. For bosons (integer _n),_ a whole turn of _B_ produces a phase factor + 1. To produce a sign change, 
 
-Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 19 September 2026 
+Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 29 November 2026 
 
 M. V. Berry 
 
@@ -338,7 +341,7 @@ for circuits C threaded by the flux line. Aharonov & Bohm (1959) showed that in 
 
 Let the quantal system consist of particles with charge _q_ confined to a box situated at JR and not penetrated by the flux line (figure 1). In the absence of flux 
 
-Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 19 September 2026 
+Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 29 November 2026 
 
 **_Phase factors accompanying adiabatic changes_** 
 
@@ -376,7 +379,7 @@ Now let the box be transported round a circuit C threaded by the flux line; in t
 <!-- Start of picture text -->
 <«(R)|VS«(R)>=. f f f d 3r « ( r - R ) { ^ ^ ( R ) f „ ( r —R) + Vs ^„(r-R )}<br>= - i  qA(R)/h. (34)<br><!-- End of picture text -->
 
-Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 19 September 2026 
+Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 29 November 2026 
 
 M. V. Berry 
 
@@ -395,7 +398,7 @@ In elementary presentations of the Aharonov-Bohm effect (including its antici­ 
 
 Mead (1980^,6), employs the term ‘molecular Aharonov-Bohm effect’ in a different context, to describe how degeneracies in electron energy levels affect the spectrum of nuclear vibrations. He explains two options, both leading to the same vibration spectrum. The first option is to continue the electronic states round degeneracies (in the space of nuclear coordinates) in the manner described in this paper, thus causing the electronic wavefunctions to be multi-valued, with a com­ pensating multi-valuedness in the nuclear states, which must be incorporated into their boundary conditions. The alternative is to enforce single-valuedness on the electronic (and hence also the nuclear) states, and this introduces a vector potential into the Schrodinger equation for nuclear motion. In general one may expect such effects whenever an isolated system is considered as being divided into two inter­ acting parts, each slaved to a different aspect of the other (in the molecular case, electron states are slaved to nuclear coordinates, and nuclear states are slaved to the electronic states and wavefunctions). The systems considered in this paper might be regarded as a special case, in which the coupling is with ‘the rest of the Universe’ (including us as observers). The only role of the rest of the Universe is to provide a Hamiltonian with slowly-varying parameters, thus forcing the system to evolve adiabatically with phase continuation governed by the time-dependent Schrodinger equation. 
 
-Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 19 September 2026 
+Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 29 November 2026 
 
 **_Phase factors accompanying adiabatic changes_** 
 
@@ -413,7 +416,7 @@ In view of the emphasis on degeneracies as organizing centres for phase changes,
 
 The results obtained here are not restricted to quantum mechanics, but apply more generally, to the phase of eigenvectors of any Hermitian matrices under a natural continuation in parameter space. Therefore they have implications through­ out wave physics. For example, the electromagnetic field of a single mode travelling along an optical fibre will change sign if the cross section of the fibre is slowly altered so that its path (in the space of shapes) surrounds a shape for which the spectrum of the Helmholtz equation is degenerate (such as one of the diabolical triangles discovered by Berry & Wilkinson 1984). 
 
-Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 19 September 2026 
+Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 29 November 2026 
 
 M. V. Berry 
 
@@ -425,9 +428,7 @@ I thank Dr J.H .H annay, Dr E. J. Heller and Dr B.R. Pollard for several sug­ g
 
 Aharonov, Y. & Bohm, D. 1959 _Phys. Rev._ 115, 485-491. Aharonov, Y. & Susskind, L. 1967 _Phys. Rev._ 158, 1237-1238. Arnold, V. I. 1978 _Mathematical methods of classical dynamics._ New York: Springer. Berry, M. V. 1980 _Eur. J. Phys._ 1, 240-244. Berry, **M. V. 1981** Singularities in waves and rays. In _Les Houches Lecture Notes for session_ XXXV (ed. **R.** Balian, **M.** Kleman & J-P. Poirier), pp. **453-543.** Amsterdam: **North-** Holland. 
 
-Berry, M. V. & Wilkinson, M. 1984 _Proc. R. Soc. Lond._ A 392, 15-43. Chambers, R. G. i 960 _Phys. Rev. Lett_ 5, 3-5. Ehrenburg, W. & Siday, R. E. 1949 _Proc. phys. Soc._ B 62, 8-21. Herzberg, G. & Longuet-Higgins, H. C. 1963 _Discuss. Faraday Soc._ 35, 77-82. Hwang, J.-T. & Pechukas, P. 1977 _J. chem. Phys._ 67, 4640-4653. Longuet-Higgins, H. C. 1975 _Proc. R. Soc. Lond._ A 344, 147-156. Mead, C. A. 1979 _J. chem. Phys._ 70, 2276-2283. Mead, C. A. 1980a _Chem. Phys._ 49, 23-32. Mead, C. A. **19806** _Chem. Phys._ 49, **33-38.** Mead, C. A. & Truhlar, D. G. 1979 _J .chem. Phys._ 70, 2284-2296. Messiah, A. 1962 _Quantum mechanics,_ vol. 2. Amsterdam: North-Holland. Morandi, G. & Menossi, E. 1984 _Nuovo Cim._ B (Submitted.) Nye, J. F. 1981 _Proc. R. Soc. Lond._ A 378, 219-239. Nye, J. F. & Berry, M. V. 1974 _Proc. R. Soc. Lond._ A 336, 165-190. Rauch, H., Wilting, A., Bauspiess, W. & Bonse, U. 1978 _Z. Phys._ B 29, 281-284. Rauch, H., Zeilinger, A., Badurek, G., Wilting, A., Bauspiess, W. & Bonse, U. 1975 _Physics Lett._ A 54, 425-427. 
-
-Schulman, L. S. 1981 Techniques and Applications of Path Integration. New York: John Wiley. 
+Berry, M. V. & Wilkinson, M. 1984 _Proc. R. Soc. Lond._ A 392, 15-43. Chambers, R. G. i 960 _Phys. Rev. Lett_ 5, 3-5. Ehrenburg, W. & Siday, R. E. 1949 _Proc. phys. Soc._ B 62, 8-21. Herzberg, G. & Longuet-Higgins, H. C. 1963 _Discuss. Faraday Soc._ 35, 77-82. Hwang, J.-T. & Pechukas, P. 1977 _J. chem. Phys._ 67, 4640-4653. Longuet-Higgins, H. C. 1975 _Proc. R. Soc. Lond._ A 344, 147-156. Mead, C. A. 1979 _J. chem. Phys._ 70, 2276-2283. Mead, C. A. 1980a _Chem. Phys._ 49, 23-32. Mead, C. A. **19806** _Chem. Phys._ 49, **33-38.** Mead, C. A. & Truhlar, D. G. 1979 _J .chem. Phys._ 70, 2284-2296. Messiah, A. 1962 _Quantum mechanics,_ vol. 2. Amsterdam: North-Holland. Morandi, G. & Menossi, E. 1984 _Nuovo Cim._ B (Submitted.) Nye, J. F. 1981 _Proc. R. Soc. Lond._ A 378, 219-239. Nye, J. F. & Berry, M. V. 1974 _Proc. R. Soc. Lond._ A 336, 165-190. Rauch, H., Wilting, A., Bauspiess, W. & Bonse, U. 1978 _Z. Phys._ B 29, 281-284. Rauch, H., Zeilinger, A., Badurek, G., Wilting, A., Bauspiess, W. & Bonse, U. 1975 _Physics Lett._ A 54, 425-427. Schulman, L. S. 1981 Techniques and Applications of Path Integration. New York: John Wiley. 
 
 Silverman, **M. P. 1980** _Eur. J. Phys._ 1, **116-123.** Simon, B. 1983 _Phys. Rev. Lett._ (In the press.) Stone, A. J. 1976 _Proc. R. Soc. Lond. A_ 351, 141-150. Von Neumann, J. & Wigner, E. P. 1929 _Phys. Z._ 30, 467-470. Werner, S. A., Colella, R., Overhauser, A. W. & Eagen, C. F. 1975 _Phys. Rev. Lett._ 35, 10531055. 
 
@@ -444,9 +445,12 @@ B = - i Z \ V n ) ( n \ . (Al)<br>n<br><!-- End of picture text -->
 
 From (8), the off-diagonal elements of _B_ are 
 
-_(n\ B \m)_ = — _i(m\_ V// 
 
-Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 19 September 2026 
+
+<!-- Start of picture text -->
+(n\ B  \m)  = —  i(m\ V//  \n)/(En — Em),  #  (A 2)<br><!-- End of picture text -->
+
+Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 29 November 2026 
 
 **_Phase factors accompanying adiabatic changes_** 
 
@@ -476,7 +480,7 @@ whence V- F vanishes by the dot-cross rule for triple products.
 
 This result is valid everywhere except at the ‘monopole’ singularities arising from degeneracies. 
 
-Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 19 September 2026 
+Downloaded from royalsocietypublishing.​org/​rspa/​article-pdf/​392/​1802/​45/​65511/​rspa.​1984.​0023.​pdf by Peking University user on 29 November 2026 
 
 
 

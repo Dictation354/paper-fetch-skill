@@ -30,6 +30,7 @@ AIP_JSONLD_ARTICLE_TYPES = frozenset({"article", "scholarlyarticle"})
 # STRUCTURAL_UI_COPY_HOOK: provider cleanup removes these only from AIP article HTML.
 AIP_DOM_CHROME_SELECTORS = (
     ".fig-modal",
+    ".content-metadata:has(.article-metadata-taxonomies-title)",
     ".article-metrics",
     ".article-tools",
     ".articleTool",

@@ -21,10 +21,10 @@ FIGURE_DOI = "10.1093/bioinformatics/btaa823"
 PDF_DOI = "10.1093/bioinformatics/btaa153"
 
 
-def _render_markdown_for_fixture(doi: str) -> str:
+def _render_markdown_for_fixture(doi: str, *, historical: bool = False) -> str:
     # Concrete contracts must exercise current HTML/PDF extraction, not a snapshot.
     return build_article_from_fixture(
-        golden_corpus_fixture_for_doi(doi)
+        golden_corpus_fixture_for_doi(doi, historical=historical)
     ).to_ai_markdown(include_refs="all", asset_profile="all", max_tokens="full_text")
 
 
@@ -98,7 +98,7 @@ def test_html_fixture_localizes_all_preview_images_without_duplicates(
 
 def test_markdown_contract_structure_fixture() -> None:
     # markdown-review: purpose=structure doi=10.1093/bioinformatics/btaa161
-    markdown = _render_markdown_for_fixture(HTML_DOI)
+    markdown = _render_markdown_for_fixture(HTML_DOI, historical=True)
     assert "## Abstract" in markdown
     assert "## 1 Introduction" in markdown
     assert "Download PDF" not in markdown
@@ -261,7 +261,7 @@ def test_pdf_fallback_fixture_is_captured_pdf() -> None:
 
 def test_markdown_contract_pdf_fallback_fixture() -> None:
     # markdown-review: purpose=pdf_fallback doi=10.1093/bioinformatics/btaa153
-    markdown = _render_markdown_for_fixture(PDF_DOI)
+    markdown = _render_markdown_for_fixture(PDF_DOI, historical=True)
     assert "MIXnorm: normalizing RNA-seq data from formalin-fixed" in markdown
     assert "## Abstract" in markdown
     assert "MIXnorm" in markdown

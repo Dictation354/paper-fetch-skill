@@ -525,6 +525,34 @@
       "capture_kind": "http_response_entity",
       "transport": "Camoufox response.body()",
       "captured_at_utc": "2026-09-16T07:11:40.648538+00:00"
+    },
+    {
+      "doi": "10.1109/PGEC.1967.264619",
+      "provider": "ieee",
+      "requested_url": "https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=4038993",
+      "final_url": "https://ieeexplore.ieee.org/stampPDF/getPDF.jsp",
+      "status_code": null,
+      "response_headers": {
+        "content-type": "application/pdf"
+      },
+      "capture_kind": "browser_iframe_pdf_response",
+      "captured_at_utc": "2026-11-29T07:21:35.589446+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.pdf",
+      "size": 807260,
+      "sha256": "ded442f53a6f077dc91d6313496105181672300a08f1337ac6cfe06a85d14184",
+      "route": "browser_pdf",
+      "pdf_validation": {
+        "pdf_pages": 4,
+        "identity": {
+          "status": "match",
+          "method": "arxiv_id",
+          "confidence": "high",
+          "expected_doi": "10.1109/pgec.1967.264619",
+          "observed_doi": "10.1109/pgec.1967.264619",
+          "expected_arxiv_id": "1967.26461",
+          "observed_arxiv_id": "1967.26461"
+        }
+      }
     }
   ]
 }

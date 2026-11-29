@@ -58,6 +58,22 @@
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes",
       "original_body_file": "acquisition/source-completion-2026-09-18/002-http_response_entity.xml"
+    },
+    {
+      "doi": "10.5194/bg-21-1-2024",
+      "provider": "copernicus",
+      "final_url": "https://bg.copernicus.org/articles/21/1/2024/bg-21-1-2024.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "application/xml"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:02:12.202283+00:00",
+      "body_file": "original.xml",
+      "size": 151407,
+      "sha256": "ca0f69014cbfe4a34b3e4e4f5f75e7013f372aafc1849b22632c36606abfbd02",
+      "route": "xml",
+      "source_url": "https://bg.copernicus.org/articles/21/1/2024/bg-21-1-2024.xml"
     }
   ]
 }

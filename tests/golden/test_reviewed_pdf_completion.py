@@ -25,7 +25,7 @@ CASES = [
 @pytest.fixture(scope="module", params=CASES, ids=[case[1] for case in CASES])
 def completed_pdf(request):
     doi, provider = request.param
-    fixture = golden_corpus_fixture_for_doi(doi)
+    fixture = golden_corpus_fixture_for_doi(doi, historical=True)
     body = fixture.raw_path.read_bytes()
     result = pdf_fetch_result_from_bytes(
         artifact_dir=None,

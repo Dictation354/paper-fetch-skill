@@ -3483,6 +3483,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.1080/17538947.2022.2137254",
+      "provider": "tandf",
+      "final_url": "https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:57:33.216426+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 512292,
+      "sha256": "a2c6486e43df967441515a559084e92c2b4f871b97db77ba2a76e7b3d7e089a7",
+      "route": "browser_html",
+      "source_url": "https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254"
     }
   ],
   "scope": "Original response entity bytes after project HTTP decompression; no browser authentication or challenge bypass. Headers omit Set-Cookie only. Main golden extraction route unchanged.",

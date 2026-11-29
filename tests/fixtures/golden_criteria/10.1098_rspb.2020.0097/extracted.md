@@ -267,7 +267,7 @@ We thank all volunteers and students involved in the RSP dragon study as well as
 
 61. Purcell S, et al. 2007 PLINK: a tool set for whole-genome association and population-based linkage analyses. Am. J. Hum. Genet., 81, 559-575. (doi:10.1086/519795)
 
-62. Milligan BG. 2003 Maximum-likelihood estimation of relatedness. Genetics, 163, 1153-1167.
+62. Milligan BG. 2003 Maximum-likelihood estimation of relatedness. Genetics, 163, 1153-1167. https://doi.org/10.1093/genetics/163.3.1153
 
 63. Wang J. 2010 Coancestry: a program for simulating, estimating and analysing relatedness and inbreeding coefficients. Mol. Ecol. Resour., 11, 141-145. (doi:10.1111/j.1755-0998.2010.02885.x)
 
@@ -297,7 +297,7 @@ We thank all volunteers and students involved in the RSP dragon study as well as
 
 76. Olsson M, Madsen T, Møller A. 1998 Sexual selection and sperm competition in reptiles. In Sperm competition and sexual selection (eds Birkhead TR, Møller AP), pp. 503-577. San Diego, CA: Academic Press.
 
-77. Venables WN, Ripley BD. 2002 Modern applied statistics with S, (4th edn) . New York, NY: Springer.
+77. Venables WN, Ripley BD. 2002 Modern applied statistics with S, (4th edn) . New York, NY: Springer. https://doi.org/10.1007/978-0-387-21706-2
 
 78. Zeileis A, Kleiber C, Jackman S. 2008 Regression models for count data in R. J. Stat. Softw., 27, 1-25. (doi:10.18637/jss.v027.i08)
 

@@ -1,10 +1,10 @@
 {
   "counts": {
     "abstract_sections": 1,
-    "body_sections": 11,
-    "figures": 0,
+    "body_sections": 14,
+    "figures": 8,
     "references": 95,
-    "sections": 16,
+    "sections": 21,
     "tables": 0
   },
   "expected_content_kind": "fulltext",
@@ -14,7 +14,7 @@
     "body": true,
     "code_availability": true,
     "data_availability": true,
-    "figures": false,
+    "figures": true,
     "references": true,
     "title": true
   },
@@ -22,8 +22,8 @@
     "sample_id": "10.1038_s41561-022-00912-7",
     "provider": "springer",
     "doi": "10.1038/s41561-022-00912-7",
-    "original": "tests/fixtures/golden_criteria/10.1038_s41561-022-00912-7/original.html",
-    "sha256": "9b1c2c6dd07b2fdaf87ee2f5c9fe08110162fbae2fc273f995494bc02b8493ad",
+    "original": "tests/fixtures/golden_criteria/10.1038_s41561-022-00912-7/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "01d486f2bae75e353012f5957c26182eb24d7a329976b00dc72c45d9e5b2824c",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,7 +82,6 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
@@ -97,14 +96,18 @@
       "tex_checked": 0,
       "mathml_checked": 0,
       "empty_excluded": 0
-    },
-    "behavior_changes": "2026-10-20: source scientific back matter and real subsection boundaries retained; supplementary sections are excluded from body sufficiency; original DOM/XML remains the expectation source."
+    }
   },
   "source_objects": [
     {
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1038_s41561-022-00912-7/original.html",
       "sha256": "9b1c2c6dd07b2fdaf87ee2f5c9fe08110162fbae2fc273f995494bc02b8493ad",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "01d486f2bae75e353012f5957c26182eb24d7a329976b00dc72c45d9e5b2824c",
       "tables": [],
       "mathml": []
     }

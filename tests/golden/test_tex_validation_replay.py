@@ -26,7 +26,12 @@ def test_archived_formula_fallbacks_match_persisted_latex_and_original_container
     reader = os.environ.get("PAPER_FETCH_REVIEW_READER_ROOT")
     if not reader:
         pytest.skip("requires an explicitly selected installed LitRoot")
-    fixture = golden_corpus_fixture_for_doi(sample_id.replace("_", "/", 1))
+    expected = CONTRACTS["samples"][sample_id]
+    current = expected["current"]
+    archived_path = current.get("baseline_path")
+    fixture = golden_corpus_fixture_for_doi(
+        sample_id.replace("_", "/", 1), historical=bool(archived_path)
+    )
     article = build_article_from_fixture(fixture)
     actual = tmp_path / "replay.md"
     actual.write_text(
@@ -34,7 +39,11 @@ def test_archived_formula_fallbacks_match_persisted_latex_and_original_container
             include_refs="all", max_tokens="full_text", asset_profile="all"
         )
     )
-    baseline = REPO_ROOT / "tests/fixtures/golden_criteria" / sample_id / "extracted.md"
+    baseline = (
+        REPO_ROOT / archived_path
+        if archived_path
+        else REPO_ROOT / "tests/fixtures/golden_criteria" / sample_id / "extracted.md"
+    )
     reviewed = subprocess.run(
         [
             "node",
@@ -51,8 +60,6 @@ def test_archived_formula_fallbacks_match_persisted_latex_and_original_container
     )
     assert reviewed.returncode == 0, reviewed.stderr or reviewed.stdout[-1000:]
     replay, persisted = json.loads(reviewed.stdout)["files"]
-    expected = CONTRACTS["samples"][sample_id]
-    current = expected["current"]
     assert persisted["sha256"] == current["baseline_sha256"]
     assert (replay["formulas"], replay["inline"], replay["display"]) == (
         current["formulas"],

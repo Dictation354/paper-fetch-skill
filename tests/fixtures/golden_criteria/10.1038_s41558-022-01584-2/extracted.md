@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14215
+token_estimate: 14469
 ---
 
 # Widespread spring phenology effects on drought recovery of Northern Hemisphere ecosystems
@@ -125,9 +125,19 @@ All gridded vegetation growth proxies and climate data are freely accessible at 
 
 All codes<sup>[69](https://www.nature.com/articles/s41558-022-01584-2#ref-CR69)</sup> used to analyse data and create figures are available through the GitHub at [https://github.com/leeyang1991/phenology-effects-on-drought-recovery](https://github.com/leeyang1991/phenology-effects-on-drought-recovery).
 
-### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM1_ESM.pdf)
+## Acknowledgements
 
-Supplementary Text, Figs. 1–5 and Table 1.
+X.W. was financially supported by the National Natural Science Foundation of China (grant nos. 41922001 and 42171050), the Second Tibetan Plateau Scientific Expedition and Research Program (grant no. 2019QZKK0306) and the National Key Research and Development Program of China (grant no. 2022YFF0801800). S.A.K. was supported by the US Department of Energy Environmental System Science program grant no. DE-SC0022052. A.G. is supported by the Ramon y Cajal Program of the Spanish MICINN under grant RyC2020- 030647-I, and by CSIC under grant PIE-20223AT003. W.K.S. and W.Z. were supported by the NASA Carbon Cycle and Ecosystems Program under grant 80NSSC21K1709.
+
+## Contributions
+
+X.W. conceived the idea with important inputs from C.R.S., P.G., W.K.S. and J.S.K. Y.L., W.Z. and X.W. performed the data analyses. X.W., W.Z., C.R.S., P.G., W.K.S., P.C. and J.S.K. drafted the manuscript. X.W., C.R.S., P.G., W.K.S., J.S.K., Y.L., W.Z., P.C., A.G., S.A.K., A.C., S.P., H.L. and D.C. contributed to the revision of the manuscript.
+
+## Ethics declarations
+
+### Competing interests
+
+The authors declare no competing interests.
 
 ## Extended Data
 
@@ -203,142 +213,163 @@ The hydrothermal space is characterized by the mean annual temperature (MAT, °C
 
 [Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM13)
 
+## Supplementary information
+
+### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM1_ESM.pdf)
+
+Supplementary Text, Figs. 1–5 and Table 1.
+
+## Supplementary Materials
+
+- [Source Data Fig. 2 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM2_ESM.xlsx)
+- [Source Data Fig. 3 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM3_ESM.xlsx)
+- [Source Data Fig. 4 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM4_ESM.xlsx)
+- [Source Data Extended Data Fig. 1 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM5_ESM.xlsx)
+- [Source Data Extended Data Fig. 2 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM6_ESM.xlsx)
+- [Source Data Extended Data Fig. 3 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM7_ESM.xlsx)
+- [Source Data Extended Data Fig. 4 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM8_ESM.xlsx)
+- [Source Data Extended Data Fig. 5 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM9_ESM.xlsx)
+- [Source Data Extended Data Fig. 6 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM10_ESM.xlsx)
+- [Source Data Extended Data Fig. 7 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM11_ESM.xlsx)
+- [Source Data Extended Data Fig. 8 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM12_ESM.xlsx)
+- [Source Data Extended Data Fig. 9 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM13_ESM.xlsx)
+
 ## References (69 total, showing 69)
 
-1. Choat, B. et al. Triggers of tree mortality under drought. *Nature* **558**, 531–539 (2018).
+1. Choat, B. et al. Triggers of tree mortality under drought. *Nature* **558**, 531–539 (2018). https://doi.org/10.1038/s41586-018-0240-x
 
-2. DeSoto, L. et al. Low growth resilience to drought is related to future mortality risk in trees. *Nat. Commun.* **11**, 545 (2020).
+2. DeSoto, L. et al. Low growth resilience to drought is related to future mortality risk in trees. *Nat. Commun.* **11**, 545 (2020). https://doi.org/10.1038/s41467-020-14300-5
 
-3. Allen, C. D., Breshears, D. D. & McDowell, N. G. On underestimation of global vulnerability to tree mortality and forest die-off from hotter drought in the Anthropocene. *Ecosphere* **6**, 1–55 (2015).
+3. Allen, C. D., Breshears, D. D. & McDowell, N. G. On underestimation of global vulnerability to tree mortality and forest die-off from hotter drought in the Anthropocene. *Ecosphere* **6**, 1–55 (2015). https://doi.org/10.1890/es15-00203.1
 
-4. Schwalm, C. R. et al. Global patterns of drought recovery. *Nature* **548**, 202–205 (2017).
+4. Schwalm, C. R. et al. Global patterns of drought recovery. *Nature* **548**, 202–205 (2017). https://doi.org/10.1038/nature23021
 
 5. IPCC. *Climate Change 2013: The Physical Science Basis* (eds Stocker, T. F. et al.) (Cambridge Univ. Press, 2013).
 
 6. Gazol, A. et al. Forest resilience to drought varies across biomes. *Glob. Change Biol*. **24**, 2143–2158 (2018).
 
-7. Wu, X. et al. Differentiating drought legacy effects on vegetation growth over the temperate Northern Hemisphere. *Glob. Change Biol.* **24**, 504–516 (2018).
+7. Wu, X. et al. Differentiating drought legacy effects on vegetation growth over the temperate Northern Hemisphere. *Glob. Change Biol.* **24**, 504–516 (2018). https://doi.org/10.1111/gcb.13920
 
-8. Anderegg, W. R. L. et al. Pervasive drought legacies in forest ecosystems and their implications for carbon cycle models. *Science* **349**, 528–532 (2015).
+8. Anderegg, W. R. L. et al. Pervasive drought legacies in forest ecosystems and their implications for carbon cycle models. *Science* **349**, 528–532 (2015). https://doi.org/10.1126/science.aab1833
 
-9. Li, X. et al. Temporal trade-off between gymnosperm resistance and resilience increases forest sensitivity to extreme drought. *Nat. Ecol. Evol.* **4**, 1075–1083 (2020).
+9. Li, X. et al. Temporal trade-off between gymnosperm resistance and resilience increases forest sensitivity to extreme drought. *Nat. Ecol. Evol.* **4**, 1075–1083 (2020). https://doi.org/10.1038/s41559-020-1217-3
 
-10. Kannenberg, S. A. et al. Drought legacies are dependent on water table depth, wood anatomy and drought timing across the eastern US. *Ecol. Lett.* **22**, 119–127 (2019).
+10. Kannenberg, S. A. et al. Drought legacies are dependent on water table depth, wood anatomy and drought timing across the eastern US. *Ecol. Lett.* **22**, 119–127 (2019). https://doi.org/10.1111/ele.13173
 
-11. Lian, X. et al. Summer soil drying exacerbated by earlier spring greening of northern vegetation. *Sci. Adv.* **6**, eaax0255 (2020).
+11. Lian, X. et al. Summer soil drying exacerbated by earlier spring greening of northern vegetation. *Sci. Adv.* **6**, eaax0255 (2020). https://doi.org/10.1126/sciadv.aax0255
 
-12. Piao, S. et al. Plant phenology and global climate change: current progresses and challenges. *Glob. Change Biol.* **25**, 1922–1940 (2019).
+12. Piao, S. et al. Plant phenology and global climate change: current progresses and challenges. *Glob. Change Biol.* **25**, 1922–1940 (2019). https://doi.org/10.1111/gcb.14619
 
-13. Bastos, A. et al. Direct and seasonal legacy effects of the 2018 heat wave and drought on European ecosystem productivity. *Sci. Adv.* **6**, eaba2724 (2020).
+13. Bastos, A. et al. Direct and seasonal legacy effects of the 2018 heat wave and drought on European ecosystem productivity. *Sci. Adv.* **6**, eaba2724 (2020). https://doi.org/10.1126/sciadv.aba2724
 
-14. Buermann, W. et al. Widespread seasonal compensation effects of spring warming on northern plant productivity. *Nature* **562**, 110–114 (2018).
+14. Buermann, W. et al. Widespread seasonal compensation effects of spring warming on northern plant productivity. *Nature* **562**, 110–114 (2018). https://doi.org/10.1038/s41586-018-0555-7
 
 15. Lian, X. et al. Seasonal biological carryover dominates northern vegetation growth. *Nat. Commun.* **12**, 983 (2021).
 
-16. Myneni, R. B. et al. Increased plant growth in the northern high latitudes from 1981 to 1991. *Nature* **386**, 698–702 (1997).
+16. Myneni, R. B. et al. Increased plant growth in the northern high latitudes from 1981 to 1991. *Nature* **386**, 698–702 (1997). https://doi.org/10.1038/386698a0
 
-17. Jeong, S. J. et al. Application of satellite solar-induced chlorophyll fluorescence to understanding large-scale variations in vegetation phenology and function over northern high latitude forests. *Remote Sens. Environ.* **190**, 178–187 (2017).
+17. Jeong, S. J. et al. Application of satellite solar-induced chlorophyll fluorescence to understanding large-scale variations in vegetation phenology and function over northern high latitude forests. *Remote Sens. Environ.* **190**, 178–187 (2017). https://doi.org/10.1016/j.rse.2016.11.021
 
-18. Zeng, Z. et al. Legacy effects of spring phenology on vegetation growth under preseason meteorological drought in the Northern Hemisphere. *Agric. Meteorol.* **310**, 108630 (2021).
+18. Zeng, Z. et al. Legacy effects of spring phenology on vegetation growth under preseason meteorological drought in the Northern Hemisphere. *Agric. Meteorol.* **310**, 108630 (2021). https://doi.org/10.1016/j.agrformet.2021.108630
 
-19. Kelsey, K. C. et al. Winter snow and spring temperature have differential effects on vegetation phenology and productivity across Arctic plant communities. *Glob. Change Biol.* **27**, 1572–1586 (2021).
+19. Kelsey, K. C. et al. Winter snow and spring temperature have differential effects on vegetation phenology and productivity across Arctic plant communities. *Glob. Change Biol.* **27**, 1572–1586 (2021). https://doi.org/10.1111/gcb.15505
 
-20. Wang, X. et al. Disentangling the mechanisms behind winter snow impact on vegetation activity in northern ecosystems. *Glob. Change Biol.* **24**, 1651–1662 (2018).
+20. Wang, X. et al. Disentangling the mechanisms behind winter snow impact on vegetation activity in northern ecosystems. *Glob. Change Biol.* **24**, 1651–1662 (2018). https://doi.org/10.1111/gcb.13930
 
 21. IPCC. *Climate Change 2021: The Physical Science Basis* (eds Masson-Delmotte, V. et al.) (Cambridge Univ. Press, 2021).
 
-22. Pinzon, J. E. & Tucker, C. J. A non-stationary 1981–2012 AVHRR NDVI3g time series. *Remote Sens.* **6**, 6929–6960 (2014).
+22. Pinzon, J. E. & Tucker, C. J. A non-stationary 1981–2012 AVHRR NDVI3g time series. *Remote Sens.* **6**, 6929–6960 (2014). https://doi.org/10.3390/rs6086929
 
-23. Magney, T. S. et al. Mechanistic evidence for tracking the seasonality of photosynthesis with solar-induced fluorescence. *Proc. Natl Acad. Sci. USA* **116**, 11640–11645 (2019).
+23. Magney, T. S. et al. Mechanistic evidence for tracking the seasonality of photosynthesis with solar-induced fluorescence. *Proc. Natl Acad. Sci. USA* **116**, 11640–11645 (2019). https://doi.org/10.1073/pnas.1900278116
 
-24. Zhang, Y. et al. Large and projected strengthening moisture limitation on end-of-season photosynthesis. *Proc. Natl Acad. Sci. USA* **117**, 9216–9222 (2020).
+24. Zhang, Y. et al. Large and projected strengthening moisture limitation on end-of-season photosynthesis. *Proc. Natl Acad. Sci. USA* **117**, 9216–9222 (2020). https://doi.org/10.1073/pnas.1914436117
 
-25. Liu, Y. Y. et al. Global long-term passive microwave satellite-based retrievals of vegetation optical depth. *Geophys. Res. Lett.* **38**, L18402 (2011).
+25. Liu, Y. Y. et al. Global long-term passive microwave satellite-based retrievals of vegetation optical depth. *Geophys. Res. Lett.* **38**, L18402 (2011). https://doi.org/10.1029/2011gl048684
 
-26. Beguería, S. et al. Standardized precipitation evapotranspiration index (SPEI) revisited: parameter fitting, evapotranspiration models, tools, datasets and drought monitoring. *Int. J. Climatol.* **34**, 3001–3023 (2014).
+26. Beguería, S. et al. Standardized precipitation evapotranspiration index (SPEI) revisited: parameter fitting, evapotranspiration models, tools, datasets and drought monitoring. *Int. J. Climatol.* **34**, 3001–3023 (2014). https://doi.org/10.1002/joc.3887
 
-27. Wolf, S. et al. Warm spring reduced carbon cycle impact of the 2012 US summer drought. *Proc. Natl Acad. Sci. USA* **113**, 5880–5885 (2016).
+27. Wolf, S. et al. Warm spring reduced carbon cycle impact of the 2012 US summer drought. *Proc. Natl Acad. Sci. USA* **113**, 5880–5885 (2016). https://doi.org/10.1073/pnas.1519620113
 
-28. D’Andrea, E. et al. Unravelling resilience mechanisms in forests: role of non-structural carbohydrates in responding to extreme weather events. *Tree Physiol.* **41**, 1808–1818 (2021).
+28. D’Andrea, E. et al. Unravelling resilience mechanisms in forests: role of non-structural carbohydrates in responding to extreme weather events. *Tree Physiol.* **41**, 1808–1818 (2021). https://doi.org/10.1093/treephys/tpab044
 
-29. Yun, J. et al. Influence of winter precipitation on spring phenology in boreal forests. *Glob. Change Biol.* **24**, 5176–5187 (2018).
+29. Yun, J. et al. Influence of winter precipitation on spring phenology in boreal forests. *Glob. Change Biol.* **24**, 5176–5187 (2018). https://doi.org/10.1111/gcb.14414
 
 30. Xie, J. et al. Spring temperature and snow cover climatology drive the advanced springtime phenology (1991–2014) in the European Alps. *J. Geophys. Res. Biogeosci*. **126**, e2020JG006150 (2021).
 
-31. Xie, J. et al. Altitude-dependent influence of snow cover on alpine land surface phenology. *J. Geophys. Res. Biogeosci.* **122**, 1107–1122 (2017).
+31. Xie, J. et al. Altitude-dependent influence of snow cover on alpine land surface phenology. *J. Geophys. Res. Biogeosci.* **122**, 1107–1122 (2017). https://doi.org/10.1002/2016jg003728
 
 32. Peng, S. et al. Change in winter snow depth and its impacts on vegetation in China. *Glob. Change Biol.* **16**, 3004–3013 (2010).
 
-33. Wu, X. et al. Uneven winter snow influence on tree growth across temperate China. *Glob. Change Biol.* **25**, 144–154 (2019).
+33. Wu, X. et al. Uneven winter snow influence on tree growth across temperate China. *Glob. Change Biol.* **25**, 144–154 (2019). https://doi.org/10.1111/gcb.14464
 
-34. Angert, A. et al. Drier summers cancel out the CO<sub>2</sub> uptake enhancement induced by warmer springs. *Proc. Natl Acad. Sci. USA* **102**, 10823–10827 (2005).
+34. Angert, A. et al. Drier summers cancel out the CO<sub>2</sub> uptake enhancement induced by warmer springs. *Proc. Natl Acad. Sci. USA* **102**, 10823–10827 (2005). https://doi.org/10.1073/pnas.0501647102
 
-35. Musselman, K. N. et al. Winter melt trends portend widespread declines in snow water resources. *Nat. Clim. Change* **11**, 418–424 (2021).
+35. Musselman, K. N. et al. Winter melt trends portend widespread declines in snow water resources. *Nat. Clim. Change* **11**, 418–424 (2021). https://doi.org/10.1038/s41558-021-01014-9
 
-36. Kreyling, J. Winter climate change: a critical factor for temperate vegetation performance. *Ecology* **91**, 1939–1948 (2010).
+36. Kreyling, J. Winter climate change: a critical factor for temperate vegetation performance. *Ecology* **91**, 1939–1948 (2010). https://doi.org/10.1890/09-1160.1
 
-37. Bose, A. K. et al. Growth and resilience responses of Scots pine to extreme droughts across Europe depend on predrought growth conditions. *Glob. Change Biol.* **26**, 4521–4537 (2020).
+37. Bose, A. K. et al. Growth and resilience responses of Scots pine to extreme droughts across Europe depend on predrought growth conditions. *Glob. Change Biol.* **26**, 4521–4537 (2020). https://doi.org/10.1111/gcb.15153
 
-38. Martinez-Vilalta, J. et al. Hydraulic adjustment of Scots pine across Europe. *New Phytol.* **184**, 353–364 (2009).
+38. Martinez-Vilalta, J. et al. Hydraulic adjustment of Scots pine across Europe. *New Phytol.* **184**, 353–364 (2009). https://doi.org/10.1111/j.1469-8137.2009.02954.x
 
-39. Klein, T. et al. Drought stress, growth and nonstructural carbohydrate dynamics of pine trees in a semi-arid forest. *Tree Physiol.* **34**, 981–992 (2014).
+39. Klein, T. et al. Drought stress, growth and nonstructural carbohydrate dynamics of pine trees in a semi-arid forest. *Tree Physiol.* **34**, 981–992 (2014). https://doi.org/10.1093/treephys/tpu071
 
-40. Kannenberg, S. A. & Phillips, R. P. Non-structural carbohydrate pools not linked to hydraulic strategies or carbon supply in tree saplings during severe drought and subsequent recovery. *Tree Physiol.* **40**, 259–271 (2020).
+40. Kannenberg, S. A. & Phillips, R. P. Non-structural carbohydrate pools not linked to hydraulic strategies or carbon supply in tree saplings during severe drought and subsequent recovery. *Tree Physiol.* **40**, 259–271 (2020). https://doi.org/10.1093/treephys/tpz132
 
 41. Karst, J. et al. Stress differentially causes roots of tree seedlings to exude carbon. *Tree Physiol.* **37**, 154–164 (2017).
 
-42. Chitra-Tarak, R. et al. Hydraulically-vulnerable trees survive on deep-water access during droughts in a tropical forest. *New Phytol.* **231**, 1798–1813 (2021).
+42. Chitra-Tarak, R. et al. Hydraulically-vulnerable trees survive on deep-water access during droughts in a tropical forest. *New Phytol.* **231**, 1798–1813 (2021). https://doi.org/10.1111/nph.17464
 
 43. Jiao, W. et al. Observed increasing water constraint on vegetation growth over the last three decades. *Nat. Commun.* **12**, 3777 (2021).
 
-44. Wu, X. et al. Higher temperature variability reduces temperature sensitivity of vegetation growth in Northern Hemisphere. *Geophys. Res. Lett.* **44**, 6173–6181 (2017).
+44. Wu, X. et al. Higher temperature variability reduces temperature sensitivity of vegetation growth in Northern Hemisphere. *Geophys. Res. Lett.* **44**, 6173–6181 (2017). https://doi.org/10.1002/2017gl073285
 
-45. Anderegg, W. R. L. et al. Widespread drought-induced tree mortality at dry range edges indicates that climate stress exceeds species’ compensating mechanisms. *Glob. Change Biol.* **25**, 3793–3802 (2019).
+45. Anderegg, W. R. L. et al. Widespread drought-induced tree mortality at dry range edges indicates that climate stress exceeds species’ compensating mechanisms. *Glob. Change Biol.* **25**, 3793–3802 (2019). https://doi.org/10.1111/gcb.14771
 
-46. Martin-Benito, D. & Pederson, N. Convergence in drought stress, but a divergence of climatic drivers across a latitudinal gradient in a temperate broadleaf forest. *J. Biogeogr.* **42**, 925–937 (2015).
+46. Martin-Benito, D. & Pederson, N. Convergence in drought stress, but a divergence of climatic drivers across a latitudinal gradient in a temperate broadleaf forest. *J. Biogeogr.* **42**, 925–937 (2015). https://doi.org/10.1111/jbi.12462
 
-47. Tucker, C. J. et al. An extended AVHRR 8-km NDVI dataset compatible with MODIS and SPOT vegetation NDVI data. *Int. J. Remote Sens.* **26**, 4485–4498 (2005).
+47. Tucker, C. J. et al. An extended AVHRR 8-km NDVI dataset compatible with MODIS and SPOT vegetation NDVI data. *Int. J. Remote Sens.* **26**, 4485–4498 (2005). https://doi.org/10.1080/01431160500168686
 
-48. Vicente-Serrano, S. M. et al. Response of vegetation to drought time-scales across global land biomes. *Proc. Natl Acad. Sci. USA* **110**, 52–57 (2013).
+48. Vicente-Serrano, S. M. et al. Response of vegetation to drought time-scales across global land biomes. *Proc. Natl Acad. Sci. USA* **110**, 52–57 (2013). https://doi.org/10.1073/pnas.1207068110
 
-49. Zhang, W. et al. Divergent response of vegetation growth to soil water availability in dry and wet periods over Central Asia. *J. Geophys. Res. Biogeosci.* **126**, e2020JG005912 (2021).
+49. Zhang, W. et al. Divergent response of vegetation growth to soil water availability in dry and wet periods over Central Asia. *J. Geophys. Res. Biogeosci.* **126**, e2020JG005912 (2021). https://doi.org/10.1029/2020jg005912
 
-50. Richardson, A. D. et al. Climate change, phenology, and phenological control of vegetation feedbacks to the climate system. *Agric. For. Meteorol.* **169**, 156–173 (2013).
+50. Richardson, A. D. et al. Climate change, phenology, and phenological control of vegetation feedbacks to the climate system. *Agric. For. Meteorol.* **169**, 156–173 (2013). https://doi.org/10.1016/j.agrformet.2012.09.012
 
-51. Piao, S. et al. Characteristics, drivers and feedbacks of global greening. *Nat. Rev. Earth Environ.* **1**, 14–27 (2020).
+51. Piao, S. et al. Characteristics, drivers and feedbacks of global greening. *Nat. Rev. Earth Environ.* **1**, 14–27 (2020). https://doi.org/10.1038/s43017-019-0001-x
 
-52. Liang, W. et al. Analysis of spatial and temporal patterns of net primary production and their climate controls in China from 1982 to 2010. *Agric. For. Meteorol.* **204**, 22–36 (2015).
+52. Liang, W. et al. Analysis of spatial and temporal patterns of net primary production and their climate controls in China from 1982 to 2010. *Agric. For. Meteorol.* **204**, 22–36 (2015). https://doi.org/10.1016/j.agrformet.2015.01.015
 
-53. Zhang, Y. et al. A global spatially contiguous solar-induced fluorescence (CSIF) dataset using neural networks. *Biogeosciences* **15**, 5779–5800 (2018).
+53. Zhang, Y. et al. A global spatially contiguous solar-induced fluorescence (CSIF) dataset using neural networks. *Biogeosciences* **15**, 5779–5800 (2018). https://doi.org/10.5194/bg-15-5779-2018
 
-54. Jones, M. O. et al. Satellite passive microwave remote sensing for monitoring global land surface phenology. *Remote Sens. Environ.* **115**, 1102–1114 (2011).
+54. Jones, M. O. et al. Satellite passive microwave remote sensing for monitoring global land surface phenology. *Remote Sens. Environ.* **115**, 1102–1114 (2011). https://doi.org/10.1016/j.rse.2010.12.015
 
-55. Konings, A. G. et al. Interannual variations of vegetation optical depth are due to both water stress and biomass changes. *Geophys. Res. Lett.* **48**, e2021GL095267 (2021).
+55. Konings, A. G. et al. Interannual variations of vegetation optical depth are due to both water stress and biomass changes. *Geophys. Res. Lett.* **48**, e2021GL095267 (2021). https://doi.org/10.1029/2021gl095267
 
-56. Du, J. et al. A global satellite environmental data record derived from AMSR-E and AMSR2 microwave Earth observations. *Earth Syst. Sci. Data* **9**, 791–808 (2017).
+56. Du, J. et al. A global satellite environmental data record derived from AMSR-E and AMSR2 microwave Earth observations. *Earth Syst. Sci. Data* **9**, 791–808 (2017). https://doi.org/10.5194/essd-9-791-2017
 
-57. Harris, I. et al. Updated high-resolution grids of monthly climatic observations—the CRU TS3.10 Dataset. *Int. J. Climatol.* **34**, 623–642 (2014).
+57. Harris, I. et al. Updated high-resolution grids of monthly climatic observations—the CRU TS3.10 Dataset. *Int. J. Climatol.* **34**, 623–642 (2014). https://doi.org/10.1002/joc.3711
 
-58. Barichivich, J. et al. Temperature and snow-mediated moisture controls of summer photosynthetic activity in northern terrestrial ecosystems between 1982 and 2011. *Remote Sens.* **6**, 1390–1431 (2014).
+58. Barichivich, J. et al. Temperature and snow-mediated moisture controls of summer photosynthetic activity in northern terrestrial ecosystems between 1982 and 2011. *Remote Sens.* **6**, 1390–1431 (2014). https://doi.org/10.3390/rs6021390
 
-59. Vicente-Serrano, S. M., Begueria, S. & Lopez-Moreno, J. I. A multiscalar drought index sensitive to global warming: the standardized precipitation evapotranspiration index. *J. Clim.* **23**, 1696–1718 (2010).
+59. Vicente-Serrano, S. M., Begueria, S. & Lopez-Moreno, J. I. A multiscalar drought index sensitive to global warming: the standardized precipitation evapotranspiration index. *J. Clim.* **23**, 1696–1718 (2010). https://doi.org/10.1175/2009jcli2909.1
 
 60. Wieder, W. R. et al. *Regridded Harmonized World Soil Database v1.2* (ORNL DAAC, 2014); https://doi.org/10.3334/ORNLDAAC/1247
 
-61. Kottek, M. et al. World map of the Koppen–Geiger climate classification updated. *Meteorol. Z.* **15**, 259–263 (2006).
+61. Kottek, M. et al. World map of the Koppen–Geiger climate classification updated. *Meteorol. Z.* **15**, 259–263 (2006). https://doi.org/10.1127/0941-2948/2006/0130
 
 62. Jakubauskas, M. E., Legates, D. R. & Kastens, J. H. Harmonic analysis of time-series AVHRR NDVI data. *Photogramm. Eng. Remote Sens.* **67**, 461–470 (2001).
 
-63. Liu, Q. et al. Temperature, precipitation, and insolation effects on autumn vegetation phenology in temperate China. *Glob. Change Biol.* **22**, 644–655 (2016).
+63. Liu, Q. et al. Temperature, precipitation, and insolation effects on autumn vegetation phenology in temperate China. *Glob. Change Biol.* **22**, 644–655 (2016). https://doi.org/10.1111/gcb.13081
 
-64. Fu, Y. H. et al. Recent spring phenology shifts in western Central Europe based on multiscale observations. *Glob. Ecol. Biogeogr.* **23**, 1255–1263 (2014).
+64. Fu, Y. H. et al. Recent spring phenology shifts in western Central Europe based on multiscale observations. *Glob. Ecol. Biogeogr.* **23**, 1255–1263 (2014). https://doi.org/10.1111/geb.12210
 
 65. Jiang, P. et al. Enhanced growth after extreme wetness compensates for post-drought carbon loss in dry forests. *Nat. Commun.* **10**, 195 (2019).
 
 66. Delgado-Baquerizo, M. et al. Microbial diversity drives multifunctionality in terrestrial ecosystems. *Nat. Commun*. **7**, 10541 (2016).
 
-67. Pham, L. T. H. & Brabyn, L. Monitoring mangrove biomass change in Vietnam using SPOT images and an object-based approach combined with machine learning algorithms. *ISPRS J. Photogramm. Remote Sens.* **128**, 86–97 (2017).
+67. Pham, L. T. H. & Brabyn, L. Monitoring mangrove biomass change in Vietnam using SPOT images and an object-based approach combined with machine learning algorithms. *ISPRS J. Photogramm. Remote Sens.* **128**, 86–97 (2017). https://doi.org/10.1016/j.isprsjprs.2017.03.013
 
-68. Breiman, L. Random forests. *Mach. Learn.* **45**, 5–32 (2001).
+68. Breiman, L. Random forests. *Mach. Learn.* **45**, 5–32 (2001). https://doi.org/10.1023/a:1010933404324
 
 69. Li, Y. Code for ‘Widespread spring phenology effects on drought recovery of Northern Hemisphere ecosystems’. *GitHub* https://github.com/leeyang1991/phenology-effects-on-drought-recovery (2022).

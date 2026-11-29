@@ -22,8 +22,8 @@
     "sample_id": "10.1080_19455224.2025.2547671",
     "provider": "tandf",
     "doi": "10.1080/19455224.2025.2547671",
-    "original": "tests/fixtures/golden_criteria/10.1080_19455224.2025.2547671/original.html",
-    "sha256": "f54d913afe1e60a8f2a8fa4ff2bb1b820379648849e56fe66dd68b55d662c961",
+    "original": "tests/fixtures/golden_criteria/10.1080_19455224.2025.2547671/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "d4a620ce8c5d12da37e9209ab82772fea5b9cbb0f12dfb1d11ac5cd3fa0edd98",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,8 +82,6 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
-      "No figure container captured in the selected manuscript DOM/XML; this does not attest to uncaptured external content.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
@@ -105,6 +103,11 @@
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1080_19455224.2025.2547671/original.html",
       "sha256": "f54d913afe1e60a8f2a8fa4ff2bb1b820379648849e56fe66dd68b55d662c961",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "d4a620ce8c5d12da37e9209ab82772fea5b9cbb0f12dfb1d11ac5cd3fa0edd98",
       "tables": [],
       "mathml": []
     }

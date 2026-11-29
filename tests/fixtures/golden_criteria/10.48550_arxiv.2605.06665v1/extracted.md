@@ -8,28 +8,28 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16330
+token_estimate: 16334
 ---
 
 # UniPool: A Globally Shared Expert Pool for Mixture-of-Experts
 
 ## Abstract
 
-Modern Mixture-of-Experts (MoE) \[[13](https://arxiv.org/html/2605.06665v1#bib.bib1), [26](https://arxiv.org/html/2605.06665v1#bib.bib3)\] architectures allocate expert capacity through a rigid per-layer rule: each transformer layer owns a separate expert set. This convention couples depth scaling with linear expert-parameter growth and assumes that every layer needs isolated expert capacity. However, recent analyses and our routing probe challenge this allocation rule: replacing a deeper layer’s learned top-$k$ router with uniform random routing drops downstream accuracy by only 1.0–1.6 points across multiple production MoE models. Motivated by this redundancy, we propose UniPool, an MoE architecture that treats expert capacity as a global architectural budget by replacing per-layer expert ownership with a single shared pool accessed by independent per-layer routers. To enable stable and balanced training under sharing, we introduce a pool-level auxiliary loss that balances expert utilization across the entire pool, and adopt NormRouter to provide sparse and scale-stable routing into the shared expert pool. Across five LLaMA-architecture model scales (182M, 469M, 650M, 830M, and 978M parameters) trained on 30B tokens from the Pile, UniPool consistently improves validation loss and perplexity over the matched vanilla MoE baselines. Across these scales, UniPool reduces validation loss by up to 0.0386 relative to vanilla MoE. Beyond raw loss improvement, our results identify pool size as an explicit depth-scaling hyperparameter: reduced-pool UniPool variants using only 41.6%–66.7% of the vanilla expert-parameter budget match or outperform layer-wise MoE at the tested scales. This shows that, under a shared-pool design, expert parameters need not grow linearly with depth; they can grow sublinearly while remaining more efficient and effective than vanilla MoE. Further analysis shows that UniPool’s benefits compose with finer-grained expert decomposition. The code is open-sourced at [https://github.com/Centaurus-Alpha/UniPool](https://github.com/Centaurus-Alpha/UniPool).
+Modern Mixture-of-Experts (MoE) \[[22](https://arxiv.org/html/2605.06665v1#bib.bib1), [42](https://arxiv.org/html/2605.06665v1#bib.bib3)\] architectures allocate expert capacity through a rigid per-layer rule: each transformer layer owns a separate expert set. This convention couples depth scaling with linear expert-parameter growth and assumes that every layer needs isolated expert capacity. However, recent analyses and our routing probe challenge this allocation rule: replacing a deeper layer’s learned top-$k$ router with uniform random routing drops downstream accuracy by only 1.0–1.6 points across multiple production MoE models. Motivated by this redundancy, we propose UniPool, an MoE architecture that treats expert capacity as a global architectural budget by replacing per-layer expert ownership with a single shared pool accessed by independent per-layer routers. To enable stable and balanced training under sharing, we introduce a pool-level auxiliary loss that balances expert utilization across the entire pool, and adopt NormRouter to provide sparse and scale-stable routing into the shared expert pool. Across five LLaMA-architecture model scales (182M, 469M, 650M, 830M, and 978M parameters) trained on 30B tokens from the Pile, UniPool consistently improves validation loss and perplexity over the matched vanilla MoE baselines. Across these scales, UniPool reduces validation loss by up to 0.0386 relative to vanilla MoE. Beyond raw loss improvement, our results identify pool size as an explicit depth-scaling hyperparameter: reduced-pool UniPool variants using only 41.6%–66.7% of the vanilla expert-parameter budget match or outperform layer-wise MoE at the tested scales. This shows that, under a shared-pool design, expert parameters need not grow linearly with depth; they can grow sublinearly while remaining more efficient and effective than vanilla MoE. Further analysis shows that UniPool’s benefits compose with finer-grained expert decomposition. The code is open-sourced at [https://github.com/Centaurus-Alpha/UniPool](https://github.com/Centaurus-Alpha/UniPool).
 
 ## 1 Introduction
 
-Mixture-of-Experts (MoE) models have become a mainstream technique for scaling large language models (LLMs), enabling substantial parameter growth while maintaining nearly constant per-token computation \[[13](https://arxiv.org/html/2605.06665v1#bib.bib1), [26](https://arxiv.org/html/2605.06665v1#bib.bib3), [18](https://arxiv.org/html/2605.06665v1#bib.bib4), [9](https://arxiv.org/html/2605.06665v1#bib.bib2)\]. Conventional MoE design follows a rigid expert-budget allocation rule: each transformer layer owns its own set of expert FFNs, and a layer-specific router selects a sparse subset of those private experts for each token. This design, widely adopted in state-of-the-art MoE systems \[[14](https://arxiv.org/html/2605.06665v1#bib.bib5), [6](https://arxiv.org/html/2605.06665v1#bib.bib7), [7](https://arxiv.org/html/2605.06665v1#bib.bib8), [5](https://arxiv.org/html/2605.06665v1#bib.bib6)\], hard-codes a linear relationship between transformer depth and total expert parameters: adding layers necessarily allocates new private expert capacity.
+Mixture-of-Experts (MoE) models have become a mainstream technique for scaling large language models (LLMs), enabling substantial parameter growth while maintaining nearly constant per-token computation \[[22](https://arxiv.org/html/2605.06665v1#bib.bib1), [42](https://arxiv.org/html/2605.06665v1#bib.bib3), [28](https://arxiv.org/html/2605.06665v1#bib.bib4), [11](https://arxiv.org/html/2605.06665v1#bib.bib2)\]. Conventional MoE design follows a rigid expert-budget allocation rule: each transformer layer owns its own set of expert FFNs, and a layer-specific router selects a sparse subset of those private experts for each token. This design, widely adopted in state-of-the-art MoE systems \[[23](https://arxiv.org/html/2605.06665v1#bib.bib5), [8](https://arxiv.org/html/2605.06665v1#bib.bib7), [9](https://arxiv.org/html/2605.06665v1#bib.bib8), [7](https://arxiv.org/html/2605.06665v1#bib.bib6)\], hard-codes a linear relationship between transformer depth and total expert parameters: adding layers necessarily allocates new private expert capacity.
 
-![Figure 1](https://arxiv.org/html/2605.06665v1/x1.png)
+![Figure 1](acquisition/asset-evidence-2026-09-18/d531deeb6f4dbf847b.svg)
 
 **Figure 1.** UniPool overview. Vanilla MoE allocates a private expert set to each transformer layer, tying expert parameters to depth and preventing cross-layer reuse. UniPool replaces layer-private ownership with a single global expert pool while keeping independent per-layer routers. Pool-level balancing aggregates utilization over the shared pool, preventing globally unused experts without forcing every layer to use every expert.
 
 Despite its widespread adoption, this allocation rule can be wasteful: *experts at different layers cannot be shared or reused*, even when they learn similar transformations. Section [3](https://arxiv.org/html/2605.06665v1#S3) synthesizes recent analyses of within-layer expert redundancy with our own routing-randomization probe on three production MoE models, where replacing the learned router in a single deep-half MoE layer with uniform random assignment drops downstream accuracy by only $1.0$–$1.6$ points. These observations suggest that standard MoE training may duplicate expert functions across layer-private budgets rather than allocating expert capacity where it is most useful. This raises a fundamental question: can expert capacity be treated as a global architectural budget shared across depth, while preserving layer-specific routing? In this work, we propose UniPool (Unified Expert Pool), a MoE architecture with a globally shared expert pool, as illustrated in Fig. [1](https://arxiv.org/html/2605.06665v1#S1.F1). This is non-trivial due to two key challenges.
 
-First, what is the right load-balancing objective when expert ownership becomes global? In standard MoE \[[14](https://arxiv.org/html/2605.06665v1#bib.bib5), [5](https://arxiv.org/html/2605.06665v1#bib.bib6)\], auxiliary losses are applied independently at each layer to avoid *dead experts*: if a layer-private expert receives no tokens, its parameters are wasted. Under a shared pool, this layer-local notion of deadness is no longer aligned with where parameters are actually allocated. An expert unused by one layer may be frequently selected by other layers, so forcing every layer to use every shared expert conflicts with the goal of cross-layer reuse and layer-specific routing. We introduce a pool-level auxiliary loss that balances utilization at the granularity where parameters are actually owned: the global expert pool. Instead of computing utilization statistics independently for each layer, we aggregate token-to-expert assignments across layers and apply a single objective over the shared pool. This design prevents globally dead experts while allowing different layers to specialize on different subsets of experts.
+First, what is the right load-balancing objective when expert ownership becomes global? In standard MoE \[[23](https://arxiv.org/html/2605.06665v1#bib.bib5), [7](https://arxiv.org/html/2605.06665v1#bib.bib6)\], auxiliary losses are applied independently at each layer to avoid *dead experts*: if a layer-private expert receives no tokens, its parameters are wasted. Under a shared pool, this layer-local notion of deadness is no longer aligned with where parameters are actually allocated. An expert unused by one layer may be frequently selected by other layers, so forcing every layer to use every shared expert conflicts with the goal of cross-layer reuse and layer-specific routing. We introduce a pool-level auxiliary loss that balances utilization at the granularity where parameters are actually owned: the global expert pool. Instead of computing utilization statistics independently for each layer, we aggregate token-to-expert assignments across layers and apply a single objective over the shared pool. This design prevents globally dead experts while allowing different layers to specialize on different subsets of experts.
 
-Second, how to maintain stable and effective routing into a global expert budget? Conventional softmax-based routers are designed for layer-specific experts. In UniPool, routers at different depths all select from the same larger expert pool, so layer-dependent logit scales can translate into inconsistent routing sharpness and unstable competition among shared experts. We therefore adopt NormRouter \[[34](https://arxiv.org/html/2605.06665v1#bib.bib37)\], which replaces softmax gating with an L2-normalize-then-ReLU \[[22](https://arxiv.org/html/2605.06665v1#bib.bib62)\] scoring function combined with a learnable scaling factor. This formulation is well matched to shared-pool routing: normalization makes scores less sensitive to layer-specific hidden-state scale, ReLU induces sparse competition over the large pool, and the learnable scale lets each router adjust routing strength during training.
+Second, how to maintain stable and effective routing into a global expert budget? Conventional softmax-based routers are designed for layer-specific experts. In UniPool, routers at different depths all select from the same larger expert pool, so layer-dependent logit scales can translate into inconsistent routing sharpness and unstable competition among shared experts. We therefore adopt NormRouter \[[62](https://arxiv.org/html/2605.06665v1#bib.bib37)\], which replaces softmax gating with an L2-normalize-then-ReLU \[[34](https://arxiv.org/html/2605.06665v1#bib.bib62)\] scoring function combined with a learnable scaling factor. This formulation is well matched to shared-pool routing: normalization makes scores less sensitive to layer-specific hidden-state scale, ReLU induces sparse competition over the large pool, and the learnable scale lets each router adjust routing strength during training.
 
 In summary, our contributions are as follows:
 
@@ -42,19 +42,19 @@ In summary, our contributions are as follows:
 
 ### Sparse MoE and scaling.
 
-The modern MoE paradigm for language models was established by sparsely gated expert layers \[[26](https://arxiv.org/html/2605.06665v1#bib.bib3)\], then scaled through top-1 routing in Switch Transformer \[[9](https://arxiv.org/html/2605.06665v1#bib.bib2)\], expert-parallel distributed training in GShard \[[18](https://arxiv.org/html/2605.06665v1#bib.bib4)\], and stability improvements such as ST-MoE’s router z-loss \[[36](https://arxiv.org/html/2605.06665v1#bib.bib13)\]. Recent large-scale systems including Mixtral \[[14](https://arxiv.org/html/2605.06665v1#bib.bib5)\] and the DeepSeek series \[[5](https://arxiv.org/html/2605.06665v1#bib.bib6), [6](https://arxiv.org/html/2605.06665v1#bib.bib7), [7](https://arxiv.org/html/2605.06665v1#bib.bib8)\] further show that sparse expert capacity is an effective way to scale language models. Complementary work studies expert granularity and scaling laws, finding that a larger number of smaller experts can improve performance when paired with appropriate routing \[[15](https://arxiv.org/html/2605.06665v1#bib.bib16)\], with extreme variants considering up to a million experts \[[11](https://arxiv.org/html/2605.06665v1#bib.bib21)\]. These works largely retain per-layer expert ownership; UniPool instead studies whether expert capacity can be reused across depth through a global shared pool.
+The modern MoE paradigm for language models was established by sparsely gated expert layers \[[42](https://arxiv.org/html/2605.06665v1#bib.bib3)\], then scaled through top-1 routing in Switch Transformer \[[11](https://arxiv.org/html/2605.06665v1#bib.bib2)\], expert-parallel distributed training in GShard \[[28](https://arxiv.org/html/2605.06665v1#bib.bib4)\], and stability improvements such as ST-MoE’s router z-loss \[[66](https://arxiv.org/html/2605.06665v1#bib.bib13)\]. Recent large-scale systems including Mixtral \[[23](https://arxiv.org/html/2605.06665v1#bib.bib5)\] and the DeepSeek series \[[7](https://arxiv.org/html/2605.06665v1#bib.bib6), [8](https://arxiv.org/html/2605.06665v1#bib.bib7), [9](https://arxiv.org/html/2605.06665v1#bib.bib8)\] further show that sparse expert capacity is an effective way to scale language models. Complementary work studies expert granularity and scaling laws, finding that a larger number of smaller experts can improve performance when paired with appropriate routing \[[25](https://arxiv.org/html/2605.06665v1#bib.bib16)\], with extreme variants considering up to a million experts \[[17](https://arxiv.org/html/2605.06665v1#bib.bib21)\]. These works largely retain per-layer expert ownership; UniPool instead studies whether expert capacity can be reused across depth through a global shared pool.
 
 ### Routing and load balancing.
 
-Effective MoE training depends on routing mechanisms that select useful experts while keeping utilization balanced. The standard approach uses softmax routing with the Switch auxiliary loss, which penalizes correlation between per-expert token fractions and routing probabilities within each layer \[[9](https://arxiv.org/html/2605.06665v1#bib.bib2)\]. Other routing designs enforce or encourage balance through expert choice \[[35](https://arxiv.org/html/2605.06665v1#bib.bib20)\], linear assignment in BASE layers \[[19](https://arxiv.org/html/2605.06665v1#bib.bib18)\], deterministic hash routing \[[24](https://arxiv.org/html/2605.06665v1#bib.bib19)\], sigmoid gating \[[7](https://arxiv.org/html/2605.06665v1#bib.bib8)\], or ReLU-based sparse routing \[[21](https://arxiv.org/html/2605.06665v1#bib.bib30)\]. UniPool addresses a different balancing regime: once experts are shared across layers, dead-expert prevention should be defined over the global pool rather than within every layer, so we combine a pool-level auxiliary loss with NormRouter’s L2-normalized ReLU scores.
+Effective MoE training depends on routing mechanisms that select useful experts while keeping utilization balanced. The standard approach uses softmax routing with the Switch auxiliary loss, which penalizes correlation between per-expert token fractions and routing probabilities within each layer \[[11](https://arxiv.org/html/2605.06665v1#bib.bib2)\]. Other routing designs enforce or encourage balance through expert choice \[[64](https://arxiv.org/html/2605.06665v1#bib.bib20)\], linear assignment in BASE layers \[[29](https://arxiv.org/html/2605.06665v1#bib.bib18)\], deterministic hash routing \[[40](https://arxiv.org/html/2605.06665v1#bib.bib19)\], sigmoid gating \[[9](https://arxiv.org/html/2605.06665v1#bib.bib8)\], or ReLU-based sparse routing \[[32](https://arxiv.org/html/2605.06665v1#bib.bib30)\]. UniPool addresses a different balancing regime: once experts are shared across layers, dead-expert prevention should be defined over the global pool rather than within every layer, so we combine a pool-level auxiliary loss with NormRouter’s L2-normalized ReLU scores.
 
 ### Parameter sharing and expert reuse.
 
-Cross-layer parameter sharing has been explored as a way to improve parameter efficiency in Transformers, including Universal Transformers \[[8](https://arxiv.org/html/2605.06665v1#bib.bib10)\] and ALBERT \[[17](https://arxiv.org/html/2605.06665v1#bib.bib11)\]. Those models share broad parameters across depth, whereas UniPool applies sharing selectively to MoE expert FFNs while retaining layer-specific attention blocks and routers. A closer line of work, MoEUT \[[4](https://arxiv.org/html/2605.06665v1#bib.bib66)\], cyclically repeats a small group of shared transformer blocks across depth with per-layer entropy balancing; UniPool instead shares only the FFN experts as a single global pool, leaves routers and attention per-layer, and balances utilization at the pool level. This targeted sharing matches the structure of sparse MoE models: expert FFNs constitute a large fraction of stored parameters, but routers at different depths can still learn distinct token-to-expert policies.
+Cross-layer parameter sharing has been explored as a way to improve parameter efficiency in Transformers, including Universal Transformers \[[10](https://arxiv.org/html/2605.06665v1#bib.bib10)\] and ALBERT \[[27](https://arxiv.org/html/2605.06665v1#bib.bib11)\]. Those models share broad parameters across depth, whereas UniPool applies sharing selectively to MoE expert FFNs while retaining layer-specific attention blocks and routers. A closer line of work, MoEUT \[[6](https://arxiv.org/html/2605.06665v1#bib.bib66)\], cyclically repeats a small group of shared transformer blocks across depth with per-layer entropy balancing; UniPool instead shares only the FFN experts as a single global pool, leaves routers and attention per-layer, and balances utilization at the pool level. This targeted sharing matches the structure of sparse MoE models: expert FFNs constitute a large fraction of stored parameters, but routers at different depths can still learn distinct token-to-expert policies.
 
 ## 3 Motivating Observation: Expert Redundancy in Deep MoE Layers
 
-Recent analyses of trained MoEs document substantial within-layer expert redundancy from multiple angles: same-layer expert weight matrices in Qwen and DeepSeek MoEs share a dominant subspace with pairwise cosine similarity above $0.9$ \[[12](https://arxiv.org/html/2605.06665v1#bib.bib40)\], tokens re-routed to the most-similar same-layer expert preserve accuracy with up to $2{\times}$ decoding speedup on Qwen1.5-MoE, DeepSeek-V2-Lite, Qwen3-30B-A3B, and OLMoE \[[31](https://arxiv.org/html/2605.06665v1#bib.bib39)\], and pruning roughly half the experts in Mixtral 8$\times$7B costs only $\sim$8% relative quality, with the strongest intra-layer similarity concentrated in deep layers \[[1](https://arxiv.org/html/2605.06665v1#bib.bib41)\]. These works characterize redundancy in expert *parameters* and *outputs*, but treat it as a target for post-hoc compression while keeping per-layer expert ownership intact. We complement this picture by probing the *router* itself: if a deep layer’s experts carry distinct specializations, randomizing the routing decision should noticeably hurt accuracy. On three production MoEs (Qwen1.5-MoE, DeepSeek-V2-Lite, Qwen3-30B-A3B) we replace the learned top-$k$ router in a single deep-half MoE layer with uniform random assignment, sweep the intervention over every deep-half layer, and report the average downstream accuracy in Table [1](https://arxiv.org/html/2605.06665v1#S3.T1), where Top-K denotes the original learned router and Random the single-layer deep-half randomization.
+Recent analyses of trained MoEs document substantial within-layer expert redundancy from multiple angles: same-layer expert weight matrices in Qwen and DeepSeek MoEs share a dominant subspace with pairwise cosine similarity above $0.9$ \[[20](https://arxiv.org/html/2605.06665v1#bib.bib40)\], tokens re-routed to the most-similar same-layer expert preserve accuracy with up to $2{\times}$ decoding speedup on Qwen1.5-MoE, DeepSeek-V2-Lite, Qwen3-30B-A3B, and OLMoE \[[54](https://arxiv.org/html/2605.06665v1#bib.bib39)\], and pruning roughly half the experts in Mixtral 8$\times$7B costs only $\sim$8% relative quality, with the strongest intra-layer similarity concentrated in deep layers \[[1](https://arxiv.org/html/2605.06665v1#bib.bib41)\]. These works characterize redundancy in expert *parameters* and *outputs*, but treat it as a target for post-hoc compression while keeping per-layer expert ownership intact. We complement this picture by probing the *router* itself: if a deep layer’s experts carry distinct specializations, randomizing the routing decision should noticeably hurt accuracy. On three production MoEs (Qwen1.5-MoE, DeepSeek-V2-Lite, Qwen3-30B-A3B) we replace the learned top-$k$ router in a single deep-half MoE layer with uniform random assignment, sweep the intervention over every deep-half layer, and report the average downstream accuracy in Table [1](https://arxiv.org/html/2605.06665v1#S3.T1), where Top-K denotes the original learned router and Random the single-layer deep-half randomization.
 
 **Table 1.** Routing redundancy under single-layer randomization in production MoE models. Accuracy (%) is reported on five downstream benchmarks. Top-K: original learned top-$k$ routing; Random: mean accuracy after randomizing one deep-half MoE layer at a time and averaging across layers. Avg is the unweighted mean, with drops measured relative to Top-K.
 
@@ -68,7 +68,7 @@ Recent analyses of trained MoEs document substantial within-layer expert redunda
 | Qwen3-30B-A3B         | Top-K       | 79.50     | 55.97     | 80.79    | 77.70         | 71.11          | 73.02          |
 | Qwen3-30B-A3B         | Random      | 78.67     | 54.98     | 79.71    | 76.85         | 70.10          | 72.06 ($-1.0$) |
 
-The drop is only $1.0$–$1.6$ points across all three models: the choice among same-layer experts carries limited local information at depth, indicating that the per-layer router is not committing to a sharp functional partition over its private expert set. This routing observation aligns with the parameter- and output-level evidence above: same-layer expert parameters and outputs are highly similar \[[12](https://arxiv.org/html/2605.06665v1#bib.bib40), [31](https://arxiv.org/html/2605.06665v1#bib.bib39), [1](https://arxiv.org/html/2605.06665v1#bib.bib41)\] with the strongest similarity in deep layers \[[1](https://arxiv.org/html/2605.06665v1#bib.bib41)\], and the router that selects among them adds little task-level signal at those depths (Table [1](https://arxiv.org/html/2605.06665v1#S3.T1)). Together, these signals suggest that strict per-layer ownership encourages every block to independently rediscover similar transformations from a thin gradient signal, producing the deep-layer redundancy that pruning and similar-expert re-routing methods then remove post hoc—addressing the symptom rather than the cause. The structural alternative is to drop the ownership constraint entirely and route every layer into a single shared pool of experts: each expert then accumulates gradients from $L$ layers rather than one, depth-induced redundancy is converted into architectural reuse instead of being trimmed away after training, and the total expert-parameter count decouples from depth. We return to this question empirically in Section [6.1](https://arxiv.org/html/2605.06665v1#S6.SS1), where the same routing-randomization probe applied to our own UniPool models shows a substantially larger drop than on vanilla MoE—consistent with the view that sharing actively breaks the redundancy that single-layer randomization fails to disrupt; Appendix Table [11](https://arxiv.org/html/2605.06665v1#A6.T11) reports per-task results.
+The drop is only $1.0$–$1.6$ points across all three models: the choice among same-layer experts carries limited local information at depth, indicating that the per-layer router is not committing to a sharp functional partition over its private expert set. This routing observation aligns with the parameter- and output-level evidence above: same-layer expert parameters and outputs are highly similar \[[20](https://arxiv.org/html/2605.06665v1#bib.bib40), [54](https://arxiv.org/html/2605.06665v1#bib.bib39), [1](https://arxiv.org/html/2605.06665v1#bib.bib41)\] with the strongest similarity in deep layers \[[1](https://arxiv.org/html/2605.06665v1#bib.bib41)\], and the router that selects among them adds little task-level signal at those depths (Table [1](https://arxiv.org/html/2605.06665v1#S3.T1)). Together, these signals suggest that strict per-layer ownership encourages every block to independently rediscover similar transformations from a thin gradient signal, producing the deep-layer redundancy that pruning and similar-expert re-routing methods then remove post hoc—addressing the symptom rather than the cause. The structural alternative is to drop the ownership constraint entirely and route every layer into a single shared pool of experts: each expert then accumulates gradients from $L$ layers rather than one, depth-induced redundancy is converted into architectural reuse instead of being trimmed away after training, and the total expert-parameter count decouples from depth. We return to this question empirically in Section [6.1](https://arxiv.org/html/2605.06665v1#S6.SS1), where the same routing-randomization probe applied to our own UniPool models shows a substantially larger drop than on vanilla MoE—consistent with the view that sharing actively breaks the redundancy that single-layer randomization fails to disrupt; Appendix Table [11](https://arxiv.org/html/2605.06665v1#A6.T11) reports per-task results.
 
 ## 4 Method
 
@@ -100,7 +100,7 @@ The key difference from Eq. ([1](https://arxiv.org/html/2605.06665v1#S4.E1)) is 
 
 #### Mismatch of per-layer auxiliary loss under sharing.
 
-The standard Switch Transformer auxiliary loss \[[9](https://arxiv.org/html/2605.06665v1#bib.bib2)\] for a single layer $l$ is:
+The standard Switch Transformer auxiliary loss \[[11](https://arxiv.org/html/2605.06665v1#bib.bib2)\] for a single layer $l$ is:
 
 $$
 \begin{aligned}
@@ -140,7 +140,7 @@ In practice, we compute the global token-distribution statistic one micro-batch 
 
 ### 4.3 NormRouter
 
-Standard MoE routers compute gating weights via softmax over logits $z=Wh$, where $W\in\mathbb{R}^{E\times d}$ and $h\in\mathbb{R}^{d}$ is the token hidden state. We adopt NormRouter (KERN) \[[34](https://arxiv.org/html/2605.06665v1#bib.bib37)\] in place of softmax routing, computing scores as:
+Standard MoE routers compute gating weights via softmax over logits $z=Wh$, where $W\in\mathbb{R}^{E\times d}$ and $h\in\mathbb{R}^{d}$ is the token hidden state. We adopt NormRouter (KERN) \[[62](https://arxiv.org/html/2605.06665v1#bib.bib37)\] in place of softmax routing, computing scores as:
 
 $$
 \begin{aligned}
@@ -162,6 +162,8 @@ After computing scores via Eq. ([7](https://arxiv.org/html/2605.06665v1#S4.E7)),
 
 ### 5.1 Experimental Setup
 
+**Table 2.** Main results after 30B training tokens under the default 8E/top-1 MoE configuration.
+
 | **Scale** | **Arch.** | **Method**  | **Loss** $\downarrow$ | **PPL** $\downarrow$ |
 | --------- | --------- | ----------- | --------------------- | -------------------- |
 | 182M      | 12/768    | Dense       | 2.042                 | 7.708                |
@@ -180,17 +182,15 @@ After computing scores via Eq. ([7](https://arxiv.org/html/2605.06665v1#S4.E7)),
 | 978M      | 24/1536   | Vanilla MoE | 1.7171                | 5.5683               |
 | 978M      | 24/1536   | UniPool     | **1.6999**            | **5.4736**           |
 
-Table 2: Main results after 30B training tokens under the default 8E/top-1 MoE configuration.
+![Figure 2](acquisition/asset-evidence-2026-09-18/c4a3f9db641cdf25fe.svg)
 
-![Figure 2](https://arxiv.org/html/2605.06665v1/x2.png)
-
-![Figure 2](https://arxiv.org/html/2605.06665v1/x3.png)
+![Figure 2](acquisition/asset-evidence-2026-09-18/05c0442a98b884663b.svg)
 
 **Figure 2.** Efficiency and granularity sweeps for UniPool.
 
 #### Model architecture.
 
-We use LLaMA-style transformer backbones \[[30](https://arxiv.org/html/2605.06665v1#bib.bib12)\] and evaluate five active-parameter scales from 182M to 978M. Full architectural details, including layer counts, hidden sizes, attention heads, and FFN dimensions, are provided in Table [6](https://arxiv.org/html/2605.06665v1#A2.T6) (Appendix [B](https://arxiv.org/html/2605.06665v1#A2)).
+We use LLaMA-style transformer backbones \[[49](https://arxiv.org/html/2605.06665v1#bib.bib12)\] and evaluate five active-parameter scales from 182M to 978M. Full architectural details, including layer counts, hidden sizes, attention heads, and FFN dimensions, are provided in Table [6](https://arxiv.org/html/2605.06665v1#A2.T6) (Appendix [B](https://arxiv.org/html/2605.06665v1#A2)).
 
 #### MoE configurations and parameter matching.
 
@@ -198,7 +198,7 @@ The vanilla MoE baseline uses 8 private expert FFNs per layer with top-1 softmax
 
 #### Implementation and Training details
 
-We implement UniPool in Megatron-LM \[[28](https://arxiv.org/html/2605.06665v1#bib.bib14)\] by instantiating the expert pool once and reusing the same experts module across MoE layers, while keeping routers layer-specific. All models are trained on the Pile dataset \[[10](https://arxiv.org/html/2605.06665v1#bib.bib27)\] for 60,000 iterations with batch size 512 and sequence length 1,024, totaling approximately 30B tokens. We use AdamW \[[20](https://arxiv.org/html/2605.06665v1#bib.bib26)\] with a cosine learning-rate schedule and bf16 Megatron-LM training \[[28](https://arxiv.org/html/2605.06665v1#bib.bib14)\]; Appendix [D](https://arxiv.org/html/2605.06665v1#A4) reports the complete optimizer and systems settings. For variance checks, the 182M main results are averaged over three random seeds, while larger-scale results use one run per configuration due to training cost.
+We implement UniPool in Megatron-LM \[[45](https://arxiv.org/html/2605.06665v1#bib.bib14)\] by instantiating the expert pool once and reusing the same experts module across MoE layers, while keeping routers layer-specific. All models are trained on the Pile dataset \[[15](https://arxiv.org/html/2605.06665v1#bib.bib27)\] for 60,000 iterations with batch size 512 and sequence length 1,024, totaling approximately 30B tokens. We use AdamW \[[31](https://arxiv.org/html/2605.06665v1#bib.bib26)\] with a cosine learning-rate schedule and bf16 Megatron-LM training \[[45](https://arxiv.org/html/2605.06665v1#bib.bib14)\]; Appendix [D](https://arxiv.org/html/2605.06665v1#A4) reports the complete optimizer and systems settings. For variance checks, the 182M main results are averaged over three random seeds, while larger-scale results use one run per configuration due to training cost.
 
 #### Expert-size scaling experiment.
 
@@ -241,7 +241,7 @@ We further test whether the shared pool can be shrunk below the matched vanilla 
 
 #### Granularity scaling.
 
-Figure [2](https://arxiv.org/html/2605.06665v1#S5.F2)(b) further shows that the gain composes with finer-grained MoE: at the 182M scale, UniPool outperforms the matched vanilla MoE baseline under all three configurations (8E/top-1, 16E/top-2, 32E/top-4), and both methods improve with larger expert counts, consistent with prior scaling results for fine-grained MoE \[[15](https://arxiv.org/html/2605.06665v1#bib.bib16)\].
+Figure [2](https://arxiv.org/html/2605.06665v1#S5.F2)(b) further shows that the gain composes with finer-grained MoE: at the 182M scale, UniPool outperforms the matched vanilla MoE baseline under all three configurations (8E/top-1, 16E/top-2, 32E/top-4), and both methods improve with larger expert counts, consistent with prior scaling results for fine-grained MoE \[[25](https://arxiv.org/html/2605.06665v1#bib.bib16)\].
 
 #### Training dynamics.
 
@@ -249,7 +249,7 @@ The endpoint gains are also visible throughout optimization: after warmup, UniPo
 
 ### 5.3 Downstream Evaluation
 
-To verify that the perplexity improvements translate to task-level gains, we evaluate all models on seven standard zero-shot benchmarks: ARC-Easy and ARC-Challenge \[[3](https://arxiv.org/html/2605.06665v1#bib.bib31)\], PIQA \[[2](https://arxiv.org/html/2605.06665v1#bib.bib32)\], HellaSwag \[[32](https://arxiv.org/html/2605.06665v1#bib.bib33)\], WinoGrande \[[25](https://arxiv.org/html/2605.06665v1#bib.bib44)\], LAMBADA \[[23](https://arxiv.org/html/2605.06665v1#bib.bib34)\], and RACE \[[16](https://arxiv.org/html/2605.06665v1#bib.bib36)\]. Table [3](https://arxiv.org/html/2605.06665v1#S5.T3) reports raw accuracy (acc) for each task.
+To verify that the perplexity improvements translate to task-level gains, we evaluate all models on seven standard zero-shot benchmarks: ARC-Easy and ARC-Challenge \[[5](https://arxiv.org/html/2605.06665v1#bib.bib31)\], PIQA \[[2](https://arxiv.org/html/2605.06665v1#bib.bib32)\], HellaSwag \[[57](https://arxiv.org/html/2605.06665v1#bib.bib33)\], WinoGrande \[[41](https://arxiv.org/html/2605.06665v1#bib.bib44)\], LAMBADA \[[36](https://arxiv.org/html/2605.06665v1#bib.bib34)\], and RACE \[[26](https://arxiv.org/html/2605.06665v1#bib.bib36)\]. Table [3](https://arxiv.org/html/2605.06665v1#S5.T3) reports raw accuracy (acc) for each task.
 
 ### 5.4 Ablation Studies
 
@@ -258,6 +258,8 @@ To understand the contribution of each component, we conduct ablation studies at
 Table [5](https://arxiv.org/html/2605.06665v1#S6.T5) summarizes the component ablations and sharing-scope variants. The main takeaway is that sharing requires a matched routing and balancing design: a shared pool with the original per-layer auxiliary loss underperforms vanilla MoE (1.9480 vs. 1.9317), while replacing it with the pool-level auxiliary loss improves the loss to 1.9180. Replacing the vanilla softmax router with NormRouter alone slightly worsens validation loss (1.9375 vs. 1.9317), indicating that the gains of UniPool are not explained by a stronger router in the layer-private MoE setting. We hypothesize that NormRouter is more useful when routing over a larger and effectively sparser candidate set, as in the shared-pool setting where all layers compete for the same global expert pool. The aux-free vanilla baseline reaches 1.9239, so simply loosening load balancing is not enough to match the full shared-pool design. Combining the shared pool, pool-level auxiliary loss, and NormRouter gives the best result in the table (1.9029). The sharing-scope rows further show that intermediate grouping already improves over vanilla MoE, with global sharing ($G{=}1$) performing best; the corresponding training trajectories are shown in Appendix Figure [4(d)](https://arxiv.org/html/2605.06665v1#A3.F4.sf4).
 
 ## 6 Analysis
+
+**Table 4.** Avg-only routing-randomization results on our trained models. <sup>†</sup> denotes the matched top-8 random protocol for UniPool. Full per-task values are in Appendix Table [11](https://arxiv.org/html/2605.06665v1#A6.T11).
 
 | **Model**          | **Routing**        | **Avg**        |
 | ------------------ | ------------------ | -------------- |
@@ -269,8 +271,6 @@ Table [5](https://arxiv.org/html/2605.06665v1#S6.T5) summarizes the component ab
 | Vanilla MoE (978M) | Random             | 46.64 ($-1.5$) |
 | UniPool (978M)     | Top-K              | 48.35          |
 | UniPool (978M) | Random<sup>†</sup> | 44.25 ($-4.1$) |
-
-Table 4: Avg-only routing-randomization results on our trained models. <sup>†</sup> denotes the matched top-8 random protocol for UniPool. Full per-task values are in Appendix Table [11](https://arxiv.org/html/2605.06665v1#A6.T11).
 
 **Table 5.** Ablation study at 182M; $\Delta$ is relative to vanilla MoE. Endpoint rows also correspond to the $G{=}12$ and $G{=}1$ sharing-scope settings.
 
@@ -294,7 +294,7 @@ Beyond the main results, we provide three analytical lenses on UniPool’s behav
 
 Table [4](https://arxiv.org/html/2605.06665v1#S6.T4) tests whether routing decisions become more load-bearing after expert sharing. In vanilla MoE, randomizing one deep-half layer reduces average accuracy by only $1.3$/$1.5$ points at 469M/978M, matching the production-model redundancy pattern from Section [3](https://arxiv.org/html/2605.06665v1#S3). For UniPool, the cardinality-matched top-8 randomization drops average accuracy by $4.1$ points at both scales. This supports the central claim that the shared pool reduces expert substitutability: UniPool routers select reusable computations that are less interchangeable than layer-private deep experts. Full per-task values and full-pool randomization variants are reported in Appendix Table [11](https://arxiv.org/html/2605.06665v1#A6.T11).
 
-The two routing-randomization results—the small drop on vanilla MoE in Section [3](https://arxiv.org/html/2605.06665v1#S3) and the much larger drop on UniPool below—are two sides of the same redundancy story rather than a contradiction. In a layer-private MoE, every layer trains its own expert bank from a thin per-block gradient signal, so deep-layer experts converge to similar transformations \[[12](https://arxiv.org/html/2605.06665v1#bib.bib40), [31](https://arxiv.org/html/2605.06665v1#bib.bib39), [1](https://arxiv.org/html/2605.06665v1#bib.bib41)\] and effectively lose specialization: any one of them is roughly substitutable for any other, so randomly picking among them costs little ($-1.3$/$-1.5$ on our own vanilla models). UniPool removes this slack by exposing every expert to gradient signal from $L$ layers and forcing all layers to compete over a single global pool; experts that survive this competition specialize, and the per-layer router’s choice becomes load-bearing.
+The two routing-randomization results—the small drop on vanilla MoE in Section [3](https://arxiv.org/html/2605.06665v1#S3) and the much larger drop on UniPool below—are two sides of the same redundancy story rather than a contradiction. In a layer-private MoE, every layer trains its own expert bank from a thin per-block gradient signal, so deep-layer experts converge to similar transformations \[[20](https://arxiv.org/html/2605.06665v1#bib.bib40), [54](https://arxiv.org/html/2605.06665v1#bib.bib39), [1](https://arxiv.org/html/2605.06665v1#bib.bib41)\] and effectively lose specialization: any one of them is roughly substitutable for any other, so randomly picking among them costs little ($-1.3$/$-1.5$ on our own vanilla models). UniPool removes this slack by exposing every expert to gradient signal from $L$ layers and forcing all layers to compete over a single global pool; experts that survive this competition specialize, and the per-layer router’s choice becomes load-bearing.
 
 Concretely, Table [4](https://arxiv.org/html/2605.06665v1#S6.T4) repeats the routing-randomization intervention on our own 469M and 978M models, which are trained under matched data and optimizer settings. Vanilla MoE again loses only $1.3$/$1.5$ average accuracy points when one deep-half layer is randomized, matching the production-model pattern from Section [3](https://arxiv.org/html/2605.06665v1#S3). For UniPool, we use a cardinality-matched intervention that samples from each layer’s top-8 most-used shared experts; the drop rises to $4.1$ points at both scales. Under this matched protocol, the per-layer router in UniPool carries substantially more information about which reusable computation to invoke at each depth, providing structural evidence that the shared pool has converted depth-induced redundancy into specialization. Appendix Table [11](https://arxiv.org/html/2605.06665v1#A6.T11) also reports the standard full-pool random protocol, which samples uniformly from all shared experts and complements the cardinality-matched comparison with an unrestricted pool-wide intervention.
 
@@ -308,11 +308,11 @@ The sharing-scope and reduced-pool results suggest that UniPool’s gains are ti
 
 Figure [3](https://arxiv.org/html/2605.06665v1#S6.F3) illustrates why pool-level auxiliary loss is critical for the shared-pool architecture. Both configurations share the same global expert pool; they differ only in the auxiliary loss and router design. In each panel, the top heatmap shows per-layer expert selection frequency, while the bottom bar plot aggregates usage across all layers against the uniform reference line. With per-layer auxiliary loss and softmax routing (Figure [3](https://arxiv.org/html/2605.06665v1#S6.F3)a), aggregate traffic collapses onto a small subset of shared experts, showing that the layer-local balancing objective is misaligned with global parameter ownership. UniPool with pool-level auxiliary loss and NormRouter (Figure [3](https://arxiv.org/html/2605.06665v1#S6.F3)b) restores balanced global usage while preserving layer-specific routing patterns in the heatmap. Together with the component ablation in Table [5](https://arxiv.org/html/2605.06665v1#S6.T5), this analysis connects the stabilization components to the shared-pool design: the pool loss supplies the right utilization objective, while NormRouter provides the sparse, scale-stable scores used by each layer to access the shared pool.
 
-![Figure 3](https://arxiv.org/html/2605.06665v1/x4.png)
+![Figure 3](https://arxiv.org/html/2605.06665v1/moe-182m-baseline_sftmx_per_layer_aux.png)
 
 (a) Shared pool + softmax + per-layer aux loss
 
-![Figure 3](https://arxiv.org/html/2605.06665v1/x5.png)
+![Figure 3](https://arxiv.org/html/2605.06665v1/moe-182m-norm-pool-aux.png)
 
 (b) UniPool (shared pool + NormRouter + pool aux loss)
 
@@ -372,19 +372,19 @@ Figure [4](https://arxiv.org/html/2605.06665v1#A3.F4) complements the endpoint v
 
 Panel (d) reports the 182M sharing-scope ablation over training. The trajectory ordering mirrors the endpoint ablation results: global sharing ($G{=}1$) remains the lowest-loss configuration for most of training, vanilla MoE ($G{=}12$) is the highest-loss endpoint, and grouped sharing configurations ($G{=}2,4,6$) generally interpolate between them. This suggests that broader expert sharing improves the optimization trajectory itself, rather than merely selecting a better final checkpoint.
 
-![Figure 4](https://arxiv.org/html/2605.06665v1/x6.png)
+![Figure 4](acquisition/asset-evidence-2026-09-18/8b6212ca3f1c57224f.svg)
 
 (a) 182M
 
-![Figure 4](https://arxiv.org/html/2605.06665v1/x7.png)
+![Figure 4](acquisition/asset-evidence-2026-09-18/a318d41792ebcf8a7d.svg)
 
 (b) 469M
 
-![Figure 4](https://arxiv.org/html/2605.06665v1/x8.png)
+![Figure 4](acquisition/asset-evidence-2026-09-18/a01aae9b1f132f26a8.svg)
 
 (c) 650M
 
-![Figure 4](https://arxiv.org/html/2605.06665v1/x9.png)
+![Figure 4](acquisition/asset-evidence-2026-09-18/94951702122c246847.svg)
 
 (d) Sharing scope ablation (182M)
 
@@ -429,7 +429,7 @@ Table [8](https://arxiv.org/html/2605.06665v1#A4.T8) provides complete hyperpara
 | Precision                  | bf16              | bf16              | bf16              | bf16              | bf16              |
 | Init std                   | 0.01              | 0.01              | 0.01              | 0.01              | 0.01              |
 
-All models use RMSNorm \[[33](https://arxiv.org/html/2605.06665v1#bib.bib25)\], SwiGLU activation \[[27](https://arxiv.org/html/2605.06665v1#bib.bib24)\], rotary positional embeddings (RoPE) \[[29](https://arxiv.org/html/2605.06665v1#bib.bib23)\], grouped query attention with 4 KV heads, and untied input/output embeddings. Training uses Megatron-LM with sequence parallelism and distributed optimizer. Activation checkpointing with MoE layer recompute is enabled for the 469M, 650M, 830M, and 978M scales.
+All models use RMSNorm \[[58](https://arxiv.org/html/2605.06665v1#bib.bib25)\], SwiGLU activation \[[43](https://arxiv.org/html/2605.06665v1#bib.bib24)\], rotary positional embeddings (RoPE) \[[47](https://arxiv.org/html/2605.06665v1#bib.bib23)\], grouped query attention with 4 KV heads, and untied input/output embeddings. Training uses Megatron-LM with sequence parallelism and distributed optimizer. Activation checkpointing with MoE layer recompute is enabled for the 469M, 650M, 830M, and 978M scales.
 
 ## Appendix E Distinct-Expert Accounting
 
@@ -559,76 +559,138 @@ $c\leftarrow\text{mean}(\mathcal{S})$;
 
 return *$c$*
 
-## References (36 total, showing 36)
+\*
+
+## References (66 total, showing 66)
 
 - \[1\] S. Bai, H. Li, J. Zhang, Z. Hong, and S. Guo (2025) DiEP: adaptive mixture-of-experts compression through differentiable expert pruning. arXiv preprint arXiv:2509.16105.
 
 - \[2\] Y. Bisk, R. Zellers, J. Gao, Y. Choi, et al. (2020) PIQA: reasoning about physical intuition by question answering. In Proceedings of the AAAI Conference on Artificial Intelligence, Vol. 34, pp. 7432–7439.
 
-- \[3\] P. Clark, I. Cowhey, O. Etzioni, T. Khot, A. Sabharwal, C. Schoenick, and O. Tafjord (2018) Think you have solved question answering? try ARC, the AI2 reasoning challenge. arXiv preprint arXiv:1803.05457.
+- \[3\] A. Clark, D. d. l. Casas, A. Guy, A. Sherrington, M. Saber, J. Sherburn, J. Sherrington, M. Sherrington, et al. (2022) Unified scaling laws for routed language models. arXiv preprint arXiv:2202.01169.
 
-- \[4\] R. Csordás, K. Irie, J. Schmidhuber, C. Potts, and C. D. Manning (2024) MoEUT: mixture-of-experts universal transformers. In Advances in Neural Information Processing Systems,
+- \[4\] C. Clark, K. Lee, M. Chang, T. Kwiatkowski, M. Collins, and K. Toutanova (2019) BoolQ: exploring the surprising difficulty of natural yes/no questions. In Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics, pp. 2924–2936.
 
-- \[5\] D. Dai, C. Deng, C. Zhao, R.X. Xu, H. Gao, D. Chen, J. Li, W. Zeng, X. Yu, Y. Wu, et al. (2024) DeepSeekMoE: towards ultimate expert specialization in mixture-of-experts language models. arXiv preprint arXiv:2401.06066.
+- \[5\] P. Clark, I. Cowhey, O. Etzioni, T. Khot, A. Sabharwal, C. Schoenick, and O. Tafjord (2018) Think you have solved question answering? try ARC, the AI2 reasoning challenge. arXiv preprint arXiv:1803.05457.
 
-- \[6\] DeepSeek-AI (2024) DeepSeek-V2: a strong, economical, and efficient mixture-of-experts language model. arXiv preprint arXiv:2405.04434.
+- \[6\] R. Csordás, K. Irie, J. Schmidhuber, C. Potts, and C. D. Manning (2024) MoEUT: mixture-of-experts universal transformers. In Advances in Neural Information Processing Systems,
 
-- \[7\] DeepSeek-AI (2024) DeepSeek-V3 technical report. arXiv preprint arXiv:2412.19437.
+- \[7\] D. Dai, C. Deng, C. Zhao, R.X. Xu, H. Gao, D. Chen, J. Li, W. Zeng, X. Yu, Y. Wu, et al. (2024) DeepSeekMoE: towards ultimate expert specialization in mixture-of-experts language models. arXiv preprint arXiv:2401.06066.
 
-- \[8\] M. Dehghani, S. Gouws, O. Vinyals, J. Uszkoreit, and Ł. Kaiser (2019) Universal transformers. In International Conference on Learning Representations,
+- \[8\] DeepSeek-AI (2024) DeepSeek-V2: a strong, economical, and efficient mixture-of-experts language model. arXiv preprint arXiv:2405.04434.
 
-- \[9\] W. Fedus, B. Zoph, and N. Shazeer (2022) Switch transformers: scaling to trillion parameter models with simple and efficient sparsity. Journal of Machine Learning Research 23 (120), pp. 1–39.
+- \[9\] DeepSeek-AI (2024) DeepSeek-V3 technical report. arXiv preprint arXiv:2412.19437.
 
-- \[10\] L. Gao, S. Biderman, S. Black, L. Golding, T. Hoppe, C. Foster, J. Phang, H. He, A. Thite, N. Nabeshima, et al. (2020) The Pile: an 800GB dataset of diverse text for language modeling. arXiv preprint arXiv:2101.00027.
+- \[10\] M. Dehghani, S. Gouws, O. Vinyals, J. Uszkoreit, and Ł. Kaiser (2019) Universal transformers. In International Conference on Learning Representations,
 
-- \[11\] X. O. He (2024) Mixture of a million experts. arXiv preprint arXiv:2407.04153.
+- \[11\] W. Fedus, B. Zoph, and N. Shazeer (2022) Switch transformers: scaling to trillion parameter models with simple and efficient sparsity. Journal of Machine Learning Research 23 (120), pp. 1–39.
 
-- \[12\] R. Huang, F. Dong, X. Zhang, H. Cao, Z. Huang, A. Chen, J. Zhou, M. Chen, Y. Yang, M. Dong, et al. (2026) SD-moe: spectral decomposition for effective expert specialization. arXiv preprint arXiv:2602.12556.
+- \[12\] K. Fukushima (1980) Neocognitron: a self-organizing neural network model for a mechanism of pattern recognition unaffected by shift in position. Biological cybernetics 36 (4), pp. 193–202.
 
-- \[13\] R. A. Jacobs, M. I. Jordan, S. J. Nowlan, and G. E. Hinton (1991) Adaptive mixtures of local experts. Neural Computation 3 (1), pp. 79–87. [https://dx.doi.org/10.1162/neco.1991.3.1.79](https://dx.doi.org/10.1162/neco.1991.3.1.79)
+- \[13\] K. Fukushima (2007) Visual feature extraction by a multilayered network of analog threshold elements. IEEE Transactions on Systems Science and Cybernetics 5 (4), pp. 322–333.
 
-- \[14\] A. Q. Jiang, A. Sablayrolles, A. Roux, A. Mensch, B. Savary, C. Bamford, D. S. Chaplot, D. d. l. Casas, E. B. Hanna, F. Bressand, et al. (2024) Mixtral of experts. arXiv preprint arXiv:2401.04088.
+- \[14\] T. Gale, D. Narayanan, C. Young, and M. Zaharia (2023) MegaBlocks: efficient sparse training with mixture-of-experts. Proceedings of Machine Learning and Systems 5.
 
-- \[15\] J. Krajewski, J. Ludziejewski, K. Adamczewski, M. Piontkowski, P. Piotrowski, S. Antoniak, et al. (2024) Scaling laws for fine-grained mixture of experts. arXiv preprint arXiv:2402.07871.
+- \[15\] L. Gao, S. Biderman, S. Black, L. Golding, T. Hoppe, C. Foster, J. Phang, H. He, A. Thite, N. Nabeshima, et al. (2020) The Pile: an 800GB dataset of diverse text for language modeling. arXiv preprint arXiv:2101.00027.
 
-- \[16\] G. Lai, Q. Xie, H. Liu, Y. Yang, and E. Hovy (2017) RACE: large-scale reading comprehension dataset from examinations. In Proceedings of the 2017 Conference on Empirical Methods in Natural Language Processing, pp. 785–794.
+- \[16\] M. Geva, R. Schuster, J. Berant, and O. Levy (2020) Transformer feed-forward layers are key-value memories. arXiv preprint arXiv:2012.14913.
 
-- \[17\] Z. Lan, M. Chen, S. Goodman, K. Gimpel, P. Sharma, and R. Soricut (2020) ALBERT: a lite BERT for self-supervised learning of language representations. In International Conference on Learning Representations,
+- \[17\] X. O. He (2024) Mixture of a million experts. arXiv preprint arXiv:2407.04153.
 
-- \[18\] D. Lepikhin, H. Lee, Y. Xu, D. Chen, O. Firat, Y. Huang, M. Krikun, N. Shazeer, and Z. Chen (2021) GShard: scaling giant models with conditional computation and automatic sharding. arXiv preprint arXiv:2006.16668.
+- \[18\] D. Hendrycks and K. Gimpel (2016) Gaussian error linear units (gelus). arXiv preprint arXiv:1606.08415.
 
-- \[19\] M. Lewis, S. Bhosale, T. Dettmers, N. Goyal, and L. Zettlemoyer (2021) BASE layers: simplifying training of large, sparse models. In International Conference on Machine Learning,
+- \[19\] A. S. Householder (1941) A theory of steady-state activity in nerve-fiber networks: i. definitions and preliminary lemmas. The bulletin of mathematical biophysics 3 (2), pp. 63–69.
 
-- \[20\] I. Loshchilov and F. Hutter (2019) Decoupled weight decay regularization. arXiv preprint arXiv:1711.05101.
+- \[20\] R. Huang, F. Dong, X. Zhang, H. Cao, Z. Huang, A. Chen, J. Zhou, M. Chen, Y. Yang, M. Dong, et al. (2026) SD-moe: spectral decomposition for effective expert specialization. arXiv preprint arXiv:2602.12556.
 
-- \[21\] N. Muennighoff, L. S. Yang, D. Groeneveld, K. Lo, J. Morrison, P. Izsak, et al. (2024) OLMoE: open mixture-of-experts language models. arXiv preprint arXiv:2409.02060.
+- \[21\] C. Hwang, W. Cui, Y. Xiong, Z. Yang, Z. Liu, H. Hu, Z. Wang, R. Salas, J. Jose, P. Ram, et al. (2023) Tutel: adaptive mixture-of-experts at scale. Proceedings of Machine Learning and Systems 5.
 
-- \[22\] V. Nair and G. E. Hinton (2010) Rectified linear units improve restricted boltzmann machines. In Proceedings of the 27th International Conference on Machine Learning, pp. 807–814.
+- \[22\] R. A. Jacobs, M. I. Jordan, S. J. Nowlan, and G. E. Hinton (1991) Adaptive mixtures of local experts. Neural Computation 3 (1), pp. 79–87. [https://dx.doi.org/10.1162/neco.1991.3.1.79](https://dx.doi.org/10.1162/neco.1991.3.1.79)
 
-- \[23\] D. Paperno, G. Kruszewski, A. Dufter, Q. Pham, R. Bernardi, and M. Baroni (2016) The LAMBADA dataset: word prediction requiring a broad discourse context. In Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics, pp. 1525–1534.
+- \[23\] A. Q. Jiang, A. Sablayrolles, A. Roux, A. Mensch, B. Savary, C. Bamford, D. S. Chaplot, D. d. l. Casas, E. B. Hanna, F. Bressand, et al. (2024) Mixtral of experts. arXiv preprint arXiv:2401.04088.
 
-- \[24\] S. Roller, S. Sukhbaatar, A. Szlam, and J. Weston (2021) Hash layers for large sparse models. Advances in Neural Information Processing Systems 34.
+- \[24\] J. Kaplan, S. McCandlish, T. Henighan, T. B. Brown, B. Chess, R. Child, S. Gray, A. Radford, J. Wu, and D. Amodei (2020) Scaling laws for neural language models. arXiv preprint arXiv:2001.08361.
 
-- \[25\] K. Sakaguchi, R. L. Bras, C. Bhagavatula, and Y. Choi (2021) Winogrande: an adversarial winograd schema challenge at scale. Communications of the ACM 64 (9), pp. 99–106.
+- \[25\] J. Krajewski, J. Ludziejewski, K. Adamczewski, M. Piontkowski, P. Piotrowski, S. Antoniak, et al. (2024) Scaling laws for fine-grained mixture of experts. arXiv preprint arXiv:2402.07871.
 
-- \[26\] N. Shazeer, A. Mirhoseini, K. Maziarz, A. Davis, Q. Le, G. Hinton, and J. Dean (2017) Outrageously large neural networks: the sparsely-gated mixture-of-experts layer. arXiv preprint arXiv:1701.06538.
+- \[26\] G. Lai, Q. Xie, H. Liu, Y. Yang, and E. Hovy (2017) RACE: large-scale reading comprehension dataset from examinations. In Proceedings of the 2017 Conference on Empirical Methods in Natural Language Processing, pp. 785–794.
 
-- \[27\] N. Shazeer (2020) GLU variants improve transformer. arXiv preprint arXiv:2002.05202.
+- \[27\] Z. Lan, M. Chen, S. Goodman, K. Gimpel, P. Sharma, and R. Soricut (2020) ALBERT: a lite BERT for self-supervised learning of language representations. In International Conference on Learning Representations,
 
-- \[28\] M. Shoeybi, M. Patwary, R. Puri, P. LeGresley, J. Casper, and B. Catanzaro (2020) Megatron-LM: training multi-billion parameter language models using model parallelism. arXiv preprint arXiv:1909.08053.
+- \[28\] D. Lepikhin, H. Lee, Y. Xu, D. Chen, O. Firat, Y. Huang, M. Krikun, N. Shazeer, and Z. Chen (2021) GShard: scaling giant models with conditional computation and automatic sharding. arXiv preprint arXiv:2006.16668.
 
-- \[29\] J. Su, M. Ahmed, Y. Lu, S. Pan, W. Bo, and Y. Liu (2024) RoFormer: enhanced transformer with rotary position embedding. Neurocomputing 568, pp. 127063.
+- \[29\] M. Lewis, S. Bhosale, T. Dettmers, N. Goyal, and L. Zettlemoyer (2021) BASE layers: simplifying training of large, sparse models. In International Conference on Machine Learning,
 
-- \[30\] H. Touvron, T. Lavril, G. Izacard, X. Martinet, M. Lachaux, T. Lacroix, B. Rozière, N. Goyal, E. Hambro, F. Azhar, et al. (2023) LLaMA: open and efficient foundation language models. arXiv preprint arXiv:2302.13971.
+- \[30\] Z. Liu, T. Dettmers, X. Lin, V. Stoyanov, and X. Li (2023) Towards a unified view of sparse feed-forward network in pretraining large language model. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing, H. Bouamor, J. Pino, and K. Bali (Eds.), Singapore, pp. 15038–15061. [https://aclanthology.org/2023.emnlp-main.930/](https://aclanthology.org/2023.emnlp-main.930/) [https://dx.doi.org/10.18653/v1/2023.emnlp-main.930](https://dx.doi.org/10.18653/v1/2023.emnlp-main.930)
 
-- \[31\] J. Wu, J. Cheng, F. Lv, O. Dan, and L. Yuan (2026) SERE: similarity-based expert re-routing for efficient batch decoding in moe models. arXiv preprint arXiv:2602.07616.
+- \[31\] I. Loshchilov and F. Hutter (2019) Decoupled weight decay regularization. arXiv preprint arXiv:1711.05101.
 
-- \[32\] R. Zellers, A. Holtzman, Y. Bisk, A. Farhadi, and Y. Choi (2019) HellaSwag: can a machine really finish your sentence?. In Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics, pp. 4791–4800.
+- \[32\] N. Muennighoff, L. S. Yang, D. Groeneveld, K. Lo, J. Morrison, P. Izsak, et al. (2024) OLMoE: open mixture-of-experts language models. arXiv preprint arXiv:2409.02060.
 
-- \[33\] B. Zhang and R. Sennrich (2019) Root mean square layer normalization. Advances in Neural Information Processing Systems 32.
+- \[33\] E. A. Nadaraya (1964) On estimating regression. Theory of Probability & Its Applications 9 (1), pp. 141–142.
 
-- \[34\] C. Zheng, J. Sun, Y. Gao, E. Xie, Y. Wang, P. Wang, T. Xu, M. Chang, L. Ren, J. Li, et al. (2025) Understanding the mixture-of-experts with nadaraya-watson kernel. arXiv preprint arXiv:2509.25913.
+- \[34\] V. Nair and G. E. Hinton (2010) Rectified linear units improve restricted boltzmann machines. In Proceedings of the 27th International Conference on Machine Learning, pp. 807–814.
 
-- \[35\] Y. Zhou, T. Lei, H. Liu, N. Du, Y. Huang, V. Zhao, A. Dai, Z. Chen, Q. Le, and J. Laudon (2022) Mixture-of-experts with expert choice routing. Advances in Neural Information Processing Systems 35.
+- \[35\] H. Nguyen, N. Ho, and A. Rinaldo (2024) On least square estimation in softmax gating mixture of experts. arXiv preprint arXiv:2402.02952.
 
-- \[36\] B. Zoph, I. Bello, S. Kumar, N. Du, Y. Huang, J. Dean, N. Shazeer, and W. Fedus (2022) ST-MoE: designing stable and transferable sparse expert models. arXiv preprint arXiv:2202.08906.
+- \[36\] D. Paperno, G. Kruszewski, A. Dufter, Q. Pham, R. Bernardi, and M. Baroni (2016) The LAMBADA dataset: word prediction requiring a broad discourse context. In Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics, pp. 1525–1534.
+
+- \[37\] A. Radford, J. Wu, R. Child, D. Luan, D. Amodei, I. Sutskever, et al. (2019) Language models are unsupervised multitask learners. OpenAI blog 1 (8), pp. 9.
+
+- \[38\] J. W. Rae, S. Borgeaud, T. Cai, K. Millican, J. Hoffmann, F. Song, J. Aslanides, S. Henderson, R. Ring, S. Young, et al. (2021) Scaling language models: methods, analysis & insights from training gopher. arXiv preprint arXiv:2112.11446.
+
+- \[39\] S. Rajbhandari, C. Li, Z. Yao, M. Zhang, R. Y. Aminabadi, A. A. Awan, J. Rasley, and Y. He (2022) DeepSpeed-MoE: advancing mixture-of-experts inference and training to power next-generation AI scale. arXiv preprint arXiv:2201.05596.
+
+- \[40\] S. Roller, S. Sukhbaatar, A. Szlam, and J. Weston (2021) Hash layers for large sparse models. Advances in Neural Information Processing Systems 34.
+
+- \[41\] K. Sakaguchi, R. L. Bras, C. Bhagavatula, and Y. Choi (2021) Winogrande: an adversarial winograd schema challenge at scale. Communications of the ACM 64 (9), pp. 99–106.
+
+- \[42\] N. Shazeer, A. Mirhoseini, K. Maziarz, A. Davis, Q. Le, G. Hinton, and J. Dean (2017) Outrageously large neural networks: the sparsely-gated mixture-of-experts layer. arXiv preprint arXiv:1701.06538.
+
+- \[43\] N. Shazeer (2020) GLU variants improve transformer. arXiv preprint arXiv:2002.05202.
+
+- \[44\] M. Shoeybi, M. Patwary, R. Puri, P. LeGresley, J. Casper, and B. Catanzaro (2019) Megatron-lm: training multi-billion parameter language models using model parallelism. arXiv preprint arXiv:1909.08053.
+
+- \[45\] M. Shoeybi, M. Patwary, R. Puri, P. LeGresley, J. Casper, and B. Catanzaro (2020) Megatron-LM: training multi-billion parameter language models using model parallelism. arXiv preprint arXiv:1909.08053.
+
+- \[46\] L. Soldaini, R. Kinney, A. Bhagia, D. Schwenk, D. Atkinson, R. Authur, B. Bogin, K. Chandu, J. Dumas, Y. Elazar, V. Hofmann, A. Jha, S. Kumar, L. Lucy, X. Lyu, N. Lambert, I. Magnusson, J. Morrison, N. Muennighoff, A. Naik, C. Nam, M. Peters, A. Ravichander, K. Richardson, Z. Shen, E. Strubell, N. Subramani, O. Tafjord, E. Walsh, L. Zettlemoyer, N. Smith, H. Hajishirzi, I. Beltagy, D. Groeneveld, J. Dodge, and K. Lo (2024) Dolma: an open corpus of three trillion tokens for language model pretraining research. In Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), L. Ku, A. Martins, and V. Srikumar (Eds.), Bangkok, Thailand, pp. 15725–15788. [https://aclanthology.org/2024.acl-long.840/](https://aclanthology.org/2024.acl-long.840/) [https://dx.doi.org/10.18653/v1/2024.acl-long.840](https://dx.doi.org/10.18653/v1/2024.acl-long.840)
+
+- \[47\] J. Su, M. Ahmed, Y. Lu, S. Pan, W. Bo, and Y. Liu (2024) RoFormer: enhanced transformer with rotary position embedding. Neurocomputing 568, pp. 127063.
+
+- \[48\] K. Team, Y. Bai, Y. Bao, G. Chen, J. Chen, N. Chen, R. Chen, Y. Chen, Y. Chen, Y. Chen, et al. (2025) Kimi k2: open agentic intelligence. arXiv preprint arXiv:2507.20534.
+
+- \[49\] H. Touvron, T. Lavril, G. Izacard, X. Martinet, M. Lachaux, T. Lacroix, B. Rozière, N. Goyal, E. Hambro, F. Azhar, et al. (2023) LLaMA: open and efficient foundation language models. arXiv preprint arXiv:2302.13971.
+
+- \[50\] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, Ł. Kaiser, and I. Polosukhin (2017) Attention is all you need. Advances in Neural Information Processing Systems 30.
+
+- \[51\] L. Wang, H. Gao, C. Zhao, X. Sun, and D. Dai (2024) Auxiliary-loss-free load balancing strategy for mixture-of-experts. arXiv preprint arXiv:2408.15664.
+
+- \[52\] G. S. Watson (1964) Smooth regression analysis. Sankhyā: The Indian Journal of Statistics, Series A, pp. 359–372.
+
+- \[53\] J. Welbl, N. F. Liu, and M. Gardner (2017) Crowdsourcing multiple choice science questions. In Proceedings of the 3rd Workshop on Noisy User-generated Text, L. Derczynski, W. Xu, A. Ritter, and T. Baldwin (Eds.), Copenhagen, Denmark, pp. 94–106. [https://aclanthology.org/W17-4413/](https://aclanthology.org/W17-4413/) [https://dx.doi.org/10.18653/v1/W17-4413](https://dx.doi.org/10.18653/v1/W17-4413)
+
+- \[54\] J. Wu, J. Cheng, F. Lv, O. Dan, and L. Yuan (2026) SERE: similarity-based expert re-routing for efficient batch decoding in moe models. arXiv preprint arXiv:2602.07616.
+
+- \[55\] M. Xia, T. Gao, Z. Zeng, and D. Chen (2024) Sheared LLaMA: accelerating language model pre-training via structured pruning. In The Twelfth International Conference on Learning Representations, [https://openreview.net/forum?id=09iOdaeOzp](https://openreview.net/forum?id=09iOdaeOzp)
+
+- \[56\] F. Xue, Z. Zheng, Y. Fu, J. Ni, Z. Zheng, W. Zhou, and Y. You (2024) OpenMoE: an early effort on open mixture-of-experts language models. arXiv preprint arXiv:2402.01739.
+
+- \[57\] R. Zellers, A. Holtzman, Y. Bisk, A. Farhadi, and Y. Choi (2019) HellaSwag: can a machine really finish your sentence?. In Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics, pp. 4791–4800.
+
+- \[58\] B. Zhang and R. Sennrich (2019) Root mean square layer normalization. Advances in Neural Information Processing Systems 32.
+
+- \[59\] P. Zhang, G. Zeng, T. Wang, and W. Lu (2024) Tinyllama: an open-source small language model. arXiv preprint arXiv:2401.02385.
+
+- \[60\] S. Zhang, S. Roller, N. Goyal, M. Artetxe, M. Chen, S. Chen, C. Dewan, M. Diab, X. Li, X. V. Lin, et al. (2022) Opt: open pre-trained transformer language models. arXiv preprint arXiv:2205.01068.
+
+- \[61\] Z. Zhao, E. Wallace, S. Feng, D. Klein, and S. Singh (2021) Calibrate before use: improving few-shot performance of language models. In International conference on machine learning, pp. 12697–12706.
+
+- \[62\] C. Zheng, J. Sun, Y. Gao, E. Xie, Y. Wang, P. Wang, T. Xu, M. Chang, L. Ren, J. Li, et al. (2025) Understanding the mixture-of-experts with nadaraya-watson kernel. arXiv preprint arXiv:2509.25913.
+
+- \[63\] S. Zhong, M. Xu, T. Ao, and G. Shi (2025) Understanding transformer from the perspective of associative memory. arXiv preprint arXiv:2505.19488.
+
+- \[64\] Y. Zhou, T. Lei, H. Liu, N. Du, Y. Huang, V. Zhao, A. Dai, Z. Chen, Q. Le, and J. Laudon (2022) Mixture-of-experts with expert choice routing. Advances in Neural Information Processing Systems 35.
+
+- \[65\] T. Zhu, X. Qu, D. Dong, J. Ruan, J. Tong, C. He, and Y. Cheng (2024) LLaMA-MoE: building mixture-of-experts from LLaMA with continual pre-training. In Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing, Y. Al-Onaizan, M. Bansal, and Y. Chen (Eds.), Miami, Florida, USA, pp. 15913–15923. [https://aclanthology.org/2024.emnlp-main.890/](https://aclanthology.org/2024.emnlp-main.890/) [https://dx.doi.org/10.18653/v1/2024.emnlp-main.890](https://dx.doi.org/10.18653/v1/2024.emnlp-main.890)
+
+- \[66\] B. Zoph, I. Bello, S. Kumar, N. Du, Y. Huang, J. Dean, N. Shazeer, and W. Fedus (2022) ST-MoE: designing stable and transferable sparse expert models. arXiv preprint arXiv:2202.08906.

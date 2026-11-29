@@ -203,7 +203,7 @@ HRRR model data are accessed each day from [ftp://ftp.ncep.noaa.gov/pub/data/ncc
 
 - Bechis, H., P. Salio, and J. J. Ruiz, 2020: Drylines in Argentina: Synoptic climatology and processes leading to their genesis. <em>Mon. Wea. Rev.</em>, **148**, 111–129, https://doi.org/10.1175/MWR-D-19-0050.1.
 
-- Bolton, D., 1980: The computation of equivalent potential temperature. <em>Mon. Wea. Rev.</em>, **108**, 1046–1053, https://doi.org/10.1175/1520-0493(1980)108<1046:TCOEPT&gt;2.0.CO;2.
+- Bolton, D., 1980: The computation of equivalent potential temperature. <em>Mon. Wea. Rev.</em>, **108**, 1046–1053, https://doi.org/10.1175/1520-0493(1980)108<1046:TCOEPT&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1980)108<1046:tcoept>2.0.co;2
 
 - Boukabara, S.-A., and Coauthors, 2011: MiRS: An all-weather 1DVAR satellite data assimilation and retrieval system. <em>IEEE Trans. Geosci. Remote Sens.</em>, **49**, 3249–3272, https://doi.org/10.1109/TGRS.2011.2158438.
 
@@ -227,7 +227,7 @@ HRRR model data are accessed each day from [ftp://ftp.ncep.noaa.gov/pub/data/ncc
 
 - Goodman, S. J., T. J. Schmit, J. Daniels, and R. J. Redmon, 2019: *The GOES-R Series: A New Generation of Geostationary Environmental Satellites*. Elsevier, 306 pp.
 
-- Grasso, L. D., 2000: A numerical simulation of dryline sensitivity to soil moisture. <em>Mon. Wea. Rev.</em>, **128**, 2816–2834, https://doi.org/10.1175/1520-0493(2000)128<2816:ANSODS&gt;2.0.CO;2.
+- Grasso, L. D., 2000: A numerical simulation of dryline sensitivity to soil moisture. <em>Mon. Wea. Rev.</em>, **128**, 2816–2834, https://doi.org/10.1175/1520-0493(2000)128<2816:ANSODS&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(2000)128<2816:ansods>2.0.co;2
 
 - Haynes, K., J. Stock, J. Dostalek, C. Anderson, and I. Ebert-Uphoff, 2024: Exploring the use of machine learning to improve vertical profiles of temperature and moisture. <em>Artif. Intell. Earth Syst.</em>, **3**, e220090, https://doi.org/10.1175/AIES-D-22-0090.1.
 
@@ -263,7 +263,7 @@ HRRR model data are accessed each day from [ftp://ftp.ncep.noaa.gov/pub/data/ncc
 
 - Oktay, O., and Coauthors, 2018: Attention U-Net: Learning where to look for the pancreas. arXiv, 1804.03999v3, https://doi.org/10.48550/arXiv.1804.03999.
 
-- Owen, J., 1966: A study of thunderstorm formation along dry lines. <em>J. Appl. Meteor.</em>, **5**, 58–63, https://doi.org/10.1175/1520-0450(1966)005<0058:ASOTFA&gt;2.0.CO;2.
+- Owen, J., 1966: A study of thunderstorm formation along dry lines. <em>J. Appl. Meteor.</em>, **5**, 58–63, https://doi.org/10.1175/1520-0450(1966)005<0058:ASOTFA&gt;2.0.CO;2. https://doi.org/10.1175/1520-0450(1966)005<0058:asotfa>2.0.co;2
 
 - Ravuri, S., and Coauthors, 2021: Skilful precipitation nowcasting using deep generative models of radar. <em>Nature</em>, **597**, 672–677, https://doi.org/10.1038/s41586-021-03854-z.
 
@@ -283,4 +283,4 @@ HRRR model data are accessed each day from [ftp://ftp.ncep.noaa.gov/pub/data/ncc
 
 - Zhou, Z., M. M. Rahman Siddiquee, N. Tajbakhsh, and J. Liang, 2018: UNet++: A nested U-net architecture for medical image segmentation. *Deep Learning in Medical Image Analysis and Multimodal Learning for Clinical Decision Support*, D. Stoyanov et al., Eds., Lecture Notes in Computer Science, Vol. 11045, Springer, 3–11.
 
-- Ziegler, C. L., T. J. Lee, and R. A. Pielke Sr., 1997: Convective initiation at the dryline: A modeling study. <em>Mon. Wea. Rev.</em>, **125**, 1001–1026, https://doi.org/10.1175/1520-0493(1997)125<1001:CIATDA&gt;2.0.CO;2.
+- Ziegler, C. L., T. J. Lee, and R. A. Pielke Sr., 1997: Convective initiation at the dryline: A modeling study. <em>Mon. Wea. Rev.</em>, **125**, 1001–1026, https://doi.org/10.1175/1520-0493(1997)125<1001:CIATDA&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1997)125<1001:ciatda>2.0.co;2

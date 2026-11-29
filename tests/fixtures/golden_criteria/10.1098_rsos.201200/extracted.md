@@ -125,17 +125,17 @@ The authors are grateful to Antonia Ford and George Turner for their help in col
 
 ## References (49 total, showing 49)
 
-1. Wright PA. 1995 Nitrogen excretion: three end products, many physiological roles. J. Exp. Biol., 198, 273-281.
+1. Wright PA. 1995 Nitrogen excretion: three end products, many physiological roles. J. Exp. Biol., 198, 273-281. https://doi.org/10.1242/jeb.198.2.273
 
 2. Zimmer AM, Wright PA, Wood CM. 2017 Ammonia and urea handling by early life stages of fishes. J. Exp. Biol., 220, 3843-3855. (doi:10.1242/jeb.140210)
 
 3. Barimo JF, Steele SL, Wright PA, Walsh PJ. 2004 Dogmas and controversies in the handling of nitrogenous wastes: ureotely and ammonia tolerance in early life stages of the gulf toadfish, *Opsanus beta*. J. Exp. Biol., 207, 2011-2020. (doi:10.1242/jeb.00956)
 
-4. Terjesen BF, Chadwick TD, Verreth JA, Rønnestad I, Wright PA. 2001 Pathways for urea production during early life of an air-breathing teleost, the African catfish *Clarias gariepinus* Burchell. J. Exp. Biol., 204, 2155-2165.
+4. Terjesen BF, Chadwick TD, Verreth JA, Rønnestad I, Wright PA. 2001 Pathways for urea production during early life of an air-breathing teleost, the African catfish *Clarias gariepinus* Burchell. J. Exp. Biol., 204, 2155-2165. https://doi.org/10.1242/jeb.204.12.2155
 
 5. Handy R, Poxton M. 1993 Nitrogen pollution in mariculture: toxicity and excretion of nitrogenous compounds by marine fish. Rev. Fish Biol. Fish., 3, 205-241. (doi:10.1007/BF00043929)
 
-6. Wright PA, Wood C. 1985 An analysis of branchial ammonia excretion in the freshwater rainbow trout: effects of environmental pH change and sodium uptake blockade. J. Exp. Biol., 114, 329-353.
+6. Wright PA, Wood C. 1985 An analysis of branchial ammonia excretion in the freshwater rainbow trout: effects of environmental pH change and sodium uptake blockade. J. Exp. Biol., 114, 329-353. https://doi.org/10.1242/jeb.114.1.329
 
 7. Ford AGP, et al. 2019 Molecular phylogeny of Oreochromis (Cichlidae: Oreochromini) reveals mito-nuclear discordance and multiple colonisation of adverse aquatic environments. Mol. Phylogenet. Evol., 136, 215-226. (doi:10.1016/j.ympev.2019.04.008)
 
@@ -151,7 +151,7 @@ The authors are grateful to Antonia Ford and George Turner for their help in col
 
 13. Walsh P, Danulat E, Mommsen T. 1990 Variation in urea excretion in the gulf toadfish *Opsanus beta*. Mar. Biol., 106, 323-328. (doi:10.1007/BF01344308)
 
-14. Wright PA, Iwama GK, Wood CM. 1993 Ammonia and urea excretion in Lahontan cutthroat trout (*Oncorhynchus clarki* henshawi) adapted to the highly alkaline Pyramid Lake (pH 9.4). J. Exp. Biol., 175, 153-172.
+14. Wright PA, Iwama GK, Wood CM. 1993 Ammonia and urea excretion in Lahontan cutthroat trout (*Oncorhynchus clarki* henshawi) adapted to the highly alkaline Pyramid Lake (pH 9.4). J. Exp. Biol., 175, 153-172. https://doi.org/10.1242/jeb.175.1.153
 
 15. Wood CM, Wilson P, Bergman HL, Bergman AN, Laurent P, Otiang'a-Owiti G, Walsh PJ. 2002 Obligatory urea production and the cost of living in the Magadi tilapia revealed by acclimation to reduced salinity and alkalinity. Physiol. Biochem. Zool., 75, 111-122. (doi:10.1086/340626)
 
@@ -167,7 +167,7 @@ The authors are grateful to Antonia Ford and George Turner for their help in col
 
 21. Saeed-Kothe A, Powers-Lee SG. 2002 Specificity determining residues in ammonia- and glutamine-dependent carbamoyl phosphate synthetases. J. Biol. Chem., 277, 7231-7238. (doi:10.1074/jbc.M110926200)
 
-22. Ip AY, Chew SF. 2010 Ammonia production, excretion, toxicity, and defense in fish: a review. Front. Physiol., 1, 134.
+22. Ip AY, Chew SF. 2010 Ammonia production, excretion, toxicity, and defense in fish: a review. Front. Physiol., 1, 134. https://doi.org/10.3389/fphys.2010.00134
 
 23. Mommsen TP, Walsh PJ. 1989 Evolution of urea synthesis in vertebrates: the piscine connection. Science, 243, 72-75. (doi:10.1126/science.2563172)
 
@@ -199,7 +199,7 @@ The authors are grateful to Antonia Ford and George Turner for their help in col
 
 37. LeMoine CM, Walsh PJ. 2013 Ontogeny of ornithine-urea cycle gene expression in zebrafish (*Danio rerio*). *Am. J. Physiol. Regul*. Integr. Comp. Physiol., 304, R991-R1000. (doi:10.1152/ajpregu.00411.2012)
 
-38. Steele SL, Chadwick TD, Wright PA. 2001 Ammonia detoxification and localization of urea cycle enzyme activity in embryos of the rainbow trout (*Oncorhynchus mykiss*) in relation to early tolerance to high environmental ammonia levels. J. Exp. Biol., 204, 2145-2154.
+38. Steele SL, Chadwick TD, Wright PA. 2001 Ammonia detoxification and localization of urea cycle enzyme activity in embryos of the rainbow trout (*Oncorhynchus mykiss*) in relation to early tolerance to high environmental ammonia levels. J. Exp. Biol., 204, 2145-2154. https://doi.org/10.1242/jeb.204.12.2145
 
 39. Fong AP, Yao Z, Zhong JW, Cao Y, Ruzzo WL, Gentleman RC, Tapscott SJ. 2012 Genetic and epigenetic determinants of neurogenesis and myogenesis. Dev. Cell, 22, 721-735. (doi:10.1016/j.devcel.2012.01.015)
 
@@ -215,7 +215,7 @@ The authors are grateful to Antonia Ford and George Turner for their help in col
 
 45. Fagernes CE, Stensløkken K-O, Røhr ÅK, Berenbrink M, Ellefsen S, Nilsson GE. 2017 Extreme anoxia tolerance in crucian carp and goldfish through neofunctionalization of duplicated genes creating a new ethanol-producing pyruvate decarboxylase pathway. Sci. Rep., 7, 7884. (doi:10.1038/s41598-017-07385-4)
 
-46. Johnston IA, Bernard LM. 1983 Utilization of the ethanol pathway in carp following exposure to anoxia. J. Exp. Biol., 104, 73-78.
+46. Johnston IA, Bernard LM. 1983 Utilization of the ethanol pathway in carp following exposure to anoxia. J. Exp. Biol., 104, 73-78. https://doi.org/10.1242/jeb.104.1.73
 
 47. Dhillon RS, Mandic M, Yao L, Cao Z-D, Fu S-J, Brauner CJ, Wang YS, Richards JG. 2018 Ethanol metabolism varies with hypoxia tolerance in ten cyprinid species. J. Comp. Physiol. B, 188, 283-293. (doi:10.1007/s00360-017-1131-4)
 

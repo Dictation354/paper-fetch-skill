@@ -623,6 +623,32 @@
       },
       "official_cli_record": "tests/fixtures/golden_criteria/10.1175_jpo-d-24-0098.1/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes."
+    },
+    {
+      "doi": "10.1175/jpo-d-24-0098.1",
+      "provider": "ams",
+      "final_url": "https://journals.ametsoc.org/downloadpdf/view/journals/phoc/55/6/JPO-D-24-0098.1.pdf",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "application/pdf"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:05:53.960691+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.pdf",
+      "size": 19795990,
+      "sha256": "bb972d840b62823b7215e62f3057876f851c06ba8bee74861a4a1accc5cbb52b",
+      "route": "browser_pdf",
+      "pdf_validation": {
+        "pdf_pages": 20,
+        "identity": {
+          "status": "match",
+          "method": "doi",
+          "confidence": "high",
+          "expected_doi": "10.1175/jpo-d-24-0098.1",
+          "observed_doi": "10.1175/jpo-d-24-0098.1"
+        }
+      },
+      "source_url": "https://journals.ametsoc.org/downloadpdf/view/journals/phoc/55/6/JPO-D-24-0098.1.pdf"
     }
   ],
   "readable_derivatives": [

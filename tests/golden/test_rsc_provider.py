@@ -28,6 +28,7 @@ from paper_fetch.providers.rsc import RscClient
 from paper_fetch.runtime import RuntimeContext
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
+from tests.support.acquired_publisher_inputs import capture_url_identity
 from tests.support.canonical_content import source_soup
 from tests.support.replay import build_article_from_fixture, persisted_fixture_markdown
 from tests.support.scientific_content import scientific_text_key
@@ -140,16 +141,24 @@ def test_rsc_reviewed_markdown_and_captured_images_follow_article_dom(doi, tmp_p
         for img in body.select("img.content-image[data-src]")
         if not img.find_parent(class_=["fig-modal", "table-modal"])
     ]
-    records = json.loads(
-        golden_criteria_asset(doi, "acquisition/provenance.json").read_text()
-    )["records"]
+    records = [
+        record
+        for record in json.loads(
+            golden_criteria_asset(doi, "acquisition/provenance.json").read_text()
+        )["records"]
+        if "source_image_url" in record
+    ]
+
+    def identity(url):
+        return capture_url_identity(url, provider="rsc")
+
     original_by_file = {record["body_file"]: record for record in records}
     resolved_paths = [img["src"] for img in output.select("img")]
     assert len(resolved_paths) == len(set(resolved_paths)) == len(records)
     assert set(resolved_paths) == set(original_by_file)
     for src, dest in zip(source_images, resolved_paths, strict=True):
         record = original_by_file[dest]
-        assert src["data-src"] == record["source_image_url"]
+        assert identity(src["data-src"]) == identity(record["source_image_url"])
         assert record["article_url"] == fixture.source_url
         data = (snapshot.parent / dest).read_bytes()
         assert len(data) == record["size"]
@@ -162,8 +171,8 @@ def test_rsc_reviewed_markdown_and_captured_images_follow_article_dom(doi, tmp_p
         for expected, actual in zip(
             original.select("th, td"), rendered.select("th, td"), strict=True
         ):
-            assert [img["data-src"] for img in expected.select("img")] == [
-                original_by_file[img["src"]]["source_image_url"]
+            assert [identity(img["data-src"]) for img in expected.select("img")] == [
+                identity(original_by_file[img["src"]]["source_image_url"])
                 for img in actual.select("img")
             ]
 
@@ -177,9 +186,12 @@ def test_rsc_reviewed_markdown_and_captured_images_follow_article_dom(doi, tmp_p
             profile={"client": client, "context": context, "asset_profile": "all"},
             deps=client.deps,
         )
-    by_preview = {asset["preview_url"]: asset["kind"] for asset in plan.body_assets}
+    by_preview = {
+        identity(asset["preview_url"]): asset["kind"] for asset in plan.body_assets
+    }
     assert by_preview == {
-        record["source_image_url"]: record["capture_kind"] for record in records
+        identity(record["source_image_url"]): record["capture_kind"]
+        for record in records
     }
     entries = [
         (urljoin(fixture.source_url, a["href"]), a.get_text(" ", strip=True))
@@ -191,6 +203,25 @@ def test_rsc_reviewed_markdown_and_captured_images_follow_article_dom(doi, tmp_p
     assert client.pdf_candidates_from_html(
         fixture.raw_path.read_text(), fixture.source_url, doi=doi
     ) == [pdf_url]
+    assert [a["source_href"] for a in plan.supplementary_assets] == [
+        link["href"] for link in page.select(".widget-ArticleDataSupplements a[href]")
+    ]
+    callouts = {
+        "10.1039/d5gc03562g": [("Fig. 1a", "fig1")],
+        "10.1039/c4sc02365j": [("Table 1", "tab1"), ("†", "fn1")],
+    }
+    for label, target in callouts.get(doi, []):
+        assert page.find(id=target)
+        assert any(
+            a.get_text(strip=True) == label
+            for a in body.select(f'a[data-open="{target}"]')
+        )
+        assert any(
+            a.get_text(strip=True) == label
+            for a in output.find_all(
+                "a", href=urljoin(fixture.source_url, "#" + target)
+            )
+        )
     assert pdf_url not in {url for url, _heading in entries}
     assert [(a["url"], a["heading"]) for a in plan.supplementary_assets] == entries
     article_id = urlsplit(fixture.source_url).path.split("/")[6]

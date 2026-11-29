@@ -451,6 +451,22 @@
       "runtime_failure_code": "publisher_access_denied",
       "access_conditions": "Already delivered publisher DOM; no auth, challenge bypass, response rewriting or changed access classification; actual HTTP status retained",
       "original_body_file": "acquisition/provenance-continued-2026-09-17/000-browser_rendered_dom.html"
+    },
+    {
+      "doi": "10.1073/pnas.2406303121",
+      "provider": "pnas",
+      "final_url": "https://www.pnas.org/doi/full/10.1073/pnas.2406303121",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:53:34.019481+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 319153,
+      "sha256": "6f3d4206b7e031d2fc53849efb368e53361fd83ff1f0a17e5bf99bdbee58120b",
+      "route": "browser_html",
+      "source_url": "https://www.pnas.org/doi/full/10.1073/pnas.2406303121"
     }
   ],
   "scope": "Mixed capture kinds: raw HTTP responses, browser DOM observations and normal CLI artifacts. Each record declares its evidence boundary; missing HTTP metadata is not reconstructed."

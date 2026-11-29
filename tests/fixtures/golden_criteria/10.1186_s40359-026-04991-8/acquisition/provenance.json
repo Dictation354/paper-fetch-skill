@@ -118,6 +118,22 @@
       },
       "official_cli_record": "tests/fixtures/golden_criteria/10.1186_s40359-026-04991-8/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes."
+    },
+    {
+      "doi": "10.1186/s40359-026-04991-8",
+      "provider": "springer",
+      "final_url": "https://link.springer.com/article/10.1186/s40359-026-04991-8",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:04:21.248569+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 382890,
+      "sha256": "3515d21816d4f232dab1c8551536ea22d34239270f52f52c619578e22f59c887",
+      "route": "direct_html",
+      "source_url": "https://link.springer.com/article/10.1186/s40359-026-04991-8"
     }
   ],
   "readable_derivatives": [

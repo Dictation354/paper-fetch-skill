@@ -6,7 +6,7 @@ source: "aip_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8847
+token_estimate: 8846
 ---
 
 # On-chip on-demand delivery of K<sup>+</sup> for *in vitro* bioelectronics
@@ -31,7 +31,7 @@ The PDMS-based bioelectronic ion pump \[[Fig. 1(a)](https://pubs.aip.org/aip/adv
 
 ![Figure 1](body_assets/m_125205_1_f1.jpeg)
 
-**Figure 1.** (a) Image of the ion pump with the adapter. Scale bar—1 cm. (b) Image of the device and adapter in a six-well plate. Scale bar—1.5 cm. (c) Schematic of the ion pump. (d) Reactions taking place at the working electrode.
+**FIG. 1.** (a) Image of the ion pump with the adapter. Scale bar—1 cm. (b) Image of the device and adapter in a six-well plate. Scale bar—1.5 cm. (c) Schematic of the ion pump. (d) Reactions taking place at the working electrode.
 
 We set up the well plate under a fluorescence microscope (Keyence BZ-X710) to demonstrate and monitor K<sup>+</sup> delivery from the ion pump in real time \[[Fig. 2(a)](https://pubs.aip.org/aip/adv/article/12/12/125205/2820011/On-chip-on-demand-delivery-of-K-for-in-vitro#f2)\]. The target now consists of a solution of ION Potassium Green-2 dye. This dye changes the fluorescence intensity linearly with changes in \[K<sup>+</sup>\] \[[Fig. 2(b)](https://pubs.aip.org/aip/adv/article/12/12/125205/2820011/On-chip-on-demand-delivery-of-K-for-in-vitro#f2)\]. We applied 5 alternating pulses of V<sub>K+</sub> of +1.5 and −1.5 V, with each voltage applied for 2 min at a time. The positive voltage is to push K<sup>+</sup> from the reservoir to the target, while the negative voltage is to move cations in the opposite direction. The current produced upon applying V<sub>K+</sub> was recorded and is presented in [Fig. 2(c)](https://pubs.aip.org/aip/adv/article/12/12/125205/2820011/On-chip-on-demand-delivery-of-K-for-in-vitro#f2). An electron is transferred from the RE to the WE for each ion being delivered. To measure the amount of K<sup>+</sup> delivered, we recorded the change in fluorescence intensity of the target during the course of actuation. An increase in \[K<sup>+</sup>\] is indicated by an increase in the fluorescence intensity of the dye \[[Fig. 2(d)](https://pubs.aip.org/aip/adv/article/12/12/125205/2820011/On-chip-on-demand-delivery-of-K-for-in-vitro#f2)\]. We then calculated the amount of K<sup>+</sup> delivered to the target by calibrating the fluorescent dye with solutions of known \[K<sup>+</sup>\].
 
@@ -187,7 +187,7 @@ The data that support the findings of this study are available from the correspo
 
 14. U. K. Udensi and P. B. Tchounwou, Int. J. Clin. Exp. Physiol. 4(3), 111–122 (2017). https://doi.org/10.4103/ijcep.ijcep\_43\_17
 
-15. C. Svensen, in Pharmacology and Physiology for Anesthesia, 2nd ed., edited by H. C. Hemmings and T. D. Egan (Elsevier, Philadelphia, 2019), pp. 814–835.
+15. C. Svensen, in Pharmacology and Physiology for Anesthesia, 2nd ed., edited by H. C. Hemmings and T. D. Egan (Elsevier, Philadelphia, 2019), pp. 814–835. https://doi.org/10.1016/b978-0-323-48110-6.00042-9
 
 16. A. Prindle, J. Liu, M. Asally, S. Ly, J. Garcia-Ojalvo, and G. M. Süel, Nature 527(7576), 59–63 (2015). https://doi.org/10.1038/nature15709
 

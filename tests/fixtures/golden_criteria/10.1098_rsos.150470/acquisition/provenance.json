@@ -222,6 +222,22 @@
       "transport": "existing paper-fetch HttpTransport; one bounded direct official asset request",
       "access_conditions": "No authentication, signature, browser or access-policy changes",
       "body_file": "acquisition/asset-evidence-2026-09-18/da9257c063545e7429.jpeg"
+    },
+    {
+      "doi": "10.1098/rsos.150470",
+      "provider": "royalsocietypublishing",
+      "final_url": "https://royalsocietypublishing.org/rsos/article/3/1/150470/36439/First-report-of-Plesiochelys-etalloni-and",
+      "status_code": null,
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:49:53.300958+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 489148,
+      "sha256": "85cc665d494745b6ab1875b9971b2cc5383971f473d7b41a18f7275b7a64e52c",
+      "route": "browser_html",
+      "source_url": "https://royalsocietypublishing.org/rsos/article/3/1/150470/36439/First-report-of-Plesiochelys-etalloni-and"
     }
   ]
 }

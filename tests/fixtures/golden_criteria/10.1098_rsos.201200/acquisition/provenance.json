@@ -99,6 +99,22 @@
       "transport": "existing paper-fetch HttpTransport; one bounded direct official asset request",
       "access_conditions": "No authentication, signature, browser or access-policy changes",
       "body_file": "acquisition/asset-evidence-2026-09-18/8f74f134c4f907cc84.png"
+    },
+    {
+      "doi": "10.1098/rsos.201200",
+      "provider": "royalsocietypublishing",
+      "final_url": "https://royalsocietypublishing.org/rsos/article/7/10/201200/95314/Adaptation-of-the-carbamoyl-phosphate-synthetase",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:55:37.064389+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 555249,
+      "sha256": "6d704d44f43496fc8640f2b35335306dd06092e3854020d10b1aede46dd25e8b",
+      "route": "browser_html",
+      "source_url": "https://royalsocietypublishing.org/rsos/article/7/10/201200/95314/Adaptation-of-the-carbamoyl-phosphate-synthetase"
     }
   ]
 }

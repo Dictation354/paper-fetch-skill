@@ -3708,6 +3708,16 @@
         ]
       },
       "overrides": {
+        "test_deleting_source_operator_fails_formula_check": {
+          "kind": "mechanism",
+          "scope": "Source MathML integral and sum operator checks",
+          "reason": "删除实际公式中的运算符，验证断言能发现缺失。"
+        },
+        "test_oxford_argmax_requires_theta_beneath_the_operator": {
+          "kind": "mechanism",
+          "scope": "Oxford MathML underscript placement",
+          "reason": "用同一个公式中替换的上下标检验断言。"
+        },
         "test_real_formula_assertions_reject_empty_or_formula_deleted_output": {
           "kind": "mechanism",
           "scope": "Real-output formula deletion controls",

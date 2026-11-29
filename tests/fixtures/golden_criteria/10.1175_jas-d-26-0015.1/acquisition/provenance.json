@@ -371,6 +371,22 @@
       "sha256": "750cd2e673327c6ad7255fbce67e049e7f9af2234d9a1a63ff9d51cdab7c30a2",
       "doi": "10.1175/jas-d-26-0015.1",
       "provider": "ams"
+    },
+    {
+      "doi": "10.1175/jas-d-26-0015.1",
+      "provider": "ams",
+      "final_url": "https://journals.ametsoc.org/view/journals/atsc/83/9/JAS-D-26-0015.1.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:06:18.096324+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 2285303,
+      "sha256": "029e12177e81d45a292245d289427354f70fae69717730a216bc8fc46a2ae326",
+      "route": "browser_html",
+      "source_url": "https://journals.ametsoc.org/view/journals/atsc/83/9/JAS-D-26-0015.1.xml"
     }
   ]
 }

@@ -36,6 +36,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.3390/membranes15030093",
+      "provider": "mdpi",
+      "final_url": "https://www.mdpi.com/2077-0375/15/3/93",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:52:09.873470+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 858070,
+      "sha256": "1e0b6e307b9d379504d935f21adc468a6d2e5518d2717ea3be09ed9dca8b1ee4",
+      "route": "browser_html",
+      "source_url": "https://www.mdpi.com/2077-0375/15/3/93"
     }
   ]
 }

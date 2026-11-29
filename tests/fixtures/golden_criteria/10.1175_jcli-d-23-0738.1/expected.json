@@ -22,8 +22,8 @@
     "sample_id": "10.1175_jcli-d-23-0738.1",
     "provider": "ams",
     "doi": "10.1175/jcli-d-23-0738.1",
-    "original": "tests/fixtures/golden_criteria/10.1175_jcli-d-23-0738.1/original.html",
-    "sha256": "6bdd410809dbf0a9e6778e273d2e3260c29eebc12b3c78f991db3966e5ea1970",
+    "original": "tests/fixtures/golden_criteria/10.1175_jcli-d-23-0738.1/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "e42dbec942a59040fc6b01878963fc9e1f228ab4b8b7d83ea1184dc4046741b0",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,7 +82,6 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
@@ -104,6 +103,11 @@
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1175_jcli-d-23-0738.1/original.html",
       "sha256": "6bdd410809dbf0a9e6778e273d2e3260c29eebc12b3c78f991db3966e5ea1970",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "e42dbec942a59040fc6b01878963fc9e1f228ab4b8b7d83ea1184dc4046741b0",
       "tables": [],
       "mathml": []
     }

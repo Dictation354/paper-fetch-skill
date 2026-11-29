@@ -251,6 +251,22 @@
       "sha256": "bf759f52be964a1f2dc26c4fc9cf09ffc353a945dc6e6092a4e6db7529ec4080",
       "transport": "existing paper-fetch HttpTransport",
       "access_conditions": "Existing lawful institution environment; no authentication or policy changes"
+    },
+    {
+      "doi": "10.48550/arxiv.2606.00587v2",
+      "provider": "arxiv",
+      "final_url": "https://arxiv.org/html/2606.00587v2",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:02:18.782567+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 211351,
+      "sha256": "adbbe247564d269583edfde8848cc88abfa567ce15718496d50ec47ec9180787",
+      "route": "official_html",
+      "source_url": "https://arxiv.org/html/2606.00587v2"
     }
   ],
   "removed_records": [

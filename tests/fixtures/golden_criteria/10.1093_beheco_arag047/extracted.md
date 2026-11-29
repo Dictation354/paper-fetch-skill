@@ -8,7 +8,7 @@ source: "oxfordacademic_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12378
+token_estimate: 12379
 ---
 
 # The protective value of the size and movement components of deimatic behavior
@@ -45,7 +45,7 @@ Moth fore- and hindwings were cut from light gray paper (reflectance 36.09%), so
 
 ![Figure 1](body_assets/10.1093_beheco_arag047_assets/arag047f1.jpg)
 
-**Figure 1** Experimental set-up showing a) the 3 deimatic behavior treatments in the experiment: (1) a small moth with movement but no change in size (small), (2) a large moth with movement but no change in size (large), and (3) a moth that increased in size from small to large with movement (small-to-large); b) the experimental arena with dark brown stick perch; and c) a magpie standing on the perch while participating in the experiment.
+**Figure 1.** Experimental set-up showing a) the 3 deimatic behavior treatments in the experiment: (1) a small moth with movement but no change in size (small), (2) a large moth with movement but no change in size (large), and (3) a moth that increased in size from small to large with movement (small-to-large); b) the experimental arena with dark brown stick perch; and c) a magpie standing on the perch while participating in the experiment.
 
 ### Experimental arena
 
@@ -97,7 +97,7 @@ Birds were significantly more likely to attack the prey during the first control
 
 ![Figure 2](body_assets/10.1093_beheco_arag047_assets/arag047f2.jpg)
 
-**Figure 2** Birds’ attack decisions when encountering the prey for the first time. a) Birds’ (*n* = 32) responses to the first presentation of the nonmoving control prey (with the robot sound) and to the first presentation of the same prey in motion. b) Birds’ first responses to the different deimatic behavior treatments of the moving prey (small: *n* = 10, large: *n* = 11, small-to-large: *n* = 11).
+**Figure 2.** Birds’ attack decisions when encountering the prey for the first time. a) Birds’ (*n* = 32) responses to the first presentation of the nonmoving control prey (with the robot sound) and to the first presentation of the same prey in motion. b) Birds’ first responses to the different deimatic behavior treatments of the moving prey (small: *n* = 10, large: *n* = 11, small-to-large: *n* = 11).
 
 ### First trial with the moving prey
 
@@ -109,7 +109,7 @@ Most of the birds (26 of 32) approached the prey again after the first encounter
 
 ![Figure 3](body_assets/10.1093_beheco_arag047_assets/arag047f3.jpg)
 
-**Figure 3** Prey survival (i.e. time before birds attacked the prey) after the first moving display (small: *n* = 10, large: *n* = 11, small-to-large: *n* = 11). Birds that did not approach the prey again after the first encounter (*n* = 5) were right censored.
+**Figure 3.** Prey survival (i.e. time before birds attacked the prey) after the first moving display (small: *n* = 10, large: *n* = 11, small-to-large: *n* = 11). Birds that did not approach the prey again after the first encounter (*n* = 5) were right censored.
 
 ### Predator habituation
 
@@ -117,7 +117,7 @@ There was no significant difference among the 3 deimatic behavior treatments in 
 
 ![Figure 4](body_assets/10.1093_beheco_arag047_assets/arag047f4.jpg)
 
-**Figure 4** Birds’ habituation to the moving prey during the experiment (small: *n* = 10, large: *n* = 11, small to large: *n* = 11).
+**Figure 4.** Birds’ habituation to the moving prey during the experiment (small: *n* = 10, large: *n* = 11, small to large: *n* = 11).
 
 The number of encounters with the moving prey before birds reached the habituation criteria varied from 0 (no behavioral responses during the first encounter) to 10. We did not find any differences in the habituation speed among the deimatic behavior treatments (Kruskal–Wallis: χ<sup>2</sup> = 0.237, df = 2, *P* = 0.89, Figure S1a) but our low sample size (*n* = 14) meant that this analysis had low statistical power. We also found no evidence that the speed of habituation to the moving prey was associated with the speed of habituation to the robot sound during the control trials (Spearman's correlation: rho = 0.045, *P* = 0.88). For the birds that did not habituate to the movement, the number of encounters with the moving prey before rejection varied from 1 to 5. This did not differ among the treatments (Kruskal–Wallis: χ<sup>2</sup> = 0.057, df = 2, *P* = 0.97, Figure S1b) but the sample size in the analysis was again low (*n* = 18).
 
@@ -161,7 +161,7 @@ Conflicts of interest: None declared.
 
 ## Supplementary Files
 
-- [arag047\_Supplementary\_Data](https://oup.silverchair-cdn.com/oup/backfile/Content_public/Journal/beheco/37/4/10.1093_beheco_arag047/2/arag047_supplementary_data.zip?Expires=1792477713&Signature=XPsgpPC1wuYGpeqamPS5YFXpQFPCsLnD9AWI5ULzgsPaN3K5cu4LLd8xN4BrHPPQo8tsxUlhtfBRFku-ZcEDJH5bSMaGHRKcNIgT5q5Rwf4lt7FmCNKzJ~SG5HDYeHRgarZv-GDJBpLrSKp~LxYf-gjBmm-zT8VSHQNtVsWeqaPD0EhRdaIuCo7deYK1K2UM7HAqauxnO7GSTALRz4QPrbroSP4IxBPn5HCr6H1cZH-GyFAEaAYIvAErFQP7dFsk9jjPvCZ0n80sPK7IcdmpBfTHUu9pNN1F5hoVh1id5KOPjavImwfO0-5r-x2rWFdaSfPdX-zh5RoSmWGITcPjAw__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA) - zip file
+- [arag047\_Supplementary\_Data](https://oup.silverchair-cdn.com/oup/backfile/Content_public/Journal/beheco/37/4/10.1093_beheco_arag047/2/arag047_supplementary_data.zip?Expires=1798959339&Signature=pyFXxgWHvgXczPP79M7VJFwvsWn8aVCEFDwA95I91utIbECbxwzSGRzv-r2mWeb4e1KshxYIgskbEdST1d1b2A4wJTrYbGRUcqlTCVg0BqFbbHEcLVX91AsIaNlWdfNZYH56Dkt21V77EBn~AItnmuG1wrLZS9Orjwrj48VpkS3Sur0FJZ8zo7Pv8bDukDiXnnt~ZZypQFLV7dQUc~8OJsaf3uv9siyd8e3vii0QNZrMjfrmDS7oBo0kvSzkR96Fu8fpp6C8JfmlM~ejIeI9o22VO835A61N~66RC6TxkKwKKlerHA9NJlWVSl7wmV5ZtV2LNRMazybxr0v2DQlvYg__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA) - zip file
 
 ## References (43 total, showing 43)
 
@@ -197,7 +197,7 @@ Conflicts of interest: None declared.
 
 16. Kang C, Zahiri R, Sherratt TN. 2017b. Body size affects the evolution of hidden colour signals in moths. Proc Biol Sci. 284:20171287. 10.1098/rspb.2017.1287.
 
-17. Kaplan G. 2004. Australian Magpie: biology and behaviour of an unusual songbird. CSIRO Publishing.
+17. Kaplan G. 2004. Australian Magpie: biology and behaviour of an unusual songbird. CSIRO Publishing. https://doi.org/10.1071/9780643092075
 
 18. Kassambara A, Kosinski M, Biecek P. 2025. *survminer: Drawing Survival Curves using ‘ggplot2*'. R package version 0.5.1. https://CRAN.R-project.org/package=survminer
 
@@ -221,7 +221,7 @@ Conflicts of interest: None declared.
 
 28. Rowe C, Halpin C. 2013. Why are warning displays multimodal? Behav Ecol Sociobiol. 67:1425–1439. 10.1007/s00265-013-1515-8.
 
-29. Ruxton GD, Allen WL, Sherratt TN, Speed MP. 2018. Avoiding attack: the evolutionary ecology of crypsis, aposematism, and mimicry. 2nd ed. Oxford University Press.
+29. Ruxton GD, Allen WL, Sherratt TN, Speed MP. 2018. Avoiding attack: the evolutionary ecology of crypsis, aposematism, and mimicry. 2nd ed. Oxford University Press. https://doi.org/10.1093/oso/9780199688678.001.0001
 
 30. Schlenoff DH. 1985. The startle responses of blue jays to *Catocala* (Lepidoptera: Noctuidae) prey models. Anim Behav. 33:1057–1067. 10.1016/S0003-3472(85)80164-0.
 
@@ -245,8 +245,8 @@ Conflicts of interest: None declared.
 
 40. Vidal-García M, O'Hanlon JC, Svenson GJ, Umbers KD. 2020. The evolution of startle displays: a case study in praying mantises. Proc Biol Sci. 287:20201016. 10.1098/rspb.2020.1016.
 
-41. Wickham H. 2016. Ggplot2: elegant graphics for data analysis. Springer-Verlag.
+41. Wickham H. 2016. Ggplot2: elegant graphics for data analysis. Springer-Verlag. https://doi.org/10.1007/978-3-319-24277-4
 
 42. Yamawaki Y. 2011. Defence behaviours of the praying mantis *Tenodera aridifolia* in response to looming objects. J Insect Physiol. 57:1510–1517. 10.1016/j.jinsphys.2011.08.003.
 
-43. Zborowski P, Edwards T, editors. 2007. A guide to Australian moths. CSIRO Publishing.
+43. Zborowski P, Edwards T, editors. 2007. A guide to Australian moths. CSIRO Publishing. https://doi.org/10.1071/9780643094642

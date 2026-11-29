@@ -87,26 +87,10 @@
     "author_source": "article-meta contrib-group contrib[contrib-type=\"author\"]",
     "provenance": "tests/fixtures/golden_criteria/10.3389_fmars.2023.1101972/acquisition/provenance.json",
     "captured_image_files": [
-      {
-        "path": "tests/fixtures/golden_criteria/10.3389_fmars.2023.1101972/acquisition/assets-2026-09-15/8eb9bb6dea88064e-http-1.bin",
-        "sha256": "97e641c52dbe280a446ec4bd4228afe9f3c46d8fcb9324ff89995b4b87e0d195",
-        "bytes": 223240
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.3389_fmars.2023.1101972/acquisition/assets-2026-09-15/4a9f5f4074b48662-http-1.bin",
-        "sha256": "5b16cecd65e9858291ba2aa44d82470570d1b13972f07848cbbb65b0bf668de8",
-        "bytes": 95972
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.3389_fmars.2023.1101972/acquisition/assets-2026-09-15/6e8c7bb099c3b846-http-1.bin",
-        "sha256": "962f7d6c1033b85cd281bd2b7787e1fae2d3fbc0adecad7a1000974e032fee46",
-        "bytes": 223630
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.3389_fmars.2023.1101972/acquisition/assets-2026-09-15/fedad6eef708ae37-http-1.bin",
-        "sha256": "b2fc2375026eab45cca88d248f2cf0b8cd307b7148231a8a596160e020b23ad1",
-        "bytes": 268300
-      }
+      "tests/fixtures/golden_criteria/10.3389_fmars.2023.1101972/acquisition/assets-2026-09-15/8eb9bb6dea88064e-http-1.bin",
+      "tests/fixtures/golden_criteria/10.3389_fmars.2023.1101972/acquisition/assets-2026-09-15/4a9f5f4074b48662-http-1.bin",
+      "tests/fixtures/golden_criteria/10.3389_fmars.2023.1101972/acquisition/assets-2026-09-15/6e8c7bb099c3b846-http-1.bin",
+      "tests/fixtures/golden_criteria/10.3389_fmars.2023.1101972/acquisition/assets-2026-09-15/fedad6eef708ae37-http-1.bin"
     ],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"

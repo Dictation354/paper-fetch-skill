@@ -1,5 +1,5 @@
 ---
-title: "Anticholinergic and antidiabetic effects of isoeugenol from clove (*Eugenia caryophylata*) oil"
+title: "Anticholinergic and antidiabetic effects of isoeugenol from clove ( <i>Eugenia caryophylata</i> ) oil"
 authors: "Fevzi Topal"
 doi: "10.1080/10942912.2019.1597882"
 source: "tandf_html"
@@ -9,7 +9,7 @@ has_abstract: true
 token_estimate: 6793
 ---
 
-# Anticholinergic and antidiabetic effects of isoeugenol from clove (*Eugenia caryophylata*) oil
+# Anticholinergic and antidiabetic effects of isoeugenol from clove ( <i>Eugenia caryophylata</i> ) oil
 
 ## ABSTRACT
 
@@ -125,7 +125,7 @@ Isoeugenol was found to be powerful anticholinergic and antidiabetic effects whe
 
 3. Gulcin, I.; Elmastaş, M.; Aboul-Enein, H. Y. Antioxidant Activity of Clove Oil: A Powerful Antioxidant Source. *Arab. J. Chem*. 2012, 5(4), 489–499. DOI: 10.1016/j.arabjc.2010.09.016.
 
-4. Liang-Liang, Z.; Li-Fang, Z.; Jian-Guo, X.; Qing-Ping, H. Comparison Study on Antioxidant, DNA Damage Protective and Antibacterial Activities of Eugenol and Isoeugenol against Several Foodborne Pathogens. *Food Nutr. Res*. 2017, 61(1), 1353356. DOI: 10.1080/16546628.2017.1339555.
+4. Liang-Liang, Z.; Li-Fang, Z.; Jian-Guo, X.; Qing-Ping, H. Comparison Study on Antioxidant, DNA Damage Protective and Antibacterial Activities of Eugenol and Isoeugenol against Several Foodborne Pathogens. *Food Nutr. Res*. 2017, 61(1), 1353356. DOI: 10.1080/16546628.2017.1339555. https://doi.org/10.1080/16546628.2017.1353356
 
 5. Atsumi, T.; Fujisawa, S.; Tonosaki, K. A Comparative Study of the Antioxidant/Prooxidant Activities of Eugenol and Isoeugenol with Various Concentrations and Oxidation Conditions. *Toxicol. In. Vitro*. 2005, 19, 1025–1033. DOI: 10.1016/j.tiv.2005.04.012.
 
@@ -133,7 +133,7 @@ Isoeugenol was found to be powerful anticholinergic and antidiabetic effects whe
 
 7. Koksal, E.; Bursal, E.; Gulcin, I.; Korkmaz, M.; Çağlayan, C.; Goren, A. C.; Alwasel, S. H. Antioxidant Activity and Polyphenol Content of Turkish Thyme (*Thymus vulgaris*) Monitored by LC-MS/MS. *Int. J. Food Propert*. 2017, 20(3), 514–525. DOI: 10.1080/10942912.2016.1168438.
 
-8. Gulcin, I.; Beydemir, Ş.; Alici, H. A.; Elmastaş, M.; Büyükokuroğlu, M. E. *In vitro* Antioxidant Properties of Morphine. *Pharmacol. Res*. 2004, 49, 59–66.
+8. Gulcin, I.; Beydemir, Ş.; Alici, H. A.; Elmastaş, M.; Büyükokuroğlu, M. E. *In vitro* Antioxidant Properties of Morphine. *Pharmacol. Res*. 2004, 49, 59–66. https://doi.org/10.1016/j.phrs.2003.07.012
 
 9. Gülçin, İ.; Şat, İ. G.; Beydemir, Ş.; Küfrevioğlu, Ö. İ. Evaluation of the *In Vitro* Antioxidant Properties of Extracts of Broccoli (*Brassica oleracea* L.). *Ital. J. Food Sci*. 2004, 16, 17–30.
 
@@ -177,13 +177,13 @@ Isoeugenol was found to be powerful anticholinergic and antidiabetic effects whe
 
 29. Taslimi, P.; Gulcin, I. Antidiabetic Potential: In Vitro Inhibition Effects of Some Natural Phenolic Compounds on α-glycosidase and α-amylase Enzymes. *J. Biochem. Mol. Toxicol*. 2017, 31(10), e21956. DOI: 10.1002/jbt.2017.31.issue-10.
 
-30. Ellman, G. L.; Courtney, K. D.; Andres, V.; Featherston, R. M. A New and Rapid Colorimetric Determination of Acetylcholinesterase Activity. *Biochem. Pharmacol*. 1961, 7, 88–95.
+30. Ellman, G. L.; Courtney, K. D.; Andres, V.; Featherston, R. M. A New and Rapid Colorimetric Determination of Acetylcholinesterase Activity. *Biochem. Pharmacol*. 1961, 7, 88–95. https://doi.org/10.1016/0006-2952(61)90145-9
 
 31. Taslimi, P.; Sujayev, A.; Garibov, E.; Nazarov, N.; Huyut, Z.; Alwasel, S. H.; Gulcin, I. The Synthesis of New Cyclic Thioureas and Evaluation of Their Metal-Chelating Activity, Acetylcholinesterase, Butyrylcholinesterase and Carbonic Anhydrase Inhibition Profiles. *J. Biochem. Mol. Toxicol*. 2017, 31(7), e21897. DOI: 10.1002/jbt.21897.
 
 32. Öztaşkın, N.; Taslimi, P.; Maras, A.; Göksu, S.; Gulcin, I. Novel Antioxidant Bromophenols with Acetylcholinesterase, Butyrylcholinesterase and Carbonic Anhydrase Inhibitory Actions. *Bioorg. Chem*. 2017, 74, 104–114. DOI: 10.1016/j.bioorg.2017.07.010.
 
-33. Gulcin, I.; Mshvildadze, V.; Gepdiremen, A.; Elias, R. Antioxidant Activity of Saponins Isolated from Ivy: α-Hederin, hederasaponin-C, hederacolchiside-E and hederacolchiside-F. *Planta. Med*. 2004, 70, 561–563.
+33. Gulcin, I.; Mshvildadze, V.; Gepdiremen, A.; Elias, R. Antioxidant Activity of Saponins Isolated from Ivy: α-Hederin, hederasaponin-C, hederacolchiside-E and hederacolchiside-F. *Planta. Med*. 2004, 70, 561–563. https://doi.org/10.1055/s-2004-827158
 
 34. Gulçin, İ.; Taslimi, P.; Aygün, A.; Sadeghian, N.; Bastem, E.; Kufrevioglu, O. I.; Turkan, F.; Şen, F. Antidiabetic and Antiparasitic Potentials: Inhibition Effects of Some Natural Antioxidant Compounds on α-glycosidase, α-amylase and Human Glutathione S-Transferase Enzymes. *Int. J. Biol. Macromol*. 2018, 119, 741–746. DOI: 10.1016/j.ijbiomac.2018.08.001.
 
@@ -199,7 +199,7 @@ Isoeugenol was found to be powerful anticholinergic and antidiabetic effects whe
 
 40. Göçer, H.; Akıncıoğlu, A.; Göksu, S.; Gulcin, I.; Supuran, C. T. Carbonic Anhydrase and Acetylcholine Esterase Inhibitory Effects of Carbamates and Sulfamoylcarbamates. *J. Enzyme Inhib. Med. Chem*. 2015, 30(2), 316–320. DOI: 10.3109/14756366.2014.928704.
 
-41. Gulcin, I.; Alici, H. A.; Cesur, M. Determination of in Vitro Antioxidant and Radical Scavenging Activities of Propofol. *Chem. Pharm. Bull*. 2005, 53(3), 281–285.
+41. Gulcin, I.; Alici, H. A.; Cesur, M. Determination of in Vitro Antioxidant and Radical Scavenging Activities of Propofol. *Chem. Pharm. Bull*. 2005, 53(3), 281–285. https://doi.org/10.1248/cpb.53.281
 
 42. Topal, M.; Gocer, H.; Topal, F.; Kalin, P.; Polat Köse, P.; Gülçin, İ.; Çakmak, K. C.; Küçük, M.; Durmaz, L.; Gören, A. C.; et al. Antioxidant, Antiradical and Anticholinergic Properties of Cynarin Purified from the Illyrian Thistle (*Onopordum illyricum* L.). *J. Enzyme Inhib. Med. Chem*. 2016, 31(2), 266–275. DOI: 10.3109/14756366.2015.1018244.
 
@@ -217,7 +217,7 @@ Isoeugenol was found to be powerful anticholinergic and antidiabetic effects whe
 
 49. Altın, S.; Tohma, H.; Gülçin, İ.; Köksal, E. Purification, Characterization and Inhibition Sensitivity of Peroxidase from Wheat (Triticum *aestivum* Ssp. Vulgare). *Int. J. Food Propert*. 2017, 20(09), 1949–1959. DOI: 10.1080/10942912.2016.1225308.
 
-50. Köktepe, T.; Altın, S.; Tohma, H.; Gulcin, I.; Koksal, E. Purification, Characterization and Some Inhibition Properties of Peroxidase from Haricot Bean (*Phaseolus* *vulgaris* L.). *Int. J. Food. Propert*. 2017, 20(S2), S1944–S1953.
+50. Köktepe, T.; Altın, S.; Tohma, H.; Gulcin, I.; Koksal, E. Purification, Characterization and Some Inhibition Properties of Peroxidase from Haricot Bean (*Phaseolus* *vulgaris* L.). *Int. J. Food. Propert*. 2017, 20(S2), S1944–S1953. https://doi.org/10.1080/10942912.2017.1360903
 
 51. Köksal, Z.; Kalın, R.; Gulcin, I.; Özdemir, H. Inhibitory Effects of Selected Pesticides on Peroxidases Purified by Affinity Chromatography. *Int. J. Food Propert*. 2018, 21(1), 385–394. DOI: 10.1080/10942912.2018.1424197.
 

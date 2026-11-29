@@ -468,6 +468,8 @@ def _render_list(
         or render_inline_text(item)
         for item in iter_children(node, "list-item")
     ]
+    if node.get("list-type") == "simple":
+        return [line for item in items if item for line in (item, "")]
     return render_list(MarkdownList(items=items, ordered=ordered))
 
 

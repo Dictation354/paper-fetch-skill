@@ -1,56 +1,723 @@
 {
   "has": {
     "title": true,
-    "authors": false,
-    "abstract": false,
+    "authors": true,
+    "abstract": true,
     "body": true,
     "figures": false,
-    "references": false,
+    "references": true,
     "data_availability": false,
     "code_availability": false
   },
   "counts": {
-    "sections": 1,
-    "abstract_sections": 0,
-    "body_sections": 1,
+    "sections": 17,
+    "abstract_sections": 1,
+    "body_sections": 15,
     "figures": 0,
     "tables": 0,
-    "references": 0
+    "references": 70
   },
   "expected_content_kind": "fulltext",
   "source_review": {
     "sample_id": "10.1088_1748-9326_aa9f73",
     "provider": "iop",
     "doi": "10.1088/1748-9326/aa9f73",
-    "original": "tests/fixtures/golden_criteria/10.1088_1748-9326_aa9f73/original.pdf",
-    "sha256": "bbb52c0743e6ee55cb6c04f42e3d28a84c72a642d82e8d3f40c1408fef3339c2",
-    "format": "pdf",
-    "review_method": "original PDF identity and role validation; complete readable file; real converter return value compared unchanged through provider assembly",
+    "original": "tests/fixtures/golden_criteria/10.1088_1748-9326_aa9f73/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "158fd2149598dc161349a31a6a3cf5808d81c0f803b7512648c5e839918f949b",
+    "format": "html",
+    "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
-      "pdf": {
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_pdf_identity_and_converter_passthrough",
-        "source_count": 1,
-        "scope": "target identity; readable complete PDF; provider assembly; exact converter payload retained"
+      "authors": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_complete_source_author_order",
+        "source_count": 8,
+        "scope": "complete captured author list and order"
+      },
+      "references": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_reference_text_and_doi",
+        "source_count": 70,
+        "scope": "all captured reference text, numeric tokens and independently decoded DOI, in source order"
+      },
+      "prose": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_prose_blocks_in_order",
+        "source_count": 47,
+        "scope": "Selected source prose and heading runs in order; decimal points, signs, case and scientific script roles retained; editorial punctuation normalized. Citation/footnote markers are separately scoped."
+      },
+      "figures": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_figure_captions",
+        "source_count": 5,
+        "scope": "Captured caption runs preserve scientific symbols; captions bound to their own source image or original shared panel group. Explicit inline assets also checked against available retained prose neighbors."
+      },
+      "tables": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_cells",
+        "source_count": 271,
+        "scope": "Source data rows and column assignments checked within owned output table groups without reuse; scripts and fractions retained. Captured float/callout and gallery placement contracts applied; one-column boxes and semantic lists retain text checks."
+      },
+      "notes_and_statements": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_notes_and_retained_statements",
+        "source_count": 0,
+        "scope": "all captured table notes and bounded data/code availability statements"
+      },
+      "tex": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_tex_formulas_preserve_structure",
+        "source_count": 0,
+        "scope": "source TeX including scripts/fractions; whitespace, display style and equivalent delimiters normalized"
+      },
+      "mathml": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_mathml_numeric_and_structural_facts",
+        "source_count": 0,
+        "scope": "numeric content, identifiers, critical operators and minimum subscript/superscript/fraction/root structure per original expression; not full AST equivalence"
+      },
+      "citation_targets": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_citations_resolve_to_ordered_references",
+        "source_count": 0,
+        "scope": "original callout targets map to the same ordered bibliography and DOI; not a proof of all final inline anchors"
+      },
+      "image_identity": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_rendered_images_have_original_source_identity",
+        "source_count": null,
+        "scope": "each emitted image has original URL/rendition identity; every captured figure with an image maps back to that same figure DOM or same-page viewer entry; captured binaries use separate collection tests"
       }
     },
     "limitations": [
-      "PDF conversion layout, references, formulas, tables and OCR are excluded.",
-      "The existing converter is invoked and its returned text is treated as opaque; comparisons do not rate pymupdf4llm conversion quality.",
-      "Unknown historical HTTP status/final URL remain unknown in acquisition/provenance.json.",
+      "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
+      "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
+      "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
-    "pdf": {
-      "pages": 12,
-      "encrypted": false,
-      "repaired": false,
-      "role": "main_article",
-      "role_evidence": "canonical pdf_fallback target identity and complete document; preview/supplementary rejection is covered separately"
-    },
-    "provenance": null,
+    "author_source": "meta[name=\"citation_author\"]",
+    "provenance": "tests/fixtures/golden_criteria/10.1088_1748-9326_aa9f73/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
-    ]
-  }
+    ],
+    "formula_audit": {
+      "selected": 0,
+      "tex_checked": 0,
+      "mathml_checked": 0,
+      "empty_excluded": 0
+    }
+  },
+  "source_objects": [
+    {
+      "sha256": "158fd2149598dc161349a31a6a3cf5808d81c0f803b7512648c5e839918f949b",
+      "tables": [
+        {
+          "object_index": 0,
+          "id": null,
+          "node_sha256": "8db634c68be2b4d8f67d7314ac8c475eaf8ca18716e064807349c59f9dd78716",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                1,
+                1,
+                1,
+                2,
+                2,
+                2,
+                2,
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              1,
+              [
+                4,
+                5,
+                5,
+                6,
+                6,
+                7,
+                7,
+                8,
+                8,
+                9,
+                9,
+                10,
+                10
+              ]
+            ],
+            [
+              2,
+              [
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23
+              ]
+            ],
+            [
+              3,
+              [
+                24,
+                24,
+                24,
+                24,
+                24,
+                24,
+                24,
+                24,
+                24,
+                24,
+                24,
+                24,
+                24
+              ]
+            ],
+            [
+              4,
+              [
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37
+              ]
+            ],
+            [
+              5,
+              [
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50
+              ]
+            ],
+            [
+              6,
+              [
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63
+              ]
+            ],
+            [
+              7,
+              [
+                64,
+                64,
+                64,
+                64,
+                64,
+                64,
+                64,
+                64,
+                64,
+                64,
+                64,
+                64,
+                64
+              ]
+            ],
+            [
+              8,
+              [
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77
+              ]
+            ],
+            [
+              9,
+              [
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90
+              ]
+            ],
+            [
+              10,
+              [
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100,
+                101,
+                102,
+                103
+              ]
+            ]
+          ],
+          "cells": [
+            "",
+            "Def-NWS",
+            "Def-95Q",
+            "Def-2Day",
+            "",
+            "Diff in UHI_{2m}",
+            "Diff in UHI_{s}",
+            "Diff in UHI_{2m}",
+            "Diff in UHI_{s}",
+            "Diff in UHI_{2m}",
+            "Diff in UHI_{s}",
+            "",
+            "Current",
+            "RCP85",
+            "Current",
+            "RCP85",
+            "Current",
+            "RCP85",
+            "Current",
+            "RCP85",
+            "Current",
+            "RCP85",
+            "Current",
+            "RCP85",
+            "Daytime",
+            "Temperate",
+            "0.4",
+            "−0.4",
+            "2.8",
+            "−1.1",
+            "0.3",
+            "−0.2",
+            "1.4",
+            "−0.4",
+            "0.4",
+            "−0.4",
+            "2.7",
+            "−1.2",
+            "Continental",
+            "0.2",
+            "−0.4",
+            "0.4",
+            "−1.7",
+            "0.1",
+            "−0.2",
+            "0.6",
+            "−0.4",
+            "0.3",
+            "−0.4",
+            "0.6",
+            "−1.8",
+            "Dry",
+            "0.1",
+            "0.3",
+            "−0.1",
+            "0.7",
+            "0.1",
+            "0.1",
+            "0.1",
+            "0.5",
+            "0.1",
+            "0.2",
+            "−0.4",
+            "0.7",
+            "Nighttime",
+            "Temperate",
+            "0.6",
+            "1.2",
+            "1.8",
+            "1.5",
+            "0.1",
+            "0.3",
+            "0.4",
+            "0.3",
+            "0.6",
+            "1.2",
+            "1.8",
+            "1.5",
+            "Continental",
+            "0.7",
+            "1.0",
+            "1.0",
+            "1.2",
+            "0.1",
+            "0.2",
+            "0.1",
+            "0.4",
+            "0.7",
+            "0.9",
+            "1.7",
+            "1.2",
+            "Dry",
+            "0.4",
+            "1.2",
+            "1.0",
+            "1.7",
+            "0.2",
+            "0.3",
+            "0.5",
+            "0.7",
+            "0.4",
+            "1.2",
+            "1.0",
+            "1.7"
+          ]
+        },
+        {
+          "object_index": 1,
+          "id": null,
+          "node_sha256": "2e6d99cb368a0518c989f16b0ff7c4b21735c2c1f6acf63d892b56e3942ce12b",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              1,
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              2,
+              [
+                9,
+                9,
+                9,
+                9,
+                9,
+                9,
+                9,
+                9
+              ]
+            ],
+            [
+              3,
+              [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17
+              ]
+            ],
+            [
+              4,
+              [
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25
+              ]
+            ],
+            [
+              5,
+              [
+                26,
+                26,
+                26,
+                26,
+                26,
+                26,
+                26,
+                26
+              ]
+            ],
+            [
+              6,
+              [
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34
+              ]
+            ],
+            [
+              7,
+              [
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42
+              ]
+            ],
+            [
+              8,
+              [
+                43,
+                43,
+                43,
+                43,
+                43,
+                43,
+                43,
+                43
+              ]
+            ],
+            [
+              9,
+              [
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51
+              ]
+            ],
+            [
+              10,
+              [
+                52,
+                52,
+                52,
+                52,
+                52,
+                52,
+                52,
+                52
+              ]
+            ],
+            [
+              11,
+              [
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60
+              ]
+            ],
+            [
+              12,
+              [
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68
+              ]
+            ],
+            [
+              13,
+              [
+                69,
+                69,
+                69,
+                69,
+                69,
+                69,
+                69,
+                69
+              ]
+            ],
+            [
+              14,
+              [
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77
+              ]
+            ],
+            [
+              15,
+              [
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85
+              ]
+            ]
+          ],
+          "cells": [
+            "Present-day climate (1975−2004)",
+            "",
+            "CLM",
+            "Calc.",
+            "Radiative",
+            "Convective",
+            "Evaporative",
+            "Storage",
+            "Anthropogenic",
+            "Daytime",
+            "Temperate",
+            "2.8",
+            "1.8",
+            "−0.2",
+            "0.8",
+            "1.0",
+            "−0.7",
+            "1.0",
+            "Dry",
+            "−0.1",
+            "−0.1",
+            "0.4",
+            "0.1",
+            "−0.6",
+            "−0.5",
+            "0.5",
+            "Nighttime",
+            "Temperate",
+            "1.8",
+            "1.0",
+            "0.0",
+            "−0.3",
+            "−0.2",
+            "0.3",
+            "1.3",
+            "Dry",
+            "1.0",
+            "0.9",
+            "0.0",
+            "0.0",
+            "0.0",
+            "0.7",
+            "0.2",
+            "RCP 8.5 (2071−2100)",
+            "",
+            "CLM",
+            "Calc.",
+            "Radiative",
+            "Convective",
+            "Evaporative",
+            "Storage",
+            "Anthropogenic",
+            "Daytime",
+            "Temperate",
+            "−1.1",
+            "−0.4",
+            "−0.1",
+            "0.2",
+            "−0.9",
+            "−0.3",
+            "0.7",
+            "Dry",
+            "0.7",
+            "0.3",
+            "0.0",
+            "0.4",
+            "−1.0",
+            "−1.1",
+            "1.9",
+            "Nighttime",
+            "Temperate",
+            "1.5",
+            "0.7",
+            "0.0",
+            "−0.4",
+            "−0.1",
+            "0.3",
+            "0.9",
+            "Dry",
+            "1.7",
+            "0.9",
+            "0.0",
+            "0.1",
+            "0.1",
+            "0.3",
+            "0.5"
+          ]
+        }
+      ],
+      "mathml": []
+    }
+  ]
 }

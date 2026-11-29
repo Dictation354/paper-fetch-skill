@@ -112,7 +112,9 @@ def _source_soup(path):
 
 def source_authors(fixture, soup):
     if fixture.provider == "ieee":
-        landing = (fixture.raw_path.parent / "landing.html").read_text()
+        from tests.golden_criteria import golden_criteria_asset
+
+        landing = golden_criteria_asset(fixture.doi, "landing.html").read_text()
         match = re.search(r'"authors"\s*:\s*', landing)
         assert match, fixture.doi
         authors, _ = json.JSONDecoder().raw_decode(landing[match.end() :])
@@ -178,7 +180,9 @@ def source_authors(fixture, soup):
 
 def source_references(fixture, soup):
     if fixture.provider == "ieee":
-        path = fixture.raw_path.parent / "references.json"
+        from tests.golden_criteria import golden_criteria_asset
+
+        path = golden_criteria_asset(fixture.doi, "references.json")
         if path.exists():
             return json.loads(path.read_text())["references"]
         # RITA's captured full-text fragment contains a loaded bibliography.
@@ -190,7 +194,7 @@ def source_references(fixture, soup):
             if n.get("content", "").strip()
         ]
     nodes = soup.select(REFERENCE_SELECTORS[fixture.provider])
-    if fixture.provider == "science" and not nodes:
+    if fixture.provider in {"pnas", "science"} and not nodes:
         nodes = soup.select("#bibliography .biblioentry")
     if fixture.provider == "tandf" and not nodes:
         nodes = [
@@ -280,6 +284,16 @@ def source_reference_text(fixture, node):
     for etal in original.select("etal"):
         if not etal.get_text(strip=True):
             etal.string = "et al."
+    if fixture.provider == "oxfordacademic":
+        for link in original.select(".pub-id a[href]"):
+            # Oxford sometimes repeats the visible DOI with a space after “10.”.
+            doi = link.get_text(strip=True)
+            before = link.parent.previous_sibling
+            if (
+                isinstance(before, str)
+                and doi.casefold() in re.sub(r"\s+", "", before).casefold()
+            ):
+                link.decompose()
     if fixture.provider == "wiley":
         for label in original.select(":scope > .bullet"):
             label.decompose()
@@ -374,13 +388,29 @@ BODY_SELECTORS = {
 }
 
 
+def _source_body(fixture, soup):
+    if fixture.provider == "mdpi" and (article := soup.select_one("#article-contents")):
+        return article
+    return soup.select_one(BODY_SELECTORS[fixture.provider])
+
+
 def source_prose_blocks(fixture, soup):
     """Locate prose independently; separate figures, tables and bibliography."""
-    body = soup.select_one(BODY_SELECTORS[fixture.provider])
+    body = _source_body(fixture, soup)
     if fixture.provider == "ieee" and body is None:
         body = soup
     assert body is not None, (fixture.doi, BODY_SELECTORS[fixture.provider])
     body = deepcopy(body)
+    if fixture.provider == "aip":
+        for widget in body.select("#articlefulltext_figshare"):
+            widget.decompose()
+    if fixture.provider == "mdpi":
+        for node in body.select(
+            ".html-abstract, #html-keywords, .html-fig-wrap, .html-fig_show, "
+            ".html-table-wrap, .html-table_show, .html-disp-formula-info"
+        ):
+            if node.parent is not None:
+                node.decompose()
     if fixture.provider == "rsc":
         for node in body.select(
             ".abstract, .graphical-abstract, .fig-section, .fig-modal, .table-wrap, "
@@ -572,12 +602,32 @@ def source_prose_blocks(fixture, soup):
     return result
 
 
+def mdpi_external_table_sources(soup):
+    article = soup.select_one("#article-contents")
+    if article is None:
+        return []
+    external = {
+        "#" + popup["id"]: popup
+        for popup in soup.select(".html-table_show[id]")
+        if all(parent is not article for parent in popup.parents)
+    }
+    return [
+        external.pop(link["href"])
+        for link in article.select(".html-table-wrap[id] .html-tablepopup-link[href]")
+        if link["href"] in external
+    ]
+
+
 def source_tables(fixture, soup):
     if fixture.provider == "rsc":
         return soup.select(
             ".widget-ArticleFulltext .table-wrap .table-overflow > table"
         )
-    if fixture.provider == "copernicus":
+    if fixture.provider == "mdpi" and (article := soup.select_one("#article-contents")):
+        body = deepcopy(article)
+        for popup in mdpi_external_table_sources(soup):
+            body.append(deepcopy(popup))
+    elif fixture.provider == "copernicus":
         # Empty table xrefs derive their text from the article's bibliography.
         source_copy = deepcopy(soup)
         body = source_copy.select_one(BODY_SELECTORS[fixture.provider]) or source_copy
@@ -913,11 +963,14 @@ def source_caption_runs(caption):
 
 
 def source_table_notes(fixture, soup):
-    body = soup.select_one(BODY_SELECTORS[fixture.provider]) or soup
+    body = _source_body(fixture, soup) or soup
     scope = soup if fixture.provider == "elsevier" else body
     notes = scope.select(
         "table-wrap-foot, table-footnote, .table-wrap-foot, .NLM_table-wrap-foot, .tabFoot, .html-table_foot"
     )
+    if fixture.provider == "mdpi":
+        for popup in mdpi_external_table_sources(soup):
+            notes.extend(popup.select(".html-table_foot"))
     result = []
     seen = set()
     for note in notes:
@@ -945,6 +998,9 @@ def source_statements(fixture, soup):
             if isinstance(sibling, Tag) and sibling.name in {"h1", "h2", "h3", "title"}:
                 break
             block.append(deepcopy(sibling))
+        if fixture.provider == "aip":
+            for widget in block.select("#articlefulltext_figshare"):
+                widget.decompose()
         key = block.get_text(" ", strip=True)
         if key and key not in seen:
             seen.add(key)
@@ -966,7 +1022,7 @@ def source_statements(fixture, soup):
 
 
 def source_formulas(fixture, soup):
-    body = soup.select_one(BODY_SELECTORS[fixture.provider]) or soup
+    body = _source_body(fixture, soup) or soup
     result = []
     seen = set()
     for node in body.select("math, tex-math"):
@@ -1048,7 +1104,7 @@ def source_citation_targets(fixture, soup):
         for node in [reference, *reference.find_all(id=True)]:
             if node.get("id"):
                 identities[node["id"]] = index
-    body = soup.select_one(BODY_SELECTORS[fixture.provider]) or soup
+    body = _source_body(fixture, soup) or soup
     result = []
     for link in body.select("a[href], xref[rid], cross-ref[refid]"):
         target = (
@@ -1114,6 +1170,8 @@ def math_identifier_text(value):
         "emptyset": "∅",
         "varnothing": "∅",
         "ell": "l",
+        "sum": "∑",
+        "int": "∫",
         "infty": "∞",
         "pm": "±",
         "times": "×",

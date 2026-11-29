@@ -22,8 +22,8 @@
     "sample_id": "10.1098_rsos.150470",
     "provider": "royalsocietypublishing",
     "doi": "10.1098/rsos.150470",
-    "original": "tests/fixtures/golden_criteria/10.1098_rsos.150470/original.html",
-    "sha256": "89477cf52efa956b2d860480de681b19eb4b0aec979585c351686996093ccb3d",
+    "original": "tests/fixtures/golden_criteria/10.1098_rsos.150470/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "85cc665d494745b6ab1875b9971b2cc5383971f473d7b41a18f7275b7a64e52c",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,22 +82,16 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence."
     ],
     "author_source": "meta[name=\"citation_author\"]",
     "provenance": "tests/fixtures/golden_criteria/10.1098_rsos.150470/acquisition/provenance.json",
     "captured_image_files": [
-      {
-        "path": "tests/fixtures/golden_criteria/10.1098_rsos.150470/acquisition/requested-viewer-2026-09-16/002-direct_http.jpeg",
-        "sha256": "a7c6ef04d3a9977b5bfeaa18db6e3cd6cbd3abbb5225bc0ebffd4831c7f4e420",
-        "bytes": 217967
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1098_rsos.150470/acquisition/requested-viewer-missing-2026-09-16/002-direct_http.jpeg",
-        "sha256": "8ee2216c2e842f21d9edb38ac778d95e4347b3409d1ea6b3eb0a0ef276be533b",
-        "bytes": 198539
-      }
+      "tests/fixtures/golden_criteria/10.1098_rsos.150470/acquisition/requested-viewer-2026-09-16/002-direct_http.jpeg",
+      "tests/fixtures/golden_criteria/10.1098_rsos.150470/acquisition/requested-viewer-missing-2026-09-16/002-direct_http.jpeg",
+      "tests/fixtures/golden_criteria/10.1098_rsos.150470/acquisition/asset-evidence-2026-09-18/3e1fd09855928fe34a.jpeg",
+      "tests/fixtures/golden_criteria/10.1098_rsos.150470/acquisition/asset-evidence-2026-09-18/57707edc9ce2e252e8.jpeg",
+      "tests/fixtures/golden_criteria/10.1098_rsos.150470/acquisition/asset-evidence-2026-09-18/da9257c063545e7429.jpeg"
     ],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
@@ -107,14 +101,18 @@
       "tex_checked": 0,
       "mathml_checked": 0,
       "empty_excluded": 0
-    },
-    "behavior_changes": "2026-10-20: source scientific back matter and real subsection boundaries retained; supplementary sections are excluded from body sufficiency; original DOM/XML remains the expectation source."
+    }
   },
   "source_objects": [
     {
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1098_rsos.150470/original.html",
       "sha256": "89477cf52efa956b2d860480de681b19eb4b0aec979585c351686996093ccb3d",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "85cc665d494745b6ab1875b9971b2cc5383971f473d7b41a18f7275b7a64e52c",
       "tables": [],
       "mathml": []
     }

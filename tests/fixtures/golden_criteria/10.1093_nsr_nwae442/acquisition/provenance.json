@@ -1,0 +1,20 @@
+{
+  "records": [
+    {
+      "doi": "10.1093/nsr/nwae442",
+      "provider": "oxfordacademic",
+      "final_url": "https://academic.oup.com/nsr/article/12/2/nwae442/7914333",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:00:46.316223+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 433386,
+      "sha256": "e90ee4e28545d64da87cbfd719cc158a181272f35b19d04dcb908aacbfaea496",
+      "route": "direct_html",
+      "source_url": "https://academic.oup.com/nsr/article/12/2/nwae442/7914333"
+    }
+  ]
+}

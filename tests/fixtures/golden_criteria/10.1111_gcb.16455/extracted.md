@@ -266,23 +266,23 @@ The data that support the findings of this study are available in Zenodo at 10.5
 
 1. Adole, T., Dash, J., & Atkinson, P. M. (2018). Large-scale prerain vegetation green-up across Africa. *Global Change Biology*, 24, 4054–4068. https://doi.org/10.1111/gcb.14310
 
-2. Alkama, R., & Cescatti, A. (2016). Biophysical climate impacts of recent changes in global forest cover. *Science*, 351, 601–604.
+2. Alkama, R., & Cescatti, A. (2016). Biophysical climate impacts of recent changes in global forest cover. *Science*, 351, 601–604. https://doi.org/10.1126/science.aac8083
 
 3. Alkama, R., Forzieri, G., Duveiller, G., Grassi, G., Liang, S., & Cescatti, A. (2022). Vegetation-based climate mitigation in a warmer and greener world. *Nature Communications*, 13, 606. https://doi.org/10.1038/s41467-022-28305-9
 
 4. Arora, V. K., & Montenegro, A. (2011). Small temperature benefits provided by realistic afforestation efforts. *Nature Geoscience*, 4, 514–518. https://doi.org/10.1038/NGEO1182
 
-5. Bala, G., Caldeira, K., Wickett, M., Phillips, T. J., Lobell, D. B., Delire, C., & Mirin, A. (2007). Combined climate and carbon-cycle effects of large-scale deforestation. *Proceedings of the National Academy of Sciences of the United States of America*, 104, 6550–6555.
+5. Bala, G., Caldeira, K., Wickett, M., Phillips, T. J., Lobell, D. B., Delire, C., & Mirin, A. (2007). Combined climate and carbon-cycle effects of large-scale deforestation. *Proceedings of the National Academy of Sciences of the United States of America*, 104, 6550–6555. https://doi.org/10.1073/pnas.0608998104
 
 6. Bateni, S. M., & Entekhabi, D. (2012). Relative efficiency of land surface energy balance components. *Water Resources Research*, 48, 1–8. https://doi.org/10.1029/2011WR011357
 
 7. Berg, A., & McColl, K. A. (2021). No projected global drylands expansion under greenhouse warming. *Nature Climate Change*, 11, 331–337. https://doi.org/10.1038/s41558-021-01007-8
 
-8. Betts, R. A. (2000). Offset of the potential carbon sink from boreal forestation by decreases in surface albedo. *Nature*, 408, 187–190.
+8. Betts, R. A. (2000). Offset of the potential carbon sink from boreal forestation by decreases in surface albedo. *Nature*, 408, 187–190. https://doi.org/10.1038/35041545
 
 9. Bonan, G. B. (2008). Forests and climate change. *Science*, 320, 1444–1449. https://doi.org/10.5849/jof.15-999
 
-10. Bounoua, L., Collatz, G. J., Los, S. O., Sellers, P. J., Dazlich, D. A., Tucker, C. J., & Randall, D. A. (2000). Sensitivity of climate to changes in NDVI. *Journal of Climate*, 13, 2277–2292.
+10. Bounoua, L., Collatz, G. J., Los, S. O., Sellers, P. J., Dazlich, D. A., Tucker, C. J., & Randall, D. A. (2000). Sensitivity of climate to changes in NDVI. *Journal of Climate*, 13, 2277–2292. https://doi.org/10.1175/1520-0442(2000)013<2277:soctci>2.0.co;2
 
 11. Bright, R. M., Davin, E., Halloran, T. O., Pongratz, J., Zhao, K., & Cescatti, A. (2017). Local temperature response to land cover and management change driven by non-radiative processes. *Nature Climate Change*, 7, 296–302. https://doi.org/10.1038/NCLIMATE3250
 
@@ -296,7 +296,7 @@ The data that support the findings of this study are available in Zenodo at 10.5
 
 16. Chen, M., Shi, W., Xie, P., Silva, V. B. S., Kousky, V. E., Higgins, R. W., & Janowiak, J. E. (2008). Assessing objective techniques for gauge-based analyses of global daily precipitation. *Journal of Geophysical Research–Atmospheres*, 113, 1–13. https://doi.org/10.1029/2007JD009132
 
-17. Dai, A., Trenberth, K. E., & Karl, T. R. (1999). Effects of clouds, soil moisture, precipitation, and water vapor on diurnal temperature range. *Journal of Climate*, 12, 2451–2473. https://doi.org/10.1175/1520-0442(1999)012<2451:eocsmp&gt;2.0.co;2
+17. Dai, A., Trenberth, K. E., & Karl, T. R. (1999). Effects of clouds, soil moisture, precipitation, and water vapor on diurnal temperature range. *Journal of Climate*, 12, 2451–2473. https://doi.org/10.1175/1520-0442(1999)012<2451:eocsmp&gt;2.0.co;2 https://doi.org/10.1175/1520-0442(1999)012<2451:eocsmp>2.0.co;2
 
 18. Deardorff, J. W. (1978). Efficient prediction of ground surface temperature and moisture, with inclusion of a layer of vegetation. *Journal of Geophysical Research*, 83, 1889. https://doi.org/10.1029/jc083ic04p01889
 
@@ -314,7 +314,7 @@ The data that support the findings of this study are available in Zenodo at 10.5
 
 25. Feddema, J. J., Oleson, K. W., Bonan, G. B., Mearns, L. O., Buja, L. E., Meehl, G. A., & Washington, W. M. (2005). The importance of land-cover change in simulating future climates. *Science*, 310, 1674–1678. https://doi.org/10.1126/science.1118160
 
-26. Feldman, A. F., Gianotti, D. J. S., Trigo, I. F., Salvucci, G. D., & Entekhabi, D. (2022). Observed landscape responsiveness to climate forcing. *Water Resources Research*, 58, e2021WR030316.
+26. Feldman, A. F., Gianotti, D. J. S., Trigo, I. F., Salvucci, G. D., & Entekhabi, D. (2022). Observed landscape responsiveness to climate forcing. *Water Resources Research*, 58, e2021WR030316. https://doi.org/10.1029/2021wr030316
 
 27. Feldman, A. F., Konings, A. G., Piles, M., & Entekhabi, D. (2021). The multi-temporal dual channel algorithm (MT-DCA) (Version 5) \[Data set\]. *Zenodo*. https://doi.org/10.5281/zenodo.5579549
 
@@ -322,7 +322,7 @@ The data that support the findings of this study are available in Zenodo at 10.5
 
 29. Forzieri, G., Alkama, R., Miralles, D. G., & Cescatti, A. (2018). Satellites reveal contrasting responses of regional climate to the widespread greening of earth. *Science*, 360, 1180–1184. https://doi.org/10.1126/science.aap9664
 
-30. Forzieri, G., Miralles, D. G., Ciais, P., Alkama, R., Ryu, Y., Duveiller, G., Zhang, K., Robertson, E., Kautz, M., & Martens, B. (2020). Increased control of vegetation on global terrestrial energy fluxes. *Nature Climate Change*, 10, 41558.
+30. Forzieri, G., Miralles, D. G., Ciais, P., Alkama, R., Ryu, Y., Duveiller, G., Zhang, K., Robertson, E., Kautz, M., & Martens, B. (2020). Increased control of vegetation on global terrestrial energy fluxes. *Nature Climate Change*, 10, 41558. https://doi.org/10.1038/s41558-020-0717-0
 
 31. Freitas, S. C., Trigo, I. F., Bioucas-Dias, J. M., & Göttsche, F. M. (2010). Quantifying the uncertainty of land surface temperature retrievals from SEVIRI/Meteosat. *IEEE Transactions on Geoscience and Remote Sensing*, 48, 523–534. https://doi.org/10.1109/TGRS.2009.2027697
 
@@ -386,7 +386,7 @@ The data that support the findings of this study are available in Zenodo at 10.5
 
 61. Novick, K. A., Ficklin, D. L., Stoy, P. C., Williams, C. A., Bohrer, G., Oishi, A. C., Papuga, S. A., Blanken, P. D., Noormets, A., Sulman, B. N., Scott, R. L., Wang, L., & Phillips, R. P. (2016). The increasing importance of atmospheric demand for ecosystem water and carbon fluxes. *Nature Climate Change*, 6, 1023–1027. https://doi.org/10.1038/nclimate3114
 
-62. Noy-Meir, I. (1973). Desert ecosystems: Environment and producers. *Annual Review of Ecology and Systematics*, 4, 25–52.
+62. Noy-Meir, I. (1973). Desert ecosystems: Environment and producers. *Annual Review of Ecology and Systematics*, 4, 25–52. https://doi.org/10.1146/annurev.es.04.110173.000325
 
 63. Osborne, C. P., & Sack, L. (2012). Evolution of C<sub>4</sub> plants: A new hypothesis for an interaction of CO<sub>2</sub> and water relations mediated by plant hydraulics. *Philosophical Transactions of the Royal Society B: Biological Sciences*, 367, 583–600. https://doi.org/10.1098/rstb.2011.0261
 
@@ -406,13 +406,13 @@ The data that support the findings of this study are available in Zenodo at 10.5
 
 71. Rigden, A. J., Mueller, N. D., Holbrook, N. M., Pillai, N., & Huybers, P. (2020). Combined influence of soil moisture and atmospheric evaporative demand is important for accurately predicting US maize yields. *Nature Food*, 1, 127–133. https://doi.org/10.1038/s43016-020-0028-7
 
-72. Rigden, A. J., & Li, D. (2017). Attribution of surface temperature anomalies induced by land use and land cover changes. *Geophysical Research Letters*, 44, 6814–6822. https://doi.org/10.1002/2017GL073811.
+72. Rigden, A. J., & Li, D. (2017). Attribution of surface temperature anomalies induced by land use and land cover changes. *Geophysical Research Letters*, 44, 6814–6822. https://doi.org/10.1002/2017GL073811. https://doi.org/10.1002/2017gl073811.received
 
-73. Rohatyn, S., Yakir, D., Rotenberg, E., & Carmel, Y. (2022). Limited climate change mitigation potential through forestation of the vast dryland regions. *Science*, 377, 1436–1439.
+73. Rohatyn, S., Yakir, D., Rotenberg, E., & Carmel, Y. (2022). Limited climate change mitigation potential through forestation of the vast dryland regions. *Science*, 377, 1436–1439. https://doi.org/10.1126/science.abm9684
 
-74. Rotenberg, E., & Yakir, D. (2010). Contribution of semi-arid forests to the climate system. *Science*, 327, 451–454.
+74. Rotenberg, E., & Yakir, D. (2010). Contribution of semi-arid forests to the climate system. *Science*, 327, 451–454. https://doi.org/10.1126/science.1179998
 
-75. Sellers, P. J., Heiser, M. D., & Hall, F. G. (1992). Relations between surface conductance and spectral vegetation indices at intermediate (100 m<sup>2</sup> to 15 km<sup>2</sup>) length scale. *Journal of Geophysical Research*, 97, 19033–19059.
+75. Sellers, P. J., Heiser, M. D., & Hall, F. G. (1992). Relations between surface conductance and spectral vegetation indices at intermediate (100 m<sup>2</sup> to 15 km<sup>2</sup>) length scale. *Journal of Geophysical Research*, 97, 19033–19059. https://doi.org/10.1029/92jd01096
 
 76. Seneviratne, S. I., Corti, T., Davin, E. L., Hirschi, M., Jaeger, E. B., Lehner, I., Orlowsky, B., & Teuling, A. J. (2010). Earth-science reviews investigating soil moisture—Climate interactions in a changing climate: A review. *Earth-Science Reviews*, 99, 125–161. https://doi.org/10.1016/j.earscirev.2010.02.004
 
@@ -420,7 +420,7 @@ The data that support the findings of this study are available in Zenodo at 10.5
 
 78. Short Gianotti, D. J., Rigden, A. J., Salvucci, G. D., & Entekhabi, D. (2019). Satellite and station observations demonstrate water availability's effect on continental-scale evaporative and photosynthetic land surface dynamics. *Water Resources Research*, 55, 540–554. https://doi.org/10.1029/2018WR023726
 
-79. Silvério, D. V., Brando, P. M., Macedo, M. N., Beck, P. S., Bustamante, M., & Coe, M. T. (2015). Agricultural expansion dominates climate changes in southeastern Amazonia: The overlooked non-GHG forcing. *Environmental Research Letters*, 10, 104015.
+79. Silvério, D. V., Brando, P. M., Macedo, M. N., Beck, P. S., Bustamante, M., & Coe, M. T. (2015). Agricultural expansion dominates climate changes in southeastern Amazonia: The overlooked non-GHG forcing. *Environmental Research Letters*, 10, 104015. https://doi.org/10.1088/1748-9326/10/10/104015
 
 80. Sperry, J. S., Wang, Y., Wolfe, B. T., Mackay, D. S., Anderegg, W. R. L., McDowell, N. G., & Pockman, W. T. (2016). Pragmatic hydraulic theory predicts stomatal responses to climatic water deficits. *The New Phytologist*, 212, 577–589. https://doi.org/10.1111/nph.14059
 
@@ -434,7 +434,7 @@ The data that support the findings of this study are available in Zenodo at 10.5
 
 85. Trigo, I. F., DaCamara, C. C., Viterbo, P., Roujean, J.-L., Olesen, F., Barroso, C., Coca, F. C., Carrer, D., Freitas, S. C., García-Haro, J., Geiger, B., Gellens-Meulenberghs, F., Ghilain, N., Meliá, J., Pessanha, L., Siljamo, N., & Arboleda, A. (2011). The satellite application facility on land surface analysis. *International Journal of Remote Sensing*, 32, 2725–2744. https://doi.org/10.1080/01431161003743199
 
-86. Trigo, I. F., Ermida, S. L., Martins, J. P. A., Gouveia, C. M., Gottsche, F.-M., & Frietas, S. C. (2021). Validation and consistency of land surface temperature from geostationary and polar orbit platforms: SEVIRI/MSG and AVHRR/Metop. *ISPRS Journal of Photogrammetry and Remote Sensing*, 175, 282–297.
+86. Trigo, I. F., Ermida, S. L., Martins, J. P. A., Gouveia, C. M., Gottsche, F.-M., & Frietas, S. C. (2021). Validation and consistency of land surface temperature from geostationary and polar orbit platforms: SEVIRI/MSG and AVHRR/Metop. *ISPRS Journal of Photogrammetry and Remote Sensing*, 175, 282–297. https://doi.org/10.1016/j.isprsjprs.2021.03.013
 
 87. Tuttle, S. E., & Salvucci, G. D. (2017). Confounding factors in determining causal soil moisture-precipitation feedback. *Water Resources Research*, 53, 5531–5544. https://doi.org/10.1002/2016WR019869
 

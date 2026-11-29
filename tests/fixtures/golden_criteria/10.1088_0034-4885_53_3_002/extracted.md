@@ -8,7 +8,7 @@ source: "iop_pdf"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 74771
+token_estimate: 74699
 ---
 
 # The structure of micelles and microemulsions
@@ -17,23 +17,13 @@ token_estimate: 74771
 
 
 
-#### You may also like 
-
 # The structure of micelles and microemulsions 
 
 To cite this article: Y Chevalier and T Zemb 1990 Rep. Prog. Phys. 53 279 
 
-- <u>Phase behaviour and self-assembly patterns of surfactant mixtures in solutions</u> Natalya A Smirnova 
-
-- <u>Microemulsions: experimental aspects</u> L T Lee, D Langevin, K Wong et al. 
-
-- <u>Recent Advances in The Physics of Microemulsions</u> 
-
-- D Langevin 
-
 View the <u>article online</u> for updates and enhancements. 
 
-This content was downloaded from IP address 162.105.199.139 on 19/09/2026 at 03:14 
+This content was downloaded from IP address 162.105.199.139 on 29/11/2026 at 06:56 
 
 Rep. Prog. Phys. **53** (1990) 279-371. Printed in the **UK** 
 

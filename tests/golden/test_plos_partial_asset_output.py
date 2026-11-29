@@ -8,6 +8,7 @@ from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.plos import PlosClient, parse_plos_xml
 from paper_fetch.workflow.rendering import rewrite_markdown_asset_links
 from tests.golden_corpus import golden_corpus_fixture_for_doi
+from tests.golden_criteria import golden_criteria_dir_for_doi
 from tests.support._paper_fetch_support import FixtureHtmlTransport
 
 
@@ -25,7 +26,7 @@ def test_captured_plos_partial_formulas_keep_identity_in_saved_markdown(
     downloads = []
     for index, asset in enumerate(formulas[:downloaded_count], 1):
         original = next(
-            fixture.raw_path.parent.glob(
+            golden_criteria_dir_for_doi(fixture.doi).glob(
                 f"acquisition/official-reacquisition-2026-09-19/assets/*e00{index}.png"
             )
         )

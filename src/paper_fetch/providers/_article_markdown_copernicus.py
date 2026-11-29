@@ -305,6 +305,7 @@ def parse_copernicus_xml(
         source_url=source_url,
         base_metadata=base_metadata,
         xml_root=root,
+        mixed_citation_only=True,
     )
     return (
         _promote_copernicus_official_graphics(extraction)

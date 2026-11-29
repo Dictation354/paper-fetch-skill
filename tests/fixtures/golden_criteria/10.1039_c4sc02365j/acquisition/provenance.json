@@ -1259,6 +1259,22 @@
       "provider": "rsc",
       "status_code": 200,
       "transport": "http"
+    },
+    {
+      "doi": "10.1039/c4sc02365j",
+      "provider": "rsc",
+      "final_url": "https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:51:23.037166+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 465978,
+      "sha256": "33240c990b89c52c8e0245a38f3ce212eab368976ffb3f2ef238d0a2e2ee766f",
+      "route": "browser_html",
+      "source_url": "https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with"
     }
   ],
   "html_capture_backend": "byparr"

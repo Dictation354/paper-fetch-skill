@@ -59,6 +59,22 @@
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes",
       "original_body_file": "acquisition/source-completion-2026-09-18/002-http_response_entity.xml"
+    },
+    {
+      "doi": "10.5194/nhess-24-1-2024",
+      "provider": "copernicus",
+      "final_url": "https://nhess.copernicus.org/articles/24/1/2024/nhess-24-1-2024.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "application/xml"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:01:49.142936+00:00",
+      "body_file": "original.xml",
+      "size": 105501,
+      "sha256": "b59403b074c8f86e331704baf8daf15aabca0e99860aa88dd712f1fcda647af6",
+      "route": "xml",
+      "source_url": "https://nhess.copernicus.org/articles/24/1/2024/nhess-24-1-2024.xml"
     }
   ]
 }

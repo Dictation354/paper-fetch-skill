@@ -731,11 +731,14 @@ def _reference_doi(ref: ET.Element) -> str:
     return normalize_doi(fallback_doi) if fallback_doi else ""
 
 
-def extract_jats_references(root: ET.Element) -> list[dict[str, Any]]:
+def extract_jats_references(
+    root: ET.Element, *, mixed_citation_only: bool = False
+) -> list[dict[str, Any]]:
     references: list[dict[str, Any]] = []
     for index, ref in enumerate(iter_descendants(root, "ref"), start=1):
         label = normalize_text(child_text(ref, "label"))
         citation = first_child(ref, "mixed-citation")
+        use_mixed_body = mixed_citation_only and citation is not None
         if citation is None:
             citation = first_child(ref, "element-citation")
         if citation is None:
@@ -747,7 +750,7 @@ def extract_jats_references(root: ET.Element) -> list[dict[str, Any]]:
             if citation is not None
             else " ".join(ref.itertext())
         )
-        if label:
+        if label and not use_mixed_body:
             label_text = label.strip("[](). ")
             body = normalize_text(
                 re.sub(rf"^\[?\s*{re.escape(label_text)}\s*\]?\.?\s*", "", body)
@@ -758,7 +761,7 @@ def extract_jats_references(root: ET.Element) -> list[dict[str, Any]]:
         raw = f"{raw_label}. {body}" if raw_label.isdigit() else f"[{raw_label}] {body}"
         references.append(
             {
-                "raw": raw,
+                "raw": body if use_mixed_body and not label.isdecimal() else raw,
                 "doi": _reference_doi(ref) or None,
                 "title": _reference_title(ref) or None,
                 "year": _reference_year(ref) or None,
@@ -774,6 +777,7 @@ def parse_jats_xml(
     source_url: str = "",
     base_metadata: Mapping[str, Any] | None = None,
     xml_root: ET.Element | None = None,
+    mixed_citation_only: bool = False,
 ) -> JatsExtraction | None:
     try:
         root = (
@@ -857,7 +861,7 @@ def parse_jats_xml(
         ):
             assets.append(entry)
     markdown_text = normalize_lines([*body_lines, *back_lines])
-    references = extract_jats_references(root)
+    references = extract_jats_references(root, mixed_citation_only=mixed_citation_only)
     if references:
         metadata["references"] = references
 

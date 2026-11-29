@@ -1,56 +1,1275 @@
 {
   "has": {
     "title": true,
-    "authors": false,
-    "abstract": false,
+    "authors": true,
+    "abstract": true,
     "body": true,
     "figures": false,
-    "references": false,
-    "data_availability": false,
+    "references": true,
+    "data_availability": true,
     "code_availability": false
   },
   "counts": {
-    "sections": 1,
-    "abstract_sections": 0,
-    "body_sections": 1,
+    "sections": 33,
+    "abstract_sections": 1,
+    "body_sections": 30,
     "figures": 0,
     "tables": 0,
-    "references": 0
+    "references": 28
   },
   "expected_content_kind": "fulltext",
   "source_review": {
     "sample_id": "10.3390_en16186655",
     "provider": "mdpi",
     "doi": "10.3390/en16186655",
-    "original": "tests/fixtures/golden_criteria/10.3390_en16186655/original.pdf",
-    "sha256": "7cb86e91200f6461d6f21e6d14a0fb3e1e91c4873ac5eb0d89c974b22a589e47",
-    "format": "pdf",
-    "review_method": "original PDF identity and role validation; complete readable file; real converter return value compared unchanged through provider assembly",
+    "original": "tests/fixtures/golden_criteria/10.3390_en16186655/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "6968976d2275c1009286f667e46c8c5af95c39d514e1dbc90794324fab209a8c",
+    "format": "html",
+    "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
-      "pdf": {
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_pdf_identity_and_converter_passthrough",
+      "authors": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_complete_source_author_order",
+        "source_count": 4,
+        "scope": "complete captured author list and order"
+      },
+      "references": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_reference_text_and_doi",
+        "source_count": 28,
+        "scope": "all captured reference text, numeric tokens and independently decoded DOI, in source order"
+      },
+      "prose": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_prose_blocks_in_order",
+        "source_count": 259,
+        "scope": "Selected source prose and heading runs in order; decimal points, signs, case and scientific script roles retained; editorial punctuation normalized. Citation/footnote markers are separately scoped."
+      },
+      "figures": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_figure_captions",
+        "source_count": 66,
+        "scope": "Captured caption runs preserve scientific symbols; captions bound to their own source image or original shared panel group. Explicit inline assets also checked against available retained prose neighbors."
+      },
+      "tables": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_cells",
+        "source_count": 294,
+        "scope": "Source data rows and column assignments checked within owned output table groups without reuse; scripts and fractions retained. Captured float/callout and gallery placement contracts applied; one-column boxes and semantic lists retain text checks."
+      },
+      "notes_and_statements": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_notes_and_retained_statements",
         "source_count": 1,
-        "scope": "target identity; readable complete PDF; provider assembly; exact converter payload retained"
+        "scope": "all captured table notes and bounded data/code availability statements"
+      },
+      "tex": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_tex_formulas_preserve_structure",
+        "source_count": 0,
+        "scope": "source TeX including scripts/fractions; whitespace, display style and equivalent delimiters normalized"
+      },
+      "mathml": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_mathml_numeric_and_structural_facts",
+        "source_count": 0,
+        "scope": "numeric content, identifiers, critical operators and minimum subscript/superscript/fraction/root structure per original expression; not full AST equivalence"
+      },
+      "citation_targets": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_citations_resolve_to_ordered_references",
+        "source_count": 0,
+        "scope": "original callout targets map to the same ordered bibliography and DOI; not a proof of all final inline anchors"
+      },
+      "image_identity": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_rendered_images_have_original_source_identity",
+        "source_count": null,
+        "scope": "each emitted image has original URL/rendition identity; every captured figure with an image maps back to that same figure DOM or same-page viewer entry; captured binaries use separate collection tests"
       }
     },
     "limitations": [
-      "PDF conversion layout, references, formulas, tables and OCR are excluded.",
-      "The existing converter is invoked and its returned text is treated as opaque; comparisons do not rate pymupdf4llm conversion quality.",
-      "Unknown historical HTTP status/final URL remain unknown in acquisition/provenance.json.",
+      "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
+      "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
+      "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
-    "pdf": {
-      "pages": 36,
-      "encrypted": false,
-      "repaired": false,
-      "role": "main_article",
-      "role_evidence": "canonical pdf_fallback target identity and complete document; preview/supplementary rejection is covered separately"
-    },
-    "provenance": null,
+    "author_source": "meta[name=\"citation_author\"]",
+    "provenance": "tests/fixtures/golden_criteria/10.3390_en16186655/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
-    ]
-  }
+    ],
+    "formula_audit": {
+      "selected": 0,
+      "tex_checked": 0,
+      "mathml_checked": 0,
+      "empty_excluded": 0
+    }
+  },
+  "source_objects": [
+    {
+      "sha256": "6968976d2275c1009286f667e46c8c5af95c39d514e1dbc90794324fab209a8c",
+      "tables": [
+        {
+          "object_index": 0,
+          "id": null,
+          "node_sha256": "df82e0c595be65426af2909da0dbeb1bb8cedb767cb2e66f05db3fc9c9b72d80",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              1,
+              [
+                2,
+                3
+              ]
+            ],
+            [
+              2,
+              [
+                4,
+                5
+              ]
+            ],
+            [
+              3,
+              [
+                6,
+                7
+              ]
+            ],
+            [
+              4,
+              [
+                8,
+                9
+              ]
+            ],
+            [
+              5,
+              [
+                10,
+                11
+              ]
+            ],
+            [
+              6,
+              [
+                12,
+                13
+              ]
+            ],
+            [
+              7,
+              [
+                14,
+                15
+              ]
+            ],
+            [
+              8,
+              [
+                16,
+                17
+              ]
+            ],
+            [
+              9,
+              [
+                18,
+                19
+              ]
+            ],
+            [
+              10,
+              [
+                20,
+                21
+              ]
+            ],
+            [
+              11,
+              [
+                22,
+                23
+              ]
+            ]
+          ],
+          "cells": [
+            "Axial clearance of combustion chamber",
+            "5.24 mm",
+            "Clearance volume",
+            "25 cm^{3}",
+            "Cylinder bore",
+            "82 mm",
+            "Piston stroke",
+            "41 mm",
+            "Cylinder displacement volume",
+            "216.52 cm^{3}",
+            "Compression ratio",
+            "9.66",
+            "Inlet valve diameter",
+            "38 mm",
+            "Inlet valve seat angle",
+            "45°",
+            "Inlet valve lift",
+            "7.719 mm",
+            "Exhaust valve diameter",
+            "31 mm",
+            "Exhaust valve seat angle",
+            "45°",
+            "Exhaust valve lift",
+            "7.719 mm"
+          ]
+        },
+        {
+          "object_index": 1,
+          "id": null,
+          "node_sha256": "1bb28dd6e6dc622de7b0ae5d34ee5bc8e116e398574ea53f8705c94d96c3c92a",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            ],
+            [
+              1,
+              [
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13
+              ]
+            ],
+            [
+              2,
+              [
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20
+              ]
+            ],
+            [
+              3,
+              [
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ]
+            ],
+            [
+              4,
+              [
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34
+              ]
+            ],
+            [
+              5,
+              [
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41
+              ]
+            ]
+          ],
+          "cells": [
+            "Simulation",
+            "Speed (rpm)",
+            "Relative Throttle Angle",
+            "Air Flow (%)",
+            "IMEP (bar)",
+            "Torque (Νm)",
+            "Power (kW)",
+            "THR10",
+            "1000",
+            "10%",
+            "55%",
+            "0.51",
+            "0.88",
+            "0.09",
+            "THR20",
+            "1000",
+            "20%",
+            "73%",
+            "1.02",
+            "1.76",
+            "0.18",
+            "THR30",
+            "1000",
+            "30%",
+            "88%",
+            "5.24",
+            "9.03",
+            "0.95",
+            "THR50",
+            "1000",
+            "50%",
+            "96%",
+            "6.12",
+            "10.54",
+            "1.10",
+            "THR100",
+            "1000",
+            "100%",
+            "99%",
+            "6.17",
+            "10.63",
+            "1.11"
+          ]
+        },
+        {
+          "object_index": 2,
+          "id": null,
+          "node_sha256": "0557c4d88040f6c3ecfcb1a48c39a4ae7ac93fb73427846c24c55197079256d4",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            [
+              1,
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            [
+              2,
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11
+              ]
+            ],
+            [
+              4,
+              [
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              5,
+              [
+                15,
+                16,
+                17
+              ]
+            ],
+            [
+              6,
+              [
+                18,
+                19,
+                20
+              ]
+            ]
+          ],
+          "cells": [
+            "Engine Variable",
+            "Value",
+            "Unit",
+            "Speed",
+            "1300",
+            "rpm",
+            "Indicated torque",
+            "28.3",
+            "Nm",
+            "Brake torque (crank equivalent)",
+            "4.96",
+            "Nm",
+            "Indicated power",
+            "5.65",
+            "kW",
+            "Brake power",
+            "0.99",
+            "kW",
+            "Mechanical efficiency",
+            "17.52",
+            "%"
+          ]
+        },
+        {
+          "object_index": 3,
+          "id": null,
+          "node_sha256": "ba303b64f9718f5133216ec81f4363267d6f3f53b1b882c55ab88be294adc053",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            [
+              1,
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            [
+              2,
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11
+              ]
+            ],
+            [
+              4,
+              [
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              5,
+              [
+                15,
+                16,
+                17
+              ]
+            ],
+            [
+              6,
+              [
+                18,
+                19,
+                20
+              ]
+            ]
+          ],
+          "cells": [
+            "Engine Variable",
+            "Value",
+            "Unit",
+            "Speed",
+            "1300",
+            "rpm",
+            "Indicated torque",
+            "19.1",
+            "Nm",
+            "Brake torque (crank equivalent)",
+            "4.8",
+            "Nm",
+            "Indicated power",
+            "2.60",
+            "kW",
+            "Brake power",
+            "0.66",
+            "kW",
+            "Mechanical efficiency",
+            "25.13",
+            "%"
+          ]
+        },
+        {
+          "object_index": 4,
+          "id": null,
+          "node_sha256": "d652288ab559ba294be0bf77ec303f36e915f57bb2445df592cad2ac4338dd22",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            [
+              1,
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            [
+              2,
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11
+              ]
+            ],
+            [
+              4,
+              [
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              5,
+              [
+                15,
+                16,
+                17
+              ]
+            ],
+            [
+              6,
+              [
+                18,
+                19,
+                20
+              ]
+            ]
+          ],
+          "cells": [
+            "Engine Variable",
+            "Value",
+            "Unit",
+            "Speed",
+            "2000",
+            "rpm",
+            "Indicated torque",
+            "29.9",
+            "Nm",
+            "Brake torque (crank equivalent)",
+            "4.9",
+            "Nm",
+            "Indicated power",
+            "6.28",
+            "kW",
+            "Brake power",
+            "1.03",
+            "kW",
+            "Mechanical efficiency",
+            "16.39%",
+            "%"
+          ]
+        },
+        {
+          "object_index": 5,
+          "id": null,
+          "node_sha256": "fff0076f7dd366e7b28a2601958bd3102033977a5bd49755ac232b6bbbfabb75",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            [
+              1,
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            [
+              2,
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11
+              ]
+            ],
+            [
+              4,
+              [
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              5,
+              [
+                15,
+                16,
+                17
+              ]
+            ],
+            [
+              6,
+              [
+                18,
+                19,
+                20
+              ]
+            ]
+          ],
+          "cells": [
+            "Engine Variable",
+            "Value",
+            "Unit",
+            "Speed",
+            "1200",
+            "rpm",
+            "Indicated torque",
+            "21.2",
+            "Nm",
+            "Brake torque (crank equivalent)",
+            "4.2",
+            "Nm",
+            "Indicated power",
+            "2.67",
+            "kW",
+            "Brake power",
+            "0.53",
+            "kW",
+            "Mechanical efficiency",
+            "19.81",
+            "%"
+          ]
+        },
+        {
+          "object_index": 6,
+          "id": null,
+          "node_sha256": "f54f4cf9651ee20d0469cd72587f5f133e23af41dfee5a6a79899ed9269a6854",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            [
+              1,
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            [
+              2,
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11
+              ]
+            ],
+            [
+              4,
+              [
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              5,
+              [
+                15,
+                16,
+                17
+              ]
+            ],
+            [
+              6,
+              [
+                18,
+                19,
+                20
+              ]
+            ],
+            [
+              7,
+              [
+                21,
+                22,
+                23
+              ]
+            ],
+            [
+              8,
+              [
+                24,
+                25,
+                26
+              ]
+            ]
+          ],
+          "cells": [
+            "Engine Variable",
+            "Value",
+            "Unit",
+            "Speed",
+            "1400",
+            "rpm",
+            "Ignition timing",
+            "12",
+            "deg",
+            "Indicated torque",
+            "20.18",
+            "Nm",
+            "Brake torque (crank equivalent)",
+            "4.35",
+            "Nm",
+            "Indicated power",
+            "2.967",
+            "kW",
+            "Brake power",
+            "0.639",
+            "kW",
+            "Mechanical efficiency",
+            "21.54",
+            "%",
+            "Engine coolant temperature",
+            "91.2",
+            "°C"
+          ]
+        },
+        {
+          "object_index": 7,
+          "id": null,
+          "node_sha256": "7e559ed1788004229fe4b739e7d23f8c09d07bd6cbe7adb48f7d780875a6856a",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            [
+              1,
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            [
+              2,
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11
+              ]
+            ],
+            [
+              4,
+              [
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              5,
+              [
+                15,
+                16,
+                17
+              ]
+            ],
+            [
+              6,
+              [
+                18,
+                19,
+                20
+              ]
+            ]
+          ],
+          "cells": [
+            "Engine-Out Emissions",
+            "Value",
+            "Unit",
+            "HC",
+            "406.47",
+            "ppm",
+            "CO",
+            "0.245",
+            "%",
+            "CO_{2}",
+            "7.16",
+            "%",
+            "NO",
+            "1526.35",
+            "ppm",
+            "O_{2}",
+            "9.89",
+            "%",
+            "NO_{x}",
+            "1609.89",
+            "ppm"
+          ]
+        },
+        {
+          "object_index": 8,
+          "id": null,
+          "node_sha256": "6f47a52ce9310ff41000364d2330bc01b92c8f5b8f05473e24e92e0484108453",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            [
+              1,
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            [
+              2,
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11
+              ]
+            ],
+            [
+              4,
+              [
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              5,
+              [
+                15,
+                16,
+                17
+              ]
+            ],
+            [
+              6,
+              [
+                18,
+                19,
+                20
+              ]
+            ],
+            [
+              7,
+              [
+                21,
+                22,
+                23
+              ]
+            ],
+            [
+              8,
+              [
+                24,
+                25,
+                26
+              ]
+            ]
+          ],
+          "cells": [
+            "Engine Variable",
+            "Value",
+            "Unit",
+            "Speed",
+            "1500",
+            "rpm",
+            "Ignition timing",
+            "19",
+            "deg",
+            "Indicated torque",
+            "25.9",
+            "Nm",
+            "Brake torque (crank equivalent)",
+            "4.01",
+            "Nm",
+            "Indicated power",
+            "4.09",
+            "kW",
+            "Brake power",
+            "0.65",
+            "kW",
+            "Mechanical efficiency",
+            "15.8",
+            "%",
+            "Engine coolant temperature",
+            "97.8",
+            "°C"
+          ]
+        },
+        {
+          "object_index": 9,
+          "id": null,
+          "node_sha256": "9a73906e5e610643c56130faaf310289d86aa6c954663a1ca6a3b32fa31c414b",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            [
+              1,
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            [
+              2,
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11
+              ]
+            ],
+            [
+              4,
+              [
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              5,
+              [
+                15,
+                16,
+                17
+              ]
+            ],
+            [
+              6,
+              [
+                18,
+                19,
+                20
+              ]
+            ]
+          ],
+          "cells": [
+            "Engine-Out Emissions",
+            "Value",
+            "Unit",
+            "HC",
+            "302.939",
+            "ppm",
+            "CO",
+            "1.162",
+            "%",
+            "CO_{2}",
+            "7.386",
+            "%",
+            "NO",
+            "1073.62",
+            "ppm",
+            "O_{2}",
+            "9.696",
+            "%",
+            "NO_{x}",
+            "1129.25",
+            "ppm"
+          ]
+        },
+        {
+          "object_index": 10,
+          "id": null,
+          "node_sha256": "a555236595de4adba74f50a0644b9536151aa3f1b1a1afc6028fdaea497f1323",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            [
+              1,
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            [
+              2,
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11
+              ]
+            ],
+            [
+              4,
+              [
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              5,
+              [
+                15,
+                16,
+                17
+              ]
+            ],
+            [
+              6,
+              [
+                18,
+                19,
+                20
+              ]
+            ],
+            [
+              7,
+              [
+                21,
+                22,
+                23
+              ]
+            ],
+            [
+              8,
+              [
+                24,
+                25,
+                26
+              ]
+            ]
+          ],
+          "cells": [
+            "Engine Variable",
+            "Value",
+            "Unit",
+            "Speed",
+            "2000",
+            "rpm",
+            "Ignition timing",
+            "20",
+            "deg",
+            "Indicated torque",
+            "28.7",
+            "Nm",
+            "Brake torque (crank equivalent)",
+            "3.9",
+            "Nm",
+            "Indicated power",
+            "6.0",
+            "kW",
+            "Brake power",
+            "0.83",
+            "kW",
+            "Mechanical efficiency",
+            "13.7",
+            "%",
+            "Engine coolant temperature",
+            "94.7",
+            "°C"
+          ]
+        },
+        {
+          "object_index": 11,
+          "id": null,
+          "node_sha256": "6d9673ccd0c151b3a900c03ce179830e21623a847096b83a4c502eb1e4133946",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            [
+              1,
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            [
+              2,
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11
+              ]
+            ],
+            [
+              4,
+              [
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              5,
+              [
+                15,
+                16,
+                17
+              ]
+            ],
+            [
+              6,
+              [
+                18,
+                19,
+                20
+              ]
+            ]
+          ],
+          "cells": [
+            "Engine-Out Emissions",
+            "Value",
+            "Unit",
+            "HC",
+            "280",
+            "ppm",
+            "CO",
+            "0.9",
+            "%",
+            "CO_{2}",
+            "8.1",
+            "%",
+            "NO",
+            "1250",
+            "ppm",
+            "O_{2}",
+            "9.2",
+            "%",
+            "NO_{x}",
+            "1300",
+            "ppm"
+          ]
+        }
+      ],
+      "mathml": []
+    }
+  ]
 }

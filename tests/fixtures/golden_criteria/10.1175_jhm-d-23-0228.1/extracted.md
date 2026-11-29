@@ -217,7 +217,7 @@ The Somalia rain gauge data can be accessed from [https://climseries.faoswalim.o
 
 - Camberlin, P., and J. G. Wairoto, 1997: Intraseasonal wind anomalies related to wet and dry spells during the “long” and “short” rainy seasons in Kenya. <em>Theor. Appl. Climatol.</em>, **58**, 57–69, https://doi.org/10.1007/BF00867432.
 
-- Camberlin, P., and N. Philippon, 2002: The East African March–May rainy season: Associated atmospheric dynamics and predictability over the 1968–97 period. <em>J. Climate</em>, **15**, 1002–1019, https://doi.org/10.1175/1520-0442(2002)015<1002:TEAMMR&gt;2.0.CO;2.
+- Camberlin, P., and N. Philippon, 2002: The East African March–May rainy season: Associated atmospheric dynamics and predictability over the 1968–97 period. <em>J. Climate</em>, **15**, 1002–1019, https://doi.org/10.1175/1520-0442(2002)015<1002:TEAMMR&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(2002)015<1002:teammr>2.0.co;2
 
 - Camberlin, P., and R. E. Okoola, 2003: The onset and cessation of the “long rains” in eastern Africa and their interannual variability. <em>Theor. Appl. Climatol.</em>, **75**, 43–54, https://doi.org/10.1007/s00704-002-0721-5.
 

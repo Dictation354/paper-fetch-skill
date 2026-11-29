@@ -239,7 +239,7 @@ Analysis code to reproduce the analyses in this study can be found in the TRACER
 
 - Coleman, L. M., T. C. Marshall, M. Stolzenburg, T. Hamlin, P. R. Krehbiel, W. Rison, and R. J. Thomas, 2003: Effects of charge and electrostatic potential on lightning propagation. <em>J. Geophys. Res.</em>, **108**, 4298, https://doi.org/10.1029/2002JD002718.
 
-- Crum, T. D., and R. L. Alberty, 1993: The WSR-88D and the WSR-88D operational support facility. <em>Bull. Amer. Meteor. Soc.</em>, **74**, 1669–1688, https://doi.org/10.1175/1520-0477(1993)074<1669:TWATWO&gt;2.0.CO;2.
+- Crum, T. D., and R. L. Alberty, 1993: The WSR-88D and the WSR-88D operational support facility. <em>Bull. Amer. Meteor. Soc.</em>, **74**, 1669–1688, https://doi.org/10.1175/1520-0477(1993)074<1669:TWATWO&gt;2.0.CO;2. https://doi.org/10.1175/1520-0477(1993)074<1669:twatwo>2.0.co;2
 
 - Deierling, W., and W. A. Petersen, 2008: Total lightning activity as an indicator of updraft characteristics. <em>J. Geophys. Res.</em>, **113**, D16210, https://doi.org/10.1029/2007JD009598.
 
@@ -269,7 +269,7 @@ Analysis code to reproduce the analyses in this study can be found in the TRACER
 
 - Igel, A. L., and S. C. van den Heever, 2021: Invigoration or enervation of convective clouds by aerosols? <em>Geophys. Res. Lett.</em>, **48**, e2021GL093804, https://doi.org/10.1029/2021GL093804.
 
-- Jameson, A. R., M. J. Murphy, and E. P. Krider, 1996: Multiple-parameter radar observations of isolated Florida thunderstorms during the onset of electrification. <em>J. Appl. Meteor.</em>, **35**, 343–354, https://doi.org/10.1175/1520-0450(1996)035<0343:MPROOI&gt;2.0.CO;2.
+- Jameson, A. R., M. J. Murphy, and E. P. Krider, 1996: Multiple-parameter radar observations of isolated Florida thunderstorms during the onset of electrification. <em>J. Appl. Meteor.</em>, **35**, 343–354, https://doi.org/10.1175/1520-0450(1996)035<0343:MPROOI&gt;2.0.CO;2. https://doi.org/10.1175/1520-0450(1996)035<0343:mprooi>2.0.co;2
 
 - Jensen, M., R. Jundt, and H. Powers, 2019: Tracking Aerosol Convection Interactions ExpeRiment (TRACER) science plan. Tech. Rep. DOE/SC-ARM-19-017, 39 pp., https://www.arm.gov/publications/programdocs/doe-sc-arm-19-017.pdf.
 
@@ -317,7 +317,7 @@ Analysis code to reproduce the analyses in this study can be found in the TRACER
 
 - Reimel, K. J., and M. Kumjian, 2021: Evaluation of *K*<sub>DP</sub> estimation algorithm performance in rain using a known-truth framework. <em>J. Atmos. Oceanic Technol.</em>, **38**, 587–605, https://doi.org/10.1175/JTECH-D-20-0060.1.
 
-- Reynolds, S. E., M. Brook, and M. F. Gourley, 1957: Thunderstorm charge separation. <em>J. Meteor.</em>, **14**, 426–436, https://doi.org/10.1175/1520-0469(1957)014<0426:TCS&gt;2.0.CO;2.
+- Reynolds, S. E., M. Brook, and M. F. Gourley, 1957: Thunderstorm charge separation. <em>J. Meteor.</em>, **14**, 426–436, https://doi.org/10.1175/1520-0469(1957)014<0426:TCS&gt;2.0.CO;2. https://doi.org/10.1175/1520-0469(1957)014<0426:tcs>2.0.co;2
 
 - Romps, D. M., K. Latimer, Q. Zhu, T. Jurkat-Witschas, C. Mahnke, T. Prabhakaran, R. Weigel, and M. Wendisch, 2023: Air pollution unable to intensify storms via warm-phase invigoration. <em>Geophys. Res. Lett.</em>, **50**, e2022GL100409, https://doi.org/10.1029/2022GL100409.
 
@@ -349,7 +349,7 @@ Analysis code to reproduce the analyses in this study can be found in the TRACER
 
 - Sun, M., X. Qie, E. R. Mansell, D. Liu, Y. Yair, A. O. Fierro, S. Yuan, and J. Lu, 2023: Aerosol impacts on storm electrification and lightning discharges under different thermodynamic environments. <em>J. Geophys. Res. Atmos.</em>, **128**, e2022JD037450, https://doi.org/10.1029/2022JD037450.
 
-- Takahashi, T., 1978: Riming electrification as a charge generation mechanism in thunderstorms. <em>J. Atmos. Sci.</em>, **35**, 1536–1548, https://doi.org/10.1175/1520-0469(1978)035<1536:REAACG&gt;2.0.CO;2.
+- Takahashi, T., 1978: Riming electrification as a charge generation mechanism in thunderstorms. <em>J. Atmos. Sci.</em>, **35**, 1536–1548, https://doi.org/10.1175/1520-0469(1978)035<1536:REAACG&gt;2.0.CO;2. https://doi.org/10.1175/1520-0469(1978)035<1536:reaacg>2.0.co;2
 
 - van den Heever, S. C., and Coauthors, 2018: Aerosol-Cloud-Precipitation-Climate (ACPC) initiative: Deep convective cloud group roadmap. ACPC Tech. Rep., 13 pp., http://acpcinitiative.org/Docs/ACPC\_DCC\_Roadmap\_171019.pdf.
 
@@ -359,7 +359,7 @@ Analysis code to reproduce the analyses in this study can be found in the TRACER
 
 - Wang, D., and Coauthors, 2022: Linking synoptic patterns to cloud properties and local circulations over southeastern Texas. <em>J. Geophys. Res. Atmos.</em>, **127**, e2021JD035920, https://doi.org/10.1029/2021JD035920.
 
-- Weisman, M. L., and J. B. Klemp, 1982: The dependence of numerically simulated convective storms on vertical wind shear and buoyancy. <em>Mon. Wea. Rev.</em>, **110**, 504–520, https://doi.org/10.1175/1520-0493(1982)110<0504:TDONSC&gt;2.0.CO;2.
+- Weisman, M. L., and J. B. Klemp, 1982: The dependence of numerically simulated convective storms on vertical wind shear and buoyancy. <em>Mon. Wea. Rev.</em>, **110**, 504–520, https://doi.org/10.1175/1520-0493(1982)110<0504:TDONSC&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1982)110<0504:tdonsc>2.0.co;2
 
 - Williams, E. R., 1985: Large-scale charge separation in thunderclouds. <em>J. Geophys. Res.</em>, **90**, 6013–6025, https://doi.org/10.1029/JD090iD04p06013.
 

@@ -18,6 +18,7 @@ pytestmark = pytest.mark.usefixtures("chromium_policy")
     "case",
     [
         "pdf",
+        "byparr_pdf",
         "not_pdf",
         "wrong_identity",
         "direct_pdf",
@@ -30,6 +31,8 @@ pytestmark = pytest.mark.usefixtures("chromium_policy")
 def test_ieee_stamp_captures_subframe_response_without_download(
     tmp_path, monkeypatch, case, local_responses
 ):
+    byparr = case.startswith("byparr_")
+    case = case.removeprefix("byparr_")
     doi = "10.1109/MPER.1985.5526567"
     landing_path = "/document/5526567/"
     stamp_path = "/stamp/stamp.jsp?arnumber=5526567"
@@ -82,6 +85,26 @@ def test_ieee_stamp_captures_subframe_response_without_download(
         origin + path for path in (landing_path, stamp_path, target_path)
     ]
 
+    if byparr:
+        navigate_stamp_pdf = _pdf_fallback.navigate_stamp_pdf
+
+        def navigate_with_lost_body(*args, **kwargs):
+            initial, response, download = navigate_stamp_pdf(*args, **kwargs)
+            monkeypatch.setattr(
+                response,
+                "body",
+                mock.Mock(
+                    side_effect=RuntimeError(
+                        'Network.getResponseBody: Request "123" is not found'
+                    )
+                ),
+            )
+            return initial, response, download
+
+        monkeypatch.setattr(
+            _pdf_fallback, "navigate_stamp_pdf", navigate_with_lost_body
+        )
+
     with prepared_browser() as browser:
         context = browser.new_context()
         borrowed_page = context.new_page()
@@ -122,6 +145,7 @@ def test_ieee_stamp_captures_subframe_response_without_download(
             artifact_dir=tmp_path,
             headless=True,
             user_agent=None,
+            backend="byparr" if byparr else "scrapling",
         )
         kwargs = dict(
             artifact_dir=tmp_path,
@@ -154,6 +178,8 @@ def test_ieee_stamp_captures_subframe_response_without_download(
                     else "ieee_stamp_direct"
                 )
             assert result.diagnostics["identity"]["status"] == "match"
+            if byparr:
+                assert result.diagnostics["browser_pdf_refetched"] is True
             assert list(tmp_path.glob("*.pdf"))
         else:
             with pytest.raises(_pdf_fallback.PdfFetchFailure) as error:
@@ -187,3 +213,5 @@ def test_ieee_stamp_captures_subframe_response_without_download(
             "article_warm=1" in headers.get("cookie", "") for headers in target_requests
         )
         assert target_requests[0]["referer"] == target_requests[1]["referer"]
+        if byparr:
+            assert target_requests[-1]["sec-fetch-mode"] == "same-origin"

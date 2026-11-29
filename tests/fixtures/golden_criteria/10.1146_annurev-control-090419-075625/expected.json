@@ -183,16 +183,179 @@
         }
       ],
       "mathml": []
+    },
+    {
+      "sha256": "33fbe329bdeaf86fcd5d9113d6ebc01ad0946b12f606f953210cab5548b89d33",
+      "tables": [
+        {
+          "object_index": 0,
+          "id": null,
+          "node_sha256": "3e9f54c2857d8347bf213768cbf2561624b926021ef3689f8b1dbd0350da3537",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            [
+              1,
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            [
+              2,
+              [
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11
+              ]
+            ],
+            [
+              4,
+              [
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              5,
+              [
+                15,
+                16,
+                17
+              ]
+            ],
+            [
+              6,
+              [
+                18,
+                19,
+                20
+              ]
+            ],
+            [
+              7,
+              [
+                21,
+                22,
+                23
+              ]
+            ],
+            [
+              8,
+              [
+                24,
+                25,
+                26
+              ]
+            ],
+            [
+              9,
+              [
+                27,
+                28,
+                29
+              ]
+            ],
+            [
+              10,
+              [
+                30,
+                31,
+                32
+              ]
+            ],
+            [
+              11,
+              [
+                33,
+                34,
+                35
+              ]
+            ]
+          ],
+          "cells": [
+            "Section",
+            "Specific subtopic",
+            "References",
+            "Learning the System Dynamics",
+            "Robust models",
+            "37 – 41",
+            "",
+            "Parametric",
+            "44 – 61",
+            "",
+            "Nonparametric",
+            "64 – 70",
+            "",
+            "Stochastic models/robust in probability",
+            "71 – 73",
+            "",
+            "Parametric",
+            "77 – 84",
+            "",
+            "",
+            "",
+            "Learning the Controller Design",
+            "Performance-driven learning",
+            "—",
+            "",
+            "Bayesian optimization",
+            "102 – 108",
+            "",
+            "Terminal components",
+            "110 – 113",
+            "",
+            "",
+            "",
+            "Model Predictive Control for Safe Learning",
+            "—",
+            "72 , 73 , 127 – 138"
+          ]
+        },
+        {
+          "object_index": 1,
+          "id": "b1",
+          "node_sha256": "d56f2df84858807383912811c7018dd518e75c783b4036b14c61f9f0bf318bda",
+          "grid": [
+            [
+              0,
+              [
+                0
+              ]
+            ]
+          ],
+          "cells": [
+            "MODEL PREDICTIVE CONTROL WITH ACTIVE LEARNING AND DUAL CONTROL Dual control considers the challenge of simultaneous identification and control of dynamical systems ( 11 ) and was first studied by Feldbaum ( 26 , 27 ). In the optimal control setting, such as the problem in Equation 4 , the optimal policy needs to take the information gain over the horizon into account in order to address this trade-off. The problem can be studied using dynamic programming; however, the exact solution is computationally intractable for all but the smallest toy examples ( 18 ), which is why most learning-based MPC techniques use passive learning schemes. Mesbah ( 12 ) presented a recent survey of dual control in the context of MPC. Dual control methods are typically divided into two categories: explicit and implicit. In explicit dual control, the exploratory aspect of the controller (i.e., the dual effect) is explicitly inserted into the control scheme—e.g., through a form of exploration bonus in the cost function ( 28 , 29 ) or by ensuring persistent excitation ( 30 , 31 ) to enhance adaptation speed and ensure the quality of the parameter estimates. The resulting techniques typically do not significantly increase computational complexity, but the exploration–exploitation trade-off is addressed heuristically. In implicit dual control, the optimal stochastic control problem in Equation 4 , including the information gain with respect to the parameters along the control horizon, is directly approximated. This can be achieved, e.g., through the use of sampling ( 32 – 34 ) or a specific system structure ( 35 , 36 ). In contrast to explicit approaches, the exploration–exploitation trade-off is therefore naturally addressed, but the resulting methods tend to be limited to specific system classes or are computationally expensive."
+          ]
+        }
+      ],
+      "mathml": []
     }
   ],
   "source_review": {
     "sample_id": "10.1146_annurev-control-090419-075625",
     "provider": "annualreviews",
     "doi": "10.1146/annurev-control-090419-075625",
-    "original": "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html",
-    "sha256": "4762c65db10b07266cc6c8e749a2a7b15bb3510e4c4ecf5d6fe31dad04dc0da1",
+    "original": "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "33fbe329bdeaf86fcd5d9113d6ebc01ad0946b12f606f953210cab5548b89d33",
     "format": "html",
-    "review_method": "2026-10-21: exact captured source, independent DOM/XML assertions and provider replay; PDF identity and converter passthrough",
+    "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
       "authors": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_complete_source_author_order",
@@ -249,11 +412,110 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence."
     ],
     "author_source": "meta[name=\"citation_author\"]",
     "provenance": "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/provenance.json",
+    "captured_image_files": [
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/2066d4bb5ee02ebd-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/a4197cc4fafda3d5-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/4f453ca3558e7341-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/e626873571545968-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/604c3cd52475fafb-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/b67fff7e78452c3e-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/b13e39f32771f569-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/eq-075625-001.gif",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/eq-075625-007.gif",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/ddb47ccf46a9817b-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/40fc5c0a32d1ca51-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/1b8dffed7e7e0344-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/1241cea6dfadfe61-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/2ab2289364a2343d-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/cb54807be57ff760-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/10d84de1a6e5b213-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/6432c8ba14b0b905-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/fc65d8b61284f44b-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/2121619cf27c42c6-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/50f2dd74ffa241d6-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/47dd5d6df31c95c3-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/165ccea55aca6588-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/af28eee6fe28b9e5-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/0d3d980a31429065-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/5b176dc8cb54c98c-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/20a74bae411f9696-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/f120e8e552efb7f1-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/af37a9a691b1d7c9-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/7e7902cde0dbe245-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/f94b54f9b9352d11-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/191ed6bfb7cb75eb-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/2ed83c85dae1b4fa-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/b3e604f96b19483a-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/1a590fb97ddf63e2-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/da4026190bd342e9-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/c3bf146ae20cf0fa-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/e89437bdbe5877d6-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/ade1286f2d4710cc-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/f1d0995170e8e2ac-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/3459d50a01200b13-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/809e5d92e50f510e-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/0e0e9805bee20005-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/5db764d55ff58495-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/1c9889e51b85fbc5-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/b56a33f11967f6d8-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/d22afd9172ad6e77-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/742c05c6f190645d-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/8fd3d70838bcda1c-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/fba3405a3ca0490c-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/a1674beb726bd68a-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/8dfbb04abab93bc8-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/1291a3e0c01ba76d-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/0f77729876e3893b-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/6ed419426c56ab23-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/406b1f9d89476b52-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/a521c5f3dc94d695-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/44c2b737d30a0d52-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/f18fd98e19884e55-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/8225ae881234682c-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/98e56f0c5c6b24d8-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/a329e7bc39b4de2f-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/122d9b0c952d793c-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/83ae31686b3ff871-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/e7ae6155f1ffb1f7-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/27310b78cc2c9b95-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/ac9b68ded490afe5-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/0f1bd8e74dfbbfe3-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/43c50ca1ad7ea1e2-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/3dc367051bd0cd3a-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/15935ae47a35c23f-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/e0562b9738d77fb7-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/25e3e4379ac766e7-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/2a9f5bf0d6ae94e2-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/14fedcd01a76afc5-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/a18a5fc608e68100-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/e22b6b1eb8e0d934-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/400c9dcefa3207d5-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/9880c5b18447bf16-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/4a08b59cb7529132-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/f1c4cb06492b7170-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/085f0d1eb9d5a634-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/03b346853376412e-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/80661510a89702f6-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/e23e1ad61849062b-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/a96992db06e6ccb6-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/07a388d4cb28a896-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/c554965440f06140-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/31e2fc36b356f6e5-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/be0277914eae1aa5-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/14a0fc532d00f2e2-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/fcc8f8248a20277f-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/f37d09a055c31fdf-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/209619beaa2f17aa-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/3b3eb204aae21b1d-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/6e63ee52870f8d72-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/7760b1e080c8e75c-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/c195e7d00704acc9-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/acquisition/assets-2026-09-15/9eac42af671b66da-http-2.bin"
+    ],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
     ],

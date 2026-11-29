@@ -331,6 +331,22 @@
       "transport": "existing paper-fetch HttpTransport; one bounded direct official asset request",
       "access_conditions": "No authentication, signature, browser or access-policy changes",
       "body_file": "acquisition/asset-evidence-2026-09-18/5d2a2038efb77ae42b.png"
+    },
+    {
+      "doi": "10.1098/rsta.2019.0558",
+      "provider": "royalsocietypublishing",
+      "final_url": "https://royalsocietypublishing.org/rsta/article/378/2173/20190558/41050/Creation-and-application-of-virtual-patient",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:58:10.901728+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 720310,
+      "sha256": "216f691e48bd3e931530e21a24491823a05dcb0f83c7be8848195c290c4b8d3d",
+      "route": "browser_html",
+      "source_url": "https://royalsocietypublishing.org/rsta/article/378/2173/20190558/41050/Creation-and-application-of-virtual-patient"
     }
   ]
 }

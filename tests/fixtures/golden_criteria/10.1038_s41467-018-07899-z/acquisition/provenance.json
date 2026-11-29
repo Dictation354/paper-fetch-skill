@@ -18,6 +18,22 @@
       "size": 503504,
       "sha256": "41381a36d4fa210133ac74a36e8dc1e922eb449c4b400db914b55e6e46fac157",
       "error": null
+    },
+    {
+      "doi": "10.1038/s41467-018-07899-z",
+      "provider": "springer",
+      "final_url": "https://www.nature.com/articles/s41467-018-07899-z",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:04:56.729788+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 508818,
+      "sha256": "9998a9c5ff418b912325ffdc8fbb994105b6aa1156ee1d2acbe38400470fd751",
+      "route": "direct_html",
+      "source_url": "https://www.nature.com/articles/s41467-018-07899-z"
     }
   ]
 }

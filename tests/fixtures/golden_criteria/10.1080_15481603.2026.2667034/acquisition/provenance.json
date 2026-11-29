@@ -1011,6 +1011,22 @@
       "capture_kind": "http_response_entity",
       "transport": "Camoufox response.body()",
       "captured_at_utc": "2026-09-16T06:30:16.294325+00:00"
+    },
+    {
+      "doi": "10.1080/15481603.2026.2667034",
+      "provider": "tandf",
+      "final_url": "https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:51:49.409447+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 589186,
+      "sha256": "e3e642e3a0475d68ac3583900b0e66506ce83a88c8cfbf9b5719b6da5d9b7314",
+      "route": "browser_html",
+      "source_url": "https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034"
     }
   ]
 }

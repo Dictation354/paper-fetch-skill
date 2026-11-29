@@ -673,6 +673,22 @@
       },
       "official_cli_record": "tests/fixtures/golden_criteria/10.1088_2058-9565_ac3460/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes."
+    },
+    {
+      "doi": "10.1088/2058-9565/ac3460",
+      "provider": "iop",
+      "final_url": "https://iopscience.iop.org/article/10.1088/2058-9565/ac3460",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:52:20.237257+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 392061,
+      "sha256": "cfb8dd5624e0f95478b96ec75018742ab57b77fcfdddad359d45172266971ee6",
+      "route": "browser_html",
+      "source_url": "https://iopscience.iop.org/article/10.1088/2058-9565/ac3460"
     }
   ],
   "scope": "Original response entity bytes after project HTTP decompression; no browser authentication or challenge bypass. Headers omit Set-Cookie only. Main golden extraction route unchanged.",

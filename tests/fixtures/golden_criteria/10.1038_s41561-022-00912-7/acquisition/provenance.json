@@ -289,6 +289,22 @@
       },
       "official_cli_record": "tests/fixtures/golden_criteria/10.1038_s41561-022-00912-7/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes."
+    },
+    {
+      "doi": "10.1038/s41561-022-00912-7",
+      "provider": "springer",
+      "final_url": "https://www.nature.com/articles/s41561-022-00912-7",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:02:27.986465+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 517970,
+      "sha256": "01d486f2bae75e353012f5957c26182eb24d7a329976b00dc72c45d9e5b2824c",
+      "route": "direct_html",
+      "source_url": "https://www.nature.com/articles/s41561-022-00912-7"
     }
   ],
   "removed_records": [

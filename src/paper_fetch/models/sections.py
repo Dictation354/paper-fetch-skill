@@ -319,6 +319,11 @@ def lines_to_sections(
     current_level = 2
     buffer: list[str] = []
     coerced_section_hints = _coerce_section_hints(section_hints)
+    linked_attachments = {
+        hint.heading
+        for hint in coerced_section_hints
+        if hint.kind == "supplementary" and "](" in hint.heading
+    }
     section_hint_index = 0
 
     def append_empty_section(heading: str, level: int) -> None:
@@ -389,8 +394,11 @@ def lines_to_sections(
         stripped = line.strip()
         if stripped.startswith("#"):
             next_level = len(stripped) - len(stripped.lstrip("#"))
-            if not buffer and _should_preserve_empty_parent_section(
-                current_heading, current_level, next_level
+            if not buffer and (
+                current_heading in linked_attachments
+                or _should_preserve_empty_parent_section(
+                    current_heading, current_level, next_level
+                )
             ):
                 append_empty_section(current_heading, current_level)
             flush()
@@ -403,6 +411,8 @@ def lines_to_sections(
             continue
         if stripped or buffer:
             buffer.append(line.rstrip())
+    if not buffer and current_heading in linked_attachments:
+        append_empty_section(current_heading, current_level)
     flush()
     return sections
 

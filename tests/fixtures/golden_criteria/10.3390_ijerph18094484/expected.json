@@ -10,7 +10,7 @@
     "code_availability": false
   },
   "counts": {
-    "sections": 19,
+    "sections": 20,
     "abstract_sections": 1,
     "body_sections": 17,
     "figures": 0,
@@ -22,8 +22,8 @@
     "sample_id": "10.3390_ijerph18094484",
     "provider": "mdpi",
     "doi": "10.3390/ijerph18094484",
-    "original": "tests/fixtures/golden_criteria/10.3390_ijerph18094484/original.html",
-    "sha256": "41a73d4a1ee3b18f0e37589503812552db4d10621830f2313e61f4dc0919503e",
+    "original": "tests/fixtures/golden_criteria/10.3390_ijerph18094484/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "c7a4e1204e63b117d8a21c28609f0711149894904ef4b2a433108b79a3c28351",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -39,12 +39,12 @@
       },
       "prose": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_source_prose_blocks_in_order",
-        "source_count": 61,
+        "source_count": 59,
         "scope": "Selected source prose and heading runs in order; decimal points, signs, case and scientific script roles retained; editorial punctuation normalized. Citation/footnote markers are separately scoped."
       },
       "figures": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_figure_captions",
-        "source_count": 5,
+        "source_count": 10,
         "scope": "Captured caption runs preserve scientific symbols; captions bound to their own source image or original shared panel group. Explicit inline assets also checked against available retained prose neighbors."
       },
       "tables": {
@@ -64,12 +64,12 @@
       },
       "mathml": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_mathml_numeric_and_structural_facts",
-        "source_count": 108,
+        "source_count": 0,
         "scope": "numeric content, identifiers, critical operators and minimum subscript/superscript/fraction/root structure per original expression; not full AST equivalence"
       },
       "citation_targets": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_source_citations_resolve_to_ordered_references",
-        "source_count": 17,
+        "source_count": 0,
         "scope": "original callout targets map to the same ordered bibliography and DOI; not a proof of all final inline anchors"
       },
       "image_identity": {
@@ -86,15 +86,15 @@
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "meta[name=\"citation_author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.3390_ijerph18094484/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
     ],
     "formula_audit": {
-      "selected": 108,
+      "selected": 0,
       "tex_checked": 0,
-      "mathml_checked": 108,
+      "mathml_checked": 0,
       "empty_excluded": 0
     }
   },
@@ -2291,6 +2291,48 @@
           "operators": []
         }
       ]
+    },
+    {
+      "sha256": "c7a4e1204e63b117d8a21c28609f0711149894904ef4b2a433108b79a3c28351",
+      "tables": [
+        {
+          "object_index": 0,
+          "id": null,
+          "node_sha256": "afb6e89d23b0b9889bdf6238de490fc1eebfb3f544e8a185c6d8231b33395b76",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              1,
+              [
+                2,
+                3
+              ]
+            ],
+            [
+              2,
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          "cells": [
+            "COVID-19",
+            "Coronavirus disease 19",
+            "NPI",
+            "Non-pharmaceutical intervention",
+            "SARS-CoV-2",
+            "Severe accute respiratory syndrome coronavirus 2"
+          ]
+        }
+      ],
+      "mathml": []
     }
   ]
 }

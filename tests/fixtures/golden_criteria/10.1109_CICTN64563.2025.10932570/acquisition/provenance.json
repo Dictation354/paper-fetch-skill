@@ -91,6 +91,22 @@
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes",
       "original_body_file": "acquisition/source-completion-2026-09-18/004-http_response_entity.bin"
+    },
+    {
+      "doi": "10.1109/CICTN64563.2025.10932570",
+      "provider": "ieee",
+      "final_url": "https://ieeexplore.ieee.org/rest/document/10932570/?logAccess=true",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:03:45.873093+00:00",
+      "body_file": "original.html",
+      "size": 36653,
+      "sha256": "548e87105f2c323fb6951baa28ab385a810f8049f4682ab2ab357841a0dd8c45",
+      "route": "rest_html",
+      "source_url": "https://ieeexplore.ieee.org/rest/document/10932570/?logAccess=true"
     }
   ]
 }

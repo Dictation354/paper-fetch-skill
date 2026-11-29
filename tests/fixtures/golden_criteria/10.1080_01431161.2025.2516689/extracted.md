@@ -203,7 +203,7 @@ This study is supported by the National Key Research and Development Program of 
 
 12. Griffiths, P., C. Nendel, and P. Hostert. 2019. “Intra-Annual Reflectance Composites from Sentinel-2 and Landsat for National-Scale Crop and Land Cover Mapping.” *Remote Sensing of Environment* 220:135–151. https://doi.org/10.1016/j.rse.2018.10.031.
 
-13. Holben, B. N. 1986. “Characteristics of Maximum-Value Composite Images from Temporal AVHRR Data.” *International Journal of Remote Sensing* 7 (11): 1417–1434.
+13. Holben, B. N. 1986. “Characteristics of Maximum-Value Composite Images from Temporal AVHRR Data.” *International Journal of Remote Sensing* 7 (11): 1417–1434. https://doi.org/10.1080/01431168608948945
 
 14. Kovalskyy, V., and D. P. Roy. 2013. “The Global Availability of Landsat 5 TM and Landsat 7 ETM+ Land Surface Observations and Implications for Global 30 M Landsat Data Product Generation.” *Remote Sensing of Environment* 130:280–293. https://doi.org/10.1016/j.rse.2012.12.003.
 

@@ -556,6 +556,22 @@
       },
       "official_cli_record": "tests/fixtures/golden_criteria/10.1126_science.aeg3511/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes."
+    },
+    {
+      "doi": "10.1126/science.aeg3511",
+      "provider": "science",
+      "final_url": "https://www.science.org/doi/10.1126/science.aeg3511",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:01:25.149136+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 392421,
+      "sha256": "94197bfc46ac95f9dafe54c49e5296e1795d52c4be15e973428bf0cb29d9d13e",
+      "route": "browser_html",
+      "source_url": "https://www.science.org/doi/10.1126/science.aeg3511"
     }
   ],
   "readable_derivatives": [

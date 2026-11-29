@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10351
+token_estimate: 10525
 ---
 
 # A two-fold increase of carbon cycle sensitivity to tropical temperature variations
@@ -108,6 +108,20 @@ To estimate quantitatively the impacts of year-to-year variations in CO<sub>2</s
 ![Image](https://media.springernature.com/lw158/springer-static/image/art%3A10.1038%2Fnature12915/MediaObjects/41586_2014_BFnature12915_Equ2_HTML.jpg)
 
 where *T*<sub><em>i</em></sub> and *C*<sub><em>i</em></sub> are the mean annual temperature and atmospheric CO<sub>2</sub> concentration in year *i*, respectively, and *α* is the transient temperature change in response to the doubling of CO<sub>2</sub> concentration. The likely range of transient climate sensitivity is *α* = 1.0–2.5 °C (ref. [51](https://www.nature.com/articles/nature12915#ref-CR51)). Here we used the largest value in this range to estimate the maximum plausible impact of CO<sub>2</sub> greenhouse effect on temperature variations. The result suggests that the impact of CO<sub>2</sub> variations on interannual temperature variations is one order of magnitude smaller than the observed interannual variations in mean annual temperature. It confirms that the impact of the CO<sub>2</sub> greenhouse effect on temperature is not the reason for the observed significant correlation between CGR and temperature.
+
+## Acknowledgements
+
+We thank S. Seneviratne and G. Zhang for comments and J. Gash for English editing. This study was supported by the National Natural Science Foundation of China (41125004), the National Basic Research Program of China (grant nos 2010CB950601 and 2013CB956303) and the National Youth Top-notch Talent Support Program in China. R.B.M. was funded by the NASA Earth Science Division.
+
+## Contributions
+
+S. Piao, P. Ciais and X.W. designed the research; X.W. performed the analysis; S. Piao, P. Ciais and X.W. drafted the paper; and P.F., R.B.M., P. Cox., M.H., J.M., S. Peng, T.W., H.Y. and A.C. contributed to the interpretation of the results and to the text.
+
+## Ethics declarations
+
+### Competing interests
+
+The authors declare no competing financial interests.
 
 ## Extended Data
 

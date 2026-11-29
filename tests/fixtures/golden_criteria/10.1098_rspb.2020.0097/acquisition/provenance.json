@@ -248,6 +248,22 @@
       "transport": "existing paper-fetch HttpTransport; one bounded direct official asset request",
       "access_conditions": "No authentication, signature, browser or access-policy changes",
       "body_file": "acquisition/asset-evidence-2026-09-18/84a708a3d8b8c8458f.png"
+    },
+    {
+      "doi": "10.1098/rspb.2020.0097",
+      "provider": "royalsocietypublishing",
+      "final_url": "https://royalsocietypublishing.org/rspb/article/287/1927/20200097/85581/Fitness-benefits-of-male-dominance-behaviours",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:00:31.449367+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 560670,
+      "sha256": "dc84dff262f71df3251371294653bf292919209ba852af170e581dd6d1355c4b",
+      "route": "browser_html",
+      "source_url": "https://royalsocietypublishing.org/rspb/article/287/1927/20200097/85581/Fitness-benefits-of-male-dominance-behaviours"
     }
   ]
 }

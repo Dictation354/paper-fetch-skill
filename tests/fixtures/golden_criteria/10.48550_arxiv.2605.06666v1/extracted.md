@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9633
+token_estimate: 9628
 ---
 
 # The Kubo-Thermalization Correspondence
@@ -17,7 +17,9 @@ token_estimate: 9633
 
 Quantum thermalization describes how interacting quantum systems relax toward thermal equilibrium \[[1](https://arxiv.org/html/2605.06666v1#bib.bib1), [2](https://arxiv.org/html/2605.06666v1#bib.bib2), [3](https://arxiv.org/html/2605.06666v1#bib.bib3)\], a central problem in modern physics. Yet most experimental information on many-body systems comes from short-time transition spectroscopy, typically interpreted within Kubo’s linear-response framework \[[4](https://arxiv.org/html/2605.06666v1#bib.bib4), [5](https://arxiv.org/html/2605.06666v1#bib.bib5)\]. These perspectives—long-time equilibration versus short-time response—seem fundamentally disconnected. Here we establish an exact link between them: the *Kubo-Thermalization correspondence*, which connects long-time thermalized magnetization under weak driving to short-time linear-response spectra for a spin coupled to a thermal bath. The correspondence holds even when the steady state differs substantially from the initial state and when each regime is individually difficult to describe theoretically \[[6](https://arxiv.org/html/2605.06666v1#bib.bib6), [7](https://arxiv.org/html/2605.06666v1#bib.bib7)\]. We experimentally confirm the correspondence using effective spin-$1/2$ impurities realized with ultracold fermions in two internal states coupled to a Fermi sea \[[8](https://arxiv.org/html/2605.06666v1#bib.bib8)\]. Our results provide a rare exact statement about quantum thermalization and offer a novel route to infer thermalization dynamics from equilibrium response measurements in strongly interacting quantum systems, independent of microscopic details of the system–bath coupling.
 
-![Figure 1](https://arxiv.org/html/2605.06666v1/x1.png)
+## Full text
+
+![Figure 1](https://arxiv.org/html/2605.06666v1/Fig1.png)
 
 **Figure 1.** Kubo-Thermalization correspondence for a driven spin coupled to a thermal bath. (a) A spin-1/2 particle is immersed in a thermal bath at temperature $T$, and an external spin-flip term drives the quantum dynamics for a duration $t$ with a weak Rabi frequency $\Omega_{0}$. (b) (Top) Dynamical evolution of the magnetization $\mathcal{M}$ after initializing the spin in $\ket{\downarrow}$ and turning on a weak spin-flip field. (Bottom left) The short-time transition spectroscopy $R(\Delta)$, defined as the transition rate versus detuning, and $\Delta_{\text{p}}$ is its peak position. (Bottom right) The long-time steady-state magnetization $\mathcal{M}_{\infty}(\Delta)$, characterized by its zero crossing $\Delta_{0}$ (defined as $\mathcal{M}_{\infty}(\Delta_{0})=0$). Our central result, Eq. ([2](https://arxiv.org/html/2605.06666v1#S0.E2)), is a rigorous functional relation $\Delta_{0}=\mathcal{F}[R(\Delta)]$ that connects $\Delta_{0}$ to the spectrum $R(\Delta)$.
 
@@ -51,11 +53,11 @@ $$
 
 We call Eq. ([2](https://arxiv.org/html/2605.06666v1#S0.E2)) the *Kubo-Thermalization correspondence*: it provides a bridge between short-time linear response and the long-time thermal properties (Fig. [1](https://arxiv.org/html/2605.06666v1#S0.F1)b). The derivation only assumes that the system relaxes to a thermal steady state under weak drive (see *Methods*). Remarkably, Eq. ([2](https://arxiv.org/html/2605.06666v1#S0.E2)) is independent of the microscopic form of the bath Hamiltonian $\hat{H}^{\mathrm{B}}$ and of the detailed $\uparrow$–bath and $\downarrow$–bath couplings, and it generalizes to an $N$-level system.
 
-![Figure 2](https://arxiv.org/html/2605.06666v1/x2.png)
+![Figure 2](https://arxiv.org/html/2605.06666v1/Fig2.png)
 
 **Figure 2.** Experimental platform and the Kubo-Thermalization correspondence on the BCS side. (a) (Left) Dilute spin-1/2 particles (blue spheres) consisting of <sup>6</sup>Li atoms interact with a bath composed of atoms prepared in a third state $\ket{\text{B}}$ (red spheres). The system is confined in a cylindrical optical box trap, in the presence of both a static tunable magnetic field $B_{0}$ and a radio-frequency (rf) field. (Middle) *In situ* optical density image of the spin-1/2 particles. (Right) Schematic of the level structure, showing that the bath atoms are unaffected by the rf drive that connects $\ket{\downarrow}$ and $\ket{\uparrow}$. (b) Interaction strengths between two spin states and the bath atoms ($k_{\text{F}}a_{\uparrow\text{B}}$ and $k_{\text{F}}a_{\downarrow\text{B}}$) as a function of $B_{0}$. The BCS and BEC regimes correspond to $a_{\uparrow\text{B}}<0$ and $a_{\uparrow\text{B}}>0$, respectively. (c) (Top) Linear-response spectrum $R_{\downarrow}(\Delta)$ (solid blue circles) measured at $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx-0.5$ \[indicated by the purple arrow in (b)\] with $\hbar\Omega_{0}\approx 0.017E_{\mathrm{F}}$ and $t=4\,\mathrm{ms}$ ($\Omega_{0}t\approx 2.5$). (Bottom) Steady-state magnetization $\mathcal{M}_{\infty}(\Delta)$ at the same magnetic field with $\hbar\Omega_{0}\approx 0.09E_{\mathrm{F}}$; in practice, $t=20\,\mathrm{ms}$ so that $\Omega_{0}t\approx 62$. The red solid line is Eq. ([1](https://arxiv.org/html/2605.06666v1#S0.E1)). The vertical red band and blue band mark the positions and uncertainties of $\Delta_{0}$ and $\Delta_{\text{p}}$, respectively.
 
-![Figure 3](https://arxiv.org/html/2605.06666v1/x3.png)
+![Figure 3](acquisition/asset-evidence-2026-09-18/304e08a60c7619a117.svg)
 
 **Figure 3.** Testing the Kubo-Thermalization correspondence across the BCS-BEC crossover. (a) $R_{\downarrow}(\Delta)$ (blue circles, top), measured with $\hbar\Omega_{0}\approx 0.028E_{\mathrm{F}}$ and $t=4\,\mathrm{ms}$ ($\Omega_{0}t\approx 4$) and the steady-state magnetization $\mathcal{M}_{\infty}(\Delta)$ (red circles, bottom), measured with $\hbar\Omega_{0}\approx 0.27E_{\mathrm{F}}$ and $t=20\,\mathrm{ms}$ ($\Omega_{0}t\approx 195$). Both measurements are performed at $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx 0.5$. The vertical red and blue bands indicate the values and uncertainties of $\Delta_{0}$ and $\Delta_{\text{p}}$, respectively, and the red solid curve corresponds to Eq. ([1](https://arxiv.org/html/2605.06666v1#S0.E1)). (b) Difference $\Delta_{\text{p}}-\Delta_{0}$ versus the full width at half maximum $\Gamma$. The black dashed line represents a power-law fit in $\log$-$\log$ scale (see text). (c) Examples of linear-response spectra $R_{\downarrow}(\Delta)$ (filled circles) and $R_{\uparrow}(\Delta)$ (open diamonds) on the BCS side ($1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx-0.5$, in purple) and on the BEC side ($1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx 0.5$, in blue); note that the spectra on the BEC side are multiplied by $2$ for clarity. (d) $\Delta_{0}$ versus $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})$ (the binding energy $-\epsilon_{\mathrm{b}}$ is removed, see text). Red circles represent experimentally determined $\Delta_{0}$ directly from $\mathcal{M}_{\infty}$, while black squares show the predicted $\Delta_{0}$ computed from the symmetrized Kubo-Thermalization relation (see text) using the experimentally measured $R_{\uparrow}(\Delta)$ and $R_{\downarrow}(\Delta)$ as inputs.
 
@@ -75,7 +77,7 @@ A full test of the Kubo-Thermalization correspondence requires determining both 
 
 In Fig. [3](https://arxiv.org/html/2605.06666v1#S0.F3)c, we show representative spectra $R_{\downarrow}$ (filled circles) and $R_{\uparrow}$ (open diamonds) for two values of $k_{\mathrm{F}}a_{\uparrow\mathrm{B}}$. As shown in Fig. [3](https://arxiv.org/html/2605.06666v1#S0.F3)d, $\Delta_{0}$ extracted from $\mathcal{M}_{\infty}(\Delta)$ (red circles) agrees closely with $\Delta_{0}$ obtained from the symmetrized correspondence (black squares) across the BCS-BEC crossover; to make the comparison more demanding, we removed the binding energy $-\epsilon_{\mathrm{b}}\equiv-\hbar^{2}/(ma_{\uparrow\text{B}}^{2})$ on the BEC side. The agreement is particularly striking because, in this strongly correlated regime, calculating $\Delta_{0}$ and $R_{\downarrow,\uparrow}$ poses serious theoretical challenges \[[8](https://arxiv.org/html/2605.06666v1#bib.bib8), [6](https://arxiv.org/html/2605.06666v1#bib.bib6), [7](https://arxiv.org/html/2605.06666v1#bib.bib7)\], so that no reliable predictions exist for the data in Fig. [3](https://arxiv.org/html/2605.06666v1#S0.F3)d. As an independent consistency check of thermalization, we measure the susceptibility $\chi\equiv(\partial\mathcal{M}_{\infty}/\partial(\hbar\Delta))|_{\Delta=\Delta_{0}}$ and find that it is constant across interactions and equal to $\beta/2$, with $\beta$ independently obtained from time-of-flight thermometry of the bath (Extended Data Fig. [2](https://arxiv.org/html/2605.06666v1#S1.F2) in *Methods*). This verifies that the driven spin equilibrates to the bath temperature. Together, Fig. [3](https://arxiv.org/html/2605.06666v1#S0.F3)d and Extended Data Fig. [2](https://arxiv.org/html/2605.06666v1#S1.F2) provide a complete experimental confirmation of the Kubo-Thermalization correspondence.
 
-![Figure 4](https://arxiv.org/html/2605.06666v1/x4.png)
+![Figure 4](https://arxiv.org/html/2605.06666v1/Fig4.png)
 
 **Figure 4.** The Kubo-Thermalization correspondence for the metastable (repulsive) branch. (a) Intensity map of $R_{\downarrow}(\Delta)$ across different interaction strengths $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})$. (b) Top panel: Linear-response spectrum $R_{\downarrow}(\Delta)$ (blue circles), measured with $\hbar\Omega_{0}\approx 0.003E_{\text{F}}$ and $t=12\,\mathrm{ms}$ ($\Omega_{0}t\approx 1.4$). Lower panel: steady-state magnetization $\mathcal{M}_{\infty}(\Delta)$ (red circles) measured with $\hbar\Omega_{0}\approx 0.27E_{\mathrm{F}}$ and $t=200\,\mathrm{ms}$ ($\Omega_{0}t\approx 1950$). Both measurements are performed at $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx 4.2$, shown for detunings near the repulsive polaron energy. Vertical red and blue bands mark the values and uncertainties of $\Delta_{0}$ and $\Delta_{\text{p}}$, respectively. (c) Deviation $\Delta_{\text{p}}-\Delta_{0}$ for the repulsive branch in the regime $1/(k_{\text{F}}a_{\uparrow\text{B}})\gg 1$. The gray horizontal line indicates $0$. Inset: Lifetime $\tau$ of the repulsive branch.
 
@@ -97,7 +99,7 @@ We prepare an incoherent mixture of the first and third lowest Zeeman sublevels 
 
 In Extended Data Fig. [1](https://arxiv.org/html/2605.06666v1#S1.F1), we show $\Delta_{\text{p}}-\Delta_{0}$ as a function of $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})$. We also show the spectral width $\Gamma$ (inset) extracted by fitting a Lorentzian function to $R_{\downarrow}(\Delta)$; Gaussian fits give consistent results within error bars.
 
-![Extended Data Figure 1](https://arxiv.org/html/2605.06666v1/x5.png)
+![Extended Data Figure 1](acquisition/asset-evidence-2026-09-18/c5298cae817829fb50.svg)
 
 Extended Data Fig. 1: Difference $\Delta_{\text{p}}-\Delta_{0}$ as a function of $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})$. Inset: $\hbar\Gamma/E_{\text{F}}$ extracted from a Lorentzian fit to $R_{\downarrow}(\Delta)$ versus $1/(k_{\text{F}}a_{\uparrow\text{B}})$.
 
@@ -105,7 +107,7 @@ Extended Data Fig. 1: Difference $\Delta_{\text{p}}-\Delta_{0}$ as a function of
 
 In Extended Data Fig. [2](https://arxiv.org/html/2605.06666v1#S1.F2), we show the slope $\chi\equiv(\partial\mathcal{M}_{\infty}/\partial(\hbar\Delta))|_{\Delta=\Delta_{0}}$ as a function of $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})$. The bath temperature $T=0.25(2)T_{\mathrm{F}}$ (gray band) is extracted by time-of-flight measurement of the bath atoms.
 
-![Extended Data Figure 2](https://arxiv.org/html/2605.06666v1/x6.png)
+![Extended Data Figure 2](acquisition/asset-evidence-2026-09-18/375d0c8eb3f6832ba6.svg)
 
 Extended Data Fig. 2: Verification of thermalization. Susceptibility $\chi\equiv(\partial\mathcal{M}_{\infty}/\partial(\hbar\Delta))|_{\Delta=\Delta_{0}}$ as a function of $1/(k_{\text{F}}a_{\uparrow\text{B}})$. The gray band is determined from the bath temperature $T/T_{\mathrm{F}}=0.25(2)$ (which is measured by time of flight of the bath component).
 
@@ -265,10 +267,6 @@ $$
 $$
 
 Given its general nature, it is likely that the Kubo-Thermalization correspondence could be further generalized to various other types of observables and spin-bath interactions.
-
-## Author notes
-
-These authors contributed equally to this work
 
 ## References (29 total, showing 29)
 

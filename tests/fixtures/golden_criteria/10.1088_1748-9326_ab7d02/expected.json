@@ -22,8 +22,8 @@
     "sample_id": "10.1088_1748-9326_ab7d02",
     "provider": "iop",
     "doi": "10.1088/1748-9326/ab7d02",
-    "original": "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/original.html",
-    "sha256": "e638a78a7fd2471ea3a6124f7dd1d25c3f8b5263390dad64a7a5d125171f1d60",
+    "original": "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "e47678491c7ce61053557770284b9b99bbce90e86e45a2f3150598bde9f1cd55",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,38 +82,16 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "References are limited to captured citation_reference metadata fields; uncaptured reference text cannot be reconstructed.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence."
     ],
     "author_source": "meta[name=\"citation_author\"]",
     "provenance": "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/acquisition/provenance.json",
     "captured_image_files": [
-      {
-        "path": "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/acquisition/assets-2026-09-15/ee28e5d600b0577c-http-1.bin",
-        "sha256": "e0d9c531576476a32515ff855a3275910de784f10141dbbc556c4c35b965da87",
-        "bytes": 273648
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/acquisition/assets-2026-09-15/b253e577953551ca-http-1.bin",
-        "sha256": "7497abbbb25ab069ab7495f05f057374766368cd4b4b1a826e9b41b9d5e10ebb",
-        "bytes": 275790
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/acquisition/assets-2026-09-15/7b1509fa1dd1d6eb-http-1.bin",
-        "sha256": "402393383b8edc5aa0030e6a4a52bc4960f83ede4628855fef62c9b980c87755",
-        "bytes": 189786
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/acquisition/assets-2026-09-15/a9404274d7afe86c-http-1.bin",
-        "sha256": "497b8dc05f3aaab91e699d803028f8d2bd3432167bd5724f7b0e3df6d7b2741c",
-        "bytes": 273633
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/acquisition/assets-2026-09-15/b1f179c9252b7909-http-1.bin",
-        "sha256": "45a1d304d6a11f973302c54b566af72d1c92a99cd839dda506106d4aed8dae03",
-        "bytes": 323009
-      }
+      "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/acquisition/assets-2026-09-15/ee28e5d600b0577c-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/acquisition/assets-2026-09-15/b253e577953551ca-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/acquisition/assets-2026-09-15/7b1509fa1dd1d6eb-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/acquisition/assets-2026-09-15/a9404274d7afe86c-http-1.bin",
+      "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/acquisition/assets-2026-09-15/b1f179c9252b7909-http-1.bin"
     ],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
@@ -130,6 +108,11 @@
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/original.html",
       "sha256": "e638a78a7fd2471ea3a6124f7dd1d25c3f8b5263390dad64a7a5d125171f1d60",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "e47678491c7ce61053557770284b9b99bbce90e86e45a2f3150598bde9f1cd55",
       "tables": [],
       "mathml": []
     }

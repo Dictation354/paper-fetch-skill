@@ -46,10 +46,6 @@ URL_DOI_ROUTE_SUFFIX_OVERRIDES: dict[str, frozenset[str]] = {
     "frontiers": frozenset({"epub"}),
 }
 URL_DOI_TEMPLATE_MARKERS = ("{doi}", "{doi_quoted}")
-_ARXIV_ID_PATTERN = re.compile(
-    r"(?:arxiv[.:/])?(?P<id>\d{4}\.\d{4,5})(?P<version>v\d+)?",
-    flags=re.IGNORECASE,
-)
 _AMS_ARTICLE_PATH_PATTERN = re.compile(
     r"/(?:view|downloadpdf(?:/view)?)/journals/[a-z0-9]+/"
     r"(?:[0-9]+/[0-9]+|aop/(?P<aop_id>[a-z][a-z0-9]*-d-[0-9]{2}-[0-9]+\.[0-9]+))/"
@@ -442,15 +438,14 @@ class IdentityValidationResult:
 
 
 def _arxiv_identity(value: str | None) -> tuple[str, str | None]:
-    normalized = normalize_doi(value)
-    candidate = normalized
-    if candidate.startswith("10.48550/arxiv."):
-        candidate = candidate.removeprefix("10.48550/arxiv.")
-    match = _ARXIV_ID_PATTERN.search(candidate)
-    if not match:
-        return "", None
-    return match.group("id").lower(), (
-        match.group("version").lower() if match.group("version") else None
+    from .arxiv_id import normalize_arxiv_id
+
+    candidate = normalize_arxiv_id(value) or normalize_arxiv_id(normalize_doi(value))
+    identifier, _, version = candidate.lower().rpartition("v")
+    return (
+        (identifier, "v" + version)
+        if identifier and version.isdigit()
+        else (candidate.lower(), None)
     )
 
 

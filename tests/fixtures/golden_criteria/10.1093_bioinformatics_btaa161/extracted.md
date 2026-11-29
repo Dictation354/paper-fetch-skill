@@ -8,32 +8,32 @@ source: "oxfordacademic_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17976
+token_estimate: 18122
 ---
 
 # Unified methods for feature selection in large-scale genomic studies with censored survival outcomes
 
 ## Abstract
 
-Motivation
+### Motivation
 
 One of the major goals in large-scale genomic studies is to identify genes with a prognostic impact on time-to-event outcomes which provide insight into the disease process. With rapid developments in high-throughput genomic technologies in the past two decades, the scientific community is able to monitor the expression levels of tens of thousands of genes and proteins resulting in enormous datasets where the number of genomic features is far greater than the number of subjects. Methods based on univariate Cox regression are often used to select genomic features related to survival outcome; however, the Cox model assumes proportional hazards (PH), which is unlikely to hold for each feature. When applied to genomic features exhibiting some form of non-proportional hazards (NPH), these methods could lead to an under- or over-estimation of the effects. We propose a broad array of marginal screening techniques that aid in feature ranking and selection by accommodating various forms of NPH. First, we develop an approach based on Kullback–Leibler information divergence and the Yang–Prentice model that includes methods for the PH and proportional odds (PO) models as special cases. Next, we propose *R*<sup>2</sup> measures for the PH and PO models that can be interpreted in terms of explained randomness. Lastly, we propose a generalized pseudo-*R*<sup>2</sup> index that includes PH, PO, crossing hazards and crossing odds models as special cases and can be interpreted as the percentage of separability between subjects experiencing the event and not experiencing the event according to feature measurements.
 
-Results
+### Results
 
 We evaluate the performance of our measures using extensive simulation studies and publicly available datasets in cancer genomics. We demonstrate that the proposed methods successfully address the issue of NPH in genomic feature selection and outperform existing methods.
 
-Availability and implementation
+### Availability and implementation
 
 R code for the proposed methods is available at [github.com/lburns27/Feature-Selection](http://github.com/lburns27/Feature-Selection).
 
-Contact
+### Contact
 
-[karthik.devarajan@fccc.edu](https://academic.oup.com/cdn-cgi/l/email-protection#a8c3c9dadcc0c1c386cccddec9dac9c2c9c6e8cecbcbcb86cdccdd)
+[karthik.devarajan@fccc.edu](https://academic.oup.com/cdn-cgi/l/email-protection#c3a8a2b1b7abaaa8eda7a6b5a2b1a2a9a2ad83a5a0a0a0eda6a7b6)
 
-Supplementary information
+### Supplementary information
 
-Supplementary data are available at *Bioinformatics* online.
+[Supplementary data](https://oup.silverchair-cdn.com/oup/backfile/Content_public/Journal/bioinformatics/36/11/10.1093_bioinformatics_btaa161/6/bioinformatics_36_11_3409_s1.pdf?Expires=1798945027&Signature=cJHiZ0r3iR59zPR1Ig5EGCe~eRWK~7bA4NzES6dLZLqfBgtShFR4SP85VQZqwbzsaIKFLRiyx0dFxFdDmKzX~0DJJPRTRdJE7I4I44HLwJrhtgYXnwStm5yhTFRPVSVSspGs0hTLKnApUB9~wUWCgiZJCpA6iM9RfEDowEZoE90xbnhaE-ydFr~B9lXwmd7GI-F-etnNSOhFxG87HzLEy1HV27e1EZKf~dnGvv8qRDfvrZUj~Uj1-C8X5f5TK~fFQ56pbevmtSRcdptmYvpE8kkNxksPibsAyw2~64Z7kDbzDMGLyl6hpoE2iiNM6iSV--JXx43HXMZ6Rth0NV5F8w__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA) are available at *Bioinformatics* online.
 
 ## 1 Introduction
 
@@ -344,92 +344,92 @@ This work was partially supported by the National Institutes of Health/National 
 
 ## Supplementary Files
 
-- [btaa161\_Supplementary\_Materials](https://oup.silverchair-cdn.com/oup/backfile/Content_public/Journal/bioinformatics/36/11/10.1093_bioinformatics_btaa161/6/bioinformatics_36_11_3409_s1.pdf?Expires=1782717323&Signature=Ym-0UKPpjDY~5YFSZGeB1nvE5sobWrCKcF3aZ9l3A7UEgtNkB7pNEXjJf9x-ouN~oETQkiKtSkgtrHG1GxBbc0lwPFkB3rhS2VO2DMpbrE0jj3q36mptcSZNHhWHTi4AbhZncYqaRs-Fb9SAVQkVybRoy-GdW2WRytM32uQj37Rog7oS886kBYqUhIYIgeF~f3nAcfjEmnS4hDatOG8QkFajX8NAU5sTSqc6xw-CQZoxCqP~Uq8pxubSY~M5HWSm9g8nVwKGjkhi2t4DYQ6BKEZNtcCmoim1tWv9WEbwI61YJwV9yIMgE518xNINm4Z7wC6osfnVXWUHg5qFBq-08g__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA) - pdf file
+- [btaa161\_Supplementary\_Materials](https://oup.silverchair-cdn.com/oup/backfile/Content_public/Journal/bioinformatics/36/11/10.1093_bioinformatics_btaa161/6/bioinformatics_36_11_3409_s1.pdf?Expires=1798959108&Signature=158nsg4Af~hgP-ZHZwttuirsFK~q8~xm04sal6eLnxQax2V9hXN0Hrsx~AAxFcVSbSpilEPJ7wMIF1zvUwW9ESffXxDSgRumiHe7yQ6Na~mAADhOju-PPWOhHU37yIJMzYLph2HnlkwyuiPfXlIVliz~YWM4NV3w6aExztmXycTeX9AkcVNmMtB1QYCQqZTxsdlSVdaCDwys8YIiKP8UnBRcbjek9m9GKxrd0k~R6WzG3GtFaj~1YKStzRJ7YTGXseIqEDw0DE-egFE~Ya~c18BDlwOkBsl3fWTDJwnj8EKrcimQBi6sm1Fpm~AkbXcXgYffuXPKIltZvlZuoSVovg__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA) - pdf file
 
 ## References (43 total, showing 43)
 
 1. Allison P.D. (1995). Survival Analysis Using SAS: A Practical Guide. SAS Publishing, Cary, North Carolina.
 
-2. Altman D.G. et al. (1995) Review of survival analysis published in cancer journals. Br. J. Cancer, 72, 511–518.
+2. Altman D.G. et al. (1995) Review of survival analysis published in cancer journals. Br. J. Cancer, 72, 511–518. https://doi.org/10.1038/bjc.1995.364
 
-3. Anderson G.A., Fleming T.R. (1995) Model misspecification in proportional hazards regression. Biometrika, 82, 527–541.
+3. Anderson G.A., Fleming T.R. (1995) Model misspecification in proportional hazards regression. Biometrika, 82, 527–541. https://doi.org/10.1093/biomet/82.3.527
 
 4. Benjamini Y., Hochberg Y. (1995) Controlling the false discovery rate: a practical and powerful approach to multiple testing. J. R. Stat. Soc., 57, 289–300.
 
 5. Bennett S. (1983) Analysis of survival data by the proportional odds model. Stat. Med., 2, 273–277.
 
-6. Bhattacharjee A. et al. (2001) Classification of human lung carcinomas by mRNA expression profiling reveals distinct adenocarcinoma subclasses. Proc. Natl. Acad. Sci. USA, 98, 13790–13795.
+6. Bhattacharjee A. et al. (2001) Classification of human lung carcinomas by mRNA expression profiling reveals distinct adenocarcinoma subclasses. Proc. Natl. Acad. Sci. USA, 98, 13790–13795. https://doi.org/10.1073/pnas.191502998
 
-7. Choodari-Oskooei B. et al. (2012a) A simulation study of predictive ability measures in a survival model I: explained variation measures. Stat. Med., 31, 2627–2643.
+7. Choodari-Oskooei B. et al. (2012a) A simulation study of predictive ability measures in a survival model I: explained variation measures. Stat. Med., 31, 2627–2643. https://doi.org/10.1002/sim.4242
 
-8. Choodari-Oskooei B. et al. (2012b) A simulation study of predictive ability measures in a survival model II: explained randomness and predictive accuracy. Stat. Med., 31, 2644–2659.
+8. Choodari-Oskooei B. et al. (2012b) A simulation study of predictive ability measures in a survival model II: explained randomness and predictive accuracy. Stat. Med., 31, 2644–2659. https://doi.org/10.1002/sim.5460
 
 9. Cox D.R. (1972) Regression models and life-tables. J. R. Stat. Soc., 34, 187–220.
 
-10. Devarajan K., Ebrahimi N. (2002). Goodness-of-fit testing for the Cox proportional hazards model. In: Huber-Carol, C., et al. (eds) Goodness-of-Fit Tests and Model Validity. Statistics for Industry and Technology. Birkhauser, Boston, Massachusetts, pp. 237–254.
+10. Devarajan K., Ebrahimi N. (2002). Goodness-of-fit testing for the Cox proportional hazards model. In: Huber-Carol, C., et al. (eds) Goodness-of-Fit Tests and Model Validity. Statistics for Industry and Technology. Birkhauser, Boston, Massachusetts, pp. 237–254. https://doi.org/10.1007/978-1-4612-0103-8
 
-11. Devarajan K., Ebrahimi N. (2009) Testing for covariate effect in the cox proportional hazards regression model. Commun. Stat., 38, 2333–2347.
+11. Devarajan K., Ebrahimi N. (2009) Testing for covariate effect in the cox proportional hazards regression model. Commun. Stat., 38, 2333–2347. https://doi.org/10.1080/03610920802536958
 
-12. Devarajan K., Ebrahimi N. (2011) A semi-parametric generalization of the Cox proportional hazards regression model: inference and applications. Comput. Stat. Data Anal., 55, 667–676.
+12. Devarajan K., Ebrahimi N. (2011) A semi-parametric generalization of the Cox proportional hazards regression model: inference and applications. Comput. Stat. Data Anal., 55, 667–676. https://doi.org/10.1016/j.csda.2010.06.010
 
-13. Du P. et al. (2010) Comparison of beta-value and M-value methods for quantifying methylation levels by microarray analysis. BMC Bioinformatics, 11, 587.
+13. Du P. et al. (2010) Comparison of beta-value and M-value methods for quantifying methylation levels by microarray analysis. BMC Bioinformatics, 11, 587. https://doi.org/10.1186/1471-2105-11-587
 
-14. Dunkler D. et al. (2010) Gene selection in microarray survival studies under possibly non-proportional hazards. Bioinformatics, 26, 784–790.
+14. Dunkler D. et al. (2010) Gene selection in microarray survival studies under possibly non-proportional hazards. Bioinformatics, 26, 784–790. https://doi.org/10.1093/bioinformatics/btq035
 
 15. Gerds T.A., Schumacher M. (2006) Consistent estimation of the expected Brier score in general survival models with right-censored event times. Biometric. J., 48, 1029–1040.
 
 16. Graf E. et al. (1999) Assessment and comparison of prognostic classification schemes for survival data. Stat. Med., 18, 2529–2545.
 
-17. Grambsch P., Therneau T. (1994) Proportional hazards tests and diagnostics based on weighted residuals. Biometrika, 81, 515–526.
+17. Grambsch P., Therneau T. (1994) Proportional hazards tests and diagnostics based on weighted residuals. Biometrika, 81, 515–526. https://doi.org/10.1093/biomet/81.3.515
 
-18. Irizarry R.A. et al. (2003) Exploration, normalization, and summaries of high density oligonucleotide array probe level data. Biostatistics, 4, 249–264.
+18. Irizarry R.A. et al. (2003) Exploration, normalization, and summaries of high density oligonucleotide array probe level data. Biostatistics, 4, 249–264. https://doi.org/10.1093/biostatistics/4.2.249
 
-19. Kent J.T., O'Quigley J. (1988) Measures of dependence for censored survival data. Biometrika, 75, 525–534.
+19. Kent J.T., O'Quigley J. (1988) Measures of dependence for censored survival data. Biometrika, 75, 525–534. https://doi.org/10.1093/biomet/75.3.525
 
-20. Klein J.P., Moeschberger M.L. (2003). Survival Analysis: Techniques for Censored and Truncated Data. Springer, New York.
+20. Klein J.P., Moeschberger M.L. (2003). Survival Analysis: Techniques for Censored and Truncated Data. Springer, New York. https://doi.org/10.1007/b97377
 
-21. Li Y.-H. et al. (1996) Effects of model misspecification in estimating covariate effects in survival analysis for small sample sizes. Comput. Stat. Data Anal., 22, 177–192.
+21. Li Y.-H. et al. (1996) Effects of model misspecification in estimating covariate effects in survival analysis for small sample sizes. Comput. Stat. Data Anal., 22, 177–192. https://doi.org/10.1016/0167-9473(96)88029-7
 
 22. Martinussen T., Scheike T.H. (2006). *Dynamic Regression Models for Survival Data*. Statistics for Biology and Health, Springer, New York.
 
-23. Nagelkerke N. (1991) A note on a general definition of the coefficient of determination. Biometrika, 78, 691–692.
+23. Nagelkerke N. (1991) A note on a general definition of the coefficient of determination. Biometrika, 78, 691–692. https://doi.org/10.1093/biomet/78.3.691
 
-24. O’Quigley J., Flandre P. (1994) Predictive capability of proportional hazards regression. Proc. Natl. Acad. Sci. USA, 91, 2310–2314.
+24. O’Quigley J., Flandre P. (1994) Predictive capability of proportional hazards regression. Proc. Natl. Acad. Sci. USA, 91, 2310–2314. https://doi.org/10.1073/pnas.91.6.2310
 
 25. O’Quigley J. et al. (2005) Explained randomness in proportional hazards models. Stat. Med., 24, 479–489.
 
-26. Ritchie M.E. et al. (2015) *limma* powers differential expression analyses for RNA-sequencing and microarray studies. Nucleic Acids Res., 43, e47.
+26. Ritchie M.E. et al. (2015) *limma* powers differential expression analyses for RNA-sequencing and microarray studies. Nucleic Acids Res., 43, e47. https://doi.org/10.1093/nar/gkv007
 
 27. Rouam S. et al. (2010) Identifying common prognostic factors in genomic cancer studies: a novel index for censored outcomes. BMC Bioinformatics, 11.
 
-28. Rouam S. et al. (2011) A pseudo-R<sup>2</sup> measure for selecting genomic markers with crossing hazards functions. BMC Med. Res. Methodol., 11, 28.
+28. Rouam S. et al. (2011) A pseudo-R<sup>2</sup> measure for selecting genomic markers with crossing hazards functions. BMC Med. Res. Methodol., 11, 28. https://doi.org/10.1186/1471-2288-11-28
 
-29. Royston P. (2006) Explained variation for survival models. Stata J., 6, 83–14.
+29. Royston P. (2006) Explained variation for survival models. Stata J., 6, 83–14. https://doi.org/10.1177/1536867x0600600105
 
 30. Royston P., Sauerbrei W. (2004) A new measure of prognostic separation in survival data. Stat. Med., 23, 723–748.
 
-31. Saintigny P. et al. (2011) Gene expression profiling predicts the development of oral cancer. Cancer Prev. Res. (Phila), 4, 218–229.
+31. Saintigny P. et al. (2011) Gene expression profiling predicts the development of oral cancer. Cancer Prev. Res. (Phila), 4, 218–229. https://doi.org/10.1158/1940-6207.capr-10-0155
 
-32. Schemper M., Henderson R. (2000) Predictive accuracy and explained variation in Cox regression. Biometrics, 56, 249–255.
+32. Schemper M., Henderson R. (2000) Predictive accuracy and explained variation in Cox regression. Biometrics, 56, 249–255. https://doi.org/10.1111/j.0006-341x.2000.00249.x
 
-33. Smyth G.K. (2004) Linear models and empirical Bayes methods for assessing differential expression in microarray experiments. Stat. Appl. Genet. Mol. Biol., 3, 1–25.
+33. Smyth G.K. (2004) Linear models and empirical Bayes methods for assessing differential expression in microarray experiments. Stat. Appl. Genet. Mol. Biol., 3, 1–25. https://doi.org/10.2202/1544-6115.1027
 
-34. Soofi E.S. et al. (1995) Information distinguishability with application to analysis of failure data. J. Am. Stat. Assoc., 90, 657–668.
+34. Soofi E.S. et al. (1995) Information distinguishability with application to analysis of failure data. J. Am. Stat. Assoc., 90, 657–668. https://doi.org/10.1080/01621459.1995.10476560
 
-35. Storey J.D., Tibshirani R.J. (2003) Statistical significance for genomewide studies. Proc. Natl. Acad. Sci. USA, 100, 9440–9445.
+35. Storey J.D., Tibshirani R.J. (2003) Statistical significance for genomewide studies. Proc. Natl. Acad. Sci. USA, 100, 9440–9445. https://doi.org/10.1073/pnas.1530509100
 
-36. Struthers C.A., Kalbfleisch J.D. (1986) Misspecified proportional hazard models. Biometrika, 73, 363–369.
+36. Struthers C.A., Kalbfleisch J.D. (1986) Misspecified proportional hazard models. Biometrika, 73, 363–369. https://doi.org/10.1093/biomet/73.2.363
 
-37. Tothill R.W. et al. (2008) Novel molecular subtypes of serous and endometroid ovarian cancer linked to clinical outcome. Clin. Cancer Res., 14, 5198–5208.
+37. Tothill R.W. et al. (2008) Novel molecular subtypes of serous and endometroid ovarian cancer linked to clinical outcome. Clin. Cancer Res., 14, 5198–5208. https://doi.org/10.1158/1078-0432.ccr-08-0196
 
-38. Wineinger N.E. et al. (2008) Statistical issues in the analysis of DNA copy number variations. Int. J. Comput. Biol. Drug Des., 1, 368–395.
+38. Wineinger N.E. et al. (2008) Statistical issues in the analysis of DNA copy number variations. Int. J. Comput. Biol. Drug Des., 1, 368–395. https://doi.org/10.1504/ijcbdd.2008.022208
 
 39. Xu R., O’Quigley J. (1999) A measure of dependence for proportional hazards models. J. Nonparametric Stat., 12, 83–107.
 
-40. Xu J. et al. (2005) Survival analysis of microarray expression data by transformation models. Comput. Biol. Chem., 29, 91–94.
+40. Xu J. et al. (2005) Survival analysis of microarray expression data by transformation models. Comput. Biol. Chem., 29, 91–94. https://doi.org/10.1016/j.compbiolchem.2005.02.001
 
-41. Yang S., Prentice R. (2005) Semiparametric analysis of short-term and long-term hazard ratios with two-sample survival data. Biometrika, 92, 1–17.
+41. Yang S., Prentice R. (2005) Semiparametric analysis of short-term and long-term hazard ratios with two-sample survival data. Biometrika, 92, 1–17. https://doi.org/10.1093/biomet/92.1.1
 
-42. Yang S., Zhao Y. (2012) Checking the short-term and long-term hazard ratio model for survival data. Scand. J. Stat., 39, 554–567.
+42. Yang S., Zhao Y. (2012) Checking the short-term and long-term hazard ratio model for survival data. Scand. J. Stat., 39, 554–567. https://doi.org/10.1111/sjos.2012.39.issue-3
 
 43. Youden W.J. (1950) Index for rating diagnostic tests. Cancer, 3, 32–35.

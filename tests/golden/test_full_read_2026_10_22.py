@@ -148,7 +148,7 @@ def assert_evidence_text(case, rendered):
 @pytest.mark.parametrize("case", CASES, ids=lambda r: r["id"])
 def test_source_driven_fix(case):
     info = FILES[case["path"]]
-    fixture = golden_corpus_fixture_for_doi(info["doi"])
+    fixture = golden_corpus_fixture_for_doi(info["doi"], historical=True)
     for path, digest in case["source_hashes"].items():
         assert hashlib.sha256((REPO_ROOT / path).read_bytes()).hexdigest() == digest
     article = build_article_from_fixture(fixture)
@@ -159,9 +159,9 @@ def test_source_driven_fix(case):
     source = (
         BeautifulSoup(
             fixture.raw_path.read_bytes(),
-            "xml" if info["source_type"] == "xml" else "lxml",
+            "xml" if fixture.raw_path.suffix == ".xml" else "lxml",
         )
-        if info["source_type"] != "pdf"
+        if fixture.raw_path.suffix != ".pdf"
         else None
     )
     kind = case["rule"]

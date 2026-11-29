@@ -1,10 +1,10 @@
 {
   "counts": {
     "abstract_sections": 2,
-    "body_sections": 11,
+    "body_sections": 14,
     "figures": 0,
     "references": 103,
-    "sections": 14,
+    "sections": 17,
     "tables": 0
   },
   "expected_content_kind": "fulltext",
@@ -22,8 +22,8 @@
     "sample_id": "10.1111_gcb.16386",
     "provider": "wiley",
     "doi": "10.1111/gcb.16386",
-    "original": "tests/fixtures/golden_criteria/10.1111_gcb.16386/original.html",
-    "sha256": "0a04f9cc3e5065a9e5703c5674bd356dfaaf1ef944f802184dc615ee38be8cb4",
+    "original": "tests/fixtures/golden_criteria/10.1111_gcb.16386/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "f35f5b5c9a391ae9569a5dbe3d17e25a65cb9d1b0d523ec8c624d1e93e5c6297",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,12 +82,11 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "meta[name=\"citation_author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.1111_gcb.16386/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
@@ -169,6 +168,81 @@
             "+0.3",
             "Cerrado Recovering ^{b}",
             "Achieving zero deforestation, with restoration of illegally deforested areas ^{c}",
+            "+5.2",
+            "+8.1",
+            "−0.04"
+          ]
+        }
+      ],
+      "mathml": []
+    },
+    {
+      "sha256": "f35f5b5c9a391ae9569a5dbe3d17e25a65cb9d1b0d523ec8c624d1e93e5c6297",
+      "tables": [
+        {
+          "object_index": 0,
+          "id": null,
+          "node_sha256": "0ffa1aa1f130f85a94a9175d4c397cc67289a049e51d6444158ce0a9909b61bd",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            ],
+            [
+              1,
+              [
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            ],
+            [
+              2,
+              [
+                10,
+                11,
+                12,
+                13,
+                14
+              ]
+            ],
+            [
+              3,
+              [
+                15,
+                16,
+                17,
+                18,
+                19
+              ]
+            ]
+          ],
+          "cells": [
+            "Scenario",
+            "Description",
+            "Vegetation change (Mha)",
+            "ET change (km^{3} year^{−1})",
+            "LST mean change (°C)",
+            "Cerrado Collapse^{a}",
+            "Accelerating legal and illegal deforestation",
+            "−63.6",
+            "−170.6",
+            "+0.7",
+            "Cerrado Struggling^{b}",
+            "Carrying out all legal deforestation",
+            "−28.4",
+            "−59.4",
+            "+0.3",
+            "Cerrado Recovering^{b}",
+            "Achieving zero deforestation, with restoration of illegally deforested areas^{c}",
             "+5.2",
             "+8.1",
             "−0.04"

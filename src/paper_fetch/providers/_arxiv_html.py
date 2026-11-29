@@ -515,7 +515,7 @@ def _extract_arxiv_html_markdown(
     if (
         abstract
         and (sibling := abstract.find_next_sibling())
-        and "ltx_para" in sibling.get("class", [])
+        and (sibling.name == "figure" or "ltx_para" in sibling.get("class", []))
     ):
         # A headingless article starts its body immediately after the abstract.
         body_heading = soup.new_tag("h2")

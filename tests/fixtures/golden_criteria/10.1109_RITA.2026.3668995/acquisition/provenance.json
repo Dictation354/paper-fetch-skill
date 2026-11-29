@@ -222,6 +222,22 @@
       "capture_kind": "http_response_entity",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.1109/RITA.2026.3668995",
+      "provider": "ieee",
+      "final_url": "https://ieeexplore.ieee.org/rest/document/11417163/?logAccess=true",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:03:06.228245+00:00",
+      "body_file": "original.html",
+      "size": 44871,
+      "sha256": "f58d7af8334c8c178c602425f4b0893307353ccee48045a9d1c523e9c7cb8f7c",
+      "route": "rest_html",
+      "source_url": "https://ieeexplore.ieee.org/rest/document/11417163/?logAccess=true"
     }
   ],
   "removed_records": [

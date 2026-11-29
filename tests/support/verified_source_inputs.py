@@ -249,9 +249,12 @@ def build_verified_source_article(row: dict):
 
     sample = golden_criteria_sample(row["sample_id"])
     if sample.get("baseline_completion"):
-        from tests.golden_corpus import GoldenCorpusFixture
+        from tests.golden_corpus import golden_corpus_fixture_for_doi
 
-        return build_article_from_fixture(GoldenCorpusFixture(row["sample_id"], sample))
+        for historical in (False, True):
+            fixture = golden_corpus_fixture_for_doi(row["doi"], historical=historical)
+            if fixture.raw_path == REPO_ROOT / row["source"]:
+                return build_article_from_fixture(fixture)
     sample.update(
         captured_source_path=row["source"],
         source_url=row["source_url"],

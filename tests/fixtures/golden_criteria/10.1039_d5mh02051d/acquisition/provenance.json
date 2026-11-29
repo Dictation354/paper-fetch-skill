@@ -279,6 +279,22 @@
       "provider": "rsc",
       "status_code": 200,
       "transport": "http"
+    },
+    {
+      "doi": "10.1039/d5mh02051d",
+      "provider": "rsc",
+      "final_url": "https://pubs.rsc.org/mh/article/13/7/3419/897545/Harnessing-diffraction-with-metamaterial-noise",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:54:21.941854+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 417793,
+      "sha256": "3e825804fd6858739ea16be91a69bc11214ccea36b12276bb4af8a57aa9fd627",
+      "route": "browser_html",
+      "source_url": "https://pubs.rsc.org/mh/article/13/7/3419/897545/Harnessing-diffraction-with-metamaterial-noise"
     }
   ],
   "html_capture_backend": "byparr"

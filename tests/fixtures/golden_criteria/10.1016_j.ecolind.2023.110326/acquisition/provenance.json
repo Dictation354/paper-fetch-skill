@@ -57,6 +57,22 @@
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes",
       "original_body_file": "acquisition/source-completion-2026-09-18/002-http_response_entity.xml"
+    },
+    {
+      "doi": "10.1016/j.ecolind.2023.110326",
+      "provider": "elsevier",
+      "final_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.ecolind.2023.110326?view=FULL",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/xml;charset=UTF-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:56:37.958726+00:00",
+      "body_file": "original.xml",
+      "size": 418333,
+      "sha256": "3b009d97d80303dddfe0cea37ab482e232f9ec2f7ddcf25288bf0b60807ec037",
+      "route": "xml_api",
+      "source_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.ecolind.2023.110326?view=FULL"
     }
   ]
 }

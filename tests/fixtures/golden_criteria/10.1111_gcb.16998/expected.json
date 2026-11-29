@@ -22,8 +22,8 @@
     "sample_id": "10.1111_gcb.16998",
     "provider": "wiley",
     "doi": "10.1111/gcb.16998",
-    "original": "tests/fixtures/golden_criteria/10.1111_gcb.16998/original.html",
-    "sha256": "31a25c2a3a349f2e2d428272f7143944517bed49694414323e543a9038411005",
+    "original": "tests/fixtures/golden_criteria/10.1111_gcb.16998/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "435faede535c2eca51cf83c431ab9245414094ef63f0fcfeb32e9614d5e8b11d",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,7 +82,6 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
@@ -104,6 +103,11 @@
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1111_gcb.16998/original.html",
       "sha256": "31a25c2a3a349f2e2d428272f7143944517bed49694414323e543a9038411005",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "435faede535c2eca51cf83c431ab9245414094ef63f0fcfeb32e9614d5e8b11d",
       "tables": [],
       "mathml": []
     }

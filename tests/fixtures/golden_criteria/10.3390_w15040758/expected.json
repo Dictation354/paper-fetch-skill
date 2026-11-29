@@ -10,7 +10,7 @@
     "code_availability": false
   },
   "counts": {
-    "sections": 25,
+    "sections": 26,
     "abstract_sections": 1,
     "body_sections": 23,
     "figures": 0,
@@ -22,8 +22,8 @@
     "sample_id": "10.3390_w15040758",
     "provider": "mdpi",
     "doi": "10.3390/w15040758",
-    "original": "tests/fixtures/golden_criteria/10.3390_w15040758/original.html",
-    "sha256": "b48decbb2cd25c958f3c360f1f9d31d59aa5e1aecbc72c778edc5f10301063d3",
+    "original": "tests/fixtures/golden_criteria/10.3390_w15040758/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "4146303fb09f46bc84515e7cc670c4e6e2c53234a71adf79948bbc289d7c0af7",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -39,12 +39,12 @@
       },
       "prose": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_source_prose_blocks_in_order",
-        "source_count": 53,
+        "source_count": 51,
         "scope": "Selected source prose and heading runs in order; decimal points, signs, case and scientific script roles retained; editorial punctuation normalized. Citation/footnote markers are separately scoped."
       },
       "figures": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_figure_captions",
-        "source_count": 15,
+        "source_count": 30,
         "scope": "Captured caption runs preserve scientific symbols; captions bound to their own source image or original shared panel group. Explicit inline assets also checked against available retained prose neighbors."
       },
       "tables": {
@@ -69,7 +69,7 @@
       },
       "citation_targets": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_source_citations_resolve_to_ordered_references",
-        "source_count": 84,
+        "source_count": 0,
         "scope": "original callout targets map to the same ordered bibliography and DOI; not a proof of all final inline anchors"
       },
       "image_identity": {
@@ -82,12 +82,11 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "meta[name=\"citation_author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.3390_w15040758/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
@@ -138,6 +137,47 @@
             "Formula:",
             "C _{16} H _{10} N _{2} Na _{2} O _{7} S _{2}",
             "M _{w} = 452.36 g/mol;   λ _{max} = 477 nm"
+          ]
+        }
+      ],
+      "mathml": []
+    },
+    {
+      "sha256": "4146303fb09f46bc84515e7cc670c4e6e2c53234a71adf79948bbc289d7c0af7",
+      "tables": [
+        {
+          "object_index": 0,
+          "id": null,
+          "node_sha256": "30b4494be9479fdb6fc31c90973fd1d699de8da3d154637617d0a5944efb730d",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              1,
+              [
+                2,
+                3
+              ]
+            ],
+            [
+              2,
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "cells": [
+            "Structure",
+            "![Water 15 00758 i001](https://mdpi-res.com/water/water-15-00758/article_deploy/html/images/water-15-00758-i001.png)",
+            "Formula:",
+            "C_{16}H_{10}N_{2}Na_{2}O_{7}S_{2}",
+            "M_{w} = 452.36 g/mol; λ_{max} = 477 nm"
           ]
         }
       ],

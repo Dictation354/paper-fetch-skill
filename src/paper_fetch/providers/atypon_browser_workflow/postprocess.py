@@ -490,6 +490,7 @@ def _postprocess_browser_workflow_markdown(
                 continue
         if not is_auxiliary_block and _looks_like_front_matter_paragraph(
             normalized_block,
+            allow_byline=not started_content,
             title=normalized_title or None,
             publisher=publisher,
         ):

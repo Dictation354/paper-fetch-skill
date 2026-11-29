@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 1697
+token_estimate: 1744
 ---
 
 # Forest age and water yield
@@ -41,26 +41,40 @@ Further information on research design is available in the [Nature Research Repo
 
 Five-year-average water yield observations used in the analysis are provided in Extended Data Table [1](https://www.nature.com/articles/s41586-020-1941-5#Tab1).
 
+## Contributions
+
+A.J.T. conceived the idea and carried out the analysis. A.J.H.v.D. contributed to interpretation of results and writing of the manuscript.
+
+## Ethics declarations
+
+### Competing interests
+
+The authors declare no competing interests.
+
+## Supplementary information
+
+### [Reporting Summary (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1941-5/MediaObjects/41586_2020_1941_MOESM1_ESM.pdf)
+
 ## Extended Data
 
-[Extended Data Table 1 Observed water yield at long-term lysimeter stations](https://www.nature.com/articles/s41586-020-1941-5/tables/1)
+**Extended Data Table 1.** Observed water yield at long-term lysimeter stations [Full table](https://www.nature.com/articles/s41586-020-1941-5/tables/1) [Table body unavailable: Springer inline table supplement for Extended Data Table 1. could not be fetched (no_result: Missing fixture response for https://www.nature.com/articles/s41586-020-1941-5/tables/1).]
 
 ## References (9 total, showing 9)
 
 1. Evaristo, J. & McDonnell, J. J. Global analysis of streamflow response to forest management. *Nature* **570**, 455–461 (2019); Addendum *Nature* https://doi.org/10.1038/s41586-019-1586-4 (2019); Author Correction *Nature* https://doi.org/10.1038/s41586-019-1588-2 (2019); Retraction *Nature* https://doi.org/10.1038/s41586-020-1945-1 (2020).
 
-2. Bosch, J. M. & Hewlett, J. D. A review of catchment experiments to determine the effect of vegetation changes on water yield and evapotranspiration. *J. Hydrol*. **55**, 3–23 (1982).
+2. Bosch, J. M. & Hewlett, J. D. A review of catchment experiments to determine the effect of vegetation changes on water yield and evapotranspiration. *J. Hydrol*. **55**, 3–23 (1982). https://doi.org/10.1016/0022-1694(82)90117-2
 
-3. Harsch, N., Brandenburg, M. & Klemm, O. Large-scale lysimeter site St. Arnold, Germany: analysis of 40 years of precipitation, leachate and evapotranspiration. *Hydrol. Earth Syst. Sci*. **13**, 305–317 (2009).
+3. Harsch, N., Brandenburg, M. & Klemm, O. Large-scale lysimeter site St. Arnold, Germany: analysis of 40 years of precipitation, leachate and evapotranspiration. *Hydrol. Earth Syst. Sci*. **13**, 305–317 (2009). https://doi.org/10.5194/hess-13-305-2009
 
-4. Teuling, A. J. A forest evapotranspiration paradox investigated using lysimeter data. *Vadose Zone J*. **17**, 170031 (2018).
+4. Teuling, A. J. A forest evapotranspiration paradox investigated using lysimeter data. *Vadose Zone J*. **17**, 170031 (2018). https://doi.org/10.2136/vzj2017.01.0031
 
-5. Swift, L. W. & Swank, W. T. Long term responses of streamflow following clearcutting and regrowth/Réactions à long terme du débit des coursd’eau après coupe et repeuplement. *Hydrol. Sci. Bull*. **26**, 245–256 (1981).
+5. Swift, L. W. & Swank, W. T. Long term responses of streamflow following clearcutting and regrowth/Réactions à long terme du débit des coursd’eau après coupe et repeuplement. *Hydrol. Sci. Bull*. **26**, 245–256 (1981). https://doi.org/10.1080/02626668109490884
 
-6. Müller, J. Forestry and water budget of the lowlands in northeast Germany—consequences for the choice of tree species and for forest management. *J. Water Land Dev*. **13a**, 133–148 (2009).
+6. Müller, J. Forestry and water budget of the lowlands in northeast Germany—consequences for the choice of tree species and for forest management. *J. Water Land Dev*. **13a**, 133–148 (2009). https://doi.org/10.2478/v10025-010-0024-7
 
-7. Jaramillo, F. et al. Dominant effect of increasing forest biomass on evapotranspiration: interpretations of movement in Budyko space. *Hydrol. Earth Syst. Sci*. **22**, 567–580 (2018).
+7. Jaramillo, F. et al. Dominant effect of increasing forest biomass on evapotranspiration: interpretations of movement in Budyko space. *Hydrol. Earth Syst. Sci*. **22**, 567–580 (2018). https://doi.org/10.5194/hess-22-567-2018
 
-8. Song, X.-P. et al. Global land change from 1982 to 2016. *Nature* **560**, 639–643 (2018).
+8. Song, X.-P. et al. Global land change from 1982 to 2016. *Nature* **560**, 639–643 (2018). https://doi.org/10.1038/s41586-018-0411-9
 
-9. Griscom, B. W. et al. Natural climate solutions. *Proc. Natl Acad. Sci. USA* **114**, 11645–11650 (2017).
+9. Griscom, B. W. et al. Natural climate solutions. *Proc. Natl Acad. Sci. USA* **114**, 11645–11650 (2017). https://doi.org/10.1073/pnas.1710465114

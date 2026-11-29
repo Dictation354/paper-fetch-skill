@@ -81,6 +81,32 @@
       "transport": "Existing Copernicus PDF fallback via HttpTransport.stream_to_file",
       "access_conditions": "Public same-article PDF link in captured publisher landing page; no access-policy changes",
       "original_body_file": "acquisition/source-completion-2026-09-18/003-http_stream_entity.pdf"
+    },
+    {
+      "doi": "10.5194/acp-1-1-2001",
+      "provider": "copernicus",
+      "final_url": "https://acp.copernicus.org/articles/1/1/2001/acp-1-1-2001.pdf",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "application/pdf"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:49:02.451950+00:00",
+      "body_file": "original.pdf",
+      "size": 119292,
+      "sha256": "b522e1f3ff32859735f53f0ae7aec4bcaa472a710a0aea47ef55a51126b989b5",
+      "route": "direct_pdf",
+      "pdf_validation": {
+        "pdf_pages": 7,
+        "identity": {
+          "status": "match",
+          "method": "pdf_opening_title",
+          "confidence": "medium",
+          "expected_doi": "10.5194/acp-1-1-2001",
+          "title_score": 100.0
+        }
+      },
+      "source_url": "https://acp.copernicus.org/articles/1/1/2001/acp-1-1-2001.pdf"
     }
   ]
 }

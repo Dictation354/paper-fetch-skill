@@ -68,6 +68,10 @@ def extract_browser_workflow_markdown(
             identity = str(anchor["data-xml-rid"])
             if soup.find(id=identity) is not None:
                 aliases[str(anchor["href"]).lstrip("#")] = identity
+    elif publisher == "acs":
+        for citation in soup.select(".ref-list [data-content-id] .mixed-citation[id]"):
+            owner = citation.find_parent(attrs={"data-content-id": True})
+            aliases[str(owner["data-content-id"])] = str(citation["id"])
     elif publisher in {"wiley", "iop"}:
         # Dynamic bibliographies may be absent from the saved DOM. Their
         # explicit source href remains the publisher's target identity.

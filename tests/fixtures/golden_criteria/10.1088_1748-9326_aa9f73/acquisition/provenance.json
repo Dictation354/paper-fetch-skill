@@ -36,6 +36,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.1088/1748-9326/aa9f73",
+      "provider": "iop",
+      "final_url": "https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:53:57.188977+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 375237,
+      "sha256": "158fd2149598dc161349a31a6a3cf5808d81c0f803b7512648c5e839918f949b",
+      "route": "browser_html",
+      "source_url": "https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73"
     }
   ]
 }

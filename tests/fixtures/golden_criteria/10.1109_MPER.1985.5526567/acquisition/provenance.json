@@ -198,6 +198,34 @@
       "sha256": "13ffb0d7177a09d383cfb9395b0bb8d3ceb007eb8a638dac792ac75f3498870b",
       "transport": "Existing paper-fetch provider/runtime; user-directed targeted follow-up",
       "access_conditions": "Existing lawful publisher access; no authentication or access-classification changes"
+    },
+    {
+      "doi": "10.1109/MPER.1985.5526567",
+      "provider": "ieee",
+      "requested_url": "https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=5526567",
+      "final_url": "https://ieeexplore.ieee.org/stampPDF/getPDF.jsp",
+      "status_code": null,
+      "response_headers": {
+        "content-type": "application/pdf"
+      },
+      "capture_kind": "browser_iframe_pdf_response",
+      "captured_at_utc": "2026-11-29T07:18:38.142816+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.pdf",
+      "size": 203260,
+      "sha256": "a59e5050d9bf4dcb68c131e6c24f072cfc5472d73bb94b100d840b54e1c6fddf",
+      "route": "browser_pdf",
+      "pdf_validation": {
+        "pdf_pages": 1,
+        "identity": {
+          "status": "match",
+          "method": "arxiv_id",
+          "confidence": "high",
+          "expected_doi": "10.1109/mper.1985.5526567",
+          "observed_doi": "10.1109/mper.1985.5526567",
+          "expected_arxiv_id": "1985.55265",
+          "observed_arxiv_id": "1985.55265"
+        }
+      }
     }
   ]
 }

@@ -8,6 +8,8 @@ from paper_fetch.providers import _iop_html
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.iop import IopClient
 from paper_fetch.tracing import trace_event
+from tests.golden_corpus import golden_corpus_fixture_for_doi
+from tests.support.replay import build_article_from_fixture, persisted_fixture_markdown
 
 IOP_SAMPLE_DOI = "10.1088/1748-9326/ab7d02"
 IOP_SAMPLE_LANDING = f"https://iopscience.iop.org/article/{IOP_SAMPLE_DOI}"
@@ -174,8 +176,9 @@ def test_iop_real_replay_covers_table_and_formula_purposes() -> None:
 
 
 def test_iop_real_pdf_fallback_fixture_records_iop_pdf_source() -> None:
-    body = _golden_fixture_bytes(IOP_PDF_FALLBACK_DOI, "original.pdf")
-    markdown = _golden_fixture_text(IOP_PDF_FALLBACK_DOI, "extracted.md")
+    fixture = golden_corpus_fixture_for_doi(IOP_PDF_FALLBACK_DOI, historical=True)
+    body = fixture.raw_path.read_bytes()
+    markdown = persisted_fixture_markdown(fixture, build_article_from_fixture(fixture))
 
     assert body.startswith(b"%PDF")
 

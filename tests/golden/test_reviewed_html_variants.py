@@ -15,7 +15,11 @@ from tests.support.variant_content_scenarios import VARIANTS
 
 @pytest.mark.parametrize("doi,headings,anchors,references", VARIANTS)
 def test_reviewed_variant_structure_and_content(doi, headings, anchors, references):
-    fixture = golden_corpus_fixture_for_doi(doi)
+    fixture = golden_corpus_fixture_for_doi(
+        doi,
+        historical=doi
+        in {"10.48550/arxiv.2605.06556v1", "10.48550/arxiv.2605.06665v1"},
+    )
     soup = BeautifulSoup(fixture.raw_path.read_text(), "html.parser")
     article = build_article_from_fixture(fixture)
     rendered = article.to_ai_markdown(
@@ -55,7 +59,7 @@ def test_reviewed_variant_structure_and_content(doi, headings, anchors, referenc
 
 
 @pytest.mark.parametrize(
-    "doi,rows", [("10.1093/beheco/arag047", 6), ("10.1093/molehr/gaaf013", 18)]
+    "doi,rows", [("10.1093/beheco/arag047", 8), ("10.1093/molehr/gaaf013", 20)]
 )
 def test_oup_metric_tables_are_not_manuscript_tables(doi, rows):
     fixture = golden_corpus_fixture_for_doi(doi)
@@ -69,7 +73,14 @@ def test_oup_metric_tables_are_not_manuscript_tables(doi, rows):
     rendered = article.to_ai_markdown(
         include_refs="none", asset_profile="body", max_tokens="full_text"
     )
-    assert "Month: Total Views:" not in rendered
+    assert [h.get_text(strip=True) for h in table.select("th")] == [
+        "Month:",
+        "Total Views:",
+    ]
+    assert all(
+        row.td.get_text(strip=True) not in rendered for row in table.select("tbody tr")
+    )
+    assert "Total Views:" not in rendered
     assert not [a for a in article.assets if a.kind == "table"]
 
 
@@ -116,3 +127,19 @@ def test_arxiv_unipool_full_data_table_and_kubo_methods_after_bibliography():
     math = soup.select_one("math[alttext]")
     assert math is not None
     assert re.sub(r"\s+", "", math["alttext"]) in re.sub(r"\s+", "", markdown)
+
+
+@pytest.mark.parametrize("historical,count", [(True, 36), (False, 66)])
+def test_unipool_reference_order_by_capture(historical, count):
+    from tests.support.canonical_content import source_reference_text
+
+    fixture = golden_corpus_fixture_for_doi(
+        "10.48550/arxiv.2605.06665v1", historical=historical
+    )
+    soup = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    refs = build_article_from_fixture(fixture).references
+    originals = soup.select(".ltx_bibitem")
+    assert len(originals) == len(refs) == count
+    for node, ref in zip(originals, refs, strict=True):
+        expected = source_reference_text(fixture, node)
+        assert _words(re.sub(r"^\\?\[\d+\\?\]\s*", "", ref.raw)) == _words(expected)

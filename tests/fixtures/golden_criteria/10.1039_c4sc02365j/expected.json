@@ -22,53 +22,137 @@
     "sample_id": "10.1039_c4sc02365j",
     "provider": "rsc",
     "doi": "10.1039/c4sc02365j",
-    "original": "tests/fixtures/golden_criteria/10.1039_c4sc02365j/original.html",
-    "sha256": "2e7929413b2cd6095f85aeba5d8e97b1ef551e80c0ef17cf876cb060535f36cf",
+    "original": "tests/fixtures/golden_criteria/10.1039_c4sc02365j/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "33240c990b89c52c8e0245a38f3ce212eab368976ffb3f2ef238d0a2e2ee766f",
     "format": "html",
+    "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
       "authors": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_complete_source_author_order",
         "source_count": 4,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_complete_source_author_order"
+        "scope": "complete captured author list and order"
       },
       "references": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_reference_text_and_doi",
         "source_count": 60,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_reference_text_and_doi"
+        "scope": "all captured reference text, numeric tokens and independently decoded DOI, in source order"
       },
       "prose": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_prose_blocks_in_order",
         "source_count": 24,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_prose_blocks_in_order"
+        "scope": "Selected source prose and heading runs in order; decimal points, signs, case and scientific script roles retained; editorial punctuation normalized. Citation/footnote markers are separately scoped."
       },
       "figures": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_figure_captions",
         "source_count": 5,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_figure_captions"
+        "scope": "Captured caption runs preserve scientific symbols; captions bound to their own source image or original shared panel group. Explicit inline assets also checked against available retained prose neighbors."
       },
       "tables": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_cells",
         "source_count": 217,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_cells"
+        "scope": "Source data rows and column assignments checked within owned output table groups without reuse; scripts and fractions retained. Captured float/callout and gallery placement contracts applied; one-column boxes and semantic lists retain text checks."
       },
       "notes_and_statements": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_notes_and_retained_statements",
         "source_count": 3,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_notes_and_retained_statements"
+        "scope": "all captured table notes and bounded data/code availability statements"
       },
       "tex": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_tex_formulas_preserve_structure",
         "source_count": 0,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_tex_formulas_preserve_structure"
+        "scope": "source TeX including scripts/fractions; whitespace, display style and equivalent delimiters normalized"
       },
       "mathml": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_mathml_numeric_and_structural_facts",
         "source_count": 0,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_mathml_numeric_and_structural_facts"
+        "scope": "numeric content, identifiers, critical operators and minimum subscript/superscript/fraction/root structure per original expression; not full AST equivalence"
       },
       "citation_targets": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_citations_resolve_to_ordered_references",
         "source_count": 0,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_source_citations_resolve_to_ordered_references"
+        "scope": "original callout targets map to the same ordered bibliography and DOI; not a proof of all final inline anchors"
       },
       "image_identity": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_rendered_images_have_original_source_identity",
         "source_count": null,
-        "test": "tests/golden/test_golden_corpus.py::test_canonical_rendered_images_have_original_source_identity"
+        "scope": "each emitted image has original URL/rendition identity; every captured figure with an image maps back to that same figure DOM or same-page viewer entry; captured binaries use separate collection tests"
       }
     },
     "limitations": [
-      "Supplementary scope covers the article-owned entry and link; its payload is outside the review."
+      "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
+      "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
+      "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
+      "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence."
+    ],
+    "author_source": "meta[name=\"citation_author\"]",
+    "provenance": "tests/fixtures/golden_criteria/10.1039_c4sc02365j/acquisition/provenance.json",
+    "captured_image_files": [
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-ga.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-s1.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u1.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u2.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u3.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u4.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u5.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u6.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u7.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u8.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u9.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u10.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u11.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u12.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u13.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u14.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u15.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u16.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u17.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u18.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u19.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u20.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u21.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u22.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u23.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u24.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u25.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u26.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u27.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u28.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u29.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u30.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u31.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u32.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u33.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u34.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u35.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u36.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u37.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u38.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u39.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u40.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u41.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u42.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u43.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u44.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u45.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u46.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u47.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u48.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u49.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u50.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u51.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u52.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u53.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u54.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u55.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u56.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u57.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-u58.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-s2.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-s3.png",
+      "tests/fixtures/golden_criteria/10.1039_c4sc02365j/body_assets/m_c4sc02365j-s4.png"
+    ],
+    "binary_tests": [
+      "tests/integration/test_fixture_provenance.py"
     ],
     "formula_audit": {
       "selected": 0,
@@ -76,5 +160,735 @@
       "mathml_checked": 0,
       "empty_excluded": 0
     }
-  }
+  },
+  "source_objects": [
+    {
+      "sha256": "33240c990b89c52c8e0245a38f3ce212eab368976ffb3f2ef238d0a2e2ee766f",
+      "tables": [
+        {
+          "object_index": 0,
+          "id": null,
+          "node_sha256": "70e95e4b5ae9f182dc544dc9b406d3d17b482427d3d9fc54d398cf776f9eba36",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              1,
+              [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            [
+              2,
+              [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            ],
+            [
+              3,
+              [
+                8,
+                9,
+                10,
+                11,
+                12,
+                13
+              ]
+            ],
+            [
+              4,
+              [
+                14,
+                15,
+                16,
+                17,
+                18,
+                19
+              ]
+            ],
+            [
+              5,
+              [
+                20,
+                21,
+                22,
+                23,
+                24,
+                25
+              ]
+            ],
+            [
+              6,
+              [
+                26,
+                27,
+                28,
+                29,
+                30,
+                31
+              ]
+            ],
+            [
+              7,
+              [
+                32,
+                33,
+                34,
+                35,
+                36,
+                37
+              ]
+            ],
+            [
+              8,
+              [
+                38,
+                39,
+                40,
+                41,
+                42,
+                43
+              ]
+            ],
+            [
+              9,
+              [
+                44,
+                45,
+                46,
+                47,
+                48,
+                49
+              ]
+            ],
+            [
+              10,
+              [
+                50,
+                51,
+                52,
+                53,
+                54,
+                55
+              ]
+            ],
+            [
+              11,
+              [
+                56,
+                57,
+                58,
+                59,
+                60,
+                61
+              ]
+            ],
+            [
+              12,
+              [
+                62,
+                63,
+                64,
+                65,
+                66,
+                67
+              ]
+            ],
+            [
+              13,
+              [
+                68,
+                69,
+                70,
+                71,
+                72,
+                73
+              ]
+            ],
+            [
+              14,
+              [
+                74,
+                75,
+                76,
+                77,
+                78,
+                79
+              ]
+            ],
+            [
+              15,
+              [
+                80,
+                81,
+                82,
+                83,
+                84,
+                85
+              ]
+            ],
+            [
+              16,
+              [
+                86,
+                87,
+                88,
+                89,
+                90,
+                91
+              ]
+            ],
+            [
+              17,
+              [
+                92,
+                93,
+                94,
+                95,
+                96,
+                97
+              ]
+            ],
+            [
+              18,
+              [
+                98,
+                99,
+                100,
+                101,
+                102,
+                103
+              ]
+            ]
+          ],
+          "cells": [
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "Entry",
+            "Cat^{a}",
+            "Additive^{b}",
+            "Solvent",
+            "Conv. [%]",
+            "Yield^{c}",
+            "1",
+            "A",
+            "—",
+            "DMSO (0.34 M)",
+            "∼35%",
+            "—^{d}",
+            "2",
+            "A",
+            "(BnO)_{2}P(O)OH",
+            "DMSO (0.34 M)",
+            "100",
+            "10^{a}%",
+            "3",
+            "A",
+            "(BnO)_{2}P(O)OH",
+            "DMSO (0.34 M)",
+            "100",
+            "30%",
+            "4",
+            "A",
+            "Benzoic acid",
+            "DMSO (0.34 M)",
+            "100",
+            "8%",
+            "5",
+            "A",
+            "Acetic acid",
+            "DMSO (0.34 M)",
+            "100",
+            "10%",
+            "6",
+            "A",
+            "PTSA",
+            "DMSO (0.34 M)",
+            "100",
+            "0%",
+            "7",
+            "A",
+            "H_{3}PO_{4}",
+            "DMSO (0.34 M)",
+            "100",
+            "40%",
+            "8",
+            "B",
+            "H_{3}PO_{4}",
+            "DMSO (0.34 M)",
+            "60",
+            "—",
+            "9",
+            "C",
+            "H_{3}PO_{4}",
+            "DMSO (0.34 M)",
+            "75",
+            "—",
+            "10",
+            "A",
+            "H_{3}PO_{4}",
+            "DMF (0.34 M)",
+            "60",
+            "—",
+            "11",
+            "A",
+            "H_{3}PO_{4}",
+            "ACN (0.34 M)",
+            "20",
+            "—",
+            "12",
+            "A",
+            "H_{3}PO_{4}",
+            "DMSO (0.09 M)",
+            "100",
+            "65^{e}%",
+            "13",
+            "A",
+            "H_{3}PO_{4}",
+            "DMSO (0.09 M)",
+            "100",
+            "51^{f}%",
+            "14",
+            "A",
+            "H_{3}PO_{4}",
+            "DMSO (0.09 M)",
+            "95",
+            "30^{g}%",
+            "15",
+            "—",
+            "H_{3}PO_{4}",
+            "DMSO (0.09 M)",
+            "0",
+            "—",
+            "16",
+            "A",
+            "H_{3}PO_{4}",
+            "DMSO (0.09 M)",
+            "0",
+            "—^{h}"
+          ]
+        },
+        {
+          "object_index": 1,
+          "id": null,
+          "node_sha256": "b5e5091dcced223b6b9184fe60606c0cbb13591be7ae011a867843a546cd1317",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              1,
+              [
+                1,
+                2,
+                3,
+                4
+              ]
+            ],
+            [
+              2,
+              [
+                5,
+                6,
+                7,
+                8
+              ]
+            ],
+            [
+              3,
+              [
+                9,
+                10,
+                11,
+                12
+              ]
+            ],
+            [
+              4,
+              [
+                13,
+                14,
+                15,
+                16
+              ]
+            ],
+            [
+              5,
+              [
+                17,
+                18,
+                19,
+                20
+              ]
+            ],
+            [
+              6,
+              [
+                21,
+                22,
+                23,
+                24
+              ]
+            ],
+            [
+              7,
+              [
+                25,
+                26,
+                27,
+                28
+              ]
+            ],
+            [
+              8,
+              [
+                29,
+                30,
+                31,
+                32
+              ]
+            ],
+            [
+              9,
+              [
+                33,
+                34,
+                35,
+                36
+              ]
+            ],
+            [
+              10,
+              [
+                37,
+                38,
+                39,
+                40
+              ]
+            ]
+          ],
+          "cells": [
+            "Alt-text is not available for this image.",
+            "Entry",
+            "Benzoyl azide",
+            "Product",
+            "Yield^{b} [%]",
+            "1",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "65%",
+            "2",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "71%",
+            "3",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "47%",
+            "4",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "54%",
+            "5",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "63%",
+            "6",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "46%",
+            "7",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "61%",
+            "8",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "49%",
+            "9",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "0%"
+          ]
+        },
+        {
+          "object_index": 2,
+          "id": null,
+          "node_sha256": "5dbed8f5afc29e13bfb91ca61e279639ceb606f1f2c3c6cab04e95b7fc1b122b",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              1,
+              [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            ],
+            [
+              2,
+              [
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            ],
+            [
+              3,
+              [
+                11,
+                12,
+                13,
+                14,
+                15
+              ]
+            ],
+            [
+              4,
+              [
+                16,
+                12,
+                17,
+                18,
+                19
+              ]
+            ],
+            [
+              5,
+              [
+                20,
+                12,
+                21,
+                22,
+                23
+              ]
+            ],
+            [
+              6,
+              [
+                24,
+                12,
+                25,
+                26,
+                27
+              ]
+            ],
+            [
+              7,
+              [
+                28,
+                12,
+                29,
+                30,
+                31
+              ]
+            ],
+            [
+              8,
+              [
+                32,
+                12,
+                33,
+                34,
+                35
+              ]
+            ],
+            [
+              9,
+              [
+                36,
+                37,
+                38,
+                39,
+                40
+              ]
+            ],
+            [
+              10,
+              [
+                41,
+                37,
+                42,
+                43,
+                44
+              ]
+            ],
+            [
+              11,
+              [
+                45,
+                37,
+                46,
+                47,
+                48
+              ]
+            ],
+            [
+              12,
+              [
+                49,
+                37,
+                50,
+                51,
+                52
+              ]
+            ],
+            [
+              13,
+              [
+                53,
+                54,
+                55,
+                56,
+                57
+              ]
+            ],
+            [
+              14,
+              [
+                58,
+                54,
+                59,
+                60,
+                61
+              ]
+            ],
+            [
+              15,
+              [
+                62,
+                63,
+                64,
+                65,
+                66
+              ]
+            ],
+            [
+              16,
+              [
+                67,
+                68,
+                69,
+                70,
+                71
+              ]
+            ]
+          ],
+          "cells": [
+            "Alt-text is not available for this image.",
+            "Entry",
+            "Benzoyl azide",
+            "Heteroarene",
+            "Product",
+            "Yield^{b} [%]",
+            "1",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "65%",
+            "2",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "72%",
+            "3",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "69%",
+            "4",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "64%",
+            "5",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "49%",
+            "6",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "15%",
+            "7",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "59%",
+            "8",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "46%",
+            "9",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "88%",
+            "10",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "59%",
+            "11",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "35%",
+            "12",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "61%",
+            "13",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "44%",
+            "14",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "55%",
+            "15",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "Alt-text is not available for this image.",
+            "52%"
+          ]
+        }
+      ],
+      "mathml": []
+    }
+  ]
 }

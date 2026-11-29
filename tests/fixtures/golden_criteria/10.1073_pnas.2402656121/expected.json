@@ -10,9 +10,9 @@
     "code_availability": false
   },
   "counts": {
-    "sections": 22,
+    "sections": 25,
     "abstract_sections": 2,
-    "body_sections": 18,
+    "body_sections": 21,
     "figures": 0,
     "tables": 0,
     "references": 70
@@ -22,8 +22,8 @@
     "sample_id": "10.1073_pnas.2402656121",
     "provider": "pnas",
     "doi": "10.1073/pnas.2402656121",
-    "original": "tests/fixtures/golden_criteria/10.1073_pnas.2402656121/original.html",
-    "sha256": "2c64fa403ff7ed64583bbaa388a8f763ae97f8e89c995faa3c33beb9a1661cca",
+    "original": "tests/fixtures/golden_criteria/10.1073_pnas.2402656121/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "9e1cb702caef89f6f076825b551778bbddd320294a01b64692aec98a3dd5ba0a",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -64,12 +64,12 @@
       },
       "mathml": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_mathml_numeric_and_structural_facts",
-        "source_count": 28,
+        "source_count": 29,
         "scope": "numeric content, identifiers, critical operators and minimum subscript/superscript/fraction/root structure per original expression; not full AST equivalence"
       },
       "citation_targets": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_source_citations_resolve_to_ordered_references",
-        "source_count": 0,
+        "source_count": 114,
         "scope": "original callout targets map to the same ordered bibliography and DOI; not a proof of all final inline anchors"
       },
       "image_identity": {
@@ -86,18 +86,17 @@
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "meta[name=\"citation_author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.1073_pnas.2402656121/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
     ],
     "formula_audit": {
-      "selected": 28,
+      "selected": 29,
       "tex_checked": 0,
-      "mathml_checked": 28,
+      "mathml_checked": 29,
       "empty_excluded": 0
-    },
-    "behavior_changes": "2026-10-20: source scientific back matter and real subsection boundaries retained; supplementary sections are excluded from body sufficiency; original DOM/XML remains the expectation source."
+    }
   },
   "source_objects": [
     {
@@ -742,6 +741,502 @@
             "Q",
             "m"
           ],
+          "operators": []
+        }
+      ]
+    },
+    {
+      "sha256": "9e1cb702caef89f6f076825b551778bbddd320294a01b64692aec98a3dd5ba0a",
+      "tables": [],
+      "mathml": [
+        {
+          "object_index": 0,
+          "id": "i1",
+          "node_sha256": "504570d2385a8e8409f3b62377c8cecc9e609b292276b61e550076c812135bb8",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "PREC",
+            "TR"
+          ],
+          "operators": [
+            "="
+          ]
+        },
+        {
+          "object_index": 1,
+          "id": "i2",
+          "node_sha256": "f4966b78f2d8f3708e4cf3908ab64825febb9494825116e1ddc7e72e7a2340e3",
+          "numbers": "33",
+          "minimum": {
+            "_": 0,
+            "^": 2,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": []
+        },
+        {
+          "object_index": 2,
+          "id": "i3",
+          "node_sha256": "2be2a74ca4ed5bcebeb680c31986d2705427bc6b20e055ee48043f446be4ed8f",
+          "numbers": "11",
+          "minimum": {
+            "_": 0,
+            "^": 2,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "kgm"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 3,
+          "id": "i4",
+          "node_sha256": "8525b3df66a02782cb27cc4bbf99af1ef2ef6293d665a88c7b0b1555d5e7459e",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "PREC",
+            "TR"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 4,
+          "id": "i5",
+          "node_sha256": "b73e4b190c35f05c376617f71578b4e6f7f5ca5f00c1dd009d1dc855a241beb9",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "PREC",
+            "TR"
+          ],
+          "operators": [
+            "="
+          ]
+        },
+        {
+          "object_index": 5,
+          "id": "i6",
+          "node_sha256": "c137eaf51dcf74ecbd90edb5f209b0da75a7bd2fa9b914dc44be084431085677",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "PREC",
+            "TR"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 6,
+          "id": "i7",
+          "node_sha256": "5cc65d29d98774f774a47ea03304db9b232a8182cace4fda1be9b95a6b650f55",
+          "numbers": "",
+          "minimum": {
+            "_": 0,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "PREC"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 7,
+          "id": "i8",
+          "node_sha256": "8a81aec9e000ac38ffa17992c843e8cf31c3b48ef7797b4f1838ae2300a6cfb4",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "avail"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 8,
+          "id": "i9",
+          "node_sha256": "d023178f3204550d287ef24a51d9d76c4653b1828f7eccf7bfd08c43f125aed2",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "limit"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 9,
+          "id": "i10",
+          "node_sha256": "ba670baa488a73d554995ee57381ea095fe09f3d710ac8c8ceb7a165a84f30a6",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "AD"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 10,
+          "id": "i11",
+          "node_sha256": "fc16bf081f40708f2588cff43832420127493f27d92096eb984b405f2a648b2c",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "irr"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 11,
+          "id": "i12",
+          "node_sha256": "83b24015300ae17a5d363169bbce9d392fdb21aa2adbd8a05f73158bfdb1e9bb",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "veg"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 12,
+          "id": "me1",
+          "node_sha256": "2acd32beb35d7bf3f3be9303d10be69468db87a952bae56a91e836f2bf23e529",
+          "numbers": "0",
+          "minimum": {
+            "_": 8,
+            "^": 0,
+            "\\frac": 1,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "irr",
+            "veg",
+            "lim",
+            "avail",
+            "avail",
+            "lim",
+            "AD"
+          ],
+          "operators": [
+            "=",
+            "≤"
+          ]
+        },
+        {
+          "object_index": 13,
+          "id": "me2",
+          "node_sha256": "05b8ffe5f6f97f014454bdb8060ad5d00e28a78d1f381f3f954fef05f4e04cfc",
+          "numbers": "12212",
+          "minimum": {
+            "_": 0,
+            "^": 3,
+            "\\frac": 1,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": [
+            "=",
+            "∫",
+            "∫"
+          ]
+        },
+        {
+          "object_index": 14,
+          "id": "i13",
+          "node_sha256": "584f0a8b879133890c8576dba30aab1de17aa782883d8b20922b37d229c9f7f9",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "in"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 15,
+          "id": "i14",
+          "node_sha256": "993faf533f180f57536c791de9e5bea6b2361f8015f6f4e19de2af10040ee6ea",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "out"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 16,
+          "id": "me3",
+          "node_sha256": "1077e1ac67af26cf498c15d0b951b533373104b7962f30fcb42dc1f102e44c74",
+          "numbers": "",
+          "minimum": {
+            "_": 2,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "out",
+            "in"
+          ],
+          "operators": [
+            "="
+          ]
+        },
+        {
+          "object_index": 17,
+          "id": "me4",
+          "node_sha256": "10a8bd750b7558fc7603f48fda01d012a49b9bcac4216316e306dd99c2b9792e",
+          "numbers": "0.50.5",
+          "minimum": {
+            "_": 3,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "in",
+            "out",
+            "in"
+          ],
+          "operators": [
+            "=",
+            "="
+          ]
+        },
+        {
+          "object_index": 18,
+          "id": "i15",
+          "node_sha256": "4ff198f6ef34aee60e91e6f0bc12c6544177179dd71b23379e920bb8910bb9bd",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": []
+        },
+        {
+          "object_index": 19,
+          "id": "i16",
+          "node_sha256": "6d1f0694cddc8b49e27e03fb853b0d8bd50919cb96d8c72dd1977bbf66a73294",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": []
+        },
+        {
+          "object_index": 20,
+          "id": "i17",
+          "node_sha256": "355b18dd92b61152b61a357db021ddff9f898fa3b2e965a1bee56a9fa867427e",
+          "numbers": "",
+          "minimum": {
+            "_": 2,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": [
+            "="
+          ]
+        },
+        {
+          "object_index": 21,
+          "id": "i18",
+          "node_sha256": "e377efca2d2833c5777da5670960c19d8cdfd8e078adc2f10fd95a7379694440",
+          "numbers": "0.5",
+          "minimum": {
+            "_": 3,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "in"
+          ],
+          "operators": [
+            "="
+          ]
+        },
+        {
+          "object_index": 22,
+          "id": "i19",
+          "node_sha256": "ffb757c2c08d23b2fc8c650c3860109738941b4bb9fc4e91f82c659f86b9f224",
+          "numbers": "0.5",
+          "minimum": {
+            "_": 2,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": [
+            "="
+          ]
+        },
+        {
+          "object_index": 23,
+          "id": "me5",
+          "node_sha256": "3792ad7f3eef157dc455be973dc5469d0d0c2c3645a0b71944216bb5fbdfaeaa",
+          "numbers": "0.50.5",
+          "minimum": {
+            "_": 7,
+            "^": 0,
+            "\\frac": 3,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "in"
+          ],
+          "operators": [
+            "=",
+            "="
+          ]
+        },
+        {
+          "object_index": 24,
+          "id": "i20",
+          "node_sha256": "6cda8a510fb72fd565ebdf6497ff817531cbd759c976185a85fb0d9111cd1931",
+          "numbers": "2",
+          "minimum": {
+            "_": 3,
+            "^": 0,
+            "\\frac": 1,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "in"
+          ],
+          "operators": [
+            "="
+          ]
+        },
+        {
+          "object_index": 25,
+          "id": "i21",
+          "node_sha256": "eb48b82c397348fc4af316547b133355ced602f69a01a693b20d805d53e74842",
+          "numbers": "",
+          "minimum": {
+            "_": 0,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": []
+        },
+        {
+          "object_index": 26,
+          "id": "me6",
+          "node_sha256": "9f5ea259db9160956345910d9b44e8a4408fad5202ffbf3852de818fdcf7a7b2",
+          "numbers": "2",
+          "minimum": {
+            "_": 2,
+            "^": 0,
+            "\\frac": 2,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "EL",
+            "in"
+          ],
+          "operators": [
+            "=",
+            "="
+          ]
+        },
+        {
+          "object_index": 27,
+          "id": "i22",
+          "node_sha256": "54bd56e73ee5e10c46ea8c90cc77c5eebc20cb24cea03ad47f111151d804cdfb",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": []
+        },
+        {
+          "object_index": 28,
+          "id": "i23",
+          "node_sha256": "bfd9f474cb23e9b1417c86ef9d16bfa3fe02ff030d79d0fe3a46368a7af5e549",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
           "operators": []
         }
       ]

@@ -6,9 +6,11 @@ import re
 
 from bs4 import BeautifulSoup, Tag
 
+from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.parsing import choose_parser
 from ..models.markdown import NUMBERED_REFERENCE_PATTERN
 from ..utils import extend_unique, normalize_text
+from ._html_references import _reference_doi
 from ._reference_doi import reference_doi
 
 _REFERENCE_SELECTORS = (
@@ -16,7 +18,7 @@ _REFERENCE_SELECTORS = (
     "section#html-references_list li",
 )
 _REFERENCE_UI_BRACKET_TOKEN_RE = re.compile(
-    r"\\?\[\s*(?:Google Scholar|CrossRef|PubMed|Green Version)\s*\\?\]",
+    r"\\?\[\s*(?:Google Scholar|CrossRef|PubMed|Scilit|Green Version)\s*\\?\]",
     flags=re.IGNORECASE,
 )
 
@@ -56,13 +58,6 @@ def extract_references(html_text: str) -> list[dict[str, str | None]]:
         for node in soup.select(selector):
             if not isinstance(node, Tag):
                 continue
-            from ..extraction.html.inline import render_html_inline_node
-
-            text = _clean_reference_raw_text(render_html_inline_node(node))
-            text = _prepend_reference_label(text, _reference_label_from_node(node))
-            if not text or text in seen:
-                continue
-            seen.add(text)
             doi = next(
                 (
                     value
@@ -74,9 +69,14 @@ def extract_references(html_text: str) -> list[dict[str, str | None]]:
             if not doi:
                 # Older MDPI bibliographies use ordinary DOI anchors for
                 # datasets and reports, without the cross-ref CSS class.
-                from ._html_references import _reference_doi
-
                 doi = _reference_doi(node)
+            for anchor in node.select("a.cross-ref, a.google-scholar, a.pubmed"):
+                anchor.replace_with(anchor.get_text(strip=True))
+            text = _clean_reference_raw_text(render_html_inline_node(node))
+            text = _prepend_reference_label(text, _reference_label_from_node(node))
+            if not text or text in seen:
+                continue
+            seen.add(text)
             references.append({"raw": text, "doi": doi})
     if references:
         return references

@@ -1,10 +1,10 @@
 {
   "counts": {
     "abstract_sections": 0,
-    "body_sections": 2,
+    "body_sections": 1,
     "figures": 0,
     "references": 0,
-    "sections": 2,
+    "sections": 1,
     "tables": 0
   },
   "expected_content_kind": "fulltext",
@@ -17,5 +17,35 @@
     "figures": false,
     "references": false,
     "title": true
+  },
+  "source_review": {
+    "sample_id": "10.1109_PGEC.1967.264619",
+    "provider": "ieee",
+    "doi": "10.1109/PGEC.1967.264619",
+    "original": "tests/fixtures/golden_criteria/10.1109_PGEC.1967.264619/acquisition/primary-refresh-2026-11-29/original.pdf",
+    "sha256": "ded442f53a6f077dc91d6313496105181672300a08f1337ac6cfe06a85d14184",
+    "format": "pdf",
+    "review_method": "2026-10-21: exact captured source, independent DOM/XML assertions and provider replay; PDF identity and converter passthrough",
+    "dimensions": {
+      "pdf": {
+        "test": "tests/golden/test_golden_corpus.py::test_canonical_pdf_identity_and_converter_passthrough",
+        "source_count": 4,
+        "scope": "target identity; readable complete PDF; provider assembly; exact converter payload retained"
+      }
+    },
+    "limitations": [
+      "PDF conversion layout, references, formulas, tables and OCR are excluded.",
+      "The existing converter is invoked and its returned text is treated as opaque; comparisons do not rate pymupdf4llm conversion quality.",
+      "Unknown historical HTTP status/final URL remain unknown in acquisition/provenance.json.",
+      "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
+      "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
+    ],
+    "pdf": {
+      "pages": 4
+    },
+    "provenance": "tests/fixtures/golden_criteria/10.1109_PGEC.1967.264619/acquisition/provenance.json",
+    "binary_tests": [
+      "tests/integration/test_fixture_provenance.py"
+    ]
   }
 }

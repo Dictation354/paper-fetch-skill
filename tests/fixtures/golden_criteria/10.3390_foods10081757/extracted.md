@@ -189,7 +189,7 @@ The authors declare no conflict of interest. The funders had no role in the desi
 
 ## References (63 total, showing 63)
 
-1. Morin, P.; Britten, M.; Jiménez-Flores, R.; Pouliot, Y. Microfiltration of Buttermilk and Washed Cream Buttermilk for Concentration of Milk Fat Globule Membrane Components. J. Dairy Sci. **2007**, 90, 2132–2140.
+1. Morin, P.; Britten, M.; Jiménez-Flores, R.; Pouliot, Y. Microfiltration of Buttermilk and Washed Cream Buttermilk for Concentration of Milk Fat Globule Membrane Components. J. Dairy Sci. **2007**, 90, 2132–2140. https://doi.org/10.3168/jds.2006-832
 
 2. Statistics Canada. Table 32-10-0109-01 Supply and Disposition of Milk Products in Canada. Available online: https://doi.org/10.25318/3210010901-eng (accessed on 13 April 2021).
 
@@ -199,118 +199,118 @@ The authors declare no conflict of interest. The funders had no role in the desi
 
 5. Barukcic Irena, I. Whey and Buttermilk Neglected Sources of Valuable Beverages. Nat. Beverages **2019**, 13, 209.
 
-6. Corredig, M.; Dalgleish, D.G. Isolates from Industrial Buttermilk: Emulsifying Properties of Materials Derived from the Milk Fat Globule Membrane. J. Agric. Food Chem. **1997**, 45, 4595–4600.
+6. Corredig, M.; Dalgleish, D.G. Isolates from Industrial Buttermilk: Emulsifying Properties of Materials Derived from the Milk Fat Globule Membrane. J. Agric. Food Chem. **1997**, 45, 4595–4600. https://doi.org/10.1021/jf970531f
 
-7. Britten, M.; Lamothe, S.; Robitaille, G. Effect of Cream Treatment on Phospholipids and Protein Recovery in Butter-Making Process. Int. J. Food Sci. Technol. **2008**, 43, 651–657.
+7. Britten, M.; Lamothe, S.; Robitaille, G. Effect of Cream Treatment on Phospholipids and Protein Recovery in Butter-Making Process. Int. J. Food Sci. Technol. **2008**, 43, 651–657. https://doi.org/10.1111/j.1365-2621.2007.01501.x
 
-8. Rombaut, R.; Camp, J.V.; Dewettinck, K. Analysis of Phospho- and Sphingolipids in Dairy Products by a New HPLC Method. J. Dairy Sci. **2005**, 88, 482–488.
+8. Rombaut, R.; Camp, J.V.; Dewettinck, K. Analysis of Phospho- and Sphingolipids in Dairy Products by a New HPLC Method. J. Dairy Sci. **2005**, 88, 482–488. https://doi.org/10.3168/jds.s0022-0302(05)72710-7
 
 9. Walstra, P.; Wouters, J.T.M.; Geurts, T.J. Dairy Science and Technology, 2nd ed.; CRC Press: Boca Raton, FL, USA, 2006.
 
-10. Conway, V.; Couture, P.; Richard, C.; Gauthier, S.F.; Pouliot, Y.; Lamarche, B. Impact of buttermilk consumption on plasma lipids and surrogate markers of cholesterol homeostasis in men and women. Nutr. Metab. Cardiovasc. Dis. **2013**, 23, 1255–1262.
+10. Conway, V.; Couture, P.; Richard, C.; Gauthier, S.F.; Pouliot, Y.; Lamarche, B. Impact of buttermilk consumption on plasma lipids and surrogate markers of cholesterol homeostasis in men and women. Nutr. Metab. Cardiovasc. Dis. **2013**, 23, 1255–1262. https://doi.org/10.1016/j.numecd.2013.03.003
 
-11. Conway, V.; Couture, P.; Gauthier, S.; Pouliot, Y.; Lamarche, B. Effect of buttermilk consumption on blood pressure in moderately hypercholesterolemic men and women. Nutrition **2014**, 30, 116–119.
+11. Conway, V.; Couture, P.; Gauthier, S.; Pouliot, Y.; Lamarche, B. Effect of buttermilk consumption on blood pressure in moderately hypercholesterolemic men and women. Nutrition **2014**, 30, 116–119. https://doi.org/10.1016/j.nut.2013.07.021
 
-12. Fuller, K.L.; Kuhlenschmidt, T.B.; Kuhlenschmidt, M.S.; Jimenez-Flores, R.; Donovan, S.M. Milk fat globule membrane isolated from buttermilk or whey cream and their lipid components inhibit infectivity of rotavirus in vitro. J. Dairy Sci. **2013**, 96, 3488–3497.
+12. Fuller, K.L.; Kuhlenschmidt, T.B.; Kuhlenschmidt, M.S.; Jimenez-Flores, R.; Donovan, S.M. Milk fat globule membrane isolated from buttermilk or whey cream and their lipid components inhibit infectivity of rotavirus in vitro. J. Dairy Sci. **2013**, 96, 3488–3497. https://doi.org/10.3168/jds.2012-6122
 
-13. Tanaka, K.; Hosozawa, M.; Kudo, N.; Yoshikawa, N.; Hisata, K.; Shoji, H.; Shinohara, K.; Shimizu, T. The pilot study: Sphingomyelin-fortified milk has a positive association with the neurobehavioural development of very low birth weight infants during infancy, randomized control trial. Brain Dev. **2013**, 35, 45–52.
+13. Tanaka, K.; Hosozawa, M.; Kudo, N.; Yoshikawa, N.; Hisata, K.; Shoji, H.; Shinohara, K.; Shimizu, T. The pilot study: Sphingomyelin-fortified milk has a positive association with the neurobehavioural development of very low birth weight infants during infancy, randomized control trial. Brain Dev. **2013**, 35, 45–52. https://doi.org/10.1016/j.braindev.2012.03.004
 
-14. Evers, J.M. The milkfat globule membrane—Compositional and structural changes post secretion by the mammary secretory cell. Int. Dairy J. **2004**, 14, 661–674.
+14. Evers, J.M. The milkfat globule membrane—Compositional and structural changes post secretion by the mammary secretory cell. Int. Dairy J. **2004**, 14, 661–674. https://doi.org/10.1016/j.idairyj.2004.01.005
 
-15. Singh, H. The milk fat globule membrane—A biophysical system for food applications. Curr. Opin. Colloid Interface Sci. **2006**, 11, 154–163.
+15. Singh, H. The milk fat globule membrane—A biophysical system for food applications. Curr. Opin. Colloid Interface Sci. **2006**, 11, 154–163. https://doi.org/10.1016/j.cocis.2005.11.002
 
-16. Le, T.T.; van Camp, J.; Pascual, P.A.L.; Meesen, G.; Thienpont, N.; Messens, K.; Dewettinck, K. Physical properties and microstructure of yoghurt enriched with milk fat globule membrane material. Int. Dairy J. **2011**, 21, 798–805.
+16. Le, T.T.; van Camp, J.; Pascual, P.A.L.; Meesen, G.; Thienpont, N.; Messens, K.; Dewettinck, K. Physical properties and microstructure of yoghurt enriched with milk fat globule membrane material. Int. Dairy J. **2011**, 21, 798–805. https://doi.org/10.1016/j.idairyj.2011.04.015
 
-17. Yildiz, N.; Bakirci, I. Investigation of the use of whey powder and buttermilk powder instead of skim milk powder in yogurt production. J. Food Sci. Technol. **2019**, 56, 4429–4436.
+17. Yildiz, N.; Bakirci, I. Investigation of the use of whey powder and buttermilk powder instead of skim milk powder in yogurt production. J. Food Sci. Technol. **2019**, 56, 4429–4436. https://doi.org/10.1007/s13197-019-03953-w
 
 18. El-Nour, A.A.M.; El-Kholy, A.M.; El-Safty, M.S.; Mokbel, S.M. Using Buttermilk in Making Fat-Free Yogurt. J. Dairy Sci. Technol. **2014**, 1, 1–9.
 
-19. Zhao, L.L.; Feng, R.; Mao, X.Y. Addition of buttermilk powder improved the rheological and storage properties of low-fat yogurt. Food Sci. Nutr. **2020**, 8, 3061–3069.
+19. Zhao, L.L.; Feng, R.; Mao, X.Y. Addition of buttermilk powder improved the rheological and storage properties of low-fat yogurt. Food Sci. Nutr. **2020**, 8, 3061–3069. https://doi.org/10.1002/fsn3.1373
 
-20. Dumay, E.; Chevalier-Lucia, D.; Picart-Palmade, L.; Benzaria, A.; Gràcia-Julià, A.; Blayo, C. Technological aspects and potential applications of (ultra) high-pressure homogenisation. Trends Food Sci. Technol. **2013**, 31, 13–26.
+20. Dumay, E.; Chevalier-Lucia, D.; Picart-Palmade, L.; Benzaria, A.; Gràcia-Julià, A.; Blayo, C. Technological aspects and potential applications of (ultra) high-pressure homogenisation. Trends Food Sci. Technol. **2013**, 31, 13–26. https://doi.org/10.1016/j.tifs.2012.03.005
 
-21. Sandra, S.; Dalgleish, D.G. Effects of ultra-high-pressure homogenization and heating on structural properties of casein micelles in reconstituted skim milk powder. Int. Dairy J. **2005**, 15, 1095–1104.
+21. Sandra, S.; Dalgleish, D.G. Effects of ultra-high-pressure homogenization and heating on structural properties of casein micelles in reconstituted skim milk powder. Int. Dairy J. **2005**, 15, 1095–1104. https://doi.org/10.1016/j.idairyj.2004.11.015
 
-22. McCrae, C.H.; Hirst, D.; Law, A.J.R.; Muir, D.D. Heat stability of homogenized milk: Role of interfacial protein. J. Dairy Res. **1994**, 61, 507–516.
+22. McCrae, C.H.; Hirst, D.; Law, A.J.R.; Muir, D.D. Heat stability of homogenized milk: Role of interfacial protein. J. Dairy Res. **1994**, 61, 507–516. https://doi.org/10.1017/s0022029900028430
 
-23. Tamime, A.Y.; Deeth, H.C. Yogurt: Technology and Biochemistry. J. Food Prot. **1980**, 43, 939–977.
+23. Tamime, A.Y.; Deeth, H.C. Yogurt: Technology and Biochemistry. J. Food Prot. **1980**, 43, 939–977. https://doi.org/10.4315/0362-028x-43.12.939
 
-24. Lucey, J.A.; Teo, C.T.; Munro, P.A.; Singh, H. Microstructure, permeability and appearance of acid gels made from heated skim milk. Food Hydrocoll. **1998**, 12, 159–165.
+24. Lucey, J.A.; Teo, C.T.; Munro, P.A.; Singh, H. Microstructure, permeability and appearance of acid gels made from heated skim milk. Food Hydrocoll. **1998**, 12, 159–165. https://doi.org/10.1016/s0268-005x(98)00012-5
 
-25. Ji, Y.-r.; Lee, S.K.; Anema, S.G. Effect of heat treatments and homogenisation pressure on the acid gelation properties of recombined whole milk. Food Chem. **2011**, 129, 463–471.
+25. Ji, Y.-r.; Lee, S.K.; Anema, S.G. Effect of heat treatments and homogenisation pressure on the acid gelation properties of recombined whole milk. Food Chem. **2011**, 129, 463–471. https://doi.org/10.1016/j.foodchem.2011.04.099
 
-26. Ciron, C.I.E.; Gee, V.L.; Kelly, A.L.; Auty, M.A.E. Comparison of the effects of high-pressure microfluidization and conventional homogenization of milk on particle size, water retention and texture of non-fat and low-fat yoghurts. Int. Dairy J. **2010**, 20, 314–320.
+26. Ciron, C.I.E.; Gee, V.L.; Kelly, A.L.; Auty, M.A.E. Comparison of the effects of high-pressure microfluidization and conventional homogenization of milk on particle size, water retention and texture of non-fat and low-fat yoghurts. Int. Dairy J. **2010**, 20, 314–320. https://doi.org/10.1016/j.idairyj.2009.11.018
 
-27. Ciron, C.I.E.; Gee, V.L.; Kelly, A.L.; Auty, M.A.E. Modifying the microstructure of low-fat yoghurt by microfluidisation of milk at different pressures to enhance rheological and sensory properties. Food Chem. **2012**, 130, 510–519.
+27. Ciron, C.I.E.; Gee, V.L.; Kelly, A.L.; Auty, M.A.E. Modifying the microstructure of low-fat yoghurt by microfluidisation of milk at different pressures to enhance rheological and sensory properties. Food Chem. **2012**, 130, 510–519. https://doi.org/10.1016/j.foodchem.2011.07.056
 
-28. Zamora, A.; Ferragut, V.; Jaramillo, P.D.; Guamis, B.; Trujillo, A.J. Effects of ultra-high pressure homogenization on the cheese-making properties of milk. J. Dairy Sci. **2007**, 90, 13–23.
+28. Zamora, A.; Ferragut, V.; Jaramillo, P.D.; Guamis, B.; Trujillo, A.J. Effects of ultra-high pressure homogenization on the cheese-making properties of milk. J. Dairy Sci. **2007**, 90, 13–23. https://doi.org/10.3168/jds.s0022-0302(07)72604-8
 
-29. Patrignani, F.; Lanciotti, R. Applications of High and Ultra High Pressure Homogenization for Food Safety. Front. Microbiol. **2016**, 7, 1132.
+29. Patrignani, F.; Lanciotti, R. Applications of High and Ultra High Pressure Homogenization for Food Safety. Front. Microbiol. **2016**, 7, 1132. https://doi.org/10.3389/fmicb.2016.01132
 
-30. Thiebaud, M.; Dumay, E.; Picart, L.; Guiraud, J.P.; Cheftel, J.C. High-pressure homogenisation of raw bovine milk. Effects on fat globule size distribution and microbial inactivation. Int. Dairy J. **2003**, 13, 427–439.
+30. Thiebaud, M.; Dumay, E.; Picart, L.; Guiraud, J.P.; Cheftel, J.C. High-pressure homogenisation of raw bovine milk. Effects on fat globule size distribution and microbial inactivation. Int. Dairy J. **2003**, 13, 427–439. https://doi.org/10.1016/s0958-6946(03)00051-7
 
-31. Serra, M.; Trujillo, A.J.; Quevedo, J.M.; Guamis, B.; Ferragut, V. Acid coagulation properties and suitability for yogurt production of cows’ milk treated by high-pressure homogenisation. Int. Dairy J. **2007**, 17, 782–790.
+31. Serra, M.; Trujillo, A.J.; Quevedo, J.M.; Guamis, B.; Ferragut, V. Acid coagulation properties and suitability for yogurt production of cows’ milk treated by high-pressure homogenisation. Int. Dairy J. **2007**, 17, 782–790. https://doi.org/10.1016/j.idairyj.2006.10.001
 
-32. Hayes, M.G.; Kelly, A.L. High pressure homogenisation of raw whole bovine milk (a) effects on fat globule size and other properties. J. Dairy Res. **2003**, 70, 297–305.
+32. Hayes, M.G.; Kelly, A.L. High pressure homogenisation of raw whole bovine milk (a) effects on fat globule size and other properties. J. Dairy Res. **2003**, 70, 297–305. https://doi.org/10.1017/s0022029903006320
 
-33. Chevalier-Lucia, D.; Blayo, C.; Gràcia-Julià, A.; Picart-Palmade, L.; Dumay, E. Processing of phosphocasein dispersions by dynamic high pressure: Effects on the dispersion physicochemical characteristics and the binding of α-tocopherol acetate to casein micelles. Innov. Food Sci. Emerg. Technol. **2011**, 12, 416–425.
+33. Chevalier-Lucia, D.; Blayo, C.; Gràcia-Julià, A.; Picart-Palmade, L.; Dumay, E. Processing of phosphocasein dispersions by dynamic high pressure: Effects on the dispersion physicochemical characteristics and the binding of α-tocopherol acetate to casein micelles. Innov. Food Sci. Emerg. Technol. **2011**, 12, 416–425. https://doi.org/10.1016/j.ifset.2011.07.007
 
 34. CHR Hansen. YC-X11 Information Produit Version: 4 PI EU FR 03-03-2018. Available online: https://www.fromagex.com/pub/media/itm/magb1/Productfiles/I200CCL712/1618403567\_I200CCL712\_YCX11\_Fiche\_Technique.pdf (accessed on 13 April 2021).
 
-35. Zhao, L.L.; Wang, X.L.; Tian, Q.; Mao, X.Y. Effect of casein to whey protein ratios on the protein interactions and coagulation properties of low-fat yogurt. J. Dairy Sci. **2016**, 99, 7768–7775.
+35. Zhao, L.L.; Wang, X.L.; Tian, Q.; Mao, X.Y. Effect of casein to whey protein ratios on the protein interactions and coagulation properties of low-fat yogurt. J. Dairy Sci. **2016**, 99, 7768–7775. https://doi.org/10.3168/jds.2015-10794
 
 36. AOAC. Official Methods of Analysis of AOAC International, 15th ed.; Association of Official Analytical Chemists: Arlington, VA, USA, 1990.
 
-37. Yu, H.-Y.; Wang, L.; McCarthy, K.L. Characterization of yogurts made with milk solids nonfat by rheological behavior and nuclear magnetic resonance spectroscopy. J. Food Drug Anal. **2016**, 24, 804–812.
+37. Yu, H.-Y.; Wang, L.; McCarthy, K.L. Characterization of yogurts made with milk solids nonfat by rheological behavior and nuclear magnetic resonance spectroscopy. J. Food Drug Anal. **2016**, 24, 804–812. https://doi.org/10.1016/j.jfda.2016.04.002
 
-38. Hassan, A.N.; Frank, J.F.; Schmidt, K.A.; Shalabi, S.I. Textural Properties of Yogurt Made with Encapsulated Nonropy Lactic Cultures. J. Dairy Sci. **1996**, 79, 2098–2103.
+38. Hassan, A.N.; Frank, J.F.; Schmidt, K.A.; Shalabi, S.I. Textural Properties of Yogurt Made with Encapsulated Nonropy Lactic Cultures. J. Dairy Sci. **1996**, 79, 2098–2103. https://doi.org/10.3168/jds.s0022-0302(96)76583-9
 
-39. Lopez-Fandiño, R.; Carrascosa, A.V.; Olano, A. The Effects of High Pressure on Whey Protein Denaturation and Cheese-Making Properties of Raw Milk. J. Dairy Sci. **1996**, 79, 929–936.
+39. Lopez-Fandiño, R.; Carrascosa, A.V.; Olano, A. The Effects of High Pressure on Whey Protein Denaturation and Cheese-Making Properties of Raw Milk. J. Dairy Sci. **1996**, 79, 929–936. https://doi.org/10.3168/jds.s0022-0302(96)76443-3
 
-40. Corredig; Corredig, M.; Dalgleish, D.G. Effect of Heating of Cream on the Properties of Milk Fat Globule Membrane Isolates. J. Agric. Food Chem. **1998**, 46, 2533–2540.
+40. Corredig; Corredig, M.; Dalgleish, D.G. Effect of Heating of Cream on the Properties of Milk Fat Globule Membrane Isolates. J. Agric. Food Chem. **1998**, 46, 2533–2540. https://doi.org/10.1021/jf970944g
 
-41. Ye, A.; Anema, G.; Singh, H. High-Pressure-Induced Interactions Between Milk Fat Globule Membrane Proteins and Skim Milk Proteins in Whole Milk. J. Dairy Sci. **2004**, 87, 4013–4022.
+41. Ye, A.; Anema, G.; Singh, H. High-Pressure-Induced Interactions Between Milk Fat Globule Membrane Proteins and Skim Milk Proteins in Whole Milk. J. Dairy Sci. **2004**, 87, 4013–4022. https://doi.org/10.3168/jds.s0022-0302(04)73542-0
 
-42. Morin, P.; Jiménez-Flores, R.; Pouliot, Y. Effect of processing on the composition and microstructure of buttermilk and its milk fat globule membranes. Int. Dairy J. **2007**, 17, 1179–1187.
+42. Morin, P.; Jiménez-Flores, R.; Pouliot, Y. Effect of processing on the composition and microstructure of buttermilk and its milk fat globule membranes. Int. Dairy J. **2007**, 17, 1179–1187. https://doi.org/10.1016/j.idairyj.2007.03.010
 
-43. Moschopoulou, E.; Sakkas, L.; Zoidou, E.; Theodorou, G.; Sgouridou, E.; Kalathaki, C.; Liarakou, A.; Chatzigeorgiou, A.; Politis, I.; Moatsou, G. Effect of milk kind and storage on the biochemical, textural and biofunctional characteristics of set-type yoghurt. Int. Dairy J. **2018**, 77, 47–55.
+43. Moschopoulou, E.; Sakkas, L.; Zoidou, E.; Theodorou, G.; Sgouridou, E.; Kalathaki, C.; Liarakou, A.; Chatzigeorgiou, A.; Politis, I.; Moatsou, G. Effect of milk kind and storage on the biochemical, textural and biofunctional characteristics of set-type yoghurt. Int. Dairy J. **2018**, 77, 47–55. https://doi.org/10.1016/j.idairyj.2017.09.008
 
-44. Serra, M.; Trujillo, A.J.; Guamis, B.; Ferragut, V. Evaluation of physical properties during storage of set and stirred yogurts made from ultra-high pressure homogenization-treated milk. Food Hydrocoll. **2009**, 23, 82–91.
+44. Serra, M.; Trujillo, A.J.; Guamis, B.; Ferragut, V. Evaluation of physical properties during storage of set and stirred yogurts made from ultra-high pressure homogenization-treated milk. Food Hydrocoll. **2009**, 23, 82–91. https://doi.org/10.1016/j.foodhyd.2007.11.015
 
-45. Lucey, J.A. The relationship between rheological parameters and whey separation in milk gels. Food Hydrocoll. **2001**, 15, 603–608.
+45. Lucey, J.A. The relationship between rheological parameters and whey separation in milk gels. Food Hydrocoll. **2001**, 15, 603–608. https://doi.org/10.1016/s0268-005x(01)00043-1
 
-46. Corredig, M.; Roesch, R.R.; Dalgleish, D.G. Production of a novel ingredient from buttermilk. J. Dairy Sci. **2003**, 86, 2744–2750.
+46. Corredig, M.; Roesch, R.R.; Dalgleish, D.G. Production of a novel ingredient from buttermilk. J. Dairy Sci. **2003**, 86, 2744–2750. https://doi.org/10.3168/jds.s0022-0302(03)73870-3
 
-47. Romeih, E.A.; Abdel-Hamid, M.; Awad, A.A. The addition of buttermilk powder and transglutaminase improves textural and organoleptic properties of fat-free buffalo yogurt. Dairy Sci. Technol. **2014**, 94, 297–309.
+47. Romeih, E.A.; Abdel-Hamid, M.; Awad, A.A. The addition of buttermilk powder and transglutaminase improves textural and organoleptic properties of fat-free buffalo yogurt. Dairy Sci. Technol. **2014**, 94, 297–309. https://doi.org/10.1007/s13594-014-0163-8
 
-48. Romeih, E.A.; Moe, K.M.; Skeie, S. The influence of fat globule membrane material on the microstructure of low-fat Cheddar cheese. Int. Dairy J. **2012**, 26, 66–72.
+48. Romeih, E.A.; Moe, K.M.; Skeie, S. The influence of fat globule membrane material on the microstructure of low-fat Cheddar cheese. Int. Dairy J. **2012**, 26, 66–72. https://doi.org/10.1016/j.idairyj.2012.03.008
 
-49. Serra, M.; Trujillo, A.J.; Jaramillo, P.D.; Guamis, B.; Ferragut, V. Ultra-High Pressure Homogenization-Induced Changes in Skim Milk: Impact on Acid Coagulation Properties. J. Dairy Res. **2008**, 75, 69–75.
+49. Serra, M.; Trujillo, A.J.; Jaramillo, P.D.; Guamis, B.; Ferragut, V. Ultra-High Pressure Homogenization-Induced Changes in Skim Milk: Impact on Acid Coagulation Properties. J. Dairy Res. **2008**, 75, 69–75. https://doi.org/10.1017/s0022029907003032
 
-50. Lucey, J.A.; Munro, P.A.; Singh, H. Rheological properties and microstructure of acid milk gels as affected by fat content and heat treatment. J. Food Sci. **1998**, 63, 660–664.
+50. Lucey, J.A.; Munro, P.A.; Singh, H. Rheological properties and microstructure of acid milk gels as affected by fat content and heat treatment. J. Food Sci. **1998**, 63, 660–664. https://doi.org/10.1111/j.1365-2621.1998.tb15807.x
 
-51. Keogh, M.K.; O’Kennedy, B.T. Rheology of stirred yogurt as affected by added milk fat, protein and hydrocolloids. J. Food Sci. **1998**, 63, 108–112.
+51. Keogh, M.K.; O’Kennedy, B.T. Rheology of stirred yogurt as affected by added milk fat, protein and hydrocolloids. J. Food Sci. **1998**, 63, 108–112. https://doi.org/10.1111/j.1365-2621.1998.tb15687.x
 
-52. Saffon, M.; Britten, M.; Pouliot, Y. Thermal aggregation of whey proteins in the presence of buttermilk concentrate. J. Food Eng. **2011**, 103, 244–250.
+52. Saffon, M.; Britten, M.; Pouliot, Y. Thermal aggregation of whey proteins in the presence of buttermilk concentrate. J. Food Eng. **2011**, 103, 244–250. https://doi.org/10.1016/j.jfoodeng.2010.10.020
 
-53. Patrignani, F.; Iucci, L.; Lanciotti, R.; Vallicelli, M.; Maina Mathara, J.; Holzapfel, W.H.; Guerzoni, M.E. Effect of High-Pressure Homogenization, Nonfat Milk Solids, and Milkfat on the Technological Performance of a Functional Strain for the Production of Probiotic Fermented Milks. J. Dairy Sci. **2007**, 90, 4513–4523.
+53. Patrignani, F.; Iucci, L.; Lanciotti, R.; Vallicelli, M.; Maina Mathara, J.; Holzapfel, W.H.; Guerzoni, M.E. Effect of High-Pressure Homogenization, Nonfat Milk Solids, and Milkfat on the Technological Performance of a Functional Strain for the Production of Probiotic Fermented Milks. J. Dairy Sci. **2007**, 90, 4513–4523. https://doi.org/10.3168/jds.2007-0373
 
-54. Amador-Espejo, G.G.; Suarez-Berencia, A.; Juan, B.; Barcenas, M.E.; Trujillo, A.J. Effect of moderate inlet temperatures in ultra-high-pressure homogenization treatments on physicochemical and sensory characteristics of milk. J. Dairy Sci. **2014**, 97, 659–671.
+54. Amador-Espejo, G.G.; Suarez-Berencia, A.; Juan, B.; Barcenas, M.E.; Trujillo, A.J. Effect of moderate inlet temperatures in ultra-high-pressure homogenization treatments on physicochemical and sensory characteristics of milk. J. Dairy Sci. **2014**, 97, 659–671. https://doi.org/10.3168/jds.2013-7245
 
-55. Morin, P.; Pouliot, Y.; Britten, M. Effect of Buttermilk Made from Creams with Different Heat Treatment Histories on Properties of Rennet Gels and Model Cheeses. J. Dairy Sci. **2008**, 91, 871–882.
+55. Morin, P.; Pouliot, Y.; Britten, M. Effect of Buttermilk Made from Creams with Different Heat Treatment Histories on Properties of Rennet Gels and Model Cheeses. J. Dairy Sci. **2008**, 91, 871–882. https://doi.org/10.3168/jds.2007-0658
 
-56. González-Martínez, C.; Becerra, M.; Cháfer, M.; Albors, A.; Carot, J.M.; Chiralt, A. Influence of substituting milk powder for whey powder on yoghurt quality. Trends Food Sci. Technol. **2002**, 13, 334–340.
+56. González-Martínez, C.; Becerra, M.; Cháfer, M.; Albors, A.; Carot, J.M.; Chiralt, A. Influence of substituting milk powder for whey powder on yoghurt quality. Trends Food Sci. Technol. **2002**, 13, 334–340. https://doi.org/10.1016/s0924-2244(02)00160-7
 
-57. Trachoo, N.; Mistry, V.V. Application of ultrafiltered sweet buttermilk and sweet buttermilk powder in the manufacture of nonfat and low fat yogurts. J. Dairy Sci. **1998**, 81, 3163–3171.
+57. Trachoo, N.; Mistry, V.V. Application of ultrafiltered sweet buttermilk and sweet buttermilk powder in the manufacture of nonfat and low fat yogurts. J. Dairy Sci. **1998**, 81, 3163–3171. https://doi.org/10.3168/jds.s0022-0302(98)75882-5
 
-58. Jumah, R.Y.; Shaker, R.R.; Abu-Jdayil, B. Effect of milk source on the rheological properties of yogurt during the gelation process. Int. J. Dairy Technol. **2001**, 54, 89–93.
+58. Jumah, R.Y.; Shaker, R.R.; Abu-Jdayil, B. Effect of milk source on the rheological properties of yogurt during the gelation process. Int. J. Dairy Technol. **2001**, 54, 89–93. https://doi.org/10.1046/j.1364-727x.2001.00012.x
 
-59. Lee, W.J.; Lucey, J.A. Formation and Physical Properties of Yogurt. Asian Australas. J. Anim. Sci. **2010**, 23, 1127–1136.
+59. Lee, W.J.; Lucey, J.A. Formation and Physical Properties of Yogurt. Asian Australas. J. Anim. Sci. **2010**, 23, 1127–1136. https://doi.org/10.5713/ajas.2010.r.05
 
-60. Lopez, C.; Camier, B.; Gassi, J.-Y. Development of the milk fat microstructure during the manufacture and ripening of Emmental cheese observed by confocal laser scanning microscopy. Int. Dairy J. **2007**, 17, 235–247.
+60. Lopez, C.; Camier, B.; Gassi, J.-Y. Development of the milk fat microstructure during the manufacture and ripening of Emmental cheese observed by confocal laser scanning microscopy. Int. Dairy J. **2007**, 17, 235–247. https://doi.org/10.1016/j.idairyj.2005.12.015
 
-61. Lanciotti, R.; Vannini, L.; Pittia, P.; Guerzoni, M.E. Suitability of high-dynamic-pressure-treated milk for the production of yoghurt. Food Microbiol. **2004**, 21, 753–760.
+61. Lanciotti, R.; Vannini, L.; Pittia, P.; Guerzoni, M.E. Suitability of high-dynamic-pressure-treated milk for the production of yoghurt. Food Microbiol. **2004**, 21, 753–760. https://doi.org/10.1016/j.fm.2004.01.014
 
-62. Shah, N.P. Functional cultures and health benefits. Int. Dairy J. **2007**, 17, 1262–1277.
+62. Shah, N.P. Functional cultures and health benefits. Int. Dairy J. **2007**, 17, 1262–1277. https://doi.org/10.1016/j.idairyj.2007.01.014
 
-63. Amatayakul, T.; Sherkat, F.; Shah, N.P. Syneresis in Set Yogurt as Affected by EPS Starter Cultures and Levels of Solids. Int. J. Dairy Technol. **2006**, 59, 216–221.
+63. Amatayakul, T.; Sherkat, F.; Shah, N.P. Syneresis in Set Yogurt as Affected by EPS Starter Cultures and Levels of Solids. Int. J. Dairy Technol. **2006**, 59, 216–221. https://doi.org/10.1111/j.1471-0307.2006.00264.x

@@ -1,4 +1,4 @@
-# Simulación de la cesárea perimortem , más allá del «saber qué»
+# Simulación de la cesárea *perimortem*, más allá del «saber qué»
 
 ## Resumen
 

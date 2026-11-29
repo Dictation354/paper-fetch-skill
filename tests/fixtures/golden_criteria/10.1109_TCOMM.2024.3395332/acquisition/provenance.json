@@ -233,6 +233,22 @@
       "sha256": "f00649ecc27bc9cbfab64c7d68b3b800ea47a4a90c490ae96bb5a13f3aa01014",
       "doi": "10.1109/TCOMM.2024.3395332",
       "provider": "ieee"
+    },
+    {
+      "doi": "10.1109/TCOMM.2024.3395332",
+      "provider": "ieee",
+      "final_url": "https://ieeexplore.ieee.org/rest/document/10511075/?logAccess=true",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:02:53.731058+00:00",
+      "body_file": "original.html",
+      "size": 207330,
+      "sha256": "25e6619a29e5540b0f6891a7f011d7cb7fea7e4dc2cdf1284cfef5bb3bfa5ebc",
+      "route": "rest_html",
+      "source_url": "https://ieeexplore.ieee.org/rest/document/10511075/?logAccess=true"
     }
   ]
 }

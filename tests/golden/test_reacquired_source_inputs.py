@@ -115,6 +115,13 @@ def test_reacquired_article_uses_captured_identity_and_body(
             22,
             ["22"],
         ),
+        (
+            "10.1073/pnas.2317456120",
+            "acquisition/primary-refresh-2026-11-29/original.html",
+            "Amazon deforestation implications",
+            22,
+            [],
+        ),
     ],
 )
 def test_science_pnas_captured_full_article_preserves_bibliography(

@@ -159,6 +159,22 @@
       "size": 402896,
       "sha256": "74656fc6bf54a4701b0f1771f31f22f9b8ec76975036aada3c0b784b995e1937",
       "evidence": "Byte-identical copy of the retained HTTP200 response; not a new network observation."
+    },
+    {
+      "doi": "10.1093/molehr/gaaf013",
+      "provider": "oxfordacademic",
+      "final_url": "https://academic.oup.com/molehr/article/31/2/gaaf013/8113907",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:58:10.515227+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 406614,
+      "sha256": "9d1aedb5e4bfa93f3a855afe2e3552c1fce70a1e7c5fb8ac5664feb2a9a8bd84",
+      "route": "direct_html",
+      "source_url": "https://academic.oup.com/molehr/article/31/2/gaaf013/8113907"
     }
   ]
 }

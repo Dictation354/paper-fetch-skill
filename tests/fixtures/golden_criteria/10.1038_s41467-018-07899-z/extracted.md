@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16087
+token_estimate: 16226
 ---
 
 # A quasi-integral controller for adaptation of genetic modules to variable ribosome demand
@@ -213,130 +213,156 @@ Custom codes used for simulations in this research are provided as a [Supplement
 
 Simulation and fluorescence data generated or analyzed during this study are included in the paper and its [Supplementary Information](https://www.nature.com/articles/s41467-018-07899-z#MOESM1) files. Essential DNA sequences are provided in Supplementary Note [2](https://www.nature.com/articles/s41467-018-07899-z#MOESM1). Full DNA sequences are available on Addgene (#120890-120901). A reporting summary for this Article is available as a [Supplementary Information](https://www.nature.com/articles/s41467-018-07899-z#MOESM1) file. The source data underlying Figs. [3](https://www.nature.com/articles/s41467-018-07899-z#MOESM5)–[6](https://www.nature.com/articles/s41467-018-07899-z#MOESM5), Supplementary Figs. [5](https://www.nature.com/articles/s41467-018-07899-z#MOESM5)–[10](https://www.nature.com/articles/s41467-018-07899-z#MOESM5), Supplementary Figs. [15](https://www.nature.com/articles/s41467-018-07899-z#MOESM5)–[18](https://www.nature.com/articles/s41467-018-07899-z#MOESM5), and Supplementary Table [5](https://www.nature.com/articles/s41467-018-07899-z#MOESM5) are provided as a [Source Data](https://www.nature.com/articles/s41467-018-07899-z#MOESM5) file.
 
+## Acknowledgments
+
+This work was supported in part by AFOSR grant FA9550-14-1-0060 and NSF MCB Award number 1840257. Use of LightCycler480 in the RT-qPCR experiment was supported by the Koch Institute Support (core) Grant P30-CA14051 from the National Cancer Institute.
+
+## Contributions
+
+D.D.V. designed the research. H.-H.H. created genetic constructs. Y.Q. developed mathematical models and directed the parameter tuning in the constructs. Y.Q. and H.-H.H. performed the experiments. All authors interpreted the data and wrote the manuscript.
+
+## Ethics declarations
+
+### Competing interests
+
+The authors declare no competing interests.
+
+## Supplementary information
+
+### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM1_ESM.pdf)
+
+### [Description of Additional Supplementary Files (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM3_ESM.pdf)
+
+### [Supplementary Software 1 (download ZIP )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM4_ESM.zip)
+
+### [Source Data (download ZIP )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM5_ESM.zip)
+
+### [Reporting Summary (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM6_ESM.pdf)
+
 ## References (63 total, showing 63)
 
-1. Cardinale, S. & Arkin, A. P. Contextualizing context for synthetic biology—identifying causes of failure of synthetic biological systems. *Biotechnol. J.* **7**, 856–866 (2012).
+1. Cardinale, S. & Arkin, A. P. Contextualizing context for synthetic biology—identifying causes of failure of synthetic biological systems. *Biotechnol. J.* **7**, 856–866 (2012). https://doi.org/10.1002/biot.201200085
 
-2. Kittleson, J. T., Wu, G. C. & Christopher Anderson, J. Successes and failures in modular genetic engineering. *Curr. Opin. Chem. Biol.* **16**, 329–336 (2012).
+2. Kittleson, J. T., Wu, G. C. & Christopher Anderson, J. Successes and failures in modular genetic engineering. *Curr. Opin. Chem. Biol.* **16**, 329–336 (2012). https://doi.org/10.1016/j.cbpa.2012.06.009
 
-3. Del Vecchio, D. Modularity, context-dependence, and insulation in engineered biological circuits. *Trends Biotechnol.* **33**, 111–119 (2015).
+3. Del Vecchio, D. Modularity, context-dependence, and insulation in engineered biological circuits. *Trends Biotechnol.* **33**, 111–119 (2015). https://doi.org/10.1016/j.tibtech.2014.11.009
 
-4. Mishra, D., Rivera, P. M., Lin, A., Del Vecchio, D. & Weiss, R. A load driver device for engineering modularity in biological networks. *Nat. Biotechnol.* **32**, 1268–1275 (2014).
+4. Mishra, D., Rivera, P. M., Lin, A., Del Vecchio, D. & Weiss, R. A load driver device for engineering modularity in biological networks. *Nat. Biotechnol.* **32**, 1268–1275 (2014). https://doi.org/10.1038/nbt.3044
 
-5. Nilgiriwala, K. S., Jiménez, J. I., Rivera, P. M. & Del Vecchio, D. Synthetic tunable amplifying buffer circuit in *E. coli*. *ACS Synth. Biol.* **4**, 577–584 (2015).
+5. Nilgiriwala, K. S., Jiménez, J. I., Rivera, P. M. & Del Vecchio, D. Synthetic tunable amplifying buffer circuit in *E. coli*. *ACS Synth. Biol.* **4**, 577–584 (2015). https://doi.org/10.1021/sb5002533
 
-6. Segall-Shapiro, T. H., Sontag, E. D. & Voigt, C. A. Engineered promoters enable constant gene expression at any copy number in bacteria. *Nat. Biotechnol.* **36**, 352–358 (2018).
+6. Segall-Shapiro, T. H., Sontag, E. D. & Voigt, C. A. Engineered promoters enable constant gene expression at any copy number in bacteria. *Nat. Biotechnol.* **36**, 352–358 (2018). https://doi.org/10.1038/nbt.4111
 
-7. Gyorgy, A. et al. Isocost lines describe the cellular economy of genetic circuits. *Biophys. J.* **109**, 639–646 (2015).
+7. Gyorgy, A. et al. Isocost lines describe the cellular economy of genetic circuits. *Biophys. J.* **109**, 639–646 (2015). https://doi.org/10.1016/j.bpj.2015.06.034
 
-8. Ceroni, F., Algar, R., Stan, G.-B. & Ellis, T. Quantifying cellular capacity identifies gene expression designs with reduced burden. *Nat. Methods* **12**, 415–422 (2015).
+8. Ceroni, F., Algar, R., Stan, G.-B. & Ellis, T. Quantifying cellular capacity identifies gene expression designs with reduced burden. *Nat. Methods* **12**, 415–422 (2015). https://doi.org/10.1038/nmeth.3339
 
-9. Qian, Y., Huang, H.-H., Jiménez, J. I. & Del Vecchio, D. Resource competition shapes the response of genetic circuits. *ACS Synth. Biol.* **6**, 1263–1272 (2017).
+9. Qian, Y., Huang, H.-H., Jiménez, J. I. & Del Vecchio, D. Resource competition shapes the response of genetic circuits. *ACS Synth. Biol.* **6**, 1263–1272 (2017). https://doi.org/10.1021/acssynbio.6b00361
 
 10. Pasotti, L. et al. Re-using biological devices: a model-aided analysis of interconnected transcriptional cascades designed from the bottom-up. *J. Biol. Eng.* **11**, 50 (2017).
 
-11. Carbonell-Ballestero, M., Garcia-Ramallo, E., Montañez, R., Rodriguez-Caso, C. & Macía, J. Dealing with the genetic load in bacterial synthetic biology circuits: convergences with the ohm’s law. *Nucleic Acids Res.* **44**, 496–507 (2015).
+11. Carbonell-Ballestero, M., Garcia-Ramallo, E., Montañez, R., Rodriguez-Caso, C. & Macía, J. Dealing with the genetic load in bacterial synthetic biology circuits: convergences with the ohm’s law. *Nucleic Acids Res.* **44**, 496–507 (2015). https://doi.org/10.1093/nar/gkv1280
 
-12. Siegal-gaskins, D., Tuza, Z. A., Kim, J., Noireaux, V. & Murray, R. M. Gene circuit performance characterization and resource usage in a cell-free ‘breadboard’. *ACS Synth. Biol.* **3**, 416–425 (2014).
+12. Siegal-gaskins, D., Tuza, Z. A., Kim, J., Noireaux, V. & Murray, R. M. Gene circuit performance characterization and resource usage in a cell-free ‘breadboard’. *ACS Synth. Biol.* **3**, 416–425 (2014). https://doi.org/10.1021/sb400203p
 
-13. Vind, J., Sørensen, M. A., Rasmussen, M. D. & Pedersen, S. Synthesis of proteins in *Escherichia coli* is limited by the concentration of free ribosomes: expression from reporter gene does not always reflect functional mRNA levels. *J. Mol. Biol.* **231**, 678–688 (1993).
+13. Vind, J., Sørensen, M. A., Rasmussen, M. D. & Pedersen, S. Synthesis of proteins in *Escherichia coli* is limited by the concentration of free ribosomes: expression from reporter gene does not always reflect functional mRNA levels. *J. Mol. Biol.* **231**, 678–688 (1993). https://doi.org/10.1006/jmbi.1993.1319
 
-14. Hartwell, L. H., Hopfield, J. J., Leibler, S. & Murray, A. W. From molecular to modular cell biology. *Nature* **402**, C47–C52 (1999).
+14. Hartwell, L. H., Hopfield, J. J., Leibler, S. & Murray, A. W. From molecular to modular cell biology. *Nature* **402**, C47–C52 (1999). https://doi.org/10.1038/35011540
 
-15. Becskei, A. & Serrano, L. Engineering stability in gene networks by autoregulation. *Nature* **405**, 590–593 (2000).
+15. Becskei, A. & Serrano, L. Engineering stability in gene networks by autoregulation. *Nature* **405**, 590–593 (2000). https://doi.org/10.1038/35014651
 
-16. Dublanche, Y., Michalodimitrakis, K., Kümmerer, N., Foglierini, M. & Serrano, L. Noise in transcription negative feedback loops: simulation and experimental analysis. *Mol. Syst. Biol.* **2**, 41 (2006).
+16. Dublanche, Y., Michalodimitrakis, K., Kümmerer, N., Foglierini, M. & Serrano, L. Noise in transcription negative feedback loops: simulation and experimental analysis. *Mol. Syst. Biol.* **2**, 41 (2006). https://doi.org/10.1038/msb4100081
 
-17. Nevozhay, D., Adams, R. M., Murphy, K. F., Josić, K. & Balázsi, G. Negative autoregulation linearizes the dose–response and suppresses the heterogeneity of gene expression. *Proc. Natl Acad. Sci. USA* **106**, 5123–5128 (2009).
+17. Nevozhay, D., Adams, R. M., Murphy, K. F., Josić, K. & Balázsi, G. Negative autoregulation linearizes the dose–response and suppresses the heterogeneity of gene expression. *Proc. Natl Acad. Sci. USA* **106**, 5123–5128 (2009). https://doi.org/10.1073/pnas.0809901106
 
-18. Folliard, T. et al. A synthetic recombinase-based feedback loop results in robust expression. *ACS Synth. Biol.* **6**, 1663–1671 (2017).
+18. Folliard, T. et al. A synthetic recombinase-based feedback loop results in robust expression. *ACS Synth. Biol.* **6**, 1663–1671 (2017). https://doi.org/10.1021/acssynbio.7b00131
 
-19. Kelly, C. L. et al. Synthetic negative feedback circuits using engineered small RNAs. *Nucleic Acids Res.* **46**, 9875–9889 (2018).
+19. Kelly, C. L. et al. Synthetic negative feedback circuits using engineered small RNAs. *Nucleic Acids Res.* **46**, 9875–9889 (2018). https://doi.org/10.1093/nar/gky828
 
-20. Rosenfeld, N., Elowitz, M. B. & Alon, U. Negative autoregulation speeds the response times of transcription networks. *J. Mol. Biol.* **323**, 785–793 (2002).
+20. Rosenfeld, N., Elowitz, M. B. & Alon, U. Negative autoregulation speeds the response times of transcription networks. *J. Mol. Biol.* **323**, 785–793 (2002). https://doi.org/10.1016/s0022-2836(02)00994-4
 
-21. Ceroni, F. et al. Burden-driven feedback control of gene expression. *Nat. Methods* **15**, 387–393 (2018).
+21. Ceroni, F. et al. Burden-driven feedback control of gene expression. *Nat. Methods* **15**, 387–393 (2018). https://doi.org/10.1038/nmeth.4635
 
-22. Lillacci, G., Benenson, Y. & Khammash, M. Synthetic control systems for high performance gene expression in mammalian cells. *Nucleic Acids Res.* **46**, 9855–9863 (2018).
+22. Lillacci, G., Benenson, Y. & Khammash, M. Synthetic control systems for high performance gene expression in mammalian cells. *Nucleic Acids Res.* **46**, 9855–9863 (2018). https://doi.org/10.1093/nar/gky795
 
 23. Hamadeh, A. & Del Vecchio, D. Mitigation of resource competition in synthetic genetic circuits through feedback regulation. In *Proceedings of the 53rd IEEE Conference on Decision and Control*, 3829–3834 (2014).
 
-24. Shopera, T., He, L., Oyetunde, T., Tang, Y. J. & Moon, T. S. Decoupling resource-coupled gene expression in living cells. *ACS Synth. Biol.* **6**, 1596–1604 (2017).
+24. Shopera, T., He, L., Oyetunde, T., Tang, Y. J. & Moon, T. S. Decoupling resource-coupled gene expression in living cells. *ACS Synth. Biol.* **6**, 1596–1604 (2017). https://doi.org/10.1021/acssynbio.7b00119
 
-25. Ghodasara, A. & Voigt, C. A. Balancing gene expression without library construction via a reusable sRNA pool. *Nucleic Acids Res.* **45**, 8116–8127 (2017).
+25. Ghodasara, A. & Voigt, C. A. Balancing gene expression without library construction via a reusable sRNA pool. *Nucleic Acids Res.* **45**, 8116–8127 (2017). https://doi.org/10.1093/nar/gkx530
 
-26. Qian, Y. & Del Vecchio, D. Realizing ‘integral control’ in living cells: how to overcome leaky integration due to dilution? *J. R. Soc. Interface* **15**, 20170902 (2018).
+26. Qian, Y. & Del Vecchio, D. Realizing ‘integral control’ in living cells: how to overcome leaky integration due to dilution? *J. R. Soc. Interface* **15**, 20170902 (2018). https://doi.org/10.1098/rsif.2017.0902
 
-27. Yi, T.-M., Huang, Y., Simon, M. I. & Doyle, J. Robust perfect adaptation in bacterial chemotaxis through integral feedback control. *Proc. Natl Acad. Sci. USA* **97**, 4649–4653 (2000).
+27. Yi, T.-M., Huang, Y., Simon, M. I. & Doyle, J. Robust perfect adaptation in bacterial chemotaxis through integral feedback control. *Proc. Natl Acad. Sci. USA* **97**, 4649–4653 (2000). https://doi.org/10.1073/pnas.97.9.4649
 
-28. El-Samad, H., Goff, J. P. & Khammash, M. Calcium homeostasis and parturient hypocalcemia: an integral feedback perspective. *J. Theor. Biol.* **214**, 17–29 (2002).
+28. El-Samad, H., Goff, J. P. & Khammash, M. Calcium homeostasis and parturient hypocalcemia: an integral feedback perspective. *J. Theor. Biol.* **214**, 17–29 (2002). https://doi.org/10.1006/jtbi.2001.2422
 
 29. Åström, K. J. & Murray, R. M. *Feedback Systems: An Introduction for Scientists and Engineers*. (Princeton University Press, Princeton, New Jersey, USA, 2008).
 
-30. Briat, C., Gupta, A. & Khammash, M. Antithetic integral feedback ensures robust perfect adaptation in noisy bimolecular networks. *Cell Syst.* **2**, 15–26 (2016).
+30. Briat, C., Gupta, A. & Khammash, M. Antithetic integral feedback ensures robust perfect adaptation in noisy bimolecular networks. *Cell Syst.* **2**, 15–26 (2016). https://doi.org/10.1016/j.cels.2016.01.004
 
-31. Ang, J. & McMillen, D. R. Physical constraints on biological integral control design for homeostasis and sensory adaptation. *Biophys. J.* **104**, 505–515 (2013).
+31. Ang, J. & McMillen, D. R. Physical constraints on biological integral control design for homeostasis and sensory adaptation. *Biophys. J.* **104**, 505–515 (2013). https://doi.org/10.1016/j.bpj.2012.12.015
 
 32. Olsman, N. et al. Hard limits and performance tradeoffs in a class of sequestration feedback systems. *bioRxiv* (2017). Preprint at: https://www.biorxiv.org/content/early/2018/09/26/222042.
 
-33. Purnick, P. E. M. & Weiss, R. The second wave of synthetic biology: from modules to systems. *Nat. Rev. Mol. Cell Biol.* **10**, 410–422 (2009).
+33. Purnick, P. E. M. & Weiss, R. The second wave of synthetic biology: from modules to systems. *Nat. Rev. Mol. Cell Biol.* **10**, 410–422 (2009). https://doi.org/10.1038/nrm2698
 
-34. Darlington, A. P. S., Kim, J., Jiménez, J. I. & Bates, D. G. Dynamic allocation of orthogonal ribosomes facilitates uncoupling of co-expressed genes. *Nat. Commun.* **9**, 695 (2018).
+34. Darlington, A. P. S., Kim, J., Jiménez, J. I. & Bates, D. G. Dynamic allocation of orthogonal ribosomes facilitates uncoupling of co-expressed genes. *Nat. Commun.* **9**, 695 (2018). https://doi.org/10.1038/s41467-018-02898-6
 
-35. Rhodius, V. A. et al. Design of orthogonal genetic switches based on a crosstalk map of <em>σ</em>s, anti-<em>σ</em>s, and promoters. *Mol. Syst. Biol.* **9**, 702–702 (2013).
+35. Rhodius, V. A. et al. Design of orthogonal genetic switches based on a crosstalk map of <em>σ</em>s, anti-<em>σ</em>s, and promoters. *Mol. Syst. Biol.* **9**, 702–702 (2013). https://doi.org/10.1038/msb.2013.58
 
-36. Kosuri, S. et al. Composability of regulatory sequences controlling transcription and translation in *Escherichia coli*. *Proc. Natl Acad. Sci. USA* **110**, 14024–14029 (2013).
+36. Kosuri, S. et al. Composability of regulatory sequences controlling transcription and translation in *Escherichia coli*. *Proc. Natl Acad. Sci. USA* **110**, 14024–14029 (2013). https://doi.org/10.1073/pnas.1301301110
 
-37. Levine, E., Zhang, Z., Kuhlman, T. & Hwa, T. Quantitative characteristics of gene regulation by small RNA. *PLoS Biol.* **5**, e229 (2007).
+37. Levine, E., Zhang, Z., Kuhlman, T. & Hwa, T. Quantitative characteristics of gene regulation by small RNA. *PLoS Biol.* **5**, e229 (2007). https://doi.org/10.1371/journal.pbio.0050229
 
-38. Storz, G., Vogel, J. & Wassarman, K. M. Regulation by small RNAs in bacteria: expanding frontiers. *Mol. Cell* **43**, 880–891 (2011).
+38. Storz, G., Vogel, J. & Wassarman, K. M. Regulation by small RNAs in bacteria: expanding frontiers. *Mol. Cell* **43**, 880–891 (2011). https://doi.org/10.1016/j.molcel.2011.08.022
 
-39. Massé, E., Escorcia, F. E. & Gottesman, S. Coupled degradation of a small regulatory RNA and its mRNA targets in *Escherichia coli*. *Genes Dev.* **17**, 2374–2383 (2003).
+39. Massé, E., Escorcia, F. E. & Gottesman, S. Coupled degradation of a small regulatory RNA and its mRNA targets in *Escherichia coli*. *Genes Dev.* **17**, 2374–2383 (2003). https://doi.org/10.1101/gad.1127103
 
-40. Aiba, H. Mechanism of RNA silencing by Hfq-binding small RNAs. *Curr. Opin. Microbiol.* **10**, 134–139 (2007).
+40. Aiba, H. Mechanism of RNA silencing by Hfq-binding small RNAs. *Curr. Opin. Microbiol.* **10**, 134–139 (2007). https://doi.org/10.1016/j.mib.2007.03.010
 
-41. Sonnleitner, E. et al. Functional effects of variants of the RNA chaperone Hfq. *Biochem. Biophys. Res. Commun.* **323**, 1017–1023 (2004).
+41. Sonnleitner, E. et al. Functional effects of variants of the RNA chaperone Hfq. *Biochem. Biophys. Res. Commun.* **323**, 1017–1023 (2004). https://doi.org/10.1016/j.bbrc.2004.08.190
 
-42. Shimoni, Y. et al. Regulation of gene expression by small non-coding RNAs: a quantitative view. *Mol. Syst. Biol.* **3**, 138 (2007).
+42. Shimoni, Y. et al. Regulation of gene expression by small non-coding RNAs: a quantitative view. *Mol. Syst. Biol.* **3**, 138 (2007). https://doi.org/10.1038/msb4100181
 
-43. Mehta, P., Goyal, S. & Wingreen, N. S. A quantitative comparison of sRNA-based and protein-based gene regulation. *Mol. Syst. Biol.* **4**, 221 (2008).
+43. Mehta, P., Goyal, S. & Wingreen, N. S. A quantitative comparison of sRNA-based and protein-based gene regulation. *Mol. Syst. Biol.* **4**, 221 (2008). https://doi.org/10.1038/msb.2008.58
 
-44. Agrawal, D. K. et al. Mathematical modeling of RNA-based architectures for closed loop control of gene expression. *ACS Synth. Biol.* **7**, 1219–1228 (2018).
+44. Agrawal, D. K. et al. Mathematical modeling of RNA-based architectures for closed loop control of gene expression. *ACS Synth. Biol.* **7**, 1219–1228 (2018). https://doi.org/10.1021/acssynbio.8b00040
 
-45. Salis, H. M., Mirsky, E. A. & Voigt, C. A. Automated design of synthetic ribosome binding sites to control protein expression. *Nat. Biotechnol.* **27**, 946–950 (2009).
+45. Salis, H. M., Mirsky, E. A. & Voigt, C. A. Automated design of synthetic ribosome binding sites to control protein expression. *Nat. Biotechnol.* **27**, 946–950 (2009). https://doi.org/10.1038/nbt.1568
 
-46. Briat, C., Gupta, A. & Khammash, M. Antithetic proportional-integral feedback for reduced variance and improved control performance of stochastic reaction networks. *J. R. Soc. Interface* **15**, 20180079 (2018).
+46. Briat, C., Gupta, A. & Khammash, M. Antithetic proportional-integral feedback for reduced variance and improved control performance of stochastic reaction networks. *J. R. Soc. Interface* **15**, 20180079 (2018). https://doi.org/10.1098/rsif.2018.0079
 
 47. Lillacci, G., Aoki, S. K., Schweingruber, D. & Khammash, M. A synthetic integral feedback controller for robust tunable regulation in bacteria. *bioRxiv* (2017). Preprint at: https://www.biorxiv.org/content/early/2017/08/01/170951.
 
 48. Hsiao, V., de los Santos, E. L. C., Whitaker, W. R., Dueber, J. E. & Murray, R. M. Design and implementation of a biomolecular concentration tracker. *ACS Synth. Biol.* 4, (150–161 (2015).
 
-49. An, W. & Chin, J. W. Synthesis of orthogonal transcription-translation networks. *Proc. Natl Acad. Sci. USA* **106**, 8477–8482 (2009).
+49. An, W. & Chin, J. W. Synthesis of orthogonal transcription-translation networks. *Proc. Natl Acad. Sci. USA* **106**, 8477–8482 (2009). https://doi.org/10.1073/pnas.0900267106
 
-50. Venturelli, O. S. et al. Programming mRNA decay to modulate synthetic circuit resource allocation. *Nat. Commun.* **8**, 15128 (2017).
+50. Venturelli, O. S. et al. Programming mRNA decay to modulate synthetic circuit resource allocation. *Nat. Commun.* **8**, 15128 (2017). https://doi.org/10.1038/ncomms15128
 
-51. Ferrell, J. E. Perfect and near-perfect adaptation in cell signaling. *Cell Syst.* **2**, 62–67 (2016).
+51. Ferrell, J. E. Perfect and near-perfect adaptation in cell signaling. *Cell Syst.* **2**, 62–67 (2016). https://doi.org/10.1016/j.cels.2016.02.006
 
-52. Thompson, K. M., Rhodius, V. A. & Gottesman, S. Sigma E regulates and is regulated by a small RNA in *Escherichia coli*. *J. Bacteriol.* **189**, 4243–4256 (2007).
+52. Thompson, K. M., Rhodius, V. A. & Gottesman, S. Sigma E regulates and is regulated by a small RNA in *Escherichia coli*. *J. Bacteriol.* **189**, 4243–4256 (2007). https://doi.org/10.1128/jb.00020-07
 
-53. Mitarai, N., Anderson, A. M. C., Krishna, S., Semsey, S. & Sneppen, K. Efficient degradation and expression prioritization with small RNAs. *Phys. Biol.* **4**, 164–171 (2007).
+53. Mitarai, N., Anderson, A. M. C., Krishna, S., Semsey, S. & Sneppen, K. Efficient degradation and expression prioritization with small RNAs. *Phys. Biol.* **4**, 164–171 (2007). https://doi.org/10.1088/1478-3975/4/3/003
 
-54. Semsey, S. et al. Genetic regulation of fluxes: iron homeostasis of *Escherichia coli*. *Nucleic Acids Res.* **34**, 4960–4967 (2006).
+54. Semsey, S. et al. Genetic regulation of fluxes: iron homeostasis of *Escherichia coli*. *Nucleic Acids Res.* **34**, 4960–4967 (2006). https://doi.org/10.1093/nar/gkl627
 
-55. Massé, E. & Gottesman, S. A small RNA regulates the expression of genes involved in iron metabolism in *Escherichia coli*. *Proc. Natl Acad. Sci. USA* **99**, 4620–4625 (2002).
+55. Massé, E. & Gottesman, S. A small RNA regulates the expression of genes involved in iron metabolism in *Escherichia coli*. *Proc. Natl Acad. Sci. USA* **99**, 4620–4625 (2002). https://doi.org/10.1073/pnas.032066599
 
-56. Tu, K. C., Long, T., Svenningsen, S. L., Wingreen, N. S. & Bassler, B. L. Negative feedback loops involving small regulatory RNAs precisely control the *Vibrio harveyi* quorum-sensing response. *Mol. Cell* **37**, 567–579 (2010).
+56. Tu, K. C., Long, T., Svenningsen, S. L., Wingreen, N. S. & Bassler, B. L. Negative feedback loops involving small regulatory RNAs precisely control the *Vibrio harveyi* quorum-sensing response. *Mol. Cell* **37**, 567–579 (2010). https://doi.org/10.1016/j.molcel.2010.01.022
 
-57. Svenningsen, S. L., Waters, C. M. & Bassler, B. L. A negative feedback loop involving small RNAs accelerates *Vibrio cholerae*’s transition out of quorum-sensing mode. *Genes Dev.* **22**, 226–238 (2008).
+57. Svenningsen, S. L., Waters, C. M. & Bassler, B. L. A negative feedback loop involving small RNAs accelerates *Vibrio cholerae*’s transition out of quorum-sensing mode. *Genes Dev.* **22**, 226–238 (2008). https://doi.org/10.1101/gad.1629908
 
-58. Kalamorz, F., Reichenbach, B., März, W., Rak, B. & Görke, B. Feedback control of glucosamine-6-phosphate synthase GlmS expression depends on the small RNA GlmZ and involves the novel protein YhbJ in *Escherichia coli*. *Mol. Microbiol.* **65**, 1518–1533 (2007).
+58. Kalamorz, F., Reichenbach, B., März, W., Rak, B. & Görke, B. Feedback control of glucosamine-6-phosphate synthase GlmS expression depends on the small RNA GlmZ and involves the novel protein YhbJ in *Escherichia coli*. *Mol. Microbiol.* **65**, 1518–1533 (2007). https://doi.org/10.1111/j.1365-2958.2007.05888.x
 
-59. Görke, B. & Vogel, J.. Noncoding RNA control of the making and breaking of sugars. *Genes Dev.* **22**, 2914–2925 (2008).
+59. Görke, B. & Vogel, J.. Noncoding RNA control of the making and breaking of sugars. *Genes Dev.* **22**, 2914–2925 (2008). https://doi.org/10.1101/gad.1717808
 
 60. Kittleson, J. T., Cheung, S. & Anderson, J. C. Rapid optimization of gene dosage in *E. coli* using DIAL strains. *J. Biol. Eng.* **5**, 10 (2011).
 
 61. Politi, N. et al. Half-life measurements of chemical inducers for recombinant gene expression. *J. Biol. Eng.* **8**, 5 (2014).
 
-62. Gibson, D. G. et al. Enzymatic assembly of DNA molecules up to several hundred kilobases. *Nat. Methods* **6**, 343–345 (2009).
+62. Gibson, D. G. et al. Enzymatic assembly of DNA molecules up to several hundred kilobases. *Nat. Methods* **6**, 343–345 (2009). https://doi.org/10.1038/nmeth.1318
 
 63. Zhou, K. et al. Novel reference genes for quantifying transcriptional responses of *Escherichia coli* to protein overexpression by quantitative PCR. *BMC Mol. Biol.* **12**, 18 (2011).

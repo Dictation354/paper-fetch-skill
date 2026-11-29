@@ -290,6 +290,22 @@
       "transport": "existing paper-fetch HttpTransport; one bounded direct official asset request",
       "access_conditions": "No authentication, signature, browser or access-policy changes",
       "body_file": "acquisition/asset-evidence-2026-09-18/0bd4aaa3c790abcf05.png"
+    },
+    {
+      "doi": "10.1021/acsomega.4c03987",
+      "provider": "acs",
+      "final_url": "https://pubs.acs.org/acsodf/article/9/33/35676/358560/Functionalized-Metal-Free-Carbon-Nanosphere",
+      "status_code": null,
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:50:12.376860+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 1230224,
+      "sha256": "00c4a9a306d5a3767fe3da8c25379df49ef11b388e984f5f30f398d561bf51e7",
+      "route": "browser_html",
+      "source_url": "https://pubs.acs.org/acsodf/article/9/33/35676/358560/Functionalized-Metal-Free-Carbon-Nanosphere"
     }
   ],
   "removed_records": [

@@ -175,102 +175,102 @@ The authors would like to acknowledge the benefit of opensource data and data sh
 
 1. ATscale, “Product narrative: Prostheses. A market landscape and strategic approach to increasing access to prosthetic devices and related services in low-and-middle-income countries. ATScale 2030 global partnership for assistive technology,” 2020. [Online]. Available: https://at2030.org/product-narrative-prostheses/
 
-2. M. D. Geil, “Walking kinematics in young children with limb loss using early versus traditional prosthetic knee prescription protocols,” PLoS One , vol. 15, no. 4, 2020, Art. no. e0231401.
+2. M. D. Geil, “Walking kinematics in young children with limb loss using early versus traditional prosthetic knee prescription protocols,” PLoS One , vol. 15, no. 4, 2020, Art. no. e0231401. https://doi.org/10.1371/journal.pone.0231401
 
 3. International Committee of the Red Cross (ICRC), “Manufacturing guidelines, trans-femoral prosthesis, physical rehabilitation programme,” 2006. [Online]. Available: icrc.org/en/doc/assets/files/other/eng-transfemoral.pdf
 
-4. S. R. Hamner, “Designing for scale: Development of the remotion knee for global emerging markets,” Ann. Biomed. Eng. , vol. 41, no. 9, pp. 1851–1859, 2013.
+4. S. R. Hamner, “Designing for scale: Development of the remotion knee for global emerging markets,” Ann. Biomed. Eng. , vol. 41, no. 9, pp. 1851–1859, 2013. https://doi.org/10.1007/s10439-013-0792-8
 
-5. A. Furse, “Development of a low-technology prosthetic swing-phase mechanism,” J. Med. Biol. Eng. , vol. 31, pp. 145–150, 2011.
+5. A. Furse, “Development of a low-technology prosthetic swing-phase mechanism,” J. Med. Biol. Eng. , vol. 31, pp. 145–150, 2011. https://doi.org/10.5405/jmbe.821
 
 6. J. Andrysek and S. Redekop, “Role of internal friction in the attenuation of terminal impact noise in above-knee prostheses,” in Proc. CMBES , 2007, p. 30.
 
 7. M. Finco, “A review of musculoskeletal adaptations in individuals following major lower-limb amputation,” J. Musculoskelet. Neuronal Interact. , vol. 22, no. 2, pp. 269–283, 2022.
 
-8. C. A. Ford, “Effects of imbalanced muscle loading on hip joint development and maturation,” J. Orthopaedic Res. , vol. 35, no. 5, pp. 1128–1136, 2017.
+8. C. A. Ford, “Effects of imbalanced muscle loading on hip joint development and maturation,” J. Orthopaedic Res. , vol. 35, no. 5, pp. 1128–1136, 2017. https://doi.org/10.1002/jor.23361
 
-9. T. Kobayashi, “Effects of walking speed on magnitude and symmetry of ground reaction forces in individuals with transfemoral prosthesis,” J. Biomech. , vol. 130, Jan. 2021, Art. no. 110845.
+9. T. Kobayashi, “Effects of walking speed on magnitude and symmetry of ground reaction forces in individuals with transfemoral prosthesis,” J. Biomech. , vol. 130, Jan. 2021, Art. no. 110845. https://doi.org/10.1016/j.jbiomech.2021.110845
 
-10. Y. S. Narang, V. N. M. Arelekatti, and A. G. Winter, “The effects of prosthesis inertial properties on prosthetic knee moment and hip energetics required to achieve non-disabled kinematics,” IEEE Trans. Neural Syst. Rehabil. Eng. , vol. 24, no. 7, pp. 754–763, Jul. 2016.
+10. Y. S. Narang, V. N. M. Arelekatti, and A. G. Winter, “The effects of prosthesis inertial properties on prosthetic knee moment and hip energetics required to achieve non-disabled kinematics,” IEEE Trans. Neural Syst. Rehabil. Eng. , vol. 24, no. 7, pp. 754–763, Jul. 2016. https://doi.org/10.1109/tnsre.2015.2455054
 
-11. R. E. Seroussi, “Mechanical work adaptations of above-knee amputee ambulation,” Arch. Phys. Med. Rehabil. , vol. 77, no. 11, pp. 1209–1214, 1996.
+11. R. E. Seroussi, “Mechanical work adaptations of above-knee amputee ambulation,” Arch. Phys. Med. Rehabil. , vol. 77, no. 11, pp. 1209–1214, 1996. https://doi.org/10.1016/s0003-9993(96)90151-3
 
 12. M. A. Berringer, “Modular design of a passive, low-cost prosthetic knee mechanism to enable non-disabled kinematics for users with transfemoral amputation,” in Proc. Int. Des. Eng. Tech. Conf. Comput. Inf. Eng. , 2017.
 
-13. M. Schlafly and K. B. Reed, “Novel passive ankle-foot prosthesis mimics non-disabled ankle angles and ground reaction forces,” Clin. Biomech. , vol. 72, pp. 202–210, 2020.
+13. M. Schlafly and K. B. Reed, “Novel passive ankle-foot prosthesis mimics non-disabled ankle angles and ground reaction forces,” Clin. Biomech. , vol. 72, pp. 202–210, 2020. https://doi.org/10.1016/j.clinbiomech.2019.12.016
 
-14. G. Stark, “Overview of knee disarticulation,” J. Prosthetics Orthotics , vol. 16, no. 4, pp. 130–137, 2004.
+14. G. Stark, “Overview of knee disarticulation,” J. Prosthetics Orthotics , vol. 16, no. 4, pp. 130–137, 2004. https://doi.org/10.1097/00008526-200410000-00007
 
-15. P. R. Bryant and G. Pandian, “Acquired limb deficiencies. 1. Acquired limb deficiencies in children and young adults,” Arch. Phys. Med. Rehabil. , vol. 82, pp. S3–S8, 2001.
+15. P. R. Bryant and G. Pandian, “Acquired limb deficiencies. 1. Acquired limb deficiencies in children and young adults,” Arch. Phys. Med. Rehabil. , vol. 82, pp. S3–S8, 2001. https://doi.org/10.1016/s0003-9993(01)80030-7
 
-16. E. E. Bilir, “Clinical properties and rehabilitation needs of earthquake survivors in a subacute rehabilitation setting,” Turkish J. Trauma Emerg. Surg. , vol. 30, no. 4, pp. 297–304, 2024.
+16. E. E. Bilir, “Clinical properties and rehabilitation needs of earthquake survivors in a subacute rehabilitation setting,” Turkish J. Trauma Emerg. Surg. , vol. 30, no. 4, pp. 297–304, 2024. https://doi.org/10.14744/tjtes.2024.27553
 
-17. J. McQuerry, “Effect of amputation level of quality of life and subjective function in children,” J. Pediatr. Orthopaedics , vol. 39, no. 7, pp. 524–530, 2019.
+17. J. McQuerry, “Effect of amputation level of quality of life and subjective function in children,” J. Pediatr. Orthopaedics , vol. 39, no. 7, pp. 524–530, 2019. https://doi.org/10.1097/bpo.0000000000001321
 
-18. D. H. Sutherland, “The development of mature gait,” J. Bone Joint Surg. Amer. , vol. 62, no. 3, pp. 336–353, 1980.
+18. D. H. Sutherland, “The development of mature gait,” J. Bone Joint Surg. Amer. , vol. 62, no. 3, pp. 336–353, 1980. https://doi.org/10.2106/00004623-198062030-00004
 
-19. V. L. Chester, “A comparison of kinetic gait parameters for 3-13yr olds,” Clin. Biomech. , vol. 21, no. 7, pp. 726–732, 2006.
+19. V. L. Chester, “A comparison of kinetic gait parameters for 3-13yr olds,” Clin. Biomech. , vol. 21, no. 7, pp. 726–732, 2006. https://doi.org/10.1016/j.clinbiomech.2006.02.007
 
-20. T. Cupp, “Age-related kinetic changes in normal pediatrics,” J. Pediatr. Orthopaedics , vol. 19, no. 4, pp. 475–478, 1999.
+20. T. Cupp, “Age-related kinetic changes in normal pediatrics,” J. Pediatr. Orthopaedics , vol. 19, no. 4, pp. 475–478, 1999. https://doi.org/10.1097/01241398-199907000-00010
 
-21. C. A. Ford, “Effects of imbalanced muscle loading on hip joint development and maturation,” J. Orthopaedic Res. , vol. 35, no. 5, pp. 1128–1136, 2017.
+21. C. A. Ford, “Effects of imbalanced muscle loading on hip joint development and maturation,” J. Orthopaedic Res. , vol. 35, no. 5, pp. 1128–1136, 2017. https://doi.org/10.1002/jor.23361
 
-22. E. P. Grabke and J. Andrysek, “Applications of musculoskeletal modelling and simulation for lower-limb prosthesis design optimization,” presented at Int. Des. Eng. Tech. Conf. and Comput. and Inf. in Eng. Conf., Quebec City, QC, Canada, Aug. 26–29, 2018, pp. 1–7.
+22. E. P. Grabke and J. Andrysek, “Applications of musculoskeletal modelling and simulation for lower-limb prosthesis design optimization,” presented at Int. Des. Eng. Tech. Conf. and Comput. and Inf. in Eng. Conf., Quebec City, QC, Canada, Aug. 26–29, 2018, pp. 1–7. https://doi.org/10.1115/detc2018-85957
 
-23. E. P. Grabke, “Lower limb assistive device design optimization using musculoskeletal modeling: A review,” J. Med. Devices , vol. 13, no. 4, 2019, Art. no. 040801.
+23. E. P. Grabke, “Lower limb assistive device design optimization using musculoskeletal modeling: A review,” J. Med. Devices , vol. 13, no. 4, 2019, Art. no. 040801. https://doi.org/10.1115/1.4044739
 
-24. J. Hoogeveen and U. Pape, “Fragility and innovations in data collection,” in Data Collection in Fragile States: Innovations From Africa and Beyond . Washington, DC, USA : World Bank, 2020, pp. 1–12.
+24. J. Hoogeveen and U. Pape, “Fragility and innovations in data collection,” in Data Collection in Fragile States: Innovations From Africa and Beyond . Washington, DC, USA : World Bank, 2020, pp. 1–12. https://doi.org/10.1007/978-3-030-25120-8_1
 
-25. N. Lythgo, “Basic gait and symmetry measures for primary school-aged children and young adults. II: Walking at slow, free and fast speed,” Gait Posture , vol. 33, no. 1, pp. 29–35, 2011.
+25. N. Lythgo, “Basic gait and symmetry measures for primary school-aged children and young adults. II: Walking at slow, free and fast speed,” Gait Posture , vol. 33, no. 1, pp. 29–35, 2011. https://doi.org/10.1016/j.gaitpost.2010.09.017
 
 26. Qualisys, “Qualisys motion capture system,” 2022. [Online]. Available: https://www.qualisys.com/
 
 27. Qualisys, “Qualisys track manager,” 2022. [Online]. Available: https://www.qualisys.com/software/qualisys-track-manager/
 
-28. T. Lencioni, “Human kinematic, kinetic and EMG data during different walking and stair ascending and descending tasks,” Sci. Data , vol. 6, no. 1, 2019, Art. no. 309.
+28. T. Lencioni, “Human kinematic, kinetic and EMG data during different walking and stair ascending and descending tasks,” Sci. Data , vol. 6, no. 1, 2019, Art. no. 309. https://doi.org/10.1038/s41597-019-0323-z
 
-29. S. L. Delp, “OpenSim: Open-source software to create and analyze dynamic simulations of movement,” IEEE Trans. Biomed. Eng. , vol. 54, no. 11, pp. 1940–1950, Nov. 2007.
+29. S. L. Delp, “OpenSim: Open-source software to create and analyze dynamic simulations of movement,” IEEE Trans. Biomed. Eng. , vol. 54, no. 11, pp. 1940–1950, Nov. 2007. https://doi.org/10.1109/tbme.2007.901024
 
-30. S. L. Delp, “An interactive graphics-based model of the lower extremity to study orthopaedic surgical procedures,” IEEE Trans. Biomed. Eng. , vol. 37, no. 8, pp. 757–767, Aug. 1990.
+30. S. L. Delp, “An interactive graphics-based model of the lower extremity to study orthopaedic surgical procedures,” IEEE Trans. Biomed. Eng. , vol. 37, no. 8, pp. 757–767, Aug. 1990. https://doi.org/10.1109/10.102791
 
-31. A. Rajaopal, “Full-body musculoskeletal model for muscle-driven simulation of human gait,” IEEE Trans. Biomed. Eng. , vol. 63, no. 10, pp. 2068–2079, Oct. 2016.
+31. A. Rajaopal, “Full-body musculoskeletal model for muscle-driven simulation of human gait,” IEEE Trans. Biomed. Eng. , vol. 63, no. 10, pp. 2068–2079, Oct. 2016. https://doi.org/10.1109/tbme.2016.2586891
 
-32. A. M. Wilson, “Full body musculoskeletal model for simulations of gait in persons with transtibial amputation,” Comput. Methods Biomech. Biomed. Eng. , vol. 26, no. 4, pp. 412–423, 2022.
+32. A. M. Wilson, “Full body musculoskeletal model for simulations of gait in persons with transtibial amputation,” Comput. Methods Biomech. Biomed. Eng. , vol. 26, no. 4, pp. 412–423, 2022. https://doi.org/10.1080/10255842.2022.2065630
 
 33. S. Schmid, “Musculoskeletal full-body models including a detailed thoracolumbar spine for children and adolescents aged 6–18 years,” J. Biomech. , vol. 102, 2020, Art. no. 109305.
 
-34. R. Hainisch, “A generic musculoskeletal model of the juvenile lower limb for biomechanical analyses of gait,” Comput. Methods Biomech. Biomed. Eng. , vol. 24, no. 4, pp. 349–357, 2021.
+34. R. Hainisch, “A generic musculoskeletal model of the juvenile lower limb for biomechanical analyses of gait,” Comput. Methods Biomech. Biomed. Eng. , vol. 24, no. 4, pp. 349–357, 2021. https://doi.org/10.1080/10255842.2020.1817405
 
-35. K. J. Ganley and C. M. Powers, “Anthropometric parameters in children: A comparison of values obtained from dual energy X-ray absorptiometry and cadaver-based estimates,” Gait Posture , vol. 19, no. 2, pp. 133–140, 2004.
+35. K. J. Ganley and C. M. Powers, “Anthropometric parameters in children: A comparison of values obtained from dual energy X-ray absorptiometry and cadaver-based estimates,” Gait Posture , vol. 19, no. 2, pp. 133–140, 2004. https://doi.org/10.1016/s0966-6362(03)00038-9
 
 36. Simtk-Confluence, “Getting started with scaling stanford,” 2022. [Online]. Available: https://simtk-confluence.stanford.edu:8443/display/OpenSim/Getting+Started+with+Scaling
 
-37. J. L. Hicks, “Is my model good enough? Best practices for verification and validation of musculoskeletal models and simulations of movement,” J. Biomech. Eng. , vol. 137, no. 2, 2015, Art. no. 020905.
+37. J. L. Hicks, “Is my model good enough? Best practices for verification and validation of musculoskeletal models and simulations of movement,” J. Biomech. Eng. , vol. 137, no. 2, 2015, Art. no. 020905. https://doi.org/10.1115/1.4029304
 
-38. L. A. Miller and D. S. Childress, “Problems associated with the use of inverse dynamics in prosthetic applications: An example using a polycentric prosthetic knee,” Robotica , vol. 23, no. 3, pp. 329–335, 2005.
+38. L. A. Miller and D. S. Childress, “Problems associated with the use of inverse dynamics in prosthetic applications: An example using a polycentric prosthetic knee,” Robotica , vol. 23, no. 3, pp. 329–335, 2005. https://doi.org/10.1017/s0263574704001353
 
-39. B. M. Gaffney, “The effects of prosthesis inertial parameters on inverse dynamics: A probabilistic analysis,” J. Verification, Validation Uncertainty Quantification , vol. 2, no. 3, 2017, Art. no. 031003.
+39. B. M. Gaffney, “The effects of prosthesis inertial parameters on inverse dynamics: A probabilistic analysis,” J. Verification, Validation Uncertainty Quantification , vol. 2, no. 3, 2017, Art. no. 031003. https://doi.org/10.1115/1.4038175
 
-40. J. D. Smith, “Oscillation and reaction board techniques for estimating inertial properties of a below-knee prosthesis,” J. Visualized Experiments , vol. 87, 2014, Art. no. e50977.
+40. J. D. Smith, “Oscillation and reaction board techniques for estimating inertial properties of a below-knee prosthesis,” J. Visualized Experiments , vol. 87, 2014, Art. no. e50977. https://doi.org/10.3791/50977
 
 41. D. Toderita, “The biomechanical effect of prosthetic design for transfemoral amputees: A combined experimental and computational study,” Ph.D. dissertation, Dept. Bioeng, Imperial College London, London, U.K., 2022.
 
-42. J. M. Jimenez-Olmedo, “Validity and reliability of smartphone high-speed camera and Kinovea for velocity-based training measurement,” J. Hum. Sport Exercise , vol. 164, no. 11, pp. 878–888, 2021.
+42. J. M. Jimenez-Olmedo, “Validity and reliability of smartphone high-speed camera and Kinovea for velocity-based training measurement,” J. Hum. Sport Exercise , vol. 164, no. 11, pp. 878–888, 2021. https://doi.org/10.14198/jhse.2021.164.11
 
 43. Simtk-Confluence, “Getting started with inverse kinematics,” 2022. [Online]. Available: https://simtk-confluence.stanford.edu:8443/display/OpenSim/Getting+Started+with+Inverse+Kinematics
 
-44. T. C. Pataky, “Vector field statistical analysis of kinematic and force trajectories,” J. Biomech. , vol. 46, no. 14, pp. 2394–2401, 2013.
+44. T. C. Pataky, “Vector field statistical analysis of kinematic and force trajectories,” J. Biomech. , vol. 46, no. 14, pp. 2394–2401, 2013. https://doi.org/10.1016/j.jbiomech.2013.07.031
 
-45. B. G. Tabachnick and L. S. Fidell, Using Multivariate Statistics , 6th ed., Pearson new international edition. Harlow, Essex, U.K.: Pearson, 2014.
+45. B. G. Tabachnick and L. S. Fidell, Using Multivariate Statistics , 6th ed., Pearson new international edition. Harlow, Essex, U.K.: Pearson, 2014. https://doi.org/10.1007/978-3-642-16712-6_100636
 
-46. J. Pallant, SPSS Survival Manual . Maidenhead, U.K.: Open Univ. Press, 2016, pp. 1–137.
+46. J. Pallant, SPSS Survival Manual . Maidenhead, U.K.: Open Univ. Press, 2016, pp. 1–137. https://doi.org/10.4324/9781003117445
 
-47. R. Martorell, “The nature of child malnutrition and its long-term implications,” Food Nutr. Bull. , vol. 20, no. 3, pp. 288–292, 1999.
+47. R. Martorell, “The nature of child malnutrition and its long-term implications,” Food Nutr. Bull. , vol. 20, no. 3, pp. 288–292, 1999. https://doi.org/10.1177/156482659902000304
 
-48. A. Schmeling, “Effects of ethnicity on skeletal maturation: Consequences for forensic age estimations,” Int. J. Legal Med. , vol. 113, no. 5, pp. 253–258, 2000.
+48. A. Schmeling, “Effects of ethnicity on skeletal maturation: Consequences for forensic age estimations,” Int. J. Legal Med. , vol. 113, no. 5, pp. 253–258, 2000. https://doi.org/10.1007/s004149900102
 
 49. C. Cunningham, Developmental Juvenile Osteology . New York, NY, USA : Academic, 2016.
 
-50. D. P. Henson, “Understanding lower limb muscle volume adaptations to amputation,” J. Biomech. , vol. 125, 2021, Art. no. 110599.
+50. D. P. Henson, “Understanding lower limb muscle volume adaptations to amputation,” J. Biomech. , vol. 125, 2021, Art. no. 110599. https://doi.org/10.1016/j.jbiomech.2021.110599
 
 51. C. Edgar, “Defining paediatric prosthetic knee technical specifications: An inverse dynamics approach using a novel OpenSim model of a child with limb-loss,” ISPO, Guadalajara, 2023.

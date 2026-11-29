@@ -87,46 +87,14 @@
     "author_source": "article-meta contrib-group contrib[contrib-type=\"author\"]",
     "provenance": "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/provenance.json",
     "captured_image_files": [
-      {
-        "path": "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/figure-1.png",
-        "sha256": "8fed80d1dfd0ad39ce878edc9b40d1c3e871ba2c8ad9fe1afbf8c64727d3e03d",
-        "bytes": 345896
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/assets-2026-09-15/46d38f45cb9baa4f-http-1.bin",
-        "sha256": "12343c228cb529859c8d8e1c6e7a3200c0be927807f55ba13a7c9f6b7d34c6e5",
-        "bytes": 345025
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/assets-2026-09-15/cd944d87ee6ba57c-http-1.bin",
-        "sha256": "f23c35dac4a7285d81099d15d8321a6c1ea766c8f5f1eb6acc33cd4b8282f4ba",
-        "bytes": 304632
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/assets-2026-09-15/9df27456f77fcc86-http-1.bin",
-        "sha256": "34c57cea7296224c408ca1829aae79d8110e2b6e14f915359ae5a9b02970046a",
-        "bytes": 507053
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/assets-2026-09-15/63176f8471b49ea4-http-1.bin",
-        "sha256": "8c5daa39f4e9c9d2fc4585504fca782efb116acb5fb4d51a6122ba02f4903671",
-        "bytes": 528991
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/assets-2026-09-15/642f262ca1d9bf06-http-1.bin",
-        "sha256": "e6ded4864173e86e8456e2965b6b024d7ceb8f91142f610844566e89e04e7342",
-        "bytes": 201339
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/assets-2026-09-15/ffbdf1df481d6fa8-http-1.bin",
-        "sha256": "92ebfa657caa98814658fb20357d02205f81698d2cfc9f756638fd518b62e843",
-        "bytes": 395840
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/assets-2026-09-15/41586effb6e9fb6b-http-1.bin",
-        "sha256": "04b64a19d02a60d78b532ce346eb6ba2a7eb0d84a672127c19ec0e6bdeaa6f12",
-        "bytes": 233894
-      }
+      "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/figure-1.png",
+      "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/assets-2026-09-15/46d38f45cb9baa4f-http-1.bin",
+      "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/assets-2026-09-15/cd944d87ee6ba57c-http-1.bin",
+      "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/assets-2026-09-15/9df27456f77fcc86-http-1.bin",
+      "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/assets-2026-09-15/63176f8471b49ea4-http-1.bin",
+      "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/assets-2026-09-15/642f262ca1d9bf06-http-1.bin",
+      "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/assets-2026-09-15/ffbdf1df481d6fa8-http-1.bin",
+      "tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/acquisition/assets-2026-09-15/41586effb6e9fb6b-http-1.bin"
     ],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"

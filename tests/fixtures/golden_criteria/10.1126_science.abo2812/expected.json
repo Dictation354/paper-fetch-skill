@@ -25,16 +25,21 @@
       "method": "Independent original DOM/XML nodes; source spans and scientific scripts frozen without reading provider output.",
       "tables": [],
       "mathml": []
+    },
+    {
+      "sha256": "e5f923238d5293fa906f7c872c790c7a9976364db8501ae79110a550b9a9b1aa",
+      "tables": [],
+      "mathml": []
     }
   ],
   "source_review": {
     "sample_id": "10.1126_science.abo2812",
     "provider": "science",
     "doi": "10.1126/science.abo2812",
-    "original": "tests/fixtures/golden_criteria/10.1126_science.abo2812/acquisition/template-browser-user-retry-2026-09-16/000-browser_rendered_dom.html",
-    "sha256": "38f925bc8e87bdec0347f8c17a5837e5fc256e5c928d9064af70d5863fb8755c",
+    "original": "tests/fixtures/golden_criteria/10.1126_science.abo2812/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "e5f923238d5293fa906f7c872c790c7a9976364db8501ae79110a550b9a9b1aa",
     "format": "html",
-    "review_method": "2026-10-21: exact captured source, independent DOM/XML assertions and provider replay; PDF identity and converter passthrough",
+    "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
       "authors": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_complete_source_author_order",
@@ -91,11 +96,15 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence."
     ],
     "author_source": ".contributors [property=\"author\"]",
     "provenance": "tests/fixtures/golden_criteria/10.1126_science.abo2812/acquisition/provenance.json",
+    "captured_image_files": [
+      "tests/fixtures/golden_criteria/10.1126_science.abo2812/acquisition/template-browser-repeat4-2026-09-16/000-direct_http.jpg",
+      "tests/fixtures/golden_criteria/10.1126_science.abo2812/acquisition/template-browser-user-retry-2026-09-16/002-browser_canvas_export.png",
+      "tests/fixtures/golden_criteria/10.1126_science.abo2812/acquisition/template-browser-repeat4-2026-09-16/002-browser_canvas_export.png"
+    ],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
     ],

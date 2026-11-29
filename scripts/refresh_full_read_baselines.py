@@ -84,7 +84,7 @@ def main():
             )
     for result in results:
         sample = contracts["samples"].get(result["sample_id"])
-        if sample and "current" in sample:
+        if sample and "current" in sample and "baseline_path" not in sample["current"]:
             sample["current"]["baseline_sha256"] = result["sha256"]
     CONTRACTS.write_text(json.dumps(contracts, ensure_ascii=False, indent=2) + "\n")
     print(

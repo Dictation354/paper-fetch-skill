@@ -10,9 +10,9 @@
     "code_availability": false
   },
   "counts": {
-    "sections": 11,
+    "sections": 15,
     "abstract_sections": 1,
-    "body_sections": 9,
+    "body_sections": 12,
     "figures": 0,
     "tables": 0,
     "references": 24
@@ -22,8 +22,8 @@
     "sample_id": "10.3390_rs16010010",
     "provider": "mdpi",
     "doi": "10.3390/rs16010010",
-    "original": "tests/fixtures/golden_criteria/10.3390_rs16010010/original.html",
-    "sha256": "735d0c3ba42a64acd9073995b759dfb3721ed9e0a8a8958cbd2d33458c512444",
+    "original": "tests/fixtures/golden_criteria/10.3390_rs16010010/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "950b47d60010357faf4ddb2153fff50b7d10d8808697b7916085269f3d82e725",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -39,12 +39,12 @@
       },
       "prose": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_source_prose_blocks_in_order",
-        "source_count": 82,
+        "source_count": 80,
         "scope": "Selected source prose and heading runs in order; decimal points, signs, case and scientific script roles retained; editorial punctuation normalized. Citation/footnote markers are separately scoped."
       },
       "figures": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_figure_captions",
-        "source_count": 11,
+        "source_count": 22,
         "scope": "Captured caption runs preserve scientific symbols; captions bound to their own source image or original shared panel group. Explicit inline assets also checked against available retained prose neighbors."
       },
       "tables": {
@@ -64,12 +64,12 @@
       },
       "mathml": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_mathml_numeric_and_structural_facts",
-        "source_count": 85,
+        "source_count": 0,
         "scope": "numeric content, identifiers, critical operators and minimum subscript/superscript/fraction/root structure per original expression; not full AST equivalence"
       },
       "citation_targets": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_source_citations_resolve_to_ordered_references",
-        "source_count": 25,
+        "source_count": 0,
         "scope": "original callout targets map to the same ordered bibliography and DOI; not a proof of all final inline anchors"
       },
       "image_identity": {
@@ -86,15 +86,15 @@
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "meta[name=\"citation_author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.3390_rs16010010/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
     ],
     "formula_audit": {
-      "selected": 85,
+      "selected": 0,
       "tex_checked": 0,
-      "mathml_checked": 85,
+      "mathml_checked": 0,
       "empty_excluded": 0
     }
   },
@@ -2286,6 +2286,11 @@
           ]
         }
       ]
+    },
+    {
+      "sha256": "950b47d60010357faf4ddb2153fff50b7d10d8808697b7916085269f3d82e725",
+      "tables": [],
+      "mathml": []
     }
   ]
 }

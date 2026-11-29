@@ -140,6 +140,22 @@
       "size": 135996,
       "sha256": "3687624b65cfe4ad9889d04d037cfb3275b363fdfb9caa27996b9d7e69615196",
       "evidence": "Byte-identical canonical copy; actual HTTP envelope retained with acquisition source."
+    },
+    {
+      "doi": "10.3389/fpls.2020.01216",
+      "provider": "frontiers",
+      "final_url": "https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2020.01216/xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/xml"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:52:11.493692+00:00",
+      "body_file": "original.xml",
+      "size": 135996,
+      "sha256": "3687624b65cfe4ad9889d04d037cfb3275b363fdfb9caa27996b9d7e69615196",
+      "route": "xml",
+      "source_url": "https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2020.01216/xml"
     }
   ]
 }

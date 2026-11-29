@@ -185,7 +185,7 @@ This paper was edited by Wen Yi and reviewed by Matthias Schneider and two anony
 
 3. Blumstein, D., Chalon, G., Carlier, T., Buil, C., Hébert, P., Maciaszek, T., Ponce, G., Phulpin, T., Tournier, B., Siméoni, D., Astruc, P., Clauss, A., Kayal, G., and Jégou, R.: IASI instrument: Technical overview and measured performances, in: Infrared Spaceborne Remote Sensing XII, SPIE Proceedings, Vol. 5543, edited by: Strojnik, M., International Society for Optical Engineering, 196–207, [10.1117/12.560907](https://doi.org/10.1117/12.560907), 2004.
 
-4. Bolton, D.: The computation of equivalent potential temperature, Mon. Weather Rev., 108, 1046–1053, https://doi.org/10.1175/1520-0493(1980)108<1046:TCOEPT&gt;2.0.CO;2, 1980.
+4. Bolton, D.: The computation of equivalent potential temperature, Mon. Weather Rev., 108, 1046–1053, https://doi.org/10.1175/1520-0493(1980)108<1046:TCOEPT&gt;2.0.CO;2, 1980. https://doi.org/10.1175/1520-0493(1980)108<1046:tcoept>2.0.co;2
 
 5. Boylan, P., Wang, J., Cohn, S. A., Hultberg, T., and August, T.: Identification and intercomparison of surface-based inversions over Antarctica from IASI, ERA-Interim, and Concordiasi dropsonde data, J. Geophys. Res.-Atmos., 121, 9089–9104, [10.1002/2015JD024724](https://doi.org/10.1002/2015JD024724), 2016.
 

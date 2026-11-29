@@ -58,6 +58,22 @@
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes",
       "original_body_file": "acquisition/source-completion-2026-09-18/002-http_response_entity.xml"
+    },
+    {
+      "doi": "10.5194/tc-18-1-2024",
+      "provider": "copernicus",
+      "final_url": "https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "application/xml"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:00:31.362693+00:00",
+      "body_file": "original.xml",
+      "size": 202050,
+      "sha256": "c48c07113579b59933049af95f80cdb2635a6690b947124fdbd95528aaedc125",
+      "route": "xml",
+      "source_url": "https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024.xml"
     }
   ]
 }

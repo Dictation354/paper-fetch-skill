@@ -455,6 +455,22 @@
       "sha256": "c8d8478c8a4fdb4c7c229a37e5720f015c75ceeea993a9e75f2850ea8d33c67c",
       "doi": "10.1080/19455224.2025.2547671",
       "provider": "tandf"
+    },
+    {
+      "doi": "10.1080/19455224.2025.2547671",
+      "provider": "tandf",
+      "final_url": "https://www.tandfonline.com/doi/full/10.1080/19455224.2025.2547671",
+      "status_code": null,
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:49:14.093524+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 291118,
+      "sha256": "d4a620ce8c5d12da37e9209ab82772fea5b9cbb0f12dfb1d11ac5cd3fa0edd98",
+      "route": "browser_html",
+      "source_url": "https://www.tandfonline.com/doi/full/10.1080/19455224.2025.2547671"
     }
   ]
 }

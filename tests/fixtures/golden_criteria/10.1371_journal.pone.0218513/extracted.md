@@ -290,7 +290,7 @@ The authors thank the technical staff from the participating labs for their cont
 
 10. He X, Kermode AR. Nuclease activities and DNA fragmentation during programmed cell death of megagametophyte cells of white spruce (Picea glauca) seeds. Plant Mol Biol. 2003; 51(4):509–521. 12650617
 
-11. Feng H, Sun Z, Li H, Qin P, Tang C, Fu R, et al.. Preparation, purification and regeneration optimizing research of protoplasts from Rhizoctonia solani. Afr J Microbiol Res. 2012; 6(13): 3222–3230. [https://doi.org/10.5897/AJMR11.1592](https://doi.org/10.5897/AJMR11.1592)
+11. Feng H, Sun Z, Li H, Qin P, Tang C, Fu R, et al. Preparation, purification and regeneration optimizing research of protoplasts from Rhizoctonia solani. Afr J Microbiol Res. 2012; 6(13): 3222–3230. [https://doi.org/10.5897/AJMR11.1592](https://doi.org/10.5897/AJMR11.1592)
 
 12. Wacker R. A new and simple method for polychromatic staining of paraffin sections of plant tissues by transmitted light and fluorescence microscopy. Mikrokosmos. 2006; 95(4), 210–212.
 

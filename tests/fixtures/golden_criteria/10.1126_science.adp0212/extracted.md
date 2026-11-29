@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7678
+token_estimate: 7752
 ---
 
 # Anthropogenic amplification of precipitation variability over the past century
@@ -133,129 +133,132 @@ Tables S1 and S2
 
 References ([*50*](https://www.science.org/doi/10.1126/science.adp0212#core-collateral-R50)–[*61*](https://www.science.org/doi/10.1126/science.adp0212#core-collateral-R61))
 
-- [Download](https://www.science.org/doi/suppl/10.1126/science.adp0212/suppl_file/science.adp0212_sm.pdf)
-- 3.00 MB
+[Download, PDF (3.00 MB)](https://www.science.org/doi/suppl/10.1126/science.adp0212/suppl_file/science.adp0212_sm.pdf)
+
+## Correction
+
+**Correction (8 August 2024):** Figures 1 and 4, A to C, have been updated. The only difference is that national boundaries on the background maps (previous map database provided by the NCAR Command Language software) have been removed. This does not affect the research results and conclusions.
 
 ## References (61 total, showing 61)
 
-1. K. E. Trenberth, Conceptual framework for changes of extremes of the hydrological cycle with climate change. *Clim. Change* **42**, 327–339 (1999).
+1. K. E. Trenberth, Conceptual framework for changes of extremes of the hydrological cycle with climate change. *Clim. Change* **42**, 327–339 (1999). https://doi.org/10.1023/a:1005488920935
 
 2. R. P. Allan, B. J. Soden, Atmospheric warming and the amplification of precipitation extremes. *Science* **321**, 1481–1484 (2008).
 
-3. P. A. O’Gorman, T. Schneider, The physical basis for increases in precipitation extremes in simulations of 21st-century climate change. *Proc. Natl. Acad. Sci. U.S.A.* **106**, 14773–14777 (2009).
+3. P. A. O’Gorman, T. Schneider, The physical basis for increases in precipitation extremes in simulations of 21st-century climate change. *Proc. Natl. Acad. Sci. U.S.A.* **106**, 14773–14777 (2009). https://doi.org/10.1073/pnas.0907610106
 
-4. E. Fischer, R. Knutti, Observed heavy precipitation increase confirms theory and early models. *Nat. Clim. Chang.* **6**, 986–991 (2016).
+4. E. Fischer, R. Knutti, Observed heavy precipitation increase confirms theory and early models. *Nat. Clim. Chang.* **6**, 986–991 (2016). https://doi.org/10.1038/nclimate3110
 
 5. H. Douville, K. Raghavan, J. Renwick, R. P. Allan, P. A. Arias, M. Barlow, R. Cerezo-Mota, A. Cherchi, T. Y. Gan, J. Gergis, D. Jiang, A. Khan, W. Pokam Mba, D. Rosenfeld, J. Tierney, O. Zoli, “Water cycle changes” in *Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change*, V. Masson-Delmotte, P. Zhai, A. Pirani, S. L. Connors, C. Péan, S. Berger, N. Caud, Y. Chen, L. Goldfarb, M. I. Gomis, M. Huang, K. Leitzell, E. Lonnoy, J. B. R. Matthews, T. K. Maycock, T. Waterfield, O. Yelekçi, R. Yu, B. Zhou, Eds. (Cambridge Univ. Press, 2021), pp. 1055–1210.
 
-6. A. G. Pendergrass, R. Knutti, F. Lehner, C. Deser, B. M. Sanderson, Precipitation variability increases in a warmer climate. *Sci. Rep.* **7**, 17966 (2017).
+6. A. G. Pendergrass, R. Knutti, F. Lehner, C. Deser, B. M. Sanderson, Precipitation variability increases in a warmer climate. *Sci. Rep.* **7**, 17966 (2017). https://doi.org/10.1038/s41598-017-17966-y
 
-7. J. R. Brown, A. F. Moise, R. A. Colman, Projected increases in daily to decadal variability of Asian-Australian monsoon rainfall. *Geophys. Res. Lett.* **44**, 5683–5690 (2017).
+7. J. R. Brown, A. F. Moise, R. A. Colman, Projected increases in daily to decadal variability of Asian-Australian monsoon rainfall. *Geophys. Res. Lett.* **44**, 5683–5690 (2017). https://doi.org/10.1002/2017gl073217
 
 8. W. Zhang, K. Furtado, P. Wu, T. Zhou, R. Chadwick, C. Marzin, J. Rostron, D. Sexton, Increasing precipitation variability on daily-to-multiyear time scales in a warmer world. *Sci. Adv.* **7**, eabf8021 (2021).
 
-9. C. He, T. Li, Does global warming amplify interannual climate variability? *Clim. Dyn.* **52**, 2667–2684 (2019).
+9. C. He, T. Li, Does global warming amplify interannual climate variability? *Clim. Dyn.* **52**, 2667–2684 (2019). https://doi.org/10.1007/s00382-018-4286-0
 
-10. R. R. Wood, F. Lehner, A. G. Pendergrass, S. Schlunegger, Changes in precipitation variability across time scales in multiple global climate model large ensembles. *Environ. Res. Lett.* **16**, 084022 (2021).
+10. R. R. Wood, F. Lehner, A. G. Pendergrass, S. Schlunegger, Changes in precipitation variability across time scales in multiple global climate model large ensembles. *Environ. Res. Lett.* **16**, 084022 (2021). https://doi.org/10.1088/1748-9326/ac10dd
 
-11. K. Schwarzwald, A. Poppick, M. Rugenstein, J. Bloch-Johnson, J. Wang, D. McInerney, E. J. Moyer, Changes in future precipitation mean and variability across scales. *J. Clim.* **34**, 2741–2758 (2021).
+11. K. Schwarzwald, A. Poppick, M. Rugenstein, J. Bloch-Johnson, J. Wang, D. McInerney, E. J. Moyer, Changes in future precipitation mean and variability across scales. *J. Clim.* **34**, 2741–2758 (2021). https://doi.org/10.1175/jcli-d-20-0001.1
 
-12. A. A. Akinsanola, W. Zhou, T. Zhou, N. Keenlyside, Amplification of synoptic to annual variability of West African summer monsoon rainfall under global warming. *NPJ Clim. Atmos. Sci.* **3**, 21 (2020).
+12. A. A. Akinsanola, W. Zhou, T. Zhou, N. Keenlyside, Amplification of synoptic to annual variability of West African summer monsoon rainfall under global warming. *NPJ Clim. Atmos. Sci.* **3**, 21 (2020). https://doi.org/10.1038/s41612-020-0125-1
 
-13. L. M. Alves, R. Chadwick, A. Moise, J. Brown, J. A. Marengo, Assessment of rainfall variability and future change in Brazil across multiple timescales. *Int. J. Climatol.* **41** (suppl. 1), E1875–E1888 (2021).
+13. L. M. Alves, R. Chadwick, A. Moise, J. Brown, J. A. Marengo, Assessment of rainfall variability and future change in Brazil across multiple timescales. *Int. J. Climatol.* **41** (suppl. 1), E1875–E1888 (2021). https://doi.org/10.1002/joc.6818
 
-14. C. Chou, J. Chiang, C. Lan, C. Chung, Y. Liao, C. Lee, Increase in the range between wet and dry season precipitation. *Nat. Geosci.* **6**, 263–267 (2013).
+14. C. Chou, J. Chiang, C. Lan, C. Chung, Y. Liao, C. Lee, Increase in the range between wet and dry season precipitation. *Nat. Geosci.* **6**, 263–267 (2013). https://doi.org/10.1038/ngeo1744
 
-15. D. L. Ficklin, S. E. Null, J. T. Abatzoglou, K. A. Novick, D. T. Myers, Hydrological intensification will increase the complexity of water resource management. *Earths Futur.* **10**, e2021EF002487 (2022).
+15. D. L. Ficklin, S. E. Null, J. T. Abatzoglou, K. A. Novick, D. T. Myers, Hydrological intensification will increase the complexity of water resource management. *Earths Futur.* **10**, e2021EF002487 (2022). https://doi.org/10.1029/2021ef002487
 
-16. X. Tan, X. Wu, Z. Huang, J. Fu, X. Tan, S. Deng, Y. Liu, T. Y. Gan, B. Liu, Increasing global precipitation whiplash due to anthropogenic greenhouse gas emissions. *Nat. Commun.* **14**, 2796 (2023).
+16. X. Tan, X. Wu, Z. Huang, J. Fu, X. Tan, S. Deng, Y. Liu, T. Y. Gan, B. Liu, Increasing global precipitation whiplash due to anthropogenic greenhouse gas emissions. *Nat. Commun.* **14**, 2796 (2023). https://doi.org/10.1038/s41467-023-38510-9
 
-17. R. Allan, Amplified seasonal range in precipitation minus evaporation. *Environ. Res. Lett.* **18**, 094004 (2023).
+17. R. Allan, Amplified seasonal range in precipitation minus evaporation. *Environ. Res. Lett.* **18**, 094004 (2023). https://doi.org/10.1088/1748-9326/acea36
 
-18. D. K. Ray, J. S. Gerber, G. K. MacDonald, P. C. West, Climate variation explains a third of global crop yield variability. *Nat. Commun.* **6**, 5989 (2015).
+18. D. K. Ray, J. S. Gerber, G. K. MacDonald, P. C. West, Climate variation explains a third of global crop yield variability. *Nat. Commun.* **6**, 5989 (2015). https://doi.org/10.1038/ncomms6989
 
-19. L. A. Gherardi, O. E. Sala, Effect of interannual precipitation variability on dryland productivity: A global synthesis. *Glob. Change Biol.* **25**, 269–276 (2019).
+19. L. A. Gherardi, O. E. Sala, Effect of interannual precipitation variability on dryland productivity: A global synthesis. *Glob. Change Biol.* **25**, 269–276 (2019). https://doi.org/10.1111/gcb.14480
 
-20. M. Kotz, A. Levermann, L. Wenz, The effect of rainfall changes on economic production. *Nature* **601**, 223–227 (2022).
+20. M. Kotz, A. Levermann, L. Wenz, The effect of rainfall changes on economic production. *Nature* **601**, 223–227 (2022). https://doi.org/10.1038/s41586-021-04283-8
 
-21. I. M. Held, B. J. Soden, Robust responses of the hydrological cycle to global warming. *J. Clim.* **19**, 5686–5699 (2006).
+21. I. M. Held, B. J. Soden, Robust responses of the hydrological cycle to global warming. *J. Clim.* **19**, 5686–5699 (2006). https://doi.org/10.1175/jcli3990.1
 
-22. G. A. Vecchi, B. J. Soden, Global warming and the weakening of the tropical circulation. *J. Clim.* **20**, 4316–4340 (2007).
+22. G. A. Vecchi, B. J. Soden, Global warming and the weakening of the tropical circulation. *J. Clim.* **20**, 4316–4340 (2007). https://doi.org/10.1175/jcli4258.1
 
-23. S. Zhou, P. Huang, L. Wang, K. Hu, G. Huang, P. Hu, Robust changes in global subtropical circulation under greenhouse warming. *Nat. Commun.* **15**, 96 (2024).
+23. S. Zhou, P. Huang, L. Wang, K. Hu, G. Huang, P. Hu, Robust changes in global subtropical circulation under greenhouse warming. *Nat. Commun.* **15**, 96 (2024). https://doi.org/10.1038/s41467-023-44244-5
 
-24. Y. G. Ham, J.-H. Kim, S.-K. Min, D. Kim, T. Li, A. Timmermann, M. F. Stuecker, Anthropogenic fingerprints in daily precipitation revealed by deep learning. *Nature* **622**, 301–307 (2023).
+24. Y. G. Ham, J.-H. Kim, S.-K. Min, D. Kim, T. Li, A. Timmermann, M. F. Stuecker, Anthropogenic fingerprints in daily precipitation revealed by deep learning. *Nature* **622**, 301–307 (2023). https://doi.org/10.1038/s41586-023-06474-x
 
-25. A. A. Tsonis, Widespread increases in low-frequency variability of precipitation over the past century. *Nature* **382**, 700–702 (1996).
+25. A. A. Tsonis, Widespread increases in low-frequency variability of precipitation over the past century. *Nature* **382**, 700–702 (1996). https://doi.org/10.1038/382700a0
 
-26. M. J. Menne, I. Durre, R. S. Vose, B. E. Gleason, T. G. Houston, An overview of the Global Historical Climatology Network-Daily database. *J. Atmos. Ocean. Technol.* **29**, 897–910 (2012).
+26. M. J. Menne, I. Durre, R. S. Vose, B. E. Gleason, T. G. Houston, An overview of the Global Historical Climatology Network-Daily database. *J. Atmos. Ocean. Technol.* **29**, 897–910 (2012). https://doi.org/10.1175/jtech-d-11-00103.1
 
 27. D. Chen, M. Rojas, B. H. Samset, K. Cobb, A. Diongue Niang, P. Edwards, S. Emori, S. H. Faria, E. Hawkins, P. Hope, P. Huybrechts, M. Meinshausen, S. K. Mustafa, G.-K. Plattner, A.-M. Tréguie, “Framing, context, and methods” in *Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change*, V. Masson-Delmotte, P. Zhai, A. Pirani, S. L. Connors, C. Péan, S. Berger, N. Caud, Y. Chen, L. Goldfarb, M. I. Gomis, M. Huang, K. Leitzell, E. Lonnoy, J. B. R. Matthews, T. K. Maycock, T. Waterfield, O. Yelekçi, R. Yu, B. Zhou, Eds. (Cambridge Univ. Press, 2021), pp. 147–286.
 
-28. C. Chou, J. D. Neelin, C. A. Chen, J.-Y. Tu, Evaluating the “rich-get-richer” mechanism in tropical precipitation change under global warming. *J. Clim.* **22**, 1982–2005 (2009).
+28. C. Chou, J. D. Neelin, C. A. Chen, J.-Y. Tu, Evaluating the “rich-get-richer” mechanism in tropical precipitation change under global warming. *J. Clim.* **22**, 1982–2005 (2009). https://doi.org/10.1175/2008jcli2471.1
 
-29. S. Emori, S. J. Brown, Dynamic and thermodynamic changes in mean and extreme precipitation under changed climate. *Geophys. Res. Lett.* **32**, L17706 (2005).
+29. S. Emori, S. J. Brown, Dynamic and thermodynamic changes in mean and extreme precipitation under changed climate. *Geophys. Res. Lett.* **32**, L17706 (2005). https://doi.org/10.1029/2005gl023272
 
-30. H. Hersbach, B. Bell, P. Berrisford, S. Hirahara, A. Horányi, J. Muñoz-Sabater, J. Nicolas, C. Peubey, R. Radu, D. Schepers, A. Simmons, C. Soci, S. Abdalla, X. Abellan, G. Balsamo, P. Bechtold, G. Biavati, J. Bidlot, M. Bonavita, G. De Chiara, P. Dahlgren, D. Dee, M. Diamantakis, R. Dragani, J. Flemming, R. Forbes, M. Fuentes, A. Geer, L. Haimberger, S. Healy, R. J. Hogan, E. Hólm, M. Janisková, S. Keeley, P. Laloyaux, P. Lopez, C. Lupu, G. Radnoti, P. de Rosnay, I. Rozum, F. Vamborg, S. Villaume, J.-N. Thépaut, The ERA5 global reanalysis. *Q. J. R. Meteorol. Soc.* **146**, 1999–2049 (2020).
+30. H. Hersbach, B. Bell, P. Berrisford, S. Hirahara, A. Horányi, J. Muñoz-Sabater, J. Nicolas, C. Peubey, R. Radu, D. Schepers, A. Simmons, C. Soci, S. Abdalla, X. Abellan, G. Balsamo, P. Bechtold, G. Biavati, J. Bidlot, M. Bonavita, G. De Chiara, P. Dahlgren, D. Dee, M. Diamantakis, R. Dragani, J. Flemming, R. Forbes, M. Fuentes, A. Geer, L. Haimberger, S. Healy, R. J. Hogan, E. Hólm, M. Janisková, S. Keeley, P. Laloyaux, P. Lopez, C. Lupu, G. Radnoti, P. de Rosnay, I. Rozum, F. Vamborg, S. Villaume, J.-N. Thépaut, The ERA5 global reanalysis. *Q. J. R. Meteorol. Soc.* **146**, 1999–2049 (2020). https://doi.org/10.1002/qj.3803
 
-31. T. Shepherd, Atmospheric circulation as a source of uncertainty in climate change projections. *Nat. Geosci.* **7**, 703–708 (2014).
+31. T. Shepherd, Atmospheric circulation as a source of uncertainty in climate change projections. *Nat. Geosci.* **7**, 703–708 (2014). https://doi.org/10.1038/ngeo2253
 
-32. C. Deser, A. Phillips, V. Bourdette, H. Y. Teng, Uncertainty in climate change projections: The role of internal variability. *Clim. Dyn.* **38**, 527–546 (2012).
+32. C. Deser, A. Phillips, V. Bourdette, H. Y. Teng, Uncertainty in climate change projections: The role of internal variability. *Clim. Dyn.* **38**, 527–546 (2012). https://doi.org/10.1007/s00382-010-0977-x
 
-33. K. M. Grise, S. M. Davis, I. R. Simpson, D. W. Waugh, Q. Fu, R. J. Allen, K. H. Rosenlof, C. C. Ummenhofer, K. B. Karnauskas, A. C. Maycock, X.-W. Quan, T. Birner, P. W. Staten, Recent tropical expansion: Natural variability or forced response? *J. Clim.* **32**, 1551–1571 (2019).
+33. K. M. Grise, S. M. Davis, I. R. Simpson, D. W. Waugh, Q. Fu, R. J. Allen, K. H. Rosenlof, C. C. Ummenhofer, K. B. Karnauskas, A. C. Maycock, X.-W. Quan, T. Birner, P. W. Staten, Recent tropical expansion: Natural variability or forced response? *J. Clim.* **32**, 1551–1571 (2019). https://doi.org/10.1175/jcli-d-18-0444.1
 
-34. R. Chemke, L. M. Polvani, Opposite tropical circulation trends in climate models and in reanalyses. *Nat. Geosci.* **12**, 528–532 (2019).
+34. R. Chemke, L. M. Polvani, Opposite tropical circulation trends in climate models and in reanalyses. *Nat. Geosci.* **12**, 528–532 (2019). https://doi.org/10.1038/s41561-019-0383-x
 
-35. R. Chemke, J. Yuval, Human-induced weakening of the Northern Hemisphere tropical circulation. *Nature* **617**, 529–532 (2023).
+35. R. Chemke, J. Yuval, Human-induced weakening of the Northern Hemisphere tropical circulation. *Nature* **617**, 529–532 (2023). https://doi.org/10.1038/s41586-023-05903-1
 
-36. C. M. Wainwright, R. P. Allan, E. Black, Consistent trends in dry spell length in recent observations and future projections. *Geophys. Res. Lett.* **49**, e2021GL097231 (2022).
+36. C. M. Wainwright, R. P. Allan, E. Black, Consistent trends in dry spell length in recent observations and future projections. *Geophys. Res. Lett.* **49**, e2021GL097231 (2022). https://doi.org/10.1029/2021gl097231
 
-37. L. Gimeno-Sotelo, R. Sorí, R. Nieto, S. Vicente-Serrano, L. Gimeno, Unravelling the origin of the atmospheric moisture deficit that leads to droughts. *Nat. Water* **2**, 242–253 (2024).
+37. L. Gimeno-Sotelo, R. Sorí, R. Nieto, S. Vicente-Serrano, L. Gimeno, Unravelling the origin of the atmospheric moisture deficit that leads to droughts. *Nat. Water* **2**, 242–253 (2024). https://doi.org/10.1038/s44221-023-00192-4
 
-38. N. P. Gillett, H. Shiogama, B. Funke, G. Hegerl, R. Knutti, K. Matthes, B. D. Santer, D. Stone, C. Tebaldi, The Detection and Attribution Model Intercomparison Project (DAMIP v1.0) contribution to CMIP6. *Geosci. Model Dev.* **9**, 3685–3697 (2016).
+38. N. P. Gillett, H. Shiogama, B. Funke, G. Hegerl, R. Knutti, K. Matthes, B. D. Santer, D. Stone, C. Tebaldi, The Detection and Attribution Model Intercomparison Project (DAMIP v1.0) contribution to CMIP6. *Geosci. Model Dev.* **9**, 3685–3697 (2016). https://doi.org/10.5194/gmd-9-3685-2016
 
-39. M. R. Allen, S. F. B. Tett, Checking for model consistency in optimal fingerprinting. *Clim. Dyn.* **15**, 419–434 (1999).
+39. M. R. Allen, S. F. B. Tett, Checking for model consistency in optimal fingerprinting. *Clim. Dyn.* **15**, 419–434 (1999). https://doi.org/10.1007/s003820050291
 
-40. M. R. Allen, P. A. Stott, Estimating signal amplitudes in optimal fingerprinting, Part I: Theory. *Clim. Dyn.* **21**, 477–491 (2003).
+40. M. R. Allen, P. A. Stott, Estimating signal amplitudes in optimal fingerprinting, Part I: Theory. *Clim. Dyn.* **21**, 477–491 (2003). https://doi.org/10.1007/s00382-003-0313-9
 
-41. A. Ribes, S. Planton, L. Terray, Application of regularised optimal fingerprinting to attribution. Part I: Method, properties and idealised analysis. *Clim. Dyn.* **41**, 2817–2836 (2013).
+41. A. Ribes, S. Planton, L. Terray, Application of regularised optimal fingerprinting to attribution. Part I: Method, properties and idealised analysis. *Clim. Dyn.* **41**, 2817–2836 (2013). https://doi.org/10.1007/s00382-013-1735-7
 
-42. C. Deser, A. S. Phillips, I. R. Simpson, N. Rosenbloom, D. Coleman, F. Lehner, A. G. Pendergrass, P. DiNezio, S. Stevenson, Isolating the evolving contributions of anthropogenic aerosols and greenhouse gases: A new CESM1 large ensemble community resource. *J. Clim.* **33**, 7835–7858 (2020).
+42. C. Deser, A. S. Phillips, I. R. Simpson, N. Rosenbloom, D. Coleman, F. Lehner, A. G. Pendergrass, P. DiNezio, S. Stevenson, Isolating the evolving contributions of anthropogenic aerosols and greenhouse gases: A new CESM1 large ensemble community resource. *J. Clim.* **33**, 7835–7858 (2020). https://doi.org/10.1175/jcli-d-20-0123.1
 
-43. J. Quaas, H. Jia, C. Smith, A. L. Albright, W. Aas, N. Bellouin, O. Boucher, M. Doutriaux-Boucher, P. M. Forster, D. Grosvenor, S. Jenkins, Z. Klimont, N. G. Loeb, X. Ma, V. Naik, F. Paulot, P. Stier, M. Wild, G. Myhre, M. Schulz, Robust evidence for reversal of the trend in aerosol effective climate forcing. *Atmos. Chem. Phys.* **22**, 12221–12239 (2022).
+43. J. Quaas, H. Jia, C. Smith, A. L. Albright, W. Aas, N. Bellouin, O. Boucher, M. Doutriaux-Boucher, P. M. Forster, D. Grosvenor, S. Jenkins, Z. Klimont, N. G. Loeb, X. Ma, V. Naik, F. Paulot, P. Stier, M. Wild, G. Myhre, M. Schulz, Robust evidence for reversal of the trend in aerosol effective climate forcing. *Atmos. Chem. Phys.* **22**, 12221–12239 (2022). https://doi.org/10.5194/acp-22-12221-2022
 
-44. P. Wu, N. Christidis, P. Stott, Anthropogenic impact on Earth’s hydrological cycle. *Nat. Clim. Chang.* **3**, 807–810 (2013).
+44. P. Wu, N. Christidis, P. Stott, Anthropogenic impact on Earth’s hydrological cycle. *Nat. Clim. Chang.* **3**, 807–810 (2013). https://doi.org/10.1038/nclimate1932
 
-45. I. R. Simpson, K. A. McKinnon, D. Kennedy, D. M. Lawrence, F. Lehner, R. Seager, Observed humidity trends in dry regions contradict climate models. *Proc. Natl. Acad. Sci. U.S.A.* **121**, e2302480120 (2024).
+45. I. R. Simpson, K. A. McKinnon, D. Kennedy, D. M. Lawrence, F. Lehner, R. Seager, Observed humidity trends in dry regions contradict climate models. *Proc. Natl. Acad. Sci. U.S.A.* **121**, e2302480120 (2024). https://doi.org/10.1073/pnas.2302480120
 
-46. G. Myhre, K. Alterskjær, C. W. Stjern, Ø. Hodnebrog, L. Marelle, B. H. Samset, J. Sillmann, N. Schaller, E. Fischer, M. Schulz, A. Stohl, Frequency of extreme precipitation increases extensively with event rareness under global warming. *Sci. Rep.* **9**, 16063 (2019).
+46. G. Myhre, K. Alterskjær, C. W. Stjern, Ø. Hodnebrog, L. Marelle, B. H. Samset, J. Sillmann, N. Schaller, E. Fischer, M. Schulz, A. Stohl, Frequency of extreme precipitation increases extensively with event rareness under global warming. *Sci. Rep.* **9**, 16063 (2019). https://doi.org/10.1038/s41598-019-52277-4
 
 47. X. Yuan, Y. Wang, P. Ji, P. Wu, J. Sheffield, J. A. Otkin, A global transition to flash droughts under climate change. *Science* **380**, 187–191 (2023).
 
-48. Y. Qing, S. Wang, Z. Yang, P. Gentine, Soil moisture−atmosphere feedbacks have triggered the shifts from drought to pluvial conditions since 1980. *Commun. Earth Environ.* **4**, 254 (2023).
+48. Y. Qing, S. Wang, Z. Yang, P. Gentine, Soil moisture−atmosphere feedbacks have triggered the shifts from drought to pluvial conditions since 1980. *Commun. Earth Environ.* **4**, 254 (2023). https://doi.org/10.1038/s43247-023-00922-2
 
 49. W. Zhang, Code for Paper “Anthropogenic amplification of precipitation variability over the past century”, Zenodo (2024); https://doi.org/10.5281/zenodo.11531548.
 
-50. S. Contractor, M. G. Donat, L. V. Alexander, M. Ziese, A. Meyer-Christoffer, U. Schneider, E. Rustemeier, A. Becker, I. Durre, R. S. Vose, Rainfall Estimates on a Gridded Network (REGEN)–a global land-based gridded dataset of daily precipitation from 1950 to 2016. *Hydrol. Earth Syst. Sci.* **24**, 919–943 (2020).
+50. S. Contractor, M. G. Donat, L. V. Alexander, M. Ziese, A. Meyer-Christoffer, U. Schneider, E. Rustemeier, A. Becker, I. Durre, R. S. Vose, Rainfall Estimates on a Gridded Network (REGEN)–a global land-based gridded dataset of daily precipitation from 1950 to 2016. *Hydrol. Earth Syst. Sci.* **24**, 919–943 (2020). https://doi.org/10.5194/hess-24-919-2020
 
-51. M. Chen, W. Shi, P. Xie, V. B. S. Silva, V. E. Kousky, R. Wayne Higgins, J. E. Janowiak, Assessing objective techniques for gauge-based analyses of global daily precipitation. *J. Geophys. Res.* **113**, D04110 (2008).
+51. M. Chen, W. Shi, P. Xie, V. B. S. Silva, V. E. Kousky, R. Wayne Higgins, J. E. Janowiak, Assessing objective techniques for gauge-based analyses of global daily precipitation. *J. Geophys. Res.* **113**, D04110 (2008). https://doi.org/10.1029/2007jd009132
 
-52. U. Schneider, A. Becker, P. Finger, A. Meyer-Christoffer, M. Ziese, B. Rudolf, GPCC’s new land surface precipitation climatology based on quality-controlled in situ data and its role in quantifying the global water cycle. *Theor. Appl. Climatol.* **115**, 15–40 (2014).
+52. U. Schneider, A. Becker, P. Finger, A. Meyer-Christoffer, M. Ziese, B. Rudolf, GPCC’s new land surface precipitation climatology based on quality-controlled in situ data and its role in quantifying the global water cycle. *Theor. Appl. Climatol.* **115**, 15–40 (2014). https://doi.org/10.1007/s00704-013-0860-x
 
-53. H. E. Beck, E. F. Wood, M. Pan, C. K. Fisher, D. G. Miralles, A. I. J. M. van Dijk, T. R. McVicar, R. F. Adler, MSWEP V2 global 3-hourly 0.1° precipitation: Methodology and quantitative assessment. *Bull. Am. Meteorol. Soc.* **100**, 473–500 (2019).
+53. H. E. Beck, E. F. Wood, M. Pan, C. K. Fisher, D. G. Miralles, A. I. J. M. van Dijk, T. R. McVicar, R. F. Adler, MSWEP V2 global 3-hourly 0.1° precipitation: Methodology and quantitative assessment. *Bull. Am. Meteorol. Soc.* **100**, 473–500 (2019). https://doi.org/10.1175/bams-d-17-0138.1
 
-54. C. Funk, P. Peterson, M. Landsfeld, D. Pedreros, J. Verdin, S. Shukla, G. Husak, J. Rowland, L. Harrison, A. Hoell, J. Michaelsen, The climate hazards infrared precipitation with stations—A new environmental record for monitoring extremes. *Sci. Data* **2**, 150066 (2015).
+54. C. Funk, P. Peterson, M. Landsfeld, D. Pedreros, J. Verdin, S. Shukla, G. Husak, J. Rowland, L. Harrison, A. Hoell, J. Michaelsen, The climate hazards infrared precipitation with stations—A new environmental record for monitoring extremes. *Sci. Data* **2**, 150066 (2015). https://doi.org/10.1038/sdata.2015.66
 
-55. D. Jones, W. Wang, R. Fawcett, High-quality spatial climate data-sets for Australia. *Aust. Meteorol. Oceanogr. J.* **58**, 233–248 (2009).
+55. D. Jones, W. Wang, R. Fawcett, High-quality spatial climate data-sets for Australia. *Aust. Meteorol. Oceanogr. J.* **58**, 233–248 (2009). https://doi.org/10.22499/2.5804.003
 
-56. R. Cornes, G. van der Schrier, E. J. M. van den Besselaar, P. D. Jones, An ensemble version of the E-OBS temperature and precipitation datasets. *J. Geophys. Res. Atmos.* **123**, 9391–9409 (2018).
+56. R. Cornes, G. van der Schrier, E. J. M. van den Besselaar, P. D. Jones, An ensemble version of the E-OBS temperature and precipitation datasets. *J. Geophys. Res. Atmos.* **123**, 9391–9409 (2018). https://doi.org/10.1029/2017jd028200
 
 57. J. Wu, X. Gao, A gridded daily observation dataset over China region and comparison with the other datasets. *Chin. J. Geophys.* **56**, 1102–1111 (2013).
 
-58. A. Yatagai, K. Kamiguchi, O. Arakawa, A. Hamada, N. Yasutomi, A. Kitoh, APHRODITE: Constructing a long-term daily gridded precipitation dataset for Asia based on a dense network of rain gauges. *Bull. Am. Meteorol. Soc.* **93**, 1401–1415 (2012).
+58. A. Yatagai, K. Kamiguchi, O. Arakawa, A. Hamada, N. Yasutomi, A. Kitoh, APHRODITE: Constructing a long-term daily gridded precipitation dataset for Asia based on a dense network of rain gauges. *Bull. Am. Meteorol. Soc.* **93**, 1401–1415 (2012). https://doi.org/10.1175/bams-d-11-00122.1
 
-59. X. Zhang, F. W. Zwiers, P. A. Stott, Multimodel multisignal climate change detection at regional scale. *J. Clim.* **19**, 4294–4307 (2006).
+59. X. Zhang, F. W. Zwiers, P. A. Stott, Multimodel multisignal climate change detection at regional scale. *J. Clim.* **19**, 4294–4307 (2006). https://doi.org/10.1175/jcli3851.1
 
-60. H. Wen, X. Zhang, Y. Xu, B. Wang, Detecting human influence on extreme temperatures in China. *Geophys. Res. Lett.* **40**, 1171–1176 (2013).
+60. H. Wen, X. Zhang, Y. Xu, B. Wang, Detecting human influence on extreme temperatures in China. *Geophys. Res. Lett.* **40**, 1171–1176 (2013). https://doi.org/10.1002/grl.50285
 
-61. D. Polson, G. C. Hegerl, R. P. Allan, B. B. Sarojini, Have greenhouse gases intensified the contrast between wet and dry regions? *Geophys. Res. Lett.* **40**, 4783–4787 (2013).
+61. D. Polson, G. C. Hegerl, R. P. Allan, B. B. Sarojini, Have greenhouse gases intensified the contrast between wet and dry regions? *Geophys. Res. Lett.* **40**, 4783–4787 (2013). https://doi.org/10.1002/grl.50923

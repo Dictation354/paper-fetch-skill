@@ -461,21 +461,21 @@ The JRA3Q reanalysis data are accessible at [https://rda.ucar.edu/datasets/ds640
 
 - Archambault, H. M., D. Keyser, L. F. Bosart, C. A. Davis, and J. M. Cordeira, 2015: A composite perspective of the extratropical flow response to recurving western North Pacific tropical cyclones. <em>Mon. Wea. Rev.</em>, 143, 1122–1141, https://doi.org/10.1175/MWR-D-14-00270.1.
 
-- Atallah, E. H., and L. F. Bosart, 2003: The extratropical transition and precipitation distribution of Hurricane Floyd (1999). <em>Mon. Wea. Rev.</em>, 131, 1063–1081, https://doi.org/10.1175/1520-0493(2003)131<1063:TETAPD&gt;2.0.CO;2.
+- Atallah, E. H., and L. F. Bosart, 2003: The extratropical transition and precipitation distribution of Hurricane Floyd (1999). <em>Mon. Wea. Rev.</em>, 131, 1063–1081, https://doi.org/10.1175/1520-0493(2003)131<1063:TETAPD&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(2003)131<1063:tetapd>2.0.co;2
 
 - Atallah, E. H., L. F. Bosart, and A. R. Aiyyer, 2007: Precipitation distribution associated with landfalling tropical cyclones over the eastern United States. <em>Mon. Wea. Rev.</em>, 135, 2185–2206, https://doi.org/10.1175/MWR3382.1.
 
-- Bosart, L. F., and G. M. Lackmann, 1995: Postlandfall tropical cyclone reintensification in a weakly baroclinic environment: A case study of Hurricane David (September 1979). <em>Mon. Wea. Rev.</em>, 123, 3268–3291, https://doi.org/10.1175/1520-0493(1995)123<3268:PTCRIA&gt;2.0.CO;2.
+- Bosart, L. F., and G. M. Lackmann, 1995: Postlandfall tropical cyclone reintensification in a weakly baroclinic environment: A case study of Hurricane David (September 1979). <em>Mon. Wea. Rev.</em>, 123, 3268–3291, https://doi.org/10.1175/1520-0493(1995)123<3268:PTCRIA&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1995)123<3268:ptcria>2.0.co;2
 
 - Bowyer, P. J., and A. W. MacAfee, 2005: The theory of trapped-fetch waves with tropical cyclones—An operational perspective. <em>Wea. Forecasting</em>, 20, 229–244, https://doi.org/10.1175/WAF849.1.
 
 - Browning, K. A., 1997: The dry intrusion perspective of extra-tropical cyclone development. <em>Meteor. Appl.</em>, 4, 317–324, https://doi.org/10.1017/S1350482797000613.
 
-- Carlson, T. N., 1980: Airflow through midlatitude cyclones and the comma cloud pattern. <em>Mon. Wea. Rev.</em>, 108, 1498–1509, https://doi.org/10.1175/1520-0493(1980)108<1498:ATMCAT&gt;2.0.CO;2.
+- Carlson, T. N., 1980: Airflow through midlatitude cyclones and the comma cloud pattern. <em>Mon. Wea. Rev.</em>, 108, 1498–1509, https://doi.org/10.1175/1520-0493(1980)108<1498:ATMCAT&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1980)108<1498:atmcat>2.0.co;2
 
 - Catto, J. L., L. C. Shaffrey, and K. I. Hodges, 2010: Can climate models capture the structure of extratropical cyclones? <em>J. Climate</em>, 23, 1621–1635, https://doi.org/10.1175/2009JCLI3318.1.
 
-- Chan, J. C., and W. M. Gray, 1982: Tropical cyclone movement and surrounding flow relationships. <em>Mon. Wea. Rev.</em>, 110, 1354–1374, https://doi.org/10.1175/1520-0493(1982)110<1354:TCMASF&gt;2.0.CO;2.
+- Chan, J. C., and W. M. Gray, 1982: Tropical cyclone movement and surrounding flow relationships. <em>Mon. Wea. Rev.</em>, 110, 1354–1374, https://doi.org/10.1175/1520-0493(1982)110<1354:TCMASF&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1982)110<1354:tcmasf>2.0.co;2
 
 - Chen, G. H., 2011: A comparison of precipitation distribution of two landfalling tropical cyclones during the extratropical transition. <em>Adv. Atmos. Sci.</em>, 28, 1390–1404, https://doi.org/10.1007/s00376-011-0148-y.
 
@@ -489,11 +489,11 @@ The JRA3Q reanalysis data are accessible at [https://rda.ucar.edu/datasets/ds640
 
 - Evans, C., and Coauthors, 2017: The extratropical transition of tropical cyclones. Part I: Cyclone evolution and direct impacts. <em>Mon. Wea. Rev.</em>, 145, 4317–4344, https://doi.org/10.1175/MWR-D-17-0027.1.
 
-- Evans, J. L., and R. E. Hart, 2003: Objective indicators of the life cycle evolution of extratropical transition for Atlantic tropical cyclones. <em>Mon. Wea. Rev.</em>, 131, 909–925, https://doi.org/10.1175/1520-0493(2003)131<0909:OIOTLC&gt;2.0.CO;2.
+- Evans, J. L., and R. E. Hart, 2003: Objective indicators of the life cycle evolution of extratropical transition for Atlantic tropical cyclones. <em>Mon. Wea. Rev.</em>, 131, 909–925, https://doi.org/10.1175/1520-0493(2003)131<0909:OIOTLC&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(2003)131<0909:oiotlc>2.0.co;2
 
-- Evans, J. L., and B. E. Prater-Mayes, 2004: Factors affecting the posttransition intensification of Hurricane Irene (1999). <em>Mon. Wea. Rev.</em>, 132, 1355–1368, https://doi.org/10.1175/1520-0493(2004)132<1355:FATPIO&gt;2.0.CO;2.
+- Evans, J. L., and B. E. Prater-Mayes, 2004: Factors affecting the posttransition intensification of Hurricane Irene (1999). <em>Mon. Wea. Rev.</em>, 132, 1355–1368, https://doi.org/10.1175/1520-0493(2004)132<1355:FATPIO&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(2004)132<1355:fatpio>2.0.co;2
 
-- Foley, G. R., and B. N. Hanstrum, 1994: The capture of tropical cyclones by cold fronts off the west coast of Australia. <em>Wea. Forecasting</em>, 9, 577–592, https://doi.org/10.1175/1520-0434(1994)009<0577:TCOTCB&gt;2.0.CO;2.
+- Foley, G. R., and B. N. Hanstrum, 1994: The capture of tropical cyclones by cold fronts off the west coast of Australia. <em>Wea. Forecasting</em>, 9, 577–592, https://doi.org/10.1175/1520-0434(1994)009<0577:TCOTCB&gt;2.0.CO;2. https://doi.org/10.1175/1520-0434(1994)009<0577:tcotcb>2.0.co;2
 
 - Fu, S.-M., J.-H. Sun, J. Ling, H.-J. Wang, and Y.-C. Zhang, 2016: Scale interactions in sustaining persistent torrential rainfall events during the mei-yu season. <em>J. Geophys. Res. Atmos.</em>, 121, 12 856–12 876, https://doi.org/10.1002/2016JD025446.
 
@@ -509,17 +509,17 @@ The JRA3Q reanalysis data are accessible at [https://rda.ucar.edu/datasets/ds640
 
 - Grams, C. M., S. C. Jones, and C. A. Davis, 2013b: The impact of Typhoon Jangmi (2008) on the midlatitude flow. Part II: Downstream evolution. <em>Quart. J. Roy. Meteor. Soc.</em>, 139, 2165–2180, https://doi.org/10.1002/qj.2119.
 
-- Harr, P. A., and R. L. Elsberry, 2000: Extratropical transition of tropical cyclones over the western North Pacific. Part I: Evolution of structural characteristics during the transition process. <em>Mon. Wea. Rev.</em>, 128, 2613–2633, https://doi.org/10.1175/1520-0493(2000)128<2613:ETOTCO&gt;2.0.CO;2.
+- Harr, P. A., and R. L. Elsberry, 2000: Extratropical transition of tropical cyclones over the western North Pacific. Part I: Evolution of structural characteristics during the transition process. <em>Mon. Wea. Rev.</em>, 128, 2613–2633, https://doi.org/10.1175/1520-0493(2000)128<2613:ETOTCO&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(2000)128<2613:etotco>2.0.co;2
 
-- Hart, R. E., 2003: A cyclone phase space derived from thermal wind and thermal asymmetry. <em>Mon. Wea. Rev.</em>, 131, 585–616, https://doi.org/10.1175/1520-0493(2003)131<0585:ACPSDF&gt;2.0.CO;2.
+- Hart, R. E., 2003: A cyclone phase space derived from thermal wind and thermal asymmetry. <em>Mon. Wea. Rev.</em>, 131, 585–616, https://doi.org/10.1175/1520-0493(2003)131<0585:ACPSDF&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(2003)131<0585:acpsdf>2.0.co;2
 
-- Hart, R. E., and J. L. Evans, 2001: A climatology of the extratropical transition of Atlantic tropical cyclones. <em>J. Climate</em>, 14, 546–564, https://doi.org/10.1175/1520-0442(2001)014<0546:ACOTET&gt;2.0.CO;2.
+- Hart, R. E., and J. L. Evans, 2001: A climatology of the extratropical transition of Atlantic tropical cyclones. <em>J. Climate</em>, 14, 546–564, https://doi.org/10.1175/1520-0442(2001)014<0546:ACOTET&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(2001)014<0546:acotet>2.0.co;2
 
 - Iizuka, S., R. Kawamura, H. Nakamura, and T. Miyama, 2021: Influence of warm SST in the Oyashio region on rainfall distribution of Typhoon Hagibis (2019). <em>SOLA</em>, 17A, 21–28, https://doi.org/10.2151/sola.17A-004.
 
 - Ito, K., and H. Ichikawa, 2021: Warm ocean accelerating Tropical Cyclone Hagibis (2019) through interaction with a mid-latitude westerly jet. <em>SOLA</em>, 17A, 1–6, https://doi.org/10.2151/sola.17A-001.
 
-- Jones, S. C., and Coauthors, 2003: The extratropical transition of tropical cyclones: Forecast challenges, current understanding, and future directions. <em>Wea. Forecasting</em>, 18, 1052–1092, https://doi.org/10.1175/1520-0434(2003)018<1052:TETOTC&gt;2.0.CO;2.
+- Jones, S. C., and Coauthors, 2003: The extratropical transition of tropical cyclones: Forecast challenges, current understanding, and future directions. <em>Wea. Forecasting</em>, 18, 1052–1092, https://doi.org/10.1175/1520-0434(2003)018<1052:TETOTC&gt;2.0.CO;2. https://doi.org/10.1175/1520-0434(2003)018<1052:tetotc>2.0.co;2
 
 - Jung, C., and G. M. Lackmann, 2021: The response of extratropical transition of tropical cyclones to climate change: Quasi-idealized numerical experiments. <em>J. Climate</em>, 34, 4361–4381, https://doi.org/10.1175/JCLI-D-20-0543.1.
 
@@ -529,7 +529,7 @@ The JRA3Q reanalysis data are accessible at [https://rda.ucar.edu/datasets/ds640
 
 - Kitabatake, N., 2011: Climatology of extratropical transition of tropical cyclones in the western North Pacific defined by using cyclone phase space. <em>J. Meteor. Soc. Japan</em>, 89, 309–325, https://doi.org/10.2151/jmsj.2011-402.
 
-- Klein, P. M., P. A. Harr, and R. L. Elsberry, 2000: Extratropical transition of western North Pacific tropical cyclones: An overview and conceptual model of the transformation stage. <em>Wea. Forecasting</em>, 15, 373–395, https://doi.org/10.1175/1520-0434(2000)015<0373:ETOWNP&gt;2.0.CO;2.
+- Klein, P. M., P. A. Harr, and R. L. Elsberry, 2000: Extratropical transition of western North Pacific tropical cyclones: An overview and conceptual model of the transformation stage. <em>Wea. Forecasting</em>, 15, 373–395, https://doi.org/10.1175/1520-0434(2000)015<0373:ETOWNP&gt;2.0.CO;2. https://doi.org/10.1175/1520-0434(2000)015<0373:etownp>2.0.co;2
 
 - Kosaka, Y., and Coauthors, 2024: The JRA-3Q reanalysis. <em>J. Meteor. Soc. Japan</em>, 102, 49–109, https://doi.org/10.2151/jmsj.2024-004.
 
@@ -547,13 +547,13 @@ The JRA3Q reanalysis data are accessible at [https://rda.ucar.edu/datasets/ds640
 
 - Novak, L., and R. Tailleux, 2018: On the local view of atmospheric available potential energy. <em>J. Atmos. Sci.</em>, 75, 1891–1907, https://doi.org/10.1175/JAS-D-17-0330.1.
 
-- Orlanski, I., and J. Katzfey, 1991: The life cycle of a cyclone wave in the Southern Hemisphere. Part I: Eddy energy budget. <em>J. Atmos. Sci.</em>, 48, 1972–1998, https://doi.org/10.1175/1520-0469(1991)048<1972:TLCOAC&gt;2.0.CO;2.
+- Orlanski, I., and J. Katzfey, 1991: The life cycle of a cyclone wave in the Southern Hemisphere. Part I: Eddy energy budget. <em>J. Atmos. Sci.</em>, 48, 1972–1998, https://doi.org/10.1175/1520-0469(1991)048<1972:TLCOAC&gt;2.0.CO;2. https://doi.org/10.1175/1520-0469(1991)048<1972:tlcoac>2.0.co;2
 
-- Orlanski, I., and E. K. M. Chang, 1993: Ageostrophic geopotential fluxes in downstream and upstream development of baroclinic waves. <em>J. Atmos. Sci.</em>, 50, 212–225, https://doi.org/10.1175/1520-0469(1993)050<0212:AGFIDA&gt;2.0.CO;2.
+- Orlanski, I., and E. K. M. Chang, 1993: Ageostrophic geopotential fluxes in downstream and upstream development of baroclinic waves. <em>J. Atmos. Sci.</em>, 50, 212–225, https://doi.org/10.1175/1520-0469(1993)050<0212:AGFIDA&gt;2.0.CO;2. https://doi.org/10.1175/1520-0469(1993)050<0212:agfida>2.0.co;2
 
 - Orlanski, I., and J. P. Sheldon, 1995: Stages in the energetics of baroclinic systems. <em>Tellus</em>, 47A, 605–628, https://doi.org/10.3402/tellusa.v47i5.11553.
 
-- Powell, M. D., 1982: The transition of the hurricane Frederic boundary-layer wind field from the open Gulf of Mexico to landfall. <em>Mon. Wea. Rev.</em>, 110, 1912–1932, https://doi.org/10.1175/1520-0493(1982)110<1912:TTOTHF&gt;2.0.CO;2.
+- Powell, M. D., 1982: The transition of the hurricane Frederic boundary-layer wind field from the open Gulf of Mexico to landfall. <em>Mon. Wea. Rev.</em>, 110, 1912–1932, https://doi.org/10.1175/1520-0493(1982)110<1912:TTOTHF&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1982)110<1912:ttothf>2.0.co;2
 
 - Quinting, J. F., and S. C. Jones, 2016: On the impact of tropical cyclones on Rossby wave packets: A climatological perspective. <em>Mon. Wea. Rev.</em>, 144, 2021–2048, https://doi.org/10.1175/MWR-D-14-00298.1.
 
@@ -565,9 +565,9 @@ The JRA3Q reanalysis data are accessible at [https://rda.ucar.edu/datasets/ds640
 
 - Riemer, M., S. C. Jones, and C. A. Davis, 2008: The impact of extratropical transition on the downstream flow: An idealized modelling study with a straight jet. <em>Quart. J. Roy. Meteor. Soc.</em>, 134, 69–91, https://doi.org/10.1002/qj.189.
 
-- Ritchie, E. A., and R. L. Elsberry, 2001: Simulations of the transformation stage of the extratropical transition of tropical cyclones. <em>Mon. Wea. Rev.</em>, 129, 1462–1480, https://doi.org/10.1175/1520-0493(2001)129<1462:SOTTSO&gt;2.0.CO;2.
+- Ritchie, E. A., and R. L. Elsberry, 2001: Simulations of the transformation stage of the extratropical transition of tropical cyclones. <em>Mon. Wea. Rev.</em>, 129, 1462–1480, https://doi.org/10.1175/1520-0493(2001)129<1462:SOTTSO&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(2001)129<1462:sottso>2.0.co;2
 
-- Ritchie, E. A., and R. L. Elsberry, 2003: Simulations of the extratropical transition of tropical cyclones: Contributions by the midlatitude upper-level trough to reintensification. <em>Mon. Wea. Rev.</em>, 131, 2112–2128, https://doi.org/10.1175/1520-0493(2003)131<2112:SOTETO&gt;2.0.CO;2.
+- Ritchie, E. A., and R. L. Elsberry, 2003: Simulations of the extratropical transition of tropical cyclones: Contributions by the midlatitude upper-level trough to reintensification. <em>Mon. Wea. Rev.</em>, 131, 2112–2128, https://doi.org/10.1175/1520-0493(2003)131<2112:SOTETO&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(2003)131<2112:soteto>2.0.co;2
 
 - Ritchie, E. A., and R. L. Elsberry, 2007: Simulations of the extratropical transition of tropical cyclones: Phasing between the upper-level trough and tropical cyclones. <em>Mon. Wea. Rev.</em>, 135, 862–876, https://doi.org/10.1175/MWR3303.1.
 
@@ -575,7 +575,7 @@ The JRA3Q reanalysis data are accessible at [https://rda.ucar.edu/datasets/ds640
 
 - Shimada, U., A. Wada, K. Yamazaki, and N. Kitabatake, 2014: Roles of an upper-level cold vortex and low-level baroclinicity in the development of polar lows over the Sea of Japan. <em>Tellus</em>, 66A, 24694, https://doi.org/10.3402/tellusa.v66.24694.
 
-- Sinclair, M. R., 2002: Extratropical transition of southwest Pacific tropical cyclones. Part I: Climatology and mean structure changes. <em>Mon. Wea. Rev.</em>, 130, 590–609, https://doi.org/10.1175/1520-0493(2002)130<0590:ETOSPT&gt;2.0.CO;2.
+- Sinclair, M. R., 2002: Extratropical transition of southwest Pacific tropical cyclones. Part I: Climatology and mean structure changes. <em>Mon. Wea. Rev.</em>, 130, 590–609, https://doi.org/10.1175/1520-0493(2002)130<0590:ETOSPT&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(2002)130<0590:etospt>2.0.co;2
 
 - Sun, Y., Z. Zhong, and Y. Wang, 2012: Kinetic energy budget of Typhoon Yagi (2006) during its extratropical transition. <em>Meteor. Atmos. Phys.</em>, 118, 65–78, https://doi.org/10.1007/s00703-012-0200-1.
 

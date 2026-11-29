@@ -257,7 +257,16 @@ def assert_source_tables(
                                 owned[-1].end,
                                 prose_runs,
                             )
-                elif not table.find_parent(id=re.compile(r"^FiguresandTables?$")):
+                elif not (
+                    table.find_parent(id=re.compile(r"^FiguresandTables?$"))
+                    or (
+                        provider == "mdpi"
+                        and table.find_parent(
+                            class_="html-table_show",
+                            attrs={"data-hidden-media-relocate": "true"},
+                        )
+                    )
+                ):
                     assert_object_position(
                         table, markdown, owned[0].start, owned[-1].end, prose_runs
                     )
@@ -407,8 +416,8 @@ def image_matches_source(url, asset, original, provider):
                 str(node.get("xlink:href") or node.get("href") or "").removeprefix(
                     "info:doi/"
                 )
-                for node in source.find_all("inline-graphic")
-                if node.find_parent("inline-formula") is not None
+                for node in source.find_all(["inline-graphic", "graphic"])
+                if node.find_parent(["inline-formula", "disp-formula"]) is not None
             }
             graphic_ids = {
                 str(node.get("xlink:href") or node.get("href") or "").removeprefix(

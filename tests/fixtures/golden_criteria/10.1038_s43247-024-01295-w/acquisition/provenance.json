@@ -580,6 +580,22 @@
         "height": 589,
         "valid": true
       }
+    },
+    {
+      "doi": "10.1038/s43247-024-01295-w",
+      "provider": "springer",
+      "final_url": "https://www.nature.com/articles/s43247-024-01295-w",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:00:54.665610+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 476434,
+      "sha256": "84dc8c415c7cfc4bb1e35f819909e6eb98a3d1c83736d597636e5336e2200fbc",
+      "route": "direct_html",
+      "source_url": "https://www.nature.com/articles/s43247-024-01295-w"
     }
   ],
   "scope": "Original response entity bytes after project HTTP decompression; no browser authentication or challenge bypass. Headers omit Set-Cookie only. Main golden extraction route unchanged."

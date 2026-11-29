@@ -22,8 +22,8 @@
     "sample_id": "10.1175_waf-d-24-0019.1",
     "provider": "ams",
     "doi": "10.1175/waf-d-24-0019.1",
-    "original": "tests/fixtures/golden_criteria/10.1175_waf-d-24-0019.1/original.html",
-    "sha256": "b3fd40fa727913ee621280738a8bd1249ec58e7cd039fcf1b3ca8aefcc8eff1c",
+    "original": "tests/fixtures/golden_criteria/10.1175_waf-d-24-0019.1/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "650ebf5056e1027547134b9ccd5a80f028b2ab361b278cbb4556bbf08bc9e480",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -64,7 +64,7 @@
       },
       "mathml": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_mathml_numeric_and_structural_facts",
-        "source_count": 20,
+        "source_count": 0,
         "scope": "numeric content, identifiers, critical operators and minimum subscript/superscript/fraction/root structure per original expression; not full AST equivalence"
       },
       "citation_targets": {
@@ -86,15 +86,15 @@
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "meta[name=\"citation_author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.1175_waf-d-24-0019.1/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
     ],
     "formula_audit": {
-      "selected": 20,
+      "selected": 0,
       "tex_checked": 0,
-      "mathml_checked": 20,
+      "mathml_checked": 0,
       "empty_excluded": 0
     }
   },
@@ -553,6 +553,11 @@
           ]
         }
       ]
+    },
+    {
+      "sha256": "650ebf5056e1027547134b9ccd5a80f028b2ab361b278cbb4556bbf08bc9e480",
+      "tables": [],
+      "mathml": []
     }
   ]
 }

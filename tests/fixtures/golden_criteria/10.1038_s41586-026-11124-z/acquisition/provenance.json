@@ -366,6 +366,22 @@
       "size": 21982198,
       "sha256": "70e881a581dc9522f0122498844ead73ccf81148d71166013b2b47e80f481fdc",
       "transport": "existing fetch_pdf_with_browser; exact official PDF bytes, HTTP envelope not exposed"
+    },
+    {
+      "doi": "10.1038/s41586-026-11124-z",
+      "provider": "springer",
+      "final_url": "https://www.nature.com/articles/s41586-026-11124-z",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:03:33.525189+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 585248,
+      "sha256": "d5eae7419313c216c9a2aad6b90f2c8e6a1fb7f4a1c86df9aacee950e5f85c3b",
+      "route": "direct_html",
+      "source_url": "https://www.nature.com/articles/s41586-026-11124-z"
     }
   ],
   "removed_records": [

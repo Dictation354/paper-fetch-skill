@@ -22,8 +22,8 @@
     "sample_id": "10.1175_mwr-d-24-0060.1",
     "provider": "ams",
     "doi": "10.1175/mwr-d-24-0060.1",
-    "original": "tests/fixtures/golden_criteria/10.1175_mwr-d-24-0060.1/original.html",
-    "sha256": "b18390c7623c0b5536f2fda18bd81d4060d294e1e9659e38709527d684a8a616",
+    "original": "tests/fixtures/golden_criteria/10.1175_mwr-d-24-0060.1/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "6336b29e43ca4f3fb304a6441447d184c8d00b957e9d2232026e17144d28b454",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -82,12 +82,11 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "meta[name=\"citation_author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.1175_mwr-d-24-0060.1/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
@@ -104,6 +103,11 @@
       "source": "/home/dictation/paper-fetch-skill/tests/fixtures/golden_criteria/10.1175_mwr-d-24-0060.1/original.html",
       "sha256": "b18390c7623c0b5536f2fda18bd81d4060d294e1e9659e38709527d684a8a616",
       "method": "Source DOM/XML nodes only; no production extraction or rendering output. Object indexes follow source selection, grid cells refer to source row/cell indexes.",
+      "tables": [],
+      "mathml": []
+    },
+    {
+      "sha256": "6336b29e43ca4f3fb304a6441447d184c8d00b957e9d2232026e17144d28b454",
       "tables": [],
       "mathml": []
     }

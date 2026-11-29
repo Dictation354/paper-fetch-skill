@@ -36,6 +36,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.3390/w15040758",
+      "provider": "mdpi",
+      "final_url": "https://www.mdpi.com/2073-4441/15/4/758",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:00:11.660763+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 607027,
+      "sha256": "4146303fb09f46bc84515e7cc670c4e6e2c53234a71adf79948bbc289d7c0af7",
+      "route": "browser_html",
+      "source_url": "https://www.mdpi.com/2073-4441/15/4/758"
     }
   ]
 }

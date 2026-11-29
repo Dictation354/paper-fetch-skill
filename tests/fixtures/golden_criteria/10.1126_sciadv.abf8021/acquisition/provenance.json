@@ -675,6 +675,22 @@
       "capture_kind": "http_response_entity",
       "transport": "Camoufox Response.body()",
       "captured_at_utc": "2026-09-16T06:57:56.134246+00:00"
+    },
+    {
+      "doi": "10.1126/sciadv.abf8021",
+      "provider": "science",
+      "final_url": "https://www.science.org/doi/10.1126/sciadv.abf8021",
+      "status_code": null,
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:49:47.555120+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 510052,
+      "sha256": "48def18bb2875fbcab94d6f6e4de94ed2b51805d65d0b25523ca788ae48ddf83",
+      "route": "browser_html",
+      "source_url": "https://www.science.org/doi/10.1126/sciadv.abf8021"
     }
   ],
   "scope": "Mixed capture kinds: raw HTTP responses, browser DOM observations and normal CLI result. Each record declares its evidence boundary; missing HTTP metadata is not reconstructed."

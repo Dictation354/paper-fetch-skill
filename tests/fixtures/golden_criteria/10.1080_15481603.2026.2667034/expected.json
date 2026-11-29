@@ -22,8 +22,8 @@
     "sample_id": "10.1080_15481603.2026.2667034",
     "provider": "tandf",
     "doi": "10.1080/15481603.2026.2667034",
-    "original": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/original.html",
-    "sha256": "94d3d5902be4edc8071d9bf9755a77fb86a04bef5251cc36c4ca78d6b9855a10",
+    "original": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "e3e642e3a0475d68ac3583900b0e66506ce83a88c8cfbf9b5719b6da5d9b7314",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -49,7 +49,7 @@
       },
       "tables": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_source_table_cells",
-        "source_count": 66,
+        "source_count": 136,
         "scope": "Source data rows and column assignments checked within owned output table groups without reuse; scripts and fractions retained. Captured float/callout and gallery placement contracts applied; one-column boxes and semantic lists retain text checks."
       },
       "notes_and_statements": {
@@ -82,92 +82,27 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence."
     ],
     "author_source": "meta[name=\"dc.Creator\"]",
     "provenance": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/provenance.json",
     "captured_image_files": [
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/65c061ea8def-9d528df0f41d-browser-export.bin",
-        "sha256": "9d528df0f41d3361c637f49be2c9d48cd7289fa604b674e781e46f8b7db6eb92",
-        "bytes": 2141480
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/16b9cd760aa7-b66b672c2566-browser-export.bin",
-        "sha256": "b66b672c2566f75ca8b03a7eeea8f9c48ccbd6a65df9305553918a4f4c4c3a62",
-        "bytes": 1224474
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/ad04e9d49a98-3af9cc7690a3-browser-export.bin",
-        "sha256": "3af9cc7690a32b1910ee0321aa1f26025e3881ef3958043468a9bc549e7043e0",
-        "bytes": 1463058
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/ec0aaa00e9f5-2bc51a2dd089-browser-export.bin",
-        "sha256": "2bc51a2dd0894f75d5faa3d81d5f2c085e843e3a3cc4d4dbe494dcb458909d1c",
-        "bytes": 540718
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/b5bde1b253b9-7a528463c745-browser-export.bin",
-        "sha256": "7a528463c7450290372827d45e6181d96b94cec0ebd3426da348908ed38bbff7",
-        "bytes": 868907
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/93f2b139f886-a68e51761ea3-browser-export.bin",
-        "sha256": "a68e51761ea3321bf38b25519b1e6ab58a52eabd5bd46424cab74987f22cd728",
-        "bytes": 840731
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/8845de2bb74d-4da33f405f70-browser-export.bin",
-        "sha256": "4da33f405f7028b89478171ff7494bf5362f46ed2bb232bbab60c9fba1d10224",
-        "bytes": 743830
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/6b116ad5aa02-7798714903cc-browser-export.bin",
-        "sha256": "7798714903cc113c28acba845c2512abd6e964242db6b58041e3732347cafcbe",
-        "bytes": 1877742
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/002-http_response_entity.bin",
-        "sha256": "6019b672e4c23ab50b8926aec2ecaef2c2d32556d5ab02eb32599e78ce6f4afd",
-        "bytes": 247894
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/003-http_response_entity.bin",
-        "sha256": "f5a969937e26ce4d511821102a70e85929255017f65056a8ab85e054c338aceb",
-        "bytes": 601561
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/004-http_response_entity.bin",
-        "sha256": "8633e535e233d957b8d83b63a85c4a4eae77a4bf0717efcafe088528697b341f",
-        "bytes": 394525
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/005-http_response_entity.bin",
-        "sha256": "210b88e72c4725af8dc2c012e92460d6d843ae2501e6e1ccef23645cccefdff4",
-        "bytes": 449389
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/006-http_response_entity.bin",
-        "sha256": "4ad504418af0d28df5fcaf21f968d9f96b4471b27d66598328417a3aa640dd50",
-        "bytes": 250936
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/007-http_response_entity.bin",
-        "sha256": "9c5f4875643571369841519ff7c7e8b2ef0de53b19087104190149ae926b9e12",
-        "bytes": 212500
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/008-http_response_entity.bin",
-        "sha256": "10ed6fddf25a406d20b5ce9a38931096d26d616522b8a107c5edea06313d962d",
-        "bytes": 223875
-      },
-      {
-        "path": "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/009-http_response_entity.bin",
-        "sha256": "71aac76868ef8f282edae2baefb3cb3e8e3e7cf6ca5606cbae131964cfdc0c16",
-        "bytes": 371888
-      }
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/65c061ea8def-9d528df0f41d-browser-export.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/16b9cd760aa7-b66b672c2566-browser-export.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/ad04e9d49a98-3af9cc7690a3-browser-export.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/ec0aaa00e9f5-2bc51a2dd089-browser-export.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/b5bde1b253b9-7a528463c745-browser-export.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/93f2b139f886-a68e51761ea3-browser-export.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/8845de2bb74d-4da33f405f70-browser-export.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/browser-retry-2026-09-16/6b116ad5aa02-7798714903cc-browser-export.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/002-http_response_entity.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/003-http_response_entity.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/004-http_response_entity.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/005-http_response_entity.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/006-http_response_entity.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/007-http_response_entity.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/008-http_response_entity.bin",
+      "tests/fixtures/golden_criteria/10.1080_15481603.2026.2667034/acquisition/known-gaps-jpeg-2026-09-16/009-http_response_entity.bin"
     ],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
@@ -322,6 +257,419 @@
         },
         {
           "object_index": 2,
+          "id": null,
+          "node_sha256": "b536ba47c0923272f4abf127163944ba166da52cbd8017590993d746737b401f",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            [
+              1,
+              [
+                2,
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            ]
+          ],
+          "cells": [
+            "(1)",
+            "Nighttime high temperatures significantly increase mortality risk more than daytime temperatures. When temperatures exceed the MMT (22 °C), the mortality risk increases steeply, with the effect being 1.4 times stronger than that of daytime temperatures at the same increase. Significant population heterogeneity was observed, with women experiencing higher mortality (205 deaths per million, 95% CI = 160–250) compared to men (145 deaths per million, 95% CI = 95–195). Heat-related mortality also increases with age, particularly for individuals over 80 years old, where mortality reaches 26,932 deaths per million (95% CI = 17,774–36,090).",
+            "(2)",
+            "Across Europe, the average duration of cumulative heat effects was about three weeks (up to five in Southern and Northern regions), with model performance peaking when the prior accumulated temperature (PAT = 70%) was considered (R ^{2} = 0.679, rRMSE = 11.21%). Incorporating cumulative temperature variables improved predictive accuracy by up to 75% compared with models using only current-week temperatures. Critically, detrending analysis confirmed that these cumulative heat effects remained significant after controlling for multiweek mortality trends and seasonality, indicating that the observed associations are robust and not driven by coincidental temporal patterns. Notably, nighttime accumulated temperatures had a much higher weight in the model than daytime temperatures, and predictions using ERA5-Land temperature data were consistent with those from MODIS satellite data (R ^{2} = 0.623). Spatially, the cumulative heat effects persist longer in the economically more developed northern regions and the hotter southern climates, while the relative risk in most northern cities is higher than in southern under identical temperature conditions. Model validation using 90 additional cities (R ^{2} = 0.584) confirmed the robustness and generalizability of these results."
+          ]
+        }
+      ],
+      "mathml": []
+    },
+    {
+      "sha256": "e3e642e3a0475d68ac3583900b0e66506ce83a88c8cfbf9b5719b6da5d9b7314",
+      "tables": [
+        {
+          "object_index": 0,
+          "id": null,
+          "node_sha256": "e2b9baa382d7a7aa947eb244bd1cfa9209df6cc6d6beed001d33c3eb73d550d3",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            [
+              1,
+              [
+                2,
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              2,
+              [
+                4,
+                5,
+                5,
+                5,
+                5,
+                5
+              ]
+            ],
+            [
+              3,
+              [
+                6,
+                7,
+                7,
+                7,
+                7,
+                7
+              ]
+            ],
+            [
+              4,
+              [
+                8,
+                9,
+                9,
+                9,
+                9,
+                9
+              ]
+            ]
+          ],
+          "cells": [
+            "•",
+            "Cumulative-effect models (R ^{2} = 0.679) beat single-week models by 75% R ^{2} boost.",
+            "•",
+            "The model still performs well in independently validated cities (R ^{2} = 0.584).",
+            "•",
+            "Cumulative heat effects impact heat-related mortality for an average of four weeks.",
+            "•",
+            "Previous week's temperatures contribute up to 70% to current heat-related mortality.",
+            "•",
+            "Cumulative heat effects last five weeks in Northern Europe, while under three weeks in Southern."
+          ]
+        },
+        {
+          "object_index": 1,
+          "id": null,
+          "node_sha256": "e003d82b557767108fefd064bc17232f13129f2e022e916b5b322f96950285e3",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              1,
+              [
+                2,
+                3
+              ]
+            ],
+            [
+              2,
+              [
+                4,
+                5
+              ]
+            ],
+            [
+              3,
+              [
+                6,
+                7
+              ]
+            ],
+            [
+              4,
+              [
+                8,
+                9
+              ]
+            ],
+            [
+              5,
+              [
+                10,
+                11
+              ]
+            ],
+            [
+              6,
+              [
+                12,
+                13
+              ]
+            ],
+            [
+              7,
+              [
+                14,
+                15
+              ]
+            ],
+            [
+              8,
+              [
+                16,
+                17
+              ]
+            ],
+            [
+              9,
+              [
+                18,
+                19
+              ]
+            ],
+            [
+              10,
+              [
+                20,
+                21
+              ]
+            ]
+          ],
+          "cells": [
+            "Variable abbreviation",
+            "Description",
+            "D_LST",
+            "Current weekly daytime maximum LST (°C)",
+            "N_LST",
+            "Current weekly nighttime maximum LST (°C)",
+            "D_LST_AT1",
+            "Accumulated daytime maximum LST of the previous 1 week (°C)",
+            "D_LST_AT2",
+            "Accumulated daytime maximum LST of the previous 2 weeks (°C)",
+            "D_LST_AT3",
+            "Accumulated daytime maximum LST of the previous 3 weeks (°C)",
+            "N_LST_AT1",
+            "Accumulated nighttime maximum LST of the previous 1 week (°C)",
+            "N_LST_AT2",
+            "Accumulated nighttime maximum LST of the previous 2 weeks (°C)",
+            "N_LST_AT3",
+            "Accumulated nighttime maximum LST of the previous 3 weeks (°C)",
+            "T_{mean}",
+            "Mean of daytime maximum LST and nighttime maximum LST (°C)",
+            "T_{Dif}",
+            "The difference between daytime maximum LST and nighttime maximum LST (°C)"
+          ]
+        },
+        {
+          "object_index": 2,
+          "id": null,
+          "node_sha256": "29ce4c1459fcc2ca00e4a9a0c26d3e9482a3233af18ce53b630aee34cb39338a",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            [
+              1,
+              [
+                2,
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              2,
+              [
+                4,
+                5,
+                5,
+                5,
+                5,
+                5
+              ]
+            ],
+            [
+              3,
+              [
+                6,
+                7,
+                7,
+                7,
+                7,
+                7
+              ]
+            ]
+          ],
+          "cells": [
+            "1)",
+            "When considering only the current week's temperature, D_LST is input.",
+            "2)",
+            "When considering the cumulative temperature of the current week and the previous week, D_LST and X LITERALASTERISKD_LST_AT1 are input.",
+            "3)",
+            "When considering the cumulative temperature of the current week and the previous two weeks, D_LST, X LITERALASTERISKD_LST_AT1, and X ^{2} LITERALASTERISKD_LST_AT2 are used as inputs.",
+            "4)",
+            "When considering the cumulative temperature of the current week and the previous three weeks, D_LST, X LITERALASTERISKD_LST_AT1, X ^{2} LITERALASTERISKD_LST_AT2, and X ^{3} LITERALASTERISKD_LST_AT3 are used as inputs. Finally, we also included the diurnal temperature range and average temperature as input factors for the machine learning model, resulting in a total of 10 temperature input variables."
+          ]
+        },
+        {
+          "object_index": 3,
+          "id": null,
+          "node_sha256": "f22a0209ccd88754da33075fa97972600949fed449940962609ef3b956ab979d",
+          "grid": [
+            [
+              0,
+              [
+                0,
+                1,
+                1,
+                1,
+                2,
+                2,
+                2,
+                2
+              ]
+            ],
+            [
+              1,
+              [
+                0,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            ],
+            [
+              2,
+              [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17
+              ]
+            ],
+            [
+              3,
+              [
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25
+              ]
+            ],
+            [
+              4,
+              [
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33
+              ]
+            ],
+            [
+              5,
+              [
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41
+              ]
+            ]
+          ],
+          "cells": [
+            "Metric",
+            "Sexes",
+            "Ages",
+            "Both sexes",
+            "Men",
+            "Women",
+            "0–14",
+            "14–59",
+            "60–79",
+            "80+",
+            "R^{2}",
+            "0.679 ± 0.02",
+            "0.656 ± 0.02",
+            "0.687 ± 0.02",
+            "0.558 ± 0.02",
+            "0.586 ± 0.02",
+            "0.649 ± 0.02",
+            "0.682 ± 0.02",
+            "RMSE",
+            "26.823 ± 1.02",
+            "27.681 ± 0.95",
+            "26.125 ± 0.97",
+            "29.012 ± 1.02",
+            "133.198 ± 3.01",
+            "912.3 ± 8.07",
+            "4340.046 ± 15.02",
+            "rRMSE",
+            "11.212 ± 1.03",
+            "12.711 ± 1.03",
+            "11.040 ± 1.01",
+            "42.632 ± 2.01",
+            "33.102 ± 2.04",
+            "21.817 ± 1.58",
+            "16.211 ± 1.01",
+            "ME",
+            "0.244 ± 0.20",
+            "0.281 ± 0.20",
+            "0.213 ± 0.20",
+            "3.812 ± 0.97",
+            "–2.747 ± 1.02",
+            "10.512 ± 7.04",
+            "31.237 ± 17.39"
+          ]
+        },
+        {
+          "object_index": 4,
           "id": null,
           "node_sha256": "b536ba47c0923272f4abf127163944ba166da52cbd8017590993d746737b401f",
           "grid": [

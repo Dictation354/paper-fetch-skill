@@ -637,6 +637,22 @@
       },
       "official_cli_record": "tests/fixtures/golden_criteria/10.1371_journal.pcbi.1003118/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes."
+    },
+    {
+      "doi": "10.1371/journal.pcbi.1003118",
+      "provider": "plos",
+      "final_url": "https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/xml"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:00:40.961693+00:00",
+      "body_file": "original.xml",
+      "size": 87509,
+      "sha256": "5bc10955e1774bbd49685a3a0bd7ac6d4fce9ff613051ac47b5616af8cd01daf",
+      "route": "xml",
+      "source_url": "https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml"
     }
   ],
   "readable_derivatives": [

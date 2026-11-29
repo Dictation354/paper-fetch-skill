@@ -1,17 +1,28 @@
 from __future__ import annotations
 
 import unittest
+from urllib.parse import urljoin
+
+import pytest
 
 from paper_fetch.models import article_from_markdown
 from paper_fetch.models.markdown import iter_markdown_images
 from paper_fetch.providers import _mdpi_assets, _mdpi_markdown
 from paper_fetch.providers.mdpi import MdpiClient
 from paper_fetch.tracing import trace_event
+from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
 from tests.support._atypon_browser_workflow_provider_support import (
     AtyponBrowserWorkflowProviderTestCase,
     _typed_raw_payload,
 )
+from tests.support.canonical_content import (
+    mdpi_external_table_sources,
+    source_caption_runs,
+    source_soup,
+)
+from tests.support.object_content import rendered_tables
+from tests.support.scientific_content import scientific_text_key
 from tests.support.test_evidence import evidence_cache as cache
 
 MDPI_STRUCTURE_DOI = "10.3390/membranes15030093"
@@ -88,6 +99,79 @@ def _extract_fixture_markdown(doi: str) -> tuple[str, dict[str, object]]:
         _fixture_source_url(doi),
         metadata=_fixture_metadata(doi),
     )
+
+
+@pytest.mark.parametrize(
+    "doi, figures, tables",
+    [
+        (MDPI_PDF_FALLBACK_DOI, 33, 12),
+        (MDPI_STRUCTURE_DOI, 13, 4),
+        (MDPI_TABLE_DOI, 5, 3),
+        (MDPI_FORMULA_DOI, 5, 10),
+        (MDPI_FIGURE_DOI, 11, 0),
+        (MDPI_EXTRA_STRUCTURE_DOIS[0], 6, 0),
+        (MDPI_REFERENCES_DOI, 15, 1),
+        (MDPI_EXTRA_STRUCTURE_DOIS[1], 5, 0),
+        (MDPI_SUPPLEMENTARY_DOI, 9, 8),
+    ],
+)
+def test_mdpi_new_template_replays_inline_images_and_relocated_tables(
+    doi, figures, tables
+):
+    fixture = golden_corpus_fixture_for_doi(doi)
+    soup = source_soup(fixture)
+    markdown, _ = _mdpi_markdown.extract_markdown(
+        fixture.raw_path.read_text(), fixture.source_url, metadata={"doi": doi}
+    )
+    images = {
+        image.find_parent(class_="html-fig-wrap")["id"]: image
+        for image in soup.select(
+            "#article-contents .html-fig-wrap button.html-media-button img"
+        )
+    }
+    assert len(images) == figures
+    rendered_images = [image.url for image in iter_markdown_images(markdown)]
+    rendered_text = scientific_text_key(markdown)
+    for image in images.values():
+        assert urljoin(fixture.source_url, image["data-original"]) in rendered_images
+        caption = image.find_parent(class_="html-fig-wrap").select_one(
+            ".html-fig_description"
+        )
+        assert all(
+            scientific_text_key(run) in rendered_text
+            for run in source_caption_runs(caption)
+        )
+
+    popups = mdpi_external_table_sources(soup)
+    assert len(popups) == tables
+    article = soup.select_one("#article-contents")
+    groups = rendered_tables(markdown)
+    for popup in popups:
+        caption = popup.select_one(".html-caption")
+        label = caption.find("b").get_text(strip=True).rstrip(".")
+        start = markdown.index(f"**{label}.**")
+        owner = popup["id"].removeprefix("table_body_display_")
+        if article.select_one(f'.html-p a[href="#{owner}"]'):
+            callout = urljoin(fixture.source_url, f"#{owner}")
+            assert f"]({callout})" in markdown[:start]
+        group = next(group for group in groups if group.start > start)
+        following = next((g.start for g in groups if g.start > group.start), None)
+        assert all(
+            scientific_text_key(run)
+            in scientific_text_key(markdown[start : group.start])
+            for run in source_caption_runs(caption)
+        )
+        assert all(
+            scientific_text_key(run)
+            in scientific_text_key(markdown[group.end : following])
+            for note in popup.select(".html-table_foot")
+            for run in source_caption_runs(note)
+        )
+        table_images = iter_markdown_images(markdown[group.start : group.end])
+        rendered_table_urls = {image.url for image in table_images}
+        for image in popup.select("table img"):
+            source = image.get("data-original") or image["src"]
+            assert urljoin(fixture.source_url, source) in rendered_table_urls
 
 
 class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):

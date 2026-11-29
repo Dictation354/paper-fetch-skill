@@ -300,6 +300,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.3390/math11030657",
+      "provider": "mdpi",
+      "final_url": "https://www.mdpi.com/2227-7390/11/3/657",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:55:31.661418+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 894524,
+      "sha256": "54421cd6cc026add14fbc5f5ee54b1c3a8a3e163730d21e2d7c9b4831ba3664d",
+      "route": "browser_html",
+      "source_url": "https://www.mdpi.com/2227-7390/11/3/657"
     }
   ]
 }

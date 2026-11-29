@@ -1217,6 +1217,22 @@
       },
       "official_cli_record": "tests/fixtures/golden_criteria/10.1111_gcb.16758/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes."
+    },
+    {
+      "doi": "10.1111/gcb.16758",
+      "provider": "wiley",
+      "final_url": "https://onlinelibrary.wiley.com/doi/10.1111/gcb.16758",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:03:19.784887+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 1303102,
+      "sha256": "0e6eb333ac9d2f9c396485aa0d39a0e85a9e829f85ae7e5a467fb0bd0568c3ec",
+      "route": "browser_html",
+      "source_url": "https://onlinelibrary.wiley.com/doi/10.1111/gcb.16758"
     }
   ],
   "readable_derivatives": [

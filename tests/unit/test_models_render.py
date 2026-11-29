@@ -33,6 +33,61 @@ from tests.support._paper_fetch_support import sample_article
 
 
 class ModelsRenderTests(unittest.TestCase):
+    def test_reference_doi_in_full_and_budgeted_rendering(self):
+        article = sample_article()
+        article.references = [
+            Reference("1. Missing identifier.", doi="10.1234/missing"),
+            Reference(r"2. DOI: 10.1234%2FUPPER\_case.", doi="10.1234/upper_case"),
+        ]
+        for budget in ("full_text", 4000):
+            with self.subTest(budget=budget):
+                rendered = article.to_ai_markdown(include_refs="all", max_tokens=budget)
+                self.assertIn(
+                    "1. Missing identifier. https://doi.org/10.1234/missing", rendered
+                )
+                self.assertEqual(rendered.count("10.1234"), 2)
+
+    def test_partial_reference_reserves_space_for_the_whole_doi(self):
+        from paper_fetch.models.render import append_reference_block_with_budget
+        from paper_fetch.models.schema import RenderContext
+
+        lines = []
+        append_reference_block_with_budget(
+            lines,
+            references=[
+                Reference("1. " + "A long citation " * 50, doi="10.1234/full_doi")
+            ],
+            total_references=1,
+            context=RenderContext(remaining_budget=48, warnings=[]),
+        )
+        self.assertIn("... https://doi.org/10.1234/full_doi", "\n".join(lines))
+
+    def test_supplement_in_heading_and_download_share_one_file(self):
+        article = sample_article()
+        article.metadata.landing_page_url = "https://publisher.test/paper"
+        url = "https://publisher.test/supp/file.xlsx"
+        article.sections.append(
+            Section(
+                heading=f"[Dataset A]({url})",
+                level=2,
+                kind="supplementary",
+                text="Source description.",
+            )
+        )
+        article.assets = [
+            Asset(kind="supplementary", heading="Download", original_url=url),
+            Asset(
+                kind="supplementary",
+                heading="Download",
+                path="assets/data.xlsx",
+                source_href="/supp/file.xlsx",
+            ),
+        ]
+        rendered = article.to_ai_markdown(asset_profile="all")
+        self.assertIn("[Dataset A](assets/data.xlsx)\n\nSource description.", rendered)
+        self.assertEqual(rendered.count("assets/data.xlsx"), 1)
+        self.assertNotIn(url, rendered)
+
     def test_short_image_alt_omits_caption_text_and_unbalanced_brackets(self) -> None:
 
         caption = (

@@ -467,6 +467,22 @@
       },
       "official_cli_record": "tests/fixtures/golden_criteria/10.1073_pnas.2607267123/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes."
+    },
+    {
+      "doi": "10.1073/pnas.2607267123",
+      "provider": "pnas",
+      "final_url": "https://www.pnas.org/doi/full/10.1073/pnas.2607267123",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T07:04:12.901186+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 243456,
+      "sha256": "e47a6555df783b295c9ed763cf7a2a37882ebb7d581e9113a1d8ac1d21d4dd60",
+      "route": "browser_html",
+      "source_url": "https://www.pnas.org/doi/full/10.1073/pnas.2607267123"
     }
   ],
   "readable_derivatives": [

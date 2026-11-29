@@ -57,6 +57,7 @@ from ._html_section_markdown import (
 )
 from ._html_section_markdown import (
     render_clean_text_from_html,
+    render_heading_text_from_html,
 )
 from ._springer_authors import normalize_display_authors
 from .html_springer_nature import (
@@ -102,6 +103,20 @@ def early_access_without_body(html_text: str) -> bool:
         "rights and permissions",
         "about this article",
     }
+    canonical = soup.select_one('link[rel="canonical"][href]')
+    if canonical and urllib.parse.urlsplit(canonical["href"]).hostname in {
+        "nature.com",
+        "www.nature.com",
+    }:
+        auxiliary.update(
+            {
+                "acknowledgements",
+                "funding",
+                "ethics declarations",
+                "additional information",
+                "source data",
+            }
+        )
     return not any(
         normalize_text(section.get("data-title")).casefold() not in auxiliary
         and section.get("data-title")
@@ -600,6 +615,15 @@ def _springer_section_hints(root: Tag, *, title: str | None) -> list[dict[str, A
             node, allow_soft_hints=True
         ),
     )
+    attachment_headings = {
+        (
+            normalize_text(node.get_text(" ", strip=True)),
+            node_source_selector(node.parent),
+        ): render_heading_text_from_html(node)
+        for node in root.select(
+            'section[data-title="Supplementary information" i] h3.c-article-supplementary__title:has(a[href])'
+        )
+    }
     methods_ethics = set()
     for heading in root.find_all(re.compile(r"^h[3-6]$")):
         label = normalize_text(heading.get_text(" ", strip=True))
@@ -616,9 +640,13 @@ def _springer_section_hints(root: Tag, *, title: str | None) -> list[dict[str, A
         ):
             methods_ethics.add((label, node_source_selector(heading.parent)))
     for hint in hints:
+        owner = (hint["heading"], hint["source_selector"])
+        if owner in attachment_headings:
+            hint["heading"] = attachment_headings[owner]
+            hint["kind"] = "supplementary"
         if str(hint["heading"]).casefold().startswith("extended data"):
             hint["kind"] = "supplementary"
-        if (hint["heading"], hint["source_selector"]) in methods_ethics:
+        if owner in methods_ethics:
             hint["kind"] = "body"
     return hints
 

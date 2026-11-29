@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import re
 import urllib.parse
 from collections.abc import Mapping
@@ -338,13 +339,60 @@ def _mdpi_retained_link_targets(soup: Tag) -> dict[str, str]:
     for wrapper in soup.select(".html-table-wrap[id]"):
         target = str(wrapper["id"])
         targets[target] = target
-        for link in wrapper.select('a[href^="#"]'):
-            popup_id = str(link["href"])[1:]
+        for link in wrapper.select('[href^="#"]'):
+            popup_id = _href_fragment(link["href"])
             popup = soup.find(id=popup_id)
             if isinstance(popup, Tag) and "html-table_show" in popup.get("class", []):
                 # Link to the visible owner, not a hidden lightbox body.
                 targets[popup_id] = target
     return targets
+
+
+def _restore_mdpi_lazy_math(soup: BeautifulSoup, container: Tag) -> None:
+    if container.find("mjx-lazy") is None:
+        return
+    payload = soup.select_one("script#__NUXT_DATA__")
+    canonical = soup.select_one("link[rel=canonical][href]")
+    if payload is None or canonical is None:
+        return
+    article_key = (
+        urllib.parse.urlsplit(canonical["href"]).path.strip("/").replace("/", "-")
+    )
+    try:
+        state = json.loads(payload.string or "")
+        nuxt = state[state[0][1]]
+        data = state[nuxt["data"]]
+        records = state[data[1]]
+        article_record = state[records[article_key]]
+        contents = state[article_record["contents"]]
+    except (ValueError, IndexError, KeyError, TypeError):
+        return
+    if not isinstance(contents, str):
+        return
+    original = BeautifulSoup(contents, choose_parser())
+    owners = {node["id"]: node for node in original.select("[id]") if node["id"]}
+    # MathJax replaces a math element in-place. Match its host within the
+    # nearest identified formula, paragraph, section or table cell.
+    for wrapper in container.select("mjx-container:has(> mjx-lazy)"):
+        host = wrapper.parent
+        path = []
+        while isinstance(host, Tag) and host.get("id") not in owners:
+            path.append((host.name, len(host.find_previous_siblings(host.name))))
+            host = host.parent
+        if not isinstance(host, Tag):
+            continue
+        peer = owners[host["id"]]
+        for tag, index in reversed(path):
+            siblings = peer.find_all(tag, recursive=False)
+            if index >= len(siblings):
+                break
+            peer = siblings[index]
+        else:
+            originals = peer.find_all("math", recursive=False)
+            slots = wrapper.parent.find_all(["mjx-container", "math"], recursive=False)
+            if len(originals) == len(slots):
+                index = next(i for i, slot in enumerate(slots) if slot is wrapper)
+                wrapper.replace_with(copy.deepcopy(originals[index]))
 
 
 def _article_container_html(
@@ -366,6 +414,7 @@ def _article_container_html(
             "Could not identify the main MDPI article container.",
         )
 
+    _restore_mdpi_lazy_math(soup, source_container)
     article_soup, article = _new_article_soup()
     if title:
         title_node = article_soup.new_tag("h1")
@@ -434,6 +483,7 @@ def _article_container_html(
             continue
         _normalize_mdpi_dom(copied)
         _append_fragment(article, str(copied))
+    _append_mdpi_external_tables(soup, source_container, article)
     if len(article.find_all(True)) <= 1:
         raise HtmlExtractionFailure(
             "article_container_not_found",
@@ -443,6 +493,22 @@ def _article_container_html(
     article_text_length = len(" ".join(article.stripped_strings))
     abstract_text = _extract_abstract_text(article)
     return str(article), title, abstract_text, article_text_length
+
+
+def _append_mdpi_external_tables(
+    soup: BeautifulSoup, source_container: Tag, article: Tag
+) -> None:
+    external_tables = {
+        str(popup["id"]): popup
+        for popup in soup.select(".html-table_show[id]")
+        if all(parent is not source_container for parent in popup.parents)
+    }
+    for wrapper in article.select(".html-table-wrap[id]"):
+        target = f"table_body_display_{wrapper['id']}"
+        popup = external_tables.get(target)
+        if popup is not None and _popup_for_wrapper(wrapper, {target: popup}) is popup:
+            article.append(copy.deepcopy(popup))
+            del external_tables[target]
 
 
 def _extract_abstract_text(container: Tag) -> str | None:
@@ -518,6 +584,10 @@ def _normalize_mdpi_dom(container: Tag) -> None:
 
     for node in list(container.select("#html-keywords")):
         node.decompose()
+
+    for button in container.select(".html-fig-wrap button.html-media-button"):
+        for image in button.find_all("img"):
+            button.insert_before(image.extract())
 
     for node in list(
         container.find_all(

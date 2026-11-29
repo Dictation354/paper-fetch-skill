@@ -220,150 +220,150 @@ The Supplementary Material for this article can be found online at: [https://www
 
 ## References (74 total, showing 74)
 
-1. Allan R. P. Hawkins E. Bellouin N. Collins B. (2021). IPCC, 2021: Summary for Policymakers. Global Warming of 1.5 °C. An IPCC Special Report on the Impacts of Global Warming of 1.5 °C above Pre-Industrial Levels and Related Global Greenhouse Gas Emission Pathways, in the Context of Strengthening the Global Res. IPCC: Geneva, Switzerland, 2018.
+1. Allan R. P., Hawkins E., Bellouin N., Collins B. (2021). IPCC, 2021: Summary for Policymakers. Global Warming of 1.5 °C. An IPCC Special Report on the Impacts of Global Warming of 1.5 °C above Pre-Industrial Levels and Related Global Greenhouse Gas Emission Pathways, in the Context of Strengthening the Global Res. IPCC: Geneva, Switzerland, 2018.
 
-2. Alma L. Kram K. E. Holtgrieve G. W. Barbarino A. Fiamengo C. J. Padilla-Gamiño J. L. (2020). Ocean acidification and warming effects on the physiology, skeletal properties, and microbiome of the purple-hinge rock scallop. Comp. Biochem. Physiol. Part A Mol. Integr. Physiol. 240, 110579. doi: 10.1016/j.cbpa.2019.110579
+2. Alma L., Kram K. E., Holtgrieve G. W., Barbarino A., Fiamengo C. J., Padilla-Gamiño J. L. (2020). Ocean acidification and warming effects on the physiology, skeletal properties, and microbiome of the purple-hinge rock scallop. Comp. Biochem. Physiol. Part A Mol. Integr. Physiol. 240, 110579. doi: 10.1016/j.cbpa.2019.110579
 
-3. Alves R. M. S. Van Colen C. Vincx M. Vanaverbeke J. De Smet B. Guarini J.-M. et al. . (2017). A case study on the growth of lanice conchilega (Pallas 1766) aggregations and their ecosystem engineering impact on sedimentary processes. J. Exp. Mar. Bio. Ecol. 489, 15–23. doi: 10.1016/j.jembe.2017.01.005
+3. Alves R. M. S., Van Colen C., Vincx M., Vanaverbeke J., De Smet B., Guarini J.-M., et al. (2017). A case study on the growth of lanice conchilega (Pallas 1766) aggregations and their ecosystem engineering impact on sedimentary processes. J. Exp. Mar. Bio. Ecol. 489, 15–23. doi: 10.1016/j.jembe.2017.01.005
 
 4. Barton K. (2010). MuMIn: multi-model inference. 2020. R package version 1.1.
 
-5. Bates D. Mächler M. Bolker B. M. Walker S. C. (2014). Fitting linear mixed-effects models using lme4. J. Stat. Software 67. doi: 10.18637/jss.v067.i01
+5. Bates D., Mächler M., Bolker B. M., Walker S. C. (2014). Fitting linear mixed-effects models using lme4. J. Stat. Software 67. doi: 10.18637/jss.v067.i01
 
-6. Bernard G. Grémare A. Maire O. Lecroart P. Meysman F. J. R. Ciutat A. et al. . (2012). Experimental assessment of particle mixing fingerprints in the deposit-feeding bivalve abra alba (wood). J. Mar. Res. 70, 689–718. doi: 10.1357/002224012806290705
+6. Bernard G., Grémare A., Maire O., Lecroart P., Meysman F. J. R., Ciutat A., et al. (2012). Experimental assessment of particle mixing fingerprints in the deposit-feeding bivalve abra alba (wood). J. Mar. Res. 70, 689–718. doi: 10.1357/002224012806290705
 
-7. Bindoff N. L. Cheung W. W. L. Kairo J. G. Arístegui J. Guinder V. A. Hallberg R. et al. . (2019). Changing ocean, marine ecosystems, and dependent communities. Eds. Pörtner H.-O. Roberts D. Masson-Delmotte V. Zhai P. Tignor M. Poloczanska E. (Switzerland: Intergovernmental Panel on Climate Change).
+7. Bindoff N. L., Cheung W. W. L., Kairo J. G., Arístegui J., Guinder V. A., Hallberg R., et al. (2019). Changing ocean, marine ecosystems, and dependent communities. Eds. Pörtner H.-O., Roberts D., Masson-Delmotte V., Zhai P., Tignor M., Poloczanska E. (Switzerland: Intergovernmental Panel on Climate Change).
 
-8. Braeckman U. Foshtomi M. Y. Van Gansbeke D. Meysman F. Soetaert K. Vincx M. et al. . (2014). Variable importance of macrofaunal functional biodiversity for biogeochemical cycling in temperate coastal sediments. Ecosystems 17, 720–737. doi: 10.1007/S10021-014-9755-7
+8. Braeckman U., Foshtomi M. Y., Van Gansbeke D., Meysman F., Soetaert K., Vincx M., et al. (2014). Variable importance of macrofaunal functional biodiversity for biogeochemical cycling in temperate coastal sediments. Ecosystems 17, 720–737. doi: 10.1007/S10021-014-9755-7
 
-9. Braeckman U. Provoost P. Gribsholt B. Van Gansbeke D. Middelburg J. J. Soetaert K. et al. . (2010). Role of macrofauna functional traits and density in biogeochemical fluxes and bioturbation. Mar. Ecol. Prog. Ser. 399, 173–186. doi: 10.3354/meps08336
+9. Braeckman U., Provoost P., Gribsholt B., Van Gansbeke D., Middelburg J. J., Soetaert K., et al. (2010). Role of macrofauna functional traits and density in biogeochemical fluxes and bioturbation. Mar. Ecol. Prog. Ser. 399, 173–186. doi: 10.3354/meps08336
 
 10. Brewer P. G. (2009). A changing ocean seen with clarity. Proc. Natl. Acad. Sci. U. S. A. 106, 12213–12214. doi: 10.1073/pnas.0906815106
 
-11. Briffa M. de la Haye K. Munday P. L. (2012). High CO 2 and marine animal behaviour: Potential mechanisms and ecological consequences. Mar. pollut. Bull. 64, 1519–1528. doi: 10.1016/j.marpolbul.2012.05.032
+11. Briffa M., de la Haye K., Munday P. L. (2012). High CO 2 and marine animal behaviour: Potential mechanisms and ecological consequences. Mar. pollut. Bull. 64, 1519–1528. doi: 10.1016/j.marpolbul.2012.05.032
 
 12. Byrne M. (2011). Impact of ocean warming and acidification on marine invertebrate life histroy stages: vulnerabilities and potential for persistence in a changing ocean. Oceanogr. Mar. Biol. Annu. Rev. 49, 1–42.
 
-13. Cai W.-J. Huang W.-J. Luther G. W. Pierrot D. Li M. Testa J. et al. . (2017). Redox reactions and weak buffering capacity lead to acidification in the Chesapeake bay. Nat. Commun. 8, 1–12. doi: 10.1038/s41467-017-00417-7
+13. Cai W.-J., Huang W.-J., Luther G. W., Pierrot D., Li M., Testa J., et al. (2017). Redox reactions and weak buffering capacity lead to acidification in the Chesapeake bay. Nat. Commun. 8, 1–12. doi: 10.1038/s41467-017-00417-7
 
-14. Caldeira K. Wickett M. E. M. E. (2003). Anthropogenic carbon and ocean pH. Nature 425, 365. doi: 10.1038/425365a
+14. Caldeira K., Wickett M. E. M. E. (2003). Anthropogenic carbon and ocean pH. Nature 425, 365. doi: 10.1038/425365a
 
-15. Carstensen J. Duarte C. M. (2019). Drivers of pH variability in coastal ecosystems. Environ. Sci. Technol. 53, 4020–4029. doi: 10.1021/ACS.EST.8B03655
+15. Carstensen J., Duarte C. M. (2019). Drivers of pH variability in coastal ecosystems. Environ. Sci. Technol. 53, 4020–4029. doi: 10.1021/ACS.EST.8B03655
 
 16. Clarke A. (1993). Temperature and extinction in the sea: a physiologist’s view. Paleobiology 19, 499–518. doi: 10.1017/S0094837300014111
 
-17. Collins M. Knutti R. Arblaster J. Dufresne J. Fichefet T. Friedlingstein P. et al. . (2013). Long-term climate change: Projections, commitments and irreversibility. clim. chang. 2013 phys. sci. basis work. gr. I contrib. to fifth assess. rep. intergov. panel clim. Chang. 1029–1136.
+17. Collins M., Knutti R., Arblaster J., Dufresne J., Fichefet T., Friedlingstein P., et al. (2013). Long-term climate change: Projections, commitments and irreversibility. clim. chang. 2013 phys. sci. basis work. gr. I contrib. to fifth assess. rep. intergov. panel clim. Chang. 1029–1136.
 
-18. Currie A. R. Tait K. Parry H. de Francisco-Mora B. Hicks N. Osborn A. M. et al. . (2017). Marine microbial gene abundance and community composition in response to ocean acidification and elevated temperature in two contrasting coastal marine sediments. Front. Microbiol. 8, 1599. doi: 10.3389/fmicb.2017.01599
+18. Currie A. R., Tait K., Parry H., de Francisco-Mora B., Hicks N., Osborn A. M., et al. (2017). Marine microbial gene abundance and community composition in response to ocean acidification and elevated temperature in two contrasting coastal marine sediments. Front. Microbiol. 8, 1599. doi: 10.3389/fmicb.2017.01599
 
 19. Day J. H. (1968). A Monograph on the Polychaeta of Southern Africa Part 1, Errantia: Part 2, Sedentaria Published by the Trustees of the British Museum (Natural History), London, 1967 Publication no. 656. Pp. viii+ 878. Price£ 15. J Mar Biol Assoc UK 48 (3), 836–836.
 
-20. De Smet B. D’Hondt A. S. Verhelst P. Fournier J. Godet L. Desroy N. et al. . (2015). Biogenic reefs affect multiple components of intertidal soft-bottom benthic assemblages: The lanice conchilega case study. Estuar. Coast. Shelf Sci. 152, 44–55. doi: 10.1016/j.ecss.2014.11.002
+20. De Smet B., D’Hondt A. S., Verhelst P., Fournier J., Godet L., Desroy N., et al. (2015). Biogenic reefs affect multiple components of intertidal soft-bottom benthic assemblages: The lanice conchilega case study. Estuar. Coast. Shelf Sci. 152, 44–55. doi: 10.1016/j.ecss.2014.11.002
 
-21. Dickson A. G. (2010). The carbon dioxide system in seawater: Equilibrium chemistry and measurements. In Riebesell U. Fabry V. J Hansson L. Eds. Guide to best practices for ocean acidification research and data reporting (Luxembourg: Publications Office of the European Union) 1, 17–40.
+21. Dickson A. G. (2010). The carbon dioxide system in seawater: Equilibrium chemistry and measurements. In Riebesell U., Fabry V. J, Hansson L. Eds. Guide to best practices for ocean acidification research and data reporting (Luxembourg: Publications Office of the European Union) 1, 17–40.
 
-22. Dupont S. Pörtner H. (2013). Marine science: Get ready for ocean acidification. Nature 498, 429. doi: 10.1038/498429a
+22. Dupont S., Pörtner H. (2013). Marine science: Get ready for ocean acidification. Nature 498, 429. doi: 10.1038/498429a
 
-23. Ehrnsten E. Sun X. Humborg C. Norkko A. Savchuk O. P. Slomp C. P. et al. . (2020). Understanding environmental changes in temperate coastal seas: Linking models of benthic fauna to carbon and nutrient fluxes. Front. Mar. Sci. 7. doi: 10.3389/FMARS.2020.00450
+23. Ehrnsten E., Sun X., Humborg C., Norkko A., Savchuk O. P., Slomp C. P., et al. (2020). Understanding environmental changes in temperate coastal seas: Linking models of benthic fauna to carbon and nutrient fluxes. Front. Mar. Sci. 7. doi: 10.3389/FMARS.2020.00450
 
-24. Fabry V. J. Seibel B. A. Feely R. A. Orr J. C. (2008). Impacts of ocean acidification on marine fauna and ecosystem processes. ICES J. Mar. Sci. 65, 414–432. doi: 10.1093/icesjms/fsn048
+24. Fabry V. J., Seibel B. A., Feely R. A., Orr J. C. (2008). Impacts of ocean acidification on marine fauna and ecosystem processes. ICES J. Mar. Sci. 65, 414–432. doi: 10.1093/icesjms/fsn048
 
-25. Figuerola B. Hancock A. M. Bax N. Cummings V. J. Downey R. Griffiths H. J. et al. . (2021). A review and meta-analysis of potential impacts of ocean acidification on marine calcifiers from the southern ocean. Front. Mar. Sci. 8. doi: 10.3389/fmars.2021.584445
+25. Figuerola B., Hancock A. M., Bax N., Cummings V. J., Downey R., Griffiths H. J., et al. (2021). A review and meta-analysis of potential impacts of ocean acidification on marine calcifiers from the southern ocean. Front. Mar. Sci. 8. doi: 10.3389/fmars.2021.584445
 
-26. Forster S. Glud R. N. Gundersen J. K. Huettel M. (1999). *In situ* study of bromide tracer and oxygen flux in coastal sediments. Estuar. Coast. Shelf Sci. 49, 813–827. doi: 10.1006/ecss.1999.0557
+26. Forster S., Glud R. N., Gundersen J. K., Huettel M. (1999). *In situ* study of bromide tracer and oxygen flux in coastal sediments. Estuar. Coast. Shelf Sci. 49, 813–827. doi: 10.1006/ecss.1999.0557
 
-27. Forster S. Graf G. (1995). Impact of irrigation on oxygen flux into the sediment: intermittent pumping by callianassa subterranea and “piston-pumping” by lanice conchilega. Mar. Biol. 123, 335–346. doi: 10.1007/BF00353625
+27. Forster S., Graf G. (1995). Impact of irrigation on oxygen flux into the sediment: intermittent pumping by callianassa subterranea and “piston-pumping” by lanice conchilega. Mar. Biol. 123, 335–346. doi: 10.1007/BF00353625
 
-28. Foshtomi M. Y. Leliaert F. Derycke S. Willems A. Vincx M. Vanaverbeke J. (2018). The effect of bio-irrigation by the polychaete Lanice conchilega on active denitrifiers: distribution, diversity and composition of nosZ gene. PLoS One 13 (2), e0192391.
+28. Foshtomi M. Y., Leliaert F., Derycke S., Willems A., Vincx M., Vanaverbeke J. (2018). The effect of bio-irrigation by the polychaete Lanice conchilega on active denitrifiers: distribution, diversity and composition of nosZ gene. PLoS One 13 (2), e0192391.
 
-29. Godbold J. A. J. A. Solan M. (2013). Long-term effects of warming and ocean acidification are modified by seasonal variation in species responses and environmental conditions. Philos. Trans. R. Soc B 368, 20130186. doi: 10.1098/rstb.2013.0186
+29. Godbold J. A. J. A., Solan M. (2013). Long-term effects of warming and ocean acidification are modified by seasonal variation in species responses and environmental conditions. Philos. Trans. R. Soc B 368, 20130186. doi: 10.1098/rstb.2013.0186
 
-30. Hartman S. E. Humphreys M. P. Kivimäe C. Woodward E. M. S. Kitidis V. McGrath T. et al. . (2019). Seasonality and spatial heterogeneity of the surface ocean carbonate system in the northwest European continental shelf. Prog. Oceanogr. 177, 101909. doi: 10.1016/j.pocean.2018.02.005
+30. Hartman S. E., Humphreys M. P., Kivimäe C., Woodward E. M. S., Kitidis V., McGrath T., et al. (2019). Seasonality and spatial heterogeneity of the surface ocean carbonate system in the northwest European continental shelf. Prog. Oceanogr. 177, 101909. doi: 10.1016/j.pocean.2018.02.005
 
 31. Hartmann-Schröder G. (1996). Annelida, Borstenwürmer, Polychaeta. Jena, Germany: Gustav Fisher Verlag.
 
-32. Hurd C. L. Beardall J. Comeau S. Cornwall C. E. Havenhand J. N. Munday P. L. et al. . (2019). Ocean acidification as a multiple driver: how interactions between changing seawater carbonate parameters affect marine life. Mar. Freshw. Res. 71, 263–274. doi: 10.1071/MF19267
+32. Hurd C. L., Beardall J., Comeau S., Cornwall C. E., Havenhand J. N., Munday P. L., et al. (2019). Ocean acidification as a multiple driver: how interactions between changing seawater carbonate parameters affect marine life. Mar. Freshw. Res. 71, 263–274. doi: 10.1071/MF19267
 
 33. Kristensen E. (1983). Ventilation and oxygen uptake by three species of nereis (Annelida : Polychaeta). 11. effects of temperature and salinity changes. Mar. Ecol. Prog. Ser. 12, 299–306. doi: 10.3354/meps012299
 
-34. Kristensen E. Penha-Lopes G. Delefosse M. Valdemarsen T. Quintana C. O. Banta G. T. (2012). What is bioturbation? the need for a precise definition for fauna in aquatic sciences. Mar. Ecol. Prog. Ser. 446, 285–302. doi: 10.3354/meps09506
+34. Kristensen E., Penha-Lopes G., Delefosse M., Valdemarsen T., Quintana C. O., Banta G. T. (2012). What is bioturbation? the need for a precise definition for fauna in aquatic sciences. Mar. Ecol. Prog. Ser. 446, 285–302. doi: 10.3354/meps09506
 
-35. Kuznetsova A. Brockhoff P. B. Christensen R. H. B. (2017). lmerTest package: Tests in linear mixed effects models. J. Stat. Software 82, 1–26. doi: 10.18637/JSS.V082.I13
+35. Kuznetsova A., Brockhoff P. B., Christensen R. H. B. (2017). lmerTest package: Tests in linear mixed effects models. J. Stat. Software 82, 1–26. doi: 10.18637/JSS.V082.I13
 
-36. Laverock B. Gilbert J. Tait K. Osborn A. M. Widdicombe S. (2011). Bioturbation: impact on the marine nitrogen cycle. Biochem. Soc Trans. 39, 315–320. doi: 10.1042/BST0390315
+36. Laverock B., Gilbert J., Tait K., Osborn A. M., Widdicombe S. (2011). Bioturbation: impact on the marine nitrogen cycle. Biochem. Soc Trans. 39, 315–320. doi: 10.1042/BST0390315
 
-37. Lemasson A. J. Fletcher S. Hall-Spencer J. M. Knights A. M. (2017). Linking the biological impacts of ocean acidification on oysters to changes in ecosystem services: a review. J. Exp. Mar. Bio. Ecol. 492, 49–62. doi: 10.1016/j.jembe.2017.01.019
+37. Lemasson A. J., Fletcher S., Hall-Spencer J. M., Knights A. M. (2017). Linking the biological impacts of ocean acidification on oysters to changes in ecosystem services: a review. J. Exp. Mar. Bio. Ecol. 492, 49–62. doi: 10.1016/j.jembe.2017.01.019
 
-38. Lewinsohn C. Fishelson L. (1967). The second Israel south red Sea expedition 1965, (General report). Isr. J. Zool. 16, 59–68.
+38. Lewinsohn C., Fishelson L. (1967). The second Israel south red Sea expedition 1965, (General report). Isr. J. Zool. 16, 59–68.
 
-39. Mancuso A. Stagioni M. Prada F. Scarponi D. Piccinetti C. Goffredo S. (2019). Environmental influence on calcification of the bivalve chamelea gallina along a latitudinal gradient in the Adriatic Sea. Sci. Rep. 9, 1–11. doi: 10.1038/s41598-019-47538-1
+39. Mancuso A., Stagioni M., Prada F., Scarponi D., Piccinetti C., Goffredo S. (2019). Environmental influence on calcification of the bivalve chamelea gallina along a latitudinal gradient in the Adriatic Sea. Sci. Rep. 9, 1–11. doi: 10.1038/s41598-019-47538-1
 
-40. Matoo O. B. Ivanina A. V. Ullstad C. Beniash E. Sokolova I. M. (2013). Interactive effects of elevated temperature and (CO2) levels on metabolism and oxidative stress in two common marine bivalves (Crassostrea virginica and mercenaria mercenaria). Comp. Biochem. Physiol. Part A Mol. Integr. Physiol. 164, 545–553. doi: 10.1016/j.cbpa.2012.12.025
+40. Matoo O. B., Ivanina A. V., Ullstad C., Beniash E., Sokolova I. M. (2013). Interactive effects of elevated temperature and (CO2) levels on metabolism and oxidative stress in two common marine bivalves (Crassostrea virginica and mercenaria mercenaria). Comp. Biochem. Physiol. Part A Mol. Integr. Physiol. 164, 545–553. doi: 10.1016/j.cbpa.2012.12.025
 
-41. Mermillod-Blondin F. Rosenberg R. François-Carcaillet F. Norling K. Mauclaire L. (2004). Influence of bioturbation by three benthic infaunal species on microbial communities and biogeochemical processes in marine sediment. Aquat. Microb. Ecol. 36, 271–284. doi: 10.3354/ame036271
+41. Mermillod-Blondin F., Rosenberg R., François-Carcaillet F., Norling K., Mauclaire L. (2004). Influence of bioturbation by three benthic infaunal species on microbial communities and biogeochemical processes in marine sediment. Aquat. Microb. Ecol. 36, 271–284. doi: 10.3354/ame036271
 
-42. Meysman F. Middelburg J. Heip C. (2006). Bioturbation: a fresh look at darwin’s last idea. Trends Ecol. Evol. 21, 688–695. doi: 10.1016/j.tree.2006.08.002
+42. Meysman F., Middelburg J., Heip C. (2006). Bioturbation: a fresh look at darwin’s last idea. Trends Ecol. Evol. 21, 688–695. doi: 10.1016/j.tree.2006.08.002
 
-43. Nagelkerken I. Munday P. L. P. L. (2016). Animal behaviour shapes the ecological effects of ocean acidification and warming: moving from individual to community-level responses. Glob. Change Biol. 22, 974–989. doi: 10.1111/gcb.13167
+43. Nagelkerken I., Munday P. L. P. L. (2016). Animal behaviour shapes the ecological effects of ocean acidification and warming: moving from individual to community-level responses. Glob. Change Biol. 22, 974–989. doi: 10.1111/gcb.13167
 
 44. NOAA Daily CO2 (Accessed August 1, 2022).
 
-45. Omar A. M. Thomas H. Olsen A. Becker M. Skjelvan I. Reverdin G. (2019). Trends of ocean acidification and pCO2 in the northern north Sea 2003–2015. J. Geophys. Res. Biogeosci. 124, 3088–3103. doi: 10.1029/2018JG004992
+45. Omar A. M., Thomas H., Olsen A., Becker M., Skjelvan I., Reverdin G. (2019). Trends of ocean acidification and pCO2 in the northern north Sea 2003–2015. J. Geophys. Res. Biogeosci. 124, 3088–3103. doi: 10.1029/2018JG004992
 
-46. Ong E. Z. Briffa M. Moens T. Van Colen C. (2017). Physiological responses to ocean acidification and warming synergistically reduce condition of the common cockle cerastoderma edule. Mar. Environ. Res. 130, 38–47. doi: 10.1016/j.marenvres.2017.07.001
+46. Ong E. Z., Briffa M., Moens T., Van Colen C. (2017). Physiological responses to ocean acidification and warming synergistically reduce condition of the common cockle cerastoderma edule. Mar. Environ. Res. 130, 38–47. doi: 10.1016/j.marenvres.2017.07.001
 
-47. Ouellette D. Desrosiers G. Gagne J. P. Gilbert F. Poggiale J. C. Blier P. U. et al. . (2004). Effects of temperature on *in vitro* sediment reworking processes by a gallery biodiffusor, the polychaete neanthes virens. Mar. Ecol. Prog. Ser. 266, 185–193. doi: 10.3354/meps266185
+47. Ouellette D., Desrosiers G., Gagne J. P., Gilbert F., Poggiale J. C., Blier P. U., et al. (2004). Effects of temperature on *in vitro* sediment reworking processes by a gallery biodiffusor, the polychaete neanthes virens. Mar. Ecol. Prog. Ser. 266, 185–193. doi: 10.3354/meps266185
 
-48. Pierrot D. E. Wallace D. W. R. Lewis E. (2011). MS excel program developed for CO2 system calculations. doi: 10.3334/CDIAC/OTG.CO2SYS\_XLS\_CDIAC105A
+48. Pierrot D. E., Wallace D. W. R., Lewis E. (2011). MS excel program developed for CO2 system calculations. doi: 10.3334/CDIAC/OTG.CO2SYS\_XLS\_CDIAC105A
 
-49. Pörtner H. O. Langenbuch M. Reipschläger A. (2004). Biological impact of elevated ocean CO2 concentrations: Lessons from animal physiology and earth history. J. Oceanogr. 60, 705–718. doi: 10.1007/s10872-004-5763-0
+49. Pörtner H. O., Langenbuch M., Reipschläger A. (2004). Biological impact of elevated ocean CO2 concentrations: Lessons from animal physiology and earth history. J. Oceanogr. 60, 705–718. doi: 10.1007/s10872-004-5763-0
 
-50. Provoost P. Van Heuven S. Soetaert K. Laane R. Middelburg J. J. (2010). Long-term record of pH in the Dutch coastal zone: a major role for eutrophication-induced changes. Biogeosci. Discuss 7, 4127–4152. doi: 10.5194/bgd-7-4127-2010
+50. Provoost P., Van Heuven S., Soetaert K., Laane R., Middelburg J. J. (2010). Long-term record of pH in the Dutch coastal zone: a major role for eutrophication-induced changes. Biogeosci. Discuss 7, 4127–4152. doi: 10.5194/bgd-7-4127-2010
 
-51. Rabaut M. Guilini K. Van Hoey G. Vincx M. Degraer S. (2007). A bio-engineered soft-bottom environment: The impact of lanice conchilega on the benthic species-specific densities and community structure. Estuar. Coast. Shelf Sci. 75, 525–536. doi: 10.1016/j.ecss.2007.05.041
+51. Rabaut M., Guilini K., Van Hoey G., Vincx M., Degraer S. (2007). A bio-engineered soft-bottom environment: The impact of lanice conchilega on the benthic species-specific densities and community structure. Estuar. Coast. Shelf Sci. 75, 525–536. doi: 10.1016/j.ecss.2007.05.041
 
 52. R Core Team (2014). R: A language and environment for statistical computing. Vienna, Austria: R Foundation for Statistical Computing. Available at: http://www.R-project.org/.
 
-53. Reddin C. J. Aberhan M. Raja N. B. Kocsis Á.T. (2022). Global warming generates predictable extinctions of warm-and cold-water marine benthic invertebrates *via* thermal habitat loss. Glob. Change Biol. 28, 5793–5807. doi: 10.1111/gcb.16333
+53. Reddin C. J., Aberhan M., Raja N. B., Kocsis Á.T. (2022). Global warming generates predictable extinctions of warm-and cold-water marine benthic invertebrates *via* thermal habitat loss. Glob. Change Biol. 28, 5793–5807. doi: 10.1111/gcb.16333
 
-54. Seidel L. Ketzer M. Broman E. Shahabi-Ghahfarokhi S. Rahmati-Abkenar M. Turner S. et al. . (2022). Weakened resilience of benthic microbial communities in the face of climate change. ISME Commun. 2, 1–9. doi: 10.1038/s43705-022-00104-9
+54. Seidel L., Ketzer M., Broman E., Shahabi-Ghahfarokhi S., Rahmati-Abkenar M., Turner S., et al. (2022). Weakened resilience of benthic microbial communities in the face of climate change. ISME Commun. 2, 1–9. doi: 10.1038/s43705-022-00104-9
 
-55. Snelgrove P. V. R. Soetaert K. Solan M. Thrush S. Wei C.-L. Danovaro R. et al. . (2018). Global carbon cycling on a heterogeneous seafloor. Trends Ecol. Evol. 33, 96–105. doi: 10.1016/J.TREE.2017.11.004
+55. Snelgrove P. V. R., Soetaert K., Solan M., Thrush S., Wei C.-L., Danovaro R., et al. (2018). Global carbon cycling on a heterogeneous seafloor. Trends Ecol. Evol. 33, 96–105. doi: 10.1016/J.TREE.2017.11.004
 
-56. Soetaert K. Herman P. M. J. Middelburg J. J. Heip C. Smith C. L. Tett P. et al. . (2001). Numerical modelling of the shelf break ecosystem: reproducing benthic and pelagic measurements. Deep Sea Res. Part II Top. Stud. Oceanogr. 48 (14–15), 3141–3177. doi: 10.1016/S0967-0645(01)00035-2
+56. Soetaert K., Herman P. M. J., Middelburg J. J., Heip C., Smith C. L., Tett P., et al. (2001). Numerical modelling of the shelf break ecosystem: reproducing benthic and pelagic measurements. Deep Sea Res. Part II Top. Stud. Oceanogr. 48 (14–15), 3141–3177. doi: 10.1016/S0967-0645(01)00035-2
 
-57. Soetaert K. Van den Meersche K. (2009). Package limSolve, solving linear inverse models in r. sunsite.icm.edu.pl.
+57. Soetaert K., Van den Meersche K. (2009). Package limSolve, solving linear inverse models in r. sunsite.icm.edu.pl.
 
-58. Sokolova I. M. Frederich M. Bagwe R. Lannig G. Sukhotin A. A. (2012). Energy homeostasis as an integrative tool for assessing limits of environmental stress tolerance in aquatic invertebrates. Mar. Environ. Res. 79, 1–15. doi: 10.1016/j.marenvres.2012.04.003
+58. Sokolova I. M., Frederich M., Bagwe R., Lannig G., Sukhotin A. A. (2012). Energy homeostasis as an integrative tool for assessing limits of environmental stress tolerance in aquatic invertebrates. Mar. Environ. Res. 79, 1–15. doi: 10.1016/j.marenvres.2012.04.003
 
-59. Soetaert K. Van den Meersche K. van Oevelen D. Soetaert M. K. (2017). Package ‘limSolve’.
+59. Soetaert K., Van den Meersche K., van Oevelen D., Soetaert M. K. (2017). Package ‘limSolve’.
 
-60. Steeves L. E. Filgueira R. R. Guyondet T. Chasse J. Comeau L. Chassé J. et al. . (2018). Past, present, and future: performance of two bivalve species under changing environmental conditions. Front. Mar. Sci. 5. doi: 10.3389/FMARS.2018.00184
+60. Steeves L. E., Filgueira R. R., Guyondet T., Chasse J., Comeau L., Chassé J., et al. (2018). Past, present, and future: performance of two bivalve species under changing environmental conditions. Front. Mar. Sci. 5. doi: 10.3389/FMARS.2018.00184
 
-61. Sweetman A. K. Thurber A. R. Smith C. R. Levin L. A. Mora C. Wei C.-L. et al. . (2017). Major impacts of climate change on deep-sea benthic ecosystems. Elem. Sci. Anthr. 5. doi: 10.1525/ELEMENTA.203
+61. Sweetman A. K., Thurber A. R., Smith C. R., Levin L. A., Mora C., Wei C.-L., et al. (2017). Major impacts of climate change on deep-sea benthic ecosystems. Elem. Sci. Anthr. 5. doi: 10.1525/ELEMENTA.203
 
 62. Tebble N. (1976). British Bivalve seashells. a handbook for identification (Edinburgh: British Museum (Natural History), Her Majesty’s Stationary Office).
 
-63. Thomsen J. Haynert K. Wegner K. M. Melzner F. (2015). Impact of seawater carbonate chemistry on the calcification of marine bivalves. Biogeosciences 12, 4209–4220. doi: 10.5194/bg-12-4209-2015
+63. Thomsen J., Haynert K., Wegner K. M., Melzner F. (2015). Impact of seawater carbonate chemistry on the calcification of marine bivalves. Biogeosciences 12, 4209–4220. doi: 10.5194/bg-12-4209-2015
 
-64. Toussaint E. De Borger E. Braeckman U. De Backer A. Soetaert K. Vanaverbeke J. (2021). Faunal and environmental drivers of carbon and nitrogen cycling along a permeability gradient in shallow north Sea sediments. Sci. Total Environ. 767, 144994. doi: 10.1016/j.scitotenv.2021.144994
+64. Toussaint E., De Borger E., Braeckman U., De Backer A., Soetaert K., Vanaverbeke J. (2021). Faunal and environmental drivers of carbon and nitrogen cycling along a permeability gradient in shallow north Sea sediments. Sci. Total Environ. 767, 144994. doi: 10.1016/j.scitotenv.2021.144994
 
-65. Tuomainen U. Candolin U. (2011). Behavioural responses to human-induced environmental change. Biol. Rev. 86, 640–657. doi: 10.1111/j.1469-185X.2010.00164.x
+65. Tuomainen U., Candolin U. (2011). Behavioural responses to human-induced environmental change. Biol. Rev. 86, 640–657. doi: 10.1111/j.1469-185X.2010.00164.x
 
-66. Turner L. M. Ricevuto E. Massa-Gallucci A. Gambi M. C. Calosi P. (2015). Energy metabolism and cellular homeostasis trade-offs provide the basis for a new type of sensitivity to ocean acidification in a marine polychaete at a high-CO2 vent: Adenylate and phosphagen energy pools versus carbonic anhydrase. J. Exp. Biol. 218, 2148–2151. doi: 10.1242/jeb.117705
+66. Turner L. M., Ricevuto E., Massa-Gallucci A., Gambi M. C., Calosi P. (2015). Energy metabolism and cellular homeostasis trade-offs provide the basis for a new type of sensitivity to ocean acidification in a marine polychaete at a high-CO2 vent: Adenylate and phosphagen energy pools versus carbonic anhydrase. J. Exp. Biol. 218, 2148–2151. doi: 10.1242/jeb.117705
 
-67. Van Colen C. Ong E. Z. Briffa M. Wethey D. S. Abatih E. Moens T. et al. . (2020). Clam feeding plasticity reduces herbivore vulnerability to ocean warming and acidification. Nat. Climate Change 10 (2), 162–166. doi: 10.1038/s41558-019-0679-2
+67. Van Colen C., Ong E. Z., Briffa M., Wethey D. S., Abatih E., Moens T., et al. (2020). Clam feeding plasticity reduces herbivore vulnerability to ocean warming and acidification. Nat. Climate Change 10 (2), 162–166. doi: 10.1038/s41558-019-0679-2
 
-68. Van Hoey G. Birchenough S. N. R. Hostens K. (2014). Estimating the biological value of soft-bottom sediments with sediment profile imaging and grab sampling. J. Sea Res. 86, 1–12. doi: 10.1016/J.SEARES.2013.10.010
+68. Van Hoey G., Birchenough S. N. R., Hostens K. (2014). Estimating the biological value of soft-bottom sediments with sediment profile imaging and grab sampling. J. Sea Res. 86, 1–12. doi: 10.1016/J.SEARES.2013.10.010
 
-69. Van Hoey G. Guilini K. Rabaut M. Vincx M. Degraer S. (2008). Ecological implications of the presence of the tube-building polychaete lanice conchilega on soft-bottom benthic ecosystems. Mar. Biol. 154, 1009–1019. doi: 10.1007/s00227-008-0992-1
+69. Van Hoey G., Guilini K., Rabaut M., Vincx M., Degraer S. (2008). Ecological implications of the presence of the tube-building polychaete lanice conchilega on soft-bottom benthic ecosystems. Mar. Biol. 154, 1009–1019. doi: 10.1007/s00227-008-0992-1
 
-70. Vlaminck E. Cepeda E. Moens T. Van Colen C. (2022a). Ocean acidification modifies behaviour of shelf seabed macrofauna: A laboratory study on two ecosystem engineers, abra alba and lanice conchilega. J. Exp. Mar. Bio. Ecol. 558, 151831. doi: 10.1016/j.jembe.2022.151831
+70. Vlaminck E., Cepeda E., Moens T., Van Colen C. (2022a). Ocean acidification modifies behaviour of shelf seabed macrofauna: A laboratory study on two ecosystem engineers, abra alba and lanice conchilega. J. Exp. Mar. Bio. Ecol. 558, 151831. doi: 10.1016/j.jembe.2022.151831
 
-71. Vlaminck E. Moens T. Vanaverbeke J. Van Colen C. (2022b). Physiological response to seawater pH of the bivalve abra alba, a benthic ecosystem engineer, is modulated by low pH. Mar. Environ. Res. 179, 105704. doi: 10.1016/j.marenvres.2022.105704
+71. Vlaminck E., Moens T., Vanaverbeke J., Van Colen C. (2022b). Physiological response to seawater pH of the bivalve abra alba, a benthic ecosystem engineer, is modulated by low pH. Mar. Environ. Res. 179, 105704. doi: 10.1016/j.marenvres.2022.105704
 
-72. Voet H. Van Colen C. Vanaverbeke J. (2022). Climate change effects on the ecophysiology and ecological functioning of an offshore wind farm artificial hard substrate community. Sci. Total Environ. 810, 152194. doi: 10.1016/j.scitotenv.2021.152194
+72. Voet H., Van Colen C., Vanaverbeke J. (2022). Climate change effects on the ecophysiology and ecological functioning of an offshore wind farm artificial hard substrate community. Sci. Total Environ. 810, 152194. doi: 10.1016/j.scitotenv.2021.152194
 
-73. Volkenborn N. Meile C. Polerecky L. Pilditch C. A. Norkko A. Norkko J. et al. . (2012). Intermittent bioirrigation and oxygen dynamics in permeable sediments: An experimental and modeling study of three tellinid bivalves. J. Mar. Res. 70, 794–823. doi: 10.1357/002224012806770955
+73. Volkenborn N., Meile C., Polerecky L., Pilditch C. A., Norkko A., Norkko J., et al. (2012). Intermittent bioirrigation and oxygen dynamics in permeable sediments: An experimental and modeling study of three tellinid bivalves. J. Mar. Res. 70, 794–823. doi: 10.1357/002224012806770955
 
-74. Widdicombe S. Needham H. R. (2007). Impact of CO2-induced seawater acidification on the burrowing activity of nereis virens and sediment nutrient flux. Mar. Ecol. Prog. Ser. 341, 111–122. doi: 10.3354/meps341111
+74. Widdicombe S., Needham H. R. (2007). Impact of CO2-induced seawater acidification on the burrowing activity of nereis virens and sediment nutrient flux. Mar. Ecol. Prog. Ser. 341, 111–122. doi: 10.3354/meps341111

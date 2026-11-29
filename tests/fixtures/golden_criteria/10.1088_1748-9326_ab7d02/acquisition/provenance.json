@@ -796,6 +796,22 @@
       },
       "official_cli_record": "tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes."
+    },
+    {
+      "doi": "10.1088/1748-9326/ab7d02",
+      "provider": "iop",
+      "final_url": "https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02",
+      "status_code": null,
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:49:55.032493+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 326968,
+      "sha256": "e47678491c7ce61053557770284b9b99bbce90e86e45a2f3150598bde9f1cd55",
+      "route": "browser_html",
+      "source_url": "https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02"
     }
   ],
   "removed_records": [

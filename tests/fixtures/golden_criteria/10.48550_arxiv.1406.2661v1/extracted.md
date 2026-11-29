@@ -1,331 +1,331 @@
 ---
-title: "Generative Adversarial Networks"
-authors: "Ian J. Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing Xu, David Warde-Farley, Sherjil Ozair, Aaron Courville, Yoshua Bengio"
+title: "Generative Adversarial Nets"
+authors: "Ian J. Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing Xu, David Warde-Farley"
 journal: "arXiv"
 doi: "10.48550/arxiv.1406.2661v1"
-source: "arxiv_pdf"
+publication_dates: [{"kind": "unspecified", "value": "2014-06-10", "source": "arxiv:watermark"}]
+source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8314
+token_estimate: 8445
 ---
 
-# Generative Adversarial Networks
+# Generative Adversarial Nets
 
-# **Generative Adversarial Nets** 
+## Abstract
 
-**Ian J. Goodfellow, Jean Pouget-Abadie**<sup>_∗_</sup> **, Mehdi Mirza, Bing Xu, David Warde-Farley, Sherjil Ozair**<sup>_†_</sup> **, Aaron Courville, Yoshua Bengio**<sup>_‡_</sup> D´epartement d’informatique et de recherche op´erationnelle Universit´e de Montr´eal Montr´eal, QC H3C 3J7 
+We propose a new framework for estimating generative models via an adversarial process, in which we simultaneously train two models: a generative model $G$ that captures the data distribution, and a discriminative model $D$ that estimates the probability that a sample came from the training data rather than $G$. The training procedure for $G$ is to maximize the probability of $D$ making a mistake. This framework corresponds to a minimax two-player game. In the space of arbitrary functions $G$ and $D$, a unique solution exists, with $G$ recovering the training data distribution and $D$ equal to $\frac{1}{2}$ everywhere. In the case where $G$ and $D$ are defined by multilayer perceptrons, the entire system can be trained with backpropagation. There is no need for any Markov chains or unrolled approximate inference networks during either training or generation of samples. Experiments demonstrate the potential of the framework through qualitative and quantitative evaluation of the generated samples.
 
-## **Abstract** 
+## 1 Introduction
 
-We propose a new framework for estimating generative models via an adversarial process, in which we simultaneously train two models: a generative model _G_ that captures the data distribution, and a discriminative model _D_ that estimates the probability that a sample came from the training data rather than _G_ . The training procedure for _G_ is to maximize the probability of _D_ making a mistake. This framework corresponds to a minimax two-player game. In the space of arbitrary functions _G_ and _D_ , a unique solution exists, with _G_ recovering the training data distribution and _D_ equal to 2<sup><u>1</u>everywhere.In the case where</sup><sup>_G_and</sup><sup>_D_are defined</sup> by multilayer perceptrons, the entire system can be trained with backpropagation. There is no need for any Markov chains or unrolled approximate inference networks during either training or generation of samples. Experiments demonstrate the potential of the framework through qualitative and quantitative evaluation of the generated samples. 
+The promise of deep learning is to discover rich, hierarchical models \[[2](https://arxiv.org/html/1406.2661v1#bib.bib2)\] that represent probability distributions over the kinds of data encountered in artificial intelligence applications, such as natural images, audio waveforms containing speech, and symbols in natural language corpora. So far, the most striking successes in deep learning have involved discriminative models, usually those that map a high-dimensional, rich sensory input to a class label \[[14](https://arxiv.org/html/1406.2661v1#bib.bib14), [22](https://arxiv.org/html/1406.2661v1#bib.bib22)\]. These striking successes have primarily been based on the backpropagation and dropout algorithms, using piecewise linear units \[[19](https://arxiv.org/html/1406.2661v1#bib.bib19), [9](https://arxiv.org/html/1406.2661v1#bib.bib9), [10](https://arxiv.org/html/1406.2661v1#bib.bib10)\] which have a particularly well-behaved gradient. Deep generative models have had less of an impact, due to the difficulty of approximating many intractable probabilistic computations that arise in maximum likelihood estimation and related strategies, and due to difficulty of leveraging the benefits of piecewise linear units in the generative context. We propose a new generative model estimation procedure that sidesteps these difficulties. <sup>1</sup>
 
-## **1 Introduction** 
+In the proposed adversarial nets framework, the generative model is pitted against an adversary: a discriminative model that learns to determine whether a sample is from the model distribution or the data distribution. The generative model can be thought of as analogous to a team of counterfeiters, trying to produce fake currency and use it without detection, while the discriminative model is analogous to the police, trying to detect the counterfeit currency. Competition in this game drives both teams to improve their methods until the counterfeits are indistiguishable from the genuine articles.
 
-The promise of deep learning is to discover rich, hierarchical models [2] that represent probability distributions over the kinds of data encountered in artificial intelligence applications, such as natural images, audio waveforms containing speech, and symbols in natural language corpora. So far, the most striking successes in deep learning have involved discriminative models, usually those that map a high-dimensional, rich sensory input to a class label [14, 22]. These striking successes have primarily been based on the backpropagation and dropout algorithms, using piecewise linear units [19, 9, 10] which have a particularly well-behaved gradient . Deep _generative_ models have had less of an impact, due to the difficulty of approximating many intractable probabilistic computations that arise in maximum likelihood estimation and related strategies, and due to difficulty of leveraging the benefits of piecewise linear units in the generative context. We propose a new generative model estimation procedure that sidesteps these difficulties.<sup>1</sup> 
+This framework can yield specific training algorithms for many kinds of model and optimization algorithm. In this article, we explore the special case when the generative model generates samples by passing random noise through a multilayer perceptron, and the discriminative model is also a multilayer perceptron. We refer to this special case as adversarial nets. In this case, we can train both models using only the highly successful backpropagation and dropout algorithms \[[17](https://arxiv.org/html/1406.2661v1#bib.bib17)\] and sample from the generative model using only forward propagation. No approximate inference or Markov chains are necessary.
 
-In the proposed _adversarial nets_ framework, the generative model is pitted against an adversary: a discriminative model that learns to determine whether a sample is from the model distribution or the data distribution. The generative model can be thought of as analogous to a team of counterfeiters, trying to produce fake currency and use it without detection, while the discriminative model is analogous to the police, trying to detect the counterfeit currency. Competition in this game drives both teams to improve their methods until the counterfeits are indistiguishable from the genuine articles. 
+## 2 Related work
 
-> _∗_ Jean Pouget-Abadie is visiting Universit´e de Montr´eal from Ecole Polytechnique. 
+An alternative to directed graphical models with latent variables are undirected graphical models with latent variables, such as restricted Boltzmann machines (RBMs) \[[27](https://arxiv.org/html/1406.2661v1#bib.bib27), [16](https://arxiv.org/html/1406.2661v1#bib.bib16)\], deep Boltzmann machines (DBMs) \[[26](https://arxiv.org/html/1406.2661v1#bib.bib26)\] and their numerous variants. The interactions within such models are represented as the product of unnormalized potential functions, normalized by a global summation/integration over all states of the random variables. This quantity (the partition function) and its gradient are intractable for all but the most trivial instances, although they can be estimated by Markov chain Monte Carlo (MCMC) methods. Mixing poses a significant problem for learning algorithms that rely on MCMC \[[3](https://arxiv.org/html/1406.2661v1#bib.bib3), [5](https://arxiv.org/html/1406.2661v1#bib.bib5)\].
 
-> _†_ Sherjil Ozair is visiting Universit´e de Montr´eal from Indian Institute of Technology Delhi 
+Deep belief networks (DBNs) \[[16](https://arxiv.org/html/1406.2661v1#bib.bib16)\] are hybrid models containing a single undirected layer and several directed layers. While a fast approximate layer-wise training criterion exists, DBNs incur the computational difficulties associated with both undirected and directed models.
 
-> _‡_ Yoshua Bengio is a CIFAR Senior Fellow. 
+Alternative criteria that do not approximate or bound the log-likelihood have also been proposed, such as score matching \[[18](https://arxiv.org/html/1406.2661v1#bib.bib18)\] and noise-contrastive estimation (NCE) \[[13](https://arxiv.org/html/1406.2661v1#bib.bib13)\]. Both of these require the learned probability density to be analytically specified up to a normalization constant. Note that in many interesting generative models with several layers of latent variables (such as DBNs and DBMs), it is not even possible to derive a tractable unnormalized probability density. Some models such as denoising auto-encoders \[[30](https://arxiv.org/html/1406.2661v1#bib.bib30)\] and contractive autoencoders have learning rules very similar to score matching applied to RBMs. In NCE, as in this work, a discriminative training criterion is employed to fit a generative model. However, rather than fitting a separate discriminative model, the generative model itself is used to discriminate generated data from samples a fixed noise distribution. Because NCE uses a fixed noise distribution, learning slows dramatically after the model has learned even an approximately correct distribution over a small subset of the observed variables.
 
-> 1All code and hyperparameters available at http://www.github.com/goodfeli/adversarial 
+Finally, some techniques do not involve defining a probability distribution explicitly, but rather train a generative machine to draw samples from the desired distribution. This approach has the advantage that such machines can be designed to be trained by back-propagation. Prominent recent work in this area includes the generative stochastic network (GSN) framework \[[5](https://arxiv.org/html/1406.2661v1#bib.bib5)\], which extends generalized denoising auto-encoders \[[4](https://arxiv.org/html/1406.2661v1#bib.bib4)\]: both can be seen as defining a parameterized Markov chain, i.e., one learns the parameters of a machine that performs one step of a generative Markov chain. Compared to GSNs, the adversarial nets framework does not require a Markov chain for sampling. Because adversarial nets do not require feedback loops during generation, they are better able to leverage piecewise linear units \[[19](https://arxiv.org/html/1406.2661v1#bib.bib19), [9](https://arxiv.org/html/1406.2661v1#bib.bib9), [10](https://arxiv.org/html/1406.2661v1#bib.bib10)\], which improve the performance of backpropagation but have problems with unbounded activation when used ina feedback loop. More recent examples of training a generative machine by back-propagating into it include recent work on auto-encoding variational Bayes \[[20](https://arxiv.org/html/1406.2661v1#bib.bib20)\] and stochastic backpropagation \[[24](https://arxiv.org/html/1406.2661v1#bib.bib24)\].
 
-1 
+## 3 Adversarial nets
 
-This framework can yield specific training algorithms for many kinds of model and optimization algorithm. In this article, we explore the special case when the generative model generates samples by passing random noise through a multilayer perceptron, and the discriminative model is also a multilayer perceptron. We refer to this special case as _adversarial nets_ . In this case, we can train both models using only the highly successful backpropagation and dropout algorithms [17] and sample from the generative model using only forward propagation. No approximate inference or Markov chains are necessary. 
+The adversarial modeling framework is most straightforward to apply when the models are both multilayer perceptrons. To learn the generator’s distribution $p_{g}$ over data $\mathbf{x}$, we define a prior on input noise variables $p_{\mathbf{z}}\hspace{0pt}{({\mathbf{z}})}$, then represent a mapping to data space as $G{({\mathbf{z}},\theta_{g})}$, where $G$ is a differentiable function represented by a multilayer perceptron with parameters $\theta_{g}$. We also define a second multilayer perceptron $D{({\mathbf{x}},\theta_{d})}$ that outputs a single scalar. $D{({\mathbf{x}})}$ represents the probability that $\mathbf{x}$ came from the data rather than $p_{g}$. We train $D$ to maximize the probability of assigning the correct label to both training examples and samples from $G$. We simultaneously train $G$ to minimize $\log {({1 - {D{({G{({\mathbf{z}})}})}}})}$:
 
-## **2 Related work** 
+In other words, $D$ and $G$ play the following two-player minimax game with value function $V(G,D)$:
 
-An alternative to directed graphical models with latent variables are undirected graphical models with latent variables, such as restricted Boltzmann machines (RBMs) [27, 16], deep Boltzmann machines (DBMs) [26] and their numerous variants. The interactions within such models are represented as the product of unnormalized potential functions, normalized by a global summation/integration over all states of the random variables. This quantity (the _partition function_ ) and its gradient are intractable for all but the most trivial instances, although they can be estimated by Markov chain Monte Carlo (MCMC) methods. Mixing poses a significant problem for learning algorithms that rely on MCMC [3, 5]. 
+$$
+\begin{aligned}
+{{\underset{G}{\min }{\underset{D}{\max }{V{(D,G)}}}} = {{{\mathbb{E}}_{{\mathbf{x}} \sim {p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}}}\hspace{0pt}{\lbrack{\log {D{({\mathbf{x}})}}}\rbrack}} + {{\mathbb{E}}_{{\mathbf{z}} \sim {p_{\mathbf{z}}\hspace{0pt}{({\mathbf{z}})}}}\hspace{0pt}{\lbrack{\log {({1 - {D{({G{({\mathbf{z}})}})}}})}}\rbrack}}}}.
+\end{aligned}\tag{1}
+$$
 
-Deep belief networks (DBNs) [16] are hybrid models containing a single undirected layer and several directed layers. While a fast approximate layer-wise training criterion exists, DBNs incur the computational difficulties associated with both undirected and directed models. 
+In the next section, we present a theoretical analysis of adversarial nets, essentially showing that the training criterion allows one to recover the data generating distribution as $G$ and $D$ are given enough capacity, i.e., in the non-parametric limit. See Figure [1](https://arxiv.org/html/1406.2661v1#S3.F1) for a less formal, more pedagogical explanation of the approach. In practice, we must implement the game using an iterative, numerical approach. Optimizing $D$ to completion in the inner loop of training is computationally prohibitive, and on finite datasets would result in overfitting. Instead, we alternate between $k$ steps of optimizing $D$ and one step of optimizing $G$. This results in $D$ being maintained near its optimal solution, so long as $G$ changes slowly enough. This strategy is analogous to the way that SML/PCD \[[31](https://arxiv.org/html/1406.2661v1#bib.bib31), [29](https://arxiv.org/html/1406.2661v1#bib.bib29)\] training maintains samples from a Markov chain from one learning step to the next in order to avoid burning in a Markov chain as part of the inner loop of learning. The procedure is formally presented in Algorithm [1](https://arxiv.org/html/1406.2661v1#alg1).
 
-Alternative criteria that do not approximate or bound the log-likelihood have also been proposed, such as score matching [18] and noise-contrastive estimation (NCE) [13]. Both of these require the learned probability density to be analytically specified up to a normalization constant. Note that in many interesting generative models with several layers of latent variables (such as DBNs and DBMs), it is not even possible to derive a tractable unnormalized probability density. Some models such as denoising auto-encoders [30] and contractive autoencoders have learning rules very similar to score matching applied to RBMs. In NCE, as in this work, a discriminative training criterion is employed to fit a generative model. However, rather than fitting a separate discriminative model, the generative model itself is used to discriminate generated data from samples a fixed noise distribution. Because NCE uses a fixed noise distribution, learning slows dramatically after the model has learned even an approximately correct distribution over a small subset of the observed variables. 
+In practice, equation [1](https://arxiv.org/html/1406.2661v1#S3.E1) may not provide sufficient gradient for $G$ to learn well. Early in learning, when $G$ is poor, $D$ can reject samples with high confidence because they are clearly different from the training data. In this case, $\log {({1 - {D{({G{({\mathbf{z}})}})}}})}$ saturates. Rather than training $G$ to minimize $\log {({1 - {D{({G{({\mathbf{z}})}})}}})}$ we can train $G$ to maximize $\log {D{({G{({\mathbf{z}})}})}}$. This objective function results in the same fixed point of the dynamics of $G$ and $D$ but provides much stronger gradients early in learning.
 
-Finally, some techniques do not involve defining a probability distribution explicitly, but rather train a generative machine to draw samples from the desired distribution. This approach has the advantage that such machines can be designed to be trained by back-propagation. Prominent recent work in this area includes the generative stochastic network (GSN) framework [5], which extends generalized denoising auto-encoders [4]: both can be seen as defining a parameterized Markov chain, i.e., one learns the parameters of a machine that performs one step of a generative Markov chain. Compared to GSNs, the adversarial nets framework does not require a Markov chain for sampling. Because adversarial nets do not require feedback loops during generation, they are better able to leverage piecewise linear units [19, 9, 10], which improve the performance of backpropagation but have problems with unbounded activation when used ina feedback loop. More recent examples of training a generative machine by back-propagating into it include recent work on auto-encoding variational Bayes [20] and stochastic backpropagation [24]. 
+|                                                          |                                                          |                                                          |     |                                                          |
+| -------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- | --- | -------------------------------------------------------- |
+| ![Figure 1](acquisition/asset-evidence-2026-09-18/d9f028b208d0a878ee.svg) | ![Figure 1](acquisition/asset-evidence-2026-09-18/76c32017131ac08a3f.svg) | ![Figure 1](acquisition/asset-evidence-2026-09-18/d0d5a21e799383e7f7.svg) | …   | ![Figure 1](acquisition/asset-evidence-2026-09-18/65279aa7e40c9256bd.svg) |
+| (a)                                                      | (b)                                                      | (c)                                                      |     | (d)                                                      |
 
-## **3 Adversarial nets** 
+Figure 1: Generative adversarial nets are trained by simultaneously updating the discriminative distribution ($D$, blue, dashed line) so that it discriminates between samples from the data generating distribution (black, dotted line) $p_{\mathbf{x}}$ from those of the generative distribution $p_{g}$ (G) (green, solid line). The lower horizontal line is the domain from which $\mathbf{z}$ is sampled, in this case uniformly. The horizontal line above is part of the domain of $\mathbf{x}$. The upward arrows show how the mapping ${\mathbf{x}} = {G{({\mathbf{z}})}}$ imposes the non-uniform distribution $p_{g}$ on transformed samples. $G$ contracts in regions of high density and expands in regions of low density of $p_{g}$. (a) Consider an adversarial pair near convergence: $p_{g}$ is similar to $p_{\text{data}}$ and $D$ is a partially accurate classifier. (b) In the inner loop of the algorithm $D$ is trained to discriminate samples from data, converging to ${D^{\ast}\hspace{0pt}{({\mathbf{x}})}} = \frac{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}}{{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}} + {p_{g}\hspace{0pt}{({\mathbf{x}})}}}$. (c) After an update to $G$, gradient of $D$ has guided $G{({\mathbf{z}})}$ to flow to regions that are more likely to be classified as data. (d) After several steps of training, if $G$ and $D$ have enough capacity, they will reach a point at which both cannot improve because $p_{g}=p_{\text{data}}$. The discriminator is unable to differentiate between the two distributions, i.e. ${D{({\mathbf{x}})}} = \frac{1}{2}$.
 
-The adversarial modeling framework is most straightforward to apply when the models are both multilayer perceptrons. To learn the generator’s distribution _pg_ over data **_x_** , we define a prior on input noise variables _p_ **_z_** ( **_z_** ), then represent a mapping to data space as _G_ ( **_z_** ; _θg_ ), where _G_ is a differentiable function represented by a multilayer perceptron with parameters _θg_ . We also define a second multilayer perceptron _D_ ( **_x_** ; _θd_ ) that outputs a single scalar. _D_ ( **_x_** ) represents the probability that **_x_** came from the data rather than _pg_ . We train _D_ to maximize the probability of assigning the correct label to both training examples and samples from _G_ . We simultaneously train _G_ to minimize log(1 _− D_ ( _G_ ( **_z_** ))): 
+**Algorithm 1.** Minibatch stochastic gradient descent training of generative adversarial nets. The number of steps to apply to the discriminator, $k$, is a hyperparameter. We used $k=1$, the least expensive option, in our experiments.
 
-2 
+for number of training iterations do
 
-In other words, _D_ and _G_ play the following two-player minimax game with value function _V_ ( _G, D_ ): 
+for $k$ steps do
 
+$\bullet$ Sample minibatch of $m$ noise samples $\{{\mathbf{z}}^{(1)},\mathrm{…},{\mathbf{z}}^{(m)}\}$ from noise prior $p_{g}\hspace{0pt}{({\mathbf{z}})}$.
 
+$\bullet$ Sample minibatch of $m$ examples $\{{\mathbf{x}}^{(1)},\mathrm{…},{\mathbf{x}}^{(m)}\}$ from data generating distribution $p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}$.
 
-<!-- Start of picture text -->
-min G max D V  ( D, G ) = E x ∼p data( x )[log  D ( x )] + E z ∼p z ( z )[log(1  − D ( G ( z )))] . (1)<br><!-- End of picture text -->
+$\bullet$ Update the discriminator by ascending its stochastic gradient:$$ \begin{aligned} {{\nabla_{\theta_{d}}\frac{1}{m}}\hspace{0pt}{\sum\limits_{i = 1}^{m}\left\lbrack {{\log {D\left({\mathbf{x}}^{(i)} \right)}} + {\log \left({1 - {D\left({G\left({\mathbf{z}}^{(i)} \right)} \right)}} \right)}} \right\rbrack}}. \end{aligned} $$
 
-In the next section, we present a theoretical analysis of adversarial nets, essentially showing that the training criterion allows one to recover the data generating distribution as _G_ and _D_ are given enough capacity, i.e., in the non-parametric limit. See Figure 1 for a less formal, more pedagogical explanation of the approach. In practice, we must implement the game using an iterative, numerical approach. Optimizing _D_ to completion in the inner loop of training is computationally prohibitive, and on finite datasets would result in overfitting. Instead, we alternate between _k_ steps of optimizing _D_ and one step of optimizing _G_ . This results in _D_ being maintained near its optimal solution, so long as _G_ changes slowly enough. This strategy is analogous to the way that SML/PCD [31, 29] training maintains samples from a Markov chain from one learning step to the next in order to avoid burning in a Markov chain as part of the inner loop of learning. The procedure is formally presented in Algorithm 1. 
+end for
 
-In practice, equation 1 may not provide sufficient gradient for _G_ to learn well. Early in learning, when _G_ is poor, _D_ can reject samples with high confidence because they are clearly different from the training data. In this case, log(1 _− D_ ( _G_ ( **_z_** ))) saturates. Rather than training _G_ to minimize log(1 _− D_ ( _G_ ( **_z_** ))) we can train _G_ to maximize log _D_ ( _G_ ( **_z_** )). This objective function results in the same fixed point of the dynamics of _G_ and _D_ but provides much stronger gradients early in learning. 
+$\bullet$ Sample minibatch of $m$ noise samples $\{{\mathbf{z}}^{(1)},\mathrm{…},{\mathbf{z}}^{(m)}\}$ from noise prior $p_{g}\hspace{0pt}{({\mathbf{z}})}$.
 
+$\bullet$ Update the generator by descending its stochastic gradient:$$ \begin{aligned} {{\nabla_{\theta_{g}}\frac{1}{m}}\hspace{0pt}{\sum\limits_{i = 1}^{m}{\log \left({1 - {D\left({G\left({\mathbf{z}}^{(i)} \right)} \right)}} \right)}}}. \end{aligned} $$
 
+end forThe gradient-based updates can use any standard gradient-based learning rule. We used momentum in our experiments.
 
-<!-- Start of picture text -->
-...<br>x<br>z<br>(a) (b) (c) (d)<br><!-- End of picture text -->
+## 4 Theoretical Results
 
-Figure 1: Generative adversarial nets are trained by simultaneously updating the **d** iscriminative distribution ( _D_ , blue, dashed line) so that it discriminates between samples from the data generating distribution (black, dotted line) _p_ **_x_** from those of the **g** enerative distribution _pg_ (G) (green, solid line). The lower horizontal line is the domain from which **_z_** is sampled, in this case uniformly. The horizontal line above is part of the domain of **_x_** . The upward arrows show how the mapping **_x_** = _G_ ( **_z_** ) imposes the non-uniform distribution _pg_ on transformed samples. _G_ contracts in regions of high density and expands in regions of low density of _pg_ . (a) Consider an adversarial pair near convergence: _pg_ is similar to _p_ data and _D_ is a partially accurate classifier. (b) In the inner loop of the algorithm _D_ is trained to discriminate samples from data, converging to _D_<sup>_∗_</sup> ( **_x_** ) = _p_ data _<u>p</u>_ ( **_x_** <u>data)+(</u> **_x_** _p_ <u>)</u> _g_ ( **_x_** )<sup>.(c) After an update to</sup><sup>_G_, gradient of</sup><sup>_D_has guided</sup><sup>_G_(</sup><sup>**_z_**) to flow to regions that are more likely</sup> to be classified as data. (d) After several steps of training, if _G_ and _D_ have enough capacity, they will reach a point at which both cannot improve because _pg_ = _p_ data. The discriminator is unable to differentiate between the two distributions, i.e. _D_ ( **_x_** ) = 2<sup><u>1</u>.</sup> 
+The generator $G$ implicitly defines a probability distribution $p_{g}$ as the distribution of the samples $G{({\mathbf{z}})}$ obtained when ${\mathbf{z}} \sim p_{\mathbf{z}}$. Therefore, we would like Algorithm [1](https://arxiv.org/html/1406.2661v1#alg1) to converge to a good estimator of $p_{\text{data}}$, if given enough capacity and training time. The results of this section are done in a non-parametric setting, e.g. we represent a model with infinite capacity by studying convergence in the space of probability density functions.
 
-## **4 Theoretical Results** 
+We will show in section [4.1](https://arxiv.org/html/1406.2661v1#S4.SS1) that this minimax game has a global optimum for $p_{g}=p_{\text{data}}$. We will then show in section [4.2](https://arxiv.org/html/1406.2661v1#S4.SS2) that Algorithm [1](https://arxiv.org/html/1406.2661v1#alg1) optimizes Eq [1](https://arxiv.org/html/1406.2661v1#S3.E1), thus obtaining the desired result.
 
-The generator _G_ implicitly defines a probability distribution _pg_ as the distribution of the samples _G_ ( **_z_** ) obtained when **_z_** _∼ p_ **_z_** . Therefore, we would like Algorithm 1 to converge to a good estimator of _p_ data, if given enough capacity and training time. The results of this section are done in a nonparametric setting, e.g. we represent a model with infinite capacity by studying convergence in the space of probability density functions. 
+### 4.1 Global Optimality of $p_{g}=p_{\text{data}}$
 
-We will show in section 4.1 that this minimax game has a global optimum for _pg_ = _p_ data. We will then show in section 4.2 that Algorithm 1 optimizes Eq 1, thus obtaining the desired result. 
+We first consider the optimal discriminator $D$ for any given generator $G$.
 
-3 
+#### Proposition 1.
 
-**Algorithm 1** Minibatch stochastic gradient descent training of generative adversarial nets. The number of steps to apply to the discriminator, _k_ , is a hyperparameter. We used _k_ = 1, the least expensive option, in our experiments. 
+For $G$ fixed, the optimal discriminator $D$ is
 
-- **for** number of training iterations **do for** _k_ steps **do** 
+$$
+\begin{aligned}
+{D_{G}^{\ast}\hspace{0pt}{({\mathbf{x}})}} = \frac{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}}{{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}} + {p_{g}\hspace{0pt}{({\mathbf{x}})}}}
+\end{aligned}\tag{2}
+$$
 
-   - Sample minibatch of _m_ noise samples _{_ **_z_**<sup>(1)</sup> _, . . . ,_ **_z_**<sup>(</sup><sup>_m_)</sup> _}_ from noise prior _pg_ ( **_z_** ). 
+#### Proof.
 
-   - Sample minibatch of _m_ examples _{_ **_x_**<sup>(1)</sup> _, . . . ,_ **_x_**<sup>(</sup><sup>_m_)</sup> _}_ from data generating distribution 
+The training criterion for the discriminator D, given any generator $G$, is to maximize the quantity $V(G,D)$
 
-   - _p_ data( **_x_** ). 
+$$
+\begin{aligned}
+\displaystyle V(G,D)= & {\int_{\mathbf{x}}{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}\hspace{0pt}{\log {({D{({\mathbf{x}})}})}}\hspace{0pt}{dx}}} + {\int_{z}{p_{\mathbf{z}}\hspace{0pt}{({\mathbf{z}})}\hspace{0pt}{\log {({1 - {D{({g{({\mathbf{z}})}})}}})}}\hspace{0pt}{dz}}}
+\end{aligned}
+$$
 
-   - Update the discriminator by ascending its stochastic gradient: 
+$$
+\begin{aligned}
+\displaystyle= & {\int_{\mathbf{x}}{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}\hspace{0pt}{\log {({D{({\mathbf{x}})}})}}}} + {p_{g}\hspace{0pt}{({\mathbf{x}})}\hspace{0pt}{\log {({1 - {D{({\mathbf{x}})}}})}}\hspace{0pt}{dx}}
+\end{aligned}\tag{3}
+$$
 
+For any $(a,b)\in\mathbb{R}^{2}\setminus\{0,0\}$, the function $y\rightarrow a\log(y)+b\log(1-y)$ achieves its maximum in $[0,1]$ at $\frac{a}{a+b}$. The discriminator does not need to be defined outside of $Supp(p_{\text{data}})\cup Supp(p_{g})$, concluding the proof. ∎
 
+Note that the training objective for $D$ can be interpreted as maximizing the log-likelihood for estimating the conditional probability $P\left. ({Y = y} \middle| {\mathbf{x}}) \right.$, where $Y$ indicates whether $\mathbf{x}$ comes from $p_{\text{data}}$ (with $y=1$) or from $p_{g}$ (with $y=0$). The minimax game in Eq. [1](https://arxiv.org/html/1406.2661v1#S3.E1) can now be reformulated as:
 
-<!-- Start of picture text -->
-1 m<br>∇θd m � �log  D � x ( i )� + log �1  − D � G � z ( i )���� .<br>i =1<br><!-- End of picture text -->
+$$
+\begin{aligned}
+\displaystyle C(G)= & \displaystyle\max_{D}V(G,D)
+\end{aligned}
+$$
 
-### **end for** 
+$$
+\begin{aligned}
+\displaystyle= & {{\mathbb{E}}_{{\mathbf{x}} \sim p_{\text{data}}}\hspace{0pt}{\lbrack{{\log D_{G}^{\ast}}\hspace{0pt}{({\mathbf{x}})}}\rbrack}} + {{\mathbb{E}}_{{\mathbf{z}} \sim p_{\mathbf{z}}}\hspace{0pt}{\lbrack{\log {({1 - {D_{G}^{\ast}\hspace{0pt}{({G{({\mathbf{z}})}})}}})}}\rbrack}}
+\end{aligned}\tag{4}
+$$
 
-- Sample minibatch of _m_ noise samples _{_ **_z_**<sup>(1)</sup> _, . . . ,_ **_z_**<sup>(</sup><sup>_m_)</sup> _}_ from noise prior _pg_ ( **_z_** ). 
+$$
+\begin{aligned}
+\displaystyle= & {{\mathbb{E}}_{{\mathbf{x}} \sim p_{\text{data}}}\hspace{0pt}{\lbrack{{\log D_{G}^{\ast}}\hspace{0pt}{({\mathbf{x}})}}\rbrack}} + {{\mathbb{E}}_{{\mathbf{x}} \sim p_{g}}\hspace{0pt}{\lbrack{\log {({1 - {D_{G}^{\ast}\hspace{0pt}{({\mathbf{x}})}}})}}\rbrack}}
+\end{aligned}
+$$
 
-- Update the generator by descending its stochastic gradient: 
+$$
+\begin{aligned}
+\displaystyle= & {{\mathbb{E}}_{{\mathbf{x}} \sim p_{\text{data}}}\hspace{0pt}\left\lbrack {\log \frac{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}}{{P_{\text{data}}\hspace{0pt}{({\mathbf{x}})}} + {p_{g}\hspace{0pt}{({\mathbf{x}})}}}} \right\rbrack} + {{\mathbb{E}}_{{\mathbf{x}} \sim p_{g}}\hspace{0pt}\left\lbrack {\log \frac{p_{g}\hspace{0pt}{({\mathbf{x}})}}{{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}} + {p_{g}\hspace{0pt}{({\mathbf{x}})}}}} \right\rbrack}
+\end{aligned}
+$$
 
+#### Theorem 1.
 
+The global minimum of the virtual training criterion $C(G)$ is achieved if and only if $p_{g}=p_{\text{data}}$. At that point, $C(G)$ achieves the value $-\log 4$.
 
-<!-- Start of picture text -->
-1 m<br>∇θg m � log �1  − D � G � z ( i )��� .<br>i =1<br><!-- End of picture text -->
+#### Proof.
 
-### **end for** 
+For $p_{g}=p_{\text{data}}$, ${D_{G}^{\ast}\hspace{0pt}{({\mathbf{x}})}} = \frac{1}{2}$, (consider Eq. [2](https://arxiv.org/html/1406.2661v1#S4.E2)). Hence, by inspecting Eq. [4](https://arxiv.org/html/1406.2661v1#S4.Ex4) at ${D_{G}^{\ast}\hspace{0pt}{({\mathbf{x}})}} = \frac{1}{2}$, we find $C(G)=\log\frac{1}{2}+\log\frac{1}{2}=-\log 4$. To see that this is the best possible value of $C(G)$, reached only for $p_{g}=p_{\text{data}}$, observe that
 
-The gradient-based updates can use any standard gradient-based learning rule. We used momentum in our experiments. 
+$$
+\begin{aligned}
+{{{\mathbb{E}}_{{\mathbf{x}} \sim p_{\text{data}}}\hspace{0pt}\left\lbrack {- {\log 2}} \right\rbrack} + {{\mathbb{E}}_{{\mathbf{x}} \sim p_{g}}\hspace{0pt}\left\lbrack {- {\log 2}} \right\rbrack}} = {- {\log 4}}
+\end{aligned}
+$$
 
-### **4.1 Global Optimality of** _pg_ = _p_ **data** 
+and that by subtracting this expression from $C(G)=V(D_{G}^{*},G)$, we obtain:
 
-We first consider the optimal discriminator _D_ for any given generator _G_ . **Proposition 1.** _For G fixed, the optimal discriminator D is_ 
+$$
+\begin{aligned}
+C(G)=-\log(4)+KL\left(p_{\text{data}}\left\|\frac{p_{\text{data}}+p_{g}}{2}\right.\right)+KL\left(p_{g}\left\|\frac{p_{\text{data}}+p_{g}}{2}\right.\right)
+\end{aligned}\tag{5}
+$$
 
+where KL is the Kullback–Leibler divergence. We recognize in the previous expression the Jensen–Shannon divergence between the model’s distribution and the data generating process:
 
+$$
+\begin{aligned}
+C(G)=-\log(4)+2\cdot JSD\left(p_{\text{data}}\left\|p_{g}\right.\right)
+\end{aligned}\tag{6}
+$$
 
-<!-- Start of picture text -->
-pdata ( x )<br>DG ∗ ( x ) = (2)<br>pdata ( x ) +  pg ( x )<br><!-- End of picture text -->
+Since the Jensen–Shannon divergence between two distributions is always non-negative and zero only when they are equal, we have shown that $C^{*}=-\log(4)$ is the global minimum of $C(G)$ and that the only solution is $p_{g}=p_{\text{data}}$, i.e., the generative model perfectly replicating the data generating process. ∎
 
-_Proof._ The training criterion for the discriminator D, given any generator _G_ , is to maximize the quantity _V_ ( _G, D_ ) 
+### 4.2 Convergence of Algorithm [1](https://arxiv.org/html/1406.2661v1#alg1)
 
+#### Proposition 2.
 
+If $G$ and $D$ have enough capacity, and at each step of Algorithm [1](https://arxiv.org/html/1406.2661v1#alg1), the discriminator is allowed to reach its optimum given $G$, and $p_{g}$ is updated so as to improve the criterion
 
-<!-- Start of picture text -->
-V  ( G, D ) = p data( x ) log( D ( x )) dx  + p z ( z ) log(1  − D ( g ( z ))) dz<br>� x � z<br>=<br>p data( x ) log( D ( x )) +  pg ( x ) log(1  − D ( x )) dx (3)<br>� x<br><!-- End of picture text -->
+$$
+\begin{aligned}
+{{\mathbb{E}}_{{\mathbf{x}} \sim p_{\text{data}}}\hspace{0pt}{\lbrack{{\log D_{G}^{\ast}}\hspace{0pt}{({\mathbf{x}})}}\rbrack}} + {{\mathbb{E}}_{{\mathbf{x}} \sim p_{g}}\hspace{0pt}{\lbrack{\log {({1 - {D_{G}^{\ast}\hspace{0pt}{({\mathbf{x}})}}})}}\rbrack}}
+\end{aligned}
+$$
 
-For any ( _a, b_ ) _∈_ R<sup>2</sup> _\ {_ 0 _,_ 0 _}_ , the function _y → a_ log( _y_ ) + _b_ log(1 _− y_ ) achieves its maximum in [0 _,_ 1] at _a_ + _<u>a</u> b_<sup>.Thediscriminatordoesnotneedtobedefinedoutsideof</sup><sup>_Supp_(</sup><sup>_p_data)</sup><sup>_∪Supp_(</sup><sup>_pg_),</sup> concluding the proof. 
+then $p_{g}$ converges to $p_{\text{data}}$
 
-Note that the training objective for _D_ can be interpreted as maximizing the log-likelihood for estimating the conditional probability _P_ ( _Y_ = _y|_ **_x_** ), where _Y_ indicates whether **_x_** comes from _p_ data (with _y_ = 1) or from _pg_ (with _y_ = 0). The minimax game in Eq. 1 can now be reformulated as: 
+#### Proof.
 
+Consider $V(G,D)=U(p_{g},D)$ as a function of $p_{g}$ as done in the above criterion. Note that $U(p_{g},D)$ is convex in $p_{g}$. The subderivatives of a supremum of convex functions include the derivative of the function at the point where the maximum is attained. In other words, if $f(x)=\sup_{\alpha\in\cal{A}}f_{\alpha}(x)$ and $f_{\alpha}(x)$ is convex in $x$ for every $\alpha$, then $\partial f_{\beta}(x)\in\partial f$ if $\beta=\arg\sup_{\alpha\in\cal{A}}f_{\alpha}(x)$. This is equivalent to computing a gradient descent update for $p_{g}$ at the optimal $D$ given the corresponding $G$. $\sup_{D}U(p_{g},D)$ is convex in $p_{g}$ with a unique global optima as proven in Thm [1](https://arxiv.org/html/1406.2661v1#Thmtheorem1), therefore with sufficiently small updates of $p_{g}$, $p_{g}$ converges to $p_{x}$, concluding the proof. ∎
 
+In practice, adversarial nets represent a limited family of $p_{g}$ distributions via the function $G{({\mathbf{z}},\theta_{g})}$, and we optimize $\theta_{g}$ rather than $p_{g}$ itself. Using a multilayer perceptron to define $G$ introduces multiple critical points in parameter space. However, the excellent performance of multilayer perceptrons in practice suggests that they are a reasonable model to use despite their lack of theoretical guarantees.
 
-<!-- Start of picture text -->
-C ( G ) = max D V  ( G, D )<br>=E x ∼p data[log  DG ∗ ( x )] + E z ∼p z [log(1  − D G ∗ ( G ( z )))] (4)<br>=E x ∼p data[log  DG ∗ ( x )] + E x ∼p g [log(1  − D G ∗ ( x ))]<br>p data( x ) pg ( x )<br>=E x ∼p data log + E x ∼pg log<br>� P data( x ) +  pg ( x ) � � p data( x ) +  pg ( x ) �<br><!-- End of picture text -->
+## 5 Experiments
 
-4 
+We trained adversarial nets an a range of datasets including MNIST\[[23](https://arxiv.org/html/1406.2661v1#bib.bib23)\], the Toronto Face Database (TFD) \[[28](https://arxiv.org/html/1406.2661v1#bib.bib28)\], and CIFAR-10 \[[21](https://arxiv.org/html/1406.2661v1#bib.bib21)\]. The generator nets used a mixture of rectifier linear activations \[[19](https://arxiv.org/html/1406.2661v1#bib.bib19), [9](https://arxiv.org/html/1406.2661v1#bib.bib9)\] and sigmoid activations, while the discriminator net used maxout \[[10](https://arxiv.org/html/1406.2661v1#bib.bib10)\] activations. Dropout \[[17](https://arxiv.org/html/1406.2661v1#bib.bib17)\] was applied in training the discriminator net. While our theoretical framework permits the use of dropout and other noise at intermediate layers of the generator, we used noise as the input to only the bottommost layer of the generator network.
 
-**Theorem 1.** _The global minimum of the virtual training criterion C_ ( _G_ ) _is achieved if and only if pg_ = _pdata. At that point, C_ ( _G_ ) _achieves the value −_ log 4 _._ 
+We estimate probability of the test set data under $p_{g}$ by fitting a Gaussian Parzen window to the samples generated with $G$ and reporting the log-likelihood under this distribution. The $\sigma$ parameter of the Gaussians was obtained by cross validation on the validation set. This procedure was introduced in [Breuleux et al. \[8\]](https://arxiv.org/html/1406.2661v1#bib.bib8) and used for various generative models for which the exact likelihood is not tractable \[[25](https://arxiv.org/html/1406.2661v1#bib.bib25), [3](https://arxiv.org/html/1406.2661v1#bib.bib3), [5](https://arxiv.org/html/1406.2661v1#bib.bib5)\]. Results are reported in Table [1](https://arxiv.org/html/1406.2661v1#S5.T1). This method of estimating the likelihood has somewhat high variance and does not perform well in high dimensional spaces but it is the best method available to our knowledge. Advances in generative models that can sample but not estimate likelihood directly motivate further research into how to evaluate such models.
 
-_Proof._ For _pg_ = _p_ data, _DG_<sup>_∗_(</sup><sup>**_x_**) =</sup><sup><u>1</u></sup> 2<sup>, (consider Eq. 2).Hence, by inspecting Eq. 4 at</sup><sup>_D_</sup> _G_<sup>_∗_(</sup><sup>**_x_**) =</sup><sup><u>1</u></sup> 2<sup>, we</sup> find _C_ ( _G_ ) = log<sup><u>1</u></sup> 2<sup>+ log</sup> 2<sup><u>1</u>=</sup><sup>_−_log 4.To see that this is the best possible value of</sup><sup>_C_(</sup><sup>_G_), reached</sup> only for _pg_ = _p_ data, observe that 
+**Table 1.** Parzen window-based log-likelihood estimates. The reported numbers on MNIST are the mean log-likelihood of samples on test set, with the standard error of the mean computed across examples. On TFD, we computed the standard error across folds of the dataset, with a different $\sigma$ chosen using the validation set of each fold. On TFD, $\sigma$ was cross validated on each fold and mean log-likelihood on each fold were computed. For MNIST we compare against other models of the real-valued (rather than binary) version of dataset.
 
+| Model                                                            | MNIST               | TFD                   |
+| ---------------------------------------------------------------- | ------------------- | --------------------- |
+| DBN \[[3](https://arxiv.org/html/1406.2661v1#bib.bib3)\]         | $138\pm 2$          | $1909\pm 66$          |
+| Stacked CAE \[[3](https://arxiv.org/html/1406.2661v1#bib.bib3)\] | $121\pm 1.6$        | $\mathbf{2110\pm 50}$ |
+| Deep GSN \[[6](https://arxiv.org/html/1406.2661v1#bib.bib6)\]    | $214\pm 1.1$        | $1890\pm 29$          |
+| Adversarial nets                                                 | $\mathbf{225\pm 2}$ | $\mathbf{2057\pm 26}$ |
 
+In Figures [2](https://arxiv.org/html/1406.2661v1#S5.F2) and [3](https://arxiv.org/html/1406.2661v1#S5.F3) we show samples drawn from the generator net after training. While we make no claim that these samples are better than samples generated by existing methods, we believe that these samples are at least competitive with the better generative models in the literature and highlight the potential of the adversarial framework.
 
-<!-- Start of picture text -->
-E x ∼p data [ − log 2] + E x ∼pg  [ − log 2] =  − log 4<br><!-- End of picture text -->
+|                                                                        |                                                                        |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| ![Figure 2](https://arxiv.org/html/1406.2661v1/mnist_samples.png)      | ![Figure 2](https://arxiv.org/html/1406.2661v1/tfd_samples.png)        |
+| a)                                                                     | b)                                                                     |
+| ![Figure 2](https://arxiv.org/html/1406.2661v1/cifar_full_samples.png) | ![Figure 2](https://arxiv.org/html/1406.2661v1/cifar_conv_samples.png) |
+| c)                                                                     | d)                                                                     |
 
-and that by subtracting this expression from _C_ ( _G_ ) = _V_ ( _DG_<sup>_∗, G_), we obtain:</sup> 
+Figure 2: Visualization of samples from the model. Rightmost column shows the nearest training example of the neighboring sample, in order to demonstrate that the model has not memorized the training set. Samples are fair random draws, not cherry-picked. Unlike most other visualizations of deep generative models, these images show actual samples from the model distributions, not conditional means given samples of hidden units. Moreover, these samples are uncorrelated because the sampling process does not depend on Markov chain mixing. a) MNIST b) TFD c) CIFAR-10 (fully connected model) d) CIFAR-10 (convolutional discriminator and “deconvolutional” generator)
 
+![Figure 3](https://arxiv.org/html/1406.2661v1/1dsubspace.png)
 
+![Figure 3](https://arxiv.org/html/1406.2661v1/1dsubspace2.png)
 
-<!-- Start of picture text -->
-p data + pg p data + pg<br>C ( G ) =  − log(4) +  KL p data +  KL pg (5)<br>� ���� 2 � � ���� 2 �<br><!-- End of picture text -->
+**Figure 3.** Digits obtained by linearly interpolating between coordinates in $\mathbf{z}$ space of the full model.
 
-where KL is the Kullback–Leibler divergence. We recognize in the previous expression the Jensen– Shannon divergence between the model’s distribution and the data generating process: 
+**Table 2.** Challenges in generative modeling: a summary of the difficulties encountered by different approaches to deep generative modeling for each of the major operations involving a model.
 
+|                   | Deep directed graphical models             | Deep undirected graphical models                                                          | Generative autoencoders                                                        | Adversarial models                                                             |
+| ----------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Training          | Inference needed during training.          | Inference needed during training. MCMC needed to approximate partition function gradient. | Enforced tradeoff between mixing and power of reconstruction generation        | Synchronizing the discriminator with the generator. Helvetica.                 |
+| Inference         | Learned approximate inference              | Variational inference                                                                     | MCMC-based inference                                                           | Learned approximate inference                                                  |
+| Sampling          | No difficulties                            | Requires Markov chain                                                                     | Requires Markov chain                                                          | No difficulties                                                                |
+| Evaluating $p(x)$ | Intractable, may be approximated with AIS  | Intractable, may be approximated with AIS                                                 | Not explicitly represented, may be approximated with Parzen density estimation | Not explicitly represented, may be approximated with Parzen density estimation |
+| Model design      | Nearly all models incur extreme difficulty | Careful design needed to ensure multiple properties                                       | Any differentiable function is theoretically permitted                         | Any differentiable function is theoretically permitted                         |
 
+## 6 Advantages and disadvantages
 
-<!-- Start of picture text -->
-C ( G ) =  − log(4) + 2  · JSD  ( p data  ∥pg  ) (6)<br><!-- End of picture text -->
+This new framework comes with advantages and disadvantages relative to previous modeling frameworks. The disadvantages are primarily that there is no explicit representation of $p_{g}\hspace{0pt}{({\mathbf{x}})}$, and that $D$ must be synchronized well with $G$ during training (in particular, $G$ must not be trained too much without updating $D$, in order to avoid “the Helvetica scenario” in which $G$ collapses too many values of $\mathbf{z}$ to the same value of $\mathbf{x}$ to have enough diversity to model $p_{\text{data}}$), much as the negative chains of a Boltzmann machine must be kept up to date between learning steps. The advantages are that Markov chains are never needed, only backprop is used to obtain gradients, no inference is needed during learning, and a wide variety of functions can be incorporated into the model. Table [2](https://arxiv.org/html/1406.2661v1#S5.T2) summarizes the comparison of generative adversarial nets with other generative modeling approaches.
 
-Since the Jensen–Shannon divergence between two distributions is always non-negative and zero only when they are equal, we have shown that _C_<sup>_∗_</sup> = _−_ log(4) is the global minimum of _C_ ( _G_ ) and that the only solution is _pg_ = _p_ data, i.e., the generative model perfectly replicating the data generating process. 
+The aforementioned advantages are primarily computational. Adversarial models may also gain some statistical advantage from the generator network not being updated directly with data examples, but only with gradients flowing through the discriminator. This means that components of the input are not copied directly into the generator’s parameters. Another advantage of adversarial networks is that they can represent very sharp, even degenerate distributions, while methods based on Markov chains require that the distribution be somewhat blurry in order for the chains to be able to mix between modes.
 
-### **4.2 Convergence of Algorithm 1** 
+## 7 Conclusions and future work
 
-**Proposition 2.** _If G and D have enough capacity, and at each step of Algorithm 1, the discriminator is allowed to reach its optimum given G, and pg is updated so as to improve the criterion_ 
+This framework admits many straightforward extensions:
 
+1. A conditional generative model $p{({\mathbf{x}}\mid{\mathbf{c}})}$ can be obtained by adding $\mathbf{c}$ as input to both $G$ and $D$.
+2. Learned approximate inference can be performed by training an auxiliary network to predict $\mathbf{z}$ given $\mathbf{x}$. This is similar to the inference net trained by the wake-sleep algorithm \[[15](https://arxiv.org/html/1406.2661v1#bib.bib15)\] but with the advantage that the inference net may be trained for a fixed generator net after the generator net has finished training.
+3. One can approximately model all conditionals $p{({\mathbf{x}}_{S}\mid{\mathbf{x}}_{\mathit{S̸}})}$ where $S$ is a subset of the indices of $\mathbf{x}$ by training a family of conditional models that share parameters. Essentially, one can use adversarial nets to implement a stochastic extension of the deterministic MP-DBM \[[11](https://arxiv.org/html/1406.2661v1#bib.bib11)\].
+4. Semi-supervised learning: features from the discriminator or inference net could improve performance of classifiers when limited labeled data is available.
+5. Efficiency improvements: training could be accelerated greatly by divising better methods for coordinating $G$ and $D$ or determining better distributions to sample $\mathbf{z}$ from during training.
 
+This paper has demonstrated the viability of the adversarial modeling framework, suggesting that these research directions could prove useful.
 
-<!-- Start of picture text -->
-E x ∼pdata [log  DG ∗ ( x )] + E x ∼p g [log(1  − D G ∗ ( x ))]<br><!-- End of picture text -->
+### Acknowledgments
 
-_then pg converges to pdata_ 
+We would like to acknowledge Patrice Marcotte, Olivier Delalleau, Kyunghyun Cho, Guillaume Alain and Jason Yosinski for helpful discussions. Yann Dauphin shared his Parzen window evaluation code with us. We would like to thank the developers of Pylearn2 \[[12](https://arxiv.org/html/1406.2661v1#bib.bib12)\] and Theano \[[7](https://arxiv.org/html/1406.2661v1#bib.bib7), [1](https://arxiv.org/html/1406.2661v1#bib.bib1)\], particularly Frédéric Bastien who rushed a Theano feature specifically to benefit this project. Arnaud Bergeron provided much-needed support with LaTeX typesetting. We would also like to thank CIFAR, and Canada Research Chairs for funding, and Compute Canada, and Calcul Québec for providing computational resources. Ian Goodfellow is supported by the 2013 Google Fellowship in Deep Learning. Finally, we would like to thank Les Trois Brasseurs for stimulating our creativity.
 
-_Proof._ Consider _V_ ( _G, D_ ) = _U_ ( _pg, D_ ) as a function of _pg_ as done in the above criterion. Note that _U_ ( _pg, D_ ) is convex in _pg_ . The subderivatives of a supremum of convex functions include the derivative of the function at the point where the maximum is attained. In other words, if _f_ ( _x_ ) = sup _α∈A fα_ ( _x_ ) and _fα_ ( _x_ ) is convex in _x_ for every _α_ , then _∂fβ_ ( _x_ ) _∈ ∂f_ if _β_ = arg sup _α∈A fα_ ( _x_ ). This is equivalent to computing a gradient descent update for _pg_ at the optimal _D_ given the corresponding _G_ . sup _D U_ ( _pg, D_ ) is convex in _pg_ with a unique global optima as proven in Thm 1, therefore with sufficiently small updates of _pg_ , _pg_ converges to _px_ , concluding the proof. 
+## Notes
 
-In practice, adversarial nets represent a limited family of _pg_ distributions via the function _G_ ( **_z_** ; _θg_ ), and we optimize _θg_ rather than _pg_ itself. Using a multilayer perceptron to define _G_ introduces multiple critical points in parameter space. However, the excellent performance of multilayer perceptrons in practice suggests that they are a reasonable model to use despite their lack of theoretical guarantees. 
+<sup>1</sup> All code and hyperparameters available at http://www.github.com/goodfeli/adversarial
 
-## **5 Experiments** 
+## Author notes
 
-We trained adversarial nets an a range of datasets including MNIST[23], the Toronto Face Database (TFD) [28], and CIFAR-10 [21]. The generator nets used a mixture of rectifier linear activations [19, 9] and sigmoid activations, while the discriminator net used maxout [10] activations. Dropout [17] was applied in training the discriminator net. While our theoretical framework permits the use of dropout and other noise at intermediate layers of the generator, we used noise as the input to only the bottommost layer of the generator network. 
+Jean Pouget-Abadie: Jean Pouget-Abadie is visiting Université de Montréal from Ecole Polytechnique.
 
-We estimate probability of the test set data under _pg_ by fitting a Gaussian Parzen window to the samples generated with _G_ and reporting the log-likelihood under this distribution. The _σ_ parameter 
+## References (31 total, showing 31)
 
-5 
+- \[1\] Bastien, F., Lamblin, P., Pascanu, R., Bergstra, J., Goodfellow, I. J., Bergeron, A., Bouchard, N., and Bengio, Y. (2012). Theano: new features and speed improvements. Deep Learning and Unsupervised Feature Learning NIPS 2012 Workshop.
 
-|Model|MNIST|TFD|
-|---|---|---|
-|DBN [3]|138_±_2|1909_±_66|
-|Stacked CAE [3]|121_±_1_._6|**2110**_±_**50**|
-|Deep GSN [6]|214_±_1_._1|1890_±_29|
-|Adversarial nets|**225**_±_**2**|**2057**_±_**26**|
+- \[2\] Bengio, Y. (2009). Learning deep architectures for AI. Now Publishers.
 
+- \[3\] Bengio, Y., Mesnil, G., Dauphin, Y., and Rifai, S. (2013a). Better mixing via deep representations. In ICML’13.
 
+- \[4\] Bengio, Y., Yao, L., Alain, G., and Vincent, P. (2013b). Generalized denoising auto-encoders as generative models. In NIPS26. Nips Foundation.
 
-Table 1: Parzen window-based log-likelihood estimates. The reported numbers on MNIST are the mean loglikelihood of samples on test set, with the standard error of the mean computed across examples. On TFD, we computed the standard error across folds of the dataset, with a different _σ_ chosen using the validation set of each fold. On TFD, _σ_ was cross validated on each fold and mean log-likelihood on each fold were computed. For MNIST we compare against other models of the real-valued (rather than binary) version of dataset. 
+- \[5\] Bengio, Y., Thibodeau-Laufer, E., and Yosinski, J. (2014a). Deep generative stochastic networks trainable by backprop. In ICML’14.
 
-of the Gaussians was obtained by cross validation on the validation set. This procedure was introduced in Breuleux _et al._ [8] and used for various generative models for which the exact likelihood is not tractable [25, 3, 5]. Results are reported in Table 1. This method of estimating the likelihood has somewhat high variance and does not perform well in high dimensional spaces but it is the best method available to our knowledge. Advances in generative models that can sample but not estimate likelihood directly motivate further research into how to evaluate such models. 
+- \[6\] Bengio, Y., Thibodeau-Laufer, E., Alain, G., and Yosinski, J. (2014b). Deep generative stochastic networks trainable by backprop. In Proceedings of the 30th International Conference on Machine Learning (ICML’14).
 
-In Figures 2 and 3 we show samples drawn from the generator net after training. While we make no claim that these samples are better than samples generated by existing methods, we believe that these samples are at least competitive with the better generative models in the literature and highlight the potential of the adversarial framework. 
+- \[7\] Bergstra, J., Breuleux, O., Bastien, F., Lamblin, P., Pascanu, R., Desjardins, G., Turian, J., Warde-Farley, D., and Bengio, Y. (2010). Theano: a CPU and GPU math expression compiler. In Proceedings of the Python for Scientific Computing Conference (SciPy). Oral Presentation.
 
+- \[8\] Breuleux, O., Bengio, Y., and Vincent, P. (2011). Quickly generating representative samples from an RBM-derived process. Neural Computation, 23(8), 2053–2073.
 
+- \[9\] Glorot, X., Bordes, A., and Bengio, Y. (2011). Deep sparse rectifier neural networks. In AISTATS’2011.
 
+- \[10\] Goodfellow, I. J., Warde-Farley, D., Mirza, M., Courville, A., and Bengio, Y. (2013a). Maxout networks. In ICML’2013.
 
+- \[11\] Goodfellow, I. J., Mirza, M., Courville, A., and Bengio, Y. (2013b). Multi-prediction deep Boltzmann machines. In NIPS’2013.
 
+- \[12\] Goodfellow, I. J., Warde-Farley, D., Lamblin, P., Dumoulin, V., Mirza, M., Pascanu, R., Bergstra, J., Bastien, F., and Bengio, Y. (2013c). Pylearn2: a machine learning research library. arXiv preprint arXiv:1308.4214.
 
+- \[13\] Gutmann, M. and Hyvarinen, A. (2010). Noise-contrastive estimation: A new estimation principle for unnormalized statistical models. In AISTATS’2010.
 
-<!-- Start of picture text -->
-a) b)<br>c) d)<br><!-- End of picture text -->
+- \[14\] Hinton, G., Deng, L., Dahl, G. E., Mohamed, A., Jaitly, N., Senior, A., Vanhoucke, V., Nguyen, P., Sainath, T., and Kingsbury, B. (2012a). Deep neural networks for acoustic modeling in speech recognition. IEEE Signal Processing Magazine, 29(6), 82–97.
 
-Figure 2: Visualization of samples from the model. Rightmost column shows the nearest training example of the neighboring sample, in order to demonstrate that the model has not memorized the training set. Samples are fair random draws, not cherry-picked. Unlike most other visualizations of deep generative models, these images show actual samples from the model distributions, not conditional means given samples of hidden units. Moreover, these samples are uncorrelated because the sampling process does not depend on Markov chain mixing. a) MNIST b) TFD c) CIFAR-10 (fully connected model) d) CIFAR-10 (convolutional discriminator and “deconvolutional” generator) 
+- \[15\] Hinton, G. E., Dayan, P., Frey, B. J., and Neal, R. M. (1995). The wake-sleep algorithm for unsupervised neural networks. Science, 268, 1558–1161.
 
-6 
+- \[16\] Hinton, G. E., Osindero, S., and Teh, Y. (2006). A fast learning algorithm for deep belief nets. Neural Computation, 18, 1527–1554.
 
+- \[17\] Hinton, G. E., Srivastava, N., Krizhevsky, A., Sutskever, I., and Salakhutdinov, R. (2012b). Improving neural networks by preventing co-adaptation of feature detectors. Technical report, arXiv:1207.0580.
 
+- \[18\] Hyvärinen, A. (2005). Estimation of non-normalized statistical models using score matching. J. Machine Learning Res., 6.
 
+- \[19\] Jarrett, K., Kavukcuoglu, K., Ranzato, M., and LeCun, Y. (2009). What is the best multi-stage architecture for object recognition? In Proc. International Conference on Computer Vision (ICCV’09), pages 2146–2153. IEEE.
 
+- \[20\] Kingma, D. P. and Welling, M. (2014). Auto-encoding variational bayes. In Proceedings of the International Conference on Learning Representations (ICLR).
 
-Figure 3: Digits obtained by linearly interpolating between coordinates in **_z_** space of the full model. 
+- \[21\] Krizhevsky, A. and Hinton, G. (2009). Learning multiple layers of features from tiny images. Technical report, University of Toronto.
 
-||Deep directed<br>graphical models|Deep undirected<br>graphical models|Generative<br>autoencoders|Adversarial models|
-|---|---|---|---|---|
-|Training|Inference needed<br>during training.|Inference needed<br>during training.<br>MCMC needed to<br>approximate<br>partition function<br>gradient.|Enforced tradeoff<br>between mixing<br>and power of<br>reconstruction<br>generation|Synchronizing the<br>discriminator with<br>the generator.<br>Helvetica.|
-|Inference|Learned<br>approximate<br>inference|Variational<br>inference|MCMC-based<br>inference|Learned<br>approximate<br>inference|
-|Sampling|No difficulties|Requires Markov<br>chain|Requires Markov<br>chain|No difficulties|
-|Evaluating_p_(_x_)|Intractable, may be<br>approximated with<br>AIS|Intractable, may be<br>approximated with<br>AIS|Not explicitly<br>represented, may be<br>approximated with<br>Parzen density<br>estimation|Not explicitly<br>represented, may be<br>approximated with<br>Parzen density<br>estimation|
-|Model design|Nearly all models<br>incur extreme<br>difficulty|Careful design<br>needed to ensure<br>multiple properties|Any differentiable<br>function is<br>theoretically<br>permitted|Any differentiable<br>function is<br>theoretically<br>permitted|
+- \[22\] Krizhevsky, A., Sutskever, I., and Hinton, G. (2012). ImageNet classification with deep convolutional neural networks. In NIPS’2012.
 
+- \[23\] LeCun, Y., Bottou, L., Bengio, Y., and Haffner, P. (1998). Gradient-based learning applied to document recognition. Proceedings of the IEEE, 86(11), 2278–2324.
 
+- \[24\] Rezende, D. J., Mohamed, S., and Wierstra, D. (2014). Stochastic backpropagation and approximate inference in deep generative models. Technical report, arXiv:1401.4082.
 
-Table 2: Challenges in generative modeling: a summary of the difficulties encountered by different approaches to deep generative modeling for each of the major operations involving a model. 
+- \[25\] Rifai, S., Bengio, Y., Dauphin, Y., and Vincent, P. (2012). A generative process for sampling contractive auto-encoders. In ICML’12.
 
-## **6 Advantages and disadvantages** 
+- \[26\] Salakhutdinov, R. and Hinton, G. E. (2009). Deep Boltzmann machines. In AISTATS’2009, pages 448–455.
 
-This new framework comes with advantages and disadvantages relative to previous modeling frameworks. The disadvantages are primarily that there is no explicit representation of _pg_ ( **_x_** ), and that _D_ must be synchronized well with _G_ during training (in particular, _G_ must not be trained too much without updating _D_ , in order to avoid “the Helvetica scenario” in which _G_ collapses too many values of **z** to the same value of **x** to have enough diversity to model _p_ data), much as the negative chains of a Boltzmann machine must be kept up to date between learning steps. The advantages are that Markov chains are never needed, only backprop is used to obtain gradients, no inference is needed during learning, and a wide variety of functions can be incorporated into the model. Table 2 summarizes the comparison of generative adversarial nets with other generative modeling approaches. 
+- \[27\] Smolensky, P. (1986). Information processing in dynamical systems: Foundations of harmony theory. In D. E. Rumelhart and J. L. McClelland, editors, Parallel Distributed Processing, volume 1, chapter 6, pages 194–281. MIT Press, Cambridge.
 
-The aforementioned advantages are primarily computational. Adversarial models may also gain some statistical advantage from the generator network not being updated directly with data examples, but only with gradients flowing through the discriminator. This means that components of the input are not copied directly into the generator’s parameters. Another advantage of adversarial networks is that they can represent very sharp, even degenerate distributions, while methods based on Markov chains require that the distribution be somewhat blurry in order for the chains to be able to mix between modes. 
+- \[28\] Susskind, J., Anderson, A., and Hinton, G. E. (2010). The Toronto face dataset. Technical Report UTML TR 2010-001, U. Toronto.
 
-## **7 Conclusions and future work** 
+- \[29\] Tieleman, T. (2008). Training restricted Boltzmann machines using approximations to the likelihood gradient. In W. W. Cohen, A. McCallum, and S. T. Roweis, editors, ICML 2008, pages 1064–1071. ACM.
 
-This framework admits many straightforward extensions: 
+- \[30\] Vincent, P., Larochelle, H., Bengio, Y., and Manzagol, P.-A. (2008). Extracting and composing robust features with denoising autoencoders. In ICML 2008.
 
-> 1. A _conditional generative_ model _p_ ( **_x_** _|_ **_c_** ) can be obtained by adding **_c_** as input to both _G_ and _D_ . 2. _Learned approximate inference_ can be performed by training an auxiliary network to predict **_z_** given **_x_** . This is similar to the inference net trained by the wake-sleep algorithm [15] but with the advantage that the inference net may be trained for a fixed generator net after the generator net has finished training. 
-
-7 
-
-3. One can approximately model all conditionals _p_ ( **_x_** _S |_ **_x_** _̸S_ ) where _S_ is a subset of the indices of **_x_** by training a family of conditional models that share parameters. Essentially, one can use adversarial nets to implement a stochastic extension of the deterministic MP-DBM [11]. 
-
-4. _Semi-supervised learning_ : features from the discriminator or inference net could improve performance of classifiers when limited labeled data is available. 
-
-5. _Efficiency improvements:_ training could be accelerated greatly by divising better methods for coordinating _G_ and _D_ or determining better distributions to sample **z** from during training. 
-
-This paper has demonstrated the viability of the adversarial modeling framework, suggesting that these research directions could prove useful. 
-
-### **Acknowledgments** 
-
-We would like to acknowledge Patrice Marcotte, Olivier Delalleau, Kyunghyun Cho, Guillaume Alain and Jason Yosinski for helpful discussions. Yann Dauphin shared his Parzen window evaluation code with us. We would like to thank the developers of Pylearn2 [12] and Theano [7, 1], particularly Fr´ed´eric Bastien who rushed a Theano feature specifically to benefit this project. Arnaud Bergeron provided much-needed support with L<sup>A</sup> TEX typesetting. We would also like to thank CIFAR, and Canada Research Chairs for funding, and Compute Canada, and Calcul Qu´ebec for providing computational resources. Ian Goodfellow is supported by the 2013 Google Fellowship in Deep Learning. Finally, we would like to thank Les Trois Brasseurs for stimulating our creativity. 
-
-## **References** 
-
-- [1] Bastien, F., Lamblin, P., Pascanu, R., Bergstra, J., Goodfellow, I. J., Bergeron, A., Bouchard, N., and Bengio, Y. (2012). Theano: new features and speed improvements. Deep Learning and Unsupervised Feature Learning NIPS 2012 Workshop. 
-
-- [2] Bengio, Y. (2009). _Learning deep architectures for AI_ . Now Publishers. 
-
-- [3] Bengio, Y., Mesnil, G., Dauphin, Y., and Rifai, S. (2013a). Better mixing via deep representations. In _ICML’13_ . 
-
-- [4] Bengio, Y., Yao, L., Alain, G., and Vincent, P. (2013b). Generalized denoising auto-encoders as generative models. In _NIPS26_ . Nips Foundation. 
-
-- [5] Bengio, Y., Thibodeau-Laufer, E., and Yosinski, J. (2014a). Deep generative stochastic networks trainable by backprop. In _ICML’14_ . 
-
-- [6] Bengio, Y., Thibodeau-Laufer, E., Alain, G., and Yosinski, J. (2014b). Deep generative stochastic networks trainable by backprop. In _Proceedings of the 30th International Conference on Machine Learning (ICML’14)_ . 
-
-- [7] Bergstra, J., Breuleux, O., Bastien, F., Lamblin, P., Pascanu, R., Desjardins, G., Turian, J., Warde-Farley, D., and Bengio, Y. (2010). Theano: a CPU and GPU math expression compiler. In _Proceedings of the Python for Scientific Computing Conference (SciPy)_ . Oral Presentation. 
-
-- [8] Breuleux, O., Bengio, Y., and Vincent, P. (2011). Quickly generating representative samples from an RBM-derived process. _Neural Computation_ , **23** (8), 2053–2073. 
-
-- [9] Glorot, X., Bordes, A., and Bengio, Y. (2011). Deep sparse rectifier neural networks. In _AISTATS’2011_ . 
-
-- [10] Goodfellow, I. J., Warde-Farley, D., Mirza, M., Courville, A., and Bengio, Y. (2013a). Maxout networks. In _ICML’2013_ . 
-
-- [11] Goodfellow, I. J., Mirza, M., Courville, A., and Bengio, Y. (2013b). Multi-prediction deep Boltzmann machines. In _NIPS’2013_ . 
-
-- [12] Goodfellow, I. J., Warde-Farley, D., Lamblin, P., Dumoulin, V., Mirza, M., Pascanu, R., Bergstra, J., Bastien, F., and Bengio, Y. (2013c). Pylearn2: a machine learning research library. _arXiv preprint arXiv:1308.4214_ . 
-
-- [13] Gutmann, M. and Hyvarinen, A. (2010). Noise-contrastive estimation: A new estimation principle for unnormalized statistical models. In _AISTATS’2010_ . 
-
-- [14] Hinton, G., Deng, L., Dahl, G. E., Mohamed, A., Jaitly, N., Senior, A., Vanhoucke, V., Nguyen, P., Sainath, T., and Kingsbury, B. (2012a). Deep neural networks for acoustic modeling in speech recognition. _IEEE Signal Processing Magazine_ , **29** (6), 82–97. 
-
-- [15] Hinton, G. E., Dayan, P., Frey, B. J., and Neal, R. M. (1995). The wake-sleep algorithm for unsupervised neural networks. _Science_ , **268** , 1558–1161. 
-
-8 
-
-- [16] Hinton, G. E., Osindero, S., and Teh, Y. (2006). A fast learning algorithm for deep belief nets. _Neural Computation_ , **18** , 1527–1554. 
-
-- [17] Hinton, G. E., Srivastava, N., Krizhevsky, A., Sutskever, I., and Salakhutdinov, R. (2012b). Improving neural networks by preventing co-adaptation of feature detectors. Technical report, arXiv:1207.0580. 
-
-- [18] Hyv¨arinen, A. (2005). Estimation of non-normalized statistical models using score matching. _J. Machine Learning Res._ , **6** . 
-
-- [19] Jarrett, K., Kavukcuoglu, K., Ranzato, M., and LeCun, Y. (2009). What is the best multi-stage architecture for object recognition? In _Proc. International Conference on Computer Vision (ICCV’09)_ , pages 2146–2153. IEEE. 
-
-- [20] Kingma, D. P. and Welling, M. (2014). Auto-encoding variational bayes. In _Proceedings of the International Conference on Learning Representations (ICLR)_ . 
-
-- [21] Krizhevsky, A. and Hinton, G. (2009). Learning multiple layers of features from tiny images. Technical report, University of Toronto. 
-
-- [22] Krizhevsky, A., Sutskever, I., and Hinton, G. (2012). ImageNet classification with deep convolutional neural networks. In _NIPS’2012_ . 
-
-- [23] LeCun, Y., Bottou, L., Bengio, Y., and Haffner, P. (1998). Gradient-based learning applied to document recognition. _Proceedings of the IEEE_ , **86** (11), 2278–2324. 
-
-- [24] Rezende, D. J., Mohamed, S., and Wierstra, D. (2014). Stochastic backpropagation and approximate inference in deep generative models. Technical report, arXiv:1401.4082. 
-
-- [25] Rifai, S., Bengio, Y., Dauphin, Y., and Vincent, P. (2012). A generative process for sampling contractive auto-encoders. In _ICML’12_ . 
-
-- [26] Salakhutdinov, R. and Hinton, G. E. (2009). Deep Boltzmann machines. In _AISTATS’2009_ , pages 448– 455. 
-
-- [27] Smolensky, P. (1986). Information processing in dynamical systems: Foundations of harmony theory. In D. E. Rumelhart and J. L. McClelland, editors, _Parallel Distributed Processing_ , volume 1, chapter 6, pages 194–281. MIT Press, Cambridge. 
-
-- [28] Susskind, J., Anderson, A., and Hinton, G. E. (2010). The Toronto face dataset. Technical Report UTML TR 2010-001, U. Toronto. 
-
-- [29] Tieleman, T. (2008). Training restricted Boltzmann machines using approximations to the likelihood gradient. In W. W. Cohen, A. McCallum, and S. T. Roweis, editors, _ICML 2008_ , pages 1064–1071. ACM. 
-
-- [30] Vincent, P., Larochelle, H., Bengio, Y., and Manzagol, P.-A. (2008). Extracting and composing robust features with denoising autoencoders. In _ICML 2008_ . 
-
-- [31] Younes, L. (1999). On the convergence of Markovian stochastic algorithms with rapidly decreasing ergodicity rates. _Stochastics and Stochastic Reports_ , **65** (3), 177–228. 
-
-9 
-
-
-
+- \[31\] Younes, L. (1999). On the convergence of Markovian stochastic algorithms with rapidly decreasing ergodicity rates. Stochastics and Stochastic Reports, 65(3), 177–228.

@@ -107,75 +107,74 @@ Fig. S8. Arctic precipitation variability and its uncertainty in CMIP5 preindust
 
 Fig. S9. Arctic interannual precipitation variability trends (1980–2100) and their intermodel (between models) and intramodel (within one model) uncertainties for six state-of-the-art global climate models, determined by taking the SD over subsequent 30-year detrended periods (annual means) and then taking a linear regression of the resulting time series in variability.
 
-References ([*28*](https://www.science.org/doi/10.1126/sciadv.aax6869#core-collateral-R28)–[*31*](https://www.science.org/doi/10.1126/sciadv.aax6869#core-collateral-R31))
+References ([*28*](https://www.science.org/doi/10.1126/sciadv.aax6869#R28)–[*31*](https://www.science.org/doi/10.1126/sciadv.aax6869#R31))
 
 ### Resources
 
 - File (aax6869\_sm.pdf)
 
-  - [Download](https://www.science.org/doi/suppl/10.1126/sciadv.aax6869/suppl_file/aax6869_sm.pdf)
-  - 518.13 KB
+  [Download, PDF (518.13 KB)](https://www.science.org/doi/suppl/10.1126/sciadv.aax6869/suppl_file/aax6869_sm.pdf)
 
 ## References (31 total, showing 31)
 
 1. M. Collins, R. Knutti, J. Arblaster, J.-L. Dufresne, T. Fichefet, P. Friedlingstein, X. Gao, W. J. Gutowski, T. Johns, G. Krinner, M. Shongwe, C. Tebaldi, A. J. Weaver, M. F. Wehner, M. R. Allen, T. Andrews, U. Beyerle, C. M. Bitz, S. Bony, B. B. B. Booth, Long-term climate change: Projections, commitments and irreversibility, in *Climate Change 2013: The Physical Science Basis. Contribution of Working Group I to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change*, T. F. Stocker, D. Qin, G.-K. Plattner, M. M. B. Tignor, S. K. Allen, J. Boschung, A. Nauels, Y. Xia, V. Bex, P. M. Midgley, Eds. (Cambridge Univ. Press, 2013), pp. 1029–1136.
 
-2. R. Bintanja, F. M. Selten, Future increases in Arctic precipitation linked to local evaporation and sea-ice retreat. *Nature* **509**, 479–482 (2014).
+2. R. Bintanja, F. M. Selten, Future increases in Arctic precipitation linked to local evaporation and sea-ice retreat. *Nature* **509**, 479–482 (2014). https://doi.org/10.1038/nature13259
 
-3. I. M. Held, B. J. Soden, Robust responses of the hydrological cycle to global warming. *J. Clim.* **19**, 5686–5699 (2006).
+3. I. M. Held, B. J. Soden, Robust responses of the hydrological cycle to global warming. *J. Clim.* **19**, 5686–5699 (2006). https://doi.org/10.1175/jcli3990.1
 
-4. G. J. Boer, Changes in interannual variability and decadal potential predictability under global warming. *J. Clim.* **22**, 3098–3109 (2009).
+4. G. J. Boer, Changes in interannual variability and decadal potential predictability under global warming. *J. Clim.* **22**, 3098–3109 (2009). https://doi.org/10.1175/2008jcli2835.1
 
-5. R. Bintanja, O. Andry, Towards a rain-dominated Arctic. *Nat. Clim. Chang.* **7**, 263–267 (2017).
+5. R. Bintanja, O. Andry, Towards a rain-dominated Arctic. *Nat. Clim. Chang.* **7**, 263–267 (2017). https://doi.org/10.1038/nclimate3240
 
-6. J. E. Kay, M. M. Holland, A. Jahn, Inter-annual to multi-decadal Arctic sea ice extent trends in a warming world. *Geophys. Res. Lett.* **38**, L15708 (2011).
+6. J. E. Kay, M. M. Holland, A. Jahn, Inter-annual to multi-decadal Arctic sea ice extent trends in a warming world. *Geophys. Res. Lett.* **38**, L15708 (2011). https://doi.org/10.1029/2011gl048008
 
-7. E. C. van der Linden, R. Bintanja, W. Hazeleger, R. G. Graversen, Low-frequency variability of surface air temperature over the Barents Sea: Causes and mechanisms. *Clim. Dyn.* **47**, 1247–1262 (2016).
+7. E. C. van der Linden, R. Bintanja, W. Hazeleger, R. G. Graversen, Low-frequency variability of surface air temperature over the Barents Sea: Causes and mechanisms. *Clim. Dyn.* **47**, 1247–1262 (2016). https://doi.org/10.1007/s00382-015-2899-0
 
-8. A. G. Pendergrass, R. Knutti, F. Lehner, C. Deser, B. M. Sanderson, Precipitation variability increases in a warmer climate. *Sci. Rep.* **7**, 17966 (2017).
+8. A. G. Pendergrass, R. Knutti, F. Lehner, C. Deser, B. M. Sanderson, Precipitation variability increases in a warmer climate. *Sci. Rep.* **7**, 17966 (2017). https://doi.org/10.1038/s41598-017-17966-y
 
-9. C. Deser, A. Phillips, V. Bourdette, H. Teng, Uncertainty in climate change projections: The role of internal variability. *Clim. Dyn.* **38**, 527–546 (2010).
+9. C. Deser, A. Phillips, V. Bourdette, H. Teng, Uncertainty in climate change projections: The role of internal variability. *Clim. Dyn.* **38**, 527–546 (2010). https://doi.org/10.1007/s00382-010-0977-x
 
-10. T. Vihma, J. Screen, M. Tjernström, B. Newton, X. Zhang, V. Popova, C. Deser, M. Holland, T. Prowse, The atmospheric role in the Arctic water cycle: A review on processes, past and future changes, and their impacts. *J. Geophys. Res. Biogeosci.* **121**, 586–620 (2016).
+10. T. Vihma, J. Screen, M. Tjernström, B. Newton, X. Zhang, V. Popova, C. Deser, M. Holland, T. Prowse, The atmospheric role in the Arctic water cycle: A review on processes, past and future changes, and their impacts. *J. Geophys. Res. Biogeosci.* **121**, 586–620 (2016). https://doi.org/10.1002/2015jg003132
 
-11. X. Zhang, J. E. Walsh, J. Zhang, U. S. Bhatt, M. Ikeda, Climatology and interannual variability of Arctic cyclone activity: 1948–2002. *J. Clim.* **17**, 2300–2317 (2004).
+11. X. Zhang, J. E. Walsh, J. Zhang, U. S. Bhatt, M. Ikeda, Climatology and interannual variability of Arctic cyclone activity: 1948–2002. *J. Clim.* **17**, 2300–2317 (2004). https://doi.org/10.1175/1520-0442(2004)017<2300:caivoa>2.0.co;2
 
-12. G. A. Villamil-Otero, J. Zhang, J. He, X. Zhang, Role of extratropical cyclones in the recently observed increase in poleward moisture transport into the Arctic Ocean. *Adv. Atmos. Sci.* **35**, 85–94 (2018).
+12. G. A. Villamil-Otero, J. Zhang, J. He, X. Zhang, Role of extratropical cyclones in the recently observed increase in poleward moisture transport into the Arctic Ocean. *Adv. Atmos. Sci.* **35**, 85–94 (2018). https://doi.org/10.1007/s00376-017-7116-0
 
-13. C. Woods, R. Caballero, The role of moist intrusions in winter Arctic warming and sea ice decline. *J. Clim.* **29**, 4473–4485 (2016).
+13. C. Woods, R. Caballero, The role of moist intrusions in winter Arctic warming and sea ice decline. *J. Clim.* **29**, 4473–4485 (2016). https://doi.org/10.1175/jcli-d-15-0773.1
 
-14. M. Gervais, E. Atallah, J. R. Gyakum, L. B. Tremblay, Arctic air masses in a warming world. *J. Clim.* **29**, 2359–2373 (2016).
+14. M. Gervais, E. Atallah, J. R. Gyakum, L. B. Tremblay, Arctic air masses in a warming world. *J. Clim.* **29**, 2359–2373 (2016). https://doi.org/10.1175/jcli-d-15-0499.1
 
-15. M. Vázquez, R. Nieto, A. Drumond, L. Gimeno, Moisture transport into the Arctic: Source−receptor relationships and the roles of atmospheric circulation and evaporation. *J. Geophys. Res. A.* **121**, 13,493–13,509 (2016).
+15. M. Vázquez, R. Nieto, A. Drumond, L. Gimeno, Moisture transport into the Arctic: Source−receptor relationships and the roles of atmospheric circulation and evaporation. *J. Geophys. Res. A.* **121**, 13,493–13,509 (2016). https://doi.org/10.1002/2016jd025400
 
-16. G. J. Boer, S. Fourest, B. Yu, The signature of the annular modes in the moisture budget. *J. Clim.* **14**, 3655–3665 (2001).
+16. G. J. Boer, S. Fourest, B. Yu, The signature of the annular modes in the moisture budget. *J. Clim.* **14**, 3655–3665 (2001). https://doi.org/10.1175/1520-0442(2001)014<3655:tsotam>2.0.co;2
 
-17. C. Deser, L. Sun, R. A. Tomas, J. Screen, Does ocean coupling matter for the northern extratropical response to projected Arctic sea ice loss? *Geophys. Res. Lett.* **43**, 2149–2157 (2016).
+17. C. Deser, L. Sun, R. A. Tomas, J. Screen, Does ocean coupling matter for the northern extratropical response to projected Arctic sea ice loss? *Geophys. Res. Lett.* **43**, 2149–2157 (2016). https://doi.org/10.1002/2016gl067792
 
-18. M. Akperov, I. Mokhov, A. Rinke, K. Dethloff, H. Matthes, Cyclones and their possible changes in the Arctic by the end of the twenty first century from regional climate model simulations. *Theor. Appl. Climatol.* **122**, 85–95 (2015).
+18. M. Akperov, I. Mokhov, A. Rinke, K. Dethloff, H. Matthes, Cyclones and their possible changes in the Arctic by the end of the twenty first century from regional climate model simulations. *Theor. Appl. Climatol.* **122**, 85–95 (2015). https://doi.org/10.1007/s00704-014-1272-2
 
-19. N. Skific, J. A. Francis, J. J. Cassano, Attribution of projected changes in atmospheric moisture transport in the Arctic: A self-organizing map perspective. *J. Clim.* **22**, 4135–4153 (2009).
+19. N. Skific, J. A. Francis, J. J. Cassano, Attribution of projected changes in atmospheric moisture transport in the Arctic: A self-organizing map perspective. *J. Clim.* **22**, 4135–4153 (2009). https://doi.org/10.1175/2009jcli2645.1
 
-20. S. Kusunoki, R. Mizuta, M. Hosaka, Future changes in precipitation intensity over the Arctic projected by a global atmospheric model with a 60-km grid size. *Polar Sci.* **9**, 277–292 (2015).
+20. S. Kusunoki, R. Mizuta, M. Hosaka, Future changes in precipitation intensity over the Arctic projected by a global atmospheric model with a 60-km grid size. *Polar Sci.* **9**, 277–292 (2015). https://doi.org/10.1016/j.polar.2015.08.001
 
-21. S. K. Saha, A. Rinke, K. Dethloff, Future winter extreme temperature and precipitation events in the Arctic. *Geophys. Res. Lett.* **33**, L15818 (2006).
+21. S. K. Saha, A. Rinke, K. Dethloff, Future winter extreme temperature and precipitation events in the Arctic. *Geophys. Res. Lett.* **33**, L15818 (2006). https://doi.org/10.1029/2006gl026451
 
 22. B. J. Peterson, R. M. Holmes, J. W. McClelland, C. J. Vörösmarty, R. B. Lammers, A. I. Shiklomanov, I. A. Shiklomanov, S. Rahmstorf, Increasing river discharge to the Arctic Ocean. *Science* **298**, 2171–2173 (2002).
 
-23. F. J. Wrona, M. Johansson, J. M. Culp, A. Jenkins, J. Mård, I. H. Myers-Smith, T. D. Prowse, W. F. Vincent, P. A. Wookey, Transitions in Arctic ecosystems: Ecological implications of a changing hydrological regime. *J. Geophys. Res. Biogeosci.* **121**, 650–674 (2016).
+23. F. J. Wrona, M. Johansson, J. M. Culp, A. Jenkins, J. Mård, I. H. Myers-Smith, T. D. Prowse, W. F. Vincent, P. A. Wookey, Transitions in Arctic ecosystems: Ecological implications of a changing hydrological regime. *J. Geophys. Res. Biogeosci.* **121**, 650–674 (2016). https://doi.org/10.1002/2015jg003133
 
-24. J. Krasting, A. J. Broccoli, K. W. Dixon, J. R. Lanzante, Future changes in Northern Hemisphere snowfall. *J. Clim.* **26**, 7813–7828 (2013).
+24. J. Krasting, A. J. Broccoli, K. W. Dixon, J. R. Lanzante, Future changes in Northern Hemisphere snowfall. *J. Clim.* **26**, 7813–7828 (2013). https://doi.org/10.1175/jcli-d-12-00832.1
 
-25. R. Bintanja, C. A. Katsman, F. M. Selten, Increased Arctic precipitation slows down sea ice melt and surface warming. *Oceanography* **31**, 118–125 (2018).
+25. R. Bintanja, C. A. Katsman, F. M. Selten, Increased Arctic precipitation slows down sea ice melt and surface warming. *Oceanography* **31**, 118–125 (2018). https://doi.org/10.5670/oceanog.2018.204
 
-26. S. Westermann, J. Boike, M. Langer, T. V. Schuler, B. Etzelmüller, Modeling the impact of wintertime rain events on the thermal regime of permafrost. *Cryosphere* **5**, 1697–1736 (2011).
+26. S. Westermann, J. Boike, M. Langer, T. V. Schuler, B. Etzelmüller, Modeling the impact of wintertime rain events on the thermal regime of permafrost. *Cryosphere* **5**, 1697–1736 (2011). https://doi.org/10.5194/tc-5-945-2011
 
-27. L. Bengtsson, K. I. Hodges, S. Koumoutsaris, M. Zahn, N. Keenlyside, The changing atmospheric water cycle in polar regions in a warmer climate. *Tellus A* **63**, 907–920 (2011).
+27. L. Bengtsson, K. I. Hodges, S. Koumoutsaris, M. Zahn, N. Keenlyside, The changing atmospheric water cycle in polar regions in a warmer climate. *Tellus A* **63**, 907–920 (2011). https://doi.org/10.1111/j.1600-0870.2011.00534.x
 
-28. K. van der Wiel, N. Wanders, F. M. Selten, M. F. P. Bierkens, Added value of large ensemble simulations for assessing extreme river discharge in a 2 °C warmer world. *Geophys. Res. Lett.* **46**, 2093–2102 (2019).
+28. K. van der Wiel, N. Wanders, F. M. Selten, M. F. P. Bierkens, Added value of large ensemble simulations for assessing extreme river discharge in a 2 °C warmer world. *Geophys. Res. Lett.* **46**, 2093–2102 (2019). https://doi.org/10.1029/2019gl081967
 
-29. R. Blackport, J. A. Screen, K. van der Wiel, R. Bintanja, Minimal influence of reduced Arctic sea ice on coincident cold winters in mid-latitude. *Nat. Clim. Chang.* **9**, 697–704 (2019).
+29. R. Blackport, J. A. Screen, K. van der Wiel, R. Bintanja, Minimal influence of reduced Arctic sea ice on coincident cold winters in mid-latitude. *Nat. Clim. Chang.* **9**, 697–704 (2019). https://doi.org/10.1038/s41558-019-0551-4
 
-30. E. C. van der Linden, R. Bintanja, W. Hazeleger, Arctic decadal variability in a warming world. *J. Geophys. Res. Atmos.* **122**, 5677–5696 (2017).
+30. E. C. van der Linden, R. Bintanja, W. Hazeleger, Arctic decadal variability in a warming world. *J. Geophys. Res. Atmos.* **122**, 5677–5696 (2017). https://doi.org/10.1002/2016jd026058
 
-31. J. Reusen, E. C. van der Linden, R. Bintanja, Differences between Arctic interannual and decadal variability across climate states. *J. Clim.* **32**, 6035–6050 (2019).
+31. J. Reusen, E. C. van der Linden, R. Bintanja, Differences between Arctic interannual and decadal variability across climate states. *J. Clim.* **32**, 6035–6050 (2019). https://doi.org/10.1175/jcli-d-18-0672.1

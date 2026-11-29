@@ -40,6 +40,22 @@
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes",
       "original_body_file": "acquisition/source-completion-2026-09-18/001-http_response_entity.xml"
+    },
+    {
+      "doi": "10.1371/journal.pone.0126635",
+      "provider": "plos",
+      "final_url": "https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0126635/1/pone.0126635.xml",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/xml"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:51:47.661027+00:00",
+      "body_file": "original.xml",
+      "size": 192745,
+      "sha256": "8a503de5b472d969b73b0929e33c2bbe58b36fd15d7377ae05c68d11cd2c7557",
+      "route": "xml",
+      "source_url": "https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0126635/1/pone.0126635.xml"
     }
   ]
 }

@@ -479,6 +479,20 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         self.assertNotIn("View all articles by this author", markdown)
         self.assertNotIn("Purchase digital access to this article", markdown)
         self.assertNotIn("Copyright ©", markdown)
+        self.assertNotIn("science-licenses-journal-article-reuse", markdown)
+        raw = (FIXTURE_DIR / SCIENCE_SAMPLE.fixture_name).read_text()
+        license_section = BeautifulSoup(raw, "lxml").select_one(
+            '#acknowledgments [data-type="license"]'
+        )
+        statement = license_section.get_text(" ", strip=True).split(
+            "This research was funded", 1
+        )[1]
+        self.assertEqual(
+            visible_markdown(markdown).count(
+                visible_markdown("This research was funded" + statement)
+            ),
+            1,
+        )
 
     def test_science_fixture_keeps_data_availability_and_graphical_summary(
         self,

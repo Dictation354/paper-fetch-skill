@@ -81,6 +81,32 @@
       "transport": "Existing Copernicus PDF fallback via HttpTransport.stream_to_file",
       "access_conditions": "Public same-article PDF link in captured publisher landing page; no access-policy changes",
       "original_body_file": "acquisition/source-completion-2026-09-18/003-http_stream_entity.pdf"
+    },
+    {
+      "doi": "10.5194/cp-1-1-2005",
+      "provider": "copernicus",
+      "final_url": "https://cp.copernicus.org/articles/1/1/2005/cp-1-1-2005.pdf",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "application/pdf"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:53:30.607875+00:00",
+      "body_file": "original.pdf",
+      "size": 1000937,
+      "sha256": "9013c0447b22548e0d32a33eb1b3481538ba3de3180da7c4c37e9ed6c9b68ab7",
+      "route": "direct_pdf",
+      "pdf_validation": {
+        "pdf_pages": 7,
+        "identity": {
+          "status": "match",
+          "method": "pdf_opening_title",
+          "confidence": "medium",
+          "expected_doi": "10.5194/cp-1-1-2005",
+          "title_score": 100.0
+        }
+      },
+      "source_url": "https://cp.copernicus.org/articles/1/1/2005/cp-1-1-2005.pdf"
     }
   ]
 }

@@ -113,3 +113,82 @@ def test_original_aip_alt_and_modal_caption_variants_render_once():
                 assert _words(run) in rendered
         assert rendered.count(_words(anchor)) == 1
     assert "Refer to the image caption for details" not in markdown
+
+
+def test_abstract_only_capture_routes_to_same_article_pdf(tmp_path):
+    import hashlib
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from paper_fetch.providers import browser_runtime
+    from paper_fetch.providers._pdf_common import pdf_fetch_result_from_bytes
+    from paper_fetch.providers.aip import AipClient
+    from tests.support._browser_workflow_deps import install_browser_workflow_deps
+    from tests.support.canonical_content import source_prose_blocks, source_soup
+
+    doi = "10.1063/1.39658"
+    fixture = golden_corpus_fixture_for_doi(doi)
+    soup = source_soup(fixture)
+    assert source_prose_blocks(fixture, soup) == []
+    assert soup.select_one("meta[name=citation_doi]")["content"] == doi
+    pdf_url = soup.select_one("meta[name=citation_pdf_url]")["content"]
+    pdf = golden_corpus_fixture_for_doi(doi, historical=True).raw_path.read_bytes()
+    page = browser_runtime.BrowserFetchedHtml(
+        source_url=fixture.source_url,
+        final_url=fixture.source_url,
+        html=fixture.raw_path.read_text(),
+        title=fixture.title,
+        summary="",
+        response_status=200,
+        response_headers={"content-type": "text/html"},
+        browser_context_seed={},
+    )
+    runtime = browser_runtime.BrowserRuntimeConfig(
+        provider="aip",
+        doi=doi,
+        artifact_dir=tmp_path,
+        headless=True,
+        user_agent=None,
+    )
+
+    def download(candidates, *, request, **kwargs):
+        assert candidates[0] == pdf_url
+        assert request.expected_identity["doi"] == doi
+        return pdf_fetch_result_from_bytes(
+            artifact_dir=None,
+            source_url=pdf_url,
+            final_url=pdf_url,
+            pdf_bytes=pdf,
+            expected_identity=request.expected_identity,
+        )
+
+    client = AipClient(None, {})
+    browser_pdf = Mock(side_effect=download)
+    install_browser_workflow_deps(
+        client,
+        load_runtime_config=Mock(return_value=runtime),
+        ensure_runtime_ready=Mock(),
+        fetch_html_with_browser=Mock(return_value=page),
+        warm_browser_context=Mock(return_value=SimpleNamespace(seed={})),
+        fetch_pdf_with_browser=browser_pdf,
+    )
+    metadata = {
+        "doi": doi,
+        "title": fixture.title,
+        "landing_page_url": fixture.source_url,
+    }
+    payload = client.fetch_raw_fulltext(doi, metadata)
+    browser_pdf.assert_called_once()
+    assert payload.content.source_url == pdf_url
+    assert payload.content.body == pdf
+    converted = payload.content.markdown_text
+    article = client.to_article_model(metadata, payload)
+    assert article.source == "aip_pdf" and article.doi == doi
+    assert article.sections[0].text == converted
+    delivered = article.to_ai_markdown(max_tokens="full_text").split(
+        f"# {fixture.title}\n", 1
+    )[1]
+    assert (
+        hashlib.sha256(delivered.encode()).hexdigest()
+        == fixture.load_expected()["pdf_body_sha256"]
+    )

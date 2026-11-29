@@ -95,103 +95,102 @@ Figs. S1 to S11
 
 Tables S1 to S9
 
-References ([*36*](https://www.science.org/doi/10.1126/science.abb3021#core-collateral-R36)–[*45*](https://www.science.org/doi/10.1126/science.abb3021#core-collateral-R45))
+References ([*36*](https://www.science.org/doi/10.1126/science.abb3021#R36)–[*45*](https://www.science.org/doi/10.1126/science.abb3021#R45))
 
 ### Resources
 
 - File (abb3021\_matricardi\_sm.pdf)
 
-  - [Download](https://www.science.org/doi/suppl/10.1126/science.abb3021/suppl_file/abb3021_matricardi_sm.pdf)
-  - 1.35 MB
+  [Download, PDF (1.35 MB)](https://www.science.org/doi/suppl/10.1126/science.abb3021/suppl_file/abb3021_matricardi_sm.pdf)
 
 ## References (45 total, showing 45)
 
-1. J. E. M. Watson, T. Evans, O. Venter, B. Williams, A. Tulloch, C. Stewart, I. Thompson, J. C. Ray, K. Murray, A. Salazar, C. McAlpine, P. Potapov, J. Walston, J. G. Robinson, M. Painter, D. Wilkie, C. Filardi, W. F. Laurance, R. A. Houghton, S. Maxwell, H. Grantham, C. Samper, S. Wang, L. Laestadius, R. K. Runting, G. A. Silva-Chávez, J. Ervin, D. Lindenmayer, The exceptional value of intact forest ecosystems. *Nat. Ecol. Evol.* **2**, 599–610 (2018).
+1. J. E. M. Watson, T. Evans, O. Venter, B. Williams, A. Tulloch, C. Stewart, I. Thompson, J. C. Ray, K. Murray, A. Salazar, C. McAlpine, P. Potapov, J. Walston, J. G. Robinson, M. Painter, D. Wilkie, C. Filardi, W. F. Laurance, R. A. Houghton, S. Maxwell, H. Grantham, C. Samper, S. Wang, L. Laestadius, R. K. Runting, G. A. Silva-Chávez, J. Ervin, D. Lindenmayer, The exceptional value of intact forest ecosystems. *Nat. Ecol. Evol.* **2**, 599–610 (2018). https://doi.org/10.1038/s41559-018-0490-x
 
-2. B. Mackey, D. A. DellaSala, C. Kormos, D. Lindenmayer, N. Kumpel, B. Zimmerman, S. Hugh, V. Young, S. Foley, K. Arsenis, J. E. Watson, Policy Options for the World’s Primary Forests in Multilateral Environmental Agreements. *Conserv. Lett.* **8**, 139–147 (2015).
+2. B. Mackey, D. A. DellaSala, C. Kormos, D. Lindenmayer, N. Kumpel, B. Zimmerman, S. Hugh, V. Young, S. Foley, K. Arsenis, J. E. Watson, Policy Options for the World’s Primary Forests in Multilateral Environmental Agreements. *Conserv. Lett.* **8**, 139–147 (2015). https://doi.org/10.1111/conl.12120
 
 3. Ministry of the Environment, Government of Brazil, “ENREDD+: National Strategy for Reducing Emissions from Deforestation and Forest Degradation, and the Role of Conservation of Forest Carbon stocks, sustainable management of forests and Enhancement of Forest Carbon Stocks” (Ministério do Meio Ambiente, Brasilia, 2016); http://redd.mma.gov.br/.
 
 4. A. Baccini, W. Walker, L. Carvalho, M. Farina, D. Sulla-Menashe, R. A. Houghton, Tropical forests are a net carbon source based on aboveground measurements of gain and loss. *Science* **358**, 230–234 (2017).
 
-5. D. I. Rappaport, D. C. Morton, M. Longo, M. Keller, R. Dubayah, M. Nara dos-Santos, Quantifying long-term changes in carbon stocks and forest structure from Amazon forest degradation. *Environ. Res. Lett.* **13**, 065013 (2018).
+5. D. I. Rappaport, D. C. Morton, M. Longo, M. Keller, R. Dubayah, M. Nara dos-Santos, Quantifying long-term changes in carbon stocks and forest structure from Amazon forest degradation. *Environ. Res. Lett.* **13**, 065013 (2018). https://doi.org/10.1088/1748-9326/aac331
 
-6. M. Longo, M. Keller, M. N. dos-Santos, V. Leitold, E. R. Pinagé, A. Baccini, S. Saatchi, E. M. Nogueira, M. Batistella, D. C. Morton, Aboveground biomass variability across intact and degraded forests in the Brazilian Amazon. *Global Biogeochem. Cycles* **30**, 1639–1660 (2016).
+6. M. Longo, M. Keller, M. N. dos-Santos, V. Leitold, E. R. Pinagé, A. Baccini, S. Saatchi, E. M. Nogueira, M. Batistella, D. C. Morton, Aboveground biomass variability across intact and degraded forests in the Brazilian Amazon. *Global Biogeochem. Cycles* **30**, 1639–1660 (2016). https://doi.org/10.1002/2016gb005465
 
-7. C. M. Souza Jr., J. V. Siqueira, M. H. Sales, A. V. Fonseca, J. G. Ribeiro, I. Numata, M. A. Cochrane, C. P. Barber, D. A. Roberts, J. Barlow, Ten-Year Landsat classification of deforestation and forest degradation in the Brazilian Amazon. *Remote Sens.* **5**, 5493–5513 (2013).
+7. C. M. Souza Jr., J. V. Siqueira, M. H. Sales, A. V. Fonseca, J. G. Ribeiro, I. Numata, M. A. Cochrane, C. P. Barber, D. A. Roberts, J. Barlow, Ten-Year Landsat classification of deforestation and forest degradation in the Brazilian Amazon. *Remote Sens.* **5**, 5493–5513 (2013). https://doi.org/10.3390/rs5115493
 
-8. D. C. Morton, Y. Le Page, R. DeFries, G. J. Collatz, G. C. Hurtt, Understorey fire frequency and the fate of burned forests in southern Amazonia. *Philos. Trans. R. Soc. B* **368**, 20120163 (2013).
+8. D. C. Morton, Y. Le Page, R. DeFries, G. J. Collatz, G. C. Hurtt, Understorey fire frequency and the fate of burned forests in southern Amazonia. *Philos. Trans. R. Soc. B* **368**, 20120163 (2013). https://doi.org/10.1098/rstb.2012.0163
 
-9. D. P. Roy, S. S. Kumar, Multi-year MODIS active fire type classification over the Brazilian Tropical Moist Forest Biome. *Int. J. Digit. Earth* **10**, 54–84 (2017).
+9. D. P. Roy, S. S. Kumar, Multi-year MODIS active fire type classification over the Brazilian Tropical Moist Forest Biome. *Int. J. Digit. Earth* **10**, 54–84 (2017). https://doi.org/10.1080/17538947.2016.1208686
 
-10. E. N. Broadbent, G. P. Asner, M. Keller, D. E. Knapp, P. J. C. Oliveira, J. N. Silva, Forest fragmentation and edge effects from deforestation and selective logging in the Brazilian Amazon. *Biol. Conserv.* **141**, 1745–1757 (2008).
+10. E. N. Broadbent, G. P. Asner, M. Keller, D. E. Knapp, P. J. C. Oliveira, J. N. Silva, Forest fragmentation and edge effects from deforestation and selective logging in the Brazilian Amazon. *Biol. Conserv.* **141**, 1745–1757 (2008). https://doi.org/10.1016/j.biocon.2008.04.024
 
 11. M. C. Hansen, P. V. Potapov, R. Moore, M. Hancher, S. A. Turubanova, A. Tyukavina, D. Thau, S. V. Stehman, S. J. Goetz, T. R. Loveland, A. Kommareddy, A. Egorov, L. Chini, C. O. Justice, J. R. G. Townshend, High-resolution global maps of 21st-century forest cover change. *Science* **342**, 850–853 (2013).
 
 12. A. Tyukavina, M. C. Hansen, P. V. Potapov, S. V. Stehman, K. Smith-Rodriguez, C. Okpa, R. Aguilar, Types and rates of forest disturbance in Brazilian Legal Amazon, 2000-2013. *Sci. Adv.* **3**, e1601047 (2017).
 
-13. K. Brinck, R. Fischer, J. Groeneveld, S. Lehmann, M. Dantas De Paula, S. Pütz, J. O. Sexton, D. Song, A. Huth, High resolution analysis of tropical forest fragmentation and its impact on the global carbon cycle. *Nat. Commun.* **8**, 14855 (2017).
+13. K. Brinck, R. Fischer, J. Groeneveld, S. Lehmann, M. Dantas De Paula, S. Pütz, J. O. Sexton, D. Song, A. Huth, High resolution analysis of tropical forest fragmentation and its impact on the global carbon cycle. *Nat. Commun.* **8**, 14855 (2017). https://doi.org/10.1038/ncomms14855
 
-14. R. A. Houghton, D. L. Skole, C. A. Nobre, J. L. Hackler, K. T. Lawrence, W. H. Chomentowski, Annual fluxes of carbon from deforestation and regrowth in the Brazilian Amazon. *Nature* **403**, 301–304 (2000).
+14. R. A. Houghton, D. L. Skole, C. A. Nobre, J. L. Hackler, K. T. Lawrence, W. H. Chomentowski, Annual fluxes of carbon from deforestation and regrowth in the Brazilian Amazon. *Nature* **403**, 301–304 (2000). https://doi.org/10.1038/35002062
 
-15. A. P. D. Aguiar, I. C. G. Vieira, T. O. Assis, E. L. Dalla-Nora, P. M. Toledo, R. A. Oliveira Santos-Junior, M. Batistella, A. S. Coelho, E. K. Savaget, L. E. O. C. Aragão, C. A. Nobre, J. P. H. Ometto, Land use change emission scenarios: Anticipating a forest transition process in the Brazilian Amazon. *Global Change Biol.* **22**, 1821–1840 (2016).
+15. A. P. D. Aguiar, I. C. G. Vieira, T. O. Assis, E. L. Dalla-Nora, P. M. Toledo, R. A. Oliveira Santos-Junior, M. Batistella, A. S. Coelho, E. K. Savaget, L. E. O. C. Aragão, C. A. Nobre, J. P. H. Ometto, Land use change emission scenarios: Anticipating a forest transition process in the Brazilian Amazon. *Global Change Biol.* **22**, 1821–1840 (2016). https://doi.org/10.1111/gcb.13134
 
-16. X.-P. Song, C. Huang, S. S. Saatchi, M. C. Hansen, J. R. Townshend, Annual Carbon Emissions from Deforestation in the Amazon Basin between 2000 and 2010. *PLOS ONE* **10**, e0126754 (2015).
+16. X.-P. Song, C. Huang, S. S. Saatchi, M. C. Hansen, J. R. Townshend, Annual Carbon Emissions from Deforestation in the Amazon Basin between 2000 and 2010. *PLOS ONE* **10**, e0126754 (2015). https://doi.org/10.1371/journal.pone.0126754
 
-17. C. A. Nobre, P. J. Sellers, J. Shukla, Amazonian deforestation and regional climate change. *J. Clim.* **4**, 957–988 (1991).
+17. C. A. Nobre, P. J. Sellers, J. Shukla, Amazonian deforestation and regional climate change. *J. Clim.* **4**, 957–988 (1991). https://doi.org/10.1175/1520-0442(1991)004<0957:adarcc>2.0.co;2
 
-18. C. A. Nobre, G. Sampaio, L. S. Borma, J. C. Castilla-Rubio, J. S. Silva, M. Cardoso, Land-use and climate change risks in the Amazon and the need of a novel sustainable development paradigm. *Proc. Natl. Acad. Sci. U.S.A.* **113**, 10759–10768 (2016).
+18. C. A. Nobre, G. Sampaio, L. S. Borma, J. C. Castilla-Rubio, J. S. Silva, M. Cardoso, Land-use and climate change risks in the Amazon and the need of a novel sustainable development paradigm. *Proc. Natl. Acad. Sci. U.S.A.* **113**, 10759–10768 (2016). https://doi.org/10.1073/pnas.1605516113
 
-19. W. F. Laurance, D. C. Useche, J. Rendeiro, M. Kalka, C. J. Bradshaw, S. P. Sloan, S. G. Laurance, M. Campbell, K. Abernethy, P. Alvarez, V. Arroyo-Rodriguez, P. Ashton, J. Benítez-Malvido, A. Blom, K. S. Bobo, C. H. Cannon, M. Cao, R. Carroll, C. Chapman, R. Coates, M. Cords, F. Danielsen, B. De Dijn, E. Dinerstein, M. A. Donnelly, D. Edwards, F. Edwards, N. Farwig, P. Fashing, P. M. Forget, M. Foster, G. Gale, D. Harris, R. Harrison, J. Hart, S. Karpanty, W. J. Kress, J. Krishnaswamy, W. Logsdon, J. Lovett, W. Magnusson, F. Maisels, A. R. Marshall, D. McClearn, D. Mudappa, M. R. Nielsen, R. Pearson, N. Pitman, J. van der Ploeg, A. Plumptre, J. Poulsen, M. Quesada, H. Rainey, D. Robinson, C. Roetgers, F. Rovero, F. Scatena, C. Schulze, D. Sheil, T. Struhsaker, J. Terborgh, D. Thomas, R. Timm, J. N. Urbina-Cardona, K. Vasudevan, S. J. Wright, J. C. Arias-G, L. Arroyo, M. Ashton, P. Auzel, D. Babaasa, F. Babweteera, P. Baker, O. Banki, M. Bass, I. Bila-Isia, S. Blake, W. Brockelman, N. Brokaw, C. A. Brühl, S. Bunyavejchewin, J. T. Chao, J. Chave, R. Chellam, C. J. Clark, J. Clavijo, R. Congdon, R. Corlett, H. S. Dattaraja, C. Dave, G. Davies, Bde. M. Beisiegel, Rde. N. da Silva, A. Di Fiore, A. Diesmos, R. Dirzo, D. Doran-Sheehy, M. Eaton, L. Emmons, A. Estrada, C. Ewango, L. Fedigan, F. Feer, B. Fruth, J. G. Willis, U. Goodale, S. Goodman, J. C. Guix, P. Guthiga, W. Haber, K. Hamer, I. Herbinger, J. Hill, Z. Huang, I. F. Sun, K. Ickes, A. Itoh, N. Ivanauskas, B. Jackes, J. Janovec, D. Janzen, M. Jiangming, C. Jin, T. Jones, H. Justiniano, E. Kalko, A. Kasangaki, T. Killeen, H. B. King, E. Klop, C. Knott, I. Koné, E. Kudavidanage, J. L. Ribeiro, J. Lattke, R. Laval, R. Lawton, M. Leal, M. Leighton, M. Lentino, C. Leonel, J. Lindsell, L. Ling-Ling, K. E. Linsenmair, E. Losos, A. Lugo, J. Lwanga, A. L. Mack, M. Martins, W. S. McGraw, R. McNab, L. Montag, J. M. Thompson, J. Nabe-Nielsen, M. Nakagawa, S. Nepal, M. Norconk, V. Novotny, S. O’Donnell, M. Opiang, P. Ouboter, K. Parker, N. Parthasarathy, K. Pisciotta, D. Prawiradilaga, C. Pringle, S. Rajathurai, U. Reichard, G. Reinartz, K. Renton, G. Reynolds, V. Reynolds, E. Riley, M. O. Rödel, J. Rothman, P. Round, S. Sakai, T. Sanaiotti, T. Savini, G. Schaab, J. Seidensticker, A. Siaka, M. R. Silman, T. B. Smith, S. S. de Almeida, N. Sodhi, C. Stanford, K. Stewart, E. Stokes, K. E. Stoner, R. Sukumar, M. Surbeck, M. Tobler, T. Tscharntke, A. Turkalo, G. Umapathy, M. van Weerd, J. V. Rivera, M. Venkataraman, L. Venn, C. Verea, C. V. de Castilho, M. Waltert, B. Wang, D. Watts, W. Weber, P. West, D. Whitacre, K. Whitney, D. Wilkie, S. Williams, D. D. Wright, P. Wright, L. Xiankai, P. Yonzon, F. Zamzani, Averting biodiversity collapse in tropical forest protected areas. *Nature* **489**, 290–294 (2012).
+19. W. F. Laurance, D. C. Useche, J. Rendeiro, M. Kalka, C. J. Bradshaw, S. P. Sloan, S. G. Laurance, M. Campbell, K. Abernethy, P. Alvarez, V. Arroyo-Rodriguez, P. Ashton, J. Benítez-Malvido, A. Blom, K. S. Bobo, C. H. Cannon, M. Cao, R. Carroll, C. Chapman, R. Coates, M. Cords, F. Danielsen, B. De Dijn, E. Dinerstein, M. A. Donnelly, D. Edwards, F. Edwards, N. Farwig, P. Fashing, P. M. Forget, M. Foster, G. Gale, D. Harris, R. Harrison, J. Hart, S. Karpanty, W. J. Kress, J. Krishnaswamy, W. Logsdon, J. Lovett, W. Magnusson, F. Maisels, A. R. Marshall, D. McClearn, D. Mudappa, M. R. Nielsen, R. Pearson, N. Pitman, J. van der Ploeg, A. Plumptre, J. Poulsen, M. Quesada, H. Rainey, D. Robinson, C. Roetgers, F. Rovero, F. Scatena, C. Schulze, D. Sheil, T. Struhsaker, J. Terborgh, D. Thomas, R. Timm, J. N. Urbina-Cardona, K. Vasudevan, S. J. Wright, J. C. Arias-G, L. Arroyo, M. Ashton, P. Auzel, D. Babaasa, F. Babweteera, P. Baker, O. Banki, M. Bass, I. Bila-Isia, S. Blake, W. Brockelman, N. Brokaw, C. A. Brühl, S. Bunyavejchewin, J. T. Chao, J. Chave, R. Chellam, C. J. Clark, J. Clavijo, R. Congdon, R. Corlett, H. S. Dattaraja, C. Dave, G. Davies, Bde. M. Beisiegel, Rde. N. da Silva, A. Di Fiore, A. Diesmos, R. Dirzo, D. Doran-Sheehy, M. Eaton, L. Emmons, A. Estrada, C. Ewango, L. Fedigan, F. Feer, B. Fruth, J. G. Willis, U. Goodale, S. Goodman, J. C. Guix, P. Guthiga, W. Haber, K. Hamer, I. Herbinger, J. Hill, Z. Huang, I. F. Sun, K. Ickes, A. Itoh, N. Ivanauskas, B. Jackes, J. Janovec, D. Janzen, M. Jiangming, C. Jin, T. Jones, H. Justiniano, E. Kalko, A. Kasangaki, T. Killeen, H. B. King, E. Klop, C. Knott, I. Koné, E. Kudavidanage, J. L. Ribeiro, J. Lattke, R. Laval, R. Lawton, M. Leal, M. Leighton, M. Lentino, C. Leonel, J. Lindsell, L. Ling-Ling, K. E. Linsenmair, E. Losos, A. Lugo, J. Lwanga, A. L. Mack, M. Martins, W. S. McGraw, R. McNab, L. Montag, J. M. Thompson, J. Nabe-Nielsen, M. Nakagawa, S. Nepal, M. Norconk, V. Novotny, S. O’Donnell, M. Opiang, P. Ouboter, K. Parker, N. Parthasarathy, K. Pisciotta, D. Prawiradilaga, C. Pringle, S. Rajathurai, U. Reichard, G. Reinartz, K. Renton, G. Reynolds, V. Reynolds, E. Riley, M. O. Rödel, J. Rothman, P. Round, S. Sakai, T. Sanaiotti, T. Savini, G. Schaab, J. Seidensticker, A. Siaka, M. R. Silman, T. B. Smith, S. S. de Almeida, N. Sodhi, C. Stanford, K. Stewart, E. Stokes, K. E. Stoner, R. Sukumar, M. Surbeck, M. Tobler, T. Tscharntke, A. Turkalo, G. Umapathy, M. van Weerd, J. V. Rivera, M. Venkataraman, L. Venn, C. Verea, C. V. de Castilho, M. Waltert, B. Wang, D. Watts, W. Weber, P. West, D. Whitacre, K. Whitney, D. Wilkie, S. Williams, D. D. Wright, P. Wright, L. Xiankai, P. Yonzon, F. Zamzani, Averting biodiversity collapse in tropical forest protected areas. *Nature* **489**, 290–294 (2012). https://doi.org/10.1038/nature11318
 
-20. M. Pfeifer, V. Lefebvre, C. A. Peres, C. Banks-Leite, O. R. Wearn, C. J. Marsh, S. H. M. Butchart, V. Arroyo-Rodríguez, J. Barlow, A. Cerezo, L. Cisneros, N. D’Cruze, D. Faria, A. Hadley, S. M. Harris, B. T. Klingbeil, U. Kormann, L. Lens, G. F. Medina-Rangel, J. C. Morante-Filho, P. Olivier, S. L. Peters, A. Pidgeon, D. B. Ribeiro, C. Scherber, L. Schneider-Maunoury, M. Struebig, N. Urbina-Cardona, J. I. Watling, M. R. Willig, E. M. Wood, R. M. Ewers, Creation of forest edges has a global impact on forest vertebrates. *Nature* **551**, 187–191 (2017).
+20. M. Pfeifer, V. Lefebvre, C. A. Peres, C. Banks-Leite, O. R. Wearn, C. J. Marsh, S. H. M. Butchart, V. Arroyo-Rodríguez, J. Barlow, A. Cerezo, L. Cisneros, N. D’Cruze, D. Faria, A. Hadley, S. M. Harris, B. T. Klingbeil, U. Kormann, L. Lens, G. F. Medina-Rangel, J. C. Morante-Filho, P. Olivier, S. L. Peters, A. Pidgeon, D. B. Ribeiro, C. Scherber, L. Schneider-Maunoury, M. Struebig, N. Urbina-Cardona, J. I. Watling, M. R. Willig, E. M. Wood, R. M. Ewers, Creation of forest edges has a global impact on forest vertebrates. *Nature* **551**, 187–191 (2017). https://doi.org/10.1038/nature24457
 
-21. M. C. Castro, A. Baeza, C. T. Codeço, Z. M. Cucunubá, A. P. Dal’Asta, G. A. De Leo, A. P. Dobson, G. Carrasco-Escobar, R. M. Lana, R. Lowe, A. M. V. Monteiro, M. Pascual, M. Santos-Vega, Development, environmental degradation, and disease spread in the Brazilian Amazon. *PLOS Biol.* **17**, e3000526 (2019).
+21. M. C. Castro, A. Baeza, C. T. Codeço, Z. M. Cucunubá, A. P. Dal’Asta, G. A. De Leo, A. P. Dobson, G. Carrasco-Escobar, R. M. Lana, R. Lowe, A. M. V. Monteiro, M. Pascual, M. Santos-Vega, Development, environmental degradation, and disease spread in the Brazilian Amazon. *PLOS Biol.* **17**, e3000526 (2019). https://doi.org/10.1371/journal.pbio.3000526
 
 22. D. Nepstad, B. S. Soares-Filho, F. Merry, A. Lima, P. Moutinho, J. Carter, M. Bowman, A. Cattaneo, H. Rodrigues, S. Schwartzman, D. G. McGrath, C. M. Stickler, R. Lubowski, P. Piris-Cabezas, S. Rivero, A. Alencar, O. Almeida, O. Stella, The end of deforestation in the Brazilian Amazon. *Science* **326**, 1350–1351 (2009).
 
 23. Instituto Nacional de Pesquisas Espaciais (INPE), Programa de Monitoramento da Amazônia e demais biomas. Desmatamento: Amazônia Legal (INPE, Coordenação Geral de Observação da Terra, 2019); http://terrabrasilis.dpi.inpe.br/downloads/.
 
-24. E. Matricardi, D. L. Skole, M. A. Pedlowski, W. Chomentowski, Assessment of forest disturbances by selective logging and forest fires in the Brazilian Amazon using Landsat data. *Int. J. Remote Sens.* **34**, 1057–1086 (2013).
+24. E. Matricardi, D. L. Skole, M. A. Pedlowski, W. Chomentowski, Assessment of forest disturbances by selective logging and forest fires in the Brazilian Amazon using Landsat data. *Int. J. Remote Sens.* **34**, 1057–1086 (2013). https://doi.org/10.1080/01431161.2012.717182
 
-25. E. A. T. Matricardi, D. L. Skole, M. A. Cochrane, J. Qi, W. Chomentowski, Monitoring selective logging in tropical evergreen forests using Landsat: Multitemporal regional analyses in Mato Grosso, Brazil. *Earth Interact.* **9**, 1–24 (2005).
+25. E. A. T. Matricardi, D. L. Skole, M. A. Cochrane, J. Qi, W. Chomentowski, Monitoring selective logging in tropical evergreen forests using Landsat: Multitemporal regional analyses in Mato Grosso, Brazil. *Earth Interact.* **9**, 1–24 (2005). https://doi.org/10.1175/ei142.1
 
-26. E. A. T. Matricardi, D. L. Skole, M. Cochrane, M. A. Pedlowski, W. Chomentowski, Multi-temporal assessment of selective logging in the Brazilian Amazon using Landsat data. *Int. J. Remote Sens.* **28**, 63–82 (2007).
+26. E. A. T. Matricardi, D. L. Skole, M. Cochrane, M. A. Pedlowski, W. Chomentowski, Multi-temporal assessment of selective logging in the Brazilian Amazon using Landsat data. *Int. J. Remote Sens.* **28**, 63–82 (2007). https://doi.org/10.1080/01431160600763014
 
-27. E. A. T. Matricardi, D. L. Skole, M. A. Pedlowski, W. Chomentowski, L. C. Fernandes, Assessment of tropical forest degradation by selective logging and fire using Landsat imagery. *Remote Sens. Environ.* **114**, 1117–1129 (2010).
+27. E. A. T. Matricardi, D. L. Skole, M. A. Pedlowski, W. Chomentowski, L. C. Fernandes, Assessment of tropical forest degradation by selective logging and fire using Landsat imagery. *Remote Sens. Environ.* **114**, 1117–1129 (2010). https://doi.org/10.1016/j.rse.2010.01.001
 
-28. O. B. Costa, E. A. T. Matricardi, M. A. Pedlowski, E. P. Miguel, R. O. Gaspar, Selective logging detection in the Brazilian Amazon. *Floresta Ambient.* **26**, e20170634 (2019).
+28. O. B. Costa, E. A. T. Matricardi, M. A. Pedlowski, E. P. Miguel, R. O. Gaspar, Selective logging detection in the Brazilian Amazon. *Floresta Ambient.* **26**, e20170634 (2019). https://doi.org/10.1590/2179-8087.063417
 
 29. See supplementary materials.
 
 30. D. L. Skole, M. A. Cochrane, E. A. Matricardi, W. Chomentowski, M. Pedlowski, D. Kimble, “Pattern to process in the Amazon Region: Measuring forest conversion, regeneration and degradation” in *Land Change Science: Observing, Monitoring, and Understanding Trajectories of Change on the Earth’s Surface*, G. Gutman, A. C. Janetos, C. O. Justice, E. F. Moran, J. F. Mustard, R. R. Rindfuss, D. Skole, B. L. Turner II, M. A. Cochrane, Eds. (Kluwer Academic, 2004), pp. 77–95.
 
-31. G. P. Asner, E. N. Broadbent, P. J. C. Oliveira, M. Keller, D. E. Knapp, J. N. M. Silva, Condition and fate of logged forests in the Brazilian Amazon. *Proc. Natl. Acad. Sci. U.S.A.* **103**, 12947–12950 (2006).
+31. G. P. Asner, E. N. Broadbent, P. J. C. Oliveira, M. Keller, D. E. Knapp, J. N. M. Silva, Condition and fate of logged forests in the Brazilian Amazon. *Proc. Natl. Acad. Sci. U.S.A.* **103**, 12947–12950 (2006). https://doi.org/10.1073/pnas.0604093103
 
-32. W. F. Laurance, J. L. C. Camargo, R. C. C. Luizão, S. G. Laurance, S. L. Pimm, E. M. Bruna, P. C. Stouffer, G. B. Williamson, J. Benítez-Malvido, H. L. Vasconcelos, K. S. Van Houtan, C. E. Zartman, S. A. Boyle, R. K. Didham, A. Andrade, T. E. Lovejoy, The fate of Amazonian forest fragments: A 32-year investigation. *Biol. Conserv.* **144**, 56–67 (2011).
+32. W. F. Laurance, J. L. C. Camargo, R. C. C. Luizão, S. G. Laurance, S. L. Pimm, E. M. Bruna, P. C. Stouffer, G. B. Williamson, J. Benítez-Malvido, H. L. Vasconcelos, K. S. Van Houtan, C. E. Zartman, S. A. Boyle, R. K. Didham, A. Andrade, T. E. Lovejoy, The fate of Amazonian forest fragments: A 32-year investigation. *Biol. Conserv.* **144**, 56–67 (2011). https://doi.org/10.1016/j.biocon.2010.09.021
 
-33. S. L. Pimm, T. Brooks, Conservation: Forest fragments, facts, and fallacies. *Curr. Biol.* **23**, R1098–R1101 (2013).
+33. S. L. Pimm, T. Brooks, Conservation: Forest fragments, facts, and fallacies. *Curr. Biol.* **23**, R1098–R1101 (2013). https://doi.org/10.1016/j.cub.2013.10.024
 
 34. S. L. Pimm, C. N. Jenkins, R. Abell, T. M. Brooks, J. L. Gittleman, L. N. Joppa, P. H. Raven, C. M. Roberts, J. O. Sexton, The biodiversity of species and their rates of extinction, distribution, and protection. *Science* **344**, 1246752 (2014).
 
-35. G. Ferraz, G. J. Russell, P. C. Stouffer, R. O. Bierregaard Jr., S. L. Pimm, T. E. Lovejoy, Rates of species loss from Amazonian forest fragments. *Proc. Natl. Acad. Sci. U.S.A.* **100**, 14069–14073 (2003).
+35. G. Ferraz, G. J. Russell, P. C. Stouffer, R. O. Bierregaard Jr., S. L. Pimm, T. E. Lovejoy, Rates of species loss from Amazonian forest fragments. *Proc. Natl. Acad. Sci. U.S.A.* **100**, 14069–14073 (2003). https://doi.org/10.1073/pnas.2336195100
 
 36. Tropical Rain Forest Information Center at Michigan State University, Deforestation database for the Brazilian Amazon (1992, 1996, and 1999) (2001); www.goeslab.us/amazondata
 
-37. D. M. Bell, W. B. Cohen, M. Reilly, Z. Yang, Visual interpretation and time series modeling of Landsat imagery highlight drought’s role in forest canopy declines. *Ecosphere* **9**, e02195 (2018).
+37. D. M. Bell, W. B. Cohen, M. Reilly, Z. Yang, Visual interpretation and time series modeling of Landsat imagery highlight drought’s role in forest canopy declines. *Ecosphere* **9**, e02195 (2018). https://doi.org/10.1002/ecs2.2195
 
-38. R. C. Grecchi, R. Beuchle, Y. E. Shimabukuro, L. E. O. C. Aragão, E. Arai, D. Simonetti, F. Achard, An integrated remote sensing and GIS approach for monitoring areas affected by selective logging: A case study in northern Mato Grosso, Brazilian Amazon. *Int. J. Appl. Earth Obs. Geoinf.* **61**, 70–80 (2017).
+38. R. C. Grecchi, R. Beuchle, Y. E. Shimabukuro, L. E. O. C. Aragão, E. Arai, D. Simonetti, F. Achard, An integrated remote sensing and GIS approach for monitoring areas affected by selective logging: A case study in northern Mato Grosso, Brazilian Amazon. *Int. J. Appl. Earth Obs. Geoinf.* **61**, 70–80 (2017). https://doi.org/10.1016/j.jag.2017.05.001
 
-39. C. Gómez, J. C. White, M. A. Wulder, Optical remotely sensed time series data for land cover classification: A review. *ISPRS J. Photogramm. Remote Sens.* **116**, 55–72 (2016).
+39. C. Gómez, J. C. White, M. A. Wulder, Optical remotely sensed time series data for land cover classification: A review. *ISPRS J. Photogramm. Remote Sens.* **116**, 55–72 (2016). https://doi.org/10.1016/j.isprsjprs.2016.03.008
 
 40. D. Skole, C. Tucker, Tropical deforestation and habitat fragmentation in the Amazon: Satellite data from 1978 to 1988. *Science* **260**, 1905–1910 (1993).
 
-41. W. F. Laurance, Edge effects in tropical forest fragments: Application of a model for the design of nature reserves. *Biol. Conserv.* **57**, 205–219 (1991).
+41. W. F. Laurance, Edge effects in tropical forest fragments: Application of a model for the design of nature reserves. *Biol. Conserv.* **57**, 205–219 (1991). https://doi.org/10.1016/0006-3207(91)90139-z
 
-42. J. R. Malcolm, Edge Effects in Central Amazonian Forest Fragments. *Ecology* **75**, 2438–2445 (1994).
+42. J. R. Malcolm, Edge Effects in Central Amazonian Forest Fragments. *Ecology* **75**, 2438–2445 (1994). https://doi.org/10.2307/1940897
 
 43. G. P. Asner, D. E. Knapp, E. N. Broadbent, P. J. C. Oliveira, M. Keller, J. N. Silva, Selective logging in the Brazilian Amazon. *Science* **310**, 480–482 (2005).
 
 44. M. A. Cochrane, A. Alencar, M. D. Schulze, C. M. Souza Jr., D. C. Nepstad, P. Lefebvre, E. A. Davidson, Positive feedbacks in the fire dynamic of closed canopy tropical forests. *Science* **284**, 1832–1835 (1999).
 
-45. M. A. Cochrane, Fire science for rainforests. *Nature* **421**, 913–919 (2003).
+45. M. A. Cochrane, Fire science for rainforests. *Nature* **421**, 913–919 (2003). https://doi.org/10.1038/nature01437

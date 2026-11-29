@@ -8,28 +8,28 @@ source: "oxfordacademic_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14130
+token_estimate: 14276
 ---
 
 # Text mining for modeling of protein complexes enhanced by machine learning
 
 ## Abstract
 
-Motivation
+### Motivation
 
 Procedures for structural modeling of protein–protein complexes (protein docking) produce a number of models which need to be further analyzed and scored. Scoring can be based on independently determined constraints on the structure of the complex, such as knowledge of amino acids essential for the protein interaction. Previously, we showed that text mining of residues in freely available PubMed abstracts of papers on studies of protein–protein interactions may generate such constraints. However, absence of post-processing of the spotted residues reduced usability of the constraints, as a significant number of the residues were not relevant for the binding of the specific proteins.
 
-Results
+### Results
 
 We explored filtering of the irrelevant residues by two machine learning approaches, Deep Recursive Neural Network (DRNN) and Support Vector Machine (SVM) models with different training/testing schemes. The results showed that the DRNN model is superior to the SVM model when training is performed on the PMC-OA full-text articles and applied to classification (interface or non-interface) of the residues spotted in the PubMed abstracts. When both training and testing is performed on full-text articles or on abstracts, the performance of these models is similar. Thus, in such cases, there is no need to utilize computationally demanding DRNN approach, which is computationally expensive especially at the training stage. The reason is that SVM success is often determined by the similarity in data/text patterns in the training and the testing sets, whereas the sentence structures in the abstracts are, in general, different from those in the full text articles.
 
-Availabilityand implementation
+### Availabilityand implementation
 
 The code and the datasets generated in this study are available at [https://gitlab.ku.edu/vakser-lab-public/text-mining/-/tree/2020-09-04](https://gitlab.ku.edu/vakser-lab-public/text-mining/-/tree/2020-09-04).
 
-Supplementary information
+### Supplementary information
 
-Supplementary data are available at *Bioinformatics* online.
+[Supplementary data](https://oup.silverchair-cdn.com/oup/backfile/Content_public/Journal/bioinformatics/37/4/10.1093_bioinformatics_btaa823/2/btaa823_supplementary_data.pdf?Expires=1798958971&Signature=HF5D7cTwjmyY-qTz~qfewLxPcZ7DHS60m5bw2VZrrEk8DFhyzQQ49sdAa~p-kROxNNH37oomjA5Bef0h~8~Dnqryroi~fzsrMe80qaVbDN7PaTCs0F89M-VVy-7ugC3PFCHGKZSz2alS32uXONymEvuDgLH3X1apc45dnijUpYg6mdEO3QdzZ-5dTv0PMmcbvK8KT2RHnP2wKoTMzP7pHyN5mq40c~eXKFYhvZHERrC6R7maJrHdLaz1YKNJ3J1y4lGXNXND2n71P4SaJ3bLee-bUdcpQLwOnHqpsldJnl3A5nL7r~ho8lgGSrWfyfNevJoy30hVjchM38P5D3Unug__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA) are available at *Bioinformatics* online.
 
 ## 1 Introduction
 
@@ -49,11 +49,11 @@ Earlier, we implemented an algorithm that searches for the patterns of letters a
 
 ### 2.1 Basic TM protocol
 
-Our basic TM tool consists of information retrieval (IR; retrieval of publications relevant to a particular pair of interacting proteins), and information extraction (IE; extraction of residues in the abstracts of identified publications) (Badal *et al.*, 2015). In this study, in addition to using PubMed resources from [https://www.ncbi.nlm.nih.gov/](https://www.ncbi.nlm.nih.gov/) (NCBI Resource Coordinators, 2013), we also downloaded and stored locally the PMC-OA full text articles from [http://www.ncbi.nlm.nih.gov/pmc/tools/ftp/](http://www.ncbi.nlm.nih.gov/pmc/tools/ftp/). Thus, the IR stage was modified to incorporate the local availability of the full-text articles, as opposed to E-fetch from the E-utilities for the PubMed abstracts. PMID (a unique ID for a PubMed abstract) and PMCID (a unique ID for a PMC-OA full-text articles) are different for the same article. For computational efficiency, mapping between them, allowing fetching of a full-text article given a PMID of its abstract, was implemented as a PostgreSQL table. As in our previous study (Badal *et al.*, 2015), articles, relevant to a protein pair, were retrieved by AND-queries (requiring that both proteins in the complex are mentioned in the text) and OR-queries (either of the proteins is mentioned) using NCBI E-utilities ([http://www.ncbi.nlm.nih.gov/books/NBK25501](http://www.ncbi.nlm.nih.gov/books/NBK25501)). Then using PMID-PMCID mapping, the available full-text articles for that protein pair were identified (for 2 640 816 PMID only 196 912 PMCID were mapped). These full-text articles and abstracts were subjected to the IE stage of the protocol ([Fig. 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-f1)), which spots different variations of the residue name and its number (Badal *et al.*, 2015). A simple residue filtering was performed by checking that the residues are on the protein surfaces. All or part of residue-containing sentences (hereafter termed as R-sentences) from the full-text articles were used to estimate the effectiveness of the basic TM on the full-texts and to train the DRNN and the SVM models. The trained models were used to classify residues found in the PubMed abstracts and full-text articles as interface or non-interface. In the same training/testing scenarios, both SVM and DRNN models used the same list of raw-mined residues. Thus, the difference in performance of the ML models generated by the two approaches originates only from the difference in the text manipulation steps (see below).
+Our basic TM tool consists of information retrieval (IR; retrieval of publications relevant to a particular pair of interacting proteins), and information extraction (IE; extraction of residues in the abstracts of identified publications) (Badal *et al.*, 2015). In this study, in addition to using PubMed resources from [https://www.ncbi.nlm.nih.gov/](https://www.ncbi.nlm.nih.gov/) (NCBI Resource Coordinators, 2013), we also downloaded and stored locally the PMC-OA full text articles from [http://www.ncbi.nlm.nih.gov/pmc/tools/ftp/](http://www.ncbi.nlm.nih.gov/pmc/tools/ftp/). Thus, the IR stage was modified to incorporate the local availability of the full-text articles, as opposed to E-fetch from the E-utilities for the PubMed abstracts. PMID (a unique ID for a PubMed abstract) and PMCID (a unique ID for a PMC-OA full-text articles) are different for the same article. For computational efficiency, mapping between them, allowing fetching of a full-text article given a PMID of its abstract, was implemented as a PostgreSQL table. As in our previous study (Badal *et al.*, 2015), articles, relevant to a protein pair, were retrieved by AND-queries (requiring that both proteins in the complex are mentioned in the text) and OR-queries (either of the proteins is mentioned) using NCBI E-utilities ([http://www.ncbi.nlm.nih.gov/books/NBK25501](http://www.ncbi.nlm.nih.gov/books/NBK25501)). Then using PMID-PMCID mapping, the available full-text articles for that protein pair were identified (for 2 640 816 PMID only 196 912 PMCID were mapped). These full-text articles and abstracts were subjected to the IE stage of the protocol ([Fig. 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#405951923)), which spots different variations of the residue name and its number (Badal *et al.*, 2015). A simple residue filtering was performed by checking that the residues are on the protein surfaces. All or part of residue-containing sentences (hereafter termed as R-sentences) from the full-text articles were used to estimate the effectiveness of the basic TM on the full-texts and to train the DRNN and the SVM models. The trained models were used to classify residues found in the PubMed abstracts and full-text articles as interface or non-interface. In the same training/testing scenarios, both SVM and DRNN models used the same list of raw-mined residues. Thus, the difference in performance of the ML models generated by the two approaches originates only from the difference in the text manipulation steps (see below).
 
 ![Figure 1](acquisition/assets-2026-09-15/oxfordacademic-headless-005-http_response_entity.bin)
 
-**Fig. 1.** Flowchart of the text-mining system. Algorithm of the TM with the SVM model is the same as in (Badal *et al.*, 2018) and thus is not shown in detail. Both full text sets are unified in one training set (shown by the dashed line) when the trained NN is tested on the PubMed abstracts
+**Figure 1.** Flowchart of the text-mining system. Algorithm of the TM with the SVM model is the same as in (Badal *et al.*, 2018) and thus is not shown in detail. Both full text sets are unified in one training set (shown by the dashed line) when the trained NN is tested on the PubMed abstracts
 
 ### 2.2 Evaluating performance of the TM protocol
 
@@ -97,7 +97,7 @@ Docking by our GRAMM procedure (Vakser, 1998) was evaluated on the unbound prote
 
 ### 3.1 Architecture of NN
 
-For the DRNN training, we generated PPI-specific sentiment tree bank, which is a set of binary trees ([Fig. 2](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-f2)) of the R-sentences from the training set with each leaf and internal node tagged by a sentiment labels $a_{j}$ and $b_{j}$, respectively (*j* counts words in the sentence). According to the Stanford Sentiment Treebank (Socher *et al.*, 2013), we utilized five standard sentiment classes: very +ive (labeled 4), +ive (3), neutral (2), -ive (1), very –ive (0). In our case, a sentiment (or more precisely, its label), quantifies the degree to which the information in a sentence is relevant to protein–protein docking, i.e. how likely residues mentioned in the sentence are at the protein–protein interface (label 4 is most probable and label 0 is least probable). In a sentence of *N* words, the *b<sub>j</sub>* is calculated as
+For the DRNN training, we generated PPI-specific sentiment tree bank, which is a set of binary trees ([Fig. 2](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#405951938)) of the R-sentences from the training set with each leaf and internal node tagged by a sentiment labels $a_{j}$ and $b_{j}$, respectively (*j* counts words in the sentence). According to the Stanford Sentiment Treebank (Socher *et al.*, 2013), we utilized five standard sentiment classes: very +ive (labeled 4), +ive (3), neutral (2), -ive (1), very –ive (0). In our case, a sentiment (or more precisely, its label), quantifies the degree to which the information in a sentence is relevant to protein–protein docking, i.e. how likely residues mentioned in the sentence are at the protein–protein interface (label 4 is most probable and label 0 is least probable). In a sentence of *N* words, the *b<sub>j</sub>* is calculated as
 
 $$
 b_{j} = \max \left({b_{j - 1},a_{j}} \right)\ {}\text{or}\ {}b_{j} = \min \left({b_{j - 1},a_{j}} \right),\ {}j = 2,\ldots,N,
@@ -117,15 +117,15 @@ where *F<sub>j</sub>* is the fixed sentiment label for PPI+ive and PPI-ive keywo
 
 ![Figure 2](acquisition/assets-2026-09-15/oxfordacademic-headless-006-http_response_entity.bin)
 
-**Fig. 2.** Schematic representation of a sentence binary tree and associated sentiment labels
+**Figure 2.** Schematic representation of a sentence binary tree and associated sentiment labels
 
 Such labeling scheme ensures that the final sentiment label of a sentence mentioning interface residues is 3 or 4 (0 or 1 for sentences with non-interface residues) and captures the baseline trend of a sentiment, steadily increasing for the positive and decreasing for the negative sentences. The sets of *a<sub>j</sub>* and *b<sub>j</sub>* were the first part of the input, necessary for the DRNN training.
 
-The second part of the training input was a set of initial word vectors (numeric weights associated with the word), $\{\overset{\rightarrow}{v^{k}}\}$, for each of the 74 438 unique words in the sentences of the training set (out of ∼20 M total words). The vectors were generated by the word2vec program with skip-gram model (a predictive language model that works well for even rarely used words) and the default training window size of 10 (the number of considered words in the context) (Mikolov *et al.*, 2013a). The dimensionality of the word vectors was set to 300, considered sufficient for complex NLP tasks (Jurafsky and Martin, 2017; Mikolov *et al.*, 2013b; Pennington *et al.*, 2014). The word vectors corresponding to similar words were distributed close to each other ([Fig. 3](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-f3)). The amino acids were in one region of the vector space, as were the words associated with shapes. Similarly, co-localized were words such as ‘interaction’ and ‘complex.’ Antonyms, such as hydrophobic, hydrophilic, are also in the proximity of each other, indicating that these terms are linguistically interchangeable.
+The second part of the training input was a set of initial word vectors (numeric weights associated with the word), $\{\overset{\rightarrow}{v^{k}}\}$, for each of the 74 438 unique words in the sentences of the training set (out of ∼20 M total words). The vectors were generated by the word2vec program with skip-gram model (a predictive language model that works well for even rarely used words) and the default training window size of 10 (the number of considered words in the context) (Mikolov *et al.*, 2013a). The dimensionality of the word vectors was set to 300, considered sufficient for complex NLP tasks (Jurafsky and Martin, 2017; Mikolov *et al.*, 2013b; Pennington *et al.*, 2014). The word vectors corresponding to similar words were distributed close to each other ([Fig. 3](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#405951941)). The amino acids were in one region of the vector space, as were the words associated with shapes. Similarly, co-localized were words such as ‘interaction’ and ‘complex.’ Antonyms, such as hydrophobic, hydrophilic, are also in the proximity of each other, indicating that these terms are linguistically interchangeable.
 
 ![Figure 3](acquisition/assets-2026-09-15/oxfordacademic-headless-007-http_response_entity.bin)
 
-**Fig. 3.** Example of the initial word vectors distribution. Highlighted areas show similar words in the same region of the vector space. The distribution was generated by arbitrarily choosing a set of 55 words that are typically found in PPI publications, not meeting any scientific criteria, but representing a rich mix of domain vocabulary. The words were put in a list, along with the file containing word-vector lookup table (output of word2vec). The t-SNE software (van der Maaten and Hinton, 2008) extracted relevant 55 word-vectors and performed dimensionality reduction, until the required criteria of given perplexity (40) is met and the final dimensionality is reduced to 2. The points were plotted and labelled using pyplot in a python script. The highlighted areas were overlaid on the graph
+**Figure 3.** Example of the initial word vectors distribution. Highlighted areas show similar words in the same region of the vector space. The distribution was generated by arbitrarily choosing a set of 55 words that are typically found in PPI publications, not meeting any scientific criteria, but representing a rich mix of domain vocabulary. The words were put in a list, along with the file containing word-vector lookup table (output of word2vec). The t-SNE software (van der Maaten and Hinton, 2008) extracted relevant 55 word-vectors and performed dimensionality reduction, until the required criteria of given perplexity (40) is met and the final dimensionality is reduced to 2. The points were plotted and labelled using pyplot in a python script. The highlighted areas were overlaid on the graph
 
 Both input components were submitted to the program drsv ([https://github.com/oir/deep-recursive](https://github.com/oir/deep-recursive)) (Irsoy and Cardie, 2014a) to train 3-layers DRNN model. The DRNN learned over ∼10 epochs (epoch is defined as a sweep through the entire training set). Beyond 10 epochs, DRNN was getting over-trained (Supplementary Fig. S1). The same program was used to evaluate the sentiment for the entire or partial sentences using trained DRNN model. In this case, the input consisted of the sentiment labels *a<sub>j</sub>* ([Equation 2](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#jumplink-e2)) assigned to the words of a sentence or its parts. Such DRNN architecture with corresponding sentiment treebanks (domain knowledge specific or generic) is widely used \[e.g. in the analysis of Netflix movie reviews (Irsoy and Cardie, 2014a; Socher *et al.*, 2013)\].
 
@@ -151,23 +151,23 @@ d Ratio of *L*<sub>tot</sub> and total number of complexes (579).
 e Ratio of *L*<sub>int</sub> and total number of complexes (579).
 f Ratio of *L*<sub>int</sub> and *L*<sub>tot</sub>.
 
-The limited access to the full texts is counterweighted by the abundant information in them, as the overall TM performance on the PMC-OA full-text articles is comparable to that on the PubMed abstracts ([Table 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T1)). Significantly better TM performance on PMC-OA full-texts than on the PMC-OA abstracts ([Table 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T1)) points to more frequent mentioning of residues in the full texts (for 149 complexes, all mined residues were in the full texts only). However, due to lesser space constraints in the full texts, residues there are mentioned in a variety of contexts. This leads to a significantly larger number of PPI-irrelevant residues in the full texts than in the abstracts (corresponding bars at *P*<sub>TM</sub>=0 and *P*<sub>TM</sub>=1 in [Fig. 4](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-f4)).
+The limited access to the full texts is counterweighted by the abundant information in them, as the overall TM performance on the PMC-OA full-text articles is comparable to that on the PubMed abstracts ([Table 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T1)). Significantly better TM performance on PMC-OA full-texts than on the PMC-OA abstracts ([Table 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T1)) points to more frequent mentioning of residues in the full texts (for 149 complexes, all mined residues were in the full texts only). However, due to lesser space constraints in the full texts, residues there are mentioned in a variety of contexts. This leads to a significantly larger number of PPI-irrelevant residues in the full texts than in the abstracts (corresponding bars at *P*<sub>TM</sub>=0 and *P*<sub>TM</sub>=1 in [Fig. 4](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#405951947)).
 
 ![Figure 4](acquisition/assets-2026-09-15/oxfordacademic-headless-008-http_response_entity.bin)
 
-**Fig. 4.** Basic TM on abstracts and full-texts. The performance *P*<sub>TM</sub> for individual complexes was calculated by [Equation 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#jumplink-e1). The distribution is normalized to the total number of complexes for which residues were extracted ([Table 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T1))
+**Figure 4.** Basic TM on abstracts and full-texts. The performance *P*<sub>TM</sub> for individual complexes was calculated by [Equation 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#jumplink-e1). The distribution is normalized to the total number of complexes for which residues were extracted ([Table 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T1))
 
 Research on a specific protein interaction could be published only in journals with limited access to their full texts. Our results indicated that for a significant part of the complexes in our set (75 out of 579, or ∼13%) this is indeed the case (one such example is shown in Supplementary Fig. S2 with the detailed description in Supplementary Text S1). Thus, we argue that, at least presently, PMC-OA full-text articles are more suitable for thorough analysis of residue-mentioning context (with consequent application to the residue purging in the PubMed abstracts) rather than for the extraction of the raw information.
 
-Both SVM and DRNN models similarly affected the TM of the full-text articles ([Table 2](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T2) and [Fig. 5](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-f5)) and their abstracts (Supplementary Table S2 and Fig. S3). SVM model purged all initially mined residues (i.e. all mined residues were considered non-interface ones) for a smaller number of complexes (second column in [Table 2](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T2)). At the same time, it was slightly better in removing non-interface residues from the full-text articles (last column in [Table 2](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T2)). Compared to the basic TM, both SVM and DRNN models for the full-text articles significantly increased the fraction of complexes, for which all mined residues are located at the complex interfaces. In the abstracts of the PMC-OA articles, DRNN and SVM removed all retrieved abstracts with the residues for ∼70% of the complexes. Thus, the difference between the two models was not statistically significant. The performance of the SVM model only slightly depends on the keywords used for the SVM training and testing \[Supplementary Table S3 and Fig. S4 show the results for the SVM model with the manually selected keywords from our previous study (Badal *et al.*, 2018)\]. In our simplified scheme, we assigned a definite sentiment only to frequently appearing words designated as PPI keywords. Thus, we could miss infrequently occurring words or word groups that carry a strong sentiment. This is illustrated in [Figure 6](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-f6) where residue Asp53 at the interface of heat shock HSP82 and AHA1 proteins was incorrectly filtered by both SVM and DRNN models. However, human reader can easily identify this residue as the interface one (additional examples in Supplementary Text S3). In the future, performance of a DRNN model can be potentially improved by the use of PPI-specific hand-curated sentiment tree bank.
+Both SVM and DRNN models similarly affected the TM of the full-text articles ([Table 2](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T2) and [Fig. 5](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#405951950)) and their abstracts (Supplementary Table S2 and Fig. S3). SVM model purged all initially mined residues (i.e. all mined residues were considered non-interface ones) for a smaller number of complexes (second column in [Table 2](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T2)). At the same time, it was slightly better in removing non-interface residues from the full-text articles (last column in [Table 2](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T2)). Compared to the basic TM, both SVM and DRNN models for the full-text articles significantly increased the fraction of complexes, for which all mined residues are located at the complex interfaces. In the abstracts of the PMC-OA articles, DRNN and SVM removed all retrieved abstracts with the residues for ∼70% of the complexes. Thus, the difference between the two models was not statistically significant. The performance of the SVM model only slightly depends on the keywords used for the SVM training and testing \[Supplementary Table S3 and Fig. S4 show the results for the SVM model with the manually selected keywords from our previous study (Badal *et al.*, 2018)\]. In our simplified scheme, we assigned a definite sentiment only to frequently appearing words designated as PPI keywords. Thus, we could miss infrequently occurring words or word groups that carry a strong sentiment. This is illustrated in [Figure 6](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#405951951) where residue Asp53 at the interface of heat shock HSP82 and AHA1 proteins was incorrectly filtered by both SVM and DRNN models. However, human reader can easily identify this residue as the interface one (additional examples in Supplementary Text S3). In the future, performance of a DRNN model can be potentially improved by the use of PPI-specific hand-curated sentiment tree bank.
 
 ![Figure 5](acquisition/assets-2026-09-15/oxfordacademic-headless-009-http_response_entity.bin)
 
-**Fig. 5.** Comparison of text-mining protocols on full texts. Both SVM and DRNN were trained on reduced full-text training set. The performance *P*<sub>TM</sub> was calculated by [Equation 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#jumplink-e1). The distribution is normalized to the total number of complexes for which residues were extracted ([Table 2](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T2))
+**Figure 5.** Comparison of text-mining protocols on full texts. Both SVM and DRNN were trained on reduced full-text training set. The performance *P*<sub>TM</sub> was calculated by [Equation 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#jumplink-e1). The distribution is normalized to the total number of complexes for which residues were extracted ([Table 2](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T2))
 
 ![Figure 6](acquisition/assets-2026-09-15/oxfordacademic-headless-010-http_response_entity.bin)
 
-**Fig. 6.** Example of residues mined from full texts. The structure is 1usu, chain A (gray) and B (cyan). Out of six residues identified by the basic TM (four at the interface, in green and blue, and two not at the interface, in red) NLP SVM and DRNN models correctly classified three interface residues (green) and failed to identify Asp53 (which could be easily identified by a human reader, see Supplementary Text S2). Only one non-interface residue (magenta) was mined from the PubMed abstracts. The abstracts from PMC-OA did not predict any residues in basic TM. Details are in Supplementary Text S2
+**Figure 6.** Example of residues mined from full texts. The structure is 1usu, chain A (gray) and B (cyan). Out of six residues identified by the basic TM (four at the interface, in green and blue, and two not at the interface, in red) NLP SVM and DRNN models correctly classified three interface residues (green) and failed to identify Asp53 (which could be easily identified by a human reader, see Supplementary Text S2). Only one non-interface residue (magenta) was mined from the PubMed abstracts. The abstracts from PMC-OA did not predict any residues in basic TM. Details are in Supplementary Text S2
 
 **Table 2.** Overall TM performance on test set of PMC-OA full-text articles retrieved by OR-queries with simplified residue filtering (basic TM) and with residue filtering by SVM and DRNN models trained on reduced full-text training set
 
@@ -186,11 +186,11 @@ f From Equation 6 with values from basic TM (first row) as *X*<sub>2</sub>.
 
 ### 3.3 TM of abstracts
 
-When both SVM and DRNN models are trained on full-text articles, and applied to classification of residues in the abstracts, the results are similar, with somewhat better performance of the DRNN model (reflected in the last column of [Table 3](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T3) and the rightmost columns of [Fig. 7](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-f7)). For this model, however, the larger fraction of complexes with only interface residues in the final list is counterweighted by the largest fraction of complexes, for which only non-interface residues were mined (left- and rightmost columns in [Fig. 7](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-f7)). The training of the DRNN model was done on the entire set of full-text articles, but its performance only weakly depends on the size of the training set (Supplementary Table S4 and Fig. S5). The SVM model was better in removing complexes with only non-interface residues mined, but failed in increasing the number of complexes, for which all mined residues are PPI-relevant ([Table 3](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T3)).
+When both SVM and DRNN models are trained on full-text articles, and applied to classification of residues in the abstracts, the results are similar, with somewhat better performance of the DRNN model (reflected in the last column of [Table 3](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T3) and the rightmost columns of [Fig. 7](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#405951955)). For this model, however, the larger fraction of complexes with only interface residues in the final list is counterweighted by the largest fraction of complexes, for which only non-interface residues were mined (left- and rightmost columns in [Fig. 7](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#405951955)). The training of the DRNN model was done on the entire set of full-text articles, but its performance only weakly depends on the size of the training set (Supplementary Table S4 and Fig. S5). The SVM model was better in removing complexes with only non-interface residues mined, but failed in increasing the number of complexes, for which all mined residues are PPI-relevant ([Table 3](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T3)).
 
 ![Figure 7](acquisition/assets-2026-09-15/oxfordacademic-headless-011-http_response_entity.bin)
 
-**Fig. 7.** Comparison of text-mining protocols on abstracts. The PubMed abstracts were retrieved by the OR-queries with simplified residue filtering (basic TM) and with the residue filtering by SVM model and DRNN. Both SVM and DRNN were trained on entire full-text training set. DRNN was applied for classifying residues in the entire sentence and with 7-words window around the mined residues. The performance *P*<sub>TM</sub> for individual complexes was calculated by [Equation 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#jumplink-e1). The distribution is normalized to the total number of complexes for which residues were extracted ([Table 3](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T3))
+**Figure 7.** Comparison of text-mining protocols on abstracts. The PubMed abstracts were retrieved by the OR-queries with simplified residue filtering (basic TM) and with the residue filtering by SVM model and DRNN. Both SVM and DRNN were trained on entire full-text training set. DRNN was applied for classifying residues in the entire sentence and with 7-words window around the mined residues. The performance *P*<sub>TM</sub> for individual complexes was calculated by [Equation 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#jumplink-e1). The distribution is normalized to the total number of complexes for which residues were extracted ([Table 3](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T3))
 
 **Table 3.** Overall TM performance on PubMed abstracts retrieved by OR-queries with simplified residue filtering (basic TM) and with residue filtering by the SVM and DRNN models
 
@@ -211,19 +211,19 @@ f From Equation 6 with values from basic TM (first row) as *X*<sub>2</sub>.
 
 We argue that performance of the SVM model suffered from the different structure of sentences in the full-texts and the abstracts. The DRNN model learns data/text patterns at a higher level of generality, and thus easily adapts to different domains, as diverse as, for example, protein docking and Netflix movie reviews. This suggests the use of DL algorithms for analysis of TM results when, for example, a particular PPI is widely studied by a variety of authors using different lexical semantic styles. On the other hand, SVM models may be better in finer analysis of articles of the same group of authors with similar writing styles.
 
-Besides better adaptation of DRNN to the different sentence structures, it also has an advantage of an easy implementation of independent classification of multiple residues in a sentence by limiting the context to a few words around the residue (contextual window) and estimating a sentiment for that part of the sentence only. Obviously, a smaller contextual window allows independent classification of a larger number of residues in the sentence. However, due to the loss of broader contextual information embedded in the trained DRNN model, the sentiment accuracy may decrease. Our results indicate that the optimal TM performance is achieved when the sentiment is calculated for sentence fragments of seven words around the residue ([Fig. 8](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-f8)). Overall, the DRNN model with the contextual window significantly improves filtering of the non-PPI residues, while only slightly reducing the coverage of the dataset ([Table 3](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T3) and [Fig. 7](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-f7)). Supplementary Figure S6 illustrates the advantage of sentiment calculation using context window for cationic trypsin—tryptase inhibitor complex.
+Besides better adaptation of DRNN to the different sentence structures, it also has an advantage of an easy implementation of independent classification of multiple residues in a sentence by limiting the context to a few words around the residue (contextual window) and estimating a sentiment for that part of the sentence only. Obviously, a smaller contextual window allows independent classification of a larger number of residues in the sentence. However, due to the loss of broader contextual information embedded in the trained DRNN model, the sentiment accuracy may decrease. Our results indicate that the optimal TM performance is achieved when the sentiment is calculated for sentence fragments of seven words around the residue ([Fig. 8](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#405951959)). Overall, the DRNN model with the contextual window significantly improves filtering of the non-PPI residues, while only slightly reducing the coverage of the dataset ([Table 3](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-T3) and [Fig. 7](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#405951955)). Supplementary Figure S6 illustrates the advantage of sentiment calculation using context window for cationic trypsin—tryptase inhibitor complex.
 
 ![Figure 8](acquisition/assets-2026-09-15/oxfordacademic-headless-012-http_response_entity.bin)
 
-**Fig. 8.** TM performance with residue filtering by DRNN using different window sizes around mined residues. DRNN was trained on the entire training set of PMC-OA full-text articles. The performance *P*<sub>TM</sub> w<em>as</em> calculated by [Equation 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#jumplink-e1)
+**Figure 8.** TM performance with residue filtering by DRNN using different window sizes around mined residues. DRNN was trained on the entire training set of PMC-OA full-text articles. The performance *P*<sub>TM</sub> w<em>as</em> calculated by [Equation 1](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#jumplink-e1)
 
 ### 3.4 Application to modeling of protein complexes
 
-We tested the applicability of the above protocols to protein docking. The TM protocols used were basic TM, SVM and DRNN (trained on whole sentences)—all applied to full-text papers. The results showed the number of successfully predicted complexes increase over the basic TM by 5% and 10% using SVM and DRNN correspondingly. The total number of the top-100 correct matches across all complexes increased by 12% and 19%, respectively ([Fig. 9](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#btaa823-f9)). The current added value of the TM in docking is limited in part by the lack of uniform standard of residue numbering. In different studies, the numbering often depends on the sequence fragment used in the experiments. The numbering of residues in the PDB structures is even more complicated as it may depend not only on what fragment was crystallized, but also on other factors (e.g. for comparison with homologous proteins, numbers like 20A and 20B may be inserted between 20 and 21). Fortunately, in the course of time, the numbering of residues is starting to follow that of the sequences (or their isoforms) in the UNIPROT database. However, currently, improving the mapping of the mined residues, especially those from the older literature, to structures needed for docking would require complicated analysis of the textual context, which is outside the scope of this study. Also, the number of the full-text articles in the open access, from which the residues could be mined, is still relatively small. With the rapid growth of popularity of the open access publishing (Piwowar *et al.*, 2018), the increase in the success rate should grow as well. Thus, the utility of the ML approaches in application to protein docking, the basic principles of which we explored in this study, will expand accordingly, leading to more accurate modeling of protein interactions.
+We tested the applicability of the above protocols to protein docking. The TM protocols used were basic TM, SVM and DRNN (trained on whole sentences)—all applied to full-text papers. The results showed the number of successfully predicted complexes increase over the basic TM by 5% and 10% using SVM and DRNN correspondingly. The total number of the top-100 correct matches across all complexes increased by 12% and 19%, respectively ([Fig. 9](https://academic.oup.com/bioinformatics/article/37/4/497/5909988#405951962)). The current added value of the TM in docking is limited in part by the lack of uniform standard of residue numbering. In different studies, the numbering often depends on the sequence fragment used in the experiments. The numbering of residues in the PDB structures is even more complicated as it may depend not only on what fragment was crystallized, but also on other factors (e.g. for comparison with homologous proteins, numbers like 20A and 20B may be inserted between 20 and 21). Fortunately, in the course of time, the numbering of residues is starting to follow that of the sequences (or their isoforms) in the UNIPROT database. However, currently, improving the mapping of the mined residues, especially those from the older literature, to structures needed for docking would require complicated analysis of the textual context, which is outside the scope of this study. Also, the number of the full-text articles in the open access, from which the residues could be mined, is still relatively small. With the rapid growth of popularity of the open access publishing (Piwowar *et al.*, 2018), the increase in the success rate should grow as well. Thus, the utility of the ML approaches in application to protein docking, the basic principles of which we explored in this study, will expand accordingly, leading to more accurate modeling of protein interactions.
 
 ![Figure 9](acquisition/assets-2026-09-15/oxfordacademic-headless-013-http_response_entity.bin)
 
-**Fig. 9.** The increase in successful docking predictions over the basic TM protocol. The change of the number of correctly predicted complexes is in blue and the change of the number of correct matches in top 100 is in orange
+**Figure 9.** The increase in successful docking predictions over the basic TM protocol. The change of the number of correctly predicted complexes is in blue and the change of the number of correct matches in top 100 is in orange
 
 ## 4 Conclusion
 
@@ -241,15 +241,15 @@ This study was supported by NIH \[R01GM074255\] and NSF \[DBI1565107 and DBI1917
 
 ## Supplementary Files
 
-- [btaa823\_Supplementary\_Data](https://oup.silverchair-cdn.com/oup/backfile/Content_public/Journal/bioinformatics/37/4/10.1093_bioinformatics_btaa823/2/btaa823_supplementary_data.pdf?Expires=1782717321&Signature=etWaVqjINmOYljAjj-RANCb3TxKEneUwX9N7UAg5Vk--6q3WLmjbnwjbNeG8oBIAHY3Fmb4UbCz~bVFkyKBcbeBTJZHoUlzjeQighXN04hBh~-qarZJEuJomiWNIIPg1sZxBHxMURnanpwnJDAzMb9WuYlfAhUEtnh5sVZr-~nDHOCww4Q1JvaIMERGP9yWw3W1pzl-DeIBYkdW8qqamLTpqKc5WrInjagO-DAP7wf9Xf3Sk55ZfjigfBDJhRlG0rNlzo86RS2S0bD-sPXL28CrMKL~rWsaV2o3tKSMqIefbBp2DADMUv7X-HaeEhwXXyEK02mTREUosL59zpX3jVg__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA) - pdf file
+- [btaa823\_Supplementary\_Data](https://oup.silverchair-cdn.com/oup/backfile/Content_public/Journal/bioinformatics/37/4/10.1093_bioinformatics_btaa823/2/btaa823_supplementary_data.pdf?Expires=1798959053&Signature=0F8klMqHVywXwmWozpi7wpFmOTf3BcWLM0ZHZ9z-nK-Pt8AudbTgYMBcxNngwbZ9ksIEjEcbgxioHPbEPh0ysP1KIK2Gd6yiYR07h0v62FwD8wqYQJCI~NpaM-L3b04KYSZhGjjt3me8~XKzRY6fTTeaWX0~AHsaCMOO5IyJ8dviuthjH5AMY7mOI4JqVaZPGD8EqjSDeKoiymhw9bTmjC~Td~7FFPUiOSqNsj8nZRbkPpBAGa3a4zZrsXuELLhaa02hMAiiSjTISEFDCCXLJ0D~eza5KbyokwqMZFl-a8WCb6FM0XdGE0HztcHfDR3gCuCIfRSpAw77oyg37IVn9g__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA) - pdf file
 
 ## References (65 total, showing 65)
 
-1. Badal V.D. et al. (2015) Text mining for protein docking. PLoS Comput. Biol., 11, e1004630.
+1. Badal V.D. et al. (2015) Text mining for protein docking. PLoS Comput. Biol., 11, e1004630. https://doi.org/10.1371/journal.pcbi.1004630
 
-2. Badal V.D. et al. (2018) Natural language processing in text mining for structural modeling of protein complexes. BMC Bioinformatics, 19, 84.
+2. Badal V.D. et al. (2018) Natural language processing in text mining for structural modeling of protein complexes. BMC Bioinformatics, 19, 84. https://doi.org/10.1186/s12859-018-2079-4
 
-3. Bengio Y. et al. (2013) Representation learning: a review and new perspectives. IEEE Trans. Patt. Anal. Mach. Intell., 35, 1798–1828.
+3. Bengio Y. et al. (2013) Representation learning: a review and new perspectives. IEEE Trans. Patt. Anal. Mach. Intell., 35, 1798–1828. https://doi.org/10.1109/tpami.2013.50
 
 4. Brants T. et al. (2007) Large language models in machine translation. In *Proceedings of the Joint Conference on Empirical Methods in Natural Language Processing and Computational Natural Language Learning*. Association for Computational Linguistics, Prague, Czech Republic. pp. 858–867.
 
@@ -257,17 +257,17 @@ This study was supported by NIH \[R01GM074255\] and NSF \[DBI1565107 and DBI1917
 
 6. Caufield J.H., Ping P. (2019) New advances in extracting and learning from protein–protein interactions within unstructured biomedical text data. Emerg. Top. Life Sci., 3, 357–369.
 
-7. Ching T. et al. (2018) Opportunities and obstacles for deep learning in biology and medicine. J. R. Soc. Interface, 15, 20170387.
+7. Ching T. et al. (2018) Opportunities and obstacles for deep learning in biology and medicine. J. R. Soc. Interface, 15, 20170387. https://doi.org/10.1098/rsif.2017.0387
 
-8. Cohen A.M., Hersh W.R. (2005) A survey of current work in biomedical text mining. Brief. Bioinf., 6, 57–71.
+8. Cohen A.M., Hersh W.R. (2005) A survey of current work in biomedical text mining. Brief. Bioinf., 6, 57–71. https://doi.org/10.1093/bib/6.1.57
 
-9. Cohen K.B. et al. (2010) The structural and content aspects of abstracts versus bodies of full text journal articles are different. BMC Bioinformatics, 11, 492.
+9. Cohen K.B. et al. (2010) The structural and content aspects of abstracts versus bodies of full text journal articles are different. BMC Bioinformatics, 11, 492. https://doi.org/10.1186/1471-2105-11-492
 
 10. Collobert R., Weston J. (2008) A unified architecture for natural language processing: Deep neural networks with multitask learning. In *Proceedings of the 25th International Conference on Machine Learning*. ACM. pp. 160–167.
 
-11. Corney D.P. et al. (2004) BioRAT: extracting biological information from full-length papers. Bioinformatics, 20, 3206–3213.
+11. Corney D.P. et al. (2004) BioRAT: extracting biological information from full-length papers. Bioinformatics, 20, 3206–3213. https://doi.org/10.1093/bioinformatics/bth386
 
-12. Dauzhenka T. et al. (2018) Computational feasibility of an exhaustive search of side-chain conformations in protein–protein docking. J. Comput. Chem., 39, 2012–2021.
+12. Dauzhenka T. et al. (2018) Computational feasibility of an exhaustive search of side-chain conformations in protein–protein docking. J. Comput. Chem., 39, 2012–2021. https://doi.org/10.1002/jcc.v39.24
 
 13. De Marneffe M.-C., Manning C.D. (2008a) Stanford typed dependencies manual. *Technical report*, Stanford University. pp. 338–345.
 
@@ -275,49 +275,49 @@ This study was supported by NIH \[R01GM074255\] and NSF \[DBI1565107 and DBI1917
 
 15. Dogan R.I. et al. (2017) The BioC-BioGRID corpus: full text articles annotated for curation of protein–protein and genetic interactions. Database, 2017, baw147
 
-16. Fink J.L. et al. (2008) BioLit: integrating biological literature with databases. Nucleic Acids Res., 36, W385–W389.
+16. Fink J.L. et al. (2008) BioLit: integrating biological literature with databases. Nucleic Acids Res., 36, W385–W389. https://doi.org/10.1093/nar/gkn317
 
-17. Friedman C. et al. (2001) GENIES: a natural-language processing system for the extraction of molecular pathways from journal articles. Bioinformatics, 17, S74–S82.
+17. Friedman C. et al. (2001) GENIES: a natural-language processing system for the extraction of molecular pathways from journal articles. Bioinformatics, 17, S74–S82. https://doi.org/10.1093/bioinformatics/17.suppl_1.s74
 
 18. Gerner M. et al. (2010) An exploration of mining gene expression mentions and their anatomical locations from biomedical text. In *Proceedings of the 2010 Workshop Biomedical Natural Language Processing*. Association for Computational Linguistics. pp. 72–80.
 
-19. Gerner M. et al. (2012) BioContext: an integrated text mining system for large-scale extraction and contextualization of biomolecular events. Bioinformatics, 28, 2154–2161.
+19. Gerner M. et al. (2012) BioContext: an integrated text mining system for large-scale extraction and contextualization of biomolecular events. Bioinformatics, 28, 2154–2161. https://doi.org/10.1093/bioinformatics/bts332
 
-20. Habibi M. et al. (2017) Deep learning with word embeddings improves biomedical named entity recognition. Bioinformatics, 33, I37–I48.
+20. Habibi M. et al. (2017) Deep learning with word embeddings improves biomedical named entity recognition. Bioinformatics, 33, I37–I48. https://doi.org/10.1093/bioinformatics/btx228
 
-21. Hakenberg J. et al. (2010) Efficient extraction of protein–protein interactions from full-text articles. IEEE-ACM Trans. Comput. Biol. Bioinf., 7, 481–494.
+21. Hakenberg J. et al. (2010) Efficient extraction of protein–protein interactions from full-text articles. IEEE-ACM Trans. Comput. Biol. Bioinf., 7, 481–494. https://doi.org/10.1109/tcbb.2010.51
 
-22. Huang M. et al. (2004) Discovering patterns to extract protein–protein interactions from full texts. Bioinformatics, 20, 3604–3612.
+22. Huang M. et al. (2004) Discovering patterns to extract protein–protein interactions from full texts. Bioinformatics, 20, 3604–3612. https://doi.org/10.1093/bioinformatics/bth451
 
-23. Hunjan J. et al. (2008) The size of the intermolecular energy funnel in protein–protein interactions. Proteins, 72, 344–352.
+23. Hunjan J. et al. (2008) The size of the intermolecular energy funnel in protein–protein interactions. Proteins, 72, 344–352. https://doi.org/10.1002/prot.21930
 
 24. Irsoy O., Cardie C. (2014a) Deep recursive neural networks for compositionality in language. In: Advances Neural Information Processing Systems, pp. 2096–2104.
 
 25. Irsoy O., Cardie C. (2014b) Modeling compositionality with multiplicative recurrent neural networks. arXiv: 1412.6577.
 
-26. Joachims T. (1998) Text categorization with support vector machines: learning with many relevant features. In: Nedellec C., Rouveirol C. (eds.) Machine Learning: ECML-98. Springer, Berlin, Heidelberg. pp. 137–142.
+26. Joachims T. (1998) Text categorization with support vector machines: learning with many relevant features. In: Nedellec C., Rouveirol C. (eds.) Machine Learning: ECML-98. Springer, Berlin, Heidelberg. pp. 137–142. https://doi.org/10.1007/bfb0026664
 
 27. Joachims T. (1999) Making large-scale support vector machine learning practical. In: Advances in Kernel Methods. MIT Press. pp. 169–184.
 
 28. Jurafsky D., Martin J.H. (2017) Speech and Language Processing: An Introduction to Natural Language Processing, Computational Linguistics, and Speech Recognition. Pearson, Upper Saddle River, NJ.
 
-29. Krallinger M. et al. (2008) Overview of the protein–protein interaction annotation extraction task of BioCreative II. Genome Biol., 9, S4.
+29. Krallinger M. et al. (2008) Overview of the protein–protein interaction annotation extraction task of BioCreative II. Genome Biol., 9, S4. https://doi.org/10.1186/gb-2008-9-s2-s4
 
-30. Kundrotas P.J. et al. (2018) Dockground: a comprehensive data resource for modeling of protein complexes. Protein Sci., 27, 172–181.
+30. Kundrotas P.J. et al. (2018) Dockground: a comprehensive data resource for modeling of protein complexes. Protein Sci., 27, 172–181. https://doi.org/10.1002/pro.v27.1
 
-31. Lan M., Su J. (2010) Empirical investigations into full-text protein interaction Article Categorization Task (ACT) in the BioCreative II. 5 Challenge. IEEE/ACM Trans. Comput. Biol. Bioinf. (TCBB), 7, 421–427.
+31. Lan M., Su J. (2010) Empirical investigations into full-text protein interaction Article Categorization Task (ACT) in the BioCreative II. 5 Challenge. IEEE/ACM Trans. Comput. Biol. Bioinf. (TCBB), 7, 421–427. https://doi.org/10.1109/tcbb.2010.49
 
-32. LeCun Y. et al. (2015) Deep learning. Nature, 521, 436–444.
+32. LeCun Y. et al. (2015) Deep learning. Nature, 521, 436–444. https://doi.org/10.1038/nature14539
 
-33. Li A. et al. (2016) A text feature-based approach for literature mining of lncRNA–protein interactions. Neurocomputing, 206, 73–80.
+33. Li A. et al. (2016) A text feature-based approach for literature mining of lncRNA–protein interactions. Neurocomputing, 206, 73–80. https://doi.org/10.1016/j.neucom.2015.11.110
 
-34. Lin J. (2009) Is searching full text more effective than searching abstracts? BMC Bioinformatics, 10, 46.
+34. Lin J. (2009) Is searching full text more effective than searching abstracts? BMC Bioinformatics, 10, 46. https://doi.org/10.1186/1471-2105-10-46
 
-35. Mallory E.K. et al. (2015) Large-scale extraction of gene interactions from full-text literature using DeepDive. Bioinformatics, 32, 106–113.
+35. Mallory E.K. et al. (2015) Large-scale extraction of gene interactions from full-text literature using DeepDive. Bioinformatics, 32, 106–113. https://doi.org/10.1093/bioinformatics/btv476
 
-36. Martin E.P. et al. (2004) Analysis of protein/protein interactions through biomedical literature: text mining of abstracts vs. text mining of full text articles. In: Knowledge Exploration in Life Science Informatics. Springer. pp. 96–108.
+36. Martin E.P. et al. (2004) Analysis of protein/protein interactions through biomedical literature: text mining of abstracts vs. text mining of full text articles. In: Knowledge Exploration in Life Science Informatics. Springer. pp. 96–108. https://doi.org/10.1007/b103729
 
-37. McIntosh T., Curran J.R. (2009) Challenges for automatically extracting molecular interactions from full-text articles. BMC Bioinformatics, 10, 311.
+37. McIntosh T., Curran J.R. (2009) Challenges for automatically extracting molecular interactions from full-text articles. BMC Bioinformatics, 10, 311. https://doi.org/10.1186/1471-2105-10-311
 
 38. Mikolov T. (2012) Statistical language models based on neural networks. PhD Thesis, Brno University of Technology.
 
@@ -331,25 +331,25 @@ This study was supported by NIH \[R01GM074255\] and NSF \[DBI1565107 and DBI1917
 
 43. NCBI Resource Coordinators. (2013) Database resources of the National Center for Biotechnology Information. Nucleic Acids Res., 41, D8.
 
-44. Papanikolaou N.L. et al. (2015) Protein–protein interaction predictions using text mining methods. Methods, 74, 47–53.
+44. Papanikolaou N.L. et al. (2015) Protein–protein interaction predictions using text mining methods. Methods, 74, 47–53. https://doi.org/10.1016/j.ymeth.2014.10.026
 
-45. Peng Y. et al. (2016) BioC-compatible full-text passage detection for protein–protein interactions using extended dependency graph. Database, 2016, baw072.
+45. Peng Y. et al. (2016) BioC-compatible full-text passage detection for protein–protein interactions using extended dependency graph. Database, 2016, baw072. https://doi.org/10.1093/database/baw072
 
 46. Pennington J. et al. (2014) Glove: Global vectors for word representation. In *Proceedings of the 2014 Conference Empirical Methods in Natural Language Processing (EMNLP)*. pp. 1532–1543.
 
-47. Piwowar H. et al. (2018) The state of OA: a large-scale analysis of the prevalence and impact of Open Access articles. PeerJ, 6, e4375.
+47. Piwowar H. et al. (2018) The state of OA: a large-scale analysis of the prevalence and impact of Open Access articles. PeerJ, 6, e4375. https://doi.org/10.7717/peerj.4375
 
-48. Raja K. et al. (2020) Automated extraction and visualization of protein–protein interaction networks and beyond: a text-mining protocol. Methods Mol. Biol. (Clifton, N.J.), 2074, 13–34.
+48. Raja K. et al. (2020) Automated extraction and visualization of protein–protein interaction networks and beyond: a text-mining protocol. Methods Mol. Biol. (Clifton, N.J.), 2074, 13–34. https://doi.org/10.1007/978-1-4939-9873-9
 
-49. Rodriguez-Esteban R. (2009) Biomedical text mining and its applications. PLoS Comput. Biol., 5, e1000597.
+49. Rodriguez-Esteban R. (2009) Biomedical text mining and its applications. PLoS Comput. Biol., 5, e1000597. https://doi.org/10.1371/journal.pcbi.1000597
 
-50. Rumelhart D. et al. (1986) Learning representations by back-propagating errors. Nature, 323, 533–538.
+50. Rumelhart D. et al. (1986) Learning representations by back-propagating errors. Nature, 323, 533–538. https://doi.org/10.1038/323533a0
 
-51. Schuemie M.J. et al. (2004) Distribution of information in biomedical abstracts and full-text publications. Bioinformatics, 20, 2597–2604.
+51. Schuemie M.J. et al. (2004) Distribution of information in biomedical abstracts and full-text publications. Bioinformatics, 20, 2597–2604. https://doi.org/10.1093/bioinformatics/bth291
 
-52. Schwenk H. (2007) Continuous space language models. Comput. Speech Lang., 21, 492–518.
+52. Schwenk H. (2007) Continuous space language models. Comput. Speech Lang., 21, 492–518. https://doi.org/10.1016/j.csl.2006.09.003
 
-53. Shah P.K. et al. (2003) Information extraction from full text scientific articles: where are the keywords? BMC Bioinformatics, 4, 20.
+53. Shah P.K. et al. (2003) Information extraction from full text scientific articles: where are the keywords? BMC Bioinformatics, 4, 20. https://doi.org/10.1186/1471-2105-4-20
 
 54. Socher R. et al. (2011a) Parsing natural scenes and natural language with recursive neural networks. In *Proceedings of the 28th International Conference on Machine Learning (ICML-11)*. pp. 129–136.
 
@@ -357,20 +357,20 @@ This study was supported by NIH \[R01GM074255\] and NSF \[DBI1565107 and DBI1917
 
 56. Socher R. et al. (2013) Recursive deep models for semantic compositionality over a sentiment treebank. In *Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP)*. Citeseer. p. 1642.
 
-57. Tagore S. et al. (2019) ProtFus: a comprehensive method characterizing protein–protein interactions of fusion proteins. PLoS Comput. Biol., 15, e1007239.
+57. Tagore S. et al. (2019) ProtFus: a comprehensive method characterizing protein–protein interactions of fusion proteins. PLoS Comput. Biol., 15, e1007239. https://doi.org/10.1371/journal.pcbi.1007239
 
-58. Turney P.D. (2013) Distributional semantics beyond words: supervised learning of analogy and paraphrase. Trans. Assoc. Comput. Linguist. (TACL), 1, 353–366.
+58. Turney P.D. (2013) Distributional semantics beyond words: supervised learning of analogy and paraphrase. Trans. Assoc. Comput. Linguist. (TACL), 1, 353–366. https://doi.org/10.1162/tacl_a_00233
 
-59. Vakser I.A. (1998) Low-resolution docking: prediction of complexes for underdetermined structures. Biopolymers, 39, 455–464.
+59. Vakser I.A. (1998) Low-resolution docking: prediction of complexes for underdetermined structures. Biopolymers, 39, 455–464. https://doi.org/10.1002/(sici)1097-0282(199609)39:3<455::aid-bip16>3.0.co;2-a
 
-60. Vakser I.A. (2014) Protein–protein docking: from interaction to interactome. Biophys. J., 107, 1785–1793.
+60. Vakser I.A. (2014) Protein–protein docking: from interaction to interactome. Biophys. J., 107, 1785–1793. https://doi.org/10.1016/j.bpj.2014.08.033
 
 61. van der Maaten L., Hinton G. (2008) Visualizing data using t-SNE. J. Mach. Learn. Res., 9, 2579–2605.
 
-62. Westergaard D. et al. (2018) A comprehensive and quantitative comparison of text-mining in 15 million full-text articles versus their corresponding abstracts. PLoS Comput. Biol., 14, e1005962.
+62. Westergaard D. et al. (2018) A comprehensive and quantitative comparison of text-mining in 15 million full-text articles versus their corresponding abstracts. PLoS Comput. Biol., 14, e1005962. https://doi.org/10.1371/journal.pcbi.1005962
 
 63. Weston J. et al. (2011) Wsabie: scaling up to large vocabulary image annotation. In: *IJCAI*. pp. 2764–2770.
 
-64. Yao Y. et al. (2019) An integration of deep learning with feature embedding for protein–protein interaction prediction. PeerJ, 7, e7126.
+64. Yao Y. et al. (2019) An integration of deep learning with feature embedding for protein–protein interaction prediction. PeerJ, 7, e7126. https://doi.org/10.7717/peerj.7126
 
 65. Yu K. et al. (2018) Automatic extraction of protein–protein interactions using grammatical relationship graph. BMC Med. Inf. Decis. Mak., 18.

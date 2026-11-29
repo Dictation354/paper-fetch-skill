@@ -520,6 +520,22 @@
         "viewBox": "0 0 401.33334 236.06667",
         "valid": true
       }
+    },
+    {
+      "doi": "10.1021/acsomega.3c06992",
+      "provider": "acs",
+      "final_url": "https://pubs.acs.org/acsodf/article/8/51/49088/341563/General-Equation-to-Estimate-the-Physicochemical",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:52:51.612716+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 1374413,
+      "sha256": "15c0009898dc705845b776afed30e105f4b1dd294eeaae43099810bb916d81a3",
+      "route": "browser_html",
+      "source_url": "https://pubs.acs.org/acsodf/article/8/51/49088/341563/General-Equation-to-Estimate-the-Physicochemical"
     }
   ],
   "scope": "Original project HTTP response entity bytes; captured headers omit Set-Cookie. No browser authentication/challenge bypass."

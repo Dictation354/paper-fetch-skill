@@ -36,6 +36,22 @@
       "capture_kind": "browser_rendered_dom",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.1146/annurev-med-120811-171056",
+      "provider": "annualreviews",
+      "final_url": "https://www.annualreviews.org/content/journals/10.1146/annurev-med-120811-171056",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html;charset=UTF-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:52:43.441751+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 647553,
+      "sha256": "bba4dc78a8c7091f1c8f6e6aa7b59849d06f899a2e6d19c9131c28f25c401a50",
+      "route": "browser_html",
+      "source_url": "https://www.annualreviews.org/content/journals/10.1146/annurev-med-120811-171056"
     }
   ]
 }

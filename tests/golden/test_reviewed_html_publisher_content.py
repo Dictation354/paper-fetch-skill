@@ -250,30 +250,34 @@ def test_reviewed_supplements_source_identity_and_body_all_scopes():
     )
 
     doi = "10.3390/s23010001"
-    fixture = golden_corpus_fixture_for_doi(doi)
-    raw = fixture.raw_path.read_text()
-    soup = BeautifulSoup(raw, "lxml")
-    download = soup.select_one('a[href="/1424-8220/23/1/1/s1?version=1671522668"]')
-    assert download is not None and download.get_text(strip=True) == "ZIP-Document"
-    supplements = [
-        a
-        for a in _mdpi_assets.extract_scoped_html_assets(
-            raw, fixture.source_url, asset_profile="all"
+    for historical in (True, False):
+        fixture = golden_corpus_fixture_for_doi(doi, historical=historical)
+        raw = fixture.raw_path.read_text()
+        soup = BeautifulSoup(raw, "lxml")
+        endpoint = "https://www.mdpi.com/article/10.3390/s23010001/s1"
+        assert soup.find("a", href=endpoint)
+        zip_entry = soup.select_one('a[href="/1424-8220/23/1/1/s1?version=1671522668"]')
+        assert (zip_entry.get_text(strip=True) if zip_entry else None) == (
+            "ZIP-Document" if historical else None
         )
-        if a["kind"] == "supplementary"
-    ]
-    assert len(supplements) == 1
-    assert supplements[0]["url"] == "https://www.mdpi.com/article/10.3390/s23010001/s1"
-    assert "Table S1: Sources used in SLR." in supplements[0]["caption"]
-    assert supplements[0]["section"] == "supplementary"
-    assert not [
-        a
-        for a in _mdpi_assets.extract_scoped_html_assets(
-            raw, fixture.source_url, asset_profile="body"
-        )
-        if a["kind"] == "supplementary"
-    ]
-    # This source identifies the S1 ZIP endpoint, not a downloaded archive filename.
+        supplements = [
+            a
+            for a in _mdpi_assets.extract_scoped_html_assets(
+                raw, fixture.source_url, asset_profile="all"
+            )
+            if a["kind"] == "supplementary"
+        ]
+        assert len(supplements) == 1
+        assert supplements[0]["url"] == endpoint
+        assert "Table S1: Sources used in SLR." in supplements[0]["caption"]
+        assert supplements[0]["section"] == "supplementary"
+        assert not [
+            a
+            for a in _mdpi_assets.extract_scoped_html_assets(
+                raw, fixture.source_url, asset_profile="body"
+            )
+            if a["kind"] == "supplementary"
+        ]
 
     doi = "10.1098/rsif.2019.0334"
     fixture = golden_corpus_fixture_for_doi(doi)

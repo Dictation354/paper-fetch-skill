@@ -101,8 +101,12 @@ def remaining_html_candidates(
 
 def extract_asset_html_scopes(html_text: str, source_url: str) -> tuple[str, str]:
     soup = BeautifulSoup(html_text, choose_parser())
-    body = soup.select_one(FULLTEXT_SELECTOR)
+    from ..extraction.html.object_links import prepare_retained_object_links
+
     supplement = soup.select_one(SUPPLEMENT_SELECTOR)
+    supplement_html = str(supplement or "")
+    prepare_retained_object_links(soup, source_url)
+    body = soup.select_one(FULLTEXT_SELECTOR)
     if body is not None:
         for figure in body.select(".fig-section"):
             image = figure.select_one("img.content-image")
@@ -125,7 +129,7 @@ def extract_asset_html_scopes(html_text: str, source_url: str) -> tuple[str, str
                     str(image.get("path-from-xml") or "")
                 ):
                     image["class"].append("inline-formula")
-    return str(body or ""), str(supplement or "")
+    return str(body or ""), supplement_html
 
 
 def _content_image_url(image: Tag, source_url: str) -> str:
@@ -205,6 +209,10 @@ def _table_cell_html(cell: Tag) -> str:
             ("https://", "http://")
         ):
             child.attrs = {"src": child["src"], "alt": "Chemical structure"}
+        elif child.name == "a" and child.get("href", "").startswith(
+            ("http://", "https://")
+        ):
+            child.attrs = {"href": child["href"]}
         elif child.name in {"sub", "sup", "em", "strong", "i", "b", "br"}:
             child.attrs = {}
         else:

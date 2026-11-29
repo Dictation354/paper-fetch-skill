@@ -8,7 +8,7 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14454
+token_estimate: 14452
 ---
 
 # Efficient implementation of the linear layer of block ciphers with large MDS matrices based on a new lookup table technique
@@ -401,10 +401,13 @@ When the linear layer size is 128 bits, the proposed method only needs 16 lookup
 
 Using Table 3, we can further analyze some cases to compare the proposed lookup table method and the conventional lookup table method.
 
-- ✓ In row 2 (*m* = 4, *n* = 8) of Table 3, this is a case where the MixColumns matrix of AES is an example. In this case, the memory storage used for the proposed lookup table is 2 KB, whereas the conventional lookup table requires 4 KB. Therefore, the proposed method needs 50% less memory storage. However, in this case, the matrix size is small (*m* = 4), so the number of memory accesses and XOR operations of the proposed method is higher than with the conventional lookup table method.
-- ✓ In row 4 (*m* = 8, *n* = 8) of Table 3, this is the case associated with the linear layer parameters of the Whirlpool hash function \[46, 47\], Streebog hash function \[42\], Kalyna block cipher \[43, 44\]). In this case, the memory storage used for the proposed lookup table is 8 KB, whereas the conventional lookup table requires 16 KB. The proposed method also saves 50% less memory storage. Similarly to the previous case, due to the small matrix size (*m* = 8), the number of memory accesses and XOR operations of the proposed method is higher than with the conventional lookup table method.
-- ✓ In row 5 (*m* = 16, *n* = 8) of Table 3, this is the case where the linear layer parameters of Kuznyechik \[24\] serve as an example. If the register size is 64 bits as shown in Table 2, then the proposed method also uses 50% less memory storage (32 KB instead of 64 KB), whereas if implemented on a 32-bit register, the memory storage needed will decrease by 75%. In this case, however, the number of memory accesses and XOR operations of the proposed lookup table method are equivalent to those of the conventional lookup table method.
-- ✓ In row 7 (*m* = 64, *n* = 8) of Table 3, when using a 64-bit register, the memory storage needed decreases by 87.5% (meaning only 128 KB is needed to store the proposed lookup table, instead of 1024 KB required for the conventional lookup table). Meanwhile, the number of memory accesses and XOR operations of the proposed lookup table method remains equivalent to those of the conventional lookup table method.
+✓ In row 2 (*m* = 4, *n* = 8) of Table 3, this is a case where the MixColumns matrix of AES is an example. In this case, the memory storage used for the proposed lookup table is 2 KB, whereas the conventional lookup table requires 4 KB. Therefore, the proposed method needs 50% less memory storage. However, in this case, the matrix size is small (*m* = 4), so the number of memory accesses and XOR operations of the proposed method is higher than with the conventional lookup table method.
+
+✓ In row 4 (*m* = 8, *n* = 8) of Table 3, this is the case associated with the linear layer parameters of the Whirlpool hash function \[46, 47\], Streebog hash function \[42\], Kalyna block cipher \[43, 44\]). In this case, the memory storage used for the proposed lookup table is 8 KB, whereas the conventional lookup table requires 16 KB. The proposed method also saves 50% less memory storage. Similarly to the previous case, due to the small matrix size (*m* = 8), the number of memory accesses and XOR operations of the proposed method is higher than with the conventional lookup table method.
+
+✓ In row 5 (*m* = 16, *n* = 8) of Table 3, this is the case where the linear layer parameters of Kuznyechik \[24\] serve as an example. If the register size is 64 bits as shown in Table 2, then the proposed method also uses 50% less memory storage (32 KB instead of 64 KB), whereas if implemented on a 32-bit register, the memory storage needed will decrease by 75%. In this case, however, the number of memory accesses and XOR operations of the proposed lookup table method are equivalent to those of the conventional lookup table method.
+
+✓ In row 7 (*m* = 64, *n* = 8) of Table 3, when using a 64-bit register, the memory storage needed decreases by 87.5% (meaning only 128 KB is needed to store the proposed lookup table, instead of 1024 KB required for the conventional lookup table). Meanwhile, the number of memory accesses and XOR operations of the proposed lookup table method remains equivalent to those of the conventional lookup table method.
 
 With these results, it can thus be observed that as the size of the linear layer matrix increases, the proposed lookup table technique becomes more advantageous, capable of significantly reducing the memory storage needed for the lookup table.
 
@@ -490,13 +493,13 @@ All relevant data are within the paper and its Supporting Information files.
 
 4. Jiexian H, Khizar Y, Ali ZA, Hasan R, Pathan MS. On the dynamic reconfigurable implementations of MISTY1 and KASUMI block ciphers. Plos one. 2023; 18(9): e0291429. doi: [10.1371/journal.pone.0291429](https://doi.org/10.1371/journal.pone.0291429) 37768962
 
-5. Beg S, Ahmad N, Anjum A, Ahmad M, Khan A, Baig F, et al.. S-box design based on optimize LFT parameter selection: a practical approach in recommendation system domain. Multimedia Tools and Applications 2020; 79: 11667–84. [https://doi.org/10.1007/s11042-019-08464-6](https://doi.org/10.1007/s11042-019-08464-6).
+5. Beg S, Ahmad N, Anjum A, Ahmad M, Khan A, Baig F, et al. S-box design based on optimize LFT parameter selection: a practical approach in recommendation system domain. Multimedia Tools and Applications 2020; 79: 11667–84. [https://doi.org/10.1007/s11042-019-08464-6](https://doi.org/10.1007/s11042-019-08464-6).
 
 6. Gao W, Idrees B, Zafar S, Rashid T. Construction of Nonlinear Component of Block Cipher by Action of Modular Group PSL(2,Z) on Projective Line PL (GF(2,8)). IEEE Access. 2020; 8: 136736–49. [https://ieeexplore.ieee.org/abstract/document/9144595](https://ieeexplore.ieee.org/abstract/document/9144595).
 
 7. Youssef AM, Tavares SE. Resistance of balanced s-boxes to linear and differential cryptanalysis. Information Processing Letters 1995; 56(5): 249–52. [https://doi.org/10.1016/0020-0190(95)00156-6](https://doi.org/10.1016/0020-0190(95)00156-6).
 
-8. Siddiqui N, Yousaf F, Murtaza F, Ehatisham-ul-Haq M, Ashraf MU, Alghamdi AM, et al.. A highly nonlinear substitution-box (S-box) design using action of modular group on a projective line over a finite field. Plos one. 2020; 15(11): e0241890. doi: [10.1371/journal.pone.0241890](https://doi.org/10.1371/journal.pone.0241890) 33180847
+8. Siddiqui N, Yousaf F, Murtaza F, Ehatisham-ul-Haq M, Ashraf MU, Alghamdi AM, et al. A highly nonlinear substitution-box (S-box) design using action of modular group on a projective line over a finite field. Plos one. 2020; 15(11): e0241890. doi: [10.1371/journal.pone.0241890](https://doi.org/10.1371/journal.pone.0241890) 33180847
 
 9. Junod P, Vaudenay S. Perfect diffusion primitives for block ciphers. In Selected Areas in Cryptography: 11th International Workshop, SAC 2004, Waterloo, Canada, August 9–10, 2004, Revised Selected Papers 11, Springer Berlin Heidelberg, 2005, p. 84–99. [https://doi.org/10.1007/978-3-540-30564-4\_6](https://doi.org/10.1007/978-3-540-30564-4_6).
 
@@ -566,7 +569,7 @@ All relevant data are within the paper and its Supporting Information files.
 
 42. Borodin M, Rybkin A, Urivskiy A, Sachkov V. High-speed software implementation of the prospective 128-bit block cipher and streebog hash-function. In 3rd Workshop on Current Trends in Cryptology (CTCrypt 2014), 2014, p. 189–97.
 
-43. Oliynykov R, Gorbenko I, Kazymyrov O, Ruzhentsev V, Kuznetsov O, Gorbenko Y, et al.. A new encryption standard of Ukraine: The Kalyna block cipher. Cryptology ePrint Archive 2015. [https://eprint.iacr.org/2015/650](https://eprint.iacr.org/2015/650).
+43. Oliynykov R, Gorbenko I, Kazymyrov O, Ruzhentsev V, Kuznetsov O, Gorbenko Y, et al. A new encryption standard of Ukraine: The Kalyna block cipher. Cryptology ePrint Archive 2015. [https://eprint.iacr.org/2015/650](https://eprint.iacr.org/2015/650).
 
 44. Kumar Gupta S, Ghosh M, Mohanty SK. Cryptanalysis of Kalyna block cipher using impossible differential technique. In Proceedings of the Sixth International Conference on Mathematics and Computing: ICMC 2020. Singapore: Springer Singapore, 2020, p. 125–141. [https://doi.org/10.1007/978-981-15-8061-1\_11](https://doi.org/10.1007/978-981-15-8061-1_11).
 

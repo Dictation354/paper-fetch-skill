@@ -374,6 +374,22 @@
         "height": 792,
         "valid": true
       }
+    },
+    {
+      "doi": "10.1098/rsif.2019.0334",
+      "provider": "royalsocietypublishing",
+      "final_url": "https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-11-29T06:59:52.613017+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 518307,
+      "sha256": "ec4657964221fb8e75971e5fa44c04d2befe5d5b9cb019c028a758a6ee346a84",
+      "route": "browser_html",
+      "source_url": "https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly"
     }
   ],
   "scope": "Original project HTTP response entity bytes; captured headers omit Set-Cookie. No browser authentication/challenge bypass.",

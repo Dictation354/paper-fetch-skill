@@ -1209,6 +1209,32 @@
       },
       "official_cli_record": "tests/fixtures/golden_criteria/10.1098_rspa.1984.0023/acquisition/official-reacquisition-2026-09-19/manifest.json",
       "notes": "Exact official CLI artifact bytes. HTTP response envelope not observed. Exported/converted assets are not asserted to be original response bytes."
+    },
+    {
+      "doi": "10.1098/rspa.1984.0023",
+      "provider": "royalsocietypublishing",
+      "final_url": "https://watermark02.silverchair.com/rspa.1984.0023.pdf",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "application/pdf"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T07:01:15.825562+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.pdf",
+      "size": 2444286,
+      "sha256": "d17f0cbc786d2ff811304ede597a62eb5915ebbdd0ea367e8d54ffd54e764b16",
+      "route": "browser_pdf",
+      "pdf_validation": {
+        "pdf_pages": 13,
+        "identity": {
+          "status": "match",
+          "method": "title",
+          "confidence": "medium",
+          "expected_doi": "10.1098/rspa.1984.0023",
+          "title_score": 100.0
+        }
+      },
+      "source_url": "https://watermark02.silverchair.com/rspa.1984.0023.pdf"
     }
   ],
   "readable_derivatives": [

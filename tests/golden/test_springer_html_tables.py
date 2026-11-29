@@ -303,7 +303,11 @@ class SpringerHtmlTableTests(unittest.TestCase):
         self.assertEqual(article.source, "springer_html")
         self.assertNotIn("PAPER_FETCH_TABLE_PLACEHOLDER", markdown)
         self.assertNotRegex(markdown, r"\|\s*Parameter\s*\|\s*Description\s*\|")
-        self.assertIn("**Table 1.** [Table body unavailable:", markdown)
+        self.assertIn(
+            f"**Table 1.** Model parameters [Full table]({SPRINGER_CLASSIC_TABLE_URL}) "
+            "[Table body unavailable: Springer inline table supplement for Table 1. did not include a table element.]",
+            markdown,
+        )
         self.assertFalse(
             any(asset.get("kind") == "table" for asset in extracted_assets)
         )
@@ -399,8 +403,9 @@ class SpringerHtmlTableTests(unittest.TestCase):
                 and (asset.get("url") or asset.get("path"))
                 for asset in extracted_assets
             )
-            has_degraded_placeholder = (
-                f"**{label}.** [Table body unavailable:" in markdown
+            has_degraded_placeholder = any(
+                line.startswith(f"**{label}.** ") and "[Table body unavailable:" in line
+                for line in markdown.splitlines()
             )
             self.assertTrue(
                 has_markdown_table or has_image_asset or has_degraded_placeholder,
@@ -411,7 +416,11 @@ class SpringerHtmlTableTests(unittest.TestCase):
             "**Extended Data Table 1.** Global summary of annual NEE", markdown
         )
         self.assertIn(f"![Extended Data Table 2]({table_2_image_url})", markdown)
-        self.assertIn("**Extended Data Table 3.** [Table body unavailable:", markdown)
+        self.assertIn(
+            f"**Extended Data Table 3.** Total carbon emissions from wildfire for each TransCom region [Full table]({table_3_url}) "
+            "[Table body unavailable: Springer inline table supplement for Extended Data Table 3. did not include a table element.]",
+            markdown,
+        )
         self.assertIn("**Extended Data Table 4.** CMIP5 model summary", markdown)
         self.assertIn(
             table_1_image_url, [asset.get("url") for asset in extracted_assets]

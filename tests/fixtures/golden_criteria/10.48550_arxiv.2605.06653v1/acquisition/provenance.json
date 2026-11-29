@@ -57,6 +57,22 @@
       "capture_kind": "http_response_entity",
       "transport": "existing paper-fetch provider; observation only",
       "access_conditions": "Existing configured lawful access; no manual authentication or access-policy changes"
+    },
+    {
+      "doi": "10.48550/arxiv.2605.06653v1",
+      "provider": "arxiv",
+      "final_url": "https://arxiv.org/html/2605.06653v1",
+      "status_code": 200,
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-11-29T06:56:12.889727+00:00",
+      "body_file": "acquisition/primary-refresh-2026-11-29/original.html",
+      "size": 986568,
+      "sha256": "7a62d319366984b96ad86cd4181038b5a1ae7a7acc3a08713d3ce6e5ba88577b",
+      "route": "official_html",
+      "source_url": "https://arxiv.org/html/2605.06653v1"
     }
   ]
 }

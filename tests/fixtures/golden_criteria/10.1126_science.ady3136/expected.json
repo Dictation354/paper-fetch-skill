@@ -10,9 +10,9 @@
     "code_availability": false
   },
   "counts": {
-    "sections": 41,
+    "sections": 42,
     "abstract_sections": 1,
-    "body_sections": 36,
+    "body_sections": 37,
     "figures": 0,
     "tables": 0,
     "references": 71
@@ -22,10 +22,10 @@
     "sample_id": "10.1126_science.ady3136",
     "provider": "science",
     "doi": "10.1126/science.ady3136",
-    "original": "tests/fixtures/golden_criteria/10.1126_science.ady3136/original.html",
-    "sha256": "9bc2fd6e8020c7c6b544b5744b8ff871c033316e71b2bb17898806eba596373a",
+    "original": "tests/fixtures/golden_criteria/10.1126_science.ady3136/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "d31f9cf1a397e3742cd706056e14db563f6847772ee0be9c96b640090a62192c",
     "format": "html",
-    "review_method": "Independent captured DOM: seven main headings, 21 methods headings, source front matter, 71 bibliography entries and bounded scientific back matter.",
+    "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
       "authors": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_complete_source_author_order",
@@ -82,7 +82,6 @@
       "MathML facts do not establish complete formula AST equivalence or bitmap contents.",
       "Prose/caption text normalization does not establish typographic punctuation equivalence; table cells and reference numeric tokens have separate checks.",
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
-      "No structured formula in the selected original; bitmap/externally loaded formulas have only captured index/link evidence.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
@@ -104,6 +103,33 @@
       "source": "tests/fixtures/golden_criteria/10.1126_science.ady3136/original.html",
       "sha256": "9bc2fd6e8020c7c6b544b5744b8ff871c033316e71b2bb17898806eba596373a",
       "method": "Original DOM only; no production extraction or rendering output. The single MathML expression is K=E_0/(1-v^2).",
+      "tables": [],
+      "mathml": [
+        {
+          "object_index": 0,
+          "id": "m1",
+          "node_sha256": "71a42afad66cadaa0abc9109e1be5633992a8a0ca45e8f16bff6a107097cc957",
+          "numbers": "012",
+          "minimum": {
+            "_": 1,
+            "^": 1,
+            "\\frac": 1,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "K",
+            "E",
+            "v"
+          ],
+          "operators": [
+            "=",
+            "-"
+          ]
+        }
+      ]
+    },
+    {
+      "sha256": "d31f9cf1a397e3742cd706056e14db563f6847772ee0be9c96b640090a62192c",
       "tables": [],
       "mathml": [
         {

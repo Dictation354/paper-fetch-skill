@@ -259,93 +259,92 @@ All data needed to evaluate the conclusions in the paper are present in the pape
 
 - File (sciadv.abf8021\_sm.pdf)
 
-  - [Download](https://www.science.org/doi/suppl/10.1126/sciadv.abf8021/suppl_file/sciadv.abf8021_sm.pdf)
-  - 3.64 MB
+  [Download, PDF (3.64 MB)](https://www.science.org/doi/suppl/10.1126/sciadv.abf8021/suppl_file/sciadv.abf8021_sm.pdf)
 
 ## References (43 total, showing 43)
 
-1. M. R. Allen, W. J. Ingram, Constraints on future changes in climate and the hydrologic cycle. *Nature* **419**, 224–232 (2002).
+1. M. R. Allen, W. J. Ingram, Constraints on future changes in climate and the hydrologic cycle. *Nature* **419**, 224–232 (2002). https://doi.org/10.1038/nature01092
 
-2. I. M. Held, B. J. Soden, Robust responses of the hydrological cycle to global warming. *J. Climate* **19**, 5686–5699 (2006).
+2. I. M. Held, B. J. Soden, Robust responses of the hydrological cycle to global warming. *J. Climate* **19**, 5686–5699 (2006). https://doi.org/10.1175/jcli3990.1
 
-3. D. L. Swain, B. Langenbrunner, J. D. Neelin, A. Hall, Increasing precipitation volatility in twenty-first-century California. *Nat. Clim. Chang.* **8**, 427–433 (2018).
+3. D. L. Swain, B. Langenbrunner, J. D. Neelin, A. Hall, Increasing precipitation volatility in twenty-first-century California. *Nat. Clim. Chang.* **8**, 427–433 (2018). https://doi.org/10.1038/s41558-018-0140-y
 
-4. L. A. Gherardi, O. E. Sala, Effect of interannual precipitation variability on dryland productivity: A global synthesis. *Glob. Change Biol.* **25**, 269–276 (2019).
+4. L. A. Gherardi, O. E. Sala, Effect of interannual precipitation variability on dryland productivity: A global synthesis. *Glob. Change Biol.* **25**, 269–276 (2019). https://doi.org/10.1111/gcb.14480
 
-5. K. Sterle, B. J. Hatchett, L. Singletary, G. Pohll, Hydroclimate variability in snow-fed river systems: Local water managers’ perspectives on adapting to the new normal. *Bull. Am. Meteorol. Soc.* **100**, 1031–1048 (2019).
+5. K. Sterle, B. J. Hatchett, L. Singletary, G. Pohll, Hydroclimate variability in snow-fed river systems: Local water managers’ perspectives on adapting to the new normal. *Bull. Am. Meteorol. Soc.* **100**, 1031–1048 (2019). https://doi.org/10.1175/bams-d-18-0031.1
 
-6. C. Chou, J. D. Neelin, C. A. Chen, J. Y. Tu, Evaluating the “rich-get-richer” mechanism in tropical precipitation change under global warming. *J. Climate* **22**, 1982–2005 (2009).
+6. C. Chou, J. D. Neelin, C. A. Chen, J. Y. Tu, Evaluating the “rich-get-richer” mechanism in tropical precipitation change under global warming. *J. Climate* **22**, 1982–2005 (2009). https://doi.org/10.1175/2008jcli2471.1
 
-7. M. P. Byrne, P. A. O’Gorman, The response of precipitation minus evapotranspiration to climate warming: Why the “wet-get-wetter, dry-get-drier” scaling does not hold over land. *J. Climate* **28**, 8078–8092 (2015).
+7. M. P. Byrne, P. A. O’Gorman, The response of precipitation minus evapotranspiration to climate warming: Why the “wet-get-wetter, dry-get-drier” scaling does not hold over land. *J. Climate* **28**, 8078–8092 (2015). https://doi.org/10.1175/jcli-d-15-0369.1
 
-8. K. E. Trenberth, Conceptual framework for changes of extremes of the hydrological cycle with climate change. *Clim. Change* **42**, 327–339 (1999).
+8. K. E. Trenberth, Conceptual framework for changes of extremes of the hydrological cycle with climate change. *Clim. Change* **42**, 327–339 (1999). https://doi.org/10.1023/a:1005488920935
 
 9. R. P. Allan, B. J. Soden, Atmospheric warming and the amplification of precipitation extremes. *Science* **321**, 1481–1484 (2008).
 
-10. P. A. O’Gorman, T. Schneider, The physical basis for increases in precipitation extremes in simulations of 21st-century climate change. *Proc. Natl. Acad. Sci. U.S.A.* **106**, 14773–14777 (2009).
+10. P. A. O’Gorman, T. Schneider, The physical basis for increases in precipitation extremes in simulations of 21st-century climate change. *Proc. Natl. Acad. Sci. U.S.A.* **106**, 14773–14777 (2009). https://doi.org/10.1073/pnas.0907610106
 
-11. S. Pfahl, P. A. O’Gorman, E. M. Fischer, Understanding the regional pattern of projected future changes in extreme precipitation. *Nat. Clim. Chang.* **7**, 423–427 (2017).
+11. S. Pfahl, P. A. O’Gorman, E. M. Fischer, Understanding the regional pattern of projected future changes in extreme precipitation. *Nat. Clim. Chang.* **7**, 423–427 (2017). https://doi.org/10.1038/nclimate3287
 
-12. A. G. Pendergrass, D. L. Hartmann, Changes in the distribution of rain frequency and intensity in response to global warming. *J. Climate* **27**, 8372–8383 (2014).
+12. A. G. Pendergrass, D. L. Hartmann, Changes in the distribution of rain frequency and intensity in response to global warming. *J. Climate* **27**, 8372–8383 (2014). https://doi.org/10.1175/jcli-d-14-00183.1
 
-13. D. M. H. Sexton, C. F. McSweeney, J. W. Rostron, K. Yamazaki, B. B. B. Booth, J. M. Murphy, L. Regayre, J. S. Johnson, A. V. Karmalkar, A perturbed parameter ensemble of HadGEM3-GC3.05 coupled model projections: Part 1: Selecting the parameter combinations. *Clim. Dyn.* **56**, 3395–3436 (2021).
+13. D. M. H. Sexton, C. F. McSweeney, J. W. Rostron, K. Yamazaki, B. B. B. Booth, J. M. Murphy, L. Regayre, J. S. Johnson, A. V. Karmalkar, A perturbed parameter ensemble of HadGEM3-GC3.05 coupled model projections: Part 1: Selecting the parameter combinations. *Clim. Dyn.* **56**, 3395–3436 (2021). https://doi.org/10.1007/s00382-021-05709-9
 
-14. K. Yamazaki, D. M. H. Sexton, J. W. Rostron, C. F. McSweeney, J. M. Murphy, G. R. Harris, A perturbed parameter ensemble of HadGEM3-GC3.05 coupled model projections: Part 2: Global performance and future changes. *Clim. Dyn.* **56**, 3437–3471 (2021).
+14. K. Yamazaki, D. M. H. Sexton, J. W. Rostron, C. F. McSweeney, J. M. Murphy, G. R. Harris, A perturbed parameter ensemble of HadGEM3-GC3.05 coupled model projections: Part 2: Global performance and future changes. *Clim. Dyn.* **56**, 3437–3471 (2021). https://doi.org/10.1007/s00382-020-05608-5
 
-15. R. W. Katz, B. G. Brown, Extreme events in a changing climate: Variability is more important than averages. *Clim. Change* **21**, 289–302 (1992).
+15. R. W. Katz, B. G. Brown, Extreme events in a changing climate: Variability is more important than averages. *Clim. Change* **21**, 289–302 (1992). https://doi.org/10.1007/bf00139728
 
-16. A. G. Pendergrass, R. Knutti, F. Lehner, C. Deser, B. M. Sanderson, Precipitation variability increases in a warmer climate. *Sci. Rep.* **7**, 17966 (2017).
+16. A. G. Pendergrass, R. Knutti, F. Lehner, C. Deser, B. M. Sanderson, Precipitation variability increases in a warmer climate. *Sci. Rep.* **7**, 17966 (2017). https://doi.org/10.1038/s41598-017-17966-y
 
-17. J. R. Brown, A. F. Moise, R. A. Colman, Projected increases in daily to decadal variability of Asian-Australian monsoon rainfall. *Geophys. Res. Lett.* **44**, 5683–5690 (2017).
+17. J. R. Brown, A. F. Moise, R. A. Colman, Projected increases in daily to decadal variability of Asian-Australian monsoon rainfall. *Geophys. Res. Lett.* **44**, 5683–5690 (2017). https://doi.org/10.1002/2017gl073217
 
-18. C. He, T. Li, Does global warming amplify interannual climate variability? *Climate Dynam.* **52**, 2667–2684 (2019).
+18. C. He, T. Li, Does global warming amplify interannual climate variability? *Climate Dynam.* **52**, 2667–2684 (2019). https://doi.org/10.1007/s00382-018-4286-0
 
-19. L. Dong, L. R. Leung, F. Song, Future changes of subseasonal precipitation variability in North America during winter under global warming. *Geophys. Res. Lett.* **45**, 12,467–12,476 (2018).
+19. L. Dong, L. R. Leung, F. Song, Future changes of subseasonal precipitation variability in North America during winter under global warming. *Geophys. Res. Lett.* **45**, 12,467–12,476 (2018). https://doi.org/10.1029/2018gl079900
 
-20. L. M. Alves, R. Chadwick, A. Moise, J. Brown, J. A. Marengo, Assessment of rainfall variability and future change in Brazil across multiple time scales. *Int. J. Climatol.* **41**, E1875–E1888 (2021).
+20. L. M. Alves, R. Chadwick, A. Moise, J. Brown, J. A. Marengo, Assessment of rainfall variability and future change in Brazil across multiple time scales. *Int. J. Climatol.* **41**, E1875–E1888 (2021). https://doi.org/10.1002/joc.6818
 
-21. A. A. Akinsanola, W. Zhou, T. Zhou, N. Keenlyside, Amplification of synoptic to annual variability of West African summer monsoon rainfall under global warming. *npj Clim. Atmos. Sci.* **3**, 21 (2020).
+21. A. A. Akinsanola, W. Zhou, T. Zhou, N. Keenlyside, Amplification of synoptic to annual variability of West African summer monsoon rainfall under global warming. *npj Clim. Atmos. Sci.* **3**, 21 (2020). https://doi.org/10.1038/s41612-020-0125-1
 
-22. P. Huang, S.-P. Xie, Mechanisms of change in ENSO-induced tropical Pacific rainfall variability in a warming climate. *Nat. Geosci.* **8**, 922–926 (2015).
+22. P. Huang, S.-P. Xie, Mechanisms of change in ENSO-induced tropical Pacific rainfall variability in a warming climate. *Nat. Geosci.* **8**, 922–926 (2015). https://doi.org/10.1038/ngeo2571
 
 23. G. J. Huffman, D. T. Bolvin, D. Braithwaite, K. Hsu, R. Joyce, C. Kidd, E. J. Nelkin, P. Xie, NASA Global Precipitation Measurement (GPM) Integrated Multi-satellitE Retrievals for GPM (IMERG) (IMERG ATBD, version 4.5, 2015), 30 pp.https://pmm.nasa.gov/sites/default/files/document\_files/IMERG\_ATBD\_V4.5.pdf.
 
-24. R. F. Adler, G. J. Huffman, A. Chang, R. Ferraro, P.-P. Xie, J. Janowiak, B. Rudolf, U. Schneider, S. Curtis, D. Bolvin, A. Gruber, J. Susskind, P. Arkin, E. Nelkin, The version-2 Global Precipitation Climatology Project (GPCP) monthly precipitation analysis (1979–Present). *J. Hydrometeorol.* **4**, 1147–1167 (2003).
+24. R. F. Adler, G. J. Huffman, A. Chang, R. Ferraro, P.-P. Xie, J. Janowiak, B. Rudolf, U. Schneider, S. Curtis, D. Bolvin, A. Gruber, J. Susskind, P. Arkin, E. Nelkin, The version-2 Global Precipitation Climatology Project (GPCP) monthly precipitation analysis (1979–Present). *J. Hydrometeorol.* **4**, 1147–1167 (2003). https://doi.org/10.1175/1525-7541(2003)004<1147:tvgpcp>2.0.co;2
 
-25. R. Chadwick, I. Boutle, G. Martin, Spatial patterns of precipitation change in CMIP5: Why the rich do not get richer in the tropics. *J. Climate* **26**, 3803–3822 (2013).
+25. R. Chadwick, I. Boutle, G. Martin, Spatial patterns of precipitation change in CMIP5: Why the rich do not get richer in the tropics. *J. Climate* **26**, 3803–3822 (2013). https://doi.org/10.1175/jcli-d-12-00543.1
 
-26. G. A. Vecchi, B. J. Soden, Global warming and the weakening of the tropical circulation. *J. Climate* **20**, 4316–4340 (2007).
+26. G. A. Vecchi, B. J. Soden, Global warming and the weakening of the tropical circulation. *J. Climate* **20**, 4316–4340 (2007). https://doi.org/10.1175/jcli4258.1
 
-27. S. Emori, S. J. Brown, Dynamic and thermodynamic changes in mean and extreme precipitation under changed climate. *Geophys. Res. Lett.* **32**, L17706 (2005).
+27. S. Emori, S. J. Brown, Dynamic and thermodynamic changes in mean and extreme precipitation under changed climate. *Geophys. Res. Lett.* **32**, L17706 (2005). https://doi.org/10.1029/2005gl023272
 
-28. W. K.-M. Lau, K.-M. Kim, Robust Hadley circulation changes and increasing global dryness due to CO<sub>2</sub> warming from CMIP5 model projections. *Proc. Natl. Acad. Sci. U.S.A.* **112**, 3630–3635 (2015).
+28. W. K.-M. Lau, K.-M. Kim, Robust Hadley circulation changes and increasing global dryness due to CO<sub>2</sub> warming from CMIP5 model projections. *Proc. Natl. Acad. Sci. U.S.A.* **112**, 3630–3635 (2015). https://doi.org/10.1073/pnas.1418682112
 
-29. E. K. M. Chang, Y. Guo, X. Xia, CMIP5 multimodel ensemble projection of storm track change under global warming. *J. Geophys. Res.* **117**, D23118 (2012).
+29. E. K. M. Chang, Y. Guo, X. Xia, CMIP5 multimodel ensemble projection of storm track change under global warming. *J. Geophys. Res.* **117**, D23118 (2012). https://doi.org/10.1029/2012jd018578
 
-30. J. Lehmann, D. Coumou, K. Frieler, A. V. Eliseev, A. Levermann, Future changes in extratropical storm tracks and baroclinicity under climate change. *Environ. Res. Lett.* **9**, 084002 (2014).
+30. J. Lehmann, D. Coumou, K. Frieler, A. V. Eliseev, A. Levermann, Future changes in extratropical storm tracks and baroclinicity under climate change. *Environ. Res. Lett.* **9**, 084002 (2014). https://doi.org/10.1088/1748-9326/9/8/084002
 
-31. S.-P. Xie, C. Deser, G. A. Vecchi, J. Ma, H. Teng, A. T. Wittenberg, Global warming pattern formation: Sea surface temperature and rainfall. *J. Climate* **23**, 966–986 (2010).
+31. S.-P. Xie, C. Deser, G. A. Vecchi, J. Ma, H. Teng, A. T. Wittenberg, Global warming pattern formation: Sea surface temperature and rainfall. *J. Climate* **23**, 966–986 (2010). https://doi.org/10.1175/2009jcli3329.1
 
-32. S. D. Polade, D. W. Pierce, D. R. Cayan, A. Gershunov, M. D. Dettinger, The key role of dry days in changing regional climate and precipitation regimes. *Sci. Rep.* **4**, 4364 (2014).
+32. S. D. Polade, D. W. Pierce, D. R. Cayan, A. Gershunov, M. D. Dettinger, The key role of dry days in changing regional climate and precipitation regimes. *Sci. Rep.* **4**, 4364 (2014). https://doi.org/10.1038/srep04364
 
-33. K. L. Rasmussen, A. F. Prein, R. M. Rasmussen, K. Ikeda, C. Liu, Changes in the convective population and thermodynamic environments in convection-permitting regional climate simulations over the United States. *Clim. Dynam.* **55**, 383–408 (2020).
+33. K. L. Rasmussen, A. F. Prein, R. M. Rasmussen, K. Ikeda, C. Liu, Changes in the convective population and thermodynamic environments in convection-permitting regional climate simulations over the United States. *Clim. Dynam.* **55**, 383–408 (2020). https://doi.org/10.1007/s00382-017-4000-7
 
-34. J. Chen, A. Dai, Y. Zhang, K. L. Rasmussen, Changes in convective available potential energy and convective inhibition under global warming. *J. Climate* **33**, 2025–2050 (2020).
+34. J. Chen, A. Dai, Y. Zhang, K. L. Rasmussen, Changes in convective available potential energy and convective inhibition under global warming. *J. Climate* **33**, 2025–2050 (2020). https://doi.org/10.1175/jcli-d-19-0461.1
 
-35. R. Chadwick, P. Good, K. Willett, A simple moisture advection model of specific humidity change over land in response to SST warming. *J. Climate* **29**, 7613–7632 (2016).
+35. R. Chadwick, P. Good, K. Willett, A simple moisture advection model of specific humidity change over land in response to SST warming. *J. Climate* **29**, 7613–7632 (2016). https://doi.org/10.1175/jcli-d-16-0241.1
 
-36. M. P. Byrne, P. A. O’Gorman, Understanding decreases in land relative humidity with global warming: Conceptual model and GCM simulations. *J. Climate* **29**, 9045–9061 (2016).
+36. M. P. Byrne, P. A. O’Gorman, Understanding decreases in land relative humidity with global warming: Conceptual model and GCM simulations. *J. Climate* **29**, 9045–9061 (2016). https://doi.org/10.1175/jcli-d-16-0351.1
 
-37. G. Li, S.-P. Xie, C. He, Z. Chen, Western Pacific emergent constraint lowers Projected increase in Indian summer monsoon rainfall. *Nat. Clim. Chang.* **7**, 708–712 (2017).
+37. G. Li, S.-P. Xie, C. He, Z. Chen, Western Pacific emergent constraint lowers Projected increase in Indian summer monsoon rainfall. *Nat. Clim. Chang.* **7**, 708–712 (2017). https://doi.org/10.1038/nclimate3387
 
-38. G. Li, S.-P. Xie, Monsoon-induced biases of climate models over the tropical Indian ocean. *J. Climate* **28**, 3058–3072 (2015).
+38. G. Li, S.-P. Xie, Monsoon-induced biases of climate models over the tropical Indian ocean. *J. Climate* **28**, 3058–3072 (2015). https://doi.org/10.1175/jcli-d-14-00740.1
 
-39. X. Chen, T. Zhou, P. Wu, Z. Guo, M. Wang, Emergent constraints on future projections of the western North Pacific Subtropical High. *Nat. Commun.* **11**, 2802 (2020).
+39. X. Chen, T. Zhou, P. Wu, Z. Guo, M. Wang, Emergent constraints on future projections of the western North Pacific Subtropical High. *Nat. Commun.* **11**, 2802 (2020). https://doi.org/10.1038/s41467-020-16631-9
 
-40. C. Kent, R. Chadwick, D. P. Rowell, Understanding uncertainties in future projections of seasonal tropical precipitation. *J. Climate* **28**, 4390–4413 (2015).
+40. C. Kent, R. Chadwick, D. P. Rowell, Understanding uncertainties in future projections of seasonal tropical precipitation. *J. Climate* **28**, 4390–4413 (2015). https://doi.org/10.1175/jcli-d-14-00613.1
 
-41. S.-M. Long, S.-P. Xie, W. Liu, Uncertainty in tropical rainfall projections: Atmospheric circulation effect and the ocean coupling. *J. Climate* **29**, 2671–2687 (2016).
+41. S.-M. Long, S.-P. Xie, W. Liu, Uncertainty in tropical rainfall projections: Atmospheric circulation effect and the ocean coupling. *J. Climate* **29**, 2671–2687 (2016). https://doi.org/10.1175/jcli-d-15-0601.1
 
-42. T. G. Shepherd, Atmospheric circulation as a source of uncertainty in climate change projections. *Nat. Geosci.* **7**, 703–708 (2014).
+42. T. G. Shepherd, Atmospheric circulation as a source of uncertainty in climate change projections. *Nat. Geosci.* **7**, 703–708 (2014). https://doi.org/10.1038/ngeo2253
 
-43. R. Seager, N. Naik, G. A. Vecchi, Thermodynamic and dynamic mechanisms for large-scale changes in the hydrological cycle in response to global warming. *J. Climate* **23**, 4651–4668 (2010).
+43. R. Seager, N. Naik, G. A. Vecchi, Thermodynamic and dynamic mechanisms for large-scale changes in the hydrological cycle in response to global warming. *J. Climate* **23**, 4651–4668 (2010). https://doi.org/10.1175/2010jcli3655.1

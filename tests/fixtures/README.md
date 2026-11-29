@@ -29,6 +29,10 @@ DOI 目录管理；[fixture catalog](../fixture_catalog.py) 提供测试读取�
 `rejected_sources` / `withdrawn_assets`；不能通过改名或修改标签把已拒绝字节提升为真实原文。
 捕获的 challenge 或 abstract 页面是真实字节，但不是全文证据。
 
+样本的 `baseline_input` 选定 `extracted.md` 的主原件。绑定记录包括原件路径、
+SHA-256、回放表示及内容类型。新采集同时登记 acquisition 路径标识、最终 URL、
+UTC 时间与 provenance。同一 DOI 的旧原件仍可供历史回放。
+
 ## 内容与机制边界
 
 - 内容测试的 primary input 必须是 `real_replay` 或直接 `real_excerpt`；手写、改写正文及

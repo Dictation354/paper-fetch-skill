@@ -10,9 +10,9 @@
     "code_availability": false
   },
   "counts": {
-    "sections": 13,
+    "sections": 16,
     "abstract_sections": 2,
-    "body_sections": 9,
+    "body_sections": 12,
     "figures": 0,
     "tables": 0,
     "references": 88
@@ -22,8 +22,8 @@
     "sample_id": "10.1073_pnas.2310157121",
     "provider": "pnas",
     "doi": "10.1073/pnas.2310157121",
-    "original": "tests/fixtures/golden_criteria/10.1073_pnas.2310157121/original.html",
-    "sha256": "22a57f28e4bb8bbc5538b657bff62e83384595938ba633b4ed4f8229eb42a51f",
+    "original": "tests/fixtures/golden_criteria/10.1073_pnas.2310157121/acquisition/primary-refresh-2026-11-29/original.html",
+    "sha256": "354bf2d9be34da97cf8accc14604ee523fa43cb9afcae305951f5924c047382b",
     "format": "html",
     "review_method": "independent original DOM/XML/metadata assertions; source-proven failures inspected locally",
     "dimensions": {
@@ -64,12 +64,12 @@
       },
       "mathml": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_mathml_numeric_and_structural_facts",
-        "source_count": 32,
+        "source_count": 42,
         "scope": "numeric content, identifiers, critical operators and minimum subscript/superscript/fraction/root structure per original expression; not full AST equivalence"
       },
       "citation_targets": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_source_citations_resolve_to_ordered_references",
-        "source_count": 0,
+        "source_count": 130,
         "scope": "original callout targets map to the same ordered bibliography and DOI; not a proof of all final inline anchors"
       },
       "image_identity": {
@@ -86,18 +86,17 @@
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
     "author_source": "meta[name=\"citation_author\"]",
-    "provenance": null,
+    "provenance": "tests/fixtures/golden_criteria/10.1073_pnas.2310157121/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [
       "tests/integration/test_fixture_provenance.py"
     ],
     "formula_audit": {
-      "selected": 32,
+      "selected": 42,
       "tex_checked": 0,
-      "mathml_checked": 32,
+      "mathml_checked": 42,
       "empty_excluded": 0
-    },
-    "behavior_changes": "2026-10-20: source scientific back matter and real subsection boundaries retained; supplementary sections are excluded from body sufficiency; original DOM/XML remains the expectation source."
+    }
   },
   "source_objects": [
     {
@@ -814,6 +813,707 @@
             "σ",
             "Class",
             "h"
+          ],
+          "operators": []
+        }
+      ]
+    },
+    {
+      "sha256": "354bf2d9be34da97cf8accc14604ee523fa43cb9afcae305951f5924c047382b",
+      "tables": [],
+      "mathml": [
+        {
+          "object_index": 0,
+          "id": "me1",
+          "node_sha256": "fb5a46700e9f1a4d9deaade7ed0375ac8dc196e5018209b340760383078eaee5",
+          "numbers": "0.541.76",
+          "minimum": {
+            "_": 1,
+            "^": 1,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "ACD",
+            "TCH",
+            "TCH"
+          ],
+          "operators": [
+            "="
+          ]
+        },
+        {
+          "object_index": 1,
+          "id": "i1",
+          "node_sha256": "bae3a6f1d9318981f1d1eed22c3ae4ceea28916ac9f0c9c1a22f0525c27eb9fb",
+          "numbers": "",
+          "minimum": {
+            "_": 0,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "ACD"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 2,
+          "id": "i2",
+          "node_sha256": "59094234350cecee4a3acf58506b3d86cc590964999c0ec1cd7df6ba80019740",
+          "numbers": "",
+          "minimum": {
+            "_": 0,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "TCH"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 3,
+          "id": "me2",
+          "node_sha256": "cdff8d5fea3e8c70930a063bb0ec01af75be3e2b8f068d4afcf7a0a5befeafc4",
+          "numbers": "21365",
+          "minimum": {
+            "_": 3,
+            "^": 0,
+            "\\frac": 1,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "cell",
+            "AGC",
+            "AGC"
+          ],
+          "operators": [
+            "="
+          ]
+        },
+        {
+          "object_index": 4,
+          "id": "i3",
+          "node_sha256": "22bf6ce795d4a69bfec21a3c81e7fadcb8a640fc01366260338c48851a800939",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "cell"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 5,
+          "id": "i4",
+          "node_sha256": "680a9ca6b5c56770a794a56f226fed4c912b6d980f4bbcaac1187efe1b9ffc34",
+          "numbers": "2",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "AGC"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 6,
+          "id": "i5",
+          "node_sha256": "f1d8ee11626dc693a2d5be8c2f9c78c62a00f6d4944fb09d5f3d28b6e202bb43",
+          "numbers": "1",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "AGC"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 7,
+          "id": "i6",
+          "node_sha256": "99f35b0d9df399fd151554824697a7e841f8e9226f7fecb8264e0e26515014ee",
+          "numbers": "",
+          "minimum": {
+            "_": 0,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": []
+        },
+        {
+          "object_index": 8,
+          "id": "me3",
+          "node_sha256": "6296f3453fa50dd2e68001a4710014a8d7e9e7b45cba606e0e0f910d3f5a2f47",
+          "numbers": "",
+          "minimum": {
+            "_": 8,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "AGC",
+            "annual",
+            "Clearing",
+            "Fire",
+            "Logging",
+            "Windthrow",
+            "Other",
+            "Nochange",
+            "Growth"
+          ],
+          "operators": [
+            "="
+          ]
+        },
+        {
+          "object_index": 9,
+          "id": "i7",
+          "node_sha256": "2fbbdb687a27866f8b1590f0185c5e262fe68e383f56ff4cc4db532de8fec178",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "AGC",
+            "annual"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 10,
+          "id": "i8",
+          "node_sha256": "2ac4b492bf9d6245e226be7682bb3bf61d270466deb9b5b5951809430a570ef2",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "class"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 11,
+          "id": "i9",
+          "node_sha256": "25546a65397448f4dd8317aad320e460dc6d3c86091984f826eac63bc49779b2",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "Cell"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 12,
+          "id": "me4",
+          "node_sha256": "63e204fee2e411d54a6459188d0748f5371990a95775119f2f2ff2375fa1254d",
+          "numbers": "2222",
+          "minimum": {
+            "_": 4,
+            "^": 4,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "Cell",
+            "CellPU",
+            "CellRV",
+            "CellCU"
+          ],
+          "operators": [
+            "="
+          ]
+        },
+        {
+          "object_index": 13,
+          "id": "i10",
+          "node_sha256": "6f70e0a6776de1ef5ceed9e045675a716f4ed9f88743af9a1abbe483e447d072",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "CellPU"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 14,
+          "id": "i11",
+          "node_sha256": "efb7f140a5f97234cae7a84d9b4792e1050edf78eeeafa42267790792568fc57",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "CellRV"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 15,
+          "id": "i12",
+          "node_sha256": "3905e6be1b5f6cecffc096db0d6c39161c01ffd5d9b6f022c5be1d8c2d6a1219",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "CellCU"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 16,
+          "id": "i13",
+          "node_sha256": "6667cb2b6357c07219b5128aec020256dcb4306fea171b80e9d9168d196a709d",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "CellPU"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 17,
+          "id": "i14",
+          "node_sha256": "dd6ee19265e47159ab797b8bcff38ab99c9dd21c29733e33d4a61b57708f2cba",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "CellPU"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 18,
+          "id": "i15",
+          "node_sha256": "fb00f8d5cf57834170e1c5eda725c565468f7b0563d8d356dde83664e676eeca",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "CellCU"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 19,
+          "id": "i16",
+          "node_sha256": "ede96d249c8769b93b7d6cfb21880d5ab6cc3652752e3df197ae3b42fe0343b7",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": []
+        },
+        {
+          "object_index": 20,
+          "id": "i17",
+          "node_sha256": "0fef0ceb6ed2852cc6eb4bdbe26cb24563461f88c3c72d47b26a52404f963bdb",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": []
+        },
+        {
+          "object_index": 21,
+          "id": "i18",
+          "node_sha256": "ee72c165cc9cc735211ee3426d9668f2fc982d04272526d8c1cef7de3e76eafa",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": []
+        },
+        {
+          "object_index": 22,
+          "id": "me5",
+          "node_sha256": "1445092a08eb70b5b690cccc45dd1b148cccdb6c09a38585d9ee4153d3409387",
+          "numbers": "222",
+          "minimum": {
+            "_": 3,
+            "^": 3,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": [
+            "="
+          ]
+        },
+        {
+          "object_index": 23,
+          "id": "i19",
+          "node_sha256": "713acc8f80cf224a428230ffdeab0dabd14c4e7c293df9205be0dbce987218c4",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "Class"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 24,
+          "id": "me6",
+          "node_sha256": "51b53b135e6f301b4c5f341357daf9d9e862c0d7ef385de675f1884c3faffce0",
+          "numbers": "2222",
+          "minimum": {
+            "_": 4,
+            "^": 4,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "Class",
+            "ClassSU",
+            "ClassCV",
+            "ClassCU"
+          ],
+          "operators": [
+            "="
+          ]
+        },
+        {
+          "object_index": 25,
+          "id": "i20",
+          "node_sha256": "4ff12fc521795b35815a109bbee359ad1400e5ce687fb44c1bb2aaf3807c798a",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "ClassSU"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 26,
+          "id": "i21",
+          "node_sha256": "fdf3c5e3fff39a0855e38d3c012ed01ea16bf3e9ef7ae23fb72732136bf89452",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "ClassCV"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 27,
+          "id": "i22",
+          "node_sha256": "3876e5d7dc2d090195b25c6ba6ae0de60f13c4575160a8f464911d01ff5020d7",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "ClassCU"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 28,
+          "id": "i23",
+          "node_sha256": "caf423b83002f79ba7e2fc9a50a3acced3186e481ff2ae09fcd94384df1d1291",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "ClassSU"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 29,
+          "id": "i24",
+          "node_sha256": "2a2a6e31dd18666475bc4051b5ce4878c5fdd5d70b6f2ba424de2d15ba08be6f",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "ClassCV"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 30,
+          "id": "i25",
+          "node_sha256": "508c83e6d19072796d221f4564cf54ca42b6595e879bef01c2c973b5d604f057",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": []
+        },
+        {
+          "object_index": 31,
+          "id": "i26",
+          "node_sha256": "a8216e49cf1adfc22dce3ef53c88d4ed5dd8b8a7d39008a4fbd5581321cf8c54",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "ClassCU"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 32,
+          "id": "i27",
+          "node_sha256": "1175a28fe3c2d78f3d0ce452061d07ad2e298e120c5f96e7d37f8296770d8d65",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "Combined"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 33,
+          "id": "i28",
+          "node_sha256": "d27db88c231e2632228735969c1ac90b4b892f4c80bc52f21be150df1747f343",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "ClassH"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 34,
+          "id": "me7",
+          "node_sha256": "e8a84c2d0d90d67bb4c84812ffd1401056a966ebe1ed23378496a35c1a16434d",
+          "numbers": "212222",
+          "minimum": {
+            "_": 4,
+            "^": 4,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "Combined",
+            "ClassH"
+          ],
+          "operators": [
+            "="
+          ]
+        },
+        {
+          "object_index": 35,
+          "id": "i29",
+          "node_sha256": "0ebfb73b04ed59862d0b2cd9bab876fdc0d0241d9fce2c287b33f7022e062da3",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "ClassH"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 36,
+          "id": "i30",
+          "node_sha256": "3294e8fb95565819171070c237ad5d8a5a6bd0180f216749b7b92b4079f96b81",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "Str"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 37,
+          "id": "me8",
+          "node_sha256": "9712f81c2f8e07148b71d98b4e463e2f21ed12e455d99ae36a9a24f625e05bc9",
+          "numbers": "2122",
+          "minimum": {
+            "_": 4,
+            "^": 3,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "Str",
+            "Class"
+          ],
+          "operators": [
+            "=",
+            "∑",
+            "="
+          ]
+        },
+        {
+          "object_index": 38,
+          "id": "i31",
+          "node_sha256": "61457c59a626d47086a03306882565499e3369dc9be77d35f7bae24ca61f88e6",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": []
+        },
+        {
+          "object_index": 39,
+          "id": "i32",
+          "node_sha256": "cad1fa08146c8bf238dc0f2f98eadcb9ae74ceedcc2dfb691b5a9d29a4995f2c",
+          "numbers": "",
+          "minimum": {
+            "_": 2,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "Class"
+          ],
+          "operators": []
+        },
+        {
+          "object_index": 40,
+          "id": "i33",
+          "node_sha256": "4ed0c653ac82547c641020f9cb9e6b8021f53436c6bdc1d8674eb39fb317d634",
+          "numbers": "",
+          "minimum": {
+            "_": 1,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [],
+          "operators": []
+        },
+        {
+          "object_index": 41,
+          "id": "i34",
+          "node_sha256": "a5a57c0868c381422194c61cb8e1a22b693c257f5ed14f13329ded4bf456632a",
+          "numbers": "",
+          "minimum": {
+            "_": 2,
+            "^": 0,
+            "\\frac": 0,
+            "\\sqrt": 0
+          },
+          "identifiers": [
+            "Class"
           ],
           "operators": []
         }

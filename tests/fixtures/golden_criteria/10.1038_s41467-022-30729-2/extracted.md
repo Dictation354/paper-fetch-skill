@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17663
+token_estimate: 18071
 ---
 
 # The timing of unprecedented hydrological drought under climate change
@@ -147,35 +147,53 @@ The minimum dataset generated in this study has been available in DataON ([https
 
 All processed data and figures in this study were generated using Python. The relevant portions of the Python scripts used to process the results and develop the graphic presentation are available from our GitHub and Zenodo repositories<sup>[94](https://www.nature.com/articles/s41467-022-30729-2#ref-CR94)</sup> ([https://github.com/yusuke61/tfe\_scripts](https://github.com/yusuke61/tfe_scripts), [https://doi.org/10.5281/zenodo.6488507](https://doi.org/10.5281/zenodo.6488507)).
 
+## Acknowledgements
+
+This research is supported by the “Integrated Research Program for Advancing Climate Models (TOUGOU Program) (JPMXD0717935457, JPMXD0717935715)” sponsored by the Ministry of Education, Culture, Sports, Science, and Technology (MEXT) of Japan. Decarbonized and Sustainable Society Research Program and Climate Change Adaptation Research Programs in National Institute for Environmental Studies also supported this study. We would like to thank the ISMIP ([https://www.isimip.org](https://www.isimip.org)) project for supplying the data and the modeling community for carrying out these crucial simulations. MATSIRO simulations were performed on SGI UV20 at the National Institute for Environmental Studies. Y.P. acknowledges the support from the National Science Foundation (CAREER Award, grant #: 1752729). H.K. was supported by a National Research Foundation of Korea (NRF) grant funded by the Korean Government (MSIT) (2021H1D3A2A03097768 and 2018R1A5A7025409).
+
+## Contributions
+
+Y.S., K.Y., and T.O. conceived the research. Y.S., H.K., and H.S. designed the detail of the analysis and developed the algorithm. Y.S., T.Y., Y.P., P.B., N.H., J.E.S.B., H.M.S., D.G., and S.O. conducted hydrological simulations under the ISIMIP2b project. Y.S. processed the simulation results, conducted the analyses, and prepared the graphics. Y.S. interpreted the results and prepared the draft with significant contributions from Y.P., H.S., T.Y., N.H., and Y.W. K.Y., H.K., P.B., E.B., H.M.S., D.G., S.O., S.N.G., J.E.S.B., and T.O. discussed the outcome and made substantial contribution in editing the manuscript.
+
+## Ethics declarations
+
+### Competing interests
+
+The authors declare no competing interests.
+
+## Supplementary information
+
+### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-022-30729-2/MediaObjects/41467_2022_30729_MOESM1_ESM.pdf)
+
 ## References (94 total, showing 94)
 
-1. Padrón, R. S. et al. Observed changes in dry-season water availability attributed to human-induced climate change. *Nat. Geosci.* **13**, 477–481 (2020).
+1. Padrón, R. S. et al. Observed changes in dry-season water availability attributed to human-induced climate change. *Nat. Geosci.* **13**, 477–481 (2020). https://doi.org/10.1038/s41561-020-0594-1
 
 2. Takeshima, A. et al. Global aridity changes due to differences in surface energy and water balance between 1.5 °C and 2 °C warming. *Environ. Res. Lett*. (2020). https://doi.org/10.1088/1758-5090/0/0/000000
 
-3. Madakumbura, G. D. et al. Event-to-event intensification of the hydrologic cycle from 1.5 °C to a 2 °C warmer world. *Sci. Rep.* **9**, 1–7 (2019).
+3. Madakumbura, G. D. et al. Event-to-event intensification of the hydrologic cycle from 1.5 °C to a 2 °C warmer world. *Sci. Rep.* **9**, 1–7 (2019). https://doi.org/10.1038/s41598-019-39936-2
 
-4. Hari, V., Rakovec, O., Markonis, Y., Hanel, M. & Kumar, R. Increased future occurrences of the exceptional 2018–2019 Central European drought under global warming. *Sci. Rep.* **10**, 1–10 (2020).
+4. Hari, V., Rakovec, O., Markonis, Y., Hanel, M. & Kumar, R. Increased future occurrences of the exceptional 2018–2019 Central European drought under global warming. *Sci. Rep.* **10**, 1–10 (2020). https://doi.org/10.1038/s41598-020-68872-9
 
-5. Vicente-Serrano, S. M. et al. Global characterization of hydrological and meteorological droughts under future climate change: the importance of timescales, vegetation-CO2 feedbacks and changes to distribution functions. *Int. J. Climatol.* **40**, 2557–2567 (2020).
+5. Vicente-Serrano, S. M. et al. Global characterization of hydrological and meteorological droughts under future climate change: the importance of timescales, vegetation-CO2 feedbacks and changes to distribution functions. *Int. J. Climatol.* **40**, 2557–2567 (2020). https://doi.org/10.1002/joc.6350
 
-6. Touma, D., Ashfaq, M., Nayak, M. A., Kao, S. & Diffenbaugh, N. S. A multi-model and multi-index evaluation of drought characteristics in the 21st century. *J. Hydrol.* **526**, 196–207 (2015).
+6. Touma, D., Ashfaq, M., Nayak, M. A., Kao, S. & Diffenbaugh, N. S. A multi-model and multi-index evaluation of drought characteristics in the 21st century. *J. Hydrol.* **526**, 196–207 (2015). https://doi.org/10.1016/j.jhydrol.2014.12.011
 
-7. Wanders, N., Wada, Y. & Van Lanen, H. A. J. Global hydrological droughts in the 21st century under a changing hydrological regime. *Earth Syst. Dyn.* **6**, 1–15 (2015).
+7. Wanders, N., Wada, Y. & Van Lanen, H. A. J. Global hydrological droughts in the 21st century under a changing hydrological regime. *Earth Syst. Dyn.* **6**, 1–15 (2015). https://doi.org/10.5194/esd-6-1-2015
 
-8. Milly, P. C. D. et al. Stationarity is dead: whither water management. *Science (80-.)* **319**, 573–574 (2008).
+8. Milly, P. C. D. et al. Stationarity is dead: whither water management. *Science (80-.)* **319**, 573–574 (2008). https://doi.org/10.1126/science.1151915
 
-9. Mora, C. et al. The projected timing of climate departure from recent variability. *Nature* **502**, 183–187 (2013).
+9. Mora, C. et al. The projected timing of climate departure from recent variability. *Nature* **502**, 183–187 (2013). https://doi.org/10.1038/nature12540
 
 10. Dirmeyer, P. A. et al. Projections of the shifting envelope of Water cycle variability. *Clim. Change* **136**, 587–600 (2016).
 
-11. Leng, G. et al. Emergence of new hydrologic regimes of surface water resources in the conterminous United States under future warming. *Environ. Res. Lett.* **11**, 1–13 (2016).
+11. Leng, G. et al. Emergence of new hydrologic regimes of surface water resources in the conterminous United States under future warming. *Environ. Res. Lett.* **11**, 1–13 (2016). https://doi.org/10.1088/1748-9326/11/11/114003
 
-12. Abatzoglou, J. T., Williams, A. P. & Barbero, R. Global emergence of anthropogenic climate change in fire weather indices. *Geophys. Res. Lett.* **46**, 326–336 (2019).
+12. Abatzoglou, J. T., Williams, A. P. & Barbero, R. Global emergence of anthropogenic climate change in fire weather indices. *Geophys. Res. Lett.* **46**, 326–336 (2019). https://doi.org/10.1029/2018gl080959
 
-13. Trisos, C. H., Merow, C. & Pigot, A. L. The projected timing of abrupt ecological disruption from climate change. *Nature* **580**, 496–501 (2020).
+13. Trisos, C. H., Merow, C. & Pigot, A. L. The projected timing of abrupt ecological disruption from climate change. *Nature* **580**, 496–501 (2020). https://doi.org/10.1038/s41586-020-2189-9
 
-14. Giorgi, F. & Bi, X. Time of emergence (TOE) of GHG-forced precipitation change hot-spots. *Geophys. Res. Lett.* **36**, 1–6 (2009).
+14. Giorgi, F. & Bi, X. Time of emergence (TOE) of GHG-forced precipitation change hot-spots. *Geophys. Res. Lett.* **36**, 1–6 (2009). https://doi.org/10.1029/2009gl037593
 
 15. Diffenbaugh, N. S. & Scherer, M. Observational and model evidence of global emergence of permanent, unprecedented heat in the 20th and 21st centuries. *Clim. Change* **107**, 615–624 (2011).
 
@@ -183,47 +201,47 @@ All processed data and figures in this study were generated using Python. The re
 
 17. Hawkins, E. & Sutton, R. Time of emergence of climate signals. *Geophys. Res. Lett*. **39**, (2012).
 
-18. Mahlstein, I., Hegerl, G. & Solomon, S. Emerging local warming signals in observational data. *Geophys. Res. Lett.* **39**, 1–5 (2012).
+18. Mahlstein, I., Hegerl, G. & Solomon, S. Emerging local warming signals in observational data. *Geophys. Res. Lett.* **39**, 1–5 (2012). https://doi.org/10.1029/2012gl053952
 
 19. Hawkins, E., Smith, R. S., Gregory, J. M. & Stainforth, D. A. Irreducible uncertainty in near-term climate projections. *Clim. Dyn.* **46**, 3807–3819 (2016).
 
-20. Lehner, F., Deser, C. & Terray, L. Toward a new estimate of ‘time of emergence’ of anthropogenic warming: Insights from dynamical adjustment and a large initial-condition model ensemble. *J. Clim.* **30**, 7739–7756 (2017).
+20. Lehner, F., Deser, C. & Terray, L. Toward a new estimate of ‘time of emergence’ of anthropogenic warming: Insights from dynamical adjustment and a large initial-condition model ensemble. *J. Clim.* **30**, 7739–7756 (2017). https://doi.org/10.1175/jcli-d-16-0792.1
 
 21. Pohl, E., Grenier, C., Vrac, M. & Kageyama, M. Emerging climate signals in the Lena River catchment: a non-parametric statistical approach. *Hydrol Earth Syst Sci* 2817–2839 (2020).
 
-22. Maraun, D. When will trends in European mean and heavy daily precipitation emerge? *Environ. Res. Lett.* **8**, 014004 (2013).
+22. Maraun, D. When will trends in European mean and heavy daily precipitation emerge? *Environ. Res. Lett.* **8**, 014004 (2013). https://doi.org/10.1088/1748-9326/8/1/014004
 
 23. Scherer, M. & Diffenbaugh, N. S. Transient twenty-first century changes in daily-scale temperature extremes in the United States. *Clim. Dyn.* **42**, 1383–1404 (2014).
 
-24. King, A. D. et al. The timing of anthropogenic emergence in simulated climate extremes. *Environ. Res. Lett.* **10**, 94015 (2015).
+24. King, A. D. et al. The timing of anthropogenic emergence in simulated climate extremes. *Environ. Res. Lett.* **10**, 94015 (2015). https://doi.org/10.1088/1748-9326/10/9/094015
 
-25. Harrington, L. J. et al. Poorest countries experience earlier anthropogenic emergence of daily temperature extremes. *Environ. Res. Lett.* **11**, 1–8 (2016).
+25. Harrington, L. J. et al. Poorest countries experience earlier anthropogenic emergence of daily temperature extremes. *Environ. Res. Lett.* **11**, 1–8 (2016). https://doi.org/10.1088/1748-9326/11/5/055007
 
-26. Cook, B. I. et al. Twenty-first century drought projections in the CMIP6 forcing scenarios. *Earth’s Futur* **8**, 20 (2020).
+26. Cook, B. I. et al. Twenty-first century drought projections in the CMIP6 forcing scenarios. *Earth’s Futur* **8**, 20 (2020). https://doi.org/10.1029/2019ef001461
 
 27. Zhou, S. et al. Land–atmosphere feedbacks exacerbate concurrent soil drought and atmospheric aridity. *Proc. Natl Acad. Sci. USA* **38**, 201904955 (2019).
 
-28. Wan, W. et al. A holistic view of water management impacts on future droughts: a global multimodel analysis. *J. Geophys. Res. Atmos.* **123**, 5947–5972 (2018).
+28. Wan, W. et al. A holistic view of water management impacts on future droughts: a global multimodel analysis. *J. Geophys. Res. Atmos.* **123**, 5947–5972 (2018). https://doi.org/10.1029/2017jd027825
 
-29. Wanders, N. & Wada, Y. Human and climate impacts on the 21st century hydrological drought. *J. Hydrol.* **526**, 208–220 (2015).
+29. Wanders, N. & Wada, Y. Human and climate impacts on the 21st century hydrological drought. *J. Hydrol.* **526**, 208–220 (2015). https://doi.org/10.1016/j.jhydrol.2014.10.047
 
-30. Prudhomme, C. et al. Hydrological droughts in the 21st century, hotspots and uncertainties from a global multimodel ensemble experiment. *Proc. Natl Acad. Sci. USA* **111**, 3262–3267 (2014).
+30. Prudhomme, C. et al. Hydrological droughts in the 21st century, hotspots and uncertainties from a global multimodel ensemble experiment. *Proc. Natl Acad. Sci. USA* **111**, 3262–3267 (2014). https://doi.org/10.1073/pnas.1222473110
 
-31. Samaniego, L. et al. Anthropogenic warming exacerbates European soil moisture droughts. *Nat. Clim. Chang.* **8**, 421–426 (2018).
+31. Samaniego, L. et al. Anthropogenic warming exacerbates European soil moisture droughts. *Nat. Clim. Chang.* **8**, 421–426 (2018). https://doi.org/10.1038/s41558-018-0138-5
 
-32. Lehner, F. et al. Projected drought risk in 1.5 °C and 2 °C warmer climates. *Geophys. Res. Lett.* **44**, 7419–7428 (2017).
+32. Lehner, F. et al. Projected drought risk in 1.5 °C and 2 °C warmer climates. *Geophys. Res. Lett.* **44**, 7419–7428 (2017). https://doi.org/10.1002/2017gl074117
 
-33. Liu, W. et al. Global drought and severe drought-Affected populations in 1.5 and 2 °C warmer worlds. *Earth Syst. Dyn.* **9**, 267–283 (2018).
+33. Liu, W. et al. Global drought and severe drought-Affected populations in 1.5 and 2 °C warmer worlds. *Earth Syst. Dyn.* **9**, 267–283 (2018). https://doi.org/10.5194/esd-9-267-2018
 
-34. Naumann, G. et al. Global changes in drought conditions under different levels of warming. *Geophys. Res. Lett.* **45**, 3285–3296 (2018).
+34. Naumann, G. et al. Global changes in drought conditions under different levels of warming. *Geophys. Res. Lett.* **45**, 3285–3296 (2018). https://doi.org/10.1002/2017gl076521
 
-35. Orlowsky, B. & Seneviratne, S. I. Elusive drought: uncertainty in observed trends and short-and long-term CMIP5 projections. *Hydrol. Earth Syst. Sci.* **17**, 1765–1781 (2013).
+35. Orlowsky, B. & Seneviratne, S. I. Elusive drought: uncertainty in observed trends and short-and long-term CMIP5 projections. *Hydrol. Earth Syst. Sci.* **17**, 1765–1781 (2013). https://doi.org/10.5194/hess-17-1765-2013
 
 36. Zhang, L., Chen, Z. & Zhou, T. Human influence on the increasing drought risk over Southeast Asian monsoon region. *Geophys. Res. Lett*. **48**, (2021).
 
-37. Vidal, J. P., Hingray, B., Magand, C., Sauquet, E. & Ducharne, A. Hierarchy of climate and hydrological uncertainties in transient low-flow projections. *Hydrol. Earth Syst. Sci.* **20**, 3651–3672 (2016).
+37. Vidal, J. P., Hingray, B., Magand, C., Sauquet, E. & Ducharne, A. Hierarchy of climate and hydrological uncertainties in transient low-flow projections. *Hydrol. Earth Syst. Sci.* **20**, 3651–3672 (2016). https://doi.org/10.5194/hess-20-3651-2016
 
-38. Moss, R. H. et al. The next generation of scenarios for climate change research and assessment. *Nature* **463**, 747–756 (2010).
+38. Moss, R. H. et al. The next generation of scenarios for climate change research and assessment. *Nature* **463**, 747–756 (2010). https://doi.org/10.1038/nature08823
 
 39. United Nations Climate Change. Paris agreement. (2015).
 
@@ -231,108 +249,108 @@ All processed data and figures in this study were generated using Python. The re
 
 41. Wilks, D. S. *Statistical Methods in the Atmospheric Sciences*. (Academic Press, 1995).
 
-42. Van Loon, A. F. et al. Drought in the Anthropocene. *Nat. Geosci.* **9**, 89–91 (2016).
+42. Van Loon, A. F. et al. Drought in the Anthropocene. *Nat. Geosci.* **9**, 89–91 (2016). https://doi.org/10.1038/ngeo2646
 
-43. Fischer, E. M., Beyerle, U. & Knutti, R. Robust spatially aggregated projections of climate extremes. *Nat. Clim. Chang.* **3**, 1033–1038 (2013).
+43. Fischer, E. M., Beyerle, U. & Knutti, R. Robust spatially aggregated projections of climate extremes. *Nat. Clim. Chang.* **3**, 1033–1038 (2013). https://doi.org/10.1038/nclimate2051
 
-44. Lehner, B. & Grill, G. Global river hydrography and network routing: baseline data and new approaches to study the world’s large river systems. *Hydrol. Process.* **27**, 2171–2186 (2013).
+44. Lehner, B. & Grill, G. Global river hydrography and network routing: baseline data and new approaches to study the world’s large river systems. *Hydrol. Process.* **27**, 2171–2186 (2013). https://doi.org/10.1002/hyp.9740
 
-45. Giuntoli, I., Vidal, J. P., Prudhomme, C. & Hannah, D. M. Future hydrological extremes: the uncertainty from multiple global climate and global hydrological models. *Earth Syst. Dyn.* **6**, 267–285 (2015).
+45. Giuntoli, I., Vidal, J. P., Prudhomme, C. & Hannah, D. M. Future hydrological extremes: the uncertainty from multiple global climate and global hydrological models. *Earth Syst. Dyn.* **6**, 267–285 (2015). https://doi.org/10.5194/esd-6-267-2015
 
-46. Hawkins, E. & Sutton, R. The potential to narrow uncertainty in regional climate predictions. *Bull. Am. Meteorol. Soc.* **90**, 1095–1107 (2009).
+46. Hawkins, E. & Sutton, R. The potential to narrow uncertainty in regional climate predictions. *Bull. Am. Meteorol. Soc.* **90**, 1095–1107 (2009). https://doi.org/10.1175/2009bams2607.1
 
-47. Maeda, E. E., Kim, H., Aragão, L. E. O. C., Famiglietti, J. S. & Oki, T. Disruption of hydroecological equilibrium in southwest Amazon mediated by drought. *Geophys. Res. Lett.* **42**, 7546–7553 (2015).
+47. Maeda, E. E., Kim, H., Aragão, L. E. O. C., Famiglietti, J. S. & Oki, T. Disruption of hydroecological equilibrium in southwest Amazon mediated by drought. *Geophys. Res. Lett.* **42**, 7546–7553 (2015). https://doi.org/10.1002/2015gl065252
 
 48. Hayden, E. C. California faces arid future. *Nature* **526**, 14–15 (2015).
 
-49. AghaKouchak, A., Feldman, D., Hoerling, M., Huxman, T. & Lund, J. Water and climate: recognize anthropogenic drought. *Nature* **524**, 409–411 (2015).
+49. AghaKouchak, A., Feldman, D., Hoerling, M., Huxman, T. & Lund, J. Water and climate: recognize anthropogenic drought. *Nature* **524**, 409–411 (2015). https://doi.org/10.1038/524409a
 
-50. Goulden, M. L. & Bales, R. C. California forest die-off linked to multi-year deep soil drying in 2012–2015 drought. *Nat. Geosci.* **12**, 632–637 (2019).
+50. Goulden, M. L. & Bales, R. C. California forest die-off linked to multi-year deep soil drying in 2012–2015 drought. *Nat. Geosci.* **12**, 632–637 (2019). https://doi.org/10.1038/s41561-019-0388-5
 
-51. Tubbesing, C. L., Lara, J. D., Battles, J. J., Tittmann, P. W. & Kammen, D. M. Characterization of the woody biomass feedstock potential resulting from California’s drought. *Sci. Rep.* **10**, 1–14 (2020).
+51. Tubbesing, C. L., Lara, J. D., Battles, J. J., Tittmann, P. W. & Kammen, D. M. Characterization of the woody biomass feedstock potential resulting from California’s drought. *Sci. Rep.* **10**, 1–14 (2020). https://doi.org/10.1038/s41598-020-57904-z
 
 52. Deser, C., Phillips, A., Bourdette, V. & Teng, H. Uncertainty in climate change projections: the role of internal variability. *Clim. Dyn.* **38**, 527–546 (2012).
 
 53. Mankin, J. S. et al. Influence of internal variability on population exposure to hydroclimatic changes. *Environ. Res. Lett*. **12**, (2017).
 
-54. Rost, S. et al. Agricultural green and blue water consumption and its influence on the global water system. *Water Resour. Res.* **44**, 1–17 (2008).
+54. Rost, S. et al. Agricultural green and blue water consumption and its influence on the global water system. *Water Resour. Res.* **44**, 1–17 (2008). https://doi.org/10.1029/2007wr006331
 
 55. Pokhrel, Y. N. et al. Incorporation of groundwater pumping in a global LandSurface Model with the representation of human impacts. *Water Resour. Res.* **50**, 5216–5234 (2015).
 
-56. Yokohata, T. et al. MIROC-INTEG-LAND version 1: a global biogeochemical land surface model with human water management, crop growth, and land-use change. *Geosci. Model Dev.* **13**, 4713–4747 (2020).
+56. Yokohata, T. et al. MIROC-INTEG-LAND version 1: a global biogeochemical land surface model with human water management, crop growth, and land-use change. *Geosci. Model Dev.* **13**, 4713–4747 (2020). https://doi.org/10.5194/gmd-13-4713-2020
 
-57. Davie, J. C. S. et al. Comparing projections of future changes in runoff from hydrological and biome models in ISI-MIP. *Earth Syst. Dyn.* **4**, 359–374 (2013).
+57. Davie, J. C. S. et al. Comparing projections of future changes in runoff from hydrological and biome models in ISI-MIP. *Earth Syst. Dyn.* **4**, 359–374 (2013). https://doi.org/10.5194/esd-4-359-2013
 
 58. Lemordant, L., Gentine, P., Swann, A. S., Cook, B. I. & Scheff, J. Critical impact of vegetation physiology on the continental hydrologic cycle in response to increasing CO<sub>2</sub>. **115**, 4093–4098 (2018).
 
-59. Yang, Y., Roderick, M. L., Zhang, S., Mcvicar, T. R. & Donohue, R. J. Hydrologic implications of vegetation response to elevated CO 2 in climate projections. *Nat. Clim. Chang.* **9**, 44–49 (2019).
+59. Yang, Y., Roderick, M. L., Zhang, S., Mcvicar, T. R. & Donohue, R. J. Hydrologic implications of vegetation response to elevated CO 2 in climate projections. *Nat. Clim. Chang.* **9**, 44–49 (2019). https://doi.org/10.1038/s41558-018-0361-0
 
-60. Mankin, J. S., Seager, R., Smerdon, J. E., Cook, B. I. & Williams, A. P. Mid-latitude freshwater availability reduced by projected vegetation responses to climate change. *Nat. Geosci.* **12**, 983–988 (2019).
+60. Mankin, J. S., Seager, R., Smerdon, J. E., Cook, B. I. & Williams, A. P. Mid-latitude freshwater availability reduced by projected vegetation responses to climate change. *Nat. Geosci.* **12**, 983–988 (2019). https://doi.org/10.1038/s41561-019-0480-x
 
-61. Wada, Y. et al. Modeling global water use for the 21st century: The Water Futures and Solutions (WFaS) initiative and its approaches. *Geosci. Model Dev.* **9**, 175–222 (2016).
+61. Wada, Y. et al. Modeling global water use for the 21st century: The Water Futures and Solutions (WFaS) initiative and its approaches. *Geosci. Model Dev.* **9**, 175–222 (2016). https://doi.org/10.5194/gmd-9-175-2016
 
 62. Wada, Y., Van Beek, L. P. H., Wanders, N. & Bierkens, M. F. P. Human water consumption intensifies hydrological drought worldwide. *Environ. Res. Lett*. **8**, (2013).
 
-63. Frieler, K. et al. Assessing the impacts of 1.5ĝ€°C global warming-Simulation protocol of the Inter-Sectoral Impact Model Intercomparison Project (ISIMIP2b). *Geosci. Model Dev.* **10**, 4321–4345 (2017).
+63. Frieler, K. et al. Assessing the impacts of 1.5ĝ€°C global warming-Simulation protocol of the Inter-Sectoral Impact Model Intercomparison Project (ISIMIP2b). *Geosci. Model Dev.* **10**, 4321–4345 (2017). https://doi.org/10.5194/gmd-10-4321-2017
 
-64. Burek, P. et al. Development of the Community Water Model (CWatM v1.04)-A high-resolution hydrological model for global and regional assessment of integrated water resources management. *Geosci. Model Dev.* **13**, 3267–3298 (2020).
+64. Burek, P. et al. Development of the Community Water Model (CWatM v1.04)-A high-resolution hydrological model for global and regional assessment of integrated water resources management. *Geosci. Model Dev.* **13**, 3267–3298 (2020). https://doi.org/10.5194/gmd-13-3267-2020
 
-65. Hanasaki, N., Yoshikawa, S., Pokhrel, Y. & Kanae, S. A global hydrological simulation to specify the sources of water used by humans. *Hydrol. Earth Syst. Sci.* **22**, 789–817 (2018).
+65. Hanasaki, N., Yoshikawa, S., Pokhrel, Y. & Kanae, S. A global hydrological simulation to specify the sources of water used by humans. *Hydrol. Earth Syst. Sci.* **22**, 789–817 (2018). https://doi.org/10.5194/hess-22-789-2018
 
-66. Müller Schmied, H. et al. Sensitivity of simulated global-scale freshwater fluxes and storages to input data, hydrological model structure, human water use and calibration. *Hydrol. Earth Syst. Sci.* **18**, 3511–3538 (2014).
+66. Müller Schmied, H. et al. Sensitivity of simulated global-scale freshwater fluxes and storages to input data, hydrological model structure, human water use and calibration. *Hydrol. Earth Syst. Sci.* **18**, 3511–3538 (2014). https://doi.org/10.5194/hess-18-3511-2014
 
-67. Müller Schmied, H. et al. Variations of global and continental water balance components as impacted by climate forcing uncertainty and human water use. *Hydrol. Earth Syst. Sci.* **20**, 2877–2898 (2016).
+67. Müller Schmied, H. et al. Variations of global and continental water balance components as impacted by climate forcing uncertainty and human water use. *Hydrol. Earth Syst. Sci.* **20**, 2877–2898 (2016). https://doi.org/10.5194/hess-20-2877-2016
 
-68. Lange, S. Trend-preserving bias adjustment and statistical downscaling with ISIMIP3BASD (v1.0). *Geosci. Model Dev.* **12**, 1–24 (2019).
+68. Lange, S. Trend-preserving bias adjustment and statistical downscaling with ISIMIP3BASD (v1.0). *Geosci. Model Dev.* **12**, 1–24 (2019). https://doi.org/10.5194/gmd-12-3055-2019
 
-69. Jones, C. D. et al. Model Development The HadGEM2-ES implementation of CMIP5 centennial simulations. *Geosci. Model Dev.* **4**, 543–570 (2011).
+69. Jones, C. D. et al. Model Development The HadGEM2-ES implementation of CMIP5 centennial simulations. *Geosci. Model Dev.* **4**, 543–570 (2011). https://doi.org/10.5194/gmd-4-543-2011
 
 70. Dufresne, J. L. et al. Climate change projections using the IPSL-CM5 Earth System Model: from CMIP3 to CMIP5. *Clim. Dyn.* **40**, 2123–2165 (2013).
 
-71. Dunne, J. P. et al. GFDL’ s ESM2 Global Coupled Climate–Carbon Earth System Models. Part I: physical formulation and baseline simulation characteristics. *J. Clim.* **25**, 6646–6665 (2012).
+71. Dunne, J. P. et al. GFDL’ s ESM2 Global Coupled Climate–Carbon Earth System Models. Part I: physical formulation and baseline simulation characteristics. *J. Clim.* **25**, 6646–6665 (2012). https://doi.org/10.1175/jcli-d-11-00560.1
 
-72. Watanabe, M. et al. Improved climate simulation by MIROC5: mean states, variability, and climate sensitivity. *J. Clim.* **23**, 6312–6335 (2010).
+72. Watanabe, M. et al. Improved climate simulation by MIROC5: mean states, variability, and climate sensitivity. *J. Clim.* **23**, 6312–6335 (2010). https://doi.org/10.1175/2010jcli3679.1
 
 73. Chen, J., Brissette, F. P. & Caya, D. Remaining error sources in bias-corrected climate model outputs. *Clim. Change* **162**, 563–582 (2020).
 
-74. Döll, P. & Lehner, B. Validation of a new global 30-min drainage direction map. *J. Hydrol.* **258**, 214–231 (2002).
+74. Döll, P. & Lehner, B. Validation of a new global 30-min drainage direction map. *J. Hydrol.* **258**, 214–231 (2002). https://doi.org/10.1016/s0022-1694(01)00565-0
 
 75. Zaherpour, J. et al. Worldwide evaluation of mean and extreme runoff from six global-scale hydrological models that account for human impacts. *Environ. Res. Lett*. **13**, (2018).
 
 76. Veldkamp, T. I. E. et al. Human impact parameterizations in global hydrological models improve estimates of monthly discharges and hydrological extremes: a multi-model validation study. *Environ. Res. Lett*. **13**, (2018).
 
-77. Zhao, F. et al. The critical role of the routing scheme in simulating peak river discharge in global hydrological models. *Environ. Res. Lett.* **12**, 075003 (2017).
+77. Zhao, F. et al. The critical role of the routing scheme in simulating peak river discharge in global hydrological models. *Environ. Res. Lett.* **12**, 075003 (2017). https://doi.org/10.1088/1748-9326/aa7250
 
-78. Hisdal, H., Stahl, K., Tallaksen, L. M. & Demuth, S. Have streamflow droughts in Europe become more severe or frequent? *Int. J. Climatol.* **333**, 317–333 (2001).
+78. Hisdal, H., Stahl, K., Tallaksen, L. M. & Demuth, S. Have streamflow droughts in Europe become more severe or frequent? *Int. J. Climatol.* **333**, 317–333 (2001). https://doi.org/10.1002/joc.619
 
 79. Fleig, A. K., Tallaksen, L. M., Hisdal, H. & Demuth, S. A global evaluation of streamflow drought characteristics. *Hydrol. Earth Syst. Sci. Discuss.* **2**, 2427–2464 (2006).
 
-80. Van Loon, A. F. Hydrological drought explained. *Wiley Interdiscip. Rev. Water* **2**, 359–392 (2015).
+80. Van Loon, A. F. Hydrological drought explained. *Wiley Interdiscip. Rev. Water* **2**, 359–392 (2015). https://doi.org/10.1002/wat2.1085
 
-81. Caillouet, L., Vidal, J. P., Sauquet, E., Devers, A. & Graff, B. Ensemble reconstruction of spatio-temporal extreme low-flow events in France since 1871. *Hydrol. Earth Syst. Sci.* **21**, 2923–2951 (2017).
+81. Caillouet, L., Vidal, J. P., Sauquet, E., Devers, A. & Graff, B. Ensemble reconstruction of spatio-temporal extreme low-flow events in France since 1871. *Hydrol. Earth Syst. Sci.* **21**, 2923–2951 (2017). https://doi.org/10.5194/hess-21-2923-2017
 
 82. Kaznowska, E. W. A. & Banasik, K. Stream flow droughts and probability of their occurrence in a small agricultural catchment. *Ann. Wars. Univ. Life Sci.–SGGW L. Reclam.* **43**, 57–69 (2011).
 
-83. Kim, D. W., Byun, H. R., Choi, K. S., Oh, S. & Bin. A spatiotemporal analysis of historical droughts in Korea. *J. Appl. Meteorol. Climatol.* **50**, 1895–1912 (2011).
+83. Kim, D. W., Byun, H. R., Choi, K. S., Oh, S. & Bin. A spatiotemporal analysis of historical droughts in Korea. *J. Appl. Meteorol. Climatol.* **50**, 1895–1912 (2011). https://doi.org/10.1175/2011jamc2664.1
 
 84. Engeland, K., Hisdal, H. & Frigessi, A. Practical extreme value modelling of hydrological floods and droughts: a case study. *Extremes* **7**, 5–30 (2005).
 
-85. Tallaksen, L. M., Madsen, H. & Clausen, B. On the definition and modelling of streamflow drought duration and deficit volume. *Hydrol. Sci. J.* **42**, 15–33 (1997).
+85. Tallaksen, L. M., Madsen, H. & Clausen, B. On the definition and modelling of streamflow drought duration and deficit volume. *Hydrol. Sci. J.* **42**, 15–33 (1997). https://doi.org/10.1080/02626669709492003
 
 86. Tate Emma L. & Freeman, S. N. Three modelling approaches for seasonal streamfolow droughts in southern Africa. *Hydrol. Sci. Sci. Hydrol*. **45**, (2000).
 
-87. Van Loon, A. F. & Van Lanen, H. A. J. A process-based typology of hydrological drought. *Hydrol. Earth Syst. Sci.* **16**, 1915–1946 (2012).
+87. Van Loon, A. F. & Van Lanen, H. A. J. A process-based typology of hydrological drought. *Hydrol. Earth Syst. Sci.* **16**, 1915–1946 (2012). https://doi.org/10.5194/hess-16-1915-2012
 
 88. Pandey, R. P., Mishra, S. K., Singh, R. & Ramasastri, K. S. Streamflow drought severity analysis of betwa river system (India). *Water Resour. Manag.* **22**, 1127–1141 (2008).
 
-89. Sarailidis, G., Lampros, V. & Loukas, A. Analysis of streamflow droughts using fixed and variable thresholds. *Hydrol. Process.* **33**, 414–431 (2019).
+89. Sarailidis, G., Lampros, V. & Loukas, A. Analysis of streamflow droughts using fixed and variable thresholds. *Hydrol. Process.* **33**, 414–431 (2019). https://doi.org/10.1002/hyp.13336
 
 90. Fischer, E. M. & Knutti, R. Detection of spatially aggregated changes in temperature and precipitation extremes. *Geomorphology* **41**, 547–554 (2014).
 
-91. Martins, E. S. P. R. et al. A multimethod attribution analysis of the prolonged northeast Brazil hydrometeorological drought (2012–16). *Bull. Am. Meteorol. Soc.* **99**, S65–S69 (2018).
+91. Martins, E. S. P. R. et al. A multimethod attribution analysis of the prolonged northeast Brazil hydrometeorological drought (2012–16). *Bull. Am. Meteorol. Soc.* **99**, S65–S69 (2018). https://doi.org/10.1175/bams-d-17-0102.1
 
-92. Diffenbaugh, N. S., Swain, D. L. & Touma, D. Anthropogenic warming has increased drought risk in California. *Proc. Natl Acad. Sci. USA* **112**, 3931–3936 (2015).
+92. Diffenbaugh, N. S., Swain, D. L. & Touma, D. Anthropogenic warming has increased drought risk in California. *Proc. Natl Acad. Sci. USA* **112**, 3931–3936 (2015). https://doi.org/10.1073/pnas.1422385112
 
-93. Williams, A. P. et al. Contribution of anthropogenic warming to California drought during 2012–2014. *Geophys. Res. Lett.* **42**, 6819–6828 (2015).
+93. Williams, A. P. et al. Contribution of anthropogenic warming to California drought during 2012–2014. *Geophys. Res. Lett.* **42**, 6819–6828 (2015). https://doi.org/10.1002/2015gl064924
 
 94. Satoh, Y. The timing of consecutive emergence of unprecedented hydrological drought under climate change, yusuke61/tfe\_scripts: tfe\_scripts. (2022). https://doi.org/10.5281/zenodo.6488507

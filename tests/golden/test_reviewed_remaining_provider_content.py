@@ -17,11 +17,10 @@ from bs4 import BeautifulSoup
 
 from paper_fetch.providers import _ieee_metadata
 from tests.fixture_catalog import fixture_catalog
-from tests.golden_corpus import GoldenCorpusFixture
+from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import (
     golden_criteria_asset,
     golden_criteria_manifest,
-    golden_criteria_sample_for_doi,
 )
 from tests.support.canonical_content import (
     comparable_cell,
@@ -46,9 +45,8 @@ pytestmark = pytest.mark.filterwarnings(
 
 
 @cache
-def _review(doi):
-    sample = golden_criteria_sample_for_doi(doi)
-    fixture = GoldenCorpusFixture(sample["sample_id"], sample)
+def _review(doi, *, historical=False):
+    fixture = golden_corpus_fixture_for_doi(doi, historical=historical)
     soup = source_soup(fixture)
     article = build_article_from_fixture(fixture)
     markdown = article.to_ai_markdown(
@@ -298,16 +296,17 @@ def test_major_sections_and_long_prose_including_arxiv_appendices(
 def test_reviewed_first_middle_last_reference_identity(
     doi, index, author, title, identifier
 ):
-    _, article, _ = _review(doi)
+    _, article, _ = _review(doi, historical=doi == ARXIV)
     reference = article.references[index]
     assert _words(author) in _words(reference.raw)
     assert _words(title) in _words(reference.raw)
     assert reference.doi == identifier
 
 
-def test_arxiv_full_table_one_keeps_all_numeric_rows_and_columns():
-    soup, _, markdown = _review(ARXIV)
-    table = soup.find("table", id="S5.T1.1")
+@pytest.mark.parametrize("historical,table_id", [(True, "S5.T1.1"), (False, "S5.T1.2")])
+def test_arxiv_full_table_one_keeps_all_numeric_rows_and_columns(historical, table_id):
+    soup, _, markdown = _review(ARXIV, historical=historical)
+    table = soup.find("table", id=table_id)
     originals = [
         [
             _table_cell(c.get_text(" ", strip=True))
@@ -452,7 +451,7 @@ def test_ieee_original_short_api_response_keeps_every_entry_without_second_reque
 def test_source_body_callout_maps_to_preserved_reference(
     doi, selector, index, callout, target
 ):
-    soup, article, markdown = _review(doi)
+    soup, article, markdown = _review(doi, historical=doi == ARXIV)
     assert soup.select_one(selector) is not None
     assert _words(callout) in _words(
         re.sub(
@@ -556,3 +555,17 @@ def test_ieee_constructed_overlapping_pages_of_real_entries_merge_at_boundary(li
             BeautifulSoup(node["text"], "lxml").get_text(" ")
         )
         assert ref["title"] == node["title"]
+
+
+def test_current_arxiv_citation_matches_its_reordered_bibliography():
+    soup, article, markdown = _review(ARXIV)
+    target = "bib.bib27"
+    anchor = soup.select_one(f'.ltx_cite a[href="#{target}"]')
+    assert anchor.get_text(strip=True) == "Sakaguchi et al., 2020"
+    original = soup.select(".ltx_bibitem")[38]
+    assert original["id"] == target
+    title = "WinoGrande: an adversarial winograd schema challenge at scale"
+    assert _words(title) in _words(original.get_text())
+    assert _words(title) in _words(article.references[38].raw)
+    fixture = golden_corpus_fixture_for_doi(ARXIV)
+    assert f"[{anchor.get_text(strip=True)}]({fixture.source_url}#{target})" in markdown
