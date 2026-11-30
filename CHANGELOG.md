@@ -8,6 +8,11 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.3.1 - 2026-11-30
+
+- Open supplementary file URLs in a new tab within the publisher session. If direct navigation fails, click the original attachment control once. Each attempt has a separate 300-second deadline and records its outcome in the article receipt.
+- Remove the default per-file and total byte limits for article assets. Explicit limits and the arXiv source archive safeguards still apply. Extraction revision 20 lets fetches refresh previously cached asset results.
+
 ## 8.3.0 - 2026-11-29
 
 - Keep Oxford Academic structured abstracts under one source heading, with each subsection, paragraph and link in order. Science articles retain funding, grant numbers and accepted-manuscript license terms from the license statement. Springer and Nature articles retain ethics and competing-interest statements in their original sections.
