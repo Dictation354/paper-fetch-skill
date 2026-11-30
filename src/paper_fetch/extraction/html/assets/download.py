@@ -1056,7 +1056,20 @@ def download_assets(
 
     def candidate_url_resolver(asset: Mapping[str, Any]) -> list[str]:
         if kind.name != "figure":
-            return kind.candidate_url_resolver(asset)
+            candidates = kind.candidate_url_resolver(asset)
+            if (
+                active_options.fetch_policy == "browser_only"
+                and kind.name == "supplementary"
+            ):
+                # Aliases identify one control. Its two browser attempts exhaust
+                # this attachment, including when only its source page is known.
+                source = asset.get("source_page_url") or asset.get("referer_url")
+                for url in candidates:
+                    if urllib.parse.urlsplit(url).scheme in {"http", "https"}:
+                        return [url]
+                if source and asset.get("filename_hint"):
+                    return [str(source)]
+            return candidates
         if active_options.fetch_policy == "browser_only":
             asset = {
                 key: value for key, value in asset.items() if key != "figure_page_url"

@@ -868,7 +868,7 @@ def test_file_download_mode_is_explicit_and_isolated_from_discovery(provider):
         fetcher._page = mock.Mock()
         with (
             mock.patch.object(
-                file_fetchers, "fetch_file_with_page_click", return_value=None
+                file_fetchers, "capture_browser_attachment", return_value=None
             ) as click,
             mock.patch.object(
                 fetcher, "_fetch_with_context_request", return_value=None

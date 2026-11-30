@@ -37,6 +37,7 @@ from .state import (
 from .streaming import (
     AssetFetchPolicy,
     AssetRequestContext,
+    browser_asset_request,
     rollback_response_reservation,
     stage_browser_response,
     with_asset_timing,
@@ -152,11 +153,17 @@ def fetch_document_fallback(
         return None
     try:
         browser_started_at = time.monotonic()
-        raw_response = fetcher(candidate_url, asset)
+        token = browser_asset_request.set(request_context)
+        try:
+            raw_response = fetcher(candidate_url, asset)
+        finally:
+            browser_asset_request.reset(token)
         response = (
             AssetFetchResponse.from_mapping(raw_response) if raw_response else None
         )
-    except (RequestCancelledError, AssetBudgetExceeded):
+    except RequestCancelledError:
+        raise
+    except AssetBudgetExceeded:
         if (
             request_context is not None
             and request_context.fetch_policy == "browser_only"
@@ -172,6 +179,7 @@ def fetch_document_fallback(
         return None
     content_type = header_value(response.get("headers"), "content-type")
     if not kind.accepts_response(content_type, bytes(body)):
+        response.rollback()
         return None
     recovered = response.copy()
     recovered = with_asset_timing(
@@ -183,7 +191,7 @@ def fetch_document_fallback(
     browser_backend = normalize_text(backend) if isinstance(backend, str) else ""
     if browser_backend:
         recovered.browser_backend = browser_backend
-    if request_context is None:
+    if request_context is None or recovered.payload.reservation is not None:
         return recovered
     return stage_browser_response(
         kind,

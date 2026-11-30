@@ -164,7 +164,14 @@ def retry_failed_browser_assets(
     )
     failed_supplementary_assets = deps._assets_matching_download_failures(
         plan.supplementary_assets,
-        previous.failures,
+        [
+            failure
+            for failure in previous.failures
+            if not any(
+                attempt.get("stage") == "page_click"
+                for attempt in failure.get("recovery_attempts") or ()
+            )
+        ],
         retry_scope="supplementary",
     )
     if not browser_asset_policy(recovery.provider).retry_supplementary:

@@ -24,7 +24,6 @@ from ..utils import normalize_text
 
 _ARXIV_SOURCE_MAX_MEMBERS = 128
 _ARXIV_SOURCE_STREAM_CHUNK_BYTES = 64 * 1024
-_ARXIV_SOURCE_MAX_MEMBER_BYTES = 32 * 1024 * 1024
 _ARXIV_SOURCE_IMAGE_SUFFIXES = {
     ".apng",
     ".avif",
@@ -163,6 +162,7 @@ def _retain_arxiv_source_member(
     normalized_declared = None if declared_size is None else max(0, int(declared_size))
     if (
         normalized_declared is not None
+        and asset_budget.max_bytes_per_asset is not None
         and normalized_declared > asset_budget.max_bytes_per_asset
     ):
         diagnostic = {

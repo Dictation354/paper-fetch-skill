@@ -575,7 +575,7 @@ def download_ieee_assets_with_browser(
             use_runtime_shared_browser=True,
             browser_options=BrowserDocumentFetcherOptions(
                 runtime_config=request.get("browser_config"),
-                file_fetch_mode="page_click",
+                file_fetch_mode="direct_then_click",
             ),
             thread_local=True,
         )

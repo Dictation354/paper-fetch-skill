@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
-import contextlib
+import tempfile
+import time
 from collections.abc import Callable, Mapping
+from pathlib import Path
 from typing import Any
+from urllib.parse import urldefrag, urljoin, urlsplit
 
 from ....extraction.html.assets import supplementary_response_block_reason
 from ....extraction.html.shared import (
@@ -16,7 +19,8 @@ from ....extraction.html.shared import (
 from ....runtime import RuntimeContext
 from ....utils import normalize_text
 from ...browser_runtime.navigation import context_get
-from .click import ArticlePageInvalidated, fetch_file_with_page_click
+from . import click
+from .click import ArticlePageInvalidated, capture_browser_attachment
 from .context import (
     BrowserDocumentFetcherOptions,
     _BaseBrowserDocumentFetcher,
@@ -39,6 +43,7 @@ class _SharedBrowserFileDocumentFetcher(_BaseBrowserDocumentFetcher):
         use_runtime_shared_browser: bool = True,
         browser_options: BrowserDocumentFetcherOptions | None = None,
     ) -> None:
+        self._standalone_files: tempfile.TemporaryDirectory | None = None
         self._file_fetch_mode = (
             browser_options or BrowserDocumentFetcherOptions()
         ).file_fetch_mode
@@ -58,29 +63,100 @@ class _SharedBrowserFileDocumentFetcher(_BaseBrowserDocumentFetcher):
         normalized_url = normalize_text(file_url)
         if not normalized_url:
             return None
-        if self._file_fetch_mode == "page_click":
-            session = runtime_article_page_session(
-                self._runtime_context, getattr(self._browser_config, "provider", "")
-            )
-            source_page = str(
-                asset.get("source_page_url")
-                or asset.get("referer_url")
-                or self._current_seed().get("browser_final_url")
-                or next(iter(self._seed_urls()), "")
-            )
-            if session is not None and session.accepted_at(source_page):
-                with contextlib.suppress(ArticlePageInvalidated):
-                    return fetch_file_with_page_click(
-                        self, normalized_url, asset, article_session=session
-                    )
+        if self._file_fetch_mode != "context_request":
+            return self._fetch_attachment(normalized_url, asset)
         if self._ensure_context(normalized_url) is None:
             return None
-
         self._sync_context_cookies()
-        if self._file_fetch_mode == "page_click":
-            return fetch_file_with_page_click(self, normalized_url, asset)
         self._warm_seed_urls(force=False)
         return self._fetch_with_context_request(normalized_url, asset)
+
+    def _standalone_download_dir(self) -> Path:
+        if self._standalone_files is None:
+            self._standalone_files = tempfile.TemporaryDirectory(
+                prefix="paper-fetch-attachment-"
+            )
+        return Path(self._standalone_files.name)
+
+    def close(self) -> None:
+        super().close()
+        if self._standalone_files is not None:
+            self._standalone_files.cleanup()
+            self._standalone_files = None
+
+    def _fetch_attachment(self, file_url, asset):
+        if self._runtime_context is not None:
+            self._runtime_context.raise_if_cancelled()
+        session = runtime_article_page_session(
+            self._runtime_context, getattr(self._browser_config, "provider", "")
+        )
+        source = str(
+            asset.get("source_page_url")
+            or asset.get("referer_url")
+            or self._current_seed().get("browser_final_url")
+            or next(iter(self._seed_urls()), "")
+        )
+        if session is None or not session.accepted_at(source):
+            session = None
+            if self._ensure_context(file_url) is None:
+                return None
+            self._sync_context_cookies()
+
+        self._last_failure_by_url.pop(file_url, None)
+        attempts = []
+        target = ""
+        for href in (asset.get("source_href"), file_url):
+            if not href or str(href).startswith("#"):
+                continue
+            url = urljoin(source, str(href))
+            if (
+                urlsplit(url).scheme in {"http", "https"}
+                and urldefrag(url).url != urldefrag(source).url
+            ):
+                target = url
+                break
+        if self._file_fetch_mode == "direct_then_click" and target:
+            response = capture_browser_attachment(
+                self, file_url, asset, article_session=session, direct_target=target
+            )
+            if response is not None:
+                return response
+            failure = dict(self.failure_for(file_url) or {})
+            failure.pop("source_url", None)
+            attempts.append(
+                {
+                    "stage": "direct_url",
+                    "result": "failed",
+                    **failure,
+                }
+            )
+
+        deadline = time.monotonic() + click.SUPPLEMENT_ATTEMPT_SECONDS
+        try:
+            response = capture_browser_attachment(
+                self, file_url, asset, article_session=session, deadline=deadline
+            )
+        except ArticlePageInvalidated:
+            if self._ensure_context(file_url) is None:
+                return None
+            self._sync_context_cookies()
+            response = capture_browser_attachment(
+                self, file_url, asset, deadline=deadline
+            )
+        if response is not None:
+            response.recovery_attempts[:0] = attempts
+        else:
+            failure = dict(self.failure_for(file_url) or {})
+            failure.pop("source_url", None)
+            self._record_failure(
+                file_url,
+                **failure,
+                recovery_attempts=[
+                    *attempts,
+                    {"stage": "page_click", "result": "failed", **failure},
+                ],
+            )
+        return response
 
     def _record_response_failure(
         self,

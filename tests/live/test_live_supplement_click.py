@@ -1,12 +1,10 @@
-"""Opt-in serial publisher audit; only fresh accepted clicks count as success."""
+"""Opt-in serial publisher audit; only freshly archived attachments count as success."""
 
-import contextlib
 import hashlib
 import json
 import os
 import shutil
 import time
-from collections import deque
 from dataclasses import asdict
 from pathlib import Path
 from zipfile import ZipFile
@@ -15,11 +13,9 @@ import pytest
 
 from paper_fetch.browser_preflight import static_browser_capabilities
 from paper_fetch.http import HttpTransport
-from paper_fetch.http.cache import redact_url_for_cache, redact_url_for_diagnostics
 from paper_fetch.provider_catalog import provider_names
 from paper_fetch.providers._registry import browser_asset_policy
 from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
-from paper_fetch.providers.browser_workflow.fetchers import file as file_fetchers
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.service import FetchStrategy, fetch_paper, resolve_paper
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
@@ -85,20 +81,25 @@ def test_live_supplement_click(provider, monkeypatch):
     # An explicitly selected existing legal session may be copied into the
     # isolated profile; attachment files and HTTP/artifact caches stay fresh.
     from paper_fetch.providers.browser_runtime.api import load_runtime_config
+    from paper_fetch.providers.browser_runtime.paths import backend_profile_dir
     from paper_fetch.providers.browser_runtime.profile import profile_path
 
     state_root = os.environ.get("PAPER_FETCH_LIVE_CHROMIUM_PROFILE_SOURCE")
     reused_state = False
     if state_root:
-        source = Path(state_root) / provider / "chromium"
+        config = load_runtime_config(env, provider=provider, doi=doi)
+        target = profile_path(config)
+        source = backend_profile_dir(Path(state_root) / provider, config.backend)
         if source.is_dir():
-            target = profile_path(load_runtime_config(env, provider=provider, doi=doi))
             shutil.copytree(
                 source,
                 target,
                 ignore=shutil.ignore_patterns(
                     "Singleton*",
                     "lockfile",
+                    "lock",
+                    ".parentlock",
+                    "chromium",
                     "DevToolsActivePort",
                     ".paper-fetch-*.lock",
                 ),
@@ -112,123 +113,8 @@ def test_live_supplement_click(provider, monkeypatch):
         "asset_profile": "all",
         "fresh_output": str(output.resolve()),
         "storage_state_reused": reused_state,
-        "clicks": [],
         "files": [],
     }
-    original = file_fetchers.fetch_file_with_page_click
-
-    def capture(fetcher, url, asset):
-        row = {
-            "target_url": redact_url_for_cache(url),
-            "filename_hint": asset.get("filename_hint"),
-            "attachment_doi": asset.get("doi"),
-            "source_href": redact_url_for_cache(str(asset.get("source_href") or "")),
-        }
-        report["clicks"].append(row)
-        events = deque(maxlen=100)
-        listeners = []
-
-        def listen(owner, event, callback):
-            owner.on(event, callback)
-            listeners.append((owner, event, callback))
-
-        def record_download(download):
-            events.append(
-                {"event": "download", "url": redact_url_for_diagnostics(download.url)}
-            )
-
-        def record_popup(popup):
-            events.append(
-                {"event": "popup", "url": redact_url_for_diagnostics(popup.url)}
-            )
-            listen(popup, "download", record_download)
-
-        listen(
-            fetcher._context,
-            "request",
-            lambda request: events.append(
-                {
-                    "event": "request",
-                    "url": redact_url_for_diagnostics(request.url),
-                }
-            ),
-        )
-        listen(
-            fetcher._context,
-            "response",
-            lambda response: events.append(
-                {
-                    "event": "response",
-                    "url": redact_url_for_diagnostics(response.url),
-                    "status": response.status,
-                }
-            ),
-        )
-        listen(fetcher._context, "page", record_popup)
-        listen(fetcher._page, "download", record_download)
-        for event in ("requestfinished", "requestfailed"):
-            listen(
-                fetcher._context,
-                event,
-                lambda request, event=event: events.append(
-                    {
-                        "event": event,
-                        "url": redact_url_for_diagnostics(request.url),
-                    }
-                ),
-            )
-        try:
-            response = original(fetcher, url, asset)
-        finally:
-            row["events"] = list(events)
-            for owner, event, callback in reversed(listeners):
-                owner.remove_listener(event, callback)
-        row["failure"] = fetcher.failure_for(url)
-        if response is None and provider == "ieee":
-            with contextlib.suppress(Exception):
-                row["media_controls"] = fetcher._page.locator(
-                    "#media, xpl-document-media-list"
-                ).evaluate_all(
-                    """nodes => nodes.map(node => ({
-                        tag: node.tagName.toLowerCase(), id: node.id,
-                        text: node.innerText.slice(0, 4000),
-                        controls: Array.from(node.querySelectorAll(
-                            'a, button, [role="button"], .media-item, .media-file, span'
-                        )).map(item => ({tag:item.tagName.toLowerCase(),
-                            text:item.textContent.trim().slice(0, 300),
-                            class:item.className,
-                            visible:!!item.getClientRects().length})).slice(0, 80)
-                    }))"""
-                )
-                row["controls"] = fetcher._page.locator("a, button").evaluate_all(
-                    """nodes => nodes.filter(node =>
-                        /media|supplement|download|\\.zip|\\.pdf/i.test(node.textContent)
-                    ).map(node => ({
-                        tag: node.tagName.toLowerCase(),
-                        text: node.textContent.trim().slice(0, 250),
-                        href: node.getAttribute('href') || '',
-                        visible: !!node.getClientRects().length,
-                        parents: Array.from((function* () {
-                            let parent = node.parentElement;
-                            for (let i=0; parent && i<5; i++, parent=parent.parentElement)
-                                yield {tag:parent.tagName.toLowerCase(), id:parent.id,
-                                       class:parent.className};
-                        })())
-                    }))"""
-                )
-                for control in row["controls"]:
-                    control["href"] = redact_url_for_diagnostics(control["href"])
-        if response is not None:
-            body = bytes(response["body"])
-            row.update(
-                route=response.route_diagnostics,
-                size=len(body),
-                sha256=hashlib.sha256(body).hexdigest(),
-                content_type=response["headers"].get("content-type"),
-            )
-        return response
-
-    monkeypatch.setattr(file_fetchers, "fetch_file_with_page_click", capture)
     # Exercise browser assets even when AMS acquired its article over HTTP.
     monkeypatch.setattr(
         BrowserWorkflowClient, "_direct_http_asset_mode", lambda *_: False
@@ -274,30 +160,49 @@ def test_live_supplement_click(provider, monkeypatch):
                 if not asset.path:
                     continue
                 path = Path(asset.path)
-                body = path.read_bytes()
-                digest = hashlib.sha256(body).hexdigest()
-                matches = [
-                    row
-                    for row in report["clicks"]
-                    if row.get("sha256") == digest
-                    and row.get("size") == len(body)
-                    and row.get("route", {}).get("mode") == "page_click"
+                size = path.stat().st_size
+                assert size == asset.downloaded_bytes > 0
+                with path.open("rb") as stream:
+                    signature = stream.read(8)
+                    stream.seek(0)
+                    digest = hashlib.file_digest(stream, "sha256").hexdigest()
+                attempts = [
+                    attempt
+                    for attempt in asset.recovery_attempts
+                    if attempt.get("stage") in {"direct_url", "page_click"}
                 ]
-                assert matches, f"No fresh click evidence for {path}"
-                assert len(body) == asset.downloaded_bytes > 0
-                assert asset.content_type == matches[-1]["content_type"]
+                assert attempts and attempts[-1]["result"] == "accepted", attempts
+                assert len(attempts) == 1 or [a["stage"] for a in attempts] == [
+                    "direct_url",
+                    "page_click",
+                ]
                 record = {
                     "path": str(path.resolve()),
-                    "size": len(body),
+                    "size": size,
                     "sha256": digest,
                     "content_type": asset.content_type,
-                    "click": matches[-1]["route"],
+                    "attempts": attempts,
+                    "route": attempts[-1],
                 }
-                if provider == "science" and body.startswith(b"%PDF"):
+                if path.suffix.lower() == ".pdf" or provider == "science":
+                    assert signature.startswith(b"%PDF-")
                     import pymupdf
 
-                    with pymupdf.open(stream=body, filetype="pdf") as document:
+                    with pymupdf.open(path) as document:
                         record["pages"] = len(document)
+                        assert record["pages"] > 0
+                elif (
+                    path.suffix.lower() in {".docx", ".xlsx", ".zip"}
+                    or provider == "mdpi"
+                ):
+                    with ZipFile(path) as archive:
+                        assert archive.namelist() and archive.testzip() is None
+                        if path.suffix.lower() == ".docx":
+                            assert "word/document.xml" in archive.namelist()
+                        if path.suffix.lower() == ".xlsx":
+                            assert "xl/workbook.xml" in archive.namelist()
+                elif path.suffix.lower() == ".mpg":
+                    assert signature.startswith(b"\x00\x00\x01")
                 report["files"].append(record)
             assert supplements and len(report["files"]) == len(supplements), (
                 "No complete freshly downloaded supplementary assets"
@@ -306,9 +211,6 @@ def test_live_supplement_click(provider, monkeypatch):
                 failure.get("kind") == "supplementary"
                 for failure in article.quality.asset_failures
             ), "Supplementary acceptance failed"
-            assert report["acceptance"]["asset"]["status"] == "complete", report[
-                "acceptance"
-            ]
             names = []
             for record in report["files"]:
                 path = Path(record["path"])
@@ -318,17 +220,12 @@ def test_live_supplement_click(provider, monkeypatch):
                         record["sha256"]
                         == "a748d58ca85feffc32d3aab72e5479834642d7603d6676317330197c19dcbd50"
                     )
-                    names.append(Path(record["click"]["original_href"]).name)
+                    names.append(Path(record["route"]["original_href"]).name)
                 elif provider == "mdpi":
                     with ZipFile(path) as archive:
                         names.extend(archive.namelist())
                 elif provider == "pnas":
-                    assert path.name == Path(record["click"]["original_href"]).name
-                    if path.suffix == ".xlsx":
-                        with ZipFile(path) as workbook:
-                            assert "xl/workbook.xml" in workbook.namelist()
-                    else:
-                        assert path.read_bytes().startswith(b"%PDF-")
+                    assert path.name == Path(record["route"]["original_href"]).name
                     names.append(path.name)
                 else:
                     names.append(path.name)

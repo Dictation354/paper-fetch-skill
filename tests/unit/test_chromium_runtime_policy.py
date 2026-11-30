@@ -77,7 +77,8 @@ def test_solver_error_survives_candidate_deadline():
 
 
 @pytest.mark.parametrize(
-    "backend,mode", [("byparr", "page_click"), ("scrapling", "page_click")]
+    "backend,mode",
+    [("byparr", "direct_then_click"), ("scrapling", "direct_then_click")],
 )
 def test_pnas_attachment_mode_uses_its_actual_backend(tmp_path, backend, mode):
     from paper_fetch.providers.pnas import PnasClient

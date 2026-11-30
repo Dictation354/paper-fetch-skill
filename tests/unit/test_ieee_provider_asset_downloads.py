@@ -588,8 +588,8 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmpdir,
             mock.patch(
-                "paper_fetch.providers.browser_workflow.fetchers.file.fetch_file_with_page_click",
-                side_effect=lambda _fetcher, url, _asset: transport.responses[
+                "paper_fetch.providers.browser_workflow.fetchers.file.capture_browser_attachment",
+                side_effect=lambda _fetcher, url, _asset, **_: transport.responses[
                     ("GET", url)
                 ],
             ),

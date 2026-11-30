@@ -263,6 +263,7 @@ class HttpStreamOptions:
     request_headers_provider: (
         Callable[[str, Mapping[str, str]], Mapping[str, str]] | None
     ) = None
+    unlimited_stream_bytes: bool = False
 
 
 @dataclass(frozen=True)
@@ -1148,8 +1149,12 @@ class HttpTransport:
                 response_url=ctx.response_url,
                 status_code=ctx.status_code,
                 headers_map=ctx.headers_map,
-                response_limit=config.response_limit,
-                compressed_limit=config.stream_compressed_limit,
+                response_limit=None
+                if options.unlimited_stream_bytes
+                else config.response_limit,
+                compressed_limit=None
+                if options.unlimited_stream_bytes
+                else config.stream_compressed_limit,
                 read_chunk=lambda limit: self._read_response_chunk(
                     response, limit, timeout=config.timeout
                 ),

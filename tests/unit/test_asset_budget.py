@@ -67,12 +67,8 @@ def test_asset_budget_defaults_and_route_concurrency_cap() -> None:
     budget = AssetBudget(route_concurrency_cap=2)
 
     assert budget.max_files is DEFAULT_ASSET_MAX_FILES is None
-    assert (
-        budget.max_bytes_per_asset
-        == DEFAULT_ASSET_MAX_BYTES_PER_ASSET
-        == 32 * 1024 * 1024
-    )
-    assert budget.max_bytes_total == DEFAULT_ASSET_MAX_BYTES_TOTAL == 256 * 1024 * 1024
+    assert budget.max_bytes_per_asset is DEFAULT_ASSET_MAX_BYTES_PER_ASSET is None
+    assert budget.max_bytes_total is DEFAULT_ASSET_MAX_BYTES_TOTAL is None
     assert budget.max_pixels == DEFAULT_ASSET_MAX_PIXELS == 64_000_000
     assert DEFAULT_ASSET_MAX_CONCURRENCY == 4
     assert budget.max_concurrency == 2

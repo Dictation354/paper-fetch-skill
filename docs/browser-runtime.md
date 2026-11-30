@@ -55,7 +55,7 @@ provider preparation 前的快照，之后重新捕获以保留展开的引用�
 
 ### 补充材料索引
 
-独立 `target=supplementary` 任务的浏览器索引模式允许从摘要页及正文付费页发现公开材料。附件自身仍遵守访问限制。独立任务下载附件以及正文任务使用 `--asset-profile all` 下载时，PNAS 和 Annual Reviews 默认拥有 180 秒的浏览器总预算。显式的 `PAPER_FETCH_BROWSER_TIMEOUT_MS` 优先，正文导航和单次点击仍适用各自的上限。浏览器在所属线程等待文件字节，等待达到传输上限或请求剩余预算时取消。逐篇资产诊断记录来源导航、控件就绪、点击到匹配响应、取字节时间及剩余预算。材料范围见 [CLI 说明](cli.md#独立补充材料任务)。
+独立 `target=supplementary` 任务的浏览器索引模式允许从摘要页及正文付费页发现公开材料。附件自身仍遵守访问限制。两种任务都在同一受管会话的新标签页先打开附件 URL，保留原文章或目录页供点击回退。打开附件 URL 时开始直达的 300 秒计时。验证页、自动跳转页和无法判定为最终错误的 HTML 会留在同一标签页，等待目标附件或已确认重定向链的响应或下载事件。相同 URL 的新响应使用自己的状态码和响应头。明确的缺失、撤回、登录要求或访问拒绝可以提前结束直达。直达超时或文件验收失败时也会清理暂存，再点击一次原控件。点击另有 300 秒，每次尝试的等待、重定向、传输与暂存共用同一截止时间。文章发现用时和 `PAPER_FETCH_BROWSER_TIMEOUT_MS` 不扣减这两个额度。只有控件的附件直接进入点击步骤。取消会中止下载并清理暂存。回执按尝试顺序记录路线及结果。材料范围见 [CLI 说明](cli.md#独立补充材料任务)。
 
 ### PNAS 获取边界
 
@@ -116,7 +116,7 @@ Cookie、Authorization、storage-state 或原始失败 HTML。
   `arrayBuffer()`、已加载图像 canvas、`bodyB64`、download/file bytes 或 PDF viewer
   response body。
 - 同一论文的正文图和 supplementary 共用 `RuntimeContext` 的一个 `AssetBudget`：普通
-  provider 默认不限制资产文件数，仍限制单文件 32 MiB、累计 256 MiB、每图
+  provider 默认不限制资产文件数、单文件字节或累计字节。每图最多
   64,000,000 像素、并发最多 4，且可被 route cap 进一步收紧。显式有限
   `max_files` 仍会收紧文件数；不可信 arXiv source archive 另有最多 128 个 regular
   member 的遍历门禁。Content-Length、未知长度 chunk、gzip 压缩/解压、EPS/TIFF/PNG

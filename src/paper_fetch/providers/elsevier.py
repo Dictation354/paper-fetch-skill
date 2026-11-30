@@ -850,7 +850,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
             thread_local=True,
             browser_options=BrowserDocumentFetcherOptions(
                 runtime_config=request.get("browser_config"),
-                file_fetch_mode="context_request",
+                file_fetch_mode="direct_then_click",
             ),
         )
 

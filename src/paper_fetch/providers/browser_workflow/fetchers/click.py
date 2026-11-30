@@ -1,13 +1,14 @@
-"""Capture supplementary bytes initiated by an existing page control."""
+"""Capture one supplementary transfer from its URL or publisher control."""
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import json
-import tempfile
+import os
+import re
 import time
 from collections.abc import Mapping
-from pathlib import Path
 from typing import Any
 from urllib.parse import (
     SplitResult,
@@ -19,9 +20,23 @@ from urllib.parse import (
     urlsplit,
 )
 
-from ....asset_budget import DEFAULT_ASSET_MAX_BYTES_PER_ASSET, AssetBudgetExceeded
-from ....extraction.html.assets import supplementary_response_block_reason
+from ....asset_budget import AssetBudgetExceeded
+from ....extraction.html.assets import (
+    SUPPLEMENTARY_KIND,
+    supplementary_response_block_reason,
+)
 from ....extraction.html.assets.state import AssetBinaryPayload, AssetFetchResponse
+from ....extraction.html.assets.streaming import (
+    browser_asset_request,
+    stage_browser_response,
+    unique_asset_staging_path,
+)
+from ....extraction.html.shared import html_text_snippet, html_title_snippet
+from ....extraction.html.signals import (
+    CHALLENGE_PATTERNS,
+    LOGIN_GATE_TOKENS,
+    NOT_FOUND_PATTERNS,
+)
 from ....http import RequestCancelledError
 from ....http.cache import redact_url_for_cache
 from ....publisher_identity import DOI_PATTERN
@@ -33,9 +48,10 @@ from ...browser_runtime.navigation import (
     navigator_for,
     refetch_browser_response,
 )
+from ...browser_runtime.preparation import attachment_deadline
 from .context import _browser_response_headers, _browser_response_status
 
-_CLICK_TIMEOUT_SECONDS = 60.0
+SUPPLEMENT_ATTEMPT_SECONDS = 300.0
 
 
 class ArticlePageInvalidated(Exception):
@@ -89,6 +105,45 @@ def _verified_supplement_filename(target: str, download_url: str) -> str:
     except ValueError:
         return ""
     return ""
+
+
+def _direct_page_is_intermediate(
+    status: int | None, headers: Mapping[str, str], body: bytes
+) -> bool:
+    """Keep ambiguous pages open for a browser-initiated redirect or download."""
+    content = body[:8192].decode("utf-8", errors="replace").lower()
+    title = html_title_snippet(body).lower()
+    if (
+        headers.get("cf-mitigated", "").lower() == "challenge"
+        or headers.get("x-amzn-waf-action", "").lower() in {"captcha", "challenge"}
+        or any(
+            token in content for token in CHALLENGE_PATTERNS if token != "cloudflare"
+        )
+        or "enable javascript and cookies" in content
+        or title.startswith("redirecting")
+        or re.search(r"""<meta\b[^>]*\bhttp-equiv\s*=\s*["']?refresh\b""", content)
+    ):
+        return True
+    if status in {401, 404, 410} or title in LOGIN_GATE_TOKENS:
+        return False
+    text = html_text_snippet(body).lower()
+    return not any(
+        token in text
+        for token in (
+            *NOT_FOUND_PATTERNS,
+            "file not found",
+            "file unavailable",
+            "withdrawn",
+            "file has been removed",
+            "login required",
+            "please sign in",
+            "please log in",
+            "sign in to",
+            "log in to",
+            "access denied",
+            "forbidden",
+        )
+    )
 
 
 def _page_link(page, urls, asset, policy: BrowserAssetPolicy, remaining_ms):
@@ -164,8 +219,14 @@ def _page_link(page, urls, asset, policy: BrowserAssetPolicy, remaining_ms):
     return (visible if visible.count() else parent.locator(selector)).first, False
 
 
-def fetch_file_with_page_click(
-    fetcher, file_url: str, asset: Mapping[str, Any], *, article_session=None
+def capture_browser_attachment(
+    fetcher,
+    file_url: str,
+    asset: Mapping[str, Any],
+    *,
+    article_session=None,
+    direct_target="",
+    deadline=None,
 ):
     page, context = (
         (article_session.page, article_session.context)
@@ -174,7 +235,7 @@ def fetch_file_with_page_click(
     )
     provider = getattr(fetcher._browser_config, "provider", "")
     policy = browser_asset_policy(provider)
-    prefix = policy.supplement_failure_prefix
+    prefix = "supplement_direct" if direct_target else policy.supplement_failure_prefix
     article_url = str(fetcher._current_seed().get("browser_final_url") or "")
     if not article_url:
         article_url = next(iter(fetcher._seed_urls()), "")
@@ -182,7 +243,7 @@ def fetch_file_with_page_click(
         asset.get("source_page_url") or asset.get("referer_url") or article_url
     )
     route: dict[str, Any] = {
-        "mode": "page_click",
+        "mode": "direct_url" if direct_target else "page_click",
         "click_page_url": redact_url_for_cache(click_page_url),
         "original_href": redact_url_for_cache(
             str(asset.get("source_href") or file_url)
@@ -191,10 +252,11 @@ def fetch_file_with_page_click(
     if page is None or context is None:
         fetcher._record_failure(file_url, reason=f"{prefix}_page_unavailable", **route)
         return None
-    deadline = time.monotonic() + _CLICK_TIMEOUT_SECONDS
     route["article_page_reused"] = article_session is not None
     timings: dict[str, float] = {}
-    route["click_timings_seconds"] = timings
+    route["direct_timings_seconds" if direct_target else "click_timings_seconds"] = (
+        timings
+    )
     phase_started = time.monotonic()
     click_started: float | None = None
     bytes_started: float | None = None
@@ -206,13 +268,14 @@ def fetch_file_with_page_click(
 
     def record_remaining() -> None:
         runtime = fetcher._runtime_context
+        if deadline is None:
+            return
         remaining = max(0, deadline - time.monotonic())
-        if runtime is not None:
-            with contextlib.suppress(RequestCancelledError):
-                remaining = runtime.browser_remaining_seconds(
-                    runtime.remaining_seconds(remaining)
-                )
-        route["remaining_click_budget_ms"] = int(remaining * 1000)
+        route[
+            "remaining_direct_budget_ms"
+            if direct_target
+            else "remaining_click_budget_ms"
+        ] = int(remaining * 1000)
         if runtime is not None:
             with contextlib.suppress(RequestCancelledError):
                 remaining_browser = runtime.browser_remaining_seconds()
@@ -220,12 +283,14 @@ def fetch_file_with_page_click(
                     route["remaining_browser_budget_ms"] = int(remaining_browser * 1000)
 
     phase = "article_not_ready"
+    latest_response = None
     response = None
     pending_response = None
     detached_response = None
     byparr = (
         getattr(getattr(fetcher, "_browser_config", None), "backend", None) == "byparr"
     )
+    control_filename = ""
     finished = set()
     downloads = []
     popups: list[Any] = []
@@ -250,18 +315,13 @@ def fetch_file_with_page_click(
             for expected in map(urlsplit, targets)
         )
 
-    def remaining_ms(*, transfer_started=False):
-        # An admitted download can finish after the link activation window.
-        remaining = (
-            _CLICK_TIMEOUT_SECONDS if transfer_started else deadline - time.monotonic()
-        )
+    def remaining_ms():
         runtime = fetcher._runtime_context
         if runtime is not None:
-            remaining = runtime.browser_remaining_seconds(
-                runtime.remaining_seconds(remaining)
-            )
+            runtime.raise_if_cancelled()
+        remaining = deadline - time.monotonic()
         if remaining <= 0:
-            raise TimeoutError("Supplementary click deadline exceeded.")
+            raise TimeoutError("Supplementary attachment deadline exceeded.")
         return max(1, int(remaining * 1000))
 
     def set_phase(value):
@@ -286,6 +346,8 @@ def fetch_file_with_page_click(
         return request
 
     def clicked_url(url):
+        if control_filename:
+            return unquote(urlsplit(url).path.rsplit("/", 1)[-1]) == control_filename
         if url in targets:
             return True
         parameter = policy.supplement_added_query_parameter
@@ -303,6 +365,7 @@ def fetch_file_with_page_click(
         )
 
     def capture_request(request):
+        nonlocal latest_response, pending_response
         if not armed:
             return
         root = request_root(request)
@@ -325,9 +388,16 @@ def fetch_file_with_page_click(
                 matched_requests.add(root)
         if root in matched_requests:
             request_urls.add(request.url)
+            if direct_target:
+                # A reload can deliver a different status and headers at the
+                # exact same URL. Retire the previous request's metadata.
+                if latest_response is not None and latest_response.url == request.url:
+                    latest_response = None
+                if pending_response is not None and pending_response.url == request.url:
+                    pending_response = None
 
     def capture_response(candidate):
-        nonlocal response, pending_response
+        nonlocal latest_response, pending_response
         if not armed or request_root(candidate.request) not in matched_requests:
             return
         owner = request_page(candidate.request)
@@ -345,9 +415,12 @@ def fetch_file_with_page_click(
                 redirect_targets.setdefault(url, set()).add(owner)
             return
         if owner is not None:
+            if direct_target and candidate.request.redirected_from is not None:
+                redirect_targets.setdefault(candidate.url, set()).add(owner)
             if click_started is not None:
                 record_elapsed("click_to_response", click_started)
-            response = candidate
+            latest_response = candidate
+            pending_response = None
         elif candidate.request.is_navigation_request():
             pending_response = candidate
 
@@ -364,7 +437,7 @@ def fetch_file_with_page_click(
             clicked_url(url)
             or url in request_urls
             or owner in redirect_targets.get(url, ())
-            or (response is not None and url == response.url)
+            or (latest_response is not None and url == latest_response.url)
         )
         # Chromium's HTML download handoff can expose only the final URL.
         filename = (
@@ -372,16 +445,16 @@ def fetch_file_with_page_click(
             if policy.supplement_download_query_fallback
             else ""
         )
+        if control_filename and candidate.suggested_filename == control_filename:
+            return True, control_filename
         return linked, filename
 
     def capture_download(candidate):
-        nonlocal response
-        if armed and (
-            candidate.url in request_urls if byparr else any(download_match(candidate))
-        ):
+        nonlocal latest_response
+        if armed and (any(download_match(candidate))):
             downloads.append(candidate)
             if pending_response is not None and pending_response.url == candidate.url:
-                response = pending_response
+                latest_response = pending_response
                 record_elapsed("click_to_response", click_started)
 
     def listen(owner, event, callback):
@@ -389,13 +462,13 @@ def fetch_file_with_page_click(
         listeners.append((owner, event, callback))
 
     def capture_owned_popup(popup):
-        nonlocal response
+        nonlocal latest_response
         if armed and popup not in popups:
             popups.append(popup)
             listen(popup, "download", capture_download)
             listen(popup, "popup", capture_owned_popup)
             if pending_response is not None and owns_request(pending_response.request):
-                response = pending_response
+                latest_response = pending_response
 
     def capture_popup(popup):
         if armed and popup.opener() in [page, *popups]:
@@ -403,10 +476,10 @@ def fetch_file_with_page_click(
 
     def record_failure(reason, *, body=b"", **details):
         record_remaining()
-        headers = _browser_response_headers(response) if response is not None else {}
+        headers = _browser_response_headers(response)
         fetcher._record_response_failure(
             file_url,
-            status=_browser_response_status(response) if response is not None else None,
+            status=_browser_response_status(response),
             content_type=headers.get("content-type", ""),
             final_url=str(response.url) if response is not None else str(page.url),
             body=body,
@@ -416,7 +489,8 @@ def fetch_file_with_page_click(
         diagnostic.pop("source_url", None)
         fetcher._record_failure(file_url, **{**diagnostic, **route, **details})
 
-    try:
+    def prepare_control():
+        nonlocal click_page_url, phase, phase_started, control_filename
         route["source_page_reused"] = bool(
             click_page_url
             and urldefrag(str(page.url)).url == urldefrag(click_page_url).url
@@ -444,7 +518,20 @@ def fetch_file_with_page_click(
                 if value
             )
         )
-        if policy.supplement_link is not None:
+        if urldefrag(file_url).url == urldefrag(click_page_url).url and asset.get(
+            "filename_hint"
+        ):
+            control_filename = str(asset["filename_hint"])
+            scope = (
+                page.locator(policy.supplement_control_scope)
+                if policy.supplement_control_scope
+                else page
+            )
+            link = scope.get_by_role("button", name=control_filename, exact=True).or_(
+                scope.get_by_role("link", name=control_filename, exact=True)
+            )
+            filename_control = True
+        elif policy.supplement_link is not None:
             link = policy.supplement_link(
                 page,
                 urls,
@@ -463,7 +550,7 @@ def fetch_file_with_page_click(
         ) or link.get_attribute("data-url", timeout=remaining_ms())
         if filename_control:
             if not raw_href or raw_href.startswith(("javascript:", "#")):
-                raw_href = str(asset.get("source_href") or file_url)
+                raw_href = file_url
             route["attachment_label"] = link.inner_text(timeout=remaining_ms()) or str(
                 asset.get("doi") or asset.get("filename_hint") or ""
             )
@@ -503,11 +590,49 @@ def fetch_file_with_page_click(
         # Aliases are only used to verify the existing control's identity.
         # Capture exclusively its actual clicked URL and ensuing redirects.
         targets.clear()
-        targets.add(target)
         route.update(
             original_href=redact_url_for_cache(raw_href),
             click_target_url=redact_url_for_cache(target),
         )
+        return link, target
+
+    direct_page = None
+    navigation = None
+    cancellation_watch = None
+    staging_path = None
+    reservation = None
+    request = browser_asset_request.get()
+    budget = (
+        request.asset_budget
+        if request
+        else getattr(fetcher._runtime_context, "asset_budget", None)
+    )
+    accepted = False
+
+    async def interrupt_control_wait():
+        # A sync locator can auto-wait for the entire click deadline. Wake it
+        # on its owning browser loop when the request is explicitly cancelled.
+        while not fetcher._runtime_context.cancelled:
+            await asyncio.sleep(0.05)
+        await page._impl_obj.close(False, "Request cancelled")
+
+    deadline_token = None
+    try:
+        if direct_target:
+            direct_page = context.new_page()
+            page = direct_page
+            target = direct_target
+            route["target_url"] = redact_url_for_cache(target)
+        if deadline is None:
+            deadline = time.monotonic() + SUPPLEMENT_ATTEMPT_SECONDS
+        deadline_token = attachment_deadline.set(deadline)
+        if not direct_target:
+            if fetcher._runtime_context is not None and isinstance(
+                getattr(page, "_loop", None), asyncio.AbstractEventLoop
+            ):
+                cancellation_watch = page._loop.create_task(interrupt_control_wait())
+            link, target = prepare_control()
+        targets.add(target)
         # Context listeners capture the popup's first response as well as
         # same-page navigation; install them before activating the link.
         listen(context, "response", capture_response)
@@ -520,15 +645,47 @@ def fetch_file_with_page_click(
         armed = True
         phase = "download_timeout"
         click_started = time.monotonic()
-        with managed_action(page, timeout_ms=remaining_ms()):
-            if policy.supplement_activate is not None:
-                policy.supplement_activate(page, link, remaining_ms)
-            else:
-                # A trusted pointer action gives target=_blank its user activation;
-                # a synthetic DOM click can be silently blocked by the browser.
-                link.click(no_wait_after=True, timeout=remaining_ms())
+        if direct_target:
+            # Drive navigation on the existing browser loop. The download can
+            # finish even when the navigation promise never settles.
+            navigation = page._loop.create_task(
+                page._impl_obj.goto(
+                    target,
+                    remaining_ms(),
+                    "commit",
+                    click_page_url or None,
+                )
+            )
+        else:
+            with managed_action(page, timeout_ms=remaining_ms()):
+                if policy.supplement_activate is not None:
+                    policy.supplement_activate(page, link, remaining_ms)
+                else:
+                    # A trusted pointer action gives target=_blank its user activation;
+                    # a synthetic DOM click can be silently blocked by the browser.
+                    link.click(no_wait_after=True, timeout=remaining_ms())
+            if cancellation_watch is not None:
+                cancellation_watch.cancel()
         while True:
             remaining_ms()
+            response = latest_response
+            if navigation is not None and navigation.done():
+                error = navigation.exception()
+                navigation = None
+                if (
+                    error
+                    and not downloads
+                    and response is None
+                    and not any(
+                        token in str(error)
+                        for token in (
+                            "Download is starting",
+                            "net::ERR_ABORTED",
+                            "NS_BINDING_ABORTED",
+                        )
+                    )
+                ):
+                    raise error
             if response is None and pending_response is not None:
                 # A popup navigation request can lack a frame permanently.
                 # Its committed URL plus its already verified opener confirms
@@ -537,17 +694,12 @@ def fetch_file_with_page_click(
                     owner.url == pending_response.url and owner.url in request_urls
                     for owner in [page, *popups]
                 ):
-                    response = pending_response
+                    response = latest_response = pending_response
                     record_elapsed("click_to_response", click_started)
             download = None
             verified_filename = ""
             for item in downloads:
                 if response is not None and item.url != response.url:
-                    continue
-                if byparr:
-                    if response is not None:
-                        download = item
-                        break
                     continue
                 linked, filename = download_match(item)
                 if linked or (filename and download is None):
@@ -570,49 +722,33 @@ def fetch_file_with_page_click(
                 )
                 if download is not None:
                     final_url = str(download.url)
-                    backend = getattr(
-                        getattr(fetcher, "_browser_config", None), "backend", None
+                    directory = (
+                        request.staging_dir
+                        if request
+                        else fetcher._standalone_download_dir()
                     )
-                    shared_browser = backend in {"scrapling", "byparr"}
-                    with (
-                        tempfile.TemporaryDirectory(
-                            prefix=f"paper-fetch-{backend}-download-"
+                    directory.mkdir(parents=True, exist_ok=True)
+                    staging_path = unique_asset_staging_path(directory)
+                    length = headers.get("content-length", "")
+                    if request is not None:
+                        reservation = request.asset_budget.reserve(
+                            declared_bytes=int(length) if length.isdigit() else None
                         )
-                        if shared_browser
-                        else contextlib.nullcontext()
-                    ) as directory:
-                        transfer_deadline = (
-                            time.monotonic()
-                            + remaining_ms(transfer_started=True) / 1000
-                        )
-                        runtime = fetcher._runtime_context
-                        transfer_options = {
-                            "deadline": transfer_deadline,
-                            "cancel_check": runtime.raise_if_cancelled
-                            if runtime is not None
-                            else None,
-                        }
-                        if directory is not None:
-                            path = Path(directory) / "download"
-                            call_browser_operation(
-                                download, "save_as", str(path), **transfer_options
-                            )
-                        else:
-                            path = call_browser_operation(
-                                download, "path", **transfer_options
-                            )
-                        remaining_ms(transfer_started=True)
-                        if path is None:
-                            record_failure(f"{prefix}_download_failed")
-                            return None
-                        maximum = DEFAULT_ASSET_MAX_BYTES_PER_ASSET
-                        budget = getattr(fetcher._runtime_context, "asset_budget", None)
-                        if budget is not None:
-                            maximum = budget.max_bytes_per_asset
-                        if Path(path).stat().st_size > maximum:
-                            record_failure("asset_bytes_per_asset_exceeded")
-                            return None
-                        body = Path(path).read_bytes()
+                        reservation.register_staging(staging_path)
+                    call_browser_operation(
+                        download,
+                        "save_as",
+                        str(staging_path),
+                        deadline=deadline,
+                        cancel_check=remaining_ms,
+                    )
+                    size = staging_path.stat().st_size
+                    if reservation is not None:
+                        reservation.consume(size)
+                        reservation.reconcile_actual()
+                    with staging_path.open("r+b") as stream:
+                        body = stream.read(8192)
+                        os.fsync(stream.fileno())
                     route["capture_event"] = "download"
                 else:
                     assert response is not None
@@ -635,12 +771,25 @@ def fetch_file_with_page_click(
                             context, response, timeout_ms=remaining_ms()
                         ) as refreshed:
                             headers = _browser_response_headers(refreshed)
-                            body = refreshed.body()
+                            body = call_browser_operation(
+                                refreshed,
+                                "body",
+                                deadline=deadline,
+                                cancel_check=remaining_ms,
+                            )
                         route["bytes_transport"] = "browser_request"
                     else:
                         try:
-                            body = response.body()
+                            body = call_browser_operation(
+                                response,
+                                "body",
+                                deadline=deadline,
+                                cancel_check=remaining_ms,
+                            )
                         except Exception as exc:
+                            if direct_target and response is not latest_response:
+                                remaining_ms()
+                                continue
                             if (
                                 not byparr
                                 or getattr(
@@ -655,13 +804,52 @@ def fetch_file_with_page_click(
                             # The opener can receive the download after its popup detaches.
                             detached_response = response
                             continue
-                record_elapsed("read_bytes", bytes_started)
-                remaining_ms(transfer_started=download is not None)
+                remaining_ms()
+                if (
+                    direct_target
+                    and download is None
+                    and response is not latest_response
+                ):
+                    continue
                 record_remaining()
                 reason = supplementary_response_block_reason(
                     headers.get("content-type", ""), body
                 )
-                if reason or not body or (status is not None and status >= 400):
+                if (
+                    not reason
+                    and (
+                        (direct_target and download is None)
+                        or not urlsplit(target).path.lower().endswith((".html", ".htm"))
+                    )
+                    and (
+                        "html" in headers.get("content-type", "").lower()
+                        or body[:256]
+                        .lstrip()
+                        .lower()
+                        .startswith((b"<!doctype html", b"<html"))
+                    )
+                ):
+                    reason = "unexpected_html"
+                if (
+                    direct_target
+                    and download is None
+                    and (reason or status in {401, 403, 404, 410})
+                    and _direct_page_is_intermediate(status, headers, body)
+                ):
+                    # Header/body calls pump the browser loop. Consume only
+                    # this response, preserving a newer one at the same URL.
+                    if latest_response is response:
+                        latest_response = None
+                    if pending_response is response:
+                        pending_response = None
+                    bytes_started = None
+                    continue
+                record_elapsed("read_bytes", bytes_started)
+                if (
+                    reason
+                    or not body
+                    or (status is not None and (status >= 400 or status == 206))
+                ):
                     record_failure(
                         reason
                         or (
@@ -672,22 +860,37 @@ def fetch_file_with_page_click(
                         body=body,
                     )
                     return None
-                maximum = DEFAULT_ASSET_MAX_BYTES_PER_ASSET
-                budget = getattr(fetcher._runtime_context, "asset_budget", None)
-                if budget is not None:
-                    maximum = budget.max_bytes_per_asset
-                if len(body) > maximum:
+                if download is None:
+                    size = len(body)
+                if (
+                    request is None
+                    and budget is not None
+                    and budget.max_bytes_per_asset is not None
+                    and size > budget.max_bytes_per_asset
+                ):
                     record_failure("asset_bytes_per_asset_exceeded")
+                    return None
+                length = headers.get("content-length", "")
+                if (
+                    length.isdigit()
+                    and headers.get("content-encoding", "identity") in ("", "identity")
+                    and int(length) != size
+                ):
+                    record_failure("incomplete_response_body")
                     return None
                 route["final_url"] = redact_url_for_cache(final_url)
                 fetcher._last_failure_by_url.pop(file_url, None)
-                return AssetFetchResponse(
+                result = AssetFetchResponse(
                     payload=AssetBinaryPayload(
                         body=body,
-                        downloaded_bytes=len(body),
+                        downloaded_bytes=size,
+                        staging_path=staging_path,
+                        reservation=reservation,
                     ),
                     filename_hint=verified_filename,
-                    recovery_attempts=[{"stage": "page_click", **route}],
+                    recovery_attempts=[
+                        {"stage": route["mode"], "result": "accepted", **route}
+                    ],
                     route_diagnostics=dict(route),
                     diagnostics={
                         "status_code": status,
@@ -695,12 +898,23 @@ def fetch_file_with_page_click(
                         "url": final_url,
                     },
                 )
+                if request is not None and staging_path is None:
+                    result = stage_browser_response(
+                        SUPPLEMENTARY_KIND, result, request_context=request
+                    )
+                    reservation = result.payload.reservation
+                remaining_ms()
+                accepted = True
+                return result
             page.wait_for_timeout(min(50, remaining_ms()))
     except (RequestCancelledError, AssetBudgetExceeded, ArticlePageInvalidated):
         raise
     except Exception as exc:
+        if fetcher._runtime_context is not None:
+            fetcher._runtime_context.raise_if_cancelled()
         if (
-            article_session is not None
+            not direct_target
+            and article_session is not None
             and click_started is None
             and not article_session.accepted_at(click_page_url)
         ):
@@ -709,13 +923,9 @@ def fetch_file_with_page_click(
         timed_out = (
             "timeout" in (type(exc).__name__ + str(getattr(exc, "kind", ""))).lower()
         )
-        if not timed_out:
-            if response is not None and response.request in finished:
-                with contextlib.suppress(Exception):
-                    body = response.body()
-            elif response is None:
-                with contextlib.suppress(Exception):
-                    body = page.content().encode()
+        if not timed_out and response is None and not direct_target:
+            with contextlib.suppress(Exception):
+                body = page.content().encode()[:8192]
         if bytes_started is not None:
             record_elapsed("read_bytes", bytes_started)
         if "navigation" not in timings:
@@ -725,7 +935,7 @@ def fetch_file_with_page_click(
         elif "click_to_response" not in timings:
             record_elapsed("waiting_for_response", click_started)
         record_remaining()
-        route["click_timed_out"] = timed_out
+        route["direct_timed_out" if direct_target else "click_timed_out"] = timed_out
         block_reason = (
             supplementary_response_block_reason("text/html", body) if body else None
         )
@@ -734,7 +944,15 @@ def fetch_file_with_page_click(
         )
         return None
     finally:
+        if deadline_token is not None:
+            attachment_deadline.reset(deadline_token)
         armed = False
+        for task in (navigation, cancellation_watch):
+            if task is not None and not task.cancelled():
+                if task.done():
+                    task.exception()
+                else:
+                    task.cancel()
         for owner, event, callback in reversed(listeners):
             with contextlib.suppress(Exception):
                 owner.remove_listener(event, callback)
@@ -746,7 +964,19 @@ def fetch_file_with_page_click(
         for popup in popups:
             with contextlib.suppress(Exception):
                 popup.close()
+        if direct_page is not None:
+            with contextlib.suppress(Exception):
+                direct_page.close()
+        if not accepted:
+            if reservation is not None:
+                reservation.rollback()
+            elif staging_path is not None:
+                staging_path.unlink(missing_ok=True)
         # Keep the source directory for the next attachment. A changed
         # document must go through the original navigation and control checks.
-        if article_session is not None and not article_session.is_at(click_page_url):
+        if (
+            not direct_target
+            and article_session is not None
+            and not article_session.is_at(click_page_url)
+        ):
             article_session.invalidate_article()

@@ -72,7 +72,11 @@ def _activate_attachment(page, link, remaining_ms):
         # Firefox requires user activation to open an attachment in a new tab.
         link.click(no_wait_after=True, timeout=remaining_ms())
     else:
-        link.evaluate("node => node.click()", timeout=remaining_ms())
+        # Firefox can keep the renderer call pending while a same-tab PDF
+        # downloads. Return to the armed download listeners before activation.
+        link.evaluate(
+            "node => { setTimeout(() => node.click(), 0) }", timeout=remaining_ms()
+        )
 
 
 PROVIDER_BUNDLE = ProviderBundle(

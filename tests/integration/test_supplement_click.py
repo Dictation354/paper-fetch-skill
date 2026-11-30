@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import json
 import threading
+import time
 from html import escape
 from io import BytesIO
 from pathlib import Path
@@ -46,7 +47,7 @@ def local_click_deadline(monkeypatch):
 
     # Parallel Chromium workers can take several seconds to render a local
     # article. Keep the short deadline specific to the timeout scenario.
-    monkeypatch.setattr(click, "_CLICK_TIMEOUT_SECONDS", 20)
+    monkeypatch.setattr(click, "SUPPLEMENT_ATTEMPT_SECONDS", 20)
 
 
 @pytest.fixture(scope="module")
@@ -56,7 +57,12 @@ def click_browser():
 
 
 def click_fetcher(
-    context, runtime, *, provider="science", article="https://example.test/article"
+    context,
+    runtime,
+    *,
+    provider="science",
+    article="https://example.test/article",
+    mode="page_click",
 ):
     fetcher = _SharedBrowserFileDocumentFetcher(
         browser_context_seed_getter=lambda: {"browser_final_url": article},
@@ -64,7 +70,7 @@ def click_fetcher(
         runtime_context=runtime,
         browser_options=BrowserDocumentFetcherOptions(
             runtime_config=SimpleNamespace(provider=provider),
-            file_fetch_mode="page_click",
+            file_fetch_mode=mode,
         ),
     )
     fetcher._context = context
@@ -97,7 +103,9 @@ def test_each_provider_downloads_existing_link_serially(
     requests = []
     with RuntimeContext(env={}) as runtime:
         context = click_browser.new_context()
-        fetcher = click_fetcher(context, runtime, provider=provider)
+        fetcher = click_fetcher(
+            context, runtime, provider=provider, mode="direct_then_click"
+        )
 
         def route(route):
             requests.append(route.request.url)
@@ -116,6 +124,7 @@ def test_each_provider_downloads_existing_link_serially(
                 )
 
         context.route("https://example.test/**", route)
+        fetcher._page.goto("https://example.test/article")
         unrelated = context.new_page()
         unrelated.goto("https://example.test/article")
         assets = [
@@ -149,6 +158,9 @@ def test_each_provider_downloads_existing_link_serially(
             saved = Path(asset["path"]).read_bytes()
             assert len(saved) == len(body)
             assert hashlib.sha256(saved).digest() == hashlib.sha256(body).digest()
+            assert [attempt["stage"] for attempt in asset["recovery_attempts"]] == [
+                "direct_url"
+            ]
             assert asset["asset_route"]["capture_event"] == "download"
             assert asset["content_type"] == "application/pdf"
         assert len(context.pages) == 2
@@ -235,18 +247,18 @@ def test_click_response_and_failure_boundaries(
 
             monkeypatch.setattr(context, "on", on)
         if scenario == "timeout":
-            monkeypatch.setattr(click, "_CLICK_TIMEOUT_SECONDS", 0.8)
+            monkeypatch.setattr(click, "SUPPLEMENT_ATTEMPT_SECONDS", 0.8)
         transfer_cancelled = threading.Event()
         if scenario == "transfer_timeout":
 
-            async def stalled_path():
+            async def stalled_save_as(_path):
                 try:
                     await asyncio.sleep(5)
                 finally:
                     transfer_cancelled.set()
 
             def stall_download(download):
-                monkeypatch.setattr(download._impl_obj, "path", stalled_path)
+                monkeypatch.setattr(download._impl_obj, "save_as", stalled_save_as)
 
             fetcher._page.on("download", stall_download)
 
@@ -273,7 +285,7 @@ def test_click_response_and_failure_boundaries(
                     link = "<script>location.replace('/ready');</script>"
                 if scenario == "unrelated":
                     link = '<a href="/si.pdf" onclick="event.preventDefault(); fetch(\'/other.pdf\')">Supplement</a>'
-                    monkeypatch.setattr(click, "_CLICK_TIMEOUT_SECONDS", 0.8)
+                    monkeypatch.setattr(click, "SUPPLEMENT_ATTEMPT_SECONDS", 0.8)
                 route.fulfill(body=article_html(link), content_type="text/html")
             elif url.endswith("/ready"):
                 route.fulfill(
@@ -293,8 +305,6 @@ def test_click_response_and_failure_boundaries(
                     content_type="text/html",
                 )
             else:
-                if scenario == "transfer_timeout":
-                    monkeypatch.setattr(click, "_CLICK_TIMEOUT_SECONDS", 0.35)
                 route.fulfill(
                     body=b"" if scenario == "empty" else body,
                     content_type="application/pdf",
@@ -313,6 +323,9 @@ def test_click_response_and_failure_boundaries(
                 original(milliseconds)
 
             monkeypatch.setattr(fetcher._page, "wait_for_timeout", cancel)
+        if scenario == "transfer_timeout":
+            fetcher._page.goto(base + "/article")
+            monkeypatch.setattr(click, "SUPPLEMENT_ATTEMPT_SECONDS", 1.2)
         asset = {"kind": "supplementary", "url": target}
         if scenario == "cancel":
             with pytest.raises(RequestCancelledError):
@@ -378,7 +391,11 @@ def test_click_response_and_failure_boundaries(
                     assert failure["click_timings_seconds"]["read_bytes"] < 2
                     assert transfer_cancelled.is_set()
                 assert not list(tmp_path.rglob("*.pdf"))
-        assert len(context.pages) == 1
+        if scenario == "cancel":
+            # A blocked control can be interrupted by closing its owning page.
+            assert set(context.pages) <= {fetcher._page}
+        else:
+            assert context.pages == [fetcher._page]
         # No listeners survive a call, including failure/cancellation paths.
         assert not context._impl_obj.listeners("response")
         assert not context._impl_obj.listeners("requestfinished")
@@ -512,7 +529,7 @@ def test_atypon_download_without_network_chain(
                 "download", lambda download: download_urls.append(download.url)
             )
             if case != "matching":
-                monkeypatch.setattr(click, "_CLICK_TIMEOUT_SECONDS", 3)
+                monkeypatch.setattr(click, "SUPPLEMENT_ATTEMPT_SECONDS", 3)
 
             result = download_assets(
                 SUPPLEMENTARY_KIND,
@@ -724,13 +741,13 @@ def test_article_page_handoff_and_direct_worker_overlap(
         )
         from paper_fetch.providers.browser_workflow.fetchers import file
 
-        original_click = file.fetch_file_with_page_click
+        original_click = file.capture_browser_attachment
 
         def caller_thread_click(*args, **kwargs):
             assert threading.get_ident() == owner
             return original_click(*args, **kwargs)
 
-        monkeypatch.setattr(file, "fetch_file_with_page_click", caller_thread_click)
+        monkeypatch.setattr(file, "capture_browser_attachment", caller_thread_click)
         plan = BrowserAssetDownloadPlan(
             article_id=config.doi,
             output_dir=tmp_path,
@@ -1051,7 +1068,7 @@ def test_platform_attachment_control(click_browser, local_responses, monkeypatch
                 context, runtime, provider=provider, article=base + "/article"
             )
             if case in {"wrong_query", "other_page"}:
-                monkeypatch.setattr(click, "_CLICK_TIMEOUT_SECONDS", 5)
+                monkeypatch.setattr(click, "SUPPLEMENT_ATTEMPT_SECONDS", 5)
             if case in {"redirect", "popup_redirect"}:
                 # Model the missing edge while retaining the actual browser's
                 # requests, redirect headers, response body and download event.
@@ -1097,3 +1114,358 @@ def test_pnas_readiness_deadline_bounds_a_stalled_renderer(click_browser, monkey
     page.wait_for_timeout(1)
     assert cancelled.is_set()
     context.close()
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    ["direct", "fallback", "hanging_navigation", "both_fail", "control_only"],
+)
+def test_direct_attachment_archives_once(
+    click_browser, tmp_path, local_responses, monkeypatch, scenario
+):
+    target_requests = []
+    body = (
+        build_pdf_bytes(["Supplementary Material", "Direct navigation"]) + b" " * 16384
+    )
+
+    def serve(path, _headers):
+        if path == "/article":
+            control = '<a href="/si.pdf">Download</a>'
+            if scenario == "control_only":
+                control = (
+                    """<button onclick="location.assign('/si.pdf')">si.pdf</button>"""
+                )
+            return 200, {"Content-Type": "text/html"}, article_html(control).encode()
+        if path != "/si.pdf":
+            return 404, {}, b""
+        target_requests.append(path)
+        if scenario == "both_fail" or (
+            scenario == "fallback" and len(target_requests) == 1
+        ):
+            return 200, {"Content-Type": "text/html"}, b"<html>File unavailable</html>"
+        return (
+            200,
+            {
+                "Content-Type": "application/pdf",
+                "Content-Disposition": 'attachment; filename="si.pdf"',
+            },
+            body,
+        )
+
+    base = local_responses(serve)
+    with RuntimeContext(env={"PAPER_FETCH_BROWSER_TIMEOUT_MS": "1"}) as runtime:
+        runtime.start_browser_budget(0)
+        runtime.initialize_deadline(0)
+        context = click_browser.new_context(accept_downloads=True)
+        try:
+            fetcher = click_fetcher(
+                context, runtime, article=base + "/article", mode="direct_then_click"
+            )
+            fetcher._page.goto(base + "/article")
+            if scenario == "hanging_navigation":
+                new_page = context.new_page
+
+                def pending_page():
+                    page = new_page()
+                    goto = page._impl_obj.goto
+
+                    async def pending(*args, **kwargs):
+                        try:
+                            await goto(*args, **kwargs)
+                        except Exception as exc:
+                            assert "Download" in str(exc) or "ERR_ABORTED" in str(exc)
+                        await asyncio.Future()
+
+                    monkeypatch.setattr(page._impl_obj, "goto", pending)
+                    return page
+
+                monkeypatch.setattr(context, "new_page", pending_page)
+            asset = {
+                "kind": "supplementary",
+                "filename_hint": "si.pdf",
+                "source_page_url": base + "/article",
+            }
+            if scenario != "control_only":
+                asset.update(url=base + "/si.pdf", source_href="/si.pdf")
+            result = download_assets(
+                SUPPLEMENTARY_KIND,
+                mock.Mock(),
+                article_id="10.5555/attachment",
+                assets=[asset],
+                output_dir=tmp_path,
+                user_agent="test",
+                options=AssetDownloadOptions(
+                    file_document_fetcher=fetcher,
+                    runtime_context=runtime,
+                    fetch_policy="browser_only",
+                ),
+            )
+            if scenario == "both_fail":
+                assert not result["assets"]
+                (row,) = result["asset_failures"]
+            else:
+                assert not result["asset_failures"], result
+                (row,) = result["assets"]
+                assert Path(row["path"]).read_bytes() == body
+            stages = [r["stage"] for r in row["recovery_attempts"]]
+            expected = (
+                ["page_click"]
+                if scenario == "control_only"
+                else ["direct_url", "page_click"]
+                if scenario in {"both_fail", "fallback"}
+                else ["direct_url"]
+            )
+            assert stages == expected, json.dumps(row["recovery_attempts"])
+            if scenario in {"both_fail", "fallback"}:
+                assert row["recovery_attempts"][0]["remaining_direct_budget_ms"] > 0
+            assert len(target_requests) == len(expected)
+            assert not list(tmp_path.rglob("*.part"))
+            assert context.pages == [fetcher._page]
+        finally:
+            context.close()
+
+
+@pytest.mark.parametrize("outcome", ["reload", "inline", "timeout", "cancelled"])
+def test_direct_waits_for_target_after_intermediate_page(
+    click_browser, tmp_path, local_responses, monkeypatch, outcome
+):
+    from paper_fetch.providers.browser_runtime import navigation
+    from paper_fetch.providers.browser_workflow.fetchers import click, file
+
+    elapsed = 0.0
+    clock = SimpleNamespace(monotonic=lambda: time.monotonic() + elapsed)
+    monkeypatch.setattr(navigation, "time", clock)
+    monkeypatch.setattr(click, "time", clock)
+    monkeypatch.setattr(file, "time", clock)
+    monkeypatch.setattr(click, "SUPPLEMENT_ATTEMPT_SECONDS", 300)
+    calls = []
+    pdf = build_pdf_bytes(["Final response"])
+    cancelled = threading.Event()
+
+    def serve(path, _headers):
+        calls.append(path)
+        if path == "/article":
+            control = '<a href="/original" onclick="localStorage.clicked=1">PDF</a>'
+            return 200, {"Content-Type": "text/html"}, article_html(control).encode()
+        if path == "/original":
+            return 302, {"Location": "/file?id=1"}, b""
+        if path == "/file?id=1" and calls.count(path) == 1:
+            # The unrelated PDF finishes before the next target navigation.
+            script = "fetch('/file?id=2').then(r=>r.arrayBuffer())"
+            if outcome in {"inline", "reload"}:
+                script += ".then(()=>setTimeout(()=>location.reload(),150))"
+            title = (
+                "Redirecting"
+                if outcome == "inline"
+                else "Checking your browser - Access denied"
+            )
+            return (
+                200 if outcome == "inline" else 403,
+                {"Content-Type": "text/html", "Cache-Control": "no-store"},
+                f"<title>{title}</title><script>{script}</script>".encode(),
+            )
+        if path == "/file?id=2":
+            return 200, {"Content-Type": "application/pdf"}, b"%PDF-unrelated"
+        if path == "/file?id=1":
+            headers = {"Content-Type": "application/pdf"}
+            if outcome != "inline":
+                headers["Content-Disposition"] = 'attachment; filename="si.pdf"'
+            return 200, headers, pdf
+        return 404, {}, b""
+
+    base = local_responses(serve)
+    with RuntimeContext(env={}, cancel_check=cancelled.is_set) as runtime:
+        context = click_browser.new_context(accept_downloads=True)
+        try:
+            fetcher = click_fetcher(
+                context, runtime, article=base + "/article", mode="direct_then_click"
+            )
+            fetcher._page.goto(base + "/article")
+            if outcome in {"timeout", "cancelled"}:
+                # Advance only after the browser has received the unrelated file.
+                def finished(request):
+                    nonlocal elapsed
+                    if request.url == base + "/file?id=2":
+                        if outcome == "timeout":
+                            elapsed += 300
+                        else:
+                            cancelled.set()
+
+                context.on("requestfinished", finished)
+
+            def fetch():
+                return download_assets(
+                    SUPPLEMENTARY_KIND,
+                    mock.Mock(),
+                    article_id="10.5555/wait",
+                    assets=[{"kind": "supplementary", "url": base + "/original"}],
+                    output_dir=tmp_path,
+                    user_agent="test",
+                    options=AssetDownloadOptions(
+                        file_document_fetcher=fetcher,
+                        runtime_context=runtime,
+                        fetch_policy="browser_only",
+                    ),
+                )
+
+            if outcome == "cancelled":
+                with pytest.raises(RequestCancelledError):
+                    fetch()
+            else:
+                result = fetch()
+                assert not result["asset_failures"], result
+                (row,) = result["assets"]
+                assert Path(row["path"]).read_bytes() == pdf
+                attempts = row["recovery_attempts"]
+                if outcome == "timeout":
+                    assert [a["stage"] for a in attempts] == [
+                        "direct_url",
+                        "page_click",
+                    ]
+                    assert attempts[0]["direct_timed_out"]
+                    assert attempts[0]["remaining_direct_budget_ms"] == 0
+                else:
+                    assert [a["stage"] for a in attempts] == ["direct_url"]
+                    assert row["content_type"] == "application/pdf"
+                assert attempts[-1]["result"] == "accepted"
+            assert calls.count("/file?id=2") == 1
+            assert calls.count("/original") == (2 if outcome == "timeout" else 1)
+            assert bool(fetcher._page.evaluate("localStorage.clicked")) == (
+                outcome == "timeout"
+            )
+            assert context.pages == [fetcher._page]
+            assert not list(tmp_path.rglob("*.part"))
+        finally:
+            context.close()
+
+
+@pytest.mark.parametrize("final", ["accepted", "timeout", "cancelled"])
+def test_transfer_uses_remaining_attempt_time(
+    click_browser, tmp_path, monkeypatch, final
+):
+    from paper_fetch.providers.browser_workflow.fetchers import click, file
+
+    now = 1800.0  # Article discovery has already elapsed.
+    clock = SimpleNamespace(monotonic=lambda: now)
+    monkeypatch.setattr(click, "time", clock)
+    monkeypatch.setattr(file, "time", clock)
+    monkeypatch.setattr(click, "SUPPLEMENT_ATTEMPT_SECONDS", 300)
+    with RuntimeContext(env={"PAPER_FETCH_BROWSER_TIMEOUT_MS": "100"}) as runtime:
+        runtime.start_browser_budget(0)
+        context = click_browser.new_context(accept_downloads=True)
+        fetcher = click_fetcher(context, runtime, mode="direct_then_click")
+        body = build_pdf_bytes(["Timed download"])
+
+        target_requests = 0
+
+        def serve(route):
+            nonlocal target_requests, now
+            if route.request.url.endswith("/article"):
+                route.fulfill(
+                    body=article_html('<a href="/si.pdf">Download</a>'),
+                    content_type="text/html",
+                )
+                return
+            target_requests += 1
+            if target_requests == 1:
+                route.fulfill(
+                    status=403,
+                    content_type="text/html",
+                    body="<title>Checking your browser</title><script>setTimeout(()=>location.reload(), 200)</script>",
+                )
+            else:
+                if target_requests == 2:
+                    now += 299
+                route.fulfill(
+                    body=body,
+                    content_type="application/pdf",
+                    headers={"Content-Disposition": "attachment"},
+                )
+
+        context.route("https://example.test/**", serve)
+        fetcher._page.goto("https://example.test/article")
+        partials = []
+
+        def transfer(download, method, path=None, *, deadline, cancel_check):
+            nonlocal now
+            if method == "body":
+                return download.body()
+            assert method == "save_as"
+            assert deadline == now + (300 if partials else 1)
+            if partials:
+                assert not partials[0].exists()
+            partials.append(Path(path))
+            Path(path).write_bytes(b"partial")
+            if len(partials) == 2:
+                now += 299
+            assert cancel_check() == 1000
+            if len(partials) == 1 or final == "timeout":
+                now += 1
+                cancel_check()
+                pytest.fail("Deadline failed to abort transfer")
+            if final == "cancelled":
+                runtime.fence_commits()
+                cancel_check()
+            download.save_as(path)
+
+        monkeypatch.setattr(click, "call_browser_operation", transfer)
+
+        def download():
+            return download_assets(
+                SUPPLEMENTARY_KIND,
+                mock.Mock(),
+                article_id="10.5555/clock",
+                assets=[
+                    {"kind": "supplementary", "url": "https://example.test/si.pdf"}
+                ],
+                output_dir=tmp_path,
+                user_agent="test",
+                options=AssetDownloadOptions(
+                    file_document_fetcher=fetcher,
+                    runtime_context=runtime,
+                    fetch_policy="browser_only",
+                ),
+            )
+
+        try:
+            if final == "cancelled":
+                with pytest.raises(RequestCancelledError):
+                    download()
+            else:
+                result = download()
+                assert bool(result["assets"]) == (final == "accepted"), result
+            assert len(partials) == 2
+            assert all(not path.exists() for path in partials)
+            assert runtime.asset_budget.snapshot()["reserved_files"] == 0
+        finally:
+            context.close()
+
+
+def test_cancellation_interrupts_wait_for_original_control(
+    click_browser, local_responses
+):
+    cancelled = threading.Event()
+    base = local_responses(
+        lambda *_: (
+            200,
+            {"Content-Type": "text/html"},
+            b"<html>No attachment here</html>",
+        )
+    )
+    with RuntimeContext(env={}, cancel_check=cancelled.is_set) as runtime:
+        context = click_browser.new_context()
+        try:
+            fetcher = click_fetcher(
+                context, runtime, provider="pnas", article=base + "/article"
+            )
+            fetcher._page.goto(base + "/article")
+            timer = threading.Timer(0.15, cancelled.set)
+            timer.start()
+            try:
+                with pytest.raises(RequestCancelledError):
+                    fetcher(base + "/si.pdf", {"source_href": "/si.pdf"})
+            finally:
+                timer.join()
+            assert fetcher._page.is_closed()
+        finally:
+            context.close()

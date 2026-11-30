@@ -39,7 +39,9 @@ class BrowserDocumentFetcherOptions:
     """Browser runtime options shared by document fetchers."""
 
     runtime_config: BrowserRuntimeConfig | None = None
-    file_fetch_mode: Literal["context_request", "page_click"] = "context_request"
+    file_fetch_mode: Literal["context_request", "page_click", "direct_then_click"] = (
+        "context_request"
+    )
 
 
 class _SharedBrowserPageSession:

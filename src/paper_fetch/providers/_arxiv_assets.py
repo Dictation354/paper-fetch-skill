@@ -41,7 +41,6 @@ from ._arxiv_html import BeautifulSoup, Tag
 from ._arxiv_parsing import ARXIV_HTML_PARSER
 from ._arxiv_references import _is_arxiv_inline_figure_container
 from ._arxiv_source_archive import (
-    _ARXIV_SOURCE_MAX_MEMBER_BYTES,
     _arxiv_source_url,
     _ArxivSourceMember,
     _cleanup_arxiv_source_members,
@@ -465,8 +464,6 @@ def _render_pdf_source_figure_to_png(body: bytes) -> tuple[bytes, int, int] | No
                 return None
             pixmap = page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False)
             payload = bytes(pixmap.tobytes("png"))
-            if len(payload) > _ARXIV_SOURCE_MAX_MEMBER_BYTES:
-                return None
             return payload, int(pixmap.width), int(pixmap.height)
     except Exception:
         return None
@@ -712,6 +709,7 @@ def _stage_arxiv_source_archive(
         headers={"Accept": ARXIV_SOURCE_ACCEPT, "User-Agent": user_agent},
         options=HttpStreamOptions(
             request_policy=request_policy,
+            unlimited_stream_bytes=asset_budget.max_bytes_per_asset is None,
             on_content_length=reservation.declare_content_length,
             on_chunk=reservation.consume,
         ),

@@ -195,7 +195,9 @@ def test_canonical_all_source_reference_text_and_doi(fixture, subtests):
                 if fixture.provider == "copernicus":
                     label = node.find("label")
                     if label is not None and label.get_text(strip=True).isdecimal():
-                        assert reference.raw.startswith(label.get_text(strip=True) + ". ")
+                        assert reference.raw.startswith(
+                            label.get_text(strip=True) + ". "
+                        )
                 expected = source_reference_text(fixture, node)
             assert _words(actual.replace(r"\circ", "°")) == _words(expected), (
                 fixture.doi,

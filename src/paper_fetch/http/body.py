@@ -133,8 +133,8 @@ def validate_stream_response_headers(
     *,
     status_code: int,
     response_url: str,
-    response_limit: int,
-    compressed_limit: int,
+    response_limit: int | None,
+    compressed_limit: int | None,
     on_content_length: Callable[[int | None], None] | None = None,
 ) -> str:
     declared_length = _parsed_content_length(headers)
@@ -156,7 +156,11 @@ def validate_stream_response_headers(
         on_content_length(
             declared_length if content_encoding in {"", "identity"} else None
         )
-    if declared_length is not None and declared_length > declared_limit:
+    if (
+        declared_length is not None
+        and declared_limit is not None
+        and declared_length > declared_limit
+    ):
         raise RequestFailure(
             status_code,
             (
@@ -178,8 +182,8 @@ def stream_bounded_response_to_file(
     response_url: str,
     status_code: int,
     headers_map: Mapping[str, str],
-    response_limit: int,
-    compressed_limit: int,
+    response_limit: int | None,
+    compressed_limit: int | None,
     read_chunk: Callable[[int], bytes],
     on_content_length: Callable[[int | None], None] | None = None,
     on_chunk: Callable[[int], None] | None = None,
@@ -208,7 +212,7 @@ def stream_bounded_response_to_file(
             return
         if on_chunk is not None:
             on_chunk(len(chunk))
-        if written + len(chunk) > response_limit:
+        if response_limit is not None and written + len(chunk) > response_limit:
             raise RequestFailure(
                 status_code,
                 (
@@ -236,7 +240,7 @@ def stream_bounded_response_to_file(
                 if not raw_bytes:
                     break
                 compressed_read += len(raw_bytes)
-                if compressed_read > compressed_limit:
+                if compressed_limit is not None and compressed_read > compressed_limit:
                     raise RequestFailure(
                         status_code,
                         (

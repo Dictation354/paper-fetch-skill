@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 import uuid
 from collections.abc import Callable, Mapping
+from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
@@ -82,6 +83,12 @@ class AssetRequestContext:
         if output_subdir is None:
             return self
         return replace(self, staging_dir=self.staging_dir / output_subdir)
+
+
+# Document fetchers share a two-argument protocol, including provider wrappers.
+browser_asset_request: ContextVar[AssetRequestContext | None] = ContextVar(
+    "browser_asset_request", default=None
+)
 
 
 def unique_asset_staging_path(staging_dir: Path) -> Path:
@@ -227,6 +234,8 @@ def stream_asset_candidate(
                     retry_on_transient=False,
                     transient_retries=0,
                     request_policy=request_policy,
+                    unlimited_stream_bytes=request_context.asset_budget.max_bytes_per_asset
+                    is None,
                     on_content_length=reservation.declare_content_length,
                     on_chunk=reservation.consume,
                 ),

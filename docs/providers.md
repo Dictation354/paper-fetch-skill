@@ -48,8 +48,7 @@ provider 能力、API 约束、路由和 waterfall 的文档说明集中在本�
 - Provider/source/domain/API/fallback marker、候选 URL 模板、HTML artifact 持久化、XML provider 推断与正文阈值的事实来源是 `paper_fetch.provider_catalog.ProviderSpec`。`SOURCE_PROVIDER_MAP` 登记实际 envelope / `ArticleModel.source` 值；例如 Springer HTML / PDF fallback 分别公开 `springer_html` / `springer_pdf`，二者都映射到 `springer` provider。
 - CLI 宿主不应从工具 description 或本文抽取名单；使用 `paper-fetch doctor --catalog --json`。该 JSON 直接从启动时构造的不可变 runtime `ProviderBundle`/catalog 投影，包含 provider/source、逐 route transport/timeout/concurrency/QPS/retry/acceptance/assets、status/preflight 能力和资产默认值；它不是本地就绪或远端可访证明。
 - 浏览器 provider 共用当前平台的受管浏览器后端，并在同次抓取的同一出版社各阶段复用 context；状态模式、配置和线程所有权分别见 [浏览器后端](browser-backends.md)与 [runtime](browser-runtime.md)。
-- Science、Wiley、PNAS、IEEE、AMS、MDPI、Royal Society、Annual Reviews、ACS、IOP、AIP、Taylor & Francis 的浏览器补充文件统一使用 `page_click`，从所在文章页或附件目录的已有链接/按钮串行下载。点击失败报告逐项诊断，不回退 HTTP 直链或 `BrowserContext.request.get()`；AMS 等纯 HTTP 分支及正文图片下载策略保持原行为。IOP 目录 HTML 与 IEEE multimedia JSON 是发现请求，继续使用 `context_request`。
-- PNAS 材料附件统一使用原生 profile 的 `page_click` 下载。
+- Science、Wiley、PNAS、IEEE、AMS、MDPI、Royal Society、Annual Reviews、ACS、IOP、AIP、Taylor & Francis、RSC、Elsevier 的浏览器附件链路使用 `direct_then_click`。在同一受管会话的新标签页打开已发现的附件 URL，直达失败后点击原文章页或附件目录中的控件一次。两种方式各有 300 秒，均须取得目标文件。IOP 目录 HTML 与 IEEE multimedia JSON 继续使用 `context_request` 做发现。
 - 点击下载支持下载事件与内联文件响应，只捕获当前控件目标及其重定向链；结束后恢复文章页、关闭本次 popup、移除监听器。Wiley 保留 supporting accordion 的重绘/展开处理，IOP 保留目录页与附件 ID，IEEE 通过 Media/Multimedia/Supplemental Items 标签、文件名或附件 DOI 定位已有附件控件，并限定同源文件路径的跟踪参数差异，Annual Reviews 打开 Supplemental Material 标签，MDPI 优先点击页面可见的既有文件链接，附件仅在 supplementary modal 中时先展开该模态框，并保留实际点击的原始链接以对应资产 URL。成功与失败均记录点击页、原始链接及最终地址，成功记录在资产 `recovery_attempts` 中保留点击关联证据；所有文件仍经共享验收、预算与原子落盘。
 
 ### Copernicus
@@ -557,7 +556,7 @@ CLI、Python API 当前默认值如下：
 
 - `wiley` / `science` / `pnas` / `ams` / `annualreviews` / `acs` / `iop` / `aip` / `mdpi` / `tandf` 的 `asset_profile=all` 会把可识别 supplementary 作为独立文件附件下载。Annual Reviews 从原始 `#supplementary_data` 接受官方 `/deliver/fulltext/` PDF / MPG 直链，且 `itemId` 必须匹配父论文 DOI；IOP 只把文章页的同 DOI `/data[N]` 当索引，并从索引明确的 `SM数字` 或 `supp数字` 链接下载真实附件。
 - 这条链路不因 supplementary 失败重新下载已成功的正文 figure。
-- `wiley` supplementary 只从 `Supporting Information` 区块抽取，并在文章浏览器会话内点击下载：正文就绪后按需展开目标面板，每轮最多等待 5 秒确认链接可见；仍折叠时重新定位控件，最多点击 3 次，已展开时不重复点击。链接首次可见后立即通过页面 DOM 激活该链接，不执行试点击或等待布局稳定，避免面板在动画期间重新隐藏导致下载停滞；仍使用浏览器下载事件和对应响应取得文件与元信息。页面操作共享 60 秒文件时限并受剩余请求预算约束；缺失链接、面板未就绪、验证页或下载超时保留诊断，不改回 API 文件请求或刷新会话后重复点击。
+- `wiley` supplementary 只从 `Supporting Information` 区块抽取，直达失败后在文章浏览器会话内点击下载：正文就绪后按需展开目标面板，每轮最多等待 5 秒确认链接可见；仍折叠时重新定位控件，最多点击 3 次，已展开时不重复点击。链接首次可见后立即通过页面 DOM 激活该链接，不执行试点击或等待布局稳定，避免面板在动画期间重新隐藏导致下载停滞；仍使用浏览器下载事件和对应响应取得文件与元信息。点击与保存共用本次点击的 300 秒时限；缺失链接、面板未就绪、验证页或下载超时保留诊断，不改回 API 文件请求或刷新会话后重复点击。
 - `wiley` 只接受 `/action/downloadSupplement`、结构化 supplementary link 属性或 `sup-*` supporting file 链接。
 - 正文 `<figure>` 里的 `/cms/asset/...fig-*.jpg|png|webp` 只保留为 figure 资产。
 - `downloadSupplement` query 中的 `file`、`filename`、`attachment`、`download` 优先作为真实文件名。
@@ -961,7 +960,7 @@ Wiley、AMS 等 provider 的显式 profile 变量由[浏览器后端说明](brow
 
 默认护栏包括：
 
-- `max_response_bytes=32 MiB`
+- 普通 HTTP 响应默认 `max_response_bytes=32 MiB`。资产流式下载使用本篇资产预算，默认无字节上限。
 - 只对幂等 GET/HEAD 的 `5xx`、timeout、connection reset/closed 和 catalog 声明的 `dns_error` 做有限短重试；TLS/security 与未声明的错误类别不重试
 - backoff 和 cooldown 等待会先释放同 host 并发槽；`429` 优先遵守 `Retry-After` 并进入 host/provider cooldown，不混进普通瞬时错误重试
 - 底层使用 `urllib3.PoolManager` 复用连接

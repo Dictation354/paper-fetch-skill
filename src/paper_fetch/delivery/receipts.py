@@ -171,9 +171,21 @@ def _supplementary_click_diagnostics(envelope: FetchEnvelope) -> list[dict[str, 
         }
         for asset in assets
         for attempt in asset.get("recovery_attempts") or ()
-        if isinstance(attempt, Mapping) and attempt.get("stage") == "page_click"
+        if isinstance(attempt, Mapping)
+        and attempt.get("stage") in {"direct_url", "page_click"}
     ]
     for failure in failures:
+        attempts = [
+            item
+            for item in failure.get("recovery_attempts") or ()
+            if isinstance(item, Mapping)
+            and item.get("stage") in {"direct_url", "page_click"}
+        ]
+        if attempts:
+            clicks.extend(
+                {"heading": failure.get("heading"), **attempt} for attempt in attempts
+            )
+            continue
         route = failure.get("asset_route") or failure
         if not isinstance(route, Mapping) or route.get("mode") != "page_click":
             continue

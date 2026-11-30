@@ -106,7 +106,7 @@
 | Copernicus | NLM/JATS XML 中的 `supplementary-material`、`inline-supplementary-material` 和明确 `xlink:href` 附件节点。 | 正文 Data/Code Availability 普通仓库链接不凭文本或后缀升级为 supplementary。 |
 | IOP | 正文页的 `#supplDataLink` 或同 DOI `/article/{doi}/data[N]` 入口只是索引；复用文章浏览器 cookie/Referer 打开索引页后，只接受 `#supplementarydata` 内 `id=SM数字` 的真实附件。 | `/data` HTML 本身、正文 figure 的 Standard/High-resolution 控件、页脚 WeChat QR 和未编号链接都不归 supplementary；索引 challenge、DOI 不匹配或空附件必须记录 asset failure。 |
 
-- 浏览器补充文件下载须从页面已有控件点击开始，不注入下载链接。[浏览器 provider](providers.md) 的附件使用串行 `browser_only`，失败不得回退 HTTP 直链或 context request。发现目录/JSON 与正文图片独立使用原策略；纯 HTTP 分支保留现有行为。点击页、原始链接和最终下载地址形成来源证据，下载事件/内联响应须关联本次目标及其重定向链，并通过统一字节、类型、预算与原子落盘验收。
+- 浏览器补充文件下载优先在同会话新标签页导航到发现的附件 URL。遇到验证、自动跳转或结论不明的 HTML 时保留标签页，等待目标或其已确认重定向链上的最终响应或下载。新响应须用自身状态码及响应头验收。确认缺失、撤回、要求登录、拒绝访问、文件验收失败或直达超时后，清理暂存并点击原页面控件一次。直达与点击各有 300 秒，等待和完整保存均计入当次额度。仅有控件时直接点击。[浏览器 provider](providers.md) 的附件使用串行 `browser_only`，失败不得回退 HTTP 直链或 context request。发现目录/JSON 与正文图片独立使用原策略；纯 HTTP 分支保留现有行为。点击页、原始链接和最终下载地址形成来源证据，下载事件/内联响应须关联本次目标及其重定向链，并通过统一字节、类型、预算与原子落盘验收。
 
 - 浏览器缺少重定向请求的父指针时，可用本次点击所属页面或弹窗实际收到的 `Location` 关联后续请求。AIP 控件允许在原链接上追加一个 `_gl` 参数。PNAS 按原始 `href` 识别附件，并沿用 `/suppl_file/` 链接中的文件名。
 

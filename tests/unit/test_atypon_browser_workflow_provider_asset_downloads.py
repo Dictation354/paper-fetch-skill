@@ -487,7 +487,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                     },
                 ),
                 mock.patch(
-                    "paper_fetch.providers.browser_workflow.fetchers.file.fetch_file_with_page_click",
+                    "paper_fetch.providers.browser_workflow.fetchers.file.capture_browser_attachment",
                     return_value={
                         "status_code": 200,
                         "headers": {"content-type": "application/pdf"},

@@ -34,6 +34,12 @@ def package_versions(site_packages: str | Path | None = None) -> dict[str, str]:
     return installed_package_versions(site_packages, backend="scrapling")
 
 
+# A file transfer starts its own clock after article discovery.
+attachment_deadline: ContextVar[float | None] = ContextVar(
+    "attachment_deadline", default=None
+)
+
+
 class PreparationBudget:
     def __init__(
         self,
@@ -43,6 +49,7 @@ class PreparationBudget:
         backend: Literal["byparr", "scrapling"],
     ):
         self.deadline = time.monotonic() + seconds
+        self.attachment_deadline = attachment_deadline.get()
         self.context = runtime_context
         self.cancel_check = preparation_cancel_check.get()
         self._backend = backend
@@ -59,7 +66,9 @@ class PreparationBudget:
                     f"{browser} preparation or access cancelled."
                 )
         remaining = self.deadline - time.monotonic()
-        if self.context is not None:
+        if self.attachment_deadline is not None:
+            remaining = min(remaining, self.attachment_deadline - time.monotonic())
+        elif self.context is not None:
             remaining = min(
                 remaining, self.context.browser_remaining_seconds(remaining)
             )

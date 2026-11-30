@@ -406,7 +406,8 @@ def test_supplementary_files_download_and_render_with_partial_failures(
         asset_profile="all",
     )
     assert (
-        file_builder.call_args.kwargs["browser_options"].file_fetch_mode == "page_click"
+        file_builder.call_args.kwargs["browser_options"].file_fetch_mode
+        == "direct_then_click"
     )
     assert click_fetcher.call_count == len(supplements)
     assert not transport.calls

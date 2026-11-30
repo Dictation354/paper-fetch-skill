@@ -19,8 +19,8 @@ from .reason_codes import (
 )
 
 DEFAULT_ASSET_MAX_FILES: int | None = None
-DEFAULT_ASSET_MAX_BYTES_PER_ASSET = 32 * 1024 * 1024
-DEFAULT_ASSET_MAX_BYTES_TOTAL = 256 * 1024 * 1024
+DEFAULT_ASSET_MAX_BYTES_PER_ASSET: int | None = None
+DEFAULT_ASSET_MAX_BYTES_TOTAL: int | None = None
 DEFAULT_ASSET_MAX_PIXELS = 64_000_000
 DEFAULT_ASSET_MAX_CONCURRENCY = 4
 
@@ -123,16 +123,20 @@ class AssetBudget:
         self,
         *,
         max_files: int | None = DEFAULT_ASSET_MAX_FILES,
-        max_bytes_per_asset: int = DEFAULT_ASSET_MAX_BYTES_PER_ASSET,
-        max_bytes_total: int = DEFAULT_ASSET_MAX_BYTES_TOTAL,
+        max_bytes_per_asset: int | None = DEFAULT_ASSET_MAX_BYTES_PER_ASSET,
+        max_bytes_total: int | None = DEFAULT_ASSET_MAX_BYTES_TOTAL,
         max_pixels: int = DEFAULT_ASSET_MAX_PIXELS,
         max_concurrency: int = DEFAULT_ASSET_MAX_CONCURRENCY,
         route_concurrency_cap: int | None = None,
         cancel_check: Callable[[], bool] | None = None,
     ) -> None:
         self.max_files = None if max_files is None else max(0, int(max_files))
-        self.max_bytes_per_asset = max(0, int(max_bytes_per_asset))
-        self.max_bytes_total = max(0, int(max_bytes_total))
+        self.max_bytes_per_asset = (
+            None if max_bytes_per_asset is None else max(0, int(max_bytes_per_asset))
+        )
+        self.max_bytes_total = (
+            None if max_bytes_total is None else max(0, int(max_bytes_total))
+        )
         self.max_pixels = max(0, int(max_pixels))
         requested_concurrency = max(1, int(max_concurrency))
         self.max_concurrency = min(
@@ -366,7 +370,10 @@ class AssetBudget:
     def _declare(self, token: int, declared_bytes: int) -> None:
         if declared_bytes < 0:
             return
-        if declared_bytes > self.max_bytes_per_asset:
+        if (
+            self.max_bytes_per_asset is not None
+            and declared_bytes > self.max_bytes_per_asset
+        ):
             diagnostic = {
                 "declared_bytes": declared_bytes,
                 "max_bytes_per_asset": self.max_bytes_per_asset,
@@ -381,7 +388,10 @@ class AssetBudget:
         with self._lock:
             state = self._state(token)
             delta = max(0, declared_bytes - state.allocated_bytes)
-            if self._total_allocated_unlocked() + delta > self.max_bytes_total:
+            if (
+                self.max_bytes_total is not None
+                and self._total_allocated_unlocked() + delta > self.max_bytes_total
+            ):
                 diagnostic = {
                     "declared_bytes": declared_bytes,
                     "max_bytes_total": self.max_bytes_total,
@@ -405,7 +415,10 @@ class AssetBudget:
         with self._lock:
             state = self._state(token)
             new_actual = state.actual_bytes + chunk_bytes
-            if new_actual > self.max_bytes_per_asset:
+            if (
+                self.max_bytes_per_asset is not None
+                and new_actual > self.max_bytes_per_asset
+            ):
                 diagnostic = {
                     "actual_bytes": new_actual,
                     "max_bytes_per_asset": self.max_bytes_per_asset,
@@ -418,7 +431,10 @@ class AssetBudget:
                     fatal=True,
                 )
             delta = max(0, new_actual - state.allocated_bytes)
-            if self._total_allocated_unlocked() + delta > self.max_bytes_total:
+            if (
+                self.max_bytes_total is not None
+                and self._total_allocated_unlocked() + delta > self.max_bytes_total
+            ):
                 diagnostic = {
                     "actual_bytes": new_actual,
                     "max_bytes_total": self.max_bytes_total,
