@@ -7,10 +7,12 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 1884
+token_estimate: 2056
 ---
 
 # Ozone depletion over the Arctic affects spring climate in the Northern Hemisphere
+
+Ozone depletion is not only a serious health threat but can also affect the climate. Atmospheric chemistry models reveal that springtime Arctic ozone depletion can have major consequences for the seasonal climate in the Northern Hemisphere, including warming over Eurasia and drying across central Europe.
 
 ## The question
 
@@ -51,6 +53,12 @@ Research on the link between Arctic ozone and climate began in 2011, when one of
 ## From the editor
 
 “Friedel et al. show for the first time how the continued emission of ozone-destroying chemicals can perturb climate patterns across the Northern Hemisphere. Their innovative atmospheric chemistry modelling also opens up intriguing ways to improve temperature and precipitation predictions months into the future.” **James Super, Senior Editor**, <strong><em>Nature Geoscience.</em></strong>
+
+## Additional information
+
+**Publisher’s note** Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+**This is a summary of:** Friedel, M. et al. Springtime arctic ozone depletion forces northern hemisphere climate anomalies. *Nat. Geosci*. [https://doi.org/10.1038/s41561-022-00974-7](https://doi.org/10.1038/s41561-022-00974-7) (2022).
 
 ## References (3 total, showing 3)
 

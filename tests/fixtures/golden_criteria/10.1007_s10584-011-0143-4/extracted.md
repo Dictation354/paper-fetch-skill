@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9869
+token_estimate: 10253
 ---
 
 # Hydrological response to climate change in a glacierized catchment in the Himalayas
@@ -41,7 +41,7 @@ The entire model is developed using the PCRaster environment for numerical model
 
 ### 3.1 Glaciers
 
-We assume that the principal process for glacial movement is basal sliding. There is some evidence that in the north-western part of central Asia in the west Kunlun Shan mountains (Liu et al. [2009](https://link.springer.com/article/10.1007/s10584-011-0143-4#ref-CR19)), some glaciers are cold based and basal sliding does not occur, but glacial creep is the main process for glacier movement. Hewitt ([2007](https://link.springer.com/article/10.1007/s10584-011-0143-4#ref-CR12)) discusses that glaciers in the Karakoram are both cold and temperate across their length and even height and that shifts in their thermal regime may change their flow rates substantially. He ([2003](https://link.springer.com/article/10.1007/s10584-011-0143-4#ref-CR10)) shows that temperate glaciers are mainly found on the southern-eastern part of the Himalaya’s that is under strong influence of the monsoon. Kumar and Dobhal ([1997](https://link.springer.com/article/10.1007/s10584-011-0143-4#ref-CR18)) show that basal sliding is the main process of glacier movement for the Chhota Shigri glacier, which is also on the southern slopes of the Himalya’s and under strong monsoon influence. Mae et al. ([1975](https://link.springer.com/article/10.1007/s10584-011-0143-4#ref-CR20)) and Ageta and Higuchi ([1984](https://link.springer.com/article/10.1007/s10584-011-0143-4#ref-CR2)) also show that glaciers in the eastern part of Nepal are most likely warm-based. Therefore we assume that on the south-eastern part of the Himalayas, glaciers are mostly temperate given the much wetter climate, glacier morphological characteristics and the synchronous accumulation and ablation during the monsoon season. Basal sliding will be the dominant process of glacier movement in that case and this assumption is evaluated by checking the plausibility of the optimized parameters related to the basal sliding. Glacier bottom motion in that case is modeled as slow, viscous flow using Weertman’s sliding law (Weertman [1957](https://link.springer.com/article/10.1007/s10584-011-0143-4#ref-CR37)). It is assumed that the basal ice is at the melting point, such that a film of water is conceived to exist between the ice and the underlying bedrock. Two mechanisms are considered. The first is slow viscous deformation and the second is regelation. Regelation occurs because as the ice flows over a bedrock obstacle, the higher upstream pressure causes the ice to melt at the interface, because the melting temperature depends on pressure. The water which is thus formed squirts around the rock and correspondently refreezes on the downstream side. Weertman combines these two processes and derives the Weertman sliding law
+We assume that the principal process for glacial movement is basal sliding. There is some evidence that in the north-western part of central Asia in the west Kunlun Shan mountains (Liu et al. [2009](https://link.springer.com/article/10.1007/s10584-011-0143-4#ref-CR19)), some glaciers are cold based and basal sliding does not occur, but glacial creep is the main process for glacier movement. Hewitt ([2007](https://link.springer.com/article/10.1007/s10584-011-0143-4#ref-CR12)) discusses that glaciers in the Karakoram are both cold and temperate across their length and even height and that shifts in their thermal regime may change their flow rates substantially. He ([2003](https://link.springer.com/article/10.1007/s10584-011-0143-4#ref-CR10)) shows that temperate glaciers are mainly found on the southern-eastern part of the Himalaya’s that is under strong influence of the monsoon. Kumar and Dobhal ([1997](https://link.springer.com/article/10.1007/s10584-011-0143-4#ref-CR18)) show that basal sliding is the main process of glacier movement for the Chhota Shigri glacier, which is also on the southern slopes of the Himalya’s and under strong monsoon influence . Mae et al. ([1975](https://link.springer.com/article/10.1007/s10584-011-0143-4#ref-CR20)) and Ageta and Higuchi ([1984](https://link.springer.com/article/10.1007/s10584-011-0143-4#ref-CR2)) also show that glaciers in the eastern part of Nepal are most likely warm-based. Therefore we assume that on the south-eastern part of the Himalayas, glaciers are mostly temperate given the much wetter climate, glacier morphological characteristics and the synchronous accumulation and ablation during the monsoon season. Basal sliding will be the dominant process of glacier movement in that case and this assumption is evaluated by checking the plausibility of the optimized parameters related to the basal sliding. Glacier bottom motion in that case is modeled as slow, viscous flow using Weertman’s sliding law (Weertman [1957](https://link.springer.com/article/10.1007/s10584-011-0143-4#ref-CR37)). It is assumed that the basal ice is at the melting point, such that a film of water is conceived to exist between the ice and the underlying bedrock. Two mechanisms are considered. The first is slow viscous deformation and the second is regelation. Regelation occurs because as the ice flows over a bedrock obstacle, the higher upstream pressure causes the ice to melt at the interface, because the melting temperature depends on pressure. The water which is thus formed squirts around the rock and correspondently refreezes on the downstream side. Weertman combines these two processes and derives the Weertman sliding law
 
 $$
 {\tau_b} \approx {\nu^2}R{u^{\frac{2}{{n + 1}}}}
@@ -87,25 +87,25 @@ Where *ddf* <sub><em>c</em></sub> is the corrected *ddf* and *R* <sub><em>exp</e
 
 | Parameter            | Description                                                                               | Value    | Units                            |
 | -------------------- | ----------------------------------------------------------------------------------------- | -------- | -------------------------------- |
-| ρ | Ice density | 916.7 | kg m<sup>-3</sup> |
-| g | Gravitational acceleration | 9.81 | m s<sup>-2</sup> |
-| τ<sub>0</sub> | Equilibrium shear stress | 80000 | N m<sup>-2</sup> |
+| ρ                    | Ice density                                                                               | 916.7    | kg m<sup>-3</sup>                |
+| g                    | Gravitational acceleration                                                                | 9.81     | m s<sup>-2</sup>                 |
+| τ<sub>0</sub>        | Equilibrium shear stress                                                                  | 80000    | N m<sup>-2</sup>                 |
 | ν                    | Bedrock roughness                                                                         | 0.1      | –                                |
-| R | Material roughness coefficient | 1.00E-09 | N m<sup>-2</sup> s<sup>1/3</sup> |
+| R                    | Material roughness coefficient                                                            | 1.00E-09 | N m<sup>-2</sup> s<sup>1/3</sup> |
 | Ts                   | Threshold temperature for precipitation to fall as snow                                   | 0        | °C                               |
-| λ<sub>t</sub> | Temperature lapse rate | −0.0063 | °C m<sup>-1</sup> |
-| ddf | Degree day factor | 6 | mm °C day<sup>-1</sup> |
-| R<sub>exp</sub> | Aspect dependence of ddf | 0.2 | – |
-| R<sub>debris 1</sub> | Multiplicative factor for the ddf for debris covered glaciers | 0.7 | – |
-| R<sub>debris 2</sub> | Multiplicative factor for the ddf for the Lirung glacier (exceptional thick debris cover) | 0.15 | – |
+| λ<sub>t</sub>        | Temperature lapse rate                                                                    | −0.0063  | °C m<sup>-1</sup>                |
+| ddf                  | Degree day factor                                                                         | 6        | mm °C day<sup>-1</sup>           |
+| R<sub>exp</sub>      | Aspect dependence of ddf                                                                  | 0.2      | –                                |
+| R<sub>debris 1</sub> | Multiplicative factor for the ddf for debris covered glaciers                             | 0.7      | –                                |
+| R<sub>debris 2</sub> | Multiplicative factor for the ddf for the Lirung glacier (exceptional thick debris cover) | 0.15     | –                                |
 | α                    | Runoff fraction of total ablation                                                         | 0.33     | –                                |
-| λ<sub>p,v</sub> | Vertical precipitation lapse rate | 0.04 | % m<sup>-1</sup> |
-| λ<sub>p,h</sub> | Horizontal precipitation lapse rate (negative from west to east) | −0.003 | % m<sup>-1</sup> |
-| cET0 | Temperature correction factor reference evapotranspiration | −0.0918 | mm °C<sup>-1</sup> |
-| K<sub>e</sub> | Reduction factor to calculate Eta | 0.8 | – |
+| λ<sub>p,v</sub>      | Vertical precipitation lapse rate                                                         | 0.04     | % m<sup>-1</sup>                 |
+| λ<sub>p,h</sub>      | Horizontal precipitation lapse rate (negative from west to east)                          | −0.003   | % m<sup>-1</sup>                 |
+| cET0                 | Temperature correction factor reference evapotranspiration                                | −0.0918  | mm °C<sup>-1</sup>               |
+| K<sub>e</sub>        | Reduction factor to calculate Eta                                                         | 0.8      | –                                |
 | CN                   | Curve number                                                                              | 94       | –                                |
-| θ<sub>m</sub> | Maximum soil water capacity | 0.01 | m |
-| k | Recession coefficient | 0.93 | d<sup>-1</sup> |
+| θ<sub>m</sub>        | Maximum soil water capacity                                                               | 0.01     | m                                |
+| k                    | Recession coefficient                                                                     | 0.93     | d<sup>-1</sup>                   |
 
 ### 3.2 Hydrological processes
 
@@ -245,6 +245,10 @@ This study shows an extensive analysis of a glacierized catchment in the central
 ## Acknowledgements
 
 This study was financially supported by the Netherlands Organisation for Scientific Research (NWO) through a CASIMIR grant (018 003 002) and by the European Commission (Call FP7-ENV-2007-1 Grant nr. 212921) as part of the CEOP- AEGIS project ([http://www.ceop-aegis.org/](http://www.ceop-aegis.org/)) coordinated by the Université de Strasbourg.
+
+### Open Access
+
+This article is distributed under the terms of the Creative Commons Attribution Noncommercial License which permits any noncommercial use, distribution, and reproduction in any medium, provided the original author(s) and source are credited.
 
 ## References (39 total, showing 39)
 

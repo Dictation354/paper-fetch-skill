@@ -17,6 +17,7 @@ INTRO = "The café experiment compared independent samples under controlled cond
 def test_nature_url_and_doi_share_one_fetch_and_deliver_timed_sections(
     tmp_path, capsys, monkeypatch
 ):
+    calibration = " ".join(["Metrics quantify the calibration drift."] * 40)
     html = f"""
     <html><head>
     <meta name="citation_doi" content="{DOI}">
@@ -26,7 +27,16 @@ def test_nature_url_and_doi_share_one_fetch_and_deliver_timed_sections(
     <section data-title="Main"><h2>Main</h2><p>{(INTRO + " ") * 30}</p></section>
     <section data-title="Results"><h2>Results</h2>
     <p>{"The measurements showed consistent differences among samples. " * 30}</p>
-    </section></div></article></body></html>
+    </section>
+    <section><h2>Permissions</h2>
+    <section><h3>Metrics</h3><div class="c-article-metrics-bar__wrapper">
+    <ul class="c-article-metrics-bar"><li data-test="access-count"><p class="c-article-metrics-bar__count">Toolbar access count</p><p id="metrics-calibration">{calibration}</p></li></ul>
+    <p aria-hidden="true" id="evaluation-metrics">Metrics determine the sample size.</p>
+    <figure><img src="/diagram.png" alt="Diagram"></figure></div></section>
+    <p>Parent continuation after measurements.</p>
+    <section><h3>Metrics</h3><p class="share-metrics">Permissions vary by group.</p></section>
+    </section><section><h2>A nonstandard conclusion</h2><p>Final observation.</p></section>
+    </div></article></body></html>
     """
     message = {"DOI": DOI, "URL": URL, "title": [TITLE], "publisher": "Springer Nature"}
     transport = FixtureHtmlTransport(
@@ -102,6 +112,24 @@ def test_nature_url_and_doi_share_one_fetch_and_deliver_timed_sections(
         assert selected[0] == "## Main"
         assert INTRO in "\n".join(selected)
         assert "## Results" not in selected
+        full = "\n".join(lines)
+        expected = [
+            "## Permissions",
+            "### Metrics",
+            "Metrics determine the sample size.",
+            "](" + URL.rsplit("/articles/", 1)[0] + "/diagram.png)",
+            "Parent continuation after measurements.",
+            "### Metrics",
+            "Permissions vary by group.",
+            "## A nonstandard conclusion",
+            "Final observation.",
+        ]
+        pos = 0
+        for fragment in expected:
+            pos = full.index(fragment, pos) + len(fragment)
+        assert full.count("### Metrics") == 2
+        assert full.count(calibration) == 1
+        assert "Toolbar access count" not in full
         manifest = json.loads(
             Path(receipt["manifest_path"]).read_text(encoding="utf-8")
         )

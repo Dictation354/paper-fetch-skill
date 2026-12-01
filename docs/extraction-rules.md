@@ -9,7 +9,20 @@
 
 规则只描述用户可见的提取与渲染语义。实现 owner 由代码和 provider-local 测试负责，fixture 身份与预期由 `tests/fixtures/golden_criteria/manifest.json` 负责。显式 HTML anchor ID 保持稳定。
 
+<a id="rule-source-fidelity"></a>
+
+### HTML/XML 内容取舍与保真
+
+- 原始 DOM/XML 的区域边界、上下文及对象间引用决定内容归属和角色。正文中的 Metrics、Permissions 或同名标题、含 metrics 的研究变量 ID 都可以是论文内容。关键词仅用于候选定位、非破坏性标注或访问分析；单独的属性子串、词面或长度阈值不能授权删段、删祖先或截断后文。
+- 在已确认的正文内保留未知结构。按具体模板和上下文排除界面组件，例如 Nature 访问量工具条；混合容器仅移除其中的控件。无法确认边界时显式保留不确定性，不能以静默遗漏换取完整判定。
+- 已确认章节按源顺序传递，转换、分类、Markdown 清洗及最终渲染均须尊重来源归属。图、表、公式连同标题、说明、脚注及关联链接共同构成对象；折叠、隐藏、弹窗状态不能证明它属于界面。
+- 修改选区或排除规则须以独立来源核验应保留和排除的实例，检查模型和最终 Markdown。用户选择的参考文献、资产范围及 token 预算属于输出策略，与来源遗漏分开记录。
+- Nature 研究模板与 `link.springer.com` 的 `article#main → .c-article-body` 模板按原始标题 ID 或 DOM 路径生成章节。多语摘要按来源顺序保留语言信息，编号标题、同名子节和子节后的父节续段保留各自位置。参考文献由独立书目通路交付。提取修订号为 22。
+- SpringerLink 以 `.main-content` 为主文。预览页公开的附录、声明、补充材料和书目各有独立归属，主文缺失或为空时依据原始响应执行访问判断与 PDF 回退。独立表页只替换原位表格表示，相邻说明随来源章节交付。[SpringerLink 原始样本与 CLI 回放](../tests/golden/test_springerlink_source_sections.py)
+- [Nature 来源覆盖检查](../tests/golden/test_nature_source_sections.py)枚举三份存档 article 内、主文之外的论文段落，核对分离图注、Extended Data 说明及四个独立表页的脚注，并用新增范围外研究段落验证能检测遗漏。作者单位、通信地址、推荐、许可及文章元信息组件未纳入该段落检查；它不覆盖任意 Nature 模板、所有非段落对象或线上页面。
+
 <a id="rule-pdf-conversion-boundary"></a>
+
 ### PDF 转换边界：禁止格式清洗与质量修复
 
 - 所有 PDF 解析与转换质量问题均不纳入改进、fixture 补齐或验收目标，以现有 `pymupdf4llm` 的转换输出为边界。
@@ -121,7 +134,7 @@
 <a id="rule-filter-publisher-ui-noise"></a>
 ### 出版社站点 UI 噪声不能泄漏进最终 markdown
 
-- 出版社页面里的操作按钮、图窗入口、站点工具栏和明显的站点动作词，不能随着 HTML 提取或后处理一起混进最终 markdown；`Permissions`、`Rights and permissions`、`Open Access` 这类站点许可 / 操作节只能按 heading 或 section 结构过滤，不能扩成普通正文词面 denylist。
+- 出版社页面里的操作按钮、图窗入口、站点工具栏和明显的站点动作词，不能随着 HTML 提取或后处理一起混进最终 markdown；`Permissions`、`Rights and permissions`、`Open Access` 等标题必须结合对应站点许可组件或操作组件的来源上下文才能排除，不能扩成普通正文词面 denylist。
 - 代表性 HTML / XML：
   - [`../tests/fixtures/golden_criteria/10.1029_2004gb002273/original.html`](../tests/fixtures/golden_criteria/10.1029_2004gb002273/original.html)
   - [`../tests/fixtures/golden_criteria/10.1073_pnas.2309123120/original.html`](../tests/fixtures/golden_criteria/10.1073_pnas.2309123120/original.html)
@@ -210,7 +223,7 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
 
 - 正文里已经有 figure、table image 或 formula image 锚点时，最终 markdown 应该尽量把远程图链接或绝对本地路径改写成当前 markdown 文件可用的本地资源链接，而且图和图之间不能误绑；只有真实存在的本地文件才能生成相对路径。未匹配本地资产的 `/cms/...` 根相对链接应使用有效的 publisher `landing_page_url` 补成完整远程 URL；没有有效 HTTP(S) 基址时保留原链接。改写后还要重新规范 Markdown 图片块边界和短 alt 标签，不能让图片和标题、正文句子或公式围栏粘在一起。
 - IEEE Xplore 的 `div.figcaption` 在 provider 内转换为语义 `figcaption`，保留嵌套 JATS `fig` 中的图注；否则正文只剩图号。真实 [`TDEI 原文`](../tests/fixtures/golden_criteria/10.1109_TDEI.2024.3373549/original.html) 的 Fig. 1 图注、图片身份和原位输出由 [`IEEE 回放`](../tests/golden/test_ieee_provider_pdf_golden.py) 验证。
-- Springer/Nature 的 Box 和新闻图片 `img.src` 若为 `//media...`，由 `providers.html_springer_nature` 在原始 DOM 渲染入口按同篇 `source_url` 补足协议；不改变资产清单的本地路径、full/preview 字段或下载状态，不在最终 Markdown 全局替换。补协议后仍沿用既有图片身份匹配与尺寸选择。[三篇真实来源回放](../tests/golden/test_relative_image_sources.py) 核对 `s42003-021-02908-2`、`d41586-022-01795-9`、`d41586-023-01829-w` 的三处源图地址及 provenance。
+- Springer/Nature 的 Box 和新闻图片 `img.src` 若为 `//media...`，由对应模板在 DOM 渲染入口按同篇 `source_url` 补足协议；不改变资产清单的本地路径、full/preview 字段或下载状态，不在最终 Markdown 全局替换。补协议后仍沿用既有图片身份匹配与尺寸选择。[三篇真实来源回放](../tests/golden/test_relative_image_sources.py) 核对 `s42003-021-02908-2`、`d41586-022-01795-9`、`d41586-023-01829-w` 的三处源图地址及 provenance。
 - 公式图片锚点只能按 formula 资产改写；它不能被 inline figure 注入逻辑当作 figure 占位，也不能消耗后续正文 figure 的本地资产。
 - PLOS XML 的最终文件渲染按完整远程地址匹配已下载资产，保留查询参数中的对象身份；未匹配的公式必须保留原远程引用，不能通过共享的 `/article/file` 路径或文件名绑定到另一公式。[整篇部分下载回归](../tests/golden/test_plos_partial_asset_output.py) 覆盖 0/1/2/7 个公式下载完成条件。
 - arXiv 源码图优先按 HTML 图片路径与源码成员唯一对应；只有 HTML 缺少地址或使用生成占位地址时，才允许高相似且唯一的图注匹配。不能按图索引或第一个剩余成员填充缺口；同一成员在原文不同位置合法复用时应全部保留。
@@ -432,7 +445,7 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
   - [`../tests/fixtures/golden_criteria/_scenarios/section_hints_availability/section_hints.json`](../tests/fixtures/golden_criteria/_scenarios/section_hints_availability/section_hints.json)
   - 两个 `_scenarios/` 目录分别锁住“只有 abstract + code availability 时仍应判为 abstract-only 且保留 availability”，以及 dict / object / dataclass hint 形态和 declared order；它们不是 DOI 级真实 replay。
 - 边界说明：
-  - 这条规则不是要求所有 back matter 都必须保留；`Acknowledgements`、`Research Funding`、`Statement of Competing Interests`、`Electronic Supplementary Material` 这类结构标题会归入 back matter / supplementary 语义，不计入正文充分性。`Permissions` 和 `Open Access` 归入 auxiliary / chrome，见 [出版社站点 UI 噪声不能泄漏进最终 markdown](#rule-filter-publisher-ui-noise)。
+  - 这条规则不是要求所有 back matter 都必须保留；`Acknowledgements`、`Research Funding`、`Statement of Competing Interests`、`Electronic Supplementary Material` 这类结构标题会归入 back matter / supplementary 语义，不计入正文充分性。具体站点许可组件中的 `Permissions` 和 `Open Access` 可归入 auxiliary / chrome，见 [出版社站点 UI 噪声不能泄漏进最终 markdown](#rule-filter-publisher-ui-noise)。
   - 它只约束“已经被结构信号识别成 availability 的内容”；如果上游只剩普通标题文本且没有结构信号，仍可能先按一般正文节处理。
   - 结构信号优先于单一 DOI 现象；fixture 只是证明样本，不构成 DOI 或 publisher 特判。
 
@@ -543,7 +556,7 @@ Springer 的 `Ethics compliance` / `Ethics statement` 若在 DOM 中属于 Metho
 <a id="rule-springer-article-root-chrome-pruning"></a>
 ### Springer article root 必须避开站点 chrome
 
-- Springer / Springer Nature HTML 提取必须先选到可信 article root，再剪掉保存文章、期刊 CTA、Aims and scope、Submit manuscript、重复标题块、`About this article` / 权限许可等站点 chrome；正文之外的科学 back matter 只保留 `Acknowledgements`、`Data Availability`、`Author Contributions` 这类论文内容节。
+- Springer / Springer Nature HTML 提取必须先选到可信 article root，再剪掉保存文章、期刊 CTA、Aims and scope、Submit manuscript、重复标题块、`About this article` / 权限许可等站点 chrome；已确认属于论文的致谢、可得性、作者贡献及其他声明按其原始位置和角色保留；标题本身不能决定排除范围。
 - 代表性 HTML / XML：
   - [`../tests/fixtures/golden_criteria/10.1007_s10584-011-0143-4/article.html`](../tests/fixtures/golden_criteria/10.1007_s10584-011-0143-4/article.html)
   - [`../tests/fixtures/golden_criteria/10.1007_s13158-025-00473-x/bilingual.html`](../tests/fixtures/golden_criteria/10.1007_s13158-025-00473-x/bilingual.html)
@@ -551,7 +564,7 @@ Springer 的 `Ethics compliance` / `Ethics statement` 若在 DOM 中属于 Metho
 - 边界说明：
   - 这条规则过滤的是站点框架和操作入口，不是删除论文正文里自然出现的相同词面。
   - Creative Commons 许可剪枝必须命中真实 `creativecommons.org/licenses/...` 链接，并且不能因为子节点有许可链接而删除 `article` / `main` / `body` 这类正文根节点。
-  - `springer_nature` 是显式注册的 shared noise profile；Springer/Nature 调用 shared Markdown cleanup 时不得静默回退到 generic profile。
+  - `springer_nature` 是显式注册的 shared noise profile；未迁移模板调用 shared Markdown cleanup 时使用该 profile。已识别的 Nature 与 SpringerLink 研究模板传递来源章节，跳过这一清洗。
 
 <a id="rule-springer-numbered-heading-spacing"></a>
 ### Springer 编号标题必须规范空格
@@ -1078,7 +1091,7 @@ Taylor & Francis 的相邻 `.NLM_disp-formula-image`／`.NLM_disp-formula` 属�
 - AIP HTML 的 `.fig-modal` 是正文图的弹窗副本，在该 provider 的 DOM 清理阶段移除；保留 `.fig-section` 中完整图注和正文讨论。来源见 `10.1063/5.0188905`；不扩大为全局相似段落去重。
 - arXiv 源码图发现支持 `figure` / `figure*` 与已由原始 TeX 验证的 `extdatafigure` 环境，后者使用 `extdatacaption`；保留原始图路径、caption 和 label。不扩展为通用自定义 LaTeX 环境展开；来源样本为 `2606.00587v2`。
 
-- Springer/Nature 的 `.c-article-section__figure-description` 若含公式图片，在 provider DOM 阶段将该下方图注放到对应 figure 紧后，保留正文顺序并剔除原有下载控件，避免通用 figure 渲染把公式重复提取成下一张正文图。Springer 的未知、未编号图片不得按出现次序配给下一张编号图；其他 provider 的既有策略不变。`nature13376` 的四张原图及四张 extended-data table 图片由同篇真实响应回归，表格图片不作 OCR 或单元格恢复。
+- Springer/Nature 的 `.c-article-section__figure-description` 中的下方图注及公式图片与所属 figure 一起输出，保留其独立段落和对象链接。排除已识别的下载控件；公式图片不得作为下一张正文图重复提取。Springer 的未知、未编号图片不得按出现次序配给下一张编号图；其他 provider 的既有策略不变。`nature13376` 的四张原图及四张 extended-data table 图片由同篇真实响应回归，表格图片不作 OCR 或单元格恢复。
 - Nature 的 expandable box 保留可展开内容；仅含图片的 `.c-article-box__content` 将原始标题作为该图片的粗体说明保留在原位置，避免生成仅有图片而被省略的正文节。真实 `s41467-022-32108-3` 验证两段 Box 原文，`s42003-021-02908-2` 验证图片型 Box 的标题与同篇 PNG。隐藏界面文字的过滤不变。
 
 ### 按证据保留出版社图片候选与 arXiv 结构

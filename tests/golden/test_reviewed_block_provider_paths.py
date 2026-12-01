@@ -9,6 +9,7 @@ from unittest import mock
 from urllib.parse import unquote
 
 import pytest
+from bs4 import BeautifulSoup
 
 from paper_fetch.extraction.html._metadata import parse_html_metadata
 from paper_fetch.providers import (
@@ -194,6 +195,18 @@ def test_original_rejection_page_obeys_fixed_stop_or_fallback_expectation(
         for u in call.args[1 if fixture.provider == "springer" else 0]
     ]
     assert candidates
+    if fixture.doi == "10.1007/s00382-018-4286-0":
+        appendix = next(s for s in article.sections if s.source_selector == "#App1")
+        assert appendix.kind == "back_matter" and "Suppose a variable" in appendix.text
+        markdown = article.to_ai_markdown(max_tokens="full_text", asset_profile="all")
+        assert "Appendix A" in markdown and r"\Delta X" in markdown
+        assert (
+            "Subscribe and save" not in markdown
+            and "Log in via an institution" not in markdown
+        )
+        assert any(e.code == "abstract_only" for e in envelope.trace)
+        pdf_meta = BeautifulSoup(raw, "lxml").select_one("meta[name=citation_pdf_url]")
+        assert pdf_meta["content"] in candidates
     if fixture.provider == "mdpi":
         # MDPI's canonical volume/issue/article path contains no DOI string.
         assert candidates == [fixture.source_url.rstrip("/") + "/pdf"]

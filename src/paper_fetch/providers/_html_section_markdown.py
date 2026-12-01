@@ -211,6 +211,8 @@ def render_container_markdown(
     skip_first_heading: str | None = None,
     section_content_selectors: tuple[str, ...] = ("div.c-article-section__content",),
     preserve_heading_levels: bool = False,
+    retained: bool = False,
+    section_boundary: Callable[[Tag | None, list[str]], None] | None = None,
     render_table_cell: Callable[[Any], str] | None = None,
 ) -> None:
     if node is None:
@@ -250,9 +252,11 @@ def render_container_markdown(
                 flush_inline()
                 lines.extend([child.get_text("\n\n", strip=False), ""])
             continue
-        if child.name in {"header", "footer"}:
+        if not retained and child.name in {"header", "footer"}:
             continue
-        if child.name in HTML_DROP_TAGS or should_drop_html_element(child):
+        if child.name in HTML_DROP_TAGS or (
+            not retained and should_drop_html_element(child)
+        ):
             continue
         if (
             child.name
@@ -289,6 +293,18 @@ def render_container_markdown(
             if text:
                 lines.extend([text, ""])
             continue
+        if retained and child.name == "section":
+            render_container_markdown(
+                child,
+                lines,
+                level=level,
+                retained=True,
+                section_boundary=section_boundary,
+                preserve_heading_levels=True,
+            )
+            if section_boundary:
+                section_boundary(child, lines)
+            continue
         if child.name == "section":
             render_section_markdown(
                 child,
@@ -299,7 +315,7 @@ def render_container_markdown(
                 render_table_cell=render_table_cell,
             )
             continue
-        if _is_div_section_container(child):
+        if not retained and _is_div_section_container(child):
             render_section_markdown(
                 child,
                 lines,
@@ -310,6 +326,9 @@ def render_container_markdown(
             )
             continue
         if child.name and HEADING_TAG_PATTERN.match(child.name):
+            if section_boundary is not None:
+                section_boundary(child, lines)
+                continue
             heading_text = render_heading_text_from_html(child)
             if skip_first_heading and normalize_section_title(
                 heading_text
@@ -328,6 +347,7 @@ def render_container_markdown(
                 quoted,
                 level=level,
                 preserve_heading_levels=preserve_heading_levels,
+                retained=retained,
                 render_table_cell=render_table_cell,
             )
             lines.extend(["> " + line if line else ">" for line in quoted])
@@ -343,6 +363,8 @@ def render_container_markdown(
                 lines,
                 level=level,
                 preserve_heading_levels=preserve_heading_levels,
+                retained=retained,
+                section_boundary=section_boundary,
                 render_table_cell=render_table_cell,
             )
             continue
@@ -366,13 +388,15 @@ def render_container_markdown(
                     level=level,
                     render_table_cell=render_table_cell,
                     preserve_heading_levels=preserve_heading_levels,
+                    retained=retained,
                 )
             )
             continue
-        if _is_figure_container(child):
+        if not retained and _is_figure_container(child):
             render_figure_markdown(child, lines)
             continue
         if child.name == "figure":
+            render_figure_markdown(child, lines)
             continue
         if child.name == "table":
             from ..extraction.html.tables import render_table_markdown
@@ -397,10 +421,13 @@ def render_container_markdown(
 
                 return re.sub(r"<br\s*/?>", preserve, value, flags=re.I)
 
+            table_caption = child.find("caption", recursive=False) if retained else None
             text = render_table_markdown(
                 child,
                 label="",
-                caption="",
+                caption=render_clean_text_from_html(table_caption)
+                if table_caption
+                else "",
                 render_inline_text=cell_text
                 if render_table_cell
                 else render_clean_text_from_html,
@@ -418,6 +445,8 @@ def render_container_markdown(
                 skip_first_heading=skip_first_heading,
                 section_content_selectors=section_content_selectors,
                 preserve_heading_levels=preserve_heading_levels,
+                retained=retained,
+                section_boundary=section_boundary,
                 render_table_cell=render_table_cell,
             )
             continue
@@ -430,6 +459,8 @@ def render_container_markdown(
                 lines,
                 level=level,
                 preserve_heading_levels=preserve_heading_levels,
+                retained=retained,
+                section_boundary=section_boundary,
                 render_table_cell=render_table_cell,
             )
             continue
@@ -445,6 +476,7 @@ def _render_html_list(
     level: int,
     render_table_cell: Callable[[Any], str] | None = None,
     preserve_heading_levels: bool = False,
+    retained: bool = False,
 ) -> list[str]:
     lines = []
     try:
@@ -509,6 +541,7 @@ def _render_html_list(
                 level=level,
                 render_table_cell=render_table_cell,
                 preserve_heading_levels=preserve_heading_levels,
+                retained=retained,
             )
         while blocks and not blocks[-1]:
             blocks.pop()

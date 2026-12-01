@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from typing import Any
 
 from bs4 import BeautifulSoup
@@ -464,6 +465,7 @@ def article_from_markdown(
     metadata: Mapping[str, Any],
     doi: str | None,
     markdown_text: str,
+    body_sections: Sequence[Section] | None = None,
     abstract_sections: Sequence[ExtractedAbstractBlock | Mapping[str, Any] | Section]
     | None = None,
     section_hints: Sequence[SectionHint | Mapping[str, Any]] | None = None,
@@ -496,6 +498,41 @@ def article_from_markdown(
         sections = [Section(heading="", level=2, kind="body", text=normalized)]
         for asset in normalized_assets:
             asset.render_state = "inline"
+    elif body_sections is not None:
+        sections = list(body_sections)
+        for index, block in enumerate(abstract_sections or ()):
+            if isinstance(block, Mapping) and block.get("source_selector"):
+                sections.insert(
+                    int(block.get("order", index)),
+                    Section(
+                        heading=block["heading"],
+                        level=block["level"],
+                        kind="abstract",
+                        text=block["text"],
+                        source_selector=block["source_selector"],
+                    ),
+                )
+            else:
+                sections[index:index] = _abstract_sections_from_blocks([block])
+        sections = [
+            replace(
+                section,
+                heading=rewrite_markdown_asset_links(
+                    section.heading, normalized_assets, mark_inline=True
+                ),
+                text=rewrite_markdown_asset_links(
+                    section.text, normalized_assets, mark_inline=True
+                ),
+            )
+            for section in sections
+        ]
+        article_metadata.abstract = (
+            first_abstract_text(
+                abstract_text=article_metadata.abstract, sections=sections
+            )
+            or None
+        )
+        normalized = "\n\n".join(section.text for section in sections)
     else:
         normalized = normalize_inline_citation_markdown(
             strip_leading_markdown_title_heading(

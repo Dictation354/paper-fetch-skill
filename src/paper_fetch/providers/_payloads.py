@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
+from ..models.schema import Section
 from ..tracing import TraceEvent
 from .base import ProviderContent, ProviderFailure, RawFulltextPayload
 
@@ -27,6 +28,7 @@ def build_provider_payload(  # noqa: PLR0913 - explicit typed payload boundary
     content_type: str,
     body: bytes,
     markdown_text: str | None = None,
+    body_sections: list[Section] | None = None,
     merged_metadata: Mapping[str, Any] | None = None,
     diagnostics: Mapping[str, Any] | None = None,
     reason: str | None = None,
@@ -47,6 +49,7 @@ def build_provider_payload(  # noqa: PLR0913 - explicit typed payload boundary
         body=body,
         route_name=route_name,
         markdown_text=markdown_text,
+        body_sections=body_sections,
         merged_metadata=dict(merged_metadata)
         if isinstance(merged_metadata, Mapping)
         else None,

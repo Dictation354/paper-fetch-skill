@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html._runtime import clean_markdown
 from ..extraction.html.figure_links import inject_inline_figure_links
@@ -26,7 +26,12 @@ from ._springer_dom import (
 from ._springer_dom import (
     _remove_springer_ai_alt_disclaimers as _remove_springer_ai_alt_disclaimers,
 )
-from .html_springer_nature import extract_springer_nature_markdown
+from ._springer_sections import extract_research_sections
+from .html_springer_nature import (
+    extract_springer_nature_markdown,
+    is_springerlink_url,
+    research_article_roots,
+)
 
 
 def extract_article_markdown(cleaned_html: str, source_url: str) -> str:
@@ -88,6 +93,29 @@ def _inject_remote_figure_links(
     )
 
 
+def _extract_references(reference_soup: Tag, source_url: str) -> list[dict]:
+    for anchor in reference_soup.select("a[href]"):
+        href = str(anchor["href"])
+        if href.startswith(("/", "./", "../")):
+            anchor["href"] = urljoin(source_url, href)
+    extracted_references = extract_numbered_references_from_soup(reference_soup)
+    if not extracted_references:
+        # Springer Classic uses an unnumbered author-date bibliography. Preserve
+        # that list without inventing numeric callouts for its author-year cites.
+        for node in reference_soup.select(".c-article-references__item"):
+            raw = _reference_text(node)
+            if raw:
+                extracted_references.append(
+                    {
+                        "label": None,
+                        "raw": raw,
+                        "doi": _reference_doi(node),
+                        "year": _reference_year(node, raw),
+                    }
+                )
+    return extracted_references
+
+
 def extract_html_payload(
     html_text: str,
     source_url: str,
@@ -109,48 +137,49 @@ def extract_html_payload(
                 and target.path == parsed_url.path
             ):
                 source_url = target.geturl()
-    extraction_sidecars = extract_html_extraction_sidecars(
-        html_text, source_url, title=title
-    )
-    markdown_text = _clean_springer_preview_markdown(
-        extract_article_markdown(extraction_sidecars["cleaned_html"], source_url)
-    )
-    body_html = extraction_sidecars.get("body_html")
-    body_markdown = (
-        _clean_springer_preview_markdown(
-            extract_article_markdown(body_html, source_url)
+    soup = BeautifulSoup(html_text, choose_parser())
+    roots = research_article_roots(soup, source_url)
+    if roots:
+        article, main = roots
+        if is_springerlink_url(source_url):
+            reference_regions = article.select(
+                ".c-article-body section > .c-article-section > .c-article-section__content > [data-container-section=references]"
+            )
+        else:
+            reference_regions = [article]
+        extracted_references = [
+            ref
+            for region in reference_regions
+            for ref in _extract_references(region, source_url)
+        ]
+        payload = extract_research_sections(soup, source_url, article, main)
+    else:
+        extracted_references = _extract_references(soup, source_url)
+        extraction_sidecars = extract_html_extraction_sidecars(
+            html_text, source_url, title=title
         )
-        if body_html is not None
-        else None
-    )
+        markdown_text = _clean_springer_preview_markdown(
+            extract_article_markdown(extraction_sidecars["cleaned_html"], source_url)
+        )
+        body_html = extraction_sidecars.get("body_html")
+        body_markdown = (
+            _clean_springer_preview_markdown(
+                extract_article_markdown(body_html, source_url)
+            )
+            if body_html is not None
+            else None
+        )
+        payload = {
+            "markdown_text": markdown_text,
+            "body_html": body_html,
+            "body_markdown": body_markdown,
+            "abstract_sections": list(extraction_sidecars["abstract_sections"]),
+            "section_hints": list(extraction_sidecars["section_hints"]),
+            "cleaned_html": extraction_sidecars["cleaned_html"],
+        }
     extracted_authors = extract_authors(html_text)
-    reference_soup = BeautifulSoup(html_text, choose_parser())
-    for anchor in reference_soup.select("a[href]"):
-        href = str(anchor["href"])
-        if href.startswith(("/", "./", "../")):
-            anchor["href"] = urljoin(source_url, href)
-    extracted_references = extract_numbered_references_from_soup(reference_soup)
-    if not extracted_references:
-        # Springer Classic uses an unnumbered author-date bibliography. Preserve
-        # that list without inventing numeric callouts for its author-year cites.
-        for node in reference_soup.select(".c-article-references__item"):
-            raw = _reference_text(node)
-            if raw:
-                extracted_references.append(
-                    {
-                        "label": None,
-                        "raw": raw,
-                        "doi": _reference_doi(node),
-                        "year": _reference_year(node, raw),
-                    }
-                )
     return {
-        "markdown_text": markdown_text,
-        "body_html": body_html,
-        "body_markdown": body_markdown,
-        "abstract_sections": list(extraction_sidecars["abstract_sections"]),
-        "section_hints": list(extraction_sidecars["section_hints"]),
-        "cleaned_html": extraction_sidecars["cleaned_html"],
+        **payload,
         "extracted_authors": extracted_authors,
         "references": extracted_references,
     }

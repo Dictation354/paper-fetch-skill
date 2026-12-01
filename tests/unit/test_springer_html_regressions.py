@@ -89,7 +89,7 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
                         </div>
                       </div>
                     </div>
-                    <p aria-hidden="true">Hidden interface text.</p>
+                    <div class="c-article-metrics-bar__wrapper"><ul class="c-article-metrics-bar" aria-hidden="true"><li data-test="access-count"><p class="c-article-metrics-bar__count">Hidden interface text.</p></li></ul></div>
                   </section>
                 </div>
               </div>
@@ -855,4 +855,125 @@ def test_springer_box_image_keeps_its_own_url_before_numbered_figures():
         markdown.index("Box 1 Terms")
         < markdown.index("box.png")
         < markdown.index("Fig1.png")
+    )
+
+
+def test_recognized_empty_main_does_not_reparse_page_markdown():
+    from paper_fetch.models import article_from_markdown
+
+    url = "https://www.nature.com/articles/example"
+    abstract = """<section aria-labelledby="Abs1" data-title="Abstract">
+      <div class="c-article-section__content"><h2 id="Abs1">Abstract</h2>
+      <p>The abstract contains Metrics.</p></div></section>"""
+    page = f"<article><div class='c-article-body'>{abstract}</div></article><main>Unrelated article</main>"
+    result = _springer_markdown.extract_html_payload(page, url)
+    assert result["body_sections"] == []
+    article = article_from_markdown(
+        source="springer_html",
+        metadata={},
+        doi=None,
+        abstract_sections=result["abstract_sections"],
+        body_sections=result["body_sections"],
+        markdown_text="## Results\n\nUnrelated article",
+    )
+    assert [(s.heading, s.text) for s in article.sections] == [
+        ("Abstract", "The abstract contains Metrics.")
+    ]
+    assert "Unrelated article" not in article.to_ai_markdown(max_tokens="full_text")
+    declarations = "<section data-title='Funding'><h2>Funding</h2><p>Funding statement.</p></section>"
+    with_funding = _springer_markdown.extract_html_payload(
+        page.replace(abstract, abstract + declarations), url
+    )
+    partial = article_from_markdown(
+        source="springer_html",
+        metadata={},
+        doi=None,
+        markdown_text="",
+        body_sections=with_funding["body_sections"],
+        abstract_sections=with_funding["abstract_sections"],
+    )
+    assert partial.quality.content_kind == "abstract_only"
+    assert "Funding statement." in partial.to_ai_markdown(max_tokens="full_text")
+
+    assert (
+        _springer_markdown.extract_html_payload(
+            "<article><p>A magazine</p></article>", url
+        ).get("body_sections")
+        is None
+    )
+
+
+def test_nature_image_only_section_with_download_survives_serialization():
+    from paper_fetch.models import article_from_markdown
+    from paper_fetch.models.codec import article_from_payload
+
+    url = "https://www.nature.com/articles/example"
+    html = """<article><div class="c-article-body"><div class="main-content">
+    <section><h2 id="owner">Permissions</h2><section><h3>Diagram</h3>
+    <img src="/observed.png"></section><p>After the diagram.</p></section>
+    </div></div></article>"""
+    payload = _springer_markdown.extract_html_payload(html, url)
+    article = article_from_markdown(
+        source="springer_html",
+        metadata={},
+        doi=None,
+        markdown_text="",
+        body_sections=payload["body_sections"],
+        assets=[
+            {
+                "kind": "figure",
+                "heading": "Diagram",
+                "url": "https://www.nature.com/observed.png",
+                "path": "assets/observed.png",
+            }
+        ],
+    )
+    recovered = article_from_payload(article.to_dict())
+    assert (
+        recovered.sections[0].source_selector
+        == recovered.sections[-1].source_selector
+        == "#owner"
+    )
+    assert recovered.assets[0].render_state == "inline"
+    markdown = recovered.to_ai_markdown(max_tokens="full_text", asset_profile="body")
+    assert markdown.count("](assets/observed.png)") == 1
+    assert (
+        markdown.index("## Permissions")
+        < markdown.index("### Diagram")
+        < markdown.index("](assets/observed.png)")
+        < markdown.index("After the diagram.")
+    )
+
+
+def test_structured_abstract_keeps_its_position_after_standfirst():
+    from paper_fetch.models import article_from_markdown
+
+    page = """<article><div class="c-article-body">
+    <div class="c-article-section__content--standfirst"><p>Lead observation.</p></div>
+    <section aria-labelledby="Abs1" data-title="Abstract"><h2 id="Abs1">Abstract</h2>
+    <p>Abstract observation.</p></section>
+    <div class="main-content"><h3>Secondary endpoints</h3><p>Body observation.</p></div>
+    </div></article>"""
+    payload = _springer_markdown.extract_html_payload(
+        page, "https://www.nature.com/articles/example"
+    )
+    article = article_from_markdown(
+        source="springer_html",
+        doi=None,
+        metadata={},
+        markdown_text=payload["markdown_text"],
+        body_sections=payload["body_sections"],
+        abstract_sections=payload["abstract_sections"],
+    )
+    assert [s.text for s in article.sections] == [
+        "Lead observation.",
+        "Abstract observation.",
+        "Body observation.",
+    ]
+    rendered = article.to_ai_markdown(max_tokens="full_text")
+    assert rendered.count("Abstract observation.") == 1
+    assert (
+        rendered.index("Lead observation.")
+        < rendered.index("## Abstract")
+        < rendered.index("### Secondary endpoints")
     )

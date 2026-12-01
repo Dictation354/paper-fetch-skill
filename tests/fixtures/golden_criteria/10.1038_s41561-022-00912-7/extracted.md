@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14530
+token_estimate: 14627
 ---
 
 # Drought self-propagation in drylands due to land-atmosphere feedbacks
@@ -31,7 +31,9 @@ Soil drought events are selected using monthly root-zone soil moisture anomalies
 
 **Figure 1.** **Impact of upwind soil drought on downwind column water vapour.**
 
-**a**, An overview of the 40 largest soil droughts in recent history, with six selected events shown in colour. Pixels of the same colour are part of the same spatiotemporally coherent drought, but the timing of drought onset and offset varies per pixel. The ranking of each drought in terms of total extent (space and time) is provided by numbers of matching colours. **b**,**c**, Drought propagation in space for six selected events (**b**), with polygons of matching colour in the time series (**c**) indicating the cumulative area under soil drought after each of these ‘propagation steps’, as well as the actual area subject to soil drought at the time of propagation (black line). **d**, The actual water vapour (*Q*) in the areas that are newly affected by soil drought (where the drought propagates to; solid black line); ensemble-mean ‘non-drought’ water vapour, calculated for climatological soil stress in upwind drought-stricken areas using existing potential evaporation and circulation (dashed black line; [Methods](https://www.nature.com/articles/s41561-022-00912-7#Sec5)). The difference (red shading) thus indicates the downwind reduction in water vapour due solely to upwind soil drought for the given atmospheric conditions and circulation. [Source data](https://www.nature.com/articles/s41561-022-00912-7#MOESM2)
+**a**, An overview of the 40 largest soil droughts in recent history, with six selected events shown in colour. Pixels of the same colour are part of the same spatiotemporally coherent drought, but the timing of drought onset and offset varies per pixel. The ranking of each drought in terms of total extent (space and time) is provided by numbers of matching colours. **b**,**c**, Drought propagation in space for six selected events (**b**), with polygons of matching colour in the time series (**c**) indicating the cumulative area under soil drought after each of these ‘propagation steps’, as well as the actual area subject to soil drought at the time of propagation (black line). **d**, The actual water vapour (*Q*) in the areas that are newly affected by soil drought (where the drought propagates to; solid black line); ensemble-mean ‘non-drought’ water vapour, calculated for climatological soil stress in upwind drought-stricken areas using existing potential evaporation and circulation (dashed black line; [Methods](https://www.nature.com/articles/s41561-022-00912-7#Sec5)). The difference (red shading) thus indicates the downwind reduction in water vapour due solely to upwind soil drought for the given atmospheric conditions and circulation.
+
+[Source data](https://www.nature.com/articles/s41561-022-00912-7#MOESM2)
 
 Next, we discern the impact of upwind anomalous soil moisture stress on downwind water vapour. This impact is isolated from the influence of circulation and potential evaporation using a Reynolds decomposition ([Methods](https://www.nature.com/articles/s41561-022-00912-7#Sec5)), enabling an estimate of downwind water vapour if there had been no upwind drought (dashed lines in Fig. [1d](https://www.nature.com/articles/s41561-022-00912-7#Fig1)). Note that this estimate of downwind water vapour does not consider changes in circulation patterns that may emerge due to the upwind soil stress<sup>[14](https://www.nature.com/articles/s41561-022-00912-7#ref-CR14),[29](https://www.nature.com/articles/s41561-022-00912-7#ref-CR29)</sup>. In the case of both Russian droughts, our estimate of non-drought downwind water vapour is nearly identical to the actual amount (Fig. [1d](https://www.nature.com/articles/s41561-022-00912-7#Fig1)). By contrast, upwind soil moisture stress causes a severe reduction in downwind water vapour for both the southern African and Australian events (red areas in Fig. [1d](https://www.nature.com/articles/s41561-022-00912-7#Fig1)). Thus, at least two of the aforementioned criteria for drought self-propagation are met there: dry winds originating in already drought-stricken areas blow towards land regions the drought has not reached yet. Our analysis indicates that certain areas are more prone than others to be influenced by upwind drought; except for the regions affected by the Amazonian and eastern Russian events, the climatological water-vapour sources encompass primarily large land areas (Extended Data Fig. [2](https://www.nature.com/articles/s41561-022-00912-7#Fig6)). What paves the way for water-vapour deficits caused by upwind drought, however, is a strong reliance on proximate terrestrial evaporative sources, as is the case particularly for the southern African drought footprint. Another crucial factor is whether upwind drought limits the atmospheric moistening in the first place; for example, evaporation is not severely water limited in eastern Russia, even when soils are dry relative to their own climatological expectation. By contrast, during the drought events in southern Africa and Australia, soil moisture was low enough to diminish evaporation rates by at least one-third with respect to the climatological mean (Extended Data Fig. [3](https://www.nature.com/articles/s41561-022-00912-7#Fig7)).
 
@@ -43,7 +45,9 @@ To quantify the impact of the upwind soil drought on downwind precipitation redu
 
 **Figure 2.** **Upwind soil drought propagation to downwind precipitation deficits.**
 
-**a**, For the same six events as in Fig. [1b–d](https://www.nature.com/articles/s41561-022-00912-7#Fig1), the climatological and actual precipitation are shown (dotted and solid black lines, respectively). The extra water vapour for non-drought conditions in Fig. [1d](https://www.nature.com/articles/s41561-022-00912-7#Fig1) is converted to precipitation on the basis of the actual precipitation efficiency (dashed black line; [Main](https://www.nature.com/articles/s41561-022-00912-7#Sec1) and [Methods](https://www.nature.com/articles/s41561-022-00912-7#Sec5)), shown as the ensemble mean. The difference between non-drought and actual precipitation is an estimate of the drought self-propagation effect (red shading). **b**, Since Δ<em>P</em> depends not only on the amount of extra water evaporating at climatological soil moisture stress, but also on the conversion of water vapour to precipitation, the values corresponding to the actual precipitation efficiency employed for Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2), the climatological mean, maximum and minimum precipitation efficiency are shown (solid and dashed blue lines, upper and lower bounds of grey shading, respectively), again averaged over the entire ensemble of simulations. [Source data](https://www.nature.com/articles/s41561-022-00912-7#MOESM3)
+**a**, For the same six events as in Fig. [1b–d](https://www.nature.com/articles/s41561-022-00912-7#Fig1), the climatological and actual precipitation are shown (dotted and solid black lines, respectively). The extra water vapour for non-drought conditions in Fig. [1d](https://www.nature.com/articles/s41561-022-00912-7#Fig1) is converted to precipitation on the basis of the actual precipitation efficiency (dashed black line; [Main](https://www.nature.com/articles/s41561-022-00912-7#Sec1) and [Methods](https://www.nature.com/articles/s41561-022-00912-7#Sec5)), shown as the ensemble mean. The difference between non-drought and actual precipitation is an estimate of the drought self-propagation effect (red shading). **b**, Since Δ<em>P</em> depends not only on the amount of extra water evaporating at climatological soil moisture stress, but also on the conversion of water vapour to precipitation, the values corresponding to the actual precipitation efficiency employed for Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2), the climatological mean, maximum and minimum precipitation efficiency are shown (solid and dashed blue lines, upper and lower bounds of grey shading, respectively), again averaged over the entire ensemble of simulations.
+
+[Source data](https://www.nature.com/articles/s41561-022-00912-7#MOESM3)
 
 Due to this low precipitation efficiency for the 1997–1998 Amazonian event and despite upwind soil drought reducing downwind water vapour (Fig. [1d](https://www.nature.com/articles/s41561-022-00912-7#Fig1)), this anomaly in water vapour did not propagate in terms of precipitation (Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2)). According to our estimate, drought self-propagation decreased precipitation by less than 1% during this Amazonian drought. For the 1991–1992 drought in eastern Russia, the effects on precipitation (Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2)) are minor (<1%), as already suggested by the largely unchanged water-vapour content (Fig. [1d](https://www.nature.com/articles/s41561-022-00912-7#Fig1)), whereas the North American and western Russian events (Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2)) are slightly more affected, with about 3% and 2%, respectively. Soil drought is known to modulate convection through enhanced sensible heating, and hence precipitation efficiency, but the uncertainty of modelling experiments is still large<sup>[15](https://www.nature.com/articles/s41561-022-00912-7#ref-CR15),[30](https://www.nature.com/articles/s41561-022-00912-7#ref-CR30),[31](https://www.nature.com/articles/s41561-022-00912-7#ref-CR31)</sup>, and more research is needed, especially beyond the local scale<sup>[32](https://www.nature.com/articles/s41561-022-00912-7#ref-CR32)</sup>. We thus highlight that the atmosphere was not efficient at generating precipitation during all events (Fig. [2b](https://www.nature.com/articles/s41561-022-00912-7#Fig2)) and note the potential contribution from soil drought to the reduction in precipitation efficiency, but we consider only the effect of soil drought via reductions in moisture supply in our definition of self-propagation. Regardless, as evidenced by the events in southern Africa and Australia (Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2)), pronounced alterations to the water-vapour content further downwind, enabled by upwind drought, may severely affect the amount of precipitation; we estimate that 9% and 18% less precipitation occurred solely due to drought self-propagation, respectively.
 
@@ -55,7 +59,9 @@ To provide a more complete global picture, the 40 largest soil drought events in
 
 **Figure 3.** **Drought self-propagation in drylands.**
 
-The map illustrates the monthly maximum (or ‘peak’) drought self-propagation, expressed as the ratio between Δ<em>P</em> and the precipitation expectation without upwind drought. If several events overlap in space, their average is visualized. Only the ensemble mean is shown. The graph illustrates the mean drought self-propagation per event (including all propagation steps) as a function of the climatological aridity index (the ratio of annual mean precipitation to potential evaporation). Marker colours indicate the (monthly) peak self-propagation. Vertical grey lines represent the uncertainty range, given by the respective ensemble minima and maxima. The transition to drylands at *P*/*E*<sub>p</sub> = 0.65 (ref. <sup>[36](https://www.nature.com/articles/s41561-022-00912-7#ref-CR36)</sup>) is marked by a vertical black line and a change in background colour (from blue to brown). The six events highlighted in Figs. [1](https://www.nature.com/articles/s41561-022-00912-7#Fig1) and [2](https://www.nature.com/articles/s41561-022-00912-7#Fig2) are labelled and marked with purple dots. [Source data](https://www.nature.com/articles/s41561-022-00912-7#MOESM4)
+The map illustrates the monthly maximum (or ‘peak’) drought self-propagation, expressed as the ratio between Δ<em>P</em> and the precipitation expectation without upwind drought. If several events overlap in space, their average is visualized. Only the ensemble mean is shown. The graph illustrates the mean drought self-propagation per event (including all propagation steps) as a function of the climatological aridity index (the ratio of annual mean precipitation to potential evaporation). Marker colours indicate the (monthly) peak self-propagation. Vertical grey lines represent the uncertainty range, given by the respective ensemble minima and maxima. The transition to drylands at *P*/*E*<sub>p</sub> = 0.65 (ref. <sup>[36](https://www.nature.com/articles/s41561-022-00912-7#ref-CR36)</sup>) is marked by a vertical black line and a change in background colour (from blue to brown). The six events highlighted in Figs. [1](https://www.nature.com/articles/s41561-022-00912-7#Fig1) and [2](https://www.nature.com/articles/s41561-022-00912-7#Fig2) are labelled and marked with purple dots.
+
+[Source data](https://www.nature.com/articles/s41561-022-00912-7#MOESM4)
 
 Revisiting the three necessary conditions for drought self-propagation—water-limited evaporation, circulation to other land regions and conversion of water vapour into precipitation (conceptualized as precipitation efficiency here)—we point out that the characteristics of the morphed droughts also influence our results. In particular, strong self-propagation was sustained throughout drought evolution only for events that reach a large spatial extent in a short time, frequently associated with the concept of ‘flash droughts’, rather than those with a multiannual sequence of slow expansion and decay. Therefore, to reduce the sensitivity of our results with respect to event duration, the map in Fig. [3](https://www.nature.com/articles/s41561-022-00912-7#Fig3) displays the monthly peak drought self-propagation for each event ([Methods](https://www.nature.com/articles/s41561-022-00912-7#Sec5)). While the peak self-propagation remains low in the tropics and the high northern latitudes, precipitation reductions of 15% and more are identified in several regions, such as the Gran Chaco and Pampas in South America, the Sahel, southern Africa and Australia. Although our analysis shows that moisture recycling<sup>[35](https://www.nature.com/articles/s41561-022-00912-7#ref-CR35)</sup> affects these results—with a higher climatological precipitation recycling ratio of a drought’s footprint generally being associated with stronger self-propagation (Extended Data Fig. [4](https://www.nature.com/articles/s41561-022-00912-7#Fig8))—it also indicates that water scarcity is a key factor that determines the tendency of droughts to self-propagate. To further condense our findings, the graph in Fig. [3](https://www.nature.com/articles/s41561-022-00912-7#Fig3) depicts the peak (colours) and the event-mean (*y* axis) drought self-propagation for all 40 droughts, expressed as a function of aridity index (*x* axis). The latter serves as a proxy for water limitation and is calculated as annual mean precipitation (*P*) divided by potential evaporation (*E*<sub>p</sub>). In terms of peak self-propagation, events in drylands (aridity index of less than 0.65<sup>[36](https://www.nature.com/articles/s41561-022-00912-7#ref-CR36)</sup>) are associated with an average precipitation reduction of nearly 16%, whereas the remaining events have a corresponding decline of less than 5% on average. Several droughts in drylands reach peak reductions beyond 20%, and even up to 32%, while events taking place elsewhere usually culminate at clearly less than 10%. Therefore, droughts occurring in more arid climates tend to display more intense drought self-propagation. In fact, none of the droughts in regions not classified as dryland exceeds a mean self-propagation of 5%, and the six strongest events with respect to both peak and mean drought self-propagation all occurred in drylands.
 
@@ -187,7 +193,7 @@ The code used for analysis is publicly available through Zenodo at [https://doi.
 
 The authors acknowledge support from the European Research Council (ERC) under grant agreement no. 715254 (DRY–2–DRY). We also thank R. Nieto, L. Gimeno and A. Drumond for providing FLEXPART simulations and related support. The computational resources and services used for this study were provided by the VSC (Flemish Supercomputer Center), funded by the Research Foundation—Flanders (FWO) and the Flemish Government, Department of Economy, Science and Innovation (EWI).
 
-## Contributions
+### Contributions
 
 D.G.M. conceived the study. D.L.S. and J.K. designed the experiments. D.L.S. conducted the analysis. D.L.S., D.G.M., J.K. and P.D. wrote the paper. All authors contributed to the interpretation and discussion of the results and the editing of the manuscript.
 
@@ -197,27 +203,37 @@ D.G.M. conceived the study. D.L.S. and J.K. designed the experiments. D.L.S. con
 
 The authors declare no competing interests.
 
-## Extended Data
+## Peer review
 
-**[Extended Data Fig. 1 All drought events used for analysis.](https://www.nature.com/articles/s41561-022-00912-7/figures/5)**
+### Peer review information
+
+*Nature Geoscience* thanks Niko Wanders, Jeffrey Basara and the other, anonymous, reviewer(s) for their contribution to the peer review of this work. Primary Handling Editor: Tom Richardson, in collaboration with the *Nature Geoscience* team.
+
+## Additional information
+
+**Publisher’s note** Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+## Extended data
+
+### [Extended Data Fig. 1 All drought events used for analysis.](https://www.nature.com/articles/s41561-022-00912-7/figures/5)
 
 ![Extended Data Figure 1](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig5_ESM.jpg)
 
 Analogous to Fig. [1a](https://www.nature.com/articles/s41561-022-00912-7#Fig1), yet using colors for all 40 events; for aesthetic reasons, **a** shows the 20 largest droughts, gauged by both their spatial extent and duration. **b** visualizes the remaining events, ranked 21–40.
 
-**[Extended Data Fig. 2 Main climatological source regions of water vapor for the six highlighted droughts.](https://www.nature.com/articles/s41561-022-00912-7/figures/6)**
+### [Extended Data Fig. 2 Main climatological source regions of water vapor for the six highlighted droughts.](https://www.nature.com/articles/s41561-022-00912-7/figures/6)
 
 ![Extended Data Figure 2](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig6_ESM.jpg)
 
 Source regions of tropospheric water vapor (light blue) over the respective drought areas (pink contours), covering 70% of the total water vapor; for the period 1980–2016. The extent of the respective main source region can be compared across events to gauge the dependence on proximate or more remote evaporation.
 
-**[Extended Data Fig. 3 Soil stress *S* during the six highlighted droughts.](https://www.nature.com/articles/s41561-022-00912-7/figures/7)**
+### [Extended Data Fig. 3 Soil stress *S* during the six highlighted droughts.](https://www.nature.com/articles/s41561-022-00912-7/figures/7)
 
 ![Extended Data Figure 3](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig7_ESM.jpg)
 
 *S*, given by the ratio of *E* over *E*<sub><em>p</em></sub>, is expressed as anomalies with respect to the climatological mean. This is calculated per pixel and using only months for which drought conditions were present according to the morphed droughts — in other words, the climatology is obtained analogously to the drought values, for the same months (or seasons), but based on 1980–2016. Brighter colors imply more soil stress (lower *S*) and thus more severely water-limited evaporation.
 
-**[Extended Data Fig. 4 Peak drought self-propagation as a function of the climatological precipitation recycling ratio.](https://www.nature.com/articles/s41561-022-00912-7/figures/8)**
+### [Extended Data Fig. 4 Peak drought self-propagation as a function of the climatological precipitation recycling ratio.](https://www.nature.com/articles/s41561-022-00912-7/figures/8)
 
 ![Extended Data Figure 4](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig8_ESM.jpg)
 
@@ -229,11 +245,19 @@ Similar to Fig. [3](https://www.nature.com/articles/s41561-022-00912-7#Fig3), bu
 
 Supplementary Table 1 and Figs. 1–3.
 
-## Supplementary Materials
+## Source data
 
-- [Source Data Fig. 1 (download ZIP )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_MOESM2_ESM.zip)
-- [Source Data Fig. 2 (download ZIP )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_MOESM3_ESM.zip)
-- [Source Data Fig. 3 (download CSV )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_MOESM4_ESM.csv)
+### [Source Data Fig. 1 (download ZIP )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_MOESM2_ESM.zip)
+
+Water-vapour data for each highlighted event.
+
+### [Source Data Fig. 2 (download ZIP )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_MOESM3_ESM.zip)
+
+Precipitation data for each highlighted event.
+
+### [Source Data Fig. 3 (download CSV )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_MOESM4_ESM.csv)
+
+Drought self-propagation estimates for all events.
 
 ## References (95 total, showing 95)
 

@@ -64,8 +64,13 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         )
         abstract_sections = list(extraction_payload["abstract_sections"])
         diagnostics = assess_html_fulltext_availability(
-            extraction_payload["markdown_text"],
-            merged_metadata,
+            extraction_payload["body_markdown"]
+            if extraction_payload.get("body_markdown") is not None
+            else extraction_payload["markdown_text"],
+            {**merged_metadata, "abstract": abstract_sections[0]["text"]}
+            if abstract_sections
+            else merged_metadata,
+            structure_html_text=extraction_payload.get("body_html"),
             provider="springer",
             html_text=html_text,
             title=str(merged_metadata.get("title") or ""),
@@ -81,6 +86,7 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
                     content_type="text/html",
                     body=html_text.encode("utf-8"),
                     markdown_text=extraction_payload["markdown_text"],
+                    body_sections=extraction_payload.get("body_sections"),
                     extracted_assets=extracted_assets,
                     merged_metadata=merged_metadata,
                     diagnostics={
@@ -495,6 +501,7 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
                     content_type="text/html",
                     body=html_text.encode("utf-8"),
                     markdown_text=extraction_payload["markdown_text"],
+                    body_sections=extraction_payload.get("body_sections"),
                     extracted_assets=extracted_assets,
                     merged_metadata=merged_metadata,
                     diagnostics={
@@ -595,6 +602,7 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
                     content_type="text/html",
                     body=html_text.encode("utf-8"),
                     markdown_text=extraction_payload["markdown_text"],
+                    body_sections=extraction_payload.get("body_sections"),
                     extracted_assets=extracted_assets,
                     merged_metadata=merged_metadata,
                     diagnostics={

@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11316
+token_estimate: 11409
 ---
 
 # Springtime arctic ozone depletion forces northern hemisphere climate anomalies
@@ -171,7 +171,7 @@ All codes and scripts used for the analysis in this study are available from the
 
 We are grateful for the assistance from U. Beyerle in data management and thank S. Muthers for support in the chemistry–climate modelling with SOCOL-MPIOM. Support from the Swiss National Science Foundation through Ambizione Grant PZ00P2\_180043 for M.F. and G.C and projects PP00P2\_170523 and PP00P2\_198896 to D.D. is gratefully acknowledged.
 
-## Contributions
+### Contributions
 
 G.C. conceived the modelling experiments. G.C., M.F., A.S. and J.A. conducted the modelling experiments. M.F. and G.C. processed the data. M.F., G.C., T.P., D.D. and S.F. analysed and interpreted the results. M.F. wrote the paper with input from all authors.
 
@@ -181,39 +181,49 @@ G.C. conceived the modelling experiments. G.C., M.F., A.S. and J.A. conducted th
 
 The authors declare no competing interests.
 
-## Extended Data
+## Peer review
 
-**[Extended Data Fig. 1 Surface climate following springtime Arctic ozone depletion in SOCOL-MPIOM.](https://www.nature.com/articles/s41561-022-00974-7/figures/6)**
+### Peer review information
+
+*Nature Geoscience* thanks Robyn Schofield and the other, anonymous, reviewer(s) for their contribution to the peer review of this work. Primary Handling Editor: James Super, in collaboration with the *Nature Geoscience* team.
+
+## Additional information
+
+**Publisher’s note** Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+## Extended data
+
+### [Extended Data Fig. 1 Surface climate following springtime Arctic ozone depletion in SOCOL-MPIOM.](https://www.nature.com/articles/s41561-022-00974-7/figures/6)
 
 ![Extended Data Figure 1](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41561-022-00974-7/MediaObjects/41561_2022_974_Fig6_ESM.jpg)
 
 Composites of sea level pressure (a, d, g), surface temperature (b, e, h) and precipitation (c, f, i) in SOCOL-MPIOM INT-3D (top row), CLIM-3D (middle row) and CLIM-2D (bottom row) after ozone minima in the 25% of winters with most extreme ozone loss (average over the 30 days after the ozone minimum date). Stippling shows significance on a 4.6% level following a bootstrapping test. Further discussion on this Figure is found in the supplementary information (section S[1)](https://www.nature.com/articles/s41561-022-00974-7#MOESM1).
 
-**[Extended Data Fig. 2 The Arctic Oscillation (AO) index following winters with extreme ozone.](https://www.nature.com/articles/s41561-022-00974-7/figures/7)**
+### [Extended Data Fig. 2 The Arctic Oscillation (AO) index following winters with extreme ozone.](https://www.nature.com/articles/s41561-022-00974-7/figures/7)
 
 ![Extended Data Figure 2](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41561-022-00974-7/MediaObjects/41561_2022_974_Fig7_ESM.jpg)
 
 The box plot shows the distribution of the mean AO index (20 - 90° N) at 1000 hPa in the 30 days following the ozone minimum for WACCM and SOCOL-MPIOM (INT-3D (red), CLIM-3D (blue) and CLIM-2D (grey)) and MERRA2 (left box). Triangles and numbers indicate the mean AO index in the 30 days after the ozone minima averaged over the 25% most extreme winters. The upper and lower edges of the boxes show the upper and lower quartile, the whiskers represent the maximum and minimum values of the respective distribution. Grey lines show averages over model simulations. Further discussion on this Figure is found in the supplementary information (sections S[1](https://www.nature.com/articles/s41561-022-00974-7#MOESM1), S[2)](https://www.nature.com/articles/s41561-022-00974-7#MOESM1).
 
-**[Extended Data Fig. 3 Influence of ozone depletion on stratosphere-troposphere coupling in SOCOL-MPIOM.](https://www.nature.com/articles/s41561-022-00974-7/figures/8)**
+### [Extended Data Fig. 3 Influence of ozone depletion on stratosphere-troposphere coupling in SOCOL-MPIOM.](https://www.nature.com/articles/s41561-022-00974-7/figures/8)
 
 ![Extended Data Figure 3](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41561-022-00974-7/MediaObjects/41561_2022_974_Fig8_ESM.jpg)
 
 Composites of Northern Annular Mode (NAM) indices (20 - 90° N) around the ozone minima in SOCOL-MPIOM INT-3D (a), CLIM-3D (b) and CLIM-2D (c). Day zero indicates the ozone minimum date. Stippling shows significance on a 4.6% level following a bootstrapping test. Further discussion on this Figure is found in the supplementary information (section S[1)](https://www.nature.com/articles/s41561-022-00974-7#MOESM1).
 
-**[Extended Data Fig. 4 Impact of ozone feedbacks on shortwave and dynamical heating in WACCM and SOCOL-MPIOM.](https://www.nature.com/articles/s41561-022-00974-7/figures/9)**
+### [Extended Data Fig. 4 Impact of ozone feedbacks on shortwave and dynamical heating in WACCM and SOCOL-MPIOM.](https://www.nature.com/articles/s41561-022-00974-7/figures/9)
 
 ![Extended Data Figure 4](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41561-022-00974-7/MediaObjects/41561_2022_974_Fig9_ESM.jpg)
 
 Differences of polar cap (60-90° N) temperature (a-d), ozone (e-h), shortwave heating (i-l) and dynamical heating (m-p) anomalies between INT-3D and CLIM-3D as well as between INT-3D and CLIM-2D around the ozone minima in WACCM (first and second column) and SOCOL-MPIOM (third and fourth column). Day zero indicates the ozone minimum date. Contour lines in the temperature plot show temperature anomalies around the ozone minima in CLIM with a contour interval of 1.5 K. Stippling shows significance on a 4.6% level following a bootstrapping test. Further discussion on this Figure is found in the supplementary information (section S[1)](https://www.nature.com/articles/s41561-022-00974-7#MOESM1).
 
-**[Extended Data Fig. 5 Influence of ozone feedbacks on surface climate in WACCM.](https://www.nature.com/articles/s41561-022-00974-7/figures/10)**
+### [Extended Data Fig. 5 Influence of ozone feedbacks on surface climate in WACCM.](https://www.nature.com/articles/s41561-022-00974-7/figures/10)
 
 ![Extended Data Figure 5](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41561-022-00974-7/MediaObjects/41561_2022_974_Fig10_ESM.jpg)
 
 Difference in mean SLP (a, d), surface temperature (b, e) and precipitation (c, f) anomalies in INT-3D minus CLIM-3D (upper row) and INT-3D minus CLIM-2D (bottom row) for the 25% of years with the lowest springtime ozone concentrations in WACCM (average over the 30 days after the ozone minimum date). Stippling shows significance on a 4.6% level following a bootstrapping test. Further discussion on this Figure is found in the supplementary information (section S[2)](https://www.nature.com/articles/s41561-022-00974-7#MOESM1).
 
-**[Extended Data Fig. 6 Influence of ozone feedbacks on surface climate in SOCOL.](https://www.nature.com/articles/s41561-022-00974-7/figures/11)**
+### [Extended Data Fig. 6 Influence of ozone feedbacks on surface climate in SOCOL.](https://www.nature.com/articles/s41561-022-00974-7/figures/11)
 
 ![Extended Data Figure 6](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41561-022-00974-7/MediaObjects/41561_2022_974_Fig11_ESM.jpg)
 
@@ -224,6 +234,8 @@ Difference in mean SLP (a, d), surface temperature (b, e) and precipitation (c, 
 ### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00974-7/MediaObjects/41561_2022_974_MOESM1_ESM.pdf)
 
 Supplementary Figs. 1–10, Tables 1 and 2 and discussion.
+
+## Extended data
 
 ## References (66 total, showing 66)
 

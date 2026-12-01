@@ -155,7 +155,7 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 核心约束：
 
 - `resolve/query.py` 不 import `providers.*`；HTML parsing / markdown extraction 不通过 provider 模块向上泄漏。
-- HTML-to-Markdown 的通用编排入口是 `paper_fetch.extraction.html.renderer`；provider-specific 模块只能传入已选定的 HTML fragment、noise profile、renderer/postprocess hook 和 sidecar 策略。
+- 通用 HTML-to-Markdown 由 `paper_fetch.extraction.html.renderer` 编排，接收 HTML fragment、noise profile、renderer/postprocess hook 和 sidecar 策略。已识别的 Nature 与 SpringerLink 研究模板由 `providers._springer_sections` 在来源 DOM 中确定范围和角色，复用 `providers._html_section_markdown` 的块遍历生成 `Section`。`ProviderContent.body_sections` 将结果交给 builder。空序列表示已检查且无非摘要章节，`None` 表示使用 Markdown 推断章节。SpringerLink 预览的附录和声明可随摘要交付，全文充分性只评估选定的主文。
 - provider-neutral 的 access signals、section semantics、language filtering 固定在 `extraction.html.signals` / `semantics` / `language`；landing fetch helper 是 provider-neutral。
 - table 展开、formula 默认 token/selector、inline TeX 渲染、citation cleanup / numeric payload 等通用能力位于各自 canonical owner；publisher-specific class/selector/pattern 必须通过 `ProviderHtmlRules` 与调用方 `noise_profile` 注入，不进入通用默认规则。
 - availability verdict 位于 quality 层，reason code 的 canonical owner 是 `paper_fetch.reason_codes`；生产代码和调用方统一依赖该模块。`models.schema.ContentKind` 保持显式 Literal 作为 public wire contract。

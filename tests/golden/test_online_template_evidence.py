@@ -137,7 +137,11 @@ def test_original_old_nature_table_pages_recover_all_four_real_images(tmp_path):
     full = canonical.to_ai_markdown(asset_profile="all", max_tokens="full_text")
     assert "PAPER_FETCH_TABLE_PLACEHOLDER" not in full
     assert "## Figures" not in full
-    assert full.count("## Extended Data") == 1
+    source = BeautifulSoup(body, "lxml")
+    extended_title = "## " + source.select_one(
+        "section[data-title^='Extended data' i] h2"
+    ).get_text(strip=True)
+    assert full.splitlines().count(extended_title) == 1
     for number in range(1, 5):
         assert full.count(f"table{number}-image-response.bin)") == 1
         assert full.count(f"**Extended Data Table {number}.") == 1
@@ -159,7 +163,7 @@ def test_original_old_nature_table_pages_recover_all_four_real_images(tmp_path):
         image_positions.append(full.index(f"]({target})"))
     assert image_positions == sorted(image_positions)
     hidden = canonical.to_ai_markdown(asset_profile="body")
-    assert "## Extended Data" not in hidden
+    assert extended_title not in hidden
     assert "table1-image-response.bin" not in hidden
     assert "_Fig5_ESM.jpg" not in hidden
 

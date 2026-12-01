@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14469
+token_estimate: 14538
 ---
 
 # Widespread spring phenology effects on drought recovery of Northern Hemisphere ecosystems
@@ -39,7 +39,9 @@ We first quantified and compared the spatial pattern in the two trajectories of 
 
 **Figure 2.** **Spatial patterns in drought recovery in mid- and high-latitudinal Northern Hemisphere.**
 
-**a**–**c**, The spatial pattern of mean drought recovery (months) averaging both *R*<sub>SGS</sub> and *R*<sub>MGS</sub> (**a**), drought recovery under *R*<sub>SGS</sub> (**b**) and drought recovery under *R*<sub>MGS</sub> (**c**). **d**,**e**, Drought recovery in different combinations of drought timing with different vegetation types and all vegetated area under *R*<sub>SGS</sub> (**d**) and *R*<sub>MGS</sub> (**e**) scenarios. **f**, Percentage (%) of extreme drought events that vegetation growth fails to fully recover within a single growing season for different combinations of drought timing and vegetation types. The drought recovery from late-growing season drought under *R*<sub>SGS</sub> was not considered to prevent the inaccuracy possibly caused by insufficient training dataset samples (**d**). Error bars in **d** and **e** indicate the 95% CIs of the mean drought recovery. Different capital letters in **d** and **e** indicate statistical significance (*P* < 0.05) in drought recovery among vegetation types with the same drought timing, while different lower-case letters indicate the same vegetation type but different drought timing by two-sided Student’s *t*-test. We grouped extreme drought events into early-growing season drought (early-GS), mid-growing season drought (mid-GS) and late-growing season drought (late-GS). [Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM2)
+**a**–**c**, The spatial pattern of mean drought recovery (months) averaging both *R*<sub>SGS</sub> and *R*<sub>MGS</sub> (**a**), drought recovery under *R*<sub>SGS</sub> (**b**) and drought recovery under *R*<sub>MGS</sub> (**c**). **d**,**e**, Drought recovery in different combinations of drought timing with different vegetation types and all vegetated area under *R*<sub>SGS</sub> (**d**) and *R*<sub>MGS</sub> (**e**) scenarios. **f**, Percentage (%) of extreme drought events that vegetation growth fails to fully recover within a single growing season for different combinations of drought timing and vegetation types. The drought recovery from late-growing season drought under *R*<sub>SGS</sub> was not considered to prevent the inaccuracy possibly caused by insufficient training dataset samples (**d**). Error bars in **d** and **e** indicate the 95% CIs of the mean drought recovery. Different capital letters in **d** and **e** indicate statistical significance (*P* < 0.05) in drought recovery among vegetation types with the same drought timing, while different lower-case letters indicate the same vegetation type but different drought timing by two-sided Student’s *t*-test. We grouped extreme drought events into early-growing season drought (early-GS), mid-growing season drought (mid-GS) and late-growing season drought (late-GS).
+
+[Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM2)
 
 Overall, drought recovery following early-growing season droughts was on average longer than that following mid- and late-growing season droughts. Under *R*<sub>SGS</sub>, drought recovery following early-growing season droughts was 0.4 months longer than that of mid-growing season droughts (*P* < 0.05) (Fig. [2d](https://www.nature.com/articles/s41558-022-01584-2#Fig2)). Under *R*<sub>MGS</sub>, drought recovery following early-growing season droughts was 0.6 and 1.8 months longer than that of mid- and late-growing season droughts, respectively (*P* < 0.05) (Fig. [2e](https://www.nature.com/articles/s41558-022-01584-2#Fig2)). Across vegetation types, drought recovery was the longest in deciduous forests compared to evergreen forests, grasses and shrubs in early-, mid- and late-growing season droughts under both *R*<sub>SGS</sub> and *R*<sub>MGS</sub> (Fig. [2d,e](https://www.nature.com/articles/s41558-022-01584-2#Fig2)).
 
@@ -53,7 +55,9 @@ The analyses identified significant but differentiated phenological effects on d
 
 **Figure 3.** **Response function for the drought recovery within a single growing season.**
 
-**a**–**f**, Response function along each independent variable (*x* axis), including total precipitation during postdrought period (Precip<sub>post</sub>) (**a**), mean vapour pressure deficit during postdrought period (VPD<sub>post</sub>) (**b**), mean NDVI in the 6 months preceding the extreme drought events (NDVI<sub>pre</sub>) (**c**), mean annual temperature (MAT, °C) (**d**), the start of growing season of drought year (SOS<sub>drought\_year</sub>, d) (**e**) and mean VPD during the drought response lag period (VPD<sub>lag</sub>) (**f**). The *y* axis in **a**–**f** shows the drought recovery (months). Shaded areas of different colours in **a**–**f** are the 95% CIs for different vegetation types. The bootstrap method was used to compute the average over all the predictions of drought recovery and the 95% CI. **g**, Normalized variable importance (unitless) for the drought recovery of different vegetation types. Four kinds of vegetation types were considered and compared, including evergreen forests, deciduous forests, shrubs and grasses ([Methods](https://www.nature.com/articles/s41558-022-01584-2#Sec5)). Precip<sub>pre</sub>, total precipitation in the 6 months preceding the extreme drought events; VPD<sub>pre</sub>, mean VPD in the 6 months preceding the extreme drought events; Precip<sub>lag</sub>, total precipitation during the drought response lag period; MAP, mean annual precipitation; Precip<sub>CV</sub>, coefficient of variation of mean annual precipitation; and Temp<sub>CV</sub>, coefficient of variation of mean annual temperature. Numbers in the legend indicate the sampling sizes. The *z*-scores were calculated for Precip<sub>post</sub>, VPD<sub>post</sub>, NDVI<sub>pre</sub>, VPD<sub>lag</sub>, Precip<sub>pre</sub>, VPD<sub>pre</sub> and Precip<sub>lag</sub> before the RF analysis. [Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM3)
+**a**–**f**, Response function along each independent variable (*x* axis), including total precipitation during postdrought period (Precip<sub>post</sub>) (**a**), mean vapour pressure deficit during postdrought period (VPD<sub>post</sub>) (**b**), mean NDVI in the 6 months preceding the extreme drought events (NDVI<sub>pre</sub>) (**c**), mean annual temperature (MAT, °C) (**d**), the start of growing season of drought year (SOS<sub>drought\_year</sub>, d) (**e**) and mean VPD during the drought response lag period (VPD<sub>lag</sub>) (**f**). The *y* axis in **a**–**f** shows the drought recovery (months). Shaded areas of different colours in **a**–**f** are the 95% CIs for different vegetation types. The bootstrap method was used to compute the average over all the predictions of drought recovery and the 95% CI. **g**, Normalized variable importance (unitless) for the drought recovery of different vegetation types. Four kinds of vegetation types were considered and compared, including evergreen forests, deciduous forests, shrubs and grasses ([Methods](https://www.nature.com/articles/s41558-022-01584-2#Sec5)). Precip<sub>pre</sub>, total precipitation in the 6 months preceding the extreme drought events; VPD<sub>pre</sub>, mean VPD in the 6 months preceding the extreme drought events; Precip<sub>lag</sub>, total precipitation during the drought response lag period; MAP, mean annual precipitation; Precip<sub>CV</sub>, coefficient of variation of mean annual precipitation; and Temp<sub>CV</sub>, coefficient of variation of mean annual temperature. Numbers in the legend indicate the sampling sizes. The *z*-scores were calculated for Precip<sub>post</sub>, VPD<sub>post</sub>, NDVI<sub>pre</sub>, VPD<sub>lag</sub>, Precip<sub>pre</sub>, VPD<sub>pre</sub> and Precip<sub>lag</sub> before the RF analysis.
+
+[Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM3)
 
 We next tested the second hypothesis that a delayed spring phenology in the subsequent year will postpone drought recovery. For *R*<sub>MGS</sub>, in support of the second hypothesis, delayed spring phenology in the subsequent year consistently delayed drought recovery, while earlier spring phenology shortened drought recovery, with importance of spring phenology ranging from 46% to 58% across vegetation types (Fig. [4a,i](https://www.nature.com/articles/s41558-022-01584-2#Fig4)). Climate conditions during the dormancy period also played important roles for *R*<sub>MGS</sub> but were less important than spring phenology (Fig. [4e,f,i](https://www.nature.com/articles/s41558-022-01584-2#Fig4)). A negative temperature anomaly during the dormancy period tended to delay drought recovery for all vegetation types (Fig. [4f](https://www.nature.com/articles/s41558-022-01584-2#Fig4)). Interestingly, both negative and positive anomalies in SWE led to longer drought recovery, with this effect more prominent in deciduous forests and shrubs (with importance of 20% and 19%, respectively) (Fig. [4i](https://www.nature.com/articles/s41558-022-01584-2#Fig4)). We further found that a longer dormant season was associated with shorter drought recovery (Fig. [4d](https://www.nature.com/articles/s41558-022-01584-2#Fig4)). Negative anomalies in precipitation (with importance of 52% and 34%, respectively) and positive anomalies in VPD (with importance of 39% and 23%, respectively) during the postdrought period delayed drought recovery under both *R*<sub>SGS</sub> and *R*<sub>MGS</sub> (Figs. [3a,b](https://www.nature.com/articles/s41558-022-01584-2#Fig3) and [4b,c](https://www.nature.com/articles/s41558-022-01584-2#Fig4)). Higher mean annual temperature led to longer drought recovery for both *R*<sub>SGS</sub> and *R*<sub>MGS</sub>, irrespective of vegetation types (Figs. [3d](https://www.nature.com/articles/s41558-022-01584-2#Fig3) and [4h](https://www.nature.com/articles/s41558-022-01584-2#Fig4)). However, total precipitation in the 6 months preceding extreme drought events and the multiyear mean water balance and precipitation only exerted marginal effects on drought recovery (Figs. [3g](https://www.nature.com/articles/s41558-022-01584-2#Fig3) and [4i](https://www.nature.com/articles/s41558-022-01584-2#Fig4)). We did not find important effects of either a drought response lag (the time lag between onset of extreme drought and the maximum vegetation growth reduction) or precipitation and VPD during this lag period, on drought recovery for either *R*<sub>SGS</sub> or *R*<sub>MGS</sub>. The interannual variability of mean annual temperature and mean annual precipitation also showed no significant effects on drought recovery for either *R*<sub>SGS</sub> or *R*<sub>MGS</sub> (Figs. [3g](https://www.nature.com/articles/s41558-022-01584-2#Fig3) and [4i](https://www.nature.com/articles/s41558-022-01584-2#Fig4)).
 
@@ -61,7 +65,9 @@ We next tested the second hypothesis that a delayed spring phenology in the subs
 
 **Figure 4.** **Response function for the drought recovery extended to subsequent year.**
 
-**a**–**h**, Response function along each independent variable (*x* axis), including the start of growing season of the subsequent year (SOS<sub>subsequent\_year</sub>, d) (**a**), total precipitation during postdrought period (Precip<sub>post</sub>) (**b**), mean vapour pressure deficit during postdrought period (VPD<sub>post</sub>) (**c**), dormant length (d) (**d**), SWE during dormant period (SWE<sub>dorm</sub>) (**e**), mean temperature during dormant period (Temp<sub>dorm</sub>) (**f**), mean NDVI in 6 months preceding the extreme drought events (NDVI<sub>pre</sub>) (**g**) and mean annual temperature in period 1982–2015 (MAT, °C) (**h**). Shaded areas of different colours in **a**–**h** are the 95% CIs for different vegetation types. The bootstrap method was used to compute the average over all the predictions of drought recovery and the 95% CI. The *y* axis in **a**–**h** shows the drought recovery (months). **i**, Normalized variable importance (unitless) for the drought recovery of different vegetation types. Four kinds of vegetation types were considered and compared, including evergreen forests, deciduous forests, shrubs and grasses ([Methods](https://www.nature.com/articles/s41558-022-01584-2#Sec5)). Precip<sub>pre</sub>, total precipitation in 6 months preceding the extreme drought events; SOS<sub>drought\_year</sub>, the start of growing season of drought year; MAP, mean annual precipitation; Precip<sub>CV</sub>, coefficient of variation of mean annual precipitation; Temp<sub>CV</sub>, coefficient of variation of mean annual temperature; VPD<sub>pre</sub>, mean VPD in 6 months preceding the extreme drought events; Precip<sub>lag</sub>, total precipitation during the drought response lag period; and VPD<sub>lag</sub>, mean VPD during the drought response lag period. Numbers in the legend indicate the sampling size. *z*-scores were calculated for Precip<sub>post</sub>, VPD<sub>post</sub>, SWE<sub>dorm</sub>, Temp<sub>dorm</sub>, NDVI<sub>pre</sub>, Precip<sub>pre</sub>, VPD<sub>pre</sub>, Precip<sub>lag</sub> and VPD<sub>lag</sub> before the RF analysis. [Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM4)
+**a**–**h**, Response function along each independent variable (*x* axis), including the start of growing season of the subsequent year (SOS<sub>subsequent\_year</sub>, d) (**a**), total precipitation during postdrought period (Precip<sub>post</sub>) (**b**), mean vapour pressure deficit during postdrought period (VPD<sub>post</sub>) (**c**), dormant length (d) (**d**), SWE during dormant period (SWE<sub>dorm</sub>) (**e**), mean temperature during dormant period (Temp<sub>dorm</sub>) (**f**), mean NDVI in 6 months preceding the extreme drought events (NDVI<sub>pre</sub>) (**g**) and mean annual temperature in period 1982–2015 (MAT, °C) (**h**). Shaded areas of different colours in **a**–**h** are the 95% CIs for different vegetation types. The bootstrap method was used to compute the average over all the predictions of drought recovery and the 95% CI. The *y* axis in **a**–**h** shows the drought recovery (months). **i**, Normalized variable importance (unitless) for the drought recovery of different vegetation types. Four kinds of vegetation types were considered and compared, including evergreen forests, deciduous forests, shrubs and grasses ([Methods](https://www.nature.com/articles/s41558-022-01584-2#Sec5)). Precip<sub>pre</sub>, total precipitation in 6 months preceding the extreme drought events; SOS<sub>drought\_year</sub>, the start of growing season of drought year; MAP, mean annual precipitation; Precip<sub>CV</sub>, coefficient of variation of mean annual precipitation; Temp<sub>CV</sub>, coefficient of variation of mean annual temperature; VPD<sub>pre</sub>, mean VPD in 6 months preceding the extreme drought events; Precip<sub>lag</sub>, total precipitation during the drought response lag period; and VPD<sub>lag</sub>, mean VPD during the drought response lag period. Numbers in the legend indicate the sampling size. *z*-scores were calculated for Precip<sub>post</sub>, VPD<sub>post</sub>, SWE<sub>dorm</sub>, Temp<sub>dorm</sub>, NDVI<sub>pre</sub>, Precip<sub>pre</sub>, VPD<sub>pre</sub>, Precip<sub>lag</sub> and VPD<sub>lag</sub> before the RF analysis.
+
+[Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM4)
 
 Finally, we found that the NDVI<sub>pre</sub> (mean NDVI anomaly in the 6 months within growing season preceding extreme drought) exerted important effects on drought recovery, with more prominent effects in *R*<sub>SGS</sub> (with importance of 25–31% across vegetation types). For instance, negative anomalies in NDVI<sub>pre</sub> tended to delay drought recovery under both *R*<sub>SGS</sub> and *R*<sub>MGS</sub> (Figs. [3c,g](https://www.nature.com/articles/s41558-022-01584-2#Fig3) and [4g,i](https://www.nature.com/articles/s41558-022-01584-2#Fig4)). Soil type (sand fraction) or drought sensitivity did not exert significant effects on drought recovery (Figs. [3g](https://www.nature.com/articles/s41558-022-01584-2#Fig3) and [4i](https://www.nature.com/articles/s41558-022-01584-2#Fig4)). To test whether these findings were spatially dependent, we additionally investigated the relationships between drought recovery and different bioclimatic factors across diverse combinations of vegetation types and Köppen–Geiger climate zones for both *R*<sub>SGS</sub> and *R*<sub>MGS</sub>. Consistent patterns in the relationships between drought recovery and different bioclimatic factors further confirmed that our findings were robust and not dependent on climate zones (Extended Data Figs. [5](https://www.nature.com/articles/s41558-022-01584-2#Fig9) and [6](https://www.nature.com/articles/s41558-022-01584-2#Fig10)).
 
@@ -129,7 +135,7 @@ All codes<sup>[69](https://www.nature.com/articles/s41558-022-01584-2#ref-CR69)<
 
 X.W. was financially supported by the National Natural Science Foundation of China (grant nos. 41922001 and 42171050), the Second Tibetan Plateau Scientific Expedition and Research Program (grant no. 2019QZKK0306) and the National Key Research and Development Program of China (grant no. 2022YFF0801800). S.A.K. was supported by the US Department of Energy Environmental System Science program grant no. DE-SC0022052. A.G. is supported by the Ramon y Cajal Program of the Spanish MICINN under grant RyC2020- 030647-I, and by CSIC under grant PIE-20223AT003. W.K.S. and W.Z. were supported by the NASA Carbon Cycle and Ecosystems Program under grant 80NSSC21K1709.
 
-## Contributions
+### Contributions
 
 X.W. conceived the idea with important inputs from C.R.S., P.G., W.K.S. and J.S.K. Y.L., W.Z. and X.W. performed the data analyses. X.W., W.Z., C.R.S., P.G., W.K.S., P.C. and J.S.K. drafted the manuscript. X.W., C.R.S., P.G., W.K.S., J.S.K., Y.L., W.Z., P.C., A.G., S.A.K., A.C., S.P., H.L. and D.C. contributed to the revision of the manuscript.
 
@@ -139,9 +145,19 @@ X.W. conceived the idea with important inputs from C.R.S., P.G., W.K.S. and J.S.
 
 The authors declare no competing interests.
 
-## Extended Data
+## Peer review
 
-**[Extended Data Fig. 1 Spatial pattern in the Pearson’s correlation coefficient between mean growing season NDVI (1982–2015), CSIF (2001–2015) and VOD (2003–2015) and mean growing season SPEI at a variety of timescales.](https://www.nature.com/articles/s41558-022-01584-2/figures/5)**
+### Peer review information
+
+*Nature Climate Change* thanks Hong He and the other, anonymous, reviewer(s) for their contribution to the peer review of this work.
+
+## Additional information
+
+**Publisher’s note** Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+## Extended data
+
+### [Extended Data Fig. 1 Spatial pattern in the Pearson’s correlation coefficient between mean growing season NDVI (1982–2015), CSIF (2001–2015) and VOD (2003–2015) and mean growing season SPEI at a variety of timescales.](https://www.nature.com/articles/s41558-022-01584-2/figures/5)
 
 ![Extended Data Figure 1](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_Fig5_ESM.jpg)
 
@@ -149,7 +165,7 @@ The growing season is determined specifically by a threshold-based method applie
 
 [Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM5)
 
-**[Extended Data Fig. 2 Drought recovery as a function of aridity index over the mid- and high-latitudinal Northern Hemisphere.](https://www.nature.com/articles/s41558-022-01584-2/figures/6)**
+### [Extended Data Fig. 2 Drought recovery as a function of aridity index over the mid- and high-latitudinal Northern Hemisphere.](https://www.nature.com/articles/s41558-022-01584-2/figures/6)
 
 ![Extended Data Figure 2](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_Fig6_ESM.jpg)
 
@@ -157,7 +173,7 @@ Aridity index (AI) is calculated as the ratio of annual total precipitation to a
 
 [Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM6)
 
-**[Extended Data Fig. 3 Spatial pattern in drought recovery derived from different vegetation growth proxies.](https://www.nature.com/articles/s41558-022-01584-2/figures/7)**
+### [Extended Data Fig. 3 Spatial pattern in drought recovery derived from different vegetation growth proxies.](https://www.nature.com/articles/s41558-022-01584-2/figures/7)
 
 ![Extended Data Figure 3](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_Fig7_ESM.jpg)
 
@@ -165,7 +181,7 @@ Extreme drought events are defined by the Standardized Precipitation Evapotransp
 
 [Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM7)
 
-**[Extended Data Fig. 4 Contributions of different factors to the drought recovery.](https://www.nature.com/articles/s41558-022-01584-2/figures/8)**
+### [Extended Data Fig. 4 Contributions of different factors to the drought recovery.](https://www.nature.com/articles/s41558-022-01584-2/figures/8)
 
 ![Extended Data Figure 4](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_Fig8_ESM.jpg)
 
@@ -173,7 +189,7 @@ Contribution of different factors was estimated by random forest models dependen
 
 [Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM8)
 
-**[Extended Data Fig. 5 Relationship between drought recovery within a single growing season and different bioclimatic factors across different combinations of climate zones and vegetation types.](https://www.nature.com/articles/s41558-022-01584-2/figures/9)**
+### [Extended Data Fig. 5 Relationship between drought recovery within a single growing season and different bioclimatic factors across different combinations of climate zones and vegetation types.](https://www.nature.com/articles/s41558-022-01584-2/figures/9)
 
 ![Extended Data Figure 5](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_Fig9_ESM.jpg)
 
@@ -181,7 +197,7 @@ Four different kinds of vegetation types were considered, including evergreen fo
 
 [Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM9)
 
-**[Extended Data Fig. 6 Relationship between drought recovery within the subsequent growing season and different bioclimatic factors across different combinations of climate zones and vegetation types.](https://www.nature.com/articles/s41558-022-01584-2/figures/10)**
+### [Extended Data Fig. 6 Relationship between drought recovery within the subsequent growing season and different bioclimatic factors across different combinations of climate zones and vegetation types.](https://www.nature.com/articles/s41558-022-01584-2/figures/10)
 
 ![Extended Data Figure 6](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_Fig10_ESM.jpg)
 
@@ -189,7 +205,7 @@ Four different kinds of vegetation types were considered, including evergreen fo
 
 [Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM10)
 
-**[Extended Data Fig. 7 Spatial pattern in the Pearson’s correlation coefficient between seasonal mean NDVI and the SPEI at the 3-month timescale (SPEI3) in different seasons.](https://www.nature.com/articles/s41558-022-01584-2/figures/11)**
+### [Extended Data Fig. 7 Spatial pattern in the Pearson’s correlation coefficient between seasonal mean NDVI and the SPEI at the 3-month timescale (SPEI3) in different seasons.](https://www.nature.com/articles/s41558-022-01584-2/figures/11)
 
 ![Extended Data Figure 7](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_Fig11_ESM.jpg)
 
@@ -197,7 +213,7 @@ The correlation coefficients between the seasonal mean NDVI and the SPEI3 were c
 
 [Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM11)
 
-**[Extended Data Fig. 8 Structural equation model for the direct and indirect effects of climate variations in preceding periods on the subsequent drought recovery.](https://www.nature.com/articles/s41558-022-01584-2/figures/12)**
+### [Extended Data Fig. 8 Structural equation model for the direct and indirect effects of climate variations in preceding periods on the subsequent drought recovery.](https://www.nature.com/articles/s41558-022-01584-2/figures/12)
 
 ![Extended Data Figure 8](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_Fig12_ESM.jpg)
 
@@ -205,7 +221,7 @@ The direct effects of climate anomalies during drought year (including mean temp
 
 [Source data](https://www.nature.com/articles/s41558-022-01584-2#MOESM12)
 
-**[Extended Data Fig. 9 Distribution of drought sensitivity and the response lag in the hydrothermal space for different vegetation types.](https://www.nature.com/articles/s41558-022-01584-2/figures/13)**
+### [Extended Data Fig. 9 Distribution of drought sensitivity and the response lag in the hydrothermal space for different vegetation types.](https://www.nature.com/articles/s41558-022-01584-2/figures/13)
 
 ![Extended Data Figure 9](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_Fig13_ESM.jpg)
 
@@ -219,20 +235,55 @@ The hydrothermal space is characterized by the mean annual temperature (MAT, °C
 
 Supplementary Text, Figs. 1–5 and Table 1.
 
-## Supplementary Materials
+## Source data
 
-- [Source Data Fig. 2 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM2_ESM.xlsx)
-- [Source Data Fig. 3 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM3_ESM.xlsx)
-- [Source Data Fig. 4 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM4_ESM.xlsx)
-- [Source Data Extended Data Fig. 1 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM5_ESM.xlsx)
-- [Source Data Extended Data Fig. 2 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM6_ESM.xlsx)
-- [Source Data Extended Data Fig. 3 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM7_ESM.xlsx)
-- [Source Data Extended Data Fig. 4 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM8_ESM.xlsx)
-- [Source Data Extended Data Fig. 5 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM9_ESM.xlsx)
-- [Source Data Extended Data Fig. 6 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM10_ESM.xlsx)
-- [Source Data Extended Data Fig. 7 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM11_ESM.xlsx)
-- [Source Data Extended Data Fig. 8 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM12_ESM.xlsx)
-- [Source Data Extended Data Fig. 9 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM13_ESM.xlsx)
+### [Source Data Fig. 2 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM2_ESM.xlsx)
+
+Data for drought recovery time for different cases; drought recovery data for different combinations of drought timing and PFTs.
+
+### [Source Data Fig. 3 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM3_ESM.xlsx)
+
+Factors importance, and partial dependent plot values in *R*<sub>SGS</sub>.
+
+### [Source Data Fig. 4 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM4_ESM.xlsx)
+
+Factors importance, and partial dependent plot values in *R*<sub>MGS</sub>.
+
+### [Source Data Extended Data Fig. 1 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM5_ESM.xlsx)
+
+Correlation between NDVI, CSIF and VOD and SPEI at different timescales.
+
+### [Source Data Extended Data Fig. 2 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM6_ESM.xlsx)
+
+Aridity index and drought recovery along aridity index gradient.
+
+### [Source Data Extended Data Fig. 3 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM7_ESM.xlsx)
+
+Drought recovery derived from NDVI, CSIF and VOD.
+
+### [Source Data Extended Data Fig. 4 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM8_ESM.xlsx)
+
+Factors correlation to drought recovery.
+
+### [Source Data Extended Data Fig. 5 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM9_ESM.xlsx)
+
+Relationships between drought recovery and different factors in different climate zone and PFTs under *R*<sub>SGS</sub>.
+
+### [Source Data Extended Data Fig. 6 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM10_ESM.xlsx)
+
+Relationships between drought recovery and different factors in different climate zone and PFTs under *R*<sub>MGS</sub>.
+
+### [Source Data Extended Data Fig. 7 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM11_ESM.xlsx)
+
+Correlation between NDVI to SPEI in different seasons.
+
+### [Source Data Extended Data Fig. 8 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM12_ESM.xlsx)
+
+Structural equation modelling among different factors and drought recovery.
+
+### [Source Data Extended Data Fig. 9 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM13_ESM.xlsx)
+
+Drought sensitivity and response lag in the climate space.
 
 ## References (69 total, showing 69)
 

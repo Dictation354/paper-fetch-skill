@@ -85,6 +85,7 @@ def test_springer_excluded_table_survives_prepare_and_final_render(
         doi=None,
         metadata={"title": "Study"},
         markdown_text=extraction["markdown_text"],
+        body_sections=extraction.get("body_sections"),
         section_hints=extraction["section_hints"],
     )
     md = article.to_ai_markdown(asset_profile=profile, max_tokens="full_text")

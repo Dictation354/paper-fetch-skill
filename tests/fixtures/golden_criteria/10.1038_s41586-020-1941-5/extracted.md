@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 1744
+token_estimate: 1779
 ---
 
 # Forest age and water yield
@@ -41,7 +41,7 @@ Further information on research design is available in the [Nature Research Repo
 
 Five-year-average water yield observations used in the analysis are provided in Extended Data Table [1](https://www.nature.com/articles/s41586-020-1941-5#Tab1).
 
-## Contributions
+### Contributions
 
 A.J.T. conceived the idea and carried out the analysis. A.J.H.v.D. contributed to interpretation of results and writing of the manuscript.
 
@@ -51,13 +51,17 @@ A.J.T. conceived the idea and carried out the analysis. A.J.H.v.D. contributed t
 
 The authors declare no competing interests.
 
+## Additional information
+
+**Publisher’s note** Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+## Extended data figures and tables
+
+**Extended Data Table 1.** Observed water yield at long-term lysimeter stations [Full table](https://www.nature.com/articles/s41586-020-1941-5/tables/1) [Table body unavailable: Springer inline table supplement for Extended Data Table 1. could not be fetched (no_result: Missing fixture response for https://www.nature.com/articles/s41586-020-1941-5/tables/1).]
+
 ## Supplementary information
 
 ### [Reporting Summary (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1941-5/MediaObjects/41586_2020_1941_MOESM1_ESM.pdf)
-
-## Extended Data
-
-**Extended Data Table 1.** Observed water yield at long-term lysimeter stations [Full table](https://www.nature.com/articles/s41586-020-1941-5/tables/1) [Table body unavailable: Springer inline table supplement for Extended Data Table 1. could not be fetched (no_result: Missing fixture response for https://www.nature.com/articles/s41586-020-1941-5/tables/1).]
 
 ## References (9 total, showing 9)
 

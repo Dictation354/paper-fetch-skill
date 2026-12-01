@@ -113,6 +113,33 @@ def is_nature_url(url: str) -> bool:
     return matching_provider_domain("springer", hostname) == "nature.com"
 
 
+def is_springerlink_url(url: str) -> bool:
+    return urllib.parse.urlsplit(url).hostname == "link.springer.com"
+
+
+def research_article_roots(soup: Tag, source_url: str) -> tuple[Tag, Tag | None] | None:
+    """An article template may be recognized even when its main body is absent."""
+    if is_springerlink_url(source_url):
+        body = soup.select_one("article#main div.c-article-body")
+        if body is None:
+            return None
+        return body.find_parent("article"), body.select_one(":scope > div.main-content")
+    if not is_nature_url(source_url):
+        return None
+    body = soup.select_one("article div.c-article-body")
+    if body is None:
+        return None
+    article = body.find_parent("article")
+    main = (
+        body
+        if "main-content" in body.get("class", [])
+        else body.select_one("div.main-content")
+    )
+    if main is body and body.select_one(":scope > section[data-title]") is None:
+        return None  # Magazine and other templates use a different body contract.
+    return article, main
+
+
 def _candidate_score(node: Any) -> int:
     if node is None:
         return 0

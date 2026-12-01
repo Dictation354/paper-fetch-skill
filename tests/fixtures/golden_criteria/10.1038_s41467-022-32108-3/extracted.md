@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15126
+token_estimate: 15214
 ---
 
 # Thermal adaptation best explains Bergmann’s and Allen’s Rules across ecologically diverse shorebirds
@@ -113,11 +113,11 @@ While geographic patterns in prey size and behaviour could select for longer bil
 
 We analysed differences in the size and shape of shorebirds in northern and southern Australia using both within-species comparisons, and across all 30 species using a phylogenetic comparative approach. Analyses were conducted using R (version 4.0.2).
 
-### Within-species analyses
+#### Within-species analyses
 
 For the within-species comparisons, we compared the size and shape of northern and southern shorebird populations using separate linear mixed models for three response variables (bill length, wing length and body mass), for each of the 30 species. Models were run using the R package ‘lme4’<sup>[96](https://www.nature.com/articles/s41467-022-32108-3#ref-CR96)</sup> version 1.1–26. We log-10 transformed body mass to improve normality and centred and scaled the response variables ‘bill length’, ‘wing length’ and ‘log-10 mass’ to facilitate comparison of effect sizes across species. In addition to our key variable of interest—location where birds were sampled (northern vs. southern sites)—we included ‘age’ (adult vs. juvenile), ‘season’ (wet/spring-summer vs. dry/autumn-winter) and ‘sample year’ as fixed effects to control for age differences in body size and shape, temporal variation in climate, and seasonal changes in body size and shape (e.g., according to seasonal fattening, feather and bill wear). For bill length analyses, we included wing length as a fixed effect to assess differences in bill length relative to body size. For species with sexed individuals, we ran additional models including sex as a fixed effect to account for sex differences in morphology (excluding samples from unsexed individuals). To control for repeated samples within the same individuals, we included individual ID ‘band number,’ as a random effect. Band number was excluded from the analyses when repeated captures made up less than 3% of the total sample; excluding samples from repeated captures from these analyses does not qualitatively impact the results. Sample year was excluded from models assessing differences in morphology for red-kneed dotterels and banded stilts due to strong correlations between year and location (*r* ≥ 0.8). Data were originally recorded on datasheets by the same team of people measuring birds for the same capture event on a given day. We therefore included ‘datasheet ID’ as a random effect to control for variation in measuring technique, and possible sampling effects associated with a particular catch on a given date.
 
-### Across species analyses
+#### Across species analyses
 
 We tested for overall differences in size and shape of northern and southern shorebirds across 30 species using Bayesian phylogenetic generalised linear mixed models. Bayesian models were run using the R packages ‘INLA’<sup>[97](https://www.nature.com/articles/s41467-022-32108-3#ref-CR97)</sup> version 21.02.23 and ‘phyr’<sup>[98](https://www.nature.com/articles/s41467-022-32108-3#ref-CR98)</sup> version 1.1.0 with a complexity penalising prior described by Simpson et al.<sup>[99](https://www.nature.com/articles/s41467-022-32108-3#ref-CR99)</sup> and implemented as the ‘automatic prior’ in INLA and phyr<sup>[98](https://www.nature.com/articles/s41467-022-32108-3#ref-CR98)</sup>. Separate models were run for response variables bill length (mm), wing length (mm) and body mass (g). All three response variables were log-10 transformed to improve normality and homogeneity of variance. We present back-transformed model predicted means in the results. Models included the fixed effects ‘sample location’, ‘age’, ‘season’ and ‘sample year’ as described above, as well as ‘migration behaviour’ (migratory, nomadic/partially migratory, and resident). We included ‘wing length’ (as above) and ‘foraging method’ (visual foraging vs. probing) for bill length models. We included random effects for ‘species ID’ to account for repeated samples collected within the same species, and phylogeny, to account for species relatedness. To account for phylogenetic uncertainty, we built a ‘maximum credible tree’ using a sample of 1000 trees from Jetz et al.<sup>[100](https://www.nature.com/articles/s41467-022-32108-3#ref-CR100)</sup> and the ‘phangorn’ R package<sup>[101](https://www.nature.com/articles/s41467-022-32108-3#ref-CR101)</sup> version 2.7.0. To assess differences in absolute bill length, we repeated bill length models excluding wing length as a covariate.
 
@@ -137,7 +137,7 @@ The data used in the analyses for this study are available through Dryad data de
 
 This research is possible thanks to the extraordinary efforts and expertise of community scientists belonging to the Victorian Wader Study Group and the Australasian Wader Studies Group. We thank the members for allowing us access to their dataset, for making us welcome on field trips and for their valuable feedback on the manuscript. A list of the members who have contributed to this dataset over 46 years can be found in Supplementary Note [2](https://www.nature.com/articles/s41467-022-32108-3#MOESM1). For the work in northern Western Australia, we acknowledge the Yawuru People via the offices of Nyamba Buru Yawuru Limited for permission to catch birds on the shores of Roebuck Bay, traditional lands of the Yawuru people. We also acknowledge the Karajarri and Nyangumarta people for permission to catch and mark birds on the shores of 80 Mile Beach, traditional lands of the Karajarri and Nyangumarta people. For the work in southern Australia, we acknowledge the Gunaikurnai, Wadawarrung, Bunurong, Eastern Maar, Gunditjmara and other first nations peoples for allowing us to work on their traditional lands. Thanks to three anonymous reviewers, Danny Rogers, Sara Ryding and Ryan Barnaby for helpful feedback and discussion, to Daijiang Li and Håvard Rue for advice on using ‘phyr’ and ‘INLA’ in R, and to Robert Moore and Jake Tyers for IT support. This research was supported by an Australian Research Council Discovery Project grant (DP190101244) to M.R.E.S., M.K. and G.J.T. C.J.H. was funded by the Spinoza Premium of Netherlands Organisation Prize for Scientific Research awarded to Theunis Piersma (2014–2017), WWF Netherlands (2010–2021) and MAVA, Foundation pour la nature (2018). This paper is dedicated to the late Clive Minton (1934–2019), founder of the Victorian Wader Study Group and the Australasian Wader Studies Group, and the driving force behind the banding studies that collected the data we report on here.
 
-## Contributions
+### Contributions
 
 A.M., G.J.T., M.K. and M.R.E.S. conceived the study; members of the Australasian Wader Studies Group (AWSG) and Victorian Wader Study Group (VWSG) collected the field data over 46 years, including C.J.H., M.C., M.K., R.A. and R.J.; A.M. collected data from handbooks; A.M. and M.R.E.S. analysed the data; A.M. wrote the manuscript, with contributions from G.J.T., M.K. and M.R.E.S.
 
@@ -146,6 +146,16 @@ A.M., G.J.T., M.K. and M.R.E.S. conceived the study; members of the Australasian
 ### Competing interests
 
 The authors declare no competing interests.
+
+## Peer review
+
+### Peer review information
+
+*Nature Communications* thanks the anonymous reviewers for their contribution to the peer review of this work. [Peer reviewer reports](https://www.nature.com/articles/s41467-022-32108-3#MOESM2) are available.
+
+## Additional information
+
+**Publisher’s note** Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
 
 ## Supplementary information
 

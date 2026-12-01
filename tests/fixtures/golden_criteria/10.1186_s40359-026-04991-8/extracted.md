@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7705
+token_estimate: 7774
 ---
 
 # Phubbing in pregnancy as a predictor of postpartum depressive symptoms: preliminary results
@@ -111,7 +111,7 @@ Preparation of this manuscript was supported by the grant “Time perspective an
 
 This manuscript was aided by the grant “Time perspective and circadian rhythm disruptions as predictors of stress and postpartum depressive symptoms: A longitudinal study” (2019/35/B/HS6/00611) granted by the National Science Centre (Poland).
 
-## Contributions
+### Contributions
 
 M.S. developed the study concept, designed the methodology, prepared the manuscript outline, performed the statistical analysis and interpretation of the results, wrote the main manuscript text, and prepared the tables and figure; E.M. coordinated the study, developed the study concept, and managed the data; A.S. conducted the research; N.C. performed the interpretation of the results and wrote parts of the text; G.M. performed the interpretation of the results and wrote parts of the text; A.B. wrote part of the Introduction and prepared the measurement tools; S.S. coordinated the study and developed the study concept. All authors reviewed the manuscript.
 
@@ -130,6 +130,14 @@ All participants provided informed consent for the publication of anonymized dat
 ### Competing interests
 
 The authors declare no competing interests.
+
+## Additional information
+
+### Publisher’s Note
+
+Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+Preparation of this manuscript was supported by: the National Science Centre, Poland, grant no. 2019/35/B/HS6/ 00611 – grant recipient Małgorzata Sobol.
 
 ## Supplementary Information
 

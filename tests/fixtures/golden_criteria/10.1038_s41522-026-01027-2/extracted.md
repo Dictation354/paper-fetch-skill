@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15180
+token_estimate: 15216
 ---
 
 # Choline counteracts pregnancy undernutrition-associated colitis in sheep by restoring microbiota driven bile acid metabolism
@@ -17,7 +17,7 @@ token_estimate: 15180
 
 High-fertility sheep experience undernutrition during late gestation, which induces body metabolic disruption and intestinal inflammation. Crucially, the gut microbiota-bile acid axis is a promising intestinal inflammation target, but how choline modulates this axis in livestock enteritis is unknown. This study investigated choline’s protective mechanisms against undernutrition-induced intestinal inflammation in sheep, focusing on gut microbiota and bile acid regulation. Choline consistently alleviates colitis severity, restores epithelial barrier integrity, and suppresses intestinal inflammation. These protective effects are accompanied by pronounced remodeling of the colonic microbial ecosystem, characterized by the enrichment of *Clostridiales bacterium* to elevate bile salt hydrolase activity and regulate bile acid homeostasis. Concomitantly, choline reshapes colonic bile acid profiles, normalizing total bile acid levels and selectively restoring DCA abundances. Mechanistically, the anti-inflammatory effects of DCA depend on Nur77 activation and subsequent suppression of NF-κB signaling across in vivo and in vitro systems. These findings provide preliminary evidence for a putative choline-microbiota-bile acid-immune signaling axis that confers protection against undernutrition-associated colitis and support choline intervention as a pregnancy-compatible nutritional strategy for intestinal inflammatory disorders in animal.
 
-![Figure](https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fs41522-026-01027-2/MediaObjects/41522_2026_1027_Figa_HTML.png)
+![Figure](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41522-026-01027-2/MediaObjects/41522_2026_1027_Figa_HTML.png)
 
 ## Introduction
 
@@ -171,7 +171,7 @@ Sheep colonic content samples were randomly selected (*n* = 5) and extracted wit
 
 ### DAI score
 
-The severity of the disease was assessed daily using a scoring system based on weight loss, stool consistency, and degree of intestinal bleeding<sup>[60](https://www.nature.com/articles/s41522-026-01027-2#ref-CR60)</sup>. The scores of weight loss (0: none; 1: 1–5%; 2: 6–10%; 3: 11–18%; 4: &gt;18%), stool consistency (0: normal; 1: soft but still formed; 2: soft; 3: very soft or wet; 4: watery diarrhea), and blood (0: negative; 1: negative; 2: positive; 3: blood traces in stool visible; 4: gross rectal bleeding) were evaluated, respectively. The DAI score was the sum of these three individual scores. Fecal occult blood in mice was detected using a commercial fecal occult blood detection kit (Cat. R21607 and R24187, Yuanye, China).
+The severity of the disease was assessed daily using a scoring system based on weight loss, stool consistency, and degree of intestinal bleeding<sup>[60](https://www.nature.com/articles/s41522-026-01027-2#ref-CR60)</sup>. The scores of weight loss (0: none; 1: 1–5%; 2: 6–10%; 3: 11–18%; 4: &gt;18%), stool consistency (0: normal; 1: soft but still formed; 2: soft; 3: very soft or wet; 4: watery diarrhea), and blood (0: negative ; 1: negative ; 2: positive; 3: blood traces in stool visible; 4: gross rectal bleeding) were evaluated, respectively. The DAI score was the sum of these three individual scores. Fecal occult blood in mice was detected using a commercial fecal occult blood detection kit (Cat. R21607 and R24187, Yuanye, China).
 
 ### HE staining and histology score
 
@@ -221,7 +221,7 @@ Data of metagenomics, transcriptome, and metabolomics have been deposited at the
 
 We acknowledge Figdraw (www.figdraw.com) for providing the graphical elements and images used to create the figures. We also thank Shanghai MENON Company, China, for providing the rumen-protected choline product used in this study. This work was supported by the National Natural Science Foundation of China (32402767), National Key Research and Development Program of China (2022YFD1301102), Natural Science Research Project of Anhui Province (2025AHGXZK40221), Anhui Provincial Science and Technology Aid Project for Tibet, Xinjiang, and Qinghai (202526k16020002), Anhui Provincial Natural Science Foundation (2308085QC104), and AAU Introduction of High-level Talent Funds (RC392107).
 
-## Contributions
+### Contributions
 
 W.W., Y.X., and J.C. conceived and planned the experiments. Y.X., S.M., and J.C. designed and supervised the study. W.W. and P.J. performed the experiments and analyzed the data. W.W., P.J., Y.G., H.L., and C.F. wrote the manuscript. Y.X., Z.S., S.M., and W.W. revised the manuscript. All the authors edited the manuscript and approved the final manuscript.
 
@@ -230,6 +230,10 @@ W.W., Y.X., and J.C. conceived and planned the experiments. Y.X., S.M., and J.C.
 ### Competing interests
 
 The authors declare no competing interests.
+
+## Additional information
+
+**Publisher’s note** Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
 
 ## Supplementary information
 

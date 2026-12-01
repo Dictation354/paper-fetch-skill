@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13353
+token_estimate: 13558
 ---
 
 # Stagnated Development of Home Language Vocabulary in Japanese–Chinese Bilingual Children at Risk for Autism Spectrum Disorder
@@ -93,10 +93,10 @@ We conducted mixed factorial analyses of variance (ANOVAs) on the developmental 
 
 | Participants / Age group | Bilingual TD children / Younger | Bilingual TD children / Intermediate | Bilingual TD children / Older | Bilingual Children with ASD-at-risk / Younger | Bilingual Children with ASD-at-risk / Intermediate | Bilingual Children with ASD-at-risk / Older |
 | ------------------------ | ------------------------------- | ------------------------------------ | ----------------------------- | --------------------------------------------- | -------------------------------------------------- | ------------------------------------------- |
-| PARS peak | 0.30<br>(0.18) | 2.05<sup>a</sup><br>(0.22) | 2.86 <sup>a</sup><br>(0.21) | 6.67<sup>b</sup><br>(6.67) | 7.25<sup>a, b</sup><br>(2.31) | 22.55<sup>a, b</sup><br>(4.38) |
-| PARS present | 0.22<br>(0.16) | 0.90<sup>a</sup><br>(0.19) | 0.57<sup>a</sup><br>(0.18) | 6.33<sup>a, b</sup><br>(6.33) | 5.33<sup>a, b</sup><br>(1.96) | 13.56<sup>a, b</sup><br>(2.85) |
-| M-CHAT | 2.04<br>(0.52) | 0.80<br>(0.59) | 0.62<br>(0.51) | 3.33<br>(2.85) | 1.58<br>(0.53) | 3.78<br>(0.53) |
-| Taipei-II | 0.07<br>(0.05) | 0.25<sup>a</sup><br>(0.06) | 0.19<sup>a</sup><br>(0.06) | 1.00 <sup>b</sup><br>(1.00) | 3.08<sup>a, b</sup><br>(0.53) | 3.89<sup>a, b</sup><br>(0.68) |
+| PARS peak                | 0.30<br>(0.18)                  | 2.05<sup>a</sup><br>(0.22)           | 2.86 <sup>a</sup><br>(0.21)   | 6.67<sup>b</sup><br>(6.67)                    | 7.25<sup>a, b</sup><br>(2.31)                      | 22.55<sup>a, b</sup><br>(4.38)              |
+| PARS present             | 0.22<br>(0.16)                  | 0.90<sup>a</sup><br>(0.19)           | 0.57<sup>a</sup><br>(0.18)    | 6.33<sup>a, b</sup><br>(6.33)                 | 5.33<sup>a, b</sup><br>(1.96)                      | 13.56<sup>a, b</sup><br>(2.85)              |
+| M-CHAT                   | 2.04<br>(0.52)                  | 0.80<br>(0.59)                       | 0.62<br>(0.51)                | 3.33<br>(2.85)                                | 1.58<br>(0.53)                                     | 3.78<br>(0.53)                              |
+| Taipei-II                | 0.07<br>(0.05)                  | 0.25<sup>a</sup><br>(0.06)           | 0.19<sup>a</sup><br>(0.06)    | 1.00 <sup>b</sup><br>(1.00)                   | 3.08<sup>a, b</sup><br>(0.53)                      | 3.89<sup>a, b</sup><br>(0.68)               |
 
 a = simple main effect of age factors across group factors, b = simple main effect of group factors across age factors
 
@@ -132,8 +132,8 @@ These results suggest that older bilingual TD children developed productive voca
 | ------------------------------------- | ----- | -------------------------- | ----- | ------- | ------ | ---------------------- | ---------------------- |
 | Chronological age                     | 0.06  | 0.04                       | 2.23  | 0.135   | 1.06   | 0.98                   | 1.14                   |
 | Taipei-II cutoff                      | 5.30  | 1.07                       | 24.71 | 0.000\* | 199.53 | 24.73                  | 1610.05                |
-| Chinese productive<br>vocabulary size | -0.01 | 0.01 | 3.88 | 0.049\* | 0.99 | 0.98 | 1.00 |
-| Intercept | -3.61 | 0.25<sup>a</sup><br>(0.06) | 7.91 | 0.005 | 0.03 | | |
+| Chinese productive<br>vocabulary size | -0.01 | 0.01                       | 3.88  | 0.049\* | 0.99   | 0.98                   | 1.00                   |
+| Intercept                             | -3.61 | 0.25<sup>a</sup><br>(0.06) | 7.91  | 0.005   | 0.03   |                        |                        |
 
 Correctly classified: 93.5%, *R*<sup><em>2</em></sup> Nagelkerke = 0.75
 
@@ -197,7 +197,7 @@ This manuscript is part of the first author’s master’s thesis, which was ori
 
 This research was partly supported by Grants-in-Aid for Scientific Research (KAKENHI) from the Japan Society for the Promotion of Science (JSPS), grant number 22K13739.
 
-## Contributions
+### Contributions
 
 Both authors contributed substantially to the conception, and design of the study, as well as data acquisition, analysis, and interpretation. The first author wrote the first draft of the manuscript and the second author revied and edited the draft.
 
@@ -214,6 +214,14 @@ All procedures involving human participants were conducted following the ethical
 ### Consent to Participate
 
 Written and oral informed consent was obtained from all participants and their parents prior to participation.
+
+## Additional information
+
+### Publisher’s Note
+
+Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+This manuscript is part of the first author’s master’s thesis, which was originally written in Japanese.
 
 ## References (18 total, showing 18)
 

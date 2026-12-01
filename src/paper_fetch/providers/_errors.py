@@ -24,7 +24,7 @@ from ..tracing import TraceEvent, merge_trace
 from ..utils import extend_unique, normalize_text
 
 if TYPE_CHECKING:
-    from ..models.schema import ArticleModel
+    from ..models.schema import ArticleModel, Section
 
 
 class ProviderFailure(Exception):
@@ -97,6 +97,7 @@ class ProviderContent:
     extracted_assets: list[dict[str, Any]] = field(default_factory=list)
     needs_local_copy: bool = False
     route_name: str | None = None
+    body_sections: list[Section] | None = None
 
 
 @dataclass(frozen=True)

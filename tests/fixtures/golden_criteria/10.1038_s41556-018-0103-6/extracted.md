@@ -7,10 +7,12 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 1764
+token_estimate: 1842
 ---
 
 # Methodical about Methods
+
+Five years ago *Nature Cell Biology* removed word limits from Methods sections to enhance the detailed description of how experiments are designed, performed and analysed. Here, we revisit our policies that promote full transparency of methodological reporting and the reproducibility of the findings we publish.
 
 If the Results section is the meat of a research paper, the Methods are its backbone. A paper’s findings will stand or fall depending on the strength of experimental design and analysis, the quality of reagents, the statistical rigour and the reproducibility of experiments. During peer review, referees assess these key elements, together with the presented data, in order to determine whether conclusions are sufficiently supported, to identify experimental weaknesses and gaps in reasoning, and to propose how best to address them. Therefore, detailed reporting of methodology is instrumental to improving a paper before it reaches the public domain.
 

@@ -3154,6 +3154,19 @@
         ]
       }
     },
+    "tests/golden/test_nature_source_sections.py": {
+      "default": {
+        "kind": "content",
+        "scope": "Three Nature article captures, external paragraphs, figure descriptions and satellite image-table footnotes. Includes an omitted-region mutation control.",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "asset",
+          "snapshot"
+        ]
+      }
+    },
     "tests/golden/test_reviewed_atypon_springer_content.py": {
       "default": {
         "kind": "content",
@@ -3330,6 +3343,19 @@
       "default": {
         "kind": "content",
         "scope": "springer cookie recovery",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "asset",
+          "snapshot"
+        ]
+      }
+    },
+    "tests/golden/test_springerlink_source_sections.py": {
+      "default": {
+        "kind": "content",
+        "scope": "SpringerLink captured main entities and table pages, DOM mutation controls, source roles, local figure rewrites and CLI delivery.",
         "primary": [
           "source"
         ],

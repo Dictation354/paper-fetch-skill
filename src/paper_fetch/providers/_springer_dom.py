@@ -64,6 +64,8 @@ from .html_springer_nature import (
     clean_springer_nature_text_fragment,
     is_nature_url,
     is_springer_nature_url,
+    is_springerlink_url,
+    research_article_roots,
     select_nature_abstract_section,
     select_springer_nature_article_root,
 )
@@ -418,12 +420,17 @@ def _remove_springer_ai_alt_disclaimers(root: Any) -> None:
     _strip_ai_alt_disclaimer_references(root)
 
 
-def _normalized_root_html(html_text: str) -> tuple[str, Any]:
+def _normalized_root_html(html_text: str, *, source_url: str = "") -> tuple[str, Any]:
     soup = BeautifulSoup(html_text, choose_parser())
+    research = research_article_roots(soup, source_url)
     root = (
-        select_springer_nature_article_root(soup)
-        or soup.select_one("article")
-        or soup.select_one("main")
+        research[0]
+        if research
+        else (
+            select_springer_nature_article_root(soup)
+            or soup.select_one("article")
+            or soup.select_one("main")
+        )
     )
     if root is None:
         root = soup.body or soup
@@ -457,8 +464,14 @@ def _normalized_root_html(html_text: str) -> tuple[str, Any]:
                 heading.append(bold)
         for image in images:
             image.wrap(soup.new_tag("figure"))
-    prune_html_tree(active_root)
-    _remove_springer_ai_alt_disclaimers(active_root)
+    if research is None:
+        prune_html_tree(active_root)
+        _remove_springer_ai_alt_disclaimers(active_root)
+    else:
+        for node in active_root.select(
+            "figure span.u-visually-hidden[id^='ai-alt-disclaimer-figure-']"
+        ):
+            node.decompose()
     return str(active_root), active_root
 
 
@@ -593,7 +606,7 @@ def extract_html_extraction_sidecars(
             abstract_sections = _clean_springer_abstract_sections(
                 collect_html_abstract_blocks(active_root)
             )
-    elif urllib.parse.urlsplit(source_url).hostname == "link.springer.com":
+    elif is_springerlink_url(source_url):
         abstract_sections, body_html = _springerlink_body_scope(active_root)
     else:
         abstract_sections = _clean_springer_abstract_sections(
@@ -690,13 +703,28 @@ def _springer_is_supplementary_like_section_title(title_key: str) -> bool:
     )
 
 
-def _springer_collect_asset_sections(article_root: Any) -> tuple[list[Any], list[Any]]:
+def _springer_collect_asset_sections(
+    article_root: Any, *, structured: bool = False
+) -> tuple[list[Any], list[Any]]:
     if not isinstance(article_root, Tag):
         return [], []
     supplementary_sections: list[Any] = []
     source_data_sections: list[Any] = []
 
-    for node in article_root.find_all(["section", "div"]):
+    nodes = (
+        article_root.select("section[data-title]")
+        if structured
+        else article_root.find_all(["section", "div"])
+    )
+    for node in nodes:
+        if (
+            structured
+            and node.find_parent(class_="main-content")
+            and not node.select_one(
+                "[data-test='supplementary-info'], .c-article-supplementary__item, .c-article-table, [data-paper-fetch-supplementary]"
+            )
+        ):
+            continue
         if not isinstance(node, Tag):
             continue
         title_key = _springer_section_title_key(node)
@@ -726,8 +754,25 @@ def _springer_merge_scope_fragments(nodes: list[Any]) -> str:
 
 
 def _extract_asset_html_scope_fragments(
-    cleaned_html: str, active_root: Any
+    cleaned_html: str, active_root: Any, *, source_url: str = ""
 ) -> tuple[str, str, str]:
+    if roots := research_article_roots(active_root, source_url):
+        article_root, main = roots
+        supplementary, source_data = _springer_collect_asset_sections(
+            article_root, structured=True
+        )
+        supplementary_html = _springer_merge_scope_fragments(supplementary)
+        source_data_html = _springer_merge_scope_fragments(
+            [*supplementary, *source_data]
+        )
+        for section in [*supplementary, *source_data]:
+            if main and _springer_is_descendant_of(section, main):
+                section.extract()
+        return (
+            str(main) if main is not None else "",
+            supplementary_html,
+            source_data_html,
+        )
     article_root = select_springer_nature_article_root(active_root) or active_root
     if isinstance(article_root, Tag):
         body_root = (

@@ -51,7 +51,7 @@ The available evidence points towards an enhanced climatic effect of the 2010/20
 
 **Figure 3.** **Change in climate sensitivity of observations for Australia.**
 
-**a**, Climate sensitivity of annual LPJ NEE anomalies to MAM precipitation anomalies for Australia. The open circles and dashed line are the points and regression line for 1982–1996 (![Formula](https://media.springernature.com/lw13/springer-static/image/art%3A10.1038%2Fnature13376/MediaObjects/41586_2014_BFnature13376_IEq2_HTML.jpg)) and the closed circles and solid line are for 1997–2011 (![Formula](https://media.springernature.com/lw14/springer-static/image/art%3A10.1038%2Fnature13376/MediaObjects/41586_2014_BFnature13376_IEq3_HTML.jpg) + ![Formula](https://media.springernature.com/lw14/springer-static/image/art%3A10.1038%2Fnature13376/MediaObjects/41586_2014_BFnature13376_IEq4_HTML.jpg)), from the following linear regression model using NEE and precipitation anomalies (*P*<sub>anomaly</sub>) where *A* is an indicator variable for the different time periods: (![Formula](https://media.springernature.com/lw267/springer-static/image/art%3A10.1038%2Fnature13376/MediaObjects/41586_2014_BFnature13376_IEq5_HTML.jpg)). **b**, Climate sensitivity of annual NEE from the MACC-II inversion (black symbols) and the upscaled NEP product (grey symbols) using the same linear model as in **a**. **c**, Climate sensitivity of annual VOD (light green symbols) and MAM FPAR (dark green symbols) also using the model described in **a**.
+**a**, Climate sensitivity of annual LPJ NEE anomalies to MAM precipitation anomalies for Australia. The open circles and dashed line are the points and regression line for 1982–1996 ( ![Formula](https://media.springernature.com/lw13/springer-static/image/art%3A10.1038%2Fnature13376/MediaObjects/41586_2014_BFnature13376_IEq2_HTML.jpg)) and the closed circles and solid line are for 1997–2011 ( ![Formula](https://media.springernature.com/lw14/springer-static/image/art%3A10.1038%2Fnature13376/MediaObjects/41586_2014_BFnature13376_IEq3_HTML.jpg) + ![Formula](https://media.springernature.com/lw14/springer-static/image/art%3A10.1038%2Fnature13376/MediaObjects/41586_2014_BFnature13376_IEq4_HTML.jpg)), from the following linear regression model using NEE and precipitation anomalies (*P*<sub>anomaly</sub>) where *A* is an indicator variable for the different time periods: ( ![Formula](https://media.springernature.com/lw267/springer-static/image/art%3A10.1038%2Fnature13376/MediaObjects/41586_2014_BFnature13376_IEq5_HTML.jpg)). **b**, Climate sensitivity of annual NEE from the MACC-II inversion (black symbols) and the upscaled NEP product (grey symbols) using the same linear model as in **a**. **c**, Climate sensitivity of annual VOD (light green symbols) and MAM FPAR (dark green symbols) also using the model described in **a**.
 
 The 2011 land carbon sink anomaly indicates a novel climate-driven response of the biosphere where interactions between extremes in austral precipitation<sup>[27](https://www.nature.com/articles/nature13376#ref-CR27)</sup> and changes in land cover<sup>[23](https://www.nature.com/articles/nature13376#ref-CR23)</sup> (both possibly caused by humans) are contributing to non-analogue ecosystem behaviour with global biogeochemical significance. We propose that the current paradigm, whereby tropical rainforest El Nino/Southern Oscillation coupling dominates interannual variability of the atmospheric CO<sub>2</sub> growth rate<sup>[3](https://www.nature.com/articles/nature13376#ref-CR3),[28](https://www.nature.com/articles/nature13376#ref-CR28)</sup>, may become less relevant in the future. We explored whether semi-arid carbon-cycle climate sensitivity feedbacks exist among an ensemble of 15 Earth system models contributed to the Coupled Model Intercomparison Project Phase 5 (CMIP5; ref. [29](https://www.nature.com/articles/nature13376#ref-CR29)). In contrast to our observations, we found that for semi-arid regions, modelled carbon uptake and precipitation sensitivity remains relatively stable over the 1990 to 2090 period for the CMIP5 ensemble (*P* = 0.33, one-sided Student’s *t*-test, [Fig. 4](https://www.nature.com/articles/nature13376#Fig4)). This suggests that processes contributing to the novel ecosystem dynamics identified here may be overlooked in future climate change scenarios. As the dynamics of dryland systems, which cover 45% of the Earth’s land surface, increase in global importance, more research is needed to identify whether enhanced carbon sequestration in wet years is particularly vulnerable to rapid decomposition or loss through fire in subsequent years, and is thus largely transitory. Such behaviour may already be reflected by the larger-than-average atmospheric growth rate in 2012 (ref. [30](https://www.nature.com/articles/nature13376#ref-CR30)) that was associated with a return to near-normal terrestrial land sink conditions ([Fig. 1a](https://www.nature.com/articles/nature13376#Fig1)).
 
@@ -83,7 +83,7 @@ Precipitation data from satellite (TRMM 3B43v7), reanalysis (NCEP-DOE Reanalysis
 
 We acknowledge support from the EU FP7 GEOCARBON programme (283080), and thank the researchers involved with collecting and maintaining the climate data at the Climate Research Unit, University of East Anglia, UK, and the National Center for Atmospheric Research, USA. We also acknowledge the World Climate Research Programme’s Working Group on Coupled Modelling, which is responsible for CMIP. We thank the climate modelling groups for producing and making available their model output. For CMIP the US Department of Energy’s Program for Climate Model Diagnosis and Intercomparison provides coordinating support and led development of software infrastructure in partnership with the Global Organization for Earth System Science Portals. We also thank M. Jung for providing the ‘upscaled’ NEE data used in our analysis. J.G.C. acknowledges the support of the Australian Climate Change Science Program. R.B.M. and S.W.R. were funded by the NASA Earth Science Division. C. Le Quéré and L. Cernusak provided comments and suggestions that improved the manuscript. This paper is a contribution to the Global Carbon Budget activity of the Global Carbon Project.
 
-## Contributions
+### Contributions
 
 B.P., D.F., P.C. and R.B.M. designed the analyses. J.B., F.C., G.B., D.F., R.B.M., S.W.R., S.S., G.R.v.d.W., J.G.C., Y.Y.L. and N.A. contributed data to the analyses. B.P., F.C., R.B.M., S.R. and D.F. conducted the analyses. All authors contributed to the writing of the manuscript.
 
@@ -93,39 +93,39 @@ B.P., D.F., P.C. and R.B.M. designed the analyses. J.B., F.C., G.B., D.F., R.B.M
 
 The authors declare no competing financial interests.
 
-## Extended Data
+## Extended data figures and tables
 
-**[Extended Data Figure 1](https://www.nature.com/articles/nature13376/figures/5)**
+### [Extended Data Figure 1](https://www.nature.com/articles/nature13376/figures/5)
 
 ![Extended Data Figure 1](https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fnature13376/MediaObjects/41586_2014_BFnature13376_Fig5_ESM.jpg)
 
 The thirteen regions used throughout the analysis, 11 from TRANSCOM, and two additional regions for the African continent that are semi-arid (see Methods Summary).
 
-**[Extended Data Figure 2 Seasonal AVHRR FPAR anomalies (*z* score) for the year 2011.](https://www.nature.com/articles/nature13376/figures/6)**
+### [Extended Data Figure 2 Seasonal AVHRR FPAR anomalies (*z* score) for the year 2011.](https://www.nature.com/articles/nature13376/figures/6)
 
 ![Extended Data Figure 2](https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fnature13376/MediaObjects/41586_2014_BFnature13376_Fig6_ESM.jpg)
 
 The *z* score is calculated relative to the long-term seasonal mean and standard deviation of FPAR (1982–2011); see legend to [Fig. 1c](https://www.nature.com/articles/nature13376#Fig1). The seasons DJF, MAM, JJA and SON are defined by the first letter of each month.
 
-**[Extended Data Figure 3 Forcing contribution to NEE and the MEI and PDO indices.](https://www.nature.com/articles/nature13376/figures/7)**
+### [Extended Data Figure 3 Forcing contribution to NEE and the MEI and PDO indices.](https://www.nature.com/articles/nature13376/figures/7)
 
 ![Extended Data Figure 3](https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fnature13376/MediaObjects/41586_2014_BFnature13376_Fig7_ESM.jpg)
 
 The full climate attribution of the global land sink simulation by the LPJ DGVM is shown in the bar graph. PDO, Pacific Decadal Oscillation.
 
-**[Extended Data Figure 4 *r* and FPAR correlations between climate modes for NEE at given seasons.](https://www.nature.com/articles/nature13376/figures/8)**
+### [Extended Data Figure 4 *r* and FPAR correlations between climate modes for NEE at given seasons.](https://www.nature.com/articles/nature13376/figures/8)
 
 ![Extended Data Figure 4](https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fnature13376/MediaObjects/41586_2014_BFnature13376_Fig8_ESM.jpg)
 
 Shown is *r* (on the colour scales) between climate modes and MAM (**a**), and JJA (**b**) NEE simulated by LPJ for each of the TransCom regions. FPAR correlations between climate modes are shown for MAM (**c**) and JJA (**d**). The correlations were made for 1982–2011. Blank boxes indicate correlation between −0.1 and 0.1.
 
-**[Extended Data Figure 5 Global climate anomalies for air temperature and precipitation.](https://www.nature.com/articles/nature13376/figures/9)**
+### [Extended Data Figure 5 Global climate anomalies for air temperature and precipitation.](https://www.nature.com/articles/nature13376/figures/9)
 
 ![Extended Data Figure 5](https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fnature13376/MediaObjects/41586_2014_BFnature13376_Fig9_ESM.jpg)
 
 **a**, Global temperature and precipitation anomalies from CRU TS3.21 data. The anomalies are with respect to 1979–2012 seasonal means. **b**, Seasonal precipitation anomalies (*z* score) for year 2010. **c**, Seasonal precipitation anomalies (*z* score) for year 2011. The *z* score for **b** and **c** is calculated relative to the long-term seasonal mean and standard deviation of precipitation (1979–2011).
 
-**[Extended Data Figure 6 Spatial pattern of the contribution of precipitation to NEE exchange in 2011.](https://www.nature.com/articles/nature13376/figures/10)**
+### [Extended Data Figure 6 Spatial pattern of the contribution of precipitation to NEE exchange in 2011.](https://www.nature.com/articles/nature13376/figures/10)
 
 ![Extended Data Figure 6](https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fnature13376/MediaObjects/41586_2014_BFnature13376_Fig10_ESM.jpg)
 
@@ -135,17 +135,25 @@ This is calculated as the difference between NPP (**a**) and *R*<sub>h</sub> (**
 
 **Extended Data Table 1.** Global summary of annual NEE
 
+NEE = NPP − *R*<sub>h</sub> − fire. Its component fluxes are estimated from LPJ, the residual, the MACC-II inversion, and from MODIS, GFED and GFAS. All units are in Pg C yr<sup>−1</sup>.
+
 ![Extended Data Table 2](acquisition/template-gaps-2026-09-16/table2-image-response.bin)
 
 **Extended Data Table 2.** Annual LPJ-derived NEE
+
+Also shown are the component flux anomalies (Pg C yr<sup>−1</sup>) for each of the 11 TransCom regions (see [Extended Data Fig. 1](https://www.nature.com/articles/nature13376#Fig5) for region map). The annual LPJ anomalies for 2011 and 2012 are calculated relative to the 2003 to 2012 time period. MODIS NPP anomalies, with respect to 2000–2011, are provided in grey text for comparison (but not used in the NEE calculation). A positive NEE anomaly indicates an increase in the carbon sink strength and negative fire anomalies mean a decrease in fire emissions. The total global LPJ NEE anomaly for 2011 was 1.4 Pg C yr<sup>−1</sup>.
 
 ![Extended Data Table 3](acquisition/template-gaps-2026-09-16/table3-image-response.bin)
 
 **Extended Data Table 3.** Total carbon emissions from wildfire for each TransCom region
 
+Emissions are estimated from LPJ, and the GFAS<sup>[34](https://www.nature.com/articles/nature13376#ref-CR34)</sup> and GFED<sup>[35](https://www.nature.com/articles/nature13376#ref-CR35)</sup> data sets for the matching 2002–2012 averaging period, and for the years 2011 and 2012. Units are Pg C yr<sup>−1</sup>.
+
 ![Extended Data Table 4](acquisition/template-gaps-2026-09-16/table4-image-response.bin)
 
 **Extended Data Table 4.** CMIP5 Earth system models from PCMDI node 9 that were accessed and where the RCP8.5 scenario (2005–2099) was merged with the historical simulation (1860–2005)
+
+Of the total ensemble, 15 models were used in the analysis because a full suite of historical and RCP8.5 simulations was available for the net biome production, air temperature and precipitation variables.
 
 ## References (40 total, showing 40)
 

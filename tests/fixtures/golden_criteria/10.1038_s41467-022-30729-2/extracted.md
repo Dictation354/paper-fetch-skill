@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18071
+token_estimate: 18168
 ---
 
 # The timing of unprecedented hydrological drought under climate change
@@ -151,7 +151,7 @@ All processed data and figures in this study were generated using Python. The re
 
 This research is supported by the “Integrated Research Program for Advancing Climate Models (TOUGOU Program) (JPMXD0717935457, JPMXD0717935715)” sponsored by the Ministry of Education, Culture, Sports, Science, and Technology (MEXT) of Japan. Decarbonized and Sustainable Society Research Program and Climate Change Adaptation Research Programs in National Institute for Environmental Studies also supported this study. We would like to thank the ISMIP ([https://www.isimip.org](https://www.isimip.org)) project for supplying the data and the modeling community for carrying out these crucial simulations. MATSIRO simulations were performed on SGI UV20 at the National Institute for Environmental Studies. Y.P. acknowledges the support from the National Science Foundation (CAREER Award, grant #: 1752729). H.K. was supported by a National Research Foundation of Korea (NRF) grant funded by the Korean Government (MSIT) (2021H1D3A2A03097768 and 2018R1A5A7025409).
 
-## Contributions
+### Contributions
 
 Y.S., K.Y., and T.O. conceived the research. Y.S., H.K., and H.S. designed the detail of the analysis and developed the algorithm. Y.S., T.Y., Y.P., P.B., N.H., J.E.S.B., H.M.S., D.G., and S.O. conducted hydrological simulations under the ISIMIP2b project. Y.S. processed the simulation results, conducted the analyses, and prepared the graphics. Y.S. interpreted the results and prepared the draft with significant contributions from Y.P., H.S., T.Y., N.H., and Y.W. K.Y., H.K., P.B., E.B., H.M.S., D.G., S.O., S.N.G., J.E.S.B., and T.O. discussed the outcome and made substantial contribution in editing the manuscript.
 
@@ -160,6 +160,16 @@ Y.S., K.Y., and T.O. conceived the research. Y.S., H.K., and H.S. designed the d
 ### Competing interests
 
 The authors declare no competing interests.
+
+## Peer review
+
+### Peer review information
+
+*Nature Communications* thanks Jean-Philippe Vidal and the other, anonymous, reviewer(s) for their contribution to the peer review of this work. [Peer reviewer reports](https://www.nature.com/articles/s41467-022-30729-2#MOESM2) are available.
+
+## Additional information
+
+**Publisher’s note** Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
 
 ## Supplementary information
 

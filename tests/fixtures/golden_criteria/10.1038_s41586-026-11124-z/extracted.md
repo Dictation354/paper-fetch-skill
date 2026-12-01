@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 19824
+token_estimate: 19915
 ---
 
 # Encoded and non-genetic protein variants expand the human functional proteome
@@ -235,7 +235,7 @@ We thank A. I. Nesvizhskii, F. Yu and K. Yang for providing pre-release version 
 
 V.T. was supported by a postdoctoral fellowship from the Azrieli Foundation. We thank the Minerva Foundation for establishing the Center for Live Emulation of Evolution in the Lab. Y.P. is an incumbent of the Ben May Professorial Chair. Y.P. is a Kimmel Investigator. This work was delivered as part of the ILLUMINE team supported by the Cancer Grand Challenges partnership funded by Cancer Research UK (CGCATF-2025/100036) and the National Cancer Institute, the Cancer Research Institute and KiKa (Children Cancer Free Foundation).
 
-## Contributions
+### Contributions
 
 Y.P. and V.T. designed and supervised the study. V.T., T.L. and O.A. performed data analysis. D.M. and Y.L. did the protein and peptide MS. V.T. and Y.P. wrote a draft. O.A., D.D., D.M. and O.D. consulted the study and critically reviewed the text. All of the authors approved the manuscript.
 
@@ -245,63 +245,73 @@ Y.P. and V.T. designed and supervised the study. V.T., T.L. and O.A. performed d
 
 The authors declare no competing interests
 
-## Extended Data
+## Peer review
 
-**[Extended Data Fig. 1 Analyses of peptide retention time and MS2 spectra predictions.](https://www.nature.com/articles/s41586-026-11124-z/figures/6)**
+### Peer review information
+
+*Nature* thanks Stephen Fried and the other, anonymous, reviewer(s) for their contribution to the peer review of this work. [Peer reviewer reports](https://www.nature.com/articles/s41586-026-11124-z#MOESM3) are available.
+
+## Additional information
+
+**Publisher’s note** Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+## Extended data figures and tables
+
+### [Extended Data Fig. 1 Analyses of peptide retention time and MS2 spectra predictions.](https://www.nature.com/articles/s41586-026-11124-z/figures/6)
 
 ![Extended Data Figure 1](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig6_ESM.jpg)
 
 Comparisons of predicted and experimental retention times (left column) and fragmentation spectra separated by distinct isotopic offsets of MS1 precursor (middle column) and precursor charge (right column). Comparisons presented for reference proteome peptides (a,b,c); alternative variants without genetic support (d,e,f) and alternative variants with genetic support (g,h,i). The inner boxes of the violin plots show the median (50th percentile; centre line), first and third quartiles (25th and 75th percentiles; lower and upper box bounds), and whiskers extending to the most extreme observations within the quartiles. Points beyond the whiskers represent outliers. “n” under the violins stand for a number of distinct peptide-spectrum matches associated with plotted values of predicted spectral similarity.
 
-**[Extended Data Fig. 2 Examples of predicted and observed substitution supporting spectra.](https://www.nature.com/articles/s41586-026-11124-z/figures/7)**
+### [Extended Data Fig. 2 Examples of predicted and observed substitution supporting spectra.](https://www.nature.com/articles/s41586-026-11124-z/figures/7)
 
 ![Extended Data Figure 2](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig7_ESM.jpg)
 
 Mirror plots representing predicted (bottom) and observed (top) fragmentation spectra of alternatively substituted precursors. Sample demonstrates spectra of substitutions within mutational distance &gt;1. (a,b,c) Spectra well aligned with the prediction; (d,e,f) spectra with lower similariy with prediction.
 
-**[Extended Data Fig. 3 Evaluation of trypsin cleavage bias in peptide termini.](https://www.nature.com/articles/s41586-026-11124-z/figures/8)**
+### [Extended Data Fig. 3 Evaluation of trypsin cleavage bias in peptide termini.](https://www.nature.com/articles/s41586-026-11124-z/figures/8)
 
 ![Extended Data Figure 3](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig8_ESM.jpg)
 
 Distribution of positions within the tryptic peptide length where substitution was detected. Left – substitutions within the “extended set”, right – substitutions in “filtered set”. Orange – substitutions mapped to RNA sequencing data, blue – substitutions without RNA sequencing support.
 
-**[Extended Data Fig. 4 Detectability evaluation of synthetic peptides with increased abundance in healthy tissue data.](https://www.nature.com/articles/s41586-026-11124-z/figures/9)**
+### [Extended Data Fig. 4 Detectability evaluation of synthetic peptides with increased abundance in healthy tissue data.](https://www.nature.com/articles/s41586-026-11124-z/figures/9)
 
 ![Extended Data Figure 4](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig9_ESM.jpg)
 
 LC–MS analysis of seven synthetic peptide pairs selected from cases where the alternative (non-genetic) form appeared unusually abundant relative to the reference in our dataset. Substituted peptides are shown in red and reference peptides in grey. log10(A/R)syn denotes the detectability ratio of alternative/reference peptides measured from an equimolar synthetic mixture. log10(A/R)tis denotes the log10 substitution-abundance ratio of alternative/reference peptides measured in the healthy-tissue dataset.
 
-**[Extended Data Fig. 5 Analysis of arginine starvation dataset.](https://www.nature.com/articles/s41586-026-11124-z/figures/10)**
+### [Extended Data Fig. 5 Analysis of arginine starvation dataset.](https://www.nature.com/articles/s41586-026-11124-z/figures/10)
 
 ![Extended Data Figure 5](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig10_ESM.jpg)
 
 Amino acid substitution matrices with counts (numbers in cells) and substitution fraction (colour) of the specific substitutions in control (a,b,c) and arginine depleted (d,e,f) breast cancer MB-231 cells. Substitution fraction is defined as ratio of substituted origin amino acids to its total observed count in the MS data.
 
-**[Extended Data Fig. 6 Analysis of leucine starvation dataset.](https://www.nature.com/articles/s41586-026-11124-z/figures/11)**
+### [Extended Data Fig. 6 Analysis of leucine starvation dataset.](https://www.nature.com/articles/s41586-026-11124-z/figures/11)
 
 ![Extended Data Figure 6](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig11_ESM.jpg)
 
 Amino acid substitution matrices with counts (numbers in cells) and substitution fraction (colour) of the specific substitutions in control (a,b) and leucine depleted (c,d) breast cancer MB-231 cells. Substitution fraction is defined as ratio of substituted origin amino acids to its total observed count in the MS data.
 
-**[Extended Data Fig. 7 Analysis of tryptophan/tyrosine starvation dataset.](https://www.nature.com/articles/s41586-026-11124-z/figures/12)**
+### [Extended Data Fig. 7 Analysis of tryptophan/tyrosine starvation dataset.](https://www.nature.com/articles/s41586-026-11124-z/figures/12)
 
 ![Extended Data Figure 7](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig12_ESM.jpg)
 
 Amino acid substitution matrices with counts (numbers in cells) and substitution fraction (colour) of the specific substitutions in control (a,b), tryptophan depleted (c,d) and tyrosine depleted (e,f) melanoma MD55A3 cells. Substitution fraction is defined as ratio of substituted origin amino acids to its total observed count in the MS data.
 
-**[Extended Data Fig. 8 Analysis of W &gt; D substitution-bearing peptides in three independent proteomic datasets.](https://www.nature.com/articles/s41586-026-11124-z/figures/13)**
+### [Extended Data Fig. 8 Analysis of W &gt; D substitution-bearing peptides in three independent proteomic datasets.](https://www.nature.com/articles/s41586-026-11124-z/figures/13)
 
 ![Extended Data Figure 8](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig13_ESM.jpg)
 
 (a) Venn diagram showing the number of W &gt; D identifications in each dataset, with overlaps indicating peptides detected in common. (b–f) Annotated MS/MS spectra of the five W &gt; D peptides identified across all three datasets (<sup>18</sup>O-labelled HeLa cells, healthy tissues, and W/Y-starved human cell lines). Some W &gt; D peptides were detected in multiple healthy tissues and starvation conditions (top left corner of each spectrum). Similarity of the experimental and predicted spectra in the top right corner of each spectrum. Fragments supporting the substitution are highlighted in red, the site-determining fragment is marked with a black star, and +2 Da/+4 Da suffixes on y-ion labels indicate the presence of one or two <sup>18</sup>O atoms at the precursor C-terminus.
 
-**[Extended Data Fig. 9 Analysis of proteasome inhibition dataset.](https://www.nature.com/articles/s41586-026-11124-z/figures/14)**
+### [Extended Data Fig. 9 Analysis of proteasome inhibition dataset.](https://www.nature.com/articles/s41586-026-11124-z/figures/14)
 
 ![Extended Data Figure 9](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig14_ESM.jpg)
 
 (Left) Violin plots showing the distributions of substitution abundances in untreated U2OS cells (blue) and MG-132–treated U2OS cells (red), shown separately for each biological replicate. The middle line within the violin shows the median. Number of observations in each replicate are indicated as N above each respective violin.
 
-**[Extended Data Fig. 10 Substitutions detected in recombinant antibody.](https://www.nature.com/articles/s41586-026-11124-z/figures/15)**
+### [Extended Data Fig. 10 Substitutions detected in recombinant antibody.](https://www.nature.com/articles/s41586-026-11124-z/figures/15)
 
 ![Extended Data Figure 10](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig15_ESM.jpg)
 

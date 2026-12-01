@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7323
+token_estimate: 7367
 ---
 
 # Intracellular thermometry uncovers spontaneous thermogenesis and associated thermal signaling
@@ -21,7 +21,7 @@ Conventional thermal biology has elucidated the physiological function of temper
 
 Temperature is one of the most influential physical parameters for human beings. During the cold times of the year, people enjoy traveling to tropical islands under the warmth they miss in the winter months. Seasonally, we sweat in summer and shiver in winter to maintain a constant body temperature. When we feel ill, one of the first things that people do is reach for a thermometer to see if they are sick. Regardless of recognition, our daily lives are deeply impacted by temperature and its variation. In biology, the temperature has a profound effect on the internal activities of living things, and thus, the relationship between temperature and organisms has long been a crucial target of scientific understanding (Box [1](https://www.nature.com/articles/s42003-021-02908-2#Sec2)). In both commonplace and academic cases, thermal detection devices such as alcohol-filled thermometers, thermistors, and infrared radiation detectors are important instruments to accurately inform us of an object’s temperature. Molecular thermometers are capable of downsizing the target of temperature measurement to the micro-meter scale or smaller, which includes biological cells. In this Perspective, we summarize how temperature has been investigated in the history of biological studies. An established field, called thermal biology, correlates temperature variation with the diverse functions of individual organisms and elucidates their molecular mechanisms. Most noteworthy; in recent years new developments in thermometry have allowed for temperature measurements to be performed at the single-cell level, which has revealed that in addition to the thermogenic properties of specific cells and organelles, temperature variation is a driving force of biological events.
 
-**Box 1 Keywords in biological studies that correlate temperature and physiological events. These indices are explained by representative literature**
+### Box 1 Keywords in biological studies that correlate temperature and physiological events. These indices are explained by representative literature
 
 ![Figure](acquisition/template-gaps-2026-09-16/box1-image-response.bin)
 
@@ -90,7 +90,7 @@ Further information on research design is available in the [Nature Research Repo
 
 We are grateful for financial support from PRESTO of JST and JSPS KAKENHI (17H03075 and 20H05785).
 
-## Contributions
+### Contributions
 
 S.U. organized this work. K.O. and S.U. wrote the paper with continuous discussion.
 
@@ -99,6 +99,14 @@ S.U. organized this work. K.O. and S.U. wrote the paper with continuous discussi
 ### Competing interests
 
 The authors declare no competing interests.
+
+## Peer review information
+
+*Communications Biology* thanks the anonymous reviewers for their contribution to the peer review of this work. Primary handling editors: Anam Akhtar. Peer reviewer reports are available.
+
+## Additional information
+
+**Publisher’s note** Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
 
 ## Supplementary information
 

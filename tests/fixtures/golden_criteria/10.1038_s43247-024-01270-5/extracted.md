@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11070
+token_estimate: 11158
 ---
 
 # Earlier spring greening in Northern Hemisphere terrestrial biomes enhanced net ecosystem productivity in summer
@@ -169,7 +169,7 @@ Codes used to generate main figures are available on request from the authors.
 
 The research was supported by the National Natural Science Foundation of China (Grant no. 41971031) and the National Science Fund for Distinguished Young Scholars (Grant no. 42225107).
 
-## Contributions
+### Contributions
 
 Conceptualization: Yijia Ren, Jianxiu Qiu, and Zhenzhong Zeng. Methodology: Yijia Ren, and Jianxiu Qiu. Investigation: Yijia Ren, Jianxiu Qiu, and Tianyao Yang. Writing—original draft: Yijia Ren, Jianxiu Qiu, and Zhenzhong Zeng. All authors contributed to reviewing & editing of this manuscript.
 
@@ -178,6 +178,16 @@ Conceptualization: Yijia Ren, Jianxiu Qiu, and Zhenzhong Zeng. Methodology: Yiji
 ### Competing interests
 
 The authors declare no competing interests.
+
+## Peer review
+
+### Peer review information
+
+*Communications Earth & Environment* thanks Cyrille Rathgeber and Camile Sothe for their contribution to the peer review of this work. Primary Handling Editor: Aliénor Lavergne. A peer review file is available.
+
+## Additional information
+
+**Publisher’s note** Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
 
 ## Supplementary information
 

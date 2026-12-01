@@ -236,7 +236,8 @@ def _build_markdown_render_plan(
     rendered_abstract_sections = tuple(
         section
         for section in article.sections
-        if normalize_text(section.kind).lower() == "abstract" and section.text.strip()
+        if normalize_text(section.kind).lower() == "abstract"
+        and (section.source_selector or section.text.strip())
     )
     lead_sections, remaining_body_sections = split_leading_abstract_context_sections(
         body_sections
@@ -244,7 +245,7 @@ def _build_markdown_render_plan(
     retained_sections = tuple(
         section
         for section in article.sections
-        if strip_markdown_images(section.text)
+        if (section.source_selector or strip_markdown_images(section.text))
         and normalize_text(section.kind).lower() in RETAINED_NON_BODY_SECTION_KINDS
     )
     supplementary_sections = tuple(
@@ -254,7 +255,8 @@ def _build_markdown_render_plan(
         and effective_include_supplementary
         and asset_profile == "all"
         and (
-            section.text.strip()
+            section.source_selector
+            or section.text.strip()
             or "](" in section.heading
             or (
                 index + 1 < len(article.sections)
@@ -267,6 +269,8 @@ def _build_markdown_render_plan(
     retained_ids = {
         id(section) for section in (*retained_sections, *supplementary_sections)
     }
+    source_abstracts = {id(s) for s in rendered_abstract_sections if s.source_selector}
+    retained_ids.update(source_abstracts)
     source_ordered_main_sections = tuple(
         section
         for section in article.sections
@@ -299,6 +303,8 @@ def _build_markdown_render_plan(
                 else None
             )
         )
+        if section.source_selector:
+            key = None
         if key is not None and key in by_kind:
             index = by_kind[key]
             previous = merged_main[index]
@@ -378,11 +384,17 @@ def _build_markdown_render_plan(
     )
     return _MarkdownRenderPlan(
         token_budget=token_budget,
-        abstract_text=first_abstract_text(
+        abstract_text=""
+        if source_abstracts
+        else first_abstract_text(
             abstract_text=article.metadata.abstract, sections=article.sections
         ),
-        abstract_sections=rendered_abstract_sections,
-        level_shift=compute_level_shift(body_sections or retained_sections),
+        abstract_sections=tuple(
+            s for s in rendered_abstract_sections if id(s) not in source_abstracts
+        ),
+        level_shift=0
+        if any(s.source_selector for s in article.sections)
+        else compute_level_shift(body_sections or retained_sections),
         include_figures=effective_include_figures,
         reference_count=resolve_reference_limit(
             effective_include_refs, len(article.references)
@@ -573,7 +585,10 @@ def _asset_image_markdown(
 
 
 def rewrite_markdown_asset_links(
-    markdown_text: str, assets: Sequence[Asset | Mapping[str, Any]] | None
+    markdown_text: str,
+    assets: Sequence[Asset | Mapping[str, Any]] | None,
+    *,
+    mark_inline: bool = False,
 ) -> str:
     if not markdown_text or not assets:
         return markdown_text
@@ -603,6 +618,8 @@ def rewrite_markdown_asset_links(
         ]
         if matches and len({item[1] for item in matches}) == 1:
             asset, replacement_path, _ = matches[0]
+            if mark_inline and isinstance(asset, Asset):
+                asset.render_state = "inline"
             return _asset_image_markdown(
                 asset, image_alt=image.alt, replacement_path=replacement_path
             )

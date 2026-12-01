@@ -90,10 +90,19 @@ def test_legacy_replay_json_yaml_h1_use_original_title(
         ]
         for label in retained:
             assert any(h.get_text(strip=True) == label for h in soup.select("h2, h3"))
-        assert list(map(_words, body_headings)) == list(
-            map(_words, expected_headings + retained)
-        )
-        assert len(article.sections) == 14  # plus Abstract and Extended Data
+        assert list(map(_words, body_headings)) == list(map(_words, expected_headings))
+        assert [s.heading for s in article.sections if s.kind == "back_matter"] == [
+            soup.select_one("#change-history").get_text(strip=True),
+            *retained,
+        ]
+        extended = soup.select_one("section[data-title^='Extended data']")
+        supplemental = [s for s in article.sections if s.kind == "supplementary"]
+        assert [
+            soup.select_one(s.source_selector) for s in supplemental
+        ] == extended.select("h2, h3")
+        assert len(article.sections) == 1 + len(source_headings) + 1 + len(
+            retained
+        ) + len(extended.select("h2, h3"))
 
 
 def test_plos_scientific_identifier_survives_source_to_yaml_and_rendered_title():

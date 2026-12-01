@@ -74,7 +74,7 @@ def extract_asset_html_scopes(
     *,
     title: str | None = None,
 ) -> tuple[str, str]:
-    cleaned_html, active_root = _normalized_root_html(html_text)
+    cleaned_html, active_root = _normalized_root_html(html_text, source_url=source_url)
     if active_root is None:
         extraction_sidecars = extract_html_extraction_sidecars(
             html_text, source_url, title=title
@@ -83,7 +83,9 @@ def extract_asset_html_scopes(
         return cleaned_html, ""
 
     body_html, supplementary_html, _ = _extract_asset_html_scope_fragments(
-        cleaned_html, active_root
+        cleaned_html,
+        active_root,
+        source_url=source_url,
     )
     return body_html, supplementary_html
 
@@ -94,7 +96,7 @@ def extract_source_data_html_scope(
     *,
     title: str | None = None,
 ) -> str:
-    cleaned_html, active_root = _normalized_root_html(html_text)
+    cleaned_html, active_root = _normalized_root_html(html_text, source_url=source_url)
     if active_root is None:
         extraction_sidecars = extract_html_extraction_sidecars(
             html_text, source_url, title=title
@@ -102,7 +104,9 @@ def extract_source_data_html_scope(
         return str(extraction_sidecars["cleaned_html"] or "")
 
     _, _, source_data_html = _extract_asset_html_scope_fragments(
-        cleaned_html, active_root
+        cleaned_html,
+        active_root,
+        source_url=source_url,
     )
     return source_data_html
 

@@ -134,6 +134,7 @@ def test_forest_body_order_and_extended_table_entry_match_source():
         source="springer_html",
         metadata={"title": fixture.title},
         markdown_text=extraction["markdown_text"],
+        body_sections=extraction.get("body_sections"),
         abstract_sections=extraction["abstract_sections"],
         section_hints=extraction["section_hints"],
     )

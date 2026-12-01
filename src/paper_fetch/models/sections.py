@@ -164,6 +164,9 @@ def filtered_body_sections(sections: Sequence[Section]) -> list[Section]:
         if strip_markdown_images(_normalized_text_field(getattr(section, "text", None)))
         and _normalized_text_field(getattr(section, "kind", None)).lower()
         not in BODY_SECTION_EXCLUDED_KINDS
+        and not (
+            getattr(section, "source_selector", None) and section.kind == "back_matter"
+        )
     ]
 
 
@@ -173,6 +176,9 @@ def renderable_body_sections(sections: Sequence[Section]) -> list[Section]:
     for index, section in enumerate(section_list):
         kind = _normalized_text_field(getattr(section, "kind", None)).lower()
         if kind in BODY_SECTION_EXCLUDED_KINDS:
+            continue
+        if section.source_selector and (section.text or section.heading):
+            renderable.append(section)
             continue
         if strip_markdown_images(
             _normalized_text_field(getattr(section, "text", None))
@@ -256,7 +262,10 @@ def split_leading_abstract_context_sections(
     remaining_index = 0
     for index, section in enumerate(sections):
         normalized_heading = normalize_text(section.heading).lower()
-        if normalized_heading in LEADING_ABSTRACT_CONTEXT_HEADINGS:
+        if (
+            not section.source_selector
+            and normalized_heading in LEADING_ABSTRACT_CONTEXT_HEADINGS
+        ):
             lead_sections.append(section)
             remaining_index = index + 1
             continue

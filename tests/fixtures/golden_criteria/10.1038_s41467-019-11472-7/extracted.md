@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13217
+token_estimate: 13294
 ---
 
 # Global ecological predictors of the soil priming effect
@@ -127,7 +127,7 @@ The complete dataset associated with this paper has been deposited in figshare: 
 
 This project has received funding from the European Union’s Horizon 2020 research and innovation programme under the Marie Sklodowska-Curie grant agreement No 702057. F.B., J.L., A.V., C.G., T.H. thank the Spanish Ministry and FEDER funds for the CICYT project AGL2017–85755-R, the CSIC projects 201740I008 and I-LINK + 2018 (LINKA20069), and funds from “Fundación Séneca” from Murcia Province (19896/GERM/15). M.D-B. acknowledges support from the Marie Sklodowska-Curie Actions of the Horizon 2020 Framework Programme H2020-MSCA-IF-2016 under REA grant agreement n°702057. S.A and F.D.A were supported by FONDECYT 1170995. C.A.P is grateful to IAI-CRN 3005. C.A.P and F.D.A were supported by PFB-23 (from CONICYT) and P05–002 (from Millennium Scientific Initiative) to the Institute of Ecology and Biodiversity, Chile. N.A.C is grateful to Churchill College (University of Cambridge) for financial support and to Dr. Vicki Parry for fieldwork assistance. S.R acknowledges support from the Department of Energy Terrestrial Ecosystem Sciences Program (DESC-0008168) and the USGS Ecosystems Mission Area. A.A.B. and F.S. acknowledge support from Jennifer Harden and Sebastian Doetterl for prior works and information about sites along the Merced Chronosequence and from Benjamin Sulman for help during sampling. The Arizona research sites were established with the support of an EPA‐STAR Graduate Fellowship (U-916251), a Merriam-Powell Center for Environmental Research Graduate Fellowship, an Achievement Rewards for College Scientists (ARCS) Foundation of Arizona Scholarship, and McIntire-Stennis appropriations to Northern Arizona University and the State of Arizona. Any use of trade, firm, or product names is for descriptive purposes only and does not imply endorsement by the U.S. Government.
 
-## Contributions
+### Contributions
 
 F.B. and M.D.-B. designed the research and analyzed data. M.D.-B. designed the field study and coordinated all field and laboratory operations. Field data were collected by M.D.-B. D.J.E., M.A.B, S.A., F.D.A., A.A.B., N.A.C., A.G., L.GV., S.C.H., P.E.H., Z.Y.S., M.K., H.L., S.N., V.M.P.R., C.A.P., S.C.R., F.S., C.S., B.W.S. and M.A.W. Laboratory analyses were done by F.B., N.J., A.V., C.G., T.H., J.L.M., P.T., N.F. and M.D.-B. Statistical models were developed by M.D.-B. in consultation with M.A.B. and F.B. The paper was written by F.B and M.D.-B, edited by N.F., and the rest of the co-authors contributed to improve it.
 
@@ -137,15 +137,21 @@ F.B. and M.D.-B. designed the research and analyzed data. M.D.-B. designed the f
 
 The authors declare no conflict of interest.
 
+## Additional information
+
+**Peer review information**: *Nature Communications* thanks Weixin Ding and the other anonymous reviewer(s) for their contribution to the peer review of this work.
+
+**Publisher’s note:** Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
 ## Supplementary information
 
 ### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-11472-7/MediaObjects/41467_2019_11472_MOESM1_ESM.pdf)
 
 ### [Reporting Summary (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-11472-7/MediaObjects/41467_2019_11472_MOESM2_ESM.pdf)
 
-## Supplementary Materials
+## Source data
 
-- [Source Data (download XLS )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-11472-7/MediaObjects/41467_2019_11472_MOESM3_ESM.xls)
+### [Source Data (download XLS )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-11472-7/MediaObjects/41467_2019_11472_MOESM3_ESM.xls)
 
 ## References (79 total, showing 79)
 

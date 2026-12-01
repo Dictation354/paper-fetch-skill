@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12457
+token_estimate: 12554
 ---
 
 # Embedding machine-learnt sub-grid variability improves climate model precipitation patterns
@@ -73,7 +73,7 @@ A 10-year simulation of the global atmosphere is carried out using both the SPEE
 
 Top row: Maps of the 10 year mean precipitation for the SPEEDY control (left) and hybrid experiment (right). Middle row: Precipitation error for the SPEEDY control (left) and the hybrid experiment (right) versus GPCP data for the same period. The area weighted RMSE values are included in the titles. Bottom row: The difference in the absolute errors of the SPEEDY control and hybrid runs (left) and the difference in precipitation standard deviation (*σ*<sub>Hybrid</sub> − *σ*<sub>SPEEDY</sub>) (right).
 
-Differences between the control and hybrid runs against the GPCP data are shown in the middle row. A 17% reduction in the global area-weighted root means squared error (RMSE) and a 19.9% reduction in the area-weighted RMSE within the tropics region (±23.5° latitude) are calculated for the time-mean over the 10-year simulation (Table [1](https://www.nature.com/articles/s43247-024-01885-8#Tab1)). Figure [3](https://www.nature.com/articles/s43247-024-01885-8#Fig3) (bottom left) shows the difference in the absolute errors between the hybrid and control run, note the difference in positive and negative range. As a whole, the hybrid model improves upon the RMSE of the control run. In the bottom right of Fig. [3](https://www.nature.com/articles/s43247-024-01885-8#Fig3), the difference in precipitation standard deviation are plotted with the tropics in the hybrid model exhibiting larger standard deviations.
+Differences between the control and hybrid runs against the GPCP data are shown in the middle row. A 17% reduction in the global area-weighted root means squared error (RMSE) and a 19.9% reduction in the area-weighted RMSE within the tropics region ( ±23.5° latitude) are calculated for the time-mean over the 10-year simulation (Table [1](https://www.nature.com/articles/s43247-024-01885-8#Tab1)). Figure [3](https://www.nature.com/articles/s43247-024-01885-8#Fig3) (bottom left) shows the difference in the absolute errors between the hybrid and control run, note the difference in positive and negative range. As a whole, the hybrid model improves upon the RMSE of the control run. In the bottom right of Fig. [3](https://www.nature.com/articles/s43247-024-01885-8#Fig3), the difference in precipitation standard deviation are plotted with the tropics in the hybrid model exhibiting larger standard deviations.
 
 **Table 1.** Area-weighted root-mean-squared-errors (RMSE)
 
@@ -217,7 +217,7 @@ All code used to produce the results presented is available at the following pub
 
 SG and DG were funded by EPSRC project EP/W007711/1 “Software Environment for Actionable & VVUQ-evaluated Exascale Applications" (SEAVEA). JB was funded by EPSRC project EP/V520263/1 “Maths DTP 2020 University College London". The skew-T log-p diagram was plotted using MetPy<sup>[40](https://www.nature.com/articles/s43247-024-01885-8#ref-CR40)</sup>.
 
-## Contributions
+### Contributions
 
 D.G.; Conceptualisation, Methodology, Software, Validation, Writing - Original Draft, Writing - Review & Editing. J.B.; Methodology, Software, Validation, Formal analysis, Writing - Original Draft, Writing - Review & Editing, Visualization. C.M.; Conceptualisation, Methodology, Data Curation, Writing - Original Draft, Writing - Review & Editing, Supervision. S.G.; Conceptualisation, Methodology, Writing - Original Draft, Writing - Review & Editing, Supervision.
 
@@ -226,6 +226,18 @@ D.G.; Conceptualisation, Methodology, Software, Validation, Writing - Original D
 ### Competing interests
 
 The authors declare no competing interests.
+
+## Peer review
+
+### Peer review information
+
+*Communications Earth & Environment* thanks Brian Henn and the other, anonymous, reviewer(s) for their contribution to the peer review of this work. Primary Handling Editors: Rahim Barzegar and Alireza Bahadori. A peer review file is available.
+
+## Additional information
+
+**Publisher’s note** Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+## Supplementary information
 
 ## References (48 total, showing 48)
 

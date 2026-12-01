@@ -397,6 +397,7 @@ def _build_springer_inline_article(fixture: GoldenCorpusFixture):
             content_type="text/html",
             body=html_text.encode("utf-8"),
             markdown_text=extraction_payload["markdown_text"],
+            body_sections=extraction_payload.get("body_sections"),
             merged_metadata=merged_metadata,
             diagnostics={
                 "availability_diagnostics": diagnostics.to_dict(),

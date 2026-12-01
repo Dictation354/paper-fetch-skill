@@ -1,6 +1,7 @@
 """Captured abstract-only HTML retains its diagnosis after injected PDF recovery."""
 
 import pytest
+from bs4 import BeautifulSoup
 
 from paper_fetch.models import FetchEnvelope, Quality
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
@@ -15,7 +16,7 @@ from tests.support.acquired_publisher_inputs import _record, _response
 @pytest.mark.parametrize(
     "doi,capture,expected_reason",
     [
-        ("10.1186/s40359-026-04991-8", "template-gaps-2026-09-16", "insufficient_body"),
+        ("10.1186/s40359-026-04991-8", "template-gaps-2026-09-16", "abstract_only"),
         (
             "10.1038/s41419-026-09210-1",
             "requested-templates-2026-09-16",
@@ -27,6 +28,8 @@ def test_abstract_only_diagnostic_survives_successful_pdf_recovery(
     doi, capture, expected_reason, monkeypatch
 ):
     record, body = _record(doi, f"acquisition/{capture}/article-response.html")
+    main = BeautifulSoup(body, "lxml").select_one(".c-article-body .main-content")
+    assert main is not None and not main.get_text(strip=True)
     transport = FixtureHtmlTransport({record["requested_url"]: _response(record, body)})
     metadata = {"doi": doi, "landing_page_url": record["requested_url"]}
     client = SpringerClient(transport, {})
@@ -46,6 +49,7 @@ def test_abstract_only_diagnostic_survives_successful_pdf_recovery(
 
     def recovered_pdf(attempt, **kwargs):
         assert attempt.diagnostics.reason == expected_reason
+        assert attempt.body_sections is not None and not attempt.body_markdown
         return pdf
 
     monkeypatch.setattr(client, "_fetch_pdf_payload_from_html_attempt", recovered_pdf)
