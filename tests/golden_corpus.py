@@ -375,7 +375,6 @@ def _build_springer_inline_article(fixture: GoldenCorpusFixture):
         merged_metadata["doi"] = fixture.doi
     extraction_payload = _springer_markdown.extract_html_payload(
         html_text,
-        title=str(merged_metadata.get("title") or fixture.title),
         source_url=fixture.source_url,
     )
     abstract_sections = list(extraction_payload["abstract_sections"])
@@ -1391,7 +1390,6 @@ def _lightweight_springer_summary(fixture: GoldenCorpusFixture) -> dict[str, Any
     extraction_payload = _springer_markdown.extract_html_payload(
         html_text,
         fixture.source_url,
-        title=str(metadata.get("title") or fixture.title),
     )
     return {
         "doi": normalize_doi(str(metadata.get("doi") or fixture.doi)),

@@ -172,7 +172,7 @@ class SpringerHtmlTableTests(unittest.TestCase):
         )
 
         markdown = _springer_markdown.extract_html_payload(
-            html, SPRINGER_CLASSIC_LANDING_URL, title=SPRINGER_CLASSIC_TITLE
+            html, SPRINGER_CLASSIC_LANDING_URL
         )["markdown_text"]
 
         for chrome in (

@@ -95,30 +95,6 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
                 profile = springer_provider.springer_site_family_profile(url)
                 self.assertEqual(profile.name, expected)
 
-    def test_springer_ai_alt_disclaimer_cleanup_uses_id_contract_not_full_text(
-        self,
-    ) -> None:
-        soup = BeautifulSoup(
-            """
-            <article>
-              <figure>
-                <img src="fig1.png" aria-describedby="caption ai-alt-disclaimer-1">
-                <p id="ai-alt-disclaimer-1">Updated provider disclaimer text.</p>
-              </figure>
-              <figure>
-                <p>The alternative text for this image may have been generated using AI.</p>
-              </figure>
-            </article>
-            """,
-            "html.parser",
-        )
-
-        _springer_dom._remove_springer_ai_alt_disclaimers(soup)
-
-        self.assertIsNone(soup.find(id="ai-alt-disclaimer-1"))
-        self.assertEqual(soup.find("img").get("aria-describedby"), "caption")
-        self.assertIn("alternative text for this image", soup.get_text(" ", strip=True))
-
     def test_springer_expandable_box_survives_shared_html_cleanup(self) -> None:
         html = r"""
         <html>
@@ -165,7 +141,6 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
                 payload = _springer_markdown.extract_html_payload(
                     html,
                     url,
-                    title="Expandable Box Example",
                 )
                 markdown = payload["markdown_text"]
 
@@ -173,8 +148,6 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
                 self.assertIn("Preserved box prose.", markdown)
                 self.assertIn("$$\nx = y + 1\n$$", markdown)
                 self.assertNotIn("Hidden interface text.", markdown)
-                self.assertIn("Preserved box prose.", payload["cleaned_html"])
-                self.assertNotIn("Hidden interface text.", payload["cleaned_html"])
 
     def test_former_article_fallback_keeps_research_next_to_publisher_components(self):
         html = """<article><section><h3>Open Access</h3>
@@ -390,7 +363,6 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         extraction_payload = _springer_markdown.extract_html_payload(
             html_text,
             source_url,
-            title=str(merged_metadata.get("title") or ""),
         )
         extracted_assets = (
             []
@@ -506,11 +478,9 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
 </html>
 """
 
-        body_html, supplementary_html = _springer_assets.extract_asset_html_scopes(
-            html_text,
-            source_url,
-            title="Example Article",
-        )
+        body_html, supplementary_html, _ = _springer_markdown.extract_html_payload(
+            html_text, source_url
+        )["asset_scopes"]
         body_assets = _springer_assets.extract_scoped_html_assets(
             body_html,
             source_url,
@@ -562,15 +532,10 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
 </html>
 """
 
-        body_html, supplementary_html = _springer_assets.extract_asset_html_scopes(
-            html_text,
-            source_url,
-            title="Example Article",
-        )
-        source_data_html = _springer_assets.extract_source_data_html_scope(
-            html_text,
-            source_url,
-            title="Example Article",
+        body_html, supplementary_html, source_data_html = (
+            _springer_markdown.extract_html_payload(html_text, source_url)[
+                "asset_scopes"
+            ]
         )
         all_assets = _springer_assets.extract_scoped_html_assets(
             body_html,
@@ -669,10 +634,10 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         </html>
         """
 
-        markdown = html_springer_nature.extract_springer_nature_markdown(
+        markdown = _springer_markdown.extract_html_payload(
             html,
             "https://www.nature.com/articles/ngeo689",
-        )
+        )["markdown_text"]
 
         self.assertIn("## Fossil fuel CO<sub>2</sub> emissions", markdown)
         self.assertNotIn("## Fossil fuel CO 2 emissions", markdown)
@@ -696,10 +661,10 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         </html>
         """
 
-        markdown = html_springer_nature.extract_springer_nature_markdown(
+        markdown = _springer_markdown.extract_html_payload(
             html,
             "https://link.springer.com/article/10.1007/example",
-        )
+        )["markdown_text"]
 
         self.assertIn("## 1 Introduction", markdown)
         self.assertIn("### 3.1 Glaciers", markdown)
@@ -745,10 +710,10 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
 
         for url in urls:
             with self.subTest(url=url):
-                markdown = html_springer_nature.extract_springer_nature_markdown(
+                markdown = _springer_markdown.extract_html_payload(
                     html,
                     url,
-                )
+                )["markdown_text"]
 
                 self.assertIn(r"$\alpha _{i,t} = \updelta Q_{i,t}/E_{i,t}$", markdown)
                 self.assertIn("Existing $x + y$.", markdown)
@@ -790,10 +755,10 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         </html>
         """
 
-        markdown = html_springer_nature.extract_springer_nature_markdown(
+        markdown = _springer_markdown.extract_html_payload(
             html,
             "https://www.nature.com/articles/s41561-022-00912-7",
-        )
+        )["markdown_text"]
 
         self.assertIn(r"$s \left(\right. s + 1 \left.\right)$", markdown)
         self.assertIn(
@@ -840,6 +805,7 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
                           </div>
                         </figure>
                       </div>
+                      <p>We evaluated alternative text for this image.</p>
                     </div>
                   </section>
                 </div>
@@ -849,13 +815,15 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         </html>
         """
 
-        markdown = html_springer_nature.extract_springer_nature_markdown(
+        markdown = _springer_markdown.extract_html_payload(
             html,
             "https://www.nature.com/articles/s41467-023-36727-2",
-        )
+        )["markdown_text"]
 
         self.assertIn("**Figure 2.** **Variations in", markdown)
         self.assertIn("Panel description text.", markdown)
+        self.assertIn("We evaluated alternative text for this image.", markdown)
+        self.assertNotIn("may have been generated using AI", markdown)
         self.assertNotIn("γ CGR T", markdown)
         self.assertNotIn("$$", markdown)
         self.assertEqual(markdown.count("with varying dryness conditions."), 1)

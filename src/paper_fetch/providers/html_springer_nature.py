@@ -2,53 +2,16 @@
 
 from __future__ import annotations
 
-import re
 import urllib.parse
 from typing import Any
 
 from bs4 import NavigableString, Tag
 
-from ..common_patterns import EXTENDED_DATA_PREFIX_PATTERN
-from ..extraction.html._runtime import clean_markdown
-from ..extraction.html.ui_tokens import SPRINGER_NATURE_SOURCE_DATA_LABEL
-from ..markdown.citations import (
-    COMMON_FIGURE_LINE_PATTERN,
-    COMMON_LABEL_PATTERN,
-    clean_citation_markers,
-    normalize_inline_citation_markdown,
-)
+from ..markdown.citations import clean_citation_markers
 from ..models import normalize_text
 from ..provider_catalog import matching_provider_domain, provider_domain_matches
 
 NATURE_NEWS_BODY = ".c-article-main-column div.c-article-body.main-content"
-SPRINGER_NATURE_INLINE_ARTICLE_LINK_PATTERN = re.compile(
-    r"\[([^\]]+)\]\((?:/(?:article|articles)/[^)]+|#[^)]+)\)"
-)
-SPRINGER_NATURE_INLINE_LINK_UNWRAP_PATTERNS = (
-    SPRINGER_NATURE_INLINE_ARTICLE_LINK_PATTERN,
-)
-# Springer/Nature citation cleanup accepts abbreviated Extended Data figure and
-# table labels, so it keeps a provider-owned regex derived from the shared prefix.
-SPRINGER_NATURE_EXTENDED_DATA_LABEL_PATTERN = re.compile(
-    rf"\b((?:{EXTENDED_DATA_PREFIX_PATTERN}\s+(?:Fig|Figs|Tab|Tabs)|{EXTENDED_DATA_PREFIX_PATTERN}))"
-    r"\.?\s+(\d+[A-Za-z]?)\b",
-    flags=re.IGNORECASE,
-)
-SPRINGER_NATURE_CITATION_LABEL_PATTERNS = (
-    SPRINGER_NATURE_EXTENDED_DATA_LABEL_PATTERN,
-    COMMON_LABEL_PATTERN,
-)
-SPRINGER_NATURE_EXTENDED_DATA_FIGURE_LINE_PATTERN = re.compile(
-    rf"(?im)^{EXTENDED_DATA_PREFIX_PATTERN}\s+fig\.\s*[a-z0-9.-]+:.*$"
-)
-SPRINGER_NATURE_SOURCE_DATA_LINE_PATTERN = re.compile(
-    rf"(?im)^\s*{re.escape(SPRINGER_NATURE_SOURCE_DATA_LABEL)}\s*$"
-)
-SPRINGER_NATURE_FIGURE_LINE_PATTERNS = (
-    COMMON_FIGURE_LINE_PATTERN,
-    SPRINGER_NATURE_EXTENDED_DATA_FIGURE_LINE_PATTERN,
-    SPRINGER_NATURE_SOURCE_DATA_LINE_PATTERN,
-)
 
 
 def is_springer_nature_url(url: str) -> bool:
@@ -152,27 +115,3 @@ def _normalize_springer_nature_inline_mathjax(root: Any) -> None:
             node["class"] = [*node.get("class", []), "display-equation"]
         if value.startswith(r"\(") and value.endswith(r"\)") and len(value) > 4:
             node.string = f"${value[2:-2]}$"
-
-
-def extract_springer_nature_markdown(html_text: str, source_url: str) -> str:
-    from ._springer_markdown import extract_html_payload
-
-    return extract_html_payload(html_text, source_url, resolve_relative_images=False)[
-        "markdown_text"
-    ]
-
-
-def postprocess_springer_nature_markdown(markdown_text: str) -> str:
-    if not markdown_text:
-        return ""
-    cleaned = clean_citation_markers(
-        markdown_text,
-        unwrap_inline_links=True,
-        inline_link_patterns=SPRINGER_NATURE_INLINE_LINK_UNWRAP_PATTERNS,
-        normalize_labels=False,
-        label_patterns=SPRINGER_NATURE_CITATION_LABEL_PATTERNS,
-        drop_figure_lines=False,
-    )
-    cleaned = re.sub(r"(?m)^\s*[-*]\s*$", "", cleaned)
-    cleaned = normalize_inline_citation_markdown(cleaned)
-    return clean_markdown(cleaned, noise_profile="springer_nature")

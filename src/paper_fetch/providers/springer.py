@@ -51,7 +51,6 @@ from ..extraction.html.provider_rules import (
 from ..extraction.html.signals import summarize_html
 from ..extraction.html.tables import (
     render_table_markdown,
-    table_placeholder,
 )
 from ..failure import FailureDiagnostics
 from ..http import (
@@ -342,8 +341,6 @@ def _cached_springer_html_payload(
     context: RuntimeContext,
     html_text: str,
     source_url: str,
-    *,
-    title: str | None = None,
 ) -> dict[str, Any]:
     key = context.build_parse_cache_key(
         provider="springer",
@@ -351,13 +348,11 @@ def _cached_springer_html_payload(
         source=source_url,
         body=html_text,
         parser=f"BeautifulSoup:{choose_parser()}",
-        config={"title": title or ""},
     )
     return context.get_or_set_parse_cache(
         key,
         lambda: _springer_markdown.extract_html_payload(
             html_text,
-            title=title,
             source_url=source_url,
         ),
         copy_value=True,
@@ -898,16 +893,13 @@ class SpringerClient(ProviderClient):
         *,
         context: RuntimeContext,
         fallback_label: str,
-        fallback_caption: str = "",
-        allow_image_asset: bool = False,
-        allow_degraded_placeholder: bool = False,
-        table_responses: dict[str, tuple[Any, str]] | None = None,
+        fallback_caption: str,
+        allow_image_asset: bool,
+        table_responses: dict[str, tuple[Any, str]],
         trace: list[TraceEvent] | None = None,
-    ) -> tuple[str | None, str | None, dict[str, Any] | None]:
+    ) -> tuple[str, str | None, dict[str, Any] | None]:
         try:
-            cached_response = (
-                table_responses.get(table_url) if table_responses is not None else None
-            )
+            cached_response = table_responses.get(table_url)
             if cached_response is None:
                 started = perf_counter()
                 response, response_url = self._fetch_html_response(
@@ -917,8 +909,7 @@ class SpringerClient(ProviderClient):
                     trace.append(
                         _springer_html_timing("springer_table_page", started, "ok")
                     )
-                if table_responses is not None:
-                    table_responses[table_url] = (response, response_url)
+                table_responses[table_url] = (response, response_url)
             else:
                 response, response_url = cached_response
         except ProviderFailure as exc:
@@ -928,16 +919,10 @@ class SpringerClient(ProviderClient):
                 )
             propagate_paywall(exc)
             reason = f"Springer inline table supplement for {fallback_label} could not be fetched ({exc.code}: {exc.message})."
-            if allow_degraded_placeholder:
-                return (
-                    _springer_degraded_table_placeholder(
-                        fallback_label, reason, fallback_caption, table_url
-                    ),
-                    reason,
-                    None,
-                )
             return (
-                None,
+                _springer_degraded_table_placeholder(
+                    fallback_label, reason, fallback_caption, table_url
+                ),
                 reason,
                 None,
             )
@@ -992,15 +977,13 @@ class SpringerClient(ProviderClient):
             markdown = render_table_markdown(table, label=label, caption=caption)
             if not normalize_text(markdown):
                 reason = f"Springer inline table supplement for {label} did not produce Markdown content."
-                if allow_degraded_placeholder:
-                    return (
-                        _springer_degraded_table_placeholder(
-                            label, reason, caption, table_url
-                        ),
-                        reason,
-                        None,
-                    )
-                return None, reason, None
+                return (
+                    _springer_degraded_table_placeholder(
+                        label, reason, caption, table_url
+                    ),
+                    reason,
+                    None,
+                )
             return markdown + notes, None, None
 
         if allow_image_asset:
@@ -1027,15 +1010,13 @@ class SpringerClient(ProviderClient):
                 )
 
         reason = f"Springer inline table supplement for {fallback_label} did not include a table element."
-        if allow_degraded_placeholder:
-            return (
-                _springer_degraded_table_placeholder(
-                    fallback_label, reason, fallback_caption, table_url
-                ),
-                reason,
-                None,
-            )
-        return None, reason, None
+        return (
+            _springer_degraded_table_placeholder(
+                fallback_label, reason, fallback_caption, table_url
+            ),
+            reason,
+            None,
+        )
 
     def _prepare_html_with_inline_tables(
         self,
@@ -1045,16 +1026,15 @@ class SpringerClient(ProviderClient):
         context: RuntimeContext,
         asset_profile: AssetProfile = "all",
         trace: list[TraceEvent] | None = None,
-    ) -> tuple[str, list[dict[str, str]], list[str], list[dict[str, Any]]]:
+    ) -> tuple[str, list[str], list[dict[str, Any]]]:
         table_responses: dict[str, tuple[Any, str]] = {}
         soup = BeautifulSoup(html_text, choose_parser())
         roots = _springer_dom.structured_article_roots(soup, source_url)
         if roots is None:
-            return html_text, [], [], []
+            return html_text, [], []
         article, _main = roots
         mark_article_sources(article)
         scope = prepare_article_scope(article)
-        table_entries: list[dict[str, str]] = []
         warnings: list[str] = []
         table_assets: list[dict[str, Any]] = []
         content_roots = article_content_roots(article, scope)
@@ -1106,19 +1086,17 @@ class SpringerClient(ProviderClient):
             allow_image_fallback = _springer_allows_extended_data_table_image_fallback(
                 label, table_url
             )
-            table_page_result = self._render_table_page_markdown(
-                table_url,
-                context=context,
-                fallback_label=label,
-                fallback_caption=caption,
-                allow_image_asset=allow_image_fallback,
-                allow_degraded_placeholder=True,
-                table_responses=table_responses,
-                trace=trace,
+            rendered_page_markdown, page_warning, asset = (
+                self._render_table_page_markdown(
+                    table_url,
+                    context=context,
+                    fallback_label=label,
+                    fallback_caption=caption,
+                    allow_image_asset=allow_image_fallback,
+                    table_responses=table_responses,
+                    trace=trace,
+                )
             )
-            rendered_page_markdown = table_page_result[0]
-            page_warning = table_page_result[1]
-            asset = table_page_result[2]
             if page_warning:
                 warnings.append(page_warning)
                 if supplementary and asset is None:
@@ -1132,15 +1110,12 @@ class SpringerClient(ProviderClient):
                             "figure_page_url": table_url,
                         }
                     )
-            if not rendered_page_markdown:
-                continue
 
             if asset is not None:
                 asset["render_state"] = "inline"
                 if supplementary:
                     asset["section"] = "supplementary"
                 table_assets.append(asset)
-            placeholder = table_placeholder(len(table_entries) + 1)
             block = soup.new_tag("p")
             block.string = rendered_page_markdown
             block["data-paper-fetch-markdown"] = "1"
@@ -1162,11 +1137,8 @@ class SpringerClient(ProviderClient):
                 node.insert(0, block)
             for control in node.select("a[data-test='table-link']"):
                 control.decompose()
-            table_entries.append(
-                {"placeholder": placeholder, "markdown": rendered_page_markdown}
-            )
 
-        return str(soup), table_entries, warnings, table_assets
+        return str(soup), warnings, table_assets
 
     def fetch_metadata(self, query: Mapping[str, str | None]) -> ProviderMetadata:
         raise ProviderFailure(
@@ -1232,7 +1204,7 @@ class SpringerClient(ProviderClient):
         merged_metadata = _springer_dom.merge_html_metadata(metadata, html_metadata)
         if not merged_metadata.get("doi"):
             merged_metadata["doi"] = normalized_doi
-        prepared_html, _, table_warnings, table_assets = (
+        prepared_html, table_warnings, table_assets = (
             self._prepare_html_with_inline_tables(
                 html_text,
                 response_url,
@@ -1246,7 +1218,6 @@ class SpringerClient(ProviderClient):
             context,
             prepared_html,
             response_url,
-            title=str(merged_metadata.get("title") or ""),
         )
         asset_body_html, asset_supplementary_html, asset_source_data_html = (
             extraction_payload.get("asset_scopes", ("", "", ""))
@@ -1414,19 +1385,11 @@ class SpringerClient(ProviderClient):
                 content.source_url,
                 content.content_type,
             )
-            title = normalize_text(
-                str(
-                    (content.merged_metadata or {}).get("title")
-                    if content is not None and content.merged_metadata
-                    else metadata.get("title") or ""
-                )
-            )
             asset_body_html, asset_supplementary_html, asset_source_data_html = (
                 _cached_springer_html_payload(
                     context,
                     html_text,
                     raw_payload.content.source_url,
-                    title=title or None,
                 )["asset_scopes"]
             )
             article_assets = _filter_springer_assets_for_profile(
@@ -1607,7 +1570,6 @@ class SpringerClient(ProviderClient):
             context,
             html_text,
             source_url,
-            title=str(metadata.get("title") or "") or None,
         )
         return str(extraction_payload.get(MARKDOWN_TEXT_KEY) or ""), extraction_payload
 
@@ -2057,8 +2019,6 @@ class SpringerClient(ProviderClient):
                 context,
                 html_text,
                 raw_payload.content.source_url,
-                title=str(article_metadata.get("title") or metadata.get("title") or "")
-                or None,
             )
             if not markdown_text:
                 markdown_text = str(

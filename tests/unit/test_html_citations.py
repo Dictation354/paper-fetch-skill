@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import unittest
 
 from bs4 import BeautifulSoup
@@ -11,11 +12,6 @@ from paper_fetch.markdown.citations import (
     make_numeric_citation_sentinel,
     normalize_inline_citation_markdown,
     numeric_citation_payload_from_html_node,
-)
-from paper_fetch.providers.html_springer_nature import (
-    SPRINGER_NATURE_CITATION_LABEL_PATTERNS,
-    SPRINGER_NATURE_FIGURE_LINE_PATTERNS,
-    SPRINGER_NATURE_INLINE_LINK_UNWRAP_PATTERNS,
 )
 
 
@@ -114,40 +110,18 @@ class HtmlCitationsTests(unittest.TestCase):
         self,
     ) -> None:
         cleaned = clean_citation_markers(
-            "See [details](/articles/example#ref-CR1) and Fig 1 for context.",
+            "See [details](/details) and Fig 1 for context.",
             unwrap_inline_links=True,
-            inline_link_patterns=SPRINGER_NATURE_INLINE_LINK_UNWRAP_PATTERNS,
+            inline_link_patterns=(re.compile(r"\[([^\]]+)\]\(/details\)"),),
             normalize_labels=True,
         )
 
         self.assertEqual(cleaned, "See details and Fig1 for context.")
 
-    def test_clean_citation_markers_keeps_extended_data_prefix_provider_specific(
-        self,
-    ) -> None:
-        generic = clean_citation_markers(
-            "Extended Data Fig 2 and Fig 1 are cited.",
-            unwrap_inline_links=True,
-            normalize_labels=True,
-        )
-        springer_nature = clean_citation_markers(
-            "See [details](/articles/example#ref-CR1), Extended Data Fig 2 and Fig 1.",
-            unwrap_inline_links=True,
-            inline_link_patterns=SPRINGER_NATURE_INLINE_LINK_UNWRAP_PATTERNS,
-            normalize_labels=True,
-            label_patterns=SPRINGER_NATURE_CITATION_LABEL_PATTERNS,
-        )
-
-        self.assertEqual(generic, "Extended Data Fig2 and Fig1 are cited.")
-        self.assertEqual(springer_nature, "See details, Extended Data Fig2 and Fig1.")
-
-    def test_clean_citation_markers_drops_springer_figure_lines_when_requested(
-        self,
-    ) -> None:
+    def test_clean_citation_markers_drops_figure_lines_when_requested(self) -> None:
         cleaned = clean_citation_markers(
-            "Fig. 1: Caption that should be removed.\n\nSource data\n\n## Results",
+            "Fig. 1: Figure caption.\n\n## Results",
             drop_figure_lines=True,
-            figure_line_patterns=SPRINGER_NATURE_FIGURE_LINE_PATTERNS,
         )
 
         self.assertEqual(cleaned, "## Results")

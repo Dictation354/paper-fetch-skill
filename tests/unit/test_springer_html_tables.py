@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from paper_fetch.providers import _springer_assets
+from paper_fetch.providers import _springer_dom
 from paper_fetch.providers import springer as springer_provider
 from paper_fetch.runtime import RuntimeContext
 from tests.golden_criteria import golden_criteria_asset
@@ -182,18 +182,18 @@ class SpringerHtmlTableTests(unittest.TestCase):
     ) -> None:
         self.assertIn(
             "supplementary information",
-            _springer_assets.SPRINGER_SUPPLEMENTARY_SECTION_TITLES,
+            _springer_dom.SPRINGER_SUPPLEMENTARY_SECTION_TITLES,
         )
         self.assertIn(
             "extended data figures and tables",
-            _springer_assets.SPRINGER_SUPPLEMENTARY_SECTION_TITLES,
+            _springer_dom.SPRINGER_SUPPLEMENTARY_SECTION_TITLES,
         )
         self.assertNotIn(
-            "references", _springer_assets.SPRINGER_SUPPLEMENTARY_SECTION_TITLES
+            "references", _springer_dom.SPRINGER_SUPPLEMENTARY_SECTION_TITLES
         )
         self.assertNotIn(
             "acknowledgements",
-            _springer_assets.SPRINGER_SUPPLEMENTARY_SECTION_TITLES,
+            _springer_dom.SPRINGER_SUPPLEMENTARY_SECTION_TITLES,
         )
 
     def _article_with_inline_table(
@@ -833,7 +833,7 @@ def test_article_fallback_replaces_only_inline_table_title(monkeypatch):
 
     monkeypatch.setattr(client, "_render_table_page_markdown", render)
     with RuntimeContext(env={}, transport=client.transport) as context:
-        prepared, _, _, _ = client._prepare_html_with_inline_tables(
+        prepared, _, _ = client._prepare_html_with_inline_tables(
             html, url, context=context
         )
     for source in [html, prepared]:

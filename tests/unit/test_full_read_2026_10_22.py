@@ -185,17 +185,12 @@ def test_literal_comparison_remains_visible_in_list(distance):
 
 
 def test_caption_action_link_does_not_swallow_following_paragraph():
-    soup = BeautifulSoup(
-        '<article><figure><figcaption>Figure 8: Measurement.</figcaption><div class="c-article-section__figure-description"><p>Caption explanation.</p><a href="/viewer">PowerPoint slide</a></div><img src="/chart.png"/></figure><p>Following scientific paragraph.</p></article>',
-        "lxml",
-    )
-    lines = []
-    render_container_markdown(soup.article, lines, level=2)
-    from paper_fetch.providers.html_springer_nature import (
-        postprocess_springer_nature_markdown,
-    )
+    from paper_fetch.providers._springer_markdown import extract_html_payload
 
-    output = postprocess_springer_nature_markdown("\n".join(lines))
+    html = '<article><figure><figcaption>Figure 8: Measurement.</figcaption><div class="c-article-section__figure-description"><p>Caption explanation.</p><a href="/viewer">PowerPoint slide</a></div><img src="/chart.png"/></figure><p>Following scientific paragraph.</p></article>'
+    output = extract_html_payload(html, "https://www.nature.com/articles/example")[
+        "markdown_text"
+    ]
     rendered = BeautifulSoup(
         MarkdownIt("commonmark", {"html": True}).render(output), "lxml"
     )

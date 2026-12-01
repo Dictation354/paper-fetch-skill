@@ -16,7 +16,6 @@ from ..extraction.html.assets import (
     PREVIEW_IMAGE_ATTRS,
     SUPPLEMENTARY_KIND,
     AssetDownloadOptions,
-    FigurePageFetcher,
     _soup_attr_url,
     download_assets,
     looks_like_full_size_asset_url,
@@ -60,32 +59,6 @@ from ._springer_dom import (
     extract_full_size_figure_image_url,
     promote_springer_media_url_to_full_size,
 )
-from ._springer_dom import (
-    SPRINGER_SUPPLEMENTARY_SECTION_TITLES as SPRINGER_SUPPLEMENTARY_SECTION_TITLES,
-)
-
-
-def extract_asset_html_scopes(
-    html_text: str,
-    source_url: str,
-    *,
-    title: str | None = None,
-) -> tuple[str, str]:
-    from ._springer_markdown import extract_html_payload
-
-    body, supplementary, _ = extract_html_payload(html_text, source_url)["asset_scopes"]
-    return body, supplementary
-
-
-def extract_source_data_html_scope(
-    html_text: str,
-    source_url: str,
-    *,
-    title: str | None = None,
-) -> str:
-    from ._springer_markdown import extract_html_payload
-
-    return extract_html_payload(html_text, source_url)["asset_scopes"][2]
 
 
 def extract_springer_table_image_url(
@@ -590,7 +563,7 @@ def figure_download_candidates(
     *,
     asset: Mapping[str, Any],
     user_agent: str,
-    figure_page_fetcher: FigurePageFetcher | None = None,
+    **_kwargs,
 ) -> list[str]:
     candidates = _known_figure_candidates(asset)
     preview_url = normalize_text(
@@ -600,28 +573,22 @@ def figure_download_candidates(
     figure_page_url = normalize_text(str(asset.get("figure_page_url") or ""))
     if figure_page_url:
         try:
-            if figure_page_fetcher is not None:
-                page_result = figure_page_fetcher(figure_page_url)
-                if page_result is None:
-                    raise ValueError("missing figure-page HTML")
-                page_html, page_url = page_result
-            else:
-                response = transport.request(
-                    "GET",
-                    figure_page_url,
-                    headers={
-                        "User-Agent": user_agent,
-                        "Accept": "text/html,application/xhtml+xml",
-                    },
-                    timeout=20,
-                    retry_on_rate_limit=True,
-                    retry_on_transient=True,
-                )
-                page_html = decode_html(
-                    response["body"],
-                    content_type=header_value(response.get("headers"), "content-type"),
-                )
-                page_url = str(response["url"] or figure_page_url)
+            response = transport.request(
+                "GET",
+                figure_page_url,
+                headers={
+                    "User-Agent": user_agent,
+                    "Accept": "text/html,application/xhtml+xml",
+                },
+                timeout=20,
+                retry_on_rate_limit=True,
+                retry_on_transient=True,
+            )
+            page_html = decode_html(
+                response["body"],
+                content_type=header_value(response.get("headers"), "content-type"),
+            )
+            page_url = str(response["url"] or figure_page_url)
             full_size_url = extract_full_size_figure_image_url(page_html, page_url)
             if full_size_url:
                 candidates.append(full_size_url)
@@ -647,9 +614,6 @@ def download_assets_for_springer(
     output_dir,
     user_agent: str,
     asset_profile="all",
-    figure_page_fetcher: FigurePageFetcher | None = None,
-    browser_context_seed: Mapping[str, Any] | None = None,
-    seed_urls: list[str] | None = None,
     runtime_context: Any | None = None,
 ):
     asset_download_concurrency = resolve_asset_download_concurrency(
@@ -686,8 +650,6 @@ def download_assets_for_springer(
         user_agent=user_agent,
         asset_profile=asset_profile,
         options=AssetDownloadOptions(
-            figure_page_fetcher=figure_page_fetcher,
-            browser_context_seed=browser_context_seed,
             candidate_builder=lambda _transport, *, asset, **_kwargs: (
                 _known_figure_candidates(asset)
             ),
@@ -706,7 +668,6 @@ def download_assets_for_springer(
         user_agent=user_agent,
         asset_profile=asset_profile,
         options=AssetDownloadOptions(
-            browser_context_seed=browser_context_seed,
             asset_download_concurrency=asset_download_concurrency,
             provider_name="springer",
             runtime_context=runtime_context,
@@ -733,12 +694,9 @@ def download_assets_for_springer(
 
 
 __all__ = [
-    "SPRINGER_SUPPLEMENTARY_SECTION_TITLES",
     "download_assets_for_springer",
-    "extract_asset_html_scopes",
     "extract_html_assets",
     "extract_scoped_html_assets",
-    "extract_source_data_html_scope",
     "extract_springer_table_image_url",
     "figure_download_candidates",
 ]

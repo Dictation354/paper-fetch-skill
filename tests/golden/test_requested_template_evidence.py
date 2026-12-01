@@ -94,9 +94,7 @@ def _springer_original(doi):
     html = body.decode()
     metadata = _springer_dom.parse_html_metadata(html, record["requested_url"])
     assert metadata["doi"] == doi
-    extraction = _springer_markdown.extract_html_payload(
-        html, record["requested_url"], title=metadata["title"]
-    )
+    extraction = _springer_markdown.extract_html_payload(html, record["requested_url"])
     return record, html, metadata, extraction["markdown_text"]
 
 

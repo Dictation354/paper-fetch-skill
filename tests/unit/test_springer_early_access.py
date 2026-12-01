@@ -2,7 +2,7 @@
 
 import pytest
 
-from paper_fetch.providers import _springer_dom
+from paper_fetch.providers._springer_markdown import extract_html_payload
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.providers.springer import _raise_for_springer_paywall
 
@@ -35,4 +35,7 @@ def test_early_access_attachment_description_is_not_article_body(main):
     if main:
         html += '<section data-title="Main"><p>Actual main article.</p></section>'
     html += "</div>"
-    assert _springer_dom.early_access_without_body(html) is not main
+    payload = extract_html_payload(html, "https://www.nature.com/articles/example")
+    assert [section.text for section in payload["confirmed_body_sections"]] == (
+        ["Actual main article."] if main else []
+    )

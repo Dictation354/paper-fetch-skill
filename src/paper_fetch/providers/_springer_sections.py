@@ -684,5 +684,4 @@ def extract_structured_sections(
             for i, s in enumerate(body_sections)
             if s.heading
         ],
-        "cleaned_html": str(article),
     }

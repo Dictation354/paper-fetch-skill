@@ -7,7 +7,6 @@ from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup, Tag
 
-from ..extraction.html._runtime import clean_markdown
 from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
 from ._html_references import (
@@ -20,9 +19,6 @@ from ._html_references import (
     _reference_year,
 )
 from ._springer_authors import extract_authors
-from ._springer_dom import (
-    _remove_springer_ai_alt_disclaimers as _remove_springer_ai_alt_disclaimers,
-)
 from ._springer_sections import (
     article_content_roots,
     extract_structured_sections,
@@ -30,10 +26,6 @@ from ._springer_sections import (
     prepare_article_scope,
 )
 from .html_springer_nature import structured_article_roots
-
-
-def extract_article_markdown(cleaned_html: str, source_url: str) -> str:
-    return extract_html_payload(cleaned_html, source_url)["markdown_text"]
 
 
 def _extract_references(reference_soup: Tag, source_url: str) -> list[dict]:
@@ -85,9 +77,6 @@ def _extract_references(reference_soup: Tag, source_url: str) -> list[dict]:
 def extract_html_payload(
     html_text: str,
     source_url: str,
-    *,
-    title: str | None = None,
-    resolve_relative_images: bool = True,
 ) -> dict[str, Any]:
     parsed_url = urlsplit(source_url)
     if (
@@ -110,9 +99,7 @@ def extract_html_payload(
         article, main = roots
         mark_article_sources(article)
         prepare_retained_object_links(article, source_url)
-        # The standalone Markdown renderer also accepts HTML with local asset paths.
-        image_selector = "img[src]" if resolve_relative_images else "img[src^='//']"
-        for image in article.select(image_selector):
+        for image in article.select("img[src]"):
             image["src"] = urljoin(source_url, image["src"])
         scope = prepare_article_scope(article)
         extracted_references = []
@@ -160,7 +147,6 @@ def extract_html_payload(
             "asset_scopes": ("", "", ""),
             "abstract_sections": [],
             "section_hints": [],
-            "cleaned_html": "",
         }
     extracted_authors = extract_authors(html_text)
     return {
@@ -170,9 +156,4 @@ def extract_html_payload(
     }
 
 
-__all__ = [
-    "_remove_springer_ai_alt_disclaimers",
-    "clean_markdown",
-    "extract_article_markdown",
-    "extract_html_payload",
-]
+__all__ = ["extract_html_payload"]

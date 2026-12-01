@@ -119,7 +119,7 @@ def test_forest_body_order_and_extended_table_entry_match_source():
 
     transport = FixtureHtmlTransport({})
     with RuntimeContext(env={}, transport=transport) as context:
-        prepared, entries, warnings, assets = SpringerClient(
+        prepared, warnings, assets = SpringerClient(
             transport, {}
         )._prepare_html_with_inline_tables(
             str(soup),
@@ -127,8 +127,8 @@ def test_forest_body_order_and_extended_table_entry_match_source():
             context=context,
             asset_profile="body",
         )
-    assert not entries and not warnings and not assets
-    extraction = extract_html_payload(prepared, fixture.source_url, title=fixture.title)
+    assert not warnings and not assets
+    extraction = extract_html_payload(prepared, fixture.source_url)
     prepared_article = article_from_markdown(
         doi=fixture.doi,
         source="springer_html",

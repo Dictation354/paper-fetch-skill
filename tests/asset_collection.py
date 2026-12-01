@@ -177,9 +177,7 @@ def source_markdown(row):
             markdown = frontiers._replace_markdown_urls(markdown, replacements)
         return markdown
     if provider == "springer":
-        return _springer_markdown.extract_html_payload(
-            raw, url, title=metadata["title"]
-        )["markdown_text"]
+        return _springer_markdown.extract_html_payload(raw, url)["markdown_text"]
     if provider == "oxfordacademic":
         return _oxfordacademic_html.extract_markdown(
             raw, url, metadata=metadata

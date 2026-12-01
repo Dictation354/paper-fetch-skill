@@ -4,10 +4,10 @@ import pytest
 from bs4 import BeautifulSoup
 
 from paper_fetch.providers._atypon_browser_workflow_profiles import publisher_profile
+from paper_fetch.providers._springer_markdown import extract_html_payload
 from paper_fetch.providers.atypon_browser_workflow.normalization import (
     _normalize_special_blocks,
 )
-from paper_fetch.providers.html_springer_nature import extract_springer_nature_markdown
 
 
 @pytest.mark.parametrize(
@@ -53,22 +53,22 @@ def test_existing_dom_hooks_keep_the_single_container_contract():
 
 
 @pytest.mark.parametrize("scheme", ["http", "https"])
-def test_springer_image_src_uses_article_scheme_and_preserves_other_urls(scheme):
+def test_springer_image_src_resolves_relative_to_article_url(scheme):
     html = (
         '<article><p>Body.</p><figure><img src="//media.nature.com/lw767/a.jpg">'
-        '</figure><figure><img src="paper_assets/b.jpg"></figure>'
-        '<figure><img src="/tmp/c.jpg"></figure>'
+        '</figure><figure><img src="figures/b.jpg"></figure>'
+        '<figure><img src="/images/c.jpg"></figure>'
         '<figure><img src="data:image/png;base64,AA=="></figure>'
         '<figure><img src="https://cdn.example/d.jpg"></figure>'
         "<p>Literal //example.com/page</p></article>"
     )
-    rendered = extract_springer_nature_markdown(
+    rendered = extract_html_payload(
         html, f"{scheme}://www.nature.com/articles/example"
-    )
+    )["markdown_text"]
     assert f"]({scheme}://media.nature.com/lw767/a.jpg)" in rendered
     for url in (
-        "paper_assets/b.jpg",
-        "/tmp/c.jpg",
+        f"{scheme}://www.nature.com/articles/figures/b.jpg",
+        f"{scheme}://www.nature.com/images/c.jpg",
         "data:image/png;base64,AA==",
         "https://cdn.example/d.jpg",
     ):

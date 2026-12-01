@@ -430,12 +430,6 @@ class PublisherWaterfallTests(unittest.TestCase):
             mock.patch.object(
                 client, "_fetch_html_response", return_value=(response, landing_url)
             ),
-            mock.patch.object(
-                springer_markdown,
-                "extract_article_markdown",
-                return_value=f"# {SPRINGER_SAMPLE.title}\n\n## Results\n\n"
-                + ("Body text " * 120),
-            ),
             mock.patch.object(springer_provider, "fetch_pdf_over_http") as mocked_pdf,
         ):
             raw_payload = client.fetch_raw_fulltext(doi, metadata)
@@ -491,12 +485,6 @@ class PublisherWaterfallTests(unittest.TestCase):
                     "authors": [],
                     "raw_meta": {},
                 },
-            ),
-            mock.patch.object(
-                springer_markdown,
-                "extract_article_markdown",
-                return_value=f"# {SPRINGER_SAMPLE.title}\n\n## Results\n\n"
-                + ("Body text " * 120),
             ),
             mock.patch.object(springer_provider, "fetch_pdf_over_http") as mocked_pdf,
         ):
@@ -693,11 +681,6 @@ class PublisherWaterfallTests(unittest.TestCase):
         with (
             mock.patch.object(
                 client, "_fetch_html_response", return_value=(response, landing_url)
-            ),
-            mock.patch.object(
-                springer_markdown,
-                "extract_article_markdown",
-                return_value=f"# {SPRINGER_SAMPLE.title}\n\nShort abstract only.",
             ),
             mock.patch.object(
                 springer_provider,

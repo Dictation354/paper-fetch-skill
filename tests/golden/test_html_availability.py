@@ -280,7 +280,6 @@ class HtmlAvailabilityTests(unittest.TestCase):
                 extraction_payload = _springer_markdown.extract_html_payload(
                     html,
                     source_url,
-                    title=str(metadata.get("title") or ""),
                 )
                 diagnostics = assess_html_fulltext_availability(
                     extraction_payload["markdown_text"],

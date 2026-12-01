@@ -51,7 +51,6 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         extraction_payload = _springer_markdown.extract_html_payload(
             html_text,
             source_url,
-            title=str(merged_metadata.get("title") or ""),
         )
         extracted_assets = (
             []
@@ -199,11 +198,10 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
             "10.1038/s41561-022-00912-7", "original.html"
         ).read_text(encoding="utf-8")
 
-        body_html, supplementary_html = _springer_assets.extract_asset_html_scopes(
-            html_text, source_url
-        )
-        source_data_html = _springer_assets.extract_source_data_html_scope(
-            html_text, source_url
+        body_html, supplementary_html, source_data_html = (
+            _springer_markdown.extract_html_payload(html_text, source_url)[
+                "asset_scopes"
+            ]
         )
         assets = _springer_assets.extract_scoped_html_assets(
             body_html,
@@ -257,11 +255,10 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
             "10.1038/s41558-022-01584-2", "original.html"
         ).read_text(encoding="utf-8")
 
-        body_html, supplementary_html = _springer_assets.extract_asset_html_scopes(
-            html_text, source_url
-        )
-        source_data_html = _springer_assets.extract_source_data_html_scope(
-            html_text, source_url
+        body_html, supplementary_html, source_data_html = (
+            _springer_markdown.extract_html_payload(html_text, source_url)[
+                "asset_scopes"
+            ]
         )
         assets = _springer_assets.extract_scoped_html_assets(
             body_html,
@@ -316,11 +313,10 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
             "10.1038/s43247-024-01270-5", "original.html"
         ).read_text(encoding="utf-8")
 
-        body_html, supplementary_html = _springer_assets.extract_asset_html_scopes(
-            html_text, source_url
-        )
-        source_data_html = _springer_assets.extract_source_data_html_scope(
-            html_text, source_url
+        body_html, supplementary_html, source_data_html = (
+            _springer_markdown.extract_html_payload(html_text, source_url)[
+                "asset_scopes"
+            ]
         )
         assets = _springer_assets.extract_scoped_html_assets(
             body_html,
@@ -480,7 +476,6 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         extraction_payload = _springer_markdown.extract_html_payload(
             html_text,
             source_url,
-            title=str(merged_metadata.get("title") or ""),
         )
         abstract_sections = list(extraction_payload["abstract_sections"])
         diagnostics = assess_html_fulltext_availability(
@@ -581,7 +576,6 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         extraction_payload = _springer_markdown.extract_html_payload(
             html_text,
             source_url,
-            title=str(merged_metadata.get("title") or title),
         )
         abstract_sections = list(extraction_payload["abstract_sections"])
         diagnostics = assess_html_fulltext_availability(
@@ -654,7 +648,6 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         sample = golden_criteria_sample_for_doi("10.1038/s41586-020-1941-5")
         doi = str(sample["doi"])
         source_url = str(sample["source_url"])
-        title = str(sample["title"])
         html_text = golden_criteria_asset(doi, "original.html").read_text(
             encoding="utf-8", errors="ignore"
         )
@@ -662,7 +655,6 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         extraction_payload = _springer_markdown.extract_html_payload(
             html_text,
             source_url,
-            title=title,
         )
         markdown_text = extraction_payload["markdown_text"]
 

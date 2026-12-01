@@ -72,13 +72,13 @@ def test_springer_excluded_table_survives_prepare_and_final_render(
     transport = FixtureHtmlTransport({})  # Any table download is unexpected.
     with RuntimeContext(env={}, transport=transport) as context:
         client = SpringerClient(transport, {})
-        prepared, entries, warnings, assets = client._prepare_html_with_inline_tables(
+        prepared, warnings, assets = client._prepare_html_with_inline_tables(
             html,
             url,
             context=context,
             asset_profile=profile,
         )
-    assert not entries and not warnings and not assets
+    assert not warnings and not assets
     extraction = extract_html_payload(prepared, url)
     article = article_from_markdown(
         source="springer_html",

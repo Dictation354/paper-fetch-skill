@@ -172,7 +172,6 @@ def _execute_html_block_fixture(fixture: BlockFixture) -> BlockReplayResult:
     if fixture.provider == "springer":
         extraction = _springer_markdown.extract_html_payload(
             html_text,
-            title=fixture.title,
             source_url=fixture.source_url,
         )
         markdown_text = str(extraction["markdown_text"])

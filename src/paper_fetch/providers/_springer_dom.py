@@ -71,46 +71,7 @@ def access_check_html(html_text: str) -> str:
     return str(soup)
 
 
-def early_access_without_body(html_text: str) -> bool:
-    """Accepted-manuscript landing pages can contain only abstract and attachments."""
-    if "We’re sharing this article early" not in html_text:
-        return False
-    soup = BeautifulSoup(html_text, choose_parser())
-    body = soup.select_one(".c-article-body")
-    if body is None:
-        return True
-    auxiliary = {
-        "abstract",
-        "inline recommendations",
-        "author information",
-        "supplementary information",
-        "rights and permissions",
-        "about this article",
-    }
-    canonical = soup.select_one('link[rel="canonical"][href]')
-    if canonical and urllib.parse.urlsplit(canonical["href"]).hostname in {
-        "nature.com",
-        "www.nature.com",
-    }:
-        auxiliary.update(
-            {
-                "acknowledgements",
-                "funding",
-                "ethics declarations",
-                "additional information",
-                "source data",
-            }
-        )
-    return not any(
-        normalize_text(section.get("data-title")).casefold() not in auxiliary
-        and section.get("data-title")
-        and section.find(["p", "table", "figure"])
-        for section in body.select("section[data-title]")
-    )
-
-
 SPRINGER_MEDIA_SIZE_SEGMENT_PATTERN = re.compile(r"^(?:lw|w|m|h)\d+(?:h\d+)?$")
-SPRINGER_INLINE_FIGURE_SELECTORS = (".c-article-section__figure-item",)
 SPRINGER_FIGURE_DESCRIPTION_SELECTORS = (".c-article-section__figure-description",)
 # Springer figure headings are extracted from captions, alt text, and page URLs;
 # keep the caption regex provider-scoped while deriving its core label syntax.
@@ -201,12 +162,6 @@ SPRINGER_TABLE_IMAGE_REJECT_URL_TOKENS = (
     "social",
     "verify.nature.com",
 )
-SPRINGER_SUPPLEMENTARY_HOST_TOKENS = (
-    "static-content.springer.com/esm/",
-    "/mediaobjects/",
-)
-
-SPRINGER_AI_ALT_DISCLAIMER_ID_TOKEN = "ai-alt-disclaimer"
 SPRINGER_NON_SUPPLEMENTARY_BACK_MATTER_HEADINGS = (
     BACK_MATTER_HEADINGS - SUPPLEMENTARY_BACK_MATTER_HEADINGS
 )
@@ -349,45 +304,6 @@ def _springer_node_context_text(node: Any) -> str:
     else:
         parts.append(normalize_text(str(class_values or "")))
     return " ".join(part.lower() for part in parts if part)
-
-
-def _strip_ai_alt_disclaimer_references(root: Any) -> None:
-    if not isinstance(root, Tag):
-        return
-    for node in root.select(
-        f"[aria-describedby*='{SPRINGER_AI_ALT_DISCLAIMER_ID_TOKEN}']"
-    ):
-        if not isinstance(node, Tag):
-            continue
-        described_by = normalize_text(str(node.get("aria-describedby") or ""))
-        if not described_by:
-            continue
-        tokens = [
-            token
-            for token in described_by.split()
-            if SPRINGER_AI_ALT_DISCLAIMER_ID_TOKEN not in normalize_text(token).lower()
-        ]
-        if tokens:
-            node["aria-describedby"] = " ".join(tokens)
-        elif node.has_attr("aria-describedby"):
-            del node["aria-describedby"]
-
-
-def _remove_springer_ai_alt_disclaimers(root: Any) -> None:
-    if not isinstance(root, Tag):
-        return
-    removable_nodes: list[Tag] = []
-    seen: set[int] = set()
-
-    for node in root.select(f"[id*='{SPRINGER_AI_ALT_DISCLAIMER_ID_TOKEN}']"):
-        if isinstance(node, Tag) and id(node) not in seen:
-            removable_nodes.append(node)
-            seen.add(id(node))
-
-    for node in removable_nodes:
-        node.decompose()
-
-    _strip_ai_alt_disclaimer_references(root)
 
 
 def _springer_section_title_key(node: Any) -> str:
