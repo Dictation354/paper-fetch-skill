@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import re
 import urllib.parse
-from collections.abc import Mapping
 from typing import Any
 
 from bs4 import BeautifulSoup, Tag
@@ -13,6 +12,7 @@ from ....models.schema import AssetProfile
 from ....utils import normalize_text
 from ..parsing import choose_parser
 from ..provider_rules import provider_supplementary_text_tokens
+from ..shared import source_selector
 from .figures import extract_figure_assets
 from .formulas import extract_formula_assets
 
@@ -116,6 +116,12 @@ def _supplementary_asset_from_anchor(
         "section": "supplementary",
         "url": absolute_href,
         "source_href": href,
+        "anchor_key": source_selector(anchor),
+        **(
+            {"source_control_selector": anchor["data-paper-fetch-source"]}
+            if anchor.get("data-paper-fetch-source")
+            else {}
+        ),
         "source_page_url": source_url,
     }
 
@@ -125,28 +131,21 @@ def extract_supplementary_assets(
     source_url: str,
     *,
     noise_profile: str | None = None,
+    source_objects: bool = False,
 ) -> list[dict[str, str]]:
-
     soup = BeautifulSoup(html_text, choose_parser())
-    assets_by_key: dict[tuple[str, str], dict[str, str]] = {}
+    assets: dict[str, dict[str, str]] = {}
     for anchor in soup.find_all("a", href=True):
         asset = _supplementary_asset_from_anchor(
             anchor, source_url, noise_profile=noise_profile
         )
-        if asset is None:
-            continue
-        url = normalize_text(asset.get("url") or "")
-        key = (
-            url or normalize_text(asset.get("heading") or ""),
-            "supplementary",
-        )
-        existing = assets_by_key.get(key)
-        if existing is None:
-            assets_by_key[key] = asset
-            continue
-        if url and not normalize_text(existing.get("url") or ""):
-            existing["url"] = url
-    return list(assets_by_key.values())
+        if asset:
+            key = asset["anchor_key"] if source_objects else asset["url"]
+            if not source_objects:
+                asset.pop("anchor_key")
+                asset.pop("source_control_selector", None)
+            assets.setdefault(key, asset)
+    return list(assets.values())
 
 
 def extract_html_assets(
@@ -165,22 +164,6 @@ def extract_html_assets(
     )
 
 
-def _asset_url_candidates(asset: Mapping[str, Any]) -> set[str]:
-    candidates: set[str] = set()
-    for field in (
-        "url",
-        "preview_url",
-        "full_size_url",
-        "download_url",
-        "original_url",
-        "source_url",
-    ):
-        candidate = normalize_text(str(asset.get(field) or ""))
-        if candidate:
-            candidates.add(candidate)
-    return candidates
-
-
 def extract_scoped_html_assets(
     body_html_text: str,
     source_url: str,
@@ -194,16 +177,7 @@ def extract_scoped_html_assets(
         source_url,
         noise_profile=noise_profile,
     )
-    formula_url_candidates = (
-        set().union(*(_asset_url_candidates(asset) for asset in formula_assets))
-        if formula_assets
-        else set()
-    )
-    assets = [
-        asset
-        for asset in extract_figure_assets(body_html_text, source_url)
-        if not (_asset_url_candidates(asset) & formula_url_candidates)
-    ]
+    assets = extract_figure_assets(body_html_text, source_url)
     assets.extend(formula_assets)
     if asset_profile == "all":
         supplementary_scope = (

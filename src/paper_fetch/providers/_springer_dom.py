@@ -378,54 +378,55 @@ def _springer_collect_asset_sections(
     return supplementary_sections, source_data_sections
 
 
-def _springer_figure_caption(node: Any, soup: Any) -> str:
-    if not isinstance(node, Tag):
-        return ""
-    figcaption = node.find("figcaption")
-    if isinstance(figcaption, Tag):
-        caption = _clean_springer_asset_caption(figcaption)
-        if caption:
-            return caption
-    image = node.find("img")
-    if isinstance(image, Tag):
-        described_by = normalize_text(str(image.get("aria-describedby") or ""))
-        if described_by:
-            described_node = soup.find(id=described_by)
-            if isinstance(described_node, Tag):
-                caption = _clean_springer_asset_caption(described_node)
-                if caption:
-                    return caption
-    for context in (node, node.parent if isinstance(node.parent, Tag) else None):
-        if not isinstance(context, Tag):
-            continue
-        for selector in SPRINGER_FIGURE_DESCRIPTION_SELECTORS:
-            description = context.select_one(selector)
-            if isinstance(description, Tag):
-                caption = _clean_springer_asset_caption(description)
-                if caption:
-                    return caption
+def _springer_figure_contexts(node):
+    yield node
+    wrapper = node.find_parent(class_="c-article-section__figure")
+    if wrapper and len(wrapper.find_all("figure")) <= 1:
+        yield wrapper
+
+
+def _springer_figure_caption(node, image, soup) -> str:
+    if image and (described_by := image.get("aria-describedby")):
+        for target in str(described_by).split():
+            description = soup.find(id=target)
+            if description and (caption := _clean_springer_asset_caption(description)):
+                return caption
+    for context in _springer_figure_contexts(node):
+        for selector in ("figcaption", *SPRINGER_FIGURE_DESCRIPTION_SELECTORS):
+            for description in context.select(selector):
+                owner = description.find_parent("figure")
+                if owner is None or owner is node:
+                    if caption := _clean_springer_asset_caption(description):
+                        return caption
     return ""
 
 
-def _springer_figure_page_url(node: Any, source_url: str) -> str:
-    if not isinstance(node, Tag):
-        return ""
-    contexts = [node]
-    if isinstance(node.parent, Tag):
-        contexts.append(node.parent)
-    for context in contexts:
+def _springer_figure_page_url(
+    node, image, source_url: str, *, single_image: bool
+) -> str:
+    for context in _springer_figure_contexts(node):
         for anchor in context.find_all("a", href=True):
-            href = normalize_text(str(anchor.get("href") or ""))
+            owner = anchor.find_parent("figure")
+            if owner is not None and owner is not node:
+                continue
+            if (
+                not single_image
+                and image is not None
+                and not any(p is anchor for p in image.parents)
+            ):
+                if not image.get("id") or anchor.get("aria-controls") != image["id"]:
+                    continue
+            href = normalize_text(str(anchor["href"]))
             if not href or href.startswith("#"):
                 continue
-            hint_blob = " ".join(
-                [
-                    normalize_text(anchor.get_text(" ", strip=True)).lower(),
-                    normalize_text(str(anchor.get("aria-label") or "")).lower(),
-                    normalize_text(str(anchor.get("title") or "")).lower(),
-                ]
-            )
-            if SPRINGER_FULL_SIZE_IMAGE_LABEL in hint_blob or "/figures/" in href:
+            hint = " ".join(
+                (
+                    anchor.get_text(" ", strip=True),
+                    str(anchor.get("aria-label") or ""),
+                    str(anchor.get("title") or ""),
+                )
+            ).lower()
+            if SPRINGER_FULL_SIZE_IMAGE_LABEL in hint or "/figures/" in href:
                 return urllib.parse.urljoin(source_url, href)
     return ""
 
@@ -457,35 +458,6 @@ def _springer_figure_heading(
         if match:
             return f"Figure {match.group(1)}"
     return caption[:80] or alt_text or "Figure"
-
-
-def _springer_figure_asset_key(asset: Mapping[str, Any]) -> str:
-    for field in ("figure_page_url", "full_size_url", "url", "preview_url"):
-        candidate = normalize_text(str(asset.get(field) or ""))
-        if candidate:
-            return candidate
-    return ""
-
-
-def _springer_figure_asset_score(asset: Mapping[str, Any]) -> int:
-    score = 0
-    url_blob = " ".join(
-        normalize_text(str(asset.get(field) or "")).lower()
-        for field in ("full_size_url", "url", "preview_url")
-    )
-    if normalize_text(str(asset.get("figure_page_url") or "")):
-        score += 100
-    if "fig" in url_blob:
-        score += 40
-    if SPRINGER_INLINE_EQUATION_URL_PATTERN.search(url_blob):
-        score -= 40
-    if normalize_text(str(asset.get("full_size_url") or "")):
-        score += 20
-    if normalize_text(str(asset.get("preview_url") or "")):
-        score += 10
-    if normalize_text(str(asset.get("caption") or "")):
-        score += 5
-    return score
 
 
 def promote_springer_media_url_to_full_size(url: str | None) -> str | None:

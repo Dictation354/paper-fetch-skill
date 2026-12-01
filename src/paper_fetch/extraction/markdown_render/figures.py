@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Mapping
+from copy import deepcopy
 from typing import Any
 
 from bs4 import Tag
@@ -352,21 +353,75 @@ def append_inline_html_figure_image(
     lines.extend([render_markdown_image(kind, alt or "Figure", src), ""])
 
 
+def _render_retained_figure(node, lines, render_clean_text, render_table_cell):
+    from ...providers._html_section_markdown import render_container_markdown
+    from ..html.formula_rules import looks_like_formula_image
+
+    figure = deepcopy(node)
+    kind = str(figure.get("data-paper-fetch-object-kind") or "figure")
+    fallback = html_figure_label_from_node(node)
+    captions = [
+        caption
+        for caption in figure.select(", ".join(FIGURE_DESCRIPTION_SELECTORS))
+        if caption.find_parent("figure") is figure
+    ]
+    caption_ids = {id(node) for node in captions}
+    labels: list[str] = []
+    for caption in captions:
+        if not any(id(parent) in caption_ids for parent in caption.parents):
+            label, text = html_figure_label_from_text(render_clean_text(caption))
+            active_label = label or (fallback if not labels else "")
+            labels.append(active_label)
+            caption.name = "div"
+            caption["data-paper-fetch-markdown"] = "1"
+            caption.string = (
+                f"**{active_label}** {text}".strip() if active_label else text
+            )
+
+    images = [
+        image
+        for image in figure.find_all("img")
+        if image.find_parent("figure") is figure
+        and not looks_like_formula_image(image)
+        and (
+            image.get(INLINE_FIGURE_SRC_ATTR)
+            or not image.find_parent(["p", "li", "td", "th"])
+        )
+    ]
+    for index, image in enumerate(images):
+        src = next(
+            (str(image[attr]) for attr in FIGURE_IMAGE_SRC_ATTRS if image.get(attr)), ""
+        )
+        if not src:
+            continue
+        alt = next(
+            (str(image[attr]) for attr in FIGURE_IMAGE_ALT_ATTRS if image.get(attr)), ""
+        )
+        label = labels[index] if index < len(labels) else fallback
+        image.name = "div"
+        image["data-paper-fetch-markdown"] = "1"
+        image.string = render_markdown_image(kind, label or alt, src)
+    render_container_markdown(
+        figure, lines, level=3, retained=True, render_table_cell=render_table_cell
+    )
+
+
 def render_html_figure_markdown(
     node: Any,
     lines: list[str],
     *,
     render_clean_text: Callable[[Any], str],
     retained: bool = False,
+    render_table_cell: Callable[[Any], str] | None = None,
 ) -> None:
     if not isinstance(node, Tag):
         return
 
-    if (
-        node.find("figure")
-        if retained
-        else any(figure.get("id") for figure in node.find_all("figure"))
-    ) or any(
+    if retained:
+        _render_retained_figure(node, lines, render_clean_text, render_table_cell)
+        return
+
+    if any(figure.get("id") for figure in node.find_all("figure")) or any(
         "PAPER_FETCH_TABLE_PLACEHOLDER" in raw.get_text()
         for raw in node.select("[data-paper-fetch-markdown]")
     ):

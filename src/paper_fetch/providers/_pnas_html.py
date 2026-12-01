@@ -149,6 +149,9 @@ def _content_roots(article):
 
 
 def extract_asset_html_scopes(root: Tag, *, source_url: str) -> tuple[str, str]:
+    from ..extraction.html.shared import mark_asset_sources
+
+    mark_asset_sources(root)
     _remove_controls(root)
     body = _roots(root, BODY)
     if not body:
@@ -365,7 +368,11 @@ def _supplementary_files(scope: str, source_url: str) -> list[dict[str, str]]:
 def extract_supplementary_index(
     html_text: str, source_url: str
 ) -> list[dict[str, str]]:
-    sections = _roots(BeautifulSoup(html_text, "lxml"), SUPPLEMENTS)
+    from ..extraction.html.shared import mark_asset_sources
+
+    soup = BeautifulSoup(html_text, "lxml")
+    mark_asset_sources(soup)
+    sections = _roots(soup, SUPPLEMENTS)
     return _supplementary_files("\n".join(map(str, sections)), source_url)
 
 

@@ -6,7 +6,7 @@ import re
 from bisect import bisect_right
 from collections import defaultdict
 from collections.abc import Iterator, Mapping
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from string import ascii_letters, digits
 from typing import Any
@@ -20,9 +20,9 @@ from ..manifest import (
     ManifestRecord,
 )
 from ..models import TRUNCATION_WARNING, FetchEnvelope, RenderOptions
-from ..models.markdown import iter_markdown_images
+from ..models.markdown import iter_markdown_images, source_image_matches
 from ..redaction import is_sensitive_configuration_name, redact_text_for_diagnostics
-from ..targeted_assets import IMAGE_KINDS, asset_urls, context_from_envelope
+from ..targeted_assets import asset_urls, context_from_envelope
 from ..workflow.rendering import relative_asset_link, rewrite_markdown_asset_links
 from .acceptance_payloads import compact_acceptance_payload
 
@@ -232,23 +232,27 @@ def _normalized_image_reference(reference: str) -> str:
 def _image_body_positions(
     assets: list[dict[str, Any]], markdown: str, *, body: Path
 ) -> list[dict[str, Any]]:
-    by_reference: dict[str, set[int]] = defaultdict(set)
-    for index, asset in enumerate(assets):
-        if asset["kind"] not in IMAGE_KINDS:
-            continue
+    descriptors = []
+    for asset in assets:
         references = asset_urls(asset)
+        if asset.get("path"):
+            references.add(str(asset["path"]))
         if local_link := relative_asset_link(asset.get("path"), target_path=body):
             references.add(local_link)
-        for reference in references:
-            by_reference[_normalized_image_reference(reference)].add(index)
-
-    if not by_reference:
-        return assets
+        descriptors.append(
+            (
+                asset["kind"],
+                asset.get("heading"),
+                asset.get("anchor_key"),
+                {_normalized_image_reference(ref) for ref in references},
+            )
+        )
     line_starts = [0, *(match.end() for match in re.finditer("\n", markdown))]
     fenced = {
         line for line, text in _markdown_lines(markdown.split("\n")) if text is None
     }
     positions: dict[int, list[dict[str, int]]] = defaultdict(list)
+    images = []
     for image in iter_markdown_images(markdown):
         line = bisect_right(line_starts, image.start)
         if line in fenced:
@@ -256,12 +260,13 @@ def _image_body_positions(
         escaped = _ESCAPE_PREFIX.search(markdown, line_starts[line - 1], image.start)
         if escaped is not None and len(escaped[0]) % 2:
             continue
-        matches = by_reference.get(_normalized_image_reference(image.url))
-        if not matches or len(matches) != 1:
-            continue
-        positions[next(iter(matches))].append(
-            {"line": line, "column": image.start - line_starts[line - 1] + 1}
-        )
+        images.append(replace(image, url=_normalized_image_reference(image.url)))
+    for start, index in source_image_matches(images, descriptors).items():
+        if index is not None:
+            line = bisect_right(line_starts, start)
+            positions[index].append(
+                {"line": line, "column": start - line_starts[line - 1] + 1}
+            )
     return [
         {**asset, "body_positions": positions[index]} if index in positions else asset
         for index, asset in enumerate(assets)

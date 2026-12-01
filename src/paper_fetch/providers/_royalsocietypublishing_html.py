@@ -526,14 +526,19 @@ def _group_flat_sections(body: Tag, soup: BeautifulSoup) -> None:
             continue
         siblings = []
         for sibling in heading.next_siblings:
-            if isinstance(sibling, Tag) and sibling.name in {
-                "h1",
-                "h2",
-                "h3",
-                "h4",
-                "h5",
-                "h6",
-            }:
+            if (
+                isinstance(sibling, Tag)
+                and sibling.name
+                in {
+                    "h1",
+                    "h2",
+                    "h3",
+                    "h4",
+                    "h5",
+                    "h6",
+                }
+                and sibling.name <= heading.name
+            ):
                 break
             siblings.append(sibling)
         classes = heading.get("class", [])

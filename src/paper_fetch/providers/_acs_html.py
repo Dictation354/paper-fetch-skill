@@ -291,13 +291,16 @@ def _regions(body: Tag):
         if target is not None:
             target.insert(0, heading.extract())
     for heading in body.select(
-        "h2.backnotes-title, h2.backreferences-title, h2.backacknowledgements-title, h2.backsection-title"
+        ":is(h2,h3,h4,h5,h6):is(.backnotes-title,.backreferences-title,.backacknowledgements-title,.backsection-title)"
     ):
         role = "back_matter"
         peers = []
         for peer in heading.next_siblings:
             if isinstance(peer, Tag) and (
-                peer.name in {"h1", "h2", "h3", "h4", "h5", "h6"}
+                (
+                    peer.name in {"h1", "h2", "h3", "h4", "h5", "h6"}
+                    and peer.name <= heading.name
+                )
                 or peer.css.match(".permissionstatement-section-wrapper")
             ):
                 break

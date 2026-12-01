@@ -230,6 +230,10 @@ def _identity_key(asset: AssetLike, kind: AssetLogicalKind) -> str:
 
 
 def _failure_matches_asset(failure: Mapping[str, Any], asset: AssetLike) -> bool:
+    if failure.get("anchor_key") and _field(asset, "anchor_key"):
+        return failure["anchor_key"] == _field(
+            asset, "anchor_key"
+        ) and logical_asset_kind(failure) == logical_asset_kind(asset)
     failure_values = {
         normalize_text(str(failure.get(field) or "")).lower()
         for field in _FAILURE_MATCH_FIELDS

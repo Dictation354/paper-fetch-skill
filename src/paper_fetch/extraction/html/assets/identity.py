@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from typing import Any
+from urllib.parse import urlsplit
 
 from ....models import normalize_text
 
@@ -33,49 +34,93 @@ def html_asset_is_supplementary(asset: Mapping[str, Any]) -> bool:
     return kind == "supplementary" or section == "supplementary"
 
 
+def concrete_image_file(asset: Mapping[str, Any]) -> tuple[str, str] | None:
+    """Identify a direct image shared by source objects, including its query string."""
+    kind = str(asset.get("kind") or "")
+    if (
+        kind not in {"figure", "table", "formula"}
+        or not asset.get("anchor_key")
+        or asset.get("figure_page_url")
+        or asset.get("source_control_selector")
+    ):
+        return None
+    urls = {
+        asset[field]
+        for field in (
+            "url",
+            "download_url",
+            "original_url",
+            "preview_url",
+            "full_size_url",
+        )
+        if asset.get(field)
+    }
+    if len(urls) != 1:
+        return None
+    url = urls.pop()
+    if (
+        urlsplit(url)
+        .path.lower()
+        .endswith((".gif", ".png", ".jpg", ".jpeg", ".svg", ".webp", ".tif", ".tiff"))
+    ):
+        return kind, url
+    return None
+
+
+def _asset_urls(asset: Mapping[str, Any]) -> set[str]:
+    return {
+        asset[key]
+        for key in (
+            "original_url",
+            "url",
+            "download_url",
+            "full_size_url",
+            "preview_url",
+            "figure_page_url",
+            "link",
+            "path",
+            "source_url",
+        )
+        if asset.get(key)
+    }
+
+
 def merge_extracted_and_downloaded_assets(
     extracted_assets: Sequence[Mapping[str, Any]] | None,
     downloaded_assets: Sequence[Mapping[str, Any]] | None,
 ) -> list[dict[str, Any]]:
     """Merge by identity while letting downloaded fields override extraction."""
 
-    merged: list[dict[str, Any]] = []
-    by_identity: dict[str, dict[str, Any]] = {}
-    by_object: dict[tuple[str, str], dict[str, Any]] = {}
+    merged = [dict(item) for item in extracted_assets or ()]
     by_source: dict[tuple[str, str], list[dict[str, Any]]] = {}
-    for item in extracted_assets or ():
-        asset = dict(item)
-        merged.append(asset)
-        if anchor := asset.get("anchor_key"):
-            by_source.setdefault((asset.get("kind", ""), anchor), []).append(asset)
-        identity = html_asset_identity_key(asset)
-        if identity:
-            by_identity[identity] = asset
-            if anchor := asset.get("anchor_key"):
-                by_object[(identity, anchor)] = asset
+    by_url: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for existing in merged:
+        kind = existing.get("kind", "")
+        if anchor := existing.get("anchor_key"):
+            by_source.setdefault((kind, anchor), []).append(existing)
+        for url in _asset_urls(existing):
+            by_url.setdefault((kind, url), []).append(existing)
     for item in downloaded_assets or ():
         asset = dict(item)
-        identity = html_asset_identity_key(asset)
-        existing = by_identity.get(identity) if identity else None
-        if anchor := asset.get("anchor_key"):
-            matches = by_source.get((asset.get("kind", ""), anchor), [])
-            if len(matches) == 1:
-                # A fresh signed rendition can belong to the same source object.
-                existing = matches[0]
-            elif existing and existing.get("anchor_key"):
-                existing = by_object.get((identity, anchor))
-        if existing is not None:
-            # The article still contains the original DOM link. The downloaded
-            # record supplies the acquisition URL and local path independently.
+        kind = asset.get("kind", "")
+        anchor = asset.get("anchor_key")
+        matches = by_source.get((kind, anchor), []) if anchor else []
+        if not matches:
+            matches = list(
+                {
+                    id(existing): existing
+                    for url in _asset_urls(asset)
+                    for existing in by_url.get((kind, url), [])
+                    if not anchor or not existing.get("anchor_key")
+                }.values()
+            )
+        if len(matches) == 1:
+            existing = matches[0]
             if existing.get("source_href"):
                 asset["source_href"] = existing["source_href"]
             existing.update(asset)
-            continue
-        merged.append(asset)
-        if identity:
-            by_identity[identity] = asset
-            if anchor := asset.get("anchor_key"):
-                by_object[(identity, anchor)] = asset
+        elif not matches:
+            merged.append(asset)
     return merged
 
 

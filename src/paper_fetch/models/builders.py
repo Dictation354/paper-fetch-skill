@@ -15,7 +15,7 @@ from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import confirmed_paywall, paywall_failure
 from ..reason_codes import FULLTEXT
 from ..tracing import TraceEvent
-from ..utils import normalize_text, safe_text
+from ..utils import normalize_reference_raw, normalize_text, safe_text
 from .markdown import (
     NUMBERED_REFERENCE_PATTERN,
     normalize_abstract_text,
@@ -31,7 +31,7 @@ from .quality import (
     coerce_asset_provenance,
     coerce_asset_timing,
 )
-from .render import rewrite_markdown_asset_links
+from .render import rewrite_markdown_asset_blocks, rewrite_markdown_asset_links
 from .schema import (
     ArticleModel,
     Asset,
@@ -276,7 +276,9 @@ def build_references(raw_references: Any) -> list[Reference]:
 
 
 def _normalized_reference_raw(item: Mapping[str, Any]) -> str:
-    raw = safe_text(item.get("raw") or item.get("unstructured") or item.get("title"))
+    raw = normalize_reference_raw(
+        str(item.get("raw") or item.get("unstructured") or item.get("title") or "")
+    )
     label = safe_text(item.get("label") or item.get("index") or item.get("number"))
     title = safe_text(item.get("title") or item.get("article-title"))
     author_values = item.get("authors") or item.get("author") or item.get("creators")
@@ -528,16 +530,19 @@ def article_from_markdown(
     elif body_sections is not None:
         sections = list(body_sections)
         _insert_source_abstracts(sections, abstract_sections)
-        sections = [
-            replace(
-                section,
-                heading=rewrite_markdown_asset_links(
-                    section.heading, normalized_assets, mark_inline=True
-                ),
-                text=rewrite_markdown_asset_links(
-                    section.text, normalized_assets, mark_inline=True
-                ),
+        fields = iter(
+            rewrite_markdown_asset_blocks(
+                [
+                    field
+                    for section in sections
+                    for field in (section.heading, section.text)
+                ],
+                normalized_assets,
+                mark_inline=True,
             )
+        )
+        sections = [
+            replace(section, heading=next(fields), text=next(fields))
             for section in sections
         ]
         article_metadata.abstract = (

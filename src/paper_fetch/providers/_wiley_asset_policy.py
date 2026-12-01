@@ -12,13 +12,17 @@ from .browser_workflow.asset_download import _attempt_from_failure, _matching_fa
 from .browser_workflow.fetchers.readiness import wait_for_atypon_body_dom_ready
 
 
-def _wiley_link(page, urls, remaining_ms, set_phase, *, article_ready=False):
+def _wiley_link(
+    page, urls, remaining_ms, set_phase, *, article_ready=False, control_selector=None
+):
     supporting = page.locator("section.article-section__supporting").first
     selectors: list[str] = []
     for url in urls:
         parsed = urlsplit(url)
         relative = urlunsplit(("", "", parsed.path, parsed.query, parsed.fragment))
         selectors.extend(f"a[href={json.dumps(value)}]" for value in (url, relative))
+    if control_selector:
+        selectors = [f"{selector}:is({control_selector})" for selector in selectors]
     if article_ready:
         visible = supporting.locator(
             ", ".join(f"{selector}:visible" for selector in selectors)

@@ -287,7 +287,7 @@ def inject_inline_figure_links(
         label_key = normalize_text(entry.get("label_key") or "").lower()
         if label_key:
             indexed_entries_by_label.setdefault(label_key, []).append(index)
-        for candidate in normalize_text(entry.get("aliases") or "").split("\n"):
+        for candidate in (entry.get("aliases") or "").splitlines():
             normalized_candidate = normalize_text(candidate)
             if normalized_candidate:
                 indexed_entries_by_url.setdefault(normalized_candidate, []).append(
@@ -324,12 +324,15 @@ def inject_inline_figure_links(
         alt_text: str | None, url: str | None
     ) -> dict[str, str] | None:
         normalized_url = normalize_text(url)
+        label = canonical_figure_label_from_image(alt_text, url)
         if normalized_url:
-            for index in indexed_entries_by_url.get(normalized_url, []):
+            candidates = indexed_entries_by_url.get(normalized_url, [])
+            if len(candidates) > 1 and label:
+                candidates = [i for i in candidates if entries[i]["label_key"] == label]
+            for index in candidates:
                 entry = take_entry(index)
                 if entry is not None:
                     return entry
-        label = canonical_figure_label_from_image(alt_text, url)
         if label is None and not match_unlabeled_images_by_order:
             return None
         return take_entry_for_label(label)
@@ -390,7 +393,12 @@ def inject_inline_figure_links(
         match = MARKDOWN_FIGURE_BLOCK_PATTERN.match(normalized_block)
         if match:
             label = match.group(1).rstrip(".")
-            caption_entry = take_entry_for_label(canonical_figure_label(label))
+            caption_key = canonical_figure_label(label)
+            caption_entry = (
+                None
+                if caption_key in existing_image_label_keys
+                else take_entry_for_label(caption_key)
+            )
             if caption_entry is not None:
                 image_block = indent + _figure_markdown(caption_entry, label)
                 if not injected or normalize_text(injected[-1]) != image_block:

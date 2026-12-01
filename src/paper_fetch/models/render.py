@@ -13,7 +13,7 @@ from urllib.parse import unquote, urljoin
 from ..acquisition import is_pdf_article
 from ..common_patterns import EXTENDED_DATA_FIGURE_LABEL
 from ..markdown.images import render_markdown_image, short_image_alt
-from ..utils import normalize_text, safe_text
+from ..utils import normalize_reference_raw, normalize_text, safe_text
 from .markdown import (
     NATURE_TABLE_LIKE_FIGURE_ASSET_PATTERN,
     NUMBERED_REFERENCE_PATTERN,
@@ -622,13 +622,23 @@ def rewrite_markdown_asset_links(
     *,
     mark_inline: bool = False,
 ) -> str:
-    if not markdown_text or not assets:
-        return markdown_text
+    return rewrite_markdown_asset_blocks(
+        [markdown_text], assets, mark_inline=mark_inline
+    )[0]
+
+
+def rewrite_markdown_asset_blocks(
+    blocks: list[str],
+    assets: Sequence[Asset | Mapping[str, Any]] | None,
+    *,
+    mark_inline: bool = False,
+) -> list[str]:
+    if not assets or not any("![" in block for block in blocks):
+        return blocks
 
     from ..extraction.html.asset_fields import MARKDOWN_ASSET_REFERENCE_FIELDS
 
     indexed_assets: list[tuple[Asset | Mapping[str, Any], str, set[str]]] = []
-    by_source_url: dict[str, list[tuple[Asset | Mapping[str, Any], str, set[str]]]] = {}
     for asset in assets:
         replacement_path = safe_text(_asset_link_field(asset, "path"))
         if not replacement_path:
@@ -637,25 +647,58 @@ def rewrite_markdown_asset_links(
         if candidates:
             entry = (asset, replacement_path, candidates)
             indexed_assets.append(entry)
-            if mark_inline:
-                for url in {
-                    _asset_link_field(asset, field)
-                    for field in MARKDOWN_ASSET_REFERENCE_FIELDS
-                }:
-                    if url:
-                        by_source_url.setdefault(url.strip("<>"), []).append(entry)
 
     if not indexed_assets:
-        return markdown_text
+        return blocks
+
+    from .markdown import source_image_matches
+
+    # Match identical destinations over the article's complete sequence of
+    # headings and paragraphs, including objects in different sections.
+    positions = [image for block in blocks for image in iter_markdown_images(block)]
+    source_matches = source_image_matches(
+        (replace(image, start=i) for i, image in enumerate(positions)),
+        (
+            (
+                _asset_link_field(asset, "kind"),
+                _asset_link_field(asset, "heading"),
+                _asset_link_field(asset, "anchor_key"),
+                {
+                    value
+                    for key in MARKDOWN_ASSET_REFERENCE_FIELDS
+                    if (value := _asset_link_field(asset, key))
+                },
+            )
+            for asset in assets
+        ),
+    )
+
+    ordinals = iter(range(len(positions)))
 
     def replace_image(image) -> str:
+        ordinal = next(ordinals)
+        if ordinal in source_matches:
+            index = source_matches[ordinal]
+            if index is None:
+                return image.text
+            asset = assets[index]
+            path = _asset_link_field(asset, "path")
+            if (
+                mark_inline
+                and isinstance(asset, Asset)
+                and asset.render_state != "appendix"
+            ):
+                asset.render_state = "inline"
+            return (
+                _asset_image_markdown(asset, image_alt=image.alt, replacement_path=path)
+                if path
+                else image.text
+            )
         inline_url = normalize_text(image.url).strip("<>")
         inline_candidates = image_reference_candidates(inline_url)
         if not inline_candidates:
             return image.text
-        exact = by_source_url.get(inline_url) or [
-            item for item in indexed_assets if item[2] & inline_candidates
-        ]
+        exact = [item for item in indexed_assets if item[2] & inline_candidates]
         matches = exact or [
             item
             for item in indexed_assets
@@ -687,7 +730,7 @@ def rewrite_markdown_asset_links(
             )
         return image.text
 
-    return replace_markdown_images(markdown_text, replace_image)
+    return [replace_markdown_images(block, replace_image) for block in blocks]
 
 
 def filter_inline_body_assets(
@@ -902,7 +945,7 @@ def asset_block_heading(default_heading: str, assets: Sequence[Asset]) -> str:
 
 
 def _render_reference_line(reference: Reference) -> str:
-    normalized = normalize_text(reference.raw)
+    normalized = normalize_reference_raw(reference.raw)
     doi = normalize_text(reference.doi)
     comparable = re.sub(r"\\([^\w\s]|_)", r"\1", unquote(normalized)).casefold()
     if doi and unquote(doi).casefold() not in comparable:

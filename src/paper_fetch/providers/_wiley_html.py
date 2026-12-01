@@ -21,6 +21,7 @@ from ..extraction.html.formula_rules import (
 )
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.provider_rules import provider_html_rules
+from ..extraction.html.shared import source_selector
 from ..quality.html_signals import WILEY_SIGNAL_SET, evaluate_datalayer_blocking_signals
 from ..utils import normalize_text
 from ._html_asset_engine import (
@@ -70,6 +71,7 @@ def prepare_source_images(container: Any, source_url: str) -> None:
             if location_name != image_name:
                 continue
         math["data-altimg"] = value
+        math["data-paper-fetch-source"] = source_selector(fallback)
     for image in container.find_all("img"):
         if not looks_like_formula_image(image):
             continue
@@ -178,6 +180,9 @@ def _content_scope(soup):
 
 
 def extract_asset_html_scopes(root: Tag, *, source_url: str) -> tuple[str, str]:
+    from ..extraction.html.shared import mark_asset_sources
+
+    mark_asset_sources(root)
     scope = _content_scope(root) or root
     sections = find_supporting_information_sections(scope)
     supplementary_html = "\n".join(str(node) for node in sections)
@@ -579,7 +584,7 @@ def extract_supplementary_assets(
 ) -> list[dict[str, str]]:
 
     soup = BeautifulSoup(html_text, choose_parser())
-    assets_by_url: dict[str, dict[str, str]] = {}
+    assets = []
     for anchor in soup.find_all("a", href=True):
         if not isinstance(anchor, Tag):
             continue
@@ -597,26 +602,25 @@ def extract_supplementary_assets(
             or filename_hint
             or "Supporting Information"
         )
-        existing = assets_by_url.get(absolute_href)
-        if existing is None:
-            asset = {
-                "kind": "supplementary",
-                "heading": heading,
-                "caption": "",
-                "section": "supplementary",
-                "url": absolute_href,
-                "source_href": href,
-                "source_page_url": source_url,
-            }
-            if filename_hint:
-                asset["filename_hint"] = filename_hint
-            assets_by_url[absolute_href] = asset
-            continue
-        if len(heading) > len(normalize_text(existing.get("heading") or "")):
-            existing["heading"] = heading
-        if filename_hint and not existing.get("filename_hint"):
-            existing["filename_hint"] = filename_hint
-    return list(assets_by_url.values())
+        asset = {
+            "kind": "supplementary",
+            "heading": heading,
+            "caption": "",
+            "section": "supplementary",
+            "url": absolute_href,
+            "source_href": href,
+            "source_page_url": source_url,
+            "anchor_key": source_selector(anchor),
+            **(
+                {"source_control_selector": str(anchor["data-paper-fetch-source"])}
+                if anchor.get("data-paper-fetch-source")
+                else {}
+            ),
+        }
+        if filename_hint:
+            asset["filename_hint"] = filename_hint
+        assets.append(asset)
+    return assets
 
 
 def extract_formula_assets(html_text: str, source_url: str) -> list[dict[str, str]]:

@@ -275,6 +275,8 @@ def springer_site_family_profile(
 
 
 def _springer_asset_retry_key(asset: Mapping[str, Any]) -> tuple[Any, ...]:
+    if asset.get("anchor_key"):
+        return (asset.get("kind"), asset["anchor_key"])
     identity = normalize_text(html_asset_identity_key(asset))
     canonical_identity = promote_springer_media_url_to_full_size(identity)
     return (normalize_text(canonical_identity or identity),)

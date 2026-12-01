@@ -100,10 +100,10 @@ def test_lst_structure_tables_and_figures():
         node = next(n for n in soup.find_all("h2") if normalize_text(n.text) == heading)
         assert normalize_text(node.find_next("p").text) in markdown
     figures = re.findall(
-        r"!\[Figure (\d+)\]\(([^)]+)\)\s*\n\s*\*\*Figure \1\.\*\* ([^\n]+)", markdown
+        r"\*\*Figure (\d+)\.\*\* ([^\n]+)\s*\n\s*!\[Figure \1\]\(([^)]+)\)", markdown
     )
     assert [int(n) for n, _, _ in figures] == list(range(1, 13))
-    for number, url, caption in figures:
+    for number, caption, url in figures:
         assert url.endswith(f"_f{int(number):04}_oc.jpg")
         source = next(
             n

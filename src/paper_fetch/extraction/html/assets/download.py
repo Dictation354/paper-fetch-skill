@@ -53,7 +53,11 @@ from .dom import (
     SUPPLEMENTARY_BLOCKING_TITLE_TOKENS,
 )
 from .figures import FigurePageFetcher, figure_download_candidates
-from .identity import html_asset_identity_key, html_asset_is_supplementary
+from .identity import (
+    concrete_image_file,
+    html_asset_identity_key,
+    html_asset_is_supplementary,
+)
 from .recovery import (
     AssetFetchPolicy,
     CandidateResolutionLoopState,
@@ -1098,7 +1102,9 @@ def download_assets(
     # accumulate totals from a previous pass. Identity is independent of attempts.
     scope = f"{article_id}:{kind.name}:{uuid4()}"
     identities = [
-        html_asset_identity_key(asset) or admitted_work_keys[index]
+        asset.get("anchor_key")
+        or html_asset_identity_key(asset)
+        or admitted_work_keys[index]
         for index, asset in enumerate(asset_items)
     ]
     categories = [
@@ -1173,9 +1179,34 @@ def download_assets(
         else active_options.asset_download_concurrency
     )
 
+    # Several source objects can point directly at one concrete file. Viewer
+    # pages and attachment controls can resolve differently for each object.
+    representatives: list[dict[str, Any]] = []
+    source_indices: list[list[int]] = []
+    file_indices: dict[tuple[str, str], int] = {}
+    objects = [(item.get("kind"), item.get("anchor_key")) for item in asset_items]
+    can_share_files = (
+        kind.name == "figure"
+        and all(key for _, key in objects)
+        and len(set(objects)) == len(objects)
+    )
+    for i, asset in enumerate(asset_items):
+        index = None
+        if can_share_files and (file_key := concrete_image_file(asset)):
+            index = file_indices.setdefault(file_key, len(representatives))
+        if index is None or index == len(representatives):
+            index = len(representatives)
+            representatives.append(asset)
+            source_indices.append([])
+        source_indices[index].append(i)
+
+    def report_group(index, succeeded):
+        for source_index in source_indices[index]:
+            report_assets(source_index, succeeded)
+
     collected = resolve_and_collect_downloads_as_completed(
-        asset_items,
-        completion_callback=report_assets,
+        representatives,
+        completion_callback=report_group,
         resolver=lambda asset: resolve_asset_download(
             kind,
             asset,
@@ -1224,6 +1255,42 @@ def download_assets(
             **dict(diagnostic),
         },
     )
+    if len(representatives) < len(asset_items):
+        for field in ("assets", "asset_failures"):
+            by_object = {
+                (r.get("kind"), r.get("anchor_key")): r
+                for r in collected[field]
+                if r.get("anchor_key")
+            }
+            by_index: dict[int, dict[str, Any]] = {}
+            for representative, indices in zip(
+                representatives, source_indices, strict=True
+            ):
+                record = by_object.get(
+                    (representative.get("kind"), representative.get("anchor_key"))
+                )
+                if record is None:
+                    continue
+                for i in indices:
+                    copy = dict(record)
+                    for key in (
+                        "asset_id",
+                        "anchor_key",
+                        "heading",
+                        "caption",
+                        "section",
+                        "dom_id",
+                        "image_id",
+                        "asset_order",
+                        "source_order",
+                        "source_href",
+                    ):
+                        if key in asset_items[i]:
+                            copy[key] = asset_items[i][key]
+                        elif key in representative:
+                            copy.pop(key, None)
+                    by_index[i] = copy
+            collected[field] = [by_index[i] for i in sorted(by_index)]
     collected["asset_failures"].extend(rejected_failures)
     return collected
 

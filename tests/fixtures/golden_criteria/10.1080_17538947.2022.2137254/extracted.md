@@ -6,7 +6,7 @@ source: "tandf_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15327
+token_estimate: 15326
 ---
 
 # A new approach to LST modeling and normalization under clear-sky conditions based on a local optimization strategy
@@ -31,9 +31,9 @@ Concerning the strengths and weaknesses of previous studies, the formulation of 
 
 For the implementation of the LST modeling and normalization model, a rugged region (47.72 km²) was selected as the study area. This region is located in the Imlil valley in the Moroccan mountain chain (31°06′10″ to 31°09′37″ latitude N and 07°57′42″ to 07°53′02″ longitude W). The spatial and temporal distribution of the topographical and biophysical characteristics of the study area is heterogeneous. The elevation varies from 1583 to 3660 m, the slope from 0 to 69 degrees, and the aspect from 0 to 359.6 degrees. The average highest and lowest air temperatures in the study area are 26°C and 12°C, respectively. The average relative humidity, the rainfall level, and the average wind speed are respectively measured at 63%, 600 mm/year, and 2.5 m/s in this area. The land cover of the study area includes built-up, bare soil, agriculture and green space classes. Vegetation density and soil moisture in the central areas of the study area are higher than other areas. Due to the heterogeneity of environmental conditions and the availability of LST derived from ground devices at satellite overpass time, this region was selected to implement and assess the proposed LST modeling and normalization model. The geographic location of the study area is shown in [Figure 1](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#d1e342).
 
-![Figure 1](https://www.tandfonline.com/cms/asset/988d1001-49dc-4aea-a018-6e64b2ebfb79/tjde_a_2137254_f0001_oc.jpg)
-
 **Figure 1.** The geographic location of the study area and data loggers specifically measuring the soil temperature.
+
+![Figure 1](https://www.tandfonline.com/cms/asset/988d1001-49dc-4aea-a018-6e64b2ebfb79/tjde_a_2137254_f0001_oc.jpg)
 
 ## 3. Materials and methods
 
@@ -60,9 +60,9 @@ To evaluate the accuracy of the modeled LST, the ground device-derived LST was u
 
 In the present study, in the first step, LST and environmental variables affecting LST such as effective cumulative solar irradiance, vegetation, NSTLR, albedo, and surface wetness were calculated for different dates. In the second step, partial least squares regression (PLSR) and RFR coefficients were calculated using two global and local optimization strategies for each date. In the third step, LST was normalized relative to environmental variables using observed LST and modeled LST. In the fourth step, to evaluate the accuracy of different modeling results, the RMSE and determination coefficients were calculated between modeled LST and LST obtained from Landsat 8 imagery, as well as between modeled LST and LST obtained from ground devices. In addition, the standard deviation of normalized LST values was estimated and analyzed. The proposed model for LST normalization is shown in [Figure 2](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#d1e470).
 
-![Figure 2](https://www.tandfonline.com/cms/asset/f2b23c13-df1d-48ce-b16f-5ab7de26cf75/tjde_a_2137254_f0002_oc.jpg)
-
 **Figure 2.** The proposed conceptual model for LST normalization.
+
+![Figure 2](https://www.tandfonline.com/cms/asset/f2b23c13-df1d-48ce-b16f-5ab7de26cf75/tjde_a_2137254_f0002_oc.jpg)
 
 #### 3.2.1. Modeling of environmental variables
 
@@ -210,21 +210,21 @@ In this study, to evaluate and compare different modeling accuracies, the RMSE a
 
 The environmental variables of the region have a heterogeneous spatial distribution ([Figure 3](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#d1e3066)).
 
-![Figure 3](https://www.tandfonline.com/cms/asset/95d6badc-4565-4ff6-ace9-25defb05dd4f/tjde_a_2137254_f0003_oc.jpg)
-
 **Figure 3.** The maps of the various environmental variables (a) DEM, (b) Slope, (c) Aspect, (d) Wetness, (e) NDVI, and (f) Albedo.
+
+![Figure 3](https://www.tandfonline.com/cms/asset/95d6badc-4565-4ff6-ace9-25defb05dd4f/tjde_a_2137254_f0003_oc.jpg)
 
 The accuracy of the SC algorithm was higher than that of SW and IMW algorithms on 24/05/2014, 25/06/2014, and 27/07/2014. Except for 12/08/2014, the SW algorithm yielded the best LST calculation accurecy ([Figure 4](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#d1e3083)). The main reason for the relatively large difference between the calculated and measured LST is the heterogeneous topographic condition of the region. In this study, the mean value of the determination coefficient was achieved at 0.67. While this value was 0.45 for the LST obtained from AST08 product and ground-based devices in the study by Malbéteau et al. ([2017](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#CIT0038)) who had used the same ground devices to retrieve LST in the same location.
 
-![Figure 4](https://www.tandfonline.com/cms/asset/373c87f5-b331-4766-bc1f-6d8259de2b8f/tjde_a_2137254_f0004_oc.jpg)
-
 **Figure 4.** The accuracy of LST obtained from different algorithms.
+
+![Figure 4](https://www.tandfonline.com/cms/asset/373c87f5-b331-4766-bc1f-6d8259de2b8f/tjde_a_2137254_f0004_oc.jpg)
 
 The most accurate LST maps and effective cumulative solar irradiance on different dates are shown in [Figure 5](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#d1e3099). The mean (standard deviation) of satellite image-derived LST values on 24/05/2014, 25/06/2014, 27/07/2014, and 12/08/2014 were 28.8 (5.0), 35.1 (4.6), 41.1 (6.1) and 43.6 (6.2) °C, respectively.
 
-![Figure 5](https://www.tandfonline.com/cms/asset/d6c94945-9e38-41d1-951d-ba35182a05b5/tjde_a_2137254_f0005_oc.jpg)
-
 **Figure 5.** Optimal LST maps (°C) and effective cumulative solar irradiance (W m<sup>−2</sup>).
+
+![Figure 5](https://www.tandfonline.com/cms/asset/d6c94945-9e38-41d1-951d-ba35182a05b5/tjde_a_2137254_f0005_oc.jpg)
 
 Regarding heterogeneous topographic conditions over the region, different effects of effective cumulative solar irradiance on each point of surface are due to the variations in the local incidence angle of solar rays. [Figure 5](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#d1e3099) shows these large variations. In addition, the heterogeneous distribution of the environmental variables caused large variations in LST in the spatial dimension of the region.
 
@@ -232,23 +232,23 @@ Regarding heterogeneous topographic conditions over the region, different effect
 
 The standard deviations of LST corresponding to 24/05/2014, 25/06/2014, 27/07/2014, and 12/08/2014 were 7.22, 6.52, 10.50, and 12.47 °C, respectively. The difference in LST standard deviations on different dates indicates that the environmental variables have different effects on LST given the time. The values of determination coefficients, RMSE, and standard deviation based on environmental variables for several dates derived with PLSR model are shown in [Figure 6](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#d1e3125). The results demonstrated in [Figure 6](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#d1e3125) imply that by adding each environmental variable to the PLSR model, the RMSE value between modeled LST and satellite image-derived LST is decreased, whereas the coefficient of determination is increased. Meanwhile, the normalized LST standard deviation is significantly reduced. Considering a certain number of environmental variables and using a local rather than a global optimization strategy are effective in LST normalization based on PLSR model. Depending on the conditions of the region, different environmental variables have different effects on LST. For all dates, the maximum reduction in the standard deviation of normalized LST values was related to the effective cumulative solar irradiance parameter. Therefore, among the environmental variables, effective cumulative solar irradiance is the most effective in the distribution of the LST values. The coefficient of determination between mean values of satellite image-derived LST and effective cumulative solar irradiance on different dates was 0.87.
 
-![Figure 6](https://www.tandfonline.com/cms/asset/cd8038ec-841d-4381-9873-eefad570fa0a/tjde_a_2137254_f0006_oc.jpg)
-
 **Figure 6.** RMSE and coefficient of determination between the modeled LST and satellite image-derived LST and standard deviation of the normalized LST with the addition of each environmental variable to the normalization model.
+
+![Figure 6](https://www.tandfonline.com/cms/asset/cd8038ec-841d-4381-9873-eefad570fa0a/tjde_a_2137254_f0006_oc.jpg)
 
 The mean values of the important variables obtained from the RFR model for Effective solar iiradiation, Albedo, Elevation, NDVI, and Wetness respectively were 71.5, 3.75, 7.00, 15.75, and 2.00 in the LST modeling ([Figure 7](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#d1e3139)). Among the environmental variables, Incoming radiation and Wetness had the highest and lowest impacts on LST modeling based on RFR model, respectively.
 
-![Figure 7](https://www.tandfonline.com/cms/asset/793a02e3-e1af-4ba4-8fdc-51708cc97d1c/tjde_a_2137254_f0007_oc.jpg)
-
 **Figure 7.** The variable importance of each of the environmental variables in modeling LST.
+
+![Figure 7](https://www.tandfonline.com/cms/asset/793a02e3-e1af-4ba4-8fdc-51708cc97d1c/tjde_a_2137254_f0007_oc.jpg)
 
 ### 4.3. Modeled and normalized LST
 
 The results of the modeled LST with respect to the environmental variables for various dates are shown in [Figure 8](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#d1e3157). The mean values of the modeled LST obtained from RFR (PLSR) for the global optimization strategy were 28.8 (28.9), 34.3 (34.3), 41.1 (41.2), and 28.2 (37.9) °C on 24/05/2014, 25/06/2014, 27/07/2014 and 12/08/2014, respectively. For the local optimization strategy, these mean values were 28.9 (29.1), 34.4 (34.4), 41.3 (41.5), and 38.4 (38.1) °C, respectively.
 
-![Figure 8](https://www.tandfonline.com/cms/asset/1e01b8cd-3012-485a-b00e-eaf0e2ef45f4/tjde_a_2137254_f0008_oc.jpg)
-
 **Figure 8.** The original LST and modeled LST (°C) maps based on PLSR and RFR with global and local optimization strategies.
+
+![Figure 8](https://www.tandfonline.com/cms/asset/1e01b8cd-3012-485a-b00e-eaf0e2ef45f4/tjde_a_2137254_f0008_oc.jpg)
 
 The RMSE values were lower and the coefficient of determination values were higher in the local optimization strategy than in the global optimization strategy related to PLSR and RFR for all dates ([Table 2](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#T0002-table-wrapper)). The mean values of RMSE and determination coefficient between the satellite image-derived LST and the modeled LST based on PLSR (RFR) were 2.202 °C (0.935 °C) and 0.820 (0.965) for the global optimization strategy and 0.939 °C (0.835 °C) and 0.965 (0.980) for the local optimization strategy, respectively. In addition, RMSE values were lower and coefficient of determination values were higher in RFR compared to PLSR. The significance of the determination coefficient and RMSE values obtained for the relationship between the satellite imagery-derived LST and modeled LST in all cases have been studied and confirmed at a confidence level of 0.95.
 
@@ -263,15 +263,15 @@ The RMSE values were lower and the coefficient of determination values were high
 
 The obtained normalized LST using the modeled LST is presented in [Figure 9](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#d1e3250). Results show that LST has been significantly normalized in terms of environmental variables. After LST normalization for the environmental variables, the heterogeneity of LST distribution was reduced across the study area.
 
-![Figure 9](https://www.tandfonline.com/cms/asset/0a0eb29e-c320-48ce-ae24-c57368164721/tjde_a_2137254_f0009_oc.jpg)
-
 **Figure 9.** Normalized LST (°C) relative to the environmental variables based on PLSR and RFR with global and local optimization strategies.
+
+![Figure 9](https://www.tandfonline.com/cms/asset/0a0eb29e-c320-48ce-ae24-c57368164721/tjde_a_2137254_f0009_oc.jpg)
 
 The average standard deviations of the normalized LST based on PLSR (RFR) obtained from the global and local optimization strategies were 2.19 (0.83) and 0.90 (0.50) °C, respectively ([Figure 10](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#d1e3264)). The histogram of normalized LST values with the local optimization strategy turned into a narrow bell, which indicates the normal distribution of normalized LST. The normalization performance of the RFR model was higher than that of the PLSR model in both global and local optimization strategies.
 
-![Figure 10](https://www.tandfonline.com/cms/asset/92cbee3e-618d-4583-8305-a2fe8d2865a4/tjde_a_2137254_f0010_oc.jpg)
-
 **Figure 10.** The standard deviation and histogram of normalized LST values based on PLSR and RFR with global and local optimization strategies.
+
+![Figure 10](https://www.tandfonline.com/cms/asset/92cbee3e-618d-4583-8305-a2fe8d2865a4/tjde_a_2137254_f0010_oc.jpg)
 
 In order to examine the performance of the proposed model for LST normalization, the relationship between environmental variables, satellite image-derived LST, and normalized LST of the region was investigated. The results of the determination coefficients are presented in [Table 3](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#T0003-table-wrapper).
 
@@ -298,15 +298,15 @@ The correlation coefficient is close to 0 for the relationship between the norma
 
 The mean values of RMSE and the coefficient of determination between the measured soil temperatures and modeled LST based on PLSR (RFR) were 4.91 °C (4.50 °C) and 0.61 (0.74) in the global optimization strategy, while these values were 4.58 °C (4.38 °C) and 0.68 (0.79) in the local optimization strategy ([Figure 11](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#d1e3492)). In all four Landsat 8 images, the values of RMSE between ground device-derived LST and modeled LST showed that the local optimization strategy was more efficient than the global optimization strategy at normalizing LST. The RFR model also outperformed PLSR in normalizing LST. The mean value of the coefficients of determination between soil temperatures measured by ground-based devices and obtained from satellite images was obtained at 0.47 in the study by Malbéteau et al. ([2017](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#CIT0038)).
 
-![Figure 11](https://www.tandfonline.com/cms/asset/7975a722-58fd-434f-939c-7f11bb7a86a8/tjde_a_2137254_f0011_oc.jpg)
-
 **Figure 11.** The RMSE (°C) and coefficient of determination between modeled LST and ground device-derived LST.
+
+![Figure 11](https://www.tandfonline.com/cms/asset/7975a722-58fd-434f-939c-7f11bb7a86a8/tjde_a_2137254_f0011_oc.jpg)
 
 The mean standard deviation of soil temperatures measured by ground-based devices for various dates was obtained at 7.48 °C<sup>2</sup> ([Figure 12](https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254#d1e3508)). The high value of this factor indicates that the devices were placed in locations with highly heterogeneous environmental characteristics. The standard deviation was significantly decreased after LST normalization. The standard deviation of normalized LST values in the geographic location of the ground devices was lower in the local than the global optimization as well as in the RFR than the PLSR model for all dates.
 
-![Figure 12](https://www.tandfonline.com/cms/asset/6e60cd14-7a7b-4079-ae4e-c918ae76476a/tjde_a_2137254_f0012_oc.jpg)
-
 **Figure 12.** The standard deviation of ground device-derived LST and normalized LST in location of ground devices.
+
+![Figure 12](https://www.tandfonline.com/cms/asset/6e60cd14-7a7b-4079-ae4e-c918ae76476a/tjde_a_2137254_f0012_oc.jpg)
 
 ## 5. Discussion
 

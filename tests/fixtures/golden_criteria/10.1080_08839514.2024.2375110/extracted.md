@@ -6,7 +6,7 @@ source: "tandf_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 24541
+token_estimate: 24540
 ---
 
 # An algorithmic multiple attribute decision-making context to model uncertainty associated with hospital site selection problem using complex sv-neutrosophic soft information
@@ -96,9 +96,9 @@ ${\tilde{Q}}_{\tilde{R}}(\tilde{\hslash}) = \lbrack 1 - {\tilde{\mathcal{L}}}_{\
 
 The presented framework consists of two phases: phase one is meant to characterize the basic notions of complex single-valued neutrosophic soft sets (csvNSS) and the phase two is to present a decision support framework for the selection of hospital site. The pictorial outlet of the methodology is presented in [Figure 1](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#d1e2260).
 
-![Figure 1](https://www.tandfonline.com/cms/asset/4198c003-9959-48c9-9c18-43ca09971c9a/uaai_a_2375110_f0001_oc.jpg)
-
 **Figure 1.** Phases of proposed framework.
+
+![Figure 1](https://www.tandfonline.com/cms/asset/4198c003-9959-48c9-9c18-43ca09971c9a/uaai_a_2375110_f0001_oc.jpg)
 
 ### Complex Single-Valued Neutrosophic Soft Set (csvNSS)
 
@@ -410,13 +410,13 @@ The score for an element ${\widetilde{\mathrm{ℏ}}}_{\mathit{i}}$ can be determ
 
 The substantial rise in population highlights the vital role that hospitals play as the cornerstones of a strong healthcare system. Growing populations inevitably result in an increase in health-related issues, such as persistent illnesses and viral ailments. Because they offer emergency treatments, laboratory services, and therapeutic services, hospitals are essential in tackling these medical problems. Hospitals are essential to maintaining the health of the public since the necessity of medical facilities rises along with the population. Hospitals support research, health awareness, and preventative care in addition to providing emergency medical attention, which helps to build a healthier and more secure community. Sufficient funding for the development and modernization of hospital facilities is necessary to guarantee that local populations have access to high-quality medical care, reducing the negative effects of expanding populations on general well-being. The task of choosing a hospital site is intricate and multidimensional, involving the evaluation of numerous factors in order to identify the optimal spot for medical services. Many variables are involved in this activity, including easy access, vicinity to crowded places, transit systems, atmospheric factors, and the availability of qualified healthcare specialists. The distinct requirements and goals of the local population and the healthcare sector are reflected in the varying weights assigned to each factor during the decision-making process. In addition, laws regarding zoning, patterns of population growth, and land prices add additional complexity to the process of making decisions. The process of selecting a hospital site is intrinsically multicriteria-based due to the complexity of these factors. To make sure that the selected location best satisfies the varied and changing needs of the target audience, a thorough analysis combining quantitative and qualitative data is necessary. Gul, Guneri, and Huang ([2021](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#cit0023)) presented a systematic literature review for hospital site selection based on various methodologies and applications adopted by several researchers by considering different criteria. However, the criteria for the present study are based on the research presented by Soltani and Marandi ([2011](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#cit0045)) after partial modifications. The adopted parameters are presented in [Table 1](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#t0001-table-wrapper), Figures 2, and 3.
 
-![Figure 2](https://www.tandfonline.com/cms/asset/7574aac0-107b-4a12-a9be-5f202873d792/uaai_a_2375110_f0002_oc.jpg)
-
 **Figure 2.** Categorical criteria for hospital site selection-I.
 
-![Figure 3](https://www.tandfonline.com/cms/asset/61ac27e8-89c7-49c9-804e-4116c1bda1a4/uaai_a_2375110_f0003_oc.jpg)
+![Figure 2](https://www.tandfonline.com/cms/asset/7574aac0-107b-4a12-a9be-5f202873d792/uaai_a_2375110_f0002_oc.jpg)
 
 **Figure 3.** Categorical criteria for hospital site selection-II.
+
+![Figure 3](https://www.tandfonline.com/cms/asset/61ac27e8-89c7-49c9-804e-4116c1bda1a4/uaai_a_2375110_f0003_oc.jpg)
 
 **Table 1.** Adopted criteria (Soltani and Marandi [2011](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#cit0045)).
 
@@ -441,9 +441,9 @@ Table
 
 The above complete algorithm is summarized in [Figure 4](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#d1e15994).
 
-![Figure 4](https://www.tandfonline.com/cms/asset/1825658a-2e3d-4702-8310-66312c4e66cc/uaai_a_2375110_f0004_oc.jpg)
-
 **Figure 4.** Flowchart of proposed algorithm.
+
+![Figure 4](https://www.tandfonline.com/cms/asset/1825658a-2e3d-4702-8310-66312c4e66cc/uaai_a_2375110_f0004_oc.jpg)
 
 Example 3.12.
 
@@ -507,9 +507,9 @@ $$
 
 The ranking of sites based on computed scores is presented in [Figure 5](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#d1e18851).
 
-![Figure 5](https://www.tandfonline.com/cms/asset/eac59912-260c-4728-803a-619bd9f5d02f/uaai_a_2375110_f0005_oc.jpg)
-
 **Figure 5.** Ranking of sites.
+
+![Figure 5](https://www.tandfonline.com/cms/asset/eac59912-260c-4728-803a-619bd9f5d02f/uaai_a_2375110_f0005_oc.jpg)
 
 ### Discussion and Comparison
 

@@ -181,8 +181,12 @@ class SharedHtmlHelperTests(unittest.TestCase):
                 'nav#article_sections_menu a[href="#supplementary-materials"]'
             )
         )
-        self.assertNotIn("#supplementary-materials", body_html)
-        self.assertNotIn("#supplementary-materials", supplementary_html)
+        for scope in (body_html, supplementary_html):
+            self.assertIsNone(
+                BeautifulSoup(scope, "lxml").select_one(
+                    'a[href="#supplementary-materials"]'
+                )
+            )
         self.assertIn("pnas.2509692123.sapp.pdf", supplementary_html)
         self.assertEqual(
             [asset["url"] for asset in supplementary_assets],

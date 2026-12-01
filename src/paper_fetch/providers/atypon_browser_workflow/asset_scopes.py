@@ -44,7 +44,7 @@ def extract_supplementary_assets(
     return [
         asset
         for asset in _html_asset_impl.extract_supplementary_assets(
-            html_text, source_url
+            html_text, source_url, source_objects=True
         )
         if _atypon_browser_workflow_supplementary_asset_is_supported(asset)
     ]

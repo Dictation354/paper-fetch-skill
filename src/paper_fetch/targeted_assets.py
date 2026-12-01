@@ -24,6 +24,7 @@ from .extraction.html.assets import (
     download_assets,
     extract_scoped_html_assets,
 )
+from .extraction.html.shared import ordered_image_scope
 from .http import RequestFailure
 from .manifest import parse_manifest_record
 from .providers.base import ProviderContent, ProviderFailure, RawFulltextPayload
@@ -45,21 +46,48 @@ def asset_urls(asset: Mapping[str, Any]) -> set[str]:
     return {str(asset[key]) for key in URL_FIELDS if asset.get(key)}
 
 
-def image_index(assets: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """Merge repeated references; IDs depend on source identity, never local paths."""
+def image_index(
+    assets: Sequence[Mapping[str, Any]], *, article_identity: str = ""
+) -> list[dict[str, Any]]:
+    """Index source objects and attach uniquely identifiable model/file records."""
     result: list[dict[str, Any]] = []
-    for raw in assets:
+    keyed: dict[tuple[str, str], int] = {}
+    by_url: dict[tuple[str, str], set[int]] = defaultdict(set)
+    ordered = sorted(
+        assets, key=lambda asset: not (asset.get("anchor_key") or asset.get("key"))
+    )
+    for raw in ordered:
         asset = dict(raw)
         if not asset.get("url") and asset.get("link"):
             asset["url"] = asset["link"]
         kind = str(asset.get("kind") or asset.get("asset_type") or "").lower()
-        if kind not in IMAGE_KINDS or (not asset_urls(asset) and not asset.get("path")):
+        urls = asset_urls(asset)
+        if kind not in IMAGE_KINDS or (not urls and not asset.get("path")):
             continue
         asset["kind"] = kind
-        existing = next(
-            (item for item in result if asset_urls(item) & asset_urls(asset)), None
-        )
-        if existing is not None:
+        anchor = asset.get("anchor_key") or asset.get("key")
+        index = keyed.get((kind, anchor)) if anchor else None
+        if not anchor:
+            candidates = [by_url[kind, url] for url in urls if (kind, url) in by_url]
+            if candidates:
+                matches = set.intersection(*candidates)
+                if len(matches) != 1:
+                    continue
+                index = matches.pop()
+        if index is None:
+            index = len(result)
+            identity = anchor or next(
+                (asset[key] for key in URL_FIELDS if asset.get(key)), asset.get("path")
+            )
+            digest = json.dumps(
+                [article_identity, kind, identity], ensure_ascii=False
+            ).encode()
+            asset.setdefault(
+                "asset_id", "img_" + hashlib.sha256(digest).hexdigest()[:20]
+            )
+            result.append(asset)
+        else:
+            existing = result[index]
             existing.update(
                 {
                     key: value
@@ -67,19 +95,10 @@ def image_index(assets: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
                     if value and not existing.get(key)
                 }
             )
-            if kind == "formula":
-                existing["kind"] = kind
-            continue
-        identity = next(
-            (
-                str(asset[key])
-                for key in ("url", "original_url", "download_url", "source_url", "path")
-                if asset.get(key)
-            ),
-            "",
-        )
-        asset["asset_id"] = "img_" + hashlib.sha256(identity.encode()).hexdigest()[:20]
-        result.append(asset)
+        if anchor:
+            keyed[kind, anchor] = index
+        for url in urls:
+            by_url[kind, url].add(index)
     return result
 
 
@@ -144,6 +163,7 @@ def discover_content_images(
     content: ProviderContent,
     *,
     provider: str,
+    article_identity: str = "",
     client: Any = None,
     context: RuntimeContext | None = None,
 ) -> list[dict[str, Any]]:
@@ -168,9 +188,15 @@ def discover_content_images(
             )
         else:
             assets = extract_scoped_html_assets(
-                html, content.source_url, asset_profile="body", noise_profile=provider
+                ordered_image_scope(html),
+                content.source_url,
+                asset_profile="body",
+                noise_profile=provider,
             )
-    indexed = image_index(assets)
+            assets.sort(key=lambda item: int(item.get("source_order", len(html))))
+    indexed = image_index(
+        assets, article_identity=article_identity or content.source_url
+    )
     if provider == "science":
         extraction = content.diagnostics.get("extraction") or {}
         captions = extraction.get("rendered_figure_captions") or []
@@ -232,7 +258,8 @@ def _xml_image_assets(
         return kind
 
     figure_number = 0
-    for node in root.iter():
+    represented = set()
+    for ordinal, node in enumerate(root.iter()):
         name = local_name(node)
         if name == "fig":
             figure_number += 1
@@ -241,7 +268,24 @@ def _xml_image_assets(
             )
             entry["kind"] = image_kind(node)
             assets.append(entry)
-        elif name in {"graphic", "inline-graphic"}:
+            graphic = next(
+                (
+                    child
+                    for child in node.iter()
+                    if local_name(child) in {"graphic", "inline-graphic"}
+                    and urljoin(
+                        source_url,
+                        child.get("{http://www.w3.org/1999/xlink}href")
+                        or child.get("href")
+                        or "",
+                    )
+                    == entry.get("link")
+                ),
+                None,
+            )
+            if graphic is not None:
+                represented.add(graphic)
+        elif node not in represented and name in {"graphic", "inline-graphic"}:
             href = node.get("{http://www.w3.org/1999/xlink}href") or node.get("href")
             if not href:
                 continue
@@ -249,6 +293,7 @@ def _xml_image_assets(
                 {
                     "kind": image_kind(node),
                     "heading": node.get("id") or name,
+                    "anchor_key": node.get("id") or f"jats:{name}:{ordinal}",
                     "url": urljoin(source_url, href),
                     "section": "body",
                 }
@@ -286,12 +331,21 @@ def capture_asset_context(
     complete = True
     try:
         assets = discover_content_images(
-            content, provider=provider, client=client, context=context
+            content,
+            provider=provider,
+            article_identity=article.doi,
+            client=client,
+            context=context,
         )
     except (HtmlExtractionFailure, XmlParseFailure):
-        assets = image_index(content.extracted_assets)
+        assets = image_index(
+            content.extracted_assets, article_identity=article.doi or content.source_url
+        )
         complete = False
-    assets = image_index([*assets, *(asdict(asset) for asset in article.assets)])
+    assets = image_index(
+        [*assets, *(asdict(asset) for asset in article.assets)],
+        article_identity=article.doi or content.source_url,
+    )
     state = AssetContext(
         doi=article.doi,
         provider=provider,
@@ -325,7 +379,9 @@ def context_from_envelope(envelope: Any) -> AssetContext:
                 if envelope.article
                 else []
             ),
-        ]
+        ],
+        article_identity=envelope.doi
+        or envelope.diagnostics.get("image_source_url", ""),
     )
     return AssetContext(
         doi=envelope.doi,
@@ -429,7 +485,11 @@ def _load_source(state: AssetContext, runtime: RuntimeContext) -> None:
         [
             *state.assets,
             *discover_content_images(
-                content, provider=state.provider, client=client, context=runtime
+                content,
+                provider=state.provider,
+                article_identity=state.doi or source_url,
+                client=client,
+                context=runtime,
             ),
         ]
     )
@@ -586,11 +646,11 @@ def _select_assets(
             asset["asset_id"]: asset for asset in state.assets if asset["kind"] == kind
         }
         return list(selected.values()), []
-    lookup: dict[str, dict[str, Any]] = {}
+    lookup = defaultdict(list)
     for asset in state.assets:
         keys = (asset["asset_id"],) if asset_ids is not None else asset_urls(asset)
         for key in keys:
-            lookup.setdefault(key, asset)
+            lookup[key].append(asset)
     selected = {}
     missing: list[dict[str, Any]] = []
     for selector in dict.fromkeys(asset_ids if asset_ids is not None else urls or []):
@@ -600,7 +660,12 @@ def _select_assets(
                 {"selector": selector, "status": "failed", "reason": "asset_not_found"}
             )
         else:
-            selected[match["asset_id"]] = match
+            for asset in match:
+                selected[asset["asset_id"]] = asset
+    if urls is not None:
+        return [
+            asset for asset in state.assets if asset["asset_id"] in selected
+        ], missing
     return list(selected.values()), missing
 
 
@@ -609,10 +674,23 @@ def _local_file(asset: Mapping[str, Any]) -> Path | None:
     return path if path is not None and path.is_file() else None
 
 
+def _selected_local_files(state: AssetContext, selected):
+    from .extraction.html.assets.identity import concrete_image_file
+
+    shared: dict[tuple[str, str] | None, Path] = {}
+    for asset in state.assets:
+        if (key := concrete_image_file(asset)) and (local := _local_file(asset)):
+            shared[key] = local
+    return {
+        asset["asset_id"]: _local_file(asset) or shared.get(concrete_image_file(asset))
+        for asset in selected
+    }
+
+
 def selected_assets_need_network(state, *, asset_ids=None, urls=None, kind=None):
     selected, missing = _select_assets(state, asset_ids, urls, kind)
     return (not state.discovery_complete and bool(kind or missing)) or any(
-        _local_file(asset) is None for asset in selected
+        local is None for local in _selected_local_files(state, selected).values()
     )
 
 
@@ -630,6 +708,16 @@ def _download_missing(
     def matched_id(record: Mapping[str, Any]) -> str | None:
         if record.get("asset_id"):
             return record["asset_id"] if record["asset_id"] in by_id else None
+        if anchor := record.get("anchor_key"):
+            return next(
+                (
+                    key
+                    for key, asset in by_id.items()
+                    if asset.get("anchor_key") == anchor
+                    and asset["kind"] == record.get("kind")
+                ),
+                None,
+            )
         matches = {
             key
             for url in asset_urls(record)
@@ -644,12 +732,7 @@ def _download_missing(
 
     failures = {
         key: {
-            "asset_id": key,
-            "kind": a["kind"],
-            "url": a.get("url"),
-            **(
-                {"body_positions": a["body_positions"]} if "body_positions" in a else {}
-            ),
+            **a,
             "status": "failed",
             "reason": "asset_download_failed",
             "failures": [],
@@ -758,8 +841,9 @@ def fetch_selected_assets(
             store = ArtifactStore.from_download_dir(output) if output_dir else None
             by_id = {}
             pending = []
+            local_files = _selected_local_files(state, selected)
             for asset in selected:
-                local = _local_file(asset)
+                local = local_files[asset["asset_id"]]
                 if local is None:
                     pending.append(asset)
                 else:
@@ -816,7 +900,9 @@ def context_from_manifest(path: Path) -> AssetContext:
     indexed = []
     for asset in data.get("assets", []):
         if not asset.get("asset_id"):
-            indexed.extend(image_index([asset]))
+            indexed.extend(
+                image_index([asset], article_identity=doi or data["source_url"])
+            )
         elif asset.get("kind") in IMAGE_KINDS:
             asset_id = asset["asset_id"]
             if not isinstance(asset_id, str) or not all(

@@ -97,3 +97,30 @@ def html_title_snippet(body: bytes | bytearray | None, *, limit: int = 160) -> s
     return normalize_text(html_lib.unescape(re.sub(r"<[^>]+>", " ", match.group(1))))[
         :limit
     ]
+
+
+def source_selector(node: Tag) -> str:
+    """Address a node before the provider moves or normalizes it."""
+    if selector := node.get("data-paper-fetch-source"):
+        return str(selector)
+    if node.get("id"):
+        return "#" + node.css.escape(str(node["id"]))
+    if node.parent is None or isinstance(node.parent, BeautifulSoup):
+        return node.name
+    index = 1 + len(node.find_previous_siblings(node.name))
+    return f"{source_selector(node.parent)} > {node.name}:nth-of-type({index})"
+
+
+def mark_asset_sources(root: Tag) -> None:
+    for index, node in enumerate(root.select("figure,img,a[href],[data-altimg],math")):
+        node["data-paper-fetch-source"] = source_selector(node)
+        node["data-paper-fetch-order"] = str(index)
+
+
+def ordered_image_scope(html: str) -> str:
+    from .parsing import choose_parser
+
+    soup = BeautifulSoup(html, choose_parser())
+    for i, node in enumerate(soup.select("img, math, [data-altimg]")):
+        node["data-paper-fetch-order"] = str(i)
+    return str(soup)

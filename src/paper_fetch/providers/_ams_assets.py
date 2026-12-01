@@ -160,6 +160,10 @@ def _extract_ams_figure_assets(html_text: str, source_url: str) -> list[dict[str
     for figure in soup.find_all("figure"):
         owner = figure.find_parent(class_="figure")
         dom_id = figure.get("id") or (owner.get("id") if owner else "")
+        for viewer in figure.select(
+            ".image-wrapper > [data-popover], pf-box.figure-popover"
+        ):
+            viewer.decompose()
         for asset in extract_figure_assets(str(figure), source_url):
             if dom_id:
                 asset["dom_id"] = asset["anchor_key"] = str(dom_id)

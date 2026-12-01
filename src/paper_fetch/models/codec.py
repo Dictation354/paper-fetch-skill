@@ -8,7 +8,7 @@ from typing import Any, cast
 
 from ..publication_dates import normalize_publication_dates
 from ..tracing import TraceEvent
-from ..utils import normalize_text
+from ..utils import normalize_reference_raw, normalize_text
 from . import (
     ArticleModel,
     Asset,
@@ -101,7 +101,7 @@ def article_from_payload(value: Mapping[str, Any] | None) -> ArticleModel | None
     ]
     references = [
         Reference(
-            raw=normalize_text(entry.get("raw")) or "",
+            raw=normalize_reference_raw(entry.get("raw")) or "",
             doi=normalize_text(entry.get("doi")) or None,
             title=normalize_text(entry.get("title")) or None,
             year=normalize_text(entry.get("year")) or None,

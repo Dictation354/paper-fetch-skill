@@ -68,6 +68,10 @@ def _verify_identity(metadata, observed):
 def _semantic_scope(html_text: str) -> str:
     """Select explicit material sections when a provider has no scoped extractor."""
     soup = BeautifulSoup(html_text, "html.parser")
+    from ..extraction.html.shared import source_selector
+
+    for anchor in soup.select("a[href]"):
+        anchor["data-paper-fetch-source"] = source_selector(anchor)
     roots = []
     tokens = (
         "supplement",
@@ -186,7 +190,10 @@ def _html_assets(client, html_text, source_url, context):
         # on abstract pages remain discoverable without accepting a body.
         assets.extend(
             extract_supplementary_assets(
-                _semantic_scope(html_text), source_url, noise_profile=client.name
+                _semantic_scope(html_text),
+                source_url,
+                noise_profile=client.name,
+                source_objects=client.name in {"science", "wiley", "pnas"},
             )
         )
     elif client.name == "ieee":

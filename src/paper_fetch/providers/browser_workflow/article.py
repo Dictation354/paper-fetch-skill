@@ -31,6 +31,7 @@ from ...tracing import (
 )
 from ...utils import dedupe_authors, extend_unique, normalize_text
 from ..base import RawFulltextPayload
+from .assets import _cached_browser_workflow_assets
 from .html_extraction import (
     _cached_browser_workflow_markdown,
     rewrite_inline_figure_links,
@@ -247,12 +248,37 @@ def browser_workflow_article_from_payload(
             if any(map(html_asset_is_supplementary, downloaded_assets))
             else "body"
         )
-    if body_sections is not None and asset_profile in {"body", "all"}:
+    if (
+        content
+        and asset_profile in {"body", "all"}
+        and (
+            body_sections is not None
+            or ("html" in content_type and client.name in {"wiley", "science", "pnas"})
+        )
+    ):
         extracted_assets = content.extracted_assets or (
             structured.get("extracted_assets", [])
             if isinstance(structured, Mapping)
             else []
         )
+        if (
+            not extracted_assets
+            and client.name in {"wiley", "science", "pnas"}
+            and content.body
+        ):
+            try:
+                extracted_assets = _cached_browser_workflow_assets(
+                    client,
+                    content.body.decode("utf-8", errors="replace"),
+                    content.source_url,
+                    asset_profile=asset_profile,
+                    context=context,
+                )
+            except HtmlExtractionFailure as exc:
+                # Legacy payloads may carry rendered Markdown and downloaded assets
+                # without an extractable HTML article container.
+                if exc.reason != "article_container_not_found":
+                    raise
         if extracted_assets:
             assets = list(
                 merge_extracted_and_downloaded_assets(

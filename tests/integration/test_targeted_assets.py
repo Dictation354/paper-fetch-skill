@@ -85,7 +85,7 @@ def test_cli_fetch_assets_json_and_files_survive_process_exit(
     assert payload["doi"] == "10.1000/example"
     assert payload["status"] == "ok"
     paths = [Path(item["path"]) for item in payload["results"]]
-    assert len(paths) == 2
+    assert len(paths) == 3
     for path in paths:
         assert path.is_absolute() and path.read_bytes() == GIF
         if archive:
@@ -124,7 +124,9 @@ def test_compact_partial_receipt_keeps_per_image_failure_in_details(tmp_path):
     )
     receipt = compact_receipt(process, 1)
     assert receipt["status"] == "partial"
-    success, failure = receipt["results"]
+    success, reused, failure = receipt["results"]
+    assert reused["status"] == "ok" and reused["asset_id"] != success["asset_id"]
+    assert Path(reused["path"]) == Path(success["path"])
     assert success["status"] == "ok" and Path(success["path"]).read_bytes() == GIF
     assert failure == {
         "asset_id": next(
@@ -135,7 +137,7 @@ def test_compact_partial_receipt_keeps_per_image_failure_in_details(tmp_path):
         "status": "failed",
         "reason": "asset_download_failed",
     }
-    assert read_details(receipt)["results"][1]["failures"]
+    assert read_details(receipt)["results"][2]["failures"]
 
 
 def test_compact_unknown_url_reports_redacted_selector(tmp_path):
@@ -235,7 +237,7 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
             ])
             envelope.markdown = (
                 "# Example Article\n"
-                "![Equation](https://example.test/math-1.gif)\n"
+                "![Formula](https://example.test/math-1.gif) ![Formula](https://example.test/math-1.gif)\n"
                 "![Figure](https://example.test/fig1.png) ![Figure](https://example.test/fig1.png)\n"
                 "![Table](https://example.test/table.png)\n"
                 "![Figure](https://example.test/fig1.png)\n"
@@ -260,7 +262,8 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
     paper = json.loads(first.stdout)
     index = json.loads(Path(paper["image_index_path"]).read_text(encoding="utf-8"))
     selected = [item for item in index["assets"] if item["kind"] == "formula"]
-    assert len(selected) == 2
+    assert len(selected) == 3
+    selected = [selected[0], selected[2]]
     fetch = SETUP + textwrap.dedent("""
         def reject_source(*args, **kwargs):
             raise AssertionError("Manifest download fetched the article again")
@@ -319,3 +322,82 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
         }
         assert full["body_positions"] == indexed["body_positions"]
         assert Path(item["path"]).read_bytes() == PNG
+
+
+def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
+    # Produce both the manifest and positions via the fetch CLI, then reopen in a fresh process.
+    seed = SETUP + textwrap.dedent(r"""
+        import sys
+        from paper_fetch import cli
+        from tests.support.fetch_fixtures import sample_envelope
+        from paper_fetch.providers.base import ProviderContent
+        def fetch(*args, **kwargs):
+            envelope = sample_envelope(modes={"article", "markdown"})
+            state = asset_state()
+            source = b'<article><figure id="f1"><img src="/fig1.png"/><figcaption>Figure 1. First observation.</figcaption></figure><figure id="f2"><img src="/fig1.png"/><figcaption>Figure 2. Second observation.</figcaption></figure></article>'
+            state.assets = targeted_assets.discover_content_images(ProviderContent(route_kind="html", content_type="text/html", source_url=SOURCE, body=source), provider="", article_identity=state.doi)
+            envelope._asset_context = state
+            envelope.markdown = "# Example Article\n\n![Figure 1](https://example.test/fig1.png)\n\n![Figure 2](https://example.test/fig1.png)\n"
+            return envelope
+        cli.fetch_paper = fetch
+        cli.build_runtime_env = lambda: {}
+        raise SystemExit(cli.main(sys.argv[1:]))
+    """)
+    first = run_cli(
+        tmp_path,
+        "fetch",
+        "--query",
+        "10.1000/example",
+        "--output-dir",
+        str(tmp_path / "paper"),
+        script=seed,
+    )
+    assert first.returncode == 0, first.stderr
+    paper = json.loads(first.stdout)
+    path = Path(paper["image_index_path"])
+    index = json.loads(path.read_text())
+    left, right = index["assets"]
+    assert left["asset_id"] != right["asset_id"]
+    url = left["url"]
+    assert right["url"] == url
+
+    def select(*args, setup=SETUP, code=0):
+        process = run_cli(
+            tmp_path,
+            "fetch-assets",
+            "--manifest",
+            paper["manifest_path"],
+            *args,
+            script=setup + CLI_ENTRY,
+        )
+        assert process.returncode == code, process.stderr
+        return json.loads(process.stdout)["results"]
+
+    (one,) = select("--asset-id", right["asset_id"])
+    assert one["anchor_key"] == "#f2" and one["body_positions"][0]["line"] == 5
+    both = select("--asset-url", url)
+    assert [row["asset_id"] for row in both] == [left["asset_id"], right["asset_id"]]
+    assert [row["body_positions"][0]["line"] for row in both] == [3, 5]
+    assert both[0]["path"] == both[1]["path"]
+
+    # Restore a legacy ID with a saved file. The other object has an independent
+    # full-size candidate and cannot inherit that saved result from its preview.
+    left["asset_id"] = "img_historical"
+    left.pop("anchor_key")
+    left["path"] = both[0]["path"]
+    right["full_size_url"] = SOURCE + "/original.png"
+    path.write_text(json.dumps(index))
+    (old,) = select("--asset-id", "img_historical")
+    assert old["caption"] == left["caption"] and old["status"] == "ok"
+    failure_setup = (
+        SETUP + f"transport.fail.update({[url, right['full_size_url']]!r})\n"
+    )
+    success, failure = select("--asset-url", url, setup=failure_setup, code=1)
+    assert [
+        (r["status"], r["caption"], r["body_positions"][0]["line"])
+        for r in (success, failure)
+    ] == [
+        ("ok", "Figure 1. First observation.", 3),
+        ("failed", "Figure 2. Second observation.", 5),
+    ]
+    assert failure["failures"][0]["anchor_key"] == "#f2"

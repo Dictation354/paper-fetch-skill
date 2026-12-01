@@ -147,8 +147,10 @@ def test_control_figure_and_all_formula_objects_render_once_in_source_positions(
         line for line in markdown.splitlines() if line.startswith("**Figure 3.**")
     )
     figure3_image = actual_figures[2]
-    caption_end = markdown.index(rendered_caption) + len(rendered_caption)
-    duplicated_block = markdown + "\n" + markdown[figure3_image.start : caption_end]
+    caption_start = markdown.index(rendered_caption)
+    assert figure.select_one(".image") in caption.find_next_siblings()
+    assert caption_start + len(rendered_caption) < figure3_image.start
+    duplicated_block = markdown + "\n" + markdown[caption_start : figure3_image.end]
     with pytest.raises(AssertionError):
         assert_image_occurrences(duplicated_block, expected_figures)
     with pytest.raises(AssertionError):

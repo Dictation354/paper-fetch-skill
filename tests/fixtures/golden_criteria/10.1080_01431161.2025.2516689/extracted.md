@@ -6,7 +6,7 @@ source: "tandf_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10308
+token_estimate: 10307
 ---
 
 # An optimal composite interval index to produce remote-sensing time-series data
@@ -77,9 +77,9 @@ Here, the normalized forms of PVO and ILC ($\mathit{PV}O_{\mathrm{normalize}}$ a
 
 Because the dynamics of optical signals from crops are relatively complex and thus sensitive to the compositing interval, we tested the effectiveness of OCII for crop mapping at three study sites, which are predominantly croplands ([Figure 1(a)](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e799)). The first site is located in Yili County, Xinjiang, China, covering an area of 2,700 km<sup>2</sup> and having maize and spring wheat as its main crops. The second site is the state of Iowa, U.S.A., with an area of about 145,000 km<sup>2</sup> and is mainly planted with maize and soybeans. The third site is a cloudy area in the Sichuan Basin of China, covering about 60,000 km<sup>2</sup>, and the main spring crops are winter wheat and rapeseed. The target crops in classification experiments vary with testing sites (i.e. spring wheat, maize, and other small-field crops in Yili site, maize and soybean in Iowa site, and rapeseed and winter wheat in Sichuan site), which represent common crop dynamics. Moreover, data availability at the three testing sites is completely different. According to the Global 1-km Cloud Cover product (Wilson, Jetz, and Loreau [2016](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#cit0028)), the annual cloud frequencies for the testing sites in Yili, Iowa and Sichuan are 37.56%, 56.37% and 82.11%, representing low, medium, and high cloud coverage, respectively. Such significant differences in cloud coverages allow us to fully evaluate the performance of OCII.
 
-![Figure 1](https://www.tandfonline.com/cms/asset/661c1634-609c-4aa7-b8a1-6e1ef9df99d5/tres_a_2516689_f0001_c.jpg)
-
 **Figure 1.** Location and overview of the three study sites. In the experiment of crop mapping, we collected crop samples from the sub-region areas at each site (red rectangle) to avoid overfitting.
+
+![Figure 1](https://www.tandfonline.com/cms/asset/661c1634-609c-4aa7-b8a1-6e1ef9df99d5/tres_a_2516689_f0001_c.jpg)
 
 ### 2.3. Satellite images
 
@@ -109,35 +109,35 @@ The input features in the RF model included both composite surface reflectance t
 
 The PVO and ILC constitute the two components in the OCII. Therefore, we showed the change patterns of PVO, ILC, and OCII with the increase in composite intervals at the three testing sites ([Figure 2](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e932)). At the Yili site, the PVO value rapidly reaches a high value of 0.8 at the 16-day composite interval and then increases only slightly after this composite interval; however, the ILC value exhibits a different change pattern with a continuous increase up to the 90-day interval. Therefore, for the Yili site where the percentage of clear days is relatively high, the peak value of OCII occurs at the16-day composite interval ([Figure 2](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e932)). At the Iowa site, PVO and ILC values have a relatively uniform increase until the 25-day interval. Beyond this point, the increase in ILC exceeds that of PVO, suggesting the peak of OCII at the 25-day interval. At the cloudy Sichuan site, the PVO value increases continuously due to the limited availability of valid data, and the increase speed of ILC exceeds that of PVO after the 30-day interval. As a result, the OCII value reaches its highest value at 30 days.
 
-![Figure 2](https://www.tandfonline.com/cms/asset/28c204d4-8f33-43a9-82ca-a2f4c78eeb3b/tres_a_2516689_f0002_c.jpg)
-
 **Figure 2.** The changes of normalized PVO, normalized ILC, and OCII under different composite intervals.
+
+![Figure 2](https://www.tandfonline.com/cms/asset/28c204d4-8f33-43a9-82ca-a2f4c78eeb3b/tres_a_2516689_f0002_c.jpg)
 
 Furthermore, we examined the composite images at four separate dates throughout growing seasons using different composite intervals (Figures 3–5). The four dates are Jan. 1 April 20011 June 200130, and 28 September 2020 for the Yili and Iowa sites and Sep. 1 December 200101, 1 March 2020, and 30 May 2021 for the Sichuan site. At the Yili site, most pixels have valid composite values even for narrow composite intervals. However, when the composite intervals are larger than 16-day, we observed that some areas remain green on Sep. 28 (e.g. see the red box in [Figure 3](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e955)), which does not align with the low NDVI values on this date due to maize harvests. At the Iowa site, composite images with intervals larger than 25-day all have high portions of valid observations ([Figure 4](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e969)). The composite images on Sep. 28 with large 60/90-day composite intervals exhibit obvious coverages of green vegetation, and this is not consistent with the harvest characteristics of maize and soybeans. At Sichuan site, for intervals shorter than 30-day, there are still serious missing values in the composite images ([Figure 5](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e982)). For the composition of Sentinel-2 time-series data, OCII provides a simple and operational criterion and suggests a small composite interval (16-day) for the Yili site and larger intervals (25-day and 30-day) for the cloudy Iowa and Sichuan sites, respectively.
 
-![Figure 3](https://www.tandfonline.com/cms/asset/7f3c5a70-0d28-42ef-8251-d57c991d5078/tres_a_2516689_f0003_c.jpg)
-
 **Figure 3.** The composite images (true colour) with different composite intervals at Yili site. Four separate dates (Jan. 01, Apr. 01, Jun. 30, and Sep. 28, 2020) throughout growing seasons are shown here.
 
-![Figure 4](https://www.tandfonline.com/cms/asset/d18ea978-5ec2-4442-aa6f-63c1a1ea9c83/tres_a_2516689_f0004_c.jpg)
+![Figure 3](https://www.tandfonline.com/cms/asset/7f3c5a70-0d28-42ef-8251-d57c991d5078/tres_a_2516689_f0003_c.jpg)
 
 **Figure 4.** The same as [Figure 3](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e955) but for the Iowa site.
 
-![Figure 5](https://www.tandfonline.com/cms/asset/b1828b7d-02e8-44da-a059-b6c9cda1fdd4/tres_a_2516689_f0005_c.jpg)
+![Figure 4](https://www.tandfonline.com/cms/asset/d18ea978-5ec2-4442-aa6f-63c1a1ea9c83/tres_a_2516689_f0004_c.jpg)
 
 **Figure 5.** The same as [Figure 3](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e955) but for the Sichuan site.
+
+![Figure 5](https://www.tandfonline.com/cms/asset/b1828b7d-02e8-44da-a059-b6c9cda1fdd4/tres_a_2516689_f0005_c.jpg)
 
 ### 4.2. Application assessments of OCII in crop classification
 
 We performed the quantitative assessments of OCII for the crop classification application. [Figure 6](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e1019) shows the classification accuracy (F1-score) for main crops at the three testing sites under different composite intervals. [Figure 7](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e1029) shows the classification maps at the three testing sites under small interval (8-day), optimal interval, and large interval (90-day). Both the median composition and MAX-RNB algorithms were used to generate the composition value in each interval. When using the median composition algorithm, at the Yili site, the classification accuracy of the main crops (spring wheat and maize) is relatively high under the OCII-derived 16-day composite interval and obviously decreases for composite intervals larger than 20–25 day ([Figure 6(a)](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e1019)). At the Iowa site, the highest F1-score values are achieved for both maize and soybean using the OCII-derived 25-day composite interval ([Figure 6(b)](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e1019)). At the Sichuan site, there is also relatively good performance of crop classification for winter wheat and rapeseed under the OCII-derived 30-day composite interval ([Figure 6c](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e1019)). Similar results were achieved by using the MAX-RNB compositing (right column in [Figure 6](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e1019)). Interestingly, we found that both the Iowa and Sichuan sites had less accurate classification compared to the OCII-derived crop classification under either small composite intervals (for example, 8 days) or large composite intervals (&gt;60 days). Regarding the classification maps, we found that at the Iowa site, the classification map produced by 8-day composite images showed salt-and-pepper noise, and obvious omission error existed in the classification map when 90-day composite interval was adopted. At the Sichuan site, rapeseed is misclassified as winter wheat using either a small composite interval (8-day) or a larger interval (90-day). The OCII-derived crop classification maps are more consistent with the reference maps ([Figure 7](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e1029)).
 
-![Figure 6](https://www.tandfonline.com/cms/asset/70d45a2a-5e78-4d58-8907-d790faa29708/tres_a_2516689_f0006_c.jpg)
-
 **Figure 6.** Changes in F1-scores of crop classification under different composite intervals at the three testing sites (a-c). The left and right columns are the results using the median compositing algorithm and the MAX-RNB algorithm, respectively. The red dashed line represents the optimal compositing interval determined by OCII.
 
-![Figure 7](https://www.tandfonline.com/cms/asset/57f43574-e353-42c1-b57e-2c1b9a8bd11e/tres_a_2516689_f0007_c.jpg)
+![Figure 6](https://www.tandfonline.com/cms/asset/70d45a2a-5e78-4d58-8907-d790faa29708/tres_a_2516689_f0006_c.jpg)
 
 **Figure 7.** Classification maps of the three testing sites under different composite intervals (i.e. small interval (8-day), optimal interval, and large interval (90-day)).
+
+![Figure 7](https://www.tandfonline.com/cms/asset/57f43574-e353-42c1-b57e-2c1b9a8bd11e/tres_a_2516689_f0007_c.jpg)
 
 The performance of crop classification is affected by the determination of composite intervals. In the case of small composite time intervals, poor classification performance (lower F1-score values) may be attributed to severe data gaps in the composite time series. On the other hand, if the composite interval is too large, the loss of critical crop phenological information may be responsible for the lower classification accuracy. For example, at the Iowa site, the 60-day composite images on Sep. 28 lost important harvest characteristics using such a wide-interval composite (as shown in true colour in [Figure 4](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e969)). The OCII effectively balances the proportion of valid observations with the potential loss of information, producing composite time series suitable for practical applications.
 
@@ -147,9 +147,9 @@ The performance of crop classification is affected by the determination of compo
 
 The item of PVO in OCII considers the proportion of valid observations in the composite time series ([Equation 1](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#m0001)). However, the temporal distribution of valid observations may be also considered to describe annual changes in land surface. Why not include the temporal distribution of valid observations into OCII? We explain this through the strong correlation between PVO and the temporal distribution of valid observations. As the composite interval increases, the composite time series has higher PVO values, lower temporal resolution, and meanwhile more uniform temporal distributions. Thus, the inclusion of a temporal distribution indicator contributes relatively limited information to the optimal composite interval index. To validate this explanation, here we used a widely used Gini index to measure the uniformity of composite time series and investigated the relationship between Gini index values and PVO values under eight different intervals for each testing site ([Figure 8](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e1068)). In a brief way, the Gini index quantifies the uniformity of composite time series by comparing the actual Lorenz curve (i.e. the attribute value is the interval between each pair of valid observation dates) with an ideal Lorenz curve (i.e. absolute equal intervals for each observation) (Ortega et al. [1991](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#cit0017)). Both the PVO and the Gini index were averaged over all pixels in each study area. The Gini index ranges from 0 to 1, with smaller values indicating more uniform data distributions. We used the 1-Gini form for more intuitive comparisons with the PVO index. As we expected, there are strong linear correlations between the PVO values and the 1-Gini values at all three testing sites (R<sup>2</sup> &gt;0.98 in [Figure 8](https://www.tandfonline.com/doi/full/10.1080/01431161.2025.2516689#d1e1068)), suggesting that it is unnecessary to include temporal distribution information (e.g. Gini index).
 
-![Figure 8](https://www.tandfonline.com/cms/asset/4571224a-151c-48c9-94c6-a9a03fa48410/tres_a_2516689_f0008_c.jpg)
-
 **Figure 8.** The correlation between area-level PVO index and 1-Gini index at three testing sites. Red points represent the different composite interval.
+
+![Figure 8](https://www.tandfonline.com/cms/asset/4571224a-151c-48c9-94c6-a9a03fa48410/tres_a_2516689_f0008_c.jpg)
 
 ### 5.2. Land cover types impact
 

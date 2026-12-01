@@ -19,6 +19,7 @@ from ..asset_budget import AssetBudget, AssetBudgetExceeded, AssetReservation
 from ..common_patterns import EXTENDED_DATA_FIGURE_LABEL
 from ..config import resolve_asset_download_concurrency
 from ..extraction.html import assets as html_assets
+from ..extraction.html.shared import source_selector
 from ..extraction.image_payloads import (
     image_dimensions_from_bytes,
     image_dimensions_from_path,
@@ -55,7 +56,6 @@ from ._arxiv_source_archive import (
     _safe_arxiv_source_member_name as _safe_arxiv_source_member_name,
 )
 from ._asset_retry import AssetRetryPolicy, is_retryable_asset_failure
-from ._html_asset_engine import merge_assets_by_identity
 from ._html_section_markdown import (
     INLINE_FIGURE_ALT_ATTR,
     INLINE_FIGURE_SRC_ATTR,
@@ -257,6 +257,8 @@ def _asset_candidate_urls(asset: Mapping[str, Any]) -> set[str]:
 
 
 def _arxiv_asset_retry_key(asset: Mapping[str, Any]) -> tuple[Any, ...]:
+    if key := asset.get("anchor_key"):
+        return (key,)
     return (
         tuple(sorted(_asset_candidate_urls(asset))),
         normalize_text(str(asset.get("heading") or "")),
@@ -267,6 +269,8 @@ def _arxiv_asset_retry_key(asset: Mapping[str, Any]) -> tuple[Any, ...]:
 def _arxiv_asset_matches_failure(
     asset: Mapping[str, Any], failure: Mapping[str, Any]
 ) -> bool:
+    if asset.get("anchor_key") and failure.get("anchor_key"):
+        return asset["anchor_key"] == failure["anchor_key"]
     failure_url = normalize_text(
         str(failure.get("source_url") or failure.get("url") or "")
     )
@@ -310,35 +314,40 @@ def _asset_has_download_candidate(asset: Mapping[str, Any]) -> bool:
 def _extract_arxiv_html_assets(
     article_html: str, source_url: str
 ) -> list[dict[str, Any]]:
+    soup = BeautifulSoup(article_html, ARXIV_HTML_PARSER)
+    graphics = soup.select("img[data-arxiv-graphic]")
+    if graphics:
+        for index, image in enumerate(soup.find_all("img")):
+            image["data-paper-fetch-order"] = str(index)
+        article_html = str(soup)
     assets = [
         _postprocess_arxiv_html_asset(item)
         for item in html_assets.extract_figure_assets(article_html, source_url)
-        if normalize_text(str(item.get("kind") or "")).lower() == "figure"
-        and _asset_has_download_candidate(item)
+        if item.get("kind") == "figure" and _asset_has_download_candidate(item)
     ]
-    soup = BeautifulSoup(article_html, ARXIV_HTML_PARSER)
-    for image in soup.select("img[data-arxiv-graphic]"):
-        matches = [
-            asset for asset in assets if asset.get("image_id") == image.get("id")
-        ]
-        if not matches:
-            # Some LaTeXML graphs occur directly in a paragraph, with no figure.
-            matches = [
-                {
-                    "kind": "figure",
-                    "section": "body",
-                    "url": image["src"],
-                    "image_id": image.get("id"),
-                    "dom_id": image.get("id"),
-                    "heading": str(image.get("alt") or "Figure"),
-                    "caption": "",
-                }
-            ]
-            assets.extend(matches)
-        for asset in matches:
-            asset["source_kind"] = image["data-arxiv-graphic"]
-            asset["full_size_url"] = image["src"]
-    return [dict(item) for item in merge_assets_by_identity(assets)]
+    by_order = {item["source_order"]: item for item in assets if "source_order" in item}
+    for image in graphics:
+        order = str(image["data-paper-fetch-order"])
+        asset = by_order.get(order)
+        if asset is None:
+            # LaTeXML also places graphs directly inside a paragraph.
+            asset = {
+                "kind": "figure",
+                "section": "body",
+                "url": image["src"],
+                "anchor_key": source_selector(image),
+                "image_id": image.get("id"),
+                "dom_id": image.get("id"),
+                "heading": str(image.get("alt") or "Figure"),
+                "caption": "",
+                "source_order": order,
+            }
+            assets.append(asset)
+        asset["source_kind"] = image["data-arxiv-graphic"]
+        asset["full_size_url"] = image["src"]
+    if graphics:
+        assets.sort(key=lambda item: int(item["source_order"]))
+    return assets
 
 
 def _arxiv_figure_label_from_text(text: str) -> str:
@@ -1093,13 +1102,10 @@ def reconcile_arxiv_body_assets(
     body_image_urls: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     """Keep undispatched/failed body images visible to local-asset acceptance."""
-    assets = [dict(asset) for asset in downloaded_assets]
+    assets = html_assets.merge_extracted_and_downloaded_assets(
+        extracted_assets, downloaded_assets
+    )
     known_urls = set().union(*(_asset_candidate_urls(asset) for asset in assets))
-    for asset in extracted_assets:
-        urls = _asset_candidate_urls(asset)
-        if not urls.intersection(known_urls):
-            assets.append(dict(asset))
-            known_urls.update(urls)
     if body_image_urls is None:
         soup = BeautifulSoup(article_html, ARXIV_HTML_PARSER)
         body_image_urls = arxiv_body_image_urls(

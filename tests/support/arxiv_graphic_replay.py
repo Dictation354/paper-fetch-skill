@@ -61,7 +61,10 @@ def graphic_payload(arxiv_id: str):
         "10.48550/arxiv." + arxiv_id,
         "acquisition/source-completion-2026-09-18/001-http_response_entity.html",
     )
-    source_url = record["final_url"]
+    return arxiv_html_payload(arxiv_id, record["final_url"], body)
+
+
+def arxiv_html_payload(arxiv_id, source_url, body):
     extracted = _extract_arxiv_html_markdown(
         body.decode(),
         source_url,

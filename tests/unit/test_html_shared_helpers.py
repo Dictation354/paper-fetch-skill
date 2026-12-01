@@ -455,7 +455,9 @@ class SharedHtmlHelperTests(unittest.TestCase):
             [asset["kind"] for asset in scoped_assets], ["figure", "formula"]
         )
 
-    def test_scoped_assets_prefer_formula_when_figure_reuses_formula_url(self) -> None:
+    def test_scoped_assets_keep_independent_figure_and_formula_at_same_url(
+        self,
+    ) -> None:
         html = """
 <html>
   <body>
@@ -479,9 +481,11 @@ class SharedHtmlHelperTests(unittest.TestCase):
             noise_profile="pnas",
         )
 
-        self.assertEqual(len(scoped_assets), 1)
-        self.assertEqual(scoped_assets[0]["kind"], "formula")
-        self.assertIn("zpq01009-6960-m01.jpeg", scoped_assets[0]["url"])
+        self.assertEqual([a["kind"] for a in scoped_assets], ["figure", "formula"])
+        self.assertEqual(scoped_assets[0]["url"], scoped_assets[1]["url"])
+        self.assertNotEqual(
+            scoped_assets[0]["anchor_key"], scoped_assets[1]["anchor_key"]
+        )
 
     def test_shared_figure_container_rules_do_not_promote_article_wrappers(
         self,

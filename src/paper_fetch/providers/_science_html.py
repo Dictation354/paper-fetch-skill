@@ -429,8 +429,10 @@ def _promote_science_availability(container: Tag) -> None:
 
 
 def extract_asset_html_scopes(root: Tag, *, source_url: str) -> tuple[str, str]:
+    from ..extraction.html.shared import mark_asset_sources
     from ._science_sections import ABSTRACT, BODY, UI
 
+    mark_asset_sources(root)
     scope = root.select_one('[data-core-wrapper="content"]') or root
     supplements = scope.select(
         "section.core-supplementary-materials, section#supplementary-materials"

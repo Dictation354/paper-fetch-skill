@@ -39,6 +39,8 @@ def _cached_browser_workflow_assets(*args, **kwargs):
 
 
 def _download_asset_result_key(asset: Mapping[str, Any]) -> str:
+    if anchor := asset.get("anchor_key"):
+        return f"{asset.get('kind', '')}:{anchor}"
     key = normalize_text(html_asset_identity_key(asset))
     if key:
         return key
@@ -53,6 +55,8 @@ def _download_asset_result_key(asset: Mapping[str, Any]) -> str:
 
 
 def _browser_workflow_asset_retry_key(asset: Mapping[str, Any]) -> tuple[Any, ...]:
+    if asset.get("anchor_key"):
+        return (_download_asset_result_key(asset),)
     semantic_key = "|".join(
         value
         for value in (
@@ -70,6 +74,8 @@ def _browser_workflow_asset_retry_key(asset: Mapping[str, Any]) -> tuple[Any, ..
 
 
 def _download_asset_match_tokens(asset: Mapping[str, Any]) -> set[str]:
+    if asset.get("anchor_key"):
+        return {_download_asset_result_key(asset)}
     tokens = {
         normalize_text(str(asset.get(field) or ""))
         for field in (
@@ -96,19 +102,7 @@ def _download_asset_retry_scope(asset: Mapping[str, Any]) -> str:
 
 
 def _download_failure_match_tokens(failure: Mapping[str, Any]) -> set[str]:
-    tokens = {
-        normalize_text(str(failure.get(field) or ""))
-        for field in (
-            "heading",
-            "caption",
-            "url",
-            "download_url",
-            "original_url",
-            "source_url",
-            "figure_page_url",
-        )
-    }
-    return {token for token in tokens if token}
+    return _download_asset_match_tokens(failure)
 
 
 _BROWSER_WORKFLOW_RETRYABLE_ASSET_REASON_TOKENS = (

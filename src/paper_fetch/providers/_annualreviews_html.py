@@ -186,7 +186,9 @@ def _normalize_figures(container: Tag, source_url: str) -> None:
         if not isinstance(figure, Tag):
             continue
         figure.name = "figure"
-        for menu in figure.select(".image > .downloadAsPptContainer"):
+        for menu in figure.select(
+            ".image > .downloadAsPptContainer, :scope > .downloadAsPptContainer:has(> form.pptForm[name=pptFigForm])"
+        ):
             menu.decompose()
         for link in figure.select(".image > a[href]"):
             target = urlsplit(link["href"])

@@ -272,6 +272,7 @@ def _figure_failure_template(
         failure["error_category"] = error_category
     for key in (
         "asset_id",
+        "anchor_key",
         "asset_type",
         "source_kind",
         "source_ref",
@@ -323,6 +324,8 @@ def _supplementary_template(
     if body_snippet:
         failure["body_snippet"] = body_snippet
     for key in (
+        "asset_id",
+        "anchor_key",
         "asset_type",
         "source_kind",
         "source_ref",

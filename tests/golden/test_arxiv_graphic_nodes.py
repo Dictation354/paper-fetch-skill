@@ -246,3 +246,68 @@ def test_captured_ddpm_all_five_inline_vectors_publish_and_assemble(tmp_path):
     )
     assert acceptance.asset.status == "degraded"
     assert graphic_acceptance(article, markdown, require_local=False).asset.local == 5
+
+
+def test_ddpm_model_and_final_image_index_cover_every_source_object(tmp_path):
+    from paper_fetch.delivery.receipts import _image_body_positions
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.targeted_assets import discover_content_images
+
+    client, extracted, payload = graphic_payload("2006.11239v2")
+    article, _ = graphic_article(client, extracted, payload)
+    article = article_from_payload(article.to_dict())
+    markdown = article.to_ai_markdown(
+        include_refs="all", asset_profile="body", max_tokens="full_text"
+    )
+    indexed = _image_body_positions(
+        discover_content_images(payload.content, provider="arxiv"),
+        markdown,
+        body=tmp_path / "body.md",
+    )
+    soup = BeautifulSoup(payload.content.body, "lxml")
+    nodes = soup.select("article figure img[src], article figure svg.ltx_picture")
+    assert len(nodes) == len(article.assets) == len(indexed) == 25
+    assert len({item["url"] for item in indexed}) == 23
+    assert len({item["asset_id"] for item in indexed}) == 25
+    lines = markdown.splitlines()
+    for node, item, asset in zip(nodes, indexed, article.assets, strict=True):
+        assert item["image_id"] == node["id"]
+        assert item["anchor_key"] == asset.anchor_key
+        (point,) = item["body_positions"]
+        assert lines[point["line"] - 1][point["column"] - 1 :].startswith("![")
+        assert item["url"] in lines[point["line"] - 1]
+
+
+@pytest.mark.parametrize(
+    "arxiv_id", ["2605.06667v1", "2605.06598v1", "2605.06556v1", "2606.00587v2"]
+)
+def test_reference_years_follow_archived_author_year_labels(arxiv_id):
+    import re
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.arxiv_graphic_replay import arxiv_html_payload
+
+    fixture = golden_corpus_fixture_for_doi("10.48550/arxiv." + arxiv_id)
+    body = fixture.raw_path.read_bytes()
+    source = BeautifulSoup(body, "lxml")
+    client, extracted, payload = arxiv_html_payload(arxiv_id, fixture.source_url, body)
+    article = client.to_article_model(extracted.merged_metadata, payload)
+    references = article_from_payload(article.to_dict()).references
+    entries = source.select(".ltx_bibitem")
+    assert len(entries) == len(references)
+    checked = 0
+    for node, reference in zip(entries, references, strict=True):
+        for selector in (".ltx_bib_year", ".ltx_bib_author-year"):
+            label = node.select_one(selector)
+            if label and (
+                year := re.search(
+                    r"\b((?:18|19|20)\d{2})([a-z]?)\b", label.get_text(" ", strip=True)
+                )
+            ):
+                assert reference.year == year[1]
+                if year[2]:
+                    assert year[0] in reference.raw
+                checked += 1
+                break
+    assert checked

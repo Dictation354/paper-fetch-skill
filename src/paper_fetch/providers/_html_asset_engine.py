@@ -47,6 +47,10 @@ def extract_scoped_assets_with_policy(
 ) -> list[dict[str, str]]:
     assets = policy.figure_extractor(body_html_text, source_url)
     assets.extend(policy.formula_extractor(body_html_text, source_url))
+    if any("source_order" in asset for asset in assets):
+        assets.sort(
+            key=lambda asset: int(asset.get("source_order", len(body_html_text)))
+        )
     if asset_profile == "all":
         supplementary_scope = _scope_html(
             body_html_text=body_html_text,
@@ -74,9 +78,13 @@ def merge_assets_by_identity(
     ] = html_assets.html_asset_identity_key,
 ) -> list[dict[str, str]]:
     merged: list[dict[str, str]] = []
-    by_key: dict[str, int] = {}
+    by_key: dict[str | tuple[Any, str], int] = {}
     for asset in assets:
-        key = key_builder(asset)
+        key = (
+            (asset.get("kind"), asset["anchor_key"])
+            if asset.get("anchor_key")
+            else key_builder(asset)
+        )
         if not key:
             merged.append(dict(asset))
             continue

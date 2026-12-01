@@ -44,8 +44,11 @@ if TYPE_CHECKING:
     pass
 
 _SUPPLEMENTARY_PASSTHROUGH_FIELDS = (
+    "anchor_key",
+    "asset_id",
     "asset_type",
     "source_href",
+    "source_control_selector",
     "source_page_url",
     "source_kind",
     "source_ref",
@@ -55,6 +58,7 @@ _SUPPLEMENTARY_PASSTHROUGH_FIELDS = (
     "category",
 )
 _FIGURE_PASSTHROUGH_FIELDS = (
+    "anchor_key",
     "asset_id",
     "asset_type",
     "source_kind",

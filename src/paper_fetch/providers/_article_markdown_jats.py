@@ -735,35 +735,80 @@ def _reference_doi(ref: ET.Element) -> str:
     return normalize_doi(fallback_doi) if fallback_doi else ""
 
 
+_CITATIONS = {"citation", "element-citation", "mixed-citation", "nlm-citation"}
+
+
+def _reference_parts(ref: ET.Element) -> Iterator[ET.Element]:
+    for child in iter_children(ref):
+        name = xml_local_name(child.tag)
+        if name in _CITATIONS or name == "note":
+            yield child
+        elif name == "citation-alternatives":
+            versions: dict[str, ET.Element] = {}
+            for version in iter_children(child):
+                tag = xml_local_name(version.tag)
+                if tag in _CITATIONS:
+                    lang = version.get("{http://www.w3.org/XML/1998/namespace}lang", "")
+                    if (
+                        lang not in versions
+                        or tag == "mixed-citation"
+                        and xml_local_name(versions[lang].tag) != tag
+                    ):
+                        versions[lang] = version
+            yield from versions.values()
+
+
 def extract_jats_references(
-    root: ET.Element, *, mixed_citation_only: bool = False
+    root: ET.Element, *, mixed_citation_only: bool = False, source_url: str = ""
 ) -> list[dict[str, Any]]:
     references: list[dict[str, Any]] = []
     for index, ref in enumerate(iter_descendants(root, "ref"), start=1):
         label = normalize_text(child_text(ref, "label"))
-        citation = first_child(ref, "mixed-citation")
-        use_mixed_body = mixed_citation_only and citation is not None
-        if citation is None:
-            citation = first_child(ref, "element-citation")
-        if citation is None:
-            citation = first_child(ref, "citation")
-        if citation is None:
-            citation = ref
-        body = normalize_text(
-            render_inline_text(
-                citation, skip_local_names={"label"} if citation is ref else None
-            )
+        parts = list(_reference_parts(ref)) or [ref]
+        citation = next(
+            (part for part in parts if xml_local_name(part.tag) != "note"), None
         )
+        use_mixed_body = (
+            mixed_citation_only
+            and citation is not None
+            and xml_local_name(citation.tag) == "mixed-citation"
+        )
+        paragraphs = []
+        for part in parts:
+            nodes = (
+                list(iter_children(part, "p"))
+                if xml_local_name(part.tag) == "note"
+                else []
+            )
+            for node in nodes or [part]:
+                text = render_inline_text(
+                    node,
+                    source_url=source_url,
+                    skip_local_names={"label"} if node is ref else None,
+                )
+                if text:
+                    paragraphs.append(text)
+        body = "\n\n".join(paragraphs)
         if not body:
             continue
-        raw_label = label or str(index)
+        raw_label = (
+            label.rstrip(".") if label.rstrip(".").isdigit() else label or str(index)
+        )
         raw = f"{raw_label}. {body}" if raw_label.isdigit() else f"[{raw_label}] {body}"
         references.append(
             {
-                "raw": body if use_mixed_body and not label.isdecimal() else raw,
-                "doi": _reference_doi(ref) or None,
-                "title": _reference_title(ref) or None,
-                "year": _reference_year(ref) or None,
+                "raw": body
+                if use_mixed_body and not label.rstrip(".").isdecimal()
+                else raw,
+                "doi": (_reference_doi(citation) or None)
+                if citation is not None
+                else None,
+                "title": (_reference_title(citation) or None)
+                if citation is not None
+                else None,
+                "year": (_reference_year(citation) or None)
+                if citation is not None
+                else None,
             }
         )
     return references
@@ -1050,7 +1095,9 @@ def parse_jats_xml(
         )
     markdown_text = "\n\n".join(render_section(section) for section in retained)
     assets.extend(_supplementary_entries(root, source_url))
-    references = extract_jats_references(root, mixed_citation_only=mixed_citation_only)
+    references = extract_jats_references(
+        root, mixed_citation_only=mixed_citation_only, source_url=source_url
+    )
     if references:
         metadata["references"] = references
 

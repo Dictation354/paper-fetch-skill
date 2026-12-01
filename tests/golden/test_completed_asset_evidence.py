@@ -22,7 +22,7 @@ from tests.support.object_content import assert_object_position
 
 ARXIV_BODY_COUNTS = {
     "1406.2661v1": 10,
-    "2006.11239v2": 23,
+    "2006.11239v2": 25,
     "2605.06659v1": 1,
     "2605.06663v1": 13,
     "2605.06665v1": 9,

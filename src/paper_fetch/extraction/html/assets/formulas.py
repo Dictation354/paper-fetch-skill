@@ -19,6 +19,7 @@ from ..formula_rules import (
     looks_like_formula_image,
 )
 from ..parsing import choose_parser
+from ..shared import source_selector
 from .dom import _soup_attr_url
 
 
@@ -49,12 +50,6 @@ def _formula_heading_for_image(
     noise_profile: str | None = None,
 ) -> str:
     return formula_heading_for_image(tag, index, noise_profile=noise_profile)
-
-
-def _formula_asset_seen_key(absolute_url: str) -> str:
-    parsed_path = urllib.parse.unquote(urllib.parse.urlparse(absolute_url).path or "")
-    basename = parsed_path.rstrip("/").rsplit("/", 1)[-1].lower()
-    return basename or absolute_url
 
 
 def _formula_asset_candidate_nodes(
@@ -102,7 +97,6 @@ def extract_formula_assets(
     soup = BeautifulSoup(html_text, choose_parser())
     assets: list[dict[str, str]] = []
     seen: set[str] = set()
-    seen_keys: set[str] = set()
     for node in _formula_asset_candidate_nodes(soup, noise_profile=noise_profile):
         if not isinstance(node, Tag):
             continue
@@ -120,11 +114,24 @@ def extract_formula_assets(
         ):
             continue
         absolute_url = urllib.parse.urljoin(source_url, url)
-        seen_key = _formula_asset_seen_key(absolute_url)
-        if not absolute_url or absolute_url in seen or seen_key in seen_keys:
+        # A formula wrapper and its nested image describe one source object.
+        media = next(
+            (
+                child
+                for child in (node, *node.find_all(True))
+                if _soup_attr_url(
+                    child, *FORMULA_IMAGE_ATTRS, *FORMULA_IMAGE_SRCSET_ATTRS
+                )
+                == url
+            ),
+            None,
+        )
+        if media is None:
             continue
-        seen.add(absolute_url)
-        seen_keys.add(seen_key)
+        key = source_selector(media)
+        if key in seen:
+            continue
+        seen.add(key)
         heading = _formula_heading_for_image(
             node,
             len(assets) + 1,
@@ -133,6 +140,12 @@ def extract_formula_assets(
         assets.append(
             {
                 "kind": "formula",
+                "anchor_key": key,
+                **(
+                    {"source_order": media["data-paper-fetch-order"]}
+                    if media.has_attr("data-paper-fetch-order")
+                    else {}
+                ),
                 "heading": heading,
                 "caption": "",
                 "url": absolute_url,

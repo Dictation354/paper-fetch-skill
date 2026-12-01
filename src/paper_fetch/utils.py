@@ -102,6 +102,14 @@ def normalize_text(value: str | None) -> str:
     return text.strip()
 
 
+def normalize_reference_raw(value: str | None) -> str:
+    return "\n\n".join(
+        normalize_text(part)
+        for part in re.split(r"\n\s*\n", value or "")
+        if part.strip()
+    )
+
+
 def safe_text(value: Any) -> str:
     return normalize_text(str(value or ""))
 

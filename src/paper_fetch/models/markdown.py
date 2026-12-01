@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 import re
 import urllib.parse
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from typing import Any
 
@@ -325,6 +325,54 @@ def markdown_image_fullmatch(markdown_text: str) -> MarkdownImageMatch | None:
     if image is not None and image.end == len(text):
         return image
     return None
+
+
+def source_image_matches(
+    images: Iterable[MarkdownImageMatch],
+    descriptors: Iterable[tuple[str | None, str | None, str | None, set[str]]],
+) -> dict[int, int | None]:
+    """Map exact rendered destinations to objects, disambiguating labels and source order."""
+    from collections import defaultdict
+
+    from ..markdown.images import short_image_alt
+
+    by_reference = defaultdict(list)
+    labels = []
+    keys = []
+    for index, (kind, heading, key, references) in enumerate(descriptors):
+        labels.append({short_image_alt(kind, heading), heading})
+        keys.append(key)
+        for reference in references:
+            by_reference[reference].append(index)
+
+    occurrences: dict[int, list[int]] = defaultdict(list)
+    ambiguous = set()
+    allowed: dict[int, list[int]] = {}
+    matches: dict[int, int | None] = {}
+    for image in images:
+        candidates = by_reference.get(image.url, [])
+        if not candidates:
+            continue
+        named = [i for i in candidates if image.alt in labels[i]]
+        allowed[image.start] = named or candidates
+        matches[image.start] = (
+            allowed[image.start][0] if len(allowed[image.start]) == 1 else None
+        )
+        for i in candidates:
+            occurrences[i].append(image.start)
+        if len(candidates) > 1:
+            ambiguous.add(tuple(candidates))
+
+    for indices in ambiguous:
+        if not all(keys[i] for i in indices):
+            continue
+        # A sibling may already have its own local path in the persisted body.
+        starts = sorted({start for i in indices for start in occurrences[i]})
+        if len(indices) == len(starts) and all(
+            i in allowed[start] for i, start in zip(indices, starts, strict=True)
+        ):
+            matches.update(zip(starts, indices, strict=True))
+    return matches
 
 
 def normalize_markdown_text(value: str | None) -> str:

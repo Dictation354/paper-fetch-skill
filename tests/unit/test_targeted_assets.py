@@ -24,10 +24,15 @@ def runtime(transport):
     return RuntimeContext(env={}, transport=transport, clients={}, artifact_mode="none")
 
 
-def test_html_index_formula_gif_deduplicates_and_ids_are_stable():
+def test_repeated_formula_nodes_have_stable_distinct_ids():
     state = asset_state()
-    assert sorted(a["kind"] for a in state.assets) == ["figure", "formula", "formula"]
-    assert len({a["asset_id"] for a in state.assets}) == 3
+    assert sorted(a["kind"] for a in state.assets) == [
+        "figure",
+        "formula",
+        "formula",
+        "formula",
+    ]
+    assert len({a["asset_id"] for a in state.assets}) == 4
     assert state.assets == asset_state().assets
 
 
@@ -119,7 +124,7 @@ def test_xml_index_uses_formula_ancestors_and_repeated_graphics(route):
         body=b"""<article xmlns:xlink="http://www.w3.org/1999/xlink"><body><p><inline-formula><inline-graphic xlink:href="math-1.gif"/></inline-formula><inline-formula><inline-graphic xlink:href="math-1.gif"/></inline-formula></p><fig id="f"><label>Figure 1</label><graphic xlink:href="fig1.png"/></fig></body></article>""",
     )
     found = assets.discover_content_images(content, provider="")
-    assert sorted(a["kind"] for a in found) == ["figure", "formula"]
+    assert sorted(a["kind"] for a in found) == ["figure", "formula", "formula"]
 
 
 @pytest.mark.parametrize("selector", ["id", "url", "formula"])
@@ -139,7 +144,7 @@ def test_only_selected_images_are_downloaded_and_repeated_fetch_reuses_files(sel
         second = assets.fetch_selected_assets(state, runtime=context, **selection)
     assert first["status"] == second["status"] == "ok"
     assert all(result["kind"] == "formula" for result in first["results"])
-    assert len(first["results"]) == (2 if selector == "formula" else 1)
+    assert len(first["results"]) == {"formula": 3, "url": 2, "id": 1}[selector]
     assert all(Path(result["path"]).is_file() for result in first["results"])
     assert len(transport.requests) == count
     assert not any("fig1" in url for url in transport.requests)
@@ -156,8 +161,8 @@ def test_unknown_url_does_not_download_and_partial_failure_keeps_successes():
             state, urls=["https://unrelated.test/image.png"], runtime=context
         )
     assert result["status"] == "partial"
-    assert [item["status"] for item in result["results"]] == ["ok", "failed"]
-    assert result["results"][1]["failures"]
+    assert [item["status"] for item in result["results"]] == ["ok", "ok", "failed"]
+    assert result["results"][2]["failures"]
     assert unknown["results"][0]["reason"] == "asset_not_found"
     assert all(
         "unrelated" not in url and "fig1" not in url for url in transport.requests
@@ -253,7 +258,7 @@ def test_context_from_manifest_reads_acceptance_identity_doi(tmp_path):
     assert restored.assets == index["assets"]
     assert restored.doi == "10.1000/example"
     assert restored.source_url == SOURCE
-    assert len(restored.assets) == 3
+    assert len(restored.assets) == 4
 
 
 def test_default_none_captures_index_without_download(monkeypatch):
@@ -308,7 +313,7 @@ def test_default_none_captures_index_without_download(monkeypatch):
             asset_profile="none",
             context=context,
         )
-    assert len(result.article.diagnostics["image_index"]) == 3
+    assert len(result.article.diagnostics["image_index"]) == 4
     assert "secret" not in result.article.to_json()
 
 
@@ -350,7 +355,7 @@ def test_source_recovery_uses_serializable_seed_without_public_credentials(monke
     with runtime(Blocked()) as context:
         assets._load_source(state, context)
     assert calls[0]["browser_context_seed"]["browser_cookies"][0]["value"] == "secret"
-    assert len(state.assets) == 3
+    assert len(state.assets) == 4
     assert "secret" not in json.dumps(state.assets)
     assert (
         state.browser_context_seed["browser_cookies"][0]["value"] == "restored-secret"

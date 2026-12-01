@@ -1,6 +1,13 @@
 {
   "version": 2,
   "modules": {
+    "tests/unit/test_source_object_ownership.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Constructed source snippets covering citation, frontmatter, flat section, figure and asset ownership through assembly.",
+        "reason": "Exercises independent object boundaries and ordering in minimal variants."
+      }
+    },
     "tests/unit/test_ams_url_identity.py": {
       "default": {
         "kind": "mechanism",

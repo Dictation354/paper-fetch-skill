@@ -26,7 +26,9 @@ def asset_state():
         doi="10.1000/example",
         provider="",
         source_url=SOURCE,
-        assets=discover_content_images(content, provider=""),
+        assets=discover_content_images(
+            content, provider="", article_identity="10.1000/example"
+        ),
         discovery_complete=True,
     )
 

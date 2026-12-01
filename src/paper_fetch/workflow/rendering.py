@@ -280,31 +280,48 @@ def rewrite_markdown_asset_links(
             return f"{prefix}{remote_path}{match.group(3)}"
         return f"{prefix}{relative_path}{match.group(3)}"
 
+    from ..models.markdown import iter_markdown_images, source_image_matches
+
+    source_matches = (
+        {}
+        if preserve_pdf
+        else source_image_matches(
+            iter_markdown_images(markdown),
+            (
+                (
+                    asset.kind,
+                    asset.heading,
+                    asset.anchor_key,
+                    {
+                        value
+                        for field in MARKDOWN_ASSET_REFERENCE_FIELDS
+                        if (value := _asset_field(asset, field))
+                    },
+                )
+                for asset in article.assets
+            ),
+        )
+    )
+
     def rewrite_image(image: Any) -> str:
         destination = normalize_text(image.url).strip("<>")
-        if article.source == "plos_xml" and is_http_url(destination):
-            # PLOS object identity lives in the query (e001, e002, ...).
-            # A single downloaded /article/file must not claim other objects
-            # through the shared path or basename fallback below.
-            matches = {}
-            for asset in article.assets:
-                if not any(
-                    _asset_field(asset, field) == destination
-                    for field in MARKDOWN_ASSET_REFERENCE_FIELDS
-                ):
-                    continue
-                local_path = relative_asset_link(asset.path, target_path=target_path)
-                if local_path is not None:
-                    matches[local_path] = asset
-            if len(matches) != 1:
+        if image.start in source_matches:
+            index = source_matches[image.start]
+            if index is None:
                 return image.text
-            local_path, asset = next(iter(matches.items()))
-            return _render_asset_markdown_image(
-                asset,
-                fallback_alt=image.alt,
-                relative_path=local_path,
-                title=image.title,
-            )
+            asset = article.assets[index]
+            local_path = relative_asset_link(asset.path, target_path=target_path)
+            if local_path is not None:
+                return _render_asset_markdown_image(
+                    asset,
+                    fallback_alt=image.alt,
+                    relative_path=local_path,
+                    title=image.title,
+                )
+            if is_http_url(destination):
+                return image.text
+        if article.source == "plos_xml" and is_http_url(destination):
+            return image.text
         relative_path, matched_asset = local_image(destination)
         if relative_path is None:
             if preserve_pdf:

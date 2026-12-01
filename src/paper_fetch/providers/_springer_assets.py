@@ -30,8 +30,10 @@ from ..extraction.html.assets import (
 from ..extraction.html.assets import (
     extract_supplementary_assets as extract_generic_supplementary_assets,
 )
+from ..extraction.html.assets.figures import _direct_image_link
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.semantics import normalize_section_title
+from ..extraction.html.shared import ordered_image_scope, source_selector
 from ..http.headers import header_value
 from ..utils import normalize_text
 from ._html_asset_engine import (
@@ -45,8 +47,6 @@ from ._springer_dom import (
     SPRINGER_TABLE_LABEL_PATTERN,
     _springer_collect_asset_sections,
     _springer_expected_table_number,
-    _springer_figure_asset_key,
-    _springer_figure_asset_score,
     _springer_figure_caption,
     _springer_figure_heading,
     _springer_figure_page_url,
@@ -191,106 +191,109 @@ def extract_formula_assets(html_text: str, source_url: str) -> list[dict[str, st
 
 def extract_figure_assets(html_text: str, source_url: str) -> list[dict[str, str]]:
     soup = BeautifulSoup(html_text, choose_parser())
-    candidates: list[Any] = []
-    seen_nodes: set[int] = set()
-    for node in soup.find_all("figure"):
-        if id(node) not in seen_nodes:
-            seen_nodes.add(id(node))
-            candidates.append(node)
-    for selector in (".c-article-section__figure-item",):
-        for node in soup.select(selector):
-            if id(node) not in seen_nodes:
-                seen_nodes.add(id(node))
-                candidates.append(node)
 
-    assets_by_key: dict[str, dict[str, str]] = {}
-    fallback_assets: list[dict[str, str]] = []
-    for node in candidates:
-        if not isinstance(node, Tag):
-            continue
-        image = node.find("img")
-        source = node.find("source")
-        preview_url = _soup_attr_url(image, *PREVIEW_IMAGE_ATTRS) if image else ""
-        if not preview_url:
-            preview_url = (
-                _soup_attr_url(source, "srcset", "data-srcset") if source else ""
-            )
-        full_size_url = _soup_attr_url(image, *FULL_SIZE_IMAGE_ATTRS) if image else ""
-        if not full_size_url:
-            full_size_url = (
-                _soup_attr_url(source, *FULL_SIZE_IMAGE_ATTRS) if source else ""
-            )
-        absolute_preview = (
-            urllib.parse.urljoin(source_url, preview_url) if preview_url else ""
+    order = {
+        id(item): i
+        for i, item in enumerate(
+            soup.select("figure, img, .c-article-section__figure-item")
         )
-        absolute_full = (
-            urllib.parse.urljoin(source_url, full_size_url) if full_size_url else ""
-        )
-        promoted_preview = promote_springer_media_url_to_full_size(absolute_preview)
-        figure_page_url = _springer_figure_page_url(node, source_url)
-        caption = _springer_figure_caption(node, soup)
-        alt_text = (
-            normalize_text(str(image.get("alt") or ""))
-            if isinstance(image, Tag)
-            else ""
-        )
-        heading = _springer_figure_heading(
-            figure_page_url,
-            caption=caption,
-            alt_text=alt_text,
-        )
-        if (
-            not absolute_preview
-            and not absolute_full
-            and not figure_page_url
-            and not caption
+    }
+    controls: dict[str, list[Tag]] = {}
+    for anchor in soup.select("a[href][aria-controls]"):
+        for target in str(anchor["aria-controls"]).split():
+            controls.setdefault(target, []).append(anchor)
+    assets = []
+    for node in soup.select("figure, .c-article-section__figure-item"):
+        if node.name != "figure" and (
+            node.find_parent("figure") or node.find("figure")
         ):
             continue
-        asset = {
-            "kind": "figure",
-            "heading": heading,
-            "caption": caption or alt_text,
-            "url": absolute_full or promoted_preview or absolute_preview,
-            "section": "body",
-        }
-        if absolute_preview:
-            asset["preview_url"] = absolute_preview
-        if absolute_full:
-            asset["full_size_url"] = absolute_full
-        elif promoted_preview:
-            asset["full_size_url"] = promoted_preview
-        if figure_page_url:
-            asset["figure_page_url"] = figure_page_url
-        key = _springer_figure_asset_key(asset)
-        if not key:
-            fallback_assets.append(asset)
+        images = [
+            img
+            for img in node.find_all("img")
+            if img.find_parent("figure") is (node if node.name == "figure" else None)
+            and not img.find_parent("figcaption")
+            and not img.find_parent(class_="c-article-section__figure-description")
+        ]
+        if not images and node.find("figure"):
             continue
-        existing = assets_by_key.get(key)
-        if existing is None:
-            assets_by_key[key] = asset
-        else:
-            if _springer_figure_asset_score(asset) > _springer_figure_asset_score(
-                existing
-            ):
-                preserved_path = existing.get("path")
-                existing.clear()
-                existing.update(asset)
-                if preserved_path and not existing.get("path"):
-                    existing["path"] = preserved_path
-            if len(normalize_text(asset.get("caption") or "")) > len(
-                normalize_text(existing.get("caption") or "")
-            ):
-                existing["caption"] = asset["caption"]
-            if len(normalize_text(asset.get("heading") or "")) > len(
-                normalize_text(existing.get("heading") or "")
-            ):
-                existing["heading"] = asset["heading"]
-            if asset.get("full_size_url") and not existing.get("full_size_url"):
-                existing["full_size_url"] = asset["full_size_url"]
-            if asset.get("preview_url") and not existing.get("preview_url"):
-                existing["preview_url"] = asset["preview_url"]
-    deduped_assets = list(assets_by_key.values()) + fallback_assets
-    return deduped_assets or extract_generic_figure_assets(html_text, source_url)
+        for image in images or [None]:
+            source = image.find_parent("picture") if image else node
+            source = source.find("source") if source else None
+            asset = _springer_media_asset(
+                node, image, source, soup, source_url, single_image=len(images) <= 1
+            )
+            if asset:
+                asset["anchor_key"] = source_selector(
+                    image if image and (image.get("id") or len(images) > 1) else node
+                )
+                targets = [image.get("id")] if image else []
+                if len(images) <= 1:
+                    targets.append(node.get("id"))
+                for target in targets:
+                    for control in controls.get(target, []):
+                        href = urllib.parse.urljoin(source_url, str(control["href"]))
+                        if _direct_image_link(href):
+                            asset["url"] = asset["full_size_url"] = href
+                        elif "/figures/" in urllib.parse.urlsplit(href).path:
+                            asset["figure_page_url"] = href
+                if image and image.has_attr("data-paper-fetch-order"):
+                    asset["source_order"] = str(image["data-paper-fetch-order"])
+                assets.append((order[id(image or node)], asset))
+    return [
+        asset for _, asset in sorted(assets, key=lambda item: item[0])
+    ] or extract_generic_figure_assets(html_text, source_url)
+
+
+def _springer_media_asset(node, image, source, soup, source_url, *, single_image):
+    preview_url = _soup_attr_url(image, *PREVIEW_IMAGE_ATTRS) if image else ""
+    if not preview_url:
+        preview_url = _soup_attr_url(source, "srcset", "data-srcset") if source else ""
+    full_size_url = _soup_attr_url(image, *FULL_SIZE_IMAGE_ATTRS) if image else ""
+    if not full_size_url:
+        full_size_url = _soup_attr_url(source, *FULL_SIZE_IMAGE_ATTRS) if source else ""
+    absolute_preview = (
+        urllib.parse.urljoin(source_url, preview_url) if preview_url else ""
+    )
+    absolute_full = (
+        urllib.parse.urljoin(source_url, full_size_url) if full_size_url else ""
+    )
+    promoted_preview = promote_springer_media_url_to_full_size(absolute_preview)
+    figure_page_url = _springer_figure_page_url(
+        node, image, source_url, single_image=single_image
+    )
+    caption = _springer_figure_caption(node, image, soup)
+    alt_text = (
+        normalize_text(str(image.get("alt") or "")) if isinstance(image, Tag) else ""
+    )
+    heading = _springer_figure_heading(
+        figure_page_url,
+        caption=caption,
+        alt_text=alt_text,
+    )
+    if (
+        not absolute_preview
+        and not absolute_full
+        and not figure_page_url
+        and not caption
+    ):
+        return None
+    asset = {
+        "kind": "figure",
+        "heading": heading,
+        "caption": caption or alt_text,
+        "url": absolute_full or promoted_preview or absolute_preview,
+        "section": "body",
+    }
+    if absolute_preview:
+        asset["preview_url"] = absolute_preview
+    if absolute_full:
+        asset["full_size_url"] = absolute_full
+    elif promoted_preview:
+        asset["full_size_url"] = promoted_preview
+    if figure_page_url:
+        asset["figure_page_url"] = figure_page_url
+    return asset
 
 
 def extract_supplementary_assets(
@@ -474,11 +477,15 @@ def _dedupe_springer_supplementary_assets(
     assets: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
     deduped: list[dict[str, Any]] = []
-    by_identity: dict[str, int] = {}
+    by_identity: dict[str | tuple[Any, str], int] = {}
 
     for item in assets:
         asset = dict(item)
-        identity = _springer_asset_identity(asset)
+        identity = (
+            (asset.get("kind"), asset["anchor_key"])
+            if asset.get("anchor_key") and asset.get("kind") != "supplementary"
+            else _springer_asset_identity(asset)
+        )
         if not identity:
             deduped.append(asset)
             continue
@@ -529,7 +536,7 @@ def extract_scoped_html_assets(
     source_data_html_text: str | None = None,
 ) -> list[dict[str, str]]:
     return extract_scoped_assets_with_policy(
-        body_html_text,
+        ordered_image_scope(body_html_text),
         source_url,
         asset_profile=asset_profile,
         supplementary_html_text=supplementary_html_text,

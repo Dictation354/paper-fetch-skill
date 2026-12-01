@@ -26,6 +26,7 @@ from ..extraction.html.inline import (
 )
 from ..extraction.html.language import html_node_language_hint
 from ..extraction.html.semantics import normalize_section_title
+from ..extraction.html.shared import source_selector
 from ..extraction.html.tables import render_table_inline_text
 from ..extraction.markdown_render.figures import (
     FIGURE_DESCRIPTION_SELECTORS as FIGURE_DESCRIPTION_SELECTORS,
@@ -432,7 +433,13 @@ def render_container_markdown(
             render_figure_markdown(child, lines, retained=retained)
             continue
         if child.name == "figure":
-            render_figure_markdown(child, lines, retained=retained)
+            render_html_figure_markdown(
+                child,
+                lines,
+                render_clean_text=render_clean_text_from_html,
+                retained=retained,
+                render_table_cell=render_table_cell,
+            )
             continue
         if child.name == "table":
             from ..extraction.html.tables import render_table_markdown
@@ -918,18 +925,6 @@ def render_source_table_cell(node: Tag) -> str:
     for token, value in literals.items():
         text = text.replace(token, value)
     return text
-
-
-def source_selector(node: Tag) -> str:
-    """Address a node before the provider moves or normalizes it."""
-    if selector := node.get("data-paper-fetch-source"):
-        return str(selector)
-    if node.get("id"):
-        return "#" + node.css.escape(str(node["id"]))
-    if node.parent is None or isinstance(node.parent, BeautifulSoup):
-        return node.name
-    index = 1 + len(node.find_previous_siblings(node.name))
-    return f"{source_selector(node.parent)} > {node.name}:nth-of-type({index})"
 
 
 def mark_source_selectors(root: Tag) -> None:

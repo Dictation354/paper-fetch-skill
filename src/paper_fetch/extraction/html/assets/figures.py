@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import re
 import urllib.parse
 from collections.abc import Callable, Mapping
@@ -22,6 +23,7 @@ from ..formula_rules import (
 )
 from ..parsing import choose_parser
 from ..shared import class_tokens as _tag_class_tokens
+from ..shared import source_selector
 from .dom import (
     FIGURE_PAGE_HINTS,
     FULL_SIZE_IMAGE_ATTRS,
@@ -244,31 +246,40 @@ def _is_source_fragment(href: str, source_url: str) -> bool:
     )
 
 
+def _direct_image_link(url: str) -> bool:
+    return (
+        urllib.parse.urlsplit(url)
+        .path.lower()
+        .endswith((".gif", ".png", ".jpeg", ".jpg", ".tif", ".tiff", ".webp", ".svg"))
+    )
+
+
+def _figure_links(node: Tag):
+    if node.name == "a" and node.get("href"):
+        yield node
+    yield from node.find_all("a", href=True)
+
+
 def _figure_page_url_from_soup(node: Any, source_url: str) -> str:
     if not isinstance(node, Tag):
         return ""
 
-    contexts: list[Any] = [node]
-    if isinstance(node.parent, Tag):
-        contexts.append(node.parent)
-
-    for context in contexts:
-        for anchor in context.find_all("a", href=True):
-            href = normalize_text(str(anchor.get("href") or ""))
-            text = normalize_text(anchor.get_text(" ", strip=True)).lower()
-            hint_blob = " ".join(
-                [
-                    text,
-                    normalize_text(str(anchor.get("aria-label") or "")).lower(),
-                    normalize_text(str(anchor.get("title") or "")).lower(),
-                ]
-            )
-            if (
-                any(token in hint_blob for token in FIGURE_PAGE_HINTS)
-                and href
-                and not _is_source_fragment(href, source_url)
-            ):
-                return urllib.parse.urljoin(source_url, href)
+    for anchor in _figure_links(node):
+        href = normalize_text(str(anchor.get("href") or ""))
+        text = normalize_text(anchor.get_text(" ", strip=True)).lower()
+        hint_blob = " ".join(
+            [
+                text,
+                normalize_text(str(anchor.get("aria-label") or "")).lower(),
+                normalize_text(str(anchor.get("title") or "")).lower(),
+            ]
+        )
+        if (
+            any(token in hint_blob for token in FIGURE_PAGE_HINTS)
+            and href
+            and not _is_source_fragment(href, source_url)
+        ):
+            return urllib.parse.urljoin(source_url, href)
     return ""
 
 
@@ -276,35 +287,29 @@ def _figure_full_size_url_from_soup(node: Any, source_url: str) -> str:
     if not isinstance(node, Tag):
         return ""
 
-    contexts: list[Any] = [node]
-    if isinstance(node.parent, Tag):
-        contexts.append(node.parent)
+    for tag in [node, *node.find_all(True)]:
+        for candidate in _collect_tag_attr_urls(
+            tag, source_url, *FULL_SIZE_IMAGE_ATTRS
+        ):
+            if looks_like_full_size_asset_url(candidate):
+                return candidate
 
-    for context in contexts:
-        for tag in [context, *context.find_all(True)]:
-            for candidate in _collect_tag_attr_urls(
-                tag, source_url, *FULL_SIZE_IMAGE_ATTRS
-            ):
-                if looks_like_full_size_asset_url(candidate):
-                    return candidate
-
-    for context in contexts:
-        for anchor in context.find_all("a", href=True):
-            href = normalize_text(str(anchor.get("href") or ""))
-            if _is_source_fragment(href, source_url):
-                continue
-            absolute_href = urllib.parse.urljoin(source_url, href)
-            hint_blob = " ".join(
-                [
-                    normalize_text(anchor.get_text(" ", strip=True)).lower(),
-                    normalize_text(str(anchor.get("aria-label") or "")).lower(),
-                    normalize_text(str(anchor.get("title") or "")).lower(),
-                ]
-            )
-            if looks_like_full_size_asset_url(absolute_href) or any(
-                token in hint_blob for token in FIGURE_PAGE_HINTS
-            ):
-                return absolute_href
+    for anchor in _figure_links(node):
+        href = normalize_text(str(anchor.get("href") or ""))
+        if _is_source_fragment(href, source_url):
+            continue
+        absolute_href = urllib.parse.urljoin(source_url, href)
+        hint_blob = " ".join(
+            [
+                normalize_text(anchor.get_text(" ", strip=True)).lower(),
+                normalize_text(str(anchor.get("aria-label") or "")).lower(),
+                normalize_text(str(anchor.get("title") or "")).lower(),
+            ]
+        )
+        if looks_like_full_size_asset_url(absolute_href) or any(
+            token in hint_blob for token in FIGURE_PAGE_HINTS
+        ):
+            return absolute_href
     return ""
 
 
@@ -409,11 +414,15 @@ def _figure_caption_texts_from_soup(node: Any) -> list[str]:
 
 
 def _figure_assets_from_soup_node(
-    node: Any, soup: Any, source_url: str
+    node: Any,
+    soup: Any,
+    source_url: str,
+    controls: Mapping[str, list[Tag]] | None = None,
 ) -> list[dict[str, str]]:
     if not isinstance(node, Tag):
         return []
 
+    controls = controls or {}
     figure_page_url = _figure_page_url_from_soup(node, source_url)
     dom_id = normalize_text(str(node.get("id") or ""))
     if not dom_id:
@@ -437,12 +446,17 @@ def _figure_assets_from_soup_node(
                 "caption": caption,
                 "url": "",
                 "section": "body",
+                "anchor_key": source_selector(node),
                 **({"dom_id": dom_id} if dom_id else {}),
             }
         ]
 
     raw_images = list(images)
-    images = [image for image in raw_images if not _image_is_formula_asset(image)]
+    images = [
+        image
+        for image in raw_images
+        if not image.find_parent("figcaption") and not _image_is_formula_asset(image)
+    ]
     if not images and raw_images:
         return []
 
@@ -456,10 +470,28 @@ def _figure_assets_from_soup_node(
             source_url,
             single_image=single_image,
         )
+        linked_controls = [*controls.get(str(image.get("id") or ""), [])]
+        if single_image:
+            linked_controls.extend(controls.get(dom_id, []))
+        page_url = figure_page_url if single_image else ""
+        if not single_image and (anchor := image.find_parent("a", href=True)):
+            page_url = _figure_page_url_from_soup(anchor, source_url)
+        for control in linked_controls:
+            full = _figure_full_size_url_from_soup(control, source_url)
+            if full and (
+                looks_like_full_size_asset_url(full)
+                or (
+                    _direct_image_link(full)
+                    and "/view-large/" not in urllib.parse.urlsplit(full).path
+                )
+            ):
+                absolute_full_size_url = absolute_full_size_url or full
+            else:
+                page_url = page_url or _figure_page_url_from_soup(control, source_url)
         if (
             absolute_full_size_url
-            and figure_page_url
-            and absolute_full_size_url == figure_page_url
+            and page_url
+            and absolute_full_size_url == page_url
             and not looks_like_full_size_asset_url(absolute_full_size_url)
         ):
             absolute_full_size_url = ""
@@ -492,18 +524,23 @@ def _figure_assets_from_soup_node(
             "url": absolute_full_size_url or absolute_preview_url,
             "section": "body",
             "asset_order": str(index),
+            "anchor_key": source_selector(
+                node if single_image and not image.get("id") else image
+            ),
         }
         image_id = normalize_text(str(image.get("id") or ""))
         if dom_id:
             asset["dom_id"] = dom_id
+        if image.has_attr("data-paper-fetch-order"):
+            asset["source_order"] = image["data-paper-fetch-order"]
         if image_id:
             asset["image_id"] = image_id
         if absolute_preview_url:
             asset["preview_url"] = absolute_preview_url
         if absolute_full_size_url:
             asset["full_size_url"] = absolute_full_size_url
-        if figure_page_url:
-            asset["figure_page_url"] = figure_page_url
+        if page_url:
+            asset["figure_page_url"] = page_url
         assets.append(asset)
     return assets
 
@@ -516,44 +553,39 @@ def _extract_figure_assets_with_soup(
     candidates: list[Any] = []
     seen_nodes: set[int] = set()
 
-    for node in soup.find_all("figure"):
-        if node.find("figure") is not None:
-            continue
-        _append_candidate_node(candidates, seen_nodes, node)
+    nested = soup.select_one("figure figure") is not None
+    if nested:
+        for index, media in enumerate(soup.select("figure, figure img")):
+            media["data-paper-fetch-source"] = source_selector(media)
+            if not media.has_attr("data-paper-fetch-order"):
+                media["data-paper-fetch-order"] = str(index)
 
+    controls: dict[str, list[Tag]] = {}
+    for control in soup.select("a[href][aria-controls]"):
+        for target in str(control["aria-controls"]).split():
+            controls.setdefault(target, []).append(control)
+
+    for node in soup.find_all("figure"):
+        candidates.append(node)
+        seen_nodes.add(id(node))
     for selector in SILVERCHAIR_FIGURE_CONTAINER_SELECTORS:
         for node in soup.select(selector):
-            if not _is_silverchair_figure_node(node):
+            if not _is_silverchair_figure_node(node) or node.find("figure"):
                 continue
             _append_candidate_node(candidates, seen_nodes, node)
 
-    assets_by_key: dict[tuple[str, str, str], dict[str, str]] = {}
+    assets: list[dict[str, str]] = []
     for node in candidates:
-        for asset in _figure_assets_from_soup_node(node, soup, source_url):
-            figure_page_url = normalize_text(asset.get("figure_page_url") or "")
-            preview_url = normalize_text(asset.get("url") or "")
-            caption = normalize_text(asset.get("caption") or "")
-            heading = normalize_text(asset.get("heading") or "")
-            key = (preview_url or figure_page_url, preview_url, "figure")
-            existing = assets_by_key.get(key)
-            if existing is None:
-                assets_by_key[key] = asset
+        if nested and node.find("figure"):
+            node = copy.deepcopy(node)
+            for panel in node.select("figure"):
+                panel.extract()
+            if not node.find("img"):
                 continue
-
-            existing_caption = normalize_text(existing.get("caption") or "")
-            existing_heading = normalize_text(existing.get("heading") or "")
-            if len(caption) > len(existing_caption):
-                existing["caption"] = caption
-            if len(heading) > len(existing_heading):
-                existing["heading"] = heading
-            if figure_page_url and not normalize_text(
-                existing.get("figure_page_url") or ""
-            ):
-                existing["figure_page_url"] = figure_page_url
-            if preview_url and not normalize_text(existing.get("url") or ""):
-                existing["url"] = preview_url
-
-    return list(assets_by_key.values()), bool(candidates)
+        assets.extend(_figure_assets_from_soup_node(node, soup, source_url, controls))
+    if nested:
+        assets.sort(key=lambda asset: int(asset.get("source_order", len(html_text))))
+    return assets, bool(candidates)
 
 
 def extract_figure_assets(html_text: str, source_url: str) -> list[dict[str, str]]:

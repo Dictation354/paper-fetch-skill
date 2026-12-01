@@ -149,9 +149,13 @@ def _direct_page_is_intermediate(
 def _page_link(page, urls, asset, policy: BrowserAssetPolicy, remaining_ms):
     # Compare resolved hrefs, retaining the original DOM node. Never create an
     # anchor or assign a generated download URL to a publisher control.
-    if policy.supplement_exact_href and asset.get("source_href"):
+    if asset.get("source_href") and (
+        policy.supplement_exact_href or asset.get("source_control_selector")
+    ):
         value = json.dumps(asset["source_href"])
         selector = f"a[href={value}]"
+        if asset.get("anchor_key") and asset.get("source_control_selector"):
+            selector += f":is({asset['source_control_selector']})"
         if policy.supplement_control_scope:
             selector = f"{policy.supplement_control_scope} {selector}:visible"
         # Attribute reads/activation auto-wait on the same exact selector.
@@ -537,6 +541,11 @@ def capture_browser_attachment(
                 urls,
                 remaining_ms,
                 set_phase,
+                **(
+                    {"control_selector": asset["source_control_selector"]}
+                    if asset.get("source_control_selector")
+                    else {}
+                ),
                 **({"article_ready": True} if article_session is not None else {}),
             )
             filename_control = False

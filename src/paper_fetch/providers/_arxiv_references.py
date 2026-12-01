@@ -47,13 +47,15 @@ def _extract_reference_doi(node: Any) -> str | None:
 
 def _extract_reference_year(text: str, node: Any) -> str | None:
     if isinstance(node, Tag):
-        year_node = _arxiv_select_one(node, "reference_year")
-        year_text = normalize_text(
-            year_node.get_text(" ", strip=True) if isinstance(year_node, Tag) else ""
-        )
-        year_match = _REFERENCE_YEAR_PATTERN.search(year_text)
-        if year_match is not None:
-            return year_match.group(1)
+        for selector in (".ltx_bib_year", ".ltx_bib_author-year"):
+            year_node = node.select_one(selector)
+            if year_node is not None:
+                match = re.search(
+                    r"\b((?:18|19|20)\d{2})[a-z]?\b",
+                    year_node.get_text(" ", strip=True),
+                )
+                if match:
+                    return match[1]
     matches = list(_REFERENCE_YEAR_PATTERN.finditer(text))
     return matches[-1].group(1) if matches else None
 
