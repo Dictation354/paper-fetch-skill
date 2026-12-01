@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15216
+token_estimate: 15234
 ---
 
 # Choline counteracts pregnancy undernutrition-associated colitis in sheep by restoring microbiota driven bile acid metabolism
@@ -221,6 +221,10 @@ Data of metagenomics, transcriptome, and metabolomics have been deposited at the
 
 We acknowledge Figdraw (www.figdraw.com) for providing the graphical elements and images used to create the figures. We also thank Shanghai MENON Company, China, for providing the rumen-protected choline product used in this study. This work was supported by the National Natural Science Foundation of China (32402767), National Key Research and Development Program of China (2022YFD1301102), Natural Science Research Project of Anhui Province (2025AHGXZK40221), Anhui Provincial Science and Technology Aid Project for Tibet, Xinjiang, and Qinghai (202526k16020002), Anhui Provincial Natural Science Foundation (2308085QC104), and AAU Introduction of High-level Talent Funds (RC392107).
 
+## Author information
+
+1. These authors contributed equally: Weibin Wu, Peng Jiao, Yamei Gu.
+
 ### Contributions
 
 W.W., Y.X., and J.C. conceived and planned the experiments. Y.X., S.M., and J.C. designed and supervised the study. W.W. and P.J. performed the experiments and analyzed the data. W.W., P.J., Y.G., H.L., and C.F. wrote the manuscript. Y.X., Z.S., S.M., and W.W. revised the manuscript. All the authors edited the manuscript and approved the final manuscript.
@@ -237,7 +241,7 @@ The authors declare no competing interests.
 
 ## Supplementary information
 
-### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41522-026-01027-2/MediaObjects/41522_2026_1027_MOESM1_ESM.pdf)
+### [Supplementary Information](https://static-content.springer.com/esm/art%3A10.1038%2Fs41522-026-01027-2/MediaObjects/41522_2026_1027_MOESM1_ESM.pdf)
 
 ## References (62 total, showing 62)
 

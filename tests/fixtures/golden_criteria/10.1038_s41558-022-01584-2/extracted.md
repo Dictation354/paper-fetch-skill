@@ -231,57 +231,57 @@ The hydrothermal space is characterized by the mean annual temperature (MAT, °C
 
 ## Supplementary information
 
-### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM1_ESM.pdf)
+### [Supplementary Information](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM1_ESM.pdf)
 
 Supplementary Text, Figs. 1–5 and Table 1.
 
 ## Source data
 
-### [Source Data Fig. 2 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM2_ESM.xlsx)
+### [Source Data Fig. 2](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM2_ESM.xlsx)
 
 Data for drought recovery time for different cases; drought recovery data for different combinations of drought timing and PFTs.
 
-### [Source Data Fig. 3 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM3_ESM.xlsx)
+### [Source Data Fig. 3](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM3_ESM.xlsx)
 
 Factors importance, and partial dependent plot values in *R*<sub>SGS</sub>.
 
-### [Source Data Fig. 4 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM4_ESM.xlsx)
+### [Source Data Fig. 4](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM4_ESM.xlsx)
 
 Factors importance, and partial dependent plot values in *R*<sub>MGS</sub>.
 
-### [Source Data Extended Data Fig. 1 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM5_ESM.xlsx)
+### [Source Data Extended Data Fig. 1](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM5_ESM.xlsx)
 
 Correlation between NDVI, CSIF and VOD and SPEI at different timescales.
 
-### [Source Data Extended Data Fig. 2 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM6_ESM.xlsx)
+### [Source Data Extended Data Fig. 2](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM6_ESM.xlsx)
 
 Aridity index and drought recovery along aridity index gradient.
 
-### [Source Data Extended Data Fig. 3 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM7_ESM.xlsx)
+### [Source Data Extended Data Fig. 3](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM7_ESM.xlsx)
 
 Drought recovery derived from NDVI, CSIF and VOD.
 
-### [Source Data Extended Data Fig. 4 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM8_ESM.xlsx)
+### [Source Data Extended Data Fig. 4](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM8_ESM.xlsx)
 
 Factors correlation to drought recovery.
 
-### [Source Data Extended Data Fig. 5 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM9_ESM.xlsx)
+### [Source Data Extended Data Fig. 5](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM9_ESM.xlsx)
 
 Relationships between drought recovery and different factors in different climate zone and PFTs under *R*<sub>SGS</sub>.
 
-### [Source Data Extended Data Fig. 6 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM10_ESM.xlsx)
+### [Source Data Extended Data Fig. 6](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM10_ESM.xlsx)
 
 Relationships between drought recovery and different factors in different climate zone and PFTs under *R*<sub>MGS</sub>.
 
-### [Source Data Extended Data Fig. 7 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM11_ESM.xlsx)
+### [Source Data Extended Data Fig. 7](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM11_ESM.xlsx)
 
 Correlation between NDVI to SPEI in different seasons.
 
-### [Source Data Extended Data Fig. 8 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM12_ESM.xlsx)
+### [Source Data Extended Data Fig. 8](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM12_ESM.xlsx)
 
 Structural equation modelling among different factors and drought recovery.
 
-### [Source Data Extended Data Fig. 9 (download XLSX )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM13_ESM.xlsx)
+### [Source Data Extended Data Fig. 9](https://static-content.springer.com/esm/art%3A10.1038%2Fs41558-022-01584-2/MediaObjects/41558_2022_1584_MOESM13_ESM.xlsx)
 
 Drought sensitivity and response lag in the climate space.
 

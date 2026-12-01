@@ -51,7 +51,7 @@ from ..extraction.html.ui_tokens import (
 )
 from ..metadata.types import MetadataMergeRule, merge_metadata_layers
 from ..publisher_identity import normalize_doi
-from ..utils import dedupe_authors, normalize_text
+from ..utils import dedupe_authors, dedupe_normalized, normalize_text
 from ._html_section_markdown import (
     FIGURE_ACTION_TRAILING_LINK_PATTERN as SPRINGER_FIGURE_TRAILING_LINK_PATTERN,
 )
@@ -65,9 +65,11 @@ from .html_springer_nature import (
     is_nature_url,
     is_springer_nature_url,
     is_springerlink_url,
-    research_article_roots,
+    prepare_nature_news_content,
     select_nature_abstract_section,
     select_springer_nature_article_root,
+    strip_supplement_download_controls,
+    structured_article_roots,
 )
 
 
@@ -287,6 +289,15 @@ _SPRINGER_HTML_METADATA_MERGE_RULE = MetadataMergeRule(
 
 def parse_html_metadata(html_text: str, source_url: str):
     metadata = parse_generic_html_metadata(html_text, source_url)
+    if is_springerlink_url(source_url):
+        soup = BeautifulSoup(html_text, choose_parser())
+        links = soup.select(
+            "article#main #article-info-content .c-article-subject-list "
+            "> li.c-article-subject-list__subject a[data-track-action='view keyword']"
+        )
+        metadata["keywords"] = dedupe_normalized(
+            [link.get_text(" ", strip=True) for link in links] + metadata["keywords"]
+        )
     abstract = normalize_text(str(metadata.get("abstract") or ""))
     if abstract and is_springer_nature_url(source_url):
         metadata["abstract"] = clean_springer_nature_text_fragment(abstract)
@@ -422,10 +433,10 @@ def _remove_springer_ai_alt_disclaimers(root: Any) -> None:
 
 def _normalized_root_html(html_text: str, *, source_url: str = "") -> tuple[str, Any]:
     soup = BeautifulSoup(html_text, choose_parser())
-    research = research_article_roots(soup, source_url)
+    roots = structured_article_roots(soup, source_url)
     root = (
-        research[0]
-        if research
+        roots[0]
+        if roots
         else (
             select_springer_nature_article_root(soup)
             or soup.select_one("article")
@@ -435,16 +446,8 @@ def _normalized_root_html(html_text: str, *, source_url: str = "") -> tuple[str,
     if root is None:
         root = soup.body or soup
     active_root = copy.deepcopy(root)
-    # Nature magazine captions use a margin utility to separate the caption
-    # from its credit. Preserve that explicit gap when CSS is no longer present.
-    for caption_text in active_root.select("figcaption .figure__caption > .u-mr-8"):
-        sibling = caption_text.next_sibling
-        if (
-            sibling is not None
-            and not str(sibling).startswith((" ", "\n", "\t"))
-            and not caption_text.get_text().endswith((" ", "\n", "\t"))
-        ):
-            caption_text.insert_after(" ")
+    strip_supplement_download_controls(active_root)
+    prepare_nature_news_content(active_root)
     for expandable_box in active_root.select(
         '[data-expandable-box="true"][aria-hidden="true"]'
     ):
@@ -464,7 +467,7 @@ def _normalized_root_html(html_text: str, *, source_url: str = "") -> tuple[str,
                 heading.append(bold)
         for image in images:
             image.wrap(soup.new_tag("figure"))
-    if research is None:
+    if roots is None:
         prune_html_tree(active_root)
         _remove_springer_ai_alt_disclaimers(active_root)
     else:
@@ -756,7 +759,7 @@ def _springer_merge_scope_fragments(nodes: list[Any]) -> str:
 def _extract_asset_html_scope_fragments(
     cleaned_html: str, active_root: Any, *, source_url: str = ""
 ) -> tuple[str, str, str]:
-    if roots := research_article_roots(active_root, source_url):
+    if roots := structured_article_roots(active_root, source_url):
         article_root, main = roots
         supplementary, source_data = _springer_collect_asset_sections(
             article_root, structured=True

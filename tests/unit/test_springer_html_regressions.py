@@ -25,6 +25,35 @@ from paper_fetch.utils import normalize_text
 
 
 class SpringerHtmlRegressionTests(unittest.TestCase):
+    def test_keywords_preserve_visible_order_and_merge_existing_metadata(self):
+        html = """<head><meta name="citation_keywords" content="Second"></head>
+        <article id="main"><div id="article-info-content"><ul class="c-article-subject-list">
+        <li class="c-article-subject-list__subject"><a data-track-action="view keyword">First</a></li>
+        <li class="c-article-subject-list__subject"><a data-track-action="view keyword">Second</a></li>
+        <li class="c-article-subject-list__subject"><a data-track-action="view subject">Other subject</a></li>
+        </ul></div></article>"""
+        parsed = _springer_dom.parse_html_metadata(
+            html, "https://link.springer.com/article/example"
+        )
+        self.assertEqual(parsed["keywords"], ["First", "Second"])
+        merged = _springer_dom.merge_html_metadata({"keywords": ["External"]}, parsed)
+        self.assertEqual(merged["keywords"], ["External", "First", "Second"])
+
+    def test_supplement_download_suffix_requires_its_own_trailing_icon(self):
+        soup = BeautifulSoup(
+            """<div data-test="supplementary-info"><h3 class="c-article-supplementary__title">
+            <a data-test="supp-info-link" href="measurements.pdf"><i>Dataset (A)</i> (download PDF <svg aria-hidden="true"><use xlink:href="#icon-eds-i-download-medium"></use></svg>)</a>
+            <a data-test="supp-info-link" href="protocol.pdf">How to (download PDF)</a>
+            </h3></div>""",
+            "lxml",
+        )
+        html_springer_nature.strip_supplement_download_controls(soup)
+        dataset, protocol = soup.find_all("a")
+        self.assertEqual(dataset.get_text(), "Dataset (A)")
+        self.assertEqual(dataset.i.string, "Dataset (A)")
+        self.assertEqual(dataset["href"], "measurements.pdf")
+        self.assertEqual(protocol.get_text(), "How to (download PDF)")
+
     def test_springer_internal_site_family_profiles_cover_three_public_families(
         self,
     ) -> None:

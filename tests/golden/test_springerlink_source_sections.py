@@ -14,6 +14,7 @@ from paper_fetch.runtime import RuntimeContext
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
 from tests.support.markdown_presentation import visible_markdown
+from tests.support.replay import build_article_from_fixture
 from tests.support.springer_table_pages import captured_table_pages
 from tests.support.wiley_page_assets import png_bytes
 
@@ -22,6 +23,21 @@ MODERN = "10.1007/s13158-025-00473-x"
 OBSERVATION = "Permissions metrics quantify variation across samples."
 CONTINUATION = "Calibration continued after the first subgroup."
 NOTE = "Uncertainty was estimated independently for this table."
+
+
+@pytest.mark.parametrize(
+    "doi,count", [(CLASSIC, 5), (MODERN, 5), ("10.1186/s40359-026-04991-8", 4)]
+)
+def test_keywords_match_published_list(doi, count):
+    fixture = golden_corpus_fixture_for_doi(doi)
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    heading = source.find("h3", string="Keywords")
+    expected = [
+        item.get_text(" ", strip=True)
+        for item in heading.find_next_sibling("ul").select("li")
+    ]
+    assert len(expected) == count
+    assert build_article_from_fixture(fixture).metadata.keywords == expected
 
 
 def _capture(doi):

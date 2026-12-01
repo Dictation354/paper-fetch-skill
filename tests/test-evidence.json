@@ -3157,7 +3157,7 @@
     "tests/golden/test_nature_source_sections.py": {
       "default": {
         "kind": "content",
-        "scope": "Three Nature article captures, external paragraphs, figure descriptions and satellite image-table footnotes. Includes an omitted-region mutation control.",
+        "scope": "Nature research and news captures: external paragraphs, figure descriptions, table notes, author notes, attachment links, teasers and corrections. News body variants check source paragraph order and correction-independent body evidence.",
         "primary": [
           "source"
         ],
@@ -3355,7 +3355,7 @@
     "tests/golden/test_springerlink_source_sections.py": {
       "default": {
         "kind": "content",
-        "scope": "SpringerLink captured main entities and table pages, DOM mutation controls, source roles, local figure rewrites and CLI delivery.",
+        "scope": "SpringerLink captured main entities and table pages, published keyword lists, DOM mutation controls, source roles, local figure rewrites and CLI delivery.",
         "primary": [
           "source"
         ],

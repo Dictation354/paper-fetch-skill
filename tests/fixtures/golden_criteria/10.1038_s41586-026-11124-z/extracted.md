@@ -319,13 +319,13 @@ Substitutions detected in heavy (top) and light (bottom) chains of affinity puri
 
 ## Supplementary information
 
-### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_MOESM1_ESM.pdf)
+### [Supplementary Information](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_MOESM1_ESM.pdf)
 
 Supplementary Notes 1 and 2 and Supplementary Figs. 1–15.
 
-### [Reporting Summary (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_MOESM2_ESM.pdf)
+### [Reporting Summary](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_MOESM2_ESM.pdf)
 
-### [Supplementary Tables (download ZIP )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_MOESM4_ESM.zip)
+### [Supplementary Tables](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_MOESM4_ESM.zip)
 
 Supplementary Tables 1–18.
 

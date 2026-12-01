@@ -24,6 +24,7 @@ uv pip install --python .venv/bin/python --no-deps --editable '.[dev,full]'
 - 完整 integration 验证使用 `PYTHONPATH=src .venv/bin/python -m pytest tests/integration -q`。
 - 完整 golden 验证使用 `PYTHONPATH=src .venv/bin/python -m pytest tests/golden -q`；默认 pytest 和 preflight 只执行 unit＋integration，发布前用 `scripts/dev-preflight.sh --with-golden`。
 - unit 仅保留最小片段／contract scenario 和边界 mock；真实进程／浏览器契约归 integration，整篇论文、完整资产和内容回放归 golden。共享 helper 放在 `tests/support/`，不要反向导入测试模块。
+- HTML/XML 提取回归的预期从原始来源的受影响区域独立取得。更新 golden 基线前，逐项核对变化的段落、对象或字段在最终模型及约定输出中的值、归属和顺序。存档原样回放用于确认真实遗漏，针对同篇构造的最小变体用于确认触发条件，报告时标明证据来源。
 - 只有 live 测试、依赖共享外部状态的测试，或明确需要排查顺序/竞态问题时，才使用 `-n 0` 串行运行，并在结果中说明原因。
 - 仅当 CI 的执行方式、依赖、平台矩阵或契约发生变化时同步 GitHub CI；普通代码修改和本地 conda 环境调用方式调整不改 CI 配置。
 - 每次更改版本号准备发布版本时，需要运行上述完整 unit、integration、golden 以及 `.venv/bin/python scripts/sync_version.py --check`；发布候选还需按 `docs/deployment.md` 运行相应 build/install 终验。
@@ -39,3 +40,5 @@ uv pip install --python .venv/bin/python --no-deps --editable '.[dev,full]'
 - 保留并复用现有状态机、五个预设、resolver/provider adapter、CLI 落盘语义、cache/artifact、统一 acceptance、来源追踪和合法访问约束。
 - 单一 provider、执行面或失败路径的问题默认局部修复；除非存在明确的跨 provider 契约或回归证据，不调整全局 cache、retry、fallback、browser 或错误分类策略。
 - HTML/XML 的内容取舍以原始来源结构、上下文和对象关系为准。禁止仅凭词面、属性子串或长度删段、删树或截断；下游不得推翻已确认的论文归属。修改选区或排除规则须用来源正反例核对最终输出，详见 `docs/extraction-rules.md#rule-source-fidelity`。
+- 修复提取遗漏或误删时，从样本的正常入口确认实际经过的选区、清理、组装与渲染路径。同一 provider 内，若另一个现用模板或回退分支也决定同类内容的取舍，在该分支核对同一条保留或排除规则。验证范围由受影响的内容和路径决定。
+- 修改共享模型字段时，若字段的有无会改变下游行为，应说明作用范围（单个章节或整篇文章）、缺字段的旧数据行为，以及受影响的组装、渲染、验收或缓存读回结果。用受影响样本核对模型序列化往返后的用户可见输出。

@@ -254,7 +254,7 @@ The authors declare no competing interests.
 
 ## Supplementary information
 
-### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_MOESM1_ESM.pdf)
+### [Supplementary Information](https://static-content.springer.com/esm/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_MOESM1_ESM.pdf)
 
 ## References (69 total, showing 69)
 

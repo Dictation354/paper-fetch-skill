@@ -16,8 +16,12 @@
 - 原始 DOM/XML 的区域边界、上下文及对象间引用决定内容归属和角色。正文中的 Metrics、Permissions 或同名标题、含 metrics 的研究变量 ID 都可以是论文内容。关键词仅用于候选定位、非破坏性标注或访问分析；单独的属性子串、词面或长度阈值不能授权删段、删祖先或截断后文。
 - 在已确认的正文内保留未知结构。按具体模板和上下文排除界面组件，例如 Nature 访问量工具条；混合容器仅移除其中的控件。无法确认边界时显式保留不确定性，不能以静默遗漏换取完整判定。
 - 已确认章节按源顺序传递，转换、分类、Markdown 清洗及最终渲染均须尊重来源归属。图、表、公式连同标题、说明、脚注及关联链接共同构成对象；折叠、隐藏、弹窗状态不能证明它属于界面。
-- 修改选区或排除规则须以独立来源核验应保留和排除的实例，检查模型和最终 Markdown。用户选择的参考文献、资产范围及 token 预算属于输出策略，与来源遗漏分开记录。
-- Nature 研究模板与 `link.springer.com` 的 `article#main → .c-article-body` 模板按原始标题 ID 或 DOM 路径生成章节。多语摘要按来源顺序保留语言信息，编号标题、同名子节和子节后的父节续段保留各自位置。参考文献由独立书目通路交付。提取修订号为 22。
+- 在已确认的正文内，按源顺序处理每个内容节点。给一个段落增加无语义的容器后，该段及其兄弟段落的内容、次数和顺序应与原文一致。修改排除规则时，以真实界面组件标定删除边界，再用同词面或同属性特征的正文核对相邻内容是否完整。
+- 完整性验收的预期取自原始来源的受影响区域。正文逐段核对最终 Markdown 的可见内容、出现次数及顺序，元数据逐项核对最终模型字段，图表等对象核对其所属章节和关联链接。用包含目标内容的输出范围及全文预算验收。用户选择的参考文献、资产范围及 token 预算另按输出策略核对。
+- 新增或恢复材料时，同时核对章节角色和是否计入主文。模型中保留导语、正式勘误、作者注记或附录的来源位置与归属，最终输出按约定位置呈现。主文计数和全文充分性只使用相应模板认定的主文证据。`has_fulltext` 用于核验全文可用性，段落覆盖以原文逐段比对为准。
+- 章节去重须确认两个输出重复呈现了同一份源内容。不同源节点的同文或同名章节按原位置分别保留。子节之后的父节续段可以和前段共用 `source_selector`，两段在输出中仍分处子节前后。验收时把定位回查到原始文档，核对所属章节、次数和相对位置。
+- Nature 研究模板、新闻主栏及 `link.springer.com` 的 `article#main → .c-article-body` 模板按原始标题 ID 或 DOM 路径生成章节。多语摘要按来源顺序保留语言信息，编号标题、同名子节和子节后的父节续段保留各自位置。参考文献由独立书目通路交付。提取修订号为 24。
+- Springer/Nature 作者信息中的作者注记列表与贡献段按原序交付。Nature 新闻页保留文章页头的导语和主栏末尾的正式勘误。补充附件标题仅在末尾操作文案与下载图标、文件扩展名均吻合时去掉操作提示，保留附件名及链接。[来源样本与验收条件](#rule-springer-source-acceptance)
 - SpringerLink 以 `.main-content` 为主文。预览页公开的附录、声明、补充材料和书目各有独立归属，主文缺失或为空时依据原始响应执行访问判断与 PDF 回退。独立表页只替换原位表格表示，相邻说明随来源章节交付。[SpringerLink 原始样本与 CLI 回放](../tests/golden/test_springerlink_source_sections.py)
 - [Nature 来源覆盖检查](../tests/golden/test_nature_source_sections.py)枚举三份存档 article 内、主文之外的论文段落，核对分离图注、Extended Data 说明及四个独立表页的脚注，并用新增范围外研究段落验证能检测遗漏。作者单位、通信地址、推荐、许可及文章元信息组件未纳入该段落检查；它不覆盖任意 Nature 模板、所有非段落对象或线上页面。
 
@@ -580,7 +584,7 @@ Springer 的 `Ethics compliance` / `Ethics statement` 若在 DOM 中属于 Metho
 <a id="rule-springer-main-content-direct-children"></a>
 ### Springer / Nature main-content 必须按直接子节点顺序进入正文
 
-- Nature HTML 的 `div.main-content` 不能只因为存在直接 `section` 就只渲染这些 `section`；必须按直接子节点顺序处理正文 `div.c-article-section__content`、可渲染正文 `div` 和 `section`，否则 Matters Arising 这类页面会把正文段落漏掉，只剩 `Reporting summary`。
+- 从已确认的主栏按源顺序遍历直接子节点。处理一个容器后继续处理其兄弟，包括直接挂在主栏下的段落、标题和图。Matters Arising 的正文段落与 `Reporting summary` 按各自在原页中的位置交付。
 - 代表性 HTML / XML：
   - [`../tests/fixtures/golden_criteria/10.1038_s41586-020-1941-5/original.html`](../tests/fixtures/golden_criteria/10.1038_s41586-020-1941-5/original.html)
   - [2018 无 section 正文块原文](../tests/fixtures/golden_criteria/10.1038_s41556-018-0103-6/acquisition/requested-templates-2026-09-16/article-response.html)
@@ -590,6 +594,21 @@ Springer 的 `Ethics compliance` / `Ethics statement` 若在 DOM 中属于 Metho
   - 已有 Matters Arising、2018 无 section 正文及 2018–2019 完整正文回放；提取和最终渲染均须保留各自的自然顺序。
   - 结构信号优先于单一 DOI：规则看的是 `main-content` 直接子节点顺序和正文容器形态，不以 `10.1038_s41586-020-1941-5` 本身作为特判。
   - 正文外的 `Data availability` / `Code availability` 仍然允许从 scientific back matter 补回，但已经在正文遍历中出现的 availability 节不能重复输出。
+
+<a id="rule-springer-source-acceptance"></a>
+
+### Springer / Nature 来源验收用例
+
+以下用例以离线存档经 Springer 正常入口生成的文章模型和完整 Markdown 为验收对象。正文对比使用可见文字，保留段落边界，链接另核对目标。标为变体的用例只改动列出的 DOM 结构。表中列出修复应达到的结果。
+
+| 来源与输入 | 可直接核对的结果 |
+|---|---|
+| [Nature 新闻原页](../tests/fixtures/golden_criteria/10.1038_d41586-022-01795-9/acquisition/primary-refresh-2026-11-29/original.html)，以及只给首段包一层普通 `div` 的变体 | 从原页主栏直接子节点取得 15 个段落和两个小标题。两份输出都逐段保留原文及各自的出现次数，`Rising cases`、`Lessons learnt` 仍位于原来的段落之间。 |
+| 同一新闻页的两个独立变体，分别给首段设置 `class="exposure-metrics"`、将第一个小标题改为 `<h3>Open Access</h3>` | 两个变体均保留全部 15 段。后一个变体输出新标题，并保留它与下一个标题之间的 9 段原文。真实页面中带 `data-test="access-message"` 的访问提示应在输出中消失。研究模板中另有[工具条计数与同容器正文的对照](../tests/integration/test_nature_reading_delivery.py)。 |
+| 同一新闻原页的导语及主栏末尾的正式勘误 | 导语先于首图图注且仅一次。勘误标题、日期和说明在末节正文之后各出现一次，勘误章节角色为 `back_matter`。与只移除勘误组件的同页对照相比，两者均有 3 个主文章节，正文充分性使用相同的主文段落。 |
+| SpringerLink 的 [Classic](../tests/fixtures/golden_criteria/10.1007_s10584-011-0143-4/acquisition/primary-refresh-2026-11-29/original.html)、[多语摘要](../tests/fixtures/golden_criteria/10.1007_s13158-025-00473-x/acquisition/primary-refresh-2026-11-29/original.html)及 [BMC](../tests/fixtures/golden_criteria/10.1186_s40359-026-04991-8/acquisition/primary-refresh-2026-11-29/original.html) 原页 | 在无外部关键词的回放中，从各页 `Keywords` 标题所属列表按原序读取条目。`article.metadata.keywords` 与该列表逐项相等，三篇分别为 5、5、4 项。 |
+| 多语摘要原页在致谢与附加信息中各有同一句说明；[父节续段用例](../tests/unit/test_springer_html_regressions.py)在两段之间插入含图子节 | 同一句说明在 `Acknowledgements` 与 `Additional information` 各出现一次。续段用例的模型序列化读回后，两段均定位到原父节，子节标题和图片仍位于续段之前，本地图片在该处出现一次。[同文归属回放](../tests/golden/test_springerlink_source_sections.py) |
+| 研究模板的作者注记列表和补充附件标题 | 作者注记按原序出现在 `back_matter`，先于来源中随后的贡献段。带下载图标且文件扩展名吻合的附件去掉尾部操作提示，附件名、原有强调和链接目标均保留。没有该图标、标题本身含 `(download PDF)` 的附件保留完整标题。[原页回放](../tests/golden/test_nature_source_sections.py) · [附件标题对照](../tests/unit/test_springer_html_regressions.py) |
 
 <a id="rule-springer-original-html-artifact"></a>
 <a id="rule-springer-access-hint-disclaimer"></a>

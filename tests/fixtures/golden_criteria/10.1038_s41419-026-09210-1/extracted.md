@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 22395
+token_estimate: 22414
 ---
 
 # PTTG1-driven self-amplifying loop with SP1 and ENO1 promotes IRF4-mediated myeloma progression and bone destruction
@@ -217,6 +217,10 @@ We thank the Core Facility of Biomedical Sciences of Xiamen University.
 
 This research was supported by the National Natural Science Foundation of China (82570252 to HL, 82270217 to ZWL, 82270208 to YFW), the Special Fund for Public Welfare Research Institutes of Fujian Province (2024R1036 to HL), Guangdong Basic and Applied Basic Research Foundation (2024A1515010076 to HL).
 
+## Author information
+
+1. These authors contributed equally: Rui Liu, Yazhu Huang, Zhihong Fang.
+
 ### Contributions
 
 HL, ZWL, and YFW designed all experiments and wrote the manuscript; RL, YZH, XDZ, and ZHF performed the experiments and statistical analysis; ZHF provided patient samples. All authors have reviewed the final manuscript.
@@ -235,9 +239,9 @@ Edited by Professor Roberto Mantovani
 
 ## Supplementary information
 
-### [Supplementary Materials (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41419-026-09210-1/MediaObjects/41419_2026_9210_MOESM1_ESM.pdf)
+### [Supplementary Materials](https://static-content.springer.com/esm/art%3A10.1038%2Fs41419-026-09210-1/MediaObjects/41419_2026_9210_MOESM1_ESM.pdf)
 
-### [Unedited blot and gel images (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41419-026-09210-1/MediaObjects/41419_2026_9210_MOESM2_ESM.pdf)
+### [Unedited blot and gel images](https://static-content.springer.com/esm/art%3A10.1038%2Fs41419-026-09210-1/MediaObjects/41419_2026_9210_MOESM2_ESM.pdf)
 
 ## References (41 total, showing 41)
 

@@ -1,9 +1,9 @@
-"""Source-ordered sections for Nature and SpringerLink research articles."""
+"""Source-ordered sections for Nature and SpringerLink articles."""
 
 from __future__ import annotations
 
 import re
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Any
 from urllib.parse import urljoin
 
@@ -28,8 +28,11 @@ from ._springer_dom import (
     promote_springer_media_url_to_full_size,
 )
 from .html_springer_nature import (
+    NATURE_NEWS_BODY,
     _normalize_springer_nature_inline_mathjax,
     is_nature_url,
+    prepare_nature_news_content,
+    strip_supplement_download_controls,
 )
 
 
@@ -55,6 +58,7 @@ def mark_article_sources(article: Tag) -> None:
 
 
 def _prepare_objects(article: Tag, soup: BeautifulSoup, source_url: str) -> None:
+    strip_supplement_download_controls(article)
     for anchor in article.select("a[href]"):
         anchor["href"] = urljoin(source_url, anchor["href"])
     for image in article.select("img[src]"):
@@ -209,7 +213,7 @@ def _sections(root: Tag, kind: str, selector: str, *, nature: bool) -> list[Sect
     return sections
 
 
-def extract_research_sections(
+def extract_structured_sections(
     soup: BeautifulSoup, source_url: str, article: Tag, main: Tag | None
 ) -> dict:
     nature = is_nature_url(source_url)
@@ -250,7 +254,19 @@ def extract_research_sections(
         mention.wrap(region)
         region.insert(0, heading)
 
-    if not nature:
+    news_column = (
+        main.parent if main is not None and main.css.match(NATURE_NEWS_BODY) else None
+    )
+    teaser = None
+    if news_column is not None:
+        prepare_nature_news_content(article)
+        teaser = news_column.select_one(
+            ":scope > .c-article-header header .c-article-teaser-text"
+        )
+        candidates = news_column.select(
+            ":scope > div.c-article-body.main-content, :scope > .c-article-corrections__container"
+        )
+    elif not nature:
         # The masthead, access offer, preview gallery and reading companion are
         # siblings of the published article sections. References sit in a suffix.
         candidates = article.select(
@@ -269,6 +285,8 @@ def extract_research_sections(
         source = _source_selector(region)
         if region is main:
             kind = "body"
+        elif news_column is not None:
+            kind = "back_matter"
         elif any(
             parent is main
             or (parent.name == "section" and parent.has_attr("data-title"))
@@ -297,17 +315,25 @@ def extract_research_sections(
                 component.decompose()
             kind = "back_matter"
         elif region.get("aria-labelledby") == "author-information":
-            contribution = region.select_one("#contributions")
-            if contribution is None:
+            retained = soup.new_tag("div")
+            for block in region.select(
+                "#author-information-content > ol.c-article-author-information__list, #contributions"
+            ):
+                if block.name == "ol":
+                    if heading := region.select_one("h2#author-information"):
+                        retained.insert(0, heading.extract())
+                    retained.append(block.extract())
+                else:
+                    siblings = list(block.next_siblings)
+                    retained.append(block.extract())
+                    for sibling in siblings:
+                        if isinstance(sibling, Tag) and sibling.name in {"h2", "h3"}:
+                            break
+                        retained.append(sibling.extract())
+            if not retained.contents:
                 continue
-            contribution_region = soup.new_tag("div")
-            contribution.insert_before(contribution_region)
-            region = contribution_region
-            for sibling in list(contribution.next_siblings):
-                if isinstance(sibling, Tag) and sibling.name in {"h2", "h3"}:
-                    break
-                region.append(sibling.extract())
-            region.insert(0, contribution.extract())
+            region.append(retained)
+            region = retained
             kind = "back_matter"
         elif region.get("data-title") == "PowerPoint slides" and (
             slides := region.select(
@@ -346,8 +372,28 @@ def extract_research_sections(
     main_sections = []
     for region, kind, source in regions:
         blocks = _sections(region, kind, source, nature=nature)
-        if region is main:
+        if main is not None and region is main:
             main_sections = blocks
+            if teaser is not None:
+                # The header and opening paragraphs belong to the same news
+                # column. Keep the original main blocks for access assessment.
+                lead = render_clean_text_from_html(
+                    teaser, collapse_prose_line_breaks=True
+                )
+                if blocks and not blocks[0].heading:
+                    blocks = [
+                        replace(
+                            blocks[0],
+                            text=f"{lead}\n\n{blocks[0].text}".strip(),
+                            source_selector=_source_selector(main.parent),
+                        ),
+                        *blocks[1:],
+                    ]
+                elif lead:
+                    blocks = [
+                        Section("", 2, "body", lead, _source_selector(teaser)),
+                        *blocks,
+                    ]
         for block in blocks:
             if block.kind == "abstract":
                 abstracts.append(

@@ -6,8 +6,12 @@ from pathlib import Path
 import pytest
 from bs4 import BeautifulSoup
 
-from tests.golden_corpus import golden_corpus_fixture_for_doi
+from tests.golden_corpus import (
+    golden_corpus_fixture_for_doi,
+    replay_springer_direct_html,
+)
 from tests.golden_criteria import golden_criteria_asset
+from tests.support._paper_fetch_support import http_response
 from tests.support.markdown_presentation import visible_markdown
 from tests.support.replay import build_article_from_fixture
 
@@ -101,3 +105,133 @@ def test_complete_article_includes_external_scientific_paragraphs(suffix):
                 ".c-article-table-footer"
             )
             assert visible.count(_visible_key(footer.get_text())) == 1
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    [
+        "s41467-018-07899-z",
+        "s41467-022-32108-3",
+        "s41522-026-01027-2",
+        "s41419-026-09210-1",
+    ],
+)
+def test_author_notes_keep_their_owner(suffix):
+    fixture = golden_corpus_fixture_for_doi("10.1038/" + suffix)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    article = build_article_from_fixture(fixture)
+    markdown = article.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    info = next(
+        s for s in article.sections if s.source_selector == "#author-information"
+    )
+    notes = source.select(
+        "#author-information-content > ol.c-article-author-information__list > li"
+    )
+    assert notes and info.kind == "back_matter"
+    for item in notes:
+        note = item.get_text(" ", strip=True)
+        assert note in visible_markdown(info.text)
+        assert markdown.count(note) == 1
+        assert markdown.index(note) < markdown.index("### Contributions")
+    assert "View author publications" not in markdown
+
+
+@pytest.mark.parametrize("suffix", ["s41467-018-07899-z", "s41558-022-01584-2"])
+def test_supplement_download_controls_leave_the_file_links(suffix):
+    fixture = golden_corpus_fixture_for_doi("10.1038/" + suffix)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    article = build_article_from_fixture(fixture)
+    markdown = article.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    links = source.select(
+        "[data-test='supplementary-info'] a[data-test='supp-info-link']:has(svg)"
+    )
+    assert links
+    for link in links:
+        url = link["href"]
+        if "peer review" in link["data-track-label"]:
+            assert url not in markdown
+            continue
+        label = link.get_text().rsplit(" (download ", 1)[0]
+        assert f"[{label}]({url})" in markdown
+        assert link.get_text() not in markdown
+
+
+@pytest.mark.parametrize("suffix", ["d41586-022-01795-9", "d41586-023-01829-w"])
+def test_nature_news_preserves_its_teaser_and_published_corrections(suffix):
+    fixture = golden_corpus_fixture_for_doi("10.1038/" + suffix)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    article = build_article_from_fixture(fixture)
+    markdown = article.to_ai_markdown(max_tokens="full_text")
+    visible = visible_markdown(markdown)
+    teaser = source.select_one(".c-article-header .c-article-teaser-text").get_text(
+        " ", strip=True
+    )
+    assert visible.count(teaser) == 1
+    assert visible.index(teaser) < visible.index("Credit:")
+    assert "You have full access to this article" not in visible
+    if suffix == "d41586-022-01795-9":
+        corrections = source.select_one(".c-article-corrections__container")
+        heading = corrections.h3.get_text(strip=True)
+        section = next(s for s in article.sections if s.heading == heading)
+        assert section.kind == "back_matter"
+        note = " ".join(corrections.select_one("#correction-0").get_text().split())
+        assert note in visible_markdown(section.text)
+        assert visible.count(note) == 1
+        assert (
+            visible.index("Lessons learnt")
+            < visible.index(heading)
+            < visible.index(note)
+        )
+
+
+@pytest.mark.parametrize(
+    "variant", ["original", "wrapper", "metrics", "open-access", "no-corrections"]
+)
+def test_news_source_paragraphs_survive_provider_render(variant):
+    fixture = golden_corpus_fixture_for_doi("10.1038/d41586-022-01795-9")
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    main = source.select_one(".c-article-body.main-content")
+    source_blocks = main.select(":scope > p, :scope > h2")
+    paragraphs = main.select(":scope > p")
+    assert len(paragraphs) == 15
+    if variant == "wrapper":
+        paragraphs[0].wrap(source.new_tag("div"))
+    elif variant == "metrics":
+        paragraphs[0]["class"] = ["exposure-metrics"]
+    elif variant == "open-access":
+        main.h2.name = "h3"
+        main.h3.string = "Open Access"
+    elif variant == "no-corrections":
+        source.select_one(".c-article-corrections__container").decompose()
+    url = fixture.source_url
+    article, raw = replay_springer_direct_html(
+        fixture,
+        {url: http_response(url, str(source).encode(), "text/html; charset=utf-8")},
+    )
+    assert article.quality.has_fulltext
+    rendered = article.to_ai_markdown(max_tokens="full_text", asset_profile="all")
+    blocks = [_visible_key(visible_markdown(block)) for block in rendered.split("\n\n")]
+    position = -1
+    for node in source_blocks:
+        key = _visible_key(node.get_text())
+        assert blocks.count(key) == 1
+        position = blocks.index(key, position + 1)
+    body = [s for s in article.sections if s.kind == "body"]
+    assert len(body) == 3
+    assert "You have full access to this article" not in rendered
+    assert ("Updates & Corrections" in rendered) == (variant != "no-corrections")
+    if variant == "no-corrections":
+        original, original_raw = replay_springer_direct_html(fixture)
+        assert body == [s for s in original.sections if s.kind == "body"]
+        assert (
+            raw.content.diagnostics["availability_diagnostics"]["body_metrics"]
+            == (
+                original_raw.content.diagnostics["availability_diagnostics"][
+                    "body_metrics"
+                ]
+            )
+        )

@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15214
+token_estimate: 15236
 ---
 
 # Thermal adaptation best explains Bergmann’s and Allen’s Rules across ecologically diverse shorebirds
@@ -137,6 +137,10 @@ The data used in the analyses for this study are available through Dryad data de
 
 This research is possible thanks to the extraordinary efforts and expertise of community scientists belonging to the Victorian Wader Study Group and the Australasian Wader Studies Group. We thank the members for allowing us access to their dataset, for making us welcome on field trips and for their valuable feedback on the manuscript. A list of the members who have contributed to this dataset over 46 years can be found in Supplementary Note [2](https://www.nature.com/articles/s41467-022-32108-3#MOESM1). For the work in northern Western Australia, we acknowledge the Yawuru People via the offices of Nyamba Buru Yawuru Limited for permission to catch birds on the shores of Roebuck Bay, traditional lands of the Yawuru people. We also acknowledge the Karajarri and Nyangumarta people for permission to catch and mark birds on the shores of 80 Mile Beach, traditional lands of the Karajarri and Nyangumarta people. For the work in southern Australia, we acknowledge the Gunaikurnai, Wadawarrung, Bunurong, Eastern Maar, Gunditjmara and other first nations peoples for allowing us to work on their traditional lands. Thanks to three anonymous reviewers, Danny Rogers, Sara Ryding and Ryan Barnaby for helpful feedback and discussion, to Daijiang Li and Håvard Rue for advice on using ‘phyr’ and ‘INLA’ in R, and to Robert Moore and Jake Tyers for IT support. This research was supported by an Australian Research Council Discovery Project grant (DP190101244) to M.R.E.S., M.K. and G.J.T. C.J.H. was funded by the Spinoza Premium of Netherlands Organisation Prize for Scientific Research awarded to Theunis Piersma (2014–2017), WWF Netherlands (2010–2021) and MAVA, Foundation pour la nature (2018). This paper is dedicated to the late Clive Minton (1934–2019), founder of the Victorian Wader Study Group and the Australasian Wader Studies Group, and the driving force behind the banding studies that collected the data we report on here.
 
+## Author information
+
+1. Full lists of members and their affiliations appear in the Supplementary Information.
+
 ### Contributions
 
 A.M., G.J.T., M.K. and M.R.E.S. conceived the study; members of the Australasian Wader Studies Group (AWSG) and Victorian Wader Study Group (VWSG) collected the field data over 46 years, including C.J.H., M.C., M.K., R.A. and R.J.; A.M. collected data from handbooks; A.M. and M.R.E.S. analysed the data; A.M. wrote the manuscript, with contributions from G.J.T., M.K. and M.R.E.S.
@@ -159,9 +163,9 @@ The authors declare no competing interests.
 
 ## Supplementary information
 
-### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-022-32108-3/MediaObjects/41467_2022_32108_MOESM1_ESM.pdf)
+### [Supplementary Information](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-022-32108-3/MediaObjects/41467_2022_32108_MOESM1_ESM.pdf)
 
-### [Reporting Summary (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-022-32108-3/MediaObjects/41467_2022_32108_MOESM3_ESM.pdf)
+### [Reporting Summary](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-022-32108-3/MediaObjects/41467_2022_32108_MOESM3_ESM.pdf)
 
 ## References (106 total, showing 106)
 

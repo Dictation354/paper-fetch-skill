@@ -1062,7 +1062,7 @@ class SpringerClient(ProviderClient):
     ) -> tuple[str, list[dict[str, str]], list[str], list[dict[str, Any]]]:
         table_responses: dict[str, tuple[Any, str]] = {}
         soup = BeautifulSoup(html_text, choose_parser())
-        roots = _springer_dom.research_article_roots(soup, source_url)
+        roots = _springer_dom.structured_article_roots(soup, source_url)
         structured = roots is not None
         if roots:
             mark_article_sources(roots[0])

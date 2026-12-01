@@ -8,10 +8,12 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 882
+token_estimate: 908
 ---
 
 # How to make the workplace fairer for female researchers
+
+*Nature* marked International Women’s Day by asking readers how to achieve gender equality in science.
 
 ![Figure](https://media.nature.com/lw767/magazine-assets/d41586-023-01829-w/d41586-023-01829-w_25382112.jpg)
 

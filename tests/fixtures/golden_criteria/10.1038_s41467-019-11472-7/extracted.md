@@ -145,13 +145,13 @@ The authors declare no conflict of interest.
 
 ## Supplementary information
 
-### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-11472-7/MediaObjects/41467_2019_11472_MOESM1_ESM.pdf)
+### [Supplementary Information](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-11472-7/MediaObjects/41467_2019_11472_MOESM1_ESM.pdf)
 
-### [Reporting Summary (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-11472-7/MediaObjects/41467_2019_11472_MOESM2_ESM.pdf)
+### [Reporting Summary](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-11472-7/MediaObjects/41467_2019_11472_MOESM2_ESM.pdf)
 
 ## Source data
 
-### [Source Data (download XLS )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-11472-7/MediaObjects/41467_2019_11472_MOESM3_ESM.xls)
+### [Source Data](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-11472-7/MediaObjects/41467_2019_11472_MOESM3_ESM.xls)
 
 ## References (79 total, showing 79)
 

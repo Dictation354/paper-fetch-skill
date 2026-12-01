@@ -26,11 +26,11 @@ from ._springer_dom import (
 from ._springer_dom import (
     _remove_springer_ai_alt_disclaimers as _remove_springer_ai_alt_disclaimers,
 )
-from ._springer_sections import extract_research_sections
+from ._springer_sections import extract_structured_sections
 from .html_springer_nature import (
     extract_springer_nature_markdown,
     is_springerlink_url,
-    research_article_roots,
+    structured_article_roots,
 )
 
 
@@ -138,7 +138,7 @@ def extract_html_payload(
             ):
                 source_url = target.geturl()
     soup = BeautifulSoup(html_text, choose_parser())
-    roots = research_article_roots(soup, source_url)
+    roots = structured_article_roots(soup, source_url)
     if roots:
         article, main = roots
         if is_springerlink_url(source_url):
@@ -152,7 +152,7 @@ def extract_html_payload(
             for region in reference_regions
             for ref in _extract_references(region, source_url)
         ]
-        payload = extract_research_sections(soup, source_url, article, main)
+        payload = extract_structured_sections(soup, source_url, article, main)
     else:
         extracted_references = _extract_references(soup, source_url)
         extraction_sidecars = extract_html_extraction_sidecars(

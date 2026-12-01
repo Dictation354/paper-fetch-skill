@@ -141,7 +141,7 @@ Preparation of this manuscript was supported by: the National Science Centre, Po
 
 ## Supplementary Information
 
-### [Supplementary Material 1. (download DOCX )](https://static-content.springer.com/esm/art%3A10.1186%2Fs40359-026-04991-8/MediaObjects/40359_2026_4991_MOESM1_ESM.docx)
+### [Supplementary Material 1.](https://static-content.springer.com/esm/art%3A10.1186%2Fs40359-026-04991-8/MediaObjects/40359_2026_4991_MOESM1_ESM.docx)
 
 ## References (31 total, showing 31)
 

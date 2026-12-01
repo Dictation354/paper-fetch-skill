@@ -6,7 +6,7 @@ import re
 import urllib.parse
 from typing import Any
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..common_patterns import EXTENDED_DATA_PREFIX_PATTERN
 from ..extraction.html._runtime import clean_markdown, count_words
@@ -43,6 +43,7 @@ from ._html_section_markdown import (
     section_has_direct_renderable_content,
 )
 
+NATURE_NEWS_BODY = ".c-article-main-column > div.c-article-body.main-content"
 SPRINGER_NATURE_ROOT_SELECTORS = (
     "article",
     "main article",
@@ -117,7 +118,47 @@ def is_springerlink_url(url: str) -> bool:
     return urllib.parse.urlsplit(url).hostname == "link.springer.com"
 
 
-def research_article_roots(soup: Tag, source_url: str) -> tuple[Tag, Tag | None] | None:
+def strip_supplement_download_controls(article: Tag) -> None:
+    for icon in article.select(
+        "[data-test='supplementary-info'] .c-article-supplementary__title > "
+        "a[data-test='supp-info-link'][href] > svg[aria-hidden='true']:last-of-type"
+    ):
+        use = icon.find("use", recursive=False)
+        if use is None or use.get("xlink:href") != "#icon-eds-i-download-medium":
+            continue
+        label, closing = icon.previous_sibling, icon.next_sibling
+        path = urllib.parse.urlsplit(icon.parent["href"]).path
+        suffix = f" (download {path.rpartition('.')[2].upper()} "
+        if (
+            isinstance(label, NavigableString)
+            and label.endswith(suffix)
+            and closing == ")"
+            and closing.next_sibling is None
+        ):
+            label.replace_with(label.removesuffix(suffix))
+            icon.decompose()
+            closing.extract()
+
+
+def prepare_nature_news_content(article: Tag) -> None:
+    for link in article.select(
+        f"{NATURE_NEWS_BODY} article.recommended > a[data-track-action='view recommended article']"
+    ):
+        link.decompose()
+    # The published magazine caption uses a CSS margin before the credit.
+    for caption in article.select("figcaption .figure__caption > .u-mr-8"):
+        following = caption.next_sibling
+        if (
+            following is not None
+            and not str(following).startswith((" ", "\n", "\t"))
+            and not caption.get_text().endswith((" ", "\n", "\t"))
+        ):
+            caption.insert_after(" ")
+
+
+def structured_article_roots(
+    soup: Tag, source_url: str
+) -> tuple[Tag, Tag | None] | None:
     """An article template may be recognized even when its main body is absent."""
     if is_springerlink_url(source_url):
         body = soup.select_one("article#main div.c-article-body")
@@ -135,8 +176,12 @@ def research_article_roots(soup: Tag, source_url: str) -> tuple[Tag, Tag | None]
         if "main-content" in body.get("class", [])
         else body.select_one("div.main-content")
     )
-    if main is body and body.select_one(":scope > section[data-title]") is None:
-        return None  # Magazine and other templates use a different body contract.
+    if (
+        main is body
+        and not body.css.match(NATURE_NEWS_BODY)
+        and body.select_one(":scope > section[data-title]") is None
+    ):
+        return None
     return article, main
 
 
@@ -613,6 +658,15 @@ def extract_springer_nature_markdown(html_text: str, source_url: str) -> str:
     if is_nature_url(source_url):
         body = article.select_one("div.c-article-body") or article
         main = body.select_one("div.main-content") or body
+        news_column = main.find_parent(class_="c-article-main-column")
+        if news_column and (
+            teaser := news_column.select_one(
+                ":scope > .c-article-header header .c-article-teaser-text"
+            )
+        ):
+            lines.extend(
+                [render_retained_text_from_html(teaser, source_url=source_url), ""]
+            )
         retained_table_mentions = article.select("[data-paper-fetch-table-mention]")
         for mention in retained_table_mentions:
             mention.string = render_retained_text_from_html(
@@ -645,6 +699,12 @@ def extract_springer_nature_markdown(html_text: str, source_url: str) -> str:
         _render_scientific_back_matter_sections(
             article, main, lines, nature_url=source_url
         )
+        if news_column and (
+            corrections := news_column.select_one(
+                ":scope > .c-article-corrections__container"
+            )
+        ):
+            render_container_markdown(corrections, lines, level=2, retained=True)
         for mention in retained_table_mentions:
             if main not in mention.parents:
                 lines.extend([mention.get_text(), ""])

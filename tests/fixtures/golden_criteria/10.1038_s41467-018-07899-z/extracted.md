@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16309
+token_estimate: 16326
 ---
 
 # A quasi-integral controller for adaptation of genetic modules to variable ribosome demand
@@ -225,6 +225,10 @@ Simulation and fluorescence data generated or analyzed during this study are inc
 
 This work was supported in part by AFOSR grant FA9550-14-1-0060 and NSF MCB Award number 1840257. Use of LightCycler480 in the RT-qPCR experiment was supported by the Koch Institute Support (core) Grant P30-CA14051 from the National Cancer Institute.
 
+## Author information
+
+1. These authors contributed equally: Hsin-Ho Huang, Yili Qian.
+
 ### Contributions
 
 D.D.V. designed the research. H.-H.H. created genetic constructs. Y.Q. developed mathematical models and directed the parameter tuning in the constructs. Y.Q. and H.-H.H. performed the experiments. All authors interpreted the data and wrote the manuscript.
@@ -243,15 +247,15 @@ The authors declare no competing interests.
 
 ## Supplementary information
 
-### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM1_ESM.pdf)
+### [Supplementary Information](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM1_ESM.pdf)
 
-### [Description of Additional Supplementary Files (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM3_ESM.pdf)
+### [Description of Additional Supplementary Files](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM3_ESM.pdf)
 
-### [Supplementary Software 1 (download ZIP )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM4_ESM.zip)
+### [Supplementary Software 1](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM4_ESM.zip)
 
-### [Source Data (download ZIP )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM5_ESM.zip)
+### [Source Data](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM5_ESM.zip)
 
-### [Reporting Summary (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM6_ESM.pdf)
+### [Reporting Summary](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_MOESM6_ESM.pdf)
 
 ## References (63 total, showing 63)
 

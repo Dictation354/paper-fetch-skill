@@ -231,7 +231,7 @@ Difference in mean SLP (a, d), surface temperature (b, e) and precipitation (c, 
 
 ## Supplementary information
 
-### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00974-7/MediaObjects/41561_2022_974_MOESM1_ESM.pdf)
+### [Supplementary Information](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00974-7/MediaObjects/41561_2022_974_MOESM1_ESM.pdf)
 
 Supplementary Figs. 1–10, Tables 1 and 2 and discussion.
 

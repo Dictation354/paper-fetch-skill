@@ -241,21 +241,21 @@ Similar to Fig. [3](https://www.nature.com/articles/s41561-022-00912-7#Fig3), bu
 
 ## Supplementary information
 
-### [Supplementary Information (download PDF )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_MOESM1_ESM.pdf)
+### [Supplementary Information](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_MOESM1_ESM.pdf)
 
 Supplementary Table 1 and Figs. 1–3.
 
 ## Source data
 
-### [Source Data Fig. 1 (download ZIP )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_MOESM2_ESM.zip)
+### [Source Data Fig. 1](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_MOESM2_ESM.zip)
 
 Water-vapour data for each highlighted event.
 
-### [Source Data Fig. 2 (download ZIP )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_MOESM3_ESM.zip)
+### [Source Data Fig. 2](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_MOESM3_ESM.zip)
 
 Precipitation data for each highlighted event.
 
-### [Source Data Fig. 3 (download CSV )](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_MOESM4_ESM.csv)
+### [Source Data Fig. 3](https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_MOESM4_ESM.csv)
 
 Drought self-propagation estimates for all events.
 
