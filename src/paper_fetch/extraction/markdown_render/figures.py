@@ -181,7 +181,7 @@ def clean_html_figure_text_candidate(text: str) -> str:
 
 
 def html_figure_label_from_text(text: str) -> tuple[str, str]:
-    normalized = clean_html_figure_text_candidate(text)
+    normalized = normalize_text(text)
     wrapper = ""
     styled_label = re.match(r"^\*\*(.*?)\*\*\s*(.*)$", normalized)
     if styled_label:
@@ -233,10 +233,19 @@ def html_figure_label_from_node(node: Any) -> str:
 
 
 def iter_html_figure_text_candidates(
-    node: Any, *, render_clean_text: Callable[[Any], str]
+    node: Any, *, render_clean_text: Callable[[Any], str], retained: bool = False
 ) -> list[str]:
     if not isinstance(node, Tag):
         return []
+    if retained:
+        captions = node.select(", ".join(FIGURE_DESCRIPTION_SELECTORS))
+        if captions:
+            selected = {id(caption) for caption in captions}
+            return [
+                render_clean_text(caption)
+                for caption in captions
+                if not any(id(parent) in selected for parent in caption.parents)
+            ]
     caption_candidates: list[str] = []
     description_candidates: list[str] = []
     for selector in FIGURE_DESCRIPTION_SELECTORS:
@@ -287,7 +296,9 @@ def iter_html_figure_text_candidates(
     return candidates
 
 
-def iter_inline_html_figure_images(node: Any) -> list[tuple[str, str]]:
+def iter_inline_html_figure_images(
+    node: Any, *, retained: bool = False
+) -> list[tuple[str, str]]:
     if not isinstance(node, Tag):
         return []
 
@@ -311,12 +322,13 @@ def iter_inline_html_figure_images(node: Any) -> list[tuple[str, str]]:
                 break
         alt = alt or "Figure"
         item = (src, alt)
-        if item in seen:
+        if not retained and item in seen:
             return
         seen.add(item)
         images.append(item)
 
-    add_image(node)
+    if not retained or node.find("img") is None:
+        add_image(node)
     for image in node.find_all("img"):
         if (
             image.find_parent("figure") is not None
@@ -341,29 +353,38 @@ def append_inline_html_figure_image(
 
 
 def render_html_figure_markdown(
-    node: Any, lines: list[str], *, render_clean_text: Callable[[Any], str]
+    node: Any,
+    lines: list[str],
+    *,
+    render_clean_text: Callable[[Any], str],
+    retained: bool = False,
 ) -> None:
     if not isinstance(node, Tag):
         return
 
-    if any(figure.get("id") for figure in node.find_all("figure")) or any(
+    if (
+        node.find("figure")
+        if retained
+        else any(figure.get("id") for figure in node.find_all("figure"))
+    ) or any(
         "PAPER_FETCH_TABLE_PLACEHOLDER" in raw.get_text()
         for raw in node.select("[data-paper-fetch-markdown]")
     ):
         from ...providers._html_section_markdown import render_container_markdown
 
-        render_container_markdown(node, lines, level=3)
+        render_container_markdown(node, lines, level=3, retained=retained)
         return
     kind = str(node.get("data-paper-fetch-object-kind") or "figure")
-    inline_images = iter_inline_html_figure_images(node)
+    inline_images = iter_inline_html_figure_images(node, retained=retained)
     figure_items: list[tuple[str, str]] = []
     for text in iter_html_figure_text_candidates(
-        node, render_clean_text=render_clean_text
+        node, render_clean_text=render_clean_text, retained=retained
     ):
-        label, remainder = html_figure_label_from_text(text)
-        candidate = clean_html_figure_text_candidate(remainder if label else text)
+        label, candidate = html_figure_label_from_text(
+            text if retained else clean_html_figure_text_candidate(text)
+        )
         item = (label, candidate)
-        if (label or candidate) and item not in figure_items:
+        if (label or candidate) and (retained or item not in figure_items):
             figure_items.append(item)
 
     fallback_label = html_figure_label_from_node(node)
@@ -375,7 +396,7 @@ def render_html_figure_markdown(
     figure_items = [
         (label, caption)
         for label, caption in figure_items
-        if label or caption not in labelled_captions
+        if retained or label or caption not in labelled_captions
     ]
     if not figure_items and fallback_label:
         figure_items.append((fallback_label, ""))

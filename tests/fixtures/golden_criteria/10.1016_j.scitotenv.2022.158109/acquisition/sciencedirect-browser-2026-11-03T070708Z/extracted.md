@@ -1,5 +1,14 @@
 # Land-atmosphere coupling speeds up flash drought onset
 
+## Highlights
+
+<a id="elsevier-ab0015"></a>
+
+- The combination of CTP and HI shows a dry L-A coupling during flash drought onset.
+- The dry L-A coupling speeds up drought onset by suppressing P and increasing ET.
+- As the ET contribution increased by 26 %, drought onset speed almost doubled.
+- Significant dry L-A coupling makes South China a hotspot for the rapid onset.
+
 ## Abstract
 
 <a id="elsevier-ab0005"></a>
@@ -12,8 +21,7 @@ Flash drought is a type of drought with rapid onset and great destructiveness, w
 
 <a id="elsevier-f0050"></a>
 
-![Figure 0050](https://ars.els-cdn.com/content/image/1-s2.0-S0048969722052081-ga1_lrg.jpg)
-
+![Figure](https://ars.els-cdn.com/content/image/1-s2.0-S0048969722052081-ga1_lrg.jpg)
 
 ## 1. Introduction
 
@@ -143,13 +151,11 @@ With the above indexes, we try to understand the characteristics of the ABL and 
 
 <a id="elsevier-f0010"></a>Fig. 2. Spatial patterns of the (a) flash drought frequency (events/decade) and (b) onset speed (%/pentad) over China. The black squares represent two typical regions, including North China (33°-54°N, 105°-135°E) and South China (18°-33°N, 90°-123°E). The warm-color regions have more frequent flash drought events or faster flash drought onset speed than the cold-color regions. The results are based on ERA5 reanalysis data during the growing seasons (April–September) of 1979–2020. Desert areas and the areas with <3 flash droughts in 42 years are masked out.
 
-
 With the anomalies of △SM, precipitation and evapotranspiration, we carried out the composite analysis to investigate the hydro-meteorological characteristics during the onset of flash drought as compared with those during conventional dry conditions regardless of onset speed ([Fig. 3](#elsevier-f0015)a-c). Furthermore, the relative contribution of evapotranspiration ([Fig. 3](#elsevier-f0015)d) was calculated according to Eq. [(1)](#elsevier-fo0005), and the spatial distributions were shown. At the onset stage of flash drought, the anomalies of △SM, precipitation and evapotranspiration are obvious in almost the whole region of China, which suggests that the severe precipitation deficit and strong evapotranspiration excess are important reasons to promote the rapid onset of flash drought as compared with the conventional dry conditions. Especially over South China, more significant precipitation deficit and evapotranspiration excess correspond to more frequent and rapid onset of flash drought. From the perspective of water balance, the precipitation deficit is much higher than evapotranspiration excess during the flash drought onset ([Fig. 3](#elsevier-f0015)b-c), and the relative contribution of evapotranspiration (7.8 %) is much smaller than that of precipitation (92.2 %) over China. Therefore, the accumulation of precipitation deficit is the main reason for the water deficit during the flash drought onset ([Koster et al., 2019](#elsevier-rf202208161053178655); [Noguera et al., 2021](#elsevier-rf202208161053314845)).
 
 ![Figure 3](https://ars.els-cdn.com/content/image/1-s2.0-S0048969722052081-gr3_lrg.jpg)
 
 <a id="elsevier-f0015"></a>Fig. 3. Spatial patterns of the composite anomalies of (a) soil moisture decline (△SM = SM(t-1)-SM(t); mm/mm/day) (b) precipitation (P; mm/day) and (c) evapotranspiration (ET; mm/day) during flash drought onset stage, and (d) the spatial pattern of the relative contribution of ET (%) to the water deficit during flash drought onset stages. The anomalies of △SM, P and ET were calculated with reference to the period when the SM percentile is lower than 40 % (for comparing with conventional dry conditions regardless of onset speed). The positive values of (a), (c) and (d) mean that the decline of SM and the increase of ET are more severe during flash drought onset stage than the conventional dry conditions, while the negative values of (b) mean that the P deficit is more severe.
-
 
 Furthermore, we compared the probabilities of different CTP-HI combinations during the flash drought onset stages and the conventional dry conditions from the perspective of land-atmosphere coupling and showed their differences (probability during flash drought onset stages minus probability under conventional dry conditions) in [Fig. 4](#elsevier-f0020)a-c. For the results averaged over China, the probability for the CTP between 0 and 200 J/kg and HI between 8 and 20 K increases significantly during onset periods. The combination of CTP and HI in this regime is more likely to trigger precipitation over wet rather than over dry soils through land-atmosphere coupling ([Findell and Eltahir, 2003](#elsevier-rf202208161046214441); [Ferguson and Wood, 2011](#elsevier-rf202208161053076455)). The ABL is relatively unstable while abnormally drier than normal, coupled with the dry soil during flash drought, the inhibition of precipitation by water limitation and the increase of evapotranspiration demand can dry the atmosphere and soil simultaneously, and the positive feedback between the land surface and atmosphere is manifested as the dry land-atmospheric coupling. In addition, the composite analysis of SH, BLH, LCL, and LCL deficit ([Fig. 5](#elsevier-f0025)a-d) were also carried out to further understand the process of energy and water vapor transfer during dry land-atmospheric coupling. It is found that the flash drought onset is always companied with a stronger SH transfer between the land surface and atmosphere compared with the conventional dry conditions, which promotes the growth of LCL and BLH under the influence of warm-dry air entrainment, and suggesting the drying and heating of the atmosphere ([Wei et al., 2021b](#elsevier-rf202208161048073300)). The increase of LCL deficit means that the growth of BLH can't break through the limitation of water vapor, so the convective precipitation will be restrained ([Fig. 3](#elsevier-f0015)b). Meanwhile, the drying of near-surface atmosphere further increases evapotranspiration ([Fig. 3](#elsevier-f0015)c), which is of great significance for promoting the rapid onset of flash drought ([Figs. 2](#elsevier-f0010)a-b, [3](#elsevier-f0015)a).
 
@@ -157,11 +163,9 @@ Furthermore, we compared the probabilities of different CTP-HI combinations duri
 
 <a id="elsevier-f0020"></a>Fig. 4. Differences in the probability (%) of convective triggering potential (CTP) and low-level humidity index (HI) combinations between those under the flash drought onset stages and conventional dry conditions (probability during flash drought onset stages minus that during conventional dry conditions) over (a) China, (b) North China, and (c) South China based on the results in 1979–2020. The red area indicates that the probability of such CTP-HI combination during flash drought onset stage is higher than that under conventional dry conditions, while the blue area is the opposite.
 
-
 ![Figure 5](https://ars.els-cdn.com/content/image/1-s2.0-S0048969722052081-gr5_lrg.jpg)
 
 <a id="elsevier-f0025"></a>Fig. 5. The same as [Fig. 3](#elsevier-f0015), but for the composite anomalies of (a) sensible heat (SH; W/m<sup>2</sup>), (b) boundary layer height (BLH; m), (c) lifting condensation level (LCL, m), and (d) LCL deficit during flash drought onset stages. The positive values of (a-d) mean that the SH transfer between the land surface and atmosphere, the growth of BLH, LCL or LCL deficit is larger during flash drought onset stage than that under conventional dry conditions.
-
 
 Although South China is a humid region controlled by monsoon climate, it can present significant land-atmosphere coupling when the SM is dry enough ([Zeng and Yuan, 2018](#elsevier-rf202208161053522585)). During flash drought onset, there is more significant enhancement (compared with the conventional dry conditions) of dry land-atmospheric coupling over South China ([Fig. 4](#elsevier-f0020)c) than that over North China ([Fig. 4](#elsevier-f0020)b), and the increase of energy transfer from the land surface to the atmosphere is more intense over South China ([Fig. 5](#elsevier-f0025)a). This phenomenon is of great significance for restraining precipitation and promoting evapotranspiration ([Fig. 3](#elsevier-f0015)b-c).
 
@@ -175,11 +179,9 @@ In this section, the characteristics of hydro-meteorological conditions and land
 
 <a id="elsevier-f0030"></a>Fig. 6. Relationship between the combination of CTP-HI and the onset speed of flash drought over (a) China, (b) North China, and (c) South China based on the flash drought events in 1979–2020. The combinations of CTP-HI in the black squares are more likely to have strong dry land-atmospheric coupling combined with the dry soil condition, and the warm-color dots mean that the combinations of CTP-HI are usually associated with more rapid onset of flash drought events.
 
-
 ![Figure 7](https://ars.els-cdn.com/content/image/1-s2.0-S0048969722052081-gr7_lrg.jpg)
 
 <a id="elsevier-f0035"></a>Fig. 7. Bar charts of (a) drought onset speed (%/pentad), (b) P anomaly (mm/day), (c) ET anomaly (mm/day), and (d) the relative contribution of ET (%) during the onset stage of flash drought events averaged over China, North China, and South China from 1979 to 2020. Bars with different colors represent different onset speed categories, where lower tercile represents the flash droughts with onset speed slower than 33 % of the speed climatology, and upper tercile represents those with speed faster than 66 % of the climatology.
-
 
 Furthermore, we tried to explore the above phenomenon from the perspective of land-atmosphere coupling. The anomalies of CTP, HI, SH, BLH, LCL, and LCL deficit were calculated, and the comparisons of mean values between the upper and lower terciles were shown ([Fig. 8](#elsevier-f0040)a-f). Compared with the lower tercile of flash drought over China, the SH transfer of the upper tercile increased by about 43.7 % ((SH<sub>upper tercile</sub>-SH<sub>lower tercile</sub>)/SH<sub>lower tercile</sub>\*100 %), which aroused the growth of BLH and the increase of LCL by 61.3 % and 78.2 %, respectively. With the LCL deficit almost doubled, the suppression of convective precipitation was also more significant, and the precipitation deficit increased by about 40.7 % ([Fig. 7](#elsevier-f0035)b). Meanwhile, the dry coupling between the land surface and atmosphere is strengthened ([Fig. 8](#elsevier-f0040)a-b). Over South China where the flash drought events are more frequent with more rapid onset than over North China, there is a stronger increase from the lower tercile to the upper tercile for the land-atmospheric coupling indexes, and the precipitation deficit, evapotranspiration excess and the relative contribution of evapotranspiration ([Fig. 7](#elsevier-f0035)b-d) are also more significantly increased than that over North China. In short, the rapid onset speed of flash drought is associated with the strong dry land-atmospheric coupling and severe water deficit.
 
@@ -187,13 +189,11 @@ Furthermore, we tried to explore the above phenomenon from the perspective of la
 
 <a id="elsevier-f0040"></a>Fig. 8. The same as [Fig. 7](#elsevier-f0035), but for the regional mean values of (a) CTP (J/kg), (b) HI (K), (c) SH (W/m<sup>2</sup>), (d) BLH (m), (e) LCL (m), and (f) LCL deficit (m).
 
-
 [Fig. 9](#elsevier-f0045) illustrates the physical mechanism of land-atmosphere coupling in affecting flash drought onset speed through regulating precipitation and evapotranspiration. During flash drought onset stage, the SH transfer between the land surface and atmosphere increases obviously and promotes the growth of LCL due to the warm-dry air entrainment, which means the drying and heating of ABL. On one hand, the increase of LCL deficit inhibits the convective precipitation, which is the main cause of the water deficit during flash drought onset. On the other hand, a drier atmosphere means an increase in the demand for atmospheric evapotranspiration, which can accelerate the consumption of SM by increasing evapotranspiration significantly, and further speed up the flash drought onset. In this regard, the drier land surface makes the atmosphere drier through dry land-atmospheric coupling, so that the positive feedback can be maintained. From the perspective of land-atmosphere coupling, the role of strong evapotranspiration during flash drought onset is mainly reflected in regulating the onset speed, which is essential for distinguishing flash drought from conventional drought.
 
 ![Figure 9](https://ars.els-cdn.com/content/image/1-s2.0-S0048969722052081-gr9_lrg.jpg)
 
 <a id="elsevier-f0045"></a>Fig. 9. Illustration of the land-atmosphere coupling that regulates the onset speed of flash drought.
-
 
 ## 4. Conclusions and discussion
 

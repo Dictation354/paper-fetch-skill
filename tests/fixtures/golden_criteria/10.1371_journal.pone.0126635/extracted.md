@@ -8,14 +8,34 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9050
+token_estimate: 9058
 ---
 
 # A Generalized Simplest Equation Method and Its Application to the Boussinesq-Burgers Equation
 
+## Competing interests
+
+The authors have declared that no competing interests exist.
+
+## Author contributions
+
+Conceived and designed the experiments: BS. Performed the experiments: BS XW. Analyzed the data: BS XW. Contributed reagents/materials/analysis tools: XW. Wrote the paper: BS. Designed the software used in analysis: BS.
+
+## Correspondence
+
+\* E-mail: inmathematica@126.com
+
 ## Abstract
 
 In this paper, a generalized simplest equation method is proposed to seek exact solutions of nonlinear evolution equations (NLEEs). In the method, we chose a solution expression with a variable coefficient and a variable coefficient ordinary differential auxiliary equation. This method can yield a B<em>ä</em>cklund transformation between NLEEs and a related constraint equation. By dealing with the constraint equation, we can derive infinite number of exact solutions for NLEEs. These solutions include the traveling wave solutions, non-traveling wave solutions, multi-soliton solutions, rational solutions, and other types of solutions. As applications, we obtained wide classes of exact solutions for the Boussinesq-Burgers equation by using the generalized simplest equation method.
+
+## Funding
+
+This work is supported by Natural Science Foundation of Inner Mongolia Autonomous Region of China (2014MS0114, 2014BS0105) and High Education Science Research Program of Inner Mongolia of China (NJZY12056). The funders had no role in study design, data collection and analysis, decision to publish, or preparation of the manuscript.
+
+## Data availability
+
+All relevant data are within the paper.
 
 ## 1 Introduction
 
@@ -473,22 +493,6 @@ As application of our method, a great number of new exact solutions of the Bouss
 We have also tested other several commonly used auxiliary equations, such as Riccati equation \[10, 11\], the auxiliary equation of F-expansion method \[12\], to get exact solutions of the Boussinesq-Burgers equation in the frame of our method. Unfortunately, we can not get the results presented in the paper. What’s more, the relationship between the Boussinesq-Burgers equation and the linear heat equation can not be found. Hence the auxiliary Eq (3) has its own advantages which are not admitted by other auxiliary equations.
 
 In addition, the true idea of our method makes one further consider finding more general exact solutions of other NLEEs by developing the existing methods, such as Tanh-method, the simplest equation method, etc, or designing new method, in which a connection between the constraint equation and other easily solved equation may be set up. It is an excellent topic for further research.
-
-## Competing interests
-
-The authors have declared that no competing interests exist.
-
-## Author contributions
-
-Conceived and designed the experiments: BS. Performed the experiments: BS XW. Analyzed the data: BS XW. Contributed reagents/materials/analysis tools: XW. Wrote the paper: BS. Designed the software used in analysis: BS.
-
-## Funding
-
-This work is supported by Natural Science Foundation of Inner Mongolia Autonomous Region of China (2014MS0114, 2014BS0105) and High Education Science Research Program of Inner Mongolia of China (NJZY12056). The funders had no role in study design, data collection and analysis, decision to publish, or preparation of the manuscript.
-
-## Data availability
-
-All relevant data are within the paper.
 
 ## Acknowledgments
 

@@ -7,9 +7,15 @@ from collections.abc import Callable, Mapping
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any, cast
 
+from ...extraction.html.assets import (
+    filter_assets_for_profile,
+    html_asset_is_supplementary,
+    merge_extracted_and_downloaded_assets,
+)
 from ...extraction.html.signals import HtmlExtractionFailure
 from ...metadata.types import ProviderMetadata
 from ...models import (
+    Section,
     article_from_markdown,
     coerce_asset_failure_diagnostics,
     metadata_only_article,
@@ -210,8 +216,8 @@ def browser_workflow_article_from_payload(
                     )
                     content = raw_payload.content
 
-    # Elsevier supplies abstracts separately from the same structured extraction.
-    # Keep their nested headings inside abstract sections, outside body parsing.
+    # Older Elsevier HTML payloads stored the body separately to keep nested
+    # abstract headings out of Markdown body parsing.
     if client.name == "elsevier" and content is not None and "html" in content_type:
         structured_extraction = content.diagnostics.get("extraction")
         if isinstance(structured_extraction, Mapping) and structured_extraction.get(
@@ -219,7 +225,45 @@ def browser_workflow_article_from_payload(
         ):
             markdown_text = str(structured_extraction["body_markdown"])
 
-    if not markdown_text:
+    structured = content.diagnostics.get("extraction") if content else None
+    body_sections = (
+        content.body_sections if content and "html" in content_type else None
+    )
+    if (
+        body_sections is None
+        and "html" in content_type
+        and isinstance(structured, Mapping)
+    ):
+        supplied = structured.get("body_sections")
+        if supplied is not None:
+            body_sections = [
+                s if isinstance(s, Section) else Section(**s) for s in supplied
+            ]
+
+    asset_profile = context.asset_profile
+    if asset_profile is None and downloaded_assets:
+        asset_profile = (
+            "all"
+            if any(map(html_asset_is_supplementary, downloaded_assets))
+            else "body"
+        )
+    if body_sections is not None and asset_profile in {"body", "all"}:
+        extracted_assets = content.extracted_assets or (
+            structured.get("extracted_assets", [])
+            if isinstance(structured, Mapping)
+            else []
+        )
+        if extracted_assets:
+            assets = list(
+                merge_extracted_and_downloaded_assets(
+                    filter_assets_for_profile(
+                        extracted_assets, asset_profile=asset_profile
+                    ),
+                    downloaded_assets,
+                )
+            )
+
+    if not markdown_text and body_sections is None:
         warnings.append(f"{client.name} retrieval did not produce usable markdown.")
         return metadata_only_article(
             source=source_kind,
@@ -235,7 +279,7 @@ def browser_workflow_article_from_payload(
         warnings.append(
             f"{client.name} related assets were only partially downloaded ({len(asset_failures)} failed)."
         )
-    if route != PDF_FALLBACK and assets and markdown_text:
+    if route != PDF_FALLBACK and assets and markdown_text and body_sections is None:
         markdown_text = rewrite_inline_figure_links(
             markdown_text,
             figure_assets=assets,
@@ -294,7 +338,8 @@ def browser_workflow_article_from_payload(
             extracted_abstract,
         )
         article_metadata["abstract"] = extracted_abstract
-        markdown_text = _prepend_leading_body_markdown(markdown_text, lead_body)
+        if body_sections is None:
+            markdown_text = _prepend_leading_body_markdown(markdown_text, lead_body)
     if extracted_keywords:
         existing_keywords = article_metadata.get("keywords")
         keywords = [
@@ -326,6 +371,7 @@ def browser_workflow_article_from_payload(
         metadata=article_metadata,
         doi=doi or None,
         markdown_text=markdown_text,
+        body_sections=body_sections,
         abstract_sections=abstract_sections,
         section_hints=section_hints,
         semantic_losses=extraction_payload.get("semantic_losses")

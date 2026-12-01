@@ -189,104 +189,110 @@ This work was supported by grants from the National Research Foundation (NRF) of
 
 The GIMMS LAI3g dataset are available on request from Zaichun Zhu (zhu.zaichun@pku.edu.cn). The ERA5 is available in Copernicus Climate Change Service Climate Data Store ([https://cds.climate.copernicus.eu/](https://cds.climate.copernicus.eu/)). The UMd global land cover classification was officially distributed by Global Land Cover Facility from University of Maryland, but shut down from the early of 2019. The UMd land-cover classification is currently available in IRI/LDEO Climate Data Library ([https://iridl.ldeo.columbia.edu](https://iridl.ldeo.columbia.edu)).
 
+## Supporting Information
+
+| Filename                                                                                                                                                                         | Description |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| [gcb15322-sup-0001-FigS1-S2.docx](https://onlinelibrary.wiley.com/action/downloadSupplement?doi=10.1111%2Fgcb.15322&file=gcb15322-sup-0001-FigS1-S2.docx)Word document, 698.7 KB | Fig S1-S2   |
+
 ## References (50 total, showing 50)
 
-1. Atkinson, P. M., Jeganathan, C., Dash, J., & Atzberger, C. (2012). Inter-comparison of four models for smoothing satellite sensor time-series data to estimate vegetation phenology. *Remote Sensing of Environment*, 123, 400–417. https://doi.org/10.1016/j.rse.2012.04.001
+1. Atkinson, P. M., Jeganathan, C., Dash, J., & Atzberger, C. (2012). Inter-comparison of four models for smoothing satellite sensor time-series data to estimate vegetation phenology. *Remote Sensing of Environment*, 123, 400–417. [https://doi.org/10.1016/j.rse.2012.04.001](https://doi.org/10.1016/j.rse.2012.04.001)
 
 2. Badeck, F. W., Bondeau, A., Bottcher, K., Doktor, D., Lucht, W., Schaber, J., & Sitch, S. (2004). Responses of spring phenology to climate change. *New Phytologist*, 162(2), 295–309. https://doi.org/10.1111/j.1469-8137.2004.01059.x
 
-3. Baldocchi, D. D. (2020). How eddy covariance flux measurements have contributed to our understanding of Global Change Biology. *Global Change Biology*. https://doi.org/10.1111/gcb.14807
+3. Baldocchi, D. D. (2020). How eddy covariance flux measurements have contributed to our understanding of Global Change Biology. *Global Change Biology*. [https://doi.org/10.1111/gcb.14807](https://doi.org/10.1111/gcb.14807)
 
-4. Bonan, G. B., & Shugart, H. H. (1989). Environmental factors and ecological processes in boreal forests. *Annual Review of Ecology and Systematics*, 20(1), 1–28. https://doi.org/10.1146/annurev.es.20.110189.000245
+4. Bonan, G. B., & Shugart, H. H. (1989). Environmental factors and ecological processes in boreal forests. *Annual Review of Ecology and Systematics*, 20(1), 1–28. [https://doi.org/10.1146/annurev.es.20.110189.000245](https://doi.org/10.1146/annurev.es.20.110189.000245)
 
-5. Buitenwerf, R., Rose, L., & Higgins, S. I. (2015). Three decades of multi-dimensional change in global leaf phenology. *Nature Climate Change*, 5(4), 364–368. https://doi.org/10.1038/nclimate2533
+5. Buitenwerf, R., Rose, L., & Higgins, S. I. (2015). Three decades of multi-dimensional change in global leaf phenology. *Nature Climate Change*, 5(4), 364–368. [https://doi.org/10.1038/nclimate2533](https://doi.org/10.1038/nclimate2533)
 
-6. Caffarra, A., & Donnelly, A. (2011). The ecological significance of phenology in four different tree species: Effects of light and temperature on bud burst. *International Journal of Biometeorology*, 55(5), 711–721. https://doi.org/10.1007/s00484-010-0386-1
+6. Caffarra, A., & Donnelly, A. (2011). The ecological significance of phenology in four different tree species: Effects of light and temperature on bud burst. *International Journal of Biometeorology*, 55(5), 711–721. [https://doi.org/10.1007/s00484-010-0386-1](https://doi.org/10.1007/s00484-010-0386-1)
 
-7. Cannell, M. G. R., & Smith, R. I. (1983). Thermal time, chill days and prediction of budburst in *Picea sitchensis*. *The Journal of Applied Ecology*, 20(3), 951. https://doi.org/10.2307/2403139
+7. Cannell, M. G. R., & Smith, R. I. (1983). Thermal time, chill days and prediction of budburst in *Picea sitchensis*. *The Journal of Applied Ecology*, 20(3), 951. [https://doi.org/10.2307/2403139](https://doi.org/10.2307/2403139)
 
-8. Chen, J., Jönsson, P., Tamura, M., Gu, Z., Matsushita, B., & Eklundh, L. (2004). A simple method for reconstructing a high-quality NDVI time-series data set based on the Savitzky–Golay filter. *Remote Sensing of Environment*, 91(3–4), 332–344. https://doi.org/10.1016/j.rse.2004.03.014
+8. Chen, J., Jönsson, P., Tamura, M., Gu, Z., Matsushita, B., & Eklundh, L. (2004). A simple method for reconstructing a high-quality NDVI time-series data set based on the Savitzky–Golay filter. *Remote Sensing of Environment*, 91(3–4), 332–344. [https://doi.org/10.1016/j.rse.2004.03.014](https://doi.org/10.1016/j.rse.2004.03.014)
 
-9. Clark, J. S., Salk, C., Melillo, J., & Mohan, J. (2014). Tree phenology responses to winter chilling, spring warming, at north and south range limits. *Functional Ecology*, 28(6), 1344–1355. https://doi.org/10.1111/1365-2435.12309
+9. Clark, J. S., Salk, C., Melillo, J., & Mohan, J. (2014). Tree phenology responses to winter chilling, spring warming, at north and south range limits. *Functional Ecology*, 28(6), 1344–1355. [https://doi.org/10.1111/1365-2435.12309](https://doi.org/10.1111/1365-2435.12309)
 
-10. Delpierre, N., Vitasse, Y., Chuine, I., Guillemot, J., Bazot, S., Rutishauser, T., & Rathgeber, C. B. K. (2016). Temperate and boreal forest tree phenology: From organ-scale processes to terrestrial ecosystem models. *Annals of Forest Science*, 73(1), 5–25. https://doi.org/10.1007/s13595-015-0477-6
+10. Delpierre, N., Vitasse, Y., Chuine, I., Guillemot, J., Bazot, S., Rutishauser, T., & Rathgeber, C. B. K. (2016). Temperate and boreal forest tree phenology: From organ-scale processes to terrestrial ecosystem models. *Annals of Forest Science*, 73(1), 5–25. [https://doi.org/10.1007/s13595-015-0477-6](https://doi.org/10.1007/s13595-015-0477-6)
 
-11. Fu, Y. H., Liu, Y., De Boeck, H. J., Menzel, A., Nijs, I., Peaucelle, M., & Janssens, I. A. (2016). Three times greater weight of daytime than of night-time temperature on leaf unfolding phenology in temperate trees. *New Phytologist*, 212(3), 590–597. https://doi.org/10.1111/nph.14073
+11. Fu, Y. H., Liu, Y., De Boeck, H. J., Menzel, A., Nijs, I., Peaucelle, M., & Janssens, I. A. (2016). Three times greater weight of daytime than of night-time temperature on leaf unfolding phenology in temperate trees. *New Phytologist*, 212(3), 590–597. [https://doi.org/10.1111/nph.14073](https://doi.org/10.1111/nph.14073)
 
-12. Fu, Y. H., Zhao, H., Piao, S., Peaucelle, M., Peng, S., Zhou, G., & Janssens, I. A. (2015). Declining global warming effects on the phenology of spring leaf unfolding. *Nature*, 526(7571), 104–107. https://doi.org/10.1038/nature15402
+12. Fu, Y. H., Zhao, H., Piao, S., Peaucelle, M., Peng, S., Zhou, G., & Janssens, I. A. (2015). Declining global warming effects on the phenology of spring leaf unfolding. *Nature*, 526(7571), 104–107. [https://doi.org/10.1038/nature15402](https://doi.org/10.1038/nature15402)
 
-13. Gonsamo, A., Chen, J. M., & Ooi, Y. W. (2018). Peak season plant activity shift towards spring is reflected by increasing carbon uptake by extratropical ecosystems. *Global Change Biology*, 24(5), 2117–2128. https://doi.org/10.1111/gcb.14001
+13. Gonsamo, A., Chen, J. M., & Ooi, Y. W. (2018). Peak season plant activity shift towards spring is reflected by increasing carbon uptake by extratropical ecosystems. *Global Change Biology*, 24(5), 2117–2128. [https://doi.org/10.1111/gcb.14001](https://doi.org/10.1111/gcb.14001)
 
-14. Hänninen, H., & Kramer, K. (2007). A framework for modelling the annual cycle of trees in boreal and temperate regions. *Silva Fennica*, 41(1). https://doi.org/10.14214/sf.313
+14. Hänninen, H., & Kramer, K. (2007). A framework for modelling the annual cycle of trees in boreal and temperate regions. *Silva Fennica*, 41(1). [https://doi.org/10.14214/sf.313](https://doi.org/10.14214/sf.313)
 
-15. Hansen, M. C., Sohlberg, R., Defries, R. S., & Townshend, J. R. G. (2000). Global land cover classification at 1 km spatial resolution using a classification tree approach. *International Journal of Remote Sensing*, 21(6–7), 1331–1364. https://doi.org/10.1080/014311600210209
+15. Hansen, M. C., Sohlberg, R., Defries, R. S., & Townshend, J. R. G. (2000). Global land cover classification at 1 km spatial resolution using a classification tree approach. *International Journal of Remote Sensing*, 21(6–7), 1331–1364. [https://doi.org/10.1080/014311600210209](https://doi.org/10.1080/014311600210209)
 
 16. Hersbach, H., Bell, B., Berrisford, P., Hirahara, S., Horányi, A., Muñoz-Sabater, J., … Simmons, A. (2020). The ERA5 global reanalysis. *Quarterly Journal of the Royal Meteorological Society*, 146(730), 1999–2049. https://doi.org/10.1002/qj.3803
 
-17. Jeong, S. J., Bloom, A. A., Schimel, D., Sweeney, C., Parazoo, N. C., Medvigy, D., & Miller, C. E. (2018). Accelerating rates of Arctic carbon cycling revealed by long-term atmospheric CO<sub>2</sub> measurements. *Science Advances*, 4(7), eaao1167. https://doi.org/10.1126/sciadv.aao1167
+17. Jeong, S. J., Bloom, A. A., Schimel, D., Sweeney, C., Parazoo, N. C., Medvigy, D., & Miller, C. E. (2018). Accelerating rates of Arctic carbon cycling revealed by long-term atmospheric CO<sub>2</sub> measurements. *Science Advances*, 4(7), eaao1167. [https://doi.org/10.1126/sciadv.aao1167](https://doi.org/10.1126/sciadv.aao1167)
 
-18. Jeong, S. J., Ho, C. H., Gim, H. J., & Brown, M. E. (2011). Phenology shifts at start vs. end of growing season in temperate vegetation over the Northern Hemisphere for the period 1982–2008. *Global Change Biology*, 17(7), 2385–2399. https://doi.org/10.1111/j.1365-2486.2011.02397.x
+18. Jeong, S. J., Ho, C. H., Gim, H. J., & Brown, M. E. (2011). Phenology shifts at start vs. end of growing season in temperate vegetation over the Northern Hemisphere for the period 1982–2008. *Global Change Biology*, 17(7), 2385–2399. [https://doi.org/10.1111/j.1365-2486.2011.02397.x](https://doi.org/10.1111/j.1365-2486.2011.02397.x)
 
-19. Julien, Y., & Sobrino, J. A. (2009). Global land surface phenology trends from GIMMS database. *International Journal of Remote Sensing*, 30(13), 3495–3513. https://doi.org/10.1080/01431160802562255
+19. Julien, Y., & Sobrino, J. A. (2009). Global land surface phenology trends from GIMMS database. *International Journal of Remote Sensing*, 30(13), 3495–3513. [https://doi.org/10.1080/01431160802562255](https://doi.org/10.1080/01431160802562255)
 
-20. Kern, A., Marjanović, H., & Barcza, Z. (2020). Spring vegetation green-up dynamics in Central Europe based on 20-year long MODIS NDVI data. *Agricultural and Forest Meteorology*, 287, 107969. https://doi.org/10.1016/j.agrformet.2020.107969
+20. Kern, A., Marjanović, H., & Barcza, Z. (2020). Spring vegetation green-up dynamics in Central Europe based on 20-year long MODIS NDVI data. *Agricultural and Forest Meteorology*, 287, 107969. [https://doi.org/10.1016/j.agrformet.2020.107969](https://doi.org/10.1016/j.agrformet.2020.107969)
 
 21. Klosterman, S., Hufkens, K., & Richardson, A. D. (2018). Later springs green-up faster: The relation between onset and completion of green-up in deciduous forests of North America. *International Journal of Biometeorology*, 62(9), 1645–1655. https://doi.org/10.1007/s00484-018-1564-9
 
-22. Menzel, A., Sparks, T. H., Estrella, N., Koch, E., Aasa, A., Ahas, R., & Zust, A. (2006). European phenological response to climate change matches the warming pattern. *Global Change Biology*, 12(10), 1969–1976. https://doi.org/10.1111/j.1365-2486.2006.01193.x
+22. Menzel, A., Sparks, T. H., Estrella, N., Koch, E., Aasa, A., Ahas, R., & Zust, A. (2006). European phenological response to climate change matches the warming pattern. *Global Change Biology*, 12(10), 1969–1976. [https://doi.org/10.1111/j.1365-2486.2006.01193.x](https://doi.org/10.1111/j.1365-2486.2006.01193.x)
 
-23. Mulder, C. P. H., & Spellman, K. V. (2019). Do longer growing seasons give introduced plants an advantage over native plants in interior Alaska? *Botany-Botanique*, 97(6), 347–362. https://doi.org/10.1139/cjb-2018-0209
+23. Mulder, C. P. H., & Spellman, K. V. (2019). Do longer growing seasons give introduced plants an advantage over native plants in interior Alaska? *Botany-Botanique*, 97(6), 347–362. [https://doi.org/10.1139/cjb-2018-0209](https://doi.org/10.1139/cjb-2018-0209)
 
-24. Park, H., Jeong, S. J., Ho, C. H., Kim, J., Brown, M. E., & Schaepman, M. E. (2015). Nonlinear response of vegetation green-up to local temperature variations in temperate and boreal forests in the Northern Hemisphere. *Remote Sensing of Environment*, 165, 100–108. https://doi.org/10.1016/j.rse.2015.04.030
+24. Park, H., Jeong, S. J., Ho, C. H., Kim, J., Brown, M. E., & Schaepman, M. E. (2015). Nonlinear response of vegetation green-up to local temperature variations in temperate and boreal forests in the Northern Hemisphere. *Remote Sensing of Environment*, 165, 100–108. [https://doi.org/10.1016/j.rse.2015.04.030](https://doi.org/10.1016/j.rse.2015.04.030)
 
-25. Park, H., Jeong, S. J., Ho, C. H., Park, C. E., & Kim, J. (2018). Slowdown of spring green-up advancements in boreal forests. *Remote Sensing of Environment*, 217, 191–202. https://doi.org/10.1016/j.rse.2018.08.012
+25. Park, H., Jeong, S. J., Ho, C. H., Park, C. E., & Kim, J. (2018). Slowdown of spring green-up advancements in boreal forests. *Remote Sensing of Environment*, 217, 191–202. [https://doi.org/10.1016/j.rse.2018.08.012](https://doi.org/10.1016/j.rse.2018.08.012)
 
-26. Park, T., Chen, C., Macias-Fauria, M., Tømmervik, H., Choi, S., Winkler, A., & Myneni, R. B. (2019). Changes in timing of seasonal peak photosynthetic activity in northern ecosystems. *Global Change Biology*, 25(7), 2382–2395. https://doi.org/10.1111/gcb.14638
+26. Park, T., Chen, C., Macias-Fauria, M., Tømmervik, H., Choi, S., Winkler, A., & Myneni, R. B. (2019). Changes in timing of seasonal peak photosynthetic activity in northern ecosystems. *Global Change Biology*, 25(7), 2382–2395. [https://doi.org/10.1111/gcb.14638](https://doi.org/10.1111/gcb.14638)
 
-27. Peng, S., Piao, S., Ciais, P., Myneni, R. B., Chen, A., Chevallier, F., & Zeng, H. (2013). Asymmetric effects of daytime and night-time warming on Northern Hemisphere vegetation. *Nature*, 501(7465), 88–92. https://doi.org/10.1038/nature12434
+27. Peng, S., Piao, S., Ciais, P., Myneni, R. B., Chen, A., Chevallier, F., & Zeng, H. (2013). Asymmetric effects of daytime and night-time warming on Northern Hemisphere vegetation. *Nature*, 501(7465), 88–92. [https://doi.org/10.1038/nature12434](https://doi.org/10.1038/nature12434)
 
-28. Peñuelas, J., & Filella, I. (2001). Phenology: Responses to a warming world. *Science*, 294(5543), 793–795. https://doi.org/10.1126/science.1066860
+28. Peñuelas, J., & Filella, I. (2001). Phenology: Responses to a warming world. *Science*, 294(5543), 793–795. [https://doi.org/10.1126/science.1066860](https://doi.org/10.1126/science.1066860)
 
-29. Penuelas, J., Rutishauser, T., & Filella, I. (2009). Phenology feedbacks on climate change. *Science*, 324(5929), 887–888. https://doi.org/10.1126/science.1173004
+29. Penuelas, J., Rutishauser, T., & Filella, I. (2009). Phenology feedbacks on climate change. *Science*, 324(5929), 887–888. [https://doi.org/10.1126/science.1173004](https://doi.org/10.1126/science.1173004)
 
-30. Pettorelli, N., Vik, J. O., Mysterud, A., Gaillard, J. M., Tucker, C. J., & Stenseth, N. C. (2005). Using the satellite-derived NDVI to assess ecological responses to environmental change. *Trends in Ecology & Evolution*, 20(9), 503–510. https://doi.org/10.1016/j.tree.2005.05.011
+30. Pettorelli, N., Vik, J. O., Mysterud, A., Gaillard, J. M., Tucker, C. J., & Stenseth, N. C. (2005). Using the satellite-derived NDVI to assess ecological responses to environmental change. *Trends in Ecology & Evolution*, 20(9), 503–510. [https://doi.org/10.1016/j.tree.2005.05.011](https://doi.org/10.1016/j.tree.2005.05.011)
 
-31. Piao, S., Wang, X., Park, T., Chen, C., Lian, X. U., He, Y., & Myneni, R. B. (2020). Characteristics, drivers and feedbacks of global greening. *Nature Reviews Earth & Environment*, 1(1), 14–27. https://doi.org/10.1038/s43017-019-0001-x
+31. Piao, S., Wang, X., Park, T., Chen, C., Lian, X. U., He, Y., & Myneni, R. B. (2020). Characteristics, drivers and feedbacks of global greening. *Nature Reviews Earth & Environment*, 1(1), 14–27. [https://doi.org/10.1038/s43017-019-0001-x](https://doi.org/10.1038/s43017-019-0001-x)
 
-32. Pritchard, S. G., Rogers, H. H., Prior, S. A., & Peterson, C. M. (1999). Elevated CO<sub>2</sub> and plant structure: A review. *Global Change Biology*, 5(7), 807–837. https://doi.org/10.1046/j.1365-2486.1999.00268.x
+32. Pritchard, S. G., Rogers, H. H., Prior, S. A., & Peterson, C. M. (1999). Elevated CO<sub>2</sub> and plant structure: A review. *Global Change Biology*, 5(7), 807–837. [https://doi.org/10.1046/j.1365-2486.1999.00268.x](https://doi.org/10.1046/j.1365-2486.1999.00268.x)
 
-33. Reed, B. C., Brown, J. F., VanderZee, D., Loveland, T. R., Merchant, J. W., & Ohlen, D. O. (1994). Measuring phenological variability from satellite imagery. *Journal of Vegetation Science*, 5(5), 703–714. https://doi.org/10.2307/3235884
+33. Reed, B. C., Brown, J. F., VanderZee, D., Loveland, T. R., Merchant, J. W., & Ohlen, D. O. (1994). Measuring phenological variability from satellite imagery. *Journal of Vegetation Science*, 5(5), 703–714. [https://doi.org/10.2307/3235884](https://doi.org/10.2307/3235884)
 
-34. Richardson, A. D., Andy Black, T., Ciais, P., Delbart, N., Friedl, M. A., Gobron, N., & Varlagin, A. (2010). Influence of spring and autumn phenological transitions on forest ecosystem productivity. *Philosophical Transactions of the Royal Society B: Biological Sciences*, 365(1555), 3227–3246. https://doi.org/10.1098/rstb.2010.0102
+34. Richardson, A. D., Andy Black, T., Ciais, P., Delbart, N., Friedl, M. A., Gobron, N., & Varlagin, A. (2010). Influence of spring and autumn phenological transitions on forest ecosystem productivity. *Philosophical Transactions of the Royal Society B: Biological Sciences*, 365(1555), 3227–3246. [https://doi.org/10.1098/rstb.2010.0102](https://doi.org/10.1098/rstb.2010.0102)
 
-35. Richardson, A. D., Keenan, T. F., Migliavacca, M., Ryu, Y., Sonnentag, O., & Toomey, M. (2013). Climate change, phenology, and phenological control of vegetation feedbacks to the climate system. *Agricultural and Forest Meteorology*, 169, 156–173. https://doi.org/10.1016/j.agrformet.2012.09.012
+35. Richardson, A. D., Keenan, T. F., Migliavacca, M., Ryu, Y., Sonnentag, O., & Toomey, M. (2013). Climate change, phenology, and phenological control of vegetation feedbacks to the climate system. *Agricultural and Forest Meteorology*, 169, 156–173. [https://doi.org/10.1016/j.agrformet.2012.09.012](https://doi.org/10.1016/j.agrformet.2012.09.012)
 
-36. Richardson, A. D., & O'Keefe, J. (2009). Phenological differences between understory and overstory a case study using the long-term Harvard Forest records. In Phenology of ecosystem processes: Applications in global change research (pp. 87–117). New York, NYSpringer. https://doi.org/10.1007/978-1-4419-0026-5\_4
+36. Richardson, A. D., & O'Keefe, J. (2009). Phenological differences between understory and overstory a case study using the long-term Harvard Forest records. In Phenology of ecosystem processes: Applications in global change research (pp. 87–117). New York, NYSpringer. [https://doi.org/10.1007/978-1-4419-0026-5\_4](https://doi.org/10.1007/978-1-4419-0026-5_4)
 
-37. Ryu, Y., Lee, G., Jeon, S., Song, Y., & Kimm, H. (2014). Monitoring multi-layer canopy spring phenology of temperate deciduous and evergreen forests using low-cost spectral sensors. *Remote Sensing of Environment*, 149, 227–238. https://doi.org/10.1016/j.rse.2014.04.015
+37. Ryu, Y., Lee, G., Jeon, S., Song, Y., & Kimm, H. (2014). Monitoring multi-layer canopy spring phenology of temperate deciduous and evergreen forests using low-cost spectral sensors. *Remote Sensing of Environment*, 149, 227–238. [https://doi.org/10.1016/j.rse.2014.04.015](https://doi.org/10.1016/j.rse.2014.04.015)
 
-38. Schwartz, M. D. (2013). Phenology: An integrative environmental science. https://doi.org/10.1007/978-94-007-6925-0
+38. Schwartz, M. D. (2013). Phenology: An integrative environmental science. [https://doi.org/10.1007/978-94-007-6925-0](https://doi.org/10.1007/978-94-007-6925-0)
 
-39. Seyednasrollah, B., Swenson, J. J., Domec, J. C., & Clark, J. S. (2018). Leaf phenology paradox: Why warming matters most where it is already warm. *Remote Sensing of Environment*, 209, 446–455. https://doi.org/10.1016/j.rse.2018.02.059
+39. Seyednasrollah, B., Swenson, J. J., Domec, J. C., & Clark, J. S. (2018). Leaf phenology paradox: Why warming matters most where it is already warm. *Remote Sensing of Environment*, 209, 446–455. [https://doi.org/10.1016/j.rse.2018.02.059](https://doi.org/10.1016/j.rse.2018.02.059)
 
-40. Stocker, T. F., Qin, D., Plattner, G. K., Tignor, M. M. B., Allen, S. K., Boschung, J., & Midgley, P. M. (2013). Climate change 2013: The physical science basis. Contribution of working group I to the fifth assessment report of the Intergovernmental Panel on Climate Change. Cambridge, UK: Cambridge University Press. https://doi.org/10.1017/CBO9781107415324
+40. Stocker, T. F., Qin, D., Plattner, G. K., Tignor, M. M. B., Allen, S. K., Boschung, J., & Midgley, P. M. (2013). Climate change 2013: The physical science basis. Contribution of working group I to the fifth assessment report of the Intergovernmental Panel on Climate Change. Cambridge, UK: Cambridge University Press. [https://doi.org/10.1017/CBO9781107415324](https://doi.org/10.1017/CBO9781107415324)
 
-41. Wang, L., Tian, F., Wang, Y., Wu, Z., Schurgers, G., & Fensholt, R. (2018). Acceleration of global vegetation greenup from combined effects of climate change and human land management. *Global Change Biology*, 24(11), 5484–5499. https://doi.org/10.1111/gcb.14369
+41. Wang, L., Tian, F., Wang, Y., Wu, Z., Schurgers, G., & Fensholt, R. (2018). Acceleration of global vegetation greenup from combined effects of climate change and human land management. *Global Change Biology*, 24(11), 5484–5499. [https://doi.org/10.1111/gcb.14369](https://doi.org/10.1111/gcb.14369)
 
-42. Wang, X., & Wu, C. (2019). Estimating the peak of growing season (POS) of China's terrestrial ecosystems. *Agricultural and Forest Meteorology*, 278, 107639. https://doi.org/10.1016/j.agrformet.2019.107639
+42. Wang, X., & Wu, C. (2019). Estimating the peak of growing season (POS) of China's terrestrial ecosystems. *Agricultural and Forest Meteorology*, 278, 107639. [https://doi.org/10.1016/j.agrformet.2019.107639](https://doi.org/10.1016/j.agrformet.2019.107639)
 
-43. Way, D. A., & Oren, R. (2010). Differential responses to changes in growth temperature between trees from different functional groups and biomes: A review and synthesis of data. *Tree Physiology*, 30(6), 669–688. https://doi.org/10.1093/treephys/tpq015
+43. Way, D. A., & Oren, R. (2010). Differential responses to changes in growth temperature between trees from different functional groups and biomes: A review and synthesis of data. *Tree Physiology*, 30(6), 669–688. [https://doi.org/10.1093/treephys/tpq015](https://doi.org/10.1093/treephys/tpq015)
 
-44. White, M. A., de Beurs, K. M., Didan, K., Inouye, D. W., Richardson, A. D., Jensen, O. P., & Lauenroth, W. K. (2009). Intercomparison, interpretation, and assessment of spring phenology in North America estimated from remote sensing for 1982–2006. *Global Change Biology*, 15(10), 2335–2359. https://doi.org/10.1111/j.1365-2486.2009.01910.x
+44. White, M. A., de Beurs, K. M., Didan, K., Inouye, D. W., Richardson, A. D., Jensen, O. P., & Lauenroth, W. K. (2009). Intercomparison, interpretation, and assessment of spring phenology in North America estimated from remote sensing for 1982–2006. *Global Change Biology*, 15(10), 2335–2359. [https://doi.org/10.1111/j.1365-2486.2009.01910.x](https://doi.org/10.1111/j.1365-2486.2009.01910.x)
 
-45. Xu, C., Liu, H., Williams, A. P., Yin, Y., & Wu, X. (2016). Trends toward an earlier peak of the growing season in Northern Hemisphere mid-latitudes. *Global Change Biology*, 22(8), 2852–2860. https://doi.org/10.1111/gcb.13224
+45. Xu, C., Liu, H., Williams, A. P., Yin, Y., & Wu, X. (2016). Trends toward an earlier peak of the growing season in Northern Hemisphere mid-latitudes. *Global Change Biology*, 22(8), 2852–2860. [https://doi.org/10.1111/gcb.13224](https://doi.org/10.1111/gcb.13224)
 
-46. Yu, H., Luedeling, E., & Xu, J. (2010). Winter and spring warming result in delayed spring phenology on the Tibetan Plateau. *Proceedings of the National Academy of Sciences of the United States of America*, 107(51), 22151–22156. https://doi.org/10.1073/pnas.1012490107
+46. Yu, H., Luedeling, E., & Xu, J. (2010). Winter and spring warming result in delayed spring phenology on the Tibetan Plateau. *Proceedings of the National Academy of Sciences of the United States of America*, 107(51), 22151–22156. [https://doi.org/10.1073/pnas.1012490107](https://doi.org/10.1073/pnas.1012490107)
 
-47. Yun, J., Jeong, S. J., Ho, C. H., Park, C. E., Park, H., & Kim, J. (2018). Influence of winter precipitation on spring phenology in boreal forests. *Global Change Biology*, 24(11), 5176–5187. https://doi.org/10.1111/gcb.14414
+47. Yun, J., Jeong, S. J., Ho, C. H., Park, C. E., Park, H., & Kim, J. (2018). Influence of winter precipitation on spring phenology in boreal forests. *Global Change Biology*, 24(11), 5176–5187. [https://doi.org/10.1111/gcb.14414](https://doi.org/10.1111/gcb.14414)
 
-48. Zhang, X., Friedl, M. A., Schaaf, C. B., Strahler, A. H., Hodges, J. C. F., Gao, F., & Huete, A. (2003). Monitoring vegetation phenology using MODIS. *Remote Sensing of Environment*, 84(3), 471–475. https://doi.org/10.1016/S0034-4257(02)00135-9
+48. Zhang, X., Friedl, M. A., Schaaf, C. B., Strahler, A. H., Hodges, J. C. F., Gao, F., & Huete, A. (2003). Monitoring vegetation phenology using MODIS. *Remote Sensing of Environment*, 84(3), 471–475. [https://doi.org/10.1016/S0034-4257(02)00135-9](https://doi.org/10.1016/S0034-4257%2802%2900135-9)
 
-49. Zhu, Z., Bi, J., Pan, Y., Ganguly, S., Anav, A., Xu, L., & Myneni, R. B. (2013). Global data sets of vegetation leaf area index (LAI)3g and fraction of photosynthetically active radiation (FPAR)3g derived from global inventory modeling and mapping studies (GIMMS) normalized difference vegetation index (NDVI3G) for the period 1981 to 2. *Remote Sensing*, 5(2), 927–948. https://doi.org/10.3390/rs5020927
+49. Zhu, Z., Bi, J., Pan, Y., Ganguly, S., Anav, A., Xu, L., & Myneni, R. B. (2013). Global data sets of vegetation leaf area index (LAI)3g and fraction of photosynthetically active radiation (FPAR)3g derived from global inventory modeling and mapping studies (GIMMS) normalized difference vegetation index (NDVI3G) for the period 1981 to 2. *Remote Sensing*, 5(2), 927–948. [https://doi.org/10.3390/rs5020927](https://doi.org/10.3390/rs5020927)
 
-50. Zhu, Z., Piao, S., Myneni, R. B., Huang, M., Zeng, Z., Canadell, J. G., & Zeng, N. (2016). Greening of the Earth and its drivers. *Nature Climate Change*, 6(8), 791–795. https://doi.org/10.1038/nclimate3004
+50. Zhu, Z., Piao, S., Myneni, R. B., Huang, M., Zeng, Z., Canadell, J. G., & Zeng, N. (2016). Greening of the Earth and its drivers. *Nature Climate Change*, 6(8), 791–795. [https://doi.org/10.1038/nclimate3004](https://doi.org/10.1038/nclimate3004)

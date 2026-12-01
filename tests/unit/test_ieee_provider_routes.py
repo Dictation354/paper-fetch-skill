@@ -478,6 +478,15 @@ class IeeeProviderRouteTests(unittest.TestCase):
                 metadata={"title": "IEEE Dynamic Article"},
             )
 
+    def test_ieee_block_page_detection_keeps_gate_inside_numbered_section(self) -> None:
+        html = (
+            '<div id="article"><div class="section"><h2>Access study</h2>'
+            "<p>We examined purchase access in the institutional sign in survey.</p>"
+            '<div class="stats-document-banner-purchaseOrSignIn"><p>Purchase access</p></div>'
+            "</div></div>"
+        )
+        self.assertTrue(_ieee_block_page._looks_like_ieee_block_page(html))
+
     def test_ieee_block_page_cache_key_tracks_visible_text_scanner(self) -> None:
         context = RuntimeContext(env={})
         html = "<html><body>Verify you are human.</body></html>"

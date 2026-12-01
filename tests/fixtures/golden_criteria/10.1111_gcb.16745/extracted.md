@@ -6,7 +6,7 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18273
+token_estimate: 18274
 ---
 
 # Contrasting ecosystem vegetation response in global drylands under drying and wetting conditions
@@ -62,7 +62,7 @@ We selected nine ECVs that describe components of the land (*vegetation cover, a
 | Surface temperature           | 0.25                         | ERA5 Skin Temperature                                                                                            | Temperature                                                                                        |
 | Vapor-pressure deficit        | 0.04                         | Vapor-Pressure Deficit—Terra Climate                                                                             | VPD                                                                                                |
 
-<sup>a</sup> Used throughout text and figures.
+- <sup>a</sup> Used throughout text and figures.
 
 We calculate the pixel-wise Pearson correlation between the time series of aridity and each ecosystem state variable. For each pixel, we sum the variables that have a significant (*p* ≤ .05) correlation, which provides an indication of the general relationship between the ecosystem state and aridity. We define three categories representing the number of significantly correlated variables: few (0–3), moderate (4–6), and majority (more than 7). For each category, we check which variables were the ones most often significantly correlated as well as the distribution of the aridity clusters within.
 
@@ -166,216 +166,222 @@ CA was funded by the European Space Agency (ESA) as part of the Climate Change I
 
 The data that support the findings of this study are available from: [https://doi.org/10.5061/dryad.pvmcvdnr3](https://doi.org/10.5061/dryad.pvmcvdnr3).
 
+## Supporting Information
+
+| Filename                                                                                                                                                                           | Description  |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| [gcb16745-sup-0001-Supinfo.docx](https://onlinelibrary.wiley.com/action/downloadSupplement?doi=10.1111%2Fgcb.16745&file=gcb16745-sup-0001-Supinfo.docx)Word 2007 document , 2.7 MB | **Data S1.** |
+
 ## References (106 total, showing 106)
 
-1. Abatzoglou, J. T., Park Williams, A., Boschetti, L., Zubkova, M., & Kolden, C. A. (2018). Global patterns of interannual climate–fire relationships. *Global Change Biology*, 24(11), 5164–5175. https://doi.org/10.1111/gcb.14405
+1. Abatzoglou, J. T., Park Williams, A., Boschetti, L., Zubkova, M., & Kolden, C. A. (2018). Global patterns of interannual climate–fire relationships. *Global Change Biology*, 24(11), 5164–5175. [https://doi.org/10.1111/gcb.14405](https://doi.org/10.1111/gcb.14405)
 
-2. Abdi, A. M., Brandt, M., Abel, C., & Fensholt, R. (2022). Satellite remote sensing of savannas: Current status and emerging opportunities. *Journal of Remote Sensing*, 2022, 9835284. https://doi.org/10.34133/2022/9835284
+2. Abdi, A. M., Brandt, M., Abel, C., & Fensholt, R. (2022). Satellite remote sensing of savannas: Current status and emerging opportunities. *Journal of Remote Sensing*, 2022, 9835284. [https://doi.org/10.34133/2022/9835284](https://doi.org/10.34133/2022/9835284)
 
-3. Abel, C., Horion, S., Tagesson, T., Brandt, M., & Fensholt, R. (2019). Towards improved remote sensing based monitoring of dryland ecosystem functioning using sequential linear regression slopes (SeRGS). *Remote Sensing of Environment*, 224, 317–332. https://doi.org/10.1016/j.rse.2019.02.010
+3. Abel, C., Horion, S., Tagesson, T., Brandt, M., & Fensholt, R. (2019). Towards improved remote sensing based monitoring of dryland ecosystem functioning using sequential linear regression slopes (SeRGS). *Remote Sensing of Environment*, 224, 317–332. [https://doi.org/10.1016/j.rse.2019.02.010](https://doi.org/10.1016/j.rse.2019.02.010)
 
-4. Abel, C., Horion, S., Tagesson, T., de Keersmaecker, W., Seddon, A. W. R., Abdi, A. M., & Fensholt, R. (2020). The human-environment nexus and vegetation-rainfall-sensitivity in tropical drylands. *Nature Sustainability*, 4, 25–32. https://doi.org/10.1038/s41893-020-00597-z
+4. Abel, C., Horion, S., Tagesson, T., de Keersmaecker, W., Seddon, A. W. R., Abdi, A. M., & Fensholt, R. (2020). The human-environment nexus and vegetation-rainfall-sensitivity in tropical drylands. *Nature Sustainability*, 4, 25–32. [https://doi.org/10.1038/s41893-020-00597-z](https://doi.org/10.1038/s41893-020-00597-z)
 
-5. Alexander, L. v., Zhang, X., Peterson, T. C., Caesar, J., Gleason, B., Tank, A. M. G. K., Haylock, M., Collins, D., Trewin, B., Rahimzadeh, F., Tagipour, A., Kumar, K. R., Revadekar, J., Griffiths, G., Vincent, L., Stephenson, D. B., Burn, J., Aguilar, E., Brunet, M., … Vazquez-Aguirre, J. L. (2006). Global observed changes in daily climate extremes of temperature and precipitation. *Journal of Geophysical Research: Atmospheres*, 111(D5). https://doi.org/10.1029/2005JD006290
+5. Alexander, L. v., Zhang, X., Peterson, T. C., Caesar, J., Gleason, B., Tank, A. M. G. K., Haylock, M., Collins, D., Trewin, B., Rahimzadeh, F., Tagipour, A., Kumar, K. R., Revadekar, J., Griffiths, G., Vincent, L., Stephenson, D. B., Burn, J., Aguilar, E., Brunet, M., … Vazquez-Aguirre, J. L. (2006). Global observed changes in daily climate extremes of temperature and precipitation. *Journal of Geophysical Research: Atmospheres*, 111(D5). [https://doi.org/10.1029/2005JD006290](https://doi.org/10.1029/2005JD006290)
 
-6. Alfaro-Córdoba, M., Hidalgo, H. G., & Alfaro, E. J. (2020). Aridity trends in Central America: A spatial correlation analysis. *Atmosphere*, 11(4), 427. https://doi.org/10.3390/atmos11040427
+6. Alfaro-Córdoba, M., Hidalgo, H. G., & Alfaro, E. J. (2020). Aridity trends in Central America: A spatial correlation analysis. *Atmosphere*, 11(4), 427. [https://doi.org/10.3390/atmos11040427](https://doi.org/10.3390/atmos11040427)
 
-7. American Meteorological Society. (2012). Aridity. https://glossary.ametsoc.org/wiki/Aridity
+7. American Meteorological Society. (2012). Aridity. [https://glossary.ametsoc.org/wiki/Aridity](https://glossary.ametsoc.org/wiki/Aridity)
 
-8. Andela, N., & van der Werf, G. R. (2014). Recent trends in African fires driven by cropland expansion and El Niño to La Niña transition. *Nature Climate Change*, 4(9), 791–795. https://doi.org/10.1038/nclimate2313
+8. Andela, N., & van der Werf, G. R. (2014). Recent trends in African fires driven by cropland expansion and El Niño to La Niña transition. *Nature Climate Change*, 4(9), 791–795. [https://doi.org/10.1038/nclimate2313](https://doi.org/10.1038/nclimate2313)
 
-9. Antongiovanni, M., Venticinque, E. M., Matsumoto, M., & Fonseca, C. R. (2020). Chronic anthropogenic disturbance on Caatinga dry Forest fragments. *Journal of Applied Ecology*, 57(10), 2064–2074. https://doi.org/10.1111/1365-2664.13686
+9. Antongiovanni, M., Venticinque, E. M., Matsumoto, M., & Fonseca, C. R. (2020). Chronic anthropogenic disturbance on Caatinga dry Forest fragments. *Journal of Applied Ecology*, 57(10), 2064–2074. [https://doi.org/10.1111/1365-2664.13686](https://doi.org/10.1111/1365-2664.13686)
 
-10. Axelsson, C. R., & Hanan, N. P. (2018). Rates of Woody encroachment in African savannas reflect water constraints and fire disturbance. *Journal of Biogeography*, 45(6), 1209–1218. https://doi.org/10.1111/jbi.13221
+10. Axelsson, C. R., & Hanan, N. P. (2018). Rates of Woody encroachment in African savannas reflect water constraints and fire disturbance. *Journal of Biogeography*, 45(6), 1209–1218. [https://doi.org/10.1111/jbi.13221](https://doi.org/10.1111/jbi.13221)
 
-11. Barkhordarian, A., Saatchi, S. S., Behrangi, A., Loikith, P. C., & Mechoso, C. R. (2019). A recent systematic increase in vapor pressure deficit over tropical South America. *Scientific Reports*, 9(1), 15331. https://doi.org/10.1038/s41598-019-51857-8
+11. Barkhordarian, A., Saatchi, S. S., Behrangi, A., Loikith, P. C., & Mechoso, C. R. (2019). A recent systematic increase in vapor pressure deficit over tropical South America. *Scientific Reports*, 9(1), 15331. [https://doi.org/10.1038/s41598-019-51857-8](https://doi.org/10.1038/s41598-019-51857-8)
 
-12. Beck, H. E., Zimmermann, N. E., McVicar, T. R., Vergopolan, N., Berg, A., & Wood, E. F. (2018). Present and future Köppen-Geiger climate classification maps at 1-km resolution. *Scientific Data*, 5(1), 180214. https://doi.org/10.1038/sdata.2018.214
+12. Beck, H. E., Zimmermann, N. E., McVicar, T. R., Vergopolan, N., Berg, A., & Wood, E. F. (2018). Present and future Köppen-Geiger climate classification maps at 1-km resolution. *Scientific Data*, 5(1), 180214. [https://doi.org/10.1038/sdata.2018.214](https://doi.org/10.1038/sdata.2018.214)
 
-13. Berdugo, M., Delgado-Baquerizo, M., Soliveres, S., Hernández-Clemente, R., Zhao, Y., Gaitán, J. J., Gross, N., Saiz, H., Maire, V., Lehmann, A., Rillig, M. C., Solé, R. V., & Maestre, F. T. (2020). Global ecosystem thresholds driven by aridity. *Science*, 367(6479), 787–790. https://doi.org/10.1126/science.aay5958
+13. Berdugo, M., Delgado-Baquerizo, M., Soliveres, S., Hernández-Clemente, R., Zhao, Y., Gaitán, J. J., Gross, N., Saiz, H., Maire, V., Lehmann, A., Rillig, M. C., Solé, R. V., & Maestre, F. T. (2020). Global ecosystem thresholds driven by aridity. *Science*, 367(6479), 787–790. [https://doi.org/10.1126/science.aay5958](https://doi.org/10.1126/science.aay5958)
 
-14. Berdugo, M., Gaitán, J. J., Delgado-Baquerizo, M., Crowther, T. W., & Dakos, V. (2022). Prevalence and drivers of abrupt vegetation shifts in global drylands. *Proceedings of the National Academy of Sciences of the United States of America*, 119(43), e2123393119. https://doi.org/10.1073/pnas.2123393119
+14. Berdugo, M., Gaitán, J. J., Delgado-Baquerizo, M., Crowther, T. W., & Dakos, V. (2022). Prevalence and drivers of abrupt vegetation shifts in global drylands. *Proceedings of the National Academy of Sciences of the United States of America*, 119(43), e2123393119. [https://doi.org/10.1073/pnas.2123393119](https://doi.org/10.1073/pnas.2123393119)
 
-15. Berdugo, M., Vidiella, B., Ricard, v. S., & Maestre, F. T. (2022). Ecological mechanisms underlying aridity thresholds in global drylands. *Functional Ecology*, 36(1), 4–23. https://doi.org/10.1111/1365-2435.13962
+15. Berdugo, M., Vidiella, B., Ricard, v. S., & Maestre, F. T. (2022). Ecological mechanisms underlying aridity thresholds in global drylands. *Functional Ecology*, 36(1), 4–23. [https://doi.org/10.1111/1365-2435.13962](https://doi.org/10.1111/1365-2435.13962)
 
-16. Bernardino, P. N., de Keersmaecker, W., Fensholt, R., Verbesselt, J., Somers, B., & Horion, S. (2020). Global-scale characterization of turning points in arid and semi-arid ecosystem functioning. *Global Ecology and Biogeography*, 29(7), 1230–1245. https://doi.org/10.1111/geb.13099
+16. Bernardino, P. N., de Keersmaecker, W., Fensholt, R., Verbesselt, J., Somers, B., & Horion, S. (2020). Global-scale characterization of turning points in arid and semi-arid ecosystem functioning. *Global Ecology and Biogeography*, 29(7), 1230–1245. [https://doi.org/10.1111/geb.13099](https://doi.org/10.1111/geb.13099)
 
 17. Berndt, D. J., & Clifford, J. (1994). Using dynamic time warping to find patterns in time series. In Proceedings of the 3rd international conference on knowledge discovery and data mining (pp. 359–370). AAAIWS'94. AAAI Press.
 
-18. Chapin, F. S. (1991). Integrated responses of plants to stress. *Bioscience*, 41(1), 29–36. https://doi.org/10.2307/1311538
+18. Chapin, F. S. (1991). Integrated responses of plants to stress. *Bioscience*, 41(1), 29–36. [https://doi.org/10.2307/1311538](https://doi.org/10.2307/1311538)
 
-19. Chen, C., Park, T., Wang, X., Piao, S., Baodong, X., Chaturvedi, R. K., Fuchs, R., Brovkin, V., Ciais, P., Fensholt, R., Tømmervik, H., Bala, G., Zhu, Z., Nemani, R. R., & Myneni, R. B. (2019). China and India Lead in greening of the world through land-use management. *Nature Sustainability*, 2(2), 122–129. https://doi.org/10.1038/s41893-019-0220-7
+19. Chen, C., Park, T., Wang, X., Piao, S., Baodong, X., Chaturvedi, R. K., Fuchs, R., Brovkin, V., Ciais, P., Fensholt, R., Tømmervik, H., Bala, G., Zhu, Z., Nemani, R. R., & Myneni, R. B. (2019). China and India Lead in greening of the world through land-use management. *Nature Sustainability*, 2(2), 122–129. [https://doi.org/10.1038/s41893-019-0220-7](https://doi.org/10.1038/s41893-019-0220-7)
 
-20. Cherlet, M., Hutchinson, C., Reynolds, J., Hill, J., Sommer, S., & von Maltitz (Eds.), G. (2018). World atlas of desertification (3rd ed.). Publication Office of the European Union.
+20. Cherlet, M., Hutchinson, C., Reynolds, J., Hill, J., Sommer, S., & von Maltitz (Eds.), G. (2018). World atlas of desertification ( 3rd ed.). Publication Office of the European Union.
 
-21. D'Adamo, F., Ogutu, B., Brandt, M., Schurgers, G., & Dash, J. (2021). Climatic and non-climatic vegetation cover changes in the rangelands of Africa. *Global and Planetary Change*, 202, 103516. https://doi.org/10.1016/j.gloplacha.2021.103516
+21. D'Adamo, F., Ogutu, B., Brandt, M., Schurgers, G., & Dash, J. (2021). Climatic and non-climatic vegetation cover changes in the rangelands of Africa. *Global and Planetary Change*, 202, 103516. [https://doi.org/10.1016/j.gloplacha.2021.103516](https://doi.org/10.1016/j.gloplacha.2021.103516)
 
-22. Dai, A. (2013). Increasing drought under global warming in observations and models. *Nature Climate Change*, 3, 52–58. https://doi.org/10.1038/nclimate1633
+22. Dai, A. (2013). Increasing drought under global warming in observations and models. *Nature Climate Change*, 3, 52–58. [https://doi.org/10.1038/nclimate1633](https://doi.org/10.1038/nclimate1633)
 
-23. Damberg, L., & AghaKouchak, A. (2014). Global trends and patterns of drought from space. *Theoretical and Applied Climatology*, 117(3), 441–448. https://doi.org/10.1007/s00704-013-1019-5
+23. Damberg, L., & AghaKouchak, A. (2014). Global trends and patterns of drought from space. *Theoretical and Applied Climatology*, 117(3), 441–448. [https://doi.org/10.1007/s00704-013-1019-5](https://doi.org/10.1007/s00704-013-1019-5)
 
-24. Dang, C. Y., Shao, Z. F., Huang, X., Qian, J. X., Cheng, G., Ding, Q., & Fan, Y. W. (2022). Assessment of the importance of increasing temperature and decreasing soil moisture on global ecosystem productivity using solar-induced chlorophyll fluorescence. *Global Change Biology*, 28(6), 2066–2080. https://doi.org/10.1111/gcb.16043
+24. Dang, C. Y., Shao, Z. F., Huang, X., Qian, J. X., Cheng, G., Ding, Q., & Fan, Y. W. (2022). Assessment of the importance of increasing temperature and decreasing soil moisture on global ecosystem productivity using solar-induced chlorophyll fluorescence. *Global Change Biology*, 28(6), 2066–2080. [https://doi.org/10.1111/gcb.16043](https://doi.org/10.1111/gcb.16043)
 
-25. Daramola, M. T., & Xu, M. (2022). Recent changes in global dryland temperature and precipitation. *International Journal of Climatology*, 42(2), 1267–1282. https://doi.org/10.1002/joc.7301
+25. Daramola, M. T., & Xu, M. (2022). Recent changes in global dryland temperature and precipitation. *International Journal of Climatology*, 42(2), 1267–1282. [https://doi.org/10.1002/joc.7301](https://doi.org/10.1002/joc.7301)
 
-26. de Jong, R., de Bruin, S., de Wit, A., Schaepman, M. E., & Dent, D. L. (2011). Analysis of monotonic greening and Browning trends from global NDVI time-series. *Remote Sensing of Environment*, 115(2), 692–702. https://doi.org/10.1016/j.rse.2010.10.011
+26. de Jong, R., de Bruin, S., de Wit, A., Schaepman, M. E., & Dent, D. L. (2011). Analysis of monotonic greening and Browning trends from global NDVI time-series. *Remote Sensing of Environment*, 115(2), 692–702. [https://doi.org/10.1016/j.rse.2010.10.011](https://doi.org/10.1016/j.rse.2010.10.011)
 
-27. Delgado-Baquerizo, M., Maestre, F. T., Gallardo, A., Bowker, M. A., Wallenstein, M. D., Quero, J. L., Ochoa, V., Gozalo, B., García-Gómez, M., Soliveres, S., García-Palacios, P., Berdugo, M., Valencia, E., Escolar, C., Arredondo, T., Barraza-Zepeda, C., Bran, D., Carreira, J. A., Chaieb, M., … Zaady, E. (2013). Decoupling of soil nutrient cycles as a function of aridity in global drylands. *Nature*, 502(7473), 672–676. https://doi.org/10.1038/nature12670
+27. Delgado-Baquerizo, M., Maestre, F. T., Gallardo, A., Bowker, M. A., Wallenstein, M. D., Quero, J. L., Ochoa, V., Gozalo, B., García-Gómez, M., Soliveres, S., García-Palacios, P., Berdugo, M., Valencia, E., Escolar, C., Arredondo, T., Barraza-Zepeda, C., Bran, D., Carreira, J. A., Chaieb, M., … Zaady, E. (2013). Decoupling of soil nutrient cycles as a function of aridity in global drylands. *Nature*, 502(7473), 672–676. [https://doi.org/10.1038/nature12670](https://doi.org/10.1038/nature12670)
 
-28. Deng, Y., Li, X., Shi, F., & Xia, H. (2021). Woody Plant encroachment enhanced global vegetation greening and ecosystem water-use efficiency. *Global Ecology and Biogeography*, 30(12), 2337–2353. https://doi.org/10.1111/geb.13386
+28. Deng, Y., Li, X., Shi, F., & Xia, H. (2021). Woody Plant encroachment enhanced global vegetation greening and ecosystem water-use efficiency. *Global Ecology and Biogeography*, 30(12), 2337–2353. [https://doi.org/10.1111/geb.13386](https://doi.org/10.1111/geb.13386)
 
-29. Dixon, A. P., Faber-Langendoen, D., Josse, C., Morrison, J., & Loucks, C. J. (2014). Distribution mapping of world grassland types. *Journal of Biogeography*, 41(11), 2003–2019. https://doi.org/10.1111/jbi.12381
+29. Dixon, A. P., Faber-Langendoen, D., Josse, C., Morrison, J., & Loucks, C. J. (2014). Distribution mapping of world grassland types. *Journal of Biogeography*, 41(11), 2003–2019. [https://doi.org/10.1111/jbi.12381](https://doi.org/10.1111/jbi.12381)
 
-30. D'Odorico, P., Porporato, A., & Runyan, C. W. (2019). Dryland Ecohydrology (2nd ed.). Springer Cham. https://doi.org/10.1007/978-3-030-23269-6
+30. D'Odorico, P., Porporato, A., & Runyan, C. W. (2019). Dryland Ecohydrology ( 2nd ed.). Springer Cham. https://doi.org/10.1007/978-3-030-23269-6
 
-31. Dubovyk, O., Ghazaryan, G., González, J., Graw, V., Löw, F., & Schreier, J. (2019). Drought Hazard in Kazakhstan in 2000–2016: A remote sensing perspective. *Environmental Monitoring and Assessment*, 191(8), 510. https://doi.org/10.1007/s10661-019-7620-z
+31. Dubovyk, O., Ghazaryan, G., González, J., Graw, V., Löw, F., & Schreier, J. (2019). Drought Hazard in Kazakhstan in 2000–2016: A remote sensing perspective. *Environmental Monitoring and Assessment*, 191(8), 510. [https://doi.org/10.1007/s10661-019-7620-z](https://doi.org/10.1007/s10661-019-7620-z)
 
-32. Fang, H., Baret, F., Plummer, S., & Schaepman-Strub, G. (2019). An overview of global leaf area index (LAI): Methods, products, validation, and applications. *Reviews of Geophysics*, 57(3), 739–799. https://doi.org/10.1029/2018RG000608
+32. Fang, H., Baret, F., Plummer, S., & Schaepman-Strub, G. (2019). An overview of global leaf area index (LAI): Methods, products, validation, and applications. *Reviews of Geophysics*, 57(3), 739–799. [https://doi.org/10.1029/2018RG000608](https://doi.org/10.1029/2018RG000608)
 
-33. Feng, S., & Fu, Q. (2013). Expansion of global drylands under a warming climate. *Atmospheric Chemistry and Physics*, 13, 10081–10094. https://doi.org/10.5194/acp-13-10081-2013
+33. Feng, S., & Fu, Q. (2013). Expansion of global drylands under a warming climate. *Atmospheric Chemistry and Physics*, 13, 10081–10094. [https://doi.org/10.5194/acp-13-10081-2013](https://doi.org/10.5194/acp-13-10081-2013)
 
-34. Fensholt, R., Horion, S., Tagesson, T., Ehammer, A., Ivits, E., & Rasmussen, K. (2015). Global-scale mapping of changes in ecosystem functioning from earth observation-based trends in Total and recurrent vegetation. *Global Ecology and Biogeography*, 24(9), 1003–1017. https://doi.org/10.1111/geb.12338
+34. Fensholt, R., Horion, S., Tagesson, T., Ehammer, A., Ivits, E., & Rasmussen, K. (2015). Global-scale mapping of changes in ecosystem functioning from earth observation-based trends in Total and recurrent vegetation. *Global Ecology and Biogeography*, 24(9), 1003–1017. [https://doi.org/10.1111/geb.12338](https://doi.org/10.1111/geb.12338)
 
-35. Fraley, C., & Raftery, A. E. (2002). Model-based clustering, discriminant analysis, and density estimation. *Journal of the American Statistical Association*, 97(458), 611–631. https://doi.org/10.1198/016214502760047131
+35. Fraley, C., & Raftery, A. E. (2002). Model-based clustering, discriminant analysis, and density estimation. *Journal of the American Statistical Association*, 97(458), 611–631. [https://doi.org/10.1198/016214502760047131](https://doi.org/10.1198/016214502760047131)
 
 36. Fraser, E., Dougill, A., Klaus, H., Quinn, C., Sendzimir, J., & Termansen, M. (2011). Assessing vulnerability to climate change in dryland livelihood systems: Conceptual challenges and interdisciplinary solutions. *Ecology and Society*, 16(3), 1–12. https://doi.org/10.5751/es-03402-160303
 
-37. GCOS. (2022). Essential Climate Variables. https://gcos.wmo.int/index.php/en/essential-climate-variables
+37. GCOS. (2022). Essential Climate Variables. [https://gcos.wmo.int/index.php/en/essential-climate-variables](https://gcos.wmo.int/index.php/en/essential-climate-variables)
 
-38. Giuliani, G., Egger, E., Italiano, J., Poussin, C., Richard, J.-P., & Chatenoux, B. (2020). Essential variables for environmental monitoring: What are the possible contributions of earth observation data cubes? *Data*, 5(4), 100. https://doi.org/10.3390/data5040100
+38. Giuliani, G., Egger, E., Italiano, J., Poussin, C., Richard, J.-P., & Chatenoux, B. (2020). Essential variables for environmental monitoring: What are the possible contributions of earth observation data cubes? *Data*, 5(4), 100. [https://doi.org/10.3390/data5040100](https://doi.org/10.3390/data5040100)
 
 39. Götmark, F., Götmark, E., & Jensen, A. M. (2016). Why Be a shrub? A basic model and hypotheses for the adaptive values of a common growth form. *Frontiers in Plant Science*, 7, 1095. https://doi.org/10.3389/fpls.2016.01095
 
-40. Greve, P., Roderick, M. L., Ukkola, A. M., & Wada, Y. (2019). The aridity index under global warming. *Environmental Research Letters*, 14(12), 124006. https://doi.org/10.1088/1748-9326/ab5046
+40. Greve, P., Roderick, M. L., Ukkola, A. M., & Wada, Y. (2019). The aridity index under global warming. *Environmental Research Letters*, 14(12), 124006. [https://doi.org/10.1088/1748-9326/ab5046](https://doi.org/10.1088/1748-9326/ab5046)
 
-41. Huang, J., Haipeng, Y., Dai, A., Wei, Y., & Kang, L. (2017). Drylands face potential threat under 2°C global warming target. *Nature Climate Change*, 7(6), 417–422. https://doi.org/10.1038/nclimate3275
+41. Huang, J., Haipeng, Y., Dai, A., Wei, Y., & Kang, L. (2017). Drylands face potential threat under 2°C global warming target. *Nature Climate Change*, 7(6), 417–422. [https://doi.org/10.1038/nclimate3275](https://doi.org/10.1038/nclimate3275)
 
 42. Huang, J., Haipeng, Y., Guan, X., Wang, G., & Guo, R. (2016). Accelerated dryland expansion under climate change. *Nature Climate Change*, 6(October), 166–171. https://doi.org/10.1038/nclimate2837
 
-43. Huang, W., Duan, W., & Chen, Y. (2021). Rapidly declining surface and terrestrial water resources in Central Asia driven by socio-economic and climatic changes. *Science of the Total Environment*, 784, 147193. https://doi.org/10.1016/j.scitotenv.2021.147193
+43. Huang, W., Duan, W., & Chen, Y. (2021). Rapidly declining surface and terrestrial water resources in Central Asia driven by socio-economic and climatic changes. *Science of the Total Environment*, 784, 147193. [https://doi.org/10.1016/j.scitotenv.2021.147193](https://doi.org/10.1016/j.scitotenv.2021.147193)
 
-44. Hughes, L. (2011). Climate change and Australia: Key vulnerable regions. *Regional Environmental Change*, 11(1), 189–195. https://doi.org/10.1007/s10113-010-0158-9
+44. Hughes, L. (2011). Climate change and Australia: Key vulnerable regions. *Regional Environmental Change*, 11(1), 189–195. [https://doi.org/10.1007/s10113-010-0158-9](https://doi.org/10.1007/s10113-010-0158-9)
 
-45. Huo, Z., Dai, X., Feng, S., Kang, S., & Huang, G. (2013). Effect of climate change on reference evapotranspiration and aridity index in arid region of China. *Journal of Hydrology*, 492, 24–34. https://doi.org/10.1016/j.jhydrol.2013.04.011
+45. Huo, Z., Dai, X., Feng, S., Kang, S., & Huang, G. (2013). Effect of climate change on reference evapotranspiration and aridity index in arid region of China. *Journal of Hydrology*, 492, 24–34. [https://doi.org/10.1016/j.jhydrol.2013.04.011](https://doi.org/10.1016/j.jhydrol.2013.04.011)
 
-46. Intergovernmental Panel on Climate Change. (2022). Technical summary. In: Climate change and land: IPCC special report on climate change, desertification, land degradation, sustainable land management, food security, and greenhouse gas fluxes in terrestrial ecosystems (pp. 37–74). Cambridge University Press. https://doi.org/10.1017/9781009157988.002
+46. Intergovernmental Panel on Climate Change. (2022). Technical summary. In: Climate change and land: IPCC special report on climate change, desertification, land degradation, sustainable land management, food security, and greenhouse gas fluxes in terrestrial ecosystems (pp. 37–74). Cambridge University Press. [https://doi.org/10.1017/9781009157988.002](https://doi.org/10.1017/9781009157988.002)
 
-47. Isbell, F., Reich, P. B., Tilman, D., Hobbie, S. E., Polasky, S., & Binder, S. (2013). Nutrient enrichment, biodiversity loss, and consequent declines in ecosystem productivity. *Proceedings of the National Academy of Sciences of the United States of America*, 110(29), 11911–11916. https://doi.org/10.1073/pnas.1310880110
+47. Isbell, F., Reich, P. B., Tilman, D., Hobbie, S. E., Polasky, S., & Binder, S. (2013). Nutrient enrichment, biodiversity loss, and consequent declines in ecosystem productivity. *Proceedings of the National Academy of Sciences of the United States of America*, 110(29), 11911–11916. [https://doi.org/10.1073/pnas.1310880110](https://doi.org/10.1073/pnas.1310880110)
 
-48. Jeong, Y.-S., Jeong, M. K., & Omitaomu, O. A. (2011). Weighted dynamic time warping for time series classification. *Pattern Recognition*, 44(9), 2231–2240. https://doi.org/10.1016/j.patcog.2010.09.022
+48. Jeong, Y.-S., Jeong, M. K., & Omitaomu, O. A. (2011). Weighted dynamic time warping for time series classification. *Pattern Recognition*, 44(9), 2231–2240. [https://doi.org/10.1016/j.patcog.2010.09.022](https://doi.org/10.1016/j.patcog.2010.09.022)
 
-49. Jiao, W., Wang, L., Smith, W. K., Chang, Q., Wang, H., & D'Odorico, P. (2021). Observed increasing water constraint on vegetation growth over the last three decades. *Nature Communications*, 12(1), 3777. https://doi.org/10.1038/s41467-021-24016-9
+49. Jiao, W., Wang, L., Smith, W. K., Chang, Q., Wang, H., & D'Odorico, P. (2021). Observed increasing water constraint on vegetation growth over the last three decades. *Nature Communications*, 12(1), 3777. [https://doi.org/10.1038/s41467-021-24016-9](https://doi.org/10.1038/s41467-021-24016-9)
 
-50. Johnson, S. C. (1967). Hierarchical clustering schemes. *Psychometrika*, 32(3), 241–254. https://doi.org/10.1007/BF02289588
+50. Johnson, S. C. (1967). Hierarchical clustering schemes. *Psychometrika*, 32(3), 241–254. [https://doi.org/10.1007/BF02289588](https://doi.org/10.1007/BF02289588)
 
-51. Kellman, M., Miyanishi, K., & Hiebert, P. (1985). Nutrient retention by savanna ecosystems: II. Retention after fire. *Journal of Ecology*, 73(3), 953–962. https://doi.org/10.2307/2260160
+51. Kellman, M., Miyanishi, K., & Hiebert, P. (1985). Nutrient retention by savanna ecosystems: II. Retention after fire. *Journal of Ecology*, 73(3), 953–962. [https://doi.org/10.2307/2260160](https://doi.org/10.2307/2260160)
 
-52. Konings, A. G., Williams, A. P., & Gentine, P. (2017). Sensitivity of grassland productivity to aridity controlled by stomatal and xylem regulation. *Nature Geoscience*, 10(4), 284–288. https://doi.org/10.1038/ngeo2903
+52. Konings, A. G., Williams, A. P., & Gentine, P. (2017). Sensitivity of grassland productivity to aridity controlled by stomatal and xylem regulation. *Nature Geoscience*, 10(4), 284–288. [https://doi.org/10.1038/ngeo2903](https://doi.org/10.1038/ngeo2903)
 
-53. Lian, X., Piao, S., Chen, A., Huntingford, C., Bojie, F., Li, L. Z. X., Huang, J., Sheffield, J., Berg, A. M., Keenan, T. F., McVicar, T. R., Wada, Y., Wang, X., Wang, T., Yang, Y., & Roderick, M. L. (2021). Multifaceted characteristics of dryland aridity changes in a warming world. *Nature Reviews Earth & Environment*, 2(4), 232–250. https://doi.org/10.1038/s43017-021-00144-0
+53. Lian, X., Piao, S., Chen, A., Huntingford, C., Bojie, F., Li, L. Z. X., Huang, J., Sheffield, J., Berg, A. M., Keenan, T. F., McVicar, T. R., Wada, Y., Wang, X., Wang, T., Yang, Y., & Roderick, M. L. (2021). Multifaceted characteristics of dryland aridity changes in a warming world. *Nature Reviews Earth & Environment*, 2(4), 232–250. [https://doi.org/10.1038/s43017-021-00144-0](https://doi.org/10.1038/s43017-021-00144-0)
 
-54. Liu, L., Gudmundsson, L., Hauser, M., Qin, D., Li, S., & Seneviratne, S. I. (2020). Soil moisture dominates dryness stress on ecosystem production globally. *Nature Communications*, 11(1), 4892. https://doi.org/10.1038/s41467-020-18631-1
+54. Liu, L., Gudmundsson, L., Hauser, M., Qin, D., Li, S., & Seneviratne, S. I. (2020). Soil moisture dominates dryness stress on ecosystem production globally. *Nature Communications*, 11(1), 4892. [https://doi.org/10.1038/s41467-020-18631-1](https://doi.org/10.1038/s41467-020-18631-1)
 
-55. Liu, Y. Y., van Dijk, A. I. J. M., McCabe, M. F., Evans, J. P., & de Jeu, R. A. M. (2013). Global vegetation biomass change (1988–2008) and attribution to environmental and human drivers. *Global Ecology and Biogeography*, 22(6), 692–705. https://doi.org/10.1111/geb.12024
+55. Liu, Y. Y., van Dijk, A. I. J. M., McCabe, M. F., Evans, J. P., & de Jeu, R. A. M. (2013). Global vegetation biomass change (1988–2008) and attribution to environmental and human drivers. *Global Ecology and Biogeography*, 22(6), 692–705. [https://doi.org/10.1111/geb.12024](https://doi.org/10.1111/geb.12024)
 
 56. Lundberg, S. M., & Lee, S.-I. (2017). A unified approach to interpreting model predictions. In I. Guyon, U. Von Luxburg, S. Bengio, H. Wallach, R. Fergus, S. Vishwanathan, & R. Garnett (Eds.), Proceedings of the 31st international conference on neural information processing systems (pp. 4768–4777). NIPS'17. Curran Associates Inc.
 
-57. Lyon, B., & DeWitt, D. G. (2012). A recent and abrupt decline in the east African long rains. *Geophysical Research Letters*, 39(2), 1–5. https://doi.org/10.1029/2011GL050337
+57. Lyon, B., & DeWitt, D. G. (2012). A recent and abrupt decline in the east African long rains. *Geophysical Research Letters*, 39(2), 1–5. [https://doi.org/10.1029/2011GL050337](https://doi.org/10.1029/2011GL050337)
 
-58. Maestre, F. T., Eldridge, D. J., Soliveres, S., Kéfi, S., Delgado-Baquerizo, M., Bowker, M. A., García-Palacios, P., Gaitán, J., Gallardo, A., Lázaro, R., & Berdugo, M. (2016). Structure and functioning of dryland ecosystems in a changing world. *Annual Review of Ecology, Evolution, and Systematics*, 47(1), 215–237. https://doi.org/10.1146/annurev-ecolsys-121415-032311
+58. Maestre, F. T., Eldridge, D. J., Soliveres, S., Kéfi, S., Delgado-Baquerizo, M., Bowker, M. A., García-Palacios, P., Gaitán, J., Gallardo, A., Lázaro, R., & Berdugo, M. (2016). Structure and functioning of dryland ecosystems in a changing world. *Annual Review of Ecology, Evolution, and Systematics*, 47(1), 215–237. [https://doi.org/10.1146/annurev-ecolsys-121415-032311](https://doi.org/10.1146/annurev-ecolsys-121415-032311)
 
-59. Maharana, P., Agnihotri, R., & Dimri, A. P. (2021). Changing Indian monsoon rainfall patterns under the recent warming period 2001–2018. *Climate Dynamics*, 57(9), 2581–2593. https://doi.org/10.1007/s00382-021-05823-8
+59. Maharana, P., Agnihotri, R., & Dimri, A. P. (2021). Changing Indian monsoon rainfall patterns under the recent warming period 2001–2018. *Climate Dynamics*, 57(9), 2581–2593. [https://doi.org/10.1007/s00382-021-05823-8](https://doi.org/10.1007/s00382-021-05823-8)
 
 60. MEA. (2005). The millennium ecosystem assessment. Ecosystems and human well-being: Synthesis. Island Press.
 
-61. Mechiche-Alami, A., & Abdi, A. M. (2020). Agricultural productivity in relation to climate and cropland Management in West Africa. *Scientific Reports*, 10(1), 3393. https://doi.org/10.1038/s41598-020-59943-y
+61. Mechiche-Alami, A., & Abdi, A. M. (2020). Agricultural productivity in relation to climate and cropland Management in West Africa. *Scientific Reports*, 10(1), 3393. [https://doi.org/10.1038/s41598-020-59943-y](https://doi.org/10.1038/s41598-020-59943-y)
 
-62. Muhire, I., & Ahmed, F. (2016). Spatiotemporal trends in mean temperatures and aridity index over Rwanda. *Theoretical and Applied Climatology*, 123(1), 399–414. https://doi.org/10.1007/s00704-014-1353-2
+62. Muhire, I., & Ahmed, F. (2016). Spatiotemporal trends in mean temperatures and aridity index over Rwanda. *Theoretical and Applied Climatology*, 123(1), 399–414. [https://doi.org/10.1007/s00704-014-1353-2](https://doi.org/10.1007/s00704-014-1353-2)
 
-63. Müller-Plath, G., Lüdecke, H.-J., & Lüning, S. (2022). Long-distance air pressure differences correlate with European rain. *Scientific Reports*, 12(1), 10191. https://doi.org/10.1038/s41598-022-14028-w
+63. Müller-Plath, G., Lüdecke, H.-J., & Lüning, S. (2022). Long-distance air pressure differences correlate with European rain. *Scientific Reports*, 12(1), 10191. [https://doi.org/10.1038/s41598-022-14028-w](https://doi.org/10.1038/s41598-022-14028-w)
 
-64. Munday, C., & Washington, R. (2017). Circulation controls on southern African precipitation in coupled models: The role of the Angola low. *Journal of Geophysical Research: Atmospheres*, 122(2), 861–877. https://doi.org/10.1002/2016JD025736
+64. Munday, C., & Washington, R. (2017). Circulation controls on southern African precipitation in coupled models: The role of the Angola low. *Journal of Geophysical Research: Atmospheres*, 122(2), 861–877. [https://doi.org/10.1002/2016JD025736](https://doi.org/10.1002/2016JD025736)
 
-65. Nendel, C., Melzer, D., & Thorburn, P. J. (2019). The nitrogen nutrition potential of arable soils. *Scientific Reports*, 9(1), 5851. https://doi.org/10.1038/s41598-019-42274-y
+65. Nendel, C., Melzer, D., & Thorburn, P. J. (2019). The nitrogen nutrition potential of arable soils. *Scientific Reports*, 9(1), 5851. [https://doi.org/10.1038/s41598-019-42274-y](https://doi.org/10.1038/s41598-019-42274-y)
 
-66. Nicholson, S. E. (2011). Plant and animal life in the desert. In Dryland climatology (pp. 468–481). Cambridge University Press. https://doi.org/10.1017/CBO9780511973840.030
+66. Nicholson, S. E. (2011). Plant and animal life in the desert. In Dryland climatology (pp. 468–481). Cambridge University Press. [https://doi.org/10.1017/CBO9780511973840.030](https://doi.org/10.1017/CBO9780511973840.030)
 
-67. Nickl, E., Millones, M., Parmentier, B., Lucatello, S., & Trejo, A. (2020). Drylands, aridification, and land governance in Latin America: A regional geospatial perspective. In S. Lucatello, E. Huber-Sannwald, I. Espejel, & N. Martínez-Tagüeña (Eds.), Stewardship of future drylands and climate change in the global south: Challenges and opportunities for the agenda 2030 (pp. 281–299). Springer International Publishing. https://doi.org/10.1007/978-3-030-22464-6\_16
+67. Nickl, E., Millones, M., Parmentier, B., Lucatello, S., & Trejo, A. (2020). Drylands, aridification, and land governance in Latin America: A regional geospatial perspective. In S. Lucatello, E. Huber-Sannwald, I. Espejel, & N. Martínez-Tagüeña (Eds.), Stewardship of future drylands and climate change in the global south: Challenges and opportunities for the agenda 2030 (pp. 281–299). Springer International Publishing. [https://doi.org/10.1007/978-3-030-22464-6\_16](https://doi.org/10.1007/978-3-030-22464-6_16)
 
-68. Park, C.-E., Jeong, S.-J., Joshi, M., Osborn, T. J., Ho, C.-H., Piao, S., Chen, D., Liu, J., Yang, H., Park, H., Kim, B.-M., & Feng, S. (2018). Keeping global warming within 1.5°C constrains emergence of Aridification. *Nature Climate Change*, 8(1), 70–74. https://doi.org/10.1038/s41558-017-0034-4
+68. Park, C.-E., Jeong, S.-J., Joshi, M., Osborn, T. J., Ho, C.-H., Piao, S., Chen, D., Liu, J., Yang, H., Park, H., Kim, B.-M., & Feng, S. (2018). Keeping global warming within 1.5°C constrains emergence of Aridification. *Nature Climate Change*, 8(1), 70–74. [https://doi.org/10.1038/s41558-017-0034-4](https://doi.org/10.1038/s41558-017-0034-4)
 
-69. Piao, S., Wang, X., Park, T., Chi Chen, X., Lian, Y. H., Bjerke, J. W., Chen, A., Ciais, P., Tømmervik, H., Nemani, R. R., & Myneni, R. B. (2020). Characteristics, drivers and feedbacks of global greening. *Nature Reviews Earth & Environment*, 1(1), 14–27. https://doi.org/10.1038/s43017-019-0001-x
+69. Piao, S., Wang, X., Park, T., Chi Chen, X., Lian, Y. H., Bjerke, J. W., Chen, A., Ciais, P., Tømmervik, H., Nemani, R. R., & Myneni, R. B. (2020). Characteristics, drivers and feedbacks of global greening. *Nature Reviews Earth & Environment*, 1(1), 14–27. [https://doi.org/10.1038/s43017-019-0001-x](https://doi.org/10.1038/s43017-019-0001-x)
 
-70. Qiu, J. X., Gao, Q. Z., Wang, S., & Su, Z. R. (2016). Comparison of temporal trends from multiple soil moisture data sets and precipitation: The implication of irrigation on regional soil moisture trend. *International Journal of Applied Earth Observation and Geoinformation*, 48, 17–27. https://doi.org/10.1016/j.jag.2015.11.012
+70. Qiu, J. X., Gao, Q. Z., Wang, S., & Su, Z. R. (2016). Comparison of temporal trends from multiple soil moisture data sets and precipitation: The implication of irrigation on regional soil moisture trend. *International Journal of Applied Earth Observation and Geoinformation*, 48, 17–27. [https://doi.org/10.1016/j.jag.2015.11.012](https://doi.org/10.1016/j.jag.2015.11.012)
 
-71. Radovanović, A., Li, J., Milanović, J., Milosavljevic, N., & Storchi, R. (2020). Application of agglomerative hierarchical clustering for clustering of time series data (pp. 640–644). IEEE. https://doi.org/10.1109/ISGT-Europe47291.2020.9248759
+71. Radovanović, A., Li, J., Milanović, J., Milosavljevic, N., & Storchi, R. (2020). Application of agglomerative hierarchical clustering for clustering of time series data (pp. 640–644). IEEE. [https://doi.org/10.1109/ISGT-Europe47291.2020.9248759](https://doi.org/10.1109/ISGT-Europe47291.2020.9248759)
 
-72. Reich, P. B., & Hobbie, S. E. (2013). Decade-long soil nitrogen constraint on the CO2 fertilization of plant biomass. *Nature Climate Change*, 3(3), 278–282. https://doi.org/10.1038/nclimate1694
+72. Reich, P. B., & Hobbie, S. E. (2013). Decade-long soil nitrogen constraint on the CO2 fertilization of plant biomass. *Nature Climate Change*, 3(3), 278–282. [https://doi.org/10.1038/nclimate1694](https://doi.org/10.1038/nclimate1694)
 
-73. Reich, P. B., Hobbie, S. E., & Lee, T. D. (2014). Plant growth enhancement by elevated CO2 eliminated by joint water and nitrogen limitation. *Nature Geoscience*, 7(12), 920–924. https://doi.org/10.1038/ngeo2284
+73. Reich, P. B., Hobbie, S. E., & Lee, T. D. (2014). Plant growth enhancement by elevated CO2 eliminated by joint water and nitrogen limitation. *Nature Geoscience*, 7(12), 920–924. [https://doi.org/10.1038/ngeo2284](https://doi.org/10.1038/ngeo2284)
 
-74. Rito, K. F., Arroyo-Rodríguez, V., Queiroz, R. T., Leal, I. R., & Tabarelli, M. (2017). Precipitation mediates the effect of human disturbance on the Brazilian Caatinga vegetation. *Journal of Ecology*, 105(3), 828–838. https://doi.org/10.1111/1365-2745.12712
+74. Rito, K. F., Arroyo-Rodríguez, V., Queiroz, R. T., Leal, I. R., & Tabarelli, M. (2017). Precipitation mediates the effect of human disturbance on the Brazilian Caatinga vegetation. *Journal of Ecology*, 105(3), 828–838. [https://doi.org/10.1111/1365-2745.12712](https://doi.org/10.1111/1365-2745.12712)
 
-75. Rodrigues, M., Peña-Angulo, D., Russo, A., Zúñiga-Antón, M., & Cardil, A. (2021). Do climate teleconnections modulate wildfire-prone conditions over the Iberian Peninsula? *Environmental Research Letters*, 16(4), 044050. https://doi.org/10.1088/1748-9326/abe25d
+75. Rodrigues, M., Peña-Angulo, D., Russo, A., Zúñiga-Antón, M., & Cardil, A. (2021). Do climate teleconnections modulate wildfire-prone conditions over the Iberian Peninsula? *Environmental Research Letters*, 16(4), 044050. [https://doi.org/10.1088/1748-9326/abe25d](https://doi.org/10.1088/1748-9326/abe25d)
 
-76. Rosan, T. M., Aragão, L. E. O. C., Oliveras, I., Phillips, O. L., Malhi, Y., Gloor, E., & Wagner, F. H. (2019). Extensive 21st-century Woody encroachment in South America's savanna. *Geophysical Research Letters*, 46(12), 6594–6603. https://doi.org/10.1029/2019GL082327
+76. Rosan, T. M., Aragão, L. E. O. C., Oliveras, I., Phillips, O. L., Malhi, Y., Gloor, E., & Wagner, F. H. (2019). Extensive 21st-century Woody encroachment in South America's savanna. *Geophysical Research Letters*, 46(12), 6594–6603. [https://doi.org/10.1029/2019GL082327](https://doi.org/10.1029/2019GL082327)
 
-77. Schierhorn, F., Hofmann, M., Adrian, I., Bobojonov, I., & Müller, D. (2020). Spatially varying impacts of climate change on wheat and barley yields in Kazakhstan. *Journal of Arid Environments*, 178, 104164. https://doi.org/10.1016/j.jaridenv.2020.104164
+77. Schierhorn, F., Hofmann, M., Adrian, I., Bobojonov, I., & Müller, D. (2020). Spatially varying impacts of climate change on wheat and barley yields in Kazakhstan. *Journal of Arid Environments*, 178, 104164. [https://doi.org/10.1016/j.jaridenv.2020.104164](https://doi.org/10.1016/j.jaridenv.2020.104164)
 
-78. Schlaepfer, D. R., Bradford, J. B., Lauenroth, W. K., Munson, S. M., Tietjen, B., Hall, S. A., Wilson, S. D., Duniway, M. C., Jia, G., Pyke, D. A., Lkhagva, A., & Jamiyansharav, K. (2017). Climate change reduces extent of temperate drylands and intensifies drought in deep soils. *Nature Communications*, 8(1), 14196. https://doi.org/10.1038/ncomms14196
+78. Schlaepfer, D. R., Bradford, J. B., Lauenroth, W. K., Munson, S. M., Tietjen, B., Hall, S. A., Wilson, S. D., Duniway, M. C., Jia, G., Pyke, D. A., Lkhagva, A., & Jamiyansharav, K. (2017). Climate change reduces extent of temperate drylands and intensifies drought in deep soils. *Nature Communications*, 8(1), 14196. [https://doi.org/10.1038/ncomms14196](https://doi.org/10.1038/ncomms14196)
 
-79. Schreiner-McGraw, A. P., Vivoni, E. R., Ajami, H., Sala, O. E., Throop, H. L., & Peters, D. P. C. (2020). Woody Plant encroachment has a larger impact than climate change on dryland water budgets. *Scientific Reports*, 10(1), 8112. https://doi.org/10.1038/s41598-020-65094-x
+79. Schreiner-McGraw, A. P., Vivoni, E. R., Ajami, H., Sala, O. E., Throop, H. L., & Peters, D. P. C. (2020). Woody Plant encroachment has a larger impact than climate change on dryland water budgets. *Scientific Reports*, 10(1), 8112. [https://doi.org/10.1038/s41598-020-65094-x](https://doi.org/10.1038/s41598-020-65094-x)
 
-80. Singer, M. B., Asfaw, D. T., Rosolem, R., Cuthbert, M. O., Miralles, D. G., MacLeod, D., Quichimbo, E. A., & Michaelides, K. (2021). Hourly potential evapotranspiration at 0.1° resolution for the global land surface from 1981–present. *Scientific Data*, 8(1), 224. https://doi.org/10.1038/s41597-021-01003-9
+80. Singer, M. B., Asfaw, D. T., Rosolem, R., Cuthbert, M. O., Miralles, D. G., MacLeod, D., Quichimbo, E. A., & Michaelides, K. (2021). Hourly potential evapotranspiration at 0.1° resolution for the global land surface from 1981–present. *Scientific Data*, 8(1), 224. [https://doi.org/10.1038/s41597-021-01003-9](https://doi.org/10.1038/s41597-021-01003-9)
 
-81. Smith, W. K., Dannenberg, M. P., Yan, D., Herrmann, S., Barnes, M. L., Barron-Gafford, G. A., Biederman, J. A., Ferrenberg, S., Fox, A. M., Hudson, A., Knowles, J. F., MacBean, N., Moore, D. J. P., Nagler, P. L., Reed, S. C., Rutherford, W. A., Scott, R. L., Wang, X., & Yang, J. (2019). Remote sensing of dryland ecosystem structure and function: Progress, challenges, and opportunities. *Remote Sensing of Environment*, 233(November), 111401. https://doi.org/10.1016/J.RSE.2019.111401
+81. Smith, W. K., Dannenberg, M. P., Yan, D., Herrmann, S., Barnes, M. L., Barron-Gafford, G. A., Biederman, J. A., Ferrenberg, S., Fox, A. M., Hudson, A., Knowles, J. F., MacBean, N., Moore, D. J. P., Nagler, P. L., Reed, S. C., Rutherford, W. A., Scott, R. L., Wang, X., & Yang, J. (2019). Remote sensing of dryland ecosystem structure and function: Progress, challenges, and opportunities. *Remote Sensing of Environment*, 233(November), 111401. [https://doi.org/10.1016/J.RSE.2019.111401](https://doi.org/10.1016/J.RSE.2019.111401)
 
-82. Spinoni, J., Barbosa, P., Cherlet, M., Forzieri, G., McCormick, N., Naumann, G., Vogt, J. V., & Dosio, A. (2021). How will the progressive global increase of arid areas affect population and land-use in the 21st century? *Global and Planetary Change*, 205, 103597. https://doi.org/10.1016/j.gloplacha.2021.103597
+82. Spinoni, J., Barbosa, P., Cherlet, M., Forzieri, G., McCormick, N., Naumann, G., Vogt, J. V., & Dosio, A. (2021). How will the progressive global increase of arid areas affect population and land-use in the 21st century? *Global and Planetary Change*, 205, 103597. [https://doi.org/10.1016/j.gloplacha.2021.103597](https://doi.org/10.1016/j.gloplacha.2021.103597)
 
-83. Spinoni, J., Vogt, J., Naumann, G., Carrao, H., & Barbosa, P. (2015). Towards identifying areas at climatological risk of desertification using the Köppen–Geiger classification and FAO aridity index. *International Journal of Climatology*, 35(9), 2210–2222. https://doi.org/10.1002/joc.4124
+83. Spinoni, J., Vogt, J., Naumann, G., Carrao, H., & Barbosa, P. (2015). Towards identifying areas at climatological risk of desertification using the Köppen–Geiger classification and FAO aridity index. *International Journal of Climatology*, 35(9), 2210–2222. [https://doi.org/10.1002/joc.4124](https://doi.org/10.1002/joc.4124)
 
-84. Stevens, N., Lehmann, C. E. R., Murphy, B. P., & Durigan, G. (2017). Savanna Woody encroachment is widespread across three continents. *Global Change Biology*, 23(1), 235–244. https://doi.org/10.1111/gcb.13409
+84. Stevens, N., Lehmann, C. E. R., Murphy, B. P., & Durigan, G. (2017). Savanna Woody encroachment is widespread across three continents. *Global Change Biology*, 23(1), 235–244. [https://doi.org/10.1111/gcb.13409](https://doi.org/10.1111/gcb.13409)
 
-85. Tabari, H., & Aghajanloo, M.-B. (2013). Temporal pattern of aridity index in Iran with considering precipitation and evapotranspiration trends. *International Journal of Climatology*, 33(2), 396–409. https://doi.org/10.1002/joc.3432
+85. Tabari, H., & Aghajanloo, M.-B. (2013). Temporal pattern of aridity index in Iran with considering precipitation and evapotranspiration trends. *International Journal of Climatology*, 33(2), 396–409. [https://doi.org/10.1002/joc.3432](https://doi.org/10.1002/joc.3432)
 
-86. Tagesson, T., Tian, F., Schurgers, G., Horion, S., Scholes, R., Ahlström, A., Ardö, J., Moreno, A., Madani, N., Olin, S., & Fensholt, R. (2021). A physiology-based earth observation model indicates stagnation in the global Gross primary production during recent decades. *Global Change Biology*, 27(4), 836–854. https://doi.org/10.1111/gcb.15424
+86. Tagesson, T., Tian, F., Schurgers, G., Horion, S., Scholes, R., Ahlström, A., Ardö, J., Moreno, A., Madani, N., Olin, S., & Fensholt, R. (2021). A physiology-based earth observation model indicates stagnation in the global Gross primary production during recent decades. *Global Change Biology*, 27(4), 836–854. [https://doi.org/10.1111/gcb.15424](https://doi.org/10.1111/gcb.15424)
 
-87. Tomasella, J., Silva, R. M., Vieira, P., Barbosa, A. A., Rodriguez, D. A., de Oliveira Santana, M., & Sestini, M. F. (2018). Desertification trends in the northeast of Brazil over the period 2000–2016. *International Journal of Applied Earth Observation and Geoinformation*, 73(December), 197–206. https://doi.org/10.1016/J.JAG.2018.06.012
+87. Tomasella, J., Silva, R. M., Vieira, P., Barbosa, A. A., Rodriguez, D. A., de Oliveira Santana, M., & Sestini, M. F. (2018). Desertification trends in the northeast of Brazil over the period 2000–2016. *International Journal of Applied Earth Observation and Geoinformation*, 73(December), 197–206. [https://doi.org/10.1016/J.JAG.2018.06.012](https://doi.org/10.1016/J.JAG.2018.06.012)
 
 88. United Nations Department of Environment Management Group. (2011). Global Drylands: A UN System-Wide Response.
 
-89. Venter, Z. S., Cramer, M. D., & Hawkins, H.-J. (2018). Drivers of Woody Plant encroachment over Africa. *Nature Communications*, 9(1), 2272. https://doi.org/10.1038/s41467-018-04616-8
+89. Venter, Z. S., Cramer, M. D., & Hawkins, H.-J. (2018). Drivers of Woody Plant encroachment over Africa. *Nature Communications*, 9(1), 2272. [https://doi.org/10.1038/s41467-018-04616-8](https://doi.org/10.1038/s41467-018-04616-8)
 
-90. Wang, C., Wang, X., Liu, D., Honghui, W., Lü, X., Fang, Y., Cheng, W., Luo, W., Jiang, P., Shi, J., Yin, H., Zhou, J., Han, X., & Bai, E. (2014). Aridity threshold in controlling ecosystem nitrogen cycling in arid and semi-arid grasslands. *Nature Communications*, 5(1), 4799. https://doi.org/10.1038/ncomms5799
+90. Wang, C., Wang, X., Liu, D., Honghui, W., Lü, X., Fang, Y., Cheng, W., Luo, W., Jiang, P., Shi, J., Yin, H., Zhou, J., Han, X., & Bai, E. (2014). Aridity threshold in controlling ecosystem nitrogen cycling in arid and semi-arid grasslands. *Nature Communications*, 5(1), 4799. [https://doi.org/10.1038/ncomms5799](https://doi.org/10.1038/ncomms5799)
 
-91. Whitford, W. G., & Duval, B. D. (2020). Chapter 1-Conceptual framework, paradigms, and models. In W. G. Whitford & D. B. T. Benjamin (Eds.), Ecology of desert systems (Second ed., pp. 1–20). Academic Press. https://doi.org/10.1016/B978-0-12-815055-9.00001-1
+91. Whitford, W. G., & Duval, B. D. (2020). Chapter 1 - Conceptual framework, paradigms, and models. In W. G. Whitford & D. B. T. Benjamin (Eds.), Ecology of desert systems ( Second ed., pp. 1–20). Academic Press. [https://doi.org/10.1016/B978-0-12-815055-9.00001-1](https://doi.org/10.1016/B978-0-12-815055-9.00001-1)
 
-92. Wild, B., Teubner, I., Moesinger, L., Zotta, R. M., Forkel, M., van der Schalie, R., Sitch, S., & Dorigo, W. (2022). VODCA2GPP-a new, global, long-term (1988–2020) Gross primary production dataset from microwave remote sensing. *Earth System Science Data*, 14(3), 1063–1085. https://doi.org/10.5194/essd-14-1063-2022
+92. Wild, B., Teubner, I., Moesinger, L., Zotta, R. M., Forkel, M., van der Schalie, R., Sitch, S., & Dorigo, W. (2022). VODCA2GPP-a new, global, long-term (1988–2020) Gross primary production dataset from microwave remote sensing. *Earth System Science Data*, 14(3), 1063–1085. [https://doi.org/10.5194/essd-14-1063-2022](https://doi.org/10.5194/essd-14-1063-2022)
 
-93. Wu, J., Xiong, H., & Chen, J. (2009). Towards understanding hierarchical clustering: A data distribution perspective. *Neurocomputing*, 72(10), 2319–2330. https://doi.org/10.1016/j.neucom.2008.12.011
+93. Wu, J., Xiong, H., & Chen, J. (2009). Towards understanding hierarchical clustering: A data distribution perspective. *Neurocomputing*, 72(10), 2319–2330. [https://doi.org/10.1016/j.neucom.2008.12.011](https://doi.org/10.1016/j.neucom.2008.12.011)
 
-94. Xi, X., Keogh, E., Shelton, C., Wei, L., & Ratanamahatana, C. A. (2006). Fast time series classification using Numerosity reduction. In Proceedings of the 23rd international conference on machine learning (pp. 1033–1040). ICML ’06. Association for Computing Machinery. https://doi.org/10.1145/1143844.1143974
+94. Xi, X., Keogh, E., Shelton, C., Wei, L., & Ratanamahatana, C. A. (2006). Fast time series classification using Numerosity reduction. In Proceedings of the 23rd international conference on machine learning (pp. 1033–1040). ICML ’06. Association for Computing Machinery. [https://doi.org/10.1145/1143844.1143974](https://doi.org/10.1145/1143844.1143974)
 
-95. Xu, H.-j., Wang, X.-p., & Zhang, X.-x. (2016). Decreased vegetation growth in response to summer drought in Central Asia from 2000 to 2012. *International Journal of Applied Earth Observation and Geoinformation*, 52, 390–402. https://doi.org/10.1016/j.jag.2016.07.010
+95. Xu, H.-j., Wang, X.-p., & Zhang, X.-x. (2016). Decreased vegetation growth in response to summer drought in Central Asia from 2000 to 2012. *International Journal of Applied Earth Observation and Geoinformation*, 52, 390–402. [https://doi.org/10.1016/j.jag.2016.07.010](https://doi.org/10.1016/j.jag.2016.07.010)
 
-96. Xu, L., Saatchi, S. S., Yang, Y., Yifan, Y., Pongratz, J., Bloom, A. A., Bowman, K., Worden, J., Liu, J., Yin, Y., Domke, G., McRoberts, R. E., Woodall, C., Nabuurs, G. J., de Miguel, S., Keller, M., Harris, N., Maxwell, S., & Schimel, D. (2021). Changes in global terrestrial live biomass over the 21st century. *Science Advances*, 7(27), eabe9829. https://doi.org/10.1126/sciadv.abe9829
+96. Xu, L., Saatchi, S. S., Yang, Y., Yifan, Y., Pongratz, J., Bloom, A. A., Bowman, K., Worden, J., Liu, J., Yin, Y., Domke, G., McRoberts, R. E., Woodall, C., Nabuurs, G. J., de Miguel, S., Keller, M., Harris, N., Maxwell, S., & Schimel, D. (2021). Changes in global terrestrial live biomass over the 21st century. *Science Advances*, 7(27), eabe9829. [https://doi.org/10.1126/sciadv.abe9829](https://doi.org/10.1126/sciadv.abe9829)
 
-97. Zarch, A., Amin, M., Sivakumar, B., & Sharma, A. (2015). Assessment of global aridity change. *Journal of Hydrology*, 520, 300–313. https://doi.org/10.1016/j.jhydrol.2014.11.033
+97. Zarch, A., Amin, M., Sivakumar, B., & Sharma, A. (2015). Assessment of global aridity change. *Journal of Hydrology*, 520, 300–313. [https://doi.org/10.1016/j.jhydrol.2014.11.033](https://doi.org/10.1016/j.jhydrol.2014.11.033)
 
-98. Zhang, Y., Liang, S., & Xiao, Z. (2020). Observed vegetation greening and its relationships with cropland changes and climate in China. *Land*, 9, 274. https://doi.org/10.3390/land9080274
+98. Zhang, Y., Liang, S., & Xiao, Z. (2020). Observed vegetation greening and its relationships with cropland changes and climate in China. *Land*, 9, 274. [https://doi.org/10.3390/land9080274](https://doi.org/10.3390/land9080274)
 
-99. Zhao, W., Xiubo, Y., Liu, Y., Li, X., Chen, Z., & Li, S. (2021). Distinct vegetation response to drying and wetting trends across an aridity threshold. *Environmental Research Communications*, 3(2), 025002. https://doi.org/10.1088/2515-7620/abe8e3
+99. Zhao, W., Xiubo, Y., Liu, Y., Li, X., Chen, Z., & Li, S. (2021). Distinct vegetation response to drying and wetting trends across an aridity threshold. *Environmental Research Communications*, 3(2), 025002. [https://doi.org/10.1088/2515-7620/abe8e3](https://doi.org/10.1088/2515-7620/abe8e3)
 
-100. Zhao, Y., Guirado, E., Gaitan, J. J., & Maestre, F. T. (2022). Aridity thresholds determine the relationships between ecosystem functioning and remotely sensed indicators across Patagonia. *IEEE Transactions on Geoscience and Remote Sensing*, 60, 1–9. https://doi.org/10.1109/TGRS.2021.3113594
+100. Zhao, Y., Guirado, E., Gaitan, J. J., & Maestre, F. T. (2022). Aridity thresholds determine the relationships between ecosystem functioning and remotely sensed indicators across Patagonia. *IEEE Transactions on Geoscience and Remote Sensing*, 60, 1–9. [https://doi.org/10.1109/TGRS.2021.3113594](https://doi.org/10.1109/TGRS.2021.3113594)
 
-101. Zhao, Y., Wang, X., Novillo, C. J., Arrogante-Funes, P., Vázquez-Jiménez, R., & Maestre, F. T. (2018). Albedo estimated from remote sensing correlates with ecosystem multifunctionality in global drylands. *Journal of Arid Environments*, 157, 116–123. https://doi.org/10.1016/j.jaridenv.2018.05.010
+101. Zhao, Y., Wang, X., Novillo, C. J., Arrogante-Funes, P., Vázquez-Jiménez, R., & Maestre, F. T. (2018). Albedo estimated from remote sensing correlates with ecosystem multifunctionality in global drylands. *Journal of Arid Environments*, 157, 116–123. [https://doi.org/10.1016/j.jaridenv.2018.05.010](https://doi.org/10.1016/j.jaridenv.2018.05.010)
 
-102. Zheleznova, I., Gushchina, D., Meiramov, Z., & Olchev, A. (2022). Temporal and spatial variability of dryness conditions in Kazakhstan during 1979–2021 based on reanalysis data. *Climate*, 10(10), 144. https://doi.org/10.3390/cli10100144
+102. Zheleznova, I., Gushchina, D., Meiramov, Z., & Olchev, A. (2022). Temporal and spatial variability of dryness conditions in Kazakhstan during 1979–2021 based on reanalysis data. *Climate*, 10(10), 144. [https://doi.org/10.3390/cli10100144](https://doi.org/10.3390/cli10100144)
 
-103. Zhou, Y., Singh, J., Butnor, J. R., Coetsee, C., Boucher, P. B., Case, M. F., Hockridge, E. G., Davies, A. B., & Staver, A. C. (2022). Limited increases in savanna carbon stocks over decades of fire suppression. *Nature*, 603(7901), 445–449. https://doi.org/10.1038/s41586-022-04438-1
+103. Zhou, Y., Singh, J., Butnor, J. R., Coetsee, C., Boucher, P. B., Case, M. F., Hockridge, E. G., Davies, A. B., & Staver, A. C. (2022). Limited increases in savanna carbon stocks over decades of fire suppression. *Nature*, 603(7901), 445–449. [https://doi.org/10.1038/s41586-022-04438-1](https://doi.org/10.1038/s41586-022-04438-1)
 
 104. Zhu, Z., Piao, S., Myneni, R. B., Huang, M., Zeng, Z., Canadell, J. G., Ciais, P., Sitch, S., Friedlingstein, P., Arneth, A., Cao, C., Cheng, L., Kato, E., Koven, C., Li, Y., Lian, X., Liu, Y., Liu, R., Mao, J., … Zeng, N. (2016). Greening of the earth and its drivers. *Nature Climate Change*, 6(8), 791–795. https://doi.org/10.1038/nclimate3004
 
-105. Zirondi, H. L., Ooi, M. K. J., & Fidelis, A. (2021). Fire-triggered flowering is the dominant post-fire strategy in a tropical savanna. *Journal of Vegetation Science*, 32(2), e12995. https://doi.org/10.1111/jvs.12995
+105. Zirondi, H. L., Ooi, M. K. J., & Fidelis, A. (2021). Fire-triggered flowering is the dominant post-fire strategy in a tropical savanna. *Journal of Vegetation Science*, 32(2), e12995. [https://doi.org/10.1111/jvs.12995](https://doi.org/10.1111/jvs.12995)
 
-106. Zuo, B., Li, J., Sun, C., & Zhou, X. (2019). A new statistical method for detecting trend turning. *Theoretical and Applied Climatology*, 138(1), 201–213. https://doi.org/10.1007/s00704-019-02817-9
+106. Zuo, B., Li, J., Sun, C., & Zhou, X. (2019). A new statistical method for detecting trend turning. *Theoretical and Applied Climatology*, 138(1), 201–213. [https://doi.org/10.1007/s00704-019-02817-9](https://doi.org/10.1007/s00704-019-02817-9)

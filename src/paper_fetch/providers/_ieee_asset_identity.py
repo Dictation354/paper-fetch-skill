@@ -102,6 +102,9 @@ def _ieee_asset_label(asset: Mapping[str, Any]) -> str:
 def ieee_asset_identity_key(asset: Mapping[str, Any]) -> str:
     """Return IEEE's canonical logical body-asset identity."""
 
+    anchor = str(asset.get("anchor_key") or "")
+    if anchor.startswith(("#", "multimedia[")):
+        return f"source:{anchor}"
     for field in IEEE_ASSET_RETRY_KEY_FIELDS:
         path = _canonical_ieee_mediastore_path(
             normalize_text(str(asset.get(field) or ""))
@@ -300,6 +303,21 @@ def _dedupe_ieee_assets_by_priority(
         overlaps = _ieee_index_matches(
             identity_index, _ieee_asset_identity_values(asset)
         )
+        # A reusable media file can be attached to separate source objects.
+        if asset.get("anchor_key"):
+            overlaps = [
+                other
+                for other in overlaps
+                if not other.get("anchor_key")
+                or other["anchor_key"] == asset["anchor_key"]
+            ]
+        elif (
+            len({item["anchor_key"] for item in overlaps if item.get("anchor_key")}) > 1
+        ):
+            # A URL-only record describes the shared file, not another source object.
+            for item in overlaps:
+                _merge_ieee_missing_asset_fields(item, asset, merge_fields)
+            continue
         if overlaps:
             _merge_ieee_asset_group(
                 deduped, [*overlaps, asset], merge_fields=merge_fields
@@ -325,47 +343,62 @@ def reconcile_ieee_downloaded_assets(
     )
     for downloaded_asset in downloaded:
         identity = ieee_asset_identity_key(downloaded_asset)
-        existing_index = next(
-            (
+        matches = [
+            index
+            for index, existing in enumerate(reconciled)
+            if identity and ieee_asset_identity_key(existing) == identity
+        ]
+        if not matches and not downloaded_asset.get("anchor_key"):
+            urls = set(
+                _ieee_asset_values_for_fields(downloaded_asset, IEEE_ASSET_URL_FIELDS)
+            )
+            matches = [
                 index
                 for index, existing in enumerate(reconciled)
-                if identity and ieee_asset_identity_key(existing) == identity
-            ),
-            None,
-        )
-        if (
-            existing_index is None
-            and _ieee_asset_kind(downloaded_asset) == "supplementary"
-        ):
+                if urls.intersection(
+                    _ieee_asset_values_for_fields(existing, IEEE_ASSET_URL_FIELDS)
+                )
+            ]
+            if len(matches) > 1:
+                retrieved_url = downloaded_asset.get(
+                    "download_url"
+                ) or downloaded_asset.get("url")
+                matches = [
+                    index
+                    for index in matches
+                    if retrieved_url
+                    in _ieee_asset_values_for_fields(
+                        reconciled[index], IEEE_ASSET_URL_FIELDS
+                    )
+                ]
+        if not matches and _ieee_asset_kind(downloaded_asset) == "supplementary":
             # Media controls add arnumber/tag queries. Reuse the existing IEEE
             # retry identity to overlay the accepted file on its discovered
             # attachment rather than creating a second remote-only record.
             attachment_key = _ieee_asset_retry_key(downloaded_asset)
-            existing_index = next(
-                (
-                    index
-                    for index, existing in enumerate(reconciled)
-                    if _ieee_asset_kind(existing) == "supplementary"
-                    and attachment_key != ("",)
-                    and _ieee_asset_retry_key(existing) == attachment_key
-                ),
-                None,
-            )
-        if existing_index is None:
+            matches = [
+                index
+                for index, existing in enumerate(reconciled)
+                if _ieee_asset_kind(existing) == "supplementary"
+                and attachment_key != ("",)
+                and _ieee_asset_retry_key(existing) == attachment_key
+            ]
+        if not matches:
             kind = _ieee_asset_kind(downloaded_asset)
             section = normalize_text(str(downloaded_asset.get("section") or "")).lower()
             if kind == "supplementary" or section == "supplementary" or identity:
                 reconciled.append(downloaded_asset)
             continue
-        survivor = reconciled[existing_index]
-        _merge_ieee_missing_asset_fields(
-            survivor, downloaded_asset, IEEE_ASSET_URL_FIELDS
-        )
-        for field in IEEE_DOWNLOAD_MERGE_FIELDS:
-            if field in downloaded_asset and _ieee_asset_field_has_value(
-                downloaded_asset.get(field)
-            ):
-                survivor[field] = downloaded_asset[field]
+        for existing_index in matches:
+            survivor = reconciled[existing_index]
+            _merge_ieee_missing_asset_fields(
+                survivor, downloaded_asset, IEEE_ASSET_URL_FIELDS
+            )
+            for field in IEEE_DOWNLOAD_MERGE_FIELDS:
+                if field in downloaded_asset and _ieee_asset_field_has_value(
+                    downloaded_asset.get(field)
+                ):
+                    survivor[field] = downloaded_asset[field]
     identities = [
         ieee_asset_identity_key(asset)
         for asset in reconciled

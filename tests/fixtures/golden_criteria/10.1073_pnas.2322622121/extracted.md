@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 19708
+token_estimate: 19734
 ---
 
 # Partitioning the drivers of Antarctic glacier mass balance (2003-2020) using satellite observations and a regional climate model
@@ -33,7 +33,7 @@ To combine the strengths and reduce the limitations of GRACE and altimetry, a re
 
 ## Results
 
-### Entire AIS
+### Entire AIS.
 
 From 2003 to 2020, the estimated ice mass change ($\mathrm{Δ}\boldsymbol{M}$) over the entire AIS shows significant mass loss at a rate of −122 $\pm$ 22 Gt y<sup>−1</sup> with an acceleration of −7.4 $\pm$ 3.8 Gt y<sup>−2</sup> (black lines, [Fig. 1<em>A</em>](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig01)). This resulted in an 18-year total loss of about 2100 Gt, which corresponds to a global mean sea level rise of 5.8 mm.
 
@@ -49,7 +49,7 @@ The blue and red lines in [Fig. 1<em>A</em>](https://www.pnas.org/doi/full/10.10
 
 However, $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ exhibits a statistically significant acceleration in loss over the AIS at −4.0 ± 3.5 Gt y<sup>−2</sup>. Although this indicates a decrease in $\mathit{SMB}$ trend during 2003–2020, it is important to note that the apparent statistical significance is primarily due to a couple of lower SMB years at the end of the time series, which might reflect interannual variability rather than a true acceleration in loss. This apparent acceleration of $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ accounts for roughly 54% of $\mathrm{Δ}\boldsymbol{M}$ ‘s acceleration, marking it as a key contributor to the ice mass loss acceleration. The remaining 46% has been attributed to $- \mathrm{Δ}\boldsymbol{D}$, but the value is not significant considering its CI (−3.4 ± 5.2 Gt y<sup>−2</sup>).
 
-### Mass Balances by Basins
+### Mass Balances by Basins.
 
 The AIS is divided into 27 drainage basins according to surface elevations observed by ICESat satellite altimetry ([23](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r23)) ([Fig. 1 *B* and *C*](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig01)). These 27 basins have been used in previous studies to investigate regional ice mass balance ([1](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r1), [19](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r19)). We calculated $\mathrm{Δ}\boldsymbol{M}$ for these 27 basins and separated the contribution of $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ and $- \mathrm{Δ}\boldsymbol{D}$. The individual time series for each basin are shown in [*SI Appendix*, Fig. S2](https://www.pnas.org/lookup/doi/10.1073/pnas.2322622121#supplementary-materials), and a summary of their linear trends and accelerations, along with their CI, is provided in [Table 1](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#t01). Of the 27 basins, 18 basins (basins 1, 2, 4 to 8, 13, 15, and 18 to 26) show significant trends in $\mathrm{Δ}\boldsymbol{M}$. Regarding mass change accelerations, only 11 basins (basins 12 to 15, 17, 20 to 23, 25, and 26) exhibit statistically significant values.
 
@@ -91,7 +91,7 @@ The AIS is divided into 27 drainage basins according to surface elevations obser
 
 Statistically significant values are highlighted in bold texts.
 
-#### West Antarctica
+#### West Antarctica.
 
 In West Antarctica (basins 1, 18 to 23), substantial mass loss is observed for glaciers terminating in the Amundsen and Bellingshausen Seas (basins 20 to 23), supporting findings from earlier studies ([1](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r1), [32](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r32)). The mass loss rate over basins 20 to 23 is −173.9 $\pm$ 6.9 Gt y<sup>−1</sup>, about 1.5 times greater than the total mass loss rate of the entire AIS. The main driver of this mass loss is $- \mathrm{Δ}\boldsymbol{D}$, with regionally varying contributions. In basins 21 to 23, $- \mathrm{Δ}\boldsymbol{D}$ accounts for 90 to 101% of the mass loss. However, in basin 20, which includes glaciers flowing into the Getz Ice Shelf, there has been a non-negligible contribution from $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ (~29%), in agreement with a previous study ([27](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r27)).
 
@@ -101,7 +101,7 @@ In Basin 18, encompassing the Kamb Ice Stream and the northern tributary of the 
 
 In total, glaciers in West Antarctica have been losing ice mass at a rate of −148.0 Gt y<sup>−1</sup>, with an acceleration in loss of −6.2 Gt y<sup>−2</sup>. The main component of these long-term variations is $- \mathrm{Δ}\boldsymbol{D}$, accounting for about −153.8 Gt y<sup>−1</sup> and −7.4 Gt y<sup>−2</sup>. The contributions from $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ have been relatively minor.
 
-#### Antarctic Peninsula
+#### Antarctic Peninsula.
 
 Many glaciers in the Antarctic Peninsula have been retreating in recent decades ([33](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r33), [34](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r34)), mainly due to oceanic influences ([10](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r10), [35](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r35)). Our analysis of the four basins in the Antarctic Peninsula (basins 24 to 27) reveals pronounced mass loss in three basins (basins 24 to 26), and no trend in basin 27.
 
@@ -111,7 +111,7 @@ Basins 25 and 26, located at the northern tip of the Antarctic Peninsula, have b
 
 In total, the ice mass loss of Antarctic Peninsula glaciers is estimated to be −24.4 Gt y<sup>−1</sup>, which represents about 20% of the mass loss of the entire AIS. Similar to West Antarctica, this mass loss is predominantly (~93%) induced by $- \mathrm{Δ}\boldsymbol{D}$. The mass loss acceleration is statistically negligible.
 
-#### East Antarctica
+#### East Antarctica.
 
 The trends in $\mathrm{Δ}\boldsymbol{M}$ in East Antarctica (basin 2 to 17) display a dipole pattern with increasing ice mass in Dronning Maud Land and decreasing ice mass in Wilkes Land and the northern part of Victoria Land ([Fig. 1<em>B</em>](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig01)). Glaciers in Dronning Maud Land (basin 4 to 8), influenced by increased snowfall since 2009 ([13](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r13)), have gained ice mass at an average estimated rate of 48.8 Gt y<sup>−1</sup>. Our analysis indicates that the primary driver of this mass gain is $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$, accounting for 53 to 90% of the increased ice mass. The rest of the ice mass increase can be attributed to $- \mathrm{Δ}\boldsymbol{D}$, but values for individual basins are statistically insignificant, except for basin 5. Earlier estimates using the flux gate method revealed a similar mass gain in some parts of Dronning Maud Land (Figure 2D in ref. [15](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r15)), suggesting a potential slowdown of glacial flow in this region.
 
@@ -119,7 +119,7 @@ For basin 13 in Wilkes Land, the mass loss rate is estimated to be −17 Gt y<su
 
 In summary, the basins in East Antarctica have shown ice mass gain of 50.9 Gt y<sup>−1</sup>, with no significant acceleration. Regionally, while $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ plays an important role in both trends and accelerations of $\mathrm{Δ}\boldsymbol{M}$, its overall contribution for East Antarctica is minor due to the cancellation of positive and negative contributions ([Fig. 1<em>B</em>](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig01)). On the other hand, while linear trends in $- \mathrm{Δ}\boldsymbol{D}$ are relatively smaller than those of $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ in each basin, when integrated, $- \mathrm{Δ}\boldsymbol{D}$ explains nearly all (~100%) of $\mathrm{Δ}\boldsymbol{M}$ over the entire East Antarctica.
 
-### Glacier Scale Mass Balances
+### Glacier Scale Mass Balances.
 
 Since our combined estimates for $\mathrm{Δ}\boldsymbol{M}$ are of sufficiently high resolution (about 27 km), it is possible to distinguish mass changes even at finer scales, such as individual glaciers ([22](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r22)). Satellite imagery, detailing ice flow directions and speeds, has enabled us to define the boundaries for individual Antarctic glacier basins ([24](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r24), [25](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r25)). Using these data, we revisited three glaciers (Pine Island, Thwaites in West Antarctica, and Totten in East Antarctica) where substantial ice losses have been previously reported ([37](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r37), [38](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r38)). Note that the basin boundary of Pine Island Glacier is nearly identical to that of the previously delineated basin 22, whereas the boundaries of Thwaites and Totten Glaciers are smaller than those of basin 21 and 13, respectively, due to the exclusion of small, peripheral glacier catchments, which can be distinguished by our ice mass estimates. These sub-basin delineations are used to ensure comparability with prior estimates from the flux gate method ([15](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r15)), which will be addressed in detail in the next section.
 
@@ -131,7 +131,7 @@ Pine Island and Thwaites Glaciers (outlined by purple and green lines in [Fig. 1
 
 For Totten Glacier (outlined by cyan lines in [Fig. 1 *B* and *C*](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig01)), $\mathrm{Δ}\boldsymbol{M}$ decreased by −10.5 ± 0.9 Gt y<sup>−1</sup>, with an acceleration in loss of −0.5 ± 0.3 Gt y<sup>−2</sup> ([Fig. 2<em>C</em>](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig02)). Unlike for Pine Island and Thwaites Glaciers, $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ exhibits a greater influence on Totten Glacier and explains about 63% of the mass loss in this region, surpassing the contribution of $- \mathrm{Δ}\boldsymbol{D}$. A slight (0.6 ± 0.4 Gt y<sup>−2</sup>) deceleration in loss is found for $- \mathrm{Δ}\boldsymbol{D}$ due to a slowdown in ice speed around mid-2010 (red line in [Fig. 2<em>C</em>](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig02)). In a previous study ([37](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r37)), the interannual variations in the grounding line dynamics of Totten Glacier, influenced by ocean temperature changes, can occasionally disrupt the glacier flow speeds. Our analysis from satellite imagery data further supports this, showing a 5% reduction in ice speeds near the grounding line since 2015 ([*SI Appendix*, Fig. S5](https://www.pnas.org/lookup/doi/10.1073/pnas.2322622121#supplementary-materials)), which aligns well with previous estimates ([39](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r39)).
 
-#### Comparison to Previous Estimates
+#### Comparison to Previous Estimates.
 
 There are few studies available to compare our ice mass changes estimated at the basin and sub-basin scales ([15](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r15), [39](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r39), [40](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r40)). The most comprehensive is ref. [15](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r15), which provides 1979–2017 annual ice discharge rates ($D$) at all AIS drainage basins using the flux gate method. We compare two long-term components (linear trend and acceleration) of our indirectly derived ice discharge estimate with those directly obtained from the flux gate method. We also incorporate results from other studies ([39](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r39), [40](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r40)) for several other glaciers. For a comprehensive comparison of long-term components within basins, the linear trends and accelerations in $- \mathrm{Δ}\boldsymbol{D}$ are estimated from each dataset during the period 2003–2017. We then normalized to specific mass balance (mass change per unit area) by dividing by each glacier’s area. For comparison between different datasets for $- \mathrm{Δ}\boldsymbol{D}$, we select glaciers that fulfill the following criteria:
 
@@ -171,7 +171,7 @@ Our results not only provide insight into the intricate imbalance of ice dischar
 
 ## Materials and Methods
 
-### Ice Mass Change
+### Ice Mass Change.
 
 To estimate Antarctic ice mass change, we used the constrained linear deconvolution (CLD) method developed by ref. [22](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r22). This approach spatially combines ice mass changes derived from satellite gravimetry (GRACE and GRACE Follow-On (GRACE-FO)) and multimission satellite altimetry. Compared with previous approaches that combined GRACE and altimetry data ([54](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r54)–[56](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r56)), this method effectively resolves spatial leakages inherently presented in GRACE data and provides higher temporal resolution (monthly intervals). Let the ice mass loads from GRACE and GRACE-FO to be $M_{G}$, and those from altimetry to be $\langle m\rangle$, the combined estimates ($\hat{m}$) can be calculated using a linear deconvolution as follows ([22](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r22)):
 
@@ -191,11 +191,11 @@ For $\langle m\rangle$, we used multimission satellite altimetry data estimated 
 
 For uncertainties of GRACE/GRACE-FO included in matrix $P$, we used formal uncertainty of GRACE and GRACE-FO data. In the case of altimetry uncertainties for $Q$, we used the error from ref. [68](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r68) estimated from the analysis of cross-over observations.
 
-### SMB
+### SMB.
 
 For mass balance partitioning, for SMB, we used output of the Regional Atmospheric Climate Model (RACMO) version 2.3p2 ([30](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r30)). RACMO is forced by European Centre for Medium-Range Weather Forecasts (ECWMF) reanalysis, which is known for its accurate representation of SMB variability over Antarctica ([31](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r31)). The data provide SMB variables with a relatively high spatial resolution (27 km) at monthly time intervals since January 1979. A 10% uncertainty in monthly SMB was assumed based on the SMB bias estimates against in situ observations ([30](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r30)).
 
-### Ice Mass Change Partitioning
+### Ice Mass Change Partitioning.
 
 The ice mass changes over a glacier basin ($\mathrm{Δ}\boldsymbol{M}$) represents/equals the difference between the time-integrated monthly SMB ($\mathit{SMB}$) and ice discharge ($D$):
 
@@ -229,7 +229,7 @@ $$
 
 where $a_{1}$ and $a_{2}$ are linear trends and accelerations to be estimated. In practice, the regression was performed using Hector software ([72](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r72)) to account for the correlated characteristics of errors (see next section for more details).
 
-### Uncertainties
+### Uncertainties.
 
 To comprehensively evaluate the statistical significance of the estimated linear trend and accelerations in $\mathrm{Δ}\boldsymbol{M}$, we considered three different sources of error.
 
@@ -263,15 +263,21 @@ B.-H.K. and K.-W.S. designed research; B.-H.K. and K.-W.S. performed research; B
 
 The authors declare no competing interest.
 
-## Supplementary Materials
+## Supporting Information
 
 Appendix 01 (PDF)
 
-[Download, PDF (12.01 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2322622121/suppl_file/pnas.2322622121.sapp.pdf)
+[pnas.2322622121.sapp.pdf, PDF (12.01 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2322622121/suppl_file/pnas.2322622121.sapp.pdf)
 
 Dataset S01 (XLSX)
 
-[Download, XLSX (1.19 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2322622121/suppl_file/pnas.2322622121.sd01.xlsx)
+[pnas.2322622121.sd01.xlsx, XLSX (1.19 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2322622121/suppl_file/pnas.2322622121.sd01.xlsx)
+
+#### Notes
+
+1
+
+To whom correspondence may be addressed. Email: [seokiweon@snu.ac.kr](mailto:seokiweon@snu.ac.kr).
 
 ## References (78 total, showing 78)
 
@@ -319,11 +325,11 @@ Dataset S01 (XLSX)
 
 22. B. H. Kim et al., Antarctic ice mass change (2003–2016) jointly estimated by satellite gravimetry and altimetry. *J. Geophys. Res.: Solid Earth* **127**, e2021JB023297 (2022). https://doi.org/10.1029/2021jb023297
 
-23. H. J. Zwally, M. G. Giovinetto, M. A. Beckley, J. L. Saba, Antarctic and greenland drainage system, GSFC cryospheric sciences laboratory. https://earth.gsfc.nasa.gov/cryo/data/polar-altimetry/antarctic-and-greenland-drainage-systems. Accessed 1 December 2022.
+23. H. J. Zwally, M. G. Giovinetto, M. A. Beckley, J. L. Saba, Antarctic and greenland drainage system, GSFC cryospheric sciences laboratory. [https://earth.gsfc.nasa.gov/cryo/data/polar-altimetry/antarctic-and-greenland-drainage-systems](https://earth.gsfc.nasa.gov/cryo/data/polar-altimetry/antarctic-and-greenland-drainage-systems). Accessed 1 December 2022.
 
-24. J. Mouginot, B. Scheuchl, E. Rignot MEaSUREs Antarctic Boundaries for IPY 2007–2009 from Satellite Radar, Version 2. https://doi.org/10.5067/AXE4121732AD. Accessed 1 December 2022.
+24. J. Mouginot, B. Scheuchl, E. Rignot MEaSUREs Antarctic Boundaries for IPY 2007–2009 from Satellite Radar, Version 2. [https://doi.org/10.5067/AXE4121732AD](https://doi.org/10.5067/AXE4121732AD). Accessed 1 December 2022.
 
-25. E. Rignot, J. Mouginot, B. Scheuchl, *MEaSUREs InSAR-Based Antarctica Ice Velocity Map* (NASA DAAC at the National Snow and Ice Data Center, Boulder, Colorado USA, 2011), 10.5067/MEASURES/CRYOSPHERE/nsidc-0484.001.
+25. E. Rignot, J. Mouginot, B. Scheuchl, *MEaSUREs InSAR-Based Antarctica Ice Velocity Map* (NASA DAAC at the National Snow and Ice Data Center, Boulder, Colorado USA, 2011), [10.5067/MEASURES/CRYOSPHERE/nsidc-0484.001](https://10.5067/MEASURES/CRYOSPHERE/nsidc-0484.001).
 
 26. T. A. Scambos, T. M. Haran, M. A. Fahnestock, T. H. Painter, J. Bohlander, MODIS-based Mosaic of Antarctica (MOA) data sets: Continent-wide surface morphology and snow grain size. *Remote Sens. Environ.* **111**, 242–257 (2007). https://doi.org/10.1016/j.rse.2006.12.020
 
@@ -333,7 +339,7 @@ Dataset S01 (XLSX)
 
 29. I. Velicogna, T. C. Sutterley, M. R. van den Broeke, Regional acceleration in ice mass loss from Greenland and Antarctica using GRACE time-variable gravity data. *Geophys. Res. Lett.* **41**, 8130–8137 (2014). https://doi.org/10.1002/2014gl061052
 
-30. J. M. van Wessem et al., Modelling the climate and surface mass balance of polar ice sheets using RACMO2–Part 2: Antarctica (1979–2016). *Cryosphere* **12**, 1479–1498 (2018). https://doi.org/10.5194/tc-12-1479-2018
+30. J. M. van Wessem et al., Modelling the climate and surface mass balance of polar ice sheets using RACMO2 – Part 2: Antarctica (1979–2016). *Cryosphere* **12**, 1479–1498 (2018). https://doi.org/10.5194/tc-12-1479-2018
 
 31. D. H. Bromwich, J. P. Nicolas, A. J. Monaghan, An assessment of precipitation changes over antarctica and the Southern Ocean since 1989 in Contemporary global reanalyses. *J. Clim.* **24**, 4189–4209 (2011). https://doi.org/10.1175/2011jcli4074.1
 
@@ -353,7 +359,7 @@ Dataset S01 (XLSX)
 
 39. B. W. J. Miles et al., High spatial and temporal variability in Antarctic ice discharge linked to ice shelf buttressing and bed geometry. *Sci. Rep.* **12**, 10968 (2022). https://doi.org/10.1038/s41598-022-13517-2
 
-40. B. J. Davison, A. E. Hogg, T. Slater, R. Rigby Antarctic Ice Sheet grounding line discharge from 1996 through 2023. *Earth Syst. Sci. Data Discuss.* (2023), 10.5194/essd-2023-448.
+40. B. J. Davison, A. E. Hogg, T. Slater, R. Rigby Antarctic Ice Sheet grounding line discharge from 1996 through 2023. *Earth Syst. Sci. Data Discuss.* (2023), [10.5194/essd-2023-448](https://10.5194/essd-2023-448).
 
 41. B. W. J. Miles et al., Recent acceleration of Denman Glacier (1972–2017), East Antarctica, driven by grounding line retreat and changes in ice tongue configuration. *Cryosphere* **15**, 663–676 (2021). https://doi.org/10.5194/tc-15-663-2021
 
@@ -361,11 +367,11 @@ Dataset S01 (XLSX)
 
 43. W. van der Wal, P. L. Whitehouse, E. J. O. Schrama, Effect of GIA models with 3D composite mantle viscosity on GRACE mass balance estimates for Antarctica. *Earth Planet. Sci. Lett.* **414**, 134–143 (2015). https://doi.org/10.1016/j.epsl.2015.01.001
 
-44. H. Hersbach et al., ERA5 Monthly Averaged Data on Single Levels from 1940 to Present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS). https://doi.org/10.24381/cds.f17050d7. Accessed 20 May 2024.
+44. H. Hersbach et al., ERA5 Monthly Averaged Data on Single Levels from 1940 to Present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS). [https://doi.org/10.24381/cds.f17050d7](https://doi.org/10.24381/cds.f17050d7). Accessed 20 May 2024.
 
-45. Global Modeling and Assimilation Office (GMAO), MERRA-2 tavgM\_2d\_flx\_Nx: 2d, Monthly Mean, Time-Averaged, Single-Level, Assimilation, Surface Flux Diagnostics V5.12.4. *Goddard Earth Sciences Data and Information Services Center (GES DISC*). https://doi.org/10.5067/0JRLVL8YV2Y4. Accessed 20 May 2024.
+45. Global Modeling and Assimilation Office (GMAO), MERRA-2 tavgM\_2d\_flx\_Nx: 2d, Monthly Mean, Time-Averaged, Single-Level, Assimilation, Surface Flux Diagnostics V5.12.4. *Goddard Earth Sciences Data and Information Services Center (GES DISC*). [https://doi.org/10.5067/0JRLVL8YV2Y4](https://doi.org/10.5067/0JRLVL8YV2Y4). Accessed 20 May 2024.
 
-46. S. Kobayashi et al., The JRA-55 Reanalysis: General Specifications and Basic Characteristics. Japan Meteorological Agency. https://doi.org/10.2151/jmsj.2015-001. Accessed 20 May 2024.
+46. S. Kobayashi et al., The JRA-55 Reanalysis: General Specifications and Basic Characteristics. Japan Meteorological Agency. [https://doi.org/10.2151/jmsj.2015-001](https://doi.org/10.2151/jmsj.2015-001). Accessed 20 May 2024.
 
 47. R. Mottram et al., What is the surface mass balance of Antarctica? An intercomparison of regional climate model estimates. *Cryosphere* **15**, 3751–3784 (2021). https://doi.org/10.5194/tc-15-3751-2021
 
@@ -387,9 +393,9 @@ Dataset S01 (XLSX)
 
 56. I. Sasgen, H. Konrad, V. Helm, K. Grosfeld, High-resolution mass trends of the antarctic ice sheet through a spectral combination of satellite gravimetry and radar altimetry observations. *Remote Sensing* **11**, 144 (2019). https://doi.org/10.3390/rs11020144
 
-57. GRACE, GRACE\_GSM\_L2\_GRAV\_CSR\_RL06 (Ver. 6.0. PO.DAAC, CA, 2018). https://doi.org/10.5067/GRGSM-20C06. Accessed 1 December 2022.
+57. GRACE, GRACE\_GSM\_L2\_GRAV\_CSR\_RL06 (Ver. 6.0. PO.DAAC, CA, 2018). [https://doi.org/10.5067/GRGSM-20C06](https://doi.org/10.5067/GRGSM-20C06). Accessed 1 December 2022.
 
-58. GRACE-FO, GRACEFO\_L2\_CSR\_MONTHLY\_0062 (Ver. 6.2. PO.DAAC, CA, 2023). https://doi.org/10.5067/GFL20-MC062. Accessed 1 December 2022.
+58. GRACE-FO, GRACEFO\_L2\_CSR\_MONTHLY\_0062 (Ver. 6.2. PO.DAAC, CA, 2023). [https://doi.org/10.5067/GFL20-MC062](https://doi.org/10.5067/GFL20-MC062). Accessed 1 December 2022.
 
 59. B.-H. Kim, J. Eom, K.-W. Seo, C. R. Wilson, Spurious barometric pressure acceleration in Antarctica and propagation into GRACE Antarctic mass change estimates. *Geophys. J. Int.* **206**, 1306–1314 (2016). https://doi.org/10.1093/gji/ggw211
 
@@ -429,4 +435,4 @@ Dataset S01 (XLSX)
 
 77. P. L. Whitehouse, M. J. Bentley, G. A. Milne, M. A. King, I. D. Thomas, A new glacial isostatic adjustment model for Antarctica: Calibrated and tested using observations of relative sea-level change and present-day uplift rates. *Geophys. J. Int.* **190**, 1464–1482 (2012). https://doi.org/10.1111/j.1365-246x.2012.05557.x
 
-78. B.-H. Kim et al., Antarctic Ice Mass Change (2003-2020) Jointly Estimated by Satellite Gravimetry and Altimetry. Korea Polar Data Center, Korea Polar Research Institute. https://dx.doi.org/doi:10.22663/KOPRI-KPDC-00002466.1. Deposited 10 June 2024.
+78. B.-H. Kim et al., Antarctic Ice Mass Change (2003-2020) Jointly Estimated by Satellite Gravimetry and Altimetry. Korea Polar Data Center, Korea Polar Research Institute. [https://dx.doi.org/doi:10.22663/KOPRI-KPDC-00002466.1](https://dx.doi.org/doi:10.22663/KOPRI-KPDC-00002466.1). Deposited 10 June 2024.

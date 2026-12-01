@@ -91,7 +91,13 @@ def test_original_article_figure_candidates_download_and_assembly(case, tmp_path
         asset = selected[0]
         url = next(
             str(asset[key])
-            for key in ("url", "source_url", "original_url", "download_url")
+            for key in (
+                "url",
+                "source_url",
+                "original_url",
+                "download_url",
+                "preview_url",
+            )
             if token in str(asset.get(key) or "")
         )
         body = golden_criteria_asset(doi, "body_assets/" + filename).read_bytes()
@@ -149,6 +155,13 @@ def test_original_article_figure_candidates_download_and_assembly(case, tmp_path
     assert len(final) == 1
     assert final[0].caption == downloaded.get("caption")
     assert final[0].caption
+    if provider == "tandf":
+        from bs4 import BeautifulSoup
+
+        figure = BeautifulSoup(html, "lxml").select_one(".figureView")
+        description = figure.select_one(".long-desc-content").get_text(" ", strip=True)
+        assert final[0].caption.count(description) == 1
+        assert rendered.count(description) == 1
     anchor = CAPTION_ANCHORS[provider] or final[0].caption
     assert anchor in final[0].caption
     plain = re.sub(r"[\s*_]+", " ", rendered)

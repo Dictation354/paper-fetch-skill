@@ -192,3 +192,140 @@ def test_abstract_only_capture_routes_to_same_article_pdf(tmp_path):
         hashlib.sha256(delivered.encode()).hexdigest()
         == fixture.load_expected()["pdf_body_sha256"]
     )
+
+
+def test_archived_aip_reading_columns_round_trip_with_notes_keywords_and_reference_links():
+    from urllib.parse import urljoin
+
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.providers.aip import AipClient
+    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+    from tests.support.markdown_presentation import visible_markdown
+
+    client = AipClient(None, {})
+    for doi in (AIP_STRUCTURE_DOI, AIP_TABLE_FORMULA_DOI, "10.1063/5.0260731"):
+        fixture = golden_corpus_fixture_for_doi(doi)
+        originals = [fixture.raw_path]
+        older = fixture.raw_path.parents[2] / "original.html"
+        if older.exists():
+            originals.append(older)
+        for path in originals:
+            html = path.read_text()
+            soup = BeautifulSoup(html, "lxml")
+            body = soup.select_one(".article-body")
+            source = fixture.source_url
+            md, fields = client.extract_markdown(html, source, metadata={"doi": doi})
+            payload = RawFulltextPayload(
+                provider="aip",
+                content=ProviderContent(
+                    route_kind="html",
+                    source_url=source,
+                    content_type="text/html",
+                    body=html.encode(),
+                    markdown_text=md,
+                    extracted_assets=fields["extracted_assets"],
+                    diagnostics={
+                        "extraction": fields,
+                        "availability_diagnostics": fields["availability_diagnostics"],
+                    },
+                ),
+            )
+            current = client.to_article_model({"doi": doi}, payload)
+            encoded = article_from_payload(current.to_dict())
+            markdown = encoded.to_ai_markdown(
+                include_refs="all", asset_profile="all", max_tokens="full_text"
+            )
+            assert markdown == current.to_ai_markdown(
+                include_refs="all", asset_profile="all", max_tokens="full_text"
+            )
+            expected_headings = body.select(
+                ".widget-ArticleFulltext h2.jumplink-heading, .widget-ArticleFulltext h3.jumplink-heading, .widget-ArticleFulltext h4.section-title"
+            )
+            expected_headings = [
+                n
+                for n in expected_headings
+                if n.get("id") and not n.css.match(".backreferences-title")
+            ]
+            expected_by_id = {
+                "#" + heading.css.escape(heading["id"]): int(heading.name[1])
+                for heading in expected_headings
+            }
+            observed = [
+                (section.source_selector, section.level)
+                for section in encoded.sections
+                if section.heading and section.source_selector in expected_by_id
+            ]
+            assert observed == list(expected_by_id.items())
+            notice = body.find(
+                "h2", attrs={"data-section-title": "SUPPLEMENTARY MATERIAL"}
+            )
+            assert (
+                next(
+                    s.kind
+                    for s in encoded.sections
+                    if s.source_selector == "#" + notice.css.escape(notice["id"])
+                )
+                == "supplementary"
+            )
+            for section in encoded.sections:
+                assert (
+                    section.source_selector
+                    and soup.select_one(section.source_selector) is not None
+                )
+            notes = " ".join(
+                s.text for s in encoded.sections if s.kind == "front_matter"
+            )
+            for note in soup.select(
+                ".widget-ArticleTopInfo .wi-footnotes .article-footnote"
+            ):
+                for piece in note.stripped_strings:
+                    assert _words(piece) in _words(visible_markdown(notes)), (
+                        doi,
+                        piece,
+                    )
+                for link in note.select("a[href]"):
+                    if link["href"].startswith("mailto:"):
+                        assert link["href"] in notes
+            topics = body.select(
+                ".article-metadata-taxonomies > .content-metadata:has(> .article-metadata-taxonomies-title) > a[href]"
+            )
+            assert all(
+                t.get_text(" ", strip=True) in encoded.metadata.keywords for t in topics
+            )
+            citations = body.select(".ref-list .ref .mixed-citation")
+            for node, ref in zip(citations, encoded.references, strict=True):
+                for link in node.select("a[href]"):
+                    if link.find_parent(class_="citation-links") is None:
+                        assert urljoin(source, link["href"]) in ref.raw, (
+                            doi,
+                            link["href"],
+                        )
+            for viewer in body.select("#articlefulltext_figshare figshare-widget"):
+                for link in viewer.select(
+                    'nav[aria-label="Figshare"] a[aria-label][href]'
+                ):
+                    assert link["href"] in markdown
+                for name in viewer.select(
+                    "header span.frontend-filesViewer-inlineMode-header-module__fileName--l1HGx"
+                ):
+                    assert name.get_text(strip=True) in visible_markdown(markdown)
+            controls = body.select(
+                ".graphic-wrap .fig-orig a, .fig-modal > .close-reveal-modal, .citation-links a"
+            )
+            assert controls
+            assert all(
+                x not in markdown
+                for x in (
+                    "Open figure viewer",
+                    "Download slide",
+                    "Google Scholar",
+                    "Search ADS",
+                    "Showing 1/2:",
+                )
+            )
+            assert all(
+                s.get_text(strip=True) not in markdown.split("\n\n")
+                for s in body.select(
+                    ".permissionstatement-section-wrapper > .copyright-holder"
+                )
+            )

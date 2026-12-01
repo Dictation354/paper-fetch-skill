@@ -9,24 +9,14 @@ from typing import Any
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
-    AMS_DOM_POSTPROCESS_CLEANUP_SELECTORS,
-    AMS_FRONT_MATTER_EXACT_TEXTS,
-    AMS_FRONT_MATTER_PUBLICATION_KEYWORDS,
-    AMS_MARKDOWN_PROMO_TOKENS,
-    AMS_POST_CONTENT_BREAK_TOKENS,
     AMS_SITE_RULE_OVERRIDES,
-    ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
-    DomHooks,
-    MarkdownHooks,
-    ProviderCleanupRules,
     ProviderFormulaRules,
-    ProviderFrontMatterRules,
     ProviderHtmlRules,
 )
 from ..publisher_identity import normalize_doi
 from ..quality.html_signals import AMS_TEXT_MARKER_SIGNAL_SET
 from ..utils import extend_unique, normalize_text
-from . import _ams_authors, _ams_dom, _ams_markdown, browser_workflow
+from . import _ams_authors, browser_workflow
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, ProviderBundle
 
@@ -141,10 +131,6 @@ class AmsClient(browser_workflow.BrowserWorkflowClient):
             )
         return candidates
 
-    def to_article_model(self, *args, **kwargs):
-        article = super().to_article_model(*args, **kwargs)
-        return _ams_markdown.normalize_article_model(article)
-
 
 PROVIDER_BUNDLE = ProviderBundle(
     browser_asset_policy=BrowserAssetPolicy(click_supplements=True),
@@ -152,11 +138,6 @@ PROVIDER_BUNDLE = ProviderBundle(
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
-        cleanup=ProviderCleanupRules(
-            markdown_promo_tokens=AMS_MARKDOWN_PROMO_TOKENS,
-            dom_postprocess_cleanup_selectors=AMS_DOM_POSTPROCESS_CLEANUP_SELECTORS,
-            post_content_break_tokens=AMS_POST_CONTENT_BREAK_TOKENS,
-        ),
         availability=AvailabilityPolicy(
             paywall_gate_selectors="button[data-popover-anchor]",
             paywall_gate_pattern=r"purchase article",
@@ -166,26 +147,9 @@ PROVIDER_BUNDLE = ProviderBundle(
             site_rule_overrides=AMS_SITE_RULE_OVERRIDES,
             text_marker_signal_set=AMS_TEXT_MARKER_SIGNAL_SET,
         ),
-        front_matter=ProviderFrontMatterRules(
-            exact_texts=AMS_FRONT_MATTER_EXACT_TEXTS,
-            contains_tokens=ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
-            publication_keywords=AMS_FRONT_MATTER_PUBLICATION_KEYWORDS,
-        ),
         formula=ProviderFormulaRules(
             container_tokens=("formula",),
             display_selectors=("div.formula",),
-        ),
-        dom_hooks=DomHooks(
-            before_block_normalization=_ams_dom.ams_before_block_normalization,
-            after_block_normalization=_ams_dom.ams_after_block_normalization,
-            body_container=_ams_dom.ams_body_container,
-            asset_body_container=_ams_dom.ams_asset_body_container,
-            asset_figure_extraction=_ams_dom.ams_asset_figure_extraction,
-        ),
-        markdown_hooks=MarkdownHooks(
-            normalize_markdown=_ams_markdown.ams_normalize_markdown,
-            classify_heading=_ams_markdown.ams_classify_heading,
-            keep_unknown_abstract_block=_ams_markdown.ams_keep_unknown_abstract_block,
         ),
     ),
     sources=_PROVIDER_DEFINITION.sources,

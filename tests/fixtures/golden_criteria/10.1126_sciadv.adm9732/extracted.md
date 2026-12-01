@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9450
+token_estimate: 9490
 ---
 
 # Disturbance amplifies sensitivity of dryland productivity to precipitation variability
@@ -27,11 +27,12 @@ We analyzed average annual NPP across gradients of mean annual precipitation (MA
 
 **Table 1.** Model selection table with values indicating overall model fit and fixed-effect covariates of linear models used.
 
-| Model | df | *R*<sup>2</sup> | *R*<sup>2</sup> without random effects | Delta AICc | Weight | Covariates |
+| Model                     | df  | *R*<sup>2</sup> | *R*<sup>2</sup> without random effects | Delta AICc | Weight | Covariates                                                                                                                                           |
 | ------------------------- | --- | --------------- | -------------------------------------- | ---------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Composition + Disturbance | 13  | 0.624           | 0.619                                  | 10.6       | 0.005  | MAP, Pdev, MAP\*Pdev, MAP\*Woody, MAP\*Herb, Pdev\*Woody, Pdev\*Herb, MAP\*Woody\*1/√YSD, MAP\*Herb\*1/√YSD, Pdev\*Woody\*1/√YSD, Pdev\*Herb\*1/√YSD |
 | Composition               | 9   | 0.623           | 0.621                                  | 0          | 0.995  | MAP, Pdev, MAP\*Pdev, MAP\*Woody, MAP\*Herb, Pdev\*Woody, Pdev\*Herb                                                                                 |
 | Disturbance               | 8   | 0.604           | 0.477                                  | 13,037     | 0      | MAP, Pdev, MAP\*Pdev MAP\*1/√YSD, MAP\*Pdev\*1/√YSD                                                                                                  |
+
 
 The disturbance model includes covariates of years since disturbance (YSD) and precipitation data of mean annual precipitation (MAP) and annual deviations from MAP (Pdev). The composition model includes covariates of woody (Woody) and herbaceous (Herb) plant cover and precipitation data. The composition + disturbance model includes woody and herbaceous plant cover, precipitation data, and YSD.
 
@@ -155,7 +156,7 @@ Table S1
 
 References
 
-[Download, PDF (880.25 KB)](https://www.science.org/doi/suppl/10.1126/sciadv.adm9732/suppl_file/sciadv.adm9732_sm.pdf)
+[sciadv.adm9732\_sm.pdf, PDF (880.25 KB)](https://www.science.org/doi/suppl/10.1126/sciadv.adm9732/suppl_file/sciadv.adm9732_sm.pdf)
 
 ## References (38 total, showing 38)
 
@@ -233,4 +234,4 @@ References
 
 37. D. Bates, M. Mächler, B. Bolker, S. Walker, Fitting linear mixed-effects models using lme4. arXiv:1406.5823 \[stat.CO\] (2015).
 
-38. A. Trabucco, Z. Robert, Global aridity index and potential evapotranspiration (ET0) climate database v3, figshare (2022); https://doi.org/10.6084/m9.figshare.7504448.v4.
+38. A. Trabucco, Z. Robert, Global aridity index and potential evapotranspiration (ET0) climate database v3, figshare (2022); [https://doi.org/10.6084/m9.figshare.7504448.v4](https://doi.org/10.6084/m9.figshare.7504448.v4).

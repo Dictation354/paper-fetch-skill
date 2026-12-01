@@ -8,14 +8,42 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14452
+token_estimate: 15155
 ---
 
 # Efficient implementation of the linear layer of block ciphers with large MDS matrices based on a new lookup table technique
 
+## Author contributions
+
+Tran Thi Luong: Data curation, Methodology, Resources, Writing – original draft
+
+## Author contributions
+
+Nguyen Van Long: Validation, Visualization, Writing – review & editing
+
+## Author contributions
+
+Bay Vo: Conceptualization, Validation, Writing – review & editing
+
+## Competing interests
+
+The authors have declared that no competing interests exist.
+
+## Correspondence
+
+\* E-mail: vd.bay@hutech.edu.vn
+
 ## Abstract
 
 Block cipher is a cryptographic field that is now widely applied in various domains. Besides its security, deployment issues, implementation costs, and flexibility across different platforms are also crucial in practice. From an efficiency perspective, the linear layer is often the slowest transformation and requires significant implementation costs in block ciphers. Many current works employ lookup table techniques for linear layers, but they are quite costly and do not save memory storage space for the lookup tables. In this paper, we propose a novel lookup table technique to reduce memory storage when executing software. This technique is applied to the linear layer of block ciphers with recursive Maximum Distance Separable (MDS) matrices, Hadamard MDS matrices, and circulant MDS matrices of considerable sizes (e.g. sizes of 16, 32, 64, and so on). The proposed lookup table technique leverages the recursive property of linear matrices and the similarity in elements of Hadamard or circulant MDS matrices, allowing the construction of a lookup table for a submatrix instead of the entire linear matrix. The proposed lookup table technique enables the execution of the diffusion layer with unchanged computational complexity (number of XOR operations and memory accesses) compared to conventional lookup table implementations but allows a substantial reduction in memory storage for the pre-computed tables, potentially reducing the storage needed by 4 or 8 times or more. The memory storage will be reduced even more as the size of the MDS matrix increases. For instance, analysis shows that when the matrix size is 64, the memory storage ratio with the proposed lookup table technique decreases by 87.5% compared to the conventional lookup table technique. This method also allows for more flexible software implementations of large-sized linear layers across different environments.
+
+## Funding
+
+The author(s) received no specific funding for this work.
+
+## Data availability
+
+All relevant data are within the paper and its Supporting Information files.
 
 ## 1. Introduction
 
@@ -66,10 +94,10 @@ Implementation parameters based on lookup tables for linear matrices in \[22–2
 
 | №   | Cipher                                                    | Matrix size, Finite field     | Register size (bits) | Lookup table size | Number of lookup tables | Number of memory accesses | Number of XORs | Size of the linear transform |
 | --- | --------------------------------------------------------- | ----------------------------- | -------------------- | ----------------- | ----------------------- | ------------------------- | -------------- | ---------------------------- |
-| 1 | LED block cipher \[25\]                                   | 4×4,<br>*GF*(2<sup>4</sup>) | 16 | 128 B | 4 | 4 | 4 | 16 bits |
-| 2 | AES block cipher \[22, 23\]) | 4×4,<br>*GF*(2<sup>8</sup>) | 32 | 4 KB | 4 | 4 | 4 | 32 bits |
-| 3 | Whirlpool \[46, 47\], Streebog \[42\], Kalyna \[43, 44\]) | 8×8,<br>*GF*(2<sup>8</sup>) | 64 | 16 KB | 8 | 8 | 8 | 64 bits |
-| 4 | Kuznyechik \[24, 32\]                                     | 16×16,<br>*GF*(2<sup>8</sup>) | 64 | 64 KB | 32 | 32 | 32 | 128 bits |
+| 1   | LED block cipher \[25\]                                   | 4×4,<br>*GF*(2<sup>4</sup>)   | 16                   | 128 B             | 4                       | 4                         | 4              | 16 bits                      |
+| 2   | AES block cipher \[22, 23\])                              | 4×4,<br>*GF*(2<sup>8</sup>)   | 32                   | 4 KB              | 4                       | 4                         | 4              | 32 bits                      |
+| 3   | Whirlpool \[46, 47\], Streebog \[42\], Kalyna \[43, 44\]) | 8×8,<br>*GF*(2<sup>8</sup>)   | 64                   | 16 KB             | 8                       | 8                         | 8              | 64 bits                      |
+| 4   | Kuznyechik \[24, 32\]                                     | 16×16,<br>*GF*(2<sup>8</sup>) | 64                   | 64 KB             | 32                      | 32                        | 32             | 128 bits                     |
 
 Hereby, it is evident that the lookup table implementations in these documents do not save memory storage for the lookup tables, especially when the size of the linear matrix is large. We will address this issue in this paper and provide a comparison table of our results with the implementation parameters in \[22–25, 32, 42–44, 46, 47\] at the end of the paper.
 
@@ -369,8 +397,8 @@ Comparison of general implementation parameters using the proposed lookup table 
 
 | Parameters                                  | Method for implementation using the lookup table                                                                                                                                                                                                            | Register size (bits) | Memory size requirement (in bits) for the lookup table | Number of lookup tables | Number of memory accesses | Number of XORs     | Size of the linear transform |
 | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------ | ----------------------- | ------------------------- | ------------------ | ---------------------------- |
-| *m* = 2<sup>*l*</sup>,<br>*l*≥4,<br>*n* = 8 | For matrix *M*<br>(using the conventional lookup table) | *h* | *nm*<sup>2</sup>2<sup>*n*</sup> | $\frac{nm^{2}}{h}$ | $\frac{nm^{2}}{h}$ | $\frac{nm^{2}}{h}$ | *mn* |
-| *m* = 2<sup>*l*</sup>,<br>*l*≥4,<br>*n* = 8 | <strong>For the matrix $\boldsymbol{A}^{\frac{\boldsymbol{h}}{\boldsymbol{n}}}$, or for $\frac{\boldsymbol{h}}{\boldsymbol{n}}$ the number of columns of *M* (when *M* is a Hadamard or Circulant matrix)</strong><br>**(using the proposed lookup table)** | *h* | <em>hm</em>2<sup>*n*</sup> | *m* | $\frac{nm^{2}}{h}$ | $\frac{nm^{2}}{h}$ | *mn* |
+| *m* = 2<sup>*l*</sup>,<br>*l*≥4,<br>*n* = 8 | For matrix *M*<br>(using the conventional lookup table)                                                                                                                                                                                                     | *h*                  | *nm*<sup>2</sup>2<sup>*n*</sup>                        | $\frac{nm^{2}}{h}$      | $\frac{nm^{2}}{h}$        | $\frac{nm^{2}}{h}$ | *mn*                         |
+| *m* = 2<sup>*l*</sup>,<br>*l*≥4,<br>*n* = 8 | <strong>For the matrix $\boldsymbol{A}^{\frac{\boldsymbol{h}}{\boldsymbol{n}}}$, or for $\frac{\boldsymbol{h}}{\boldsymbol{n}}$ the number of columns of *M* (when *M* is a Hadamard or Circulant matrix)</strong><br>**(using the proposed lookup table)** | *h*                  | <em>hm</em>2<sup>*n*</sup>                             | *m*                     | $\frac{nm^{2}}{h}$        | $\frac{nm^{2}}{h}$ | *mn*                         |
 
 Table 3 describes the complexity of the new implementation technique using lookup tables compared with the conventional lookup table techniques used in \[22–25, 32, 42–44, 46, 47\] for matrices of size *m* (*m* = 4, 8,16, 32, 64) over *GF*(2<sup>*n*</sup>).
 
@@ -380,20 +408,20 @@ Comparison of the parameters of the implementation using the proposed lookup tab
 
 | №   | Parameters          | Method for implementation using the lookup table                                                                   | Register size (bits) | Lookup table size         | Number of lookup tables | Number of memory accesses | Number of XORs | Size of the linear transform |
 | --- | ------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------- | ------------------------- | ----------------------- | ------------------------- | -------------- | ---------------------------- |
-| 1 | *m* = 4<br>*n* = 4 | For matrix *M*<br>(For example, the matrix of LED \[25\]) | 16 | 128 B | 4 | 4 | 4 | 16 bits |
-| 1 | *m* = 4<br>*n* = 4 | <strong>For matrix *A*</strong><sup>**2**</sup><strong>, half the number of columns of *H* or *C*</strong> | **8** | **64 B** | **4** | **8** | **8** | 16 bits |
-| 2 | *m* = 4<br>*n* = 8 | For matrix *M*<br>(For example, the matrix of AES \[22, 23\]) | 32 | 4 KB | 4 | 4 | 4 | 32 bits |
-| 2 | *m* = 4<br>*n* = 8 | <strong>For matrix *A*</strong><sup>**2**</sup><strong>, half the number of columns of *H* or *C*</strong><br>| **16** | **2 KB** | **4** | **8** | **8** | 32 bits |
-| 3 | *m* = 8<br>*n* = 4 | For matrix *M* | 32 | 4 KB | 8 | 8 | 8 | 32 bits |
-| 3 | *m* = 8<br>*n* = 4 | <strong>For matrix *A*</strong><sup>**4**</sup><strong>, half the number of columns of *H* or *C*</strong> | **16** | **2 KB** | **8** | **16** | **16** | 32 bits |
-| 4 | *m* = 8<br>*n* = 8 | For matrix *M*<br>(For example, the matrix of Whirlpool \[46, 47\], Streebog \[42\], Kalyna \[43, 44\]) | 64 | 16 KB | 8 | 8 | 8 | 64 bits |
-| 4 | *m* = 8<br>*n* = 8 | <strong>For matrix *A*</strong><sup>**4**</sup><strong>, half the number of columns of *H* or *C*</strong> | **32** | **8 KB** | **8** | **16** | **16** | 64 bits |
-| 5 | *m* = 16<br>*n* = 8 | For matrix *M*<br>(For example, the matrix of Kuznyechik \[24, 32\]) | 64 | 64 KB | 32 | 32 | 32 | 128 bits |
-| 5 | *m* = 16<br>*n* = 8 | <strong>For matrix *A*</strong><sup>**8**</sup><strong>, half the number of columns of *H* or *C*</strong> | **64** | <strong>*32 KB*</strong> | <strong>*16*</strong> | **32** | **32** | 128 bits |
-| 6 | *m* = 32<br>*n* = 8 | For matrix *M* | 64 | 256 KB | 128 | 128 | 128 | 256 bits |
-| 6 | *m* = 32<br>*n* = 8 | <strong>For matrix *A*</strong><sup>**8**</sup><strong>, a quarter of number of columns of *H* or *C*</strong> | **64** | <strong>*64 KB*</strong> | <strong>*32*</strong> | **128** | **128** | 256 bits |
-| 7 | *m* = 64<br>*n* = 8 | For matrix *M* | 64 | 1024 KB | 512 | 512 | 512 | 512 bits |
-| 7 | *m* = 64<br>*n* = 8 | <strong>For matrix *A*</strong><sup>**8**</sup><strong>, one per eight of number of columns of *H* or *C*</strong> | **64** | <strong>*128 KB*</strong> | <strong>*64*</strong> | **512** | **512** | 512 bits |
+| 1   | *m* = 4<br>*n* = 4  | For matrix *M*<br>(For example, the matrix of LED \[25\])                                                          | 16                   | 128 B                     | 4                       | 4                         | 4              | 16 bits                      |
+| 1   | *m* = 4<br>*n* = 4  | <strong>For matrix *A*</strong><sup>**2**</sup><strong>, half the number of columns of *H* or *C*</strong>         | **8**                | **64 B**                  | **4**                   | **8**                     | **8**          | 16 bits                      |
+| 2   | *m* = 4<br>*n* = 8  | For matrix *M*<br>(For example, the matrix of AES \[22, 23\])                                                      | 32                   | 4 KB                      | 4                       | 4                         | 4              | 32 bits                      |
+| 2   | *m* = 4<br>*n* = 8  | <strong>For matrix *A*</strong><sup>**2**</sup><strong>, half the number of columns of *H* or *C*</strong><br>     | **16**               | **2 KB**                  | **4**                   | **8**                     | **8**          | 32 bits                      |
+| 3   | *m* = 8<br>*n* = 4  | For matrix *M*                                                                                                     | 32                   | 4 KB                      | 8                       | 8                         | 8              | 32 bits                      |
+| 3   | *m* = 8<br>*n* = 4  | <strong>For matrix *A*</strong><sup>**4**</sup><strong>, half the number of columns of *H* or *C*</strong>         | **16**               | **2 KB**                  | **8**                   | **16**                    | **16**         | 32 bits                      |
+| 4   | *m* = 8<br>*n* = 8  | For matrix *M*<br>(For example, the matrix of Whirlpool \[46, 47\], Streebog \[42\], Kalyna \[43, 44\])            | 64                   | 16 KB                     | 8                       | 8                         | 8              | 64 bits                      |
+| 4   | *m* = 8<br>*n* = 8  | <strong>For matrix *A*</strong><sup>**4**</sup><strong>, half the number of columns of *H* or *C*</strong>         | **32**               | **8 KB**                  | **8**                   | **16**                    | **16**         | 64 bits                      |
+| 5   | *m* = 16<br>*n* = 8 | For matrix *M*<br>(For example, the matrix of Kuznyechik \[24, 32\])                                               | 64                   | 64 KB                     | 32                      | 32                        | 32             | 128 bits                     |
+| 5   | *m* = 16<br>*n* = 8 | <strong>For matrix *A*</strong><sup>**8**</sup><strong>, half the number of columns of *H* or *C*</strong>         | **64**               | <strong>*32 KB*</strong>  | <strong>*16*</strong>   | **32**                    | **32**         | 128 bits                     |
+| 6   | *m* = 32<br>*n* = 8 | For matrix *M*                                                                                                     | 64                   | 256 KB                    | 128                     | 128                       | 128            | 256 bits                     |
+| 6   | *m* = 32<br>*n* = 8 | <strong>For matrix *A*</strong><sup>**8**</sup><strong>, a quarter of number of columns of *H* or *C*</strong>     | **64**               | <strong>*64 KB*</strong>  | <strong>*32*</strong>   | **128**                   | **128**        | 256 bits                     |
+| 7   | *m* = 64<br>*n* = 8 | For matrix *M*                                                                                                     | 64                   | 1024 KB                   | 512                     | 512                       | 512            | 512 bits                     |
+| 7   | *m* = 64<br>*n* = 8 | <strong>For matrix *A*</strong><sup>**8**</sup><strong>, one per eight of number of columns of *H* or *C*</strong> | **64**               | <strong>*128 KB*</strong> | <strong>*64*</strong>   | **512**                   | **512**        | 512 bits                     |
 
 In Table 3, we can see that when the linear layer size is less than 128 bits, the complexity of the implementation using the matrix *M* according to the usual lookup table technique and that of the proposed method is different. In this case, the memory required according to the proposed method is less than half that of the usual one, and the number of XORs of the proposed method is twice as many as the usual one when making a lookup table for the matrix *M*. Note the lines highlighted in black in Table 3 represent the results of the proposed method.
 
@@ -459,29 +487,11 @@ As outlined in the original problem statement, the proposed approach is tailored
 
 In this article, we propose a new lookup table technique to reduce the storage memory when executing in the software. This technique applies to the linear layer of block ciphers with large MDS matrices such as recursive, Hadamard, or circulant ones. Accordingly, the proposed lookup table technique exploits the recursive properties of linear matrices, the similarity in the elements in each row of the Hadamard matrix or the circulant one, allowing the implementation of a linear layer with calculation complexity (number of XORs and memory accesses) to remain the same compared to the usual lookup table implementation. Furthermore, the proposed method allows a significant reduction in the memory for storing pre-calculated lookup tables, which can be reduced by up to 4 or 8 times or even more. The larger the size of the MDS matrices of the linear layer, the more benefits the proposed method has, which means the less storage memory it needs. Memory storage will decrease even more as the size of the MDS matrix increases. For example, when analyzing the case with a matrix size of 64, the memory storage ratio with the proposed lookup table technique decreases by 87.5% compared to the conventional lookup table technique. It is quite possible to apply the proposed approach to the case of a matrix for a complete block to increase the diffusion layer’s branch number or increase the security of the block cipher without raising the memory for the pre-calculated lookup tables. This method also allows more flexible implementation of large linear layers in different environments. Future research will focus on applying the proposed implementation method to practical ciphers using MDS matrices such as recursive, Hadamard, or circulant ones, and then we can accurately evaluate the efficiency of this method.
 
-## Competing interests
+## Supporting information
 
-The authors have declared that no competing interests exist.
+- [S1 File](https://doi.org/10.1371/journal.pone.0304873.s001):
 
-## Author contributions
-
-Tran Thi Luong: Data curation, Methodology, Resources, Writing – original draft
-
-Nguyen Van Long: Validation, Visualization, Writing – review & editing
-
-Bay Vo: Conceptualization, Validation, Writing – review & editing
-
-## Funding
-
-The author(s) received no specific funding for this work.
-
-## Data availability
-
-All relevant data are within the paper and its Supporting Information files.
-
-## Supplementary Materials
-
-- [S1 File](https://doi.org/10.1371/journal.pone.0304873.s001): S1 File (ZIP)
+(ZIP)
 
 ## References (47 total, showing 47)
 

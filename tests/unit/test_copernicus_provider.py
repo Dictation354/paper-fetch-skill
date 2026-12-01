@@ -556,7 +556,18 @@ class CopernicusProviderTests(unittest.TestCase):
                 "## 1 Introduction",
                 "## 2 Conclusions",
                 "## 3 Data availability",
-                "## Appendix",
+                "## 4 Appendix",
+            ],
+        )
+
+        self.assertEqual(
+            [(s.source_selector, s.kind) for s in payload.content.body_sections],
+            [
+                ("./back/notes[1]", "back_matter"),
+                ("./back/sec[1]", "body"),
+                ("./back/sec[2]", "body"),
+                ("./back/sec[3]", "body"),
+                ("./back/sec[4]", "back_matter"),
             ],
         )
 
@@ -995,3 +1006,186 @@ class CopernicusProviderTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_source_positions_roles_languages_and_links_survive_delivery():
+    from paper_fetch.models.codec import article_from_payload
+
+    abstract = b"<abstract xml:lang='en'><p>Same abstract.</p></abstract>"
+    translated = b"<trans-abstract xml:lang='de'><p>Same abstract.</p></trans-abstract>"
+    xml = _abstract_only_xml_fixture(
+        body=f"""<body><p>{_article_body_text()}</p>
+          <sec><title>Metrics</title><p>Repeated observation.</p>
+           <wrapper><sec><title>Permissions</title><p>Download metrics remain here.</p></sec></wrapper>
+           <sec><title>Permissions</title><p>Another observation.</p></sec>
+           <notes notes-type="dataavailability"><title>Data statement</title><p>Data released.</p></notes>
+           <disp-quote><p>Repeated observation.</p></disp-quote>
+           <list><list-item><p>After both subsections.</p></list-item></list>
+          </sec>
+          <p>No heading after the section.</p>
+        </body>""",
+        back="""<back><ref-list><title>References</title>
+          <ref id="r1"><mixed-citation>Article metrics, 2024. <ext-link xlink:href="https://doi.org/10.1000/abc">DOI</ext-link></mixed-citation></ref>
+          <p>Reference dataset uses the same metrics.</p></ref-list></back>""",
+    ).replace(
+        b"<abstract><p>This XML exposes metadata and an abstract but no usable body text.</p></abstract>",
+        abstract + translated,
+    )
+    landing = _landing_html(body="<nav>Website navigation and download tools.</nav>")
+    client = CopernicusClient(
+        RecordingTransport(
+            {
+                ("GET", LANDING_URL): http_response(LANDING_URL, landing, "text/html"),
+                ("GET", XML_URL): http_response(XML_URL, xml, "application/xml"),
+            }
+        ),
+        {},
+    )
+    original = client.fetch_result(
+        DOI, {"doi": DOI, "landing_page_url": LANDING_URL}, None
+    ).article
+    article = article_from_payload(original.to_dict())
+    assert article is not None and article.quality.has_fulltext
+    assert [(s.language, s.text) for s in article.sections if s.kind == "abstract"] == [
+        ("en", "Same abstract."),
+        ("de", "Same abstract."),
+    ]
+    assert [
+        (s.heading, s.level, s.text)
+        for s in article.sections
+        if s.heading == "Permissions"
+    ] == [
+        ("Permissions", 3, "Download metrics remain here."),
+        ("Permissions", 3, "Another observation."),
+    ]
+    parent = [s for s in article.sections if s.source_selector == "./body/sec[1]"]
+    assert [s.kind for s in parent] == ["body", "body"]
+    assert parent[0].text == "Repeated observation."
+    assert parent[1].text == "> Repeated observation.\n\n- After both subsections."
+    assert (
+        next(s.kind for s in article.sections if s.text == "Data released.")
+        == "data_availability"
+    )
+    markdown = article.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    assert (
+        markdown.count("Same abstract.") == 2
+        and markdown.count("Repeated observation.") == 2
+    )
+    ordered = [
+        "## Metrics",
+        "Repeated observation.",
+        "Download metrics remain here.",
+        "Another observation.",
+        "Data released.",
+        "Repeated observation.",
+        "After both subsections.",
+        "No heading after the section.",
+        "Reference dataset uses the same metrics.",
+        "Article metrics, 2024.",
+    ]
+    index = 0
+    for item in ordered:
+        index = markdown.index(item, index) + len(item)
+    assert (
+        "10.1000/abc" in markdown
+        and "Website navigation and download tools." not in markdown
+    )
+
+
+def test_nested_captions_and_notes_do_not_qualify_preview_as_fulltext():
+    xml = _abstract_only_xml_fixture(
+        body=f"""<body><sec><title>Results</title><sec><p>Brief text.
+          <fig id="f1"><label>Figure 1</label><caption><p>{_article_body_text()}</p></caption></fig>
+          Tail.</p></sec></sec></body>""",
+        back=f"<back><notes><p>{_article_body_text()}</p></notes></back>",
+    )
+    transport = RecordingTransport(
+        {
+            ("GET", LANDING_URL): http_response(
+                LANDING_URL, _landing_html(), "text/html"
+            ),
+            ("GET", XML_URL): http_response(XML_URL, xml, "application/xml"),
+            ("GET", PDF_URL): RequestFailure(503, "Injected PDF failure.", url=PDF_URL),
+        }
+    )
+    article = (
+        CopernicusClient(transport, {})
+        .fetch_result(DOI, {"doi": DOI, "landing_page_url": LANDING_URL}, None)
+        .article
+    )
+    assert not article.quality.has_fulltext
+    assert article.quality.content_kind == "abstract_only"
+    assert any("enough body text" in message for message in article.quality.warnings)
+    assert any(call["url"] == PDF_URL for call in transport.calls)
+    markdown = article.to_ai_markdown(include_refs="all", max_tokens="full_text")
+    assert "Brief text." in markdown and "Tail." in markdown and "Figure 1" in markdown
+
+
+def test_legacy_xml_encoded_inline_tags_keep_scientific_angle_brackets():
+    # Legacy Copernicus abstracts encode a second layer of inline HTML as XML
+    # character data. A literal variable and a nearby real subscript are distinct.
+    xml = _abstract_only_xml_fixture().replace(
+        b"This XML exposes metadata and an abstract but no usable body text.",
+        b"Use &lt;sample&gt; for the H&lt;sub&gt;2&lt;/sub&gt;O calculation.",
+    )
+    parsed = parse_copernicus_xml(xml, source_url=XML_URL)
+    assert parsed is not None
+    from bs4 import BeautifulSoup
+    from markdown_it import MarkdownIt
+
+    rendered = BeautifulSoup(
+        MarkdownIt().render(parsed.abstract_sections[0]["text"]), "html.parser"
+    )
+    assert rendered.get_text().strip() == "Use <sample> for the H2O calculation."
+    assert rendered.sub.get_text() == "2"
+
+
+def test_direct_body_paragraph_and_distinct_reused_figure_survive():
+    narrative = _article_body_text().strip()
+    figures = "".join(
+        f'<fig id="{identifier}"><label>Figure</label><caption><p>Same caption.</p></caption>'
+        '<graphic xlink:href="same.png"/></fig>'
+        for identifier in ("fig-a", "fig-b")
+    )
+    xml = _abstract_only_xml_fixture(
+        body=f"<body><p>{narrative}</p>{figures}</body>"
+    ).replace(
+        b"This XML exposes metadata and an abstract but no usable body text.",
+        narrative.encode(),
+    )
+    client = CopernicusClient(
+        RecordingTransport(
+            {
+                ("GET", LANDING_URL): http_response(
+                    LANDING_URL, _landing_html(), "text/html"
+                ),
+                ("GET", XML_URL): http_response(XML_URL, xml, "application/xml"),
+            }
+        ),
+        {},
+    )
+    article = client.fetch_result(
+        DOI, {"doi": DOI, "landing_page_url": LANDING_URL}, None
+    ).article
+    assert article.quality.has_fulltext
+    assert [(s.kind, s.source_selector) for s in article.sections] == [
+        ("abstract", "./front/article-meta/abstract[1]"),
+        ("body", "./body"),
+    ]
+    assert [a.anchor_key for a in article.assets if a.kind == "figure"] == [
+        "fig-a",
+        "fig-b",
+    ]
+    markdown = article.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    assert markdown.count(narrative) == 2
+    assert markdown.count("Same caption.") == 2
+    assert (
+        markdown.count(
+            "![Figure](https://acp.copernicus.org/articles/24/1/2024/same.png)"
+        )
+        == 2
+    )

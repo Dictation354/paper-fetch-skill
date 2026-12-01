@@ -168,6 +168,7 @@ class HtmlExtractionFailure(Exception):
         self.message = message
         self.details: dict[str, object] | None = None
         self.html_result: object | None = None
+        self.partial_extraction: tuple[str, dict[str, Any]] | None = None
 
 
 def summarize_html(html_text: str, limit: int = 1000) -> str:

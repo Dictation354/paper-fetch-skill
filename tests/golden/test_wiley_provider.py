@@ -291,3 +291,70 @@ def test_wiley_confirmed_403_extraction_failure_continues_next_candidate(
     ]
     assert attempts[0]["candidate_continuation"] is True
     pdf_fetch.assert_not_called()
+
+
+def test_wiley_preview_returns_source_sections_after_pdf_fails(tmp_path):
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.providers._pdf_common import PdfFetchFailure
+    from tests.paths import REPO_ROOT
+
+    doi = "10.1111/gcb.16414"
+    url = f"https://onlinelibrary.wiley.com/doi/{doi}"
+    html = (REPO_ROOT / "tests/fixtures/block/10.1111_gcb.16414/raw.html").read_text()
+    source = BeautifulSoup(html, "lxml")
+    assert source.select_one(".article-section__full") is None
+    expected = source.select_one("#gcb16414-sec-0013 p").get_text(" ", strip=True)
+    pdf = mock.Mock(side_effect=PdfFetchFailure("pdf_download_failed", "unavailable"))
+    fetched = browser_runtime.BrowserFetchedHtml(
+        source_url=url,
+        final_url=url,
+        html=html,
+        response_status=200,
+        response_headers={"content-type": "text/html"},
+        title="",
+        summary="",
+        browser_context_seed={},
+        diagnostics={},
+    )
+    runtime = browser_runtime.BrowserRuntimeConfig(
+        provider="wiley",
+        doi=doi,
+        artifact_dir=tmp_path,
+        headless=True,
+        user_agent=None,
+        profile_dir=None,
+        user_data_dir=None,
+    )
+    deps = replace(
+        default_browser_workflow_deps(),
+        load_runtime_config=mock.Mock(return_value=runtime),
+        ensure_runtime_ready=mock.Mock(),
+        fetch_html_with_browser=mock.Mock(return_value=fetched),
+        fetch_seeded_browser_pdf_payload=pdf,
+    )
+    client = wiley_provider.WileyClient(None, {}, deps=deps)
+    context = RuntimeContext(env={})
+    try:
+        result = client.fetch_result(
+            doi, {"doi": doi, "landing_page_url": url}, None, context=context
+        )
+    finally:
+        context.close()
+    pdf.assert_called_once()
+    article = result.article
+    assert article.quality.content_kind == "abstract_only"
+    assert len(article.references) == len(
+        source.select(".article-section__references li[data-bib-id]")
+    )
+    assert next(s for s in article.sections if s.kind == "abstract").language == "en"
+    assert (
+        next(s for s in article.sections if s.heading == "CONFLICT OF INTEREST").text
+        == expected
+    )
+    assert "All data used in this study" in next(
+        s.text for s in article.sections if s.kind == "data_availability"
+    )
+    assert expected in article.to_ai_markdown(
+        asset_profile="all", include_refs="all", max_tokens="full_text"
+    )

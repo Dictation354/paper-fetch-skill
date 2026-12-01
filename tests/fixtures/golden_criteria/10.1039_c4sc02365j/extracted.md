@@ -12,10 +12,12 @@ acquisition:
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14346
+token_estimate: 14377
 ---
 
 # Visible light C–H amidation of heteroarenes with benzoyl azides
+
+**Correspondence** Email: [Burkhard.Koenig@chemie.uni-regensburg.de](mailto:Burkhard.Koenig@chemie.uni-regensburg.de).
 
 ## Abstract
 
@@ -31,9 +33,11 @@ Benzoyl azides were used for the direct and atom economic C–H amidation of ele
 
 Introducing amide moieties into organic molecules is a key transformation in organic chemistry due to the ubiquitous presence of this functional group in natural products, pharmaceuticals or functional materials.<sup>1</sup> Amidation methods have been improved constantly in terms of functional group tolerance and conditions. Using transition metal catalysis, *e.g.* in Buchwald–Hartwig amidations, proved to be particularly advantageous.<sup>2</sup> However, some limitations still exist: catalytic systems can be expensive, and often high reaction temperatures and pre-functionalized substrates, *e.g.* halides or pseudo-halides ([Scheme 1a](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#sch1)) are required. More recently, different groups have developed C–H amidations for heteroarenes or arenes with or without the use of a directing group ([Scheme 1b](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#sch1)).<sup>3</sup> A drawback of this attractive strategy are the often required harsh reaction conditions. With the aim to improve direct C–H amidations towards milder conditions and a broader reaction scope we have developed a photocatalytic<sup>4</sup> variant of the reaction ([Scheme 1c](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#sch1)).
 
+**Scheme 1**
+
 ![Figure](body_assets/m_c4sc02365j-s1.png)
 
-**Scheme 1** Catalytic aromatic amidation reactions.
+Catalytic aromatic amidation reactions.
 
 Very few examples of photocatalyzed C–H amidations have been reported in the literature. MacMillan and coworkers<sup>[5](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#cit5)</sup> described in 2013 the amidation of enamines yielding α-amino aldehydes with good yields and excellent stereocontrol. A second example was reported by Sanford *et al.*<sup>[6](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#cit6)</sup> exploring the reactivity of *N*-acyloxyphtalimides under visible light to generate phthalimide radicals that add to arenes and heteroarenes with good to excellent yields. This methods has been recently extended to *N*-chlorophthalimide as aminating agent under photocatalytic conditions.<sup>[7](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#cit7)</sup> Yu *et al.* used activated hydroxylamines introducing amine groups into heteroarenes.<sup>[8](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#cit8)</sup> The reported methods require a functionalized aminating reagent<sup>5,8</sup> or yield phthalimide moieties.<sup>6,7</sup>
 
@@ -155,21 +159,27 @@ Protection of the N–H moiety of pyrrole is not necessary, which is advantageou
 
 Only benzofuran reacts with a significantly lower yield of 15% ([Table 3](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#tab3), entry 6), due to the formation of a side product (see mechanistic proposal). To illustrate the potential of the new method for synthesis, it was applied to the preparation of amide **6** having analgesic and anti-inflammatory properties ([Scheme 2](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#sch2)).<sup>[7](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#cit7)</sup> The previously reported route used trifold substituted hydrazine **4**, which is cyclized to the indole core and acylated to give the desired product **6**. This route is limited to symmetrical diarylhydrazines to avoid product mixtures in the cyclization step. The photocatalytic C–H-amidation gave the target compound in one step with a slightly improved yield of 65% ([Scheme 2](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#sch2)).
 
+**Scheme 2**
+
 ![Figure](body_assets/m_c4sc02365j-s2.png)
 
-**Scheme 2** Synthesis of compound **6** using photocatalytic C–H amidation with benzoyl azide **1g**.
+Synthesis of compound **6** using photocatalytic C–H amidation with benzoyl azide **1g**.
+
+**Scheme 3**
 
 ![Figure](body_assets/m_c4sc02365j-s3.png)
 
-**Scheme 3** Isolated oxazolines from the photoreaction.
+Isolated oxazolines from the photoreaction.
 
 ### Mechanistic investigations
 
 Benzoyl azides are known to loose dinitrogen upon sensitization yielding nitrenes, which convert into isocyanates by the Curtius rearrangement.<sup>[17](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#cit17)</sup> In the presence of hydrogen donors benzamides are obtained and the reaction with double bonds yields aziridines or oxazolines.<sup>11,12,18</sup> The ratio between isocyanate and nitrene formation from the excited benzoyl azide is reported to be independent of the presence and the amount of alkenes as trapping reagent;<sup>[19](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#cit19)</sup> the photophysical mechanism of sensitized and direct benzoyl azide decomposition has been investigated in detail.<sup>20</sup> Some recent examples using azides in photocatalyzed reactions suggest a nitrene intermediate from single electron transfer or by sensitization.<sup>21</sup> Based on these findings and a series of control experiments, we propose the following mechanism for the described amidation reaction: Ru(bpy)<sub>3</sub>Cl<sub>2</sub> acts upon blue light irradiation as a triplet sensitizer for benzoyl azides. The interaction of the excited ruthenium complex and the azide was confirmed by a Stern–Volmer experiment (see ESI<sup>[†](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#fn1)</sup> for data). An electron transfer pathway is excluded, as benzoyl azides are insufficiently electron deficient to be easily reduced by ruthenium photocatalysis: the reduction potentials of \[Ru(bpy)<sub>3</sub>Cl<sub>2</sub>\]\* and benzoyl azide **1b**, respectively, are −0.89 and −1.49 V *versus* the saturated calomel electrode (SCE). Addition of TEMPO does not interfere with the reaction, which also indicates the absence of radical intermediates in this reaction. The energy transfer triggers the loss of dinitrogen yielding the benzoyl nitrene, which converts in part *via* the Curtius rearrangement to the corresponding isocyanate. GC-MS analysis of the reaction mixture in the absence of acid clearly identified the isocyanate. However, amidation products are only observed in the presence of an acid, *e.g.* H<sub>3</sub>PO<sub>4</sub>, in the reaction mixture. As neither the absorption of the ruthenium complex and the benzoyl azide, nor the emission of the ruthenium complex and the reduction potential of the benzoyl azide (from cyclic voltammetry) change by the addition of acid (see ESI<sup>[†](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#fn1)</sup> for data), the sensitization step is not affected.<sup>[22](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#cit22)</sup> The benzoyl nitrene may be protonated under the strongly acidic conditions, as analogously reported for substituted aryl nitrenes,<sup>23</sup> giving electrophilic nitrenium ions, which react with the electron rich heteroarene. The carbenium ion intermediate reacts under a loss of a proton and rearomatization to the amidation product.<sup>[24](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#cit24)</sup> In the case of benzofurane and α-methylstyrene **7** the oxazoline formation<sup>25</sup> is an alternative reaction pathway. Benzoyl azide **1g** reacts with α-methylstyrene **7** under blue light irradiation yielding oxazoline **8** in 55% yield ([Scheme 3](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#sch3)), while in the reaction with benzofurane, oxazoline **9** was obtained as the major product accompanied by benzofuran amide **3o** in 15%. Isolated oxazoline **9** does not convert into benzofuran **3o** when exposed to the reaction conditions, which indicates that its formation is irreversible and it is not a reaction intermediate ([Scheme 4](https://pubs.rsc.org/sc/article/6/2/987/457243/Visible-light-C-H-amidation-of-heteroarenes-with#sch4)).
 
+**Scheme 4**
+
 ![Figure](body_assets/m_c4sc02365j-s4.png)
 
-**Scheme 4** Proposed mechanism of the photo CH-amidation of benzofuran with benzoyl azide in the presence of acid, Ru(bpy)<sub>3</sub>Cl<sub>2</sub> and blue light.
+Proposed mechanism of the photo CH-amidation of benzofuran with benzoyl azide in the presence of acid, Ru(bpy)<sub>3</sub>Cl<sub>2</sub> and blue light.
 
 ## Conclusions
 
@@ -191,11 +201,13 @@ We thank the Deutsche Forschungsgemeinschaft (GRK 1626, Chemical Photocatalysis)
 
 Electronic supplementary information (ESI) available: Characterization and synthesis of new compounds, general procedures, proton and carbon NMR spectra, crystal structure analysis, gas chromatographic analyses. CCDC [1017661](https://www.ccdc.cam.ac.uk/structures/search?pid=ccdc:1017661&issn=2041-6520&id=doi:10.1039/c4sc02365j&sid=RSCJ). For ESI and crystallographic data in CIF or other electronic format see DOI: [10.1039/c4sc02365j](https://doi.org/10.1039/c4sc02365j)
 
-## Supplementary Materials
+## Supplementary data
 
-- [Supplementary information (PDF)](https://pubs.rsc.org/sc/article-supplement/457243/pdf/c4sc02365j1_suppl/)
-- [Crystal structure data (CIF)](https://pubs.rsc.org/sc/article-supplement/457243/cif/c4sc02365j2_suppl/)
-- [Author manuscript version (PDF)](https://pubs.rsc.org/sc/article-supplement/457243/pdf/c4sc02365j_auv/)
+[Supplementary information (PDF)](https://pubs.rsc.org/sc/article-supplement/457243/pdf/c4sc02365j1_suppl/)
+
+[Crystal structure data (CIF)](https://pubs.rsc.org/sc/article-supplement/457243/cif/c4sc02365j2_suppl/)
+
+[Author manuscript version (PDF)](https://pubs.rsc.org/sc/article-supplement/457243/pdf/c4sc02365j_auv/)
 
 ## References (60 total, showing 60)
 
@@ -223,7 +235,9 @@ Electronic supplementary information (ESI) available: Characterization and synth
 
 3d. F. Collet, C. Lescot and P. Dauban, *Chem. Soc. Rev.*, 2011, 40, 1926. https://doi.org/10.1039/c0cs00095g
 
-4a. Recent reviews on photocatalysis: J. M. R. Narayanam and C. R. J. Stephenson, *Chem. Soc. Rev.*, 2011, 40, 102. https://doi.org/10.1039/b913880n
+Recent reviews on photocatalysis:
+
+4a. J. M. R. Narayanam and C. R. J. Stephenson, *Chem. Soc. Rev.*, 2011, 40, 102. https://doi.org/10.1039/b913880n
 
 4b. J. Xuan and W. J. Xiao, *Angew. Chem., Int. Ed.*, 2012, 51, 6828. https://doi.org/10.1002/anie.v51.28
 
@@ -257,7 +271,9 @@ Electronic supplementary information (ESI) available: Characterization and synth
 
 9c. R. Singh, U. Ramesh, J. Huang, S. D. Issakani, L. Tsvetkov and M. D. Petroski, PCT Int. Appl., WO 2008115259 A2 20080925, 2008.
 
-10a. Selected references: J. Ryu, J. Kwak, K. Shin, D. Lee and S. Chang, *J. Am. Chem. Soc.*, 2013, 135, 12861. https://doi.org/10.1021/ja406383h
+Selected references :
+
+10a. J. Ryu, J. Kwak, K. Shin, D. Lee and S. Chang, *J. Am. Chem. Soc.*, 2013, 135, 12861. https://doi.org/10.1021/ja406383h
 
 10b. D. Lee, Y. Kim and S. Chang, *J. Org. Chem.*, 2013, 78, 11102. https://doi.org/10.1021/jo4019683
 
@@ -287,7 +303,9 @@ Electronic supplementary information (ESI) available: Characterization and synth
 
 17. T. Curtius, *Ber. Dtsch. Chem. Ges.*, 1890, 23, 3023. https://doi.org/10.1002/cber.v23:2
 
-18a. Review on products obtained from azides: S. Bräse, C. Gil, K. Knepper and V. Zimmermann, *Angew. Chem., Int. Ed.*, 2005, 44, 5188 For triazole formation, see https://doi.org/10.1002/anie.v44:33
+Review on products obtained from azides:
+
+18a. S. Bräse, C. Gil, K. Knepper and V. Zimmermann, *Angew. Chem., Int. Ed.*, 2005, 44, 5188 For triazole formation, see https://doi.org/10.1002/anie.v44:33
 
 18b. G. Broggini, L. Garanti, G. Molteni and G. Zecchi, *J. Chem. Res.*, 1998, 688.
 

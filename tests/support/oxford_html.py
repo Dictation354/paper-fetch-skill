@@ -26,6 +26,7 @@ def build_oxford_html_payload(
             extracted_assets=extraction.extracted_assets,
             diagnostics={
                 "extraction": {
+                    "body_sections": extraction.body_sections,
                     "abstract_sections": extraction.abstract_sections,
                     "section_hints": extraction.section_hints,
                 }

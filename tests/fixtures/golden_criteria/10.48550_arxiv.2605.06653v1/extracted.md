@@ -8,10 +8,16 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 37544
+token_estimate: 37568
 ---
 
 # From Baby Universes to Narain Moduli: Topological Boundary Averaging in SymTFTs
+
+## Author notes
+
+Xingyang Yu:
+
+Affiliation: Department of Physics, Virginia Tech, Blacksburg, VA 24061, USA
 
 ## Abstract
 
@@ -29,7 +35,15 @@ $$
 
 A natural interpretation is that the gravitational path integral computes moments in an ensemble averaged boundary theories. This idea appears concretely in JT gravity and its relation to double-scaled random matrix theory, in baby-universe models of spacetime wormholes, and in 3D examples where sums over bulk topologies reproduce averages over families of 2D CFTs \[[121](https://arxiv.org/html/2605.06653v1#bib.bib55), [124](https://arxiv.org/html/2605.06653v1#bib.bib56), [105](https://arxiv.org/html/2605.06653v1#bib.bib57), [104](https://arxiv.org/html/2605.06653v1#bib.bib58), [2](https://arxiv.org/html/2605.06653v1#bib.bib59), [57](https://arxiv.org/html/2605.06653v1#bib.bib60)\]. These examples suggest that ensemble averaging is not merely a technical device, but may be an intrinsic feature of certain gravitational path integrals<sup>1</sup>.
 
+## Notes
+
+<sup>1</sup> See, e.g., \[[106](https://arxiv.org/html/2605.06653v1#bib.bib87), [130](https://arxiv.org/html/2605.06653v1#bib.bib88), [31](https://arxiv.org/html/2605.06653v1#bib.bib89), [34](https://arxiv.org/html/2605.06653v1#bib.bib90), [120](https://arxiv.org/html/2605.06653v1#bib.bib96), [71](https://arxiv.org/html/2605.06653v1#bib.bib97), [128](https://arxiv.org/html/2605.06653v1#bib.bib100), [110](https://arxiv.org/html/2605.06653v1#bib.bib101), [89](https://arxiv.org/html/2605.06653v1#bib.bib102), [29](https://arxiv.org/html/2605.06653v1#bib.bib104), [122](https://arxiv.org/html/2605.06653v1#bib.bib105), [80](https://arxiv.org/html/2605.06653v1#bib.bib1), [28](https://arxiv.org/html/2605.06653v1#bib.bib107), [115](https://arxiv.org/html/2605.06653v1#bib.bib108), [15](https://arxiv.org/html/2605.06653v1#bib.bib64), [24](https://arxiv.org/html/2605.06653v1#bib.bib77), [87](https://arxiv.org/html/2605.06653v1#bib.bib112), [82](https://arxiv.org/html/2605.06653v1#bib.bib123), [23](https://arxiv.org/html/2605.06653v1#bib.bib85), [47](https://arxiv.org/html/2605.06653v1#bib.bib86), [46](https://arxiv.org/html/2605.06653v1#bib.bib91), [56](https://arxiv.org/html/2605.06653v1#bib.bib92), [108](https://arxiv.org/html/2605.06653v1#bib.bib93), [49](https://arxiv.org/html/2605.06653v1#bib.bib94), [25](https://arxiv.org/html/2605.06653v1#bib.bib95), [109](https://arxiv.org/html/2605.06653v1#bib.bib98), [12](https://arxiv.org/html/2605.06653v1#bib.bib99), [44](https://arxiv.org/html/2605.06653v1#bib.bib103), [22](https://arxiv.org/html/2605.06653v1#bib.bib106), [4](https://arxiv.org/html/2605.06653v1#bib.bib109), [36](https://arxiv.org/html/2605.06653v1#bib.bib110), [81](https://arxiv.org/html/2605.06653v1#bib.bib111), [42](https://arxiv.org/html/2605.06653v1#bib.bib69), [92](https://arxiv.org/html/2605.06653v1#bib.bib113), [53](https://arxiv.org/html/2605.06653v1#bib.bib114), [54](https://arxiv.org/html/2605.06653v1#bib.bib115), [21](https://arxiv.org/html/2605.06653v1#bib.bib116), [41](https://arxiv.org/html/2605.06653v1#bib.bib117), [3](https://arxiv.org/html/2605.06653v1#bib.bib118), [17](https://arxiv.org/html/2605.06653v1#bib.bib65), [13](https://arxiv.org/html/2605.06653v1#bib.bib119), [50](https://arxiv.org/html/2605.06653v1#bib.bib120), [118](https://arxiv.org/html/2605.06653v1#bib.bib121), [43](https://arxiv.org/html/2605.06653v1#bib.bib70), [60](https://arxiv.org/html/2605.06653v1#bib.bib122), [51](https://arxiv.org/html/2605.06653v1#bib.bib124), [86](https://arxiv.org/html/2605.06653v1#bib.bib125), [33](https://arxiv.org/html/2605.06653v1#bib.bib126), [55](https://arxiv.org/html/2605.06653v1#bib.bib127), [85](https://arxiv.org/html/2605.06653v1#bib.bib128), [18](https://arxiv.org/html/2605.06653v1#bib.bib66)\] and references therein for a partial list of references to recent literature on ensemble holography.
+
 A second, largely independent, development is the modern understanding of generalized global symmetries \[[69](https://arxiv.org/html/2605.06653v1#bib.bib30)\]. A D-dimensional QFT with generalized symmetry can often be viewed as a boundary condition for a (D+1)-dimensional topological theory, the Symmetry TFT or SymTFT \[[63](https://arxiv.org/html/2605.06653v1#bib.bib31), [65](https://arxiv.org/html/2605.06653v1#bib.bib61)\]<sup>2</sup>. In this formulation the boundary QFT is a relative theory \[[63](https://arxiv.org/html/2605.06653v1#bib.bib31)\]: its partition function is not a number, but a vector in the Hilbert space of the SymTFT. To obtain an ordinary absolute QFT, one must choose a topological boundary condition at the other end of the SymTFT slab. Different topological boundary conditions correspond to different global forms, gaugings, or more generally different topological completions of the same relative theory.
+
+## Notes
+
+<sup>2</sup> See, e.g., \[[119](https://arxiv.org/html/2605.06653v1#bib.bib46), [127](https://arxiv.org/html/2605.06653v1#bib.bib47), [19](https://arxiv.org/html/2605.06653v1#bib.bib48), [129](https://arxiv.org/html/2605.06653v1#bib.bib34), [66](https://arxiv.org/html/2605.06653v1#bib.bib32), [90](https://arxiv.org/html/2605.06653v1#bib.bib20), [93](https://arxiv.org/html/2605.06653v1#bib.bib33), [96](https://arxiv.org/html/2605.06653v1#bib.bib9), [67](https://arxiv.org/html/2605.06653v1#bib.bib49), [63](https://arxiv.org/html/2605.06653v1#bib.bib31), [100](https://arxiv.org/html/2605.06653v1#bib.bib6), [99](https://arxiv.org/html/2605.06653v1#bib.bib7), [79](https://arxiv.org/html/2605.06653v1#bib.bib37), [64](https://arxiv.org/html/2605.06653v1#bib.bib50), [70](https://arxiv.org/html/2605.06653v1#bib.bib38), [98](https://arxiv.org/html/2605.06653v1#bib.bib8), [9](https://arxiv.org/html/2605.06653v1#bib.bib35), [62](https://arxiv.org/html/2605.06653v1#bib.bib43), [91](https://arxiv.org/html/2605.06653v1#bib.bib28), [5](https://arxiv.org/html/2605.06653v1#bib.bib27), [101](https://arxiv.org/html/2605.06653v1#bib.bib2), [20](https://arxiv.org/html/2605.06653v1#bib.bib39), [131](https://arxiv.org/html/2605.06653v1#bib.bib26), [35](https://arxiv.org/html/2605.06653v1#bib.bib16), [6](https://arxiv.org/html/2605.06653v1#bib.bib5), [52](https://arxiv.org/html/2605.06653v1#bib.bib40), [11](https://arxiv.org/html/2605.06653v1#bib.bib19), [61](https://arxiv.org/html/2605.06653v1#bib.bib11), [78](https://arxiv.org/html/2605.06653v1#bib.bib23), [68](https://arxiv.org/html/2605.06653v1#bib.bib14), [45](https://arxiv.org/html/2605.06653v1#bib.bib15), [48](https://arxiv.org/html/2605.06653v1#bib.bib22), [27](https://arxiv.org/html/2605.06653v1#bib.bib13), [32](https://arxiv.org/html/2605.06653v1#bib.bib18), [7](https://arxiv.org/html/2605.06653v1#bib.bib21), [132](https://arxiv.org/html/2605.06653v1#bib.bib4), [88](https://arxiv.org/html/2605.06653v1#bib.bib12), [8](https://arxiv.org/html/2605.06653v1#bib.bib25), [77](https://arxiv.org/html/2605.06653v1#bib.bib24), [114](https://arxiv.org/html/2605.06653v1#bib.bib44), [102](https://arxiv.org/html/2605.06653v1#bib.bib17), [10](https://arxiv.org/html/2605.06653v1#bib.bib45), [126](https://arxiv.org/html/2605.06653v1#bib.bib10), [26](https://arxiv.org/html/2605.06653v1#bib.bib133)\] and references therein for a partial list of references to foundational early work, as well as more recent generalizations.
 
 The purpose of this paper is to connect these two ideas. We propose that, in a class of low-dimensional ensemble holography examples, the ensemble average can be understood as an average over topological boundary conditions of a fixed SymTFT. The basic setup is as follows. We fix a SymTFT $\mathfrak{T}_{\mathrm{sym}}$ and a physical boundary condition $B_{\mathrm{phys}}(J)$, depending on metric and source data $J$. This physical boundary prepares a state
 
@@ -257,6 +271,10 @@ The SymTFT construction uses a smaller class of caps. The boundary $L$ is topolo
 
 We may now construct the object whose measure will be discussed in the next subsection. Let $\mathcal{L}_{\mathrm{top}}$ denote the collection of admissible topological boundary conditions<sup>3</sup> of the SymTFT. Before specifying a measure, the possible averaged cap functionals lie in the span
 
+## Notes
+
+<sup>3</sup> More precisely, simple topological boundary conditions are those cannot be reduced to simpler topological boundaries. Since here we are only interested in semisimple TFTs, simple topological boundaries are equivalently those which are indecomposible into sums of other topological boundaries.
+
 $$
 \begin{aligned}
 \operatorname{Span}\left\{\langle L;M|:L\in\mathcal{L}_{\mathrm{top}}\right\}\subset\mathcal{H}_{\mathrm{sym}}(M)^{*}.
@@ -292,6 +310,10 @@ $$
 be the function on the space of topological boundary conditions obtained by evaluating the physical boundary state against the cap, i.e. topological boundary $L$. The problem is to define an integral of this function over the allowed topological boundary conditions.
 
 We first consider the case where the collection of topological boundary conditions is finite. The correct notion is generally not a merely set but a groupoid<sup>4</sup>. The associated physical facts include that two topological boundary conditions may be equivalent, and/or a given topological boundary condition may have automorphisms. Therefore one should not simply sum over all topological boundaries with the same weight. For a finite groupoid $\mathcal{G}$, the natural integral of a function $F$ on its objects is the groupoid cardinality integral
+
+## Notes
+
+<sup>4</sup> For the physics reader comfortable with categories, a groupoid can be regarded as a special category with all objects and morphisms invertible.
 
 $$
 \begin{aligned}
@@ -429,7 +451,7 @@ $$
 \end{aligned}\tag{3.6}
 $$
 
-Thus they can be diagonalized simultaneously. We denote their common eigenstates by $\alpha$:
+Thus they can be diagonalized simultaneously. We denote their common eigenstates by $\alpha$ :
 
 $$
 \begin{aligned}
@@ -506,6 +528,10 @@ The non-factorizing Marolf–Maxfield answer [(3.10)](https://arxiv.org/html/260
 We now give a SymTFT realization of the closed-string sector ensemble averaging problem reviewed above. The model does not enjoy a nice Lagrangian description such as BF or Chern–Simons theory. The fixed parent object we use is instead a discrete, stacky, groupoid-completed 2D SymTFT analogue, which we denote by $\mathfrak{S}_{\mathrm{Fin}}$. It is not the ordinary TFT associated with one chosen finite set. Rather, it is a single parent object whose admissible topological boundary conditions, to be summed over below, are labelled by finite sets. Since the closed-string sector of Marolf–Maxfield has only one asymptotic boundary observable $Z$, the topological data needed to reproduce their result is very small and explicit.
 
 A mathematical fact we will use is that oriented 2D TFTs can be constructed via Frobenius algebras \[[1](https://arxiv.org/html/2605.06653v1#bib.bib51), [97](https://arxiv.org/html/2605.06653v1#bib.bib52), [107](https://arxiv.org/html/2605.06653v1#bib.bib79)\]<sup>5</sup>. We will use this fact only after a topological cap has been chosen. Let $S$ be a finite set. The cap labelled by $S$ produces an ordinary absolute closed 2D TFT whose Frobenius algebra is
+
+## Notes
+
+<sup>5</sup> We refer the reader to \[[116](https://arxiv.org/html/2605.06653v1#bib.bib3)\] for a physics friendly introduction to Frobenius algebra.
 
 $$
 \begin{aligned}
@@ -598,7 +624,7 @@ $$
 \end{aligned}\tag{3.25}
 $$
 
-one fixed SymTFT controls a family of absolute theories labelled by a discrete parameter in $\mathbb{Z}_{N}$. A topological boundary condition selects one member of that family. In the present finite-set model, the discrete label $r\in\mathbb{Z}_{N}$ is replaced by a finite set $S$, and the selected absolute theory is $\mathcal{T}_{S}$.
+one fixed SymTFT controls a family of absolute theories labelled by a discrete parameter in $\mathbb{Z}_{N}$ . A topological boundary condition selects one member of that family. In the present finite-set model, the discrete label $r\in\mathbb{Z}_{N}$ is replaced by a finite set $S$, and the selected absolute theory is $\mathcal{T}_{S}$.
 
 #### The physical boundary and the topological boundary conditions.
 
@@ -668,6 +694,10 @@ f^{*}:\mathcal{A}_{S^{\prime}}\longrightarrow\mathcal{A}_{S},\qquad e_{s^{\prime
 $$
 
 Conversely, every algebra automorphism of $\mathcal{A}_{S}=\operatorname{Fun}(S,\mathbb{C})$ permutes the primitive idempotents $e_{s}$.<sup>6</sup> Since all primitive idempotents have the same Frobenius trace,
+
+## Notes
+
+<sup>6</sup> An idempotent is an element $p$ satisfying $p^{2}=p$. It is called primitive if it is nonzero and cannot be decomposed as $p=p_{1}+p_{2}$, where $p_{1},p_{2}$ are nonzero orthogonal idempotents, $p_{i}^{2}=p_{i}$ and $p_{1}p_{2}=0$. In $\mathcal{A}_{S}=\operatorname{Fun}(S,\mathbb{C})$, the idempotents are characteristic functions of subsets of $S$, and the primitive idempotents are precisely the delta functions $e_{s}$ supported at single points $s\in S$.
 
 $$
 \begin{aligned}
@@ -866,6 +896,10 @@ $$
 $$
 
 This is the wormhole contribution in the Marolf–Maxfield model, reproduced in the SymTFT language as the variance of the finite-set cardinality $|S|$ over the space of topological boundary conditions<sup>7</sup>.
+
+## Notes
+
+<sup>7</sup> This is reminiscent of the entangled state in SymTFT with multiple physical boundaries and its resulting non-factorization in \[[126](https://arxiv.org/html/2605.06653v1#bib.bib10)\].
 
 We close this section by pointing out that a careful treatment of Marolf–Maxfield model via summing over TFT bordisms is discussed in \[[15](https://arxiv.org/html/2605.06653v1#bib.bib64)\]. It would be interesting to build an explicit correspondence between that treatment with the SymTFT perspective in this section, which we leave it as a future work.
 
@@ -1450,6 +1484,10 @@ $$
 
 At the self-dual point $R=1$, the $\mathbb{Z}_{2}$ automorphism has a fixed point. Thus the quotient should be understood as an orbifold<sup>8</sup>, although this fixed point has measure zero in the continuous integral below.
 
+## Notes
+
+<sup>8</sup> More precisely as a quotient stack.
+
 The two degenerate maximal isotropic subgroups, $L_{\infty}$ and $L_{0}$ are exchanged by $\mathsf{T}$, aligning with the fact that they correspond to the two endpoints of the radius line. In what follows we first integrate over the compact locus [(4.66)](https://arxiv.org/html/2605.06653v1#S4.E66); the role of the degenerate loci will be visible as a divergence at the end of the integral.
 
 In addition to this discrete duality, the SymTFT also has a continuous automorphism, which is a reparameterization
@@ -1487,6 +1525,10 @@ d\mu_{C}(R)=C\,{dR\over R},\qquad C>0.
 $$
 
 The constant $C$ is not fixed by this automorphism. In fact, Haar measure is unique only up to an overall multiplicative constant.<sup>9</sup> After quotienting by $R\sim 1/R$, the same measure can be written on the fundamental domain as
+
+## Notes
+
+<sup>9</sup> In the $c=1$ warm-up of Maloney–Witten \[[104](https://arxiv.org/html/2605.06653v1#bib.bib58)\], the Zamolodchikov metric is written as $ds^{2}=4\,dR^{2}/R^{2}$, while the measure used in the formal average is $dR/(2R)$. If one instead quotes the raw Riemannian volume form associated to that metric, one obtains $2\,dR/R$. These differ only by an overall constant. Since the $c=1$ average diverges, and since finite-volume Narain averages are usually normalized separately, this constant is a convention rather than physical data.
 
 $$
 \begin{aligned}
@@ -1736,6 +1778,10 @@ L\cong L^{\perp},\qquad L^{\perp}:=\left\{x\in\mathbb{D}_{c}:\big\langle x,\ell\
 $$
 
 The condition $q(\ell)\in\mathbb{Z}$ says that the lines ending on the topological boundary are bosonic<sup>10</sup>. The condition $\langle\ell,\ell^{\prime}\rangle\in\mathbb{Z}$ says that all lines within $L$ have mutually trivial braiding. The maximality condition says that every line trivially-braiding with those in $L$ is already in $L$. In other words, this maximal isotropic condition tells us the lattice associated to $L$ is even self-dual in $\mathbb{R}^{c,c}$, but in the SymTFT language written in the $(\vec{\alpha},\vec{\beta})$ polarization determined by the BF line operators.
+
+## Notes
+
+<sup>10</sup> Since we want the resulting absolute theories being bosonic CFTs instead of their fermionization.
 
 We now parameterize these compact topological boundary conditions explicitly from the SymTFT. Start from a compact boundary as the reference boundary condition
 
@@ -2085,7 +2131,7 @@ $$
 \end{aligned}\tag{4.134}
 $$
 
-can end on the topological boundary. If we bring the other endpoint of this line to the physical boundary, it creates a local operator of the absolute 2D theory. We denote this local operator by $\mathcal{O}_{\ell}$. In this sense, the Lagrangian subgroup $L$ gives the current-algebra primary spectrum of the absolute CFT.
+can end on the topological boundary. If we bring the other endpoint of this line to the physical boundary, it creates a local operator of the absolute 2D theory. We denote this local operator by $\mathcal{O}_{\ell}$ . In this sense, the Lagrangian subgroup $L$ gives the current-algebra primary spectrum of the absolute CFT.
 
 The conformal weights of $\mathcal{O}_{\ell}$ are read using the fixed physical boundary condition. Namely, the zero-mode eigenvalues in the charge sector $\ell=(\vec{\alpha},\vec{\beta})$ are
 
@@ -2113,7 +2159,7 @@ $$
 
 so the endpoint operator has integer spin in the bosonic 2D theory. This is the operator-theoretic meaning of the condition $q(\ell)\in\mathbb{Z}$.
 
-For the boundary condition $L_{G,B}$, parameterized by $G$ and $B$, the condensed lines are labelled by $\vec{n},\vec{w}\in\mathbb{Z}^{c}$ through
+For the boundary condition $L_{G,B}$, parameterized by $G$ and $B$ , the condensed lines are labelled by $\vec{n},\vec{w}\in\mathbb{Z}^{c}$ through
 
 $$
 \begin{aligned}
@@ -2298,6 +2344,10 @@ which means $O(c,c;\mathbb{Z})$ is a redundancy in the parametrization of the sa
 
 There is also a continuous frame redundancy associated with the fixed physical boundary condition<sup>11</sup>. Recall that the Hamiltonian supported on the physical boundary only depends on the Euclidean norms
 
+## Notes
+
+<sup>11</sup> Note that this redundancy is due to this specific physical boundary, but not SymTFT itself. That is to say, given a SymTFT, different physical boundaries may require different redundancy of space of topological boundary conditions.
+
 $$
 \begin{aligned}
 |\vec{p}_{\mathrm{L}}|^{2},\qquad|\vec{p}_{\mathrm{R}}|^{2}.
@@ -2473,6 +2523,10 @@ In this paper we have studied low-dimensional ensemble averaging holography from
 ### 5.1 Toward JT Gravity and Random Matrix Theory
 
 A natural next example is JT gravity and its relation to random matrix theory \[[121](https://arxiv.org/html/2605.06653v1#bib.bib55), [124](https://arxiv.org/html/2605.06653v1#bib.bib56)\]. Although JT gravity is usually presented as a metric-dilaton theory, it also has a first-order BF-theory formulation \[[30](https://arxiv.org/html/2605.06653v1#bib.bib67), [84](https://arxiv.org/html/2605.06653v1#bib.bib68)\]. In its simplest bosonic form, one may write schematically<sup>12</sup>
+
+## Notes
+
+<sup>12</sup> We thank Patrick Jefferson for valuable discussions inspiring the content of this subsection.
 
 $$
 \begin{aligned}
@@ -2661,32 +2715,6 @@ Again, we emphasize that this should be taken only as a very sloppy proposal, no
 The conceptual payoff would be significant. Pure $\mathrm{AdS}_{3}$ gravity would then fit the same pattern as the examples studied in this paper: For Narain theories, the topological boundary condition is equivalent to a charge lattice. For the Marolf–Maxfield model, it is a finite set. For pure 3D gravity, it should be the full Virasoro CFT data selected by a topological boundary condition of the doubled Virasoro T(Q)FT. Making this statement precise would require a classification of admissible Virasoro topological boundaries, a derivation of the corresponding measure, and a proof that this topological-boundary average reproduces the known Virasoro-T(Q)FT gravity amplitudes. These are open problems, but the analogy suggests a concrete route for organizing them.
 
 Acknowledgement The author thanks Scott Collier, Max Hübner, Patrick Jefferson, Ho Tat Lam, Alex Maloney, and Ling-Yan Hung for valuable discussions, with special thanks to Yikun Jiang for insightful discussions and encouragement at various stages of this project. The authors thanks Jonathan Heckman, Ethan Torres, and Andrew Turner for collaboration on related projects. This work is partially supported by the NSF grant PHY-2310588.
-
-## Notes
-
-<sup>1</sup> See, e.g., \[[106](https://arxiv.org/html/2605.06653v1#bib.bib87), [130](https://arxiv.org/html/2605.06653v1#bib.bib88), [31](https://arxiv.org/html/2605.06653v1#bib.bib89), [34](https://arxiv.org/html/2605.06653v1#bib.bib90), [120](https://arxiv.org/html/2605.06653v1#bib.bib96), [71](https://arxiv.org/html/2605.06653v1#bib.bib97), [128](https://arxiv.org/html/2605.06653v1#bib.bib100), [110](https://arxiv.org/html/2605.06653v1#bib.bib101), [89](https://arxiv.org/html/2605.06653v1#bib.bib102), [29](https://arxiv.org/html/2605.06653v1#bib.bib104), [122](https://arxiv.org/html/2605.06653v1#bib.bib105), [80](https://arxiv.org/html/2605.06653v1#bib.bib1), [28](https://arxiv.org/html/2605.06653v1#bib.bib107), [115](https://arxiv.org/html/2605.06653v1#bib.bib108), [15](https://arxiv.org/html/2605.06653v1#bib.bib64), [24](https://arxiv.org/html/2605.06653v1#bib.bib77), [87](https://arxiv.org/html/2605.06653v1#bib.bib112), [82](https://arxiv.org/html/2605.06653v1#bib.bib123), [23](https://arxiv.org/html/2605.06653v1#bib.bib85), [47](https://arxiv.org/html/2605.06653v1#bib.bib86), [46](https://arxiv.org/html/2605.06653v1#bib.bib91), [56](https://arxiv.org/html/2605.06653v1#bib.bib92), [108](https://arxiv.org/html/2605.06653v1#bib.bib93), [49](https://arxiv.org/html/2605.06653v1#bib.bib94), [25](https://arxiv.org/html/2605.06653v1#bib.bib95), [109](https://arxiv.org/html/2605.06653v1#bib.bib98), [12](https://arxiv.org/html/2605.06653v1#bib.bib99), [44](https://arxiv.org/html/2605.06653v1#bib.bib103), [22](https://arxiv.org/html/2605.06653v1#bib.bib106), [4](https://arxiv.org/html/2605.06653v1#bib.bib109), [36](https://arxiv.org/html/2605.06653v1#bib.bib110), [81](https://arxiv.org/html/2605.06653v1#bib.bib111), [42](https://arxiv.org/html/2605.06653v1#bib.bib69), [92](https://arxiv.org/html/2605.06653v1#bib.bib113), [53](https://arxiv.org/html/2605.06653v1#bib.bib114), [54](https://arxiv.org/html/2605.06653v1#bib.bib115), [21](https://arxiv.org/html/2605.06653v1#bib.bib116), [41](https://arxiv.org/html/2605.06653v1#bib.bib117), [3](https://arxiv.org/html/2605.06653v1#bib.bib118), [17](https://arxiv.org/html/2605.06653v1#bib.bib65), [13](https://arxiv.org/html/2605.06653v1#bib.bib119), [50](https://arxiv.org/html/2605.06653v1#bib.bib120), [118](https://arxiv.org/html/2605.06653v1#bib.bib121), [43](https://arxiv.org/html/2605.06653v1#bib.bib70), [60](https://arxiv.org/html/2605.06653v1#bib.bib122), [51](https://arxiv.org/html/2605.06653v1#bib.bib124), [86](https://arxiv.org/html/2605.06653v1#bib.bib125), [33](https://arxiv.org/html/2605.06653v1#bib.bib126), [55](https://arxiv.org/html/2605.06653v1#bib.bib127), [85](https://arxiv.org/html/2605.06653v1#bib.bib128), [18](https://arxiv.org/html/2605.06653v1#bib.bib66)\] and references therein for a partial list of references to recent literature on ensemble holography.
-
-<sup>2</sup> See, e.g., \[[119](https://arxiv.org/html/2605.06653v1#bib.bib46), [127](https://arxiv.org/html/2605.06653v1#bib.bib47), [19](https://arxiv.org/html/2605.06653v1#bib.bib48), [129](https://arxiv.org/html/2605.06653v1#bib.bib34), [66](https://arxiv.org/html/2605.06653v1#bib.bib32), [90](https://arxiv.org/html/2605.06653v1#bib.bib20), [93](https://arxiv.org/html/2605.06653v1#bib.bib33), [96](https://arxiv.org/html/2605.06653v1#bib.bib9), [67](https://arxiv.org/html/2605.06653v1#bib.bib49), [63](https://arxiv.org/html/2605.06653v1#bib.bib31), [100](https://arxiv.org/html/2605.06653v1#bib.bib6), [99](https://arxiv.org/html/2605.06653v1#bib.bib7), [79](https://arxiv.org/html/2605.06653v1#bib.bib37), [64](https://arxiv.org/html/2605.06653v1#bib.bib50), [70](https://arxiv.org/html/2605.06653v1#bib.bib38), [98](https://arxiv.org/html/2605.06653v1#bib.bib8), [9](https://arxiv.org/html/2605.06653v1#bib.bib35), [62](https://arxiv.org/html/2605.06653v1#bib.bib43), [91](https://arxiv.org/html/2605.06653v1#bib.bib28), [5](https://arxiv.org/html/2605.06653v1#bib.bib27), [101](https://arxiv.org/html/2605.06653v1#bib.bib2), [20](https://arxiv.org/html/2605.06653v1#bib.bib39), [131](https://arxiv.org/html/2605.06653v1#bib.bib26), [35](https://arxiv.org/html/2605.06653v1#bib.bib16), [6](https://arxiv.org/html/2605.06653v1#bib.bib5), [52](https://arxiv.org/html/2605.06653v1#bib.bib40), [11](https://arxiv.org/html/2605.06653v1#bib.bib19), [61](https://arxiv.org/html/2605.06653v1#bib.bib11), [78](https://arxiv.org/html/2605.06653v1#bib.bib23), [68](https://arxiv.org/html/2605.06653v1#bib.bib14), [45](https://arxiv.org/html/2605.06653v1#bib.bib15), [48](https://arxiv.org/html/2605.06653v1#bib.bib22), [27](https://arxiv.org/html/2605.06653v1#bib.bib13), [32](https://arxiv.org/html/2605.06653v1#bib.bib18), [7](https://arxiv.org/html/2605.06653v1#bib.bib21), [132](https://arxiv.org/html/2605.06653v1#bib.bib4), [88](https://arxiv.org/html/2605.06653v1#bib.bib12), [8](https://arxiv.org/html/2605.06653v1#bib.bib25), [77](https://arxiv.org/html/2605.06653v1#bib.bib24), [114](https://arxiv.org/html/2605.06653v1#bib.bib44), [102](https://arxiv.org/html/2605.06653v1#bib.bib17), [10](https://arxiv.org/html/2605.06653v1#bib.bib45), [126](https://arxiv.org/html/2605.06653v1#bib.bib10), [26](https://arxiv.org/html/2605.06653v1#bib.bib133)\] and references therein for a partial list of references to foundational early work, as well as more recent generalizations.
-
-<sup>3</sup> More precisely, simple topological boundary conditions are those cannot be reduced to simpler topological boundaries. Since here we are only interested in semisimple TFTs, simple topological boundaries are equivalently those which are indecomposible into sums of other topological boundaries.
-
-<sup>4</sup> For the physics reader comfortable with categories, a groupoid can be regarded as a special category with all objects and morphisms invertible.
-
-<sup>5</sup> We refer the reader to \[[116](https://arxiv.org/html/2605.06653v1#bib.bib3)\] for a physics friendly introduction to Frobenius algebra.
-
-<sup>6</sup> An idempotent is an element $p$ satisfying $p^{2}=p$. It is called primitive if it is nonzero and cannot be decomposed as $p=p_{1}+p_{2}$, where $p_{1},p_{2}$ are nonzero orthogonal idempotents, $p_{i}^{2}=p_{i}$ and $p_{1}p_{2}=0$. In $\mathcal{A}_{S}=\operatorname{Fun}(S,\mathbb{C})$, the idempotents are characteristic functions of subsets of $S$, and the primitive idempotents are precisely the delta functions $e_{s}$ supported at single points $s\in S$.
-
-<sup>7</sup> This is reminiscent of the entangled state in SymTFT with multiple physical boundaries and its resulting non-factorization in \[[126](https://arxiv.org/html/2605.06653v1#bib.bib10)\].
-
-<sup>8</sup> More precisely as a quotient stack.
-
-<sup>9</sup> In the $c=1$ warm-up of Maloney–Witten \[[104](https://arxiv.org/html/2605.06653v1#bib.bib58)\], the Zamolodchikov metric is written as $ds^{2}=4\,dR^{2}/R^{2}$, while the measure used in the formal average is $dR/(2R)$. If one instead quotes the raw Riemannian volume form associated to that metric, one obtains $2\,dR/R$. These differ only by an overall constant. Since the $c=1$ average diverges, and since finite-volume Narain averages are usually normalized separately, this constant is a convention rather than physical data.
-
-<sup>10</sup> Since we want the resulting absolute theories being bosonic CFTs instead of their fermionization.
-
-<sup>11</sup> Note that this redundancy is due to this specific physical boundary, but not SymTFT itself. That is to say, given a SymTFT, different physical boundaries may require different redundancy of space of topological boundary conditions.
-
-<sup>12</sup> We thank Patrick Jefferson for valuable discussions inspiring the content of this subsection.
 
 ## References (133 total, showing 133)
 

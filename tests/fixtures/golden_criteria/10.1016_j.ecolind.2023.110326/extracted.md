@@ -6,7 +6,7 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10451
+token_estimate: 10506
 ---
 
 # Climate warming-induced phenology changes dominate vegetation productivity in Northern Hemisphere ecosystems
@@ -214,6 +214,8 @@ This work was supported in part by the National Natural Science Foundation of Ch
 <a id="elsevier-s0115"></a>
 
 Supplementary data to this article can be found online at https://doi.org/10.1016/j.ecolind.2023.110326.
+
+## Appendix A Supplementary data
 
 <a id="elsevier-s0120"></a>
 

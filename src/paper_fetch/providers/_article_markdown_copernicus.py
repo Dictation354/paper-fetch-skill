@@ -30,7 +30,7 @@ from ._article_markdown_jats import (
 CopernicusExtraction = JatsExtraction
 
 
-def misplaced_copernicus_body_blocks(
+def _misplaced_copernicus_body_blocks(
     body: ET.Element | None, back: ET.Element | None
 ) -> list[ET.Element]:
     """Identify the numbered article body emitted at the start of Copernicus back matter."""
@@ -65,11 +65,23 @@ def _restore_embedded_inline_html(root: ET.Element) -> None:
     """Copernicus encodes a second layer of inline HTML in XML character data."""
     from ._html_section_markdown import render_clean_text_from_html
 
+    inline_tag = re.compile(r"</?(?:sub|sup|i|b|em|strong|br)\s*/?>", re.I)
+
     def fragment(text: str | None) -> ET.Element | None:
-        if not text or not re.search(r"</?(?:sub|sup|i|b|em|strong|br)\b", text):
+        if not text or not inline_tag.search(text):
             return None
         raw = ET.Element("named-content", {"data-paper-fetch-markdown": "1"})
-        raw.text = render_clean_text_from_html(BeautifulSoup(text, "html.parser"))
+        # Only the observed formatting tags constitute a second markup layer.
+        # Every other angle bracket belongs to the XML character data.
+        parts = []
+        start = 0
+        for match in inline_tag.finditer(text):
+            parts.extend([text[start : match.start()].replace("<", "&lt;"), match[0]])
+            start = match.end()
+        parts.append(text[start:].replace("<", "&lt;"))
+        raw.text = render_clean_text_from_html(
+            BeautifulSoup("".join(parts), "html.parser")
+        )
         return raw
 
     for node in list(root.iter()):
@@ -191,11 +203,11 @@ def _restore_empty_object_xrefs(root: ET.Element) -> None:
             node.text = ", ".join(labels)
 
 
-def _separate_copernicus_footnotes(root: ET.Element) -> None:
+def _separate_copernicus_footnotes(root: ET.Element, source: str) -> None:
     body = next(iter(iter_descendants(root, "body")), None)
     if body is None:
         return
-    notes = ET.Element("sec")
+    notes = ET.Element("notes", {"data-paper-fetch-source": source})
     ET.SubElement(notes, "title").text = "Notes"
     parents = {child: parent for parent in body.iter() for child in parent}
     for index, node in enumerate(iter_descendants(body, "fn"), 1):
@@ -211,11 +223,15 @@ def _separate_copernicus_footnotes(root: ET.Element) -> None:
             continue
         marker = normalize_text(child_text(node, "label")) or str(index)
         paragraph = ET.SubElement(notes, "p")
-        ET.SubElement(paragraph, "sup").text = marker
+        rendered_marker = ET.SubElement(paragraph, "sup")
+        rendered_marker.text = marker
+        rendered_marker.tail = node.text
         for child in node:
-            if child.tag.rsplit("}", 1)[-1] == "label":
-                continue
-            paragraph.append(deepcopy(child))
+            if xml_local_name(child.tag) == "label":
+                previous = paragraph[-1]
+                previous.tail = (previous.tail or "") + (child.tail or "")
+            else:
+                paragraph.append(deepcopy(child))
         tail = node.tail
         node.clear()
         node.tag = "sup"
@@ -292,14 +308,23 @@ def parse_copernicus_xml(
         return None
     body = first_child(root, "body")
     back = first_child(root, "back")
+    footnote_source = "./body//fn"
     if body is not None and back is not None:
-        for block in misplaced_copernicus_body_blocks(body, back):
-            back.remove(block)
-            body.append(block)
+        misplaced = _misplaced_copernicus_body_blocks(body, back)
+        if misplaced:
+            footnote_source = "./back//fn"
+            counts: dict[str, int] = {}
+            for block in back:
+                name = xml_local_name(block.tag)
+                counts[name] = counts.get(name, 0) + 1
+                block.set("data-paper-fetch-source", f"./back/{name}[{counts[name]}]")
+            for block in misplaced:
+                back.remove(block)
+                body.append(block)
     _restore_embedded_inline_html(root)
     _restore_empty_bibliography_xrefs(root, source_url)
     _restore_empty_object_xrefs(root)
-    _separate_copernicus_footnotes(root)
+    _separate_copernicus_footnotes(root, footnote_source)
     extraction = parse_jats_xml(
         xml_body,
         source_url=source_url,
@@ -316,6 +341,5 @@ def parse_copernicus_xml(
 
 __all__ = [
     "CopernicusExtraction",
-    "misplaced_copernicus_body_blocks",
     "parse_copernicus_xml",
 ]

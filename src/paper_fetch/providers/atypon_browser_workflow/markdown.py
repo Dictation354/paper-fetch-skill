@@ -8,7 +8,7 @@ from dataclasses import asdict
 from typing import Any
 from urllib.parse import urljoin
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup
 
 from ...extraction.html.parsing import choose_parser
 from ...extraction.html.renderer import clean_rendered_markdown, render_html_markdown
@@ -59,6 +59,10 @@ def extract_browser_workflow_markdown(
     *,
     metadata: ProviderMetadata | Mapping[str, Any] | None = None,
 ) -> tuple[str, dict[str, Any]]:
+    if publisher.strip().lower() == "elsevier":
+        from .. import _elsevier_html
+
+        return _elsevier_html.extract_markdown(html_text, source_url, metadata=metadata)
     soup = BeautifulSoup(html_text, choose_parser())
     from ...extraction.html.object_links import prepare_retained_object_links
 
@@ -84,6 +88,11 @@ def extract_browser_workflow_markdown(
     title = extract_page_title(soup)
     title = _preferred_title_from_metadata(title, metadata)
     title = " ".join((title or "").split())
+    profile = _publisher_profile(publisher)
+    if profile.extract_source_markdown is not None:
+        return profile.extract_source_markdown(
+            soup, source_url, title=title, metadata=metadata, html_text=html_text
+        )
     container_policy = _container_selection_policy(publisher)
     container = select_best_container(soup, publisher, policy=container_policy)
     if container is None:
@@ -100,42 +109,27 @@ def extract_browser_workflow_markdown(
     availability_dom.append(copy.deepcopy(container))
     from ...extraction.html.assets import extract_figure_assets
 
-    profile = _publisher_profile(publisher)
-    if profile.prepare_source_images is not None:
-        profile.prepare_source_images(container, source_url)
-    asset_container = _clone_container(container)
+    asset_container = copy.deepcopy(container)
     _normalize_abstract_blocks(asset_container)
-    hook = profile.dom_hooks.asset_figure_extraction
-    if hook is not None:
-        hook(asset_container)
     _drop_table_blocks(asset_container)
     figure_assets = extract_figure_assets(
-        _content_fragment_html(asset_container, publisher=publisher), source_url
+        _content_fragment_html(asset_container), source_url
     )
 
     for anchor in container.select("a[href]"):
         if not str(anchor["href"]).startswith(("#", "javascript:")):
             anchor["href"] = urljoin(source_url, str(anchor["href"]))
     losses = SemanticLosses()
-    rendered_captions: list[dict[str, str]] = []
-    table_entries = _normalize_special_blocks(
-        container,
-        publisher,
-        losses,
-        rendered_captions=rendered_captions if publisher == "science" else None,
-    )
+    table_entries = _normalize_special_blocks(container, publisher, losses)
     abstract_sections = _abstract_section_payloads(container)
     abstract_block_texts = _abstract_block_texts_from_payloads(abstract_sections)
-    body_container = _clone_container(container)
-    hook = profile.dom_hooks.body_container
-    if hook is not None:
-        hook(body_container)
+    body_container = copy.deepcopy(container)
     section_hints = collect_html_section_hints(
         body_container,
         title=title,
         language_hint_resolver=_node_language_hint,
     )
-    container_html = _content_fragment_html(body_container, publisher=publisher)
+    container_html = _content_fragment_html(body_container)
     noise_profile = _noise_profile_for_publisher(publisher)
     markdown = render_html_markdown(
         container_html,
@@ -190,9 +184,6 @@ def extract_browser_workflow_markdown(
 
     capture_formula_diagnostics(losses, count_fallbacks=True)
     extraction_payload = {
-        **(
-            {"rendered_figure_captions": rendered_captions} if rendered_captions else {}
-        ),
         "semantic_losses": asdict(losses),
         "title": title,
         "abstract_text": normalize_text(abstract_sections[0]["text"])
@@ -207,15 +198,6 @@ def extract_browser_workflow_markdown(
         "container_text_length": len(" ".join(container.stripped_strings)),
         "availability_diagnostics": diagnostics.to_dict(),
     }
-    profile = _publisher_profile(publisher)
-    if profile.finalize_extraction is not None:
-        markdown, extraction_payload = profile.finalize_extraction(
-            html_text,
-            source_url,
-            markdown,
-            extraction_payload,
-            metadata=metadata,
-        )
     return markdown, extraction_payload
 
 
@@ -238,10 +220,6 @@ def _preferred_title_from_metadata(
     ):
         return metadata_title
     return title
-
-
-def _clone_container(container: Tag) -> Tag:
-    return copy.deepcopy(container)
 
 
 def _title_is_doi(title: str | None, metadata: Mapping[str, Any]) -> bool:

@@ -105,6 +105,7 @@ def _raw_ieee_html_payload(
                 content_type="text/html",
                 body=body,
                 markdown_text=extraction.markdown_text,
+                body_sections=extraction.body_sections,
                 merged_metadata=dict(metadata),
                 diagnostics={
                     "extraction": {
@@ -278,6 +279,7 @@ def _real_ieee_fixture_article(
                 content_type="text/html",
                 body=body,
                 markdown_text=extraction.markdown_text,
+                body_sections=extraction.body_sections,
                 merged_metadata=metadata,
                 diagnostics={
                     "extraction": {

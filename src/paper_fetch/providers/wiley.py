@@ -8,7 +8,7 @@ import time
 import urllib.parse
 from collections.abc import Mapping
 from dataclasses import replace
-from typing import Any
+from typing import Any, cast
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.landing import REDIRECT_STATUS_CODES
@@ -17,8 +17,6 @@ from ..extraction.html.provider_rules import (
     WILEY_FORMULA_CONTAINER_TOKENS,
     WILEY_FRONT_MATTER_EXACT_TEXTS,
     WILEY_SITE_RULE_OVERRIDES,
-    DomHooks,
-    ProviderCleanupRules,
     ProviderFormulaRules,
     ProviderFrontMatterRules,
     ProviderHtmlRules,
@@ -682,6 +680,18 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
         else:
             steps = [browser_step, api_step]
 
+        # Recover only source-confirmed public material when every permitted PDF
+        # route has failed. The waterfall keeps failure traces and validates DOI.
+        steps.append(
+            ProviderWaterfallStep(
+                label="retained_html",
+                route_name="browser_html",
+                condition=lambda _state: bootstrap.partial_html_payload is not None,
+                run=lambda _state: cast(
+                    RawFulltextPayload, bootstrap.partial_html_payload
+                ),
+            )
+        )
         return run_provider_waterfall(
             steps,
             doi=doi,
@@ -718,9 +728,6 @@ PROVIDER_BUNDLE = ProviderBundle(
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
-        cleanup=ProviderCleanupRules(
-            extraction_drop_keywords=("citation-tools", "publicationhistory"),
-        ),
         formula=ProviderFormulaRules(
             container_tokens=WILEY_FORMULA_CONTAINER_TOKENS,
         ),
@@ -733,12 +740,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         front_matter=ProviderFrontMatterRules(
             exact_texts=WILEY_FRONT_MATTER_EXACT_TEXTS,
             contains_tokens=ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
-        ),
-        dom_hooks=DomHooks(
-            before_block_normalization=_wiley_html.wiley_before_block_normalization,
-            after_block_normalization=_wiley_html.wiley_after_block_normalization,
-            body_container=_wiley_html.wiley_body_container,
-            asset_body_container=_wiley_html.wiley_asset_body_container,
         ),
     ),
     sources=_PROVIDER_DEFINITION.sources,

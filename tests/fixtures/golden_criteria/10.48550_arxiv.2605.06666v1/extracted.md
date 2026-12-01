@@ -8,10 +8,70 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9628
+token_estimate: 9919
 ---
 
 # The Kubo-Thermalization Correspondence
+
+## Author notes
+
+Songtao Huang:
+
+Thanks: These authors contributed equally to this work
+
+Affiliation: Department of Physics, Yale University, New Haven, Connecticut 06520, USA
+
+## Author notes
+
+Xingyu Li:
+
+Thanks: These authors contributed equally to this work
+
+Affiliation: Institute for Advanced Study, Tsinghua University, Beijing 100084, China
+
+## Author notes
+
+Jianyi Chen:
+
+Affiliation: Department of Physics, Yale University, New Haven, Connecticut 06520, USA
+
+## Author notes
+
+Alan Tsidilkovski:
+
+Affiliation: Department of Physics, Yale University, New Haven, Connecticut 06520, USA
+
+## Author notes
+
+Gabriel G. T. Assumpção:
+
+Affiliation: Department of Physics, Yale University, New Haven, Connecticut 06520, USA
+
+## Author notes
+
+Pengfei Zhang:
+
+Affiliation: Department of Physics, Fudan University, Shanghai 200438, China
+
+## Author notes
+
+Hui Zhai:
+
+Email: [hzhai@tsinghua.edu.cn](mailto:hzhai@tsinghua.edu.cn)
+
+Affiliation: Institute for Advanced Study, Tsinghua University, Beijing 100084, China
+
+## Author notes
+
+Nir Navon:
+
+Email: [nir.navon@yale.edu](mailto:nir.navon@yale.edu)
+
+Affiliation: Department of Physics, Yale University, New Haven, Connecticut 06520, USA
+
+Affiliation: Yale Quantum Institute, Yale University, New Haven, Connecticut 06520, USA
+
+August 24, 2026
 
 ## Abstract
 
@@ -101,7 +161,7 @@ In Extended Data Fig. [1](https://arxiv.org/html/2605.06666v1#S1.F1), we show $\
 
 ![Extended Data Figure 1](acquisition/asset-evidence-2026-09-18/c5298cae817829fb50.svg)
 
-Extended Data Fig. 1: Difference $\Delta_{\text{p}}-\Delta_{0}$ as a function of $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})$. Inset: $\hbar\Gamma/E_{\text{F}}$ extracted from a Lorentzian fit to $R_{\downarrow}(\Delta)$ versus $1/(k_{\text{F}}a_{\uparrow\text{B}})$.
+**Extended Data Fig. 1:** Difference $\Delta_{\text{p}}-\Delta_{0}$ as a function of $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})$. Inset: $\hbar\Gamma/E_{\text{F}}$ extracted from a Lorentzian fit to $R_{\downarrow}(\Delta)$ versus $1/(k_{\text{F}}a_{\uparrow\text{B}})$.
 
 ### I.3 Measurement of $\chi$
 
@@ -109,7 +169,7 @@ In Extended Data Fig. [2](https://arxiv.org/html/2605.06666v1#S1.F2), we show th
 
 ![Extended Data Figure 2](acquisition/asset-evidence-2026-09-18/375d0c8eb3f6832ba6.svg)
 
-Extended Data Fig. 2: Verification of thermalization. Susceptibility $\chi\equiv(\partial\mathcal{M}_{\infty}/\partial(\hbar\Delta))|_{\Delta=\Delta_{0}}$ as a function of $1/(k_{\text{F}}a_{\uparrow\text{B}})$. The gray band is determined from the bath temperature $T/T_{\mathrm{F}}=0.25(2)$ (which is measured by time of flight of the bath component).
+**Extended Data Fig. 2:** Verification of thermalization. Susceptibility $\chi\equiv(\partial\mathcal{M}_{\infty}/\partial(\hbar\Delta))|_{\Delta=\Delta_{0}}$ as a function of $1/(k_{\text{F}}a_{\uparrow\text{B}})$. The gray band is determined from the bath temperature $T/T_{\mathrm{F}}=0.25(2)$ (which is measured by time of flight of the bath component).
 
 ### I.4 Derivation of the Kubo-Thermalization correspondence
 

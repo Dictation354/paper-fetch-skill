@@ -249,9 +249,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
                 self.assertEqual(
                     elsevier_rules.infer_elsevier_asset_group_key(value), expected
                 )
-        self.assertTrue(
-            elsevier_rules.should_ignore_elsevier_section_title("Graphical Abstract")
-        )
 
     def test_elsevier_references_fall_back_without_skipping_bib_entries(self) -> None:
         root = ET.fromstring(
@@ -897,8 +894,10 @@ refers to the tie.</ce:para>
         self.assertIn("## Additional Figures", markdown)
         self.assertIn("### Fig. 1", markdown)
         self.assertIn("Body figure caption.", markdown)
-        self.assertNotIn("Graphical Abstract", markdown)
-        self.assertNotIn("ga.jpg", markdown)
+        abstract, body = markdown.split("### Results", 1)
+        self.assertIn("### Graphical abstract", abstract)
+        self.assertEqual(abstract.count("ga.jpg"), 1)
+        self.assertNotIn("ga.jpg", body)
 
     def test_graphical_abstract_only_document_does_not_create_additional_figures(
         self,
@@ -944,8 +943,10 @@ refers to the tie.</ce:para>
 
         self.assertIn("Body text only.", markdown)
         self.assertNotIn("## Additional Figures", markdown)
-        self.assertNotIn("Graphical Abstract", markdown)
-        self.assertNotIn("ga.jpg", markdown)
+        abstract, body = markdown.split("### Results", 1)
+        self.assertIn("### Graphical abstract", abstract)
+        self.assertEqual(abstract.count("ga.jpg"), 1)
+        self.assertNotIn("ga.jpg", body)
 
     def _render_real_elsevier_body_table_markdown(self) -> str:
         return _render_elsevier_golden_markdown("10.1016/j.jhydrol.2021.126210")

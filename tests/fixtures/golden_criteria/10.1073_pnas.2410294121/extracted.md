@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11118
+token_estimate: 11144
 ---
 
 # Surging compound drought-heatwaves underrated in global soils
@@ -33,7 +33,7 @@ Here, we propose the concept of soil compound drought-heatwave (SCDHW), defined 
 
 ## Results
 
-### Crisis in the Soil: Escalating CDHWs
+### Crisis in the Soil: Escalating CDHWs.
 
 We observe a progressive increase in the occurrence frequency, duration, peak intensity, and severity of global SCDHWs from 1980 to 2023, particularly since the beginning of this century ([Fig. 1](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#fig01)). The strongest ever global SCDHW occurrences in our record are observed in 2023. In recent years, SCDHWs have been occurring more than twice as often and lasting over three weeks on average. These events are characterized by a peak intensity exceeding 4 °C and a severity surpassing 40 d °C. The global average anomalies of soil temperature and soil moisture during SCDHWs in 1980–2023 are 1.8 °C and –0.018 cm<sup>3</sup> cm<sup>–3</sup>, while during isolated soil heatwaves and soil moisture droughts, they are 1.3 °C and –0.013 cm<sup>3</sup> cm<sup>–3</sup>. SCDHWs have strengthened in all seasons, with the most impactful events observed in summer ([*SI Appendix*, Fig. S1](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)). The severity of SCDHW is primarily attributed to the heightened intensity in the Northern Hemisphere, notably in regions such as Siberia, and the prolonged duration in the Southern Hemisphere, including northern South America ([*SI Appendix*, Fig. S2](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)).
 
@@ -49,7 +49,7 @@ We observe a rapid expansion of global land affected by SCDHWs since the 2000s, 
 
 **Figure 2.** Total global and continental land areas affected by soil extreme events during the period from 1980 to 2023. (*A*) Global land areas affected by soil moisture droughts and soil heatwaves lasting more than one week each, as well as SCDHWs lasting more than one, two, and four weeks, respectively. (*B*) Continental land areas of (*B1*) North America, (*B2*) South America, (*B3*) Europe, (*B4*) Africa, (*B5*) Asia, as well as (*B6*) Oceania affected by SCDHWs lasting more than one, two, and four weeks, respectively. (*C*) Global SCDHW severity from 2019 to 2023 in (*C1*−*C5*).
 
-### Soils Suffer More than the Air
+### Soils Suffer More than the Air.
 
 From 1980 to 2023, global SCDHWs consistently exhibit higher frequencies, longer durations, and greater severities than CDHWs ([Fig. 3](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#fig03) and [*SI Appendix*, Fig. S3](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)). Despite these differences, they display similar spatial patterns, reflecting a strong correlation between near-surface air temperature and shallow soil temperature ([*SI Appendix*, Fig. S4](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)). Mean CDHW metrics account for approximately 74%, 77%, 84%, and 47% of the spatial variability in the mean SCDHW metrics for frequency, duration, peak intensity, and severity, respectively. However, CDHW metrics are less effective at capturing the full severity of SCDHWs. From 1980 to 2023, SCDHWs have lasted, on average, 3.5 d longer globally than CDHWs, with particularly notable increases in the northern regions of South America and central Africa ([Fig. 3<em>A</em>](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#fig03)). Although SCDHWs are less intense on average, with a global average of 0.17 °C, they exhibit higher peak intensities in tropical regions and the Northern Hemisphere, especially in Siberia ([*SI Appendix*, Fig. S3<em>C</em>](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)). Consequently, these areas have emerged as hotspots of more severe SCDHWs over recent decades ([Fig. 3<em>C</em>](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#fig03)). Despite their lower intensity, SCDHWs have a global average severity that exceeds that of CDHWs by 6.91 d °C, due to their higher occurrence frequency and longer duration.
 
@@ -63,7 +63,7 @@ In situ data confirm that SCDHWs exhibit higher frequencies, longer durations, g
 
 Daily temperature thresholds for defining heatwaves can be lower for soils compared to the air, particularly during spring and summer in the Northern Hemisphere ([*SI Appendix*, Fig. S7](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)). Recent research has shown an increased frequency of instances where soil temperatures exceed air temperatures ([12](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r12)). Even when soil temperatures are slightly lower than or in equilibrium with air temperatures, positive soil temperature anomalies (i.e., soil heat extremes) can still occur independently of positive air temperature anomalies (i.e., air temperature extremes). The higher soil temperatures and lower thresholds for soil heatwaves contribute to the earlier onset and longer duration of SCDHWs compared to CDHWs. This extended temporal range makes SCDHWs more severe in terms of accumulated positive temperature anomalies than CDHWs.
 
-### Soil Cover: A Mitigating Factor for Dry-Hot Soils
+### Soil Cover: A Mitigating Factor for Dry-Hot Soils.
 
 Forestlands have lower SCDHW intensities and severities compared to savannas, grasslands, and croplands across the globe ([Fig. 4 *A* and *B*](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#fig04)), although the SCDHW occurrences are occasionally more frequent (negative values in [Fig. 4<em>C1</em>](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#fig04)) and longer-lasting (negative values in [Fig. 4<em>C2</em>](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#fig04)). The increased occurrence frequency might be attributed to more precipitation over forests than over the adjacent soil covers, due to more intensive evapotranspiration. Forestlands in general conserve more soil moisture, and the soil temperatures under forest canopy are less susceptive to changes in air temperature. The gradual and marginal increases in soil temperature correspond to lower SCDHW peak intensities (positive values in [Fig. 4<em>C3</em>](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#fig04)). Similarly, forestland soils also release heat at a slower rate, which might explain the occasionally longer SCDHW durations. Globally, the SCDHW metrics for forestlands are lower than other land surfaces, particularly in terms of their severity (positive values in [Fig. 4<em>C4</em>](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#fig04)). This result is confirmed by in situ data, which reiterate significantly lower SCDHW severities in forestlands and wetlands ([Fig. 4<em>D</em>](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#fig04)). Transforming forestlands and wetlands to other soil covers will undoubtedly intensify SCDHWs. More broadly, turning natural vegetation including grasslands to croplands will substantially increase SCDHW severity.
 
@@ -71,7 +71,7 @@ Forestlands have lower SCDHW intensities and severities compared to savannas, gr
 
 **Figure 4.** Differences in annual mean SCDHW (*A*) peak intensity and (*B*) severity between shrublands, grasslands, and croplands as a whole and the adjacent forestlands. The mean differences in occurrence frequency (*C1*), duration (*C2*), peak intensity (*C3*), and severity (*C4*) are shown along the latitudinal direction, and the land use/land cover dependence of SCDHW severity are shown in (*D*) based on in situ data. Forests include evergreen needleleaf forests, evergreen broadleaf forests, deciduous needleleaf forests, deciduous broadleaf forests, and mixed forests.
 
-### Intensifying and Persistent SCDHWs in the Future
+### Intensifying and Persistent SCDHWs in the Future.
 
 Droughts are replacing heatwaves as the primary constraint of global SCDHWs. In the past century, the severity of SCDHWs is mainly controlled by the duration of soil heatwaves ([*SI Appendix*, Table S1](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)). While in this century, the duration of soil moisture droughts is becoming increasingly dominant ([*SI Appendix*, Table S1](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)). As the occurrence frequency and duration of soil heatwaves increase much faster than those of soil moisture droughts ([*SI Appendix*, Fig. S8](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)), the severity of future SCDHWs will be dominated by soil moisture droughts and thus by precipitation patterns. Decades of observations have confirmed models predicting more extreme precipitation events in a warming climate ([39](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r39), [40](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r40)). These events can lead to soil cooling and the disruption of soil moisture droughts, thereby increasing the occurrence frequency of SCDHWs.
 
@@ -99,7 +99,7 @@ Soil temperature will play an important role in soil moisture–atmosphere feedb
 
 ## Materials and Methods
 
-### Gridded Soil Temperature and Moisture Data
+### Gridded Soil Temperature and Moisture Data.
 
 We utilize three reanalysis datasets (1980–2023) to quantify historical soil moisture droughts, soil heatwaves, CDHWs, and SCDHWs. The datasets comprise the European Centre for Medium-Range Weather Forecasts Reanalysis v5 (ERA5) ([34](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r34)), the Global Land Data Assimilation System (GLDAS) Noah v2.0/2.1 ([44](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r44)), and the Modern-Era Retrospective analysis for Research and Applications v2 (MERRA2) ([45](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r45)). We extract the ERA5 2-m air temperature data, and the shallowest (0 to 7 cm for ERA5, 0 to 10 cm for GLDAS, and 0 to 9.88 cm for MERRA2) soil moisture and temperature data from all reanalysis datasets. All data are averaged to daily values and are resampled onto the GLDAS 0.25° × 0.25° grids using a nearest neighboring method. These data remain unadjusted for differences in soil layers, as they do not impact the identification of soil extreme events based on relative magnitudes of data series.
 
@@ -107,19 +107,19 @@ We integrate the GLDAS Noah v2.0 (1980–2014) and v2.1 (2000–2023) datasets b
 
 We utilize four Coupled Model Intercomparison Project Phase 6 (CMIP6) Earth System Model (ESM) datasets (1980–2100) ([47](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r47)) to quantify future CDHWs and SCDHWs. The ESMs encompass the European Community Earth-System Model v3 (EC-Earth3), the Model for Interdisciplinary Research on Climate v6 (MIROC6), the lower-resolved version of the Max Planck Institute for Meteorology Earth System Model v1.2 (MPI-ESM1.2-LR), and the low atmosphere-medium ocean resolution version of the Norwegian Earth System Model v2 (NorESM2-LM). All datasets are derived from the initial ensemble simulation (r1i1p1f1), with at least daily temporal resolutions, covering a full range of shared socioeconomic pathways (SSPs) including SSP1-2.6, SSP2-4.5, SSP3-7.0, and SSP5-8.5. The 2-m air temperature as well as soil temperature and moisture data within the upper portion (0 to 10 cm) are extracted and, if necessary, averaged to obtain daily values.
 
-### Global Site Observations
+### Global Site Observations.
 
 We collect near-surface (2 m or 1.5 m as per site specifications) air temperature data and shallow-layer (5 cm or 5.08 cm as per network specifications) soil temperature data from the International Soil Moisture Network (ISMN) ([48](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r48)), the FLUXNET, and the Integrated Carbon Observation System (ICOS). Our selection criterion requires a minimum of 15-y soil temperature observations in 1980–2023. The qualified ISMN sites are from the Soil Climate Analysis Network (SCAN), the SNOwpack TELemetry (SNOTEL), the United States Climate Reference Network (USCRN), the Atmospheric Radiation Measurement (ARM), and the Bonanza Creek Long Term Ecological Research (BNZ-LTER). The hourly observations flagged with a quality indicator of “G” (abbreviation for good) are retained and averaged to obtain daily data. Daily averages will not be calculated if there are more than one missing hourly record in a day. We also incorporate the FLUXNET2015 dataset ([49](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r49)) along with the two ICOS datasets released in 2022 ([50](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r50)) and 2023 ([51](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r51)), respectively, for air temperature and the shallowest soil temperature data. Given the ICOS processing pipeline is compliant with the FLUXNET2015, we merge these datasets based on sites' coordinates.
 
 We utilize the ERA5-Land 2-m air temperature and 0 to 7 cm soil temperature data ([35](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r35)) to fill gaps in the observations. First, we compute multiyear mean and SD values for observations on each day of year (DOY) at each site and exclude data points that fall outside the range of mean ± 2 s.d., which may be attributed to temporary sensor malfunctions such as spikes or no responses. Second, we calculate correlation coefficient (r) values between ERA5-Land and observational time series separately for air and soil temperature, and eliminate sites with either r < 0.8 due to long-term sensor degradation or unexpected sensor responses. Finally, we conduct quadratic regressions between ERA5-Land and observational time series to interpolate low-quality or missing data points. Please refer to [*SI Appendix*, Fig. S13](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials) for a spatial distribution map of the final selection comprising 212 ISMN sites and 32 FLUXNET/ICOS sites.
 
-### Define and Characterize Extreme Events in Air and Soils
+### Define and Characterize Extreme Events in Air and Soils.
 
 We adopt Hobday’s method ([52](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r52)) to define extreme events. A soil moisture drought event is defined as a period of ≥5 consecutive days with soil moisture content below the 10th percentile (SM10) on that DOY during the baseline period from 1980 to 2010. To calculate SM10, unfrozen soil moisture data are aggregated within a 5-d window centered on each DOY over the span of 31 y. Gaps of two days or less between two events are considered as part of a continuous event. Similarly, we define a heatwave or soil heatwave event as a period of ≥ 5 consecutive days with air or soil temperature above the 90th percentile (TA90/TS90) on that DOY during the baseline period from 1980 to 2010. We finally define a SCDHW/CDHW event as a period of ≥5 consecutive days suffering both soil moisture drought and heatwave/soil heatwave.
 
 We characterize extreme events based on their occurrence frequency (N), duration (D), peak intensity (I), and severity (S) within a year or season. Peak intensity refers to the maximum deviation in soil moisture from SM10 during soil moisture droughts, the maximum deviation in air temperature from TA90 during heatwaves and CDHWs, and the maximum deviation in soil temperature from TS90 during soil heatwaves and SCDHWs. Severity is the cumulative intensity over time. The mean duration and mean intensity of extreme events are calculated as D/N and S/D, respectively. Absolute values are employed to highlight the adverse impacts associated with all extreme events.
 
-### Quantify Spatiotemporal Changes in SCDHWs
+### Quantify Spatiotemporal Changes in SCDHWs.
 
 We calculate metrics related to historical soil moisture droughts, soil heatwaves, CDHWs, and SCDHWs from 1980 to 2023 using reanalysis datasets. The ERA5 2-m air temperature is combined with reanalysis soil moisture products to identify CDHWs (3 combinations). All soil moisture and temperature products are used to describe soil moisture droughts and soil heatwaves, respectively, and are matched and cross-matched to identify SCDHWs (3 × 3 combinations). The metrics values are calculated at annual and seasonal scales (spring–MAM, summer–JJA, autumn–SON, winter–DJF). Results are averaged to mitigate uncertainties in datasets and correlative errors between soil temperature and soil moisture within the same dataset. Future CDHWs and SCDHWs are characterized by multi-ESM ensembles, respectively, for the SSP1-2.6, SSP2-4.5, SSP3-7.0, and SSP5-8.5 emission scenarios. All soil moisture droughts, CDHWs, and SCDHWs are considered for unfrozen soils.
 
@@ -127,7 +127,7 @@ The spatiotemporal patterns and driving factors of global SCDHWs are clarified b
 
 We calculate metrics values for local CDHWs and SCDHWs based on the in situ air/soil temperature and ERA5-Land 0 to 7 cm soil moisture data. The use of ERA5-Land soil moisture instead of in situ observations is justified by its temporal consistency and higher accuracy. The averaged metrics values across all sites allow for a comparison of magnitudes and trends between CDHWs and SCDHWs at regional scales. Additionally, we present the data anomalies in air temperature, soil temperature, and soil moisture at specific sites to elucidate the distinctions between CDHWs and SCDHWs.
 
-### Investigate Land Use/Land Cover Dependence of SCDHWs
+### Investigate Land Use/Land Cover Dependence of SCDHWs.
 
 We investigate the land use/land cover (LULC) dependence of SCDHWs at global and regional scales. Globally, we use the 0.25° × 0.25° GLDAS Vegetation Class/Mask data ([53](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r53)) to delineate LULC types. The modified International Geosphere–Biosphere Programme (IGBP) classes are aggregated into four major LULC types. The evergreen needleleaf forest, evergreen broadleaf forest, deciduous needleleaf forest, deciduous broadleaf forest, and mixed forest are categorized into forests. The closed shrublands, open shrublands, woody savannas, and savannas are categorized into shrublands. The cropland and cropland/natural vegetation mosaics are categorized into croplands. We also select the grasslands. Within a 1° × 1° spatial area, we determine the primary and second primary LULC types from the 4 × 4 grids and calculate separately the averages of multiyear mean SCDHW metrics (occurrence frequency, duration, peak intensity, and severity) values. Assuming similar climate conditions within the 1° × 1° spatial area, the differences in metrics values are recognized as LULC dependent. We calculate the differences between forests and the other three LULC types, showing how SCDHWs will evolve if forests are transformed to shrublands, croplands, and grasslands. Regionally, we also categorize all the 244 sites into barren land, shrublands, croplands, grasslands, forests, vegetation mosaics, and wetlands. The multiyear mean SCDHW metrics values are averaged for each LULC type.
 
@@ -147,11 +147,17 @@ Y. Zhang and J.P. designed research; X.F. performed research; X.F., K.S., J.P., 
 
 The authors declare no competing interest.
 
-## Supplementary Materials
+## Supporting Information
 
 Appendix 01 (PDF)
 
-[Download, PDF (17.22 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2410294121/suppl_file/pnas.2410294121.sapp.pdf)
+[pnas.2410294121.sapp.pdf, PDF (17.22 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2410294121/suppl_file/pnas.2410294121.sapp.pdf)
+
+#### Notes
+
+1
+
+To whom correspondence may be addressed. Email: [ylzhang@niglas.ac.cn](mailto:ylzhang@niglas.ac.cn).
 
 ## References (53 total, showing 53)
 
@@ -253,9 +259,9 @@ Appendix 01 (PDF)
 
 49. G. Pastorello et al., The FLUXNET2015 dataset and the ONEFlux processing pipeline for eddy covariance data. *Sci. Data* **7**, 225 (2020). https://doi.org/10.1038/s41597-020-0534-3
 
-50. Warm Winter 2020 Team, & ICOS Ecosystem Thematic Centre, Warm Winter 2020 ecosystem eddy covariance flux product for 73 stations in FLUXNET-Archive format—release 2022-1 (Version 1.0). https://www.icos-cp.eu/data-products/2G60-ZHAK. Accessed 1 March 2024.
+50. Warm Winter 2020 Team, & ICOS Ecosystem Thematic Centre, Warm Winter 2020 ecosystem eddy covariance flux product for 73 stations in FLUXNET-Archive format—release 2022-1 (Version 1.0). [https://www.icos-cp.eu/data-products/2G60-ZHAK](https://www.icos-cp.eu/data-products/2G60-ZHAK). Accessed 1 March 2024.
 
-51. ICOS RI et al. Ecosystem final quality (L2) product in ETC-Archive format—INTERIM release 2023-2. https://meta.icos-cp.eu/collections/J2BoK\_yyL\_sJ5RKKiKrOa4sa. Accessed 1 March 2024.
+51. ICOS RI et al. Ecosystem final quality (L2) product in ETC-Archive format—INTERIM release 2023-2. [https://meta.icos-cp.eu/collections/J2BoK\_yyL\_sJ5RKKiKrOa4sa](https://meta.icos-cp.eu/collections/J2BoK_yyL_sJ5RKKiKrOa4sa). Accessed 1 March 2024.
 
 52. A. J. Hobday et al., A hierarchical approach to defining marine heatwaves. *Prog. Oceanogr.* **141**, 227–238 (2016). https://doi.org/10.1016/j.pocean.2015.12.014
 

@@ -1,5 +1,15 @@
 # New approach to identifying proper thresholds for a heat warning system using health risk increments
 
+## Highlights
+
+<a id="elsevier-ab0015"></a>
+
+- This work shows a new approach to select proper thresholds for heat warning systems.
+- Modified generalized additive model and risk ratio increments (RRIs) were applied.
+- Threshold of wet-bulb globe temperature (WBGT) at 33.0 °C were identified for Taiwan.
+- WBGT had the most obvious increasing trend of RRIs among three heat indicators.
+- The maximum RRI of WBGT was observed in emergency visits (242%).
+
 ## Abstract
 
 <a id="elsevier-ab0010"></a>
@@ -175,7 +185,6 @@ The associations of WBGT, T, and AT with different health outcomes during warm s
 
 <a id="elsevier-f0005"></a>Fig. 1. Heat-health relationship of daily maximum WBGT, T and AT with all-cause mortality, heat-related hospital admissions and heat-related emergency visits obtained from smooth functions of heat indicator in GAMs after confounder adjustment.
 
-
 [Table 2](#elsevier-t0010)(a)-(c) shows RRs estimated by the modified GAMs with different threshold candidates for WBGT, T, and AT, respectively. Whether stratified or not, RRs for all-cause mortality, heat-related hospital admissions, and heat-related emergency visits showed a rising trend with increase in threshold values for WBGT, T, and AT. The RRs for WBGT were statistically significant up to the cut-point of 32.5 °C (RR = 1.06), 33.0 °C (RR = 2.03), and 33.0 °C (RR = 4.19) for all-cause mortality, heat-related hospital admissions, and heat-related emergency visits, respectively. The RRs for T were statistically significant up to the cut-point of 33.5 °C (RR = 1.11), 34.0 °C (RR = 1.69), and 34.0 °C (RR = 4.13) for the three health outcomes, respectively. The RRs for AT were statistically significant up to the cut-point of 36.0 °C (RR = 1.05), 37.5 °C (RR = 1.52), and 37.5 °C (RR = 4.67) for the three health outcomes, respectively. The highest RRs for all three heat indicators occurred in heat-related emergency visits (RR = 4.13–4.67), followed by heat-related hospital admissions (RR = 1.52–2.03) and all-cause mortality (RR = 1.05–1.11).
 
 <a id="elsevier-t0010"></a>
@@ -270,13 +279,11 @@ The incremental changes in RRs of different threshold candidates compared with R
 
 <a id="elsevier-f0010"></a>Fig. 2. Risk ratio increments (%) of different threshold candidates for (a) WBGT, (b) T, and (c) AT, compared with those of the reference threshold (WBGT, 30 °C; T, 30 °C; and AT, 30 °C) for all-cause mortality, heat-related hospital admissions and heat-related emergency visits.
 
-
 To further evaluate whether the identified thresholds are proper for a heat warning system, the number of days above different threshold values for WBGT, T, and AT between 2000 and 2017 are plotted in [Fig. 3](#elsevier-f0015)(a)-(c), respectively. For better clarity in illustration, only the plots of several selected threshold values are presented. The threshold for a heat warning system can be chosen according to the RRIs and these historical health outcomes with different policy considerations in mind. If preventing increase in all-cause mortality is the policy target and the selected threshold needed to be supported by statistically significant evidence, the choice of threshold for WBGT, T and AT could be 32.5 °C, 33.5 °C and 36.0 °C, respectively. However, it may result in frequent warnings issued. In the cases of WBGT at 32.5 °C and AT at 36.0 °C; there were 52 days in 2016 and 61 in 2017 above these thresholds, respectively. The warm season in Taiwan is usually hot and humid. Too frequent issue of heat warnings may cause the general public to pay no heed to them and pose burden on manpower and resources for supporting heat-health responsive actions associated with warnings. The aforementioned thresholds may be good for heat advisory but not for a heat warning, which should be accompanied with governmental emergency response actions. Thus, an effective heat warning system aiming to prevent increase in heat-related hospital admissions and emergency visits may pick a threshold for an extreme high heat-stress situation; for example, the choice of threshold for WBGT, T and AT could be 33.0 °C, 34.0 °C and 37.5 °C, respectively. The numbers of days exceeding these thresholds in years of 2000–2017 were mostly 0–2 days, with two exceptions for WBGT and six for AT. The highest number of days, 14, occurred in the case of WBGT in 2016 (an El Niño year). For the whole period of 2000–2017, the average days above the thresholds for WBGT, T and AT at 33.0 °C, 34.0 °C and 37.5 °C were 1.5, 0.4, and 2.0 days, respectively (see [Table 2 of Appendix C](#elsevier-s0060)). Thus, the heat-warning system with such thresholds can arouse the attention of the public for proper self-protection and trigger adequate responsive actions from the authorities to reduce causalities under extreme heat-stress events.
 
 ![Figure 3](https://ars.els-cdn.com/content/image/1-s2.0-S0013935118306947-gr3_lrg.jpg)
 
 <a id="elsevier-f0015"></a>Fig. 3. Number of days with (a) WBGT, (b) T, and (c) AT above the respective threshold candidate in the period of 2000–2017.
-
 
 ## 4. Discussion
 
@@ -344,7 +351,7 @@ Supplementary material
 
 1. <a id="elsevier-sbref1"></a>D.O. Astrom, B. Forsberg, J. Rocklov Heat wave impact on morbidity and mortality in the elderly population: a review of recent studies Maturitas (2011), 10.1016/j.maturitas.2011.03.008 [Astrom et al., 2011]
 
-2. <a id="elsevier-othref0005"></a>Australian Government - Bureau of Meteorology, 2018. Homepage: Heatwave Service for Australia. Available: 〈http://www.bom.gov.au/australia/heatwave/index.shtml〉 (Accessed 11 May 2018). [Australian Government - Bureau of Meteorology, 2018]
+2. <a id="elsevier-othref0005"></a>Australian Government - Bureau of Meteorology, 2018. Homepage: Heatwave Service for Australia. Available: [〈http://www.bom.gov.au/australia/heatwave/index.shtml〉](http://www.bom.gov.au/australia/heatwave/index.shtml) (Accessed 11 May 2018). [Australian Government - Bureau of Meteorology, 2018]
 
 3. <a id="elsevier-sbref2"></a>L. Bai, G. Ding, S. Gu, P. Bi, B. Su, D. Qin, et al. The effects of summer temperature and heat waves on heat-related illness in a coastal city of China, 2011–2013 Environ. Res. (2014), 10.1016/j.envres.2014.04.002 [Bai et al., 2014]
 
@@ -380,13 +387,13 @@ Supplementary material
 
 19. <a id="elsevier-sbref18"></a>O.M. Hyatt, B. Lemke, T. Kjellstrom Regional maps of occupational heat exposure: past, present, and potential future Glob. Health Action (2010), 10.3402/gha.v3i0.5715 [Hyatt et al., 2010]
 
-20. <a id="elsevier-othref0010"></a>ICSU (International Council for Science), 2014. Future earth 2025 vision. Available: 〈www.futureearth.org/〉 (Accessed 11 May 2018). [ICSU (International Council for Science), 2014]
+20. <a id="elsevier-othref0010"></a>ICSU (International Council for Science), 2014. Future earth 2025 vision. Available: [〈www.futureearth.org/〉](http://www.futureearth.org/) (Accessed 11 May 2018). [ICSU (International Council for Science), 2014]
 
 21. <a id="elsevier-sbref19"></a>IPCC (Intergovernmental Panel on Climate Change) C.B. Field, V.R. Barros, D.J. Dokken, K.J. Mach, M.D. Mastrandrea, T.E. Bilir, M. Chatterjee, K.L. Ebi, Y.O. Estrada, R.C. Genova, B. Girma, E.S. Kissel, A.N. Levy, S. MacCracken, P.R. Mastrandrea, L.L. White (Eds.), Climate Change 2014: Impacts, Adaptation, and Vulnerability. Part A: Global and Aspects. Contribution of Working Group II to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change., Cambridge University Press, Cambridge, United Kingdom and New York, NY, USA (2014), p. 1132 [IPCC (Intergovernmental Panel on Climate Change), 2014]
 
-22. <a id="elsevier-othref0015"></a>ISO (International Standards Organization), 2017. Ergonomics of the thermal environment – assessment of heat stress using the WBGT (wet bulb globe temperature) index. Available: 〈https://www.iso.org/standard/67188.html〉 (Accessed 11 May 2018). [ISO (International Standards Organization), 2017]
+22. <a id="elsevier-othref0015"></a>ISO (International Standards Organization), 2017. Ergonomics of the thermal environment – assessment of heat stress using the WBGT (wet bulb globe temperature) index. Available: [〈https://www.iso.org/standard/67188.html〉](https://www.iso.org/standard/67188.html) (Accessed 11 May 2018). [ISO (International Standards Organization), 2017]
 
-23. <a id="elsevier-othref0020"></a>Japanese Ministry of the Environment, 2018. Homepage: Heat illness prevention information. Available: 〈http://www.wbgt.env.go.jp/en/〉 (Accessed 11 May 2018). [Japanese Ministry of the Environment, 2018]
+23. <a id="elsevier-othref0020"></a>Japanese Ministry of the Environment, 2018. Homepage: Heat illness prevention information. Available: [〈http://www.wbgt.env.go.jp/en/〉](http://www.wbgt.env.go.jp/en/) (Accessed 11 May 2018). [Japanese Ministry of the Environment, 2018]
 
 24. <a id="elsevier-sbref20"></a>R. Kaiser, A. Le Tertre, J. Schwartz, C.A. Gotway, W.R. Daley, C.H. Rubin The effect of the 1995 heat wave in Chicago on all-cause and cause-specific mortality Am. J. Public Health 97, Suppl 1 (2007), pp. S158-S162 [Kaiser et al., 2007]
 
@@ -432,11 +439,11 @@ Supplementary material
 
 45. <a id="elsevier-sbref41"></a>T.I. Sung, P.C. Wu, S.C. Lung, C.Y. Lin, M.J. Chen, H.J. Su Relationship between heat index and mortality of 6 major cities in Taiwan Sci. Total Environ. (2013), 10.1016/j.scitotenv.2012.09.068 [Sung et al., 2013]
 
-46. <a id="elsevier-othref0025"></a>Taiwan National Development Council, 2018. Government website open information announcement. Available: 〈https://data.gov.tw/en〉 (Accessed 11 May 2018). [Taiwan National Development Council, 2018]
+46. <a id="elsevier-othref0025"></a>Taiwan National Development Council, 2018. Government website open information announcement. Available: [〈https://data.gov.tw/en〉](https://data.gov.tw/en) (Accessed 11 May 2018). [Taiwan National Development Council, 2018]
 
 47. <a id="elsevier-sbref42"></a>S.L. Tong, X.Y. Wang, G. FitzGerald, D. McRae, G. Neville, V. Tippett, et al. Development of health risk-based metrics for defining a heatwave: a time series study in Brisbane, Australia BMC Public Health (2014), 10.1186/1471-2458-14-435 (Online May) [Tong et al., 2014]
 
-48. <a id="elsevier-othref0030"></a>UN (United Nations), 2018. Sustainable Development Goals (SDGs). Available: 〈https://www.un.org/sustainabledevelopment/〉 (Accessed 11May 2018). [UN (United Nations), 2018]
+48. <a id="elsevier-othref0030"></a>UN (United Nations), 2018. Sustainable Development Goals (SDGs). Available: [〈https://www.un.org/sustainabledevelopment/〉](https://www.un.org/sustainabledevelopment/) (Accessed 11May 2018). [UN (United Nations), 2018]
 
 49. <a id="elsevier-sbref43"></a>WHO (World Health Organization) Quantitative risk assessment of the effects of climate change on selected causes of death S. Hales, S. Kovats, S. Lloyd, D. Campbell-Lendrum (Eds.), 2030s and 2050s, World Health Organization (WHO) (2014) [WHO (World Health Organization), 2014]
 

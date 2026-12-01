@@ -8,10 +8,20 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14051
+token_estimate: 14326
 ---
 
 # Hashprice moderates the electricity demand response of Bitcoin miners
+
+## Author notes
+
+Subir Majumder:
+
+Email: [subir-em@ieee.org](mailto:subir-em@ieee.org)
+
+Affiliation: Electrical and Computer Engineering Department, Texas A&M University, 188 Bizzell St, College Station, 77843, TX, USA
+
+Affiliation: School of Engineering and Applied Science, Harvard University, 150 Western Ave, Allston, 02134, MA, USA
 
 ## Abstract
 
@@ -57,28 +67,28 @@ Our preferred estimates imply a threshold-like response of aggregate Bitcoin-min
 
 Table [1](https://arxiv.org/html/2606.00587v2#S3.T1) shows how this pattern emerges across specifications. Column (1) estimates the broad effect associated with the SDT window, controlling for the growth covariate, weather controls, calendar fixed effects, and load-zone fixed effects. Mining load falls by about 9% within the SDT window in 2021, with an additional reduction in 2022 that implies total SDT curtailment of roughly 39%. These estimates are robust to alternative definitions of the SDT window and to an alternative growth covariate (Supplementary Tables 5, 7). Columns (2) and (3) add the reduced-translog block, which includes electricity price, hashprice, and their interaction. We treat these terms as endogenous and estimate the specifications using the instrumental-variables (IV) strategy described in the Methods. In the full-sample IV specification in column (2), the implied electricity-price elasticity, evaluated at \$75/MWh and \$0.15/TH/s/day, is about $-0.12$. The negative electricity-price coefficient and positive electricity-price–hashprice interaction indicate that mining load declines as electricity prices rise, but this response weakens when hashprice is higher. A Wald test rejects the restriction that the electricity-price–hashprice interaction can be omitted ($\chi^{2}=25.34$, $p<0.001$). However, excluding low-electricity-price observations substantially increases the magnitude of the interaction term (Supplementary Table 10).
 
-**Table 1.** Elasticity estimation of Bitcoin mining load with respect to electricity prices and hashprice.
+**Table 1.** Elasticity estimation of Bitcoin mining load with respect to electricity prices and hashprice.Notes: Cluster-robust standard errors, clustered by date, are reported in parentheses. Asterisks denote statistical significance at the 1% (\*\*\*), 5% (\*\*), and 10% (\*) levels. The dependent variable is $\log(\text{Mining Load})$. All specifications include the growth covariate, 9-hour-lagged ambient temperature and its square, calendar fixed effects, and load-zone fixed effects. First-stage statistics report the range across endogenous regressors. Column (1) reports the baseline fixed-effects OLS specification for SDT effect estimation. Columns (2) and (3) incorporate two-stage least-squares (2SLS) estimates for the reduced-translog specification, where $\log(\text{electricity price})$, $\log(\text{hashprice})$, and $\log(\text{electricity price})\times\log(\text{hashprice})$ are treated as endogenous. The excluded instruments are realized Texas power-grid wind generation, logged Bitcoin price, and their interaction. Price variables are centered at \$75/MWh for electricity price and \$0.15/TH/s/day for hashprice, so lower-order coefficients in the translog specification are interpreted at those reference points. Column (3) is estimated on the matched sample using CEM weights. Matching is implemented separately by year using Texas power-grid day-ahead load forecasts and renewable-generation forecasts. Across years, the matched sample retains 29.1% of observations, including 91.1% of treated observations and 20.5% of control observations. Matching reduces overall $L_{1}$ imbalance from 0.847 to approximately zero in 2021 and from 0.876 to approximately zero in 2022.
 
 |                                        |     |                            |                            |                            |
 | -------------------------------------- | --- | -------------------------- | -------------------------- | -------------------------- |
 |                                        |     | (1) FE-OLS (Baseline)      | (2) Full sample            | (3) Matched sample         |
 |                                        |     |                            | IV-2SLS                    | IV-2SLS                    |
 | Dependent variable:                    |     | $\log(\text{Mining Load})$ | $\log(\text{Mining Load})$ | $\log(\text{Mining Load})$ |
-| SDT | | -0.0921<sup>∗∗∗</sup> | -0.1747<sup>∗∗∗</sup> | -0.0194 |
+| SDT                                    |     | -0.0921<sup>∗∗∗</sup>      | -0.1747<sup>∗∗∗</sup>      | -0.0194                    |
 |                                        |     | (0.0279)                   | (0.0362)                   | (0.0630)                   |
-| SDT $\times$ 2022 | | -0.4050<sup>∗∗∗</sup> | -0.1447<sup>∗∗</sup> | -0.2623<sup>∗∗∗</sup> |
+| SDT $\times$ 2022                      |     | -0.4050<sup>∗∗∗</sup>      | -0.1447<sup>∗∗</sup>       | -0.2623<sup>∗∗∗</sup>      |
 |                                        |     | (0.0533)                   | (0.0686)                   | (0.0649)                   |
-| $\log(\text{electricity price})$ | | — | -0.1154<sup>∗∗∗</sup> | -0.3050<sup>∗∗∗</sup> |
+| $\log(\text{electricity price})$       |     | —                          | -0.1154<sup>∗∗∗</sup>      | -0.3050<sup>∗∗∗</sup>      |
 |                                        |     |                            | (0.0272)                   | (0.0636)                   |
-| $\log(\text{hashprice})$ | | — | 0.2010<sup>∗∗∗</sup> | 0.3030<sup>∗∗</sup> |
+| $\log(\text{hashprice})$               |     | —                          | 0.2010<sup>∗∗∗</sup>       | 0.3030<sup>∗∗</sup>        |
 |                                        |     |                            | (0.0475)                   | (0.1269)                   |
-| $\log(\text{electricity price})\times$ | | — | 0.2359<sup>∗∗∗</sup> | 0.5311<sup>∗∗∗</sup> |
+| $\log(\text{electricity price})\times$ |     | —                          | 0.2359<sup>∗∗∗</sup>       | 0.5311<sup>∗∗∗</sup>       |
 | $\log(\text{hashprice})$               |     |                            | (0.0469)                   | (0.1099)                   |
-| $\log(\text{growth})$ | | 0.9906<sup>∗∗∗</sup> | 0.9835<sup>∗∗∗</sup> | 0.9350<sup>∗∗∗</sup> |
+| $\log(\text{growth})$                  |     | 0.9906<sup>∗∗∗</sup>       | 0.9835<sup>∗∗∗</sup>       | 0.9350<sup>∗∗∗</sup>       |
 |                                        |     | (0.0299)                   | (0.0318)                   | (0.1218)                   |
-| temperature | | 0.0185<sup>∗∗∗</sup> | 0.0204<sup>∗∗∗</sup> | 0.0431<sup>∗∗∗</sup> |
+| temperature                            |     | 0.0185<sup>∗∗∗</sup>       | 0.0204<sup>∗∗∗</sup>       | 0.0431<sup>∗∗∗</sup>       |
 |                                        |     | (0.0048)                   | (0.0051)                   | (0.0158)                   |
-| temperature<sup>2</sup> | | -0.0001<sup>∗∗∗</sup> | -0.0001<sup>∗∗∗</sup> | -0.0003<sup>∗∗∗</sup> |
+| temperature<sup>2</sup>                |     | -0.0001<sup>∗∗∗</sup>      | -0.0001<sup>∗∗∗</sup>      | -0.0003<sup>∗∗∗</sup>      |
 |                                        |     | (0.0000)                   | (0.0000)                   | (0.0001)                   |
 | Controls and FE                        |     | Yes                        | Yes                        | Yes                        |
 | Observations                           |     | 29,635                     | 29,635                     | 8,637                      |
@@ -88,8 +98,6 @@ Table [1](https://arxiv.org/html/2606.00587v2#S3.T1) shows how this pattern emer
 | First-stage Partial $R^{2}$            |     | —                          | 0.18–0.93                  | 0.18–0.80                  |
 | First-stage Partial $F$                |     | —                          | 642–20,371                 | 77–1,407                   |
 
-Notes: Cluster-robust standard errors, clustered by date, are reported in parentheses. Asterisks denote statistical significance at the 1% (\*\*\*), 5% (\*\*), and 10% (\*) levels. The dependent variable is $\log(\text{Mining Load})$. All specifications include the growth covariate, 9-hour-lagged ambient temperature and its square, calendar fixed effects, and load-zone fixed effects. First-stage statistics report the range across endogenous regressors. Column (1) reports the baseline fixed-effects OLS specification for SDT effect estimation. Columns (2) and (3) incorporate two-stage least-squares (2SLS) estimates for the reduced-translog specification, where $\log(\text{electricity price})$, $\log(\text{hashprice})$, and $\log(\text{electricity price})\times\log(\text{hashprice})$ are treated as endogenous. The excluded instruments are realized Texas power-grid wind generation, logged Bitcoin price, and their interaction. Price variables are centered at \$75/MWh for electricity price and \$0.15/TH/s/day for hashprice, so lower-order coefficients in the translog specification are interpreted at those reference points. Column (3) is estimated on the matched sample using CEM weights. Matching is implemented separately by year using Texas power-grid day-ahead load forecasts and renewable-generation forecasts. Across years, the matched sample retains 29.1% of observations, including 91.1% of treated observations and 20.5% of control observations. Matching reduces overall $L_{1}$ imbalance from 0.847 to approximately zero in 2021 and from 0.876 to approximately zero in 2022.
-
 Our preferred specification in column (3) re-estimates the reduced-translog model on a matched sample constructed using coarsened exact matching (CEM) [Iacus et al. (2012)](https://arxiv.org/html/2606.00587v2#bib.bib32) on system-wide demand and renewable-generation forecasts. Matching improves comparability between SDT and non-SDT observations by ensuring that they occur under similar forecasted grid conditions (Supplementary Figure 7). However, matching also reduces the influence of low-load, high-renewable states in the reduced-translog model, in which mining load is often near its effective capacity ceiling (Supplementary Figure 8). The matched-sample estimate implies an elasticity of about $-0.30$ at \$75/MWh and \$0.15/TH/s/day. By contrast, the corresponding elasticity is about $-0.05$ in the excluded observations. The matched-sample estimate also remains stable when low-price observations are removed (Supplementary Tables 11–12). We therefore use the matched-sample IV reduced-translog model as our preferred specification. Because the reduced-translog specification is smooth and unconstrained, it can extrapolate outside the physically and economically meaningful region for Bitcoin miners. We therefore interpret the fitted response only within the region defined by non-positive electricity-price elasticity, non-negative hashprice elasticity, and fitted growth-adjusted log mining load no greater than zero. Outside this region, we interpret mining load as operating near an effective capacity ceiling (Supplementary Note 2; Supplementary Figure 9). Figure [2](https://arxiv.org/html/2606.00587v2#S3.F2) illustrates the fitted demand curves implied by this interpretation.
 
 Re-estimating the model separately by load zone yields a similar wholesale-price response despite smaller samples. The electricity-price coefficients remain negative, and joint Wald tests reject the null that the translog price terms are jointly zero in each zone (Supplementary Table 13). The magnitudes vary across zones, consistent with regional differences in mining fleet composition. Our preferred wholesale-electricity-price measure is the average of day-ahead and real-time prices; results are similar when using day-ahead or real-time prices separately (Supplementary Table 9).
@@ -98,27 +106,27 @@ Re-estimating the model separately by load zone yields a similar wholesale-price
 
 The wholesale-price results show that aggregate Bitcoin-mining load decreases when wholesale electricity prices rise, and this response weakens when expected mining revenue is higher. Coincident-peak-based transmission charges create a second electricity-sector cost channel. Unlike wholesale electricity prices, the cost created by coincident-peak charges is not observed as a contemporaneous price. We therefore proxy for this cost using near-peak risk, which measures how close an interval is to becoming a coincident peak. Higher near-peak risk implies a higher expected opportunity cost of electricity consumption. If miners internalize this opportunity cost, aggregate mining load should fall as near-peak risk rises, and this response should be weaker when hashprice is higher.
 
-**Table 2.** Bitcoin-mining load response to near-peak risk, wholesale electricity prices, and hashprice.
+**Table 2.** Bitcoin-mining load response to near-peak risk, wholesale electricity prices, and hashprice.Notes: Cluster-robust standard errors, clustered by date, are reported in parentheses. All columns use hourly summer–daytime observations. Asterisks denote statistical significance at the 1% (\*\*\*), 5% (\*\*), and 10% (\*) levels. The dependent variable is $\log(\text{Mining Load})$. All specifications include the growth covariate, 9-hour-lagged ambient temperature and its square, calendar fixed effects, and load-zone fixed effects. First-stage statistics report the range across endogenous regressors. Column (4) includes the NP-risk–hashprice block, column (5) includes the electricity-price–hashprice block, and column (6) includes both blocks jointly. The endogenous variables are the included NP-risk block, electricity-price block, and logged hashprice, as applicable in each specification, estimated using 2SLS. The excluded instruments are held fixed across columns and consist of Houston cooling degree days, Texas power-grid wind generation, logged Bitcoin price, and the corresponding interaction instruments. Variables are centered at $0.50$ for NP-risk, \$75/MWh for electricity price, and \$0.15/TH/s/day for hashprice, so lower-order coefficients in the specifications are interpreted at those reference points.
 
 |                                  | (4) NP-risk block          | (5) Electricity price      | (6) NP-risk block          |
 | -------------------------------- | -------------------------- | -------------------------- | -------------------------- |
 |                                  |                            | block                      | + Electricity price block  |
 | Dependent variable:              | $\log(\text{Mining Load})$ | $\log(\text{Mining Load})$ | $\log(\text{Mining Load})$ |
-| NP-risk | -1.1831<sup>∗∗∗</sup> | — | -0.8313<sup>∗∗∗</sup> |
+| NP-risk                          | -1.1831<sup>∗∗∗</sup>      | —                          | -0.8313<sup>∗∗∗</sup>      |
 |                                  | (0.1784)                   |                            | (0.1579)                   |
-| NP-risk | 1.1389<sup>∗∗∗</sup> | — | 0.6018<sup>∗∗∗</sup> |
+| NP-risk                          | 1.1389<sup>∗∗∗</sup>       | —                          | 0.6018<sup>∗∗∗</sup>       |
 | $\times\log(\text{hashprice})$   | (0.2265)                   |                            | (0.2123)                   |
-| $\log(\text{electricity price})$ | — | -0.3231<sup>∗∗∗</sup> | -0.2349<sup>∗∗∗</sup> |
+| $\log(\text{electricity price})$ | —                          | -0.3231<sup>∗∗∗</sup>      | -0.2349<sup>∗∗∗</sup>      |
 |                                  |                            | (0.0554)                   | (0.0568)                   |
-| $\log(\text{electricity price})$ | — | 0.6530<sup>∗∗∗</sup> | 0.6210<sup>∗∗∗</sup> |
+| $\log(\text{electricity price})$ | —                          | 0.6530<sup>∗∗∗</sup>       | 0.6210<sup>∗∗∗</sup>       |
 | $\times\log(\text{hashprice})$   |                            | (0.0845)                   | (0.0852)                   |
-| $\log(\text{hashprice})$ | -0.8109<sup>∗∗∗</sup> | -0.5553<sup>∗∗∗</sup> | -0.7706<sup>∗∗∗</sup> |
+| $\log(\text{hashprice})$         | -0.8109<sup>∗∗∗</sup>      | -0.5553<sup>∗∗∗</sup>      | -0.7706<sup>∗∗∗</sup>      |
 |                                  | (0.2002)                   | (0.2015)                   | (0.2011)                   |
-| $\log(\text{growth})$ | 1.1092<sup>∗∗∗</sup> | 1.2015<sup>∗∗∗</sup> | 1.1575<sup>∗∗∗</sup> |
+| $\log(\text{growth})$            | 1.1092<sup>∗∗∗</sup>       | 1.2015<sup>∗∗∗</sup>       | 1.1575<sup>∗∗∗</sup>       |
 |                                  | (0.1034)                   | (0.1047)                   | (0.1048)                   |
-| temperature | -0.0523<sup>∗∗</sup> | -0.0311 | -0.0433<sup>∗∗</sup> |
+| temperature                      | -0.0523<sup>∗∗</sup>       | -0.0311                    | -0.0433<sup>∗∗</sup>       |
 |                                  | (0.0235)                   | (0.0218)                   | (0.0218)                   |
-| temperature<sup>2</sup> | 0.0004<sup>∗∗</sup> | 0.0001 | 0.0003<sup>∗∗</sup> |
+| temperature<sup>2</sup>          | 0.0004<sup>∗∗</sup>        | 0.0001                     | 0.0003<sup>∗∗</sup>        |
 |                                  | (0.0002)                   | (0.0002)                   | (0.0002)                   |
 | Controls and FE                  | Yes                        | Yes                        | Yes                        |
 | Observations                     | 3,630                      | 3,630                      | 3,630                      |
@@ -126,8 +134,6 @@ The wholesale-price results show that aggregate Bitcoin-mining load decreases wh
 | $R^{2}$ (overall)                | 0.3583                     | 0.4004                     | 0.4160                     |
 | First-stage partial $R^{2}$      | 0.47–0.85                  | 0.32–0.85                  | 0.32–0.85                  |
 | First-stage partial $F$          | 324–2,947                  | 165–2,947                  | 165–2,947                  |
-
-Notes: Cluster-robust standard errors, clustered by date, are reported in parentheses. All columns use hourly summer–daytime observations. Asterisks denote statistical significance at the 1% (\*\*\*), 5% (\*\*), and 10% (\*) levels. The dependent variable is $\log(\text{Mining Load})$. All specifications include the growth covariate, 9-hour-lagged ambient temperature and its square, calendar fixed effects, and load-zone fixed effects. First-stage statistics report the range across endogenous regressors. Column (4) includes the NP-risk–hashprice block, column (5) includes the electricity-price–hashprice block, and column (6) includes both blocks jointly. The endogenous variables are the included NP-risk block, electricity-price block, and logged hashprice, as applicable in each specification, estimated using 2SLS. The excluded instruments are held fixed across columns and consist of Houston cooling degree days, Texas power-grid wind generation, logged Bitcoin price, and the corresponding interaction instruments. Variables are centered at $0.50$ for NP-risk, \$75/MWh for electricity price, and \$0.15/TH/s/day for hashprice, so lower-order coefficients in the specifications are interpreted at those reference points.
 
 We test this prediction by estimating whether aggregate mining load declines with NP-risk and whether this relationship is moderated by hashprice. Because these opportunity costs are relevant primarily during coincident-peak determination periods, we restrict the analysis to SDT observations. Because NP-risk may be correlated with contemporaneous wholesale electricity prices, we compare specifications that include the NP-risk–hashprice block, the electricity-price–hashprice block, and both blocks jointly. The joint specification, reported in column (6) of Table [2](https://arxiv.org/html/2606.00587v2#S4.T2), is our preferred specification because it allows us to assess whether the relationship between mining load and near-peak risk persists after accounting for the contemporaneous wholesale-price signal. All specifications include the growth covariate, weather, calendar fixed effects, and load-zone fixed effects. We treat the included NP-risk, wholesale-price, hashprice, and interaction terms as endogenous and estimate the specifications using the IV strategy described in the Methods.
 

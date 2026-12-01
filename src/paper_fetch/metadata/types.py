@@ -31,6 +31,7 @@ class ReferenceMetadata(TypedDict, total=False):
     doi: str | None
     title: str | None
     year: str | None
+    group_intro: str | None
 
 
 class ProviderMetadata(TypedDict, total=False):

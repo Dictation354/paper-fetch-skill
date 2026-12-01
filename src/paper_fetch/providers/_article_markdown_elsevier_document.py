@@ -11,7 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from ..formula.validation import capture_formula_diagnostics, formula_document
-from ..models import Reference, SemanticLosses
+from ..models import Reference, Section, SemanticLosses
+from ..models.render import render_section
 from ..publication_dates import citation_date
 from ..publisher_identity import extract_doi, normalize_doi
 from ..utils import _extract_year, dedupe_authors
@@ -37,6 +38,7 @@ from ._article_markdown_elsevier import (
     elsevier_supplement_entries,
     elsevier_table_registry,
     render_elsevier_blocks,
+    render_elsevier_source_sections,
 )
 from ._article_markdown_math import FormulaRenderResult
 from ._elsevier_xml_rules import (
@@ -66,6 +68,7 @@ class ArticleStructure:
     used_table_keys: set[str]
     keywords: list[str]
     abstract_sections: list[dict[str, Any]]
+    body_sections: list[Section]
 
 
 def _iter_elements_by_local_name(root: ET.Element, local_name: str) -> list[ET.Element]:
@@ -74,10 +77,6 @@ def _iter_elements_by_local_name(root: ET.Element, local_name: str) -> list[ET.E
         for element in root.iter()
         if isinstance(element.tag, str) and xml_local_name(element.tag) == local_name
     ]
-
-
-def _contains_element(root: ET.Element | None, target: ET.Element) -> bool:
-    return root is not None and any(element is target for element in root.iter())
 
 
 def _extract_author_name(author_node: ET.Element) -> str:
@@ -377,6 +376,19 @@ def _build_elsevier_article_structure(
     abstract_sections: list[dict[str, Any]] = []
     abstracts = _iter_elements_by_local_name(root, "abstract")
     parents = {child: parent for parent in root.iter() for child in parent}
+
+    def source_selector(node):
+        if node.get("id"):
+            return "#" + node.attrib["id"]
+        path = []
+        while node in parents:
+            parent = parents[node]
+            name = xml_local_name(node.tag)
+            siblings = [child for child in parent if child.tag == node.tag]
+            path.append(f"{name}[{siblings.index(node) + 1}]")
+            node = parent
+        return "/" + "/".join([xml_local_name(node.tag), *reversed(path)])
+
     for abstract_node in abstracts:
         ancestor: ET.Element | None = abstract_node
         language = None
@@ -423,6 +435,8 @@ def _build_elsevier_article_structure(
                     "heading": abstract_title or "Abstract",
                     "text": "\n".join(rendered_abstract).strip(),
                     "language": language,
+                    "level": 2,
+                    "source_selector": source_selector(abstract_node),
                     "order": len(abstract_sections),
                 }
             )
@@ -441,7 +455,10 @@ def _build_elsevier_article_structure(
     for node in root.iter():
         if node is body_node:
             selected.extend(list(node))
-        elif xml_local_name(node.tag) in ELSEVIER_DECLARATION_ELEMENTS:
+        elif xml_local_name(node.tag) in ELSEVIER_DECLARATION_ELEMENTS | {
+            "bibliography",
+            "further-reading",
+        }:
             ancestor = parents.get(node)
             covered = False
             while ancestor is not None:
@@ -454,9 +471,12 @@ def _build_elsevier_article_structure(
                 ancestor = parents.get(ancestor)
             if not covered:
                 selected.append(node)
-    body_lines = render_elsevier_blocks(
+    body_sections = render_elsevier_source_sections(
         selected,
-        heading_level=3,
+        source_selector=lambda node: source_selector(
+            body_node if node is selected and body_node is not None else node
+        ),
+        heading_level=2,
         figure_lookup=figure_lookup,
         figure_entries=figure_entries,
         used_figure_keys=used_figure_keys,
@@ -465,7 +485,7 @@ def _build_elsevier_article_structure(
         formula_image_lookup=formula_image_lookup,
         formula_renders=formula_renders,
     )
-    note_lines: list[str] = []
+    has_notes = False
     for note in root.iter():
         if xml_local_name(note.tag) not in {"footnote", "article-footnote"}:
             continue
@@ -477,9 +497,21 @@ def _build_elsevier_article_structure(
         label = child_text(note, "label")
         text = render_inline_text(note, skip_local_names={"label"})
         if text:
-            note_lines.extend([(label + " " if label else "") + text, ""])
-    if note_lines:
-        body_lines.extend(["### Article notes", "", *note_lines])
+            body_sections.append(
+                Section(
+                    "" if has_notes else "Article notes",
+                    2,
+                    "back_matter",
+                    (label + " " if label else "") + text,
+                    source_selector(note),
+                )
+            )
+            has_notes = True
+    body_lines = [
+        line
+        for section in body_sections
+        for line in (*render_section(section, level_shift=-1).splitlines(), "")
+    ]
     keywords = list(
         dict.fromkeys(
             normalize_text("".join(keyword.itertext()))
@@ -538,6 +570,7 @@ def _build_elsevier_article_structure(
         xml_path=xml_path,
         abstract_lines=abstract_lines,
         body_lines=body_lines,
+        body_sections=body_sections,
         figure_entries=figure_entries,
         table_entries=table_entries,
         supplement_entries=supplement_entries,

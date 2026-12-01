@@ -12,7 +12,7 @@ from tests.support.reviewed_publisher_content import _words
 def assert_source_list_items(body, rendered):
     """Locate source items in actual body lists, including their nested level."""
     sources = body.select(
-        'ol.label-provided, ol.NLM_list, ul.NLM_list, ol.content-list, ul.content-list, ul.unordered-list, dl.html-simple, dl.html-order, table.listgroup, [role="list"]'
+        'ol.label-provided, ol.NLM_list, ul.NLM_list, ol.content-list, ul.content-list, ul.unordered-list, ul.html-bullet, dl.html-simple, dl.html-order, table.listgroup, [role="list"]'
     )
     if not sources:
         sources = body.select("ol, ul")
@@ -114,7 +114,8 @@ def assert_source_list_items(body, rendered):
             actual_item = _words(matches[0].get_text())
             for run in item.strings:
                 if run.find_parent(["math", "annotation", "tex-math"]) or (
-                    item.name in {"li", "dd"} and run.find_parent(item.name) is not item
+                    item.name in {"li", "dd"}
+                    and run.find_parent(["li", "dd"]) is not item
                 ):
                     continue
                 if run.find_parent(class_="link") and run.find_parent(class_="formula"):
@@ -275,12 +276,16 @@ def assert_source_declarations(fixture, source, article):
     roots = source.select(BODY_SELECTORS[fixture.provider]) + source.select(
         "back, ack, acknowledgment, .html-back, #acknowledgments, #acknowledgements"
     )
+    if fixture.provider == "tandf":
+        roots.extend(source.select("article > #infos-holder"))
     names = {"h2", "h3", "h4", "h5", "h6", "title", "section-title"}
     for heading in source.find_all(list(names)):
         label = (
             " ".join(heading.get_text(" ", strip=True).split()).strip(" .:").casefold()
         )
-        if not re.fullmatch(
+        if not (
+            fixture.provider == "iop" and label == "contributions"
+        ) and not re.fullmatch(
             r"acknowledg(?:e)?ments?(?: and disclosure of funding)?|agradecimientos|author(?:s[’'])? contributions|authors[’'] roles|funding(?: information)?|financial support|competing interests|conflicts? of interests?(?: statement)?|disclosure statement",
             label,
         ):
@@ -292,7 +297,126 @@ def assert_source_declarations(fixture, source, article):
         ):
             continue
         matches = [s for s in article.sections if _words(s.heading) == _words(label)]
-        assert matches and all(s.kind == "body" for s in matches), (fixture.doi, label)
+        declared_back_matter = (
+            fixture.provider == "wiley"
+            and "article-section__title" in heading.get("class", [])
+        ) or (
+            fixture.provider in {"science", "pnas"}
+            and heading.find_parent(
+                id=["acknowledgments", "acknowledgements", "backmatter"]
+            )
+            is not None
+        )
+        if (
+            fixture.provider == "copernicus"
+            and heading.find_parent(["back", "ack", "notes"]) is not None
+        ):
+            declared_back_matter = True
+        if fixture.provider == "frontiers":
+            owner = heading.find_parent(["sec", "ack"])
+            if owner is not None and (
+                owner.name == "ack"
+                or owner.get("sec-type")
+                in {"author-contributions", "funding-information", "COI-statement"}
+            ):
+                declared_back_matter = True
+            if fixture.doi == "10.3389/fpls.2020.01216":
+                tail = source.select("body > sec")[-4:]
+                assert [n.title.get_text(strip=True) for n in tail] == [
+                    "Data Availability Statement",
+                    "Author Contributions",
+                    "Funding",
+                    "Conflict of Interest",
+                ]
+                if any(owner is n for n in tail[1:]):
+                    declared_back_matter = True
+        if (
+            fixture.provider == "elsevier"
+            and heading.find_parent("acknowledgment") is not None
+        ):
+            declared_back_matter = True
+        if (
+            fixture.provider
+            in {"royalsocietypublishing", "oxfordacademic", "aip", "acs", "rsc"}
+            and (widget := heading.find_parent(class_="widget-ArticleFulltext"))
+            is not None
+        ):
+            section_heading = (
+                heading.find_previous("h2")
+                if fixture.provider in {"oxfordacademic", "aip", "rsc"}
+                and heading.name == "h3"
+                else heading
+            )
+            if (
+                section_heading
+                and section_heading.find_parent(class_="widget-ArticleFulltext")
+                is widget
+                and {
+                    "backsection-title",
+                    "backacknowledgements-title",
+                }
+                & set(section_heading.get("class", []))
+            ):
+                declared_back_matter = True
+        if fixture.provider == "mdpi" and (
+            heading.find_parent(class_="html-notes")
+            or heading.find_parent(class_="html-ack")
+        ):
+            declared_back_matter = True
+        if fixture.provider == "ams" and heading.find_parent("ack") is not None:
+            declared_back_matter = True
+        if fixture.provider == "tandf" and heading.css.match(
+            "article > .hlFld-Fulltext > :is(#ack, #coi-statement).NLM_sec :is(h2,h3), "
+            "article > #infos-holder > :is(h2,h3)"
+        ):
+            declared_back_matter = True
+        if fixture.provider == "rsc" and label in {
+            "author contributions",
+            "conflicts of interest",
+        }:
+            owner = heading.parent
+            if owner.get("data-widgetname") == "ArticleFulltext":
+                headings = owner.find_all("h2", recursive=False)
+                for authors, conflicts, data, ack in zip(
+                    headings, headings[1:], headings[2:], headings[3:], strict=False
+                ):
+                    if (
+                        (heading is authors or heading is conflicts)
+                        and authors.get("data-section-title") == "Author contributions"
+                        and conflicts.get("data-section-title")
+                        == "Conflicts of interest"
+                        and "dataavailabilitystatement-title" in data.get("class", [])
+                        and "backacknowledgements-title" in ack.get("class", [])
+                    ):
+                        declared_back_matter = True
+        if fixture.provider == "iop" and heading.css.match(
+            ".wd-jnl-art-full-text > h2.header-anchor:is(#Acknowledgment, #Acknowledgments)"
+        ):
+            declared_back_matter = True
+        if (
+            fixture.provider == "iop"
+            and label in {"contributions", "funding"}
+            and heading.css.match(".wd-jnl-art-full-text > h2.header-anchor")
+            and heading.find_previous_sibling(
+                "h2", id=["Acknowledgment", "Acknowledgments"]
+            )
+            and (region := heading.find_next_sibling())
+            and region.css.match(".article-text[data-mobile-collapse]")
+        ):
+            declared_back_matter = True
+        if (
+            fixture.provider == "ieee"
+            and heading.name == "h3"
+            and heading.parent.get("id") == "article"
+            and heading.find_previous_sibling("div", class_="section")
+        ):
+            declared_back_matter = True
+        expected_kind = "back_matter" if declared_back_matter else "body"
+        assert matches and all(s.kind == expected_kind for s in matches), (
+            fixture.doi,
+            label,
+        )
+
         visible = " ".join(
             visible_markdown(s.text)
             for s in [
@@ -311,6 +435,26 @@ def assert_source_declarations(fixture, source, article):
                 continue
             if following.find_parent(["math", "annotation", "script", "style"]):
                 continue
+            if fixture.provider == "science" and following.find_parent(
+                id="acknowledgments"
+            ):
+                # The fixed copyright notice is immediately followed by the
+                # publisher's article-reuse link in the license paragraph.
+                anchor = following.next_sibling
+                if (
+                    getattr(anchor, "name", None) == "a"
+                    and anchor.get("href", "")
+                    in {
+                        "https://www.science.org/about/science-licenses-journal-article-reuse",
+                        "https://www.science.org/content/page/science-licenses-journal-article-reuse",
+                    }
+                    and re.fullmatch(
+                        r"\s*Copyright © \d{4} the authors, some rights reserved; exclusive licensee American Association for the Advancement of Science\. No claim to original US government works\.\s*",
+                        str(following),
+                    )
+                ):
+                    assert _words(str(following)) not in _words(visible)
+                    continue
             assert _words(str(following)) in _words(visible), (
                 fixture.doi,
                 label,

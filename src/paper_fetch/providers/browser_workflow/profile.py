@@ -37,6 +37,7 @@ class BrowserWorkflowBootstrapResult:
     html_payload: RawFulltextPayload | None = None
     runtime_failure: ProviderFailure | None = None
     warnings: list[str] = field(default_factory=list)
+    partial_html_payload: RawFulltextPayload | None = None
 
 
 @dataclass(frozen=True)

@@ -3,21 +3,14 @@
 from __future__ import annotations
 
 import copy
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from typing import Any
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup
 
 from ...extraction.html import assets as _html_asset_impl
 from ...extraction.html.parsing import choose_parser
-from ...extraction.html.semantics import (
-    SUPPLEMENTARY_BACK_MATTER_HEADINGS,
-    node_identity_text,
-    normalize_heading,
-)
-from ...extraction.html.shared import short_text as _short_text
 from ...extraction.html.signals import HtmlExtractionFailure
-from ...quality._container_cleanup import ordered_selector_candidates
 from ...quality.html_availability import (
     HTML_CONTAINER_DROP_BROWSER_WORKFLOW,
     clean_container,
@@ -30,91 +23,10 @@ from .._html_asset_engine import (
 )
 from .normalization import _normalize_abstract_blocks
 from .profile import (
-    HEADING_TAG_PATTERN,
     _container_selection_policy,
     _content_fragment_html,
-    _dedupe_top_level_nodes,
     _publisher_profile,
 )
-
-ATYPON_BROWSER_WORKFLOW_SUPPLEMENTARY_SECTION_SELECTORS = (
-    "section#supplementary-materials",
-    "section.core-supplementary-materials",
-    "section[id*='supplementary']",
-    "section[class*='supplementary']",
-    "section[aria-labelledby*='supplementary']",
-    ".widget-ArticleDataSupplements",
-)
-
-
-ATYPON_BROWSER_WORKFLOW_SUPPLEMENTARY_HEADING_KEYS = (
-    SUPPLEMENTARY_BACK_MATTER_HEADINGS - {"electronic supplementary material"}
-)
-
-
-def _atypon_browser_workflow_supplementary_heading_key(node: Tag) -> str:
-    heading = next(
-        (
-            h
-            for h in node.find_all(HEADING_TAG_PATTERN)
-            if h.find_parent("section") is node
-        ),
-        None,
-    )
-    if not isinstance(heading, Tag):
-        return ""
-    return normalize_heading(_short_text(heading))
-
-
-def _is_atypon_browser_workflow_supplementary_section(node: Any) -> bool:
-    if not isinstance(node, Tag):
-        return False
-    classes = {
-        normalize_text(str(value))
-        for value in (node.get("class") or [])
-        if normalize_text(str(value))
-    }
-    if "widget-ArticleDataSupplements" in classes:
-        return True
-    if normalize_text(node.name or "").lower() != "section":
-        return False
-
-    heading_key = _atypon_browser_workflow_supplementary_heading_key(node)
-    if heading_key in ATYPON_BROWSER_WORKFLOW_SUPPLEMENTARY_HEADING_KEYS:
-        return True
-
-    identity = node_identity_text(node).lower()
-    return any(
-        token in identity
-        for token in (
-            "core-supplementary-materials",
-            "supplementary-materials",
-            "supplemental-materials",
-        )
-    )
-
-
-def _atypon_browser_workflow_supplementary_sections(container: Tag) -> list[Tag]:
-    candidates: list[Tag] = []
-    seen: set[int] = set()
-    for match in ordered_selector_candidates(
-        container, ATYPON_BROWSER_WORKFLOW_SUPPLEMENTARY_SECTION_SELECTORS
-    ):
-        if _is_atypon_browser_workflow_supplementary_section(match):
-            seen.add(id(match))
-            candidates.append(match)
-
-    for section in container.find_all("section"):
-        if not isinstance(
-            section, Tag
-        ) or not _is_atypon_browser_workflow_supplementary_section(section):
-            continue
-        section_id = id(section)
-        if section_id in seen:
-            continue
-        seen.add(section_id)
-        candidates.append(section)
-    return _dedupe_top_level_nodes(candidates)
 
 
 def _atypon_browser_workflow_supplementary_asset_is_supported(
@@ -156,27 +68,6 @@ def extract_scoped_html_assets(
     )
 
 
-def extract_body_and_supplementary_html(
-    body_container: Any,
-    supplementary_container: Any,
-    *,
-    publisher: str,
-    content_fragment_html: Callable[..., str],
-    supplementary_sections: Callable[[Any], list[Tag]],
-) -> tuple[str, str]:
-    """Remove supplementary subtrees from body before rendering either scope."""
-    for node in list(supplementary_sections(body_container)):
-        node.decompose()
-    supplementary_html = "\n".join(
-        str(node)
-        for node in supplementary_sections(supplementary_container)
-        if normalize_text(node.get_text(" ", strip=True))
-    )
-    return content_fragment_html(
-        body_container, publisher=publisher
-    ), supplementary_html
-
-
 def extract_browser_workflow_asset_html_scopes(
     html_text: str,
     source_url: str,
@@ -192,7 +83,10 @@ def extract_browser_workflow_asset_html_scopes(
             "Could not identify the main article container in publisher HTML.",
         )
 
-    raw_body_container = copy.deepcopy(container)
+    profile = _publisher_profile(publisher)
+    if profile.extract_asset_html_scopes is not None:
+        return profile.extract_asset_html_scopes(container, source_url=source_url)
+
     clean_container(
         container, publisher, drop_profile=HTML_CONTAINER_DROP_BROWSER_WORKFLOW
     )
@@ -201,30 +95,13 @@ def extract_browser_workflow_asset_html_scopes(
     body_container = copy.deepcopy(container)
     _normalize_abstract_blocks(body_container)
 
-    profile = _publisher_profile(publisher)
-    hook = profile.dom_hooks.asset_body_container
-    if hook is not None:
-        hook(body_container)
-    if profile.extract_asset_html_scopes is not None:
-        return profile.extract_asset_html_scopes(
-            body_container,
-            supplementary_container,
-            publisher=publisher,
-            source_url=source_url,
-            raw_body_container=raw_body_container,
-            content_fragment_html=_content_fragment_html,
-            atypon_browser_workflow_supplementary_sections=_atypon_browser_workflow_supplementary_sections,
-        )
-
     return (
-        _content_fragment_html(body_container, publisher=publisher),
-        _content_fragment_html(supplementary_container, publisher=publisher),
+        _content_fragment_html(body_container),
+        _content_fragment_html(supplementary_container),
     )
 
 
 __all__ = [
-    "ATYPON_BROWSER_WORKFLOW_SUPPLEMENTARY_HEADING_KEYS",
-    "ATYPON_BROWSER_WORKFLOW_SUPPLEMENTARY_SECTION_SELECTORS",
     "extract_browser_workflow_asset_html_scopes",
     "extract_scoped_html_assets",
     "extract_supplementary_assets",

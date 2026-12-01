@@ -113,7 +113,6 @@ def resolve_elsevier_table_key(table: ET.Element | None) -> str:
 
 def extract_elsevier_table_footnotes(table: ET.Element) -> list[str]:
     footnotes: list[str] = []
-    seen: set[str] = set()
     for node in list(table):
         if not isinstance(node.tag, str):
             continue
@@ -121,9 +120,8 @@ def extract_elsevier_table_footnotes(table: ET.Element) -> list[str]:
             continue
         text = render_inline_text(node)
         normalized = normalize_text(text)
-        if normalized and normalized not in seen:
+        if normalized:
             footnotes.append(normalized)
-            seen.add(normalized)
     return footnotes
 
 

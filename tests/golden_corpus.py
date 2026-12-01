@@ -14,25 +14,18 @@ from paper_fetch.extraction.html._metadata import (
     parse_html_metadata,
 )
 from paper_fetch.extraction.html.assets import merge_extracted_and_downloaded_assets
-from paper_fetch.extraction.html.parsing import choose_parser
-from paper_fetch.extraction.html.semantics import collect_html_section_hints
 from paper_fetch.http import HttpTransport
 from paper_fetch.models import article_from_markdown
 from paper_fetch.providers import (
     _acs_html,
     _aip_html,
     _ams_authors,
-    _ams_references,
-    _annualreviews_html,
     _arxiv_html,
     _ieee_html,
     _ieee_metadata,
     _iop_html,
-    _mdpi_authors,
-    _mdpi_dom,
     _oxfordacademic_html,
     _pnas_html,
-    _royalsocietypublishing_html,
     _science_html,
     _springer_dom,
     _springer_markdown,
@@ -96,7 +89,6 @@ from paper_fetch.providers import (
 from paper_fetch.providers import (
     wiley as wiley_provider,
 )
-from paper_fetch.providers._article_markdown_jats import parse_jats_xml
 from paper_fetch.providers._pdf_common import pdf_fetch_result_from_bytes
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_workflow.asset_download import (
@@ -105,6 +97,10 @@ from paper_fetch.providers.browser_workflow.asset_download import (
 from paper_fetch.providers.ieee import IeeeClient
 from paper_fetch.publisher_identity import normalize_doi, validate_extracted_identity
 from paper_fetch.quality.html_availability import assess_html_fulltext_availability
+from paper_fetch.quality.html_signals import (
+    AMS_TEXT_MARKER_SIGNAL_SET,
+    evaluate_text_marker_blocking_signals,
+)
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.tracing import trace_event
 from paper_fetch.utils import normalize_text
@@ -534,6 +530,7 @@ def _build_browser_workflow_article(fixture: GoldenCorpusFixture):
         "science": science_provider.ScienceClient,
         "pnas": pnas_provider.PnasClient,
         "rsc": rsc_provider.RscClient,
+        "royalsocietypublishing": royalsocietypublishing_provider.RoyalsocietypublishingClient,
         "wiley": wiley_provider.WileyClient,
     }
     client = client_map[fixture.provider](HttpTransport(), {})
@@ -601,20 +598,6 @@ def _build_browser_workflow_article(fixture: GoldenCorpusFixture):
             golden_corpus_fixture_for_doi(fixture.doi, historical=True), type(client)
         )
     extracted_assets = list(extraction.get("extracted_assets") or [])
-    if fixture.provider == "tandf":
-        from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
-            extract_browser_workflow_asset_html_scopes,
-        )
-
-        body_html, supplementary_html = extract_browser_workflow_asset_html_scopes(
-            html_text, fixture.source_url, "tandf"
-        )
-        extracted_assets = _tandf_html.scoped_asset_extractor(
-            body_html,
-            fixture.source_url,
-            asset_profile="body",
-            supplementary_html_text=supplementary_html,
-        )
     downloaded_assets = _captured_body_assets(fixture, extracted_assets)
     if fixture.provider == "tandf":
         downloaded_assets = [asset for asset in downloaded_assets if asset.get("path")]
@@ -820,6 +803,7 @@ def _build_ieee_article(fixture: GoldenCorpusFixture):
             content_type=fixture.content_type or "text/html",
             body=body,
             markdown_text=extraction.markdown_text,
+            body_sections=extraction.body_sections,
             merged_metadata=metadata,
             diagnostics={
                 "extraction": {
@@ -896,6 +880,7 @@ def _build_oxfordacademic_article(fixture: GoldenCorpusFixture):
             diagnostics={
                 "extraction": {
                     "abstract_sections": extraction.abstract_sections,
+                    "body_sections": extraction.body_sections,
                     "section_hints": extraction.section_hints,
                     "source_mathml_error_count": extraction.source_mathml_error_count,
                 }
@@ -972,6 +957,7 @@ def _build_copernicus_article(fixture: GoldenCorpusFixture):
             content_type=fixture.content_type or "application/xml",
             body=body,
             markdown_text=extraction.markdown_text,
+            body_sections=extraction.body_sections,
             merged_metadata=metadata,
             diagnostics={
                 "extraction": {
@@ -1031,42 +1017,7 @@ def _build_royalsocietypublishing_article(fixture: GoldenCorpusFixture):
         )
         return client.to_article_model(metadata, raw_payload)
 
-    html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
-    extraction = _royalsocietypublishing_html.extract_markdown(
-        html_text,
-        fixture.source_url,
-        metadata=metadata,
-        asset_profile="all",
-    )
-    raw_payload = RawFulltextPayload(
-        provider="royalsocietypublishing",
-        content=ProviderContent(
-            route_kind="html",
-            source_url=fixture.source_url,
-            content_type=fixture.content_type or "text/html",
-            body=extraction.html_text.encode("utf-8"),
-            markdown_text=extraction.markdown_text,
-            merged_metadata=extraction.metadata,
-            diagnostics={
-                "extraction": {
-                    "metadata": extraction.metadata,
-                    "semantic_losses": asdict(extraction.semantic_losses),
-                    "abstract_sections": extraction.abstract_sections,
-                    "section_hints": extraction.section_hints,
-                    "references": extraction.metadata.get("references", []),
-                    "extracted_assets": extraction.extracted_assets,
-                }
-            },
-            reason="Loaded Royal Society Publishing real HTML fixture.",
-            extracted_assets=extraction.extracted_assets,
-        ),
-        trace=[trace_event("fulltext", "royalsocietypublishing_html", "ok")],
-    )
-    return client.to_article_model(
-        extraction.metadata,
-        raw_payload,
-        downloaded_assets=_captured_body_assets(fixture, extraction.extracted_assets),
-    )
+    return _build_browser_workflow_article(fixture)
 
 
 def _build_plos_article(fixture: GoldenCorpusFixture):
@@ -1114,6 +1065,7 @@ def _build_plos_article(fixture: GoldenCorpusFixture):
         metadata=article_metadata,
         doi=normalize_doi(str(article_metadata.get("doi") or fixture.doi)),
         markdown_text=extraction.markdown_text,
+        body_sections=extraction.body_sections,
         abstract_sections=extraction.abstract_sections,
         assets=assets,
         trace=[trace_event("fulltext", "plos_xml", "ok")],
@@ -1145,7 +1097,7 @@ def _build_frontiers_article(fixture: GoldenCorpusFixture):
             ],
         )
 
-    extraction = parse_jats_xml(
+    extraction = frontiers_provider.parse_frontiers_xml(
         body,
         source_url=fixture.source_url,
         base_metadata=metadata,
@@ -1199,6 +1151,9 @@ def _build_frontiers_article(fixture: GoldenCorpusFixture):
             markdown_text=frontiers_provider._replace_markdown_urls(
                 extraction.markdown_text,
                 replacements,
+            ),
+            body_sections=frontiers_provider._rewrite_section_links(
+                extraction.body_sections, replacements
             ),
             merged_metadata=article_metadata,
             diagnostics={
@@ -1328,6 +1283,7 @@ def _build_arxiv_article(fixture: GoldenCorpusFixture):
             content_type=fixture.content_type or "text/html",
             body=html_text.encode("utf-8"),
             markdown_text=extraction.markdown_text,
+            body_sections=extraction.body_sections,
             merged_metadata=extraction.merged_metadata,
             diagnostics={
                 "availability_diagnostics": extraction.diagnostics,
@@ -1418,7 +1374,9 @@ def _lightweight_atypon_browser_workflow_summary(
     browser_helpers = {
         "ams": (
             _ams_authors.extract_authors,
-            _ams_references.blocking_fallback_signals,
+            lambda html: evaluate_text_marker_blocking_signals(
+                html, AMS_TEXT_MARKER_SIGNAL_SET
+            ),
         ),
         "acs": (
             _acs_html.extract_authors,
@@ -1468,25 +1426,22 @@ def _lightweight_atypon_browser_workflow_summary(
     }
 
 
-def _lightweight_mdpi_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
+def _lightweight_source_browser_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
     if fixture.route_kind == "pdf_fallback":
         return _article_model_positive_summary(
             _build_browser_workflow_article(fixture), fixture
         )
     html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
     metadata = parse_html_metadata(html_text, fixture.source_url)
-    article_html, title, abstract_text, _container_text_length = (
-        _mdpi_dom._article_container_html(
-            html_text,
-            metadata,
-        )
+    client_type = {
+        "mdpi": mdpi_provider.MdpiClient,
+        "annualreviews": annualreviews_provider.AnnualreviewsClient,
+    }[fixture.provider]
+    client = client_type(HttpTransport(), {})
+    _, extraction = client.extract_markdown(
+        html_text, fixture.source_url, metadata=metadata
     )
-    article_soup = BeautifulSoup(article_html, choose_parser())
-    article = article_soup.find("article")
-    section_hints = (
-        collect_html_section_hints(article, title=title) if article is not None else []
-    )
-    client = mdpi_provider.MdpiClient(HttpTransport(), {})
+    diagnostics = extraction["availability_diagnostics"]
     candidate_urls = client.html_candidates(
         fixture.doi,
         {"landing_page_url": fixture.landing_url},
@@ -1494,50 +1449,18 @@ def _lightweight_mdpi_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
     return {
         "doi": normalize_doi(str(metadata.get("doi") or fixture.doi)),
         "has": {
-            "title": bool(normalize_text(title or metadata.get("title"))),
-            "authors": bool(_mdpi_authors.extract_authors(html_text)),
-            "abstract": bool(normalize_text(abstract_text)),
-            "body": bool(section_hints),
+            "title": bool(
+                normalize_text(extraction.get("title") or metadata.get("title"))
+            ),
+            "authors": bool(extraction["extracted_authors"]),
+            "abstract": bool(extraction["abstract_sections"]),
+            "body": diagnostics["accepted"]
+            and any(
+                s["kind"] == "body" and s["text"] for s in extraction["body_sections"]
+            ),
         },
         "validated_fields": ("title", "authors", "abstract", "body"),
-        "blocking_fallback_signals": (),
-        "source_candidate_hit": fixture.source_url in candidate_urls
-        or fixture.landing_url in candidate_urls,
-    }
-
-
-def _lightweight_annualreviews_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
-    if fixture.route_kind == "pdf_fallback":
-        return _article_model_positive_summary(
-            _build_browser_workflow_article(fixture), fixture
-        )
-    html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
-    metadata = parse_html_metadata(html_text, fixture.source_url)
-    (
-        article_html,
-        title,
-        _container_text_length,
-        section_hints,
-        abstract_sections,
-        _container_evidence,
-    ) = _annualreviews_html._cleaned_article_html(html_text, fixture.source_url)
-    client = annualreviews_provider.AnnualreviewsClient(HttpTransport(), {})
-    candidate_urls = client.html_candidates(
-        fixture.doi,
-        {"landing_page_url": fixture.landing_url},
-    )
-    return {
-        "doi": normalize_doi(str(metadata.get("doi") or fixture.doi)),
-        "has": {
-            "title": bool(normalize_text(title or metadata.get("title"))),
-            "authors": bool(_annualreviews_html.extract_authors(html_text)),
-            "abstract": bool(abstract_sections),
-            "body": bool(section_hints) or bool(normalize_text(article_html)),
-        },
-        "validated_fields": ("title", "authors", "abstract", "body"),
-        "blocking_fallback_signals": tuple(
-            _annualreviews_html.blocking_fallback_signals(html_text)
-        ),
+        "blocking_fallback_signals": tuple(diagnostics["blocking_fallback_signals"]),
         "source_candidate_hit": fixture.source_url in candidate_urls
         or fixture.landing_url in candidate_urls,
     }
@@ -1560,8 +1483,7 @@ def _lightweight_ieee_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
             "authors": bool(metadata.get("authors")),
             "abstract": bool(normalize_text(metadata.get("abstract")))
             or bool(extraction.abstract_sections),
-            "body": bool(extraction.section_hints)
-            or bool(normalize_text(extraction.markdown_text)),
+            "body": bool(extraction.body_evidence),
         },
         "validated_fields": ("title", "authors", "abstract", "body"),
         "blocking_fallback_signals": (),
@@ -1757,7 +1679,7 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="annualreviews",
             build_article=_build_browser_workflow_article,
-            lightweight_summary=_lightweight_annualreviews_summary,
+            lightweight_summary=_lightweight_source_browser_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
@@ -1949,7 +1871,7 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="mdpi",
             build_article=_build_browser_workflow_article,
-            lightweight_summary=_lightweight_mdpi_summary,
+            lightweight_summary=_lightweight_source_browser_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",

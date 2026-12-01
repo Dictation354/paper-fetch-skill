@@ -439,6 +439,7 @@ def _fetch_browser_html_payload(
     policy: BrowserHtmlFetchPolicy | None = None,
     browser_context_seed: Mapping[str, Any] | None = None,
     prior_state: BrowserHtmlPriorAttemptState | None = None,
+    record_partial: Callable[[RawFulltextPayload], None] | None = None,
 ) -> tuple[BrowserFetchedHtml, RawFulltextPayload]:
     policy = policy or BrowserHtmlFetchPolicy()
     prior_state = prior_state or BrowserHtmlPriorAttemptState()
@@ -619,6 +620,18 @@ def _fetch_browser_html_payload(
             page_details["diagnostic_path"] = page_diagnostic["diagnostic_path"]
         exc.details = page_details
         exc.html_result = html_result
+        if record_partial is not None and exc.partial_extraction is not None:
+            markdown, partial = exc.partial_extraction
+            record_partial(
+                _browser_workflow_html_payload(
+                    client,
+                    html_result,
+                    markdown_text=markdown,
+                    extraction=partial,
+                    fetcher=runtime.backend,
+                    warnings=warnings,
+                )
+            )
         remaining_candidates = _remaining_review_candidates(
             client.name,
             html_candidates,
@@ -637,6 +650,7 @@ def _fetch_browser_html_payload(
                     warnings=warnings,
                     html_fetcher=html_fetcher,
                     policy=policy,
+                    record_partial=record_partial,
                     browser_context_seed=merge_browser_context_seeds(
                         browser_context_seed,
                         html_result.browser_context_seed,
@@ -784,6 +798,7 @@ def _fetch_browser_html_payload_with_fast_path(
     context: RuntimeContext,
     warnings: list[str] | None = None,
     html_fetcher: Callable[..., BrowserFetchedHtml] = fetch_html_with_browser,
+    record_partial: Callable[[RawFulltextPayload], None] | None = None,
 ) -> tuple[BrowserFetchedHtml, RawFulltextPayload]:
     profile = client.require_profile()
     if not profile.policy.fast_html_attempt:
@@ -795,6 +810,7 @@ def _fetch_browser_html_payload_with_fast_path(
             context=context,
             warnings=warnings,
             html_fetcher=html_fetcher,
+            record_partial=record_partial,
             policy=BrowserHtmlFetchPolicy(attempt=1),
         )
     retry_seed: dict[str, Any] = {}
@@ -810,6 +826,7 @@ def _fetch_browser_html_payload_with_fast_path(
             context=context,
             warnings=warnings,
             html_fetcher=html_fetcher,
+            record_partial=record_partial,
             policy=BrowserHtmlFetchPolicy(
                 disable_media=True,
                 wait_seconds=_FAST_BROWSER_HTML_WAIT_SECONDS,
@@ -883,6 +900,7 @@ def _fetch_browser_html_payload_with_fast_path(
             context=context,
             warnings=warnings,
             html_fetcher=html_fetcher,
+            record_partial=record_partial,
             policy=BrowserHtmlFetchPolicy(attempt=2),
             browser_context_seed=retry_seed,
             prior_state=BrowserHtmlPriorAttemptState(

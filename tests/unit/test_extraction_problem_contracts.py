@@ -79,14 +79,14 @@ def test_tandf_layout_list_keeps_bullets_numbering_and_inline_semantics():
 
 
 def test_aip_editor_badge_is_not_part_of_the_article_title():
-    from paper_fetch.providers._aip_html import _strip_aip_title_badges
+    from paper_fetch.providers.aip import AipClient
 
-    assert (
-        _strip_aip_title_badges(
-            "Paper ![Image](/Themes/Client/app/img/editorspick-icon.svg)"
-        )
-        == "Paper"
+    html = """<article><h1>Paper <img class="custom-icon-img" src="/Themes/Client/app/img/editorspick-icon.svg"></h1>
+    <h2>Results</h2><p>The recovered measurements cover the duration of the experiment and identify the conditions used in each run.</p></article>"""
+    _, payload = AipClient(transport=None, env={}).extract_markdown(
+        html, "https://pubs.aip.org/article", metadata={}
     )
+    assert payload["title"] == "Paper"
 
 
 def test_mathml_numeric_and_operator_variants_keep_source_typeface():
@@ -112,16 +112,18 @@ def test_copernicus_embedded_html_keeps_scripts_without_changing_literals():
 
 
 def test_acs_table_note_resolves_supplement_path_against_publisher_origin():
-    from paper_fetch.providers._acs_html import acs_before_block_normalization
+    from paper_fetch.providers.acs import AcsClient
 
-    soup = BeautifulSoup(
-        '<section><div class="table-wrap"><table><tr><td>x</td></tr></table><div class="table-wrap-foot">See <a href="/acsodf/article-supplement/1/pdf/example/">Table S1</a>.</div></div></section>',
-        "lxml",
+    html = """<article class="article-body"><section><h2>Results</h2>
+    <p>The experiment measured the same response at each time point under the conditions described in the protocol.</p>
+    <div class="table-wrap"><table><tr><td>x</td></tr></table><div class="table-wrap-foot">See <a href="/acsodf/article-supplement/1/pdf/example/">Table S1</a>.</div></div>
+    </section></article>"""
+    markdown, _ = AcsClient(transport=None, env={}).extract_markdown(
+        html, "https://pubs.acs.org/acsodf/article/1", metadata={}
     )
-    acs_before_block_normalization(soup.section)
     assert (
         "[Table S1](https://pubs.acs.org/acsodf/article-supplement/1/pdf/example/)"
-        in soup.get_text()
+        in markdown
     )
 
 

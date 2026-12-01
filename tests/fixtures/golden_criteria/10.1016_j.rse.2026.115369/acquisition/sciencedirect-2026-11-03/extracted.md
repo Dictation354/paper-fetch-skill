@@ -1,5 +1,15 @@
 # Sentinel-1 for offshore wind energy application
 
+## Highlights
+
+<a id="elsevier-ab0010"></a>
+
+- SAR wind speeds vs. buoys show RMSE around 1.5 m/s and bias around ±0.5 m/s.
+- Post-processed SAR winds vs. buoys show RMSE around 1.2 m/s and bias near 0 m/s.
+- SAR winds provide significantly greater spatial detail than mesoscale models.
+- Wind resources extrapolated from SAR to hub height are accurate within a few percent.
+- SAR wind maps show wind farm and cluster wakes reaching longer than 100 km.
+
 ## Abstract
 
 <a id="elsevier-ab0005"></a>
@@ -41,7 +51,6 @@ Satellite SAR contributes valuable information for three specific topics in offs
 ![Figure 1](https://ars.els-cdn.com/content/image/1-s2.0-S0034425726001392-gr1_lrg.jpg)
 
 <a id="elsevier-f0005"></a>Fig. 1. SAR measurement contributions to offshore wind energy topics, including ocean winds for wind resource assessment and wind farm wake assessment, and the geographical location of wind turbine positions from high backscatter values. Please note that the graphic is not to scale.
-
 
 The review paper is structured into sections, with background and methodologies for ocean surface wind retrieval from SAR in Section 2, wind farm wake in Section 3, wind resources in Section 4, and mapping turbine locations in Section 5. The results, based on SAR, cover wind retrievals in Section 6, mapping of turbine locations in Section 7, wind farm wake in Section 8, and wind resources in Section 9. Section 10 concludes the review.
 
@@ -162,7 +171,6 @@ In contrast to wind farm wake studies using meteorological data, SAR-based metho
 ![Figure 2](https://ars.els-cdn.com/content/image/1-s2.0-S0034425726001392-gr2_lrg.jpg)
 
 <a id="elsevier-f0010"></a>Fig. 2. Coastal gradients and offshore wind farm wakes, indicating onshore and offshore winds and wind speed variation along the horizontal transect lines.
-
 
 SAR-based wake analysis methods encompass four key concepts to mitigate the impact of coastal gradients: transects, automatic detection, average wind climatology, and the rotation method.
 
@@ -349,7 +357,6 @@ The geographical distribution of S-1 SAR wind speed comparison studies on the ac
 
 <a id="elsevier-f0015"></a>Fig. 3. Geographical distribution of Sentinel-1 SAR wind speed validation studies across the globe. The points do not represent the extent of the study domain but the mean latitude and longitude of the domain.
 
-
 SAR wind speed retrieval accuracy from missions prior to S-1 is not systematically assessed here. Two papers present comprehensive summaries of SAR-derived wind speed accuracy from earlier missions, with RMSE values below 1.9 m/s and R values above 0.80 ([Majidi Nezhad et al., 2019](#elsevier-rf0405)). The results of RMSE are comparable to those of S-1, but R is lower than most S-1 results. [Dagestad et al. (2012)](#elsevier-rf0120) cited 24 comparison studies showing biases less than 0.5 m/s. Many but not all S-1 studies show lower bias.
 
 ### 6.2. Results on SAR wind for spatial scales
@@ -398,7 +405,6 @@ In calm conditions, the high backscatter shows the location of wind turbines. An
 
 <a id="elsevier-f0020"></a>Fig. 4. Sentinel-1 wind field map from 15 March 2025 at 05:41 UTC covering the offshore wind farms Horns Rev 1, 2, and 3 in the Danish North Sea. Very low winds are coming from the east. The barbs showing wind direction and wind speed are from the GFS model.
 
-
 <a id="elsevier-t0020"></a>
 
 Table 4. Information about the Horns Rev. wind farms.
@@ -419,7 +425,6 @@ In the S-1 wind field map observed on the morning of 9 September 2024, covering 
 ![Figure 5](https://ars.els-cdn.com/content/image/1-s2.0-S0034425726001392-gr5_lrg.jpg)
 
 <a id="elsevier-f0025"></a>Fig. 5. Sentinel-1 wind field map from 9 September 2024 at 05:49 UTC covering the German Bight in the North Sea. Offshore wind farms are indicated.
-
 
 ### 7.2. Validation results on mapping wind turbine locations
 
@@ -631,7 +636,6 @@ Estimates.
 
 <a id="elsevier-f0035"></a>Fig. 7. Number of studies on offshore wind resource studies based on Sentinel-1 and prior SAR missions.
 
-
 SAR-derived wind resource studies prior to S-1 are based on ASAR (12 studies), ESR-1/2 (four studies), and R-1 (three studies), listed in [Table A.1](#elsevier-t0040) in Appendix A. Only nine of these studies include a comparison of wind resources to other data sources (but many compared wind speed accuracy at 10 m). Two studies reported wind resources at hub height, while all others reported them at 10 m. The geographical distribution of studies prior to Sentinel-1 is shown in [Fig. 7](#elsevier-f0035), with 11 studies in Europe, 4 in North America, and 4 in Asia.
 
 ### 9.2. Impact of SAR wind truncation and number of samples
@@ -654,16 +658,13 @@ The currently available number of samples from S-1 for Europe is presented in [F
 
 <a id="elsevier-f0040"></a>Fig. 8. Number of overlapping samples from Sentinel-1 from 2014 to 2024 based on data from the SAR wind archive at DTU Wind and Energy Systems.
 
-
 ![Figure 9](https://ars.els-cdn.com/content/image/1-s2.0-S0034425726001392-gr9_lrg.jpg)
 
 <a id="elsevier-f0045"></a>Fig. 9. Sentinel-1 average wind speed at 10 m from 2014 to 2024 based on DTU Wind and Energy Systems archive.
 
-
 ![Figure 10](https://ars.els-cdn.com/content/image/1-s2.0-S0034425726001392-gr10_lrg.jpg)
 
 <a id="elsevier-f0050"></a>Fig. 10. Sentinel-1 number of samples per year from 2014 to 2024 at FINO1 based on DTU Wind and Energy archive.
-
 
 ### 9.3. The effect of non-random sampling and seasons
 
@@ -752,7 +753,6 @@ We thank JHU APL and NOAA for the use of the SAROPS system. We acknowledge Coper
 ![Figure A.1](https://ars.els-cdn.com/content/image/1-s2.0-S0034425726001392-fx1_lrg.jpg)
 
 <a id="elsevier-f0055"></a>Fig. A.1. Map of the locations of the offshore wind farms Vindeby, Horns Rev. 1, and Alpha Ventus, and three FINO meteorological masts.
-
 
 <a id="elsevier-t0040"></a>
 

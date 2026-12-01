@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import re
 import urllib.parse
-from collections.abc import Mapping
+from copy import deepcopy
+from dataclasses import asdict
 from functools import partial
 from typing import Any
 
@@ -20,21 +21,6 @@ from ..extraction.html.formula_rules import (
 )
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.provider_rules import provider_html_rules
-from ..extraction.html.semantics import (
-    BACK_MATTER_TOKENS,
-    heading_category,
-    node_identity_text,
-    normalize_heading,
-)
-from ..extraction.html.shared import (
-    append_text_block as _append_text_block,
-)
-from ..extraction.html.shared import (
-    short_text as _short_text,
-)
-from ..extraction.html.shared import (
-    soup_root as _soup_root,
-)
 from ..quality.html_signals import WILEY_SIGNAL_SET, evaluate_datalayer_blocking_signals
 from ..utils import normalize_text
 from ._html_asset_engine import (
@@ -49,7 +35,7 @@ from ._html_authors import (
     extract_meta_authors,
     extract_selector_authors,
 )
-from ._html_references import extract_numbered_references_from_html
+from ._reference_doi import reference_doi
 from .browser_workflow.mathjax import prepare_browser_page as prepare_browser_page
 from .browser_workflow.mathjax import restore_runtime_mathml
 
@@ -93,18 +79,11 @@ def prepare_source_images(container: Any, source_url: str) -> None:
                 image[attr] = urllib.parse.urljoin(source_url, value)
 
 
-NUMBERED_SECTION_HEADING_PATTERN = re.compile(r"^\d+(?:\.\d+)*\s+\S")
 WILEY_AUTHOR_NOISE_TEXT = {
     *ATYPON_AUTHOR_NOISE_TEXT,
     "orcid",
     "search for more papers by this author",
 }
-WILEY_AUTHOR_NOISE_SELECTORS = (
-    "[data-test='orcid-link']",
-    "[data-test='author-search-link']",
-    "a[href*='orcid.org']",
-    "a.moreInfoLink",
-)
 WILEY_AUTHOR_SELECTOR_CANDIDATES = (
     ".loa-authors-trunc a.author-name",
     ".loa-authors-trunc p.author-name",
@@ -128,101 +107,27 @@ def find_supporting_information_sections(container: Any) -> list[Any]:
     if not isinstance(container, Tag):
         return []
 
-    sections: list[Any] = []
-    seen: set[int] = set()
-    for selector in WILEY_SUPPORTING_SECTION_SELECTORS:
-        try:
-            matches = container.select(selector)
-        except Exception:
-            continue
-        for match in matches:
-            if not isinstance(match, Tag):
-                continue
-            match_id = id(match)
-            if match_id in seen:
-                continue
-            seen.add(match_id)
-            sections.append(match)
+    sections = container.select(", ".join(WILEY_SUPPORTING_SECTION_SELECTORS))
     if sections:
         return sections
-
-    heading = container.find(id="support-information-section")
-    if isinstance(heading, Tag):
-        section = heading.find_parent("section")
-        if isinstance(section, Tag):
-            return [section]
-    return []
-
-
-def _wiley_author_noise_node(node: Any) -> bool:
-    if not isinstance(node, Tag):
-        return False
-    data_test = normalize_text(str(node.get("data-test") or "")).lower()
-    href = normalize_text(str(node.get("href") or "")).lower()
-    raw_classes = node.get("class") or []
-    class_values = [raw_classes] if isinstance(raw_classes, str) else list(raw_classes)
-    classes = {normalize_text(str(value)).lower() for value in class_values}
-    text = normalize_text(node.get_text(" ", strip=True)).lower()
-    if data_test in {"orcid-link", "author-search-link"}:
-        return True
-    if "orcid.org" in href:
-        return True
-    if "moreinfolink" in classes and text in WILEY_AUTHOR_NOISE_TEXT:
-        return True
-    return text in WILEY_AUTHOR_NOISE_TEXT
-
-
-def _wiley_node_visible_author_text(node: Tag) -> str:
-    fragments: list[str] = []
-    for descendant in node.descendants:
-        parent = getattr(descendant, "parent", None)
-        if isinstance(parent, Tag):
-            current: Tag | None = parent
-            blocked = False
-            while current is not None and current is not node:
-                if _wiley_author_noise_node(current):
-                    blocked = True
-                    break
-                current = current.parent if isinstance(current.parent, Tag) else None
-            if blocked:
-                continue
-        if isinstance(descendant, str):
-            text = normalize_text(descendant)
-            if text:
-                fragments.append(text)
-    return normalize_text(" ".join(fragments))
-
-
-def _strip_wiley_author_noise_text(text: str) -> str:
-    candidate = normalize_text(text)
-    lowered = candidate.lower()
-    for noise_text in WILEY_AUTHOR_NOISE_TEXT:
-        if lowered == noise_text:
-            return ""
-        if lowered.endswith(noise_text):
-            candidate = candidate[: -len(noise_text)].strip()
-            lowered = candidate.lower()
-    return normalize_text(candidate)
+    return container.select(
+        ".accordion__content[role=region][aria-labelledby=support-information-section]"
+    )
 
 
 def _node_author_text(node: Any) -> str:
-    if not isinstance(node, Tag):
-        return ""
-    if _wiley_author_noise_node(node):
-        return ""
-
-    span = next(
-        (
-            item
-            for item in node.find_all("span")
-            if isinstance(item, Tag) and not _wiley_author_noise_node(item)
-        ),
-        None,
-    )
-    candidate_node = span if isinstance(span, Tag) else node
-    return _strip_wiley_author_noise_text(
-        _wiley_node_visible_author_text(candidate_node)
-    )
+    clone = deepcopy(node)
+    for link in clone.find_all("a"):
+        if link.get("data-test") in {"orcid-link", "author-search-link"} or (
+            urllib.parse.urlsplit(str(link.get("href", ""))).hostname == "orcid.org"
+            or (
+                "moreInfoLink" in link.get("class", [])
+                and normalize_text(link.get_text(" ", strip=True)).casefold()
+                in WILEY_AUTHOR_NOISE_TEXT
+            )
+        ):
+            link.decompose()
+    return normalize_text(clone.get_text(" ", strip=True))
 
 
 def _extract_jsonld_authors(html_text: str) -> list[str]:
@@ -251,206 +156,11 @@ def extract_authors(html_text: str) -> list[str]:
     return _AUTHOR_PIPELINE(html_text)
 
 
-def _heading_nodes(container: Tag) -> list[Tag]:
-    return [
-        node
-        for node in container.find_all(HEADING_TAG_PATTERN)
-        if isinstance(node, Tag)
-    ]
-
-
-def _is_frontmatter_wiley_abbreviations_heading(
-    container: Tag,
-    heading: Tag,
-    *,
-    headings: list[Tag] | None = None,
-) -> bool:
-    active_headings = headings if headings is not None else _heading_nodes(container)
-    try:
-        heading_index = active_headings.index(heading)
-    except ValueError:
-        return False
-
-    abstract_index = next(
-        (
-            index
-            for index, node in enumerate(active_headings)
-            if normalize_heading(_short_text(node)) == "abstract"
-        ),
-        None,
-    )
-    first_numbered_body_index = next(
-        (
-            index
-            for index, node in enumerate(active_headings)
-            if NUMBERED_SECTION_HEADING_PATTERN.match(
-                normalize_heading(_short_text(node))
-            )
-        ),
-        None,
-    )
-    return (
-        abstract_index is not None
-        and first_numbered_body_index is not None
-        and abstract_index < heading_index < first_numbered_body_index
-    )
-
-
-def move_wiley_abbreviations_to_end(container: Tag) -> None:
-    soup = _soup_root(container)
-    if soup is None:
-        return
-
-    headings = _heading_nodes(container)
-    heading = next(
-        (
-            node
-            for node in headings
-            if normalize_heading(_short_text(node)) == "abbreviations"
-            and _is_frontmatter_wiley_abbreviations_heading(
-                container, node, headings=headings
-            )
-        ),
-        None,
-    )
-    if heading is None:
-        return
-
-    parent = heading.parent if isinstance(heading.parent, Tag) else None
-    if parent is None:
-        return
-    glossary = heading.find_next_sibling()
-    if not isinstance(glossary, Tag) or "list-paired" not in node_identity_text(
-        glossary
-    ):
-        return
-
-    appendix = soup.new_tag("section")
-    appendix["class"] = ["article-section__content", "article-section__appendix"]
-    appendix_heading = soup.new_tag("h2")
-    appendix_heading.string = "Abbreviations"
-    appendix.append(appendix_heading)
-    glossary_pairs: list[tuple[str, str]] = []
-    for row in glossary.select("tr"):
-        if not isinstance(row, Tag):
-            continue
-        cells = [
-            cell
-            for cell in row.find_all(["th", "td"], recursive=False)
-            if isinstance(cell, Tag)
-        ]
-        if len(cells) < 2:
-            cells = [
-                cell for cell in row.find_all(["th", "td"]) if isinstance(cell, Tag)
-            ]
-        if len(cells) < 2:
-            continue
-        term = _short_text(cells[0])
-        expansion = _short_text(cells[1])
-        if term and expansion:
-            glossary_pairs.append((term, expansion))
-    if glossary_pairs:
-        for term, expansion in glossary_pairs:
-            _append_text_block(appendix, f"{term}: {expansion}", soup=soup)
-        glossary.decompose()
-    else:
-        appendix.append(glossary.extract())
-
-    target_parent = parent if parent.parent is not None else container
-    heading.extract()
-    if not _short_text(parent):
-        parent.decompose()
-
-    insert_before = _wiley_back_matter_boundary(target_parent)
-    if insert_before is not None:
-        insert_before.insert_before(appendix)
-    else:
-        target_parent.append(appendix)
-
-
-def _wiley_back_matter_boundary(target_parent: Tag) -> Tag | None:
-    for child in target_parent.find_all(recursive=False):
-        if not isinstance(child, Tag):
-            continue
-        child_heading = child.find(HEADING_TAG_PATTERN)
-        child_heading_text = (
-            _short_text(child_heading) if isinstance(child_heading, Tag) else ""
-        )
-        if (
-            any(token in node_identity_text(child) for token in BACK_MATTER_TOKENS)
-            or heading_category("h2", child_heading_text) == "references_or_back_matter"
-        ):
-            return child
-    return None
-
-
-def move_wiley_appendices_before_back_matter(container: Tag) -> None:
-    """Keep publisher-labelled scientific appendices inside the body scan."""
-    parents = list(container.select("section.article-section__full"))
-    if "article-section__full" in container.get("class", []):
-        parents.insert(0, container)
-    for parent in parents:
-        boundary = _wiley_back_matter_boundary(parent)
-        if boundary is None:
-            continue
-        after_boundary = False
-        for child in list(parent.find_all(recursive=False)):
-            if child is boundary:
-                after_boundary = True
-                continue
-            if not after_boundary or child.name not in {"div", "section"}:
-                continue
-            if "article-section__sub-content" not in child.get("class", []):
-                continue
-            if not re.search(r"-app-\d+$", str(child.get("id", ""))):
-                continue
-            if child.has_attr("hidden") or child.get("aria-hidden") == "true":
-                continue
-            style = re.sub(r"\s+", "", str(child.get("style", ""))).lower()
-            if "display:none" in style or "visibility:hidden" in style:
-                continue
-            heading = child.find(HEADING_TAG_PATTERN, recursive=False)
-            if heading is None or not re.match(
-                r"^appendix(?:\s|$)", _short_text(heading), re.IGNORECASE
-            ):
-                continue
-            content = child.find(
-                "section", class_="article-section__content", recursive=False
-            )
-            if content is not None:
-                # Body scopes select the inner content section; keep its title
-                # with it, as for Wiley's post-body abbreviations section.
-                content.insert(0, heading.extract())
-                boundary.insert_before(child.extract())
-
-
-def _drop_abstract_sections_from_body_container(container: Any) -> None:
-    from .atypon_browser_workflow.profile import (
-        _drop_abstract_sections_from_body_container,
-    )
-
-    _drop_abstract_sections_from_body_container(container)
-
-
 def wiley_before_block_normalization(container: Any) -> None:
     restore_runtime_mathml(container)
 
     for paragraph in container.select("div.paragraph-element"):
         paragraph["role"] = "paragraph"
-    for footnotes in list(container.select(".article-section__table-footnotes")):
-        from ._html_section_markdown import render_retained_text_from_html
-
-        notes = []
-        for note in footnotes.select("li"):
-            paragraph = Tag(name="p", attrs={"data-paper-fetch-markdown": "1"})
-            paragraph.string = render_retained_text_from_html(note)
-            notes.append(paragraph)
-        wrapper = (
-            footnotes.find_parent(class_="article-table-content") or footnotes.parent
-        )
-        for note in reversed(notes):
-            wrapper.insert_after(note)
-        footnotes.decompose()
     # Wiley calls numbered display layouts "inline-equation". Map that
     # publisher convention before the shared nearest-container classifier.
     for node in container.select("div.inline-equation"):
@@ -460,45 +170,24 @@ def wiley_before_block_normalization(container: Any) -> None:
             ] + ["display-equation"]
 
 
-def wiley_after_block_normalization(container: Any) -> None:
-    move_wiley_abbreviations_to_end(container)
-    move_wiley_appendices_before_back_matter(container)
+def _content_scope(soup):
+    full = soup.select_one(".article-section__full, article [property~=articleBody]")
+    if full is not None:
+        return full.find_parent("article") or full
+    return soup.select_one(".article__body, article > .article-section__content")
 
 
-def wiley_body_container(container: Any) -> None:
-    _drop_abstract_sections_from_body_container(container)
-    move_wiley_abbreviations_to_end(container)
-    move_wiley_appendices_before_back_matter(container)
-
-
-def wiley_asset_body_container(container: Any) -> None:
-    _drop_abstract_sections_from_body_container(container)
-
-
-def extract_asset_html_scopes(
-    body_container: Any,
-    supplementary_container: Any,
-    *,
-    publisher: str,
-    source_url: str | None = None,
-    raw_body_container: Any | None = None,
-    content_fragment_html,
-    atypon_browser_workflow_supplementary_sections,
-) -> tuple[str, str]:
-    del source_url, raw_body_container, atypon_browser_workflow_supplementary_sections
-    for node in list(find_supporting_information_sections(body_container)):
+def extract_asset_html_scopes(root: Tag, *, source_url: str) -> tuple[str, str]:
+    scope = _content_scope(root) or root
+    sections = find_supporting_information_sections(scope)
+    supplementary_html = "\n".join(str(node) for node in sections)
+    for node in sections:
         node.decompose()
-
-    supplementary_fragments = [
-        content_fragment_html(node, publisher=publisher)
-        for node in find_supporting_information_sections(supplementary_container)
-    ]
-    supplementary_html = "\n".join(
-        fragment for fragment in supplementary_fragments if normalize_text(fragment)
-    )
-    return content_fragment_html(
-        body_container, publisher=publisher
-    ), supplementary_html
+    for node in scope.select(
+        ".article-section__abstract, [role=doc-abstract], .article-section__references li[data-bib-id], [data-pb-dropzone='citedBy-dropzone']"
+    ):
+        node.decompose()
+    return str(scope), supplementary_html
 
 
 def refine_selected_container(
@@ -552,35 +241,252 @@ def refine_selected_container(
     )
 
 
-def finalize_extraction(
-    html_text: str,
-    source_url: str,
-    markdown_text: str,
-    extraction: Mapping[str, Any],
-    *,
-    metadata: Mapping[str, Any] | None = None,
-) -> tuple[str, dict[str, Any]]:
-    del source_url, metadata
-    finalized = dict(extraction)
-    extracted_authors = extract_authors(html_text)
-    if extracted_authors:
-        finalized["extracted_authors"] = extracted_authors
-    soup = BeautifulSoup(html_text, choose_parser())
-    # Wiley's bullet is a display label, separate from the citation text.
-    for bullet in soup.select("li[data-bib-id] > .bullet"):
-        bullet.decompose()
-    extracted_references = extract_numbered_references_from_html(str(soup))
-    if extracted_references:
-        from ._reference_doi import reference_doi
+def _take_references(scope, source_url):
+    from ._html_references import _reference_doi, _reference_year
+    from ._html_section_markdown import render_retained_text_from_html
 
-        nodes = soup.select(".article-section__references li[data-bib-id]")
-        if len(nodes) == len(extracted_references):
-            for node, reference in zip(nodes, extracted_references, strict=True):
-                target = node.select_one(".extra-links .data-doi")
-                if not reference.get("doi") and target is not None:
-                    reference["doi"] = reference_doi(target.get_text(" ", strip=True))
-        finalized["references"] = extracted_references
-    return markdown_text, finalized
+    references: list[dict[str, str | None]] = []
+    for node in scope.select(".article-section__references li[data-bib-id]"):
+        target = node.select_one(".extra-links .data-doi")
+        hidden_doi = reference_doi(target.get_text(" ", strip=True)) if target else None
+        for control in node.select(":scope > .bullet, :scope > .extra-links"):
+            control.decompose()
+        doi = _reference_doi(node) or hidden_doi
+        raw = render_retained_text_from_html(node, source_url=source_url)
+        if raw:
+            references.append(
+                dict(
+                    label=f"{len(references) + 1}.",
+                    raw=raw,
+                    doi=doi,
+                    year=_reference_year(node, raw),
+                )
+            )
+            node.decompose()
+    return references
+
+
+def _prepare_source_objects(scope, source_url, losses):
+    from ..markdown.images import render_markdown_image
+    from ._html_section_markdown import render_clean_text_from_html
+    from .atypon_browser_workflow.formulas import (
+        _normalize_display_formula_blocks,
+        _normalize_inline_formula_image_nodes,
+        _normalize_inline_math_nodes,
+    )
+
+    prepare_source_images(scope, source_url)
+    wiley_before_block_normalization(scope)
+    _normalize_display_formula_blocks(scope, losses)
+    _normalize_inline_math_nodes(scope, losses)
+    _normalize_inline_formula_image_nodes(scope, losses)
+    for node in scope.select("figure.figure"):
+        # The linked picture and the two viewer actions are presentation
+        # of one figure. Caption descendants and adjacent nodes stay in place.
+        label = node.select_one("figcaption .figure__title")
+        heading = " ".join(label.stripped_strings) if label else ""
+        heading = re.sub(r"^figure\b", "Figure", heading, flags=re.I).rstrip(".")
+        for image in node.select("img.figure__image"):
+            target = image.get("data-lg-src") or image.get("src")
+            if target:
+                block = Tag(name="p", attrs={"data-paper-fetch-markdown": "1"})
+                block.string = render_markdown_image(
+                    "figure",
+                    heading or image.get("alt") or "Figure",
+                    urllib.parse.urljoin(source_url, target),
+                )
+                image.replace_with(block)
+                picture = block.find_parent("picture")
+                if picture:
+                    picture.unwrap()
+                anchor = block.find_parent("a")
+                if anchor:
+                    anchor.unwrap()
+        if label and heading:
+            label.clear()
+            label.string = heading + "."
+        caption = node.select_one("figcaption .figure__caption-text")
+        if label and caption and label.parent.find_next_sibling() is caption:
+            header = label.parent
+            if header.get_text(" ", strip=True) == label.get_text(" ", strip=True):
+                caption.insert(0, " ")
+                caption.insert(0, label.extract())
+        node.name = "div"
+        node["data-paper-fetch-nonprose"] = "1"
+        if "article-section__inline-figure" in node.parent.get("class", ()):
+            node.parent.name = "div"
+    for caption in scope.select(
+        ".article-table-content > header.article-table-caption"
+    ):
+        label = caption.select_one(".table-caption__label")
+        if label:
+            value = " ".join(label.stripped_strings)
+            numbered = re.fullmatch(r"table\s+(\S+?)\.?", value, flags=re.I)
+            if numbered:
+                label.name = "strong"
+                label.string = f"Table {numbered[1]}."
+                label.insert_after(" ")
+        text = render_clean_text_from_html(caption, collapse_prose_line_breaks=True)
+        caption.name = "p"
+        caption["data-paper-fetch-markdown"] = "1"
+        caption.string = text
+
+
+def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
+    from ..extraction.html.signals import HtmlExtractionFailure
+    from ..formula.validation import capture_formula_diagnostics
+    from ..models import SemanticLosses
+    from ..models.schema import Section
+    from ..quality.html_availability import (
+        HtmlQualityAssessor,
+        html_container_evidence,
+        require_source_html_fulltext,
+    )
+    from ._html_section_markdown import (
+        mark_source_selectors,
+        render_source_sections,
+        source_section_payload,
+    )
+
+    scope = _content_scope(soup)
+    if scope is None:
+        abstract = soup.select_one(".article-section__abstract")
+        scope = abstract.parent if abstract else None
+    if scope is None:
+        raise HtmlExtractionFailure(
+            "article_container_not_found",
+            "Wiley article content container was not present.",
+        )
+    container = html_container_evidence(scope)
+    has_body = (
+        scope.select_one(".article-section__full, [property~=articleBody]") is not None
+        or "article-section__full" in scope.get("class", ())
+        or "article-section__content" in scope.get("class", ())
+    )
+    availability_dom = BeautifulSoup("", choose_parser())
+    availability_dom.append(deepcopy(scope))
+    mark_source_selectors(scope)
+    # In the flat article-section__content template the leading abstract
+    # and the article body share a parent. Only its first heading starts it.
+    if "article-section__content" in scope.get("class", ()):
+        first = scope.find(recursive=False)
+        if (
+            first
+            and first.name == "h2"
+            and first.get_text(strip=True).casefold() == "abstract"
+        ):
+            block = Tag(
+                name="section",
+                attrs={
+                    "data-paper-fetch-section-kind": "abstract",
+                    "data-paper-fetch-source": first["data-paper-fetch-source"],
+                },
+            )
+            first.insert_before(block)
+            for sibling in list(block.next_siblings):
+                if (
+                    isinstance(sibling, Tag)
+                    and sibling is not first
+                    and sibling.name in {"h1", "h2"}
+                ):
+                    break
+                block.append(sibling.extract())
+    for link in scope.select("a[href]"):
+        if not link["href"].startswith("javascript:"):
+            link["href"] = urllib.parse.urljoin(source_url, link["href"])
+    document_title = scope.find("h1", recursive=False)
+    if (
+        scope.name == "article"
+        and document_title
+        and normalize_text(document_title.get_text(" ", strip=True)) == title
+    ):
+        document_title.decompose()
+    references = _take_references(scope, source_url)
+    for control in scope.select(
+        "[data-pb-dropzone='citedBy-dropzone'], "
+        ".article-section__abstract a.lang[data-lang-of], "
+        "figcaption .figure-extra a.open-figure-link, figcaption .figure-extra a.ppt-figure-link, "
+        ".article-section__supporting .support-info__table-wrapper > .disclaimer_text, "
+        ".article-section__references .accordion__control[data-references] > .section__title, "
+        ".article-section__references .accordion__control[data-references] > i.icon-section_arrow_d"
+    ):
+        control.decompose()
+
+    for region in find_supporting_information_sections(scope):
+        region["data-paper-fetch-section-kind"] = "supplementary"
+    for selector, kind in (
+        (".article-section__abstract, [role=doc-abstract]", "abstract"),
+        (".article-section__references, .noteList-container", "back_matter"),
+    ):
+        for region in scope.select(selector):
+            region["data-paper-fetch-section-kind"] = kind
+    for section in scope.select(
+        ".article-section__content, .article-section__sub-content"
+    ):
+        title_node = section.find(HEADING_TAG_PATTERN, recursive=False)
+        if re.fullmatch(r".+-app-\d+", section.get("id", "")):
+            section["data-paper-fetch-section-kind"] = "back_matter"
+        elif title_node and "article-section__title" in title_node.get("class", ()):
+            heading = " ".join(title_node.stripped_strings).casefold()
+            if heading in {
+                "data availability",
+                "data availability statement",
+                "code availability",
+            }:
+                section["data-paper-fetch-section-kind"] = (
+                    "code_availability"
+                    if heading.startswith("code")
+                    else "data_availability"
+                )
+            elif heading in {
+                "acknowledgments",
+                "acknowledgements",
+                "author contributions",
+                "funding information",
+                "conflict of interest",
+                "conflict of interest statement",
+                "ethics statement",
+            }:
+                section["data-paper-fetch-section-kind"] = "back_matter"
+
+    losses = SemanticLosses()
+    _prepare_source_objects(scope, source_url, losses)
+    evidence: list[Section] = []
+    sections = render_source_sections(scope, source_url=source_url, evidence=evidence)
+    markdown, payload = source_section_payload(sections, title=title)
+    quality_metadata = dict(metadata or {})
+    if payload["abstract_text"]:
+        quality_metadata["abstract"] = payload["abstract_text"]
+    diagnostics = HtmlQualityAssessor("wiley").assess(
+        markdown,
+        quality_metadata,
+        html_text=html_text,
+        structure_dom=availability_dom,
+        final_url=source_url,
+        title=title,
+        container_evidence=container,
+        container_tag=scope.name,
+        confirmed_body_sections=evidence if has_body else [],
+    )
+    capture_formula_diagnostics(losses, count_fallbacks=True)
+    payload.update(
+        container_tag=scope.name,
+        container_selector=container.selector,
+        container_scope=container.scope,
+        container_synthetic=False,
+        container_text_length=len(scope.get_text()),
+        references=references,
+        extracted_authors=extract_authors(html_text),
+        keywords=[
+            node["content"]
+            for node in soup.select("meta[name=citation_keywords][content]")
+        ],
+        abstract_text=quality_metadata.get("abstract"),
+        semantic_losses=asdict(losses),
+        availability_diagnostics=diagnostics.to_dict(),
+    )
+    require_source_html_fulltext(diagnostics, markdown, payload)
+    return markdown, payload
 
 
 def _wiley_supplementary_link_tokens(anchor: Any) -> tuple[str, ...]:

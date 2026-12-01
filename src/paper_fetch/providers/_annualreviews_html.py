@@ -2,28 +2,23 @@
 
 from __future__ import annotations
 
-import copy
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
 from typing import Any
 from urllib.parse import parse_qs, quote, urljoin, urlsplit
 
-from bs4 import BeautifulSoup, Comment, Tag
+from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html._metadata import (
+    EXPLICIT_ABSTRACT_META_KEYS,
     merge_html_metadata,
     parse_html_metadata,
 )
-from ..extraction.html.assets import (
-    extract_scoped_html_assets as extract_provider_neutral_scoped_assets,
-)
+from ..extraction.html.assets.figures import _figure_assets_from_soup_node
+from ..extraction.html.assets.formulas import extract_formula_assets
 from ..extraction.html.assets.silverchair import promote_silverchair_srcset_originals
-from ..extraction.html.figure_links import inject_inline_figure_links
 from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.parsing import choose_parser
-from ..extraction.html.renderer import clean_rendered_markdown, render_html_markdown
-from ..extraction.html.semantics import collect_html_section_hints
 from ..extraction.html.shared import short_text
 from ..extraction.html.signals import HtmlExtractionFailure
 from ..extraction.html.tables import render_table_markdown
@@ -32,130 +27,35 @@ from ..extraction.markdown_render.figures import (
     INLINE_FIGURE_SRC_ATTR,
 )
 from ..extraction.markdown_render.tables import normalize_table_cell_text
-from ..models import AssetProfile
+from ..models import AssetProfile, Section
 from ..publisher_identity import extract_doi, normalize_doi
 from ..quality.html_availability import (
-    HTML_CONTAINER_SCOPE_ARTICLE,
-    HTML_CONTAINER_SCOPE_EXPLICIT_BODY,
-    HTML_CONTAINER_SCOPE_PAGE,
-    HtmlContainerEvidence,
     HtmlQualityAssessor,
-    availability_failure_message,
-    html_container_evidence,
+    require_source_html_fulltext,
 )
 from ..utils import normalize_text
 from ._html_section_markdown import (
+    mark_source_selectors,
     render_clean_text_from_html,
-    render_container_markdown,
+    render_source_sections,
+    source_section_payload,
+    source_selector,
 )
 
-ANNUALREVIEWS_ARTICLE_SELECTORS = (
-    "#itemFullTextId",
-    "#html_fulltext",
+# Article controls are identified in their source components.
+_UI = (
+    ".sectionDivider > .menuButton, .articleSection > .dropDownMenu, "
+    "form#pptDwnld.pptForm, .showPPT[data-showppt], .itemFullTextLoading, "
+    ".table-caption-container > a.toggle-table, .table-caption-container > a.open-table-fullscreen, "
+    "#viewGlossaryPopup .modal-header > button[data-dismiss=modal], "
+    "#viewFootnotePopup .modal-header > button[data-dismiss=modal], "
+    "#viewGlossaryPopup .modal-footer > button[data-dismiss=modal], "
+    "#viewFootnotePopup .modal-footer > button[data-dismiss=modal]"
 )
-ANNUALREVIEWS_EXTRACTION_CLEANUP_SELECTORS = (
-    "script",
-    "style",
-    "noscript",
-    "iframe",
-    "button",
-    "input",
-    "select",
-    "textarea",
-    ".dropDownMenu",
-    ".menuButton",
-    ".clearer",
-    ".downloadAsPptContainer",
-    ".download-pdf",
-    ".access-options",
-    ".article-header-metadata",
-    ".article-title-and-authors",
-    ".mostreadcontainer",
-    ".mostcitedcontainer",
-    ".morelikethiscontainer",
-    "#js-recommend-load",
-    "#metrics_content",
-    "dialog",
-    ".showPPT",
-    ".js-references",
-    ".open-table-fullscreen",
-    ".toggle-table",
-    ".ui-dialog",
-    ".ui-autocomplete",
-    "[id='figuredialog']",
-    "[id='tabledialog']",
-    "[id='videodialog']",
-    "[id='multimediadialog']",
+_REFERENCE_TOOLS = (
+    ":scope > .js-references, :scope > a.externallink, :scope > a.js-externallink"
 )
-# SITE_UI_COPY_REGRESSION_MARKER: Annual Reviews article toolbar and resolver labels owned by provider cleanup policy; keep tied to provider cleanup tests.
-ANNUALREVIEWS_MARKDOWN_PROMO_TOKENS = (
-    "Download as PowerPoint",
-    "Download PowerPoint",
-    "Article Metrics",
-    "Google Scholar",
-    "Crossref",
-    "Web of Science",
-    "Medline",
-    "Click to view",
-    "Go to section",
-    "Full text loading",
-)
-ANNUALREVIEWS_FRONT_MATTER_EXACT_TEXTS = (
-    "Download PDF",
-    "Toggle display:",
-)
-ANNUALREVIEWS_FRONT_MATTER_CONTAINS_TOKENS = ("Access provided by:",)
-# SITE_UI_COPY_REGRESSION_MARKER: Annual Reviews post-content recommendation labels; keep tied to empty-shell replay tests.
-# STRUCTURAL_UI_COPY_HOOK: provider-scoped post-content cutoff, not a generic body denylist.
-ANNUALREVIEWS_POST_CONTENT_BREAK_TOKENS = (
-    "most read this month",
-    "most cited",
-    "related articles from annual reviews",
-)
-ANNUALREVIEWS_SUPPLEMENTARY_TEXT_TOKENS: tuple[str, ...] = ()
-ANNUALREVIEWS_SITE_RULE_OVERRIDES: dict[str, object] = {}
-ANNUALREVIEWS_NOISE_PROFILE = "annualreviews"
-
-_NOISY_LINES = {
-    "go to section...",
-    "click to view",
-    "download as powerpoint",
-    "download powerpoint",
-    "google scholar",
-    "crossref",
-    "web of science",
-    "medline",
-    "article metrics",
-    "full text loading",
-}
-_NOISY_LINE_PREFIXES = (
-    "?xml version=",
-    "splitrids is ",
-    "currentrid is ",
-    "current position is ",
-    "check position is ",
-    "toggle display:",
-    "open table ",
-)
-_REFERENCE_LINK_LABELS = {
-    "[crossref]",
-    "[google scholar]",
-    "[medline]",
-    "[pubmed]",
-    "[web of science]",
-}
-_REFERENCE_LEADING_LABEL_RE = re.compile(
-    r"^\s*(?:\[\d+[A-Za-z]?\]|\d+[A-Za-z]?[.)])\s+"
-)
-_HEADING_RE = re.compile(r"^(#{2,6})\s+(.+?)\s*$")
 _PUNCT_SPACE_RE = re.compile(r"\s+([,.;:])")
-_TABLE_BLOCK_CLASS = "annualreviews-markdown-table"
-
-
-@dataclass(frozen=True)
-class _AnnualreviewsContainerSelection:
-    node: Tag
-    evidence: HtmlContainerEvidence
 
 
 def direct_article_url(doi: str) -> str:
@@ -166,25 +66,6 @@ def direct_article_url(doi: str) -> str:
 def direct_pdf_url(doi: str) -> str:
     normalized_doi = normalize_doi(doi)
     return f"https://www.annualreviews.org/doi/pdf/{quote(normalized_doi, safe='/')}"
-
-
-def merge_metadata_with_html(
-    base_metadata: Mapping[str, Any] | None,
-    html_text: str,
-    source_url: str,
-    *,
-    doi: str | None = None,
-) -> dict[str, Any]:
-    html_metadata = parse_html_metadata(html_text, source_url)
-    merged = _merge_metadata_with_parsed_html(
-        base_metadata,
-        html_metadata,
-        doi=doi,
-    )
-    references = extract_references(html_text)
-    if references and not merged.get("references"):
-        merged["references"] = references
-    return dict(merged)
 
 
 def _merge_metadata_with_parsed_html(
@@ -216,59 +97,17 @@ def _node_text(node: Tag | None) -> str:
     return normalize_text(node.get_text(" ", strip=True))
 
 
-def _select_article_container(
-    soup: BeautifulSoup,
-) -> _AnnualreviewsContainerSelection | None:
-    for selector in ANNUALREVIEWS_ARTICLE_SELECTORS:
-        node = soup.select_one(selector)
-        if isinstance(node, Tag) and len(_node_text(node)) >= 1200:
-            return _AnnualreviewsContainerSelection(
-                node=node,
-                evidence=html_container_evidence(
-                    node,
-                    selector=selector,
-                    scope=HTML_CONTAINER_SCOPE_EXPLICIT_BODY,
-                ),
-            )
-    for selector, scope in (
-        ("#html-body", HTML_CONTAINER_SCOPE_EXPLICIT_BODY),
-        ("article", HTML_CONTAINER_SCOPE_ARTICLE),
-        ("main", HTML_CONTAINER_SCOPE_PAGE),
+def _article_root(soup: BeautifulSoup) -> Tag | None:
+    for selector in (
+        "#itemFullTextId",
+        "#html-body",
+        "#html_fulltext",
+        "article:has(.articleSection)",
+        "article[itemprop=articleBody]",
     ):
-        node = soup.select_one(selector)
-        if isinstance(node, Tag) and len(_node_text(node)) >= 1200:
-            return _AnnualreviewsContainerSelection(
-                node=node,
-                evidence=html_container_evidence(
-                    node,
-                    selector=selector,
-                    scope=scope,
-                ),
-            )
+        if (node := soup.select_one(selector)) is not None:
+            return node
     return None
-
-
-def _canonical_heading(text: str) -> str:
-    heading = normalize_text(str(text or "").replace("\u2002", " "))
-    heading = heading.strip(" \t\r\n:-")
-    heading = re.sub(r"^\d+(?:\.\d+)*[.)]?\s*", lambda match: match.group(0), heading)
-    lowered = heading.casefold()
-    aliases = {
-        "abstract": "Abstract",
-        "literature cited": "References",
-        "references": "References",
-        "reference": "References",
-        "summary points": "Summary Points",
-        "future issues": "Future Issues",
-        "acknowledgments": "Acknowledgments",
-        "acknowledgements": "Acknowledgments",
-        "disclosure statement": "Disclosure Statement",
-    }
-    if lowered in aliases:
-        return aliases[lowered]
-    if lowered.startswith("literature cited"):
-        return "References"
-    return heading
 
 
 def _new_tag_like(source: Tag, name: str, text: str) -> Tag:
@@ -283,90 +122,44 @@ def _new_tag_like(source: Tag, name: str, text: str) -> Tag:
 
 
 def _normalize_section_headings(container: Tag) -> None:
-    for divider in list(container.select(".sectionDivider")):
-        if not isinstance(divider, Tag):
-            continue
-        title_node = divider.select_one(".tl-main-part.title")
-        title = _canonical_heading(_node_text(title_node))
-        if not title:
-            divider.decompose()
-            continue
-        divider.replace_with(_new_tag_like(title_node or divider, "h2", title))
-
-    for lowest in list(container.select(".tl-lowest-section")):
-        if not isinstance(lowest, Tag):
-            continue
-        label_node = lowest.find_previous_sibling(class_="label")
-        label = _node_text(label_node if isinstance(label_node, Tag) else None)
-        title = _canonical_heading(
-            " ".join(item for item in (label, _node_text(lowest)) if item)
-        )
-        if isinstance(label_node, Tag):
-            label_node.decompose()
-        owner = lowest.find_parent(class_="articleSection")
-        parent_heading = (
-            owner.select_one(":scope > .articleSection > h2") if owner else None
-        )
-        if (
-            parent_heading
-            and _node_text(parent_heading).casefold() == title.casefold()
-            and lowest.find_previous(["h2", "h3"]) is parent_heading
-        ):
-            lowest.decompose()
-        elif title:
-            lowest.replace_with(_new_tag_like(lowest, "h3", title))
-
-    # These loaded back-matter dialogs hold article-level glossary/footnotes.
-    # Their h4 is modal styling, not a fourth-level scientific subsection.
+    for divider in container.select(".sectionDivider"):
+        title = divider.select_one(":scope > .tl-main-part.title")
+        if title is not None:
+            title.name = "h2"
+            display = _node_text(title)
+            if display.casefold() in {
+                "summary points",
+                "future issues",
+                "disclosure statement",
+                "acknowledgments",
+            }:
+                title.string = display.title()
+            if not display:
+                title.decompose()
+        # In the full-text template this articleSection contains only the
+        # divider and its navigation. Its heading introduces its parent's prose.
+        wrapper = divider.parent
+        if isinstance(wrapper, Tag) and "articleSection" in wrapper.get("class", ()):
+            if wrapper.find_parent(class_="articleSection") is not None and all(
+                child is divider or child.get("class") == ["clearer"]
+                for child in wrapper.find_all(recursive=False)
+            ):
+                wrapper.unwrap()
+    for heading in container.select(".tl-lowest-section, .tl-third-level-section"):
+        label = heading.find_previous_sibling()
+        if label is not None and "label" in label.get("class", ()):
+            heading.insert(0, " ")
+            heading.insert(0, label.extract())
+        heading.name = "h4" if "tl-third-level-section" in heading["class"] else "h3"
+        parent = heading.parent
+        if parent.name == "div":
+            parent.name = "section"
     for heading in container.select(
         "#viewGlossaryPopup .modal-title, #viewFootnotePopup .modal-title"
     ):
-        title = _canonical_heading(_node_text(heading))
-        if title.casefold() in {"terms and definitions", "footnotes"}:
-            heading.replace_with(_new_tag_like(heading, "h2", title))
-
-
-def _remove_noise_nodes(container: Tag) -> None:
-    for selector in ANNUALREVIEWS_EXTRACTION_CLEANUP_SELECTORS:
-        for node in list(container.select(selector)):
-            if isinstance(node, Tag):
-                node.decompose()
-
-    for anchor in list(container.find_all("a", href=True)):
-        if not isinstance(anchor, Tag):
-            continue
-        href = normalize_text(str(anchor.get("href") or "")).lower()
-        text = normalize_text(anchor.get_text(" ", strip=True))
-        lowered = text.lower()
-        if ".ppt" in href or "powerpoint" in href:
-            anchor.decompose()
-            continue
-        if lowered in _REFERENCE_LINK_LABELS or "google scholar" in lowered:
-            anchor.decompose()
-            continue
-        if href.startswith("#"):
-            if lowered == "top" and href in {"#top", "#"}:
-                anchor.decompose()
-                continue
-            if text:
-                anchor.unwrap()
-            else:
-                anchor.decompose()
-
-    for node in list(container.find_all(["span", "div", "p"])):
-        if not isinstance(node, Tag):
-            continue
-        text = normalize_text(node.get_text(" ", strip=True)).lower()
-        if text in _NOISY_LINES:
-            node.decompose()
-
-    for text_node in list(container.find_all(string=True)):
-        raw_text = str(text_node or "")
-        normalized = normalize_text(raw_text).lower()
-        if isinstance(text_node, Comment) or any(
-            normalized.startswith(prefix) for prefix in _NOISY_LINE_PREFIXES
-        ):
-            text_node.extract()
+        heading.name = "h2"
+    for section in container.select(".articleSection"):
+        section.name = "section"
 
 
 def _clean_figure_caption_text(text: str) -> str:
@@ -393,20 +186,24 @@ def _normalize_figures(container: Tag, source_url: str) -> None:
         if not isinstance(figure, Tag):
             continue
         figure.name = "figure"
-        for node in list(
-            figure.select(".downloadAsPptContainer, .figure-duplicate-label")
-        ):
-            if isinstance(node, Tag):
-                node.decompose()
-        for anchor in list(figure.find_all("a", href=True)):
-            if not isinstance(anchor, Tag):
-                continue
-            href = normalize_text(str(anchor.get("href") or "")).lower()
-            if ".ppt" in href or "powerpoint" in href:
-                anchor.decompose()
-        for paragraph in list(figure.select(".image p")):
-            if isinstance(paragraph, Tag):
-                paragraph.decompose()
+        for menu in figure.select(".image > .downloadAsPptContainer"):
+            menu.decompose()
+        for link in figure.select(".image > a[href]"):
+            target = urlsplit(link["href"])
+            if target.path.lower().endswith(".ppt") and parse_qs(target.query).get(
+                "mimeType"
+            ) == ["application/vnd.ms-powerpoint"]:
+                link.decompose()
+        for paragraph in figure.select(".image > a.media-link > p"):
+            marker = paragraph.select_one(":scope > .figure-duplicate-label")
+            if marker is not None and any(
+                node.strip().casefold() == "click to view"
+                for node in paragraph.find_all(string=True, recursive=False)
+            ):
+                marker.decompose()
+                for text in paragraph.find_all(string=True, recursive=False):
+                    if text.strip().casefold() == "click to view":
+                        text.extract()
 
         caption_node = figure.find(class_="caption")
         if isinstance(caption_node, Tag):
@@ -477,16 +274,17 @@ def _replace_with_markdown_table(table_container: Tag, table: Tag) -> None:
     replacement = BeautifulSoup("", choose_parser()).new_tag(
         "div", attrs={"data-paper-fetch-markdown": "1"}
     )
-    replacement["class"] = _TABLE_BLOCK_CLASS
     replacement.string = markdown
-    table_container.replace_with(replacement)
+    table.replace_with(replacement)
+    for note in table_container.select(".tabFoot p"):
+        note.decompose()
 
 
 def _normalize_tables(container: Tag) -> None:
     for caption in list(container.select(".table-caption-container")):
         if not isinstance(caption, Tag):
             continue
-        for selector in (".toggle-table", ".open-table-fullscreen"):
+        for selector in (":scope > a.toggle-table", ":scope > a.open-table-fullscreen"):
             for node in list(caption.select(selector)):
                 if isinstance(node, Tag):
                     node.decompose()
@@ -510,137 +308,175 @@ def _normalize_tables(container: Tag) -> None:
         _replace_with_markdown_table(table, table)
 
 
-def _normalize_references(container: Tag) -> None:
-    for label in list(container.select(".citation-label")):
-        if isinstance(label, Tag):
-            label.decompose()
-    for node in list(container.select("span.references")):
-        if isinstance(node, Tag) and node.find(("ol", "ul")) is not None:
-            node.name = "div"
-
-
-def _cleaned_article_html(
-    html_text: str,
-    source_url: str,
-) -> tuple[
-    str,
-    str,
-    int,
-    list[dict[str, Any]],
-    list[dict[str, Any]],
-    HtmlContainerEvidence,
-]:
-    soup = BeautifulSoup(html_text, choose_parser())
-    html_metadata = parse_html_metadata(html_text, source_url)
-    return _cleaned_article_html_from_soup(
-        soup,
-        html_text,
-        source_url,
-        html_metadata=html_metadata,
-    )
-
-
-def _cleaned_article_html_from_soup(
-    soup: BeautifulSoup,
-    html_text: str,
-    source_url: str,
-    *,
-    html_metadata: Mapping[str, Any] | None = None,
-) -> tuple[
-    str,
-    str,
-    int,
-    list[dict[str, Any]],
-    list[dict[str, Any]],
-    HtmlContainerEvidence,
-]:
+def _article_dom(soup: BeautifulSoup, source_url: str) -> Tag:
     from ..extraction.html.object_links import prepare_retained_object_links
 
-    prepare_retained_object_links(soup, source_url)
-    selection = _select_article_container(soup)
-    if selection is None:
+    article = soup.new_tag("article")
+    root = _article_root(soup)
+    previews = soup.select("#abstract_content .articleabstract")
+    embedded = root.select(".article-abstract") if root is not None else []
+    for abstract in [*embedded, *previews]:
+        owner = abstract if abstract.get("lang") else abstract.find_parent(lang=True)
+        if owner:
+            abstract["lang"] = owner["lang"]
+    meta = next(
+        (
+            m
+            for m in soup.select("meta[content]")
+            if str(m.get("name") or m.get("property") or "").casefold()
+            in EXPLICIT_ABSTRACT_META_KEYS
+        ),
+        None,
+    )
+    supplement = soup.select_one("#supplementary_data_contents")
+    first_source = (
+        root
+        or next(iter(previews), None)
+        or supplement
+        or soup.select_one("#referenceContainer:has(li.refbody)")
+        or meta
+    )
+    if first_source is None:
         raise HtmlExtractionFailure(
-            "article_container_not_found",
-            "Could not identify the Annual Reviews full-text container.",
+            "article_container_not_found", "Annual Reviews article was absent."
         )
-    cleaned = copy.deepcopy(selection.node)
-    for node in cleaned.select("span.jp-sub, span.jp-sup"):
-        node.name = "sub" if "jp-sub" in node.get("class", []) else "sup"
-    _remove_noise_nodes(cleaned)
-    _normalize_section_headings(cleaned)
-    for formula in cleaned.select(".disp-formula"):
+    article["data-paper-fetch-source"] = source_selector(first_source)
+    if meta is not None:
+        article["data-paper-fetch-abstract-source"] = source_selector(meta)
+    prepare_retained_object_links(soup, source_url)
+    roots = []
+    embedded_languages = {node.get("lang") for node in embedded}
+    for preview in previews:
+        if not embedded or (
+            preview.get("lang") and preview["lang"] not in embedded_languages
+        ):
+            preview["data-paper-fetch-section-kind"] = "abstract"
+            roots.append(preview)
+    if root is not None:
+        roots.append(root)
+    if supplement is not None and root not in supplement.parents:
+        supplement["data-paper-fetch-section-kind"] = "supplementary"
+        roots.append(supplement)
+    for zone in roots:
+        for node in [
+            zone,
+            *zone.select(
+                ".articleSection, .sectionDivider > .title, .tl-lowest-section, .tl-third-level-section, .figure, figure, .disp-formula, img.inline-formula, .affiliations, .article-abstract > .keywords"
+            ),
+        ]:
+            node["data-paper-fetch-source"] = source_selector(node)
+        mark_source_selectors(zone)
+        article.append(zone.extract())
+    for node in article.select(_UI):
+        node.decompose()
+    for node in article.select(
+        ".article-title-and-authors > h1, .article-title-and-authors > .authors, .article-header-metadata"
+    ):
+        node.decompose()
+    for zone in article.select(
+        ".article-title-and-authors, #article-level-0-back, #viewGlossaryPopup, #viewFootnotePopup, .article-abstract"
+    ):
+        zone["data-paper-fetch-section-kind"] = (
+            "abstract" if "article-abstract" in zone.get("class", ()) else "back_matter"
+        )
+    for zone in article.select(".article-title-and-authors"):
+        zone["data-paper-fetch-section-kind"] = "front_matter"
+    for marker in article.select(".author-footnote > .au-label"):
+        paragraph = marker.find_next_sibling("p")
+        label = (
+            paragraph.select_one(":scope > .fn-label > .au-label")
+            if paragraph
+            else None
+        )
+        if label is not None and label.get_text(strip=True) == marker.get_text(
+            strip=True
+        ):
+            marker.decompose()
+    # One captured template places this unnumbered pair at the end of the
+    # numbered review, immediately before the dedicated bibliography region.
+    for front in article.select("#article-level-0-front-and-body"):
+        back = front.find_next_sibling()
+        if (
+            not back
+            or back.get("id") != "article-level-0-back"
+            or not back.select_one("ol.articlereference-vancouver")
+        ):
+            continue
+        tail = front.select(":scope > .articleSection")[-2:]
+        headings = [
+            _node_text(
+                n.select_one(":scope > .articleSection .sectionDivider > .title")
+            ).casefold()
+            for n in tail
+        ]
+        if headings == ["disclosure statement", "acknowledgments"]:
+            for zone in tail:
+                zone["data-paper-fetch-section-kind"] = "back_matter"
+    for affiliates in article.select(".article-title-and-authors .affiliations"):
+        if not affiliates.find("li"):
+            affiliates.name = "div"
+    for keywords in article.select(".article-abstract > .keywords"):
+        label = keywords.find_previous_sibling()
+        group = soup.new_tag(
+            "section",
+            attrs={
+                "data-paper-fetch-section-kind": "front_matter",
+                "data-paper-fetch-source": source_selector(keywords),
+            },
+        )
+        keywords.wrap(group)
+        if (
+            label is not None
+            and "tl-lowest-section" in label.get("class", ())
+            and _node_text(label).casefold() == "keywords"
+        ):
+            group.insert(0, label.extract())
+    for styled in article.select(".jp-sub, .jp-sup, .jp-italic, .jp-bold"):
+        styles = styled["class"]
+        styled.name = next(
+            tag
+            for token, tag in (
+                ("jp-sub", "sub"),
+                ("jp-sup", "sup"),
+                ("jp-italic", "em"),
+                ("jp-bold", "strong"),
+            )
+            if token in styles
+        )
+    for image in article.select(".disp-formula img[src], img.inline-formula[src]"):
+        image["src"] = urljoin(source_url, str(image["src"]))
+        if "inline-formula" in image.get("class", ()):
+            image["class"] = [*image["class"], "inline-equation"]
+            image["alt"] = "Formula"
+    for formula in article.select(".disp-formula"):
         label = formula.find(class_="label", recursive=False)
         if isinstance(label, Tag):
             formula.insert_before(_new_tag_like(label, "p", _node_text(label)))
             label.decompose()
-    # Annual Reviews supplies body equations as root-relative GIFs. The
-    # provider renderer emits these directly, so retain a usable source link
-    # when the resulting Markdown is opened away from the publisher page.
-    for image in cleaned.select(".disp-formula img[src], img.inline-formula[src]"):
-        image["src"] = urljoin(source_url, str(image["src"]))
-        if "inline-formula" in (image.get("class") or []):
-            # Normalize this publisher's legacy marker to the renderer's
-            # existing inline-equation contract, including figure captions.
-            image["class"] = [*image.get("class", []), "inline-equation"]
-    for styled in cleaned.select(".jp-italic, .jp-bold"):
-        styled.name = "em" if "jp-italic" in styled.get("class", []) else "strong"
-    for heading in cleaned.select(".tl-third-level-section"):
-        label = heading.find_previous_sibling(class_="label")
-        if label is not None:
-            heading.insert(0, label.get_text(strip=True) + " ")
-            label.decompose()
-        heading.name = "h4"
-    _normalize_figures(cleaned, source_url)
-    _normalize_tables(cleaned)
-    _normalize_references(cleaned)
-    _remove_noise_nodes(cleaned)
-
-    title = _extract_page_title_from_soup(soup, metadata=html_metadata)
-    container_text_length = len(_node_text(cleaned))
-    section_hints = collect_html_section_hints(cleaned, title=title)
-    abstract_sections = _abstract_sections(
-        cleaned, html_metadata or parse_html_metadata(html_text, source_url)
-    )
-    article_soup = BeautifulSoup("<article></article>", choose_parser())
-    article = article_soup.find("article")
-    if not isinstance(article, Tag):
-        raise HtmlExtractionFailure(
-            "article_container_not_found",
-            "Could not create normalized Annual Reviews article container.",
-        )
-    article.extend(copy.copy(child) for child in cleaned.contents)
-    return (
-        str(article),
-        title,
-        container_text_length,
-        section_hints,
-        abstract_sections,
-        replace(selection.evidence, tag="article", synthetic=True),
-    )
-
-
-def _abstract_sections(
-    container: Tag, html_metadata: Mapping[str, Any]
-) -> list[dict[str, str]]:
-    abstract_node = container.select_one(".article-abstract")
-    if isinstance(abstract_node, Tag):
-        paragraphs = [
-            _node_text(paragraph)
-            for paragraph in abstract_node.find_all("p")
-            if _node_text(paragraph)
-        ]
-        if paragraphs:
-            return [
-                {"heading": "Abstract", "text": normalize_text(" ".join(paragraphs))}
-            ]
-    abstract = normalize_text(str(html_metadata.get("abstract") or ""))
-    return [{"heading": "Abstract", "text": abstract}] if abstract else []
-
-
-def extract_page_title(html_text: str) -> str:
-    metadata = parse_html_metadata(html_text, "")
-    soup = BeautifulSoup(html_text, choose_parser())
-    return _extract_page_title_from_soup(soup, metadata=metadata)
+        formula["data-paper-fetch-nonprose"] = "1"
+    _normalize_section_headings(article)
+    for heading in article.select(".article-abstract h2"):
+        if _node_text(heading).casefold() == "abstract":
+            heading.string = "Abstract"
+    for link in article.select("#supplementary_data_contents p a[href]"):
+        target = urlsplit(link["href"])
+        if (
+            target.path.startswith("/deliver/fulltext/")
+            and _node_text(link).casefold() == "download video file"
+        ):
+            link.string = target.path.rsplit("/", 1)[-1]
+    for player in article.select("#supplementary_data_contents iframe[src]"):
+        target = urlsplit(player["src"])
+        if target.hostname in {
+            "www.youtube-nocookie.com",
+            "www.youtube.com",
+        } and target.path.startswith("/embed/"):
+            link = soup.new_tag("a", href=player["src"])
+            link.string = "Supplemental video"
+            player.replace_with(link)
+    _normalize_figures(article, source_url)
+    _normalize_tables(article)
+    return article
 
 
 def _extract_page_title_from_soup(
@@ -655,92 +491,22 @@ def _extract_page_title_from_soup(
     return short_text(soup.find("h1")) or ""
 
 
-def _render_annualreviews_article_markdown(article_html: str, source_url: str) -> str:
-    soup = BeautifulSoup(article_html, choose_parser())
-    article = soup.find("article")
-    if not isinstance(article, Tag):
-        return ""
-    for anchor in article.select("a[href]"):
-        if not str(anchor["href"]).startswith(("javascript:", "mailto:")):
-            anchor["href"] = urljoin(source_url, str(anchor["href"]))
-    # A caption's equation images belong to its inline text, not to the
-    # figure's image list. Work on this render copy so asset discovery still
-    # sees the original caption subtree and its formula URLs.
-    for figure in article.find_all("figure"):
-        caption = figure.find("figcaption")
-        if isinstance(caption, Tag) and caption.find("img") is not None:
-            for image in caption.find_all("img"):
-                if "inline-equation" in image.get(
-                    "class", []
-                ) or "inline-formula" in image.get("class", []):
-                    image["alt"] = "Formula"
-            text = render_clean_text_from_html(caption)
-            caption.clear()
-            caption.append(text)
-            caption["data-paper-fetch-markdown"] = "1"
-    lines: list[str] = []
-    render_container_markdown(
-        article,
-        lines,
-        level=2,
-        section_content_selectors=(),
-        preserve_heading_levels=True,
-    )
-    return "\n".join(lines)
-
-
-def annualreviews_normalize_markdown(text: str) -> str:
-    blocks = re.split(r"\n\s*\n", str(text or ""))
-    kept: list[str] = []
-    for block in blocks:
-        normalized = normalize_text(block)
-        lowered = normalized.lower()
-        if not normalized:
-            continue
-        if lowered in _NOISY_LINES:
-            continue
-        if any(
-            token.lower() in lowered for token in ANNUALREVIEWS_MARKDOWN_PROMO_TOKENS
-        ):
-            if len(normalized) < 240:
-                continue
-        cleaned_lines: list[str] = []
-        for raw_line in block.splitlines():
-            line = raw_line.strip()
-            if not line:
-                cleaned_lines.append(raw_line)
-                continue
-            heading_match = _HEADING_RE.match(line)
-            if heading_match is not None:
-                heading = _canonical_heading(heading_match.group(2))
-                cleaned_lines.append(f"{heading_match.group(1)} {heading}")
-                continue
-            lowered_line = normalize_text(line).lower()
-            if lowered_line in _NOISY_LINES:
-                continue
-            if any(lowered_line.startswith(prefix) for prefix in _NOISY_LINE_PREFIXES):
-                continue
-            cleaned_lines.append(raw_line)
-        cleaned = "\n".join(cleaned_lines).strip()
-        if cleaned:
-            kept.append(cleaned)
-    markdown = "\n\n".join(kept)
-    markdown = _PUNCT_SPACE_RE.sub(r"\1", markdown)
-    return clean_rendered_markdown(markdown, noise_profile=ANNUALREVIEWS_NOISE_PROFILE)
-
-
-def extract_references(html_text: str) -> list[dict[str, Any]]:
-    soup = BeautifulSoup(html_text, choose_parser())
+def _take_references(root: Tag, source_url: str) -> list[dict[str, Any]]:
     references: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    for node in soup.select("li.refbody"):
+    for node in root.select("ol > li.refbody, ul > li.refbody"):
         if not isinstance(node, Tag):
             continue
-        ref = copy.deepcopy(node)
-        for selector in (".js-references", "a.externallink", "a.js-externallink"):
-            for item in list(ref.select(selector)):
-                if isinstance(item, Tag):
-                    item.decompose()
+        parent = node.parent
+        parent["data-paper-fetch-bibliography"] = "1"
+        ref = node.extract()
+        for tool in ref.select(_REFERENCE_TOOLS):
+            if tool.name != "a" or (
+                _node_text(tool).casefold() == "[crossref]"
+                and extract_doi(str(tool.get("href") or ""))
+            ):
+                tool.decompose()
+        for link in ref.select("a[href]"):
+            link["href"] = urljoin(source_url, link["href"])
         for item in list(ref.select(".citation-label")):
             if isinstance(item, Tag):
                 item.decompose()
@@ -762,16 +528,30 @@ def extract_references(html_text: str) -> list[dict[str, Any]]:
                 and field.get_text()[:1].isalnum()
             ):
                 field.insert_before(" ")
-        raw = normalize_text(render_html_inline_node(ref))
-        raw = _REFERENCE_LEADING_LABEL_RE.sub("", raw).strip()
+        raw = normalize_text(
+            render_html_inline_node(
+                ref,
+                raw_markdown_from_node=lambda n: (
+                    render_clean_text_from_html(n)
+                    if n.name == "a" and n.get("href")
+                    else None
+                ),
+            )
+        )
         raw = _PUNCT_SPACE_RE.sub(r"\1", raw)
         if not raw:
             continue
-        doi = normalize_doi(str(node.get("data-doi") or "")) or extract_doi(raw)
-        key = normalize_text(doi or raw).lower()
-        if not key or key in seen:
-            continue
-        seen.add(key)
+        doi: str | None = normalize_doi(str(ref.get("data-doi") or ""))
+        if not doi:
+            doi = next(
+                (
+                    value
+                    for link in ref.select("a[href]")
+                    if urlsplit(link["href"]).hostname in {"doi.org", "dx.doi.org"}
+                    and (value := extract_doi(link["href"]))
+                ),
+                None,
+            ) or extract_doi(_node_text(ref))
         title = _node_text(ref.select_one(".reference-article-title")) or None
         year = _node_text(ref.select_one(".reference-year")) or None
         references.append(
@@ -782,13 +562,9 @@ def extract_references(html_text: str) -> list[dict[str, Any]]:
                 "doi": doi,
             }
         )
+    for listing in root.select("[data-paper-fetch-bibliography]"):
+        listing.name = "div"
     return references
-
-
-def extract_keywords(html_text: str) -> list[str]:
-    soup = BeautifulSoup(html_text, choose_parser())
-    metadata = parse_html_metadata(html_text, "")
-    return _extract_keywords_from_soup(soup, metadata=metadata)
 
 
 def _extract_keywords_from_soup(
@@ -811,17 +587,12 @@ def _extract_keywords_from_soup(
 
 
 def extract_asset_html_scopes(html_text: str, source_url: str) -> tuple[str, str]:
-    (
-        article_html,
-        _title,
-        _container_text_length,
-        _section_hints,
-        _abstract_sections,
-        _container_evidence,
-    ) = _cleaned_article_html(html_text, source_url)
     soup = BeautifulSoup(html_text, choose_parser())
-    supplementary = soup.select_one("#supplementary_data")
-    return article_html, str(supplementary) if supplementary is not None else ""
+    supplementary = str(soup.select_one("#supplementary_data") or "")
+    article = _article_dom(soup, source_url)
+    for node in article.select("#supplementary_data_contents, li.refbody"):
+        node.decompose()
+    return str(article), supplementary
 
 
 def extract_scoped_html_assets(
@@ -849,42 +620,35 @@ def _extract_assets_from_scopes(
     asset_profile: AssetProfile,
 ) -> list[dict[str, str]]:
     body_html = promote_silverchair_srcset_originals(body_html)
-    assets = extract_provider_neutral_scoped_assets(
-        body_html,
-        source_url,
-        asset_profile=asset_profile,
-        supplementary_html_text="",
-        noise_profile=ANNUALREVIEWS_NOISE_PROFILE,
-    )
-    # Legacy Annual Reviews pages use standalone inline-formula GIFs. The
-    # shared extractor deliberately ignores inline formulas; these images have
-    # no accompanying MathML and must retain their own downloadable bytes.
-    formula_images = BeautifulSoup(body_html, choose_parser()).select(
-        "img.inline-formula[src]"
-    )
-    for image in formula_images:
-        url = urljoin(source_url, str(image.get("src") or ""))
-        parsed = urlsplit(url)
-        if parsed.scheme not in {"http", "https"} or not re.search(
-            r"/eq-[^/]+\.gif$", parsed.path
+    soup = BeautifulSoup(body_html, choose_parser())
+    assets = []
+    for figure in soup.select("figure"):
+        for index, asset in enumerate(
+            _figure_assets_from_soup_node(figure, soup, source_url), 1
         ):
-            continue
-        existing = next((asset for asset in assets if asset.get("url") == url), None)
-        if existing is not None:
-            existing["kind"] = "formula"
-            continue
+            asset["anchor_key"] = f"{source_selector(figure)}:image-{index}"
+            asset["render_state"] = "inline"
+            assets.append(asset)
+    # The generic formula extractor supplies rendition fields. Match those
+    # fields to each original image independently, even when two URLs coincide.
+    formula_assets = extract_formula_assets(
+        body_html, source_url, noise_profile="annualreviews"
+    )
+    renditions = {asset["url"]: asset for asset in formula_assets if asset.get("url")}
+    for image in soup.select(
+        ".disp-formula img[src], img.inline-formula[src], img.inline-equation[src]"
+    ):
+        url = urljoin(source_url, str(image["src"]))
+        details = renditions.get(
+            url,
+            {"kind": "formula", "heading": "Formula", "section": "body", "url": url},
+        )
         assets.append(
-            {
-                "kind": "formula",
-                "heading": parsed.path.rsplit("/", 1)[-1].removesuffix(".gif"),
-                "section": "body",
-                "url": url,
-                "render_state": "inline",
-            }
+            dict(details, anchor_key=source_selector(image), render_state="inline")
         )
     if asset_profile == "all" and supplementary_html:
         assets.extend(_supplementary_assets(supplementary_html, source_url, html_text))
-    return _dedupe_assets(assets)
+    return assets
 
 
 def extract_supplementary_index(html_text: str, source_url: str):
@@ -900,8 +664,7 @@ def _supplementary_assets(supplementary_html: str, source_url: str, html_text: s
     doi = normalize_doi(parse_html_metadata(html_text, source_url).get("doi"))
     if not doi:
         doi = normalize_doi(extract_doi(source_url))
-    seen_urls: set[str] = set()
-    for anchor in soup.select("a[href]"):
+    for anchor in soup.select("#supplementary_data_contents a[href]"):
         url = urljoin(source_url, str(anchor.get("href") or ""))
         parsed = urlsplit(url)
         if (
@@ -915,9 +678,8 @@ def _supplementary_assets(supplementary_html: str, source_url: str, html_text: s
         if len(item_ids) != 1:
             continue
         parent = re.fullmatch(r"/content/suppdata/(10\.1146/.+)/[0-9]+", item_ids[0])
-        if not parent or not doi or normalize_doi(parent[1]) != doi or url in seen_urls:
+        if not parent or not doi or normalize_doi(parent[1]) != doi:
             continue
-        seen_urls.add(url)
         paragraph = anchor.find_parent("p")
         label = paragraph.find(["b", "strong"]) if paragraph is not None else None
         assets.append(
@@ -931,52 +693,10 @@ def _supplementary_assets(supplementary_html: str, source_url: str, html_text: s
                 "url": url,
                 "source_href": str(anchor.get("href") or ""),
                 "source_page_url": source_url,
+                "anchor_key": source_selector(anchor),
             }
         )
     return assets
-
-
-def _dedupe_assets(assets: list[dict[str, str]]) -> list[dict[str, str]]:
-    deduped: list[dict[str, str]] = []
-    seen: set[tuple[str, str]] = set()
-    for asset in assets:
-        key = (
-            normalize_text(str(asset.get("kind") or "")).lower(),
-            normalize_text(
-                str(
-                    asset.get("full_size_url")
-                    or asset.get("url")
-                    or asset.get("preview_url")
-                    or asset.get("heading")
-                    or ""
-                )
-            ).lower(),
-        )
-        if key in seen:
-            continue
-        seen.add(key)
-        deduped.append(asset)
-    return deduped
-
-
-def blocking_fallback_signals(html_text: str) -> list[str]:
-    soup = BeautifulSoup(html_text, choose_parser())
-    selection = _select_article_container(soup)
-    if (
-        selection is not None
-        and selection.evidence.scope != HTML_CONTAINER_SCOPE_PAGE
-        and len(_node_text(selection.node)) >= 1200
-    ):
-        return []
-    text = normalize_text(soup.get_text(" ", strip=True)).lower()
-    signals: list[str] = []
-    if selection is not None and selection.evidence.scope == HTML_CONTAINER_SCOPE_PAGE:
-        signals.append("untrusted_article_container")
-    if "full text loading" in text:
-        signals.append("full_text_loading_shell")
-    if "the full text of this item is not currently available" in text:
-        signals.append("fulltext_unavailable")
-    return signals
 
 
 def extract_markdown(
@@ -992,111 +712,75 @@ def extract_markdown(
         html_metadata,
         doi=str((metadata or {}).get("doi") or html_metadata.get("doi") or "") or None,
     )
-    (
-        article_html,
-        title,
-        container_text_length,
-        section_hints,
-        abstract_sections,
-        container_evidence,
-    ) = _cleaned_article_html_from_soup(
-        soup,
-        html_text,
-        source_url,
-        html_metadata=html_metadata,
-    )
-    if not title:
-        title = normalize_text(str(merged_metadata.get("title") or ""))
-    markdown = render_html_markdown(
-        article_html,
-        source_url,
-        trafilatura_backend=None,
-        noise_profile=ANNUALREVIEWS_NOISE_PROFILE,
-        renderer=_render_annualreviews_article_markdown,
-        postprocessors=(annualreviews_normalize_markdown,),
-    )
-    if title and f"# {title}" not in markdown:
-        markdown = f"# {title}\n\n{markdown}".strip()
-    references = extract_references(article_html)
-    if references and not merged_metadata.get("references"):
-        merged_metadata["references"] = references
+    title = _extract_page_title_from_soup(soup, metadata=merged_metadata)
+    supplementary = str(soup.select_one("#supplementary_data") or "")
+    keywords = _extract_keywords_from_soup(soup, metadata=html_metadata)
+    article = _article_dom(soup, source_url)
+    references = _take_references(article, source_url)
+    if (
+        not references
+        and (ref_tab := soup.select_one("#referenceContainer")) is not None
+    ):
+        references = _take_references(ref_tab, source_url)
+    # Only the published bibliography entries have a separate rendering path.
+    for wrapper in article.select("span.references"):
+        wrapper.name = "div"
+    for zone in article.select("#article-level-0-back .articleSection"):
+        if zone.select_one("[data-paper-fetch-bibliography]"):
+            for heading in zone.select(":scope > .sectionDivider > h2"):
+                heading.decompose()
+    evidence: list[Section] = []
+    sections = render_source_sections(article, source_url=source_url, evidence=evidence)
+    if not any(
+        section.kind == "abstract" for section in sections
+    ) and html_metadata.get("abstract"):
+        sections.insert(
+            0,
+            Section(
+                "Abstract",
+                2,
+                "abstract",
+                str(html_metadata["abstract"]),
+                str(article["data-paper-fetch-abstract-source"]),
+            ),
+        )
+    markdown, payload = source_section_payload(sections, title=title)
+    if references:
+        markdown += "\n\n## References\n\n" + "\n\n".join(
+            ref["raw"] for ref in references
+        )
+    for zone in article.select("#supplementary_data_contents"):
+        zone.decompose()
     extracted_assets = _extract_assets_from_scopes(
-        article_html,
-        str(soup.select_one("#supplementary_data") or ""),
-        html_text,
-        source_url,
-        asset_profile="all",
+        str(article), supplementary, html_text, source_url, asset_profile="all"
     )
-    markdown = inject_inline_figure_links(
-        markdown,
-        figure_assets=extracted_assets,
-        clean_markdown_fn=annualreviews_normalize_markdown,
-    )
-
-    # Annual Reviews repeats abstract-only metadata and abstract-page hints in
-    # citation meta tags even on full-text pages. Keep the availability check
-    # focused on DOI/title plus the provider-cleaned DOM.
-    quality_metadata = {
-        "doi": merged_metadata.get("doi"),
-        "title": title or merged_metadata.get("title"),
-    }
+    length = len(_node_text(article))
     diagnostics = HtmlQualityAssessor("annualreviews").assess(
         markdown,
-        quality_metadata,
-        html_text=article_html,
+        {
+            "doi": merged_metadata.get("doi"),
+            "title": title,
+            "abstract": payload["abstract_text"],
+        },
+        html_text=html_text,
+        structure_dom=article,
         title=title,
         final_url=source_url,
         container_tag="article",
-        container_text_length=container_text_length,
-        container_evidence=container_evidence,
-        section_hints=section_hints,
+        container_text_length=length,
+        confirmed_body_sections=evidence,
     )
-    if not diagnostics.accepted:
-        raise HtmlExtractionFailure(
-            diagnostics.reason,
-            availability_failure_message(diagnostics),
-        )
-
-    extraction_payload = {
-        "title": title,
-        "abstract_text": normalize_text(abstract_sections[0]["text"])
-        if abstract_sections
-        else None,
-        "abstract_sections": abstract_sections,
-        "section_hints": section_hints,
-        "container_tag": "article",
-        "container_selector": container_evidence.selector,
-        "container_scope": container_evidence.scope,
-        "container_synthetic": container_evidence.synthetic,
-        "container_text_length": container_text_length,
-        "availability_diagnostics": diagnostics.to_dict(),
-        "extracted_authors": extract_authors(html_text),
-        "keywords": _extract_keywords_from_soup(soup, metadata=html_metadata),
-        "references": references,
-        "extracted_assets": extracted_assets,
-    }
-    return markdown, extraction_payload
-
-
-__all__ = [
-    "ANNUALREVIEWS_ARTICLE_SELECTORS",
-    "ANNUALREVIEWS_EXTRACTION_CLEANUP_SELECTORS",
-    "ANNUALREVIEWS_FRONT_MATTER_CONTAINS_TOKENS",
-    "ANNUALREVIEWS_FRONT_MATTER_EXACT_TEXTS",
-    "ANNUALREVIEWS_MARKDOWN_PROMO_TOKENS",
-    "ANNUALREVIEWS_NOISE_PROFILE",
-    "ANNUALREVIEWS_POST_CONTENT_BREAK_TOKENS",
-    "ANNUALREVIEWS_SITE_RULE_OVERRIDES",
-    "ANNUALREVIEWS_SUPPLEMENTARY_TEXT_TOKENS",
-    "annualreviews_normalize_markdown",
-    "blocking_fallback_signals",
-    "direct_article_url",
-    "direct_pdf_url",
-    "extract_asset_html_scopes",
-    "extract_authors",
-    "extract_keywords",
-    "extract_markdown",
-    "extract_references",
-    "extract_scoped_html_assets",
-    "merge_metadata_with_html",
-]
+    payload.update(
+        container_tag="article",
+        container_selector=source_selector(article),
+        container_scope="article",
+        container_synthetic=False,
+        container_text_length=length,
+        availability_diagnostics=diagnostics.to_dict(),
+        extracted_authors=html_metadata.get("authors") or [],
+        keywords=keywords,
+        references=references,
+        extracted_assets=extracted_assets,
+    )
+    require_source_html_fulltext(diagnostics, markdown, payload)
+    return markdown, payload

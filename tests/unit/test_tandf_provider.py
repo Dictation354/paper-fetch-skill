@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
-from functools import cache
 from pathlib import Path
 from unittest import mock
 
@@ -34,72 +33,6 @@ from paper_fetch.providers.tandf import TandfClient
 from paper_fetch.tracing import trace_event
 
 STRUCTURE_DOI = "10.1080/15481603.2026.2667034"
-TABLE_DOI = "10.1080/10942912.2019.1597882"
-FORMULA_DOI = "10.1080/08839514.2024.2375110"
-MULTILINGUAL_DOI = "10.1080/19455224.2025.2547671"
-REPO_ROOT = Path(__file__).resolve().parents[2]
-
-
-def _fixture_path(doi: str, filename: str = "original.html") -> Path:
-    return (
-        REPO_ROOT
-        / "tests"
-        / "fixtures"
-        / "golden_criteria"
-        / doi.replace("/", "_", 1)
-        / filename
-    )
-
-
-@cache
-def _extract_fixture(doi: str) -> tuple[str, dict]:
-    source_url = f"https://www.tandfonline.com/doi/full/{doi}"
-    html_text = _fixture_path(doi).read_text(encoding="utf-8")
-    return TandfClient(None, {}).extract_markdown(
-        html_text,
-        source_url,
-        metadata={"doi": doi},
-    )
-
-
-@cache
-def _render_article_markdown(doi: str) -> str:
-    source_url = f"https://www.tandfonline.com/doi/full/{doi}"
-    html_text = _fixture_path(doi).read_text(encoding="utf-8")
-    metadata = {
-        "doi": doi,
-        "authors": [],
-        "references": [],
-        "fulltext_links": [],
-        "landing_page_url": source_url,
-    }
-    markdown, extraction = TandfClient(None, {}).extract_markdown(
-        html_text,
-        source_url,
-        metadata=metadata,
-    )
-    payload = RawFulltextPayload(
-        provider="tandf",
-        content=replace(
-            ProviderContent(
-                route_kind="html",
-                source_url=source_url,
-                content_type="text/html",
-                body=html_text.encode("utf-8"),
-                markdown_text=markdown,
-                diagnostics={
-                    "extraction": extraction,
-                    "availability_diagnostics": extraction["availability_diagnostics"],
-                },
-            ),
-            source_url=source_url,
-            content_type="text/html",
-            body=html_text.encode("utf-8"),
-        ),
-        trace=[trace_event("fulltext", "tandf_html", "ok")],
-    )
-    article = TandfClient(None, {}).to_article_model(metadata, payload)
-    return article.to_ai_markdown(include_refs="all", max_tokens="full_text")
 
 
 def test_tandf_provider_bundle_declares_routes_sources_and_browser_runtime() -> None:
@@ -213,16 +146,10 @@ def test_tandf_browser_profile_and_provider_owned_hooks() -> None:
         "Ada Lovelace",
         "Grace Hopper",
     ]
-    assert profile.dom_hooks.before_block_normalization is not None
-    assert profile.dom_hooks.body_container is not None
-    assert profile.dom_hooks.asset_body_container is not None
-    assert profile.dom_hooks.asset_figure_extraction is not None
     assert profile.prepare_browser_page is _tandf_html.prepare_browser_page
     assert profile.extract_asset_html_scopes is not None
     assert profile.scoped_asset_extractor is not None
-    assert profile.finalize_extraction is not None
-    assert _tandf_html.tandf_classify_heading("Cited by", None) == "ancillary"
-    assert _tandf_html.tandf_classify_heading("Related articles", None) == "ancillary"
+    assert profile.extract_source_markdown is _tandf_html.extract_source_markdown
 
 
 def test_tandf_browser_page_preparation_hydrates_official_csv_table() -> None:
@@ -288,7 +215,7 @@ def test_tandf_browser_page_preparation_hydrates_official_csv_table() -> None:
     assert page.evaluate.call_args_list[1].args[1] == [
         {
             "tableId": "t0001",
-            "caption": "Table 1. Example (2011)",
+            "caption": "Table 1. Example (Citation 2011)",
             "rows": [["Material", "Value"], ["Buffer", "200"]],
         }
     ]
@@ -548,7 +475,7 @@ def test_tandf_viewer_original_survives_body_scope_cleanup(
     )
     payload = {"figures": [{"id": entry_id, "content": f'<img src="{original}"/>'}]}
     html = f'''<div class="hlFld-Fulltext"><div class="figureView">
-      <div class="short-legend">Figure 2. Conceptual model.</div>
+      <div class="short-legend">Figure 2. Conceptual model, compared with <button class="ref show-table-fig-ref" data-popup-event-type="fig" data-id="F0004">Figure 4</button>.</div>
       <a data-popup-event-type="fig" data-id="F0002"><img src="{preview}"/></a>
       <button data-popup-event-type="fig" data-id="F0002">Display full size</button>
       </div></div><script>tandf.tfviewerdata={json.dumps(payload)};</script>'''
@@ -683,3 +610,107 @@ def test_tandf_abstract_gate_and_challenge_shells_never_become_fulltext(
         )
 
     assert raised.value.reason == expected_reason
+
+
+@pytest.mark.parametrize("body_class", ["hlFld-Fulltext", "article-body"])
+def test_source_roles_locations_and_duplicate_objects_survive_roundtrip(body_class):
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.codec import article_from_payload
+
+    source_url = "https://www.tandfonline.com/doi/full/10.1080/structure"
+    sentence = "Download Citation and Article Metrics describe the costs of sharing observations across research institutions."
+    figure = '<div class="figureView"><div class="short-legend">Figure 1. Access metrics.</div><a class="thumbnail"><img src="/cms/asset/image.jpg"/></a><button class="show-full-size">Display full size</button></div>'
+    raw = f"""<html><head><title>Access experiment</title></head><body><article>
+    <div class="{body_class}"><div class="hlFld-Abstract" lang="fr"><h2>Résumé</h2><p>Une enquête.</p></div>
+    <div class="abstractKeywords"><div class="hlFld-KeywordText"><p class="kwd-title" id="kw">Keywords:</p><ul aria-labelledby="kw"><li><a class="kwd-btn" href="/keyword/data">Metrics</a></li></ul><p>Keyword selection was verified by the authors.</p></div></div>
+    <p>Unnumbered opening in the main text.</p>
+    <div class="NLM_sec"><h2>Article Metrics</h2><p>{sentence}</p>
+      <aside class="article-metrics">Metric dashboard</aside>
+      <div><div class="NLM_sec"><h3>Permissions</h3><p>{sentence}</p>{figure}</div></div>
+      <div class="NLM_sec"><h3>Permissions</h3><blockquote><p>A second source heading and quote.</p></blockquote>{figure}</div>
+      <section class="data-availability"><h3>Data</h3><p>Download the measurements here.</p></section>
+      <div><p class="research-article-metrics">{sentence}</p></div></div></div>
+    <div id="references-Section1"><h3>Bibliographic scope</h3><p>Proceedings were included.</p><h2>References</h2><ul class="references numeric-ordered-list">
+      <li>Download Citation (2023). <a href="/paper">Open access.</a>
+      <div class="extra-links"><a href="/action/tools">Search the library</a></div></li></ul>
+      <p>Source note next to the bibliography.</p></div></article></body></html>"""
+    metadata = {"doi": "10.1080/structure", "title": "Access experiment"}
+    client = TandfClient(None, {})
+    markdown, extraction = client.extract_markdown(raw, source_url, metadata=metadata)
+    article = client.to_article_model(
+        metadata,
+        RawFulltextPayload(
+            provider="tandf",
+            content=ProviderContent(
+                route_kind="html",
+                source_url=source_url,
+                markdown_text=markdown,
+                body=raw.encode(),
+                content_type="text/html",
+                diagnostics={"extraction": extraction},
+                extracted_assets=extraction["extracted_assets"],
+            ),
+            trace=[trace_event("fulltext", "tandf_html", "ok")],
+        ),
+    )
+    cached = article_from_payload(article.to_dict())
+    assert cached
+    source = BeautifulSoup(raw, "lxml")
+    for section in cached.sections:
+        assert source.select_one(section.source_selector) is not None
+    bodies = [s for s in cached.sections if s.kind == "body"]
+    assert [s.heading for s in bodies] == [
+        "",
+        "Article Metrics",
+        "Permissions",
+        "Permissions",
+        "",
+    ]
+    assert bodies[1].source_selector == bodies[-1].source_selector
+    assert bodies[-1].text == sentence
+    assert [
+        (s.heading, s.language) for s in cached.sections if s.kind == "abstract"
+    ] == [("Résumé", "fr")]
+    assert [s.text for s in cached.sections if s.kind == "data_availability"] == [
+        "Download the measurements here."
+    ]
+    assert any(
+        "Source note next to the bibliography." in s.text and s.kind == "back_matter"
+        for s in cached.sections
+    )
+    assert cached.metadata.keywords == ["Metrics"]
+    assert any(
+        s.heading == "Bibliographic scope" and "Proceedings were included." in s.text
+        for s in cached.sections
+    )
+    assert any(
+        "Keyword selection was verified by the authors." in s.text
+        for s in cached.sections
+    )
+    assert len(cached.references) == 1
+    rendered = cached.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    assert rendered.count(sentence) == 3
+    assert rendered.count("![Figure 1](") == 2
+    assert len({a["anchor_key"] for a in extraction["extracted_assets"]}) == 2
+    assert "Metric dashboard" not in rendered and "Display full size" not in rendered
+    assert "Search the library" not in rendered
+    assert "Download Citation (2023)." in rendered
+    assert "[Open access.](https://www.tandfonline.com/paper)" in rendered
+
+
+def test_tandf_long_back_matter_and_abstract_do_not_supply_main_text():
+    detail = "These are the details accompanying the archived observation. " * 100
+    raw = f'<article><div class="hlFld-Fulltext"><div class="hlFld-Abstract"><h2>Abstract</h2><p>Real abstract.</p></div><div class="supplemental-material-container"><h2>Additional material</h2><p>{detail}</p></div></div><div id="infos-holder"><h3 id="Funding">Funding</h3><p>{detail}</p></div></article>'
+    with pytest.raises(HtmlExtractionFailure) as exc:
+        TandfClient(None, {}).extract_markdown(
+            raw, "https://www.tandfonline.com/doi/abs/10.1080/example", metadata={}
+        )
+    assert exc.value.reason == "abstract_only"
+    _, payload = exc.value.partial_extraction
+    assert [section["kind"] for section in payload["body_sections"]] == [
+        "supplementary",
+        "back_matter",
+    ]

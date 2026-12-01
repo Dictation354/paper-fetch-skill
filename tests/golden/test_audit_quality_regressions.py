@@ -252,7 +252,7 @@ def test_acs_original_multiline_section_is_one_final_heading(doi, prefix):
 @pytest.mark.parametrize("doi", ["10.1111/cas.16117", "10.1111/cas.16395"])
 def test_wiley_references_have_one_number_per_citation(doi):
     from paper_fetch.models.builders import build_references
-    from paper_fetch.providers._wiley_html import finalize_extraction
+    from paper_fetch.providers._wiley_html import _take_references
 
     source = golden_criteria_asset(
         doi,
@@ -260,10 +260,11 @@ def test_wiley_references_have_one_number_per_citation(doi):
         if doi.endswith("16117")
         else "original.html",
     ).read_text()
-    _, extraction = finalize_extraction(
-        source, "https://onlinelibrary.wiley.com/doi/" + doi, "", {}
+    references = build_references(
+        _take_references(
+            BeautifulSoup(source, "lxml"), "https://onlinelibrary.wiley.com/doi/" + doi
+        )
     )
-    references = build_references(extraction["references"])
     original = BeautifulSoup(source, "lxml").select("li[data-bib-id]")
     assert len(references) == len(original)
     for index, reference in enumerate(references, 1):
@@ -568,7 +569,7 @@ def test_science_complete_captured_bibliography_covers_reference_55():
 )
 def test_royal_source_citation_fields_override_metadata_dois(doi):
     from paper_fetch.providers._royalsocietypublishing_html import (
-        merge_metadata_with_html,
+        extract_markdown,
     )
 
     source = golden_criteria_asset(
@@ -576,12 +577,16 @@ def test_royal_source_citation_fields_override_metadata_dois(doi):
     ).read_text()
     soup = BeautifulSoup(source, "lxml")
     originals = soup.select(".ref-list .ref")
-    result = merge_metadata_with_html(
-        {"references": [{"raw": "10.1234/metadata", "doi": "10.1234/metadata"}]},
+    result = extract_markdown(
         source,
         "https://royalsocietypublishing.org/doi/" + doi,
-    )
+        metadata={
+            "references": [{"raw": "10.1234/metadata", "doi": "10.1234/metadata"}]
+        },
+    ).metadata
     assert len(originals) == len(result["references"])
     for original, reference in zip(originals, result["references"], strict=True):
+        for symbol in original.select('math mi[mathvariant="double-struck"]'):
+            symbol.string = r"\mathbb{" + symbol.get_text(strip=True) + "}"
         for field in original.select(".surname, .article-title, .year"):
             assert _words(field.get_text(" ", strip=True)) in _words(reference["raw"])

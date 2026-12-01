@@ -6,16 +6,16 @@
     "body": true,
     "figures": false,
     "references": true,
-    "data_availability": false,
+    "data_availability": true,
     "code_availability": false
   },
   "counts": {
-    "sections": 32,
+    "sections": 33,
+    "body_sections": 26,
     "abstract_sections": 1,
-    "body_sections": 31,
+    "references": 181,
     "figures": 0,
-    "tables": 0,
-    "references": 181
+    "tables": 0
   },
   "expected_content_kind": "fulltext",
   "source_review": {

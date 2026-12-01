@@ -6,10 +6,14 @@ source: "acs"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10472
+token_estimate: 10370
 ---
 
 # Functionalized Metal-Free Carbon Nanosphere Catalyst for the Selective C–N Bond Formation under Open-Air Conditions
+
+\*Email: [sudarsanam.putla@chy.iith.ac.in](mailto:sudarsanam.putla@chy.iith.ac.in).
+
+**COI Statement:** The authors declare no competing financial interest.
 
 ## Abstract
 
@@ -18,6 +22,8 @@ A versatile shape-controlled carbon nanomaterial that can efficiently catalyze t
 ## Visual Abstract
 
 ![Visual Abstract](https://acs.silverchair-cdn.com/acs/content_public/journal/acsodf/9/33/10.1021_acsomega.4c03987/3/m_ao4c03987_0013.png?Expires=1797366753&Signature=nc0XZeslASsOl7nm27wqOVVh8fzM5y94NVmJ-VNzV4FbbUkK7eCC~TPb0wkZ~ckFcMiKs5MT3IUeqgZuLkHqfiymCNSXoKOL5hdnhh5LtW5lYaDBp2N6jdzfp5UtKD1GKaIzlOCyGtn5UDAs28cpxp3VuZDRRrvTnP7GbWc3JnyOBNd6zfV76D7d-DhICcXma93taLR2Crx2Px8gTRMR0kf2SI~enjpbprh3UQMdaMX9zAFO2aumEiwzHvTmkoYtk2OJuEs2C2JHb-mH1DV6PRKHIH1TLKa2sqcjX4UYz1X6aOcQfx0QhIfGItcXe782ml8lCngMrpBgsvz770ZKLg__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
+
+**Subjects** [Selectivity](https://pubs.acs.org/search-results?page=1&tax=1211), [Condensation](https://pubs.acs.org/search-results?page=1&tax=1344), [Materials](https://pubs.acs.org/search-results?page=1&tax=1825), [Defects](https://pubs.acs.org/search-results?page=1&tax=2044), [Catalysts](https://pubs.acs.org/search-results?page=1&tax=244)
 
 ## 1. Introduction
 
@@ -90,25 +96,18 @@ The catalytic efficiency of the developed carbon materials was investigated for 
 | 7[d](https://pubs.acs.org/acsodf/article/9/33/35676/358560/Functionalized-Metal-Free-Carbon-Nanosphere#t1fn4) | ANCS     | 82                 | 81                            | 19             |
 | 8[e](https://pubs.acs.org/acsodf/article/9/33/35676/358560/Functionalized-Metal-Free-Carbon-Nanosphere#t1fn5) | ANCS     | 8                  | 61                            | 39             |
 
-| s. no. | catalyst | OPD conversion (%) | benzimidazole selectivity (%) | other products |
-| ------ | -------- | ------------------ | ----------------------------- | -------------- |
-| 1      | blank    | negligible         |                               |                |
-| 2      | CS       | 48                 | 36                            | 64             |
-| 3      | ACS      | 76                 | 82                            | 18             |
-| 4      | ANCS     | 89                 | 90                            | 10             |
-| 5b     | ANCS     | 96                 | 97                            | 3              |
-| 6c     | ANCS     | 58                 | 39                            | 61             |
-| 7d     | ANCS     | 82                 | 81                            | 19             |
-| 8e     | ANCS     | 8                  | 61                            | 39             |
-
 a
 1.5 mmol *o*-phenylenediamine (OPD), 2.5 mmol benzylamine, 15 wt % catalyst with respect to OPD, 100 °C, 4 h, toluene (1 mL), and open-air conditions.
+
 b
 5 h.
+
 c
 5 wt % catalyst.
+
 d
 10 wt % catalyst.
+
 e
 Inert atmospheric condition (N<sub>2</sub> gas).
 
@@ -118,8 +117,10 @@ Inert atmospheric condition (N<sub>2</sub> gas).
 
 a
 1.5 mmol OPD, 2.5 mmol benzylamine, 15 wt % catalyst with respect to OPD, 100 °C, 5 h, toluene (1 mL), and open-air conditions.
+
 b
 OPD conversion.
+
 c
 Benzimidazole selectivity.
 
@@ -145,8 +146,10 @@ To further understand the catalytic role of ANCS nanomaterial in the C–N conde
 
 a
 1 mmol benzylamine, 10 wt % catalyst, 100 °C, 5 h, toluene (1 mL), and open-air conditions.
+
 b
 Benzylamine conversion.
+
 c
 Imine selectivity.
 
@@ -170,94 +173,98 @@ The Supporting Information is available free of charge at [https://pubs.acs.org/
 
 B.S. is thankful to the PMRF and MHRD for providing fellowship. P.S. acknowledges the funding support from the SERB-CRG (CRG/2022/005932).
 
+## Supporting Information
+
+[sifile1](https://pubs.acs.org/acsodf/article-supplement/358560/pdf/ao4c03987_si_001/)- pdf file
+
 ## References (45 total, showing 45)
 
-1. Liu, L.; Corma, A. Metal Catalysts for Heterogeneous Catalysis: From Single Atoms to Nanoclusters and Nanoparticles. Chem. Rev. 2018, 118 (10), 4981-5079, https://doi.org/10.1021/acs.chemrev.7b00776.
+1. Liu, L.; Corma, A. Metal Catalysts for Heterogeneous Catalysis: From Single Atoms to Nanoclusters and Nanoparticles. Chem. Rev. 2018, 118 (10), 4981-5079, [https://doi.org/10.1021/acs.chemrev.7b00776](https://doi.org/10.1021/acs.chemrev.7b00776).
 
-2. Rangraz, Y.; Heravi, M. M. Recent Advances in Metal-Free Heteroatom-Doped Carbon Heterogeneous Catalysts. RSC Adv. 2021, 11 (38), 23725-23778, https://doi.org/10.1039/D1RA03446D.
+2. Rangraz, Y.; Heravi, M. M. Recent Advances in Metal-Free Heteroatom-Doped Carbon Heterogeneous Catalysts. RSC Adv. 2021, 11 (38), 23725-23778, [https://doi.org/10.1039/D1RA03446D](https://doi.org/10.1039/D1RA03446D).
 
-3. Wang, W.; Ma, L.; Wang, H.; Jiang, X.; He, Z.-H.; Wang, K.; Yang, Y.; Li, L.; Liu, Z.-T. Tridoped Mesoporous Carbon as a Metal-Free Catalyst for Ammoxidation of (Hetero)­Aromatic Alcohols to Nitriles. ACS Appl. Nano Mater. 2023, 6 (16), 15193-15203, https://doi.org/10.1021/acsanm.3c02877.
+3. Wang, W.; Ma, L.; Wang, H.; Jiang, X.; He, Z.-H.; Wang, K.; Yang, Y.; Li, L.; Liu, Z.-T. Tridoped Mesoporous Carbon as a Metal-Free Catalyst for Ammoxidation of (Hetero)­Aromatic Alcohols to Nitriles. ACS Appl. Nano Mater. 2023, 6 (16), 15193-15203, [https://doi.org/10.1021/acsanm.3c02877](https://doi.org/10.1021/acsanm.3c02877).
 
-4. Wu, C.; Bu, J.; Wang, W.; Shen, H.; Cao, Y.; Zhang, H. Imine Synthesis by Benzylamine Self-Coupling Catalyzed by Cerium-Doped MnO<sub>2</sub> under Mild Conditions. Ind. Eng. Chem. Res. 2022, 61 (16), 5442-5452, https://doi.org/10.1021/acs.iecr.2c00311.
+4. Wu, C.; Bu, J.; Wang, W.; Shen, H.; Cao, Y.; Zhang, H. Imine Synthesis by Benzylamine Self-Coupling Catalyzed by Cerium-Doped MnO<sub>2</sub> under Mild Conditions. Ind. Eng. Chem. Res. 2022, 61 (16), 5442-5452, [https://doi.org/10.1021/acs.iecr.2c00311](https://doi.org/10.1021/acs.iecr.2c00311).
 
-5. Zhang, M.; Wu, S.; Bian, L.; Cao, Q.; Fang, W. One-Pot Synthesis of Pd-Promoted Ce–Ni Mixed Oxides as Efficient Catalysts for Imine Production from the Direct *N*-Alkylation of Amine with Alcohol. Catal. Sci. Technol. 2019, 9 (2), 286-301, https://doi.org/10.1039/C8CY01857J.
+5. Zhang, M.; Wu, S.; Bian, L.; Cao, Q.; Fang, W. One-Pot Synthesis of Pd-Promoted Ce–Ni Mixed Oxides as Efficient Catalysts for Imine Production from the Direct *N*-Alkylation of Amine with Alcohol. Catal. Sci. Technol. 2019, 9 (2), 286-301, [https://doi.org/10.1039/C8CY01857J](https://doi.org/10.1039/C8CY01857J).
 
-6. He, L.; Lou, X.; Ni, J.; Liu, Y.; Cao, Y.; He, H.; Fan, K. Efficient and Clean Gold-Catalyzed One-Pot Selective N-Alkylation of Amines with Alcohols. Chem.–Eur. J. 2010, 16 (47), 13965-13969, https://doi.org/10.1002/chem.201001848.
+6. He, L.; Lou, X.; Ni, J.; Liu, Y.; Cao, Y.; He, H.; Fan, K. Efficient and Clean Gold-Catalyzed One-Pot Selective N-Alkylation of Amines with Alcohols. Chem.–Eur. J. 2010, 16 (47), 13965-13969, [https://doi.org/10.1002/chem.201001848](https://doi.org/10.1002/chem.201001848).
 
-7. He, L.; Qian, Y.; Ding, R.; Liu, Y.; He, H.; Fan, K.; Cao, Y. Highly Efficient Heterogeneous Gold-catalyzed Direct Synthesis of Tertiary and Secondary Amines from Alcohols and Urea. ChemSusChem 2012, 5 (4), 621-624, https://doi.org/10.1002/cssc.201100581.
+7. He, L.; Qian, Y.; Ding, R.; Liu, Y.; He, H.; Fan, K.; Cao, Y. Highly Efficient Heterogeneous Gold-catalyzed Direct Synthesis of Tertiary and Secondary Amines from Alcohols and Urea. ChemSusChem 2012, 5 (4), 621-624, [https://doi.org/10.1002/cssc.201100581](https://doi.org/10.1002/cssc.201100581).
 
-8. Mavvaji, M.; Akkoc, S. Recent Advances in the Application of Heterogeneous Catalysts for the Synthesis of Benzimidazole Derivatives. Coord. Chem. Rev. 2024, 505, 215714, https://doi.org/10.1016/j.ccr.2024.215714.
+8. Mavvaji, M.; Akkoc, S. Recent Advances in the Application of Heterogeneous Catalysts for the Synthesis of Benzimidazole Derivatives. Coord. Chem. Rev. 2024, 505, 215714, [https://doi.org/10.1016/j.ccr.2024.215714](https://doi.org/10.1016/j.ccr.2024.215714).
 
-9. Kalbande, P. N.; Singh, N.; Swapna, B.; Umbarkar, S.; Sudarsanam, P. One-Pot Synthesized Efficient Molybdenum-niobium-Oxide Nanocatalyst for Selective C-O and C-N Coupling Reactions at Mild Conditions. Catal. Commun. 2023, 183, 106766, https://doi.org/10.1016/j.catcom.2023.106766.
+9. Kalbande, P. N.; Singh, N.; Swapna, B.; Umbarkar, S.; Sudarsanam, P. One-Pot Synthesized Efficient Molybdenum-niobium-Oxide Nanocatalyst for Selective C-O and C-N Coupling Reactions at Mild Conditions. Catal. Commun. 2023, 183, 106766, [https://doi.org/10.1016/j.catcom.2023.106766](https://doi.org/10.1016/j.catcom.2023.106766).
 
-10. Marakatti, V. S.; Sarma, S. Ch.; Joseph, B.; Banerjee, D.; Peter, S. C. Synthetically Tuned Atomic Ordering in PdCu Nanoparticles with Enhanced Catalytic Activity toward Solvent-Free Benzylamine Oxidation. ACS Appl. Mater. Interfaces 2017, 9 (4), 3602-3615, https://doi.org/10.1021/acsami.6b12253.
+10. Marakatti, V. S.; Sarma, S. Ch.; Joseph, B.; Banerjee, D.; Peter, S. C. Synthetically Tuned Atomic Ordering in PdCu Nanoparticles with Enhanced Catalytic Activity toward Solvent-Free Benzylamine Oxidation. ACS Appl. Mater. Interfaces 2017, 9 (4), 3602-3615, [https://doi.org/10.1021/acsami.6b12253](https://doi.org/10.1021/acsami.6b12253).
 
-11. Arun Kumar, M.; Kamali, M.; Putla, S. B.; Subha, P.; Sudarsanam, P. Nb<sub>2</sub>O<sub>5</sub>/Ce<sub>1–<em>x</em></sub> Nb<sub><em>x</em></sub> O<sub>2−δ</sub> Nanorod Catalyst for Selective Oxidative Coupling of Aromatic Alcohols and Amines. ACS Appl. Nano Mater. 2024, 7 (6), 5899-5911, https://doi.org/10.1021/acsanm.3c05593.
+11. Arun Kumar, M.; Kamali, M.; Putla, S. B.; Subha, P.; Sudarsanam, P. Nb<sub>2</sub>O<sub>5</sub>/Ce<sub>1–<em>x</em></sub> Nb<sub><em>x</em></sub> O<sub>2−δ</sub> Nanorod Catalyst for Selective Oxidative Coupling of Aromatic Alcohols and Amines. ACS Appl. Nano Mater. 2024, 7 (6), 5899-5911, [https://doi.org/10.1021/acsanm.3c05593](https://doi.org/10.1021/acsanm.3c05593).
 
-12. Singh, N.; Putla, S. B.; Pratap Singh, C.; Kalbande, P. N.; Choudhary, P.; Krishnamurty, S.; Krishnan, V.; Bhatte, K.; Sudarsanam, P. Shape-Controlled MoO<sub>3</sub>/MnO<sub><em>x</em></sub> Nanocatalyst for the Selective Synthesis of 2-Phenylquinoxaline Drug Motifs. ACS Appl. Nano Mater. 2023, 6 (24), 23442-23453, https://doi.org/10.1021/acsanm.3c04820.
+12. Singh, N.; Putla, S. B.; Pratap Singh, C.; Kalbande, P. N.; Choudhary, P.; Krishnamurty, S.; Krishnan, V.; Bhatte, K.; Sudarsanam, P. Shape-Controlled MoO<sub>3</sub>/MnO<sub><em>x</em></sub> Nanocatalyst for the Selective Synthesis of 2-Phenylquinoxaline Drug Motifs. ACS Appl. Nano Mater. 2023, 6 (24), 23442-23453, [https://doi.org/10.1021/acsanm.3c04820](https://doi.org/10.1021/acsanm.3c04820).
 
-13. Ge, C.; Sang, X.; Yao, W.; Zhang, L.; Wang, D. Unsymmetrical Indazolyl-Pyridinyl-Triazole Ligand-Promoted Highly Active Iridium Complexes Supported on Hydrotalcite and Its Catalytic Application in Water. Green Chem. 2018, 20 (8), 1805-1812, https://doi.org/10.1039/C7GC02892J.
+13. Ge, C.; Sang, X.; Yao, W.; Zhang, L.; Wang, D. Unsymmetrical Indazolyl-Pyridinyl-Triazole Ligand-Promoted Highly Active Iridium Complexes Supported on Hydrotalcite and Its Catalytic Application in Water. Green Chem. 2018, 20 (8), 1805-1812, [https://doi.org/10.1039/C7GC02892J](https://doi.org/10.1039/C7GC02892J).
 
-14. Al-Hmoud, L.; Jones, C. W. Reaction Pathways over Copper and Cerium Oxide Catalysts for Direct Synthesis of Imines from Amines under Aerobic Conditions. J. Catal. 2013, 301, 116-124, https://doi.org/10.1016/j.jcat.2013.01.027.
+14. Al-Hmoud, L.; Jones, C. W. Reaction Pathways over Copper and Cerium Oxide Catalysts for Direct Synthesis of Imines from Amines under Aerobic Conditions. J. Catal. 2013, 301, 116-124, [https://doi.org/10.1016/j.jcat.2013.01.027](https://doi.org/10.1016/j.jcat.2013.01.027).
 
-15. Huang, S.; Zhao, Z.; Wei, Z.; Wang, M.; Chen, Y.; Wang, X.; Shao, F.; Zhong, X.; Li, X.; Wang, J. Targeted Regulation of the Selectivity of Cascade Synthesis towards Imines/Secondary Amines by Carbon-Coated Co-Based Catalysts. Green Chem. 2022, 24 (18), 6945-6954, https://doi.org/10.1039/D2GC02161G.
+15. Huang, S.; Zhao, Z.; Wei, Z.; Wang, M.; Chen, Y.; Wang, X.; Shao, F.; Zhong, X.; Li, X.; Wang, J. Targeted Regulation of the Selectivity of Cascade Synthesis towards Imines/Secondary Amines by Carbon-Coated Co-Based Catalysts. Green Chem. 2022, 24 (18), 6945-6954, [https://doi.org/10.1039/D2GC02161G](https://doi.org/10.1039/D2GC02161G).
 
-16. Liu, X.; Dai, L. Carbon-Based Metal-Free Catalysts. Nat. Rev. Mater. 2016, 1 (11), 16064, https://doi.org/10.1038/natrevmats.2016.64.
+16. Liu, X.; Dai, L. Carbon-Based Metal-Free Catalysts. Nat. Rev. Mater. 2016, 1 (11), 16064, [https://doi.org/10.1038/natrevmats.2016.64](https://doi.org/10.1038/natrevmats.2016.64).
 
-17. Pahra, S.; Sangabathula, O.; Sharma, C. S.; Devi, P. A Noble Metal-Free Candle Soot Derived Carbon Electrocatalyst for Simultaneous H<sub>2</sub> Generation and Wastewater Treatment. J. Phys. Chem. Solids 2023, 173, 111106, https://doi.org/10.1016/j.jpcs.2022.111106.
+17. Pahra, S.; Sangabathula, O.; Sharma, C. S.; Devi, P. A Noble Metal-Free Candle Soot Derived Carbon Electrocatalyst for Simultaneous H<sub>2</sub> Generation and Wastewater Treatment. J. Phys. Chem. Solids 2023, 173, 111106, [https://doi.org/10.1016/j.jpcs.2022.111106](https://doi.org/10.1016/j.jpcs.2022.111106).
 
-18. Chourasia, A. K.; Shavez, M.; Naik, K. M.; Bongu, C.; Sharma, C. S. Candle Soot Nanoparticles versus Multiwalled Carbon Nanotubes as a High-Performance Cathode Catalyst for Li–CO<sub>2Mars</sub> Batteries for Mars Exploration. ACS Appl. Energy Mater. 2023, 6 (1), 378-386, https://doi.org/10.1021/acsaem.2c03285.
+18. Chourasia, A. K.; Shavez, M.; Naik, K. M.; Bongu, C.; Sharma, C. S. Candle Soot Nanoparticles versus Multiwalled Carbon Nanotubes as a High-Performance Cathode Catalyst for Li–CO<sub>2Mars</sub> Batteries for Mars Exploration. ACS Appl. Energy Mater. 2023, 6 (1), 378-386, [https://doi.org/10.1021/acsaem.2c03285](https://doi.org/10.1021/acsaem.2c03285).
 
-19. Zhang, P.; Qiao, Z.-A.; Dai, S. Recent Advances in Carbon Nanospheres: Synthetic Routes and Applications. Chem. Commun. 2015, 51 (45), 9246-9256, https://doi.org/10.1039/C5CC01759A.
+19. Zhang, P.; Qiao, Z.-A.; Dai, S. Recent Advances in Carbon Nanospheres: Synthetic Routes and Applications. Chem. Commun. 2015, 51 (45), 9246-9256, [https://doi.org/10.1039/C5CC01759A](https://doi.org/10.1039/C5CC01759A).
 
-20. Nieto-Márquez, A.; Romero, R.; Romero, A.; Valverde, J. L. Carbon Nanospheres: Synthesis, Physicochemical Properties and Applications. J. Mater. Chem. 2011, 21 (6), 1664-1672, https://doi.org/10.1039/C0JM01350A.
+20. Nieto-Márquez, A.; Romero, R.; Romero, A.; Valverde, J. L. Carbon Nanospheres: Synthesis, Physicochemical Properties and Applications. J. Mater. Chem. 2011, 21 (6), 1664-1672, [https://doi.org/10.1039/C0JM01350A](https://doi.org/10.1039/C0JM01350A).
 
-21. Wang, J.; Kaskel, S. KOH Activation of Carbon-Based Materials for Energy Storage. J. Mater. Chem. 2012, 22 (45), 23710, https://doi.org/10.1039/c2jm34066f.
+21. Wang, J.; Kaskel, S. KOH Activation of Carbon-Based Materials for Energy Storage. J. Mater. Chem. 2012, 22 (45), 23710, [https://doi.org/10.1039/c2jm34066f](https://doi.org/10.1039/c2jm34066f).
 
-22. Li, M.; Xu, F.; Li, H.; Wang, Y. Nitrogen-Doped Porous Carbon Materials: Promising Catalysts or Catalyst Supports for Heterogeneous Hydrogenation and Oxidation. Catal. Sci. Technol. 2016, 6 (11), 3670-3693, https://doi.org/10.1039/C6CY00544F.
+22. Li, M.; Xu, F.; Li, H.; Wang, Y. Nitrogen-Doped Porous Carbon Materials: Promising Catalysts or Catalyst Supports for Heterogeneous Hydrogenation and Oxidation. Catal. Sci. Technol. 2016, 6 (11), 3670-3693, [https://doi.org/10.1039/C6CY00544F](https://doi.org/10.1039/C6CY00544F).
 
-23. Fiorio, J. L.; Garcia, M. A. S.; Gothe, M. L.; Galvan, D.; Troise, P. C.; Conte-Junior, C. A.; Vidinha, P.; Camargo, P. H. C.; Rossi, L. M. Recent Advances in the Use of Nitrogen-Doped Carbon Materials for the Design of Noble Metal Catalysts. Coord. Chem. Rev. 2023, 481, 215053, https://doi.org/10.1016/j.ccr.2023.215053.
+23. Fiorio, J. L.; Garcia, M. A. S.; Gothe, M. L.; Galvan, D.; Troise, P. C.; Conte-Junior, C. A.; Vidinha, P.; Camargo, P. H. C.; Rossi, L. M. Recent Advances in the Use of Nitrogen-Doped Carbon Materials for the Design of Noble Metal Catalysts. Coord. Chem. Rev. 2023, 481, 215053, [https://doi.org/10.1016/j.ccr.2023.215053](https://doi.org/10.1016/j.ccr.2023.215053).
 
-24. Kaare, K.; Yu, E.; Volperts, A.; Dobele, G.; Zhurinsh, A.; Dyck, A.; Niaura, G.; Tamasauskaite-Tamasiunaite, L.; Norkus, E.; Andrulevičius, M.; Danilson, M.; Kruusenberg, I. Highly Active Wood-Derived Nitrogen-Doped Carbon Catalyst for the Oxygen Reduction Reaction. ACS Omega 2020, 5 (37), 23578-23587, https://doi.org/10.1021/acsomega.0c01974.
+24. Kaare, K.; Yu, E.; Volperts, A.; Dobele, G.; Zhurinsh, A.; Dyck, A.; Niaura, G.; Tamasauskaite-Tamasiunaite, L.; Norkus, E.; Andrulevičius, M.; Danilson, M.; Kruusenberg, I. Highly Active Wood-Derived Nitrogen-Doped Carbon Catalyst for the Oxygen Reduction Reaction. ACS Omega 2020, 5 (37), 23578-23587, [https://doi.org/10.1021/acsomega.0c01974](https://doi.org/10.1021/acsomega.0c01974).
 
-25. Shi, Z.; Yang, W.; Gu, Y.; Liao, T.; Sun, Z. Metal-Nitrogen-Doped Carbon Materials as Highly Efficient Catalysts: Progress and Rational Design. Adv. Sci. 2020, 7 (15), 2001069, https://doi.org/10.1002/advs.202001069.
+25. Shi, Z.; Yang, W.; Gu, Y.; Liao, T.; Sun, Z. Metal-Nitrogen-Doped Carbon Materials as Highly Efficient Catalysts: Progress and Rational Design. Adv. Sci. 2020, 7 (15), 2001069, [https://doi.org/10.1002/advs.202001069](https://doi.org/10.1002/advs.202001069).
 
-26. Wang, K.; Jiang, P.; Yang, M.; Ma, P.; Qin, J.; Huang, X.; Ma, L.; Li, R. Metal-Free Nitrogen-Doped Carbon Nanosheets: A Catalyst for the Direct Synthesis of Imines under Mild Conditions. Green Chem. 2019, 21 (9), 2448-2461, https://doi.org/10.1039/C9GC00908F.
+26. Wang, K.; Jiang, P.; Yang, M.; Ma, P.; Qin, J.; Huang, X.; Ma, L.; Li, R. Metal-Free Nitrogen-Doped Carbon Nanosheets: A Catalyst for the Direct Synthesis of Imines under Mild Conditions. Green Chem. 2019, 21 (9), 2448-2461, [https://doi.org/10.1039/C9GC00908F](https://doi.org/10.1039/C9GC00908F).
 
-27. Bang, G. S.; Shim, G. W.; Shin, G. H.; Jung, D. Y.; Park, H.; Hong, W. G.; Choi, J.; Lee, J.; Choi, S.-Y. Pyridinic-N-Doped Graphene Paper from Perforated Graphene Oxide for Efficient Oxygen Reduction. ACS Omega 2018, 3 (5), 5522-5530, https://doi.org/10.1021/acsomega.8b00400.
+27. Bang, G. S.; Shim, G. W.; Shin, G. H.; Jung, D. Y.; Park, H.; Hong, W. G.; Choi, J.; Lee, J.; Choi, S.-Y. Pyridinic-N-Doped Graphene Paper from Perforated Graphene Oxide for Efficient Oxygen Reduction. ACS Omega 2018, 3 (5), 5522-5530, [https://doi.org/10.1021/acsomega.8b00400](https://doi.org/10.1021/acsomega.8b00400).
 
-28. Kakunuri, M.; Sharma, C. S. Candle Soot Derived Fractal-like Carbon Nanoparticles Network as High-Rate Lithium Ion Battery Anode Material. Electrochim. Acta 2015, 180, 353-359, https://doi.org/10.1016/j.electacta.2015.08.124.
+28. Kakunuri, M.; Sharma, C. S. Candle Soot Derived Fractal-like Carbon Nanoparticles Network as High-Rate Lithium Ion Battery Anode Material. Electrochim. Acta 2015, 180, 353-359, [https://doi.org/10.1016/j.electacta.2015.08.124](https://doi.org/10.1016/j.electacta.2015.08.124).
 
-29. Tsai, C.-Y.; Tai, H.-C.; Su, C.-A.; Chiang, L.-M.; Li, Y.-Y. Activated Microporous Carbon Nanospheres for Use in Supercapacitors. ACS Appl. Nano Mater. 2020, 3 (10), 10380-10388, https://doi.org/10.1021/acsanm.0c02291.
+29. Tsai, C.-Y.; Tai, H.-C.; Su, C.-A.; Chiang, L.-M.; Li, Y.-Y. Activated Microporous Carbon Nanospheres for Use in Supercapacitors. ACS Appl. Nano Mater. 2020, 3 (10), 10380-10388, [https://doi.org/10.1021/acsanm.0c02291](https://doi.org/10.1021/acsanm.0c02291).
 
-30. Luo, H.; Lv, Y.; Tian, S.; Li, G.; Dai, W. Metal-Free Nitrogen-Doped Porous Carbons for Nitriles and Amides Synthesis from 1,2-Diols via Oxidative Cleavage of C–C Bonds. ACS Catal. 2023, 13 (22), 14996-15006, https://doi.org/10.1021/acscatal.3c03584.
+30. Luo, H.; Lv, Y.; Tian, S.; Li, G.; Dai, W. Metal-Free Nitrogen-Doped Porous Carbons for Nitriles and Amides Synthesis from 1,2-Diols via Oxidative Cleavage of C–C Bonds. ACS Catal. 2023, 13 (22), 14996-15006, [https://doi.org/10.1021/acscatal.3c03584](https://doi.org/10.1021/acscatal.3c03584).
 
-31. Zhou, Q.; Guo, X.; Song, C.; Zhao, Z. Defect-Enriched N,O-Codoped Nanodiamond/Carbon Nanotube Catalysts for Styrene Production via Dehydrogenation of Ethylbenzene. ACS Appl. Nano Mater. 2019, 2 (4), 2152-2159, https://doi.org/10.1021/acsanm.9b00124.
+31. Zhou, Q.; Guo, X.; Song, C.; Zhao, Z. Defect-Enriched N,O-Codoped Nanodiamond/Carbon Nanotube Catalysts for Styrene Production via Dehydrogenation of Ethylbenzene. ACS Appl. Nano Mater. 2019, 2 (4), 2152-2159, [https://doi.org/10.1021/acsanm.9b00124](https://doi.org/10.1021/acsanm.9b00124).
 
-32. Li, X.; Luo, W.; Zhu, K.; Chen, Y.; Huang, Y.; Jin, C.; Qiu, R.; Luo, S.; Guan, G.; Yan, K. Electronic Modulation of S and N Co-Implanted Carbon as Fenton-like Photocatalysts for Water Remediation. Chem. Eng. J. 2023, 474, 146016, https://doi.org/10.1016/j.cej.2023.146016.
+32. Li, X.; Luo, W.; Zhu, K.; Chen, Y.; Huang, Y.; Jin, C.; Qiu, R.; Luo, S.; Guan, G.; Yan, K. Electronic Modulation of S and N Co-Implanted Carbon as Fenton-like Photocatalysts for Water Remediation. Chem. Eng. J. 2023, 474, 146016, [https://doi.org/10.1016/j.cej.2023.146016](https://doi.org/10.1016/j.cej.2023.146016).
 
-33. Várhegyi, G.; Szabó, P.; Till, F.; Zelei, B.; Antal, M. J.; Dai, X. TG, TG-MS, and FTIR Characterization of High-Yield Biomass Charcoals. Energy Fuels 1998, 12 (5), 969-974, https://doi.org/10.1021/ef9800359.
+33. Várhegyi, G.; Szabó, P.; Till, F.; Zelei, B.; Antal, M. J.; Dai, X. TG, TG-MS, and FTIR Characterization of High-Yield Biomass Charcoals. Energy Fuels 1998, 12 (5), 969-974, [https://doi.org/10.1021/ef9800359](https://doi.org/10.1021/ef9800359).
 
-34. Schuepfer, D. B.; Badaczewski, F.; Guerra-Castro, J. M.; Hofmann, D. M.; Heiliger, C.; Smarsly, B.; Klar, P. J. Assessing the Structural Properties of Graphitic and Non-Graphitic Carbons by Raman Spectroscopy. Carbon 2020, 161, 359-372, https://doi.org/10.1016/j.carbon.2019.12.094.
+34. Schuepfer, D. B.; Badaczewski, F.; Guerra-Castro, J. M.; Hofmann, D. M.; Heiliger, C.; Smarsly, B.; Klar, P. J. Assessing the Structural Properties of Graphitic and Non-Graphitic Carbons by Raman Spectroscopy. Carbon 2020, 161, 359-372, [https://doi.org/10.1016/j.carbon.2019.12.094](https://doi.org/10.1016/j.carbon.2019.12.094).
 
-35. Ottaviani, M. F.; Mazzeo, R. EPR Characterization of Graphitized and Activated Micro- and Meso-porous Carbons. Microporous Mesoporous Mater. 2011, 141, 61-68, https://doi.org/10.1016/j.micromeso.2010.10.049.
+35. Ottaviani, M. F.; Mazzeo, R. EPR Characterization of Graphitized and Activated Micro- and Meso-porous Carbons. Microporous Mesoporous Mater. 2011, 141, 61-68, [https://doi.org/10.1016/j.micromeso.2010.10.049](https://doi.org/10.1016/j.micromeso.2010.10.049).
 
-36. Yang, M.; Guo, D.; Zhang, T.; Liu, G.; Wu, N.; Qin, A.; Liu, X.; Mi, H. Controlled Synthesis of Ultrafine β-Mo<sub>2</sub>C Nanoparticles Encapsulated in N-Doped Porous Carbon for Boosting Lithium Storage Kinetics. ACS Omega 2021, 6 (44), 29609-29617, https://doi.org/10.1021/acsomega.1c03888.
+36. Yang, M.; Guo, D.; Zhang, T.; Liu, G.; Wu, N.; Qin, A.; Liu, X.; Mi, H. Controlled Synthesis of Ultrafine β-Mo<sub>2</sub>C Nanoparticles Encapsulated in N-Doped Porous Carbon for Boosting Lithium Storage Kinetics. ACS Omega 2021, 6 (44), 29609-29617, [https://doi.org/10.1021/acsomega.1c03888](https://doi.org/10.1021/acsomega.1c03888).
 
-37. Vashchynskyi, V.; Okhay, O.; Boychuk, T. Chemical Activation of Apricot Pit-Derived Carbon Sorbents for the Effective Removal of Dyes in Environmental Remediation. C (Basel) 2023, 9 (4), 93, https://doi.org/10.3390/c9040093.
+37. Vashchynskyi, V.; Okhay, O.; Boychuk, T. Chemical Activation of Apricot Pit-Derived Carbon Sorbents for the Effective Removal of Dyes in Environmental Remediation. C (Basel) 2023, 9 (4), 93, [https://doi.org/10.3390/c9040093](https://doi.org/10.3390/c9040093).
 
-38. Hu, M.; Ye, Z.; Zhang, Q.; Xue, Q.; Li, Z.; Wang, J.; Pan, Z. Towards Understanding the Chemical Reactions between KOH and Oxygen-Containing Groups during KOH-Catalyzed Pyrolysis of Biomass. Energy 2022, 245, 123286, https://doi.org/10.1016/j.energy.2022.123286.
+38. Hu, M.; Ye, Z.; Zhang, Q.; Xue, Q.; Li, Z.; Wang, J.; Pan, Z. Towards Understanding the Chemical Reactions between KOH and Oxygen-Containing Groups during KOH-Catalyzed Pyrolysis of Biomass. Energy 2022, 245, 123286, [https://doi.org/10.1016/j.energy.2022.123286](https://doi.org/10.1016/j.energy.2022.123286).
 
-39. El-Hendawy, A.-N. A. Variation in the FTIR Spectra of a Biomass under Impregnation, Carbonization and Oxidation Conditions. J. Anal Appl. Pyrolysis 2006, 75 (2), 159-166, https://doi.org/10.1016/j.jaap.2005.05.004.
+39. El-Hendawy, A.-N. A. Variation in the FTIR Spectra of a Biomass under Impregnation, Carbonization and Oxidation Conditions. J. Anal Appl. Pyrolysis 2006, 75 (2), 159-166, [https://doi.org/10.1016/j.jaap.2005.05.004](https://doi.org/10.1016/j.jaap.2005.05.004).
 
-40. Salinas-Torres, D.; Navlani-García, M.; Mori, K.; Kuwahara, Y.; Yamashita, H. Nitrogen-Doped Carbon Materials as a Promising Platform toward the Efficient Catalysis for Hydrogen Generation. Appl. Catal. A Gen. 2019, 571, 25-41, https://doi.org/10.1016/j.apcata.2018.11.034.
+40. Salinas-Torres, D.; Navlani-García, M.; Mori, K.; Kuwahara, Y.; Yamashita, H. Nitrogen-Doped Carbon Materials as a Promising Platform toward the Efficient Catalysis for Hydrogen Generation. Appl. Catal. A Gen. 2019, 571, 25-41, [https://doi.org/10.1016/j.apcata.2018.11.034](https://doi.org/10.1016/j.apcata.2018.11.034).
 
-41. Zheng, Y.; Wang, J.; Li, D.; Liu, C.; Lu, Y.; Lin, X.; Zheng, Z. Insight into the KOH/KMnO<sub>4</sub> Activation Mechanism of Oxygen-Enriched Hierarchical Porous Biochar Derived from Biomass Waste by in-Situ Pyrolysis for Methylene Blue Enhanced Adsorption. J. Anal Appl. Pyrolysis 2021, 158, 105269, https://doi.org/10.1016/j.jaap.2021.105269.
+41. Zheng, Y.; Wang, J.; Li, D.; Liu, C.; Lu, Y.; Lin, X.; Zheng, Z. Insight into the KOH/KMnO<sub>4</sub> Activation Mechanism of Oxygen-Enriched Hierarchical Porous Biochar Derived from Biomass Waste by in-Situ Pyrolysis for Methylene Blue Enhanced Adsorption. J. Anal Appl. Pyrolysis 2021, 158, 105269, [https://doi.org/10.1016/j.jaap.2021.105269](https://doi.org/10.1016/j.jaap.2021.105269).
 
-42. Ji, N.; Yin, J.; Rong, Y.; Li, H.; Yu, Z.; Lei, Y.; Wang, S.; Diao, X. More than a Support: The Unique Role of Nb<sub>2</sub>O<sub>5</sub> in Supported Metal Catalysts for Lignin Hydrodeoxygenation. Catal. Sci. Technol. 2022, 12 (12), 3751-3766, https://doi.org/10.1039/D2CY00245K.
+42. Ji, N.; Yin, J.; Rong, Y.; Li, H.; Yu, Z.; Lei, Y.; Wang, S.; Diao, X. More than a Support: The Unique Role of Nb<sub>2</sub>O<sub>5</sub> in Supported Metal Catalysts for Lignin Hydrodeoxygenation. Catal. Sci. Technol. 2022, 12 (12), 3751-3766, [https://doi.org/10.1039/D2CY00245K](https://doi.org/10.1039/D2CY00245K).
 
-43. Zhao, J.-X.; Wang, W.; Jiao, Z.-F.; Guo, X.-Y. A Highly Efficient Defective Carbon Catalyst for Oxidative Coupling of Amines. Catal. Commun. 2023, 177, 106652, https://doi.org/10.1016/j.catcom.2023.106652.
+43. Zhao, J.-X.; Wang, W.; Jiao, Z.-F.; Guo, X.-Y. A Highly Efficient Defective Carbon Catalyst for Oxidative Coupling of Amines. Catal. Commun. 2023, 177, 106652, [https://doi.org/10.1016/j.catcom.2023.106652](https://doi.org/10.1016/j.catcom.2023.106652).
 
-44. Li, F.; Dai, X.; Qi, W. Primary Amine Coupling on Nanocarbon Catalysts: Reaction Mechanism and Kinetics via Fluorescence Probe Analysis. Green Energy Environ. 2020, 5 (4), 453-460, https://doi.org/10.1016/j.gee.2020.09.008.
+44. Li, F.; Dai, X.; Qi, W. Primary Amine Coupling on Nanocarbon Catalysts: Reaction Mechanism and Kinetics via Fluorescence Probe Analysis. Green Energy Environ. 2020, 5 (4), 453-460, [https://doi.org/10.1016/j.gee.2020.09.008](https://doi.org/10.1016/j.gee.2020.09.008).
 
-45. Tashrifi, Z.; Khanaposhtani, M. M.; Larijani, B.; Mahdavi, M. Recent Advances in the Oxidative Conversion of Benzylamines. Tetrahedron 2021, 84, 131990, https://doi.org/10.1016/j.tet.2021.131990.
+45. Tashrifi, Z.; Khanaposhtani, M. M.; Larijani, B.; Mahdavi, M. Recent Advances in the Oxidative Conversion of Benzylamines. Tetrahedron 2021, 84, 131990, [https://doi.org/10.1016/j.tet.2021.131990](https://doi.org/10.1016/j.tet.2021.131990).

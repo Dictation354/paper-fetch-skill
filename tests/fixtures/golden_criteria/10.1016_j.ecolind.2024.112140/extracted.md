@@ -6,7 +6,7 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11967
+token_estimate: 12023
 ---
 
 # The variability in sensitivity of vegetation greenness to climate change across Eurasia
@@ -196,6 +196,8 @@ This research was jointly funded by the Second Tibetan Plateau Scientific Expedi
 <a id="elsevier-s0085"></a>
 
 Supplementary data to this article can be found online at https://doi.org/10.1016/j.ecolind.2024.112140.
+
+## Appendix A Supplementary data
 
 <a id="elsevier-s0090"></a>
 

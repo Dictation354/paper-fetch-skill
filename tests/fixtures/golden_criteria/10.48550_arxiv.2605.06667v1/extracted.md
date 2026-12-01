@@ -8,18 +8,92 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11513
+token_estimate: 11782
 ---
 
 # ActCam: Zero-Shot Joint Camera and 3D Motion Control for Video Generation
 
-## Abstract.
+Journal: TOG
 
-For artistic applications, video generation requires fine-grained control over both performance and cinematography—i.e., the actor’s motion and the camera trajectory. We present ActCam, a zero-shot method for video generation that jointly (i) transfers character motion from a driving video into a new scene and (ii) enables per-frame control of intrinsic and extrinsic camera parameters. ActCam builds on any pretrained image-to-video diffusion model that accepts conditioning in terms of scene depth and character pose. Given a source video with a moving character and a target camera motion, ActCam generates pose and depth conditions that remain geometrically consistent across frames. We then run a single sampling process with a two-phase conditioning schedule: early denoising steps condition on both pose and sparse depth to enforce scene structure, after which depth is dropped and pose-only guidance refines high-frequency details without over-constraining the generation. We evaluate ActCam on multiple benchmarks spanning diverse character motions and challenging viewpoint changes. We find that, compared to pose-only control and other pose+camera methods, ActCam improves camera adherence and motion fidelity, and is preferred in human evaluations—especially under large viewpoint changes. Our results highlight that careful camera-consistent conditioning and staged guidance can enable strong joint camera and motion control without training. Project page: [https://elkhomar.github.io/actcam/](https://elkhomar.github.io/actcam/).
+## Author notes
+
+Omar El Khalifi:
+
+email: [omar@kinetix.tech](mailto:omar@kinetix.tech)
+
+Affiliation: Kinetix, France
+
+## Author notes
+
+Thomas Rossi:
+
+email: [thomas.r@kinetix.tech](mailto:thomas.r@kinetix.tech)
+
+Affiliation: Kinetix, France
+
+## Author notes
+
+Oscar Fossey:
+
+email: [oscar@kinetix.tech](mailto:oscar@kinetix.tech)
+
+Affiliation: Kinetix, France
+
+## Author notes
+
+Thibault Fouque:
+
+email: [thibault@kinetix.tech](mailto:thibault@kinetix.tech)
+
+Affiliation: Kinetix, France
+
+## Author notes
+
+Ulysse Mizrahi:
+
+email: [ulysse@kinetix.tech](mailto:ulysse@kinetix.tech)
+
+Affiliation: Kinetix, France
+
+## Author notes
+
+Philip Torr:
+
+email: [philip.torr@eng.ox.ac.uk](mailto:philip.torr@eng.ox.ac.uk)
+
+Affiliation: University of Oxford, United Kingdom
+
+## Author notes
+
+Ivan Laptev:
+
+email: [Ivan.Laptev@mbzuai.ac.ae](mailto:Ivan.Laptev@mbzuai.ac.ae)
+
+Affiliation: MBZUAI, United Arab Emirates
+
+## Author notes
+
+Fabio Pizzati:
+
+email: [Fabio.pizzati@mbzuai.ac.ae](mailto:Fabio.pizzati@mbzuai.ac.ae)
+
+Affiliation: MBZUAI, United Arab Emirates
+
+## Author notes
+
+Baptiste Bellot-Gurlet:
+
+email: [baptiste.b@kinetix.tech](mailto:baptiste.b@kinetix.tech)
+
+Affiliation: Kinetix, France
 
 ![Figure 1](https://arxiv.org/html/2605.06667v1/teaser6.png)
 
 **Figure 1.** Overview. ActCam enables zero-shot joint control of acting motion and camera motion for single-image video generation from a reference image, assuming only widespread conditioning capability of the backbone model on depth and keypoints. Given a reference image, an acting video representing the desired motion, and a target per-frame camera trajectory, ActCam generates a video that preserves identity while following both motion and cinematography.
+
+## Abstract.
+
+For artistic applications, video generation requires fine-grained control over both performance and cinematography—i.e., the actor’s motion and the camera trajectory. We present ActCam, a zero-shot method for video generation that jointly (i) transfers character motion from a driving video into a new scene and (ii) enables per-frame control of intrinsic and extrinsic camera parameters. ActCam builds on any pretrained image-to-video diffusion model that accepts conditioning in terms of scene depth and character pose. Given a source video with a moving character and a target camera motion, ActCam generates pose and depth conditions that remain geometrically consistent across frames. We then run a single sampling process with a two-phase conditioning schedule: early denoising steps condition on both pose and sparse depth to enforce scene structure, after which depth is dropped and pose-only guidance refines high-frequency details without over-constraining the generation. We evaluate ActCam on multiple benchmarks spanning diverse character motions and challenging viewpoint changes. We find that, compared to pose-only control and other pose+camera methods, ActCam improves camera adherence and motion fidelity, and is preferred in human evaluations—especially under large viewpoint changes. Our results highlight that careful camera-consistent conditioning and staged guidance can enable strong joint camera and motion control without training. Project page: [https://elkhomar.github.io/actcam/](https://elkhomar.github.io/actcam/).
 
 ## 1. Introduction
 
@@ -35,15 +109,15 @@ Hence, we introduce ActCam, a zero-shot framework exploiting only existing dense
 
 ## 2. Related Work
 
-### Control signals for video generation.
+##### Control signals for video generation.
 
 A growing body of work improves controllability of diffusion-based image and video generation by injecting external conditions through adapters or control branches, and by conditioning on dense spatial signals such as edges, depth, or semantic layouts ([Zhang et al., 2023](https://arxiv.org/html/2605.06667v1#bib.bib39); [Guo et al., 2023](https://arxiv.org/html/2605.06667v1#bib.bib40); [Guo et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib4); [Lin et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib29)). These approaches show that dense conditioning can strongly steer generative models. Some focus on motion control, either with reference videos ([Pondaven et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib28); [Ling et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib27); [Xiao et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib26); [Yatim et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib25)) or with additional control signals such as trajectories ([Zhang et al., 2025b](https://arxiv.org/html/2605.06667v1#bib.bib24); [Yin et al., 2023](https://arxiv.org/html/2605.06667v1#bib.bib23); [Wu et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib20); [Zhou et al., 2025a](https://arxiv.org/html/2605.06667v1#bib.bib10); [Mou et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib5)) or sparse optical flow ([Geng et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib7)). Some impose motion control in a zero-shot manner, although they do not support precise camera control ([Burgert et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib6)). [Pardo et al. (2025)](https://arxiv.org/html/2605.06667v1#bib.bib36) manipulate noise at inference time to generate videos with similar motion. However, none of those methods solve the joint requirement of controlling an articulated performance while enforcing a non-trivial camera trajectory.
 
-### Human-oriented video generation
+##### Human-oriented video generation
 
 Recent reference-based animation methods condition video diffusion on human-centric signals (e.g., keypoints, pose, dense pose) to reproduce an intended performance while preserving identity ([Hu et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib43); [Wang et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib44); [Zhang et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib45); [Tan et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib46); [Xu et al., 2025b](https://arxiv.org/html/2605.06667v1#bib.bib47); [Wang et al., 2025c](https://arxiv.org/html/2605.06667v1#bib.bib48); [Jiang et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib2); [Cheng et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib50); [Zhang et al., 2025a](https://arxiv.org/html/2605.06667v1#bib.bib49)). [Wang et al. (2025a)](https://arxiv.org/html/2605.06667v1#bib.bib32) uses keypoints as intermediate condition to render more realistic videos starting from text. [Xu et al. (2024)](https://arxiv.org/html/2605.06667v1#bib.bib18) exploits dense human part masks for guiding generation. All these approaches may suffer from occlusions and perspective-induced errors. Recent efforts ([Gan et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib22)) have also focused on increasing the length of synthesized human videos. Differently, some use reconstructed 3D humans to condition video generation ([Zhu et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib21); [Liang et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib19)), although they offer no camera control. Similarly, [Kulal et al. (2023)](https://arxiv.org/html/2605.06667v1#bib.bib52) insert humans into scenes by inferring affordance-aware poses, but without motion or camera control. Our proposal, instead, offers unified camera control and human motion conditioning by exploiting 3D humans.
 
-### Camera control and joint camera–motion control.
+##### Camera control and joint camera–motion control.
 
 There is an interest in controlling camera trajectories in generated videos. A first line of work exploits Plucker embeddings and additional trained branches to enforce camera control ([Kuang et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib11); [He et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib16); [Xu et al., 2025a](https://arxiv.org/html/2605.06667v1#bib.bib17); [Bahmani et al., 2025b](https://arxiv.org/html/2605.06667v1#bib.bib15); [Bahmani et al., 2025a](https://arxiv.org/html/2605.06667v1#bib.bib14)). Alternatively, camera trajectories can be enforced by geometry-aware conditions that convey viewpoint changes more directly ([Ren et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib42); [Hou and Chen, 2024](https://arxiv.org/html/2605.06667v1#bib.bib13); [Meng et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib12)). These systems do not allow for joint human and camera conditioning simultaneously. Concurrently, Pulp Motion ([Courant et al., 2026](https://arxiv.org/html/2605.06667v1#bib.bib51)) generates camera trajectories and human motions, but focuses on trajectory generation rather than video synthesis. The closest work to ours is Uni3C ([Cao et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib1)), that allows joint camera and human motion control. However, it relies on additional training/finetuning to unify camera and motion control. In contrast, ActCam outperforms Uni3C exploiting joint control by constructing camera-aligned pose and depth conditions from a reference image, an acting video, and a camera preset.
 
@@ -55,15 +129,15 @@ There is an interest in controlling camera trajectories in generated videos. A f
 
 ### 3.1. Problem setup
 
-#### Inputs and goals.
+##### Inputs and goals.
 
 We study image-conditioned video generation with joint control over the character’s motion and the camera trajectory, using a pretrained conditioned video diffusion backbone. We assume a sequence length $T$ and three inputs: a reference image $I_{\mathrm{ref}}\in\mathbb{R}^{H\times W\times 3}$ defining the target character identity and the environment appearance, an acting video $V_{\mathrm{act}}=\{I^{\mathrm{act}}_{\tau}\}_{\tau=1}^{T}$ providing the target performance, and a target per-frame camera trajectory $\mathcal{C}=\{(K_{\tau},R_{\tau},\mathbf{t}_{\tau})\}_{\tau=1}^{T}$, with intrinsics $K_{\tau}\in\mathbb{R}^{3\times 3}$ and extrinsics $(R_{\tau},\mathbf{t}_{\tau})\in SO(3)\times\mathbb{R}^{3}$. Let $V=\{I_{\tau}\}_{\tau=1}^{T}$ be the generated video. Our goal is to generate $V$ such that the identity and appearance match $I_{\mathrm{ref}}$, the motion in the output video matches the performance in $V_{\mathrm{act}}$, and finally, such that each frame’s viewpoint is in accordance with the desired camera parameters $\mathcal{C}$.
 
-#### Formalisation of the setup.
+##### Formalisation of the setup.
 
 We formalize the pretrained VACE ([Jiang et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib2)) model as a mapping $f:\mathfrak{C}\rightarrow\mathcal{V}$ that transforms a set of dense video-aligned signals $C$ into a video sequence $V$. VACE is trained on a video dataset combining various video-aligned conditions such as: depth, optical flow, character poses, and activation masks. We restrict the conditioning input to the tuple $C=(I_{\mathrm{ref}},c_{\mathrm{pose+depth}},c_{\mathrm{pose}})$. Our objective is to synthesize novel, geometrically consistent dense conditions $c_{\mathrm{pose}}$ and $c_{\mathrm{depth}}$ derived jointly from the acting video $V_{\mathrm{act}}$ and the target camera $\mathcal{C}$, such that the generated video $V=f(C)$ satisfies the desired motion and trajectory constraints. ActCam is a pure inference-time method: we keep the backbone fixed and design conditioning signals that jointly encode motion and camera.
 
-#### Continuous flow formulation.
+##### Continuous flow formulation.
 
 Let $z_{t}$ denote the latent video state at continuous time $t\in[0,1]$ and let $C$ denote the conditioning input. We model the generative dynamics as a flow governed by an ordinary differential equation (ODE). The backbone network $v_{\theta}$ approximates the instantaneous velocity field, defining the temporal evolution of the latent state as
 
@@ -75,17 +149,17 @@ $$
 
 The target latent $z_{1}$ is obtained by integrating this flow over time from $z_{0}\sim\mathcal{N}(0,1)$ and is subsequently decoded into the video $V$.
 
-#### Conditioning Requirements for Camera-Aligned Motion Control.
+##### Conditioning Requirements for Camera-Aligned Motion Control.
 
 To jointly ensure camera control and pose reproduction, the conditioning must provide *spatially grounded, per-frame cues in the target camera view*: it must both enforce the intended motion and stabilize the scene layout under viewpoint changes. To enforce camera control, we preferred a dense per frame aligned depth signal making sure the model understands the 3D geometry and camera motion rather than numerical camera control using Plücker rays since dense superiority has been proven in ([Ren et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib42)). In practice, simply combining off-the-shelf controls is brittle: view-locked motion cues (e.g., 2D keypoints) become ambiguous under camera motion, and conditioning on depth estimated from $I_{\mathrm{ref}}$ entangles the *static* reference character with the *dynamic* character we want to animate, which can cause duplicated characters, freezing, or violations of motion/camera constraints. ActCam addresses this by constructing camera-aligned pose/depth conditions and by using a two-phase conditioning schedule (Sections [3.2](https://arxiv.org/html/2605.06667v1#S3.SS2)–[3.3](https://arxiv.org/html/2605.06667v1#S3.SS3)).
 
 ### 3.2. Camera-aligned condition construction
 
-#### Intuition.
+##### Intuition.
 
 Our goal is to provide the diffusion model with a target-view-aligned condition that jointly encodes character motion and camera motion. To this end, we leverage depth as a geometric prior: once rasterized under the target camera trajectory, the depth signal implicitly conveys viewpoint changes as apparent background motion. However, naively using the reference image depth introduces a static character that conflicts with the dynamic pose signal (see Figure [2](https://arxiv.org/html/2605.06667v1#S3.F2)). We address this by inpainting the character out of the reference image and estimating a background-only depth map $\mathcal{D}_{\text{bg}}$. ActCam then constructs a unified 3D scene from $\mathcal{D}_{\text{bg}}$ and the recovered poses, from which we rasterize two control signals under the target camera: a depth+pose condition and a pose-only condition obtained by omitting the depth.
 
-#### Camera motion and 3D anchor
+##### Camera motion and 3D anchor
 
 In order to provide a 3D anchor to VACE, we construct a 3D background environment which we argue, once rasterized, will provide enough information to the model to effectively encode the camera motion as an equivalent background motion, and disentangle the character motion from camera motion, reducing conflicts between the two signals. We estimate a depth map $D_{\mathrm{ref}}$ from $I_{\mathrm{ref}}$ using a monocular depth estimator (MoGe ([Wang et al., 2025b](https://arxiv.org/html/2605.06667v1#bib.bib38))). This leads to the creation of a 3D mesh that can be rendered from different viewpoints. Mesh-based rendering provides stronger geometric consistency than point clouds, which tend to exhibit sparsity and visual artifacts under camera motion.
 
@@ -93,7 +167,7 @@ Nonetheless, solely relying on the reference image depth proves insufficient. In
 
 Also, since VACE relies on dense conditioning, enforcing strict pixel correspondence between the control signals and the generated video is crucial. A key challenge is the alignment of the dynamic actor pose with the background 3D scene geometry. In practice, the reference depth map $\mathcal{D}_{\mathrm{ref}}$ and the background depth map $\mathcal{D}_{\mathrm{bg}}$ are estimated in two independent passes, leading to inconsistencies in 3D space. To resolve this discrepancy, we estimate a geometric alignment allowing the character to be correctly registered within the background 3D mesh. We refer to this stage as the scene transfer, described in the next paragraph, and visible in Figure [2](https://arxiv.org/html/2605.06667v1#S3.F2).
 
-#### Scene transfer
+##### Scene transfer
 
 Let $\mathcal{M} \subset {⟦1,H⟧} \times {⟦1,W⟧}$ denote the binary character segmentation mask in $\mathcal{I}_{\mathrm{ref}}$, obtained using ([Liu et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib8)). Our goal is to find the new position of the reference character when transferred into the 3D background mesh, while preserving pixel reprojection with $\mathcal{I}_{\mathrm{ref}}$; therefore, only the depth of the character points is adjusted, since its scale and image plane coordinates will be imposed. We exploit the set of non-inpainted pixels $(u,v)\notin\mathcal{M}$, for which reliable correspondences exist between the two depth maps. Let $\mathbf{x}^{\mathrm{ref}}_{u,v}\in\mathbb{R}^{3}$ and $\mathbf{x}^{\mathrm{bg}}_{u,v}\in\mathbb{R}^{3}$ denote the 3D points reconstructed from $\mathcal{D}_{\mathrm{ref}}$ and $\mathcal{D}_{\mathrm{bg}}$, respectively. To emphasize constraints near the character boundary, we assign each an importance weight: not all environment points contribute equally to the scene transfer, as points closer to the character are more informative for rendering correct scene interactions. We assign higher weight to closer points:
 
@@ -121,11 +195,11 @@ $$
 
 where $p^{z}_{\mathrm{ref}}$ and $p^{z}_{\mathrm{bg}}$ denote the $z$-coordinates of $\mathbf{p}_{\mathrm{ref}}$ and $\mathbf{p}_{\mathrm{bg}}$, respectively. This transformation jointly accounts for scale and translation mismatches, enabling consistent addition of the character points to the background 3D scene, while effectively taking character-environment proximities (e.g. contacts) into account via the importance weighting.
 
-#### 4D motion recovery (acting).
+##### 4D motion recovery (acting).
 
 We recover a motion sequence of 3D humans from $V_{\mathrm{act}}$ using a monocular 3D human motion estimator (GVHMR ([Chu and others, 2024](https://arxiv.org/html/2605.06667v1#bib.bib37))). We denote the recovered articulated state at frame $\tau$ as $\mathcal{S}_{\tau}$ (e.g., SMPL parameters and root pose). Unlike 2D keypoints, $\{\mathcal{S}_{\tau}\}$ reduces depth ambiguity and provides a stable motion signal under viewpoint changes.
 
-#### Character 3D fitting
+##### Character 3D fitting
 
 As in ([Cao et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib1)), we align the dynamic poses $\mathcal{S}$ with the actual replaced character in the assembled background 3D scene (see Figure [2](https://arxiv.org/html/2605.06667v1#S3.F2)). To that extent, we adopt the same approach as in ([Cao et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib1)) using a least squares estimation based on rigid transformation at time $\tau=0$ between the $\mathcal{S}_{0}$ and the extracted keypoints from $I_{\mathrm{ref}}$. This method ([Umeyama, 1991](https://arxiv.org/html/2605.06667v1#bib.bib9)) provides a rotation matrix $R\in SO(3)$, a translation $\hat{t}\in\mathbb{R}^{3}$ and a scale $s$ that we will apply to the pose sequence as follows:
 
@@ -137,7 +211,7 @@ $$
 
 This new sequence $\hat{\mathcal{S}}_{\tau}$ is the one being rendered.
 
-#### Rendering control signals
+##### Rendering control signals
 
 VACE control signal is a *dense, image-like* representation that can be directly processed by standard video encoders. We thus directly rasterize both the *pose* and the *depth+pose* control signals as videos. We denote $\mathcal{R}^{\mathcal{C}}$ the rasterization operator under the camera $\mathcal{C}$. For the *pose*, we rasterize the animated skeleton $\hat{\mathcal{S}}_{\tau}$ following the standard openpose representation in other works (see ([Jiang et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib2); [Zhang et al., 2025a](https://arxiv.org/html/2605.06667v1#bib.bib49))) encoding 2D joint locations and limb connectivity. This yields a pose control video $c_{\mathrm{pose}}=\mathcal{R}^{\mathcal{C}}(\hat{\mathcal{S}}_{\tau})\in\mathbb{R}^{T\times H\times W\times 3}$, rendered on a black background, following the target camera viewpoint (see Figure [2](https://arxiv.org/html/2605.06667v1#S3.F2)). For the *depth+pose* control signal, we simply render the *background* 3D mesh built from $\mathcal{D}_{\mathrm{bg}}$ using min-max depth normalized grayscale color values, following the format that VACE uses at train time. To obtain actual *depth+pose* joint signal, we finally superimpose the previously rendered pose signal with the *background* depth rasterization to obtain $c_{\mathrm{pose+depth}}=\mathcal{R}^{\mathcal{C}}(\hat{\mathcal{S}}_{\tau},\mathcal{D}_{\mathrm{bg}})\in\mathbb{R}^{T\times H\times W\times 3}$.
 
@@ -162,15 +236,15 @@ The pose signal is derived from 3D motion recovery and target-camera alignment, 
 
 We evaluate ActCam having an image $I_{\mathrm{ref}}$, an acting video $V_{\mathrm{act}}$, and optionally a target per-frame camera trajectory as inputs. We adopt VACE ([Jiang et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib2)) as backbone. We set the same resolution ($H{\times}W$), number of steps ($N$), and scheduler across methods.
 
-#### Datasets.
+##### Datasets.
 
 For moving camera, we design an evaluation inspired by Uni3C ([Cao et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib1)). We select 4 camera presets with common cinematic motions and evaluate on 100 reference clips from RealisDance-Val ([Zhou et al., 2025b](https://arxiv.org/html/2605.06667v1#bib.bib3)) per preset (total 4$\times$100 tests). For each clip, we sample a reference $I_{\mathrm{ref}}$, extract an acting-motion signal from the original clip, and generate a new video under one of the 4 camera presets. For baselines, we input the same setup, meaning same $I_{\mathrm{ref}}$, extracted motion, camera preset. For static cameras, we use RealisDance-Val ([Zhou et al., 2025b](https://arxiv.org/html/2605.06667v1#bib.bib3)) under fixed viewpoint.
 
-#### Baselines.
+##### Baselines.
 
 For moving camera, we compare with Uni3C ([Cao et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib1)), the most similar method in literature. Both ActCam and Uni3C are based on the same Wan 2.1 14B backbone, ensuring a fair comparison. We also test ActCam in a static camera setup by comparing against strong motion control methods without explicit camera control: Moore-AnimateAnyone ([Hu et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib43)), HumanVid ([Wang et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib44)), MimicMotion ([Zhang et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib45)), Animate-X ([Tan et al., 2024](https://arxiv.org/html/2605.06667v1#bib.bib46)), Hyper-Motion ([Xu et al., 2025b](https://arxiv.org/html/2605.06667v1#bib.bib47)), UniAnimate-DiT ([Wang et al., 2025c](https://arxiv.org/html/2605.06667v1#bib.bib48)), VACE ([Jiang et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib2)), Wan-Animate ([Cheng et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib50)), and SteadyDancer ([Zhang et al., 2025a](https://arxiv.org/html/2605.06667v1#bib.bib49)). We intentionally do *not* compare to camera-control-only methods, as our goal is joint control with motion.
 
-#### Metrics.
+##### Metrics.
 
 We follow Uni3C ([Cao et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib1)) for the evaluation protocol. First, we use VBench ([Huang et al., 2024a](https://arxiv.org/html/2605.06667v1#bib.bib30)) for evaluating the visual quality of the generated videos. We evaluate Subject Consistency (SC), Background Consistency (BC), Appearance Fidelity (AF), Imaging Quality (IQ), Temporal Consistency (TC) and Motion Smoothness (MS), all higher is better. This quantifies quality-oriented generation capabilities. We also calculate the Mean Per Joint Error (MPJPE) between the estimated 3D humans in the acting video and in the generated one, to assess the quality of the joint camera and motion control. We evaluate the Sampson Error (SE) ([Sampson, 1982](https://arxiv.org/html/2605.06667v1#bib.bib41)) for geometric consistency in presence of moving camera. We also report the 3D Consistency (3D-C) and Object Control (OC) scores from WorldScore ([Chen et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib53)): 3D-C measures multi-view coherence of the generated scene, while OC quantifies the fidelity of object appearance across frames. In the comparison against methods with no camera control, we evaluate only motion quality with VBench metrics.
 
@@ -220,7 +294,7 @@ We now report qualitative results. Besides the reported frames, we strongly sugg
 
 ### 4.4. Ablation studies
 
-#### Balance of depth conditioning.
+##### Balance of depth conditioning.
 
 We vary the number of initial diffusion steps conditioned on both pose and depth ($N_{D}$) and observe a trade-off. This is reflected in VBench metrics reported in Figure [4](https://arxiv.org/html/2605.06667v1#S4.F4). We select a canonical $N_{D}$ that balances these effects; unless stated otherwise, we use $N_{D}=0.2N$ (e.g., $N_{D}{=}2$ when $N{=}10$). From our evaluation, introducing $N_{D}$ denoising iterations with depth conditioning improves environment/camera stability, improving VBench-based evaluations. However, setting $N_{D}$ too high can over-constrain late-stage refinement, as we show in Figure [5](https://arxiv.org/html/2605.06667v1#S4.F5). In there we set $N_{D}=1$, resulting in guidance on depth for all diffusion steps. As visible, in presence of dynamic elements or interacting objects, the rigid depth conditioning prevents motion, limiting the realism of the output scene. On the contrary, not benefiting from depth conditioning ($N_{D}=0$) results in ambiguities between character and camera motion, as we demonstrate in Figure [6](https://arxiv.org/html/2605.06667v1#S4.F6). There, providing only pose information results in a moving character on a fixed background, failing to capture adequately the camera motion.
 
@@ -240,9 +314,13 @@ We vary the number of initial diffusion steps conditioned on both pose and depth
 
 ![Figure 7](https://arxiv.org/html/2605.06667v1/figures/character_removal/robot/generation_full.png)
 
+No removal
+
 ![Figure 7](https://arxiv.org/html/2605.06667v1/figures/character_removal/robot/condition_normal.png)
 
 ![Figure 7](https://arxiv.org/html/2605.06667v1/figures/character_removal/robot/generation_normal.png)
+
+With removal
 
 **Figure 7.** Character removal. Without removal, the reference character is captured in the depth map, yielding duplicate subjects.
 
@@ -250,11 +328,11 @@ We vary the number of initial diffusion steps conditioned on both pose and depth
 
 **Figure 8.** Importance of scene transfer. Without scene transfer (*No alignment*), the condition does not respect 3D coherence. Uniform weighting improves placement but importance weighting (ours) is required to achieve best results. The red arrows (right column) show depth/positions offsets.
 
-#### Reference character removal.
+##### Reference character removal.
 
 As described in Sec. [3.2](https://arxiv.org/html/2605.06667v1#S3.SS2), we remove the static reference character from the reconstructed scene depth before inserting the animated character. Without this step, the static geometry of the reference character interferes with the dynamic motion conditioning in the depth map, often leading to duplicated characters. Figure [7](https://arxiv.org/html/2605.06667v1#S4.F7) shows a representative example: the static character imprint in the depth signal interferes with the animated actor, yielding duplication and inconsistent compositing. This proves the importance of our design decision based on character inpainting.
 
-#### Scene transfer.
+##### Scene transfer.
 
 In Section [3.2](https://arxiv.org/html/2605.06667v1#S3.SS2), we describe how we align the composed character depth with the rendered environment depth to stabilize occlusions and prevent depth-inconsistent decomposition under difficult motions or camera changes. Without alignment, reusing the first-frame depth map can produce implausible occlusions and unstable layout when the scene contains strong depth variation or large viewpoint change. Figure [8](https://arxiv.org/html/2605.06667v1#S4.F8) illustrates that depth alignment improves occlusion ordering and reduces layout/tearing artifacts around the actor during strong viewpoint changes. Our importance weighting produces depth-faithful placements, as shown in Figure [8](https://arxiv.org/html/2605.06667v1#S4.F8).
 

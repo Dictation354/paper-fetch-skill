@@ -59,13 +59,6 @@ def test_recorded_section_links_resolve_to_original_heading_targets() -> None:
         '.article-body a[href="https://github.com/ogplexus/WAIT"]'
     )
     assert f"[{external.get_text(strip=True)}]({external['href']})" in markdown
-    rendered_html = _royalsocietypublishing_html._markdown_render_html(
-        str(soup.select_one(".article-body")), record["final_url"]
-    )
-    rendered_external = BeautifulSoup(rendered_html, "lxml").select_one(
-        'a[href="https://github.com/ogplexus/WAIT"]'
-    )
-    assert rendered_external == external
 
 
 def _render_markdown_for_fixture(doi: str, *, historical: bool = False) -> str:
@@ -198,8 +191,8 @@ def test_markdown_contract_table_fixture() -> None:
         == 1
     )
     # Original table cells use a superscript Roman numeral for this estimator.
-    assert re.search(r"(?m)^\| \*F\*<sup>III</sup> \| .+ \|$", markdown)
-    assert re.search(r"(?m)^\| PC2: \*F\*<sup>III</sup> \| .+ \|$", markdown)
+    assert re.search(r"(?m)^\|\s*\*F\*<sup>III</sup>\s*\| .+ \|$", markdown)
+    assert re.search(r"(?m)^\|\s*PC2: \*F\*<sup>III</sup>\s*\| .+ \|$", markdown)
     assert not re.search(r"(?m)^(?:F|PC2: F) <sup>III</sup> \|", markdown)
     assert visible_markdown("## Ethics") in visible_markdown(markdown)
     assert visible_markdown("## Data accessibility") in visible_markdown(markdown)
@@ -290,3 +283,126 @@ def test_markdown_contract_pdf_fallback_fixture() -> None:
     assert "Access Denied" not in markdown
     assert "<html" not in markdown.lower()
     assert "Object moved" not in markdown
+
+
+def test_silverchair_source_regions_survive_model_roundtrip(subtests):
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import iter_golden_corpus_fixtures
+    from tests.support.scientific_content import scientific_text_key
+
+    for fixture in iter_golden_corpus_fixtures():
+        if (
+            fixture.provider != "royalsocietypublishing"
+            or fixture.route_kind == "pdf_fallback"
+        ):
+            continue
+        with subtests.test(doi=fixture.doi):
+            soup = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+            body = soup.select_one(".article-body")
+            article = build_article_from_fixture(fixture)
+            restored = article_from_payload(article.to_dict())
+            assert restored is not None
+            output = restored.to_ai_markdown(
+                include_refs="all", asset_profile="all", max_tokens="full_text"
+            )
+            assert output == article.to_ai_markdown(
+                include_refs="all", asset_profile="all", max_tokens="full_text"
+            )
+            expected = [
+                h.get_text(" ", strip=True)
+                for h in body.select("h2,h3,h4,h5,h6")
+                if "backreferences-title" not in h.get("class", [])
+            ]
+            assert [
+                "".join(visible_markdown("## " + s.heading).split())
+                for s in restored.sections
+                if s.heading
+            ] == ["".join(text.split()) for text in expected]
+            assert all(s.source_selector for s in restored.sections)
+            notes = soup.select(
+                ".widget-ArticleTopInfo .wi-footnotes .article-footnote"
+            )
+            front = [s for s in restored.sections if s.kind == "front_matter"]
+            assert len(front) == bool(notes)
+            if notes:
+                visible = scientific_text_key(front[0].text)
+                cursor = 0
+                for note in notes:
+                    for string in note.stripped_strings:
+                        key = scientific_text_key(string)
+                        if key:
+                            cursor = visible.index(key, cursor) + len(key)
+                assert all(
+                    link["href"] in front[0].text
+                    for note in notes
+                    for link in note.select('a[href^="mailto:"]')
+                )
+                assert restored.sections.index(front[0]) < next(
+                    i for i, s in enumerate(restored.sections) if s.kind == "abstract"
+                )
+            assert restored.metadata.keywords == [
+                n.get_text(" ", strip=True)
+                for n in body.select(
+                    ".content-metadata-keywords a.content-metadata--item"
+                )
+            ]
+            assert len(restored.references) == len(body.select(".ref-list .ref"))
+            for source, asset in zip(
+                body.select(".fig-section"),
+                (a for a in restored.assets if a.kind == "figure"),
+                strict=True,
+            ):
+                assert asset.anchor_key == source["data-id"]
+                modal = body.find(id=source["data-id"])
+                assert modal is not None
+                assert source.select_one(".fig-caption").get_text(
+                    strip=True
+                ) == modal.select_one(".fig-caption").get_text(strip=True)
+                for anchor in source.select(".graphic-wrap .fig-orig > a"):
+                    assert f"]({anchor['href']})" not in output
+            for text in (
+                "Open figure viewer",
+                "Search ADS",
+                "Download slide",
+                "Google Scholar",
+            ):
+                assert text not in output
+
+
+def test_pdf_only_silverchair_widget_exposes_original_abstract_and_fulltext_gate():
+    from paper_fetch.extraction.html.signals import HtmlExtractionFailure
+    from paper_fetch.http import HttpTransport
+    from paper_fetch.providers.royalsocietypublishing import (
+        RoyalsocietypublishingClient,
+    )
+    from tests.support.acquired_publisher_inputs import _record
+
+    doi = "10.1098/rspa.1984.0023"
+    record, data = _record(doi, "acquisition/subscription-2026-09-15/response-001.bin")
+    html = data.decode()
+    source = BeautifulSoup(html, "lxml")
+    assert source.select_one(".widget-instance-ArticleFulltext_Abstract")
+    expected = source.select_one("section.abstract").get_text(" ", strip=True)
+    extraction = _royalsocietypublishing_html.extract_markdown(
+        html, record["final_url"]
+    )
+    assert not extraction.body_evidence
+    assert "A quantal system in an eigenstate" in expected
+    assert (
+        "A quantal system in an eigenstate" in extraction.abstract_sections[0]["text"]
+    )
+    for component in source.select(
+        ".article-body .pdf-notice, .article-body .article-top-info-user-restricted-options"
+    ):
+        assert component.get_text(" ", strip=True) not in extraction.markdown_text
+    client = RoyalsocietypublishingClient(HttpTransport(), {})
+    import pytest
+
+    with pytest.raises(HtmlExtractionFailure) as rejected:
+        client.extract_markdown(html, record["final_url"], metadata={"doi": doi})
+    assert rejected.value.reason in {
+        "abstract_only",
+        "insufficient_body",
+        "confirmed_paywall",
+        "confirmed_article_paywall",
+    }

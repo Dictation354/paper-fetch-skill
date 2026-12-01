@@ -68,7 +68,6 @@ Se procede a la cesárea *perimortem* si no existe retorno de la circulación es
 
 Fuente: Sáenz Madrigal[<sup>6</sup>](#elsevier-sbref0145).
 
-
 Como se ha observado, realizar las maniobras de RCP y la cesárea *perimortem* requiere de conocimientos y habilidades. Frente a la poca ocurrencia de paro cardiorrespiratorio y la necesidad de entrenamiento de los equipos de salud, la simulación es la principal herramienta para disminuir los errores, entre ellos, el retraso de la activación del equipo neonatal. Esta mejora se traduce en rapidez y en el aumento de la tasa de partos exitosos[7](#elsevier-sbref0150), [8](#elsevier-sbref0155), [9](#elsevier-sbref0160).
 
 La simulación clínica es una herramienta didáctica que favorece el desarrollo de las habilidades. Para Acosta (2013), las habilidades se deben abordar más allá del concepto del «saber-qué» y el «saber-cómo»; el primero entendido desde el conocimiento teórico y el segundo desde la habilidad y la destreza[<sup>10</sup>](#elsevier-sbref0165). La simulación clínica permite evaluar el nivel de pensamiento crítico. Según Giancarlo y Facione, citados por Valencia Castro et al. (2016), este es un proceso reiterativo en el que la persona decide y juzga un contexto particular, lo que permite generar sus propias creencias. De igual forma, Olivares y Heredia (2017) lo conciben como un pensamiento intelectualmente disciplinado de conceptualizar, analizar, sintetizar y evaluar la información a partir de la observación, experiencia, reflexión, razonamiento y comunicación[11](#elsevier-sbref0170), [12](#elsevier-sbref0175).
@@ -125,7 +124,6 @@ Se analizó el nivel de pensamiento crítico (alto, medio y bajo) (Facione y Oli
 
 Fuente: Tomado de Valencia Castro[<sup>11</sup>](#elsevier-sbref0170).
 
-
 ### Diagnóstico clínico
 
 <a id="elsevier-sect0085"></a><a id="elsevier-sec0030"></a>
@@ -157,7 +155,6 @@ Según la rúbrica aplicada y los resultados obtenidos, se identifica de manera 
 <a id="elsevier-fig0015"></a>Figura 3. Integración de pensamiento crítico en la simulación clínica.
 
 Fuente: Elaboración propia.
-
 
 ## Discusión
 

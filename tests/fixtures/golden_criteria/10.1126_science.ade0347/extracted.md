@@ -6,18 +6,18 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 5165
+token_estimate: 5081
 ---
 
 # Magma accumulation at depths of prior rhyolite storage beneath Yellowstone Caldera
 
-## Abstract
-
-Seismic tomography has provided key insight into Yellowstone’s crustal magmatic system that includes attempts to understand the melt distribution in the subsurface and the current stage of the volcano’s life cycle. We present new tomographic images of the shear wave speed of the Yellowstone magmatic system based on full waveform inversion of ambient noise correlations, which illuminates shear wave speed reductions of greater than 30% associated with Yellowstone’s silicic magma reservoir. The slowest seismic wave speeds (shear wave speed less than 2.3 kilometers per second) are present at depths between 3 and 8 kilometers, overlapping with petrological estimates of the assembly depth of erupted rhyolite bodies. Assuming that Yellowstone’s magmatic system is a crystal mush with broadly distributed melt, we estimate a partial melt fraction of 16 to 20%.
-
 ## Picturing Yellowstone’s plumbing
 
 Yellowstone is an active supervolcano that will cause mass destruction when it next erupts. Maguire *et al*. use full waveform seismic imaging to map the location and amount of melt under the volcano (see the Perspective by Cooper). They find the largest amount of melt is roughly in the depth range where previous eruptions were sourced. However, the amount of melt is much lower than required for a massive eruption anytime in the near future. Continued monitoring of the subsurface should provide a clear picture if the situation begins to dramatically change. —BG
+
+## Abstract
+
+Seismic tomography has provided key insight into Yellowstone’s crustal magmatic system that includes attempts to understand the melt distribution in the subsurface and the current stage of the volcano’s life cycle. We present new tomographic images of the shear wave speed of the Yellowstone magmatic system based on full waveform inversion of ambient noise correlations, which illuminates shear wave speed reductions of greater than 30% associated with Yellowstone’s silicic magma reservoir. The slowest seismic wave speeds (shear wave speed less than 2.3 kilometers per second) are present at depths between 3 and 8 kilometers, overlapping with petrological estimates of the assembly depth of erupted rhyolite bodies. Assuming that Yellowstone’s magmatic system is a crystal mush with broadly distributed melt, we estimate a partial melt fraction of 16 to 20%.
 
 ## Main Text
 
@@ -69,8 +69,6 @@ This project benefited greatly from discussions with A. Ficthner, F.-C. Lin, and
 
 **Competing interests:** The authors have no competing interests to declare.
 
-**License information:** Copyright © 2022 the authors, some rights reserved; exclusive licensee American Association for the Advancement of Science. No claim to original US government works. [https://www.science.org/about/science-licenses-journal-article-reuse](https://www.science.org/about/science-licenses-journal-article-reuse)
-
 ## Data and materials availability
 
 All data used in this study are available through the IRIS DMC ([https://ds.iris.edu/ds/nodes/dmc](https://ds.iris.edu/ds/nodes/dmc/)) by using the metadata in table S1. The codes used for ambient noise signal processing are available at [https://gitlab.com/rmaguire/ambient2](https://gitlab.com/rmaguire/ambient2).
@@ -87,7 +85,7 @@ Tables S1 and S2
 
 References ([*32*](https://www.science.org/doi/10.1126/science.ade0347#R32)–[*50*](https://www.science.org/doi/10.1126/science.ade0347#R50))
 
-[Download, PDF (1.93 MB)](https://www.science.org/doi/suppl/10.1126/science.ade0347/suppl_file/science.ade0347_sm.pdf)
+[science.ade0347\_sm.pdf, PDF (1.93 MB)](https://www.science.org/doi/suppl/10.1126/science.ade0347/suppl_file/science.ade0347_sm.pdf)
 
 ## References (50 total, showing 50)
 

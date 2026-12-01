@@ -64,6 +64,7 @@ def test_real_official_api_entitlement_is_route_scoped_and_preserves_abstract():
     client.deps = replace(
         client.deps,
         bootstrap_browser_workflow=lambda *args, **kwargs: SimpleNamespace(
+            partial_html_payload=None,
             html_payload=None,
             runtime=None,
             runtime_failure=ProviderFailure("not_supported", "API-only source replay"),

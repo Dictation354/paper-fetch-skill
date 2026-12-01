@@ -9,7 +9,10 @@ from paper_fetch.models import SemanticLosses, article_from_markdown
 from paper_fetch.providers import _elsevier_html as html
 from paper_fetch.providers._elsevier_navigation import finalize_markdown
 from paper_fetch.providers._elsevier_xml_rules import format_elsevier_reference
-from paper_fetch.providers._html_section_markdown import render_container_markdown
+from paper_fetch.providers._html_section_markdown import (
+    render_container_markdown,
+    render_source_table_cell,
+)
 
 
 def render(source, *, navigation=False):
@@ -25,7 +28,7 @@ def render(source, *, navigation=False):
         lines,
         level=2,
         preserve_heading_levels=True,
-        render_table_cell=html._render_table_cell,
+        render_table_cell=render_source_table_cell,
     )
     return finalize_markdown("\n".join(lines)), losses
 

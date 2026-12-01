@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8778
+token_estimate: 8806
 ---
 
 # Weaker land-atmosphere coupling in global storm-resolving simulation
@@ -31,7 +31,7 @@ Although there is increasing evidence that coarse-resolution climate models may 
 
 ## Results
 
-### Weaker and More Negative Soil Moisture–Precipitation Feedback
+### Weaker and More Negative Soil Moisture–Precipitation Feedback.
 
 [Fig. 1<em>A</em>–*C*](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#fig01) shows the correlation coefficient between soil moisture index (SMI) and precipitation, taken as a measure for the feedback strength (*Materials and Methods*). As we only have 1 y of simulation at storm-resolving resolution (5 km), we use the SD of the 60 correlation coefficients for each individual year of the coarse-resolution model as a measure of internal variability and to assess the significance of the difference between the two models. We exclude the results in cases where precipitation is smaller than 0.1 mm d${}^{- 1}$ in both simulations or where the SMI-precipitation correlation coefficient of the storm-resolving model (SRM) falls within one SD of the year-to-year variability of the correlation coefficient of the coarse-resolution model. Given this definition, 46.8% of the rainy area exhibits a difference in feedback between the two models. For our subsequent analysis, we only consider those points and will always give percentage values with respect to this subset of points except if noted otherwise.
 
@@ -49,7 +49,7 @@ It is not only that the strength is weaker in the SRM, but the sign also differs
 
 Although our study focuses on boreal summer, due to the larger frequency of convective events over land, repeating the analysis for austral summer ([*SI Appendix*, Fig. S5](https://www.pnas.org/doi/10.1073/pnas.2314265121#supplementary-materials)) reveals broadly consistent results. The feedback is weaker in the SRM. Compared to boreal summer, the differences are reduced in the northern hemisphere and enhanced in the southern hemisphere. This is consistent with the shift of frontal activity to the northern hemisphere and of convective activity to the southern hemisphere during austral summer.
 
-### Weaker Soil Moisture–Evapotranspiration Feedback
+### Weaker Soil Moisture–Evapotranspiration Feedback.
 
 To understand why the soil moisture–precipitation feedback is weaker and even negative in the SRM, we decompose the feedback into its terrestrial and atmospheric segments by computing correlation coefficients between SMI and evapotranspiration as well as between evapotranspiration and precipitation.
 
@@ -61,7 +61,7 @@ The difference in feedback between the two models may stem from a difference in 
 
 **Figure 3.** (*A*) Correlation coefficient based on daily mean values for June–July–August between SMI and evapotranspiration (ET) as a function of SMI for the 60-y mean of the coarse-resolution (red line) and the storm-resolving (blue line) models with $\pm 1$ SD in shading together with histogram of 60-y mean (bar) and each year (thin red line) of SMI (%). Bin with less than 1% of data are excluded. (*B*) Same as (*A*) but correlation coefficient between evapotranspiration and precipitation (P) (solid line) and between sensible heat flux (SH) and precipitation (dashed line). (*C*) Precipitation as a function of evapotranspiration (solid line) with linear regression (dashed line) for the two models. Data are excluded if the percentage of data per bin is less than 0.3% of total.
 
-### Negative Evapotranspiration–Precipitation Feedback
+### Negative Evapotranspiration–Precipitation Feedback.
 
 Looking now at the atmospheric segment, the coarse-resolution model exhibits expected positive correlations between evapotranspiration and precipitation. In contrast, in the SRM, those correlations are changed to negative ones ([Fig. 1<em>G</em>–*I*](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#fig01)). In the coarse-resolution model, the sign of the feedback is positive for 72.6% of the points. Negative signs can only be found over the regions in the wet regime (compare to [*SI Appendix*, Fig. S6<em>A</em>](https://www.pnas.org/doi/10.1073/pnas.2314265121#supplementary-materials)), those being North-Eastern America and Eastern Asia. In the wet regime, evapotranspiration is primarily determined by net radiation and tends to decrease when precipitation increases due to increased cloud cover ([*SI Appendix*, Fig. S9](https://www.pnas.org/doi/10.1073/pnas.2314265121#supplementary-materials)). In contrast, in the SRM, negative feedback exists at 56.2% of the points. Even over the region with remaining positive feedback, the strength is weaker, with a value of 0.22 compared to 0.35 in the coarse-resolution model on average.
 
@@ -69,7 +69,7 @@ Two mechanisms could explain the weaker and more negative correlations in the SR
 
 Hohenegger et al. ([27](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#r27)) explained the distinct feedback sign between parameterized and explicit convection in their limited-area simulations over the Alpine region by the design of the triggering function of their default convective parameterization, making convection couples to moisture rather than to heat. A similar mechanism could be at play here. At least, the correlation between sensible heat flux and precipitation is indeed stronger in the SRM than in the coarse-resolution model for a given SMI ([Fig. 3<em>B</em>](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#fig03)). Moreover, in the presence of soil moisture heterogeneities, Taylor et al. ([30](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#r30)) showed that afternoon precipitation is triggered over dry soils, while coarse-resolution models favor wet soils. In our SRM, afternoon precipitation is indeed triggered over dry soils ([*SI Appendix*, Fig. S10](https://www.pnas.org/doi/10.1073/pnas.2314265121#supplementary-materials)), as in observations (see figure 1 in Taylor et al. [14](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#r14) and figure 1A in Guillod et al. [47](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#r47)). These results could further explain the documented weaker evapotranspiration–precipitation feedback in the SRM. Finally, it may just be an indication that the SRM couples convection to circulation ([48](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#r48)) rather than to surface fluxes.
 
-### Land–Atmosphere Coupling in Observations
+### Land–Atmosphere Coupling in Observations.
 
 In the previous sections, we demonstrated that the coupling between the land surface and the atmosphere is weaker and more negative in the SRM. Do observations agree with our findings? To determine which model better represents the coupling, we compare the simulated coupling to the one recorded by the FLUXNET2015 dataset ([49](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#r49)) at 102 sites (*Materials and Methods*). Although being observations, it is important to remember that those observations still contain measurement errors and noise that will degrade the correlation ([50](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#r50)). The comparison also suffers from the different scales considered: point observation is ideally representative for a larger fetch area versus a km-scale and a low-resolution model output downgraded to a 2${}^{\circ}$ grid analysis box.
 
@@ -87,13 +87,13 @@ Our results imply the possibility that global coarse-resolution models, due to t
 
 ## Materials and Methods
 
-### Simulations
+### Simulations.
 
 We use two simulations integrated with different configurations of the ICON model. The first one is a fully coupled global simulation integrated at 5 km. This simulation was initialized on 20 January 2020 and integrated until 28 February 2021. It employs the new configuration of the ICON model, called Sapphire and is fully described in Hohenegger et al. ([40](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#r40)), see the simulation called G\_AO\_5km. The second simulation is a fully coupled global simulation integrated at 160 km ([42](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#r42)). It is part of the CMIP6 and we use the piControl simulation as it allows a better estimation of interannual variability than a transient simulation such as the historical simulation. The official simulation name is ICON-ESM-LR.piControl ([51](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#r51)). We limit our analysis to a 60-y of the simulation as extending the time span of the data does not change the main findings.
 
 The key difference between the two simulations is that convection is explicitly resolved at 5 km but parameterized at 160 km in ICON-ESM-LR.piControl. Both simulations use JSBACH ([52](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#r52)) to represent land surface processes, with five soil layers, but slightly different configurations for the vegetation processes. Given the shortness of the simulation, the big leaf (BL) approach is used at 5 km, whereas plant functional types (PFT) approach is used in ICON-ESM-LR.piControl. The main differences between the two approaches are i) BL does not explicitly define a vegetation type, PFT up to eleven types of vegetation per grid box, and ii) BL prescribes leaf area index from monthly-mean observed climatological values, whereas PFT computes leaf area index interactively based on phenology. The other soil and vegetation properties are based on the same datasets.
 
-### Coupling Metric
+### Coupling Metric.
 
 To quantify the strength and the sign of land–atmosphere coupling, first, the simulation output is daily averaged and, second, interpolated to a common 2${}^{\circ}$ grid. Using a larger box of, for instance, 5${}^{\circ}$ grid or 10${}^{\circ}$ grid, does not affect the main conclusion of the study. Lastly, we compute three Pearson correlation coefficients between: i) SMI and precipitation, ii) SMI, and evapotranspiration, and iii) evapotranspiration and precipitation. The analysis is restricted to the boreal summer season (June–July–August, JJA). For the soil moisture analysis, we use the SMI as this is the variable employed in the computation of evapotranspiration in JSBACH:
 
@@ -109,7 +109,7 @@ Given the 60-y time span of the coarse-resolution model, we compute the correlat
 
 As a further metric, we compute the correlation coefficient between SMI and subsequent precipitation. It is computed following Duerinck et al. ([43](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#r43)) by correlating daily mean SMI with precipitation averaged on subsequent days. We tested the sensitivity to the chosen averaging period by varying it between 1 and 120 d, see [*SI Appendix*, Fig. S4](https://www.pnas.org/doi/10.1073/pnas.2314265121#supplementary-materials).
 
-### FLUXNET2015
+### FLUXNET2015.
 
 We use the FLUXNET2015 dataset ([49](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#r49)) to evaluate the simulated coupling. Among 206 available sites, we select 102 sites which have measurements of daily soil moisture, precipitation, and latent heat flux, needed to compute correlation coefficients. Days when at least one of the variables exhibits a quality control flag with a value below 0.75 are filtered out, conservatively. Since soil moisture in the root zone is not available at all sites, we compute correlation coefficients using surface soil moisture in FLUXNET2015 and simulated soil moisture in the soil layer closest to the measurement depth at each site for the simulations. Which measurement depths or soil layer depths are used to compute the correlation coefficients at each site are listed in [*SI Appendix*, Table S1](https://www.pnas.org/doi/10.1073/pnas.2314265121#supplementary-materials).
 
@@ -129,11 +129,17 @@ J.L. and C.H. designed research; performed research; analyzed data; and wrote th
 
 The authors declare no competing interest.
 
-## Supplementary Materials
+## Supporting Information
 
 Appendix 01 (PDF)
 
-[Download, PDF (7.60 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2314265121/suppl_file/pnas.2314265121.sapp.pdf)
+[pnas.2314265121.sapp.pdf, PDF (7.60 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2314265121/suppl_file/pnas.2314265121.sapp.pdf)
+
+#### Notes
+
+1
+
+To whom correspondence may be addressed. Email: [junhong.lee@mpimet.mpg.de](mailto:junhong.lee@mpimet.mpg.de).
 
 ## References (53 total, showing 53)
 
@@ -237,8 +243,8 @@ Appendix 01 (PDF)
 
 50. P. A. Dirmeyer et al., Confronting weather and climate models with observational data from soil moisture networks over the United States. *J. Hydrometeorol.* **17**, 1049–1067 (2016). https://doi.org/10.1175/jhm-d-15-0196.1
 
-51. S. Lorenz et al., MPI-M ICON-ESM-LR model output prepared for CMIP6 CMIP 1pctCO2. Earth System Grid Federation (2021). https://www.wdc-climate.de/ui/cmip6?input=CMIP6.CMIP.MPI-M.ICON-ESM-LR.1pctCO2. Accessed 1 February 2022.
+51. S. Lorenz et al., MPI-M ICON-ESM-LR model output prepared for CMIP6 CMIP 1pctCO2. Earth System Grid Federation (2021). [https://www.wdc-climate.de/ui/cmip6?input=CMIP6.CMIP.MPI-M.ICON-ESM-LR.1pctCO2](https://www.wdc-climate.de/ui/cmip6?input=CMIP6.CMIP.MPI-M.ICON-ESM-LR.1pctCO2). Accessed 1 February 2022.
 
-52. C. H. Reick et al. JSBACH3—The land component of the MPI earth system model: Documentation of version 3.2. *Berichte zur Erdsystemforschung* **240**, https://doi.org/10.17617/2.3279802 (2021).
+52. C. H. Reick et al. JSBACH3—The land component of the MPI earth system model: Documentation of version 3.2. *Berichte zur Erdsystemforschung* **240**, [https://doi.org/10.17617/2.3279802](https://doi.org/10.17617/2.3279802) (2021).
 
-53. J. Lee, C. Hohenegger, The key analysis codes for land-atmosphere coupling in global storm-resolving simulation. GitHub. https://github.com/junhonglee89/PNAS\_land-atm\_coupling\_in\_global\_SRM. Deposited 31 July 2023.
+53. J. Lee, C. Hohenegger, The key analysis codes for land-atmosphere coupling in global storm-resolving simulation. GitHub. [https://github.com/junhonglee89/PNAS\_land-atm\_coupling\_in\_global\_SRM](https://github.com/junhonglee89/PNAS_land-atm_coupling_in_global_SRM). Deposited 31 July 2023.

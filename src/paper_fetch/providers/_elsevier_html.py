@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from copy import deepcopy
 from dataclasses import asdict
+from itertools import pairwise
 from typing import Any
 from urllib.parse import urldefrag, urljoin, urlsplit
 
@@ -14,12 +15,12 @@ from ..elsevier_identifiers import extract_elsevier_pii_from_url
 from ..extraction.html._metadata import parse_html_metadata
 from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.parsing import choose_parser
-from ..extraction.html.semantics import collect_html_section_hints
 from ..extraction.html.signals import HtmlExtractionFailure
-from ..extraction.html.tables import render_table_inline_text
 from ..formula.validation import capture_formula_diagnostics, formula_document
 from ..markdown.images import render_markdown_image
-from ..models import SemanticLosses
+from ..models import Section, SemanticLosses
+from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+from ..models.render import render_section
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import raise_for_paywall
 from ..quality.html_availability import (
@@ -34,8 +35,12 @@ from ._elsevier_xml_rules import (
 )
 from ._html_references import _reference_doi, _reference_year
 from ._html_section_markdown import (
+    mark_source_selectors,
     render_clean_text_from_html,
     render_container_markdown,
+    render_source_sections,
+    render_source_table_cell,
+    source_selector,
 )
 from ._reference_doi import reference_doi
 from .browser_workflow.mathjax import prepare_browser_page as prepare_browser_page
@@ -43,8 +48,15 @@ from .browser_workflow.mathjax import restore_runtime_mathml
 
 BODY_SELECTOR = "#body"
 SUPPLEMENT_SELECTOR = ".Appendices .e-component, .appendices .e-component, .e-component, .supplementary-material, #supplementary-material"
-CONTENT_SELECTOR = "#abstracts, .abstracts, .Highlights, .highlights, .Keywords, .keywords-section, #body, .Tail, .tail, #references"
-NOISE_SELECTOR = "nav, aside, .RecommendedArticles, .recommended-articles, .related-content, .reading-assistant, .ReaderAssistant, .PdfEmbed, .u-screen-reader-only, .sr-only, button, style, noscript"
+REFERENCE_ITEMS = (
+    "#references .references > li, .References .bib-reference, "
+    ".references .bib-reference, #bibliography .bib-reference"
+)
+NOISE_SELECTOR = (
+    "nav, .RecommendedArticles, .recommended-articles, .related-content, "
+    ".reading-assistant, .ReaderAssistant, .PdfEmbed, .issue-navigation, "
+    ".body-area > aside, article > aside, style, noscript"
+)
 
 
 def main_document_matches(
@@ -151,33 +163,31 @@ def _top_nodes(root, selector):
 def prepare_source_images(container, source_url):
     for figure in container.select("figure, .figure"):
         preferred = None
-        for link in figure.select("a[href]"):
+        for link in figure.select("a.download-link[href]"):
             label = normalize_text(link.get_text(" ", strip=True)).lower()
             if (
                 "high-res" in label
                 or "high resolution" in label
-                or "high-res" in str(link.get("class", []))
+                or "high-res" in link.get("class", [])
             ):
                 preferred = urljoin(source_url, str(link["href"]))
                 break
-        for image in figure.select("img"):
+        images = [
+            img
+            for img in figure.select("img")
+            if img.find_parent("figcaption") is None
+            and img.find_parent(class_="captions") is None
+        ]
+        for image in images:
             value = image.get("data-src") or image.get("src")
-            if preferred or value:
-                image["src"] = preferred or urljoin(source_url, str(value))
-                if preferred:
-                    image["data-full-size-src"] = preferred
+            full_size = preferred if len(images) == 1 else None
+            if full_size or value:
+                image["src"] = full_size or urljoin(source_url, str(value))
+                if full_size:
+                    image["data-full-size-src"] = full_size
 
 
 def _prepare_dom(soup, source_url, losses=None):
-    body = soup.select_one(BODY_SELECTOR)
-    front_nodes = {id(node) for node in body.find_all_previous()} if body else set()
-    for node in list(soup.select(".author-highlights, .Highlights, .highlights")):
-        if (
-            node.parent is not None
-            and id(node) in front_nodes
-            and node.select_one(BODY_SELECTOR) is None
-        ):
-            node.decompose()
     for heading in soup.select("h1, h2, h3, h4, h5, h6"):
         label = heading.select_one(":scope > .label, :scope > .section-label")
         if label is None:
@@ -204,11 +214,22 @@ def _prepare_dom(soup, source_url, losses=None):
         }:
             script.decompose()
     prepare_source_images(soup, source_url)
-    for node in list(soup.select("figure .download-link, .figure .download-link")):
+    for node in list(soup.select("figure a.download-link, .figure a.download-link")):
+        item = node.find_parent("li")
         node.decompose()
+        if (
+            item
+            and not item.get_text(strip=True)
+            and not item.select_one("img, math, table")
+        ):
+            item.decompose()
     for node in list(soup.select(NOISE_SELECTOR)):
         node.decompose()
-    for node in list(soup.select("td .screen-reader-only, th .screen-reader-only")):
+    for node in list(
+        soup.select(
+            "td .screen-reader-only, th .screen-reader-only, button .sr-only, button .u-screen-reader-only"
+        )
+    ):
         node.decompose()
     for node in list(soup.select(".MathJax_Preview")):
         node.decompose()
@@ -273,21 +294,6 @@ def _prepare_dom(soup, source_url, losses=None):
             if target.get("id"):
                 replacement.insert(0, anchor_markup(target["id"]))
         node.replace_with(replacement)
-
-
-def _render_table_cell(node):
-    clone = deepcopy(node)
-    literals: dict[str, str] = {}
-    for raw in clone.select("[data-paper-fetch-markdown]"):
-        token = f"ELSEVIERTABLELITERAL{len(literals)}TOKEN"
-        while token in clone.get_text():
-            token += "X"
-        literals[token] = raw.get_text("\n\n", strip=False)
-        raw.replace_with(token)
-    text = render_table_inline_text(clone)
-    for token, value in literals.items():
-        text = text.replace(token, value)
-    return text
 
 
 def _raw_node(soup, markdown, *, inline=False):
@@ -355,58 +361,85 @@ def _prepare_navigation(container, soup, refs):
 
 def _prepare_figures(container, soup):
     for figure in _top_nodes(container, "figure, .figure"):
-        lines: list[str] = []
         anchors = []
-        for node in figure.select("[data-paper-fetch-markdown]"):
-            value = node.get_text("", strip=False)
-            if value.startswith('<a id="elsevier-'):
-                anchors.append(value)
-        for image in figure.select("img[src]"):
+        for marker in figure.select("[data-paper-fetch-markdown]"):
+            if re.fullmatch(r'<a id="elsevier-[^"<>]+"></a>', marker.get_text()):
+                anchors.append(marker.extract())
+        caption = figure.select_one("figcaption, .captions")
+        images = [
+            img
+            for img in figure.select("img[src]")
+            if img.find_parent("figcaption") is None
+            and img.find_parent(class_="captions") is None
+        ]
+        # ScienceDirect's anonymous image placeholder repeats the image alt as
+        # the complete caption. A real caption remains independent.
+        anonymous_caption = (
+            len(images) == 1
+            and images[0].get("alt") == "Unlabelled Image"
+            and caption
+            and caption.get_text(strip=True) == "Unlabelled Image"
+            and not caption.select_one("a, img, math")
+        )
+        caption_label = figure.select_one(
+            "figcaption .label, .captions .label, figcaption .captions strong, figcaption b"
+        )
+        for image in images:
             alt = str(image.get("alt") or "Figure")
-            if alt == "Unlabelled Image":
-                alt = "Figure"
-            caption_label = figure.select_one(
-                "figcaption .label, .captions .label, figcaption .captions strong, figcaption b"
-            )
             if caption_label:
                 alt = caption_label.get_text(" ", strip=True)
+            elif alt == "Unlabelled Image":
+                alt = "Figure"
             elif re.fullmatch(
                 r"(?:fig(?:ure)?|f)\d+[A-Za-z]?", str(figure.get("id") or ""), re.I
             ):
                 alt = re.sub(
                     r"^(?:fig(?:ure)?|f)", "Figure ", str(figure["id"]), flags=re.I
                 )
-            lines.extend([render_markdown_image("figure", alt, str(image["src"])), ""])
-        caption = figure.select_one("figcaption, .captions")
-        if caption is not None:
-            caption = deepcopy(caption)
-            for node in caption.select("[data-paper-fetch-markdown]"):
-                if node.get_text().startswith('<a id="elsevier-'):
-                    node.decompose()
-            # Source block boundaries matter for caption attribution (Fuente).
-            for node in caption.find_all(["div", "p"]):
-                node.name = "p"
-            if caption.get_text(" ", strip=True) != "Unlabelled Image":
-                render_container_markdown(
-                    caption,
-                    lines,
-                    level=3,
-                    render_table_cell=_render_table_cell,
-                )
-        if lines:
-            image_lines = 2 * len(figure.select("img[src]"))
-            if len(lines) > image_lines:
-                lines[image_lines] = "".join(anchors) + lines[image_lines]
-            elif anchors:
-                lines = ["".join(anchors), "", *lines]
-            figure.replace_with(_raw_node(soup, "\n".join(lines)))
-    for link in container.select(".e-component a[href]"):
-        # Keep the attachment's source type/size and actual URL once.
-        label = normalize_text(link.get_text(" ", strip=True))
-        label = re.sub(r"^(?:Download\s*)+", "", label, flags=re.I)
-        label = re.sub(r"^(?:\s*:?\s*Download\b\s*)+", "", label, flags=re.I).lstrip(
-            ": "
+            image.replace_with(
+                _raw_node(soup, render_markdown_image("figure", alt, str(image["src"])))
+            )
+        if anonymous_caption:
+            caption.decompose()
+            caption = None
+        for part in figure.select("figcaption, .captions"):
+            part.name = "div"
+            for paragraph in part.select(".u-margin-s-bottom"):
+                if not paragraph.find(["p", "div", "table", "figure"]):
+                    paragraph.name = "p"
+        figure.name = "div"
+        figure["data-paper-fetch-nonprose"] = "1"
+        lines: list[str] = []
+        render_container_markdown(
+            figure,
+            lines,
+            level=3,
+            retained=True,
+            render_table_cell=render_source_table_cell,
         )
+        if anchors:
+            marker = "".join(node.get_text() for node in anchors)
+            placement = next(
+                (
+                    i
+                    for i, line in enumerate(lines)
+                    if line.strip() and not line.startswith("![")
+                ),
+                0,
+            )
+            if lines:
+                separator = "\n\n" if lines[placement].startswith("![") else ""
+                lines[placement] = marker + separator + lines[placement]
+        figure.replace_with(_raw_node(soup, "\n".join(lines).strip()))
+    for link in container.select(
+        ".e-component a.download-link[href]:has(.download-link-title)"
+    ):
+        # Keep the attachment's source type/size and actual URL once.
+        label = normalize_text(
+            link.select_one(".download-link-title").get_text(" ", strip=True)
+        )
+        if link.has_attr("download") and link.find("svg"):
+            label = label.removeprefix("Download ")
         if label:
             link.clear()
             link.append(label)
@@ -425,7 +458,7 @@ def _article_notes(soup):
             continue
         content: list[str] = []
         render_container_markdown(
-            detail, content, level=3, render_table_cell=_render_table_cell
+            detail, content, level=3, render_table_cell=render_source_table_cell
         )
         text = "\n".join(content).strip()
         if text:
@@ -446,28 +479,48 @@ def _article_notes(soup):
 def _article_scope(soup):
     body = soup.select_one(BODY_SELECTOR)
     if body is None:
-        return soup
+        abstract = soup.select_one("#abstracts")
+        return (
+            (abstract.find_parent(class_="body-area") or abstract.parent)
+            if abstract
+            else soup
+        )
     return (
-        body.find_parent("article")
-        or body.find_parent(class_="body-area")
+        body.find_parent(class_="body-area")
+        or body.find_parent("article")
         or body.parent
     )
 
 
 def _content_nodes(soup):
+    body = soup.select_one(BODY_SELECTOR)
     scope = _article_scope(soup)
-    selected = list(scope.select(CONTENT_SELECTOR))
-    # Declarations may have no semantic class or id. Their relationship to the
-    # article body and their heading/paragraph structure identify them.
-    for node in scope.select("div, section"):
-        if node.select_one(BODY_SELECTOR) is not None:
+    # The body-area is the publisher's article column. Within it prose can
+    # be directly adjacent to #body, with or without a section heading.
+    candidates = scope.select(
+        "#abstracts, .abstracts, #body, .Tail, .tail, #references, #bibliography"
+    )
+    for sibling in body.parent.find_all(recursive=False) if body else ():
+        if sibling.name not in {
+            "section",
+            "div",
+            "p",
+            "ul",
+            "ol",
+            "blockquote",
+            "figure",
+            "table",
+        }:
             continue
-        if (
-            node.find(re.compile(r"^h[2-6]$"), recursive=False) is not None
-            and node.select_one("p, .para, div") is not None
-        ):
-            selected.append(node)
-    ids = {id(node) for node in selected}
+        if sibling.get("id") == "footnotes" or set(sibling.get("class", [])) & {
+            "author-group",
+            "keywords",
+            "Keywords",
+            "keywords-section",
+        }:
+            continue
+        candidates.append(sibling)
+    ids = {id(node) for node in candidates}
     return [
         node
         for node in scope.descendants
@@ -477,12 +530,53 @@ def _content_nodes(soup):
     ]
 
 
+def _reference_notes(container):
+    entries = _top_nodes(container, REFERENCE_ITEMS)
+    groups = set()
+    for region in container.select("#references, #bibliography"):
+        region["data-paper-fetch-section-kind"] = "back_matter"
+        for item in entries:
+            if any(parent is region for parent in item.parents):
+                # Only the bibliography label at the start of each enclosing
+                # citation group is supplied by the independent reference path.
+                for group in item.parents:
+                    if id(group) not in groups and (
+                        group is region
+                        or set(group.get("class", []))
+                        & {
+                            "bibliography",
+                            "bibliography-sec",
+                            "further-reading",
+                            "further-reading-sec",
+                        }
+                    ):
+                        groups.add(id(group))
+                        head = group.find(recursive=False)
+                        if head and head.name in {"h2", "h3", "h4", "h5", "h6"}:
+                            head.decompose()
+                    if group is region:
+                        break
+                item.decompose()
+        for listing in region.select("ol.references, ul.references"):
+            if not listing.get_text(strip=True):
+                listing.decompose()
+        for part in reversed(region.select("section, div")):
+            if not part.get_text(strip=True) and not part.select_one(
+                "figure, table, img, math"
+            ):
+                part.decompose()
+        if not region.get_text(strip=True) and not region.select_one(
+            "figure, table, img, math"
+        ):
+            region.decompose()
+
+
 def _references(soup):
     refs: list[dict[str, Any]] = []
     noise_ids = {id(node) for node in soup.select(NOISE_SELECTOR)}
     for node in _top_nodes(
         _article_scope(soup),
-        "#references .references > li, .References .bib-reference, .references .bib-reference, #bibliography .bib-reference",
+        REFERENCE_ITEMS,
     ):
         if any(id(parent) in noise_ids for parent in node.parents):
             continue
@@ -491,19 +585,36 @@ def _references(soup):
             normalize_text(label_node.get_text(" ", strip=True)) if label_node else None
         )
         clone = deepcopy(node)
-        for label_copy in clone.select(".label"):
+        for label_copy in clone.select(":scope > .label"):
             label_copy.decompose()
         doi = _reference_doi(node, include_text=False)
-        for noise in clone.select(".ReferenceLinks, a.link, .reference-link, svg"):
+        for noise in clone.select(
+            ".ReferenceLinks, [data-aa-region='reference-links'], svg.arrow-external-link"
+        ):
             noise.decompose()
+        for link in clone.select("a[href]"):
+            url = str(link["href"])
+            visible = normalize_text(link.get_text("", strip=False))
+            if "link" in link.get("class", []) and urlsplit(url).hostname in {
+                "scholar.google.com",
+                "www.scopus.com",
+            }:
+                link.decompose()
+            elif (
+                visible
+                and not url.startswith("#")
+                and visible != url
+                and urlsplit(url).hostname not in {"doi.org", "dx.doi.org"}
+            ):
+                link.replace_with(f"[{visible}]({url})")
         for block in clone.select("div, p, li"):
             block.insert_before(" ")
             block.insert_after(" ")
         raw = " ".join(clone.get_text("", strip=False).split())
         if raw:
-            title = clone.select_one(".title")
-            authors = clone.select_one(".authors")
-            host = clone.select_one(".host")
+            title = node.select_one(".title")
+            authors = node.select_one(".authors")
+            host = node.select_one(".host")
             host_text = host.get_text(" ", strip=True) if host else ""
             volume = re.search(
                 r",\s*(\d+)\s*(?:\([^()]*\)\s*)?\((?:18|19|20)\d{2}\)", host_text
@@ -574,7 +685,7 @@ def extract_markdown(html_text: str, source_url: str, *, metadata=None):
     )
     soup = BeautifulSoup(html_text, choose_parser())
     body = soup.select_one(BODY_SELECTOR)
-    if body is None:
+    if body is None and soup.select_one("#abstracts .abstract") is None:
         raise HtmlExtractionFailure(
             "article_container_not_found", "ScienceDirect #body was not present."
         )
@@ -589,25 +700,78 @@ def extract_markdown(html_text: str, source_url: str, *, metadata=None):
     losses = SemanticLosses()
     _prepare_dom(soup, source_url, losses)
     container = BeautifulSoup("<article></article>", choose_parser()).article
+    scope = _article_scope(soup)
+    for node in scope.select(".Appendices, .appendices"):
+        node["data-paper-fetch-section-kind"] = "back_matter"
+    for node in scope.select("[data-testid='data-availability']"):
+        node["data-paper-fetch-section-kind"] = "data_availability"
+    # In the captured body template, the research section group is followed
+    # by sibling declaration sections (COI, funding and acknowledgments).
+    for group in (
+        body.select(":scope > div:not([class]):has(> section)") if body else ()
+    ):
+        for declaration in group.find_next_siblings("section"):
+            heading = declaration.find(["h2", "h3"], recursive=False)
+            declaration["data-paper-fetch-section-kind"] = (
+                "data_availability"
+                if heading
+                and heading.get_text(strip=True).casefold() == "data availability"
+                else "back_matter"
+            )
+        siblings = group.find_all("section", recursive=False)
+        for item, credit in pairwise(siblings):
+            heading = item.find("h2", recursive=False)
+            credit_heading = credit.find("h2", recursive=False)
+            if (
+                heading
+                and heading.get_text(strip=True).casefold() == "code availability"
+                and credit_heading
+                and credit_heading.get_text(strip=True).casefold()
+                == "credit authorship contribution statement"
+            ):
+                item["data-paper-fetch-section-kind"] = "code_availability"
+    if body is not None:
+        for sibling in body.find_previous_siblings():
+            if set(sibling.get("class", [])) & {"Highlights", "highlights"}:
+                sibling["data-paper-fetch-section-kind"] = "front_matter"
+    for abstract in scope.select("#abstracts .abstract, .abstracts .abstract"):
+        if not abstract.get("lang"):
+            language_owner = abstract.find_parent(attrs={"lang": True})
+            if language_owner:
+                abstract["lang"] = language_owner["lang"]
+        abstract["data-paper-fetch-source"] = source_selector(abstract)
     for node in _content_nodes(soup):
+        node["data-paper-fetch-source"] = source_selector(node)
+        if node.get("id") != "body":
+            node["data-paper-fetch-nonprose"] = "1"
+        mark_source_selectors(node)
         container.append(deepcopy(node))
-    for node in _top_nodes(container, ".Keywords, .keywords-section, #references"):
+    _reference_notes(container)
+    for node in _top_nodes(container, ".Keywords, .keywords-section"):
         node.decompose()
     _prepare_navigation(container, soup, refs)
     _prepare_figures(container, soup)
     for heading in container.select("h1, h2, h3, h4, h5, h6"):
         if heading.name == "h1":
             heading.name = "h2"
-    abstract_nodes = [
-        node
-        for node in _top_nodes(container, ".abstract, .Abstracts")
-        if not set(node.get("class", [])) & {"graphical", "author-highlights"}
-    ]
-    abstract_sections: list[dict[str, Any]] = []
-    for node in abstract_nodes:
-        head = node.find(re.compile(r"^h[1-6]$"), recursive=False)
+    for node in _top_nodes(
+        container, "#abstracts .abstract, .abstracts .abstract, .Abstracts"
+    ):
+        if "author-highlights" in node.get("class", []):
+            node["data-paper-fetch-section-kind"] = "front_matter"
+            continue
         text_node = deepcopy(node)
-        outer_heading = text_node.find(re.compile(r"^h[1-6]$"), recursive=False)
+        heading_owner = text_node
+        children = text_node.find_all(recursive=False)
+        if len(children) == 1 and "abstract" in children[0].get("class", []):
+            heading_owner = children[0]
+        outer_heading = heading_owner.find(re.compile(r"^h[1-6]$"), recursive=False)
+        heading = (
+            normalize_text(outer_heading.get_text(" ", strip=True))
+            if outer_heading
+            else "Abstract"
+        )
+        level = int(outer_heading.name[1]) if outer_heading else 2
         if outer_heading is not None:
             outer_heading.decompose()
         abstract_lines: list[str] = []
@@ -616,81 +780,94 @@ def extract_markdown(html_text: str, source_url: str, *, metadata=None):
             abstract_lines,
             level=3,
             preserve_heading_levels=True,
-            render_table_cell=_render_table_cell,
+            retained=True,
+            render_table_cell=render_source_table_cell,
         )
         text = "\n".join(abstract_lines).strip()
-        language_node = (
-            node if node.get("lang") else node.find_parent(attrs={"lang": True})
-        )
-        if text:
-            abstract_sections.append(
-                {
-                    "heading": normalize_text(head.get_text(" ", strip=True))
-                    if head
-                    else "Abstract",
-                    "text": text,
-                    "language": language_node.get("lang") if language_node else None,
-                    "order": len(abstract_sections),
-                }
-            )
-        node.decompose()
-    lines: list[str] = []
-    render_container_markdown(
-        container,
-        lines,
-        level=2,
-        preserve_heading_levels=True,
-        render_table_cell=_render_table_cell,
+        if not text:
+            node.decompose()
+            continue
+        # Keep the abstract at its DOM position. Structured abstracts retain
+        # their own internal subheadings in a single, language-tagged block.
+        node.clear()
+        node["data-paper-fetch-section-kind"] = "abstract"
+        heading_node = Tag(name=f"h{level}")
+        heading_node["data-paper-fetch-source"] = source_selector(node)
+        heading_node.string = heading
+        node.append(heading_node)
+        block = Tag(name="div", attrs={"data-paper-fetch-markdown": "1"})
+        block.string = text
+        node.append(block)
+    evidence: list[Section] = []
+    sections = render_source_sections(
+        container, render_table_cell=render_source_table_cell, evidence=evidence
     )
     notes = _article_notes(soup)
     if notes:
-        lines.extend(["## Article notes", "", *notes])
-    body_markdown = (
-        (f"# {title}\n\n" if title else "") + "\n".join(lines).strip() + "\n"
-    )
-    if refs:
-        body_markdown += (
-            "\n## References\n\n" + "\n\n".join(ref["raw"] for ref in refs) + "\n"
+        sections.append(
+            Section(
+                "Article notes",
+                2,
+                "back_matter",
+                "\n".join(notes).strip(),
+                "#footnotes",
+            )
         )
-    abstract_markdown = "\n\n".join(
-        f"## {block['heading']}\n\n{block['text']}" for block in abstract_sections
-    )
+    abstract_sections = [
+        dict(asdict(s), order=i) for i, s in enumerate(sections) if s.kind == "abstract"
+    ]
+    body_sections = [s for s in sections if s.kind != "abstract"]
     title_prefix = f"# {title}\n\n" if title else ""
-    markdown = (
-        title_prefix
-        + (abstract_markdown + "\n\n" if abstract_markdown else "")
-        + body_markdown[len(title_prefix) :]
+    references_markdown = (
+        "\n## References\n\n" + "\n\n".join(ref["raw"] for ref in refs) + "\n"
+        if refs
+        else ""
     )
-    markdown = finalize_markdown(markdown)
-    body_markdown = finalize_markdown(body_markdown)
-    hints = collect_html_section_hints(container, title=title)
+
+    markdown = finalize_markdown(
+        title_prefix
+        + "\n\n".join(render_section(s) for s in sections)
+        + "\n"
+        + references_markdown
+    )
     diagnostics = HtmlQualityAssessor("elsevier").assess(
         markdown,
-        metadata,
+        {
+            **metadata,
+            **({"abstract": abstract_sections[0]["text"]} if abstract_sections else {}),
+        },
         html_text=html_text,
         structure_dom=BeautifulSoup(str(container), choose_parser()),
         title=title,
         final_url=source_url,
-        section_hints=hints,
+        confirmed_body_sections=evidence,
     )
-    if not diagnostics.accepted:
-        raise HtmlExtractionFailure(
-            diagnostics.reason, availability_failure_message(diagnostics)
-        )
     capture_formula_diagnostics(losses, count_fallbacks=True)
-    return markdown, {
+    extraction = {
         "title": title,
         "page_doi": normalize_doi(page_metadata.get("doi")),
         "extracted_authors": authors,
         "references": refs,
         "keywords": keywords,
         "abstract_sections": abstract_sections,
-        "body_markdown": body_markdown,
         "abstract_text": abstract_sections[0]["text"] if abstract_sections else None,
-        "section_hints": hints,
+        "body_sections": [asdict(section) for section in body_sections],
         "semantic_losses": asdict(losses),
         "availability_diagnostics": diagnostics.to_dict(),
     }
+    if not diagnostics.accepted:
+        failure = HtmlExtractionFailure(
+            diagnostics.reason, availability_failure_message(diagnostics)
+        )
+        if (
+            (abstract_sections or body_sections or refs)
+            and not diagnostics.hard_negative_signals
+            and not diagnostics.blocking_fallback_signals
+        ):
+            extraction["quality_flags"] = [QUALITY_FLAG_RETAINED_SOURCE_SECTIONS]
+            failure.partial_extraction = markdown, extraction
+        raise failure
+    return markdown, extraction
 
 
 def extract_assets(html_text, source_url, *, asset_profile):

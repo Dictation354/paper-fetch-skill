@@ -8,10 +8,14 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9915
+token_estimate: 9932
 ---
 
 # A merged continental planetary boundary layer height dataset based on high-resolution radiosonde measurements, ERA5 reanalysis, and GLDAS
+
+## Correspondence
+
+Jian Zhang (zhangjian@cug.edu.cn) and Fei Hu (hufei@mail.iap.ac.cn)
 
 ## Abstract
 

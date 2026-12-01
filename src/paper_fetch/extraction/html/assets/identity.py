@@ -41,22 +41,41 @@ def merge_extracted_and_downloaded_assets(
 
     merged: list[dict[str, Any]] = []
     by_identity: dict[str, dict[str, Any]] = {}
+    by_object: dict[tuple[str, str], dict[str, Any]] = {}
+    by_source: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for item in extracted_assets or ():
         asset = dict(item)
         merged.append(asset)
+        if anchor := asset.get("anchor_key"):
+            by_source.setdefault((asset.get("kind", ""), anchor), []).append(asset)
         identity = html_asset_identity_key(asset)
         if identity:
             by_identity[identity] = asset
+            if anchor := asset.get("anchor_key"):
+                by_object[(identity, anchor)] = asset
     for item in downloaded_assets or ():
         asset = dict(item)
         identity = html_asset_identity_key(asset)
         existing = by_identity.get(identity) if identity else None
+        if anchor := asset.get("anchor_key"):
+            matches = by_source.get((asset.get("kind", ""), anchor), [])
+            if len(matches) == 1:
+                # A fresh signed rendition can belong to the same source object.
+                existing = matches[0]
+            elif existing and existing.get("anchor_key"):
+                existing = by_object.get((identity, anchor))
         if existing is not None:
+            # The article still contains the original DOM link. The downloaded
+            # record supplies the acquisition URL and local path independently.
+            if existing.get("source_href"):
+                asset["source_href"] = existing["source_href"]
             existing.update(asset)
             continue
         merged.append(asset)
         if identity:
             by_identity[identity] = asset
+            if anchor := asset.get("anchor_key"):
+                by_object[(identity, anchor)] = asset
     return merged
 
 

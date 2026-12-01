@@ -97,7 +97,9 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         self.assertNotIn("Open in figure viewer", markdown)
         self.assertNotIn("PowerPoint", markdown)
 
-    def test_wiley_real_fixture_appends_abbreviations_after_body_content(self) -> None:
+    def test_wiley_real_fixture_preserves_abbreviations_before_numbered_sections(
+        self,
+    ) -> None:
         markdown, _ = self._extract_fixture_markdown(
             WILEY_ABBREV_FIXTURE,
             "https://onlinelibrary.wiley.com/doi/full/10.1111/cas.16395",
@@ -106,18 +108,18 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         )
 
         self.assertIn("## 1 INTRODUCTION", markdown)
-        self.assertIn("## Abbreviations", markdown)
-        self.assertIn("AI: artificial intelligence", markdown)
-        self.assertIn("LLM: large language model", markdown)
+        self.assertIn("### Abbreviations", markdown)
+        self.assertRegex(markdown, r"\| AI\s+\| artificial intelligence\s+\|")
+        self.assertRegex(markdown, r"\| LLM\s+\| large language model\s+\|")
         self.assertIn(
             "**Table 1.** AI-SaMD approved as a medical device in the field of oncology in Japan (as of May 2024).",
             markdown,
         )
-        self.assertGreater(
-            markdown.index("## Abbreviations"), markdown.index("## 1 INTRODUCTION")
+        self.assertLess(
+            markdown.index("### Abbreviations"), markdown.index("## 1 INTRODUCTION")
         )
-        self.assertGreater(
-            markdown.index("## Abbreviations"), markdown.index("**Table 1.**")
+        self.assertLess(
+            markdown.index("### Abbreviations"), markdown.index("**Table 1.**")
         )
 
     def test_wiley_real_fixture_keeps_methods_subcontent_in_body(self) -> None:
@@ -157,7 +159,7 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         self.assertLess(markdown.index("## Abstract"), markdown.index("## Main Text"))
         self.assertLess(markdown.index("## Main Text"), markdown.index("## Methods"))
 
-    def test_pnas_real_fixture_preserves_figures_equations_and_heading_trimming(
+    def test_pnas_real_fixture_preserves_figures_equations_and_heading_punctuation(
         self,
     ) -> None:
         markdown, _ = self._extract_fixture_markdown(
@@ -167,11 +169,18 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
             "10.1073/pnas.2406303121",
         )
 
-        self.assertIn("### Data", markdown)
-        self.assertNotIn("### Data.", markdown)
-        self.assertNotIn(
-            "### The Relationship between Total and Infectious Virus.", markdown
-        )
+        from bs4 import BeautifulSoup
+
+        source = BeautifulSoup(PNAS_FULL_FIXTURE.read_bytes(), "lxml")
+        headings = [
+            h.get_text(" ", strip=True) for h in source.select("#bodymatter h3")
+        ]
+        for heading in [
+            "Data.",
+            "The Relationship between Total and Infectious Virus.",
+        ]:
+            self.assertIn(heading, headings)
+            self.assertIn(f"### {heading}\n", markdown)
         self.assertIn("**Equation 1.**", markdown)
         self.assertIn("**Equation 2.**", markdown)
         self.assertIn("$$", markdown)

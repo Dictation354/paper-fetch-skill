@@ -21,6 +21,7 @@ from ..models import AssetProfile
 from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
+from ._ieee_asset_memo import ieee_asset_key
 from ._ieee_metadata import IeeeLandingAttempt, _landing_metadata_has_multimedia_scope
 from ._ieee_url import IEEE_BASE_URL, IEEE_MULTIMEDIA_URL_TEMPLATE
 from .browser_runtime.types import BrowserRuntimeConfig
@@ -498,16 +499,14 @@ def download_ieee_assets_with_browser(
                 assets=discovered_assets,
             )
             existing_keys = {
-                supplementary._supplementary_asset_key(existing)
-                for existing in supplementary_assets
+                ieee_asset_key(existing) for existing in supplementary_assets
             }
             supplementary_assets = [
                 *supplementary_assets,
                 *[
                     asset
                     for asset in discovered_assets
-                    if supplementary._supplementary_asset_key(asset)
-                    not in existing_keys
+                    if ieee_asset_key(asset) not in existing_keys
                 ],
             ]
 

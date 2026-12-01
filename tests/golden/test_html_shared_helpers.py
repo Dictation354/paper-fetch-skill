@@ -175,7 +175,13 @@ class SharedHtmlHelperTests(unittest.TestCase):
             asset for asset in assets if asset["kind"] == "supplementary"
         ]
 
-        self.assertIn("#supplementary-materials", body_html)
+        source = BeautifulSoup(html_text, "lxml")
+        self.assertIsNotNone(
+            source.select_one(
+                'nav#article_sections_menu a[href="#supplementary-materials"]'
+            )
+        )
+        self.assertNotIn("#supplementary-materials", body_html)
         self.assertNotIn("#supplementary-materials", supplementary_html)
         self.assertIn("pnas.2509692123.sapp.pdf", supplementary_html)
         self.assertEqual(

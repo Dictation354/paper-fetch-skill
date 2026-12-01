@@ -11,14 +11,20 @@ from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html.assets import extract_scoped_html_assets
 from ..extraction.html.parsing import choose_parser
-from ..extraction.html.provider_rules import IEEE_EXTRACTION_CLEANUP_SELECTORS
-from ..extraction.html.renderer import clean_rendered_markdown
-from ..extraction.html.semantics import collect_html_section_hints
 from ..extraction.markdown_render.formulas import render_inline_latex_markdown
+from ..markdown.citations import normalize_inline_citation_markdown
+from ..markdown.images import render_markdown_image
+from ..models import Section
+from ..models.markdown import normalize_markdown_text
 from ..reason_codes import NO_RESULT
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
-from ._html_section_markdown import render_container_markdown
+from ._html_section_markdown import (
+    mark_source_selectors,
+    render_source_sections,
+    source_section_payload,
+    source_selector,
+)
 from ._ieee_asset_identity import (
     IEEE_ASSET_RETRY_POLICY as IEEE_ASSET_RETRY_POLICY,
 )
@@ -32,12 +38,12 @@ from ._ieee_asset_identity import (
 from ._ieee_asset_identity import (
     reconcile_ieee_downloaded_assets as reconcile_ieee_downloaded_assets,
 )
-from ._ieee_block_page import _looks_like_ieee_block_page
+from ._ieee_block_page import _looks_like_ieee_block_page, isolate_ieee_access_text
+from ._ieee_metadata import IeeeLandingAttempt
 from ._ieee_supplementary import (
+    IEEE_SUPPLEMENTARY_SCOPE,
     _extract_ieee_supplementary_assets,
-    _ieee_support_icon_text,
     _ieee_tag_has_ignored_asset_url,
-    _small_html_dimension,
 )
 from ._ieee_url import (
     IEEE_MEDIASTORE_PATH_PREFIX,
@@ -45,21 +51,61 @@ from ._ieee_url import (
     _ieee_asset_url_path,
     _is_ignored_ieee_asset_url,
 )
+from ._payloads import build_provider_payload
 from .base import ProviderFailure
 
 IEEE_SECTION_MARKER_PATTERN = re.compile(
-    r"^SECTION\s+(?:[A-Z]+|\d+)\s*[.:]?$", flags=re.IGNORECASE
+    r"^SECTION\s+([A-Z]+|\d+|Algorithm\s+\d+)([.:]?)$", flags=re.IGNORECASE
 )
 
 
 @dataclass(frozen=True)
 class IeeeHtmlExtraction:
     html_text: str
+    access_html: str
     markdown_text: str
     section_hints: list[dict[str, Any]]
     abstract_sections: list[dict[str, Any]]
     extracted_assets: list[dict[str, Any]]
     marker_counts: dict[str, int]
+    body_sections: list[Section]
+    body_evidence: list[Section]
+
+
+def retain_ieee_partial_html(
+    extraction: IeeeHtmlExtraction,
+    attempt: IeeeLandingAttempt,
+    source_url: str,
+    route_name: str,
+    diagnostics: Mapping[str, Any],
+) -> None:
+    if diagnostics.get("reason") not in {
+        "abstract_only",
+        "insufficient_body",
+    } or diagnostics.get("blocking_fallback_signals"):
+        return
+    attempt.partial_html.append(
+        build_provider_payload(
+            provider="ieee",
+            route_kind="abstract_only",
+            route_name=route_name,
+            source_url=source_url,
+            content_type="text/html",
+            body=extraction.html_text.encode(),
+            markdown_text=extraction.markdown_text,
+            body_sections=extraction.body_sections,
+            merged_metadata=attempt.merged_metadata,
+            extracted_assets=extraction.extracted_assets,
+            diagnostics={
+                "availability_diagnostics": dict(diagnostics),
+                "extraction": {
+                    "abstract_sections": extraction.abstract_sections,
+                    "section_hints": extraction.section_hints,
+                },
+            },
+            reason="Retained source sections after insufficient IEEE main text.",
+        )
+    )
 
 
 def _find_ieee_article(html_text: str) -> Tag | None:
@@ -77,47 +123,42 @@ def _clean_ieee_article(article: Tag) -> None:
             paragraph.unwrap()
     for code in article.find_all("monospace"):
         code.name = "code"
-    for selector in IEEE_EXTRACTION_CLEANUP_SELECTORS:
-        try:
-            for node in list(article.select(selector)):
-                if isinstance(node, Tag):
-                    if (
-                        "href^='javascript:'" in selector
-                        and node.name == "a"
-                        and _is_ieee_bibliography_anchor(node)
-                    ):
-                        continue
-                    node.decompose()
-        except Exception:
-            continue
-    for node in list(article.find_all(True)):
-        if isinstance(node, Tag) and _ieee_tag_has_ignored_asset_url(node):
-            node.decompose()
-    for node in list(article.find_all(True)):
-        if not isinstance(node, Tag):
-            continue
-        text = normalize_text(node.get_text(" ", strip=True))
-        classes = {
-            normalize_text(str(item)).lower() for item in (node.get("class") or [])
-        }
-        if "kicker" in classes and IEEE_SECTION_MARKER_PATTERN.fullmatch(text):
-            node.decompose()
-            continue
-        if "kicker" in classes and re.fullmatch(
-            r"SECTION\s+Algorithm\s+\d+", text, re.I
-        ):
-            node.string = re.sub(r"^SECTION\s+", "", text, flags=re.I)
-        if (
-            node.name in {"span", "div"}
-            and IEEE_SECTION_MARKER_PATTERN.fullmatch(text)
-            and not node.find(True)
-        ):
-            node.decompose()
+    for node in article.select(
+        "accesstype, .document-actions, .article-toolbar, "
+        ".figure-full > .img-wrap > .zoom-container > button, "
+        ".figure-full > p.links > button.all[ref-type=fig-link], "
+        "disp-formula > .formula > .link"
+    ):
+        node.decompose()
+    for node in article.select("img, a[href]"):
+        if _ieee_tag_has_ignored_asset_url(node):
+            if node.name == "a":
+                node.unwrap()
+            else:
+                node.decompose()
+    for marker in article.select(".header.article-hdr > .kicker, .section > .kicker"):
+        heading = marker.find_next_sibling()
+        number = IEEE_SECTION_MARKER_PATTERN.fullmatch(marker.get_text(" ", strip=True))
+        if number and heading and heading.name in {"h2", "h3", "h4"}:
+            heading.insert(
+                0,
+                number[1]
+                + (number[2] or ("." if not number[1].startswith("Algorithm") else ""))
+                + " ",
+            )
+            marker.decompose()
     for anchor in list(article.find_all("a")):
         if not isinstance(anchor, Tag):
             continue
         href = normalize_text(str(anchor.get("href") or ""))
         if href.lower().startswith("javascript:"):
+            if (
+                anchor.has_attr("data-docid")
+                and anchor.get_text(" ", strip=True).casefold() == "show all"
+                and not _is_ieee_bibliography_anchor(anchor)
+            ):
+                anchor.decompose()
+                continue
             anchor.attrs.pop("href", None)
             if _is_ieee_bibliography_anchor(anchor):
                 continue
@@ -146,43 +187,42 @@ def _annotate_ieee_inline_media_blocks(article: Tag, source_url: str) -> None:
         if not isinstance(block, Tag):
             continue
         asset = _ieee_asset_from_figure_full_block(block, source_url)
+        block["data-paper-fetch-nonprose"] = "1"
+        for caption in block.select(":scope > .figcaption"):
+            _mark_ieee_caption_tex(caption)
+            label = caption.select_one(":scope > .title")
+            if label:
+                title = label.get_text(" ", strip=True)
+                figure_number = re.fullmatch(
+                    r"(?:Fig\.|Figure)\s*(\d+[a-z]?)\.?", title, re.I
+                )
+                if figure_number:
+                    label.string = f"Figure {figure_number[1]}."
+                label.name = "strong"
+                label.insert_after(" ")
+            # Keep the source order and paragraph breaks within JATS fig captions.
+            for fig in caption.find_all("fig", recursive=False):
+                first = fig.find("p", recursive=False)
+                if first is not None and first is fig.find(True):
+                    first.unwrap()
+                fig.unwrap()
         if asset is None:
             continue
-        block["data-paper-fetch-object-kind"] = asset.get("kind") or "figure"
-        # Xplore uses div.figcaption (with a nested JATS fig), while the
-        # shared figure renderer consumes semantic HTML figcaption nodes.
-        # Normalize this provider DOM before removing the preview image.
-        for caption in block.select("div.figcaption"):
-            _mark_ieee_caption_tex(caption)
-            caption.name = "figcaption"
-            if asset.get("kind") == "table" or str(asset.get("heading", "")).startswith(
-                "Listing"
-            ):
-                title = caption.select_one(".title")
-                if title is not None:
-                    # The renderer uses this node as the label. Keep its
-                    # caption body separate so the same source label appears once.
-                    block.insert(0, title.extract())
-                    title["class"] = [*title.get("class", []), "fig-label"]
-        inline_url = normalize_text(
-            str(
-                asset.get("url")
-                or asset.get("full_size_url")
-                or asset.get("preview_url")
-                or ""
+        for preview in block.select(
+            ".img-wrap > a > img, :scope > a > img, :scope > img"
+        ):
+            anchor = preview.parent if preview.parent.name == "a" else None
+            href = anchor.get("href") if anchor else None
+            url = _absolute_ieee_asset_url(
+                str(href or preview.get("src") or ""), source_url
             )
-        )
-        if inline_url:
-            block["data-paper-fetch-inline-src"] = inline_url
-            block["data-paper-fetch-inline-alt"] = normalize_text(
-                str(asset.get("heading") or asset.get("caption") or "Figure")
+            replacement = Tag(name="div", attrs={"data-paper-fetch-markdown": "1"})
+            replacement.string = render_markdown_image(
+                asset["kind"], asset["heading"], url
             )
-            # The block-level annotation is the canonical inline media node.
-            # Removing nested preview images prevents large+preview duplicates
-            # while retaining captions and links for extraction.
-            for preview in list(block.find_all("img")):
-                if isinstance(preview, Tag):
-                    preview.decompose()
+            preview.replace_with(replacement)
+            if anchor is not None:
+                anchor.unwrap()
 
 
 def _mark_ieee_caption_tex(caption: Tag) -> None:
@@ -257,10 +297,10 @@ def _dedupe_ieee_urls(urls: list[str]) -> list[str]:
 
 
 def _ieee_media_urls_from_attrs(
-    node: Tag, source_url: str, *, tag_name: str, attr_name: str
+    node: Tag, source_url: str, *, selector: str, attr_name: str
 ) -> list[str]:
     urls: list[str] = []
-    for tag in node.find_all(tag_name):
+    for tag in node.select(selector):
         if not isinstance(tag, Tag):
             continue
         absolute_url = _absolute_ieee_asset_url(
@@ -295,10 +335,16 @@ def _ieee_asset_from_figure_full_block(
     }
     kind = "table" if "table" in class_names else "figure"
     href_urls = _ieee_media_urls_from_attrs(
-        block, source_url, tag_name="a", attr_name="href"
+        block,
+        source_url,
+        selector=":scope > .img-wrap > a, :scope > a",
+        attr_name="href",
     )
     image_urls = _ieee_media_urls_from_attrs(
-        block, source_url, tag_name="img", attr_name="src"
+        block,
+        source_url,
+        selector=":scope > .img-wrap img, :scope > a > img, :scope > img",
+        attr_name="src",
     )
     full_size_url = _preferred_ieee_url(
         href_urls, prefer_large=True
@@ -319,12 +365,14 @@ def _ieee_asset_from_figure_full_block(
     caption = caption or title or alt_text
     asset = {
         "kind": kind,
+        "anchor_key": source_selector(block),
         "heading": title
-        or caption[:80]
+        or caption
         or alt_text
         or ("Table" if kind == "table" else "Figure"),
         "caption": caption,
         "url": url,
+        "source_url": url,
         "section": "body",
         "render_state": "inline",
     }
@@ -349,22 +397,6 @@ def _extract_ieee_body_media_assets(
 
 
 def _ieee_asset_has_ignored_url(asset: Mapping[str, Any]) -> bool:
-    semantic_text = " ".join(
-        normalize_text(str(asset.get(field) or ""))
-        for field in (
-            "heading",
-            "caption",
-            "alt",
-            "title",
-            "aria_label",
-            "filename_hint",
-        )
-    )
-    if _ieee_support_icon_text(semantic_text) and (
-        _small_html_dimension(asset.get("width"))
-        or _small_html_dimension(asset.get("height"))
-    ):
-        return True
     for field in (
         "url",
         "full_size_url",
@@ -426,60 +458,92 @@ def _extract_ieee_html(
     from ..extraction.html.object_links import prepare_retained_object_links
 
     prepare_retained_object_links(article, source_url)
-    asset_html = str(article)
+    mark_source_selectors(article)
+    for obj in article.select("div.figure.figure-full"):
+        obj["data-paper-fetch-source"] = source_selector(obj)
+    for region in article.select("div.section, div.section_2"):
+        region["data-paper-fetch-source"] = source_selector(region)
+        region.name = "section"
+    for heading in article.select("h2 > .header.article-hdr > h2"):
+        # Some appendix titles use an empty outer h2 around the actual header.
+        heading.parent.parent.unwrap()
+    for heading in article.select(
+        ".section_2 > .header.article-hdr > h2, .algorithm > .header.article-hdr > h2"
+    ):
+        heading.name = "h3"
+    # TBME has a terminal acknowledgement paragraph after the numbered sections.
+    for heading in article.select(":scope > section + h3"):
+        paragraph = heading.find_next_sibling()
+        if (
+            paragraph is not None
+            and paragraph.name == "p"
+            and paragraph.find_next_sibling() is None
+            and heading.get_text(" ", strip=True).casefold()
+            in {"acknowledgment", "acknowledgments"}
+        ):
+            wrapper = Tag(
+                name="section",
+                attrs={
+                    "data-paper-fetch-section-kind": "back_matter",
+                    "data-paper-fetch-source": source_selector(heading),
+                },
+            )
+            heading.wrap(wrapper)
+            wrapper.append(paragraph.extract())
+    for region in article.select("section[id]"):
+        if re.fullmatch(r"app\d+[a-z]?", str(region["id"]), re.I):
+            region["data-paper-fetch-section-kind"] = "back_matter"
+    for kind, selector in (
+        ("abstract", "section.abstract, #abstract, [role=doc-abstract]"),
+        ("supplementary", IEEE_SUPPLEMENTARY_SCOPE),
+        ("data_availability", "#data-availability, .data-availability"),
+        ("code_availability", "#code-availability, .code-availability"),
+    ):
+        for region in article.select(selector):
+            region["data-paper-fetch-section-kind"] = kind
     _clean_ieee_article(article)
-    for statement in article.select("h4.statement"):
-        statement["data-paper-fetch-heading-level"] = "4"
+    asset_html = str(article)
     _annotate_ieee_inline_media_blocks(article, source_url)
+    for figure in article.select("figure"):
+        # The semantic HTML variant may carry a caption without a media link.
+        # Its descendants remain in the surrounding section, outside main-text evidence.
+        figure["data-paper-fetch-section-kind"] = ""
+        figure["data-paper-fetch-nonprose"] = "1"
     marker_counts = _ieee_marker_counts(article)
-    article_text = normalize_text(article.get_text(" ", strip=True))
-    if not article_text and not any(marker_counts.values()):
+    body_evidence: list[Section] = []
+    sections = render_source_sections(
+        article, source_url=source_url, evidence=body_evidence
+    )
+    if not sections:
         raise ProviderFailure(
             NO_RESULT, "IEEE dynamic HTML endpoint returned an empty #article shell."
         )
-    if marker_counts["paragraphs"] <= 0 and marker_counts["sections"] <= 0:
-        raise ProviderFailure(
-            NO_RESULT,
-            "IEEE dynamic HTML endpoint did not include article body sections or paragraphs.",
+    for section in sections:
+        section.heading = normalize_inline_citation_markdown(section.heading)
+        section.text = normalize_markdown_text(
+            normalize_inline_citation_markdown(section.text)
         )
-
-    section_hints = collect_html_section_hints(
-        article, title=str(metadata.get("title") or "") or None
-    )
-    lines: list[str] = []
-    render_container_markdown(article, lines, level=2)
-    # Numbered Xplore figure captions can describe login forms in the research
-    # itself. Keep these source-owned captions out of short access-UI cleanup.
-    captions: dict[str, str] = {}
-    for index, line in enumerate(lines):
-        if re.match(r"^\*\*Figure \d+\.\*\*", line):
-            marker = f"PAPERFETCHIEEEFIGURECAPTION{len(captions)}END"
-            captions[marker] = line
-            lines[index] = marker
-    markdown_text = clean_rendered_markdown("\n".join(lines), noise_profile="ieee")
-    for marker, caption in captions.items():
-        markdown_text = markdown_text.replace(marker, caption)
-    if not normalize_text(markdown_text):
-        raise ProviderFailure(
-            NO_RESULT, "IEEE dynamic HTML endpoint did not produce usable Markdown."
-        )
+    body_sections = [s for s in sections if s.kind != "abstract"]
+    markdown_text, payload = source_section_payload(sections, title=None)
     cleaned_html = str(article)
     extracted_assets = extract_scoped_html_assets(
         cleaned_html, source_url, asset_profile="body"
     )
-    extracted_assets.extend(
-        _extract_ieee_supplementary_assets(cleaned_html, source_url)
-    )
+    extracted_assets.extend(_extract_ieee_supplementary_assets(asset_html, source_url))
     extracted_assets = _normalize_ieee_html_assets(
         [dict(item) for item in extracted_assets],
         _extract_ieee_body_media_assets(asset_html, source_url),
         source_url,
     )
+    isolate_ieee_access_text(article)
     return IeeeHtmlExtraction(
         html_text=cleaned_html,
+        access_html=str(article),
         markdown_text=markdown_text,
-        section_hints=list(section_hints),
-        abstract_sections=[],
+        section_hints=payload["section_hints"],
+        abstract_sections=payload["abstract_sections"],
+        body_sections=body_sections,
+        body_evidence=body_evidence,
         extracted_assets=[dict(item) for item in extracted_assets],
         marker_counts=marker_counts,
     )

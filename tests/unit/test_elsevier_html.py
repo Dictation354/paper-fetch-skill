@@ -204,10 +204,14 @@ def test_heading_labels_and_front_highlights_follow_structure():
     <p>{"Scientific observations explain the measurement process. " * 35}</p>
     <div class="highlights"><h4>Highlights</h4><p>Body finding.</p></div></section></div>
     <div class="highlights"><h2>Later statement</h2><p>Tail finding.</p></div></article>"""
-    markdown, _ = html.extract_markdown(source, URL)
+    markdown, extraction = html.extract_markdown(source, URL)
+    roles = {s["text"]: s["kind"] for s in extraction["body_sections"]}
+    assert roles["Front finding."] == roles["Front bullets."] == "front_matter"
+    assert roles["Body finding."] == "body"
     assert "## 3. Results" in markdown and "### 3.1. Observations" in markdown
     assert "3.1. 3.1." not in markdown
-    assert "Front finding." not in markdown and "Front bullets." not in markdown
+    assert markdown.index("Front finding.") < markdown.index("Front bullets.")
+    assert markdown.index("Front bullets.") < markdown.index("Retained abstract.")
     assert "Body finding." in markdown and "Tail finding." in markdown
     assert "Retained abstract." in markdown and "ga.jpg" in markdown
 
@@ -293,3 +297,100 @@ def test_citation_doi_is_bound_to_the_article_and_conflicts_are_rejected():
     with pytest.raises(ProviderFailure) as exc:
         client.to_article_model({"doi": "10.1016/different"}, payload)
     assert exc.value.code == "identity_mismatch"
+
+
+def test_source_sections_keep_mixed_reference_notes_and_parent_continuations():
+    from dataclasses import asdict
+
+    from paper_fetch.models.codec import article_from_payload
+
+    source = f"""<h1>Example</h1><div class="body-area">
+    <div id="abstracts"><div class="abstract author" lang="fr"><h2>Résumé</h2><p>Même texte.</p></div></div>
+    <section id="body"><section id="parent"><h2 id="title">Reference metrics</h2>
+    <custom-wrap><p id="metrics-value">Download</p></custom-wrap>
+    <section id="child"><h3 id="same">Permissions</h3><p>Repeated observation.</p></section>
+    <div><p>Repeated observation.</p><div data-testid="data-availability"><h3>Source access</h3><p>Local statement.</p></div>
+    <p>Research continued here.</p><p>{"The experiment measures the response under the stated conditions. " * 25}</p></div>
+    <figure><img src="fig.jpg"><a class="download-link" href="high.jpg">Download high-res image</a>
+    <figcaption>Download measurements. <a href="data.zip">Supporting data</a></figcaption></figure>
+    </section></section><p>Adjacent observation.</p><div class="reading-assistant">Reader prompt</div>
+    <div id="references"><section class="bibliography"><h2>References</h2>
+    <ol class="references"><li><span class="reference"><div class="title">Permissions and download</div>
+    <a class="link" href="https://example.test/report">Original study</a><div class="ReferenceLinks">Find via Scopus</div></span></li></ol>
+    <p>Bibliographic history.</p></section></div></div>"""
+    markdown, extraction = html.extract_markdown(source, URL)
+    payload = build_provider_payload(
+        provider="elsevier",
+        route_kind="html",
+        source_url=URL,
+        content_type="text/html",
+        body=source.encode(),
+        markdown_text=markdown,
+        diagnostics={"extraction": extraction},
+    )
+    article = ElsevierClient(None, {}).to_article_model(
+        {"doi": DOI, "title": "Example"}, payload
+    )
+    restored = article_from_payload(asdict(article))
+    assert restored.sections == article.sections
+    assert restored.sections[0].language == "fr"
+    sections = restored.sections
+    assert [
+        (s.heading, s.source_selector)
+        for s in sections
+        if s.heading in {"Reference metrics", "Permissions"}
+    ] == [
+        ("Reference metrics", "#title"),
+        ("Permissions", "#same"),
+    ]
+    before, after_child, after_declaration = [
+        s for s in sections if s.source_selector == "#title"
+    ]
+    assert "Download" in before.text
+    assert "Repeated observation." in after_child.text and after_child.heading == ""
+    assert (
+        "Research continued here." in after_declaration.text
+        and after_declaration.heading == ""
+    )
+    assert (
+        next(s.kind for s in sections if "Local statement." in s.text)
+        == "data_availability"
+    )
+    assert (
+        next(s.kind for s in sections if "Research continued here." in s.text) == "body"
+    )
+    rendered = restored.to_ai_markdown(
+        max_tokens="full_text", include_refs="all", asset_profile="all"
+    )
+    expected = [
+        "## Reference metrics",
+        "Download",
+        "### Permissions",
+        "Repeated observation.",
+        "Repeated observation.",
+        "Local statement.",
+        "Research continued here.",
+        "Download measurements.",
+        "Adjacent observation.",
+        "Bibliographic history.",
+        "Permissions and download",
+    ]
+    offset = 0
+    for value in expected:
+        offset = rendered.index(value, offset) + len(value)
+    assert rendered.count("Repeated observation.") == 2
+    assert all(
+        text not in rendered
+        for text in ("Reader prompt", "Find via Scopus", "Download high-res image")
+    )
+    assert "[Original study](https://example.test/report)" in rendered
+    assert "[Supporting data](" + URL.rsplit("/", 1)[0] + "/data.zip)" in rendered
+
+
+def test_sciencedirect_appendices_and_references_do_not_make_empty_body_sufficient():
+    prose = (
+        "The appendix contains an independently documented research observation. " * 90
+    )
+    source = f'<div class="body-area"><div id="body"><div class="Appendices"><h2>Appendix</h2><p>{prose}</p></div></div><div id="references"><p>{prose}</p></div></div>'
+    with pytest.raises(html.HtmlExtractionFailure):
+        html.extract_markdown(source, URL)

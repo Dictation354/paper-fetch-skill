@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tempfile
 from collections.abc import Mapping
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +16,6 @@ from ..extraction.html.provider_rules import (
     IEEE_ACCESS_BLOCK_TEXT_TOKENS,
     IEEE_AVAILABILITY_DROP_KEYWORDS,
     IEEE_EXTRACTION_CLEANUP_SELECTORS,
-    IEEE_MARKDOWN_PROMO_TOKENS,
     IEEE_SITE_RULE_OVERRIDES,
     ProviderCleanupRules,
     ProviderHtmlRules,
@@ -319,14 +319,22 @@ class IeeeClient(ProviderClient):
         diagnostics = HtmlQualityAssessor("ieee").assess(
             extraction.markdown_text,
             landing_attempt.merged_metadata,
-            html_text=extraction.html_text,
+            html_text=extraction.access_html,
             title=str(landing_attempt.merged_metadata.get("title") or ""),
             requested_url=rest_url,
             final_url=response_url,
             response_status=int(response.get("status_code") or 0) or None,
             section_hints=extraction.section_hints,
+            confirmed_body_sections=extraction.body_evidence,
         )
         if not diagnostics.accepted:
+            ieee_html.retain_ieee_partial_html(
+                extraction,
+                landing_attempt,
+                response_url,
+                "rest_html",
+                diagnostics.to_dict(),
+            )
             raise ProviderFailure(NO_RESULT, availability_failure_message(diagnostics))
         content_type = header_value(
             response.get("headers"), "content-type", "text/html"
@@ -342,6 +350,7 @@ class IeeeClient(ProviderClient):
             content_type=content_type,
             body=extraction.html_text.encode("utf-8"),
             markdown_text=extraction.markdown_text,
+            body_sections=extraction.body_sections,
             merged_metadata=landing_attempt.merged_metadata,
             diagnostics={
                 "availability_diagnostics": diagnostics.to_dict(),
@@ -614,6 +623,10 @@ class IeeeClient(ProviderClient):
                 raise ProviderFailure(NO_RESULT, exc.message) from exc
 
         def run_abstract(state: ProviderWaterfallState) -> _RawFulltextPayload:
+            if landing_attempt.partial_html:
+                retained = landing_attempt.partial_html[-1]
+                retained.trace = [*state.events, fulltext_event("ieee", ABSTRACT_ONLY)]
+                return retained
             return self._abstract_only_payload(
                 landing_attempt,
                 warnings=[],
@@ -730,6 +743,7 @@ class IeeeClient(ProviderClient):
             html_text, source_url, metadata=metadata, context=context
         )
         return extraction.markdown_text, {
+            "body_sections": [asdict(s) for s in extraction.body_sections],
             "abstract_sections": extraction.abstract_sections,
             "section_hints": extraction.section_hints,
             "marker_counts": extraction.marker_counts,
@@ -844,7 +858,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         name=_PROVIDER_DEFINITION.rules_name,
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
         cleanup=ProviderCleanupRules(
-            markdown_promo_tokens=IEEE_MARKDOWN_PROMO_TOKENS,
             extraction_cleanup_selectors=IEEE_EXTRACTION_CLEANUP_SELECTORS,
             extraction_drop_keywords=IEEE_AVAILABILITY_DROP_KEYWORDS,
             access_block_text_tokens=IEEE_ACCESS_BLOCK_TEXT_TOKENS,

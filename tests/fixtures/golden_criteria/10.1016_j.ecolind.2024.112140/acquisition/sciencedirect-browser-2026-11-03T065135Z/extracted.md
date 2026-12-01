@@ -1,5 +1,13 @@
 # The variability in sensitivity of vegetation greenness to climate change across Eurasia
 
+## Highlights
+
+<a id="elsevier-ab005"></a>
+
+- Variability in climatic sensitivity of land greenness was evaluated across Eurasia.
+- Temperature-limited greening shrank, precipitation-limited greening expanded.
+- Declining greenness temperature sensitivity is widely observed across biomes.
+
 ## Abstract
 
 <a id="elsevier-ab010"></a>
@@ -36,7 +44,6 @@ In this study, we excluded biome types with a small proportion of area and retai
 
 <a id="elsevier-f0005"></a>Fig. 1. Spatial distribution of different biomes across Eurasia.
 
-
 ### 2.2. Data sources
 
 <a id="elsevier-st040"></a><a id="elsevier-s0020"></a>
@@ -71,7 +78,6 @@ For the period 1982–2015, over half (51.80 %) of Eurasia became greening and l
 
 <a id="elsevier-f0010"></a>Fig. 2. Spatial pattern of NDVI trend (Sen’s slope, ×10<sup>−1</sup>/decade) across Eurasia during 1982–2015. The inset panel shows the frequency distribution of NDVI trends, and regions labelled with black dots indicate the NDVI trend is statistically significant (Mann-Kendall test; *p* < 0.05).
 
-
 ### 3.2. Spatial patterns of greenness climatic sensitivity and its changes
 
 <a id="elsevier-st060"></a><a id="elsevier-s0040"></a>
@@ -82,7 +88,6 @@ Generally, the variation in vegetation greenness was positively and significantl
 
 <a id="elsevier-f0015"></a>Fig. 3. Vegetation greenness climatic sensitivity and its change trend in the past three decades. The NDVI<sup>TEM</sup> and NDVI<sup>PRE</sup> refer to the NDVI temperature and precipitation sensitivity detected by multiple regression models applied in 1982–2015, respectively. γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> represent NDVI temperature and precipitation sensitivity detected in each 9-year moving window from 1982 to 2015. Lands labelled with black dots indicate the relationship is statistically significant (*p* < 0.05).
 
-
 In the sub-period of 1982–2015, we found that both γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> changed notably and heterogeneously across space ([Fig. 3](#elsevier-f0015)b and d). Specifically, γNDVI<sup>TEM</sup> across the East Siberian Mountains, Central Europe, and the Pamir Plateau in central Asia significantly declined, which accounts for 29.8 % of the vegetated lands on Eurasia. While γNDVI<sup>TEM</sup> across the Central Siberian Plateau, Northwest China, and Indian Peninsula, counting 18.2 % of Eurasia, showed a remarkably increasing trend ([Fig. 3](#elsevier-f0015)b). In nearly one-quarter (24.5 %) of Eurasia, γNDVI<sup>PRE</sup> increased significantly, mainly in the Eastern European Plain and the West Siberian Plain ([Fig. 3](#elsevier-f0015)d). Notably decreasing γNDVI<sup>PRE</sup> in the past three decades was mostly found within Asia, accounting for nearly one-fifth (20.9 %) of Eurasia ([Fig. 3](#elsevier-f0015)d).
 
 In the past three decades, positive γNDVI<sup>TEM</sup> showed a remarkable decrease in percentage areas in Eurasia, while the areas of negative γNDVI<sup>TEM</sup> increase significantly ([Fig. 4](#elsevier-f0020)a–b). It was novelty that vegetation greenness constrained by low temperature had decreased with a relatively highe rate (−4.3 %/decade) ([Fig. 4](#elsevier-f0020)b). Areas with positive and significantly positive (*p* < 0.05) γNDVI<sup>PRE</sup> had increased notably, while lands with negative and significantly negative (*p* < 0.05) γNDVI<sup>PRE</sup> declined significantly ([Fig. 4](#elsevier-f0020)c–d).
@@ -90,7 +95,6 @@ In the past three decades, positive γNDVI<sup>TEM</sup> showed a remarkable dec
 ![Figure 4](https://ars.els-cdn.com/content/image/1-s2.0-S1470160X24005971-gr4_lrg.jpg)
 
 <a id="elsevier-f0020"></a>Fig. 4. Temporal change of positive and negative γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> in percentage areas. γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> in labels represent NDVI temperature and precipitation sensitivity detected in each 9-year moving window since 1982. Red (blue) hollow and solid symbols in a–b (c–d) represent the proportion of positive γNDVI<sup>TEM</sup> (γNDVI<sup>PRE</sup>) and significantly positive γNDVI<sup>TEM</sup> (γNDVI<sup>PRE</sup>), respectively.
-
 
 ### 3.3. Variations of greenness climatic sensitivity at biomes scale
 
@@ -101,7 +105,6 @@ Overall Eurasia, γNDVI<sup>TEM</sup> showed stronger stability than γNDVI<sup>
 ![Figure 5](https://ars.els-cdn.com/content/image/1-s2.0-S1470160X24005971-gr5_lrg.jpg)
 
 <a id="elsevier-f0025"></a>Fig. 5. Temporal variations of climatic sensitivity of NDVI (γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> in blue line) across biomes in Eurasia. Panels labelled with a–l indicate γNDVI<sup>TEM</sup> (red dotted line) and γNDVI<sup>PRE</sup> (blue dotted line) variations for Eurasia, TSMBF, TSDBF, TBMF, TCF, BF, Crop, MFWS, TGSS, MGS, Tundra, and DXS, respectively. And the corresponding *R<sup>2</sup>* and *p* values in red and blue colour within each panel show the coefficient of determination and statistical significance level of linear or polynomial fitting (coloured dotted lines), respectively.
-
 
 The γNDVI<sup>PRE</sup> decreased significantly over TSMBF, TBMF, TCF and DXS. Specifically, for both TSMBF and TBMF vegetation, γNDVI<sup>PRE</sup> had shifted from positive to negative values before 2000 ([Fig. 5](#elsevier-f0025)b,d). While the negative γNDVI<sup>PRE</sup> over TCF had enhanced ([Fig. 5](#elsevier-f0025)e), which was contrary to the release for DXS ([Fig. 5](#elsevier-f0025)l). γNDVI<sup>PRE</sup> over TSDBF and MGS showed a remarkably continuous increasing trend, which had reversed from negative values to positive values in the past three decades ([Fig. 5](#elsevier-f0025)c,j). Regimes of γNDVI<sup>PRE</sup> over Crop, MFWS and Tundra exhibited a “first enlarged and then decreased” pattern ([Fig. 5](#elsevier-f0025)g,h,k), which was inversed to the pattern of γNDVI<sup>PRE</sup> for BF and TGSS ([Fig. 5](#elsevier-f0025)f,i).
 
@@ -115,7 +118,6 @@ Considering changes in climate, carbon dioxide concentration (CO<sub>2</sub>), a
 
 <a id="elsevier-f0030"></a>Fig. 6. Spatial patterns of dominant factor regulating γNDVI<sup>TEM</sup> (a) and γNDVI<sup>PRE</sup> (b) variations during the past three decades. TEM: mean growing season temperature, PRE: growing season accumulate precipitation, RAD: mean growing season surface shortwave radiation, ND: nitrogen decomposition, and CO<sub>2</sub>: atmospheric CO<sub>2</sub>. Bar charts indicate the frequency distribution of each factor in percentage.
 
-
 The γNDVI<sup>PRE</sup> variations dominated by temperature and precipitation merely account for 15.3 and 15.7 % of Eurasia, respectively ([Fig. 6](#elsevier-f0030)b). The lands, where γNDVI<sup>PRE</sup> variations were regulated by radiation, account for 17.0 % of lands in Eurasia and most distribute in Siberia ([Fig. 6](#elsevier-f0030)b). Nitrogen deposition-dominated γNDVI<sup>PRE</sup> variations accounted for 22.4 % of Eurasia, mainly distributed in east of the Eastern European Plain, the Eastern Siberian mountains, and the central Turan Plain ([Fig. 6](#elsevier-f0030)b). The CO<sub>2</sub>-driven γNDVI<sup>PRE</sup> variations was in 29.6 % of Eurasia and widely spread in Eurasia ([Fig. 6](#elsevier-f0030)a). The relative importance of different variables in regulating γNDVI<sup>TEM</sup> can be obtained in [Fig. S1](#elsevier-s0090)f–j.
 
 At Eurasia and biome scale, temperature played a positively significant (*p* < 0.1) role in explaining γNDVI<sup>TEM</sup> variations for TSMBF, TSDBF and DXS, while it was negatively and statistically significant (*p* < 0.1) overall Eurasia, TGSS and MGS ([Fig. 7](#elsevier-f0035)). Precipitation was expected to notably (*p* < 0.1) increase γNDVI<sup>TEM</sup> for TCF and MFWS but remarkably (*p* < 0.05) decrease γNDVI<sup>TEM</sup> for BF ([Fig. 7](#elsevier-f0035)). The correlation was negatively significant between radiation and γNDVI<sup>TEM</sup> for TSMBF, TBMF, BF and Tundra. While it was contrary for TCF and TGSS, where the relationship was significantly negative ([Fig. 7](#elsevier-f0035)). The increase in nitrogen decomposition may considerably reduce γNDVI<sup>TEM</sup> in both TSDBF and MGS but substantially trigger the increase of γNDVI<sup>TEM</sup> for MFWS ([Fig. 7](#elsevier-f0035)). For Eurasia, TSMBF, TSDBF and BF, CO<sub>2</sub> anomalies acted as the dominate driver regulating γNDVI<sup>TEM</sup> variations rather than other factors, and the relationship was negatively significant ([Fig. 7](#elsevier-f0035)). While for MFWS, MGS and Tundra, increasing CO<sub>2</sub> was intend to enhance γNDVI<sup>TEM</sup> ([Fig. 7](#elsevier-f0035)).
@@ -124,13 +126,11 @@ At Eurasia and biome scale, temperature played a positively significant (*p* < 0
 
 <a id="elsevier-f0035"></a>Fig. 7. Drivers regulating NDVI temperature sensitivity (γNDVI<sup>TEM</sup>) variations across different biomes in Eurasia. Bars coloured in red, light blue, orange, green, and pink, represent the sensitivity of the γNDVI<sup>TEM</sup> variations to mean temperature (TEM), total precipitation (PRE), mean radiation (RAD), nitrogen deposition (ND), and atmosphere carbon dioxide (CO<sub>2</sub>). *R*<sup>2</sup> in each panel refers to the coefficient of determination of the multilinear regression model and the column bar is labelled with <sup>+</sup> and \* denoting the significance at the levels of 0.1 and 0.05, respectively.
 
-
 Temperature was significantly positively (*p* < 0.1) correlated with γNDVI<sup>PRE</sup> for TBMF, Crop, and DXS, providing evidence that higher temperatures lead to higher precipitation demand ([Fig. 8](#elsevier-f0040)d,g,l). More precipitation was expected to notably (*p* < 0.05) increase γNDVI<sup>PRE</sup> for BF and MFWS, but remarkably (*p* < 0.1) decrease γNDVI<sup>PRE</sup> for TSMBF, Crop and TGSS ([Fig. 8](#elsevier-f0040)b,g, i). The relationship was significantly positive between radiation and γNDVI<sup>PRE</sup> for Eurasia, TCF and Tundra ([Fig. 8](#elsevier-f0040)a,e,k), which was contrary to the relationship found in TSMBF and Crop ([Fig. 8](#elsevier-f0040)b,g). It was widely observed that the increase in nitrogen decomposition was intended to increase γNDVI<sup>PRE</sup> for TMBF, TCF, Crop, TGSS and DXS ([Fig. 8](#elsevier-f0040)d,e,g, i,l). No significant relationship between CO<sub>2</sub> and γNDVI<sup>PRE</sup> was found for most biomes except for Crop and Eurasia, where the relationship was positively and negatively significant, respectively ([Fig. 8](#elsevier-f0040)a,g).
 
 ![Figure 8](https://ars.els-cdn.com/content/image/1-s2.0-S1470160X24005971-gr8_lrg.jpg)
 
 <a id="elsevier-f0040"></a>Fig. 8. Drivers regulating NDVI precipitation sensitivity (γNDVI<sup>PRE</sup>) variations across different biomes in Eurasia.
-
 
 ## 4. Discussion
 

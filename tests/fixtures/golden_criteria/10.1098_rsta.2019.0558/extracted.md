@@ -8,10 +8,14 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18395
+token_estimate: 18438
 ---
 
 # Creation and application of virtual patient cohorts of heart models
+
+[steven.niederer@kcl.ac.uk](mailto:steven.niederer@kcl.ac.uk)
+
+One contribution of 16 to a theme issue ‘[Uncertainty quantification in cardiac and cardiovascular modelling and simulation](http://dx.doi.org/10.1098/rsta/378/2173)’.
 
 ## Abstract
 
@@ -46,7 +50,7 @@ Table 1: Patient-specific modelling studies: number of models and study goals.
 | \[[13](https://royalsocietypublishing.org/rsta/article/378/2173/20190558/41050/Creation-and-application-of-virtual-patient#rsta20190558c13)\]                                                                                                                                           | 7 clinical cases with ICD                                                          | building personalized models                                    | LV            | 1:1      |
 | \[[14](https://royalsocietypublishing.org/rsta/article/378/2173/20190558/41050/Creation-and-application-of-virtual-patient#rsta20190558c14)\]                                                                                                                                           | 7 PAF cases                                                                        | building personalized models                                    | LA            | 1:1      |
 | \[[15](https://royalsocietypublishing.org/rsta/article/378/2173/20190558/41050/Creation-and-application-of-virtual-patient#rsta20190558c15)\]                                                                                                                                           | 5 CT cases with torso                                                              | calculating a shock efficiency metric                           | BV + T        | 1:1      |
-| \[[5](https://royalsocietypublishing.org/rsta/article/378/2173/20190558/41050/Creation-and-application-of-virtual-patient#rsta20190558c5)\]                                                                                                                                             | RS: 5 swine; 21 humans (5 with ICD) PS: 5 humans                                   | guiding the ablation of infarct-related ventricular tachycardia | BV            | 1:1      |
+| \[[5](https://royalsocietypublishing.org/rsta/article/378/2173/20190558/41050/Creation-and-application-of-virtual-patient#rsta20190558c5)\]                                                                                                                                             | RS: 5 swine; 21 humans (5 with ICD)<br>PS: 5 humans           | guiding the ablation of infarct-related ventricular tachycardia | BV            | 1:1      |
 | \[[16](https://royalsocietypublishing.org/rsta/article/378/2173/20190558/41050/Creation-and-application-of-virtual-patient#rsta20190558c16)\]                                                                                                                                           | 4 PAF; 16 PsAF                                                                     | simulating different ablation strategies                        | LA            | 1:1      |
 | \[[17](https://royalsocietypublishing.org/rsta/article/378/2173/20190558/41050/Creation-and-application-of-virtual-patient#rsta20190558c17)\]                                                                                                                                           | 12 PsAF                                                                            | simulating ablation of inter-atrial connections                 | LA            | 1:1      |
 | \[[18](https://royalsocietypublishing.org/rsta/article/378/2173/20190558/41050/Creation-and-application-of-virtual-patient#rsta20190558c18)\]                                                                                                                                           | 7 PAF, 5 PsAF                                                                      | simulating AF pre- and post ablation                            | LA            | 1:1      |
@@ -241,63 +245,63 @@ A.V.P. is supported by RF Government Act No. 211 of 16 March 2013, and RFBR(gran
 
 ## References (102 total, showing 102)
 
-1. Niederer SA, Lumens J, Trayanova NA. 2019 Computational models in cardiology. Nat. Rev. Cardiol., 16, 100–111. (doi:10.1038/s41569-018-0104-y)
+1. Niederer SA, Lumens J, Trayanova NA. 2019 Computational models in cardiology. Nat. Rev. Cardiol., 16, 100–111. ([doi:10.1038/s41569-018-0104-y](http://dx.doi.org/10.1038/s41569-018-0104-y))
 
-2. Niederer S, Mitchell L, Smith N, Plank G. 2011 Simulating human cardiac electrophysiology on clinical time-scales. Front. Physiol., 2, 14. (doi:10.3389/fphys.2011.00014)
+2. Niederer S, Mitchell L, Smith N, Plank G. 2011 Simulating human cardiac electrophysiology on clinical time-scales. Front. Physiol., 2, 14. ([doi:10.3389/fphys.2011.00014](http://dx.doi.org/10.3389/fphys.2011.00014))
 
-3. Augustin CM, Neic A, Liebmann M, Prassl AJ, Niederer SA, Haase G, Plank G. 2016 Anatomically accurate high resolution modeling of human whole heart electromechanics: a strongly scalable algebraic multigrid solver method for nonlinear deformation. J. Comput. Phys., 305, 622–646. (doi:10.1016/j.jcp.2015.10.045)
+3. Augustin CM, Neic A, Liebmann M, Prassl AJ, Niederer SA, Haase G, Plank G. 2016 Anatomically accurate high resolution modeling of human whole heart electromechanics: a strongly scalable algebraic multigrid solver method for nonlinear deformation. J. Comput. Phys., 305, 622–646. ([doi:10.1016/j.jcp.2015.10.045](http://dx.doi.org/10.1016/j.jcp.2015.10.045))
 
-4. Richards DF *et al.* 2013 Towards real-time simulation of cardiac electrophysiology in a human heart at high resolution. Comput. Methods Biomech. Biomed. Eng., 16, 802–805. (doi:10.1080/10255842.2013.795556)
+4. Richards DF *et al.* 2013 Towards real-time simulation of cardiac electrophysiology in a human heart at high resolution. Comput. Methods Biomech. Biomed. Eng., 16, 802–805. ([doi:10.1080/10255842.2013.795556](http://dx.doi.org/10.1080/10255842.2013.795556))
 
-5. Prakosa A *et al.* 2018 Personalized virtual-heart technology for guiding the ablation of infarct-related ventricular tachycardia. Nat. Biomed. Eng., 2, 732–740. (doi:10.1038/s41551-018-0282-2)
+5. Prakosa A *et al.* 2018 Personalized virtual-heart technology for guiding the ablation of infarct-related ventricular tachycardia. Nat. Biomed. Eng., 2, 732–740. ([doi:10.1038/s41551-018-0282-2](http://dx.doi.org/10.1038/s41551-018-0282-2))
 
-6. Boyle PM *et al.* 2019 Computationally guided personalized targeted ablation of persistent atrial fibrillation. Nat. Biomed. Eng., 3, 870–879. (doi:10.1038/s41551-019-0437-9)
+6. Boyle PM *et al.* 2019 Computationally guided personalized targeted ablation of persistent atrial fibrillation. Nat. Biomed. Eng., 3, 870–879. ([doi:10.1038/s41551-019-0437-9](http://dx.doi.org/10.1038/s41551-019-0437-9))
 
-7. Sidhu BS, Lee AW, Haberland U, Rajani R, Niederer S, Rinaldi CA. 2020 Combined computed tomographic perfusion and mechanics with predicted activation pattern can successfully guide implantation of a wireless endocardial pacing system. EP Europace, 22, 298–298. (doi:10.1093/europace/euz227)
+7. Sidhu BS, Lee AW, Haberland U, Rajani R, Niederer S, Rinaldi CA. 2020 Combined computed tomographic perfusion and mechanics with predicted activation pattern can successfully guide implantation of a wireless endocardial pacing system. EP Europace, 22, 298–298. ([doi:10.1093/europace/euz227](http://dx.doi.org/10.1093/europace/euz227))
 
-8. Hose DR, Lawford PV, Huberts W, Hellevik LR, Omholt SW, van de Vosse FN. 2019 Cardiovascular models for personalised medicine: where now and where next?. Med. Eng. Phys., 72, 38–48. (doi:10.1016/j.medengphy.2019.08.007)
+8. Hose DR, Lawford PV, Huberts W, Hellevik LR, Omholt SW, van de Vosse FN. 2019 Cardiovascular models for personalised medicine: where now and where next?. Med. Eng. Phys., 72, 38–48. ([doi:10.1016/j.medengphy.2019.08.007](http://dx.doi.org/10.1016/j.medengphy.2019.08.007))
 
-9. Muszkiewicz A, Liu X, Bueno-Orovio A, Lawson BAJ, Burrage K, Casadei B, Rodriguez B. 2018 From ionic to cellular variability in human atrial myocytes: an integrative computational and experimental study. Am. J. Physiol.-Heart Circ. Physiol., 314, H895–H916. (doi:10.1152/ajpheart.00477.2017)
+9. Muszkiewicz A, Liu X, Bueno-Orovio A, Lawson BAJ, Burrage K, Casadei B, Rodriguez B. 2018 From ionic to cellular variability in human atrial myocytes: an integrative computational and experimental study. Am. J. Physiol.-Heart Circ. Physiol., 314, H895–H916. ([doi:10.1152/ajpheart.00477.2017](http://dx.doi.org/10.1152/ajpheart.00477.2017))
 
-10. Lee A *et al.* 2019 A rule-based method for predicting the electrical activation of the heart with cardiac resynchronization therapy from non-invasive clinical data. Med. Image Anal., 57, 197–213. (doi:10.1016/j.media.2019.06.017)
+10. Lee A *et al.* 2019 A rule-based method for predicting the electrical activation of the heart with cardiac resynchronization therapy from non-invasive clinical data. Med. Image Anal., 57, 197–213. ([doi:10.1016/j.media.2019.06.017](http://dx.doi.org/10.1016/j.media.2019.06.017))
 
-11. Costa CM *et al.* 2019 Pacing in proximity to scar during cardiac resynchronization therapy increases local dispersion of repolarization and susceptibility to ventricular arrhythmogenesis. Heart Rhythm, 16, 1475–1483. (doi:10.1016/j.hrthm.2019.03.027)
+11. Costa CM *et al.* 2019 Pacing in proximity to scar during cardiac resynchronization therapy increases local dispersion of repolarization and susceptibility to ventricular arrhythmogenesis. Heart Rhythm, 16, 1475–1483. ([doi:10.1016/j.hrthm.2019.03.027](http://dx.doi.org/10.1016/j.hrthm.2019.03.027))
 
-12. Kayvanpour E *et al.* 2015 Towards personalized cardiology: multi-scale modeling of the failing heart. PLoS ONE, 10, e0134869. (doi:10.1371/journal.pone.0134869)
+12. Kayvanpour E *et al.* 2015 Towards personalized cardiology: multi-scale modeling of the failing heart. PLoS ONE, 10, e0134869. ([doi:10.1371/journal.pone.0134869](http://dx.doi.org/10.1371/journal.pone.0134869))
 
-13. Cedilnik N, Duchateau J, Dubois R, Sacher F, Jaïs P, Cochet H, Sermesant M. 2018 Fast personalized electrophysiological models from computed tomography images for ventricular tachycardia ablation planning. EP Europace, 20, iii94–iii101. (doi:10.1093/europace/euy228)
+13. Cedilnik N, Duchateau J, Dubois R, Sacher F, Jaïs P, Cochet H, Sermesant M. 2018 Fast personalized electrophysiological models from computed tomography images for ventricular tachycardia ablation planning. EP Europace, 20, iii94–iii101. ([doi:10.1093/europace/euy228](http://dx.doi.org/10.1093/europace/euy228))
 
-14. Corrado C, Williams S, Karim R, Plank G, O’Neill M, Niederer S. 2018 A work flow to build and validate patient specific left atrium electrophysiology models from catheter measurements. Med. Image Anal., 47, 153–163. (doi:10.1016/j.media.2018.04.005)
+14. Corrado C, Williams S, Karim R, Plank G, O’Neill M, Niederer S. 2018 A work flow to build and validate patient specific left atrium electrophysiology models from catheter measurements. Med. Image Anal., 47, 153–163. ([doi:10.1016/j.media.2018.04.005](http://dx.doi.org/10.1016/j.media.2018.04.005))
 
-15. Plancke AM *et al.* 2019 Generation of a cohort of whole-torso cardiac models for assessing the utility of a novel computed shock vector efficiency metric for ICD optimisation. Comput. Biol. Med., 112, 103368. (doi:10.1016/j.compbiomed.2019.103368)
+15. Plancke AM *et al.* 2019 Generation of a cohort of whole-torso cardiac models for assessing the utility of a novel computed shock vector efficiency metric for ICD optimisation. Comput. Biol. Med., 112, 103368. ([doi:10.1016/j.compbiomed.2019.103368](http://dx.doi.org/10.1016/j.compbiomed.2019.103368))
 
-16. Hwang M, Kwon SS, Wi J, Park M, Lee HS, Park JS, Lee YS, Shim EB, Pak HN. 2014 Virtual ablation for atrial fibrillation in personalized in silico three-dimensional left atrial modeling: comparison with clinical catheter ablation. Prog. Biophys. Mol. Biol., 116, 40–47. (doi:10.1016/j.pbiomolbio.2014.09.006)
+16. Hwang M, Kwon SS, Wi J, Park M, Lee HS, Park JS, Lee YS, Shim EB, Pak HN. 2014 Virtual ablation for atrial fibrillation in personalized in silico three-dimensional left atrial modeling: comparison with clinical catheter ablation. Prog. Biophys. Mol. Biol., 116, 40–47. ([doi:10.1016/j.pbiomolbio.2014.09.006](http://dx.doi.org/10.1016/j.pbiomolbio.2014.09.006))
 
-17. Roney CH *et al.* 2018 Patient-specific simulations predict efficacy of ablation of interatrial connections for treatment of persistent atrial fibrillation. EP Europace, 20, iii55–iii68. (doi:10.1093/europace/euy232)
+17. Roney CH *et al.* 2018 Patient-specific simulations predict efficacy of ablation of interatrial connections for treatment of persistent atrial fibrillation. EP Europace, 20, iii55–iii68. ([doi:10.1093/europace/euy232](http://dx.doi.org/10.1093/europace/euy232))
 
-18. Ali RL, Hakim JB, Boyle PM, Zahid S, Sivasambu B, Marine JE, Calkins H, Trayanova NA, Spragg DD. 2019 Arrhythmogenic propensity of the fibrotic substrate after atrial fibrillation ablation: a longitudinal study using magnetic resonance imaging-based atrial models. Cardiovasc. Res., 115, 1757–1765. (doi:10.1093/cvr/cvz083)
+18. Ali RL, Hakim JB, Boyle PM, Zahid S, Sivasambu B, Marine JE, Calkins H, Trayanova NA, Spragg DD. 2019 Arrhythmogenic propensity of the fibrotic substrate after atrial fibrillation ablation: a longitudinal study using magnetic resonance imaging-based atrial models. Cardiovasc. Res., 115, 1757–1765. ([doi:10.1093/cvr/cvz083](http://dx.doi.org/10.1093/cvr/cvz083))
 
-19. Shim J *et al.* 2017 Virtual in-silico modeling guided catheter ablation predicts effective linear ablation lesion set for longstanding persistent atrial fibrillation: multicenter prospective randomized study. Front. Physiol., 8, 792. (doi:10.3389/fphys.2017.00792)
+19. Shim J *et al.* 2017 Virtual in-silico modeling guided catheter ablation predicts effective linear ablation lesion set for longstanding persistent atrial fibrillation: multicenter prospective randomized study. Front. Physiol., 8, 792. ([doi:10.3389/fphys.2017.00792](http://dx.doi.org/10.3389/fphys.2017.00792))
 
-20. Kim IS *et al.* 2019 Clinical usefulness of computational modeling-guided persistent atrial fibrillation ablation: updated outcome of multicenter randomized study. Front. Physiol., 10, 1512. (doi:10.3389/fphys.2019.01512)
+20. Kim IS *et al.* 2019 Clinical usefulness of computational modeling-guided persistent atrial fibrillation ablation: updated outcome of multicenter randomized study. Front. Physiol., 10, 1512. ([doi:10.3389/fphys.2019.01512](http://dx.doi.org/10.3389/fphys.2019.01512))
 
-21. Masci A, Barone L, Dedé L, Fedele M, Tomasi C, Quarteroni A, Corsi C. 2019 The impact of left atrium appendage morphology on stroke risk assessment in atrial fibrillation: a computational fluid dynamics study. Front. Physiol., 9, 1938. (doi:10.3389/fphys.2018.01938)
+21. Masci A, Barone L, Dedé L, Fedele M, Tomasi C, Quarteroni A, Corsi C. 2019 The impact of left atrium appendage morphology on stroke risk assessment in atrial fibrillation: a computational fluid dynamics study. Front. Physiol., 9, 1938. ([doi:10.3389/fphys.2018.01938](http://dx.doi.org/10.3389/fphys.2018.01938))
 
-22. Corrado C *et al.* 2020 Quantifying atrial anatomy uncertainty from clinical data and its impact on electro-physiology simulation predictions. Med. Image Anal., 61, 101626. (doi:10.1016/j.media.2019.101626)
+22. Corrado C *et al.* 2020 Quantifying atrial anatomy uncertainty from clinical data and its impact on electro-physiology simulation predictions. Med. Image Anal., 61, 101626. ([doi:10.1016/j.media.2019.101626](http://dx.doi.org/10.1016/j.media.2019.101626))
 
-23. Lombardo DM, Fenton FH, Narayan SM, Rappel WJ. 2016 Comparison of detailed and simplified models of human atrial myocytes to recapitulate patient specific properties. PLoS Comput. Biol., 12, e1005060. (doi:10.1371/journal.pcbi.1005060)
+23. Lombardo DM, Fenton FH, Narayan SM, Rappel WJ. 2016 Comparison of detailed and simplified models of human atrial myocytes to recapitulate patient specific properties. PLoS Comput. Biol., 12, e1005060. ([doi:10.1371/journal.pcbi.1005060](http://dx.doi.org/10.1371/journal.pcbi.1005060))
 
-24. Kaboudian A, Cherry EM, Fenton FH. 2019 Real-time interactive simulations of large-scale systems on personal computers and cell phones: toward patient-specific heart modeling and other applications. Sci. Adv., 5, eaav6019. (doi:10.1126/sciadv.aav6019)
+24. Kaboudian A, Cherry EM, Fenton FH. 2019 Real-time interactive simulations of large-scale systems on personal computers and cell phones: toward patient-specific heart modeling and other applications. Sci. Adv., 5, eaav6019. ([doi:10.1126/sciadv.aav6019](http://dx.doi.org/10.1126/sciadv.aav6019))
 
-25. Pennells L *et al.* 2018 Equalization of four cardiovascular risk algorithms after systematic recalibration: individual-participant meta-analysis of 86 prospective studies. Eur. Heart J., 40, 621–631. (doi:10.1093/eurheartj/ehy653)
+25. Pennells L *et al.* 2018 Equalization of four cardiovascular risk algorithms after systematic recalibration: individual-participant meta-analysis of 86 prospective studies. Eur. Heart J., 40, 621–631. ([doi:10.1093/eurheartj/ehy653](http://dx.doi.org/10.1093/eurheartj/ehy653))
 
-26. Mineroff J, McCulloch AD, Krummen D, Ganapathysubramanian B, Krishnamurthy A. 2019 Optimization framework for patient-specific cardiac modeling. Cardiovas. Eng. Technol., 10, 553–567. (doi:10.1007/s13239-019-00428-z)
+26. Mineroff J, McCulloch AD, Krummen D, Ganapathysubramanian B, Krishnamurthy A. 2019 Optimization framework for patient-specific cardiac modeling. Cardiovas. Eng. Technol., 10, 553–567. ([doi:10.1007/s13239-019-00428-z](http://dx.doi.org/10.1007/s13239-019-00428-z))
 
-27. Quarteroni A, Manzoni A, Vergara C. 2017 The cardiovascular system: mathematical modelling, numerical algorithms and clinical applications. Acta Numerica, 26, 365–590. (doi:10.1017/S0962492917000046)
+27. Quarteroni A, Manzoni A, Vergara C. 2017 The cardiovascular system: mathematical modelling, numerical algorithms and clinical applications. Acta Numerica, 26, 365–590. ([doi:10.1017/S0962492917000046](http://dx.doi.org/10.1017/S0962492917000046))
 
-28. Sermesant M, Moireau P, Camara O, Sainte-Marie J, Andriantsimiavona R, Cimrman R, Hill DL, Chapelle D, Razavi R. 2006 Cardiac function estimation from MRI using a heart model and data assimilation: advances and difficulties. Med. Image Anal., 10, 642–656. (doi:10.1016/j.media.2006.04.002)
+28. Sermesant M, Moireau P, Camara O, Sainte-Marie J, Andriantsimiavona R, Cimrman R, Hill DL, Chapelle D, Razavi R. 2006 Cardiac function estimation from MRI using a heart model and data assimilation: advances and difficulties. Med. Image Anal., 10, 642–656. ([doi:10.1016/j.media.2006.04.002](http://dx.doi.org/10.1016/j.media.2006.04.002))
 
-29. Oliveira RS, Alonso S, Campos FO, Rocha BM, Fernandes JF, Kuehne T. 2018 Ectopic beats arise from micro-reentries near infarct regions in simulations of a patient-specific heart model. Sci. Rep., 8, 16392. (doi:10.1038/s41598-018-34304-y)
+29. Oliveira RS, Alonso S, Campos FO, Rocha BM, Fernandes JF, Kuehne T. 2018 Ectopic beats arise from micro-reentries near infarct regions in simulations of a patient-specific heart model. Sci. Rep., 8, 16392. ([doi:10.1038/s41598-018-34304-y](http://dx.doi.org/10.1038/s41598-018-34304-y))
 
 30. Bernardo JM, Smith AF. 2009 Bayesian theory, vol. 405. Hoboken, NJ: John Wiley & Sons.
 
@@ -307,140 +311,140 @@ A.V.P. is supported by RF Government Act No. 211 of 16 March 2013, and RFBR(gran
 
 33. Vik JO, Gjuvsland A, Li L, T⊘ndel K, Niederer S, Smith N, Hunter P, Omholt S. 2011 Genotype-phenotype map characteristics of an in silico heart cell. Front. Physiol., 2, 106.
 
-34. Sarkar AX, Christini DJ, Sobie EA. 2012 Exploiting mathematical models to illuminate electrophysiological variability between individuals. J. Physiol., 590, 2555–2567. (doi:10.1113/jphysiol.2011.223313)
+34. Sarkar AX, Christini DJ, Sobie EA. 2012 Exploiting mathematical models to illuminate electrophysiological variability between individuals. J. Physiol., 590, 2555–2567. ([doi:10.1113/jphysiol.2011.223313](http://dx.doi.org/10.1113/jphysiol.2011.223313))
 
-35. Britton OJ, Bueno-Orovio A, Van Ammel K, Lu HR, Towart R, Gallacher DJ, Rodriguez B. 2013 Experimentally calibrated population of models predicts and explains intersubject variability in cardiac cellular electrophysiology. Proc. Natl Acad. Sci. USA, 110, E2098–E2105. (doi:10.1073/pnas.1304382110)
+35. Britton OJ, Bueno-Orovio A, Van Ammel K, Lu HR, Towart R, Gallacher DJ, Rodriguez B. 2013 Experimentally calibrated population of models predicts and explains intersubject variability in cardiac cellular electrophysiology. Proc. Natl Acad. Sci. USA, 110, E2098–E2105. ([doi:10.1073/pnas.1304382110](http://dx.doi.org/10.1073/pnas.1304382110))
 
-36. Corrado C, Whitaker J, Chubb H, Williams S, Wright M, Gill J, O’Neill MD, Niederer SA. 2017 Personalized models of human atrial electrophysiology derived from endocardial electrograms. IEEE Trans. Biomed. Eng., 64, 735–742. (doi:10.1109/TBME.2016.2574619)
+36. Corrado C, Whitaker J, Chubb H, Williams S, Wright M, Gill J, O’Neill MD, Niederer SA. 2017 Personalized models of human atrial electrophysiology derived from endocardial electrograms. IEEE Trans. Biomed. Eng., 64, 735–742. ([doi:10.1109/TBME.2016.2574619](http://dx.doi.org/10.1109/TBME.2016.2574619))
 
-37. Ljung L, Glad T. 1994 On global identifiability for arbitrary model parametrizations. Automatica, 30, 265–276. (doi:10.1016/0005-1098(94)90029-9)
+37. Ljung L, Glad T. 1994 On global identifiability for arbitrary model parametrizations. Automatica, 30, 265–276. ([doi:10.1016/0005-1098(94)90029-9](http://dx.doi.org/10.1016/0005-1098%2894%2990029-9))
 
-38. Pironet A, Desaive T, Geoffrey Chase J, Morimont P, Dauby P. 2015 Model-based computation of total stressed blood volume from a preload reduction manoeuver. Math. Biosci., 265, 28–39. (doi:10.1016/j.mbs.2015.03.015)
+38. Pironet A, Desaive T, Geoffrey Chase J, Morimont P, Dauby P. 2015 Model-based computation of total stressed blood volume from a preload reduction manoeuver. Math. Biosci., 265, 28–39. ([doi:10.1016/j.mbs.2015.03.015](http://dx.doi.org/10.1016/j.mbs.2015.03.015))
 
-39. Fink M, Noble D. 2009 Markov models for ion channels: versatility versus identifiability and speed. Phil. Trans. R. Soc. A, 367, 2161–2179. (doi:10.1098/rsta.2008.0301)
+39. Fink M, Noble D. 2009 Markov models for ion channels: versatility versus identifiability and speed. Phil. Trans. R. Soc. A, 367, 2161–2179. ([doi:10.1098/rsta.2008.0301](http://dx.doi.org/10.1098/rsta.2008.0301))
 
-40. Eck VG, Donders WP, Sturdy J, Feinberg J, Delhaas T, Hellevik LR, Huberts W. 2016 A guide to uncertainty quantification and sensitivity analysis for cardiovascular applications. Int. J. Numer. Methods Biomed. Eng., 32, e02755. (doi:10.1002/cnm.2755)
+40. Eck VG, Donders WP, Sturdy J, Feinberg J, Delhaas T, Hellevik LR, Huberts W. 2016 A guide to uncertainty quantification and sensitivity analysis for cardiovascular applications. Int. J. Numer. Methods Biomed. Eng., 32, e02755. ([doi:10.1002/cnm.2755](http://dx.doi.org/10.1002/cnm.2755))
 
-41. Banks HT, Dediu S, Ernstberger SL, Kappel F. 2010 Generalized sensitivities and optimal experimental design. J. Inverse Ill-posed Probl., 18, 25–83. (doi:10.1515/jiip.2010.002)
+41. Banks HT, Dediu S, Ernstberger SL, Kappel F. 2010 Generalized sensitivities and optimal experimental design. J. Inverse Ill-posed Probl., 18, 25–83. ([doi:10.1515/jiip.2010.002](http://dx.doi.org/10.1515/jiip.2010.002))
 
-42. Cecconi M *et al.* 2014 Consensus on circulatory shock and hemodynamic monitoring. Task force of the European Society of Intensive Care Medicine. Intensive Care Med., 40, 1795–1815. (doi:10.1007/s00134-014-3525-z)
+42. Cecconi M *et al.* 2014 Consensus on circulatory shock and hemodynamic monitoring. Task force of the European Society of Intensive Care Medicine. Intensive Care Med., 40, 1795–1815. ([doi:10.1007/s00134-014-3525-z](http://dx.doi.org/10.1007/s00134-014-3525-z))
 
 43. Širanović M, Kovač J, Gopčević A, Kelečić M, Vučić M, Kovač N, Rode B. 2011 Constant cardiac output monitoring using the PiCCO and LiDCO methods versus PAK in septic patients: when to do calibration?. Acta Clinica Croatica, 50, 267–272.
 
-44. Bycroft C *et al.* 2018 The UK Biobank resource with deep phenotyping and genomic data. Nature, 562, 203. (doi:10.1038/s41586-018-0579-z)
+44. Bycroft C *et al.* 2018 The UK Biobank resource with deep phenotyping and genomic data. Nature, 562, 203. ([doi:10.1038/s41586-018-0579-z](http://dx.doi.org/10.1038/s41586-018-0579-z))
 
-45. Auffray C *et al.* 2016 Making sense of big data in health research: towards an EU action plan. Genome Med., 8, 71. (doi:10.1186/s13073-016-0323-y)
+45. Auffray C *et al.* 2016 Making sense of big data in health research: towards an EU action plan. Genome Med., 8, 71. ([doi:10.1186/s13073-016-0323-y](http://dx.doi.org/10.1186/s13073-016-0323-y))
 
-46. Duarte A *et al.* 2015 Future opportunities and trends for e-infrastructures and life sciences: going beyond the grid to enable life science data analysis. Front. Genet., 6, 197. (doi:10.3389/fgene.2015.00197)
+46. Duarte A *et al.* 2015 Future opportunities and trends for e-infrastructures and life sciences: going beyond the grid to enable life science data analysis. Front. Genet., 6, 197. ([doi:10.3389/fgene.2015.00197](http://dx.doi.org/10.3389/fgene.2015.00197))
 
-47. Ghahramani Z. 2015 Probabilistic machine learning and artificial intelligence. Nature, 521, 452–459. (doi:10.1038/nature14541)
+47. Ghahramani Z. 2015 Probabilistic machine learning and artificial intelligence. Nature, 521, 452–459. ([doi:10.1038/nature14541](http://dx.doi.org/10.1038/nature14541))
 
 48. Nocedal J, Wright S. 2006 Numerical optimization. New York, NY: Springer Science & Business Media.
 
-49. McCall J. 2005 Genetic algorithms for modelling and optimisation. J. Comput. Appl. Math., 184, 205–222. (doi:10.1016/j.cam.2004.07.034)
+49. McCall J. 2005 Genetic algorithms for modelling and optimisation. J. Comput. Appl. Math., 184, 205–222. ([doi:10.1016/j.cam.2004.07.034](http://dx.doi.org/10.1016/j.cam.2004.07.034))
 
 50. Eberhart R, Kennedy J. 1995 A new optimizer using particle swarm theory. In *MHS’95. Proc. of the Sixth Int. Symp. on Micro Machine and Human Science*, pp. 39–43. IEEE.
 
 51. Doucet A, De Freitas N, Gordon N. 2013 Sequential Monte Carlo methods in practice. New York, NY: Springer Science & Business Media.
 
-52. Corrado C, Gerbeau JF, Moireau P. 2015 Identification of weakly coupled multiphysics problems. Application to the inverse problem of electrocardiography. J. Comput. Phys., 283, 271–298. (doi:10.1016/j.jcp.2014.11.041)
+52. Corrado C, Gerbeau JF, Moireau P. 2015 Identification of weakly coupled multiphysics problems. Application to the inverse problem of electrocardiography. J. Comput. Phys., 283, 271–298. ([doi:10.1016/j.jcp.2014.11.041](http://dx.doi.org/10.1016/j.jcp.2014.11.041))
 
-53. Blei DM, Kucukelbir A, McAuliffe JD. 2017 Variational inference: a review for statisticians. J. Am. Stat. Assoc., 112, 859–877. (doi:10.1080/01621459.2017.1285773)
+53. Blei DM, Kucukelbir A, McAuliffe JD. 2017 Variational inference: a review for statisticians. J. Am. Stat. Assoc., 112, 859–877. ([doi:10.1080/01621459.2017.1285773](http://dx.doi.org/10.1080/01621459.2017.1285773))
 
 54. Beaumont MA, Zhang W, Balding DJ. 2002 Approximate Bayesian computation in population genetics. Genetics, 162, 2025–2035. https://doi.org/10.1093/genetics/162.4.2025
 
-55. Toni T, Welch D, Strelkowa N, Ipsen A, Stumpf MP. 2008 Approximate Bayesian computation scheme for parameter inference and model selection in dynamical systems. J. R. Soc. Interface, 6, 187–202. (doi:10.1098/rsif.2008.0172)
+55. Toni T, Welch D, Strelkowa N, Ipsen A, Stumpf MP. 2008 Approximate Bayesian computation scheme for parameter inference and model selection in dynamical systems. J. R. Soc. Interface, 6, 187–202. ([doi:10.1098/rsif.2008.0172](http://dx.doi.org/10.1098/rsif.2008.0172))
 
-56. Sambridge M. 2014 A parallel tempering algorithm for probabilistic sampling and multimodal optimization. Geophys. J. Int., 196, 357–374. (doi:10.1093/gji/ggt342)
+56. Sambridge M. 2014 A parallel tempering algorithm for probabilistic sampling and multimodal optimization. Geophys. J. Int., 196, 357–374. ([doi:10.1093/gji/ggt342](http://dx.doi.org/10.1093/gji/ggt342))
 
-57. Cui T, Martin J, Marzouk YM, Solonen A, Spantini A. 2014 Likelihood-informed dimension reduction for nonlinear inverse problems. Inverse Prob., 30, 114015. (doi:10.1088/0266-5611/30/11/114015)
+57. Cui T, Martin J, Marzouk YM, Solonen A, Spantini A. 2014 Likelihood-informed dimension reduction for nonlinear inverse problems. Inverse Prob., 30, 114015. ([doi:10.1088/0266-5611/30/11/114015](http://dx.doi.org/10.1088/0266-5611/30/11/114015))
 
-58. Girolami M, Calderhead B. 2011 Riemann manifold Langevin and Hamiltonian Monte Carlo methods. J. R. Stat. Soc.: Ser. B (Statistical Methodology), 73, 123–214. (doi:10.1111/j.1467-9868.2010.00765.x)
+58. Girolami M, Calderhead B. 2011 Riemann manifold Langevin and Hamiltonian Monte Carlo methods. J. R. Stat. Soc.: Ser. B (Statistical Methodology), 73, 123–214. ([doi:10.1111/j.1467-9868.2010.00765.x](http://dx.doi.org/10.1111/j.1467-9868.2010.00765.x))
 
 59. Neal RM *et al.* 2011 MCMC using Hamiltonian dynamics. In *Handbook of Markov Chain Monte Carlo* (eds S Brooks, A Gelman, GL Jones, X-L Meng). Boca Raton, FL: Chapman and Hall/CRC.
 
-60. Coveney S, Clayton RH. 2018 Fitting two human atrial cell models to experimental data using Bayesian history matching. Prog. Biophys. Mol. Biol., 139, 43–58. (doi:10.1016/j.pbiomolbio.2018.08.001)
+60. Coveney S, Clayton RH. 2018 Fitting two human atrial cell models to experimental data using Bayesian history matching. Prog. Biophys. Mol. Biol., 139, 43–58. ([doi:10.1016/j.pbiomolbio.2018.08.001](http://dx.doi.org/10.1016/j.pbiomolbio.2018.08.001))
 
-61. Cowles MK, Carlin BP. 1996 Markov Chain Monte Carlo convergence diagnostics: a comparative review. J. Am. Stat. Assoc., 91, 883–904. (doi:10.1080/01621459.1996.10476956)
+61. Cowles MK, Carlin BP. 1996 Markov Chain Monte Carlo convergence diagnostics: a comparative review. J. Am. Stat. Assoc., 91, 883–904. ([doi:10.1080/01621459.1996.10476956](http://dx.doi.org/10.1080/01621459.1996.10476956))
 
-62. Zettinig O *et al.* 2014 Data-driven estimation of cardiac electrical diffusivity from 12-lead ECG signals. Med. Image Anal., 18, 1361–76. (doi:10.1016/j.media.2014.04.011)
+62. Zettinig O *et al.* 2014 Data-driven estimation of cardiac electrical diffusivity from 12-lead ECG signals. Med. Image Anal., 18, 1361–76. ([doi:10.1016/j.media.2014.04.011](http://dx.doi.org/10.1016/j.media.2014.04.011))
 
-63. Giffard-Roisin S, Jackson T, Fovargue L, Lee J, Delingette H, Razavi R, Ayache N, Sermesant M. 2017 Noninvasive personalization of a cardiac electrophysiology model from body surface potential mapping. IEEE Trans. Biomed. Eng., 64, 2206–2218. (doi:10.1109/TBME.2016.2629849)
+63. Giffard-Roisin S, Jackson T, Fovargue L, Lee J, Delingette H, Razavi R, Ayache N, Sermesant M. 2017 Noninvasive personalization of a cardiac electrophysiology model from body surface potential mapping. IEEE Trans. Biomed. Eng., 64, 2206–2218. ([doi:10.1109/TBME.2016.2629849](http://dx.doi.org/10.1109/TBME.2016.2629849))
 
-64. Giffard-Roisin S *et al.* 2018 Transfer learning from simulations on a reference anatomy for ECGI in personalised cardiac resynchronization therapy. IEEE Trans. Biomed. Eng., 66, 343–353. (doi:10.1109/TBME.2018.2839713)
+64. Giffard-Roisin S *et al.* 2018 Transfer learning from simulations on a reference anatomy for ECGI in personalised cardiac resynchronization therapy. IEEE Trans. Biomed. Eng., 66, 343–353. ([doi:10.1109/TBME.2018.2839713](http://dx.doi.org/10.1109/TBME.2018.2839713))
 
-65. Sankaran S, Grady L, Taylor CA. 2015 Impact of geometric uncertainty on hemodynamic simulations using machine learning. Comput. Methods Appl. Mech. Eng., 297, 167–190. (doi:10.1016/j.cma.2015.08.014)
+65. Sankaran S, Grady L, Taylor CA. 2015 Impact of geometric uncertainty on hemodynamic simulations using machine learning. Comput. Methods Appl. Mech. Eng., 297, 167–190. ([doi:10.1016/j.cma.2015.08.014](http://dx.doi.org/10.1016/j.cma.2015.08.014))
 
-66. Dhamala J, Arevalo HJ, Sapp J, Horácek BM, Wu KC, Trayanova NA, Wang L. 2018 Quantifying the uncertainty in model parameters using gaussian process-based Markov Chain Monte Carlo in cardiac electrophysiology. Med. Image Anal., 48, 43–57. (doi:10.1016/j.media.2018.05.007)
+66. Dhamala J, Arevalo HJ, Sapp J, Horácek BM, Wu KC, Trayanova NA, Wang L. 2018 Quantifying the uncertainty in model parameters using gaussian process-based Markov Chain Monte Carlo in cardiac electrophysiology. Med. Image Anal., 48, 43–57. ([doi:10.1016/j.media.2018.05.007](http://dx.doi.org/10.1016/j.media.2018.05.007))
 
 67. Zettinig O *et al.* 2013 Fast data-driven calibration of a cardiac electrophysiology model from images and ECG. In *Int. Conf. on Medical Image Computing and Computer-Assisted Intervention* (eds K Mori, I Sakuma, Y Sato, C Barillot, N Navab), pp. 1–8. Berlin, Germany: Springer.
 
 68. Ghimire S, Dhamala J, Gyawali PK, Sapp JL, Horacek M, Wang L. 2018 Generative modeling and inverse imaging of cardiac transmembrane potential. In *Int. Conf. on Medical Image Computing and Computer-Assisted Intervention* (AF Frangi, JA Schnabel, C Davatzikos, C Alberola-López, G Fichtinger), pp. 508–516. New York, NY: Springer International Publishing.
 
-69. Cantwell CD, Mohamied Y, Tzortzis KN, Garasto S, Houston C, Chowdhury RA, Ng FS, Bharath AA, Peters NS. 2019 Rethinking multiscale cardiac electrophysiology with machine learning and predictive modelling. Comput. Biol. Med., 104, 339–351. (doi:10.1016/j.compbiomed.2018.10.015)
+69. Cantwell CD, Mohamied Y, Tzortzis KN, Garasto S, Houston C, Chowdhury RA, Ng FS, Bharath AA, Peters NS. 2019 Rethinking multiscale cardiac electrophysiology with machine learning and predictive modelling. Comput. Biol. Med., 104, 339–351. ([doi:10.1016/j.compbiomed.2018.10.015](http://dx.doi.org/10.1016/j.compbiomed.2018.10.015))
 
-70. Hoffman MJ, LaVigne NS, Scorse ST, Fenton FH, Cherry EM. 2016 Reconstructing three-dimensional reentrant cardiac electrical wave dynamics using data assimilation. Chaos, 26, 013107. (doi:10.1063/1.4940238)
+70. Hoffman MJ, LaVigne NS, Scorse ST, Fenton FH, Cherry EM. 2016 Reconstructing three-dimensional reentrant cardiac electrical wave dynamics using data assimilation. Chaos, 26, 013107. ([doi:10.1063/1.4940238](http://dx.doi.org/10.1063/1.4940238))
 
-71. Costabal FS, Perdikaris P, Kuhl E. 2019 Multi-fidelity classification using Gaussian processes: accelerating the prediction of large-scale computational models. Comput. Methods Appl. Mech. Eng., 357, 112602. (doi:10.1016/j.cma.2019.112602)
+71. Costabal FS, Perdikaris P, Kuhl E. 2019 Multi-fidelity classification using Gaussian processes: accelerating the prediction of large-scale computational models. Comput. Methods Appl. Mech. Eng., 357, 112602. ([doi:10.1016/j.cma.2019.112602](http://dx.doi.org/10.1016/j.cma.2019.112602))
 
-72. Zhao L, Li Z, Caswell B, Ouyang J, Karniadakis GE. 2018 Active learning of constitutive relation from mesoscopic dynamics for macroscopic modeling of non-Newtonian flows. J. Comput. Phys., 363, 116–127. (doi:10.1016/j.jcp.2018.02.039)
+72. Zhao L, Li Z, Caswell B, Ouyang J, Karniadakis GE. 2018 Active learning of constitutive relation from mesoscopic dynamics for macroscopic modeling of non-Newtonian flows. J. Comput. Phys., 363, 116–127. ([doi:10.1016/j.jcp.2018.02.039](http://dx.doi.org/10.1016/j.jcp.2018.02.039))
 
-73. Li Z *et al.* 2020 General principles for the validation of proarrhythmia risk prediction models: an extension of the CiPA in silico strategy. Clin. Pharmacol. Ther., 107, 102–111. (doi:10.1002/cpt.1647)
+73. Li Z *et al.* 2020 General principles for the validation of proarrhythmia risk prediction models: an extension of the CiPA in silico strategy. Clin. Pharmacol. Ther., 107, 102–111. ([doi:10.1002/cpt.1647](http://dx.doi.org/10.1002/cpt.1647))
 
-74. Niederer SA *et al.* 2011 Verification of cardiac tissue electrophysiology simulators using an N-version benchmark. Phil. Trans. R. Soc. A, 369, 4331–4351. (doi:10.1098/rsta.2011.0139)
+74. Niederer SA *et al.* 2011 Verification of cardiac tissue electrophysiology simulators using an N-version benchmark. Phil. Trans. R. Soc. A, 369, 4331–4351. ([doi:10.1098/rsta.2011.0139](http://dx.doi.org/10.1098/rsta.2011.0139))
 
-75. Land S *et al.* 2015 Verification of cardiac mechanics software: benchmark problems and solutions for testing active and passive material behaviour. Proc. R. Soc. A, 471, 20150641. (doi:10.1098/rspa.2015.0641)
+75. Land S *et al.* 2015 Verification of cardiac mechanics software: benchmark problems and solutions for testing active and passive material behaviour. Proc. R. Soc. A, 471, 20150641. ([doi:10.1098/rspa.2015.0641](http://dx.doi.org/10.1098/rspa.2015.0641))
 
-76. Pathmanathan P, Cordeiro JM, Gray RA. 2019 Comprehensive uncertainty quantification and sensitivity analysis for cardiac action potential models. Front. Physiol., 10, 721. (doi:10.3389/fphys.2019.00721)
+76. Pathmanathan P, Cordeiro JM, Gray RA. 2019 Comprehensive uncertainty quantification and sensitivity analysis for cardiac action potential models. Front. Physiol., 10, 721. ([doi:10.3389/fphys.2019.00721](http://dx.doi.org/10.3389/fphys.2019.00721))
 
-77. Chang KC *et al.* 2017 Uncertainty quantification reveals the importance of data variability and experimental design considerations for in silico proarrhythmia risk assessment. Front. Physiol., 8, 917. (doi:10.3389/fphys.2017.00917)
+77. Chang KC *et al.* 2017 Uncertainty quantification reveals the importance of data variability and experimental design considerations for in silico proarrhythmia risk assessment. Front. Physiol., 8, 917. ([doi:10.3389/fphys.2017.00917](http://dx.doi.org/10.3389/fphys.2017.00917))
 
-78. Chase JG *et al.* 2018 Next-generation, personalised, model-based critical care medicine: a state-of-the art review of in silico virtual patient models, methods, and cohorts, and how to validation them. Biomed. Eng. Online, 17, 24. (doi:10.1186/s12938-018-0455-y)
+78. Chase JG *et al.* 2018 Next-generation, personalised, model-based critical care medicine: a state-of-the art review of in silico virtual patient models, methods, and cohorts, and how to validation them. Biomed. Eng. Online, 17, 24. ([doi:10.1186/s12938-018-0455-y](http://dx.doi.org/10.1186/s12938-018-0455-y))
 
 79. Chase JG, Desaive T, Preiser JC. 2016 Virtual patients and virtual cohorts: a new way to think about the design and implementation of personalized ICU treatments. In *Annual Update in Intensive Care and Emergency Medicine 2016* (ed. JL Vincent), pp. 435–448. New York, NY: Springer International Publishing.
 
-80. Gallego B, Walter SR, Day RO, Dunn AG, Sivaraman V, Shah N, Longhurst CA, Coiera E. 2015 Bringing cohort studies to the bedside: framework for a ‘green button’ to support clinical decision-making. J. Comp. Effectiveness Res., 4, 191–197. (doi:10.2217/cer.15.12)
+80. Gallego B, Walter SR, Day RO, Dunn AG, Sivaraman V, Shah N, Longhurst CA, Coiera E. 2015 Bringing cohort studies to the bedside: framework for a ‘green button’ to support clinical decision-making. J. Comp. Effectiveness Res., 4, 191–197. ([doi:10.2217/cer.15.12](http://dx.doi.org/10.2217/cer.15.12))
 
-81. Willemet M, Chowienczyk P, Alastruey J. 2015 A database of virtual healthy subjects to assess the accuracy of foot-to-foot pulse wave velocities for estimation of aortic stiffness. Am. J. Physiol.-Heart Circ. Physiol., 309, H663–H675. (doi:10.1152/ajpheart.00175.2015)
+81. Willemet M, Chowienczyk P, Alastruey J. 2015 A database of virtual healthy subjects to assess the accuracy of foot-to-foot pulse wave velocities for estimation of aortic stiffness. Am. J. Physiol.-Heart Circ. Physiol., 309, H663–H675. ([doi:10.1152/ajpheart.00175.2015](http://dx.doi.org/10.1152/ajpheart.00175.2015))
 
-82. Moss R, Grosse T, Marchant I, Lassau N, Gueyffier F, Thomas SR. 2012 Virtual patients and sensitivity analysis of the guyton model of blood pressure regulation: towards individualized models of whole-body physiology. PLoS Comput. Biol., 8, 1–16. (doi:10.1371/journal.pcbi.1002571)
+82. Moss R, Grosse T, Marchant I, Lassau N, Gueyffier F, Thomas SR. 2012 Virtual patients and sensitivity analysis of the guyton model of blood pressure regulation: towards individualized models of whole-body physiology. PLoS Comput. Biol., 8, 1–16. ([doi:10.1371/journal.pcbi.1002571](http://dx.doi.org/10.1371/journal.pcbi.1002571))
 
 83. Eymard N *et al.* 2016 Mathematical model of T-cell lymphoblastic lymphoma: disease, treatment, cure or relapse of a virtual cohort of patients. Math. Med. Biol.: A J. IMA, 35, 25–47.
 
-84. Dickson JL *et al.* 2018 Generalisability of a virtual trials method for glycaemic control in intensive care. IEEE Trans. Biomed. Eng., 65, 1543–1553. (doi:10.1109/TBME.2017.2686432)
+84. Dickson JL *et al.* 2018 Generalisability of a virtual trials method for glycaemic control in intensive care. IEEE Trans. Biomed. Eng., 65, 1543–1553. ([doi:10.1109/TBME.2017.2686432](http://dx.doi.org/10.1109/TBME.2017.2686432))
 
-85. Viceconti M, Cobelli C, Haddad T, Himes A, Kovatchev B, Palmer M. 2017 In silico assessment of biomedical products: the conundrum of rare but not so rare events in two case studies. Proc. Inst. Mech. Eng. H, 231, 455–466. (doi:10.1177/0954411917702931)
+85. Viceconti M, Cobelli C, Haddad T, Himes A, Kovatchev B, Palmer M. 2017 In silico assessment of biomedical products: the conundrum of rare but not so rare events in two case studies. Proc. Inst. Mech. Eng. H, 231, 455–466. ([doi:10.1177/0954411917702931](http://dx.doi.org/10.1177/0954411917702931))
 
-86. Clermont G, Bartels J, Kumar R, Constantine G, Vodovotz Y, Chow C. 2004 In silico design of clinical trials: a method coming of age. Crit. Care Med., 32, 2061–2070. (doi:10.1097/01.CCM.0000142394.28791.C3)
+86. Clermont G, Bartels J, Kumar R, Constantine G, Vodovotz Y, Chow C. 2004 In silico design of clinical trials: a method coming of age. Crit. Care Med., 32, 2061–2070. ([doi:10.1097/01.CCM.0000142394.28791.C3](http://dx.doi.org/10.1097/01.CCM.0000142394.28791.C3))
 
 87. Jang KJ, Pant YV, Zhang B, Weimer J, Mangharam R. 2019 Robustness evaluation of computer-aided clinical trials for medical devices. In *Proc. of the Int. Conf. on Cyber-Physical Systems* ICCPS ’19, pp. 163–173. New York, NY: ACM.
 
-88. Haddad T, Himes A, Thompson L, Irony T, Nair R, on Behalf of MDIC Computer Modeling, Participants SWG. 2017 Incorporation of stochastic engineering models as prior information in Bayesian medical device trials. J. Biopharm. Stat., 27, 1089–1103. (doi:10.1080/10543406.2017.1300907)
+88. Haddad T, Himes A, Thompson L, Irony T, Nair R, on Behalf of MDIC Computer Modeling, Participants SWG. 2017 Incorporation of stochastic engineering models as prior information in Bayesian medical device trials. J. Biopharm. Stat., 27, 1089–1103. ([doi:10.1080/10543406.2017.1300907](http://dx.doi.org/10.1080/10543406.2017.1300907))
 
-89. Gosselin MC *et al.* 2014 Development of a new generation of high-resolution anatomical models for medical device evaluation: the virtual population 3.0. Phys. Med. Biol., 59, 5287–5303. (doi:10.1088/0031-9155/59/18/5287)
+89. Gosselin MC *et al.* 2014 Development of a new generation of high-resolution anatomical models for medical device evaluation: the virtual population 3.0. Phys. Med. Biol., 59, 5287–5303. ([doi:10.1088/0031-9155/59/18/5287](http://dx.doi.org/10.1088/0031-9155/59/18/5287))
 
-90. Morrison TM, Pathmanathan P, Adwan M, Margerrison E. 2018 Advancing regulatory science with computational modeling for medical devices at the FDA’s office of science and engineering laboratories. Front. Med., 5, 241. (doi:10.3389/fmed.2018.00241)
+90. Morrison TM, Pathmanathan P, Adwan M, Margerrison E. 2018 Advancing regulatory science with computational modeling for medical devices at the FDA’s office of science and engineering laboratories. Front. Med., 5, 241. ([doi:10.3389/fmed.2018.00241](http://dx.doi.org/10.3389/fmed.2018.00241))
 
-91. Alawad M, Wang L. 2018 Learning domain shift in simulated and clinical data: localizing the origin of ventricular activation from 12-lead electrocardiograms. IEEE Trans. Med. Imaging, 38, 1172–1184. (doi:10.1109/TMI.2018.2880092)
+91. Alawad M, Wang L. 2018 Learning domain shift in simulated and clinical data: localizing the origin of ventricular activation from 12-lead electrocardiograms. IEEE Trans. Med. Imaging, 38, 1172–1184. ([doi:10.1109/TMI.2018.2880092](http://dx.doi.org/10.1109/TMI.2018.2880092))
 
-92. Viceconti M, Henney A, Morley-Fletcher E. 2016 In silico clinical trials: how computer simulation will transform the biomedical industry. Int. J. Clin. Trials, 3, 37–46. (doi:10.18203/2349-3259.ijct20161408)
+92. Viceconti M, Henney A, Morley-Fletcher E. 2016 In silico clinical trials: how computer simulation will transform the biomedical industry. Int. J. Clin. Trials, 3, 37–46. ([doi:10.18203/2349-3259.ijct20161408](http://dx.doi.org/10.18203/2349-3259.ijct20161408))
 
-93. Walmsley J, Rodriguez JF, Mirams GR, Burrage K, Efimov IR, Rodriguez B. 2013 mRNA expression levels in failing human hearts predict cellular electrophysiological remodeling: a population-based simulation study. PLoS ONE, 8, e56359. (doi:10.1371/journal.pone.0056359)
+93. Walmsley J, Rodriguez JF, Mirams GR, Burrage K, Efimov IR, Rodriguez B. 2013 mRNA expression levels in failing human hearts predict cellular electrophysiological remodeling: a population-based simulation study. PLoS ONE, 8, e56359. ([doi:10.1371/journal.pone.0056359](http://dx.doi.org/10.1371/journal.pone.0056359))
 
-94. Smirnov D, Syunyaev R, Deviatiiarov R, Gusev O, Aras K, Koppel A, Efimov I. 2019 Genetic algorithm-based personalized models of human cardiac action potential. bioRxiv 712406. (doi:10.1101/712406)
+94. Smirnov D, Syunyaev R, Deviatiiarov R, Gusev O, Aras K, Koppel A, Efimov I. 2019 Genetic algorithm-based personalized models of human cardiac action potential. bioRxiv 712406. ([doi:10.1101/712406](http://dx.doi.org/10.1101/712406))
 
-95. Tan PM, Buchholz KS, Omens JH, McCulloch AD, Saucerman JJ. 2017 Predictive model identifies key network regulators of cardiomyocyte mechano-signaling. PLoS Comput. Biol., 13, 1–17. (doi:10.1371/journal.pcbi.1005854)
+95. Tan PM, Buchholz KS, Omens JH, McCulloch AD, Saucerman JJ. 2017 Predictive model identifies key network regulators of cardiomyocyte mechano-signaling. PLoS Comput. Biol., 13, 1–17. ([doi:10.1371/journal.pcbi.1005854](http://dx.doi.org/10.1371/journal.pcbi.1005854))
 
-96. Behradfar E, Nygren A, Vigmond EJ. 2014 The role of purkinje-myocardial coupling during ventricular arrhythmia: a modeling study. PLoS ONE, 9, 1–9. (doi:10.1371/journal.pone.0088000)
+96. Behradfar E, Nygren A, Vigmond EJ. 2014 The role of purkinje-myocardial coupling during ventricular arrhythmia: a modeling study. PLoS ONE, 9, 1–9. ([doi:10.1371/journal.pone.0088000](http://dx.doi.org/10.1371/journal.pone.0088000))
 
-97. Quaglino A, Pezzuto S, Koutsourelakis PS, Auricchio A, Krause R. 2018 Fast uncertainty quantification of activation sequences in patient-specific cardiac electrophysiology meeting clinical time constraints. Int. J. Numer. Methods Biomed. Eng., 34, e2985. (doi:10.1002/cnm.2985)
+97. Quaglino A, Pezzuto S, Koutsourelakis PS, Auricchio A, Krause R. 2018 Fast uncertainty quantification of activation sequences in patient-specific cardiac electrophysiology meeting clinical time constraints. Int. J. Numer. Methods Biomed. Eng., 34, e2985. ([doi:10.1002/cnm.2985](http://dx.doi.org/10.1002/cnm.2985))
 
-98. Campos JO, Sundnes J, Rocha BM. 2019 Effects of left ventricle wall thickness uncertainties on cardiac mechanics. Biomech. Model. Mechanobiol., 18, 1415–1427. (doi:10.1007/s10237-019-01153-1)
+98. Campos JO, Sundnes J, Rocha BM. 2019 Effects of left ventricle wall thickness uncertainties on cardiac mechanics. Biomech. Model. Mechanobiol., 18, 1415–1427. ([doi:10.1007/s10237-019-01153-1](http://dx.doi.org/10.1007/s10237-019-01153-1))
 
-99. Ulysses JN, Berg LA, Cherry EM, Liu BR, de Barros BG, Rocha BM, de Queiroz RA. 2018 An optimization-based algorithm for the construction of cardiac purkinje network models. IEEE Trans. Biomed. Eng., 65, 2760–2768. (doi:10.1109/TBME.2018.2815504)
+99. Ulysses JN, Berg LA, Cherry EM, Liu BR, de Barros BG, Rocha BM, de Queiroz RA. 2018 An optimization-based algorithm for the construction of cardiac purkinje network models. IEEE Trans. Biomed. Eng., 65, 2760–2768. ([doi:10.1109/TBME.2018.2815504](http://dx.doi.org/10.1109/TBME.2018.2815504))
 
-100. Rutherford SL, Trew ML, Sands GB, LeGrice IJ, Smaill BH. 2012 High-resolution 3-dimensional reconstruction of the infarct border zone. Circ. Res., 111, 301–311. (doi:10.1161/CIRCRESAHA.111.260943)
+100. Rutherford SL, Trew ML, Sands GB, LeGrice IJ, Smaill BH. 2012 High-resolution 3-dimensional reconstruction of the infarct border zone. Circ. Res., 111, 301–311. ([doi:10.1161/CIRCRESAHA.111.260943](http://dx.doi.org/10.1161/CIRCRESAHA.111.260943))
 
-101. Kazbanov IV, Ten Tusscher KH, Panfilov AV. 2016 Effects of heterogeneous diffuse fibrosis on arrhythmia dynamics and mechanism. Sci. Rep., 6, 20835. (doi:10.1038/srep20835)
+101. Kazbanov IV, Ten Tusscher KH, Panfilov AV. 2016 Effects of heterogeneous diffuse fibrosis on arrhythmia dynamics and mechanism. Sci. Rep., 6, 20835. ([doi:10.1038/srep20835](http://dx.doi.org/10.1038/srep20835))
 
-102. Sengupta PP, Chandrashekhar Y. 2019 The new wave of cardiovascular biomechanics. JACC: Cardiovasc. Imaging, 12, 1297–1299. (doi:10.1016/j.jcmg.2019.05.013)
+102. Sengupta PP, Chandrashekhar Y. 2019 The new wave of cardiovascular biomechanics. JACC: Cardiovasc. Imaging, 12, 1297–1299. ([doi:10.1016/j.jcmg.2019.05.013](http://dx.doi.org/10.1016/j.jcmg.2019.05.013))

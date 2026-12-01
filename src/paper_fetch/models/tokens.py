@@ -81,9 +81,10 @@ def build_token_estimate_breakdown(
     )
     refs = estimate_tokens(
         "\n".join(
-            normalize_text(reference.raw)
+            text
             for reference in references
-            if normalize_text(reference.raw)
+            for text in (reference.group_intro, normalize_text(reference.raw))
+            if text
         )
     )
     return TokenEstimateBreakdown(abstract=abstract, body=body, refs=refs)

@@ -108,3 +108,61 @@ def test_plos_scientific_stars_survive_rendered_markdown(wrapper):
     assert "DRB1*01:01" in rendered.find("td").get_text()
     assert "$x*y$" in result.markdown_text
     assert r"x\*y" not in result.markdown_text
+
+
+def test_mixed_source_runs_surrounding_an_attachment_keep_their_parent():
+    from paper_fetch.providers._article_markdown_jats import parse_jats_xml
+
+    xml = b"""<article xmlns:xlink="http://www.w3.org/1999/xlink"><body>
+    <sec><title>Data</title><wrapper>First <italic>claim</italic> here.
+    <p>Before <supplementary-material id="s1" xlink:href="/data.csv"><label>Dataset</label>
+    <caption><p>Archived measurements.</p></caption></supplementary-material>
+    after <ext-link xlink:href="/source">source</ext-link>.</p>Last.</wrapper></sec></body></article>"""
+    result = parse_jats_xml(xml, source_url="https://example.org/paper")
+    assert result is not None
+    first, attachment, continuation = result.body_sections
+    assert first.heading == "Data" and "First *claim* here." in first.text
+    assert first.text.endswith("Before")
+    assert attachment.kind == "supplementary"
+    assert (
+        "[Dataset](https://example.org/data.csv): Archived measurements."
+        in attachment.text
+    )
+    assert continuation.source_selector == first.source_selector
+    assert continuation.text == "after [source](https://example.org/source).\n\nLast."
+
+
+def test_source_media_with_the_same_landing_url_keep_their_own_identity():
+    from paper_fetch.providers._article_markdown_jats import parse_jats_xml
+
+    xml = b"""<article xmlns:xlink="http://www.w3.org/1999/xlink"><body><sec>
+    <supplementary-material id="files"><label>Files</label>
+    <media id="s1" xlink:href="/files" xlink:title="Dataset A"/>
+    <media id="s2" xlink:href="/files" xlink:title="Dataset B"/>
+    </supplementary-material></sec></body></article>"""
+    result = parse_jats_xml(xml, source_url="https://example.org/paper")
+    assert result is not None
+    assert [(asset["anchor_key"], asset["heading"]) for asset in result.assets] == [
+        ("s1", "Dataset A"),
+        ("s2", "Dataset B"),
+    ]
+    assert "[Dataset A](https://example.org/files)" in result.markdown_text
+    assert "[Dataset B](https://example.org/files)" in result.markdown_text
+
+
+def test_distinct_unlabelled_figures_keep_identity_when_the_image_is_reused():
+    from paper_fetch.providers._article_markdown_jats import parse_jats_xml
+
+    figure = '<fig><caption><p>Repeated panel.</p></caption><graphic xlink:href="panel.png"/></fig>'
+    xml = f'<article xmlns:xlink="http://www.w3.org/1999/xlink"><body><sec>{figure}<p>Intervening result.</p>{figure}</sec></body></article>'
+    result = parse_jats_xml(xml.encode(), source_url="https://example.org/paper")
+    assert result is not None
+    a, b = result.assets
+    assert a["anchor_key"] != b["anchor_key"]
+    assert a["link"] == b["link"] == "https://example.org/panel.png"
+    assert result.markdown_text.count("Repeated panel.") == 2
+    assert (
+        result.markdown_text.index("Repeated panel.")
+        < result.markdown_text.index("Intervening result.")
+        < result.markdown_text.rindex("Repeated panel.")
+    )

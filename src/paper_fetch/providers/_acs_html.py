@@ -3,81 +3,82 @@
 from __future__ import annotations
 
 import copy
-import re
-from collections.abc import Mapping
+from dataclasses import asdict
 from functools import partial
 from typing import Any
 from urllib.parse import urljoin
 
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import BeautifulSoup, Tag
 
+from ..extraction.html.assets.figures import (
+    _figure_assets_from_soup_node,
+    _image_is_formula_asset,
+)
+from ..extraction.html.assets.formulas import extract_formula_assets
 from ..extraction.html.assets.silverchair import promote_silverchair_srcset_originals
-from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.parsing import choose_parser
+from ..extraction.html.signals import HtmlExtractionFailure
 from ..extraction.html.tables import (
     _table_rows_to_ir,
-    render_table_inline_text,
+    render_table_markdown,
     table_header_row_count,
     table_rows,
 )
 from ..extraction.markdown_render.tables import render_grouped_table_block
 from ..extraction.table_grid import normalize_table
+from ..formula.validation import capture_formula_diagnostics
+from ..models import Section, SemanticLosses
+from ..models.markdown import normalize_markdown_text
+from ..quality.html_availability import (
+    HtmlQualityAssessor,
+    require_source_html_fulltext,
+)
 from ..utils import normalize_text
-from ._html_asset_engine import merge_assets_by_identity
 from ._html_authors import (
-    ATYPON_AUTHOR_NOISE_TEXT,
     AuthorExtractionPipeline,
     AuthorStep,
     extract_jsonld_authors,
     extract_meta_authors,
 )
-from ._html_references import extract_numbered_references_from_html
-from ._html_section_markdown import render_retained_text_from_html
-from .atypon_browser_workflow.asset_scopes import extract_scoped_html_assets
-from .atypon_browser_workflow.profile import (
-    _drop_promotional_blocks,
-    _promo_block_tokens,
+from ._html_references import _clean_reference_text as normalize_reference
+from ._html_references import _reference_doi, _reference_label, _reference_year
+from ._html_section_markdown import (
+    mark_source_selectors,
+    render_retained_text_from_html,
+    render_source_sections,
+    render_source_table_cell,
+    source_section_payload,
+    source_selector,
+)
+from .atypon_browser_workflow.asset_scopes import extract_supplementary_assets
+from .atypon_browser_workflow.formulas import (
+    _normalize_display_formula_blocks,
+    _normalize_inline_formula_image_nodes,
+    _normalize_inline_math_nodes,
 )
 
 ACS_JSONLD_ARTICLE_TYPES = frozenset({"article", "scholarlyarticle", "newsarticle"})
-# SITE_UI_COPY_REGRESSION_MARKER: ACS Publications article chrome selectors.
-# STRUCTURAL_UI_COPY_HOOK: ACS provider cleanup policy removes these only from ACS article HTML.
-ACS_DOM_CHROME_SELECTORS = (
-    ".article__copy",
-    ".article__cc-license",
-    ".article__tags",
-    ".articleHeaderHistoryDropzone",
-    ".articleCitedByDropzone",
-    ".TermsAndConditionsDropzone3",
-    ".article-metadata-panel",
-    ".authorInformationSection",
-    ".fig.fig-modal",
-    ".graphical-abstract",
-    ".refs-header-label",
-    ".references-count",
-    ".ref-list",
-    "#sr-fig-viewer-action",
-    ".widget-ArticleDataSupplements",
-    "ol#references",
-    "script",
+
+# SITE_UI_COPY_REGRESSION_MARKER: ACS Publications controls within article roots.
+# STRUCTURAL_UI_COPY_HOOK: Only publishers' dedicated UI components are removed.
+ARTICLE_CONTROLS = (
+    ".article__copy, .articleMetrics, .article-tools, .citationTools, "
+    ".article_content-leftRail, .article_content-rightRail, .articleCitedByDropzone, "
+    ".TermsAndConditionsDropzone3, #sr-fig-viewer-action, .widget-FirstPagePreview, "
+    "nav, [role=navigation], .articleHeaderHistoryDropzone, "
+    ".widget-ArticleFulltext .pdf-notice, .widget-ArticleDataSupplements .figshare-wrapper, "
+    ".widget-ArticleDataSupplements figshare-widget, .fig-orig > .fig-view-orig, "
+    ".fig-orig > a.download-slide, .fig-modal > .close-reveal-modal, "
+    ".table-wrap > .graphic-wrap > a.fig-view-orig, "
+    ".permissionstatement-section-wrapper > .acs-combined-copyright-license, "
+    ".permissionstatement-section-wrapper > .copyright-statement, "
+    ".permissionstatement-section-wrapper > .license, .article__cc-license"
 )
-# SITE_UI_COPY_REGRESSION_MARKER: ACS Publications copy-link chrome labels.
-# STRUCTURAL_UI_COPY_HOOK: ACS provider cleanup policy removes these only after ACS markdown rendering.
-ACS_MARKDOWN_CHROME_PATTERNS = (
-    re.compile(
-        r"\s*Click to copy article link\s+Article link copied!$",
-        flags=re.IGNORECASE | re.MULTILINE,
-    ),
-    re.compile(
-        r"\s*Click to copy section link\s+Section link copied!",
-        flags=re.IGNORECASE,
-    ),
+REFERENCE_CONTROLS = (
+    ".casAbstract, .casContent, .casRecord, .links-group, .NLM_ref-label, "
+    ".refLabel, .referenceLinks, .references__suffix, .citation-links, "
+    ".crossref-doi, .adsDoiReference, .xslopenurl, .google-scholar-ref-link"
 )
-ACS_EMPTY_ABSTRACT_PAIR_PATTERN = re.compile(
-    r"(## Abstract\n\n)(## Abstract\n\n)",
-    flags=re.IGNORECASE,
-)
-ACS_FIGURE_ID_ATTRIBUTES = ("data-id", "content-id", "id")
 
 
 def _extract_jsonld_authors(html_text: str) -> list[str]:
@@ -100,48 +101,23 @@ def extract_authors(html_text: str) -> list[str]:
     return _AUTHOR_PIPELINE(html_text)
 
 
-def _decompose_matching(container: Any, selectors: tuple[str, ...]) -> None:
-    if not isinstance(container, Tag):
-        return
-    for selector in selectors:
-        for node in list(container.select(selector)):
+def _drop(container, selector):
+    for node in container.select(selector):
+        if node.parent is not None:
             node.decompose()
 
 
-def acs_before_block_normalization(container: Any) -> None:
-    _decompose_matching(container, ACS_DOM_CHROME_SELECTORS)
+def _normalize_math_spacing(container: Tag) -> None:
+    # In this Silverchair MathML operator the invisible separator and rspace
+    # together encode an explicit math space.
     for operator in container.find_all(lambda node: node.name in {"mo", "mml:mo"}):
-        if operator.get_text() == "\u2063" and operator.get("rspace"):
+        if operator.get_text() == "⁣" and operator.get("rspace"):
             width = operator["rspace"]
             operator.name = (
                 "mml:mspace" if operator.name.startswith("mml:") else "mspace"
             )
             operator.clear()
             operator.attrs = {"width": width}
-    _drop_promotional_blocks(container, promo_block_tokens=_promo_block_tokens("acs"))
-    # Publisher source wrapping is whitespace inside a heading, not a Markdown
-    # block boundary. Preserve inline tags while joining its source text lines.
-    for heading in container.select("h1, h2, h3, h4, h5, h6"):
-        for text in list(heading.descendants):
-            if isinstance(text, NavigableString):
-                text.replace_with(re.sub(r"\s+", " ", str(text)))
-    # Silverchair can split one labelled table into several visible tables,
-    # each accompanied by a hidden accessibility copy. The provider table hook
-    # keeps distinct visible segments together under their source wrapper.
-    for wrapper in list(container.select(".table-wrap")):
-        note_blocks = []
-        for note in wrapper.select(".table-wrap-foot"):
-            paragraph = BeautifulSoup("", choose_parser()).new_tag("p")
-            paragraph.string = render_retained_text_from_html(
-                note, source_url="https://pubs.acs.org/"
-            )
-            paragraph["data-paper-fetch-markdown"] = "1"
-            note_blocks.append(paragraph)
-            note.decompose()
-        anchor = wrapper
-        for note in note_blocks:
-            anchor.insert_after(note)
-            anchor = note
 
 
 def render_acs_table(node: Tag, *, label: str, caption: str) -> str | None:
@@ -149,7 +125,9 @@ def render_acs_table(node: Tag, *, label: str, caption: str) -> str | None:
     tables = [
         t
         for t in ([node] if node.name == "table" else node.find_all("table"))
-        if not any(p.get("aria-hidden") == "true" for p in [t, *t.parents])
+        if not t.css.match(
+            ".table-overflow:has(table) + .table-modal > table[aria-hidden=true]"
+        )
     ]
     if not tables or (len(tables) == 1 and not tables[0].select("thead [colspan]")):
         return None
@@ -160,14 +138,14 @@ def render_acs_table(node: Tag, *, label: str, caption: str) -> str | None:
         for cell in table.select("thead [colspan]"):
             if int(cell.get("colspan") or 1) <= 1:
                 continue
-            expression = render_table_inline_text(cell)
+            expression = render_source_table_cell(cell)
             if not expression:
                 continue
             # The header's source span still assigns its short child columns;
             # lift only its repeated text, preserving every column and row.
             prefixes.append(expression)
             cell.clear()
-        rows = table_rows(table)
+        rows = table_rows(table, render_inline_text=render_source_table_cell)
         headers = table_header_row_count(table, rows)
         normalized = normalize_table(
             _table_rows_to_ir(rows),
@@ -195,230 +173,364 @@ def render_acs_table(node: Tag, *, label: str, caption: str) -> str | None:
     ).rstrip()
 
 
-def acs_body_container(container: Any) -> None:
-    _decompose_matching(container, ACS_DOM_CHROME_SELECTORS)
-
-
-def select_content_nodes(container: Any, **_kwargs: Any) -> list[Tag]:
-    """Keep a selected Silverchair ``.article-body`` as the extraction root."""
-
-    if not isinstance(container, Tag):
-        return []
-    classes = {
-        normalize_text(str(value))
-        for value in (container.get("class") or [])
-        if normalize_text(str(value))
-    }
-    return [container] if "article-body" in classes else []
-
-
-def _restore_silverchair_figure_download_links(
-    body_container: Any,
-    raw_body_container: Any,
-) -> None:
-    if not isinstance(body_container, Tag) or not isinstance(raw_body_container, Tag):
-        return
-
-    raw_figures: dict[tuple[str, str], list[Tag]] = {}
-    for raw_figure in raw_body_container.select(".fig.fig-section"):
-        if not isinstance(raw_figure, Tag):
+def _remove_object_copies(body: Tag) -> None:
+    # Newer pages wrap each rendition in an extra semantic figure. Both
+    # templates bind the two components through the outer Silverchair ID.
+    for nested in body.select(".fig-section > figure, .fig-modal > figure"):
+        nested.unwrap()
+    figures = {str(f["data-id"]): f for f in body.select(".fig-section[data-id]")}
+    for modal in body.select(".fig-modal"):
+        figure = figures.get(str(modal.get("content-id") or modal.get("id")))
+        if figure is None:
             continue
-        for attribute in ACS_FIGURE_ID_ATTRIBUTES:
-            value = normalize_text(str(raw_figure.get(attribute) or ""))
-            if value:
-                raw_figures.setdefault((attribute, value), []).append(raw_figure)
+        for selector in (
+            ":scope > .fig-label",
+            ":scope > .graphic-wrap",
+            ":scope > .graphic-bottom",
+        ):
+            for component in modal.select(selector):
+                if figure.select_one(selector) is not None:
+                    component.decompose()
+                else:
+                    figure.append(component.extract())
+        _drop(modal, ":scope > .close-reveal-modal")
+        # A paragraph alongside the duplicated components can be an original note.
+        modal.unwrap()
+    for modal in body.select(".table-wrap > .table-modal"):
+        owner = modal.parent
+        if previous := modal.find_previous_sibling():
+            if previous.css.match(".table-overflow") and previous.select_one("table"):
+                _drop(modal, ":scope > table[aria-hidden=true]")
+        for image in modal.select("img[path-from-xml]"):
+            if any(
+                other.get("path-from-xml") == image["path-from-xml"]
+                for other in owner.select(":scope > .fig-graphic img")
+            ):
+                image.decompose()
 
-    for body_figure in body_container.select(".fig.fig-section"):
-        if not isinstance(body_figure, Tag):
-            continue
-        nested_figure = body_figure.select_one(".graphic-wrap, figure")
-        download_link_target = (
-            nested_figure if isinstance(nested_figure, Tag) else body_figure
+
+def extract_asset_html_scopes(body: Tag, *, source_url: str) -> tuple[str, str]:
+    _remove_object_copies(body)
+    supplements: list[str] = []
+    for zone in body.select(".widget-ArticleDataSupplements"):
+        supplements.extend(
+            str(link)
+            for link in zone.select(
+                ".dataSuppLink a[href], :scope > a.js-download-file-gtm-datalayer-event[href]"
+            )
         )
-        matching_raw_figures: list[Tag] = []
-        seen_raw_figures: set[int] = set()
-        for attribute in ACS_FIGURE_ID_ATTRIBUTES:
-            value = normalize_text(str(body_figure.get(attribute) or ""))
-            if not value:
-                continue
-            for raw_figure in raw_figures.get((attribute, value), []):
-                if id(raw_figure) not in seen_raw_figures:
-                    seen_raw_figures.add(id(raw_figure))
-                    matching_raw_figures.append(raw_figure)
-
-        existing_hrefs = {
-            normalize_text(str(anchor.get("href") or ""))
-            for anchor in body_figure.find_all("a", href=True)
-        }
-        for raw_figure in matching_raw_figures:
-            for anchor in raw_figure.find_all("a", href=True):
-                href = normalize_text(str(anchor.get("href") or ""))
-                if (
-                    "/downloadfile/downloadimage.aspx" not in href.lower()
-                    or href in existing_hrefs
-                ):
-                    continue
-                download_link_target.append(copy.deepcopy(anchor))
-                existing_hrefs.add(href)
-
-
-def extract_asset_html_scopes(
-    body_container: Any,
-    supplementary_container: Any,
-    *,
-    publisher: str,
-    source_url: str | None = None,
-    raw_body_container: Any | None = None,
-    content_fragment_html,
-    atypon_browser_workflow_supplementary_sections,
-) -> tuple[str, str]:
-    del source_url
-    for node in list(atypon_browser_workflow_supplementary_sections(body_container)):
-        node.decompose()
-
-    supplementary_source = (
-        raw_body_container
-        if isinstance(raw_body_container, Tag)
-        else supplementary_container
-    )
-    supplementary_html = "\n".join(
-        str(node)
-        for node in atypon_browser_workflow_supplementary_sections(supplementary_source)
-        if normalize_text(node.get_text(" ", strip=True))
-    )
-    _restore_silverchair_figure_download_links(body_container, raw_body_container)
-    graphics = []
-    for wrapper in supplementary_source.select(".graphical-abstract"):
-        graphic = wrapper.select_one(".fig-graphic")
-        label = wrapper.select_one(".graphical-abstract-label")
-        if graphic and label:
-            graphic = copy.deepcopy(graphic)
+        zone.decompose()
+    for visual in body.select(".graphical-abstract"):
+        for graphic in visual.select(".fig-graphic"):
             graphic.name = "figure"
-            graphic["data-acs-visual-abstract"] = ""
-            caption = BeautifulSoup("", choose_parser()).new_tag("figcaption")
-            caption.string = label.get_text(" ", strip=True)
+            caption = Tag(name="figcaption")
+            label = visual.select_one(".graphical-abstract-label")
+            caption.string = (
+                label.get_text(" ", strip=True) if label else "Visual Abstract"
+            )
             graphic.append(caption)
-            graphics.append(str(graphic))
-    return (
-        "\n".join(
-            [content_fragment_html(body_container, publisher=publisher), *graphics]
-        ),
-        supplementary_html,
-    )
+    return str(body), "\n".join(supplements)
 
 
-def _clean_acs_markdown_chrome(markdown_text: str) -> str:
-    text = markdown_text
-    for pattern in ACS_MARKDOWN_CHROME_PATTERNS:
-        text = pattern.sub("", text)
-    text = ACS_EMPTY_ABSTRACT_PAIR_PATTERN.sub(r"\1", text)
-    return text
-
-
-def _clean_reference_text(node: Tag) -> str:
-    citation = node.select_one(".NLM_citation") or node
-    clone = copy.deepcopy(citation)
-    if not isinstance(clone, Tag):
-        return ""
-    for selector in (
-        ".casAbstract",
-        ".casContent",
-        ".casRecord",
-        ".links-group",
-        ".NLM_ref-label",
-        ".refLabel",
-        ".referenceLinks",
-        ".references__suffix",
-        ".google-scholar",
-        ".ext-link",
-        "a[href*='scholar.google']",
-        "a[href*='getFTRLinkout']",
-        "script",
-    ):
-        for match in list(clone.select(selector)):
-            match.decompose()
-
-    text = normalize_text(render_html_inline_node(clone))
-    text = re.sub(r"\s+([,.;:])", r"\1", text)
-    text = re.sub(r"DOI:\s+", "DOI: ", text, flags=re.IGNORECASE)
-    return normalize_text(text)
-
-
-def _reference_year(text: str) -> str | None:
-    match = re.search(r"\b((?:18|19|20)\d{2})\b", text)
-    return match.group(1) if match else None
-
-
-def _reference_doi(node: Tag) -> str | None:
-    citation = node.select_one(".NLM_citation")
-    doi = (
-        normalize_text(str(citation.get("data-doi") or ""))
-        if isinstance(citation, Tag)
-        else ""
-    )
-    return doi or None
-
-
-def extract_references(html_text: str) -> list[dict[str, str | None]]:
-    if not normalize_text(html_text):
-        return []
-    soup = BeautifulSoup(html_text, choose_parser())
-    nodes = [
-        node for node in soup.select("ol#references > li") if isinstance(node, Tag)
-    ]
-    if not nodes:
-        return extract_numbered_references_from_html(html_text)
-
-    references: list[dict[str, str | None]] = []
-    for index, node in enumerate(nodes, start=1):
-        raw = _clean_reference_text(node)
-        if not raw:
-            continue
-        references.append(
-            {
-                "label": f"{index}.",
-                "raw": raw,
-                "doi": _reference_doi(node),
-                "year": _reference_year(raw),
-            }
+def _bibliography(body, source_url):
+    references: list[dict[str, Any]] = []
+    for node in body.select(".ref-list .ref, ol#references > li"):
+        citations = node.select(".mixed-citation, .NLM_citation") or node.select(
+            ".ref-body"
         )
+        for citation in citations:
+            label = _reference_label(node, fallback_index=len(references) + 1)
+            _drop(citation, REFERENCE_CONTROLS)
+            doi = str(citation.get("data-doi") or "") or _reference_doi(citation)
+            for field in citation.select("div"):
+                field.name = "span"
+            raw = normalize_reference(
+                render_retained_text_from_html(citation, source_url=source_url)
+            )
+            if raw:
+                year = citation.select_one(".NLM_year, .year")
+                references.append(
+                    dict(
+                        label=label,
+                        raw=raw,
+                        doi=doi,
+                        year=year.get_text(strip=True)
+                        if year
+                        else _reference_year(citation, raw),
+                    )
+                )
+            citation.decompose()
+        if citations:
+            _drop(
+                node,
+                ":scope > .ref-content > .label, :scope > .ref-content > .ref-label, :scope > .label",
+            )
+            if node.name == "li" and not node.get_text(strip=True):
+                node.decompose()
     return references
 
 
-def finalize_extraction(
-    html_text: str,
-    source_url: str,
-    markdown_text: str,
-    extraction: Mapping[str, Any],
-    *,
-    metadata: Mapping[str, Any] | None = None,
-) -> tuple[str, dict[str, Any]]:
-    del metadata
-    finalized = dict(extraction)
-    abstracts = list(finalized.get("abstract_sections") or [])
-    for node in BeautifulSoup(html_text, choose_parser()).select(".graphical-abstract"):
-        label = node.select_one(".graphical-abstract-label")
-        image = node.select_one(".fig-graphic img")
-        url = (image.get("data-src") or image.get("src")) if image else None
-        if label and url:
-            abstracts.append(
-                {
-                    "heading": label.get_text(" ", strip=True),
-                    "kind": "abstract",
-                    "text": f"![Visual Abstract]({urljoin(source_url, str(url))})",
-                    "order": len(abstracts),
-                }
+def _regions(body: Tag):
+    for abstract in body.select(
+        ".abstract, .graphical-abstract, .NLM_abstract, [role=doc-abstract]"
+    ):
+        if not abstract.find_parent(class_="graphical-abstract"):
+            abstract["data-paper-fetch-section-kind"] = "abstract"
+    for visual in body.select(".graphical-abstract"):
+        # Silverchair's nested section is the image area of the labelled abstract.
+        inner = visual.select_one(":scope > section.graphicalAbstract")
+        if inner is not None:
+            inner.name = "div"
+            if inner.get("lang") and not visual.get("lang"):
+                visual["lang"] = inner["lang"]
+    for heading in body.select("h2.abstract-title"):
+        sibling = heading.find_next_sibling()
+        target = sibling.select_one(".abstract") if sibling else None
+        if sibling and sibling.css.match(".abstract"):
+            target = sibling
+        if target is not None:
+            target.insert(0, heading.extract())
+    for heading in body.select(
+        "h2.backnotes-title, h2.backreferences-title, h2.backacknowledgements-title, h2.backsection-title"
+    ):
+        role = "back_matter"
+        peers = []
+        for peer in heading.next_siblings:
+            if isinstance(peer, Tag) and (
+                peer.name in {"h1", "h2", "h3", "h4", "h5", "h6"}
+                or peer.css.match(".permissionstatement-section-wrapper")
+            ):
+                break
+            peers.append(peer)
+        if heading.css.match(".backnotes-title") and any(
+            isinstance(p, Tag) and p.select_one("a.supplementary-material-link")
+            for p in peers
+        ):
+            role = "supplementary"
+        wrapper = Tag(
+            name="section",
+            attrs={
+                "data-paper-fetch-section-kind": role,
+                "data-paper-fetch-source": source_selector(heading),
+            },
+        )
+        heading.wrap(wrapper)
+        for peer in peers:
+            wrapper.append(peer.extract())
+        if heading.css.match(".backreferences-title"):
+            heading.decompose()
+    for section in body.select(".NLM_sec"):
+        section.name = "section"
+    for selector, role in (
+        (".widget-ArticleDataSupplements", "supplementary"),
+        (".NLM_back, .ref-list, ol#references", "back_matter"),
+        (".article-metadata-panel", "front_matter"),
+    ):
+        for zone in body.select(selector):
+            zone["data-paper-fetch-section-kind"] = role
+
+
+def _objects(body, source_url, losses):
+    _remove_object_copies(body)
+    _drop(body, ARTICLE_CONTROLS)
+    _normalize_math_spacing(body)
+    _normalize_display_formula_blocks(body, losses)
+    for label in body.select(".formula-wrap > .label"):
+        formula = label.find_previous_sibling()
+        if formula is not None and formula.has_attr("data-paper-fetch-markdown"):
+            # The generated heading already includes this formula's own label.
+            number = label.get_text(strip=True).removeprefix("(").removesuffix(")")
+            if next(formula.stripped_strings, "") == f"**Equation {number}.**":
+                label.decompose()
+    _normalize_inline_math_nodes(body, losses)
+    _normalize_inline_formula_image_nodes(body, losses)
+    for figure in body.select(".fig-section, .fig-modal"):
+        # Both renditions use one figure label in the toolbar and another by the caption.
+        caption = figure.select_one(".graphic-bottom")
+        label = figure.select_one(":scope > .fig-label")
+        img = figure.select_one(".graphic-wrap img")
+        if img:
+            img["alt"] = (
+                label.get_text(" ", strip=True) if label else img.get("alt") or "Figure"
             )
-    if abstracts:
-        finalized["abstract_sections"] = abstracts
-    markdown_text = _clean_acs_markdown_chrome(markdown_text)
-    extracted_authors = extract_authors(html_text)
-    if extracted_authors:
-        finalized["extracted_authors"] = extracted_authors
-    extracted_references = extract_references(html_text)
-    if extracted_references:
-        finalized["references"] = extracted_references
-    return markdown_text, finalized
+            img["data-paper-fetch-inline-alt"] = img["alt"]
+            img["data-paper-fetch-inline-src"] = urljoin(
+                source_url, str(img.get("data-src") or img.get("src") or "")
+            )
+        if caption:
+            caption.name = "figcaption"
+            if lbl := caption.select_one(".fig-label"):
+                if label is not None:
+                    label.decompose()
+                lbl.name = "strong"
+                lbl.insert_after(" ")
+        figure.name = "figure"
+    for graphic in body.select(
+        ".graphical-abstract .fig-graphic img, .table-wrap .fig-graphic img"
+    ):
+        visual = graphic.find_parent(class_="graphical-abstract")
+        label = (
+            visual.select_one(".graphical-abstract-label")
+            if visual
+            else graphic.find_parent(class_="table-wrap").select_one(
+                ".table-wrap-title .label"
+            )
+        )
+        graphic["alt"] = (
+            label.get_text(" ", strip=True).rstrip(".")
+            if label
+            else graphic.get("alt", "")
+        )
+        graphic["data-paper-fetch-inline-alt"] = graphic["alt"]
+        graphic["data-paper-fetch-inline-src"] = urljoin(
+            source_url, str(graphic.get("data-src") or graphic.get("src") or "")
+        )
+    for wrapper in body.select(".table-wrap"):
+        title = wrapper.select_one(":scope > .table-wrap-title")
+        label = (
+            render_retained_text_from_html(
+                title.select_one(".label"), source_url=source_url
+            )
+            if title
+            else ""
+        )
+        caption = (
+            render_retained_text_from_html(
+                title.select_one(".caption"), source_url=source_url
+            )
+            if title
+            else ""
+        )
+        tables = wrapper.find_all("table")
+        if tables:
+            block = render_acs_table(wrapper, label=label, caption=caption)
+            if not block:
+                block = render_table_markdown(
+                    tables[0],
+                    label=label,
+                    caption=caption,
+                    render_inline_text=render_source_table_cell,
+                )
+            rendered = Tag(name="p", attrs={"data-paper-fetch-markdown": "1"})
+            rendered.string = block
+            tables[0].replace_with(rendered)
+            for table in tables[1:]:
+                table.decompose()
+            if title:
+                title.decompose()
+        elif title:
+            title.name = "p"
+            title["data-paper-fetch-markdown"] = "1"
+            title.string = " ".join(
+                filter(None, (f"**{label}**" if label else "", caption))
+            )
+        for note in wrapper.select(".table-wrap-foot > .fn"):
+            text = render_retained_text_from_html(note, source_url=source_url)
+            note.name = "p"
+            note["data-paper-fetch-markdown"] = "1"
+            note.string = text
+
+
+def _article_root(soup):
+    current = soup.select_one(".article-body")
+    if current is not None:
+        return current
+    legacy = soup.select_one(
+        '[property="articleBody"], #articleBody, .hlFld-Fulltext, .article_content'
+    )
+    if legacy is not None:
+        return legacy.find_parent("article") or legacy
+    return soup.select_one("article:not(figshare-widget article)")
+
+
+def refine_selected_container(node, **_kwargs):
+    root = node
+    while root.parent is not None:
+        root = root.parent
+    return _article_root(root) or node
+
+
+def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
+    body = _article_root(soup)
+    if body is None:
+        raise HtmlExtractionFailure(
+            "article_container_not_found", "ACS article container is missing."
+        )
+    mark_source_selectors(body)
+    if heading := body.select_one("h1"):
+        _drop(heading, ".article__copy")
+        if (metadata or {}).get("title") is None:
+            title = " ".join(heading.stripped_strings)
+        if normalize_text(heading.get_text(" ", strip=True)) == title:
+            heading.decompose()
+    if not (metadata or {}).get("title") and (
+        heading := soup.select_one("article > h1:has(.article__copy)")
+    ):
+        _drop(heading, ".article__copy")
+        title = normalize_text(heading.get_text(" ", strip=True))
+    for link in body.select("a[href]"):
+        if not str(link["href"]).startswith(("#", "javascript:")):
+            link["href"] = urljoin(source_url, str(link["href"]))
+    sections = []
+    top = body.find_parent(class_="content-inner-wrap")
+    if top:
+        for foot in top.select(":scope > .widget-ArticleTopInfo .wi-footnotes"):
+            mark_source_selectors(foot)
+            sections.extend(
+                render_source_sections(foot, kind="front_matter", source_url=source_url)
+            )
+    asset_body, asset_supplement = extract_asset_html_scopes(
+        copy.deepcopy(body), source_url=source_url
+    )
+    assets = scoped_asset_extractor(
+        asset_body,
+        source_url,
+        asset_profile="all",
+        supplementary_html_text=asset_supplement,
+    )
+    references = _bibliography(body, source_url)
+    _drop(
+        body,
+        ".refs-header-label:has(+ ol#references) > h2, .refs-header-label:has(+ ol#references) > .references-count",
+    )
+    _regions(body)
+    losses = SemanticLosses()
+    _objects(body, source_url, losses)
+    evidence: list[Section] = []
+    sections.extend(
+        render_source_sections(
+            body,
+            source_url=source_url,
+            evidence=evidence,
+            render_table_cell=render_source_table_cell,
+        )
+    )
+    for section in sections:
+        section.text = normalize_markdown_text(section.text)
+    markdown, payload = source_section_payload(sections, title=title)
+    diagnostics = HtmlQualityAssessor("acs").assess(
+        markdown,
+        dict(metadata or {}),
+        title=title,
+        final_url=source_url,
+        html_text=html_text,
+        confirmed_body_sections=evidence,
+    )
+    capture_formula_diagnostics(losses, count_fallbacks=True)
+    payload.update(
+        references=references,
+        extracted_assets=assets,
+        extracted_authors=extract_authors(html_text),
+        availability_diagnostics=diagnostics.to_dict(),
+        semantic_losses=asdict(losses),
+        container_tag=body.name,
+        container_scope="article",
+        container_selector=source_selector(body),
+        container_synthetic=False,
+        container_text_length=len(body.get_text(" ", strip=True)),
+    )
+    require_source_html_fulltext(diagnostics, markdown, payload)
+    return markdown, payload
 
 
 def scoped_asset_extractor(
@@ -445,39 +557,36 @@ def scoped_asset_extractor(
             )
             graphic.name = "figure"
 
-    # Run abstract figures in their own scope. Silverchair's main-figure
-    # download controls are positional and apply only to the body set.
-    visual_figures = [
-        node.extract() for node in soup.select("[data-acs-visual-abstract]")
-    ]
-    assets = merge_assets_by_identity(
-        extract_scoped_html_assets(
-            promote_silverchair_srcset_originals(str(soup)),
-            source_url,
-            **kwargs,
-        )
+    # Extract within each source object. Two figures may use the same
+    # rendition URL, while the label and caption belong to each one's owner.
+    soup = BeautifulSoup(
+        promote_silverchair_srcset_originals(str(soup)), choose_parser()
     )
-    # Generic image alt text is shared across chemical graphics. Use their
-    # owning table labels so download-result merging cannot collapse them.
-    for asset in assets:
-        if table_info := table_graphics.get(asset.get("dom_id", "")):
-            asset["heading"], asset["caption"] = table_info
-    if kwargs.get("asset_profile") != "none":
-        from ..extraction.html.assets.figures import extract_figure_assets
-
-        for graphic in visual_figures:
-            assets.extend(extract_figure_assets(str(graphic), source_url))
+    assets = []
+    for owner in soup.select(".fig-section, .fig-modal, figure, .js-fig-section"):
+        if owner.find_parent(["figure"]) or owner.find_parent(class_="fig-section"):
+            continue
+        owner_id = owner.get("data-id") or owner.get("id") or source_selector(owner)
+        images = [
+            image for image in owner.select("img") if not _image_is_formula_asset(image)
+        ]
+        for i, asset in enumerate(
+            _figure_assets_from_soup_node(owner, soup, source_url), 1
+        ):
+            asset["anchor_key"] = f"acs:figure:{owner_id}:{i}"
+            if images and (src := images[int(asset["asset_order"])].get("src")):
+                asset["source_href"] = str(src)
+                asset["source_page_url"] = source_url
+            if info := table_graphics.get(asset.get("dom_id", "")):
+                asset["heading"], asset["caption"] = info
+            assets.append(asset)
+    assets.extend(extract_formula_assets(str(soup), source_url))
+    if kwargs.get("asset_profile") == "all":
+        supplements = BeautifulSoup(
+            kwargs.get("supplementary_html_text") or "", choose_parser()
+        )
+        for link in supplements.select("a[href]"):
+            for asset in extract_supplementary_assets(str(link), source_url):
+                asset["anchor_key"] = "acs:supplement:" + source_selector(link)
+                assets.append(asset)
     return assets
-
-
-__all__ = [
-    "ATYPON_AUTHOR_NOISE_TEXT",
-    "acs_before_block_normalization",
-    "acs_body_container",
-    "extract_asset_html_scopes",
-    "extract_authors",
-    "extract_references",
-    "finalize_extraction",
-    "scoped_asset_extractor",
-    "select_content_nodes",
-]

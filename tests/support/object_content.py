@@ -579,37 +579,6 @@ def assert_figure_bindings(fixture, soup, article, markdown):
         ]
         if inline_assets and not figure.find_parent("floats"):
             position_node = parent if parent is not None else figure
-            if fixture.provider == "royalsocietypublishing":
-                # Royal's asset renderer inserts figures beside their first
-                # explicit reveal callout, rather than a trailing DOM gallery.
-                number = label[1] if label else ""
-                body = soup.select_one(".article-body")
-                mention = (
-                    next(
-                        (
-                            t
-                            for t in body.strings
-                            if number
-                            and re.search(
-                                r"\bfig(?:ure)?\.?\s*"
-                                + re.escape(number)
-                                + r"(?:[a-z]|\b)",
-                                str(t),
-                                re.I,
-                            )
-                            and not t.find_parent(class_="fig-section")
-                        ),
-                        None,
-                    )
-                    if body
-                    else None
-                )
-                if mention is not None:
-                    position_node = (
-                        mention.find_parent("p")
-                        or mention.find_parent(class_="block-child-p")
-                        or mention.parent
-                    )
             assert_object_position(
                 position_node,
                 markdown,

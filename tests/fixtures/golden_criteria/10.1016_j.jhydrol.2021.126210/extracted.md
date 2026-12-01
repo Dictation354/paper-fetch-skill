@@ -6,7 +6,7 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10848
+token_estimate: 10904
 ---
 
 # The interactions between hydrological drought evolution and precipitation-streamflow relationship
@@ -254,6 +254,8 @@ The research is financially supported by the National Key Research and Developme
 <a id="elsevier-s0095"></a>
 
 Supplementary data to this article can be found online at https://doi.org/10.1016/j.jhydrol.2021.126210.
+
+## Appendix A Supplementary data
 
 <a id="elsevier-s0100"></a>
 

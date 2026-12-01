@@ -15,7 +15,6 @@ from ..extraction.html.formula_rules import (
 )
 from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.parsing import choose_parser
-from ..extraction.html.provider_rules import cleanup_policy_for_profile
 from ..extraction.html.shared import soup_root as _soup_root
 from ..extraction.markdown_render.formulas import (
     html_formula_latex_from_node,
@@ -26,6 +25,7 @@ from ._ams_markdown import _normalize_ams_label_text
 from ._article_markdown_math import (
     render_external_mathml_expression,
 )
+from ._html_section_markdown import source_selector
 
 # AMS Atypon XSL emits display equation ids as E1/E02/E2a and unnumbered
 # equation ids as UE1/UE02. Keep this provider-owned because it is DOM-source
@@ -77,26 +77,6 @@ def prepare_source_images(container: Any, source_url: str) -> None:
                 node[attr] = urljoin(source_url, value)
 
 
-def ams_before_block_normalization(container: Any) -> None:
-    _normalize_ams_dom(container)
-
-
-def ams_after_block_normalization(container: Any) -> None:
-    _normalize_ams_dom(container)
-
-
-def ams_body_container(container: Any) -> None:
-    _normalize_ams_dom(container)
-
-
-def ams_asset_body_container(container: Any) -> None:
-    _normalize_ams_dom(container)
-
-
-def ams_asset_figure_extraction(container: Any) -> None:
-    _normalize_ams_dom(container)
-
-
 def _normalize_nested_sup_sub(container: Any) -> None:
     if not isinstance(container, Tag):
         return
@@ -135,14 +115,13 @@ def _normalize_ams_formula_dom(container: Any) -> None:
         if "display-formula" not in classes:
             classes.append("display-formula")
             node["class"] = classes
-    for selector in AMS_MATHJAX_RENDERED_SELECTORS:
-        for node in list(container.select(selector)):
-            if isinstance(node, Tag):
-                _move_rendered_mathml_source_before_node(node)
-    for selector in AMS_MATHJAX_RENDERED_SELECTORS:
-        for node in list(container.select(selector)):
-            if isinstance(node, Tag):
-                node.decompose()
+    for node in list(container.select(", ".join(AMS_MATHJAX_RENDERED_SELECTORS))):
+        parent = node.parent
+        if not isinstance(parent, Tag):
+            continue
+        _move_rendered_mathml_source_before_node(node)
+        if _has_mathml_outside_node(parent, node):
+            node.decompose()
     for script in list(container.find_all("script")):
         if not isinstance(script, Tag):
             continue
@@ -393,10 +372,7 @@ def _caption_paragraph_texts(wrapper: Any) -> list[str]:
     for paragraph in wrapper.find_all("p", recursive=False):
         if not isinstance(paragraph, Tag):
             continue
-        class_blob = " ".join(
-            str(item) for item in (paragraph.get("class") or [])
-        ).lower()
-        if "citation" in class_blob:
+        if "citation" in paragraph.get("class", []):
             continue
         text = _render_ams_inline_text(paragraph)
         if text:
@@ -454,20 +430,6 @@ def _normalize_ams_table_captions(container: Any) -> None:
                     paragraph["data-paper-fetch-markdown"] = "1"
 
 
-def _footnote_label_text(node: Any) -> str:
-    if not isinstance(node, Tag):
-        return ""
-    for selector in (".label", "label"):
-        label_node = node.select_one(selector)
-        if isinstance(label_node, Tag):
-            text = normalize_text(label_node.get_text("", strip=True)).strip("[]().")
-            if text:
-                return text
-    node_id = normalize_text(str(node.get("id") or ""))
-    match = re.search(r"(?:^|[-_])FN([A-Za-z0-9]+)$", node_id, flags=re.IGNORECASE)
-    return match.group(1) if match else ""
-
-
 def _normalize_ams_footnotes(container: Any) -> None:
     if not isinstance(container, Tag):
         return
@@ -477,33 +439,19 @@ def _normalize_ams_footnotes(container: Any) -> None:
     for group in list(container.select(".footnoteGroup")):
         if not isinstance(group, Tag):
             continue
-        notes: list[tuple[str, str]] = []
+        if not group.select_one(":scope > h2") and group.select_one(".footnote"):
+            heading = soup.new_tag("h2")
+            heading["data-paper-fetch-source"] = source_selector(group)
+            heading.string = "Footnotes"
+            group.insert(0, heading)
         for note in group.select(".footnote"):
-            if not isinstance(note, Tag):
-                continue
-            label = _footnote_label_text(note)
-            if not label:
-                continue
-            label_markup = label
-            for label_node in list(note.select(".label, label")):
-                if isinstance(label_node, Tag):
-                    if label_node.find("a", href=True):
-                        label_markup = _render_ams_inline_text(label_node)
-                    label_node.decompose()
-            text = _render_ams_inline_text(note)
-            if text:
-                notes.append((label_markup, text))
-        if not notes:
-            continue
-        group.clear()
-        heading = soup.new_tag("h2")
-        heading.string = "Footnotes"
-        group.append(heading)
-        for label, text in notes:
-            paragraph = soup.new_tag("p")
-            paragraph["data-paper-fetch-markdown"] = "1"
-            paragraph.append(f"<sup>{label}</sup> {text}")
-            group.append(paragraph)
+            label = note.select_one(":scope > .label, :scope > label")
+            if label is not None:
+                label.name = "sup"
+                paragraph = label.find_next_sibling()
+                if paragraph is not None and paragraph.name == "p":
+                    paragraph.insert(0, " ")
+                    paragraph.insert(0, label.extract())
 
 
 def _is_descendant_of_any_ams_node(node: Any, ancestors: list[Any]) -> bool:
@@ -590,6 +538,18 @@ def _normalize_ams_asset_nodes(container: Any) -> None:
     for node in nodes:
         full_size_href = _ams_gallery_href(node) or _ams_full_image_src(node)
         inline_image = _ams_inline_image(node)
+        if (
+            inline_image is None
+            and "tableWrap" in node.get("class", ())
+            and full_size_href
+        ):
+            # An image-only table can expose just its gallery rendition.
+            inline_image = Tag(name="img", attrs={"src": full_size_href})
+            anchor = node.select_one(".gallery-link")
+            if anchor is not None:
+                anchor.insert_before(inline_image)
+            else:
+                node.append(inline_image)
         if isinstance(inline_image, Tag):
             lazy_src = normalize_text(str(inline_image.get("data-image-src") or ""))
             if lazy_src:
@@ -607,18 +567,15 @@ def _normalize_ams_asset_nodes(container: Any) -> None:
 def _drop_ams_chrome(container: Any) -> None:
     if not isinstance(container, Tag):
         return
-    cleanup_policy = cleanup_policy_for_profile("ams")
-    for selector in cleanup_policy.dom_postprocess_cleanup_selectors:
-        try:
-            matches = list(container.select(selector))
-        except Exception:
-            continue
-        for node in matches:
-            if isinstance(node, Tag) and node is not container:
-                node.decompose()
+    for node in container.select(
+        "figure .figure-text-wrapper > p.citation, figure .figure-text-wrapper li.download-figure, "
+        ".image-wrapper > button[data-popover-anchor], .figure-image-wrapper .gallery-link, "
+        ".tableWrap .gallery-link, .reference > .citationActions"
+    ):
+        node.decompose()
 
 
-def _normalize_ams_dom(container: Any) -> None:
+def _normalize_ams_dom(container: Any, *, source_sections: bool = False) -> None:
     for paragraph in container.select("div.p"):
         paragraph["role"] = "paragraph"
     for paragraph in container.select("p"):
@@ -629,8 +586,18 @@ def _normalize_ams_dom(container: Any) -> None:
                 raw = Tag(name="span", attrs={"data-paper-fetch-markdown": "1"})
                 raw.string = "&emsp;" * len(prefix[1])
                 first.replace_with(raw, str(first)[len(prefix[1]) :])
-    for keywords in list(container.select("#articleBody > .keywords")):
-        keywords.decompose()
+    for keywords in container.select("#articleBody > .keywords"):
+        for field in keywords.select(":scope > #keywordsLabel, :scope > a"):
+            field.decompose()
+        for separator in list(keywords.children):
+            if isinstance(separator, NavigableString) and str(separator).strip() in {
+                "",
+                ";",
+                ",",
+            }:
+                separator.extract()
+        if not keywords.contents:
+            keywords.decompose()
     # In appendix algorithms the publisher uses one <p> per physical line,
     # including the continuation of the same max-set condition.
     for paragraph in list(container.select("app p")):
@@ -654,19 +621,10 @@ def _normalize_ams_dom(container: Any) -> None:
         for child in list(continuation.contents):
             paragraph.append(child.extract())
         continuation.decompose()
-    for heading in list(container.select(".abstract h3.abstractTitle")):
-        if heading.get_text(strip=True).casefold() != "significance statement":
-            continue
-        statement = heading.parent
-        abstract = heading.find_parent(class_="abstract")
-        if abstract is not None and statement is not abstract:
-            statement.name = "section"
-            statement["class"] = ["abstract"]
-            heading.name = "h2"
-            abstract.insert_after(statement.extract())
     _normalize_nested_sup_sub(container)
     _normalize_ams_formula_dom(container)
-    _normalize_ams_figure_captions(container)
+    if not source_sections:
+        _normalize_ams_figure_captions(container)
     _normalize_ams_table_captions(container)
     _normalize_ams_footnotes(container)
     _normalize_ams_inline_markup_nodes(container)
@@ -710,7 +668,10 @@ def _ams_inline_image(node: Any) -> Any:
     for image in node.find_all("img"):
         if not isinstance(image, Tag):
             continue
-        if image.find_parent("pf-box") is not None:
+        if (
+            image.find_parent("pf-box") is not None
+            or image.find_parent(attrs={"data-popover": True}) is not None
+        ):
             continue
         return image
     return None
@@ -724,86 +685,13 @@ def refine_selected_container(
     container_completeness_score,
     score_container,
 ) -> Any:
-    del direct_child_tags, class_tokens
+    del direct_child_tags, class_tokens, container_completeness_score, score_container
     root = node
-    while getattr(root, "parent", None) is not None:
+    while root.parent is not None:
         root = root.parent
-
-    candidates: list[Any] = []
-    for selector in (
-        ".component-content-item.component-container.container-fulltext-display",
-        "#articleBody",
-        "#contentRoot",
-        ".component-content-item.component-content-html",
-    ):
-        try:
-            candidates.extend(root.select(selector))
-        except Exception:
-            continue
-    if not candidates:
-        return node
-
-    def candidate_key(candidate: Any) -> tuple[int, int, float]:
-        text_length = len(normalize_text(candidate.get_text(" ", strip=True)))
-        return (
-            container_completeness_score(candidate),
-            text_length,
-            score_container(candidate),
-        )
-
-    return max(candidates, key=candidate_key)
-
-
-def select_content_nodes(
-    container: Any,
-    *,
-    structural_abstract_nodes,
-    nodes_from_selectors,
-    content_abstract_selectors,
-    content_body_selectors,
-    select_availability_nodes,
-    dedupe_top_level_nodes,
-    is_tag,
-) -> list[Any]:
-    del content_abstract_selectors, content_body_selectors
-    abstract_nodes = list(structural_abstract_nodes(container))
-    if not abstract_nodes:
-        abstract_nodes = nodes_from_selectors(
-            container,
-            (
-                "#abstracts",
-                "section[role='doc-abstract']",
-                ".abstract",
-                ".abstractSection",
-                ".NLM_abstract",
-                ".component-content-summary.abstract_or_excerpt",
-                ".component-container.container-abstract-display",
-                "section.abstract",
-            ),
-        )
-    body_nodes = nodes_from_selectors(
-        container,
-        (
-            "#articleBody",
-            "#contentRoot",
-            "#bodymatter",
-            "[property='articleBody']",
-            "[itemprop='articleBody']",
-            ".article__body",
-            ".article-body",
-            ".article__fulltext",
-            ".articleFullText",
-            ".NLM_body",
-            ".component-content-html",
-            ".container-fulltext-display",
-            ".body",
-            "section.body",
-        ),
+    return (
+        root.select_one(".container-fulltext-display")
+        or root.select_one("#contentRoot")
+        or root.select_one("#articleBody")
+        or node
     )
-    availability_nodes = select_availability_nodes(container, body_nodes)
-    selected = [
-        node
-        for node in [*abstract_nodes, *body_nodes, *availability_nodes]
-        if is_tag(node)
-    ]
-    return dedupe_top_level_nodes(selected)

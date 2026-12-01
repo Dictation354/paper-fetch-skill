@@ -8,10 +8,14 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17962
+token_estimate: 17912
 ---
 
 # Water cycle changes in Czechia: a multi-source water budget perspective
+
+## Correspondence
+
+Mijael Rodrigo Vargas Godoy (vargas\_godoy@fzp.czu.cz)
 
 ## Abstract
 

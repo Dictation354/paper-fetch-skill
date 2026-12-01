@@ -8,10 +8,52 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14407
+token_estimate: 14631
 ---
 
 # Mathematical Modeling of Early Embryonic Cell Cycles of *Drosophila melanogaster*
+
+## Author notes
+
+Meskerem Abebaw Mebratie:
+
+Email: [mebratie@mathematik.uni-kassel.de](mailto:mebratie@mathematik.uni-kassel.de)
+
+Address: Institut für Mathematik, Universität Kassel, 34109 Kassel
+
+## Author notes
+
+Benedikt Drebes:
+
+Email: [Benedikt-Drebes@uni-kassel.de](mailto:Benedikt-Drebes@uni-kassel.de)
+
+Address: Institut für Biologie, Universität Kassel, 34109 Kassel
+
+## Author notes
+
+Katja Kapp:
+
+Email: [k.kapp@uni-kassel.de](mailto:k.kapp@uni-kassel.de)
+
+Address: Institut für Biologie, Universität Kassel, 34109 Kassel
+
+## Author notes
+
+Arno Müller:
+
+Email: [h.a.muller@uni-kassel.de](mailto:h.a.muller@uni-kassel.de)
+
+Address: Institut für Biologie, Universität Kassel, 34109 Kassel
+
+## Author notes
+
+Werner M. Seiler:
+
+Email: [seiler@mathematik.uni-kassel.de](mailto:seiler@mathematik.uni-kassel.de)
+
+Address: Institut für Mathematik, Universität Kassel, 34109 Kassel
+
+August 24, 2026
 
 ## Abstract
 
@@ -27,13 +69,13 @@ The choice of this family of regulatory networks was motivated by the investigat
 
 ![Figure 1](https://arxiv.org/html/2605.06598v1/Images/gbn3.png)
 
-(a) The timing of the cell cycles and the first 13 cell cycles of *D. melanogaster* along with nuclei position, modified according to ([Farrell and O’Farrell, 2014](https://arxiv.org/html/2605.06598v1#bib.bib16)).
+**(a)** The timing of the cell cycles and the first 13 cell cycles of *D. melanogaster* along with nuclei position, modified according to ([Farrell and O’Farrell, 2014](https://arxiv.org/html/2605.06598v1#bib.bib16)).
 
 ![Figure 1](https://arxiv.org/html/2605.06598v1/Images/Mathdroso_inactivewee1.png)
 
-(b) Regulatory processes impinging on $CDK1$ kinase activity.
+**(b)** Regulatory processes impinging on $CDK1$ kinase activity.
 
-Figure 1: Timing and regulation of the early embryonic *D. melanogaster*.
+**Figure 1.** Timing and regulation of the early embryonic *D. melanogaster*.
 
 In this work, we develop a biochemically sound model of CDK activation in the form of a parametric system of ordinary differential equations and analyze it mathematically. One of the main questions in the analysis is the existence of a region of positive parameter values for which the system possesses limit cycles, i.e. shows oscillatory behavior. For systems in more than two dimensions, a direct proof of the existence of a limit cycle is known to be a challenging problem, in particular for a larger number of parameters. We therefore instead identify parameter values at which a Hopf bifurcation ([Marsden and McCracken, 2012](https://arxiv.org/html/2605.06598v1#bib.bib6)), ([Rionero, 2019](https://arxiv.org/html/2605.06598v1#bib.bib7)) occurs, as limit cycles in parametric systems typically stem from such a bifurcation. In experiments ([Deneke et al., 2016](https://arxiv.org/html/2605.06598v1#bib.bib9)), one observes that the length of the early embryonic cell cycles increases from cycle to cycle and our biological hypothesis is that this effect is controlled by the parameter representing the cyclin synthesis. We show that our model can reproduce such a behavior, if one assumes that the cyclin synthesis is slowly decreasing and thus provide mathematical support for the biological hypothesis.
 
@@ -146,11 +188,11 @@ As our reduced model ([5](https://arxiv.org/html/2605.06598v1#S3.E5)) still depe
 
 We begin the mathematical analysis of the final reduced system ([5](https://arxiv.org/html/2605.06598v1#S3.E5)) by searching for biologically relevant steady states.
 
-#### Proposition 1.
+###### Proposition 1.
 
 For any parameter vector $\theta\in\mathbbm{R}^{9}$ and for any integer values of the Hill coefficients $n_{1},n_{2},n_{3}\in\mathbbm{N}$, the reduced system ([5](https://arxiv.org/html/2605.06598v1#S3.E5)) possesses at least one positive steady state $\left(\hat{z}_{2},\hat{z}_{3},\hat{z}_{4}\right)\in\mathbbm{R}_{+}^{3}$.
 
-#### Proof.
+###### Proof.
 
 The steady states are given by the common zeros of the right-hand sides of ([5](https://arxiv.org/html/2605.06598v1#S3.E5)) which we denote by $(f_{1},f_{2},f_{3})$. Since $f_{2}$ and $f_{3}$ are linear in $\hat{z}_{3}$ and $\hat{z}_{4}$, respectively, we can express these two coordinates by $\hat{z}_{2}$:
 
@@ -224,7 +266,7 @@ We computed the roots of the polynomial ([7](https://arxiv.org/html/2605.06598v1
 | $0.002$ | $0.040$ | $0.014352$    | $0.11405$     | $0.6601$      |
 | $0.002$ | $0.500$ | $0.25766$     | $0.20983$     | $0.005989$    |
 
-#### Remark 2.
+###### Remark 2.
 
 Using advanced algorithms from real algebraic geometry ([Basu et al., 2006](https://arxiv.org/html/2605.06598v1#bib.bib2)) like cylindrical algebraic decompositions, one can in principle determine for fixed Hill coefficients a semi-algebraic description of the parameter region $\Theta\subseteq\mathbbm{R}^{9}$ in which the polynomial equation ([7](https://arxiv.org/html/2605.06598v1#S4.E7)) possesses exactly one real root in the interval $(0,1)$. However, given the rather large number of parameters and the potentially high degree of the polynomial, this appears unfeasible in practice.
 
@@ -302,7 +344,7 @@ Above the $z_{2}$-pseudo-nullcline, CDK becomes inactive ($\dot{z}_{2}<0$) and b
 
 ![Figure 2](https://arxiv.org/html/2605.06598v1/Images/gc0oo7.png)
 
-Figure 2: Phase portraits projected to $z_{2}$-$z_{3}$ plane and CDK evolution for two different values of $c_{1}$: top row $c_{1}=0.002$, bottom row $c_{1}=0.04$. The left column shows a typical trajectory together with the pseudo-nullclines (solid – $z_{2}$, dashed – $z_{3}$). In the right column a time plot of $z_{2}$ is depicted showing that in the first case a sustained and in the second case a strongly damped oscillation occurs.
+**Figure 2.** Phase portraits projected to $z_{2}$-$z_{3}$ plane and CDK evolution for two different values of $c_{1}$: top row $c_{1}=0.002$, bottom row $c_{1}=0.04$. The left column shows a typical trajectory together with the pseudo-nullclines (solid – $z_{2}$, dashed – $z_{3}$). In the right column a time plot of $z_{2}$ is depicted showing that in the first case a sustained and in the second case a strongly damped oscillation occurs.
 
 In the left column of Figure [2](https://arxiv.org/html/2605.06598v1#S4.F2), one can see the pseudo-nullclines for the two considered values of $c_{1}$ with their intersection defining the steady state. While the dashed $z_{3}$-pseudo-nullcline is the same in both plots, the shape of the $z_{2}$-pseudo-nullcline changes drastically. For the smaller value, it has an S-shape with a local minimum at $(0.025,0.10518)$ and a local maximum at $(0.193,0.2214)$, whereas for the larger value it is a monotonically decreasing curve.
 
@@ -336,11 +378,15 @@ In the oscillatory regime, the phase portrait shown in the upper left part of Fi
 
 The right part of Figure [4](https://arxiv.org/html/2605.06598v1#S4.F4) shows the period length of the limit cycle as a function of the cyclin synthesis $c_{1}$ in a log-log plot. One can see that it can be very well described by a power law of the form $T=bc_{1}^{\alpha}$ with $b=0.43598$ and $\alpha=-0.186004$, i. e. roughly with the inverse of a fifth root. Thus for low cyclin synthesis the period length strongly growth. This agrees well with our biological hypothesis that a decrease in the cyclin synthesis is responsible for the increase in the cycle length in embryogensis.
 
+0pt\]\[c\]0.47
+
 ![Figure 4](https://arxiv.org/html/2605.06598v1/Images/n3d5.png)
+
+0pt\]\[c\]0.47
 
 ![Figure 4](https://arxiv.org/html/2605.06598v1/Images/pc1w.png)
 
-Figure 4: Left: a trajectory approaching the limit cycle in 3D for the parameter values of Table [1](https://arxiv.org/html/2605.06598v1#S4.T1). Right: the period length $T$ of the limit cycle in dependence of the cyclin synthesis $c_{1}$.
+**Figure 4.** Left: a trajectory approaching the limit cycle in 3D for the parameter values of Table [1](https://arxiv.org/html/2605.06598v1#S4.T1). Right: the period length $T$ of the limit cycle in dependence of the cyclin synthesis $c_{1}$.
 
 ### 4.3 Bifurcation Analysis for the Parameter $c_{7}$
 
@@ -358,7 +404,7 @@ From a biological perspective, cyclin begins to degrade when APC ($z_{3}$) is ac
 
 ![Figure 5](https://arxiv.org/html/2605.06598v1/Images/fc0oo10.png)
 
-Figure 5: Phase portraits projected to $z_{2}$-$z_{3}$ plane and CDK evolution for three different values of $c_{7}$: top row $c_{7}=0.04$, middle row $c_{7}=0.25$, bottom row $c_{1}=0.5$. The left column shows a typical trajectory together with the pseudo-nullclines (solid – $z_{2}$, dashed – $z_{3}$). In the right column a time plot of $z_{2}$ is depicted showing that in the middle row a sustained and in the two other rows a strongly damped oscillation occurs.
+**Figure 5.** Phase portraits projected to $z_{2}$-$z_{3}$ plane and CDK evolution for three different values of $c_{7}$: top row $c_{7}=0.04$, middle row $c_{7}=0.25$, bottom row $c_{1}=0.5$. The left column shows a typical trajectory together with the pseudo-nullclines (solid – $z_{2}$, dashed – $z_{3}$). In the right column a time plot of $z_{2}$ is depicted showing that in the middle row a sustained and in the two other rows a strongly damped oscillation occurs.
 
 The middle row corresponds to the values of Table [1](https://arxiv.org/html/2605.06598v1#S4.T1) and shows again the limit cycle we discussed already in the previous section. But one can see that for both smaller and larger values of $c_{7}$, the limit cycle disappears and is replaced by damped oscillations. Together with the above presented eigenvalues, this observation indicates that there is a “Hopf bubble”, i. e. two subsequent Hopf bifurcations – one creating a limit cycle and one destroying it. The bifurcation diagram in Figure [6](https://arxiv.org/html/2605.06598v1#S4.F6) confirms this expectation.
 
@@ -384,21 +430,21 @@ Here the factor $\tau$ describes that cyclin has first to be produced and then d
 
 ![Figure 7](https://arxiv.org/html/2605.06598v1/Images/c10.png)
 
-(a) Numerical simulation starting after cycle 10 with $c_{1}^{(0)}=0.0001$ and $\gamma=0.055$.
+**(a)** Numerical simulation starting after cycle 10 with $c_{1}^{(0)}=0.0001$ and $\gamma=0.055$.
 
 ![Figure 7](https://arxiv.org/html/2605.06598v1/Images/modified_cycle1_14.png)
 
-(b) Numerical simulation of first 14 cycles with $c_{1}^{(0)}=0.0001$ and $\gamma=0.048$.
+**(b)** Numerical simulation of first 14 cycles with $c_{1}^{(0)}=0.0001$ and $\gamma=0.048$.
 
 ![Figure 7](https://arxiv.org/html/2605.06598v1/Images/cx11.png)
 
-(c) Experimental results from [Deneke et al. (2016)](https://arxiv.org/html/2605.06598v1#bib.bib9).
+**(c)** Experimental results from [Deneke et al. (2016)](https://arxiv.org/html/2605.06598v1#bib.bib9).
 
 ![Figure 7](https://arxiv.org/html/2605.06598v1/Images/modified_cycle1_14_z2.png)
 
-(d) Enlarged bottom part of above plot.
+**(d)** Enlarged bottom part of above plot.
 
-Figure 7: Top row: Time evolution of CDK concentration (i. e. $z_{2}$) for an exponentially decreasing cyclin synthesis $c_{1}$. Left: cycles 11 to 14; right: first 14 cycles. Bottom row: Left: experimental results for cell cycles 10 to 14 taken from [Deneke et al. (2016)](https://arxiv.org/html/2605.06598v1#bib.bib9). Right: Zoom into bottom part of ([7(b)](https://arxiv.org/html/2605.06598v1#S5.F7.sf2)).
+**Figure 7.** Top row: Time evolution of CDK concentration (i. e. $z_{2}$) for an exponentially decreasing cyclin synthesis $c_{1}$. Left: cycles 11 to 14; right: first 14 cycles. Bottom row: Left: experimental results for cell cycles 10 to 14 taken from [Deneke et al. (2016)](https://arxiv.org/html/2605.06598v1#bib.bib9). Right: Zoom into bottom part of ([7(b)](https://arxiv.org/html/2605.06598v1#S5.F7.sf2)).
 
 Figures [7(a)](https://arxiv.org/html/2605.06598v1#S5.F7.sf1) and [7(b)](https://arxiv.org/html/2605.06598v1#S5.F7.sf2) show the results of numerical simulations with such a variable cyclin synthesis. In a first simulation, we started from cycle $1$ using the parameter values $c_{1}^{(0)}=0.0001$ and $\gamma=0.048$ (Figure [7(b)](https://arxiv.org/html/2605.06598v1#S5.F7.sf2)). Here one can see that in the first 10 cycles, the period length grows only very moderately, whereas in the last four cycles a significant increase occurs. Figure [7(d)](https://arxiv.org/html/2605.06598v1#S5.F7.sf4) zooms into the bottom part of the plot and shows that from cycle 2 on, the troughs are getting deeper and deeper. This represents exactly the behavior observed in experiments ([Deneke et al., 2016](https://arxiv.org/html/2605.06598v1#bib.bib9)). In ([Edgar et al., 1994a](https://arxiv.org/html/2605.06598v1#bib.bib32)), a similar behavior was reported for CycB, but as CycB is activating CDK, this is equivalent to our finding. If one plots the projection of the trajectory to the $z_{2}$-$z_{3}$-plane, it seems, as if the 14 cycles are almost identical. But in a 3D plot (not shown here) one can see that over the 14 cycles the Wee1 level has significantly increased. We are not aware of any experimental evidence for such a behavior so that it is unclear whether this represents an artifact of our model or the chosen parameter values.
 

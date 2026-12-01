@@ -8,14 +8,30 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 24783
+token_estimate: 24790
 ---
 
 # Variation in Effects of Non-Hodgkin Lymphoma Risk Factors According to the Human Leukocyte Antigen (*HLA*)*-DRB1\*01:01* Allele and Ancestral Haplotype 8.1
 
+## Correspondence
+
+\* E-mail: sowang@coh.org
+
+## Author contributions
+
+Conceived and designed the experiments: SSW PH NR. Performed the experiments: AMA. Analyzed the data: YL SSW. Contributed reagents/materials/analysis tools: JRC WC NR SD RKS LB ADR SJC LMM PH. Wrote the paper: SSW PH JRC WC NR SD RKS LB ADR SJC LMM PH AMA YL.
+
+## Competing interests
+
+The authors have read the journal's policy and have the following conflicts: Co-author completed part of this study while employed at SAIC Frederick Inc. There are no patents, products in development or marketed products to declare. This does not alter the authors' adherence to all the PLoS ONE policies on sharing data and materials, as detailed online in the guide for authors.
+
 ## Abstract
 
 Genetic variations in human leukocyte antigens (*HLA*) are critical in host responses to infections, transplantation, and immunological diseases. We previously identified associations with non-Hodgkin lymphoma (NHL) and the *HLA-DRB1\*01:01* allele and extended ancestral haplotype (AH) 8.1 (*HLA-A\*01-B\*08-DR\*03-TNF-308A*). To illuminate how *HLA* alleles and haplotypes may influence NHL etiology, we examined potential interactions between *HLA-DRB1\*01:01* and AH 8.1, and a wide range of NHL risk factors among 685 NHL cases and 646 controls from a United States population-based case-control study. We calculated odds ratios and 95% confidence intervals by *HLA* allele or haplotype status, adjusted for sex, age, race and study center for NHL and two major subtypes using polychotomous unconditional logistic regression models. The previously reported elevation in NHL risk associated with exposures to termite treatment and polychlorinated biphenyls were restricted to individuals who did *not* possess *HLA-DRB1\*01:01*. Previous associations for NHL and DLBCL with decreased sun exposure, higher BMI, and autoimmune conditions were statistically significant only among those *with* AH 8.1, and null among those *without* AH 8.1. Our results suggest that NHL risk factors vary in their association based on *HLA-DRB1\*01:01* and AH 8.1 status. Our results further suggest that certain NHL risk factors may act through a common mechanism to alter NHL risk. Finally, control participants with either *HLA-DRB1\*01:01* or AH 8.1 reported having a family history of NHL twice as likely as those who did not have either allele or haplotype, providing the first empirical evidence that *HLA* associations may explain some of the well-established relationship between family history and NHL risk.
+
+## Funding
+
+The NCI-SEER study was supported by the Intramural Research Program of the National Institutes of Health (NHI) National Cancer Institute (NCI), and by Public Health Service (PHS) contracts N01-PC-65064, N01-PC-67008, N01-PC-67009, N01-PC-67010, and N02-PC-71105. HLA typing for the study was funded in part with federal funds from the National Cancer Institute, National Institutes of Health, under Contract No. HHSN261200800001E and in part by the Intramural Research Program of the NIH, National Cancer Institute, Center for Cancer Research. The content of this publication does not necessarily reflect the views or policies of the Department of Health and Human Services, nor does mention of trade names, commercial products, or organizations imply endorsement by the United States Government. The funders had no role in study design, data collection and analysis, decision to publish, or preparation of the manuscript.
 
 ## Introduction
 
@@ -43,11 +59,11 @@ As previously described, DNA was extracted using Puregene Autopure DNA extractio
 
 ### Questionnaire Risk Factor Data
 
-Methods and details of data collection were previously described \[8\] and risk factors were categorized as previously reported \[8\]. All study participants were queried on: (i) family history defined as any first-degree family member having NHL or lymphoma not otherwise specified (yes, no); (ii) history of immune-related disorders (Sjogren's syndrome, lupus, Crohn's disease, ulcerative colitis, rheumatic heart disease, polymyalgia rheumatica, sarcoidosis, multiple sclerosis, uveitis, myasthenia gravis, polymyositis, dermatomyositis, and/or celiac disease) (yes, no); (iii) blood transfusions (yes, no); (iv) number of surgeries since birth (0–6, ≥7); (v) birth order (first/middle-born child, last born); (vi) height (<65, 65–70,71+ inches); (vii) body mass index (BMI) as weight (kg) divided by height (m) squared (<25, 25−<35, 35+ kg/m2); (viii) termite treatment via a detailed history of pesticide use in each residence occupied for at least 2 years since 1970 and whether the termite treatments occurred before or after 1988 when the termiticide chlordane was banned in the United States. To accommodate a large number of questions during the interview, we used a split-sample questionnaire design, with the core questions above queried for all respondents and additional questions for either group A (all black and 50% of non-black participants) or group B (50% of non-black participants). Additional questions included those on: (ix) asthma (yes, no); (x) vitamin B6 intake, dichomotomized by the median intake among controls (<0.97, ≥0.97 mg); (xi) smoking status (never, ever); (xii) alcohol intake (<1, ≥1 grams/week); (xiii) sunlight in teens and past 10 years (<14, ≥14 hours/week); eye color (brown, hazel, green/blue); and (xiv) hay fever and other allergies, excluding food allergies (yes, no). We note that for the each of the exposures queried as part of the split-sample, we have systematically compared the subgroup of participants to the overall population and have found them to be comparable \[8\].
+Methods and details of data collection were previously described \[8\] and risk factors were categorized as previously reported \[8\]. All study participants were queried on: (i) family history defined as any first-degree family member having NHL or lymphoma not otherwise specified (yes, no); (ii) history of immune-related disorders (Sjogren's syndrome, lupus, Crohn's disease, ulcerative colitis, rheumatic heart disease, polymyalgia rheumatica, sarcoidosis, multiple sclerosis, uveitis, myasthenia gravis, polymyositis, dermatomyositis, and/or celiac disease) (yes, no); (iii) blood transfusions (yes, no); (iv) number of surgeries since birth (0–6, ≥7); (v) birth order (first/middle-born child, last born); (vi) height (<65, 65–70,71+ inches); (vii) body mass index (BMI) as weight (kg) divided by height (m) squared (<25, 25−<35, 35+ kg/m2); (viii) termite treatment via a detailed history of pesticide use in each residence occupied for at least 2 years since 1970 and whether the termite treatments occurred before or after 1988 when the termiticide chlordane was banned in the United States. To accommodate a large number of questions during the interview, we used a split-sample questionnaire design, with the core questions above queried for all respondents and additional questions for either group A (all black and 50% of non-black participants) or group B (50% of non-black participants). Additional questions included those on: (ix) asthma (yes, no) ; (x) vitamin B6 intake, dichomotomized by the median intake among controls (<0.97, ≥0.97 mg); (xi) smoking status (never, ever); (xii) alcohol intake (<1, ≥1 grams/week); (xiii) sunlight in teens and past 10 years (<14, ≥14 hours/week); eye color (brown, hazel, green/blue); and (xiv) hay fever and other allergies, excluding food allergies (yes, no). We note that for the each of the exposures queried as part of the split-sample, we have systematically compared the subgroup of participants to the overall population and have found them to be comparable \[8\].
 
 #### Biospecimen-based exposures
 
-alpha-Chlordane and PCB180 were measured from a subset of cases and controls from whom dust samples were collected and analyzed (682 cases, 513 controls) \[18\], \[19\], \[23\] (alpha-chlordane: <60.3, 60.3–5,870 ng/g; PCB180 (0–20.7; &gt;20.7 ng/g). PCB180 and total furans were evaluated in plasma samples in a subset of 100 untreated cases and 100 controls \[23\]: PCB180 (≤28.7, &gt;28.7 ng/g lipid), total furans (≤0.057, &gt;0.057 pg/g lipid).
+alpha-Chlordane and PCB180 were measured from a subset of cases and controls from whom dust samples were collected and analyzed (682 cases, 513 controls) \[18\], \[19\], \[23\] (alpha-chlordane: <60.3, 60.3–5,870 ng/g; PCB180 (0–20.7; &gt;20.7 ng/g). PCB180 and total furans were evaluated in plasma samples in a subset of 100 untreated cases and 100 controls \[23\]: PCB180 (≤28.7 , &gt;28.7 ng/g lipid), total furans (≤0.057, &gt;0.057 pg/g lipid).
 
 ### Statistical Analysis
 
@@ -366,18 +382,6 @@ Confirming these potential interactions between NHL risk factors with *HLA-DRB1\
 Study strengths include our systematic approach to evaluating the joint effects of two important gene variations with a wide range of NHL risk factors observed in the present study that have been replicated in large pooled analyses or are consistent with the literature \[8\]. Study limitations include the small sample sizes for some analyses that resulted from the split-sample design of the parent study, decreasing our statistical power to detect significant interactions, particularly within subtypes. In our data interpretation, we assessed previously reported associations to determine whether these known associations were consistent by *HLA DRB1\*01:01* or AH 8.1 status, or if they were restricted and statistically significant by genotype or haplotype strata. Although we present p-interactions, we did not place sole emphasis on this statistic as they could easily be influenced by risk estimates that lean in opposite directions. Finally, we acknowledge that we may have failed to detect true interactions due to limited statistical power, imperfect measures of exposures and of genes, particularly as not all cis-SNPs necessarily effect local genes and we cannot rule out effects from a trans gene.
 
 Our results require replication in a large independent or pooled effort, such as within the InterLymph Consortium, and among prospective studies. In the emerging view of complex etiologies for NHL with potentially multiple paths to lymphomagenesis, *HLA* associations with NHL may explain a portion of the reported associations between family history and NHL risk. If confirmed in independent data, they provide important evidence that NHL risk factors, including environmental exposures to organochlorines, sun exposure/pigmentation, autoimmune conditions, and BMI, may vary according to a person's *HLA-DRB1\*01:01* or *AH 8.1* status.
-
-## Author contributions
-
-Conceived and designed the experiments: SSW PH NR. Performed the experiments: AMA. Analyzed the data: YL SSW. Contributed reagents/materials/analysis tools: JRC WC NR SD RKS LB ADR SJC LMM PH. Wrote the paper: SSW PH JRC WC NR SD RKS LB ADR SJC LMM PH AMA YL.
-
-## Competing interests
-
-The authors have read the journal's policy and have the following conflicts: Co-author completed part of this study while employed at SAIC Frederick Inc. There are no patents, products in development or marketed products to declare. This does not alter the authors' adherence to all the PLoS ONE policies on sharing data and materials, as detailed online in the guide for authors.
-
-## Funding
-
-The NCI-SEER study was supported by the Intramural Research Program of the National Institutes of Health (NHI) National Cancer Institute (NCI), and by Public Health Service (PHS) contracts N01-PC-65064, N01-PC-67008, N01-PC-67009, N01-PC-67010, and N02-PC-71105. HLA typing for the study was funded in part with federal funds from the National Cancer Institute, National Institutes of Health, under Contract No. HHSN261200800001E and in part by the Intramural Research Program of the NIH, National Cancer Institute, Center for Cancer Research. The content of this publication does not necessarily reflect the views or policies of the Department of Health and Human Services, nor does mention of trade names, commercial products, or organizations imply endorsement by the United States Government. The funders had no role in study design, data collection and analysis, decision to publish, or preparation of the manuscript.
 
 ## Acknowledgments
 

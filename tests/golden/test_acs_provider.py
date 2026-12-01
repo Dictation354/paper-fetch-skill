@@ -123,7 +123,99 @@ def test_acs_silverchair_formula_fixture_preserves_mathml_and_tables() -> None:
     assert len(markdown) > 45_000
     assert markdown.count("$$") == 42
     assert r"S_{\mathrm{CNE}}" in markdown
-    assert "| *n* | PEI |" in markdown
+    first_table = BeautifulSoup(html, "lxml").select_one(".table-overflow table")
+    expected_headers = [
+        cell.get_text(" ", strip=True)
+        for cell in first_table.select("thead tr:first-child th")
+    ]
+    output_header = next(
+        line for line in markdown.splitlines() if line.startswith("| *n*")
+    )
+    assert (
+        [value.strip().strip("*") for value in output_header.strip("|").split("|")][:2]
+        == expected_headers[:2]
+        == ["n", "PEI"]
+    )
     assert "## 3. Conclusions" in markdown
     assert len(extraction["references"]) == 20
     assert extraction["references"][0]["year"] == "2015"
+
+
+def test_acs_archived_source_positions_notes_and_bibliography(subtests):
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import iter_golden_corpus_fixtures
+    from tests.support.markdown_presentation import visible_markdown
+    from tests.support.replay import (
+        build_article_from_fixture,
+        persisted_fixture_markdown,
+    )
+    from tests.support.scientific_content import scientific_text_key
+
+    for fixture in iter_golden_corpus_fixtures():
+        if fixture.provider != "acs" or fixture.route_kind == "pdf_fallback":
+            continue
+        with subtests.test(doi=fixture.doi):
+            soup = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+            article = build_article_from_fixture(fixture)
+            restored = article_from_payload(article.to_dict())
+            assert restored is not None
+            output = persisted_fixture_markdown(fixture, restored)
+            assert output == persisted_fixture_markdown(fixture, article)
+            body = soup.select_one(".article-body")
+            for viewer in body.select("figshare-widget"):
+                viewer.decompose()
+            source_headings = [
+                h
+                for h in body.select("h2,h3,h4,h5,h6")
+                if "backreferences-title" not in h.get("class", ())
+            ]
+            assert [
+                "".join(visible_markdown("## " + s.heading).split())
+                for s in restored.sections
+                if s.heading
+            ] == [
+                "".join(h.stripped_strings).replace(" ", "").replace("\n", "")
+                for h in source_headings
+            ]
+            assert all(s.source_selector for s in restored.sections)
+            assert [s.heading for s in restored.sections if s.kind == "abstract"] == [
+                "Abstract",
+                "Visual Abstract",
+            ]
+            assert len(restored.references) == len(body.select(".ref-list .ref"))
+            front = [s for s in restored.sections if s.kind == "front_matter"]
+            notes = soup.select(
+                ".widget-ArticleTopInfo .wi-footnotes .article-footnote"
+            )
+            for note in notes:
+                for string in note.stripped_strings:
+                    key = scientific_text_key(string)
+                    if key:
+                        assert key in scientific_text_key(front[0].text)
+                for email in note.select('a[href^="mailto:"]'):
+                    assert email["href"] in output
+            for subject in body.select(
+                ".content-metadata-taxonomies .article-metadata > a[href]"
+            ):
+                assert subject.get_text(" ", strip=True) in front[1].text
+            for label in (
+                "Open figure viewer",
+                "Close modal",
+                "View Large",
+                "Download to Slide",
+                "Skip to fig share navigation",
+            ):
+                assert label not in output
+            for label in body.select(".formula-wrap > .label"):
+                number = label.get_text(strip=True)
+                assert output.count(f"**Equation {number[1:-1]}.**") == 1
+                assert f"\n{number}\n" not in output
+            for ref, original in zip(
+                restored.references, body.select(".ref-list .ref"), strict=True
+            ):
+                for link in original.select(".pub-id-doi a[href]"):
+                    assert link["href"] in ref.raw
+                assert all(
+                    value not in ref.raw
+                    for value in ("Google Scholar", "OpenURL", "Search ADS")
+                )

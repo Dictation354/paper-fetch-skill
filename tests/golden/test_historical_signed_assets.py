@@ -85,7 +85,7 @@ def test_historical_body_uses_captured_current_assets(provider, doi, count, tmp_
     )
     assert not result["asset_failures"]
     assert len(result["assets"]) == count
-    client, metadata, old_payload, _, _ = extract_signed_fixture_payload(
+    client, metadata, old_payload, old_assets, _ = extract_signed_fixture_payload(
         row, golden_criteria_asset(doi, "original.html"), transport, tmp_path
     )
     old_urls = {
@@ -93,6 +93,18 @@ def test_historical_body_uses_captured_current_assets(provider, doi, count, tmp_
         for im in iter_markdown_images(old_payload.content.markdown_text)
         if "Expires=" in im.url
     }
+    if provider == "acs":
+        # This capture downloaded eight body figures. The ninth source image
+        # is the article's graphical abstract, which has no captured file.
+        viewer_urls = {asset["figure_page_url"] for asset in selected}
+        body_images = [
+            asset for asset in old_assets if asset.get("figure_page_url") in viewer_urls
+        ]
+        assert len(body_images) == count
+        old_urls &= {
+            url for asset in body_images for url in (asset["url"], asset["preview_url"])
+        }
+        assert len(old_urls) == count
     article = client.to_article_model(
         metadata, old_payload, downloaded_assets=result["assets"]
     )
@@ -116,9 +128,19 @@ def test_historical_body_uses_captured_current_assets(provider, doi, count, tmp_
     acceptance = evaluate_fetch_acceptance(
         envelope, asset_profile="body", require_local_body_assets=True
     )
-    assert acceptance.asset.status == "complete"
     assert acceptance.asset.local == count
-    assert acceptance.asset.local_body_assets_satisfied
+    if provider == "acs":
+        assert acceptance.asset.status == "degraded"
+        assert acceptance.asset.remote_only_count == 1
+        assert not acceptance.asset.local_body_assets_satisfied
+        [visual] = [a for a in article.assets if a.heading == "Visual Abstract"]
+        assert not visual.path
+        assert (
+            sum(i.alt == "Visual Abstract" for i in iter_markdown_images(markdown)) == 1
+        )
+    else:
+        assert acceptance.asset.status == "complete"
+        assert acceptance.asset.local_body_assets_satisfied
 
 
 def test_royal_historical_body_uses_both_captured_viewers_and_keeps_missing_scope(

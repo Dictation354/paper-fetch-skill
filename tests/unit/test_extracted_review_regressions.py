@@ -9,7 +9,7 @@ from paper_fetch.providers._atypon_browser_workflow_postprocess import (
     normalize_equation_markdown_blocks,
 )
 from paper_fetch.providers._html_section_markdown import render_container_markdown
-from paper_fetch.providers._ieee_html import _annotate_ieee_inline_media_blocks
+from paper_fetch.providers._ieee_html import _extract_ieee_html
 from paper_fetch.providers.atypon_browser_workflow.normalization import (
     _normalize_special_blocks,
 )
@@ -34,19 +34,13 @@ def test_browser_list_item_keeps_already_rendered_formula_link_and_scripts():
 
 
 def test_ieee_literal_tex_caption_is_marked_before_character_data_escaping():
-    soup = BeautifulSoup(
-        r"""<article><div class="figure figure-full">
+    html = r"""<div id="article"><article><div class="figure figure-full">
     <img src="https://ieeexplore.ieee.org/mediastore/IEEE/content/media/26/1/1/example.t1-large.gif"/>
     <div class="figcaption"><b class="title">TABLE I </b>Threshold values of
-    $\Gamma _{ic}$ for $M$-PSK mappings.</div></div></article>""",
-        "html.parser",
-    )
-    _annotate_ieee_inline_media_blocks(
-        soup.article, "https://ieeexplore.ieee.org/document/1"
-    )
-    lines = []
-    render_container_markdown(soup.article, lines, level=2)
-    markdown = "\n".join(lines)
+    $\Gamma _{ic}$ for $M$-PSK mappings.</div></div></article></div>"""
+    markdown = _extract_ieee_html(
+        html, "https://ieeexplore.ieee.org/document/1", metadata={}
+    ).markdown_text
     assert r"$\Gamma _{ic}$" in markdown
     assert "$M$-PSK" in markdown
     assert r"\$" not in markdown

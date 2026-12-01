@@ -1,17 +1,15 @@
-"""AMS Markdown normalization helpers."""
+"""AMS full-text tab selection and source-ordered section rendering."""
 
 from __future__ import annotations
 
 import re
-from copy import deepcopy
-from typing import Any
-
-from bs4 import BeautifulSoup
 
 from ..common_patterns import FIGURE_LABEL_PATTERN, TABLE_LABEL_PATTERN
 from ..utils import normalize_text
 from ._ams_authors import extract_authors
-from ._ams_references import extract_references
+from ._ams_references import meta_references, take_references
+
+BODY_SELECTOR = '#contentRoot, #articleBody, #bodymatter, [property="articleBody"], [itemprop="articleBody"], .article__body, .article__fulltext, .article-body, .articleFullText, .NLM_body, .component-content-html, section.body'
 
 AMS_PROSE_PARENTHESIS_PATTERN = re.compile(
     r"(</(?:sub|sup)>)(\((?P<inner>[^()\n]{1,120})\))",
@@ -45,89 +43,6 @@ def _restore_ams_prose_parenthesis_match(match: re.Match[str]) -> str:
     return match.group(0)
 
 
-def _ams_markdown_heading(block: str) -> tuple[int, str] | None:
-    match = re.match(
-        r"^(#{1,6})\s+(.+?)\s*$",
-        normalize_text(block.splitlines()[0] if block.splitlines() else ""),
-    )
-    return (
-        (len(match.group(1)), normalize_text(match.group(2)).rstrip(".:"))
-        if match
-        else None
-    )
-
-
-def _is_ams_markdown_heading(block: str, target: str) -> bool:
-    heading = _ams_markdown_heading(block)
-    if heading is None:
-        return False
-    normalized = normalize_text(heading[1]).lower()
-    return normalized == target or (
-        target == "appendix" and normalized.startswith("appendix ")
-    )
-
-
-def _ams_section_end_index(blocks: list[str], start: int) -> int:
-    start_level = (_ams_markdown_heading(blocks[start]) or (None, ""))[0]
-    index = start + 1
-    while start_level is not None and index < len(blocks):
-        level = (_ams_markdown_heading(blocks[index]) or (None, ""))[0]
-        if level is not None and level <= start_level:
-            break
-        index += 1
-    return index
-
-
-def _reorder_ams_backmatter_sections(markdown_text: str) -> str:
-    blocks = [
-        block for block in re.split(r"\n\s*\n", markdown_text) if normalize_text(block)
-    ]
-    data_start = next(
-        (
-            i
-            for i, block in enumerate(blocks)
-            if _is_ams_markdown_heading(block, "data availability statement")
-        ),
-        -1,
-    )
-    appendix_start = next(
-        (
-            i
-            for i, block in enumerate(blocks)
-            if _is_ams_markdown_heading(block, "appendix")
-        ),
-        -1,
-    )
-    if data_start < 0 or appendix_start < 0 or data_start < appendix_start:
-        return markdown_text
-    data_end = _ams_section_end_index(blocks, data_start)
-    data_section = blocks[data_start:data_end]
-    del blocks[data_start:data_end]
-    appendix_start = next(
-        (
-            i
-            for i, block in enumerate(blocks)
-            if _is_ams_markdown_heading(block, "appendix")
-        ),
-        len(blocks),
-    )
-    ack_start = next(
-        (
-            i
-            for i, block in enumerate(blocks)
-            if _is_ams_markdown_heading(block, "acknowledgments")
-        ),
-        -1,
-    )
-    insert_at = (
-        _ams_section_end_index(blocks, ack_start)
-        if 0 <= ack_start < appendix_start
-        else appendix_start
-    )
-    blocks[insert_at:insert_at] = data_section
-    return "\n\n".join(blocks)
-
-
 def _normalize_ams_markdown_text(markdown_text: str) -> str:
     text = re.sub(r"\bFig\s+\.\s+", "Fig. ", markdown_text)
     text = re.sub(r"\bFigure\s+\.\s+", "Figure ", text)
@@ -147,7 +62,7 @@ def _normalize_ams_markdown_text(markdown_text: str) -> str:
     ):
         text = re.sub(pattern, replacement, text, flags=re.IGNORECASE)
     text = AMS_PROSE_PARENTHESIS_PATTERN.sub(_restore_ams_prose_parenthesis_match, text)
-    return _reorder_ams_backmatter_sections(text)
+    return text
 
 
 def _normalize_ams_label_text(text: str, *, kind: str | None = None) -> str:
@@ -168,150 +83,202 @@ def _normalize_ams_label_text(text: str, *, kind: str | None = None) -> str:
     return normalized
 
 
-def ams_normalize_markdown(markdown_text: str) -> str:
-    return _normalize_ams_markdown_text(markdown_text)
+def _prepare_objects(scope, soup, source_url, losses):
+    from urllib.parse import urljoin
 
+    from ..markdown.images import render_markdown_image
+    from ._ams_dom import _ams_full_image_src, _ams_gallery_href, _ams_inline_image
+    from .atypon_browser_workflow.formulas import _normalize_display_formula_blocks
 
-def ams_classify_heading(heading: str, title: str | None) -> str | None:
-    del title
-    normalized_heading = normalize_text(heading).rstrip(".").lower()
-    return (
-        "body_heading"
-        if normalized_heading
-        in {"acknowledgment", "acknowledgments", "acknowledgement", "acknowledgements"}
-        or normalized_heading.startswith("appendix")
-        else None
-    )
-
-
-def ams_keep_unknown_abstract_block(block: str) -> bool:
-    del block
-    return False
-
-
-def _is_acknowledgment_heading(value: Any) -> bool:
-    normalized = normalize_text(str(value or "")).rstrip(".: ").lower()
-    return normalized in {
-        "acknowledgment",
-        "acknowledgments",
-        "acknowledgement",
-        "acknowledgements",
-    }
-
-
-def _is_ams_data_availability_heading(value: Any) -> bool:
-    normalized = normalize_text(str(value or "")).rstrip(".: ").lower()
-    return normalized in {"data availability", "data availability statement"}
-
-
-def _normalize_ams_section_hints(section_hints: Any) -> list[dict[str, Any]]:
-    normalized_hints: list[dict[str, Any]] = []
-    for index, hint in enumerate(section_hints or []):
-        if not isinstance(hint, dict):
-            continue
-        normalized_hint = dict(hint)
-        heading = normalize_text(str(normalized_hint.get("heading") or "")).rstrip(
-            ".: "
+    _normalize_display_formula_blocks(scope, losses)
+    for obj in scope.select("figure, .tableWrap"):
+        kind = "figure" if obj.name == "figure" else "table"
+        label_node = (
+            obj.select_one(".figure-text-wrapper > figcaption")
+            if kind == "figure"
+            else obj.select_one(".tableWrapLabel")
         )
-        if heading:
-            normalized_hint["heading"] = heading
-        if _is_acknowledgment_heading(normalized_hint.get("heading")):
-            normalized_hint["kind"] = "body"
-        if _is_ams_data_availability_heading(normalized_hint.get("heading")):
-            normalized_hint["kind"] = "data_availability"
-        normalized_hint.setdefault("order", index)
-        normalized_hints.append(normalized_hint)
-    return normalized_hints
+        heading = obj.select_one(".tableWrapLabel") if kind == "table" else label_node
+        image = _ams_inline_image(obj)
+        label = normalize_text(str(image.get("alt") or "")) if image else ""
+        if not label and heading:
+            label = heading.get_text(" ", strip=True)
+        label = _normalize_ams_label_text(label, kind=kind)
+        if kind == "figure":
+            label = re.sub(r"^Fig\.\s*", "Figure ", label, flags=re.I)
+        if image:
+            target = (
+                _ams_gallery_href(obj)
+                or _ams_full_image_src(obj)
+                or image.get("data-image-src")
+                or image.get("data-src")
+                or image.get("src")
+            )
+            if target:
+                block = soup.new_tag("div", attrs={"data-paper-fetch-markdown": "1"})
+                block.string = render_markdown_image(
+                    kind, label or kind.title(), urljoin(source_url, target)
+                )
+                image.replace_with(block)
+                for viewer in obj.select(
+                    ".image-wrapper > [data-popover], pf-box.figure-popover, pf-box.table-popover"
+                ):
+                    viewer.decompose()
+        if label_node:
+            label_node.name = "div"
+            if label:
+                original = _normalize_ams_label_text(
+                    label_node.get_text(" ", strip=True), kind=kind
+                )
+                if kind == "figure":
+                    original = re.sub(r"^Fig\.\s*", "Figure ", original, flags=re.I)
+                if original.rstrip(".") == label.rstrip("."):
+                    prefix = soup.new_tag(
+                        "span", attrs={"data-paper-fetch-markdown": "1"}
+                    )
+                    prefix.string = f"**{original.rstrip('.')}.**"
+                    following = label_node.find_next_sibling()
+                    if (
+                        kind == "figure"
+                        and following is not None
+                        and following.name == "p"
+                    ):
+                        following.insert(0, " ")
+                        following.insert(0, prefix)
+                        label_node.decompose()
+                    else:
+                        label_node.clear()
+                        label_node.append(prefix)
+        obj.name = "div"
+        obj["data-paper-fetch-nonprose"] = "1"
 
 
-def normalize_article_model(article: Any) -> Any:
-    for section in getattr(article, "sections", []) or []:
-        text = getattr(section, "text", "")
-        if isinstance(text, str) and text:
-            section.text = _normalize_ams_markdown_text(text)
-    return article
+def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
+    from dataclasses import asdict
 
-
-def finalize_extraction(
-    html_text: str,
-    source_url: str,
-    markdown_text: str,
-    extraction: dict[str, Any],
-    *,
-    metadata: dict[str, Any] | None = None,
-) -> tuple[str, dict[str, Any]]:
-    del source_url, metadata
-    extraction = dict(extraction)
-    extraction["section_hints"] = _normalize_ams_section_hints(
-        extraction.get("section_hints")
+    from ..formula.validation import capture_formula_diagnostics
+    from ..models import Section, SemanticLosses
+    from ..quality.html_availability import (
+        HtmlQualityAssessor,
+        require_source_html_fulltext,
     )
-    authors = extraction.get("extracted_authors")
-    if not authors:
-        extracted_authors = extract_authors(html_text)
-        extraction["extracted_authors"] = extracted_authors
-    references = extract_references(html_text)
-    if references:
-        extraction["references"] = references
-    from ._html_section_markdown import render_clean_text_from_html
+    from ._ams_dom import _normalize_ams_dom, prepare_source_images
+    from ._html_section_markdown import (
+        mark_source_selectors,
+        render_source_sections,
+        source_section_payload,
+    )
 
-    original = BeautifulSoup(html_text, "lxml")
-    abstract = original.select_one("section.abstract:has(h3.abstractTitle)")
-    if abstract is not None and any(
-        h.get_text(strip=True).casefold() == "significance statement"
-        for h in abstract.select("h3.abstractTitle")
-    ):
-        main = deepcopy(abstract)
-        for section in main.select("div.section:has(h3.abstractTitle)"):
-            section.decompose()
-        for heading in main.select(".abstractTitle"):
-            heading.decompose()
-        blocks: list[dict[str, Any]] = [
-            {
-                "heading": "Abstract",
-                "text": render_clean_text_from_html(
-                    main, collapse_prose_line_breaks=True
-                ),
-                "kind": "abstract",
-                "order": 0,
-            }
-        ]
-        for section in abstract.find_all("div", class_="section", recursive=False):
-            heading = section.find("h3", class_="abstractTitle")
-            if heading is None:
-                continue
-            clone = deepcopy(section)
-            clone.find("h3", class_="abstractTitle").decompose()
-            text = render_clean_text_from_html(clone, collapse_prose_line_breaks=True)
-            blocks.append(
-                {
-                    "heading": heading.get_text(strip=True),
-                    "text": text,
-                    "kind": "abstract",
-                    "order": len(blocks),
-                }
+    display = soup.select_one(".container-fulltext-display")
+    scope = display if display is not None else soup
+    body = (
+        scope.select_one("#contentRoot")
+        or scope.select_one("#articleBody")
+        or scope.select_one(BODY_SELECTOR)
+        or scope.select_one(
+            "article:has(> section:not(.abstract, [role=doc-abstract]))"
+        )
+    )
+    regions = scope.select(
+        "section.abstract, section[role=doc-abstract], #abstracts, .abstractSection, .NLM_abstract, contributor-notes"
+    )
+    if body:
+        regions.append(body)
+    chosen = {id(n) for n in regions}
+    roots = [
+        n
+        for n in scope.find_all()
+        if id(n) in chosen and not any(id(p) in chosen for p in n.parents)
+    ]
+    references: list[dict[str, str | None]] = []
+    keywords = [
+        n.get_text(" ", strip=True)
+        for n in scope.select("#articleBody > .keywords > a")
+    ]
+    evidence: list[Section] = []
+    sections: list[Section] = []
+    losses = SemanticLosses()
+    for root in roots:
+        for n in [
+            root,
+            *root.select(
+                ".section, section, app, ack, .footnoteGroup, .refSection, #bibliography, [role=doc-bibliography]"
+            ),
+        ]:
+            if (
+                n.name == "contributor-notes"
+                or n.name in {"app", "ack"}
+                or set(n.get("class", [])) & {"footnoteGroup", "refSection"}
+                or n.get("id") == "bibliography"
+                or n.get("role") == "doc-bibliography"
+                or (n.name == "section" and n.get("data-title") == "References")
+            ):
+                n["data-paper-fetch-section-kind"] = "back_matter"
+            elif (
+                n.name == "section"
+                and (
+                    "abstract" in n.get("class", []) or n.get("role") == "doc-abstract"
+                )
+                or set(n.get("class", [])) & {"abstractSection", "NLM_abstract"}
+                or n.get("id") == "abstracts"
+            ):
+                n["data-paper-fetch-section-kind"] = "abstract"
+            if n.name == "div" and "section" in n.get("class", []):
+                n["data-paper-fetch-section-kind"] = n.get(
+                    "data-paper-fetch-section-kind", ""
+                )
+                if (
+                    n.find_previous_sibling()
+                    and n.find_previous_sibling().name == "ack"
+                    and (h := n.find("h2", recursive=False))
+                    and h.get_text(strip=True).rstrip(".").casefold()
+                    in {"data availability", "data availability statement"}
+                ):
+                    n["data-paper-fetch-section-kind"] = "data_availability"
+        mark_source_selectors(root)
+        if root.name == "contributor-notes":
+            # The AMS license notice and author correspondence share a component.
+            for p in root.select('div[id="n101"] > p'):
+                if p.select_one(
+                    'a[href="http://www.ametsoc.org/PUBSReuseLicenses"], a[href="https://creativecommons.org/licenses/by/4.0/"]'
+                ) and re.fullmatch(
+                    r"(?:© \d{4} American Meteorological Society\. )?This published article is licensed under the terms of (?:the default AMS reuse license\. For information regarding reuse of this content and general copyright information, consult the AMS Copyright Policy \(\s*www\.ametsoc\.org/PUBSReuseLicenses\s*\)\.|a Creative Commons Attribution 4\.0 International \(CC BY 4\.0\) License\s*\.)",
+                    p.get_text(" ", strip=True),
+                ):
+                    p.decompose()
+        references.extend(take_references(root, source_url=source_url))
+        prepare_source_images(root, source_url)
+        _normalize_ams_dom(root, source_sections=True)
+        _prepare_objects(root, soup, source_url, losses)
+        sections.extend(
+            render_source_sections(
+                root, source_url=source_url, evidence=evidence if root is body else None
             )
-        if len(blocks) > 1:
-            extraction["abstract_sections"] = blocks
-            extraction["abstract_text"] = blocks[0]["text"]
-            prefix = "\n\n".join(
-                "## " + block["heading"] + "\n\n" + block["text"] for block in blocks
-            )
-            markdown_text = re.sub(
-                r"(?ms)^## Abstract\n.*?(?=^## (?!Significance Statement)|\Z)",
-                prefix + "\n\n",
-                markdown_text,
-                count=1,
-            )
-    markdown_text = _normalize_ams_markdown_text(markdown_text)
-    return markdown_text, extraction
-
-
-__all__ = [
-    "_normalize_ams_label_text",
-    "_normalize_ams_markdown_text",
-    "ams_classify_heading",
-    "ams_keep_unknown_abstract_block",
-    "ams_normalize_markdown",
-    "finalize_extraction",
-    "normalize_article_model",
-]
+        )
+    for section in sections:
+        section.text = _normalize_ams_markdown_text(section.text)
+    markdown, payload = source_section_payload(sections, title=title)
+    meta = dict(metadata or {})
+    if payload["abstract_text"]:
+        meta["abstract"] = payload["abstract_text"]
+    diagnostics = HtmlQualityAssessor("ams").assess(
+        markdown,
+        meta,
+        title=title,
+        final_url=source_url,
+        html_text=html_text,
+        confirmed_body_sections=evidence,
+        container_tag="article",
+    )
+    capture_formula_diagnostics(losses, count_fallbacks=True)
+    payload.update(
+        extracted_authors=extract_authors(html_text),
+        keywords=keywords,
+        references=references or meta_references(soup),
+        availability_diagnostics=diagnostics.to_dict(),
+        semantic_losses=asdict(losses),
+        container_scope="article",
+        container_tag="article",
+    )
+    require_source_html_fulltext(diagnostics, markdown, payload)
+    return markdown, payload

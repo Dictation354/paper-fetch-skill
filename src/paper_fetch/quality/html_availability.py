@@ -17,7 +17,11 @@ from ..extraction.html._runtime import (
 )
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.provider_rules import availability_rules_for_provider
-from ..extraction.html.signals import detect_html_access_signals, html_failure_message
+from ..extraction.html.signals import (
+    HtmlExtractionFailure,
+    detect_html_access_signals,
+    html_failure_message,
+)
 from ..models import classify_article_content, filtered_body_sections
 from ..models.schema import Section
 from ..reason_codes import (
@@ -187,6 +191,27 @@ def select_best_container(
 
 def availability_failure_message(diagnostics: FulltextAvailabilityDiagnostics) -> str:
     return html_failure_message(diagnostics.reason)
+
+
+def require_source_html_fulltext(
+    diagnostics: FulltextAvailabilityDiagnostics, markdown: str, payload: dict[str, Any]
+) -> None:
+    """Offer identified public sections for recovery after normal fallbacks."""
+    if diagnostics.accepted:
+        return
+    failure = HtmlExtractionFailure(
+        diagnostics.reason, availability_failure_message(diagnostics)
+    )
+    if diagnostics.reason in {ABSTRACT_ONLY, INSUFFICIENT_BODY} and any(
+        payload.get(key) for key in ("abstract_sections", "body_sections", "references")
+    ):
+        from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+
+        payload.setdefault("quality_flags", []).append(
+            QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+        )
+        failure.partial_extraction = markdown, payload
+    raise failure
 
 
 def _evaluate_provider_positive_policy_signals(

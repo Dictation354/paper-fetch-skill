@@ -7,12 +7,12 @@
     "figures": true,
     "references": true,
     "data_availability": false,
-    "code_availability": false
+    "code_availability": true
   },
   "counts": {
-    "sections": 35,
+    "sections": 36,
     "abstract_sections": 1,
-    "body_sections": 34,
+    "body_sections": 26,
     "figures": 10,
     "tables": 31,
     "references": 150

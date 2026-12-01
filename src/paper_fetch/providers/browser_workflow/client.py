@@ -19,6 +19,7 @@ from ...extraction.html.signals import HtmlExtractionFailure
 from ...failure import FailureDiagnostics
 from ...metadata.types import ProviderMetadata
 from ...models import AssetProfile
+from ...models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ...provider_catalog import provider_route, provider_routes
 from ...publisher_identity import normalize_doi
 from ...quality.access_boundary import propagate_paywall
@@ -323,6 +324,8 @@ class BrowserWorkflowClient(ProviderClient):
             html_failure_reason=bootstrap.html_failure_reason,
             html_failure_message=bootstrap.html_failure_message,
         ):
+            if bootstrap.partial_html_payload is not None:
+                return bootstrap.partial_html_payload
             reason = bootstrap.html_failure_message or f"{self.name} HTML route failed."
             raise ProviderFailure(
                 self._html_failure_code(bootstrap.html_failure_reason),
@@ -428,17 +431,25 @@ class BrowserWorkflowClient(ProviderClient):
                     ],
                 ) from exc
 
-        return run_provider_waterfall(
-            [
+        steps = [
+            ProviderWaterfallStep(
+                label="pdf",
+                route_name="browser_pdf",
+                run=run_pdf_fallback,
+                success_events=(fulltext_event(self.name, "ok", route=PDF_FALLBACK),),
+            )
+        ]
+        partial = bootstrap.partial_html_payload
+        if partial is not None:
+            steps.append(
                 ProviderWaterfallStep(
-                    label="pdf",
-                    route_name="browser_pdf",
-                    run=run_pdf_fallback,
-                    success_events=(
-                        fulltext_event(self.name, "ok", route=PDF_FALLBACK),
-                    ),
+                    label="retained_html",
+                    route_name="browser_html",
+                    run=lambda _state: partial,
                 )
-            ],
+            )
+        return run_provider_waterfall(
+            steps,
             doi=doi,
             metadata=metadata,
             context=context,
@@ -483,6 +494,9 @@ class BrowserWorkflowClient(ProviderClient):
             metadata, raw_payload, context=context
         )
         prepared.provisional_article = provisional_article
+        if QUALITY_FLAG_RETAINED_SOURCE_SECTIONS in provisional_article.quality.flags:
+            # This structurally identified preview was recovered after the PDF attempt.
+            return prepared
         if provisional_article.quality.content_kind != ABSTRACT_ONLY:
             return prepared
 

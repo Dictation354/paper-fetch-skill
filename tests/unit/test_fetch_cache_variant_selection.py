@@ -305,3 +305,118 @@ def test_known_doi_cache_miss_does_not_run_enrichment_resolver(tmp_path: Path) -
 
     assert loaded is None
     resolver.assert_not_called()
+
+
+def test_cached_source_sections_retain_languages_order_and_parent_continuation(
+    tmp_path,
+):
+    from paper_fetch.models import FetchEnvelope
+    from paper_fetch.provider_catalog import acquisition_for_provider_route
+    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+    from paper_fetch.providers.wiley import WileyClient
+    from paper_fetch.tracing import fulltext_event, trace_event
+
+    doi = "10.1111/source-cache"
+    url = "https://onlinelibrary.wiley.com/doi/full/" + doi
+    prose = (
+        "The study compared the measurements in the two groups under controlled conditions. "
+        * 8
+    )
+    html = f"""<article><h1>Measurements</h1>
+    <section class="article-section__abstract" lang="en"><h2>Summary</h2><p>Same.</p></section>
+    <section class="article-section__abstract" lang="de"><h2>Summary</h2><p>Same.</p></section>
+    <section class="article-section__full" id="study"><h2 id="metrics">Metrics</h2><p>{prose}</p>
+    <section><h3 id="detail">Permissions</h3><p>Download.</p></section><p>Download.</p></section></article>"""
+    client = WileyClient(None, {})
+    with RuntimeContext(env={}, download_dir=tmp_path) as context:
+        article = client.to_article_model(
+            {"title": "Measurements", "doi": doi},
+            RawFulltextPayload(
+                provider="wiley",
+                content=ProviderContent(
+                    route_kind="html",
+                    route_name="browser_html",
+                    source_url=url,
+                    content_type="text/html",
+                    body=html.encode(),
+                ),
+                trace=[
+                    trace_event("resolve", "doi_selected", "ok"),
+                    fulltext_event("wiley", "ok", route="html"),
+                ],
+            ),
+            context=context,
+        )
+        markdown = article.to_ai_markdown(max_tokens="full_text")
+        envelope = FetchEnvelope(
+            doi=doi,
+            source=article.source,
+            quality=article.quality,
+            article=article,
+            markdown=markdown,
+            trace=article.trace,
+            acquisition=acquisition_for_provider_route("wiley", "browser_html"),
+        )
+        request = FetchPaperRequest(
+            query=doi, modes=["article", "markdown"], prefer_cache=True
+        )
+        cache = FetchCache(tmp_path)
+        cache.write_fetch_envelope(envelope, request)
+        restored = cache.load_fetch_envelope(
+            request,
+            resolve_paper_fn=mock.Mock(side_effect=AssertionError),
+            context=context,
+        )
+    assert restored is not None
+    assert restored.article.sections == article.sections
+    assert [(s.heading, s.language) for s in restored.article.sections[:2]] == [
+        ("Summary", "en"),
+        ("Summary", "de"),
+    ]
+    assert [s.source_selector for s in restored.article.sections[-3:]] == [
+        "#metrics",
+        "#detail",
+        "#metrics",
+    ]
+    assert (
+        restored.article.to_ai_markdown(max_tokens="full_text")
+        == restored.markdown
+        == markdown
+    )
+    assert markdown.count("Same.") == markdown.count("Download.") == 2
+    assert (
+        markdown.index("## Metrics")
+        < markdown.index("### Permissions")
+        < markdown.index("Download.")
+    )
+
+
+def test_cached_bibliography_introduction_stays_with_its_first_citation(tmp_path):
+    from paper_fetch.models.builders import build_references
+
+    request = _request("article")
+    envelope = sample_envelope(modes={"article"}, doi=DOI)
+    intro = "Work on [permissions](https://example.test/reviews):"
+    entries = [
+        {"raw": "1. Earlier citation."},
+        {"raw": "2. Group member.", "group_intro": intro},
+    ]
+    envelope.article.references = build_references(entries)
+    cache = FetchCache(tmp_path)
+    cache.write_fetch_envelope(envelope, request)
+    with RuntimeContext(env={}, download_dir=tmp_path) as context:
+        restored = cache.load_fetch_envelope(
+            request,
+            resolve_paper_fn=mock.Mock(side_effect=AssertionError),
+            context=context,
+        )
+    assert restored.article.references == envelope.article.references
+    wire_refs = restored.article.to_dict()["references"]
+    assert "group_intro" not in wire_refs[0]
+    assert wire_refs[1]["group_intro"] == intro
+    render = restored.article.to_ai_markdown
+    for budget in ("full_text", 4000):
+        markdown = render(include_refs="all", max_tokens=budget)
+        assert f"1. Earlier citation.\n\n{intro}\n\n2. Group member." in markdown
+    assert intro not in render(include_refs="top1")
+    assert intro not in render(include_refs="none")

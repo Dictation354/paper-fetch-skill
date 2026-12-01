@@ -6,10 +6,72 @@ source: "iop_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12248
+token_estimate: 12674
 ---
 
 # Quantum pattern recognition in photonic circuits
+
+### Rui Wang
+
+AFFILIATIONS
+
+International Center of Quantum Artificial Intelligence for Science and Technology (QuArtist) and Department of Physics, Shanghai University, Shanghai, 200444, People’s Republic of China
+
+### Carlos Hernani-Morales
+
+AFFILIATIONS
+
+IDAL, Electronic Engineering Department, University of Valencia, Avgda. Universitat s/n, Burjassot, Valencia, 46100, Spain
+
+### José D Martín-Guerrero
+
+AFFILIATIONS
+
+IDAL, Electronic Engineering Department, University of Valencia, Avgda. Universitat s/n, Burjassot, Valencia, 46100, Spain
+
+EMAIL
+
+[jose.d.martin@uv.es](mailto:jose.d.martin@uv.es)
+
+[https://orcid.org/0000-0001-9378-0285](https://orcid.org/0000-0001-9378-0285)
+
+### Enrique Solano
+
+AFFILIATIONS
+
+International Center of Quantum Artificial Intelligence for Science and Technology (QuArtist) and Department of Physics, Shanghai University, Shanghai, 200444, People’s Republic of China
+
+Department of Physical Chemistry, University of the Basque Country UPV/EHU, Apartado 644, Bilbao, 48080, Spain
+
+IKERBASQUE, Basque Foundation for Science, Plaza Euskadi 5, Bilbao, 48009, Spain
+
+Kipu Quantum, Kurwenalstrasse 1, Munich, 80804, Germany
+
+EMAIL
+
+[enr.solano@gmail.com](mailto:enr.solano@gmail.com)
+
+Author notes
+
+Authors to whom any correspondence should be addressed.
+
+[https://orcid.org/0000-0002-8602-1181](https://orcid.org/0000-0002-8602-1181)
+
+### Francisco Albarrán-Arriagada
+
+AFFILIATIONS
+
+International Center of Quantum Artificial Intelligence for Science and Technology (QuArtist) and Department of Physics, Shanghai University, Shanghai, 200444, People’s Republic of China
+
+EMAIL
+
+[pancho.albarran@gmail.com](mailto:pancho.albarran@gmail.com)
+
+Author notes
+
+Authors to whom any correspondence should be addressed.
+
+[https://orcid.org/0000-0001-8899-3673](https://orcid.org/0000-0001-8899-3673)
 
 ## Abstract
 
@@ -127,7 +189,7 @@ $$
 
 with *θ* = 0 for the mode 1 and *θ* = *π*/2 for the mode 4. The initial state for mode 2 is the vacuum state $\left\vert {0}_{2}\right\rangle$, and for the mode 3 it is an arbitrary unknown state $\vert {\eta }_{3}\rangle ={\sum }_{\ell =0}^{N}\hspace{2pt}{r}_{\ell }\enspace {\text{e}}^{\text{i}{\phi }_{\ell }}\vert {n}_{3}\rangle$.
 
-![Figure 1](https://content.cld.iop.org/journals/2058-9565/7/1/015010/revision3/qstac3460f1_online.jpg)
+![Figure 1](acquisition/assets-2026-09-15/00752904ff3f2951-http-1.bin)
 
 **Figure 1.** Core optical circuit for QT made up of three beam splitters and the initial state $\vert {\psi }_{\text{I}}\rangle =\vert {\psi }_{1}^{(0)}\rangle \vert {0}_{2}\rangle \vert {\eta }_{3}\rangle \vert {\psi }_{4}^{(\pi /2)}\rangle$.
 
@@ -310,7 +372,7 @@ $$
 
 where *ρ* is the density operator of the composite system, while Tr(⋅) denotes the trace.
 
-![Figure 2](https://content.cld.iop.org/journals/2058-9565/7/1/015010/revision3/qstac3460f2_online.jpg)
+![Figure 2](acquisition/assets-2026-09-15/e8b81c932c39ff03-http-1.bin)
 
 **Figure 2.** Core optical circuit for QT made up of three beam splitters and the initial input state.
 
@@ -390,7 +452,7 @@ where *s*\* = *s* − *j* − *v* − *n*. Now, each set of probabilities is rel
 
 ## 5. Machine learning for state characterization
 
-ML was used to find the relation between the patterns and the initial arbitrary state so that the model, once trained, could infer the state of a new pattern not belonging to the training set. In particular, we developed regression models for the values of amplitude and phase, calculating the associated fidelity as figure-of-merit. Due to the sparsity of the data set, support vector regressors (SVRs) were chosen to carry out the regression of amplitudes and phases as our first approach \[[43](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460bib43), [44](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460bib44)\]. SVRs are a generalization of support vector machines, which try to solve classification problems by formulating them as convex optimization problems. In this manner, one has to find the suitable hyperplanes that classify correctly as many training samples as possible. In particular, SVRs work by creating a transformed data space in which the problem is more easily solvable and, ideally the problem is transformed into a linear one. That transformation between spaces is carried out by the so-called kernels. Gaussian, linear, and polynomial kernels have been used in this experimentation. An SVR introduces a region in the hyperspace of the problem called <em>![Image](https://cdn.images.iop.org/Entities/epsi.gif)</em>-tube, within which, all predictions are considered as correct.
+ML was used to find the relation between the patterns and the initial arbitrary state so that the model, once trained, could infer the state of a new pattern not belonging to the training set. In particular, we developed regression models for the values of amplitude and phase, calculating the associated fidelity as figure-of-merit. Due to the sparsity of the data set, support vector regressors (SVRs) were chosen to carry out the regression of amplitudes and phases as our first approach \[[43](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460bib43), [44](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460bib44)\]. SVRs are a generalization of support vector machines, which try to solve classification problems by formulating them as convex optimization problems. In this manner, one has to find the suitable hyperplanes that classify correctly as many training samples as possible. In particular, SVRs work by creating a transformed data space in which the problem is more easily solvable and, ideally the problem is transformed into a linear one. That transformation between spaces is carried out by the so-called kernels. Gaussian, linear, and polynomial kernels have been used in this experimentation. An SVR introduces a region in the hyperspace of the problem called <em> ![Image](https://cdn.images.iop.org/Entities/epsi.gif)</em>-tube, within which, all predictions are considered as correct.
 
 The first three tables show the results of the predictions made by the ML models, evaluating those predictions by means of the fidelity as figure-of-merit. For each data instance, there is a corresponding fidelity value; the tables show the mean value of the fidelities as well as its standard deviation and the quartiles as measures of dispersal. A percentile X% means that in X% of our data samples, fidelities are below the percentile X% value. For example, in table [1](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t1), for the Radial basis function (RBF) (Gaussian SVR), 25% of the samples give fidelities below 0.6397; this of course means that 75% of the results give fidelity values above 0.6397. Tables [4](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t4) and [5](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t5) report the entanglement estimation. The entropy mean value is given for reference purposes to compare its magnitude and its mean absolute error (MAE). We also give the standard deviation of the absolute errors as well as their quartiles and the coefficient of determination (*R*<sup>2</sup>-score) for the models. The coefficient of determination evaluates the quality of the regression, being 1 its best possible value; a constant model that gives the same output value disregarding the input features would have a score of 0.
 

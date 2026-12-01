@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 5139
+token_estimate: 5182
 ---
 
 # New demand goals for energy and climate resilience
@@ -27,7 +27,7 @@ A set of operational goals is required to orient and align efforts at the countr
 
 ### Intensity
 
-The long-term rate of energy intensity improvements should be at least tripled, aiming for an average rate of 4% annually through 2035. We propose a simple aggregate indicator to measure efficiency: final energy intensity (per unit of GDP). A 4% annual improvement represents a tripling of the 2021 to 2024 average (~1.3% per year), which mirrors both the 2000 to 2010 and the long-term 1950 to 2020 averages ([*7*](https://www.science.org/doi/10.1126/science.adz3492#R7)) (fig. S1). The main objective is to support the decoupling of energy and materials demand from economic activities. This goal aligns with and extends the 4% target set at COP28 for achievement by 2030, continuing it through 2035, with a stronger focus on the demand side.
+The long-term rate of energy intensity improvements should be at least tripled, aiming for an average rate of 4% annually through 2035. We propose a simple aggregate indicator to measure efficiency: final energy intensity (per unit of GDP). A 4% annual improvement represents a tripling of the 2021 to 2024 average (~1.3% per year), which mirrors both the 2000 to 2010 and the long-term 1950 to 2020 averages ([*7*](https://www.science.org/doi/10.1126/science.adz3492#R7)) (fig. S1) . The main objective is to support the decoupling of energy and materials demand from economic activities. This goal aligns with and extends the 4% target set at COP28 for achievement by 2030, continuing it through 2035, with a stronger focus on the demand side.
 
 This aggregate goal can be complemented by sector-specific targets aimed at reducing final energy intensity per unit of service—e.g., megajoules per passenger-kilometer, per square meter of conditioned floor space, or per metric ton of materials produced. Given the considerable gap between current performance and best available practices ([*3*](https://www.science.org/doi/10.1126/science.adz3492#R3)), the proposed energy intensity goal remains ambitious but feasible. This goal would also catalyze continued learning in granular demand-side technologies—such as heat pumps, battery electric vehicles, and building retrofits—further reducing costs and accelerating progress ([*3*](https://www.science.org/doi/10.1126/science.adz3492#R3)).
 
@@ -45,17 +45,19 @@ Tripling the growth of electricity’s share enhances efficiency, by enabling wi
 
 Taxes on energy consumption in excess of 300 GJ/year (final energy per capita) should triple to discourage overconsumption and fund implementation of the energy goals. Energy use is highly unequal, which reflects, among other things, income differences. These differences can be staggering when explicitly considering the high consumption of the wealthiest (see the figure) (box S3 and fig. S6), which is usually “hidden” in aggregate statistics of high-middle-class income categories. Energy use by the wealthiest 1%—notably through private jets, yachts, luxury vehicles, and oversized homes—produces more than twice the CO2 emissions of the poorest 50% ([*8*](https://www.science.org/doi/10.1126/science.adz3492#R8)) of the world population combined (box S2).
 
+**Figure 1.** Inequalities in final energy consumption This area chart reflects the distribution of final energy consumption across the global population. Each segment corresponds to a group sharing the same level of per-capita consumption, with segment width proportional to group size. The area of each segment (size of population × per-capita energy consumption) reflects total energy consumed by that group. Segments are sorted by decreasing per-capita consumption. Estimates of consumption from ([*13*](https://www.science.org/doi/10.1126/science.adz3492#R13)) were augmented by data from ([*14*](https://www.science.org/doi/10.1126/science.adz3492#R14)) to adjust for sample omission bias, particularly at the highest consumption levels, for five Annex 1 and four non–Annex 1 countries. “Unclassified” reflects similar estimates to account for omission bias among the highest consumption levels in all other countries except the nine mentioned above. This combination of data from ([*13*](https://www.science.org/doi/10.1126/science.adz3492#R13)) and ([*14*](https://www.science.org/doi/10.1126/science.adz3492#R14)) yields a dataset representing 6.1 billion people (~78% of the world population in 2019) and 309 EJ (~74% of the global final energy in 2019). See supplementary materials for details.
+
 ![Figure 1](https://www.science.org/cms/10.1126/science.adz3492/asset/5b0bd6a0-ee3b-43af-aff8-6d8423ba4e21/assets/graphic/science.adz3492-f1.svg)
 
-**Figure 1.** Inequalities in final energy consumption This area chart reflects the distribution of final energy consumption across the global population. Each segment corresponds to a group sharing the same level of per-capita consumption, with segment width proportional to group size. The area of each segment (size of population × per-capita energy consumption) reflects total energy consumed by that group. Segments are sorted by decreasing per-capita consumption. Estimates of consumption from ([*13*](https://www.science.org/doi/10.1126/science.adz3492#R13)) were augmented by data from ([*14*](https://www.science.org/doi/10.1126/science.adz3492#R14)) to adjust for sample omission bias, particularly at the highest consumption levels, for five Annex 1 and four non–Annex 1 countries. “Unclassified” reflects similar estimates to account for omission bias among the highest consumption levels in all other countries except the nine mentioned above. This combination of data from ([*13*](https://www.science.org/doi/10.1126/science.adz3492#R13)) and ([*14*](https://www.science.org/doi/10.1126/science.adz3492#R14)) yields a dataset representing 6.1 billion people (~78% of the world population in 2019) and 309 EJ (~74% of the global final energy in 2019). See supplementary materials for details.
+CREDITS: (GRAPHIC) V. PENNEY/*SCIENCE*; (DATA) L. CHANCEL, *NAT. SUSTAIN.* **5**, 931 (2022); Y. OSWALD, A. OWEN, J. K. STEINBERGER, *NAT. ENERGY* **5**, 231 (2020)
 
 We suggest that a threshold of above 300 GJ of final energy per capita per year defines the extreme upper end of high energy use—i.e., energy overconsumption. This threshold corresponds to 100 million people, or roughly the top 2% of the 6.1 billion–people sample (because statistical information is not available for all 8.2 billion people in the world). This benchmark also exceeds the highest thresholds proposed in the energy sufficiency literature (221 GJ per capita per year), with most studies suggesting limits in the range of 60 to 150 GJ per capita per year ([*9*](https://www.science.org/doi/10.1126/science.adz3492#R9)). By contrast, decent living standards require just 13 to 18 GJ per capita per year, a level at or below which 50% of the global population currently lives.
 
 High energy consumers currently pay relatively low energy taxes and often none, as in the case of international travel by private planes or yachts. Because luxury energy use (aviation fuel for private jets or fuel for yachts) is often lightly taxed—especially when compared with the \$8/GJ to \$16/GJ cost of the global consumption–weighted average tax on gasoline, i.e., the fuel of the masses ([*10*](https://www.science.org/doi/10.1126/science.adz3492#R10), [*11*](https://www.science.org/doi/10.1126/science.adz3492#R11))—and is relatively insensitive to price signals, addressing it offers a critical lever for a fairer, more efficient energy system with lower impacts on the environment and climate.
 
-On the basis of available data ([*10*](https://www.science.org/doi/10.1126/science.adz3492#R10)), the upper bound of energy taxes paid by individuals consuming more than 300 GJ per capita is estimated at around \$867 billion, excluding fuel costs (box S4). To curb excessive consumption, we propose two surcharge schemes for use above 300 GJ per person per year: (i) a linear levy of \$40/GJ, with gross revenue potential of \$3 trillion/year, and (ii) alternatively, a progressive levy, with gross revenue potential of \$7 trillion/year—roughly the size of global fossil fuel subsidies or ~7% of the 2022 global GDP ([*11*](https://www.science.org/doi/10.1126/science.adz3492#R11)) (boxes S4 and S5). Revenues would target energy-poverty eradication, energy security, and climate investment. Preference should be given to incentivize investment through tax credits or by direct government investments. Initial implementation of the proposed tax could focus on luxury fuels (e.g., private aviation kerosene and yacht fuels) and exceptionally high household utility use; a simple “citizen energy card” could help track and tax excess consumption fairly.
+On the basis of available data ([*10*](https://www.science.org/doi/10.1126/science.adz3492#R10)), the upper bound of energy taxes paid by individuals consuming more than 300 GJ per capita is estimated at around \$867 billion, excluding fuel costs (box S4) . To curb excessive consumption, we propose two surcharge schemes for use above 300 GJ per person per year: (i) a linear levy of \$40/GJ, with gross revenue potential of \$3 trillion/year, and (ii) alternatively, a progressive levy, with gross revenue potential of \$7 trillion/year—roughly the size of global fossil fuel subsidies or ~7% of the 2022 global GDP ([*11*](https://www.science.org/doi/10.1126/science.adz3492#R11)) (boxes S4 and S5). Revenues would target energy-poverty eradication, energy security, and climate investment. Preference should be given to incentivize investment through tax credits or by direct government investments. Initial implementation of the proposed tax could focus on luxury fuels (e.g., private aviation kerosene and yacht fuels) and exceptionally high household utility use; a simple “citizen energy card” could help track and tax excess consumption fairly.
 
-Demand responses are uncertain at very high incomes (&gt;\$100,000/ year), where observed elasticities are sparse and may be small. Using a range of price elasticities from?0.14 to?0.34 and both tax designs, we estimate excess-use demand reductions of 21 to 53 EJ/year (a third to three-quarters of an estimated 70 EJ/year above-threshold use). These demand reductions also reduce fiscal yield: Depending on elasticity and tax design (linear versus progressive), annual revenues fall to ~\$0.2 trillion to 2 trillion/year—a trade-off between cutting overconsumption and generating tax revenues from it.
+Demand responses are uncertain at very high incomes (&gt;\$100,000/ year), where observed elasticities are sparse and may be small. Using a range of price elasticities from ?0.14 to ?0.34 and both tax designs, we estimate excess-use demand reductions of 21 to 53 EJ/year (a third to three-quarters of an estimated 70 EJ/year above-threshold use). These demand reductions also reduce fiscal yield: Depending on elasticity and tax design (linear versus progressive), annual revenues fall to ~\$0.2 trillion to 2 trillion/year—a trade-off between cutting overconsumption and generating tax revenues from it.
 
 A 21 to 53 EJ/year reduction—~5 to 12% of 2023 final energy (445 EJ)—would ease pressure on supply (especially oil), dampen price volatility, and free energy to close access gaps (bringing everyone to at least 13 to 18 GJ per capita per year for decent living standards corresponds to an aggregate increase of ~68 EJ/year globally). Even at the lower end, \$0.2 trillion to \$2 trillion/year could meaningfully finance energy-poverty programs and accelerate efficiency and electrification. Taken together, these three demand goals treat climate gains as a cobenefit of a broader agenda—decent and affordable services for people, resilient economies for nations, and a stable biosphere and climate for all—and offer timely guidance.
 
@@ -77,13 +79,13 @@ The authors acknowledge support under the EDITS Project for part of the research
 
 science.org/doi/10.1126/science.adz3492
 
-[Download, PDF (1.46 MB)](https://www.science.org/doi/suppl/10.1126/science.adz3492/suppl_file/science.adz3492_sm.pdf)
+[science.adz3492\_sm.pdf, PDF (1.46 MB)](https://www.science.org/doi/suppl/10.1126/science.adz3492/suppl_file/science.adz3492_sm.pdf)
 
 ## References (15 total, showing 15)
 
 1. N. Bento et al., *Science* **383**, 946 (2024).
 
-2. IEA, “World Energy Outlook 2024” (2024); https://www.iea.org/reports/worldenergy-outlook-2024.
+2. IEA, “World Energy Outlook 2024” (2024); [https://www.iea.org/reports/worldenergy-outlook-2024](https://www.iea.org/reports/worldenergy-outlook-2024).
 
 3. F. Creutzig et al., in *Climate Change 2022: Mitigation of Climate Change. Contribution of Working Group III to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change*, P. R. Shukla et al., Eds. (Cambridge Univ. Press, 2022), pp. 503–612.
 
@@ -93,15 +95,15 @@ science.org/doi/10.1126/science.adz3492
 
 6. J. Koomey, Z. Schmidt, H. Hummel, J. Weyant, *Environ. Model. Softw.* **111**, 268 (2019). https://doi.org/10.1016/j.envsoft.2018.08.019
 
-7. IEA, “Energy Efficiency 2024” (2024); https://www.iea.org/reports/energy-efficiency-2024.
+7. IEA, “Energy Efficiency 2024” (2024); [https://www.iea.org/reports/energy-efficiency-2024](https://www.iea.org/reports/energy-efficiency-2024).
 
-8. A. Khalfan et al., Climate Equality: A planet for the 99% (Oxfam International, 2023); https://doi.org/10.21201/2023.000001.
+8. A. Khalfan et al., Climate Equality: A planet for the 99% (Oxfam International, 2023); [https://doi.org/10.21201/2023.000001](https://doi.org/10.21201/2023.000001).
 
 9. M. J. Burke, *Energies* **13**, 2444 (2020). https://doi.org/10.3390/en13102444
 
 10. M. L. Ross, C. Hazlett, P. Mahdavi, *Nat. Energy* **2**, 16201 (2017). https://doi.org/10.1038/nenergy.2016.201
 
-11. S. Black, A. A. Liu, I. W. H. Parry, “IMF fossil fuel subsidies data: 2023 update” (International Monetary Fund, working paper no. 2023/169, 2023); https://doi.org/10.5089/9798400249006.001.
+11. S. Black, A. A. Liu, I. W. H. Parry, “IMF fossil fuel subsidies data: 2023 update” (International Monetary Fund, working paper no. 2023/169, 2023); [https://doi.org/10.5089/9798400249006.001](https://doi.org/10.5089/9798400249006.001).
 
 12. I. Stoddard et al., *Annu. Rev. Environ. Resour.* **46**, 653 (2021). https://doi.org/10.1146/annurev-environ-012220-011104
 
@@ -109,4 +111,4 @@ science.org/doi/10.1126/science.adz3492
 
 14. L. Chancel, *Nat. Sustain.* **5**, 931 (2022). https://doi.org/10.1038/s41893-022-00955-z
 
-15. N. Bento, A. Grubler, N. Nakicenovic, Data and Supplementary Materials for “New demand goals for energy and climate resilience,” *Zenodo* (2026); https://doi.org/10.5281/zenodo.19397167.
+15. N. Bento, A. Grubler, N. Nakicenovic, Data and Supplementary Materials for “New demand goals for energy and climate resilience,” *Zenodo* (2026); [https://doi.org/10.5281/zenodo.19397167](https://doi.org/10.5281/zenodo.19397167).

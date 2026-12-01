@@ -6,10 +6,26 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12121
+token_estimate: 12234
 ---
 
 # Simulation of Carbon Dioxide Absorption in a Hollow Fiber Membrane Contactor Under Non-Isothermal Conditions
+
+<sup>1</sup>
+
+School of Mechanical Engineering, Qilu University of Technology (Shandong Academy of Sciences), Jinan 250353, China
+
+<sup>2</sup>
+
+Shandong Institute of Mechanical Design and Research, Jinan 250031, China
+
+<sup>3</sup>
+
+China Coal Society, Beijing 100013, China
+
+<sup>\*</sup>
+
+Author to whom correspondence should be addressed.
 
 ## Abstract
 
@@ -45,13 +61,13 @@ The specifications for the PVDF hollow fiber membrane contactor used in this stu
 
 **Table 1.** Specification of the hollow fiber membrane contactor.
 | Specifications | Value | Unit |
-| ------------------------------------------------------------------------ | ------------ | -------- |
-| Module length (L) | 100 | mm |
-| Module inner radius (R) | 10 | mm |
-| Fiber inner radius (r<sub>1</sub>)<br>Fiber outer radius (r<sub>2</sub>) | 0.16<br>0.21 | mm<br>mm |
-| Porosity (ε) | 40 | % |
-| Tortuosity (τ) | 4 | |
-| Number of fibers (n) | 600 | |
+| ---------------------------------------------------------------------------- | ------------ | -------- |
+| Module length (*L*) | 100 | mm |
+| Module inner radius (*R*) | 10 | mm |
+| Fiber inner radius (*r*<sub>1</sub>)<br>Fiber outer radius (*r*<sub>2</sub>) | 0.16<br>0.21 | mm<br>mm |
+| Porosity (*ε*) | 40 | % |
+| Tortuosity (*τ*) | 4 | |
+| Number of fibers (*n*) | 600 | |
 
 ### 2.2. Governing Equations and Boundary Conditions
 
@@ -185,40 +201,40 @@ According to the research results obtained by Lee et al. \[34\], the effect of t
 
 **Table 2.** Absorbent properties.
 | Parameter | Value | Unit | References |
-| ----------------------------------------- | --------------------------------------------- | ------------------- | ---------- |
-| D<sub>CO2-shell</sub> | 1.8 × 10<sup>−5</sup> | m<sup>2</sup>/s | \[35\] |
-| D<sub>CO2-MEA</sub> | 1.51 × 10<sup>−9</sup> | m<sup>2</sup>/s | \[36\] |
-| D<sub>CO2-PG</sub> | 1.8 × 10<sup>−9</sup> | m<sup>2</sup>/s | \[37\] |
-| D<sub>CO2-</sub><sub>\[EMIM\]\[Ac\]</sub> | 5.58 × 10<sup>−10</sup> | m<sup>2</sup>/s | \[38\] |
-| D<sub>MEA-tube</sub> | 9.32 × 10<sup>−10</sup> | m<sup>2</sup>/s | \[36\] |
-| D<sub>PG-tube</sub> | 1.05 × 10<sup>−9</sup> | m<sup>2</sup>/s | \[37\] |
-| D<sub>\[EMIM\]\[Ac\]-tube</sub> | 8.36 × 10<sup>−11</sup> | m<sup>2</sup>/s | \[38\] |
-| k<sub>MEA</sub> | $\frac{10^{(10.99 - 2152/\mathrm{T})}}{1000}$ | mol/m<sup>3</sup>·s | \[36\] |
-| k<sub>PG</sub> | 10<sup>16</sup> exp(−8544/T) | mol/m<sup>3</sup>·s | \[37\] |
-| k<sub>\[EMIM\]\[Ac\]</sub> | 1545 exp(−1240.9/T) | mol/m<sup>3</sup>·s | \[38\] |
-| m<sub>CO2-MEA</sub> | 0.86 | | \[39\] |
-| m<sub>CO2-PG</sub> | 0.625 | | \[13\] |
-| m<sub>CO2-</sub><sub>\[EMIM\]\[Ac\]</sub> | 0.529 | | \[38\] |
+| ------------------------------------------- | --------------------------------------------- | ------------------- | ---------- |
+| *D<sub>CO2-shell</sub>* | 1.8 × 10<sup>−5</sup> | m<sup>2</sup>/s | \[35\] |
+| *D<sub>CO2-MEA</sub>* | 1.51 × 10<sup>−9</sup> | m<sup>2</sup>/s | \[36\] |
+| *D<sub>CO2-PG</sub>* | 1.8 × 10<sup>−9</sup> | m<sup>2</sup>/s | \[37\] |
+| *D<sub>CO2-</sub>*<sub>\[EMIM\]\[Ac\]</sub> | 5.58 × 10<sup>−10</sup> | m<sup>2</sup>/s | \[38\] |
+| *D<sub>MEA-tube</sub>* | 9.32 × 10<sup>−10</sup> | m<sup>2</sup>/s | \[36\] |
+| *D<sub>PG-tube</sub>* | 1.05 × 10<sup>−9</sup> | m<sup>2</sup>/s | \[37\] |
+| *D*<sub>\[EMIM\]\[Ac\]-<em>tube</em></sub> | 8.36 × 10<sup>−11</sup> | m<sup>2</sup>/s | \[38\] |
+| *k<sub>MEA</sub>* | $\frac{10^{(10.99 - 2152/\mathrm{T})}}{1000}$ | mol/m<sup>3</sup>·s | \[36\] |
+| *k<sub>PG</sub>* | 10<sup>16</sup> exp(−8544/T) | mol/m<sup>3</sup>·s | \[37\] |
+| *k*<sub>\[EMIM\]\[Ac\]</sub> | 1545 exp(−1240.9/T) | mol/m<sup>3</sup>·s | \[38\] |
+| *m<sub>CO2-MEA</sub>* | 0.86 | | \[39\] |
+| *m<sub>CO2-PG</sub>* | 0.625 | | \[13\] |
+| *m<sub>CO2-</sub>*<sub>\[EMIM\]\[Ac\]</sub> | 0.529 | | \[38\] |
 
 **Table 3.** Boundary conditions of mass transfer equation.
 | Boundary | Tube | Membrane | Shell |
-| ----------------- | --------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------- |
-| z = 0 | $C_{{CO}_{2},tube} = 0$<br>$C_{absorbent,tube}$ = $C_{initial}$ | Insulated | $\frac{\partial C_{{CO}_{2},shell}}{\partial r} = 0$ |
-| z = L | | Insulated | $C_{{CO}_{2},,shell}$ = $C_{initial}$ |
-| r = 0 | $\frac{\partial C_{{CO}_{2},tube}}{\partial r} = 0$ | | |
-| r = r<sub>1</sub> | $C_{{CO}_{2},tube} = m_{{CO}_{2}}C_{{CO}_{2},mem}$ | $C_{{CO}_{2},mem} = \frac{C_{{CO}_{2},tube}}{m_{{CO}_{2}}}$ | |
-| r = r<sub>2</sub> | | $C_{{CO}_{2},mem} = C_{{CO}_{2},tube}$ | $C_{{CO}_{2},,shell} = C_{{CO}_{2},mem}$ |
-| r = r<sub>3</sub> | | | $\frac{\partial C_{{CO}_{2},shell}}{\partial r} = 0$ |
+| --------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------- |
+| *z* = 0 | $C_{{CO}_{2},tube} = 0$<br>$C_{absorbent,tube}$ *=* $C_{initial}$ | Insulated | $\frac{\partial C_{{CO}_{2},shell}}{\partial r} = 0$ |
+| *z* = *L* | | Insulated | $C_{{CO}_{2},,shell}$ *=* $C_{initial}$ |
+| *r* = 0 | $\frac{\partial C_{{CO}_{2},tube}}{\partial r} = 0$ | | |
+| *r* = *r*<sub>1</sub> | $C_{{CO}_{2},tube} = m_{{CO}_{2}}C_{{CO}_{2},mem}$ | $C_{{CO}_{2},mem} = \frac{C_{{CO}_{2},tube}}{m_{{CO}_{2}}}$ | |
+| *r* = *r*<sub>2</sub> | | $C_{{CO}_{2},mem} = C_{{CO}_{2},tube}$ | $C_{{CO}_{2},,shell} = C_{{CO}_{2},mem}$ |
+| *r* = *r*<sub>3</sub> | | | $\frac{\partial C_{{CO}_{2},shell}}{\partial r} = 0$ |
 
 **Table 4.** Boundary condition of energy equations.
 | Boundary | Tube | Membrane | Shell |
-| ----------------- | -------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
-| z = 0 | $T_{L,tube} = T_{L,tube - in}$ | $\frac{\partial T_{{CO}_{2},mem}}{\partial Z} = 0$ | $- \lambda_{g,shell}\frac{\partial T_{g,shell}}{\partial Z} = 0$ |
-| z = L | $- \lambda_{L,tube}\frac{\partial T_{L,tube}}{\partial Z} = 0$ | $\frac{\partial T_{{CO}_{2},mem}}{\partial Z} = 0$ | $T_{g,shell} = T_{g,shell - in}$ |
-| r = 0 | $\frac{\partial T_{L,tube}}{\partial r} = 0$ | | |
-| r = r<sub>1</sub> | $T_{L,tube} = T_{{CO}_{2},mem}$ | $T_{{CO}_{2},mem} = T_{L,tube}$ | |
-| r = r<sub>2</sub> | | $T_{{CO}_{2},mem} = T_{g,shell}$ | $T_{g,shell} = T_{{CO}_{2},mem}$ |
-| r = r<sub>3</sub> | | | $\frac{\partial T_{g,shell}}{\partial r} = 0$ |
+| --------------------- | -------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
+| *z* = 0 | $T_{L,tube} = T_{L,tube - in}$ | $\frac{\partial T_{{CO}_{2},mem}}{\partial Z} = 0$ | $- \lambda_{g,shell}\frac{\partial T_{g,shell}}{\partial Z} = 0$ |
+| *z* = *L* | $- \lambda_{L,tube}\frac{\partial T_{L,tube}}{\partial Z} = 0$ | $\frac{\partial T_{{CO}_{2},mem}}{\partial Z} = 0$ | $T_{g,shell} = T_{g,shell - in}$ |
+| *r* = 0 | $\frac{\partial T_{L,tube}}{\partial r} = 0$ | | |
+| *r* = *r*<sub>1</sub> | $T_{L,tube} = T_{{CO}_{2},mem}$ | $T_{{CO}_{2},mem} = T_{L,tube}$ | |
+| *r* = *r*<sub>2</sub> | | $T_{{CO}_{2},mem} = T_{g,shell}$ | $T_{g,shell} = T_{{CO}_{2},mem}$ |
+| *r* = *r*<sub>3</sub> | | | $\frac{\partial T_{g,shell}}{\partial r} = 0$ |
 
 ### 2.3. Reaction Mechanism
 

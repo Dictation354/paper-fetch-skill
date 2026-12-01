@@ -8,7 +8,7 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from paper_fetch.models import article_from_markdown
+from paper_fetch.models import Section, article_from_markdown
 from paper_fetch.providers import (
     _ams_assets,
     _ams_markdown,
@@ -122,6 +122,40 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
         self.assertTrue(str(figure2.get("download_url", "")).endswith("-f2.eps"))
         self.assertEqual(figure2.get("source_asset_format"), "eps")
 
+    def test_fulltext_tab_correspondence_and_significance_keep_source_order(
+        self,
+    ) -> None:
+        from tests.golden_corpus import golden_corpus_fixture_for_doi
+        from tests.support.replay import (
+            build_article_from_fixture,
+            persisted_fixture_markdown,
+        )
+
+        fixture = golden_corpus_fixture_for_doi("10.1175/aies-d-23-0093.1")
+        soup = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+        tab = soup.select_one(".container-fulltext-display")
+        abstract_headings = [
+            h.get_text(" ", strip=True)
+            for h in tab.select("section.abstract :is(h2,h3)")
+        ]
+        email = tab.select_one("contributor-notes a[href^=mailto]")["href"]
+        article = build_article_from_fixture(fixture)
+        markdown = persisted_fixture_markdown(fixture, article)
+        self.assertEqual(
+            [s.heading for s in article.sections if s.kind == "abstract"],
+            abstract_headings,
+        )
+        self.assertEqual(markdown.count(email), 1)
+        self.assertLess(markdown.index(abstract_headings[-1]), markdown.index(email))
+        first_body = tab.select_one("#articleBody .section > h2").get_text(
+            " ", strip=True
+        )
+        self.assertLess(markdown.index(email), markdown.index(first_body))
+        self.assertIsNotNone(tab.select_one(".citationActions"))
+        self.assertNotIn("Google Scholar", markdown)
+        self.assertIsNotNone(tab.select_one("contributor-notes #n101"))
+        self.assertNotIn("This published article is licensed", markdown)
+
     def test_ams_bams_fixture_keeps_late_body_sections(self) -> None:
         """ """
         doi = "10.1175/bams-d-24-0223.1"
@@ -164,19 +198,25 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             metadata=_fixture_metadata(doi),
             doi=doi,
             markdown_text=markdown,
-            section_hints=list(extraction.get("section_hints") or []),
+            body_sections=[Section(**s) for s in extraction["body_sections"]],
+            abstract_sections=extraction["abstract_sections"],
         )
         rendered = article.to_ai_markdown(max_tokens="full_text")
 
         self.assertIn("## Acknowledgments", rendered)
         self.assertIn("## Data availability statement", rendered)
         self.assertIn("## Footnotes", rendered)
+        footnotes = next(s for s in article.sections if s.heading == "Footnotes")
+        raw = BeautifulSoup(_fixture_html(doi), "lxml")
+        self.assertIs(
+            raw.select_one(footnotes.source_selector), raw.select_one(".footnoteGroup")
+        )
         self.assertIn(
             "data_availability",
             {
                 section.kind
                 for section in article.sections
-                if section.heading == "Data availability statement"
+                if section.heading == "Data availability statement."
             },
         )
 
@@ -521,11 +561,10 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
                 metadata=_fixture_metadata(doi),
                 doi=doi,
                 markdown_text=markdown,
-                section_hints=list(extraction.get("section_hints") or []),
+                body_sections=[Section(**s) for s in extraction["body_sections"]],
+                abstract_sections=extraction["abstract_sections"],
             )
-            rendered = _ams_markdown.normalize_article_model(article).to_ai_markdown(
-                max_tokens="full_text"
-            )
+            rendered = article.to_ai_markdown(max_tokens="full_text")
             for forbidden in (
                 "</sub>(i.e.",
                 "</sub>(and therefore",
@@ -553,7 +592,8 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
                     metadata=_fixture_metadata(doi),
                     doi=doi,
                     markdown_text=markdown,
-                    section_hints=list(extraction.get("section_hints") or []),
+                    body_sections=[Section(**s) for s in extraction["body_sections"]],
+                    abstract_sections=extraction["abstract_sections"],
                 )
                 rendered = article.to_ai_markdown(max_tokens="full_text")
                 self.assertLess(
@@ -595,7 +635,8 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             metadata=_fixture_metadata(doi),
             doi=doi,
             markdown_text=markdown,
-            section_hints=list(extraction.get("section_hints") or []),
+            body_sections=[Section(**s) for s in extraction["body_sections"]],
+            abstract_sections=extraction["abstract_sections"],
             assets=downloaded_assets,
         )
         rendered = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")

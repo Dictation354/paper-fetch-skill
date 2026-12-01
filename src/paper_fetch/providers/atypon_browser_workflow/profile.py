@@ -504,22 +504,7 @@ def _select_availability_nodes(container: Tag, body_nodes: list[Tag]) -> list[Ta
     )
 
 
-def _select_content_nodes(container: Tag, *, publisher: str | None = None) -> list[Tag]:
-    profile = _publisher_profile(publisher)
-    if profile.select_content_nodes is not None:
-        provider_nodes = profile.select_content_nodes(
-            container,
-            structural_abstract_nodes=_structural_abstract_nodes,
-            nodes_from_selectors=_nodes_from_selectors,
-            content_abstract_selectors=CONTENT_ABSTRACT_SELECTORS,
-            content_body_selectors=CONTENT_BODY_SELECTORS,
-            select_availability_nodes=_select_availability_nodes,
-            dedupe_top_level_nodes=_dedupe_top_level_nodes,
-            is_tag=lambda node: isinstance(node, Tag),
-        )
-        if provider_nodes:
-            return provider_nodes
-
+def _select_content_nodes(container: Tag) -> list[Tag]:
     selected: list[Tag] = []
     abstract_nodes = _nodes_from_selectors(container, CONTENT_ABSTRACT_SELECTORS)
     body_nodes = _nodes_from_selectors(container, CONTENT_BODY_SELECTORS)
@@ -531,8 +516,8 @@ def _select_content_nodes(container: Tag, *, publisher: str | None = None) -> li
     return _dedupe_top_level_nodes(selected)
 
 
-def _content_fragment_html(container: Tag, *, publisher: str | None = None) -> str:
-    content_nodes = _select_content_nodes(container, publisher=publisher)
+def _content_fragment_html(container: Tag) -> str:
+    content_nodes = _select_content_nodes(container)
     if not content_nodes:
         return str(container)
     return "<div>" + "".join(str(node) for node in content_nodes) + "</div>"

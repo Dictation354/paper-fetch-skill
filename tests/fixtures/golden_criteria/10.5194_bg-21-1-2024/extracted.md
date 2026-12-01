@@ -8,10 +8,14 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9685
+token_estimate: 9694
 ---
 
 # Soil priming effects and involved microbial community along salt gradients
+
+## Correspondence
+
+Kaiyong Wang (wky20@163.com)
 
 ## Abstract
 
@@ -39,7 +43,7 @@ Cottonseed meal is a kind of reddish or yellow granular material obtained by pre
 
 ### 2.2 Soil and substrate analyses
 
-The EC and pH of soil and cottonseed meal were measured at a soil: water ratio of 1: 5 (weight $/$ weight) (Bao, 2000). Air-dried soil (5 g, $< 2$ mm) and 25 mL of deionized water were shaken together for 1 min and left to settle for 30 min, which was repeated once more before pH was determined with a pH electrode. Soil water-soluble salt was analyzed by being weighted at a soil: water ratio of 1: 5 (weight $/$ weight). Air-dried soil (5 g, $< 1$ mm) and 25 mL of deionized water were shaken together for 30 min and filtered to obtain a clear filtrate using a thermostat water bath to evaporate and weigh the sample (Bao, 2000). Soil total carbon (TC) and TN were collected to be tested, which were dried and ground through a 0.15 mm screen, and a certain amount of treated soil sample (air-dried, milled $< 150$ $\mathrm{µ}$m) was wrapped in tin foil and placed in an element analyzer for determination by dry combustion (LECO CNS-2000, LECO Corporation, Michigan, USA). Soil microbial biomass C was determined by fumigation extraction (Vance et al., 1987; Wu et al., 1990). The K$_{2}$SO$_{4}$ extractable organic C was determined using an organic carbon autoanalyzer (Shimadzu, Analytical Sciences, Kyoto, Japan). Soil microbial biomass C ($B_{\mathrm{C}}$) was calculated from $B_{\mathrm{C}}$ $=$ 2.22 $E_{\mathrm{C}}$, where $E_{\mathrm{C}}$ $=$ ((organic C extracted from fumigated soil) minus (organic C extracted from non-fumigated soil)). The natural $\mathit{δ}^{13}$C (‰) abundance in the soils (air-dried, milled $< 200$ $\mathrm{µ}$m) was determined using an elemental analyzer isotope ratio mass spectrometer (Sercon Ltd, Crewe, UK). All measurements are given on an oven dry weight basis (105 $^{\circ}$C, 24 h).
+The EC and pH of soil and cottonseed meal were measured at a soil : water ratio of 1 : 5 (weight $/$ weight) (Bao, 2000). Air-dried soil (5 g, $< 2$ mm) and 25 mL of deionized water were shaken together for 1 min and left to settle for 30 min, which was repeated once more before pH was determined with a pH electrode. Soil water-soluble salt was analyzed by being weighted at a soil : water ratio of 1 : 5 (weight $/$ weight). Air-dried soil (5 g, $< 1$ mm) and 25 mL of deionized water were shaken together for 30 min and filtered to obtain a clear filtrate using a thermostat water bath to evaporate and weigh the sample (Bao, 2000). Soil total carbon (TC) and TN were collected to be tested, which were dried and ground through a 0.15 mm screen, and a certain amount of treated soil sample (air-dried, milled $< 150$ $\mathrm{µ}$m) was wrapped in tin foil and placed in an element analyzer for determination by dry combustion (LECO CNS-2000, LECO Corporation, Michigan, USA). Soil microbial biomass C was determined by fumigation extraction (Vance et al., 1987; Wu et al., 1990). The K$_{2}$SO$_{4}$ extractable organic C was determined using an organic carbon autoanalyzer (Shimadzu, Analytical Sciences, Kyoto, Japan). Soil microbial biomass C ($B_{\mathrm{C}}$) was calculated from $B_{\mathrm{C}}$ $=$ 2.22 $E_{\mathrm{C}}$, where $E_{\mathrm{C}}$ $=$ ((organic C extracted from fumigated soil) minus (organic C extracted from non-fumigated soil)). The natural $\mathit{δ}^{13}$C (‰) abundance in the soils (air-dried, milled $< 200$ $\mathrm{µ}$m) was determined using an elemental analyzer isotope ratio mass spectrometer (Sercon Ltd, Crewe, UK). All measurements are given on an oven dry weight basis (105 $^{\circ}$C, 24 h).
 
 The $\mathit{δ}^{13}$C (‰) abundance of the cottonseed meal (air-dried, milled $< 200$ $\mathrm{µ}$m) was determined using an elemental analyzer isotope ratio mass spectrometer (Sercon Ltd, Crewe, UK). The main elemental composition of the substrate was determined using elemental analysis (vario EL cube, Hanau, Germany), with the samples combusted at 1200 $^{\circ}$C. Natural $\mathit{δ}^{13}$C (‰) abundance, the total carbon, total nitrogen contents, and $\mathrm{C}:\mathrm{N}$ of the cottonseed meal are presented in Table 1.
 

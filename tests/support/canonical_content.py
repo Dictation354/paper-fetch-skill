@@ -284,6 +284,9 @@ def source_reference_text(fixture, node):
     for etal in original.select("etal"):
         if not etal.get_text(strip=True):
             etal.string = "et al."
+    if fixture.provider == "royalsocietypublishing":
+        for symbol in original.select('math mi[mathvariant="double-struck"]'):
+            symbol.string = r"\mathbb{" + symbol.get_text(strip=True) + "}"
     if fixture.provider == "oxfordacademic":
         for link in original.select(".pub-id a[href]"):
             # Oxford sometimes repeats the visible DOI with a space after “10.”.
@@ -326,18 +329,6 @@ def source_reference_text(fixture, node):
     if fixture.provider in {"pnas", "science"}:
         original = original.select_one(".citation-content") or original
     text = original.get_text(" ", strip=True)
-    if fixture.provider == "rsc":
-        group = node.find_parent(class_="ref-list")
-        if group and group.select_one(".ref") is node:
-            text = " ".join(
-                [
-                    *(
-                        p.get_text(" ", strip=True)
-                        for p in group.find_all("p", recursive=False)
-                    ),
-                    text,
-                ]
-            )
     if fixture.provider == "tandf" and str(original.get("id", "")).startswith("FN"):
         text = re.sub(r"^\d+\s+", "", text)
     for url in external_urls:

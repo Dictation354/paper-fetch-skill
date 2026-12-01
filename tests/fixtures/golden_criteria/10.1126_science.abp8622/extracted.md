@@ -6,14 +6,10 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17176
+token_estimate: 17080
 ---
 
 # The drivers and impacts of Amazon forest degradation
-
-## Abstract
-
-Approximately 2.5 × 10<sup>6</sup> square kilometers of the Amazon forest are currently degraded by fire, edge effects, timber extraction, and/or extreme drought, representing 38% of all remaining forests in the region. Carbon emissions from this degradation total up to 0.2 petagrams of carbon per year (Pg C year<sup>−1</sup>), which is equivalent to, if not greater than, the emissions from Amazon deforestation (0.06 to 0.21 Pg C year<sup>−1</sup>). Amazon forest degradation can reduce dry-season evapotranspiration by up to 34% and cause as much biodiversity loss as deforestation in human-modified landscapes, generating uneven socioeconomic burdens, mainly to forest dwellers. Projections indicate that degradation will remain a dominant source of carbon emissions independent of deforestation rates. Policies to tackle degradation should be integrated with efforts to curb deforestation and complemented with innovative measures addressing the disturbances that degrade the Amazon forest.
 
 ## Losing the Amazon
 
@@ -21,13 +17,16 @@ The Amazon rainforest is a biodiversity hotspot under threat from ongoing land c
 
 ## Structured Abstract
 
-**BACKGROUND.**
+### BACKGROUND
+
 Most analyses of land-use and land-cover change in the Amazon forest have focused on the causes and effects of deforestation. However, anthropogenic disturbances cause degradation of the remaining Amazon forest and threaten their future. Among such disturbances, the most important are edge effects (due to deforestation and the resulting habitat fragmentation), timber extraction, fire, and extreme droughts that have been intensified by human-induced climate change. We synthesize knowledge on these disturbances that lead to Amazon forest degradation, including their causes and impacts, possible future extents, and some of the interventions required to curb them.
 
-**ADVANCES.**
+### ADVANCES
+
 Analysis of existing data on the extent of fire, edge effects, and timber extraction between 2001 and 2018 reveals that 0.36 ×10<sup>6</sup> km<sup>2</sup> (5.5%) of the Amazon forest is under some form of degradation, which corresponds to 112% of the total area deforested in that period. Adding data on extreme droughts increases the estimate of total degraded area to 2.5 ×10<sup>6</sup> km<sup>2</sup>, or 38% of the remaining Amazonian forests. Estimated carbon loss from these forest disturbances ranges from 0.05 to 0.20 Pg C year<sup>−1</sup> and is comparable to carbon loss from deforestation (0.06 to 0.21 Pg C year<sup>−1</sup>). Disturbances can bring about as much biodiversity loss as deforestation itself, and forests degraded by fire and timber extraction can have a 2 to 34% reduction in dry-season evapotranspiration. The underlying drivers of disturbances (e.g., agricultural expansion or demand for timber) generate material benefits for a restricted group of regional and global actors, whereas the burdens permeate across a broad range of scales and social groups ranging from nearby forest dwellers to urban residents of Andean countries. First-order 2050 projections indicate that the four main disturbances will remain a major threat and source of carbon fluxes to the atmosphere, independent of deforestation trajectories.
 
-**OUTLOOK.**
+### OUTLOOK
+
 Whereas some disturbances such as edge effects can be tackled by curbing deforestation, others, like constraining the increase in extreme droughts, require additional measures, including global efforts to reduce greenhouse gas emissions. Curbing degradation will also require engaging with the diverse set of actors that promote it, operationalizing effective monitoring of different disturbances, and refining policy frameworks such as REDD+. These will all be supported by rapid and multidisciplinary advances in our socioenvironmental understanding of tropical forest degradation, providing a robust platform on which to co-construct appropriate policies and programs to curb it.
 
 ## Graphical summary
@@ -35,6 +34,10 @@ Whereas some disturbances such as edge effects can be tackled by curbing defores
 ![Figure](https://www.science.org/cms/10.1126/science.abp8622/asset/0bda6c99-68c2-49ab-adce-51908df2f02a/assets/images/large/science.abp8622-fa.jpg)
 
 An overview of tropical forest degradation processes in the Amazon. Underlying drivers (a few of which are shown in gray at the bottom) stimulate disturbances (timber extraction, fire, edge effects, and extreme drought) that cause forest degradation. A satellite illustrates the attempts to estimate degradation’s spatial extent and associated carbon losses. Impacts (in red and insets) are either local—causing biodiversity losses or affecting forest-dweller livelihoods—or remote, for example, with smoke affecting people’s health in cities or causing the melting of Andean glaciers owing to black carbon deposition. Credit: Alex Argozino/Studio Argozino
+
+## Abstract
+
+Approximately 2.5 × 10<sup>6</sup> square kilometers of the Amazon forest are currently degraded by fire, edge effects, timber extraction, and/or extreme drought, representing 38% of all remaining forests in the region. Carbon emissions from this degradation total up to 0.2 petagrams of carbon per year (Pg C year<sup>−1</sup>), which is equivalent to, if not greater than, the emissions from Amazon deforestation (0.06 to 0.21 Pg C year<sup>−1</sup>). Amazon forest degradation can reduce dry-season evapotranspiration by up to 34% and cause as much biodiversity loss as deforestation in human-modified landscapes, generating uneven socioeconomic burdens, mainly to forest dwellers. Projections indicate that degradation will remain a dominant source of carbon emissions independent of deforestation rates. Policies to tackle degradation should be integrated with efforts to curb deforestation and complemented with innovative measures addressing the disturbances that degrade the Amazon forest.
 
 ## Main Text
 
@@ -180,8 +183,6 @@ This Review was supported by the AIMES (Analysis, Integration and Modeling of th
 
 **Competing interests:** The authors declare no competing interests.
 
-**License information:** Copyright © 2023 the authors, some rights reserved; exclusive licensee American Association for the Advancement of Science. No claim to original US government works. [https://www.science.org/about/science-licenses-journal-article-reuse](https://www.science.org/content/page/science-licenses-journal-article-reuse)
-
 ## Data and materials availability
 
 All previously published data shown here can be obtained through the references cited in the supplementary materials ([*43*](https://www.science.org/doi/10.1126/science.abp8622#R43)). The codes and data resulting from the analyses of such previously published material are freely available at [https://doi.org/10.25824/redu/EGJAYI](https://doi.org/10.25824/redu/EGJAYI).
@@ -194,7 +195,7 @@ Materials and Methods
 
 Tables S1 and S2
 
-[Download, PDF (175.67 KB)](https://www.science.org/doi/suppl/10.1126/science.abp8622/suppl_file/science.abp8622_sm.pdf)
+[science.abp8622\_sm.pdf, PDF (175.67 KB)](https://www.science.org/doi/suppl/10.1126/science.abp8622/suppl_file/science.abp8622_sm.pdf)
 
 ## Correction
 
@@ -240,7 +241,7 @@ Tables S1 and S2
 
 19. J. A. Parrotta, S. Mansourian, C. Wildburger, T. Gardner, V. Kapos, W. A. Kurz, C. L. McDermott, B. B. N. Strassburg, I. D. Thompson, B. Vira, “Conclusions” in *Understanding relationships between biodiversity, carbon, forests and people: The key to achieving REDD+ objectives*, J. A. Parrotta, C. Wildburger, S. Mansourian, Eds. (IUFRO, Vienna, 2012), pp. 139–146.
 
-20. L. Olsson, H. Barbosa, S. Bhadwal, A. Cowie, K. Delusca, D. Flores-Renteria, K. Hermans, E. Jobbagy, W. Kurz, D. Li, D.J. Sonwa, L. Stringer, “Land Degradation” in *Climate Change and Land: An IPCCSpecial Report on Climate Change, Desertification, Land Degradation, Sustainable Land Management, Food Security, and Greenhouse Gas Fluxes in Terrestrial Ecosystems*, P. R. Shukla, J. Skea, E. Calvo Buendia, V. Masson-Delmotte, H.-O. Pörtner, D. C. Roberts, P. Zhai, R. Slade, S. Connors, R. van Diemen, M. Ferrat, E. Haughey, S. Luz, S. Neogi, M. Pathak, J. Petzold, J. Portugal Pereira, P. Vyas, E. Huntley, K. Kissick, M. Belkacemi, J. Malley, Eds. (2019), pp. 345–436; https://doi.org/10.1017/9781009157988.006.
+20. L. Olsson, H. Barbosa, S. Bhadwal, A. Cowie, K. Delusca, D. Flores-Renteria, K. Hermans, E. Jobbagy, W. Kurz, D. Li, D.J. Sonwa, L. Stringer, “Land Degradation” in *Climate Change and Land: An IPCCSpecial Report on Climate Change, Desertification, Land Degradation, Sustainable Land Management, Food Security, and Greenhouse Gas Fluxes in Terrestrial Ecosystems*, P. R. Shukla, J. Skea, E. Calvo Buendia, V. Masson-Delmotte, H.-O. Pörtner, D. C. Roberts, P. Zhai, R. Slade, S. Connors, R. van Diemen, M. Ferrat, E. Haughey, S. Luz, S. Neogi, M. Pathak, J. Petzold, J. Portugal Pereira, P. Vyas, E. Huntley, K. Kissick, M. Belkacemi, J. Malley, Eds. (2019), pp. 345–436; [https://doi.org/10.1017/9781009157988.006](https://doi.org/10.1017/9781009157988.006).
 
 21. J. Ghazoul, R. Chazdon, Degradation and Recovery in Changing Forest Landscapes: A Multiscale Conceptual Framework. *Annu. Rev. Environ. Resour.* **42**, 161–188 (2017). https://doi.org/10.1146/annurev-environ-102016-060736
 
@@ -296,7 +297,7 @@ Tables S1 and S2
 
 47. E. A. R. Carvalho Jr, E. N. Mendonça, A. Martins, T. Haugaasen, Effects of illegal logging on Amazonian medium and large-sized terrestrial vertebrates. *For. Ecol. Manage.* **466**, 118105 (2020). https://doi.org/10.1016/j.foreco.2020.118105
 
-48. PRODES-INPE, Satellite monitoring of the Amazon forest (2022), (available at http://www.obt.inpe.br/prodes).
+48. PRODES-INPE, Satellite monitoring of the Amazon forest (2022), (available at [http://www.obt.inpe.br/prodes](http://www.obt.inpe.br/prodes)).
 
 49. A. Tyukavina, A. Baccini, M. C. Hansen, P. V. Potapov, S. V. Stehman, R. A. Houghton, A. M. Krylov, S. Turubanova, S. J. Goetz, Aboveground carbon loss in natural and managed tropical forests from 2000 to 2012. *Environ. Res. Lett.* **10**, 074002 (2015). https://doi.org/10.1088/1748-9326/10/7/074002
 
@@ -362,7 +363,7 @@ Tables S1 and S2
 
 80. J. Barlow, F. França, T. A. Gardner, C. C. Hicks, G. D. Lennox, E. Berenguer, L. Castello, E. P. Economo, J. Ferreira, B. Guénard, C. Gontijo Leal, V. Isaac, A. C. Lees, C. L. Parr, S. K. Wilson, P. J. Young, N. A. J. Graham, The future of hyperdiverse tropical ecosystems. *Nature* **559**, 517–526 (2018). https://doi.org/10.1038/s41586-018-0301-1
 
-81. V. Galaz, B. Crona, A. Dauriach, B. Scholtens, W. Steffen, Finance and the Earth system–Exploring the links between financial actors and non-linear changes in the climate system. *Glob. Environ. Change* **53**, 296–302 (2018). https://doi.org/10.1016/j.gloenvcha.2018.09.008
+81. V. Galaz, B. Crona, A. Dauriach, B. Scholtens, W. Steffen, Finance and the Earth system – Exploring the links between financial actors and non-linear changes in the climate system. *Glob. Environ. Change* **53**, 296–302 (2018). https://doi.org/10.1016/j.gloenvcha.2018.09.008
 
 82. R. Rajão, B. Soares-Filho, F. Nunes, J. Börner, L. Machado, D. Assis, A. Oliveira, L. Pinto, V. Ribeiro, L. Rausch, H. Gibbs, D. Figueira, The rotten apples of Brazil’s agribusiness. *Science* **369**, 246–248 (2020).
 
@@ -388,7 +389,7 @@ Tables S1 and S2
 
 93. P. F. Pinho, G. Patenaude, J. P. Ometto, P. Meir, P. M. Toledo, A. Coelho, C. E. F. Young, Ecosystem protection and poverty alleviation in the tropics: Perspective from a historical evolution of policy-making in the Brazilian Amazon. *Ecosyst. Serv.* **8**, 97–109 (2014). https://doi.org/10.1016/j.ecoser.2014.03.002
 
-94. A. McGregor, S. Coulthard, L. Camfield, “Measuring what matters: the role of well-being methods in development policy and practice”, ODI Development Progress (London, 2015), 20-p. Available at: https://cdn.odi.org/media/documents/9688.pdf.
+94. A. McGregor, S. Coulthard, L. Camfield, “Measuring what matters: the role of well-being methods in development policy and practice”, ODI Development Progress (London, 2015), 20-p. Available at: [https://cdn.odi.org/media/documents/9688.pdf](https://cdn.odi.org/media/documents/9688.pdf).
 
 95. A. Y. Vittor, G. Z. Laporta, M. A. M. Sallum, R. T. Walker, The COVID-19 crisis and Amazonia’s indigenous people: Implications for conservation and global health. *World Dev.* **145**, 105533 (2021). https://doi.org/10.1016/j.worlddev.2021.105533
 
@@ -404,7 +405,7 @@ Tables S1 and S2
 
 101. R. Carmenta, E. Coudel, A. M. Steward, Forbidden fire: Does criminalising fire hinder conservation efforts in swidden landscapes of the Brazilian Amazon?*Geogr. J.* **185**, 23–37 (2019). https://doi.org/10.1111/geoj.12255
 
-102. P. Daszak, C. das Neves, J. Amuasi, D. Hayman, T. Kuiken, B. Roche, C. Zambrana-Torrelio, P. Buss, H. Dundarova, Y. Feferholtz, G. Foldvari, E. Igbinosa, S. Junglen, Q. Liu, G. Suzan, M. Uhart, C. Wannous, K. Woolaston, P. Mosig Reidl, K. O’Brien, U. Pascual, P. Stoett, H. Li, H. T. Ngo, “Workshop Report on Biodiversity and Pandemics of the Intergovernmental Platform on Biodiversity and Ecosystem Services” (Bonn, 2020); https://doi.org/10.5281/zenodo.4147317.
+102. P. Daszak, C. das Neves, J. Amuasi, D. Hayman, T. Kuiken, B. Roche, C. Zambrana-Torrelio, P. Buss, H. Dundarova, Y. Feferholtz, G. Foldvari, E. Igbinosa, S. Junglen, Q. Liu, G. Suzan, M. Uhart, C. Wannous, K. Woolaston, P. Mosig Reidl, K. O’Brien, U. Pascual, P. Stoett, H. Li, H. T. Ngo, “Workshop Report on Biodiversity and Pandemics of the Intergovernmental Platform on Biodiversity and Ecosystem Services” (Bonn, 2020); [https://doi.org/10.5281/zenodo.4147317](https://doi.org/10.5281/zenodo.4147317).
 
 103. J. H. Ellwanger, B. Kulmann-Leal, V. L. Kaminski, J. M. Valverde-Villegas, A. B. G. da Veiga, F. R. Spilki, P. M. Fearnside, L. Caesar, L. L. Giatti, G. L. Wallau,S. E. M. Almeida, M. R. Borba,V. P. da Hora,J. A. B. Chies, Beyond diversity loss and climate change: Impacts of Amazon deforestation on infectious diseases and public health. *An Acad Bras Cienc*. **92** (2020). https://doi.org/10.1590/0001-3765202020191375
 

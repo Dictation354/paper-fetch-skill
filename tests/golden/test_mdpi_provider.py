@@ -454,3 +454,86 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@pytest.mark.parametrize("historical", [False, True])
+def test_mdpi_labeled_data_list_has_three_nested_decisions_in_source_order(historical):
+    from bs4 import BeautifulSoup
+    from markdown_it import MarkdownIt
+
+    from paper_fetch.models.codec import article_from_payload
+
+    fixture = golden_corpus_fixture_for_doi(
+        MDPI_SUPPLEMENTARY_DOI, historical=historical
+    )
+    raw = fixture.raw_path.read_bytes()
+    soup = BeautifulSoup(raw, "lxml")
+    outer = soup.select_one("#sec4dot4dot8-sensors-23-00001 ul.html-bullet")
+    owner = outer.select_one(":scope > li:has(> dl.html-simple)")
+    items = owner.select(":scope > dl.html-simple > dd > .html-p")
+    assert len(items) == 3
+    article = MdpiClient(transport=None, env={}).to_article_model(
+        _fixture_metadata(fixture.doi),
+        _typed_raw_payload(
+            provider="mdpi",
+            source_url=fixture.source_url,
+            content_type="text/html",
+            body=raw,
+            route="html",
+        ),
+    )
+    restored = article_from_payload(article.to_dict())
+    final = restored.to_ai_markdown(max_tokens="full_text", include_refs="all")
+    rendered = BeautifulSoup(MarkdownIt().render(final), "lxml")
+    parent = next(
+        li
+        for li in rendered.select("li:has(> ul)")
+        if li.get_text(" ", strip=True).startswith("For labeled data")
+    )
+    actual = parent.select(":scope > ul > li")
+    assert len(actual) == 3
+    for source, output in zip(items, actual, strict=True):
+        for run in source.stripped_strings:
+            assert scientific_text_key(run) in scientific_text_key(
+                output.get_text(" ", strip=True)
+            )
+
+    # The explicit publication address and its browser controls share the
+    # affiliation panel. Only the address and author markers belong to the article.
+    for data in soup.select(
+        "[data-testid='article-affiliation'] .m-rich-text, .art-affiliations .affiliation-name"
+    ):
+        assert scientific_text_key(
+            data.get_text(" ", strip=True)
+        ) in scientific_text_key(final)
+    assert "Click here to enlarge" not in final
+
+
+def test_mdpi_closed_affiliation_panel_preserves_all_published_addresses_and_correspondence():
+    import json
+
+    from bs4 import BeautifulSoup
+
+    from tests.support.replay import build_article_from_fixture
+
+    fixture = golden_corpus_fixture_for_doi(MDPI_REFERENCES_DOI)
+    soup = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    panel = soup.select_one('[data-testid="article-affiliations-section"]')
+    assert len(panel.select('[data-testid="article-affiliation"]')) == 4
+    assert panel.button.get_text(strip=True) == "Show more"
+    state = json.loads(soup.select_one("#__NUXT_DATA__").string)
+    guest = next(
+        value
+        for value in state
+        if isinstance(value, dict) and "article-2073-4441-15-4-758-guest" in value
+    )["article-2073-4441-15-4-758-guest"]
+    record = state[guest]
+    assert state[state[record["reference"]]["doi"]] == fixture.doi
+    rows = [state[i] for i in state[record["affiliations"]]]
+    assert [state[r["identifier"]] for r in rows] == [*map(str, range(1, 10)), "*"]
+    final = build_article_from_fixture(fixture).to_ai_markdown(max_tokens="full_text")
+    addresses = [state[r["name"]] for r in rows]
+    at = [final.index(address) for address in addresses]
+    assert at == sorted(at) and at[-1] < final.index("## Abstract")
+    assert addresses[-1] == "Author to whom correspondence should be addressed."
+    assert "Show more" not in final

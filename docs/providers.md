@@ -63,19 +63,19 @@ resolve DOI / landing URL
 -> discover citation_xml_url / article XML link
 -> NLM/JATS XML -> Markdown
 -> direct HTTP PDF fallback
--> metadata-only fallback
+-> confirmed partial XML if available, otherwise metadata-only fallback
 ```
 
 实现细节：
 
 - 路由信号来自 `ProviderSpec.domain_suffixes=("copernicus.org",)`、Crossref publisher alias `Copernicus Publications`，以及 DOI prefix `10.5194/`。
 - 优先从 landing HTML 的 `citation_xml_url` 或正文下载链接发现 XML；如果 landing 抓取失败，会记录 warning 并继续尝试 DOI 形态拼出的 XML/PDF URL。PDF fallback 也优先使用 landing 暴露的 `citation_pdf_url` / `.pdf` 链接，最后再尝试 DOI 形态拼出的 `.pdf` URL，以覆盖早期 landing 缺少 PDF meta 的文章。
-- XML 必须校验 NLM/JATS article root、`front/article-meta`、正文 `body/sec`、非空摘要，以及至少一个含 `<p>` 的正文 section 和足够正文字符数，不能只按 HTTP 200 判定成功；正文字符阈值来自 `ProviderSpec.body_text_thresholds`，Copernicus 只覆盖 `min_chars=500`。
+- 全文判定要求 JATS article、`front/article-meta`、非空摘要和至少 500 个主文字符。正文栏内的直接段落、列表项、普通包装中的段落均可提供主文证据。后置声明、脚注、图表和附件说明单独保留。
 - `body` 为空时，`back` 开头从 1 连续编号、以 `sec-type="intro"` 起始且包含 `sec-type="conclusions"` 的顶层 `sec` 序列按原顺序恢复为正文，紧前的 `notes-type="specialsection"` 一并保留。恢复后仍须通过正文校验，归档原始 XML 时按收到的字节保存。
 - 摘要级 XML 和 `xml_malformed` 均继续尝试官方 PDF。解析失败以原错误码记录在 trace 中，PDF 沿用同一全文时限、身份校验和转换流程。
 - XML 成功时公开 `source="copernicus_xml"`，source trail 为 `fulltext:copernicus_xml_ok`；PDF fallback 成功公开 `copernicus_pdf`。
 - XML renderer 复用 `paper_fetch.providers._article_markdown_jats` 的通用 JATS 层覆盖标题、作者、摘要、正文 section、图表 caption、OASIS/HTML 表格、MathML display formula、references、data/code availability 和 supplementary links；table / figure / formula / list 的最终 Markdown 行渲染统一走 `paper_fetch.extraction.markdown_render`，Copernicus 模块只保留该路线的 provider 适配入口。
-- Copernicus 没有 provider-owned HTML fallback，也不注册 HTML cleanup / availability hook；XML 不可用时直接进入 PDF fallback，再失败才进入 metadata-only fallback。
+- Copernicus 没有 provider-owned HTML fallback，也不注册 HTML cleanup / availability hook；XML 主文不足时尝试官方 PDF。PDF 失败后，同 DOI 的可解析 XML 仍可交付公开摘要、声明和书目，质量标记为非全文。缺少可确认的来源内容时沿用 metadata-only fallback。
 - `asset_profile=body` 默认保留正文 figure / table / formula 资产；`asset_profile=all` 额外允许明确 supplementary scope 的附件。PDF fallback 在 `body/all` 且允许 artifact 落盘时会保存 `pymupdf4llm` 导出的 PDF 正文图片到 `<doi>_assets/`。
 - `probe_status()` 只做本地能力说明，返回 direct XML/PDF fallback ready，不探测远端 Copernicus 站点。
 - Copernicus 同时提供 OAI-PMH；它适合批量或补充发现，不作为单篇 DOI 的首个必需网络步骤。
@@ -102,7 +102,7 @@ resolve DOI / landing URL
 - XML renderer 复用 `paper_fetch.providers._article_markdown_jats` 的通用 JATS 层覆盖标题、作者、摘要、正文 section、图表 caption、MathML display formula、references 和 supplementary links。
 - `asset_profile=body` 默认下载正文 figure、graphic-only formula image，以及 JATS 明确提供 graphic 链接的 table image（结构化表格内容保留）；`asset_profile=all` 额外尝试下载 supplementary files。PLOS 的 `info:doi/...g001` figure 链接会解析为 `article/figure/image?size=large&id=...`，`info:doi/...e001` formula 链接会解析为 `article/file?id=...&type=thumbnail`，并跟随 PLOS 返回的签名图片重定向保存真实 PNG 后再改写 Markdown 本地路径；下载记录保留原始 JATS `info:doi/` 身份，用于公式等资产的链接组装。PDF fallback 在 `body/all` 且允许 artifact 落盘时会保存 `pymupdf4llm` 导出的 PDF 正文图片到 `<doi>_assets/`。
 - JATS 文本中的字面量星号在生成 Markdown 时转义，保留 `HLA-DRB1*01:01` 等科学标识；XML 斜体/粗体和公式语义保持。front matter 单独执行 YAML 转义。
-- XML 必须通过 JATS 结构与正文可用性检查；HTML wrapper、challenge 或无内容的 XML 继续 PDF fallback。PLOS 没有 provider-owned HTML fallback；XML 和 PDF 都不可用时直接进入 metadata-only fallback。
+- XML 必须通过 JATS 结构与正文可用性检查；HTML wrapper、challenge 或无内容的 XML 继续 PDF fallback。PLOS 的结构化来源为 JATS XML。PDF 回退失败后，可解析且 DOI 匹配的 XML 保留已确认的摘要、作者注记、附件、书目或元数据，并报告非全文。
 
 ### Frontiers
 
@@ -127,7 +127,7 @@ resolve DOI / landing URL
 - XML renderer 复用 `paper_fetch.providers._article_markdown_jats` 的通用 JATS 层覆盖标题、作者、摘要、正文 section、图表 caption、tables、references 和 supplementary links。JATS 的 HTML-like table 与 CALS `tgroup/colspec` 都进入共享 XML adapter：表头前的整表宽度分组提升为普通文本，正文分组保留为首列行，多层表头按列扁平化，合法 rowspan/局部 colspan/`namest`/`nameend` 做语义展开并视为正常规范化；只有非法或不一致的 span/列定义才标记 `table_layout_degraded`。
 - Frontiers XML 的 figure `xlink:href` 通常是相对 `.tif` 文件名；provider 会把可识别文件名改写为 `/files/Articles/{article_id}/xml-images/{stem}.webp`，再用共享 direct-first asset download。JATS 资产保留原始 `source_href`：明确的绝对 HTTP(S) supplementary URL 可下载；相对附件名在 `all` 下载阶段使用同篇 `/api/v4/articles/{article_id}/supplemental-data` 返回的 `name` / `downloadUrl` 唯一匹配。名称仅归一化大小写和空格/下划线，无唯一匹配时指向 canonical full page 的 `#supplementary-material`，并记录 `archive_state=not_archived` 与逐资产失败原因，不猜测存储地址。
 - `asset_profile=body` 默认下载正文 figure 且忽略 supplementary；`asset_profile=all` 额外归档明确绝对 supplementary URL，并把无法归档的条目显式报告为 partial asset failure。PDF fallback 在 `body/all` 且允许 artifact 落盘时会保存 `pymupdf4llm` 导出的 PDF 正文图片到 `<doi>_assets/`。
-- Frontiers 没有 provider-owned HTML fallback；XML 和 PDF 都不可用时直接进入 metadata-only fallback。
+- Frontiers 以 XML 和 PDF 为全文路线。XML 只有公开摘要或后置声明时，PDF 回退失败后按非全文状态保留这些材料；没有已确认的文章片段时交付元数据。
 
 ### MDPI
 
@@ -148,7 +148,7 @@ resolve DOI / landing URL
 - 路由信号来自 `www.mdpi.com` / `mdpi.com` 域名、Crossref publisher alias `MDPI AG`，以及 DOI prefix `10.3390/`。MDPI 经典数字 article URL 会在解析阶段按 provider-owned ISSN 映射推导 DOI（例如 `2072-4292/18/10/1673` -> `10.3390/rs18101673`），MDPI DOI / DOI URL 会在 provider 阶段反推对应数字 article URL，这样已知期刊 URL 不需要先用普通 HTTP 抓 landing page，Crossref landing 缺失时也不只剩 `doi.org` 候选。
 - HTML 成功公开 `source="mdpi_html"`；PDF fallback 成功公开 `source="mdpi_pdf"`。
 - MDPI HTML cleanup 的 canonical owner 分拆到 `_mdpi_dom`、`_mdpi_markdown`、`_mdpi_assets`、`_mdpi_authors` 和 `_mdpi_references`，去掉页面导航、SciProfiles 弹层、分享/引用/metrics chrome、Google Scholar / CrossRef / PubMed / Green Version reference linkout UI，同时保留正文 section、references、figures、tables、formula 和 supplementary section；MDPI reference `li data-content` 中的出版社编号会写回 raw citation，使最终 References 保持编号列表。HTML MathML 在该阶段复用共享转换器输出 `$...$` / `$$...$$` LaTeX Markdown，并保留源站公式编号。`.html-disp-formula-info` / `math[display=block]` 保持 display 公式块；段落内只承载变量、inline MathML、citation、`<sub>` / `<sup>` 或 `html-italic` / `html-bold` 的 MDPI wrapper 会转为 inline，避免变量解释被空行切碎。没有 MathML 的 HTML-only 化学式 / 反应式会保留 `<sub>` / `<sup>` 行内语义，压缩成单个公式块，不输出碎片行。
-- MDPI HTML renderer 会把正文 figure / table display object 按正文首次 `Figure N` / `Fig. N` / `Table N` 引用锚定；无正文引用的对象按源顺序插入 References 前。caption、label 和 popup display 副本在 DOM 阶段去重，避免裸 `Figure N.` / `Table N.` 或重复 caption 泄漏到 Markdown。
+- MDPI HTML 在来源位置输出正文与附录内的图表。图集中的 `media_<对象 ID>` 与已有源对象打开同一弹窗时移除该副本。仅由图集提供的图表按正文的片段链接或唯一图表编号回填，未被引用的图集对象保持彼此的源顺序。
 - MDPI HTML `<table>` 复用共享 HTML table renderer 输出 Markdown table；复杂表格展不平时降级为单个去重文本块，不拆成散乱字段。正文 figure / table / formula 图片统一使用短 alt Markdown 图片行，例如 `![Figure 1](...)`；完整 caption 只保留在下一段或结构化表格标题中。
 - MDPI `#html-keywords` 会写入 extraction payload 的 `keywords` 并合并进 `metadata.keywords`，不会作为独立 Markdown section，也不会混入 Abstract。
 - PDF fallback 的正文 Markdown 仍由共享 PDF 转换生成；在 `body/all` 且允许 artifact 落盘时，会保存 PDF 中可导出的正文图片到 `<doi>_assets/`。Supplementary 下载仅对 HTML 路径启用。
@@ -199,22 +199,19 @@ resolve DOI / landing URL
 - IEEE `tex-math` / `disp-formula` 会复用共享公式规则输出 LaTeX，不应退化成 `[Formula unavailable]`；如果仍然缺公式，`article.quality.semantic_losses.formula_missing_count` 会反映 Markdown 中的缺失占位数量。
 - IEEE `ref-type="bibr"` 数字引用会进入共享 citation sentinel/normalize 链路，清理后不应遗留 `,,`、`(e.g., and)` 这类标点残留。
 - 动态 HTML 中 IEEE `figure-full` / `figure-full table` 块里的 `/mediastore/IEEE/content/media/...` 正文图片和表格图片会先按 Xplore 域名绝对化，作为内联图片锚定在首次 caption 位置，并统一用 `https://ieeexplore.ieee.org/document/{article_number}/` 作为 seed 与 mediastore `Referer` 下载正文资产；full-size direct 候选遇到 `401/403`、HTML challenge 或可恢复网络错误后，图片、表格、multimedia 和 supplementary browser fetcher 会串行复用同一论文页 context/page，等待 HTTP 202 验证完成并取得最新 cookie 后从页面内发起请求，且不会把共享 page 导航到资产 URL。seed readiness 只接受文章号匹配的 `#article`，仅看到对应 `/rest/document/` resource 不算就绪，可见 challenge 继续 fail closed。首次 large 图片恢复会在同一页面先加载该资产的 preview，成功载荷保留在 memoization 中，然后立即请求 large；后续 large 复用已预热页面且不重复 preview 预热。browser full-size 仍失败时才使用缓存或同页取得的 preview。已内联图表通过 `render_state=inline` 避免在尾部 Figures / Tables 附录重复追加。`/assets/img/icon.support.gif` 这类 Xplore UI / 占位图标会在 HTML 清洗和资产列表中被过滤，不作为论文资产下载。
-- IEEE 资产去重以 Xplore 页面结构为更强语义信号；当同一 mediastore URL 同时被识别为 table / figure 和通用 formula 图片时，保留 table / figure，并把下载结果回填到高优先级资产上。
+- IEEE 依据 Xplore 源对象的 ID、父容器和图注绑定图片。独立的图或表即使使用同一个 mediastore URL 也分别保留；同一对象的图片被重复识别为通用公式时，按源容器保留其图或表角色。
 - IEEE landing metadata 中的 Index Terms / Author Keywords / IEEE Keywords 会合并到 `metadata.keywords`；references 优先从 IEEE `/rest/document/{article_number}/references` 的可见 citation text 构建。已知 `referenceCount` 时持续分页到该数量，未知数量时以空页、短页或无新增记录终止，且整个分页循环服从调用 timeout 形成的 wall-clock deadline；不按固定页数截断。该 route 成功返回非空 references 时会完全覆盖 Crossref / metadata fallback，不追加未匹配的 DOI-only 或 title-only 条目；只有该 route 不可用或返回空 references 时才保留 fallback references。
 - 动态 HTML 中的正文图片、表格图片和公式节点按普通 `asset_profile=body|all` 语义接入；`asset_profile=all` 会额外下载明确 Supplementary / Supporting Material / Multimedia 附件区域中的文件，或 landing metadata 明确暴露 `sections.multimedia=true` 后从 `/rest/document/{article_number}/multimedia` payload 识别出的文件，且不局限于图片 content-type；普通正文里的 `data` / `dataset` / `code` / `media` 链接不会仅凭文本或后缀被归类为 supplementary。
 - IEEE PDF fallback 的正文 Markdown 仍来自共享 PDF 转换；`body/all` 且允许 artifact 落盘时可保存 PDF 导出的正文图片。资产下载失败不应把已成功的正文 Markdown 判为失败。
 
 ### Oxford Academic
 
-`oxfordacademic` 按 Oxford Academic 的 DOI prefix/domain 路由，使用
-`direct HTTP article HTML -> direct HTTP PDF fallback -> metadata-only`，
-不要求浏览器或 publisher API key。HTML/PDF 成功分别公开
+`oxfordacademic` 按 Oxford Academic 的 DOI prefix/domain 路由，使用直接 HTTP 获取文章 HTML，主文不足时尝试 PDF。PDF 回退失败后仍可交付已确认的摘要、章节和书目并报告非全文。此路线不要求浏览器或 publisher API key。HTML/PDF 成功分别公开
 `oxfordacademic_html` / `oxfordacademic_pdf`。
 
 HTML 资产复用共享 Silverchair 下载器：`none` 不下载，`body` 下载正文 figure/formula，
 `all` 再包含明确 supplementary；direct-first 下载校验响应后将成功链接改写为本地路径。
-`.dataSuppLink` 附件区排除正文 PDF 和非 HTTP(S) 导航；同一 CDN 附件忽略已知签名参数
-去重，下载仍使用完整 URL。PDF 使用稳定 article-pdf 候选，只接受已验证 PDF；
+`.dataSuppLink` 附件区排除正文 PDF 和非 HTTP(S) 导航；正文对同一 CDN 文件的引用按忽略签名的文件身份匹配附件栏条目，下载仍使用完整 URL。附件栏中的独立源记录各自保留。PDF 使用稳定 article-pdf 候选，只接受已验证 PDF；
 `body|all` 且允许落盘时导出 PDF 正文图片。
 
 ## 官方 API 入口
@@ -380,7 +377,7 @@ resolve
 - `acs`
   - 固定顺序是 `selected-browser HTML -> browser-seeded publisher PDF/ePDF -> abstract-only / metadata-only`。
   - 通过 `10.1021/` DOI、`www.acs.org` / `pubs.acs.org` 域名和 American Chemical Society publisher alias 路由；`/doi/full/{doi}` / `/doi/{doi}` 候选会跟随站点重定向到当前 `/acsodf/article/...` Silverchair 页面。
-  - HTML 抽取以当前 `.article-body` 为完整根，并等待 `.article-body` / `.widget-ArticleFulltext` 稳定；嵌入 Supporting Information 的 Figshare `<article>` 不能覆盖正文根。清洗移除 metadata panel、graphical abstract 占位、figure modal/viewer、references 原始 DOM 和 supplementary widget，再单独渲染结构化 references 和 scoped assets。
+  - HTML 抽取以当前 `.article-body` 为完整根，并等待 `.article-body` / `.widget-ArticleFulltext` 稳定；嵌入 Supporting Information 的 Figshare `<article>` 不能覆盖正文根。保留正式摘要和 Visual Abstract、作者通讯与利益冲突注记、Subjects 分类、附件说明。书目条目单独渲染，留在书目栏内的独立说明继续按源序输出。正文控件和明确对应当前对象的 viewer 副本在各自容器内移除。
   - 正文保留 section、Markdown table、MathML/LaTeX formula 与 `.fig.fig-section` 图文；`.ref-list .ref` 提取可见 citation、label、year 和 DOI。`asset_profile=body` 下载正文 figure，优先使用正文已有的 download/media anchor、`srcset`、`data-original` 等大图 URL；保留真实正文 `DownloadImage.aspx` 包装中的签名原图解析；不为缺少原图的图片访问 `/view-large/figure/` 查看器，原图不可用时只处理正文已声明的 preview。
   - `asset_profile=all` 只从原始 `.widget-ArticleDataSupplements` 接受稳定的 `/article-supplement/` 附件；嵌入的 Figshare viewer/downloader 不作为 canonical supplementary URL。
   - PDF fallback 优先用 article seed URL 发起带浏览器导航头的公共 `/doi/pdf/{doi}` 直链请求，只接受真实 PDF magic bytes；失败后继续原 seeded-browser PDF/ePDF 路径。
@@ -388,7 +385,7 @@ resolve
 - `iop`
   - 固定顺序是 `selected-browser article HTML -> browser-seeded IOP PDF -> abstract-only / metadata-only`。
   - 通过 `10.1088/` DOI、`iopscience.iop.org` 域名和 IOP Publishing publisher alias 路由；HTML 候选使用 `https://iopscience.iop.org/article/{doi}`，PDF 候选使用同 article URL 的 `/pdf` 变体和页面 `citation_pdf_url`。
-  - HTML cleanup 复用 browser workflow，并注册 IOPScience article chrome 清理、author metadata、figure caption cleanup、citation_reference references fallback 和 PDF 候选回填。
+  - HTML 以 IOPScience 的文章栏、平铺的标题和相邻正文区组成章节。从作者框的 dt/dd 保留机构与通讯注记。图注内的下载操作与论文说明分开处理，书目保留 citation_reference 回退。
   - selected-browser HTML fetch 会等待 IOP `articleBody` / `.article-content` 正文 DOM；正文已稳定时，页面外层残留的 Radware/PerfDrive shell 信号不会覆盖正文判定。
   - Radware Bot Manager、PerfDrive 与 hCaptcha 独立挑战页会作为 access/challenge signal fail closed，不会保存为正文或图片资产。经 access review，没有确认可用于此单篇抓取产品面的稳定公共 TDM XML/API endpoint，因此 runtime catalog 不注册 IOP XML/TDM route，也不会用猜测 URL 替代。新增路线按 [provider 开发契约](adding-a-provider.md) 实现。参考 IOP 的 [data availability policy](https://publishingsupport.iopscience.iop.org/iop-publishing-data-availability-policy/) 与 [supplementary material guidance](https://publishingsupport.iopscience.iop.org/questions/supplementary-material-and-data-in-journal-articles/)。
   - `asset_profile=body` / `all` 会使用 provider-neutral scoped asset discovery 发现正文资源；PDF fallback 在 `body/all` 且允许 artifact 落盘时会保存 PDF 导出的正文图片，资产结果按 best-effort 记录。
@@ -903,7 +900,7 @@ Wiley、AMS 等 provider 的显式 profile 变量由[浏览器后端说明](brow
 ### Royal Society Publishing
 
 - routing: 通过 `10.1098/` DOI prefix、`royalsocietypublishing.org` domain 和 Royal Society publisher alias 命中。
-- waterfall: selected browser 打开 `/doi/{doi}` 或 DOI resolver 后的 Silverchair article HTML；HTML 不可用时用 browser context seed 尝试 `citation_pdf_url` 或 `/doi/pdf/{doi}`；两条全文路线都失败时交给 metadata-only fallback。
+- waterfall: selected browser 打开 `/doi/{doi}` 或 DOI resolver 后的 Silverchair article HTML；HTML 不可用时用 browser context seed 尝试 `citation_pdf_url` 或 `/doi/pdf/{doi}`；两条全文路线失败后，已识别的公开摘要和声明可按非全文状态交付，其余页面沿用 metadata-only fallback。
 - asset_profile: HTML 路线使用 browser-backed article-scoped body assets，并从 Silverchair `div.fig-section` 保留 figure caption；文章 HTML 中的 `DownloadImage.aspx`、原图 anchor 和高分辨率属性优先 direct 下载，`/view-large/figure/` 只在缺少直达原图时通过同一 runtime 的专用 page 串行发现，单页最多等待 2 秒并按 URL memoize，`m_*` preview 最后降级。`all` 额外保留 `/article-supplement/` supplementary 链接；PDF fallback 在 `body/all` 且允许 artifact 落盘时会保存 PDF 导出的正文图片。PDF 正文 Markdown 仍走共享转换，不做 provider-owned HTML/XML 级清洗。
 - Silverchair `DownloadImage.aspx` 内嵌原图只接受匹配当前 figure basename 的 Silverchair CDN URL；正文无匹配原图时保留查看器发现，失败后才用 preview。
 - status: 需要受管 browser runtime，不需要 provider credential；`citation_xml_url` 不作为 XML route 使用。
@@ -915,14 +912,15 @@ Wiley、AMS 等 provider 的显式 profile 变量由[浏览器后端说明](brow
 - DOI 和标题沿用现有解析器。旧版 `/en/content/articlehtml/`、`/articlelanding/` 和 `/articlepdf/` URL 直接从路径解析 DOI。新版 Silverchair 文章 URL 在 HTTP 取不到 DOI 时使用受管浏览器读取同站页面的 `citation_doi`。
 - 浏览器先打开官方文章页，必要时通过 DOI 跳转。Silverchair 正文段落、摘要、参考文献和补充材料分别从所属容器提取。
 - 文字摘要和图文摘要各呈现一次。正文表格保留合并单元格、结构图与表注。排版文字公式保留编号和上下标，行内及独立公式图随正文资产归档。Markdown 落盘时将成功下载的图件改写为本地链接。
-- HTML 不可用时，在浏览器中依次尝试同篇页面的 `citation_pdf_url`、Crossref 提供的 RSC 主 PDF 链接及从旧版文章路径得到的主 PDF URL。两条全文路线都失败时进入统一 `metadata_only`。确认同篇正文付费墙后立即停机，并保留已取得的摘要和元数据。
+- 参考文献列表中的分组引言随该组首条文献输出，作为单独段落保留。条目内部的论文注记、DOI 和普通链接随所属条目保留。
+- HTML 不可用时，在浏览器中依次尝试同篇页面的 `citation_pdf_url`、Crossref 提供的 RSC 主 PDF 链接及从旧版文章路径得到的主 PDF URL。PDF 回退失败后，已识别的公开摘要、书目或声明按非全文状态交付；没有已确认的文章片段时交付元数据。确认同篇正文付费墙后立即停机，并保留已取得的摘要和元数据。
 
 <a id="annualreviews"></a>
 ### Annual Reviews
 
 - routing: 通过 `10.1146/` DOI prefix、`annualreviews.org` / `www.annualreviews.org` domain 和 Annual Reviews publisher alias 命中；Knowable Magazine、issue page 和非 article landing page 不作为该 provider 的成功全文路线。
 - waterfall: selected browser 渲染 `/content/journals/{doi}` 或 `/doi/{doi}` landing/full-text HTML，并要求 `#html_fulltext` 或 `#itemFullTextId` 填充；HTML 不足时使用 Crossref / landing PDF URL 或 `/doi/pdf/{doi}` 执行 browser-seeded PDF fallback；仍失败时进入 provider-managed `abstract_only`，最后交给 metadata-only fallback。
-- asset_profile: HTML 路线默认使用 `body`，支持正文 figure/table 资产抽取并在下载后改写正文内联 figure 链接；正文中的 download/media anchor、`srcset`、`data-original` 等直达原图优先，只有缺失原图的 figure 才使用共享 runtime page 恢复。`all` 从原始 `#supplementary_data` 区域下载官方 `/deliver/fulltext/` PDF / MPG 附件，核对 `itemId` 中的父论文 DOI、按下载 URL 去重并保留标题与说明；成功附件写入 Article 和本地 Markdown 链接，失败保留逐项诊断。`body` / `none` 不下载附件，PowerPoint、YouTube iframe 和 multimedia 展示页不作为附件文件；PDF fallback 在 `body/all` 且允许 artifact 落盘时会保存 PDF 导出的正文图片。
+- asset_profile: HTML 路线默认使用 `body`，支持正文 figure/table 资产抽取并在下载后改写正文内联 figure 链接；正文中的 download/media anchor、`srcset`、`data-original` 等直达原图优先，只有缺失原图的 figure 才使用共享 runtime page 恢复。`all` 从原始 `#supplementary_data` 区域下载官方 `/deliver/fulltext/` PDF / MPG 附件，核对 `itemId` 中的父论文 DOI，在标签页的 `#supplementary_data_contents` 内按源记录分别保留文件、标题与说明；成功附件写入 Article 和本地 Markdown 链接，失败保留逐项诊断。`body` / `none` 不下载附件，PowerPoint、YouTube iframe 和 multimedia 展示页不作为附件文件；PDF fallback 在 `body/all` 且允许 artifact 落盘时会保存 PDF 导出的正文图片。
 - 旧模板的 `.inline-formula` GIF 与 display equation 一起发现、下载并改写本地链接；图注内公式不替代正文主图，主图优先取 `.image img`。
 - table rendering: `.html-fulltext-inline-table` 复用 provider-neutral table grid，按列扁平化多层表头并语义展开 rowspan/colspan；Annual Reviews 层只补 table footnotes，列合并由共享 grid 处理。
 - status: 需要 Playwright/browser runtime，不需要 provider API credential；probe 级别是 routing signal，成功 source 分别为 `annualreviews_html` 和 `annualreviews_pdf`。
@@ -934,7 +932,7 @@ Wiley、AMS 等 provider 的显式 profile 变量由[浏览器后端说明](brow
 - waterfall: selected-browser 依次尝试同站 landing、`/doi/full/{doi}`、`/doi/abs/{doi}` 与 `/doi/{doi}`；完整正文不可用时尝试 browser-seeded `/doi/epdf/{doi}` / `/doi/pdf/{doi}`，再进入 provider-managed `abstract_only`，最后 metadata fallback。challenge、登录或购买页面没有正文时 fail closed；已经稳定出现实质正文时，页面中残留的 Cloudflare script 不单独否定正文。
 - table rendering: T&F 动态 table viewer 不把数据直接放在初始 DOM。正文 readiness 通过后，provider hook 将当前文章页明确给出的 `/action/downloadTable?...downloadType=CSV` 同源链接按每批 24 表处理，批内固定并发 4、每表 2 秒，并持续到全部已发现表完成或页面准备总 deadline 到期；控件属性每批一次读取，结果按输入顺序每批一次注入 DOM，保留逐项失败统计。失败表继续分批读取页面已加载的 `tandf.tfviewerdata.tables` 同页 payload，不产生跨站请求。deadline 中断会标记 `timed_out/truncated` 并记录未完成数；两条路径都保留每表字符、1000 行和 100 列上限。离线 replay 会复用捕获页中的全部同页 payload 恢复 `rowspan` / `colspan` 与表格脚注，再交给共享表格归一化器生成多级 Markdown 表头。失败只写 trace，不尝试绕过访问控制。
 - asset_profile: 默认 `body` 保留并可下载正文 figures；文章正文范围内由 `tandfonline.com/cms/asset/` 提供的官方 figure rendition 明确标记为 accepted preview，使 500×175 这类真实宽图不因共享宽高阈值误报保真度降级；`all` 额外接受当前文章范围内的官方 `/action/downloadSupplement` 附件。共享下载器支持 T&F 常见的 DOC/DOCX supplementary；`none` 不下载资产。成功归档的正文图片改写为本地路径。PDF fallback 在 `body/all` 且允许落盘时继续复用共享 PDF 图片提取。
-- extraction: provider-owned cleanup 保留多语言摘要、正文层级、MathML 公式、hydrated Markdown tables、figure captions、Supplemental material、Funding、Additional information / Notes on contributors 和编号 references，移除 article tools、metrics、related-content、modal/viewer 与 citation chrome。当前文章 `#infos-holder` 中位于正文容器外的 funding statement 与 contributor biographies 会并回正文；贡献者姓名以加粗标签保留，使 biography 归属 `Notes on contributors`，而不被通用 section parser 拆成孤立的空父标题。对源页中误标为 inline 的复杂 `mtable` 公式以及重复/缺失的 MathML 闭合符，provider hook 会先做有界结构修复，再复用共享 MathML→LaTeX 转换器，避免矩阵退化为数字串或粘连后续正文；同一 prose 文本节点中完全相同且紧邻的长句会去重，不做近似文本改写。
+- extraction: provider-owned cleanup 保留多语言摘要、正文层级、MathML 公式、hydrated Markdown tables、figure captions、Supplemental material、Funding、Additional information / Notes on contributors 和编号 references，移除 article tools、metrics、related-content、modal/viewer 与 citation chrome。当前文章 `#infos-holder` 中位于正文容器外的 funding statement 与 contributor biographies 会并回正文；贡献者姓名以加粗标签保留，使 biography 归属 `Notes on contributors`，而不被通用 section parser 拆成孤立的空父标题。对源页中误标为 inline 的复杂 `mtable` 公式以及重复/缺失的 MathML 闭合符，provider hook 会先做有界结构修复，再复用共享 MathML→LaTeX 转换器，避免矩阵退化为数字串或粘连后续正文；原文同一段落内重复的句子按实际次数输出。
 - formula rendering: HTML 公式分类由共享 `formula_rules.py` 按完整 class token、语义属性及最近公式容器判断；明确的行内标记优先于外层块容器，公式交叉引用保留原文文字。Wiley 的带编号 `div.inline-equation` 在 provider hook 中映射为块公式。T&F 只删除与公式引用 `data-rid` 匹配且紧邻引用的隐藏预览，保留唯一的隐藏数学表示；`.disp_formula_label_div` 映射为 `Equation n.`，布局表格中的字母子项合并为加粗标题。转换时记录公式缺失和图片/文本回退，并经现有 `semantic_losses` 传入统一验收。修订号不匹配的 sidecar 按缓存规则重新提取。
 - status: 需要受管 browser runtime，不需要 provider API credential；机构订阅只复用操作者已有 browser state，不验证 license，也不注册 XML/TDM route。HTML/PDF 成功 source 分别为 `tandf_html` / `tandf_pdf`。
 

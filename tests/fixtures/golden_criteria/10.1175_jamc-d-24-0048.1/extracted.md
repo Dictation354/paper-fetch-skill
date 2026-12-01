@@ -6,7 +6,7 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13568
+token_estimate: 13594
 ---
 
 # Retrieval of Boundary Layer Precipitable Water from GOES ABI Using Machine Learning Techniques
@@ -15,9 +15,11 @@ token_estimate: 13568
 
 Low-level moisture is an important ingredient for forecasting severe storms, especially over the Great Plains where severe storms often develop along the dryline. Although ground-based observation systems such as lidar or radiosondes on weather balloons provide accurate information on low-level moisture, data are provided at limited locations, and the low temporal resolution of radiosondes makes it difficult to track a rapidly developing dryline. Geostationary satellites provide high spatial and temporal observation, but the channels of current geostationary satellites are mostly sensitive to water vapor at mid- to upper levels. However, the split window difference (SWD) between the “clean” window channel (10.3 <em>μ</em>m) and the “dirty” window channel (12.3 <em>μ</em>m) is commonly used for estimating low-level water vapor. However, this estimation is complicated by surface temperature contributions, dependence on the lapse rate, and nonlinear relationships between SWD and moisture. This study applies machine learning techniques to infer boundary layer precipitable water (BLPW) from Geostationary Operational Environmental Satellite (GOES) Advanced Baseline Imager (ABI) data. Since there are few observations that cover wide regions for training convolutional neural networks, especially for the atmosphere above the surface, High-Resolution Rapid Refresh (HRRR) model outputs are used as the truth for training. Statistical results show that using ABI channel 13, 14, and 15 brightness temperatures, skin temperature, solar zenith angle, and GOES total precipitable water product as additional inputs shows the lowest mean-square error (MSE). Case study results show that the model developed in this study is good at capturing strong moisture gradients and depicting a dryline.
 
-## Significance Statement
+### Significance Statement
 
 Knowledge of low-level moisture is important for monitoring drylines and moisture convergence preceding convective initiation. Traditional observations lack the spatial resolution, spatial coverage, or temporal update frequency needed by forecasters. The latest generation of Geostationary Operational Environmental Satellite (GOES), the GOES-R series, provides high spatial resolution and rapid temporal updates. However, the estimation of low-level moisture using the Advanced Baseline Imager (ABI) is complicated by dependencies on other variables and nonlinear relationships. Machine learning is shown to provide good estimates of low-level moisture from ABI observations. This application of machine learning to GOES-R can improve the ability to monitor low-level moisture and forecast convective initiation.
+
+*Corresponding author*: Yoonjin Lee, [yoonjin.lee@colostate.edu](mailto:yoonjin.lee@colostate.edu)
 
 ## 1. Introduction
 
@@ -81,13 +83,17 @@ The Integrated Global Radiosonde Archive (IGRA), version 2, is used for validati
 
 Input variables used for the machine learning model that are relevant to BLPW include *GOES-16* ABI *T<sub>b</sub>* values at 10.3, 11.2, or 12.3 <em>μ</em>m, SWD, solar zenith angle (SZA), satellite zenith angle, *T*<sub>skin</sub> from the HRRR model, and GOES TPW. Among these options, models are tested with different input combinations, and the results are compared to find the optimal input variables. The values used to scale the inputs into the range of 0–1 are chosen empirically and summarized in [Table 1](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#tbl1). Note that for SZA and satellite zenith angle, cosine is applied rather than using raw values. Output of the machine learning model is a map of BLPW, and the model is trained against BLPW derived from the HRRR model outputs using Eq. [(1)](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#E1).
 
-**Table 1.** Minimum and maximum values used to normalize each input variable.
+**Table 1.**
+
+Minimum and maximum values used to normalize each input variable.
 
 ![Table 1](https://journals.ametsoc.org/view/journals/apme/63/12/full-JAMC-D-24-0048.1-t1.jpg)
 
 Since GOES data and HRRR model outputs have different spatial resolutions, GOES data in a 2-km resolution are interpolated into the 3-km HRRR grid to produce 384 × 384 images for both inputs and outputs. Hourly data during April, May, June, and July from 2017 to 2020 are used for training, and data in 2021 and 2022 are used for validation and testing, respectively. Only the daytime data from 1200 to 2300 UTC are used for both training and runs after the training because the SWD technique is only efficient during daytime, and ABI level 2 clear-sky mask (ACM) product is used to mask out cloudy points. If more than half of the grid points within a 3 × 3 box were confidently cloudy from the ACM product, the pixel is masked with 0 in both input and output images so that cloudy pixel does not impact the loss function. Training, validation, and testing data periods are summarized in [Table 2](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#tbl2). Since TPW is only available from 2020 onward, which limits the number of training data, 2023 data are added for training, and the same entire 2022 data are used for both validation and testing so that there are sufficient number of training data. Although it is not optimal to have the same data for validation and testing, it is done so to evaluate the model performance using the same dataset as in previous experiments without losing too many data for training. Results using TPW as inputs are compared with the results not using TPW to demonstrate proof-of-concept using the level 2 product as inputs. That way, our machine learning model serves to refine and sharpen our moisture knowledge, building on the physical knowledge incorporated into the level 2 retrieval.
 
-**Table 2.** A summary of training, validation, and testing datasets. The number of data is written in a bold font, next to the year used for each dataset.
+**Table 2.**
+
+A summary of training, validation, and testing datasets. The number of data is written in a bold font, next to the year used for each dataset.
 
 ![Table 2](https://journals.ametsoc.org/view/journals/apme/63/12/full-JAMC-D-24-0048.1-t2.jpg)
 
@@ -99,7 +105,9 @@ The U-Net model is one of the most widely used image-to-image translation models
 
 **Figure 2.** U-Net model architecture is shown here. Blue and gray arrows represent convolution layers; while black, yellow, and green arrows represent concatenation, maxpooling, and upsampling, respectively. The number of kernels for each convolution layers are shown in pink colors. A rectified linear unit (ReLU) is used after all convolution layers.
 
-**Table 3.** Variables used for a hyperparameter search.
+**Table 3.**
+
+Variables used for a hyperparameter search.
 
 ![Table 3](https://journals.ametsoc.org/view/journals/apme/63/12/full-JAMC-D-24-0048.1-t3.jpg)
 
@@ -111,7 +119,9 @@ Machine learning models are trained to find nonlinear relationships between sets
 
 [Table 4](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#tbl4) summarizes the model performance for the testing data (2022) against the HRRR-based BLPW with the 95% confidence interval. The confidence interval is generated through bootstrapping with 10 000 resamples. The first experiment uses channel 13 *T<sub>b</sub>* and SWD, the two variables considered to be the most important variables. However, since MSE using three channel *T<sub>b</sub>* values is lower than MSE using channel 13 *T<sub>b</sub>* and SWD, the rest of the experiments include all three channels. Having SWD in addition to all three channels reduced MSE even more, which suggests that directly telling the model where to focus helps the model training and shows the importance of incorporating relational inductive biases into a machine learning model ([Battaglia et al. 2018](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#bib2)). Ancillary information that improves the accuracy of BLPW estimates are *T*<sub>skin</sub> and solar zenith angle. Since SWD is very much affected by temperature profile or lapse rate, information about near-surface temperature and time of day or SZA, which helps infer the presence of temperature inversion that might still exist in the early morning, are important. When either one of *T*<sub>skin</sub> or SZA is added as an input, MSE increases, while having both as inputs shows improvements. It seems that knowing *T*<sub>skin</sub> alone is not useful, but along with information about the time of day or SZA, it can better estimate BLPW. Therefore, the minimum MSE is achieved using channels 13, 14, and 15 *T<sub>b</sub>* values, SWD, *T*<sub>skin</sub>, and SZA (NOTPW model highlighted with a bold text in [Table 4](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#tbl4); the NOTPW model is named to facilitate comparison with subsequent experiments using TPW). Satellite zenith angle was thought to be helpful because *GOES-16* slightly shifted from the checkout position (89.5°W) to its current location (75.2°W) in 2017 and because the integrated water vapor depends on the length of a viewing path, which depends on the satellite zenith angle. However, having satellite zenith angle as an input did not show an improvement in the results, which may be because over this small domain, there is a strong inverse correlation between the viewing angle and the time-mean moisture amount.
 
-**Table 4.** Model performances are shown in terms of MSE and MAE against HRRR-based BLPW (mm<sup>2</sup> and mm, respectively) for the testing data with the 95% confidence interval. C13, C14, and C15 represent *T<sub>b</sub>* values at channels 13, 14, and 15, respectively. The NOTPW model highlighted in a bold text is the model using channel 13, 14, 15 *T<sub>b</sub>* values, SWD, *T*<sub>skin,</sub> and SZA as inputs, which shows the minimum MSE and MAE.
+**Table 4.**
+
+Model performances are shown in terms of MSE and MAE against HRRR-based BLPW (mm<sup>2</sup> and mm, respectively) for the testing data with the 95% confidence interval. C13, C14, and C15 represent *T<sub>b</sub>* values at channels 13, 14, and 15, respectively. The NOTPW model highlighted in a bold text is the model using channel 13, 14, 15 *T<sub>b</sub>* values, SWD, *T*<sub>skin,</sub> and SZA as inputs, which shows the minimum MSE and MAE.
 
 ![Table 4](https://journals.ametsoc.org/view/journals/apme/63/12/full-JAMC-D-24-0048.1-t4.jpg)
 
@@ -119,7 +129,9 @@ Machine learning models are trained to find nonlinear relationships between sets
 
 Additional experiments are conducted adding GOES TPW to the inputs, but the model performance is evaluated separately since it uses different datasets. The GOES TPW product is only available after 2020, and thus, 4 years of data in 2020–23 are used for training, validation, and testing as shown in [Table 2](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#tbl2). Three years of data during 2020, 2021, and 2023 are used for training, and the same year of 2022 data are used for both validation and testing to use sufficient number of data for training. For these experiments, cloudy pixels are masked in the way that the TPW product masks cloudy pixels, which is slightly different from the ACM product. The results are validated using 2022 data, which is the same data used to validate the previous experiments without TPW in [Table 4](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#tbl4). [Table 5](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#tbl5) shows the summary of the model performances for three experiments. The “CTL model” is trained with the same input as the NOTPW model in [Table 4](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#tbl4), but it should be noted that the training data period and clear sky mask are different from the NOTPW model. It is used as a control experiment to directly compare the results with the “ALL model” where TPW is used as an additional input and examine the impacts of having TPW as an input. The “ABI model” is a model trained only with ABI data including TPW product, and it does not include the HRRR model output. Since the GOES TPW product is retrieved using the NWP model output such as temperature and moisture profiles, it already has some of this information encoded in the retrievals. The results in [Table 5](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#tbl5) show that adding TPW improves the model performance in general. Even the ABI model, which does not use *T*<sub>skin</sub> as input, shows improvement in MSE, probably because NWP information is embedded in the TPW. The ALL model has the minimum MSE as expected because it uses all the information available. Another thing to note is that all the MSE and MAE values in [Table 5](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#tbl5) are lower than those in [Table 4](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#tbl4). It can be attributed to two factors: different data period used for training (as shown in [Table 1](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#tbl1)) and different clear sky masks used during training and evaluating MSE and MAE. The GOES TPW product is only retrieved in clear sky pixels, and the way that it is masked is slightly different from the ACM product, which is used for previous experiments. Therefore, experiments in [Table 5](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#tbl5) are trained and evaluated based on the TPW clear sky mask, which tends to mask larger area and not mask small low clouds. It appears that the difference in MSE is mainly due to different clear sky masks used during training.
 
-**Table 5.** Model performances in MSE and MAE against HRRR-based BLPW and radiosonde BLPW for adding GOES TPW as input. The names of the models for each experiment are CTL, TPW, and ABI models.
+**Table 5.**
+
+Model performances in MSE and MAE against HRRR-based BLPW and radiosonde BLPW for adding GOES TPW as input. The names of the models for each experiment are CTL, TPW, and ABI models.
 
 ![Table 5](https://journals.ametsoc.org/view/journals/apme/63/12/full-JAMC-D-24-0048.1-t5.jpg)
 
@@ -187,100 +199,100 @@ Since by definition, the dryline is formed in the region with strong moisture gr
 
 While it is evident that the longwave infrared bands used for the SWD are not ideal for moisture retrieval, they do provide useful information for capturing strong moisture gradients at high spatial and temporal resolutions, where ground-based measurements cannot provide in many areas. The next generation of Geostationary Extended Observations (GeoXO) series is planned to add two new bands that are sensitive to low-level moisture (0.91 and 5.15 <em>μ</em>m) ([Lindsey et al. 2024](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#bib30)). This will provide powerful new predictors for ML models to retrieve low-level moisture from GXI.
 
-## Acknowledgments
+## Acknowledgments.
 
 We gratefully acknowledge support from NOAA GOES-R Program under Grant NA19OAR4320073.
 
-## Data availability statement
+## Data availability statement.
 
 HRRR model data are accessed each day from [ftp://ftp.ncep.noaa.gov/pub/data/nccf/com/hrrr/prod/](ftp://ftp.ncep.noaa.gov/pub/data/nccf/com/hrrr/prod/). *GOES-16* data including ABI brightness temperatures, clear sky mask product, and TPW product were accessed on 20 October 2023 from [https://registry.opendata.aws/noaa-goes](https://registry.opendata.aws/noaa-goes). Radiosonde data were accessed on 14 June 2023 from [ftp://ftp.ncdc.noaa.gov/pub/data/igra/data/data-por](ftp://ftp.ncdc.noaa.gov/pub/data/igra/data/data-por).
 
 ## References (44 total, showing 44)
 
-- Akter, N., and K. Tsuboki, 2017: Climatology of the premonsoon Indian dryline. <em>Int. J. Climatol.</em>, **37**, 3991–3998, https://doi.org/10.1002/joc.4968.
+- Akter, N., and K. Tsuboki, 2017: Climatology of the premonsoon Indian dryline. <em>Int. J. Climatol.</em>, **37**, 3991–3998, [https://doi.org/10.1002/joc.4968](https://doi.org/10.1002/joc.4968).
 
-- Battaglia, P. W., and Coauthors, 2018: Relational inductive biases, deep learning, and graph networks. arXiv, 1806.01261v3, https://doi.org/10.48550/arXiv.1806.01261.
+- Battaglia, P. W., and Coauthors, 2018: Relational inductive biases, deep learning, and graph networks. arXiv, 1806.01261v3, [https://doi.org/10.48550/arXiv.1806.01261](https://doi.org/10.48550/arXiv.1806.01261).
 
-- Bechis, H., P. Salio, and J. J. Ruiz, 2020: Drylines in Argentina: Synoptic climatology and processes leading to their genesis. <em>Mon. Wea. Rev.</em>, **148**, 111–129, https://doi.org/10.1175/MWR-D-19-0050.1.
+- Bechis, H., P. Salio, and J. J. Ruiz, 2020: Drylines in Argentina: Synoptic climatology and processes leading to their genesis. <em>Mon. Wea. Rev.</em>, **148**, 111–129, [https://doi.org/10.1175/MWR-D-19-0050.1](https://doi.org/10.1175/MWR-D-19-0050.1).
 
-- Bolton, D., 1980: The computation of equivalent potential temperature. <em>Mon. Wea. Rev.</em>, **108**, 1046–1053, https://doi.org/10.1175/1520-0493(1980)108<1046:TCOEPT&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1980)108<1046:tcoept>2.0.co;2
+- Bolton, D., 1980: The computation of equivalent potential temperature. <em>Mon. Wea. Rev.</em>, **108**, 1046–1053, [https://doi.org/10.1175/1520-0493(1980)108<1046:TCOEPT&gt;2.0.CO;2](https://doi.org/10.1175/1520-0493%281980%29108%3C1046:TCOEPT%3E2.0.CO;2).
 
-- Boukabara, S.-A., and Coauthors, 2011: MiRS: An all-weather 1DVAR satellite data assimilation and retrieval system. <em>IEEE Trans. Geosci. Remote Sens.</em>, **49**, 3249–3272, https://doi.org/10.1109/TGRS.2011.2158438.
+- Boukabara, S.-A., and Coauthors, 2011: MiRS: An all-weather 1DVAR satellite data assimilation and retrieval system. <em>IEEE Trans. Geosci. Remote Sens.</em>, **49**, 3249–3272, [https://doi.org/10.1109/TGRS.2011.2158438](https://doi.org/10.1109/TGRS.2011.2158438).
 
-- Browell, E. V., T. D. Wilkerson, and T. J. Mcilrath, 1979: Water vapor differential absorption lidar development and evaluation. <em>Appl. Opt.</em>, **18**, 3474–3483, https://doi.org/10.1364/AO.18.003474.
+- Browell, E. V., T. D. Wilkerson, and T. J. Mcilrath, 1979: Water vapor differential absorption lidar development and evaluation. <em>Appl. Opt.</em>, **18**, 3474–3483, [https://doi.org/10.1364/AO.18.003474](https://doi.org/10.1364/AO.18.003474).
 
-- Clark, A. J., A. MacKenzie, A. McGovern, V. Lakshmanan, and R. A. Brown, 2015: An automated, multiparameter dryline identification algorithm. <em>Wea. Forecasting</em>, **30**, 1781–1794, https://doi.org/10.1175/WAF-D-15-0070.1.
+- Clark, A. J., A. MacKenzie, A. McGovern, V. Lakshmanan, and R. A. Brown, 2015: An automated, multiparameter dryline identification algorithm. <em>Wea. Forecasting</em>, **30**, 1781–1794, [https://doi.org/10.1175/WAF-D-15-0070.1](https://doi.org/10.1175/WAF-D-15-0070.1).
 
-- Dostalek, J. F., L. D. Grasso, Y.-J. Noh, T.-C. Wu, J. W. Zeitler, H. G. Weinman, A. E. Cohen, and D. T. Lindsey, 2021: Using GOES ABI split-window radiances to retrieve daytime low-level water vapor for convective forecasting. <em>Electron. J. Severe Storms Meteor.</em>, **16** (2), https://doi.org/10.55599/ejssm.v16i2.79.
+- Dostalek, J. F., L. D. Grasso, Y.-J. Noh, T.-C. Wu, J. W. Zeitler, H. G. Weinman, A. E. Cohen, and D. T. Lindsey, 2021: Using GOES ABI split-window radiances to retrieve daytime low-level water vapor for convective forecasting. <em>Electron. J. Severe Storms Meteor.</em>, **16** (2), [https://doi.org/10.55599/ejssm.v16i2.79](https://doi.org/10.55599/ejssm.v16i2.79).
 
-- Dowell, D. C., and Coauthors, 2022: The High-Resolution Rapid Refresh (HRRR): An hourly updating convection-allowing forecast model. Part I: Motivation and system description. <em>Wea. Forecasting</em>, **37**, 1371–1395, https://doi.org/10.1175/WAF-D-21-0151.1.
+- Dowell, D. C., and Coauthors, 2022: The High-Resolution Rapid Refresh (HRRR): An hourly updating convection-allowing forecast model. Part I: Motivation and system description. <em>Wea. Forecasting</em>, **37**, 1371–1395, [https://doi.org/10.1175/WAF-D-21-0151.1](https://doi.org/10.1175/WAF-D-21-0151.1).
 
-- Durre, I., R. S. Vose, and D. B. Wuertz, 2006: Overview of the integrated global radiosonde archive. <em>J. Climate</em>, **19**, 53–68, https://doi.org/10.1175/JCLI3594.1.
+- Durre, I., R. S. Vose, and D. B. Wuertz, 2006: Overview of the integrated global radiosonde archive. <em>J. Climate</em>, **19**, 53–68, [https://doi.org/10.1175/JCLI3594.1](https://doi.org/10.1175/JCLI3594.1).
 
-- Durre, I., X. Yin, R. S. Vose, S. Applequist, and J. Arnfield, 2018: Enhancing the data coverage in the integrated global radiosonde archive. <em>J. Atmos. Oceanic Technol.</em>, **35**, 1753–1770, https://doi.org/10.1175/JTECH-D-17-0223.1.
+- Durre, I., X. Yin, R. S. Vose, S. Applequist, and J. Arnfield, 2018: Enhancing the data coverage in the integrated global radiosonde archive. <em>J. Atmos. Oceanic Technol.</em>, **35**, 1753–1770, [https://doi.org/10.1175/JTECH-D-17-0223.1](https://doi.org/10.1175/JTECH-D-17-0223.1).
 
-- ECMWF, 2023: IFS Documentation CY48R1 - Part I: Observations. ECMWF Tech. Rep., 88 pp., https://www.ecmwf.int/en/elibrary/81367-ifs-documentation-cy48r1-part-i-observations.
+- ECMWF, 2023: IFS Documentation CY48R1 - Part I: Observations. ECMWF Tech. Rep., 88 pp., [https://www.ecmwf.int/en/elibrary/81367-ifs-documentation-cy48r1-part-i-observations](https://www.ecmwf.int/en/elibrary/81367-ifs-documentation-cy48r1-part-i-observations).
 
-- Forsythe, J. M., S. Q. Kidder, K. K. Fuell, A. Leroy, G. J. Jedlovec, and A. S. Jones, 2015: A multisensor, blended, layered water vapor product for weather analysis and forecasting. <em>J. Oper. Meteor.</em>, **3**, 41–58, https://doi.org/10.15191/nwajom.2015.0305.
+- Forsythe, J. M., S. Q. Kidder, K. K. Fuell, A. Leroy, G. J. Jedlovec, and A. S. Jones, 2015: A multisensor, blended, layered water vapor product for weather analysis and forecasting. <em>J. Oper. Meteor.</em>, **3**, 41–58, [https://doi.org/10.15191/nwajom.2015.0305](https://doi.org/10.15191/nwajom.2015.0305).
 
-- Gitro, C. M., and Coauthors, 2018: Using the multisensor advected layered precipitable water product in the operational forecast environment. <em>J. Oper. Meteor.</em>, **6**, 59–73, https://doi.org/10.15191/nwajom.2018.0606.
+- Gitro, C. M., and Coauthors, 2018: Using the multisensor advected layered precipitable water product in the operational forecast environment. <em>J. Oper. Meteor.</em>, **6**, 59–73, [https://doi.org/10.15191/nwajom.2018.0606](https://doi.org/10.15191/nwajom.2018.0606).
 
 - Goodman, S. J., T. J. Schmit, J. Daniels, and R. J. Redmon, 2019: *The GOES-R Series: A New Generation of Geostationary Environmental Satellites*. Elsevier, 306 pp.
 
-- Grasso, L. D., 2000: A numerical simulation of dryline sensitivity to soil moisture. <em>Mon. Wea. Rev.</em>, **128**, 2816–2834, https://doi.org/10.1175/1520-0493(2000)128<2816:ANSODS&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(2000)128<2816:ansods>2.0.co;2
+- Grasso, L. D., 2000: A numerical simulation of dryline sensitivity to soil moisture. <em>Mon. Wea. Rev.</em>, **128**, 2816–2834, [https://doi.org/10.1175/1520-0493(2000)128<2816:ANSODS&gt;2.0.CO;2](https://doi.org/10.1175/1520-0493%282000%29128%3C2816:ANSODS%3E2.0.CO;2).
 
-- Haynes, K., J. Stock, J. Dostalek, C. Anderson, and I. Ebert-Uphoff, 2024: Exploring the use of machine learning to improve vertical profiles of temperature and moisture. <em>Artif. Intell. Earth Syst.</em>, **3**, e220090, https://doi.org/10.1175/AIES-D-22-0090.1.
+- Haynes, K., J. Stock, J. Dostalek, C. Anderson, and I. Ebert-Uphoff, 2024: Exploring the use of machine learning to improve vertical profiles of temperature and moisture. <em>Artif. Intell. Earth Syst.</em>, **3**, e220090, [https://doi.org/10.1175/AIES-D-22-0090.1](https://doi.org/10.1175/AIES-D-22-0090.1).
 
-- He, S., D. D. Turner, S. G. Benjamin, J. B. Olson, T. G. Smirnova, and T. Meyers, 2023: Evaluation of the near-surface variables in the HRRR weather model using observations from the ARM SGP site. <em>J. Appl. Meteor. Climatol.</em>, **62**, 769–780, https://doi.org/10.1175/JAMC-D-23-0003.1.
+- He, S., D. D. Turner, S. G. Benjamin, J. B. Olson, T. G. Smirnova, and T. Meyers, 2023: Evaluation of the near-surface variables in the HRRR weather model using observations from the ARM SGP site. <em>J. Appl. Meteor. Climatol.</em>, **62**, 769–780, [https://doi.org/10.1175/JAMC-D-23-0003.1](https://doi.org/10.1175/JAMC-D-23-0003.1).
 
-- Hilburn, K., 2020: Inferring airmass properties from GOES-R ABI observations. *2020 Fall Meeting*, Online, Amer. Geophys. Union, Abstract A008-0009, https://ui.adsabs.harvard.edu/abs/2020AGUFMA008.0009H/abstract.
+- Hilburn, K., 2020: Inferring airmass properties from GOES-R ABI observations. *2020 Fall Meeting*, Online, Amer. Geophys. Union, Abstract A008-0009, [https://ui.adsabs.harvard.edu/abs/2020AGUFMA008.0009H/abstract](https://ui.adsabs.harvard.edu/abs/2020AGUFMA008.0009H/abstract).
 
-- Hoch, J., and P. Markowski, 2005: A climatology of springtime dryline position in the U.S. Great Plains region. <em>J. Climate</em>, **18**, 2132–2137, https://doi.org/10.1175/JCLI3392.1.
+- Hoch, J., and P. Markowski, 2005: A climatology of springtime dryline position in the U.S. Great Plains region. <em>J. Climate</em>, **18**, 2132–2137, [https://doi.org/10.1175/JCLI3392.1](https://doi.org/10.1175/JCLI3392.1).
 
-- Huang, H., and Coauthors, 2020: UNet 3+: A full-scale connected UNet for medical image segmentation. *ICASSP 2020–2020 IEEE Int. Conf. on Acoustics, Speech and Signal Processing (ICASSP)*, Barcelona, Spain, Institute of Electrical and Electronics Engineers, 1055–1059, https://doi.org/10.1109/ICASSP40776.2020.9053405.
+- Huang, H., and Coauthors, 2020: UNet 3+: A full-scale connected UNet for medical image segmentation. *ICASSP 2020–2020 IEEE Int. Conf. on Acoustics, Speech and Signal Processing (ICASSP)*, Barcelona, Spain, Institute of Electrical and Electronics Engineers, 1055–1059, [https://doi.org/10.1109/ICASSP40776.2020.9053405](https://doi.org/10.1109/ICASSP40776.2020.9053405).
 
-- James, E. P., and S. G. Benjamin, 2017: Observation system experiments with the hourly updating Rapid Refresh model using GSI hybrid ensemble–variational data assimilation. <em>Mon. Wea. Rev.</em>, **145**, 2897–2918, https://doi.org/10.1175/MWR-D-16-0398.1.
+- James, E. P., and S. G. Benjamin, 2017: Observation system experiments with the hourly updating Rapid Refresh model using GSI hybrid ensemble–variational data assimilation. <em>Mon. Wea. Rev.</em>, **145**, 2897–2918, [https://doi.org/10.1175/MWR-D-16-0398.1](https://doi.org/10.1175/MWR-D-16-0398.1).
 
-- Jiménez, P. A., 2020: Assessment of the GOES-16 clear sky mask product over the contiguous USA using CALIPSO retrievals. <em>Remote Sens.</em>, **12**, 1630, https://doi.org/10.3390/rs12101630.
+- Jiménez, P. A., 2020: Assessment of the GOES-16 clear sky mask product over the contiguous USA using CALIPSO retrievals. <em>Remote Sens.</em>, **12**, 1630, [https://doi.org/10.3390/rs12101630](https://doi.org/10.3390/rs12101630).
 
-- Kidder, S. Q., and A. S. Jones, 2007: A blended satellite total precipitable water product for operational forecasting. <em>J. Atmos. Oceanic Technol.</em>, **24**, 74–81, https://doi.org/10.1175/JTECH1960.1.
+- Kidder, S. Q., and A. S. Jones, 2007: A blended satellite total precipitable water product for operational forecasting. <em>J. Atmos. Oceanic Technol.</em>, **24**, 74–81, [https://doi.org/10.1175/JTECH1960.1](https://doi.org/10.1175/JTECH1960.1).
 
-- Kursinski, E. R., G. A. Hajj, J. T. Schofield, R. P. Linfield, and K. R. Hardy, 1997: Observing Earth’s atmosphere with radio occultation measurements using the Global Positioning System. <em>J. Geophys. Res.</em>, **102**, 23 429–23 465, https://doi.org/10.1029/97JD01569.
+- Kursinski, E. R., G. A. Hajj, J. T. Schofield, R. P. Linfield, and K. R. Hardy, 1997: Observing Earth’s atmosphere with radio occultation measurements using the Global Positioning System. <em>J. Geophys. Res.</em>, **102**, 23 429–23 465, [https://doi.org/10.1029/97JD01569](https://doi.org/10.1029/97JD01569).
 
-- Lensky, I. M., and D. Rosenfeld, 2008: Clouds-Aerosols-Precipitation Satellite Analysis Tool (CAPSAT). <em>Atmos. Chem. Phys.</em>, **8**, 6739–6753, https://doi.org/10.5194/acp-8-6739-2008.
+- Lensky, I. M., and D. Rosenfeld, 2008: Clouds-Aerosols-Precipitation Satellite Analysis Tool (CAPSAT). <em>Atmos. Chem. Phys.</em>, **8**, 6739–6753, [https://doi.org/10.5194/acp-8-6739-2008](https://doi.org/10.5194/acp-8-6739-2008).
 
-- Li, J., T. J. Schmit, X. Jin, G. Martin, and Z. Li, 2019: GOES-R Advanced Baseline Imager (ABI) algorithm theoretical basis document for legacy atmospheric moisture profile, legacy atmospheric temperature profile, total precipitable water, and derived atmospheric stability indices. NOAA NESDIS Center for Satellite Applications and Research Tech. Doc., 110 pp., https://www.star.nesdis.noaa.gov/goesr/documents/ATBDs/Enterprise/ATBD\_Enterprise\_Soundings\_Legacy\_Atmospheric\_Profiles\_v3.1\_2019-11-01.pdf.
+- Li, J., T. J. Schmit, X. Jin, G. Martin, and Z. Li, 2019: GOES-R Advanced Baseline Imager (ABI) algorithm theoretical basis document for legacy atmospheric moisture profile, legacy atmospheric temperature profile, total precipitable water, and derived atmospheric stability indices. NOAA NESDIS Center for Satellite Applications and Research Tech. Doc., 110 pp., [https://www.star.nesdis.noaa.gov/goesr/documents/ATBDs/Enterprise/ATBD\_Enterprise\_Soundings\_Legacy\_Atmospheric\_Profiles\_v3.1\_2019-11-01.pdf](https://www.star.nesdis.noaa.gov/goesr/documents/ATBDs/Enterprise/ATBD_Enterprise_Soundings_Legacy_Atmospheric_Profiles_v3.1_2019-11-01.pdf).
 
-- Lindsey, D. T., L. Grasso, J. F. Dostalek, and J. Kerkmann, 2014: Use of the GOES-R split-window difference to diagnose deepening low-level water vapor. <em>J. Appl. Meteor. Climatol.</em>, **53**, 2005–2016, https://doi.org/10.1175/JAMC-D-14-0010.1.
+- Lindsey, D. T., L. Grasso, J. F. Dostalek, and J. Kerkmann, 2014: Use of the GOES-R split-window difference to diagnose deepening low-level water vapor. <em>J. Appl. Meteor. Climatol.</em>, **53**, 2005–2016, [https://doi.org/10.1175/JAMC-D-14-0010.1](https://doi.org/10.1175/JAMC-D-14-0010.1).
 
-- Lindsey, D. T., D. Bikos, and L. Grasso, 2018: Using the GOES-16 split window difference to detect a boundary prior to cloud formation. <em>Bull. Amer. Meteor. Soc.</em>, **99**, 1541–1544, https://doi.org/10.1175/BAMS-D-17-0141.1.
+- Lindsey, D. T., D. Bikos, and L. Grasso, 2018: Using the GOES-16 split window difference to detect a boundary prior to cloud formation. <em>Bull. Amer. Meteor. Soc.</em>, **99**, 1541–1544, [https://doi.org/10.1175/BAMS-D-17-0141.1](https://doi.org/10.1175/BAMS-D-17-0141.1).
 
-- Lindsey, D. T., and Coauthors, 2024: GeoXO: NOAA’s future geostationary satellite system. <em>Bull. Amer. Meteor. Soc.</em>, **105**, E660–E679, https://doi.org/10.1175/BAMS-D-23-0048.1.
+- Lindsey, D. T., and Coauthors, 2024: GeoXO: NOAA’s future geostationary satellite system. <em>Bull. Amer. Meteor. Soc.</em>, **105**, E660–E679, [https://doi.org/10.1175/BAMS-D-23-0048.1](https://doi.org/10.1175/BAMS-D-23-0048.1).
 
-- Miller, S. D., R. L. Bankert, J. E. Solbrig, J. M. Forsythe, Y.-J. Noh, and L. D. Grasso, 2017: A dynamic enhancement with background reduction algorithm: Overview and application to satellite-based dust storm detection. <em>J. Geophys. Res. Atmos.</em>, **122**, 12 938–12 959, https://doi.org/10.1002/2017JD027365.
+- Miller, S. D., R. L. Bankert, J. E. Solbrig, J. M. Forsythe, Y.-J. Noh, and L. D. Grasso, 2017: A dynamic enhancement with background reduction algorithm: Overview and application to satellite-based dust storm detection. <em>J. Geophys. Res. Atmos.</em>, **122**, 12 938–12 959, [https://doi.org/10.1002/2017JD027365](https://doi.org/10.1002/2017JD027365).
 
-- Mitchell, T., and D. M. Schultz, 2020: A synoptic climatology of spring dryline convection in the southern Great Plains. <em>Wea. Forecasting</em>, **35**, 1561–1582, https://doi.org/10.1175/WAF-D-19-0160.1.
+- Mitchell, T., and D. M. Schultz, 2020: A synoptic climatology of spring dryline convection in the southern Great Plains. <em>Wea. Forecasting</em>, **35**, 1561–1582, [https://doi.org/10.1175/WAF-D-19-0160.1](https://doi.org/10.1175/WAF-D-19-0160.1).
 
-- Oktay, O., and Coauthors, 2018: Attention U-Net: Learning where to look for the pancreas. arXiv, 1804.03999v3, https://doi.org/10.48550/arXiv.1804.03999.
+- Oktay, O., and Coauthors, 2018: Attention U-Net: Learning where to look for the pancreas. arXiv, 1804.03999v3, [https://doi.org/10.48550/arXiv.1804.03999](https://doi.org/10.48550/arXiv.1804.03999).
 
-- Owen, J., 1966: A study of thunderstorm formation along dry lines. <em>J. Appl. Meteor.</em>, **5**, 58–63, https://doi.org/10.1175/1520-0450(1966)005<0058:ASOTFA&gt;2.0.CO;2. https://doi.org/10.1175/1520-0450(1966)005<0058:asotfa>2.0.co;2
+- Owen, J., 1966: A study of thunderstorm formation along dry lines. <em>J. Appl. Meteor.</em>, **5**, 58–63, [https://doi.org/10.1175/1520-0450(1966)005<0058:ASOTFA&gt;2.0.CO;2](https://doi.org/10.1175/1520-0450%281966%29005%3C0058:ASOTFA%3E2.0.CO;2).
 
-- Ravuri, S., and Coauthors, 2021: Skilful precipitation nowcasting using deep generative models of radar. <em>Nature</em>, **597**, 672–677, https://doi.org/10.1038/s41586-021-03854-z.
+- Ravuri, S., and Coauthors, 2021: Skilful precipitation nowcasting using deep generative models of radar. <em>Nature</em>, **597**, 672–677, [https://doi.org/10.1038/s41586-021-03854-z](https://doi.org/10.1038/s41586-021-03854-z).
 
 - Ronneberger, O., P. Fischer, and T. Brox, 2015: U-Net: Convolutional networks for biomedical image segmentation. *Medical Image Computing and Computer-Assisted Intervention—MICCAI 2015*, N. Navabe et al., Eds., Lecture Notes in Computer Science, Vol. 9351, Springer, 234–241.
 
-- Schmit, T. J., and Coauthors, 2019: Legacy atmospheric profiles and derived products from GOES-16: Validation and applications. <em>Earth Space Sci.</em>, **6**, 1730–1748, https://doi.org/10.1029/2019EA000729.
+- Schmit, T. J., and Coauthors, 2019: Legacy atmospheric profiles and derived products from GOES-16: Validation and applications. <em>Earth Space Sci.</em>, **6**, 1730–1748, [https://doi.org/10.1029/2019EA000729](https://doi.org/10.1029/2019EA000729).
 
-- van Schalkwyk, L., R. C. Blamey, M. Gijben, and C. J. C. Reason, 2023: A climatology of dryline-related convection on the western plateau of subtropical southern Africa. <em>J. Geophys. Res. Atmos.</em>, **128**, e2023JD038, https://doi.org/10.1029/2023JD038966%20.
+- van Schalkwyk, L., R. C. Blamey, M. Gijben, and C. J. C. Reason, 2023: A climatology of dryline-related convection on the western plateau of subtropical southern Africa. <em>J. Geophys. Res. Atmos.</em>, **128**, e2023JD038, [https://doi.org/10.1029/2023JD038966%20](https://doi.org/10.1029/2023JD038966%20).
 
-- Wentz, F. J., 1997: A well-calibrated ocean algorithm for special sensor microwave / imager. <em>J. Geophys. Res.</em>, **102**, 8703–8718, https://doi.org/10.1029/96JC01751.
+- Wentz, F. J., 1997: A well-calibrated ocean algorithm for special sensor microwave / imager. <em>J. Geophys. Res.</em>, **102**, 8703–8718, [https://doi.org/10.1029/96JC01751](https://doi.org/10.1029/96JC01751).
 
-- Weygandt, S. S., S. G. Benjamin, M. Hu, C. R. Alexander, T. G. Smirnova, and E. P. James, 2022: Radar reflectivity–based model initialization using specified Latent Heating (Radar-LHI) within a diabatic digital filter or pre-forecast integration. <em>Wea. Forecasting</em>, **37**, 1419–1434, https://doi.org/10.1175/WAF-D-21-0142.1.
+- Weygandt, S. S., S. G. Benjamin, M. Hu, C. R. Alexander, T. G. Smirnova, and E. P. James, 2022: Radar reflectivity–based model initialization using specified Latent Heating (Radar-LHI) within a diabatic digital filter or pre-forecast integration. <em>Wea. Forecasting</em>, **37**, 1419–1434, [https://doi.org/10.1175/WAF-D-21-0142.1](https://doi.org/10.1175/WAF-D-21-0142.1).
 
-- Whiteman, D. N., S. H. Melfi, and R. A. Ferrare, 1992: Raman lidar system for the measurement of water vapor and aerosols in the Earth’s atmosphere. <em>Appl. Opt.</em>, **31**, 3068–3082, https://doi.org/10.1364/AO.31.003068.
+- Whiteman, D. N., S. H. Melfi, and R. A. Ferrare, 1992: Raman lidar system for the measurement of water vapor and aerosols in the Earth’s atmosphere. <em>Appl. Opt.</em>, **31**, 3068–3082, [https://doi.org/10.1364/AO.31.003068](https://doi.org/10.1364/AO.31.003068).
 
-- Wimmers, A. J., and C. S. Velden, 2011: Seamless advective blending of total precipitable water retrievals from polar-orbiting satellites. <em>J. Appl. Meteor. Climatol.</em>, **50**, 1024–1036, https://doi.org/10.1175/2010JAMC2589.1.
+- Wimmers, A. J., and C. S. Velden, 2011: Seamless advective blending of total precipitable water retrievals from polar-orbiting satellites. <em>J. Appl. Meteor. Climatol.</em>, **50**, 1024–1036, [https://doi.org/10.1175/2010JAMC2589.1](https://doi.org/10.1175/2010JAMC2589.1).
 
 - Zhou, Z., M. M. Rahman Siddiquee, N. Tajbakhsh, and J. Liang, 2018: UNet++: A nested U-net architecture for medical image segmentation. *Deep Learning in Medical Image Analysis and Multimodal Learning for Clinical Decision Support*, D. Stoyanov et al., Eds., Lecture Notes in Computer Science, Vol. 11045, Springer, 3–11.
 
-- Ziegler, C. L., T. J. Lee, and R. A. Pielke Sr., 1997: Convective initiation at the dryline: A modeling study. <em>Mon. Wea. Rev.</em>, **125**, 1001–1026, https://doi.org/10.1175/1520-0493(1997)125<1001:CIATDA&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1997)125<1001:ciatda>2.0.co;2
+- Ziegler, C. L., T. J. Lee, and R. A. Pielke Sr., 1997: Convective initiation at the dryline: A modeling study. <em>Mon. Wea. Rev.</em>, **125**, 1001–1026, [https://doi.org/10.1175/1520-0493(1997)125<1001:CIATDA&gt;2.0.CO;2](https://doi.org/10.1175/1520-0493%281997%29125%3C1001:CIATDA%3E2.0.CO;2).

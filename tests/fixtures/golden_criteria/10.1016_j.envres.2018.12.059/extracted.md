@@ -6,7 +6,7 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 21933
+token_estimate: 21971
 ---
 
 # New approach to identifying proper thresholds for a heat warning system using health risk increments

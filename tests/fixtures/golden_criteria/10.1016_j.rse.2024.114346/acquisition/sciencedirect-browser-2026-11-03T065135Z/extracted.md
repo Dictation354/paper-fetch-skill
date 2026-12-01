@@ -1,5 +1,13 @@
 # Patterns and Trends in Northern Hemisphere River Ice Phenology from 2000 to 2021
 
+## Highlights
+
+<a id="elsevier-ab0010"></a>
+
+- Developed method using 2.49 M Landsat images for detailed river ice dataset
+- Tracked patterns and trends in rivers across the Northern Hemisphere
+- Quantified meteorological factors' contributions to multi-year ice phenologies
+
 ## Abstract
 
 <a id="elsevier-ab0005"></a>
@@ -81,7 +89,6 @@ Our study focused on 7970 ice-covered river segments located in the Northern Hem
 ![Figure 1](https://ars.els-cdn.com/content/image/1-s2.0-S003442572400364X-gr1_lrg.jpg)
 
 <a id="elsevier-f0005"></a>Fig. 1. (a) Study area located in the Northern Hemisphere. The orange regions indicate ice-free area, the gray regions indicate areas lacking ice observations from Landsat, and the blue lines depict the locations of the examined river segments in this study. (b) Workflow for determination of examined river segments. (c) Latitude distribution of the number of overall iced rivers with water occurrence &gt;50% and width &gt; 90 m (black line), and the number of examined rivers in this study (red line). (For interpretation of the references to color in this figure legend, the reader is referred to the web version of this article.)
-
 
 First, we conservatively excluded ice-free areas using a criterion of winter average temperatures above 0 °C ([Fig. 1](#elsevier-f0005)a, regions in orange color). These extents closely matched the regions identified by Landsat imagery potentially susceptible to ice (Fig. S1). We excluded river centerline points located in regions where the JRC surface water occurrence was below a 50% threshold. These excluded rivers typically exhibit significant dynamic changes, such as seasonal variations or multi-year fluctuations (e.g., newly formed rivers). Additionally, some points with inaccurate geographical location in the GRWL, particularly in multi-channeled rivers (e.g., centerline points positioned on island), were also removed from the dataset. River segments located in areas with insufficient valid Landsat observations (i.e., pixels unaffected by clouds or shadows) and scarce ice observations were challenging to depict patterns and trends accurately. Therefore, centerline points situated in area with ice observations less than a total of 20 times in the first 11 years during the study period were not considered ([Fig. 1](#elsevier-f0005)a, regions in gray color). The remaining river centerline points underwent further filtering based on the following attributes:
 
@@ -166,7 +173,6 @@ $$
 
 <a id="elsevier-f0010"></a>Fig. 2. (a) Workflow and (b) corresponding diagrams for the key steps of IDLRM model in determining river ice phenologies.
 
-
 Where $x_{F - ,0}$ represents the last ice-free observation not exceeding F′; $x_{F + ,1}$ denotes the first observation not less than F′; $x_{B + ,0}$ indicates the initial ice-free observation not less than B′; and $x_{B - ,1}$ signifies the last freezing observation not exceeding B′.
 
 By obtaining long-term river ice phenological observations from Landsat images and applying the river ice phenology-determined IDLRM, this study has established, for the first time, a dataset of annual river ice phenologies (i.e., annual freeze-up dates, break-up date, and ice duration) for 7970 examined river segments in the Northern Hemisphere during 2000 to 2021, covering a span of 22 years. We did not study changes before 2000, as the global average valid observation frequency of Landsat was <10 times per year before 2000, making it difficult to track global river ice phenology information ([Feng and Wang, 2024](#elsevier-rf0100)). Even after 2000, due to limited observations or sporadic icing events, certain river segments might exhibit missing observation data for specific years, especially during the initial years of the study period. This could potentially introduce uncertianties in the mean ice phenologies and multi-year trends. To reduce these uncertianties, only river segments with freeze-up and break-up observations for at least half of the years during the first 8 years of the study period were retained.
@@ -211,7 +217,6 @@ Second, high-resolution Sentinel-2 MSI images were used to evaluate the freeze-u
 
 <a id="elsevier-f0020"></a>Fig. 4. An example showing river ice phenologies determined by IDLRM and comparisons between the detected river ice phenologies from Landsat and high-resolution Sentinel-2 MSI images. (a) Geographical location of a segment of the Colville River centerline in Umiat, Alaska, with Google Earth Base Map. (b) An example demonstrating how IDLRM was employed to identify freeze-up date, break-up date, and ice duration using Landsat observations. Darker points indicate a higher proportion of valid observations in the river centerline. The results show that during the winter of 2017–2018, the freeze-up date for the Colville River was October 7, 2017, and the break-up date was May 21, 2018. The potential maximum errors for freeze-up and break-up dates are 4.0 days and 7.0 days, respectively. (c-d) Landsat RGB displays the freeze-up process of the Colville River. (e-f) Freeze-up process corresponding to Landsat images with Fmask determination results. (g-h) Sentinel-2 MSI images at a 10-m resolution display the freeze-up process of the Colville River, confirming that the model-determined freeze-up and break-up dates are within the realistic range. (i-n) Break-up process displays similar to the freeze-up process in (c-h).
 
-
 ### 4.2. Patterns and trends of river ice phenology
 
 <a id="elsevier-st0110"></a><a id="elsevier-s0090"></a>
@@ -221,7 +226,6 @@ We present the spatial patterns of ice phenological indicators for 7970 examined
 ![Figure 5](https://ars.els-cdn.com/content/image/1-s2.0-S003442572400364X-gr5_lrg.jpg)
 
 <a id="elsevier-f0025"></a>Fig. 5. River ice phenologies were identified using Landsat 5, 7, and 8 images during 2000 to 2021. The spatial distribution of the (a) mean freeze-up dates, (b) mean break-up dates, and (c) mean ice duration for the 7970 examined river segments. Gray shaded areas represent rivers with insufficient Landsat observations for effective river ice monitoring. Within these regions, the total number of ice/snow observations from 2000 to 2010 is <20 times. (d) Geographical distribution of ice duration for the 7970 river segments across latitudes, divided into two regions: Asia and North America (NA). The shaded areas indicate standard deviations at each latitude. (e) Histogram of freeze-up dates, break-up dates, and (f) ice duration for the 7970 examined river segments.
-
 
 <a id="elsevier-t0005"></a>
 
@@ -240,13 +244,11 @@ The linear trends and their significance in the ice duration of the 7970 examine
 
 <a id="elsevier-f0030"></a>Fig. 6. Linear trends for 7970 river segments covering the Northern Hemisphere during 2000 to 2021. (a) The spatial distribution of the linear trend in river ice duration over 22 years, employing the Mann-Kendall test to detect significant trends and Theil–Sen Slope method to estimate the rate of change. Blue, red, and gray color represent river segments with a extension, reduction, and stable of ice duration, respectively (see detail in Methods). Dark blue and dark red respectively indicate river segments with a significantly extended and reduced ice duration (*P* < 0.05). Black indicates river segments that experienced ice cover (ice cover occurrence, i.e., ICO ≥ 2%) in the first 11 years (2000−2010) but did not observe ice cover in the last four years (ICO < 2% in 2018–2021), representing river segments that lost their ice during the study period (*n* = 181). (b) Proportion of total river segments and those with significant trends in ice duration. (c) Latitude distribution of mean linear trends in river ice duration, discussed separately for Asia and North America (NA). Shaded areas represent standard deviations at each latitude. (For interpretation of the references to color in this figure legend, the reader is referred to the web version of this article.)
 
-
 Our results reveal that temperature played a dominant role during the study period, especially in regions where the winter average SAT is near 0 °C ([Fig. 7](#elsevier-f0035)a&e). The mean relative contribution of SAT is around 55%, reaching up to 70%, while the relative contributions of precipitation, solar radiation, and residuals (refer to “unexplained variation”) remain low, around 10% ([Fig. 7](#elsevier-f0035)b-d). As the winter temperature decreases, the contribution of SAT to ice duration diminishes, and relatively, the contributions of other climate factors increase ([Fig. 7](#elsevier-f0035)f). This phenomenon occurs in both Asia and North America (Fig. S5). In regions where the winter temperature is below −26 °C, the average relative contributions of SAT, solar radiation, and precipitation are around 20%, while the average relative contribution of residuals is as high as 30%.
 
 ![Figure 7](https://ars.els-cdn.com/content/image/1-s2.0-S003442572400364X-gr7_lrg.jpg)
 
 <a id="elsevier-f0035"></a>Fig. 7. The impact of meteorological factors on river ice duration varies across different winter temperatures. The spatial distributions of the relative contributiuons of factors: (a) SAT, (b) Precipitation, (c) SR, and (d) residuals. All factors were averaged over a 5° × 5° grid in latitude and longitude. Only grids with sufficient river segments (i.e., &gt;5) are shown in figures. The spatial distribution of winter average temperature within the 5° × 5° grid is presented in (e). Additionally, (f) illustrates the relationship between the mean relative contributions of various factors for 7970 examined river segments and ambient temperature, with colored shadow areas representing the standard deviation of relative contributions.
-
 
 ## 5. Discussion
 

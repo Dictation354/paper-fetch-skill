@@ -18,7 +18,11 @@ def extract_authors(html_text: str) -> list[str]:
         return authors
     soup = BeautifulSoup(html_text, choose_parser())
     candidates: list[str] = []
-    for selector in (".art-authors a", ".authors a", "[itemprop='author']"):
+    for selector in (
+        ".art-authors .profile-card-drop",
+        "[data-testid='article-author'] [itemprop='name']",
+        "[itemprop='author'] > [itemprop='name']",
+    ):
         for node in soup.select(selector):
             if isinstance(node, Tag):
                 extend_unique(candidates, [node.get_text(" ", strip=True)])

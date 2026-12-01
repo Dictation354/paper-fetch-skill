@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from unittest import mock
 
+import pytest
+
 from paper_fetch import publisher_identity
+from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.provider_catalog import (
     PROVIDER_CATALOG,
     default_asset_profile_for_provider,
@@ -132,10 +135,8 @@ def test_acs_profile_exposes_provider_owned_hooks_for_article_html_pdf_fallback_
 ):
     profile = publisher_profile("acs")
 
-    assert profile.dom_hooks.before_block_normalization is not None
-    assert profile.dom_hooks.body_container is not None
+    assert profile.extract_source_markdown is _acs_html.extract_source_markdown
     assert profile.scoped_asset_extractor is not None
-    assert profile.finalize_extraction is not None
 
 
 def test_acs_silverchair_browser_waits_for_article_body() -> None:
@@ -177,16 +178,19 @@ def test_acs_provider_owned_cleanup_removes_copy_chrome_and_extracts_references(
       </div>
     </article>
     """
-    markdown, extraction = _acs_html.finalize_extraction(
-        html,
-        ACS_SAMPLE_LANDING,
-        "# ACS title Click to copy article link Article link copied!\n\n"
-        "## Abstract\n\n## Abstract\n\nBody text.",
-        {},
+    # Add substantive main text so the normal availability gate accepts the article.
+    html = html.replace(
+        "Body text remains.",
+        " ".join(
+            f"The catalyst at temperature {n} produced isolated samples with a measurable conversion and reaction yield."
+            for n in range(85)
+        ),
     )
-
+    markdown, extraction = AcsClient(None, {}).extract_markdown(
+        html, ACS_SAMPLE_LANDING, metadata={}
+    )
     assert "Click to copy" not in markdown
-    assert markdown.count("## Abstract") == 1
+    assert markdown.startswith("# ACS title")
     assert extraction["references"] == [
         {
             "label": "1.",
@@ -225,7 +229,7 @@ def test_acs_silverchair_body_excludes_loaded_figshare_viewer() -> None:
             </div>
             <div class="graphical-abstract">
               <h2 class="graphical-abstract-label">Visual Abstract</h2>
-              <p>Abstract</p>
+              <p>Visual summary of reaction conditions.</p>
             </div>
             <div class="widget-ArticleFulltext">
                 <div class="article-section-wrapper">
@@ -261,7 +265,9 @@ def test_acs_silverchair_body_excludes_loaded_figshare_viewer() -> None:
     assert "Transition-metal catalyst observation 79" in markdown
     assert "S2 experimental supporting information" not in markdown
     assert markdown.count("## Abstract") == 1
-    assert "## Visual Abstract" not in markdown
+    assert "## Visual Abstract" in markdown
+    assert "Visual summary of reaction conditions." in markdown
+    assert "Supporting-information experiment S89" not in markdown
 
 
 def test_acs_silverchair_references_extract_structured_citations() -> None:
@@ -283,14 +289,19 @@ def test_acs_silverchair_references_extract_structured_citations() -> None:
     </div>
     """
 
-    references = _acs_html.extract_references(html)
+    with pytest.raises(HtmlExtractionFailure) as preview:
+        AcsClient(None, {}).extract_markdown(
+            f'<div class="article-body">{html}</div>', ACS_SAMPLE_LANDING, metadata={}
+        )
+    _, extraction = preview.value.partial_extraction
+    references = extraction["references"]
 
     assert references == [
         {
             "label": "1.",
             "raw": (
                 "Example, A.; Author, B. A complete reference title. "
-                "*Chem. Rev.* 2024, 12, 10-20. DOI"
+                "*Chem. Rev.* 2024, 12, 10-20. [DOI](https://doi.org/10.1021/example)"
             ),
             "doi": "10.1021/example",
             "year": "2024",
@@ -401,3 +412,93 @@ def test_acs_probe_status_uses_browser_runtime_requirements() -> None:
     assert result.status == "ready"
     assert checks["runtime_env"].status == "ok"
     assert checks["playwright_dependency"].status == "ok"
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_acs_structured_scopes_keep_source_siblings_and_linked_objects(legacy):
+    body = """<p>Direct research paragraph.</p>
+    <section id="one"><h2>Article views</h2>
+    <div class="research-articleMetrics"><p>Download Citation appears in the source.</p></div>
+    <div class="article-tools"><button>Download Citation control</button></div>
+    <section id="a"><h3>References</h3><p>Repeated research finding.</p></section>
+    <section id="b"><h3>References</h3><p>Repeated research finding.</p></section>
+    <div class="widget-ArticleDataSupplements"><h3>Supporting Information</h3>
+    <p>Declared supplementary availability.</p><figshare-widget><article>Unrelated viewer</article></figshare-widget></div>
+    <blockquote>After both nested sections.</blockquote><ul><li>First item</li></ul></section>
+    <div class="ref-list"><p>Authors' note in bibliography.</p>
+    <div class="ref"><div class="ref-content"><div class="label">1.</div>
+    <div class="citation mixed-citation">Open access <a class="ext-link" href="/paper">dataset</a>
+    <div class="citation-links"><a>Search library</a></div></div>
+    <p>Further note beside citation.</p></div></div></div>"""
+    paper = " ".join(
+        f"Run {i} measures the catalyst in each condition and reports the measured result."
+        for i in range(70)
+    )
+    root = 'property="articleBody"' if legacy else 'class="article-body"'
+    html = f'<article><div {root}><div class="abstract" lang="en"><h2>Abstract</h2><p>Equal summary.</p></div><div class="abstract" lang="fr"><h2>Résumé</h2><p>Equal summary.</p></div>{body}<p>{paper}</p></div></article>'
+    markdown, payload = AcsClient(None, {}).extract_markdown(
+        html, ACS_SAMPLE_LANDING, metadata={"title": "Test"}
+    )
+    sections = payload["body_sections"]
+    assert [s["heading"] for s in sections].count("References") == 2
+    assert markdown.count("Repeated research finding.") == 2
+    assert [s["language"] for s in payload["abstract_sections"]] == ["en", "fr"]
+    assert markdown.count("Equal summary.") == 2
+    assert all(
+        x not in markdown
+        for x in ("Download Citation control", "Search library", "Unrelated viewer")
+    )
+    assert all(
+        x in markdown
+        for x in (
+            "Article views",
+            "Download Citation appears in the source.",
+            "Authors' note in bibliography.",
+            "Further note beside citation.",
+        )
+    )
+    assert [
+        (s["kind"], s["source_selector"])
+        for s in sections
+        if "After both nested" in s["text"]
+    ] == [("body", "#one > h2:nth-of-type(1)")]
+    assert (
+        markdown.index("Declared supplementary")
+        < markdown.index("After both nested")
+        < markdown.index("First item")
+    )
+    assert (
+        payload["references"][0]["raw"]
+        == "Open access [dataset](https://pubs.acs.org/paper)"
+    )
+
+
+def test_acs_same_image_in_two_source_figures_and_one_modal():
+    html = """<div class="article-body"><div class="fig-section fig" data-id="f1"><div class="graphic-wrap"><img src="/same.jpg"></div><div class="graphic-bottom"><p>Caption one.</p></div></div>
+    <div class="fig-modal fig" content-id="f1"><div class="graphic-wrap"><img src="/same.jpg"></div><div class="graphic-bottom"><p>Caption one.</p></div></div>
+    <div class="fig-section fig" data-id="f2"><div class="graphic-wrap"><img src="/same.jpg"></div><div class="graphic-bottom"><p>Caption two.</p></div></div></div>"""
+    with pytest.raises(HtmlExtractionFailure) as failure:
+        AcsClient(None, {}).extract_markdown(html, ACS_SAMPLE_LANDING, metadata={})
+    markdown, payload = failure.value.partial_extraction
+    assert markdown.count("https://pubs.acs.org/same.jpg") == 2
+    assert markdown.count("Caption one.") == markdown.count("Caption two.") == 1
+    assert [a["anchor_key"] for a in payload["extracted_assets"]] == [
+        "acs:figure:f1:1",
+        "acs:figure:f2:1",
+    ]
+
+
+def test_acs_backmatter_never_suffices_for_an_empty_primary_article():
+    text = " ".join(
+        f"Additional data for measurement {n} and detailed analysis supplied here."
+        for n in range(120)
+    )
+    html = f'<div class="article-body"><h2 class="abstract-title">Abstract</h2><section class="abstract" lang="en"><p>Public summary.</p></section><h2 class="backacknowledgements-title">Acknowledgements</h2><p>{text}</p></div>'
+    with pytest.raises(HtmlExtractionFailure) as failure:
+        AcsClient(None, {}).extract_markdown(
+            html, ACS_SAMPLE_LANDING, metadata={"title": "Preview"}
+        )
+    _, payload = failure.value.partial_extraction
+    assert payload["abstract_sections"][0]["text"] == "Public summary."
+    assert payload["body_sections"][0]["kind"] == "back_matter"
+    assert payload["availability_diagnostics"]["accepted"] is False

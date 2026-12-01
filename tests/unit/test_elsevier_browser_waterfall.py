@@ -252,3 +252,70 @@ def test_real_html_paywall_signal_stops_before_both_pdf_routes(monkeypatch):
     assert confirmed_paywall(caught.value)
     api_pdf.assert_not_called()
     browser_pdf.assert_not_called()
+
+
+@pytest.mark.parametrize("route", ["xml_api", "browser_html"])
+def test_exhausted_routes_retain_bound_preview_sections(monkeypatch, route):
+    client = elsevier.ElsevierClient(
+        Mock(), {"ELSEVIER_API_KEY": "key"} if route == "xml_api" else {}
+    )
+    attempts = []
+
+    def missing_pdf(*args, **kwargs):
+        attempts.append("pdf")
+        raise ProviderFailure("no_result", "No PDF")
+
+    if route == "xml_api":
+        raw = payload(route)
+        raw.content = replace(
+            raw.content,
+            body=b"""<article><head><abstract xml:lang="es"><abstract-sec><simple-para>Resumen original.</simple-para></abstract-sec></abstract></head>
+        <body><appendices><section><section-title>Appendix</section-title><para>Public note.</para></section></appendices></body></article>""",
+        )
+        monkeypatch.setattr(client, "_fetch_official_xml_payload", lambda _: raw)
+        monkeypatch.setattr(client, "_fetch_official_pdf_payload", missing_pdf)
+        partial = None
+    else:
+        raw = payload(route)
+        html = '<div class="body-area"><div id="abstracts"><div class="abstract author" lang="es"><h2>Resumen</h2><p>Resumen original.</p></div></div></div>'
+        with pytest.raises(elsevier._elsevier_html.HtmlExtractionFailure) as failure:
+            client.extract_markdown(html, raw.content.source_url, metadata=META)
+        markdown, extraction = failure.value.partial_extraction
+        raw.content = replace(
+            raw.content,
+            body=html.encode(),
+            markdown_text=markdown,
+            diagnostics={
+                "extraction": extraction,
+                "availability_diagnostics": extraction["availability_diagnostics"],
+            },
+        )
+        partial = raw
+
+    client.deps = replace(
+        client.deps,
+        bootstrap_browser_workflow=lambda *args, **kwargs: (
+            BrowserWorkflowBootstrapResult(
+                DOI,
+                SimpleNamespace(),
+                None,
+                [],
+                [],
+                html_failure_reason="insufficient_body",
+                partial_html_payload=partial,
+            )
+        ),
+        fetch_seeded_browser_pdf_payload=missing_pdf,
+    )
+    monkeypatch.setattr(
+        client, "validate_raw_payload_identity", lambda doi, meta, raw: raw
+    )
+    metadata = {"doi": DOI, "title": "Example"}
+    selected = client.fetch_raw_fulltext(DOI, metadata)
+    assert selected is raw
+    assert attempts == ["pdf"] * (2 if route == "xml_api" else 1)
+    article = client.to_article_model(metadata, selected)
+    assert article.quality.content_kind == "abstract_only"
+    assert article.sections[0].language == "es"
+    assert "Resumen original." in article.to_ai_markdown(max_tokens="full_text")
+    assert elsevier.QUALITY_FLAG_RETAINED_SOURCE_SECTIONS in article.quality.flags

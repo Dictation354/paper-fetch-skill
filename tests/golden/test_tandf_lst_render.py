@@ -9,9 +9,6 @@ from markdown_it import MarkdownIt
 
 from paper_fetch.models import SemanticLosses
 from paper_fetch.providers import _tandf_html
-from paper_fetch.providers.atypon_browser_workflow.normalization import (
-    _normalize_special_blocks,
-)
 from paper_fetch.providers.tandf import TandfClient
 from paper_fetch.utils import normalize_text
 from tests.golden_corpus import GoldenCorpusFixture, build_article_from_fixture
@@ -161,12 +158,15 @@ def test_lst_structure_tables_and_figures():
 
 
 def test_lst_normalization_is_idempotent():
-    soup = BeautifulSoup(_tandf_html.prepare_html_for_extraction(source_html()), "lxml")
+    soup = BeautifulSoup(source_html(), "lxml")
     container = soup.select_one(".hlFld-Fulltext")
+    _tandf_html._hydrate_tandf_embedded_tables(container, soup)
     losses = SemanticLosses()
-    _normalize_special_blocks(container, "tandf", losses)
+    _tandf_html.tandf_before_block_normalization(container)
+    _tandf_html._render_source_formulas(container, losses)
     before = str(container)
-    _normalize_special_blocks(container, "tandf", losses)
+    _tandf_html.tandf_before_block_normalization(container)
+    _tandf_html._render_source_formulas(container, losses)
     assert str(container) == before
     assert losses == SemanticLosses()
 

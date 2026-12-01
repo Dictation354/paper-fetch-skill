@@ -304,10 +304,10 @@ def render_inline_text(
                 parts.append("<br>")
             elif local_name == "ext-link" and (wrapped_url := _wrapped_xml_url(child)):
                 parts.append(wrapped_url[0])
-            elif local_name == "ext-link" and (
-                child.get(XLINK_HREF) or child.get("href")
+            elif (href := child.get(XLINK_HREF) or child.get("href")) and (
+                local_name == "ext-link"
+                or (local_name == "email" and href.startswith("mailto:"))
             ):
-                href = child.get(XLINK_HREF) or child.get("href") or ""
                 href = (
                     "https://doi.org/" + href.removeprefix("info:doi/")
                     if href.startswith("info:doi/")

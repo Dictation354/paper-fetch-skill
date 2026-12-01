@@ -6,10 +6,22 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10664
+token_estimate: 10753
 ---
 
 # Impact of Ultra-High-Pressure Homogenization of Buttermilk for the Production of Yogurt
+
+<sup>1</sup>
+
+STELA Dairy Research Centre, Department of Food Sciences, Institute of Nutrition and Functional Foods (INAF), Université Laval, Québec, QC G1V 0A6, Canada
+
+<sup>2</sup>
+
+Faculty of Health, Medicine and Life Sciences, Maastricht University, 6211 LK Maastricht, The Netherlands
+
+<sup>\*</sup>
+
+Author to whom correspondence should be addressed.
 
 ## Abstract
 
@@ -255,7 +267,7 @@ The authors declare no conflict of interest. The funders had no role in the desi
 
 33. Chevalier-Lucia, D.; Blayo, C.; Gràcia-Julià, A.; Picart-Palmade, L.; Dumay, E. Processing of phosphocasein dispersions by dynamic high pressure: Effects on the dispersion physicochemical characteristics and the binding of α-tocopherol acetate to casein micelles. Innov. Food Sci. Emerg. Technol. **2011**, 12, 416–425. https://doi.org/10.1016/j.ifset.2011.07.007
 
-34. CHR Hansen. YC-X11 Information Produit Version: 4 PI EU FR 03-03-2018. Available online: https://www.fromagex.com/pub/media/itm/magb1/Productfiles/I200CCL712/1618403567\_I200CCL712\_YCX11\_Fiche\_Technique.pdf (accessed on 13 April 2021).
+34. CHR Hansen. YC-X11 Information Produit Version: 4 PI EU FR 03-03-2018. Available online: [https://www.fromagex.com/pub/media/itm/magb1/Productfiles/I200CCL712/1618403567\_I200CCL712\_YCX11\_Fiche\_Technique.pdf](https://www.fromagex.com/pub/media/itm/magb1/Productfiles/I200CCL712/1618403567_I200CCL712_YCX11_Fiche_Technique.pdf) (accessed on 13 April 2021).
 
 35. Zhao, L.L.; Wang, X.L.; Tian, Q.; Mao, X.Y. Effect of casein to whey protein ratios on the protein interactions and coagulation properties of low-fat yogurt. J. Dairy Sci. **2016**, 99, 7768–7775. https://doi.org/10.3168/jds.2015-10794
 

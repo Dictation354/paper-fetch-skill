@@ -14,7 +14,7 @@ from ...quality.access_boundary import propagate_paywall
 from ...reason_codes import NOT_SUPPORTED
 from ...runtime import RuntimeContext
 from .._elsevier_html import browser_pdf_candidates as elsevier_pdf_extractor
-from ..base import ProviderFailure
+from ..base import ProviderFailure, RawFulltextPayload
 from ..browser_runtime.types import BrowserRuntimeConfig, BrowserRuntimeFailure
 from . import html_extraction as _html_extraction
 from .profile import BrowserWorkflowBootstrapResult
@@ -138,6 +138,9 @@ def bootstrap_browser_workflow(
         result.html_failure_message = exc.message
         return result
 
+    def record_partial(payload: RawFulltextPayload) -> None:
+        result.partial_html_payload = payload
+
     try:
         html_result, html_payload = _fetch_browser_html_payload_with_fast_path(
             client,
@@ -147,6 +150,7 @@ def bootstrap_browser_workflow(
             context=context,
             warnings=result.warnings,
             deps=deps,
+            record_partial=record_partial,
         )
         result.browser_context_seed = html_result.browser_context_seed
         result.html_payload = html_payload

@@ -8,8 +8,6 @@ from unittest import mock
 from paper_fetch.providers import (
     _ams_assets,
     _ams_authors,
-    _ams_markdown,
-    _ams_references,
     browser_runtime,
     browser_workflow,
 )
@@ -640,51 +638,147 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             ["Grace Fallback"],
         )
 
-        references = _ams_references.extract_references(
-            """
-            <html><head>
+        prose = (
+            "This study reports independent atmospheric measurements at the study sites. "
+            * 12
+        )
+        _, extraction = extract_atypon_browser_workflow_markdown(
+            f"""<html><head>
               <meta name="citation_reference" content="Stale meta reference">
-            </head><body>
+            </head><body><article><section><h2>Measurements</h2><p>{prose}</p></section>
               <section data-title="References">
                 <ol><li>Numbered Reference (2024). https://doi.org/10.1175/example</li></ol>
               </section>
-            </body></html>
-            """
+            </article></body></html>""",
+            AMS_LANDING_URL,
+            "ams",
+            metadata={"title": AMS_TITLE},
         )
+        references = extraction["references"]
 
         self.assertEqual(len(references), 1)
         self.assertEqual(references[0]["label"], "1.")
         self.assertIn("Numbered Reference", str(references[0]["raw"]))
         self.assertNotIn("Stale meta reference", str(references[0]["raw"]))
 
-    def test_ams_normalize_markdown_moves_data_availability_before_appendix(
-        self,
-    ) -> None:
-        markdown = "\n\n".join(
+    def test_source_order_roles_and_component_controls(self) -> None:
+        from paper_fetch.models import Section, article_from_markdown
+        from paper_fetch.models.codec import article_from_payload
+
+        prose = (
+            "Observations were compared at the study sites across three successive years. "
+            * 9
+        )
+        html = f"""<div class="container-fulltext-display">
+        <section class="abstract" lang="es"><h2>Resumen</h2><p>Repetido.</p></section>
+        <section class="abstract" lang="en"><h2>Summary</h2><p>Repetido.</p></section>
+        <div id="contentRoot"><p>Leading note.</p><div id="articleBody">
+        <div class="section" id="parent"><h2>Metrics</h2><p>{prose}</p><div>
+        <div class="section" id="sub"><h3>Permissions</h3><p>Download Figure</p></div></div>
+        <p class="my-popover-research">Download Figure</p><figure><div class="figure-text-wrapper">
+        <figcaption>Fig. 1.</figcaption><p class="citation-method">Citation is a measured variable.</p>
+        <ul><li class="download-figure"><a download="f.eps">Download chart UI</a></li></ul></div></figure></div>
+        <app-group><app><h2>APPENDIX</h2><p>Appendix methods.</p></app></app-group>
+        <ack><h2>Acknowledgments.</h2><p>Supported by grant.</p></ack>
+        <div class="section"><h2>Data availability statement.</h2><p>Archived.</p></div>
+        <section class="refSection"><h2>References</h2><ul class="refList"><li><div class="reference">
+        <p class="citationText">Download metrics (2023).</p><ul class="citationActions"><li>Lookup UI</li></ul>
+        <p>Independent annotation.</p></div></li></ul></section></div><p>Following note.</p></div></div>"""
+        md, payload = extract_atypon_browser_workflow_markdown(
+            html, AMS_LANDING_URL, "ams", metadata=self._metadata()
+        )
+        article = article_from_markdown(
+            source="ams_html",
+            doi=AMS_DOI,
+            metadata={**self._metadata(), "references": payload["references"]},
+            markdown_text=md,
+            abstract_sections=payload["abstract_sections"],
+            body_sections=[Section(**x) for x in payload["body_sections"]],
+        )
+        restored = article_from_payload(article.to_dict())
+        assert [
+            (s.heading, s.language) for s in restored.sections if s.kind == "abstract"
+        ] == [("Resumen", "es"), ("Summary", "en")]
+        md = restored.to_ai_markdown(max_tokens="full_text", include_refs="all")
+        for word in ["Download chart UI", "Lookup UI"]:
+            assert word not in md
+        assert md.count("Download Figure") == 2 and md.count("Repetido.") == 2
+        anchors = [
+            "Leading note.",
+            "## Metrics",
+            "### Permissions",
+            "Citation is a measured variable.",
+            "## APPENDIX",
+            "## Acknowledgments.",
+            "## Data availability statement.",
+            "Independent annotation.",
+            "Following note.",
+            "Download metrics (2023).",
+        ]
+        assert [md.index(x) for x in anchors] == sorted(md.index(x) for x in anchors)
+        assert [
+            (s.heading, s.kind)
+            for s in restored.sections
+            if s.heading.startswith(("APPENDIX", "Data avail"))
+        ] == [
+            ("APPENDIX", "back_matter"),
+            ("Data availability statement.", "data_availability"),
+        ]
+        owners = [
+            s
+            for s in restored.sections
+            if s.text
+            and (s.heading == "Metrics" or "Citation is a measured variable" in s.text)
+        ]
+        assert owners[0].source_selector == owners[1].source_selector
+
+    def test_abstract_with_long_appendix_enters_partial_recovery(self) -> None:
+        from paper_fetch.extraction.html.signals import HtmlExtractionFailure
+
+        body = (
+            "Ancillary measurements are supplied here for independent verification. "
+            * 100
+        )
+        html = f"""<div class="container-fulltext-display">
+          <section class="abstract"><h2>Abstract</h2><p>Measured atmospheric transport.</p></section>
+          <div id="articleBody"><app><h2>APPENDIX</h2><p>{body}</p></app></div>
+        </div>"""
+        with self.assertRaises(HtmlExtractionFailure) as caught:
+            extract_atypon_browser_workflow_markdown(
+                html, AMS_LANDING_URL, "ams", metadata=self._metadata()
+            )
+        _, payload = caught.exception.partial_extraction
+        self.assertEqual(
+            payload["abstract_sections"][0]["text"], "Measured atmospheric transport."
+        )
+        self.assertEqual(
+            [(s["kind"], s["text"]) for s in payload["body_sections"]],
+            [("back_matter", body.strip())],
+        )
+
+    def test_distinct_objects_with_one_image_url_keep_source_ids(self) -> None:
+        html = """<div id="articleBody">
+          <figure id="fig1"><img src="/common.jpg" alt="Fig. 1."/><figcaption>Shared caption.</figcaption>
+            <a href="/sources/meteorology.eps" download="one.eps">Download</a></figure>
+          <figure id="fig2"><img src="/common.jpg" alt="Fig. 2."/><figcaption>Shared caption.</figcaption>
+            <a href="/sources/measurements.eps" download="two.eps">Download</a></figure>
+          <div class="tableWrap" id="tbl1"><span class="tableWrapLabel">Table 1.</span>
+            <div class="image-wrapper"><img src="/common.jpg" alt="Table 1."/></div></div>
+        </div>"""
+        assets = _ams_assets.scoped_asset_extractor(
+            html, AMS_LANDING_URL, asset_profile="body"
+        )
+        self.assertEqual(
+            [(a["kind"], a["dom_id"]) for a in assets],
+            [("figure", "fig1"), ("figure", "fig2"), ("table", "tbl1")],
+        )
+        self.assertEqual(
             [
-                "# Title",
-                "## Acknowledgments",
-                "Thanks.",
-                "## APPENDIX A",
-                "Appendix figure and table text stays in place.",
-                "## Data availability statement",
-                "Data are archived.",
-            ]
-        )
-
-        normalized = _ams_markdown.ams_normalize_markdown(markdown)
-
-        self.assertLess(
-            normalized.index("## Acknowledgments"),
-            normalized.index("## Data availability statement"),
-        )
-        self.assertLess(
-            normalized.index("## Data availability statement"),
-            normalized.index("## APPENDIX A"),
-        )
-        self.assertLess(
-            normalized.index("## APPENDIX A"),
-            normalized.index("Appendix figure and table text stays in place."),
+                a["download_url"].rsplit("/", 1)[-1]
+                for a in assets
+                if a["kind"] == "figure"
+            ],
+            ["meteorology.eps", "measurements.eps"],
         )
 
 

@@ -8,10 +8,14 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 24571
+token_estimate: 24581
 ---
 
 # Seasonal variations in photooxidant formation and light absorption in aqueous extracts of ambient particles
+
+## Correspondence
+
+Cort Anastasio (canastasio@ucdavis.edu)
 
 ## Abstract
 

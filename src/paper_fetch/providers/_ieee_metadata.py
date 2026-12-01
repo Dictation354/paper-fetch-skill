@@ -8,11 +8,14 @@ import re
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+from bs4 import BeautifulSoup
 
 from ..http import DEFAULT_FULLTEXT_TIMEOUT_SECONDS
 from ..metadata.types import MetadataMergeRule, merge_metadata_layers
-from ..models import SourceKind, article_from_markdown, metadata_only_article
+from ..models import Section, SourceKind, article_from_markdown, metadata_only_article
+from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..publication_dates import publication_date
 from ..publisher_identity import normalize_doi
 from ..reason_codes import PDF_FALLBACK
@@ -26,6 +29,9 @@ from ._ieee_url import (
 )
 from ._reference_doi import reference_doi_match as _reference_doi_match
 from ._script_json import extract_assignment_json
+
+if TYPE_CHECKING:
+    from .base import RawFulltextPayload
 
 IEEE_METADATA_ASSIGNMENT = "xplGlobal.document.metadata"
 IEEE_SCRIPT_VALUE_PATTERN_TEMPLATE = r"""["']?{key}["']?\s*:\s*(?P<value>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|true|false|null|\d+)"""
@@ -44,6 +50,9 @@ class IeeeLandingAttempt:
     acquisition_source: str = "direct_http"
     browser_context_seed: Mapping[str, Any] = field(default_factory=dict)
     diagnostics: Mapping[str, Any] = field(default_factory=dict)
+    partial_html: list[RawFulltextPayload] = field(
+        default_factory=list, repr=False, compare=False
+    )
 
 
 def _boolish(value: Any) -> bool:
@@ -331,7 +340,6 @@ def _references_from_ieee_reference_payload(
     if not isinstance(raw_references, list):
         return []
     references: list[dict[str, str | None]] = []
-    seen: set[tuple[str, str]] = set()
     for index, item in enumerate(raw_references, start=1):
         if not isinstance(item, Mapping):
             continue
@@ -341,10 +349,6 @@ def _references_from_ieee_reference_payload(
         if not raw_text:
             continue
         label = normalize_text(str(item.get("order") or index))
-        key = (label, raw_text)
-        if key in seen:
-            continue
-        seen.add(key)
         references.append(
             {
                 "label": label or None,
@@ -382,8 +386,11 @@ def _merge_ieee_metadata(
             landing_metadata, "formulaStrippedArticleTitle", "displayDocTitle", "title"
         )
     ) or normalize_text(str(base_layer.get("title") or ""))
-    abstract = strip_html_tags(
-        _first_metadata_text(landing_metadata, "abstract")
+    raw_abstract = _first_metadata_text(landing_metadata, "abstract")
+    abstract = (
+        BeautifulSoup(raw_abstract, "html.parser").get_text()
+        if "<" in raw_abstract
+        else raw_abstract
     ) or normalize_text(str(base_layer.get("abstract") or ""))
     landing_authors = _AUTHOR_PIPELINE(_author_pipeline_json(landing_metadata))
     base_authors = [
@@ -490,6 +497,7 @@ def fetch_ieee_reference_metadata(
         if not page_references:
             break
         added = 0
+        previous_pages = seen.copy()
         for reference in page_references:
             if max_expected and len(references) >= max_expected:
                 break
@@ -497,7 +505,7 @@ def fetch_ieee_reference_metadata(
                 normalize_text(str(reference.get("label") or "")),
                 normalize_text(str(reference.get("raw") or "")),
             )
-            if key in seen:
+            if key in previous_pages:
                 continue
             seen.add(key)
             references.append(reference)
@@ -604,11 +612,22 @@ def build_ieee_article_model(
         and isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
         else None
     )
+    body_sections = content.body_sections if content is not None else None
+    if (
+        body_sections is None
+        and isinstance(extraction_payload, Mapping)
+        and "body_sections" in extraction_payload
+    ):
+        body_sections = [
+            section if isinstance(section, Section) else Section(**section)
+            for section in extraction_payload["body_sections"]
+        ]
     article = article_from_markdown(
         source=source,
         metadata=article_metadata,
         doi=doi or None,
         markdown_text=markdown_text,
+        body_sections=body_sections,
         abstract_sections=abstract_sections,
         section_hints=section_hints,
         assets=assets,
@@ -618,6 +637,9 @@ def build_ieee_article_model(
         semantic_losses={
             "formula_missing_count": markdown_text.count("[Formula unavailable]")
         },
+        quality_flags=[QUALITY_FLAG_RETAINED_SOURCE_SECTIONS]
+        if body_sections is not None and route == "abstract_only"
+        else None,
         allow_downgrade_from_diagnostics=True,
     )
     if asset_failures:

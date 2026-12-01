@@ -6,10 +6,24 @@ source: "acs"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8946
+token_estimate: 9128
 ---
 
 # Decoupling the Cation-Induced Vibrational Responses at the Graphdiyne–Water Interface via In Situ Surface-Enhanced Raman Spectroscopy
+
+\*Email: [yaohuiwang@xmu.edu.cn](mailto:yaohuiwang@xmu.edu.cn).
+
+\*Email: [Zhanghua@xmu.edu.cn](mailto:Zhanghua@xmu.edu.cn).
+
+\*Email: [yujia@xmu.edu.cn](mailto:yujia@xmu.edu.cn).
+
+\*Email: [Li@xmu.edu.cn](mailto:Li@xmu.edu.cn).
+
+<strong>COI Statement:</strong>The authors declare no competing financial interest.
+
+∥
+
+X.-T.W., J.-L.W., and H.-L.Z. contributed equally to this work.
 
 ## Abstract
 
@@ -18,6 +32,8 @@ Graphdiyne (GDY), featuring subnanometer pores and diacetylenic linkages, provid
 ## Visual Abstract
 
 ![Visual Abstract](https://acs.silverchair-cdn.com/acs/content_public/journal/jacsat/148/37/10.1021_jacs.6c10062/1/m_ja6c10062_0006.png?Expires=1798616319&Signature=YKH~I~h8KBOvcTPy8PcxNMDED5ynffQDwGXfz8lP0U97Ys2WVst~QJN37t~PR8Pu-jtokGMcr0rRBBrWYgEyLlWLYTI8EoXeFVNaDMJziW9aMdF9J7imHgejeHn4bylcpmmMXE6T7kkUlhUhBR3lr8oppx63EiuVfGN~mNDEcnED08ngbTF~61A4BItivaU~aebB5JZu4LJ51lmXfmyrAiXxGGJkFGp2aFyOnUwOVi7aDUb0w4ZhZ2guz9CMoVVuIfLQs7bF7H6tMeC21~jTP1haZCsuC5c6yxJ~cyZHVhs2geIBHRXtMHUngtt6n6dmr9Y~tvZwCsuFoa0yGxDozw__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
+
+**Subjects** [Raman spectroscopy](https://pubs.acs.org/search-results?page=1&tax=216), [Gold](https://pubs.acs.org/search-results?page=1&tax=2171), [Cations](https://pubs.acs.org/search-results?page=1&tax=3897), [Interfaces](https://pubs.acs.org/search-results?page=1&tax=644), [Electrodes](https://pubs.acs.org/search-results?page=1&tax=769)
 
 ## Introduction
 
@@ -35,7 +51,7 @@ Surface-enhanced Raman spectroscopy (SERS), with its surface sensitivity and red
 
 Crystalline GDY films were synthesized directly on Au electrodes using an electrochemical Glaser–Hay coupling system composed of an Au anode and a glassy carbon (GC) cathode in acetone containing the terminal alkyne precursor and Cu–TMEDA (*N*,*N*,*N*′,*N*′-tetramethylethylenediamine) catalyst ([Figure 1](https://pubs.acs.org/jacsat/article/148/37/39819/5429482/Decoupling-the-Cation-Induced-Vibrational#fig1)a, see Synthesis of Au–GDY Electrode in the [Supporting Information](https://pubs.acs.org/jacsat/article-supplement/5429482/docx/ja6c10062_si_001/)). (15, 24) In this asymmetric configuration, the Au electrode serves as the anodic growth substrate, while the GC cathode completes the electrochemical circuit. The electric double layer enriches the alkynyl species near the Au surface and confines the Cu–mediated coupling reaction to the electrode interface. ([25](https://pubs.acs.org/jacsat/article/148/37/39819/5429482/Decoupling-the-Cation-Induced-Vibrational#cit25)) Stabilization of Cu–alkynyl intermediates by Cu–TMEDA further limits solution-phase oligomerization and favors two-dimensional GDY growth. ([26](https://pubs.acs.org/jacsat/article/148/37/39819/5429482/Decoupling-the-Cation-Induced-Vibrational#cit26))
 
-![Figure 1](https://acs.silverchair-cdn.com/acs/content_public/journal/jacsat/148/37/10.1021_jacs.6c10062/1/ja6c10062_0001.png?Expires=1798616319&Signature=bIjh9Gc9l77JUJpsQf2pjPMayvh9P3-bvtXEZwU8TJQqKwZs9w2QjVPJL~Kcj5awxX5~YAHqdQdSwRAHIB~Vsnax1JHJ72HLJFGp7T8DxigaLPnCbQ5za7OTUdK9FYG3TKyjLh2AEdmcDX9TVNQJkubRISYoN~4OQW5EK4UmPPoiR1OioGGuPnHGcHWu-EHvDUFaBYMb9gLdzwW-KtJ1DCT~PR1ccaLhWolVb6PMSOspFuZuYetGNGhSRNK4Ew5xq5RC~irImmqJNlOOSkyrT-J~P-xzEZ9eqerL7B4fSTn~Bj4EotS-P3y2PvISLeeEiecu0mRkFLGztkAdMPMFzA__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
+![Figure 1](https://acs.silverchair-cdn.com/acs/content_public/journal/jacsat/148/37/10.1021_jacs.6c10062/1/m_ja6c10062_0001.png?Expires=1798616319&Signature=f-wljwN7Sg2DFKcKA624~5~BtOu~eAjNTf6BArJKYuVUDy1HN3kAMj-XDj6ZllmhRYU6C7wnJMCh~f3Jpa-MkQAKFS9E5yhQENYN9cPxDWFQ~JTk~3imx-y96ZuxjYUDoiEH9jpyBjhW-SzcMpOMzEgrtdyfZAhakMX3~7phvv~YykB5zqhNpOukdYxFk-zK5V5CdK6lK60m2WQDGSCuU8cHip3O1bVlBPQ1lblz24SSe8YWg1qTrbO3~STXVmmTvsugv02IfKUCx2-E1CrpiOhmEsqURzfnH4ET4Hyqg8OH3Vnt8VccXOhHHWkgLqm8x0R8Oib~5GHt4TLeXdjumw__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
 
 **Figure 1.** Synthesis and structural characterization of the GDY electrode. (a) Schematic of the Glaser-Hay coupling synthesis of graphdiyne (GDY) on the Au substrate and the *in situ* SERS configuration. (b) HRTEM image (*d* = 0.47 nm) and (c) SAED pattern of GDY. Insets in panel (b) show the filtered lattice image and fast Fourier transform (FFT) pattern. (d) Raman spectrum featuring characteristic D, G, and diacetylenic stretching bands.
 
@@ -51,7 +67,7 @@ Raman spectroscopy further confirms the characteristic vibrational features of G
 
 The potential-dependent response of the GDY framework was monitored by *in situ* SERS in 0.1 M LiOH, NaOH, KOH, and CsOH ([Figure 2](https://pubs.acs.org/jacsat/article/148/37/39819/5429482/Decoupling-the-Cation-Induced-Vibrational#fig2)a–d). Because all four electrolytes contain the same 0.1 M OH<sup>–</sup> concentration, the comparison focuses on cation-dependent differences under a common alkaline condition. Relative to the *ex situ* diacetylenic band near 2125 cm<sup>–1</sup>, the *in situ* band appears near 2117 cm<sup>–1</sup> at +0.6 V (versus the reversible hydrogen electrode, RHE). This difference is associated with the transition from the *ex situ* state to the electrified solid–liquid environment. During cathodic polarization from +0.6 V to −0.7 V, this band weakens and red-shifts in all four electrolytes. (30, 31)
 
-![Figure 2](https://acs.silverchair-cdn.com/acs/content_public/journal/jacsat/148/37/10.1021_jacs.6c10062/1/ja6c10062_0002.png?Expires=1798616319&Signature=pzvrAJRnYyMtOq50UXfMFdgxeD7jmnlFdAWpCxHsQoEGtIcnMDxsRAfjww8-I3J~Tiz3xUKW4EadRqnCLZ3OoEdzwrHCEhLx9njrs2JUwOcYKKw8C5Ukzha0U8N~2YvBlusmUE-yXC~f40PMR26LQXwEA9ZZIO3viFcN5bS5q-fz8Y2Kfso7WJMNx1Tsg~iWTHSoy~AwdJ7sCxc5Vk1Xug1ceV7tz9KyikZn1ECR5Yfh7t-d5TxvuYlvXOBtvruAU823P7Z2a1qN4J8yBU6xG6skdUhH6QrGUBghO28tnnNwU0l63zOmgYMUfVPF5RpiyzI-Su068-VRkKkH7TFJVQ__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
+![Figure 2](https://acs.silverchair-cdn.com/acs/content_public/journal/jacsat/148/37/10.1021_jacs.6c10062/1/m_ja6c10062_0002.png?Expires=1798616319&Signature=XGp22qKup5yXwsozzF1FKRiy1cQzoK5QNI6xS~HFmQ18J~aieSU5BTY-UMYAcLkVfSimSx6WKFobMTUy86GVKI5R0L95ui82pPR-CjDEFr9dlETjBRZGsto0cgjAhO~9TD0rJKbl-3N8hT1B8-i1rbGKss6Wi2VY7sAWCN7kBo~9AGE2Q4p4jvTfAcqhhKKufzkHwMFSiE1e32VUFPYkQ530SAnGEWNggu7JlfgPvT6NAAeQZcmzyMj2Q6FfbAx96gEGQvlZIpWIFqIXPCpuKX0FkFYTElwTTkb8D4MPXNrUgTTIG20nZBpyClzJU4k4rCxyUH4HUcQDI9adxWDN2A__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
 
 **Figure 2.** Potential-dependent SERS evolution and apparent Stark tuning of the GDY framework. (a–d) *In situ* SERS spectra of the diacetylenic stretching region of GDY recorded in 0.1 M (a) LiOH, (b) NaOH, (c) KOH, and (d) CsOH electrolytes during cathodic polarization (from 0.6 V to −0.7 V). (e) Corresponding apparent Stark tuning plots (d<em>ν</em>/d<em>E</em>) for the diacetylenic linkages. Numbers denote the apparent Stark tuning rates in cm<sup>–1</sup>/V.
 
@@ -71,7 +87,7 @@ To examine whether the cation-dependent vibrational response of GDY is accompani
 
 NaOH was selected as the representative system in [Figure 3](https://pubs.acs.org/jacsat/article/148/37/39819/5429482/Decoupling-the-Cation-Induced-Vibrational#fig3), with LiOH, KOH, and CsOH shown in [Figures S22–S27](https://pubs.acs.org/jacsat/article-supplement/5429482/docx/ja6c10062_si_001/). Isotopic substitution with 0.1 M NaOD/D<sub>2</sub>O was used to verify the spectral assignment ([Figure S21](https://pubs.acs.org/jacsat/article-supplement/5429482/docx/ja6c10062_si_001/)). The diacetylenic stretching mode (−C≡C–C≡C−) exhibited no discernible isotopic shift, whereas the broad solvent envelope shifted to the O–D stretching region (2200–2800 cm<sup>–1</sup>). The frequency ratio (*ν*<sub>OD</sub>/*ν*<sub>OH</sub> ≈ 0.74) supports the assignment to interfacial water.
 
-![Figure 3](https://acs.silverchair-cdn.com/acs/content_public/journal/jacsat/148/37/10.1021_jacs.6c10062/1/ja6c10062_0003.png?Expires=1798616319&Signature=asXf4QGFvo5tmsE5rQxvqe~bTKk8Ym-3cc8Ydc018tujHQrvm1ut41bRBaVqJZSusH5JTVaN5wdFq5QS-5ZG3c3CFH9W9V2wzuwk5L07xnGP-NWObs01EYJZRbc6ZgV9LpyKCBEsZmtwC~vpBSvCLp1sdIDOsMJd06T1FIsOB1HqN9DP9Zm5elw6PQUKezXDmx-zgm2rz6Vc-NDRRQNrl5joFKxiGLP7qIL8a3qPVNoXPrQb3PYrhmYLbIwS-T4bCezgWV93YBeCeEo7HqHz-hYAttu5a-wuSt4~InO~K5XpvjIqRYC6gAWgYc5wKvI3FTe0r-N1FtZHP8qzyuZNxg__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
+![Figure 3](https://acs.silverchair-cdn.com/acs/content_public/journal/jacsat/148/37/10.1021_jacs.6c10062/1/m_ja6c10062_0003.png?Expires=1798616319&Signature=MpQMNDPtCTnTVey6MsoELfWvj6D3KVtUuawGzEZ9-9UVWDZZNjQPUCqYEfyy1ciPMmRF5ZoVCHPx9itNitn7JiAo-ZFntmhWutQ6amB~IFnHWngUWUgTqw-GREKkBTH8eQiUzqdIarXiazOguh0EIhQGgG7-3UzbjgrrGZULeZbKGkMzPs32ZPRIJcDcVVchO1JigcmHCReFPvyKryZmek7ZmwJ2H8meXj92BAJ5B5cl4zSarEzg2DKJ~p1dz90NcXZcvklb9ZAW79~d67TdUWUFjtuxax1HXGsMJKVH56zXk3-tRCpxw6OJDwk-4z2sJLAxw~tCWxLhBwjlq4E9AQ__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
 
 **Figure 3.** Potential-dependent structural evolution and deconvolution of interfacial water in 0.1 M NaOH. (a) *In situ* SERS spectral evolution and deconvolution of the O–H stretching envelope into 4HB·H<sub>2</sub>O, 2HB·H<sub>2</sub>O, and Na·H<sub>2</sub>O components. (b) Apparent Stark tuning plots of the corresponding interfacial-water components. (c) Corresponding populations estimated from the fitted Raman area fractions. The numbers denote the apparent Stark tuning rates in cm<sup>–1</sup>/V, and the shaded regions indicate the potential windows used for linear fitting.
 
@@ -81,7 +97,7 @@ The fitted peak positions show distinct potential-dependent tuning regimes for t
 
 As M·H<sub>2</sub>O represents the cation-coordinated water, its apparent tuning behavior and potential-dependent population were compared across the four electrolytes ([Figure 4](https://pubs.acs.org/jacsat/article/148/37/39819/5429482/Decoupling-the-Cation-Induced-Vibrational#fig4)a–b). In the more negative-potential region, the magnitudes of the apparent Stark tuning rates of M·H<sub>2</sub>O follow the order Li<sup>+</sup> &gt; K<sup>+</sup> &gt; Na<sup>+</sup> &gt; Cs<sup>+</sup>, with values of 100, 90, 80, and 58 cm<sup>–1</sup>/V, respectively. This order differs from that of the GDY diacetylenic band ([Figure 2](https://pubs.acs.org/jacsat/article/148/37/39819/5429482/Decoupling-the-Cation-Induced-Vibrational#fig2)e), showing distinct potential-dependent vibrational responses of cation-coordinated water and the GDY framework.
 
-![Figure 4](https://acs.silverchair-cdn.com/acs/content_public/journal/jacsat/148/37/10.1021_jacs.6c10062/1/ja6c10062_0004.png?Expires=1798616319&Signature=ibNg4VX5ArI88KgoBgQqcn59qr2WHZLc2paZtfBnHo7DkBIC8eFZBgL5yWMvgLr1LSqgahB9c6cn0MQMiUaSl5vE4o8wd56jOEhKUqGF-HNK0tgPv~loeCVRN621oMa2wOtM6AjmtAFz7yJEHuHMH3jm7KnDKlnnwJVZvgKuQHAyektRhz5sZUOLoqTX7Y5rHiOvmuPJRHbxZg73vyaYCDuovtRnQH2mzNZZ2wSN7qDJtMLbOeCvigCMA3KBfDNx-exudnDjBlVqFWd3Z-4U8dIMnNhcIR9ZybcNwKARM7FjZWEVEREoTUP9tK6VVsoTwD-Eq8AidmER286ijz~CMA__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
+![Figure 4](https://acs.silverchair-cdn.com/acs/content_public/journal/jacsat/148/37/10.1021_jacs.6c10062/1/m_ja6c10062_0004.png?Expires=1798616319&Signature=P~F343QUOlZw9TC8NiB0Ko1V5OIhuQKiW8kkpEHbs1~5D7KWXJ8mIMQIPwavewwbi0f5YbKEgDH5AacfnAFdBo8JlnRQcqZRVfRUrzKcwNx9julVwFm26dw4WS7OHxtbdVaJo-eQdvvh~kYEN5gd3ElXlSBZRamS66L0XWu7pPXRPLsdCRv08h9kW5uOPgyvXZzxLGqdqdTu7G36zIrYhmj~5Niy3pLZFpqdbNKq9uQHQuVuBBPLD3S4nqSG2qWvZaX2RP8uTcn3-IbJxUUSTQDrpWz0KluJKlCsi0IVn7xgE~DnGemExelCLRyh-8GfxEx-apBHHauqncXpjeSQRw__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
 
 **Figure 4.** Cation-dependent interfacial-water reorganization and cation distributions at the GDY–water interface. (a) Comparative apparent Stark tuning plots and (b) potential-dependent populations of cation-coordinated water (M·H<sub>2</sub>O) across the four electrolytes. Numbers in panel (a) denote the apparent tuning rates in cm<sup>–1</sup>/V for the corresponding linear-fitting regions. (c) Representative AIMD configurations showing cation-dependent distributions within the simulated time window: Li<sup>+</sup> and K<sup>+</sup> access GDY sublayer regions, whereas Na<sup>+</sup> and Cs<sup>+</sup> remain mainly near the outer interface, together with the corresponding interfacial-water structures.
 
@@ -99,7 +115,7 @@ To identify the factors underlying the Li<sup>+</sup>/K<sup>+</sup> and Na<sup>+
 
 [Figure 5](https://pubs.acs.org/jacsat/article/148/37/39819/5429482/Decoupling-the-Cation-Induced-Vibrational#fig5)a compares the bare cation diameters ([47](https://pubs.acs.org/jacsat/article/148/37/39819/5429482/Decoupling-the-Cation-Induced-Vibrational#cit47)) and AIMD-derived hydrated diameters with the ∼2.6 Å effective GDY pore opening. (15, 48) All hydrated cations are larger than the pore opening, with Li<sup>+</sup> showing the largest hydrated diameter because of its persistent second hydration shell ([Figure S37 and Table S4](https://pubs.acs.org/jacsat/article-supplement/5429482/docx/ja6c10062_si_001/)), indicating that pore access requires partial dehydration or hydration-shell reorganization. (49, 50) For K<sup>+</sup>, the small mismatch between its bare diameter (2.76 Å) and the pore opening may be accommodated by local framework relaxation. ([51](https://pubs.acs.org/jacsat/article/148/37/39819/5429482/Decoupling-the-Cation-Induced-Vibrational#cit51)) Thus, neither bare-ion size nor hydration structure alone explains the Li<sup>+</sup>/K<sup>+</sup> and Na<sup>+</sup>/Cs<sup>+</sup> grouping.
 
-![Figure 5](https://acs.silverchair-cdn.com/acs/content_public/journal/jacsat/148/37/10.1021_jacs.6c10062/1/ja6c10062_0005.png?Expires=1798616319&Signature=G0SqSGQq2mtBv20YWuQSrzQSQxJk~7xyLprUI7~78-ChDK-XvYL70MXlfmEaCepCZvmrxUck7L9qMqinIYHa3w07B4nkp0Q09oBVRkOv4VUe5XYKh21XZMX1VKUFqNuwlxUqw6nDRuNPjpWPQFk81MPcSGUevQG08hfj8L6AqsUmqHFFQoq0OyJemtdpJ09o3inUiQ09mNdpeFWlBc6DBjd8EU1CseizwIExD6ZHIdhmX5nfoqHTMVsx0F2YEntuEPL4yis6e1kFElbSF7wWVV8ib-63qarBXu2BBUmMpAGuhiRtlDKEzcpnhusIw6P8JS7KefgsyH-SeJbGyd2NQg__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
+![Figure 5](https://acs.silverchair-cdn.com/acs/content_public/journal/jacsat/148/37/10.1021_jacs.6c10062/1/m_ja6c10062_0005.png?Expires=1798616319&Signature=15sC2khPc8J2Whe7pf9EARLV3IwiHlTGCSIE0yMGqMNCQ95ruFCyMUg3fTkSUuD46YJkYJ27I1fAoU6zVom04VidpmV71jfSFAy9ZVycYn~xzCu4BIsa7KVaYALNj-U8afd9jdP5SOLTSkrJKSbQCFE5BAg5zT~D-BRmF1jyGPylYubmYVSjdoGSm2iAcDABW4ZhbjY1IuvCbrKkP0nDAS0mTEVTANsv-WFknZWBkIBnbZ~yy5zY8Y-4w2Jz27OpL9vFCUg4aduY-YBI4cKILu0Sg25-P8DfLyUjLk1cqea4p5sloHiLPoW4Hg1O5su8zfUVdQIuLlJfrgvzOQEm1A__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
 
 **Figure 5.** Theoretical analysis of the synergistic ion-sieving mechanism and cation-dependent interfacial responses. (a) Schematic comparison of the bare and effective hydrated diameters of Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, and Cs<sup>+</sup> with the effective GDY pore opening. (b) Relative free-energy profiles obtained from restrained AIMD along the cation *Z* coordinate, defined from the innermost GDY layer (*Z* = 0 Å); decreasing *Z* denotes motion toward the GDY sublayer. The free energy at *Z* = 8.5 Å is set to zero. (c) Representative two-dimensional charge-density-difference maps for the Li<sup>+</sup> (left) and Na<sup>+</sup> (right) systems at the outermost GDY plane. (d) Depth-dependent electric-field profiles obtained by Poisson integration of the planar-averaged charge-density differences. (e) Vibrational density of states of the GDY diacetylenic carbon atoms in the four cation systems.
 
@@ -127,112 +143,116 @@ The Supporting Information is available free of charge at [https://pubs.acs.org/
 
 This work was supported by the Fundamental and Interdisciplinary Disciplines Breakthrough Plan of the Ministry of Education of China (JYB2025XDXM201), the National Natural Science Foundation of China (22322206, 22472141, 22504118, 22525042, and T2293692), the National Key Research and Development Program of China (2025YFA1511000), the Industry-University-Research Joint Innovation Project of Fujian Province, China (2025H6023), the State Key Laboratory of Fine Chemicals, Dalian University of Technology (KF 2401), the Fundamental Research Funds for the Central Universities (20720250143 and 20720240054), the Liaoning Binhai Laboratory (Grant No. 2024-05), and the Fujian Provincial Natural Science Foundation (2025J08010).
 
+## Supporting Information
+
+[sifile1](https://pubs.acs.org/jacsat/article-supplement/5429482/docx/ja6c10062_si_001/)- docx file
+
 ## References (54 total, showing 54)
 
-1. Fang, Y.; Liu, Y.; Qi, L.; Xue, Y.; Li, Y. 2D graphdiyne: an emerging carbon material. Chem. Soc. Rev. 2022, 51, 2681–2709, https://doi.org/10.1039/D1CS00592H.
+1. Fang, Y.; Liu, Y.; Qi, L.; Xue, Y.; Li, Y. 2D graphdiyne: an emerging carbon material. Chem. Soc. Rev. 2022, 51, 2681–2709, [https://doi.org/10.1039/D1CS00592H](https://doi.org/10.1039/D1CS00592H).
 
-2. Salanne, M.; Rotenberg, B.; Naoi, K.; Kaneko, K.; Taberna, P. L.; Grey, C. P.; Dunn, B.; Simon, P. Efficient storage mechanisms for building better supercapacitors. Nat. Energy 2016, 1, 16070 https://doi.org/10.1038/nenergy.2016.70.
+2. Salanne, M.; Rotenberg, B.; Naoi, K.; Kaneko, K.; Taberna, P. L.; Grey, C. P.; Dunn, B.; Simon, P. Efficient storage mechanisms for building better supercapacitors. Nat. Energy 2016, 1, 16070 [https://doi.org/10.1038/nenergy.2016.70](https://doi.org/10.1038/nenergy.2016.70).
 
-3. Bunch, J. S.; Verbridge, S. S.; Alden, J. S.; van der Zande, A. M.; Parpia, J. M.; Craighead, H. G.; McEuen, P. L. Impermeable Atomic Membranes from Graphene Sheets. Nano Lett. 2008, 8, 2458–2462, https://doi.org/10.1021/nl801457b.
+3. Bunch, J. S.; Verbridge, S. S.; Alden, J. S.; van der Zande, A. M.; Parpia, J. M.; Craighead, H. G.; McEuen, P. L. Impermeable Atomic Membranes from Graphene Sheets. Nano Lett. 2008, 8, 2458–2462, [https://doi.org/10.1021/nl801457b](https://doi.org/10.1021/nl801457b).
 
-4. Shi, G.; Lu, T.; Zhang, L. Understanding the interfacial water structure in electrocatalysis. Natl. Sci. Rev. 2024, 11, nwae241 https://doi.org/10.1093/nsr/nwae241.
+4. Shi, G.; Lu, T.; Zhang, L. Understanding the interfacial water structure in electrocatalysis. Natl. Sci. Rev. 2024, 11, nwae241 [https://doi.org/10.1093/nsr/nwae241](https://doi.org/10.1093/nsr/nwae241).
 
-5. Elliott, J. D.; Papaderakis, A. A.; Dryfe, R. A. W.; Carbone, P. The Electrochemical Double Layer at the Graphene/Aqueous Electrolyte Interface: What We Can Learn from Simulations, Experiments, and Theory. J. Mater. Chem. C 2022, 10, 15201–15227, https://doi.org/10.1039/D2TC01631A.
+5. Elliott, J. D.; Papaderakis, A. A.; Dryfe, R. A. W.; Carbone, P. The Electrochemical Double Layer at the Graphene/Aqueous Electrolyte Interface: What We Can Learn from Simulations, Experiments, and Theory. J. Mater. Chem. C 2022, 10, 15201–15227, [https://doi.org/10.1039/D2TC01631A](https://doi.org/10.1039/D2TC01631A).
 
-6. Chen, X.; Jiang, X.; Yang, N. Graphdiyne Electrochemistry: Progress and Perspectives. Small 2022, 18, 2201135 https://doi.org/10.1002/smll.202201135.
+6. Chen, X.; Jiang, X.; Yang, N. Graphdiyne Electrochemistry: Progress and Perspectives. Small 2022, 18, 2201135 [https://doi.org/10.1002/smll.202201135](https://doi.org/10.1002/smll.202201135).
 
-7. Fu, X.; Huang, C.; Wang, Y.; Gao, J.; Wu, R.; Zhang, Z.; Yang, J.; Chang, Q.; Li, Y. Graphdiyne: The Emerging Energy Conversion Material. Adv. Funct. Mater. 2025, 35, 2424691 https://doi.org/10.1002/adfm.202424691.
+7. Fu, X.; Huang, C.; Wang, Y.; Gao, J.; Wu, R.; Zhang, Z.; Yang, J.; Chang, Q.; Li, Y. Graphdiyne: The Emerging Energy Conversion Material. Adv. Funct. Mater. 2025, 35, 2424691 [https://doi.org/10.1002/adfm.202424691](https://doi.org/10.1002/adfm.202424691).
 
-8. An, J.; Zhang, H.; Qi, L.; Li, G.; Li, Y. Self-Expanding Ion-Transport Channels on Anodes for Fast-Charging Lithium-Ion Batteries. Angew. Chem., Int. Ed. 2022, 61, e202113313 https://doi.org/10.1002/anie.202113313.
+8. An, J.; Zhang, H.; Qi, L.; Li, G.; Li, Y. Self-Expanding Ion-Transport Channels on Anodes for Fast-Charging Lithium-Ion Batteries. Angew. Chem., Int. Ed. 2022, 61, e202113313 [https://doi.org/10.1002/anie.202113313](https://doi.org/10.1002/anie.202113313).
 
-9. Li, J.; Yi, Y.; Zuo, X.; Hu, B.; Xiao, Z.; Lian, R.; Kong, Y.; Tong, L.; Shao, R.; Sun, J.; Zhang, J. Graphdiyne/Graphene/Graphdiyne Sandwiched Carbonaceous Anode for Potassium-Ion Batteries. ACS Nano 2022, 16, 3163–3172, https://doi.org/10.1021/acsnano.1c10857.
+9. Li, J.; Yi, Y.; Zuo, X.; Hu, B.; Xiao, Z.; Lian, R.; Kong, Y.; Tong, L.; Shao, R.; Sun, J.; Zhang, J. Graphdiyne/Graphene/Graphdiyne Sandwiched Carbonaceous Anode for Potassium-Ion Batteries. ACS Nano 2022, 16, 3163–3172, [https://doi.org/10.1021/acsnano.1c10857](https://doi.org/10.1021/acsnano.1c10857).
 
-10. Li, J.; Zhou, K.; Liu, Q.; Tian, B.; Liu, X.; Cao, L.; Cao, H.; Li, G.; Zhang, X.; Han, Y.; Lai, Z. Synthesis of two-dimensional ordered graphdiyne membranes for highly efficient and selective water transport. Nat. Water 2025, 3, 307–318, https://doi.org/10.1038/s44221-025-00397-9.
+10. Li, J.; Zhou, K.; Liu, Q.; Tian, B.; Liu, X.; Cao, L.; Cao, H.; Li, G.; Zhang, X.; Han, Y.; Lai, Z. Synthesis of two-dimensional ordered graphdiyne membranes for highly efficient and selective water transport. Nat. Water 2025, 3, 307–318, [https://doi.org/10.1038/s44221-025-00397-9](https://doi.org/10.1038/s44221-025-00397-9).
 
-11. Xu, P.; Wang, R.; Zhang, H.; Carnevale, V.; Borguet, E.; Suntivich, J. Cation Modifies Interfacial Water Structures on Platinum during Alkaline Hydrogen Electrocatalysis. J. Am. Chem. Soc. 2024, 146, 2426–2434, https://doi.org/10.1021/jacs.3c09128.
+11. Xu, P.; Wang, R.; Zhang, H.; Carnevale, V.; Borguet, E.; Suntivich, J. Cation Modifies Interfacial Water Structures on Platinum during Alkaline Hydrogen Electrocatalysis. J. Am. Chem. Soc. 2024, 146, 2426–2434, [https://doi.org/10.1021/jacs.3c09128](https://doi.org/10.1021/jacs.3c09128).
 
-12. Tian, Y.; Huang, B.; Song, Y.; Zhang, Y.; Guan, D.; Hong, J.; Cao, D.; Wang, E.; Xu, L.; Shao-Horn, Y.; Jiang, Y. Effect of Ion-Specific Water Structures at Metal Surfaces on Hydrogen Production. Nat. Commun. 2024, 15, 7834 https://doi.org/10.1038/s41467-024-52131-w.
+12. Tian, Y.; Huang, B.; Song, Y.; Zhang, Y.; Guan, D.; Hong, J.; Cao, D.; Wang, E.; Xu, L.; Shao-Horn, Y.; Jiang, Y. Effect of Ion-Specific Water Structures at Metal Surfaces on Hydrogen Production. Nat. Commun. 2024, 15, 7834 [https://doi.org/10.1038/s41467-024-52131-w](https://doi.org/10.1038/s41467-024-52131-w).
 
-13. Li, C.-Y.; Le, J.-B.; Wang, Y.-H.; Chen, S.; Yang, Z.-L.; Li, J.-F.; Cheng, J.; Tian, Z.-Q. In Situ Probing Electrified Interfacial Water Structures at Atomically Flat Surfaces. Nat. Mater. 2019, 18, 697–701, https://doi.org/10.1038/s41563-019-0356-x.
+13. Li, C.-Y.; Le, J.-B.; Wang, Y.-H.; Chen, S.; Yang, Z.-L.; Li, J.-F.; Cheng, J.; Tian, Z.-Q. In Situ Probing Electrified Interfacial Water Structures at Atomically Flat Surfaces. Nat. Mater. 2019, 18, 697–701, [https://doi.org/10.1038/s41563-019-0356-x](https://doi.org/10.1038/s41563-019-0356-x).
 
-14. Wang, Y. H.; Zheng, S.; Yang, W. M.; Zhou, R. Y.; He, Q. F.; Radjenovic, P.; Dong, J. C.; Li, S.; Zheng, J.; Yang, Z. L.; Attard, G.; Pan, F.; Tian, Z. Q.; Li, J. F. In situ Raman spectroscopy reveals the structure and dissociation of interfacial water. Nature 2021, 600, 81–85, https://doi.org/10.1038/s41586-021-04068-z.
+14. Wang, Y. H.; Zheng, S.; Yang, W. M.; Zhou, R. Y.; He, Q. F.; Radjenovic, P.; Dong, J. C.; Li, S.; Zheng, J.; Yang, Z. L.; Attard, G.; Pan, F.; Tian, Z. Q.; Li, J. F. In situ Raman spectroscopy reveals the structure and dissociation of interfacial water. Nature 2021, 600, 81–85, [https://doi.org/10.1038/s41586-021-04068-z](https://doi.org/10.1038/s41586-021-04068-z).
 
-15. Li, G.; Li, Y.; Liu, H.; Guo, Y.; Li, Y.; Zhu, D. Architecture of graphdiyne nanoscale films. Chem. Commun. 2010, 46, 3256–3258, https://doi.org/10.1039/b922733d.
+15. Li, G.; Li, Y.; Liu, H.; Guo, Y.; Li, Y.; Zhu, D. Architecture of graphdiyne nanoscale films. Chem. Commun. 2010, 46, 3256–3258, [https://doi.org/10.1039/b922733d](https://doi.org/10.1039/b922733d).
 
-16. Matsuoka, R.; Sakamoto, R.; Hoshiko, K.; Sasaki, S.; Masunaga, H.; Nagashio, K.; Nishihara, H. Crystalline Graphdiyne Nanosheets Produced at a Gas/Liquid or Liquid/Liquid Interface. J. Am. Chem. Soc. 2017, 139, 3145–3152, https://doi.org/10.1021/jacs.6b12776.
+16. Matsuoka, R.; Sakamoto, R.; Hoshiko, K.; Sasaki, S.; Masunaga, H.; Nagashio, K.; Nishihara, H. Crystalline Graphdiyne Nanosheets Produced at a Gas/Liquid or Liquid/Liquid Interface. J. Am. Chem. Soc. 2017, 139, 3145–3152, [https://doi.org/10.1021/jacs.6b12776](https://doi.org/10.1021/jacs.6b12776).
 
-17. Bao, H.; Wang, L.; Li, C.; Luo, J. Structural Characterization and Identification of Graphdiyne and Graphdiyne-Based Materials. ACS Appl. Mater. Interfaces 2019, 11, 2717–2729, https://doi.org/10.1021/acsami.8b05051.
+17. Bao, H.; Wang, L.; Li, C.; Luo, J. Structural Characterization and Identification of Graphdiyne and Graphdiyne-Based Materials. ACS Appl. Mater. Interfaces 2019, 11, 2717–2729, [https://doi.org/10.1021/acsami.8b05051](https://doi.org/10.1021/acsami.8b05051).
 
-18. Wang, Y.-H.; Jin, X.; Xue, M.; Cao, M.-F.; Xu, F.; Lin, G.-X.; Le, J.-B.; Yang, W.-M.; Yang, Z.-L.; Cao, Y.; Zhou, Y.; Cai, W.; Zhang, Z.; Cheng, J.; Guo, W.; Li, J.-F. Characterizing surface-confined interfacial water at graphene surface by in situ Raman spectroscopy. Joule 2023, 7, 1652–1662, https://doi.org/10.1016/j.joule.2023.06.008.
+18. Wang, Y.-H.; Jin, X.; Xue, M.; Cao, M.-F.; Xu, F.; Lin, G.-X.; Le, J.-B.; Yang, W.-M.; Yang, Z.-L.; Cao, Y.; Zhou, Y.; Cai, W.; Zhang, Z.; Cheng, J.; Guo, W.; Li, J.-F. Characterizing surface-confined interfacial water at graphene surface by in situ Raman spectroscopy. Joule 2023, 7, 1652–1662, [https://doi.org/10.1016/j.joule.2023.06.008](https://doi.org/10.1016/j.joule.2023.06.008).
 
-19. Lin, X.-M.; Sun, Y.-L.; Chen, Y.-X.; Li, S.-X.; Li, J.-F. Insights into Electrocatalysis through In Situ Electrochemical Surface-Enhanced Raman Spectroscopy. eScience 2025, 5, 100352 https://doi.org/10.1016/j.esci.2024.100352.
+19. Lin, X.-M.; Sun, Y.-L.; Chen, Y.-X.; Li, S.-X.; Li, J.-F. Insights into Electrocatalysis through In Situ Electrochemical Surface-Enhanced Raman Spectroscopy. eScience 2025, 5, 100352 [https://doi.org/10.1016/j.esci.2024.100352](https://doi.org/10.1016/j.esci.2024.100352).
 
 20. Yang, Z.-L.; Zhu, Y.-Z.; Zhang, Y.-J.; Li, J.-F. Applications of Surface-Enhanced Raman Spectroscopy in Mechanistic Studies of Fuel Cells and Lithium Batteries. Chin. J. Light Scatt. 2023, 35, 97–107.
 
-21. Yin, X.-T.; You, E.-M.; Zhou, R.-Y.; Zhu, L.-H.; Wang, W.-W.; Li, K.-X.; Wu, D.-Y.; Gu, Y.; Li, J.-F.; Mao, B.-W.; Yan, J.-W. Unraveling the Energy Storage Mechanism in Graphene-Based Nonaqueous Electrochemical Capacitors by Gap-Enhanced Raman Spectroscopy. Nat. Commun. 2024, 15, 5624 https://doi.org/10.1038/s41467-024-49973-9.
+21. Yin, X.-T.; You, E.-M.; Zhou, R.-Y.; Zhu, L.-H.; Wang, W.-W.; Li, K.-X.; Wu, D.-Y.; Gu, Y.; Li, J.-F.; Mao, B.-W.; Yan, J.-W. Unraveling the Energy Storage Mechanism in Graphene-Based Nonaqueous Electrochemical Capacitors by Gap-Enhanced Raman Spectroscopy. Nat. Commun. 2024, 15, 5624 [https://doi.org/10.1038/s41467-024-49973-9](https://doi.org/10.1038/s41467-024-49973-9).
 
-22. Li, J.-F.; Huang, Y.-F.; Ding, Y.; Yang, Z. L.; Li, S. B.; Zhou, X. S.; Fan, F. R.; Zhang, W.; Zhou, Z. Y.; Wu, D. Y.; Ren, B.; Wang, Z. L.; Tian, Z.-Q. Shell-isolated nanoparticle-enhanced Raman spectroscopy. Nature 2010, 464, 392–395, https://doi.org/10.1038/nature08907.
+22. Li, J.-F.; Huang, Y.-F.; Ding, Y.; Yang, Z. L.; Li, S. B.; Zhou, X. S.; Fan, F. R.; Zhang, W.; Zhou, Z. Y.; Wu, D. Y.; Ren, B.; Wang, Z. L.; Tian, Z.-Q. Shell-isolated nanoparticle-enhanced Raman spectroscopy. Nature 2010, 464, 392–395, [https://doi.org/10.1038/nature08907](https://doi.org/10.1038/nature08907).
 
-23. Ding, S. Y.; Yi, J.; Li, J.-F.; Ren, B.; Wu, D.-Y.; Panneerselvam, R.; Tian, Z.-Q. Nanostructure-based plasmon-enhanced Raman spectroscopy for surface analysis of materials. Nat. Rev. Mater. 2016, 1, 16021 https://doi.org/10.1038/natrevmats.2016.21.
+23. Ding, S. Y.; Yi, J.; Li, J.-F.; Ren, B.; Wu, D.-Y.; Panneerselvam, R.; Tian, Z.-Q. Nanostructure-based plasmon-enhanced Raman spectroscopy for surface analysis of materials. Nat. Rev. Mater. 2016, 1, 16021 [https://doi.org/10.1038/natrevmats.2016.21](https://doi.org/10.1038/natrevmats.2016.21).
 
-24. Li, J.; Zhang, Z.; Kong, Y.; Yao, B.; Yin, C.; Tong, L.; Chen, X.; Lu, T.; Zhang, J. Synthesis of wafer-scale ultrathin graphdiyne for flexible optoelectronic memory with over 256 storage levels. Chem 2021, 7, 1284–1296, https://doi.org/10.1016/j.chempr.2021.01.021.
+24. Li, J.; Zhang, Z.; Kong, Y.; Yao, B.; Yin, C.; Tong, L.; Chen, X.; Lu, T.; Zhang, J. Synthesis of wafer-scale ultrathin graphdiyne for flexible optoelectronic memory with over 256 storage levels. Chem 2021, 7, 1284–1296, [https://doi.org/10.1016/j.chempr.2021.01.021](https://doi.org/10.1016/j.chempr.2021.01.021).
 
-25. Tang, S.; Liu, Y.; Lei, A. Electrochemical Oxidative Cross-coupling with Hydrogen Evolution: A Green and Sustainable Way for Bond Formation. Chem 2018, 4, 27–45, https://doi.org/10.1016/j.chempr.2017.10.001.
+25. Tang, S.; Liu, Y.; Lei, A. Electrochemical Oxidative Cross-coupling with Hydrogen Evolution: A Green and Sustainable Way for Bond Formation. Chem 2018, 4, 27–45, [https://doi.org/10.1016/j.chempr.2017.10.001](https://doi.org/10.1016/j.chempr.2017.10.001).
 
-26. Hu, G.; He, J.; Li, Y. Controllable Synthesis of Two-Dimensional Graphdiyne Films Catalyzed by a Copper (II) Trichloro Complex. ACS Catal. 2022, 12, 6712–6721, https://doi.org/10.1021/acscatal.1c05967.
+26. Hu, G.; He, J.; Li, Y. Controllable Synthesis of Two-Dimensional Graphdiyne Films Catalyzed by a Copper (II) Trichloro Complex. ACS Catal. 2022, 12, 6712–6721, [https://doi.org/10.1021/acscatal.1c05967](https://doi.org/10.1021/acscatal.1c05967).
 
-27. Wang, W.; Huang, Y.-F.; Liu, D.-Y.; Wang, F.-F.; Tian, Z.-Q.; Zhan, D. Electrochemically roughened gold microelectrode for surface-enhanced Raman spectroscopy. J. Electroanal. Chem. 2016, 779, 126–130, https://doi.org/10.1016/j.jelechem.2016.04.008.
+27. Wang, W.; Huang, Y.-F.; Liu, D.-Y.; Wang, F.-F.; Tian, Z.-Q.; Zhan, D. Electrochemically roughened gold microelectrode for surface-enhanced Raman spectroscopy. J. Electroanal. Chem. 2016, 779, 126–130, [https://doi.org/10.1016/j.jelechem.2016.04.008](https://doi.org/10.1016/j.jelechem.2016.04.008).
 
-28. Huang, C.; Li, Y.; Wang, N.; Xue, Y.; Zuo, Z.; Liu, H.; Li, Y. Progress in Research into 2D Graphdiyne-Based Materials. Chem. Rev. 2018, 118, 7744–7803, https://doi.org/10.1021/acs.chemrev.8b00288.
+28. Huang, C.; Li, Y.; Wang, N.; Xue, Y.; Zuo, Z.; Liu, H.; Li, Y. Progress in Research into 2D Graphdiyne-Based Materials. Chem. Rev. 2018, 118, 7744–7803, [https://doi.org/10.1021/acs.chemrev.8b00288](https://doi.org/10.1021/acs.chemrev.8b00288).
 
-29. Zhang, S.; Wang, J.; Li, Z.; Zhao, R.; Tong, L.; Liu, Z.; Zhang, J.; Liu, Z. Raman Spectra and Corresponding Strain Effects in Graphyne and Graphdiyne. J. Phys. Chem. C 2016, 120, 10605–10613, https://doi.org/10.1021/acs.jpcc.5b12388.
+29. Zhang, S.; Wang, J.; Li, Z.; Zhao, R.; Tong, L.; Liu, Z.; Zhang, J.; Liu, Z. Raman Spectra and Corresponding Strain Effects in Graphyne and Graphdiyne. J. Phys. Chem. C 2016, 120, 10605–10613, [https://doi.org/10.1021/acs.jpcc.5b12388](https://doi.org/10.1021/acs.jpcc.5b12388).
 
-30. Pisana, S.; Lazzeri, M.; Casiraghi, C.; Novoselov, K. S.; Geim, A. K.; Ferrari, A. C.; Mauri, F. Breakdown of the Adiabatic Born–Oppenheimer Approximation in Graphene. Nat. Mater. 2007, 6, 198–201, https://doi.org/10.1038/nmat1846.
+30. Pisana, S.; Lazzeri, M.; Casiraghi, C.; Novoselov, K. S.; Geim, A. K.; Ferrari, A. C.; Mauri, F. Breakdown of the Adiabatic Born–Oppenheimer Approximation in Graphene. Nat. Mater. 2007, 6, 198–201, [https://doi.org/10.1038/nmat1846](https://doi.org/10.1038/nmat1846).
 
-31. Das, A.; Pisana, S.; Chakraborty, B.; Piscanec, S.; Saha, S. K.; Waghmare, U. V.; Novoselov, K. S.; Krishnamurthy, H. R.; Geim, A. K.; Ferrari, A. C.; Sood, A. K. Monitoring Dopants by Raman Scattering in an Electrochemically Top-Gated Graphene Transistor. Nat. Nanotechnol. 2008, 3, 210–215, https://doi.org/10.1038/nnano.2008.67.
+31. Das, A.; Pisana, S.; Chakraborty, B.; Piscanec, S.; Saha, S. K.; Waghmare, U. V.; Novoselov, K. S.; Krishnamurthy, H. R.; Geim, A. K.; Ferrari, A. C.; Sood, A. K. Monitoring Dopants by Raman Scattering in an Electrochemically Top-Gated Graphene Transistor. Nat. Nanotechnol. 2008, 3, 210–215, [https://doi.org/10.1038/nnano.2008.67](https://doi.org/10.1038/nnano.2008.67).
 
-32. Goldsmith, Z. K.; Secor, M.; Hammes-Schiffer, S. Inhomogeneity of Interfacial Electric Fields at Vibrational Probes on Electrode Surfaces. ACS Cent. Sci. 2020, 6, 304–311, https://doi.org/10.1021/acscentsci.9b01297.
+32. Goldsmith, Z. K.; Secor, M.; Hammes-Schiffer, S. Inhomogeneity of Interfacial Electric Fields at Vibrational Probes on Electrode Surfaces. ACS Cent. Sci. 2020, 6, 304–311, [https://doi.org/10.1021/acscentsci.9b01297](https://doi.org/10.1021/acscentsci.9b01297).
 
-33. Zhu, Q.; Wallentine, S. K.; Deng, G.-H.; Rebstock, J. A.; Baker, L. R. The Solvation-Induced Onsager Reaction Field Rather than the Double-Layer Field Controls CO<sub>2</sub> Reduction on Gold. JACS Au 2022, 2, 472–482, https://doi.org/10.1021/jacsau.1c00512.
+33. Zhu, Q.; Wallentine, S. K.; Deng, G.-H.; Rebstock, J. A.; Baker, L. R. The Solvation-Induced Onsager Reaction Field Rather than the Double-Layer Field Controls CO<sub>2</sub> Reduction on Gold. JACS Au 2022, 2, 472–482, [https://doi.org/10.1021/jacsau.1c00512](https://doi.org/10.1021/jacsau.1c00512).
 
-34. Rebstock, J. A.; Zhu, Q.; Baker, L. R. Comparing Interfacial Cation Hydration at Catalytic Active Sites and Spectator Sites on Gold Electrodes: Understanding Structure-Sensitive CO<sub>2</sub> Reduction Kinetics. Chem. Sci. 2022, 13, 7634–7643, https://doi.org/10.1039/D2SC01878K.
+34. Rebstock, J. A.; Zhu, Q.; Baker, L. R. Comparing Interfacial Cation Hydration at Catalytic Active Sites and Spectator Sites on Gold Electrodes: Understanding Structure-Sensitive CO<sub>2</sub> Reduction Kinetics. Chem. Sci. 2022, 13, 7634–7643, [https://doi.org/10.1039/D2SC01878K](https://doi.org/10.1039/D2SC01878K).
 
-35. Yasuda, S.; Tamura, K.; Kato, M.; Asaoka, H.; Yagi, I. Electrochemically Driven Specific Alkaline Metal Cation Adsorption on a Graphene Interface. J. Phys. Chem. C 2021, 125, 22154–22162, https://doi.org/10.1021/acs.jpcc.1c03322.
+35. Yasuda, S.; Tamura, K.; Kato, M.; Asaoka, H.; Yagi, I. Electrochemically Driven Specific Alkaline Metal Cation Adsorption on a Graphene Interface. J. Phys. Chem. C 2021, 125, 22154–22162, [https://doi.org/10.1021/acs.jpcc.1c03322](https://doi.org/10.1021/acs.jpcc.1c03322).
 
-36. Zhan, C.; Cerón, M. R.; Campbell, P. G.; Pham, T. A.; Otani, M.; Wood, B. C.; Biener, J.; Kucheyev, S. O.; Wang, Y. M. Specific Ion Effects at Graphitic Interfaces. Nat. Commun. 2019, 10, 4858 https://doi.org/10.1038/s41467-019-12854-7.
+36. Zhan, C.; Cerón, M. R.; Campbell, P. G.; Pham, T. A.; Otani, M.; Wood, B. C.; Biener, J.; Kucheyev, S. O.; Wang, Y. M. Specific Ion Effects at Graphitic Interfaces. Nat. Commun. 2019, 10, 4858 [https://doi.org/10.1038/s41467-019-12854-7](https://doi.org/10.1038/s41467-019-12854-7).
 
-37. Andrews, S. S.; Boxer, S. G. Vibrational Stark Effects of Nitriles I. Methods and Experimental Results. J. Phys. Chem. A 2000, 104, 11853–11863, https://doi.org/10.1021/jp002242r.
+37. Andrews, S. S.; Boxer, S. G. Vibrational Stark Effects of Nitriles I. Methods and Experimental Results. J. Phys. Chem. A 2000, 104, 11853–11863, [https://doi.org/10.1021/jp002242r](https://doi.org/10.1021/jp002242r).
 
-38. Fried, S. D.; Boxer, S. G. Measuring electric fields and noncovalent interactions using the vibrational stark effect. Acc. Chem. Res. 2015, 48, 998–1006, https://doi.org/10.1021/ar500464j.
+38. Fried, S. D.; Boxer, S. G. Measuring electric fields and noncovalent interactions using the vibrational stark effect. Acc. Chem. Res. 2015, 48, 998–1006, [https://doi.org/10.1021/ar500464j](https://doi.org/10.1021/ar500464j).
 
-39. Malkani, A. S.; Li, J.; Oliveira, N. J.; He, M.; Chang, X.; Xu, B.; Lu, Q. Understanding the Electric and Nonelectric Field Components of the Cation Effect on the Electrochemical CO Reduction Reaction. Sci. Adv. 2020, 6, eabd2569 https://doi.org/10.1126/sciadv.abd2569.
+39. Malkani, A. S.; Li, J.; Oliveira, N. J.; He, M.; Chang, X.; Xu, B.; Lu, Q. Understanding the Electric and Nonelectric Field Components of the Cation Effect on the Electrochemical CO Reduction Reaction. Sci. Adv. 2020, 6, eabd2569 [https://doi.org/10.1126/sciadv.abd2569](https://doi.org/10.1126/sciadv.abd2569).
 
-40. Lee, S. Y.; Kim, J.; Bak, G.; Lee, E.; Kim, D.; Yoo, S.; Kim, J.; Yun, H.; Hwang, Y. J. Probing Cation Effects on \*CO Intermediates from Electroreduction of CO<sub>2</sub> through Operando Raman Spectroscopy. J. Am. Chem. Soc. 2023, 145, 23068–23075, https://doi.org/10.1021/jacs.3c05799.
+40. Lee, S. Y.; Kim, J.; Bak, G.; Lee, E.; Kim, D.; Yoo, S.; Kim, J.; Yun, H.; Hwang, Y. J. Probing Cation Effects on \*CO Intermediates from Electroreduction of CO<sub>2</sub> through Operando Raman Spectroscopy. J. Am. Chem. Soc. 2023, 145, 23068–23075, [https://doi.org/10.1021/jacs.3c05799](https://doi.org/10.1021/jacs.3c05799).
 
-41. Chen, X.; Wang, X.-T.; Le, J.-B.; Li, S.-M.; Wang, X.; Zhang, Y.-J.; Radjenovic, P.; Zhao, Y.; Wang, Y.-H.; Lin, X.-M.; Dong, J.-C.; Li, J.-F. Revealing the role of interfacial water and key intermediates at ruthenium surfaces in the alkaline hydrogen evolution reaction. Nat. Commun. 2023, 14, 5289 https://doi.org/10.1038/s41467-023-41030-1.
+41. Chen, X.; Wang, X.-T.; Le, J.-B.; Li, S.-M.; Wang, X.; Zhang, Y.-J.; Radjenovic, P.; Zhao, Y.; Wang, Y.-H.; Lin, X.-M.; Dong, J.-C.; Li, J.-F. Revealing the role of interfacial water and key intermediates at ruthenium surfaces in the alkaline hydrogen evolution reaction. Nat. Commun. 2023, 14, 5289 [https://doi.org/10.1038/s41467-023-41030-1](https://doi.org/10.1038/s41467-023-41030-1).
 
-42. Zhao, Y.; Li, Q.-Q.; He, Q.-F.; Ren, P.-W.; Zhang, D.-A.; Wang, Y.-H.; Dong, J.-C.; Zheng, S.; Zhang, Y.-J.; Yang, Z.-L.; Li, J.-F. In Situ Raman Spectroscopy Reveals the Multifunctional Role of Interfacial Water in CO<sub>2</sub>-to-C<sub>2</sub> Electroreduction on Cu(hkl) Surfaces. J. Am. Chem. Soc. 2025, 147, 30230–30238, https://doi.org/10.1021/jacs.5c08922.
+42. Zhao, Y.; Li, Q.-Q.; He, Q.-F.; Ren, P.-W.; Zhang, D.-A.; Wang, Y.-H.; Dong, J.-C.; Zheng, S.; Zhang, Y.-J.; Yang, Z.-L.; Li, J.-F. In Situ Raman Spectroscopy Reveals the Multifunctional Role of Interfacial Water in CO<sub>2</sub>-to-C<sub>2</sub> Electroreduction on Cu(hkl) Surfaces. J. Am. Chem. Soc. 2025, 147, 30230–30238, [https://doi.org/10.1021/jacs.5c08922](https://doi.org/10.1021/jacs.5c08922).
 
-43. Gomes, R. J.; Kumar, R.; Fejzić, H.; Sarkar, B.; Roy, I.; Amanchukwu, C. V. Modulating Water Hydrogen Bonding within a Non-Aqueous Environment Controls Its Reactivity in Electrochemical Transformations. Nat. Catal. 2024, 7, 689–701, https://doi.org/10.1038/s41929-024-01162-z.
+43. Gomes, R. J.; Kumar, R.; Fejzić, H.; Sarkar, B.; Roy, I.; Amanchukwu, C. V. Modulating Water Hydrogen Bonding within a Non-Aqueous Environment Controls Its Reactivity in Electrochemical Transformations. Nat. Catal. 2024, 7, 689–701, [https://doi.org/10.1038/s41929-024-01162-z](https://doi.org/10.1038/s41929-024-01162-z).
 
-44. Marcus, Y. Effect of Ions on the Structure of Water: Structure Making and Breaking. Chem. Rev. 2009, 109, 1346–1370, https://doi.org/10.1021/cr8003828.
+44. Marcus, Y. Effect of Ions on the Structure of Water: Structure Making and Breaking. Chem. Rev. 2009, 109, 1346–1370, [https://doi.org/10.1021/cr8003828](https://doi.org/10.1021/cr8003828).
 
-45. Tang, B.; Fang, Y.; Zhu, S.; Bai, Q.; Li, X.; Wei, L.; Li, Z.; Zhu, C. Tuning hydrogen bond network connectivity in the electric double layer with cations. Chem. Sci. 2024, 15, 7111–7120, https://doi.org/10.1039/D3SC06904D.
+45. Tang, B.; Fang, Y.; Zhu, S.; Bai, Q.; Li, X.; Wei, L.; Li, Z.; Zhu, C. Tuning hydrogen bond network connectivity in the electric double layer with cations. Chem. Sci. 2024, 15, 7111–7120, [https://doi.org/10.1039/D3SC06904D](https://doi.org/10.1039/D3SC06904D).
 
-46. Men, Y.; Men, X.; Li, P.; Li, L.; Wang, X.; Su, X.; Zhang, L.; Chen, S.; Luo, W. Cation-Driven Modulation of Interfacial Solvation Structures for Enhanced Alkaline Hydrogen Oxidation Kinetics. J. Am. Chem. Soc. 2025, 147, 21672–21685, https://doi.org/10.1021/jacs.5c03433.
+46. Men, Y.; Men, X.; Li, P.; Li, L.; Wang, X.; Su, X.; Zhang, L.; Chen, S.; Luo, W. Cation-Driven Modulation of Interfacial Solvation Structures for Enhanced Alkaline Hydrogen Oxidation Kinetics. J. Am. Chem. Soc. 2025, 147, 21672–21685, [https://doi.org/10.1021/jacs.5c03433](https://doi.org/10.1021/jacs.5c03433).
 
-47. Shannon, R. D. Revised Effective Ionic Radii and Systematic Studies of Interatomic Distances in Halides and Chalcogenides. Acta Crystallogr., Sect. A 1976, 32, 751–767, https://doi.org/10.1107/S0567739476001551.
+47. Shannon, R. D. Revised Effective Ionic Radii and Systematic Studies of Interatomic Distances in Halides and Chalcogenides. Acta Crystallogr., Sect. A 1976, 32, 751–767, [https://doi.org/10.1107/S0567739476001551](https://doi.org/10.1107/S0567739476001551).
 
-48. Pakdel, S.; Erfan-Niya, H.; Azamat, J.; Hasanzadeh, A. Highly Efficient Helium Purification through a Dual-Membrane System: Insights from Molecular Dynamics Simulations. Phys. Chem. Chem. Phys. 2023, 25, 30572–30582, https://doi.org/10.1039/D3CP04797K.
+48. Pakdel, S.; Erfan-Niya, H.; Azamat, J.; Hasanzadeh, A. Highly Efficient Helium Purification through a Dual-Membrane System: Insights from Molecular Dynamics Simulations. Phys. Chem. Chem. Phys. 2023, 25, 30572–30582, [https://doi.org/10.1039/D3CP04797K](https://doi.org/10.1039/D3CP04797K).
 
-49. Abraham, J.; Vasu, K. S.; Williams, C. D.; Gopinadhan, K.; Su, Y.; Cherian, C. T.; Dix, J.; Prestat, E.; Haigh, S. J.; Grigorieva, I. V.; Carbone, P.; Geim, A. K.; Nair, R. R. Tunable sieving of ions using graphene oxide membranes. Nat. Nanotechnol. 2017, 12, 546–550, https://doi.org/10.1038/nnano.2017.21.
+49. Abraham, J.; Vasu, K. S.; Williams, C. D.; Gopinadhan, K.; Su, Y.; Cherian, C. T.; Dix, J.; Prestat, E.; Haigh, S. J.; Grigorieva, I. V.; Carbone, P.; Geim, A. K.; Nair, R. R. Tunable sieving of ions using graphene oxide membranes. Nat. Nanotechnol. 2017, 12, 546–550, [https://doi.org/10.1038/nnano.2017.21](https://doi.org/10.1038/nnano.2017.21).
 
-50. Rigo, E.; Dong, Z.; Park, J. H.; et al. Measurements of the Size and Correlations between Ions Using an Electrolytic Point Contact. Nat. Commun. 2019, 10, 2382 https://doi.org/10.1038/s41467-019-10265-2.
+50. Rigo, E.; Dong, Z.; Park, J. H.; et al. Measurements of the Size and Correlations between Ions Using an Electrolytic Point Contact. Nat. Commun. 2019, 10, 2382 [https://doi.org/10.1038/s41467-019-10265-2](https://doi.org/10.1038/s41467-019-10265-2).
 
-51. Bartolomei, M.; Carmona-Novillo, E.; Hernández, M. I.; Campos-Martínez, J.; Pirani, F.; Giorgi, G. Graphdiyne Pores: ″Ad Hoc″ Openings for Helium Separation Applications. J. Phys. Chem. C 2014, 118, 29966–29972, https://doi.org/10.1021/jp510124e.
+51. Bartolomei, M.; Carmona-Novillo, E.; Hernández, M. I.; Campos-Martínez, J.; Pirani, F.; Giorgi, G. Graphdiyne Pores: ″Ad Hoc″ Openings for Helium Separation Applications. J. Phys. Chem. C 2014, 118, 29966–29972, [https://doi.org/10.1021/jp510124e](https://doi.org/10.1021/jp510124e).
 
-52. Merlet, C.; Rotenberg, B.; Madden, P. A.; Taberna, P.-L.; Simon, P.; Gogotsi, Y.; Salanne, M. On the Molecular Origin of Supercapacitance in Nanoporous Carbon Electrodes. Nat. Mater. 2012, 11, 306–310, https://doi.org/10.1038/nmat3260.
+52. Merlet, C.; Rotenberg, B.; Madden, P. A.; Taberna, P.-L.; Simon, P.; Gogotsi, Y.; Salanne, M. On the Molecular Origin of Supercapacitance in Nanoporous Carbon Electrodes. Nat. Mater. 2012, 11, 306–310, [https://doi.org/10.1038/nmat3260](https://doi.org/10.1038/nmat3260).
 
-53. Bhattacharyya, D.; Videla, P. E.; Palasz, J. M.; Tangen, I.; Meng, J.; Kubiak, C. P.; Batista, V. S.; Lian, T. Sub-Nanometer Mapping of the Interfacial Electric Field Profile Using a Vibrational Stark Shift Ruler. J. Am. Chem. Soc. 2022, 144, 14330–14338, https://doi.org/10.1021/jacs.2c05563.
+53. Bhattacharyya, D.; Videla, P. E.; Palasz, J. M.; Tangen, I.; Meng, J.; Kubiak, C. P.; Batista, V. S.; Lian, T. Sub-Nanometer Mapping of the Interfacial Electric Field Profile Using a Vibrational Stark Shift Ruler. J. Am. Chem. Soc. 2022, 144, 14330–14338, [https://doi.org/10.1021/jacs.2c05563](https://doi.org/10.1021/jacs.2c05563).
 
-54. Le, J. B.; Fan, Q. Y.; Li, J. Q.; Cheng, J. Molecular origin of negative component of Helmholtz capacitance at electrified Pt (111)/water interface. Sci. Adv. 2020, 6, eabb1219 https://doi.org/10.1126/sciadv.abb1219.
+54. Le, J. B.; Fan, Q. Y.; Li, J. Q.; Cheng, J. Molecular origin of negative component of Helmholtz capacitance at electrified Pt (111)/water interface. Sci. Adv. 2020, 6, eabb1219 [https://doi.org/10.1126/sciadv.abb1219](https://doi.org/10.1126/sciadv.abb1219).

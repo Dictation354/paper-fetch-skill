@@ -81,7 +81,7 @@ class IeeeProviderPdfGoldenTests(unittest.TestCase):
                     )
 
                     if label == "ACCESS":
-                        self.assertIn("## Introduction", markdown)
+                        self.assertIn("## I. Introduction", markdown)
                         self.assertIn(
                             "### A. Background on Near-Data Processing", markdown
                         )
@@ -286,3 +286,54 @@ class IeeeProviderPdfGoldenTests(unittest.TestCase):
                     self.assertTrue(
                         (REPO_ROOT / fixture_path).is_file(), msg=fixture_path
                     )
+
+
+def test_original_ieee_bilingual_appendix_and_hidden_formula_viewer():
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import build_article_from_fixture
+
+    fixture = golden_corpus_fixture_for_doi("10.1109/RITA.2026.3668995")
+    source = BeautifulSoup(fixture.raw_path.read_text().split("?>", 1)[-1], "lxml")
+    article = article_from_payload(build_article_from_fixture(fixture).to_dict())
+    output = article.to_ai_markdown(
+        max_tokens="full_text", asset_profile="all", include_refs="all"
+    )
+    for heading in source.select("#app1 .section_2 .header.article-hdr > h2"):
+        parent = heading.parent
+        number = (
+            parent.select_one(".kicker").get_text(strip=True).removeprefix("SECTION ")
+        )
+        expected = number + " " + heading.get_text(strip=True)
+        (match,) = [s for s in article.sections if s.heading == expected]
+        assert match.level == 3 and match.kind == "back_matter"
+        assert "### " + expected in output
+        assert source.select_one(match.source_selector).get_text(
+            strip=True
+        ) == heading.get_text(strip=True)
+
+    fixture = golden_corpus_fixture_for_doi("10.1109/TBME.2024.3434477")
+    source = BeautifulSoup(fixture.raw_path.read_text().split("?>", 1)[-1], "lxml")
+    article = article_from_payload(build_article_from_fixture(fixture).to_dict())
+    output = article.to_ai_markdown(
+        max_tokens="full_text", asset_profile="all", include_refs="all"
+    )
+    acknowledgment = source.select_one("#article > h3")
+    (found,) = [
+        s for s in article.sections if s.heading == acknowledgment.get_text(strip=True)
+    ]
+    paragraph = acknowledgment.find_next_sibling("p")
+    from tests.support.markdown_presentation import visible_markdown
+
+    assert found.kind == "back_matter"
+    assert paragraph.get_text().strip() == visible_markdown(found.text).strip()
+    assert all(link["href"] in found.text for link in paragraph.select("a[href]"))
+    for ui in source.select(".formula > .link, .figure-full > .links > button"):
+        assert ui.get_text(strip=True) not in output
+    assert "@@PF_CITE:" not in output
+    assert (
+        len(source.select("disp-formula"))
+        == len(re.findall(r"^\$\$$", output, re.M)) // 2
+    )

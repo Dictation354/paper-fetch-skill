@@ -130,6 +130,8 @@ def test_tandf_article_assets_keep_body_figures_and_scope_supplement() -> None:
     assert not [asset for asset in body_assets if asset["kind"] == "supplementary"]
     supplementary = [asset for asset in all_assets if asset["kind"] == "supplementary"]
     assert len(supplementary) == 1
+    assert supplementary[0]["heading"] == "supplementary materials round2"
+    assert supplementary[0]["caption"] == "supplementary materials round2."
     assert "preview_accepted" not in supplementary[0]
     assert supplementary[0]["url"].startswith(
         "https://www.tandfonline.com/action/downloadSupplement?"
@@ -162,9 +164,9 @@ def test_markdown_contract_structure_fixture() -> None:
     # Original listgroup paragraphs retain both italic X and scientific scripts.
     assert visible_markdown("*X*<sup>2</sup>*D_LST_AT2") in visible_markdown(markdown)
     assert visible_markdown("*X*<sup>3</sup>*D_LST_AT3") in visible_markdown(markdown)
-    assert visible_markdown("R<sup>2</sup> generally") in visible_markdown(markdown)
-    assert visible_markdown("R<sup>2</sup> (below 0.30)") in visible_markdown(markdown)
-    assert visible_markdown("## Funding") in visible_markdown(markdown)
+    assert visible_markdown("R<sup>2</sup>generally") in visible_markdown(markdown)
+    assert visible_markdown("R<sup>2</sup>(below 0.30)") in visible_markdown(markdown)
+    assert visible_markdown("### Funding") in visible_markdown(markdown)
     assert visible_markdown(
         "National Natural Science Foundation of China"
     ) in visible_markdown(markdown)
@@ -184,7 +186,7 @@ def test_markdown_contract_table_fixture() -> None:
     assert "**Table 1.**" in markdown
     assert "| Materials used | Sample tube (µL) | Control tube (µL) |" in markdown
     assert "| Total volume" in markdown
-    assert "| Compounds | AChE / IC<sub>50</sub> (nM)" in markdown
+    assert re.search(r"\| Compounds\s+\| AChE / IC<sub>50</sub> \(nM\)", markdown)
     assert "AChE / r<sup>2</sup>" in markdown
     assert "α-Amylase<sup>a</sup> / IC<sub>50</sub> (nM)" in markdown
     assert "α-Glycosidase / K<sub>i</sub> (nM)" in markdown
@@ -384,7 +386,7 @@ def test_tandf_multilingual_fixture_is_authentic_and_keeps_parallel_abstracts() 
     assert visible_markdown("### Acknowledgements") in visible_markdown(markdown)
     assert visible_markdown("## Additional information") in visible_markdown(markdown)
     assert visible_markdown("### Notes on contributors") in visible_markdown(markdown)
-    assert visible_markdown("**Pip Laurenson**") in visible_markdown(markdown)
+    assert visible_markdown("#### Pip Laurenson") in visible_markdown(markdown)
     assert visible_markdown("is Professor of Conservation, UCL") in visible_markdown(
         markdown
     )
@@ -392,7 +394,7 @@ def test_tandf_multilingual_fixture_is_authentic_and_keeps_parallel_abstracts() 
     rendered = _render_article_markdown(MULTILINGUAL_DOI)
     assert visible_markdown("### Acknowledgements") in visible_markdown(rendered)
     assert visible_markdown("### Notes on contributors") in visible_markdown(rendered)
-    assert visible_markdown("**Pip Laurenson**") in visible_markdown(rendered)
+    assert visible_markdown("#### Pip Laurenson") in visible_markdown(rendered)
     assert visible_markdown("I would like to thank Jill Sterrett") in visible_markdown(
         rendered
     )
@@ -401,7 +403,7 @@ def test_tandf_multilingual_fixture_is_authentic_and_keeps_parallel_abstracts() 
     soup = BeautifulSoup(_fixture_path(MULTILINGUAL_DOI).read_text(), "lxml")
     assert len(soup.select("#inline_frontnotes + .summation-section > [id^=FN]")) == 87
     assert visible_markdown(
-        "1. The first quotation in the abstract comes from"
+        "1 The first quotation in the abstract comes from"
     ) in visible_markdown(rendered)
 
 
@@ -417,13 +419,15 @@ def test_original_isi_linkout_is_not_a_cited_work_doi(doi, identifier):
 
     from bs4 import BeautifulSoup
 
-    from paper_fetch.providers._tandf_html import extract_references
     from tests.golden_criteria import golden_criteria_asset
 
     raw = golden_criteria_asset(doi, "original.html").read_text()
     soup = BeautifulSoup(raw, "lxml")
     nodes = soup.select("ul.references.numeric-ordered-list > li")
-    references = extract_references(raw)
+    _, extraction = TandfClient(None, {}).extract_markdown(
+        raw, f"https://www.tandfonline.com/doi/full/{doi}", metadata={"doi": doi}
+    )
+    references = extraction["references"]
     assert len(nodes) == len(references)
     found = []
     for node, reference in zip(nodes, references, strict=True):
@@ -431,3 +435,71 @@ def test_original_isi_linkout_is_not_a_cited_work_doi(doi, identifier):
             found.append(reference)
     assert len(found) == 1
     assert found[0]["doi"] is None
+
+
+@pytest.mark.parametrize("doi", [STRUCTURE_DOI, MULTILINGUAL_DOI])
+def test_parallel_titles_captions_keywords_and_notes_match_original_after_roundtrip(
+    doi,
+):
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import (
+        build_article_from_fixture,
+        persisted_fixture_markdown,
+    )
+
+    fixture = golden_corpus_fixture_for_doi(doi)
+    soup = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    cached = article_from_payload(build_article_from_fixture(fixture).to_dict())
+    assert cached
+    markdown = persisted_fixture_markdown(fixture, cached)
+    visible = visible_markdown(markdown)
+    assert cached.metadata.keywords == [
+        a.get_text(strip=True) for a in soup.select(".hlFld-KeywordText a.kwd-btn")
+    ]
+    assert [
+        (s.heading, s.language) for s in cached.sections if s.kind == "abstract"
+    ] == [
+        (
+            a.find(["h2", "h3"]).get_text(strip=True),
+            a.get("lang") or soup.html.get("lang"),
+        )
+        for a in soup.select(".hlFld-Abstract")
+    ]
+    for source in soup.select(".long-desc-content, .NLM_trans-title-group > h1"):
+        assert visible.count(visible_markdown(source.get_text(" ", strip=True))) == 1
+    if doi == STRUCTURE_DOI:
+        assert len(soup.select(".long-desc-content")) == 9
+        assert "Show detailed figure description" not in markdown
+        for button in soup.select(
+            "button.ref.show-table-fig-ref[data-popup-event-type=fig]"
+        ):
+            image = soup.select_one(
+                f'.figureView a.thumbnail[data-id="{button["data-id"]}"] img[id]'
+            )
+            assert (
+                f"[{button.get_text(strip=True)}]({fixture.source_url}#{image['id']})"
+                in markdown
+            )
+    else:
+        expected = [
+            h.get_text(strip=True) for h in soup.select(".NLM_trans-title-group > h1")
+        ]
+        assert len(expected) == 4
+        assert [
+            visible_markdown(s.text)
+            for s in cached.sections
+            if s.kind == "front_matter"
+        ] == expected
+        notes = soup.select("#inline_frontnotes + .summation-section > div")
+        assert len(notes) == 87
+        section = next(s for s in cached.sections if s.heading == "Notes")
+        assert section.kind == "back_matter"
+        remaining = visible_markdown(section.text)
+        for note in notes:
+            # Word boundaries can meet an italic span or a link in this layout.
+            key = "".join(visible_markdown(note.get_text()).split())
+            remaining = "".join(remaining.split())
+            start = remaining.find(key)
+            assert start >= 0, note["id"]
+            remaining = remaining[start + len(key) :]

@@ -203,6 +203,35 @@ def test_figures_tables_attachments_and_abstract_scopes_from_source(article, sub
         assert extraction["abstract_sections"][1]["language"] == "en"
 
 
+@pytest.mark.parametrize(
+    "doi,selector,kind",
+    [
+        ("10.1016/j.agrformet.2024.110321", "#sec0023", "data_availability"),
+        ("10.1016/j.rse.2025.114648", "#s0085", "code_availability"),
+    ],
+)
+def test_declaration_role_in_both_archived_representations(doi, selector, kind):
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import build_article_from_fixture
+
+    html_path = golden_criteria_asset(doi, "sciencedirect.html")
+    html = html_path.read_text()
+    source = BeautifulSoup(html, "lxml").select_one(selector)
+    assert source is not None
+    heading = source.h2.get_text(strip=True)
+    url = json.loads(html_path.with_name("provenance.json").read_text())["final_url"]
+    _, extraction = _elsevier_html.extract_markdown(html, url, metadata={"doi": doi})
+    (web,) = (s for s in extraction["body_sections"] if s["heading"] == heading)
+    (xml,) = (
+        s
+        for s in build_article_from_fixture(golden_corpus_fixture_for_doi(doi)).sections
+        if s.heading == heading
+    )
+    assert web["kind"] == xml.kind == kind
+    assert web["source_selector"] == "#" + source.h2["id"]
+    assert xml.source_selector == selector
+
+
 def test_original_mathml_structure_and_equation_labels(article, subtests):
     doi, source, xml, markdown, extraction, _, _ = article
     xml_math = xml.find_all("math")
@@ -310,6 +339,26 @@ def test_final_acquisition_routes_preserve_statements_abstracts_keywords_and_doi
                         for s in result.article.sections
                         if s.kind == "body"
                     )
+    highlights = source.select_one("#abstracts > .abstract.author-highlights")
+    if highlights is not None:
+        model = results["html"].article
+        heading = highlights.h2.get_text(strip=True)
+        section = next(s for s in model.sections if s.heading == heading)
+        assert section.kind == "front_matter"
+        assert model.sections.index(section) < next(
+            i for i, s in enumerate(model.sections) if s.kind == "abstract"
+        )
+        assert _words(section.text) != _words(model.metadata.abstract)
+        cursor = 0
+        highlights_md = (
+            rendered["html"].split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
+        )
+        actual = _words(highlights_md)
+        expected = _words(highlights.get_text("", strip=False))
+        for item in highlights.select("li .list-content"):
+            key = _words(item.get_text("", strip=False))
+            assert actual.count(key) == expected.count(key)
+            cursor = actual.index(key, cursor) + len(key)
     xml_article = results["xml"].article
     expected_keywords = [
         " ".join(n.get_text("", strip=False).split()) for n in xml.find_all("keyword")

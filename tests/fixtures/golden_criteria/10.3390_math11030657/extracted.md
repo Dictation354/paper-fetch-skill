@@ -6,10 +6,22 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 19695
+token_estimate: 19769
 ---
 
 # Are State-Owned Enterprises Really Ineffective? An Empirical Study Based on Stochastic Frontier Analysis
+
+<sup>1</sup>
+
+School of Business, Shandong University, Weihai 264209, China
+
+<sup>2</sup>
+
+School of Culture and Communication, Shandong University, Weihai 264209, China
+
+<sup>\*</sup>
+
+Author to whom correspondence should be addressed.
 
 ## Abstract
 
@@ -177,25 +189,25 @@ Stata 16.0 software was used to estimate the frontier production function. The e
 **Table 3.** SFA estimation results of all ownership enterprises.
 | Parameter | (1) / Central State-Owned Enterprise | (2) / Local State-Owned Enterprise | (3) / Private Enterprise |
 | ------------------------- | ------------------------------------ | ---------------------------------- | ------------------------ |
-| β<sub>0</sub> | 8.058 \*\*\* | 9.041 \*\*\* | 12.843 \*\*\* |
+| *β<sub>0</sub>* | 8.058 \*\*\* | 9.041 \*\*\* | 12.843 \*\*\* |
 | | (18.22) | (15.50) | (11.92) |
-| β<sub>t</sub> | 0.076 \*\*\* | 0.139 \*\*\* | 0.098 \*\*\* |
+| *β<sub>t</sub>* | 0.076 \*\*\* | 0.139 \*\*\* | 0.098 \*\*\* |
 | | (4.03) | (7.24) | (3.05) |
-| β<sub>K</sub> | −0.568 \*\*\* | −0.193 \* | −0.208 |
+| *β<sub>K</sub>* | −0.568 \*\*\* | −0.193 \* | −0.208 |
 | | (−6.34) | (−1.94) | (−1.33) |
-| β<sub>L</sub> | 0.573 \*\*\* | −0.039 | −1.001 \*\*\* |
+| *β<sub>L</sub>* | 0.573 \*\*\* | −0.039 | −1.001 \*\*\* |
 | | (4.03) | (−0.35) | (−4.45) |
 | $\beta tt$ | 0.004 \*\*\* | 0.002 \*\*\* | 0.000 |
 | | (6.09) | (3.86) | (0.04) |
-| β<sub>KK</sub> | 0.089 \*\*\* | 0.046 \*\*\* | 0.030 \*\*\* |
+| *β<sub>KK</sub>* | 0.089 \*\*\* | 0.046 \*\*\* | 0.030 \*\*\* |
 | | (13.42) | (7.54) | (2.60) |
-| β<sub>LL</sub> | 0.075 \*\*\* | 0.065 \*\*\* | 0.081 \*\*\* |
+| *β<sub>LL</sub>* | 0.075 \*\*\* | 0.065 \*\*\* | 0.081 \*\*\* |
 | | (5.95) | (8.59) | (6.29) |
-| β<sub>KL</sub> | −0.126 \*\*\* | −0.062 \*\*\* | −0.011 |
+| *β<sub>KL</sub>* | −0.126 \*\*\* | −0.062 \*\*\* | −0.011 |
 | | (−9.28) | (−5.74) | (−0.53) |
-| β<sub>Kt</sub> | −0.006 \*\*\* | −0.008 \*\*\* | −0.005 |
+| *β<sub>Kt</sub>* | −0.006 \*\*\* | −0.008 \*\*\* | −0.005 |
 | | (−2.82) | (−4.10) | (−1.33) |
-| β<sub>Lt</sub> | −0.005 \* | −0.005 \*\* | 0.002 |
+| *β<sub>Lt</sub>* | −0.005 \* | −0.005 \*\* | 0.002 |
 | | (−1.74) | (−1.97) | (0.59) |
 | γ | 0.876 | 0.889 | 0.867 |
 | Observations | 1920 | 3390 | 2190 |
@@ -265,8 +277,8 @@ Northwestern China is a vast area characterized by drought and water shortages, 
 A large difference exists between the total number of employees in the databases of some enterprises and the data of industrial added value after reduction in successive years. It is reasonable to suspect that abnormal values are present in the original data, which would make the calculated SC and AE values too large or too small, thereby affecting the stability of the results. Therefore, we removed 36 abnormal values with SC and AE greater than 5 or less than −5, which would account for 0.48% of the total number of 7500 records, to ensure the stability of the results, which are shown in [Table 6](https://www.mdpi.com/2227-7390/11/3/657#mathematics-11-00657-t006).
 
 **Table 6.** SFA decomposition results of all ownership enterprises, from 2007 to 2020.
-| | Year | TE | TC | SC | AE | g<sub>TFP</sub> |
-| ------------------------------- | ---------- | ------- | ------- | ------- | ------- | --------------- |
+| | Year | TE | TC | SC | AE | *g<sub>TFP</sub>* |
+| ------------------------------- | ---------- | ------- | ------- | ------- | ------- | ----------------- |
 | Central state-owned enterprises | 2007 | 0.1878 | −0.0125 | −0.0518 | 0.0486 | 0.1721 |
 | Central state-owned enterprises | 2008 | −0.0447 | −0.0061 | −0.0630 | 0.0373 | −0.0766 |
 | Central state-owned enterprises | 2009 | 0.2150 | 0.0004 | −0.0381 | 0.0036 | 0.1808 |
@@ -393,8 +405,6 @@ The authors declare no conflict of interest.
 
 ## Appendix A
 
-### Appendix A
-
 **Table A1.** Descriptive stati stics.
 | | t | lny | lnk | lnl | t2 | lnk2 | lnl2 | lnklnl | tlnk | tlnl |
 | ---------------- | ------------ | ------------ | ------------ | ------------ | ------------ | ----------- | ---------- | ----------- | ------------ | ------------ |
@@ -427,8 +437,8 @@ Note: \*\*\* indicate significance at the 1% and 5% levels, respectively.
 Note: \*\*\* indicate significance at the 1% and 5% levels.
 
 **Table A3.** Single factor ANOVA table for labor-intensive industries.
-| Source of Variation | SS | df | MS | F | p-Value | F Crit |
-| ------------------- | -------- | ---- | ------ | ------ | ------- | ------ |
+| Source of Variation | SS | df | MS | F | *p*-Value | F Crit |
+| ------------------- | -------- | ---- | ------ | ------ | --------- | ------ |
 | Between groups | 0.1065 | 2 | 0.0532 | 0.8550 | 0.4254 | 2.9987 |
 | Within groups | 187.5677 | 3012 | 0.0623 | | | |
 | Total | 187.6742 | 3014 | | | | |
@@ -437,9 +447,9 @@ Note: \*\*\* indicate significance at the 1% and 5% levels.
 | Variable | Description |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | t | Time trends. |
-| lny<sub>it</sub> | Logarithms of the output of the listed company i (i = 1, 2, …, N; t = 1, 2, …, 10) in year t. |
-| lnk<sub>it</sub> | Logarithms of the capital of the listed company i (i = 1, 2,…,N; t = 1, 2, …, 10) in year t. |
-| lnl<sub>it</sub> | Logarithms of the labor of the listed company i (i = 1, 2, …, N; t = 1, 2, …, 10) in year t. |
+| lny<sub>it</sub> | Logarithms of the output of the listed company *i* (*i* = 1, 2, …, *N*; *t* = 1, 2, …, 10) in year *t*. |
+| lnk<sub>it</sub> | Logarithms of the capital of the listed company *i* (*i* = 1, 2,…,*N*; *t* = 1, 2, …, 10) in year *t*. |
+| lnl<sub>it</sub> | Logarithms of the labor of the listed company *i* (*i* = 1, 2, …, *N*; *t* = 1, 2, …, 10) in year *t*. |
 | v<sub>it</sub> | Random error, reflecting the non-efficiency of the system. |
 | u<sub>it</sub> | Technical loss error, reflecting technical inefficiency. |
 | Number of dmu | Number of enterprises in each model. Each enterprise has 15 years of data, from 2006 to 2020, which is a balanced panel. |
@@ -457,9 +467,9 @@ Note: \*\*\* indicate significance at the 1% and 5% levels.
 
 5. Nie, H.; Jia, R. Productivity and Resource Misplacement of Chinese Manufacturing Enterprises. World Econ. **2011**, 34, 27–42.
 
-6. The State Council of the People’s Republic of China. The 14th Five-Year Plan for the National Economic and Social Development of the People’s Republic of China and Outline of Long-Term Goals for 2035. Available online: http://www.gov.cn/xinwen/2021-03/13/content\_5592681.htm (accessed on 16 June 2021).
+6. The State Council of the People’s Republic of China. The 14th Five-Year Plan for the National Economic and Social Development of the People’s Republic of China and Outline of Long-Term Goals for 2035. Available online: [http://www.gov.cn/xinwen/2021-03/13/content\_5592681.htm](http://www.gov.cn/xinwen/2021-03/13/content_5592681.htm) (accessed on 16 June 2021).
 
-7. The State Council of the People’s Republic of China. Xi Jinping: Secure a Decisive Victory in Building a Moderately Prosperous Society in all Respects, Strive for the Great Success of Socialism with Chinese Characteristics for a New Era-Report at the 19th National Congress of the Communist Party of China. Available online: http://www.gov.cn/zhuanti/2017-10/27/content\_5234876.htm (accessed on 16 June 2021).
+7. The State Council of the People’s Republic of China. Xi Jinping: Secure a Decisive Victory in Building a Moderately Prosperous Society in all Respects, Strive for the Great Success of Socialism with Chinese Characteristics for a New Era-Report at the 19th National Congress of the Communist Party of China. Available online: [http://www.gov.cn/zhuanti/2017-10/27/content\_5234876.htm](http://www.gov.cn/zhuanti/2017-10/27/content_5234876.htm) (accessed on 16 June 2021).
 
 8. Djankov, S.; Murrell, P. Enterprise restructuring in transition: A quantitative survey. J. Econ. Lit. **2002**, 40, 739–792. https://doi.org/10.1257/jel.40.3.739
 

@@ -214,7 +214,7 @@ def test_arxiv_merge_keeps_html_author_list_and_api_bibliographic_metadata() -> 
 
     assert merged["title"] == "API title"
     assert merged["authors"] == ["HTML Author"]
-    assert merged["keywords"] == ["cs.LG"]
+    assert merged["keywords"] == ["cs.AI", "cs.LG"]
     assert merged["license_urls"] == ["https://example.test/api-license"]
     assert merged["references"] == [{"raw": "1. API reference"}]
     assert merged["doi"] == "10.48550/arxiv.2605.06663v1"

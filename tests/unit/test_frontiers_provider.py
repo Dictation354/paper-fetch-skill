@@ -846,3 +846,74 @@ def test_frontiers_maps_relative_supplement_only_from_unique_api_name(
         )
     else:
         assert SUPPLEMENT_URL not in [call["url"] for call in transport.calls]
+
+
+def test_frontiers_source_ownership_and_independent_attachment_links():
+    from paper_fetch.models.codec import article_from_payload
+
+    prose = "The trial measured differences across each group and dataset. " * 24
+    xml = f"""<article dtd-version="2.3" xmlns:xlink="http://www.w3.org/1999/xlink"><front><article-meta>
+    <article-id pub-id-type="doi">{DOI}</article-id><abstract xml:lang="en"><p>Same abstract.</p></abstract>
+    <trans-abstract xml:lang="es"><p>Same abstract.</p></trans-abstract></article-meta></front>
+    <body><sec><title>Funding</title><p>{prose}</p><wrap><sec><title>Metrics</title>
+    <p>Download PDF.</p></sec></wrap><p>Download PDF.</p></sec></body>
+    <back><sec sec-type="supplementary-material"><title>Supplementary material</title>
+    <p>See <ext-link xlink:href="https://example.org/paper">Table_1.docx</ext-link> for its history.</p>
+    <supplementary-material id="SM1" xlink:href="Table_1.docx"/><p>Between files.</p>
+    <supplementary-material id="SM2" xlink:href="Table_2.docx"/></sec>
+    <ref-list><ref><mixed-citation>Metrics and download permissions (2021).</mixed-citation></ref>
+    <p>Independent publication note.</p></ref-list></back></article>""".encode()
+    client = FrontiersClient(
+        _frontiers_transport({XML_URL: http_response(XML_URL, xml, "text/xml")}), {}
+    )
+    raw = client.fetch_raw_fulltext(DOI, {"doi": DOI})
+    article = article_from_payload(client.to_article_model({"doi": DOI}, raw).to_dict())
+    md = article.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    assert [s.language for s in article.sections if s.kind == "abstract"] == [
+        "en",
+        "es",
+    ]
+    assert article.quality.has_fulltext
+    assert [
+        (s.heading, s.source_selector) for s in article.sections if s.kind == "body"
+    ] == [
+        ("Funding", "./body/sec[1]"),
+        ("Metrics", "./body/sec[1]/wrap[1]/sec[1]"),
+        ("", "./body/sec[1]"),
+    ]
+    assert md.count("Same abstract.") == md.count("Download PDF.") == 2
+    first = f"[Table_1.docx]({CANONICAL_FULL_URL}#supplementary-material)"
+    second = f"[Table_2.docx]({CANONICAL_FULL_URL}#supplementary-material)"
+    assert (
+        md.index("https://example.org/paper")
+        < md.index(first)
+        < md.index("Between files.")
+        < md.index(second)
+    )
+    assert md.index("Independent publication note.") < md.index(
+        "Metrics and download permissions"
+    )
+
+
+def test_frontiers_xml_back_matter_survives_failed_pdf_without_satisfying_fulltext():
+    xml = f"""<article><front><article-meta><article-id pub-id-type="doi">{DOI}</article-id>
+    <abstract><p>Public summary.</p></abstract></article-meta></front>
+    <body><sec sec-type="author-contributions"><title>Credits</title><p>{"The authors provided technical assistance. " * 30}</p></sec></body>
+    <back><ack><p>Grant X-729.</p></ack></back></article>""".encode()
+    client = FrontiersClient(
+        _frontiers_transport({XML_URL: http_response(XML_URL, xml, "text/xml")}), {}
+    )
+    raw = client.fetch_raw_fulltext(
+        DOI, {"doi": DOI, "landing_page_url": CANONICAL_FULL_URL}
+    )
+    article = client.to_article_model({"doi": DOI}, raw)
+    md = article.to_ai_markdown(max_tokens="full_text")
+    assert article.quality.content_kind == "abstract_only"
+    assert (
+        "Public summary." in md
+        and "Grant X-729." in md
+        and "The authors provided" in md
+    )
+    assert any(call["url"] == PDF_URL for call in client.transport.calls)

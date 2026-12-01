@@ -34,9 +34,14 @@ from ..http import (
 from ..http.headers import header_value
 from ..models import (
     AssetProfile,
+    Section,
     SourceKind,
     article_from_markdown,
     metadata_only_article,
+)
+from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+from ..models.render import (
+    _rewrite_supplementary_destinations as _replace_markdown_urls,
 )
 from ..provider_catalog import (
     provider_body_text_thresholds,
@@ -47,7 +52,13 @@ from ..reason_codes import NO_RESULT, OK, PDF_FALLBACK
 from ..runtime import RuntimeContext
 from ..tracing import download_event, fulltext_event
 from ..utils import empty_asset_results, extend_unique, normalize_text
-from ._article_markdown_jats import assess_jats_body_availability, parse_jats_xml
+from ..xml_security import XmlParseFailure, parse_xml
+from ._article_markdown_common import XLINK_HREF, XLINK_TITLE, child_text
+from ._article_markdown_jats import (
+    JatsExtraction,
+    assess_jats_body_availability,
+    parse_jats_xml,
+)
 from ._definitions import PROVIDER_DEFINITIONS
 from ._payloads import build_provider_payload
 from ._pdf_common import (
@@ -357,12 +368,64 @@ def _frontiers_supplementary_anchor(landing_url: str) -> str:
     return f"{landing_url}#supplementary-material" if landing_url else ""
 
 
-def _replace_markdown_urls(markdown_text: str, replacements: Mapping[str, str]) -> str:
-    updated = str(markdown_text or "")
-    for source, target in replacements.items():
-        if source and target and source != target:
-            updated = updated.replace(source, target)
-    return updated
+def parse_frontiers_xml(
+    xml_body: bytes, *, source_url: str, base_metadata: Mapping[str, Any] | None = None
+) -> JatsExtraction | None:
+    try:
+        root = parse_xml(
+            xml_body, source="Frontiers JATS XML", allow_external_doctype=True
+        )
+    except XmlParseFailure:
+        return None
+
+    # The untyped NLM 2.3 layout ends the body with a consecutive group of
+    # four declaration sections. Headings elsewhere keep their source role.
+    declarations = (
+        ("Data Availability Statement", "data-availability"),
+        ("Author Contributions", "author-contributions"),
+        ("Funding", "funding-information"),
+        ("Conflict of Interest", "COI-statement"),
+    )
+    body = root.find("body")
+    if root.get("dtd-version") == "2.3" and body is not None:
+        tail = list(body)[-len(declarations) :]
+        if len(tail) == len(declarations) and all(
+            node.tag == "sec"
+            and not node.get("sec-type")
+            and child_text(node, "title") == heading
+            for node, (heading, _) in zip(tail, declarations, strict=True)
+        ):
+            for node, (_, role) in zip(tail, declarations, strict=True):
+                node.set("sec-type", role)
+
+    for attachment in root.iter("supplementary-material"):
+        href = attachment.get(XLINK_HREF)
+        if (
+            href
+            and not len(attachment)
+            and not attachment.get(XLINK_TITLE)
+            and not (attachment.text or "").strip()
+        ):
+            attachment.set(
+                XLINK_TITLE,
+                PurePosixPath(urllib.parse.urlsplit(href).path).name or href,
+            )
+    return parse_jats_xml(
+        xml_body,
+        source_url=source_url,
+        base_metadata=base_metadata,
+        xml_root=root,
+    )
+
+
+def _rewrite_section_links(
+    sections: list[Section] | None, replacements: Mapping[str, str]
+) -> list[Section] | None:
+    if sections is None:
+        return None
+    return [
+        replace(s, text=_replace_markdown_urls(s.text, replacements)) for s in sections
+    ]
 
 
 def _normalize_frontiers_extracted_assets(
@@ -424,12 +487,8 @@ def _normalize_frontiers_extracted_assets(
             elif supplementary_anchor:
                 asset["link"] = supplementary_anchor
                 asset["original_url"] = supplementary_anchor
-                if (
-                    source_href
-                    and str(asset.get("heading") or "").casefold()
-                    == "supplementary material"
-                ):
-                    asset["heading"] = f"Supplementary material ({source_href})"
+                if source_href and asset.get("heading") == "Supplementary material":
+                    asset["heading"] = source_href
                 asset["archive_state"] = "not_archived"
                 asset["not_archived_reason"] = (
                     "Frontiers supplementary entry did not expose a downloadable URL."
@@ -438,64 +497,28 @@ def _normalize_frontiers_extracted_assets(
                 asset["source_url"] = source_value
             elif supplementary_anchor:
                 asset["source_url"] = supplementary_anchor
-            if original_value and not downloadable and supplementary_anchor:
-                replacements[original_value] = supplementary_anchor
         normalized_assets.append(asset)
     return normalized_assets, replacements
 
 
-def _retain_frontiers_supplementary_section(article) -> None:
-    """Keep filename identities under the author's original supplementary heading."""
-    from ..models import Section
-
-    attachments = [a for a in article.assets if a.kind == "supplementary"]
-    if not attachments:
-        return
-    sections = [s for s in article.sections if s.kind == "supplementary"]
-    # The JATS app-group adds its own listing. Rebuild that listing from the
-    # normalized/downloaded assets while retaining the author's source prose.
-    generated_labels = {"supplementary material"}
-    generated_labels.update(
-        value.casefold()
-        for asset in attachments
-        for value in (asset.heading, asset.source_href)
-        if value
-    )
-    for section in sections:
-        kept = []
-        for line in section.text.splitlines():
-            link = re.match(r"^- \[([^\]]+)\]\(", line)
-            if link is None or link[1].casefold() not in generated_labels:
-                kept.append(line)
-        section.text = "\n".join(kept).strip()
-    retained = next((s for s in sections if s.text), None)
-    if retained is None:
-        retained = (
-            sections[0]
-            if sections
-            else Section(
-                heading="Supplementary material", level=2, kind="supplementary", text=""
-            )
-        )
-        if not sections:
-            article.sections.append(retained)
-    entries = []
-    seen = set()
-    for asset in attachments:
-        identity = asset.anchor_key or asset.source_href or asset.original_url
-        if identity in seen:
+def _attachment_targets(
+    assets: Sequence[Mapping[str, Any]], source_url: str
+) -> dict[str, str]:
+    targets = {}
+    for asset in assets:
+        if asset.get("kind") != "supplementary" or not asset.get("source_href"):
             continue
-        seen.add(identity)
-        name = asset.source_href or asset.heading
-        target = asset.path or asset.url or asset.original_url or asset.source_url
-        entry = f"- [{name}]({target})" if target else f"- {name}"
-        if asset.caption and asset.caption not in {name, asset.heading}:
-            entry += ": " + asset.caption
-        entries.append(entry)
-    retained.text = "\n\n".join(filter(None, [retained.text, "\n".join(entries)]))
-    article.sections = [
-        s for s in article.sections if s not in sections or s is retained or s.text
-    ]
+        target = (
+            asset.get("path")
+            or asset.get("download_url")
+            or asset.get("link")
+            or asset.get("original_url")
+        )
+        if target:
+            targets[urllib.parse.urljoin(source_url, str(asset["source_href"]))] = str(
+                target
+            )
+    return targets
 
 
 def _frontiers_figure_candidates(
@@ -747,7 +770,9 @@ class FrontiersClient(ProviderClient):
         final_url = (
             normalize_text(str(response.get("url") or route.xml_url)) or route.xml_url
         )
-        extraction = parse_jats_xml(body, source_url=final_url, base_metadata=metadata)
+        extraction = parse_frontiers_xml(
+            body, source_url=final_url, base_metadata=metadata
+        )
         if extraction is None:
             raise ProviderFailure(
                 NO_RESULT, "Frontiers XML response did not parse as a JATS article."
@@ -756,7 +781,17 @@ class FrontiersClient(ProviderClient):
             extraction,
             min_body_chars=provider_body_text_thresholds(self.name).min_chars,
         )
-        if not availability.accepted:
+        if not availability.accepted and (
+            normalize_doi(
+                (extraction.metadata.get("identity_evidence") or {}).get("doi")
+            )
+            != normalize_doi(doi)
+            or not (
+                extraction.abstract_sections
+                or extraction.body_sections
+                or extraction.references
+            )
+        ):
             raise ProviderFailure(
                 NO_RESULT,
                 "Frontiers XML response did not contain sufficient JATS body prose.",
@@ -772,7 +807,10 @@ class FrontiersClient(ProviderClient):
             doi=normalize_doi(str(merged_metadata.get("doi") or doi or "")),
             landing_url=route.landing_url,
         )
-        markdown_text = _replace_markdown_urls(extraction.markdown_text, replacements)
+        markdown_text = _replace_markdown_urls(
+            extraction.markdown_text,
+            {**replacements, **_attachment_targets(normalized_assets, final_url)},
+        )
         return build_provider_payload(
             provider=self.name,
             route_kind="xml",
@@ -781,6 +819,9 @@ class FrontiersClient(ProviderClient):
             content_type=content_type,
             body=body,
             markdown_text=markdown_text,
+            body_sections=_rewrite_section_links(
+                extraction.body_sections, replacements
+            ),
             merged_metadata=merged_metadata,
             diagnostics={
                 "route_discovery": {
@@ -788,7 +829,16 @@ class FrontiersClient(ProviderClient):
                     "landing_requested": route.discovery_reason.startswith("landing_"),
                 },
                 "extraction": {
-                    "abstract_sections": extraction.abstract_sections,
+                    "abstract_sections": [
+                        {
+                            **block,
+                            "text": _replace_markdown_urls(block["text"], replacements),
+                        }
+                        for block in extraction.abstract_sections
+                    ],
+                    "quality_flags": []
+                    if availability.accepted
+                    else [QUALITY_FLAG_RETAINED_SOURCE_SECTIONS],
                     "references": extraction.references,
                     "references_count": len(extraction.references),
                     "assets_count": len(normalized_assets),
@@ -797,9 +847,15 @@ class FrontiersClient(ProviderClient):
                 },
                 "availability_diagnostics": availability.to_dict(),
             },
-            reason="Downloaded full text from the Frontiers public JATS XML route.",
+            reason="Downloaded full text from the Frontiers public JATS XML route."
+            if availability.accepted
+            else "Retained confirmed Frontiers JATS XML.",
             extracted_assets=normalized_assets,
-            trace_events=[fulltext_event(self.name, "ok", route="xml")],
+            trace_events=[
+                fulltext_event(
+                    self.name, "ok" if availability.accepted else "fail", route="xml"
+                )
+            ],
         )
 
     def _fetch_pdf_payload(
@@ -877,6 +933,26 @@ class FrontiersClient(ProviderClient):
         context = self._runtime_context(context)
         failures: list[tuple[str, ProviderFailure]] = []
 
+        partial = None
+
+        def fetch_xml(route: FrontiersArticleRoutes) -> RawFulltextPayload:
+            nonlocal partial
+            payload = self.validate_raw_payload_identity(
+                doi, metadata, self._fetch_xml_payload(route, doi, metadata)
+            )
+            if (
+                payload.content.diagnostics.get("availability_diagnostics", {}).get(
+                    "accepted"
+                )
+                is False
+            ):
+                partial = payload
+                raise ProviderFailure(
+                    NO_RESULT,
+                    "Frontiers XML response did not contain sufficient JATS body prose.",
+                )
+            return payload
+
         direct_routes = self.route_candidates(
             doi,
             metadata,
@@ -884,11 +960,7 @@ class FrontiersClient(ProviderClient):
         )
         for route in direct_routes:
             try:
-                return self.validate_raw_payload_identity(
-                    doi,
-                    metadata,
-                    self._fetch_xml_payload(route, doi, metadata),
-                )
+                return fetch_xml(route)
             except ProviderFailure as exc:
                 propagate_paywall(exc)
                 failures.append(("xml", exc))
@@ -924,11 +996,7 @@ class FrontiersClient(ProviderClient):
         ]
         for route in routes:
             try:
-                return self.validate_raw_payload_identity(
-                    doi,
-                    metadata,
-                    self._fetch_xml_payload(route, doi, metadata),
-                )
+                return fetch_xml(route)
             except ProviderFailure as exc:
                 propagate_paywall(exc)
                 failures.append(("xml", exc))
@@ -956,6 +1024,10 @@ class FrontiersClient(ProviderClient):
                 failures.append(("pdf", exc))
 
         combined = combine_provider_failures(failures)
+        if partial is not None:
+            partial.trace.append(fulltext_event(self.name, "fail", route="pdf"))
+            partial.warnings.append(combined.message)
+            return partial
         raise ProviderFailure(
             combined.code,
             "Frontiers full-text routes were not usable. " + combined.message,
@@ -1102,6 +1174,9 @@ class FrontiersClient(ProviderClient):
                 content = replace(
                     content,
                     extracted_assets=promoted_assets,
+                    body_sections=_rewrite_section_links(
+                        content.body_sections, replacements
+                    ),
                     markdown_text=_replace_markdown_urls(
                         content.markdown_text or "", replacements
                     ),
@@ -1188,7 +1263,12 @@ class FrontiersClient(ProviderClient):
             unresolved_failures = [
                 {
                     "kind": "supplementary",
-                    "heading": asset.get("heading") or "Supplementary material",
+                    "heading": (
+                        f"Supplementary material ({asset['source_href']})"
+                        if asset.get("source_href")
+                        and asset.get("heading") == asset["source_href"]
+                        else asset.get("heading") or "Supplementary material"
+                    ),
                     "source_url": asset.get("source_url") or asset.get("link") or "",
                     "section": "supplementary",
                     "reason": asset.get("not_archived_reason")
@@ -1254,7 +1334,7 @@ class FrontiersClient(ProviderClient):
         markdown_text = str(
             (content.markdown_text if content is not None else "") or ""
         )
-        if not markdown_text:
+        if not markdown_text and content.body_sections is None:
             warnings.append("Frontiers retrieval did not produce usable Markdown.")
             return metadata_only_article(
                 source=source,
@@ -1288,14 +1368,10 @@ class FrontiersClient(ProviderClient):
             abstract_sections=abstract_sections
             if isinstance(abstract_sections, list)
             else None,
-            # Match the existing provider convention for retained back matter:
-            # body enables rendering; it does not describe scientific content.
-            section_hints=[
-                {"heading": heading, "kind": "body"}
-                for heading in ("Author contributions", "Acknowledgments")
-            ]
-            if source == "frontiers_xml"
-            else None,
+            body_sections=_rewrite_section_links(
+                content.body_sections, _attachment_targets(assets, content.source_url)
+            ),
+            quality_flags=diagnostics.get("quality_flags"),
             assets=assets,
             warnings=warnings,
             trace=trace,
@@ -1308,8 +1384,6 @@ class FrontiersClient(ProviderClient):
         for asset in article.assets:
             if asset.kind == "supplementary" and not asset.path:
                 asset.url = asset.original_url or asset.source_url
-        if source == "frontiers_xml":
-            _retain_frontiers_supplementary_section(article)
         return article
 
     def describe_artifacts(

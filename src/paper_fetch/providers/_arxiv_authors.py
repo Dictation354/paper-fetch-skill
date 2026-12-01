@@ -24,7 +24,7 @@ from ._arxiv_html import (
 )
 from ._arxiv_parsing import ARXIV_HTML_PARSER
 from ._html_authors import AuthorExtractionPipeline, AuthorStep
-from ._html_section_markdown import render_clean_text_from_html
+from ._html_section_markdown import render_clean_text_from_html, source_selector
 
 _ARXIV_AUTHOR_LABEL_PATTERN = re.compile(
     r"(?P<name>[^\d,;]+?)\s+(?:\d+(?:\s*,\s*\d+)*)\b"
@@ -502,10 +502,7 @@ def _normalize_official_html_latexml_notes(article: Any) -> int:
         return 0
     normalized_count = 0
     factory = BeautifulSoup("", ARXIV_HTML_PARSER)
-    notes = factory.new_tag("section")
-    heading = factory.new_tag("h2")
-    heading.string = "Notes"
-    notes.append(heading)
+    by_paragraph: dict[int, Tag] = {}
     for note in list(_arxiv_select(article, "note_nodes")):
         if not isinstance(note, Tag):
             continue
@@ -556,12 +553,24 @@ def _normalize_official_html_latexml_notes(article: Any) -> int:
             paragraph.string = (
                 f"<sup>{marker}</sup> " if marker else ""
             ) + content_text
-            notes.append(paragraph)
+            anchor = note.find_parent(["p", "figcaption", "li"]) or note
+            local = by_paragraph.get(id(anchor))
+            if local is None:
+                address = source_selector(note)
+                local = factory.new_tag(
+                    "section",
+                    attrs={
+                        "data-paper-fetch-section-kind": "back_matter",
+                        "data-paper-fetch-source": address,
+                    },
+                )
+                title = factory.new_tag(
+                    "h2", attrs={"data-paper-fetch-source": address}
+                )
+                title.string = "Notes"
+                local.append(title)
+                anchor.insert_after(local)
+                by_paragraph[id(anchor)] = local
+            local.append(paragraph)
         normalized_count += 1
-    if normalized_count:
-        bibliography = article.select_one(".ltx_bibliography")
-        if bibliography is not None:
-            bibliography.insert_before(notes)
-        else:
-            article.append(notes)
     return normalized_count

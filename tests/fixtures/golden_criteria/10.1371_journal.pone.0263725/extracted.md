@@ -8,14 +8,34 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7016
+token_estimate: 7032
 ---
 
 # Social media usage to share information in communication journals: An analysis of social media activity and article citations
 
+## Author contributions
+
+Yasemin Özkent: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Software, Supervision, Validation, Visualization, Writing – original draft, Writing – review & editing
+
+## Competing interests
+
+The authors have declared that no competing interests exist.
+
+## Correspondence
+
+\* E-mail: yaseminuzuntok@selcuk.edu.tr
+
 ## Abstract
 
 Social media has surrounded every area of life, and social media platforms have become indispensable for today’s communication. Many journals use social media actively to promote and disseminate new articles. Its use to share the articles contributes many benefits, such as reaching more people and spreading information faster. However, there is no consensus in the studies that to evaluate between tweeted and non-tweeted papers regarding their citation numbers. Therefore, it was aimed to show the effect of social media on the citations of articles in the top ten communication-based journals. For this purpose, this work evaluated original articles published in the top 10 communication journals in 2018. The top 10 communication-based journals were chosen based on SCImago Journal & Country Rank (cited in 2019). Afterward, it was recorded the traditional citation numbers (Google Scholar and Thompson-Reuters Web of Science) and social media exposure of the articles in January 2021 (nearly three years after the articles’ publication date). It was assumed that this period would allow the impact of the published articles (the citations and Twitter mentions) to be fully observed. Based on this assessment, a positive correlation between exposure to social media and article citations was observed in this study.
+
+## Funding
+
+The authors received no specific funding for this work.
+
+## Data availability
+
+The data underlying the results presented in the study are available from: [https://github.com/yaseminozkent/minimal-data-set.git](https://github.com/yaseminozkent/minimal-data-set.git).
 
 ## Introduction
 
@@ -86,7 +106,7 @@ Table 2
 
 The number of citations, mentions of Twitter and other platforms on the articles journal basis.
 
-| Journals’ name | Articles (n) (%) | Citations (GS)<sup>≠</sup> | Citations (WoS)<sup>≠</sup> | Mentions (Twitter)<sup>≠</sup> | Mentions (Other platforms)<sup>≠</sup> |
+| Journals’ name                         | Articles (n) (%) | Citations (GS)<sup>≠</sup> | Citations (WoS)<sup>≠</sup> | Mentions (Twitter)<sup>≠</sup> | Mentions (Other platforms)<sup>≠</sup> |
 | -------------------------------------- | ---------------- | -------------------------- | --------------------------- | ------------------------------ | -------------------------------------- |
 | **Political Communication**            | 29 (5.1)         | 17 (3–171)                 | 2 (0–36)                    | 35 (10–417)                    | 42 (14–342)                            |
 | **Journal of Advertising**             | 24 (4.2)         | 16 (2–203)                 | 1 (0–10)                    | 0 (0–12)                       | 3.5 (0–878)                            |
@@ -143,22 +163,6 @@ The use of social media platforms in the scientific world will make an important
 The results of this study show that articles with exposure to social media had higher citation rates. There was also a positive correlation between exposure to social media and article citations. Therefore, the scientist and journals should develop new projects to increase the usage of social media.
 
 However, the present study has some limitations. First, it analyzed only the number of citations and the number of tweets and did not evaluate their content or the Twitter account holders. Second, this study evaluated only the top 10 journals in the communication science. Third, multiple factors (such as sending articles to the press at the same time, focusing on some specific communication topics, and evaluating popular topics) may play a role in the emergence of the articles’ impact. Posting articles on Twitter is only one contributor to this impact. Further, this study examined the relationship between the number of Twitter posts and the number of citations of articles. However, the cause of the relationship was not analyzed. Therefore, more work is needed to explain potential causes of the relationships between posts and citations of an article. Nevertheless, this study presented significant findings that highlight the importance of using social media in academia.
-
-## Competing interests
-
-The authors have declared that no competing interests exist.
-
-## Author contributions
-
-Yasemin Özkent: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Software, Supervision, Validation, Visualization, Writing – original draft, Writing – review & editing
-
-## Funding
-
-The authors received no specific funding for this work.
-
-## Data availability
-
-The data underlying the results presented in the study are available from: [https://github.com/yaseminozkent/minimal-data-set.git](https://github.com/yaseminozkent/minimal-data-set.git).
 
 ## References (60 total, showing 60)
 

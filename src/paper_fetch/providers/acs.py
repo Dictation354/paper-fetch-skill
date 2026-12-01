@@ -6,8 +6,6 @@ from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
     ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
     ATYPON_FRONT_MATTER_EXACT_TEXTS,
-    DomHooks,
-    ProviderCleanupRules,
     ProviderFrontMatterRules,
     ProviderHtmlRules,
 )
@@ -20,27 +18,12 @@ from ._registry import BrowserAssetPolicy, ProviderBundle
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["acs"]
 
-ACS_MARKDOWN_PROMO_TOKENS = (
-    "download citation",
-    "download hi-res image",
-    "download to ms-powerpoint",
-    "article recommendations",
-    "article views",
-)
 ACS_FRONT_MATTER_EXACT_TEXTS = (
     *ATYPON_FRONT_MATTER_EXACT_TEXTS,
     "acs publications",
     "american chemical society",
 )
 ACS_FRONT_MATTER_PUBLICATION_KEYWORDS = ("acs", "acs omega")
-# SITE_UI_COPY_REGRESSION_MARKER: ACS Publications post-article chrome owned by
-# the provider cleanup policy; rerun extraction-rules validation when this list changes.
-ACS_POST_CONTENT_BREAK_TOKENS = (
-    "article recommendations",
-    "cited by",
-    "article views",
-    "altmetric",
-)
 ACS_SITE_RULE_OVERRIDES = {
     "candidate_selectors": [
         ".article_content",
@@ -84,10 +67,6 @@ PROVIDER_BUNDLE = ProviderBundle(
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
-        cleanup=ProviderCleanupRules(
-            markdown_promo_tokens=ACS_MARKDOWN_PROMO_TOKENS,
-            post_content_break_tokens=ACS_POST_CONTENT_BREAK_TOKENS,
-        ),
         availability=AvailabilityPolicy(
             name="acs",
             site_rule_overrides=ACS_SITE_RULE_OVERRIDES,
@@ -96,11 +75,6 @@ PROVIDER_BUNDLE = ProviderBundle(
             exact_texts=ACS_FRONT_MATTER_EXACT_TEXTS,
             contains_tokens=ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
             publication_keywords=ACS_FRONT_MATTER_PUBLICATION_KEYWORDS,
-        ),
-        dom_hooks=DomHooks(
-            before_block_normalization=_acs_html.acs_before_block_normalization,
-            render_table=_acs_html.render_acs_table,
-            body_container=_acs_html.acs_body_container,
         ),
     ),
     sources=_PROVIDER_DEFINITION.sources,

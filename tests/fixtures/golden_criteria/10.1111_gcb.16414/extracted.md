@@ -133,122 +133,128 @@ The authors declare no competing interests.
 
 All data used in this study are openly available from the following: GIMMS NDVI are available at [http://poles.tpdc.ac.cn/en/data/9775f2b4-7370-4e5e-a537-3482c9a83d88/](http://poles.tpdc.ac.cn/en/data/9775f2b4-7370-4e5e-a537-3482c9a83d88/). CRU air temperature is available at [https://crudata.uea.ac.uk/cru/data/hrg/cru\_ts\_4.05/cruts.2103051243.v4.05/;](https://crudata.uea.ac.uk/cru/data/hrg/cru_ts_4.05/cruts.2103051243.v4.05/;) C3S soil moisture is available at [https://cds.climate.copernicus.eu/cdsapp#!/dataset/satellite-soil-moisture?tab=overview](https://cds.climate.copernicus.eu/cdsapp#!/dataset/satellite-soil-moisture?tab=overview); CRU-JRA v2.2 solar radiation is available at [https://catalogue.ceda.ac.uk/uuid/7f785c0e80aa4df2b39d068ce7351bbb](https://catalogue.ceda.ac.uk/uuid/7f785c0e80aa4df2b39d068ce7351bbb). MODIS EVI is available at [https://lpdaac.usgs.gov/products/mod13c2v006/](https://lpdaac.usgs.gov/products/mod13c2v006/). All computer codes used in this study are available from the corresponding author upon reasonable request.
 
+## Supporting Information
+
+| Filename                                                                                                                                                                             | Description   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| [gcb16414-sup-0001-FigureS1.docx](https://onlinelibrary.wiley.com/action/downloadSupplement?doi=10.1111%2Fgcb.16414&file=gcb16414-sup-0001-FigureS1.docx)Word 2007 document , 4.4 MB | **Figure S1** |
+
 ## References (59 total, showing 59)
 
-1. Arora, V. K., & Montenegro, A. (2011). Small temperature benefits provided by realistic afforestation efforts. *Nature Geoscience*, 4(8), 514–518. https://doi.org/10.1038/ngeo1182
+1. Arora, V. K., & Montenegro, A. (2011). Small temperature benefits provided by realistic afforestation efforts. *Nature Geoscience*, 4(8), 514–518. [https://doi.org/10.1038/ngeo1182](https://doi.org/10.1038/ngeo1182)
 
-2. Atkinson, D., & Porter, J. R. (1996). Temperature, plant development and crop yields. *Trends in Plant Science*, 1, 119–124. https://doi.org/10.1016/S1360-1385(96)90006-0
+2. Atkinson, D., & Porter, J. R. (1996). Temperature, plant development and crop yields. *Trends in Plant Science*, 1, 119–124. [https://doi.org/10.1016/S1360-1385(96)90006-0](https://doi.org/10.1016/S1360-1385%2896%2990006-0)
 
-3. Buermann, W., Forkel, M., O'Sullivan, M., Sitch, S., Friedlingstein, P., Haverd, V., Jain, A. K., Kato, E., Kautz, M., Lienert, S., Lombardozzi, D., Nabel, J. E. M. S., Tian, H., Wiltshire, A. J., Zhu, D., Smith, W. K., & Richardson, A. D. (2018). Widespread seasonal compensation effects of spring warming on northern plant productivity. *Nature*, 562(7725), 110–114. https://doi.org/10.1038/s41586-018-0555-7
+3. Buermann, W., Forkel, M., O'Sullivan, M., Sitch, S., Friedlingstein, P., Haverd, V., Jain, A. K., Kato, E., Kautz, M., Lienert, S., Lombardozzi, D., Nabel, J. E. M. S., Tian, H., Wiltshire, A. J., Zhu, D., Smith, W. K., & Richardson, A. D. (2018). Widespread seasonal compensation effects of spring warming on northern plant productivity. *Nature*, 562(7725), 110–114. [https://doi.org/10.1038/s41586-018-0555-7](https://doi.org/10.1038/s41586-018-0555-7)
 
-4. Chapin, F. S. (1991). Integrated responses of plants to stress. *Bioscience*, 41, 29–36. https://doi.org/10.2307/1311538
+4. Chapin, F. S. (1991). Integrated responses of plants to stress. *Bioscience*, 41, 29–36. [https://doi.org/10.2307/1311538](https://doi.org/10.2307/1311538)
 
-5. Chapin, F. S., Matson, P., & Mooney, H. A. (2002). Principles of terrestrial ecosystem eology. https://doi.org/10.1007/978-1-4419-9504-9
+5. Chapin, F. S., Matson, P., & Mooney, H. A. (2002). Principles of terrestrial ecosystem eology. [https://doi.org/10.1007/978-1-4419-9504-9](https://doi.org/10.1007/978-1-4419-9504-9)
 
-6. Chen, A., Huang, L., Liu, Q., & Piao, S. (2021). Optimal temperature of vegetation productivity and its linkage with climate and elevation on the Tibetan Plateau. *Global Change Biology*, 27, 1942–1951. https://doi.org/10.1111/gcb.15542
+6. Chen, A., Huang, L., Liu, Q., & Piao, S. (2021). Optimal temperature of vegetation productivity and its linkage with climate and elevation on the Tibetan Plateau. *Global Change Biology*, 27, 1942–1951. [https://doi.org/10.1111/gcb.15542](https://doi.org/10.1111/gcb.15542)
 
-7. Chen, C., Park, T., Wang, X., Piao, S., Xu, B., Chaturvedi, R. K., Fuchs, R., Brovkin, V., Ciais, P., Fensholt, R., Tømmervik, H., Bala, G., Zhu, Z., Nemani, R. R., & Myneni, R. B. (2019). China and India lead in greening of the world through land-use management. *Nature Sustainability*, 2(2), 122–129. https://doi.org/10.1038/s41893-019-0220-7
+7. Chen, C., Park, T., Wang, X., Piao, S., Xu, B., Chaturvedi, R. K., Fuchs, R., Brovkin, V., Ciais, P., Fensholt, R., Tømmervik, H., Bala, G., Zhu, Z., Nemani, R. R., & Myneni, R. B. (2019). China and India lead in greening of the world through land-use management. *Nature Sustainability*, 2(2), 122–129. [https://doi.org/10.1038/s41893-019-0220-7](https://doi.org/10.1038/s41893-019-0220-7)
 
-8. Chen, J., Ju, W., Ciais, P., Viovy, N., & Lu, X. (2019). Vegetation structural change since 1981 significantly enhanced the terrestrial carbon sink. *Nature Communications*, 10(1), 4259. https://doi.org/10.1038/s41467-019-12257-8
+8. Chen, J., Ju, W., Ciais, P., Viovy, N., & Lu, X. (2019). Vegetation structural change since 1981 significantly enhanced the terrestrial carbon sink. *Nature Communications*, 10(1), 4259. [https://doi.org/10.1038/s41467-019-12257-8](https://doi.org/10.1038/s41467-019-12257-8)
 
-9. Chen, X., Wang, D., Chen, J., Wang, C., & Shen, M. (2018). The mixed pixel effect in land surface phenology: A simulation study. *Remote Sensing of Environment*, 211, 338–344. https://doi.org/10.1016/j.rse.2018.04.030
+9. Chen, X., Wang, D., Chen, J., Wang, C., & Shen, M. (2018). The mixed pixel effect in land surface phenology: A simulation study. *Remote Sensing of Environment*, 211, 338–344. [https://doi.org/10.1016/j.rse.2018.04.030](https://doi.org/10.1016/j.rse.2018.04.030)
 
-10. Cheng, L., Zhang, L., Wang, Y., Canadell, J. G., Chiew, F. H. S., Beringer, J., Li, L., Miralles, D. G., Piao, S., & Zhang, Y. (2017). Recent increases in terrestrial carbon uptake at little cost to the water cycle. *Nature Communications*, 8(1), 110. https://doi.org/10.1038/s41467-017-00114-5
+10. Cheng, L., Zhang, L., Wang, Y., Canadell, J. G., Chiew, F. H. S., Beringer, J., Li, L., Miralles, D. G., Piao, S., & Zhang, Y. (2017). Recent increases in terrestrial carbon uptake at little cost to the water cycle. *Nature Communications*, 8(1), 110. [https://doi.org/10.1038/s41467-017-00114-5](https://doi.org/10.1038/s41467-017-00114-5)
 
-11. Clark, J. S., Salk, C., Melillo, J., & Mohan, J. (2015). Tree phenology responses to winter chilling, spring warming, at north and south range limits. *Functional Ecology*, 28(6), 1344–1355. https://doi.org/10.1111/1365-2435.12309
+11. Clark, J. S., Salk, C., Melillo, J., & Mohan, J. (2015). Tree phenology responses to winter chilling, spring warming, at north and south range limits. *Functional Ecology*, 28(6), 1344–1355. [https://doi.org/10.1111/1365-2435.12309](https://doi.org/10.1111/1365-2435.12309)
 
-12. Cleland, E. E., Chuine, I., Menzel, A., Mooney, H. A., & Schwartz, M. D. (2007). Shifting plant phenology in response to global change. *Trends in Ecology & Evolution*, 22, 357–365. https://doi.org/10.1016/j.tree.2007.04.003
+12. Cleland, E. E., Chuine, I., Menzel, A., Mooney, H. A., & Schwartz, M. D. (2007). Shifting plant phenology in response to global change. *Trends in Ecology & Evolution*, 22, 357–365. [https://doi.org/10.1016/j.tree.2007.04.003](https://doi.org/10.1016/j.tree.2007.04.003)
 
-13. Cong, N., Wang, T., Nan, H., Ma, Y., Wang, X., Myneni, R. B., & Piao, S. (2013). Changes in satellite-derived spring vegetation green-up date and its linkage to climate in China from 1982 to 2010: A multimethod analysis. *Global Change Biology*, 19(3), 881–891. https://doi.org/10.1111/gcb.12077
+13. Cong, N., Wang, T., Nan, H., Ma, Y., Wang, X., Myneni, R. B., & Piao, S. (2013). Changes in satellite-derived spring vegetation green-up date and its linkage to climate in China from 1982 to 2010: A multimethod analysis. *Global Change Biology*, 19(3), 881–891. [https://doi.org/10.1111/gcb.12077](https://doi.org/10.1111/gcb.12077)
 
-14. Didan, K. (2015). MOD13C2 MODIS/Terra Vegetation Indices Monthly L3 Global 0.05Deg CMG V006 \[Data set\]. NASA EOSDIS Land Processes DAAC. https://doi.org/10.5067/MODIS/MOD13C2.006
+14. Didan, K. (2015). MOD13C2 MODIS/Terra Vegetation Indices Monthly L3 Global 0.05Deg CMG V006 \[Data set\]. NASA EOSDIS Land Processes DAAC. [https://doi.org/10.5067/MODIS/MOD13C2.006](https://doi.org/10.5067/MODIS/MOD13C2.006)
 
-15. Finger, R., Turetsky, M. R., Kielland, K., Ruess, R. W., Mack, M. C., & Euskirchen, E. S. (2016). Effects of permafrost thaw on nitrogen availability and plant-soil interactions in a boreal Alaskan lowland. *Journal of Ecology*, 104, 1542–1554. https://doi.org/10.1111/1365-2745.12639
+15. Finger, R., Turetsky, M. R., Kielland, K., Ruess, R. W., Mack, M. C., & Euskirchen, E. S. (2016). Effects of permafrost thaw on nitrogen availability and plant-soil interactions in a boreal Alaskan lowland. *Journal of Ecology*, 104, 1542–1554. [https://doi.org/10.1111/1365-2745.12639](https://doi.org/10.1111/1365-2745.12639)
 
-16. Friedl, M. A., Sulla-Menashe, D., Tan, B., Schneider, A., Ramankutty, N., Sibley, A., & Huang, X. (2010). MODIS Collection 5 global land cover: Algorithm refinements and characterization of new datasets. *Remote Sensing of Environment*, 114(1), 168–182. https://doi.org/10.1016/j.rse.2009.08.016
+16. Friedl, M. A., Sulla-Menashe, D., Tan, B., Schneider, A., Ramankutty, N., Sibley, A., & Huang, X. (2010). MODIS Collection 5 global land cover: Algorithm refinements and characterization of new datasets. *Remote Sensing of Environment*, 114(1), 168–182. [https://doi.org/10.1016/j.rse.2009.08.016](https://doi.org/10.1016/j.rse.2009.08.016)
 
 17. Friedlingstein, P., O'Sullivan, M., Jones, M., Andrew, R., Hauck, J., Olsen, A., Peters, G. P., Peters, W., Pongratz, J., Sitch, S., Le Quéré, C., Canadell, J. G., Ciais, P., Jackson, R. B., Alin, S., Aragão, L. E. O. C., Arneth, A., Arora, V., Bates, N. R., … Zaehle, S. (2020). Global Carbon Budget 2020. *Earth System Science Data*, 12, 3269–3340. https://doi.org/10.5194/essd-12-3269-2020
 
-18. Fu, Y. H., Zhao, H., Piao, S., Peaucelle, M., Peng, S., Zhou, G., Ciais, P., Huang, M., Menzel, A., Peñuelas, J., Song, Y., Vitasse, Y., Zeng, Z., & Janssens, I. A. (2015). Declining global warming effects on the phenology of spring leaf unfolding. *Nature*, 526(7571), 104–107. https://doi.org/10.1038/nature15402
+18. Fu, Y. H., Zhao, H., Piao, S., Peaucelle, M., Peng, S., Zhou, G., Ciais, P., Huang, M., Menzel, A., Peñuelas, J., Song, Y., Vitasse, Y., Zeng, Z., & Janssens, I. A. (2015). Declining global warming effects on the phenology of spring leaf unfolding. *Nature*, 526(7571), 104–107. [https://doi.org/10.1038/nature15402](https://doi.org/10.1038/nature15402)
 
-19. Gao, M., Piao, S., Chen, A., Yang, H., Liu, Q., Fu, Y. H., & Janssens, I. A. (2019). Divergent changes in the elevational gradient of vegetation activities over the last 30 years. *Nature Communications*, 10(1), 2970. https://doi.org/10.1038/s41467-019-11035-w
+19. Gao, M., Piao, S., Chen, A., Yang, H., Liu, Q., Fu, Y. H., & Janssens, I. A. (2019). Divergent changes in the elevational gradient of vegetation activities over the last 30 years. *Nature Communications*, 10(1), 2970. [https://doi.org/10.1038/s41467-019-11035-w](https://doi.org/10.1038/s41467-019-11035-w)
 
-20. Gonsamo, A., Chen, J. M., & Ooi, Y. W. (2017). Peak season plant activity shift towards spring is reflected by increasing carbon uptake by extratropical ecosystems. *Global Change Biology*, 24, 2117–2128. https://doi.org/10.1111/gcb.14001
+20. Gonsamo, A., Chen, J. M., & Ooi, Y. W. (2017). Peak season plant activity shift towards spring is reflected by increasing carbon uptake by extratropical ecosystems. *Global Change Biology*, 24, 2117–2128. [https://doi.org/10.1111/gcb.14001](https://doi.org/10.1111/gcb.14001)
 
-21. Gordo, O., & Sanz, J. J. (2009). Long-term temporal changes of plant phenology in the Western Mediterranean. *Global Change Biology*, 15, 1930–1948. https://doi.org/10.1111/j.1365-2486.2009.01851.x
+21. Gordo, O., & Sanz, J. J. (2009). Long-term temporal changes of plant phenology in the Western Mediterranean. *Global Change Biology*, 15, 1930–1948. [https://doi.org/10.1111/j.1365-2486.2009.01851.x](https://doi.org/10.1111/j.1365-2486.2009.01851.x)
 
-22. Harris, I., Jones, P. D., Osborn, T. J., & Lister, D. H. (2014). Updated high-resolution grids of monthly climatic observations–The CRU TS3. 10 Dataset. *International Journal of Climatology*, 34(3), 623–642. https://doi.org/10.1002/joc.3711
+22. Harris, I., Jones, P. D., Osborn, T. J., & Lister, D. H. (2014). Updated high-resolution grids of monthly climatic observations–The CRU TS3. 10 Dataset. *International Journal of Climatology*, 34(3), 623–642. [https://doi.org/10.1002/joc.3711](https://doi.org/10.1002/joc.3711)
 
-23. Harris, I., Osborn, T. J., Jones, P., & Lister, D. (2020). Version 4 of the CRU TS monthly high-resolution gridded multivariate climate dataset. *Scientific Data*, 7(1), 109. https://doi.org/10.1038/s41597-020-0453-3
+23. Harris, I., Osborn, T. J., Jones, P., & Lister, D. (2020). Version 4 of the CRU TS monthly high-resolution gridded multivariate climate dataset. *Scientific Data*, 7(1), 109. [https://doi.org/10.1038/s41597-020-0453-3](https://doi.org/10.1038/s41597-020-0453-3)
 
-24. Huang, M., Piao, S., Ciais, O., Peñuelas, J., Wang, X., Keenan, T., Peng, S., Berry, J. A., Wang, K., Mao, J., Alkama, R., Cescatti, A., Cuntz, M., De Deurwaerder, H., Gao, M., He, Y., Liu, Y., Luo, Y., Myneni, R. B., … Jassens, I. (2019). Air temperature optima of vegetation productivity across global biomes. *Nature Ecology & Evolution*, 3, 772–779. https://doi.org/10.1038/s41559-019-0838-x
+24. Huang, M., Piao, S., Ciais, O., Peñuelas, J., Wang, X., Keenan, T., Peng, S., Berry, J. A., Wang, K., Mao, J., Alkama, R., Cescatti, A., Cuntz, M., De Deurwaerder, H., Gao, M., He, Y., Liu, Y., Luo, Y., Myneni, R. B., … Jassens, I. (2019). Air temperature optima of vegetation productivity across global biomes. *Nature Ecology & Evolution*, 3, 772–779. [https://doi.org/10.1038/s41559-019-0838-x](https://doi.org/10.1038/s41559-019-0838-x)
 
-25. Kardol, P., Cregger, M., Campany, C., & Classen, A. (2010). Soil ecosystem functioning under climate change: Plant species and community effects. *Ecology*, 91(3), 767–781. https://doi.org/10.1890/09-0135.1
+25. Kardol, P., Cregger, M., Campany, C., & Classen, A. (2010). Soil ecosystem functioning under climate change: Plant species and community effects. *Ecology*, 91(3), 767–781. [https://doi.org/10.1890/09-0135.1](https://doi.org/10.1890/09-0135.1)
 
-26. Kaufmann, R. K., Zhou, L., Knyazikhin, Y., Shabanov, V., Myneni, R. B., & Tucker, C. J. (2000). Effect of orbital drift and sensor changes on the time series of AVHRR vegetation index data. *IEEE Transactions on Geoscience and Remote Sensing*, 38(6), 2584–2597. https://doi.org/10.1109/36.885205
+26. Kaufmann, R. K., Zhou, L., Knyazikhin, Y., Shabanov, V., Myneni, R. B., & Tucker, C. J. (2000). Effect of orbital drift and sensor changes on the time series of AVHRR vegetation index data. *IEEE Transactions on Geoscience and Remote Sensing*, 38(6), 2584–2597. [https://doi.org/10.1109/36.885205](https://doi.org/10.1109/36.885205)
 
-27. Keenan, T. F., Prentice, I. C., Canadell, J. G., Williams, C. A., Wang, H., Raupach, M., & Collatz, G. J. (2016). Recent pause in the growth rate of atmospheric CO<sub>2</sub> due to enhanced terrestrial carbon uptake. *Nature Communications*, 7(1), 13428. https://doi.org/10.1038/ncomms13428
+27. Keenan, T. F., Prentice, I. C., Canadell, J. G., Williams, C. A., Wang, H., Raupach, M., & Collatz, G. J. (2016). Recent pause in the growth rate of atmospheric CO<sub>2</sub> due to enhanced terrestrial carbon uptake. *Nature Communications*, 7(1), 13428. [https://doi.org/10.1038/ncomms13428](https://doi.org/10.1038/ncomms13428)
 
-28. Keuper, F., Bodegom, P., Dorrepaal, E., Weedon, J. T., Hal, J. V., Logtestijn, R., & Aerts, R. (2012). A frozen feast: Thawing permafrost increases plant-available nitrogen in subarctic peatlands. *Global Change Biology*, 18(6), 1998–2007. https://doi.org/10.1111/j.1365-2486.2012.02663.x
+28. Keuper, F., Bodegom, P., Dorrepaal, E., Weedon, J. T., Hal, J. V., Logtestijn, R., & Aerts, R. (2012). A frozen feast: Thawing permafrost increases plant-available nitrogen in subarctic peatlands. *Global Change Biology*, 18(6), 1998–2007. [https://doi.org/10.1111/j.1365-2486.2012.02663.x](https://doi.org/10.1111/j.1365-2486.2012.02663.x)
 
-29. Kobayashi, S., Ota, Y., Harada, Y., Ebita, A., Moriya, M., Onoda, H., Onogi, K., Kamahori, H., Kobayashi, C., Endo, H., Miyaoka, K., & Takahashi, K. (2015). The JRA-55 reanalysis: General specifications and basic characteristics. *Journal of the Meteorological Society of Japan Series II*, 93(1), 5–48. https://doi.org/10.2151/jmsj.2015-001
+29. Kobayashi, S., Ota, Y., Harada, Y., Ebita, A., Moriya, M., Onoda, H., Onogi, K., Kamahori, H., Kobayashi, C., Endo, H., Miyaoka, K., & Takahashi, K. (2015). The JRA-55 reanalysis: General specifications and basic characteristics. *Journal of the Meteorological Society of Japan Series II*, 93(1), 5–48. [https://doi.org/10.2151/jmsj.2015-001](https://doi.org/10.2151/jmsj.2015-001)
 
-30. Lian, X., Jeong, S., Park, C., Xu, H., Li, L., Wang, T., Gentine, P., Peñuelas, J., & Piao, S. (2022). Biophysical impacts of northern vegetation changes on seasonal warming patterns. *Nature Communications*, 13, 3925. https://doi.org/10.1038/s41467-022-31671-z
+30. Lian, X., Jeong, S., Park, C., Xu, H., Li, L., Wang, T., Gentine, P., Peñuelas, J., & Piao, S. (2022). Biophysical impacts of northern vegetation changes on seasonal warming patterns. *Nature Communications*, 13, 3925. [https://doi.org/10.1038/s41467-022-31671-z](https://doi.org/10.1038/s41467-022-31671-z)
 
-31. Lian, X., Piao, S., Chen, A., Wang, K., Li, X., Buermann, W., Huntingford, C., Peñuelas, J., Xu, H., & Myneni, R. (2021). Seasonal biological carryover dominates northern vegetation growth. *Nature Communications*, 12, 983. https://doi.org/10.1038/s41467-021-21223-2
+31. Lian, X., Piao, S., Chen, A., Wang, K., Li, X., Buermann, W., Huntingford, C., Peñuelas, J., Xu, H., & Myneni, R. (2021). Seasonal biological carryover dominates northern vegetation growth. *Nature Communications*, 12, 983. [https://doi.org/10.1038/s41467-021-21223-2](https://doi.org/10.1038/s41467-021-21223-2)
 
-32. Lian, X., Piao, S., Li, L., Li, Y., Huntingford, C., Ciais, P., Cescatti, A., Janssens, I. A., Peñuelas, J., Buermann, W., Chen, A., Li, X., Myneni, R. B., Wang, X., Wang, Y., Yang, Y., Zeng, Z., Zhang, Y., & McVicar, T. R. (2020). Summer soil drying exacerbated by earlier spring greening of northern vegetation. *Science Advances*, 6, eaax0255. https://doi.org/10.1126/sciadv.aax0255
+32. Lian, X., Piao, S., Li, L., Li, Y., Huntingford, C., Ciais, P., Cescatti, A., Janssens, I. A., Peñuelas, J., Buermann, W., Chen, A., Li, X., Myneni, R. B., Wang, X., Wang, Y., Yang, Y., Zeng, Z., Zhang, Y., & McVicar, T. R. (2020). Summer soil drying exacerbated by earlier spring greening of northern vegetation. *Science Advances*, 6, eaax0255. [https://doi.org/10.1126/sciadv.aax0255](https://doi.org/10.1126/sciadv.aax0255)
 
-33. Lim, P. O., Kim, H. J., & Gil Nam, H. (2007). Leaf senescence. *Annual Review of Plant Biology*, 58, 115–136. https://doi.org/10.1146/annurev.arplant.57.032905.105316
+33. Lim, P. O., Kim, H. J., & Gil Nam, H. (2007). Leaf senescence. *Annual Review of Plant Biology*, 58, 115–136. [https://doi.org/10.1146/annurev.arplant.57.032905.105316](https://doi.org/10.1146/annurev.arplant.57.032905.105316)
 
-34. Meng, F., Huang, L., Chen, A., Zhang, Y., & Piao, S. (2021). Spring and autumn phenology across the Tibetan Plateau inferred from normalized difference vegetation index and solar-induced chlorophyll fluorescence. *Big Earth Data*, 5, 182–200. https://doi.org/10.1080/20964471.2021.1920661
+34. Meng, F., Huang, L., Chen, A., Zhang, Y., & Piao, S. (2021). Spring and autumn phenology across the Tibetan Plateau inferred from normalized difference vegetation index and solar-induced chlorophyll fluorescence. *Big Earth Data*, 5, 182–200. [https://doi.org/10.1080/20964471.2021.1920661](https://doi.org/10.1080/20964471.2021.1920661)
 
-35. Menzel, A., Sparks, T. H., Estrella, N., Koch, E., Aasa, A., Ahas, R., Alm-Kübler, K., Bissolli, P., Braslavska, O., Briede, A., Chmielewski, F. M., Crepinsek, Z., Curnel, Y., Dahl, A., Defila, C., Donnelly, A., Filella, Y., Jatczak, K., Mage, F., … Zust, A. (2006). European phenological response to climate change matches the warming pattern. *Global Change Biology*, 12(10), 1969–1976. https://doi.org/10.1111/j.1365-2486.2006.01193.x
+35. Menzel, A., Sparks, T. H., Estrella, N., Koch, E., Aasa, A., Ahas, R., Alm-Kübler, K., Bissolli, P., Braslavska, O., Briede, A., Chmielewski, F. M., Crepinsek, Z., Curnel, Y., Dahl, A., Defila, C., Donnelly, A., Filella, Y., Jatczak, K., Mage, F., … Zust, A. (2006). European phenological response to climate change matches the warming pattern. *Global Change Biology*, 12(10), 1969–1976. [https://doi.org/10.1111/j.1365-2486.2006.01193.x](https://doi.org/10.1111/j.1365-2486.2006.01193.x)
 
-36. Nemani, R. R., Keeling, C. D., Hashimoto, H., Jolly, W. M., Piper, S. C., Tucker, C. J., Myneni, R. B., & Running, S. W. (2003). Climate-driven increases in global terrestrial net primary production from 1982 to 1999. *Science*, 300, 1560–1563. https://doi.org/10.1126/science.1082750
+36. Nemani, R. R., Keeling, C. D., Hashimoto, H., Jolly, W. M., Piper, S. C., Tucker, C. J., Myneni, R. B., & Running, S. W. (2003). Climate-driven increases in global terrestrial net primary production from 1982 to 1999. *Science*, 300, 1560–1563. [https://doi.org/10.1126/science.1082750](https://doi.org/10.1126/science.1082750)
 
-37. Park, H., Jeong, S., Ho, C., Kim, J., Brown, M., & Schaepman, M. (2015). Nonlinear response of vegetation green-up to local temperature variations in temperate and boreal forests in the Northern Hemisphere. *Remote Sensing of Environment*, 165, 100–108. https://doi.org/10.1016/j.rse.2015.04.030
+37. Park, H., Jeong, S., Ho, C., Kim, J., Brown, M., & Schaepman, M. (2015). Nonlinear response of vegetation green-up to local temperature variations in temperate and boreal forests in the Northern Hemisphere. *Remote Sensing of Environment*, 165, 100–108. [https://doi.org/10.1016/j.rse.2015.04.030](https://doi.org/10.1016/j.rse.2015.04.030)
 
-38. Peng, S., Piao, S., Ciais, P., Myneni, R. B., Chen, A., Chevallier, F., Dolman, A. J., Janssens, I. A., Peñuelas, J., Zhang, G., Vicca, S., Wan, S., Wang, S., & Zeng, H. (2013). Asymmetric effects of daytime and night-time warming on Northern Hemisphere vegetation. *Nature*, 501, 88–92. https://doi.org/10.1038/nature12434
+38. Peng, S., Piao, S., Ciais, P., Myneni, R. B., Chen, A., Chevallier, F., Dolman, A. J., Janssens, I. A., Peñuelas, J., Zhang, G., Vicca, S., Wan, S., Wang, S., & Zeng, H. (2013). Asymmetric effects of daytime and night-time warming on Northern Hemisphere vegetation. *Nature*, 501, 88–92. [https://doi.org/10.1038/nature12434](https://doi.org/10.1038/nature12434)
 
-39. Piao, S., Fang, J., Zhou, L., Ciais, P., & Zhu, B. (2006). Variations in satellite-derived phenology in China's temperate vegetation. *Global Change Biology*, 12, 672–685. https://doi.org/10.1111/j.1365-2486.2006.01123.x
+39. Piao, S., Fang, J., Zhou, L., Ciais, P., & Zhu, B. (2006). Variations in satellite-derived phenology in China's temperate vegetation. *Global Change Biology*, 12, 672–685. [https://doi.org/10.1111/j.1365-2486.2006.01123.x](https://doi.org/10.1111/j.1365-2486.2006.01123.x)
 
-40. Piao, S., Liu, Q., Chen, A., Janssens, I. A., Fu, Y., Dai, J., Liu, L., Lian, X., Shen, M., & Zhu, X. (2019). Plant phenology and global climate change: Current progresses and challenges. *Global Change Biology*, 25, 1922–1940. https://doi.org/10.1111/gcb.14619
+40. Piao, S., Liu, Q., Chen, A., Janssens, I. A., Fu, Y., Dai, J., Liu, L., Lian, X., Shen, M., & Zhu, X. (2019). Plant phenology and global climate change: Current progresses and challenges. *Global Change Biology*, 25, 1922–1940. [https://doi.org/10.1111/gcb.14619](https://doi.org/10.1111/gcb.14619)
 
-41. Piao, S., Wang, J., Li, X., Xu, H., & Zhang, Y. (2022). Spatio-temporal changes in the speed of canopy development and senescence in temperate China. *Global Change Biology*. https://doi.org/10.1111/gcb.16408
+41. Piao, S., Wang, J., Li, X., Xu, H., & Zhang, Y. (2022). Spatio-temporal changes in the speed of canopy development and senescence in temperate China. *Global Change Biology*. [https://doi.org/10.1111/gcb.16408](https://doi.org/10.1111/gcb.16408)
 
-42. Piao, S., Wang, X., Park, T., Chen, C., Lian, X., He, Y., Bjerke, J., Chen, A., Ciais, P., Tømmervik, H., Nemani, R., & Myneni, R. B. (2020). Characteristics, drivers and feedbacks of global greening. *Nature Reviews Earth & Environment*, 1(1), 14–27. https://doi.org/10.1038/s43017-019-0001-x
+42. Piao, S., Wang, X., Park, T., Chen, C., Lian, X., He, Y., Bjerke, J., Chen, A., Ciais, P., Tømmervik, H., Nemani, R., & Myneni, R. B. (2020). Characteristics, drivers and feedbacks of global greening. *Nature Reviews Earth & Environment*, 1(1), 14–27. [https://doi.org/10.1038/s43017-019-0001-x](https://doi.org/10.1038/s43017-019-0001-x)
 
-43. Reich, P. B., Walters, M., & Ellsworth, D. (1992). Leaf life-span in relation to leaf, plant, and stand characteristics among diverse ecosystems. *Ecological Monographs*, 62, 365–392. https://doi.org/10.2307/2937116
+43. Reich, P. B., Walters, M., & Ellsworth, D. (1992). Leaf life-span in relation to leaf, plant, and stand characteristics among diverse ecosystems. *Ecological Monographs*, 62, 365–392. [https://doi.org/10.2307/2937116](https://doi.org/10.2307/2937116)
 
-44. Rundquist, B. C., & Harrington, J. A. (2000). The effects of climatic factors on vegetation dynamics of tallgrass and shortgrass cover. *Geocarto International*, 15(3), 33–38. https://doi.org/10.1080/10106040008542161
+44. Rundquist, B. C., & Harrington, J. A. (2000). The effects of climatic factors on vegetation dynamics of tallgrass and shortgrass cover. *Geocarto International*, 15(3), 33–38. [https://doi.org/10.1080/10106040008542161](https://doi.org/10.1080/10106040008542161)
 
-45. Seyednasrollah, B., Swenson, J. J., Domec, J. C., & Clark, J. S. (2018). Leaf phenology paradox: Why warming matters most where it is already warm. *Remote Sensing of Environment*, 209, 446–455. https://doi.org/10.1016/j.rse.2018.02.059
+45. Seyednasrollah, B., Swenson, J. J., Domec, J. C., & Clark, J. S. (2018). Leaf phenology paradox: Why warming matters most where it is already warm. *Remote Sensing of Environment*, 209, 446–455. [https://doi.org/10.1016/j.rse.2018.02.059](https://doi.org/10.1016/j.rse.2018.02.059)
 
-46. Shevliakova, E., Stouffer, R. J., Malyshev, S., Krasting, J. P., Hurtt, G. C., & Pacala, S. W. (2013). Historical warming reduced due to enhanced land carbon uptake. *Proceedings of the National Academy of Sciences of the United States of America*, 110(42), 16730–16735. https://doi.org/10.1073/pnas.1314047110
+46. Shevliakova, E., Stouffer, R. J., Malyshev, S., Krasting, J. P., Hurtt, G. C., & Pacala, S. W. (2013). Historical warming reduced due to enhanced land carbon uptake. *Proceedings of the National Academy of Sciences of the United States of America*, 110(42), 16730–16735. [https://doi.org/10.1073/pnas.1314047110](https://doi.org/10.1073/pnas.1314047110)
 
 47. Tucker, C. J., Pinzon, J. E., & Brown, M. E. (2004). Global inventory modeling and mapping studies. NA94apr15b.n11-VIg, 2.0, Global Land Cover Facility, University of Maryland, College Park, MD, 04/15/1994.
 
-48. Tucker, C. J., Pinzon, J. E., Brown, M. E., Slayback, D. A., Pak, E. W., Mahoney, R., Vermote, E. F., & El Saleous, N. (2005). An extended AVHRR 8-km NDVI dataset compatible with MODIS and SPOT vegetation NDVI data. *International Journal of Remote Sensing*, 26(20), 4485–4498. https://doi.org/10.1080/01431160500168686
+48. Tucker, C. J., Pinzon, J. E., Brown, M. E., Slayback, D. A., Pak, E. W., Mahoney, R., Vermote, E. F., & El Saleous, N. (2005). An extended AVHRR 8-km NDVI dataset compatible with MODIS and SPOT vegetation NDVI data. *International Journal of Remote Sensing*, 26(20), 4485–4498. [https://doi.org/10.1080/01431160500168686](https://doi.org/10.1080/01431160500168686)
 
-49. Wang, L., Tian, F., Wang, Y., Wu, Z., Schurgers, G., & Fensholt, R. (2018). Acceleration of global vegetation greenup from combined effects of climate change and human land management. *Global Change Biology*, 24(11), 5484–5499. https://doi.org/10.1111/gcb.14369
+49. Wang, L., Tian, F., Wang, Y., Wu, Z., Schurgers, G., & Fensholt, R. (2018). Acceleration of global vegetation greenup from combined effects of climate change and human land management. *Global Change Biology*, 24(11), 5484–5499. [https://doi.org/10.1111/gcb.14369](https://doi.org/10.1111/gcb.14369)
 
-50. Winkler, A. J., Myneni, R. B., Alexandrov, G. A., & Brovkin, V. (2019). Earth system models underestimate carbon fixation by plants in the high latitudes. *Nature Communications*, 10, 885. https://doi.org/10.1038/s41467-019-08633-z
+50. Winkler, A. J., Myneni, R. B., Alexandrov, G. A., & Brovkin, V. (2019). Earth system models underestimate carbon fixation by plants in the high latitudes. *Nature Communications*, 10, 885. [https://doi.org/10.1038/s41467-019-08633-z](https://doi.org/10.1038/s41467-019-08633-z)
 
-51. Xu, C., Liu, H., Williams, A. P., Yin, Y., & Wu, X. (2016). Trends toward an earlier peak of the growing season in Northern Hemisphere mid-latitudes. *Global Change Biology*, 22, 2852–2860. https://doi.org/10.1111/gcb.13224
+51. Xu, C., Liu, H., Williams, A. P., Yin, Y., & Wu, X. (2016). Trends toward an earlier peak of the growing season in Northern Hemisphere mid-latitudes. *Global Change Biology*, 22, 2852–2860. [https://doi.org/10.1111/gcb.13224](https://doi.org/10.1111/gcb.13224)
 
-52. Yuan, W., Zheng, Y., Piao, S., Ciais, P., Lombardozzi, D., Wang, Y., Ryu, Y., Chen, G., Dong, W., Hu, Z., Jain, A. K., Jiang, C., Kato, E., Li, S., Lienert, S., Liu, S., Nabel, J. E. M. S., Qin, Z., Quine, T., … Yang, S. (2019). Increased atmospheric vapor pressure deficit reduces global vegetation growth. *Science Advances*, 5(8), eaax1396. https://doi.org/10.1126/sciadv.aax1396
+52. Yuan, W., Zheng, Y., Piao, S., Ciais, P., Lombardozzi, D., Wang, Y., Ryu, Y., Chen, G., Dong, W., Hu, Z., Jain, A. K., Jiang, C., Kato, E., Li, S., Lienert, S., Liu, S., Nabel, J. E. M. S., Qin, Z., Quine, T., … Yang, S. (2019). Increased atmospheric vapor pressure deficit reduces global vegetation growth. *Science Advances*, 5(8), eaax1396. [https://doi.org/10.1126/sciadv.aax1396](https://doi.org/10.1126/sciadv.aax1396)
 
-53. Zeng, Z., Peng, L., & Piao, S. (2018). Response of terrestrial evapotranspiration to earth's greening. *Current Opinion in Environmental Sustainability*, 33, 9–25. https://doi.org/10.1016/j.cosust.2018.03.001
+53. Zeng, Z., Peng, L., & Piao, S. (2018). Response of terrestrial evapotranspiration to earth's greening. *Current Opinion in Environmental Sustainability*, 33, 9–25. [https://doi.org/10.1016/j.cosust.2018.03.001](https://doi.org/10.1016/j.cosust.2018.03.001)
 
-54. Zeng, Z., Piao, S., Li, L., Zhou, L., Ciais, P., Wang, T., Li, Y., Lian, X., Wood, E. F., Friedlingstein, P., Mao, J., Estes, L. D., Myneni, R. B., Peng, S., Shi, X., Seneviratne, S. I., & Wang, Y. (2017). Climate mitigation from vegetation biophysical feedbacks during the past three decades. *Nature Climate Change*, 7, 432–436. https://doi.org/10.1038/nclimate3299
+54. Zeng, Z., Piao, S., Li, L., Zhou, L., Ciais, P., Wang, T., Li, Y., Lian, X., Wood, E. F., Friedlingstein, P., Mao, J., Estes, L. D., Myneni, R. B., Peng, S., Shi, X., Seneviratne, S. I., & Wang, Y. (2017). Climate mitigation from vegetation biophysical feedbacks during the past three decades. *Nature Climate Change*, 7, 432–436. [https://doi.org/10.1038/nclimate3299](https://doi.org/10.1038/nclimate3299)
 
-55. Zhang, Y., Commane, R., Zhou, S., Williams, A. P., & Gentine, G. (2020). Light limitation regulates the response of autumn terrestrial carbon uptake to warming. *Nature Climate Change*, 10(8), 1–5. https://doi.org/10.1038/s41558-020-0806-0
+55. Zhang, Y., Commane, R., Zhou, S., Williams, A. P., & Gentine, G. (2020). Light limitation regulates the response of autumn terrestrial carbon uptake to warming. *Nature Climate Change*, 10(8), 1–5. [https://doi.org/10.1038/s41558-020-0806-0](https://doi.org/10.1038/s41558-020-0806-0)
 
-56. Zhang, Y., Joiner, J., Alemohammad, S. H., Zhou, S., & Gentine, P. (2018). A global spatially contiguous solar-induced fluorescence (CSIF) dataset using neural networks. *Biogeosciences*, 15, 5779–5800. https://doi.org/10.5194/bg-15-5779-2018
+56. Zhang, Y., Joiner, J., Alemohammad, S. H., Zhou, S., & Gentine, P. (2018). A global spatially contiguous solar-induced fluorescence (CSIF) dataset using neural networks. *Biogeosciences*, 15, 5779–5800. [https://doi.org/10.5194/bg-15-5779-2018](https://doi.org/10.5194/bg-15-5779-2018)
 
-57. Zhang, Y., Keenan, T., & Zhou, S. (2021). Exacerbated drought impacts on global ecosystems due to structural overshoot. *Nature Ecology & Evolution*, 5, 1490–1498. https://doi.org/10.1038/s41559-021-01551-8
+57. Zhang, Y., Keenan, T., & Zhou, S. (2021). Exacerbated drought impacts on global ecosystems due to structural overshoot. *Nature Ecology & Evolution*, 5, 1490–1498. [https://doi.org/10.1038/s41559-021-01551-8](https://doi.org/10.1038/s41559-021-01551-8)
 
-58. Zhou, L., Tucker, C. J., Kaufmann, R. K., Slayback, D., Shabanov, N. V., & Myneni, R. B. (2001). Variations in northern vegetation activity inferred from satellite data of vegetation index during 1981 to 1999. *Journal of Geophysical Research: Atmospheres*, 1984–2012(106), 20069–20083. https://doi.org/10.1029/2000JD000115
+58. Zhou, L., Tucker, C. J., Kaufmann, R. K., Slayback, D., Shabanov, N. V., & Myneni, R. B. (2001). Variations in northern vegetation activity inferred from satellite data of vegetation index during 1981 to 1999. *Journal of Geophysical Research: Atmospheres*, 1984–2012(106), 20069–20083. [https://doi.org/10.1029/2000JD000115](https://doi.org/10.1029/2000JD000115)
 
-59. Zhu, Z., Piao, S., Myneni, R. B., Huang, M., Zeng, Z., Canadell, J. G., Ciais, P., Sitch, S., Friedlingstein, P., Arneth, A., Cao, C., Cheng, L., Kato, E., Koven, C., Li, Y., Lian, X., Liu, Y., Liu, R., Mao, J., … Zeng, N. (2016). Greening of the Earth and its drivers. *Nature Climate Change*, 6(8), 791–795. https://doi.org/10.1038/nclimate3004
+59. Zhu, Z., Piao, S., Myneni, R. B., Huang, M., Zeng, Z., Canadell, J. G., Ciais, P., Sitch, S., Friedlingstein, P., Arneth, A., Cao, C., Cheng, L., Kato, E., Koven, C., Li, Y., Lian, X., Liu, Y., Liu, R., Mao, J., … Zeng, N. (2016). Greening of the Earth and its drivers. *Nature Climate Change*, 6(8), 791–795. [https://doi.org/10.1038/nclimate3004](https://doi.org/10.1038/nclimate3004)

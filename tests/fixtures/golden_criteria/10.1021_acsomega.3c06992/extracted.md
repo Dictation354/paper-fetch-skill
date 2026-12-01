@@ -6,10 +6,14 @@ source: "acs"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13870
+token_estimate: 14999
 ---
 
 # General Equation to Estimate the Physicochemical Properties of Aliphatic Amines
+
+\*Email: [czcao@hnust.edu.cn](mailto:czcao@hnust.edu.cn).
+
+**COI Statement:** The authors declare no competing financial interest.
 
 ## Abstract
 
@@ -18,6 +22,8 @@ Changes in various physicochemical properties (*P*<sub>(<em>n</em>)</sub>) of al
 ## Visual Abstract
 
 ![Visual Abstract](https://acs.silverchair-cdn.com/acs/content_public/journal/acsodf/8/51/10.1021_acsomega.3c06992/3/m_ao3c06992_0011.svg?Expires=1797362853&Signature=XXmH333eNBJIxaXuLX97OlEsJ~sUXeVfWZVI-bS6qPt75JroEXetXpWXMQVm94XOGnn2IL23rpyqtr0seizkT6l3PpuVAYhYpEaEJttvWRLnKZK3xRligvLe36xPZsBbLpguLCbqhCTsT7Di70Z~DnuuLEC66azeHD1DloD52Vay6fNUXIniAtfUjOKlcQ1Wm3kMNH9loFHLG9i1PhJF4ugRcYjipev8vL7AufW9v91Scug2je-027PSPooMtLrstU1TJy7LFo8Sxc4CZJ2EjKQ0X~xRK1rAVxJ9i1Hd5vYC~OxGczz40TQoTM3~GVUWC9JH7rmYKBChMSwpb7qmug__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
+
+**Subjects** [Molecular structure](https://pubs.acs.org/search-results?page=1&tax=119), [Polyethylenimine](https://pubs.acs.org/search-results?page=1&tax=2174), [Transition temperature](https://pubs.acs.org/search-results?page=1&tax=2885), [Molecules](https://pubs.acs.org/search-results?page=1&tax=3414), [Amines](https://pubs.acs.org/search-results?page=1&tax=3766)
 
 ## 1. Introduction
 
@@ -171,15 +177,7 @@ The PEI­(R) values are calculated by using the method of Cao et al. ([8](https:
 
 **Table 1.** PEI Values of Normal Alkyl H­(CH<sub>2</sub>)<sub><em>n</em></sub> and the ΔPEI Values of the <em>i</em>th Carbon Atom (*n*<sub><em>i</em></sub>) in Alkyl
 
-| *n* | PEI | *n*<sub><em>i</em></sub> | ΔPEI | *n* | PEI | *n*<sub><em>i</em></sub> | ΔPEI | *n* | PEI | *n*<sub><em>i</em></sub> | ΔPEI | *n* | PEI | *n*<sub><em>i</em></sub> | ΔPEI |
-| --- | ------ | ------------------------ | ------- | --- | ------ | ------------------------ | ------- | --- | ------ | ------------------------ | ------- | --- | ------ | ------------------------ | ------- |
-| 1   | 1.0000 | 1                        | 1.00000 | 6   | 1.2350 | 6                        | 0.00905 | 11  | 1.2551 | 11                       | 0.00238 | 16  | 1.2625 | 16                       | 0.00107 |
-| 2   | 1.1405 | 2                        | 0.14053 | 7   | 1.2414 | 7                        | 0.00639 | 12  | 1.2571 | 12                       | 0.00197 | 17  | 1.2634 | 17                       | 0.00094 |
-| 3   | 1.1887 | 3                        | 0.04813 | 8   | 1.2461 | 8                        | 0.00475 | 13  | 1.2587 | 13                       | 0.00166 | 18  | 1.2642 | 18                       | 0.00084 |
-| 4   | 1.2122 | 4                        | 0.02350 | 9   | 1.2498 | 9                        | 0.00367 | 14  | 1.2602 | 14                       | 0.00142 | 19  | 1.2650 | 19                       | 0.00075 |
-| 5   | 1.2260 | 5                        | 0.01380 | 10  | 1.2527 | 10                       | 0.00292 | 15  | 1.2614 | 15                       | 0.00123 | 20  | 1.2657 | 20                       | 0.00067 |
-
-| *n* | PEI | *n*<sub><em>i</em></sub> | ΔPEI | *n* | PEI | *n*<sub><em>i</em></sub> | ΔPEI | *n* | PEI | *n*<sub><em>i</em></sub> | ΔPEI | *n* | PEI | *n*<sub><em>i</em></sub> | ΔPEI |
+| *n* | PEI    | *n*<sub><em>i</em></sub> | ΔPEI    | *n* | PEI    | *n*<sub><em>i</em></sub> | ΔPEI    | *n* | PEI    | *n*<sub><em>i</em></sub> | ΔPEI    | *n* | PEI    | *n*<sub><em>i</em></sub> | ΔPEI    |
 | --- | ------ | ------------------------ | ------- | --- | ------ | ------------------------ | ------- | --- | ------ | ------------------------ | ------- | --- | ------ | ------------------------ | ------- |
 | 1   | 1.0000 | 1                        | 1.00000 | 6   | 1.2350 | 6                        | 0.00905 | 11  | 1.2551 | 11                       | 0.00238 | 16  | 1.2625 | 16                       | 0.00107 |
 | 2   | 1.1405 | 2                        | 0.14053 | 7   | 1.2414 | 7                        | 0.00639 | 12  | 1.2571 | 12                       | 0.00197 | 17  | 1.2634 | 17                       | 0.00094 |
@@ -249,29 +247,32 @@ ln(*P*<sub>(<em>n</em>)</sub>) = *a* + *b*(*n*) + *c*(*S*<sub>CNE</sub>) + *d*(�
 
 | no. | property[a](https://pubs.acs.org/acsodf/article/8/51/49088/341563/General-Equation-to-Estimate-the-Physicochemical#t2fn1) | range of *n*[b](https://pubs.acs.org/acsodf/article/8/51/49088/341563/General-Equation-to-Estimate-the-Physicochemical#t2fn2) | *a*      | *b*      | *c*      | *d*     | *e*      | *f*      | *g*      | *N*[c](https://pubs.acs.org/acsodf/article/8/51/49088/341563/General-Equation-to-Estimate-the-Physicochemical#t2fn3) | *R*[c](https://pubs.acs.org/acsodf/article/8/51/49088/341563/General-Equation-to-Estimate-the-Physicochemical#t2fn3) | *S*[c](https://pubs.acs.org/acsodf/article/8/51/49088/341563/General-Equation-to-Estimate-the-Physicochemical#t2fn3) | *F*[c](https://pubs.acs.org/acsodf/article/8/51/49088/341563/General-Equation-to-Estimate-the-Physicochemical#t2fn3) | AAE[d](https://pubs.acs.org/acsodf/article/8/51/49088/341563/General-Equation-to-Estimate-the-Physicochemical#t2fn4) | AAPE %[d](https://pubs.acs.org/acsodf/article/8/51/49088/341563/General-Equation-to-Estimate-the-Physicochemical#t2fn4) |
 | --- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------- | -------- | -------- | ------- | -------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 1 | *T*<sub>b</sub> | 1–30 | 4.76335 | –0.00356 | 0.50313 | 0.29125 | –0.02906 | –0.05750 | 0.42771 | 80 | 0.9979 | 0.01614 | 2924.25 | 5.35 | 1.17 |
-| 2 | *n*<sub>D</sub> | 1–36 | 0.25395 | –0.00146 | 0.04137 | 0.03189 | 0.00050 | –0.04297 | 0.06009 | 72 | 0.9906 | 0.00263 | 567.23 | 0.0027 | 0.19 |
+| 1   | *T*<sub>b</sub>                                                                                                           | 1–30                                                                                                                          | 4.76335  | –0.00356 | 0.50313  | 0.29125 | –0.02906 | –0.05750 | 0.42771  | 80                                                                                                                   | 0.9979                                                                                                               | 0.01614                                                                                                              | 2924.25                                                                                                              | 5.35                                                                                                                 | 1.17                                                                                                                    |
+| 2   | *n*<sub>D</sub>                                                                                                           | 1–36                                                                                                                          | 0.25395  | –0.00146 | 0.04137  | 0.03189 | 0.00050  | –0.04297 | 0.06009  | 72                                                                                                                   | 0.9906                                                                                                               | 0.00263                                                                                                              | 567.23                                                                                                               | 0.0027                                                                                                               | 0.19                                                                                                                    |
 | 3   | *D*                                                                                                                       | 1–18                                                                                                                          | –0.44532 | –0.0032  | 0.08709  | 0.11489 | 0.00235  | –0.17358 | 0.10237  | 71                                                                                                                   | 0.9902                                                                                                               | 0.00847                                                                                                              | 533.81                                                                                                               | 0.0041                                                                                                               | 0.56                                                                                                                    |
-| 4 | *T*<sub>C</sub> | 1–16 | 5.63571 | –0.0018 | 0.31149 | 0.24972 | –0.03081 | –0.06859 | 0.21747 | 28 | 0.9979 | 0.01125 | 829.61 | 4.77 | 0.83 |
-| 5 | *P*<sub>C</sub> | 1–16 | 1.83078 | –0.08403 | –0.0681 | 0.26213 | –0.00361 | –0.14656 | 0.50374 | 28 | 0.9932 | 0.05285 | 255.11 | 0.095 | 3.09 |
+| 4   | *T*<sub>C</sub>                                                                                                           | 1–16                                                                                                                          | 5.63571  | –0.0018  | 0.31149  | 0.24972 | –0.03081 | –0.06859 | 0.21747  | 28                                                                                                                   | 0.9979                                                                                                               | 0.01125                                                                                                              | 829.61                                                                                                               | 4.77                                                                                                                 | 0.83                                                                                                                    |
+| 5   | *P*<sub>C</sub>                                                                                                           | 1–16                                                                                                                          | 1.83078  | –0.08403 | –0.0681  | 0.26213 | –0.00361 | –0.14656 | 0.50374  | 28                                                                                                                   | 0.9932                                                                                                               | 0.05285                                                                                                              | 255.11                                                                                                               | 0.095                                                                                                                | 3.09                                                                                                                    |
 | 6   | λ                                                                                                                         | 1–12                                                                                                                          | –0.93989 | 0.05581  | –0.46478 | 0.54339 | –0.08985 | –0.12948 | –0.04426 | 20                                                                                                                   | 0.9818                                                                                                               | 0.03234                                                                                                              | 57.93                                                                                                                | 0.0031                                                                                                               | 2.19                                                                                                                    |
-| 7 | *S*<sub>T</sub> | 1–12 | 2.16252 | –0.03528 | 0.52359 | 0.85165 | –0.02943 | –0.41817 | 0.74650 | 23 | 0.9961 | 0.01853 | 344.13 | 0.26 | 1.27 |
-| 8 | *C*<sub>P</sub> | 1–24 | 3.88041 | 0.02343 | 0.58990 | 0.02996 | –0.00529 | –0.12763 | 0.29125 | 26 | 0.9951 | 0.05039 | 324.15 | 7.89 | 3.45 |
+| 7   | *S*<sub>T</sub>                                                                                                           | 1–12                                                                                                                          | 2.16252  | –0.03528 | 0.52359  | 0.85165 | –0.02943 | –0.41817 | 0.74650  | 23                                                                                                                   | 0.9961                                                                                                               | 0.01853                                                                                                              | 344.13                                                                                                               | 0.26                                                                                                                 | 1.27                                                                                                                    |
+| 8   | *C*<sub>P</sub>                                                                                                           | 1–24                                                                                                                          | 3.88041  | 0.02343  | 0.58990  | 0.02996 | –0.00529 | –0.12763 | 0.29125  | 26                                                                                                                   | 0.9951                                                                                                               | 0.05039                                                                                                              | 324.15                                                                                                               | 7.89                                                                                                                 | 3.45                                                                                                                    |
 
 *P*<sub>LC(<em>n</em>)</sub> = *a* + *b*(*n*) + *c*(*S*<sub>CNE</sub>) + *d*(ΔAOEI) + *e*(PEI) + *f*(APEI) + *g*(*G*<sub>N</sub>))
 
 |     |                 |      | *a*      | *b*      | *c*      | *d*      | *e*      | *f*      | *g*      | *N* | *R*    | *S*   | *F*     | AAE  | AAPE% |
 | --- | --------------- | ---- | -------- | -------- | -------- | -------- | -------- | -------- | -------- | --- | ------ | ----- | ------- | ---- | ----- |
-| 9 | *V*<sub>c</sub> | 1–14 | 84.62657 | 59.24207 | –12.7078 | –0.20054 | –5.96167 | 36.59312 | –25.8733 | 27 | 0.9983 | 12.28 | 1002.70 | 8.32 | 2.16 |
-| 10 | *H*<sub>f</sub> | 1–24 | –44.731 | –20.3317 | 6.65019 | 98.86474 | 6.62091 | 68.09713 | –39.3626 | 28 | 0.9994 | 3.99 | 2834.76 | 2.71 | 3.60 |
-| 11 | *G*<sub>f</sub> | 1–14 | –52.9695 | 6.8301 | 23.1459 | 64.3322 | 7.5584 | 81.0863 | –33.6568 | 25 | 0.9940 | 4.37 | 249.00 | 2.64 | 3.91 |
+| 9   | *V*<sub>c</sub> | 1–14 | 84.62657 | 59.24207 | –12.7078 | –0.20054 | –5.96167 | 36.59312 | –25.8733 | 27  | 0.9983 | 12.28 | 1002.70 | 8.32 | 2.16  |
+| 10  | *H*<sub>f</sub> | 1–24 | –44.731  | –20.3317 | 6.65019  | 98.86474 | 6.62091  | 68.09713 | –39.3626 | 28  | 0.9994 | 3.99  | 2834.76 | 2.71 | 3.60  |
+| 11  | *G*<sub>f</sub> | 1–14 | –52.9695 | 6.8301   | 23.1459  | 64.3322  | 7.5584   | 81.0863  | –33.6568 | 25  | 0.9940 | 4.37  | 249.00  | 2.64 | 3.91  |
 
 a
 *T*<sub>b</sub>, normal boiling point (K); *n*<sub>D</sub>, refractive index (293.15 K); *D*, liquid density (g·cm<sup>–3</sup>, 293.15 K); *T*<sub>c</sub>, critical temperature (K); *P*<sub>c</sub>, critical pressure (MPa); λ, liquid thermal conductivity (W·m<sup>–1</sup>·K<sup>–1</sup>, 298.15 K); *S*<sub>T</sub>, surface tension (mN·m<sup>–1</sup>, 298.15 K); *C*<sub>p</sub>, liquid heat capacity (J·mol<sup>–1</sup>·K<sup>–1</sup>, 298.15 K); *V*<sub>c</sub>, critical volume (cm<sup>3</sup>·mol<sup>–1</sup>); *H*<sub>f</sub>, gas enthalpy of formation (kJ·mol<sup>–1</sup>, 298.15 K); *G*<sub>f</sub>, gas Gibbs energy of formation (kJ·mol<sup>–1</sup>, 298.15 K). These properties data are listed in [Table S1](https://pubs.acs.org/acsodf/article-supplement/341563/pdf/ao3c06992_si_001/) in the Supporting Information.
+
 b
 Carbon atom number range.
+
 c
 *R*, *S*, *N*, and *F* are correlation coefficient, standard error, number of data points and Fisher test, respectively.
+
 d
 AAE and AAPE % are average absolute error and average absolute percentage error between the experimental value (*P*<sub>exp.</sub>) and calculated value (*P*<sub>cal.</sub>), respectively.
 
@@ -403,44 +404,48 @@ The Supporting Information is available free of charge at [https://pubs.acs.org/
 
 The project was supported by Hunan Natural Science Foundation (2020JJ5155), Research Foundation of Education Bureau of Hunan Province, China (grant no. 20B224), and National Natural Science Foundation of China (21672058).
 
+## Supporting Information
+
+[sifile1](https://pubs.acs.org/acsodf/article-supplement/341563/pdf/ao3c06992_si_001/)- pdf file
+
 ## References (20 total, showing 20)
 
-1. Nieto-Draghi, C.; Fayet, G.; Creton, B.; Rozanska, X.; Rotureau, P.; Hemptinne, J.-C.; Ungerer, P.; Rousseau, B.; Adamo, C. A General Guidebook for the Theoretical Prediction of Physicochemical Properties of Chemicals for Regulatory Purposes. Chem. Rev. 2015, 115, 13093-13164, https://doi.org/10.1021/acs.chemrev.5b00215.
+1. Nieto-Draghi, C.; Fayet, G.; Creton, B.; Rozanska, X.; Rotureau, P.; Hemptinne, J.-C.; Ungerer, P.; Rousseau, B.; Adamo, C. A General Guidebook for the Theoretical Prediction of Physicochemical Properties of Chemicals for Regulatory Purposes. Chem. Rev. 2015, 115, 13093-13164, [https://doi.org/10.1021/acs.chemrev.5b00215](https://doi.org/10.1021/acs.chemrev.5b00215).
 
-2. Katritzky, A. R.; Kuanar, M.; Slavov, S.; Hall, C. D.; Karelson, M.; Kahn, I.; Dobchev, D. A. Quantitative Correlation of Physical and Chemical Properties with Chemical Structure: Utility for Prediction. Chem. Rev. 2010, 110, 5714-5789, https://doi.org/10.1021/cr900238d.
+2. Katritzky, A. R.; Kuanar, M.; Slavov, S.; Hall, C. D.; Karelson, M.; Kahn, I.; Dobchev, D. A. Quantitative Correlation of Physical and Chemical Properties with Chemical Structure: Utility for Prediction. Chem. Rev. 2010, 110, 5714-5789, [https://doi.org/10.1021/cr900238d](https://doi.org/10.1021/cr900238d).
 
-3. Kontogeorgis, G. M.; Dohrn, R.; Economou, I. G.; Hemptinne, J.-C.; Kate, A.; Kuitunen, S.; Mooijer, M.; Žilnik, L. F.; Vesovic, V. Industrial Requirements for Thermodynamic and Transport Properties: 2020. Ind. Eng. Chem. Res. 2021, 60, 4987-5013, https://doi.org/10.1021/acs.iecr.0c05356.
+3. Kontogeorgis, G. M.; Dohrn, R.; Economou, I. G.; Hemptinne, J.-C.; Kate, A.; Kuitunen, S.; Mooijer, M.; Žilnik, L. F.; Vesovic, V. Industrial Requirements for Thermodynamic and Transport Properties: 2020. Ind. Eng. Chem. Res. 2021, 60, 4987-5013, [https://doi.org/10.1021/acs.iecr.0c05356](https://doi.org/10.1021/acs.iecr.0c05356).
 
-4. Cao, C.-T.; Cao, C. General Equation to Express Changes in the Physicochemical Properties of Organic Homologues. ACS Omega 2022, 7 (30), 26670-26679, https://doi.org/10.1021/acsomega.2c02828.
+4. Cao, C.-T.; Cao, C. General Equation to Express Changes in the Physicochemical Properties of Organic Homologues. ACS Omega 2022, 7 (30), 26670-26679, [https://doi.org/10.1021/acsomega.2c02828](https://doi.org/10.1021/acsomega.2c02828).
 
-5. Cao, C.-T.; Zhang, L.; Cao, C. Modified NPOH Equation Showing Terminal Effect: Boiling point of homologs monosubstituted alkanes (RX). J. Phys. Org. Chem. 2023, 36 (5), e4482, https://doi.org/10.1002/poc.4482.
+5. Cao, C.-T.; Zhang, L.; Cao, C. Modified NPOH Equation Showing Terminal Effect: Boiling point of homologs monosubstituted alkanes (RX). J. Phys. Org. Chem. 2023, 36 (5), e4482, [https://doi.org/10.1002/poc.4482](https://doi.org/10.1002/poc.4482).
 
-6. Wu, Y.-x.; Cao, C.; Yuan, H. Equalized Electronegativity Based on the Valence Electrons and Its Application. Chin. J. Chem. Phys. 2011, 24 (1), 31-39, https://doi.org/10.1088/1674-0068/24/01/31-39.
+6. Wu, Y.-x.; Cao, C.; Yuan, H. Equalized Electronegativity Based on the Valence Electrons and Its Application. Chin. J. Chem. Phys. 2011, 24 (1), 31-39, [https://doi.org/10.1088/1674-0068/24/01/31-39](https://doi.org/10.1088/1674-0068/24/01/31-39).
 
-7. Cao, C.-T.; Chen, M.; Fang, Z.; Au, C.; Cao, C. Relationship Investigation between C­(sp2)-X and C­(sp3)-X Bond Energies Based on Substituted Benzene and Methane. ACS Omega 2020, 5 (30), 19304-19311, https://doi.org/10.1021/acsomega.0c02964.
+7. Cao, C.-T.; Chen, M.; Fang, Z.; Au, C.; Cao, C. Relationship Investigation between C­(sp2)-X and C­(sp3)-X Bond Energies Based on Substituted Benzene and Methane. ACS Omega 2020, 5 (30), 19304-19311, [https://doi.org/10.1021/acsomega.0c02964](https://doi.org/10.1021/acsomega.0c02964).
 
-8. Cao, C.; Li, Z. Molecular Polarizability I: Relationship to Water Solubility of Alkanes and Alcohols. J. Chem. Inf. Comput. Sci. 1998, 38, 1-7, https://doi.org/10.1021/ci9601729.
+8. Cao, C.; Li, Z. Molecular Polarizability I: Relationship to Water Solubility of Alkanes and Alcohols. J. Chem. Inf. Comput. Sci. 1998, 38, 1-7, [https://doi.org/10.1021/ci9601729](https://doi.org/10.1021/ci9601729).
 
-9. Cao, C.-T.; Cao, C. New Method of NPOH Equation-Based to Estimate the Physicochemical Properties of Noncyclic Alkanes. ACS Omega 2023, 8 (7), 6492-6506, https://doi.org/10.1021/acsomega.2c06856.
+9. Cao, C.-T.; Cao, C. New Method of NPOH Equation-Based to Estimate the Physicochemical Properties of Noncyclic Alkanes. ACS Omega 2023, 8 (7), 6492-6506, [https://doi.org/10.1021/acsomega.2c06856](https://doi.org/10.1021/acsomega.2c06856).
 
-10. Tran, K. V. B.; Sato, M.; Yanase, K.; Yamaguchi, T.; Machida, H.; Norinaga, K. Density and Viscosity Calculation of a Quaternary System of Amine Absorbents before and after Carbon Dioxide Absorption. J. Chem. Eng. Data 2021, 66 (8), 3057-3071, https://doi.org/10.1021/acs.jced.1c00195.
+10. Tran, K. V. B.; Sato, M.; Yanase, K.; Yamaguchi, T.; Machida, H.; Norinaga, K. Density and Viscosity Calculation of a Quaternary System of Amine Absorbents before and after Carbon Dioxide Absorption. J. Chem. Eng. Data 2021, 66 (8), 3057-3071, [https://doi.org/10.1021/acs.jced.1c00195](https://doi.org/10.1021/acs.jced.1c00195).
 
-11. Kamruzzaman, M.; Takahama, S.; Dillner, A. M. Quantification of Amine Functional Groups and Their Influence on OM/OC in the IMPROVE Network. Atmos. Environ. 2018, 172, 124-132, https://doi.org/10.1016/j.atmosenv.2017.10.053.
+11. Kamruzzaman, M.; Takahama, S.; Dillner, A. M. Quantification of Amine Functional Groups and Their Influence on OM/OC in the IMPROVE Network. Atmos. Environ. 2018, 172, 124-132, [https://doi.org/10.1016/j.atmosenv.2017.10.053](https://doi.org/10.1016/j.atmosenv.2017.10.053).
 
 12. CRC Handbook of Chemistry and Physics, (91) st ed.; Haynes, W. M., Ed.; CRC Press, 2011; pp 6–58, 6–73, 10–199, 10–216, 5–68.
 
 13. Yaws, C. L. Chemical Properties Handbook, McGraw-Hill Book Co., Beijing 1999; pp 185–531.
 
-14. Yuan, H.; Cao, C. Topological Indices Based on Vertex, Edge, Ring, and Distance: Application to Various Physicochemical Properties of Diverse Hydrocarbons. J. Chem. Inf. Comput. Sci. 2003, 43, 501-512, https://doi.org/10.1021/ci0202988.
+14. Yuan, H.; Cao, C. Topological Indices Based on Vertex, Edge, Ring, and Distance: Application to Various Physicochemical Properties of Diverse Hydrocarbons. J. Chem. Inf. Comput. Sci. 2003, 43, 501-512, [https://doi.org/10.1021/ci0202988](https://doi.org/10.1021/ci0202988).
 
 15. Dean, J. A. Lange’s Handbook of Chemistry, (15) st ed.; McGraw-Hill Book Co., Beijing 1999; pp 5.90–5.154, 6.1–6.143.
 
 16. Lu, H. Handbook of Basic Data for Petrochemical Industry; Chemical Industry Press: Beijing, 1982; pp 135–189.
 
-17. Cordes, W.; Rarey, J. A New Method for the Estimation of the Normal Boiling Point of Nonelectrolyte Organic Compounds. Fluid Phase Equilib. 2002, 201, 409-433, https://doi.org/10.1016/S0378-3812(02)00050-X.
+17. Cordes, W.; Rarey, J. A New Method for the Estimation of the Normal Boiling Point of Nonelectrolyte Organic Compounds. Fluid Phase Equilib. 2002, 201, 409-433, [https://doi.org/10.1016/S0378-3812(02)00050-X](https://doi.org/10.1016/S0378-3812%2802%2900050-X).
 
-18. He, M.; Wang, C.; Chen, J.; Liu, X. Prediction of the Critical Properties of Mixtures Based on Group Contribution Theory. J. Mol. Liq. 2018, 271, 313-318, https://doi.org/10.1016/j.molliq.2018.08.048.
+18. He, M.; Wang, C.; Chen, J.; Liu, X. Prediction of the Critical Properties of Mixtures Based on Group Contribution Theory. J. Mol. Liq. 2018, 271, 313-318, [https://doi.org/10.1016/j.molliq.2018.08.048](https://doi.org/10.1016/j.molliq.2018.08.048).
 
-19. Zhou, L.; Wang, B.; Jiang, J.; Pan, Y.; Wang, Q. Quantitative Structure-Property Relationship (QSPR) Study for Predicting Gas-Liquid Critical Temperatures of Organic Compounds. Thermochim. Acta 2017, 655, 112-116, https://doi.org/10.1016/j.tca.2017.06.021.
+19. Zhou, L.; Wang, B.; Jiang, J.; Pan, Y.; Wang, Q. Quantitative Structure-Property Relationship (QSPR) Study for Predicting Gas-Liquid Critical Temperatures of Organic Compounds. Thermochim. Acta 2017, 655, 112-116, [https://doi.org/10.1016/j.tca.2017.06.021](https://doi.org/10.1016/j.tca.2017.06.021).
 
-20. Lu, C.; Guo, W.; Wang, Y.; Yin, C. Novel Distance-Based Atom-Type Topological Indices *DAI* for QSPR/QSAR Studies of Alcohols. J. Mol. Model. 2006, 12, 749-756, https://doi.org/10.1007/s00894-005-0089-4.
+20. Lu, C.; Guo, W.; Wang, Y.; Yin, C. Novel Distance-Based Atom-Type Topological Indices *DAI* for QSPR/QSAR Studies of Alcohols. J. Mol. Model. 2006, 12, 749-756, [https://doi.org/10.1007/s00894-005-0089-4](https://doi.org/10.1007/s00894-005-0089-4).

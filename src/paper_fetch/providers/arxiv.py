@@ -38,6 +38,7 @@ from ..models import (
     article_from_markdown,
     metadata_only_article,
 )
+from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..quality.access_boundary import propagate_paywall
 from ..reason_codes import ERROR, NO_ACCESS, NO_RESULT, NOT_SUPPORTED, OK, PDF_FALLBACK
 from ..runtime import RuntimeContext
@@ -359,6 +360,7 @@ class ArxivClient(ProviderClient):
             content_type=content_type,
             body=body,
             markdown_text=extraction.markdown_text,
+            body_sections=extraction.body_sections,
             merged_metadata=extraction.merged_metadata,
             diagnostics={
                 "availability_diagnostics": extraction.diagnostics,
@@ -473,8 +475,28 @@ class ArxivClient(ProviderClient):
                 arxiv_id, doi=doi, metadata=derived_metadata
             )
 
+        partial: RawFulltextPayload | None = None
+
         def run_html(_state: ProviderWaterfallState) -> RawFulltextPayload:
-            return self._fetch_html_payload(derived_metadata)
+            nonlocal partial
+            result = self._fetch_html_payload(derived_metadata)
+            verdict = result.content.diagnostics["availability_diagnostics"]
+            if not verdict["accepted"]:
+                if (
+                    result.content.body_sections
+                    or (result.content.merged_metadata or {}).get("abstract")
+                    or (result.content.merged_metadata or {}).get("references")
+                ):
+                    result.trace = []
+                    partial = result
+                raise ProviderFailure(
+                    NO_RESULT, "arXiv official HTML did not expose enough body text."
+                )
+            return result
+
+        def retain_partial(_state: ProviderWaterfallState) -> RawFulltextPayload:
+            assert partial is not None
+            return partial
 
         def run_pdf(state: ProviderWaterfallState) -> RawFulltextPayload:
             failure_messages = [
@@ -517,6 +539,12 @@ class ArxivClient(ProviderClient):
                     failure_warning=lambda failure, _state: (
                         f"arXiv PDF fallback was not usable ({failure.message})."
                     ),
+                ),
+                ProviderWaterfallStep(
+                    label="partial_html",
+                    route_name="official_html",
+                    run=retain_partial,
+                    condition=lambda _: partial is not None,
                 ),
             ],
             doi=doi,
@@ -673,10 +701,35 @@ class ArxivClient(ProviderClient):
         markdown_text = str(
             (content.markdown_text if content is not None else "") or ""
         )
+        body_sections = content.body_sections
         if route != PDF_FALLBACK:
-            markdown_text = inline_arxiv_source_assets_in_markdown(
-                markdown_text, downloaded_assets
-            )
+            extracted = content.diagnostics.get("extraction") or {}
+            recovered = [
+                a
+                for a in downloaded_assets or ()
+                if a.get("download_tier") == "arxiv_source"
+            ]
+            if (
+                body_sections is not None
+                and recovered
+                and extracted.get("missing_figure_sources")
+            ):
+                # Unresolved HTML image elements have no Markdown destination.
+                # Rejoin downloaded source members using the image/figure DOM ID.
+                refreshed = _extract_arxiv_html_markdown(
+                    content.body.decode("utf-8", errors="replace"),
+                    content.source_url,
+                    metadata=article_metadata,
+                    recovered_images=recovered,
+                )
+                markdown_text, body_sections = (
+                    refreshed.markdown_text,
+                    refreshed.body_sections,
+                )
+            elif body_sections is None:
+                markdown_text = inline_arxiv_source_assets_in_markdown(
+                    markdown_text, downloaded_assets
+                )
             body_urls = content.diagnostics.get("body_image_urls") if content else None
             downloaded_assets = list(
                 reconcile_arxiv_body_assets(
@@ -701,7 +754,7 @@ class ArxivClient(ProviderClient):
             warnings.append(
                 f"arXiv related assets were only partially downloaded ({len(asset_failures)} failed)."
             )
-        if not markdown_text:
+        if not markdown_text and content.body_sections is None:
             warnings.append("arXiv retrieval did not produce usable Markdown.")
             return metadata_only_article(
                 source=source,
@@ -743,6 +796,12 @@ class ArxivClient(ProviderClient):
             metadata=article_metadata,
             doi=doi or None,
             markdown_text=markdown_text,
+            body_sections=body_sections,
+            abstract_sections=(extraction_payload or {}).get("abstract_sections"),
+            quality_flags=[QUALITY_FLAG_RETAINED_SOURCE_SECTIONS]
+            if availability_diagnostics
+            and availability_diagnostics.get("accepted") is False
+            else None,
             section_hints=section_hints,
             assets=[
                 dict(item)

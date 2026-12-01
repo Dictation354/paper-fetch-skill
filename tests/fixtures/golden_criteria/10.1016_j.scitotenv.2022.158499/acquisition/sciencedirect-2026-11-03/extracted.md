@@ -1,5 +1,14 @@
 # Assessing the impact of drought-land cover change on global vegetation greenness and productivity
 
+## Highlights
+
+<a id="elsevier-ab0015"></a>
+
+- Analyzed the carbon cycle-drought-land cover change feedback mechanism in global climate change background.
+- Global is experiencing an increasing trend of vegetation greenness and productivity.
+- Effects of land cover change on global vegetation greenness and productivity are regional.
+- The frequency, severity, duration, and scope of global droughts have been increasing.
+
 ## Abstract
 
 <a id="elsevier-ab0005"></a>
@@ -12,8 +21,7 @@ Drought–land cover change (D-LCC) is considered to be an important stress fact
 
 <a id="elsevier-f0045"></a>
 
-![Figure 0045](https://ars.els-cdn.com/content/image/1-s2.0-S004896972205598X-ga1_lrg.jpg)
-
+![Figure](https://ars.els-cdn.com/content/image/1-s2.0-S004896972205598X-ga1_lrg.jpg)
 
 ## 1. Introduction
 
@@ -288,7 +296,6 @@ In this study, we perform a long-term spatiotemporal analysis of global LAI, NPP
 
 <a id="elsevier-f0005"></a>Fig. 1. Global spatiotemporal trends of global leaf area index (LAI), net primary productivity (NPP), and solar-induced chlorophyll fluorescence (SIF). The overall trend is classified into five types, i.e., significant increase (*P* < 0.01), increase (*P* < 0.05), stable or non-vegetated, decrease (*P* < 0.05), and significant decrease (*P* < 0.01). The trend of the time series passes the 99 % or 95 % confidence levels, respectively. (a) The spatiotemporal trend distribution of LAI using the Theil-Sen median estimator and Mann-Kendall test; (b) The spatiotemporal trend distribution of NPP; (c) the spatiotemporal trend distribution of SIF; (d) Distribution of the relative percentage of decreases and increases in LAI, NPP, and SIF.
 
-
 From 2001 to 2020, the global vegetation area has shown a significant increase in greening and productivity ([Fig. 1](#elsevier-f0005)a, b, c; LAI, NPP, and SIF as proxy), with Russian (LAI, 22.26 %; NPP, 26.93 %; SIF, 19.89 %), Canada (LAI, 6.68 %; NPP, 11.43 %; SIF,7.11 %), China (LAI, 11.50 %; NPP, 12.86 %; SIF, 12.25 %), America (LAI, 6.91 %; NPP, 7.89 %; SIF, 6.91 %), Brazil (LAI, 6.12 %; NPP, 2.10 %; SIF, 6.31 %), India (LAI, 5.40 %; NPP, 4.82 %; SIF,4.89 %), Indonesia (LAI, 1.20 %; NPP, 1.23 %; SIF,1.93 %), and other intensive farming or policy-driven afforestation countries particularly evident ([Fig. 1](#elsevier-f0005)a, b, c). The above statistics denote the contribution ratio of global vegetation greening and productivity growth at the national scale. Note that we omit some countries with small land areas. The contribution of all countries to global vegetation greening and productivity growth can be found in Table S1. In Russia, significant vegetation greening and 26.93 % productivity growth occurred in 28.89 % of Russia's land (mainly in the east). In China, 45.35 % of its land experienced significant vegetation greening and 58.28 % productivity growth (mainly in China's northern and southern regions); In the United States, 23.82 % of its land experienced significant vegetation greening and 31.26 % productivity growth (mainly in the western region). In India, 75.18 % of its land experienced significant vegetation greening and 77.21 % productivity growth (covering the entire of India ([Fig. 1](#elsevier-f0005)a, b, c). However, we also observe a decreasing trend of NPP in Congo (Kinshasa) (66.36 %), Peru (41.90 %), Colombia (40.18 %), Brazil (29.33 %), and Kazakhstan (16.16 %), among others. The potential drivers could be forest degradation due to environmental change (e.g., drought, wildfire, insect infestation, etc.) ([Doughty et al., 2015](#elsevier-rf202208302358450065); [Stocker et al., 2019](#elsevier-rf202208302358321770)), and human activities (e.g., forestry management, expansion of the agricultural frontier, commodity-driven deforestation, etc.) ([Al-Hanbali et al., 2022](#elsevier-rf202208310009576631); [Gatti et al., 2021](#elsevier-rf202208302358388830)).
 
 ### 3.2. Spatiotemporal trends of SPEI, SM, and LC
@@ -301,18 +308,15 @@ From 2001 to 2020, areas with increased SPEI accounted for 7.38 % of the global 
 
 <a id="elsevier-f0010"></a>Fig. 2. Global spatiotemporal trends of root-zone soil moisture (SMroot), surface soil moisture (SMsurf), and standardized precipitation evapotranspiration index (SPEI). The overall trend is classified into five types, i.e., significant increase (*P* < 0.01), increase (*P* < 0.05), stable or insufficient data, decrease (*P* < 0.05), and significant decrease (*P* < 0.01). The trend of the time series passes the 99 % or 95 % confidence levels, respectively. (a) The spatiotemporal trend distribution of SMroot using Theil-Sen median and Mann-Kendall; (b) The spatiotemporal trend distribution of SMsurf; (c) The spatiotemporal trend distribution of SPEI; (d) The distribution of the relative percentage of decreases and increases in SMroot, SMsurf, and SPEI.
 
-
 In this study, we reveal the spatiotemporal trends of LCC at global and national scales from 2001 to 2020 ([Fig. 3](#elsevier-f0015)). From 2001 to 2020, the worldwide LCC rate reached 4.29 %, induced by natural or anthropogenic drivers. LCC varies at the national scale: Russia (20.86 %), Canada (13.71 %), China (8.12 %), America (7.04 %), Brazil (4.71 %), and India (2.74 %) contributed a higher proportion of the global LCC ([Fig. 3](#elsevier-f0015)a,b,c; Table S2). To clearly assess the impact of LCC on VG&P, we perform attribute extraction and reclassification according to MCD12Q1 International Geosphere-Biosphere Programmer (IGBP) classification descriptions ([Sulla-Menashe et al., 2019](#elsevier-rf202208302358319142)) and generate global land cover data with eight major categories (Table S3), which are used to analyze the effects of urbanization, deforestation, agricultural land expansion, conversion of farmland to forest, afforestation, and intensive farming on VG&P ([Curtis et al., 2018](#elsevier-rf202208310009376640)). Forests around the world are in a state of constant change. Studies have shown that, compared with 2001, forest coverage has lost about 2.43 %, and the area of shrublands and savannas increased by 1.16 % in 2020. Due to effective development and utilization and functional improvement, the global bare land area decreased by 2.78 % during the investigated period ([Fig. 3](#elsevier-f0015)d). We observe urban expansion as the end of the LCC ([Shao et al., 2021](#elsevier-rf202208302359181929)), presumably due to the direct transformation of forests, shrublands and savannas or barren areas, also possibly due to the indirect transformation of these land cover types through croplands ([Radwan et al., 2021](#elsevier-rf202208302359192220)). Through the temporal trends of the eight global land cover types ([Fig. 3](#elsevier-f0015)d), we notice that the area of urban and built-up lands increased by 13.42 %, mainly due to the transformation of shrublands and savannas (50.37 %) and croplands (42.46 %) ([Fig. 4](#elsevier-f0020)a). The shrublands and savannas showed an obvious increasing trend (34.25 %), while the forests (22.50 %) and barren areas (22.81 %) showed a significant decreasing trend. The changes in these three land cover types accounted for 80.96 % of the total change area of the global LCC ([Fig. 4](#elsevier-f0020)a). The area of global forest, permanent wetlands, snow and ice, and barren areas showed a decreasing trend, and the ratios of net change and gross loss reached 22.22 %, 34.20 %, 37.77 %, and 53.63 %, respectively. The area of global water bodies, shrublands and savannas, croplands, and urban and built-up lands showed an increasing trend, and the ratios of net change and gross gain reached 20.19 %, 19.44 %, 17.81 %, and 83.73 %, respectively ([Fig. 4](#elsevier-f0020)b). These results suggest that urbanization, deforestation, agricultural land expansion, conversion of farmland to forests, afforestation, and intensive farming are constantly changing the global LCC patterns, which in turn affects the VG&P of terrestrial ecosystems.
 
 ![Figure 3](https://ars.els-cdn.com/content/image/1-s2.0-S004896972205598X-gr3_lrg.jpg)
 
 <a id="elsevier-f0015"></a>Fig. 3. Global spatiotemporal trends of global land cover changes (LCC), consisting of water bodies, forests, shrublands and savannas, permanent wetlands, croplands, urban and built-up lands, snow and ice, and barren areas. (a) Global distribution map of eight major land cover types in 2001; (b) Global distribution map of eight major land cover types in 2020; (c) Changes in land cover types at the national scale from 2001 to 2020, where LCC represents the land cover type change rate, and the size of the circle represents the number of land type change pixels at the national scale; (d) Dynamics of the pixel-wise changes amount in global land type from 2001 to 2020.
 
-
 ![Figure 4](https://ars.els-cdn.com/content/image/1-s2.0-S004896972205598X-gr4_lrg.jpg)
 
 <a id="elsevier-f0020"></a>Fig. 4. Global land cover type transitions from 2001 to 2020. (a) Global land cover type transfer diagram; (b) The number of global gross gains, gross losses, and net changes pixels for different land cover types from 2001 to 2020 (error bars represent 10 % error values).
-
 
 ### 3.3. Quantifying of VG&P response to SM and SPEI
 
@@ -324,7 +328,6 @@ We quantify the elucidation of VG&P response to SM and SPEI on an annual time sc
 
 <a id="elsevier-f0025"></a>Fig. 5. Linear regression analysis with soil moisture (SM) and solar-induced chlorophyll fluorescence (SIF) as independent variables and leaf area index (LAI) as the dependent variable. (a) Spatial distribution of regression coefficients of SM; (b) The regression coefficient of SM arranges the curve by latitude (red shading is the standard deviation). (c) Spatial distribution of regression coefficients of SM; (d) The regression coefficient of SM arranges the curve by latitude (red shading is the standard deviation).
 
-
 ### 3.4. Estimating future changes in global drought and VG&P
 
 <a id="elsevier-st0120"></a><a id="elsevier-s0095"></a>
@@ -335,13 +338,11 @@ In this study, we use Hurst exponent evaluation and rescaled range analysis, com
 
 <a id="elsevier-f0030"></a>Fig. 6. Estimating future changes in global vegetation greenness and productivity (VG&P) based on observed leaf area index (LAI), net primary productivity (NPP), and solar-induced chlorophyll fluorescence (SIF) indicators from 2001 to 2020. the overall trend of future changes is classified into six types: stable in the past and expected to change in the future (SC), stable in the past and remains stable in the future (SS), decreased in the past and is likely to increase in the future (DI), decreased in the past and remains decreasing in the future (DD), increased in the past but transitions to decrease in the future (ID), increased in the past and will increase in the future (II). (a) Predicted LAI spatiotemporal trends; (b) Predicted NPP spatiotemporal trends; (c) Predicted SIF spatiotemporal trends; (d) The proportion of six types of trends in LAI, NPP, and SIF. For LAI, NPP and SIF, the proportions of the future six types of changes are: LAI (SC: 38.97 %, SS: 23.61 %; DI: 1.28 %, DD: 2.41 %, ID: 16.83 %, II 16.90 %), NPP (SC: 37.46 %, SS: 20.34 %, DI: 2.51 %, DD: 4.85 %, ID: 21.88 %, II: 12.96 %), and SIF (SC: 41.65 %, SS: 23.71 %, DI: 1.90 %, DD: 1.70 %, ID: 19.70 %, II: 11.34 %).
 
-
 By estimating future changes in global drought based on observed SM and SPEI indicators from 2001 to 2020, we derive the spatiotemporal distribution characteristics of six types of trends ([Fig. 7](#elsevier-f0035)a, b, c). The results suggest that in the future, nearly 40 % of the land SM and SPEI will no longer maintain a relatively stable state; 30 % of the land will continue to maintain a stable state. These two types of changing trends cover 70 % of the global land ([Fig. 7](#elsevier-f0035)d).
 
 ![Figure 7](https://ars.els-cdn.com/content/image/1-s2.0-S004896972205598X-gr7_lrg.jpg)
 
 <a id="elsevier-f0035"></a>Fig. 7. Estimating future changes in global drought based on observed root-zone soil moisture (SMroot), surface soil moisture (SMsurf), and standardized precipitation evapotranspiration index (SPEI) indicators from 2001 to 2020. The overall trend of future changes is classified into six types: SC, SS, DI, DD, ID, and II. (a) Predicted future trends of SMroot; (b) Predicted future trends of SMsurf; (c) Predicted trends of SPEI; (d) The proportion of six types of trends in SMroot, SMsurf, and SPEI. SMroot (SC: 40.86 %, SS: 32.88 %; DI: 5.48 %, DD: 6.30 %, ID: 6.25 %, II 8.22 %), SMsurf (SC: 45.97 %, SS: 30.43 %, DI: 5.84 %, DD: 4.96 %, ID: 6.49 %, II: 6.30 %), and SPEI (SC: 39.59 %, SS: 33.92 %, DI: 7.53 %, DD: 8.60 %, ID: 5.53 %, II: 4.83 %).
-
 
 ## 4. Discussion
 
@@ -354,7 +355,6 @@ Our results suggest significant SPEI and SM changes in about one-sixth of global
 ![Figure 8](https://ars.els-cdn.com/content/image/1-s2.0-S004896972205598X-gr8_lrg.jpg)
 
 <a id="elsevier-f0040"></a>Fig. 8. Distribution of partial correlation coefficients between leaf area index (LAI), net primary productivity (NPP), solar-induced chlorophyll fluorescence (SIF), on soil moisture (SM) after excluding the influence of standardized precipitation evapotranspiration index (SPEI). (a) Distribution of partial correlation coefficients between LAI and SM after excluding the influence of SPEI, R (LAI, SM|SPEI); (b) Distribution of partial correlation coefficients between NPP and SM after excluding the influence of SPEI, R (NPP, SM|SPEI); (c) Distribution of partial correlation coefficients between SIF and SM after excluding the influence of SPEI, R (SIF, SM|SPEI); (d); Combination plots of Box-whisker and violin representing R(LAI, SM|SPEI), R (NPP, SM|SPEI) and R (SIF, SM|SPEI) data distributions, with boxes representing quartiles, circles representing the median, and whisker representing the range of maximum and minimum values.
-
 
 From 2001 to 2020, the global vegetation area has shown notable increases in greening and productivity (LAI, NPP, and SIF as proxy), especially evident in areas of intensive farming or policy-driven afforestation such as Russia, Canada, China, America, Brazil, India, Indonesia, and Turkey, to list a few ([Fig. 1](#elsevier-f0005)a, b, c). Our study confirms the effectiveness of China's large-scale afforestation policy, especially in the southern and northern regions of China. Policy-driven LCCs, such as returning farmland to forests and afforestation, have greatly improved VG&P capacity, making the southern and northern regions of China one of the regions with the densest vegetation greenness and NPP around the world, suggesting that policy-driven afforestation is a possible solution to boost vegetation cover and enhance carbon storage ([Piao et al., 2020a](#elsevier-rf202208302358334499)). At the global and national scales, LCC improves the global vegetation coverage by increasing the vegetation area as well as the productivity capacity per unit area of vegetation through policy-driven afforestation and reasonable intervention in forest areas, thereby maximizing the increasing vegetation cover and enhancing carbon storage.
 

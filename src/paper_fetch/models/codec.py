@@ -105,6 +105,7 @@ def article_from_payload(value: Mapping[str, Any] | None) -> ArticleModel | None
             doi=normalize_text(entry.get("doi")) or None,
             title=normalize_text(entry.get("title")) or None,
             year=normalize_text(entry.get("year")) or None,
+            group_intro=str(entry.get("group_intro") or "").strip() or None,
         )
         for entry in value.get("references") or []
         if isinstance(entry, Mapping) and normalize_text(entry.get("raw"))
@@ -216,8 +217,13 @@ def envelope_from_payload(payload: Mapping[str, Any]) -> FetchEnvelope:
 def model_to_payload(
     model: Metadata | Quality | ArticleModel | FetchEnvelope,
 ) -> dict[str, Any]:
-    """Encode exactly the public dataclass wire shape."""
+    """Encode the public model, omitting bibliography group introductions when absent."""
     payload = asdict(model)
+    article = payload if isinstance(model, ArticleModel) else payload.get("article")
+    if article:
+        for reference in article["references"]:
+            if reference["group_intro"] is None:
+                del reference["group_intro"]
     if isinstance(model, FetchEnvelope) and payload["article"] is not None:
         for key in ("quality", "acquisition", "trace", "diagnostics"):
             payload["article"].pop(key)

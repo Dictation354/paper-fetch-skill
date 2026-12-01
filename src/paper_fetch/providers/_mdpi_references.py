@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import re
+from urllib.parse import quote
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.parsing import choose_parser
@@ -13,24 +14,35 @@ from ..utils import extend_unique, normalize_text
 from ._html_references import _reference_doi
 from ._reference_doi import reference_doi
 
-_REFERENCE_SELECTORS = (
-    "#html-references_list li",
-    "section#html-references_list li",
-)
-_REFERENCE_UI_BRACKET_TOKEN_RE = re.compile(
-    r"\\?\[\s*(?:Google Scholar|CrossRef|PubMed|Scilit|Green Version)\s*\\?\]",
-    flags=re.IGNORECASE,
+REFERENCE_ENTRIES = (
+    "#html-references_list ol.html-xxx > li, #html-references_list > ol > li, "
+    "ol#html-references_list > li"
 )
 
 
-def _remove_reference_ui_tokens(text: str) -> str:
-    cleaned = _REFERENCE_UI_BRACKET_TOKEN_RE.sub("", text)
-    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
-    return cleaned
-
-
-def _clean_reference_raw_text(text: str | None) -> str:
-    return normalize_text(_remove_reference_ui_tokens(normalize_text(text)))
+def _remove_reference_controls(entry: Tag) -> None:
+    for link in entry.select("a[href]"):
+        before, after = link.previous_sibling, link.next_sibling
+        bracketed = (
+            isinstance(before, NavigableString)
+            and str(before).rstrip().endswith("[")
+            and isinstance(after, NavigableString)
+            and str(after).lstrip().startswith("]")
+        )
+        classes = set(link.get("class", []))
+        label = link.get_text(strip=True)
+        if not (
+            (
+                classes & {"google-scholar", "cross-ref", "pub_med", "pubmed"}
+                and label in {"Google Scholar", "CrossRef", "PubMed", "Scilit"}
+            )
+            or (bracketed and label == "Green Version")
+        ):
+            continue
+        if bracketed:
+            before.replace_with(str(before).rstrip()[:-1].rstrip())
+            after.replace_with(str(after).lstrip()[1:])
+        link.decompose()
 
 
 def _reference_label_from_node(node: Tag) -> str:
@@ -50,42 +62,39 @@ def _prepend_reference_label(text: str, label: str) -> str:
     return f"{label} {text}"
 
 
-def extract_references(html_text: str) -> list[dict[str, str | None]]:
-    soup = BeautifulSoup(html_text, choose_parser())
+def _reference_link(node: Tag) -> str | None:
+    if node.name != "a" or not node.get("href"):
+        return None
+    href = str(node["href"])
+    label = render_html_inline_node(node)
+    destination = quote(href, safe="/:#?=&%+@;,~!$*'[]")
+    return label if href == label else f"[{label}]({destination})"
+
+
+def extract_references(soup: Tag) -> list[dict[str, str | None]]:
     references: list[dict[str, str | None]] = []
-    seen: set[str] = set()
-    for selector in _REFERENCE_SELECTORS:
-        for node in soup.select(selector):
-            if not isinstance(node, Tag):
-                continue
-            doi = next(
-                (
-                    value
-                    for anchor in node.select("a.cross-ref[href]")
-                    if (value := reference_doi(str(anchor.get("href") or "")))
-                ),
-                None,
-            )
-            if not doi:
-                # Older MDPI bibliographies use ordinary DOI anchors for
-                # datasets and reports, without the cross-ref CSS class.
-                doi = _reference_doi(node)
-            for anchor in node.select("a.cross-ref, a.google-scholar, a.pubmed"):
-                anchor.replace_with(anchor.get_text(strip=True))
-            text = _clean_reference_raw_text(render_html_inline_node(node))
-            text = _prepend_reference_label(text, _reference_label_from_node(node))
-            if not text or text in seen:
-                continue
-            seen.add(text)
+    for node in soup.select(REFERENCE_ENTRIES):
+        doi = next(
+            (
+                value
+                for anchor in node.select("a.cross-ref[href]")
+                if (value := reference_doi(str(anchor.get("href") or "")))
+            ),
+            None,
+        ) or _reference_doi(node)
+        _remove_reference_controls(node)
+        text = normalize_text(
+            render_html_inline_node(node, raw_markdown_from_node=_reference_link)
+        )
+        text = _prepend_reference_label(text, _reference_label_from_node(node))
+        if text:
             references.append({"raw": text, "doi": doi})
-    if references:
-        return references
-    for node in soup.select("meta[name='citation_reference']"):
-        text = _clean_reference_raw_text(str(node.get("content") or ""))
-        if text and text not in seen:
-            seen.add(text)
-            references.append({"raw": text})
-    return references
+        node.decompose()
+    return references or [
+        {"raw": text}
+        for node in soup.select("meta[name='citation_reference']")
+        if (text := normalize_text(str(node.get("content") or "")))
+    ]
 
 
 def extract_keywords(html_text: str) -> list[str]:

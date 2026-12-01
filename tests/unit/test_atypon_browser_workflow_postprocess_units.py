@@ -4,7 +4,6 @@ import unittest
 
 from bs4 import BeautifulSoup
 
-from paper_fetch.providers import _science_html
 from paper_fetch.providers.atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
 )
@@ -36,29 +35,6 @@ $$
         )
 
         self.assertIn("$$\nE = MC^2\n$$", markdown)
-
-    def test_figure_like_nodes_uses_registered_teaser_filter(self) -> None:
-        soup = BeautifulSoup(
-            """
-<article>
-  <figure><figcaption>Figure. Front matter teaser.</figcaption></figure>
-  <section role="doc-abstract"><h2>Abstract</h2><p>Abstract text.</p></section>
-</article>
-""",
-            "html.parser",
-        )
-
-        self.assertEqual(
-            atypon_browser_workflow_normalization._figure_like_nodes(soup.article),
-            [soup.figure],
-        )
-        self.assertEqual(
-            atypon_browser_workflow_normalization._figure_like_nodes(
-                soup.article,
-                is_front_matter_teaser_figure=_science_html.is_front_matter_teaser_figure,
-            ),
-            [],
-        )
 
     def test_wiley_caption_label_prefers_figure_identifier_over_caption_reference(
         self,

@@ -11,15 +11,15 @@ token_estimate: 7117
 
 # Long-term forest degradation surpasses deforestation in the Brazilian Amazon
 
-## Abstract
-
-Although deforestation rates in the Brazilian Amazon are well known, the extent of the area affected by forest degradation is a notable data gap, with implications for conservation biology, carbon cycle science, and international policy. We generated a long-term spatially quantified assessment of forest degradation for the entire Brazilian Amazon from 1992 to 2014. We measured and mapped the full range of activities that degrade forests and evaluated the relationship with deforestation. From 1992 to 2014, the total area of degraded forest was 337,427 square kilometers (km<sup>2</sup>), compared with 308,311 km<sup>2</sup> that were deforested. Forest degradation is a separate and increasing form of forest disturbance, and the area affected is now greater than that due to deforestation.
-
 ## Degradation exceeds deforestation
 
 Forest degradation is a ubiquitous form of human disturbance of the forest landscape. Activities such as selective logging and extraction fall short of total deforestation but lead to loss of biomass and/or fragmentation. On the basis of remote sensing data at 30-meter spatial resolution, Matricardi *et al.* analyzed the extent of forest degradation across the entire Brazilian Amazon over a ∼22-year period up to 2014. They found that the extent and rate of forest degradation was equal to or greater than deforestation, which has important implications for carbon, biodiversity, and energy balance.
 
 *Science*, this issue p. [1378](https://doi.org/10.1126/science.abb3021)
+
+## Abstract
+
+Although deforestation rates in the Brazilian Amazon are well known, the extent of the area affected by forest degradation is a notable data gap, with implications for conservation biology, carbon cycle science, and international policy. We generated a long-term spatially quantified assessment of forest degradation for the entire Brazilian Amazon from 1992 to 2014. We measured and mapped the full range of activities that degrade forests and evaluated the relationship with deforestation. From 1992 to 2014, the total area of degraded forest was 337,427 square kilometers (km<sup>2</sup>), compared with 308,311 km<sup>2</sup> that were deforested. Forest degradation is a separate and increasing form of forest disturbance, and the area affected is now greater than that due to deforestation.
 
 ## Main Text
 
@@ -101,7 +101,7 @@ References ([*36*](https://www.science.org/doi/10.1126/science.abb3021#R36)–[*
 
 - File (abb3021\_matricardi\_sm.pdf)
 
-  [Download, PDF (1.35 MB)](https://www.science.org/doi/suppl/10.1126/science.abb3021/suppl_file/abb3021_matricardi_sm.pdf)
+  [abb3021\_matricardi\_sm.pdf, PDF (1.35 MB)](https://www.science.org/doi/suppl/10.1126/science.abb3021/suppl_file/abb3021_matricardi_sm.pdf)
 
 ## References (45 total, showing 45)
 
@@ -109,7 +109,7 @@ References ([*36*](https://www.science.org/doi/10.1126/science.abb3021#R36)–[*
 
 2. B. Mackey, D. A. DellaSala, C. Kormos, D. Lindenmayer, N. Kumpel, B. Zimmerman, S. Hugh, V. Young, S. Foley, K. Arsenis, J. E. Watson, Policy Options for the World’s Primary Forests in Multilateral Environmental Agreements. *Conserv. Lett.* **8**, 139–147 (2015). https://doi.org/10.1111/conl.12120
 
-3. Ministry of the Environment, Government of Brazil, “ENREDD+: National Strategy for Reducing Emissions from Deforestation and Forest Degradation, and the Role of Conservation of Forest Carbon stocks, sustainable management of forests and Enhancement of Forest Carbon Stocks” (Ministério do Meio Ambiente, Brasilia, 2016); http://redd.mma.gov.br/.
+3. Ministry of the Environment, Government of Brazil, “ENREDD+: National Strategy for Reducing Emissions from Deforestation and Forest Degradation, and the Role of Conservation of Forest Carbon stocks, sustainable management of forests and Enhancement of Forest Carbon Stocks” (Ministério do Meio Ambiente, Brasilia, 2016); [http://redd.mma.gov.br/](http://redd.mma.gov.br/).
 
 4. A. Baccini, W. Walker, L. Carvalho, M. Farina, D. Sulla-Menashe, R. A. Houghton, Tropical forests are a net carbon source based on aboveground measurements of gain and loss. *Science* **358**, 230–234 (2017).
 
@@ -149,7 +149,7 @@ References ([*36*](https://www.science.org/doi/10.1126/science.abb3021#R36)–[*
 
 22. D. Nepstad, B. S. Soares-Filho, F. Merry, A. Lima, P. Moutinho, J. Carter, M. Bowman, A. Cattaneo, H. Rodrigues, S. Schwartzman, D. G. McGrath, C. M. Stickler, R. Lubowski, P. Piris-Cabezas, S. Rivero, A. Alencar, O. Almeida, O. Stella, The end of deforestation in the Brazilian Amazon. *Science* **326**, 1350–1351 (2009).
 
-23. Instituto Nacional de Pesquisas Espaciais (INPE), Programa de Monitoramento da Amazônia e demais biomas. Desmatamento: Amazônia Legal (INPE, Coordenação Geral de Observação da Terra, 2019); http://terrabrasilis.dpi.inpe.br/downloads/.
+23. Instituto Nacional de Pesquisas Espaciais (INPE), Programa de Monitoramento da Amazônia e demais biomas. Desmatamento: Amazônia Legal (INPE, Coordenação Geral de Observação da Terra, 2019); [http://terrabrasilis.dpi.inpe.br/downloads/](http://terrabrasilis.dpi.inpe.br/downloads/).
 
 24. E. Matricardi, D. L. Skole, M. A. Pedlowski, W. Chomentowski, Assessment of forest disturbances by selective logging and forest fires in the Brazilian Amazon using Landsat data. *Int. J. Remote Sens.* **34**, 1057–1086 (2013). https://doi.org/10.1080/01431161.2012.717182
 
@@ -175,7 +175,7 @@ References ([*36*](https://www.science.org/doi/10.1126/science.abb3021#R36)–[*
 
 35. G. Ferraz, G. J. Russell, P. C. Stouffer, R. O. Bierregaard Jr., S. L. Pimm, T. E. Lovejoy, Rates of species loss from Amazonian forest fragments. *Proc. Natl. Acad. Sci. U.S.A.* **100**, 14069–14073 (2003). https://doi.org/10.1073/pnas.2336195100
 
-36. Tropical Rain Forest Information Center at Michigan State University, Deforestation database for the Brazilian Amazon (1992, 1996, and 1999) (2001); www.goeslab.us/amazondata
+36. Tropical Rain Forest Information Center at Michigan State University, Deforestation database for the Brazilian Amazon (1992, 1996, and 1999) (2001); [www.goeslab.us/amazondata](http:/www.goeslab.us/amazondata)
 
 37. D. M. Bell, W. B. Cohen, M. Reilly, Z. Yang, Visual interpretation and time series modeling of Landsat imagery highlight drought’s role in forest canopy declines. *Ecosphere* **9**, e02195 (2018). https://doi.org/10.1002/ecs2.2195
 

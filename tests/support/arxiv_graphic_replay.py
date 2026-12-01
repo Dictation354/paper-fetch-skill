@@ -75,6 +75,7 @@ def graphic_payload(arxiv_id: str):
             content_type="text/html",
             body=body,
             markdown_text=extracted.markdown_text,
+            body_sections=extracted.body_sections,
             merged_metadata=extracted.merged_metadata,
             extracted_assets=extracted.extracted_assets,
             diagnostics={

@@ -1,5 +1,13 @@
 # Climate warming-induced phenology changes dominate vegetation productivity in Northern Hemisphere ecosystems
 
+## Highlights
+
+<a id="elsevier-ab005"></a>
+
+- Vegetation productivity generally increases at middle and high latitudes in the Northern Hemisphere.
+- Phenology changes play an important role in vegetation productivity.
+- Investigated the spatial patterns of the dominant drivers of vegetation productivity changes.
+
 ## Abstract
 
 <a id="elsevier-ab010"></a>
@@ -104,13 +112,11 @@ The analysis of different remotely sensed and hydrological data points to the sp
 
 <a id="elsevier-f0005"></a>Fig. 1. LST, SM, phenology, and productivity trend patterns in the Northern Hemisphere (latitude ≥ 25°) from 2001 to 2019 based on remote sensing observations. (a) LST of MODIS MOD11C3; (b) SM of Terra Climate; (c) SOS of MODIS MCD12Q2; (d) EOS of MODIS MCD12Q2; (e) GSL (i.e. GSL = EOS- SOS) of MODIS MCD12Q2; (f) SIF; (g) GPP of MODIS MOD17A2H; (h) NPP of MODIS MOD17A3HGF; (i) the ratio of area with positive and negative trends for each indicator. The color of the indicator corresponds to the color of the ribbon bar value.
 
-
 The SOS was advanced by 0.318 days/a on average (P < 0.01; [Fig. S3](#elsevier-f0015)c) from 2001 to 2019, with 72.11% of the pixels showing a trend of advanced SOS ([Fig. 1](#elsevier-f0005)c, i). However, EOS was delayed by 0.133 days/a on average (P = 0.07; [Fig. S3](#elsevier-f0015)d), with 62.78% of the pixels showing a delayed trend ([Fig. 1](#elsevier-f0005)d, i). Thus, vegetation GSL was extended on average by 0.499 days/a ([Fig. S3](#elsevier-f0015)e), with 72.41% of the pixels showing extended GSL (Fig, 1e, i). Moreover, SOS (R = -0.64, P < 0.05), EOS (R = 0.29), and GSL (R = 0.59, P < 0.05) presented correlation with LST ([Fig. 2](#elsevier-f0010)b), indicating that vegetation phenology changes were influenced by increased temperature ([Walther et al., 2002](#elsevier-h0315), [Keenan et al., 2014](#elsevier-h0155), [Fu et al., 2015](#elsevier-h0075)). The linear properties of the temperature-phenology relationship suggest that phenology has great potential in the future warming response, although the existence of photoperiodic, cold-heat accumulation, and dormancy constraints may limit this response ([Cleland et al., 2007](#elsevier-h0040)).
 
 ![Figure 2](https://ars.els-cdn.com/content/image/1-s2.0-S1470160X23004685-gr2_lrg.jpg)
 
 <a id="elsevier-f0010"></a>Fig. 2. Interrelationships among LST, vegetation phenology (SOS, EOS, and GSL), SM and effects on vegetation productivity. (a) Positive and negative impact relationships among LST, SM, SOS, EOS, GSL and vegetation productivity. The prefix “ +” indicates a positive effect, while “-” indicates otherwise. (b) Correlation coefficients of factors with each other. The absolute value of R greater than 0.456 indicates P < 0.05.
-
 
 The investigated vegetation productivity indicators (SIF, GPP, and NPP) all pointed to an increasing trend of productivity for most of the pixels from 2001 to 2019 ([Fig. S3](#elsevier-f0015)f, g, h). SIF, GPP, and NPP showed increasing trends in 74.15% ([Fig. 1](#elsevier-f0005)f, i), 88.08% ([Fig. 1](#elsevier-f0005)g, i), and 77.09% ([Fig. 1](#elsevier-f0005)h, i) of the pixels, respectively, with a consistent spatial distribution pattern. The observed changes in LST, SM, phenology, and vegetation productivity presented high consistency with those recorded in ground-based flux tower observations (see below), thus enhancing the credibility of the above results from remotely sensed datasets.
 
@@ -126,7 +132,6 @@ Trends of daily Ts, SWC, and GPP were analyzed at sites ([Fig. S2](#elsevier-s01
 
 <a id="elsevier-f0015"></a>Fig. 3. Long-term trends of meteorology-hydrology, phenology and productivity observed by flux towers. (a) Ts trends; (b) SWC trends; (c) SOS trends; (d) EOS trends; (e) GSL trends; (f) GPP trends. Gray shaded bands indicate doubled standard deviation. The colors of the dots correspond to the colors of the vegetation types (DBF, ENF, GRA, and MF) in the legend.
 
-
 ### 3.3. Importance of factors that influence vegetation productivity
 
 <a id="elsevier-st110"></a><a id="elsevier-s0090"></a>
@@ -137,11 +142,9 @@ We quantified the effects of phenology, LST, and SM on vegetation productivity u
 
 <a id="elsevier-f0020"></a>Fig. 4. The relationships among phenology, LST, SM and vegetation productivity from remote sensing data. (a) correlation coefficient between SOS and SIF; (b) correlation coefficient between EOS and SIF; (c) correlation coefficient between GSL and SIF; (d) correlation coefficient between LST and SIF; (e) correlation coefficient between SM and SIF; (f) importance of SOS, EOS, GSL, LST, and SM on SIF assessed using the OFP method. LST, SM, and SIF are the annual means. The vegetation types include ENF, EBF, DNF, DBF, MF, CSH, OSH, WSA, SAV, GRA, WET, CRO, UBL, and CNV.
 
-
 ![Figure 5](https://ars.els-cdn.com/content/image/1-s2.0-S1470160X23004685-gr5_lrg.jpg)
 
 <a id="elsevier-f0025"></a>Fig. 5. The relationships among phenology, Ts, SM, and vegetation productivity from flux towers data. (a) correlation coefficient between SOS and GPP; (b) correlation coefficient between EOS and GPP; (c) correlation coefficient between GSL and GPP; (d) correlation coefficient between Ts and GPP; (e) correlation coefficient between SWC and GPP; (f) importance of SOS, EOS, GSL, Ts, and SWC on GPP assessed using OFP method. Ts, SWC, and GPP are the annual means. The vegetation types include ENF, DBF, MF, and GRA.
-
 
 In addition, we used RDA to rank the significance of the effects of SOS, EOS, GSL, LST, and SM on vegetation productivity (SIF and NPP) ([Table S4](#elsevier-s0120) and [Fig. S6](#elsevier-s0120)). The results showed that SIF and NPP responded consistently to each factor with a total explanation of 39.17% and 43.17%, respectively. GSL, SOS, LST and SM were significant at the 0.01 level, indicating their strongest effect on vegetation productivity (SIF and NPP) variation, with GSL having an explainable degree of up to 29.1% and 37.67%, respectively, followed by SM (6.73% and 4.73%) and LST (2.73% and 0.97%). SOS and EOS explained no more than 0.5%. Thus, we could conclude that GSL was the most important factor contributing to vegetation productivity changes, followed by SM and LST. The results from the OFP method and RDA were highly consistent.
 
@@ -159,7 +162,6 @@ It is crucial to identify the dominant factors that cause changes in vegetation 
 
 <a id="elsevier-f0030"></a>Fig. 6. Spatial pattern of the dominant drivers of vegetation productivity changes. (a) The main driver of SIF, defined as the driver that contributes most to the change of SIF in each vegetation pixel; (b) the main driver of NPP, defined as the driver that contributes most to the change of NPP in each vegetation pixel; (c) the ratio of the area of vegetation photosynthesis change that is mainly driven by each factor. The drivers include phenology (SOS, EOS, and GSL), LST, SM. Vegetation photosynthesis is represented by SIF and NPP. The prefix “+” indicates a positive effect on vegetation photosynthesis, while “-” indicates otherwise.
 
-
 The analysis at middle and high latitudes showed that phenological change is a dominant driver of increased vegetation productivity, showing a spatially homogeneous effect ([Fig. 6](#elsevier-f0030), [Fig. S8](#elsevier-s0120), and [Fig. S9](#elsevier-s0120)). From 2001 to 2019, phenology changes dominated 65.78% (SIF) and 62.02% (NPP) of pixels of the changes in vegetation productivity at mid to high latitudes in the Northern Hemisphere, respectively, where the percentage of positive effects pixels on vegetation productivity as the dominant driver reached 41.20% (SIF) and 40.42% (NPP), respectively. Moreover, the proportions of positive effects pixels (51.4%-62.4%) of SOS, EOS, and GSL on vegetation productivity were greater than proportions of negative effects pixels (37.6%-48.6%) ([Fig. S8](#elsevier-s0120) and [Fig. S9](#elsevier-s0120)), consistent with the results of existing studies ([Keenan et al., 2014](#elsevier-h0155), [Gonsamo et al., 2017](#elsevier-h0090)). GSL was found to be the most important factor for changes in vegetation productivity ([Fig. 6](#elsevier-f0030)), consistent with the results above ([Fig. 4](#elsevier-f0020)f and [Fig. 5](#elsevier-f0025)f).
 
 LST was the dominant driver of vegetation productivity accounting for 22.56% (SIF) and 25.02% (NPP) of the vegetated areas, with a mainly proportions of positive effect pixels (75.06% (SIF) and 79.79% (NPP)) ([Fig. 6](#elsevier-f0030)). The positive effects of LST were mainly distributed in the high-latitude regions, while the negative effects were mainly distributed in the low-latitude regions ([Fig. S8](#elsevier-s0120)d and [Fig. S9](#elsevier-s0120)d). The proportions of positive effect pixels of LST (68.4% (SIF) and 69.7% (NPP)) on vegetation productivity at middle and high latitudes in the Northern Hemisphere was the largest area of each indicator ([Fig. S8](#elsevier-s0120) and [Fig. S9](#elsevier-s0120)). However, GSL was the dominant driver of vegetation productivity for the largest area ([Fig. 6](#elsevier-f0030)). As rising temperatures at high latitudes could extend the length of the vegetation growing season and enhance productivity ([Xu et al., 2013](#elsevier-h0345)) and higher latitude ecosystem temperatures below the optimum temperature ([Huang et al., 2019](#elsevier-h0125)), positive temperature effects were mainly distributed in high latitude regions.
@@ -173,7 +175,6 @@ In addition, CO<sub>2</sub> concentration ([Keenan et al., 2021](#elsevier-h0145
 ![Figure 7](https://ars.els-cdn.com/content/image/1-s2.0-S1470160X23004685-gr7_lrg.jpg)
 
 <a id="elsevier-f0035"></a>Fig. 7. Spatial patterns of GPP and contributing factors estimated with land model. The black and red line in (a) indicates the dynamic of the multi-scenarios ensemble mean (MSEM) and linear fit line, respectively. (b) Simulated contributions to GPP driven by rising CO<sub>2</sub>, climate change (CLI), and land use cover change (LUCC) individually and in combination. (c) Spatial pattern of GPP trend estimated with MSEM. (d) Spatial pattern of GPP changes as impacted by CO<sub>2</sub>. (e) Spatial pattern of GPP changes as impacted by CLI. (f) Spatial pattern of GPP changes as impacted by LUCC. (For interpretation of the references to color in this figure legend, the reader is referred to the web version of this article.)
-
 
 The model experiments by changing forcing scenarios demonstrated that CO<sub>2</sub> fertilization was the main contributor to the increase in GPP, while climate change and land use cover change had little contribution ([Fig. 7](#elsevier-f0035)b). In conclusion, compared to the S0 scenario GPP values, CO<sub>2</sub> fertilization increased GPP by 32.33%, followed by climate change (5.29%) and land use cover change (2.41%). Also, spatially relative to the S0 scenario GPP values, CO<sub>2</sub> fertilization played a positive role in vegetation productivity for 99.82% of pixels ([Fig. 7](#elsevier-f0035)d), followed by climate change (87.13%) and land use cover change (56.01%) ([Fig. 7](#elsevier-f0035)e, f).
 

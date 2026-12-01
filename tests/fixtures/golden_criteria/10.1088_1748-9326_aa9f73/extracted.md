@@ -6,14 +6,76 @@ source: "iop_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13505
+token_estimate: 13899
 ---
 
 # Interactions between urban heat islands and heat waves
 
+### Lei Zhao
+
+AFFILIATIONS
+
+Program in Science, Technology and Environmental Policy (STEP), Princeton University, Princeton, NJ, United States of America
+
+Author to whom any correspondence should be addressed.
+
+EMAIL
+
+[lei.zhao@princeton.edu](mailto:lei.zhao@princeton.edu)
+
+[https://orcid.org/0000-0002-6481-3786](https://orcid.org/0000-0002-6481-3786)
+
+### Michael Oppenheimer
+
+AFFILIATIONS
+
+Woodrow Wilson School of Public and International Affairs and Department of Geosciences, Princeton University, Princeton, NJ, United States of America
+
+### Qing Zhu
+
+AFFILIATIONS
+
+Climate and Ecosystem Sciences Division, Climate Sciences Department, Lawrence Berkeley National Laboratory, Berkeley, CA, United States of America
+
+### Jane W Baldwin
+
+AFFILIATIONS
+
+Program in Atmospheric and Oceanic Sciences (AOS), Princeton University, Princeton, NJ, United States of America
+
+### Kristie L Ebi
+
+AFFILIATIONS
+
+Department of Global Health, University of Washington, Seattle, WA, United States of America
+
+[https://orcid.org/0000-0003-4746-8236](https://orcid.org/0000-0003-4746-8236)
+
+### Elie Bou-Zeid
+
+AFFILIATIONS
+
+Department of Civil and Environmental Engineering, Princeton University, Princeton, NJ, United States of America
+
+### Kaiyu Guan
+
+AFFILIATIONS
+
+Department of Natural Resources and Environmental Sciences and National Center for Supercomputing Applications, University of Illinois at Urbana-Champaign, Champaign, IL, United States of America
+
+[https://orcid.org/0000-0002-3499-6382](https://orcid.org/0000-0002-3499-6382)
+
+### Xu Liu
+
+AFFILIATIONS
+
+China Energy Group, International Energy Analysis Department, Lawrence Berkeley National Laboratory, Berkeley, CA, United States of America
+
 ## Abstract
 
 Heat waves (HWs) are among the most damaging climate extremes to human society. Climate models consistently project that HW frequency, severity, and duration will increase markedly over this century. For urban residents, the urban heat island (UHI) effect further exacerbates the heat stress resulting from HWs. Here we use a climate model to investigate the interactions between the UHI and HWs in 50 cities in the United States under current climate and future warming scenarios. We examine UHI<sub>2m</sub> (defined as urban-rural difference in 2m-height air temperature) and UHI<sub>s</sub> (defined as urban-rural difference in radiative surface temperature). Our results show significant sensitivity of the interaction between UHI and HWs to local background climate and warming scenarios. Sensitivity also differs between daytime and nighttime. During daytime, cities in the temperate climate region show significant synergistic effects between UHI and HWs in current climate, with an average of 0.4 K higher UHI<sub>2m</sub> or 2.8 K higher UHI<sub>s</sub> during HWs than during normal days. These synergistic effects, however, diminish in future warmer climates. In contrast, the daytime synergistic effects for cities in dry regions are insignificant in the current climate, but emerge in future climates. At night, the synergistic effects are similar across climate regions in the current climate, and are stronger in future climate scenarios. We use a biophysical factorization method to disentangle the mechanisms behind the interactions between UHI and HWs that explain the spatial-temporal patterns of the interactions. Results show that the difference in the increase of urban versus rural evaporation and enhanced anthropogenic heat emissions (air conditioning energy use) during HWs are key contributors to the synergistic effects during daytime. The contrast in water availability between urban and rural land plays an important role in determining the contribution of evaporation. At night, the enhanced release of stored and anthropogenic heat during HWs are the primary contributors to the synergistic effects.
+
+[Supplementary data](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73/data)
 
 ## 1. Introduction
 
@@ -57,7 +119,7 @@ To ensure the robustness of our analysis to the variations in HW definition, we 
 
 |                 | Def-NWS                  | Def-NWS                  | Def-NWS                 | Def-NWS                 | Def-95Q                  | Def-95Q                  | Def-95Q                 | Def-95Q                 | Def-2Day                 | Def-2Day                 | Def-2Day                | Def-2Day                |
 | --------------- | ------------------------ | ------------------------ | ----------------------- | ----------------------- | ------------------------ | ------------------------ | ----------------------- | ----------------------- | ------------------------ | ------------------------ | ----------------------- | ----------------------- |
-| | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>s</sub> |
+|                 | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>s</sub> |
 |                 | Current                  | RCP85                    | Current                 | RCP85                   | Current                  | RCP85                    | Current                 | RCP85                   | Current                  | RCP85                    | Current                 | RCP85                   |
 | **Daytime**     |                          |                          |                         |                         |                          |                          |                         |                         |                          |                          |                         |                         |
 | **Temperate**   | 0.4                      | −0.4                     | 2.8                     | −1.1                    | 0.3                      | −0.2                     | 1.4                     | −0.4                    | 0.4                      | −0.4                     | 2.7                     | −1.2                    |

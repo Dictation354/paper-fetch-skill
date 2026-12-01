@@ -642,7 +642,8 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         self.assertIn("## DATA AVAILABILITY STATEMENT", markdown)
         self.assertIn("## CONFLICT OF INTEREST", markdown)
         self.assertIn("The authors declare no competing interests.", markdown)
-        self.assertNotIn("## Supporting Information", markdown)
+        self.assertIn("## Supporting Information", markdown)
+        self.assertIn("gcb16414-sup-0001", markdown)
 
     def test_science_perspective_fixture_extracts_fulltext_without_section_headings(
         self,

@@ -6,10 +6,14 @@ source: "acs"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 21678
+token_estimate: 20575
 ---
 
 # General Equation to Express Changes in the Physicochemical Properties of Organic Homologues
+
+\*Email: [czcao@hnust.edu.cn](mailto:czcao@hnust.edu.cn).
+
+**COI Statement:** The authors declare no competing financial interest.
 
 ## Abstract
 
@@ -18,6 +22,8 @@ Changes in various physicochemical properties (*P*<sub>(<em>n</em>)</sub>) of or
 ## Visual Abstract
 
 ![Visual Abstract](https://acs.silverchair-cdn.com/acs/content_public/journal/acsodf/7/30/10.1021_acsomega.2c02828/3/m_ao2c02828_0001.png?Expires=1798959228&Signature=G7jYNjeufYL1ElKEm-tZBmpz5yYnzLM25qluN2UzRwxPEh68YaOfuNyyyK0mGmd0wZAd0NkQbfYHjMG7IVW7oyhcSVBfsSbFtpGkrbvECSshzvyRD~KSyjrU-OVvHZSeej6TwDkGLOlin5jkQOjGsRMYMDPko62UH9sDXPS4GSf0mc1Er01v4IMWseP6CGmoFHdNHi4oc0fBkwRvOxK2UBDs9ePMU1Z7bDyyUXyhZiwoScsMaouvae9aupThAj-kUwymbk7piy3oKfVWV4fHJDrA~h6ObXczWItavoZlzIESi8EwDkAx-1wqwTNaFfH67DzoZUKtnbiVJVgLLC080w__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
+
+**Subjects** [Physicochemical properties](https://pubs.acs.org/search-results?page=1&tax=1309), [Critical constants](https://pubs.acs.org/search-results?page=1&tax=170), [Transition temperature](https://pubs.acs.org/search-results?page=1&tax=2885), [Hydrocarbons](https://pubs.acs.org/search-results?page=1&tax=347), [Quantitative structure property relationship](https://pubs.acs.org/search-results?page=1&tax=6369)
 
 ## 1. Introduction
 
@@ -103,7 +109,7 @@ $$
 P_{(n)} = P_{{(n -}1)}\alpha\exp {(\beta/{(n -}1)})
 $$
 
-where α is the proportional coefficient of the property change and β is an adjustable parameter of the perturbation effect. Based on eq 8, expressions for *P*<sub>(2)</sub>, *P*<sub>(3)</sub>, *P*<sub>(4)</sub>,..., can be deduced as follows
+where α is the proportional coefficient of the property change and β is an adjustable parameter of the perturbation effect. Based on eq 8, expressions for *P*<sub>(2)</sub>, *P*<sub>(3)</sub>, *P*<sub>(4)</sub>, ..., can be deduced as follows
 
 **Equation 9.**
 
@@ -155,7 +161,7 @@ $$
 
 In contrast to eqs 4–7, eqs 12 and 14 show that property *P*<sub>(<em>n</em>)</sub> of homologue **X**–(**A**)<sub><em>n</em></sub>–**Y** is related to the starting compound property *P*<sub>(1)</sub> (property pseudo-value at *n* = 1) of each homologue, as well as the number of repeating structural units, *n*, and the cumulative perturbation effect, *S*<sub>CNE</sub>, of repeating structural units.
 
-![Figure 1](https://acs.silverchair-cdn.com/acs/content_public/journal/acsodf/7/30/10.1021_acsomega.2c02828/3/ao2c02828_0002.svg?Expires=1798959228&Signature=FFkaE6LH89uSS7zrTKRce8oqBZw-tcGDo-pQRf96w~DYiVdFWvNRX-YOUpBROggZjrnnvR~bJ3LbgkXrrI9GHSFxFIaePD5-NJgYplG6pYnRErF3R40ov5CL55Pu7N-Z3TFeyG1hgCWTLJHS1TqIo9A3dOUlag136NN~gTJHOP9T3ZUDT4pCtIu3IVhoZD9w2xbAE9~lSxr0JsVIjv2IQP5dyUXwQhxnDyBJ3uvzQPf1dkYg2JYVqqSiejd8Frbogaq9JdRc2Zjw5VwtQ~vRgGjI8Mg5psywTB00pT2Is~z4835RhT8Xs9RZ4LxE8Jk4OrROcO~xzqMVg0b4geogvA__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
+![Figure 1](https://acs.silverchair-cdn.com/acs/content_public/journal/acsodf/7/30/10.1021_acsomega.2c02828/3/m_ao2c02828_0002.svg?Expires=1798959228&Signature=hZnmsjdIz6x5VP0g6i5EU4oWVcPhuX9MBTy1Jagt0mTr15Cs0yhSGxMkL28vPkTExjWXWSKlowo9Eph9PQ6oZaY8K4GSYXMRqrLiVuA1sRGRF-YJ-~kwAeHEAaQ5fEyups2bXSLDqdlSBmLpc2IAXbDc3pn2sHrh~92jIip9jMK2l2prux1YDQd5PxFBSE8X7eTYYwl2vLveFUwtaXmy7cwIIq9IebioqBJhMOBm7WticeNGvpwxyeZVfo-6ewxpeWupDcfPwZ~ntFacbSmrNCowJ5J9uT6ELH-m3d-7L9SMCUD5v4YfeNy6UviesZWgcgcZHXlPYCBHJ4SiHr8Igw__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
 
 **Figure 1.** (a) Relationship of boiling point (*T*<sub>b</sub>), (b) viscosity (*μ*), and (c) ionization potential (*I*<sub>p</sub>) with the carbon atom number (*n*) of *n*-paraffins.
 
@@ -195,74 +201,31 @@ To test the applicability of NPOH equations 14 or 15, quantitative correlation a
 | 24  | 23      | 3.7343            | 49  | 48      | 4.4588            | 74  | 73      | 4.8745            | 99  | 98      | 5.1673            |
 | 25  | 24      | 3.7760            | 50  | 49      | 4.4792            | 75  | 74      | 4.8880            | 100 | 99      | 5.1774            |
 
-| *n* | *n* – 1 | *S*<sub>CNE</sub> | *n* | *n* – 1 | *S*<sub>CNE</sub> | *n* | *n* – 1 | *S*<sub>CNE</sub> | *n* | *n* – 1 | *S*<sub>CNE</sub> |
-| --- | ------- | ----------------- | --- | ------- | ----------------- | --- | ------- | ----------------- | --- | ------- | ----------------- |
-| 1   | 0       |                   | 26  | 25      | 3.8160            | 51  | 50      | 4.4992            | 76  | 75      | 4.9014            |
-| 2   | 1       | 1.0000            | 27  | 26      | 3.8544            | 52  | 51      | 4.5188            | 77  | 76      | 4.9145            |
-| 3   | 2       | 1.5000            | 28  | 27      | 3.8915            | 53  | 52      | 4.5380            | 78  | 77      | 4.9275            |
-| 4   | 3       | 1.8333            | 29  | 28      | 3.9272            | 54  | 53      | 4.5569            | 79  | 78      | 4.9403            |
-| 5   | 4       | 2.0833            | 30  | 29      | 3.9617            | 55  | 54      | 4.5754            | 80  | 79      | 4.9530            |
-| 6   | 5       | 2.2833            | 31  | 30      | 3.9950            | 56  | 55      | 4.5936            | 81  | 80      | 4.9655            |
-| 7   | 6       | 2.4500            | 32  | 31      | 4.0272            | 57  | 56      | 4.6115            | 82  | 81      | 4.9778            |
-| 8   | 7       | 2.5929            | 33  | 32      | 4.0585            | 58  | 57      | 4.6290            | 83  | 82      | 4.9900            |
-| 9   | 8       | 2.7179            | 34  | 33      | 4.0888            | 59  | 58      | 4.6463            | 84  | 83      | 5.0021            |
-| 10  | 9       | 2.8290            | 35  | 34      | 4.1182            | 60  | 59      | 4.6632            | 85  | 84      | 5.0140            |
-| 11  | 10      | 2.9290            | 36  | 35      | 4.1468            | 61  | 60      | 4.6799            | 86  | 85      | 5.0257            |
-| 12  | 11      | 3.0199            | 37  | 36      | 4.1746            | 62  | 61      | 4.6963            | 87  | 86      | 5.0374            |
-| 13  | 12      | 3.1032            | 38  | 37      | 4.2016            | 63  | 62      | 4.7124            | 88  | 87      | 5.0489            |
-| 14  | 13      | 3.1801            | 39  | 38      | 4.2279            | 64  | 63      | 4.7283            | 89  | 88      | 5.0602            |
-| 15  | 14      | 3.2516            | 40  | 39      | 4.2535            | 65  | 64      | 4.7439            | 90  | 89      | 5.0715            |
-| 16  | 15      | 3.3182            | 41  | 40      | 4.2785            | 66  | 65      | 4.7593            | 91  | 90      | 5.0826            |
-| 17  | 16      | 3.3807            | 42  | 41      | 4.3029            | 67  | 66      | 4.7744            | 92  | 91      | 5.0936            |
-| 18  | 17      | 3.4396            | 43  | 42      | 4.3267            | 68  | 67      | 4.7894            | 93  | 92      | 5.1044            |
-| 19  | 18      | 3.4951            | 44  | 43      | 4.3500            | 69  | 68      | 4.8041            | 94  | 93      | 5.1152            |
-| 20  | 19      | 3.5477            | 45  | 44      | 4.3727            | 70  | 69      | 4.8186            | 95  | 94      | 5.1258            |
-| 21  | 20      | 3.5977            | 46  | 45      | 4.3949            | 71  | 70      | 4.8328            | 96  | 95      | 5.1363            |
-| 22  | 21      | 3.6454            | 47  | 46      | 4.4167            | 72  | 71      | 4.8469            | 97  | 96      | 5.1468            |
-| 23  | 22      | 3.6908            | 48  | 47      | 4.4380            | 73  | 72      | 4.8608            | 98  | 97      | 5.1571            |
-| 24  | 23      | 3.7343            | 49  | 48      | 4.4588            | 74  | 73      | 4.8745            | 99  | 98      | 5.1673            |
-| 25  | 24      | 3.7760            | 50  | 49      | 4.4792            | 75  | 74      | 4.8880            | 100 | 99      | 5.1774            |
-
 **Table 2.** Correlation Equations of Properties for *n*-Paraffins H–(CH<sub>2</sub>)<sub><em>n</em></sub>–H (Model Equation: ln­(*P*<sub>(<em>n</em>)</sub>) = *a* + *b*(*n* – 1) + *cS*<sub>CNE</sub>)
 
 | no. | property[a](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#t2fn1) | range of *n*[b](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#t2fn2) | ref                                                                                                                                                                                                                               | *a*     | *b*       | *c*      | *R*    | *S*    | *N*[c](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#t2fn3) | *F*        |
 | --- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------- | -------- | ------ | ------ | -------------------------------------------------------------------------------------------------------------- | ---------- |
-| 1 | *T*<sub>b</sub> | 2–100 | ([17](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit17)) | 4.6973 | –0.004569 | 0.51040 | 0.9999 | 0.0057 | 34 | 73 691.18 |
-| 2 | *T*<sub>c</sub> | 2–20 | ([20](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit20)) | 5.2972 | –0.008981 | 0.42758 | 0.9999 | 0.0030 | 19 | 65 747.43 |
-| 3 | *P*<sub>c</sub> | 2–20 | ([20](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit20)) | 1.9097 | –0.050147 | –0.24698 | 0.9992 | 0.0191 | 19 | 5084.85 |
-| 4 | *C*<sub>p</sub> | 4–16 | ([21](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit21)) | 3.6382 | 0.025666 | 0.66368 | 0.9997 | 0.0099 | 11 | 7888.46 |
+| 1   | *T*<sub>b</sub>                                                                                                     | 2–100                                                                                                                   | ([17](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit17))                                                                                                                    | 4.6973  | –0.004569 | 0.51040  | 0.9999 | 0.0057 | 34                                                                                                             | 73 691.18  |
+| 2   | *T*<sub>c</sub>                                                                                                     | 2–20                                                                                                                    | ([20](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit20))                                                                                                                    | 5.2972  | –0.008981 | 0.42758  | 0.9999 | 0.0030 | 19                                                                                                             | 65 747.43  |
+| 3   | *P*<sub>c</sub>                                                                                                     | 2–20                                                                                                                    | ([20](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit20))                                                                                                                    | 1.9097  | –0.050147 | –0.24698 | 0.9992 | 0.0191 | 19                                                                                                             | 5084.85    |
+| 4   | *C*<sub>p</sub>                                                                                                     | 4–16                                                                                                                    | ([21](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit21))                                                                                                                    | 3.6382  | 0.025666  | 0.66368  | 0.9997 | 0.0099 | 11                                                                                                             | 7888.46    |
 | 5   | λ                                                                                                                   | 5–16                                                                                                                    | ([22](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit22))                                                                                                                    | –2.7579 | –0.014647 | 0.30762  | 0.9944 | 0.0101 | 7                                                                                                              | 177.44     |
-| 6 | *S*<sub>T</sub> | 5–16 | ([22](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit22)) | 1.1369 | –0.048077 | 0.86717 | 0.9990 | 0.0108 | 7 | 978.56 |
+| 6   | *S*<sub>T</sub>                                                                                                     | 5–16                                                                                                                    | ([22](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit22))                                                                                                                    | 1.1369  | –0.048077 | 0.86717  | 0.9990 | 0.0108 | 7                                                                                                              | 978.56     |
 | 7   | μ                                                                                                                   | 5–35                                                                                                                    | ([18](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit18))                                                                                                                    | –5.6286 | 0.043485  | 1.79992  | 0.9996 | 0.0448 | 28                                                                                                             | 14 301.74  |
-| 8 | *n*<sub>D</sub> | 4–20 | ([21](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit21)) | 0.15997 | –0.003447 | 0.076226 | 0.9987 | 0.0012 | 16 | 2534.24 |
-| 9 | *P*<sub>v</sub> | 2–16 | ([21](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit21)) | 7.4528 | –0.461790 | –0.36834 | 1.0000 | 0.0103 | 15 | 347 794.19 |
+| 8   | *n*<sub>D</sub>                                                                                                     | 4–20                                                                                                                    | ([21](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit21))                                                                                                                    | 0.15997 | –0.003447 | 0.076226 | 0.9987 | 0.0012 | 16                                                                                                             | 2534.24    |
+| 9   | *P*<sub>v</sub>                                                                                                     | 2–16                                                                                                                    | ([21](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit21))                                                                                                                    | 7.4528  | –0.461790 | –0.36834 | 1.0000 | 0.0103 | 15                                                                                                             | 347 794.19 |
 | 10  | ω                                                                                                                   | 2–20                                                                                                                    | ([23](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit23))                                                                                                                    | –3.2314 | –0.005694 | 0.90514  | 0.9997 | 0.0158 | 19                                                                                                             | 13 904.65  |
-| 11 | *I*<sub>p</sub> | 2–11 | ([19](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit19)) | 2.5643 | 0.004981 | –0.12156 | 0.9996 | 0.0020 | 10 | 4094.40 |
+| 11  | *I*<sub>p</sub>                                                                                                     | 2–11                                                                                                                    | ([19](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit19))                                                                                                                    | 2.5643  | 0.004981  | –0.12156 | 0.9996 | 0.0020 | 10                                                                                                             | 4094.40    |
 | 12  | *D*                                                                                                                 | 5–16                                                                                                                    | ([19](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit19))                                                                                                                    | –1.0445 | –0.016174 | 0.30966  | 0.9994 | 0.0025 | 12                                                                                                             | 3850.05    |
-| 13 | *T*<sub>F</sub> | 3–16 | ([24](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit24)) and ([25](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit25)) | 4.4783 | 0.000031 | 0.45456 | 0.9970 | 0.0213 | 14 | 915.62 |
-| 14 | *P*<sub>w</sub> | 2–8 | ([26](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit26)) | 1.1261 | 0.536478 | 0.12495 | 0.9990 | 0.0716 | 6 | 736.35 |
-
-| no. | propertya       | range of *n*b | ref       | *a*     | *b*       | *c*      | *R*    | *S*    | *N*c | *F*        |
-| --- | --------------- | ------------- | --------- | ------- | --------- | -------- | ------ | ------ | ---- | ---------- |
-| 1 | *T*<sub>b</sub> | 2–100 | 17 | 4.6973 | –0.004569 | 0.51040 | 0.9999 | 0.0057 | 34 | 73 691.18 |
-| 2 | *T*<sub>c</sub> | 2–20 | 20 | 5.2972 | –0.008981 | 0.42758 | 0.9999 | 0.0030 | 19 | 65 747.43 |
-| 3 | *P*<sub>c</sub> | 2–20 | 20 | 1.9097 | –0.050147 | –0.24698 | 0.9992 | 0.0191 | 19 | 5084.85 |
-| 4 | *C*<sub>p</sub> | 4–16 | 21 | 3.6382 | 0.025666 | 0.66368 | 0.9997 | 0.0099 | 11 | 7888.46 |
-| 5   | λ               | 5–16          | 22        | –2.7579 | –0.014647 | 0.30762  | 0.9944 | 0.0101 | 7    | 177.44     |
-| 6 | *S*<sub>T</sub> | 5–16 | 22 | 1.1369 | –0.048077 | 0.86717 | 0.9990 | 0.0108 | 7 | 978.56 |
-| 7   | μ               | 5–35          | 18        | –5.6286 | 0.043485  | 1.79992  | 0.9996 | 0.0448 | 28   | 14 301.74  |
-| 8 | *n*<sub>D</sub> | 4–20 | 21 | 0.15997 | –0.003447 | 0.076226 | 0.9987 | 0.0012 | 16 | 2534.24 |
-| 9 | *P*<sub>v</sub> | 2–16 | 21 | 7.4528 | –0.461790 | –0.36834 | 1.0000 | 0.0103 | 15 | 347 794.19 |
-| 10  | ω               | 2–20          | 23        | –3.2314 | –0.005694 | 0.90514  | 0.9997 | 0.0158 | 19   | 13 904.65  |
-| 11 | *I*<sub>p</sub> | 2–11 | 19 | 2.5643 | 0.004981 | –0.12156 | 0.9996 | 0.0020 | 10 | 4094.40 |
-| 12  | *D*             | 5–16          | 19        | –1.0445 | –0.016174 | 0.30966  | 0.9994 | 0.0025 | 12   | 3850.05    |
-| 13 | *T*<sub>F</sub> | 3–16 | 24 and 25 | 4.4783 | 0.000031 | 0.45456 | 0.9970 | 0.0213 | 14 | 915.62 |
-| 14 | *P*<sub>w</sub> | 2–8 | 26 | 1.1261 | 0.536478 | 0.12495 | 0.9990 | 0.0716 | 6 | 736.35 |
+| 13  | *T*<sub>F</sub>                                                                                                     | 3–16                                                                                                                    | ([24](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit24)) and ([25](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit25)) | 4.4783  | 0.000031  | 0.45456  | 0.9970 | 0.0213 | 14                                                                                                             | 915.62     |
+| 14  | *P*<sub>w</sub>                                                                                                     | 2–8                                                                                                                     | ([26](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit26))                                                                                                                    | 1.1261  | 0.536478  | 0.12495  | 0.9990 | 0.0716 | 6                                                                                                              | 736.35     |
 
 a
 *T*<sub>b</sub>, boiling point (K); *T*<sub>c</sub>, critical temperature (K); *P*<sub>c</sub>, critical pressure (MPa); *C*<sub>p</sub>, heat capacity (J·mol<sup>–1</sup>·K<sup>–1</sup>); *λ*, thermal conductivity (W·m<sup>–1</sup> K<sup>–1</sup>); *S*<sub>T</sub>, surface tension (mN·m<sup>–1</sup>); *μ*, liquid viscosity \[μm Pa·s­(300 K)\]; *n*<sub>D</sub>, refractive Index; *P*<sub>v</sub>, vapor pressure (regression in the form of log *P*<sub>v</sub>); ω, acentric factor; *I*<sub>p</sub>, ionization potential (eV); *D*, liquid density (g·cm<sup>3</sup>); *T*<sub>F</sub>, flash point (K); and *P*<sub>w</sub>, partition coefficient (regression in the form of log *P*<sub>w</sub>). These properties data are listed in the [Supporting Information](https://pubs.acs.org/acsodf/article-supplement/378916/pdf/ao2c02828_si_001/).
+
 b
 Carbon atom number range.
+
 c
 Number of data points.
 
@@ -314,12 +277,14 @@ Regarding whether eq 15 was applicable to other homologues, cycloalkanes, termin
 
 **Table 3.** Correlation Equations of Properties for Cycloalkanes, Alkenes, Alkynes, Alcohols, 2-Methylparaffins, 2,2-dimethylparaffins, 2,3-Dimethylparaffins, and 1-Cyclopentylparaffins (Model Equation: ln­(*P*<sub>(<em>n</em>)</sub>) = *a* + *b*(*n* – 1) + *cS*<sub>CNE</sub>)
 
-![Table 3](https://acs.silverchair-cdn.com/acs/content_public/journal/acsodf/7/30/10.1021_acsomega.2c02828/3/m_ao2c02828_0006.svg?Expires=1798959228&Signature=1bOjyGgQRzB6u3FehoJAEopXqNPjEveqdmNamLAufjRT27PI3Fec3sObmeZEGTVVzAfA0Z6unUKk2vqCI967unAs3WuoYzbJT5cpHZf-5eHhPWMXK73rPcaXMl1agj~UPwnz0h4liWYy99vOLLMBBQGhPK8ZJRU16coE6s2qKFIjCuXYyT9m98Mb1Q9LJN1DRXgT3UbU6lGx0IxlxeWun3la8XIS9XZoccBcgICgru3tjzkhMQEU8k5fO~TXfnaoCuaVk01K21rVw9bj491wAyZPPmOW0SxGw6mgwWRKfMfUjOs2~XmCD31mbGsYeLHw9iOWex9ksP-e6ZgtCUOPqA__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
+![Figure](https://acs.silverchair-cdn.com/acs/content_public/journal/acsodf/7/30/10.1021_acsomega.2c02828/3/m_ao2c02828_0006.svg?Expires=1798959228&Signature=1bOjyGgQRzB6u3FehoJAEopXqNPjEveqdmNamLAufjRT27PI3Fec3sObmeZEGTVVzAfA0Z6unUKk2vqCI967unAs3WuoYzbJT5cpHZf-5eHhPWMXK73rPcaXMl1agj~UPwnz0h4liWYy99vOLLMBBQGhPK8ZJRU16coE6s2qKFIjCuXYyT9m98Mb1Q9LJN1DRXgT3UbU6lGx0IxlxeWun3la8XIS9XZoccBcgICgru3tjzkhMQEU8k5fO~TXfnaoCuaVk01K21rVw9bj491wAyZPPmOW0SxGw6mgwWRKfMfUjOs2~XmCD31mbGsYeLHw9iOWex9ksP-e6ZgtCUOPqA__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
 
 a)
 *P*<sub>w</sub>, partition coefficient (regression in the form of log<em>P</em><sub>w</sub>); other symbols are defined in [Table 1](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#tbl1). These properties data are listed in the [Supporting Information](https://pubs.acs.org/acsodf/article-supplement/378916/pdf/ao2c02828_si_001/).
+
 b)
 Carbon atom number range.
+
 c)
 Number of data points.
 
@@ -369,7 +334,7 @@ $$
 
 Equation 25 expresses the quantitative relationship between *T*<sub>b</sub> and *T*<sub>c</sub> for *n*-paraffins. Using eq 25, the critical temperatures of *n*-paraffins can be calculated from their boiling points. [Table 4](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#tbl4) shows the results of critical temperature calculations for *n*-paraffins with *n* = 2–32, where the average absolute error between the experimental value (*T*<sub>c,exp.</sub>) and the calculated value (*T*<sub>c,cal.</sub>) was 1.84 K for the 19 compounds (*n* = 2–20). [Figure 2](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#fig2) shows a plot of the calculated and experimental values of critical temperature versus the boiling point of *n*-paraffins.
 
-![Figure 2](https://acs.silverchair-cdn.com/acs/content_public/journal/acsodf/7/30/10.1021_acsomega.2c02828/3/ao2c02828_0003.svg?Expires=1798959228&Signature=E~ogaw4i4HUWophlqQERLT5mS5wOFmJaFajuTKRG60puDzjLYh8CRE8iny2bBjymtz05fXHYhF7dZ3Yvvg6fzZTX~ceCjUpVj3pEtkdGoTbyNo-yQgMiMaC1JKAn4Ga2Yhh-aQKa49p-rto485N22vUqZPmBy2tZ-c-6BFZXzMZkQeOZlcaJjijCWwMfZTS3dVfPbCVBV8NlU8QJvhkguef6vm1zjpNnRLGEQiGTLbrRWcH-db~3FxsvhJw3xBbxLHxac-4YUUD7z97IsOJERMp3QmyJ0RvemwdqUJ~iF4blxfFfLbXnAqvXpb39EbVTb7TNY7POw6tNGP5l-3Hm8w__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
+![Figure 2](https://acs.silverchair-cdn.com/acs/content_public/journal/acsodf/7/30/10.1021_acsomega.2c02828/3/m_ao2c02828_0003.svg?Expires=1798959228&Signature=pwwOCUa1oPvNtDJbVNpz62Yz5J0ucOAIdTQ3t3p~fZmykMBnv-1hiOWxwB7yc3D-klb85edOFcWDtynE-KkRwdniiUkRFLjpSNu-wzJN4kXg8vUhzKzSCwQVpJ4QTFUmMXeHMNxQoNKStxdCu~ZpLgEACo2Mera~Z5pk4jG2Xgx-BhC~G5p007zhfDiMjcGh~6P2S-xXrV2HYiygowmlQdRataYpJaLm5S6IZlKBkTu7mjCt4JhbGjd7k9fj5unBKmYIci4AteqSc5Gn1siXFkXkETZbAlrbMpFtKZqFl5CvZqp8IzgnRzmLG9Dxf688TaJZiyt26lIsOtMpfP9YLw__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
 
 **Figure 2.** Plot of calculated (solid line) and experimental (open circle) critical temperature (*T*<sub>c</sub>) values versus experimental boiling point (*T*<sub>b</sub>) of *n*-paraffins (*n* = 2–32).
 
@@ -389,71 +354,45 @@ Equation 25 expresses the quantitative relationship between *T*<sub>b</sub> and 
 | 11                                                                                                             | 468.79                                                                                                                          | 639.1                                                                                                                           | 641.24                                                                                                                          | 22                                                                                                             | 641.59                                                                                                                          |                                                                                                                                 | 780.77                                                                                                                          |                                                                                                                |                                                                                                                                 |                                                                                                                                 |                                                                                                                                 |
 | 12                                                                                                             | 489.29                                                                                                                          | 658.2                                                                                                                           | 660.90                                                                                                                          | 23                                                                                                             | 653.19                                                                                                                          |                                                                                                                                 | 787.67                                                                                                                          |                                                                                                                |                                                                                                                                 |                                                                                                                                 |                                                                                                                                 |
 
-| *n*a | *T*<sub>b,exp.</sub>b | *T*<sub>c,exp.</sub>c | *T*<sub>c,cal.</sub>d | *n*a | *T*<sub>b,exp.</sub>b | *T*<sub>c,exp.</sub>c | *T*<sub>c,cal.</sub>d | *n*a | *T*<sub>b,exp.</sub>b | *T*<sub>c,exp.</sub>c | *T*<sub>c,cal.</sub>d |
-| ---- | --------------------- | --------------------- | --------------------- | ---- | --------------------- | --------------------- | --------------------- | ---- | --------------------- | --------------------- | --------------------- |
-| 2    | 184.55                | 305.6                 | 307.84                | 13   | 508.29                | 676.1                 | 678.36                | 24   | 664.29                |                       | 793.90                |
-| 3    | 231.05                | 369.2                 | 368.85                | 14   | 526.69                | 693.1                 | 694.86                | 25   | 674.29                |                       | 798.76                |
-| 4    | 272.65                | 425.2                 | 421.91                | 15   | 543.59                | 708.1                 | 709.23                | 26   | 685.19                |                       | 804.63                |
-| 5    | 309.25                | 469.9                 | 466.84                | 16   | 559.99                | 722.1                 | 722.82                | 27   | 695.09                |                       | 809.28                |
-| 6    | 342.15                | 507.7                 | 505.80                | 17   | 574.79                | 734.1                 | 734.23                | 28   | 704.59                |                       | 813.41                |
-| 7    | 371.55                | 540.7                 | 539.25                | 18   | 589.09                | 747.1                 | 744.90                | 29   | 713.79                |                       | 817.16                |
-| 8    | 398.85                | 568.9                 | 569.35                | 19   | 601.99                | 755.4                 | 753.71                | 30   | 722.69                |                       | 820.52                |
-| 9    | 423.92                | 594.6                 | 596.00                | 20   | 615.99                | 767.6                 | 763.81                | 31   | 731.69                |                       | 823.96                |
-| 10   | 447.27                | 617.8                 | 620.00                | 21   | 629.49                |                       | 773.20                | 32   | 740.09                |                       | 826.68                |
-| 11   | 468.79                | 639.1                 | 641.24                | 22   | 641.59                |                       | 780.77                |      |                       |                       |                       |
-| 12   | 489.29                | 658.2                 | 660.90                | 23   | 653.19                |                       | 787.67                |      |                       |                       |                       |
-
 a
 Number of carbon atoms.
+
 b
 Experimental boiling point (K), from ref ([17](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit17)).
+
 c
 Experimental critical temperature (K), from ref ([20](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit20)).
+
 d
 Critical temperature calculated using 25.
 
 As further examples, eqs 23 and 24 were used as model equations to quantitatively correlate the boiling point of *n*-paraffins with other properties in [Table 2](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#tbl2). The results are listed in [Table 5](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#tbl5), showing that any nonlinear change property of *n*-paraffins could be correlated with the boiling point. As another example, the liquid viscosity (μ) equation in [Table 5](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#tbl5) (no. 6) was used to calculate the μ values (at 300 K) of *n*-paraffins using boiling points (*T*<sub>b</sub>), with the results shown in [Figure 3](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#fig3). The calculated values were in good agreement with the experimental values.
 
-![Figure 3](https://acs.silverchair-cdn.com/acs/content_public/journal/acsodf/7/30/10.1021_acsomega.2c02828/3/ao2c02828_0004.svg?Expires=1798959228&Signature=iMLzVeptVQjTL9j6WpwzkJHQi8wOVCKDHo7DZgwHRkQF2HOmhkn1dW6kHKvjL6Qocgb2lw0bl8DbZSOWpTdUx1XT~O96wQqvIXDJCEYNGQtTHQUqvzDNB60ek9L7Ts1J8C55cd7jjRTUDNm1RBPeNNu3l1vFkrXHIve~adRWpJu8JLbtJNMm24QJ6OkSr64ATmr0T6JdMIPVQpKZ5ABvKBvaGSnPE2LkHhapVX0ONKuO47~pjYHPUllifAZZNg1eiXNvKw-ynW48tqjfSw~oxlMClWsMY6rBwLfuoR51OuBR95VYOD1Xm5b4iAmpjM3zxr-DqjRCBbZRtptNnPTUlg__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
+![Figure 3](https://acs.silverchair-cdn.com/acs/content_public/journal/acsodf/7/30/10.1021_acsomega.2c02828/3/m_ao2c02828_0004.svg?Expires=1798959228&Signature=oJLBH9JZjwa3KNBc4DT5zxDxaFAnutzpj3527wiMPnQBEMcu1Xe6pni2ngpScGR7SLaAGRROA8kMgfsGO6hy0edI~XRxrUBAphXHlZRiXi15~ccUN2jOsPnKNzOYIuHFHyzqafQ6Ph8mU-HPK7zEsr6~su11U9AWMIcta8e~3P3QcrF0bv9Zal5x1MHmnhKdft6DolewWg3CvSfF0SHfoRELTbf7VuvV82a-wwyY-gMhlwd7eE1dy0qZawzLcNId6V0j12Kknpm7W~~jOl9vHHeBREUQDcwapI-HockjLeXb4lIFu~uzBMcTcENjGYTC9O5TUWwW1y0HOiWjBZ7aQg__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
 
 **Figure 3.** Plot of calculated (−) and experimental (△) liquid viscosity, μ, values versus experimental boiling point, *T*<sub>b</sub>, of *n*-paraffins (*n* = 5–32).
 
 **Table 5.** Correlation Equations between the Boiling Point, *T*<sub>b</sub>, and Other Properties of *n*-Paraffins (Model Equations 23 and 24)
 
-| no. | property[a](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#t5fn1) | range of *n* | *a*<sub>r</sub>(*a*<sub>s</sub>) | *b*<sub>r</sub>(*b*<sub>s</sub>) | *c*<sub>r</sub>(*c*<sub>s</sub>) | *R* | *S* | *N* | *F* |
+| no. | property[a](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#t5fn1)        | range of *n* | *a*<sub>r</sub>(*a*<sub>s</sub>) | *b*<sub>r</sub>(*b*<sub>s</sub>) | *c*<sub>r</sub>(*c*<sub>s</sub>) | *R*    | *S*    | *N* | *F*        |
 | --- | -------------------------------------------------------------------------------------------------------------------------- | ------------ | -------------------------------- | -------------------------------- | -------------------------------- | ------ | ------ | --- | ---------- |
-| 1 | *T*<sub>c</sub> | 2–20 | 0.593807 | –0.0056465 | –0.07651 | 0.9989 | 0.0042 | 19 | 3715.10 |
-| 2 | *P*<sub>c</sub> | 2–20 | –2.79364 | –0.0468120 | –0.75107 | 0.9996 | 0.0235 | 19 | 10 289.86 |
-| 3 | *C*<sub>p</sub> | 4–16 | –1.01102 | 0.0314657 | 0.13146 | 0.9988 | 0.0095 | 11 | 1670.97 |
+| 1   | *T*<sub>c</sub>                                                                                                            | 2–20         | 0.593807                         | –0.0056465                       | –0.07651                         | 0.9989 | 0.0042 | 19  | 3715.10    |
+| 2   | *P*<sub>c</sub>                                                                                                            | 2–20         | –2.79364                         | –0.0468120                       | –0.75107                         | 0.9996 | 0.0235 | 19  | 10 289.86  |
+| 3   | *C*<sub>p</sub>                                                                                                            | 4–16         | –1.01102                         | 0.0314657                        | 0.13146                          | 0.9988 | 0.0095 | 11  | 1670.97    |
 | 4   | λ                                                                                                                          | 5–16         | –7.39959                         | –0.0084513                       | –0.22859                         | 0.9979 | 0.0104 | 7   | 476.21     |
-| 5 | *S*<sub>T</sub>[b](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#t5fn2) | 5–16 | (5.77866) | (−0.0542733) | (1.40338) | 0.9998 | 0.0106 | 7 | 4300.28 |
+| 5   | *S*<sub>T</sub>[b](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#t5fn2) | 5–16         | (5.77866)                        | (−0.0542733)                     | (1.40338)                        | 0.9998 | 0.0106 | 7   | 4300.28    |
 | 6   | μ                                                                                                                          | 5–32         | –10.2984                         | 0.0487215                        | 1.27732                          | 0.9992 | 0.0475 | 25  | 6681.44    |
-| 7 | *n*<sub>D</sub> | 4–20 | –4.48113 | 0.0030487 | –0.46118 | 1.0000 | 0.0019 | 16 | 98 646.53 |
-| 8 | *P*<sub>v</sub> | 2–16 | 2.737019 | –0.4605237 | –0.86135 | 1.0000 | 0.0119 | 15 | 339 306.10 |
+| 7   | *n*<sub>D</sub>                                                                                                            | 4–20         | –4.48113                         | 0.0030487                        | –0.46118                         | 1.0000 | 0.0019 | 16  | 98 646.53  |
+| 8   | *P*<sub>v</sub>                                                                                                            | 2–16         | 2.737019                         | –0.4605237                       | –0.86135                         | 1.0000 | 0.0119 | 15  | 339 306.10 |
 | 9   | ω                                                                                                                          | 2–10         | –7.934717                        | –0.0023596                       | 0.401052                         | 0.9991 | 0.0126 | 19  | 4279.41    |
-| 10 | *I*<sub>p</sub> | 2–11 | –2.172143 | 0.0013372 | –0.593327 | 0.9999 | 0.0056 | 10 | 19 231.41 |
+| 10  | *I*<sub>p</sub>                                                                                                            | 2–11         | –2.172143                        | 0.0013372                        | –0.593327                        | 0.9999 | 0.0056 | 10  | 19 231.41  |
 | 11  | *D*                                                                                                                        | 5–16         | –5.686163                        | –0.0099647                       | –0.226592                        | 0.9998 | 0.0026 | 12  | 12752.15   |
-| 12 | *T*<sub>F</sub>[b](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#t5fn2) | 3–16 | (9.143340) | (−0.0048236) | (0.977959) | 0.9993 | 0.0206 | 14 | 4213.98 |
-| 13 | *P*<sub>w</sub> | 2–8 | –3.631401 | 0.5256402 | –0.321655 | 0.9985 | 0.0686 | 6 | 487.63 |
-
-| no. | propertya | range of *n* | *a*<sub>r</sub>(*a*<sub>s</sub>) | *b*<sub>r</sub>(*b*<sub>s</sub>) | *c*<sub>r</sub>(*c*<sub>s</sub>) | *R* | *S* | *N* | *F* |
-| --- | ---------------- | ------------ | -------------------------------- | -------------------------------- | -------------------------------- | ------ | ------ | --- | ---------- |
-| 1 | *T*<sub>c</sub> | 2–20 | 0.593807 | –0.0056465 | –0.07651 | 0.9989 | 0.0042 | 19 | 3715.10 |
-| 2 | *P*<sub>c</sub> | 2–20 | –2.79364 | –0.0468120 | –0.75107 | 0.9996 | 0.0235 | 19 | 10 289.86 |
-| 3 | *C*<sub>p</sub> | 4–16 | –1.01102 | 0.0314657 | 0.13146 | 0.9988 | 0.0095 | 11 | 1670.97 |
-| 4   | λ                | 5–16         | –7.39959                         | –0.0084513                       | –0.22859                         | 0.9979 | 0.0104 | 7   | 476.21     |
-| 5 | *S*<sub>T</sub>b | 5–16 | (5.77866) | (−0.0542733) | (1.40338) | 0.9998 | 0.0106 | 7 | 4300.28 |
-| 6   | μ                | 5–32         | –10.2984                         | 0.0487215                        | 1.27732                          | 0.9992 | 0.0475 | 25  | 6681.44    |
-| 7 | *n*<sub>D</sub> | 4–20 | –4.48113 | 0.0030487 | –0.46118 | 1.0000 | 0.0019 | 16 | 98 646.53 |
-| 8 | *P*<sub>v</sub> | 2–16 | 2.737019 | –0.4605237 | –0.86135 | 1.0000 | 0.0119 | 15 | 339 306.10 |
-| 9   | ω                | 2–10         | –7.934717                        | –0.0023596                       | 0.401052                         | 0.9991 | 0.0126 | 19  | 4279.41    |
-| 10 | *I*<sub>p</sub> | 2–11 | –2.172143 | 0.0013372 | –0.593327 | 0.9999 | 0.0056 | 10 | 19 231.41 |
-| 11  | *D*              | 5–16         | –5.686163                        | –0.0099647                       | –0.226592                        | 0.9998 | 0.0026 | 12  | 12752.15   |
-| 12 | *T*<sub>F</sub>b | 3–16 | (9.143340) | (−0.0048236) | (0.977959) | 0.9993 | 0.0206 | 14 | 4213.98 |
-| 13 | *P*<sub>w</sub> | 2–8 | –3.631401 | 0.5256402 | –0.321655 | 0.9985 | 0.0686 | 6 | 487.63 |
+| 12  | *T*<sub>F</sub>[b](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#t5fn2) | 3–16         | (9.143340)                       | (−0.0048236)                     | (0.977959)                       | 0.9993 | 0.0206 | 14  | 4213.98    |
+| 13  | *P*<sub>w</sub>                                                                                                            | 2–8          | –3.631401                        | 0.5256402                        | –0.321655                        | 0.9985 | 0.0686 | 6   | 487.63     |
 
 a
 Symbols are defined in [Table 1](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#tbl1), obtained using model equation 23 except when noted otherwise.
+
 b
 Obtained using model equation 24.
 
@@ -505,7 +444,7 @@ Using eq 30 and employing parameters *V*<sub>c</sub>, (*n* – 1), and *S*<sub>C
 
 #### 2.2.5. Simplification of Equation
 
-Equations 12 and 13 contain the term $\sum\limits_{i = 2}^{n}\left(\frac{1}{i - 1} \right)$⁠, which is inconvenient to use. This section discusses the simplification of this term. According to mathematical principles, for the infinite series *SS*\{1, 1/2, 1/3,..., 1/*n*\}, the sum of the first *n* terms is shown in eq 31
+Equations 12 and 13 contain the term $\sum\limits_{i = 2}^{n}\left(\frac{1}{i - 1} \right)$⁠, which is inconvenient to use. This section discusses the simplification of this term. According to mathematical principles, for the infinite series *SS*\{1, 1/2, 1/3, ..., 1/*n*\}, the sum of the first *n* terms is shown in eq 31
 
 **Equation 31.**
 
@@ -567,7 +506,7 @@ Equations 36 and 37 still show good correlation, which is only slightly worse th
 
 Recently, Mukwembi et al. ([27](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit27)) proposed a new graph parameter *c*(*G*), called the conduction of a graph, and exploited the conduction of a graph to develop a single parameter model for predicting the boiling point of any given alkane. This work is very meaningful, which simplifies the parameters for estimating the boiling point of alkanes. It is interesting to compare and contrast the *S*<sub>CNE</sub> parameter with the parameter *c*(*G*). Here, we made a plot of exp­(*S*<sub>CNE</sub>) of this work versus the parameter *c*(*G*) ([27](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit27)) of *n*-paraffins (*n* = 4–14), and obtained [Figure 4](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#fig4). From [Figure 4](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#fig4), we can see that there is a good linear correlation of exp­(*S*<sub>CNE</sub>) with the parameter *c*(*G*). It means that the parameter exp­(*S*<sub>CNE</sub>) is intrinsically related to the parameter *c*(*G*) for *n*-paraffins. Whether there is a relationship of exp­(*S*<sub>CNE</sub>) to other graph theoretical parameters or not is worth studying, and the interested readers can pursue this area.
 
-![Figure 4](https://acs.silverchair-cdn.com/acs/content_public/journal/acsodf/7/30/10.1021_acsomega.2c02828/3/ao2c02828_0005.svg?Expires=1798959228&Signature=sew2FAIFLadHIP2eYlqzeBPB4nqcuCRgrmrJhpc6nnBFIuOvSrYgHDN9jYukcQJqIrSfj~He2otJXYLLsvze7vGNJ7CXcbCOM5h0LENRRZBm8Hcv0VQf2vpsHaw~vYWtCSVdyD8c0X3rBg9f-rFoKqNnzbk-IgCUE3xesoPDxXOh6fVFEkZbU82WiGrI6ZA8h5uzVeRlfRmpaSC4Mcfz14ddFygd93jCB99cCDIoNh6Ilk8PRIsk-tiEdZ5yrtn80Yx76gJNzRPDz8G1982nQKTRXo7mWjRRVQzMhKxuC7-nUo5CwZS7dflC~LbbP6yJZU~BlbDmxjAYsRiC3vVRiQ__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
+![Figure 4](https://acs.silverchair-cdn.com/acs/content_public/journal/acsodf/7/30/10.1021_acsomega.2c02828/3/m_ao2c02828_0005.svg?Expires=1798959228&Signature=rO2CEn4owkBeD1lw-0c263mJFllVY2NywfMjyt3hAwcwDg4TaLk5ywHuig5orq~FPC8FMXorkUPJojbDrHqEY2b5KBXXZ-xgrDhASu5qtIv6HmdgIDmagKXsEYXy86HG5CjP0ix4u3dHSv1VbR~cWocPKhCWi9qCrxk7ceaQgmOlWz3zFrwL74QPQnT~LQVM7XLihImbn96Rc4Bj-csBbOVGo4LwAG~xXpyPQ61Ym~3wwB-x47UBpqVBSPOb~TJTnI2luzfoT3qDKN8MKzIRdZeGSmUd5ssXwolo2D2116Mda2NF8tvDiTo3MA0ijLAN4ZKMmCqCYzfwMQ-nCYjArw__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA)
 
 **Figure 4.** Plot of exp­(*S*<sub>CNE</sub>) versus the parameter *c*(G) of ref ([27](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit27)) for *n*-paraffins (*n* = 4–14).
 
@@ -631,72 +570,72 @@ The Supporting Information is available free of charge at [https://pubs.acs.org/
 
 The project was supported by the Hunan Natural Science Foundation (2020JJ5155), the Research Foundation of Education Bureau of Hunan Province, China (Grant Nos. 20B224 and 18C0327), and the National Natural Science Foundation of China (21672058). The authors thank Simon Partridge, PhD, from Liwen Bianji (Edanz) ([www.liwenbianji.cn/](http://www.liwenbianji.cn/)) for editing the English text of a draft of this manuscript.
 
-## Figures
+## Supporting Information
 
-- Figure 4: Figure 4. Plot of exp­( S CNE ) versus the parameter c (G) of ref ( 27 ) for n -paraffins ( n = 4–14).
+[sifile1](https://pubs.acs.org/acsodf/article-supplement/378916/pdf/ao2c02828_si_001/)- pdf file
 
 ## References (32 total, showing 32)
 
-1. Kontogeorgis, G. M.; Dohrn, R.; Economou, I. G.; Hemptinne, J.-C.; Kate, A.; Kuitunen, S.; Mooijer, M.; Žilnik, L. F.; Vesovic, V. Industrial Requirements for Thermodynamic and Transport Properties: 2020. Ind. Eng. Chem. Res. 2021, 60, 4987-5013, https://doi.org/10.1021/acs.iecr.0c05356.
+1. Kontogeorgis, G. M.; Dohrn, R.; Economou, I. G.; Hemptinne, J.-C.; Kate, A.; Kuitunen, S.; Mooijer, M.; Žilnik, L. F.; Vesovic, V. Industrial Requirements for Thermodynamic and Transport Properties: 2020. Ind. Eng. Chem. Res. 2021, 60, 4987-5013, [https://doi.org/10.1021/acs.iecr.0c05356](https://doi.org/10.1021/acs.iecr.0c05356).
 
-2. Nieto-Draghi, C.; Fayet, G.; Creton, B.; Rozanska, X.; Rotureau, P.; Hemptinne, J.-C.; Ungerer, P.; Rousseau, B.; Adamo, C. A General Guidebook for the Theoretical Prediction of Physicochemical Properties of Chemicals for Regulatory Purposes. Chem. Rev. 2015, 115, 13093-13164, https://doi.org/10.1021/acs.chemrev.5b00215.
+2. Nieto-Draghi, C.; Fayet, G.; Creton, B.; Rozanska, X.; Rotureau, P.; Hemptinne, J.-C.; Ungerer, P.; Rousseau, B.; Adamo, C. A General Guidebook for the Theoretical Prediction of Physicochemical Properties of Chemicals for Regulatory Purposes. Chem. Rev. 2015, 115, 13093-13164, [https://doi.org/10.1021/acs.chemrev.5b00215](https://doi.org/10.1021/acs.chemrev.5b00215).
 
-3. Katritzky, A. R.; Kuanar, M.; Slavov, S.; Hall, C. D.; Karelson, M.; Kahn, I.; Dobchev, D. A. Quantitative Correlation of Physical and Chemical Properties with Chemical Structure: Utility for Prediction. Chem. Rev. 2010, 110, 5714-5789, https://doi.org/10.1021/cr900238d.
+3. Katritzky, A. R.; Kuanar, M.; Slavov, S.; Hall, C. D.; Karelson, M.; Kahn, I.; Dobchev, D. A. Quantitative Correlation of Physical and Chemical Properties with Chemical Structure: Utility for Prediction. Chem. Rev. 2010, 110, 5714-5789, [https://doi.org/10.1021/cr900238d](https://doi.org/10.1021/cr900238d).
 
-4. Leidner, F.; Yilmaz, N. K.; Schiffer, C. A. Deciphering Antifungal Drug Resistance in Pneumocystis Jirovecii DHFR with Molecular Dynamics and Machine Learning. J. Chem. Inf. Model. 2021, 61, 2537-2541, https://doi.org/10.1021/acs.jcim.1c00403.
+4. Leidner, F.; Yilmaz, N. K.; Schiffer, C. A. Deciphering Antifungal Drug Resistance in Pneumocystis Jirovecii DHFR with Molecular Dynamics and Machine Learning. J. Chem. Inf. Model. 2021, 61, 2537-2541, [https://doi.org/10.1021/acs.jcim.1c00403](https://doi.org/10.1021/acs.jcim.1c00403).
 
-5. Zhang, Y.; Wei, S. C.; Dong, C. F.; Wang, B.; Liang, Y.; Wang, Y. J.; Chen, Q. Progress in QSPR Modelling Methods. Chin. Sci. Bull. 2021, 66, 2832-2844, https://doi.org/10.1360/TB-2020-1362.
+5. Zhang, Y.; Wei, S. C.; Dong, C. F.; Wang, B.; Liang, Y.; Wang, Y. J.; Chen, Q. Progress in QSPR Modelling Methods. Chin. Sci. Bull. 2021, 66, 2832-2844, [https://doi.org/10.1360/TB-2020-1362](https://doi.org/10.1360/TB-2020-1362).
 
-6. Needbam, D. E.; Wei, I.-C.; Seybold, P. G. Molecular Modeling of the Physical Properties of the Alkanes. J. Am. Chem. Soc. 1988, 110, 4186-4194, https://doi.org/10.1021/ja00221a015.
+6. Needbam, D. E.; Wei, I.-C.; Seybold, P. G. Molecular Modeling of the Physical Properties of the Alkanes. J. Am. Chem. Soc. 1988, 110, 4186-4194, [https://doi.org/10.1021/ja00221a015](https://doi.org/10.1021/ja00221a015).
 
-7. Cao, C.-T.; Chen, M.; Fang, Z.; Au, C.; Cao, C. Relationship investigation between C­(sp<sup>2</sup>)-X and C­(sp<sup>3</sup>)-X bond energies based on substituted benzene and methane. ACS Omega 2020, 5, 19304-19311, https://doi.org/10.1021/acsomega.0c02964.
+7. Cao, C.-T.; Chen, M.; Fang, Z.; Au, C.; Cao, C. Relationship investigation between C­(sp<sup>2</sup>)-X and C­(sp<sup>3</sup>)-X bond energies based on substituted benzene and methane. ACS Omega 2020, 5, 19304-19311, [https://doi.org/10.1021/acsomega.0c02964](https://doi.org/10.1021/acsomega.0c02964).
 
-8. Cao, C.-T.; Yan, L.; Cao, C.; Qu, J. Influence of substituent and push-pull effect on the chemical shifts of the carbon in bridging bond of 1-furyl/thienyl-2-arylethylene. J. Phys. Org. Chem. 2021, 34, e4160, https://doi.org/10.1002/poc.4160.
+8. Cao, C.-T.; Yan, L.; Cao, C.; Qu, J. Influence of substituent and push-pull effect on the chemical shifts of the carbon in bridging bond of 1-furyl/thienyl-2-arylethylene. J. Phys. Org. Chem. 2021, 34, e4160, [https://doi.org/10.1002/poc.4160](https://doi.org/10.1002/poc.4160).
 
-9. Cao, C. T.; Cao, C.; Qu, J. Quantifying and Fine Adjusting the Solid-state Fluorescence Wavelength of 1-Thienyl-2-arylethylene. J. Lumin. 2021, 233, 117895, https://doi.org/10.1016/j.jlumin.2021.117895.
+9. Cao, C. T.; Cao, C.; Qu, J. Quantifying and Fine Adjusting the Solid-state Fluorescence Wavelength of 1-Thienyl-2-arylethylene. J. Lumin. 2021, 233, 117895, [https://doi.org/10.1016/j.jlumin.2021.117895](https://doi.org/10.1016/j.jlumin.2021.117895).
 
-10. Redlich, O.; Kwong, J. On the Thermodynamics of Solutions. V. An Equation of State. Fugacities of Gaseous Solutions. Chem. Rev. 1949, 44, 233-244, https://doi.org/10.1021/cr60137a013.
+10. Redlich, O.; Kwong, J. On the Thermodynamics of Solutions. V. An Equation of State. Fugacities of Gaseous Solutions. Chem. Rev. 1949, 44, 233-244, [https://doi.org/10.1021/cr60137a013](https://doi.org/10.1021/cr60137a013).
 
-11. Peng, D.-Y.; Robinson, D. A New Two-Constant Equation of State. Ind. Eng. Chem. Fundam. 1976, 15, 59-64, https://doi.org/10.1021/i160057a011.
+11. Peng, D.-Y.; Robinson, D. A New Two-Constant Equation of State. Ind. Eng. Chem. Fundam. 1976, 15, 59-64, [https://doi.org/10.1021/i160057a011](https://doi.org/10.1021/i160057a011).
 
-12. Kreglewsky, A.; Zwolinsky, B. J. A New Relation for Physical Properties of *n*-Alkanes and *n*-Alkyl Compounds. J. Phys. Chem. A 1961, 65, 1050-1052, https://doi.org/10.1021/j100824a505.
+12. Kreglewsky, A.; Zwolinsky, B. J. A New Relation for Physical Properties of *n*-Alkanes and *n*-Alkyl Compounds. J. Phys. Chem. A 1961, 65, 1050-1052, [https://doi.org/10.1021/j100824a505](https://doi.org/10.1021/j100824a505).
 
 13. Gasem, K. A. M.; Robinson, R. L., Jr. In Prediction of Phase Behavior for CO<sub>2</sub>+ Heavy Normal Paraffins Using Generalized-Parameter Soave and Peng–Robinson Equations of State, AIChE Annual Meeting, Houston, TX, March 26, 1985.
 
-14. Gasem, K. A. M.; Ross, C. H.; Robinson, R. L., Jr. Prediction of Ethane and CO2 Solubilities in Heavy Normal Paraffins Using Generalized-Parameter Soave and Peng-Robinson Equations of State. Can. J. Chem. Eng. 1993, 77, 805-816, https://doi.org/10.1002/cjce.5450710520.
+14. Gasem, K. A. M.; Ross, C. H.; Robinson, R. L., Jr. Prediction of Ethane and CO2 Solubilities in Heavy Normal Paraffins Using Generalized-Parameter Soave and Peng-Robinson Equations of State. Can. J. Chem. Eng. 1993, 77, 805-816, [https://doi.org/10.1002/cjce.5450710520](https://doi.org/10.1002/cjce.5450710520).
 
-15. Marano, J. J.; Holder, G. D. General Equation for Correlating the Thermophysical Properties of *n*-Paraffins, *n*-Olefins, and Other Homologous Series. 1. Formalism for Developing Asymptotic Behavior Correlations. Ind. Eng. Chem. Res. 1997, 36, 1887-1894, https://doi.org/10.1021/ie960511n.
+15. Marano, J. J.; Holder, G. D. General Equation for Correlating the Thermophysical Properties of *n*-Paraffins, *n*-Olefins, and Other Homologous Series. 1. Formalism for Developing Asymptotic Behavior Correlations. Ind. Eng. Chem. Res. 1997, 36, 1887-1894, [https://doi.org/10.1021/ie960511n](https://doi.org/10.1021/ie960511n).
 
-16. Zenkevich, I. G. Approximation of any Physicochemical Constants of Homologues with the use of Recurrent Functions. J. Math. Chem. 2009, 46, 913-933, https://doi.org/10.1007/s10910-009-9559-8.
+16. Zenkevich, I. G. Approximation of any Physicochemical Constants of Homologues with the use of Recurrent Functions. J. Math. Chem. 2009, 46, 913-933, [https://doi.org/10.1007/s10910-009-9559-8](https://doi.org/10.1007/s10910-009-9559-8).
 
-17. Cao, C.; Liu, S.; Li, Z. On Molecular Polarizability: 2. Relationship to the Boiling Point of Alkanes and Alcohols. J. Chem. Inf. Comput. Sci. 1999, 39, 1105-1111, https://doi.org/10.1021/ci990055o.
+17. Cao, C.; Liu, S.; Li, Z. On Molecular Polarizability: 2. Relationship to the Boiling Point of Alkanes and Alcohols. J. Chem. Inf. Comput. Sci. 1999, 39, 1105-1111, [https://doi.org/10.1021/ci990055o](https://doi.org/10.1021/ci990055o).
 
-18. Cai, G.; Liu, Z.; Zhang, L.; Zhao, S.; Xu, C. Quantitative Structure–Property Relationship Model for Hydrocarbon Liquid Viscosity Prediction. Energy Fuels 2018, 32, 3290-3298, https://doi.org/10.1021/acs.energyfuels.7b04075.
+18. Cai, G.; Liu, Z.; Zhang, L.; Zhao, S.; Xu, C. Quantitative Structure–Property Relationship Model for Hydrocarbon Liquid Viscosity Prediction. Energy Fuels 2018, 32, 3290-3298, [https://doi.org/10.1021/acs.energyfuels.7b04075](https://doi.org/10.1021/acs.energyfuels.7b04075).
 
 19. CRC Handbook of Chemistry and Physics, (91) st ed.; Haynes, W. M., Ed.; CRC Press, 2011; pp 199–216.
 
-20. Wu, K.; Chen, Z.; Li, J.; Lei, Z.; Xu, J.; Wang, K.; Li, R.; Dong, X.; Peng, Y.; Yang, S.; Zhang, F.; Chen, Z.; Gao, Y. Nanoconfinement Effect on *n*-Alkane Flow. J. Phys. Chem. C 2019, 123, 16456-16461, https://doi.org/10.1021/acs.jpcc.9b03903.
+20. Wu, K.; Chen, Z.; Li, J.; Lei, Z.; Xu, J.; Wang, K.; Li, R.; Dong, X.; Peng, Y.; Yang, S.; Zhang, F.; Chen, Z.; Gao, Y. Nanoconfinement Effect on *n*-Alkane Flow. J. Phys. Chem. C 2019, 123, 16456-16461, [https://doi.org/10.1021/acs.jpcc.9b03903](https://doi.org/10.1021/acs.jpcc.9b03903).
 
-21. Yuan, H.; Cao, C. Topological Indices Based on Vertex, Edge, Ring, and Distance: Application to Various Physicochemical Properties of Diverse Hydrocarbons. J. Chem. Inf. Comput. Sci. 2003, 43, 501-512, https://doi.org/10.1021/ci0202988.
+21. Yuan, H.; Cao, C. Topological Indices Based on Vertex, Edge, Ring, and Distance: Application to Various Physicochemical Properties of Diverse Hydrocarbons. J. Chem. Inf. Comput. Sci. 2003, 43, 501-512, [https://doi.org/10.1021/ci0202988](https://doi.org/10.1021/ci0202988).
 
-22. Kauffman, G. W.; Jurs, P. C. Prediction of Surface Tension, Viscosity, and Thermal Conductivity for Common Organic Solvents Using Quantitative Structure-Property Relationships. J. Chem. Inf. Comput. Sci. 2001, 41, 408-418, https://doi.org/10.1021/ci000139t.
+22. Kauffman, G. W.; Jurs, P. C. Prediction of Surface Tension, Viscosity, and Thermal Conductivity for Common Organic Solvents Using Quantitative Structure-Property Relationships. J. Chem. Inf. Comput. Sci. 2001, 41, 408-418, [https://doi.org/10.1021/ci000139t](https://doi.org/10.1021/ci000139t).
 
 23. Yaws, C. L. Chemical Properties Handbook; Beijing World Publishing Corporation/McGraw-Hill: Beijing, 1999; pp 1–29.
 
-24. Atabati, M.; Emamalizadeh, R. A Quantitative Structure Property Relationship for Prediction of Flash Point of Alkanes Using Molecular Connectivity Indices. Chin. J. Chem. Eng. 2013, 21, 420-426, https://doi.org/10.1016/S1004-9541(13)60483-8.
+24. Atabati, M.; Emamalizadeh, R. A Quantitative Structure Property Relationship for Prediction of Flash Point of Alkanes Using Molecular Connectivity Indices. Chin. J. Chem. Eng. 2013, 21, 420-426, [https://doi.org/10.1016/S1004-9541(13)60483-8](https://doi.org/10.1016/S1004-9541%2813%2960483-8).
 
-25. Mathieu, D. Inductive Modeling of Physico-chemical Properties: Flash Point of Alkanes. J. Hazard. Mater. 2010, 179, 1161-1164, https://doi.org/10.1016/j.jhazmat.2010.03.081.
+25. Mathieu, D. Inductive Modeling of Physico-chemical Properties: Flash Point of Alkanes. J. Hazard. Mater. 2010, 179, 1161-1164, [https://doi.org/10.1016/j.jhazmat.2010.03.081](https://doi.org/10.1016/j.jhazmat.2010.03.081).
 
-26. Klopman, G.; Li, J.-Y.; Wang, S.; Dimayuga, M. Computer Automated logP Calculations Based on an Extended Group Contribution Approach. J. Chem. Inf. Comput. Sci. 1994, 34, 752-781, https://doi.org/10.1021/ci00020a009.
+26. Klopman, G.; Li, J.-Y.; Wang, S.; Dimayuga, M. Computer Automated logP Calculations Based on an Extended Group Contribution Approach. J. Chem. Inf. Comput. Sci. 1994, 34, 752-781, [https://doi.org/10.1021/ci00020a009](https://doi.org/10.1021/ci00020a009).
 
-27. Mukwembi, S.; Nyabadza, F. A New Model for Predicting Boiling Points of Alkanes. Sci. Rep. 2021, 11, 24261, https://doi.org/10.1038/s41598-021-03541-z.
+27. Mukwembi, S.; Nyabadza, F. A New Model for Predicting Boiling Points of Alkanes. Sci. Rep. 2021, 11, 24261, [https://doi.org/10.1038/s41598-021-03541-z](https://doi.org/10.1038/s41598-021-03541-z).
 
-28. Cao, C.; Liu, S.; Li, Z. On Molecular Polarizability: 2. Relationship to the Boiling Point of Alkanes and Alcohols. J. Chem. Inf. Comput. Sci. 1999, 39, 1105-1111, https://doi.org/10.1021/ci990055o.
+28. Cao, C.; Liu, S.; Li, Z. On Molecular Polarizability: 2. Relationship to the Boiling Point of Alkanes and Alcohols. J. Chem. Inf. Comput. Sci. 1999, 39, 1105-1111, [https://doi.org/10.1021/ci990055o](https://doi.org/10.1021/ci990055o).
 
-29. Qu, C.; Kearsley, A. J.; Schneider, B. I.; Keyrouz, W.; Allison, T. C. Graph Convolutional Neural Network Applied to the Prediction of Normal Boiling Point. J. Mol. Graphics Model. 2022, 112, 108149, https://doi.org/10.1016/j.jmgm.2022.108149.
+29. Qu, C.; Kearsley, A. J.; Schneider, B. I.; Keyrouz, W.; Allison, T. C. Graph Convolutional Neural Network Applied to the Prediction of Normal Boiling Point. J. Mol. Graphics Model. 2022, 112, 108149, [https://doi.org/10.1016/j.jmgm.2022.108149](https://doi.org/10.1016/j.jmgm.2022.108149).
 
-30. Cordes, W.; Rarey, J. A New Method for the Estimation of the Normal Boiling Point of Nonelectrolyte Organic Compounds. Fluid Phase Equilib. 2002, 201, 409-433, https://doi.org/10.1016/S0378-3812(02)00050-X.
+30. Cordes, W.; Rarey, J. A New Method for the Estimation of the Normal Boiling Point of Nonelectrolyte Organic Compounds. Fluid Phase Equilib. 2002, 201, 409-433, [https://doi.org/10.1016/S0378-3812(02)00050-X](https://doi.org/10.1016/S0378-3812%2802%2900050-X).
 
-31. Palatinus, J. A.; Sams, C. M.; Beeston, C. M.; Carroll, F. A.; Argenton, A. B.; Quina, F. H. Kinney Revisited: An Improved Group Contribution Method for the Prediction of Boiling Points of Acyclic Alkanes. Ind. Eng. Chem. Res. 2006, 45, 6860-6863, https://doi.org/10.1021/ie0604425.
+31. Palatinus, J. A.; Sams, C. M.; Beeston, C. M.; Carroll, F. A.; Argenton, A. B.; Quina, F. H. Kinney Revisited: An Improved Group Contribution Method for the Prediction of Boiling Points of Acyclic Alkanes. Ind. Eng. Chem. Res. 2006, 45, 6860-6863, [https://doi.org/10.1021/ie0604425](https://doi.org/10.1021/ie0604425).
 
 32. Liu, W.; Cao, C. Quantitative Structure-property Relationship of Normal Boiling Point of Aliphatic Oxygen-containing Organic Compounds. CIESC J. 2012, 63, 3739-3746.

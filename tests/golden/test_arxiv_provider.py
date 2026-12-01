@@ -550,7 +550,7 @@ class ArxivProviderTests(unittest.TestCase):
         polluted_html = f"""
         <html><body><article class="ltx_document">
           <section><h2>Introduction</h2>
-          <p>An error in the conversion from LaTeX to XML has occurred here.</p>
+          <p class="ltx_ERROR">An error in the conversion from LaTeX to XML has occurred here.</p>
           <p>{repeated_body}</p></section>
         </article></body></html>
         """.encode()
@@ -801,7 +801,10 @@ class ArxivProviderTests(unittest.TestCase):
         )
         self.assertIn("## Abstract", markdown)
         self.assertIn("## 1 Introduction", markdown)
-        self.assertIn("## References", markdown)
+        self.assertIn(
+            "## References (",
+            article.to_ai_markdown(include_refs="all", max_tokens="full_text"),
+        )
         self.assertIn("$$", markdown)
         self.assertIn("](" + canonical_arxiv_html_url(arxiv_id) + "#bib.", markdown)
         self.assertGreaterEqual(len(article.sections), 5)
@@ -984,7 +987,7 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertIn("![Figure 2.2](body_assets/gc0oo4.png)", markdown)
         self.assertLess(
             markdown.index("![Figure 2.2](body_assets/gc0oo4.png)"),
-            markdown.index("Figure 2: Phase portraits projected"),
+            markdown.index("**Figure 2.** Phase portraits projected"),
         )
         self.assertIn(
             "Figure 2.2",
@@ -2343,3 +2346,70 @@ if __name__ == "__main__":
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_registered_article_frontmatter_order_and_bibliography_controls():
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
+    )
+
+    fixture = golden_corpus_fixture_for_doi("10.48550/arxiv.2605.06667v1")
+    original = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    root = original.select_one("article.ltx_document")
+    model = build_article_from_fixture(fixture)
+    model = article_from_payload(model.to_dict())
+    md = model.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    assert len(model.references) == len(root.select(".ltx_bibliography .ltx_bibitem"))
+    assert (
+        root.select_one(".ltx_bibitem .ltx_bib_cited")
+        .get_text(" ", strip=True)
+        .startswith("Cited by:")
+    )
+    assert all(
+        "Cited by:" not in r.raw and "External Links:" not in r.raw
+        for r in model.references
+    )
+    for field in root.select(".ltx_pubnotes_meta .ltx_role_ccs"):
+        name = field.select_one(".ltx_note_name")
+        name.decompose()
+        assert (
+            " ".join(field.get_text(" ", strip=True).split()) in model.metadata.keywords
+        )
+    journal = root.select_one(".ltx_pubnotes_meta .ltx_role_journal")
+    assert "Journal: " + journal.get_text(" ", strip=True).split()[-1] in md
+    note = root.select_one(".ltx_authors .ltx_author_notes")
+    mail = note.select_one('a[href^="mailto:"]')["href"]
+    assert any(s.kind == "back_matter" and mail in s.text for s in model.sections)
+    abstract = root.select_one(".ltx_abstract")
+    teaser = root.select_one("figure.ltx_teaserfigure")
+    assert teaser in abstract.previous_siblings
+    assert (
+        md.index(mail)
+        < md.index("**Figure 1.**")
+        < md.index("## " + abstract.select_one("h6").get_text(strip=True))
+        < md.index("## References (")
+    )
+    for figure in root.select("figure"):
+        captions = figure.find_all("figcaption", recursive=False)
+        if len(captions) > 1:
+            images = figure.select("img")
+            assert len(images) == len(captions)
+            for caption in captions:
+                label = (
+                    caption.select_one(".ltx_tag_figure")
+                    .get_text(strip=True)
+                    .rstrip(".")
+                )
+                assert md.count(f"**{label}.**") == 1
+    assert (
+        root.select_one(".ltx_pubnotes_meta .ltx_role_submissionid").get_text(
+            strip=True
+        )
+        not in md.split("## Abstract", 1)[0]
+    )

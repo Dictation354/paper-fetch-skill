@@ -487,24 +487,9 @@ def test_real_empty_shell_does_not_promote_page_chrome_to_fulltext() -> None:
     )
     source_url = f"https://www.annualreviews.org/content/journals/{EMPTY_SHELL_DOI}"
 
-    (
-        article_html,
-        _title,
-        _container_text_length,
-        _section_hints,
-        _abstract_sections,
-        container_evidence,
-    ) = _annualreviews_html._cleaned_article_html(html, source_url)
-
-    assert container_evidence.selector == "main"
-    assert container_evidence.scope == "page"
-    assert container_evidence.synthetic is True
-    assert "Most Read This Month" not in article_html
-    assert "Most Cited" not in article_html
-    assert (
-        "untrusted_article_container"
-        in _annualreviews_html.blocking_fallback_signals(html)
-    )
+    soup = BeautifulSoup(html, "lxml")
+    assert soup.select_one("#html_fulltext .itemFullTextLoading") is not None
+    assert soup.select_one("#itemFullTextId") is None
     try:
         AnnualreviewsClient(None, {}).extract_markdown(
             html,
@@ -513,5 +498,6 @@ def test_real_empty_shell_does_not_promote_page_chrome_to_fulltext() -> None:
         )
     except HtmlExtractionFailure as exc:
         assert exc.reason == "insufficient_body"
+        assert exc.partial_extraction is None
     else:
         raise AssertionError("Annual Reviews empty shell was accepted as full text")

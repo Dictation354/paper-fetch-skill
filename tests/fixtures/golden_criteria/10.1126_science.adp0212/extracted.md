@@ -6,18 +6,24 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7752
+token_estimate: 7742
 ---
 
 # Anthropogenic amplification of precipitation variability over the past century
 
-## Abstract
+This article has a correction.
 
-As the climate warms, the consequent moistening of the atmosphere increases extreme precipitation. Precipitation variability should also increase, producing larger wet-dry swings, but that is yet to be confirmed observationally. Here we show that precipitation variability has already grown globally (over 75% of land area) over the past century, as a result of accumulated anthropogenic warming. The increased variability is seen across daily to intraseasonal timescales, with daily variability increased by 1.2% per 10 years globally, and is particularly prominent over Europe, Australia, and eastern North America. Increased precipitation variability is driven mainly by thermodynamics linked to atmospheric moistening, modulated at decadal timescales by circulation changes. Amplified precipitation variability poses new challenges for weather and climate predictions, as well as for resilience and adaptation by societies and ecosystems.
+[Erratum for the Research Article “Anthropogenic amplification of precipitation variability over the past century” by W. Zhang *et al*.](https://www.science.org/doi/10.1126/science.ads2671)
+
+8 Aug 2024
 
 ## Editor’s summary
 
 As climate change continues, warming of the atmosphere allows it to hold more water and thus produce more precipitation. A corollary to more rain is the amplification of precipitation variability, a behavior easier to predict than to observe. Zhang *et al*. used global records of daily precipitation to show that this expected increase in precipitation variability is in fact detectable in the data over the past century. This trend, which is most prominent over Europe, Australia, and eastern North America, will make adaptation more difficult for societies and ecosystems. —Jesse Smith
+
+## Abstract
+
+As the climate warms, the consequent moistening of the atmosphere increases extreme precipitation. Precipitation variability should also increase, producing larger wet-dry swings, but that is yet to be confirmed observationally. Here we show that precipitation variability has already grown globally (over 75% of land area) over the past century, as a result of accumulated anthropogenic warming. The increased variability is seen across daily to intraseasonal timescales, with daily variability increased by 1.2% per 10 years globally, and is particularly prominent over Europe, Australia, and eastern North America. Increased precipitation variability is driven mainly by thermodynamics linked to atmospheric moistening, modulated at decadal timescales by circulation changes. Amplified precipitation variability poses new challenges for weather and climate predictions, as well as for resilience and adaptation by societies and ecosystems.
 
 ## Main Text
 
@@ -115,8 +121,6 @@ The observed amplification of precipitation variability reflects the facts of in
 
 **Competing interests:** The authors declare that they have no competing interests.
 
-**License information:** Copyright © 2024 the authors, some rights reserved; exclusive licensee American Association for the Advancement of Science. No claim to original US government works. [https://www.science.org/about/science-licenses-journal-article-reuse](https://www.science.org/about/science-licenses-journal-article-reuse)
-
 ## Data and materials availability
 
 Daily precipitation observations can be acquired as follows: GHCN-Daily, [https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily); REGEN-LONG, [https://geonetwork.nci.org.au/geonetwork/srv/eng/catalog.search#/metadata/f6973\_9398\_8796\_3040](https://geonetwork.nci.org.au/geonetwork/srv/eng/catalog.search#/metadata/f6973_9398_8796_3040); CPC\_Global, [https://climatedataguide.ucar.edu/climate-data/cpc-unified-gauge-based-analysis-global-daily-precipitation](https://climatedataguide.ucar.edu/climate-data/cpc-unified-gauge-based-analysis-global-daily-precipitation); GPCC, [https://www.dwd.de/EN/ourservices/gpcc/gpcc.html](https://www.dwd.de/EN/ourservices/gpcc/gpcc.html); MSWEP, [https://www.gloh2o.org/mswep/](https://www.gloh2o.org/mswep/); CHIRPS, [https://climatedataguide.ucar.edu/climate-data/chirps-climate-hazards-infrared-precipitation-station-data-version-2](https://climatedataguide.ucar.edu/climate-data/chirps-climate-hazards-infrared-precipitation-station-data-version-2); AWAP, [https://eo-data.csiro.au/projects/awap/](https://eo-data.csiro.au/projects/awap/); E-OBS, [https://www.ecad.eu/download/ensembles/download.php](https://www.ecad.eu/download/ensembles/download.php); CPC\_CONUS, [https://psl.noaa.gov/data/gridded/data.unified.daily.conus.html](https://psl.noaa.gov/data/gridded/data.unified.daily.conus.html); CN05.1, [https://ccrc.iap.ac.cn/resource/detail?id=228](https://ccrc.iap.ac.cn/resource/detail?id=228); and APHRO\_MA, APHRO\_ME, and APHRO\_RU, [https://www.chikyu.ac.jp/precip/english/downloads.html](https://www.chikyu.ac.jp/precip/english/downloads.html). ERA5 reanalysis data can be acquired from [https://www.ecmwf.int/en/forecasts/dataset/ecmwf-reanalysis-v5](https://www.ecmwf.int/en/forecasts/dataset/ecmwf-reanalysis-v5). CMIP6 model simulations are available at [https://esgf-node.llnl.gov/search/cmip6/](https://esgf-node.llnl.gov/search/cmip6/). The codes used in this paper are available in Zenodo ([*49*](https://www.science.org/doi/10.1126/science.adp0212#R49)).
@@ -131,13 +135,13 @@ Figs. S1 to S10
 
 Tables S1 and S2
 
-References ([*50*](https://www.science.org/doi/10.1126/science.adp0212#core-collateral-R50)–[*61*](https://www.science.org/doi/10.1126/science.adp0212#core-collateral-R61))
+References ([*50*](https://www.science.org/doi/10.1126/science.adp0212#R50)–[*61*](https://www.science.org/doi/10.1126/science.adp0212#R61))
 
-[Download, PDF (3.00 MB)](https://www.science.org/doi/suppl/10.1126/science.adp0212/suppl_file/science.adp0212_sm.pdf)
+[science.adp0212\_sm.pdf, PDF (3.00 MB)](https://www.science.org/doi/suppl/10.1126/science.adp0212/suppl_file/science.adp0212_sm.pdf)
 
 ## Correction
 
-**Correction (8 August 2024):** Figures 1 and 4, A to C, have been updated. The only difference is that national boundaries on the background maps (previous map database provided by the NCAR Command Language software) have been removed. This does not affect the research results and conclusions.
+**Correction (8 August 2024):** [Figures 1 and 4, A to C](https://www.science.org/doi/10.1126/science.adp0212#F1), have been updated. The only difference is that national boundaries on the background maps (previous map database provided by the NCAR Command Language software) have been removed. This does not affect the research results and conclusions.
 
 ## References (61 total, showing 61)
 
@@ -237,9 +241,9 @@ References ([*50*](https://www.science.org/doi/10.1126/science.adp0212#core-coll
 
 48. Y. Qing, S. Wang, Z. Yang, P. Gentine, Soil moisture−atmosphere feedbacks have triggered the shifts from drought to pluvial conditions since 1980. *Commun. Earth Environ.* **4**, 254 (2023). https://doi.org/10.1038/s43247-023-00922-2
 
-49. W. Zhang, Code for Paper “Anthropogenic amplification of precipitation variability over the past century”, Zenodo (2024); https://doi.org/10.5281/zenodo.11531548.
+49. W. Zhang, Code for Paper “Anthropogenic amplification of precipitation variability over the past century”, Zenodo (2024); [https://doi.org/10.5281/zenodo.11531548](https://doi.org/10.5281/zenodo.11531548).
 
-50. S. Contractor, M. G. Donat, L. V. Alexander, M. Ziese, A. Meyer-Christoffer, U. Schneider, E. Rustemeier, A. Becker, I. Durre, R. S. Vose, Rainfall Estimates on a Gridded Network (REGEN)–a global land-based gridded dataset of daily precipitation from 1950 to 2016. *Hydrol. Earth Syst. Sci.* **24**, 919–943 (2020). https://doi.org/10.5194/hess-24-919-2020
+50. S. Contractor, M. G. Donat, L. V. Alexander, M. Ziese, A. Meyer-Christoffer, U. Schneider, E. Rustemeier, A. Becker, I. Durre, R. S. Vose, Rainfall Estimates on a Gridded Network (REGEN) – a global land-based gridded dataset of daily precipitation from 1950 to 2016. *Hydrol. Earth Syst. Sci.* **24**, 919–943 (2020). https://doi.org/10.5194/hess-24-919-2020
 
 51. M. Chen, W. Shi, P. Xie, V. B. S. Silva, V. E. Kousky, R. Wayne Higgins, J. E. Janowiak, Assessing objective techniques for gauge-based analyses of global daily precipitation. *J. Geophys. Res.* **113**, D04110 (2008). https://doi.org/10.1029/2007jd009132
 

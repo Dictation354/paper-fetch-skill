@@ -113,7 +113,7 @@ References ([*28*](https://www.science.org/doi/10.1126/sciadv.aax6869#R28)–[*3
 
 - File (aax6869\_sm.pdf)
 
-  [Download, PDF (518.13 KB)](https://www.science.org/doi/suppl/10.1126/sciadv.aax6869/suppl_file/aax6869_sm.pdf)
+  [aax6869\_sm.pdf, PDF (518.13 KB)](https://www.science.org/doi/suppl/10.1126/sciadv.aax6869/suppl_file/aax6869_sm.pdf)
 
 ## References (31 total, showing 31)
 

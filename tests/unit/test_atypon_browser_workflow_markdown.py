@@ -462,10 +462,10 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         self.assertIn("Resumo em portugues com o mesmo conteudo", markdown)
         self.assertIn("This introduction paragraph is long enough", markdown)
         self.assertEqual(markdown.count("Test bilingual abstract handling"), 1)
-        main_text_index = markdown.index("## Main Text")
-        self.assertGreater(main_text_index, markdown.index("## Resumo"))
+        introduction_index = markdown.index("## 1 INTRODUCTION")
+        self.assertGreater(introduction_index, markdown.index("## Resumo"))
         self.assertLess(
-            main_text_index,
+            introduction_index,
             markdown.index("This introduction paragraph is long enough"),
         )
 
@@ -513,16 +513,18 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
             "Inner article abstract paragraph that should be preserved exactly once",
             markdown,
         )
-        self.assertIn("## Main Text", markdown)
+        self.assertIn("## 1 INTRODUCTION", markdown)
         self.assertIn(
             "The first real body paragraph belongs to the inner article", markdown
         )
         self.assertNotIn(
             "wrapper synopsis belongs to the issue listing", markdown.lower()
         )
-        self.assertLess(markdown.index("## Abstract"), markdown.index("## Main Text"))
         self.assertLess(
-            markdown.index("## Main Text"),
+            markdown.index("## Abstract"), markdown.index("## 1 INTRODUCTION")
+        )
+        self.assertLess(
+            markdown.index("## 1 INTRODUCTION"),
             markdown.index(
                 "The first real body paragraph belongs to the inner article"
             ),
@@ -600,7 +602,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         )
         self.assertEqual(
             [item["kind"] for item in info["section_hints"][:2]],
-            ["body", "body"],
+            ["back_matter", "back_matter"],
         )
 
     def test_browser_workflow_preserves_parallel_multilingual_abstract_sections(

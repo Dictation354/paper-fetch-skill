@@ -177,16 +177,35 @@ def test_iop_actual_data_challenge_rejects_as_attachment_index():
 
 
 def test_tandf_actual_figure_challenge_reports_failed_asset(tmp_path):
-    from tests.support.tandf_lst_render import DOI, source_html
+    from urllib.parse import urljoin
+
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.providers.tandf import TandfClient
+    from tests.support.tandf_lst_render import DOI, URL, source_html
 
     record, body = _record(DOI, "acquisition/figure-1-challenge.html")
     url = record["requested_url"]
-    from paper_fetch.providers.tandf import TandfClient
-    from tests.support.tandf_lst_render import URL
-
-    markdown, _ = TandfClient(None, {}).extract_markdown(
-        source_html(), URL, metadata={"doi": DOI}
+    raw = source_html()
+    soup = BeautifulSoup(raw, "lxml")
+    thumbnail = soup.select_one(".figureView a.thumbnail[data-id=F0001] img[src]")
+    preview = urljoin(URL, thumbnail["src"])
+    assignment = "window.tandf.tfviewerdata = "
+    script = next(
+        s.get_text() for s in soup.select("script") if assignment in s.get_text()
     )
+    viewer = json.loads(script.split(assignment, 1)[1].strip().removesuffix(";"))
+    primary = next(f for f in viewer["figures"] if f["id"] == "F0001")
+    original = BeautifulSoup(primary["content"], "lxml").select_one("img[src]")
+    assert url == urljoin(URL, original["src"]) and url != preview
+    markdown, extraction = TandfClient(None, {}).extract_markdown(
+        raw, URL, metadata={"doi": DOI}
+    )
+    figure = next(
+        a for a in extraction["extracted_assets"] if a.get("preview_url") == preview
+    )
+    assert figure["full_size_url"] == url
+    assert figure["source_href"] == preview
     assert url in markdown
     transport = RecordingTransport(
         {

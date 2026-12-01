@@ -8,10 +8,14 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14168
+token_estimate: 14176
 ---
 
 # Assessment of rock glaciers and their water storage in Guokalariju, Tibetan Plateau
+
+## Correspondence
+
+Gengnian Liu (liugn@pku.edu.cn)
 
 ## Abstract
 

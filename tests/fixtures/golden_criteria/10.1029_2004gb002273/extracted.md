@@ -175,29 +175,29 @@ F<sub><em>ta</em></sub> is sometimes referred to as net carbon exchange (NCE) or
 
 \[42\] It has been our hope that the study of interannual variability will help us to understand the future of the carbon cycle under climate change \[[*Cox et al.*, 2000](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273#gbc1137-bib-0011); [*Friedlingstein et al.*, 2001](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273#gbc1137-bib-0020); [*Zeng et al.*, 2004](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273#gbc1137-bib-0074)\]. The analysis here cautions against simplistic extrapolation of the results, as interannual and longer multidecadal variabilities may differ significantly in their mechanisms and spatial patterns. Further observational and modeling work is strongly needed for both interannual and longer-term changes in the carbon cycle.
 
-## Appendix A
-
-\[43\] The terrestrial carbon model VEgetation-Global-Atmosphere-Soil (VEGAS \[[*Zeng*, 2003](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273#gbc1137-bib-0070); [*Zeng et al.*, 2004](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273#gbc1137-bib-0074)\]) simulates the dynamics of vegetation growth and competition among different plant functional types (PFTs). It includes four PFTs: broadleaf tree, needleleaf tree, cold grass, and warm grass. The different photosynthetic pathways are distinguished for C3 (the first three PFTs above) and C4 (warm grass) plants. Phenology is simulated dynamically as the balance between growth and respiration/turnover. Competition is determined by climatic constraints and resource allocation strategy such as temperature tolerance and height-dependent shading. The relative competitive advantage then determines fractional coverage of each PFT with possibility of coexistence. Accompanying the vegetation dynamics is the full terrestrial carbon cycle, starting from photosynthetic carbon assimilation in the leaves and the allocation of this carbon into three vegetation carbon pools: leaf, root, and wood. After accounting for respiration, the biomass turnover from these three vegetation carbon pools cascades into a fast soil carbon pool, an intermediate, and finally a slow soil pool. Temperature- and moisture-dependent decomposition of these carbon pools returns carbon back into atmosphere, thus closing the terrestrial carbon cycle. Wetland is parameterized as a function of soil moisture and topography. A flat place becomes wetland when soil moisture is above a value close to saturation, and the corresponding decomposition rate R<sub><em>h</em></sub> decreases as soil moisture further increases. A fire module includes the effects of moisture availability, fuel loading, and PFT dependent resistance. The vegetation component is coupled to land and atmosphere through a soil moisture dependence of photosynthesis and evapotranspiration, as well as dependence on temperature, radiation, and atmospheric CO<sub>2</sub>. The isotope carbon 13 is modeled by assuming a different carbon discrimination for C3 and C4 plants, thus providing a diagnostic quantity useful for distinguishing ocean and land sources and sinks of atmospheric CO<sub>2</sub>. Competition between C3 and C4 grass is a function of temperature and CO<sub>2</sub> following [*Collatz et al.* \[1998\]](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273#gbc1137-bib-0009). Unique features of VEGAS include a vegetation height dependent maximum canopy which introduces a decadal timescale that can be important for feedback into climate variability and a decreasing temperature dependence of respiration from fast to slow soil pools \[[*Liski et al.*, 1999](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273#gbc1137-bib-0041); [*Barrett*, 2002](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273#gbc1137-bib-0004)\]. Specifically, our two lower soil pools have weaker temperature dependence of decomposition due to physical protection underground (Q<sub>10</sub> value of 2.2 for the fast pool, 1.35 for the intermediate pool, and 1.1 for the slow pool). In addition, the turnover times in the two lower pools are decadal and longer so that the interannual variability in R<sub><em>h</em></sub> almost completely comes from the fast soil (about 250 PgC).
-
 ## Acknowledgments
 
 \[44\] We have benefited from stimulating discussions with W. Knorr, M. Heimann, M. Scholze, N. Gruber, R. Murtugudde, S. Denning, J. Collatz, C. Jones, C. J. Tucker, and D. Shulze. The original manuscript was significantly improved thanks to the input from two anonymous reviewers. G. van der Werf, C. Roedenbeck, and P. Bousquet kindly provided their fire and inversion data for comparison. E. Maier-Reimer was instrumental in the ocean modeling. This research was supported by NSF grant ATM-0328286 and NOAA grant NA04OAR4310091.
+
+## Appendix A
+
+\[43\] The terrestrial carbon model VEgetation-Global-Atmosphere-Soil (VEGAS \[[*Zeng*, 2003](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273#gbc1137-bib-0070); [*Zeng et al.*, 2004](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273#gbc1137-bib-0074)\]) simulates the dynamics of vegetation growth and competition among different plant functional types (PFTs). It includes four PFTs: broadleaf tree, needleleaf tree, cold grass, and warm grass. The different photosynthetic pathways are distinguished for C3 (the first three PFTs above) and C4 (warm grass) plants. Phenology is simulated dynamically as the balance between growth and respiration/turnover. Competition is determined by climatic constraints and resource allocation strategy such as temperature tolerance and height-dependent shading. The relative competitive advantage then determines fractional coverage of each PFT with possibility of coexistence. Accompanying the vegetation dynamics is the full terrestrial carbon cycle, starting from photosynthetic carbon assimilation in the leaves and the allocation of this carbon into three vegetation carbon pools: leaf, root, and wood. After accounting for respiration, the biomass turnover from these three vegetation carbon pools cascades into a fast soil carbon pool, an intermediate, and finally a slow soil pool. Temperature- and moisture-dependent decomposition of these carbon pools returns carbon back into atmosphere, thus closing the terrestrial carbon cycle. Wetland is parameterized as a function of soil moisture and topography. A flat place becomes wetland when soil moisture is above a value close to saturation, and the corresponding decomposition rate R<sub><em>h</em></sub> decreases as soil moisture further increases. A fire module includes the effects of moisture availability, fuel loading, and PFT dependent resistance. The vegetation component is coupled to land and atmosphere through a soil moisture dependence of photosynthesis and evapotranspiration, as well as dependence on temperature, radiation, and atmospheric CO<sub>2</sub>. The isotope carbon 13 is modeled by assuming a different carbon discrimination for C3 and C4 plants, thus providing a diagnostic quantity useful for distinguishing ocean and land sources and sinks of atmospheric CO<sub>2</sub>. Competition between C3 and C4 grass is a function of temperature and CO<sub>2</sub> following [*Collatz et al.* \[1998\]](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273#gbc1137-bib-0009). Unique features of VEGAS include a vegetation height dependent maximum canopy which introduces a decadal timescale that can be important for feedback into climate variability and a decreasing temperature dependence of respiration from fast to slow soil pools \[[*Liski et al.*, 1999](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273#gbc1137-bib-0041); [*Barrett*, 2002](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004GB002273#gbc1137-bib-0004)\]. Specifically, our two lower soil pools have weaker temperature dependence of decomposition due to physical protection underground (Q<sub>10</sub> value of 2.2 for the fast pool, 1.35 for the intermediate pool, and 1.1 for the slow pool). In addition, the turnover times in the two lower pools are decadal and longer so that the interannual variability in R<sub><em>h</em></sub> almost completely comes from the fast soil (about 250 PgC).
 
 ## References (75 total, showing 75)
 
 1. Andreae, M. O. (1991), Biomass burning: Its history, use, and distribution and its impact on environmental quality and global climate, in Global Biomass Burning: Atmospheric, Climatic, and Biospheric Implications, edited by J. S. Levine, pp. 3–21, MIT Press, Cambridge, Mass. https://doi.org/10.7551/mitpress/3286.003.0003
 
-2. Angert, A., S. Biraud, C. Bonfils, W. Buermann, and I. Fung (2004), CO<sub>2</sub> seasonality indicates origins of post-Pinatubo sink, *Geophys. Res. Lett.*, 31, L11103, doi:10.1029/2004GL019760.
+2. Angert, A., S. Biraud, C. Bonfils, W. Buermann, and I. Fung (2004), CO<sub>2</sub> seasonality indicates origins of post-Pinatubo sink, *Geophys. Res. Lett.*, 31, L11103, doi:[10.1029/2004GL019760](https://doi.org/10.1029/2004GL019760).
 
 3. Bacastow, R. B. (1976), Modulation of atmospheric carbon dioxide by the Southern Oscillation, *Nature*, 261, 116–118. https://doi.org/10.1038/261116a0
 
-4. Barrett, D. J. (2002), Steady state turnover time of carbon in the Australian terrestrial biosphere, *Global Biogeochem. Cycles*, 16(4), 1108, doi:10.1029/2002GB001860.
+4. Barrett, D. J. (2002), Steady state turnover time of carbon in the Australian terrestrial biosphere, *Global Biogeochem. Cycles*, 16(4), 1108, doi:[10.1029/2002GB001860](https://doi.org/10.1029/2002GB001860).
 
 5. Bousquet, P., et al. (2000), Regional changes in carbon dioxide fluxes of land and oceans since 1980, *Science*, 290, 1342–1346. https://doi.org/10.1126/science.290.5495.1342
 
 6. Braswell, B. H., D. S. Schimel, E. Linder, and B. Moore (1997), The response of global terrestrial ecosystems to interannual temperature variability, *Science*, 278, 870–872. https://doi.org/10.1126/science.278.5339.870
 
-7. Cao, M., and S. D. Prince (2002), Increasing terrestrial carbon uptake from the 1980s to the 1990s with changes in climate and atmospheric CO<sub>2</sub>, *Global Bigeochem. Cycles*, 16(4), 1092, doi:10.1029/2001GB001426.
+7. Cao, M., and S. D. Prince (2002), Increasing terrestrial carbon uptake from the 1980s to the 1990s with changes in climate and atmospheric CO<sub>2</sub>, *Global Bigeochem. Cycles*, 16(4), 1092, doi:[10.1029/2001GB001426](https://doi.org/10.1029/2001GB001426).
 
 8. Ciais, P., J. W. C. White, M. Trolier, R. J. Francey, J. A. Berry, D. R. Randall, P. J. Sellers, J. G. Collatz, and D. S. Schimel (1995), Partitioning of ocean and land uptake of CO<sub>2</sub> as inferred by δ-<sup>13</sup>C measurements from the NOAA Climate Monitoring and Diagnostics Laboratory Global Air Sampling Network, *J. Geophys. Res.*, 100(D3), 5051–5070. https://doi.org/10.1029/94jd02847
 
@@ -213,13 +213,13 @@ F<sub><em>ta</em></sub> is sometimes referred to as net carbon exchange (NCE) or
 
 14. Dai, A., and I. Y. Fung (1993), Can climate variability contribute to the “missing” CO<sub>2</sub> sink? *Global Biogeochem. Cycles*, 7(3), 599–609. https://doi.org/10.1029/93gb01165
 
-15. Dargaville, R. J., et al. (2002), Evaluation of terrestrial carbon cycle models with atmospheric CO<sub>2</sub> measurements: Results from transient simulations considering increasing CO<sub>2</sub>, climate, and land-use effects, *Global Biogeochem. Cycles*, 16(4), 1092, doi:10.1029/2001GB001426.
+15. Dargaville, R. J., et al. (2002), Evaluation of terrestrial carbon cycle models with atmospheric CO<sub>2</sub> measurements: Results from transient simulations considering increasing CO<sub>2</sub>, climate, and land-use effects, *Global Biogeochem. Cycles*, 16(4), 1092, doi:[10.1029/2001GB001426](https://doi.org/10.1029/2001GB001426).
 
 16. Feely, R. A. (1987), Distribution of chemical tracers in the eastern equatorial Pacific during and after the 1982–1983 El Niño/Southern Oscillation event, *J. Geophys. Res.*, 92(C6), 6545–6558. https://doi.org/10.1029/jc092ic06p06545
 
 17. Feely, R. A., et al. (2002), Seasonal and interannual variability of CO<sub>2</sub> in the equatorial Pacific, *Deep Sea Res., Part II*, 49, 2443–2469. https://doi.org/10.1016/s0967-0645(02)00044-9
 
-18. Foley, J. A., A. Botta, M. T. Coe, and M. H. Costa (2002), El Niño–Southern Oscillation and the climate, ecosystems, and rivers of Amazonia, *Global Biogeochem. Cycles*, 16(4), 1132, doi:10.1029/2002GB001872.
+18. Foley, J. A., A. Botta, M. T. Coe, and M. H. Costa (2002), El Niño–Southern Oscillation and the climate, ecosystems, and rivers of Amazonia, *Global Biogeochem. Cycles*, 16(4), 1132, doi:[10.1029/2002GB001872](https://doi.org/10.1029/2002GB001872).
 
 19. Francey, R. J., et al. (1995), Changes in oceanic and terrestrial carbon uptake since 1982, *Nature*, 373, 326–330. https://doi.org/10.1038/373326a0
 
@@ -233,7 +233,7 @@ F<sub><em>ta</em></sub> is sometimes referred to as net carbon exchange (NCE) or
 
 24. Gu, L. H., et al. (2003), Response of a deciduous forest to the Mount Pinatubo eruption: Enhanced photosynthesis, *Science*, 299(5615), 2035–2038. https://doi.org/10.1126/science.1078366
 
-25. Gu, L., W. M. Post, and A. W. King (2004), Fast labile carbon turnover obscures sensitivity of heterotrophic respiration from soil to temperature: A model analysis, *Global Biogeochem. Cycles*, 18, GB1022, doi:10.1029/2003GB002119.
+25. Gu, L., W. M. Post, and A. W. King (2004), Fast labile carbon turnover obscures sensitivity of heterotrophic respiration from soil to temperature: A model analysis, *Global Biogeochem. Cycles*, 18, GB1022, doi:[10.1029/2003GB002119](https://doi.org/10.1029/2003GB002119).
 
 26. Hansen, J., R. Ruedy, M. Sato, and R. Reynolds (1996), Global surface air temperature in 1995: Return to pre-Pinatubo level, *Geophys. Res. Lett.*, 23(13), 1665–1668. https://doi.org/10.1029/96gl01040
 
@@ -255,9 +255,9 @@ F<sub><em>ta</em></sub> is sometimes referred to as net carbon exchange (NCE) or
 
 35. Knorr, W. (2000), Annual and interannual CO<sub>2</sub> exchanges of the terrestrial biosphere: Process-based simulations and uncertainties, *Global Ecol. Biogeogr.*, 9(3), 225–252. https://doi.org/10.1046/j.1365-2699.2000.00159.x
 
-36. Krakauer, N. Y., and J. R. Randerson (2003), Do volcanic eruptions enhance or diminish net primary production? Evidence from tree rings, *Global Bigeochem. Cycles*, 17(4), 1118, doi:10.1029/2003GB002076.
+36. Krakauer, N. Y., and J. R. Randerson (2003), Do volcanic eruptions enhance or diminish net primary production? Evidence from tree rings, *Global Bigeochem. Cycles*, 17(4), 1118, doi:[10.1029/2003GB002076](https://doi.org/10.1029/2003GB002076).
 
-37. Langenfelds, R. L., R. J. Francey, B. C. Pak, L. P. Steele, J. Lloyd, C. M. Trudinger, and C. E. Allison (2002), Interannual growth rate variations of atmospheric CO<sub>2</sub> and its δ<sup>13</sup>C, H<sub>2</sub>, CH<sub>4</sub>, and CO between 1992 and 1999 linked to biomass burning, *Global Biogeochem. Cycles*, 16(3), 1048, doi:10.1029/2001GB001466.
+37. Langenfelds, R. L., R. J. Francey, B. C. Pak, L. P. Steele, J. Lloyd, C. M. Trudinger, and C. E. Allison (2002), Interannual growth rate variations of atmospheric CO<sub>2</sub> and its δ<sup>13</sup>C, H<sub>2</sub>, CH<sub>4</sub>, and CO between 1992 and 1999 linked to biomass burning, *Global Biogeochem. Cycles*, 16(3), 1048, doi:[10.1029/2001GB001466](https://doi.org/10.1029/2001GB001466).
 
 38. Lee, K., et al. (1998), Low interannual variability in recent oceanic uptake of atmospheric carbon dioxide, *Nature*, 396, 155–159. https://doi.org/10.1038/24139
 
@@ -285,9 +285,9 @@ F<sub><em>ta</em></sub> is sometimes referred to as net carbon exchange (NCE) or
 
 50. Page, S. E., et al. (2002), The amount of carbon released from peat and forest fires in Indonesia during 1997, *Nature*, 420, 61–65. https://doi.org/10.1038/nature01131
 
-51. Peylin, P., P. Bousquet, C. Le Quéré, S. A. Sitch, P. Friedlingstein, G. McKinley, N. Gruber, P. Rayner, and P. Ciais (2005), Multiple constraints on regional CO<sub>2</sub> flux variations over land and oceans, *Global Biogeochem. Cycles*, GB1011, doi:10.1029/2003GB002214.
+51. Peylin, P., P. Bousquet, C. Le Quéré, S. A. Sitch, P. Friedlingstein, G. McKinley, N. Gruber, P. Rayner, and P. Ciais (2005), Multiple constraints on regional CO<sub>2</sub> flux variations over land and oceans, *Global Biogeochem. Cycles*, GB1011, doi:[10.1029/2003GB002214](https://doi.org/10.1029/2003GB002214).
 
-52. Potter, C., S. Klooster, M. Steinbach, P. Tan, V. Kumar, S. Shekhar, R. Nemani, and R. Myneni (2003), Global teleconnections of climate to terrestrial carbon flux, *J. Geophys. Res.*, 108(D17), 4556, doi:10.1029/2002JD002979.
+52. Potter, C., S. Klooster, M. Steinbach, P. Tan, V. Kumar, S. Shekhar, R. Nemani, and R. Myneni (2003), Global teleconnections of climate to terrestrial carbon flux, *J. Geophys. Res.*, 108(D17), 4556, doi:[10.1029/2002JD002979](https://doi.org/10.1029/2002JD002979).
 
 53. Prentice, I. C., M. Heimann, and S. Sitch (2000), The carbon balance of the terrestrial biosphere: Ecosystem models and atmospheric observations, *Ecol. Appl.*, 10, 1553–1573. https://doi.org/10.1890/1051-0761(2000)010[1553:tcbott]2.0.co;2
 
@@ -295,7 +295,7 @@ F<sub><em>ta</em></sub> is sometimes referred to as net carbon exchange (NCE) or
 
 55. Rayner, P. J., R. M. Law, and R. Dargaville (1999), The relationship between tropical CO<sub>2</sub> fluxes and the El Niño–Southern Oscillation, *Geophys. Res. Lett.*, 26(4), 493–496. https://doi.org/10.1029/1999gl900008
 
-56. Reichenau, T. G., and G. Esser (2003), Is interannual fluctuation of atmospheric CO<sub>2</sub> dominated by combined effects of ENSO and volcanic aerosols? *Global Biogeochem. Cycles*, 17(4), 1094, doi:10.1029/2002GB002025.
+56. Reichenau, T. G., and G. Esser (2003), Is interannual fluctuation of atmospheric CO<sub>2</sub> dominated by combined effects of ENSO and volcanic aerosols? *Global Biogeochem. Cycles*, 17(4), 1094, doi:[10.1029/2002GB002025](https://doi.org/10.1029/2002GB002025).
 
 57. Roderick, M. L., G. D. Farquhar, S. L. Berry, and I. R. Noble (2001), On the direct effect of clouds and atmospheric particles on the productivity and structure of vegetation, *Oecologia*, 129, 21–30. https://doi.org/10.1007/s004420100760
 
@@ -303,7 +303,7 @@ F<sub><em>ta</em></sub> is sometimes referred to as net carbon exchange (NCE) or
 
 59. Ropelewski, C. F., and M. S. Halpert (1987), Global and regional scale precipitation associated with El Niño/Southern Oscillation, *Mon. Weather Rev.*, 115, 1606–1626. https://doi.org/10.1175/1520-0493(1987)115<1606:garspp>2.0.co;2
 
-60. Schaefer, K., A. S. Denning, N. Suits, J. Kaduk, I. Baker, S. Los, and L. Prihodko (2002), Effect of climate on interannual variability of terrestrial CO<sub>2</sub> fluxes, *Global Biogeochem. Cycles*, 16(4), 1102, doi:10.1029/2002GB001928.
+60. Schaefer, K., A. S. Denning, N. Suits, J. Kaduk, I. Baker, S. Los, and L. Prihodko (2002), Effect of climate on interannual variability of terrestrial CO<sub>2</sub> fluxes, *Global Biogeochem. Cycles*, 16(4), 1102, doi:[10.1029/2002GB001928](https://doi.org/10.1029/2002GB001928).
 
 61. Six, K. D., and E. Maier-Reimer (1996), Effects of plankton dynamics on seasonal carbon fluxes in an ocean general circulation model, *Global Biogeochem. Cycles*, 10(4), 559–583. https://doi.org/10.1029/96gb02561
 
@@ -317,7 +317,7 @@ F<sub><em>ta</em></sub> is sometimes referred to as net carbon exchange (NCE) or
 
 66. van der Werf, G. R., et al. (2004), Continental-scale partitioning of fire emissions during the 1997 to 2001 El Niño/La Niña period, *Science*, 303, 73–76. https://doi.org/10.1126/science.1090753
 
-67. Wetzel, P., A. Winguth, and E. Maier-Reimer (2005), Sea-to-air CO<sub>2</sub> flux from 1948 to 2003: A model study, *Global Biogeochem. Cycles*, doi:10.1029/2004GB002339, in press.
+67. Wetzel, P., A. Winguth, and E. Maier-Reimer (2005), Sea-to-air CO<sub>2</sub> flux from 1948 to 2003: A model study, *Global Biogeochem. Cycles*, doi:[10.1029/2004GB002339](https://doi.org/10.1029/2004GB002339), in press.
 
 68. Winguth, A. M. E., M. Heimann, K. D. Kurz, E. Maier-Reimer, U. Mikolajewicz, and J. Segschneider (1994), El-Niño–Southern Oscillation related fluctuations of the marine carbon cycle, *Global Bigeochem. Cycles*, 8(1), 39–63. https://doi.org/10.1029/93gb03134
 
@@ -331,6 +331,6 @@ F<sub><em>ta</em></sub> is sometimes referred to as net carbon exchange (NCE) or
 
 73. Zeng, N., J. W. Shuttleworth, and J. H. C. Gash (2000b), Influence of temporal variability of rainfall on interception loss: I. Point analysis, *J. Hydrol.*, 228, 228–241. https://doi.org/10.1016/s0022-1694(00)00140-2
 
-74. Zeng, N., H. Qian, E. Munoz, and R. Iacono (2004), How strong is carbon-climate feedback under global warming? *Geophys. Res. Lett.*, 31, L20203, doi:10.1029/2004GL020904.
+74. Zeng, N., H. Qian, E. Munoz, and R. Iacono (2004), How strong is carbon-climate feedback under global warming? *Geophys. Res. Lett.*, 31, L20203, doi:[10.1029/2004GL020904](https://doi.org/10.1029/2004GL020904).
 
 75. Zhou, L. M., C. J. Tucker, R. K. Kaufmann, D. Slayback, N. V. Shabanov, V. Nikolay, and R. B. Myneni (2001), Variations in northern vegetation activity inferred from satellite data of vegetation index during 1981 to 1999, *J. Geophys. Res.*, 106(D17), 20,069–20,083. https://doi.org/10.1029/2000jd000115

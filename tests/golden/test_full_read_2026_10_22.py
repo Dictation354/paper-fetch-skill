@@ -184,7 +184,19 @@ def test_source_driven_fix(case):
                 for section in article.sections
                 if key(text) in key(section.heading + " " + section.text)
             ]
-            assert matches and all(section.kind == "body" for section in matches), text
+            owner_selector = {
+                "copernicus": "back > notes, back > ack",
+                "elsevier": "acknowledgment",
+                "mdpi": "section.html-notes, section.html-ack",
+                "science": "section#acknowledgments",
+            }[fixture.provider]
+            assert any(
+                key(text) in key(node.get_text(" ", strip=True))
+                for node in source.select(owner_selector)
+            ), text
+            assert matches and all(
+                section.kind == "back_matter" for section in matches
+            ), text
     elif kind == "table_notes":
         assert_evidence_text(case, rendered)
         for evidence in case["source_evidence"]:

@@ -15,7 +15,7 @@ token_estimate: 17110
 
 **Abstract.** The accurate simulation and performance assessment of Near-Data Accelerators (NDAccs) is a complex challenge as it must consider the operation of the entire processing system, the impact of the Operating System (OS) overheads, and the memory contention caused by concurrent processes. While recent proposals have attempted to repurpose and extend existing tools, the offered support for the development and evaluation of NDAccs is limited and full-system simulation is rarely provided. To mitigate this problem, the NDPmulator simulation framework, based on the widely established gem5 architectural simulator, is herein proposed. NDPmulator provides System Emulation (SE) and Full System (FS) support for the development and evaluation of novel NDAccs deployed at multiple levels of the memory hierarchy. To demonstrate its versatility and performance-efficiency, the proposed NDPmulator is used to model three existing NDAccs, showing that it can accurately estimate and anticipate the results of the evaluation performed by the original authors while requiring a significantly smaller implementation effort and a fraction of the simulation time. Furthermore, NDPmulator offers the possibility to conduct complex experiments where the NDAcc is coupled to a real system featuring an OS. Hence it allows modeling all overheads related to the NDAcc device driver, the OS, and the contention caused by concurrent and background processes.
 
-## Introduction
+## I. Introduction
 
 The observed emergence of new data-intensive algorithms in multiple application domains (e.g., image processing, bio-informatics, physics, finance, and artificial intelligence) has widened the performance gap between modern multi-core high-performance Central Processing Units (CPUs) and their corresponding memory hierarchies. Due to the increased complexity of memory subsystems (in an attempt to keep up with the performance delivered by the CPUs as well as the large data transfers required by data-intensive algorithms), a significant amount of energy is spent across interconnection wires, representing losses as high as 64%<sup>1</sup>. This contrasts with the 1% fraction of energy used for the actual computation<sup>2</sup>. Furthermore, despite the efforts made, current memory subsystems still cannot keep up with the performance of CPUs whenever large amounts of data are involved, resulting in performance degradation and low utilization of the CPUs<sup>3</sup>.
 
@@ -61,7 +61,7 @@ To validate our framework, we modeled three NDAccs recently proposed in the lite
 
 The remainder of this paper is organized as follows. Section II details the proposed framework. Section III explains the simulation flow of NDPmulator for both SE and FS modes, providing examples of its operation. Section IV briefly describes the NDAccs proposed by Das and Kapoor<sup>46</sup>, Wang et al.<sup>47, 48</sup>, and Genc et al.<sup>49</sup> whose architectures were used to validate NDPmulator, and presents as discusses the obtained experimental results. Section V summarizes relevant related work. Finally, Section VI concludes this paper.
 
-## NDPmulator Architectural Framework
+## II. NDPmulator Architectural Framework
 
 NDPmulator is based on the widely established gem5 architectural simulator<sup>43</sup>, an event-driven simulator that delivers cycle-accurate results and capable of emulating the latency associated to each block in the processing system, as well as the inherent data contention. While an extensive list of modules can be simulated out of the box in gem5, simulating custom hardware architectures requires the implementation of the corresponding models. This task is particularly complex for NDAccs due to the need of coupling them to an existing CPU and memory hierarchy, which requires to implement the packet communication protocol needed to exchange data with the CPU (for control purposes) and the memory hierarchy (for obtaining operands and storing results).
 
@@ -111,7 +111,7 @@ On the other hand, there is a more efficient approach, where the NDAcc directly 
 
 It should be noted that such mechanisms do not relax any security aspects, which are still enforced to guarantee process isolation, preventing other processes from accessing CPU-NDAcc shared memory. In addition, the shared memory space between the CPU and the NDAcc has all the same features as the remaining addressing space, including being accessible by the CPU with the same latency as regular memory (since it exists in the same physical hardware). Hence, whenever required, this memory region can be used for purposes other than NDP, not being specialized for that single purpose (although NDPmulator would allow for that).
 
-## Simulating NDP Devices with NDPmulator
+## III. Simulating NDP Devices with NDPmulator
 
 NDPmulator supports simulating NDAccs based on the previously described architectural framework using two different modes: System Emulation (SE) and Full System (FS). In SE mode, a single application using the NDAcc is simulated alone, without OS. Consequently, no OS-specific mechanisms and/or restrictions are considered. Naturally, this simulation mode tends to be optimistic, since all OS-related overheads that would otherwise exist are not considered, or reduced to the minimum. Also, there is virtually no contention on the use of resources (besides the bandwidth limit), which leads to a scenario where the NDAcc has nearly-exclusive access to the memory hierarchy. Nevertheless, since process isolation mechanisms are light in SE mode, it is still possible to read and write the PI registers of the NDAcc by simply accessing the physical addresses where they are mapped into the CPU addressing space.
 
@@ -159,7 +159,7 @@ Listing 4 illustrates an example of a C application that uses an NDAcc in FS mod
 
 Next Section summarizes the NDAcc architectures proposed in<sup>46, 47, 48</sup>, and<sup>49</sup>, which were used to validate NDPmulator.
 
-## Experimental Evaluation
+## IV. Experimental Evaluation
 
 To validate and demonstrate the benefits of NDPmulator, three NDAcc architectures recently proposed in the literature were modeled using the information provided in the corresponding manuscripts. Then, a subset of the benchmarks originally used to evaluate those NDAccs were executed and the results compared with those reported by their authors.
 
@@ -177,9 +177,9 @@ Since the goal of this experiment is to demonstrate that NDPmulator allows to si
 
 To evaluate this NDAcc using NDPmulator, a total of four evaluation scenarios were considered and, for each scenario, five benchmarks extracted from the original paper<sup>46</sup> were executed. In the first evaluation scenario, the SE mode was used with the NDCU connected to the L2 data cache. The remaining three evaluation scenarios used FS mode with the NDCU also coupled with the L2 data cache. These benchmarks were executed (1) with no other process running, (2) with another data-intensive workload being simultaneously executed in the CPU, and (3) using a device driver to intermediate the control of the NDCU via the OS kernel, while no other process was being executed. The five benchmarks used to evaluate the NDCU are summarized in Table 1 and all represent their data with 64-bit unsigned integers. It is also worth mentioning that the baseline used for both the SE and FS scenarios was the same used by Das and Kapoor<sup>46</sup> in their original work, as shown in Table 1. Furthermore, all tests were made using the x86 ISA. For the FS mode setup, a recent Linux kernel (5.4.0-105) was used, together with the Ubuntu 18.04 root file system.
 
-![Table 1](acquisition/regression-2026-09-16/8d865a27f8f2da-browser.bin)
-
 **TABLE 1** Parameters Used to Configure the Baseline System for the Evaluation of the NDCU Proposed in \[46\] and Executed Benchmarks
+
+![Table 1](acquisition/regression-2026-09-16/8d865a27f8f2da-browser.bin)
 
 For convenience, it is assumed that all datasets used by the performed tests have $\mathrm {64~ \text {k} \text {byte} }$. Although this might result in small benchmarks, it is worth noting that it is not the goal of this paper to validate the NDAcc proposed in<sup>46</sup>, but to demonstrate the potential or capability of the proposed framework to reproduce and anticipate the results of such NDAccs. In particular, the use of smaller benchmarks is herein more interesting for highlighting the OS-related overheads, which are only observable when simulating in FS mode.
 
@@ -219,9 +219,9 @@ The second use case that was used to further corroborate the functionality of th
 
 In<sup>47</sup>, the authors attached their NDAcc close to the L3 data cache and assessed its performance benefits using a set of eight benchmarks. These same benchmarks were also used to evaluate this NDAcc architecture with the NDPmulator framework (see Table 2). Due to the unavailability of the compiler tool-chain used by Wang et al. (as well as the used implementation of the executed benchmarks), other common reference implementations of the said applications were used and modified to include explicit calls to the NDAcc. Furthermore, due to the unavailability of the same exact components used in the gem5 evaluation presented by Wang et al., the authors attempted to approximate (as much as possible) the original evaluation system using existing gem5 modules, as described in Table 2. Nevertheless, even with these restrictions, NDPmulator still allowed to approximate the original testing setup and obtain fairly accurate performance results, with three out of the eight tested benchmarks presenting an error below 5%, as shown in Fig. 11. All results regarding this use case were obtained using the SE mode. The data type used with this NDAcc was single-precision floating point (contrasting with 64-bit unsigned integers used with the architecture of Das and Kapoor<sup>46</sup>), showing that NDPmulator supports any data type used by the NDAcc.
 
-![Table 2](acquisition/regression-2026-09-16/7f567de279f078-browser.bin)
-
 **TABLE 2** Parameters Used to Configure the Baseline System for the Evaluation of the NDAcc Proposed in \[47\] and \[48\] and Executed Benchmarks
+
+![Table 2](acquisition/regression-2026-09-16/7f567de279f078-browser.bin)
 
 ![Figure 11](acquisition/regression-2026-09-16/6b1ecd1f113afb-browser.bin)
 
@@ -239,9 +239,9 @@ Gemmini accelerators may also include a specialized unit to perform matrix trans
 
 In the conducted experiments, the modeled Gemmini NDAcc consists of a systolic mesh of 16-by-16 PEs with a $\mathrm {256~ \text {k} \text {byte} }$ scratchpad memory and a $\mathrm {64~ \text {k} \text {byte} }$ accumulator output memory, with the remaining processing system being as described in Table 3.
 
-![Table 3](acquisition/regression-2026-09-16/0f8b35f0c8803c-browser.bin)
-
 **TABLE 3** Parameters Used to Configure the Baseline System for the Evaluation of the NDAcc Proposed in \[49\] and Executed Benchmarks
+
+![Table 3](acquisition/regression-2026-09-16/0f8b35f0c8803c-browser.bin)
 
 Three experiments were performed using the aforementioned setup (see Table 3): (1) five microbenchmarks consisting of common NN operations, to be executed using the Gemmini accelerator; (2) twelve CNN models to be run using a modified version of the Darknet<sup>52</sup> framework executed on the Gemmini accelerator (inference only); and (3) three hand-tuned CNNs to be executed using the described hardware configuration to fully exploit the benefits of the modeled Gemmini accelerator. In addition, the nine microbenchmarks of experiment (1) were also executed using an official Gemmini emulation platform supported on Verilator and the results were compared with those obtained with NDPmulator. For simplicity, the experiments were conducted using SE mode. Nevertheless, NDPmulator also offers full support to FS mode.
 
@@ -273,7 +273,7 @@ Finally, two additional tests were performed to demonstrate the simulation perfo
 
 On the other hand, NDPmulator allows to easily study the impact of changing the parameters of the system. For example, Fig. 15b illustrates the performance benefits of a system featuring the Gemmini NDAcc connected to the L2 data cache through a 32 B bus over a similar system where the Gemmini NDAcc is connected to a 16 B crossbar. These results are quite expected, with the performance almost doubling in the case of the matrix multiplication benchmark due to the increased bandwidth to the memory device. The benefits observed for the remaining benchmarks are quite lower, which is explained by their stridden memory access patterns (which reduces the usable bandwidth as only a few words of a cache line are used).
 
-## Related Work
+## V. Related Work
 
 Previous proposals regarding design exploration mechanisms targeting hardware accelerators (and particularly NDAccs) have largely relied on two distinct approaches: (1) hybrid emulation using both hardware platforms (such as Field Programmable Gate Arrays (FPGAs)) and software simulation, and (2) pure software simulation. However, most hybrid solutions target specific accelerator designs, and can hardly be used to evaluate architectures different from those they were built around.
 
@@ -289,9 +289,9 @@ Yu et al.<sup>58</sup> addressed this significant limitation in the work of Sing
 
 Besides these, two other works have been recently proposed targeting design space exploration of heterogeneous hardware accelerators that have gained particular visibility in the community: gem5-Aladdin<sup>59</sup> and gem5-SALAM<sup>60</sup>. Although they share similar goals with NDPmulator, these approaches are crucially different in the adopted simulation strategies (see Table 4), which is reflected in their scope and scalability.
 
-![Table 4](acquisition/regression-2026-09-16/3cc77a39f0f25f-browser.bin)
-
 **TABLE 4** Summary and Comparison of Main Features Offered by NDPmulator and Two Previous Works: gem5-Aladdin \[59\] and gem5-SALAM \[60\]
+
+![Table 4](acquisition/regression-2026-09-16/3cc77a39f0f25f-browser.bin)
 
 Both these solutions adopt an High-Level Synthesis (HLS) approach, where the developer specifies a behavioral model of the accelerators using high-level C code and structures. Then, the application code is analyzed and a Dynamic Data Dependence Graph (DDDG) is built (where the vertices are Low Level Virtual Machine (LLVM) Intermediate Representation (IR) instructions and the edges represent dependencies between operations). Finally, operations are automatically scheduled to the accelerators to achieve optimal resource occupancy.
 
@@ -303,7 +303,7 @@ Another advantage of NDPmulator over gem5-Aladdin and gem5-SALAM is its extensiv
 
 Finally, all three solutions are compatible (to some extent) with energy and area estimation mechanisms. gem5-Aladdin includes a custom energy model, allowing to estimate the energy requirements of the accelerators under evaluation. gem5-SALAM supports energy and area analysis through native integration with McPAT/Cacti. NDPmulator, however, requires extra hardware information to make it able to create an area and energy profile of the modeled accelerator using McPAT/Cacti together with traces generated by gem5.
 
-## Conclusion
+## VI. Conclusion
 
 This paper introduces NDPmulator: a gem5-based full-system solution to develop, test, integrate, and validate new hardware accelerators and, in particular, NDAccs, without resourcing to complex RTL development approaches. The proposed framework not only allows to simulate the simultaneous operation of CPU and NDAccs but also supports the integration of (multiple) NDAccs at any level of the memory hierarchy or even multiple levels. In addition, NDPmulator provides custom simulation scripts, allowing to evaluate NDAccs by executing a single NDP-enabled application in isolation (SE mode) or by simulating a fully-featured operating system running on top of the hardware infrastructure (FS mode).
 

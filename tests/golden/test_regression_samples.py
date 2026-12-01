@@ -179,7 +179,16 @@ class RegressionSampleTests(unittest.TestCase):
         *,
         abstract_headings: list[str],
         first_body_heading: str,
+        translated_titles=(),
     ) -> None:
+        front = article.sections[: len(translated_titles)]
+        self.assertEqual(
+            [(s.kind, s.language, s.text) for s in front],
+            [
+                ("front_matter", language, title)
+                for language, title in translated_titles
+            ],
+        )
         abstracts = [
             section for section in article.sections if section.kind == "abstract"
         ]
@@ -188,7 +197,9 @@ class RegressionSampleTests(unittest.TestCase):
         self.assertEqual(article.metadata.abstract, abstracts[0].text)
         self.assertTrue(article.quality.has_fulltext)
         first_body_section = next(
-            section for section in article.sections if section.kind != "abstract"
+            section
+            for section in article.sections[len(front) :]
+            if section.kind != "abstract"
         )
         self.assertEqual(first_body_section.kind, "body")
         self.assertEqual(first_body_section.heading, first_body_heading)
@@ -218,6 +229,8 @@ class RegressionSampleTests(unittest.TestCase):
             },
             "tandf": {
                 "builder": self._build_tandf_bilingual_fixture_article,
+                "source_fixture": "golden_criteria/10.1080_19455224.2025.2547671/original.html",
+                "abstract_selector": ".hlFld-Abstract",
                 "abstract_headings": [
                     "Abstract",
                     "Resumen",
@@ -232,11 +245,7 @@ class RegressionSampleTests(unittest.TestCase):
     def _assert_bilingual_fixture_case(self, case_name: str) -> None:
         case = self._bilingual_case_specs()[case_name]
         article = case["builder"]()
-        self._assert_bilingual_abstract_sections(
-            article,
-            abstract_headings=case["abstract_headings"],
-            first_body_heading=case["first_body_heading"],
-        )
+        translated_titles = []
         if "source_fixture" in case:
             from bs4 import BeautifulSoup
 
@@ -245,6 +254,16 @@ class RegressionSampleTests(unittest.TestCase):
             source = BeautifulSoup(
                 read_fixture_bytes(case["source_fixture"]), "html.parser"
             )
+            if case_name == "tandf":
+                translated_titles = [
+                    (h.parent["lang"], h.get_text(" ", strip=True))
+                    for h in source.select(
+                        ".literatumPublicationTitle .NLM_trans-title-group[lang] > h1"
+                    )
+                ]
+                self.assertEqual(
+                    [lang for lang, _ in translated_titles], ["es", "ar", "pt", "zh"]
+                )
             originals = source.select(case["abstract_selector"])
             abstracts = [s for s in article.sections if s.kind == "abstract"]
             self.assertEqual(len(originals), len(abstracts))
@@ -256,6 +275,12 @@ class RegressionSampleTests(unittest.TestCase):
                         _words(paragraph.get_text(" ", strip=True)),
                         _words(abstract.text),
                     )
+        self._assert_bilingual_abstract_sections(
+            article,
+            abstract_headings=case["abstract_headings"],
+            first_body_heading=case["first_body_heading"],
+            translated_titles=translated_titles,
+        )
 
     def _build_wiley_bilingual_fixture_article(self):
         fixture_name = "golden_criteria/10.1111_gcb.16386/bilingual.html"
@@ -948,8 +973,15 @@ class RegressionSampleTests(unittest.TestCase):
         self.assertEqual(article.sections[0].kind, "abstract")
         self.assertEqual(article.sections[0].heading, "Significance")
         self.assertIn("![Figure 1](", markdown)
-        self.assertIn("### Data", markdown)
-        self.assertNotIn("### Data.", markdown)
+        from bs4 import BeautifulSoup
+
+        source = BeautifulSoup(pnas_html, "lxml")
+        heading = next(
+            h
+            for h in source.select("#bodymatter h3")
+            if h.get_text(strip=True) == "Data."
+        )
+        self.assertIn(f"### {heading.get_text(strip=True)}\n", markdown)
         self.assertIn("**Equation 1.**", markdown)
         self.assertIn("**Figure 1.**", markdown)
 

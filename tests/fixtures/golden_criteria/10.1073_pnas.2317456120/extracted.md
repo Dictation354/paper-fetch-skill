@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 3861
+token_estimate: 3875
 ---
 
 # Amazon deforestation implications in local/regional climate change
@@ -45,6 +45,12 @@ P.A. wrote the paper.
 ### Competing interests
 
 The author declares no competing interest.
+
+#### Notes
+
+1
+
+Email: [artaxo@if.usp.br](mailto:artaxo@if.usp.br).
 
 ## References (22 total, showing 22)
 
@@ -90,4 +96,4 @@ The author declares no competing interest.
 
 21. V. K. Arora et al., Carbon–concentration and carbon–climate feedbacks in CMIP6 models and their comparison to CMIP5 models. *Biogeosciences* **17**, 4173–4222 (2020). https://doi.org/10.5194/bg-17-4173-2020
 
-22. H. O. Pörtner et al., IPBES-IPCC co-sponsored workshop report on biodiversity and climate change; IPBES and IPCC (2021). https://doi.org/10.5281/zenodo.4782538.
+22. H. O. Pörtner et al., IPBES-IPCC co-sponsored workshop report on biodiversity and climate change; IPBES and IPCC (2021). [https://doi.org/10.5281/zenodo.4782538](https://doi.org/10.5281/zenodo.4782538).

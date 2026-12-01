@@ -3,7 +3,7 @@
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.providers._atypon_browser_workflow_profiles import publisher_profile
+from paper_fetch.providers import _ams_dom, _wiley_html
 from paper_fetch.providers._springer_markdown import extract_html_payload
 from paper_fetch.providers.atypon_browser_workflow.normalization import (
     _normalize_special_blocks,
@@ -11,9 +11,13 @@ from paper_fetch.providers.atypon_browser_workflow.normalization import (
 
 
 @pytest.mark.parametrize(
-    "publisher,prefix", [("wiley", "/cms/asset/"), ("ams", "/view/")]
+    "hook,prefix",
+    [
+        (_wiley_html.prepare_source_images, "/cms/asset/"),
+        (_ams_dom.prepare_source_images, "/view/"),
+    ],
 )
-def test_source_image_hook_resolves_only_provider_remote_paths(publisher, prefix):
+def test_source_image_hook_resolves_only_provider_remote_paths(hook, prefix):
     soup = BeautifulSoup(
         f'<div class="tableWrap"><img src="{prefix}math-1.gif" '
         f'data-full-size="{prefix}paper-math-0001.gif" data-src="{prefix}paper-math-0002.gif">'
@@ -22,7 +26,6 @@ def test_source_image_hook_resolves_only_provider_remote_paths(publisher, prefix
         '<a href="#note">note</a></div>',
         "html.parser",
     )
-    hook = publisher_profile(publisher).prepare_source_images
     hook(soup, "https://article.example/doi/full/example")
     images = soup.find_all("img")
     assert images[0]["src"] == f"https://article.example{prefix}math-1.gif"
@@ -46,7 +49,6 @@ def test_source_image_hook_resolves_only_provider_remote_paths(publisher, prefix
 
 
 def test_existing_dom_hooks_keep_the_single_container_contract():
-    assert publisher_profile("pnas").prepare_source_images is None
     soup = BeautifulSoup("<div><p>Body text.</p></div>", "html.parser")
     assert _normalize_special_blocks(soup.div, "pnas") == []
     assert soup.get_text() == "Body text."

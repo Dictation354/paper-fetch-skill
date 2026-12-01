@@ -318,7 +318,6 @@ def _extract_arxiv_watermark_metadata(root: Any) -> dict[str, Any]:
     candidates = []
     for selector in _arxiv_ar5iv_selectors("watermark"):
         candidates.extend(root.select(selector))
-    candidates.append(root)
     for node in candidates:
         text = normalize_text(
             node.get_text(" ", strip=True) if isinstance(node, Tag) else ""
@@ -465,7 +464,10 @@ def _merge_arxiv_metadata_layers(
         else html_authors or dedupe_authors(list(merged.get("authors") or []))
     )
     merged["keywords"] = _dedupe_metadata_text_values(
-        list(merged.get("keywords") or [])
+        [
+            *((html_metadata or {}).get("keywords") or []),
+            *(merged.get("keywords") or []),
+        ]
     )
     merged["license_urls"] = _dedupe_metadata_text_values(
         list(merged.get("license_urls") or [])

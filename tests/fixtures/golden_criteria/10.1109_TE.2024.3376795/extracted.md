@@ -15,7 +15,7 @@ token_estimate: 9221
 
 **Abstract.** The sample mean in statistics is a concept of great importance, with its properties being extensively utilized in other areas, such as computer science. This research centers on the concept of the sample mean and its characteristics in a cohort of computer engineering students undertaking a required course in statistics at a university in the Netherlands. The objective of this study was to analyze students’ comprehension of the fundamental structure, properties, and applications of the sample mean. A digital mini-course on sample mean was developed and employed with 97 students, who had the option to apply the concepts at their own pace. The action-process-object-schema (APOS) theoretical framework was utilized to analyze the interview responses of seven participants. The majority of participants were able to demonstrate an understanding of the Process conception of the sample mean, with only a minority demonstrating an understanding of the Object conception. The lack of comprehension of the sample mean hindered students’ capacity to effectively utilize the associated applications and properties. These findings imply that educators should strive to ensure that students have a sound comprehension of the sample mean so that they are better equipped to work with related applications. Suggestions of this study and further research ideas are indicated.
 
-## Introduction
+## I. Introduction
 
 In engineering education, the development of conceptual understanding of mathematical and statistical concepts, is pivotal. Among the important concepts within this context is the sample mean, a requisite for computer engineering students, as underscored by the conspicuous challenges faced by these students, indicated in prior research<sup>1, 2</sup>. The concept of the sample mean, with its fundamental properties and many applications<sup>3, 4, 5, 6</sup>, serves as a foundational cornerstone in probability and statistics, thereby rendering its comprehension imperative for computer engineers to access the underlying theories and ideas within the discipline at a conceptual level. Nevertheless, research has revealed that the concept of the sample mean is one of the most challenging topics for students to comprehend (e.g.,<sup>7</sup> and<sup>8</sup>) leading to persistent errors in their understanding.
 
@@ -29,7 +29,7 @@ The primary objective of this study is to offer insight into students’ concept
 
 This research makes a contribution to the academic community by concentrating on refining the conceptual understanding of the sample mean which is an essential statistical concept, among computer engineering students enrolled in a university-level statistics course in the Netherlands. This study significantly contributes through the implementation of a digital mini-course, the application of the APOS theoretical framework, and the presentation of an analytical approach to assess students’ comprehension, specifically in the realm of the sample mean concept. Furthermore, it investigates the relatively underexplored application of the APOS framework in statistics education.
 
-## Methodology
+## II. Methodology
 
 ### A. Mini Course
 
@@ -67,7 +67,7 @@ A *schema* is a collection of cognitive *objects* and internal *processes* used 
 
 Thematization occurs when a *schema* is integrated into a larger organizational system. A good example is the understanding that the best-unbiased linear estimator for the sample mean corresponds to the least squares estimator of a population mean. A thematized *schema* is classified when one is able to move between these concepts and properties, compare and contrast them. According to the APOS framework, thematized *schemas* and encapsulated *processes* are the only mental constructs that can be considered *objects*.
 
-## Results and Discussion
+## III. Results and Discussion
 
 The results of the study are divided into two categories: 1) results from the implementation of the mini-course and 2) results from the interviews. Each category includes a discussion of the relevant findings.
 
@@ -145,7 +145,7 @@ The results of the interviews will be presented in four subheadings, each coveri
 
   *\[S6\]: You mean of* $X_{1}$ *to* $X_{n}$? *Well, in fact we can but… umm I do not know if we really can. I am more into computers and this is different umm… abstract. Why would we take another estimator? The sample mean does the job for us.*
 
-## Conclusion
+## IV. Conclusion
 
 In this study a mini-course was designed on the concept of the sample mean that students of computer engineering could take at their own pace. Thirteen students answered an online survey on the sample mean and seven of these students were chosen to be invited for semi-structured interviews. Questions arising from performance on the mini-course formed the basis of the interviews that were analyzed to gain insights on understanding of the sample mean and related properties or concepts. The APOS theoretical framework was used as a lens to interpret varying levels of understanding.
 

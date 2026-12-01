@@ -39,6 +39,7 @@ from ..models import (
     article_from_markdown,
     metadata_only_article,
 )
+from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..provider_catalog import (
     provider_body_text_thresholds,
     provider_pdf_path_templates,
@@ -200,6 +201,8 @@ def _plos_figure_image_url(asset_id: str) -> str:
 
 
 def _plos_formula_image_url(asset_id: str) -> str:
+    if not re.search(r"\.ex?\d+\Z", asset_id, re.IGNORECASE):
+        return f"https://doi.org/{asset_id}"
     journal_path = _plos_journal_path(asset_id)
     return f"{PLOS_HOST}/{journal_path}/article/file?id={asset_id}&type=thumbnail"
 
@@ -262,7 +265,7 @@ def parse_plos_xml(
     source_url: str,
     base_metadata: Mapping[str, Any] | None = None,
 ) -> JatsExtraction | None:
-    """Resolve PLOS inline formula identities through the existing image route."""
+    """Bind JATS graphic identifiers and retain source-ordered PLOS sections."""
     try:
         root = parse_xml(body, source="PLOS JATS XML", allow_external_doctype=True)
     except XmlParseFailure:
@@ -275,20 +278,28 @@ def parse_plos_xml(
         ),
         "",
     )
-    for formula in iter_descendants(root, "inline-formula"):
-        for graphic in iter_descendants(formula, "inline-graphic"):
+    for owner in root.iter():
+        owner_tag = xml_local_name(owner.tag)
+        if owner_tag not in {"inline-formula", "disp-formula", "fig", "table-wrap"}:
+            continue
+        for graphic in owner.iter():
+            if xml_local_name(graphic.tag) not in {"graphic", "inline-graphic"}:
+                continue
             key = XLINK_HREF if graphic.get(XLINK_HREF) else "href"
             href = graphic.get(key, "")
             if not href.startswith("info:doi/"):
                 continue
             asset_id = _doi_asset_id(href)
-            if doi and re.fullmatch(
-                re.escape(doi) + r"\.ex?\d+", asset_id, re.IGNORECASE
+            if owner_tag in {"inline-formula", "disp-formula"}:
+                if doi and asset_id.startswith(doi + ".") and asset_id != doi + ".":
+                    graphic.set(key, _plos_formula_image_url(asset_id))
+                elif owner_tag == "inline-formula":
+                    # Only this article's equation IDs resolve on the formula route.
+                    graphic.attrib.pop(key, None)
+            elif doi and re.fullmatch(
+                re.escape(doi) + r"\.[gt]\d+", asset_id, re.IGNORECASE
             ):
-                graphic.set(key, _plos_formula_image_url(asset_id))
-            else:
-                # An unrelated or malformed DOI is not this formula's image.
-                graphic.attrib.pop(key, None)
+                graphic.set(key, _plos_figure_image_url(asset_id))
     for ref in iter_descendants(root, "ref"):
         # Mixed citations put names directly under mixed-citation, whereas
         # element citations usually wrap them in person-group.
@@ -313,8 +324,18 @@ def parse_plos_xml(
                     and not normalize_text(name.tail)
                 ):
                     name.tail = ", "
+    # Older PLOS XML leaves the enclosing section untyped. An attachment-only
+    # section has a role regardless of its translated/display heading.
+    for section in iter_descendants(root, "sec"):
+        if not section.get("sec-type") and {
+            xml_local_name(node.tag) for node in section
+        } - {"label", "title"} == {"supplementary-material"}:
+            section.set("sec-type", "supplementary-material")
     return parse_jats_xml(
-        body, source_url=source_url, base_metadata=base_metadata, xml_root=root
+        body,
+        source_url=source_url,
+        base_metadata=base_metadata,
+        xml_root=root,
     )
 
 
@@ -573,7 +594,12 @@ class PlosClient(ProviderClient):
             extraction,
             min_body_chars=provider_body_text_thresholds(self.name).min_chars,
         )
-        if not availability.accepted:
+        if not availability.accepted and (
+            normalize_doi(
+                (extraction.metadata.get("identity_evidence") or {}).get("doi")
+            )
+            != normalize_doi(doi)
+        ):
             raise ProviderFailure(
                 NO_RESULT,
                 "PLOS XML response did not contain sufficient JATS body prose.",
@@ -592,6 +618,7 @@ class PlosClient(ProviderClient):
             content_type=content_type,
             body=body,
             markdown_text=extraction.markdown_text,
+            body_sections=extraction.body_sections,
             merged_metadata=extraction.metadata,
             diagnostics={
                 "route_discovery": {
@@ -615,12 +642,23 @@ class PlosClient(ProviderClient):
                     "assets_count": len(extraction.assets),
                     "conversion_notes": list(extraction.conversion_notes),
                     "semantic_losses": asdict(extraction.semantic_losses),
+                    "quality_flags": []
+                    if availability.accepted
+                    else [QUALITY_FLAG_RETAINED_SOURCE_SECTIONS],
                 },
                 "availability_diagnostics": availability.to_dict(),
             },
-            reason="Downloaded full text from the PLOS public JATS XML route.",
+            reason=(
+                "Downloaded full text from the PLOS public JATS XML route."
+                if availability.accepted
+                else "Retained partial PLOS JATS XML."
+            ),
             extracted_assets=extraction.assets,
-            trace_events=[fulltext_event(self.name, "ok", route="xml")],
+            trace_events=[
+                fulltext_event(
+                    self.name, "ok" if availability.accepted else "fail", route="xml"
+                )
+            ],
         )
 
     def _fetch_pdf_payload(
@@ -700,11 +738,27 @@ class PlosClient(ProviderClient):
     ) -> RawFulltextPayload:
         context = self._runtime_context(context)
         failures: list[tuple[str, ProviderFailure]] = []
+        partial = None
         try:
-            return self.validate_raw_payload_identity(
+            payload = self.validate_raw_payload_identity(
                 doi,
                 metadata,
                 self._fetch_xml_payload(doi, metadata),
+            )
+            availability = payload.content.diagnostics.get(
+                "availability_diagnostics", {}
+            )
+            if availability.get("accepted") is not False:
+                return payload
+            partial = payload
+            failures.append(
+                (
+                    "xml",
+                    ProviderFailure(
+                        NO_RESULT,
+                        "PLOS XML response did not contain sufficient JATS body prose.",
+                    ),
+                )
             )
         except ProviderFailure as exc:
             propagate_paywall(exc)
@@ -725,6 +779,10 @@ class PlosClient(ProviderClient):
         except ProviderFailure as exc:
             propagate_paywall(exc)
             failures.append(("pdf", exc))
+            if partial is not None:
+                partial.trace.append(fulltext_event(self.name, "fail", route="pdf"))
+                partial.warnings.append(exc.message)
+                return partial
 
         combined = combine_provider_failures(failures)
         raise ProviderFailure(
@@ -924,7 +982,7 @@ class PlosClient(ProviderClient):
         markdown_text = str(
             (content.markdown_text if content is not None else "") or ""
         )
-        if not markdown_text:
+        if not markdown_text and (content is None or content.body_sections is None):
             warnings.append("PLOS retrieval did not produce usable Markdown.")
             return metadata_only_article(
                 source=source,
@@ -966,6 +1024,8 @@ class PlosClient(ProviderClient):
             metadata=article_metadata,
             doi=normalize_doi(str(article_metadata.get("doi") or doi)) or None,
             markdown_text=markdown_text,
+            body_sections=content.body_sections if content is not None else None,
+            quality_flags=diagnostics.get("quality_flags"),
             abstract_sections=abstract_sections
             if isinstance(abstract_sections, list)
             else None,

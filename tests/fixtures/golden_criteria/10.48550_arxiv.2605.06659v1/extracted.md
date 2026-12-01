@@ -8,10 +8,28 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 2641
+token_estimate: 2732
 ---
 
 # The Pulsar Radial Acceleration Relation
+
+Journal: RNAAS
+
+## Author notes
+
+Tariq Yasin:
+
+Email: [tariq.yasin@physics.ox.ac.uk](mailto:tariq.yasin@physics.ox.ac.uk)
+
+Affiliation: Astrophysics, University of Oxford, Denys Wilkinson Building, Keble Road, Oxford, OX1 3RH, UK
+
+## Author notes
+
+Harry Desmond:
+
+Email:
+
+Affiliation: Institute of Cosmology & Gravitation, University of Portsmouth, Dennis Sciama Building, Portsmouth, PO1 3FX, UK
 
 ## Abstract
 

@@ -265,6 +265,7 @@ def build_references(raw_references: Any) -> list[Reference]:
                     doi=normalize_doi(safe_text(item.get("doi"))) or None,
                     title=safe_text(item.get("title")) or None,
                     year=safe_text(item.get("year")) or None,
+                    group_intro=str(item.get("group_intro") or "").strip() or None,
                 )
             )
         else:
@@ -321,6 +322,29 @@ def _check_access_diagnostics(
     raise paywall_failure({**diagnostics, "received_metadata": received})
 
 
+def _insert_source_abstracts(
+    sections: list[Section],
+    abstracts: Sequence[ExtractedAbstractBlock | Mapping[str, Any] | Section] | None,
+) -> None:
+    for index, block in enumerate(abstracts or ()):
+        if isinstance(block, Section) and block.source_selector:
+            sections.insert(index, replace(block))
+        elif isinstance(block, Mapping) and block.get("source_selector"):
+            sections.insert(
+                int(block.get("order", index)),
+                Section(
+                    heading=block.get("heading", "Abstract"),
+                    level=int(block.get("level", 2)),
+                    kind="abstract",
+                    text=block["text"],
+                    source_selector=block["source_selector"],
+                    language=block.get("language"),
+                ),
+            )
+        else:
+            sections[index:index] = _abstract_sections_from_blocks([block])
+
+
 def article_from_structure(
     *,
     source: SourceKind,
@@ -330,6 +354,7 @@ def article_from_structure(
     abstract_sections: Sequence[ExtractedAbstractBlock | Mapping[str, Any] | Section]
     | None = None,
     body_lines: list[str],
+    body_sections: Sequence[Section] | None = None,
     figure_entries: Sequence[Mapping[str, Any]],
     table_entries: Sequence[Mapping[str, Any]],
     supplement_entries: Sequence[Mapping[str, Any]],
@@ -350,21 +375,23 @@ def article_from_structure(
     )
     article_metadata = build_metadata(metadata)
     effective_trace = [*(events or []), *(trace or [])]
-    explicit_abstract_sections = _abstract_sections_from_blocks(
-        abstract_sections
-    ) or _abstract_sections_from_lines(abstract_lines)
-    abstract_text = first_abstract_text(
-        abstract_text=None, sections=explicit_abstract_sections
-    )
-    if abstract_text and not normalize_text(article_metadata.abstract):
-        article_metadata.abstract = abstract_text
-    elif abstract_text:
+    if body_sections is None:
+        explicit_abstracts = _abstract_sections_from_blocks(
+            abstract_sections
+        ) or _abstract_sections_from_lines(abstract_lines)
+        sections = [
+            *explicit_abstracts,
+            *lines_to_sections(body_lines, fallback_heading="", preserve_images=True),
+        ]
+    else:
+        sections = list(body_sections)
+        _insert_source_abstracts(
+            sections, abstract_sections or _abstract_sections_from_lines(abstract_lines)
+        )
+    abstract_text = first_abstract_text(abstract_text=None, sections=sections)
+    if abstract_text:
         article_metadata.abstract = abstract_text
 
-    sections = [
-        *explicit_abstract_sections,
-        *lines_to_sections(body_lines, fallback_heading="", preserve_images=True),
-    ]
     if conversion_notes:
         sections.append(
             Section(
@@ -500,21 +527,7 @@ def article_from_markdown(
             asset.render_state = "inline"
     elif body_sections is not None:
         sections = list(body_sections)
-        for index, block in enumerate(abstract_sections or ()):
-            if isinstance(block, Mapping) and block.get("source_selector"):
-                sections.insert(
-                    int(block.get("order", index)),
-                    Section(
-                        heading=block["heading"],
-                        level=block["level"],
-                        kind="abstract",
-                        text=block["text"],
-                        source_selector=block["source_selector"],
-                        language=block.get("language"),
-                    ),
-                )
-            else:
-                sections[index:index] = _abstract_sections_from_blocks([block])
+        _insert_source_abstracts(sections, abstract_sections)
         sections = [
             replace(
                 section,

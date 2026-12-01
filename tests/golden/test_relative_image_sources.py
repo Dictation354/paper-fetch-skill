@@ -64,7 +64,14 @@ def test_recorded_relative_images_render_with_the_same_article_origin(doi, path,
     assets_before = profile.scoped_asset_extractor(
         body.decode(), record["final_url"], asset_profile="body"
     )
-    profile.prepare_source_images(soup, record["final_url"])
+    from paper_fetch.providers import _ams_dom, _wiley_html
+
+    prepare = (
+        _wiley_html.prepare_source_images
+        if count == 1
+        else _ams_dom.prepare_source_images
+    )
+    prepare(soup, record["final_url"])
     assets_after = profile.scoped_asset_extractor(
         str(soup), record["final_url"], asset_profile="body"
     )

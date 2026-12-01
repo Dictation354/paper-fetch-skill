@@ -6,10 +6,12 @@ source: "aip_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8846
+token_estimate: 8874
 ---
 
 # On-chip on-demand delivery of K<sup>+</sup> for *in vitro* bioelectronics
+
+<sup>a)</sup>Author to whom correspondence should be addressed: [mrolandi@ucsc.edu](mailto:mrolandi@ucsc.edu)
 
 ## Abstract
 
@@ -31,7 +33,7 @@ The PDMS-based bioelectronic ion pump \[[Fig. 1(a)](https://pubs.aip.org/aip/adv
 
 ![Figure 1](body_assets/m_125205_1_f1.jpeg)
 
-**FIG. 1.** (a) Image of the ion pump with the adapter. Scale bar—1 cm. (b) Image of the device and adapter in a six-well plate. Scale bar—1.5 cm. (c) Schematic of the ion pump. (d) Reactions taking place at the working electrode.
+**Figure 1.** (a) Image of the ion pump with the adapter. Scale bar—1 cm. (b) Image of the device and adapter in a six-well plate. Scale bar—1.5 cm. (c) Schematic of the ion pump. (d) Reactions taking place at the working electrode.
 
 We set up the well plate under a fluorescence microscope (Keyence BZ-X710) to demonstrate and monitor K<sup>+</sup> delivery from the ion pump in real time \[[Fig. 2(a)](https://pubs.aip.org/aip/adv/article/12/12/125205/2820011/On-chip-on-demand-delivery-of-K-for-in-vitro#f2)\]. The target now consists of a solution of ION Potassium Green-2 dye. This dye changes the fluorescence intensity linearly with changes in \[K<sup>+</sup>\] \[[Fig. 2(b)](https://pubs.aip.org/aip/adv/article/12/12/125205/2820011/On-chip-on-demand-delivery-of-K-for-in-vitro#f2)\]. We applied 5 alternating pulses of V<sub>K+</sub> of +1.5 and −1.5 V, with each voltage applied for 2 min at a time. The positive voltage is to push K<sup>+</sup> from the reservoir to the target, while the negative voltage is to move cations in the opposite direction. The current produced upon applying V<sub>K+</sub> was recorded and is presented in [Fig. 2(c)](https://pubs.aip.org/aip/adv/article/12/12/125205/2820011/On-chip-on-demand-delivery-of-K-for-in-vitro#f2). An electron is transferred from the RE to the WE for each ion being delivered. To measure the amount of K<sup>+</sup> delivered, we recorded the change in fluorescence intensity of the target during the course of actuation. An increase in \[K<sup>+</sup>\] is indicated by an increase in the fluorescence intensity of the dye \[[Fig. 2(d)](https://pubs.aip.org/aip/adv/article/12/12/125205/2820011/On-chip-on-demand-delivery-of-K-for-in-vitro#f2)\]. We then calculated the amount of K<sup>+</sup> delivered to the target by calibrating the fluorescent dye with solutions of known \[K<sup>+</sup>\].
 
@@ -133,8 +135,6 @@ To observe the changes in cell membrane voltage, we used DiBAC<sub>4</sub>(3) (b
 
 See the [supplementary material](https://pubs.aip.org/adv/article-supplement/2820011/zip/125205_1_epaps/) for Figs. S1–S4 and the supplementary text.
 
-- zip file
-
 ## ACKNOWLEDGMENTS
 
 This research was sponsored by the Defense Advanced Research Projects Agency (DARPA) through Cooperative Agreement No. D20AC00003 awarded by the U.S. Department of the Interior (DOI), Interior Business Center. The content of the information does not necessarily reflect the position or the policy of the Government, and no official endorsement should be inferred. This research is also sponsored by the Army Research Office (ARO) through Contract No. W911NF2210058 issued by US ARMY ACC-APG-RTP W911NF. Microfabrication was performed using equipment sponsored by the W. M. Keck Center for Nanoscale Optofluidics, the California Institute for Quantitative Biosciences (QB3), and the Army Research Office, Award No. W911NF-17-1-0460. This work was performed in part at the Montana Nanotechnology Facility, an NNCI member supported by NSF Grant No. ECCS-2025391. This work also made use of the University of Utah’s shared facilities of the Micron Technology Foundation Inc. Microscopy Suite sponsored by the College of Engineering, Health Sciences Center, Office of the Vice President for Research, and the Utah Science Technology and Research (USTAR) initiative of the State of Utah.
@@ -157,66 +157,70 @@ H.D. drafted the manuscript with inputs from H.L., H.-C.H., C.L.-I., P.B., M.G.,
 
 The data that support the findings of this study are available from the corresponding author upon reasonable request.
 
+## Supplementary Material
+
+[Supplementary Material](https://pubs.aip.org/adv/article-supplement/2820011/zip/125205_1_epaps/)- zip file
+
 ## References (31 total, showing 31)
 
-1. M. Seitanidou, R. Blomgran, G. Pushpamithran, M. Berggren, and D. T. Simon, Adv. Healthcare Mater. 8(19), 1900813 (2019). https://doi.org/10.1002/adhm.201900813
+1. M. Seitanidou, R. Blomgran, G. Pushpamithran, M. Berggren, and D. T. Simon, Adv. Healthcare Mater. 8(19), 1900813 (2019). [https://doi.org/10.1002/adhm.201900813](https://doi.org/10.1002/adhm.201900813)
 
-2. A. Williamson, J. Rivnay, L. Kergoat, A. Jonsson, S. Inal, I. Uguz, M. Ferro, A. Ivanov, T. A. Sjöström, D. T. Simon, M. Berggren, G. G. Malliaras, and C. Bernard, Adv. Mater. 27(20), 3138–3144 (2015). https://doi.org/10.1002/adma.201500482
+2. A. Williamson, J. Rivnay, L. Kergoat, A. Jonsson, S. Inal, I. Uguz, M. Ferro, A. Ivanov, T. A. Sjöström, D. T. Simon, M. Berggren, G. G. Malliaras, and C. Bernard, Adv. Mater. 27(20), 3138–3144 (2015). [https://doi.org/10.1002/adma.201500482](https://doi.org/10.1002/adma.201500482)
 
-3. A. Zhang and C. M. Lieber, Chem. Rev. 116(1), 215–257 (2016). https://doi.org/10.1021/acs.chemrev.5b00608
+3. A. Zhang and C. M. Lieber, Chem. Rev. 116(1), 215–257 (2016). [https://doi.org/10.1021/acs.chemrev.5b00608](https://doi.org/10.1021/acs.chemrev.5b00608)
 
-4. M. Berggren and A. Richter-Dahlfors, Adv. Mater. 19(20), 3201–3213 (2007). https://doi.org/10.1002/adma.200700419
+4. M. Berggren and A. Richter-Dahlfors, Adv. Mater. 19(20), 3201–3213 (2007). [https://doi.org/10.1002/adma.200700419](https://doi.org/10.1002/adma.200700419)
 
-5. M. Jia, J. Kim, T. Nguyen, T. Duong, and M. Rolandi, Biopolymers 112(7), e23433 (2021). https://doi.org/10.1002/bip.23433
+5. M. Jia, J. Kim, T. Nguyen, T. Duong, and M. Rolandi, Biopolymers 112(7), e23433 (2021). [https://doi.org/10.1002/bip.23433](https://doi.org/10.1002/bip.23433)
 
-6. J. Selberg, M. Jia, and M. Rolandi, PloS One 14(3), e0202713 (2019). https://doi.org/10.1371/journal.pone.0202713
+6. J. Selberg, M. Jia, and M. Rolandi, PloS One 14(3), e0202713 (2019). [https://doi.org/10.1371/journal.pone.0202713](https://doi.org/10.1371/journal.pone.0202713)
 
-7. H. Chun and T. D. Chung, Annu. Rev. Anal. Chem. 8(1), 441–462 (2015). https://doi.org/10.1146/annurev-anchem-071114-040202
+7. H. Chun and T. D. Chung, Annu. Rev. Anal. Chem. 8(1), 441–462 (2015). [https://doi.org/10.1146/annurev-anchem-071114-040202](https://doi.org/10.1146/annurev-anchem-071114-040202)
 
-8. D. T. Simon, E. O. Gabrielsson, K. Tybrandt, and M. Berggren, Chem. Rev. 116(21), 13009–13041 (2016). https://doi.org/10.1021/acs.chemrev.6b00146
+8. D. T. Simon, E. O. Gabrielsson, K. Tybrandt, and M. Berggren, Chem. Rev. 116(21), 13009–13041 (2016). [https://doi.org/10.1021/acs.chemrev.6b00146](https://doi.org/10.1021/acs.chemrev.6b00146)
 
-9. D. J. Poxson, E. O. Gabrielsson, A. Bonisoli, U. Linderhed, T. Abrahamsson, I. Matthiesen, K. Tybrandt, M. Berggren and D. T. Simon, ACS Appl. Mater. Interfaces 11(15), 14200–14207 (2019). https://doi.org/10.1021/acsami.8b22680
+9. D. J. Poxson, E. O. Gabrielsson, A. Bonisoli, U. Linderhed, T. Abrahamsson, I. Matthiesen, K. Tybrandt, M. Berggren and D. T. Simon, ACS Appl. Mater. Interfaces 11(15), 14200–14207 (2019). [https://doi.org/10.1021/acsami.8b22680](https://doi.org/10.1021/acsami.8b22680)
 
-10. T. Arbring Sjöström, M. Berggren, E. O. Gabrielsson, P. Janson, D. J. Poxson, M. Seitanidou, and D. T. Simon, Adv. Mater. Technol. 3(5), 1700360 (2018). https://doi.org/10.1002/admt.201870018
+10. T. Arbring Sjöström, M. Berggren, E. O. Gabrielsson, P. Janson, D. J. Poxson, M. Seitanidou, and D. T. Simon, Adv. Mater. Technol. 3(5), 1700360 (2018). [https://doi.org/10.1002/admt.201870018](https://doi.org/10.1002/admt.201870018)
 
-11. J. Isaksson, P. Kjäll, D. Nilsson, N. Robinson, M. Berggren, and A. Richter-Dahlfors, Nat. Mater. 6(9), 673–679 (2007). https://doi.org/10.1038/nmat1963
+11. J. Isaksson, P. Kjäll, D. Nilsson, N. Robinson, M. Berggren, and A. Richter-Dahlfors, Nat. Mater. 6(9), 673–679 (2007). [https://doi.org/10.1038/nmat1963](https://doi.org/10.1038/nmat1963)
 
-12. J. Selberg, M. Jafari, J. Mathews, M. Jia, P. Pansodtee, H. Dechiraju, C. Wu, S. Cordero, A. Flora, and N. Yonas, Adv. Intell. Syst. 2(12), 2000140 (2020). https://doi.org/10.1002/aisy.202000140
+12. J. Selberg, M. Jafari, J. Mathews, M. Jia, P. Pansodtee, H. Dechiraju, C. Wu, S. Cordero, A. Flora, and N. Yonas, Adv. Intell. Syst. 2(12), 2000140 (2020). [https://doi.org/10.1002/aisy.202000140](https://doi.org/10.1002/aisy.202000140)
 
-13. A. G. Guex, D. J. Poxson, D. T. Simon, M. Berggren, G. Fortunato, R. M. Rossi, K. Maniura-Weber, and M. Rottmar, Appl. Mater. Today 22, 100936 (2021). https://doi.org/10.1016/j.apmt.2021.100936
+13. A. G. Guex, D. J. Poxson, D. T. Simon, M. Berggren, G. Fortunato, R. M. Rossi, K. Maniura-Weber, and M. Rottmar, Appl. Mater. Today 22, 100936 (2021). [https://doi.org/10.1016/j.apmt.2021.100936](https://doi.org/10.1016/j.apmt.2021.100936)
 
-14. U. K. Udensi and P. B. Tchounwou, Int. J. Clin. Exp. Physiol. 4(3), 111–122 (2017). https://doi.org/10.4103/ijcep.ijcep\_43\_17
+14. U. K. Udensi and P. B. Tchounwou, Int. J. Clin. Exp. Physiol. 4(3), 111–122 (2017). [https://doi.org/10.4103/ijcep.ijcep\_43\_17](https://doi.org/10.4103/ijcep.ijcep_43_17)
 
 15. C. Svensen, in Pharmacology and Physiology for Anesthesia, 2nd ed., edited by H. C. Hemmings and T. D. Egan (Elsevier, Philadelphia, 2019), pp. 814–835. https://doi.org/10.1016/b978-0-323-48110-6.00042-9
 
-16. A. Prindle, J. Liu, M. Asally, S. Ly, J. Garcia-Ojalvo, and G. M. Süel, Nature 527(7576), 59–63 (2015). https://doi.org/10.1038/nature15709
+16. A. Prindle, J. Liu, M. Asally, S. Ly, J. Garcia-Ojalvo, and G. M. Süel, Nature 527(7576), 59–63 (2015). [https://doi.org/10.1038/nature15709](https://doi.org/10.1038/nature15709)
 
-17. G. G. Somjen, Annu. Rev. Physiol. 41(1), 159–177 (1979). https://doi.org/10.1146/annurev.ph.41.030179.001111
+17. G. G. Somjen, Annu. Rev. Physiol. 41(1), 159–177 (1979). [https://doi.org/10.1146/annurev.ph.41.030179.001111](https://doi.org/10.1146/annurev.ph.41.030179.001111)
 
-18. C. Fisch, S. B. Knoebel, H. Feigenbaum, and K. Greenspan, Prog. Cardiovasc. Dis. 8(5), 387–418 (1966). https://doi.org/10.1016/s0033-0620(66)80029-4
+18. C. Fisch, S. B. Knoebel, H. Feigenbaum, and K. Greenspan, Prog. Cardiovasc. Dis. 8(5), 387–418 (1966). [https://doi.org/10.1016/s0033-0620(66)80029-4](https://doi.org/10.1016/s0033-0620%2866%2980029-4)
 
-19. S. K. Doke and S. C. Dhawale, Saudi Pharm. J. 23(3), 223–229 (2015). https://doi.org/10.1016/j.jsps.2013.11.002
+19. S. K. Doke and S. C. Dhawale, Saudi Pharm. J. 23(3), 223–229 (2015). [https://doi.org/10.1016/j.jsps.2013.11.002](https://doi.org/10.1016/j.jsps.2013.11.002)
 
-20. C. Pitsalidis, A.-M. Pappa, A. J. Boys, Y. Fu, C.-M. Moysidou, D. van Niekerk, J. Saez, A. Savva, D. Iandolo, and R. M. Owens, Chem. Rev. 122(4), 4700–4790 (2022). https://doi.org/10.1021/acs.chemrev.1c00539
+20. C. Pitsalidis, A.-M. Pappa, A. J. Boys, Y. Fu, C.-M. Moysidou, D. van Niekerk, J. Saez, A. Savva, D. Iandolo, and R. M. Owens, Chem. Rev. 122(4), 4700–4790 (2022). [https://doi.org/10.1021/acs.chemrev.1c00539](https://doi.org/10.1021/acs.chemrev.1c00539)
 
-21. M. Jia, L. Luo, and M. Rolandi, Macromol. Rapid Commun. 43(6), 2100687 (2022). https://doi.org/10.1002/marc.202100687
+21. M. Jia, L. Luo, and M. Rolandi, Macromol. Rapid Commun. 43(6), 2100687 (2022). [https://doi.org/10.1002/marc.202100687](https://doi.org/10.1002/marc.202100687)
 
-22. M. Seitanidou, K. Tybrandt, M. Berggren, and D. T. Simon, Lab Chip 19(8), 1427–1435 (2019). https://doi.org/10.1039/c9lc00038k
+22. M. Seitanidou, K. Tybrandt, M. Berggren, and D. T. Simon, Lab Chip 19(8), 1427–1435 (2019). [https://doi.org/10.1039/c9lc00038k](https://doi.org/10.1039/c9lc00038k)
 
-23. V. A. Pokrovskii and H. C. Helgeson, Geochim. Cosmochim. Acta 61(11), 2175–2183 (1997). https://doi.org/10.1016/s0016-7037(97)00070-7
+23. V. A. Pokrovskii and H. C. Helgeson, Geochim. Cosmochim. Acta 61(11), 2175–2183 (1997). [https://doi.org/10.1016/s0016-7037(97)00070-7](https://doi.org/10.1016/s0016-7037%2897%2900070-7)
 
-24. V. M. M. Lobo, A. C. F. Ribeiro, and L. M. P. Verissimo, J. Mol. Liq. 78(1), 139–149 (1998). https://doi.org/10.1016/s0167-7322(98)00088-9
+24. V. M. M. Lobo, A. C. F. Ribeiro, and L. M. P. Verissimo, J. Mol. Liq. 78(1), 139–149 (1998). [https://doi.org/10.1016/s0167-7322(98)00088-9](https://doi.org/10.1016/s0167-7322%2898%2900088-9)
 
-25. C. Li, M. Levin, and D. L. Kaplan, Sci. Rep. 6(1), 21044 (2016). https://doi.org/10.1038/srep21044
+25. C. Li, M. Levin, and D. L. Kaplan, Sci. Rep. 6(1), 21044 (2016). [https://doi.org/10.1038/srep21044](https://doi.org/10.1038/srep21044)
 
-26. M. Jafari, G. Marquez, J. Selberg, M. Jia, H. Dechiraju, P. Pansodtee, M. Teodorescu, M. Rolandi, and M. Gomez, IEEE Control Syst. Lett. 5(4), 1133–1138 (2021). https://doi.org/10.1109/lcsys.2020.3015597
+26. M. Jafari, G. Marquez, J. Selberg, M. Jia, H. Dechiraju, P. Pansodtee, M. Teodorescu, M. Rolandi, and M. Gomez, IEEE Control Syst. Lett. 5(4), 1133–1138 (2021). [https://doi.org/10.1109/lcsys.2020.3015597](https://doi.org/10.1109/lcsys.2020.3015597)
 
-27. M. Jia, H. Dechiruji, J. Selberg, P. Pansodtee, J. Mathews, C. Wu, M. Levin, M. Teodorescu, and M. Rolandi, APL Mater. 8(9), 091106 (2020). https://doi.org/10.1063/5.0013867
+27. M. Jia, H. Dechiruji, J. Selberg, P. Pansodtee, J. Mathews, C. Wu, M. Levin, M. Teodorescu, and M. Rolandi, APL Mater. 8(9), 091106 (2020). [https://doi.org/10.1063/5.0013867](https://doi.org/10.1063/5.0013867)
 
-28. A. D. Mickle, S. M. Won, K. N. Noh, J. Yoon, K. W. Meacham, Y. Xue, L. A. McIlvried, B. A. Copits, V. K. Samineni, K. E. Crawford, D. H. Kim, P. Srivastava, B. H. Kim, S. Min, Y. Shiuan, Y. Yun, M. A. Payne, J. Zhang, H. Jang, Y. Li, H. H. Lai, Y. Huang, S.-I. Park, R. W. Gereau, and J. A. Rogers, Nature 565(7739), 361–365 (2019). https://doi.org/10.1038/s41586-018-0823-6
+28. A. D. Mickle, S. M. Won, K. N. Noh, J. Yoon, K. W. Meacham, Y. Xue, L. A. McIlvried, B. A. Copits, V. K. Samineni, K. E. Crawford, D. H. Kim, P. Srivastava, B. H. Kim, S. Min, Y. Shiuan, Y. Yun, M. A. Payne, J. Zhang, H. Jang, Y. Li, H. H. Lai, Y. Huang, S.-I. Park, R. W. Gereau, and J. A. Rogers, Nature 565(7739), 361–365 (2019). [https://doi.org/10.1038/s41586-018-0823-6](https://doi.org/10.1038/s41586-018-0823-6)
 
-29. X. Strakosas, J. Selberg, X. Zhang, N. Christie, P. H. Hsu, A. Almutairi, and M. Rolandi, Adv. Sci. 6(7), 1800935 (2019). https://doi.org/10.1002/advs.201800935
+29. X. Strakosas, J. Selberg, X. Zhang, N. Christie, P. H. Hsu, A. Almutairi, and M. Rolandi, Adv. Sci. 6(7), 1800935 (2019). [https://doi.org/10.1002/advs.201800935](https://doi.org/10.1002/advs.201800935)
 
-30. A. Jonsson, Z. Song, D. Nilsson, B. A. Meyerson, D. T. Simon, B. Linderoth, and M. Berggren, Sci. Adv. 1(4), e1500039 (2015). https://doi.org/10.1126/sciadv.1500039
+30. A. Jonsson, Z. Song, D. Nilsson, B. A. Meyerson, D. T. Simon, B. Linderoth, and M. Berggren, Sci. Adv. 1(4), e1500039 (2015). [https://doi.org/10.1126/sciadv.1500039](https://doi.org/10.1126/sciadv.1500039)
 
-31. P. Pansodtee, J. Selberg, M. Jia, M. Jafari, H. Dechiraju, T. Thomsen, M. Gomez, M. Rolandi, and M. Teodorescu, PLoS One 16(9), e0257167 (2021). https://doi.org/10.1371/journal.pone.0257167
+31. P. Pansodtee, J. Selberg, M. Jia, M. Jafari, H. Dechiraju, T. Thomsen, M. Gomez, M. Rolandi, and M. Teodorescu, PLoS One 16(9), e0257167 (2021). [https://doi.org/10.1371/journal.pone.0257167](https://doi.org/10.1371/journal.pone.0257167)

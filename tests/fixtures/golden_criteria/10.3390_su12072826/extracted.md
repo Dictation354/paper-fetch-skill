@@ -6,10 +6,16 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14428
+token_estimate: 14482
 ---
 
 # Effectiveness Evaluation of Financing Platform Operation of Buildings Energy Saving Transformation Using ANP-Fuzzy in China: An Empirical Study
+
+School of Economics and Management, Tianjin Chengjian University, Tianjin 300384, China
+
+<sup>\*</sup>
+
+Author to whom correspondence should be addressed.
 
 ## Abstract
 
@@ -48,20 +54,20 @@ The construction of ANP model firstly analyses the mutual influence among evalua
 The core work of ANP empowerment is to solve super matrix \[31\]. This is a complicated calculation process. Manual operation is very difficult. Super Decision (SD) software can solve this problem. The specific implementation steps are as follows:
 
 - Determine judgment matrix, construct initial super matrix and weighted super matrix. Based on the control layer elements, the structure of network layer is compared by using 1–9 scales ([Table 1](https://www.mdpi.com/2071-1050/12/7/2826#sustainability-12-02826-t001)) Thus the judgment matrix and the eigenvector are formed \[32,33\].
+
+  **Table 1.** 1–9 Scaling method in judgment matrix.
+  | Scale | Meaning Description |
+  | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+  | 1 | *i* and *j* are equally important |
+  | 3 | *i* is slightly more important than *j* |
+  | 5 | *i* is obviously more important than *j* |
+  | 7 | *i* is strongly important than *j* |
+  | 9 | *i* is extremely important than *j* |
+  | 1,1/3,1/5,1/7,1/9 | If the importance ratio of *i* to *j* is one of the above values, then the importance ratio of *j* to *i* is the reciprocal of *i*. |
 - According to CR = CI/RI, the consistency test of the judgment matrix is tested. If CR ≤ 0.1, the judgment matrix passes the consistency test. If CR ≥ 0.1, the judgment matrix is inconsistent and should be revised and adjusted.
 - The eigenvector generates the local weight vector matrix in matrix form, and finally forms initial super matrix.
 - Computing weighted super matrix.
 - Calculating limit super matrix.
-
-**Table 1.** 1–9 Scaling method in judgment matrix.
-| Scale | Meaning Description |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 1 | i and j are equally important |
-| 3 | i is slightly more important than j |
-| 5 | i is obviously more important than j |
-| 7 | i is strongly important than j |
-| 9 | i is extremely important than j |
-| 1,1/3,1/5,1/7,1/9 | If the importance ratio of i to j is one of the above values, then the importance ratio of j to i is the reciprocal of i. |
 
 ### 2.2. Construction of Fuzzy Comprehensive Evaluation Model
 

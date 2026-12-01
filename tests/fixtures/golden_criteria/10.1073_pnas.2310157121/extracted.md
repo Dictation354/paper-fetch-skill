@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13093
+token_estimate: 13121
 ---
 
 # A large net carbon loss attributed to anthropogenic and natural disturbances in the Amazon Arc of Deforestation
@@ -75,19 +75,19 @@ Forest degradation is often difficult to quantify and monitor, because it occurs
 
 ## Materials and Methods
 
-### Airborne Lidar Acquisition and Processing
+### Airborne Lidar Acquisition and Processing.
 
 We analyzed 99 airborne lidar transects that were revisited in two campaigns within the EBA (Estimating the Biomass of the Amazon) project ([69](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r69)). The first campaign acquired data between March and December 2016 and the second campaign took place between November 2017 and April 2018 ([*SI Appendix*, Fig. S5](https://www.pnas.org/lookup/doi/10.1073/pnas.2310157121#supplementary-materials)). The average time difference between the two campaigns is 596 ± 101 d (mean ± SD), with a minimum difference of 350 d and a maximum of 738 d. The lidar transects were collected using multiple returns from a Trimble Harrier 68i airborne sensor. The pulse footprint area was set to be below 30 cm and the flying altitude was 600 m above ground. To ensure a detailed characterization of terrain elevation, the required average point density for collection was four returns per square meter. Horizontal and vertical accuracy were controlled to be under 1 m and 0.5 m, respectively ([69](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r69)). The 99 transects in 2016 were selected based on a random sampling design, constrained to avoid deforested areas using a deforestation mask derived from PRODES ([70](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r70)) and TERRACLASS ([71](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r71)) products. The transects were positioned by randomly generating center points with X, Y coordinates and azimuth ([72](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r72)). Start points were visually examined to verify that they fell within the forest or secondary vegetation mask. Any start points not within a forest, as identified by satellite imagery, were discarded and replaced. A shapefile containing a polygon measuring 12.5 km × 300 m was created for each point. In case of conflicts with the flight plan (such as proximity to an airport or military restrictions), the flight company requested repositioning to the nearest permitted area. More details about the sampling of airborne lidar transects can be found in Ometto et al. ([72](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r72)).
 
 Several steps were undertaken to process the lidar point clouds and obtain canopy height models (CHMs). We classified ground and off-ground points. We calculated digital terrain models (DTM) and digital surface models (DSM) at 1 m spatial resolution. We normalized the point cloud to obtain vegetation height above ground and calculated CHMs at 1 m spatial resolution by selecting the highest point in each 1-m<sup>2</sup> cell. For consistency, we calculated the CHMs for each of the two lidar campaigns using the DTM derived from the first lidar campaign. For subsequent analyses, we created a grid of 50 × 50 m (0.25 ha) and kept the cells that had an overlap with the CHM greater than 99% for both campaigns (49,654 ha). We further excluded 1,373.75 ha that were overlapping nonforest in both lidar campaigns, resulting in a total area of 48,280.25 ha across the 99 transects, for which we estimated aboveground carbon changes ([Fig. 2](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#fig02)). We defined a forest as a minimum area of 1 ha having a minimum canopy cover of 30% and a minimum tree height of 5 m ([48](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r48)). We defined degraded forests as areas where anthropogenic disturbances (fire and logging) resulted in average canopy height loss greater than 0.5 m.
 
-### Classification of Forest Disturbances and Growth
+### Classification of Forest Disturbances and Growth.
 
 We classified all 193,121 grid cells of 0.25 ha into one of the seven classes: clearing, selective logging, fires, windthrows, other disturbances, growth, and no change. We calculated the average height change in the CHMs for each 0.25 ha cell from 2,500 height differences at 1 m resolution. We used a conservative threshold average change of 0.5 m (targeted vertical accuracy of the lidar data) when considering whether a cell experienced canopy height loss or gain. Cells with an absolute average height change less than 0.5 m were included in a no change class to avoid measurement artifacts. We delineated forest clearing, selective logging, forest fire, and windthrow events using visual interpretation of time series of Sentinel-2 images and PlanetScope NICFI mosaics ([73](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r73)) in Google Earth Engine ([74](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r74)). These four classes were delineated within all 99 transects, for the period between the first and second airborne lidar campaign. We overlapped these delineations with the 50 × 50 m grid cells and classified the cells into one of these four classes if the canopy height loss was greater than 0.5 m. However, not all disturbance events can be identified through visual interpretation of satellite images. Thus, the other class contains the remaining canopy height losses greater than 0.5 m that did not have a clear attribution of the disturbance driver as seen from the satellite images. This included, but was not limited to, clandestine logging, drought mortality, edge effects, delayed mortality from pre-2016 degradation events, isolated small blowdowns, diffused windthrow effects, flooding, or landslides. Cells with canopy height gains higher than 0.5 m were classified as growth ([*SI Appendix*, Fig. S6](https://www.pnas.org/lookup/doi/10.1073/pnas.2310157121#supplementary-materials)).
 
 We defined forest clearing as areas where the canopy cover was removed ([Fig. 1](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#fig01)). We mapped selective logging for areas having clear patterns recognizable as industrial selective logging that rely on networks of roads and trails to provide access for machinery and the transport of merchantable timber products ([20](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r20)). Small-scale logging operations are harder to identify on optical satellite imagery when they use portable mills and plank skidding with animal traction ([75](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r75)). Because we required clear evidence of log storage and transport to identify logging areas, we have conservatively classified logging areas. Forest fires are well distinguished on the near-infrared and short-wave infrared bands of Sentinel-2 images. Forest fires often affect already degraded areas and can have multiple patterns depending on the triggering factor and land management ([76](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r76)). Windthrows were predominantly identified as fan-shaped or diffuse geometry disturbances caused by convective storms ([41](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r41), [43](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r43)). We found windthrow events inside intact forests as well as bordering degraded areas, with our transects overlapping different intensity parts of a windthrow.
 
-### Aboveground Carbon Estimates and Changes
+### Aboveground Carbon Estimates and Changes.
 
 We estimated ACD at 0.25 ha spatial resolution using a parametric model based on the mean top of canopy height (TCH), which makes the model easily transferable because it is insensitive to differences among lidar characteristics ([31](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r31), [77](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r77)). The allometric equation was developed using a total of 18 sites covering 18,006 ha in intact, degraded, and regenerating forest types in the Brazilian Amazon, surveyed with forest inventories and multiple-return small-footprint airborne lidar ([31](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r31)):
 
@@ -113,13 +113,13 @@ $$
 
 where $\mathrm{Δ}\mathit{AGC}_{\mathit{annual}}$ is the annual net AGC change and $\mathrm{Δ}C_{\mathit{class}}$ is the annual net AGC for each of the seven classes used in this study (Mg C y<sup>−1</sup>). We do not consider changes to coarse or fine litter or belowground carbon in our analyses.
 
-### Extrapolation to the Brazilian Amazon Arc of Deforestation
+### Extrapolation to the Brazilian Amazon Arc of Deforestation.
 
 The first airborne lidar campaign covered the Brazilian Amazon with &gt;550 randomly selected transects. We used 99 transects that were repeated in a second airborne campaign, concentrated in the states of Rondônia (23 transects), Mato Grosso (42 transects), Pará (32 transects), and southern Amazonas (2 transects). We generated Voronoi polygons for all transects to delineate the domain represented by our repeated sampled lidar transects. We refer to this domain as the Arc of Deforestation, a term we use to refer to the forested area represented by our sample in the southern Brazilian Amazon. The Arc of Deforestation lacks a consistent definition. Voronoi polygons were solely used for delineating the Arc of Deforestation and were not used or considered in any other part of the analysis. This resulted in a total domain area of 855,500 km<sup>2</sup>, from which forest covered 544,300 km<sup>2</sup> (63.6%), according to MapBiomas classification in 2016 ([79](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r79)).
 
 The distribution of our transect area was 54.2% in indigenous territories, 19.4% in conservation units, and 26.4% outside protected areas. A small percentage of transects (1.9%) overlapped shared areas between indigenous territories and conservation units, and this was treated as part of the indigenous territories for analyses. Because the land uses and therefore the annual rates of AGC changes are different depending on the protection status of the location of transects, we performed a stratified extrapolation to our-defined Arc of Deforestation based on land protection status. Forested areas of the Arc of Deforestation to which we extrapolated the statistics overlapped 32.9% with indigenous territories (including 2.8% overlap with conservation units), 14.6% with conservation units, and 52.5% outside these two types of land protection ([Fig. 3C](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#fig03)). We assume that the carbon dynamics observed in our sampled areas are indicative of those across the entire Arc of Deforestation, given the diverse representation of disturbance and protection classes along randomly selected transects. As in many large-scale forest lidar surveys, the airborne campaigns were flown without any account of the stratification ([80](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r80), [81](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r81)). We performed a poststratification based on the classification of forest change and protection status. In the uncertainty analysis below, we refer to this as stratification. We performed a standard stratified estimation approach, where the estimated stratum mean is multiplied by the stratum area to obtain a stratum total. The stratum totals are then added to obtain an overall estimate.
 
-### Uncertainty Analysis
+### Uncertainty Analysis.
 
 We estimated uncertainty in predicted ACD and AGC change at five spatial extents: cells, stratification classes (seven disturbance and growth strata per each of three protection strata, for 21 total stratification classes), disturbance and growth (7 strata), land protection (3 strata), and the Arc of Deforestation. Uncertainty estimates follow model-based inference approaches ([82](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r82)–[84](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r84)).
 
@@ -179,11 +179,17 @@ O.C., M.K., and M.L. designed research; O.C., M.K., M.L., and A.F. performed res
 
 The authors declare no competing interest.
 
-## Supplementary Materials
+## Supporting Information
 
 Appendix 01 (PDF)
 
-[Download, PDF (816.08 KB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2310157121/suppl_file/pnas.2310157121.sapp.pdf)
+[pnas.2310157121.sapp.pdf, PDF (816.08 KB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2310157121/suppl_file/pnas.2310157121.sapp.pdf)
+
+#### Notes
+
+2
+
+To whom correspondence may be addressed. Email: [ovidiu.csillik@gmail.com](mailto:ovidiu.csillik@gmail.com).
 
 ## References (88 total, showing 88)
 
@@ -191,7 +197,7 @@ Appendix 01 (PDF)
 
 2. L. Gibson et al., Primary forests are irreplaceable for sustaining tropical biodiversity. *Nature* **478**, 378–381 (2011). https://doi.org/10.1038/nature10425
 
-3. E. Berenguer et al., “Chapter 19: Drivers and Ecological Impacts of Deforestation and Forest Degradation” in *Amazon Assessment Report 2021*, C. Nobre et al., Eds. (United Nations Sustainable Development Solutions Network, 2021), https://doi.org/10.55161/AIZJ1133.
+3. E. Berenguer et al., “Chapter 19: Drivers and Ecological Impacts of Deforestation and Forest Degradation” in *Amazon Assessment Report 2021*, C. Nobre et al., Eds. (United Nations Sustainable Development Solutions Network, 2021), [https://doi.org/10.55161/AIZJ1133](https://doi.org/10.55161/AIZJ1133).
 
 4. Y. Yang et al., Post-drought decline of the Amazon carbon sink. *Nat. Commun.* **9**, 9 (2018).
 
@@ -205,7 +211,7 @@ Appendix 01 (PDF)
 
 9. A. Baccini et al., Estimated carbon dioxide emissions from tropical deforestation improved by carbon-density maps. *Nat. Clim. Chang.* **2**, 182–185 (2012). https://doi.org/10.1038/nclimate1354
 
-10. N. L. Harris et al., Global maps of twenty-first century forest carbon fluxes. *Nat. Clim. Chang.* **11**, 234–240 (2021), https://doi.org/10.1038/s41558-020-00976-6.
+10. N. L. Harris et al., Global maps of twenty-first century forest carbon fluxes. *Nat. Clim. Chang.* **11**, 234–240 (2021), [https://doi.org/10.1038/s41558-020-00976-6](https://doi.org/10.1038/s41558-020-00976-6).
 
 11. G. P. Asner et al., Selective logging in the Brazilian Amazon. *Science* **310**, 480–482 (2005). https://doi.org/10.1126/science.1118051
 
@@ -321,9 +327,9 @@ Appendix 01 (PDF)
 
 67. D. Requena Suarez et al., Estimating aboveground net biomass change for tropical and subtropical forests: Refinement of IPCC default rates using forest plot data. *Glob. Chang. Biol.* **25**, 3609–3624 (2019). https://doi.org/10.1111/gcb.14767
 
-68. D. Requena Suarez et al., Forest disturbance and recovery in Peruvian Amazonia. *Glob. Chang. Biol.* **29**, 3601–3621 (2023), https://doi.org/10.1111/gcb.16695.
+68. D. Requena Suarez et al., Forest disturbance and recovery in Peruvian Amazonia. *Glob. Chang. Biol.* **29**, 3601–3621 (2023), [https://doi.org/10.1111/gcb.16695](https://doi.org/10.1111/gcb.16695).
 
-69. J. P. Ometto et al., L3A-Summary of Airborne LiDAR transects collected by EBA in the Brazilian Amazon (Version 20210616) \[Data set\]. *Zenodo* (2021), https://doi.org/10.5281/zenodo.4968706.
+69. J. P. Ometto et al., L3A - Summary of Airborne LiDAR transects collected by EBA in the Brazilian Amazon (Version 20210616) \[Data set\]. *Zenodo* (2021), [https://doi.org/10.5281/zenodo.4968706](https://doi.org/10.5281/zenodo.4968706).
 
 70. Y. E. Shimabukuro et al., “The Brazilian Amazon monitoring program: PRODES and DETER projects” in *Global Forest Monitoring from Earth Observation*, F. Achard, M. Hansen, Eds. (CRC Press, 2012), pp. 153–169.
 
@@ -343,7 +349,7 @@ Appendix 01 (PDF)
 
 78. IPCC 2006, 2006 IPCC Guidelines for National Greenhouse Gas Inventories in *The Intergovernmental Panel on Climate Change*, H. S. Eggleston, L. Buendia, K. Miwa, T. Ngara, K. Tanabe, Eds. (IGES, Japan, 2006).
 
-79. MapBiomas, MapBiomas General “Handbook”. Algorithm Theoretical Basis Document (ATBD) Collection 7 Version 1.0. https://mapbiomas-br-site.s3.amazonaws.com/ATBD\_Collection\_7\_v2.pdf. Accessed 30 September 2022.
+79. MapBiomas, MapBiomas General “Handbook”. Algorithm Theoretical Basis Document (ATBD) Collection 7 Version 1.0. [https://mapbiomas-br-site.s3.amazonaws.com/ATBD\_Collection\_7\_v2.pdf](https://mapbiomas-br-site.s3.amazonaws.com/ATBD_Collection_7_v2.pdf). Accessed 30 September 2022.
 
 80. G. Ståhl et al., Model-based inference for biomass estimation in a LiDAR sample survey in Hedmark County, Norway. *Can. J. For. Res.* **41**, 96–107 (2011). https://doi.org/10.1139/x10-161
 
@@ -359,6 +365,6 @@ Appendix 01 (PDF)
 
 86. J. Chave et al., Spatial and temporal variation of biomass in a tropical forest: Results from a large census plot in Panama. *J. Ecol.* **91**, 240–252 (2003). https://doi.org/10.1046/j.1365-2745.2003.00757.x
 
-87. J. Ometto et al., L1A-Discrete airborne LiDAR transects collected by EBA in the Brazilian Amazon (Mato Grosso, Amazonas e Pará) (Version v20230303) \[Data set\]. Zenodo. https://doi.org/10.5281/zenodo.7636454. Accessed 10 April 2023.
+87. J. Ometto et al., L1A - Discrete airborne LiDAR transects collected by EBA in the Brazilian Amazon (Mato Grosso, Amazonas e Pará) (Version v20230303) \[Data set\]. Zenodo. [https://doi.org/10.5281/zenodo.7636454](https://doi.org/10.5281/zenodo.7636454). Accessed 10 April 2023.
 
-88. J. Ometto et al., L1A-Discrete airborne LiDAR transects collected by EBA in the Brazilian Amazon (Acre e Rondônia) (Version v20230301) \[Data set\]. Zenodo. https://doi.org/10.5281/zenodo.7689909. Accessed 10 April 2023.
+88. J. Ometto et al., L1A - Discrete airborne LiDAR transects collected by EBA in the Brazilian Amazon (Acre e Rondônia) (Version v20230301) \[Data set\]. Zenodo. [https://doi.org/10.5281/zenodo.7689909](https://doi.org/10.5281/zenodo.7689909). Accessed 10 April 2023.

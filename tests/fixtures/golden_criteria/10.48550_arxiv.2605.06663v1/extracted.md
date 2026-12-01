@@ -8,10 +8,34 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17106
+token_estimate: 17175
 ---
 
 # Emo: Pretraining Mixture of Experts for Emergent Modularity
+
+## Author notes
+
+Ryan Wang:
+
+Email: [akshitab@allenai.org](mailto:)
+
+## Author notes
+
+Akshita Bhagia:
+
+Affiliation: Allen Institute for AI
+
+Email: [sewonm@berkeley.edu](mailto:)
+
+## Author notes
+
+Sewon Min:
+
+Affiliation: ryanyxw@berkeley.edu
+
+## Author notes
+
+Affiliation: University of California, Berkeley
 
 ## Abstract
 
@@ -48,7 +72,7 @@ Together, these results demonstrate that modularity can be built into large lang
 
 ## 2 Related Work
 
-### Mixture-of-Experts as Scalable Architectures.
+#### Mixture-of-Experts as Scalable Architectures.
 
 Mixture-of-Experts (MoE) architectures introduce sparsity into Transformers by activating only a subset of experts per input, enabling efficient scaling to very large models [Shazeer et al. (2017)](https://arxiv.org/html/2605.06663v1#bib.bib4); [Lepikhin et al. (2021)](https://arxiv.org/html/2605.06663v1#bib.bib31); [Fedus et al. (2022)](https://arxiv.org/html/2605.06663v1#bib.bib32). Recent systems push this paradigm further by increasing both the number of experts and the degree of sparsity—for example, DeepSeek-V3 [DeepSeek-AI et al. (2025)](https://arxiv.org/html/2605.06663v1#bib.bib7) employs hundreds of experts per layer while activating only a small subset per token—allowing models to reach scales of hundreds of billions of parameters.
 
@@ -56,13 +80,13 @@ As MoEs grow larger and sparser, memory bottlenecks become a central challenge: 
 
 This work introduces an MoE that enables selective use of expert subsets for a given downstream task. Among its benefits, this provides a new way to alleviate memory bottlenecks in large, sparse MoEs, complementary to prior approaches.
 
-### Specialization and Modularity of Existing MoEs.
+#### Specialization and Modularity of Existing MoEs.
 
 A growing body of work studies the extent to which specialization emerges in MoE models. Prior work finds that specialization is often driven by surface-level patterns (e.g., token ID that is context-independent) or low-level lexical cues (e.g., prepositions, punctuations) [Jiang et al. (2024)](https://arxiv.org/html/2605.06663v1#bib.bib50); [Muennighoff et al. (2025)](https://arxiv.org/html/2605.06663v1#bib.bib2), while other works find that specialization is confined to only a tiny subset of experts [Chaudhari et al. (2026)](https://arxiv.org/html/2605.06663v1#bib.bib9). Other work suggests that apparent expert specialization may largely reflect geometric properties of the representation space that is difficult to interpret [Wang et al. (2026)](https://arxiv.org/html/2605.06663v1#bib.bib43). In parallel, several works attempt to exploit these patterns for efficiency, for example by pruning experts for a given task [jie hu et al. (2025)](https://arxiv.org/html/2605.06663v1#bib.bib14); [Dong et al. (2025)](https://arxiv.org/html/2605.06663v1#bib.bib15); [Lu et al. (2024)](https://arxiv.org/html/2605.06663v1#bib.bib16); [Chen et al. (2022)](https://arxiv.org/html/2605.06663v1#bib.bib17); [Huang et al. (2026)](https://arxiv.org/html/2605.06663v1#bib.bib42).
 
 In this work, we show that standard MoEs trained with conventional objectives do not support meaningful use of small expert subsets for downstream domains, and instead advocate for training an MoE with modularity as a first-class objective. When training accordingly, MoEs naturally support selective use of expert subsets, and this behavior is robust across different subset selection methods.
 
-### Training MoEs with Structured or Specialized Experts.
+#### Training MoEs with Structured or Specialized Experts.
 
 Prior work has explored training MoEs with more structured or specialized experts. One line of work promotes interpretability or diversity across experts, primarily to reduce redundancy [Yang et al. (2025b)](https://arxiv.org/html/2605.06663v1#bib.bib10); [Park et al. (2025)](https://arxiv.org/html/2605.06663v1#bib.bib11); [Hu et al. (2026)](https://arxiv.org/html/2605.06663v1#bib.bib12); [Guo et al. (2025)](https://arxiv.org/html/2605.06663v1#bib.bib13), but such approaches do not ensure that expert subsets are usable in isolation. Another line of work explicitly partitions training data into predefined domains (e.g., math, biomedical), train separate experts, and merge them into a single MoE [Shi et al. (2025)](https://arxiv.org/html/2605.06663v1#bib.bib18); [Sukhbaatar et al. (2024)](https://arxiv.org/html/2605.06663v1#bib.bib19); [Li et al. (2022)](https://arxiv.org/html/2605.06663v1#bib.bib36). While this enables standalone use of expert subsets, it relies on fixed, human-defined priors, which restricts flexibility and limits overall model performance. In contrast, we train an MoE end-to-end with modularity as a first-class objective, allowing expert structure to emerge without requiring predefined domains or human priors.
 
@@ -76,11 +100,11 @@ The closest line of work is ModuleFormer [Shen et al. (2023)](https://arxiv.org/
 
 The goal of Emo is to pre-train an MoE with modularity as the first-class objective, i.e., (1) expert subsets should be usable in isolation for a particular downstream domain, and (2) their composition—the full model—remains a strong general-purpose model.
 
-### Naive Approach.
+#### Naive Approach.
 
 A straightforward approach to develop modularity is to enforce expert specialization in MoEs by routing tokens to experts based on predefined semantic domains (e.g., math, biology, code). Methods such as FlexOlmo [Shi et al. (2025)](https://arxiv.org/html/2605.06663v1#bib.bib18) and BTX [Sukhbaatar et al. (2024)](https://arxiv.org/html/2605.06663v1#bib.bib19) instantiate this idea. However, this formulation requires domain labels across pretraining data, which can be ambigious, difficult to obtain, and injects human biases. Having fixed domains also restricts flexibility, making it difficult for the model to be applied to new domains during inference.
 
-### Emo’s Approach.
+#### Emo’s Approach.
 
 Instead, we induce modular structure without explicit domain labels (Figure [2](https://arxiv.org/html/2605.06663v1#S3.F2)). Our key observation is that tokens within the same document usually come from the same domain. We therefore treat *document boundaries* as a *weak supervisory signal*: for each document, the router selects a shared expert pool, and all tokens in that document choose their active experts only from this pool. Different documents can use different pools, allowing modular expert subsets to emerge directly from the training data.
 
@@ -221,6 +245,10 @@ We evaluate our models under two settings: (1) full-model evaluation, reflecting
 
 We first evaluate the full model under zero-shot settings. We report results on five evaluation suites: (1) MC9, an average over nine multiple-choice benchmarks including ARC-Easy ([Clark et al., 2018](https://arxiv.org/html/2605.06663v1#bib.bib20)), ARC-Challenge ([Clark et al., 2018](https://arxiv.org/html/2605.06663v1#bib.bib20)), BoolQ ([Clark et al., 2019](https://arxiv.org/html/2605.06663v1#bib.bib21)), CSQA ([Talmor et al., 2019](https://arxiv.org/html/2605.06663v1#bib.bib22)), HellaSwag ([Zellers et al., 2019](https://arxiv.org/html/2605.06663v1#bib.bib23)), OpenBookQA ([Mihaylov et al., 2018](https://arxiv.org/html/2605.06663v1#bib.bib24)), PIQA ([Bisk et al., 2020](https://arxiv.org/html/2605.06663v1#bib.bib25)), SocialIQa ([Sap et al., 2019](https://arxiv.org/html/2605.06663v1#bib.bib26)), and WinoGrande ([Sakaguchi et al., 2020](https://arxiv.org/html/2605.06663v1#bib.bib27)); (2) Gen5, an average over five generative tasks including CoQA ([Reddy et al., 2019](https://arxiv.org/html/2605.06663v1#bib.bib37)), SQuAD ([Rajpurkar et al., 2016](https://arxiv.org/html/2605.06663v1#bib.bib38)), Natural Questions ([Kwiatkowski et al., 2019](https://arxiv.org/html/2605.06663v1#bib.bib39)), TriviaQA ([Joshi et al., 2017](https://arxiv.org/html/2605.06663v1#bib.bib40)), and DROP ([Dua et al., 2019](https://arxiv.org/html/2605.06663v1#bib.bib41)); (3) MMLU ([Hendrycks et al., 2021](https://arxiv.org/html/2605.06663v1#bib.bib28))<sup>1</sup>; (4) MMLU-Pro ([Wang et al., 2024](https://arxiv.org/html/2605.06663v1#bib.bib29))[1](https://arxiv.org/html/2605.06663v1#footnote1); and (5) GSM8K ([Cobbe et al., 2021](https://arxiv.org/html/2605.06663v1#bib.bib30)).
 
+## Notes
+
+<sup>1</sup> Aggregated results exclude the “other” category; see §[C](https://arxiv.org/html/2605.06663v1#A3) and [B.3](https://arxiv.org/html/2605.06663v1#A2.SS3) for details.
+
 #### Selective Expert Use.
 
 We next evaluate whether models can be deployed using only a subset of experts for each downstream domain (Figure [1](https://arxiv.org/html/2605.06663v1#S1.F1)). We consider coarse-grained domain grouping of MMLU and MMLU-Pro, e.g., math, physics, health, philosophy, history, which contain 16[1](https://arxiv.org/html/2605.06663v1#footnote1) and 13[1](https://arxiv.org/html/2605.06663v1#footnote1) domains, respectively, as well as GSM8K.
@@ -231,16 +259,16 @@ For each domain, we assume access to a small validation set to identify relevant
 
 ### 5.1 Full-Model Evaluation
 
-**Table 1.** Full-model Evaluation (§[5.1](https://arxiv.org/html/2605.06663v1#S5.SS1)). All models are trained on the same data mixture, and activate the same number of parameters (1B). Emo matches the performance of a standard MoE. $\dagger$: Use the outdated architecture (no pre-norm, use QK-norm, no shared expert, micro-batch load balancing) and has 64 total experts instead of 128.
-
 |                   | # train tokens | **MC9** | **Gen5** | **MMLU** | **MMLU Pro** | **GSM8K** |
 | ----------------- | -------------- | ------- | -------- | -------- | ------------ | --------- |
-| OLMoE<sup>†</sup> | 5T | 63.5 | 57.6 | 42.8 | 18.7 | 13.7 |
+| OLMoE<sup>†</sup> | 5T             | 63.5    | 57.6     | 42.8     | 18.7         | 13.7      |
 | Reg. MoE          | 1T             | 63.9    | 59.7     | 42.4     | 19.3         | 13.9      |
 | Emo (Ours)        | 1T             | 63.1    | 57.9     | 42.8     | 18.5         | 12.0      |
 | Dense             | 130B           | 54.1    | 41.5     | 33.0     | 12.2         | 2.7       |
 | Reg. MoE          | 130B           | 60.1    | 51.0     | 37.5     | 15.8         | 5.2       |
 | Emo (Ours)        | 130B           | 59.1    | 49.2     | 38.1     | 15.5         | 4.2       |
+
+**Table 1.** Full-model Evaluation (§[5.1](https://arxiv.org/html/2605.06663v1#S5.SS1)). All models are trained on the same data mixture, and activate the same number of parameters (1B). Emo matches the performance of a standard MoE. $\dagger$: Use the outdated architecture (no pre-norm, use QK-norm, no shared expert, micro-batch load balancing) and has 64 total experts instead of 128.
 
 Table [1](https://arxiv.org/html/2605.06663v1#S5.T1) reports full-model performance for models trained on the same data with the same number of active parameters (1B). First, our baseline MoE is competitive, outperforming OLMoE [Muennighoff et al. (2025)](https://arxiv.org/html/2605.06663v1#bib.bib2) trained on 5T tokens despite using only 1T tokens. Nonetheless, Emo matches the performance of this standard MoE.
 
@@ -320,23 +348,23 @@ Across both models, early layers show limited domain structure, while later laye
 
 Emo is among the first MoE models with emergent modularity. While this work primarily focuses on modularity for efficient deployment, it also points to several broader opportunities.
 
-### Accessible Deployment of Large Sparse MoEs.
+#### Accessible Deployment of Large Sparse MoEs.
 
 As MoE models scale to trillions of parameters [DeepSeek-AI (2026)](https://arxiv.org/html/2605.06663v1#bib.bib48); [Team et al. (2026)](https://arxiv.org/html/2605.06663v1#bib.bib49), deploying or adapting them becomes increasingly resource-intensive. Prior work addresses this through memory-constrained scaling and optimized serving [Li et al. (2026)](https://arxiv.org/html/2605.06663v1#bib.bib47); [Song et al. (2025)](https://arxiv.org/html/2605.06663v1#bib.bib35); [Shen and Henderson (2026)](https://arxiv.org/html/2605.06663v1#bib.bib45); [Tairin et al. (2025)](https://arxiv.org/html/2605.06663v1#bib.bib46). Modularity offers an orthogonal path: selectively using small subsets of experts for a given domain, enabling more accessible deployment and adaptation, particularly well-suited for large, highly sparse models.
 
-### Fine-grained Control.
+#### Fine-grained Control.
 
 Modularity can enable finer-grained control at inference time. Since Emo organizes experts along semantic domains, subsets could be selectively enabled or disabled depending on the application. For example, clusters associated with spam, gambling, or adult content (Figure [5](https://arxiv.org/html/2605.06663v1#S5.F5)) can be excluded in child-facing applications. Similarly, specialized domains, e.g., biomedical knowledge, may be valuable for benign use but risky in misuse scenarios, and could be conditionally exposed.
 
 This suggests a potential alternative to dataset-level filtering: isolating and managing capabilities at inference time depending on scenarios.
 
-### Modular Development and Maintenance.
+#### Modular Development and Maintenance.
 
 Modularity can also open up a new paradigm for model updates. Current language models are usually trained and maintained as one large system, requiring the full model, data, and compute to be available at once. A modular model could instead support modular pretraining: training task or domain-specific subset of experts and then reintegrating those experts into the full model.
 
 As a preliminary test, we finetune a 32-expert subset from Emo, then inserted it back into the original 128-expert model by replacing the corresponding experts. The resulting model improves over the original full model, though it does not yet match the performance of the standalone subset. This provides early evidence that expert subsets can be trained independently and later integrated, which we leave to future work.
 
-### Higher Degrees of Monitorability.
+#### Higher Degrees of Monitorability.
 
 Finally, modularity can also make models easier to monitor and audit. Expert activations provide a structured signal of which parts of the model are being used for a given input. For example, if a model answers a math question while strongly activating an expert subset associated with creative writing or low-quality web content, that mismatch may warrant closer inspection. This gives model developers a more structured interface for understanding and debugging model behavior.
 
@@ -350,12 +378,6 @@ We thank Prasann Singhal, Gustavo Lucas Carvalho, Weijia Shi, Jagdeep Bhatia, Co
 
 This research was supported in part by ONR (N00014-26-1-2233), the NVIDIA Academic Grant Program, and gifts from Ai2 and Apple. Ryan Wang was supported by the National Science Foundation Graduate Research Fellowship Program.
 
-## Notes
-
-<sup>1</sup> Aggregated results exclude the “other” category; see §[C](https://arxiv.org/html/2605.06663v1#A3) and [B.3](https://arxiv.org/html/2605.06663v1#A2.SS3) for details.
-
-<sup>2</sup> In this work, we pre-train with data parallelism only.
-
 ## Appendix A Architectural & Training Details and Ablations
 
 ![Figure 7](acquisition/asset-evidence-2026-09-18/c038860f28bbfa2281.svg)
@@ -367,6 +389,10 @@ This research was supported in part by ONR (N00014-26-1-2233), the NVIDIA Academ
 We begin by making explicit how the simplified formulation of load balancing as described in Section [3.1](https://arxiv.org/html/2605.06663v1#S3.SS1) is implemented in practice.
 
 Under standard implementations, the statistics $\bar{f}_{i}$ and $\bar{P}_{i}$ are computed independently within each data parallel group. Let there be $n_{p}$ data parallel groups<sup>2</sup>. For each group $j$, let $f_{i}^{j}$ denote the fraction of tokens in its micro-batch routed to expert $i$, and let $P_{i}^{j}$ denote the average routing probability assigned to expert $i$ across tokens in that micro-batch. The load balancing loss is then defined as
+
+## Notes
+
+<sup>2</sup> In this work, we pre-train with data parallelism only.
 
 $$
 \begin{aligned}
@@ -396,13 +422,13 @@ This formulation, proposed and used in Qwen 3 \[[3](https://arxiv.org/html/2605.
 
 We find that global load balancing is critical for stable training in Emo. As shown in Figure [7](https://arxiv.org/html/2605.06663v1#A1.F7), models trained with standard micro-batch-level load balancing exhibit unstable behavior, while global load balancing leads to consistent and reliable training dynamics. This difference arises because micro-batch-level load balancing conflicts with our document-level routing constraint by enforcing uniform expert usage within each micro-batch. In contrast, global load balancing aggregates routing statistics across data-parallel groups, allowing expert utilization to diversify across documents while preserving consistent routing within each document.
 
-**Table 2.** Ablating Shared Experts and Document Pool Size. Evaluation on MMLU across different architectural configurations, comparing the effects of shared experts and dynamic expert subset sizes. We compare models without a shared expert ($n_{s}=0$), with a shared expert and fixed expert subset size ($d=32$), and with a shared expert and dynamic expert subset size ($U(8,128)$). Using a shared expert improves performance, while dynamic expert-subset-size training enables more flexible expert selection across different budgets.
-
 | **Configuration** / $n_{r}$ | **Configuration** / $n_{s}$ | **Configuration** / $d$ | **Inference** / **8** | **Inference** / **16** | **Inference** / **32** | **Inference** / **64** | **Inference** / **128** | **Fine-tuning** / **8** | **Fine-tuning** / **16** | **Fine-tuning** / **32** | **Fine-tuning** / **64** | **Fine-tuning** / **128** |
 | --------------------------- | --------------------------- | ----------------------- | --------------------- | ---------------------- | ---------------------- | ---------------------- | ----------------------- | ----------------------- | ------------------------ | ------------------------ | ------------------------ | ------------------------- |
 | 128                         | 0                           | 32                      | 30.2                  | 35.3                   | 37.2                   | 36.0                   | 31.9                    | 31.7                    | 36.2                     | 37.8                     | 38.4                     | 37.3                      |
 | 127                         | 1                           | 32                      | 29.6                  | 34.4                   | 36.6                   | 35.6                   | 33.6                    | 31.7                    | 36.0                     | 38.3                     | 38.5                     | 37.4                      |
 | 127                         | 1                           | $U(8,128)$              | 33.7                  | 36.4                   | 37.0                   | 37.7                   | 38.1                    | 34.5                    | 37.5                     | 38.5                     | 39.7                     | 39.8                      |
+
+**Table 2.** Ablating Shared Experts and Document Pool Size. Evaluation on MMLU across different architectural configurations, comparing the effects of shared experts and dynamic expert subset sizes. We compare models without a shared expert ($n_{s}=0$), with a shared expert and fixed expert subset size ($d=32$), and with a shared expert and dynamic expert subset size ($U(8,128)$). Using a shared expert improves performance, while dynamic expert-subset-size training enables more flexible expert selection across different budgets.
 
 ### A.2 How to Choose $d$
 
@@ -480,8 +506,6 @@ When the deployment task is general (e.g MMLU other and MMLU Pro categories, whi
 
 ### B.4 Annealing Standard MoEs to be Modular.
 
-**Table 3.** Inducing Modularity during Annealing Only. We compare Emo, trained from scratch on 1T tokens and annealed on 50B tokens with document-level expert pool constraint (§[3.2](https://arxiv.org/html/2605.06663v1#S3.SS2)), against Emo-anneal, a model trained on 1T tokens as a standard MoE, but annealed on 50B tokens with the document-level expert pool constraint. Across most tasks and expert subset sizes, Emo improves over Emo-anneal, indicating that pre-training from scratch is important in realizing gains during selective expert use.
-
 |            | # Experts     | **Inference** / **MMLU** | **Inference** / **MMLU-Pro** | **Inference** / **GSM8K** | **Fine-tuning** / **MMLU** | **Fine-tuning** / **MMLU-Pro** | **Fine-tuning** / **GSM8K** |
 | ---------- | ------------- | ------------------------ | ---------------------------- | ------------------------- | -------------------------- | ------------------------------ | --------------------------- |
 | Emo-anneal | 8             | 32.1                     | 13.1                         | 7.3                       | 33.5                       | 14.2                           | 22.6                        |
@@ -494,6 +518,8 @@ When the deployment task is general (e.g MMLU other and MMLU Pro categories, whi
 | Emo        | 32            | 41.4                     | 17.6                         | 11.7                      | 41.7                       | 19.5                           | 27.5                        |
 | Emo        | 64            | 42.5                     | 18.2                         | 11.0                      | 43.3                       | 20.0                           | 27.1                        |
 | Emo        | 128 (trained) | 42.8                     | 18.5                         | 12.0                      | 43.6                       | 20.4                           | 27.8                        |
+
+**Table 3.** Inducing Modularity during Annealing Only. We compare Emo, trained from scratch on 1T tokens and annealed on 50B tokens with document-level expert pool constraint (§[3.2](https://arxiv.org/html/2605.06663v1#S3.SS2)), against Emo-anneal, a model trained on 1T tokens as a standard MoE, but annealed on 50B tokens with the document-level expert pool constraint. Across most tasks and expert subset sizes, Emo improves over Emo-anneal, indicating that pre-training from scratch is important in realizing gains during selective expert use.
 
 We investigate whether modularity requires applying the document-level expert pool objective (§[3.2](https://arxiv.org/html/2605.06663v1#S3.SS2)) throughout pre-training, or whether a standard MoE can be made modular after pre-training. To test this, we take a standard MoE pretrained on 1T tokens and anneal it using the document-level expert pool objective instead of the standard MoE training objective. Denoted as Emo-anneal in Table [3](https://arxiv.org/html/2605.06663v1#A2.T3), this model underperforms Emo on most benchmarks across most expert subset sizes. However, Emo-anneal still trains successfully and exhibits signs of modularity, suggesting that post-training applications of the document-level expert pool objective may be a promising direction for future work.
 
@@ -526,8 +552,6 @@ We now demonstrate how small expert subsets of Emo is qualitatively better than 
 ![A2.SS5.p13.pic1](data:image/svg+xml;base64,PHN2ZyBjbGFzcz0ibHR4X3BpY3R1cmUiIGhlaWdodD0iMTI4LjUyIiBpZD0iQTIuU1M1LnAxMy5waWMxIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9InZlcnRpY2FsLWFsaWduOi02NC4yNnB4IiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAyMzUuMjMgMTI4LjUyIiB3aWR0aD0iMjM1LjIzIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj48ZyBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMC40cHQiIHN0eWxlPSItLWx0eC1zdHJva2UtY29sb3I6IzAwMDAwMDstLWx0eC1maWxsLWNvbG9yOiMwMDAwMDA7IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLDEyOC41MikgbWF0cml4KDEgMCAwIC0xIDAgMCkiPjxnIGZpbGw9IiMyMjVDMkUiIGZpbGwtb3BhY2l0eT0iMS4wIiBzdHlsZT0iLS1sdHgtZmlsbC1jb2xvcjojMjI1QzJFOyI+PHBhdGggZD0iTSAwIDMuMzIgTCAwIDEyNS4yIEMgMCAxMjcuMDMgMS40OSAxMjguNTIgMy4zMiAxMjguNTIgTCAyMzEuOTEgMTI4LjUyIEMgMjMzLjc0IDEyOC41MiAyMzUuMjMgMTI3LjAzIDIzNS4yMyAxMjUuMiBMIDIzNS4yMyAzLjMyIEMgMjM1LjIzIDEuNDkgMjMzLjc0IDAgMjMxLjkxIDAgTCAzLjMyIDAgQyAxLjQ5IDAgMCAxLjQ5IDAgMy4zMiBaIiBzdHlsZT0ic3Ryb2tlOm5vbmUiPjwvcGF0aD48L2c+PGcgZmlsbD0iI0VFRjZFNCIgZmlsbC1vcGFjaXR5PSIxLjAiIHN0eWxlPSItLWx0eC1maWxsLWNvbG9yOiNFRUY2RTQ7Ij48cGF0aCBkPSJNIDAuNTUgMy4zMiBMIDAuNTUgOTEuOCBMIDIzNC42OCA5MS44IEwgMjM0LjY4IDMuMzIgQyAyMzQuNjggMS43OSAyMzMuNDQgMC41NSAyMzEuOTEgMC41NSBMIDMuMzIgMC41NSBDIDEuNzkgMC41NSAwLjU1IDEuNzkgMC41NSAzLjMyIFoiIHN0eWxlPSJzdHJva2U6bm9uZSI+PC9wYXRoPjwvZz48ZyBmaWxsPSIjRUVGNkU0IiBmaWxsLW9wYWNpdHk9IjEuMCIgc3R5bGU9Ii0tbHR4LWZpbGwtY29sb3I6I0VFRjZFNDsiPjxwYXRoIGQ9Ik0gMC41NSA5Mi4zNSBMIDAuNTUgMTI1LjIgQyAwLjU1IDEyNi43MyAxLjc5IDEyNy45NyAzLjMyIDEyNy45NyBMIDIzMS45MSAxMjcuOTcgQyAyMzMuNDQgMTI3Ljk3IDIzNC42OCAxMjYuNzMgMjM0LjY4IDEyNS4yIEwgMjM0LjY4IDkyLjM1IFoiIHN0eWxlPSJzdHJva2U6bm9uZSI+PC9wYXRoPjwvZz48ZyBmaWxsLW9wYWNpdHk9IjEuMCIgdHJhbnNmb3JtPSJtYXRyaXgoMS4wIDAuMCAwLjAgMS4wIDEyLjc5IDk4Ljc4KSI+PGZvcmVpZ25PYmplY3QgaGVpZ2h0PSIyNy43NCIgb3ZlcmZsb3c9InZpc2libGUiIHN0eWxlPSItLWx0eC1mby13aWR0aDoxNC4yM2VtOy0tbHR4LWZvLWhlaWdodDoxLjgzZW07LS1sdHgtZm8tZGVwdGg6MC4xOGVtO2ZvbnQtc2l6ZToxMHB0OyIgdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgLTEgMCAyNS4yNSkiIHdpZHRoPSIxOTYuOSI+PHNwYW4gY2xhc3M9Imx0eF9mb3JlaWdub2JqZWN0X2NvbnRhaW5lciIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGh0bWwiPjxzcGFuIGNsYXNzPSJsdHhfZm9yZWlnbm9iamVjdF9jb250ZW50Ij4KPHNwYW4gY2xhc3M9Imx0eF9pbmxpbmUtYmxvY2sgbHR4X21pbmlwYWdlIGx0eF9hbGlnbl9ib3R0b20iIGlkPSJBMi5TUzUucDEzLnBpYzEuMSIgc3R5bGU9IndpZHRoOjE0LjIzZW07Ij4KPHNwYW4gY2xhc3M9Imx0eF9wIiBpZD0iQTIuU1M1LnAxMy5waWMxLjEuMSI+PHNwYW4gY2xhc3M9Imx0eF90ZXh0IGx0eF9mb250X2JvbGQiIGlkPSJBMi5TUzUucDEzLnBpYzEuMS4xLjEiIHN0eWxlPSJmb250LXNpemU6OTAlOy0tbHR4LWZnLWNvbG9yOiMyMjVDMkU7Ij5SZWcuIE1vRSwgMTI4LWV4cGVydCBzdWJzZXQgPHNwYW4gY2xhc3M9Imx0eF90ZXh0IiBpZD0iQTIuU1M1LnAxMy5waWMxLjEuMS4xLjEiIHN0eWxlPSItLWx0eC1mZy1jb2xvcjojODg4ODg4OyI+4pyXPC9zcGFuPjwvc3Bhbj48L3NwYW4+Cjwvc3Bhbj48L3NwYW4+PC9zcGFuPjwvZm9yZWlnbk9iamVjdD48L2c+PGcgZmlsbC1vcGFjaXR5PSIxLjAiIHRyYW5zZm9ybT0ibWF0cml4KDEuMCAwLjAgMC4wIDEuMCAxMi43OSA4LjY0KSI+PGZvcmVpZ25PYmplY3QgaGVpZ2h0PSI3NS4wNyIgb3ZlcmZsb3c9InZpc2libGUiIHN0eWxlPSItLWx0eC1mby13aWR0aDoxNi4zOGVtOy0tbHR4LWZvLWhlaWdodDo1LjQzZW07LS1sdHgtZm8tZGVwdGg6MGVtO2ZvbnQtc2l6ZToxMHB0OyIgdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgLTEgMCA3NS4wNykiIHdpZHRoPSIyMjYuNjUiPjxzcGFuIGNsYXNzPSJsdHhfZm9yZWlnbm9iamVjdF9jb250YWluZXIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hodG1sIj48c3BhbiBjbGFzcz0ibHR4X2ZvcmVpZ25vYmplY3RfY29udGVudCI+CjxzcGFuIGNsYXNzPSJsdHhfaW5saW5lLWJsb2NrIGx0eF9taW5pcGFnZSBsdHhfYWxpZ25fYm90dG9tIiBpZD0iQTIuU1M1LnAxMy5waWMxLjIiIHN0eWxlPSJ3aWR0aDoxNi4zOGVtOyI+CjxzcGFuIGNsYXNzPSJsdHhfcCIgaWQ9IkEyLlNTNS5wMTMucGljMS4yLjEiPjxzcGFuIGNsYXNzPSJsdHhfdGV4dCIgaWQ9IkEyLlNTNS5wMTMucGljMS4yLjEuMSIgc3R5bGU9ImZvbnQtc2l6ZTo5MCU7LS1sdHgtZmctY29sb3I6IzAwMDAwMDsiPlJheW1vbmQgd2FzIGJvcm4gNiB5ZWFycyBiZWZvcmUgU2FtYW50aGEuIFNvIGhlIHdhcyA2IHllYXJzIG9sZGVyIHRoYW4gU2FtYW50aGEuIFNvIGhlIHdhcyA2ICsgMzEgPSAzNyB5ZWFycyBvbGQgd2hlbiBoaXMgc29uIHdhcyBib3JuLiBTbyB0aGUgYW5zd2VyIGlzIDM3Ljwvc3Bhbj48L3NwYW4+Cjwvc3Bhbj48L3NwYW4+PC9zcGFuPjwvZm9yZWlnbk9iamVjdD48L2c+PC9nPjwvc3ZnPg==) ![A2.SS5.p13.pic2](data:image/svg+xml;base64,PHN2ZyBjbGFzcz0ibHR4X3BpY3R1cmUiIGhlaWdodD0iMTQ3LjQxIiBpZD0iQTIuU1M1LnAxMy5waWMyIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9InZlcnRpY2FsLWFsaWduOi03My43cHgiIHZlcnNpb249IjEuMSIgdmlld0JveD0iMCAwIDIzNS4yMyAxNDcuNDEiIHdpZHRoPSIyMzUuMjMiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiPjxnIGZpbGw9IiMwMDAwMDAiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIwLjRwdCIgc3R5bGU9Ii0tbHR4LXN0cm9rZS1jb2xvcjojMDAwMDAwOy0tbHR4LWZpbGwtY29sb3I6IzAwMDAwMDsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsMTQ3LjQxKSBtYXRyaXgoMSAwIDAgLTEgMCAwKSI+PGcgZmlsbD0iI0I4MzI3QyIgZmlsbC1vcGFjaXR5PSIxLjAiIHN0eWxlPSItLWx0eC1maWxsLWNvbG9yOiNCODMyN0M7Ij48cGF0aCBkPSJNIDAgMy4zMiBMIDAgMTQ0LjA5IEMgMCAxNDUuOTIgMS40OSAxNDcuNDEgMy4zMiAxNDcuNDEgTCAyMzEuOTEgMTQ3LjQxIEMgMjMzLjc0IDE0Ny40MSAyMzUuMjMgMTQ1LjkyIDIzNS4yMyAxNDQuMDkgTCAyMzUuMjMgMy4zMiBDIDIzNS4yMyAxLjQ5IDIzMy43NCAwIDIzMS45MSAwIEwgMy4zMiAwIEMgMS40OSAwIDAgMS40OSAwIDMuMzIgWiIgc3R5bGU9InN0cm9rZTpub25lIj48L3BhdGg+PC9nPjxnIGZpbGw9IiNGQkU3RUYiIGZpbGwtb3BhY2l0eT0iMS4wIiBzdHlsZT0iLS1sdHgtZmlsbC1jb2xvcjojRkJFN0VGOyI+PHBhdGggZD0iTSAwLjU1IDMuMzIgTCAwLjU1IDk0LjIyIEwgMjM0LjY4IDk0LjIyIEwgMjM0LjY4IDMuMzIgQyAyMzQuNjggMS43OSAyMzMuNDQgMC41NSAyMzEuOTEgMC41NSBMIDMuMzIgMC41NSBDIDEuNzkgMC41NSAwLjU1IDEuNzkgMC41NSAzLjMyIFoiIHN0eWxlPSJzdHJva2U6bm9uZSI+PC9wYXRoPjwvZz48ZyBmaWxsPSIjRkJFN0VGIiBmaWxsLW9wYWNpdHk9IjEuMCIgc3R5bGU9Ii0tbHR4LWZpbGwtY29sb3I6I0ZCRTdFRjsiPjxwYXRoIGQ9Ik0gMC41NSA5NC43NyBMIDAuNTUgMTQ0LjA5IEMgMC41NSAxNDUuNjEgMS43OSAxNDYuODUgMy4zMiAxNDYuODUgTCAyMzEuOTEgMTQ2Ljg1IEMgMjMzLjQ0IDE0Ni44NSAyMzQuNjggMTQ1LjYxIDIzNC42OCAxNDQuMDkgTCAyMzQuNjggOTQuNzcgWiIgc3R5bGU9InN0cm9rZTpub25lIj48L3BhdGg+PC9nPjxnIGZpbGwtb3BhY2l0eT0iMS4wIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjAgMC4wIDAuMCAxLjAgMTIuNzkgMTAxLjIpIj48Zm9yZWlnbk9iamVjdCBoZWlnaHQ9IjQ0LjIxIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9Ii0tbHR4LWZvLXdpZHRoOjE0LjIzZW07LS1sdHgtZm8taGVpZ2h0OjMuMDJlbTstLWx0eC1mby1kZXB0aDowLjE4ZW07Zm9udC1zaXplOjEwcHQ7IiB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAtMSAwIDQxLjcyKSIgd2lkdGg9IjE5Ni45Ij48c3BhbiBjbGFzcz0ibHR4X2ZvcmVpZ25vYmplY3RfY29udGFpbmVyIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94aHRtbCI+PHNwYW4gY2xhc3M9Imx0eF9mb3JlaWdub2JqZWN0X2NvbnRlbnQiPgo8c3BhbiBjbGFzcz0ibHR4X2lubGluZS1ibG9jayBsdHhfbWluaXBhZ2UgbHR4X2FsaWduX2JvdHRvbSIgaWQ9IkEyLlNTNS5wMTMucGljMi4xIiBzdHlsZT0id2lkdGg6MTQuMjNlbTsiPgo8c3BhbiBjbGFzcz0ibHR4X3AiIGlkPSJBMi5TUzUucDEzLnBpYzIuMS4xIj48c3BhbiBjbGFzcz0ibHR4X3RleHQgbHR4X2ZvbnRfYm9sZCBsdHhfZm9udF9zbWFsbGNhcHMiIGlkPSJBMi5TUzUucDEzLnBpYzIuMS4xLjEiIHN0eWxlPSJmb250LXNpemU6OTAlOy0tbHR4LWZnLWNvbG9yOiMzRjEwNTI7Ij5FbW88c3BhbiBjbGFzcz0ibHR4X3RleHQgbHR4X2ZvbnRfdXByaWdodCIgaWQ9IkEyLlNTNS5wMTMucGljMi4xLjEuMS4xIj4sIDEyOC1leHBlcnQgc3Vic2V0IDxzcGFuIGNsYXNzPSJsdHhfdGV4dCIgaWQ9IkEyLlNTNS5wMTMucGljMi4xLjEuMS4xLjEiIHN0eWxlPSItLWx0eC1mZy1jb2xvcjojODg4ODg4OyI+4pyXPC9zcGFuPjwvc3Bhbj48L3NwYW4+PC9zcGFuPgo8L3NwYW4+PC9zcGFuPjwvc3Bhbj48L2ZvcmVpZ25PYmplY3Q+PC9nPjxnIGZpbGwtb3BhY2l0eT0iMS4wIiB0cmFuc2Zvcm09Im1hdHJpeCgxLjAgMC4wIDAuMCAxLjAgMTIuNzkgMTEuMDYpIj48Zm9yZWlnbk9iamVjdCBoZWlnaHQ9Ijc3LjQ5IiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9Ii0tbHR4LWZvLXdpZHRoOjE2LjM4ZW07LS1sdHgtZm8taGVpZ2h0OjUuNDNlbTstLWx0eC1mby1kZXB0aDowLjE4ZW07Zm9udC1zaXplOjEwcHQ7IiB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAtMSAwIDc1LjA3KSIgd2lkdGg9IjIyNi42NSI+PHNwYW4gY2xhc3M9Imx0eF9mb3JlaWdub2JqZWN0X2NvbnRhaW5lciIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGh0bWwiPjxzcGFuIGNsYXNzPSJsdHhfZm9yZWlnbm9iamVjdF9jb250ZW50Ij4KPHNwYW4gY2xhc3M9Imx0eF9pbmxpbmUtYmxvY2sgbHR4X21pbmlwYWdlIGx0eF9hbGlnbl9ib3R0b20iIGlkPSJBMi5TUzUucDEzLnBpYzIuMiIgc3R5bGU9IndpZHRoOjE2LjM4ZW07Ij4KPHNwYW4gY2xhc3M9Imx0eF9wIiBpZD0iQTIuU1M1LnAxMy5waWMyLjIuMSI+PHNwYW4gY2xhc3M9Imx0eF90ZXh0IiBpZD0iQTIuU1M1LnAxMy5waWMyLjIuMS4xIiBzdHlsZT0iZm9udC1zaXplOjkwJTstLWx0eC1mZy1jb2xvcjojMDAwMDAwOyI+UmF5bW9uZCB3YXMgYm9ybiA2IHllYXJzIGJlZm9yZSBTYW1hbnRoYS4gU28gaGUgd2FzIGJvcm4gNiB5ZWFycyBiZWZvcmUgU2FtYW50aGEgd2FzIDMxLiBTbyBoZSB3YXMgYm9ybiA2IHllYXJzIGJlZm9yZSAzMSA9IDI1IHllYXJzIGFnby4gU28gdGhlIGFuc3dlciBpcyAyNSB5ZWFycyBhZ28uPC9zcGFuPjwvc3Bhbj4KPC9zcGFuPjwvc3Bhbj48L3NwYW4+PC9mb3JlaWduT2JqZWN0PjwvZz48L2c+PC9zdmc+)
 
 ## Appendix C Evaluation Details
-
-**Table 4.** Evaluation tasks grouped by MMLU-Pro (14 categories), MMLU (17 categories), MC9 (9 multiple-choice), Gen5 (5 generation), and GSM8K. Train+Val reports the size of the dataset used during expert selection and finetuning.
 
 | **Task**                | **Shots** | **Train+Val** | **Test** | **Primary metric** |
 | ----------------------- | --------- | ------------- | -------- | ------------------ |
@@ -583,11 +607,13 @@ We now demonstrate how small expert subsets of Emo is qualitatively better than 
 | **GSM8K (1 task)**      |           |               |          |                    |
 | GSM8K                   | 8         | 7 473         | 1 319    | EM                 |
 
-### MMLU and MMLU-Pro Setup.
+**Table 4.** Evaluation tasks grouped by MMLU-Pro (14 categories), MMLU (17 categories), MC9 (9 multiple-choice), Gen5 (5 generation), and GSM8K. Train+Val reports the size of the dataset used during expert selection and finetuning.
+
+#### MMLU and MMLU-Pro Setup.
 
 For MMLU and MMLU-Pro, we randomly sample 40% of examples for the validation/training set and use the remaining 60% for evaluation. For MMLU, we group the original 57 subjects into 17 broader categories following \[[45](https://arxiv.org/html/2605.06663v1#bib.bib28)\] to ensure sufficient examples per category to train and evaluate with. Expert selection is performed at the category level: all subjects within the same category are processed by a single group of experts. When reporting aggregate MMLU and MMLU-Pro results, we exclude the “other” category, which is discussed in Appendix [B.3](https://arxiv.org/html/2605.06663v1#A2.SS3).
 
-### Evaluation and Finetuning Protocol.
+#### Evaluation and Finetuning Protocol.
 
 We provide the full list of evaluation categories and subjects in Table [4](https://arxiv.org/html/2605.06663v1#A3.T4). For multiple-choice benchmarks, we score each answer choice by its log-likelihood and select the highest-scoring option, reporting raw accuracy (“acc-raw”). For generation benchmarks, we report recall on Gen5 and exact match on GSM8K.
 
@@ -595,7 +621,7 @@ During selective expert use, we use the same set of examples as both the validat
 
 ## Appendix D Token Clustering Details
 
-### Emo forms a Distinct Cluster for the First Token of Each Document.
+#### Emo forms a Distinct Cluster for the First Token of Each Document.
 
 We observe a dedicated expert cluster consistently activated for the first token in each document. This behavior is intuitive, as the model processes the first token without any context. Interestingly, this cluster does not extend to the second token: in most cases after observing just one token, the model transitions into a specific expert activation pattern that often remains stable throughout the rest of the document. This suggests that Emo rapidly commits to a document-level routing pattern after minimal context, with the first token serving as a distinct initialization phase before more specialized processing begins.
 

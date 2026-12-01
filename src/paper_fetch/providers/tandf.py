@@ -8,13 +8,7 @@ from urllib.parse import urlparse
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
-    ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
-    ATYPON_FRONT_MATTER_EXACT_TEXTS,
-    DomHooks,
-    MarkdownHooks,
     ProviderAssetRules,
-    ProviderCleanupRules,
-    ProviderFrontMatterRules,
     ProviderHtmlRules,
 )
 from ..provider_catalog import (
@@ -59,19 +53,6 @@ class TandfClient(browser_workflow.BrowserWorkflowClient):
         extend_unique(candidates, super().html_candidates(normalized_doi, metadata))
         return candidates
 
-    def extract_markdown(
-        self,
-        html_text: str,
-        final_url: str,
-        *,
-        metadata: Mapping[str, Any],
-    ) -> tuple[str, dict[str, Any]]:
-        return super().extract_markdown(
-            _tandf_html.prepare_html_for_extraction(html_text),
-            final_url,
-            metadata=metadata,
-        )
-
 
 def _is_tandf_url(value: str | None) -> bool:
     hostname = urlparse(normalize_text(value)).hostname
@@ -91,40 +72,12 @@ PROVIDER_BUNDLE = ProviderBundle(
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
-        cleanup=ProviderCleanupRules(
-            markdown_promo_tokens=_tandf_html.TANDF_MARKDOWN_PROMO_TOKENS,
-            extraction_cleanup_selectors=tuple(
-                _tandf_html.TANDF_SITE_RULE_OVERRIDES["remove_selectors"]
-            ),
-            post_content_break_tokens=_tandf_html.TANDF_POST_CONTENT_BREAK_TOKENS,
-        ),
-        front_matter=ProviderFrontMatterRules(
-            exact_texts=(
-                *ATYPON_FRONT_MATTER_EXACT_TEXTS,
-                *_tandf_html.TANDF_FRONT_MATTER_EXACT_TEXTS,
-            ),
-            contains_tokens=(
-                *ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
-                *_tandf_html.TANDF_FRONT_MATTER_CONTAINS_TOKENS,
-            ),
-            publication_keywords=(_tandf_html.TANDF_FRONT_MATTER_PUBLICATION_KEYWORDS),
-        ),
         assets=ProviderAssetRules(
             supplementary_text_tokens=(_tandf_html.TANDF_SUPPLEMENTARY_TEXT_TOKENS),
         ),
         availability=AvailabilityPolicy(
             name="tandf",
             site_rule_overrides=_tandf_html.TANDF_SITE_RULE_OVERRIDES,
-        ),
-        dom_hooks=DomHooks(
-            before_block_normalization=(_tandf_html.tandf_before_block_normalization),
-            body_container=_tandf_html.tandf_body_container,
-            asset_body_container=_tandf_html.tandf_asset_body_container,
-            asset_figure_extraction=(_tandf_html.tandf_asset_figure_extraction),
-        ),
-        markdown_hooks=MarkdownHooks(
-            normalize_markdown=_tandf_html.tandf_normalize_markdown,
-            classify_heading=_tandf_html.tandf_classify_heading,
         ),
     ),
     sources=_PROVIDER_DEFINITION.sources,

@@ -345,7 +345,12 @@ class IeeeProviderAssetExtractionTests(unittest.TestCase):
                 ("GET", rest_url): {
                     "status_code": 200,
                     "headers": {"content-type": "text/html; charset=utf-8"},
-                    "body": _dynamic_html_with_ieee_media_assets(article_number),
+                    "body": _dynamic_html_with_ieee_media_assets(
+                        article_number
+                    ).replace(
+                        b"This IEEE body paragraph",
+                        b"Our study of purchase access and institutional sign in",
+                    ),
                     "url": relative_rest_url,
                 },
             }
@@ -357,7 +362,12 @@ class IeeeProviderAssetExtractionTests(unittest.TestCase):
         )
 
         self.assertEqual(raw_payload.content.source_url, rest_url)
-        self.assertEqual(raw_payload.content.source_url, rest_url)
+        article = client.to_article_model({"doi": doi}, raw_payload)
+        self.assertTrue(article.quality.has_fulltext)
+        self.assertIn(
+            "Our study of purchase access and institutional sign in",
+            article.to_ai_markdown(max_tokens="full_text"),
+        )
         body_assets = [
             item
             for item in raw_payload.content.extracted_assets
@@ -412,3 +422,176 @@ class IeeeProviderAssetExtractionTests(unittest.TestCase):
                 for item in passed_assets
             )
         )
+
+
+def test_ieee_source_order_repeated_objects_and_scoped_controls():
+    from paper_fetch.models.codec import article_from_payload
+
+    image_url = "/mediastore/IEEE/content/media/111/picture-large.gif"
+    caption = "Download PDF"
+    paragraph = (
+        "We measured how access to the same materials affected the observations. " * 8
+    )
+
+    def figure(number):
+        return f'''<div id="fig{number}" class="figure figure-full"><div class="img-wrap">
+        <a href="{image_url}"><img src="{image_url}" /></a>
+        <div class="zoom-container"><button>Enlarge object</button></div></div>
+        <div class="figcaption"><b class="title">Fig. {number}.</b><fig><p>{caption}</p></fig></div>
+        <p class="links"><button class="all" ref-type="fig-link">Show All</button>Adjacent figure note.</p></div>'''
+
+    html = f"""<div id="article"><section class="abstract" lang="en"><h2>Abstract</h2><p>A summary.</p></section>
+    <section class="abstract" lang="de"><h2>Abstract</h2><p>A summary.</p></section>
+    <p>Opening passage.</p><div id="sec1" class="section"><h2>Permissions</h2>
+    <div><p>Download PDF</p><span>SECTION II.</span><p><a href="javascript:open()">View references</a></p></div>
+    {figure(1)}<div class="section_2"><h3>Metrics</h3><p>Repeated text.</p></div>
+    <div id="data-availability"><h3>Deposit</h3><p>Study deposition.</p></div>
+    <p>Repeated text.</p>{figure(2)}<p>{paragraph}</p></div><p>Closing passage.</p></div>"""
+    doi = "10.1109/example"
+    raw = _raw_ieee_html_payload(
+        doi=doi,
+        article_number="123",
+        html_text=html,
+        source_url="https://ieeexplore.ieee.org/rest/document/123/",
+    )
+    article = IeeeClient(RecordingTransport({}), {}).to_article_model({"doi": doi}, raw)
+    restored = article_from_payload(article.to_dict())
+    md = restored.to_ai_markdown(
+        max_tokens="full_text", include_refs="all", asset_profile="all"
+    )
+    assert [
+        (s.heading, s.language) for s in restored.sections if s.kind == "abstract"
+    ] == [("Abstract", "en"), ("Abstract", "de")]
+    assert [
+        asset.anchor_key for asset in restored.assets if asset.kind == "figure"
+    ] == ["#fig1", "#fig2"]
+    assert md.count("Download PDF") == 3 and md.count("Adjacent figure note.") == 2
+    assert md.count("Repeated text.") == 2 and md.count(image_url) == 2
+    assert "SECTION II." in md and "View references" in md
+    assert "Show All" not in md and "Enlarge object" not in md
+    assert (
+        md.index("Opening passage.")
+        < md.index("## Permissions")
+        < md.index("### Metrics")
+        < md.index("### Deposit")
+        < md.rindex("Repeated text.")
+        < md.index("Closing passage.")
+    )
+    parent = next(s for s in restored.sections if s.heading == "Permissions")
+    resumed = next(
+        s for s in restored.sections if not s.heading and "Repeated text." in s.text
+    )
+    assert resumed.kind == "body" and parent.source_selector == resumed.source_selector
+
+
+def test_ieee_partial_main_text_runs_pdf_once_and_keeps_source_appendix():
+    doi = "10.1109/ACCESS.2024.3352924"
+    number = "10388355"
+    doc = f"https://ieeexplore.ieee.org/document/{number}/"
+    rest = f"https://ieeexplore.ieee.org/rest/document/{number}/?logAccess=true"
+    note = "The appendix documents assumptions used in the comparison. " * 100
+    html = f'<div id="article"><section class="abstract" lang="es"><h2>Resumen</h2><p>Resumen breve.</p></section><div class="section" id="app1"><h2>Appendix</h2><p>{note}</p></div></div>'
+    client = IeeeClient(
+        RecordingTransport(
+            {
+                ("GET", doc): {
+                    "status_code": 200,
+                    "headers": {"content-type": "text/html"},
+                    "body": _landing_html(doi=doi, article_number=number),
+                    "url": doc,
+                },
+                ("GET", rest): {
+                    "status_code": 200,
+                    "headers": {"content-type": "text/html"},
+                    "body": html.encode(),
+                    "url": rest,
+                },
+            }
+        ),
+        {},
+    )
+    failure = ieee_provider.ProviderFailure("no_result", "No further representation.")
+    with (
+        mock.patch.object(client, "_fetch_browser_html_payload", side_effect=failure),
+        mock.patch.object(client, "_fetch_pdf_payload", side_effect=failure) as pdf,
+    ):
+        raw = client.fetch_raw_fulltext(doi, {"doi": doi, "landing_page_url": doc})
+    article = client.to_article_model({"doi": doi}, raw)
+    pdf.assert_called_once()
+    assert (
+        not article.quality.has_fulltext
+        and article.quality.content_kind == "abstract_only"
+    )
+    assert [(s.kind, s.heading, s.language) for s in article.sections] == [
+        ("abstract", "Resumen", "es"),
+        ("back_matter", "Appendix", None),
+    ]
+    assert note.strip() in article.to_ai_markdown(max_tokens="full_text")
+
+
+def test_ieee_multimedia_entries_with_reused_file_are_distinct_from_prose_link():
+    doi = "10.1109/example"
+    url = "https://ieeexplore.ieee.org/ielx8/shared.pdf"
+    html = (
+        '<div id="article"><div class="section"><h2>Resources</h2><p>Refer to the <a href="'
+        + url
+        + '">comparison</a>.</p></div></div>'
+    )
+    raw = _raw_ieee_html_payload(
+        doi=doi,
+        article_number="123",
+        html_text=html,
+        source_url="https://ieeexplore.ieee.org/rest/document/123/",
+    )
+    raw.content.extracted_assets.extend(
+        _ieee_supplementary._supplementary_assets_from_ieee_multimedia_payload(
+            {
+                "multimedia": [
+                    {
+                        "filePath": url,
+                        "title": "Complete transcript",
+                        "description": "First account.",
+                    },
+                    {
+                        "filePath": url,
+                        "title": "Translated transcript",
+                        "description": "Second account.",
+                    },
+                ]
+            },
+            "https://ieeexplore.ieee.org/rest/document/123/multimedia",
+        )
+    )
+    article = IeeeClient(RecordingTransport({}), {}).to_article_model({"doi": doi}, raw)
+    assert [a.anchor_key for a in article.assets] == ["multimedia[0]", "multimedia[1]"]
+    md = article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+    assert (
+        md.count(url) == 3
+        and md.count("Complete transcript") == md.count("Translated transcript") == 1
+    )
+    assert (
+        md.index("comparison")
+        < md.index("First account.")
+        < md.index("Second account.")
+    )
+
+
+def test_ieee_shared_file_download_reaches_each_source_object():
+    url = "https://ieeexplore.ieee.org/mediastore/IEEE/content/media/123/plot.gif"
+    assets = [
+        {
+            "kind": "figure",
+            "anchor_key": f"#fig{i}",
+            "url": url,
+            "caption": f"Panel {i}",
+        }
+        for i in (1, 2)
+    ]
+    remote = {"kind": "figure", "url": url}
+    merged = _ieee_html.reconcile_ieee_downloaded_assets(
+        [*assets, remote], [{**remote, "path": "/tmp/plot.gif"}]
+    )
+    assert [(a["anchor_key"], a["caption"], a["path"]) for a in merged] == [
+        ("#fig1", "Panel 1", "/tmp/plot.gif"),
+        ("#fig2", "Panel 2", "/tmp/plot.gif"),
+    ]

@@ -6,14 +6,14 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 2177
+token_estimate: 2205
 ---
 
 # Reconfigurable hydrogel interfaces for soft brain electrodes
 
 Real-time monitoring of neural activity is essential during neurosurgery to minimize unintended damage to healthy brain tissue ([1](https://www.pnas.org/doi/full/10.1073/pnas.2607267123#core-collateral-r1)–[3](https://www.pnas.org/doi/full/10.1073/pnas.2607267123#core-collateral-r3)). Current approaches typically rely on multichannel electrode arrays placed directly on the brain surface to record electrical signals ([4](https://www.pnas.org/doi/full/10.1073/pnas.2607267123#core-collateral-r4)–[6](https://www.pnas.org/doi/full/10.1073/pnas.2607267123#core-collateral-r6)). To improve signal quality at this interface, hydrogel layers are often incorporated to promote conformal adhesion between electrodes and the cortical surface ([7](https://www.pnas.org/doi/full/10.1073/pnas.2607267123#core-collateral-r7), [8](https://www.pnas.org/doi/full/10.1073/pnas.2607267123#core-collateral-r8)). However, in the complex biological environment of the brain, these hydrogel interfaces can degrade over time, leading to weakened adhesion and compromised electrical stability ([9](https://www.pnas.org/doi/full/10.1073/pnas.2607267123#core-collateral-r9)–[11](https://www.pnas.org/doi/full/10.1073/pnas.2607267123#core-collateral-r11)). Writing in PNAS, Yang et al. report a soft electrode array with reconfigurable hydrogel interfaces enabled by a solution-triggered reconfiguration strategy ([12](https://www.pnas.org/doi/full/10.1073/pnas.2607267123#core-collateral-r12)). This design allows the hydrogel layer to be repeatedly disassembled and replaced, enabling more reliable and sustained monitoring of electrophysiological signals from the brain surface throughout neurosurgical procedures ([Fig. 1<em>A</em>](https://www.pnas.org/doi/full/10.1073/pnas.2607267123#fig01)).
 
-![Figure 1](https://www.pnas.org/cms/10.1073/pnas.2607267123/asset/e346d10d-7248-495d-9466-f7ec308f7a50/assets/images/large/pnas.2607267123fig01.jpg)
+![Figure](https://www.pnas.org/cms/10.1073/pnas.2607267123/asset/e346d10d-7248-495d-9466-f7ec308f7a50/assets/images/large/pnas.2607267123fig01.jpg)
 
 **Figure 1.** (*A*) Schematic illustration of reconfigurable hydrogel electrode channels conformally attached to the sensory and motor cortices. (*B*) Exploded schematic of the electrode array and the reconfiguration process of MADH interface layers in the electrode array. (*C*) Reconfiguration procedures of hydrogel electrodes, including diffusion of Fe<sup>3+/</sup>citrate anchoring solutions (*i*), formation of crosslinking networks in the MADH/AMSH interfaces (*ii*), chelation of ferric ions in hydrogels induced by EDTA solutions (*iii*), discarding of disassembled MADHs and cleaning of electrode interfaces for integration of a new MADH layer (*iv*). (*D*) Adhesion/antiswelling mechanisms of the hydrogel/brain interface. (*E*) Analysis of somatosensory evoked potential (SSEP) waveforms of DH electrodes and AH electrodes during intracranial neurosurgical procedures at 0, 5, and 10 repositions. Commercial ECoG electrode served as the control. N20 and P25 represent negative and positive potential peaks at the latencies of approximately 20 ms and 25 ms, respectively.
 
@@ -37,6 +37,12 @@ Z.L. and S.W. wrote the paper.
 ### Competing interests
 
 The authors declare no competing interest.
+
+#### Notes
+
+1
+
+To whom correspondence may be addressed. Email: [sihongwang@uchicago.edu](mailto:sihongwang@uchicago.edu).
 
 ## References (16 total, showing 16)
 

@@ -92,32 +92,18 @@ def test_pdf_body_and_metadata_abstract_have_separate_rendering():
 
 
 @pytest.mark.parametrize("marker", ["5.", "-"])
-def test_semantic_insertion_keeps_list_continuations_and_display_math(marker):
+def test_markdown_assembly_keeps_list_continuations_and_display_math(marker):
     from paper_fetch.extraction.html._runtime import _filtered_body_blocks
-    from paper_fetch.providers._arxiv_html import (
-        _clean_arxiv_html_markdown_noise,
-        _inject_arxiv_semantic_blocks,
-    )
 
     indent = " " * (len(marker) + 1)
     continuation = "Continuation belongs to the same choice."
     equation = r"\begin{aligned}" + "\na &= b\\\\\nc &= d\n" + r"\end{aligned}"
-    text = (
+    result = (
         f"## Method\n\n{marker} Original choice.\n\n{indent}{continuation}"
         f"\n\n{indent}$$\n"
         + "\n".join(indent + line for line in equation.splitlines())
-        + f"\n{indent}$$\n\nPAPER_FETCH_TABLE_PLACEHOLDER_0001"
+        + f"\n{indent}$$\n\n| Label | Value |\n| --- | --- |\n| sample | 28 |"
     )
-    result, _, _ = _inject_arxiv_semantic_blocks(
-        text,
-        entries=[
-            {
-                "placeholder": "PAPER_FETCH_TABLE_PLACEHOLDER_0001",
-                "markdown": "| Label | Value |\n| --- | --- |\n| sample | 28 |",
-            }
-        ],
-    )
-    result = _clean_arxiv_html_markdown_noise(result)
     from paper_fetch.providers.atypon_browser_workflow.postprocess import (
         _postprocess_browser_workflow_markdown,
     )
@@ -227,16 +213,16 @@ def test_source_cross_reference_cannot_become_figure_rendition(callout):
 
 
 def test_pnas_body_siblings_retain_acknowledgments_in_source_order():
-    from paper_fetch.providers.atypon_browser_workflow.profile import (
-        _select_content_nodes,
+    from paper_fetch.providers.atypon_browser_workflow.markdown import (
+        extract_atypon_browser_workflow_markdown,
     )
 
-    soup = BeautifulSoup(
-        '<article><section id="abstract"><h2>Abstract</h2><p>Summary.</p></section><section id="bodymatter"><p>Discovery.</p></section><section role="doc-acknowledgments"><h2>Acknowledgments</h2><p>Grant Q-729.</p></section><section class="data-availability"><h2>Data Availability</h2><p>Repository.</p></section></article>',
-        "lxml",
+    text, _ = extract_atypon_browser_workflow_markdown(
+        '<article><h1>Study</h1><section id="abstract"><h2>Abstract</h2><p>Summary.</p></section><section id="bodymatter"><p>Discovery. Observations across regions support the reported association. Observations across regions support the reported association. Observations across regions support the reported association. Observations across regions support the reported association. Observations across regions support the reported association. Observations across regions support the reported association. Observations across regions support the reported association. Observations across regions support the reported association. Observations across regions support the reported association. </p></section><section role="doc-acknowledgments"><h2>Acknowledgments</h2><p>Grant Q-729.</p></section><section class="data-availability"><h2>Data Availability</h2><p>Repository.</p></section></article>',
+        "https://www.pnas.org/doi/full/10.1073/example",
+        "pnas",
+        metadata={"title": "Study", "doi": "10.1073/example"},
     )
-    selected = _select_content_nodes(soup.article, publisher="pnas")
-    text = " ".join(node.get_text(" ", strip=True) for node in selected)
     assert (
         text.index("Discovery.")
         < text.index("Grant Q-729.")

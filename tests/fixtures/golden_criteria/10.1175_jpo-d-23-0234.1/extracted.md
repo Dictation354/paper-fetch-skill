@@ -6,7 +6,7 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 22697
+token_estimate: 22717
 ---
 
 # Optimal Transition Paths for AMOC Collapse and Recovery in a Stochastic Box Model
@@ -14,6 +14,8 @@ token_estimate: 22697
 ## Abstract
 
 There is strong evidence that the present-day Atlantic meridional overturning circulation (AMOC) is in a bistable regime, and hence, it is important to determine probabilities and pathways for noise-induced transitions between its equilibrium states. Here, using large deviation theory (LDT), the most probable transition pathways for the noise-induced collapse and recovery of the AMOC are computed in a stochastic box model of the World Ocean. This allows us to determine the physical mechanisms of noise-induced AMOC transitions. We show that the most likely path of an AMOC collapse starts paradoxically with a strengthening of the AMOC followed by an immediate drop within a couple of years due to a short but relatively strong freshwater pulse. The recovery on the other hand is a slow process, where the North Atlantic needs to be gradually salinified over the course of 20 years. The proposed method provides several benefits, including an estimate of probability ratios of collapse between various freshwater noise scenarios, showing that the AMOC is most vulnerable to freshwater forcing into the Atlantic thermocline region. Moreover, a comparison with a quasi-equilibrium approach reveals the contrasts in the behavior of a bifurcation- and noise-induced collapse of the AMOC.
+
+*Corresponding author*: Jelle Soons, [j.soons@uu.nl](mailto:j.soons@uu.nl)
 
 ## 1. Introduction
 
@@ -469,7 +471,9 @@ $$
 
 such that the norm ‖<strong><em>σ</em></strong>‖ is 0.106 318 1 as is the case for the original parameters, and a fair comparison can be made. Following these computations, the earlier used (*A<sub>N</sub>*, *A<sub>T</sub>*, *A<sub>s</sub>*, *A*<sub>IP</sub>) = (0.070, 0.752, −0.257, −0.565) is achieved using (*γ*<sub>1</sub>, *γ*<sub>2</sub>) = (0.09, 0.31). The results are in [Table 1](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#tbl1), where the ratios of the probability of an AMOC collapse for various (*γ*<sub>1</sub>, *γ*<sub>2</sub>) values compared to the probability of an AMOC collapse under the standard parameters are listed.
 
-**Table 1.** The ratio of probabilities of an AMOC collapse under various hosing parameters (*γ*<sub>1</sub> and *γ*<sub>2</sub>) compared to the collapse under standard FAMOUS\_B calibrated hosing parameters for ϵ = 0.0055 ± 0.0008. The fractions of the hosing are (*A<sub>N</sub>*, *A<sub>T</sub>*, *A<sub>S</sub>*, *A*<sub>IP</sub>) = (*γ*<sub>1</sub>, 1 − *γ*<sub>1</sub>, −*γ*<sub>2</sub>, *γ*<sub>2</sub> − 1), so increasing *γ*<sub>1</sub> results in more freshwater hosing in the *N* box and less in the *T* box and increasing *γ*<sub>2</sub> results in more salinity compensation in the *S* box and less in the IP box. The bold values indicate an increased likelihood of an AMOC collapse.
+**Table 1.**
+
+The ratio of probabilities of an AMOC collapse under various hosing parameters (*γ*<sub>1</sub> and *γ*<sub>2</sub>) compared to the collapse under standard FAMOUS\_B calibrated hosing parameters for ϵ = 0.0055 ± 0.0008. The fractions of the hosing are (*A<sub>N</sub>*, *A<sub>T</sub>*, *A<sub>S</sub>*, *A*<sub>IP</sub>) = (*γ*<sub>1</sub>, 1 − *γ*<sub>1</sub>, −*γ*<sub>2</sub>, *γ*<sub>2</sub> − 1), so increasing *γ*<sub>1</sub> results in more freshwater hosing in the *N* box and less in the *T* box and increasing *γ*<sub>2</sub> results in more salinity compensation in the *S* box and less in the IP box. The bold values indicate an increased likelihood of an AMOC collapse.
 
 ![Table 1](https://journals.ametsoc.org/view/journals/phoc/54/12/full-JPO-D-23-0234.1-t1.jpg)
 
@@ -525,11 +529,11 @@ Last, this study’s relevance relies on the present-day AMOC being in a multist
 
 It will obviously be a challenge to compute instantons in spatially extended models of the AMOC that are governed by SPDEs, which would provide the identification of the most vulnerable freshwater forcing regions to tip the AMOC. From this, likely ensemble simulations can be designed to optimize the probability of a noise-induced AMOC transition, which can possibly be used in global climate models. Also—given a computed probability of an AMOC collapse ([Castellana et al. 2019](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib6))—the probabilities for other forcing scenarios in the low-noise limit can be computed. Last, as instantons have been used as precursors for noise-induced tipping in more simplified models ([Giorgini et al. 2020](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib16)), it is worth exploring whether they can be used to identify early warning signals of an approaching AMOC collapse.
 
-## Acknowledgments
+## Acknowledgments.
 
 We thank Reyk Börner, Raphael Römer, Jason Frank, and the two anonymous reviewers for their insightful suggestions. J.S. and H.A.D. are funded by the European Research Council through ERC-AdG project TAOC (Project 101055096). T.G. acknowledges support from EPSRC projects EP/T011866/1 and EP/V013319/1. For the purpose of open access, the authors have applied a Creative Commons Attribution (CC BY) licence to any author accepted manuscript version arising from this submission.
 
-## Data availability statement
+## Data availability statement.
 
 The results can be readily reproduced using the described method and the stated parameter values.
 
@@ -593,7 +597,9 @@ where *f<sub>λ</sub>* &gt; 1 is a factor to update *λ*. The algorithm searches
 
 In [Table B1](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#tblB1), the parameter values of the nondimensional model are provided. The volumes and transports are written in units 10<sup>6</sup> m<sup>3</sup> and Sverdrups, respectively, such that most parameters have an order of magnitude $\mathcal{O}{(10^{- 2})}–\mathcal{O}{(10^{2})}$. The parameters that do not fullfill this always occur in reasonable ratios: *t<sub>d</sub>*/*V*<sub>0</sub> ∼ 0.315 36 × 10<sup>−6</sup> m<sup>−3</sup> s and *C*/(*S*<sub>0</sub>*V*<sub>0</sub>) ∼ 127.
 
-**Table B1.** Used parameter values.
+**Table B1.**
+
+Used parameter values.
 
 ![Table B1](https://journals.ametsoc.org/view/journals/phoc/54/12/full-JPO-D-23-0234.1-tB1.jpg)
 
@@ -627,102 +633,102 @@ $$
 
 ## References (50 total, showing 50)
 
-- Alkhayuon, H., P. Ashwin, L. C. Jackson, C. Quinn, and R. A. Wood, 2019: Basin bifurcations, oscillatory instability and rate-induced thresholds for Atlantic meridional overturning circulation in a global oceanic box model. <em>Proc. Roy. Soc.</em>, **475A**, 20190051, https://doi.org/10.1098/rspa.2019.0051.
+- Alkhayuon, H., P. Ashwin, L. C. Jackson, C. Quinn, and R. A. Wood, 2019: Basin bifurcations, oscillatory instability and rate-induced thresholds for Atlantic meridional overturning circulation in a global oceanic box model. <em>Proc. Roy. Soc.</em>, **475A**, 20190051, [https://doi.org/10.1098/rspa.2019.0051](https://doi.org/10.1098/rspa.2019.0051).
 
-- Blyuss, K. B., and Y. N. Kyrychko, 2023: Sex, ducks, and rock “n” roll: Mathematical model of sexual response. <em>Chaos</em>, **33**, 043106, https://doi.org/10.1063/5.0143190.
+- Blyuss, K. B., and Y. N. Kyrychko, 2023: Sex, ducks, and rock “n” roll: Mathematical model of sexual response. <em>Chaos</em>, **33**, 043106, [https://doi.org/10.1063/5.0143190](https://doi.org/10.1063/5.0143190).
 
-- Boers, N., 2021: Observation-based early-warning signals for a collapse of the Atlantic Meridional Overturning Circulation. <em>Nat. Climate Change</em>, **11**, 680–688, https://doi.org/10.1038/s41558-021-01097-4.
+- Boers, N., 2021: Observation-based early-warning signals for a collapse of the Atlantic Meridional Overturning Circulation. <em>Nat. Climate Change</em>, **11**, 680–688, [https://doi.org/10.1038/s41558-021-01097-4](https://doi.org/10.1038/s41558-021-01097-4).
 
-- Börner, R., R. Deeley, R. Römer, T. Grafke, V. Lucarini, and U. Feudel, 2023: Saddle avoidance of noise-induced transitions in multiscale systems. arXiv, 2311.10231v4, https://doi.org/10.48550/arXiv.2311.10231.
+- Börner, R., R. Deeley, R. Römer, T. Grafke, V. Lucarini, and U. Feudel, 2023: Saddle avoidance of noise-induced transitions in multiscale systems. arXiv, 2311.10231v4, [https://doi.org/10.48550/arXiv.2311.10231](https://doi.org/10.48550/arXiv.2311.10231).
 
-- Caesar, L., S. Rahmstorf, A. Robinson, G. Feulner, and V. Saba, 2018: Observed fingerprint of a weakening Atlantic Ocean overturning circulation. <em>Nature</em>, **556**, 191–196, https://doi.org/10.1038/s41586-018-0006-5.
+- Caesar, L., S. Rahmstorf, A. Robinson, G. Feulner, and V. Saba, 2018: Observed fingerprint of a weakening Atlantic Ocean overturning circulation. <em>Nature</em>, **556**, 191–196, [https://doi.org/10.1038/s41586-018-0006-5](https://doi.org/10.1038/s41586-018-0006-5).
 
-- Castellana, D., S. Baars, F. W. Wubs, and H. A. Dijkstra, 2019: Transition probabilities of noise-induced transitions of the Atlantic Ocean circulation. <em>Sci. Rep.</em>, **9**, 20284, https://doi.org/10.1038/s41598-019-56435-6.
+- Castellana, D., S. Baars, F. W. Wubs, and H. A. Dijkstra, 2019: Transition probabilities of noise-induced transitions of the Atlantic Ocean circulation. <em>Sci. Rep.</em>, **9**, 20284, [https://doi.org/10.1038/s41598-019-56435-6](https://doi.org/10.1038/s41598-019-56435-6).
 
-- Cessi, P., 1994: A simple box model of stochastically forced thermohaline flow. <em>J. Phys. Oceanogr.</em>, **24**, 1911–1920, https://doi.org/10.1175/1520-0485(1994)024<1911:ASBMOS&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(1994)024<1911:asbmos>2.0.co;2
+- Cessi, P., 1994: A simple box model of stochastically forced thermohaline flow. <em>J. Phys. Oceanogr.</em>, **24**, 1911–1920, [https://doi.org/10.1175/1520-0485(1994)024<1911:ASBMOS&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%281994%29024%3C1911:ASBMOS%3E2.0.CO;2).
 
-- Cimatoribus, A. A., S. S. Drijfhout, and H. A. Dijkstra, 2014: Meridional overturning circulation: Stability and ocean feedbacks in a box model. <em>Climate Dyn.</em>, **42**, 311–328, https://doi.org/10.1007/s00382-012-1576-9.
+- Cimatoribus, A. A., S. S. Drijfhout, and H. A. Dijkstra, 2014: Meridional overturning circulation: Stability and ocean feedbacks in a box model. <em>Climate Dyn.</em>, **42**, 311–328, [https://doi.org/10.1007/s00382-012-1576-9](https://doi.org/10.1007/s00382-012-1576-9).
 
-- Dee, D. P., and Coauthors, 2011: The era-interim reanalysis: Configuration and performance of the data assimilation system. <em>Quart. J. Roy. Meteor. Soc.</em>, **137**, 553–597, https://doi.org/10.1002/qj.828.
+- Dee, D. P., and Coauthors, 2011: The era-interim reanalysis: Configuration and performance of the data assimilation system. <em>Quart. J. Roy. Meteor. Soc.</em>, **137**, 553–597, [https://doi.org/10.1002/qj.828](https://doi.org/10.1002/qj.828).
 
-- de Vries, P., and S. L. Weber, 2005: The Atlantic freshwater budget as a diagnostic for the existence of a stable shut down of the meridional overturning circulation. <em>Geophys. Res. Lett.</em>, **32**, L09606, https://doi.org/10.1029/2004GL021450.
+- de Vries, P., and S. L. Weber, 2005: The Atlantic freshwater budget as a diagnostic for the existence of a stable shut down of the meridional overturning circulation. <em>Geophys. Res. Lett.</em>, **32**, L09606, [https://doi.org/10.1029/2004GL021450](https://doi.org/10.1029/2004GL021450).
 
-- Dijkstra, H. A., 2007: Characterization of the multiple equilibria regime in a global ocean model. <em>Tellus</em>, **59A**, 695–705, https://doi.org/10.1111/j.1600-0870.2007.00267.x.
+- Dijkstra, H. A., 2007: Characterization of the multiple equilibria regime in a global ocean model. <em>Tellus</em>, **59A**, 695–705, [https://doi.org/10.1111/j.1600-0870.2007.00267.x](https://doi.org/10.1111/j.1600-0870.2007.00267.x).
 
-- Ditlevsen, P. D., and S. J. Johnsen, 2010: Tipping points: Early warning and wishful thinking. <em>Geophys. Res. Lett.</em>, **37**, L19703, https://doi.org/10.1029/2010GL044486.
+- Ditlevsen, P. D., and S. J. Johnsen, 2010: Tipping points: Early warning and wishful thinking. <em>Geophys. Res. Lett.</em>, **37**, L19703, [https://doi.org/10.1029/2010GL044486](https://doi.org/10.1029/2010GL044486).
 
-- Ditlevsen, P. D., and S. Ditlevsen, 2023: Warning of a forthcoming collapse of the Atlantic meridional overturning circulation. <em>Nat. Commun.</em>, **14**, 4254, https://doi.org/10.1038/s41467-023-39810-w.
+- Ditlevsen, P. D., and S. Ditlevsen, 2023: Warning of a forthcoming collapse of the Atlantic meridional overturning circulation. <em>Nat. Commun.</em>, **14**, 4254, [https://doi.org/10.1038/s41467-023-39810-w](https://doi.org/10.1038/s41467-023-39810-w).
 
-- Frajka-Williams, E., and Coauthors, 2019: Atlantic meridional overturning circulation: Observed transport and variability. <em>Front. Mar. Sci.</em>, **6**, 260, https://doi.org/10.3389/fmars.2019.00260.
+- Frajka-Williams, E., and Coauthors, 2019: Atlantic meridional overturning circulation: Observed transport and variability. <em>Front. Mar. Sci.</em>, **6**, 260, [https://doi.org/10.3389/fmars.2019.00260](https://doi.org/10.3389/fmars.2019.00260).
 
 - Freidlin, M. I., and A. D. Wentzell, 1998: *Random Perturbations*. Springer, 430 pp.
 
-- Giorgini, L. T., S. H. Lim, W. Moon, and J. S. Wettlaufer, 2020: Precursors to rare events in stochastic resonance. <em>Europhys. Lett.</em>, **129**, 40003, https://doi.org/10.1209/0295-5075/129/40003.
+- Giorgini, L. T., S. H. Lim, W. Moon, and J. S. Wettlaufer, 2020: Precursors to rare events in stochastic resonance. <em>Europhys. Lett.</em>, **129**, 40003, [https://doi.org/10.1209/0295-5075/129/40003](https://doi.org/10.1209/0295-5075/129/40003).
 
-- Grafke, T., and E. Vanden-Eijnden, 2019: Numerical computation of rare events via large deviation theory. <em>Chaos</em>, **29**, 063118, https://doi.org/10.1063/1.5084025.
+- Grafke, T., and E. Vanden-Eijnden, 2019: Numerical computation of rare events via large deviation theory. <em>Chaos</em>, **29**, 063118, [https://doi.org/10.1063/1.5084025](https://doi.org/10.1063/1.5084025).
 
-- Grafke, T., R. Grauer, and T. Schäfer, 2015: The instanton method and its numerical implementation in fluid mechanics. <em>J. Phys. A: Math. Theor.</em>, **48**, 333001, https://doi.org/10.1088/1751-8113/48/33/333001.
+- Grafke, T., R. Grauer, and T. Schäfer, 2015: The instanton method and its numerical implementation in fluid mechanics. <em>J. Phys. A: Math. Theor.</em>, **48**, 333001, [https://doi.org/10.1088/1751-8113/48/33/333001](https://doi.org/10.1088/1751-8113/48/33/333001).
 
-- Hawkins, E., R. S. Smith, L. C. Allison, J. M. Gregory, T. J. Woollings, H. Pohlmann, and B. De Cuevas, 2011: Bistability of the Atlantic overturning circulation in a global climate model and links to ocean freshwater transport. <em>Geophys. Res. Lett.</em>, **38**, L10605, https://doi.org/10.1029/2011GL047208.
+- Hawkins, E., R. S. Smith, L. C. Allison, J. M. Gregory, T. J. Woollings, H. Pohlmann, and B. De Cuevas, 2011: Bistability of the Atlantic overturning circulation in a global climate model and links to ocean freshwater transport. <em>Geophys. Res. Lett.</em>, **38**, L10605, [https://doi.org/10.1029/2011GL047208](https://doi.org/10.1029/2011GL047208).
 
-- Hestenes, M. R., 1969: Multiplier and gradient methods. <em>J. Optim. Theory Appl.</em>, **4**, 303–320, https://doi.org/10.1007/BF00927673.
+- Hestenes, M. R., 1969: Multiplier and gradient methods. <em>J. Optim. Theory Appl.</em>, **4**, 303–320, [https://doi.org/10.1007/BF00927673](https://doi.org/10.1007/BF00927673).
 
-- Hofmann, M., and S. Rahmstorf, 2009: On the stability of the Atlantic meridional overturning circulation. <em>Proc. Natl. Acad. Sci. USA</em>, **106**, 20 584–20 589, https://doi.org/10.1073/pnas.0909146106.
+- Hofmann, M., and S. Rahmstorf, 2009: On the stability of the Atlantic meridional overturning circulation. <em>Proc. Natl. Acad. Sci. USA</em>, **106**, 20 584–20 589, [https://doi.org/10.1073/pnas.0909146106](https://doi.org/10.1073/pnas.0909146106).
 
-- Huisman, S. E., M. Den Toom, H. A. Dijkstra, and S. Drijfhout, 2010: An indicator of the multiple equilibria regime of the Atlantic meridional overturning circulation. <em>J. Phys. Oceanogr.</em>, **40**, 551–567, https://doi.org/10.1175/2009JPO4215.1.
+- Huisman, S. E., M. Den Toom, H. A. Dijkstra, and S. Drijfhout, 2010: An indicator of the multiple equilibria regime of the Atlantic meridional overturning circulation. <em>J. Phys. Oceanogr.</em>, **40**, 551–567, [https://doi.org/10.1175/2009JPO4215.1](https://doi.org/10.1175/2009JPO4215.1).
 
-- Jackson, L. C., 2013: Shutdown and recovery of the AMOC in a coupled global climate model: The role of the advective feedback. <em>Geophys. Res. Lett.</em>, **40**, 1182–1188, https://doi.org/10.1002/grl.50289.
+- Jackson, L. C., 2013: Shutdown and recovery of the AMOC in a coupled global climate model: The role of the advective feedback. <em>Geophys. Res. Lett.</em>, **40**, 1182–1188, [https://doi.org/10.1002/grl.50289](https://doi.org/10.1002/grl.50289).
 
-- Jackson, L. C., and R. A. Wood, 2018: Hysteresis and resilience of the AMOC in an eddy-permitting GCM. <em>Geophys. Res. Lett.</em>, **45**, 8547–8556, https://doi.org/10.1029/2018GL078104.
+- Jackson, L. C., and R. A. Wood, 2018: Hysteresis and resilience of the AMOC in an eddy-permitting GCM. <em>Geophys. Res. Lett.</em>, **45**, 8547–8556, [https://doi.org/10.1029/2018GL078104](https://doi.org/10.1029/2018GL078104).
 
-- Jackson, L. C., and Coauthors, 2023: Understanding AMOC stability: The North Atlantic Hosing Model Intercomparison Project. <em>Geosci. Model Dev.</em>, **16**, 1975–1995, https://doi.org/10.5194/gmd-16-1975-2023.
+- Jackson, L. C., and Coauthors, 2023: Understanding AMOC stability: The North Atlantic Hosing Model Intercomparison Project. <em>Geosci. Model Dev.</em>, **16**, 1975–1995, [https://doi.org/10.5194/gmd-16-1975-2023](https://doi.org/10.5194/gmd-16-1975-2023).
 
-- Jacques-Dumas, V., R. M. van Westen, and H. A. Dijkstra, 2024: Estimation of AMOC transition probabilities using a machine learning based rare-event algorithm. arXiv, 2401.10800v3, https://doi.org/10.48550/arXiv.2401.10800.
+- Jacques-Dumas, V., R. M. van Westen, and H. A. Dijkstra, 2024: Estimation of AMOC transition probabilities using a machine learning based rare-event algorithm. arXiv, 2401.10800v3, [https://doi.org/10.48550/arXiv.2401.10800](https://doi.org/10.48550/arXiv.2401.10800).
 
-- Lenton, T. M., and Coauthors, 2007: Effects of atmospheric dynamics and ocean resolution on bi-stability of the thermohaline circulation examined using the Grid Enabled Integrated Earth system modelling (GENIE) framework. <em>Climate Dyn.</em>, **29**, 591–613, https://doi.org/10.1007/s00382-007-0254-9.
+- Lenton, T. M., and Coauthors, 2007: Effects of atmospheric dynamics and ocean resolution on bi-stability of the thermohaline circulation examined using the Grid Enabled Integrated Earth system modelling (GENIE) framework. <em>Climate Dyn.</em>, **29**, 591–613, [https://doi.org/10.1007/s00382-007-0254-9](https://doi.org/10.1007/s00382-007-0254-9).
 
-- Lenton, T. M., H. Held, E. Kriegler, J. W. Hall, W. Lucht, S. Rahmstorf, and H. J. Schellnhuber, 2008: Tipping elements in the Earth’s climate system. <em>Proc. Natl. Acad. Sci. USA</em>, **105**, 1786–1793, https://doi.org/10.1073/pnas.0705414105.
+- Lenton, T. M., H. Held, E. Kriegler, J. W. Hall, W. Lucht, S. Rahmstorf, and H. J. Schellnhuber, 2008: Tipping elements in the Earth’s climate system. <em>Proc. Natl. Acad. Sci. USA</em>, **105**, 1786–1793, [https://doi.org/10.1073/pnas.0705414105](https://doi.org/10.1073/pnas.0705414105).
 
-- Lucarini, V., and P. H. Stone, 2005: Thermohaline circulation stability: A box model study. Part I: Uncoupled model. <em>J. Climate</em>, **18**, 501–513, https://doi.org/10.1175/JCLI-3278.1.
+- Lucarini, V., and P. H. Stone, 2005: Thermohaline circulation stability: A box model study. Part I: Uncoupled model. <em>J. Climate</em>, **18**, 501–513, [https://doi.org/10.1175/JCLI-3278.1](https://doi.org/10.1175/JCLI-3278.1).
 
-- Marotzke, J., 2000: Abrupt climate change and thermohaline circulation: Mechanisms and predictability. <em>Proc. Natl. Acad. Sci. USA</em>, **97**, 1347–1350, https://doi.org/10.1073/pnas.97.4.1347.
+- Marotzke, J., 2000: Abrupt climate change and thermohaline circulation: Mechanisms and predictability. <em>Proc. Natl. Acad. Sci. USA</em>, **97**, 1347–1350, [https://doi.org/10.1073/pnas.97.4.1347](https://doi.org/10.1073/pnas.97.4.1347).
 
-- Mecking, J. V., S. S. Drijfhout, L. C. Jackson, and M. B. Andrews, 2017: The effect of model bias on Atlantic freshwater transport and implications for AMOC bi-stability. <em>Tellus</em>, **69A**, 1299910, https://doi.org/10.1080/16000870.2017.1299910.
+- Mecking, J. V., S. S. Drijfhout, L. C. Jackson, and M. B. Andrews, 2017: The effect of model bias on Atlantic freshwater transport and implications for AMOC bi-stability. <em>Tellus</em>, **69A**, 1299910, [https://doi.org/10.1080/16000870.2017.1299910](https://doi.org/10.1080/16000870.2017.1299910).
 
 - Mikosch, T., 1998: *Elementary Stochastic Calculus with Finance in View*. World Scientific, 212 pp.
 
 - Nocedal, J., and S. J. Wright, 1999: *Numerical Optimization*. Springer, 636 pp.
 
-- Puhalskii, A., 2004: On some degenerate large deviation problems. <em>Electron. J. Probab.</em>, **9**, 862–886, https://doi.org/10.1214/EJP.v9-232.
+- Puhalskii, A., 2004: On some degenerate large deviation problems. <em>Electron. J. Probab.</em>, **9**, 862–886, [https://doi.org/10.1214/EJP.v9-232](https://doi.org/10.1214/EJP.v9-232).
 
-- Rahmstorf, S., 1996: On the freshwater forcing and transport of the Atlantic thermohaline circulation. <em>Climate Dyn.</em>, **12**, 799–811, https://doi.org/10.1007/s003820050144.
+- Rahmstorf, S., 1996: On the freshwater forcing and transport of the Atlantic thermohaline circulation. <em>Climate Dyn.</em>, **12**, 799–811, [https://doi.org/10.1007/s003820050144](https://doi.org/10.1007/s003820050144).
 
-- Rahmstorf, S., and Coauthors, 2005: Thermohaline circulation hysteresis: A model intercomparison. <em>Geophys. Res. Lett.</em>, **32**, L23605, https://doi.org/10.1029/2005GL023655.
+- Rahmstorf, S., and Coauthors, 2005: Thermohaline circulation hysteresis: A model intercomparison. <em>Geophys. Res. Lett.</em>, **32**, L23605, [https://doi.org/10.1029/2005GL023655](https://doi.org/10.1029/2005GL023655).
 
-- Romanou, A., and Coauthors, 2023: Stochastic bifurcation of the North Atlantic circulation under a midrange future climate scenario with the NASA-GISS modelE. <em>J. Climate</em>, **36**, 6141–6161, https://doi.org/10.1175/JCLI-D-22-0536.1.
+- Romanou, A., and Coauthors, 2023: Stochastic bifurcation of the North Atlantic circulation under a midrange future climate scenario with the NASA-GISS modelE. <em>J. Climate</em>, **36**, 6141–6161, [https://doi.org/10.1175/JCLI-D-22-0536.1](https://doi.org/10.1175/JCLI-D-22-0536.1).
 
-- Rooth, C., 1982: Hydrology and ocean circulation. <em>Prog. Oceanogr.</em>, **11**, 131–149, https://doi.org/10.1016/0079-6611(82)90006-4.
+- Rooth, C., 1982: Hydrology and ocean circulation. <em>Prog. Oceanogr.</em>, **11**, 131–149, [https://doi.org/10.1016/0079-6611(82)90006-4](https://doi.org/10.1016/0079-6611%2882%2990006-4).
 
-- Schorlepp, T., T. Grafke, S. May, and R. Grauer, 2022: Spontaneous symmetry breaking for extreme vorticity and strain in the three-dimensional Navier–Stokes equations. <em>Philos. Trans. Roy. Soc.</em>, **A380**, 20210051, https://doi.org/10.1098/rsta.2021.0051.
+- Schorlepp, T., T. Grafke, S. May, and R. Grauer, 2022: Spontaneous symmetry breaking for extreme vorticity and strain in the three-dimensional Navier–Stokes equations. <em>Philos. Trans. Roy. Soc.</em>, **A380**, 20210051, [https://doi.org/10.1098/rsta.2021.0051](https://doi.org/10.1098/rsta.2021.0051).
 
-- Smith, R. S., 2012: The FAMOUS climate model (versions XFXWB and XFHCC): Description update to version XDBUA. <em>Geosci. Model Dev.</em>, **5**, 269–276, https://doi.org/10.5194/gmd-5-269-2012.
+- Smith, R. S., 2012: The FAMOUS climate model (versions XFXWB and XFHCC): Description update to version XDBUA. <em>Geosci. Model Dev.</em>, **5**, 269–276, [https://doi.org/10.5194/gmd-5-269-2012](https://doi.org/10.5194/gmd-5-269-2012).
 
-- Smith, R. S., and J. M. Gregory, 2009: A study of the sensitivity of ocean overturning circulation and climate to freshwater input in different regions of the North Atlantic. <em>Geophys. Res. Lett.</em>, **36**, L15701, https://doi.org/10.1029/2009GL038607.
+- Smith, R. S., and J. M. Gregory, 2009: A study of the sensitivity of ocean overturning circulation and climate to freshwater input in different regions of the North Atlantic. <em>Geophys. Res. Lett.</em>, **36**, L15701, [https://doi.org/10.1029/2009GL038607](https://doi.org/10.1029/2009GL038607).
 
-- Smith, R. S., J. M. Gregory, and A. Osprey, 2008: A description of the FAMOUS (version XDBUA) climate model and control run. <em>Geosci. Model Dev.</em>, **1**, 53–68, https://doi.org/10.5194/gmd-1-53-2008.
+- Smith, R. S., J. M. Gregory, and A. Osprey, 2008: A description of the FAMOUS (version XDBUA) climate model and control run. <em>Geosci. Model Dev.</em>, **1**, 53–68, [https://doi.org/10.5194/gmd-1-53-2008](https://doi.org/10.5194/gmd-1-53-2008).
 
-- Srokosz, M. A., N. P. Holliday, and H. L. Bryden, 2023: Atlantic overturning: New observations and challenges. <em>Philos. Trans. Roy. Soc.</em>, **A381**, 20220196, https://doi.org/10.1098/rsta.2022.0196.
+- Srokosz, M. A., N. P. Holliday, and H. L. Bryden, 2023: Atlantic overturning: New observations and challenges. <em>Philos. Trans. Roy. Soc.</em>, **A381**, 20220196, [https://doi.org/10.1098/rsta.2022.0196](https://doi.org/10.1098/rsta.2022.0196).
 
-- Stommel, H., 1961: Thermohaline convection with two stable regimes of flow. <em>Tellus</em>, **13A**, 224–230, https://doi.org/10.3402/tellusa.v13i2.9491.
+- Stommel, H., 1961: Thermohaline convection with two stable regimes of flow. <em>Tellus</em>, **13A**, 224–230, [https://doi.org/10.3402/tellusa.v13i2.9491](https://doi.org/10.3402/tellusa.v13i2.9491).
 
 - Taylor, J. R., 2005: *Classical Mechanics*. Vol. 1. Springer, 808 pp.
 
-- Timmermann, A., and G. Lohmann, 2000: Noise-induced transitions in a simplified model of the thermohaline circulation. <em>J. Phys. Oceanogr.</em>, **30**, 1891–1900, https://doi.org/10.1175/1520-0485(2000)030<1891:NITIAS&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(2000)030<1891:nitias>2.0.co;2
+- Timmermann, A., and G. Lohmann, 2000: Noise-induced transitions in a simplified model of the thermohaline circulation. <em>J. Phys. Oceanogr.</em>, **30**, 1891–1900, [https://doi.org/10.1175/1520-0485(2000)030<1891:NITIAS&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%282000%29030%3C1891:NITIAS%3E2.0.CO;2).
 
-- van Westen, R. M., and H. A. Dijkstra, 2023: Asymmetry of AMOC hysteresis in a state-of-the-art global climate model. <em>Geophys. Res. Lett.</em>, **50**, e2023GL106088, https://doi.org/10.1029/2023GL106088.
+- van Westen, R. M., and H. A. Dijkstra, 2023: Asymmetry of AMOC hysteresis in a state-of-the-art global climate model. <em>Geophys. Res. Lett.</em>, **50**, e2023GL106088, [https://doi.org/10.1029/2023GL106088](https://doi.org/10.1029/2023GL106088).
 
-- Weijer, W., and Coauthors, 2019: Stability of the Atlantic Meridional Overturning Circulation: A review and synthesis. <em>J. Geophys. Res. Oceans</em>, **124**, 5336–5375, https://doi.org/10.1029/2019JC015083.
+- Weijer, W., and Coauthors, 2019: Stability of the Atlantic Meridional Overturning Circulation: A review and synthesis. <em>J. Geophys. Res. Oceans</em>, **124**, 5336–5375, [https://doi.org/10.1029/2019JC015083](https://doi.org/10.1029/2019JC015083).
 
-- Woillez, E., and F. Bouchet, 2020: Instantons for the destabilization of the inner solar system. <em>Phys. Rev. Lett.</em>, **125**, 021101, https://doi.org/10.1103/PhysRevLett.125.021101.
+- Woillez, E., and F. Bouchet, 2020: Instantons for the destabilization of the inner solar system. <em>Phys. Rev. Lett.</em>, **125**, 021101, [https://doi.org/10.1103/PhysRevLett.125.021101](https://doi.org/10.1103/PhysRevLett.125.021101).
 
-- Wood, R. A., J. M. Rodríguez, R. S. Smith, L. C. Jackson, and E. Hawkins, 2019: Observable, low-order dynamical controls on thresholds of the Atlantic meridional overturning circulation. <em>Climate Dyn.</em>, **53**, 6815–6834, https://doi.org/10.1007/s00382-019-04956-1.
+- Wood, R. A., J. M. Rodríguez, R. S. Smith, L. C. Jackson, and E. Hawkins, 2019: Observable, low-order dynamical controls on thresholds of the Atlantic meridional overturning circulation. <em>Climate Dyn.</em>, **53**, 6815–6834, [https://doi.org/10.1007/s00382-019-04956-1](https://doi.org/10.1007/s00382-019-04956-1).

@@ -6,7 +6,7 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15040
+token_estimate: 15072
 ---
 
 # Patterns and Trends in Northern Hemisphere River Ice Phenology from 2000 to 2021

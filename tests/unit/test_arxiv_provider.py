@@ -15,7 +15,6 @@ from paper_fetch.providers import (
     _arxiv_atom,
     _arxiv_authors,
     _arxiv_html,
-    _arxiv_references,
 )
 from paper_fetch.providers.arxiv import ArxivClient
 from paper_fetch.providers.base import ProviderFailure
@@ -296,25 +295,27 @@ class ArxivProviderTests(unittest.TestCase):
     def test_arxiv_complex_table_falls_back_to_key_value_without_semantic_loss(
         self,
     ) -> None:
-        soup = _arxiv_html.BeautifulSoup(
+        extraction = _arxiv_html._extract_arxiv_html_markdown(
             """
-            <figure class="ltx_table" id="S1.T9">
+            <article class="ltx_document"><figure class="ltx_table" id="S1.T9">
               <figcaption><span class="ltx_tag ltx_tag_table">Table 9. </span>Grouped scores.</figcaption>
               <table class="ltx_tabular">
                 <tr><th>Group</th><th>Metric</th><th>Score</th></tr>
                 <tr><td>A</td><td>Loss</td><td>0.1</td></tr>
                 <tr><td>B</td><td>Accuracy</td></tr>
               </table>
-            </figure>
+            </figure></article>
             """,
-            "html.parser",
+            canonical_arxiv_html_url("2605.06667v1"),
+            metadata={},
         )
-        markdown, rendered, key_value_fallback = (
-            _arxiv_references._render_arxiv_table_block(soup.figure)
+        markdown = extraction.markdown_text
+        self.assertEqual(
+            extraction.diagnostics["extraction"]["table_block_rendered_count"], 1
         )
-
-        self.assertTrue(rendered)
-        self.assertTrue(key_value_fallback)
+        self.assertEqual(
+            extraction.diagnostics["extraction"]["table_key_value_fallback_count"], 1
+        )
         self.assertIn("**Table 9.** Grouped scores.", markdown)
         self.assertIn("- Group: A; Metric: Loss; Score: 0.1", markdown)
         self.assertIn("- Group: B; Metric: Accuracy", markdown)
@@ -548,3 +549,102 @@ def test_extended_data_text_panel_becomes_caption_without_losing_math():
     assert caption is not None
     assert "Extended Data Figure 1." in caption.get_text()
     assert "$x^2$" in caption.get_text()
+
+
+def test_source_sections_preserve_scopes_repetition_and_bibliography_controls():
+    from paper_fetch.models.codec import article_from_payload
+
+    arxiv_id = "2605.06667v1"
+    url = canonical_arxiv_html_url(arxiv_id)
+    words = (
+        "The measured difference remained visible throughout the complete observation period. "
+        * 50
+    )
+    entry = """<li class="ltx_bibitem"><span class="ltx_bibblock">Cited by research on download metrics.</span>
+    <span class="ltx_bibblock">Adjacent evidence. <span class="ltx_bib_links"><a href="/finder">Lookup</a></span></span>
+    <span class="ltx_bibblock ltx_bib_cited">Jump to citations</span></li>"""
+    html = f"""<article class="ltx_document"><h1 class="ltx_title_document">Study</h1>
+    <div class="ltx_abstract" lang="en"><h6 class="ltx_title_abstract">Summary</h6><p>Same.</p></div>
+    <div class="ltx_abstract" lang="de"><h6 class="ltx_title_abstract">Summary</h6><p>Same.</p></div>
+    <section id="scope"><h2>Permissions</h2><div><p>{words}</p></div>
+    <section><h3>References</h3><p>The report reads: An error in the conversion from LaTeX to XML has occurred.</p></section>
+    <div><p>Same.</p><ol start="5"><li><p>First observation.</p><p>Continuation of the choice.</p>
+    <math class="ltx_Math" display="block" alttext="x=y"><mi>x</mi></math></li></ol>
+    <figure class="ltx_table"><figcaption>Table 1. Measurements.</figcaption>
+    <table class="ltx_tabular"><tr><th>Value</th></tr><tr><td>28</td></tr></table><p>A nearby table note <a href="/detail">details</a>.</p></figure></div>
+    <figure class="ltx_figure" id="F1"><img src="chart.png"><figcaption>Repeated caption.</figcaption></figure>
+    <figure class="ltx_figure" id="F2"><img src="chart.png"><figcaption>Repeated caption.</figcaption></figure>
+    </section><section class="ltx_bibliography"><h2 class="ltx_title_bibliography">References</h2>
+    <p>An independent bibliography note.</p><ul class="ltx_biblist">{entry}{entry}</ul></section></article>"""
+    transport = RecordingTransport(
+        {("GET", url): http_response(url, html.encode(), "text/html")}
+    )
+    client = ArxivClient(transport, {})
+    client.api_enrichment_enabled = False
+    payload = client.fetch_raw_fulltext(_doi(arxiv_id), {"arxiv_id": arxiv_id})
+    model = client.to_article_model({"arxiv_id": arxiv_id}, payload)
+    restored = article_from_payload(model.to_dict())
+    md = restored.to_ai_markdown(
+        include_refs="all", max_tokens="full_text", asset_profile="all"
+    )
+    assert restored.quality.has_fulltext
+    assert [
+        (s.heading, s.language) for s in restored.sections if s.kind == "abstract"
+    ] == [("Summary", "en"), ("Summary", "de")]
+    assert md.count("Same.") == 3
+    assert md.count("Repeated caption.") == 2 and md.count("/chart.png)") == 2
+    assert "Lookup" not in md and "Jump to citations" not in md
+    assert (
+        md.count("Cited by research on download metrics.") == 2
+        and md.count("Adjacent evidence.") == 2
+    )
+    assert (
+        md.index("## Permissions")
+        < md.index("### References")
+        < md.index("5. First observation.")
+        < md.index("   Continuation of the choice.")
+        < md.index("x=y")
+        < md.index("Measurements.")
+        < md.index("A nearby table note [details](https://arxiv.org/detail).")
+        < md.index("An independent bibliography note.")
+    )
+    assert [
+        s.source_selector
+        for s in restored.sections
+        if s.heading == "Permissions" or s.text.startswith("Same.\n\n5.")
+    ] == [s.source_selector for s in model.sections if s.heading == "Permissions"] * 2
+
+
+def test_appendix_and_long_abstract_keep_partial_after_pdf_failure():
+    arxiv_id = "2605.06667v1"
+    url = canonical_arxiv_html_url(arxiv_id)
+    pdf = canonical_arxiv_pdf_url(arxiv_id)
+    words = (
+        "Ancillary commentary provides supplementary details about the measurements. "
+        * 100
+    )
+    html = f'<article class="ltx_document"><div class="ltx_abstract"><h2>Abstract</h2><p>Published summary.</p></div><section class="ltx_appendix"><h2>Appendix</h2><p>{words}</p></section></article>'
+    from unittest.mock import patch
+
+    transport = RecordingTransport(
+        {("GET", url): http_response(url, html.encode(), "text/html")}
+    )
+    client = ArxivClient(transport, {})
+    client.api_enrichment_enabled = False
+    with patch.object(
+        client,
+        "_fetch_pdf_payload",
+        side_effect=ProviderFailure("no_result", f"No PDF at {pdf}"),
+    ) as fallback:
+        result = client.fetch_raw_fulltext(_doi(arxiv_id), {"arxiv_id": arxiv_id})
+    fallback.assert_called_once()
+    article = client.to_article_model({"arxiv_id": arxiv_id}, result)
+    assert (
+        article.quality.content_kind == "abstract_only"
+        and not article.quality.has_fulltext
+    )
+    assert [(s.heading, s.kind) for s in article.sections] == [
+        ("Abstract", "abstract"),
+        ("Appendix", "back_matter"),
+    ]
+    assert "Ancillary commentary" in article.to_ai_markdown(max_tokens="full_text")

@@ -15,7 +15,7 @@ token_estimate: 7498
 
 **Abstract.** Most research on computational thinking has been conducted in urban or technologically advantaged settings, leaving its applicability in rural environments largely unexplored. This study addresses that gap by evaluating the effectiveness of a computational thinking-based pedagogical strategy on problem-solving skills among tenth-grade students in a rural Colombian school. Using a quasi-experimental design with control group and pre/post-test measurements, three dimensions were assessed: computational concepts, required tasks, and evaluative capacities. The intervention, consisting of six constructivist-oriented sessions mediated through the MakeCode environment, led to significant improvements in the experimental group. A repeated measures analysis of variance confirmed substantial effects across all dimensions, with no significant influence from sociodemographic or academic variables. These findings indicate that complex problem-solving skills can be developed through accessible pedagogical strategies within rural school contexts characterized by limited technological infrastructure. The study provides empirical evidence supporting the integration of computational thinking in rural education through replicable and context-sensitive approaches.
 
-## Introduction
+## I. Introduction
 
 In contemporary societies, individuals face everyday challenges that demand effective responses and structured solutions. Ortiz et al.<sup>1</sup> argue that children and adolescents must be prepared to confront today’s demands. This calls for the early development of cognitive and socioemotional skills such as critical thinking and problem-solving. The latter is recognized as a key twenty-first-century competency<sup>2</sup> that enables individuals to navigate complex and shifting environments. UNESCO<sup>3</sup> defines problem-solving as the ability to analyze and apply creative and innovative strategies.
 
@@ -25,7 +25,7 @@ One example is the Francisco de Paula Santander Educational Institution (IEFPS),
 
 For this reason, the school was chosen as a case study, as it reflects the structural conditions faced by many rural schools across Latin America. In this context, we propose a pedagogical strategy focused on computational thinking as a formative path to promote problem-solving skills. George-Reyes et al.<sup>5</sup> point out that this approach allows educators to address educational challenges through a conceptual framework tailored to real-world contexts. According to Seehorn et al.<sup>6</sup>, computational thinking involves processes such as decomposition, abstraction, algorithmic formulation, and structured design to tackle complex problems.
 
-## Theoretical Framework
+## II. Theoretical Framework
 
 Since its original formulation by Wing<sup>7</sup>, computational thinking has been closely linked to problem solving, system design, and the understanding of human behavior. It has since become an interdisciplinary tool for addressing both mathematical and social issues<sup>8</sup>. At the curricular level, it has been promoted by organizations such as the CSTA, which advocate for its integration into the education systems of the United States and Canada. Brennan and Resnick<sup>9</sup> redefined it through the Scratch programming language, identifying three core components: computational concepts, practices, and perspectives aimed at expressing oneself, connecting with others, and engaging in inquiry.
 
@@ -49,7 +49,7 @@ H0: There are no significant differences in these dimensions before and after th
 
 This study contributes to ongoing debates on how to translate conceptual frameworks of computational thinking into formative strategies that are context-sensitive, measurable, and replicable in educational settings marked by structural vulnerability. Its empirical contribution aims to strengthen a nascent agenda of pedagogical innovation with territorial equity in Latin America.
 
-## Methodology
+## III. Methodology
 
 This study followed a quantitative approach grounded in principles such as objective measurement, hypothesis formulation and testing, structured experimentation, and rigorous statistical analysis, as proposed by Jaime-Mirabal and Ladino-Luna<sup>35</sup> and Lim and Luo<sup>36</sup>. Its objective was to assess the impact of a pedagogical strategy based on computational thinking on three key dimensions: computational concepts, required tasks, and evaluative capacities, among upper secondary students in a rural Colombian setting.
 
@@ -65,7 +65,7 @@ The methodological approach adopted in this study reflects the principles of app
 
 The study complied with the fundamental principles of the Declaration of Helsinki. Participants’ rights, dignity, and well-being were protected through confidentiality protocols and the implementation of informed consent procedures involving both students and their parents. Ethical approval was granted by the institutional review board of the university where the authors are affiliated, under registration number FCSH1702T1001/COL0023742.
 
-## Findings
+## IV. Findings
 
 The implementation of the pedagogical strategy began on November 2, 2022, with an initial diagnostic test administered to both the quasi-experimental and control groups. The test used was the Computational Thinking assessment developed by Román-González, structured around the three dimensions outlined in the methodology, providing a clear baseline for designing the intervention.
 
@@ -81,9 +81,9 @@ To develop the required task dimension, students practiced sequencing and debugg
 
 Across all three assessed dimensions, students in the experimental group showed sustained improvement. Statistical analysis, based on a repeated-measures mixed model, revealed not only significant effects over time but also clear differences between students who participated in the strategy and those who did not. These gains were consistently strong and educationally meaningful, with partial eta-squared values exceeding.81 across all dimensions, indicating a robust impact of the intervention. As shown in Table I, the most pronounced improvements emerged in the computational concepts dimension.
 
-![Table I](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/6245520/11315891/11417163/prett.t1-3668995-large.gif)
-
 **TABLE I** Pre/Post-Test Outcomes by Dimension and Group
+
+![Table I](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/6245520/11315891/11417163/prett.t1-3668995-large.gif)
 
 The experimental group improved from a mean of 0.447 to 0.785, a difference of 0.338 ($\Delta =$.338, p <.001). In contrast, the control group declined from 0.475 to 0.413 ($\Delta =$–.062, p <.001). This positive shift in the intervention group was particularly evident in their understanding of basic structures such as sequences, loops, and conditionals. The interaction between time and group was statistically significant and substantial in magnitude (F(1, 42) = 282.96, $\eta ^{2} =$.871), confirming that the observed changes were attributable to the pedagogical experience rather than the mere passage of time.
 
@@ -93,7 +93,7 @@ Regarding the evaluative capacity dimension, which includes complex processes su
 
 Finally, the study explored whether the observed improvements were influenced by sociodemographic or academic characteristics using Hayes’s PROCESS macro (models 1 and 4). The results were conclusive: no significant moderation or mediation effects were found. In every case, R<sup>2</sup>-change values were marginal (between 0.0000 and 0.0038), F values ranged from 0.0036 to 0.1592, and all p-values exceeded.69. Confidence intervals included zero across all comparisons (e.g., gender in computational concepts: 95% CI = \[–.1140,.1210\]; academic average: 95% CI = \[–.0156,.0252\]). These findings reinforce the robustness and equity of the strategy’s educational impact, showing no bias based on gender, family structure, or prior academic performance.
 
-## Discussion
+## V. Discussion
 
 The results confirm both hypotheses and demonstrate the formative impact of a context-sensitive intervention grounded in clear pedagogical principles. Observed effect magnitudes should therefore be interpreted in light of the study’s intensive and short-term design, the relative homogeneity of the participant groups, and the theoretical alignment between the pedagogical intervention and the assessment framework employed. Under these methodological conditions, large within-group effect sizes are plausible in educational research focused on instructional feasibility and internal coherence rather than population-level inference.
 
@@ -113,7 +113,7 @@ Theoretically, the findings align with contributions from Román-González<sup>1
 
 The central contribution of this study lies in showing that complex conceptual frameworks can be translated into actionable teaching strategies in challenging environments. This helps to bridge the gap between theory and implementation while opening new possibilities for incorporating computational thinking into the educational agenda of regions historically excluded from pedagogical innovation. The evidence affirms that the integration of instructional design, accessible technological mediation, and collaborative work can generate meaningful learning conditions without reproducing imported models that fail to reflect local realities.
 
-## Conclusion and Limitations
+## VI. Conclusion and Limitations
 
 This study confirmed that a pedagogical strategy based on computational thinking can significantly and equitably influence the development of problem-solving skills, even in rural settings with limited resources. The consistent improvement across the three evaluated dimensions, without mediation by sociodemographic or academic variables, demonstrates that the quality of learning does not rely exclusively on advanced technological infrastructure, but rather on intentional, structured, and contextual coherent pedagogical mediation.
 
@@ -129,7 +129,7 @@ It is worth exploring, in the medium term, the sustainability of these learning 
 
 Computational Thinking Assessment Instrument (Román-González, 2016)
 
-### Original Spanish Version
+### A. Original Spanish Version
 
 Test de Pensamiento Computacional (Versión 2.0) de Román-González (2016) aplicado como Prestes y Postest en la Institución Educativa Francisco de Paula Santander.
 
@@ -145,7 +145,7 @@ Test de Pensamiento Computacional (Versión 2.0) de Román-González (2016) apli
 
 Instrucciones para los estudiantes: Este cuestionario no es un examen escolar y no afectará sus calificaciones. Su propósito es comprender cómo razonan al resolver problemas lógicos y de programación. Lean cada pregunta con atención y seleccionen la opción que mejor represente su razonamiento. Trabajen individualmente y no consulten a sus compa ñeros.”
 
-### English Translated Version
+### B. English Translated Version
 
 Computational Thinking Test (Version 2.0) by Román-González (2016), administered as a pretest and posttest at the Institución Educativa Francisco de Paula Santander.
 

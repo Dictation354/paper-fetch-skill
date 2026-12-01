@@ -79,6 +79,11 @@ def test_golden_corpus_expected_summary_matches_current_extractor(
         if actual["has"]["data_availability"] and not expected_has["data_availability"]:
             assert any(
                 "data availability" in h.get_text(" ", strip=True).casefold()
+                or (
+                    fixture.provider == "royalsocietypublishing"
+                    and "backsection-title" in h.get("class", [])
+                    and h.get_text(strip=True).casefold() == "data accessibility"
+                )
                 for h in source.find_all(["h2", "h3", "title", "section-title"])
             )
             expected_has["data_availability"] = True
@@ -133,6 +138,20 @@ def test_canonical_all_source_reference_text_and_doi(fixture, subtests):
         with subtests.test(reference=index, dimension="doi"):
             assert (reference.doi or "").lower() == (
                 source_reference_doi(fixture, node) or ""
+            )
+        if fixture.provider == "rsc":
+            from tests.support.markdown_presentation import visible_markdown
+
+            group = node.find_parent(class_="ref-list")
+            intro = (
+                " ".join(
+                    p.get_text(" ", strip=True) for p in group.select(":scope > p")
+                )
+                if group and group.select_one(".ref") is node
+                else ""
+            )
+            assert _words(visible_markdown(reference.group_intro or "")) == _words(
+                intro
             )
         actual = re.sub(
             r"^(?:\d+[a-z]?\.|\[[^\]]+\])\s*",

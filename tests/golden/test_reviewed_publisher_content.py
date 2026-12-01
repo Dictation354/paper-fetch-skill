@@ -182,7 +182,7 @@ def test_real_aip_supplement_identity_and_scope():
 def test_real_jats_supplements_retain_source_identity_without_claiming_download():
     for doi, href, heading in [
         (CASES[1][0], "https://doi.org/10.5194/acp-24-1-2024-supplement", "pdf"),
-        (CASES[2][0], "Table_1.docx", "Supplementary material (Table_1.docx)"),
+        (CASES[2][0], "Table_1.docx", "Table_1.docx"),
     ]:
         article = build_article_from_fixture(golden_corpus_fixture_for_doi(doi))
         supplements = [a for a in article.assets if a.kind == "supplementary"]
@@ -195,12 +195,21 @@ def test_real_jats_supplements_retain_source_identity_without_claiming_download(
         if doi.startswith("10.3389/"):
             import json
 
+            original = BeautifulSoup(
+                golden_criteria_asset(doi, "original.xml").read_bytes(), "xml"
+            )
+            record = original.find("supplementary-material", id="SM1")
+            assert record["href"] == asset.heading and record.find("label") is None
             official = json.loads(
                 golden_criteria_asset(
                     doi, "acquisition/supplemental-data.json"
                 ).read_text()
             )
             assert asset.original_url == official[0]["downloadUrl"]
+            markdown = article.to_ai_markdown(
+                include_refs="all", asset_profile="all", max_tokens="full_text"
+            )
+            assert markdown.count(f"[{record['href']}](") == 1
         else:
             assert href in asset.original_url
 

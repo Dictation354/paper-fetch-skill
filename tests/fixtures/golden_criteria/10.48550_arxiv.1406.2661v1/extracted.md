@@ -8,10 +8,34 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8445
+token_estimate: 8541
 ---
 
 # Generative Adversarial Nets
+
+## Author notes
+
+Thanks: Sherjil Ozair is visiting Université de Montréal from Indian Institute of Technology Delhi
+
+## Author notes
+
+Thanks: Yoshua Bengio is a CIFAR Senior Fellow.
+
+## Author notes
+
+Jean Pouget-Abadie: Jean Pouget-Abadie is visiting Université de Montréal from Ecole Polytechnique.
+
+## Author notes
+
+David Warde-Farley:
+
+Affiliation: Sherjil Ozair, Aaron Courville, Yoshua Bengio
+
+Affiliation: Département d’informatique et de recherche opérationnelle
+
+Affiliation: Université de Montréal
+
+Affiliation: Montréal, QC H3C 3J7
 
 ## Abstract
 
@@ -19,7 +43,11 @@ We propose a new framework for estimating generative models via an adversarial p
 
 ## 1 Introduction
 
-The promise of deep learning is to discover rich, hierarchical models \[[2](https://arxiv.org/html/1406.2661v1#bib.bib2)\] that represent probability distributions over the kinds of data encountered in artificial intelligence applications, such as natural images, audio waveforms containing speech, and symbols in natural language corpora. So far, the most striking successes in deep learning have involved discriminative models, usually those that map a high-dimensional, rich sensory input to a class label \[[14](https://arxiv.org/html/1406.2661v1#bib.bib14), [22](https://arxiv.org/html/1406.2661v1#bib.bib22)\]. These striking successes have primarily been based on the backpropagation and dropout algorithms, using piecewise linear units \[[19](https://arxiv.org/html/1406.2661v1#bib.bib19), [9](https://arxiv.org/html/1406.2661v1#bib.bib9), [10](https://arxiv.org/html/1406.2661v1#bib.bib10)\] which have a particularly well-behaved gradient. Deep generative models have had less of an impact, due to the difficulty of approximating many intractable probabilistic computations that arise in maximum likelihood estimation and related strategies, and due to difficulty of leveraging the benefits of piecewise linear units in the generative context. We propose a new generative model estimation procedure that sidesteps these difficulties. <sup>1</sup>
+The promise of deep learning is to discover rich, hierarchical models \[[2](https://arxiv.org/html/1406.2661v1#bib.bib2)\] that represent probability distributions over the kinds of data encountered in artificial intelligence applications, such as natural images, audio waveforms containing speech, and symbols in natural language corpora. So far, the most striking successes in deep learning have involved discriminative models, usually those that map a high-dimensional, rich sensory input to a class label \[[14](https://arxiv.org/html/1406.2661v1#bib.bib14), [22](https://arxiv.org/html/1406.2661v1#bib.bib22)\]. These striking successes have primarily been based on the backpropagation and dropout algorithms, using piecewise linear units \[[19](https://arxiv.org/html/1406.2661v1#bib.bib19), [9](https://arxiv.org/html/1406.2661v1#bib.bib9), [10](https://arxiv.org/html/1406.2661v1#bib.bib10)\] which have a particularly well-behaved gradient . Deep generative models have had less of an impact, due to the difficulty of approximating many intractable probabilistic computations that arise in maximum likelihood estimation and related strategies, and due to difficulty of leveraging the benefits of piecewise linear units in the generative context. We propose a new generative model estimation procedure that sidesteps these difficulties. <sup>1</sup>
+
+## Notes
+
+<sup>1</sup> All code and hyperparameters available at http://www.github.com/goodfeli/adversarial
 
 In the proposed adversarial nets framework, the generative model is pitted against an adversary: a discriminative model that learns to determine whether a sample is from the model distribution or the data distribution. The generative model can be thought of as analogous to a team of counterfeiters, trying to produce fake currency and use it without detection, while the discriminative model is analogous to the police, trying to detect the counterfeit currency. Competition in this game drives both teams to improve their methods until the counterfeits are indistiguishable from the genuine articles.
 
@@ -56,7 +84,7 @@ In practice, equation [1](https://arxiv.org/html/1406.2661v1#S3.E1) may not prov
 | ![Figure 1](acquisition/asset-evidence-2026-09-18/d9f028b208d0a878ee.svg) | ![Figure 1](acquisition/asset-evidence-2026-09-18/76c32017131ac08a3f.svg) | ![Figure 1](acquisition/asset-evidence-2026-09-18/d0d5a21e799383e7f7.svg) | …   | ![Figure 1](acquisition/asset-evidence-2026-09-18/65279aa7e40c9256bd.svg) |
 | (a)                                                      | (b)                                                      | (c)                                                      |     | (d)                                                      |
 
-Figure 1: Generative adversarial nets are trained by simultaneously updating the discriminative distribution ($D$, blue, dashed line) so that it discriminates between samples from the data generating distribution (black, dotted line) $p_{\mathbf{x}}$ from those of the generative distribution $p_{g}$ (G) (green, solid line). The lower horizontal line is the domain from which $\mathbf{z}$ is sampled, in this case uniformly. The horizontal line above is part of the domain of $\mathbf{x}$. The upward arrows show how the mapping ${\mathbf{x}} = {G{({\mathbf{z}})}}$ imposes the non-uniform distribution $p_{g}$ on transformed samples. $G$ contracts in regions of high density and expands in regions of low density of $p_{g}$. (a) Consider an adversarial pair near convergence: $p_{g}$ is similar to $p_{\text{data}}$ and $D$ is a partially accurate classifier. (b) In the inner loop of the algorithm $D$ is trained to discriminate samples from data, converging to ${D^{\ast}\hspace{0pt}{({\mathbf{x}})}} = \frac{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}}{{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}} + {p_{g}\hspace{0pt}{({\mathbf{x}})}}}$. (c) After an update to $G$, gradient of $D$ has guided $G{({\mathbf{z}})}$ to flow to regions that are more likely to be classified as data. (d) After several steps of training, if $G$ and $D$ have enough capacity, they will reach a point at which both cannot improve because $p_{g}=p_{\text{data}}$. The discriminator is unable to differentiate between the two distributions, i.e. ${D{({\mathbf{x}})}} = \frac{1}{2}$.
+**Figure 1.** Generative adversarial nets are trained by simultaneously updating the discriminative distribution ($D$, blue, dashed line) so that it discriminates between samples from the data generating distribution (black, dotted line) $p_{\mathbf{x}}$ from those of the generative distribution $p_{g}$ (G) (green, solid line). The lower horizontal line is the domain from which $\mathbf{z}$ is sampled, in this case uniformly. The horizontal line above is part of the domain of $\mathbf{x}$. The upward arrows show how the mapping ${\mathbf{x}} = {G{({\mathbf{z}})}}$ imposes the non-uniform distribution $p_{g}$ on transformed samples. $G$ contracts in regions of high density and expands in regions of low density of $p_{g}$. (a) Consider an adversarial pair near convergence: $p_{g}$ is similar to $p_{\text{data}}$ and $D$ is a partially accurate classifier. (b) In the inner loop of the algorithm $D$ is trained to discriminate samples from data, converging to ${D^{\ast}\hspace{0pt}{({\mathbf{x}})}} = \frac{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}}{{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}} + {p_{g}\hspace{0pt}{({\mathbf{x}})}}}$. (c) After an update to $G$, gradient of $D$ has guided $G{({\mathbf{z}})}$ to flow to regions that are more likely to be classified as data. (d) After several steps of training, if $G$ and $D$ have enough capacity, they will reach a point at which both cannot improve because $p_{g}=p_{\text{data}}$. The discriminator is unable to differentiate between the two distributions, i.e. ${D{({\mathbf{x}})}} = \frac{1}{2}$.
 
 **Algorithm 1.** Minibatch stochastic gradient descent training of generative adversarial nets. The number of steps to apply to the discriminator, $k$, is a hyperparameter. We used $k=1$, the least expensive option, in our experiments.
 
@@ -88,7 +116,7 @@ We will show in section [4.1](https://arxiv.org/html/1406.2661v1#S4.SS1) that th
 
 We first consider the optimal discriminator $D$ for any given generator $G$.
 
-#### Proposition 1.
+###### Proposition 1.
 
 For $G$ fixed, the optimal discriminator $D$ is
 
@@ -98,7 +126,7 @@ $$
 \end{aligned}\tag{2}
 $$
 
-#### Proof.
+###### Proof.
 
 The training criterion for the discriminator D, given any generator $G$, is to maximize the quantity $V(G,D)$
 
@@ -142,11 +170,11 @@ $$
 \end{aligned}
 $$
 
-#### Theorem 1.
+###### Theorem 1.
 
 The global minimum of the virtual training criterion $C(G)$ is achieved if and only if $p_{g}=p_{\text{data}}$. At that point, $C(G)$ achieves the value $-\log 4$.
 
-#### Proof.
+###### Proof.
 
 For $p_{g}=p_{\text{data}}$, ${D_{G}^{\ast}\hspace{0pt}{({\mathbf{x}})}} = \frac{1}{2}$, (consider Eq. [2](https://arxiv.org/html/1406.2661v1#S4.E2)). Hence, by inspecting Eq. [4](https://arxiv.org/html/1406.2661v1#S4.Ex4) at ${D_{G}^{\ast}\hspace{0pt}{({\mathbf{x}})}} = \frac{1}{2}$, we find $C(G)=\log\frac{1}{2}+\log\frac{1}{2}=-\log 4$. To see that this is the best possible value of $C(G)$, reached only for $p_{g}=p_{\text{data}}$, observe that
 
@@ -176,7 +204,7 @@ Since the Jensen–Shannon divergence between two distributions is always non-ne
 
 ### 4.2 Convergence of Algorithm [1](https://arxiv.org/html/1406.2661v1#alg1)
 
-#### Proposition 2.
+###### Proposition 2.
 
 If $G$ and $D$ have enough capacity, and at each step of Algorithm [1](https://arxiv.org/html/1406.2661v1#alg1), the discriminator is allowed to reach its optimum given $G$, and $p_{g}$ is updated so as to improve the criterion
 
@@ -188,7 +216,7 @@ $$
 
 then $p_{g}$ converges to $p_{\text{data}}$
 
-#### Proof.
+###### Proof.
 
 Consider $V(G,D)=U(p_{g},D)$ as a function of $p_{g}$ as done in the above criterion. Note that $U(p_{g},D)$ is convex in $p_{g}$. The subderivatives of a supremum of convex functions include the derivative of the function at the point where the maximum is attained. In other words, if $f(x)=\sup_{\alpha\in\cal{A}}f_{\alpha}(x)$ and $f_{\alpha}(x)$ is convex in $x$ for every $\alpha$, then $\partial f_{\beta}(x)\in\partial f$ if $\beta=\arg\sup_{\alpha\in\cal{A}}f_{\alpha}(x)$. This is equivalent to computing a gradient descent update for $p_{g}$ at the optimal $D$ given the corresponding $G$. $\sup_{D}U(p_{g},D)$ is convex in $p_{g}$ with a unique global optima as proven in Thm [1](https://arxiv.org/html/1406.2661v1#Thmtheorem1), therefore with sufficiently small updates of $p_{g}$, $p_{g}$ converges to $p_{x}$, concluding the proof. ∎
 
@@ -200,14 +228,14 @@ We trained adversarial nets an a range of datasets including MNIST\[[23](https:/
 
 We estimate probability of the test set data under $p_{g}$ by fitting a Gaussian Parzen window to the samples generated with $G$ and reporting the log-likelihood under this distribution. The $\sigma$ parameter of the Gaussians was obtained by cross validation on the validation set. This procedure was introduced in [Breuleux et al. \[8\]](https://arxiv.org/html/1406.2661v1#bib.bib8) and used for various generative models for which the exact likelihood is not tractable \[[25](https://arxiv.org/html/1406.2661v1#bib.bib25), [3](https://arxiv.org/html/1406.2661v1#bib.bib3), [5](https://arxiv.org/html/1406.2661v1#bib.bib5)\]. Results are reported in Table [1](https://arxiv.org/html/1406.2661v1#S5.T1). This method of estimating the likelihood has somewhat high variance and does not perform well in high dimensional spaces but it is the best method available to our knowledge. Advances in generative models that can sample but not estimate likelihood directly motivate further research into how to evaluate such models.
 
-**Table 1.** Parzen window-based log-likelihood estimates. The reported numbers on MNIST are the mean log-likelihood of samples on test set, with the standard error of the mean computed across examples. On TFD, we computed the standard error across folds of the dataset, with a different $\sigma$ chosen using the validation set of each fold. On TFD, $\sigma$ was cross validated on each fold and mean log-likelihood on each fold were computed. For MNIST we compare against other models of the real-valued (rather than binary) version of dataset.
-
 | Model                                                            | MNIST               | TFD                   |
 | ---------------------------------------------------------------- | ------------------- | --------------------- |
 | DBN \[[3](https://arxiv.org/html/1406.2661v1#bib.bib3)\]         | $138\pm 2$          | $1909\pm 66$          |
 | Stacked CAE \[[3](https://arxiv.org/html/1406.2661v1#bib.bib3)\] | $121\pm 1.6$        | $\mathbf{2110\pm 50}$ |
 | Deep GSN \[[6](https://arxiv.org/html/1406.2661v1#bib.bib6)\]    | $214\pm 1.1$        | $1890\pm 29$          |
 | Adversarial nets                                                 | $\mathbf{225\pm 2}$ | $\mathbf{2057\pm 26}$ |
+
+**Table 1.** Parzen window-based log-likelihood estimates. The reported numbers on MNIST are the mean log-likelihood of samples on test set, with the standard error of the mean computed across examples. On TFD, we computed the standard error across folds of the dataset, with a different $\sigma$ chosen using the validation set of each fold. On TFD, $\sigma$ was cross validated on each fold and mean log-likelihood on each fold were computed. For MNIST we compare against other models of the real-valued (rather than binary) version of dataset.
 
 In Figures [2](https://arxiv.org/html/1406.2661v1#S5.F2) and [3](https://arxiv.org/html/1406.2661v1#S5.F3) we show samples drawn from the generator net after training. While we make no claim that these samples are better than samples generated by existing methods, we believe that these samples are at least competitive with the better generative models in the literature and highlight the potential of the adversarial framework.
 
@@ -218,15 +246,13 @@ In Figures [2](https://arxiv.org/html/1406.2661v1#S5.F2) and [3](https://arxiv.o
 | ![Figure 2](https://arxiv.org/html/1406.2661v1/cifar_full_samples.png) | ![Figure 2](https://arxiv.org/html/1406.2661v1/cifar_conv_samples.png) |
 | c)                                                                     | d)                                                                     |
 
-Figure 2: Visualization of samples from the model. Rightmost column shows the nearest training example of the neighboring sample, in order to demonstrate that the model has not memorized the training set. Samples are fair random draws, not cherry-picked. Unlike most other visualizations of deep generative models, these images show actual samples from the model distributions, not conditional means given samples of hidden units. Moreover, these samples are uncorrelated because the sampling process does not depend on Markov chain mixing. a) MNIST b) TFD c) CIFAR-10 (fully connected model) d) CIFAR-10 (convolutional discriminator and “deconvolutional” generator)
+**Figure 2.** Visualization of samples from the model. Rightmost column shows the nearest training example of the neighboring sample, in order to demonstrate that the model has not memorized the training set. Samples are fair random draws, not cherry-picked. Unlike most other visualizations of deep generative models, these images show actual samples from the model distributions, not conditional means given samples of hidden units. Moreover, these samples are uncorrelated because the sampling process does not depend on Markov chain mixing. a) MNIST b) TFD c) CIFAR-10 (fully connected model) d) CIFAR-10 (convolutional discriminator and “deconvolutional” generator)
 
 ![Figure 3](https://arxiv.org/html/1406.2661v1/1dsubspace.png)
 
 ![Figure 3](https://arxiv.org/html/1406.2661v1/1dsubspace2.png)
 
 **Figure 3.** Digits obtained by linearly interpolating between coordinates in $\mathbf{z}$ space of the full model.
-
-**Table 2.** Challenges in generative modeling: a summary of the difficulties encountered by different approaches to deep generative modeling for each of the major operations involving a model.
 
 |                   | Deep directed graphical models             | Deep undirected graphical models                                                          | Generative autoencoders                                                        | Adversarial models                                                             |
 | ----------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
@@ -235,6 +261,8 @@ Figure 2: Visualization of samples from the model. Rightmost column shows the ne
 | Sampling          | No difficulties                            | Requires Markov chain                                                                     | Requires Markov chain                                                          | No difficulties                                                                |
 | Evaluating $p(x)$ | Intractable, may be approximated with AIS  | Intractable, may be approximated with AIS                                                 | Not explicitly represented, may be approximated with Parzen density estimation | Not explicitly represented, may be approximated with Parzen density estimation |
 | Model design      | Nearly all models incur extreme difficulty | Careful design needed to ensure multiple properties                                       | Any differentiable function is theoretically permitted                         | Any differentiable function is theoretically permitted                         |
+
+**Table 2.** Challenges in generative modeling: a summary of the difficulties encountered by different approaches to deep generative modeling for each of the major operations involving a model.
 
 ## 6 Advantages and disadvantages
 
@@ -254,17 +282,9 @@ This framework admits many straightforward extensions:
 
 This paper has demonstrated the viability of the adversarial modeling framework, suggesting that these research directions could prove useful.
 
-### Acknowledgments
+#### Acknowledgments
 
 We would like to acknowledge Patrice Marcotte, Olivier Delalleau, Kyunghyun Cho, Guillaume Alain and Jason Yosinski for helpful discussions. Yann Dauphin shared his Parzen window evaluation code with us. We would like to thank the developers of Pylearn2 \[[12](https://arxiv.org/html/1406.2661v1#bib.bib12)\] and Theano \[[7](https://arxiv.org/html/1406.2661v1#bib.bib7), [1](https://arxiv.org/html/1406.2661v1#bib.bib1)\], particularly Frédéric Bastien who rushed a Theano feature specifically to benefit this project. Arnaud Bergeron provided much-needed support with LaTeX typesetting. We would also like to thank CIFAR, and Canada Research Chairs for funding, and Compute Canada, and Calcul Québec for providing computational resources. Ian Goodfellow is supported by the 2013 Google Fellowship in Deep Learning. Finally, we would like to thank Les Trois Brasseurs for stimulating our creativity.
-
-## Notes
-
-<sup>1</sup> All code and hyperparameters available at http://www.github.com/goodfeli/adversarial
-
-## Author notes
-
-Jean Pouget-Abadie: Jean Pouget-Abadie is visiting Université de Montréal from Ecole Polytechnique.
 
 ## References (31 total, showing 31)
 

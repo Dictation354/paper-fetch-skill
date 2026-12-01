@@ -8,10 +8,14 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9340
+token_estimate: 9356
 ---
 
 # Adaptation of the carbamoyl-phosphate synthetase enzyme in an extremophile fish
+
+[ljw569@york.ac.uk](mailto:ljw569@york.ac.uk)
+
+Electronic supplementary material is available online at [https://doi.org/10.6084/m9.figshare.c.5172175](https://doi.org/10.6084/m9.figshare.c.5172175).
 
 ## Abstract
 
@@ -127,98 +131,98 @@ The authors are grateful to Antonia Ford and George Turner for their help in col
 
 1. Wright PA. 1995 Nitrogen excretion: three end products, many physiological roles. J. Exp. Biol., 198, 273-281. https://doi.org/10.1242/jeb.198.2.273
 
-2. Zimmer AM, Wright PA, Wood CM. 2017 Ammonia and urea handling by early life stages of fishes. J. Exp. Biol., 220, 3843-3855. (doi:10.1242/jeb.140210)
+2. Zimmer AM, Wright PA, Wood CM. 2017 Ammonia and urea handling by early life stages of fishes. J. Exp. Biol., 220, 3843-3855. ([doi:10.1242/jeb.140210](http://dx.doi.org/10.1242/jeb.140210))
 
-3. Barimo JF, Steele SL, Wright PA, Walsh PJ. 2004 Dogmas and controversies in the handling of nitrogenous wastes: ureotely and ammonia tolerance in early life stages of the gulf toadfish, *Opsanus beta*. J. Exp. Biol., 207, 2011-2020. (doi:10.1242/jeb.00956)
+3. Barimo JF, Steele SL, Wright PA, Walsh PJ. 2004 Dogmas and controversies in the handling of nitrogenous wastes: ureotely and ammonia tolerance in early life stages of the gulf toadfish, *Opsanus beta*. J. Exp. Biol., 207, 2011-2020. ([doi:10.1242/jeb.00956](http://dx.doi.org/10.1242/jeb.00956))
 
 4. Terjesen BF, Chadwick TD, Verreth JA, Rønnestad I, Wright PA. 2001 Pathways for urea production during early life of an air-breathing teleost, the African catfish *Clarias gariepinus* Burchell. J. Exp. Biol., 204, 2155-2165. https://doi.org/10.1242/jeb.204.12.2155
 
-5. Handy R, Poxton M. 1993 Nitrogen pollution in mariculture: toxicity and excretion of nitrogenous compounds by marine fish. Rev. Fish Biol. Fish., 3, 205-241. (doi:10.1007/BF00043929)
+5. Handy R, Poxton M. 1993 Nitrogen pollution in mariculture: toxicity and excretion of nitrogenous compounds by marine fish. Rev. Fish Biol. Fish., 3, 205-241. ([doi:10.1007/BF00043929](http://dx.doi.org/10.1007/BF00043929))
 
 6. Wright PA, Wood C. 1985 An analysis of branchial ammonia excretion in the freshwater rainbow trout: effects of environmental pH change and sodium uptake blockade. J. Exp. Biol., 114, 329-353. https://doi.org/10.1242/jeb.114.1.329
 
-7. Ford AGP, et al. 2019 Molecular phylogeny of Oreochromis (Cichlidae: Oreochromini) reveals mito-nuclear discordance and multiple colonisation of adverse aquatic environments. Mol. Phylogenet. Evol., 136, 215-226. (doi:10.1016/j.ympev.2019.04.008)
+7. Ford AGP, et al. 2019 Molecular phylogeny of Oreochromis (Cichlidae: Oreochromini) reveals mito-nuclear discordance and multiple colonisation of adverse aquatic environments. Mol. Phylogenet. Evol., 136, 215-226. ([doi:10.1016/j.ympev.2019.04.008](http://dx.doi.org/10.1016/j.ympev.2019.04.008))
 
-8. Randall D, Wood C, Perry S, Bergman H, Maloiy G, Mommsen T, Wright PA. 1989 Urea excretion as a strategy for survival in a fish living in a very alkaline environment. Nature, 337, 165-166. (doi:10.1038/337165a0)
+8. Randall D, Wood C, Perry S, Bergman H, Maloiy G, Mommsen T, Wright PA. 1989 Urea excretion as a strategy for survival in a fish living in a very alkaline environment. Nature, 337, 165-166. ([doi:10.1038/337165a0](http://dx.doi.org/10.1038/337165a0))
 
-9. Wilson PJ, Wood CM, Walsh PJ, Bergman AN, Bergman HL, Laurent P, White BN. 2004 Discordance between genetic structure and morphological, ecological, and physiological adaptation in Lake Magadi tilapia. Physiol. Biochem. Zool., 77, 537-555. (doi:10.1086/422054)
+9. Wilson PJ, Wood CM, Walsh PJ, Bergman AN, Bergman HL, Laurent P, White BN. 2004 Discordance between genetic structure and morphological, ecological, and physiological adaptation in Lake Magadi tilapia. Physiol. Biochem. Zool., 77, 537-555. ([doi:10.1086/422054](http://dx.doi.org/10.1086/422054))
 
-10. Roberts N, Taieb M, Barker P, Damnati B, Icole M, Williamson D. 1993 Timing of the Younger Dryas event in East Africa from lake-level changes. Nature, 366, 146-148. (doi:10.1038/366146a0)
+10. Roberts N, Taieb M, Barker P, Damnati B, Icole M, Williamson D. 1993 Timing of the Younger Dryas event in East Africa from lake-level changes. Nature, 366, 146-148. ([doi:10.1038/366146a0](http://dx.doi.org/10.1038/366146a0))
 
-11. Ford AGP, Dasmahapatra KK, Rüber L, Gharbi K, Cezard T, Day JJ. 2015 High levels of interspecific gene flow in an endemic cichlid fish adaptive radiation from an extreme lake environment. Mol. Ecol., 24, 3421-3440. (doi:10.1111/mec.13247)
+11. Ford AGP, Dasmahapatra KK, Rüber L, Gharbi K, Cezard T, Day JJ. 2015 High levels of interspecific gene flow in an endemic cichlid fish adaptive radiation from an extreme lake environment. Mol. Ecol., 24, 3421-3440. ([doi:10.1111/mec.13247](http://dx.doi.org/10.1111/mec.13247))
 
 12. Seegers L, Tichy H. 1999 The *Oreochromis alcalicus* flock (Teleostei: Cichlidae) from lakes Natron and Magadi, Tanzania and Kenya, with descriptions of two new species. Ichthyol. Explor. Freshw., 10, 97-146.
 
-13. Walsh P, Danulat E, Mommsen T. 1990 Variation in urea excretion in the gulf toadfish *Opsanus beta*. Mar. Biol., 106, 323-328. (doi:10.1007/BF01344308)
+13. Walsh P, Danulat E, Mommsen T. 1990 Variation in urea excretion in the gulf toadfish *Opsanus beta*. Mar. Biol., 106, 323-328. ([doi:10.1007/BF01344308](http://dx.doi.org/10.1007/BF01344308))
 
 14. Wright PA, Iwama GK, Wood CM. 1993 Ammonia and urea excretion in Lahontan cutthroat trout (*Oncorhynchus clarki* henshawi) adapted to the highly alkaline Pyramid Lake (pH 9.4). J. Exp. Biol., 175, 153-172. https://doi.org/10.1242/jeb.175.1.153
 
-15. Wood CM, Wilson P, Bergman HL, Bergman AN, Laurent P, Otiang'a-Owiti G, Walsh PJ. 2002 Obligatory urea production and the cost of living in the Magadi tilapia revealed by acclimation to reduced salinity and alkalinity. Physiol. Biochem. Zool., 75, 111-122. (doi:10.1086/340626)
+15. Wood CM, Wilson P, Bergman HL, Bergman AN, Laurent P, Otiang'a-Owiti G, Walsh PJ. 2002 Obligatory urea production and the cost of living in the Magadi tilapia revealed by acclimation to reduced salinity and alkalinity. Physiol. Biochem. Zool., 75, 111-122. ([doi:10.1086/340626](http://dx.doi.org/10.1086/340626))
 
-16. Kavembe GD, Franchini P, Irisarri I, Machado-Schiaffino G, Meyer A. 2015 Genomics of adaptation to multiple concurrent stresses: insights from comparative transcriptomics of a cichlid fish from one of earth's most extreme environments, the Hypersaline Soda Lake Magadi in Kenya, East Africa. J. Mol. Evol., 81, 90-109. (doi:10.1007/s00239-015-9696-6)
+16. Kavembe GD, Franchini P, Irisarri I, Machado-Schiaffino G, Meyer A. 2015 Genomics of adaptation to multiple concurrent stresses: insights from comparative transcriptomics of a cichlid fish from one of earth's most extreme environments, the Hypersaline Soda Lake Magadi in Kenya, East Africa. J. Mol. Evol., 81, 90-109. ([doi:10.1007/s00239-015-9696-6](http://dx.doi.org/10.1007/s00239-015-9696-6))
 
-17. Rubio V, Cervera J. 1995 The carbamoyl-phosphate synthase family and carbamate kinase: structure-function studies. Biochem. Soc. Trans., 23, 879-883. (doi:10.1042/bst0230879)
+17. Rubio V, Cervera J. 1995 The carbamoyl-phosphate synthase family and carbamate kinase: structure-function studies. Biochem. Soc. Trans., 23, 879-883. ([doi:10.1042/bst0230879](http://dx.doi.org/10.1042/bst0230879))
 
-18. de Cima S, Polo LM, Díez-Fernández C, Martínez AI, Cervera J, Fita I, Rubio V. 2015 Structure of human carbamoyl phosphate synthetase: deciphering the on/off switch of human ureagenesis. Sci. Rep., 5, 16950. (doi:10.1038/srep16950)
+18. de Cima S, Polo LM, Díez-Fernández C, Martínez AI, Cervera J, Fita I, Rubio V. 2015 Structure of human carbamoyl phosphate synthetase: deciphering the on/off switch of human ureagenesis. Sci. Rep., 5, 16950. ([doi:10.1038/srep16950](http://dx.doi.org/10.1038/srep16950))
 
-19. Hong J, Salo WL, Lusty CJ, Anderson PM. 1994 Carbamyl phosphate synthetase III, an evolutionary intermediate in the transition between glutamine-dependent and ammonia-dependent carbamyl phosphate synthetases. Mol. Biol., 243, 131-140. (doi:10.1006/jmbi.1994.1638)
+19. Hong J, Salo WL, Lusty CJ, Anderson PM. 1994 Carbamyl phosphate synthetase III, an evolutionary intermediate in the transition between glutamine-dependent and ammonia-dependent carbamyl phosphate synthetases. Mol. Biol., 243, 131-140. ([doi:10.1006/jmbi.1994.1638](http://dx.doi.org/10.1006/jmbi.1994.1638))
 
-20. Loong A, Chng Y, Chew S, Wong W, Ip Y. 2012 Molecular characterization and mRNA expression of carbamoyl phosphate synthetase III in the liver of the African lungfish, *Protopterus annectens*, during aestivation or exposure to ammonia. J. Comp. Physiol. B, 182, 367-379. (doi:10.1007/s00360-011-0626-7)
+20. Loong A, Chng Y, Chew S, Wong W, Ip Y. 2012 Molecular characterization and mRNA expression of carbamoyl phosphate synthetase III in the liver of the African lungfish, *Protopterus annectens*, during aestivation or exposure to ammonia. J. Comp. Physiol. B, 182, 367-379. ([doi:10.1007/s00360-011-0626-7](http://dx.doi.org/10.1007/s00360-011-0626-7))
 
-21. Saeed-Kothe A, Powers-Lee SG. 2002 Specificity determining residues in ammonia- and glutamine-dependent carbamoyl phosphate synthetases. J. Biol. Chem., 277, 7231-7238. (doi:10.1074/jbc.M110926200)
+21. Saeed-Kothe A, Powers-Lee SG. 2002 Specificity determining residues in ammonia- and glutamine-dependent carbamoyl phosphate synthetases. J. Biol. Chem., 277, 7231-7238. ([doi:10.1074/jbc.M110926200](http://dx.doi.org/10.1074/jbc.M110926200))
 
 22. Ip AY, Chew SF. 2010 Ammonia production, excretion, toxicity, and defense in fish: a review. Front. Physiol., 1, 134. https://doi.org/10.3389/fphys.2010.00134
 
-23. Mommsen TP, Walsh PJ. 1989 Evolution of urea synthesis in vertebrates: the piscine connection. Science, 243, 72-75. (doi:10.1126/science.2563172)
+23. Mommsen TP, Walsh PJ. 1989 Evolution of urea synthesis in vertebrates: the piscine connection. Science, 243, 72-75. ([doi:10.1126/science.2563172](http://dx.doi.org/10.1126/science.2563172))
 
-24. Lindley TE, Scheiderer CL, Walsh PJ, Wood CM, Bergman HL, Bergman AL, Laurent P, Wilson P, Anderson PM. 1999 Muscle as the primary site of urea cycle enzyme activity in an alkaline lake-adapted tilapia, *Oreochromis alcalicus grahami*. J. Biol. Chem., 274, 29 858-29 861. (doi:10.1074/jbc.274.42.29858)
+24. Lindley TE, Scheiderer CL, Walsh PJ, Wood CM, Bergman HL, Bergman AL, Laurent P, Wilson P, Anderson PM. 1999 Muscle as the primary site of urea cycle enzyme activity in an alkaline lake-adapted tilapia, *Oreochromis alcalicus grahami*. J. Biol. Chem., 274, 29 858-29 861. ([doi:10.1074/jbc.274.42.29858](http://dx.doi.org/10.1074/jbc.274.42.29858))
 
-25. Rebeiz M, Tsiantis M. 2017 Enhancer evolution and the origins of morphological novelty. Curr. Opin Genet. Dev., 45, 115-123. (doi:10.1016/j.gde.2017.04.006)
+25. Rebeiz M, Tsiantis M. 2017 Enhancer evolution and the origins of morphological novelty. Curr. Opin Genet. Dev., 45, 115-123. ([doi:10.1016/j.gde.2017.04.006](http://dx.doi.org/10.1016/j.gde.2017.04.006))
 
-26. Ford AGP, Rüber L, Newton J, Dasmahapatra KK, Balarin JD, Bruun K, Day JJ. 2016 Niche divergence facilitated by fine-scale ecological partitioning in a recent cichlid fish adaptive radiation. Evolution, 70, 2718-2735. (doi:10.1111/evo.13072)
+26. Ford AGP, Rüber L, Newton J, Dasmahapatra KK, Balarin JD, Bruun K, Day JJ. 2016 Niche divergence facilitated by fine-scale ecological partitioning in a recent cichlid fish adaptive radiation. Evolution, 70, 2718-2735. ([doi:10.1111/evo.13072](http://dx.doi.org/10.1111/evo.13072))
 
-27. Zimmer AM, Wood CM. 2016 Physiological and molecular ontogeny of branchial and extra-branchial urea excretion in posthatch rainbow trout (*Oncorhynchus mykiss*). Am. J. Physiol.-Regul. Integr. Comp. Physiol., 310, R305-RR12. (doi:10.1152/ajpregu.00403.2015)
+27. Zimmer AM, Wood CM. 2016 Physiological and molecular ontogeny of branchial and extra-branchial urea excretion in posthatch rainbow trout (*Oncorhynchus mykiss*). Am. J. Physiol.-Regul. Integr. Comp. Physiol., 310, R305-RR12. ([doi:10.1152/ajpregu.00403.2015](http://dx.doi.org/10.1152/ajpregu.00403.2015))
 
-28. Korte JJ, Salo WL, Cabrera VM, Wright PA, Felskie AK, Anderson PM. 1997 Expression of carbamoyl-phosphate synthetase III mRNA during the early stages of development and in muscle of adult rainbow trout (*Oncorhynchus mykiss*). J. Biol. Chem., 272, 6270-6277. (doi:10.1074/jbc.272.10.6270)
+28. Korte JJ, Salo WL, Cabrera VM, Wright PA, Felskie AK, Anderson PM. 1997 Expression of carbamoyl-phosphate synthetase III mRNA during the early stages of development and in muscle of adult rainbow trout (*Oncorhynchus mykiss*). J. Biol. Chem., 272, 6270-6277. ([doi:10.1074/jbc.272.10.6270](http://dx.doi.org/10.1074/jbc.272.10.6270))
 
-29. Banerjee B, Koner D, Hasan R, Saha N. 2020 Molecular characterization and ornithine-urea cycle genes expression in air-breathing magur catfish (*Clarias magur*) during exposure to high external ammonia. Genomics, 112, 2247-2260. (doi:10.1016/j.ygeno.2019.12.021)
+29. Banerjee B, Koner D, Hasan R, Saha N. 2020 Molecular characterization and ornithine-urea cycle genes expression in air-breathing magur catfish (*Clarias magur*) during exposure to high external ammonia. Genomics, 112, 2247-2260. ([doi:10.1016/j.ygeno.2019.12.021](http://dx.doi.org/10.1016/j.ygeno.2019.12.021))
 
-30. Pownall ME, Gustafsson MK, Emerson CP. 2002 Myogenic regulatory factors and the specification of muscle progenitors in vertebrate embryos. Annu. Rev. Cell Dev. Biol., 18, 747-783. (doi:10.1146/annurev.cellbio.18.012502.105758)
+30. Pownall ME, Gustafsson MK, Emerson CP. 2002 Myogenic regulatory factors and the specification of muscle progenitors in vertebrate embryos. Annu. Rev. Cell Dev. Biol., 18, 747-783. ([doi:10.1146/annurev.cellbio.18.012502.105758](http://dx.doi.org/10.1146/annurev.cellbio.18.012502.105758))
 
-31. Talbot JC, Teets EM, Ratnayake D, Duy PQ, Currie PD, Amacher SL. 2019 Muscle precursor cell movements in zebrafish are dynamic and require six family genes. Development, 146, dev171421. (doi:10.1242/dev.171421)
+31. Talbot JC, Teets EM, Ratnayake D, Duy PQ, Currie PD, Amacher SL. 2019 Muscle precursor cell movements in zebrafish are dynamic and require six family genes. Development, 146, dev171421. ([doi:10.1242/dev.171421](http://dx.doi.org/10.1242/dev.171421))
 
-32. Bucher EA, Maisonpierre P, Konieczny S, Emerson C. 1988 Expression of the troponin complex genes: transcriptional coactivation during myoblast differentiation and independent control in heart and skeletal muscles. Mol. Cell. Biol., 8, 4134-4142. (doi:10.1128/MCB.8.10.4134)
+32. Bucher EA, Maisonpierre P, Konieczny S, Emerson C. 1988 Expression of the troponin complex genes: transcriptional coactivation during myoblast differentiation and independent control in heart and skeletal muscles. Mol. Cell. Biol., 8, 4134-4142. ([doi:10.1128/MCB.8.10.4134](http://dx.doi.org/10.1128/MCB.8.10.4134))
 
-33. Wood CM, et al. 2016 Mammalian metabolic rates in the hottest fish on earth. Sci. Rep., 6, 26990. (doi:10.1038/srep26990)
+33. Wood CM, et al. 2016 Mammalian metabolic rates in the hottest fish on earth. Sci. Rep., 6, 26990. ([doi:10.1038/srep26990](http://dx.doi.org/10.1038/srep26990))
 
-34. Kong H, Edberg DD, Korte JJ, Salo WL, Wright PA, Anderson PM. 1998 Nitrogen excretion and expression of carbamoyl-phosphate synthetase III activity and mRNA in extrahepatic tissues of largemouth bass (*Micropterus salmoides*). Arch. Biochem. Biophys., 350, 157-168. (doi:10.1006/abbi.1997.0522)
+34. Kong H, Edberg DD, Korte JJ, Salo WL, Wright PA, Anderson PM. 1998 Nitrogen excretion and expression of carbamoyl-phosphate synthetase III activity and mRNA in extrahepatic tissues of largemouth bass (*Micropterus salmoides*). Arch. Biochem. Biophys., 350, 157-168. ([doi:10.1006/abbi.1997.0522](http://dx.doi.org/10.1006/abbi.1997.0522))
 
-35. Randall DJ, Tsui T. 2002 Ammonia toxicity in fish. Mar. Pollut. Bull., 45, 17-23. (doi:10.1016/S0025-326X(02)00227-8)
+35. Randall DJ, Tsui T. 2002 Ammonia toxicity in fish. Mar. Pollut. Bull., 45, 17-23. ([doi:10.1016/S0025-326X(02)00227-8](http://dx.doi.org/10.1016/S0025-326X%2802%2900227-8))
 
 36. Mommsen TP, Walsh PJ. 1991 Urea synthesis in fishes: evolutionary and biochemical perspectives. Biochem. Mol. Biol. Fish., 1, 137-163
 
-37. LeMoine CM, Walsh PJ. 2013 Ontogeny of ornithine-urea cycle gene expression in zebrafish (*Danio rerio*). *Am. J. Physiol. Regul*. Integr. Comp. Physiol., 304, R991-R1000. (doi:10.1152/ajpregu.00411.2012)
+37. LeMoine CM, Walsh PJ. 2013 Ontogeny of ornithine-urea cycle gene expression in zebrafish (*Danio rerio*). *Am. J. Physiol. Regul*. Integr. Comp. Physiol., 304, R991-R1000. ([doi:10.1152/ajpregu.00411.2012](http://dx.doi.org/10.1152/ajpregu.00411.2012))
 
 38. Steele SL, Chadwick TD, Wright PA. 2001 Ammonia detoxification and localization of urea cycle enzyme activity in embryos of the rainbow trout (*Oncorhynchus mykiss*) in relation to early tolerance to high environmental ammonia levels. J. Exp. Biol., 204, 2145-2154. https://doi.org/10.1242/jeb.204.12.2145
 
-39. Fong AP, Yao Z, Zhong JW, Cao Y, Ruzzo WL, Gentleman RC, Tapscott SJ. 2012 Genetic and epigenetic determinants of neurogenesis and myogenesis. Dev. Cell, 22, 721-735. (doi:10.1016/j.devcel.2012.01.015)
+39. Fong AP, Yao Z, Zhong JW, Cao Y, Ruzzo WL, Gentleman RC, Tapscott SJ. 2012 Genetic and epigenetic determinants of neurogenesis and myogenesis. Dev. Cell, 22, 721-735. ([doi:10.1016/j.devcel.2012.01.015](http://dx.doi.org/10.1016/j.devcel.2012.01.015))
 
-40. Conerly ML, Yao Z, Zhong JW, Groudine M, Tapscott SJ. 2016 Distinct activities of Myf5 and MyoD indicate separate roles in skeletal muscle lineage specification and differentiation. Dev. Cell, 36, 375-385. (doi:10.1016/j.devcel.2016.01.021)
+40. Conerly ML, Yao Z, Zhong JW, Groudine M, Tapscott SJ. 2016 Distinct activities of Myf5 and MyoD indicate separate roles in skeletal muscle lineage specification and differentiation. Dev. Cell, 36, 375-385. ([doi:10.1016/j.devcel.2016.01.021](http://dx.doi.org/10.1016/j.devcel.2016.01.021))
 
-41. Weintraub H, Davis R, Lockshon D, Lassar A. 1990 MyoD binds cooperatively to two sites in a target enhancer sequence: occupancy of two sites is required for activation. Proc. Natl Acad. Sci. USA, 87, 5623-5627. (doi:10.1073/pnas.87.15.5623)
+41. Weintraub H, Davis R, Lockshon D, Lassar A. 1990 MyoD binds cooperatively to two sites in a target enhancer sequence: occupancy of two sites is required for activation. Proc. Natl Acad. Sci. USA, 87, 5623-5627. ([doi:10.1073/pnas.87.15.5623](http://dx.doi.org/10.1073/pnas.87.15.5623))
 
-42. Shapiro MD, Marks ME, Peichel CL, Blackman BK, Nereng KS, Jónsson B, Schluter D, Kingsley DM. 2004 Genetic and developmental basis of evolutionary pelvic reduction in threespine sticklebacks. Nature, 428, 717. (doi:10.1038/nature02415)
+42. Shapiro MD, Marks ME, Peichel CL, Blackman BK, Nereng KS, Jónsson B, Schluter D, Kingsley DM. 2004 Genetic and developmental basis of evolutionary pelvic reduction in threespine sticklebacks. Nature, 428, 717. ([doi:10.1038/nature02415](http://dx.doi.org/10.1038/nature02415))
 
-43. Berkes CA, Bergstrom DA, Penn BH, Seaver KJ, Knoepfler PS, Tapscott SJ. 2004 Pbx marks genes for activation by MyoD indicating a role for a homeodomain protein in establishing myogenic potential. Mol. Cell, 14, 465-477. (doi:10.1016/S1097-2765(04)00260-6)
+43. Berkes CA, Bergstrom DA, Penn BH, Seaver KJ, Knoepfler PS, Tapscott SJ. 2004 Pbx marks genes for activation by MyoD indicating a role for a homeodomain protein in establishing myogenic potential. Mol. Cell, 14, 465-477. ([doi:10.1016/S1097-2765(04)00260-6](http://dx.doi.org/10.1016/S1097-2765%2804%2900260-6))
 
-44. Christoffels VM, Grange T, Kaestner KH, Cole TJ, Darlington GJ, Croniger CM, Lamers WH. 1998 Glucocorticoid receptor, C/EBP, HNF3, and protein kinase A coordinately activate the glucocorticoid response unit of the carbamoylphosphate synthetase I gene. Mol. Cell. Biol., 18, 6305-6315. (doi:10.1128/MCB.18.11.6305)
+44. Christoffels VM, Grange T, Kaestner KH, Cole TJ, Darlington GJ, Croniger CM, Lamers WH. 1998 Glucocorticoid receptor, C/EBP, HNF3, and protein kinase A coordinately activate the glucocorticoid response unit of the carbamoylphosphate synthetase I gene. Mol. Cell. Biol., 18, 6305-6315. ([doi:10.1128/MCB.18.11.6305](http://dx.doi.org/10.1128/MCB.18.11.6305))
 
-45. Fagernes CE, Stensløkken K-O, Røhr ÅK, Berenbrink M, Ellefsen S, Nilsson GE. 2017 Extreme anoxia tolerance in crucian carp and goldfish through neofunctionalization of duplicated genes creating a new ethanol-producing pyruvate decarboxylase pathway. Sci. Rep., 7, 7884. (doi:10.1038/s41598-017-07385-4)
+45. Fagernes CE, Stensløkken K-O, Røhr ÅK, Berenbrink M, Ellefsen S, Nilsson GE. 2017 Extreme anoxia tolerance in crucian carp and goldfish through neofunctionalization of duplicated genes creating a new ethanol-producing pyruvate decarboxylase pathway. Sci. Rep., 7, 7884. ([doi:10.1038/s41598-017-07385-4](http://dx.doi.org/10.1038/s41598-017-07385-4))
 
 46. Johnston IA, Bernard LM. 1983 Utilization of the ethanol pathway in carp following exposure to anoxia. J. Exp. Biol., 104, 73-78. https://doi.org/10.1242/jeb.104.1.73
 
-47. Dhillon RS, Mandic M, Yao L, Cao Z-D, Fu S-J, Brauner CJ, Wang YS, Richards JG. 2018 Ethanol metabolism varies with hypoxia tolerance in ten cyprinid species. J. Comp. Physiol. B, 188, 283-293. (doi:10.1007/s00360-017-1131-4)
+47. Dhillon RS, Mandic M, Yao L, Cao Z-D, Fu S-J, Brauner CJ, Wang YS, Richards JG. 2018 Ethanol metabolism varies with hypoxia tolerance in ten cyprinid species. J. Comp. Physiol. B, 188, 283-293. ([doi:10.1007/s00360-017-1131-4](http://dx.doi.org/10.1007/s00360-017-1131-4))
 
-48. Nilsson GE. 1988 A comparative study of aldehyde dehydrogenase and alcohol dehydrogenase activities in crucian carp and three other vertebrates: apparent adaptations to ethanol production. J. Comp. Physiol. B, 158, 479-485. (doi:10.1007/BF00691145)
+48. Nilsson GE. 1988 A comparative study of aldehyde dehydrogenase and alcohol dehydrogenase activities in crucian carp and three other vertebrates: apparent adaptations to ethanol production. J. Comp. Physiol. B, 158, 479-485. ([doi:10.1007/BF00691145](http://dx.doi.org/10.1007/BF00691145))
 
-49. Ip YK, Loong AM, Chng YR, Hiong KC, Chew SF. 2012 Hepatic carbamoyl phosphate synthetase (CPS) I and urea contents in the hylid tree frog, *Litoria caerulea:* transition from CPS III to CPS I. J. Comp. Physiol. B, 182, 1081-1094. (doi:10.1007/s00360-012-0682-7)
+49. Ip YK, Loong AM, Chng YR, Hiong KC, Chew SF. 2012 Hepatic carbamoyl phosphate synthetase (CPS) I and urea contents in the hylid tree frog, *Litoria caerulea:* transition from CPS III to CPS I. J. Comp. Physiol. B, 182, 1081-1094. ([doi:10.1007/s00360-012-0682-7](http://dx.doi.org/10.1007/s00360-012-0682-7))

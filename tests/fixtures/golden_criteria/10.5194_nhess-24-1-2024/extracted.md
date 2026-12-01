@@ -8,10 +8,14 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10614
+token_estimate: 10589
 ---
 
 # Slope Unit Maker (SUMak): an efficient and parameter-free algorithm for delineating slope units to improve landslide modeling
+
+## Correspondence
+
+Jacob B. Woodard (jwoodard@usgs.gov)
 
 ## Abstract
 

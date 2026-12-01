@@ -6,15 +6,7 @@ from urllib.parse import urlsplit
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
-    ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
-    PNAS_FRONT_MATTER_EXACT_TEXTS,
-    PNAS_FRONT_MATTER_PUBLICATION_KEYWORDS,
-    PNAS_MARKDOWN_PROMO_TOKENS,
     PNAS_SITE_RULE_OVERRIDES,
-    DomHooks,
-    MarkdownHooks,
-    ProviderCleanupRules,
-    ProviderFrontMatterRules,
     ProviderHtmlRules,
 )
 from ..publisher_identity import normalize_doi
@@ -98,10 +90,6 @@ PROVIDER_BUNDLE = ProviderBundle(
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
-        cleanup=ProviderCleanupRules(
-            markdown_promo_tokens=PNAS_MARKDOWN_PROMO_TOKENS,
-            extraction_drop_keywords=("signup-alert-ad", "tab-nav"),
-        ),
         availability=AvailabilityPolicy(
             paywall_gate_selectors="#bodymatter > .core-container > .denial-block",
             paywall_gate_pattern=r"view all access options to continue reading this article",
@@ -110,17 +98,6 @@ PROVIDER_BUNDLE = ProviderBundle(
             name="pnas",
             site_rule_overrides=PNAS_SITE_RULE_OVERRIDES,
             datalayer_signal_set=PNAS_SIGNAL_SET,
-        ),
-        front_matter=ProviderFrontMatterRules(
-            exact_texts=PNAS_FRONT_MATTER_EXACT_TEXTS,
-            contains_tokens=ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
-            publication_keywords=PNAS_FRONT_MATTER_PUBLICATION_KEYWORDS,
-        ),
-        dom_hooks=DomHooks(
-            before_block_normalization=_pnas_html.pnas_before_block_normalization,
-        ),
-        markdown_hooks=MarkdownHooks(
-            suppress_missing_abstract=_pnas_html.pnas_suppress_missing_abstract,
         ),
     ),
     sources=_PROVIDER_DEFINITION.sources,

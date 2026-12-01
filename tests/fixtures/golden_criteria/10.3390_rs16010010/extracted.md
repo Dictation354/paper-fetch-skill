@@ -6,10 +6,16 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10124
+token_estimate: 10165
 ---
 
 # A NavCom Signal Authentication Scheme Based on Twice Two-Way Satellite Time Transfer
+
+School of Electronic Science, National University of Defense Technology, Changsha 410073, China
+
+<sup>\*</sup>
+
+Author to whom correspondence should be addressed.
 
 ## Abstract
 

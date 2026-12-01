@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11440
+token_estimate: 11465
 ---
 
 # US Corn Belt enhances regional precipitation recycling
@@ -31,7 +31,7 @@ This study examines precipitation recycling in the US Corn Belt using the Weathe
 
 ## Results
 
-### Coupled Groundwater–Crop–Irrigation Processes Improves Regional Climate Simulations
+### Coupled Groundwater–Crop–Irrigation Processes Improves Regional Climate Simulations.
 
 We quantify the impacts of the coupled groundwater–crop–irrigation processes on simulating 2-m temperature and precipitation ([Fig. 1](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig01)) by comparing with the observation-based PRISM climate data ([39](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r39), *Materials and Methods*). The NoGW simulation exhibits notable warm temperature biases exceeding 4 °C and precipitation deficits over 1 mm/d. These conspicuous warm and dry biases have long been recognized as a challenge for accurately simulating summer climate in the Central US in both regional and global models ([25](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r25)–[29](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r29)).
 
@@ -41,7 +41,7 @@ We quantify the impacts of the coupled groundwater–crop–irrigation processes
 
 The coupled groundwater–crop–irrigation processes have substantially mitigated the temperature and precipitation biases. Incorporating shallow groundwater notably reduces the warm biases to 2 to 3 °C and increases precipitation, which aligns with previous findings ([28](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r28)). This effect arises from the exchange between shallow groundwater and soil moisture, thereby contributing to increased ET, which reduces the 2-m temperature and increases atmospheric humidity. Moreover, incorporating dynamic crop growth results in a further reduction of warm biases to less than 1 °C across the majority of the Corn Belt, although a slight cold bias is introduced in southern Illinois and Ohio. This is accompanied by an increase in precipitation, which reduces the dry biases and improves the model performance. The impact of irrigation is particularly evident in regions with high irrigation levels, such as Nebraska ([*SI Appendix*, Figs. S1 and S4](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials)). The combined influence of groundwater, crop growth, and irrigation can significantly alleviate the notorious warm and dry biases, exceeding their individual impacts when they were considered separately ([35](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r35), [40](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r40), [41](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r41)). This improvement in temperature and precipitation is similar in all three years, but more pronounced in 2012, which is a particularly dry year in recent decades, compared to 2010 (a wet year) and 2011 (a normal year) ([*SI Appendix*, Figs. S5 and S6](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials)).
 
-### Enhanced Precipitation Recycling with Strong Intraseasonal Variability
+### Enhanced Precipitation Recycling with Strong Intraseasonal Variability.
 
 The origin of the increased precipitation is evident as shown in [Fig. 2](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig02). The precipitation recycling ratio exhibits a notable increase, rising from 14% in the NoGW simulation to 18% in the coupled GW + Crop + Irr simulation. This notable increase in the precipitation recycling ratio exhibits a distinct spatial gradient, with the recycling ratio below 5% in the southwest of the Corn Belt and increasing in the eastern and northern Corn Belt. Incorporating shallow groundwater and agricultural management results in a substantial increase in the recycling ratio from 10 to 30%. The baseline recycling ratio (14%) is comparable to that of previous modeling studies without accounting for groundwater–crop–irrigation interactions during drought conditions in this region ([42](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r42), [43](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r43)).
 
@@ -51,7 +51,7 @@ The origin of the increased precipitation is evident as shown in [Fig. 2](https:
 
 Moreover, the timeseries of precipitation recycling ratio demonstrate distinct contributions from the coupled groundwater–crop–irrigation processes on an intraseasonal scale ([Fig. 2 *B*–*D*](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig02)). Incorporating groundwater (GW) consistently produces a higher recycling ratio (up to 1.5 times) throughout the growing season compared to the baseline (NoGW) simulation. Moreover, incorporating dynamic crop growth (GW + Crop) and irrigation (GW + Crop + Irr) results in a markedly stronger intraseasonal variability. Notably, in early May, the precipitation recycling ratio from the GW + Crop + Irr simulation is not significantly different from that from the NoGW simulation. At this time of the year, precipitation is strongly controlled by large-scale dynamics and baroclinic forcing ([44](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r44), [45](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r45)). The largest contribution to precipitation recycling occurs between late June and mid-August, with the precipitation recycling ratio from the GW + Crop + Irr simulation being 1.5 to 2.7 times larger than the baseline value. This enhanced contribution from local ET is partially attributed to the weakened summertime baroclinic forcing from a reduced meridional temperature gradient, which is unfavorable for the formation of large-scale precipitation. Therefore, late summer precipitation in this region relies heavily on local and regional convective instabilities and thermal gradients, both modulated by regional soil moisture and near-surface temperature ([38](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r38)). Additionally, this period (late June to mid-August) also represents the peak growing season for crops, including the rapid growth of leaf area for photosynthesis and transpiration and increased irrigation activities, which provide additional ET sources. The intraseasonal variation of the recycling ratio is stronger in 2012 (dry year) than 2010 (wet year) and 2011 (normal year), which exhibit similar patterns but to a lesser extent.
 
-### Connecting Terrestrial and Atmospheric Water Cycles
+### Connecting Terrestrial and Atmospheric Water Cycles.
 
 We further conducted a comprehensive water budget analysis, encompassing both terrestrial (ET, soil moisture, and groundwater recharge) and atmospheric (total and recycled precipitation) water cycles ([Fig. 3](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig03)). Schematic diagrams of water cycle components and their values are provided at the bottom row of [Fig. 3](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig03). The baseline simulation demonstrates the lowest daily precipitation and ET with the largest soil moisture depletion ([Fig. 3<em>A</em>](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig03)). The groundwater recharge fluxes are constantly negative in the baseline simulation, due to the absence of shallow groundwater, resulting in downward drainage out of the soil bottom (i.e., water loss in downward drainage). Similar free drainage treatments are typically employed by many regional and global climate models ([27](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r27)–[29](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r29)).
 
@@ -61,7 +61,7 @@ We further conducted a comprehensive water budget analysis, encompassing both te
 
 The simulation with shallow groundwater (GW, [Fig. 3<em>B</em>](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig03)) reveals an increase in daily precipitation and ET, accompanied by a substantial increase in soil moisture across all layers. The groundwater recharge experiences a notably wet period with downward negative fluxes from May to June and supplies soil moisture with upward positive flux from July onward. Consequently, the precipitation recycling ratio increases to 16%. The GW + Crop simulation ([Fig. 3<em>C</em>](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig03)) further enhances local ET, precipitation, and recycling ratio (17%). Crop growth primarily draws water from the soil, indicating more efficient water exchange from the soil to the atmosphere through transpiration during the peak growing season. This enhanced connectivity between soil moisture, crop transpiration, and precipitation recycling reduces the dependence on groundwater recharge from the bottom of the soil. For irrigation ([Fig. 3<em>D</em>](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig03)), the additional water supply serves to amplify ET and precipitation, resulting in the highest recycling ratio (18%). In conclusion, incorporating the groundwater–crop–irrigation interactive processes with the WVT approach provides unique insights into the significant contribution of shallow groundwater and agricultural management to regional precipitation recycling. Our results indicate shallow groundwater and agricultural management in the US Corn Belt not only modifies the terrestrial water cycle but also extend the influence on the atmospheric water cycle.
 
-### Interannual Variability of Precipitation Recycling Influenced by Regional ET and Large-Scale Moisture Transport
+### Interannual Variability of Precipitation Recycling Influenced by Regional ET and Large-Scale Moisture Transport.
 
 The Gulf of Mexico Low-Level Jet (LLJ) has been identified as a primary mechanism for atmospheric moisture transport for precipitation in the Corn Belt, especially during wet periods ([46](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r46)–[49](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r49)). [Fig. 4 *A*–*C*](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig04) illustrates the integrated water vapor transport (IVT) from May to August (MJJA) (*Materials and Methods*), which shows that the meridional moisture transport through LLJ is strongest in 2010 (wet year) and weakest in 2012 (dry year), resulting in the highest precipitation and drought conditions, respectively.
 
@@ -77,7 +77,7 @@ Furthermore, the contributions of coupled groundwater–crop–irrigation proces
 
 Our findings highlight the critical role of land processes, specifically shallow groundwater, dynamic crop growth, and irrigation, in shaping the terrestrial water cycle and extending their influence on the atmospheric water cycle through enhancing precipitation recycling. The coupled groundwater–crop–irrigation processes induce a significant cooling effect and enhance precipitation, effectively reducing the model warm and dry biases during the growing season in the US Corn Belt. Each of the three land processes plays a distinct role: Shallow groundwater supplies water to dry soil from below; irrigation adds water supply at the surface; and dynamic crop growth effectively transports root-zone soil moisture to the atmosphere through transpiration. These interactive land processes enhance precipitation recycling, contributing to 17 to 19% of total precipitation with strong interannual variability. This local moisture contribution is most pronounced in a dry year when large-scale moisture transport is weak. However, alleviating drought conditions would rely more on moisture transport from external sources ([50](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r50)–[52](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r52)). Our study suggests the importance of including the groundwater–crop–irrigation processes in the weather and subseasonal-to-seasonal (S2S) predictions, which can provide useful information to farmers and water managers to guide their agricultural practice and water resource allocations.
 
-### Quantifying Precipitation Recycling Accurately has Posed a Research Challenge for Decades
+### Quantifying Precipitation Recycling Accurately has Posed a Research Challenge for Decades.
 
 Early studies employing simple analytical models ([3](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r3), [14](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r14)–[17](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r17)) provided bulk estimates of regional recycling ratio on monthly to seasonal timescales. These models, which hinge on the regional length scale (*L*), moisture advection flux, and local ET, predict a recycling ratio around 20% for a region with a similar domain size as the Corn Belt (Upper Mississippi River Basin, *L* = 1,000 km) ([15](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r15)). Applying this analytical model to our study (for US Corn Belt, *L* = 1,200 km) (*Materials and Methods*, [*SI Appendix*, Fig. S11 and Table S2](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials)) suggest lower recycling ratio in the wet year (2010) and the normal year (2011), compared to the more sophisticated WVT approach. One possible reason for this discrepancy would be the well-mixed atmosphere assumption used in the analytical model leading to lower recycling ratio when the moisture advection is high. However, the moisture advection at different vertical levels may not have the same probability to precipitate onto the ground due to the uneven mixing. On the other hand, both the analytical and WVT approaches capture the strong contribution of local ET to recycling ratio under the drought condition in 2012, where previous studies have attributed the negative precipitation anomaly to the absence of precipitation-generating mechanisms, including the reduced moisture transport, reduced cyclone and frontal activities, and inhibition of summer convection ([43](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r43)). Our study presents a new finding that the coupled groundwater–crop–irrigation processes could enhance precipitation recycling, hence increase total precipitation. Moreover, previous modeling studies ([41](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r41)) demonstrated an increase in precipitation downwind of the irrigated regions in the US Great Plains and the recycling ratio increasing from 7 to 12%. This enhancement in the recycling ratio solely induced from irrigation depends on selected source regions. In our moisture-tagged domain, the irrigated region accounts for about 10% area in the Corn Belt (mostly in Nebraska). Thus, the contribution from irrigation becomes smaller compared to ref. [41](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r41), when averaging the recycling ratio over the entire Corn Belt.
 
@@ -89,27 +89,27 @@ Our finding carries key implications for understanding freshwater availability a
 
 ## Materials and Methods
 
-### Observational Dataset
+### Observational Dataset.
 
 We used the 4-km observation-based parameter-elevation regressions on independent slopes model (PRISM, [39](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r39)) to evaluate the WRF simulations in the Corn Belt, especially to demonstrate the model improvement on 2-m temperature and precipitation by coupling the groundwater–crop–irrigation processes. Twenty-year climatology data (2001–2020) are used to calculate the SD of temperature and precipitation shown in [Fig. 1 *C* and *D*](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig01).
 
-### WRF Model Setup
+### WRF Model Setup.
 
 We conducted the high-resolution (4-km) coupled simulations using the Weather Research and Forecasting model (WRF, version 4.3.1; [17](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r17)) with the Water Vapor Tracer (WVT; [23](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r23)) scheme for three representative years, 2010 (wet year), 2011 (normal year), and 2012 (dry year), according to precipitation anomalies. We used the same set of WRF-WVT physics options as in previous studies ([23](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r23), [24](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r24)), including the YSU PBL scheme ([60](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r60)), the WSM6 Microphysics scheme ([61](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r61)), and the Rapid Radiation Transfer Model (RRTM, [62](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r62)). The convective parameterization was not turned on at this convection-permitting spatial resolution (4-km, [44](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r44)). Initial and boundary conditions were obtained from the ERA-5 reanalysis data every 3 h ([63](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r63)).
 
-### Water Vapor Tracer
+### Water Vapor Tracer.
 
 The Water Vapor Tracer technique in WRF (WRF-WVT, 23) tracks the moisture originated from a predefined source region and replicates the WRF prognostic equations of moisture processes for WVTs, including advection, boundary layer process, microphysics, and convection. WRF-WVT includes additional output variables related to water vapor, as well as other moisture species such as rain, cloud, ice, snow, and graupel. As such, we can directly quantify the precipitation recycling ratio from the Corn Belt ($\rho = \mathit{PREC}_{\mathit{TR}}/PREC$), where $\mathit{PREC}_{\mathit{TR}}$ is the tracer precipitation from the Corn Belt and $\mathit{PREC}$ is the total precipitation.
 
-### Noah-MP LSM
+### Noah-MP LSM.
 
 We used the Noah Multi-Parameterization (Noah-MP) LSM ([32](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r32), [33](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r33)) coupled in WRF. The baseline simulation, called NoGW, uses the free drainage approach ([64](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r64)) and assumes soil water drains out from the soil layers with no upward interaction from groundwater. In addition, the baseline experiment uses prescribed leaf area index (LAI) from MODIS monthly climatology and prescribed parameters for crop growth. This is a typical configuration used in previous weather and climate models ([28](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r28), [29](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r29), [43](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r43)). In addition, we added three recent enhancements: shallow groundwater ([34](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r34), [35](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r35)), dynamic crop growth ([36](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r36), [37](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r37)), and irrigation ([38](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r38)). [*SI Appendix*, Table S1](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials) for the model setup.
 
-### Groundwater Scheme
+### Groundwater Scheme.
 
 We used the Miguez-Macho-Fan (MMF) groundwater scheme developed by Miguez-Macho et al. ([34](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r34)) and Fan et al. ([65](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r65)). This scheme adds an unconfined aquifer below the soil layers and characterizes the interactions between shallow groundwater, soil moisture, ET to the atmosphere, and lateral flows between saturated grid cells. Essentially, it reduces net downward soil drainage in wet periods and introduces upward groundwater recharge to the soil in dry periods, representing the critical groundwater buffering setting in the Corn Belt.
 
-### Dynamic Crop Growth Scheme
+### Dynamic Crop Growth Scheme.
 
 The dynamic crop growth was recently integrated into the Noah-MP LSM for major crops in the United States ([36](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r36), [37](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r37), [66](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r66)). The model simulates crop-specific photosynthesis and stomatal conductance (for transpiration) using the Ball–Berry–Collatz model ([67](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r67)). The crop growth stages are determined by accumulating growing degree days (GDDs, average daily temperature above a threshold). Each growth stage has a unique set of coefficients that allocate carbohydrate gain (from photosynthesis) and loss (from respiration, turnover, and senescence) to plant’s carbon pools (roots, stem, leaves, and grain). The crop growth parameters were initially developed based on two Ameriflux towers in Bondville, IL, for Corn and Mead, NE, for soybean ([36](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r36)), and updated for the crop-specific photosynthesis parameters for large-scale regional applications ([37](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r37)).
 
@@ -119,7 +119,7 @@ We select the Corn Belt region by obtaining the most frequent crop planting area
 2. If Corn fraction &gt; Soybean fraction, and Corn fraction &gt; 0.3: select Corn
 3. If Soybean fraction &gt; Corn fraction, and Soybean fraction &gt; 0.3: select Soybean
 
-### Irrigation Scheme
+### Irrigation Scheme.
 
 The irrigation scheme in the Noah-MP LSM ([38](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r38)) includes three major irrigation methods, i.e., sprinkler, flood, and microirrigation. In the United States, the irrigated areas for these three methods are derived from a 250-m MODIS Irrigated Agriculture Dataset overlaid by the irrigation method distribution from USDA ([69](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r69); [*SI Appendix*, Fig. S4](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials)). The irrigation timing and amount is determined by a soil moisture deficit (SMD) approach, which calculates the ratio between current available root zone soil moisture ($\theta_{\mathit{avail}}$) and a climatological soil moisture limit ($\theta_{\mathit{limit}}$). When this ratio is below the management allowable deficit threshold ($M_{\mathit{AD}}$), irrigation is triggered, and the amount is adjusted by the grid cell irrigation fraction ($f_{\mathit{irr}}$) and vegetation fraction ($f_{\mathit{veg}}$):
 
@@ -129,7 +129,7 @@ $$
 I_{W} = \left\{{\begin{matrix} {f_{\mathit{irr}} \times f_{\mathit{veg}} \times \left({\theta_{\mathit{lim}} - \theta_{\mathit{avail}}} \right);} & {if\hspace{0.4em}\hspace{0.4em}\left(\frac{\theta_{\mathit{avail}}}{\theta_{\mathit{lim}}} \right) \leq M_{\mathit{AD}}} \\ {0;} & {otherwise} \end{matrix}.} \right.
 $$
 
-### Moisture Advection
+### Moisture Advection.
 
 The integrated water vapor transport (IVT) in four months (May–June–July–August; MJJA) were calculated to represent the moisture advection. We integrated the moisture transport from surface up to the top of atmosphere at 50 hPa to represent the activities of Low-Level Jet (LLJ) ([49](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r49)):
 
@@ -141,7 +141,7 @@ $$
 
 where *q* is the specific humidity, *g* is gravity, *u* and *v* are the wind fields.
 
-### Analytical Model for Estimating Precipitation Recycling
+### Analytical Model for Estimating Precipitation Recycling.
 
 We have computed approximate values of precipitation recycling using the analytical model in ([15](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r15), [16](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r16)). This approach first defines a domain of length *L* along the air flow with moisture flux into the box as $F_{\mathit{in}}$ and out of $F_{\mathit{out}}$, and a total evaporation, *E*, and precipitation, *P*:
 
@@ -197,11 +197,17 @@ Z.Z., C.H., and F.C. designed research; Z.Z. performed research; Z.Z. and G.M.-M
 
 The authors declare no competing interest.
 
-## Supplementary Materials
+## Supporting Information
 
 Appendix 01 (PDF)
 
-[Download, PDF (14.13 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2402656121/suppl_file/pnas.2402656121.sapp.pdf)
+[pnas.2402656121.sapp.pdf, PDF (14.13 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2402656121/suppl_file/pnas.2402656121.sapp.pdf)
+
+#### Notes
+
+1
+
+To whom correspondence may be addressed. Email: [zhezhang@ucar.edu](mailto:zhezhang@ucar.edu).
 
 ## References (70 total, showing 70)
 
@@ -263,7 +269,7 @@ Appendix 01 (PDF)
 
 29. S. Saha et al., The NCEP climate forecast system version 2. *J. Clim.* **27**, 2185–2208 (2014). https://doi.org/10.1175/jcli-d-12-00823.1
 
-30. W. C. Skamarock et al., A description of the Advanced Research WRF Model Version 3. *NCAR Tech. Note TN–475+STR* (2008), 1–165, https://doi.org/10.5065/D68S4MVH.
+30. W. C. Skamarock et al., A description of the Advanced Research WRF Model Version 3. *NCAR Tech. Note TN–475+STR* (2008), 1–165, [https://doi.org/10.5065/D68S4MVH](https://doi.org/10.5065/D68S4MVH).
 
 31. A. F. Prein et al., A review on regional convection-permitting climate modeling: Demonstrations, prospects, and challenges. *Rev. Geophys.* **53**, 323–361 (2015). https://doi.org/10.1002/2014rg000475
 
@@ -273,11 +279,11 @@ Appendix 01 (PDF)
 
 34. G. Miguez-Macho, Y. Fan, C. P. Weaver, R. Walko, A. Robock, Incorporating water table dynamics in climate modeling: 2. Formulation, validation, and soil moisture simulation. *J. Geophys. Res. Atmos.* **112**, 1–16 (2007). https://doi.org/10.1029/2006jd008112
 
-35. M. Barlage, F. Chen, R. Rasmussen, Z. Zhang, G. Miguez-Macho, The importance of scale-dependent groundwater processes in land-atmosphere interactions over the central United States. *Geophys. Res. Lett.* **48**, e2020GL092171 (2021), https://doi.org/10.1029/2020GL092171.
+35. M. Barlage, F. Chen, R. Rasmussen, Z. Zhang, G. Miguez-Macho, The importance of scale-dependent groundwater processes in land-atmosphere interactions over the central United States. *Geophys. Res. Lett.* **48**, e2020GL092171 (2021), [https://doi.org/10.1029/2020GL092171](https://doi.org/10.1029/2020GL092171).
 
 36. X. Liu, F. Chen, M. Barlage, G. Zhou, D. Niyogi, Noah-MP-Crop: Introducing dynamic crop growth in the Noah-MP land surface model. *J. Geophys. Res. Atmos.* **121**, 13953–13972 (2016). https://doi.org/10.1002/2016jd025597
 
-37. Z. Zhang et al., Joint modeling of crop and irrigation in the Central United States using the Noah-MP land surface model. *J. Adv. Model. Earth Syst.* **12**, e2020MS002159 (2020), https://doi.org/10.1029/2020MS002159.
+37. Z. Zhang et al., Joint modeling of crop and irrigation in the Central United States using the Noah-MP land surface model. *J. Adv. Model. Earth Syst.* **12**, e2020MS002159 (2020), [https://doi.org/10.1029/2020MS002159](https://doi.org/10.1029/2020MS002159).
 
 38. P. Valayamkunnath et al., “Impact of irrigation and subsurface tile drainage on the National Water Model simulated streamflow” in *The 102nd American Meteorological Society Annual Meeting* (AMS, 2022).
 
@@ -329,7 +335,7 @@ Appendix 01 (PDF)
 
 62. E. J. Mlawer, S. J. Taubman, P. D. Brown, M. J. Iacono, S. A. Clough, Radiative transfer for inhomogeneous atmospheres: RRTM, a validated correlated-k model for the longwave. *J. Geophys. Res. Atmos.* **102**, 16663–16682 (1997). https://doi.org/10.1029/97jd00237
 
-63. European Centre for Medium-Range Weather Forecasts. ERA5 Reanalysis (0.25 Degree Latitude-Longitude Grid). (Research Data Archive at the National Center for Atmospheric Research, Computational and Information Systems Laboratory, 2019) https://doi.org/10.5065/BH6N-5N20. Accessed 30 Jun 2023.
+63. European Centre for Medium-Range Weather Forecasts. ERA5 Reanalysis (0.25 Degree Latitude-Longitude Grid). (Research Data Archive at the National Center for Atmospheric Research, Computational and Information Systems Laboratory, 2019) [https://doi.org/10.5065/BH6N-5N20](https://doi.org/10.5065/BH6N-5N20). Accessed 30 Jun 2023.
 
 64. J. C. Schaake, V. I. Koren, Q. Duan, K. Mitchell, F. Chen, Simple water balance model for estimating runoff at different spatial and temporal scales. *J. Geophys. Res. Atmos.* **101**, 7461–7475 (1996). https://doi.org/10.1029/95jd02892
 
@@ -339,8 +345,8 @@ Appendix 01 (PDF)
 
 67. G. J. Collatz, M. Ribas-Carbo, J. A. Berry, Coupled photosynthesis-stomatal conductance model for leaves of C4 plants. *Aust. J. Plant Physiol.* **19**, 519–538 (1992).
 
-68. Han et al., CropScape CDL (2012), https://doi.org/10.1016/j.compag.2012.03.005.
+68. Han et al., CropScape CDL (2012), [https://doi.org/10.1016/j.compag.2012.03.005](https://doi.org/10.1016/j.compag.2012.03.005).
 
 69. M. S. Pervez, J. F. Brown, Mapping irrigated lands at 250-m scale by merging MODIS data and National Agricultural Statistics. *Remote Sens.* **2**, 2388–2412 (2010). https://doi.org/10.3390/rs2102388
 
-70. Z. Zhang et al., Data for "US Corn Belt enhances regional precipitation recycling". Zenodo. https://zenodo.org/records/10662649. Deposited 29 July 2024.
+70. Z. Zhang et al., Data for "US Corn Belt enhances regional precipitation recycling". Zenodo. [https://zenodo.org/records/10662649](https://zenodo.org/records/10662649). Deposited 29 July 2024.

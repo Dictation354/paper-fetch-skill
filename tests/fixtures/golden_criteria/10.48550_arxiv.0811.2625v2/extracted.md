@@ -8,10 +8,22 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 46867
+token_estimate: 46873
 ---
 
 # Maximizing the number of $q$-colorings
+
+## Author notes
+
+Po-Shen Loh: Department of Mathematics, Princeton University, Princeton, NJ 08544. E-mail: ploh@math.princeton.edu. Research supported in part by a Fannie and John Hertz Foundation Fellowship, an NSF Graduate Research Fellowship, and a Princeton Centennial Fellowship.
+
+## Author notes
+
+Oleg Pikhurko: Department of Mathematical Sciences, Carnegie Mellon University, Pittsburgh, PA 15123. E-mail: pikhurko@andrew.cmu.edu. Research supported in part by NSF grant DMS-0758057.
+
+## Author notes
+
+Benny Sudakov: Department of Mathematics, UCLA, Los Angeles, CA 90095. E-mail: bsudakov@math.ucla.edu. Research supported in part by NSF CAREER award DMS-0812005, and a USA-Israeli BSF grant.
 
 ## Abstract
 
@@ -37,13 +49,13 @@ In this paper, we propose such an approach, developing the machinery that one mi
 
 We successfully applied our machinery to solve the Linial-Wilf problem for many nontrivial ranges of $m,n$, and $q\geq 3$. In particular, for $q=3$, our results confirm a stronger form of Lazebnik’s conjecture when $m$ is large. In addition, for each $q\geq 4$ we show that for all densities $\frac{m}{n^{2}}$ up to approximately $\frac{1}{q\log q}$, the extremal graphs are also complete bipartite graphs minus a star. In order to state our results precisely, we need the following definition.
 
-### Definition 1.1.
+###### Definition 1.1.
 
 Let $a\leq b$ be positive integers. We say that $G$ is a semi-complete subgraph of $\boldsymbol{K_{a,b}}$ if the number of missing edges $E(K_{a,b})\setminus E(G)$ is less than $a$, and they form a star (i.e., they share a common endpoint $v$ which we call the center). If $v$ belongs to the larger side of $K_{a,b}$, then we also say that $G$ is correctly oriented.
 
 Define the constant $\kappa_{q}=\left(\sqrt{\frac{\log(q/(q-1))}{\log q}}+\sqrt{\frac{\log q}{\log(q/(q-1))}}\right)^{-2}\approx\frac{1}{q\log q}$. All logarithms here and in the rest of the paper are in base $e\approx 2.718$. In the following theorems, we write $o(1)$ to represent a quantity that tends to zero as $m,n\rightarrow\infty$.
 
-### Theorem 1.2.
+###### Theorem 1.2.
 
 For every fixed integer $q\geq 3$, and any $\kappa<\kappa_{q}$, the following holds for all sufficiently large $m\leq\kappa n^{2}$. Every $n$-vertex graph with $m$ edges which maximizes the number of $q$-colorings is a semi-complete subgraph (correctly oriented if $q\geq 4$) of some $K_{a,b}$, plus isolated vertices, where $a=(1+o(1))\sqrt{m\cdot\log\frac{q}{q-1}/\log q}$ and $b=(1+o(1))\sqrt{m\cdot\log q/\log\frac{q}{q-1}}$. The corresponding number of $q$-colorings is $q^{n}e^{(-c+o(1))\sqrt{m}}$, where $c=2\sqrt{\log\frac{q}{q-1}\log q}$.
 
@@ -51,7 +63,7 @@ Remark. The part sizes of the maximal graphs above all have the ratio roughly $\
 
 For 3 colors, we can push our argument further, beyond the density $\kappa_{3}$. Now, due to the absence of isolated vertices, a rare exception occurs, which requires us to include an additional possibility. Here, a “pendant edge” means that a new vertex is added, along with a single edge between it and any other vertex in the graph. Proposition [B.1](https://arxiv.org/html/0811.2625v2#A2.Thmtheorem1) shows that this outcome is in fact necessary.
 
-### Theorem 1.3.
+###### Theorem 1.3.
 
 The following holds for all sufficiently large $m\leq n^{2}/4$. Every $n$-vertex graph with $m$ edges and the maximum number of 3-colorings is either (i) a semi-complete subgraph of some $K_{a,b}$, plus isolated vertices if necessary, or (ii) a complete bipartite graph $K_{a,b}$ plus a pendant edge. Furthermore:
 
@@ -60,7 +72,7 @@ The following holds for all sufficiently large $m\leq n^{2}/4$. Every $n$-vertex
 
 We also considered another conjecture of Lazebnik (see, e.g., \[[22](https://arxiv.org/html/0811.2625v2#bib.bib22)\]), that the Turán graphs $T_{r}(n)$ are always extremal when $r\leq q$. Building upon the techniques in \[[22](https://arxiv.org/html/0811.2625v2#bib.bib22)\] that answered the $r=2,q=3$ case, we confirmed this conjecture for large $n$ and $r=q-1$.
 
-### Theorem 1.4.
+###### Theorem 1.4.
 
 Fix an integer $q\geq 4$. For all sufficiently large $n$, the Turán graph $T_{q-1}(n)$ has more $q$-colorings than any other graph with the same number of vertices and edges.
 
@@ -82,19 +94,23 @@ Given two graphs with the same number of vertices, their *edit distance* is the 
 
 The rest of this section is devoted to formulating the celebrated Szemerédi Regularity Lemma. This theorem roughly states that every graph, no matter how large, can be approximated by an object of bounded complexity, which corresponds to a union of a bounded number of random-looking graphs. To measure the randomness of an edge distribution, we use the following definition. Let the edge density $d(A,B)$ be the fraction $\frac{e(A,B)}{|A||B|}$, where $e(A,B)$ is the number of edges between $A$ and $B$.
 
-### Definition 2.1.
+###### Definition 2.1.
 
 A pair $(X,Y)$ of disjoint subsets of a graph is $\epsilon$-regular if every pair of subsets $X^{\prime}\subset X$ and $Y^{\prime}\subset Y$ with $|X^{\prime}|\geq\epsilon|X|$ and $|Y^{\prime}|\geq\epsilon|Y|$ has $|d(X^{\prime},Y^{\prime})-d(X,Y)|<\epsilon$.
 
 In this paper, we use the following convenient form of the Regularity Lemma, which is essentially Theorem IV.5.$29^{\prime}$ in the textbook \[[10](https://arxiv.org/html/0811.2625v2#bib.bib10)\].
 
-### Theorem 2.2.
+###### Theorem 2.2.
 
 For every $\epsilon>0$, there is a natural number $M^{\prime}=M^{\prime}(\epsilon)$ such that every graph $G=(V,E)$ has a partition $V=\bigcup_{i=1}^{M}V_{i}$ with the following properties. The sizes of the vertex clusters $V_{i}$ are as equal as possible (differing by at most 1), their number is between $1/\epsilon\leq M\leq M^{\prime}$, and all but at most $\epsilon M^{2}$ of the pairs $(V_{i},V_{j})$ are $\epsilon$-regular.
 
 ## 3 Reduction to an optimization problem
 
 In this section, we show that the solution of the following quadratically constrained linear<sup>1</sup> program answers our main problem asymptotically.
+
+## Notes
+
+<sup>1</sup> Observe that the logarithms are merely constant multipliers for the variables $\alpha_{A}$.
 
 Optimization Problem 1. Fix an integer $q\geq 2$ and a real parameter $\gamma$. Consider the following objective and constraint functions:
 
@@ -110,7 +126,7 @@ Construction 1: $\boldsymbol{G_{\alpha}(n)}$. Let $n$ and $m$ be the desired num
 
 Observe that any coloring that for each cluster $V_{A}$ uses only colors from $A$ is a proper coloring. Therefore, if all $n\alpha_{A}$ happened to be integers, then $G_{\boldsymbol{\alpha}}(n)$ would have at least ${\prod_{A}{|A|}^{n\hspace{0pt}\alpha_{A}}} = e^{\text{obj}\hspace{0pt}{({\mathbf{α}})}\hspace{0pt}n}$ colorings, and also precisely $\text{e}\hspace{0pt}{({\mathbf{α}})}\hspace{0pt}n^{2}$ edges. But we cannot simply apply Construction 1 to the ${\boldsymbol{\alpha}}$ that solves $\text{opt}\hspace{0pt}{({m/n^{2}})}$, because it may happen that $G_{\boldsymbol{\alpha}}(n)$ has fewer than $m$ edges if the entries of ${\boldsymbol{\alpha}}$ are not integer multiples of $1/n$. Fortunately, the shortfall cannot be substantial:
 
-### Proposition 3.1.
+###### Proposition 3.1.
 
 The number of edges in any $G_{\boldsymbol{\alpha}}(n)$ differs from $\text{e}\hspace{0pt}{({\mathbf{α}})}\hspace{0pt}n^{2}$ by less than $2^{q}n$. Also, the edit-distance between any $G_{\boldsymbol{\alpha}}(n)$ and $G_{\boldsymbol{\nu}}(n)$ is at most $\|{\boldsymbol{\alpha}}-{\boldsymbol{\nu}}\|_{1}n^{2}+2^{q+1}n$, where $\|\cdot\|_{1}$ is the $L^{1}$-norm.
 
@@ -126,7 +142,7 @@ The last case is $|V_{A}|<2\lceil\sqrt{k}\rceil$. We will later show that this o
 
 We are now ready to state our theorem, which shows that solutions to Optimization Problem 1 produce graphs which asymptotically maximize the number of $q$-colorings.
 
-#### Theorem 3.2.
+###### Theorem 3.2.
 
 For any $\epsilon>0$, the following holds for any sufficiently large $n$, and any $m$ less than or equal to the number of edges in the Turán graph $T_{q}(n)$.
 
@@ -188,7 +204,7 @@ as desired. (Recall that $P_{G}(q)$ is the number of $q$-colorings of $G$.)
 
 By combining these five claims with an elementary analysis argument, we also obtain a stability result, which roughly states that if a graph has “close” to the optimal number of colorings, then it must resemble a graph from Construction 1. A stability result is very useful, because the approximate structure later allows us to apply combinatorial arguments to refine our asymptotic results into exact results. We quantify this in terms of the edit-distance, which we defined in Section [2](https://arxiv.org/html/0811.2625v2#S2). Recall that we say two graphs are $d$-close when their edit distance is at most $d$. We prove the following theorem in Section [3.5](https://arxiv.org/html/0811.2625v2#S3.SS5).
 
-#### Theorem 3.3.
+###### Theorem 3.3.
 
 For any $\epsilon,\kappa>0$, the following holds for all sufficiently large $n$. Let $G$ be an $n$-vertex, graph with $m\leq\kappa n^{2}$ edges, which maximizes the number of $q$-colorings. Then $G$ is $\epsilon n^{2}$-close to some $G_{\boldsymbol{\alpha}}(n)$ from Construction 1, for an ${\boldsymbol{\alpha}}$ which solves $\text{opt}\hspace{0pt}{(\gamma)}$ for some $|\gamma-m/n^{2}|\leq\epsilon$ with $\gamma\leq\kappa$.
 
@@ -202,13 +218,13 @@ Let us illustrate the issue by attempting to apply Theorem [3.2](https://arxiv.o
 
 We are able to circumvent these difficulties by making the following key observation which allows us to pass to a dense subgraph. As it turns out, every sparse graph which maximizes the number of $q$-colorings has a nice structure: most of the vertices are isolated, and *all* of the edges are contained in a subgraph which is dense, but not too dense. Section [3.6](https://arxiv.org/html/0811.2625v2#S3.SS6) contains the following lemma’s short proof, which basically boils down to a comparison against the smallest Turán graph with at least $m$ edges.
 
-#### Lemma 3.4.
+###### Lemma 3.4.
 
 Fix an integer $q\geq 2$ and a threshold $\kappa>0$. Given any positive integer $m$, there exists an $n_{0}=\Theta(\sqrt{m})$ with $m/n_{0}^{2}\leq\kappa$ such that the following holds for any $n\geq n_{0}$. In every $n$-vertex graph $G$ with $m$ edges, which maximizes the number of $q$-colorings, there is a set of $n_{0}$ vertices which spans all of the edges.
 
 The fact that our graph is sparse becomes a benefit rather than a drawback, because it allows us to limit the edge density from above by any fixed threshold. This is useful, because it turns out that we can completely solve the optimization problem for all densities below $\kappa_{q}=\left(\sqrt{\frac{\log q/(q-1)}{\log q}}+\sqrt{\frac{\log q}{\log q/(q-1)}}\right)^{-2}$. We will prove the following proposition in Section [4.1](https://arxiv.org/html/0811.2625v2#S4.SS1).
 
-#### Proposition 3.5.
+###### Proposition 3.5.
 
 Fix an integer $q\geq 3$. For any $0\leq\gamma\leq\kappa_{q}$, the unique solution (up to a permutation of the ground set $[q]$) to $\text{opt}\hspace{0pt}{(\gamma)}$ has the following form.
 
@@ -222,7 +238,7 @@ with all other $\alpha_{A}=0$. This gives ${\text{opt}\hspace{0pt}{(\gamma)}} = 
 
 Since we have the complete solution of the relevant instance of the optimization problem, we can give explicit bounds when we transfer our asymptotic results from the previous section to the sparse case. We can also explicitly describe the graph that approximates any optimal graph, as follows. Let $t_{1}$ and $t_{2}$ be real numbers that satisfy $t_{1}/t_{2}=\log\frac{q}{q-1}/\log q$ and $t_{1}t_{2}=m$. Take a complete bipartite graph between two vertex clusters $V_{1}$ and $V_{2}$ with sizes $|V_{i}|=\lceil t_{i}\rceil$, and add enough isolated vertices to make the total number of vertices exactly $n$. Call the result $G_{n,m}$.
 
-#### Proposition 3.6.
+###### Proposition 3.6.
 
 Fix an integer $q\geq 3$. The following hold for all sufficiently large $m\leq\kappa_{q}n^{2}$.
 
@@ -274,6 +290,10 @@ Fix an $\epsilon>0$. Since opt is monotonically decreasing by definition, and co
 
 If there is an $\alpha_{A}\geq 2\epsilon$ with $|A|\geq 2$, shift $\epsilon$ of $\alpha_{A}$’s value<sup>2</sup> to each of $\alpha_{\{i\}}$ and $\alpha_{\{j\}}$ for distinct $i,j\in A$. This clearly keeps $\text{v}\hspace{0pt}{({\mathbf{α}})}$ invariant, and it increases $\text{e}\hspace{0pt}{({\mathbf{α}})}$ by at least $\epsilon^{2}$ because $\alpha_{\{i\}}\alpha_{\{j\}}$ is a summand of $\text{e}\hspace{0pt}{({\mathbf{α}})}$. Yet it only reduces $\text{obj}\hspace{0pt}{({\mathbf{α}})}$ by at most $2\epsilon\log|A|\leq 2\epsilon\log q$, so ${\text{obj}\hspace{0pt}{({\mathbf{α}}')}} \geq {{\text{obj}\hspace{0pt}{({\mathbf{α}})}} - {2\hspace{0pt}\epsilon\hspace{0pt}{\log q}}}$, finishing this case.
 
+## Notes
+
+<sup>2</sup> Formally, $\alpha_{A}$ falls by $2\epsilon$, and each of $\alpha_{\{i\}}$ and $\alpha_{\{j\}}$ increase by $\epsilon$.
+
 On the other hand, if all non-singletons $A$ have $\alpha_{A}<2\epsilon$, then $\text{obj}\hspace{0pt}{({\mathbf{α}})}$ is already less than $2^{q}\cdot 2\epsilon\log q$. Since opt is always nonnegative, we trivially have ${\text{opt}\hspace{0pt}{(\gamma')}} \geq 0 > {{\text{opt}\hspace{0pt}{(\gamma)}} - {2^{q + 1}\hspace{0pt}\epsilon\hspace{0pt}{\log q}}}$, as desired. $\Box$
 
 ### 3.4 Proof of Theorem [3.2](https://arxiv.org/html/0811.2625v2#S3.Thmtheorem2), part (ii)
@@ -298,13 +318,13 @@ The final case is when all parts $V_{A}$ indexed by non-singletons are smaller t
 
 In this section, we prove that any $n$-vertex graph with $m$ edges, which maximizes the number of $q$-colorings, is in fact close (in edit-distance) to a graph $G_{\boldsymbol{\alpha}}(n)$ from Construction 1. In fact, we prove something slightly stronger: if a graph has “close” to the maximum number of $q$-colorings, then it must be “close” (in edit-distance) to an asymptotically optimal graph from Construction 1.
 
-#### Lemma 3.7.
+###### Lemma 3.7.
 
 For any $\epsilon,\kappa>0$, there exists $\delta>0$ such that the following holds for all sufficiently large $n$. Let $G$ be an $n$-vertex graph with $m\leq\kappa n^{2}$ edges and at least $e^{{({{\text{opt}\hspace{0pt}{({m/n^{2}})}} - \delta})}\hspace{0pt}n}$ proper $q$-colorings. Then $G$ is $\epsilon n^{2}$-close to some $G_{\boldsymbol{\alpha}}(n)$ from Construction 1, for an ${\boldsymbol{\alpha}}$ which solves $\text{opt}\hspace{0pt}{(\gamma)}$ for some $|\gamma-m/n^{2}|\leq\epsilon$ with $\gamma\leq\kappa$.
 
 Note that this lemma immediately implies Theorem [3.3](https://arxiv.org/html/0811.2625v2#S3.Thmtheorem3), because Theorem [3.2](https://arxiv.org/html/0811.2625v2#S3.Thmtheorem2) established that the maximum number of colorings of an $n$-vertex graph with $m$ edges was $e^{{({{\text{opt}\hspace{0pt}{({m/n^{2}})}} + {o{(1)}}})}\hspace{0pt}n}$. Its proof is an elementary analysis exercise in compactness, which only requires the continuity of obj, opt, v, and e, the fact that ${\boldsymbol{\alpha}}$ and the edge densities $m/n^{2}$ reside in compact spaces, and the following consequence of Claims 1–4 of Section [3.1](https://arxiv.org/html/0811.2625v2#S3.SS1) (whose simple proof we omit):
 
-#### Corollary 3.8.
+###### Corollary 3.8.
 
 For every $\delta>0$, the following holds for all sufficiently large $n$. Every $q$-colorable, $n$-vertex graph $G$ with $m$ edges is $\delta n^{2}$-close to a subgraph of some $G_{\boldsymbol{\alpha}}(n)$ with ${\mathbf{α}} \in {\text{Feas}\hspace{0pt}{({{m/n^{2}} - \delta})}}$. Also, $G$ has at most $e^{{({{\text{obj}\hspace{0pt}{({\mathbf{α}})}} + \delta})}\hspace{0pt}n}$ proper $q$-colorings.
 
@@ -388,7 +408,7 @@ $$
 
 The vector ${\boldsymbol{\alpha}}$ has $2^{q}-2$ coordinates $\alpha_{A}\in\mathbb{R}$ indexed by the nonempty proper subsets $A\subset[q]$, and the sum in $\text{e}\hspace{0pt}{({\mathbf{α}})}$ runs over unordered pairs of disjoint sets $\{A,B\}$. Let $\text{Feas}^{\ast}$ be the feasible set of vectors defined by the constraints ${\boldsymbol{\alpha}}\geq 0$ and ${\text{e}\hspace{0pt}{({\mathbf{α}})}} \geq 1$. We seek to maximize $\text{obj}^{\ast}\hspace{0pt}{({\mathbf{α}})}$ over the set $\text{Feas}^{\ast}$, and we define $\text{opt}^{\ast}$ to be this maximum value, which we will show to exist in Section [4.1.1](https://arxiv.org/html/0811.2625v2#S4.SS1.SSS1). We write that the vector ${\boldsymbol{\alpha}}$ *solves* $\text{opt}^{\ast}$ when both ${\mathbf{α}} \in \text{Feas}^{\ast}$ and ${\text{obj}^{\ast}\hspace{0pt}{({\mathbf{α}})}} = \text{opt}^{\ast}$.
 
-#### Proposition 4.1.
+###### Proposition 4.1.
 
 For any given $q\geq 3$, the unique solution (up to a permutation of the base set $[q]$) to Optimization Problem 2 is the vector ${\boldsymbol{\alpha}}^{*}$ with
 
@@ -412,15 +432,19 @@ We begin by showing that $\text{obj}^{\ast}$ attains its maximum on the feasible
 
 Now that we know the maximum is attained, we can use perturbation arguments to determine its location. The following definition will be convenient for our analysis.
 
-##### Definition 4.2.
+###### Definition 4.2.
 
 Let the support of a vector ${\boldsymbol{\alpha}}$ be the collection of $A$ for which $\alpha_{A}\neq 0$.
 
 The following lemma will allow us to reduce to the case of considering optimal vectors whose supports are a partition of $[q]$.
 
-##### Lemma 4.3.
+###### Lemma 4.3.
 
 One of the vectors ${\boldsymbol{\alpha}}$ which solves $\text{opt}^{\ast}$ has support that is a partition<sup>3</sup> of $[q]$. Furthermore, if the only partitions that support optimal vectors consist of a singleton plus a $(q-1)$-set, then in fact every vector which solves $\text{opt}^{\ast}$ is supported by such a partition.
+
+## Notes
+
+<sup>3</sup> A collection of disjoint sets whose union is $[q]$.
 
 Proof. We begin with the first statement. Let ${\boldsymbol{\alpha}}$ be a vector which solves $\text{opt}^{\ast}$, and suppose that its support contains two intersecting sets $A$ and $B$. We will perturb $\alpha_{A}$ and $\alpha_{B}$ while keeping all other $\alpha$’s fixed. Since $A$ and $B$ intersect, the polynomial $\text{e}\hspace{0pt}{({\mathbf{α}})}$ has no products $\alpha_{A}\alpha_{B}$, i.e., it is of the form $x\alpha_{A}+y\alpha_{B}+z$, for some constants $x,y,z\geq 0$.
 
@@ -432,7 +456,7 @@ It remains to prove the second part of our lemma. Let ${\boldsymbol{\alpha}}$ be
 
 In the reduction, when we consider two overlapping sets, we are free to select which one is removed. Therefore, we could choose to keep the third set $C$ and remove one of $A$ and $B$, and then continue reducing until the support is disjoint, while keeping $\text{obj}^{\ast}$ unchanged. Yet no matter what $C$ was, it is impossible for this alternative reduction route to terminate in a partition of $[q]$, contradicting the above observation that any reduction must terminate in a partition. $\Box$
 
-##### Definition 4.4.
+###### Definition 4.4.
 
 Let ${\boldsymbol{\alpha}}$ be a fixed vector whose support is a partition of $[q]$. For each $A\subset[q]$, define the expressions:
 
@@ -442,7 +466,7 @@ $$
 \end{aligned}
 $$
 
-##### Lemma 4.5.
+###### Lemma 4.5.
 
 Let ${\boldsymbol{\alpha}}$ be a vector which solves $\text{opt}^{\ast}$, whose support is a partition of $[q]$. Then:
 
@@ -468,6 +492,10 @@ For part (iii), let $S=\sum_{C}\alpha_{C}$. Since the support of ${\boldsymbol{\
 
 In its original form, Optimization Problem 2 involves exponentially many variables, but Lemma [4.3](https://arxiv.org/html/0811.2625v2#S4.Thmtheorem3) dramatically reduces their number by allowing us to consider only supports that are partitions of $[q]$. Therefore, we need to make one computation per partition of $[q]$, which can actually be done *symbolically* (hence exactly) by *Mathematica*. The running time of *Mathematica*’s symbolic maximization is double-exponential in the number of variables, so it was particularly helpful to reduce the number of variables.<sup>4</sup>
 
+## Notes
+
+<sup>4</sup> The entire computation for $q\in\{3,\ldots,8\}$ took less than an hour. The complete *Mathematica* program and output accompany the arXiv version of this paper.
+
 Let us illustrate this process by showing what needs to be done for the partition $7=2+2+3$. This corresponds to maximizing $\alpha_{A}\log\frac{2}{7}+\alpha_{B}\log\frac{2}{7}+\alpha_{C}\log\frac{3}{7}$ subject to the constraints $\alpha_{A}\alpha_{B}+\alpha_{B}\alpha_{C}+\alpha_{C}\alpha_{A}\geq 1$ and ${\boldsymbol{\alpha}}\geq 0$. By Lemma [4.5](https://arxiv.org/html/0811.2625v2#S4.Thmtheorem5)(iii), we may assume $\alpha_{A}=\alpha_{B}$, so it suffices to maximize $2x\log\frac{2}{7}+y\log\frac{3}{7}$ subject to $x^{2}+2xy\geq 1$ and $x,y\geq 0$. This is achieved by *Mathematica*’s Maximize function:
 
 ```
@@ -482,11 +510,11 @@ We performed one such computation per partition of each $q\in\{3,\ldots,8\}$. In
 
 We begin by ruling out several extreme partitions that our general argument below will not handle. As one may expect, each of these special cases has a fairly pedestrian proof, so we postpone the proofs of the following two lemmas to the appendix.
 
-##### Lemma 4.6.
+###### Lemma 4.6.
 
 Fix any integer $q\geq 3$, and let ${\boldsymbol{\alpha}}$ be a vector which solves $\text{opt}^{\ast}$. If the support of ${\boldsymbol{\alpha}}$ is a partition of $[q]$ into exactly two sets, then (up to permutation of the ground set $[q]$) ${\boldsymbol{\alpha}}$ must be equal to the claimed unique optimal vector ${\boldsymbol{\alpha}}^{*}$ in Proposition [4.1](https://arxiv.org/html/0811.2625v2#S4.Thmtheorem1).
 
-##### Lemma 4.7.
+###### Lemma 4.7.
 
 Fix any integer $q\geq 4$, and let ${\boldsymbol{\alpha}}$ be a vector which solves $\text{opt}^{\ast}$, whose support is a partition of $[q]$. Then that partition cannot have any of the following forms:
 
@@ -504,7 +532,7 @@ have a $(q-2)$-set as one of the parts.
 
 The heart of the solution to the optimization problem is the following general case, which we will prove momentarily.
 
-##### Lemma 4.8.
+###### Lemma 4.8.
 
 Fix any integer $q\geq 9$, and let ${\boldsymbol{\alpha}}$ be a vector which solves $\text{opt}^{\ast}$, whose support is a partition of $[q]$. Then that partition must have a set of size at least $q-2$.
 
@@ -516,7 +544,7 @@ Thus, the support must contain a set of size $q-1$, and since it is a partition,
 
 In the remainder of this section, we prove the general case (Lemma [4.8](https://arxiv.org/html/0811.2625v2#S4.Thmtheorem8)). The following definition and fact are convenient, but the proof is a routine calculus exercise, so we postpone it to the appendix.
 
-##### Lemma 4.9.
+###### Lemma 4.9.
 
 Define the function $F_{q}(x)=\log\frac{q}{q-x}\cdot\log\frac{q}{x}$.
 
@@ -582,7 +610,7 @@ Yet $\sum_{B}J_{B}=1$ by definition, so this implies $\frac{t}{t-1}<\frac{q-2}{q
 
 In this section, we provide the complete analytic solution to Optimization Problem 1, for the entire range of the edge density parameter $\gamma$ when the number of colors $q$ is exactly 3. To simplify notation, we will write $\alpha_{12}$ instead of $\alpha_{\{1,2\}}$, etc.
 
-#### Proposition 4.10.
+###### Proposition 4.10.
 
 Define the constant $c=\left(\sqrt{\frac{\log 3/2}{\log 3}}+\sqrt{\frac{\log 3}{\log 3/2}}\right)^{-2}\approx 0.1969$. Then, the unique solution (up to a permutation of the index set $\{1,2,3\}$) of Optimization Problem 1 with edge density parameter $\gamma$ is the vector ${\boldsymbol{\alpha}}$ defined as follows. (All unspecified $\alpha_{A}$ below are zero.)
 
@@ -608,6 +636,10 @@ Step 1.
 
 By *shifting mass*<sup>5</sup> between the $\alpha_{A}$ with $|A|=2$, we deduce that $\alpha_{23}$ and $\alpha_{13}$ are both zero.
 
+## Notes
+
+<sup>5</sup> Adjusting the values of the $\alpha_{A}$ while conserving their sum ${\sum_{A}\alpha_{A}} = {\text{v}\hspace{0pt}{({\mathbf{α}})}}$.
+
 Step 2.
 
 By smoothing together $\alpha_{1}$ and $\alpha_{2}$, we deduce that $\alpha_{1}=\alpha_{2}$.
@@ -632,7 +664,7 @@ We are left with the situation where the only nonzero variables are $\alpha_{1}$
 
 We begin by recording a simple result that we will use repeatedly in the solution.
 
-##### Lemma 4.11.
+###### Lemma 4.11.
 
 Let ${\boldsymbol{\alpha}}$ be a vector that solves $\text{opt}\hspace{0pt}{(\gamma)}$. Then ${\text{e}\hspace{0pt}{({\mathbf{α}})}} = \gamma$. Furthermore, if ${\boldsymbol{\alpha}}^{\prime}$ is obtained from ${\boldsymbol{\alpha}}$ by shifting mass from some $\alpha_{A}$ to another $\alpha_{B}$ with $|A|=|B|$, then ${\text{e}\hspace{0pt}{({\mathbf{α}}')}} \leq {\text{e}\hspace{0pt}{({\mathbf{α}})}}$.
 
@@ -691,7 +723,7 @@ Conclusion. The only steps which proposed possible maxima were Steps 4 and 6. Co
 
 In this section, we determine the precise structure of the sparse graphs that maximize the number of colorings, completing the proof of Theorem [1.2](https://arxiv.org/html/0811.2625v2#S1.Thmtheorem2). Proposition [3.6](https://arxiv.org/html/0811.2625v2#S3.Thmtheorem6)(ii) showed that in this regime, the optimal graphs were close, in edit distance, to complete bipartite graphs. As a warm-up for the arguments that will follow in this section, let us begin by showing that the semi-complete subgraphs of Definition [1.1](https://arxiv.org/html/0811.2625v2#S1.Thmtheorem1) are optimal among bipartite graphs. We will use this in the final stage of our proof of the exact result.
 
-### Lemma 5.1.
+###### Lemma 5.1.
 
 Let $q\geq 3$ and $r<a\leq b$ be positive integers. Among all subgraphs of $K_{a,b}$ with $r$ missing edges, the ones which maximize the number of $q$-colorings are precisely:
 
@@ -706,6 +738,10 @@ the correctly oriented semi-complete subgraph, when $q\geq 4$ and $\frac{b}{a}\g
 Remark. The above result is not as clean when more than 3 colors are used, but is sufficient for our purposes. In the sparse case, we encounter only highly unbalanced bipartite graphs, all of which have part size ratio approximately $\log q/\log\frac{q}{q-1}$. Apparently out of sheer coincidence (and good fortune), this is just barely enough to satisfy the additional condition of the lemma. Nevertheless, it would be nice to remove that condition.
 
 Proof of Lemma [5.1](https://arxiv.org/html/0811.2625v2#S5.Thmtheorem1)(ii). Let $A\cup B$ be the vertex partition of $K_{a,b}$, with $|A|=a$ and $|B|=b$. Let $F^{*}$ be the correctly oriented semi-complete subgraph of $K_{a,b}$ with exactly $r$ missing edges. Let $F$ be another non-isomorphic subgraph of $K_{a,b}$ with the same number of edges. We will show that $F$ has fewer colorings. Since $F$ and $F^{*}$ are both bipartite, they share every coloring that uses a different set of colors on each side of the bipartition. Discrepancies arise when the same color appears on both sides. Note, however, that whenever this occurs, every edge between same-colored vertices must be missing from the graph. This set of forced missing edges,<sup>6</sup> which we call the coloring’s *footprint*, is always a union of vertex-disjoint complete bipartite graphs, one per color that appears on both sides. For each subset $H$ of the missing edges of $F$, let $n_{H}$ be the number of colorings of $F$ with footprint $H$. Then, $\sum n_{H}$ is exactly the number of colorings of $F$. To give each $n_{H}$ a counterpart from $F^{*}$, fix an arbitrary bijection $\phi$ between the missing edges of $F$ and $F^{*}$, and let $n_{H}^{*}$ be the number of colorings of $F^{*}$ with footprint $\phi(H)$. Since $F^{*}$ has $\sum n_{H}^{*}$ colorings, it suffices to show that $n_{H}\leq n_{H}^{*}$ for all $H$, with strict inequality for at least one $H$.
+
+## Notes
+
+<sup>6</sup> In this lemma, *missing edges* refer only to those missing from the bipartite $K_{a,b}$, not the entire $K_{a+b}$.
 
 Clearly, when $H$ is empty, or a star centered in $B$, then $n_{H}=n_{H}^{*}$. We observed that all footprints are unions $\Gamma_{1}\cup\cdots\cup\Gamma_{k}$ of vertex-disjoint complete bipartite graphs, so all $H$ not of that form automatically have $n_{H}=0<n_{H}^{*}$. It remains to consider $H$ that have this form, but are not stars centered in $B$. Colorings with this footprint are monochromatic on each $\Gamma_{i}$, and there are ${q\choose k}k!$ ways to choose a distinct color for each $\Gamma_{i}$. The remaining $q-k$ colors are partitioned into two sets, one for $A\setminus V(H)$ and one for $B\setminus V(H)$. Crucially, $|B\setminus V(H)|\leq b-2$ because $H$ is not a star centered in $B$. Thus,
 
@@ -730,7 +766,7 @@ On the other hand, $\phi(H)$ is always a star centered in $B$, so we can easily 
 
 Part (i) is a consequence of the following more precise result, which we will also need later.
 
-### Lemma 5.2.
+###### Lemma 5.2.
 
 Let $F$ be a subgraph of the complete bipartite graph $K_{a,b}$ with vertex partition $A\cup B$, and $r<\max\{a,b\}$ missing edges. Suppose $F$ has $x\in A$ and $y\in B$ with $x$ complete to $B$ and $y$ complete to $A$. Then its number of 3-colorings is precisely $3\cdot 2^{a}+3\cdot 2^{b}-6+6s$, where $s$ is the number of nonempty subsets of missing edges which form complete bipartite graphs. This is at most $3\cdot 2^{a}+3\cdot 2^{b}+6\cdot(2^{r}-2)$, with equality when the missing edges form a star.
 
@@ -814,11 +850,15 @@ On the other hand, Proposition [3.6](https://arxiv.org/html/0811.2625v2#S3.Thmth
 
 Before proving the next claim, it is convenient to establish the following lemma, which should be understood in the context of Claim 3.
 
-#### Lemma 5.3.
+###### Lemma 5.3.
 
 Let $x,y$ be a pair of non-isolated vertices of $G$, such that $xy$ is not an isolated edge. Then $d(x)+d(y)\geq|X_{1}|-1$.
 
 Proof. Suppose for contradiction that there is such a pair $x,y$ with $d(x)+d(y)\leq|X_{1}|-2$. Let $G^{\prime}$ be the graph obtained by deleting the $\leq|X_{1}|-2$ edges incident to $x$ or $y$, and adding back as many edges between $x$ and $X_{1}\setminus\{x,y\}$. In $G^{\prime}$, any $(X_{1}\setminus\{x,y\},X_{2}\setminus\{x,y\})$-regular partial coloring<sup>7</sup> of $V\setminus\{x,y\}$ has exactly $q-1$ extensions to $x$ since only one color appears on $N_{G^{\prime}}(x)\subset X_{1}\setminus\{x,y\}$, and then exactly $q$ further extensions to the newly-isolated vertex $y$. On the other hand, since the edge $xy$ is not isolated in $G$, one of its endpoints, say $x$, has a neighbor in the rest of the graph. Therefore, in $G$ the same partial coloring has at most $q-1$ extensions to the vertex $x$, and then at most $q-1$ further extensions to the vertex $y$. Yet by Claim 2, almost all colorings of $G$ arise in this way, so for sufficiently large $m$, $G$ has fewer colorings than $G^{\prime}$, contradiction. $\Box$
+
+## Notes
+
+<sup>7</sup> A proper coloring of the vertices $V\setminus\{x,y\}$, which uses only one color on $X_{1}\setminus\{x,y\}$, and avoids that color on $X_{2}\setminus\{x,y\}$.
 
 Proof of Claim 3. Recall that our initial technical adjustment allows us to assume that if $G$ contains an isolated edge $uv$, then it also contains a degree-1 vertex $x\not\in\{u,v\}$. This would give $d(x)+d(u)=2\ll|X_{1}|-1$, contradicting Lemma [5.3](https://arxiv.org/html/0811.2625v2#S5.Thmtheorem3) because $xu$ cannot be an isolated edge. Hence $G$ in fact has no isolated edges. But then the same lemma implies that at most one vertex $v_{0}$ has degree $\leq 2\epsilon_{3}\sqrt{m}$, since $|X_{1}|=\Theta(\sqrt{m})$ by Claim 1.
 
@@ -853,9 +893,17 @@ Yet we showed at the end of the proof of Claim 2 that $G$ had at least $\Sigma_{
 
 We now use this intermediate bound to show that all such degrees are in fact zero. Suppose for contradiction that some $x\in V_{2}^{*}$ has neighbors within $V_{2}^{*}$. Let $G^{\prime}$ be the graph obtained by deleting all edges between $x$ and $V_{2}^{*}$ and all edges incident to $v_{0}$ (if it exists), and adding back as many edges between $V_{1}^{*}$ and some formerly isolated vertex $z$.<sup>8</sup> This is possible because $d(v_{0})\leq 2\epsilon_{3}\sqrt{m}$ and $x$ has at most $\epsilon_{3}\sqrt{m}$ neighbors within $V_{2}^{*}$, while $|V_{1}^{*}|=\Theta(\sqrt{m})$. Observe that any $(V_{1}^{*},V_{2}^{*}\setminus\{x\})$-regular partial coloring of $V\setminus\{x,z,v_{0}\}$ has exactly $(q-1)^{2}q^{|V_{0}|}$ extensions to all of $G^{\prime}$, because $x$ and $z$ only need to avoid the single color which appears on $V_{1}^{*}$, and $v_{0}$ is now isolated, if it exists. On the other hand, we claim that the same partial coloring has at most $(q-2)q(q-1)^{|V_{0}|}$ extensions in $G$. Indeed, there are at most $q-2$ extensions to $x$ because $x$ must avoid the color of $V_{1}^{*}$ as well as some (different) color which appears on its neighbor in $V_{2}^{*}$. Then, there are $q$ ways to color the isolated vertex $z$, and finally at most $q-1$ further extensions to the non-isolated vertex $v_{0}$ if it exists. Yet by Claim 2, almost all colorings of $G$ arise in this way, so for sufficiently large $m$, $G$ has fewer colorings than $G^{\prime}$. This is impossible, so $V_{2}^{*}$ must indeed be an independent set.
 
+## Notes
+
+<sup>8</sup> Isolated vertices exist because Claim 3 shows that each $|V_{i}|$ is within $O(\epsilon_{2}\sqrt{m})$ of $u_{i}$, so the number of non-isolated vertices is $|V_{1}\cup V_{2}|\leq u_{1}+u_{2}+O(\epsilon_{2}\sqrt{m})$. This is strictly below $n$ for small $\epsilon_{2}$, because $u_{1}+u_{2}=\sqrt{m/\kappa_{q}}$, and we assumed that $m\leq\kappa n^{2}$ with $\kappa<\kappa_{q}$.
+
 It remains to show that $v_{0}$, if it exists, has neighbors in only one $V_{i}^{*}$. Suppose for contradiction that $v_{0}$ is adjacent to both $V_{i}^{*}$, and consider the graph $G^{\prime}$ obtained by deleting all edges incident to $v_{0}$, and replacing them with edges to $V_{1}^{*}$ only. This is possible because $d(v_{0})\leq 2\epsilon_{3}\sqrt{m}$ and $|V_{1}^{*}|=\Theta(\sqrt{m})$. Any partial $(V_{1}^{*},V_{2}^{*})$-regular coloring of $G\setminus\{v_{0}\}$ has at most $q-2$ extensions to $v_{0}$, because $v_{0}$’s neighbors in $V_{2}^{*}$ are colored differently from its neighbors in $V_{1}^{*}$. Yet the same partial coloring has exactly $q-1$ extensions with respect to $G^{\prime}$, since it uses the same color on all of $v_{0}$’s neighbors (now in $V_{1}^{*}$). So, for sufficiently large $m$, $G^{\prime}$ has more colorings than $G$, giving the required contradiction. $\Box$
 
 Proof of Claim 6. First, consider the case when $V_{0}$ is empty. Then all non-isolated vertices are already in the bipartite graph $(V_{1}^{*},V_{2}^{*})$. If that subgraph is less than $|V_{1}^{*}|$ edges away from being complete bipartite, then Lemma [5.1](https://arxiv.org/html/0811.2625v2#S5.Thmtheorem1) already implies<sup>9</sup> that $G[V_{1}^{*}\cup V_{2}^{*}]$ is semi-complete (and correctly oriented if $q\geq 4$), so we are done. On the other hand, if that subgraph has at least $|V_{1}^{*}|$ missing edges, then we can construct an $n$-vertex graph $G^{\prime}$ with at least $m$ edges by taking $K_{|V_{1}^{*}|,|V_{2}^{*}|-1}$ and adding enough isolated vertices. Then, $G^{\prime}$ has at least $q(q-1)^{|V_{2}^{*}|-1}q^{n-|V_{1}^{*}|-|V_{2}^{*}|+1}$ colorings because there are $q$ choices of a single color for the $|V_{1}^{*}|$-side, $q-1$ color choices for each vertex on the other side, and $q$ choices for each remaining (isolated) vertex. However, the same counting shows that $G$ has exactly $q(q-1)^{|V_{2}^{*}|}q^{n-|V_{1}^{*}|-|V_{2}^{*}|}$ colorings that are $(V_{1}^{*},V_{2}^{*})$-regular, which includes almost all colorings by Claim 4. Hence for sufficiently large $m$, $G^{\prime}$ has more colorings, and this contradiction completes the case when $V_{0}$ is empty.
+
+## Notes
+
+<sup>9</sup> $V_{1}^{*}$ is the smaller side of the bipartite graph $(V_{1}^{*},V_{2}^{*})$ because Claim 3 shows that $|V_{1}^{*}|$ is within $O(\epsilon_{2}\sqrt{m})$ of $u_{1}=\sqrt{m\cdot\log\frac{q}{q-1}/\log q}$ and $|V_{2}^{*}|$ is within $O(\epsilon_{2}\sqrt{m})$ of $u_{2}=\sqrt{m\cdot\log q/\log\frac{q}{q-1}}$.
 
 Now suppose the vertex $v_{0}$ with degree $\leq 2\epsilon_{3}\sqrt{m}$ exists. By counting $(V_{1}^{*},V_{2}^{*})$-regular colorings, we find that $G$ has at most $\Sigma_{5}:=(1+o(1))q(q-1)^{|V_{2}^{*}|}(q-1)q^{n-|V_{1}^{*}|-|V_{2}^{*}|-1}$ colorings. Here, the factors correspond to choosing a color for $V_{1}^{*}$, coloring $V_{2}^{*}$, coloring the non-isolated vertex $v_{0}$ which must avoid a neighbor’s color, and coloring the remaining vertices. Observe that if there were at least $d(v_{0})$ edges missing between $V_{1}^{*}$ and $V_{2}^{*}$, then we could isolate $v_{0}$ by deleting its edges and adding back as many between $V_{1}^{*}$ and $V_{2}^{*}$. The resulting graph would have at least $q(q-1)^{|V_{2}^{*}|}q^{n-|V_{1}^{*}|-|V_{2}^{*}|}$ colorings, where the factors correspond to choosing a color for $V_{1}^{*}$, coloring $V_{2}^{*}$, and coloring the remaining (isolated) vertices. For sufficiently large $m$, this exceeds the number of colorings of $G$, which is impossible. Therefore, less than $d(v_{0})$ edges are missing between $(V_{1}^{*},V_{2}^{*})$.
 
@@ -925,7 +973,7 @@ On the other hand, Proposition [4.10](https://arxiv.org/html/0811.2625v2#S4.Thmt
 
 Before proving the next claim, it is convenient to establish the following lemma, which should be understood in the context of Claim 3.
 
-#### Lemma 6.1.
+###### Lemma 6.1.
 
 Let $x,y$ be a pair of non-isolated vertices of $G$, such that $xy$ is not an isolated edge. Then $d(x)+d(y)\geq\min\{|X_{1}|,|X_{2}|\}-1$.
 
@@ -951,6 +999,10 @@ On the other hand, we showed at the end of the proof of Claim 2 that $G$ had at 
 Proof of Claim 5. We first show that $v_{0}$ cannot have neighbors in both $V_{i}^{*}$. Suppose for contradiction that this is not the case. Almost all colorings are $[V_{1}^{*},V_{2}^{*}]$-regular by Claim 4, so there is $I\in\{1,2\}$ such that $V_{I}^{*}$ is monochromatic in at least $\big(\frac{1}{2}-o(1)\big)$-fraction of all colorings. Let $G^{\prime}$ be obtained by deleting the $\leq 2\epsilon_{3}n$ edges incident to $v_{0}$, and replacing them with edges to $|V_{I}^{*}|=\Theta(n)$ only. Consider any partial $[V_{1}^{*},V_{2}^{*}]$-regular coloring of $V\setminus\{v_{0}\}$. If it uses only one color on $V_{I}^{*}$ (which happens at least half the time), in $G^{\prime}$ it has exactly 2 extensions to $v_{0}$. The rest of the time, it still uses at most 2 colors on $V_{I}^{*}$, so there is at least 1 extension. On the other hand, in $G$ the same partial coloring always has at most 1 extension to $v_{0}$, because $v_{0}$’s neighbors in $V_{1}^{*}$ are colored differently from its neighbors in $V_{2}^{*}$. By Claim 2, almost all colorings of $G$ arise in this way, so the ratio of number of colorings of $G^{\prime}$ to $G$ is at least $\frac{1}{2}\cdot\big(\frac{2}{1}+\frac{1}{1}\big)-o(1)=\frac{3}{2}-o(1)$, contradiction. Therefore, $v_{0}$ cannot have neighbors in both $V_{i}^{*}$, as claimed.
 
 It remains to show that both $G[V_{i}^{*}]$ are empty. Suppose for contradiction that some $x\in V_{2}^{*}$ has neighbors within $V_{2}^{*}$. (The analogous result for $V_{1}^{*}$ follows by a similar argument.) Almost every coloring is $[V_{1}^{*},V_{2}^{*}]$-regular, but $V_{2}^{*}$ can never be monochromatic because it contains edges. So, almost all colorings are in fact $(V_{1}^{*},V_{2}^{*})$-regular.<sup>10</sup> Therefore, the same argument as in Claim 5 of Section [5.2](https://arxiv.org/html/0811.2625v2#S5.SS2), with $q$ replaced by 3 and $\sqrt{m}$ replaced by $n$, shows that $x$ has at most $\epsilon_{3}n$ neighbors within $V_{2}^{*}$.
+
+## Notes
+
+<sup>10</sup> Recall that round brackets denote “ordered” regularity, where $V_{1}^{*}$ is monochromatic, and $V_{2}^{*}$ has the other two colors.
 
 Case 1: there is some $z_{0}\in\boldsymbol{V_{0}}$. Let $G^{\prime}$ be obtained by deleting the $\leq\epsilon_{3}n$ edges between $x$ and $V_{2}^{*}$ and the $\leq 2\epsilon_{3}n$ edges incident to anything in $V_{0}$, and adding back as many edges between $z_{0}$ and $|V_{1}^{*}|=\Theta(n)$. Every $(V_{1}^{*},V_{2}^{*}\setminus\{x\})$-regular partial coloring of $V\setminus(V_{0}\cup\{x\})$ has exactly $2\cdot 2\cdot 3^{|V_{0}|-1}$ extensions to all of $G^{\prime}$, because $x$ and $z_{0}$ only need to avoid the single color which appears on $V_{1}^{*}$, and the rest of $V_{0}$ (if any) is now isolated. On the other hand, in $G$ the same partial coloring has at most 1 extension to $x$ because $x$ must avoid the color of $V_{1}^{*}$ as well as some (different) color which appears on its neighbor in $V_{2}^{*}$. Then, it has at most $3^{|V_{0}|-1}$ further extensions to $V_{0}\setminus\{z_{0}\}$ by the trivial bound, and at most 2 further extensions to the non-isolated vertex $z_{0}$. Note that all $(V_{1}^{*},V_{2}^{*})$-regular colorings of $G$ arise in this way, which is almost all of the total by our remark before we split into cases. Hence for sufficiently large $m$, $G$ has fewer colorings than $G^{\prime}$, contradiction.
 
@@ -1003,13 +1055,13 @@ We showed there were less than $d(v_{0})$ edges missing between the $V_{i}^{*}$,
 
 We now study the extremality of Turán graphs. As we mentioned in the introduction, Lazebnik conjectured that Turán graphs $T_{r}(n)$ were the unique graphs that maximized the number of $q$-colorings whenever $r\leq q$. Note that Theorem [1.3](https://arxiv.org/html/0811.2625v2#S1.Thmtheorem3) implies this result for $q=3$ and $r=2$ when $n$ is large, because it shows that all optimal graphs are bipartite, and no other bipartite graph has as many edges as $T_{2}(n)$. In this section, we prove Theorem [1.4](https://arxiv.org/html/0811.2625v2#S1.Thmtheorem4), which confirms (for large $n$) Lazebnik’s conjecture when $r=q-1$, for all remaining $q$. Our proof relies on the following special case of a result of Simonovits \[[27](https://arxiv.org/html/0811.2625v2#bib.bib27)\]. Let $t_{r}(n)$ denote the number of edges of the $r$-partite Turán graph $T_{r}(n)$ with $n$ vertices.
 
-### Fact 7.1.
+###### Fact 7.1.
 
 Let $F$ be a graph with chromatic number $r+1$. Suppose there is an edge whose deletion makes $F$ $r$-colorable. Then for all sufficiently large $n$, the Turán graph $T_{r}(n)$ is the unique $n$-vertex graph with at least $t_{r}(n)$ edges that does not contain a subgraph isomorphic to $F$.
 
 We use this fact to prove the following lemma, which we will need later.
 
-### Lemma 7.1.
+###### Lemma 7.1.
 
 Let $q\geq 4$ be fixed. The following holds for all sufficiently large $n$. Let $G\neq T_{q-1}(n)$ have $n$ vertices, and at least as many edges and $q$-colorings as $T_{q-1}(n)$. Let $\Delta$ be the difference between the number of edges of $G$ and $T_{q-1}(n)$, and let $n^{\prime}=n-(q-1)$. Then there is an $n^{\prime}$-vertex graph $H$ with at least $\Delta+1$ more edges than $T_{q-1}(n^{\prime})$, and at least half as many $q$-colorings as $G$.
 
@@ -1065,28 +1117,6 @@ Therefore, we stop at some $G_{t}$, which has $n^{\prime}=n-(q-1)t$ vertices and
 
   Therefore, $G^{*}$ indeed maximizes the number of cliques. Our argument also shows that any other maximizer has as many $t$-cliques as $G^{*}$, for every $t$. It is not difficult to show that this implies the maximizer is unique unless $l=1$, in which case the extremal graphs are $K_{k}$ plus an arbitrary edge (not necessarily incident to the $K_{k}$).
 
-## Notes
-
-<sup>1</sup> Observe that the logarithms are merely constant multipliers for the variables $\alpha_{A}$.
-
-<sup>2</sup> Formally, $\alpha_{A}$ falls by $2\epsilon$, and each of $\alpha_{\{i\}}$ and $\alpha_{\{j\}}$ increase by $\epsilon$.
-
-<sup>3</sup> A collection of disjoint sets whose union is $[q]$.
-
-<sup>4</sup> The entire computation for $q\in\{3,\ldots,8\}$ took less than an hour. The complete *Mathematica* program and output accompany the arXiv version of this paper.
-
-<sup>5</sup> Adjusting the values of the $\alpha_{A}$ while conserving their sum ${\sum_{A}\alpha_{A}} = {\text{v}\hspace{0pt}{({\mathbf{α}})}}$.
-
-<sup>6</sup> In this lemma, *missing edges* refer only to those missing from the bipartite $K_{a,b}$, not the entire $K_{a+b}$.
-
-<sup>7</sup> A proper coloring of the vertices $V\setminus\{x,y\}$, which uses only one color on $X_{1}\setminus\{x,y\}$, and avoids that color on $X_{2}\setminus\{x,y\}$.
-
-<sup>8</sup> Isolated vertices exist because Claim 3 shows that each $|V_{i}|$ is within $O(\epsilon_{2}\sqrt{m})$ of $u_{i}$, so the number of non-isolated vertices is $|V_{1}\cup V_{2}|\leq u_{1}+u_{2}+O(\epsilon_{2}\sqrt{m})$. This is strictly below $n$ for small $\epsilon_{2}$, because $u_{1}+u_{2}=\sqrt{m/\kappa_{q}}$, and we assumed that $m\leq\kappa n^{2}$ with $\kappa<\kappa_{q}$.
-
-<sup>9</sup> $V_{1}^{*}$ is the smaller side of the bipartite graph $(V_{1}^{*},V_{2}^{*})$ because Claim 3 shows that $|V_{1}^{*}|$ is within $O(\epsilon_{2}\sqrt{m})$ of $u_{1}=\sqrt{m\cdot\log\frac{q}{q-1}/\log q}$ and $|V_{2}^{*}|$ is within $O(\epsilon_{2}\sqrt{m})$ of $u_{2}=\sqrt{m\cdot\log q/\log\frac{q}{q-1}}$.
-
-<sup>10</sup> Recall that round brackets denote “ordered” regularity, where $V_{1}^{*}$ is monochromatic, and $V_{2}^{*}$ has the other two colors.
-
 ## Appendix A Routine verifications for Optimization Problem 2
 
 In this section, we present the postponed proofs of the results stated in Section [4.1.3](https://arxiv.org/html/0811.2625v2#S4.SS1.SSS3). We begin by disposing of Lemma [4.9](https://arxiv.org/html/0811.2625v2#S4.Thmtheorem9), which states some analytical facts about the function $F_{q}(x)=\log\frac{q}{q-x}\cdot\log\frac{q}{x}$.
@@ -1101,7 +1131,11 @@ Again, instead of writing a routine analytic proof to fill in the gap between 9 
 
 ![Figure 1](https://arxiv.org/html/0811.2625v2/sparse-opt-fq.png)
 
+Plot (i)
+
 ![Figure 1](https://arxiv.org/html/0811.2625v2/sparse-opt-fq-ineq.png)
+
+Plot (ii)
 
 **Figure 1.** Plot (i) displays the function $f(t)=\log\frac{1}{1-t}\log\frac{1}{t}$. Plot (ii) displays the ratio $g(x)/h(x)$, where $g$ and $h$ are as defined above, and the horizontal axis is parameterized by $9/x$.
 
@@ -1113,7 +1147,7 @@ Since ${\boldsymbol{\alpha}}$ was assumed to be maximal, we must have equality i
 
 The remaining lemma from Section [4.1.3](https://arxiv.org/html/0811.2625v2#S4.SS1.SSS3) ruled out a handful of partitions as possible supports for optimal vectors. It turns out that each of those excluded partitions is a special case of the following result.
 
-### Lemma A.1.
+###### Lemma A.1.
 
 Fix any integer $q\geq 3$, and let ${\boldsymbol{\alpha}}$ be a vector which solves $\text{opt}^{\ast}$, whose support is a partition of $[q]$. Then that partition cannot be $\{1,\ldots,t\}\cup\{t+1\}\cup\{t+2\}\cup\ldots\cup\{q\}$, where $1\leq t\leq q-2$.
 
@@ -1143,7 +1177,7 @@ Proof of Lemma [4.7](https://arxiv.org/html/0811.2625v2#S4.Thmtheorem7). Part (i
 
 ## Appendix B Routine verifications for exact results
 
-### Proposition B.1.
+###### Proposition B.1.
 
 Let $r$ be a sufficiently large positive integer. Then the complete bipartite graph $K_{r,2r}$ plus one pendant edge achieves the maximum number of colorings among all $(3r+1)$-vertex graphs with $2r^{2}+1$ edges.
 
@@ -1155,7 +1189,7 @@ It remains to consider $t>0$. By definition, any semi-complete subgraph of $K_{a
 
 Remark. A similar argument shows that for any $c\in\{0,\pm 1,\pm 2\}$ and large $r$, $K_{r,2r+c}$ plus a pendant edge is optimal among graphs with $3r+c+1$ vertices and $r(2r+c)+1$ edges. Interestingly enough, it can also be shown that these values of $n,m$ are the only ones which produce optimal graphs that are not semi-complete plus isolated vertices, when $n,m$ are large.
 
-### Inequality B.2.
+###### Inequality B.2.
 
 Let $a,b,t$ be positive integers, with $t\geq 3$ and $\frac{b}{a}\geq\log t/\log\frac{t-1}{t-2}$. Then:
 
@@ -1171,7 +1205,7 @@ Proof. When $i\in\{1,\ldots,t-2\}$ increases by 1, $i$ grows by a factor of at m
 
 For part (ii), when $i$ increases by 1, the term ${t\choose i}$ in the summand grows by a factor of at most $t$, but by (i) the rest of the summand falls by a factor of at least $1.5^{a}$. Thus for sufficiently large $a$, each successive term of the sum falls by a factor of at least $1.4^{a}>20$. The result follows by bounding the sum by a geometric series, since $1+\frac{1}{20}+\frac{1}{20^{2}}+\cdots<1.1$. $\Box$
 
-### Inequality B.3.
+###### Inequality B.3.
 
 Let $m$, $n$, $t$, and $v_{1}$ be positive integers, with $m\leq n^{2}/4$ and $v_{1}(n-v_{1})\geq m-t$. Let $s$ be the largest integer that satisfies $s(n-s)\geq m$. Then $s\geq v_{1}-\sqrt{t}$.
 
@@ -1186,7 +1220,7 @@ $$
 
 Since the function $\sqrt{x}$ is concave and we assumed $n^{2}-4m\geq 0$, this final bound is largest when $n^{2}-4m=0$. Therefore, $v_{1}-s\leq\lceil\sqrt{t}\rceil$, which gives the claimed result. $\Box$
 
-### Lemma B.4.
+###### Lemma B.4.
 
 The number of $q$-colorings of the Turán graph $T_{q-1}(n)$ is exactly $q!\cdot\big[(q-1+r)2^{s-1}-q+2\big]$, where $s$ and $r$ are defined by $n=s(q-1)+r$ with $0\leq r<q-1$.
 
@@ -1200,7 +1234,7 @@ $$
 
 as claimed. $\Box$
 
-### Inequality B.5.
+###### Inequality B.5.
 
 Fix any $q\geq 4$. For all sufficiently large $n$, the number of $q$-colorings of the Turán graph $T_{q-1}(n)$ is strictly greater than
 
@@ -1222,21 +1256,6 @@ $$
 $$
 
 It remains to show that this is strictly less than the number of colorings of $T_{q-1}(n)$, which Lemma [B.4](https://arxiv.org/html/0811.2625v2#A2.Thmtheorem4) calculated to be $q!\cdot\big[(q-1+r)2^{s-1}-q+2\big]=(1-o(1))\cdot q!\cdot 2^{s}\cdot\frac{q-1+r}{2}$. Here, the $o(1)$ term tends to zero as $n$ grows (and $s=\big\lfloor\frac{n}{q-1}\big\rfloor$ grows). Recall that $0\leq r<q-1$, so when $r\geq 1$ and $q\geq 4$ we always have $2^{\frac{r}{q-1}}<2^{1}\leq\frac{q-1+r}{2}$, giving the desired result. On the other hand, when $r=0$, the result follows from $2^{\frac{r}{q-1}}=2^{0}<\frac{3}{2}\leq\frac{q-1+r}{2}$. $\Box$
-
-## Author notes
-
-Po-Shen Loh: Department of Mathematics,
-Princeton University, Princeton, NJ 08544. E-mail:
-ploh@math.princeton.edu.
-Research supported in part by a Fannie and John Hertz Foundation Fellowship, an NSF Graduate
-Research Fellowship, and a Princeton Centennial Fellowship.
-
-Oleg Pikhurko: Department of Mathematical Sciences, Carnegie Mellon University, Pittsburgh, PA 15123. E-mail: pikhurko@andrew.cmu.edu.
-Research supported in part by NSF grant DMS-0758057.
-
-Benny Sudakov: Department of Mathematics, UCLA, Los Angeles, CA 90095. E-mail:
-bsudakov@math.ucla.edu.
-Research supported in part by NSF CAREER award DMS-0812005, and a USA-Israeli BSF grant.
 
 ## References (39 total, showing 39)
 

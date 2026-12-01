@@ -311,10 +311,16 @@ def test_reviewed_first_middle_last_reference_identity(
 def test_wiley_complete_approved_device_table_preserves_all_rows():
     soup, _, markdown = _review("10.1111/cas.16395")
     original = soup.select_one("table.article-section__table")
+    header = original.find("th").get_text(" ", strip=True)
+    blocks = re.findall(r"(?m)(?:^\|[^\n]*\n)+", markdown)
+    (table,) = (
+        block
+        for block in blocks
+        if _table_cell(block.split("|", 2)[1]) == _table_cell(header)
+    )
     rows = [
         [_table_cell(c) for c in line.strip().strip("|").split("|")]
-        for line in markdown.splitlines()
-        if line.startswith("|")
+        for line in table.splitlines()
     ]
     cursor = 0
     for tr in original.select("tr"):
@@ -325,7 +331,7 @@ def test_wiley_complete_approved_device_table_preserves_all_rows():
         assert len(row) == 7
         assert row in rows[cursor:], row
         cursor = rows.index(row, cursor) + 1
-    assert cursor == 20
+    assert cursor == len(rows) == 20
 
 
 def test_science_entire_precipitation_variability_equation():

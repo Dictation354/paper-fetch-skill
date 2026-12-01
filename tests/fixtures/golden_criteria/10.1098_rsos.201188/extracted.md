@@ -8,10 +8,12 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15589
+token_estimate: 15514
 ---
 
 # Learning agents in Black–Scholes financial markets
+
+[tushar\_vaidya@sutd.edu.sg](mailto:tushar_vaidya@sutd.edu.sg)
 
 ## Abstract
 
@@ -28,10 +30,6 @@ Our objective is to offer a cogent and clear motivation for agent-based Econophy
 ### 1.1 Our contribution
 
 We introduce two different classes of learning models that converge to a consensus. Our interest is not in equilibrium but what process leads to it \[6–8\]. The first introduces a feedback mechanism (§[4.1](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#17449276), theorem 4.1) where agents who are off the true ‘hidden’ volatility parameter feel a slight (even infinitesimally so) pull towards it along with the all the other ‘random’ chatter of the market. This model captures the setting where traders have access to an alternative trading venue or an information source provided by brokers and private message boards. The second model incorporates a market leader (e.g. Goldman Sachs) that is confident in its own internal metrics or is privy to client flow (private information) and does not give any weight to outside opinions (§[4.3](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#17449287), theorem 4.4). Proving the convergence results (as well as establishing the exponentially fast convergence rates) requires tools from discrete dynamical systems. We showcase as well as complement our theoretical results with experiments (e.g. [figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*a*–*d*), which for example show that if we move away from our models, convergence is no longer guaranteed.
-
-![Figure 2](acquisition/asset-evidence-2026-09-18/e010daa062ace519b4.png)
-
-**Figure 2.** Evolution of the agents’ dynamics (4.2): (*a*) without learning, (*b*) with learning and *ε*<sub><em>i</em></sub> satisfying the conditions of theorem 4.1, (*c*) with learning and *ε*<sub><em>i</em></sub>*not* satisfying the conditions of theorem 4.1, and (*d*) evolution of the agents’ dynamics with a leader (4.5).
 
 We formalize the multi-dimensional analogues of our two models by using Kronecker products (§[5](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#17449294), theorems 5.1 and 5.3). Thus, our models show how a volatility curve could function as a global attractor given adaptive agents. We conclude the paper by discussing future work and connections to other fields.
 
@@ -123,7 +121,7 @@ For the opinion dynamics (3.2), we introduce the following result by \[[64](http
 
 #### Proposition 3.4.
 
-*Consider the opinion dynamics in equation* (3.2). *If A is aperiodic and irreducible, then for any initial condition* $X_{1} \in \mathbb{R}^{n}$ *consensus to a point is reached. The consensus value c depends on both the matrix A and the initial condition X*<sub>1</sub>.
+*Consider the opinion dynamics in equation* (3.2). *If A is aperiodic and irreducible, then for any initial condition*$X_{1} \in \mathbb{R}^{n}$*consensus to a point is reached. The consensus value c depends on both the matrix A and the initial condition X*<sub>1</sub>.
 
 #### Remark 3.5.
 
@@ -147,7 +145,7 @@ where $\mathcal{E}:=\text{diag}(\epsilon_{1},\ldots,\epsilon_{n})$. Then we have
 
 #### Theorem 4.1.
 
-*Consider the agent dynamics in* (4.2) *and assume that ε*<sub><em>i</em></sub> ∈ (0, *a*<sub><em>ii</em></sub>), *i* = \{1, …, *n*\}. *Then consensus to* $\overline{\sigma}$ *is reached, i.e.* $\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \overline{\sigma}\mathbf{1}_{n}$.
+*Consider the agent dynamics in* (4.2) *and assume that ε*<sub><em>i</em></sub> ∈ (0, *a*<sub><em>ii</em></sub>), *i* = \{1, … , *n*\}. *Then consensus to*$\overline{\sigma}$*is reached, i.e.*$\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \overline{\sigma}\mathbf{1}_{n}$.
 
 #### Proof.
 
@@ -163,19 +161,19 @@ and the assertion follows. ▪
 
 #### Corollary 4.2.
 
-*Consensus to* $\overline{\sigma}$ *is reached exponentially with convergence rate* $\parallel A - \mathcal{E} \parallel_{\mathrm{∞}}$, *i.e.* $\underset{i}{\max }\{ \parallel x_{t}^{i} - \overline{\sigma} \parallel \} \leq \parallel A - \mathcal{E} \parallel_{\mathrm{∞}}^{t - 1} \parallel X_{1} - \overline{\sigma}\mathbf{1}_{n} \parallel_{\mathrm{∞}}$, *i* ∈ \{1, …, *n*\}, *where* $\parallel \cdot \parallel_{\mathrm{∞}}$ *denotes the matrix norm induced by the vector infinity norm*.
+*Consensus to*$\overline{\sigma}$*is reached exponentially with convergence rate*$\parallel A - \mathcal{E} \parallel_{\mathrm{∞}}$, *i.e.*$\underset{i}{\max }\{ \parallel x_{t}^{i} - \overline{\sigma} \parallel \} \leq \parallel A - \mathcal{E} \parallel_{\mathrm{∞}}^{t - 1} \parallel X_{1} - \overline{\sigma}\mathbf{1}_{n} \parallel_{\mathrm{∞}}$, *i* ∈ \{1, … , *n*\}, *where*$\parallel \cdot \parallel_{\mathrm{∞}}$*denotes the matrix norm induced by the vector infinity norm*.
 
 #### Proof.
 
-Define the error sequence $E_{t - 1}:=(X_{t - 1} - \overline{\sigma}\mathbf{1}_{n}) \in \mathbb{R}$ <sup><em>n</em></sup>. Then, from (4.2), the following is satisfied:
+Define the error sequence $E_{t - 1}:=(X_{t - 1} - \overline{\sigma}\mathbf{1}_{n}) \in \mathbb{R}$<sup><em>n</em></sup>. Then, from (4.2), the following is satisfied:
 
 Equation: $\begin{matrix} E_{t} & {= X_{t} - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= AX_{t - 1} + \mathcal{E}(\overline{\sigma}\mathbf{1}_{n} - X_{t - 1}) - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= A(E_{t - 1} + \overline{\sigma}\mathbf{1}_{n}) + \mathcal{E}(\overline{\sigma}\mathbf{1}_{n} - (E_{t - 1} + \overline{\sigma}\mathbf{1}_{n})) - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= (A - \mathcal{E})E_{t - 1} + \overline{\sigma}(A - I_{n})\mathbf{1}_{n}} \\ \ {} & {= (A - \mathcal{E})E_{t - 1}.} \end{matrix}$
 
-The last equality in the above expression follows from the fact that (*A* − *I*<sub><em>n</em></sub>)**1**<sub><em>n</em></sub> = 0, because *A* is a stochastic matrix. The solution *E*<sub><em>t</em></sub> of the above difference equation is given by $E_{t} = {(A - \mathcal{E})}^{t - 1}E_{1}$, where $E_{1} = X_{1} - \overline{\sigma}\mathbf{1}_{n}$ denotes the initial error. Let $\parallel E_{t} \parallel_{\mathrm{∞}} = \underset{i}{\max }(\parallel e_{t}^{i} \parallel)$, *i* ∈ \{1, …, *n*\}, where $E_{t} = {(e_{t}^{1},\ldots,e_{t}^{n})}^{\mathrm{T}}$. Note that exponential convergence of $\parallel E_{t} \parallel_{\mathrm{∞}}$ implies exponential convergence of *E*<sub><em>t</em></sub> itself. With the solution $E_{t} = {(A - \mathcal{E})}^{t - 1}E_{1}$, the following can be written:
+The last equality in the above expression follows from the fact that (*A* − *I*<sub><em>n</em></sub>)**1**<sub><em>n</em></sub> = 0, because *A* is a stochastic matrix. The solution *E*<sub><em>t</em></sub> of the above difference equation is given by $E_{t} = {(A - \mathcal{E})}^{t - 1}E_{1}$, where $E_{1} = X_{1} - \overline{\sigma}\mathbf{1}_{n}$ denotes the initial error. Let $\parallel E_{t} \parallel_{\mathrm{∞}} = \underset{i}{\max }(\parallel e_{t}^{i} \parallel)$, *i* ∈ \{1, … , *n*\}, where $E_{t} = {(e_{t}^{1},\ldots,e_{t}^{n})}^{\mathrm{T}}$. Note that exponential convergence of $\parallel E_{t} \parallel_{\mathrm{∞}}$ implies exponential convergence of *E*<sub><em>t</em></sub> itself. With the solution $E_{t} = {(A - \mathcal{E})}^{t - 1}E_{1}$, the following can be written:
 
 Equation: $\begin{matrix} {\parallel E_{t} \parallel_{\mathrm{∞}}} & {= \parallel {(A - \mathcal{E})}^{t - 1}E_{1} \parallel_{\mathrm{∞}}} \\ \ {} & {\leq \parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}^{t - 1} \parallel E_{1} \parallel_{\mathrm{∞}},} \end{matrix}$
 
-where $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}$ denotes the matrix norm of $(A - \mathcal{E})$ induced by the vector infinity norm \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\]. The inequality $\parallel E_{t} \parallel_{\mathrm{∞}} \leq \parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}^{t - 1} \parallel E_{1} \parallel_{\mathrm{∞}}$ implies exponential convergence if $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} < 1$. Because *A* = *a*<sub><em>ij</em></sub> and $\mathcal{E} = \text{diag}(\epsilon_{1},\ldots,\epsilon_{n})$, we can compute $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}$ as $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel)$, *i* ∈ \{1, …, *n*\}. The matrix *A* is stochastic, which implies *a*<sub><em>ij</em></sub> ≥ 0 and $\sum_{i = 1}^{n} \parallel a_{ij} \parallel = 1$. Therefore, under the conditions of theorem 4.1 (i.e. *ε*<sub><em>i</em></sub> ∈ (0, *a*<sub><em>ii</em></sub>)), $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel) < 1$ and hence exponential convergence of the consensus error *E*<sub><em>t</em></sub> can be deduced with rate given by $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel)$. ▪
+where $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}$ denotes the matrix norm of $(A - \mathcal{E})$ induced by the vector infinity norm \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\]. The inequality $\parallel E_{t} \parallel_{\mathrm{∞}} \leq \parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}^{t - 1} \parallel E_{1} \parallel_{\mathrm{∞}}$ implies exponential convergence if $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} < 1$. Because *A* = *a*<sub><em>ij</em></sub> and $\mathcal{E} = \text{diag}(\epsilon_{1},\ldots,\epsilon_{n})$, we can compute $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}$ as $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel)$, *i* ∈ \{1, … , *n*\}. The matrix *A* is stochastic, which implies *a*<sub><em>ij</em></sub> ≥ 0 and $\sum_{i = 1}^{n} \parallel a_{ij} \parallel = 1$. Therefore, under the conditions of theorem 4.1 (i.e. *ε*<sub><em>i</em></sub> ∈ (0, *a*<sub><em>ii</em></sub>)), $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel) < 1$ and hence exponential convergence of the consensus error *E*<sub><em>t</em></sub> can be deduced with rate given by $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel)$. ▪
 
 ### 4.2 Random case
 
@@ -187,11 +185,11 @@ Under suitable random conditions for the trust matrix *A* and $\mathcal{E}$, we 
 
 Equation 4.4: $X_{t} = A_{t}X_{t - 1} + \mathcal{E}_{t}(\overline{\sigma}\mathbf{1}_{n} - X_{t - 1}),$
 
-*where A*<sub><em>t</em></sub>*and* $\mathcal{E}_{t}$ *are independent and identically distributed (iid). Furthermore, suppose*
+*where A*<sub><em>t</em></sub>*and*$\mathcal{E}_{t}$*are independent and identically distributed (iid). Furthermore, suppose*
 
 Equation: $- \mathrm{∞} < \mathbb{E}\lbrack\log  \parallel A_{t} - \mathcal{E}_{t} \parallel_{\mathrm{∞}}\rbrack < 0\ {}\text{and\textbackslash~} \parallel X_{0} - \overline{\sigma} \parallel < \mathrm{∞},$
 
-*then consensus to* $\overline{\sigma}$ *is reached, i.e.* $\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \overline{\sigma}\mathbf{1}_{n}$.
+*then consensus to*$\overline{\sigma}$*is reached, i.e.*$\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \overline{\sigma}\mathbf{1}_{n}$.
 
 #### Proof.
 
@@ -219,7 +217,7 @@ Note we do not require the stronger condition that $\log  \parallel A_{t} - \mat
 
 One criticism of model (4.2) is that feedback, even if it is not perfect, has to be learned. In practice, there might not be a helpful mechanism that provides feedback. An alternative is to have an unknown leader embedded in the set of traders. The agents are unsure who the leader is but by taking averages of other traders, they all arrive at the opinion of the leader. In Markov chain theory, such behaviour is called an absorbing state. The leader guides the system to the true value. We assume that the *identity* of the leader is unknown to all agents.
 
-Without loss of generality, we assume that the first agent (with corresponding opinion $x_{t}^{1}$) is the leader; it follows that $x_{1}^{1} = \overline{\sigma}$, *a*<sub>1<em>i</em></sub> = 0, *i* ∈ \{2, …, *n*\}, and *a*<sub>11</sub> = 1. Then in this configuration, the opinion dynamics is given by
+Without loss of generality, we assume that the first agent (with corresponding opinion $x_{t}^{1}$) is the leader; it follows that $x_{1}^{1} = \overline{\sigma}$, *a*<sub>1<em>i</em></sub> = 0, *i* ∈ \{2, … , *n*\}, and *a*<sub>11</sub> = 1. Then in this configuration, the opinion dynamics is given by
 
 Equation 4.5: $X_{t} = AX_{t - 1},\hspace{1em}A = \begin{pmatrix} 1 & 0 & \ldots & 0 \\ a_{21} & a_{22} & \ldots & a_{2n} \\ \vdots & \vdots & \ldots & \vdots \\ a_{n1} & a_{n2} & \ldots & a_{nn} \end{pmatrix}\operatorname{=:}\begin{pmatrix} 1 & \mathbf{0} \\ \ast & \overset{\sim }{A} \end{pmatrix},$
 
@@ -227,7 +225,7 @@ with *a*<sub><em>ij</em></sub> ≥ 0, $\sum_{\ {}j = 1}^{n}a_{ij} = 1$, *a*<sub>
 
 #### Theorem 4.4.
 
-*Consider the opinion dynamics in* (*4.5*) *and assume that the matrix* $\overset{\sim }{A}$ *is substochastic and irreducible. It holds that* $\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \overline{\sigma}\mathbf{1}_{n}$, *i.e. consensus to* $\overline{\sigma}$ *is reached*.
+*Consider the opinion dynamics in* (*4.5*) *and assume that the matrix*$\overset{\sim }{A}$*is substochastic and irreducible. It holds that*$\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \overline{\sigma}\mathbf{1}_{n}$, *i.e. consensus to*$\overline{\sigma}$*is reached*.
 
 #### Proof.
 
@@ -249,11 +247,11 @@ Because for at least one *i*, $\sum_{\ {}j = 2}^{n}a_{ij} < 1$ and $\overset{\si
 
 #### Corollary 4.5.
 
-*Let* $\parallel \cdot \parallel_{\ast}$ *denote some matrix norm such that* $\parallel \overset{\sim }{A} \parallel_{\ast} < 1$ (*such a norm always exists because* $\rho(\overset{\sim }{A}) < 1$ *under the conditions of theorem 4.4). Then consensus to* $\overline{\sigma}$ *is reached exponentially with the convergence rate given by* $\parallel \overset{\sim }{A} \parallel_{\ast}$, *i.e.* $\underset{i}{\max }\{ \parallel x_{t}^{i} - \overline{\sigma} \parallel \} \leq C \parallel \overset{\sim }{A} \parallel_{\ast}^{t - 1} \parallel X_{1} - \overline{\sigma}\mathbf{1}_{n} \parallel_{\mathrm{∞}}$, *for i* ∈ \{1, …, *n*\} *and some positive constant* $C \in \mathbb{R}_{> 0}$.
+*Let*$\parallel \cdot \parallel_{\ast}$*denote some matrix norm such that*$\parallel \overset{\sim }{A} \parallel_{\ast} < 1$ (*such a norm always exists because*$\rho(\overset{\sim }{A}) < 1$*under the conditions of theorem 4.4). Then consensus to*$\overline{\sigma}$*is reached exponentially with the convergence rate given by*$\parallel \overset{\sim }{A} \parallel_{\ast}$, *i.e.*$\underset{i}{\max }\{ \parallel x_{t}^{i} - \overline{\sigma} \parallel \} \leq C \parallel \overset{\sim }{A} \parallel_{\ast}^{t - 1} \parallel X_{1} - \overline{\sigma}\mathbf{1}_{n} \parallel_{\mathrm{∞}}$, *for i* ∈ \{1, … , *n*\} *and some positive constant*$C \in \mathbb{R}_{> 0}$.
 
 #### Proof.
 
-See lemma 5.6.10 in \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\] on how to construct such a $\parallel \cdot \parallel_{\ast}$. Now consider the consensus error *e*<sub><em>t</em></sub> defined in the proof of theorem 4.4, which evolves according to the difference equation (4.6). It follows that $e_{t} = {\overset{\sim }{A}}^{t - 1}e_{1}$, where *e*<sub>1</sub> denotes the initial consensus error. Under the assumptions of theorem 4.4, $\rho(\overset{\sim }{A}) < 1$. By lemma 5.6.10 in \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\], $\rho(\overset{\sim }{A}) < 1$ implies that there exists some matrix norm, say $\parallel \cdot \parallel_{\ast}$, such that $\parallel \overset{\sim }{A} \parallel_{\ast} < 1$. We restate the error with norms and obtain $\parallel e_{t} \parallel_{\mathrm{∞}} \leq \parallel \overset{\sim }{A} \parallel_{\mathrm{∞}}^{t - 1} \parallel e_{1} \parallel_{\mathrm{∞}}$. Because all norms are equivalent in finite dimensional vector spaces (see ch. 5 in \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\]), $\parallel e_{t} \parallel_{\mathrm{∞}} \leq \parallel \overset{\sim }{A} \parallel_{\mathrm{∞}}^{t - 1} \parallel e_{1} \parallel_{\mathrm{∞}}\Rightarrow$ $\parallel e_{t} \parallel_{\mathrm{∞}} \leq C \parallel \overset{\sim }{A} \parallel_{\ast}^{t - 1} \parallel e_{1} \parallel_{\mathrm{∞}}$ for some positive constant $C \in \mathbb{R}_{> 0}$. As $\parallel \overset{\sim }{A} \parallel_{\ast} < 1$, the norm of the consensus error $\parallel e_{t} \parallel_{\mathrm{∞}}$ converges to zero exponentially with rate $\parallel \overset{\sim }{A} \parallel_{\ast}$. ▪
+See lemma 5.6.10 in \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\] on how to construct such a $\parallel \cdot \parallel_{\ast}$. Now consider the consensus error *e*<sub><em>t</em></sub> defined in the proof of theorem 4.4, which evolves according to the difference equation (4.6). It follows that $e_{t} = {\overset{\sim }{A}}^{t - 1}e_{1}$, where *e*<sub>1</sub> denotes the initial consensus error. Under the assumptions of theorem 4.4, $\rho(\overset{\sim }{A}) < 1$. By lemma 5.6.10 in \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\], $\rho(\overset{\sim }{A}) < 1$ implies that there exists some matrix norm, say $\parallel \cdot \parallel_{\ast}$, such that $\parallel \overset{\sim }{A} \parallel_{\ast} < 1$. We restate the error with norms and obtain $\parallel e_{t} \parallel_{\mathrm{∞}} \leq \parallel \overset{\sim }{A} \parallel_{\mathrm{∞}}^{t - 1} \parallel e_{1} \parallel_{\mathrm{∞}}$. Because all norms are equivalent in finite dimensional vector spaces (see ch. 5 in \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\]), $\parallel e_{t} \parallel_{\mathrm{∞}} \leq \parallel \overset{\sim }{A} \parallel_{\mathrm{∞}}^{t - 1} \parallel e_{1} \parallel_{\mathrm{∞}}\Rightarrow$$\parallel e_{t} \parallel_{\mathrm{∞}} \leq C \parallel \overset{\sim }{A} \parallel_{\ast}^{t - 1} \parallel e_{1} \parallel_{\mathrm{∞}}$ for some positive constant $C \in \mathbb{R}_{> 0}$. As $\parallel \overset{\sim }{A} \parallel_{\ast} < 1$, the norm of the consensus error $\parallel e_{t} \parallel_{\mathrm{∞}}$ converges to zero exponentially with rate $\parallel \overset{\sim }{A} \parallel_{\ast}$. ▪
 
 ## 5 Consensus (vectored agent dynamics)
 
@@ -273,7 +271,7 @@ where $A = a_{ij} \in \mathbb{R}^{n \times n}$ is a *row-stochastic matrix*, $\m
 
 #### Theorem 5.1.
 
-*Consider the opinion dynamics in* (5.2) *and assume that ε*<sub><em>i</em></sub> ∈ (0, *a*<sub><em>ii</em></sub>), *i* = \{1, …, *n*\}. *Then consensus to* $\mathbf{1}_{n} \otimes \overline{\sigma}$ (*with* $\overline{\sigma} = {\lbrack\sigma_{1},\ldots,\sigma_{k}\rbrack}^{\mathrm{⊤}} \in \mathbb{R}^{k}$) *is reached, i.e.* $\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \mathbf{1}_{n} \otimes \overline{\sigma}$.
+*Consider the opinion dynamics in* (5.2) *and assume that ε*<sub><em>i</em></sub> ∈ (0, *a*<sub><em>ii</em></sub>), *i* = \{1, … , *n*\}. *Then consensus to*$\mathbf{1}_{n} \otimes \overline{\sigma}$ (*with*$\overline{\sigma} = {\lbrack\sigma_{1},\ldots,\sigma_{k}\rbrack}^{\mathrm{⊤}} \in \mathbb{R}^{k}$) *is reached, i.e.*$\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \mathbf{1}_{n} \otimes \overline{\sigma}$.
 
 #### Proof.
 
@@ -289,13 +287,13 @@ and consequently, the solution *e*<sub><em>t</em></sub> of (5.3) is given by $e_
 
 #### Corollary 5.2.
 
-*Consensus to* $\overline{\sigma}$ *is reached exponentially with the convergence rate given by* $\parallel(A - \mathcal{E}) \otimes I_{k}) \parallel_{\mathrm{∞}}$, *i.e*. $\parallel X_{t} - (\mathbf{1}_{n} \otimes \overline{\sigma}) \parallel_{\mathrm{∞}} \leq \parallel(A - \mathcal{E}) \otimes I_{k}) \parallel_{\mathrm{∞}}^{t - 1} \parallel X_{1} - (\mathbf{1}_{n} \otimes \overline{\sigma}) \parallel_{\mathrm{∞}}$.
+*Consensus to*$\overline{\sigma}$*is reached exponentially with the convergence rate given by*$\parallel(A - \mathcal{E}) \otimes I_{k}) \parallel_{\mathrm{∞}}$, *i.e*. $\parallel X_{t} - (\mathbf{1}_{n} \otimes \overline{\sigma}) \parallel_{\mathrm{∞}} \leq \parallel(A - \mathcal{E}) \otimes I_{k}) \parallel_{\mathrm{∞}}^{t - 1} \parallel X_{1} - (\mathbf{1}_{n} \otimes \overline{\sigma}) \parallel_{\mathrm{∞}}$.
 
 The proof of the above result is very similar to previous corollaries and is omitted.
 
 ### 5.2 Consensus with an unknown leader
 
-As in the scalar case, there is a leader driving all the other agents through the opinion matrix *A*. Again, without loss of generality, we assume that the first agent (with corresponding opinion $x_{t}^{1} \in \mathbb{R}^{k}$) is the leader, $x_{1}^{1} = \overline{\sigma} = {\lbrack\sigma_{1},\ldots,\sigma_{k}\rbrack}^{\mathrm{⊤}} \in \mathbb{R}^{k}$, *a*<sub>1<em>i</em></sub> = 0, *i* ∈ \{2, …, *n*\}, and *a*<sub>11</sub> = 1. Then in this configuration, the opinion dynamics is given by
+As in the scalar case, there is a leader driving all the other agents through the opinion matrix *A*. Again, without loss of generality, we assume that the first agent (with corresponding opinion $x_{t}^{1} \in \mathbb{R}^{k}$) is the leader, $x_{1}^{1} = \overline{\sigma} = {\lbrack\sigma_{1},\ldots,\sigma_{k}\rbrack}^{\mathrm{⊤}} \in \mathbb{R}^{k}$, *a*<sub>1<em>i</em></sub> = 0, *i* ∈ \{2, … , *n*\}, and *a*<sub>11</sub> = 1. Then in this configuration, the opinion dynamics is given by
 
 Equation 5.4: $X_{t} = (A \otimes I_{k})X_{t - 1},\hspace{1em}A = \begin{pmatrix} 1 & 0 & \ldots & 0 \\ a_{21} & a_{22} & \ldots & a_{2n} \\ \vdots & \vdots & \ldots & \vdots \\ a_{n1} & a_{n2} & \ldots & a_{nn} \end{pmatrix}\operatorname{=:}\begin{pmatrix} 1 & \mathbf{0} \\ \ast & \overset{\sim }{A} \end{pmatrix},$
 
@@ -303,13 +301,13 @@ with *a*<sub><em>ij</em></sub> ≥ 0, $\sum\limits_{\ {}j = 1}^{n}a_{ij} = 1$, *
 
 #### Theorem 5.3.
 
-*Consider the opinion dynamics in* (5.4) *and assume that the matrix* $\overset{\sim }{A}$ *is substochastic and irreducible. Then consensus to* $\mathbf{1}_{n} \otimes \overline{\sigma}$ *is reached, i.e*. $\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \mathbf{1}_{n} \otimes \overline{\sigma}$.
+*Consider the opinion dynamics in* (5.4) *and assume that the matrix*$\overset{\sim }{A}$*is substochastic and irreducible. Then consensus to*$\mathbf{1}_{n} \otimes \overline{\sigma}$*is reached, i.e*. $\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \mathbf{1}_{n} \otimes \overline{\sigma}$.
 
 The proof of theorem 5.3 follows the same line of reasoning as the proof of theorem 4.4 and it is omitted here.
 
 #### Corollary 5.4.
 
-*Let* $\parallel \cdot \parallel_{\ast}$ *denote some matrix norm such that* $\parallel \overset{\sim }{A} \parallel_{\ast} < 1$. *Then consensus to* $\overline{\sigma}$ *is reached exponentially with convergence rate* $\parallel \overset{\sim }{A} \otimes I_{k} \parallel_{\ast}$, *i.e*. $\parallel X_{t} - (\mathbf{1}_{n} \otimes \overline{\sigma}) \parallel_{\mathrm{∞}} \leq C \parallel \overset{\sim }{A} \otimes I_{k} \parallel_{\ast}^{t - 1} \parallel X_{1} - (\mathbf{1}_{n} \otimes \overline{\sigma}) \parallel_{\mathrm{∞}}$, *for some positive constant* $C \in \mathbb{R}_{> 0}$.
+*Let*$\parallel \cdot \parallel_{\ast}$*denote some matrix norm such that*$\parallel \overset{\sim }{A} \parallel_{\ast} < 1$. *Then consensus to*$\overline{\sigma}$*is reached exponentially with convergence rate*$\parallel \overset{\sim }{A} \otimes I_{k} \parallel_{\ast}$, *i.e*. $\parallel X_{t} - (\mathbf{1}_{n} \otimes \overline{\sigma}) \parallel_{\mathrm{∞}} \leq C \parallel \overset{\sim }{A} \otimes I_{k} \parallel_{\ast}^{t - 1} \parallel X_{1} - (\mathbf{1}_{n} \otimes \overline{\sigma}) \parallel_{\mathrm{∞}}$, *for some positive constant*$C \in \mathbb{R}_{> 0}$.
 
 ## 6 Numerical simulations
 
@@ -319,11 +317,15 @@ Equation: $X_{1} = {(0.3,0.35,0.37,0.4,0.45,0.5,0.55,0.57,0.6,0.65)}^{\mathrm{�
 
 In both exchange-based and OTC markets, it is easy to ascertain who the main market-makers are for options on single stock or commodity \[[79](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c79),[80](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c80)\]. Option market-makers are usually investment banks and big trading houses. In this sense, the number of players is not large and thus the models developed always have a finite number of agents, *N* = 10.
 
-[Figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2) depicts the obtained simulation results for different values of the learning parameters *ε*<sub><em>i</em></sub>, *i* = 1, …, 10. Specifically, [figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*a* shows results without learning, i.e, *ε*<sub><em>i</em></sub> = 0 (here there is no consensus to $\overline{\sigma}$), [figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*b* depicts the results for *ε*<sub><em>i</em></sub> = 0.9<em>a</em><sub><em>ii</em></sub>. As stated in theorem 4.1, consensus to $\overline{\sigma}$ is reached. [Figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*c* shows results for *ε*<sub><em>i</em></sub> = 0.9<em>a</em><sub><em>ii</em></sub>+ 0.94 *b*<sub><em>i</em></sub> with *b*<sub>4</sub> = 1 and *b*<sub><em>i</em></sub> = 0 otherwise, *i* = 1, …, 10. Note that, in this case, the value of *ε*<sub>4</sub> violates the condition of theorem 4.1 (i.e. $\epsilon_{4} \notin(0,a_{44})$) and, as expected, consensus is not reached. Next, consider the opinion dynamics with a leader (4.5) with *n* = 10 and initial condition
+[Figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2) depicts the obtained simulation results for different values of the learning parameters *ε*<sub><em>i</em></sub>, *i* = 1, … , 10. Specifically, [figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*a* shows results without learning, i.e, *ε*<sub><em>i</em></sub> = 0 (here there is no consensus to $\overline{\sigma}$), [figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*b* depicts the results for *ε*<sub><em>i</em></sub> = 0.9<em>a</em><sub><em>ii</em></sub>. As stated in theorem 4.1, consensus to $\overline{\sigma}$ is reached. [Figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*c* shows results for *ε*<sub><em>i</em></sub> = 0.9<em>a</em><sub><em>ii</em></sub>+ 0.94 *b*<sub><em>i</em></sub> with *b*<sub>4</sub> = 1 and *b*<sub><em>i</em></sub> = 0 otherwise, *i* = 1, … , 10. Note that, in this case, the value of *ε*<sub>4</sub> violates the condition of theorem 4.1 (i.e. $\epsilon_{4} \notin(0,a_{44})$) and, as expected, consensus is not reached. Next, consider the opinion dynamics with a leader (4.5) with *n* = 10 and initial condition
 
 Equation: $X_{1} = {(\overline{\sigma},0.35,0.37,0.4,0.45,0.5,0.55,0.57,0.6,0.65)}^{\mathrm{⊤}}.$
 
-For the leader case, the opinion weights matrix is constructed by replacing the first row of *A* by (1, 0, …, 0). The corresponding matrix $\overset{\sim }{A}$ (defined in 4.5) is substochastic and irreducible, and $\sum\limits_{i = 2}^{i = 10}a_{ij} < 1$, *j* = 1, …, 10. Hence, all the conditions of theorem 4.4 are satisfied and consensus to $\overline{\sigma} = 0.375$ is reached. [Figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*d* shows the corresponding simulation results. Finally, [figure 3](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F3) shows the evolution of the vectored opinion dynamics (5.2) with *n* = 10 and *k* = 3 (i.e. 10 three-dimensional agents), matrix *A* as in the case with feedback, (vectored) volatility $\overline{\sigma} = {(0.67,0.22,0.88)}^{\mathrm{⊤}}$, learning parameters *ε*<sub><em>i</em></sub> = 0.9<em>a</em><sub><em>ii</em></sub> for *a*<sub><em>ii</em></sub> as in *A*, and initial condition **1**<sub><em>k</em></sub> ⊗ *X*<sub>1</sub> with *X*<sub>1</sub> as in the first experiment above.
+For the leader case, the opinion weights matrix is constructed by replacing the first row of *A* by (1, 0, … , 0). The corresponding matrix $\overset{\sim }{A}$ (defined in 4.5) is substochastic and irreducible, and $\sum\limits_{i = 2}^{i = 10}a_{ij} < 1$, *j* = 1, … , 10. Hence, all the conditions of theorem 4.4 are satisfied and consensus to $\overline{\sigma} = 0.375$ is reached. [Figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*d* shows the corresponding simulation results. Finally, [figure 3](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F3) shows the evolution of the vectored opinion dynamics (5.2) with *n* = 10 and *k* = 3 (i.e. 10 three-dimensional agents), matrix *A* as in the case with feedback, (vectored) volatility $\overline{\sigma} = {(0.67,0.22,0.88)}^{\mathrm{⊤}}$, learning parameters *ε*<sub><em>i</em></sub> = 0.9<em>a</em><sub><em>ii</em></sub> for *a*<sub><em>ii</em></sub> as in *A*, and initial condition **1**<sub><em>k</em></sub> ⊗ *X*<sub>1</sub> with *X*<sub>1</sub> as in the first experiment above.
+
+![Figure 2](acquisition/asset-evidence-2026-09-18/e010daa062ace519b4.png)
+
+**Figure 2.** Evolution of the agents’ dynamics (4.2): (*a*) without learning, (*b*) with learning and *ε*<sub><em>i</em></sub> satisfying the conditions of theorem 4.1, (*c*) with learning and *ε*<sub><em>i</em></sub>*not* satisfying the conditions of theorem 4.1, and (*d*) evolution of the agents’ dynamics with a leader (4.5).
 
 ![Figure 3](acquisition/asset-evidence-2026-09-18/1d449fb4a550c8f050.png)
 
@@ -390,17 +392,17 @@ Using the BS formula with a particular implied volatility, traders obtain a doll
 
 ## References (108 total, showing 108)
 
-1. Schinckus C. 2012 Methodological comment on Econophysics review I and II: statistical econophysics and agent-based econophysics. Quant. Finance, 12, 1189-1192. (doi:10.1080/14697688.2012.704692)
+1. Schinckus C. 2012 Methodological comment on Econophysics review I and II: statistical econophysics and agent-based econophysics. Quant. Finance, 12, 1189-1192. ([doi:10.1080/14697688.2012.704692](http://dx.doi.org/10.1080/14697688.2012.704692))
 
-2. Chakraborti A, Toke IM, Patriarca M, Abergel F. 2011 Econophysics review: I. Empirical facts. Quant. Finance, 11, 991-1012. (doi:10.1080/14697688.2010.539248)
+2. Chakraborti A, Toke IM, Patriarca M, Abergel F. 2011 Econophysics review: I. Empirical facts. Quant. Finance, 11, 991-1012. ([doi:10.1080/14697688.2010.539248](http://dx.doi.org/10.1080/14697688.2010.539248))
 
-3. Kirman A. 2002 Reflections on interaction and markets. Quant. Finance, 2, 322-326. (doi:10.1088/1469-7688/2/5/602)
+3. Kirman A. 2002 Reflections on interaction and markets. Quant. Finance, 2, 322-326. ([doi:10.1088/1469-7688/2/5/602](http://dx.doi.org/10.1088/1469-7688/2/5/602))
 
-4. Föllmer H, Horst U, Kirman A. 2005 Equilibria in financial markets with heterogeneous agents: a probabilistic perspective. J. Math. Econ., 41, 123-155. (doi:10.1016/j.jmateco.2004.08.001)
+4. Föllmer H, Horst U, Kirman A. 2005 Equilibria in financial markets with heterogeneous agents: a probabilistic perspective. J. Math. Econ., 41, 123-155. ([doi:10.1016/j.jmateco.2004.08.001](http://dx.doi.org/10.1016/j.jmateco.2004.08.001))
 
-5. Chakraborti A, Toke IM, Patriarca M, Abergel F. 2011 Econophysics review: II. Agent-based models. Quant. Finance, 11, 1013-1041. (doi:10.1080/14697688.2010.539249)
+5. Chakraborti A, Toke IM, Patriarca M, Abergel F. 2011 Econophysics review: II. Agent-based models. Quant. Finance, 11, 1013-1041. ([doi:10.1080/14697688.2010.539249](http://dx.doi.org/10.1080/14697688.2010.539249))
 
-6. Papadimitriou C, Piliouras G. 2018 Game dynamics as the meaning of a game. SIGEcom Exchanges, 16, 53-63. (doi:10.1145/3331041.3331048)
+6. Papadimitriou C, Piliouras G. 2018 Game dynamics as the meaning of a game. SIGEcom Exchanges, 16, 53-63. ([doi:10.1145/3331041.3331048](http://dx.doi.org/10.1145/3331041.3331048))
 
 7. Piliouras G, Nieto-Granda C, Christensen HI, Shamma JS. 2014 Persistent patterns: multi-agent learning beyond equilibrium and utility. In *Proceedings of the 2014 Int. Conf. on Autonomous Agents and Multi-agent Systems* AAMAS ’14, pp. 181–188.
 
@@ -410,173 +412,173 @@ Using the BS formula with a particular implied volatility, traders obtain a doll
 
 10. Ganesh S, Vadori N, Xu M, Zheng H, Reddy P, Veloso M. 2019 Multi-agent simulation for pricing and hedging in a dealer market. In *ICML’19 Workshop on AI in Finance*.
 
-11. Wei H, Wang Y, Mangu L, Decker K. 2019 Model-based reinforcement learning for predictions and control for limit order books. (http://arxiv.org/abs/1910.03743)
+11. Wei H, Wang Y, Mangu L, Decker K. 2019 Model-based reinforcement learning for predictions and control for limit order books. ([http://arxiv.org/abs/1910.03743](http://arxiv.org/abs/1910.03743))
 
-12. Malamud S, Rostek M. 2017 Decentralized exchange. Am. Econ. Rev., 107, 3320-62. (doi:10.1257/aer.20140759)
+12. Malamud S, Rostek M. 2017 Decentralized exchange. Am. Econ. Rev., 107, 3320-62. ([doi:10.1257/aer.20140759](http://dx.doi.org/10.1257/aer.20140759))
 
 13. Duffie D. 2011 Dark markets: asset pricing and information transmission in over-the-counter markets. Princeton, NJ: Princeton University Press.
 
 14. Chriss N. 1996 Black Scholes and beyond: option pricing models. New York, NY: McGraw-Hill.
 
-15. Otto M. 2001 Finite arbitrage times and the volatility smile?. Physica A, 299, 299-304. (doi:10.1016/S0378-4371(01)00309-0)
+15. Otto M. 2001 Finite arbitrage times and the volatility smile?. Physica A, 299, 299-304. ([doi:10.1016/S0378-4371(01)00309-0](http://dx.doi.org/10.1016/S0378-4371%2801%2900309-0))
 
-16. Kakushadze Z. 2017 Volatility smile as relativistic effect. Physica A, 475, 59-76. (doi:10.1016/j.physa.2017.02.012)
+16. Kakushadze Z. 2017 Volatility smile as relativistic effect. Physica A, 475, 59-76. ([doi:10.1016/j.physa.2017.02.012](http://dx.doi.org/10.1016/j.physa.2017.02.012))
 
 17. Derman E, Miller MB. 2016 The volatility smile. Hoboken, NJ: John Wiley & Sons.
 
-18. Sornette D. 2014 Physics and financial economics (1776–2014): puzzles, Ising and agent-based models. Rep. Prog. Phys., 77, 062001. (doi:10.1088/0034-4885/77/6/062001)
+18. Sornette D. 2014 Physics and financial economics (1776–2014): puzzles, Ising and agent-based models. Rep. Prog. Phys., 77, 062001. ([doi:10.1088/0034-4885/77/6/062001](http://dx.doi.org/10.1088/0034-4885/77/6/062001))
 
-19. Vagnani G. 2009 The Black–Scholes model as a determinant of the implied volatility smile: a simulation study. J. Econ. Behav. Organ., 72, 103-118. (doi:10.1016/j.jebo.2009.05.025)
+19. Vagnani G. 2009 The Black–Scholes model as a determinant of the implied volatility smile: a simulation study. J. Econ. Behav. Organ., 72, 103-118. ([doi:10.1016/j.jebo.2009.05.025](http://dx.doi.org/10.1016/j.jebo.2009.05.025))
 
-20. Liu YF, Zhang W, Xu HC. 2014 Collective behavior and options volatility smile: an agent-based explanation. Econ. Modell., 39, 232-239. (doi:10.1016/j.econmod.2014.03.011)
+20. Liu YF, Zhang W, Xu HC. 2014 Collective behavior and options volatility smile: an agent-based explanation. Econ. Modell., 39, 232-239. ([doi:10.1016/j.econmod.2014.03.011](http://dx.doi.org/10.1016/j.econmod.2014.03.011))
 
-21. Li T. 2013 Investors’ heterogeneity and implied volatility smiles. Manage. Sci., 59, 2392-2412. (doi:10.1287/mnsc.2013.1712)
+21. Li T. 2013 Investors’ heterogeneity and implied volatility smiles. Manage. Sci., 59, 2392-2412. ([doi:10.1287/mnsc.2013.1712](http://dx.doi.org/10.1287/mnsc.2013.1712))
 
-22. Platen E, Schweizer M. 1998 On feedback effects from hedging derivatives. Math. Finance, 8, 67-84. (doi:10.1111/1467-9965.00045)
+22. Platen E, Schweizer M. 1998 On feedback effects from hedging derivatives. Math. Finance, 8, 67-84. ([doi:10.1111/1467-9965.00045](http://dx.doi.org/10.1111/1467-9965.00045))
 
-23. Challet D. 2016 Regrets, learning and wisdom. Eur. Phys. J. Spec. Top., 225, 3137-3143. (doi:10.1140/epjst/e2016-60122-y)
+23. Challet D. 2016 Regrets, learning and wisdom. Eur. Phys. J. Spec. Top., 225, 3137-3143. ([doi:10.1140/epjst/e2016-60122-y](http://dx.doi.org/10.1140/epjst/e2016-60122-y))
 
-24. Iori G, Porter J. 2012 Agent-based modelling for financial markets. In *Handbook on Computational Economics and Finance*. (doi:10.1093/oxfordhb/9780199844371.013.43)
+24. Iori G, Porter J. 2012 Agent-based modelling for financial markets. In *Handbook on Computational Economics and Finance*. ([doi:10.1093/oxfordhb/9780199844371.013.43](http://dx.doi.org/10.1093/oxfordhb/9780199844371.013.43))
 
 25. Sinha S, Chatterjee A, Chakraborti A, Chakrabarti BK. 2010 Econophysics: an introduction. Hoboken, NJ: John Wiley & Sons.
 
-26. Stanley HE, et al. 1996 Anomalous fluctuations in the dynamics of complex systems: from DNA and physiology to econophysics. Physica-Section A, 224, 302-321. (doi:10.1016/0378-4371(95)00409-2)
+26. Stanley HE, et al. 1996 Anomalous fluctuations in the dynamics of complex systems: from DNA and physiology to econophysics. Physica-Section A, 224, 302-321. ([doi:10.1016/0378-4371(95)00409-2](http://dx.doi.org/10.1016/0378-4371%2895%2900409-2))
 
-27. Schinckus C. 2018 Ising model, Econophysics and analogies. Physica A, 508, 95-103. (doi:10.1016/j.physa.2018.05.063)
+27. Schinckus C. 2018 Ising model, Econophysics and analogies. Physica A, 508, 95-103. ([doi:10.1016/j.physa.2018.05.063](http://dx.doi.org/10.1016/j.physa.2018.05.063))
 
-28. Castellano C, Fortunato S, Loreto V. 2009 Statistical physics of social dynamics. Rev. Mod. Phys., 81, 591. (doi:10.1103/RevModPhys.81.591)
+28. Castellano C, Fortunato S, Loreto V. 2009 Statistical physics of social dynamics. Rev. Mod. Phys., 81, 591. ([doi:10.1103/RevModPhys.81.591](http://dx.doi.org/10.1103/RevModPhys.81.591))
 
-29. LeBaron B *et al.* 2001 A builder’s guide to agent-based financial markets. Quant. Finance, 1, 254-261. (doi:10.1088/1469-7688/1/2/307)
+29. LeBaron B *et al.* 2001 A builder’s guide to agent-based financial markets. Quant. Finance, 1, 254-261. ([doi:10.1088/1469-7688/1/2/307](http://dx.doi.org/10.1088/1469-7688/1/2/307))
 
-30. Farmer JD, Foley D. 2009 The economy needs agent-based modelling. Nature, 460, 685-686. (doi:10.1038/460685a)
+30. Farmer JD, Foley D. 2009 The economy needs agent-based modelling. Nature, 460, 685-686. ([doi:10.1038/460685a](http://dx.doi.org/10.1038/460685a))
 
-31. Samanidou E, Zschischang E, Stauffer D, Lux T. 2007 Agent-based models of financial markets. Rep. Prog. Phys., 70, 409. (doi:10.1088/0034-4885/70/3/R03)
+31. Samanidou E, Zschischang E, Stauffer D, Lux T. 2007 Agent-based models of financial markets. Rep. Prog. Phys., 70, 409. ([doi:10.1088/0034-4885/70/3/R03](http://dx.doi.org/10.1088/0034-4885/70/3/R03))
 
 32. Lee RW. 2005 Implied volatility: statics, dynamics, and probabilistic interpretation. In *Recent advances in applied probability*, pp. 241–268. New York, NY: Springer.
 
-33. Jacquier A, Shi F. 2019 The randomized Heston model. SIAM J. Finance Math., 10, 89-129. (doi:10.1137/18M1166420)
+33. Jacquier A, Shi F. 2019 The randomized Heston model. SIAM J. Finance Math., 10, 89-129. ([doi:10.1137/18M1166420](http://dx.doi.org/10.1137/18M1166420))
 
-34. Gatheral J, Jaisson T, Rosenbaum M. 2018 Volatility is rough. Quant. Finance, 18, 933-949. (doi:10.1080/14697688.2017.1393551)
+34. Gatheral J, Jaisson T, Rosenbaum M. 2018 Volatility is rough. Quant. Finance, 18, 933-949. ([doi:10.1080/14697688.2017.1393551](http://dx.doi.org/10.1080/14697688.2017.1393551))
 
-35. Ellsberg D. 1961 Risk, ambiguity, and the Savage axioms. Q. J. Econ., 75, 643-669. (doi:10.2307/1884324)
+35. Ellsberg D. 1961 Risk, ambiguity, and the Savage axioms. Q. J. Econ., 75, 643-669. ([doi:10.2307/1884324](http://dx.doi.org/10.2307/1884324))
 
 36. Knight FH. 2012 Risk, uncertainty and profit. Boston, MA: Courier Corporation.
 
-37. Schinckus C. 2009 Economic uncertainty and econophysics. Physica A, 388, 4415-4423. (doi:10.1016/j.physa.2009.07.008)
+37. Schinckus C. 2009 Economic uncertainty and econophysics. Physica A, 388, 4415-4423. ([doi:10.1016/j.physa.2009.07.008](http://dx.doi.org/10.1016/j.physa.2009.07.008))
 
-38. Assa H, Gospodinov N. 2018 Market consistent valuations with financial imperfection. Decis. Econ. Finance, 41, 65-90. (doi:10.1007/s10203-018-0207-2)
+38. Assa H, Gospodinov N. 2018 Market consistent valuations with financial imperfection. Decis. Econ. Finance, 41, 65-90. ([doi:10.1007/s10203-018-0207-2](http://dx.doi.org/10.1007/s10203-018-0207-2))
 
 39. Cousot L. 2004 Necessary and sufficient conditions for no static arbitrage among European calls. New York University: Courant Institute.
 
 40. Laurent JP, Leisen DP. 2001 Building a consistent pricing model from observed option prices. In *Quantitative Analysis In Financial Markets: Collected Papers of the New York University Mathematical Finance Seminar*, vol. II, pp. 216–238. World Scientific.
 
-41. Buehler H. 2006 Expensive martingales. Quant. Finance, 6, 207-218. (doi:10.1080/14697680600668071)
+41. Buehler H. 2006 Expensive martingales. Quant. Finance, 6, 207-218. ([doi:10.1080/14697680600668071](http://dx.doi.org/10.1080/14697680600668071))
 
-42. Duembgen M, Rogers L. 2014 Estimate nothing. Quant. Finance, 14, 2065-2072. (doi:10.1080/14697688.2014.951678)
+42. Duembgen M, Rogers L. 2014 Estimate nothing. Quant. Finance, 14, 2065-2072. ([doi:10.1080/14697688.2014.951678](http://dx.doi.org/10.1080/14697688.2014.951678))
 
-43. Khrennikova P, Patra S. 2019 Asset trading under non-classical ambiguity and heterogeneous beliefs. Physica A, 521, 562-577. (doi:10.1016/j.physa.2019.01.067)
+43. Khrennikova P, Patra S. 2019 Asset trading under non-classical ambiguity and heterogeneous beliefs. Physica A, 521, 562-577. ([doi:10.1016/j.physa.2019.01.067](http://dx.doi.org/10.1016/j.physa.2019.01.067))
 
-44. Mykland PA *et al.* 2003 Financial options and statistical prediction intervals. Ann. Stat., 31, 1413-1438. (doi:10.1214/aos/1065705113)
+44. Mykland PA *et al.* 2003 Financial options and statistical prediction intervals. Ann. Stat., 31, 1413-1438. ([doi:10.1214/aos/1065705113](http://dx.doi.org/10.1214/aos/1065705113))
 
-45. Cheridito P, Kupper M, Tangpi L. 2017 Duality formulas for robust pricing and hedging in discrete time. SIAM J. Finance Math., 8, 738-765. (doi:10.1137/16M1064088)
+45. Cheridito P, Kupper M, Tangpi L. 2017 Duality formulas for robust pricing and hedging in discrete time. SIAM J. Finance Math., 8, 738-765. ([doi:10.1137/16M1064088](http://dx.doi.org/10.1137/16M1064088))
 
-46. Acciaio B, Beiglböck M, Penkner F, Schachermayer W. 2016 A model-free version of the fundamental theorem of asset pricing and the super-replication theorem. Math. Finance, 26, 233-251. (doi:10.1111/mafi.12060)
+46. Acciaio B, Beiglböck M, Penkner F, Schachermayer W. 2016 A model-free version of the fundamental theorem of asset pricing and the super-replication theorem. Math. Finance, 26, 233-251. ([doi:10.1111/mafi.12060](http://dx.doi.org/10.1111/mafi.12060))
 
 47. Davis MH. 2016 Model-free methods in valuation and hedging of derivative securities. In *The handbook of post crisis financial modeling*, pp. 168–189. New York, NY: Springer.
 
-48. Cont R. 2006 Model uncertainty and its impact on the pricing of derivative instruments. Math. Finance, 16, 519-547. (doi:10.1111/j.1467-9965.2006.00281.x)
+48. Cont R. 2006 Model uncertainty and its impact on the pricing of derivative instruments. Math. Finance, 16, 519-547. ([doi:10.1111/j.1467-9965.2006.00281.x](http://dx.doi.org/10.1111/j.1467-9965.2006.00281.x))
 
-49. Burzoni M, Frittelli M, Maggis M. 2016 Universal arbitrage aggregator in discrete-time markets under uncertainty. Finance Stoch., 20, 1-50. (doi:10.1007/s00780-015-0283-x)
+49. Burzoni M, Frittelli M, Maggis M. 2016 Universal arbitrage aggregator in discrete-time markets under uncertainty. Finance Stoch., 20, 1-50. ([doi:10.1007/s00780-015-0283-x](http://dx.doi.org/10.1007/s00780-015-0283-x))
 
-50. Wissner-Gross AD, Freer CE. 2010 Relativistic statistical arbitrage. Phys. Rev. E, 82, 056104. (doi:10.1103/PhysRevE.82.056104)
+50. Wissner-Gross AD, Freer CE. 2010 Relativistic statistical arbitrage. Phys. Rev. E, 82, 056104. ([doi:10.1103/PhysRevE.82.056104](http://dx.doi.org/10.1103/PhysRevE.82.056104))
 
-51. Buchanan M. 2015 Physics in finance: trading at the speed of light. Nature, 518, 161-163. (doi:10.1038/518161a)
+51. Buchanan M. 2015 Physics in finance: trading at the speed of light. Nature, 518, 161-163. ([doi:10.1038/518161a](http://dx.doi.org/10.1038/518161a))
 
-52. Gu GF, Xiong X, Ren F, Zhou WX, Zhang W. 2013 The position profiles of order cancellations in an emerging stock market. J. Stat. Mech: Theory Exp., 2013, P04027. (doi:10.1088/1742-5468/2013/04/P04027)
+52. Gu GF, Xiong X, Ren F, Zhou WX, Zhang W. 2013 The position profiles of order cancellations in an emerging stock market. J. Stat. Mech: Theory Exp., 2013, P04027. ([doi:10.1088/1742-5468/2013/04/P04027](http://dx.doi.org/10.1088/1742-5468/2013/04/P04027))
 
-53. Yoshimura Y, Okuda H, Chen Y. 2020 A mathematical formulation of order cancellation for the agent-based modelling of financial markets. Physica A, 538, 122507. (doi:10.1016/j.physa.2019.122507)
+53. Yoshimura Y, Okuda H, Chen Y. 2020 A mathematical formulation of order cancellation for the agent-based modelling of financial markets. Physica A, 538, 122507. ([doi:10.1016/j.physa.2019.122507](http://dx.doi.org/10.1016/j.physa.2019.122507))
 
-54. Eisler Z, Bouchaud JP, Kockelkoren J. 2012 The price impact of order book events: market orders, limit orders and cancellations. Quant. Finance, 12, 1395-1419. (doi:10.1080/14697688.2010.528444)
+54. Eisler Z, Bouchaud JP, Kockelkoren J. 2012 The price impact of order book events: market orders, limit orders and cancellations. Quant. Finance, 12, 1395-1419. ([doi:10.1080/14697688.2010.528444](http://dx.doi.org/10.1080/14697688.2010.528444))
 
-55. Hkazla J, Jadbabaie A, Mossel E, Rahimian MA. 2019 Reasoning in Bayesian opinion exchange networks is PSPACE-hard. In *Conf. on Learning Theory*, pp. 1614–1648. http://proceedings.mlr.press/v99/hazla19a.html.
+55. Hkazla J, Jadbabaie A, Mossel E, Rahimian MA. 2019 Reasoning in Bayesian opinion exchange networks is PSPACE-hard. In *Conf. on Learning Theory*, pp. 1614–1648. [http://proceedings.mlr.press/v99/hazla19a.html](http://proceedings.mlr.press/v99/hazla19a.html).
 
-56. Mossel E, Sly A, Tamuz O. 2014 Asymptotic learning on Bayesian social networks. Probab. Theory Relat. Fields, 158, 127-157. (doi:10.1007/s00440-013-0479-y)
+56. Mossel E, Sly A, Tamuz O. 2014 Asymptotic learning on Bayesian social networks. Probab. Theory Relat. Fields, 158, 127-157. ([doi:10.1007/s00440-013-0479-y](http://dx.doi.org/10.1007/s00440-013-0479-y))
 
-57. Banerjee AV. 1992 A simple model of herd behavior. Q. J. Econ., 107, 797-817. (doi:10.2307/2118364)
+57. Banerjee AV. 1992 A simple model of herd behavior. Q. J. Econ., 107, 797-817. ([doi:10.2307/2118364](http://dx.doi.org/10.2307/2118364))
 
-58. Bikhchandani S, Hirshleifer D, Welch I. 1992 A theory of fads, fashion, custom, and cultural change as informational cascades. J. Pol. Econ., 100, 992-1026. (doi:10.1086/261849)
+58. Bikhchandani S, Hirshleifer D, Welch I. 1992 A theory of fads, fashion, custom, and cultural change as informational cascades. J. Pol. Econ., 100, 992-1026. ([doi:10.1086/261849](http://dx.doi.org/10.1086/261849))
 
-59. Smith L, Sørensen P. 2000 Pathological outcomes of observational learning. Econometrica, 68, 371-398. (doi:10.1111/1468-0262.00113)
+59. Smith L, Sørensen P. 2000 Pathological outcomes of observational learning. Econometrica, 68, 371-398. ([doi:10.1111/1468-0262.00113](http://dx.doi.org/10.1111/1468-0262.00113))
 
-60. Chandrasekhar AG, Larreguy H, Xandri JP. 2019 Testing models of social learning on networks: evidence from two experiments. Econometrica, 88, 1-32. (doi:10.3982/ecta14407)
+60. Chandrasekhar AG, Larreguy H, Xandri JP. 2019 Testing models of social learning on networks: evidence from two experiments. Econometrica, 88, 1-32. ([doi:10.3982/ecta14407](http://dx.doi.org/10.3982/ecta14407))
 
-61. Becker J, Brackbill D, Centola D. 2017 Network dynamics of social influence in the wisdom of crowds. Proc. Natl Acad. Sci. USA, 114, E5070-E5076. (doi:10.1073/pnas.1621512114)
+61. Becker J, Brackbill D, Centola D. 2017 Network dynamics of social influence in the wisdom of crowds. Proc. Natl Acad. Sci. USA, 114, E5070-E5076. ([doi:10.1073/pnas.1621512114](http://dx.doi.org/10.1073/pnas.1621512114))
 
 62. Fudenberg D, Levine DK. 1998 The theory of learning in games, vol. 2. Cambridge, MA: MIT Press.
 
-63. Kalai E, Lehrer E. 1994 Weak and strong merging of opinions. J. Math. Econ., 23, 73-86. (doi:10.1016/0304-4068(94)90037-X)
+63. Kalai E, Lehrer E. 1994 Weak and strong merging of opinions. J. Math. Econ., 23, 73-86. ([doi:10.1016/0304-4068(94)90037-X](http://dx.doi.org/10.1016/0304-4068%2894%2990037-X))
 
-64. DeGroot MH. 1974 Reaching a consensus. J. Am. Stat. Assoc., 69, 118-121. (doi:10.1080/01621459.1974.10480137)
+64. DeGroot MH. 1974 Reaching a consensus. J. Am. Stat. Assoc., 69, 118-121. ([doi:10.1080/01621459.1974.10480137](http://dx.doi.org/10.1080/01621459.1974.10480137))
 
-65. Masuda N, Porter MA, Lambiotte R. 2017 Random walks and diffusion on networks. Phys. Rep., 716, 1-58. (doi:10.1016/j.physrep.2017.07.007)
+65. Masuda N, Porter MA, Lambiotte R. 2017 Random walks and diffusion on networks. Phys. Rep., 716, 1-58. ([doi:10.1016/j.physrep.2017.07.007](http://dx.doi.org/10.1016/j.physrep.2017.07.007))
 
-66. Acemoglu D, Ozdaglar A. 2011 Opinion dynamics and learning in social networks. Dyn. Games Appl., 1, 3-49. (doi:10.1007/s13235-010-0004-1)
+66. Acemoglu D, Ozdaglar A. 2011 Opinion dynamics and learning in social networks. Dyn. Games Appl., 1, 3-49. ([doi:10.1007/s13235-010-0004-1](http://dx.doi.org/10.1007/s13235-010-0004-1))
 
 67. Golub B, Sadler E. 2016 Learning in social networks. In *The Oxford Handbook of the Economics of Networks*. Oxford, UK: Oxford University Press.
 
-68. Noorazar H. 2020 Recent advances in opinion propagation dynamics: a 2020 Survey. Eur. Phys. J. Plus, 135, 521. (doi:10.1140/epjp/s13360-020-00541-2)
+68. Noorazar H. 2020 Recent advances in opinion propagation dynamics: a 2020 Survey. Eur. Phys. J. Plus, 135, 521. ([doi:10.1140/epjp/s13360-020-00541-2](http://dx.doi.org/10.1140/epjp/s13360-020-00541-2))
 
 69. Salinelli E, Tomarelli F. 2014 In *Discrete dynamical systems: one-step scalar equations*, pp. 85–124. Cham, Switzerland: Springer International Publishing.
 
-70. Mizuno T, Nakano T, Takayasu M, Takayasu H. 2004 Traders’ strategy with price feedbacks in financial market. Physica A, 344, 330-334. (doi:10.1016/j.physa.2004.06.145)
+70. Mizuno T, Nakano T, Takayasu M, Takayasu H. 2004 Traders’ strategy with price feedbacks in financial market. Physica A, 344, 330-334. ([doi:10.1016/j.physa.2004.06.145](http://dx.doi.org/10.1016/j.physa.2004.06.145))
 
-71. Mizuno T, Kurihara S, Takayasu M, Takayasu H. 2003 Analysis of high-resolution foreign exchange data of USD-JPY for 13 years. Physica A, 324, 296-302. (doi:10.1016/S0378-4371(02)01881-2)
+71. Mizuno T, Kurihara S, Takayasu M, Takayasu H. 2003 Analysis of high-resolution foreign exchange data of USD-JPY for 13 years. Physica A, 324, 296-302. ([doi:10.1016/S0378-4371(02)01881-2](http://dx.doi.org/10.1016/S0378-4371%2802%2901881-2))
 
 72. Horn RA, Johnson CR. 2012 Matrix analysis, (2nd edn) . New York, NY: Cambridge University Press. https://doi.org/10.1017/cbo9781139020411
 
-73. Diaconis P, Freedman D. 1999 Iterated random functions. SIAM Rev., 41, 45-76. (doi:10.1137/S0036144598338446)
+73. Diaconis P, Freedman D. 1999 Iterated random functions. SIAM Rev., 41, 45-76. ([doi:10.1137/S0036144598338446](http://dx.doi.org/10.1137/S0036144598338446))
 
 74. Crisanti A, Paladin G, Vulpiani A. 2012 Products of random matrices: in statistical physics, vol. 104. Heidelberg, Germany: Springer Science & Business Media.
 
 75. Bruneau L, Joye A, Merkli M. 2010 Infinite products of random matrices and repeated interaction dynamics. In *Annales de l’IHP Probabilités et statistiques*, vol. 46, pp. 442–464.
 
-76. Garnerone S, de Oliveira TR, Zanardi P. 2010 Typicality in random matrix product states. Phys. Rev. A, 81, 032336. (doi:10.1103/PhysRevA.81.032336)
+76. Garnerone S, de Oliveira TR, Zanardi P. 2010 Typicality in random matrix product states. Phys. Rev. A, 81, 032336. ([doi:10.1103/PhysRevA.81.032336](http://dx.doi.org/10.1103/PhysRevA.81.032336))
 
-77. Tahbaz-Salehi A, Jadbabaie A. 2008 A necessary and sufficient condition for consensus over random networks. IEEE Trans. Autom. Control, 53, 791-795. (doi:10.1109/TAC.2008.917743)
+77. Tahbaz-Salehi A, Jadbabaie A. 2008 A necessary and sufficient condition for consensus over random networks. IEEE Trans. Autom. Control, 53, 791-795. ([doi:10.1109/TAC.2008.917743](http://dx.doi.org/10.1109/TAC.2008.917743))
 
-78. Askarzadeh Z, Fu R, Halder A, Chen Y, Georgiou TT. 2019 Stability theory of stochastic models in opinion dynamics. IEEE Trans. Autom. Control, 65, 522-533. (doi:10.1109/TAC.2019.2912490)
+78. Askarzadeh Z, Fu R, Halder A, Chen Y, Georgiou TT. 2019 Stability theory of stochastic models in opinion dynamics. IEEE Trans. Autom. Control, 65, 522-533. ([doi:10.1109/TAC.2019.2912490](http://dx.doi.org/10.1109/TAC.2019.2912490))
 
 79. Guéant O. 2016 The financial mathematics of market liquidity: from optimal execution to market making, vol. 33. Boca Raton, FL: CRC Press. https://doi.org/10.1201/b21350
 
 80. Bouchaud JP, Bonart J, Donier J, Gould M. 2018 Trades, quotes and prices: financial markets under the microscope. Cambridge, UK: Cambridge University Press.
 
-81. Carr P, Madan DB. 2005 A note on sufficient conditions for no arbitrage. Finance Res. Lett., 2, 125-130. (doi:10.1016/j.frl.2005.04.005)
+81. Carr P, Madan DB. 2005 A note on sufficient conditions for no arbitrage. Finance Res. Lett., 2, 125-130. ([doi:10.1016/j.frl.2005.04.005](http://dx.doi.org/10.1016/j.frl.2005.04.005))
 
-82. Gatheral J, Jacquier A. 2014 Arbitrage-free SVI volatility surfaces. Quant. Finance, 14, 59-71. (doi:10.1080/14697688.2013.819986)
+82. Gatheral J, Jacquier A. 2014 Arbitrage-free SVI volatility surfaces. Quant. Finance, 14, 59-71. ([doi:10.1080/14697688.2013.819986](http://dx.doi.org/10.1080/14697688.2013.819986))
 
-83. Tehranchi MR. 2016 Uniform bounds for Black–Scholes implied volatility. SIAM J. Finance Math., 7, 893-916. (doi:10.1137/14095248X)
+83. Tehranchi MR. 2016 Uniform bounds for Black–Scholes implied volatility. SIAM J. Finance Math., 7, 893-916. ([doi:10.1137/14095248X](http://dx.doi.org/10.1137/14095248X))
 
-84. Assa H, Pouralizadeh M, Badamchizadeh A. 2019 Sound deposit insurance pricing using a machine learning approach. Risks, 7, 45. (doi:10.3390/risks7020045)
+84. Assa H, Pouralizadeh M, Badamchizadeh A. 2019 Sound deposit insurance pricing using a machine learning approach. Risks, 7, 45. ([doi:10.3390/risks7020045](http://dx.doi.org/10.3390/risks7020045))
 
-85. Roper M. 2010 Arbitrage free implied volatility surfaces. *preprint*. https://talus.maths.usyd.edu.au/u/pubs/publist/preprints/2010/roper-9.pdf.
+85. Roper M. 2010 Arbitrage free implied volatility surfaces. *preprint*. [https://talus.maths.usyd.edu.au/u/pubs/publist/preprints/2010/roper-9.pdf](https://talus.maths.usyd.edu.au/u/pubs/publist/preprints/2010/roper-9.pdf).
 
-86. Rogers L, Tehranchi M. 2010 Can the implied volatility surface move by parallel shifts?. Finance Stoch., 14, 235-248. (doi:10.1007/s00780-008-0081-9)
+86. Rogers L, Tehranchi M. 2010 Can the implied volatility surface move by parallel shifts?. Finance Stoch., 14, 235-248. ([doi:10.1007/s00780-008-0081-9](http://dx.doi.org/10.1007/s00780-008-0081-9))
 
 87. Delbaen F, Schachermayer W. 2006 The mathematics of arbitrage. New York, NY: Springer Science & Business Media.
 
-88. Ellersgaard S, Jönsson M, Poulsen R. 2017 The fundamental theorem of derivative trading-exposition, extensions and experiments. Quant. Finance, 17, 515-529. (doi:10.1080/14697688.2016.1222078)
+88. Ellersgaard S, Jönsson M, Poulsen R. 2017 The fundamental theorem of derivative trading-exposition, extensions and experiments. Quant. Finance, 17, 515-529. ([doi:10.1080/14697688.2016.1222078](http://dx.doi.org/10.1080/14697688.2016.1222078))
 
-89. Budhiraja A, Pal Majumder A. 2015 Long time results for a weakly interacting particle system in discrete time. Stoch. Anal. Appl., 33, 429-463. (doi:10.1080/07362994.2014.1003434)
+89. Budhiraja A, Pal Majumder A. 2015 Long time results for a weakly interacting particle system in discrete time. Stoch. Anal. Appl., 33, 429-463. ([doi:10.1080/07362994.2014.1003434](http://dx.doi.org/10.1080/07362994.2014.1003434))
 
 90. Carmona R, Delarue F. 2018 Probabilistic theory of mean field games with applications. I, vol. 83. Probability Theory and Stochastic Modelling. Cham, Switzerland: Springer.
 
-91. Boers N, Pickl P. 2016 On mean field limits for dynamical systems. J. Stat. Phys., 164, 1-16. (doi:10.1007/s10955-015-1351-5)
+91. Boers N, Pickl P. 2016 On mean field limits for dynamical systems. J. Stat. Phys., 164, 1-16. ([doi:10.1007/s10955-015-1351-5](http://dx.doi.org/10.1007/s10955-015-1351-5))
 
-92. Kolarijani MAS, Proskurnikov AV, Esfahani PM. In press. Macroscopic noisy bounded confidence models with distributed radical opinions. IEEE Trans. Autom. Control. (doi:10.1109/TAC.2020.2994284)
+92. Kolarijani MAS, Proskurnikov AV, Esfahani PM. In press. Macroscopic noisy bounded confidence models with distributed radical opinions. IEEE Trans. Autom. Control. ([doi:10.1109/TAC.2020.2994284](http://dx.doi.org/10.1109/TAC.2020.2994284))
 
-93. Jabin PE, Motsch S. 2014 Clustering and asymptotic behavior in opinion formation. J. Differ. Equ., 257, 4165-4187. (doi:10.1016/j.jde.2014.08.005)
+93. Jabin PE, Motsch S. 2014 Clustering and asymptotic behavior in opinion formation. J. Differ. Equ., 257, 4165-4187. ([doi:10.1016/j.jde.2014.08.005](http://dx.doi.org/10.1016/j.jde.2014.08.005))
 
-94. Popescu I, Vaidya T. 2019 Averaging plus Learning in financial markets. (http://arxiv.org/abs/1904.08131)
+94. Popescu I, Vaidya T. 2019 Averaging plus Learning in financial markets. ([http://arxiv.org/abs/1904.08131](http://arxiv.org/abs/1904.08131))
 
 95. DeMarzo P, Kremer I, Mansour Y. 2006 Online trading algorithms and robust option pricing. In *Proc. of the 38th Annual ACM Symp. on Theory of Computing*, pp. 477–486. ACM.
 
@@ -590,18 +592,18 @@ Using the BS formula with a particular implied volatility, traders obtain a doll
 
 100. Kyprianou A, Schoutens W, Wilmott P. 2006 Exotic option pricing and advanced Lévy models. Hoboken, NJ: John Wiley & Sons.
 
-101. Schweizer M, Wissel J. 2008 Arbitrage-free market models for option prices: the multi-strike case. Finance Stoch., 12, 469-505. (doi:10.1007/s00780-008-0068-6)
+101. Schweizer M, Wissel J. 2008 Arbitrage-free market models for option prices: the multi-strike case. Finance Stoch., 12, 469-505. ([doi:10.1007/s00780-008-0068-6](http://dx.doi.org/10.1007/s00780-008-0068-6))
 
-102. Mossel E, Tamuz O. 2017 Opinion exchange dynamics. Probab. Surv., 14, 155-204. (doi:10.1214/14-PS230)
+102. Mossel E, Tamuz O. 2017 Opinion exchange dynamics. Probab. Surv., 14, 155-204. ([doi:10.1214/14-PS230](http://dx.doi.org/10.1214/14-PS230))
 
-103. Nadtochiy S, Obłój J. 2017 Robust trading of implied skew. Int. J. Theor. Appl. Finance, 20, 1750008. (doi:10.1142/S021902491750008X)
+103. Nadtochiy S, Obłój J. 2017 Robust trading of implied skew. Int. J. Theor. Appl. Finance, 20, 1750008. ([doi:10.1142/S021902491750008X](http://dx.doi.org/10.1142/S021902491750008X))
 
-104. Davis MH, Hobson DG. 2007 The range of traded option prices. Math. Finance, 17, 1-14. (doi:10.1111/j.1467-9965.2007.00291.x)
+104. Davis MH, Hobson DG. 2007 The range of traded option prices. Math. Finance, 17, 1-14. ([doi:10.1111/j.1467-9965.2007.00291.x](http://dx.doi.org/10.1111/j.1467-9965.2007.00291.x))
 
 105. Shafer G, Vovk V. 2019 Game-theoretic foundations for probability and finance, vol. 455. Hoboken, NJ: John Wiley & Sons. https://doi.org/10.1002/series1345
 
 106. Jarrow RA. 2018 Continuous-time asset pricing theory. New York, NY: Springer.
 
-107. Buehler H, Gonon L, Teichmann J, Wood B. 2019 Deep hedging. Quant. Finance, 19, 1271-1291. (doi:10.1080/14697688.2019.1571683)
+107. Buehler H, Gonon L, Teichmann J, Wood B. 2019 Deep hedging. Quant. Finance, 19, 1271-1291. ([doi:10.1080/14697688.2019.1571683](http://dx.doi.org/10.1080/14697688.2019.1571683))
 
-108. Vaidya T, Murguia C, Piliouras G. 2020 Learning agents in Black–Scholes financial markets. *Dryad Digital Repository*. (doi:10.5061/dryad.prr4xgxjg)
+108. Vaidya T, Murguia C, Piliouras G. 2020 Learning agents in Black–Scholes financial markets. *Dryad Digital Repository*. ([doi:10.5061/dryad.prr4xgxjg](http://dx.doi.org/10.5061/dryad.prr4xgxjg))

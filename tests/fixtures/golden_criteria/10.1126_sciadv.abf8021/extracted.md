@@ -259,7 +259,7 @@ All data needed to evaluate the conclusions in the paper are present in the pape
 
 - File (sciadv.abf8021\_sm.pdf)
 
-  [Download, PDF (3.64 MB)](https://www.science.org/doi/suppl/10.1126/sciadv.abf8021/suppl_file/sciadv.abf8021_sm.pdf)
+  [sciadv.abf8021\_sm.pdf, PDF (3.64 MB)](https://www.science.org/doi/suppl/10.1126/sciadv.abf8021/suppl_file/sciadv.abf8021_sm.pdf)
 
 ## References (43 total, showing 43)
 
@@ -307,7 +307,7 @@ All data needed to evaluate the conclusions in the paper are present in the pape
 
 22. P. Huang, S.-P. Xie, Mechanisms of change in ENSO-induced tropical Pacific rainfall variability in a warming climate. *Nat. Geosci.* **8**, 922–926 (2015). https://doi.org/10.1038/ngeo2571
 
-23. G. J. Huffman, D. T. Bolvin, D. Braithwaite, K. Hsu, R. Joyce, C. Kidd, E. J. Nelkin, P. Xie, NASA Global Precipitation Measurement (GPM) Integrated Multi-satellitE Retrievals for GPM (IMERG) (IMERG ATBD, version 4.5, 2015), 30 pp.https://pmm.nasa.gov/sites/default/files/document\_files/IMERG\_ATBD\_V4.5.pdf.
+23. G. J. Huffman, D. T. Bolvin, D. Braithwaite, K. Hsu, R. Joyce, C. Kidd, E. J. Nelkin, P. Xie, NASA Global Precipitation Measurement (GPM) Integrated Multi-satellitE Retrievals for GPM (IMERG) (IMERG ATBD, version 4.5, 2015), 30 pp.[https://pmm.nasa.gov/sites/default/files/document\_files/IMERG\_ATBD\_V4.5.pdf](https://pmm.nasa.gov/sites/default/files/document_files/IMERG_ATBD_V4.5.pdf).
 
 24. R. F. Adler, G. J. Huffman, A. Chang, R. Ferraro, P.-P. Xie, J. Janowiak, B. Rudolf, U. Schneider, S. Curtis, D. Bolvin, A. Gruber, J. Susskind, P. Arkin, E. Nelkin, The version-2 Global Precipitation Climatology Project (GPCP) monthly precipitation analysis (1979–Present). *J. Hydrometeorol.* **4**, 1147–1167 (2003). https://doi.org/10.1175/1525-7541(2003)004<1147:tvgpcp>2.0.co;2
 

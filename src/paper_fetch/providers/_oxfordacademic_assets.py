@@ -17,6 +17,12 @@ from ..extraction.html.assets.figures import (
     _image_is_formula_asset,
     _is_silverchair_figure_node,
 )
+from ..extraction.html.formula_rules import (
+    formula_heading_for_image,
+    formula_image_url_from_node,
+    looks_like_formula_image,
+)
+from ._html_section_markdown import source_selector
 
 
 def extract_inline_figures(body: Tag, source_url: str) -> list[dict[str, Any]]:
@@ -28,6 +34,7 @@ def extract_inline_figures(body: Tag, source_url: str) -> list[dict[str, Any]]:
     """
     by_image: dict[int, dict[str, Any]] = {}
     caption_only: list[dict[str, Any]] = []
+    caption_owners: set[int] = set()
     for node in body.select(
         ", ".join(("figure", *SILVERCHAIR_FIGURE_CONTAINER_SELECTORS))
     ):
@@ -64,6 +71,7 @@ def extract_inline_figures(body: Tag, source_url: str) -> list[dict[str, Any]]:
                 caption_only.append(
                     {
                         "kind": "figure",
+                        "anchor_key": source_selector(node),
                         "heading": text,
                         "section": "body",
                         "figure_page_url": viewer,
@@ -76,7 +84,12 @@ def extract_inline_figures(body: Tag, source_url: str) -> list[dict[str, Any]]:
         # cannot borrow a sibling panel's full-size attribute or link.
         for asset in _figure_assets_from_soup_node(deepcopy(node), body, source_url):
             if not images:
-                if asset not in caption_only:
+                owner = (
+                    node.find_parent(class_="fig") or node.find_parent("figure") or node
+                )
+                if id(owner) not in caption_owners:
+                    caption_owners.add(id(owner))
+                    asset["anchor_key"] = source_selector(owner)
                     caption_only.append(asset)
                 continue
             image = images[int(asset["asset_order"])]
@@ -89,8 +102,6 @@ def extract_inline_figures(body: Tag, source_url: str) -> list[dict[str, Any]]:
             for field, value in asset.items():
                 if value and not existing.get(field):
                     existing[field] = value
-            if len(asset.get("caption", "")) > len(existing.get("caption", "")):
-                existing["caption"] = asset["caption"]
             existing["url"] = existing.get("full_size_url") or existing["url"]
 
     figures = []
@@ -98,6 +109,7 @@ def extract_inline_figures(body: Tag, source_url: str) -> list[dict[str, Any]]:
         figure = by_image.get(id(image))
         if figure is None:
             continue
+        figure["anchor_key"] = source_selector(image)
         target = figure.get("full_size_url") or figure["url"]
         if target:
             figure["original_url"] = target
@@ -107,3 +119,28 @@ def extract_inline_figures(body: Tag, source_url: str) -> list[dict[str, Any]]:
                     image[attr] = target
         figures.append(figure)
     return [*figures, *caption_only]
+
+
+def extract_formula_images(body: Tag, source_url: str) -> list[dict[str, Any]]:
+    assets: list[dict[str, Any]] = []
+    for node in body.select("img, .disp-formula[data-src], .inline-formula[data-src]"):
+        if node.name != "img" and node.find("img"):
+            continue
+        source = formula_image_url_from_node(node)
+        if not source or (
+            node.name == "img" and not looks_like_formula_image(node, source)
+        ):
+            continue
+        url = urljoin(source_url, source)
+        assets.append(
+            {
+                "kind": "formula",
+                "section": "body",
+                "heading": formula_heading_for_image(node, len(assets) + 1),
+                "url": url,
+                "preview_url": url,
+                "preview_accepted": "true",
+                "anchor_key": source_selector(node),
+            }
+        )
+    return assets

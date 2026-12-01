@@ -155,7 +155,7 @@ Figs. S1 to S12
 
 Table S1
 
-[Download, PDF (3.39 MB)](https://www.science.org/doi/suppl/10.1126/sciadv.abg9690/suppl_file/sciadv.abg9690_sm.pdf)
+[sciadv.abg9690\_sm.pdf, PDF (3.39 MB)](https://www.science.org/doi/suppl/10.1126/sciadv.abg9690/suppl_file/sciadv.abg9690_sm.pdf)
 
 ## References (60 total, showing 60)
 

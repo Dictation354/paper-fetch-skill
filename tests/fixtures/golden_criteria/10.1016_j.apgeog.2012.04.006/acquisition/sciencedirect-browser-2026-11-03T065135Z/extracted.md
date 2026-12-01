@@ -147,7 +147,6 @@ Examining the model developed utilizing population density (all models are prese
 
 <a id="elsevier-fig1"></a>Fig. 1. Demonstration of the spatial distributions of each of the aforementioned models.
 
-
 The model utilizing only LST does not perform better than the model utilizing population density. As with the previous model there is a higher rate than expected in the H-M category and less than expected in the L-M section. Utilizing this variable alone, it does not appear that there are greater than expected deaths in residential locations that exhibit extremes in heat, than in those that are closer to the background temperature associated with vegetated surfaces. This further corroborates studies demonstrating the social structure of heat-related health issues.
 
 The model containing only socioeconomic variables arguably under-performs both the population density model and the LST only model. The H-L category has significantly less death than expected, while the other categories are similar to expectation. This finding seems to indicate that utilizing the socioeconomic variables alone does not account for much of the variation in heat-related death. Given this finding, it seems logical to mix the variables from both socioeconomic and environmental (remotely sensed) datasets to develop a better model of extreme heat-health risk, as is presented in this article by the EHVI model.

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html.html_tags import HTML_DROP_TAGS
 from ..extraction.html.parsing import choose_parser
@@ -12,12 +12,30 @@ from ..extraction.html.provider_rules import IEEE_ACCESS_BLOCK_TEXT_TOKENS
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
 
-IEEE_BLOCK_PAGE_SCANNER_VERSION = "visible-text-v2"
+IEEE_BLOCK_PAGE_SCANNER_VERSION = "article-access-controls-v4"
 
 
 def _contains_ieee_block_page_token(text: str) -> bool:
     lowered = normalize_text(text).lower()
     return any(token in lowered for token in IEEE_ACCESS_BLOCK_TEXT_TOKENS)
+
+
+def isolate_ieee_access_text(article: Tag) -> None:
+    """Leave access notices in a diagnostic DOM without scanning authored prose."""
+    gates = [
+        gate.extract()
+        for gate in article.select(
+            ".stats-document-banner-purchaseOrSignIn, .challenge, #challenge-container, "
+            ".paywall, #paywall, [data-test=paywall], [aria-modal=true]"
+        )
+    ]
+    for node in article.select(
+        ".section, .section_2, section, p, h1, h2, h3, h4, h5, h6, "
+        "li, blockquote, figure, table, .figure-full, .algorithm"
+    ):
+        for value in list(node.strings):
+            value.extract()
+    article.extend(gates)
 
 
 def _scan_ieee_block_page_tokens(html_text: str) -> bool:
@@ -28,6 +46,9 @@ def _scan_ieee_block_page_tokens(html_text: str) -> bool:
     soup = BeautifulSoup(html_for_parse, choose_parser())
     for node in list(soup.find_all(HTML_DROP_TAGS)):
         node.decompose()
+    article = soup.select_one("#article")
+    if article is not None:
+        isolate_ieee_access_text(article)
     return _contains_ieee_block_page_token(soup.get_text(" ", strip=True))
 
 

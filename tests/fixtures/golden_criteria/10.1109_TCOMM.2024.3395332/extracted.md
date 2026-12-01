@@ -8,14 +8,14 @@ source: "ieee_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 21347
+token_estimate: 21340
 ---
 
 # An Optimal Two-Step Decoding for PSK-Modulated Noisy Index Coding
 
 **Abstract.** This paper studies noisy index coding problems over broadcast channels. The codewords from a chosen binary index code of length N are mapped to a $2^{N}$ -PSK constellation before being transmitted over an AWGN channel. The receivers follow the two-step decoding process of first estimating the PSK symbol using a maximum-likelihood decoder and then performing index code decoding. After estimating the PSK symbol, there is, in general, more than one decoding strategy at a receiver, i.e., more than one linear combination of index-coded bits along with a subset of side information bits, that can be used to estimate the requested message. Thomas et al. in [“Single Uniprior Index Coding With Min-Max Probability of Error Over Fading Channels,” IEEE Transactions on Vehicular Technology, pp. 6050-6059, July 2017] showed that for binary-modulated index code transmissions, minimizing the number of transmissions used to decode a requested message is equivalent to reducing the probability of error. This paper shows that this is no longer true while employing multi-level modulations. Further, we consider the side information available to each receiver also to be noisy and derive an expression for the probability that a requested message bit is estimated erroneously at a receiver. We also show that the criterion for choosing a decoding strategy that gives the best probability of error performance at a receiver changes with the signal-to-noise ratio at which the side information is broadcast. Hence, for a given index coding problem and a chosen index code, we give an algorithm to select the best decoding strategy for the receivers. The above results are shown to be valid over fading channels also.
 
-## Introduction
+## I. Introduction
 
 The Index Coding Problem (ICP), introduced in<sup>1</sup>, is now a well-studied problem in network information theory, which aims to characterize the optimal communication rates and coding schemes for broadcasting multiple messages to a system of receivers with side information. Instances of ICP arise in satellite communications<sup>2</sup>, cache-aided content broadcasting<sup>3</sup>, coded computing<sup>4</sup>, etc. It consists of a central server that has access to a set $\mathcal {X}$ of messages, broadcasting to a group of receivers, each of which knows a subset of the messages in $\mathcal {X}$ *a priori* as side information and requests another subset of messages from the server. The solution of an ICP, which is a set of server transmissions that satisfy all the receivers, is called an index code, and the number of transmissions in it is called its length. If all the transmissions in an index code are linear combinations of the messages in $\mathcal {X}$, then it is called linear. If each coded transmission is formed using a single generation of messages in $\mathcal {X}$, the index code is said to be scalar. An optimal index code is one with the minimum possible number of transmissions.
 
@@ -46,7 +46,7 @@ The rest of this paper is organized as follows. Section II describes the system 
 
 The mathematical notations used in the paper are as follows: The binary field consisting of the elements 0 and 1 is denoted as $\mathbb {F}_{2}$. The set $\{1,2,3,\ldots ,n\}$ is denoted by $[n]$. $f(y)$ denotes any function $f$ which takes input argument $y$. A vector is represented by a lowercase bold-face letter, as in **x**, while a matrix is represented by an upper-case bold-face letter, as in **L**. For a length-$m$ vector **x**, $x_{i}$ represents the $i^{th}$ component of $\mathbf {x}, i \in [m]$, while $\mathbf {x}_{B}$ denotes the vector defined as $\mathbf {x}_{B}=(x_{i} : i\in B), B \subset [m]$. For a matrix **A**, $\mathbf {A}^{T}$ denotes its transpose. The symbol $\oplus$ denotes the XOR of the operands. For a set $S$ consisting of $m$ elements, $S(i)$ denotes the $i^{\text {th}}$ element in $S$, for $i \in [m]$.
 
-## System Model
+## II. System Model
 
 Consider a setting in which a central server with access to a library $\mathcal {X}=\{x_{1}, x_{2},\ldots , x_{m}\}$, $x_{i}\in \ \mathbb {F}_{2}$, of messages, broadcasts to a set of $n$ receivers, $\mathcal {R}=\{R_{1}, R_{2},\ldots , R_{n}\}$. In the first phase, which happens during a window with minimal network congestion, the server broadcasts each of the $m$ messages in $\mathcal {X}$ after BPSK modulation over a noisy channel. The noise characteristics of the channel between the source and a receiver $R_{i}$ is reflected in the signal-to-noise ratio (SNR) observed at it and is denoted as $\Gamma _{si}^{i}$. Depending on the received signal levels, some symbols are decoded at a receiver while others are erased. Hence, at the end of this phase of message broadcast, a receiver $R_{i}$ will have a set $K_{i}$ of decoded messages as side information. Let each message in $K_{i}$ be received at $R_{i}$ with the same SNR of $\Gamma _{si}^{i}$.
 
@@ -97,7 +97,7 @@ At $R_{5}$:
 
 From the above example, we saw that for a given index code, there could exist different ways in which a receiver could decode its requested message. When we transmit the index-coded bits using multi-level modulation schemes, the erroneous reception of an index-coded bit is not independent of the other index-coded bits being received erroneously. Hence, unlike BPSK, the probability of error performance of each index-coded bit is not the same. In the following section, we prove that, for transmission employing multi-level modulations, the error probability in decoding a requested message is not proportional to the number of index-coded bits used in decoding it and then derive a criterion for choosing an optimal decoding strategy at a receiver.
 
-## Main Results
+## III. Main Results
 
 For a chosen index code of length $N$ of a given ICP and a chosen mapping $\mathcal {M}$ of index codewords to PSK signal points, let the $2^{N}$- PSK signal set configuration used for transmission be denoted as $\mathcal {S}_{2^{N},\mathcal {M}}$. At a receiver $R_{i}$ which has the side information $K_{i}$, denote the set $\{\hat {y}^{i}_{j}\}_{j \in [N]}$ of estimated index-coded bits by $\hat {Y}^{i}$. For a decoding strategy ${\mathcal {D}}_{j}^{i}$ at $R_{i}$, let the indices of the index-coded bits used by ${\mathcal {D}}_{j}^{i}$ be denoted as $I({\mathcal {D}}_{j}^{i})$. Similarly, the index set of the subset of the side information $K_{i}$ used by ${\mathcal {D}}_{j}^{i}$ is represented as $S({\mathcal {D}}_{j}^{i})$. Hence, from the set $\hat {Y}^{i}$ of estimated index coded bits, ${\mathcal {D}}_{j}^{i}$ uses a linear combination of the subset $\hat {Y}^{i}_{I({\mathcal {D}}_{j}^{i})} \subseteq \hat {Y}^{i}$ of estimated index-coded bits, along with the subset $\tilde {\mathcal {X}}_{S({\mathcal {D}}_{j}^{i})} \subseteq K_{i}$ of the side information to decode $W_{i}$. The XOR of the bits in $\hat {Y}^{i}_{I({\mathcal {D}}_{j}^{i})}$ corresponding to a signal point $s_{k} \in \mathcal {S}_{2^{N},\mathcal {M}}$ is denoted as $\bigoplus \limits _{s_{k}} \hat {Y}^{i}_{I({\mathcal {D}}_{j}^{i})}$.
 
@@ -244,9 +244,7 @@ When $\Gamma _{si}^{i} \gt \Gamma _{si}^{th}$, then the probability of error unt
 
 Based on the selection criterion in Theorem 3 above, we now propose the algorithm for finding an optimal decoding strategy ${\mathcal {D}}^{i}_{*}$ at receiver $R_{i}$ in Algorithm 1.
 
-Algorithm 1
-
-### Find the Best Decoding Strategy at $R_{i}$
+### Algorithm 1 Find the Best Decoding Strategy at $R_{i}$
 
 Input: Encoding matrix **L**, side information $K_{i}$, the chosen PSK configuration $\mathcal {S}_{2^{N},\mathcal {M}}$, and the SNRs $\Gamma _{si}^{i}$ and $\Gamma _{ic}^{i}$.
 
@@ -302,9 +300,7 @@ For a receiver $R_{i}$, if there is more than one decoding strategy in the set $
 
 Based on Corollary 1, a straightforward algorithm for selecting an optimal decoding strategy for the case where receivers have noiseless side information is given in Algorithm 2.
 
-Algorithm 2
-
-### Find the Best Decoding Strategy at $R_{i}$ When the Side Information Is Noiseless
+### Algorithm 2 Find the Best Decoding Strategy at $R_{i}$ When the Side Information Is Noiseless
 
 Input: Encoding matrix **L**, side information $K_{i}$, and the chosen PSK configuration $\mathcal {S}_{2^{N},\mathcal {M}}$.
 
@@ -326,13 +322,13 @@ Output: Best Decoding strategy, ${\mathcal {D}}^{i}_{*}$
 
 **Complexity Analysis:** There will be $2^{N}-1$ linear combinations of index-coded bits for a length-$N$ index code. For a given receiver $R_{i}$, we will consider only those linear combinations that include an odd number of index coded bits containing the requested message. A linear combination is a valid decoding strategy at $R_{i}$ if it contains the message requested by $R_{i}$ along with a subset of its side information and none of the interfering messages. Hence, for finding the valid decoding strategies at a receiver, we need to check all the $2^{N}-1$ linear combinations of the $N$ index-coded bits Thus, the complexity for finding possible decoding strategies at a receiver in Step 1 of both algorithms is $\mathcal {O}(2^{N})$. Further, for each of the $r$ possible decoding strategies at $R_{i}$, to determine $P({\mathcal {D}}^{i}_{j})$, we need to calculate the value of the linear combination used by that decoding strategy at each of the $2^{N}$ signal points and then compare the values at adjacent signal points. This takes $\mathcal {O}(2^{N})$ operations. Hence the complexity of both the algorithms at a receiver $R_{i}$ is $\mathcal {O}(r2^{N})$, where $r$ is the number of decoding strategies at $R_{i}$.
 
-## Illustrative Example
+## IV. Illustrative Example
 
 Consider the ICP and the chosen index code of length $N=3$ in Example 1, for which the chosen 8-PSK configuration is given in Fig. 1. For comparing the performances of different receivers, the signal-to-noise-ratios with which the side information is received at the different receivers are assumed to be the same, i.e., $\Gamma _{si}^{1} = \Gamma _{si}^{2}=\cdots = \Gamma _{si}^{5} = \Gamma _{si}$. Similarly, we also assume that the signal-to-noise ratios at which the index-coded messages are received are also the same across the different receivers, i.e., $\Gamma _{ic}^{1} = \Gamma _{ic}^{2}=\cdots = \Gamma _{ic}^{5} = \Gamma _{ic}$. The threshold values in decibels (dB) of $\Gamma _{ic}$ calculated using the expression in Lemma 1 are given in Table I for two values of $\Gamma _{si}$. Now, consider the performances of various decoding strategies at different receivers.
 
-![Table I](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/26/10721242/10511075/rajan.t1-3395332-large.gif)
-
 **TABLE I** Threshold Values of $\Gamma _{ic}$ for Different Decoding Strategies at the Receivers in Example 1
+
+![Table I](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/26/10721242/10511075/rajan.t1-3395332-large.gif)
 
 Let us assume that the side information bits are received at a low value of SNR, say, at $\Gamma _{si} = 5$ dB. At $R_{1}$, there are a total of 4 decoding strategies. According to Theorem 3, an optimal decoding strategy will use the least number of side information bits. For $R_{1}$, $|S(\mathcal {D}_{1}^{1})|$ is 2, $|S(\mathcal {D}_{2}^{1})|$ is 4, $|S(\mathcal {D}_{3}^{1})|$ is 2 and $|S(\mathcal {D}_{4}^{1})|$ is 2. Each of the decoding strategies $\mathcal {D}_{1}^{1}$, $\mathcal {D}_{3}^{1}$, and $\mathcal {D}_{4}^{1}$ uses the same number of side information bits which is the least among all possible strategies at $R_{1}$. According to Algorithm 1, $\mathcal {D}_{1}^{1}$ will give the best performance as $|P(\mathcal {D}_{1}^{1})|=2$ which is the minimum among the three strategies mentioned above.
 
@@ -427,7 +423,7 @@ At the receiver $R_{3}$, there are four decoding strategies, for which we can fi
 
 Similarly, in Example 2, at $R_{1}$, the best performance will be given by any of the two decoding strategies, $\mathcal {D}_{1}^{1}$ and $\mathcal {D}_{2}^{1}$ as $|P(\mathcal {D}_{1}^{1})|=|P(\mathcal {D}_{2}^{1})|=2$. At $R_{2}$ also $|P(\mathcal {D}_{1}^{2})|=|P(\mathcal {D}_{2}^{2})|=2$ is the least among the four strategies, so both give the same best performance, and we can choose one arbitrarily from them. Likewise, at $R_{3}$, the optimal strategy is $\mathcal {D}_{2}^{3}$. There is only one decoding strategy at each of the other receivers. Comparing the performances across the receivers, $R_{1}, R_{2}$, and $R_{5}$ perform the best. $R_{3}$ and $R_{4}$ performs the same but worse than $R_{1}, R_{2}$, and $R_{5}$, and are followed by $R_{6}$ with $R_{7}$ being the worst-performing receiver as $|P(\mathcal {D}_{1}^{7})|=16$ is the maximum.
 
-## Validity of Results Over Fading Channel
+## V. Validity of Results Over Fading Channel
 
 For a given ICP and a chosen index code, assume that the index-coded vector after modulation using an $M$-PSK constellation is transmitted over a fading channel. For an index-coded vector **y**, the received signal at a receiver $R_{i}$ is $c_{i} = h_{i} \mathcal {M}(\mathbf {y}) + n_{i}$, where $h_{i}$ is the fade coefficient of the channel between the source and the receiver $R_{i}$, $\mathcal {M}$ denotes the mapping from the index-coded vector to a signal point in the $M$-PSK constellation, and $n_{i}$ is the Gaussian noise added at $R_{i}$ which is assumed to have mean zero and variance $N_{0}$. Assume that the receivers have perfect channel state information and follow the two-step process of first estimating the transmitted signal point or, equivalently, the index-coded bits and then index-decoding to estimate their desired messages.
 
@@ -443,7 +439,7 @@ $$
 $$
 Using the expressions for the probability of error above and Lemma 1, we can derive the formula for $\Gamma ^{th}({\mathcal {D}}_{j}^{i})$ in a manner akin to what was done for the AWGN channel. In the following section, we give some simulation results validating that the probability of error performance indeed depends on the criterion given in Theorem 2.
 
-## Simulation Results
+## VI. Simulation Results
 
 For a given ICP, the index code is transmitted over noisy broadcast channels after PSK modulation. For comparing the probability of error performances of different receivers, we assume that the characteristics of the Gaussian noise added at each of these receivers are the same. Let the noise be distributed as $\mathcal {N}(0,N_{0})$. For a fading channel, the received symbol at receiver $R_{i}$ is given as $c_{i} = h_{i} \mathcal {M}(\mathbf {y}) + n_{i}$, where $n_{i}$ is the additive white Gaussian noise. We assume that the fade coefficient $h_{i}$ has a Rayleigh distribution and that the perfect channel state information is available at the receivers.
 
@@ -487,15 +483,15 @@ Now, consider Fig. 11. It shows the bit error rate performances of all the decod
 
 Further, it can also be observed that the BER performances of the decoding strategies when used with QAM do not follow the same order as in the case of PSK. This implies that the criterion for selection of the best decoding strategy that was derived in the current manuscript for PSK does not hold for QAM-modulated transmission of index codes. This is because of the asymmetry in the QAM constellation and the resulting pair-wise distance distributions. The best and worst decoding strategies in Fig. 11 for QAM-modulated transmission of index codes and two-step decoding have been identified from the simulation results only.
 
-## Performance of Receivers Under Different PSK Mappings
+## VII. Performance of Receivers Under Different PSK Mappings
 
 For a given ICP and chosen index code, at receiver $R_{i}$, consider that side information is transmitted at a high SNR, i.e., $\Gamma _{si}^{i}\gg \Gamma _{si}^{th}$. In this setting, let us assume that $R_{i}$ has to meet some minimum performance requirements. In such a case, in addition to choosing the best decoding strategy for a given mapping of index-coded bits, we can also optimize over different $M$-PSK mappings. This idea is illustrated using the following example.
 
 For an 8-PSK constellation, there exists $\frac {7!}{2}$ distinct mappings of signal points. We have already listed the different decoding strategies for all receivers. Here, we consider five different mappings as shown in Fig. 12. We can calculate $|P({\mathcal {D}}_{j}^{i})|$ using [(1)](https://ieeexplore.ieee.org/rest/document/10511075/?logAccess=true#deqn1) for each mapping. In Table II, the values of $|P({\mathcal {D}}_{j}^{i})|$ for the five mappings considered are listed. For a given mapping, the entries in red color in Table II correspond to the decoding strategies that will result in the optimal probability of error performance at a receiver. Suppose $R_{3}$ has to meet some minimum bit error rate value. $R_{3}$ decodes $\hat {x}_{3}$ by using $\mathcal {D}_{1}^{3}$, so we will choose such a mapping for which the value of $|P(\mathcal {D}_{1}^{3})|$ is the least. The criterion to choose such a mapping is to keep all the signal points that have the same value of $\hat {y}^{3}_{1} \oplus \hat {y}^{3}_{2}$ adjacent to each other, in turn, $|P(\mathcal {D}_{1}^{3})|=2$. There will be several mappings where the above-mentioned criteria will be met. Out of the five mappings that we have considered, from Table II, we can see that the probability of error is the least for $R_{3}$ when the mappings $\mathcal {M}_{1}$ and $\mathcal {M}_{4}$ are used.
 
-![Table II](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/26/10721242/10511075/rajan.t2-3395332-large.gif)
-
 **TABLE II** $|P({\mathcal {D}}_{j}^{i})|$ Values for Different $M$ -PSK Mappings for the Receivers in Example 1
+
+![Table II](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/26/10721242/10511075/rajan.t2-3395332-large.gif)
 
 ![Figure 12](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/26/10721242/10511075/rajan12-3395332-large.gif)
 
@@ -507,7 +503,7 @@ If a receiver, say $R_{i}$, has to meet a certain error threshold value when $\G
 
 Fig. 10a compares the performance of $R_{3}$ under all the aforementioned mappings of 8-PSK. We can clearly see that $R_{3}$ performs better for $\mathcal {M}_{1}$ and $\mathcal {M}_{4}$ mapping as for these mappings the value of $|P(\mathcal {D}_{1}^{3})|=2$ is the least. The performance of $R_{4}$ under the different mappings shown in Fig. 12 are given in Fig. 10b. $R_{4}$ decodes $x_{4}$ using $\hat {y}_{3}^{4}$. Among all the mappings, $\mathcal {M}_{3}$ satisfies the criterion in Remark 3 as all the signal points with the least significant bit of the index coded tuple being 0 are kept adjacent to each other. $R_{4}$ performs the best when the mapping $\mathcal {M}_{3}$ with $|P(\mathcal {D}_{1}^{4})|=2$ is used. Although the analysis is done for the AWGN channel, it also continues to be true for the Rayleigh fading channel.
 
-## Conclusion
+## VIII. Conclusion
 
 For a given ICP with unprioritized receivers, we proved that when multi-level modulation schemes are used for transmitting the index-coded bits over a noisy channel, minimizing the number of index-coded bits used for decoding a requested message does not assure the best probability of error performance. Further, when we consider the side information at the receivers to be noisy, the probability of error performance depends on the signal-to-noise ratio ($\Gamma _{si}$) at which the side information is broadcast. We also derived a criterion for selecting an optimal decoding strategy in both the low and the high $\Gamma _{si}$ regimes. An algorithm for determining the optimal decoding strategy at a given receiver was also proposed. We also showed that the criterion for selecting an optimal decoding strategy derived in this paper for PSK-modulated index code transmission does not hold if the modulation scheme employed is QAM. Characterizing the criterion for selection of the best decoding strategy at a receiver for QAM-modulated transmission of index codes and two-step decoding will be an interesting problem for future research.
 

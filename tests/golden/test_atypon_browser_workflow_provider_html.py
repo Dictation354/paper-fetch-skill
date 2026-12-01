@@ -112,17 +112,22 @@ class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCa
             ["Abstract"],
         )
         self.assertEqual(
-            [section.heading for section in article.sections[:5]],
+            [section.heading for section in article.sections[:8]],
             [
-                "Abstract",
                 "Losing the Amazon",
                 "Structured Abstract",
+                "BACKGROUND",
+                "ADVANCES",
+                "OUTLOOK",
                 "Graphical summary",
+                "Abstract",
                 "Main Text",
             ],
         )
-        self.assertEqual(article.sections[1].kind, "body")
-        self.assertEqual(article.sections[2].kind, "body")
+        self.assertEqual(
+            [s.kind for s in article.sections[:8]],
+            ["back_matter"] * 6 + ["abstract", "body"],
+        )
         self.assertEqual(rendered.count("## Abstract"), 1)
         self.assertIn("## Losing the Amazon", rendered)
         self.assertIn("## Structured Abstract", rendered)

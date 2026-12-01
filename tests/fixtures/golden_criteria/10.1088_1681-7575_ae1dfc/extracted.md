@@ -6,18 +6,98 @@ source: "iop_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13891
+token_estimate: 14384
 ---
 
 # Calibration of two mass standards with the LNE Kibble balance in 2024
 
+### M Thomas
+
+AFFILIATIONS
+
+LNE (Laboratoire National de Métrologie et d’Essais), 29 Av. Roger Hennequin, 78190 Trappes, France
+
+EMAIL
+
+[matthieu.thomas@lne.fr](mailto:matthieu.thomas@lne.fr)
+
+Author notes
+
+<sup>\*</sup> Author to whom any correspondence should be addressed.
+
+[https://orcid.org/0000-0003-2761-9658](https://orcid.org/0000-0003-2761-9658)
+
+### D Ziane
+
+AFFILIATIONS
+
+LNE (Laboratoire National de Métrologie et d’Essais), 29 Av. Roger Hennequin, 78190 Trappes, France
+
+[https://orcid.org/0000-0003-2711-2945](https://orcid.org/0000-0003-2711-2945)
+
+### P Espel
+
+AFFILIATIONS
+
+LNE (Laboratoire National de Métrologie et d’Essais), 29 Av. Roger Hennequin, 78190 Trappes, France
+
+[https://orcid.org/0009-0009-5691-7241](https://orcid.org/0009-0009-5691-7241)
+
+### K Dougdag
+
+AFFILIATIONS
+
+LNE (Laboratoire National de Métrologie et d’Essais), 29 Av. Roger Hennequin, 78190 Trappes, France
+
+[https://orcid.org/0000-0001-9090-6161](https://orcid.org/0000-0001-9090-6161)
+
+### F Beaudoux
+
+AFFILIATIONS
+
+LNE (Laboratoire National de Métrologie et d’Essais), 1 Rue Gaston Boissier, 75015 Paris, France
+
+[https://orcid.org/0009-0003-9642-7112](https://orcid.org/0009-0003-9642-7112)
+
+### S Merlet
+
+AFFILIATIONS
+
+LNE-OP/Laboratoire Temps Espace, Observatoire de Paris, Université PSL, Sorbonne Université, Université de Lille, LNE, CNRS, 61 Avenue de l’Observatoire, 75014 Paris, France
+
+[https://orcid.org/0000-0002-4746-2400](https://orcid.org/0000-0002-4746-2400)
+
+### N Addi
+
+AFFILIATIONS
+
+LNE-OP/Laboratoire Temps Espace, Observatoire de Paris, Université PSL, Sorbonne Université, Université de Lille, LNE, CNRS, 61 Avenue de l’Observatoire, 75014 Paris, France
+
+[https://orcid.org/0009-0002-0958-5482](https://orcid.org/0009-0002-0958-5482)
+
+### F Couëdo
+
+AFFILIATIONS
+
+LNE (Laboratoire National de Métrologie et d’Essais), 29 Av. Roger Hennequin, 78190 Trappes, France
+
+[https://orcid.org/0000-0003-0084-7271](https://orcid.org/0000-0003-0084-7271)
+
+### M Taupin
+
+AFFILIATIONS
+
+LNE (Laboratoire National de Métrologie et d’Essais), 29 Av. Roger Hennequin, 78190 Trappes, France
+
+[https://orcid.org/0000-0003-1770-914X](https://orcid.org/0000-0003-1770-914X)
+
 ## Abstract
 
-Kibble balances are complex electromechanical instruments that enable the determination of mass within the SI by linking it to the Planck constant *h*, the defining constant of the mass unit. The LNE has been developing its own Kibble balance since 2002, with the most recent improvements focusing on the implementation of a contactless linear motor for the dynamic phase and the fine adjustment of the beam’s orientation with respect to the horizontal plane for the static phase. In 2024, two mass calibration campaigns were carried out using the LNE Kibble balance: first with an iridium standard (DB1), and then with a platinum-iridium standard (W1). Both artefacts have a nominal mass of 500 g, and their masses were determined with relative standard uncertainties of $3.1 \cdot 10^{- 8}$$3.1 \cdot 10^{- 8}$ and $3.5 \cdot 10^{- 8}$$3.5 \cdot 10^{- 8}$ respectively ($\text{k~} = {}1$$\text{k~} = {}1$).
+Kibble balances are complex electromechanical instruments that enable the determination of mass within the SI by linking it to the Planck constant *h*, the defining constant of the mass unit. The LNE has been developing its own Kibble balance since 2002, with the most recent improvements focusing on the implementation of a contactless linear motor for the dynamic phase and the fine adjustment of the beam’s orientation with respect to the horizontal plane for the static phase. In 2024, two mass calibration campaigns were carried out using the LNE Kibble balance: first with an iridium standard (DB1), and then with a platinum-iridium standard (W1). Both artefacts have a nominal mass of 500 g, and their masses were determined with relative standard uncertainties of $3.1 \cdot 10^{- 8}$ and $3.5 \cdot 10^{- 8}$ respectively ($\text{k~} = {}1$).
 
 ## 1. Introduction
 
-Measurements of the Planck constant *h* were performed in air using the LNE (Laboratoire national de métrologie et d’essais, the French National metrology institute) Kibble balance in 2014 \[[1](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcbib1)\], 2016 \[[2](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcbib2)\] and 2017 \[[3](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcbib3)\] with a continuous improvement in combined uncertainty: the relative standard uncertainty achieved in 2017 was $5.7 \cdot 10^{- 8}$$5.7 \cdot 10^{- 8}$ ($k = 1$, as for all uncertainties given in this document). These determinations were carried out in air, with the uncertainty in the air refractive index being the dominant contribution to the uncertainty budget. Vacuum operation was not an option at this time due to unwanted movement of the apparatus when transitioning from air to vacuum. In subsequent years, efforts focused on resolving this issue and improving the entire experiment.
+Measurements of the Planck constant *h* were performed in air using the LNE (Laboratoire national de métrologie et d’essais, the French National metrology institute) Kibble balance in 2014 \[[1](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcbib1)\], 2016 \[[2](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcbib2)\] and 2017 \[[3](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcbib3)\] with a continuous improvement in combined uncertainty: the relative standard uncertainty achieved in 2017 was $5.7 \cdot 10^{- 8}$ ($k = 1$, as for all uncertainties given in this document). These determinations were carried out in air, with the uncertainty in the air refractive index being the dominant contribution to the uncertainty budget. Vacuum operation was not an option at this time due to unwanted movement of the apparatus when transitioning from air to vacuum. In subsequent years, efforts focused on resolving this issue and improving the entire experiment.
 
 Since 2017, the apparatus has been completely disassembled. The three electrically isolated legs, which support the whole apparatus, and where at the origin of the vacuum movement, have been modified. These modifications also provided an opportunity to improve the type A measurement uncertainty in both static and dynamic phases. Numerous other improvements and characterizations were also carried out, addressing both Type B and Type A uncertainties.
 
@@ -406,7 +486,7 @@ It means that the linear coefficient $\alpha$ can be considered identical in bot
 
 The main alignment procedures—alignment of the translation stage, alignment of the points of application of the gravitational and Laplace forces, alignment of the coil—have been described extensively elsewhere \[[15](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcbib15)–[18](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcbib18), [20](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcbib20)–[22](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcbib22)\]. Here, we present the two notable improvements done in terms of alignments since last publications.
 
-#### 6.3.1. Alignments of the laser beams to vertical
+#### 6.3.1. Alignments of the laser beams to vertical.
 
 The directions of the six laser beams (three for the heterodyne interferometers and three for the position sensors ‘Gaussian beams’) that measure the coil velocities and positions have to be aligned along the vertical direction *z* defined by the direction of the acceleration due to gravity *g*.
 
@@ -418,7 +498,7 @@ During the two measurement campaigns in 2024, a special effort was made to check
 
 Considering a cosine error, this translates to a relative uncertainty associated to the velocity measurement of $0.5 \times {10^{ - 8}}$.
 
-#### 6.3.2. Alignment of the pivots of the balance beam
+#### 6.3.2. Alignment of the pivots of the balance beam.
 
 The pivots of the beam must be aligned and placed horizontally. Horizontality is critical because the comparator is not used as a mass comparator but rather as a force comparator. If there is a vertical distance between the pivots of the beam, a parasitic force perpendicular to the longitudinal beam axis produces a parasitic torque which introduces a bias in the estimation of the product $B{\ell _{{\text{stat}}}}$ during the static phase. This torque is proportional to the product of the vertical distance between the pivots by the horizontal parasitic force \[[22](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcbib22)\].
 

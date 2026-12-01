@@ -8,20 +8,44 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15706
+token_estimate: 15774
 ---
 
 # Denoising Diffusion Probabilistic Models
-
-## Abstract
-
-We present high quality image synthesis results using diffusion probabilistic models, a class of latent variable models inspired by considerations from nonequilibrium thermodynamics. Our best results are obtained by training on a weighted variational bound designed according to a novel connection between diffusion probabilistic models and denoising score matching with Langevin dynamics, and our models naturally admit a progressive lossy decompression scheme that can be interpreted as a generalization of autoregressive decoding. On the unconditional CIFAR10 dataset, we obtain an Inception score of 9.46 and a state-of-the-art FID score of 3.17. On 256x256 LSUN, we obtain sample quality similar to ProgressiveGAN. Our implementation is available at [https://github.com/hojonathanho/diffusion](https://github.com/hojonathanho/diffusion).
 
 ![Figure 1](https://arxiv.org/html/2006.11239v2/images/celebahq256_header_image_4x4.png)
 
 ![Figure 1](https://arxiv.org/html/2006.11239v2/images/cifar10_eps-fixedlarge-mse_20x20.png)
 
 **Figure 1.** Generated samples on CelebA-HQ $256\times 256$ (left) and unconditional CIFAR10 (right)
+
+## Author notes
+
+Jonathan Ho:
+
+Affiliation: UC Berkeley
+
+Email: [jonathanho@berkeley.edu](mailto:)
+
+## Author notes
+
+Ajay Jain:
+
+Affiliation: UC Berkeley
+
+Email: [ajayj@berkeley.edu](mailto:)
+
+## Author notes
+
+Pieter Abbeel:
+
+Affiliation: UC Berkeley
+
+Email: [pabbeel@cs.berkeley.edu](mailto:)
+
+## Abstract
+
+We present high quality image synthesis results using diffusion probabilistic models, a class of latent variable models inspired by considerations from nonequilibrium thermodynamics. Our best results are obtained by training on a weighted variational bound designed according to a novel connection between diffusion probabilistic models and denoising score matching with Langevin dynamics, and our models naturally admit a progressive lossy decompression scheme that can be interpreted as a generalization of autoregressive decoding. On the unconditional CIFAR10 dataset, we obtain an Inception score of 9.46 and a state-of-the-art FID score of 3.17. On 256x256 LSUN, we obtain sample quality similar to ProgressiveGAN. Our implementation is available at [https://github.com/hojonathanho/diffusion](https://github.com/hojonathanho/diffusion).
 
 ## 1 Introduction
 
@@ -216,8 +240,6 @@ To represent the reverse process, we use a U-Net backbone similar to an unmasked
 
 ### 4.1 Sample quality
 
-**Table 1.** CIFAR10 results. NLL measured in bits/dim.
-
 | Model                                                                        | IS                      | FID             | NLL Test (Train)     |
 | ---------------------------------------------------------------------------- | ----------------------- | --------------- | -------------------- |
 | **Conditional**                                                              |                         |                 |                      |
@@ -239,7 +261,7 @@ To represent the reverse process, we use a U-Net backbone similar to an unmasked
 | Ours ($L$, fixed isotropic ${\boldsymbol{\Sigma}}$)                          | $7.67\!\pm\!0.13$       | $13.51$         | $\leq 3.70$ $(3.69)$ |
 | **Ours ($L_{\mathrm{simple}}$)**                                             | $9.46\!\pm\!0.11$       | $\mathbf{3.17}$ | $\leq 3.75$ $(3.72)$ |
 
-**Table 2.** Unconditional CIFAR10 reverse process parameterization and training objective ablation. Blank entries were unstable to train and generated poor samples with out-of-range scores.
+**Table 1.** CIFAR10 results. NLL measured in bits/dim.
 
 |                                                                                                  |                            |                 |
 | ------------------------------------------------------------------------------------------------ | -------------------------- | --------------- |
@@ -252,6 +274,8 @@ To represent the reverse process, we use a U-Net backbone similar to an unmasked
 | $L$, learned diagonal ${\boldsymbol{\Sigma}}$                                                    | –                          | –               |
 | $L$, fixed isotropic ${\boldsymbol{\Sigma}}$                                                     | $7.67\!\pm\!0.13$          | $13.51$         |
 | $\|\tilde{\boldsymbol{\epsilon}}-{\boldsymbol{\epsilon}}_{\theta}\|^{2}$ ($L_{\mathrm{simple}}$) | $\mathbf{9.46\!\pm\!0.11}$ | $\mathbf{3.17}$ |
+
+**Table 2.** Unconditional CIFAR10 reverse process parameterization and training objective ablation. Blank entries were unstable to train and generated poor samples with out-of-range scores.
 
 [Table 1](https://arxiv.org/html/2006.11239v2#S4.T1) shows Inception scores, FID scores, and negative log likelihoods (lossless codelengths) on CIFAR10. With our FID score of 3.17, our unconditional model achieves better sample quality than most models in the literature, including class conditional models. Our FID score is computed with respect to the training set, as is standard practice; when we compute it with respect to the test set, the score is 5.24, which is still better than many of the training set FID scores in the literature.
 
@@ -379,7 +403,7 @@ This work was supported by ONR PECASE and the NSF Graduate Research Fellowship u
 
 ## Extra information
 
-### LSUN
+#### LSUN
 
 FID scores for LSUN datasets are included in [Table 3](https://arxiv.org/html/2006.11239v2#Ax1.T3). Scores marked with <sup>∗</sup> are reported by StyleGAN2 as baselines, and other scores are reported by their respective authors.
 
@@ -388,12 +412,12 @@ FID scores for LSUN datasets are included in [Table 3](https://arxiv.org/html/20
 | Model                                                                  | LSUN Bedroom | LSUN Church      | LSUN Cat         |
 | ---------------------------------------------------------------------- | ------------ | ---------------- | ---------------- |
 | ProgressiveGAN \[[27](https://arxiv.org/html/2006.11239v2#bib.bib27)\] | 8.34         | 6.42             | 37.52            |
-| StyleGAN \[[28](https://arxiv.org/html/2006.11239v2#bib.bib28)\]       | **2.65** | 4.21<sup>∗</sup> | 8.53<sup>∗</sup> |
+| StyleGAN \[[28](https://arxiv.org/html/2006.11239v2#bib.bib28)\]       | **2.65**     | 4.21<sup>∗</sup> | 8.53<sup>∗</sup> |
 | StyleGAN2 \[[30](https://arxiv.org/html/2006.11239v2#bib.bib30)\]      | -            | **3.86**         | **6.93**         |
 | Ours ($L_{\mathrm{simple}}$)                                           | 6.36         | 7.89             | 19.75            |
 | Ours ($L_{\mathrm{simple}}$, large)                                    | 4.90         | -                | -                |
 
-### Progressive compression
+#### Progressive compression
 
 Our lossy compression argument in [Section 4.3](https://arxiv.org/html/2006.11239v2#S4.SS3) is only a proof of concept, because [Algorithms 3](https://arxiv.org/html/2006.11239v2#alg3) and [4](https://arxiv.org/html/2006.11239v2#alg4) depend on a procedure such as minimal random coding \[[20](https://arxiv.org/html/2006.11239v2#bib.bib20)\], which is not tractable for high dimensional data. These algorithms serve as a compression interpretation of the variational bound [5](https://arxiv.org/html/2006.11239v2#S2.E5) of [Sohl-Dickstein et al. \[53\]](https://arxiv.org/html/2006.11239v2#bib.bib53), not yet as a practical compression system.
 
@@ -506,15 +530,15 @@ Our model architecture, forward process definition, and prior differ from NCSN \
 
 ## Appendix D Samples
 
-### Additional samples
+#### Additional samples
 
 [Figure 11](https://arxiv.org/html/2006.11239v2#A4.F11), [13](https://arxiv.org/html/2006.11239v2#A4.F13), [16](https://arxiv.org/html/2006.11239v2#A4.F16), [17](https://arxiv.org/html/2006.11239v2#A4.F17), [18](https://arxiv.org/html/2006.11239v2#A4.F18), and [19](https://arxiv.org/html/2006.11239v2#A4.F19) show uncurated samples from the diffusion models trained on CelebA-HQ, CIFAR10 and LSUN datasets.
 
-### Latent structure and reverse process stochasticity
+#### Latent structure and reverse process stochasticity
 
 During sampling, both the prior $\mathbf{x}_{T}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ and Langevin dynamics are stochastic. To understand the significance of the second source of noise, we sampled multiple images conditioned on the same intermediate latent for the CelebA $256\times 256$ dataset. [Figure 7](https://arxiv.org/html/2006.11239v2#S4.F7) shows multiple draws from the reverse process $\mathbf{x}_{0}\sim p_{\theta}(\mathbf{x}_{0}|\mathbf{x}_{t})$ that share the latent $\mathbf{x}_{t}$ for $t\in\{1000,750,500,250\}$. To accomplish this, we run a single reverse chain from an initial draw from the prior. At the intermediate timesteps, the chain is split to sample multiple images. When the chain is split after the prior draw at $\mathbf{x}_{T=1000}$, the samples differ significantly. However, when the chain is split after more steps, samples share high-level attributes like gender, hair color, eyewear, saturation, pose and facial expression. This indicates that intermediate latents like $\mathbf{x}_{750}$ encode these attributes, despite their imperceptibility.
 
-### Coarse-to-fine interpolation
+#### Coarse-to-fine interpolation
 
 [Figure 9](https://arxiv.org/html/2006.11239v2#A4.F9) shows interpolations between a pair of source CelebA $256\times 256$ images as we vary the number of diffusion steps prior to latent space interpolation. Increasing the number of diffusion steps destroys more structure in the source images, which the model completes during the reverse process. This allows us to interpolate at both fine granularities and coarse granularities. In the limiting case of $0$ diffusion steps, the interpolation mixes source images in pixel space. On the other hand, after $1000$ diffusion steps, source information is lost and interpolations are novel samples.
 
@@ -534,13 +558,13 @@ During sampling, both the prior $\mathbf{x}_{T}\sim\mathcal{N}(\mathbf{0},\mathb
 
 ![Figure 12](https://arxiv.org/html/2006.11239v2/images/celebahq256_more_nnpixelspace.jpg)
 
-(a) Pixel space nearest neighbors
+**(a)** Pixel space nearest neighbors
 
 ![Figure 12](https://arxiv.org/html/2006.11239v2/images/celebahq256_more_nninception.jpg)
 
-(b) Inception feature space nearest neighbors
+**(b)** Inception feature space nearest neighbors
 
-Figure 12: CelebA-HQ $256\times 256$ nearest neighbors, computed on a $100\times 100$ crop surrounding the faces. Generated samples are in the leftmost column, and training set nearest neighbors are in the remaining columns.
+**Figure 12.** CelebA-HQ $256\times 256$ nearest neighbors, computed on a $100\times 100$ crop surrounding the faces. Generated samples are in the leftmost column, and training set nearest neighbors are in the remaining columns.
 
 ![Figure 13](https://arxiv.org/html/2006.11239v2/images/cifar10_eps-fixedlarge-mse_20x20.png)
 
@@ -552,13 +576,13 @@ Figure 12: CelebA-HQ $256\times 256$ nearest neighbors, computed on a $100\times
 
 ![Figure 15](https://arxiv.org/html/2006.11239v2/images/cifar10_eps-fixedlarge-mse_20_nn.jpg)
 
-(a) Pixel space nearest neighbors
+**(a)** Pixel space nearest neighbors
 
 ![Figure 15](https://arxiv.org/html/2006.11239v2/images/cifar10_eps-fixedlarge-mse_20_nninception.jpg)
 
-(b) Inception feature space nearest neighbors
+**(b)** Inception feature space nearest neighbors
 
-Figure 15: Unconditional CIFAR10 nearest neighbors. Generated samples are in the leftmost column, and training set nearest neighbors are in the remaining columns.
+**Figure 15.** Unconditional CIFAR10 nearest neighbors. Generated samples are in the leftmost column, and training set nearest neighbors are in the remaining columns.
 
 ![Figure 16](https://arxiv.org/html/2006.11239v2/images/lsun_church_samples_10x10_highlight_step1152000_small.jpg)
 

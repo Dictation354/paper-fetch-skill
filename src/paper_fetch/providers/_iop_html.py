@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
+from dataclasses import asdict, replace
 from typing import Any
 from urllib.parse import quote, unquote, urljoin, urlparse
 
 from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html._metadata import parse_html_metadata, raw_html_meta_values
-from ..extraction.html.asset_fields import MARKDOWN_ASSET_REFERENCE_FIELDS
-from ..extraction.html.assets import extract_figure_assets
+from ..extraction.html.assets.figures import _figure_assets_from_soup_node
 from ..extraction.html.formula_rules import (
     is_display_formula_node,
     is_tex_formula_script_node,
@@ -23,18 +23,32 @@ from ..extraction.markdown_render.formulas import (
     html_formula_latex_from_node,
     render_inline_latex_markdown,
 )
-from ..models.markdown import (
-    image_reference_candidates,
-    image_references_match,
-    iter_markdown_images,
-)
+from ..formula.validation import capture_formula_diagnostics
+from ..models import Section, SemanticLosses
 from ..provider_catalog import host_matches_domain
 from ..publisher_identity import normalize_doi
+from ..quality.html_availability import (
+    HtmlQualityAssessor,
+    require_source_html_fulltext,
+)
 from ..quality.html_signals import TextMarkerRule, TextMarkerSignalSet
 from ..utils import extend_unique, normalize_text
-from . import browser_workflow
 from ._html_references import (
-    extract_numbered_references_from_soup,
+    _reference_doi,
+    _reference_year,
+)
+from ._html_section_markdown import (
+    mark_source_selectors,
+    render_clean_text_from_html,
+    render_source_sections,
+    render_source_table_cell,
+    source_section_payload,
+    source_selector,
+)
+from .atypon_browser_workflow.formulas import (
+    _normalize_display_formula_blocks,
+    _normalize_inline_formula_image_nodes,
+    _structured_latex_from_math_node,
 )
 
 IOP_NOISE_PROFILE = "iop"
@@ -71,45 +85,28 @@ IOP_SITE_RULE_OVERRIDES: dict[str, object] = {
         ".iopscience-nav",
         ".js-article-toolbar",
     ],
-    "drop_keywords": {
-        "article-tools",
-        "article-metrics",
-        "right-rail",
-        "download",
-        "citation",
-    },
-    "drop_text": {
-        "Download PDF",
-        "Export citation",
-        "Sign up for alerts",
-    },
 }
 
 IOP_EXTRACTION_CLEANUP_SELECTORS = (
-    "script",
-    "style",
-    "noscript",
-    "iframe",
-    "button",
-    "input",
-    "select",
-    "textarea",
+    ".article-abstract > #articleId.hide",
+    ".article-abstract > .export-options",
+    ".linked-articles--issue-nav",
+    ".wd-jnl-art-license",
+    ".references .article-references__title > button.reveal-trigger.article-references[aria-controls='references-wrapper']",
+    "#references-wrapper > .loading-icon",
+    ".panzoom-container > .zoom-tools",
     ".article-tools",
     ".article-metrics",
-    ".metrics",
-    ".right-rail",
-    ".related-content",
-    ".recommended-articles",
-    ".toc",
-    ".download-options",
-    ".citation-tools",
-    ".share",
-    ".cookie-banner",
-    ".access-widget",
-    ".iopscience-nav",
     ".js-article-toolbar",
-    ".fig-dwnld-std-img",
-    ".fig-dwnld-hi-img",
+    ".access-widget",
+    ".wd-jnl-art-turn-away-panel",
+    "#wd-jnl-art-turn-away-panel",
+    ".iopscience-nav",
+    ".right-rail",
+    ".recommended-articles",
+    ".related-content",
+    "figure .fig-dwnld-std-img",
+    "figure .fig-dwnld-hi-img",
 )
 # inline-eqn / display-eqn and the display selector are shared defaults.
 IOP_FORMULA_CONTAINER_TOKENS = ("tex",)
@@ -119,52 +116,6 @@ IOP_HIGH_RESOLUTION_FIGURE_URL_PATTERN = re.compile(
     re.IGNORECASE,
 )
 IOP_SUPPLEMENTARY_ATTACHMENT_ID_PATTERN = re.compile(r"^(?:SM|supp)\d+$", re.IGNORECASE)
-# SITE_UI_COPY_REGRESSION_MARKER: IOPScience article action labels; keep tied to provider cleanup tests.
-# STRUCTURAL_UI_COPY_HOOK: provider cleanup policy removes these only from IOP article chrome.
-IOP_MARKDOWN_PROMO_TOKENS = (
-    "download pdf",
-    "export citation",
-    "sign up for alerts",
-    "article metrics",
-    "permissions",
-)
-# SITE_UI_COPY_REGRESSION_MARKER: IOPScience post-article chrome labels.
-# STRUCTURAL_UI_COPY_HOOK: provider cleanup policy uses these as post-body boundaries, not global denylist text.
-IOP_POST_CONTENT_BREAK_TOKENS = (
-    "about this article",
-    "article metrics",
-    "permissions",
-    "related content",
-    "cited by",
-)
-# SITE_UI_COPY_REGRESSION_MARKER: IOPScience abstract export controls.
-# STRUCTURAL_UI_COPY_HOOK: provider cleanup removes these only from IOP abstract payloads.
-IOP_ABSTRACT_TRAILING_CHROME_TOKENS = (
-    "Export citation and abstract",
-    "Export citation",
-)
-# SITE_UI_COPY_REGRESSION_MARKER: IOPScience figure download action labels.
-# STRUCTURAL_UI_COPY_HOOK: provider cleanup removes these only from IOP figure captions.
-IOP_FIGURE_DOWNLOAD_PATTERN = re.compile(
-    r"\s*Download figure:\s*Standard image\s*High-resolution image",
-    re.IGNORECASE,
-)
-IOP_DUPLICATE_MARKDOWN_FIGURE_LABEL_PATTERN = re.compile(
-    r"(\*\*Figure\s+(?:[A-Za-z]\.)?\d+\.?\*\*)\s+\1\s*",
-    re.IGNORECASE,
-)
-IOP_DUPLICATE_TEXT_FIGURE_LABEL_PATTERN = re.compile(
-    r"^(Figure\s+(?:[A-Za-z]\.)?\d+\.?)\s+\1\s+",
-    re.IGNORECASE,
-)
-IOP_FRONT_MATTER_EXACT_TEXTS = (
-    "iop publishing",
-    "iopscience",
-    "open access",
-    "paper",
-)
-IOP_FRONT_MATTER_CONTAINS_TOKENS = ()
-IOP_FRONT_MATTER_PUBLICATION_KEYWORDS = ("iopscience", "iop publishing")
 IOP_SUPPLEMENTARY_TEXT_TOKENS = (
     "supplementary material",
     "supporting information",
@@ -296,54 +247,10 @@ def extract_authors(html_text: str) -> list[str]:
     return list(parse_html_metadata(html_text, "").get("authors") or [])
 
 
-def extract_title(html_text: str, source_url: str | None = None) -> str | None:
-    title = normalize_text(
-        str(parse_html_metadata(html_text, source_url or "").get("title") or "")
-    )
-    return title or None
-
-
-def extract_references(html_text: str) -> list[dict[str, str | None]]:
-    soup = BeautifulSoup(html_text, choose_parser())
-    return _extract_references_from_soup(soup)
-
-
-def _extract_references_from_soup(soup: BeautifulSoup) -> list[dict[str, str | None]]:
-    for container in soup.select(
-        "section[data-title='References' i], #references-wrapper, #references, "
-        "#bibliography, .ref-list, .references, .article-references"
-    ):
-        references = extract_numbered_references_from_soup(container)
-        if references:
-            return references
-        entries = []
-        for index, node in enumerate(
-            container.select("ol > li, ul > li, .reference, .ref"), 1
-        ):
-            raw = normalize_text(node.get_text(" ", strip=True))
-            if raw:
-                entries.append(
-                    {"label": f"{index}.", "raw": raw, "doi": None, "year": None}
-                )
-        if entries:
-            return entries
-
-    # Generic HTML metadata drops empty values. Keep publisher slots here so
-    # an empty citation_reference does not shift subsequent numbered callouts.
-    values = [
-        str(node.get("content") or "")
-        for node in soup.select("meta[name='citation_reference']")
-    ]
-    return _extract_references_from_metadata(
-        {"raw_meta": {"citation_reference": values}}
-    )
-
-
 def _extract_references_from_metadata(
     metadata: Mapping[str, Any],
 ) -> list[dict[str, str | None]]:
     parsed: list[dict[str, str | None]] = []
-    seen: set[str] = set()
     raw_meta = metadata.get("raw_meta")
     values = []
     if isinstance(raw_meta, Mapping):
@@ -352,9 +259,8 @@ def _extract_references_from_metadata(
     for index, value in enumerate(values, 1):
         reference = _parse_citation_reference_meta(value)
         raw = normalize_text(reference.get("raw"))
-        if not raw or raw in seen:
+        if not raw:
             continue
-        seen.add(raw)
         reference["label"] = f"{index}."
         parsed.append(reference)
     return parsed
@@ -401,314 +307,295 @@ def _parse_citation_reference_meta(value: Any) -> dict[str, str | None]:
         "label": None,
         "raw": normalize_text(" ".join(part for part in parts if part)),
         "doi": doi,
+        "title": title or None,
         "year": year or None,
     }
 
 
-def _extract_figure_captions_from_soup(soup: BeautifulSoup) -> list[str]:
-    _remove_iop_figure_download_controls(soup)
-    captions: list[str] = []
-    for node in soup.select(
-        "figure figcaption, .figure .caption, .article-figure .caption"
-    ):
-        if not isinstance(node, Tag):
-            continue
-        caption = _clean_iop_figure_caption_text(node.get_text(" ", strip=True))
-        if caption and caption not in captions:
-            captions.append(caption)
-    return captions
+_BODY = (
+    "[itemprop='articleBody'], [property='articleBody'], .wd-jnl-art-full-text, "
+    ".article-body, #article-full-text, .article-full-text, #fulltext, #full-text"
+)
+_ABSTRACT = ".article-abstract, [role='doc-abstract'], section.abstract, #abstracts, .wd-jnl-art-abstract"
+_REFERENCE_PANEL = (
+    "section[data-title='References' i], #references-wrapper, #bibliography, "
+    ".ref-list, .references, section.article-references"
+)
 
 
-def _plain_markdown_text(markdown_text: str) -> str:
-    return normalize_text(
-        re.sub(r"[*_`!\[\]()]|https?://\S+", " ", markdown_text)
-    ).lower()
-
-
-def _clean_iop_figure_caption_text(caption: Any) -> str:
-    cleaned = IOP_FIGURE_DOWNLOAD_PATTERN.sub("", normalize_text(caption)).strip()
-    cleaned = IOP_DUPLICATE_TEXT_FIGURE_LABEL_PATTERN.sub(r"\1 ", cleaned)
-    return cleaned
-
-
-def _clean_iop_markdown(markdown_text: str) -> str:
-    cleaned = IOP_FIGURE_DOWNLOAD_PATTERN.sub("", markdown_text)
-    cleaned = IOP_DUPLICATE_MARKDOWN_FIGURE_LABEL_PATTERN.sub(r"\1 ", cleaned)
-    return cleaned
-
-
-def _iop_caption_match_text(value: str | None) -> str:
-    text = _plain_markdown_text(_clean_iop_figure_caption_text(value))
-    text = re.sub(r"</?(?:sub|sup)>", " ", text, flags=re.IGNORECASE)
-    text = re.sub(r"\bdownload figure\b.*", " ", text, flags=re.IGNORECASE)
-    return re.sub(r"[\W_]+", "", normalize_text(text), flags=re.UNICODE)
-
-
-def _markdown_contains_caption(markdown_text: str, caption: str) -> bool:
-    plain_markdown = _plain_markdown_text(markdown_text)
-    normalized_caption = _plain_markdown_text(caption)
-    if not normalized_caption:
-        return True
-    if normalized_caption in plain_markdown:
-        return True
-    markdown_match_text = _iop_caption_match_text(markdown_text)
-    caption_match_text = _iop_caption_match_text(caption)
-    if caption_match_text and caption_match_text in markdown_match_text:
-        return True
-    caption_body = re.sub(
-        r"^figure\s+(?:[a-z]+\.?)?\d+[a-z]?\s+",
-        "",
-        normalized_caption,
-    )
-    return len(caption_body) >= 40 and caption_body in plain_markdown
-
-
-def _markdown_contains_asset_image(
-    markdown_text: str, asset: Mapping[str, Any]
-) -> bool:
-    inline_candidates = [
-        image_reference_candidates(image.url)
-        for image in iter_markdown_images(markdown_text or "")
-    ]
-    if not inline_candidates:
-        return False
-    asset_candidates: set[str] = set()
-    for field in MARKDOWN_ASSET_REFERENCE_FIELDS:
-        asset_candidates |= image_reference_candidates(str(asset.get(field) or ""))
-    return bool(
-        asset_candidates
-        and any(
-            image_references_match(asset_candidates, inline_candidate)
-            for inline_candidate in inline_candidates
-            if inline_candidate
+def _reading_column(soup: BeautifulSoup) -> Tag | None:
+    main = soup.select_one(_BODY)
+    if main is not None:
+        return (
+            main.find_parent(class_="article-content")
+            or main.find_parent("article")
+            or main
         )
+    return soup.select_one(
+        ".article-content, #article-content, article, #article"
+    ) or soup.select_one(_ABSTRACT)
+
+
+def _take_references(
+    soup: BeautifulSoup, column: Tag, source_url: str
+) -> list[dict[str, Any]]:
+    entries: list[dict[str, Any]] = []
+    for panel in column.select(_REFERENCE_PANEL):
+        panel["data-paper-fetch-section-kind"] = "back_matter"
+        for node in list(
+            panel.select(
+                ":scope > ol > li, :scope > ul > li, .ref-list > ol > li, .ref-list > ul > li, .reference, .ref"
+            )
+        ):
+            if node.parent is None or node.find_parent(["li"]) is not None:
+                continue
+            for control in node.select(".reference-links, .ref-links, .citation-links"):
+                control.decompose()
+            for link in node.select("a[href]"):
+                link["href"] = urljoin(source_url, str(link["href"]))
+            raw = render_clean_text_from_html(node)
+            if raw:
+                entries.append(
+                    {
+                        "raw": raw,
+                        "label": str(
+                            node.get("data-counter") or f"{len(entries) + 1}."
+                        ),
+                        "doi": _reference_doi(node),
+                        "year": _reference_year(node, raw),
+                    }
+                )
+            node.decompose()
+        for heading in panel.select(":scope > h2"):
+            if heading.get_text(
+                strip=True
+            ).casefold() == "references" and panel.select_one("ol, ul"):
+                heading.decompose()
+    if entries:
+        return entries
+    return _extract_references_from_metadata(
+        {
+            "raw_meta": {
+                "citation_reference": [
+                    str(n.get("content") or "")
+                    for n in soup.select("meta[name='citation_reference']")
+                ]
+            }
+        }
     )
 
 
-def _append_missing_figure_captions(
-    markdown_text: str,
-    captions: list[str],
-) -> str:
-    missing = [
-        caption
-        for caption in captions
-        if caption
-        and not _markdown_contains_caption(markdown_text, caption)
-        and not (
-            (label := re.match(r"^(?:Figure|Fig\.?)\s+(\d+[a-z]?)", caption, re.I))
-            and re.search(
-                r"\*\*(?:Figure|Fig\.?)\s+" + re.escape(label[1]) + r"[.\s]",
-                markdown_text,
-                re.I,
+def _mark_regions(column: Tag, soup: BeautifulSoup) -> None:
+    abstracts = [column] if column.css.match(_ABSTRACT) else column.select(_ABSTRACT)
+    for abstract in abstracts:
+        if abstract.get("id") == "abstracts" and abstract.select_one(_ABSTRACT):
+            continue
+        if abstract.css.match(".wd-jnl-art-abstract") and abstract.find_parent(
+            class_="article-abstract"
+        ):
+            continue
+        abstract["data-paper-fetch-section-kind"] = "abstract"
+        if not abstract.get("lang"):
+            declaration = soup.select_one("meta[name='citation_language'][content]")
+            language_owner = abstract.find_parent(lang=True)
+            if language_owner or declaration:
+                abstract["lang"] = (
+                    language_owner["lang"] if language_owner else declaration["content"]
+                )
+    for fragment in column.select("#supplDataLink"):
+        link = (
+            fragment
+            if fragment.css.match("a[href]")
+            else fragment.find_parent("a", href=True)
+        )
+        if link:
+            wrapper = soup.new_tag(
+                "section",
+                attrs={
+                    "data-paper-fetch-section-kind": "supplementary",
+                    "data-paper-fetch-source": source_selector(link),
+                },
+            )
+            link.wrap(wrapper)
+            if fragment is not link:
+                fragment.name = "span"
+    for node in column.select(
+        "[role=doc-appendix], section.appendix, section[data-title='Appendix' i]"
+    ):
+        node["data-paper-fetch-section-kind"] = "back_matter"
+    acknowledgments = {
+        "Acknowledgment",
+        "Acknowledgments",
+        "Acknowledgement",
+        "Acknowledgements",
+    }
+    author_tail = {
+        id(sibling)
+        for ack in column.select(".wd-jnl-art-full-text > h2.header-anchor[id]")
+        if ack["id"] in acknowledgments
+        for sibling in ack.find_next_siblings("h2", class_="header-anchor")
+    }
+    for heading in column.select("h2.header-anchor"):
+        following = heading.find_next_sibling()
+        if following is None or not following.css.match(".article-text"):
+            continue
+        owner_id = str(heading.get("id") or "")
+        title = heading.get_text(" ", strip=True).casefold()
+        if owner_id in acknowledgments or (
+            id(heading) in author_tail
+            and following.has_attr("data-mobile-collapse")
+            and title in {"contributions", "funding"}
+        ):
+            role = "back_matter"
+        elif following.has_attr("data-mobile-collapse") and title in {
+            "data availability",
+            "data availability statement",
+        }:
+            role = "data_availability"
+        elif owner_id.lower().startswith("appendix") and title.startswith("appendix"):
+            role = "back_matter"
+        else:
+            continue
+        wrapper = soup.new_tag(
+            "section",
+            attrs={
+                "data-paper-fetch-section-kind": role,
+                "data-paper-fetch-source": source_selector(heading),
+            },
+        )
+        heading.wrap(wrapper)
+        wrapper.append(following.extract())
+
+
+def _author_sections(soup: BeautifulSoup, source_url: str) -> list[Section]:
+    # The same definition list is offered in both the desktop and mobile toolbar.
+    authors = soup.select_one(
+        "#page-content .article-head #nav-dropdown-authors dl"
+    ) or soup.select_one(
+        "#page-content .article-head [data-toolbar-container='authors']"
+    )
+    if authors is None:
+        return []
+    sections = []
+    for name in authors.select("dt.author-list__name"):
+        details = name.find_next_sibling()
+        if details is None or details.name != "dd":
+            continue
+        for label in details.select("h2.author-list__heading"):
+            label.name = "p"
+        for icon in details.select("a[data-ga-event='orcid--text'] svg"):
+            icon.decompose()
+        for section in render_source_sections(
+            details, kind="front_matter", source_url=source_url
+        ):
+            sections.append(
+                replace(
+                    section,
+                    heading=name.get_text(" ", strip=True),
+                    level=3,
+                    source_selector=source_selector(details),
+                )
+            )
+    return sections
+
+
+def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
+    column = _reading_column(soup)
+    if column is None:
+        diagnostics = HtmlQualityAssessor("iop").assess(
+            "",
+            metadata,
+            html_text=html_text,
+            title=title,
+            final_url=source_url,
+            confirmed_body_sections=[],
+        )
+        if diagnostics.hard_negative_signals or diagnostics.blocking_fallback_signals:
+            require_source_html_fulltext(diagnostics, "", {})
+        raise HtmlExtractionFailure(
+            "article_container_not_found", "The IOP article column was absent."
+        )
+    source_metadata = parse_html_metadata(html_text, source_url)
+    title = str(source_metadata.get("title") or title or "")
+    meta = {**(metadata or {}), "title": title}
+    mark_source_selectors(column)
+    _mark_object_sources(column)
+    for region in column.select(f"{_ABSTRACT}, {_REFERENCE_PANEL}"):
+        region["data-paper-fetch-source"] = source_selector(region)
+    _mark_regions(column, soup)
+    if heading := column.select_one(":scope > h1"):
+        if heading.get_text(" ", strip=True) == title:
+            heading.decompose()
+    _remove_iop_article_chrome(column)
+    references = _take_references(soup, column, source_url)
+    assets = _source_formula_images(column, source_url)
+    losses = SemanticLosses()
+    _normalize_display_formula_blocks(column, losses)
+    iop_before_inline_formula_normalization(column)
+    _normalize_inline_formula_image_nodes(column, losses)
+    assets.extend(_figure_assets(column, source_url))
+    for owner in column.select(".boxout[id]"):
+        table = owner.select_one(':scope > table[data-toolbar-type="table"]')
+        if table is None or owner["id"] != table.get("data-toolbar-link"):
+            continue
+        owner["data-paper-fetch-nonprose"] = "1"
+        caption = table.find_previous_sibling("p")
+        assets.append(
+            dict(
+                kind="table",
+                section="body",
+                render_state="inline",
+                anchor_key=source_selector(owner),
+                heading=table.get("data-toolbar-title") or "Table",
+                caption=render_clean_text_from_html(caption) if caption else "",
             )
         )
-    ]
-    if not missing:
-        return markdown_text
-    addition = "\n\n".join(f"**{caption}**" for caption in missing)
-    marker = "\n## References"
-    if marker in markdown_text:
-        head, tail = markdown_text.split(marker, 1)
-        return f"{head.rstrip()}\n\n{addition}{marker}{tail}"
-    return f"{markdown_text.rstrip()}\n\n{addition}\n"
-
-
-def suppress_iop_asset_captions_already_in_markdown(
-    assets: list[dict[str, Any]],
-    markdown_text: str | None,
-) -> list[dict[str, Any]]:
-    """Drop appended figure captions that are already visible in IOP markdown."""
-    if not assets or not normalize_text(markdown_text):
-        return [dict(asset) for asset in assets]
-    suppressed: list[dict[str, Any]] = []
-    for asset in assets:
-        item = dict(asset)
-        caption = normalize_text(str(item.get("caption") or ""))
-        if (
-            normalize_text(str(item.get("kind") or "")).lower() == "figure"
-            and caption
-            and _markdown_contains_caption(markdown_text or "", caption)
-            and not _markdown_contains_asset_image(markdown_text or "", item)
-        ):
-            item["caption"] = ""
-        suppressed.append(item)
-    return suppressed
-
-
-def _append_references_markdown(
-    markdown_text: str,
-    references: list[dict[str, str | None]],
-) -> str:
-    if not references or "## References" in markdown_text:
-        return markdown_text
-    lines = ["## References"]
-    for index, reference in enumerate(references, start=1):
-        raw = normalize_text(reference.get("raw"))
-        if not raw:
-            continue
-        label = normalize_text(reference.get("label")) or f"{index}."
-        lines.append(f"{label} {raw}")
-    if len(lines) == 1:
-        return markdown_text
-    return f"{markdown_text.rstrip()}\n\n" + "\n\n".join(lines) + "\n"
-
-
-def _clean_iop_abstract_text(text: Any) -> str:
-    cleaned = normalize_text(text)
-    for token in IOP_ABSTRACT_TRAILING_CHROME_TOKENS:
-        if token in cleaned:
-            cleaned = cleaned.split(token, 1)[0].rstrip()
-    return cleaned
-
-
-def _clean_iop_abstract_payloads(extraction: dict[str, Any]) -> None:
-    abstract_text = _clean_iop_abstract_text(extraction.get("abstract_text"))
-    if abstract_text:
-        extraction["abstract_text"] = abstract_text
-    sections = extraction.get("abstract_sections")
-    if not isinstance(sections, list):
-        return
-    cleaned_sections: list[dict[str, Any]] = []
-    for section in sections:
-        if not isinstance(section, Mapping):
-            continue
-        cleaned = dict(section)
-        cleaned["text"] = _clean_iop_abstract_text(cleaned.get("text"))
-        cleaned_sections.append(cleaned)
-    extraction["abstract_sections"] = cleaned_sections
-
-
-def extract_markdown(
-    html_text: str,
-    source_url: str,
-    *,
-    metadata: Mapping[str, Any] | None = None,
-) -> tuple[str, dict[str, Any]]:
-    soup = BeautifulSoup(html_text, choose_parser())
-    html_title = extract_title(html_text, source_url)
-    metadata_for_extraction = dict(metadata or {})
-    if html_title and _metadata_title_allows_html_title(
-        metadata_for_extraction,
-        html_title,
-    ):
-        metadata_for_extraction["title"] = html_title
-    markdown_text, extraction = (
-        browser_workflow.extract_atypon_browser_workflow_markdown(
-            html_text,
-            source_url,
-            "iop",
-            metadata=metadata_for_extraction,
+    evidence: list[Section] = []
+    sections = _author_sections(soup, source_url)
+    sections.extend(
+        render_source_sections(
+            column,
+            evidence=evidence,
+            source_url=source_url,
+            render_table_cell=render_source_table_cell,
         )
     )
-    finalized = dict(extraction)
-    if html_title:
-        finalized["title"] = html_title
-    _clean_iop_abstract_payloads(finalized)
-    markdown_text = _clean_iop_markdown(markdown_text)
-    authors = extract_authors(html_text)
-    if authors:
-        finalized["extracted_authors"] = authors
-    figure_captions = _extract_figure_captions_from_soup(soup)
-    if figure_captions:
-        finalized["figure_captions"] = figure_captions
-        markdown_text = _append_missing_figure_captions(markdown_text, figure_captions)
-    references = _extract_references_from_soup(soup)
-    if not references:
-        references = _extract_references_from_metadata(
-            parse_html_metadata(html_text, "")
-        )
+    markdown, payload = source_section_payload(sections, title=title)
     if references:
-        finalized["references"] = references
-        markdown_text = _append_references_markdown(markdown_text, references)
-    pdf_candidates = pdf_candidate_urls(metadata or {}, source_url=source_url)
-    extend_unique(
-        pdf_candidates, _extract_pdf_candidate_urls_from_soup(soup, source_url)
+        markdown += "\n\n## References\n\n" + "\n\n".join(
+            f"{ref['label']} {ref['raw']}" for ref in references
+        )
+    if payload["abstract_text"]:
+        meta["abstract"] = payload["abstract_text"]
+    diagnostics = HtmlQualityAssessor("iop").assess(
+        markdown,
+        meta,
+        confirmed_body_sections=evidence,
+        html_text=html_text,
+        title=title,
+        final_url=source_url,
+        container_tag=column.name,
+        section_hints=payload["section_hints"],
     )
-    if pdf_candidates:
-        finalized["pdf_candidates"] = pdf_candidates
-    return markdown_text, finalized
-
-
-def _metadata_title_allows_html_title(
-    metadata: Mapping[str, Any],
-    html_title: str | None,
-) -> bool:
-    normalized_html_title = normalize_text(html_title)
-    if not normalized_html_title:
-        return False
-    metadata_title = normalize_text(str(metadata.get("title") or ""))
-    if not metadata_title:
-        return True
-    doi = normalize_doi(str(metadata.get("doi") or ""))
-    return bool(doi and normalize_doi(metadata_title) == doi)
-
-
-def _node_class_tokens(node: Any) -> set[str]:
-    if not isinstance(node, Tag):
-        return set()
-    raw_classes = (getattr(node, "attrs", None) or {}).get("class") or []
-    if isinstance(raw_classes, str):
-        raw_classes = raw_classes.split()
-    return {
-        normalize_text(str(value or "")).lower()
-        for value in raw_classes
-        if normalize_text(str(value or ""))
-    }
-
-
-def _is_iop_latex_formula_container(node: Any) -> bool:
-    if not isinstance(node, Tag):
-        return False
-    if not (
-        _node_class_tokens(node)
-        & {"display-eqn", "inline-eqn", *IOP_FORMULA_CONTAINER_TOKENS}
-    ):
-        return False
-    return node.find(_is_iop_formula_script) is not None
-
-
-def _nearest_iop_formula_container_has_tex_script(node: Any) -> bool:
-    current = node if isinstance(node, Tag) else None
-    depth = 0
-    while isinstance(current, Tag) and depth < 8:
-        if _is_iop_latex_formula_container(current):
-            return True
-        current = current.parent if isinstance(current.parent, Tag) else None
-        depth += 1
-    return False
-
-
-def _remove_iop_formula_fallback_asset_nodes(container: Any) -> None:
-    if not isinstance(container, Tag):
-        return
-    for node in list(container.select(".inline-eqn, .display-eqn")):
-        if (
-            isinstance(node, Tag)
-            and node.parent is not None
-            and _is_iop_latex_formula_container(node)
-        ):
-            node.decompose()
-    for node in list(container.select(".texImage")):
-        if (
-            isinstance(node, Tag)
-            and node.parent is not None
-            and _nearest_iop_formula_container_has_tex_script(node)
-        ):
-            node.decompose()
-    for image in list(container.find_all("img")):
-        if (
-            isinstance(image, Tag)
-            and image.parent is not None
-            and _nearest_iop_formula_container_has_tex_script(image)
-        ):
-            image.decompose()
-
-
-def _iop_asset_extraction_html(html_text: str) -> str:
-    soup = BeautifulSoup(html_text, choose_parser())
-    _remove_iop_article_chrome(soup)
-    _remove_iop_formula_fallback_asset_nodes(soup)
-    return str(soup)
+    capture_formula_diagnostics(losses, count_fallbacks=True)
+    pdfs = pdf_candidate_urls(metadata or {}, source_url=source_url)
+    extend_unique(pdfs, _extract_pdf_candidate_urls_from_soup(soup, source_url))
+    payload.update(
+        references=references,
+        extracted_assets=assets,
+        extracted_authors=source_metadata.get("authors") or [],
+        keywords=source_metadata.get("keywords") or [],
+        pdf_candidates=pdfs,
+        semantic_losses=asdict(losses),
+        availability_diagnostics=diagnostics.to_dict(),
+        container_selector=source_selector(column),
+        container_tag=column.name,
+        container_scope="article",
+        container_synthetic=False,
+        container_text_length=len(column.get_text(" ", strip=True)),
+    )
+    require_source_html_fulltext(diagnostics, markdown, payload)
+    return markdown, payload
 
 
 def _iop_figure_preview_is_accepted(asset: Mapping[str, Any]) -> bool:
@@ -914,6 +801,7 @@ def extract_supplementary_data_assets(
             "section": "supplementary",
             "url": attachment_url,
             "source_ref": source_ref,
+            "anchor_key": source_ref,
             "source_href": href,
             "source_kind": "iop_supplementary_data_page",
             "source_page_url": source_url,
@@ -932,6 +820,76 @@ def extract_supplementary_data_assets(
     return assets
 
 
+def _mark_object_sources(column: Tag) -> None:
+    for node in column.select(
+        "figure, .article-figure, .figure, .inline-eqn img, .display-eqn img"
+    ):
+        node["data-paper-fetch-source"] = source_selector(node)
+
+
+def _source_formula_images(column: Tag, source_url: str) -> list[dict[str, Any]]:
+    assets = []
+    for owner in column.select(".inline-eqn, .display-eqn"):
+        if (
+            owner.find("math") is not None
+            or owner.find(is_tex_formula_script_node) is not None
+        ):
+            continue
+        for image in owner.select(".texImage img, img[role=math]"):
+            raw = image.get("data-src") or image.get("src")
+            if not raw:
+                continue
+            url = urljoin(source_url, str(raw))
+            image["src"] = image["data-src"] = url
+            assets.append(
+                dict(
+                    kind="formula",
+                    heading=image.get("alt") or "Formula",
+                    url=url,
+                    anchor_key=source_selector(image),
+                    section="body",
+                    render_state="inline",
+                )
+            )
+    return assets
+
+
+def _figure_assets(column: Tag, source_url: str) -> list[dict[str, Any]]:
+    assets = []
+    for node in column.select("figure, .article-figure, .figure"):
+        # In IOP's pan/zoom markup an unnumbered inner figure shares its single
+        # image and caption with the outer source object (data-toolbar-link).
+        owner = node.find_parent("figure")
+        if (
+            owner is not None
+            and owner.has_attr("data-toolbar-link")
+            and not node.get("id")
+        ):
+            continue
+        if node.find("figure", id=True):
+            continue
+        figure_assets = _figure_assets_from_soup_node(node, column, source_url)
+        for index, asset in enumerate(figure_assets):
+            if len(figure_assets) == 1 and (
+                href := node.get("data-iop-full-size-href")
+            ):
+                asset["full_size_url"] = urljoin(source_url, str(href))
+            if title := node.get("data-toolbar-title"):
+                asset["heading"] = str(title)
+            if caption := node.select_one("figcaption, .figure-caption, .caption"):
+                asset["caption"] = render_clean_text_from_html(caption)
+            asset["anchor_key"] = f"{source_selector(node)}:image-{index + 1}"
+            asset["render_state"] = "inline"
+            assets.append(asset)
+        for image in node.select(".panzoom-parent img, :scope > img"):
+            url = str(image.get("data-src") or image.get("src") or "")
+            if url:
+                image["data-paper-fetch-inline-src"] = urljoin(source_url, url)
+                label = node.get("data-toolbar-title") or image.get("alt") or "Figure"
+                image["data-paper-fetch-inline-alt"] = str(label).rstrip(".")
+    return _mark_iop_accepted_figure_previews(assets)
+
+
 def extract_scoped_html_assets(
     body_html_text: str,
     source_url: str,
@@ -940,102 +898,49 @@ def extract_scoped_html_assets(
     supplementary_html_text: str | None = None,
     noise_profile: str | None = None,
 ) -> list[dict[str, Any]]:
-    del noise_profile
-    body_html = _iop_asset_extraction_html(body_html_text)
-    assets: list[dict[str, Any]] = [
-        dict(asset) for asset in extract_figure_assets(body_html, source_url)
-    ]
-    if asset_profile == "all" and supplementary_html_text is not None:
+    soup = BeautifulSoup(body_html_text, choose_parser())
+    column = _reading_column(soup)
+    assets = []
+    if column is not None and asset_profile != "none":
+        _mark_object_sources(column)
+        _remove_iop_article_chrome(column)
+        assets = _source_formula_images(column, source_url)
+        iop_before_inline_formula_normalization(column)
+        assets.extend(_figure_assets(column, source_url))
+    if asset_profile == "all" and supplementary_html_text:
         assets.extend(
-            dict(asset)
-            for asset in extract_supplementary_data_assets(
-                supplementary_html_text,
-                source_url,
-            )
+            extract_supplementary_data_assets(supplementary_html_text, source_url)
         )
-    return _mark_iop_accepted_figure_previews(assets)
-
-
-scoped_asset_extractor = extract_scoped_html_assets
-
-
-def _is_iop_article_body_node(node: Tag) -> bool:
-    attrs = getattr(node, "attrs", None) or {}
-    return (
-        normalize_text(
-            str(attrs.get("property") or attrs.get("itemprop") or "")
-        ).lower()
-        == "articlebody"
-    )
-
-
-def _contains_iop_abstract(node: Tag) -> bool:
-    return (
-        node.select_one(
-            ".article-abstract, [itemprop='description'], #artAbst, #abstracts, [role='doc-abstract']"
-        )
-        is not None
-    )
-
-
-def _complete_iop_article_container(body: Tag) -> Tag | None:
-    current = body.parent if isinstance(body.parent, Tag) else None
-    depth = 0
-    while isinstance(current, Tag) and depth < 6:
-        name = normalize_text(current.name or "").lower()
-        if name in {"html", "body"}:
-            break
-        if _contains_iop_abstract(current):
-            return current
-        current = current.parent if isinstance(current.parent, Tag) else None
-        depth += 1
-    return None
-
-
-def refine_selected_container(node: Tag, **_kwargs: Any) -> Tag:
-    body = (
-        node
-        if _is_iop_article_body_node(node)
-        else node.select_one("[property='articleBody'], [itemprop='articleBody']")
-    )
-    if not isinstance(body, Tag):
-        return node
-    return _complete_iop_article_container(body) or body
+    return assets
 
 
 def _remove_iop_figure_download_controls(container: Tag) -> None:
     for caption in container.select(
         "figure figcaption, .figure .caption, .article-figure .caption"
     ):
-        for node in list(caption.select(".print-hide")):
-            if node.parent is None:
+        for controls in caption.select(".btn-multi-block.print-hide"):
+            if not controls.select_one("a.fig-dwnld-std-img, a.fig-dwnld-hi-img"):
                 continue
+            high_resolution = controls.select_one("a.fig-dwnld-hi-img[href]")
+            owner = caption.find_parent("figure")
+            if high_resolution is not None and owner is not None:
+                owner["data-iop-full-size-href"] = high_resolution["href"]
+            prompt = controls.find_previous_sibling()
             if (
-                normalize_text(node.get_text(" ", strip=True)).casefold()
-                == "download figure:"
-                or node.select_one(".fig-dwnld-std-img, .fig-dwnld-hi-img") is not None
+                prompt
+                and prompt.css.match("p.print-hide")
+                and prompt.get_text(strip=True).casefold() == "download figure:"
             ):
-                node.decompose()
+                prompt.decompose()
+            for link in controls.select("a.fig-dwnld-std-img, a.fig-dwnld-hi-img"):
+                link.decompose()
 
 
-def _remove_iop_article_chrome(container: Any) -> None:
-    if not isinstance(container, Tag):
-        return
+def _remove_iop_article_chrome(container: Tag) -> None:
     _remove_iop_figure_download_controls(container)
-    for selector in IOP_EXTRACTION_CLEANUP_SELECTORS:
-        try:
-            nodes = list(container.select(selector))
-        except Exception:
-            continue
-        for node in nodes:
-            if isinstance(node, Tag):
-                if _is_iop_formula_script(node):
-                    continue
-                node.decompose()
-
-
-def _is_iop_formula_script(node: Any) -> bool:
-    return is_tex_formula_script_node(node)
+    for node in container.select(", ".join(IOP_EXTRACTION_CLEANUP_SELECTORS)):
+        if node.parent is not None:
+            node.decompose()
 
 
 def iop_before_inline_formula_normalization(container: Tag) -> None:
@@ -1048,7 +953,7 @@ def iop_before_inline_formula_normalization(container: Tag) -> None:
     for node in nodes:
         if not isinstance(node, Tag) or node.parent is None:
             continue
-        if is_display_formula_node(node) or "display-eqn" in _node_class_tokens(node):
+        if is_display_formula_node(node):
             continue
         latex = ""
         for script in node.find_all("script"):
@@ -1057,54 +962,8 @@ def iop_before_inline_formula_normalization(container: Tag) -> None:
             latex = html_formula_latex_from_node(script)
             if latex:
                 break
+        if not latex and node.find("math") is not None:
+            latex = _structured_latex_from_math_node(node, display_mode=False)
         markdown = render_inline_latex_markdown(latex)
         if markdown:
             node.replace_with(_raw_markdown_node(node, markdown))
-
-
-def iop_body_container(container: Any) -> None:
-    _remove_iop_article_chrome(container)
-
-
-def iop_asset_body_container(container: Any) -> None:
-    _remove_iop_article_chrome(container)
-    _remove_iop_formula_fallback_asset_nodes(container)
-
-
-def iop_asset_figure_extraction(container: Any) -> None:
-    iop_asset_body_container(container)
-
-
-__all__ = [
-    "IOP_ACCESS_BLOCK_TEXT_TOKENS",
-    "IOP_EXTRACTION_CLEANUP_SELECTORS",
-    "IOP_FORMULA_CONTAINER_TOKENS",
-    "IOP_FRONT_MATTER_CONTAINS_TOKENS",
-    "IOP_FRONT_MATTER_EXACT_TEXTS",
-    "IOP_FRONT_MATTER_PUBLICATION_KEYWORDS",
-    "IOP_MARKDOWN_PROMO_TOKENS",
-    "IOP_NOISE_PROFILE",
-    "IOP_POST_CONTENT_BREAK_TOKENS",
-    "IOP_SITE_RULE_OVERRIDES",
-    "IOP_SUPPLEMENTARY_TEXT_TOKENS",
-    "IOP_TEXT_MARKER_SIGNAL_SET",
-    "direct_article_url",
-    "direct_pdf_url",
-    "extract_authors",
-    "extract_markdown",
-    "extract_pdf_candidate_urls_from_html",
-    "extract_references",
-    "extract_scoped_html_assets",
-    "extract_supplementary_data_assets",
-    "extract_supplementary_index_urls",
-    "extract_title",
-    "iop_asset_body_container",
-    "iop_asset_figure_extraction",
-    "iop_body_container",
-    "iop_pdf_url_from_article_url",
-    "is_iop_url",
-    "pdf_candidate_urls",
-    "refine_selected_container",
-    "scoped_asset_extractor",
-    "suppress_iop_asset_captions_already_in_markdown",
-]

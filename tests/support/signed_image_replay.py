@@ -35,6 +35,7 @@ def extract_signed_fixture_payload(row, path, transport, output_dir):
         metadata = e.metadata
         diagnostics = {
             "abstract_sections": e.abstract_sections,
+            "body_sections": e.body_sections,
             "section_hints": e.section_hints,
         }
         cb = None

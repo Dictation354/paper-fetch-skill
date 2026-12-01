@@ -6,14 +6,10 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 22291
+token_estimate: 22275
 ---
 
 # Hyaluronic acid and tissue mechanics orchestrate mammalian digit tip regeneration
-
-## Abstract
-
-Tissue regeneration is rare in mammals, but the digit tip can regrow after amputation, whereas injuries beyond the nail do not. How the microenvironment drives divergent outcomes remains unclear. In this study, we found that the extracellular matrix (ECM) and tissue mechanics govern the amputation response in mouse digits. Nonregenerative regions were stiffer and contained dense, organized collagen, whereas regenerative regions were soft and enriched in hyaluronic acid (HA). Depleting HA inhibited regeneration and promoted fibrosis, demonstrating that the HA-collagen balance shaped tissue mechanics and repair signaling. Stabilization of HA with hyaluronan and proteoglycan link protein 1 (HAPLN1) after nonregenerative amputations tuned ECM mechanics, reduced scarring, and enhanced bone repair. Thus, ECM composition and mechanics influence cell behavior and ECM-targeted strategies could help unlock mammalian regeneration.
 
 ## Editor’s summary
 
@@ -21,16 +17,20 @@ Some vertebrates can regenerate limbs, whereas others cannot. By comparing regen
 
 ## Structured Abstract
 
-**INTRODUCTION.**
+### INTRODUCTION
+
 Although regenerating complex tissues is a feature of many lower vertebrates, most mammals have traded this capacity for rapid wound healing and fibrotic scarring. In adult humans, this “regenerative window” is almost entirely closed, with the distal digit tip remaining as one of few tissues capable of complete multitissue regeneration that restores its original structure; more proximal amputations scar. Historically, research into this phenomenon has prioritized molecular signaling pathways and cellular origins. However, the role of extrinsic cues—specifically, the physical and mechanical signals from the surrounding microenvironment—has remained poorly understood in the context of whole-tissue regeneration.
 
-**RATIONALE.**
+### RATIONALE
+
 The extracellular matrix (ECM) is far more than a passive structural scaffold; it acts as a dynamic reservoir and hub for mechanochemical signals that regulate tissue function. Although it is well-established that ECM stiffness influences cell fate decisions, such as migration and proliferation during development, its role as a “switch” between regeneration and fibrosis has not been defined. We hypothesized that the specific composition and mechanical properties of the ECM, such as its viscoelasticity, determine whether an injury site initiates a regenerative program or a scar. By using the mouse digit tip as a comparative model for both successful regeneration and fibrotic failure, we sought to identify the precise ECM components that dictate these divergent outcomes.
 
-**RESULTS.**
+### RESULTS
+
 Working in mouse digit amputation models, we found that the decisive factor between postinjury fibrosis and regeneration was the balance between the collagen matrix and hyaluronic acid (HA). Specifically, scarring regions were dominated by a stiff, collagen-heavy matrix. By contrast, regenerative regions were dominated by an HA-rich matrix, which creates a softer, more viscous (viscoelastic) tissue microenvironment. We discovered that the presence of HA actively inhibited collagen assembly, preventing the onset of stiff fibrosis. These substrate mechanics directly influenced cellular responsiveness to signaling pathways essential for bone regrowth. Cells in a soft, regenerative-mimicking environment showed robust activation of downstream effectors, whereas those in “stiff” environments exhibited a diminished response. Most notably, we showed that modulating a single ECM component, the cross-linker hyaluronan and proteoglycan link protein 1 (HAPLN1), to stabilize HA networks was sufficient to trigger bone regeneration in injuries that would otherwise result in permanent scarring.
 
-**CONCLUSION.**
+### CONCLUSION
+
 Our findings identify ECM composition and mechanics as a primary mechanism governing mammalian regeneration. By demonstrating that the ECM acts as a mechanochemical signalling hub, we show that “retuning” the physical environment from a stiff, collagenous state to a soft, HA-rich state can unlock regenerative potential. This shift in perspective—from targeting cells to engineering the matrix—offers a promising new toolkit for regenerative medicine and the treatment of fibrotic disease. In demonstrating the role of the ECM in tissue function, this works supports ECM-focused approaches as a means to promote regenerative outcomes in mammalian tissue.
 
 ## Graphical summary
@@ -38,6 +38,10 @@ Our findings identify ECM composition and mechanics as a primary mechanism gover
 ![Figure](https://www.science.org/cms/10.1126/science.ady3136/asset/1644499c-3ad7-4835-9a18-cb6eb4678a9d/assets/images/large/science.ady3136-fa.jpg)
 
 The ECM and tissue mechanics direct wound healing outcomes after digit amputations. Mouse digit amputations provide side-by-side models of multitissue fibrosis and regeneration depending on the amputation level. In proximal amputations, collagenous ECM accumulation and stiff tissue mechanics drive scarring. Distal amputations regenerate through the actions of HA–rich, soft, and fluid ECM. Targeting the scarring ECM and its mechanical properties restores the digit. \[Figure created with BioRender.com\]
+
+## Abstract
+
+Tissue regeneration is rare in mammals, but the digit tip can regrow after amputation, whereas injuries beyond the nail do not. How the microenvironment drives divergent outcomes remains unclear. In this study, we found that the extracellular matrix (ECM) and tissue mechanics govern the amputation response in mouse digits. Nonregenerative regions were stiffer and contained dense, organized collagen, whereas regenerative regions were soft and enriched in hyaluronic acid (HA). Depleting HA inhibited regeneration and promoted fibrosis, demonstrating that the HA-collagen balance shaped tissue mechanics and repair signaling. Stabilization of HA with hyaluronan and proteoglycan link protein 1 (HAPLN1) after nonregenerative amputations tuned ECM mechanics, reduced scarring, and enhanced bone repair. Thus, ECM composition and mechanics influence cell behavior and ECM-targeted strategies could help unlock mammalian regeneration.
 
 ## Main Text
 
@@ -243,7 +247,7 @@ All raw scRNA-seq expression matrices generated from this project are available 
 
 ### License information:
 
-This research was funded in whole or in part by the Wellcome Trust (Career Development Award G117552; 226520/Z/22/Z; Studentship 226928/Z/23/Z; and 203151/Z/16/Z, 203151/A/16/Z, and 226795/Z/22/Z) and the UKRI Medical Research Council (MR/Z506011/1, MR/Y014537/1, and MC\_PC\_17230), cOAlition S organizations, and by the European Research Council (consolidator grant 772798 and grants 772426 and 101119729); as required, the author will make the Author Accepted Manuscript (AAM) version available under a CC BY public copyright license.
+This research was funded in whole or in part by the Wellcome Trust (Career Development Award G117552; 226520/Z/22/Z; Studentship 226928/Z/23/Z; and 203151/Z/16/Z, 203151/A/16/Z, and 226795/Z/22/Z) and the UKRI Medical Research Council (MR/Z506011/1, MR/Y014537/1, and MC\_PC\_17230), cOAlition S organizations, and by the European Research Council (consolidator grant 772798 and grants 772426 and 101119729 ); as required, the author will make the Author Accepted Manuscript (AAM) version available under a CC BY public copyright license.
 
 ## Supplementary Materials
 
@@ -255,13 +259,13 @@ Figs. S1 to S10
 
 Tables S1 to S7
 
-[Download, PDF (29.90 MB)](https://www.science.org/doi/suppl/10.1126/science.ady3136/suppl_file/science.ady3136_sm.pdf)
+[science.ady3136\_sm.pdf, PDF (29.90 MB)](https://www.science.org/doi/suppl/10.1126/science.ady3136/suppl_file/science.ady3136_sm.pdf)
 
 ### Other Supplementary Material for this manuscript includes the following:
 
 MDAR Reproducibility Checklist
 
-[Download, PDF (506.63 KB)](https://www.science.org/doi/suppl/10.1126/science.ady3136/suppl_file/science.ady3136_mdar_reproducibility_checklist.pdf)
+[science.ady3136\_mdar\_reproducibility\_checklist.pdf, PDF (506.63 KB)](https://www.science.org/doi/suppl/10.1126/science.ady3136/suppl_file/science.ady3136_mdar_reproducibility_checklist.pdf)
 
 ## References (71 total, showing 71)
 
@@ -311,7 +315,7 @@ MDAR Reproducibility Checklist
 
 23. K. M. Riching, B. L. Cox, M. R. Salick, C. Pehlke, A. S. Riching, S. M. Ponik, B. R. Bass, W. C. Crone, Y. Jiang, A. M. Weaver, K. W. Eliceiri, P. J. Keely, 3D collagen alignment limits protrusions to enhance breast cancer cell persistence. *Biophys. J.* **107**, 2546–2558 (2014). https://doi.org/10.1016/j.bpj.2014.10.035
 
-24. S. Edwards-Jorquera, A. Ceccarelli, R. Schlüßler, N. Murali Shankar, A. Muñoz Ovalle, K. Gentleman, U. Freudenberg, C. Werner, O. Chara, A. Taubenberger, T. Sandoval-Guzmán, Mechanical control of tissue growth during limb regeneration. bioRxiv 2025.04.07.647008 \[Preprint\] (2025). https://doi.org/10.1101/2025.04.07.647008
+24. S. Edwards-Jorquera, A. Ceccarelli, R. Schlüßler, N. Murali Shankar, A. Muñoz Ovalle, K. Gentleman, U. Freudenberg, C. Werner, O. Chara, A. Taubenberger, T. Sandoval-Guzmán, Mechanical control of tissue growth during limb regeneration. [bioRxiv 2025.04.07.647008](https://doi.org/10.1101/2025.04.07.647008) \[Preprint\] (2025).
 
 25. S. Calve, H. G. Simon, Biochemical and mechanical environment cooperatively regulate skeletal muscle regeneration. *FASEB J.* **26**, 2538–2545 (2012). https://doi.org/10.1096/fj.11-200162
 
@@ -405,4 +409,4 @@ MDAR Reproducibility Checklist
 
 70. F. M. Hecht, J. Rheinlaender, N. Schierbaum, W. H. Goldmann, B. Fabry, T. E. Schäffer, Imaging viscoelastic properties of live cells by AFM: Power-law rheology on the nanoscale. *Soft Matter* **11**, 4584–4591 (2015). https://doi.org/10.1039/c4sm02718c
 
-71. B. W. H. Mui *et al*., JosephJYW/HA\_TissueMechanics\_Science2026: Revision release for Zenodo, Zenodo (2026); https://doi.org/10.5281/zenodo.18458384.
+71. B. W. H. Mui *et al*., JosephJYW/HA\_TissueMechanics\_Science2026: Revision release for Zenodo, Zenodo (2026); [https://doi.org/10.5281/zenodo.18458384](https://doi.org/10.5281/zenodo.18458384).

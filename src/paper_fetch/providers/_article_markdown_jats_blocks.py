@@ -162,15 +162,15 @@ def _graphic_alternatives(
     return alternatives
 
 
-def _figure_entry(figure: ET.Element, source_url: str) -> dict[str, Any] | None:
+def _figure_entry(
+    figure: ET.Element, source_url: str, *, fallback_key: str
+) -> dict[str, Any]:
     alternatives = _graphic_alternatives(figure, source_url)
     url = normalize_text(alternatives[0]["url"]) if alternatives else ""
     label = normalize_text(child_text(figure, "label")) or "Figure"
     figure_id = _element_id(figure)
     caption = _caption_text(figure)
-    key = figure_id or url or label
-    if not key:
-        return None
+    key = figure_id or fallback_key
     entry: dict[str, Any] = {
         "kind": "figure",
         "key": key,
@@ -282,12 +282,14 @@ def _table_footnotes(table_wrap: ET.Element) -> list[str]:
 
 def _table_entry(
     table_wrap: ET.Element,
-    source_url: str = "",
+    source_url: str,
+    *,
+    fallback_key: str,
 ) -> tuple[dict[str, Any] | None, bool]:
     label = normalize_text(child_text(table_wrap, "label")) or "Table"
     caption = _caption_text(table_wrap)
     table = _table_node(table_wrap)
-    key = _element_id(table_wrap) or _element_id(table) or label
+    key = _element_id(table_wrap) or _element_id(table) or fallback_key
     graphic_alternatives = _graphic_alternatives(table_wrap, source_url)
     if table is not None:
         render_results = _render_structured_table_groups(table)
@@ -391,9 +393,9 @@ def _table_entry(
 
 def _supplementary_entries(root: ET.Element, source_url: str) -> list[dict[str, Any]]:
     entries: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    for node in root.iter():
-        if not isinstance(node.tag, str):
+    handled: set[ET.Element] = set()
+    for position, node in enumerate(root.iter(), 1):
+        if node in handled or not isinstance(node.tag, str):
             continue
         if xml_local_name(node.tag) not in {
             "inline-supplementary-material",
@@ -425,16 +427,19 @@ def _supplementary_entries(root: ET.Element, source_url: str) -> list[dict[str, 
         ]
         if _href(node) and node not in link_nodes:
             link_nodes.insert(0, node)
+        handled.update(link_nodes)
         for link_index, link_node in enumerate(link_nodes, start=1):
             source_href = _href(link_node)
             url = _urljoin(source_url, source_href)
-            if not url or url in seen:
+            if not url:
                 continue
-            seen.add(url)
             title = (
                 _attribute_text(link_node, XLINK_TITLE, "content-type") or base_title
             )
-            key = url or _element_id(link_node) or _element_id(node) or title
+            owner = _element_id(node) or f"supplementary-{position}"
+            key = _element_id(link_node) or (
+                owner if len(link_nodes) == 1 else f"{owner}-{link_index}"
+            )
             entry: dict[str, Any] = {
                 "kind": "supplementary",
                 "key": key,
@@ -478,7 +483,14 @@ def _render_supplementary_materials(node: ET.Element, source_url: str) -> list[s
     for entry in _supplementary_entries(node, source_url):
         link = normalize_text(str(entry.get("link") or entry.get("url") or ""))
         heading = normalize_text(str(entry.get("heading") or "Supplementary material"))
-        caption = normalize_text(str(entry.get("caption") or ""))
+        caption_node = first_child(node, "caption")
+        if caption_node is not None:
+            caption = "\n\n".join(
+                render_inline_text(part, source_url=source_url)
+                for part in iter_children(caption_node)
+            ) or render_inline_text(caption_node, source_url=source_url)
+        else:
+            caption = normalize_text(str(entry.get("caption") or ""))
         if link:
             bullet = f"- [{heading}]({link})"
         else:

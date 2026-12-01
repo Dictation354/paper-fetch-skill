@@ -71,14 +71,22 @@ def build_ieee_browser_payload(
     diagnostics = HtmlQualityAssessor("ieee").assess(
         extraction.markdown_text,
         landing_attempt.merged_metadata,
-        html_text=extraction.html_text,
+        html_text=extraction.access_html,
         title=str(landing_attempt.merged_metadata.get("title") or ""),
         requested_url=source.requested_url,
         final_url=source.source_url,
         response_status=source.response_status,
         section_hints=extraction.section_hints,
+        confirmed_body_sections=extraction.body_evidence,
     )
     if not diagnostics.accepted:
+        ieee_html.retain_ieee_partial_html(
+            extraction,
+            landing_attempt,
+            source.source_url,
+            "browser_html",
+            diagnostics.to_dict(),
+        )
         raise BrowserRuntimeFailure(
             "browser_html_quality_failed",
             availability_failure_message(diagnostics),
@@ -96,6 +104,7 @@ def build_ieee_browser_payload(
         content_type=content_type,
         body=extraction.html_text.encode("utf-8"),
         markdown_text=extraction.markdown_text,
+        body_sections=extraction.body_sections,
         merged_metadata=landing_attempt.merged_metadata,
         diagnostics={
             "availability_diagnostics": diagnostics.to_dict(),

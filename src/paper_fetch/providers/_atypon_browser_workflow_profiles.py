@@ -11,7 +11,6 @@ from typing import Any
 
 from ..extraction.html.provider_rules import (
     DomHooks,
-    MarkdownHooks,
     provider_html_rules,
 )
 from ..provider_catalog import (
@@ -55,15 +54,11 @@ class PublisherProfile:
     name: str
     hosts: tuple[str, ...]
     dom_hooks: DomHooks = field(default_factory=DomHooks)
-    markdown_hooks: MarkdownHooks = field(default_factory=MarkdownHooks)
+    extract_source_markdown: Callable[..., tuple[str, dict[str, Any]]] | None = None
     refine_selected_container: Callable[..., Any] | None = None
-    select_content_nodes: Callable[..., list[Any]] | None = None
-    finalize_extraction: Callable[..., tuple[str, dict[str, Any]]] | None = None
     extract_asset_html_scopes: Callable[..., tuple[str, str]] | None = None
     scoped_asset_extractor: Callable[..., list[dict[str, Any]]] | None = None
-    is_front_matter_teaser_figure: Callable[..., bool] | None = None
     prepare_browser_page: Callable[..., Mapping[str, Any] | None] | None = None
-    prepare_source_images: Callable[[Any, str], None] | None = None
 
 
 ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES = (
@@ -126,11 +121,8 @@ def publisher_profile(publisher: str | None) -> PublisherProfile:
             name=normalized,
             hosts=provider_domains(normalized),
             dom_hooks=rules.dom_hooks,
-            prepare_source_images=_ams_dom.prepare_source_images,
-            markdown_hooks=rules.markdown_hooks,
+            extract_source_markdown=_ams_markdown.extract_source_markdown,
             refine_selected_container=_ams_dom.refine_selected_container,
-            select_content_nodes=_ams_dom.select_content_nodes,
-            finalize_extraction=_ams_markdown.finalize_extraction,
             extract_asset_html_scopes=_ams_assets.extract_asset_html_scopes,
             scoped_asset_extractor=_ams_assets.scoped_asset_extractor,
         )
@@ -138,16 +130,10 @@ def publisher_profile(publisher: str | None) -> PublisherProfile:
         name=normalized,
         hosts=provider_domains(normalized),
         dom_hooks=rules.dom_hooks,
-        prepare_source_images=getattr(module, "prepare_source_images", None),
-        markdown_hooks=rules.markdown_hooks,
+        extract_source_markdown=getattr(module, "extract_source_markdown", None),
         refine_selected_container=getattr(module, "refine_selected_container", None),
-        select_content_nodes=getattr(module, "select_content_nodes", None),
-        finalize_extraction=getattr(module, "finalize_extraction", None),
         extract_asset_html_scopes=getattr(module, "extract_asset_html_scopes", None),
         scoped_asset_extractor=getattr(module, "scoped_asset_extractor", None),
-        is_front_matter_teaser_figure=getattr(
-            module, "is_front_matter_teaser_figure", None
-        ),
         prepare_browser_page=getattr(module, "prepare_browser_page", None),
     )
 

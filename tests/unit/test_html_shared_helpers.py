@@ -1671,7 +1671,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
             "The data are available from the corresponding author on request.", markdown
         )
 
-    def test_clean_markdown_pnas_alerts_require_pnas_profile(self) -> None:
+    def test_pnas_alert_text_requires_source_component_for_removal(self) -> None:
         markdown = """
 # Article
 
@@ -1686,7 +1686,7 @@ Important body text.
         pnas_cleaned = html_runtime.clean_markdown(markdown, noise_profile="pnas")
 
         self.assertIn("Sign up for PNAS alerts.", generic_cleaned)
-        self.assertNotIn("Sign up for PNAS alerts.", pnas_cleaned)
+        self.assertIn("Sign up for PNAS alerts.", pnas_cleaned)
 
     def test_clean_markdown_learn_more_preserves_body_sentences(self) -> None:
         policy = cleanup_policy_for_profile(None)
@@ -1731,12 +1731,12 @@ Learn more
         self.assertIn("toolbar", generic_cleanup.policy.dom_attr_tokens)
         self.assertIn("toolbar", pnas_cleanup.policy.dom_attr_tokens)
         self.assertNotIn("signup-alert-ad", generic_cleanup.policy.dom_attr_tokens)
-        self.assertIn("signup-alert-ad", pnas_cleanup.policy.dom_attr_tokens)
+        self.assertNotIn("signup-alert-ad", pnas_cleanup.policy.dom_attr_tokens)
         self.assertNotIn(
             "sign up for pnas alerts",
             generic_cleanup.markdown_promo_tokens,
         )
-        self.assertIn(
+        self.assertNotIn(
             "sign up for pnas alerts",
             pnas_cleanup.markdown_promo_tokens,
         )
@@ -1765,7 +1765,9 @@ Learn more
             pnas_policy.markdown_contains_tokens,
         )
         self.assertIn("learn more", pnas_policy.markdown_contains_tokens)
-        self.assertIn("sign up for pnas alerts", pnas_policy.markdown_contains_tokens)
+        self.assertNotIn(
+            "sign up for pnas alerts", pnas_policy.markdown_contains_tokens
+        )
         self.assertEqual(
             provider_html_rules("pnas").cleanup.markdown_promo_tokens,
             pnas_policy.provider_markdown_promo_tokens,
@@ -1814,17 +1816,17 @@ Learn more
         self.assertEqual(policy.license_link_path_prefixes, ("/licenses/",))
         self.assertEqual(policy.license_word_limit, 180)
 
-    def test_cleanup_policy_exposes_ams_dom_postprocess_selectors(self) -> None:
-        policy = cleanup_policy_for_profile("ams")
+    def test_ams_gallery_controls_are_scoped_to_the_source_object(self) -> None:
+        from paper_fetch.providers._ams_dom import _drop_ams_chrome
 
-        self.assertIn(".gallery-link", policy.dom_postprocess_cleanup_selectors)
-        self.assertIn(
-            ".component-image-gallery", policy.dom_postprocess_cleanup_selectors
+        soup = BeautifulSoup(
+            '<div><p class="gallery-link">Gallery link measurements.</p><div class="figure-image-wrapper"><a class="gallery-link">Open viewer</a><p>Scientific caption.</p></div></div>',
+            "lxml",
         )
-        self.assertNotIn(".gallery-link", policy.extraction_cleanup_selectors)
-        self.assertNotIn(
-            ".gallery-link",
-            extraction_cleanup_selectors_for_profile("ams"),
+        _drop_ams_chrome(soup)
+        self.assertEqual(
+            soup.get_text(" ", strip=True),
+            "Gallery link measurements. Scientific caption.",
         )
 
     def test_provider_html_rules_exposes_facet_rule_objects(self) -> None:
@@ -1864,13 +1866,13 @@ Learn more
                 noise_profile="science",
             )
         )
-        self.assertTrue(
+        self.assertFalse(
             atypon_browser_workflow_profile._looks_like_publication_watermark(
                 "PNAS Nexus",
                 publisher="pnas",
             )
         )
-        self.assertTrue(
+        self.assertFalse(
             html_runtime._looks_like_publication_watermark(
                 "BAMS",
                 noise_profile="ams",
@@ -2433,3 +2435,20 @@ def test_reference_candidates_require_doi_and_preserve_sici(candidate, expected)
     from paper_fetch.providers._reference_doi import reference_doi
 
     assert reference_doi(candidate) == expected
+
+
+def test_source_figure_preserves_caption_text_and_distinct_panels():
+    from paper_fetch.providers._html_section_markdown import render_source_sections
+
+    text = "The full size image and PowerPoint slide were shown in alternating order."
+    soup = BeautifulSoup(
+        '<article><paper-content><span><figure><img src="plate.png" alt="Plate">'
+        '<img src="plate.png" alt="Plate">'
+        f'<figcaption><span class="caption">{text}</span></figcaption>'
+        f"<figcaption>{text}</figcaption></figure></span></paper-content></article>",
+        "html.parser",
+    )
+    sections = render_source_sections(soup.article)
+    assert len(sections) == 1
+    assert sections[0].text.count(text) == 2
+    assert sections[0].text.count("](plate.png)") == 2

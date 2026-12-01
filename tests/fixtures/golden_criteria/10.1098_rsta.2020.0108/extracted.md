@@ -8,10 +8,14 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13509
+token_estimate: 13537
 ---
 
 # Topics in the mathematical design of materials
+
+[azarnescu@bcamath.org](mailto:azarnescu@bcamath.org)
+
+One contribution of 10 to a theme issue ‘Topics in mathematical design of complex materials’.
 
 ## Abstract
 
@@ -183,169 +187,169 @@ The authors gratefully acknowledges the Isaac Newton Institute for Mathematical 
 
 ## References (181 total, showing 181)
 
-1. Warburg E. 1881 Magnetische untersuchungen. Annalen der Physik, 249, 141–164. (doi:10.1002/andp.18812490510)
+1. Warburg E. 1881 Magnetische untersuchungen. Annalen der Physik, 249, 141–164. ([doi:10.1002/andp.18812490510](http://dx.doi.org/10.1002/andp.18812490510))
 
-2. Millikan RA. 1916 A direct photoelectric determination of Planck’s” h”. Phys. Rev., 7, 355. (doi:10.1103/PhysRev.7.355)
+2. Millikan RA. 1916 A direct photoelectric determination of Planck’s” h”. Phys. Rev., 7, 355. ([doi:10.1103/PhysRev.7.355](http://dx.doi.org/10.1103/PhysRev.7.355))
 
-3. Buehler WJ, Gilfrich JV, Wiley R. 1963 Effect of low-temperature phase changes on the mechanical properties of alloys near composition TiNi. J. Appl. Phys., 34, 1475–1477. (doi:10.1063/1.1729603)
+3. Buehler WJ, Gilfrich JV, Wiley R. 1963 Effect of low-temperature phase changes on the mechanical properties of alloys near composition TiNi. J. Appl. Phys., 34, 1475–1477. ([doi:10.1063/1.1729603](http://dx.doi.org/10.1063/1.1729603))
 
-4. Otsuka K, Ren X. 2005 Physical metallurgy of Ti–Ni-based shape memory alloys. Prog. Mater Sci., 50, 511–678. (doi:10.1016/j.pmatsci.2004.10.001)
+4. Otsuka K, Ren X. 2005 Physical metallurgy of Ti–Ni-based shape memory alloys. Prog. Mater Sci., 50, 511–678. ([doi:10.1016/j.pmatsci.2004.10.001](http://dx.doi.org/10.1016/j.pmatsci.2004.10.001))
 
 5. Abujudom D, Thoma P, Fariabi S. 1990 The effect of cold work and heat treatment on the phase transformations of near equiatomic NiTi shape memory alloy. In *Materials Science Forum*, vol. 56, pp. 565–570. Trans Tech Publ.
 
-6. Yeung K, Cheung K, Lu W, Chung C. 2004 Optimization of thermal treatment parameters to alter austenitic phase transition temperature of NiTi alloy for medical implant. Mater. Sci. Eng.: A, 383, 213–218. (doi:10.1016/j.msea.2004.05.063)
+6. Yeung K, Cheung K, Lu W, Chung C. 2004 Optimization of thermal treatment parameters to alter austenitic phase transition temperature of NiTi alloy for medical implant. Mater. Sci. Eng.: A, 383, 213–218. ([doi:10.1016/j.msea.2004.05.063](http://dx.doi.org/10.1016/j.msea.2004.05.063))
 
-7. Frick CP, Ortega AM, Tyber J, Maksound AEM, Maier HJ, Liu Y, Gall K. 2005 Thermal processing of polycrystalline NiTi shape memory alloys. Mater. Sci. Eng.: A, 405, 34–49. (doi:10.1016/j.msea.2005.05.102)
+7. Frick CP, Ortega AM, Tyber J, Maksound AEM, Maier HJ, Liu Y, Gall K. 2005 Thermal processing of polycrystalline NiTi shape memory alloys. Mater. Sci. Eng.: A, 405, 34–49. ([doi:10.1016/j.msea.2005.05.102](http://dx.doi.org/10.1016/j.msea.2005.05.102))
 
-8. Gall K, Tyber J, Wilkesanders G, Robertson SW, Ritchie RO, Maier HJ. 2008 Effect of microstructure on the fatigue of hot-rolled and cold-drawn NiTi shape memory alloys. Mater. Sci. Eng.: A, 486, 389–403. (doi:10.1016/j.msea.2007.11.033)
+8. Gall K, Tyber J, Wilkesanders G, Robertson SW, Ritchie RO, Maier HJ. 2008 Effect of microstructure on the fatigue of hot-rolled and cold-drawn NiTi shape memory alloys. Mater. Sci. Eng.: A, 486, 389–403. ([doi:10.1016/j.msea.2007.11.033](http://dx.doi.org/10.1016/j.msea.2007.11.033))
 
-9. Pereira E, Peixoto I, Viana A, Oliveira I, Gonzalez B, Buono V, Bahia M. 2012 Physical and mechanical properties of a thermomechanically treated NiTi wire used in the manufacture of rotary endodontic instruments. Int. Endod. J., 45, 469–474. (doi:10.1111/j.1365-2591.2011.01998.x)
+9. Pereira E, Peixoto I, Viana A, Oliveira I, Gonzalez B, Buono V, Bahia M. 2012 Physical and mechanical properties of a thermomechanically treated NiTi wire used in the manufacture of rotary endodontic instruments. Int. Endod. J., 45, 469–474. ([doi:10.1111/j.1365-2591.2011.01998.x](http://dx.doi.org/10.1111/j.1365-2591.2011.01998.x))
 
-10. Elahinia MH, Hashemi M, Tabesh M, Bhaduri SB. 2012 Manufacturing and processing of NiTi implants: a review. Prog. Mater Sci., 57, 911–946. (doi:10.1016/j.pmatsci.2011.11.001)
+10. Elahinia MH, Hashemi M, Tabesh M, Bhaduri SB. 2012 Manufacturing and processing of NiTi implants: a review. Prog. Mater Sci., 57, 911–946. ([doi:10.1016/j.pmatsci.2011.11.001](http://dx.doi.org/10.1016/j.pmatsci.2011.11.001))
 
 11. Duerig TW, Melton K, Stöckel D. 2013 Engineering aspects of shape memory alloys. Tiptree, UK: Butterworth-Heinemann.
 
-12. Saedi S, Turabi AS, Andani MT, Haberland C, Karaca H, Elahinia M. 2016 The influence of heat treatment on the thermomechanical response of Ni-rich NiTi alloys manufactured by selective laser melting. J. Alloys Compd., 677, 204–210. (doi:10.1016/j.jallcom.2016.03.161)
+12. Saedi S, Turabi AS, Andani MT, Haberland C, Karaca H, Elahinia M. 2016 The influence of heat treatment on the thermomechanical response of Ni-rich NiTi alloys manufactured by selective laser melting. J. Alloys Compd., 677, 204–210. ([doi:10.1016/j.jallcom.2016.03.161](http://dx.doi.org/10.1016/j.jallcom.2016.03.161))
 
-13. Otsuka K, Wayman C, Nakai K, Sakamoto H, Shimizu K. 1976 Superelasticity effects and stress-induced martensitic transformations in CuAlNi alloys. Acta Metall., 24, 207–226. (doi:10.1016/0001-6160(76)90071-7)
+13. Otsuka K, Wayman C, Nakai K, Sakamoto H, Shimizu K. 1976 Superelasticity effects and stress-induced martensitic transformations in CuAlNi alloys. Acta Metall., 24, 207–226. ([doi:10.1016/0001-6160(76)90071-7](http://dx.doi.org/10.1016/0001-6160%2876%2990071-7))
 
-14. Dutkiewicz J, Kato H, Miura S, Messerschmidt U, Bartsch M. 1996 Structure changes during pseudoelastic deformation of CuAIMn single crystals. Acta Mater., 44, 4597–4609. (doi:10.1016/1359-6454(96)00086-9)
+14. Dutkiewicz J, Kato H, Miura S, Messerschmidt U, Bartsch M. 1996 Structure changes during pseudoelastic deformation of CuAIMn single crystals. Acta Mater., 44, 4597–4609. ([doi:10.1016/1359-6454(96)00086-9](http://dx.doi.org/10.1016/1359-6454%2896%2900086-9))
 
-15. Miyazaki S, Otsuka K. 1989 Development of shape memory alloys. ISIJ Int., 29, 353–377. (doi:10.2355/isijinternational.29.353)
+15. Miyazaki S, Otsuka K. 1989 Development of shape memory alloys. ISIJ Int., 29, 353–377. ([doi:10.2355/isijinternational.29.353](http://dx.doi.org/10.2355/isijinternational.29.353))
 
 16. Tadaki T. 1998 Cu-based shape memory alloys. In *Shape memory alloys* (eds K Otsuka, CM Wayman eds), pp. 97–116. Cambridge, UK: Cambridge University Press.
 
-17. Song Y, Chen X, Dabade V, Shield TW, James RD. 2013 Enhanced reversibility and unusual microstructure of a phase-transforming material. Nature, 502, 85–88. (doi:10.1038/nature12532)
+17. Song Y, Chen X, Dabade V, Shield TW, James RD. 2013 Enhanced reversibility and unusual microstructure of a phase-transforming material. Nature, 502, 85–88. ([doi:10.1038/nature12532](http://dx.doi.org/10.1038/nature12532))
 
-18. Chen X, Srivastava V, Dabade V, James RD. 2013 Study of the cofactor conditions: conditions of supercompatibility between phases. J. Mech. Phys. Solids, 61, 2566–2587. (doi:10.1016/j.jmps.2013.08.004)
+18. Chen X, Srivastava V, Dabade V, James RD. 2013 Study of the cofactor conditions: conditions of supercompatibility between phases. J. Mech. Phys. Solids, 61, 2566–2587. ([doi:10.1016/j.jmps.2013.08.004](http://dx.doi.org/10.1016/j.jmps.2013.08.004))
 
-19. Chluba C, Ge W, de Miranda RL, Strobel J, Kienle L, Quandt E, Wuttig M. 2015 Ultralow-fatigue shape memory alloy films. Science, 348, 1004–1007. (doi:10.1126/science.1261164)
+19. Chluba C, Ge W, de Miranda RL, Strobel J, Kienle L, Quandt E, Wuttig M. 2015 Ultralow-fatigue shape memory alloy films. Science, 348, 1004–1007. ([doi:10.1126/science.1261164](http://dx.doi.org/10.1126/science.1261164))
 
-20. Jetter J, Gu H, Zhang H, Wuttig M, Chen X, Greer JR, James RD, Quandt E. 2019 Tuning crystallographic compatibility to enhance shape memory in ceramics. Phys. Rev. Mater., 3, 093603. (doi:10.1103/PhysRevMaterials.3.093603)
+20. Jetter J, Gu H, Zhang H, Wuttig M, Chen X, Greer JR, James RD, Quandt E. 2019 Tuning crystallographic compatibility to enhance shape memory in ceramics. Phys. Rev. Mater., 3, 093603. ([doi:10.1103/PhysRevMaterials.3.093603](http://dx.doi.org/10.1103/PhysRevMaterials.3.093603))
 
-21. Overvelde JT, De Jong TA, Shevchenko Y, Becerra SA, Whitesides GM, Weaver JC, Hoberman C, Bertoldi K. 2016 A three-dimensional actuated origami-inspired transformable metamaterial with multiple degrees of freedom. Nat. Commun., 7, 1–8. (doi:10.1038/ncomms10929)
+21. Overvelde JT, De Jong TA, Shevchenko Y, Becerra SA, Whitesides GM, Weaver JC, Hoberman C, Bertoldi K. 2016 A three-dimensional actuated origami-inspired transformable metamaterial with multiple degrees of freedom. Nat. Commun., 7, 1–8. ([doi:10.1038/ncomms10929](http://dx.doi.org/10.1038/ncomms10929))
 
-22. Cai J, Deng X, Feng J, Zhou Y. 2015 Geometric design and mechanical behavior of a deployable cylinder with Miura origami. Smart Mater. Struct., 24, 125031. (doi:10.1088/0964-1726/24/12/125031)
+22. Cai J, Deng X, Feng J, Zhou Y. 2015 Geometric design and mechanical behavior of a deployable cylinder with Miura origami. Smart Mater. Struct., 24, 125031. ([doi:10.1088/0964-1726/24/12/125031](http://dx.doi.org/10.1088/0964-1726/24/12/125031))
 
-23. Silverberg JL, Evans AA, McLeod L, Hayward RC, Hull T, Santangelo CD, Cohen I. 2014 Using origami design principles to fold reprogrammable mechanical metamaterials. Science, 345, 647–650. (doi:10.1126/science.1252876)
+23. Silverberg JL, Evans AA, McLeod L, Hayward RC, Hull T, Santangelo CD, Cohen I. 2014 Using origami design principles to fold reprogrammable mechanical metamaterials. Science, 345, 647–650. ([doi:10.1126/science.1252876](http://dx.doi.org/10.1126/science.1252876))
 
-24. Wei ZY, Guo ZV, Dudte L, Liang HY, Mahadevan L. 2013 Geometric mechanics of periodic pleated origami. Phys. Rev. Lett., 110, 215501. (doi:10.1103/PhysRevLett.110.215501)
+24. Wei ZY, Guo ZV, Dudte L, Liang HY, Mahadevan L. 2013 Geometric mechanics of periodic pleated origami. Phys. Rev. Lett., 110, 215501. ([doi:10.1103/PhysRevLett.110.215501](http://dx.doi.org/10.1103/PhysRevLett.110.215501))
 
-25. Schenk M, Guest SD. 2013 Geometry of Miura-folded metamaterials. Proc. Natl Acad. Sci. USA, 110, 3276–3281. (doi:10.1073/pnas.1217998110)
+25. Schenk M, Guest SD. 2013 Geometry of Miura-folded metamaterials. Proc. Natl Acad. Sci. USA, 110, 3276–3281. ([doi:10.1073/pnas.1217998110](http://dx.doi.org/10.1073/pnas.1217998110))
 
-26. Na JH, Evans AA, Bae J, Chiappelli MC, Santangelo CD, Lang RJ, Hull TC, Hayward RC. 2015 Programming reversibly self-folding origami with micropatterned photo-crosslinkable polymer trilayers. Adv. Mater., 27, 79–85. (doi:10.1002/adma.201403510)
+26. Na JH, Evans AA, Bae J, Chiappelli MC, Santangelo CD, Lang RJ, Hull TC, Hayward RC. 2015 Programming reversibly self-folding origami with micropatterned photo-crosslinkable polymer trilayers. Adv. Mater., 27, 79–85. ([doi:10.1002/adma.201403510](http://dx.doi.org/10.1002/adma.201403510))
 
 27. Miura K. 1985 Method of packaging and deployment of large membranes in space. The Institute of Space and Astronautical Science report, 618, 1–9.
 
 28. Hull T. 1994 On the mathematics of flat origamis. *Congressus numerantium* pp. 215–224.
 
-29. Hull TC *et al.* 2002 Modelling the folding of paper into three dimensions using affine transformations. Linear Algebra Appl., 348, 273–282. (doi:10.1016/S0024-3795(01)00608-5)
+29. Hull TC *et al.* 2002 Modelling the folding of paper into three dimensions using affine transformations. Linear Algebra Appl., 348, 273–282. ([doi:10.1016/S0024-3795(01)00608-5](http://dx.doi.org/10.1016/S0024-3795%2801%2900608-5))
 
-30. Lang RJ, Howell L. 2018 Rigidly foldable quadrilateral meshes from angle arrays. J. Mech. Rob., 10, 021004. (doi:10.1115/1.4038972)
+30. Lang RJ, Howell L. 2018 Rigidly foldable quadrilateral meshes from angle arrays. J. Mech. Rob., 10, 021004. ([doi:10.1115/1.4038972](http://dx.doi.org/10.1115/1.4038972))
 
-31. Feng F, Dang X, James RD, Plucinsky P. 2020 The designs and deformations of rigidly and flat-foldable origami. J. Mech. Phys. Solids, 142, 104018. (doi:10.1016/j.jmps.2020.104018)
+31. Feng F, Dang X, James RD, Plucinsky P. 2020 The designs and deformations of rigidly and flat-foldable origami. J. Mech. Phys. Solids, 142, 104018. ([doi:10.1016/j.jmps.2020.104018](http://dx.doi.org/10.1016/j.jmps.2020.104018))
 
-32. Asaro R, Tiller W. 1972 Interface morphology development during stress corrosion cracking: Part I. Via surface diffusion. Metall. Mater. Trans. B, 3, 1789–1796. (doi:10.1007/BF02642562)
+32. Asaro R, Tiller W. 1972 Interface morphology development during stress corrosion cracking: Part I. Via surface diffusion. Metall. Mater. Trans. B, 3, 1789–1796. ([doi:10.1007/BF02642562](http://dx.doi.org/10.1007/BF02642562))
 
-33. Gao H, Nix WD. 1999 Surface roughening of heteroepitaxial thin films. Annu. Rev. Mater. Sci., 29, 173–209. (doi:10.1146/annurev.matsci.29.1.173)
+33. Gao H, Nix WD. 1999 Surface roughening of heteroepitaxial thin films. Annu. Rev. Mater. Sci., 29, 173–209. ([doi:10.1146/annurev.matsci.29.1.173](http://dx.doi.org/10.1146/annurev.matsci.29.1.173))
 
-34. Kukta R, Freund L. 1997 Minimum energy configuration of epitaxial material clusters on a lattice-mismatched substrate. J. Mech. Phys. Solids, 45, 1835–1860. (doi:10.1016/S0022-5096(97)00031-8)
+34. Kukta R, Freund L. 1997 Minimum energy configuration of epitaxial material clusters on a lattice-mismatched substrate. J. Mech. Phys. Solids, 45, 1835–1860. ([doi:10.1016/S0022-5096(97)00031-8](http://dx.doi.org/10.1016/S0022-5096%2897%2900031-8))
 
-35. Spencer B. 1999 Asymptotic derivation of the glued-wetting-layer model and contact-angle condition for Stranski-Krastanow islands. Phys. Rev. B, 59, 2011–2017. (doi:10.1103/PhysRevB.59.2011)
+35. Spencer B. 1999 Asymptotic derivation of the glued-wetting-layer model and contact-angle condition for Stranski-Krastanow islands. Phys. Rev. B, 59, 2011–2017. ([doi:10.1103/PhysRevB.59.2011](http://dx.doi.org/10.1103/PhysRevB.59.2011))
 
-36. Spencer B, Meiron D. 1994 Nonlinear evolution of the stress-driven morphological instability in a 2-dimensional semi-infinite solid. Acta Metall. Mater., 42, 3629–3641. (doi:10.1016/0956-7151(94)90429-4)
+36. Spencer B, Meiron D. 1994 Nonlinear evolution of the stress-driven morphological instability in a 2-dimensional semi-infinite solid. Acta Metall. Mater., 42, 3629–3641. ([doi:10.1016/0956-7151(94)90429-4](http://dx.doi.org/10.1016/0956-7151%2894%2990429-4))
 
-37. Spencer B, Tersoff J. 1997 Equilibrium shapes and properties of epitaxially strained islands. Phys. Rev. Lett., 79, 4858–4861. (doi:10.1103/PhysRevLett.79.4858)
+37. Spencer B, Tersoff J. 1997 Equilibrium shapes and properties of epitaxially strained islands. Phys. Rev. Lett., 79, 4858–4861. ([doi:10.1103/PhysRevLett.79.4858](http://dx.doi.org/10.1103/PhysRevLett.79.4858))
 
-38. Spencer B, Tersoff J. 2010 Asymmetry and shape transitions of epitaxially strained islands on vicinal surfaces. Appl. Phys. Lett., 96, 073114. (doi:10.1063/1.3318256)
+38. Spencer B, Tersoff J. 2010 Asymmetry and shape transitions of epitaxially strained islands on vicinal surfaces. Appl. Phys. Lett., 96, 073114. ([doi:10.1063/1.3318256](http://dx.doi.org/10.1063/1.3318256))
 
-39. Xiang Y, Weinan E. 2004 Misfit elastic energy and a continuum model for epitaxial growth with elasticity on vicinal surfaces. Phys. Rev. B, 69, 035409. (doi:10.1103/PhysRevB.69.035409)
+39. Xiang Y, Weinan E. 2004 Misfit elastic energy and a continuum model for epitaxial growth with elasticity on vicinal surfaces. Phys. Rev. B, 69, 035409. ([doi:10.1103/PhysRevB.69.035409](http://dx.doi.org/10.1103/PhysRevB.69.035409))
 
-40. Stangl J, Holỳ V, Bauer G. 2004 Structural properties of self-organized semiconductor nanostructures. Rev. Mod. Phys., 76, 725. (doi:10.1103/RevModPhys.76.725)
+40. Stangl J, Holỳ V, Bauer G. 2004 Structural properties of self-organized semiconductor nanostructures. Rev. Mod. Phys., 76, 725. ([doi:10.1103/RevModPhys.76.725](http://dx.doi.org/10.1103/RevModPhys.76.725))
 
-41. Crismale V, Friedrich M. 2020 Equilibrium configurations for epitaxially strained films and material voids in three-dimensional linear elasticity. Arch. Ration. Mech. Anal., 237, 1041–1098. (doi:10.1007/s00205-020-01525-3)
+41. Crismale V, Friedrich M. 2020 Equilibrium configurations for epitaxially strained films and material voids in three-dimensional linear elasticity. Arch. Ration. Mech. Anal., 237, 1041–1098. ([doi:10.1007/s00205-020-01525-3](http://dx.doi.org/10.1007/s00205-020-01525-3))
 
-42. Bella P, Goldman M, Zwicknagl B. 2015 Study of island formation in epitaxially strained films on unbounded domains. Arch. Ration. Mech. Anal., 218, 163–217. (doi:10.1007/s00205-015-0858-x)
+42. Bella P, Goldman M, Zwicknagl B. 2015 Study of island formation in epitaxially strained films on unbounded domains. Arch. Ration. Mech. Anal., 218, 163–217. ([doi:10.1007/s00205-015-0858-x](http://dx.doi.org/10.1007/s00205-015-0858-x))
 
-43. Bonacini M. 2013 Epitaxially strained elastic films: the case of anisotropic surface energies. ESAIM Control Optim. Calc. Var., 19, 167–189. (doi:10.1051/cocv/2012003)
+43. Bonacini M. 2013 Epitaxially strained elastic films: the case of anisotropic surface energies. ESAIM Control Optim. Calc. Var., 19, 167–189. ([doi:10.1051/cocv/2012003](http://dx.doi.org/10.1051/cocv/2012003))
 
-44. Bonnetier E, Chambolle A. 2002 Computing the equilibrium configuration of epitaxially strained crystalline films. SIAM J. Appl. Math., 62, 1093–1121. (doi:10.1137/S0036139900368571)
+44. Bonnetier E, Chambolle A. 2002 Computing the equilibrium configuration of epitaxially strained crystalline films. SIAM J. Appl. Math., 62, 1093–1121. ([doi:10.1137/S0036139900368571](http://dx.doi.org/10.1137/S0036139900368571))
 
-45. Fonseca I, Leoni G, Morini M. 2017 Equilibria and dislocations in epitaxial growth. Nonlinear Anal., 154, 88–121. (doi:10.1016/j.na.2016.10.013)
+45. Fonseca I, Leoni G, Morini M. 2017 Equilibria and dislocations in epitaxial growth. Nonlinear Anal., 154, 88–121. ([doi:10.1016/j.na.2016.10.013](http://dx.doi.org/10.1016/j.na.2016.10.013))
 
-46. Fonseca I, Fusco N, Leoni G, Morini M. 2007 Equilibrium configurations of epitaxially strained crystalline films: existence and regularity results. Arch. Ration. Mech. Anal., 186, 477–537. (doi:10.1007/s00205-007-0082-4)
+46. Fonseca I, Fusco N, Leoni G, Morini M. 2007 Equilibrium configurations of epitaxially strained crystalline films: existence and regularity results. Arch. Ration. Mech. Anal., 186, 477–537. ([doi:10.1007/s00205-007-0082-4](http://dx.doi.org/10.1007/s00205-007-0082-4))
 
-47. Fusco N, Morini M. 2012 Equilibrium configurations of epitaxially strained elastic films: second order minimality conditions and qualitative properties of solutions. Arch. Ration. Mech. Anal., 203, 247–327. (doi:10.1007/s00205-011-0451-x)
+47. Fusco N, Morini M. 2012 Equilibrium configurations of epitaxially strained elastic films: second order minimality conditions and qualitative properties of solutions. Arch. Ration. Mech. Anal., 203, 247–327. ([doi:10.1007/s00205-011-0451-x](http://dx.doi.org/10.1007/s00205-011-0451-x))
 
-48. Goldman M, Zwicknagl B. 2014 Scaling law and reduced models for epitaxially strained crystalline films. SIAM J. Math. Anal., 46, 1–24. (doi:10.1137/120897250)
+48. Goldman M, Zwicknagl B. 2014 Scaling law and reduced models for epitaxially strained crystalline films. SIAM J. Math. Anal., 46, 1–24. ([doi:10.1137/120897250](http://dx.doi.org/10.1137/120897250))
 
-49. Kreutz LC, Piovano P. 2021 Microscopic validation of a variational model of epitaxially strained crystalline films. SIAM J. Math. Anal., 53, 453–490. (doi:10.1137/19M1240010)
+49. Kreutz LC, Piovano P. 2021 Microscopic validation of a variational model of epitaxially strained crystalline films. SIAM J. Math. Anal., 53, 453–490. ([doi:10.1137/19M1240010](http://dx.doi.org/10.1137/19M1240010))
 
-50. Chambolle A, Solci M. 2007 Interaction of a bulk and a surface energy with a geometrical constraint. SIAM J. Math. Anal., 39, 77–102. (doi:10.1137/060649173)
+50. Chambolle A, Solci M. 2007 Interaction of a bulk and a surface energy with a geometrical constraint. SIAM J. Math. Anal., 39, 77–102. ([doi:10.1137/060649173](http://dx.doi.org/10.1137/060649173))
 
-51. Fonseca I, Pratelli A, Zwicknagl B. 2014 Shapes of epitaxially grown quantum dots. Arch. Ration. Mech. Anal., 214, 359–401. (doi:10.1007/s00205-014-0767-4)
+51. Fonseca I, Pratelli A, Zwicknagl B. 2014 Shapes of epitaxially grown quantum dots. Arch. Ration. Mech. Anal., 214, 359–401. ([doi:10.1007/s00205-014-0767-4](http://dx.doi.org/10.1007/s00205-014-0767-4))
 
-52. Fonseca I, Fusco N, Leoni G, Morini M. 2018 A model for dislocations in epitaxially strained elastic films. J. Math. Pures Appl. (9), 111, 126–160. (doi:10.1016/j.matpur.2017.09.001)
+52. Fonseca I, Fusco N, Leoni G, Morini M. 2018 A model for dislocations in epitaxially strained elastic films. J. Math. Pures Appl. (9), 111, 126–160. ([doi:10.1016/j.matpur.2017.09.001](http://dx.doi.org/10.1016/j.matpur.2017.09.001))
 
-53. Tersoff J, Tromp R. 1993 Shape transition in growth of strained islands: spontaneous formation of quantum wires. Phys. Rev. Lett., 70, 2782. (doi:10.1103/PhysRevLett.70.2782)
+53. Tersoff J, Tromp R. 1993 Shape transition in growth of strained islands: spontaneous formation of quantum wires. Phys. Rev. Lett., 70, 2782. ([doi:10.1103/PhysRevLett.70.2782](http://dx.doi.org/10.1103/PhysRevLett.70.2782))
 
-54. Sutter P, Sutter E, Vescan L. 2005 Barrierless self assembly of Ge quantum dots on Si (001) substrates with high local vicinality. Appl. Phys. Lett., 87, 161916. (doi:10.1063/1.2108133)
+54. Sutter P, Sutter E, Vescan L. 2005 Barrierless self assembly of Ge quantum dots on Si (001) substrates with high local vicinality. Appl. Phys. Lett., 87, 161916. ([doi:10.1063/1.2108133](http://dx.doi.org/10.1063/1.2108133))
 
-55. Denker U *et al.* 2005 Lateral motion of SiGe islands driven by surface-mediated alloying. Phys. Rev. Lett., 94, 216103. (doi:10.1103/PhysRevLett.94.216103)
+55. Denker U *et al.* 2005 Lateral motion of SiGe islands driven by surface-mediated alloying. Phys. Rev. Lett., 94, 216103. ([doi:10.1103/PhysRevLett.94.216103](http://dx.doi.org/10.1103/PhysRevLett.94.216103))
 
-56. Ross FM, Tromp R, Reuter M. 1999 Transition states between pyramids and domes during Ge/Si island growth. Science, 286, 1931–1934. (doi:10.1126/science.286.5446.1931)
+56. Ross FM, Tromp R, Reuter M. 1999 Transition states between pyramids and domes during Ge/Si island growth. Science, 286, 1931–1934. ([doi:10.1126/science.286.5446.1931](http://dx.doi.org/10.1126/science.286.5446.1931))
 
-57. Elder KR, Provatas N, Berry J, Stefanovic P, Grant M. 2007 Phase-field crystal modeling and classical density functional theory of freezing. Phys. Rev. B, 75, 064107. (doi:10.1103/PhysRevB.75.064107)
+57. Elder KR, Provatas N, Berry J, Stefanovic P, Grant M. 2007 Phase-field crystal modeling and classical density functional theory of freezing. Phys. Rev. B, 75, 064107. ([doi:10.1103/PhysRevB.75.064107](http://dx.doi.org/10.1103/PhysRevB.75.064107))
 
-58. Haataja M, Müller J, Rutenberg A, Grant M. 2002 Dislocations and morphological instabilities: continuum modeling of misfitting heteroepitaxial films. Phys. Rev. B, 65, 165414. (doi:10.1103/PhysRevB.65.165414)
+58. Haataja M, Müller J, Rutenberg A, Grant M. 2002 Dislocations and morphological instabilities: continuum modeling of misfitting heteroepitaxial films. Phys. Rev. B, 65, 165414. ([doi:10.1103/PhysRevB.65.165414](http://dx.doi.org/10.1103/PhysRevB.65.165414))
 
-59. Jesson D, Pennycook S, Baribeau JM, Houghton D. 1993 Direct imaging of surface cusp evolution during strained-layer epitaxy and implications for strain relaxation. Phys. Rev. Lett., 71, 1744. (doi:10.1103/PhysRevLett.71.1744)
+59. Jesson D, Pennycook S, Baribeau JM, Houghton D. 1993 Direct imaging of surface cusp evolution during strained-layer epitaxy and implications for strain relaxation. Phys. Rev. Lett., 71, 1744. ([doi:10.1103/PhysRevLett.71.1744](http://dx.doi.org/10.1103/PhysRevLett.71.1744))
 
-60. Tersoff J, LeGoues F. 1994 Competing relaxation mechanisms in strained layers. Phys. Rev. Lett., 72, 3570. (doi:10.1103/PhysRevLett.72.3570)
+60. Tersoff J, LeGoues F. 1994 Competing relaxation mechanisms in strained layers. Phys. Rev. Lett., 72, 3570. ([doi:10.1103/PhysRevLett.72.3570](http://dx.doi.org/10.1103/PhysRevLett.72.3570))
 
-61. Gong Q, Offermans P, Notzel R, Koenraad PM, Wolter JH. 2004 Capping process of InAs/GaAs quantum dots studied by cross-sectional scanning tunneling microscopy. Appl. Phys. Lett., 85, 5697–5699. (doi:10.1063/1.1831564)
+61. Gong Q, Offermans P, Notzel R, Koenraad PM, Wolter JH. 2004 Capping process of InAs/GaAs quantum dots studied by cross-sectional scanning tunneling microscopy. Appl. Phys. Lett., 85, 5697–5699. ([doi:10.1063/1.1831564](http://dx.doi.org/10.1063/1.1831564))
 
-62. Berbezier I, Ronda A, Volpi F, Portavoce A. 2003 Morphological evolution of SiGe layers. Surf. Sci., 531, 231–243. (doi:10.1016/S0039-6028(03)00488-6)
+62. Berbezier I, Ronda A, Volpi F, Portavoce A. 2003 Morphological evolution of SiGe layers. Surf. Sci., 531, 231–243. ([doi:10.1016/S0039-6028(03)00488-6](http://dx.doi.org/10.1016/S0039-6028%2803%2900488-6))
 
-63. Schulze TP, Smereka P. 2012 Kinetic Monte Carlo simulation of heteroepitaxial growth: wetting layers, quantum dots, capping, and nanorings. Phys. Rev. B, 86, 235313. (doi:10.1103/PhysRevB.86.235313)
+63. Schulze TP, Smereka P. 2012 Kinetic Monte Carlo simulation of heteroepitaxial growth: wetting layers, quantum dots, capping, and nanorings. Phys. Rev. B, 86, 235313. ([doi:10.1103/PhysRevB.86.235313](http://dx.doi.org/10.1103/PhysRevB.86.235313))
 
-64. De Gennes PG. 1992 Soft matter. Rev. Mod. Phys., 64, 645. (doi:10.1103/RevModPhys.64.645)
+64. De Gennes PG. 1992 Soft matter. Rev. Mod. Phys., 64, 645. ([doi:10.1103/RevModPhys.64.645](http://dx.doi.org/10.1103/RevModPhys.64.645))
 
-65. Lubensky T. 1997 Soft condensed matter physics. Solid State Comm., 102, 187–197. (doi:10.1016/S0038-1098(96)00718-1)
+65. Lubensky T. 1997 Soft condensed matter physics. Solid State Comm., 102, 187–197. ([doi:10.1016/S0038-1098(96)00718-1](http://dx.doi.org/10.1016/S0038-1098%2896%2900718-1))
 
 66. Pochan D, Kumar S, Hammond N. 2019 Celebrating soft matter’s 15th Anniversary.
 
-67. Marchetti MC, Joanny JF, Ramaswamy S, Liverpool TB, Prost J, Rao M, Simha RA. 2013 Hydrodynamics of soft active matter. Rev. Mod. Phys., 85, 1143. (doi:10.1103/RevModPhys.85.1143)
+67. Marchetti MC, Joanny JF, Ramaswamy S, Liverpool TB, Prost J, Rao M, Simha RA. 2013 Hydrodynamics of soft active matter. Rev. Mod. Phys., 85, 1143. ([doi:10.1103/RevModPhys.85.1143](http://dx.doi.org/10.1103/RevModPhys.85.1143))
 
-68. Aloi A, Voets IK. 2018 Soft matter nanoscopy. Curr. Opin. Colloid & Interface Sci., 34, 59–73. (doi:10.1016/j.cocis.2018.03.001)
+68. Aloi A, Voets IK. 2018 Soft matter nanoscopy. Curr. Opin. Colloid & Interface Sci., 34, 59–73. ([doi:10.1016/j.cocis.2018.03.001](http://dx.doi.org/10.1016/j.cocis.2018.03.001))
 
-69. Shibayama M, Li X, Sakai T. 2018 Gels: from soft matter to biomatter. Ind. Eng. Chem. Res., 57, 1121–1128. (doi:10.1021/acs.iecr.7b04614)
+69. Shibayama M, Li X, Sakai T. 2018 Gels: from soft matter to biomatter. Ind. Eng. Chem. Res., 57, 1121–1128. ([doi:10.1021/acs.iecr.7b04614](http://dx.doi.org/10.1021/acs.iecr.7b04614))
 
-70. Assenza S, Mezzenga R. 2019 Soft condensed matter physics of foods and macronutrients. Nat. Rev. Phys., 1, 551–566. (doi:10.1038/s42254-019-0077-8)
+70. Assenza S, Mezzenga R. 2019 Soft condensed matter physics of foods and macronutrients. Nat. Rev. Phys., 1, 551–566. ([doi:10.1038/s42254-019-0077-8](http://dx.doi.org/10.1038/s42254-019-0077-8))
 
-71. McKenna GB. 2018 Soft matter: rubber and networks. Rep. Prog. Phys., 81, 066602. (doi:10.1088/1361-6633/aaafe2)
+71. McKenna GB. 2018 Soft matter: rubber and networks. Rep. Prog. Phys., 81, 066602. ([doi:10.1088/1361-6633/aaafe2](http://dx.doi.org/10.1088/1361-6633/aaafe2))
 
-72. Lagerwall JP, Scalia G. 2012 A new era for liquid crystal research: applications of liquid crystals in soft matter nano-, bio-and microtechnology. Curr. Appl. Phys., 12, 1387–1412. (doi:10.1016/j.cap.2012.03.019)
+72. Lagerwall JP, Scalia G. 2012 A new era for liquid crystal research: applications of liquid crystals in soft matter nano-, bio-and microtechnology. Curr. Appl. Phys., 12, 1387–1412. ([doi:10.1016/j.cap.2012.03.019](http://dx.doi.org/10.1016/j.cap.2012.03.019))
 
-73. Menzel AM. 2015 Tuned, driven, and active soft matter. Phys. Rep., 554, 1–45. (doi:10.1016/j.physrep.2014.10.001)
+73. Menzel AM. 2015 Tuned, driven, and active soft matter. Phys. Rep., 554, 1–45. ([doi:10.1016/j.physrep.2014.10.001](http://dx.doi.org/10.1016/j.physrep.2014.10.001))
 
-74. Whitesides GM, Grzybowski B. 2002 Self assembly at all scales. Science, 295, 2418–2421. (doi:10.1126/science.1070821)
+74. Whitesides GM, Grzybowski B. 2002 Self assembly at all scales. Science, 295, 2418–2421. ([doi:10.1126/science.1070821](http://dx.doi.org/10.1126/science.1070821))
 
 75. Pelesko JA. 2007 Self assembly: the science of things that put themselves together. Boca Raton, FL: CRC Press.
 
 76. Nagarajan R. 2019 Self assembly: from surfactants to nanoparticles. Hoboken, NJ: John Wiley & Sons.
 
-77. Grzelczak M, Vermant J, Furst EM, Liz-Marzán LM. 2010 Directed self assembly of nanoparticles. ACS Nano, 4, 3591–3605. (doi:10.1021/nn100869j)
+77. Grzelczak M, Vermant J, Furst EM, Liz-Marzán LM. 2010 Directed self assembly of nanoparticles. ACS Nano, 4, 3591–3605. ([doi:10.1021/nn100869j](http://dx.doi.org/10.1021/nn100869j))
 
-78. Li C, Li Q, Kaneti YV, Hou D, Yamauchi Y, Mai Y. 2020 Self assembly of block copolymers towards mesoporous materials for energy storage and conversion systems. Chem. Soc. Rev., 49, 4681–4736. (doi:10.1039/D0CS00021C)
+78. Li C, Li Q, Kaneti YV, Hou D, Yamauchi Y, Mai Y. 2020 Self assembly of block copolymers towards mesoporous materials for energy storage and conversion systems. Chem. Soc. Rev., 49, 4681–4736. ([doi:10.1039/D0CS00021C](http://dx.doi.org/10.1039/D0CS00021C))
 
-79. Habibi Y, Lucia LA, Rojas OJ. 2010 Cellulose nanocrystals: chemistry, self assembly, and applications. Chem. Rev., 110, 3479–3500. (doi:10.1021/cr900339w)
+79. Habibi Y, Lucia LA, Rojas OJ. 2010 Cellulose nanocrystals: chemistry, self assembly, and applications. Chem. Rev., 110, 3479–3500. ([doi:10.1021/cr900339w](http://dx.doi.org/10.1021/cr900339w))
 
-80. Stephanopoulos N. 2020 Hybrid nanostructures from the self assembly of proteins and DNA. Chem, 6, 364–405. (doi:10.1016/j.chempr.2020.01.012)
+80. Stephanopoulos N. 2020 Hybrid nanostructures from the self assembly of proteins and DNA. Chem, 6, 364–405. ([doi:10.1016/j.chempr.2020.01.012](http://dx.doi.org/10.1016/j.chempr.2020.01.012))
 
-81. Rothemund PW. 2006 Folding DNA to create nanoscale shapes and patterns. Nature, 440, 297–302. (doi:10.1038/nature04586)
+81. Rothemund PW. 2006 Folding DNA to create nanoscale shapes and patterns. Nature, 440, 297–302. ([doi:10.1038/nature04586](http://dx.doi.org/10.1038/nature04586))
 
-82. Zhang T, Hartl C, Frank K, Heuer-Jungemann A, Fischer S, Nickels PC, Nickel B, Liedl T. 2018 3D DNA origami crystals. Adv. Mater., 30, 1800273. (doi:10.1002/adma.201800273)
+82. Zhang T, Hartl C, Frank K, Heuer-Jungemann A, Fischer S, Nickels PC, Nickel B, Liedl T. 2018 3D DNA origami crystals. Adv. Mater., 30, 1800273. ([doi:10.1002/adma.201800273](http://dx.doi.org/10.1002/adma.201800273))
 
 83. Chaikin PM, Lubensky TC, Witten TA. 1995 Principles of condensed matter physics. Cambridge, UK: Cambridge University Press.
 
@@ -353,194 +357,194 @@ The authors gratefully acknowledges the Isaac Newton Institute for Mathematical 
 
 85. Alexander GP. 2018 Topology in liquid crystal phases. In *The Role of Topology in Materials*, pp. 229–257. Springer.
 
-86. Michieletto D, Marenduzzo D, Orlandini E, Turner MS. 2017 Ring polymers: threadings, knot electrophoresis and topological glasses. Polymers, 9, 349. (doi:10.3390/polym9080349)
+86. Michieletto D, Marenduzzo D, Orlandini E, Turner MS. 2017 Ring polymers: threadings, knot electrophoresis and topological glasses. Polymers, 9, 349. ([doi:10.3390/polym9080349](http://dx.doi.org/10.3390/polym9080349))
 
-87. Kleckner D, Irvine WT. 2013 Creation and dynamics of knotted vortices. Nat. Phys., 9, 253–258. (doi:10.1038/nphys2560)
+87. Kleckner D, Irvine WT. 2013 Creation and dynamics of knotted vortices. Nat. Phys., 9, 253–258. ([doi:10.1038/nphys2560](http://dx.doi.org/10.1038/nphys2560))
 
-88. Orlandini E. 2017 Statics and dynamics of DNA knotting. J. Phys. A: Math. Theor., 51, 053001. (doi:10.1088/1751-8121/aa9a4c)
+88. Orlandini E. 2017 Statics and dynamics of DNA knotting. J. Phys. A: Math. Theor., 51, 053001. ([doi:10.1088/1751-8121/aa9a4c](http://dx.doi.org/10.1088/1751-8121/aa9a4c))
 
-89. Van Oosten CL, Bastiaansen CW, Broer DJ. 2009 Printed artificial cilia from liquid crystal network actuators modularly driven by light. Nat. Mater., 8, 677–682. (doi:10.1038/nmat2487)
+89. Van Oosten CL, Bastiaansen CW, Broer DJ. 2009 Printed artificial cilia from liquid crystal network actuators modularly driven by light. Nat. Mater., 8, 677–682. ([doi:10.1038/nmat2487](http://dx.doi.org/10.1038/nmat2487))
 
-90. Lachenal X, Daynes S, Weaver PM. 2013 Review of morphing concepts and materials for wind turbine blade applications. Wind Energy, 16, 283–307. (doi:10.1002/we.531)
+90. Lachenal X, Daynes S, Weaver PM. 2013 Review of morphing concepts and materials for wind turbine blade applications. Wind Energy, 16, 283–307. ([doi:10.1002/we.531](http://dx.doi.org/10.1002/we.531))
 
-91. Zhao H, Hussain AM, Israr A, Vogt DM, Duduta M, Clarke DR, Wood RJ. 2020 A wearable soft haptic communicator based on dielectric elastomer actuators. Soft Rob., 7, 451–461. (doi:10.1089/soro.2019.0113)
+91. Zhao H, Hussain AM, Israr A, Vogt DM, Duduta M, Clarke DR, Wood RJ. 2020 A wearable soft haptic communicator based on dielectric elastomer actuators. Soft Rob., 7, 451–461. ([doi:10.1089/soro.2019.0113](http://dx.doi.org/10.1089/soro.2019.0113))
 
-92. Kim S, Cheung E, Sitti M. 2009 Wet self-cleaning of biologically inspired elastomer mushroom shaped microfibrillar adhesives. Langmuir, 25, 7196–7199. (doi:10.1021/la900732h)
+92. Kim S, Cheung E, Sitti M. 2009 Wet self-cleaning of biologically inspired elastomer mushroom shaped microfibrillar adhesives. Langmuir, 25, 7196–7199. ([doi:10.1021/la900732h](http://dx.doi.org/10.1021/la900732h))
 
-93. Truby RL, Lewis JA. 2016 Printing soft matter in three dimensions. Nature, 540, 371–378. (doi:10.1038/nature21003)
+93. Truby RL, Lewis JA. 2016 Printing soft matter in three dimensions. Nature, 540, 371–378. ([doi:10.1038/nature21003](http://dx.doi.org/10.1038/nature21003))
 
-94. Gladman AS, Matsumoto EA, Nuzzo RG, Mahadevan L, Lewis JA. 2016 Biomimetic 4D printing. Nature Mater., 15, 413–418. (doi:10.1038/nmat4544)
+94. Gladman AS, Matsumoto EA, Nuzzo RG, Mahadevan L, Lewis JA. 2016 Biomimetic 4D printing. Nature Mater., 15, 413–418. ([doi:10.1038/nmat4544](http://dx.doi.org/10.1038/nmat4544))
 
-95. Oliver K, Seddon A, Trask RS. 2016 Morphing in nature and beyond: a review of natural and synthetic shape-changing materials and mechanisms. J. Mater. Sci., 51, 10 663–10 689. (doi:10.1007/s10853-016-0295-8)
+95. Oliver K, Seddon A, Trask RS. 2016 Morphing in nature and beyond: a review of natural and synthetic shape-changing materials and mechanisms. J. Mater. Sci., 51, 10 663–10 689. ([doi:10.1007/s10853-016-0295-8](http://dx.doi.org/10.1007/s10853-016-0295-8))
 
-96. Jeon SJ, Hauser AW, Hayward RC. 2017 Shape-morphing materials from stimuli-responsive hydrogel hybrids. Acc. Chem. Res., 50, 161–169. (doi:10.1021/acs.accounts.6b00570)
+96. Jeon SJ, Hauser AW, Hayward RC. 2017 Shape-morphing materials from stimuli-responsive hydrogel hybrids. Acc. Chem. Res., 50, 161–169. ([doi:10.1021/acs.accounts.6b00570](http://dx.doi.org/10.1021/acs.accounts.6b00570))
 
-97. Modes C, Warner M. 2016 Shape-programmable materials. Phys. Today, 69, 32. (doi:10.1063/PT.3.3051)
+97. Modes C, Warner M. 2016 Shape-programmable materials. Phys. Today, 69, 32. ([doi:10.1063/PT.3.3051](http://dx.doi.org/10.1063/PT.3.3051))
 
 98. Warner M, Terentjev EM. 2007 Liquid Crystal Elastomers, vol. 120. Oxford, UK: Oxford University Press.
 
-99. Ula SW, Traugutt NA, Volpe RH, Patel RR, Yu K, Yakacki CM. 2018 Liquid crystal elastomers: an introduction and review of emerging technologies. Liq. Cryst. Rev., 6, 78–107. (doi:10.1080/21680396.2018.1530155)
+99. Ula SW, Traugutt NA, Volpe RH, Patel RR, Yu K, Yakacki CM. 2018 Liquid crystal elastomers: an introduction and review of emerging technologies. Liq. Cryst. Rev., 6, 78–107. ([doi:10.1080/21680396.2018.1530155](http://dx.doi.org/10.1080/21680396.2018.1530155))
 
-100. White TJ, Broer DJ. 2015 Programmable and adaptive mechanics with liquid crystal polymer networks and elastomers. Nat. Mater., 14, 1087–1098. (doi:10.1038/nmat4433)
+100. White TJ, Broer DJ. 2015 Programmable and adaptive mechanics with liquid crystal polymer networks and elastomers. Nat. Mater., 14, 1087–1098. ([doi:10.1038/nmat4433](http://dx.doi.org/10.1038/nmat4433))
 
 101. Kohn R. 2007 Energy-driven pattern formation. In *Int. congress of mathematicians*, volume 1, pp. 359–383. European Mathematical Society Zürich, Switzerland.
 
-102. Roessler UK, Bogdanov A, Pfleiderer C. 2006 Spontaneous skyrmion ground states in magnetic metals. Nature, 442, 797–801. (doi:10.1038/nature05056)
+102. Roessler UK, Bogdanov A, Pfleiderer C. 2006 Spontaneous skyrmion ground states in magnetic metals. Nature, 442, 797–801. ([doi:10.1038/nature05056](http://dx.doi.org/10.1038/nature05056))
 
-103. Braun HB. 2012 Topological effects in nanomagnetism: from superparamagnetism to chiral quantum solitons. Adv. Phys., 61, 1–116. (doi:10.1080/00018732.2012.663070)
+103. Braun HB. 2012 Topological effects in nanomagnetism: from superparamagnetism to chiral quantum solitons. Adv. Phys., 61, 1–116. ([doi:10.1080/00018732.2012.663070](http://dx.doi.org/10.1080/00018732.2012.663070))
 
-104. Donnelly C *et al.* 2020 Experimental observation of vortex rings in a bulk magnet. Nat. Phys., 17, 1–6. (doi:10.1038/s41567-020-01057-3)
+104. Donnelly C *et al.* 2020 Experimental observation of vortex rings in a bulk magnet. Nat. Phys., 17, 1–6. ([doi:10.1038/s41567-020-01057-3](http://dx.doi.org/10.1038/s41567-020-01057-3))
 
-105. Miltat J, Thiaville A. 2002 Vortex cores–smaller than small. Science, 298, 555–555. (doi:10.1126/science.1077704)
+105. Miltat J, Thiaville A. 2002 Vortex cores–smaller than small. Science, 298, 555–555. ([doi:10.1126/science.1077704](http://dx.doi.org/10.1126/science.1077704))
 
 106. Brown W. 1963 Micromagnetics. New York, NY: John Wiley & Sons.
 
-107. Di Fratta G, Muratov CB, Rybakov FN, Slastikov VV. 2020 Variational principles of micromagnetics revisited. SIAM J. Math. Anal., 52, 3580–3599. (doi:10.1137/19M1261365)
+107. Di Fratta G, Muratov CB, Rybakov FN, Slastikov VV. 2020 Variational principles of micromagnetics revisited. SIAM J. Math. Anal., 52, 3580–3599. ([doi:10.1137/19M1261365](http://dx.doi.org/10.1137/19M1261365))
 
-108. Bode M *et al.* 2007 Chiral magnetic order at surfaces driven by inversion asymmetry. Nature, 447, 190–193. (doi:10.1038/nature05802)
+108. Bode M *et al.* 2007 Chiral magnetic order at surfaces driven by inversion asymmetry. Nature, 447, 190–193. ([doi:10.1038/nature05802](http://dx.doi.org/10.1038/nature05802))
 
-109. Soumyanarayanan A, Reyren N, Fert A, Panagopoulos C. 2016 Emergent phenomena induced by spin–orbit coupling at surfaces and interfaces. Nature, 539, 509–517. (doi:10.1038/nature19820)
+109. Soumyanarayanan A, Reyren N, Fert A, Panagopoulos C. 2016 Emergent phenomena induced by spin–orbit coupling at surfaces and interfaces. Nature, 539, 509–517. ([doi:10.1038/nature19820](http://dx.doi.org/10.1038/nature19820))
 
 110. Hubert A, Schäfer R. 1998 Magnetic domains: the analysis of magnetic microstructures. New York, NY: Springer.
 
-111. Zutic I, Fabian J, Das Sarma S. 2004 Spintronics: fundamentals and applications. Rev. Mod. Phys., 76, 323–410. (doi:10.1103/RevModPhys.76.323)
+111. Zutic I, Fabian J, Das Sarma S. 2004 Spintronics: fundamentals and applications. Rev. Mod. Phys., 76, 323–410. ([doi:10.1103/RevModPhys.76.323](http://dx.doi.org/10.1103/RevModPhys.76.323))
 
-112. Bhatti S, Sbiaa R, Hirohata A, Ohno H, Fukami S, Piramanayagam SN. 2017 Spintronics based random access memory: a review. Mater. Today, 20, 530–548. (doi:10.1016/j.mattod.2017.07.007)
+112. Bhatti S, Sbiaa R, Hirohata A, Ohno H, Fukami S, Piramanayagam SN. 2017 Spintronics based random access memory: a review. Mater. Today, 20, 530–548. ([doi:10.1016/j.mattod.2017.07.007](http://dx.doi.org/10.1016/j.mattod.2017.07.007))
 
-113. Hellman F *et al.* 2017 Interface-induced phenomena in magnetism. Rev. Mod. Phys., 89, 025006. (doi:10.1103/RevModPhys.89.025006)
+113. Hellman F *et al.* 2017 Interface-induced phenomena in magnetism. Rev. Mod. Phys., 89, 025006. ([doi:10.1103/RevModPhys.89.025006](http://dx.doi.org/10.1103/RevModPhys.89.025006))
 
-114. Streubel R, Fischer P, Kronast F, Kravchuk VP, Sheka DD, Gaididei Y, Schmidt OG, Makarov D. 2016 Magnetism in curved geometries. J. Phys. D: Appl. Phys., 49, 363001. (doi:10.1088/0022-3727/49/36/363001)
+114. Streubel R, Fischer P, Kronast F, Kravchuk VP, Sheka DD, Gaididei Y, Schmidt OG, Makarov D. 2016 Magnetism in curved geometries. J. Phys. D: Appl. Phys., 49, 363001. ([doi:10.1088/0022-3727/49/36/363001](http://dx.doi.org/10.1088/0022-3727/49/36/363001))
 
-115. Fernández-Pacheco A, Streubel R, Fruchart O, Hertel R, Fischer P, Cowburn RP. 2017 Three-dimensional nanomagnetism. Nat. Commun., 8, 15756. (doi:10.1038/ncomms15756)
+115. Fernández-Pacheco A, Streubel R, Fruchart O, Hertel R, Fischer P, Cowburn RP. 2017 Three-dimensional nanomagnetism. Nat. Commun., 8, 15756. ([doi:10.1038/ncomms15756](http://dx.doi.org/10.1038/ncomms15756))
 
-116. Moriya T. 1960 Anisotropic superexchange interaction and weak ferromagnetism. Phys. Rev., 120, 91–98. (doi:10.1103/PhysRev.120.91)
+116. Moriya T. 1960 Anisotropic superexchange interaction and weak ferromagnetism. Phys. Rev., 120, 91–98. ([doi:10.1103/PhysRev.120.91](http://dx.doi.org/10.1103/PhysRev.120.91))
 
-117. Gaididei Y, Kravchuk VP, Sheka DD. 2014 Curvature effects in thin magnetic shells. Phys. Rev. Lett., 112, 257203. (doi:10.1103/PhysRevLett.112.257203)
+117. Gaididei Y, Kravchuk VP, Sheka DD. 2014 Curvature effects in thin magnetic shells. Phys. Rev. Lett., 112, 257203. ([doi:10.1103/PhysRevLett.112.257203](http://dx.doi.org/10.1103/PhysRevLett.112.257203))
 
-118. Di Fratta G, Slastikov V, Zarnescu A. 2019 On a sharp poincaré-type inequality on the 2-sphere and its application in micromagnetics. SIAM J. Math. Anal., 51, 3373–3387. (doi:10.1137/19M1238757)
+118. Di Fratta G, Slastikov V, Zarnescu A. 2019 On a sharp poincaré-type inequality on the 2-sphere and its application in micromagnetics. SIAM J. Math. Anal., 51, 3373–3387. ([doi:10.1137/19M1238757](http://dx.doi.org/10.1137/19M1238757))
 
-119. Lum GZ, Ye Z, Dong X, Marvi H, Erin O, Hu W, Sitti M. 2016 Shape-programmable magnetic soft matter. Proc. Natl Acad. Sci. USA, 113, E6007. (doi:10.1073/pnas.1608193113)
+119. Lum GZ, Ye Z, Dong X, Marvi H, Erin O, Hu W, Sitti M. 2016 Shape-programmable magnetic soft matter. Proc. Natl Acad. Sci. USA, 113, E6007. ([doi:10.1073/pnas.1608193113](http://dx.doi.org/10.1073/pnas.1608193113))
 
-120. Makarov D, Melzer M, Karnaushenko D, Schmidt OG. 2016 Shapeable magnetoelectronics. Appl. Phys. Rev., 3, 011101. (doi:10.1063/1.4938497)
+120. Makarov D, Melzer M, Karnaushenko D, Schmidt OG. 2016 Shapeable magnetoelectronics. Appl. Phys. Rev., 3, 011101. ([doi:10.1063/1.4938497](http://dx.doi.org/10.1063/1.4938497))
 
-121. Kaiser A, Snezhko A, Aranson IS. 2017 Flocking ferromagnetic colloids. Sci. Adv., 3, e1601469. (doi:10.1126/sciadv.1601469)
+121. Kaiser A, Snezhko A, Aranson IS. 2017 Flocking ferromagnetic colloids. Sci. Adv., 3, e1601469. ([doi:10.1126/sciadv.1601469](http://dx.doi.org/10.1126/sciadv.1601469))
 
-122. Xie H, Sun M, Fan X, Lin Z, Chen W, Wang L, Dong L, He Q. 2019 Reconfigurable magnetic microrobot swarm: multimode transformation, locomotion, and manipulation. Sci. Rob., 4, eaav8006. (doi:10.1126/scirobotics.aav8006)
+122. Xie H, Sun M, Fan X, Lin Z, Chen W, Wang L, Dong L, He Q. 2019 Reconfigurable magnetic microrobot swarm: multimode transformation, locomotion, and manipulation. Sci. Rob., 4, eaav8006. ([doi:10.1126/scirobotics.aav8006](http://dx.doi.org/10.1126/scirobotics.aav8006))
 
-123. Issa B, Obaidat IM, Albiss BA, Haik Y. 2013 Magnetic nanoparticles: surface effects and properties related to biomedicine applications. Int. J. Mol. Sci., 14, 21 266–21 305. (doi:10.3390/ijms141121266)
+123. Issa B, Obaidat IM, Albiss BA, Haik Y. 2013 Magnetic nanoparticles: surface effects and properties related to biomedicine applications. Int. J. Mol. Sci., 14, 21 266–21 305. ([doi:10.3390/ijms141121266](http://dx.doi.org/10.3390/ijms141121266))
 
-124. Gaididei Y, Yershov KV, Sheka DD, Kravchuk VP, Saxena A. 2019 Magnetization-induced shape transformations in flexible ferromagnetic rings. Phys. Rev. B, 99, 014404. (doi:10.1103/PhysRevB.99.014404)
+124. Gaididei Y, Yershov KV, Sheka DD, Kravchuk VP, Saxena A. 2019 Magnetization-induced shape transformations in flexible ferromagnetic rings. Phys. Rev. B, 99, 014404. ([doi:10.1103/PhysRevB.99.014404](http://dx.doi.org/10.1103/PhysRevB.99.014404))
 
-125. Brisbois CA, Tasinkevych M, Vázquez-Montejo P, Olvera de la Cruz M. 2019 Actuation of magnetoelastic membranes in precessing magnetic fields. Proc. Natl Acad. Sci. USA, 116, 2500. (doi:10.1073/pnas.1816731116)
+125. Brisbois CA, Tasinkevych M, Vázquez-Montejo P, Olvera de la Cruz M. 2019 Actuation of magnetoelastic membranes in precessing magnetic fields. Proc. Natl Acad. Sci. USA, 116, 2500. ([doi:10.1073/pnas.1816731116](http://dx.doi.org/10.1073/pnas.1816731116))
 
-126. Gong C *et al.* 2017 Discovery of intrinsic ferromagnetism in two-dimensional van der Waals crystals. Nature, 546, 265–269. (doi:10.1038/nature22060)
+126. Gong C *et al.* 2017 Discovery of intrinsic ferromagnetism in two-dimensional van der Waals crystals. Nature, 546, 265–269. ([doi:10.1038/nature22060](http://dx.doi.org/10.1038/nature22060))
 
-127. Novoselov KS, Mishchenko A, Carvalho A, Castro Neto AH. 2016 2d materials and van der Waals heterostructures. Science, 353, aac9439. (doi:10.1126/science.aac9439)
+127. Novoselov KS, Mishchenko A, Carvalho A, Castro Neto AH. 2016 2d materials and van der Waals heterostructures. Science, 353, aac9439. ([doi:10.1126/science.aac9439](http://dx.doi.org/10.1126/science.aac9439))
 
-128. Gibertini M, Koperski M, Morpurgo AF, Novoselov KS. 2019 Magnetic 2d materials and heterostructures. Nat. Nanotechnol., 14, 408–419. (doi:10.1038/s41565-019-0438-6)
+128. Gibertini M, Koperski M, Morpurgo AF, Novoselov KS. 2019 Magnetic 2d materials and heterostructures. Nat. Nanotechnol., 14, 408–419. ([doi:10.1038/s41565-019-0438-6](http://dx.doi.org/10.1038/s41565-019-0438-6))
 
-129. Mühlbauer S, Binz B, Jonietz F, Pfleiderer C, Rosch A, Neubauer A, Georgii R, Böni P. 2009 Skyrmion lattice in a chiral magnet. Science, 323, 915. (doi:10.1126/science.1166767)
+129. Mühlbauer S, Binz B, Jonietz F, Pfleiderer C, Rosch A, Neubauer A, Georgii R, Böni P. 2009 Skyrmion lattice in a chiral magnet. Science, 323, 915. ([doi:10.1126/science.1166767](http://dx.doi.org/10.1126/science.1166767))
 
-130. Back C *et al.* 2020 The 2020 skyrmionics roadmap. J. Phys. D: Appl. Phys., 53, 363001. (doi:10.1088/1361-6463/ab8418)
+130. Back C *et al.* 2020 The 2020 skyrmionics roadmap. J. Phys. D: Appl. Phys., 53, 363001. ([doi:10.1088/1361-6463/ab8418](http://dx.doi.org/10.1088/1361-6463/ab8418))
 
-131. Zhang X, Zhou Y, Song KM, Park TE, Xia J, Ezawa M, Liu X, Zhao W, Zhao G, Woo S. 2020 Skyrmion-electronics: writing, deleting, reading and processing magnetic skyrmions toward spintronic applications. J. Phys.: Condens. Matter, 32, 143001. (doi:10.1088/1361-648X/ab5488)
+131. Zhang X, Zhou Y, Song KM, Park TE, Xia J, Ezawa M, Liu X, Zhao W, Zhao G, Woo S. 2020 Skyrmion-electronics: writing, deleting, reading and processing magnetic skyrmions toward spintronic applications. J. Phys.: Condens. Matter, 32, 143001. ([doi:10.1088/1361-648X/ab5488](http://dx.doi.org/10.1088/1361-648X/ab5488))
 
 132. Bogdanov AN, Yablonskii D. 1989 Thermodynamically stable ‘vortices’ in magnetically ordered crystals. the mixed state of magnets. Zh. Eksp. Teor. Fiz, 95, 178.
 
-133. Melcher C. 2014 Chiral skyrmions in the plane. Proc. R. Soc. A., 470, 20140394. (doi:10.1098/rspa.2014.0394)
+133. Melcher C. 2014 Chiral skyrmions in the plane. Proc. R. Soc. A., 470, 20140394. ([doi:10.1098/rspa.2014.0394](http://dx.doi.org/10.1098/rspa.2014.0394))
 
-134. Bernand-Mantel A, Muratov CB, Simon TM. 2021 A quantitative description of skyrmions in ultrathin ferromagnetic films and rigidity of degree±1 harmonic maps from R2 to S2. Arch. Ration. Mech. Anal., 239, 219–299. (doi:10.1007/s00205-020-01575-7)
+134. Bernand-Mantel A, Muratov CB, Simon TM. 2021 A quantitative description of skyrmions in ultrathin ferromagnetic films and rigidity of degree±1 harmonic maps from $\mathbb{R}^{2}$ to $\mathbb{S}^{2}$. Arch. Ration. Mech. Anal., 239, 219–299. ([doi:10.1007/s00205-020-01575-7](http://dx.doi.org/10.1007/s00205-020-01575-7))
 
-135. Foster D, Kind C, Ackerman PJ, Tai JSB, Dennis MR, Smalyukh II. 2019 Two-dimensional skyrmion bags in liquid crystals and ferromagnets. Nat. Phys., 15, 655–659. (doi:10.1038/s41567-019-0476-x)
+135. Foster D, Kind C, Ackerman PJ, Tai JSB, Dennis MR, Smalyukh II. 2019 Two-dimensional skyrmion bags in liquid crystals and ferromagnets. Nat. Phys., 15, 655–659. ([doi:10.1038/s41567-019-0476-x](http://dx.doi.org/10.1038/s41567-019-0476-x))
 
-136. Rybakov FN, Kiselev NS. 2019 Chiral magnetic skyrmions with arbitrary topological charge. Phys. Rev. B, 99, 064437. (doi:10.1103/PhysRevB.99.064437)
+136. Rybakov FN, Kiselev NS. 2019 Chiral magnetic skyrmions with arbitrary topological charge. Phys. Rev. B, 99, 064437. ([doi:10.1103/PhysRevB.99.064437](http://dx.doi.org/10.1103/PhysRevB.99.064437))
 
-137. Yu XZ, Onose Y, Kanazawa N, Park JH, Han JH, Matsui Y, Nagaosa N, Tokura Y. 2010 Real-space observation of a two-dimensional skyrmion crystal. Nature, 465, 901–904. (doi:10.1038/nature09124)
+137. Yu XZ, Onose Y, Kanazawa N, Park JH, Han JH, Matsui Y, Nagaosa N, Tokura Y. 2010 Real-space observation of a two-dimensional skyrmion crystal. Nature, 465, 901–904. ([doi:10.1038/nature09124](http://dx.doi.org/10.1038/nature09124))
 
-138. Zannoni C. 2018 From idealised to predictive models of liquid crystals. Liq. Cryst., 45, 1–14. (doi:10.1080/02678292.2018.1512170)
+138. Zannoni C. 2018 From idealised to predictive models of liquid crystals. Liq. Cryst., 45, 1–14. ([doi:10.1080/02678292.2018.1512170](http://dx.doi.org/10.1080/02678292.2018.1512170))
 
-139. Tiberio G, Muccioli L, Berardi R, Zannoni C. 2009 Towards *in silico* liquid crystals. Realistic transition temperatures and physical properties for *n*-cyanobiphenyls via Molecular Dynamics simulations. ChemPhysChem, 10, 125–136. (doi:10.1002/cphc.200800231)
+139. Tiberio G, Muccioli L, Berardi R, Zannoni C. 2009 Towards *in silico* liquid crystals. Realistic transition temperatures and physical properties for *n*-cyanobiphenyls via Molecular Dynamics simulations. ChemPhysChem, 10, 125–136. ([doi:10.1002/cphc.200800231](http://dx.doi.org/10.1002/cphc.200800231))
 
-140. Berardi R, Muccioli L, Zannoni C. 2004 Can nematic transitions be predicted by atomistic simulations? A computational study of the odd-even effect. ChemPhysChem, 5, 104–111. (doi:10.1002/cphc.200300908)
+140. Berardi R, Muccioli L, Zannoni C. 2004 Can nematic transitions be predicted by atomistic simulations? A computational study of the odd-even effect. ChemPhysChem, 5, 104–111. ([doi:10.1002/cphc.200300908](http://dx.doi.org/10.1002/cphc.200300908))
 
-141. Shi J, Sidky H, Whitmer JK. 2020 Automated determination of *n*-cyanobiphenyl and *n*-cyanobiphenyl binary mixtures elastic constants in the nematic phase from molecular simulation. Mol. Syst. Des. Eng., 5, 1131–1136. (doi:10.1039/C9ME00065H)
+141. Shi J, Sidky H, Whitmer JK. 2020 Automated determination of *n*-cyanobiphenyl and *n*-cyanobiphenyl binary mixtures elastic constants in the nematic phase from molecular simulation. Mol. Syst. Des. Eng., 5, 1131–1136. ([doi:10.1039/C9ME00065H](http://dx.doi.org/10.1039/C9ME00065H))
 
-142. Roscioni OM, Muccioli L, Della Valle RG, Pizzirusso A, Ricci M, Zannoni C. 2013 Predicting the anchoring of liquid crystals at a solid surface: 5-cyanobiphenyl on cristobalite and glassy silica surfaces of increasing roughness. Langmuir, 29, 8950–8958. (doi:10.1021/la400857s)
+142. Roscioni OM, Muccioli L, Della Valle RG, Pizzirusso A, Ricci M, Zannoni C. 2013 Predicting the anchoring of liquid crystals at a solid surface: 5-cyanobiphenyl on cristobalite and glassy silica surfaces of increasing roughness. Langmuir, 29, 8950–8958. ([doi:10.1021/la400857s](http://dx.doi.org/10.1021/la400857s))
 
-143. Roscioni OM, Muccioli L, Zannoni C. 2017 Predicting the conditions for homeotropic anchoring of liquid crystals at a soft surface. 4-n-pentyl-4–cyanobiphenyl on alkylsilane self-assembled monolayers. ACS Appl. Mater. Interfaces, 9, 11 993–12 002. (doi:10.1021/acsami.6b16438)
+143. Roscioni OM, Muccioli L, Zannoni C. 2017 Predicting the conditions for homeotropic anchoring of liquid crystals at a soft surface. 4-n-pentyl-4–cyanobiphenyl on alkylsilane self-assembled monolayers. ACS Appl. Mater. Interfaces, 9, 11 993–12 002. ([doi:10.1021/acsami.6b16438](http://dx.doi.org/10.1021/acsami.6b16438))
 
 144. Palermo MF, Bazzanini F, Muccioli L, Zannoni C. 2017 Is the alignment of nematics on a polymer slab always along the rubbing direction? A molecular dynamics study. Liq. Cryst., 44, 1764–1774.
 
-145. Olivier Y, Muccioli L, Zannoni C. 2014 Quinquephenyl: the simplest rigid-rod-like nematic liquid crystal, or is it? An atomistic simulation. ChemPhysChem, 15, 1345–1355. (doi:10.1002/cphc.201301126)
+145. Olivier Y, Muccioli L, Zannoni C. 2014 Quinquephenyl: the simplest rigid-rod-like nematic liquid crystal, or is it? An atomistic simulation. ChemPhysChem, 15, 1345–1355. ([doi:10.1002/cphc.201301126](http://dx.doi.org/10.1002/cphc.201301126))
 
-146. Giri G *et al.* 2011 Tuning charge transport in solution-sheared organic semiconductors using lattice strain. Nature, 480, U504–U124. (doi:10.1038/nature10683)
+146. Giri G *et al.* 2011 Tuning charge transport in solution-sheared organic semiconductors using lattice strain. Nature, 480, U504–U124. ([doi:10.1038/nature10683](http://dx.doi.org/10.1038/nature10683))
 
-147. Noriega R, Salleo A, Spakowitz AJ. 2013 Chain conformations dictate multiscale charge transport phenomena in disordered semiconducting polymers. Proc. Natl Acad. Sci. USA, 110, 16 315–16 320. (doi:10.1073/pnas.1307158110)
+147. Noriega R, Salleo A, Spakowitz AJ. 2013 Chain conformations dictate multiscale charge transport phenomena in disordered semiconducting polymers. Proc. Natl Acad. Sci. USA, 110, 16 315–16 320. ([doi:10.1073/pnas.1307158110](http://dx.doi.org/10.1073/pnas.1307158110))
 
-148. Sassella A, Campione M, Papagni A, Goletti C, Bussetti G, Chiaradia P, Marcon V, Raos G. 2006 Strategies for two-dimensional growth of organic molecular films. Chem. Phys., 325, 193–206. (doi:10.1016/j.chemphys.2005.12.008)
+148. Sassella A, Campione M, Papagni A, Goletti C, Bussetti G, Chiaradia P, Marcon V, Raos G. 2006 Strategies for two-dimensional growth of organic molecular films. Chem. Phys., 325, 193–206. ([doi:10.1016/j.chemphys.2005.12.008](http://dx.doi.org/10.1016/j.chemphys.2005.12.008))
 
-149. Muccioli L, D’Avino G, Zannoni C. 2011 Simulation of vapor-phase deposition and growth of a pentacene thin film on c-60 (001). Adv. Mater., 23, 4532–4536. (doi:10.1002/adma.201101652)
+149. Muccioli L, D’Avino G, Zannoni C. 2011 Simulation of vapor-phase deposition and growth of a pentacene thin film on c-60 (001). Adv. Mater., 23, 4532–4536. ([doi:10.1002/adma.201101652](http://dx.doi.org/10.1002/adma.201101652))
 
-150. Krebs FC. 2009 Fabrication and processing of polymer solar cells: a review of printing and coating techniques. Sol. Energy Mater. Sol. Cells, 93, 394–412. (doi:10.1016/j.solmat.2008.10.004)
+150. Krebs FC. 2009 Fabrication and processing of polymer solar cells: a review of printing and coating techniques. Sol. Energy Mater. Sol. Cells, 93, 394–412. ([doi:10.1016/j.solmat.2008.10.004](http://dx.doi.org/10.1016/j.solmat.2008.10.004))
 
-151. Rossander LH, Dam HF, Carlé JE, Helgesen M, Rajkovic I, Corazza M, Krebs FC, Andreasen JW. 2017 In-line, roll-to-roll morphology analysis of organic solar cell active layers. Energy Environ. Sci., 10, 2411–2419. (doi:10.1039/C7EE01900A)
+151. Rossander LH, Dam HF, Carlé JE, Helgesen M, Rajkovic I, Corazza M, Krebs FC, Andreasen JW. 2017 In-line, roll-to-roll morphology analysis of organic solar cell active layers. Energy Environ. Sci., 10, 2411–2419. ([doi:10.1039/C7EE01900A](http://dx.doi.org/10.1039/C7EE01900A))
 
-152. Marchetti MC, Joanny JF, Ramaswamy S, Liverpool TB, Prost J, Rao M, Simha RA. 2013 Hydrodynamics of soft active matter. Rev. Mod. Phys., 85, 1143–1189. (doi:10.1103/RevModPhys.85.1143)
+152. Marchetti MC, Joanny JF, Ramaswamy S, Liverpool TB, Prost J, Rao M, Simha RA. 2013 Hydrodynamics of soft active matter. Rev. Mod. Phys., 85, 1143–1189. ([doi:10.1103/RevModPhys.85.1143](http://dx.doi.org/10.1103/RevModPhys.85.1143))
 
-153. Majumdar A, Marchetti MC, Virga EG. 2014 Perspectives in active liquid crystals. Phil. Trans. R. Soc. A, 372, 20130373. (doi:10.1098/rsta.2013.0373)
+153. Majumdar A, Marchetti MC, Virga EG. 2014 Perspectives in active liquid crystals. Phil. Trans. R. Soc. A, 372, 20130373. ([doi:10.1098/rsta.2013.0373](http://dx.doi.org/10.1098/rsta.2013.0373))
 
 154. Yeomans JM. 2016 The hydrodynamics of active systems. In *Soft Matter Self-Assembly* (eds CN Likos, F Sciortino, P Ziherl, E Zaccarelli), vol. 193 of *Proc. of the Int. School of Physics Enrico Fermi*, pp. 383–416. IOS Press Ebooks.
 
-155. Palermo MF, Pizzirusso A, Muccioli L, Zannoni C. 2013 An atomistic description of the nematic and smectic phases of 4-*n*-octyl-4’ cyanobiphenyl (8CB). J. Chem. Phys., 138, 204901. (doi:10.1063/1.4804270)
+155. Palermo MF, Pizzirusso A, Muccioli L, Zannoni C. 2013 An atomistic description of the nematic and smectic phases of 4-*n*-octyl-4’ cyanobiphenyl (8CB). J. Chem. Phys., 138, 204901. ([doi:10.1063/1.4804270](http://dx.doi.org/10.1063/1.4804270))
 
-156. Chami F, Wilson MR, Oganesyan VS. 2012 Molecular dynamics and EPR spectroscopic studies of 8CB liquid crystal. Soft Matter, 8, 6823–6833. (doi:10.1039/c2sm25429h)
+156. Chami F, Wilson MR, Oganesyan VS. 2012 Molecular dynamics and EPR spectroscopic studies of 8CB liquid crystal. Soft Matter, 8, 6823–6833. ([doi:10.1039/c2sm25429h](http://dx.doi.org/10.1039/c2sm25429h))
 
-157. Yan F, Earl DJ. 2012 Atomistic simulations of liquid crystal mixtures of alkoxy substituted phenylpyrimidines 2PhP and PhP14. J. Chem. Phys., 136, 124506. (doi:10.1063/1.3692731)
+157. Yan F, Earl DJ. 2012 Atomistic simulations of liquid crystal mixtures of alkoxy substituted phenylpyrimidines 2PhP and PhP14. J. Chem. Phys., 136, 124506. ([doi:10.1063/1.3692731](http://dx.doi.org/10.1063/1.3692731))
 
-158. Mukherjee B, Delle Site L, Kremer K, Peter C. 2012 Derivation of coarse grained models for multiscale simulation of liquid crystalline phase transitions. J. Phys. Chem. B, 116, 8474–8484. (doi:10.1021/jp212300d)
+158. Mukherjee B, Delle Site L, Kremer K, Peter C. 2012 Derivation of coarse grained models for multiscale simulation of liquid crystalline phase transitions. J. Phys. Chem. B, 116, 8474–8484. ([doi:10.1021/jp212300d](http://dx.doi.org/10.1021/jp212300d))
 
-159. Botu V. 2017 Machine learning force fields: construction, validation, and outlook. J. Phys. Chem. C., 121, 511–522. (doi:10.1021/acs.jpcc.6b10908)
+159. Botu V. 2017 Machine learning force fields: construction, validation, and outlook. J. Phys. Chem. C., 121, 511–522. ([doi:10.1021/acs.jpcc.6b10908](http://dx.doi.org/10.1021/acs.jpcc.6b10908))
 
-160. Zhang LF, Lin DY, Wang H, Car R, Weinan E. 2019 Active learning of uniformly accurate interatomic potentials for materials simulation. Phys. Rev. Mater., 3, 023804. (doi:10.1103/PhysRevMaterials.3.023804)
+160. Zhang LF, Lin DY, Wang H, Car R, Weinan E. 2019 Active learning of uniformly accurate interatomic potentials for materials simulation. Phys. Rev. Mater., 3, 023804. ([doi:10.1103/PhysRevMaterials.3.023804](http://dx.doi.org/10.1103/PhysRevMaterials.3.023804))
 
-161. Jackson NE, Webb MA, de Pablo JJ. 2019 Recent advances in machine learning towards multiscale soft materials design. Curr. Opin. Chem. Eng., 23, 106–114. (doi:10.1016/j.coche.2019.03.005)
+161. Jackson NE, Webb MA, de Pablo JJ. 2019 Recent advances in machine learning towards multiscale soft materials design. Curr. Opin. Chem. Eng., 23, 106–114. ([doi:10.1016/j.coche.2019.03.005](http://dx.doi.org/10.1016/j.coche.2019.03.005))
 
-162. Bedolla E, Padierna LC, Castaneda-Priego R. 2021 Machine learning for condensed matter physics. J. Phys. Cond. Matter, 33, 053001. (doi:10.1088/1361-648X/abb895)
+162. Bedolla E, Padierna LC, Castaneda-Priego R. 2021 Machine learning for condensed matter physics. J. Phys. Cond. Matter, 33, 053001. ([doi:10.1088/1361-648X/abb895](http://dx.doi.org/10.1088/1361-648X/abb895))
 
 163. Allen MP, Tildesley DJ. 2017 Computer Simulation of Liquids, (2nd edn) . Oxford, UK: Oxford University Press. https://doi.org/10.1093/oso/9780198803195.001.0001
 
 164. Zannoni C. 2016 The molecular dynamics method. an introduction. In *The WSPC Reference on Organic Electronics: Organic Semiconductors*, vol. 1 (eds JL Bredas, SR Marder) pp. 53–92. World Scientific.
 
-165. Rahimi M, Ramezani-Dakhel H, Zhang R, Ramirez-Hernandez A, Abbott NL, de Pablo JJ. 2017 Segregation of liquid crystal mixtures in topological defects. Nat. Commun., 8, 15064. (doi:10.1038/ncomms15064)
+165. Rahimi M, Ramezani-Dakhel H, Zhang R, Ramirez-Hernandez A, Abbott NL, de Pablo JJ. 2017 Segregation of liquid crystal mixtures in topological defects. Nat. Commun., 8, 15064. ([doi:10.1038/ncomms15064](http://dx.doi.org/10.1038/ncomms15064))
 
-166. Li FH, West J, Glushchenko A, Il Cheon C, Reznikov Y. 2006 Ferroelectric nanoparticle/liquid crystal colloids for display applications. J. Soc. Inform. Display, 14, 523–527. (doi:10.1889/1.2210802)
+166. Li FH, West J, Glushchenko A, Il Cheon C, Reznikov Y. 2006 Ferroelectric nanoparticle/liquid crystal colloids for display applications. J. Soc. Inform. Display, 14, 523–527. ([doi:10.1889/1.2210802](http://dx.doi.org/10.1889/1.2210802))
 
 167. Ball JM. 2017 Liquid crystals and their defects. In *Mathematical Thermodynamics of Complex Fluids* (eds E Feireisl, E Rocca), Lecture Notes in Mathematics, pp. 1–46. Cham: Springer.
 
-168. Skačej G, Zannoni C. 2021 The nematic-isotropic transition of the Lebwohl–Lasher model revisited. Phil. Trans. R. Soc. A, 379, 20200117. (doi:10.1098/rsta.2020.0117)
+168. Skačej G, Zannoni C. 2021 The nematic-isotropic transition of the Lebwohl–Lasher model revisited. Phil. Trans. R. Soc. A, 379, 20200117. ([doi:10.1098/rsta.2020.0117](http://dx.doi.org/10.1098/rsta.2020.0117))
 
-169. Smalyukh II. 2018 Liquid crystal colloids. Annu. Rev. Condens. Matter Phys., 9, 207–226. (doi:10.1146/annurev-conmatphys-033117-054102)
+169. Smalyukh II. 2018 Liquid crystal colloids. Annu. Rev. Condens. Matter Phys., 9, 207–226. ([doi:10.1146/annurev-conmatphys-033117-054102](http://dx.doi.org/10.1146/annurev-conmatphys-033117-054102))
 
-170. Wang Y, Zhang P, Chen JZ. 2017 Topological defects in an unconfined nematic fluid induced by single and double spherical colloidal particles. Phys. Rev. E, 96, 042702. (doi:10.1103/PhysRevE.96.042702)
+170. Wang Y, Zhang P, Chen JZ. 2017 Topological defects in an unconfined nematic fluid induced by single and double spherical colloidal particles. Phys. Rev. E, 96, 042702. ([doi:10.1103/PhysRevE.96.042702](http://dx.doi.org/10.1103/PhysRevE.96.042702))
 
-171. Alama S, Bronsard L, Lamy X. 2016 Minimizers of the Landau–de Gennes energy around a spherical colloid particle. Arch. Ration. Mech. Anal., 222, 427–450. (doi:10.1007/s00205-016-1005-z)
+171. Alama S, Bronsard L, Lamy X. 2016 Minimizers of the Landau–de Gennes energy around a spherical colloid particle. Arch. Ration. Mech. Anal., 222, 427–450. ([doi:10.1007/s00205-016-1005-z](http://dx.doi.org/10.1007/s00205-016-1005-z))
 
-172. Alama S, Bronsard L, Lamy X. 2018 Spherical particle in nematic liquid crystal under an external field: the saturn ring regime. J. Nonlinear Sci., 28, 1443–1465. (doi:10.1007/s00332-018-9456-z)
+172. Alama S, Bronsard L, Lamy X. 2018 Spherical particle in nematic liquid crystal under an external field: the saturn ring regime. J. Nonlinear Sci., 28, 1443–1465. ([doi:10.1007/s00332-018-9456-z](http://dx.doi.org/10.1007/s00332-018-9456-z))
 
-173. Bennett TP, D’Alessandro G, Daly KR. 2014 Multiscale models of colloidal dispersion of particles in nematic liquid crystals. Phys. Rev. E, 90, 062505. (doi:10.1103/PhysRevE.90.062505)
+173. Bennett TP, D’Alessandro G, Daly KR. 2014 Multiscale models of colloidal dispersion of particles in nematic liquid crystals. Phys. Rev. E, 90, 062505. ([doi:10.1103/PhysRevE.90.062505](http://dx.doi.org/10.1103/PhysRevE.90.062505))
 
 174. Berlyand L, Cioranescu D, Golovaty D. 2005 Homogenization of a Ginzburg–Landau model for a nematic liquid crystal with inclusions. J. de mathématiques pures et appliquées, 84, 97–136. https://doi.org/10.1016/j.matpur.2004.09.013
 
-175. Calderer MC, DeSimone A, Golovaty D, Panchenko A. 2014 An effective model for nematic liquid crystal composites with ferromagnetic inclusions. SIAM J. Appl. Math., 74, 237–262. (doi:10.1137/130910348)
+175. Calderer MC, DeSimone A, Golovaty D, Panchenko A. 2014 An effective model for nematic liquid crystal composites with ferromagnetic inclusions. SIAM J. Appl. Math., 74, 237–262. ([doi:10.1137/130910348](http://dx.doi.org/10.1137/130910348))
 
-176. Canevari G, Zarnescu A. 2020 Design of effective bulk potentials for nematic liquid crystals via colloidal homogenisation. Math. Models and Methods Appl. Sci., 30, 309–342. (doi:10.1142/S0218202520500086)
+176. Canevari G, Zarnescu A. 2020 Design of effective bulk potentials for nematic liquid crystals via colloidal homogenisation. Math. Models and Methods Appl. Sci., 30, 309–342. ([doi:10.1142/S0218202520500086](http://dx.doi.org/10.1142/S0218202520500086))
 
 177. Muševič I. 2017 Liquid crystal colloids. New York, NY: Springer.
 
-178. Eskandari Z, Silvestre N, Ejtehadi M. 2014 Particle selection through topographic templates in nematic colloids. Soft Matter, 10, 9681–9687. (doi:10.1039/C4SM02231A)
+178. Eskandari Z, Silvestre N, Ejtehadi M. 2014 Particle selection through topographic templates in nematic colloids. Soft Matter, 10, 9681–9687. ([doi:10.1039/C4SM02231A](http://dx.doi.org/10.1039/C4SM02231A))
 
-179. Li X *et al.* 2017 Directed self assembly of colloidal particles onto nematic liquid crystalline defects engineered by chemically patterned surfaces. ACS Nano, 11, 6492–6501. (doi:10.1021/acsnano.7b03641)
+179. Li X *et al.* 2017 Directed self assembly of colloidal particles onto nematic liquid crystalline defects engineered by chemically patterned surfaces. ACS Nano, 11, 6492–6501. ([doi:10.1021/acsnano.7b03641](http://dx.doi.org/10.1021/acsnano.7b03641))
 
-180. Varghese B, Cheong FC, Sindhu S, Yu T, Lim CT, Valiyaveettil S, Sow CH. 2006 Size selective assembly of colloidal particles on a template by directed self assembly technique. Langmuir, 22, 8248–8252. (doi:10.1021/la060732q)
+180. Varghese B, Cheong FC, Sindhu S, Yu T, Lim CT, Valiyaveettil S, Sow CH. 2006 Size selective assembly of colloidal particles on a template by directed self assembly technique. Langmuir, 22, 8248–8252. ([doi:10.1021/la060732q](http://dx.doi.org/10.1021/la060732q))
 
-181. Brezis H, Coron JM, Lieb EH. 1986 Harmonic maps with defects. Commun. Math. Phys., 107, 649–705. (doi:10.1007/BF01205490)
+181. Brezis H, Coron JM, Lieb EH. 1986 Harmonic maps with defects. Commun. Math. Phys., 107, 649–705. ([doi:10.1007/BF01205490](http://dx.doi.org/10.1007/BF01205490))

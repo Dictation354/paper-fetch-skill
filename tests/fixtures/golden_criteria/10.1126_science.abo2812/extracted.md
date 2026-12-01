@@ -6,18 +6,18 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8812
+token_estimate: 8726
 ---
 
 # Satellites reveal widespread decline in global lake water storage
 
-## Abstract
-
-Climate change and human activities increasingly threaten lakes that store 87% of Earth’s liquid surface fresh water. Yet, recent trends and drivers of lake volume change remain largely unknown globally. Here, we analyze the 1972 largest global lakes using three decades of satellite observations, climate data, and hydrologic models, finding statistically significant storage declines for 53% of these water bodies over the period 1992–2020. The net volume loss in natural lakes is largely attributable to climate warming, increasing evaporative demand, and human water consumption, whereas sedimentation dominates storage losses in reservoirs. We estimate that roughly one-quarter of the world’s population resides in a basin of a drying lake, underscoring the necessity of incorporating climate change and sedimentation impacts into sustainable water resources management.
-
 ## Editor’s summary
 
 The amount of water stored in large lakes has decreased over the past three decades due to both human and climatic drivers. Yao *et al*. used satellite observations, climate models, and hydrologic models to show that more than 50% of both large natural lakes and reservoirs experienced volume loss over this time (see the Perspective by Cooley). Their findings underscore the importance of better water management to protect essential ecosystem services such as freshwater storage, food supply, waterbird habitat, cycling of pollutants and nutrients, and recreation. —H. Jesse Smith
+
+## Abstract
+
+Climate change and human activities increasingly threaten lakes that store 87% of Earth’s liquid surface fresh water. Yet, recent trends and drivers of lake volume change remain largely unknown globally. Here, we analyze the 1972 largest global lakes using three decades of satellite observations, climate data, and hydrologic models, finding statistically significant storage declines for 53% of these water bodies over the period 1992–2020. The net volume loss in natural lakes is largely attributable to climate warming, increasing evaporative demand, and human water consumption, whereas sedimentation dominates storage losses in reservoirs. We estimate that roughly one-quarter of the world’s population resides in a basin of a drying lake, underscoring the necessity of incorporating climate change and sedimentation impacts into sustainable water resources management.
 
 ## Main Text
 
@@ -79,8 +79,6 @@ We thank A. Temme, C. Martin, S. Nerem, and J. Rosentreter for comments on the r
 
 **Competing interests:** The authors declare no competing interests.
 
-**License information:** Copyright © 2023 the authors, some rights reserved; exclusive licensee American Association for the Advancement of Science. No claim to original US government works. [https://www.sciencemag.org/about/science-licenses-journal-article-reuse](https://www.science.org/content/page/science-licenses-journal-article-reuse)
-
 ## Data and materials availability
 
 The Landsat images, including Landsat 5 Thematic Mapper, Landsat 7 Enhanced Thematic Mapper-plus, and Landsat 8 Operational Land Imager, are available from the US Geological Survey at [http://earthexplorer.usgs.gov](http://earthexplorer.usgs.gov) and the Google Earth Engine platform at [https://earthengine.google.com](https://earthengine.google.com). ICESat and ICESat-2 data are available from the National Snow and Ice Data Center (NSIDC) at [https://nsidc.org/data](https://nsidc.org/data). Water levels derived from ICESat-2 are available at [https://doi.org/10.5281/zenodo.4489056](https://doi.org/10.5281/zenodo.4489056). Water level products from radar altimeters can be downloaded from the Hydroweb at [http://hydroweb.theia-land.fr](http://hydroweb.theia-land.fr), the Database for Hydrological Time Series of Inland Waters (DAHITI) at [https://dahiti.dgfi.tum.de/en](https://dahiti.dgfi.tum.de/en), and the USDA Global Reservoir and Lake Monitor database at [https://ipad.fas.usda.gov/cropexplorer/global\_reservoir](https://ipad.fas.usda.gov/cropexplorer/global_reservoir). The CryoSat-2 data are available from the European Space Agency (ESA) at [https://earth.esa.int/eogateway/catalog/cryosat-products](https://earth.esa.int/eogateway/catalog/cryosat-products). The Global Reservoir Bathymetry Dataset can be downloaded from [https://dataverse.tdl.org/dataset.xhtml?persistentId=doi:10.18738/T8/TO5HJG](https://dataverse.tdl.org/dataset.xhtml?persistentId=doi:10.18738/T8/TO5HJG). The Global Surface Water (GSW) dataset is available from [https://global-surface-water.appspot.com/](https://global-surface-water.appspot.com/) and the Google Earth Engine platform at [https://earthengine.google.com](https://earthengine.google.com). Reservoir sedimentation survey data from the US Army Corps can be accessed at [https://water.usace.army.mil/](https://water.usace.army.mil/) and [https://nicholasinstitute.duke.edu/reservoir-national-trends/sediment/](https://nicholasinstitute.duke.edu/reservoir-national-trends/sediment/). USGS gauge data can be downloaded from [https://waterdata.usgs.gov/nwis/](https://waterdata.usgs.gov/nwis/), US Army Corps gauge data can be downloaded from [https://water.usace.army.mil/](https://water.usace.army.mil/) and [https://nicholasinstitute.duke.edu/reservoir-data/](https://nicholasinstitute.duke.edu/reservoir-data/), California Department of Water Resources gauge data can be downloaded from [https://cdec.water.ca.gov/](https://cdec.water.ca.gov/), gauge data from Texas Water Development Board can be downloaded from [https://waterdatafortexas.org/reservoirs/statewide](https://waterdatafortexas.org/reservoirs/statewide), gauge data from Spain can be downloaded from [https://ceh.cedex.es/anuarioaforos/afo/embalse-nombre.asp](https://ceh.cedex.es/anuarioaforos/afo/embalse-nombre.asp), and gauge data from Bureau of Meteorology in Australia can be downloaded from [http://www.bom.gov.au/waterdata/](http://www.bom.gov.au/waterdata/). The HydroLAKES database can be downloaded from [https://www.hydrosheds.org/page/hydrolakes](https://www.hydrosheds.org/page/hydrolakes). The Georeferenced global Dams And Reservoir dataset (GeoDAR) can be downloaded from [https://doi.org/10.5281/zenodo.6163413](https://doi.org/10.5281/zenodo.6163413). The database of Roller-Compacted Concrete (RCC) dams can be accessed at [http://www.rccdams.co.uk/](http://www.rccdams.co.uk/). The Global Lake area, Climate, and Population (GLCP) dataset can be downloaded at [https://portal.edirepository.org/nis/mapbrowse?packageid=edi.394.4](https://portal.edirepository.org/nis/mapbrowse?packageid=edi.394.4). The HydroSHEDS dataset can be downloaded from [https://hydrosheds.org/page/overview](https://hydrosheds.org/page/overview). The Climatic Research Unit (CRU) data are available from [https://crudata.uea.ac.uk/cru/data/hrg/](https://crudata.uea.ac.uk/cru/data/hrg/). ECMWF Reanalysis v5 (ERA5) data are available from [https://www.ecmwf.int/en/forecasts/datasets/reanalysis-datasets/era5](https://www.ecmwf.int/en/forecasts/datasets/reanalysis-datasets/era5). Modern-Era Retrospective analysis for Research and Applications version 2 (MERRA-2) are available from [https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/](https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/). Multi-Source Weighted-Ensemble Precipitation (MSWEP) are available from [https://www.gloh2o.org/mswep/](https://www.gloh2o.org/mswep/). Global Historical Climatology Network data are available from [https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-monthly](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-monthly). Global Land Evaporation Amsterdam Model (GLEAM) data are available from [https://www.gleam.eu/](https://www.gleam.eu/). Global Reach-scale A priori Discharge Estimates for SWOT (GRADES) dataset can be downloaded from [https://www.reachhydro.org/home/records/grades](https://www.reachhydro.org/home/records/grades). The reconstructed human water use data derived from four global hydrologic models can be downloaded from [https://zenodo.org/record/1209296#.YZPcr2DMKM8](https://zenodo.org/record/1209296#.YZPcr2DMKM8). The water body masks delineated from the GSW dataset, lake volume time series derived from Landsat images and satellite altimeters, lake volume trend estimates, attribution, and all validation analyses are available on the Zenodo data repository at [https://zenodo.org/record/7946043](https://zenodo.org/record/7946043). Water storage trends and drivers of studied large lakes are available in the interactive map at [https://cires.colorado.edu/globallakes](https://cires.colorado.edu/globallakes).
@@ -99,7 +97,7 @@ Figs. S1 to S11
 
 References ([*56*](https://www.science.org/doi/10.1126/science.abo2812#R56)*–*[*100*](https://www.science.org/doi/10.1126/science.abo2812#R100))
 
-[Download, PDF (3.75 MB)](https://www.science.org/doi/suppl/10.1126/science.abo2812/suppl_file/science.abo2812_sm.pdf)
+[science.abo2812\_sm.pdf, PDF (3.75 MB)](https://www.science.org/doi/suppl/10.1126/science.abo2812/suppl_file/science.abo2812_sm.pdf)
 
 ## References (100 total, showing 100)
 
@@ -135,7 +133,7 @@ References ([*56*](https://www.science.org/doi/10.1126/science.abo2812#R56)*–*
 
 16. D. Tokuda, H. Kim, D. Yamazaki, T. Oki, Development of a coupled simulation framework representing the lake and river continuum of mass and energy (TCHOIR v1.0). <em>Geosci. Model Dev.</em><strong>14</strong>, 5669–5693 (2021). https://doi.org/10.5194/gmd-14-5669-2021
 
-17. C. Schwatke, D. Dettmering, W. Bosch, F. Seitz, DAHITI–an innovative approach for estimating water level time series over inland waters using multi-mission satellite altimetry. <em>Hydrol. Earth Syst. Sci.</em><strong>19</strong>, 4345–4364 (2015). https://doi.org/10.5194/hess-19-4345-2015
+17. C. Schwatke, D. Dettmering, W. Bosch, F. Seitz, DAHITI – an innovative approach for estimating water level time series over inland waters using multi-mission satellite altimetry. <em>Hydrol. Earth Syst. Sci.</em><strong>19</strong>, 4345–4364 (2015). https://doi.org/10.5194/hess-19-4345-2015
 
 18. T. Busker, A. de Roo, E. Gelati, C. Schwatke, M. Adamovic, B. Bisselink, J.-F. Pekel, A. Cottam, A global lake and reservoir volume analysis using a surface water dataset and satellite altimetry. <em>Hydrol. Earth Syst. Sci.</em><strong>23</strong>, 669–690 (2019). https://doi.org/10.5194/hess-23-669-2019
 
@@ -171,7 +169,7 @@ References ([*56*](https://www.science.org/doi/10.1126/science.abo2812#R56)*–*
 
 34. V. Mishra, K. Thirumalai, S. Jain, S. Aadhar, Unprecedented drought in South India and recent water scarcity. <em>Environ. Res. Lett.</em><strong>16</strong>, 054007 (2021). https://doi.org/10.1088/1748-9326/abf289
 
-35. M. Venkatappa, N. Sasaki, P. Han, I. Abe, Impacts of droughts and floods on croplands and crop production in Southeast Asia-An application of Google Earth Engine. <em>Sci. Total Environ.</em><strong>795</strong>, 148829 (2021). https://doi.org/10.1016/j.scitotenv.2021.148829
+35. M. Venkatappa, N. Sasaki, P. Han, I. Abe, Impacts of droughts and floods on croplands and crop production in Southeast Asia - An application of Google Earth Engine. <em>Sci. Total Environ.</em><strong>795</strong>, 148829 (2021). https://doi.org/10.1016/j.scitotenv.2021.148829
 
 36. A. I. J. M. van Dijk, H. E. Beck, R. S. Crosbie, R. A. M. De Jeu, Y. Y. Liu, G. M. Podger, B. Timbal, N. R. Viney, The Millennium Drought in southeast Australia (2001-2009): Natural and human causes and implications for water resources, ecosystems, economy, and society. <em>Water Resour. Res.</em><strong>49</strong>, 1040–1057 (2013). https://doi.org/10.1002/wrcr.20123
 
@@ -207,7 +205,7 @@ References ([*56*](https://www.science.org/doi/10.1126/science.abo2812#R56)*–*
 
 52. C. R. Schwalm, W. R. L. Anderegg, A. M. Michalak, J. B. Fisher, F. Biondi, G. Koch, M. Litvak, K. Ogle, J. D. Shaw, A. Wolf, D. N. Huntzinger, K. Schaefer, R. Cook, Y. Wei, Y. Fang, D. Hayes, M. Huang, A. Jain, H. Tian, Global patterns of drought recovery. *Nature* **548**, 202–205 (2017). https://doi.org/10.1038/nature23021
 
-53. *Ramsar Sites Information Service* (Ramsar, accessed 24 November 2021); https://rsis.ramsar.org/.
+53. *Ramsar Sites Information Service* (Ramsar, accessed 24 November 2021); [https://rsis.ramsar.org/](https://rsis.ramsar.org/).
 
 54. W. S. Breffle, D. Muralidharan, R. P. Donovan, F. Liu, A. Mukherjee, Y. Jin, Socioeconomic evaluation of the impact of natural resource stressors on human-use services in the Great Lakes environment: A Lake Michigan case study. <em>Resour. Policy</em><strong>38</strong>, 152–161 (2013). https://doi.org/10.1016/j.resourpol.2012.10.004
 
@@ -259,9 +257,9 @@ References ([*56*](https://www.science.org/doi/10.1126/science.abo2812#R56)*–*
 
 78. S. Rost, D. Gerten, A. Bondeau, W. Lucht, J. Rohwer, S. Schaphoff, Agricultural green and blue water consumption and its influence on the global water system. <em>Water Resour. Res.</em><strong>44</strong>, W09405 (2008). https://doi.org/10.1029/2007wr006331
 
-79. N. Hanasaki, S. Kanae, T. Oki, K. Masuda, K. Motoya, N. Shirakawa, Y. Shen, K. Tanaka, An integrated model for the assessment of global water resources–Part 2: Applications and assessments. <em>Hydrol. Earth Syst. Sci.</em><strong>12</strong>, 1027–1037 (2008). https://doi.org/10.5194/hess-12-1027-2008
+79. N. Hanasaki, S. Kanae, T. Oki, K. Masuda, K. Motoya, N. Shirakawa, Y. Shen, K. Tanaka, An integrated model for the assessment of global water resources – Part 2: Applications and assessments. <em>Hydrol. Earth Syst. Sci.</em><strong>12</strong>, 1027–1037 (2008). https://doi.org/10.5194/hess-12-1027-2008
 
-80. N. Hanasaki, S. Kanae, T. Oki, K. Masuda, K. Motoya, N. Shirakawa, Y. Shen, K. Tanaka, An integrated model for the assessment of global water resources–Part 1: Model description and input meteorological forcing. <em>Hydrol. Earth Syst. Sci.</em><strong>12</strong>, 1007–1025 (2008). https://doi.org/10.5194/hess-12-1007-2008
+80. N. Hanasaki, S. Kanae, T. Oki, K. Masuda, K. Motoya, N. Shirakawa, Y. Shen, K. Tanaka, An integrated model for the assessment of global water resources – Part 1: Model description and input meteorological forcing. <em>Hydrol. Earth Syst. Sci.</em><strong>12</strong>, 1007–1025 (2008). https://doi.org/10.5194/hess-12-1007-2008
 
 81. L. P. H. van Beek, Y. Wada, M. F. P. Bierkens, Global monthly water stress: 1. Water balance and water availability. <em>Water Resour. Res.</em><strong>47</strong>, W07517 (2011). https://doi.org/10.1029/2010wr009791
 
@@ -297,7 +295,7 @@ References ([*56*](https://www.science.org/doi/10.1126/science.abo2812#R56)*–*
 
 97. M. F. Meyer, S. G. Labou, A. N. Cramer, M. R. Brousil, B. T. Luff, The global lake area, climate, and population dataset. <em>Sci. Data</em><strong>7</strong>, 174 (2020). https://doi.org/10.1038/s41597-020-0517-4
 
-98. Center for International Earth Science Information Network Gridded Population of the World Version 4 (GPWv4): Population Count, Revision 11 (accessed Aug 31, 2022); https://sedac.ciesin.columbia.edu/data/collection/gpw-v4.
+98. Center for International Earth Science Information Network Gridded Population of the World Version 4 (GPWv4): Population Count, Revision 11 (accessed Aug 31, 2022); [https://sedac.ciesin.columbia.edu/data/collection/gpw-v4](https://sedac.ciesin.columbia.edu/data/collection/gpw-v4).
 
 99. M. Konar, C. Dalin, S. Suweis, N. Hanasaki, A. Rinaldo, I. Rodriguez-Iturbe, Water for food: The global virtual water trade network. <em>Water Resour. Res.</em><strong>47</strong>, 1–17 (2011). https://doi.org/10.1029/2010wr010307
 

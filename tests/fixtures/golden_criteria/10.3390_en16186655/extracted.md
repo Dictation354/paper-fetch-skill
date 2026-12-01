@@ -6,10 +6,26 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 21316
+token_estimate: 21420
 ---
 
 # LESS Spark Ignition Engine: An Innovative Alternative to the Crankshaft Mechanism
+
+<sup>1</sup>
+
+G-Drill/LESS Engineering, Thessalonikis 30, Agios Ioannis Rentis, GR-18233 Pireaus, Greece
+
+<sup>2</sup>
+
+FEAC Engineering P.C., GR-26442 Patras, Greece
+
+<sup>3</sup>
+
+Department of Mechanical Engineering Educators, School of Pedagogical and Technological Education (ASPETE), GR-15122 Marousi, Greece
+
+<sup>\*</sup>
+
+Author to whom correspondence should be addressed.
 
 ## Abstract
 
@@ -801,37 +817,37 @@ An original engine kinematic mechanism was applied to an SI combustion engine an
 
 - The current LESS-2 engine prototype performance is significantly improved in comparison with the previous engine versions. However additional improvement steps are necessary, in order for the new engine to be competitive in the market, and ready for actual application in the field. Such modifications include, but are not limited to, the following:
 
-○
+  ○
 
-The redesign of the LESS component profiles, to secure hydrodynamic lubrication during the whole engine cycle;
+  The redesign of the LESS component profiles, to secure hydrodynamic lubrication during the whole engine cycle;
 
-○
+  ○
 
-The redesign of the piston and combustion chamber geometry;
+  The redesign of the piston and combustion chamber geometry;
 
-○
+  ○
 
-The improved design of the inlet and exhaust manifold, to increase the volumetric efficiency;
+  The improved design of the inlet and exhaust manifold, to increase the volumetric efficiency;
 
-○
+  ○
 
-An improved path for the valve opening/closure (valve kinematics);
+  An improved path for the valve opening/closure (valve kinematics);
 
-○
+  ○
 
-The specification of the optimum number of inlet valves per cylinder;
+  The specification of the optimum number of inlet valves per cylinder;
 
-○
+  ○
 
-Modified optimum valve timing, in combination with the number of valves and the valve path;
+  Modified optimum valve timing, in combination with the number of valves and the valve path;
 
-○
+  ○
 
-The specification of the optimum position of spark plug;
+  The specification of the optimum position of spark plug;
 
-○
+  ○
 
-The redesign of the disk type camshaft, or a change to an alternative camshaft design.
+  The redesign of the disk type camshaft, or a change to an alternative camshaft design.
 - After a detailed theoretical and experimental campaign, all the problematic areas of engine operation, and the respective actions for improvement, have been defined, and are expected to be implemented in the next upcoming stage of engine development.
 - As soon as the new engine overcomes these remaining deficiencies, it is expected to become largely competitive in the market, as it presents a high degree of simplicity and, consequently, cost reduction, in comparison with a traditional reciprocating combustion engine.
 - The new engine configuration seems to be especially interesting for several markets, such as hybrid propulsion, and energy supply in a variety of small-sized energy consumers and portable applications.
@@ -882,7 +898,7 @@ The authors declare no conflict of interest.
 
 9. Andersson, Ö.; Börjesson, P. The Greenhouse Gas Emissions of an Electrified Vehicle Combined with Renewable Fuels: Life Cycle Assessment and Policy Implications. Appl. Energy **2021**, 289, 116621. https://doi.org/10.1016/j.apenergy.2021.116621
 
-10. Ovrum, E.; Longva, T.; Hammer, L.S.; Rivedal, N.H.; Endresen, Ø.; Eide, M. DNV. Maritime Forecast to 2050. 2022. Available online: www.dnv.com/maritime-forecast (accessed on 31 August 2023).
+10. Ovrum, E.; Longva, T.; Hammer, L.S.; Rivedal, N.H.; Endresen, Ø.; Eide, M. DNV. Maritime Forecast to 2050. 2022. Available online: [www.dnv.com/maritime-forecast](http://www.dnv.com/maritime-forecast) (accessed on 31 August 2023).
 
 11. IASTEC. Position Paper. Available online: https://iastec.org/position-paper (accessed on 23 July 2023).
 

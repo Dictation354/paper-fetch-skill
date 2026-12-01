@@ -28,11 +28,17 @@ def test_science_label_promotion_is_idempotent_and_semantic(heading, kind):
     _science_html.science_before_block_normalization(soup.article)
     assert str(soup) == once
     promoted = soup.select_one("." + kind.replace("_", "-"))
-    assert promoted is not None and promoted.parent == soup.article
-    assert promoted.select_one("a")["href"] == "https://example.org/data"
+    owner = soup.select_one("#acknowledgments")
     assert (
-        soup.select_one("#acknowledgments").get_text(" ", strip=True)
-        == "Acknowledgments Funding: Grant. Thanks."
+        promoted is not None
+        and promoted.find_parent("section", id="acknowledgments") is owner
+    )
+    assert promoted.select_one("a")["href"] == "https://example.org/data"
+    source_text = owner.get_text(" ", strip=True)
+    assert (
+        source_text.index("Grant.")
+        < source_text.index("repository")
+        < source_text.index("Thanks.")
     )
     assert [
         h["kind"] for h in collect_html_section_hints(soup) if h["heading"] == heading
@@ -64,7 +70,7 @@ def test_science_does_not_promote_other_or_hidden_paragraphs(paragraph):
     [
         "",
         """<div class="table-wrap-foot"><p><sup>a</sup> First <em>note</em>.
-<a href="/data">data</a><a href="/download">Download slide</a></p></div>
+<a href="/data">data</a><a class="fig-view-orig" href="/DownloadFile/DownloadImage.aspx?image=t.png">Download slide</a></p></div>
 <div class="table-wrap-foot"><p><sup>b</sup> Second <strong>note</strong>.</p></div>""",
     ],
 )

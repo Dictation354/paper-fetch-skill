@@ -89,6 +89,25 @@ def test_original_source_contains_the_complete_discovered_collection(row):
         )
         for t in row["targets"]
     }
+    if row["provider"] == "aip" and row["include_body"]:
+        from urllib.parse import parse_qs, urlsplit
+
+        from bs4 import BeautifulSoup
+
+        source = BeautifulSoup((REPO_ROOT / row["source_input"]).read_bytes(), "lxml")
+        figures = source.select(".fig-section[data-id]")
+        assert len(figures) == 4
+        for figure in figures:
+            preview = figure.select_one(".graphic-wrap img")["src"]
+            wrapper = figure.select_one(".fig-orig > .download-slide")["href"]
+            direct = parse_qs(urlsplit(wrapper).query)["image"][0]
+            preview = capture_url_identity(preview, provider="aip")
+            direct = capture_url_identity(direct, provider="aip")
+            # The archive captured the smaller rendition. The published
+            # download control on that same object also specifies the original.
+            assert preview != direct and preview in actual and direct in expected
+            actual.remove(preview)
+            actual.add(direct)
     if row["provider"] == "acs" and row["include_body"]:
         from bs4 import BeautifulSoup
 

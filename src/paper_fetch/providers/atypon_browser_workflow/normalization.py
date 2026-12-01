@@ -6,7 +6,6 @@ import copy
 import os
 import re
 import urllib.parse
-from collections.abc import Callable
 from typing import Any
 
 from bs4 import Tag
@@ -21,9 +20,6 @@ from ...extraction.html.assets.figures import SILVERCHAIR_FIGURE_CONTAINER_SELEC
 from ...extraction.html.inline import (
     normalize_html_inline_text,
     render_html_inline_node,
-)
-from ...extraction.html.semantics import (
-    ABSTRACT_ATTR_TOKENS as ABSTRACT_TOKENS,
 )
 from ...extraction.html.semantics import (
     ANCILLARY_TOKENS,
@@ -459,47 +455,14 @@ def _table_like_nodes(container: Tag) -> list[Tag]:
     return _dedupe_top_level_nodes(nodes)
 
 
-def _first_abstract_node(container: Tag) -> Tag | None:
-    nodes = _abstract_nodes(container)
-    return nodes[0] if nodes else None
-
-
-def _is_front_matter_teaser_figure(
-    node: Tag, *, abstract_anchor: Tag | None = None
-) -> bool:
-    if _caption_label(node, kind="Figure") != "Figure":
-        return False
-    if any(token in _ancestor_identity_text(node) for token in ABSTRACT_TOKENS):
-        return True
-    if abstract_anchor is None:
-        return False
-    return abstract_anchor in node.find_all_next()
-
-
-def _drop_front_matter_teaser_figures(container: Tag) -> None:
-    abstract_anchor = _first_abstract_node(container)
-    if abstract_anchor is None:
-        return
-    for node in list(container.find_all("figure")):
-        if isinstance(node, Tag) and _is_front_matter_teaser_figure(
-            node, abstract_anchor=abstract_anchor
-        ):
-            node.decompose()
-
-
 def _drop_table_blocks(container: Tag) -> None:
     for node in list(_table_like_nodes(container)):
         if isinstance(node, Tag):
             node.decompose()
 
 
-def _figure_like_nodes(
-    container: Tag,
-    *,
-    is_front_matter_teaser_figure: Callable[..., bool] | None = None,
-) -> list[Tag]:
+def _figure_like_nodes(container: Tag) -> list[Tag]:
     table_nodes = _table_like_nodes(container)
-    abstract_anchor = _first_abstract_node(container)
     nodes: list[Tag] = []
     for selector in (
         ".figure-wrap",
@@ -518,13 +481,6 @@ def _figure_like_nodes(
                 or _is_descendant(match, table_node)
                 or _is_descendant(table_node, match)
                 for table_node in table_nodes
-            ):
-                continue
-            if (
-                is_front_matter_teaser_figure is not None
-                and is_front_matter_teaser_figure(
-                    match, abstract_anchor=abstract_anchor
-                )
             ):
                 continue
             identity = _ancestor_identity_text(match)
@@ -706,17 +662,11 @@ def _normalize_table_blocks(
     return entries
 
 
-def _normalize_figure_blocks(
-    container: Tag, publisher: str, rendered_captions: list[dict[str, str]] | None
-) -> None:
+def _normalize_figure_blocks(container: Tag) -> None:
     soup = _soup_root(container)
     if soup is None:
         return
-    profile = _publisher_profile(publisher)
-    for node in _figure_like_nodes(
-        container,
-        is_front_matter_teaser_figure=profile.is_front_matter_teaser_figure,
-    ):
+    for node in _figure_like_nodes(container):
         if not isinstance(node, Tag) or node.parent is None:
             continue
         label = _caption_label(node, kind="Figure")
@@ -725,19 +675,6 @@ def _normalize_figure_blocks(
             continue
         block = soup.new_tag("p")
         block.string = f"**{label}** {caption}".strip()
-        if rendered_captions is not None and caption:
-            rendered_captions.append(
-                {
-                    "dom_id": str(
-                        node.get("id")
-                        or node.get("data-content-id")
-                        or node.get("data-id")
-                        or ""
-                    ),
-                    "url": _table_image_url(node),
-                    "caption": str(block.string),
-                }
-            )
         block["data-paper-fetch-markdown"] = "1"
         node.replace_with(block)
 
@@ -746,8 +683,6 @@ def _normalize_special_blocks(
     container: Tag,
     publisher: str,
     losses: SemanticLosses | None = None,
-    *,
-    rendered_captions: list[dict[str, str]] | None = None,
 ) -> list[dict[str, str]]:
     profile = _publisher_profile(publisher)
     hook = profile.dom_hooks.before_block_normalization
@@ -762,11 +697,8 @@ def _normalize_special_blocks(
     _normalize_inline_formula_image_nodes(container, losses)
     _normalize_boxed_text_blocks(container)
     table_entries = _normalize_table_blocks(container, publisher)
-    _normalize_figure_blocks(container, publisher, rendered_captions)
+    _normalize_figure_blocks(container)
     _normalize_non_table_inline_blocks(container)
-    hook = profile.dom_hooks.after_block_normalization
-    if hook is not None:
-        hook(container)
     return table_entries
 
 
@@ -780,17 +712,14 @@ __all__ = [
     "_direct_child_with_parent",
     "_display_formula_nodes",
     "_display_formula_replacement",
-    "_drop_front_matter_teaser_figures",
     "_drop_table_blocks",
     "_equation_label",
     "_figure_like_nodes",
-    "_first_abstract_node",
     "_formula_image_markdown",
     "_formula_image_url_from_node",
     "_inline_math_replacement_target",
     "_insert_split_paragraph",
     "_is_display_formula_math",
-    "_is_front_matter_teaser_figure",
     "_is_glossary_table",
     "_is_non_table_paragraph_node",
     "_join_non_table_text_fragments",

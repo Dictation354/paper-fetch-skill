@@ -5,15 +5,15 @@ from __future__ import annotations
 import calendar
 import re
 import xml.etree.ElementTree as ET
-from collections.abc import Mapping
+from collections.abc import Callable, Iterator, Mapping
 from copy import deepcopy
-from dataclasses import dataclass, field
-from pathlib import Path
+from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 
 from ..formula.validation import capture_formula_diagnostics, formula_document
-from ..models import SemanticLosses
-from ..publication_dates import PublicationDate, citation_date, publication_date
+from ..models import Section, SemanticLosses
+from ..models.render import render_section
+from ..publication_dates import PublicationDate, publication_date
 from ..publisher_identity import extract_doi, normalize_doi
 from ..reason_codes import (
     STRUCTURED_ARTICLE_NOT_FULLTEXT,
@@ -40,6 +40,7 @@ from ._article_markdown_common import (
 )
 from ._article_markdown_jats_blocks import (
     JATS_BLOCK_LOCAL_NAMES,
+    _element_id,
     _figure_entry,
     _heading_text,
     _href,
@@ -65,6 +66,7 @@ class JatsExtraction:
     body_section_count: int = 0
     body_paragraph_count: int = 0
     body_char_count: int = 0
+    body_sections: list[Section] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -124,12 +126,8 @@ def assess_jats_body_availability(
         if short_policy
         else max(1, int(min_body_chars))
     )
-    has_body_structure = extraction.body_section_count > 0 or (
-        short_policy and extraction.body_paragraph_count > 0
-    )
-    accepted = bool(
-        has_body_structure
-        and extraction.body_paragraph_count > 0
+    accepted = (
+        extraction.body_paragraph_count > 0
         and extraction.body_char_count >= effective_min_chars
     )
     if accepted:
@@ -138,7 +136,7 @@ def assess_jats_body_availability(
             if short_policy
             else "structured_body_sections"
         )
-    elif not has_body_structure or extraction.body_paragraph_count <= 0:
+    elif extraction.body_paragraph_count <= 0:
         reason = STRUCTURED_MISSING_BODY_SECTIONS
     else:
         reason = STRUCTURED_ARTICLE_NOT_FULLTEXT
@@ -319,24 +317,6 @@ def extract_jats_metadata(
     return metadata
 
 
-def _render_inline_child_without_tail(
-    child: ET.Element,
-    *,
-    source_url: str = "",
-    formula_renders: list[FormulaRenderResult] | None = None,
-) -> str:
-    wrapper = ET.Element("p")
-    clone = deepcopy(child)
-    clone.tail = None
-    wrapper.append(clone)
-    return render_inline_text(
-        wrapper,
-        skip_local_names=JATS_BLOCK_LOCAL_NAMES,
-        formula_renders=formula_renders,
-        source_url=source_url,
-    )
-
-
 def _flush_paragraph_parts(lines: list[str], parts: list[str]) -> None:
     text = normalize_inline_markup_text(join_xml_inline_parts(parts))
     parts.clear()
@@ -355,26 +335,34 @@ def _append_embedded_block(
 ) -> bool:
     local_name = xml_local_name(node.tag)
     if local_name == "fig":
-        entry = _figure_entry(node, source_url)
-        if entry is not None:
-            assets.append(entry)
-            if entry.get("link"):
-                lines.extend(render_figure_block(entry))
+        key = _element_id(node)
+        if not key:
+            figure_number = 1 + sum(item["kind"] == "figure" for item in assets)
+            key = f"jats:fig:{figure_number}"
+        entry = _figure_entry(node, source_url, fallback_key=key)
+        assets.append(entry)
+        if entry.get("link"):
+            lines.extend(render_figure_block(entry))
+        elif entry.get("caption"):
+            lines.extend([f"**{entry['heading']}** {entry['caption']}", ""])
         return True
     if local_name in {"table-wrap", "table"}:
-        entry, _lossy = _table_entry(node, source_url)
-        if entry is not None:
-            table_entries.append(entry)
-            assets.append(entry)
-            lines.extend(render_table_block(entry))
+        table_entry, _lossy = _table_entry(
+            node, source_url, fallback_key=f"jats:table:{len(assets) + 1}"
+        )
+        if table_entry is not None:
+            table_entries.append(table_entry)
+            assets.append(table_entry)
+            lines.extend(render_table_block(table_entry))
         return True
     if local_name == "disp-formula":
         result = render_display_formula_result(node, source_url=source_url)
         if result.lines:
             formula_renders.append(result)
-            entry = _formula_asset_entry(result)
-            if entry is not None:
-                assets.append(entry)
+            owner = _element_id(node) or f"jats:formula:{len(assets) + 1}"
+            for index, formula in enumerate(result.assets, 1):
+                key = owner if len(result.assets) == 1 else f"{owner}:{index}"
+                assets.append(dict(formula, key=key, anchor_key=key))
             lines.extend(result.lines)
         return True
     if local_name == "list":
@@ -436,13 +424,23 @@ def _render_paragraph_block(
         for child in iter_children(paragraph)
         if xml_local_name(child.tag) in JATS_BLOCK_LOCAL_NAMES
     }
-    if not embedded_blocks:
+
+    def render_inline(node: ET.Element) -> str:
+        start = len(formula_renders)
         text = render_inline_text(
-            paragraph,
+            node,
             skip_local_names=JATS_BLOCK_LOCAL_NAMES,
             formula_renders=formula_renders,
             source_url=source_url,
         )
+        for result in formula_renders[start:]:
+            for formula in result.assets:
+                key = f"jats:inline-formula:{len(assets) + 1}"
+                assets.append(dict(formula, key=key, anchor_key=key))
+        return text
+
+    if not embedded_blocks:
+        text = render_inline(paragraph)
         return [text, ""] if text else []
 
     lines: list[str] = []
@@ -459,13 +457,11 @@ def _render_paragraph_block(
                 formula_renders=formula_renders,
             )
         else:
-            paragraph_parts.append(
-                _render_inline_child_without_tail(
-                    child,
-                    source_url=source_url,
-                    formula_renders=formula_renders,
-                )
-            )
+            wrapper = ET.Element("p")
+            inline_child = deepcopy(child)
+            inline_child.tail = None
+            wrapper.append(inline_child)
+            paragraph_parts.append(render_inline(wrapper))
         if child.tail:
             paragraph_parts.append(_normalize_xml_character_data(child.tail))
     _flush_paragraph_parts(lines, paragraph_parts)
@@ -497,6 +493,30 @@ def _render_blocks(
         local_name = xml_local_name(child.tag)
         if local_name in {"title", "label"}:
             continue
+        if local_name == "disp-quote":
+            quote = _render_blocks(
+                child,
+                heading_level=heading_level,
+                source_url=source_url,
+                assets=assets,
+                table_entries=table_entries,
+                formula_renders=formula_renders,
+            )
+            lines.extend(
+                [
+                    *(
+                        f"> {line}".rstrip()
+                        for line in normalize_lines(quote).strip().splitlines()
+                    ),
+                    "",
+                ]
+            )
+            continue
+        if local_name == "term":
+            term = render_inline_text(child, source_url=source_url)
+            if term:
+                lines.extend([f"**{term}**", ""])
+            continue
         if local_name == "sec":
             child_lines = _render_blocks(
                 child,
@@ -522,23 +542,7 @@ def _render_blocks(
                 )
             )
             continue
-        if local_name == "fig":
-            entry = _figure_entry(child, source_url)
-            if entry is not None:
-                assets.append(entry)
-                if entry.get("link"):
-                    lines.extend(render_figure_block(entry))
-                elif entry.get("caption"):
-                    lines.extend([f"**{entry['heading']}** {entry['caption']}", ""])
-            continue
-        if local_name in {"table-wrap", "table"}:
-            entry, _lossy = _table_entry(child, source_url)
-            if entry is not None:
-                table_entries.append(entry)
-                assets.append(entry)
-                lines.extend(render_table_block(entry))
-            continue
-        if local_name == "disp-formula":
+        if local_name in {"fig", "table-wrap", "table", "disp-formula"}:
             _append_embedded_block(
                 child,
                 lines=lines,
@@ -596,28 +600,6 @@ def _render_blocks(
     return lines
 
 
-def _formula_asset_entry(result: FormulaRenderResult) -> dict[str, Any] | None:
-    if result.assets:
-        return dict(result.assets[0])
-    image_url = normalize_text(str(result.image_url or ""))
-    if not image_url:
-        return None
-    label = normalize_text(str(result.label or ""))
-    heading = f"Formula {label}" if label else "Formula"
-    key = image_url or heading
-    return {
-        "kind": "formula",
-        "key": key,
-        "anchor_key": key,
-        "heading": heading,
-        "caption": "",
-        "link": image_url,
-        "original_url": image_url,
-        "section": "body",
-        "render_state": "inline",
-    }
-
-
 def _note_heading(node: ET.Element) -> str:
     if xml_local_name(node.tag) == "ack":
         return "Acknowledgments"
@@ -633,70 +615,92 @@ def _note_heading(node: ET.Element) -> str:
     return known.get(notes_type, "")
 
 
-def _back_matter_lines(
+def _front_sections(
     root: ET.Element,
-    *,
     source_url: str,
-    assets: list[dict[str, Any]],
-    table_entries: list[dict[str, Any]],
-    formula_renders: list[FormulaRenderResult],
-) -> list[str]:
-    back = first_child(root, "back")
-    lines: list[str] = []
+    *,
+    render_abstract: Callable[[ET.Element], str],
+) -> list[Section]:
     meta = _article_meta(root)
-    declarations: dict[str, list[str]] = {}
+    sections: list[Section] = []
 
-    def add(heading: str, text: str) -> None:
-        if text and text not in declarations.setdefault(heading, []):
-            declarations[heading].append(text)
+    def visit(parent: ET.Element, path: str) -> None:
+        counts: dict[str, int] = {}
+        for child in iter_children(parent):
+            name = xml_local_name(child.tag)
+            counts[name] = counts.get(name, 0) + 1
+            address = f"{path}/{name}[{counts[name]}]"
+            heading, text = "", ""
+            if parent is meta and name in {"abstract", "trans-abstract"}:
+                text = render_abstract(child) or render_inline_text(
+                    child,
+                    skip_local_names={"title"},
+                    source_url=source_url,
+                )
+                if text:
+                    lang = "{http://www.w3.org/XML/1998/namespace}lang"
+                    sections.append(
+                        Section(
+                            _heading_text(child) or "Abstract",
+                            2,
+                            "abstract",
+                            text.strip(),
+                            address,
+                            child.get(lang) or parent.get(lang) or root.get(lang),
+                        )
+                    )
+                continue
+            if xml_local_name(parent.tag) == "author-notes" and name in {
+                "fn",
+                "corresp",
+            }:
+                heading = (
+                    "Correspondence"
+                    if name == "corresp"
+                    else {
+                        "con": "Author contributions",
+                        "conflict": "Competing interests",
+                    }.get(child.get("fn-type", ""), "Author notes")
+                )
+                text = "\n\n".join(
+                    _render_paragraph_texts(child)
+                ) or render_inline_text(child, source_url=source_url)
+            elif name == "contrib" and child.get("contrib-type") == "author":
+                roles = [
+                    render_inline_text(role) for role in iter_children(child, "role")
+                ]
+                author = _extract_contrib_name(child)
+                if author and roles:
+                    heading, text = (
+                        "Author contributions",
+                        author + ": " + ", ".join(roles),
+                    )
+            elif name == "funding-statement":
+                heading, text = (
+                    "Funding",
+                    render_inline_text(child, source_url=source_url),
+                )
+            elif name == "custom-meta" and (
+                child.get("id") == "data-availability"
+                or child_text(child, "meta-name").casefold() == "data availability"
+            ):
+                heading = "Data availability"
+                text = render_inline_text(
+                    first_child(child, "meta-value"), source_url=source_url
+                )
+            else:
+                visit(child, address)
+            if text:
+                kind = (
+                    "data_availability"
+                    if heading == "Data availability"
+                    else "back_matter"
+                )
+                sections.append(Section(heading, 2, kind, text, address))
 
-    for note in iter_children(first_child(meta, "author-notes"), "fn"):
-        heading = {
-            "con": "Author contributions",
-            "conflict": "Competing interests",
-        }.get(note.get("fn-type", ""))
-        if heading:
-            add(heading, "\n\n".join(_render_paragraph_texts(note)))
-    for contrib in iter_descendants(meta, "contrib"):
-        if contrib.get("contrib-type") == "author":
-            roles = [
-                render_inline_text(role) for role in iter_children(contrib, "role")
-            ]
-            name = _extract_contrib_name(contrib)
-            if name and roles:
-                add("Author contributions", name + ": " + ", ".join(roles))
-    for funding in iter_descendants(meta, "funding-statement"):
-        add("Funding", render_inline_text(funding))
-    for item in iter_descendants(meta, "custom-meta"):
-        if (
-            item.get("id") == "data-availability"
-            or child_text(item, "meta-name").casefold() == "data availability"
-        ):
-            add(
-                "Data availability", render_inline_text(first_child(item, "meta-value"))
-            )
-    for heading, paragraphs in declarations.items():
-        lines.extend([f"## {heading}", "", "\n\n".join(paragraphs), ""])
-    for child in iter_children(back):
-        local_name = xml_local_name(child.tag)
-        if local_name in {"notes", "ack", "sec"}:
-            child_lines = _render_blocks(
-                child,
-                heading_level=3,
-                source_url=source_url,
-                assets=assets,
-                table_entries=table_entries,
-                formula_renders=formula_renders,
-            )
-            heading = normalize_text(child_text(child, "title")) or _note_heading(child)
-            if heading and child_lines:
-                lines.extend([f"## {heading}", ""])
-            lines.extend(child_lines)
-        elif local_name == "app-group":
-            supplement_lines = _render_supplementary_materials(child, source_url)
-            if supplement_lines:
-                lines.extend(supplement_lines)
-    return lines
+    if meta is not None:
+        visit(meta, "./front/article-meta")
+    return sections
 
 
 def _reference_year(ref: ET.Element) -> str:
@@ -746,15 +750,10 @@ def extract_jats_references(
         if citation is None:
             citation = ref
         body = normalize_text(
-            render_inline_text(citation)
-            if citation is not None
-            else " ".join(ref.itertext())
-        )
-        if label and not use_mixed_body:
-            label_text = label.strip("[](). ")
-            body = normalize_text(
-                re.sub(rf"^\[?\s*{re.escape(label_text)}\s*\]?\.?\s*", "", body)
+            render_inline_text(
+                citation, skip_local_names={"label"} if citation is ref else None
             )
+        )
         if not body:
             continue
         raw_label = label or str(index)
@@ -768,6 +767,236 @@ def extract_jats_references(
             }
         )
     return references
+
+
+_SECTION_TYPES = {
+    "appendix": "back_matter",
+    "supplementary-material": "supplementary",
+    "data-availability": "data_availability",
+    "code-availability": "code_availability",
+    "author-contributions": "back_matter",
+    "funding-information": "back_matter",
+    "COI-statement": "back_matter",
+    "disclaimer": "back_matter",
+}
+
+
+def _main_paragraph_text(node: ET.Element) -> str:
+    """Only narrative character data contributes to the JATS main-body threshold."""
+    parts: list[str] = []
+
+    def visit(parent: ET.Element) -> None:
+        parts.append(parent.text or "")
+        for child in iter_children(parent):
+            name = xml_local_name(child.tag)
+            if (
+                name not in JATS_BLOCK_LOCAL_NAMES
+                and name
+                not in {
+                    "inline-supplementary-material",
+                    "fn",
+                    "ref-list",
+                    "app",
+                    "ack",
+                    "notes",
+                }
+                and child.get("sec-type") not in _SECTION_TYPES
+            ):
+                visit(child)
+            parts.append(child.tail or "")
+
+    visit(node)
+    return normalize_text("".join(parts))
+
+
+def _source_children(parent: ET.Element) -> Iterator[ET.Element]:
+    """Keep mixed character data and inline markup around structural children."""
+    paragraph = ET.Element("p")
+    paragraph.text = parent.text
+    for child in iter_children(parent):
+        if xml_local_name(child.tag) in {
+            "italic",
+            "bold",
+            "ext-link",
+            "xref",
+            "sub",
+            "sup",
+            "inline-formula",
+            "monospace",
+            "named-content",
+            "styled-content",
+            "email",
+            "break",
+        }:
+            paragraph.append(deepcopy(child))
+            continue
+        if len(paragraph) or (paragraph.text or "").strip():
+            yield paragraph
+        yield child
+        paragraph = ET.Element("p")
+        paragraph.text = child.tail
+    if len(paragraph) or (paragraph.text or "").strip():
+        yield paragraph
+
+
+def _source_sections(
+    root: ET.Element,
+    *,
+    source_url: str,
+    assets: list[dict[str, Any]],
+    table_entries: list[dict[str, Any]],
+    formula_renders: list[FormulaRenderResult],
+) -> tuple[list[Section], list[dict[str, Any]], list[str], int]:
+    def block_text(node: ET.Element, depth: int) -> str:
+        return normalize_lines(
+            _render_blocks(
+                node,
+                heading_level=depth,
+                source_url=source_url,
+                assets=assets,
+                table_entries=table_entries,
+                formula_renders=formula_renders,
+            )
+        ).strip()
+
+    sections: list[Section] = []
+    abstracts: list[dict[str, Any]] = []
+    body_paragraphs: list[str] = []
+    body_section_count = 0
+    for order, section in enumerate(
+        _front_sections(root, source_url, render_abstract=lambda n: block_text(n, 3))
+    ):
+        if section.kind == "abstract":
+            abstracts.append(dict(asdict(section), order=order))
+        else:
+            sections.append(section)
+
+    def walk(node: ET.Element, current: Section, path: str, depth: int) -> None:
+        nonlocal body_section_count
+        run = ET.Element("blocks")
+
+        def flush() -> None:
+            nonlocal current
+            start = len(assets)
+            text = block_text(run, depth)
+            if current.kind == "supplementary":
+                for obj in assets[start:]:
+                    obj["section"] = "supplementary"
+            if text or current.heading:
+                sections.append(replace(current, text=text))
+                current = replace(current, heading="")
+            run.clear()
+
+        def visit(parent: ET.Element, parent_path: str) -> None:
+            nonlocal body_section_count
+            indices: dict[str, int] = {}
+            for child in _source_children(parent):
+                name = xml_local_name(child.tag)
+                indices[name] = indices.get(name, 0) + 1
+                child_path = (
+                    child.get("data-paper-fetch-source")
+                    or f"{parent_path}/{name}[{indices[name]}]"
+                )
+                if name in {"title", "label", "ref"}:
+                    continue
+                if name in {
+                    "sec",
+                    "notes",
+                    "ack",
+                    "app",
+                    "ref-list",
+                    "boxed-text",
+                    "glossary",
+                    "fn-group",
+                    "fn",
+                }:
+                    flush()
+                    kind = _SECTION_TYPES.get(child.get("sec-type", ""), current.kind)
+                    if name in {"notes", "ack", "app", "ref-list", "fn-group", "fn"}:
+                        kind = {
+                            "dataavailability": "data_availability",
+                            "codeavailability": "code_availability",
+                            "codedataavailability": "code_availability",
+                        }.get(child.get("notes-type", ""), "back_matter")
+                    if name == "sec" and kind == "body":
+                        body_section_count += 1
+                    heading = _heading_text(child) or _note_heading(child)
+                    if name == "ref-list":
+                        # Bibliographic entries have a separate output path.
+                        # Independent notes share their container.
+                        heading = ""
+                    walk(
+                        child,
+                        Section(heading, depth, kind, "", child_path),
+                        child_path,
+                        depth + 1,
+                    )
+                elif name in {
+                    "supplementary-material",
+                    "inline-supplementary-material",
+                }:
+                    flush()
+                    lines = _render_supplementary_materials(child, source_url)
+                    text = (
+                        normalize_lines(lines[2:])
+                        if lines
+                        else render_inline_text(child, source_url=source_url)
+                    )
+                    if text:
+                        sections.append(
+                            Section(
+                                ""
+                                if current.kind == "supplementary"
+                                else "Supplementary Materials",
+                                depth,
+                                "supplementary",
+                                text.strip(),
+                                child_path,
+                            )
+                        )
+                elif name == "p" and any(
+                    xml_local_name(part.tag)
+                    in {"supplementary-material", "inline-supplementary-material"}
+                    for part in iter_children(child)
+                ):
+                    visit(child, child_path)
+                elif name in {
+                    "p",
+                    "list",
+                    "fig",
+                    "table-wrap",
+                    "table",
+                    "disp-quote",
+                    "def-list",
+                    "disp-formula",
+                }:
+                    run.append(child)
+                    if current.kind == "body":
+                        paragraphs = (
+                            [child]
+                            if name == "p"
+                            else iter_descendants(child, "p")
+                            if name in {"list", "disp-quote", "def-list"}
+                            else []
+                        )
+                        body_paragraphs.extend(
+                            text
+                            for p in paragraphs
+                            if (text := _main_paragraph_text(p))
+                        )
+                else:
+                    visit(child, child_path)
+
+        visit(node, path)
+        flush()
+
+    body = first_child(root, "body")
+    if body is not None:
+        walk(body, Section("", 2, "body", "", "./body"), "./body", 2)
+    back = first_child(root, "back")
+    if back is not None:
+        walk(back, Section("", 2, "back_matter", "", "./back"), "./back", 2)
+    return sections, abstracts, body_paragraphs, body_section_count
 
 
 @formula_document(new_document=True)
@@ -798,69 +1027,29 @@ def parse_jats_xml(
         root, base_metadata=base_metadata, source_url=source_url
     )
     article_meta = _article_meta(root)
-    abstract_node = first_child(article_meta, "abstract")
     assets: list[dict[str, Any]] = []
     table_entries: list[dict[str, Any]] = []
     formula_renders: list[FormulaRenderResult] = []
-    abstract_text = normalize_lines(
-        _render_blocks(
-            abstract_node,
-            heading_level=3,
-            source_url=source_url,
-            assets=assets,
-            table_entries=table_entries,
-            formula_renders=formula_renders,
-        )
-    ).strip() or normalize_text("\n\n".join(_render_paragraph_texts(abstract_node)))
-    abstract_sections = (
-        [{"heading": "Abstract", "text": abstract_text, "kind": "abstract", "order": 0}]
-        if abstract_text
-        else []
-    )
-
-    body = first_child(root, "body")
-    body_sections = iter_descendants(body, "sec")
-    body_paragraphs = iter_descendants(body, "p")
-    body_char_count = sum(
-        len(normalize_text(" ".join(paragraph.itertext())))
-        for paragraph in body_paragraphs
-    )
-    body_lines = _render_blocks(
-        body,
-        heading_level=2,
-        source_url=source_url,
-        assets=assets,
-        table_entries=table_entries,
-        formula_renders=formula_renders,
-    )
-    back_lines = _back_matter_lines(
+    retained, abstract_sections, body_paragraphs, body_section_count = _source_sections(
         root,
         source_url=source_url,
         assets=assets,
         table_entries=table_entries,
         formula_renders=formula_renders,
     )
-    for result in formula_renders:
-        for formula_asset in result.assets:
-            asset_key = normalize_text(
-                str(formula_asset.get("key") or formula_asset.get("link") or "")
-            )
-            if asset_key and any(
-                normalize_text(str(item.get("key") or item.get("link") or ""))
-                == asset_key
-                for item in assets
-            ):
-                continue
-            assets.append(dict(formula_asset))
-    supplement_entries = _supplementary_entries(root, source_url)
-    for entry in supplement_entries:
-        if not any(
-            normalize_text(str(item.get("key") or ""))
-            == normalize_text(str(entry.get("key") or ""))
-            for item in assets
-        ):
-            assets.append(entry)
-    markdown_text = normalize_lines([*body_lines, *back_lines])
+    body_paragraph_count = len(body_paragraphs)
+    body_char_count = sum(map(len, body_paragraphs))
+    keywords = [
+        render_inline_text(word)
+        for group in iter_children(article_meta, "kwd-group")
+        for word in iter_children(group, "kwd")
+    ]
+    if keywords:
+        metadata["keywords"] = list(
+            dict.fromkeys([*keywords, *(metadata.get("keywords") or [])])
+        )
+    markdown_text = "\n\n".join(render_section(section) for section in retained)
+    assets.extend(_supplementary_entries(root, source_url))
     references = extract_jats_references(root, mixed_citation_only=mixed_citation_only)
     if references:
         metadata["references"] = references
@@ -909,58 +1098,17 @@ def parse_jats_xml(
         semantic_losses=semantic_losses,
         conversion_notes=conversion_notes,
         article_type=normalize_text(str(metadata.get("article_type") or "")) or None,
-        body_section_count=len(body_sections),
-        body_paragraph_count=len(body_paragraphs),
+        body_section_count=body_section_count,
+        body_sections=retained,
+        body_paragraph_count=body_paragraph_count,
         body_char_count=body_char_count,
     )
-
-
-def build_jats_markdown_document(
-    extraction: JatsExtraction,
-    *,
-    xml_path: Path | None = None,
-    provider_label: str = "jats",
-) -> str:
-    lines = [
-        f"# {normalize_text(str(extraction.metadata.get('title') or 'Untitled Article'))}",
-        "",
-    ]
-    doi = normalize_text(str(extraction.metadata.get("doi") or ""))
-    if doi:
-        lines.append(f"- DOI: `{doi}`")
-    lines.append(f"- Provider: `{provider_label}`")
-    journal = normalize_text(
-        str(
-            extraction.metadata.get("journal_title")
-            or extraction.metadata.get("journal")
-            or ""
-        )
-    )
-    if journal:
-        lines.append(f"- Journal: {journal}")
-    published = citation_date(extraction.metadata.get("publication_dates"))
-    if published:
-        lines.append(f"- Published: {published}")
-    if xml_path is not None:
-        lines.append(f"- XML: {xml_path.name}")
-    lines.append("")
-    if extraction.abstract_sections:
-        lines.extend(
-            ["## Abstract", "", str(extraction.abstract_sections[0]["text"]), ""]
-        )
-    if extraction.markdown_text:
-        lines.extend(extraction.markdown_text.splitlines())
-        lines.append("")
-    if extraction.conversion_notes:
-        lines.extend(["## Conversion Notes", "", *extraction.conversion_notes, ""])
-    return normalize_lines(lines)
 
 
 __all__ = [
     "JatsBodyAvailability",
     "JatsExtraction",
     "assess_jats_body_availability",
-    "build_jats_markdown_document",
     "extract_jats_authors",
     "extract_jats_metadata",
     "extract_jats_references",

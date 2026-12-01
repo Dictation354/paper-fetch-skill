@@ -183,6 +183,7 @@ def test_fulltext_optional_metadata_preserves_content_and_records_fallback(
         content_type="text/html",
         body=b"<article>Original HTML</article>",
         markdown_text="Original body and references",
+        diagnostics={"availability_diagnostics": {"accepted": True}},
         merged_metadata={
             "title": "HTML title",
             "arxiv_id": arxiv_id,
@@ -435,8 +436,8 @@ def test_annualreviews_assets_reuse_the_cleaned_body(monkeypatch):
         + "Observed result. " * 90
         + '</p><figure><img src="https://www.annualreviews.org/figure.png"><figcaption>Figure 1. Evidence</figcaption></figure></article></body></html>'
     )
-    cleanup = mock.Mock(wraps=annual._cleaned_article_html_from_soup)
-    monkeypatch.setattr(annual, "_cleaned_article_html_from_soup", cleanup)
+    cleanup = mock.Mock(wraps=annual._article_dom)
+    monkeypatch.setattr(annual, "_article_dom", cleanup)
     monkeypatch.setattr(
         annual.HtmlQualityAssessor,
         "assess",

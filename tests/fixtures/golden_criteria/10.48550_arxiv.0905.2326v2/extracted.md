@@ -8,28 +8,34 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 5679
+token_estimate: 5773
 ---
 
 # The Ultraviolet Behavior of ${{\cal N}=8}$ Supergravity at Four Loops
+
+UCLA/09/TEP/09/47 SLAC–PUB–13608
+
+## Author notes
+
+Z. Bern a , J. J. Carrasco a , L. J. Dixon b , H. Johansson a , and R. Roiban c:
+
+Affiliation: <sup>a</sup>Department of Physics and Astronomy, UCLA, Los Angeles, CA 90095-1547, USA <sup>b</sup>SLAC National Accelerator Laboratory, Stanford University, Stanford, CA 94309, USA <sup>c</sup>Department of Physics, Pennsylvania State University, University Park, PA 16802, USA
 
 ## Abstract
 
 We describe the construction of the complete four-loop four-particle amplitude of ${{\cal N}=8}$ supergravity. The amplitude is ultraviolet finite, not only in four dimensions, but in five dimensions as well. The observed extra cancellations provide additional non-trivial evidence that ${{\cal N}=8}$ supergravity in four dimensions may be ultraviolet finite to all orders of perturbation theory.
 
-## Front matter
-
-UCLA/09/TEP/09/47 SLAC–PUB–13608
-
 PACS: 04.65.+e, 11.15.Bt, 11.25.Db, 12.60.Jv
-
-## Full text
 
 An often-expressed sentiment is that point-like quantum field theories based on Einstein’s theory of General Relativity, including supersymmetric extensions thereof, are quantum mechanically inconsistent, due to either a proliferation of divergences associated with the dimensionful nature of Newton’s constant, or absence of unitarity. A series of recent computations has challenged this widely held belief. In particular, the three-loop four-graviton amplitude \[[1](https://arxiv.org/html/0905.2326v2#bib.bib1), [2](https://arxiv.org/html/0905.2326v2#bib.bib2)\] in ${{\cal N}=8}$ supergravity \[[3](https://arxiv.org/html/0905.2326v2#bib.bib3)\] exposes cancellations beyond those needed for ultraviolet (UV) finiteness at that order. Novel cancellations occur already in this theory \[[4](https://arxiv.org/html/0905.2326v2#bib.bib4), [5](https://arxiv.org/html/0905.2326v2#bib.bib5)\] at one loop, related \[[6](https://arxiv.org/html/0905.2326v2#bib.bib6), [7](https://arxiv.org/html/0905.2326v2#bib.bib7)\] to the remarkably good behavior of gravity tree amplitudes under large complex deformations of external momenta \[[8](https://arxiv.org/html/0905.2326v2#bib.bib8), [7](https://arxiv.org/html/0905.2326v2#bib.bib7)\], and to the unordered nature of gravity amplitudes \[[5](https://arxiv.org/html/0905.2326v2#bib.bib5)\]. The modern unitarity method \[[9](https://arxiv.org/html/0905.2326v2#bib.bib9)\] implies that extensive UV cancellations occur to all loop orders \[[10](https://arxiv.org/html/0905.2326v2#bib.bib10)\], for a class of terms obtained by isolating one-loop sub-amplitudes via generalized unitarity \[[11](https://arxiv.org/html/0905.2326v2#bib.bib11)\], leading to the proposal \[[6](https://arxiv.org/html/0905.2326v2#bib.bib6)\] that the multiloop UV cancellations trace back to the tree-level behavior. These surprising cancellations point to the possible perturbative UV finiteness of the theory.
 
 Interestingly, M theory and string theory have also been used to argue both in favor of the finiteness of ${{\cal N}=8}$ supergravity \[[12](https://arxiv.org/html/0905.2326v2#bib.bib12)\], and that divergences are delayed through nine loops \[[13](https://arxiv.org/html/0905.2326v2#bib.bib13), [14](https://arxiv.org/html/0905.2326v2#bib.bib14)\]; issues involving the decoupling of certain massive states \[[15](https://arxiv.org/html/0905.2326v2#bib.bib15)\] remain in either case. The non-compact $E_{7(7)}$ duality symmetry of ${{\cal N}=8}$ supergravity \[[3](https://arxiv.org/html/0905.2326v2#bib.bib3), [16](https://arxiv.org/html/0905.2326v2#bib.bib16)\] may also play a role \[[7](https://arxiv.org/html/0905.2326v2#bib.bib7), [17](https://arxiv.org/html/0905.2326v2#bib.bib17)\], though this remains to be demonstrated. A mechanism rendering a point-like theory of quantum gravity ultraviolet finite would be novel and should have a profound impact on our understanding of gravity.
 
 Indeed, all studies to date conclude that supersymmetry and gauge invariance alone cannot prevent the onset of UV divergences to all loop orders in four dimensions. In fact, it had been a longstanding expectation that, in generic supergravity theories, four-graviton amplitudes diverge at three loops in four dimensions \[[18](https://arxiv.org/html/0905.2326v2#bib.bib18)\]. Such a divergence would be associated with a counterterm composed of four appropriately contracted Riemann tensors (the square of the Bel-Robinson tensor), denoted by $R^{4}$. A recent study \[[19](https://arxiv.org/html/0905.2326v2#bib.bib19)\] explains the known lack of this counterterm \[[1](https://arxiv.org/html/0905.2326v2#bib.bib1), [2](https://arxiv.org/html/0905.2326v2#bib.bib2)\], both in terms of non-renormalization theorems and an algebraic formalism for constraining counterterms. However, it does predict divergences at $L=5$ loops in dimension $D=4$ and at $L=4$ loops in $D=5$ <sup>1</sup>, unless additional cancellation mechanisms beyond supersymmetry and gauge invariance are present.
+
+## Notes
+
+<sup>1</sup> Higher-dimensional maximal supergravities may be understood as dimensional reductions of ${{\cal N}=1}$ supergravity in $D=11$.
 
 In contrast, explicit computations of the four-graviton amplitude at successive loop orders have consistently revealed unexpected UV cancellations. Results at two loops strongly suggested \[[20](https://arxiv.org/html/0905.2326v2#bib.bib20)\], and at three loops proved \[[1](https://arxiv.org/html/0905.2326v2#bib.bib1), [2](https://arxiv.org/html/0905.2326v2#bib.bib2)\] that the $R^{4}$ divergence is absent in ${{\cal N}=8}$ supergravity. In addition, UV divergences are absent at three loops in $D<6$. The theory first diverges in $D=6$, and the counterterm has the schematic form ${\cal D}^{6}R^{4}$, where ${\cal D}$ is a space-time derivative acting on the Riemann tensors \[[2](https://arxiv.org/html/0905.2326v2#bib.bib2)\]. The computation described in this letter reveals no UV divergences at four loops in both $D=4$ and $D=5$, specifically ruling out a counterterm of the form ${\cal D}^{6}R^{4}$ in $D=5$. The origin of the observed UV properties is, however, not yet properly understood.
 
@@ -173,10 +179,6 @@ The $k^{6}l^{6}$ cancellation rules out a ${\cal D}^{6}R^{4}$ counterterm in $D=
 In summary, the results presented here demonstrate that the four-loop four-particle amplitude of ${{\cal N}=8}$ supergravity is UV finite in $D<11/2$. Finiteness in $5\leq D<11/2$ is a consequence of nontrivial cancellations, beyond those already found at three loops \[[1](https://arxiv.org/html/0905.2326v2#bib.bib1), [2](https://arxiv.org/html/0905.2326v2#bib.bib2)\]. From a traditional vantage point of supersymmetry \[[18](https://arxiv.org/html/0905.2326v2#bib.bib18), [22](https://arxiv.org/html/0905.2326v2#bib.bib22), [19](https://arxiv.org/html/0905.2326v2#bib.bib19)\], our results are surprising and lend additional support to the possibility that ${{\cal N}=8}$ supergravity is a perturbatively consistent quantum theory of gravity.
 
 We thank Sergio Ferrara, Paul Howe, Harald Ita, David Kosower and Kelly Stelle for helpful discussions and encouragement. This research was supported by the US DOE under contracts DE–FG03–91ER40662, DE-AC02-76SF00515, DE–FG02–90ER40577 (OJI) and the US NSF under grant PHY-0608114. R. R. acknowledges support by the A. P. Sloan Foundation. J. J. M. C. and H. J. gratefully acknowledge the financial support of Guy Weyl Physics and Astronomy Alumni Grants.
-
-## Notes
-
-<sup>1</sup> Higher-dimensional maximal supergravities may be understood as dimensional reductions of ${{\cal N}=1}$ supergravity in $D=11$.
 
 ## References (30 total, showing 30)
 

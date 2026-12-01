@@ -139,7 +139,16 @@ def test_captured_gan_title_yaml_h1_and_meaningful_body():
     )
     assert 'title: "Generative Adversarial Nets"' in markdown
     assert "# Generative Adversarial Nets\n" in markdown
-    assert "Thanks" not in markdown.split("## Abstract", 1)[0]
+    source = BeautifulSoup(payload.content.body, "lxml")
+    author_notes = [
+        note.get_text(" ", strip=True)
+        for note in source.select("h1.ltx_title_document .ltx_role_thanks .ltx_text")
+    ]
+    assert len(author_notes) == 2
+    frontmatter = markdown.split("## Abstract", 1)[0]
+    for text in author_notes:
+        assert frontmatter.count(text) == 1
+        assert text not in article.metadata.title
     between = markdown.split("## Abstract", 1)[1].split("## 1 Introduction", 1)[0]
     assert "|" not in between
     assert "We propose a new framework for estimating generative models" in between

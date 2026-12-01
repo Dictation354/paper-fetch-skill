@@ -1,5 +1,14 @@
 # Seasonality of vegetation greenness in Southeast Asia unveiled by geostationary satellite observations
 
+## Highlights
+
+<a id="elsevier-ab0010"></a>
+
+- Himawari-8 captures vegetation seasonality in SE Asia more effectively than MODIS.
+- Evergreen forests in maritime SE Asia green up in dry seasons.
+- Evergreen forests in continental SE Asia green up in wet seasons.
+- Crops and deciduous forests in continental SE Asia green up in wet seasons.
+
 ## Abstract
 
 <a id="elsevier-ab0005"></a>
@@ -92,7 +101,6 @@ where $B_{1}$, $B_{3}$ and $B_{4}$ represent the blue (0.47 μm), red (0.64 μm)
 
 <a id="elsevier-f0005"></a>Fig. 1. The concept diagrams illustrate the processing of NDVI time series. (a) and (b) display the processing of Himawari-8 SR and MODIS SR NDVI time series for a specific pixel in continental Southeast Asia (104.9E, 15.1 N). (c) and (d) show the same processing for a specific pixel in maritime Southeast Asia (111.6E, 1.1S). The pale green shaded areas in the background indicate the dates with no available clear observations. SR: surface reflectance. SP filter: penalized cubic splines filter. MVC method: maximum value composite method. The red arrow in (a) points to an example of an abnormally high value. (For interpretation of the references to colour in this figure legend, the reader is referred to the web version of this article.)
 
-
 ### 2.6. Defining dry and wet seasons
 
 <a id="elsevier-st0060"></a><a id="elsevier-s0040"></a>
@@ -114,7 +122,6 @@ where $C(d)$ is the cumulative daily precipitation anomaly. $Q_{i}$ refers to th
 ![Figure 2](https://ars.els-cdn.com/content/image/1-s2.0-S0034425725000525-gr2_lrg.jpg)
 
 <a id="elsevier-f0010"></a>Fig. 2. The concept diagrams demonstrate the definitions of single and double dry-wet cycles for two specific pixels (a) (106.4E, 21.1 N) and (b) (101.9E, 2.7 N), respectively. The blue shaded areas indicate the duration of the wet season, and the yellow solid lines represent the mean precipitation. SWS: the start of the wet season. EWS: the end of the wet season. SWS1 and EWS1 denote the start and end of the first wet season, while SWS2 and EWS2 indicate the start and end of the second wet season. (For interpretation of the references to colour in this figure legend, the reader is referred to the web version of this article.)
-
 
 ### 2.7. Identifying the climate factors driving green-up of vegetation
 
@@ -224,7 +231,6 @@ Considering the complexity of dry-wet seasonality across Southeast Asia, we used
 
 <a id="elsevier-f0015"></a>Fig. 3. Spatial patterns of the length of dry and wet seasons in 2019 in Southeast Asia. Spatial patterns of (a) dry-season length and (b) wet-season length, (d) harmonic ratio and (e) cycles of dry-wet seasons. Regions with a harmonic ratio greater than one were identified as having double cycles of dry-wet seasons (see Materials and methods). (c) Histograms summarize the length of dry and wet seasons, and dotted lines indicate their mean values. (f) Histogram summarizes the values of the harmonic ratio, and dotted lines indicate the reference line of one. The numbers 1 and 2 in (e) indicate the locations of [Fig. 2](#elsevier-f0010) (a) and (b).
 
-
 ### 3.2. The differences in vegetation greenness between dry and wet seasons
 
 <a id="elsevier-st0080"></a><a id="elsevier-s0060"></a>
@@ -235,11 +241,9 @@ Himawari-8 SR NDVI and MODIS SR NDVI showed substantial spatial differences in t
 
 <a id="elsevier-f0020"></a>Fig. 4. Spatial patterns of the differences in vegetation greenness (i.e., NDVI) in 2019 between dry and wet seasons. The $\mathit{NDVI}_{d - w}$ values (i.e., the differences in vegetation greenness between dry and wet seasons; see Materials and methods) were calculated from daily NDVI time series acquired from (a) Himawari-8 SR and (b) MODIS SR, processed by the penalized cubic splines (SP) filter. The $\mathit{NDVI}_{d - w}$ values were calculated from the 16-day NDVI time series acquired from (d) Himawari-8 SR and (e) MODIS SR, processed by the maximum value composite (MVC) method. (c) and (f) summarize their values by latitude, and the solid lines indicate the mean values. The pie in each sub-figure represents the proportions of $\mathit{NDVI}_{d - w}$ &gt; 0 (i.e., green-up in dry seasons) and $\mathit{NDVI}_{d - w}$ < 0 (i.e., green-up in wet seasons). The shaded error bars in (c) and (f) indicate the mean ± standard deviation. SR: surface reflectance. (For interpretation of the references to colour in this figure legend, the reader is referred to the web version of this article.)
 
-
 ![Figure 5](https://ars.els-cdn.com/content/image/1-s2.0-S0034425725000525-gr5_lrg.jpg)
 
 <a id="elsevier-f0025"></a>Fig. 5. The glyph-maps of NDVI time series in 2019 derived from Himawari-8 and MODIS for each sub-region in Southeast Asia. (a) and (c) are the glyph-maps of regional average NDVI processed by the penalized cubic splines (SP) filter and the maximum value composite (MVC) method (see Materials and methods). (b) and (d) are zoom-in regions corresponding to the sub-regions in (a) and (c), and the colour of the box border indicates the location of the regions. Each grid cell covers a 6° × 9° space. Grid cells marked with crosses indicate no available data or no land surface in the cell.
-
 
 Considering the potential saturation effects of NDVI, we also calculated the differences in the EVI between dry and wet seasons (see Materials and methods). We found that $\mathit{NDVI}_{d - w}$ and $\mathit{EVI}_{d - w}$ derived from Himawari-8 SR products showed high agreement for both data processing methods ([Fig. A3](#elsevier-f0070)). Additionally, to examine the potential effects of BRDF on NDVI, we have also validated our results by comparing MODIS SR NDVI and MODIS BRDF-normalized SR NDVI (nadir view and solar zenith angle = 45°) (see Materials and methods). As expected, our results confirmed their high consistencies (R-squared: 0.86 for the SP filter and 0.80 for the MVC method) ([Fig. A4](#elsevier-f0075)). This analysis, in combination with a preliminary examination of the BRDF effects on geostationary-derived NDVI ([Seong et al., 2020](#elsevier-rf0255)), suggested that the BRDF has limited impacts on NDVI seasonality, though it might affect the magnitude of NDVI values.
 
@@ -253,7 +257,6 @@ Across Southeast Asia, the climate anomalies and climate sensitivities of vegeta
 
 <a id="elsevier-f0030"></a>Fig. 6. Comparison of (a)-(d) climate anomalies and (e)-(h) climate sensitivities of vegetation greenness in dry and wet seasons across different latitudes. $T$, $\mathit{SWC}$, $\mathit{RAD}$, and $\mathit{VPD}$ correspond to the climate anomalies of daily air temperature, soil water content, solar radiation, and vapor pressure deficit in dry and wet seasons. $\gamma_{T}$, $\gamma_{\mathit{SWC}}$, $\gamma_{\mathit{RAD}}$, and $\gamma_{\mathit{VPD}}$ are regression coefficients (i.e., climate sensitivities of vegetation greenness) corresponding to each climate factor (see Materials and methods). The solid lines represent the mean values, while the dotted lines indicate reference lines of zero. The cross symbols (×) at each degree of latitude denote statistical significance between dry and wet seasons (*p* ≤ 0.001, *t*-test). The shaded error bars indicate the mean ± standard deviation.
 
-
 ### 3.4. Differences among different vegetation types
 
 <a id="elsevier-st0090"></a><a id="elsevier-s0070"></a>
@@ -263,7 +266,6 @@ To assess the contributions of climate anomalies and changes in climate sensitiv
 ![Figure 7](https://ars.els-cdn.com/content/image/1-s2.0-S0034425725000525-gr7_lrg.jpg)
 
 <a id="elsevier-f0035"></a>Fig. 7. Spatial patterns of $\mathit{NDVI}_{d - w}$ induced by climate anomalies and the changes in climate sensitivities. (a) and (b) are spatial patterns of ${\mathit{NDVI}_{d - w}}_{\mathit{cli}}$ (i.e., $\mathit{NDVI}_{d - w}$ induced by climate anomalies) and ${\mathit{NDVI}_{d - w}}_{\mathit{sen}}$ (i.e., $\mathit{NDVI}_{d - w}$ induced by the changes in climate sensitivities), respectively. (c) summarizes the values by latitude. The solid lines indicate the mean values, and the shaded error bars indicate the mean ± standard deviation. Violin and box plots summarize the values of (d) $\mathit{NDVI}_{d - w}$, (e) ${\mathit{NDVI}_{d - w}}_{\mathit{cli}}$ and (f) ${\mathit{NDVI}_{d - w}}_{\mathit{sen}}$ for four vegetation types. EF<sub>con</sub>: continental evergreen forests. EF<sub>mar</sub>: maritime evergreen forests. DF: deciduous forests. CL: croplands. \*\*\*: *p* ≤ 0.001. non-significance (ns): *p* &gt; 0.05. *n*: number of pixels.
-
 
 ## 4. Discussion
 
@@ -277,11 +279,9 @@ We utilized new observations from the geostationary Himawari-8 satellite to dete
 
 <a id="elsevier-f0040"></a>Fig. 8. Spatial patterns of the ratio of clear observations for the daily and 16-day time series in 2019. Spatial patterns of the ratio of Himawari-8-derived clear observations for the (a) daily and (d) 16-day time series in 2019. Spatial patterns of the ratio of MODIS-derived clear observations for the (b) daily and (e) 16-day time series in 2019. Spatial patterns of the differences in the ratio of Himawari-8- and MODIS-derived clear observations for the (g) daily and (h) 16-day time series in 2019. (c), (f) and (i) summarize their values by latitude, and the solid lines indicate the mean values. The shaded error bars in (c), (f) and (i) indicate the mean ± standard deviation.
 
-
 ![Figure 9](https://ars.els-cdn.com/content/image/1-s2.0-S0034425725000525-gr9_lrg.jpg)
 
 <a id="elsevier-f0045"></a>Fig. 9. The relationship between the number of conflicting $\mathit{NDVI}_{d - w}$ pixels (i.e., opposite seasonality detected by Himawari-8 SR NDVI and MODIS SR NDVI) and their differences in the ratio of clear observations. The pie in each sub-figure represents the number of conflicting $\mathit{NDVI}_{d - w}$ pixels. SP filter: penalized cubic splines filter. MVC method: maximum value composite method.
-
 
 Our study reported that the green-up of maritime evergreen forests in dry seasons is primarily driven by relatively higher radiation levels ([Fig. 10](#elsevier-f0050)g). This result is consistent with earlier evidence of the green-up in Amazon forests in dry seasons ([Huete et al., 2006](#elsevier-rf0160)). Several recent studies have suggested that this apparent impact of radiation is due to the coincidence of radiation patterns with the emergence of new leaf flushing. Specifically, young leaves have been found to exhibit higher reflectance in the near infrared band compared to old leaves. This change in leaf quality has been identified as the driving factor behind the shift in greenness ([Gonçalves et al., 2023](#elsevier-rf0125); [Saleska et al., 2016](#elsevier-rf0245); [Wu et al., 2016](#elsevier-rf0320)). This coordination between radiation and leaf flushing is likely a main mechanism for the green-up of evergreen forests in maritime Southeast Asia in dry seasons. While our study is unable to provide direct observations of the coordination between leaf quality and radiation, there are some pieces of local evidence from Southeast Asia showing the leaf flushing of trees in dry seasons ([Elliott et al., 2006](#elsevier-rf0100)). We propose that the radiation drives the green-up of evergreen forests in maritime Southeast Asia in dry seasons through a mechanism similar to that in the Amazon. Meanwhile, we found that for maritime evergreen forests, dry seasons show greater water stress (i.e., lower $\mathit{SWC}$ and higher $\mathit{VPD}$) than wet seasons ([Fig. 10](#elsevier-f0050)f and h), which may suppress vegetation productivity and growth in dry seasons ([Kannenberg et al., 2024](#elsevier-rf0185); [Yuan et al., 2019](#elsevier-rf0355)). However, compared to deciduous forests, croplands and continental evergreen forests, the differences in $\mathit{SWC}$ and $\mathit{VPD}$ between dry and wet seasons are minor for maritime evergreen forests ([Fig. 10](#elsevier-f0050)), suggesting that deciduous forests, croplands and continental evergreen forests may experience greater growth suppression in dry seasons than maritime evergreen forests.
 
@@ -289,13 +289,11 @@ Our study reported that the green-up of maritime evergreen forests in dry season
 
 <a id="elsevier-f0050"></a>Fig. 10. The climate anomalies in dry and wet seasons for different vegetation types. Violin and box plots summarize the values of climate anomalies in dry and wet seasons for (a)-(d) EF<sub>con</sub>: continental evergreen forests, (e)-(h) EF<sub>mar</sub>: maritime evergreen forests, (i)-(l) DF: deciduous forests and (m)-(p) CL: croplands. $T$, $\mathit{SWC}$, $\mathit{RAD}$, and $\mathit{VPD}$ are anomalies of air temperature, soil water content, solar radiation, and vapor pressure deficit, respectively. \*\*\* *p* ≤ 0.001.
 
-
 In contrast to the seasonality of maritime evergreen forests, we found that deciduous forests, croplands and continental evergreen forests in Southeast Asia tended to green up in wet seasons ([Fig. 7](#elsevier-f0035)d). Our statistical analysis indicated that this phenomenon was mainly driven by the changes in their climate sensitivities between dry and wet seasons ([Fig. 7](#elsevier-f0035)e and f). Specifically, in dry seasons, deciduous forests, croplands and continental evergreen forests exhibited greater sensitivities to temperature and soil moisture, but lower sensitivities to radiation compared to wet seasons ([Fig. 11](#elsevier-f0055)). The mechanisms underlying the changes in climate sensitivities for different vegetation types in Southeast Asia may differ. For deciduous forests and continental evergreen forests, the changes in climate sensitivities were also noted in previous studies ([Wang et al., 2018](#elsevier-rf0295); [Zhang et al., 2021](#elsevier-rf0380)), where they reported that vegetation become more sensitive to temperature and water in dry seasons, compared to wet seasons, though their results are based on an analysis at the interannual time scale. The enhanced sensitivity to temperature in dry seasons was attributed to enhanced evapotranspiration and thus leaf cooling in dry seasons, making the thermoregulation less effective in dry seasons and emerging as a stronger temperature sensitivity ([Wang et al., 2018](#elsevier-rf0295)). This seems to be consistent with flux site observations where evapotranspiration was higher in dry seasons ([Costa et al., 2010](#elsevier-rf0075); [Da Rocha et al., 2004](#elsevier-rf0080)). The enhanced sensitivity to water in dry seasons is related to the increased evaporative demand of the atmosphere, which may cause the higher sensitivity of deciduous forests and continental evergreen forests to water stress ([Zhang et al., 2018](#elsevier-rf0375), [Zhang et al., 2021](#elsevier-rf0380)) ([Fig. 11](#elsevier-f0055)). Meanwhile, for croplands, the changes in climate sensitivities are likely driven by variations in plant species or crop rotations. In continental Southeast Asia, the wet seasons typically span from May to the end of October ([Fig. 5](#elsevier-f0025)) ([Suepa et al., 2016](#elsevier-rf0265); [Xu et al., 2021](#elsevier-rf0325)), during which rice is the prevailing crop, with the growing season extending from March to November ([Suepa et al., 2016](#elsevier-rf0265)). Outside of the wet seasons, the main land use types vary substantially, with maize being common or fallow land used for the growth of natural vegetation ([Lasco et al., 2011](#elsevier-rf0190)). In some places, the same crops (e.g., rice) are planted for the second round in dry seasons, and the differences in crop varieties may contribute to changes in climate sensitivities ([Jiang et al., 2016](#elsevier-rf0175); [Suprihatin et al., 2021](#elsevier-rf0270)).
 
 ![Figure 11](https://ars.els-cdn.com/content/image/1-s2.0-S0034425725000525-gr11_lrg.jpg)
 
 <a id="elsevier-f0055"></a>Fig. 11. The climate sensitivities of vegetation greenness in dry and wet seasons for different vegetation types. Violin and box plots summarize the values of climate sensitivities in dry and wet seasons for (a)-(d) EF<sub>con</sub>: continental evergreen forests, (e)-(h) EF<sub>mar</sub>: maritime evergreen forests, (i)-(l) DF: deciduous forests and (m)-(p) CL: croplands. $\gamma_{T}$, $\gamma_{\mathit{SWC}}$, $\gamma_{\mathit{RAD}}$, and $\gamma_{\mathit{VPD}}$ are regression coefficients of air temperature, soil water content, solar radiation, and vapor pressure deficit, respectively (see Materials and methods). \*\*\* *p* ≤ 0.001. \* *p* ≤ 0.05.
-
 
 We also note that a recent study reported higher gross primary productivity (GPP) in wet seasons at four eddy covariance sites in Southeast Asia ([Yang et al., 2023](#elsevier-rf0345)). Therefore, we further examined the relationship between the seasonality of NDVI and GPP using flux data from five available sites located in Southeast Asia, namely four evergreen forest sites (BNS, SKR, PSO and LHP) and a deciduous forest site (PSO) ([Fig. A1](#elsevier-f0060)). We found that the Himawari-8 SR-derived NDVI time series and leaf area index (LAI) time series calculated based on light transmittance ([Yang et al., 2023](#elsevier-rf0345)) generally exhibited similar seasonal patterns, although some differences were observed ([Fig. A6](#elsevier-f0085)). Note that the method for calculating LAI based on light transmittance relies on assumptions about canopy structure and is subject to uncertainty. We found that all continental sites exhibited higher GPP in wet seasons compared to dry seasons, consistent with NDVI patterns we observed ([Fig. A6](#elsevier-f0085)p and q). This phenomenon can be attributed to the ample water supply in wet seasons, which enhances canopy conductance and photosynthesis, resulting in higher GPP compared to dry seasons ([Fig. A6](#elsevier-f0085)q) ([Yang et al., 2023](#elsevier-rf0345)).
 
@@ -339,36 +337,29 @@ J.T. and X.L. are supported by the <a id="elsevier-gts0005"></a>NUS Presidential
 
 <a id="elsevier-f0060"></a>Fig. A1. Land cover map in Southeast Asia. This map is from the European Space Agency Climate Change Initiative (ESA CCI) (v2.1.1) product in 2019. The flux sites include BNS (101.20E, 21.95 N), SKR (101.92E, 14.49 N), MKL (98.84E, 14.58 N), PSO (102.30E, 2.97 N) and LHP (114.04E, 4.20 N).
 
-
 ![Figure A2](https://ars.els-cdn.com/content/image/1-s2.0-S0034425725000525-fx2_lrg.jpg)
 
 <a id="elsevier-f0065"></a>Fig. A2. Spatial patterns of the differences in vegetation greenness (i.e., NDVI and EVI) derived from Himawari-8 TOA products in 2019 between dry and wet seasons. The $\mathit{NDVI}_{d - w}$ and $\mathit{EVI}_{d - w}$ values are the differences in vegetation greenness between dry and wet seasons (see Materials and methods). SP filter: penalized cubic splines filter. MVC method: maximum value composite method. The pie in each sub-figure represents the proportions of $\mathit{NDVI}_{d - w}$ (or $\mathit{EVI}_{d - w}$) &gt; 0 (i.e., green-up in dry seasons) and $\mathit{NDVI}_{d - w}$ (or $\mathit{EVI}_{d - w}$) < 0 (i.e., green-up in wet seasons). (c) and (f) summarize their values by latitude, and the solid lines indicate the mean values. The shaded error bars in (c) and (f) indicate the mean ± standard deviation. TOA: top-of-atmosphere reflectance. (For interpretation of the references to colour in this figure legend, the reader is referred to the web version of this article.)
-
 
 ![Figure A3](https://ars.els-cdn.com/content/image/1-s2.0-S0034425725000525-fx3_lrg.jpg)
 
 <a id="elsevier-f0070"></a>Fig. A3. Spatial patterns of the differences in vegetation greenness (i.e., EVI) in 2019 between dry and wet seasons. The $\mathit{EVI}_{d - w}$ values (i.e., the differences in vegetation greenness between dry and wet seasons; see Materials and methods) are calculated from daily EVI time series acquired from Himawari-8 SR, processed by the penalized cubic splines (SP) filter (a) and the maximum value composite (MVC) method (c). The pie in each sub-figure represents the proportions of $\mathit{EVI}_{d - w}$ &gt; 0 (i.e., green-up in dry seasons) and $\mathit{EVI}_{d - w}$ < 0 (i.e., green-up in wet seasons). Scatterplots of $\mathit{NDVI}_{d - w}$ and $\mathit{EVI}_{d - w}$ are derived from Himawari-8 SR, processed by SP filter (b) and MVC method (d). The bright-yellow colour suggests a high kernel density. The red solid lines and black dotted lines represent the best linear fit of the data and the 1:1 reference lines. SR: surface reflectance. (For interpretation of the references to colour in this figure legend, the reader is referred to the web version of this article.)
 
-
 ![Figure A4](https://ars.els-cdn.com/content/image/1-s2.0-S0034425725000525-fx4_lrg.jpg)
 
 <a id="elsevier-f0075"></a>Fig. A4. Spatial patterns of the differences in vegetation greenness (i.e., NDVI) in 2019 between dry and wet seasons. The $\mathit{NDVI}_{d - w}$ values (i.e., the differences in vegetation greenness between dry and wet seasons; see Materials and methods) are calculated from daily NDVI time series acquired from MODIS SR and BRDF-normalized SR (nadir view and solar zenith angle = 45°), processed by the penalized cubic splines (SP) filter (a) and the maximum value composite (MVC) method (c). The pie in each sub-figure represents the proportions of $\mathit{NDVI}_{d - w}$ &gt; 0 (i.e., green-up in dry seasons) and $\mathit{NDVI}_{d - w}$ < 0 (i.e., green-up in wet seasons). Scatterplots of $\mathit{NDVI}_{d - w}$ are derived from MODIS SR and BRDF-normalized SR, processed by SP filter (b) and MVC method (d). The bright-yellow colour suggests a high kernel density. The red solid lines and black dotted lines represent the best linear fit of the data and the 1:1 reference lines. SR: surface reflectance. (For interpretation of the references to colour in this figure legend, the reader is referred to the web version of this article.)
-
 
 ![Figure A5](https://ars.els-cdn.com/content/image/1-s2.0-S0034425725000525-fx5_lrg.jpg)
 
 <a id="elsevier-f0080"></a>Fig. A5. Spatial patterns of (a)-(h) climate anomalies and (i)-(p) climate sensitivities of vegetation greenness in dry and wet seasons. $T$, $\mathit{SWC}$, $\mathit{RAD}$, and $\mathit{VPD}$ correspond to the climate anomalies of daily air temperature, soil water content, solar radiation, and vapor pressure deficit in dry and wet seasons. $\gamma_{T}$, $\gamma_{\mathit{SWC}}$, $\gamma_{\mathit{RAD}}$, and $\gamma_{\mathit{VPD}}$ refer to the climate sensitivities of vegetation greenness corresponding to each climate factor (see Materials and methods).
 
-
 ![Figure A6](https://ars.els-cdn.com/content/image/1-s2.0-S0034425725000525-fx6_lrg.jpg)
 
 <a id="elsevier-f0085"></a>Fig. A6. Daily NDVI, LAI, GPP and precipitation time series in 5 specific flux sites. (a) BNS (101.20E, 21.95 N), (b) SKR (101.92E, 14.49 N), (c) MKL (98.84E, 14.58 N), (d) PSO (102.30E, 2.97 N) and (e) LHP (114.04E, 4.20 N). The blue shaded areas indicate the duration of the wet season. The LAI and GPP data for BNS, SKR, MKL and PSO sites are extracted by [Fig. 4](#elsevier-f0020), [Fig. 5](#elsevier-f0025) in ([Yang et al., 2023](#elsevier-rf0345)). (f) The average NDVI and GPP in dry and wet seasons. Please note the NDVI from the Himawari-8 SR in 2019 and all data for LHP site are also from 2019, while the LAI and GPP values for other sites were calculated from multiple years. Therefore, their seasonal patterns do not completely agree with each other. (p) and (q) are mean values of Himawari-8 SR NDVI and GPP in dry and wet seasons, respectively. (For interpretation of the references to colour in this figure legend, the reader is referred to the web version of this article.)
 
-
 ![Figure A7](https://ars.els-cdn.com/content/image/1-s2.0-S0034425725000525-fx7_lrg.jpg)
 
 <a id="elsevier-f0090"></a>Fig. A7. Spatial patterns of the differences in vegetation greenness (i.e., NDVI) derived from Himawari-8 SR products in 2019 between dry and wet months. The $\mathit{NDVI}_{d - w}$ values are the differences in vegetation greenness between dry and wet months. The pie in each sub-figure represents the proportions of $\mathit{NDVI}_{d - w}$ &gt; 0 (i.e., green-up in dry months) and $\mathit{NDVI}_{d - w}$ < 0 (i.e., green-up in wet months). The dry and wet months are defined as the months with the lowest and highest total precipitation as the representative dry and wet months, respectively. (a) and (b) are spatial patterns of dry and wet months with the lowest and highest total precipitation, respectively. (e) and (f) are spatial patterns of total precipitation in dry and wet months, respectively. SP filter: penalized cubic splines filter. MVC method: maximum value composite method. SR: surface reflectance. (For interpretation of the references to colour in this figure legend, the reader is referred to the web version of this article.)
-
 
 ## Data availability
 

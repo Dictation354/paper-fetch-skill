@@ -1,5 +1,13 @@
 # The interactions between hydrological drought evolution and precipitation-streamflow relationship
 
+## Highlights
+
+<a id="elsevier-ab005"></a>
+
+- The *ESPR* is proposed to assess hydrological drought development and recovery.
+- The shifts in precipitation-streamflow relationship are concentrated in development.
+- The larger the *ESPR*, the faster the drought recovery will occur and vice versa.
+
 ## Abstract
 
 <a id="elsevier-ab010"></a>
@@ -43,7 +51,6 @@ The proposed methodological framework includes four steps (see [Fig. 1](#elsevie
 ![Figure 1](https://ars.els-cdn.com/content/image/1-s2.0-S0022169421002572-gr1_lrg.jpg)
 
 <a id="elsevier-f0005"></a>Fig. 1. Flowchart of the proposed framework; Q80 corresponds to the 80th percentiles of the flow duration curve (cumulative frequency of streamflow from high to low); the PI is the peak (or maximum) intensity during the hydrological drought (*HD*); *HDD* (*HDDD*) and *HDR* (*HDRD*) refer to the hydrological drought development and recovery stages (duration), respectively. The graph of the watershed yield was obtained from Chapter 20 ‘watershed yield’ in the Hydrology National Engineering Handbook of the U.S. Department of Agriculture.
-
 
 ### 2.1. Defining hydrological droughts based on a threshold (*step 1*)
 
@@ -127,7 +134,6 @@ We present results from three case studies selected from different countries (Ch
 
 <a id="elsevier-f0010"></a>Fig. 2. Study areas and the location of the selected hydrometric stations.
 
-
 ### 3.2. Data
 
 <a id="elsevier-st060"></a><a id="elsevier-s0045"></a>
@@ -171,7 +177,6 @@ By combining the Q<sub>80</sub> threshold (i.e. a threshold above which 80% of t
 
 <a id="elsevier-f0015"></a>Fig. 3. Hydrological drought development and recovery characteristics based on the Q<sub>80</sub> threshold level and run theory.
 
-
 ### 4.2. Precipitation-streamflow relationship and hydrological drought evolution
 
 <a id="elsevier-st075"></a><a id="elsevier-s0060"></a>
@@ -189,7 +194,6 @@ By combining the Q<sub>80</sub> threshold (i.e. a threshold above which 80% of t
 
 <a id="elsevier-f0020"></a>Fig. 4. The precipitation-streamflow relationships during the non-drought, drought, hydrological drought development (HDDD), and recovery (HDRD) periods (a); percentage change (Cp) in precipitation-streamflow relationship during hydrological drought development and recovery periods ([Fig. 4](#elsevier-f0020)(b) top); and percentage change (Cp) in the shifts in the precipitation-streamflow relationship driven by hydrologic droughts ([Fig. 4](#elsevier-f0020)(b) bottom).
 
-
 From [Fig. 4](#elsevier-f0020) we can conclude that the occurrence of hydrological drought significantly alters the precipitation-streamflow relationship, and the changes during the *HDDD* period are larger than those in the *HDRD* period. Although the intensity of the changes in the precipitation-streamflow relationship due to drought is different, general behavior of changes during to precipitation-streamflow relationship during *HDDD* and *HDRD* are similar in different hydrometric stations.
 
 #### 4.2.2. Responses of hydrological drought evolution patterns to different precipitation-streamflow relationships
@@ -201,7 +205,6 @@ From [Fig. 4](#elsevier-f0020) we can conclude that the occurrence of hydrologic
 ![Figure 5](https://ars.els-cdn.com/content/image/1-s2.0-S0022169421002572-gr5_lrg.jpg)
 
 <a id="elsevier-f0025"></a>Fig. 5. The effective streamflow-precipitation ratio (*ESPR*) during non-drought, drought, drought development, and drought recovery periods.
-
 
 A comparison of *ESPR* values during the *HDDD* and *HDRD* periods indicates that the *ESPR* values during the *HDDD* are substantially lower than those of the *HDRD* period or are close to 0 during the *HDDD* (e.g., see the Australian station). In other words, insufficient precipitation leads to little to no streamflow especially during the drought development period (that is, during *HDDD,* the *ESPR* decreases whereas during *HDRD,* the *ESPR* increases). This explains why the average of the development time of hydrological drought is usually longer than the recovery time.
 
@@ -215,13 +218,11 @@ It is well-known that the occurrence of hydrological drought changes the precipi
 
 <a id="elsevier-f0030"></a>Fig. 6. The average annual runoff coefficient at the six hydrometric stations.
 
-
 Additionally, the proposed *ESPR* was used to analyze the feedback effect of the precipitation-streamflow relationship on hydrological drought evolution. As shown in the *ESPR* results ([Section 4.2](#elsevier-s0060)), this indicator appears to work well in describing the changes in hydrologic condition throughout the drought development and recovery. Previous studies have concluded that hydrological drought is caused by meteorological drought ([Linsley et al., 1982](#elsevier-h0040), [Van Loon, 2015](#elsevier-h0215), [Liu et al., 2020](#elsevier-h0070)) and several studies have investigated the response of hydrological drought to meteorological drought ([Lorenzo-Moreno et al., 2013](#elsevier-h0055), [Pena-Gallardo et al., 2018](#elsevier-h0115), [Wu et al., 2017](#elsevier-h0230), [Wu et al., 2018b](#elsevier-h0240)). Here, by investigating the precipitation-streamflow relationship throughout hydrologic drought, we strive to understand how this relationship changes and how it can be described using a generalized indicator. [Fig. 7](#elsevier-f0035) shows the correlation between streamflow and other drought-related variables (i.e., precipitation, PET, soil moisture, and groundwater) during the drought and non-drought periods in two China hydrological stations. The figure shows that the correlations are significantly different between the drought and non-drought periods and across different variables. [Fig. 7](#elsevier-f0035) highlights that while hydrological droughts are originated by deficit in precipitation, other variable such as PET and SM can also influence the process ([Shao et al., 2019](#elsevier-h0165), [Zhang et al., 2020](#elsevier-h0285)). For simplicity, however, here we focused on an indicator between the two main drivers namely precipitation and streamflow.
 
 ![Figure 7](https://ars.els-cdn.com/content/image/1-s2.0-S0022169421002572-gr7_lrg.jpg)
 
 <a id="elsevier-f0035"></a>Fig. 7. The correlations between streamflow and drought-related variables (i.e., Pre, precipitation; PET, potential evapotranspiration; SM, soil moisture; GW, groundwater) in the China hydrological stations (a) Yuecheng, (b) Jiuzhou.
-
 
 Moreover, it is undeniable that the precipitation-streamflow relationship can be affected by non-climatic factors such as land use/cover change, change in irrigation pattern/intensity, groundwater withdrawal, surface water diversion and catchment characteristics (see *step 4* in [Fig. 1](#elsevier-f0005)) ([AghaKouchak et al., 2015](#elsevier-h0005), [Haslinger et al., 2014](#elsevier-h0035), [López-Moreno et al., 2009](#elsevier-h0050), [Mehran et al., 2015](#elsevier-h0085), [Van Loon et al., 2014](#elsevier-h0210), [Van Loon, 2015](#elsevier-h0215), [Yuan et al., 2017](#elsevier-h0260), [Zhang and Zhang, 2019](#elsevier-h0290)). However, such changes occur often slowly and over a long period of time. We did not consider such external factors with the hope to develop a more generalized approach. For this reason, we focused on upstream basins with limited human impacts. Unraveling anthropogenic impacts on precipitation-streamflow relationship is more complex and warrants more in-depth research in the future ([AghaKouchak et al., 2021](#elsevier-opt4MtaKCCrqe)).
 

@@ -8,14 +8,34 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10859
+token_estimate: 10976
 ---
 
 # Uncoiling Mechanics of Escherichia coli Type I Fimbriae Are Optimized for Catch Bonds
 
+## Author contributions
+
+MF, EVS, WET, and VV conceived and designed the experiments. OY performed the flow chamber experiments, and MF performed all other experiments. MF, WET, and VV analyzed the data. EVS and VV contributed reagents/materials/analysis tools. MF, EVS, WET, and VV wrote the paper.
+
+## Correspondence
+
+\* To whom correspondence should be addressed. E-mail: wendyt@u.washington.edu (WET); viola.vogel@mat.ethz.ch (VV)
+
+## Competing interests
+
+The authors have declared that no competing interests exist.
+
 ## Abstract
 
 We determined whether the molecular structures through which force is applied to receptor–ligand pairs are tuned to optimize cell adhesion under flow. The adhesive tethers of our model system, *Escherichia coli,* are type I fimbriae, which are anchored to the outer membrane of most *E. coli* strains. They consist of a fimbrial rod (0.3–1.5 μm in length) built from a helically coiled structural subunit, FimA, and an adhesive subunit, FimH, incorporated at the fimbrial tip. Previously reported data suggest that FimH binds to mannosylated ligands on the surfaces of host cells via catch bonds that are enhanced by the shear-originated tensile force. To understand whether the mechanical properties of the fimbrial rod regulate the stability of the FimH–mannose bond, we pulled the fimbriae via a mannosylated tip of an atomic force microscope. Individual fimbriae rapidly elongate for up to 10 μm at forces above 60 pN and rapidly contract again at forces below 25 pN. At intermediate forces, fimbriae change length more slowly, and discrete 5.0 ± 0.3–nm changes in length can be observed, consistent with uncoiling and coiling of the helical quaternary structure of one FimA subunit at a time. The force range at which fimbriae are relatively stable in length is the same as the optimal force range at which FimH–mannose bonds are longest lived. Higher or lower forces, which cause shorter bond lifetimes, cause rapid length changes in the fimbria that help maintain force at the optimal range for sustaining the FimH–mannose interaction. The modulation of force and the rate at which it is transmitted from the bacterial cell to the adhesive catch bond present a novel physiological role for the fimbrial rod in bacterial host cell adhesion. This suggests that the mechanical properties of the fimbrial shaft have codeveloped to optimize the stability of the terminal adhesive under flow.
+
+## Abstract
+
+Bacterial infection relies on successful adhesion of the fimbrial rod to the host cell under all physiological conditions. Atomic force microscopy reveals how the rod uncoils in response to variable forces.
+
+## Funding
+
+We gratefully acknowledge support from NIH grants A145820 (EVS), A150940 (EVS and VV), and ETH Zurich (VV).
 
 ## Introduction
 
@@ -140,26 +160,45 @@ The pull in Figure 2A was done by extending fimbriae at 2 μm/s until all fimbri
 
 Polystyrene microspheres with diameters of 3 μm and coated with 200 μg/ml 1M-BSA were continually injected into a parallel plate flow chamber coated with 0.1–0.01 μg/ml K12 fimbriae as described previously \[3\]. After 2 min of injection at a shear stress of 0.3 pN/μm<sup>2</sup>, the flow chamber was washed at 1 pN/μm<sup>2</sup> to remove free-floating beads. Then the flow was turned off for 10 min to unbind all beads. PBS with 0.2% BSA by weight was then pumped through the chamber with the desired flow rate. The movement of the beads was recorded at each shear stress with a charge-coupled device camera and MetaMorph (Molecular Devices, Sunnyvale, California, United States) video acquisition software at 37 ms per frame for 20 s. The beads in the videos were tracked using SVision's Image Based Decision technology (SVLife, Seattle, Washington, United States) as described in \[4\]. The minimum pause time measurable was 74 ms (two frames) with increments of 37 ms, because pauses could be conclusively detected only if the bacteria remained in the same position for two consecutive frames. In this manner, all the pause lifetimes were measured to the nearest 37 ms. From this, a histogram of pause lifetimes could be obtained, which was then integrated to obtain the survival plot in Figure 5 as previously done with bacteria \[4\]. The lifetimes of the pauses were fit in two steps. From 0 to 500 ms, a single exponential fit with a constant term provided the lifetime of the short state. This lifetime was close to 60 ms for most datasets, with the exception of the high-shear dataset (38 pN), where the low proportion of short lifetime events affected the measurement. From 2 to 20 s, a single exponential fit resulted in lifetimes that varied between 4 and 80 s in the different datasets. Here the quality of the fit was strongly affected by the number of beads remaining at the 2-s time point, which in turn depended on the proportion of long-lived events and the initial number of beads. Fimbriae preparation, tissue plate coating, and bead coating were performed according to protocols described previously \[3\]. Briefly, fimbriae were sheared off bacteria by a homogenizer followed by differential centrifugation and magnesium chloride precipitation; 35-mm Corning (Corning, New York, United States) tissue culture dishes were incubated with purified fimbriae at 0.1–0.01 μg/ml in 0.02 M bicarbonate buffer at 37 °C for 1 h and then washed three times in PBS with 0.2% BSA (PBS-BSA) to prevent nonspecific adhesion by the beads to the dish; 3-μm polystyrene microspheres were prepared by rotating a solution of 50 μl of 2.6% beads mixed with 150 μl of 100 μg/ml 1M-BSA in 0.02 M bicarbonate buffer for 1 h at 37 °C. The beads were then spun twice and resuspended in fresh PBS-BSA. They were finally diluted down to 0.1% and injected in the chamber.
 
-## Author contributions
+## Supporting Information
 
-MF, EVS, WET, and VV conceived and designed the experiments. OY performed the flow chamber experiments, and MF performed all other experiments. MF, WET, and VV analyzed the data. EVS and VV contributed reagents/materials/analysis tools. MF, EVS, WET, and VV wrote the paper.
+- [Figure S1](https://doi.org/10.1371/journal.pbio.0040298.sg001): Fimbria Uncoiling Dynamics at Constant Forces
 
-## Competing interests
+Force versus uncoiling velocity curve for a single bacterium obtained using the constant-force mode of the AFM. These data confirm the data in Figure 4A with a different method. This curve appears shifted by 5–10 pN to lower forces with respect to Figure 4A, possibly because these data were taken on a single pull, whereas Figure 4 reflects the average of at least eight different measurements. Also, the zero level of the force in the constant-force mode is less accurate due to a larger effect of drift in these longer duration pulls.
 
-The authors have declared that no competing interests exist.
+(249 KB JPG)
 
-## Funding
+- [Video S1](https://doi.org/10.1371/journal.pbio.0040298.sv001): Cartoon Movie Illustrating the Uncoiling of a Fimbria by an AFM Tip
 
-We gratefully acknowledge support from NIH grants A145820 (EVS), A150940 (EVS and VV), and ETH Zurich (VV).
+A mannose-covered AFM tip attaches to the terminal FimH subunit of a fimbria. The cantilever bends as the pulling force on the fimbria increases. When the force is sufficient, individual FimA subunits uncoil in discrete steps from the fimbrial shaft, consistent with the distance jumps in Figure 3B.
+
+(3.6 KB AVI)
 
 ## Acknowledgments
 
 We would like to thank Professor David Ginger at the University of Washington and his group, David Coffey in particular, for AFM access and assistance in early stages of this work; Jens Möller for assistance with figures; Sheila Luna for assistance with figures and making the uncoiling movie; and Lina Nilsson for comments.
 
-## Supplementary Materials
+## Abbreviations
 
-- [Figure S1](https://doi.org/10.1371/journal.pbio.0040298.sg001): Figure S1 Fimbria Uncoiling Dynamics at Constant Forces Force versus uncoiling velocity curve for a single bacterium obtained using the constant-force mode of the AFM. These data confirm the data in Figure 4A with a different method. This curve appears shifted by 5–10 pN to lower forces with respect to Figure 4A, possibly because these data were taken on a single pull, whereas Figure 4 reflects the average of at least eight different measurements. Also, the zero level of the force in the constant-force mode is less accurate due to a larger effect of drift in these longer duration pulls. (249 KB JPG)
-- [Video S1](https://doi.org/10.1371/journal.pbio.0040298.sv001): Video S1 Cartoon Movie Illustrating the Uncoiling of a Fimbria by an AFM Tip A mannose-covered AFM tip attaches to the terminal FimH subunit of a fimbria. The cantilever bends as the pulling force on the fimbria increases. When the force is sufficient, individual FimA subunits uncoil in discrete steps from the fimbrial shaft, consistent with the distance jumps in Figure 3B. (3.6 KB AVI)
+**1M**
+
+monomannose
+
+**3M**
+
+trimannose
+
+**AFM**
+
+atomic force microscope
+
+**BSA**
+
+bovine serum albumin
+
+**PBS**
+
+phosphate buffered saline
 
 ## References (33 total, showing 33)
 

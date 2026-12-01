@@ -70,7 +70,11 @@ def _ieee_asset_url_path(url: str) -> str:
 def _is_ignored_ieee_asset_url(url: str) -> bool:
     # Kept as a fallback contract for the historical Xplore support icon path;
     # DOM and asset heuristics in the HTML/supplementary modules cover newer markup.
-    return _ieee_asset_url_path(url).endswith(IEEE_SUPPORT_ICON_PATH)
+    parsed = urllib.parse.urlsplit(url)
+    return (
+        parsed.hostname in {None, "ieeexplore.ieee.org"}
+        and parsed.path.casefold() == IEEE_SUPPORT_ICON_PATH
+    )
 
 
 def _dedupe_urls(urls: Sequence[str | None]) -> list[str]:

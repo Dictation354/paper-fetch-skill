@@ -8,16 +8,32 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10556
+token_estimate: 10567
 ---
 
 # Software for Computing and Annotating Genomic Ranges
+
+## Correspondence
+
+\* E-mail: michafla@gene.com
+
+## Competing interests
+
+The authors have declared that no competing interests exist.
+
+## Author contributions
+
+Analyzed the data: ML VJC. Contributed reagents/materials/analysis tools: ML HP PA MC MTM. Wrote the paper: ML WH RG MTM VJC.
 
 ## Abstract
 
 We describe Bioconductor infrastructure for representing and computing on annotated genomic ranges and integrating genomic data with the statistical computing features of R and its extensions. At the core of the infrastructure are three packages: *IRanges*, *GenomicRanges*, and *GenomicFeatures*. These packages provide scalable data structures for representing annotated ranges on the genome, with special support for transcript structures, read alignments and coverage vectors. Computational facilities include efficient algorithms for overlap and nearest neighbor detection, coverage calculation and other range operations. This infrastructure directly supports more than 80 other Bioconductor packages, including those for sequence analysis, differential expression analysis and visualization.
 
-This is a *PLOS Computational Biology* Software Article.
+## Funding
+
+This work was funded by the National Institutes of Health, National Human Genome Research Group through grants P41 HG004059 and U41 HG004059 and (for VJC) by National Heart, Lung and Blood Institute grants R01 HL086601, R01 HL093076 and R01 HL094635. The funders had no role in study design, data collection and analysis, decision to publish, or preparation of the manuscript.
+
+> This is a *PLOS Computational Biology* Software Article.
 
 ## Introduction
 
@@ -116,7 +132,7 @@ The *GRanges* class supports many of the same range operations as *IRanges* and 
 
 The *GRanges* methods give special consideration to the chromosome and, when appropriate, the strand. For instance, the `findOverlaps` generic has methods for both *IRanges* and *GRanges*, and the *GRanges* method is specifically able to take advantage of the chromosome information when detecting overlaps. Operations that depend on a notion of direction optionally consider strand. For example, the `resize` function will resize from the start or end of the ranges in a *IRanges* object. For a *GRanges* object, `resize` will take the start to be the leftmost position for positive strand features and the rightmost position for negative strand features.
 
-Some types of genomic data, for example gene models or aligned paired-end reads, have a hierarchical structure. To represent this, multiple *GRanges* objects may be combined into a *GRangesList*, where each *GRanges* is considered a compound feature. *GRangesList* groups transcripts by gene, groups exons by transcript, and represents read alignments, where each alignment consists of multiple segments separated by gaps. For example, we group the *KRAS* exons by transcript using a *GRangesList*. A note on performance: although the user interface presents each element of a *GRangesList* as a *GRanges*, internally there is only a single *GRanges*, along with an assoicated partitioning that forms the list elements.
+Some types of genomic data, for example gene models or aligned paired-end reads, have a hierarchical structure. To represent this, multiple *GRanges* objects may be combined into a *GRangesList*, where each *GRanges* is considered a compound feature. *GRangesList* groups transcripts by gene, groups exons by transcript, and represents read alignments, where each alignment consists of multiple segments separated by gaps. For example, we group the *KRAS* exons by transcript using a *GRangesList*. A note on performance: although the user interface presents each element of a *GRangesList* as a *GRanges* , internally there is only a single *GRanges*, along with an assoicated partitioning that forms the list elements.
 
 For a *GRangesList*, overlap detection reports a hit at the element level, i.e., when any range within an element overlaps a query range. See Figure 4 for an illustration. This semantic is convenient, for example, when counting the total number of RNA-seq read pairs overlapping the exonic regions of each transcript. In that case, both the reads and the transcripts are *GRangesList* objects.
 
@@ -257,7 +273,7 @@ A frequent goal of RNA-seq experiments is to estimate the levels of gene express
 > reads <- grglist(ga)
 ```
 
-The `readGappedAlignments` function loads the BAM file as a *GappedAlignments* object, which is then coerced to a *GRangesList*, where each read consists of one or more ranges, separated by intronic gaps.
+The `readGappedAlignments` function loads the BAM file as a *GappedAlignments* object, which is then coerced to a *GRangesList* , where each read consists of one or more ranges, separated by intronic gaps.
 
 In the next step, we obtain the transcript annotations for yeast. Bioconductor provides a *TranscriptDb* object for the UCSC sacCer2 assembly, and we extract from it a *GRangesList* representing the transcripts, by calling `exonsBy`. In order to detect overlaps, the alignments and gene annotations need to have the same chromosome names; we correct for that with the calls to `keepSeqlevels` and `renameSeqlevels`.
 
@@ -321,7 +337,7 @@ Figure 6 was constructed using the packages and features described above with ve
 
 ### Software Based on the Infrastructure
 
-There is a growing ecosystem of packages based on this infrastructure. By current count, more than 80 packages depend directly on the packages presented here. This includes packages for input and output of ranges (*rtracklayer*, *Rsamtools*) \[12\], \[13\], quality assessment (*ShortRead*) \[7\], sequence analysis (*Biostrings*) \[14\], variant calling (*VariantTools*) \[15\], and other tasks. To summarize the different use cases addressed by dependent packages, Table 5 tabulates the descriptive labels chosen from a controlled vocabulary by the package authors.
+There is a growing ecosystem of packages based on this infrastructure. By current count, more than 80 packages depend directly on the packages presented here. This includes packages for input and output of ranges ( *rtracklayer* , *Rsamtools* ) \[12\], \[13\], quality assessment ( *ShortRead* ) \[7\], sequence analysis ( *Biostrings* ) \[14\], variant calling ( *VariantTools* ) \[15\], and other tasks. To summarize the different use cases addressed by dependent packages, Table 5 tabulates the descriptive labels chosen from a controlled vocabulary by the package authors.
 
 Table 5
 
@@ -352,23 +368,19 @@ Categories are biocViews terms. Up to 4 packages were randomly sampled from Bioc
 
 All of the packages described, including *IRanges*, *GenomicRanges* and *GenomicFeatures*, form the core infrastructure for sequence analysis in Bioconductor and are available from the project website: [http://bioconductor.org](http://bioconductor.org) (see also Software S1-S3). We aim to continue to support scientists in their drive to further science by asking increasingly complex and integrative questions about increasingly complex and heterogeneous data. For example, we are working towards better support for detecting alternative and novel splicing, measuring isoform-specific expression, annotating sequence variants, mapping between genome, transcript and protein coordinate spaces, and integrating transcript annotations with gene-level metadata. There is also an unmet need in the visualization of genomic ranges. In particular, we need better visualizations for relating RNA-seq coverage and junction counts to transcript structures, and for diagnosing read alignments in the context of variant calling. Finally, as datasets continue to expand in size, we continue to seek more efficient algorithms and data structures, and we are vigilant for opportunities to leverage parallel computing.
 
-## Competing interests
+## Supporting Information
 
-The authors have declared that no competing interests exist.
+- [Software S1](https://doi.org/10.1371/journal.pcbi.1003118.s001): **The IRanges package.** The *IRanges* package provides efficient low-level and reusable S4 classes for storing and manipulating ranges of integers and compressed, genome-length vectors.
 
-## Author contributions
+(GZ)
 
-Analyzed the data: ML VJC. Contributed reagents/materials/analysis tools: ML HP PA MC MTM. Wrote the paper: ML WH RG MTM VJC.
+- [Software S2](https://doi.org/10.1371/journal.pcbi.1003118.s002): **The GenomicRanges package.** The *GenomicRanges* package defines general purpose containers for storing genomic ranges as well as more specialized containers for storing alignments against a reference genome.
 
-## Funding
+(GZ)
 
-This work was funded by the National Institutes of Health, National Human Genome Research Group through grants P41 HG004059 and U41 HG004059 and (for VJC) by National Heart, Lung and Blood Institute grants R01 HL086601, R01 HL093076 and R01 HL094635. The funders had no role in study design, data collection and analysis, decision to publish, or preparation of the manuscript.
+- [Software S3](https://doi.org/10.1371/journal.pcbi.1003118.s003): **The GenomicFeatures package.** The *GenomicFeatures* package is a set of tools and methods for making and manipulating transcript-centric annotations.
 
-## Supplementary Materials
-
-- [Software S1](https://doi.org/10.1371/journal.pcbi.1003118.s001): Software S1 **The IRanges package.** The *IRanges* package provides efficient low-level and reusable S4 classes for storing and manipulating ranges of integers and compressed, genome-length vectors. (GZ)
-- [Software S2](https://doi.org/10.1371/journal.pcbi.1003118.s002): Software S2 **The GenomicRanges package.** The *GenomicRanges* package defines general purpose containers for storing genomic ranges as well as more specialized containers for storing alignments against a reference genome. (GZ)
-- [Software S3](https://doi.org/10.1371/journal.pcbi.1003118.s003): Software S3 **The GenomicFeatures package.** The *GenomicFeatures* package is a set of tools and methods for making and manipulating transcript-centric annotations. (GZ)
+(GZ)
 
 ## References (15 total, showing 15)
 

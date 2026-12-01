@@ -3,10 +3,11 @@
 import re
 from collections import Counter
 from types import SimpleNamespace
-from urllib.parse import urljoin
+from urllib.parse import unquote, urljoin
 
 import pytest
 from bs4 import BeautifulSoup
+from markdown_it import MarkdownIt
 
 from paper_fetch.models.markdown import iter_markdown_images
 from tests.golden_criteria import golden_criteria_sample_for_doi, source_selections
@@ -219,3 +220,45 @@ def test_nine_reviewed_table_and_backmatter_headings_keep_content_and_position(d
             text = _words(item.get_text(" ", strip=True))
             cursor = region.index(text, cursor) + len(text)
         assert_object_position(popup, markdown, start, end, runs)
+
+
+@pytest.mark.parametrize("doi", CASES)
+def test_source_notes_links_controls_and_section_locators_survive_roundtrip(doi):
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.scientific_content import scientific_text_key
+
+    soup, article, _, _, _ = _source(doi)
+    opts = dict(include_refs="all", asset_profile="all", max_tokens="full_text")
+    restored = article_from_payload(article.to_dict())
+    full = restored.to_ai_markdown(**opts)
+    assert full == article.to_ai_markdown(**opts)
+    root = soup.select_one("#itemFullTextId")
+    assert len(restored.references) == len(root.select("li.refbody"))
+    for section in restored.sections:
+        assert section.source_selector and soup.select_one(section.source_selector)
+    keywords = next(s for s in restored.sections if s.heading == "Keywords")
+    assert keywords.kind == "front_matter"
+    source_links = root.select(".article-abstract > .keywords li a[href]")
+    rendered_links = BeautifulSoup(MarkdownIt().render(keywords.text), "lxml").select(
+        "a[href]"
+    )
+    assert [(a.get_text(strip=True), unquote(a["href"])) for a in rendered_links] == [
+        (a.get_text(strip=True), urljoin(article.metadata.landing_page_url, a["href"]))
+        for a in source_links
+    ]
+    for link in root.select(".affiliations a[href]"):
+        assert link["href"] in full
+    for note in root.select(".author-footnote p"):
+        assert scientific_text_key(
+            note.get_text(" ", strip=True)
+        ) in scientific_text_key(full)
+    for player in soup.select("#supplementary_data_contents iframe[src]"):
+        assert player["src"] in full
+    for control in (
+        "Go to section...",
+        "Download as PowerPoint",
+        "Click to view",
+        "Toggle display:",
+        "Article metrics loading",
+    ):
+        assert control not in full

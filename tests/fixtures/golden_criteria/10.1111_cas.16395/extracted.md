@@ -6,7 +6,7 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11978
+token_estimate: 12236
 ---
 
 # Current status and future direction of cancer research using artificial intelligence for clinical application
@@ -14,6 +14,31 @@ token_estimate: 11978
 ## Abstract
 
 The expectations for artificial intelligence (AI) technology have increased considerably in recent years, mainly due to the emergence of deep learning. At present, AI technology is being used for various purposes and has brought about change in society. In particular, the rapid development of generative AI technology, exemplified by ChatGPT, has amplified the societal impact of AI. The medical field is no exception, with a wide range of AI technologies being introduced for basic and applied research. Further, AI-equipped software as a medical device (AI-SaMD) is also being approved by regulatory bodies. Combined with the advent of big data, data-driven research utilizing AI is actively pursued. Nevertheless, while AI technology has great potential, it also presents many challenges that require careful consideration. In this review, we introduce the current status of AI-based cancer research, especially from the perspective of clinical application, and discuss the associated challenges and future directions, with the aim of helping to promote cancer research that utilizes effective AI technology.
+
+### Abbreviations
+
+| AI     | artificial intelligence                                             |
+| ------ | ------------------------------------------------------------------- |
+| CAD    | computer-aided diagnosis                                            |
+| CNN    | convolutional neural network                                        |
+| EAU    | European association of urology                                     |
+| FDA    | food and drug administration                                        |
+| GAN    | generative adversarial networks                                     |
+| GPT    | generative pre-trained transformer                                  |
+| GPU    | graphics processing unit                                            |
+| HN     | head and neck                                                       |
+| IDATEN | improvement design within approval for timely evaluation and notice |
+| ILSVRC | ImageNet large-scale visual recognition challenge                   |
+| LLM    | large language model                                                |
+| LMM    | large multimodal model                                              |
+| MTB    | Molecular Tumor Board                                               |
+| NLP    | natural language processing                                         |
+| POC    | proof of concept                                                    |
+| SaMD   | software as a medical device                                        |
+| SPECT  | single-photon emission computed tomography                          |
+| SVM    | support vector machine                                              |
+| USMLE  | US medical licensing examination                                    |
+| XAI    | explainable AI                                                      |
 
 ## 1 INTRODUCTION
 
@@ -118,50 +143,6 @@ Here we presented the current status of AI-based cancer research for clinical ap
 
 Judging from its technological potential, there is no doubt that AI technology will be used in various aspects of cancer research in the future. Conversely, as mentioned above, there are multiple issues that need to be addressed. Thus, we believe that AI-based cancer research and its clinical application should not be rushed. Rather, considerable caution should be practiced. We would like to emphasize the need to rigorously verify the clinical utility of AI products by conducting appropriate clinical performance evaluation studies. Priority should be placed not on the interests of individual researchers, but on the benefits to patients and the public, and this cannot be pursued through short-sighted strategies. Thus, we believe that a common effort should be mobilized to advance the utilization of AI in cancer research, driven not only by experts in medicine and informatics, but also by experts in law, bioethics, sociology, and patient associations, aiming to benefit society through repeated discussion.
 
-## Abbreviations
-
-AI: artificial intelligence
-
-CAD: computer-aided diagnosis
-
-CNN: convolutional neural network
-
-EAU: European association of urology
-
-FDA: food and drug administration
-
-GAN: generative adversarial networks
-
-GPT: generative pre-trained transformer
-
-GPU: graphics processing unit
-
-HN: head and neck
-
-IDATEN: improvement design within approval for timely evaluation and notice
-
-ILSVRC: ImageNet large-scale visual recognition challenge
-
-LLM: large language model
-
-LMM: large multimodal model
-
-MTB: Molecular Tumor Board
-
-NLP: natural language processing
-
-POC: proof of concept
-
-SaMD: software as a medical device
-
-SPECT: single-photon emission computed tomography
-
-SVM: support vector machine
-
-USMLE: US medical licensing examination
-
-XAI: explainable AI
-
 ## AUTHOR CONTRIBUTIONS
 
 **Ryuji Hamamoto:** Conceptualization; funding acquisition; investigation; project administration; visualization; writing – original draft; writing – review and editing. **Masaaki Komatsu:** Conceptualization; investigation; writing – review and editing. **Masayoshi Yamada:** Conceptualization; investigation; writing – review and editing. **Kazuma Kobayashi:** Conceptualization; investigation; writing – review and editing. **Masamichi Takahashi:** Conceptualization; investigation; writing – review and editing. **Mototaka Miyake:** Conceptualization; investigation; writing – review and editing. **Shunichi Jinnai:** Conceptualization; investigation; writing – review and editing. **Takafumi Koyama:** Conceptualization; investigation; writing – review and editing. **Nobuji Kouno:** Conceptualization; investigation; writing – review and editing. **Hidenori Machino:** Conceptualization; investigation; writing – review and editing. **Satoshi Takahashi:** Conceptualization; investigation; writing – review and editing. **Ken Asada:** Conceptualization; investigation; writing – review and editing. **Naonori Ueda:** Supervision; writing – review and editing. **Syuzo Kaneko:** Conceptualization; investigation; writing – review and editing.
@@ -204,7 +185,7 @@ Animal Studies: N/A.
 
 7. Tan K, Wu J, Zhou H, Wang Y, Chen J. Integrating advanced computer Vision and AI algorithms for autonomous driving systems. *JTPES*. 2024; 4: 41-48.
 
-8. U.S. Food and Drug Administration (FDA): Artificial intelligence and machine learning (AI/ML)-enabled medical devices. Accessed July 10, 2024. https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-and-machine-learning-aiml-enabled-medical-devices 2024.
+8. U.S. Food and Drug Administration (FDA): Artificial intelligence and machine learning (AI/ML)-enabled medical devices. Accessed July 10, 2024. [https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-and-machine-learning-aiml-enabled-medical-devices](https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-and-machine-learning-aiml-enabled-medical-devices) 2024.
 
 9. Vaswani A, Shazeer N, Parmar N, et al. Attention is all you need. *Adv Neural Inf Process Syst*. 2017; 30: 5998-6008.
 
@@ -298,9 +279,9 @@ Animal Studies: N/A.
 
 54. Desai M, Ausk K, Brannan D, et al. Use of a novel artificial intelligence system leads to the detection of significantly higher number of adenomas during screening and surveillance colonoscopy: results from a large, Prospective, US multi-center, randomized clinical trial. *Am J Gastroenterol*. 2024; 119: 1383-1391. https://doi.org/10.14309/ajg.0000000000002664
 
-55. Ministry of Economy TaIM. Medical and Welfare Equipment Industry Policy at the Ministry of Economy, Trade and Industry. 2018 https://www.med-device.jp/pdf/20210218-kaigi\_11\_meti.pdf
+55. Ministry of Economy TaIM. Medical and Welfare Equipment Industry Policy at the Ministry of Economy, Trade and Industry. 2018 [https://www.med-device.jp/pdf/20210218-kaigi\_11\_meti.pdf](https://www.med-device.jp/pdf/20210218-kaigi_11_meti.pdf)
 
-56. National Cancer Center Japan. AI-Based Real-Time Endoscopy Diagnostic Support System Development Aiming to Avoid Missed Colonoscopy. NCC Press Release; 2017 https://www.ncc.go.jp/jp/information/pr\_release/2017/0710/index.html
+56. National Cancer Center Japan. AI-Based Real-Time Endoscopy Diagnostic Support System Development Aiming to Avoid Missed Colonoscopy. NCC Press Release; 2017 [https://www.ncc.go.jp/jp/information/pr\_release/2017/0710/index.html](https://www.ncc.go.jp/jp/information/pr_release/2017/0710/index.html)
 
 57. Byrne MF, Critchley-Thorne RJ. Move Over, Colon. It's time for the esophagus to take center stage for artificial intelligence and computer-aided detection of Barrett's! *Gastroenterology*. 2021; 161: 802-804. https://doi.org/10.1053/j.gastro.2021.06.071
 
@@ -316,9 +297,9 @@ Animal Studies: N/A.
 
 63. Tariq A, Purkayastha S, Padmanaban GP, et al. Current clinical applications of artificial intelligence in radiology and their best supporting evidence. *J Am Coll Radiol*. 2020; 17: 1371-1381. https://doi.org/10.1016/j.jacr.2020.08.018
 
-64. National Cancer Center Japan. Jointly developed AI development platform. NCC Press Release. 2021 https://www.ncc.go.jp/jp/information/pr\_release/2021/0416/index.html
+64. National Cancer Center Japan. Jointly developed AI development platform. NCC Press Release. 2021 [https://www.ncc.go.jp/jp/information/pr\_release/2021/0416/index.html](https://www.ncc.go.jp/jp/information/pr_release/2021/0416/index.html)
 
-65. National Cancer Center Japan. Jointly developed AI technology to precisely extract suspected glioma regions from MRI images. NCC Press Release. 2024 https://www.ncc.go.jp/jp/information/pr\_release/2024/0228/index.html
+65. National Cancer Center Japan. Jointly developed AI technology to precisely extract suspected glioma regions from MRI images. NCC Press Release. 2024 [https://www.ncc.go.jp/jp/information/pr\_release/2024/0228/index.html](https://www.ncc.go.jp/jp/information/pr_release/2024/0228/index.html)
 
 66. Komatsu M, Sakai A, Dozen A, et al. Towards clinical application of artificial intelligence in ultrasound imaging. *Biomedicine*. 2021; 9: 720.
 

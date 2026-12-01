@@ -16,9 +16,6 @@ from paper_fetch.providers import (
 )
 from paper_fetch.providers._pdf_common import PdfFetchResult
 from paper_fetch.providers._registry import provider_bundle
-from paper_fetch.providers._royalsocietypublishing_html import (
-    royalsocietypublishing_normalize_markdown,
-)
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.providers.browser_runtime.types import BrowserWarmResult
 from paper_fetch.providers.royalsocietypublishing import RoyalsocietypublishingClient
@@ -57,8 +54,9 @@ def test_section_links_use_source_heading_ids_without_rewriting_other_links(sour
       <figure id="figure1">Caption</figure>
     </div>
     """
-    rendered_html = _royalsocietypublishing_html._markdown_render_html(html, source_url)
-    links = [a["href"] for a in BeautifulSoup(rendered_html, "lxml").select("a")]
+    body = BeautifulSoup(html, "lxml").select_one(".article-body")
+    _royalsocietypublishing_html._resolve_section_links(body, source_url)
+    links = [a["href"] for a in body.select("a")]
     expected_sections = (
         ["https://royalsocietypublishing.org/article/example?view=full#123"] * 2
         if source_url.startswith("https:")
@@ -98,7 +96,7 @@ def _royal_article_html(
       </head>
       <body>
         <div class="article-body">
-          <span>Open figure viewer</span>
+          <span id="sr-fig-viewer-action" hidden>Open figure viewer</span>
           <h2 class="abstract-title">Abstract</h2>
           <p>This abstract describes a Royal Society article.</p>
           <h2 class="section-title">1 Introduction</h2>
@@ -106,7 +104,7 @@ def _royal_article_html(
           <figure><figcaption>Figure 1. Direct HTML figure caption.</figcaption></figure>
           <table><tr><th>Metric</th><th>Value</th></tr><tr><td>alpha</td><td>1</td></tr></table>
           <h2 class="backreferences-title">References</h2>
-          <div class="ref-list">Google Scholar Crossref Search ADS</div>
+          <div class="ref-list"><div class="ref"><div class="ref-content"><div class="citation-links">Google Scholar Crossref Search ADS</div></div></div></div>
         </div>
       </body>
     </html>
@@ -445,93 +443,44 @@ def test_royal_figure_asset_uses_viewer_only_when_direct_original_is_missing() -
     assert result["assets"][0]["download_tier"] == "full_size"
 
 
-def test_royal_figure_assets_merge_view_large_and_silverchair_by_dom_id() -> None:
-    view_large = (
-        "https://royalsocietypublishing.org/view-large/figure/17448863/"
-        "rsos201200f01.tif"
+def test_distinct_figures_reusing_a_rendition_keep_source_identity_and_inline_captions():
+    source = "https://royalsocietypublishing.org/article"
+    common = '<div class="graphic-wrap"><a href="/view-large/figure/shared.tif"><img src="/shared.png"></a></div>'
+    html = (
+        '<div class="article-body"><p>'
+        + "Scientific evidence corroborates this measurement. " * 30
+        + "</p>"
     )
-    preview = (
-        "https://trs.silverchair-cdn.com/trs/content_public/journal/rsos/"
-        "m_rsos201200f01.png?Expires=1&Signature=test"
+    for key in ("first", "second"):
+        html += (
+            f'<div class="fig-section" data-id="{key}"><figure>{common}'
+            '<div class="fig-label">Figure 1</div><figcaption class="fig-caption">Repeated caption.</figcaption></figure></div>'
+            f'<div class="fig-modal" id="{key}"><figure><figcaption>Dialog copy.</figcaption></figure></div>'
+        )
+    result = _royalsocietypublishing_html.extract_markdown(html + "</div>", source)
+    assert [a["anchor_key"] for a in result.extracted_assets] == ["first", "second"]
+    assert all(
+        a["url"] == source.replace("/article", "/shared.png")
+        for a in result.extracted_assets
     )
-    full_size = preview.replace("m_rsos", "rsos").replace(
-        "Signature=test", "Signature=full"
+    assert all(
+        a["figure_page_url"].endswith("/view-large/figure/shared.tif")
+        for a in result.extracted_assets
     )
-
-    assets = _royalsocietypublishing_html._normalize_extracted_assets(
-        [
-            {
-                "kind": "figure",
-                "heading": "Figure 1",
-                "caption": "Canonical caption.",
-                "url": full_size,
-                "full_size_url": full_size,
-                "figure_page_url": view_large,
-                "dom_id": "RSOS201200F1",
-                "section": "body",
-            },
-            {
-                "kind": "figure",
-                "heading": "Canonical caption. Refer to the image caption for details.",
-                "caption": "Canonical caption. Refer to the image caption for details.",
-                "url": preview,
-                "preview_url": preview,
-                "dom_id": "RSOS201200F1",
-            },
-        ]
+    assert result.markdown_text.count("Repeated caption.") == 2
+    assert (
+        result.markdown_text.count("](https://royalsocietypublishing.org/shared.png)")
+        == 2
     )
-
-    assert assets == [
-        {
-            "kind": "figure",
-            "heading": "Figure 1",
-            "caption": "Canonical caption.",
-            "url": full_size,
-            "full_size_url": full_size,
-            "figure_page_url": view_large,
-            "preview_url": preview,
-            "dom_id": "RSOS201200F1",
-            "section": "body",
-        }
-    ]
-
-
-def test_royal_figure_assets_fall_back_to_canonical_figure_basename() -> None:
-    view_large = (
-        "https://royalsocietypublishing.org/view-large/figure/17448863/"
-        "rsos201200f01.tif"
+    assert "Dialog copy." not in result.markdown_text
+    files = '<div class="widget-ArticleDataSupplements"><h2 class="supplementary-data-section-title">Supplementary data</h2><div class="dataSuppLink"><a href="/shared.zip">A</a><a href="/shared.zip">B</a></div></div>'
+    result = _royalsocietypublishing_html.extract_markdown(
+        html + files + "</div>", source, asset_profile="all"
     )
-    preview = (
-        "https://trs.silverchair-cdn.com/trs/content_public/journal/rsos/"
-        "m_rsos201200f01.png?Expires=1"
-    )
-
-    assets = _royalsocietypublishing_html._normalize_extracted_assets(
-        [
-            {
-                "kind": "figure",
-                "heading": "Figure 1",
-                "figure_page_url": view_large,
-            },
-            {
-                "kind": "figure",
-                "heading": "Figure 1",
-                "url": preview,
-                "preview_url": preview,
-            },
-            {
-                "kind": "figure",
-                "heading": "Figure 2",
-                "url": preview.replace("f01", "f02"),
-            },
-        ]
-    )
-
-    assert len(assets) == 2
-    assert assets[0]["figure_page_url"] == view_large
-    assert assets[0]["url"] == preview
-    assert assets[0]["preview_url"] == preview
-    assert assets[1]["heading"] == "Figure 2"
+    attachments = [a for a in result.extracted_assets if a["kind"] == "supplementary"]
+    assert [a["heading"] for a in attachments] == ["A", "B"]
+    assert [a["source_href"] for a in attachments] == ["/shared.zip"] * 2
+    assert attachments[0]["anchor_key"] != attachments[1]["anchor_key"]
 
 
 def test_pdf_fallback_uses_citation_pdf_url_after_html_is_not_fulltext() -> None:
@@ -724,16 +673,55 @@ def test_metadata_only_route_contract_is_service_fallback_after_provider_failure
     )
 
 
-def test_markdown_normalization_drops_inline_list_label_dash() -> None:
-    markdown = royalsocietypublishing_normalize_markdown(
-        "- —Condition 1: (Call Spread) For 0 < K1 <= K2\n"
-        "- –Condition 2: (Butterfly Spread) For 0 < K1 < K2 < K3\n"
-        "- -Condition 3: synthetic label"
-    )
+def test_scoped_sections_keep_prose_and_neighbouring_bibliography_notes():
+    from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 
-    assert "- Condition 1: (Call Spread) For 0 < K1 <= K2" in markdown
-    assert "- Condition 2: (Butterfly Spread) For 0 < K1 < K2 < K3" in markdown
-    assert "- Condition 3: synthetic label" in markdown
-    assert "- —Condition" not in markdown
-    assert "- –Condition" not in markdown
-    assert "- -Condition" not in markdown
+    client = RoyalsocietypublishingClient(AssetTransport({}), {})
+    source = "https://royalsocietypublishing.org/article"
+    prefix = (
+        '<div class="article-body"><span id="sr-fig-viewer-action">Open figure viewer</span>'
+        '<h2 class="abstract-title" lang="en">Abstract</h2><p>Common text.</p>'
+        '<h2 class="abstract-title" lang="fr">Résumé</h2><p>Common text.</p>'
+    )
+    research = (
+        "<h2>Permissions</h2><p>Open figure viewer</p><p>Common text.</p><div><p>"
+        + "This is substantive research on references and metrics. " * 20
+        + "</p></div>"
+    )
+    body = (
+        '<section id="parent"><h2>Repeated</h2><p>Parent text.</p>'
+        "<section><h3>Repeated</h3><blockquote>Source quotation.</blockquote></section>"
+        '<p>Parent text.</p></section><h2 class="backreferences-title">References</h2>'
+        '<div class="ref-list"><p>Note from authors.</p><div class="ref"><div class="ref-content">'
+        '<a href="/prior">Download citation</a><div class="citation-links">Google Scholar</div></div>'
+        "<p>Explanation from authors.</p></div></div></div>"
+    )
+    model_md, payload = client.extract_markdown(
+        prefix + research + body, source, metadata={}
+    )
+    assert model_md.count("Open figure viewer") == 1
+    assert model_md.count("Common text.") == 3
+    assert (
+        model_md.index("Parent text.")
+        < model_md.index("Source quotation.")
+        < model_md.rindex("Parent text.")
+    )
+    assert model_md.index("Note from authors.") < model_md.index(
+        "Explanation from authors."
+    )
+    assert [s["language"] for s in payload["abstract_sections"]] == ["en", "fr"]
+    assert (
+        "[Download citation](https://royalsocietypublishing.org/prior)"
+        in payload["references"][0]["raw"]
+    )
+    assert "Google Scholar" not in payload["references"][0]["raw"]
+    preview = (
+        prefix
+        + '<h2 class="backsection-title">Funding</h2><p>'
+        + "Known funding details. " * 80
+        + "</p></div>"
+    )
+    with pytest.raises(HtmlExtractionFailure) as rejected:
+        client.extract_markdown(preview, source, metadata={})
+    assert rejected.value.partial_extraction
+    assert "Known funding details." in rejected.value.partial_extraction[0]

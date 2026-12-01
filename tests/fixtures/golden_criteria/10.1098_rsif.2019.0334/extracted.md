@@ -8,10 +8,18 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11948
+token_estimate: 12356
 ---
 
 # Hepatitis C virus modelled as an indirectly transmitted infection highlights the centrality of injection drug equipment in disease dynamics
+
+[brandon\_ogbunu@brown.edu](mailto:brandon_ogbunu@brown.edu)
+
+<sup>†</sup>
+
+These authors contributed equally to this study.
+
+Electronic supplementary material is available online at [https://doi.org/10.6084/m9.figshare.c.4616084](https://doi.org/10.6084/m9.figshare.c.4616084).
 
 ## Abstract
 
@@ -99,15 +107,15 @@ Our HCV model represents an adaptation of the SIR W.A.I.T. model outlined in §[
 
 We model the dynamics of needle populations and injection drug users through a series of five ordinary differential equations. The compartments labelled *S*, *I*<sub><em>E</em></sub>, *I*<sub><em>L</em></sub>, *N*<sub><em>u</em></sub> and *N*<sub><em>i</em></sub> represent the populations of susceptible individuals, early-stage infected individuals (acute HCV infection), late-stage-infected individuals (chronic HCV infection), uninfected needles and infected needles, respectively ([figure 2](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#RSIF20190334F2)). Here, we refer to all needles in circulation within the entire PWID community. This model is defined by several features:
 
-![Figure 2](acquisition/assets-2026-09-15/4df63ae261872efa-http-1.bin)
-
-**Figure 2.** HCV compartmental diagram. Red arrows highlight flow of disease through the system, and where there is a colour/transparency gradient there is a flow of infection away from an infected compartment towards an uninfected one. (Online version in colour.)
-
 - The susceptible compartment refers to individuals who are injecting drugs and who are sharing needles with other members in the PWID community.
 - The needle population is divided into two compartments: infected and uninfected, and we model the dynamics of each compartment separately. This is analogous to the *W*<sub><em>i</em></sub> and *W*<sub><em>u</em></sub> terms discussed in the preliminary model.
 - New infections (of both hosts and needles) will depend on the *fraction* of infected or uninfected needles in circulation.
 - Newly infected individuals enter the early stage compartment *I*<sub><em>E</em></sub> first before either spontaneously clearing the infection or moving into the late-stage compartment *I*<sub><em>L</em></sub>, from which we assume no spontaneous clearance occurs—individuals may leave *I*<sub><em>L</em></sub> either by treatment or death only, since cases of spontaneously clearing *chronic* HCV are rare.
 - There are various estimates for the ability of HCV to survive in needles \[[47](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c47),[48](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c48)\]. We incorporate HCV free-living survival via the parameter *ε*, which quantifies the rate at which the virus decays on infected needles.
+
+![Figure 2](acquisition/assets-2026-09-15/4df63ae261872efa-http-1.bin)
+
+**Figure 2.** HCV compartmental diagram. Red arrows highlight flow of disease through the system, and where there is a colour/transparency gradient there is a flow of infection away from an infected compartment towards an uninfected one. (Online version in colour.)
 
 ### 3.3 HCV W.A.I.T. model: analytic equations and parameters
 
@@ -131,16 +139,16 @@ Table 1: HCV model parameters.
 
 | label                    | value                          | units                                                            | description                                                                                                  | sources                                                                                                                                                                                                                                                                             |
 | ------------------------ | ------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| *π*<sub><em>S</em></sub> | 47 ± 10 | person/day | birthrate of susceptibles (chosen to keep *π*<sub><em>N</em></sub>/*μ* ≈ 170 000) | estimate |
-| *ϕ* | (4.7 ± 0.5) × 10<sup>−3</sup> | %/day | daily fractional self-clearance rate | \[[26](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c26),[50](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c50)\] |
+| *π*<sub><em>S</em></sub> | 47 ± 10                        | person/day                                                       | birthrate of susceptibles (chosen to keep *π*<sub><em>N</em></sub>/*μ* ≈ 170 000)                            | estimate                                                                                                                                                                                                                                                                            |
+| *ϕ*                      | (4.7 ± 0.5) × 10<sup>−3</sup>  | %/day                                                            | daily fractional self-clearance rate                                                                         | \[[26](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c26),[50](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c50)\] |
 | *α*                      | 4 ± 3                          | $\frac{\mathrm{injections}}{\mathrm{person} \cdot \mathrm{day}}$ | injection rate times infection of needle probability                                                         | \[[51](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c51)\]                                                                                                                                         |
 | *β*                      | 0.072 ± 0.05                   | $\frac{\mathrm{injections}}{\mathrm{person} \cdot \mathrm{day}}$ | injection rate times infection of host rate                                                                  | \[[52](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c52)\]                                                                                                                                         |
-| *μ* | (2.7 ± 0.5) × 10<sup>−4</sup> | %/day | fractional rate of removal from PWID community due to cessation and death | \[[53](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c53)\]                                                                                                                                         |
+| *μ*                      | (2.7 ± 0.5) × 10<sup>−4</sup>  | %/day                                                            | fractional rate of removal from PWID community due to cessation and death                                    | \[[53](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c53)\]                                                                                                                                         |
 | *ω*                      | 0.006 ± 0.005                  | %/day                                                            | fractional transfer rate into late-stage infection                                                           | \[[54](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c54),[55](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c55)\] |
 | *τ*                      | 0.011 ± 0.005                  | %/day                                                            | fractional rate of entering treatment                                                                        | \[[56](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c56),[57](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c57)\] |
-| *π*<sub><em>N</em></sub> | (3.14 ± 0.01) × 10<sup>4</sup> | needles/day | birthrate of uninfected needles (chosen to keep *π*<sub><em>N</em></sub>/*k*<sub><em>u</em></sub> ≈ 220 000) | \[[58](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c58),[59](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c59)\] |
-| *k*<sub><em>u</em></sub> | 0.143 ± 0.005 | %/day | fractional discard rate of uninfected needles | estimate |
-| *k*<sub><em>i</em></sub> | 0.143 ± 0.005 | %/day | fractional discard rate of infected needles | estimate |
+| *π*<sub><em>N</em></sub> | (3.14 ± 0.01) × 10<sup>4</sup> | needles/day                                                      | birthrate of uninfected needles (chosen to keep *π*<sub><em>N</em></sub>/*k*<sub><em>u</em></sub> ≈ 220 000) | \[[58](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c58),[59](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c59)\] |
+| *k*<sub><em>u</em></sub> | 0.143 ± 0.005                  | %/day                                                            | fractional discard rate of uninfected needles                                                                | estimate                                                                                                                                                                                                                                                                            |
+| *k*<sub><em>i</em></sub> | 0.143 ± 0.005                  | %/day                                                            | fractional discard rate of infected needles                                                                  | estimate                                                                                                                                                                                                                                                                            |
 | *ɛ*                      | 1.17 ± 0.05                    | %/day                                                            | fractional decay rate of HCV infection in needles                                                            | \[[48](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#rsif20190334c48)\]                                                                                                                                         |
 
 ### 3.4 HCV W.A.I.T. model parameters influence *R*<sub>0</sub>
@@ -171,7 +179,7 @@ In [figure 4](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87
 
 **Figure 4.** HCV *R*<sub>0</sub> as a function of various model features. (*a*) The relationship between the rate of acquisition of clean needles *π*<sub><em>N</em></sub> and the discard rate of infected needles *k*<sub><em>i</em></sub> with respect to various values of *R*<sub>0</sub>. The curves are contours of *R*<sub>0</sub> and are labelled by the associated *R*<sub>0</sub> value. The vertical and horizontal dashed lines indicate the chosen values for their respective parameters (we fix *k*<sub><em>u</em></sub> to the value specified in [table 1](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#RSIF20190334TB1)). (*b*) The relationship between the infected and uninfected needle discard rate, with respect to *R*<sub>0</sub>. The diagonal line represents where *k*<sub><em>u</em></sub> = *k*<sub><em>i</em></sub>. The ‘*x*’ indicates the value chosen for *k*<sub><em>u</em></sub> and *k*<sub><em>i</em></sub> in the model (we set *k*<sub><em>u</em></sub> = *k*<sub><em>i</em></sub> in the model). Notice that moving upwards along this diagonal increases *R*<sub>0</sub>. (Online version in colour.)
 
-This is a result of the fact that when *k*:= *k*<sub><em>u</em></sub> = *k*<sub><em>i</em></sub>, the expression for *R*<sub>0</sub> is proportional to
+This is a result of the fact that when *k* := *k*<sub><em>u</em></sub> = *k*<sub><em>i</em></sub>, the expression for *R*<sub>0</sub> is proportional to
 
 Equation 3.8: $\sqrt{\frac{k}{\epsilon + k}}\ {}.$
 
@@ -181,7 +189,7 @@ Next, we considered how certain interventions can modify the transfer rate of ne
 
 ![Figure 5](acquisition/assets-2026-09-15/5c65456e47794e8c-http-1.bin)
 
-**Figure 5.** The dynamics of susceptible (blue), early-infected (orange) and late-infected (green) populations in two parameter regimes: high and low $\epsilon$, the conversion rate of needles from infected to uninfected. The solid lines represent the dynamics for $\epsilon = 2\ {}\mathrm{day}^{- 1}$ (high $\epsilon$), and dashed lines are the dynamics for $\epsilon = 0.33\ {}\mathrm{d}^{- 1}$ (low $\epsilon$). In the high- $\epsilon$ regime, we find that the susceptible population at equilibrium is ≈4 times that of the low-*ε* regime, and the infected populations are each $\approx \hspace{1pt}89\text{\%}$ of their low- $\epsilon$ counterparts at equilibrium (note the log scale on the *y*-axis). (Online version in colour.)
+**Figure 5.** The dynamics of susceptible (blue), early-infected (orange) and late-infected (green) populations in two parameter regimes: high and low $\epsilon$, the conversion rate of needles from infected to uninfected. The solid lines represent the dynamics for $\epsilon = 2\ {}\mathrm{day}^{- 1}$ (high $\epsilon$), and dashed lines are the dynamics for $\epsilon = 0.33\ {}\mathrm{d}^{- 1}$ (low $\epsilon$). In the high-$\epsilon$ regime, we find that the susceptible population at equilibrium is ≈4 times that of the low-*ε* regime, and the infected populations are each $\approx \hspace{1pt}89\text{\%}$ of their low-$\epsilon$ counterparts at equilibrium (note the log scale on the *y*-axis). (Online version in colour.)
 
 ## 4 Discussion
 
@@ -217,132 +225,132 @@ The authors thank B. Linas, J. Andrews, I. Diakite, S. Robinson, S. Scarpino, N.
 
 ## References (65 total, showing 65)
 
-1. Dick EC, Jennings LC, Mink KA, Wartgow CD, Inborn SL. 1987 Aerosol transmission of rhinovirus colds. J. Infect. Dis., 156, 442-448. (doi:10.1093/infdis/156.3.442)
+1. Dick EC, Jennings LC, Mink KA, Wartgow CD, Inborn SL. 1987 Aerosol transmission of rhinovirus colds. J. Infect. Dis., 156, 442-448. ([doi:10.1093/infdis/156.3.442](http://dx.doi.org/10.1093/infdis/156.3.442))
 
 2. Abad FX, Pinto RM, Bosch A. 1994 Survival of enteric viruses on environmental fomites. Appl. Environ. Microbiol., 60, 3704-3710. https://doi.org/10.1128/aem.60.10.3704-3710.1994
 
-3. Codeço CT. 2001 Endemic and epidemic dynamics of cholera: the role of the aquatic reservoir. BMC Infect. Dis., 1, 1. (doi:10.1186/1471-2334-1-1)
+3. Codeço CT. 2001 Endemic and epidemic dynamics of cholera: the role of the aquatic reservoir. BMC Infect. Dis., 1, 1. ([doi:10.1186/1471-2334-1-1](http://dx.doi.org/10.1186/1471-2334-1-1))
 
-4. Boone SA, Gerba CP. 2007 Significance of fomites in the spread of respiratory and enteric viral disease. Appl. Environ. Microbiol., 73, 1687-1696. (doi:10.1128/AEM.02051-06)
+4. Boone SA, Gerba CP. 2007 Significance of fomites in the spread of respiratory and enteric viral disease. Appl. Environ. Microbiol., 73, 1687-1696. ([doi:10.1128/AEM.02051-06](http://dx.doi.org/10.1128/AEM.02051-06))
 
-5. Weber TP, Stilianakis NI. 2008 Inactivation of influenza a viruses in the environment and modes of transmission: a critical review. J. Infect., 57, 361-373. (doi:10.1016/j.jinf.2008.08.013)
+5. Weber TP, Stilianakis NI. 2008 Inactivation of influenza a viruses in the environment and modes of transmission: a critical review. J. Infect., 57, 361-373. ([doi:10.1016/j.jinf.2008.08.013](http://dx.doi.org/10.1016/j.jinf.2008.08.013))
 
-6. Li S, Eisenberg JNS, Spicknall IH, Koopman JS. 2009 Dynamics and control of infections transmitted from person to person through the environment. Am. J. Epidemiol., 170, 257-265. (doi:10.1093/aje/kwp116)
+6. Li S, Eisenberg JNS, Spicknall IH, Koopman JS. 2009 Dynamics and control of infections transmitted from person to person through the environment. Am. J. Epidemiol., 170, 257-265. ([doi:10.1093/aje/kwp116](http://dx.doi.org/10.1093/aje/kwp116))
 
-7. Tellier R. 2009 Aerosol transmission of influenza a virus: a review of new studies. J. R. Soc. Interface, 6, S783-S790. (doi:10.1098/rsif.2009.0302.focus)
+7. Tellier R. 2009 Aerosol transmission of influenza a virus: a review of new studies. J. R. Soc. Interface, 6, S783-S790. ([doi:10.1098/rsif.2009.0302.focus](http://dx.doi.org/10.1098/rsif.2009.0302.focus))
 
-8. Tien JH, Earn DJD. 2010 Multiple transmission pathways and disease dynamics in a waterborne pathogen model. Bull. Math. Biol., 72, 1506-1533. (doi:10.1007/s11538-010-9507-6)
+8. Tien JH, Earn DJD. 2010 Multiple transmission pathways and disease dynamics in a waterborne pathogen model. Bull. Math. Biol., 72, 1506-1533. ([doi:10.1007/s11538-010-9507-6](http://dx.doi.org/10.1007/s11538-010-9507-6))
 
-9. Bani-Yaghoub M, Gautam R, Shuai Z, Van Den Driessche P, Ivanek R. 2012 Reproduction numbers for infections with free-living pathogens growing in the environment. J. Biol. Dyn., 6, 923-940. (doi:10.1080/17513758.2012.693206)
+9. Bani-Yaghoub M, Gautam R, Shuai Z, Van Den Driessche P, Ivanek R. 2012 Reproduction numbers for infections with free-living pathogens growing in the environment. J. Biol. Dyn., 6, 923-940. ([doi:10.1080/17513758.2012.693206](http://dx.doi.org/10.1080/17513758.2012.693206))
 
-10. Zhao J, Eisenberg JE, Spicknall IH, Li S, Koopman JS. 2012 Model analysis of fomite mediated influenza transmission. PLoS ONE, 7, e51984. (doi:10.1371/journal.pone.0051984)
+10. Zhao J, Eisenberg JE, Spicknall IH, Li S, Koopman JS. 2012 Model analysis of fomite mediated influenza transmission. PLoS ONE, 7, e51984. ([doi:10.1371/journal.pone.0051984](http://dx.doi.org/10.1371/journal.pone.0051984))
 
-11. Breban R. 2013 Role of environmental persistence in pathogen transmission: a mathematical modeling approach. J. Math. Biol., 66, 535-546. (doi:10.1007/s00285-012-0520-2)
+11. Breban R. 2013 Role of environmental persistence in pathogen transmission: a mathematical modeling approach. J. Math. Biol., 66, 535-546. ([doi:10.1007/s00285-012-0520-2](http://dx.doi.org/10.1007/s00285-012-0520-2))
 
-12. Cortez MH, Weitz JS. 2013 Distinguishing between indirect and direct modes of transmission using epidemiological time series. Am. Nat., 181, E43-E52. (doi:10.1086/668826)
+12. Cortez MH, Weitz JS. 2013 Distinguishing between indirect and direct modes of transmission using epidemiological time series. Am. Nat., 181, E43-E52. ([doi:10.1086/668826](http://dx.doi.org/10.1086/668826))
 
-13. Van Doremalen N, Bushmaker T, Munster VJ. 2013 Stability of Middle East respiratory syndrome coronavirus (MERS-COV) under different environmental conditions. Eurosurveillance, 18, 20590. (doi:10.2807/1560-7917.ES2013.18.38.20590)
+13. Van Doremalen N, Bushmaker T, Munster VJ. 2013 Stability of Middle East respiratory syndrome coronavirus (MERS-COV) under different environmental conditions. Eurosurveillance, 18, 20590. ([doi:10.2807/1560-7917.ES2013.18.38.20590](http://dx.doi.org/10.2807/1560-7917.ES2013.18.38.20590))
 
-14. Li M, Ma J, van den Driessche P. 2015 Model for disease dynamics of a waterborne pathogen on a random network. J. Math. Biol., 71, 961-977. (doi:10.1007/s00285-014-0839-y)
+14. Li M, Ma J, van den Driessche P. 2015 Model for disease dynamics of a waterborne pathogen on a random network. J. Math. Biol., 71, 961-977. ([doi:10.1007/s00285-014-0839-y](http://dx.doi.org/10.1007/s00285-014-0839-y))
 
-15. Caraco T, Cizauskas CA, Wang N. 2016 Environmentally transmitted parasites: host-jumping in a heterogeneous environment. J. Theor. Biol., 397, 33-42. (doi:10.1016/j.jtbi.2016.02.025)
+15. Caraco T, Cizauskas CA, Wang N. 2016 Environmentally transmitted parasites: host-jumping in a heterogeneous environment. J. Theor. Biol., 397, 33-42. ([doi:10.1016/j.jtbi.2016.02.025](http://dx.doi.org/10.1016/j.jtbi.2016.02.025))
 
-16. Brouwer AF, Eisenberg MC, Remais JV, Collender PA, Meza R, Eisenberg JNS. 2017 Modeling biphasic environmental decay of pathogens and implications for risk analysis. Environ. Sci. Technol., 51, 2186-2196. (doi:10.1021/acs.est.6b04030)
+16. Brouwer AF, Eisenberg MC, Remais JV, Collender PA, Meza R, Eisenberg JNS. 2017 Modeling biphasic environmental decay of pathogens and implications for risk analysis. Environ. Sci. Technol., 51, 2186-2196. ([doi:10.1021/acs.est.6b04030](http://dx.doi.org/10.1021/acs.est.6b04030))
 
-17. Brouwer AF, Weir MH, Eisenberg MC, Meza R, Eisenberg JNS. 2017 Dose-response relationships for environmentally mediated infectious disease transmission models. PLoS Comput. Biol., 13, e1005481. (doi:10.1371/journal.pcbi.1005481)
+17. Brouwer AF, Weir MH, Eisenberg MC, Meza R, Eisenberg JNS. 2017 Dose-response relationships for environmentally mediated infectious disease transmission models. PLoS Comput. Biol., 13, e1005481. ([doi:10.1371/journal.pcbi.1005481](http://dx.doi.org/10.1371/journal.pcbi.1005481))
 
-18. Webster JP, Borlase A, Rudge JW. 2017 Who acquires infection from whom and how? Disentangling multi-host and multi-mode transmission dynamics in the ‘elimination’ era. Phil. Trans. R. Soc. B, 372, 20160091. (doi:10.1098/rstb.2016.0091)
+18. Webster JP, Borlase A, Rudge JW. 2017 Who acquires infection from whom and how? Disentangling multi-host and multi-mode transmission dynamics in the ‘elimination’ era. Phil. Trans. R. Soc. B, 372, 20160091. ([doi:10.1098/rstb.2016.0091](http://dx.doi.org/10.1098/rstb.2016.0091))
 
-19. Walther BA, Ewald PW. 2004 Pathogen survival in the external environment and the evolution of virulence. Biol. Rev., 79, 849-869. (doi:10.1017/S1464793104006475)
+19. Walther BA, Ewald PW. 2004 Pathogen survival in the external environment and the evolution of virulence. Biol. Rev., 79, 849-869. ([doi:10.1017/S1464793104006475](http://dx.doi.org/10.1017/S1464793104006475))
 
 20. Kaplan EH. 1990 Modeling HIV infectivity: must sex acts be counted?. J. Acquir. Immune Defic. Syndr., 3, 55-61.
 
-21. Phillips AN. 1996 Reduction of concentration during acute infection: independence from a specific immune response. Science, 271, 497-499. (doi:10.1126/science.271.5248.497)
+21. Phillips AN. 1996 Reduction of concentration during acute infection: independence from a specific immune response. Science, 271, 497-499. ([doi:10.1126/science.271.5248.497](http://dx.doi.org/10.1126/science.271.5248.497))
 
-22. Kaplan EH. 1989 Needles that kill: modeling human immunodeficiency virus transmission via shared drug injection equipment in shooting galleries. Rev. Infect. Dis., 11, 289-298. (doi:10.1093/clinids/11.2.289)
+22. Kaplan EH. 1989 Needles that kill: modeling human immunodeficiency virus transmission via shared drug injection equipment in shooting galleries. Rev. Infect. Dis., 11, 289-298. ([doi:10.1093/clinids/11.2.289](http://dx.doi.org/10.1093/clinids/11.2.289))
 
-23. Homer JB, St.-Clair CL. 1991 A model of HIV transmission through needle sharing. Interfaces, 21, 26-49. (doi:10.1287/inte.21.3.26)
+23. Homer JB, St.-Clair CL. 1991 A model of HIV transmission through needle sharing. Interfaces, 21, 26-49. ([doi:10.1287/inte.21.3.26](http://dx.doi.org/10.1287/inte.21.3.26))
 
 24. Kaplan EH, Heimer R. 1992 A model-based estimate of HIV infectivity via needle sharing. J. Acquir. Immune Defic. Syndr., 5, 1116-1118.
 
-25. Kaplan EH, O’Keefe E. 1993 Let the needles do the talking! Evaluating the New Haven needle exchange. Interfaces, 23, 7-26. (doi:10.1287/inte.23.1.7)
+25. Kaplan EH, O’Keefe E. 1993 Let the needles do the talking! Evaluating the New Haven needle exchange. Interfaces, 23, 7-26. ([doi:10.1287/inte.23.1.7](http://dx.doi.org/10.1287/inte.23.1.7))
 
-26. Vickerman P, Martin N, Turner K, Hickman M. 2012 Can needle and syringe programmes and opiate substitution therapy achieve substantial reductions in hepatitis C virus prevalence? model projections for different epidemic settings. Addiction, 107, 1984-1995. (doi:10.1111/add.2012.107.issue-11)
+26. Vickerman P, Martin N, Turner K, Hickman M. 2012 Can needle and syringe programmes and opiate substitution therapy achieve substantial reductions in hepatitis C virus prevalence? model projections for different epidemic settings. Addiction, 107, 1984-1995. ([doi:10.1111/add.2012.107.issue-11](http://dx.doi.org/10.1111/add.2012.107.issue-11))
 
-27. Martin NK *et al.* 2013 Hepatitis C virus treatment for prevention among people who inject drugs: modeling treatment scale-up in the age of direct-acting antivirals. Hepatology, 58, 1598-1609. (doi:10.1002/hep.26431)
+27. Martin NK *et al.* 2013 Hepatitis C virus treatment for prevention among people who inject drugs: modeling treatment scale-up in the age of direct-acting antivirals. Hepatology, 58, 1598-1609. ([doi:10.1002/hep.26431](http://dx.doi.org/10.1002/hep.26431))
 
-28. Fraser H *et al.* 2018 Model projections on the impact of HCV treatment in the prevention of HCV transmission among people who inject drugs in Europe. J. Hepatol., 68, 402-411. (doi:10.1016/j.jhep.2017.10.010)
+28. Fraser H *et al.* 2018 Model projections on the impact of HCV treatment in the prevention of HCV transmission among people who inject drugs in Europe. J. Hepatol., 68, 402-411. ([doi:10.1016/j.jhep.2017.10.010](http://dx.doi.org/10.1016/j.jhep.2017.10.010))
 
-29. Rolls DA, Daraganova G, Sacks-Davis R, Hellard M, Jenkinson R, McBryde E, Pattison PE, Robins GL. 2012 Modelling hepatitis C transmission over a social network of injecting drug users. J. Theor. Biol., 297, 73-87. (doi:10.1016/j.jtbi.2011.12.008)
+29. Rolls DA, Daraganova G, Sacks-Davis R, Hellard M, Jenkinson R, McBryde E, Pattison PE, Robins GL. 2012 Modelling hepatitis C transmission over a social network of injecting drug users. J. Theor. Biol., 297, 73-87. ([doi:10.1016/j.jtbi.2011.12.008](http://dx.doi.org/10.1016/j.jtbi.2011.12.008))
 
-30. Pitcher AB, Borquez A, Skaathun B, Martin NK. In press. Mathematical modeling of hepatitis C virus (HCV) prevention among people who inject drugs: a review of the literature and insights for elimination strategies. J. Theor. Biol. (doi:10.1016/j.jtbi.2018.11.013)
+30. Pitcher AB, Borquez A, Skaathun B, Martin NK. In press. Mathematical modeling of hepatitis C virus (HCV) prevention among people who inject drugs: a review of the literature and insights for elimination strategies. J. Theor. Biol. ([doi:10.1016/j.jtbi.2018.11.013](http://dx.doi.org/10.1016/j.jtbi.2018.11.013))
 
-31. Cousien A, Tran VC, Deuffic-Burban S, Jauffret-Roustide M, Dhersin JS, Yazdanpanah Y. 2015 Dynamic modelling of hepatitis C virus transmission among people who inject drugs: a methodological review. J. Viral Hepat., 22, 213-229. (doi:10.1111/jvh.2015.22.issue-3)
+31. Cousien A, Tran VC, Deuffic-Burban S, Jauffret-Roustide M, Dhersin JS, Yazdanpanah Y. 2015 Dynamic modelling of hepatitis C virus transmission among people who inject drugs: a methodological review. J. Viral Hepat., 22, 213-229. ([doi:10.1111/jvh.2015.22.issue-3](http://dx.doi.org/10.1111/jvh.2015.22.issue-3))
 
-32. Esposito N, Rossi C. 2004 A nested-epidemic model for the spread of hepatitis C among injecting drug users. Math. Biosci., 188, 29-45. (doi:10.1016/j.mbs.2003.11.001)
+32. Esposito N, Rossi C. 2004 A nested-epidemic model for the spread of hepatitis C among injecting drug users. Math. Biosci., 188, 29-45. ([doi:10.1016/j.mbs.2003.11.001](http://dx.doi.org/10.1016/j.mbs.2003.11.001))
 
-33. Corson S, Greenhalgh D, Hutchinson SJ. 2013 A time since onset of injection model for hepatitis C spread amongst injecting drug users. J. Math. Biol., 66, 935-978. (doi:10.1007/s00285-012-0577-y)
+33. Corson S, Greenhalgh D, Hutchinson SJ. 2013 A time since onset of injection model for hepatitis C spread amongst injecting drug users. J. Math. Biol., 66, 935-978. ([doi:10.1007/s00285-012-0577-y](http://dx.doi.org/10.1007/s00285-012-0577-y))
 
-34. Corson S, Greenhalgh D, Hutchinson S. 2012 Mathematically modelling the spread of hepatitis C in injecting drug users. Math. Med. Biol., 29, 205-230. (doi:10.1093/imammb/dqr011)
+34. Corson S, Greenhalgh D, Hutchinson S. 2012 Mathematically modelling the spread of hepatitis C in injecting drug users. Math. Med. Biol., 29, 205-230. ([doi:10.1093/imammb/dqr011](http://dx.doi.org/10.1093/imammb/dqr011))
 
-35. Echevarria D, Gutfraind A, Boodram B, Major M, Del Valle S, Cotler SJ, Dahari H. 2015 Mathematical modeling of hepatitis C prevalence reduction with antiviral treatment scale-up in persons who inject drugs in metropolitan Chicago. PLoS ONE, 10, e0135901. (doi:10.1371/journal.pone.0135901)
+35. Echevarria D, Gutfraind A, Boodram B, Major M, Del Valle S, Cotler SJ, Dahari H. 2015 Mathematical modeling of hepatitis C prevalence reduction with antiviral treatment scale-up in persons who inject drugs in metropolitan Chicago. PLoS ONE, 10, e0135901. ([doi:10.1371/journal.pone.0135901](http://dx.doi.org/10.1371/journal.pone.0135901))
 
-36. Massad E, Coutinho FA, Yang HM, De Carvalho HB, Mesquita F, Burattini MN. 1994 The basic reproduction ratio of among intravenous drug users. Math. Biosci., 123, 227-247. (doi:10.1016/0025-5564(94)90013-2)
+36. Massad E, Coutinho FA, Yang HM, De Carvalho HB, Mesquita F, Burattini MN. 1994 The basic reproduction ratio of among intravenous drug users. Math. Biosci., 123, 227-247. ([doi:10.1016/0025-5564(94)90013-2](http://dx.doi.org/10.1016/0025-5564%2894%2990013-2))
 
-37. Mandal S, Sarkar RR, Sinha S. 2011 Mathematical models of malaria—a review. Malar. J., 10, 202. (doi:10.1186/1475-2875-10-202)
+37. Mandal S, Sarkar RR, Sinha S. 2011 Mathematical models of malaria—a review. Malar. J., 10, 202. ([doi:10.1186/1475-2875-10-202](http://dx.doi.org/10.1186/1475-2875-10-202))
 
-38. Almagro-Moreno S, Taylor RK. 2013 Cholera: environmental reservoirs and impact on disease transmission. Microbiol. Spectr., 1, 1-19. (doi:10.1128/microbiolspec.OH-0003-2012)
+38. Almagro-Moreno S, Taylor RK. 2013 Cholera: environmental reservoirs and impact on disease transmission. Microbiol. Spectr., 1, 1-19. ([doi:10.1128/microbiolspec.OH-0003-2012](http://dx.doi.org/10.1128/microbiolspec.OH-0003-2012))
 
 39. National Research Council *et al.* 1995 *Preventing transmission: the role of sterile needles and bleach*. Washington, DC: National Academies Press.
 
-40. Van Den Berg C, Smit C, Van Brussel G, Coutinho R, Prins M. 2007 Full participation in harm reduction programmes is associated with decreased risk for human immunodeficiency virus and hepatitis C virus: evidence from the Amsterdam cohort studies among drug users. Addiction, 102, 1454-1462. (doi:10.1111/add.2007.102.issue-9)
+40. Van Den Berg C, Smit C, Van Brussel G, Coutinho R, Prins M. 2007 Full participation in harm reduction programmes is associated with decreased risk for human immunodeficiency virus and hepatitis C virus: evidence from the Amsterdam cohort studies among drug users. Addiction, 102, 1454-1462. ([doi:10.1111/add.2007.102.issue-9](http://dx.doi.org/10.1111/add.2007.102.issue-9))
 
-41. Lankenau SE, Teti M, Silva K, Bloom JJ, Harocopos A, Treese M. 2012 Initiation into prescription opioid misuse amongst young injection drug users. Int. J. Drug Policy, 23, 37-44. (doi:10.1016/j.drugpo.2011.05.014)
+41. Lankenau SE, Teti M, Silva K, Bloom JJ, Harocopos A, Treese M. 2012 Initiation into prescription opioid misuse amongst young injection drug users. Int. J. Drug Policy, 23, 37-44. ([doi:10.1016/j.drugpo.2011.05.014](http://dx.doi.org/10.1016/j.drugpo.2011.05.014))
 
-42. Marshall BDL, Krieger MS, Yedinak JL, Ogera P, Banerjee P, Alexander-Scott NE, Rich JD, Green TC. 2017 Epidemiology of fentanyl-involved drug overdose deaths: a geospatial retrospective study in Rhode Island, USA. Int. J. Drug Policy, 46, 130-135. (doi:10.1016/j.drugpo.2017.05.029)
+42. Marshall BDL, Krieger MS, Yedinak JL, Ogera P, Banerjee P, Alexander-Scott NE, Rich JD, Green TC. 2017 Epidemiology of fentanyl-involved drug overdose deaths: a geospatial retrospective study in Rhode Island, USA. Int. J. Drug Policy, 46, 130-135. ([doi:10.1016/j.drugpo.2017.05.029](http://dx.doi.org/10.1016/j.drugpo.2017.05.029))
 
 43. Jones JH. 2007 Notes on *R*<sub>0</sub>. Stanford, CA: Department of Anthropological Sciences, Stanford University.
 
-44. Diekmann O, Heesterbeek JAP, Roberts MG. 2010 The construction of next-generation matrices for compartmental epidemic models. J. R. Soc. Interface, 7, 873-885. (doi:10.1098/rsif.2009.0386)
+44. Diekmann O, Heesterbeek JAP, Roberts MG. 2010 The construction of next-generation matrices for compartmental epidemic models. J. R. Soc. Interface, 7, 873-885. ([doi:10.1098/rsif.2009.0386](http://dx.doi.org/10.1098/rsif.2009.0386))
 
-45. Des Jarlais DC *et al.* 1998 Declining seroprevalence in a very large epidemic: injecting drug users in New York City, 1991 to 1996. Am. J. Public Health, 88, 1801-1806. (doi:10.2105/AJPH.88.12.1801)
+45. Des Jarlais DC *et al.* 1998 Declining seroprevalence in a very large epidemic: injecting drug users in New York City, 1991 to 1996. Am. J. Public Health, 88, 1801-1806. ([doi:10.2105/AJPH.88.12.1801](http://dx.doi.org/10.2105/AJPH.88.12.1801))
 
-46. Terrault NA *et al.* 2013 Sexual transmission of hepatitis C virus among monogamous heterosexual couples: the HCV partners study. Hepatology, 57, 881-889. (doi:10.1002/hep.26164)
+46. Terrault NA *et al.* 2013 Sexual transmission of hepatitis C virus among monogamous heterosexual couples: the HCV partners study. Hepatology, 57, 881-889. ([doi:10.1002/hep.26164](http://dx.doi.org/10.1002/hep.26164))
 
 47. Canadian Paediatric Society. 2008 Needle stick injuries in the community. Paediatr. Child Health, 13, 205-210. https://doi.org/10.1093/pch/13.2.1
 
-48. Paintsil E, He H, Peters C, Lindenbach BD, Heimer R. 2010 Survival of hepatitis C virus in syringes: implication for transmission among injection drug users. J. Infect. Dis., 202, 984-990. (doi:10.1086/653019)
+48. Paintsil E, He H, Peters C, Lindenbach BD, Heimer R. 2010 Survival of hepatitis C virus in syringes: implication for transmission among injection drug users. J. Infect. Dis., 202, 984-990. ([doi:10.1086/653019](http://dx.doi.org/10.1086/653019))
 
-49. Martin NK, Pitcher AB, Vickerman P, Vassall A, Hickman M. 2011 Optimal control of hepatitis C antiviral treatment programme delivery for prevention amongst a population of injecting drug users. PLoS ONE, 6, e22309. (doi:10.1371/journal.pone.0022309)
+49. Martin NK, Pitcher AB, Vickerman P, Vassall A, Hickman M. 2011 Optimal control of hepatitis C antiviral treatment programme delivery for prevention amongst a population of injecting drug users. PLoS ONE, 6, e22309. ([doi:10.1371/journal.pone.0022309](http://dx.doi.org/10.1371/journal.pone.0022309))
 
-50. Micallef JM, Kaldor JM, Dore GJ. 2006 Spontaneous viral clearance following acute hepatitis C infection: a systematic review of longitudinal studies. J. Viral Hepat., 13, 34-41. (doi:10.1111/jvh.2006.13.issue-1)
+50. Micallef JM, Kaldor JM, Dore GJ. 2006 Spontaneous viral clearance following acute hepatitis C infection: a systematic review of longitudinal studies. J. Viral Hepat., 13, 34-41. ([doi:10.1111/jvh.2006.13.issue-1](http://dx.doi.org/10.1111/jvh.2006.13.issue-1))
 
-51. Short LJ, Bell DM. 1993 Risk of occupational infection with blood borne pathogens in operating and delivery room settings. Am. J. Infect. Control, 21, 343-50. (doi:10.1016/0196-6553(93)90400-X)
+51. Short LJ, Bell DM. 1993 Risk of occupational infection with blood borne pathogens in operating and delivery room settings. Am. J. Infect. Control, 21, 343-50. ([doi:10.1016/0196-6553(93)90400-X](http://dx.doi.org/10.1016/0196-6553%2893%2990400-X))
 
 52. Centers for Disease Control and Prevention (CDC). 1997 Recommendations for follow-up of health-care workers after occupational exposure to hepatitis C virus. MMWR Morb. Mortal Wkly. Rep., 46, 603-606.
 
-53. Hickman M, Hope V, Brady T, Madden P, Jones S, Honor S, Holloway G, Ncube F, Parry J. 2007 Hepatitis C virus (HCV) prevalence, and injecting risk behaviour in multiple sites in England in 2004. J. Viral Hepat., 14, 645-652. (doi:10.1111/jvh.2007.14.issue-9)
+53. Hickman M, Hope V, Brady T, Madden P, Jones S, Honor S, Holloway G, Ncube F, Parry J. 2007 Hepatitis C virus (HCV) prevalence, and injecting risk behaviour in multiple sites in England in 2004. J. Viral Hepat., 14, 645-652. ([doi:10.1111/jvh.2007.14.issue-9](http://dx.doi.org/10.1111/jvh.2007.14.issue-9))
 
-54. Poynard T, Bedossa P, Opolon P. 1997 Natural history of liver fibrosis progression in patients with chronic hepatitis C. Lancet, 349, 825-32. (doi:10.1016/S0140-6736(96)07642-8)
+54. Poynard T, Bedossa P, Opolon P. 1997 Natural history of liver fibrosis progression in patients with chronic hepatitis C. Lancet, 349, 825-32. ([doi:10.1016/S0140-6736(96)07642-8](http://dx.doi.org/10.1016/S0140-6736%2896%2907642-8))
 
-55. Khan A, Sial S, Imran M. 2014 Transmission dynamics of hepatitis C with control strategies. J. Comput. Med., 2014, 18. (doi:10.1155/2014/654050)
+55. Khan A, Sial S, Imran M. 2014 Transmission dynamics of hepatitis C with control strategies. J. Comput. Med., 2014, 18. ([doi:10.1155/2014/654050](http://dx.doi.org/10.1155/2014/654050))
 
-56. Grebely J, Conway B, Raffa J, Lai C, Krajden M, Tyndall M. 2006 Uptake of hepatitis C virus (HCV) treatment among injection drug users (IDUS) in Vancouver, Canada. J. Hepatol., 44, 214-215. (doi:10.1016/S0168-8278(06)80578-7)
+56. Grebely J, Conway B, Raffa J, Lai C, Krajden M, Tyndall M. 2006 Uptake of hepatitis C virus (HCV) treatment among injection drug users (IDUS) in Vancouver, Canada. J. Hepatol., 44, 214-215. ([doi:10.1016/S0168-8278(06)80578-7](http://dx.doi.org/10.1016/S0168-8278%2806%2980578-7))
 
 57. Seal KH, Kral A, Lorvick J, Gee L, Tsui J, Edlin B. 2005 Among injection drug users, interest is high, but access low to HCV antiviral therapy. J. Gen. Intern. Med., 20, 171.
 
-58. Gold K. 2011 Analysis: the impact of needle, syringe, and lancet disposal on the community. J. Diabetes Sci. Technol., 5, 848-850. (doi:10.1177/193229681100500404)
+58. Gold K. 2011 Analysis: the impact of needle, syringe, and lancet disposal on the community. J. Diabetes Sci. Technol., 5, 848-850. ([doi:10.1177/193229681100500404](http://dx.doi.org/10.1177/193229681100500404))
 
-59. Heller DI, Paone D, Siegler A, Karpati A. 2009 The syringe gap: an assessment of sterile syringe need and acquisition among syringe exchange program participants in New York City. Harm Reduct. J., 6, 1. (doi:10.1186/1477-7517-6-1)
+59. Heller DI, Paone D, Siegler A, Karpati A. 2009 The syringe gap: an assessment of sterile syringe need and acquisition among syringe exchange program participants in New York City. Harm Reduct. J., 6, 1. ([doi:10.1186/1477-7517-6-1](http://dx.doi.org/10.1186/1477-7517-6-1))
 
-60. Blower SM, Dowlatabadi H. 1994 Sensitivity and uncertainty analysis of complex models of disease transmission: an model, as an example. Int. Stat. Rev., 62, 229-243. (doi:10.2307/1403510)
+60. Blower SM, Dowlatabadi H. 1994 Sensitivity and uncertainty analysis of complex models of disease transmission: an model, as an example. Int. Stat. Rev., 62, 229-243. ([doi:10.2307/1403510](http://dx.doi.org/10.2307/1403510))
 
-61. Rhodes T, Kimber J, Small W, Fitzgerald J, Kerr T, Hickman M, Holloway G. 2006 Public injecting and the need for ‘safer environment interventions’ in the reduction of drug-related harm. Addiction, 101, 1384-1393. (doi:10.1111/add.2006.101.issue-10)
+61. Rhodes T, Kimber J, Small W, Fitzgerald J, Kerr T, Hickman M, Holloway G. 2006 Public injecting and the need for ‘safer environment interventions’ in the reduction of drug-related harm. Addiction, 101, 1384-1393. ([doi:10.1111/add.2006.101.issue-10](http://dx.doi.org/10.1111/add.2006.101.issue-10))
 
 62. Conrad C *et al.* 2015 Community outbreak of HIV infection linked to injection drug use of oxymorphone—Indiana, 2015. MMWR Morb. Mortal. Wkly. Rep., 64, 443.
 
-63. Peters PJ *et al.* 2016 infection linked to injection use of oxymorphone in Indiana, 2014–2015. N. Engl. J. Med., 375, 229-239. (doi:10.1056/NEJMoa1515195)
+63. Peters PJ *et al.* 2016 infection linked to injection use of oxymorphone in Indiana, 2014–2015. N. Engl. J. Med., 375, 229-239. ([doi:10.1056/NEJMoa1515195](http://dx.doi.org/10.1056/NEJMoa1515195))
 
-64. Zibbell JE *et al.* 2015 Increases in hepatitis C virus infection related to injection drug use among persons aged ≤30 years—Kentucky, Tennessee, Virginia, and West Virginia, 2006–2012. MMWR Morb. Mortal. Wkly. Rep., 64, 453. (doi:10.15585/mmwr.mm6503a2)
+64. Zibbell JE *et al.* 2015 Increases in hepatitis C virus infection related to injection drug use among persons aged ≤30 years—Kentucky, Tennessee, Virginia, and West Virginia, 2006–2012. MMWR Morb. Mortal. Wkly. Rep., 64, 453. ([doi:10.15585/mmwr.mm6503a2](http://dx.doi.org10.15585/mmwr.mm6503a2))
 
-65. Powell D, Alpert A, Pacula RL. 2019 A transitioning epidemic: how the opioid crisis is driving the rise in hepatitis C. Health Aff., 38, 287-294. (doi:10.1377/hlthaff.2018.05232)
+65. Powell D, Alpert A, Pacula RL. 2019 A transitioning epidemic: how the opioid crisis is driving the rise in hepatitis C. Health Aff., 38, 287-294. ([doi:10.1377/hlthaff.2018.05232](http://dx.doi.org/10.1377/hlthaff.2018.05232))

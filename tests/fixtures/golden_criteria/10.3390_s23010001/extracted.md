@@ -6,10 +6,22 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 28371
+token_estimate: 28450
 ---
 
 # A Review of Data-Driven Approaches and Techniques for Fault Detection and Diagnosis in HVAC Systems
+
+<sup>1</sup>
+
+Faculty of Engineering, University of Rijeka, Vukovarska 58, HR-51000 Rijeka, Croatia
+
+<sup>2</sup>
+
+Center for Artificial Intelligence and Cybersecurity, University of Rijeka, R. Matejcic 2, HR-51000 Rijeka, Croatia
+
+<sup>\*</sup>
+
+Author to whom correspondence should be addressed.
 
 ## Abstract
 
@@ -522,9 +534,9 @@ After the target dataset has been cleaned and prepared, it is ready for feature 
 - Learning from unlabeled data can be performed using unsupervised learning techniques. Proposed methods include clustering and ARM. ARM is normally used when the main goal is to find connections between attributes in the data, whereas clustering is used when the goal is to find relationships within data points.
 - For labeled data, if there is an imbalance between classes, we recommend using XGBoost models or GANs. XGBoost models can deal with class imbalance by providing a way to tune the algorithm to pay more attention to minority class misclassification in datasets having a skewed class distribution. On the other hand, GANs can be used to augment the existing dataset by generating a larger amount of labeled and/or unlabeled data. In this way, all upcoming supervised learning techniques will achieve better results because their inputs will be class balanced. At this stage, there are a number of options for creating supervised models:
 
-- If a binary classifier is needed, SVMs are advisable because they maximize the margin between the neighboring points of opposed classes. All the other models mentioned are also suitable for binary classification, but seeing that SVMs are inherently a binary classifier, it is advisable to try them first.
- - If the number of data instances is not overwhelming, and multi-class classification is needed, DTs are likely the best option since they are highly interpretable, and are therefore reliable to implement in an actual HVAC system. As an alternative, it is advisable to compare DTs with models such as SVM, RF and XGBoost.
- - If the underlying data distribution is highly non-linear in nature, then ANNs offer more flexibility—albeit at the expense of additional complexity—CNN models for spatial data, RNN/LSTM for temporal data, and MLP for everything else. If not, then an RF model may be more suitable for this purpose, because it requires tuning less hyperparameter values.
+  - If a binary classifier is needed, SVMs are advisable because they maximize the margin between the neighboring points of opposed classes. All the other models mentioned are also suitable for binary classification, but seeing that SVMs are inherently a binary classifier, it is advisable to try them first.
+  - If the number of data instances is not overwhelming, and multi-class classification is needed, DTs are likely the best option since they are highly interpretable, and are therefore reliable to implement in an actual HVAC system. As an alternative, it is advisable to compare DTs with models such as SVM, RF and XGBoost.
+  - If the underlying data distribution is highly non-linear in nature, then ANNs offer more flexibility—albeit at the expense of additional complexity—CNN models for spatial data, RNN/LSTM for temporal data, and MLP for everything else. If not, then an RF model may be more suitable for this purpose, because it requires tuning less hyperparameter values.
 
 Although the workflow described above provides a simple way to select appropriate modeling techniques, in practice it may differ slightly depending on the type of the problem researchers are trying to solve. One rule cannot be applied to all FDD problems, so it is important to consider several other things when developing FDD solutions for HVAC systems. This leads us to a parametric and non-parametric categorization of such models. This is a fundamental ML concept for categorizing individual models based on their capabilities. The main difference is that parametric models have a fixed number of parameters, while non-parametric models have an increasing number of parameters related to the growth of the training data. Parametric models such as ANN, clustering, naive Bayes classifiers, and linear and logistic regression (LR) are faster to compute, but can tend to make stronger assumptions about the nature of the data distributions. Non-parametric models such as SVM, XGBoost, DT, CART, ARM and KNN classifier are more flexible, but can be computationally intensive for large datasets. It is also important to note that SVM can only be listed as a parametric method if it is used as a one-class or binary classifier. For highly flexible models (non-parametric models), it is also important to be careful not to overfit by not modeling all minor variations, as these often represent noise rather than important data \[121\]. This is usually circumvented by the use of regularization.
 
@@ -533,13 +545,13 @@ In order to compare the main features of all the models mentioned, we have summa
 **Table 8.** A summarized comparison of described ML models in the field of FDD for HVAC systems. While the first five listed models refer to supervised learning, the last two refer to unsupervised learning. For clarity, all acronyms are provided in the Abbreviations list.
 | Model | Advantages | Disadvantages |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| SVM |<br>• Ability to seamlessly expand the feature space through the use of kernels.<br>• Modeling (non-linear) distributions with relatively high accuracy.<br>• Overall good performance due to maximum-margin separation. |<br>• Requires longer training times for learning from larger datasets.<br>• Low interpretability. |
-| ANN |<br>• Capable of learning complex spatially- and/or temporally-dependent fault nature.<br>• Capable of simultaneously learning both feature extraction and the objective in an end-to-end optimization process (i.e., deep learning).<br>• Ability to diagnose multiple faults simultaneously.<br>• Model learning can be parallelized. |<br>• Performance highly dependent on network architecture, which is influenced by numerous hyperparameters that need to be tuned manually.<br>• Deep architectures usually take longer to train.<br>• Low interpretability. |
-| DT |<br>• Ability to model highly complex representations, through input space partitioning.<br>• Can achieve excellent performance.<br>• Highly interpretable. |<br>• Model performance may not be guaranteed in complex multi-class faults.<br>• Susceptible to overfitting. |
-| RF |<br>• The best trade-off between model complexity and generalization ability.<br>• Usually is more accurate than DTs.<br>• Robust to outliers.<br>• Model learning can be parallelized. |<br>• High computational complexity due to ensembling.<br>• Low interpretability. |
-| XGBoost |<br>• Efficient with large datasets.<br>• Insensitive to distribution skewness. |<br>• Difficult to tune.<br>• Performs poorly on sparse and unstructured data.<br>• Low interpretability. |
-| Clustering |<br>• Ability to discover patterns among the data points.<br>• Can extract useful information from intra-cluster relationships. |<br>• More sensitive to data quality.<br>• Similarities can be difficult to find in practice, especially when classifying multiple faults.<br>• New faults that are not recognized as a member of created groups cannot be diagnosed properly.<br>• Low interpretability. |
-| ARM |<br>• Ability to identify strong rules in the data.<br>• Tool for finding inherent regularities in the data.<br>• Highly interpretable.<br>• Rule learning can be parallelized. |<br>• Usually requires categorical variables as input.<br>• The results often consist of a large amount of redundancy, which requires post-mining steps.<br>• The complex connections between multiple features can be challenging to interpret in comparison to supervised methods. |
+| SVM | <br>• Ability to seamlessly expand the feature space through the use of kernels.<br>• Modeling (non-linear) distributions with relatively high accuracy.<br>• Overall good performance due to maximum-margin separation. | <br>• Requires longer training times for learning from larger datasets.<br>• Low interpretability. |
+| ANN | <br>• Capable of learning complex spatially- and/or temporally-dependent fault nature.<br>• Capable of simultaneously learning both feature extraction and the objective in an end-to-end optimization process (i.e., deep learning).<br>• Ability to diagnose multiple faults simultaneously.<br>• Model learning can be parallelized. | <br>• Performance highly dependent on network architecture, which is influenced by numerous hyperparameters that need to be tuned manually.<br>• Deep architectures usually take longer to train.<br>• Low interpretability. |
+| DT | <br>• Ability to model highly complex representations, through input space partitioning.<br>• Can achieve excellent performance.<br>• Highly interpretable. | <br>• Model performance may not be guaranteed in complex multi-class faults.<br>• Susceptible to overfitting. |
+| RF | <br>• The best trade-off between model complexity and generalization ability.<br>• Usually is more accurate than DTs.<br>• Robust to outliers.<br>• Model learning can be parallelized. | <br>• High computational complexity due to ensembling.<br>• Low interpretability. |
+| XGBoost | <br>• Efficient with large datasets.<br>• Insensitive to distribution skewness. | <br>• Difficult to tune.<br>• Performs poorly on sparse and unstructured data.<br>• Low interpretability. |
+| Clustering | <br>• Ability to discover patterns among the data points.<br>• Can extract useful information from intra-cluster relationships. | <br>• More sensitive to data quality.<br>• Similarities can be difficult to find in practice, especially when classifying multiple faults.<br>• New faults that are not recognized as a member of created groups cannot be diagnosed properly.<br>• Low interpretability. |
+| ARM | <br>• Ability to identify strong rules in the data.<br>• Tool for finding inherent regularities in the data.<br>• Highly interpretable.<br>• Rule learning can be parallelized. | <br>• Usually requires categorical variables as input.<br>• The results often consist of a large amount of redundancy, which requires post-mining steps.<br>• The complex connections between multiple features can be challenging to interpret in comparison to supervised methods. |
 
 ## 5. Conclusions
 
@@ -573,7 +585,6 @@ In conclusion, we hope that this paper will encourage researchers and solution d
 We also provide a [Supplementary Spreadsheet (Table S1 )](https://www.mdpi.com/1424-8220/23/1/1#app1-sensors-23-00001) that contains all the essential information about the related work we used in the SLR process. The corresponding document systematizes the selected papers according to the classification proposed here.
 
 ## Supplementary Materials
-
 
 The following are available online at [https://www.mdpi.com/article/10.3390/s23010001/s1](https://www.mdpi.com/article/10.3390/s23010001/s1), Table S1: Sources used in SLR.
 

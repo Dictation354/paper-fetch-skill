@@ -1,60 +1,57 @@
-"""AMS reference extraction helpers."""
+"""Bibliography fields on AMS full-text pages."""
 
 from __future__ import annotations
 
-from bs4 import BeautifulSoup
-
-from ..extraction.html.parsing import choose_parser
-from ..quality.html_signals import (
-    AMS_TEXT_MARKER_SIGNAL_SET,
-    evaluate_text_marker_blocking_signals,
-)
 from ..utils import normalize_text
-from ._html_references import extract_numbered_references_from_html
+from ._html_references import _reference_doi, _reference_label, _reference_year
+from ._html_section_markdown import render_retained_text_from_html
 from ._reference_doi import reference_doi
 
 
-def extract_references(html_text: str) -> list[dict[str, str | None]]:
-    numbered_references = extract_numbered_references_from_html(html_text)
-    if numbered_references:
-        return numbered_references
-    soup = BeautifulSoup(html_text, choose_parser())
+def take_references(scope, *, source_url: str) -> list[dict[str, str | None]]:
     references: list[dict[str, str | None]] = []
-    # AMS provides an author-date bibliography, including legacy DOI suffixes
-    # containing angle brackets. Read the actual link rather than regex/OCR.
-    for node in soup.select("#contentRoot .reference > p.citationText"):
-        doi = next(
-            (
-                value
-                for a in node.select("a[href]")
-                if "doi.org/" in str(a["href"])
-                if (value := reference_doi(str(a["href"])))
-            ),
-            None,
-        )
-        from ..extraction.html.inline import render_html_inline_node
-
-        raw = normalize_text(render_html_inline_node(node))
-        references.append(
-            {"raw": raw, "doi": doi or reference_doi(node.get_text(" ", strip=True))}
-        )
-    if references:
-        return references
-    seen: set[str] = set()
-    for node in soup.select("meta[name='citation_reference']"):
-        raw = normalize_text(str(node.get("content") or ""))
-        if not raw or raw in seen:
-            continue
-        seen.add(raw)
-        references.append({"raw": raw})
+    for bib in scope.select(
+        ".refSection, section[role=doc-bibliography], section[data-title=References], #bibliography"
+    ):
+        for entry in bib.select(
+            ".refList .reference > p.citationText, :scope > ol > li, "
+            ".biblioentry .citation-content"
+        ):
+            for action in entry.select(".citationActions"):
+                action.decompose()
+            # JATS citation titles can be rendered as literal spans (mi, mo,
+            # mover). Retain that source text when no MathML tree is supplied.
+            for expression in entry.select("span.inline-formula:has(> span.math)"):
+                if not expression.find("math"):
+                    expression.replace_with(expression.get_text(" ", strip=True))
+            raw = render_retained_text_from_html(entry, source_url=source_url)
+            if raw:
+                reference = {
+                    "raw": raw,
+                    "doi": _reference_doi(entry, include_text=False)
+                    or reference_doi(entry.get_text(" ", strip=True)),
+                    "year": _reference_year(entry, raw),
+                }
+                if entry.name == "li":
+                    reference["label"] = _reference_label(
+                        entry, fallback_index=len(references) + 1
+                    )
+                references.append(reference)
+                entry.decompose()
+        for action in bib.select(".reference > .citationActions"):
+            action.decompose()
+        for listing in bib.select(".refList li, :scope > ol, ul.refList"):
+            if not listing.get_text(strip=True):
+                listing.decompose()
+        h = bib.find(["h2", "h3"], recursive=False)
+        if h and bib.get_text(strip=True) == h.get_text(strip=True):
+            h.decompose()
     return references
 
 
-def blocking_fallback_signals(html_text: str) -> list[str]:
-    return evaluate_text_marker_blocking_signals(html_text, AMS_TEXT_MARKER_SIGNAL_SET)
-
-
-__all__ = [
-    "blocking_fallback_signals",
-    "extract_references",
-]
+def meta_references(soup) -> list[dict[str, str | None]]:
+    return [
+        {"raw": raw}
+        for node in soup.select("meta[name=citation_reference]")
+        if (raw := normalize_text(node.get("content")))
+    ]

@@ -6,7 +6,7 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15361
+token_estimate: 15403
 ---
 
 # Locally Defined Seasonal Rainfall Characteristics within the Horn of Africa Drylands from Rain Gauge Observations
@@ -14,6 +14,8 @@ token_estimate: 15361
 ## Abstract
 
 Seasonal rainfall is critical to lives and livelihoods within the Horn of Africa drylands (HAD), but it is highly variable in space and time. The main HAD rainfall seasons are typically defined as March–May (MAM) and October–December (OND). However, these 3-month periods are only generalized definitions of seasonality across the HAD, and local experience of rainfall may depart from these substantially. Here, we use daily rain gauge data with a duration of at least 10 years from 69 stations across the drylands of Kenya, Somalia, and Ethiopia to locally delineate key rainfall seasons. By calculating local seasonal rainfall timings, totals, and extremes, we obtain more accurate estimates of the spatial variability in rainfall delivery across the HAD, as well as climatological patterns. Results show high spatial variability in season onset, cessation, and length across the region, indicating that a homogenous classification of rainfall seasons across the HAD (e.g., MAM and OND) is inadequate for representing local rainfall characteristics. Our results show that the “long rains” season is not significantly longer than the “short rains” season over the period of study. This could be related to the previously documented decline of the “long rains” seasonal totals over recent decades. Several rainfall metrics also vary spatially between seasons, and the rainfall on the most extreme days can accumulate to double the local mean seasonal total. The locally defined rainfall seasons better capture the bulk of the rainfall during the season, giving improved characterization of rainfall metrics, consistent with the aim of a better understanding of rainfall impacts on local communities.
+
+*Corresponding authors*: Katherine Cocking, [cockingk@cardiff.ac.uk](mailto:cockingk@cardiff.ac.uk); Michael Singer, [bliss@eri.ucsb.edu](mailto:bliss@eri.ucsb.edu)
 
 ## 1. Introduction
 
@@ -23,7 +25,9 @@ A more localized perspective on rainfall is also becoming increasingly important
 
 Rainfall in the HAD follows a bimodal rainfall regime, where the rainfall is typically characterized by two rainfall seasons, often referred to as March–May (MAM) and October–December (OND) ([Gamoyo et al. 2015](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib26); [Lyon 2014](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib40)) or “long rains” and “short rains,” respectively. A high proportion of studies on the seasonal rainfall across East Africa refer exclusively to MAM and OND for the two main rainfall seasons ([Gebrechorkos et al. 2019](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib28); [Hoell and Funk 2014](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib31); [Yang et al. 2015](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib73)). However, there are regional differences in the naming and timing of the rainfall seasons across countries in the HAD region with Somalia, Ethiopia, and Kenya using different local names for rainfall occurring at different times of the year. These regional rainfall timings are summarized in [Table 1](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#tbl1).
 
-**Table 1.** Regional rainfall season timings. Somalia timings from [Ogallo et al. (2017)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib56), Somaliland region timings from [Abdulkadir (2017)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib1), Ethiopia timings from [Abebe (2006)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib2) and [Seleshi and Zanke (2004)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib66), Ethiopia Borena zone timings from [Bekele and Abera (2008)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib8) and [Birhanu et al. (2017)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib10), and Kenya timings from [Camberlin and Okoola (2003)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib14), [Hastenrath et al. (2011)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib30), and [Onyango (2014)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib59).
+**Table 1.**
+
+Regional rainfall season timings. Somalia timings from [Ogallo et al. (2017)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib56), Somaliland region timings from [Abdulkadir (2017)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib1), Ethiopia timings from [Abebe (2006)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib2) and [Seleshi and Zanke (2004)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib66), Ethiopia Borena zone timings from [Bekele and Abera (2008)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib8) and [Birhanu et al. (2017)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib10), and Kenya timings from [Camberlin and Okoola (2003)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib14), [Hastenrath et al. (2011)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib30), and [Onyango (2014)](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#bib59).
 
 ![Table 1](https://journals.ametsoc.org/view/journals/hydr/25/12/full-JHM-D-23-0228.1-t1.jpg)
 
@@ -183,162 +187,162 @@ Despite the uneven regional distribution of rain gauges, the findings of this st
 
 The results in [Figs. 5d](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#fig5) and [8d](https://journals.ametsoc.org/view/journals/hydr/25/12/JHM-D-23-0228.1.xml#fig8) suggest equal ratios in season length and rainfall total between seasons in areas that are sparsely gauged. It may be beneficial to perform a comparison using a gridded satellite rainfall product to check for corroboration with the kriging. Specifically, it would be useful to check whether these areas with a ratio value close to 1 present a similar result when satellite rainfall data are used. In general, it would be beneficial to compare any of these metrics with a satellite rainfall product to validate and test the utility of these gauge data, also observing how results differ in areas that are more densely gauged.
 
-## Acknowledgments
+## Acknowledgments.
 
 We acknowledge PhD studentship funding from both Cardiff University College of Physical Sciences and Engineering and DOWN2EARTH, an EU Horizon 2020 Project funded under Grant Agreement 869550. We also thank the Food and Agriculture Organization of the United Nations-Somalia Water and Land Information Management (FAO-SWALIM), Kenya Meteorological Department (KMD), and Ethiopian Meteorological Institute (EMI) for providing the rain gauge data for this research. Finally, we thank Caroline Wainwright for helpful conversations and comments from several reviewers that improved this paper.
 
-## Data availability statement
+## Data availability statement.
 
 The Somalia rain gauge data can be accessed from [https://climseries.faoswalim.org/station/map/mrs/](https://climseries.faoswalim.org/station/map/mrs/). The rain gauge data for Kenya and Ethiopia can be accessed upon request from the Kenya Meteorological Department (KMD) and the Ethiopian Meteorological Institute (EMI), respectively. The contact URLs for these organizations are as follows: KMD: [https://meteo.go.ke/](https://meteo.go.ke/) EMI: [http://www.ethiomet.gov.et/](http://www.ethiomet.gov.et/).
 
 ## References (75 total, showing 75)
 
-- Abdulkadir, G., 2017: Assessment of drought recurrence in Somaliland: Causes, impacts and mitigations. <em>J. Climatol. Wea. Forecasting</em>, **5**, 1000204, https://doi.org/10.4172/2332-2594.1000204.
+- Abdulkadir, G., 2017: Assessment of drought recurrence in Somaliland: Causes, impacts and mitigations. <em>J. Climatol. Wea. Forecasting</em>, **5**, 1000204, [https://doi.org/10.4172/2332-2594.1000204](https://doi.org/10.4172/2332-2594.1000204).
 
-- Abebe, M., 2006: The onset, cessation and dry spells of the small rainy season (Belg) of Ethiopia. 41 pp., https://ams.confex.com/ams/pdfpapers/136788.pdf.
+- Abebe, M., 2006: The onset, cessation and dry spells of the small rainy season (Belg) of Ethiopia. 41 pp., [https://ams.confex.com/ams/pdfpapers/136788.pdf](https://ams.confex.com/ams/pdfpapers/136788.pdf).
 
-- Adloff, M., M. B. Singer, D. A. MacLeod, K. Michaelides, N. Mehrnegar, E. Hansford, C. Funk, and D. Mitchell, 2022: Sustained water storage in Horn of Africa Drylands dominated by seasonal rainfall extremes. <em>Geophys. Res. Lett.</em>, **49**, e2022GL099299, https://doi.org/10.1029/2022GL099299.
+- Adloff, M., M. B. Singer, D. A. MacLeod, K. Michaelides, N. Mehrnegar, E. Hansford, C. Funk, and D. Mitchell, 2022: Sustained water storage in Horn of Africa Drylands dominated by seasonal rainfall extremes. <em>Geophys. Res. Lett.</em>, **49**, e2022GL099299, [https://doi.org/10.1029/2022GL099299](https://doi.org/10.1029/2022GL099299).
 
-- Ageet, S., A. H. Fink, M. Maranan, J. E. Diem, J. Hartter, A. L. Ssali, and P. Ayabagabo, 2022: Validation of satellite rainfall estimates over equatorial East Africa. <em>J. Hydrometeor.</em>, **23**, 129–151, https://doi.org/10.1175/JHM-D-21-0145.1.
+- Ageet, S., A. H. Fink, M. Maranan, J. E. Diem, J. Hartter, A. L. Ssali, and P. Ayabagabo, 2022: Validation of satellite rainfall estimates over equatorial East Africa. <em>J. Hydrometeor.</em>, **23**, 129–151, [https://doi.org/10.1175/JHM-D-21-0145.1](https://doi.org/10.1175/JHM-D-21-0145.1).
 
-- Amwata, D. A., D. M. Nyariki, and N. R. K. Musimba, 2016: Factors influencing pastoral and agropastoral household vulnerability to food insecurity in the drylands of Kenya: A case study of Kajiado and Makueni Counties. <em>J. Int. Dev.</em>, **28**, 771–787, https://doi.org/10.1002/jid.3123.
+- Amwata, D. A., D. M. Nyariki, and N. R. K. Musimba, 2016: Factors influencing pastoral and agropastoral household vulnerability to food insecurity in the drylands of Kenya: A case study of Kajiado and Makueni Counties. <em>J. Int. Dev.</em>, **28**, 771–787, [https://doi.org/10.1002/jid.3123](https://doi.org/10.1002/jid.3123).
 
-- Asfaw, D. T., M. B. Singer, R. Rosolem, D. MacLeod, M. Cuthbert, E. Q. Miguitama, M. F. R. Gaona, and K. Michaelides, 2023: stoPET v1.0: A stochastic potential evapotranspiration generator for simulation of climate change impacts. <em>Geosci. Model Dev.</em>, **16**, 557–571, https://doi.org/10.5194/gmd-16-557-2023.
+- Asfaw, D. T., M. B. Singer, R. Rosolem, D. MacLeod, M. Cuthbert, E. Q. Miguitama, M. F. R. Gaona, and K. Michaelides, 2023: stoPET v1.0: A stochastic potential evapotranspiration generator for simulation of climate change impacts. <em>Geosci. Model Dev.</em>, **16**, 557–571, [https://doi.org/10.5194/gmd-16-557-2023](https://doi.org/10.5194/gmd-16-557-2023).
 
 - Ashford, O. M., 1998: The climate of Somalia. *Birds of Somalia*, Pica Press, 66–68.
 
-- Bekele, G., and T. Abera, 2008: Livelihoods-based drought response in Ethiopia: Impact assessment of livestock feed supplementation. 20 pp., https://library.alnap.org/system/files/content/resource/files/main/bekele-and-tsehay-pia-aug-082.pdf.
+- Bekele, G., and T. Abera, 2008: Livelihoods-based drought response in Ethiopia: Impact assessment of livestock feed supplementation. 20 pp., [https://library.alnap.org/system/files/content/resource/files/main/bekele-and-tsehay-pia-aug-082.pdf](https://library.alnap.org/system/files/content/resource/files/main/bekele-and-tsehay-pia-aug-082.pdf).
 
-- Bekele‐Biratu, E., W. M. Thiaw, and D. Korecha, 2018: Sub‐seasonal variability of the Belg rains in Ethiopia. <em>Int. J. Climatol.</em>, **38**, 2940–2953, https://doi.org/10.1002/joc.5474.
+- Bekele‐Biratu, E., W. M. Thiaw, and D. Korecha, 2018: Sub‐seasonal variability of the Belg rains in Ethiopia. <em>Int. J. Climatol.</em>, **38**, 2940–2953, [https://doi.org/10.1002/joc.5474](https://doi.org/10.1002/joc.5474).
 
-- Birhanu, Z., A. Ambelu, N. Berhanu, A. Tesfaye, and K. Woldemichael, 2017: Understanding resilience dimensions and adaptive strategies to the impact of recurrent droughts in Borana Zone, Oromia Region, Ethiopia: A grounded theory approach. <em>Int. J. Environ. Res. Public Health</em>, **14**, 118, https://doi.org/10.3390/ijerph14020118.
+- Birhanu, Z., A. Ambelu, N. Berhanu, A. Tesfaye, and K. Woldemichael, 2017: Understanding resilience dimensions and adaptive strategies to the impact of recurrent droughts in Borana Zone, Oromia Region, Ethiopia: A grounded theory approach. <em>Int. J. Environ. Res. Public Health</em>, **14**, 118, [https://doi.org/10.3390/ijerph14020118](https://doi.org/10.3390/ijerph14020118).
 
-- Camberlin, P., and O. Planchon, 1997: Coastal precipitation regimes in Kenya. <em>Geografiska Ann.</em>, **79A**, 109–119, https://doi.org/10.1111/j.0435-3676.1997.00010.x.
+- Camberlin, P., and O. Planchon, 1997: Coastal precipitation regimes in Kenya. <em>Geografiska Ann.</em>, **79A**, 109–119, [https://doi.org/10.1111/j.0435-3676.1997.00010.x](https://doi.org/10.1111/j.0435-3676.1997.00010.x).
 
-- Camberlin, P., and J. G. Wairoto, 1997: Intraseasonal wind anomalies related to wet and dry spells during the “long” and “short” rainy seasons in Kenya. <em>Theor. Appl. Climatol.</em>, **58**, 57–69, https://doi.org/10.1007/BF00867432.
+- Camberlin, P., and J. G. Wairoto, 1997: Intraseasonal wind anomalies related to wet and dry spells during the “long” and “short” rainy seasons in Kenya. <em>Theor. Appl. Climatol.</em>, **58**, 57–69, [https://doi.org/10.1007/BF00867432](https://doi.org/10.1007/BF00867432).
 
-- Camberlin, P., and N. Philippon, 2002: The East African March–May rainy season: Associated atmospheric dynamics and predictability over the 1968–97 period. <em>J. Climate</em>, **15**, 1002–1019, https://doi.org/10.1175/1520-0442(2002)015<1002:TEAMMR&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(2002)015<1002:teammr>2.0.co;2
+- Camberlin, P., and N. Philippon, 2002: The East African March–May rainy season: Associated atmospheric dynamics and predictability over the 1968–97 period. <em>J. Climate</em>, **15**, 1002–1019, [https://doi.org/10.1175/1520-0442(2002)015<1002:TEAMMR&gt;2.0.CO;2](https://doi.org/10.1175/1520-0442%282002%29015%3C1002:TEAMMR%3E2.0.CO;2).
 
-- Camberlin, P., and R. E. Okoola, 2003: The onset and cessation of the “long rains” in eastern Africa and their interannual variability. <em>Theor. Appl. Climatol.</em>, **75**, 43–54, https://doi.org/10.1007/s00704-002-0721-5.
+- Camberlin, P., and R. E. Okoola, 2003: The onset and cessation of the “long rains” in eastern Africa and their interannual variability. <em>Theor. Appl. Climatol.</em>, **75**, 43–54, [https://doi.org/10.1007/s00704-002-0721-5](https://doi.org/10.1007/s00704-002-0721-5).
 
-- Cattani, E., A. Merino, J. A. Guijarro, and V. Levizzani, 2018: East Africa rainfall trends and variability 1983–2015 using three long-term satellite products. <em>Remote Sens.</em>, **10**, 931, https://doi.org/10.3390/rs10060931.
+- Cattani, E., A. Merino, J. A. Guijarro, and V. Levizzani, 2018: East Africa rainfall trends and variability 1983–2015 using three long-term satellite products. <em>Remote Sens.</em>, **10**, 931, [https://doi.org/10.3390/rs10060931](https://doi.org/10.3390/rs10060931).
 
-- Cavalcante, R. B. L., D. B. da Silva Ferreira, P. R. M. Pontes, R. G. Tedeschi, C. P. W. da Costa, and E. B. de Souza, 2020: Evaluation of extreme rainfall indices from CHIRPS precipitation estimates over the Brazilian Amazonia. <em>Atmos. Res.</em>, **238**, 104879, https://doi.org/10.1016/j.atmosres.2020.104879.
+- Cavalcante, R. B. L., D. B. da Silva Ferreira, P. R. M. Pontes, R. G. Tedeschi, C. P. W. da Costa, and E. B. de Souza, 2020: Evaluation of extreme rainfall indices from CHIRPS precipitation estimates over the Brazilian Amazonia. <em>Atmos. Res.</em>, **238**, 104879, [https://doi.org/10.1016/j.atmosres.2020.104879](https://doi.org/10.1016/j.atmosres.2020.104879).
 
-- Chang’a, L. B., and Coauthors, 2020: Understanding the evolution and socio-economic impacts of the extreme rainfall events in March-May 2017 to 2020 in East Africa. <em>Atmos. Climate Sci.</em>, **10**, 553–572, https://doi.org/10.4236/acs.2020.104029.
+- Chang’a, L. B., and Coauthors, 2020: Understanding the evolution and socio-economic impacts of the extreme rainfall events in March-May 2017 to 2020 in East Africa. <em>Atmos. Climate Sci.</em>, **10**, 553–572, [https://doi.org/10.4236/acs.2020.104029](https://doi.org/10.4236/acs.2020.104029).
 
-- Conway, D., E. Allison, R. Felstead, and M. Goulden, 2005: Rainfall variability in East Africa: Implications for natural resources management and livelihoods. <em>Philos. Trans. Roy. Soc.</em>, **A363**, 49–54, https://doi.org/10.1098/rsta.2004.1475.
+- Conway, D., E. Allison, R. Felstead, and M. Goulden, 2005: Rainfall variability in East Africa: Implications for natural resources management and livelihoods. <em>Philos. Trans. Roy. Soc.</em>, **A363**, 49–54, [https://doi.org/10.1098/rsta.2004.1475](https://doi.org/10.1098/rsta.2004.1475).
 
-- Coughlan de Perez, E., M. van Aalst, R. Choularton, B. van den Hurk, S. Mason, H. Nissan, and S. Schwager, 2019: From rain to famine: Assessing the utility of rainfall observations and seasonal forecasts to anticipate food insecurity in East Africa. <em>Food Secur.</em>, **11**, 57–68, https://doi.org/10.1007/s12571-018-00885-9.
+- Coughlan de Perez, E., M. van Aalst, R. Choularton, B. van den Hurk, S. Mason, H. Nissan, and S. Schwager, 2019: From rain to famine: Assessing the utility of rainfall observations and seasonal forecasts to anticipate food insecurity in East Africa. <em>Food Secur.</em>, **11**, 57–68, [https://doi.org/10.1007/s12571-018-00885-9](https://doi.org/10.1007/s12571-018-00885-9).
 
-- Cuthbert, M. O., and Coauthors, 2019: Observed controls on resilience of groundwater to climate variability in sub-Saharan Africa. <em>Nature</em>, **572**, 230–234, https://doi.org/10.1038/s41586-019-1441-7.
+- Cuthbert, M. O., and Coauthors, 2019: Observed controls on resilience of groundwater to climate variability in sub-Saharan Africa. <em>Nature</em>, **572**, 230–234, [https://doi.org/10.1038/s41586-019-1441-7](https://doi.org/10.1038/s41586-019-1441-7).
 
-- Degefu, M. A., Y. Tadesse, and W. Bewket, 2021: Observed changes in rainfall amount and extreme events in southeastern Ethiopia, 1955–2015. <em>Theor. Appl. Climatol.</em>, **144**, 967–983, https://doi.org/10.1007/s00704-021-03573-5.
+- Degefu, M. A., Y. Tadesse, and W. Bewket, 2021: Observed changes in rainfall amount and extreme events in southeastern Ethiopia, 1955–2015. <em>Theor. Appl. Climatol.</em>, **144**, 967–983, [https://doi.org/10.1007/s00704-021-03573-5](https://doi.org/10.1007/s00704-021-03573-5).
 
-- Dinku, T., C. Funk, P. Peterson, R. Maidment, T. Tadesse, H. Gadain, and P. Ceccato, 2018: Validation of the CHIRPS satellite rainfall estimates over eastern Africa. <em>Quart. J. Roy. Meteor. Soc.</em>, **144**, 292–312, https://doi.org/10.1002/qj.3244.
+- Dinku, T., C. Funk, P. Peterson, R. Maidment, T. Tadesse, H. Gadain, and P. Ceccato, 2018: Validation of the CHIRPS satellite rainfall estimates over eastern Africa. <em>Quart. J. Roy. Meteor. Soc.</em>, **144**, 292–312, [https://doi.org/10.1002/qj.3244](https://doi.org/10.1002/qj.3244).
 
-- Dunning, C. M., E. C. L. Black, and R. P. Allan, 2016: The onset and cessation of seasonal rainfall over Africa. <em>J. Geophys. Res. Atmos.</em>, **121**, 11 405–11 424, https://doi.org/10.1002/2016JD025428.
+- Dunning, C. M., E. C. L. Black, and R. P. Allan, 2016: The onset and cessation of seasonal rainfall over Africa. <em>J. Geophys. Res. Atmos.</em>, **121**, 11 405–11 424, [https://doi.org/10.1002/2016JD025428](https://doi.org/10.1002/2016JD025428).
 
-- Funk, C., and Coauthors, 2019: Recognizing the Famine Early Warning Systems Network: Over 30 years of drought early warning science advances and partnerships promoting global food security. <em>Bull. Amer. Meteor. Soc.</em>, **100**, 1011–1027, https://doi.org/10.1175/BAMS-D-17-0233.1.
+- Funk, C., and Coauthors, 2019: Recognizing the Famine Early Warning Systems Network: Over 30 years of drought early warning science advances and partnerships promoting global food security. <em>Bull. Amer. Meteor. Soc.</em>, **100**, 1011–1027, [https://doi.org/10.1175/BAMS-D-17-0233.1](https://doi.org/10.1175/BAMS-D-17-0233.1).
 
-- Funk, C., A. H. Fink, L. Harrison, Z. Segele, H. S. Endris, G. Galu, D. Korecha, and S. Nicholson, 2023: Frequent but predictable droughts in East Africa driven by a Walker Circulation intensification. <em>Earth’s Future</em>, **11**, e2022EF003454, https://doi.org/10.1029/2022EF003454.
+- Funk, C., A. H. Fink, L. Harrison, Z. Segele, H. S. Endris, G. Galu, D. Korecha, and S. Nicholson, 2023: Frequent but predictable droughts in East Africa driven by a Walker Circulation intensification. <em>Earth’s Future</em>, **11**, e2022EF003454, [https://doi.org/10.1029/2022EF003454](https://doi.org/10.1029/2022EF003454).
 
-- Gamoyo, M., C. Reason, and D. Obura, 2015: Rainfall variability over the East African coast. <em>Theor. Appl. Climatol.</em>, **120**, 311–322, https://doi.org/10.1007/s00704-014-1171-6.
+- Gamoyo, M., C. Reason, and D. Obura, 2015: Rainfall variability over the East African coast. <em>Theor. Appl. Climatol.</em>, **120**, 311–322, [https://doi.org/10.1007/s00704-014-1171-6](https://doi.org/10.1007/s00704-014-1171-6).
 
-- Garnham, P. C. C., 1945: The role of *Anopheles pharoensis* Theobald in the transmission of malaria in Kenya colony. <em>Ann. Trop. Med. Parasitol.</em>, **39**, 63–65, https://doi.org/10.1080/00034983.1945.11685217.
+- Garnham, P. C. C., 1945: The role of *Anopheles pharoensis* Theobald in the transmission of malaria in Kenya colony. <em>Ann. Trop. Med. Parasitol.</em>, **39**, 63–65, [https://doi.org/10.1080/00034983.1945.11685217](https://doi.org/10.1080/00034983.1945.11685217).
 
-- Gebrechorkos, S. H., S. Hülsmann, and C. Bernhofer, 2019: Long-term trends in rainfall and temperature using high-resolution climate datasets in East Africa. <em>Sci. Rep.</em>, **9**, 11376, https://doi.org/10.1038/s41598-019-47933-8.
+- Gebrechorkos, S. H., S. Hülsmann, and C. Bernhofer, 2019: Long-term trends in rainfall and temperature using high-resolution climate datasets in East Africa. <em>Sci. Rep.</em>, **9**, 11376, [https://doi.org/10.1038/s41598-019-47933-8](https://doi.org/10.1038/s41598-019-47933-8).
 
-- Harrison, L., C. Funk, and P. Peterson, 2019: Identifying changing precipitation extremes in Sub-Saharan Africa with gauge and satellite products. <em>Environ. Res. Lett.</em>, **14**, 085007, https://doi.org/10.1088/1748-9326/ab2cae.
+- Harrison, L., C. Funk, and P. Peterson, 2019: Identifying changing precipitation extremes in Sub-Saharan Africa with gauge and satellite products. <em>Environ. Res. Lett.</em>, **14**, 085007, [https://doi.org/10.1088/1748-9326/ab2cae](https://doi.org/10.1088/1748-9326/ab2cae).
 
-- Hastenrath, S., D. Polzin, and C. Mutai, 2011: Circulation mechanisms of Kenya rainfall anomalies. <em>J. Climate</em>, **24**, 404–412, https://doi.org/10.1175/2010JCLI3599.1.
+- Hastenrath, S., D. Polzin, and C. Mutai, 2011: Circulation mechanisms of Kenya rainfall anomalies. <em>J. Climate</em>, **24**, 404–412, [https://doi.org/10.1175/2010JCLI3599.1](https://doi.org/10.1175/2010JCLI3599.1).
 
-- Hoell, A., and C. Funk, 2014: Indo-Pacific sea surface temperature influences on failed consecutive rainy seasons over eastern Africa. <em>Climate Dyn.</em>, **43**, 1645–1660, https://doi.org/10.1007/s00382-013-1991-6.
+- Hoell, A., and C. Funk, 2014: Indo-Pacific sea surface temperature influences on failed consecutive rainy seasons over eastern Africa. <em>Climate Dyn.</em>, **43**, 1645–1660, [https://doi.org/10.1007/s00382-013-1991-6](https://doi.org/10.1007/s00382-013-1991-6).
 
-- Hoell, A., M. Hoerling, J. Eischeid, X. W. Quan, and B. Liebmann, 2017: Reconciling theories for human and natural attribution of recent East Africa drying. <em>J. Climate</em>, **30**, 1939–1957, https://doi.org/10.1175/JCLI-D-16-0558.1.
+- Hoell, A., M. Hoerling, J. Eischeid, X. W. Quan, and B. Liebmann, 2017: Reconciling theories for human and natural attribution of recent East Africa drying. <em>J. Climate</em>, **30**, 1939–1957, [https://doi.org/10.1175/JCLI-D-16-0558.1](https://doi.org/10.1175/JCLI-D-16-0558.1).
 
-- Hooke, J. M., 2019: Extreme sediment fluxes in a dryland flash flood. <em>Sci. Rep.</em>, **9**, 1686, https://doi.org/10.1038/s41598-019-38537-3.
+- Hooke, J. M., 2019: Extreme sediment fluxes in a dryland flash flood. <em>Sci. Rep.</em>, **9**, 1686, [https://doi.org/10.1038/s41598-019-38537-3](https://doi.org/10.1038/s41598-019-38537-3).
 
-- Horton, R. E., 1933: The role of infiltration in the hydrologic cycle. <em>Eos, Trans. Amer. Geophys. Union</em>, **14**, 446–460, https://doi.org/10.1029/TR014i001p00446.
+- Horton, R. E., 1933: The role of infiltration in the hydrologic cycle. <em>Eos, Trans. Amer. Geophys. Union</em>, **14**, 446–460, [https://doi.org/10.1029/TR014i001p00446](https://doi.org/10.1029/TR014i001p00446).
 
-- Jones, R. J., and T. R. Evans, 1961: The establishment and production of a ley. <em>East Afr. Agric. For. J.</em>, **27**, 85–90, https://doi.org/10.1080/00128325.1961.11661757.
+- Jones, R. J., and T. R. Evans, 1961: The establishment and production of a ley. <em>East Afr. Agric. For. J.</em>, **27**, 85–90, [https://doi.org/10.1080/00128325.1961.11661757](https://doi.org/10.1080/00128325.1961.11661757).
 
-- Kadi, M., L. N. Njau, J. Mwikya, and A. Kamga, 2011: The state of climate information services for agriculture and food security in East African countries. *CCAFS Working Paper 5*, Copenhagen, Denmark, CCAFS, 113 pp., https://assets.publishing.service.gov.uk/media/57a08ad8ed915d622c000937/ccafs-wp-05-clim-info-eastafrica.pdf.
+- Kadi, M., L. N. Njau, J. Mwikya, and A. Kamga, 2011: The state of climate information services for agriculture and food security in East African countries. *CCAFS Working Paper 5*, Copenhagen, Denmark, CCAFS, 113 pp., [https://assets.publishing.service.gov.uk/media/57a08ad8ed915d622c000937/ccafs-wp-05-clim-info-eastafrica.pdf](https://assets.publishing.service.gov.uk/media/57a08ad8ed915d622c000937/ccafs-wp-05-clim-info-eastafrica.pdf).
 
-- Kenworthy, J. M., 2020: How Europeans experienced and observed the climate of the Kenya highlands before the establishment of the British East African Meteorological Service in 1929. Occasional Papers on Meteorological History No. 19, The Royal Meteorological Society, 37 pp., https://www.rmets.org/sites/default/files/2021-05/19\_-\_how\_europeans\_experienced\_and\_observed\_the\_climate\_of\_kenya\_highlands\_by\_joan\_m\_kenworthy.pdf.
+- Kenworthy, J. M., 2020: How Europeans experienced and observed the climate of the Kenya highlands before the establishment of the British East African Meteorological Service in 1929. Occasional Papers on Meteorological History No. 19, The Royal Meteorological Society, 37 pp., [https://www.rmets.org/sites/default/files/2021-05/19\_-\_how\_europeans\_experienced\_and\_observed\_the\_climate\_of\_kenya\_highlands\_by\_joan\_m\_kenworthy.pdf](https://www.rmets.org/sites/default/files/2021-05/19_-_how_europeans_experienced_and_observed_the_climate_of_kenya_highlands_by_joan_m_kenworthy.pdf).
 
-- Leavy, J., 2016: How to get communities in east Africa to trust climate science. *The Conversation*, 53767, https://theconversation.com/how-to-get-communities-in-east-africa-to-trust-climate-science-53767.
+- Leavy, J., 2016: How to get communities in east Africa to trust climate science. *The Conversation*, 53767, [https://theconversation.com/how-to-get-communities-in-east-africa-to-trust-climate-science-53767](https://theconversation.com/how-to-get-communities-in-east-africa-to-trust-climate-science-53767).
 
-- Liebmann, B., and Coauthors, 2017: Climatology and interannual variability of boreal spring wet season precipitation in the eastern Horn of Africa and implications for its recent decline. <em>J. Climate</em>, **30**, 3867–3886, https://doi.org/10.1175/JCLI-D-16-0452.1.
+- Liebmann, B., and Coauthors, 2017: Climatology and interannual variability of boreal spring wet season precipitation in the eastern Horn of Africa and implications for its recent decline. <em>J. Climate</em>, **30**, 3867–3886, [https://doi.org/10.1175/JCLI-D-16-0452.1](https://doi.org/10.1175/JCLI-D-16-0452.1).
 
-- Lyon, B., 2014: Seasonal drought in the Greater Horn of Africa and its recent increase during the March–May long rains. <em>J. Climate</em>, **27**, 7953–7975, https://doi.org/10.1175/JCLI-D-13-00459.1.
+- Lyon, B., 2014: Seasonal drought in the Greater Horn of Africa and its recent increase during the March–May long rains. <em>J. Climate</em>, **27**, 7953–7975, [https://doi.org/10.1175/JCLI-D-13-00459.1](https://doi.org/10.1175/JCLI-D-13-00459.1).
 
-- Lyon, B., and D. G. DeWitt, 2012: A recent and abrupt decline in the East African long rains. <em>Geophys. Res. Lett.</em>, **39**, L02702, https://doi.org/10.1029/2011GL050337.
+- Lyon, B., and D. G. DeWitt, 2012: A recent and abrupt decline in the East African long rains. <em>Geophys. Res. Lett.</em>, **39**, L02702, [https://doi.org/10.1029/2011GL050337](https://doi.org/10.1029/2011GL050337).
 
 - Lyon, B., and N. Vigaud, 2017: Unraveling East Africa’s climate paradox. *Climate Extremes: Patterns and Mechanisms*, S.-Y. Simon Wang et al., Eds., John Wiley and Sons, 265–281.
 
-- MacLeod, D., 2018: Seasonal predictability of onset and cessation of the east African rains. <em>Wea. Climate Extremes</em>, **21**, 27–35, https://doi.org/10.1016/j.wace.2018.05.003.
+- MacLeod, D., 2018: Seasonal predictability of onset and cessation of the east African rains. <em>Wea. Climate Extremes</em>, **21**, 27–35, [https://doi.org/10.1016/j.wace.2018.05.003](https://doi.org/10.1016/j.wace.2018.05.003).
 
-- MacLeod, D., and Coauthors, 2023: Translating seasonal climate forecasts into water balance forecasts for decision making. <em>PLOS Climate</em>, **2**, e0000138, https://doi.org/10.1371/journal.pclm.0000138.
+- MacLeod, D., and Coauthors, 2023: Translating seasonal climate forecasts into water balance forecasts for decision making. <em>PLOS Climate</em>, **2**, e0000138, [https://doi.org/10.1371/journal.pclm.0000138](https://doi.org/10.1371/journal.pclm.0000138).
 
-- Mady, B., P. Lehmann, S. M. Gorelick, and D. Or, 2020: Distribution of small seasonal reservoirs in semi-arid regions and associated evaporative losses. <em>Environ. Res. Commun.</em>, **2**, 061002, https://doi.org/10.1088/2515-7620/ab92af.
+- Mady, B., P. Lehmann, S. M. Gorelick, and D. Or, 2020: Distribution of small seasonal reservoirs in semi-arid regions and associated evaporative losses. <em>Environ. Res. Commun.</em>, **2**, 061002, [https://doi.org/10.1088/2515-7620/ab92af](https://doi.org/10.1088/2515-7620/ab92af).
 
-- Magombeyi, M. S., A. E. Taigbenu, and J. Barron, 2018: Effectiveness of agricultural water management technologies on rainfed cereals crop yield and runoff in semi-arid catchment: A meta-analysis. <em>Int. J. Agric. Sustainability</em>, **16**, 418–441, https://doi.org/10.1080/14735903.2018.1523828.
+- Magombeyi, M. S., A. E. Taigbenu, and J. Barron, 2018: Effectiveness of agricultural water management technologies on rainfed cereals crop yield and runoff in semi-arid catchment: A meta-analysis. <em>Int. J. Agric. Sustainability</em>, **16**, 418–441, [https://doi.org/10.1080/14735903.2018.1523828](https://doi.org/10.1080/14735903.2018.1523828).
 
-- Matanó, A., M. C. de Ruiter, J. Koehler, P. J. Ward, and A. F. Van Loon, 2022: Caught between extremes: Understanding human‐water interactions during drought‐to‐flood events in the Horn of Africa. <em>Earth’s Future</em>, **10**, e2022EF002747, https://doi.org/10.1029/2022EF002747.
+- Matanó, A., M. C. de Ruiter, J. Koehler, P. J. Ward, and A. F. Van Loon, 2022: Caught between extremes: Understanding human‐water interactions during drought‐to‐flood events in the Horn of Africa. <em>Earth’s Future</em>, **10**, e2022EF002747, [https://doi.org/10.1029/2022EF002747](https://doi.org/10.1029/2022EF002747).
 
-- Mati, B. M., 2005: Overview of water and soil nutrient management under smallholder rain-fed agriculture in East Africa. *Working Paper 105*, Colombo, Sri Lanka, International Water Management Institute, 94 pp., https://www.iwmi.cgiar.org/Publications/Working\_Papers/working/WOR105.pdf.
+- Mati, B. M., 2005: Overview of water and soil nutrient management under smallholder rain-fed agriculture in East Africa. *Working Paper 105*, Colombo, Sri Lanka, International Water Management Institute, 94 pp., [https://www.iwmi.cgiar.org/Publications/Working\_Papers/working/WOR105.pdf](https://www.iwmi.cgiar.org/Publications/Working_Papers/working/WOR105.pdf).
 
-- Middleton, N. J., and T. Sternberg, 2013: Climate hazards in drylands: A review. <em>Earth-Sci. Rev.</em>, **126**, 48–57, https://doi.org/10.1016/j.earscirev.2013.07.008.
+- Middleton, N. J., and T. Sternberg, 2013: Climate hazards in drylands: A review. <em>Earth-Sci. Rev.</em>, **126**, 48–57, [https://doi.org/10.1016/j.earscirev.2013.07.008](https://doi.org/10.1016/j.earscirev.2013.07.008).
 
-- Mtewele, Z. F., X. Xu, and G. Jia, 2021: Heterogeneous trends of precipitation extremes in recent two decades over East Africa. <em>J. Meteor. Res.</em>, **35**, 1057–1073, https://doi.org/10.1007/s13351-021-1028-8.
+- Mtewele, Z. F., X. Xu, and G. Jia, 2021: Heterogeneous trends of precipitation extremes in recent two decades over East Africa. <em>J. Meteor. Res.</em>, **35**, 1057–1073, [https://doi.org/10.1007/s13351-021-1028-8](https://doi.org/10.1007/s13351-021-1028-8).
 
-- Muthoni, F. K., V. O. Odongo, J. Ochieng, E. M. Mugalavai, S. K. Mourice, I. Hoesche-Zeledon, M. Mwila, and M. Bekunda, 2019: Long-term spatial-temporal trends and variability of rainfall over Eastern and Southern Africa. <em>Theor. Appl. Climatol.</em>, **137**, 1869–1882, https://doi.org/10.1007/s00704-018-2712-1.
+- Muthoni, F. K., V. O. Odongo, J. Ochieng, E. M. Mugalavai, S. K. Mourice, I. Hoesche-Zeledon, M. Mwila, and M. Bekunda, 2019: Long-term spatial-temporal trends and variability of rainfall over Eastern and Southern Africa. <em>Theor. Appl. Climatol.</em>, **137**, 1869–1882, [https://doi.org/10.1007/s00704-018-2712-1](https://doi.org/10.1007/s00704-018-2712-1).
 
 - Nicholson, S. E., 2011: *Dryland Climatology.* Cambridge University Press, 516 pp.
 
-- Nkunzimana, A., S. Bi, M. A. A. Alriah, T. Zhi, and N. A. D. Kur, 2020: Comparative analysis of the performance of satellite‐based rainfall products over various topographical unities in central East Africa: Case of Burundi. <em>Earth Space Sci.</em>, **7**, e2019EA000834, https://doi.org/10.1029/2019EA000834.
+- Nkunzimana, A., S. Bi, M. A. A. Alriah, T. Zhi, and N. A. D. Kur, 2020: Comparative analysis of the performance of satellite‐based rainfall products over various topographical unities in central East Africa: Case of Burundi. <em>Earth Space Sci.</em>, **7**, e2019EA000834, [https://doi.org/10.1029/2019EA000834](https://doi.org/10.1029/2019EA000834).
 
-- Nyakudya, I. W., and L. Stroosnijder, 2015: Conservation tillage of rainfed maize in semi-arid Zimbabwe: A review. <em>Soil Tillage Res.</em>, **145**, 184–197, https://doi.org/10.1016/j.still.2014.09.003.
+- Nyakudya, I. W., and L. Stroosnijder, 2015: Conservation tillage of rainfed maize in semi-arid Zimbabwe: A review. <em>Soil Tillage Res.</em>, **145**, 184–197, [https://doi.org/10.1016/j.still.2014.09.003](https://doi.org/10.1016/j.still.2014.09.003).
 
-- Ogallo, L. A., G. Ouma, and P. Omondi, 2017: Changes in rainfall and surface temperature over Lower Jubba, Somalia. <em>J. Climate Change Sustainability</em>, **1**, 4, https://doi.org/10.20987/jccs.1.08.2017.
+- Ogallo, L. A., G. Ouma, and P. Omondi, 2017: Changes in rainfall and surface temperature over Lower Jubba, Somalia. <em>J. Climate Change Sustainability</em>, **1**, 4, [https://doi.org/10.20987/jccs.1.08.2017](https://doi.org/10.20987/jccs.1.08.2017).
 
-- Omay, P. O., N. J. Muthama, C. Oludhe, J. M. Kinama, G. Artan, and Z. Atheru, 2023: Changes and variability in rainfall onset, cessation, and length of rainy season in the IGAD region of Eastern Africa. <em>Theor. Appl. Climatol.</em>, **152**, 871–893, https://doi.org/10.1007/s00704-023-04433-0.
+- Omay, P. O., N. J. Muthama, C. Oludhe, J. M. Kinama, G. Artan, and Z. Atheru, 2023: Changes and variability in rainfall onset, cessation, and length of rainy season in the IGAD region of Eastern Africa. <em>Theor. Appl. Climatol.</em>, **152**, 871–893, [https://doi.org/10.1007/s00704-023-04433-0](https://doi.org/10.1007/s00704-023-04433-0).
 
-- Ongoma, V., and H. Chen, 2017: Temporal and spatial variability of temperature and precipitation over East Africa from 1951 to 2010. <em>Meteor. Atmos. Phys.</em>, **129**, 131–144, https://doi.org/10.1007/s00703-016-0462-0.
+- Ongoma, V., and H. Chen, 2017: Temporal and spatial variability of temperature and precipitation over East Africa from 1951 to 2010. <em>Meteor. Atmos. Phys.</em>, **129**, 131–144, [https://doi.org/10.1007/s00703-016-0462-0](https://doi.org/10.1007/s00703-016-0462-0).
 
-- Onyango, O. A., 2014: Analysis of meteorological drought in North Eastern province of Kenya. <em>J. Earth Sci. Climatic Change</em>, **5**, 219, https://doi.org/10.4172/2157-7617.1000219.
+- Onyango, O. A., 2014: Analysis of meteorological drought in North Eastern province of Kenya. <em>J. Earth Sci. Climatic Change</em>, **5**, 219, [https://doi.org/10.4172/2157-7617.1000219](https://doi.org/10.4172/2157-7617.1000219).
 
-- Palmer, P. I., and Coauthors, 2023: Drivers and impacts of Eastern African rainfall variability. <em>Nat. Rev. Earth Environ.</em>, **4**, 254–270, https://doi.org/10.1038/s43017-023-00397-x.
+- Palmer, P. I., and Coauthors, 2023: Drivers and impacts of Eastern African rainfall variability. <em>Nat. Rev. Earth Environ.</em>, **4**, 254–270, [https://doi.org/10.1038/s43017-023-00397-x](https://doi.org/10.1038/s43017-023-00397-x).
 
-- Pricope, N. G., G. Husak, D. Lopez-Carr, C. Funk, and J. Michaelsen, 2013: The climate-population nexus in the East African Horn: Emerging degradation trends in rangeland and pastoral livelihood zones. <em>Global Environ. Change</em>, **23**, 1525–1541, https://doi.org/10.1016/j.gloenvcha.2013.10.002.
+- Pricope, N. G., G. Husak, D. Lopez-Carr, C. Funk, and J. Michaelsen, 2013: The climate-population nexus in the East African Horn: Emerging degradation trends in rangeland and pastoral livelihood zones. <em>Global Environ. Change</em>, **23**, 1525–1541, [https://doi.org/10.1016/j.gloenvcha.2013.10.002](https://doi.org/10.1016/j.gloenvcha.2013.10.002).
 
-- Quichimbo, E. A., M. B. Singer, and M. O. Cuthbert, 2020: Characterising groundwater–surface water interactions in idealised ephemeral stream systems. <em>Hydrol. Processes</em>, **34**, 3792–3806, https://doi.org/10.1002/hyp.13847.
+- Quichimbo, E. A., M. B. Singer, and M. O. Cuthbert, 2020: Characterising groundwater–surface water interactions in idealised ephemeral stream systems. <em>Hydrol. Processes</em>, **34**, 3792–3806, [https://doi.org/10.1002/hyp.13847](https://doi.org/10.1002/hyp.13847).
 
-- Ramos Filho, G. M., V. H. R. Coelho, E. da Silva Freitas, Y. Xuan, L. Brocca, and C. das Neves Almeida, 2022: Regional-scale evaluation of 14 satellite-based precipitation products in characterising extreme events and delineating rainfall thresholds for flood hazards. <em>Atmos. Res.</em>, **276**, 106259, https://doi.org/10.1016/j.atmosres.2022.106259.
+- Ramos Filho, G. M., V. H. R. Coelho, E. da Silva Freitas, Y. Xuan, L. Brocca, and C. das Neves Almeida, 2022: Regional-scale evaluation of 14 satellite-based precipitation products in characterising extreme events and delineating rainfall thresholds for flood hazards. <em>Atmos. Res.</em>, **276**, 106259, [https://doi.org/10.1016/j.atmosres.2022.106259](https://doi.org/10.1016/j.atmosres.2022.106259).
 
-- Rigby, J. M., M. A. Yohannis, C. Preist, M. B. Singer, T. M. Waema, A. N. Wausi, and K. Michaelides, 2022: Climate services for the Greater Horn of Africa: Interviews exploring practitioner perspectives from Kenya and beyond. <em>Climate Dev.</em>, **15**, 188–200, https://doi.org/10.1080/17565529.2022.2074350.
+- Rigby, J. M., M. A. Yohannis, C. Preist, M. B. Singer, T. M. Waema, A. N. Wausi, and K. Michaelides, 2022: Climate services for the Greater Horn of Africa: Interviews exploring practitioner perspectives from Kenya and beyond. <em>Climate Dev.</em>, **15**, 188–200, [https://doi.org/10.1080/17565529.2022.2074350](https://doi.org/10.1080/17565529.2022.2074350).
 
-- Samwel, J. K., 2015: Impact of climate variability and change on rain-fed farming system in selected semi-arid areas of Tanzania. Ph.D. dissertation, Sokoine University of Agriculture, 218 pp., https://www.suaire.sua.ac.tz/server/api/core/bitstreams/c745e4da-d859-48c4-9a51-18f18d33827c/content.
+- Samwel, J. K., 2015: Impact of climate variability and change on rain-fed farming system in selected semi-arid areas of Tanzania. Ph.D. dissertation, Sokoine University of Agriculture, 218 pp., [https://www.suaire.sua.ac.tz/server/api/core/bitstreams/c745e4da-d859-48c4-9a51-18f18d33827c/content](https://www.suaire.sua.ac.tz/server/api/core/bitstreams/c745e4da-d859-48c4-9a51-18f18d33827c/content).
 
-- Schwarzwald, K., R. Seager, M. Ting, and A. Giannini, 2023: Large-scale stability and the Greater Horn of Africa long and short rains. <em>J. Climate</em>, **36**, 7297–7317, https://doi.org/10.1175/JCLI-D-23-0126.1.
+- Schwarzwald, K., R. Seager, M. Ting, and A. Giannini, 2023: Large-scale stability and the Greater Horn of Africa long and short rains. <em>J. Climate</em>, **36**, 7297–7317, [https://doi.org/10.1175/JCLI-D-23-0126.1](https://doi.org/10.1175/JCLI-D-23-0126.1).
 
-- Seleshi, Y., and U. Zanke, 2004: Recent changes in rainfall and rainy days in Ethiopia. <em>Int. J. Climatol.</em>, **24**, 973–983, https://doi.org/10.1002/joc.1052.
+- Seleshi, Y., and U. Zanke, 2004: Recent changes in rainfall and rainy days in Ethiopia. <em>Int. J. Climatol.</em>, **24**, 973–983, [https://doi.org/10.1002/joc.1052](https://doi.org/10.1002/joc.1052).
 
-- Seregina, L. S., A. H. Fink, R. van der Linden, N. A. Elagib, and J. G. Pinto, 2019: A new and flexible rainy season definition: Validation for the Greater Horn of Africa and application to rainfall trends. <em>Int. J. Climatol.</em>, **39**, 989–1012, https://doi.org/10.1002/joc.5856.
+- Seregina, L. S., A. H. Fink, R. van der Linden, N. A. Elagib, and J. G. Pinto, 2019: A new and flexible rainy season definition: Validation for the Greater Horn of Africa and application to rainfall trends. <em>Int. J. Climatol.</em>, **39**, 989–1012, [https://doi.org/10.1002/joc.5856](https://doi.org/10.1002/joc.5856).
 
-- Singer, M. B., D. T. Asfaw, R. Rosolem, M. O. Cuthbert, D. G. Miralles, D. MacLeod, E. A. Quichimbo, and K. Michaelides, 2021: Hourly potential evapotranspiration at 0.1° resolution for the global land surface from 1981-present. <em>Sci. Data</em>, **8**, 224, https://doi.org/10.1038/s41597-021-01003-9.
+- Singer, M. B., D. T. Asfaw, R. Rosolem, M. O. Cuthbert, D. G. Miralles, D. MacLeod, E. A. Quichimbo, and K. Michaelides, 2021: Hourly potential evapotranspiration at 0.1° resolution for the global land surface from 1981-present. <em>Sci. Data</em>, **8**, 224, [https://doi.org/10.1038/s41597-021-01003-9](https://doi.org/10.1038/s41597-021-01003-9).
 
-- Taylor, R. G., M. C. Todd, L. Kongola, L. Maurice, E. Nahozya, H. Sanga, and A. M. MacDonald, 2013: Evidence of the dependence of groundwater resources on extreme rainfall in East Africa. <em>Nat. Climate Change</em>, **3**, 374–378, https://doi.org/10.1038/nclimate1731.
+- Taylor, R. G., M. C. Todd, L. Kongola, L. Maurice, E. Nahozya, H. Sanga, and A. M. MacDonald, 2013: Evidence of the dependence of groundwater resources on extreme rainfall in East Africa. <em>Nat. Climate Change</em>, **3**, 374–378, [https://doi.org/10.1038/nclimate1731](https://doi.org/10.1038/nclimate1731).
 
-- United Nations Office for the Coordination of Humanitarian, 2023: Horn of Africa drought regional humanitarian overview & call to action (revised 26 May 2023). 16 pp., https://reliefweb.int/report/ethiopia/horn-africa-drought-regional-humanitarian-overview-call-action-revised-26-may-2023.
+- United Nations Office for the Coordination of Humanitarian, 2023: Horn of Africa drought regional humanitarian overview & call to action (revised 26 May 2023). 16 pp., [https://reliefweb.int/report/ethiopia/horn-africa-drought-regional-humanitarian-overview-call-action-revised-26-may-2023](https://reliefweb.int/report/ethiopia/horn-africa-drought-regional-humanitarian-overview-call-action-revised-26-may-2023).
 
-- Verdin, J., C. Funk, G. Senay, and R. Choularton, 2005: Climate science and famine early warning. <em>Philos. Trans. Roy. Soc.</em>, **B360**, 2155–2168, https://doi.org/10.1098/rstb.2005.1754.
+- Verdin, J., C. Funk, G. Senay, and R. Choularton, 2005: Climate science and famine early warning. <em>Philos. Trans. Roy. Soc.</em>, **B360**, 2155–2168, [https://doi.org/10.1098/rstb.2005.1754](https://doi.org/10.1098/rstb.2005.1754).
 
-- Vicente-Serrano, S. M., S. Beguería, and J. I. López-Moreno, 2010: A multiscalar drought index sensitive to global warming: the standardized precipitation evapotranspiration index. <em>J. Climate</em>, **23**, 1696–1718, https://doi.org/10.1175/2009JCLI2909.1.
+- Vicente-Serrano, S. M., S. Beguería, and J. I. López-Moreno, 2010: A multiscalar drought index sensitive to global warming: the standardized precipitation evapotranspiration index. <em>J. Climate</em>, **23**, 1696–1718, [https://doi.org/10.1175/2009JCLI2909.1](https://doi.org/10.1175/2009JCLI2909.1).
 
-- Wainwright, C. M., J. H. Marsham, R. J. Keane, D. P. Rowell, D. L. Finney, E. Black, and R. P. Allan, 2019: ‘Eastern African Paradox’ rainfall decline due to shorter not less intense Long Rains. <em>npj Climate Atmos. Sci.</em>, **2**, 34, https://doi.org/10.1038/s41612-019-0091-7.
+- Wainwright, C. M., J. H. Marsham, R. J. Keane, D. P. Rowell, D. L. Finney, E. Black, and R. P. Allan, 2019: ‘Eastern African Paradox’ rainfall decline due to shorter not less intense Long Rains. <em>npj Climate Atmos. Sci.</em>, **2**, 34, [https://doi.org/10.1038/s41612-019-0091-7](https://doi.org/10.1038/s41612-019-0091-7).
 
 - Way-Henthorne, J., 2022: Why CHC is confident the 2022 March–April–May drought in Somalia, Ethiopia, and Kenya was the worst on record. *Climate Hazards Center*, C. Funk, Ed., 1233 pp.
 
-- Yang, W., R. Seager, M. A. Cane, and B. Lyon, 2015: The annual cycle of East African precipitation. <em>J. Climate</em>, **28**, 2385–2404, https://doi.org/10.1175/JCLI-D-14-00484.1.
+- Yang, W., R. Seager, M. A. Cane, and B. Lyon, 2015: The annual cycle of East African precipitation. <em>J. Climate</em>, **28**, 2385–2404, [https://doi.org/10.1175/JCLI-D-14-00484.1](https://doi.org/10.1175/JCLI-D-14-00484.1).

@@ -8,8 +8,6 @@ from typing import Any
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
     ProviderAssetRules,
-    ProviderCleanupRules,
-    ProviderFrontMatterRules,
     ProviderHtmlRules,
 )
 from ..mdpi_url import is_mdpi_url, mdpi_landing_url_from_doi
@@ -163,16 +161,6 @@ PROVIDER_BUNDLE = ProviderBundle(
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
-        cleanup=ProviderCleanupRules(
-            markdown_promo_tokens=_mdpi_dom.MDPI_MARKDOWN_PROMO_TOKENS,
-            extraction_cleanup_selectors=_mdpi_dom.MDPI_EXTRACTION_CLEANUP_SELECTORS,
-            post_content_break_tokens=_mdpi_dom.MDPI_POST_CONTENT_BREAK_TOKENS,
-        ),
-        front_matter=ProviderFrontMatterRules(
-            exact_texts=_mdpi_dom.MDPI_FRONT_MATTER_EXACT_TEXTS,
-            contains_tokens=_mdpi_dom.MDPI_FRONT_MATTER_CONTAINS_TOKENS,
-            publication_keywords=("mdpi",),
-        ),
         assets=ProviderAssetRules(
             supplementary_text_tokens=_mdpi_dom.MDPI_SUPPLEMENTARY_TEXT_TOKENS,
         ),

@@ -234,59 +234,32 @@ def test_aip_asset_extraction_marks_preview_when_official_original_is_absent() -
     assert figure["provenance"] == ["official_full_size_not_exposed"]
 
 
-def test_aip_profile_exposes_provider_owned_hooks_for_article_html_pdf_fallback_and_abstract_only() -> (
-    None
-):
+def test_aip_profile_uses_source_sections_and_scoped_assets():
     profile = publisher_profile("aip")
+    assert profile.extract_source_markdown is _aip_html.extract_source_markdown
+    assert profile.scoped_asset_extractor is _aip_html.scoped_asset_extractor
 
-    assert profile.dom_hooks.before_block_normalization is not None
-    assert profile.dom_hooks.body_container is not None
-    assert profile.markdown_hooks.classify_heading is not None
-    assert (
-        profile.markdown_hooks.classify_heading("SUPPLEMENTARY MATERIAL", None)
-        == "body_heading"
+
+def test_article_controls_title_badges_and_reference_metadata_are_scoped():
+    html = """<html><head>
+      <meta name="citation_author" content="Ada Example">
+      <meta name="citation_reference" content="citation_author=Seitanidou M.; citation_journal_title=Adv. Healthcare Mater.; citation_year=2019; citation_volume=8; citation_pages=1900813; citation_doi=10.1002/example">
+      </head><body><article><h1>Evidence about Open Access<span data-resource-id-access="1"><i class="js-access-icon-placeholder">Open Access</i></span></h1>
+      <div class="article-navigation">Article Navigation Download Citation</div>
+      <div class="article-metadata-taxonomies"><div class="content-metadata"><strong class="article-metadata-taxonomies-title">Topics</strong><a href="/taxonomies/topic">Topic X</a></div></div>
+      <section property="articleBody"><h2>Topics</h2>
+      <p class="my-article-metrics-table">Download Citation</p>
+      <p>The article investigates how research on article metrics has changed over three decades of scientific publishing.</p></section>
+      </article></body></html>"""
+    md, payload = AipClient(None, {}).extract_markdown(
+        html, AIP_STRUCTURE_LANDING, metadata={}
     )
-    assert (
-        profile.markdown_hooks.classify_heading("AUTHOR DECLARATIONS", None)
-        == "body_heading"
-    )
-    assert profile.scoped_asset_extractor is not None
-    assert profile.finalize_extraction is not None
-
-
-def test_aip_provider_owned_cleanup_removes_topics_chrome_and_extracts_references() -> (
-    None
-):
-    html = """
-    <html>
-      <head>
-        <meta name="citation_author" content="Ada Example" />
-        <meta name="citation_reference" content="citation_author=Seitanidou M.; citation_journal_title=Adv. Healthcare Mater.; citation_year=2019; citation_volume=8; citation_pages=1900813; citation_doi=10.1002/example" />
-      </head>
-      <body>
-        <article>
-          <div class="article-navigation">Article Navigation Download Citation</div>
-          <section property="articleBody">
-            <h2>I. INTRODUCTION</h2>
-            <p>Body text remains.</p>
-          </section>
-        </article>
-      </body>
-    </html>
-    """
-    markdown, extraction = _aip_html.finalize_extraction(
-        html,
-        AIP_STRUCTURE_LANDING,
-        "# AIP title *Open Access*\n\n## Abstract\n\nAbstract text.\n\nTopics\n\nPhysics, Materials\n\n## I. INTRODUCTION\n\nBody text remains.",
-        {"title": "AIP title *Open Access*"},
-    )
-
-    assert "Topics" not in markdown
-    assert "Download Citation" not in markdown
-    assert markdown.startswith("# AIP title\n")
-    assert extraction["title"] == "AIP title"
-    assert extraction["extracted_authors"] == ["Ada Example"]
-    assert extraction["references"] == [
+    assert "Article Navigation" not in md
+    assert md.count("Download Citation") == md.count("## Topics") == 1
+    assert "Topic X" not in md and payload["keywords"] == ["Topic X"]
+    assert payload["title"] == "Evidence about Open Access"
+    assert payload["extracted_authors"] == ["Ada Example"]
+    assert payload["references"] == [
         {
             "label": "1.",
             "raw": "Seitanidou M., Adv. Healthcare Mater., 2019, 8, 1900813",
@@ -296,116 +269,123 @@ def test_aip_provider_owned_cleanup_removes_topics_chrome_and_extracts_reference
     ]
 
 
-def test_aip_finalize_restores_retained_back_matter_sections() -> None:
-    html = """
-    <html><body>
-      <article>
-        <h2>V. SUPPLEMENTARY MATERIAL</h2>
-        <div><p>See the <a href="/supplement.zip">supplementary material</a> for details.</p></div>
-        <h2>ACKNOWLEDGMENTS</h2>
-        <div><p>Acknowledgment text is not part of the supplementary section.</p></div>
-        <div class="widget-ArticleDataSupplements">
-          <h2 class="section-title supplementary-data-section-title">Supplementary Material</h2>
-          <div><p>Widget download chrome.</p></div>
-        </div>
-      </article>
-    </body></html>
-    """
+def test_sections_retain_scope_order_repeats_and_language_through_model():
+    from paper_fetch.models.codec import article_from_payload
 
-    markdown, _extraction = _aip_html.finalize_extraction(
-        html,
+    body = """<div class="article-body"><div class="widget-ArticleFulltext"><div class="widget-items">
+    <section class="abstract" lang="de"><p>Repeated abstract.</p></section>
+    <section class="abstract" lang="en"><p>Repeated abstract.</p></section>
+    <section id="parent"><h2>Article Contents</h2><div><p>Parent paragraph.</p></div>
+    <section id="child"><h3>Article Contents</h3><blockquote>Nested source quote.</blockquote></section>
+    <div><ul><li>Parent paragraph.</li></ul></div></section>
+    <h2 class="backacknowledgements-title">Acknowledgments</h2><div><p>Peer review note.</p></div>
+    <div class="paywall js-paywall"><h2 class="dataavailabilitystatement-title">Availability</h2></div>
+    <div class="paywall js-paywall"><p>Original data note.</p></div>
+    <div class="paywall js-paywall"><h2 class="section-title">Data Availability</h2></div>
+    <div class="paywall js-paywall"><p>The experiment assessed whether availability of source records affected their interpretation under both conditions.</p></div>
+    <h2 class="backreferences-title">References</h2><div class="ref-list"><div class="ref"><div class="ref-content"><span class="label">1.</span><div class="ref-body"><div class="mixed-citation"><div class="article-title"><a href="/study">Download Citation</a></div><div class="citation-links"><a href="/tools">Search references</a></div></div></div></div></div><p>A note beside the bibliography.</p></div>
+    </div></div></div>"""
+    client = AipClient(None, {})
+    markdown, extraction = client.extract_markdown(
+        body, AIP_STRUCTURE_LANDING, metadata={}
+    )
+    raw = RawFulltextPayload(
+        provider="aip",
+        content=ProviderContent(
+            route_kind="html",
+            source_url=AIP_STRUCTURE_LANDING,
+            content_type="text/html",
+            body=body.encode(),
+            markdown_text=markdown,
+            diagnostics={
+                "extraction": extraction,
+                "availability_diagnostics": extraction["availability_diagnostics"],
+            },
+        ),
+    )
+    model = article_from_payload(
+        client.to_article_model({"doi": AIP_STRUCTURE_DOI}, raw).to_dict()
+    )
+    assert [s.language for s in model.sections if s.kind == "abstract"] == ["de", "en"]
+    assert [
+        s.kind
+        for s in model.sections
+        if s.heading in {"Acknowledgments", "Availability", "Data Availability"}
+    ] == ["back_matter", "data_availability", "body"]
+    output = model.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    assert output.count("Parent paragraph.") == output.count("Repeated abstract.") == 2
+    assert (
+        output.index("Parent paragraph.")
+        < output.index("Nested source quote.")
+        < output.rindex("Parent paragraph.")
+    )
+    assert (
+        output.index("Peer review note.")
+        < output.index("Original data note.")
+        < output.index("The experiment assessed")
+    )
+    assert "A note beside the bibliography." in output
+    assert (
+        "[Download Citation](https://pubs.aip.org/study)" in output
+        and "Search references" not in output
+    )
+
+
+def test_figure_modal_copy_uses_object_id_and_keeps_unrelated_identical_prose():
+    caption = (
+        "The effects of biaxial strains on thermal conductivities of the material."
+    )
+    html = f"""<article class="article-body"><h2>Results</h2><p>{caption}</p>
+    <div class="fig-section" data-id="f1"><figure><div class="fig-label">FIG. 1.</div><div class="graphic-wrap"><img src="https://example.org/shared.png"></div><figcaption class="fig-caption">{caption}</figcaption></figure></div>
+    <div class="fig-modal" content-id="f1"><figure><figcaption class="fig-caption">{caption}</figcaption></figure><a class="close-reveal-modal">Close modal</a></div>
+    <div class="fig-section" data-id="f2"><figure><div class="fig-label">FIG. 2.</div><div class="graphic-wrap"><img src="https://example.org/shared.png"></div><figcaption class="fig-caption">{caption}</figcaption></figure></div>
+    <p>View large</p><p>The manuscript records each observation separately, including independent experiments with the same reported outcome.</p></article>"""
+    md, p = AipClient(None, {}).extract_markdown(
+        html, AIP_STRUCTURE_LANDING, metadata={}
+    )
+    assert md.count(caption) == 3 and md.count("https://example.org/shared.png") == 2
+    figures = [a for a in p["extracted_assets"] if a["kind"] == "figure"]
+    assert [a["anchor_key"] for a in figures] == ["f1:image-1", "f2:image-1"]
+    assert md.count("View large") == 1 and "Close modal" not in md
+
+
+def test_abstract_and_back_sections_do_not_count_towards_primary_text():
+    import pytest
+
+    from paper_fetch.extraction.html.signals import HtmlExtractionFailure
+
+    text = (
+        "Data required to replicate the statistical result were deposited with the research group. "
+        * 12
+    )
+    html = f'<div class="article-body"><section class="abstract"><p>Summary.</p></section><h2 class="dataavailabilitystatement-title">Data availability</h2><div><p>{text}</p></div></div>'
+    with pytest.raises(HtmlExtractionFailure) as failure:
+        AipClient(None, {}).extract_markdown(html, AIP_STRUCTURE_LANDING, metadata={})
+    markdown, p = failure.value.partial_extraction
+    assert p["availability_diagnostics"]["accepted"] is False
+    assert "Summary." in markdown and "deposited" in markdown
+
+    def notice(target):
+        return f"""<article class=article-body>
+        <h2 class=section-title data-section-title="SUPPLEMENTARY MATERIAL" id="s9">SUPPLEMENTARY MATERIAL</h2>
+        <div class=article-section-wrapper data-section-parent-id="s9"><p>{text}<a class=link-doi href="{target}">Materials</a></p></div></article>"""
+
+    with pytest.raises(HtmlExtractionFailure) as failure:
+        AipClient(None, {}).extract_markdown(
+            notice("https://doi.org/10.60893/figshare.jcp.c.7732025"),
+            AIP_STRUCTURE_LANDING,
+            metadata={},
+        )
+    _, partial = failure.value.partial_extraction
+    assert [s["kind"] for s in partial["body_sections"]] == ["supplementary"]
+    _, ordinary = AipClient(None, {}).extract_markdown(
+        notice("https://doi.org/10.1234/publication"),
         AIP_STRUCTURE_LANDING,
-        "# AIP title\n\n## DATA AVAILABILITY\n\nData are available.",
-        {},
+        metadata={},
     )
-
-    assert "## V. SUPPLEMENTARY MATERIAL" in markdown
-    assert "supplementary material" in markdown
-    assert "Acknowledgment text is not part of the supplementary section." in markdown
-    assert "Widget download chrome" not in markdown
-    assert markdown.index("## V. SUPPLEMENTARY MATERIAL") < markdown.index(
-        "## DATA AVAILABILITY"
-    )
-
-
-def test_aip_markdown_cleanup_removes_figure_modal_duplicate_blocks() -> None:
-    markdown = _aip_html.aip_normalize_markdown(
-        """
-        ![Figure 1](body_assets/aip-figure-1.jpeg)
-
-        **FIG. 1. (a) Image of the ion pump. Scale bar—1 cm. (b) Image of the device.**
-
-        View large
-
-        (a) Image of the ion pump. Scale bar—1 cm. (b) Image of the device.
-
-        View large
-
-        (a) Image of the ion pump. Scale bar—1 cm. (b) Image of the device.
-
-        Close modal
-
-        Body text remains after the figure modal content.
-        """
-    )
-
-    assert "View large" not in markdown
-    assert "Close modal" not in markdown
-    assert markdown.count("Image of the ion pump") == 1
-    assert "Body text remains after the figure modal content." in markdown
-
-
-def test_aip_markdown_cleanup_handles_unlabeled_bold_caption_after_image() -> None:
-    markdown = _aip_html.aip_normalize_markdown(
-        """
-        ![Figure](body_assets/aip-figure-1.jpeg)
-
-        **Room temperature thermal conductivities of different materials vs their electronic bandgaps.**
-
-        Room temperature thermal conductivities of different materials vs their electronic bandgaps.
-
-        Room temperature thermal conductivities of different materials vs their electronic bandgaps.
-
-        Though the inherent characteristics of the material are excellent, further studies remain necessary.
-        """
-    )
-
-    assert markdown.count("Room temperature thermal conductivities") == 1
-    assert "Though the inherent characteristics" in markdown
-
-
-def test_aip_dom_cleanup_removes_only_figure_modal_copy():
-    from bs4 import BeautifulSoup
-
-    soup = BeautifulSoup(
-        '<article><div class="fig-section">Original caption</div>'
-        '<div class="fig-modal">Original caption</div>'
-        "<p>Original caption is discussed in the body.</p></article>",
-        "lxml",
-    )
-    _aip_html.aip_before_block_normalization(soup.article)
-    assert soup.select_one(".fig-section").get_text() == "Original caption"
-    assert soup.select_one(".fig-modal") is None
-    assert soup.p.get_text() == "Original caption is discussed in the body."
-
-
-def test_aip_markdown_cleanup_handles_formula_variant_caption_duplicates() -> None:
-    markdown = _aip_html.aip_normalize_markdown(
-        """
-        ![Figure](body_assets/aip-figure-5.jpeg)
-
-        **The effects of biaxial strains on thermal conductivities of w-AlN. The strained κ s t r a i n is divided by the strain-less κ 0. Refer to the image caption for details.**
-
-        The effects of biaxial strains on thermal conductivities of *w-*AlN. The strained $\\kappa_{strain}\\:$ is divided by the strain-less $\\kappa_{0}$.
-
-        The effects of biaxial strains on thermal conductivities of *w-*AlN. The strained $\\kappa_{strain}\\:$ is divided by the strain-less $\\kappa_{0}$.
-
-        Then the body continues.
-        """
-    )
-
-    assert markdown.count("The effects of biaxial strains") == 1
-    assert "Then the body continues." in markdown
+    assert [s["kind"] for s in ordinary["body_sections"]] == ["body"]
 
 
 def test_aip_article_source_tracks_pdf_fallback_payload() -> None:

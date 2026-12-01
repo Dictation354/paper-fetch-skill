@@ -6,7 +6,7 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13385
+token_estimate: 13425
 ---
 
 # Optimal representation of spring phenology on photosynthetic productivity across the northern hemisphere forests

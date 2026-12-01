@@ -3,6 +3,7 @@
 import re
 
 from bs4 import BeautifulSoup
+from markdown_it import MarkdownIt
 
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.support.canonical_content import source_reference_text
@@ -89,3 +90,89 @@ def test_real_frontiers_nlm23_structure_prose_references_and_tables():
         )
         in equations
     ), re.findall(r"\$\$(.*?)\$\$", rendered, re.S)[-1]
+
+
+def test_frontiers_article_front_notes_and_attachment_owners_survive_model_roundtrip():
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.markdown_presentation import visible_markdown
+
+    for doi in (DOI, "10.3389/fmars.2023.1101972"):
+        fixture = golden_corpus_fixture_for_doi(doi)
+        xml = BeautifulSoup(fixture.raw_path.read_bytes(), "xml")
+        article = article_from_payload(build_article_from_fixture(fixture).to_dict())
+        md = article.to_ai_markdown(
+            include_refs="all", max_tokens="full_text", asset_profile="all"
+        )
+        notes = xml.select("article-meta > author-notes > fn")
+        assert len(notes) == 4
+        last = 0
+        for index, note in enumerate(notes, 1):
+            matches = [
+                s
+                for s in article.sections
+                if s.source_selector
+                == f"./front/article-meta/author-notes[1]/fn[{index}]"
+            ]
+            assert len(matches) == 1 and matches[0].kind == "back_matter"
+            assert visible_markdown(matches[0].text) == " ".join(note.stripped_strings)
+            last = md.index(matches[0].text, last) + len(matches[0].text)
+        assert last < md.index("## Abstract")
+        email = xml.select_one("article-meta author-notes email")
+        email_href = email.get("xlink:href") or email.get("href")
+        if email_href:
+            assert email_href in md
+        assert article.metadata.keywords == [
+            k.get_text(strip=True) for k in xml.select("article-meta > kwd-group > kwd")
+        ]
+        owner = xml.select_one('back > sec[sec-type="supplementary-material"]')
+        section = next(
+            s for s in article.sections if s.heading == owner.title.get_text(strip=True)
+        )
+        assert section.kind == "supplementary"
+        last = md.index(section.text)
+        rendered_links = BeautifulSoup(MarkdownIt().render(md), "lxml").select(
+            "a[href]"
+        )
+        for index, attachment in enumerate(
+            owner.find_all("supplementary-material", recursive=False), 1
+        ):
+            asset = next(a for a in article.assets if a.anchor_key == attachment["id"])
+            assert asset.source_href == (
+                attachment.get("xlink:href") or attachment["href"]
+            )
+            line = f"[{asset.source_href}]({asset.original_url})"
+            block = next(
+                s
+                for s in article.sections
+                if s.source_selector
+                == f"{section.source_selector}/supplementary-material[{index}]"
+            )
+            assert line in block.text and block.kind == "supplementary"
+            assert md.count(line) == 1
+            assert [
+                a.get_text(strip=True)
+                for a in rendered_links
+                if a["href"] == asset.original_url
+                and asset.source_href in a.get_text(strip=True)
+            ] == [asset.source_href]
+            last = md.index(line, last) + len(line)
+        if doi == DOI:
+            html_path = (
+                fixture.raw_path.parent
+                / "acquisition/regression-2026-09-16/landing-response.bin"
+            )
+            landing = BeautifulSoup(html_path.read_bytes(), "lxml")
+            controls = landing.select_one("nav.Toolbar").get_text(" ", strip=True)
+            assert "Download other format" in controls and "ReadCube" in controls
+            assert "Download other format" not in md and "ReadCube" not in md
+        else:
+            note = xml.select_one('back sec[sec-type="disclaimer"]')
+            declaration = next(
+                s
+                for s in article.sections
+                if s.heading == note.title.get_text(strip=True)
+            )
+            assert declaration.kind == "back_matter"
+            assert visible_markdown(declaration.text) == note.p.get_text(
+                " ", strip=True
+            )

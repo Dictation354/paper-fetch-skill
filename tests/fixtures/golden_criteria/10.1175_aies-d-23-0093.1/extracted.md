@@ -6,7 +6,7 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 21436
+token_estimate: 21458
 ---
 
 # Evidential Deep Learning: Enhancing Predictive Uncertainty Estimation for Earth System Science Applications
@@ -15,9 +15,11 @@ token_estimate: 21436
 
 Robust quantification of predictive uncertainty is a critical addition needed for machine learning applied to weather and climate problems to improve the understanding of what is driving prediction sensitivity. Ensembles of machine learning models provide predictive uncertainty estimates in a conceptually simple way but require multiple models for training and prediction, increasing computational cost and latency. Parametric deep learning can estimate uncertainty with one model by predicting the parameters of a probability distribution but does not account for epistemic uncertainty. Evidential deep learning, a technique that extends parametric deep learning to higher-order distributions, can account for both aleatoric and epistemic uncertainties with one model. This study compares the uncertainty derived from evidential neural networks to that obtained from ensembles. Through applications of the classification of winter precipitation type and regression of surface-layer fluxes, we show evidential deep learning models attaining predictive accuracy rivaling standard methods while robustly quantifying both sources of uncertainty. We evaluate the uncertainty in terms of how well the predictions are calibrated and how well the uncertainty correlates with prediction error. Analyses of uncertainty in the context of the inputs reveal sensitivities to underlying meteorological processes, facilitating interpretation of the models. The conceptual simplicity, interpretability, and computational efficiency of evidential neural networks make them highly extensible, offering a promising approach for reliable and practical uncertainty quantification in Earth system science modeling. To encourage broader adoption of evidential deep learning, we have developed a new Python package, Machine Integration and Learning for Earth Systems (MILES) group Generalized Uncertainty for Earth System Science (GUESS) (MILES-GUESS) ([https://github.com/ai2es/miles-guess](https://github.com/ai2es/miles-guess)), that enables users to train and evaluate both evidential and ensemble deep learning.
 
-## Significance Statement
+### Significance Statement
 
 This study demonstrates a new technique, evidential deep learning, for robust and computationally efficient uncertainty quantification in modeling the Earth system. The method integrates probabilistic principles into deep neural networks, enabling the estimation of both aleatoric uncertainty from noisy data and epistemic uncertainty from model limitations using a single model. Our analyses reveal how decomposing these uncertainties provides valuable insights into reliability, accuracy, and model shortcomings. We show that the approach can rival standard methods in classification and regression tasks within atmospheric science while offering practical advantages such as computational efficiency. With further advances, evidential networks have the potential to enhance risk assessment and decision-making across meteorology by improving uncertainty quantification, a longstanding challenge. This work establishes a strong foundation and motivation for the broader adoption of evidential learning, where properly quantifying uncertainties is critical yet lacking.
+
+*Corresponding author*: John S. Schreck, [schreck@ucar.edu](mailto:schreck@ucar.edu)
 
 ## 1. Introduction
 
@@ -47,7 +49,9 @@ In the realm of supervised learning, an NN is employed to predict the most likel
 
 **Figure 1.** (a)–(b) Example of temperature, dewpoint, and wind vertical atmospheric profiles, commonly referred to as a sounding, along with (c)–(d) different predictive uncertainty representations for *p* type classification.
 
-**Table 1.** Summary of the winter precipitation classification and surface layer energy flux regression datasets, including input variables, output variables, and details on the training/validation/testing data splits.
+**Table 1.**
+
+Summary of the winter precipitation classification and surface layer energy flux regression datasets, including input variables, output variables, and details on the training/validation/testing data splits.
 
 ![Table 1](https://journals.ametsoc.org/view/journals/aies/3/4/full-AIES-D-23-0093.1-t1.jpg)
 
@@ -443,142 +447,142 @@ The package contains layers and losses for EDL, allowing users to build neural n
 
 Once models are trained with MILES-GUESS, the package provides a range of analysis and visualization tools tailored for Earth system applications. These include PIT calibration analysis, spread-error diagrams, coverage curves, and more. The code is primarily written in Python and is designed to integrate seamlessly with common Earth science workflows based on TensorFlow/Keras and PyTorch. MILES-GUESS is accessible online ([https://github.com/ai2es/miles-guess](https://github.com/ai2es/miles-guess)) where example Jupyter Notebooks demonstrate how to use the package.
 
-## Acknowledgments
+## Acknowledgments.
 
 This material is based upon work supported by the National Science Foundation under Grant RISE-2019758 and by the NSF National Center for Atmospheric Research, which is a major facility sponsored by the National Science Foundation under Cooperative Agreement 1852977. We would like to acknowledge high-performance computing support from Cheyenne and Casper ([Computational and Information Systems Laboratory 2020](https://journals.ametsoc.org/view/journals/aies/3/4/AIES-D-23-0093.1.xml#bib12)) provided by NCAR’s Computational and Information Systems Laboratory, sponsored by the National Science Foundation. MJM was supported by the University of Maryland Grand Challenges Program and the U.S. Department of Energy (DOE), Office of Science, RGMA component of the EESM program under Award DE-SC0022070 and National Science Foundation IA 1947282.
 
-## Data availability statement
+## Data availability statement.
 
 All datasets used in this study are available at [https://doi.org/10.5281/zenodo.8368187](https://doi.org/10.5281/zenodo.8368187). The MILES-GUESS package is archived at [https://doi.org/10.5281/zenodo.10729801](https://doi.org/10.5281/zenodo.10729801). The surface layer model weights and evaluation data are archived at [https://doi.org/10.5281/zenodo.13774771](https://doi.org/10.5281/zenodo.13774771). The winter precipitation-type model weights and evaluation data are archived at [https://doi.org/10.5281/zenodo.13776835](https://doi.org/10.5281/zenodo.13776835).
 
 ## References (65 total, showing 65)
 
-- Abdar, M., and Coauthors, 2021: A review of uncertainty quantification in deep learning: Techniques, applications and challenges. <em>Inf. Fusion</em>, **76**, 243–297, https://doi.org/10.1016/j.inffus.2021.05.008.
+- Abdar, M., and Coauthors, 2021: A review of uncertainty quantification in deep learning: Techniques, applications and challenges. <em>Inf. Fusion</em>, **76**, 243–297, [https://doi.org/10.1016/j.inffus.2021.05.008](https://doi.org/10.1016/j.inffus.2021.05.008).
 
-- Amini, A., W. Schwarting, A. Soleimany, and D. Rus, 2020: Deep evidential regression. *NIPS’20: Proceedings of the 34th International Conference on Neural Information Processing Systems*, Curran Associates Inc., 14 927–14 937, https://dl.acm.org/doi/abs/10.5555/3495724.3496975.
+- Amini, A., W. Schwarting, A. Soleimany, and D. Rus, 2020: Deep evidential regression. *NIPS’20: Proceedings of the 34th International Conference on Neural Information Processing Systems*, Curran Associates Inc., 14 927–14 937, [https://dl.acm.org/doi/abs/10.5555/3495724.3496975](https://dl.acm.org/doi/abs/10.5555/3495724.3496975).
 
-- Angelopoulos, A. N., and S. Bates, 2022: A gentle introduction to conformal prediction and distribution-free uncertainty quantification. arXiv, 2107.07511v6, https://doi.org/10.48550/arXiv.2107.07511.
+- Angelopoulos, A. N., and S. Bates, 2022: A gentle introduction to conformal prediction and distribution-free uncertainty quantification. arXiv, 2107.07511v6, [https://doi.org/10.48550/arXiv.2107.07511](https://doi.org/10.48550/arXiv.2107.07511).
 
-- Barnes, E. A., and R. J. Barnes, 2021: Controlled abstention neural networks for identifying skillful predictions for regression problems. <em>J. Adv. Model. Earth Syst.</em>, **13**, e2021MS002575, https://doi.org/10.1029/2021MS002575.
+- Barnes, E. A., and R. J. Barnes, 2021: Controlled abstention neural networks for identifying skillful predictions for regression problems. <em>J. Adv. Model. Earth Syst.</em>, **13**, e2021MS002575, [https://doi.org/10.1029/2021MS002575](https://doi.org/10.1029/2021MS002575).
 
-- Bauer, P., A. Thorpe, and G. Brunet, 2015: The quiet revolution of numerical weather prediction. <em>Nature</em>, **525**, 47–55, https://doi.org/10.1038/nature14956.
+- Bauer, P., A. Thorpe, and G. Brunet, 2015: The quiet revolution of numerical weather prediction. <em>Nature</em>, **525**, 47–55, [https://doi.org/10.1038/nature14956](https://doi.org/10.1038/nature14956).
 
-- Bosveld, F. C., P. Baas, A. C. M. Beljaars, A. A. M. Holtslag, J. V.-G. de Arellano, and B. J. H. van de Wiel, 2020: Fifty years of atmospheric boundary-layer research at Cabauw serving weather, air quality and climate. <em>Bound.-Layer Meteor.</em>, **177**, 583–612, https://doi.org/10.1007/s10546-020-00541-w.
+- Bosveld, F. C., P. Baas, A. C. M. Beljaars, A. A. M. Holtslag, J. V.-G. de Arellano, and B. J. H. van de Wiel, 2020: Fifty years of atmospheric boundary-layer research at Cabauw serving weather, air quality and climate. <em>Bound.-Layer Meteor.</em>, **177**, 583–612, [https://doi.org/10.1007/s10546-020-00541-w](https://doi.org/10.1007/s10546-020-00541-w).
 
-- Breiman, L., 1996: Bagging predictors. <em>Mach. Learn.</em>, **24**, 123–140, https://doi.org/10.1007/BF00058655.
+- Breiman, L., 1996: Bagging predictors. <em>Mach. Learn.</em>, **24**, 123–140, [https://doi.org/10.1007/BF00058655](https://doi.org/10.1007/BF00058655).
 
-- Bremnes, J. B., 2020: Ensemble postprocessing using quantile function regression based on neural networks and Bernstein polynomials. <em>Mon. Wea. Rev.</em>, **148**, 403–414, https://doi.org/10.1175/MWR-D-19-0227.1.
+- Bremnes, J. B., 2020: Ensemble postprocessing using quantile function regression based on neural networks and Bernstein polynomials. <em>Mon. Wea. Rev.</em>, **148**, 403–414, [https://doi.org/10.1175/MWR-D-19-0227.1](https://doi.org/10.1175/MWR-D-19-0227.1).
 
-- Brier, G. W., 1950: Verification of forecasts expressed in terms of probability. <em>Mon. Wea. Rev.</em>, **78** (1), 1–3, https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1950)078<0001:vofeit>2.0.co;2
+- Brier, G. W., 1950: Verification of forecasts expressed in terms of probability. <em>Mon. Wea. Rev.</em>, **78** (1), 1–3, [https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT&gt;2.0.CO;2](https://doi.org/10.1175/1520-0493%281950%29078%3C0001:VOFEIT%3E2.0.CO;2).
 
 - Casella, G., and R. L. Berger, 2002: *Statistical Inference*. 2nd ed. Duxbury Press, 686 pp.
 
-- Chapman, W. E., L. Delle Monache, S. Alessandrini, A. C. Subramanian, F. M. Ralph, S.-P. Xie, S. Lerch, and N. Hayatbini, 2022: Probabilistic predictions from deterministic atmospheric river forecasts with deep learning. <em>Mon. Wea. Rev.</em>, **150**, 215–234, https://doi.org/10.1175/MWR-D-21-0106.1.
+- Chapman, W. E., L. Delle Monache, S. Alessandrini, A. C. Subramanian, F. M. Ralph, S.-P. Xie, S. Lerch, and N. Hayatbini, 2022: Probabilistic predictions from deterministic atmospheric river forecasts with deep learning. <em>Mon. Wea. Rev.</em>, **150**, 215–234, [https://doi.org/10.1175/MWR-D-21-0106.1](https://doi.org/10.1175/MWR-D-21-0106.1).
 
-- Computational and Information Systems Laboratory, 2020: Cheyenne: HPE/SGI ICE XA System (NCAR Community Computing). NCAR, https://doi.org/10.5065/D6RX99HX.
+- Computational and Information Systems Laboratory, 2020: Cheyenne: HPE/SGI ICE XA System (NCAR Community Computing). NCAR, [https://doi.org/10.5065/D6RX99HX](https://doi.org/10.5065/D6RX99HX).
 
-- Delaunay, A., and H. M. Christensen, 2022: Interpretable deep learning for probabilistic MJO prediction. <em>Geophys. Res. Lett.</em>, **49**, e2022GL098566, https://doi.org/10.1029/2022GL098566.
+- Delaunay, A., and H. M. Christensen, 2022: Interpretable deep learning for probabilistic MJO prediction. <em>Geophys. Res. Lett.</em>, **49**, e2022GL098566, [https://doi.org/10.1029/2022GL098566](https://doi.org/10.1029/2022GL098566).
 
-- Dempster, A. P., 1968: A generalization of Bayesian inference. <em>J. Roy. Stat. Soc.</em>, **30B**, 205–232, https://doi.org/10.1111/j.2517-6161.1968.tb00722.x.
+- Dempster, A. P., 1968: A generalization of Bayesian inference. <em>J. Roy. Stat. Soc.</em>, **30B**, 205–232, [https://doi.org/10.1111/j.2517-6161.1968.tb00722.x](https://doi.org/10.1111/j.2517-6161.1968.tb00722.x).
 
-- Dietterich, T. G., 2000: Ensemble methods in machine learning. *MCS ’00: Proceedings of the First International Workshop on Multiple Classifier Systems*, Springer-Verlag, 1–15, https://dl.acm.org/doi/10.5555/648054.743935.
+- Dietterich, T. G., 2000: Ensemble methods in machine learning. *MCS ’00: Proceedings of the First International Workshop on Multiple Classifier Systems*, Springer-Verlag, 1–15, [https://dl.acm.org/doi/10.5555/648054.743935](https://dl.acm.org/doi/10.5555/648054.743935).
 
-- Foster, D., D. J. Gagne II, and D. B. Whitt, 2021: Probabilistic machine learning estimation of ocean mixed layer depth from dense satellite and sparse in situ observations. <em>J. Adv. Model. Earth Syst.</em>, **13**, e2021MS002474, https://doi.org/10.1029/2021MS002474.
+- Foster, D., D. J. Gagne II, and D. B. Whitt, 2021: Probabilistic machine learning estimation of ocean mixed layer depth from dense satellite and sparse in situ observations. <em>J. Adv. Model. Earth Syst.</em>, **13**, e2021MS002474, [https://doi.org/10.1029/2021MS002474](https://doi.org/10.1029/2021MS002474).
 
-- Gal, Y., and Z. Ghahramani, 2016: Dropout as a Bayesian approximation: Representing model uncertainty in deep learning. *Proc. 33rd Int. Conf. on Machine Learning*, New York, NY, JMLR.org, 1050–1059, https://dl.acm.org/doi/10.5555/3045390.3045502.
+- Gal, Y., and Z. Ghahramani, 2016: Dropout as a Bayesian approximation: Representing model uncertainty in deep learning. *Proc. 33rd Int. Conf. on Machine Learning*, New York, NY, JMLR.org, 1050–1059, [https://dl.acm.org/doi/10.5555/3045390.3045502](https://dl.acm.org/doi/10.5555/3045390.3045502).
 
 - Gelman, A., J. B. Carlin, H. S. Stern, D. B. Dunson, A. Vehtari, and D. B. Rubin, 2013: *Bayesian Data Analysis*. Vol. 2. Chapman and Hall/CRC, 552 pp.
 
-- Ghazvinian, M., Y. Zhang, D.-J. Seo, M. He, and N. Fernando, 2021: A novel hybrid artificial neural network–Parametric scheme for postprocessing medium-range precipitation forecasts. <em>Adv. Water Resour.</em>, **151**, 103907, https://doi.org/10.1016/j.advwatres.2021.103907.
+- Ghazvinian, M., Y. Zhang, D.-J. Seo, M. He, and N. Fernando, 2021: A novel hybrid artificial neural network–Parametric scheme for postprocessing medium-range precipitation forecasts. <em>Adv. Water Resour.</em>, **151**, 103907, [https://doi.org/10.1016/j.advwatres.2021.103907](https://doi.org/10.1016/j.advwatres.2021.103907).
 
-- Gneiting, T., A. E. Raftery, A. H. Westveld III, and T. Goldman, 2005: Calibrated probabilistic forecasting using ensemble model output statistics and minimum CRPS estimation. <em>Mon. Wea. Rev.</em>, **133**, 1098–1118, https://doi.org/10.1175/MWR2904.1.
+- Gneiting, T., A. E. Raftery, A. H. Westveld III, and T. Goldman, 2005: Calibrated probabilistic forecasting using ensemble model output statistics and minimum CRPS estimation. <em>Mon. Wea. Rev.</em>, **133**, 1098–1118, [https://doi.org/10.1175/MWR2904.1](https://doi.org/10.1175/MWR2904.1).
 
-- Gneiting, T., F. Balabdaoui, and A. E. Raftery, 2007: Probabilistic forecasts, calibration and sharpness. <em>J. Roy. Stat. Soc.</em>, **69B**, 243–268, https://doi.org/10.1111/j.1467-9868.2007.00587.x.
+- Gneiting, T., F. Balabdaoui, and A. E. Raftery, 2007: Probabilistic forecasts, calibration and sharpness. <em>J. Roy. Stat. Soc.</em>, **69B**, 243–268, [https://doi.org/10.1111/j.1467-9868.2007.00587.x](https://doi.org/10.1111/j.1467-9868.2007.00587.x).
 
-- Gordon, E. M., and E. A. Barnes, 2022: Incorporating uncertainty into a regression neural network enables identification of decadal state-dependent predictability in CESM2. <em>Geophys. Res. Lett.</em>, **49**, e2022GL098635, https://doi.org/10.1029/2022GL098635.
+- Gordon, E. M., and E. A. Barnes, 2022: Incorporating uncertainty into a regression neural network enables identification of decadal state-dependent predictability in CESM2. <em>Geophys. Res. Lett.</em>, **49**, e2022GL098635, [https://doi.org/10.1029/2022GL098635](https://doi.org/10.1029/2022GL098635).
 
-- Guillaumin, A. P., and L. Zanna, 2021: Stochastic-deep learning parameterization of ocean momentum forcing. <em>J. Adv. Model. Earth Syst.</em>, **13**, e2021MS002534, https://doi.org/10.1029/2021MS002534.
+- Guillaumin, A. P., and L. Zanna, 2021: Stochastic-deep learning parameterization of ocean momentum forcing. <em>J. Adv. Model. Earth Syst.</em>, **13**, e2021MS002534, [https://doi.org/10.1029/2021MS002534](https://doi.org/10.1029/2021MS002534).
 
-- Hamill, T. M., 2001: Interpretation of rank histograms for verifying ensemble forecasts. <em>Mon. Wea. Rev.</em>, **129**, 550–560, https://doi.org/10.1175/1520-0493(2001)129<0550:IORHFV&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(2001)129<0550:iorhfv>2.0.co;2
+- Hamill, T. M., 2001: Interpretation of rank histograms for verifying ensemble forecasts. <em>Mon. Wea. Rev.</em>, **129**, 550–560, [https://doi.org/10.1175/1520-0493(2001)129<0550:IORHFV&gt;2.0.CO;2](https://doi.org/10.1175/1520-0493%282001%29129%3C0550:IORHFV%3E2.0.CO;2).
 
-- Haupt, S. E., W. Chapman, S. V. Adams, C. Kirkwood, J. S. Hosking, N. H. Robinson, S. Lerch, and A. C. Subramanian, 2021: Towards implementing artificial intelligence post-processing in weather and climate: Proposed actions from the Oxford 2019 workshop. <em>Philos. Trans. Roy. Soc.</em>, **A379**, 20200091, https://doi.org/10.1098/rsta.2020.0091.
+- Haupt, S. E., W. Chapman, S. V. Adams, C. Kirkwood, J. S. Hosking, N. H. Robinson, S. Lerch, and A. C. Subramanian, 2021: Towards implementing artificial intelligence post-processing in weather and climate: Proposed actions from the Oxford 2019 workshop. <em>Philos. Trans. Roy. Soc.</em>, **A379**, 20200091, [https://doi.org/10.1098/rsta.2020.0091](https://doi.org/10.1098/rsta.2020.0091).
 
-- Haynes, K., R. Lagerquist, M. McGraw, K. Musgrave, and I. Ebert-Uphoff, 2023: Creating and evaluating uncertainty estimates with neural networks for environmental-science applications. <em>Artif. Intell. Earth Syst.</em>, **2**, 220061, https://doi.org/10.1175/AIES-D-22-0061.1.
+- Haynes, K., R. Lagerquist, M. McGraw, K. Musgrave, and I. Ebert-Uphoff, 2023: Creating and evaluating uncertainty estimates with neural networks for environmental-science applications. <em>Artif. Intell. Earth Syst.</em>, **2**, 220061, [https://doi.org/10.1175/AIES-D-22-0061.1](https://doi.org/10.1175/AIES-D-22-0061.1).
 
-- Herman, G. R., and R. S. Schumacher, 2018: Money doesn’t grow on trees, but forecasts do: Forecasting extreme precipitation with random forests. <em>Mon. Wea. Rev.</em>, **146**, 1571–1600, https://doi.org/10.1175/MWR-D-17-0250.1.
+- Herman, G. R., and R. S. Schumacher, 2018: Money doesn’t grow on trees, but forecasts do: Forecasting extreme precipitation with random forests. <em>Mon. Wea. Rev.</em>, **146**, 1571–1600, [https://doi.org/10.1175/MWR-D-17-0250.1](https://doi.org/10.1175/MWR-D-17-0250.1).
 
 - Hoffman, M. D., D. M. Blei, C. Wang, and J. Paisley, 2013: Stochastic variational inference. <em>J. Mach. Learn. Res.</em>, **14**, 1303–1347.
 
 - Jøsang, A., 2018: *Subjective Logic: A Formalism for Reasoning Under Uncertainty*. Springer, 337 pp.
 
-- Karpatne, A., and Coauthors, 2017: Theory-guided data science: A new paradigm for scientific discovery from data. <em>IEEE Trans. Knowl. Data Eng.</em>, **29**, 2318–2331, https://doi.org/10.1109/TKDE.2017.2720168.
+- Karpatne, A., and Coauthors, 2017: Theory-guided data science: A new paradigm for scientific discovery from data. <em>IEEE Trans. Knowl. Data Eng.</em>, **29**, 2318–2331, [https://doi.org/10.1109/TKDE.2017.2720168](https://doi.org/10.1109/TKDE.2017.2720168).
 
-- Kendall, A., and Y. Gal, 2017: What uncertainties do we need in Bayesian deep learning for computer vision? *NIPS’17: Proceedings of the 31st International Conference on Neural Information Processing Systems*, Curran Associates Inc., 5580–5590, https://dl.acm.org/doi/10.5555/3295222.3295309.
+- Kendall, A., and Y. Gal, 2017: What uncertainties do we need in Bayesian deep learning for computer vision? *NIPS’17: Proceedings of the 31st International Conference on Neural Information Processing Systems*, Curran Associates Inc., 5580–5590, [https://dl.acm.org/doi/10.5555/3295222.3295309](https://dl.acm.org/doi/10.5555/3295222.3295309).
 
 - Koenker, R., 2005: *Quantile Regression*. Cambridge University Press, 368 pp.
 
 - Kotz, S., N. Balakrishnan, and N. L. Johnson, 2004: *Continuous Multivariate Distributions.* Vol. 1, *Models and Applications*. John Wiley and Sons, 753 pp.
 
-- Lakshminarayanan, B., A. Pritzel, and C. Blundell, 2017: Simple and scalable predictive uncertainty estimation using deep ensembles. *NIPS’17: Proceedings of the 31st International Conference on Neural Information Processing Systems*, Curran Associates Inc., 6405–6416, https://dl.acm.org/doi/10.5555/3295222.3295387.
+- Lakshminarayanan, B., A. Pritzel, and C. Blundell, 2017: Simple and scalable predictive uncertainty estimation using deep ensembles. *NIPS’17: Proceedings of the 31st International Conference on Neural Information Processing Systems*, Curran Associates Inc., 6405–6416, [https://dl.acm.org/doi/10.5555/3295222.3295387](https://dl.acm.org/doi/10.5555/3295222.3295387).
 
-- Leith, C. E., 1974: Theoretical skill of Monte Carlo forecasts. <em>Mon. Wea. Rev.</em>, **102**, 409–418, https://doi.org/10.1175/1520-0493(1974)102<0409:TSOMCF&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1974)102<0409:tsomcf>2.0.co;2
+- Leith, C. E., 1974: Theoretical skill of Monte Carlo forecasts. <em>Mon. Wea. Rev.</em>, **102**, 409–418, [https://doi.org/10.1175/1520-0493(1974)102<0409:TSOMCF&gt;2.0.CO;2](https://doi.org/10.1175/1520-0493%281974%29102%3C0409:TSOMCF%3E2.0.CO;2).
 
-- Liu, J. Z., Z. Lin, S. Padhy, D. Tran, T. Bedrax-Weiss, and B. Lakshminarayanan, 2020: Simple and principled uncertainty estimation with deterministic deep learning via distance awareness. *NIPS’20: Proceedings of the 34th International Conference on Neural Information Processing Systems*, Curran Associates Inc., 7498–7512, https://dl.acm.org/doi/10.5555/3495724.3496353.
+- Liu, J. Z., Z. Lin, S. Padhy, D. Tran, T. Bedrax-Weiss, and B. Lakshminarayanan, 2020: Simple and principled uncertainty estimation with deterministic deep learning via distance awareness. *NIPS’20: Proceedings of the 34th International Conference on Neural Information Processing Systems*, Curran Associates Inc., 7498–7512, [https://dl.acm.org/doi/10.5555/3495724.3496353](https://dl.acm.org/doi/10.5555/3495724.3496353).
 
 - MacKay, D. J., 2003: *Information Theory, Inference and Learning Algorithms*. Cambridge University Press, 628 pp.
 
-- McCandless, T., D. J. Gagne, B. Kosović, S. E. Haupt, B. Yang, C. Becker, and J. Schreck, 2022: Machine learning for improving surface-layer-flux estimates. <em>Bound.-Layer Meteor.</em>, **185**, 199–228, https://doi.org/10.1007/s10546-022-00727-4.
+- McCandless, T., D. J. Gagne, B. Kosović, S. E. Haupt, B. Yang, C. Becker, and J. Schreck, 2022: Machine learning for improving surface-layer-flux estimates. <em>Bound.-Layer Meteor.</em>, **185**, 199–228, [https://doi.org/10.1007/s10546-022-00727-4](https://doi.org/10.1007/s10546-022-00727-4).
 
-- McGovern, A., K. L. Elmore, D. J. Gagne II, S. E. Haupt, C. D. Karstens, R. Lagerquist, T. Smith, and J. K. Williams, 2017: Using artificial intelligence to improve real-time decision-making for high-impact weather. <em>Bull. Amer. Meteor. Soc.</em>, **98**, 2073–2090, https://doi.org/10.1175/BAMS-D-16-0123.1.
+- McGovern, A., K. L. Elmore, D. J. Gagne II, S. E. Haupt, C. D. Karstens, R. Lagerquist, T. Smith, and J. K. Williams, 2017: Using artificial intelligence to improve real-time decision-making for high-impact weather. <em>Bull. Amer. Meteor. Soc.</em>, **98**, 2073–2090, [https://doi.org/10.1175/BAMS-D-16-0123.1](https://doi.org/10.1175/BAMS-D-16-0123.1).
 
-- Meinert, N., and A. Lavin, 2021: Multivariate deep evidential regression. arXiv, 2104.06135v4, https://doi.org/10.48550/arXiv.2104.06135.
+- Meinert, N., and A. Lavin, 2021: Multivariate deep evidential regression. arXiv, 2104.06135v4, [https://doi.org/10.48550/arXiv.2104.06135](https://doi.org/10.48550/arXiv.2104.06135).
 
-- Meinert, N., J. Gawlikowski, and A. Lavin, 2023: The unreasonable effectiveness of deep evidential regression. <em><em>Proc. AAAI Conf. Artif.</em> Intell.</em>, **37**, 9134–9142, https://doi.org/10.1609/aaai.v37i8.26096.
+- Meinert, N., J. Gawlikowski, and A. Lavin, 2023: The unreasonable effectiveness of deep evidential regression. <em><em>Proc. AAAI Conf. Artif.</em> Intell.</em>, **37**, 9134–9142, [https://doi.org/10.1609/aaai.v37i8.26096](https://doi.org/10.1609/aaai.v37i8.26096).
 
-- Muñoz-Esparza, D., C. Becker, J. A. Sauer, D. J. Gagne II, J. Schreck, and B. Kosović, 2022: On the application of an observations-based machine learning parameterization of surface layer fluxes within an atmospheric large-eddy simulation model. <em>J. Geophys. Res. Atmos.</em>, **127**, e2021JD036214, https://doi.org/10.1029/2021JD036214.
+- Muñoz-Esparza, D., C. Becker, J. A. Sauer, D. J. Gagne II, J. Schreck, and B. Kosović, 2022: On the application of an observations-based machine learning parameterization of surface layer fluxes within an atmospheric large-eddy simulation model. <em>J. Geophys. Res. Atmos.</em>, **127**, e2021JD036214, [https://doi.org/10.1029/2021JD036214](https://doi.org/10.1029/2021JD036214).
 
-- Murphy, A. H., 1973: A new vector partition of the probability score. <em>J. Appl. Meteor.</em>, **12**, 595–600, https://doi.org/10.1175/1520-0450(1973)012<0595:ANVPOT&gt;2.0.CO;2. https://doi.org/10.1175/1520-0450(1973)012<0595:anvpot>2.0.co;2
+- Murphy, A. H., 1973: A new vector partition of the probability score. <em>J. Appl. Meteor.</em>, **12**, 595–600, [https://doi.org/10.1175/1520-0450(1973)012<0595:ANVPOT&gt;2.0.CO;2](https://doi.org/10.1175/1520-0450%281973%29012%3C0595:ANVPOT%3E2.0.CO;2).
 
 - Murphy, K. P., 2007: *Conjugate Bayesian Analysis of the Gaussian Distribution*. University of British Columbia, 29 pp.
 
-- Nadav-Greenberg, L., and S. L. Joslyn, 2009: Uncertainty forecasts improve decision making among nonexperts. <em>J. Cognit. Eng. Decis. Making</em>, **3**, 209–227, https://doi.org/10.1518/155534309X474460.
+- Nadav-Greenberg, L., and S. L. Joslyn, 2009: Uncertainty forecasts improve decision making among nonexperts. <em>J. Cognit. Eng. Decis. Making</em>, **3**, 209–227, [https://doi.org/10.1518/155534309X474460](https://doi.org/10.1518/155534309X474460).
 
 - Neal, R. M., 2012: *Bayesian Learning for Neural Networks*. Lecture Notes in Statistics, Vol. 118. Springer, 204 pp.
 
-- Nix, D. A., and A. S. Weigend, 1994: Estimating the mean and variance of the target probability distribution. *Proc. 1994 IEEE Int. Conf. on Neural Networks (ICNN’94)*, Orlando, FL, Institute of Electrical and Electronics Engineers, 55–60, https://ieeexplore.ieee.org/document/374138.
+- Nix, D. A., and A. S. Weigend, 1994: Estimating the mean and variance of the target probability distribution. *Proc. 1994 IEEE Int. Conf. on Neural Networks (ICNN’94)*, Orlando, FL, Institute of Electrical and Electronics Engineers, 55–60, [https://ieeexplore.ieee.org/document/374138](https://ieeexplore.ieee.org/document/374138).
 
-- Oh, D., and B. Shin, 2022: Improving evidential deep learning via multi-task learning. <em><em>Proc. AAAI Conf. Artif.</em> Intell.</em>, **36**, 7895–7903, https://doi.org/10.1609/aaai.v36i7.20759.
+- Oh, D., and B. Shin, 2022: Improving evidential deep learning via multi-task learning. <em><em>Proc. AAAI Conf. Artif.</em> Intell.</em>, **36**, 7895–7903, [https://doi.org/10.1609/aaai.v36i7.20759](https://doi.org/10.1609/aaai.v36i7.20759).
 
-- Ovadia, Y., and Coauthors, 2019: Can you trust your model’s uncertainty? Evaluating predictive uncertainty under dataset shift. *Proceedings of the 33rd International Conference on Neural Information Processing Systems*, Curran Associates Inc., 14 003–14 014, https://dl.acm.org/doi/abs/10.5555/3454287.3455541.
+- Ovadia, Y., and Coauthors, 2019: Can you trust your model’s uncertainty? Evaluating predictive uncertainty under dataset shift. *Proceedings of the 33rd International Conference on Neural Information Processing Systems*, Curran Associates Inc., 14 003–14 014, [https://dl.acm.org/doi/abs/10.5555/3454287.3455541](https://dl.acm.org/doi/abs/10.5555/3454287.3455541).
 
-- Raftery, A. E., T. Gneiting, F. Balabdaoui, and M. Polakowski, 2005: Using Bayesian model averaging to calibrate forecast ensembles. <em>Mon. Wea. Rev.</em>, **133**, 1155–1174, https://doi.org/10.1175/MWR2906.1.
+- Raftery, A. E., T. Gneiting, F. Balabdaoui, and M. Polakowski, 2005: Using Bayesian model averaging to calibrate forecast ensembles. <em>Mon. Wea. Rev.</em>, **133**, 1155–1174, [https://doi.org/10.1175/MWR2906.1](https://doi.org/10.1175/MWR2906.1).
 
 - Rasmussen, C. E., and C. K. I. Williams, 2006: *Gaussian Processes for Machine Learning*. The MIT Press, 248 pp.
 
-- Rasp, S., and S. Lerch, 2018: Neural networks for postprocessing ensemble weather forecasts. <em>Mon. Wea. Rev.</em>, **146**, 3885–3900, https://doi.org/10.1175/MWR-D-18-0187.1.
+- Rasp, S., and S. Lerch, 2018: Neural networks for postprocessing ensemble weather forecasts. <em>Mon. Wea. Rev.</em>, **146**, 3885–3900, [https://doi.org/10.1175/MWR-D-18-0187.1](https://doi.org/10.1175/MWR-D-18-0187.1).
 
-- Romano, Y., E. Patterson, and E. J. Candes, 2019: Conformalized quantile regression. *Proceedings of the 33rd International Conference on Neural Information Processing Systems*, Curran Associates Inc., 3543–3553, https://dl.acm.org/doi/10.5555/3454287.3454605.
+- Romano, Y., E. Patterson, and E. J. Candes, 2019: Conformalized quantile regression. *Proceedings of the 33rd International Conference on Neural Information Processing Systems*, Curran Associates Inc., 3543–3553, [https://dl.acm.org/doi/10.5555/3454287.3454605](https://dl.acm.org/doi/10.5555/3454287.3454605).
 
-- Scheuerer, M., M. B. Switanek, R. P. Worsnop, and T. M. Hamill, 2020: Using artificial neural networks for generating probabilistic subseasonal precipitation forecasts over California. <em>Mon. Wea. Rev.</em>, **148**, 3489–3506, https://doi.org/10.1175/MWR-D-20-0096.1.
+- Scheuerer, M., M. B. Switanek, R. P. Worsnop, and T. M. Hamill, 2020: Using artificial neural networks for generating probabilistic subseasonal precipitation forecasts over California. <em>Mon. Wea. Rev.</em>, **148**, 3489–3506, [https://doi.org/10.1175/MWR-D-20-0096.1](https://doi.org/10.1175/MWR-D-20-0096.1).
 
-- Schulz, B., and S. Lerch, 2022: Machine learning methods for postprocessing ensemble forecasts of wind gusts: A systematic comparison. <em>Mon. Wea. Rev.</em>, **150**, 235–257, https://doi.org/10.1175/MWR-D-21-0150.1.
+- Schulz, B., and S. Lerch, 2022: Machine learning methods for postprocessing ensemble forecasts of wind gusts: A systematic comparison. <em>Mon. Wea. Rev.</em>, **150**, 235–257, [https://doi.org/10.1175/MWR-D-21-0150.1](https://doi.org/10.1175/MWR-D-21-0150.1).
 
-- Sensoy, M., L. Kaplan, and M. Kandemir, 2018: Evidential deep learning to quantify classification uncertainty. *NIPS’18: Proceedings of the 32nd International Conference on Neural Information Processing Systems*, Curran Associates Inc., 3183–3193, https://dl.acm.org/doi/10.5555/3327144.3327239.
+- Sensoy, M., L. Kaplan, and M. Kandemir, 2018: Evidential deep learning to quantify classification uncertainty. *NIPS’18: Proceedings of the 32nd International Conference on Neural Information Processing Systems*, Curran Associates Inc., 3183–3193, [https://dl.acm.org/doi/10.5555/3327144.3327239](https://dl.acm.org/doi/10.5555/3327144.3327239).
 
-- Sensoy, M., V. Deli’c, and L. Kaplan, 2020: A review of uncertainty quantification in deep learning: Techniques, applications and challenges. arXiv, 2011.06225v4, https://doi.org/10.48550/arXiv.2011.06225.
+- Sensoy, M., V. Deli’c, and L. Kaplan, 2020: A review of uncertainty quantification in deep learning: Techniques, applications and challenges. arXiv, 2011.06225v4, [https://doi.org/10.48550/arXiv.2011.06225](https://doi.org/10.48550/arXiv.2011.06225).
 
-- Shaker, M. H., and E. Hüllermeier, 2020: Aleatoric and epistemic uncertainty with random forests. *Advances in Intelligent Data Analysis XVIII: 18th International Symposium on Intelligent Data Analysis, IDA 2020, Konstanz, Germany, April 27–29, 2020, Proceedings*, Springer-Verlag, 444–456, https://dl.acm.org/doi/10.1007/978-3-030-44584-3\_35.
+- Shaker, M. H., and E. Hüllermeier, 2020: Aleatoric and epistemic uncertainty with random forests. *Advances in Intelligent Data Analysis XVIII: 18th International Symposium on Intelligent Data Analysis, IDA 2020, Konstanz, Germany, April 27–29, 2020, Proceedings*, Springer-Verlag, 444–456, [https://dl.acm.org/doi/10.1007/978-3-030-44584-3\_35](https://dl.acm.org/doi/10.1007/978-3-030-44584-3_35).
 
-- Shepherd, J. G., 2009: Geoengineering the climate: Science, governance and uncertainty. 98 pp., https://royalsociety.org/-/media/policy/publications/2009/8693.pdf.
+- Shepherd, J. G., 2009: Geoengineering the climate: Science, governance and uncertainty. 98 pp., [https://royalsociety.org/-/media/policy/publications/2009/8693.pdf](https://royalsociety.org/-/media/policy/publications/2009/8693.pdf).
 
-- Soleimany, A. P., A. Amini, S. Goldman, D. Rus, S. N. Bhatia, and C. W. Coley, 2021: Evidential deep learning for guided molecular property prediction and discovery. <em>ACS Cent. Sci.</em>, **7**, 1356–1367, https://doi.org/10.1021/acscentsci.1c00546.
+- Soleimany, A. P., A. Amini, S. Goldman, D. Rus, S. N. Bhatia, and C. W. Coley, 2021: Evidential deep learning for guided molecular property prediction and discovery. <em>ACS Cent. Sci.</em>, **7**, 1356–1367, [https://doi.org/10.1021/acscentsci.1c00546](https://doi.org/10.1021/acscentsci.1c00546).
 
 - Srivastava, N., G. Hinton, A. Krizhevsky, I. Sutskever, and R. Salakhutdinov, 2014: Dropout: A simple way to prevent neural networks from overfitting. <em>J. Mach. Learn. Res.</em>, **15**, 1929–1958.
 
-- Stankeviciute, K., A. M. Alaa, and M. van der Schaar, 2021: Conformal time-series forecasting. <em>Advances in Neural Information Processing Systems 34</em>, M. Ranzato et al., Eds., Curran Associates, Inc., 6216–6228, https://proceedings.neurips.cc/paper/2021/hash/312f1ba2a72318edaaa995a67835fad5-Abstract.html.
+- Stankeviciute, K., A. M. Alaa, and M. van der Schaar, 2021: Conformal time-series forecasting. <em>Advances in Neural Information Processing Systems 34</em>, M. Ranzato et al., Eds., Curran Associates, Inc., 6216–6228, [https://proceedings.neurips.cc/paper/2021/hash/312f1ba2a72318edaaa995a67835fad5-Abstract.html](https://proceedings.neurips.cc/paper/2021/hash/312f1ba2a72318edaaa995a67835fad5-Abstract.html).
 
 - Ulmer, D., C. Hardmeier, and J. Frellsen, 2021: Prior and posterior networks: A Survey on evidential deep learning methods for uncertainty estimation. <em>Trans. Mach. Learn. Res.</em>, **2023**, 1–48.
 
 - Vannitsem, S., D. S. Wilks, and J. Messner, 2018: *Statistical Postprocessing of Ensemble Forecasts*. 1st ed. Elsevier, 362 pp.
 
-- Vannitsem, S., and Coauthors, 2021: Statistical postprocessing for weather forecasts: Review, challenges, and avenues in a big data world. <em>Bull. Amer. Meteor. Soc.</em>, **102**, E681–E699, https://doi.org/10.1175/BAMS-D-19-0308.1.
+- Vannitsem, S., and Coauthors, 2021: Statistical postprocessing for weather forecasts: Review, challenges, and avenues in a big data world. <em>Bull. Amer. Meteor. Soc.</em>, **102**, E681–E699, [https://doi.org/10.1175/BAMS-D-19-0308.1](https://doi.org/10.1175/BAMS-D-19-0308.1).

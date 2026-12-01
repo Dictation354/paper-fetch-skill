@@ -119,3 +119,23 @@ def test_plos_same_endpoint_formulas_keep_exact_identity_with_partial_download(
         assert acceptance.asset.discovered == 2
         assert acceptance.asset.local == 0
         assert not acceptance.asset.local_body_assets_satisfied
+
+
+def test_download_updates_the_matching_source_attachment_when_urls_are_shared():
+    from paper_fetch.extraction.html.assets import merge_extracted_and_downloaded_assets
+
+    url = "https://journals.plos.org/article/files"
+    source = [
+        {
+            "kind": "supplementary",
+            "anchor_key": key,
+            "original_url": url,
+            "heading": key,
+        }
+        for key in ("s1", "s2")
+    ]
+    merged = merge_extracted_and_downloaded_assets(
+        source, [{**source[0], "path": "assets/first.tif"}]
+    )
+    assert [item["anchor_key"] for item in merged] == ["s1", "s2"]
+    assert [item.get("path") for item in merged] == ["assets/first.tif", None]

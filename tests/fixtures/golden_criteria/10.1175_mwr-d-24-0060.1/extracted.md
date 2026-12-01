@@ -6,7 +6,7 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16189
+token_estimate: 16212
 ---
 
 # Lightning and Radar Measures of Mixed-Phase Updraft Variability in Tracked Storms during the TRACER Field Campaign in Houston, Texas
@@ -14,6 +14,8 @@ token_estimate: 16189
 ## Abstract
 
 Properties of 7488 thunderstorms are summarized for June–September 2022 during the Tracking Aerosol Convection Interactions Experiment (TRACER) field campaign Houston, Texas, using polarimetric weather radar and VHF 3D Lightning Mapping Array data. Automated tracking of storms linked each instrument’s measurements to a data-defined, time-evolving storm footprint. Within each storm, the depth and magnitude of episodic columns of radar differential reflectivity and specific differential phase quantified the prevalence of updrafts that activated mixed-phase precipitation pathways. Lightning measurements further distinguished the degree of rimed precipitation formation: the fraction of tracks with lightning varied from day to day and cells with lightning had stronger polarimetric columns. Track-level correlation of the lightning flash rate with radar polarimetric measures had substantial spread, showing that lightning provides an additional signal of mixed-phase precipitation processes that can complement future studies of thermodynamic and aerosol controls on cloud microphysics in the Houston region.
+
+*Corresponding author*: Eric Bruning, [eric.bruning@ttu.edu](mailto:eric.bruning@ttu.edu)
 
 ## 1. Introduction
 
@@ -205,162 +207,162 @@ Lightning added a novel perspective to radar-only microphysical characterization
 
 The dataset analyzed here provides a foundation for future studies using the TRACER dataset. Such studies will need to carefully assess the physical drivers of the observed variables, accounting for spatiotemporal heterogeneity of observed properties. The range of properties observed also suggests that the TRACER dataset is well suited to assessing the dynamics of individual storms and development of observation operators that can be used to infer more fundamental physical processes of storms.
 
-## Acknowledgments
+## Acknowledgments.
 
 This work was supported by DOE DE-SC0021247 and NSF AGS-2019939. We thank Michael Jensen and the DOE/ARM program for their capable coordination of the field campaign and the field forecasting teams led by Scott Collis (TRACER) and Andrew Dzambo (ESCAPE) that led to the collection of a quality dataset. Bobby Jackson and Jessica Souza contributed to helpful early discussions on cell tracking and to data processing. Ann Fridlind lent crucial guidance to our early formulation of this study and provided comments on a draft of the manuscript. We are also grateful for the participation of students, too numerous to mention, for their participation in forecasting and in maintenance of field equipment. This research has made use of the NASA Goddard Science Managed Cloud Environment (SMCE), which is a service of the Computational and Information Sciences and Technology Office at the NASA Goddard Space Flight Center.
 
-## Data availability statement
+## Data availability statement.
 
 Analysis code to reproduce the analyses in this study can be found in the TRACER-PAWS-NEXRAD-LMA repository on GitHub ([https://github.com/deeplycloudy/TRACER-PAWS-NEXRAD-LMA](https://github.com/deeplycloudy/TRACER-PAWS-NEXRAD-LMA)). Key upstream libraries utilized include TOBAC ([https://github.com/tobac-project/tobac](https://github.com/tobac-project/tobac)), xlma-python ([https://github.com/deeplycloudy/xlma-python](https://github.com/deeplycloudy/xlma-python)), and pyart ([https://arm-doe.github.io/pyart/](https://arm-doe.github.io/pyart/)). The Houston Lightning Mapping Array data are available at NCAR/EOL ([Logan et al. 2023](https://journals.ametsoc.org/view/journals/mwre/152/12/MWR-D-24-0060.1.xml#bib42)). NEXRAD data were downloaded from the NOAA AWS S3 bucket ([https://registry.opendata.aws/noaa-nexrad](https://registry.opendata.aws/noaa-nexrad)). ARM sounding and CCN data were downloaded from the ARM Data Center ([ARM User Facility 2022b](https://journals.ametsoc.org/view/journals/mwre/152/12/MWR-D-24-0060.1.xml#bib3),[a](https://journals.ametsoc.org/view/journals/mwre/152/12/MWR-D-24-0060.1.xml#bib4)).
 
 ## References (75 total, showing 75)
 
-- Anderson, C. E., 1960: A study of the pulsating growth of cumulus clouds. Ph.D. thesis, Massachusetts Institute of Technology, 165 pp., http://hdl.handle.net/1721.1/58153.
+- Anderson, C. E., 1960: A study of the pulsating growth of cumulus clouds. Ph.D. thesis, Massachusetts Institute of Technology, 165 pp., [http://hdl.handle.net/1721.1/58153](http://hdl.handle.net/1721.1/58153).
 
-- ARM User Facility, 2022a: Cloud condensation nuclei particle counter (AOSCCN2COLAAVG), 2022-06-01 to 2022-09-30, ARM mobile facility (HOU) Houston, TX; AMF1 (main site for TRACER) (M1). ARM Data Center, https://doi.org/10.5439/1323894.
+- ARM User Facility, 2022a: Cloud condensation nuclei particle counter (AOSCCN2COLAAVG), 2022-06-01 to 2022-09-30, ARM mobile facility (HOU) Houston, TX; AMF1 (main site for TRACER) (M1). ARM Data Center, [https://doi.org/10.5439/1323894](https://doi.org/10.5439/1323894).
 
-- ARM User Facility, 2022b: Interpolated sonde (INTERPOLATEDSONDE), 2022-06-01 to 2022-09-30, ARM mobile facility (HOU) Houston, TX; AMF1 (main site for TRACER) (M1). ARM Data Center, https://doi.org/10.5439/1095316.
+- ARM User Facility, 2022b: Interpolated sonde (INTERPOLATEDSONDE), 2022-06-01 to 2022-09-30, ARM mobile facility (HOU) Houston, TX; AMF1 (main site for TRACER) (M1). ARM Data Center, [https://doi.org/10.5439/1095316](https://doi.org/10.5439/1095316).
 
-- Brothers, M. D., E. C. Bruning, and E. R. Mansell, 2018: Investigating the relative contributions of charge deposition and turbulence in organizing charge within a thunderstorm. <em>J. Atmos. Sci.</em>, **75**, 3265–3284, https://doi.org/10.1175/JAS-D-18-0007.1.
+- Brothers, M. D., E. C. Bruning, and E. R. Mansell, 2018: Investigating the relative contributions of charge deposition and turbulence in organizing charge within a thunderstorm. <em>J. Atmos. Sci.</em>, **75**, 3265–3284, [https://doi.org/10.1175/JAS-D-18-0007.1](https://doi.org/10.1175/JAS-D-18-0007.1).
 
-- Bruning, E. C., 2015: lmatools: lmatools-v0.5z-stable. Zenodo, https://doi.org/10.5281/zenodo.32510.
+- Bruning, E. C., 2015: lmatools: lmatools-v0.5z-stable. Zenodo, [https://doi.org/10.5281/zenodo.32510](https://doi.org/10.5281/zenodo.32510).
 
-- Bruning, E. C., and D. R. MacGorman, 2013: Theory and observations of controls on lightning flash size spectra. <em>J. Atmos. Sci.</em>, **70**, 4012–4029, https://doi.org/10.1175/JAS-D-12-0289.1.
+- Bruning, E. C., and D. R. MacGorman, 2013: Theory and observations of controls on lightning flash size spectra. <em>J. Atmos. Sci.</em>, **70**, 4012–4029, [https://doi.org/10.1175/JAS-D-12-0289.1](https://doi.org/10.1175/JAS-D-12-0289.1).
 
-- Bruning, E. C., and R. J. Thomas, 2015: Lightning channel length and flash energy determined from moments of the flash area distribution. <em>J. Geophys. Res. Atmos.</em>, **120**, 8925–8940, https://doi.org/10.1002/2015JD023766.
+- Bruning, E. C., and R. J. Thomas, 2015: Lightning channel length and flash energy determined from moments of the flash area distribution. <em>J. Geophys. Res. Atmos.</em>, **120**, 8925–8940, [https://doi.org/10.1002/2015JD023766](https://doi.org/10.1002/2015JD023766).
 
-- Bruning, E. C., W. D. Rust, T. J. Schuur, D. R. MacGorman, P. R. Krehbiel, and W. Rison, 2007: Electrical and polarimetric radar observations of a multicell storm in TELEX. <em>Mon. Wea. Rev.</em>, **135**, 2525–2544, https://doi.org/10.1175/MWR3421.1.
+- Bruning, E. C., W. D. Rust, T. J. Schuur, D. R. MacGorman, P. R. Krehbiel, and W. Rison, 2007: Electrical and polarimetric radar observations of a multicell storm in TELEX. <em>Mon. Wea. Rev.</em>, **135**, 2525–2544, [https://doi.org/10.1175/MWR3421.1](https://doi.org/10.1175/MWR3421.1).
 
-- Bruning, E. C., S. A. Weiss, and K. M. Calhoun, 2014: Continuous variability in thunderstorm primary electrification and an evaluation of inverted-polarity terminology. <em>Atmos. Res.</em>, **135**–**136**, 274–284, https://doi.org/10.1016/j.atmosres.2012.10.009.
+- Bruning, E. C., S. A. Weiss, and K. M. Calhoun, 2014: Continuous variability in thunderstorm primary electrification and an evaluation of inverted-polarity terminology. <em>Atmos. Res.</em>, **135**–**136**, 274–284, [https://doi.org/10.1016/j.atmosres.2012.10.009](https://doi.org/10.1016/j.atmosres.2012.10.009).
 
 - Byers, H. R., and R. R. Braham, 1949: *The Thunderstorm*: *Report of the Thunderstorm Project*. U.S. Government Printing Office, 287 pp.
 
-- Chmielewski, V. C., and E. C. Bruning, 2016: Lightning Mapping Array flash detection performance with variable receiver thresholds. <em>J. Geophys. Res. Atmos.</em>, **121**, 8600–8614, https://doi.org/10.1002/2016JD025159.
+- Chmielewski, V. C., and E. C. Bruning, 2016: Lightning Mapping Array flash detection performance with variable receiver thresholds. <em>J. Geophys. Res. Atmos.</em>, **121**, 8600–8614, [https://doi.org/10.1002/2016JD025159](https://doi.org/10.1002/2016JD025159).
 
-- Coleman, L. M., T. C. Marshall, M. Stolzenburg, T. Hamlin, P. R. Krehbiel, W. Rison, and R. J. Thomas, 2003: Effects of charge and electrostatic potential on lightning propagation. <em>J. Geophys. Res.</em>, **108**, 4298, https://doi.org/10.1029/2002JD002718.
+- Coleman, L. M., T. C. Marshall, M. Stolzenburg, T. Hamlin, P. R. Krehbiel, W. Rison, and R. J. Thomas, 2003: Effects of charge and electrostatic potential on lightning propagation. <em>J. Geophys. Res.</em>, **108**, 4298, [https://doi.org/10.1029/2002JD002718](https://doi.org/10.1029/2002JD002718).
 
-- Crum, T. D., and R. L. Alberty, 1993: The WSR-88D and the WSR-88D operational support facility. <em>Bull. Amer. Meteor. Soc.</em>, **74**, 1669–1688, https://doi.org/10.1175/1520-0477(1993)074<1669:TWATWO&gt;2.0.CO;2. https://doi.org/10.1175/1520-0477(1993)074<1669:twatwo>2.0.co;2
+- Crum, T. D., and R. L. Alberty, 1993: The WSR-88D and the WSR-88D operational support facility. <em>Bull. Amer. Meteor. Soc.</em>, **74**, 1669–1688, [https://doi.org/10.1175/1520-0477(1993)074<1669:TWATWO&gt;2.0.CO;2](https://doi.org/10.1175/1520-0477%281993%29074%3C1669:TWATWO%3E2.0.CO;2).
 
-- Deierling, W., and W. A. Petersen, 2008: Total lightning activity as an indicator of updraft characteristics. <em>J. Geophys. Res.</em>, **113**, D16210, https://doi.org/10.1029/2007JD009598.
+- Deierling, W., and W. A. Petersen, 2008: Total lightning activity as an indicator of updraft characteristics. <em>J. Geophys. Res.</em>, **113**, D16210, [https://doi.org/10.1029/2007JD009598](https://doi.org/10.1029/2007JD009598).
 
-- Fan, J., Y. Zhang, Z. Li, J. Hu, and D. Rosenfeld, 2020: Urbanization-induced land and aerosol impacts on sea-breeze circulation and convective precipitation. <em>Atmos. Chem. Phys.</em>, **20**, 14 163–14 182, https://doi.org/10.5194/acp-20-14163-2020.
+- Fan, J., Y. Zhang, Z. Li, J. Hu, and D. Rosenfeld, 2020: Urbanization-induced land and aerosol impacts on sea-breeze circulation and convective precipitation. <em>Atmos. Chem. Phys.</em>, **20**, 14 163–14 182, [https://doi.org/10.5194/acp-20-14163-2020](https://doi.org/10.5194/acp-20-14163-2020).
 
-- Fridlind, A. M., and Coauthors, 2019: Use of polarimetric radar measurements to constrain simulated convective cell evolution: A pilot study with Lagrangian tracking. <em>Atmos. Meas. Tech.</em>, **12**, 2979–3000, https://doi.org/10.5194/amt-12-2979-2019.
+- Fridlind, A. M., and Coauthors, 2019: Use of polarimetric radar measurements to constrain simulated convective cell evolution: A pilot study with Lagrangian tracking. <em>Atmos. Meas. Tech.</em>, **12**, 2979–3000, [https://doi.org/10.5194/amt-12-2979-2019](https://doi.org/10.5194/amt-12-2979-2019).
 
-- Fuchs, B. R., and Coauthors, 2015: Environmental controls on storm intensity and charge structure in multiple regions of the continental United States. <em>J. Geophys. Res. Atmos.</em>, **120**, 6575–6596, https://doi.org/10.1002/2015JD023271.
+- Fuchs, B. R., and Coauthors, 2015: Environmental controls on storm intensity and charge structure in multiple regions of the continental United States. <em>J. Geophys. Res. Atmos.</em>, **120**, 6575–6596, [https://doi.org/10.1002/2015JD023271](https://doi.org/10.1002/2015JD023271).
 
-- Fuchs, B. R., E. C. Bruning, S. A. Rutledge, L. D. Carey, P. R. Krehbiel, and W. Rison, 2016: Climatological analyses of LMA data with an open-source lightning flash-clustering algorithm. <em>J. Geophys. Res. Atmos.</em>, **121**, 8625–8648, https://doi.org/10.1002/2015JD024663.
+- Fuchs, B. R., E. C. Bruning, S. A. Rutledge, L. D. Carey, P. R. Krehbiel, and W. Rison, 2016: Climatological analyses of LMA data with an open-source lightning flash-clustering algorithm. <em>J. Geophys. Res. Atmos.</em>, **121**, 8625–8648, [https://doi.org/10.1002/2015JD024663](https://doi.org/10.1002/2015JD024663).
 
-- Gelaro, R., and Coauthors, 2017: The Modern-Era Retrospective Analysis for Research and Applications, version 2 (MERRA-2). <em>J. Climate</em>, **30**, 5419–5454, https://doi.org/10.1175/JCLI-D-16-0758.1.
+- Gelaro, R., and Coauthors, 2017: The Modern-Era Retrospective Analysis for Research and Applications, version 2 (MERRA-2). <em>J. Climate</em>, **30**, 5419–5454, [https://doi.org/10.1175/JCLI-D-16-0758.1](https://doi.org/10.1175/JCLI-D-16-0758.1).
 
-- Giangrande, S. E., T. S. Biscaro, and J. M. Peters, 2023: Seasonal controls on isolated convective storm drafts, precipitation intensity, and life cycle as observed during GoAmazon2014/5. <em>Atmos. Chem. Phys.</em>, **23**, 5297–5316, https://doi.org/10.5194/acp-23-5297-2023.
+- Giangrande, S. E., T. S. Biscaro, and J. M. Peters, 2023: Seasonal controls on isolated convective storm drafts, precipitation intensity, and life cycle as observed during GoAmazon2014/5. <em>Atmos. Chem. Phys.</em>, **23**, 5297–5316, [https://doi.org/10.5194/acp-23-5297-2023](https://doi.org/10.5194/acp-23-5297-2023).
 
-- GMAO, 2015: MERRA-2 instM\_3d\_ana\_Np: 3d, monthly mean, instantaneous, pressure-level, analysis, analyzed meteorological fields V5.12.4. GES DISC, accessed 11 March 2024, https://doi.org/10.5067/V92O8XZ30XBI.
+- GMAO, 2015: MERRA-2 instM\_3d\_ana\_Np: 3d, monthly mean, instantaneous, pressure-level, analysis, analyzed meteorological fields V5.12.4. GES DISC, accessed 11 March 2024, [https://doi.org/10.5067/V92O8XZ30XBI](https://doi.org/10.5067/V92O8XZ30XBI).
 
-- Heikenfeld, M., P. J. Marinescu, M. Christensen, D. Watson-Parris, F. Senf, S. C. van den Heever, and P. Stier, 2019: tobac 1.2: Towards a flexible framework for tracking and analysis of clouds in diverse datasets. <em>Geosci. Model Dev.</em>, **12**, 4551–4570, https://doi.org/10.5194/gmd-12-4551-2019.
+- Heikenfeld, M., P. J. Marinescu, M. Christensen, D. Watson-Parris, F. Senf, S. C. van den Heever, and P. Stier, 2019: tobac 1.2: Towards a flexible framework for tracking and analysis of clouds in diverse datasets. <em>Geosci. Model Dev.</em>, **12**, 4551–4570, [https://doi.org/10.5194/gmd-12-4551-2019](https://doi.org/10.5194/gmd-12-4551-2019).
 
-- Helmus, J. J., and S. M. Collis, 2016: The Python ARM Radar Toolkit (Py-ART), a library for working with weather radar data in the python programming language. <em>J. Open Res. Software</em>, **4**, e25, https://doi.org/10.5334/jors.119.
+- Helmus, J. J., and S. M. Collis, 2016: The Python ARM Radar Toolkit (Py-ART), a library for working with weather radar data in the python programming language. <em>J. Open Res. Software</em>, **4**, e25, [https://doi.org/10.5334/jors.119](https://doi.org/10.5334/jors.119).
 
-- Hernandez-Deckers, D., T. Matsui, and A. M. Fridlind, 2022: Updraft dynamics and microphysics: On the added value of the cumulus thermal reference frame in simulations of aerosol–deep convection interactions. <em>Atmos. Chem. Phys.</em>, **22**, 711–724, https://doi.org/10.5194/acp-22-711-2022.
+- Hernandez-Deckers, D., T. Matsui, and A. M. Fridlind, 2022: Updraft dynamics and microphysics: On the added value of the cumulus thermal reference frame in simulations of aerosol–deep convection interactions. <em>Atmos. Chem. Phys.</em>, **22**, 711–724, [https://doi.org/10.5194/acp-22-711-2022](https://doi.org/10.5194/acp-22-711-2022).
 
-- Holleman, I., A. Huuskonen, and B. Taylor, 2022: Solar monitoring of the NEXRAD WSR-88D network using operational scan data. <em>J. Atmos. Oceanic Technol.</em>, **39**, 125–139, https://doi.org/10.1175/JTECH-D-20-0204.1.
+- Holleman, I., A. Huuskonen, and B. Taylor, 2022: Solar monitoring of the NEXRAD WSR-88D network using operational scan data. <em>J. Atmos. Oceanic Technol.</em>, **39**, 125–139, [https://doi.org/10.1175/JTECH-D-20-0204.1](https://doi.org/10.1175/JTECH-D-20-0204.1).
 
-- Hu, J., and Coauthors, 2019: Polarimetric radar convective cell tracking reveals large sensitivity of cloud precipitation and electrification properties to CCN. <em>J. Geophys. Res. Atmos.</em>, **124**, 12 194–12 205, https://doi.org/10.1029/2019JD030857.
+- Hu, J., and Coauthors, 2019: Polarimetric radar convective cell tracking reveals large sensitivity of cloud precipitation and electrification properties to CCN. <em>J. Geophys. Res. Atmos.</em>, **124**, 12 194–12 205, [https://doi.org/10.1029/2019JD030857](https://doi.org/10.1029/2019JD030857).
 
-- Igel, A. L., and S. C. van den Heever, 2021: Invigoration or enervation of convective clouds by aerosols? <em>Geophys. Res. Lett.</em>, **48**, e2021GL093804, https://doi.org/10.1029/2021GL093804.
+- Igel, A. L., and S. C. van den Heever, 2021: Invigoration or enervation of convective clouds by aerosols? <em>Geophys. Res. Lett.</em>, **48**, e2021GL093804, [https://doi.org/10.1029/2021GL093804](https://doi.org/10.1029/2021GL093804).
 
-- Jameson, A. R., M. J. Murphy, and E. P. Krider, 1996: Multiple-parameter radar observations of isolated Florida thunderstorms during the onset of electrification. <em>J. Appl. Meteor.</em>, **35**, 343–354, https://doi.org/10.1175/1520-0450(1996)035<0343:MPROOI&gt;2.0.CO;2. https://doi.org/10.1175/1520-0450(1996)035<0343:mprooi>2.0.co;2
+- Jameson, A. R., M. J. Murphy, and E. P. Krider, 1996: Multiple-parameter radar observations of isolated Florida thunderstorms during the onset of electrification. <em>J. Appl. Meteor.</em>, **35**, 343–354, [https://doi.org/10.1175/1520-0450(1996)035<0343:MPROOI&gt;2.0.CO;2](https://doi.org/10.1175/1520-0450%281996%29035%3C0343:MPROOI%3E2.0.CO;2).
 
-- Jensen, M., R. Jundt, and H. Powers, 2019: Tracking Aerosol Convection Interactions ExpeRiment (TRACER) science plan. Tech. Rep. DOE/SC-ARM-19-017, 39 pp., https://www.arm.gov/publications/programdocs/doe-sc-arm-19-017.pdf.
+- Jensen, M., R. Jundt, and H. Powers, 2019: Tracking Aerosol Convection Interactions ExpeRiment (TRACER) science plan. Tech. Rep. DOE/SC-ARM-19-017, 39 pp., [https://www.arm.gov/publications/programdocs/doe-sc-arm-19-017.pdf](https://www.arm.gov/publications/programdocs/doe-sc-arm-19-017.pdf).
 
-- Jensen, M., and Coauthors, 2022: A succession of cloud, precipitation, aerosol, and air quality field experiments in the coastal urban environment. <em>Bull. Amer. Meteor. Soc.</em>, **103**, 103–105, https://doi.org/10.1175/BAMS-D-21-0104.1.
+- Jensen, M., and Coauthors, 2022: A succession of cloud, precipitation, aerosol, and air quality field experiments in the coastal urban environment. <em>Bull. Amer. Meteor. Soc.</em>, **103**, 103–105, [https://doi.org/10.1175/BAMS-D-21-0104.1](https://doi.org/10.1175/BAMS-D-21-0104.1).
 
-- Kollias, P., and Coauthors, 2024: Experiment of Sea Breeze Convection, Aerosols, Precipitation and Environment (ESCAPE). <em>Bull. Amer. Meteor. Soc.</em>, in press, https://doi.org/10.1175/BAMS-D-23-0014.1.
+- Kollias, P., and Coauthors, 2024: Experiment of Sea Breeze Convection, Aerosols, Precipitation and Environment (ESCAPE). <em>Bull. Amer. Meteor. Soc.</em>, in press, [https://doi.org/10.1175/BAMS-D-23-0014.1](https://doi.org/10.1175/BAMS-D-23-0014.1).
 
-- Kreidenweis, S. M., M. Petters, and U. Lohmann, 2019: 100 years of progress in cloud physics, aerosols, and aerosol chemistry research. *A Century of Progress in Atmospheric and Related Sciences: Celebrating the American Meteorological Society Centennial*, *Meteor. Monogr*., No. 59, Amer. Meteor. Soc., https://doi.org/10.1175/AMSMONOGRAPHS-D-18-0024.1.
+- Kreidenweis, S. M., M. Petters, and U. Lohmann, 2019: 100 years of progress in cloud physics, aerosols, and aerosol chemistry research. *A Century of Progress in Atmospheric and Related Sciences: Celebrating the American Meteorological Society Centennial*, *Meteor. Monogr*., No. 59, Amer. Meteor. Soc., [https://doi.org/10.1175/AMSMONOGRAPHS-D-18-0024.1](https://doi.org/10.1175/AMSMONOGRAPHS-D-18-0024.1).
 
-- Kumjian, M. R., 2013: Principles and applications of dual-polarization weather radar. Part I: Description of the polarimetric radar variables. <em>J. Oper. Meteor.</em>, **1**, 226–242, https://doi.org/10.15191/nwajom.2013.0119.
+- Kumjian, M. R., 2013: Principles and applications of dual-polarization weather radar. Part I: Description of the polarimetric radar variables. <em>J. Oper. Meteor.</em>, **1**, 226–242, [https://doi.org/10.15191/nwajom.2013.0119](https://doi.org/10.15191/nwajom.2013.0119).
 
-- Kumjian, M. R., A. P. Khain, N. Benmoshe, E. Ilotoviz, A. V. Ryzhkov, and V. T. J. Phillips, 2014: The anatomy and physics of *Z*<sub>DR</sub> columns: Investigating a polarimetric radar signature with a spectral bin microphysical model. <em>J. Appl. Meteor. Climatol.</em>, **53**, 1820–1843, https://doi.org/10.1175/JAMC-D-13-0354.1.
+- Kumjian, M. R., A. P. Khain, N. Benmoshe, E. Ilotoviz, A. V. Ryzhkov, and V. T. J. Phillips, 2014: The anatomy and physics of *Z*<sub>DR</sub> columns: Investigating a polarimetric radar signature with a spectral bin microphysical model. <em>J. Appl. Meteor. Climatol.</em>, **53**, 1820–1843, [https://doi.org/10.1175/JAMC-D-13-0354.1](https://doi.org/10.1175/JAMC-D-13-0354.1).
 
-- Kumjian, M. R., C. P. Martinkus, O. P. Prat, S. Collis, M. van Lier-Walqui, and H. C. Morrison, 2019: A moment-based polarimetric radar forward operator for rain microphysics. <em>J. Appl. Meteor. Climatol.</em>, **58**, 113–130, https://doi.org/10.1175/JAMC-D-18-0121.1.
+- Kumjian, M. R., C. P. Martinkus, O. P. Prat, S. Collis, M. van Lier-Walqui, and H. C. Morrison, 2019: A moment-based polarimetric radar forward operator for rain microphysics. <em>J. Appl. Meteor. Climatol.</em>, **58**, 113–130, [https://doi.org/10.1175/JAMC-D-18-0121.1](https://doi.org/10.1175/JAMC-D-18-0121.1).
 
-- Lang, T. J., and S. A. Rutledge, 2002: Relationships between convective storm kinematics, precipitation, and lightning. <em>Mon. Wea. Rev.</em>, **130**, 2492–2506, https://doi.org/10.1175/1520-0493(2002)130,2492:RBCSKP.2.0.CO;2.
+- Lang, T. J., and S. A. Rutledge, 2002: Relationships between convective storm kinematics, precipitation, and lightning. <em>Mon. Wea. Rev.</em>, **130**, 2492–2506, [https://doi.org/10.1175/1520-0493(2002)130,2492:RBCSKP.2.0.CO;2](https://doi.org/10.1175/1520-0493%282002%29130,2492:RBCSKP.2.0.CO;2).
 
-- Lang, T. J., B. Dolan, N. Guy, C. Gerlach, and J. Hardin, 2019: Csuradarmet/csu\_radartools: Csu\_radartools v1.3. Zenodo. https://doi.org/10.5281/zenodo.2562063.
+- Lang, T. J., B. Dolan, N. Guy, C. Gerlach, and J. Hardin, 2019: Csuradarmet/csu\_radartools: Csu\_radartools v1.3. Zenodo. [https://doi.org/10.5281/zenodo.2562063](https://doi.org/10.5281/zenodo.2562063).
 
-- Lang, T. J., D. A. Ahijevych, S. W. Nesbitt, R. E. Carbone, S. A. Rutledge, and R. Cifelli, 2007: Radar-observed characteristics of precipitating systems during NAME 2004. <em>J. Climate</em>, **20**, 1713–1733, https://doi.org/10.1175/JCLI4082.1.
+- Lang, T. J., D. A. Ahijevych, S. W. Nesbitt, R. E. Carbone, S. A. Rutledge, and R. Cifelli, 2007: Radar-observed characteristics of precipitating systems during NAME 2004. <em>J. Climate</em>, **20**, 1713–1733, [https://doi.org/10.1175/JCLI4082.1](https://doi.org/10.1175/JCLI4082.1).
 
-- Levine, J., 1959: Spherical vortex theory of bubble-like motion in cumulus clouds. <em>J. Meteor.</em>, **16**, 653–662, https://doi.org/10.1175/1520-0469(1959)016%3C0653:SVTOBL%3E2.0.CO;2.
+- Levine, J., 1959: Spherical vortex theory of bubble-like motion in cumulus clouds. <em>J. Meteor.</em>, **16**, 653–662, [https://doi.org/10.1175/1520-0469(1959)016%3C0653:SVTOBL%3E2.0.CO;2](https://doi.org/10.1175/1520-0469%281959%29016%3C0653:SVTOBL%3E2.0.CO;2).
 
-- Lin, J. C., T. Matsui, R. A. Pielke Sr., and C. Kummerow, 2006: Effects of biomass-burning-derived aerosols on precipitation and clouds in the Amazon Basin: A satellite-based empirical study. <em>J. Geophys. Res.</em>, **111**, D19204, https://doi.org/10.1029/2005JD006884.
+- Lin, J. C., T. Matsui, R. A. Pielke Sr., and C. Kummerow, 2006: Effects of biomass-burning-derived aerosols on precipitation and clouds in the Amazon Basin: A satellite-based empirical study. <em>J. Geophys. Res.</em>, **111**, D19204, [https://doi.org/10.1029/2005JD006884](https://doi.org/10.1029/2005JD006884).
 
-- Logan, T., 2021: An analysis of the performance of the Houston Lightning Mapping Array during an intense period of convection during Tropical Storm Harvey. <em>J. Geophys. Res. Atmos.</em>, **126**, e2020JD033270, https://doi.org/10.1029/2020JD033270.
+- Logan, T., 2021: An analysis of the performance of the Houston Lightning Mapping Array during an intense period of convection during Tropical Storm Harvey. <em>J. Geophys. Res. Atmos.</em>, **126**, e2020JD033270, [https://doi.org/10.1029/2020JD033270](https://doi.org/10.1029/2020JD033270).
 
-- Logan, T., E. Bruning, K. Brunner, and J. Souza, 2023: Houston Lightning Mapping Array (HLMA) Flash-level data, version 1.0. UCAR/NCAR - Earth Observing Laboratory, accessed 11 March 2024, https://doi.org/10.26023/GBKS-E7VT-HS11.
+- Logan, T., E. Bruning, K. Brunner, and J. Souza, 2023: Houston Lightning Mapping Array (HLMA) Flash-level data, version 1.0. UCAR/NCAR - Earth Observing Laboratory, accessed 11 March 2024, [https://doi.org/10.26023/GBKS-E7VT-HS11](https://doi.org/10.26023/GBKS-E7VT-HS11).
 
-- Mansell, E. R., and C. L. Ziegler, 2013: Aerosol effects on simulated storm electrification and precipitation in a two-moment bulk microphysics model. <em>J. Atmos. Sci.</em>, **70**, 2032–2050, https://doi.org/10.1175/JAS-D-12-0264.1.
+- Mansell, E. R., and C. L. Ziegler, 2013: Aerosol effects on simulated storm electrification and precipitation in a two-moment bulk microphysics model. <em>J. Atmos. Sci.</em>, **70**, 2032–2050, [https://doi.org/10.1175/JAS-D-12-0264.1](https://doi.org/10.1175/JAS-D-12-0264.1).
 
-- Marinescu, P. J., and Coauthors, 2021: Impacts of varying concentrations of cloud condensation nuclei on deep convective cloud updrafts—A multimodel assessment. <em>J. Atmos. Sci.</em>, **78**, 1147–1172, https://doi.org/10.1175/JAS-D-20-0200.1.
+- Marinescu, P. J., and Coauthors, 2021: Impacts of varying concentrations of cloud condensation nuclei on deep convective cloud updrafts—A multimodel assessment. <em>J. Atmos. Sci.</em>, **78**, 1147–1172, [https://doi.org/10.1175/JAS-D-20-0200.1](https://doi.org/10.1175/JAS-D-20-0200.1).
 
-- Matsui, T., T. Iguchi, M. van Lier-Walqui, E. Mansell, E. C. Bruning, K. Brunner, and A. M. Fridlind, 2022: NUWRF-EPIC TRACER IOP forecasting and validation results using polarimetric radar simulator and cell tracking analyses. *Abstracts, 2022 Joint ARM User Facility and ASR Principal Investigator Meeting*, Rockville, MD, U.S. Department of Energy, https://asr.science.energy.gov/meetings/stm/posters/abstract/3065.
+- Matsui, T., T. Iguchi, M. van Lier-Walqui, E. Mansell, E. C. Bruning, K. Brunner, and A. M. Fridlind, 2022: NUWRF-EPIC TRACER IOP forecasting and validation results using polarimetric radar simulator and cell tracking analyses. *Abstracts, 2022 Joint ARM User Facility and ASR Principal Investigator Meeting*, Rockville, MD, U.S. Department of Energy, [https://asr.science.energy.gov/meetings/stm/posters/abstract/3065](https://asr.science.energy.gov/meetings/stm/posters/abstract/3065).
 
-- Morrison, H., J. M. Peters, A. C. Varble, W. M. Hannah, and S. E. Giangrande, 2020a: Thermal chains and entrainment in cumulus updrafts. Part I: Theoretical description. <em>J. Atmos. Sci.</em>, **77**, 3637–3660, https://doi.org/10.1175/JAS-D-19-0243.1.
+- Morrison, H., J. M. Peters, A. C. Varble, W. M. Hannah, and S. E. Giangrande, 2020a: Thermal chains and entrainment in cumulus updrafts. Part I: Theoretical description. <em>J. Atmos. Sci.</em>, **77**, 3637–3660, [https://doi.org/10.1175/JAS-D-19-0243.1](https://doi.org/10.1175/JAS-D-19-0243.1).
 
-- Morrison, H., and Coauthors, 2020b: Confronting the challenge of modeling cloud and precipitation microphysics. <em>J. Adv. Model. Earth Syst.</em>, **12**, e2019MS001689, https://doi.org/10.1029/2019MS001689.
+- Morrison, H., and Coauthors, 2020b: Confronting the challenge of modeling cloud and precipitation microphysics. <em>J. Adv. Model. Earth Syst.</em>, **12**, e2019MS001689, [https://doi.org/10.1029/2019MS001689](https://doi.org/10.1029/2019MS001689).
 
-- Peters, J. M., H. Morrison, A. C. Varble, W. M. Hannah, and S. E. Giangrande, 2020: Thermal chains and entrainment in cumulus updrafts. Part II: Analysis of idealized simulations. <em>J. Atmos. Sci.</em>, **77**, 3661–3681, https://doi.org/10.1175/JAS-D-19-0244.1.
+- Peters, J. M., H. Morrison, A. C. Varble, W. M. Hannah, and S. E. Giangrande, 2020: Thermal chains and entrainment in cumulus updrafts. Part II: Analysis of idealized simulations. <em>J. Atmos. Sci.</em>, **77**, 3661–3681, [https://doi.org/10.1175/JAS-D-19-0244.1](https://doi.org/10.1175/JAS-D-19-0244.1).
 
-- Peters, J. M., D. R. Chavas, C.-Y. Su, H. Morrison, and B. E. Coffer, 2023: An analytic formula for entraining CAPE in midlatitude storm environments. <em>J. Atmos. Sci.</em>, **80**, 2165–2186, https://doi.org/10.1175/JAS-D-23-0003.1.
+- Peters, J. M., D. R. Chavas, C.-Y. Su, H. Morrison, and B. E. Coffer, 2023: An analytic formula for entraining CAPE in midlatitude storm environments. <em>J. Atmos. Sci.</em>, **80**, 2165–2186, [https://doi.org/10.1175/JAS-D-23-0003.1](https://doi.org/10.1175/JAS-D-23-0003.1).
 
-- Rapp, A. D., and Coauthors, 2024: TAMU TRACER: Targeted mobile measurements to isolate the impacts of aerosols and meteorology on deep convection. <em>Bull. Amer. Meteor. Soc.</em>, **105**, E1685–E1702, https://doi.org/10.1175/BAMS-D-23-0218.1.
+- Rapp, A. D., and Coauthors, 2024: TAMU TRACER: Targeted mobile measurements to isolate the impacts of aerosols and meteorology on deep convection. <em>Bull. Amer. Meteor. Soc.</em>, **105**, E1685–E1702, [https://doi.org/10.1175/BAMS-D-23-0218.1](https://doi.org/10.1175/BAMS-D-23-0218.1).
 
-- Reimel, K. J., and M. Kumjian, 2021: Evaluation of *K*<sub>DP</sub> estimation algorithm performance in rain using a known-truth framework. <em>J. Atmos. Oceanic Technol.</em>, **38**, 587–605, https://doi.org/10.1175/JTECH-D-20-0060.1.
+- Reimel, K. J., and M. Kumjian, 2021: Evaluation of *K*<sub>DP</sub> estimation algorithm performance in rain using a known-truth framework. <em>J. Atmos. Oceanic Technol.</em>, **38**, 587–605, [https://doi.org/10.1175/JTECH-D-20-0060.1](https://doi.org/10.1175/JTECH-D-20-0060.1).
 
-- Reynolds, S. E., M. Brook, and M. F. Gourley, 1957: Thunderstorm charge separation. <em>J. Meteor.</em>, **14**, 426–436, https://doi.org/10.1175/1520-0469(1957)014<0426:TCS&gt;2.0.CO;2. https://doi.org/10.1175/1520-0469(1957)014<0426:tcs>2.0.co;2
+- Reynolds, S. E., M. Brook, and M. F. Gourley, 1957: Thunderstorm charge separation. <em>J. Meteor.</em>, **14**, 426–436, [https://doi.org/10.1175/1520-0469(1957)014<0426:TCS&gt;2.0.CO;2](https://doi.org/10.1175/1520-0469%281957%29014%3C0426:TCS%3E2.0.CO;2).
 
-- Romps, D. M., K. Latimer, Q. Zhu, T. Jurkat-Witschas, C. Mahnke, T. Prabhakaran, R. Weigel, and M. Wendisch, 2023: Air pollution unable to intensify storms via warm-phase invigoration. <em>Geophys. Res. Lett.</em>, **50**, e2022GL100409, https://doi.org/10.1029/2022GL100409.
+- Romps, D. M., K. Latimer, Q. Zhu, T. Jurkat-Witschas, C. Mahnke, T. Prabhakaran, R. Weigel, and M. Wendisch, 2023: Air pollution unable to intensify storms via warm-phase invigoration. <em>Geophys. Res. Lett.</em>, **50**, e2022GL100409, [https://doi.org/10.1029/2022GL100409](https://doi.org/10.1029/2022GL100409).
 
-- Rosenfeld, D., U. Lohmann, G. B. Raga, C. D. O’Dowd, M. Kulmala, S. Fuzzi, A. Reissell, and M. O. Andreae, 2008: Flood or drought: How do aerosols affect precipitation? <em>Science</em>, **321**, 1309–1313, https://doi.org/10.1126/science.1160606.
+- Rosenfeld, D., U. Lohmann, G. B. Raga, C. D. O’Dowd, M. Kulmala, S. Fuzzi, A. Reissell, and M. O. Andreae, 2008: Flood or drought: How do aerosols affect precipitation? <em>Science</em>, **321**, 1309–1313, [https://doi.org/10.1126/science.1160606](https://doi.org/10.1126/science.1160606).
 
-- Salinas, V., E. C. Bruning, and E. R. Mansell, 2022: Examining the kinematic structures within which lightning flashes are initiated using a cloud-resolving model. <em>J. Atmos. Sci.</em>, **79**, 513–530, https://doi.org/10.1175/JAS-D-21-0132.1.
+- Salinas, V., E. C. Bruning, and E. R. Mansell, 2022: Examining the kinematic structures within which lightning flashes are initiated using a cloud-resolving model. <em>J. Atmos. Sci.</em>, **79**, 513–530, [https://doi.org/10.1175/JAS-D-21-0132.1](https://doi.org/10.1175/JAS-D-21-0132.1).
 
-- Saunders, C., 2008: Charge separation mechanisms in clouds. <em>Space Sci. Rev.</em>, **137**, 335–353, https://doi.org/10.1007/s11214-008-9345-0.
+- Saunders, C., 2008: Charge separation mechanisms in clouds. <em>Space Sci. Rev.</em>, **137**, 335–353, [https://doi.org/10.1007/s11214-008-9345-0](https://doi.org/10.1007/s11214-008-9345-0).
 
-- Schultz, C. J., L. D. Carey, E. V. Schultz, and R. J. Blakeslee, 2015: Insight into the kinematic and microphysical processes that control lightning jumps. <em>Wea. Forecasting</em>, **30**, 1591–1621, https://doi.org/10.1175/WAF-D-14-00147.1.
+- Schultz, C. J., L. D. Carey, E. V. Schultz, and R. J. Blakeslee, 2015: Insight into the kinematic and microphysical processes that control lightning jumps. <em>Wea. Forecasting</em>, **30**, 1591–1621, [https://doi.org/10.1175/WAF-D-14-00147.1](https://doi.org/10.1175/WAF-D-14-00147.1).
 
-- Sharma, M., R. L. Tanamachi, E. C. Bruning, and K. M. Calhoun, 2021: Polarimetric and electrical structure of the 19 May 2013 Edmond–Carney, Oklahoma tornadic supercell. <em>Mon. Wea. Rev.</em>, **149**, 2049–2078, https://doi.org/10.1175/MWR-D-20-0280.1.
+- Sharma, M., R. L. Tanamachi, E. C. Bruning, and K. M. Calhoun, 2021: Polarimetric and electrical structure of the 19 May 2013 Edmond–Carney, Oklahoma tornadic supercell. <em>Mon. Wea. Rev.</em>, **149**, 2049–2078, [https://doi.org/10.1175/MWR-D-20-0280.1](https://doi.org/10.1175/MWR-D-20-0280.1).
 
-- Shepherd, J. M., 2013: Impacts of urbanization on precipitation and storms: Physical insights and vulnerabilities. <em>Climate Vulnerability</em>, **5**, 109–125, https://doi.org/10.1016/b978-0-12-384703-4.00503-7.
+- Shepherd, J. M., 2013: Impacts of urbanization on precipitation and storms: Physical insights and vulnerabilities. <em>Climate Vulnerability</em>, **5**, 109–125, [https://doi.org/10.1016/b978-0-12-384703-4.00503-7](https://doi.org/10.1016/b978-0-12-384703-4.00503-7).
 
-- Sokolowsky, G. A., and Coauthors, 2024: tobac v1.5: Introducing fast 3D tracking, splits and mergers, and other enhancements for identifying and analysing meteorological phenomena. <em>Geosci. Model Dev.</em>, **17**, 5309–5330, https://doi.org/10.5194/gmd-17-5309-2024.
+- Sokolowsky, G. A., and Coauthors, 2024: tobac v1.5: Introducing fast 3D tracking, splits and mergers, and other enhancements for identifying and analysing meteorological phenomena. <em>Geosci. Model Dev.</em>, **17**, 5309–5330, [https://doi.org/10.5194/gmd-17-5309-2024](https://doi.org/10.5194/gmd-17-5309-2024).
 
-- Souza, J. C. S., and E. C. Bruning, 2021: Assessment of turbulence intensity in different spots of lightning flash propagation. <em>Geophys. Res. Lett.</em>, **48**, e2021GL095923, https://doi.org/10.1029/2021GL095923.
+- Souza, J. C. S., and E. C. Bruning, 2021: Assessment of turbulence intensity in different spots of lightning flash propagation. <em>Geophys. Res. Lett.</em>, **48**, e2021GL095923, [https://doi.org/10.1029/2021GL095923](https://doi.org/10.1029/2021GL095923).
 
-- Squires, P., and J. S. Turner, 1962: An entraining jet model for cumulo-nimbus updraughts. <em>Tellus</em>, **14** (4), 422–434, https://doi.org/10.1111/j.2153-3490.1962.tb01355.x.
+- Squires, P., and J. S. Turner, 1962: An entraining jet model for cumulo-nimbus updraughts. <em>Tellus</em>, **14** (4), 422–434, [https://doi.org/10.1111/j.2153-3490.1962.tb01355.x](https://doi.org/10.1111/j.2153-3490.1962.tb01355.x).
 
-- Stensrud, D. J., and Coauthors, 2009: Convective-scale warn-on-forecast system. <em>Bull. Amer. Meteor. Soc.</em>, **90**, 1487–1500, https://doi.org/10.1175/2009BAMS2795.1.
+- Stensrud, D. J., and Coauthors, 2009: Convective-scale warn-on-forecast system. <em>Bull. Amer. Meteor. Soc.</em>, **90**, 1487–1500, [https://doi.org/10.1175/2009BAMS2795.1](https://doi.org/10.1175/2009BAMS2795.1).
 
-- Stephens, G. L., and Coauthors, 2010: Dreary state of precipitation in global models. <em>J. Geophys. Res.</em>, **115**, D24211, https://doi.org/10.1029/2010JD014532.
+- Stephens, G. L., and Coauthors, 2010: Dreary state of precipitation in global models. <em>J. Geophys. Res.</em>, **115**, D24211, [https://doi.org/10.1029/2010JD014532](https://doi.org/10.1029/2010JD014532).
 
-- Stier, P., and Coauthors, 2024: Multifaceted aerosol effects on precipitation. <em>Nat. Geosci.</em>, **17**, 719–732, https://doi.org/10.1038/s41561-024-01482-6.
+- Stier, P., and Coauthors, 2024: Multifaceted aerosol effects on precipitation. <em>Nat. Geosci.</em>, **17**, 719–732, [https://doi.org/10.1038/s41561-024-01482-6](https://doi.org/10.1038/s41561-024-01482-6).
 
-- Stolz, D. C., S. A. Rutledge, and J. R. Pierce, 2015: Simultaneous influences of thermodynamics and aerosols on deep convection and lightning in the tropics. <em>J. Geophys. Res. Atmos.</em>, **120**, 6207–6231, https://doi.org/10.1002/2014JD023033.
+- Stolz, D. C., S. A. Rutledge, and J. R. Pierce, 2015: Simultaneous influences of thermodynamics and aerosols on deep convection and lightning in the tropics. <em>J. Geophys. Res. Atmos.</em>, **120**, 6207–6231, [https://doi.org/10.1002/2014JD023033](https://doi.org/10.1002/2014JD023033).
 
-- Sun, M., X. Qie, E. R. Mansell, D. Liu, Y. Yair, A. O. Fierro, S. Yuan, and J. Lu, 2023: Aerosol impacts on storm electrification and lightning discharges under different thermodynamic environments. <em>J. Geophys. Res. Atmos.</em>, **128**, e2022JD037450, https://doi.org/10.1029/2022JD037450.
+- Sun, M., X. Qie, E. R. Mansell, D. Liu, Y. Yair, A. O. Fierro, S. Yuan, and J. Lu, 2023: Aerosol impacts on storm electrification and lightning discharges under different thermodynamic environments. <em>J. Geophys. Res. Atmos.</em>, **128**, e2022JD037450, [https://doi.org/10.1029/2022JD037450](https://doi.org/10.1029/2022JD037450).
 
-- Takahashi, T., 1978: Riming electrification as a charge generation mechanism in thunderstorms. <em>J. Atmos. Sci.</em>, **35**, 1536–1548, https://doi.org/10.1175/1520-0469(1978)035<1536:REAACG&gt;2.0.CO;2. https://doi.org/10.1175/1520-0469(1978)035<1536:reaacg>2.0.co;2
+- Takahashi, T., 1978: Riming electrification as a charge generation mechanism in thunderstorms. <em>J. Atmos. Sci.</em>, **35**, 1536–1548, [https://doi.org/10.1175/1520-0469(1978)035<1536:REAACG&gt;2.0.CO;2](https://doi.org/10.1175/1520-0469%281978%29035%3C1536:REAACG%3E2.0.CO;2).
 
-- van den Heever, S. C., and Coauthors, 2018: Aerosol-Cloud-Precipitation-Climate (ACPC) initiative: Deep convective cloud group roadmap. ACPC Tech. Rep., 13 pp., http://acpcinitiative.org/Docs/ACPC\_DCC\_Roadmap\_171019.pdf.
+- van den Heever, S. C., and Coauthors, 2018: Aerosol-Cloud-Precipitation-Climate (ACPC) initiative: Deep convective cloud group roadmap. ACPC Tech. Rep., 13 pp., [http://acpcinitiative.org/Docs/ACPC\_DCC\_Roadmap\_171019.pdf](http://acpcinitiative.org/Docs/ACPC_DCC_Roadmap_171019.pdf).
 
-- van Lier-Walqui, M., and Coauthors, 2016: On polarimetric radar signatures of deep convection for model evaluation: Columns of specific differential phase observed during MC3E. <em>Mon. Wea. Rev.</em>, **144**, 737–758, https://doi.org/10.1175/MWR-D-15-0100.1.
+- van Lier-Walqui, M., and Coauthors, 2016: On polarimetric radar signatures of deep convection for model evaluation: Columns of specific differential phase observed during MC3E. <em>Mon. Wea. Rev.</em>, **144**, 737–758, [https://doi.org/10.1175/MWR-D-15-0100.1](https://doi.org/10.1175/MWR-D-15-0100.1).
 
-- Varble, A. C., A. L. Igel, H. Morrison, W. W. Grabowski, and Z. J. Lebo, 2023: Opinion: A critical evaluation of the evidence for aerosol invigoration of deep convection. <em>Atmos. Chem. Phys.</em>, **23**, 13 791–13 808, https://doi.org/10.5194/acp-23-13791-2023.
+- Varble, A. C., A. L. Igel, H. Morrison, W. W. Grabowski, and Z. J. Lebo, 2023: Opinion: A critical evaluation of the evidence for aerosol invigoration of deep convection. <em>Atmos. Chem. Phys.</em>, **23**, 13 791–13 808, [https://doi.org/10.5194/acp-23-13791-2023](https://doi.org/10.5194/acp-23-13791-2023).
 
-- Wang, D., and Coauthors, 2022: Linking synoptic patterns to cloud properties and local circulations over southeastern Texas. <em>J. Geophys. Res. Atmos.</em>, **127**, e2021JD035920, https://doi.org/10.1029/2021JD035920.
+- Wang, D., and Coauthors, 2022: Linking synoptic patterns to cloud properties and local circulations over southeastern Texas. <em>J. Geophys. Res. Atmos.</em>, **127**, e2021JD035920, [https://doi.org/10.1029/2021JD035920](https://doi.org/10.1029/2021JD035920).
 
-- Weisman, M. L., and J. B. Klemp, 1982: The dependence of numerically simulated convective storms on vertical wind shear and buoyancy. <em>Mon. Wea. Rev.</em>, **110**, 504–520, https://doi.org/10.1175/1520-0493(1982)110<0504:TDONSC&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1982)110<0504:tdonsc>2.0.co;2
+- Weisman, M. L., and J. B. Klemp, 1982: The dependence of numerically simulated convective storms on vertical wind shear and buoyancy. <em>Mon. Wea. Rev.</em>, **110**, 504–520, [https://doi.org/10.1175/1520-0493(1982)110<0504:TDONSC&gt;2.0.CO;2](https://doi.org/10.1175/1520-0493%281982%29110%3C0504:TDONSC%3E2.0.CO;2).
 
-- Williams, E. R., 1985: Large-scale charge separation in thunderclouds. <em>J. Geophys. Res.</em>, **90**, 6013–6025, https://doi.org/10.1029/JD090iD04p06013.
+- Williams, E. R., 1985: Large-scale charge separation in thunderclouds. <em>J. Geophys. Res.</em>, **90**, 6013–6025, [https://doi.org/10.1029/JD090iD04p06013](https://doi.org/10.1029/JD090iD04p06013).
 
-- Williams, E. R., 1989: The tripole structure of thunderstorms. <em>J. Geophys. Res.</em>, **94**, 13 151–13 167, https://doi.org/10.1029/JD094iD11p13151.
+- Williams, E. R., 1989: The tripole structure of thunderstorms. <em>J. Geophys. Res.</em>, **94**, 13 151–13 167, [https://doi.org/10.1029/JD094iD11p13151](https://doi.org/10.1029/JD094iD11p13151).

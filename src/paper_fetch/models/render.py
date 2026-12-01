@@ -323,6 +323,20 @@ def _build_markdown_render_plan(
     rendered_text = "\n".join(
         render_section(section) for section in source_ordered_main_sections
     )
+    source_supplements = "\n".join(
+        render_section(s) for s in supplementary_sections if s.source_selector
+    )
+    source_supplements = _rewrite_supplementary_destinations(
+        source_supplements, supplementary_targets
+    )
+    source_keys: dict[str, set[str]] = {}
+    for asset in supplementary_assets:
+        if asset.anchor_key:
+            link = asset_link(asset)
+            destination = supplementary_targets.get(link, link)
+            source_keys.setdefault(destination, set()).add(asset.anchor_key)
+    represented_links: dict[tuple[str, str], int] = {}
+    source_ordered = any(s.source_selector for s in article.sections)
     seen_supplementary = set()
     filtered_supplementary = []
     for asset in supplementary_assets:
@@ -338,9 +352,27 @@ def _build_markdown_render_plan(
             or asset.anchor_key
             or asset.heading
         )
-        if key in seen_supplementary or (
-            link and (f"]({link})" in rendered_text or f"](<{link}>)" in rendered_text)
+        if source_ordered and asset.anchor_key:
+            # An ordinary prose link may point to the same file. Only an
+            # attachment representation in a supplementary region consumes it.
+            if link:
+                # Several distinct attachments can share a publisher's landing
+                # page. Match its link label before consuming a representation.
+                label = f"[{asset.heading}" if len(source_keys[link]) > 1 else ""
+                identity = (label, link)
+                if identity not in represented_links:
+                    represented_links[identity] = source_supplements.count(
+                        f"{label}]({link})"
+                    ) + source_supplements.count(f"{label}](<{link}>)")
+                if represented_links[identity]:
+                    represented_links[identity] -= 1
+                    continue
+            key = ("source", asset.anchor_key)
+        elif link and (
+            f"]({link})" in rendered_text or f"](<{link}>)" in rendered_text
         ):
+            continue
+        if key in seen_supplementary:
             continue
         seen_supplementary.add(key)
         filtered_supplementary.append(asset)
@@ -393,7 +425,7 @@ def _build_markdown_render_plan(
             s for s in rendered_abstract_sections if id(s) not in source_abstracts
         ),
         level_shift=0
-        if any(s.source_selector for s in article.sections)
+        if source_ordered
         else compute_level_shift(body_sections or retained_sections),
         include_figures=effective_include_figures,
         reference_count=resolve_reference_limit(
@@ -593,14 +625,25 @@ def rewrite_markdown_asset_links(
     if not markdown_text or not assets:
         return markdown_text
 
+    from ..extraction.html.asset_fields import MARKDOWN_ASSET_REFERENCE_FIELDS
+
     indexed_assets: list[tuple[Asset | Mapping[str, Any], str, set[str]]] = []
+    by_source_url: dict[str, list[tuple[Asset | Mapping[str, Any], str, set[str]]]] = {}
     for asset in assets:
         replacement_path = safe_text(_asset_link_field(asset, "path"))
         if not replacement_path:
             continue
         candidates = _asset_markdown_reference_candidates(asset)
         if candidates:
-            indexed_assets.append((asset, replacement_path, candidates))
+            entry = (asset, replacement_path, candidates)
+            indexed_assets.append(entry)
+            if mark_inline:
+                for url in {
+                    _asset_link_field(asset, field)
+                    for field in MARKDOWN_ASSET_REFERENCE_FIELDS
+                }:
+                    if url:
+                        by_source_url.setdefault(url.strip("<>"), []).append(entry)
 
     if not indexed_assets:
         return markdown_text
@@ -610,15 +653,34 @@ def rewrite_markdown_asset_links(
         inline_candidates = image_reference_candidates(inline_url)
         if not inline_candidates:
             return image.text
-        exact = [item for item in indexed_assets if item[2] & inline_candidates]
+        exact = by_source_url.get(inline_url) or [
+            item for item in indexed_assets if item[2] & inline_candidates
+        ]
         matches = exact or [
             item
             for item in indexed_assets
             if image_references_match(item[2], inline_candidates)
         ]
+        if mark_inline and len(matches) > 1:
+            # A single source URL can be reused for several distinct figures.
+            # Use the inline label only to disambiguate those linked objects.
+            named = [
+                item
+                for item in matches
+                if image.alt
+                and normalize_text(image.alt).casefold()
+                == normalize_text(_asset_link_field(item[0], "heading")).casefold()
+            ]
+            if named:
+                matches = named
         if matches and len({item[1] for item in matches}) == 1:
             asset, replacement_path, _ = matches[0]
-            if mark_inline and isinstance(asset, Asset):
+            if (
+                mark_inline
+                and len(matches) == 1
+                and isinstance(asset, Asset)
+                and asset.render_state != "appendix"
+            ):
                 asset.render_state = "inline"
             return _asset_image_markdown(
                 asset, image_alt=image.alt, replacement_path=replacement_path
@@ -633,28 +695,27 @@ def filter_inline_body_assets(
     *,
     sections: Sequence[Section],
 ) -> list[Asset]:
-    inline_urls = _inline_markdown_image_urls(sections)
-    if not inline_urls:
-        return [
-            a
-            for a in assets
-            if not (
-                not asset_link(a)
-                and a.caption
-                and _caption_match_text(a.caption)
-                in _caption_match_text("\n".join(section.text for section in sections))
-            )
-        ]
-    inline_candidates = [image_reference_candidates(url) for url in inline_urls]
-
+    # Source-associated inline objects have already been selected out by
+    # render_state. An explicitly separate asset can reuse an image or caption.
+    has_sources = any(s.source_selector for s in sections)
+    body_text = _caption_match_text("\n".join(s.text for s in sections))
+    inline_candidates = [
+        image_reference_candidates(url) for url in _inline_markdown_image_urls(sections)
+    ]
     remaining: list[Asset] = []
     for asset in assets:
+        if (
+            has_sources
+            and asset.anchor_key
+            and normalize_asset_render_state(asset) == "appendix"
+        ):
+            remaining.append(asset)
+            continue
         asset_candidates = _asset_markdown_reference_candidates(asset)
         if (
             not asset_link(asset)
             and asset.caption
-            and _caption_match_text(asset.caption)
-            in _caption_match_text("\n".join(section.text for section in sections))
+            and _caption_match_text(asset.caption) in body_text
         ):
             continue
         if asset_candidates and any(
@@ -723,9 +784,14 @@ def suppress_repeated_body_figure_captions(
     if not body_match_text:
         return list(assets)
 
+    has_sources = any(s.source_selector for s in sections)
     suppressed: list[Asset] = []
     for asset in assets:
-        if not asset_in_body(asset) or not normalize_text(asset.caption):
+        if (
+            (asset.anchor_key and has_sources)
+            or not asset_in_body(asset)
+            or not normalize_text(asset.caption)
+        ):
             suppressed.append(asset)
             continue
         repeated = any(
@@ -841,9 +907,11 @@ def _render_reference_line(reference: Reference) -> str:
     comparable = re.sub(r"\\([^\w\s]|_)", r"\1", unquote(normalized)).casefold()
     if doi and unquote(doi).casefold() not in comparable:
         normalized += f" https://doi.org/{doi}"
-    if NUMBERED_REFERENCE_PATTERN.match(normalized):
-        return normalized
-    return f"- {normalized}"
+    if not NUMBERED_REFERENCE_PATTERN.match(normalized):
+        normalized = f"- {normalized}"
+    if reference.group_intro:
+        return f"{reference.group_intro}\n\n{normalized}"
+    return normalized
 
 
 def append_reference_block(
@@ -890,6 +958,8 @@ def append_reference_block_with_budget(
             continue
         if not math.isinf(remaining_after_header) and remaining_after_header > 16:
             budget = int(remaining_after_header) - 2
+            if reference.group_intro:
+                budget -= estimate_tokens(reference.group_intro + "\n\n")
             if reference.doi:
                 # Reserve the complete identifier before shortening the citation.
                 budget -= estimate_tokens(f" https://doi.org/{reference.doi}")

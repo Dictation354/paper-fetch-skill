@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from ..config import build_user_agent, resolve_asset_download_concurrency
 from ..elsevier_identifiers import extract_elsevier_pii_from_url, normalize_elsevier_pii
@@ -40,6 +40,7 @@ from ..models import (
     article_from_structure,
     metadata_only_article,
 )
+from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..pdf_limits import pdf_max_bytes
 from ..publication_dates import publication_date
 from ..publisher_identity import extract_doi, normalize_doi, validate_extracted_identity
@@ -1070,6 +1071,11 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
             if raw_payload.content is not None:
                 diagnostics_payload = dict(raw_payload.content.diagnostics)
                 diagnostics_payload["availability_diagnostics"] = diagnostics.to_dict()
+                if not diagnostics.accepted and (
+                    article.references
+                    or any(s.source_selector and s.text for s in article.sections)
+                ):
+                    diagnostics_payload["retained_source_sections"] = True
                 raw_payload.content = replace(
                     raw_payload.content, diagnostics=diagnostics_payload
                 )
@@ -1267,9 +1273,11 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
             )
         pii_candidates = elsevier_pii_candidates_from_metadata(metadata)
         bootstrap = None
+        retained_xml: RawFulltextPayload | None = None
+        retained_html: RawFulltextPayload | None = None
 
         def run_html(_state):
-            nonlocal bootstrap
+            nonlocal bootstrap, retained_html
             bootstrap = self.deps.bootstrap_browser_workflow(
                 self,
                 normalized_doi,
@@ -1278,6 +1286,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                 deps=self.deps,
                 allow_runtime_failure=True,
             )
+            retained_html = bootstrap.partial_html_payload
             if bootstrap.html_payload is not None:
                 return bootstrap.html_payload
             if bootstrap.runtime_failure is not None:
@@ -1327,10 +1336,18 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                     diagnostics=FailureDiagnostics(details=exc.details),
                 ) from exc
 
+        def keep_partial_xml(payload):
+            nonlocal retained_xml
+            if retained_xml is None and payload.content.diagnostics.get(
+                "retained_source_sections"
+            ):
+                retained_xml = payload
+
         def run_xml(_state: ProviderWaterfallState) -> RawFulltextPayload:
             xml_payload = self._fetch_official_xml_payload(normalized_doi)
             if self._official_payload_is_usable(metadata, xml_payload, context=context):
                 return xml_payload
+            keep_partial_xml(xml_payload)
             raise ProviderFailure(
                 NO_RESULT,
                 "Elsevier official XML response did not produce enough article body text.",
@@ -1369,6 +1386,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                     metadata, xml_payload, context=context
                 ):
                     return xml_payload
+                keep_partial_xml(xml_payload)
                 last_failure = ProviderFailure(
                     NO_RESULT,
                     "Elsevier official PII XML response did not produce enough article body text.",
@@ -1455,6 +1473,22 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                 success_events=(fulltext_event("elsevier", "ok", route="browser_pdf"),),
             ),
         ]
+        steps.extend(
+            [
+                ProviderWaterfallStep(
+                    label="retained_xml",
+                    route_name="xml_api",
+                    condition=lambda _: retained_xml is not None,
+                    run=lambda _: cast(RawFulltextPayload, retained_xml),
+                ),
+                ProviderWaterfallStep(
+                    label="retained_html",
+                    route_name="browser_html",
+                    condition=lambda _: retained_html is not None,
+                    run=lambda _: cast(RawFulltextPayload, retained_html),
+                ),
+            ]
+        )
         payload = run_provider_waterfall(
             steps,
             doi=normalized_doi,
@@ -1471,6 +1505,20 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
 
             payload = complete_reference_dois(normalized_doi, payload, context)
         return payload
+
+    def maybe_recover_fetch_result_payload(self, doi, metadata, prepared, **kwargs):
+        raw = prepared.raw_payload
+        if QUALITY_FLAG_RETAINED_SOURCE_SECTIONS in raw.content.diagnostics.get(
+            "extraction", {}
+        ).get("quality_flags", ()):
+            # The waterfall already exhausted both PDF routes.
+            prepared.provisional_article = self.to_article_model(
+                metadata, raw, context=kwargs.get("context")
+            )
+            return prepared
+        return super().maybe_recover_fetch_result_payload(
+            doi, metadata, prepared, **kwargs
+        )
 
     def to_article_model(
         self,
@@ -1654,6 +1702,10 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                     abstract_lines=structure.abstract_lines,
                     abstract_sections=structure.abstract_sections,
                     body_lines=structure.body_lines,
+                    body_sections=structure.body_sections,
+                    quality_flags=[QUALITY_FLAG_RETAINED_SOURCE_SECTIONS]
+                    if content.diagnostics.get("retained_source_sections")
+                    else [],
                     figure_entries=structure.figure_entries,
                     table_entries=structure.table_entries,
                     supplement_entries=structure.supplement_entries,

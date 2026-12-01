@@ -3,65 +3,45 @@
 from __future__ import annotations
 
 import re
-from collections import defaultdict, deque
+from collections import defaultdict
 from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlparse
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..extraction.html import assets as html_assets
 from ..extraction.html._metadata import merge_html_metadata, parse_html_metadata
-from ..extraction.html.language import collect_html_abstract_blocks
+from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.parsing import choose_parser
-from ..extraction.html.renderer import clean_rendered_markdown
-from ..extraction.html.semantics import collect_html_section_hints
 from ..extraction.html.tables import render_table_markdown
-from ..models import AssetProfile
+from ..metadata.types import ReferenceMetadata
+from ..models import AssetProfile, Section
 from ..provider_catalog import host_matches_domain
 from ..publisher_identity import normalize_doi
 from ..utils import extend_unique, normalize_text
-from ._html_references import extract_numbered_references_from_html
-from ._html_section_markdown import (
-    render_clean_text_from_html,
-    render_container_markdown,
-    render_heading_text_from_html,
-    render_retained_text_from_html,
+from ._html_references import (
+    _reference_doi,
+    _reference_label,
+    _reference_year,
 )
-from ._oxfordacademic_assets import extract_inline_figures
+from ._html_section_markdown import (
+    mark_source_selectors,
+    render_clean_text_from_html,
+    render_heading_text_from_html,
+    render_source_sections,
+    render_source_table_cell,
+    source_section_payload,
+    source_selector,
+)
+from ._oxfordacademic_assets import extract_formula_images, extract_inline_figures
 from ._pdf_candidates import (
     extract_pdf_candidate_urls_from_html,
     extract_pdf_url_from_metadata_links,
 )
 
-OXFORDACADEMIC_NOISE_PROFILE = "oxfordacademic"
-# SITE_UI_COPY_REGRESSION_MARKER: Oxford Academic action and metrics labels;
-# rerun extraction rules when article toolbar copy changes.
-# ProviderBundle wires this tuple into ProviderCleanupRules / CleanupPolicy.
-OXFORDACADEMIC_MARKDOWN_PROMO_TOKENS = (
-    "Download PDF",
-    "Download Citation",
-    "Download slide",
-    "Download all slides",
-    "Article metrics",
-    "Article Metrics",
-)
-OXFORDACADEMIC_FRONT_MATTER_EXACT_TEXTS = (
-    "Oxford Academic",
-    "Published by Oxford University Press",
-)
-OXFORDACADEMIC_FRONT_MATTER_CONTAINS_TOKENS = (
-    "Discover the most relevant content quickly",
-    "Download all slides",
-    "Search for other works by this author",
-)
-OXFORDACADEMIC_FRONT_MATTER_PUBLICATION_KEYWORDS = (
-    "oxford academic",
-    "oxford university press",
-    "bioinformatics",
-)
 OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS = (
     "#Toolbar",
     ".toolbar-wrap",
@@ -73,18 +53,28 @@ OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS = (
     ".article-metadata-panel",
     ".article-tools",
     ".article-view-links",
-    ".citation-links",
+    ".ref-list .citation-links",
     ".content-metadata",
-    ".fig-view-orig",
+    ".fig .fig-view-orig, figure .fig-view-orig, .table-wrap .fig-view-orig",
     ".info-card-author",
     ".info-card-search",
     ".js-article-page-toolbar",
     ".al-author-info-wrap",
-    ".refLink-parent",
+    ".ref-list .refLink-parent",
     ".recommendedArticles",
     ".relatedContent",
     ".social-share",
-    ".table-modal",
+    ".graphic-wrap > .figure-button-wrap",
+    ".original-slide.ajax-articleAbstract-exclude-regex",
+    ".table-open-button-wrap > .js-view-large",
+    ".widget-ArticleDataSupplements .section-jump-link",
+    ".widget-SolrResourceMetadata",
+    ".widget-RelatedTags",
+    ".downloadImagesppt",
+    "#ContentTab > .comments",
+    ".widget-items > .copyright-statement",
+    ".widget-items > .license",
+    "nav",
     ".toolbar",
     ".widget-ArticleTools",
     ".widget-EditorInformation",
@@ -97,24 +87,6 @@ OXFORDACADEMIC_SITE_RULE_OVERRIDES: dict[str, Any] = {
         "[role='main']",
     ],
     "remove_selectors": list(OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS),
-    "drop_keywords": {
-        "article-tools",
-        "article-metrics",
-        "citation",
-        "recommended",
-        "related",
-        "social-share",
-        "toolbar",
-    },
-    "drop_text": {
-        "Article metrics",
-        "Article Metrics",
-        "Download PDF",
-        "Download Citation",
-        "Download slide",
-        "Download all slides",
-        "Google Scholar",
-    },
 }
 OXFORDACADEMIC_SUPPLEMENTARY_TEXT_TOKENS = (
     "Supplementary data",
@@ -122,14 +94,6 @@ OXFORDACADEMIC_SUPPLEMENTARY_TEXT_TOKENS = (
     "Supplementary materials",
     "Supporting information",
 )
-OXFORDACADEMIC_MARKDOWN_NOISE_LINES = frozenset(
-    {
-        "Download slide",
-        "Download all slides",
-    }
-)
-OXFORDACADEMIC_SUPPLEMENTARY_LINK_SELECTORS = (".dataSuppLink",)
-OXFORDACADEMIC_PARAGRAPH_BLOCK_CLASS = "block-child-p"
 OXFORD_CITATION_FIELD_PATTERN = re.compile(
     r"(?P<key>citation_[A-Za-z0-9_]+)\s*=\s*(?P<value>[^;]*)"
 )
@@ -141,6 +105,8 @@ class OxfordAcademicExtraction:
     metadata: dict[str, Any]
     html_text: str
     abstract_sections: list[Any]
+    body_sections: list[dict[str, Any]]
+    confirmed_body_sections: list[Section]
     section_hints: list[Any]
     extracted_assets: list[dict[str, Any]]
     source_mathml_error_count: int = 0
@@ -161,46 +127,9 @@ def is_oxfordacademic_url(value: str | None) -> bool:
     return host_matches_domain(hostname, "academic.oup.com")
 
 
-def _nodes_with_class(
-    root: BeautifulSoup | Tag,
-    class_name: str,
-    *,
-    tag_name: str | None = None,
-) -> list[Tag]:
-    nodes = (
-        root.find_all(tag_name, class_=class_name)
-        if tag_name
-        else root.find_all(class_=class_name)
-    )
-    return [node for node in nodes if isinstance(node, Tag)]
-
-
-def _first_with_class(
-    root: BeautifulSoup | Tag,
-    class_name: str,
-    *,
-    tag_name: str | None = None,
-) -> Tag | None:
-    node = (
-        root.find(tag_name, class_=class_name)
-        if tag_name
-        else root.find(class_=class_name)
-    )
-    return node if isinstance(node, Tag) else None
-
-
-def _selector_class_name(selector: str) -> str | None:
-    if not selector.startswith("."):
-        return None
-    class_name = selector[1:]
-    if not class_name or any(char.isspace() for char in class_name):
-        return None
-    return class_name
-
-
 def citation_reference_metadata(
     metadata: Mapping[str, Any],
-) -> list[dict[str, str | None]]:
+) -> list[ReferenceMetadata]:
     raw_meta = (
         metadata.get("raw_meta")
         if isinstance(metadata.get("raw_meta"), Mapping)
@@ -211,13 +140,11 @@ def citation_reference_metadata(
     )
     if isinstance(raw_values, str):
         raw_values = [raw_values]
-    references: list[dict[str, str | None]] = []
-    seen: set[str] = set()
+    references: list[ReferenceMetadata] = []
     for value in raw_values or []:
         raw = normalize_text(str(value))
-        if not raw or raw in seen:
+        if not raw:
             continue
-        seen.add(raw)
         cleaned = _clean_citation_reference_metadata(raw)
         if not cleaned:
             continue
@@ -243,11 +170,10 @@ def _clean_reference_sentence(value: str) -> str:
     normalized = re.sub(r"\s+([)\]])", r"\1", normalized)
     normalized = re.sub(r"\s+([–-])\s+", r"\1", normalized)
     normalized = re.sub(r"\s*;\s*", "; ", normalized)
-    normalized = re.sub(r"\bcitation_[A-Za-z0-9_]+\s*=\s*", "", normalized)
     return normalize_text(normalized)
 
 
-def _clean_citation_reference_metadata(raw: str) -> dict[str, str | None]:
+def _clean_citation_reference_metadata(raw: str) -> ReferenceMetadata:
     fields: dict[str, list[str]] = {}
     for match in OXFORD_CITATION_FIELD_PATTERN.finditer(raw):
         key = normalize_text(match.group("key")).lower()
@@ -310,94 +236,67 @@ def merge_metadata_with_html(
     normalized_doi = normalize_doi(str(merged.get("doi") or doi or ""))
     if normalized_doi and not merged.get("doi"):
         merged["doi"] = normalized_doi
-    references = extract_numbered_references_from_html(
-        html_text
-    ) or citation_reference_metadata(merged)
-    if references:
-        _normalize_reference_doi_texts(references, html_text)
-        # Some OUP Crossref widgets link the journal's ISSN DOI, not the
-        # cited article (e.g. btaa161's Youden reference). Keep the visible
-        # citation, but do not report this journal identifier as its DOI.
-        for reference in references:
-            if "(issn)" in str(reference.get("doi") or "").casefold():
-                reference["doi"] = None
-        merged_payload: dict[str, Any] = dict(merged)
-        merged_payload["references"] = references
-        return merged_payload
-    return dict(merged)
-
-
-def _normalize_reference_doi_texts(
-    references: list[dict[str, Any]], html_text: str
-) -> None:
     soup = BeautifulSoup(html_text, choose_parser())
-    nodes_by_label = {
-        normalize_text(label.get_text())
-        if (label := node.select_one(".label")) is not None
-        else f"{index}.": node
-        for index, node in enumerate(soup.select(".ref-list .ref"), 1)
-    }
-    for reference in references:
-        label = str(reference.get("label") or "")
-        node = nodes_by_label.get(label)
-        if node is None:
-            continue
-        dois: list[str] = []
-        for anchor in node.select("a[href]"):
-            match = re.fullmatch(
-                r"https?://(?:dx\.)?doi\.org/(10\..+)",
-                unquote(str(anchor["href"])),
-                re.I,
-            )
-            if match and match[1].casefold() not in {doi.casefold() for doi in dois}:
-                dois.append(match[1])
-        text = str(reference.get("raw") or "")
-        for doi in dois:
-            pattern = re.compile(
-                r"(?<![\w/])(?:https?://(?:dx\.)?doi\.org/|doi:\s*)?"
-                + r"\s*".join(re.escape(char) for char in doi)
-                + r"(?![\w/])",
-                re.I,
-            )
-            seen = False
-
-            def replace(match: re.Match[str], canonical_doi: str = doi) -> str:
-                nonlocal seen
-                if seen:
-                    return ""
-                seen = True
-                return (
-                    "doi: " if match[0].lower().startswith("doi:") else ""
-                ) + canonical_doi
-
-            text = pattern.sub(replace, text)
-        reference["raw"] = _clean_reference_sentence(text)
-
-
-def _supplementary_lines(soup: BeautifulSoup, source_url: str) -> list[str]:
-    lines: list[str] = []
-    seen: set[str] = set()
-    for selector in OXFORDACADEMIC_SUPPLEMENTARY_LINK_SELECTORS:
-        class_name = _selector_class_name(selector)
-        nodes = (
-            _nodes_with_class(soup, class_name) if class_name else soup.select(selector)
+    references: list[ReferenceMetadata] = []
+    for index, ref in enumerate(soup.select(".ref-list .ref"), 1):
+        content = (
+            ref.select_one(".mixed-citation, .citation")
+            or ref.select_one(".ref-content")
+            or ref
         )
-        for node in nodes:
-            text = render_retained_text_from_html(node, source_url=source_url)
-            if not text:
-                continue
-            normalized = normalize_text(text)
-            lowered = normalized.lower()
-            if (
-                "supplementary" not in lowered
-                and "/oup/backfile/" not in str(node).lower()
-            ):
-                continue
-            if normalized in seen:
-                continue
-            seen.add(normalized)
-            lines.append(f"- {text}")
-    return lines
+        reference_doi = _reference_doi(ref)
+        for tool in content.select(
+            ".citation-links, .refLink-parent, script, noscript, style"
+        ):
+            tool.decompose()
+        for link in content.select("a[href]"):
+            href = urljoin(source_url, str(link["href"]))
+            doi_link = re.fullmatch(
+                r"https?://(?:dx\.)?doi\.org/(10\..+)", unquote(href), re.I
+            )
+            label = link.get_text(strip=True)
+            if doi_link and unquote(label).casefold() == doi_link[1].casefold():
+                # OUP sometimes appends a pub-id mirror immediately after a
+                # printed DOI (including a line-wrap space inside its prefix).
+                wrapper = (
+                    link.parent if "pub-id" in link.parent.get("class", []) else link
+                )
+                previous = wrapper.previous_sibling
+                if isinstance(previous, NavigableString):
+                    pattern = re.compile(
+                        r"(?<![\w/])"
+                        + r"\s*".join(map(re.escape, doi_link[1]))
+                        + r"([.,;]?\s*)$",
+                        re.I,
+                    )
+                    if match := pattern.search(str(previous)):
+                        previous.replace_with(
+                            str(previous)[: match.start()] + doi_link[1] + match[1]
+                        )
+                        link.clear()
+            elif href.startswith(("http://", "https://")) and label and label != href:
+                link["href"] = href
+                rendered = render_clean_text_from_html(link)
+                link.string = rendered
+                link["data-paper-fetch-markdown"] = "1"
+        raw = render_html_inline_node(content)
+        if raw:
+            title = content.select_one(".article-title")
+            references.append(
+                {
+                    "label": _reference_label(ref, fallback_index=index),
+                    "raw": _clean_reference_sentence(raw),
+                    "title": title.get_text(" ", strip=True) if title else None,
+                    # Some Crossref widgets link a journal's ISSN DOI.
+                    "doi": reference_doi
+                    if "(issn)" not in (reference_doi or "").casefold()
+                    else None,
+                    "year": _reference_year(ref, raw),
+                }
+            )
+    if references or (references := citation_reference_metadata(merged)):
+        merged["references"] = references
+    return dict(merged)
 
 
 def _attachment_identity(url: str) -> tuple[str, str, str, str]:
@@ -420,9 +319,13 @@ def _attachment_identity(url: str) -> tuple[str, str, str, str]:
 def _supplementary_assets(soup: BeautifulSoup, source_url: str) -> list[dict[str, str]]:
     # Prefer the attachment widget's current signed URL over inline references.
     panel_links = soup.select(".dataSuppLink a[href]")
-    links = [*panel_links, *soup.select("a[href]")]
     panel_ids = {id(anchor) for anchor in panel_links}
-    assets: dict[tuple[str, str, str, str], dict[str, str]] = {}
+    links = [
+        *panel_links,
+        *(a for a in soup.select("a[href]") if id(a) not in panel_ids),
+    ]
+    known_files = set()
+    assets = []
     for anchor in links:
         url = urljoin(source_url, str(anchor.get("href") or ""))
         parsed = urlparse(url)
@@ -444,32 +347,29 @@ def _supplementary_assets(soup: BeautifulSoup, source_url: str) -> list[dict[str
         )
         if id(anchor) not in panel_ids and not (cdn_attachment or local_attachment):
             continue
-        candidates = html_assets.extract_supplementary_assets(str(anchor), source_url)
-        if not candidates:
-            continue
         identity = _attachment_identity(url)
-        assets.setdefault(identity, candidates[0])
-    return list(assets.values())
+        if id(anchor) not in panel_ids:
+            if identity in known_files or not html_assets.extract_supplementary_assets(
+                str(anchor), source_url
+            ):
+                continue
+        known_files.add(identity)
+        assets.append(
+            {
+                "kind": "supplementary",
+                "section": "supplementary",
+                "heading": normalize_text(anchor.get_text(" ", strip=True))
+                or "Supplementary Material",
+                "url": url,
+                "source_href": str(anchor["href"]),
+                "anchor_key": source_selector(anchor),
+            }
+        )
+    return assets
 
 
-def _article_body(soup: BeautifulSoup) -> Any:
-    return (
-        _first_with_class(soup, "article-body")
-        or _first_with_class(soup, "widget-ArticleFulltext")
-        or soup.find("article")
-        or soup.body
-        or soup
-    )
-
-
-def _normalize_oxford_body_for_rendering(body: Any) -> None:
-    if not isinstance(body, Tag):
-        return
-    for node in _nodes_with_class(
-        body,
-        OXFORDACADEMIC_PARAGRAPH_BLOCK_CLASS,
-        tag_name="div",
-    ):
+def _normalize_oxford_body_for_rendering(body: Tag) -> None:
+    for node in body.select("div.block-child-p"):
         node.name = "p"
     for node in body.select(".inline-formula, .tex-math"):
         # These are text-bearing OUP TeX nodes. MathML and bitmap formulas
@@ -536,6 +436,131 @@ def _retain_author_footnotes(soup: BeautifulSoup, body: Tag) -> None:
             body.append(note)
 
 
+def _mark_article_regions(
+    body: Tag, soup: BeautifulSoup, merged_metadata: dict[str, Any]
+) -> None:
+    for item in body.select(".ref-list .ref"):
+        citation = item.select_one(".mixed-citation, .citation") or item.select_one(
+            ".ref-content"
+        )
+        if citation:
+            citation.decompose()
+            for label in item.select(":scope > .label, :scope > .ref-content > .label"):
+                label.decompose()
+        else:
+            # Older lists place the bibliographic text directly inside .ref.
+            item.decompose()
+    for heading in body.select(".backreferences-title"):
+        if heading.find_next_sibling() and heading.find_next_sibling().css.match(
+            ".ref-list"
+        ):
+            heading.decompose()
+    for n in body.select(".ref-list, .footnote"):
+        if not n.find_parent(class_="table-wrap"):
+            n["data-paper-fetch-section-kind"] = "back_matter"
+        n["data-paper-fetch-nonprose"] = "1"
+    for heading in body.select(".figure-title"):
+        if not heading.get_text(strip=True):
+            heading.decompose()
+    for group in body.select(".kwd-group"):
+        terms = [term.get_text(" ", strip=True) for term in group.select(".kwd-part")]
+        if terms:
+            merged_metadata["keywords"] = list(
+                dict.fromkeys([*(merged_metadata.get("keywords") or []), *terms])
+            )
+            for term in group.select(".kwd-part"):
+                term.decompose()
+            if not group.get_text(strip=True).strip(",; "):
+                group.decompose()
+    for panel in body.select(
+        ".widget-ArticleDataSupplements, .dataSuppLink, .widget-ArticleDataRepositories"
+    ):
+        panel["data-paper-fetch-section-kind"] = "supplementary"
+    for heading in body.select(
+        ".backsection-title, .backacknowledgements-title, .authorNotes-section-title, .dataavailabilitystatement-title"
+    ):
+        role = (
+            "data_availability"
+            if "dataavailabilitystatement-title" in heading.get("class", [])
+            else "back_matter"
+        )
+        if "backsection-title" in heading.get("class", []):
+            role = {
+                "code availability": "code_availability",
+                "data availability": "data_availability",
+            }.get(normalize_text(heading.get_text(" ", strip=True)).casefold(), role)
+        region = soup.new_tag("section")
+        region["data-paper-fetch-section-kind"] = role
+        region["data-paper-fetch-source"] = source_selector(heading)
+        level = int(heading.name[1]) if re.fullmatch("h[1-6]", heading.name) else 2
+        for sibling in list(heading.next_siblings):
+            if (
+                isinstance(sibling, Tag)
+                and re.fullmatch("h[1-6]", sibling.name)
+                and int(sibling.name[1]) <= level
+            ):
+                break
+            region.append(sibling.extract())
+        heading.replace_with(region)
+        region.insert(0, heading)
+    for abstract in body.select("section.abstract, [role=doc-abstract]"):
+        abstract["data-paper-fetch-section-kind"] = "abstract"
+        heading = abstract.find_previous_sibling()
+        if heading and "abstract-title" in heading.get("class", []):
+            abstract.insert(0, heading.extract())
+        elif not abstract.find(["h1", "h2", "h3"], recursive=False):
+            heading = soup.new_tag("h2")
+            heading.string = str(abstract.get("data-title") or "Abstract")
+            heading["data-paper-fetch-source"] = source_selector(abstract)
+            abstract.insert(0, heading)
+        for subheading in abstract.select(":scope > .sec > .title"):
+            subheading.string = "### " + render_heading_text_from_html(subheading)
+            subheading.name = "p"
+            subheading["data-paper-fetch-markdown"] = "1"
+
+
+def _prepare_tables(body: Tag) -> None:
+    # Drop the viewer's copy only when the same table wrapper owns an inline rendering.
+    for wrapper in body.select(".table-wrap"):
+        if wrapper.select_one(":scope > .table-overflow table"):
+            for table in wrapper.select(":scope > .table-modal > table"):
+                table.decompose()
+        wrapper["data-paper-fetch-nonprose"] = "1"
+        for label in wrapper.select(".fn-label"):
+            paragraph = label.find_next_sibling()
+            if paragraph and paragraph.name == "p":
+                paragraph.insert(0, " ")
+                paragraph.insert(0, label.extract())
+        for punctuation in wrapper.select('th > span[aria-hidden="true"]'):
+            if punctuation.get_text(strip=True) == "." and "display:none" in str(
+                punctuation.get("style", "")
+            ).replace(" ", ""):
+                punctuation.decompose()
+
+
+def _render_tables(body: Tag) -> None:
+    # Keep each table in place. Adjacent notes, labels and unknown siblings
+    # remain independently traversable and cannot be swallowed by its wrapper.
+    for wrapper in body.select(".table-wrap"):
+        table = wrapper.find("table")
+        if table is None:
+            continue
+        label = wrapper.select_one(".table-wrap-title .label, :scope > .label")
+        caption = wrapper.select_one(".table-wrap-title .caption, :scope > .caption")
+        rendered = render_table_markdown(
+            table,
+            label=render_clean_text_from_html(label),
+            caption=render_clean_text_from_html(caption),
+            render_inline_text=render_source_table_cell,
+        )
+        for node in (label, caption):
+            if node is not None:
+                node.decompose()
+        table.name = "div"
+        table["data-paper-fetch-markdown"] = "1"
+        table.string = rendered
+
+
 def extract_markdown(
     html_text: str,
     source_url: str,
@@ -551,7 +576,6 @@ def extract_markdown(
             metadata, html_text, source_url, doi=str(metadata.get("doi") or "")
         )
     )
-    title = str(merged_metadata.get("title") or merged_metadata.get("doi") or "")
     soup = BeautifulSoup(html_text, choose_parser())
     for anchor in soup.select("a[href]"):
         href = str(anchor["href"])
@@ -577,201 +601,71 @@ def extract_markdown(
         encoded.string = email
         if encoded.name == "a":
             encoded["href"] = "mailto:" + email
-    supplementary_lines = _supplementary_lines(soup, source_url)
     supplementary_assets = (
         _supplementary_assets(soup, source_url) if asset_profile == "all" else []
     )
-    body = _article_body(soup)
-    # Download controls carry the original figure URL. Discover owned assets
-    # before removing those controls from the reader's prose.
-    formula_assets = html_assets.extract_formula_assets(str(body), source_url)
-    body_assets = [*extract_inline_figures(body, source_url), *formula_assets]
-    _retain_author_footnotes(soup, body)
-    for chrome in list(body.select(".copyright, .copyright-statement, .license")):
-        chrome.decompose()
-    structured_title = body.select_one("section.abstract > .sec > .title")
-    structured = structured_title.find_parent("section") if structured_title else None
-    panel_targets = {
-        _attachment_identity(urljoin(source_url, str(link["href"])))
-        for link in soup.select(".dataSuppLink a[href]")
-    }
-    for link in body.select("a[href]"):
-        if structured is not None and any(
-            parent is structured for parent in link.parents
-        ):
-            continue
-        if not link.find_parent(class_="widget-ArticleDataSupplements") and (
-            _attachment_identity(urljoin(source_url, str(link["href"])))
-            in panel_targets
-        ):
-            # Keep the author's callout at its original position. The widget
-            # supplies the single download entry and its current signature.
-            link.unwrap()
-    for anchor in list(body.select("a[href]")):
-        if anchor.get_text(strip=True) in OXFORDACADEMIC_MARKDOWN_PROMO_TOKENS:
-            anchor.decompose()
-    # The attachment widget is rendered once below with its descriptions.
-    # Keeping the same source widget in the body duplicates each download.
-    for widget in list(body.select(".widget-ArticleDataSupplements")):
-        widget.decompose()
-    source_mathml_error_count = len(body.select("math merror"))
-    _normalize_oxford_body_for_rendering(body)
-    for selector in OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS:
-        class_name = _selector_class_name(selector)
-        nodes = (
-            _nodes_with_class(body, class_name) if class_name else body.select(selector)
-        )
-        for node in list(nodes):
-            node.decompose()
-
-    table_replacements: dict[str, str] = {}
-    for index, wrapper in enumerate(
-        list(_nodes_with_class(body, "table-wrap")), start=1
-    ):
-        overflow = _first_with_class(wrapper, "table-overflow")
-        table = overflow.find("table") if overflow is not None else None
-        table = table or wrapper.find("table")
-        if table is None:
-            continue
-        label = render_clean_text_from_html(_first_with_class(wrapper, "label"))
-        caption = render_clean_text_from_html(
-            _first_with_class(wrapper, "caption"),
-            collapse_prose_line_breaks=True,
-        )
-        rendered_table = render_table_markdown(table, label=label, caption=caption)
-        if not normalize_text(rendered_table):
-            continue
-        for foot in _nodes_with_class(wrapper, "table-wrap-foot"):
-            for label_node in foot.select(".fn-label"):
-                if label_node.find_next_sibling("p") is not None:
-                    label_node.insert_after(" ")
-            for anchor in foot.select("a[href]"):
-                if (
-                    normalize_text(anchor.get_text())
-                    in OXFORDACADEMIC_MARKDOWN_PROMO_TOKENS
-                ):
-                    anchor.decompose()
-            notes = render_retained_text_from_html(foot, source_url=source_url)
-            if notes:
-                rendered_table += "\n\n" + notes
-        marker = f"PAPER_FETCH_OXFORDACADEMIC_TABLE_{index:04d}"
-        table_replacements[marker] = rendered_table
-        marker_node = soup.new_tag("p")
-        marker_node.string = marker
-        marker_node["data-paper-fetch-markdown"] = "1"
-        wrapper.replace_with(marker_node)
-
-    body_html = str(body)
-    # Silverchair places the source heading just outside its abstract section.
-    for abstract in body.select("h2.abstract-title + section.abstract"):
-        abstract["data-title"] = render_heading_text_from_html(
-            abstract.find_previous_sibling()
-        )
-    structured_heading = "Abstract"
-    structured_text = ""
-    if structured is not None:
-        structured_heading = str(structured.get("data-title") or "Abstract")
-        for heading in structured.select(":scope > .sec > .title"):
-            heading.name = "h3"
-        abstract_lines: list[str] = []
-        render_container_markdown(
-            structured, abstract_lines, level=3, preserve_heading_levels=True
-        )
-        structured_text = clean_rendered_markdown(
-            "\n".join(abstract_lines), noise_profile=OXFORDACADEMIC_NOISE_PROFILE
-        )
-        heading = structured.find_previous_sibling()
+    body = (
+        soup.select_one(".article-body")
+        or soup.select_one(".widget-ArticleFulltext")
+        or soup.find("article")
+    )
+    if body is None:
+        body = soup.new_tag("div")
+        for abstract in soup.select("section.abstract, [role=doc-abstract]"):
+            abstract["data-paper-fetch-source"] = source_selector(abstract)
+            body.append(abstract.extract())
+    # Some older article fragments carry the attachment widget as a sibling.
+    for panel in soup.select(".widget-ArticleDataSupplements, .dataSuppLink"):
         if (
-            heading
-            and heading.name == "h2"
-            and heading.get_text(strip=True) == structured_heading
+            not any(parent is body for parent in panel.parents)
+            and panel.find_parent(class_="widget-ArticleDataSupplements") is None
         ):
-            heading.extract()
-        structured.extract()
-    section_hints = collect_html_section_hints(body, title=title)
-    # The model's body kind is the existing retained-back-matter rendering
-    # category; the default reference classifier would hide these paragraphs.
-    for hint in section_hints:
-        if str(hint.get("heading") or "").casefold() in {
-            "acknowledgements",
-            "acknowledgments",
-            "funding",
-            "authors’ roles",
-            "authors' roles",
-        }:
-            hint["kind"] = "body"
-    abstract_sections = (
-        [{"heading": structured_heading, "kind": "abstract", "text": structured_text}]
-        if structured_text
-        else [
-            block
-            for block in collect_html_abstract_blocks(
-                body,
-                text_renderer=lambda node: render_clean_text_from_html(
-                    node, collapse_prose_line_breaks=True
-                ),
-            )
-            if normalize_text(str(block.get("text") or "")).casefold() != "abstract"
-            and "ajax-articleAbstract-exclude-regex"
-            not in str(block.get("source_selector") or "")
-        ]
-    )
-    if (
-        normalize_text(str(merged_metadata.get("abstract") or "")).casefold()
-        == "abstract"
+            panel["data-paper-fetch-source"] = source_selector(panel)
+            body.append(panel.extract())
+    mark_source_selectors(body)
+    for region in body.select(
+        ".ref-list, .footnote, .widget-ArticleDataSupplements, .dataSuppLink, .widget-ArticleDataRepositories, [role=doc-abstract]"
     ):
-        merged_metadata["abstract"] = None
-    lines: list[str] = []
-    render_container_markdown(body, lines, level=2)
-    markdown = clean_rendered_markdown(
-        "\n".join(lines), noise_profile=OXFORDACADEMIC_NOISE_PROFILE
+        region["data-paper-fetch-source"] = source_selector(region)
+    _retain_author_footnotes(soup, body)
+    figures = extract_inline_figures(body, source_url)
+    for node in body.select(", ".join(OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS)):
+        node.decompose()
+    # The rendition targets have been captured on their owning figures.
+    for anchor in body.select(".fig a[href], figure a[href], .table-wrap a[href]"):
+        url = urlparse(str(anchor["href"]))
+        if (
+            is_oxfordacademic_url(url.geturl())
+            and url.path.lower() == "/downloadfile/downloadimage.aspx"
+        ):
+            anchor.decompose()
+    _normalize_oxford_body_for_rendering(body)
+    _prepare_tables(body)
+    source_mathml_error_count = len(body.select("math merror"))
+    for figure in body.select(".fig, figure"):
+        figure["data-paper-fetch-nonprose"] = "1"
+    formulas = extract_formula_images(body, source_url)
+    _render_tables(body)
+    _mark_article_regions(body, soup, merged_metadata)
+    evidence: list[Section] = []
+    sections = render_source_sections(
+        body,
+        source_url=source_url,
+        evidence=evidence,
+        render_table_cell=render_source_table_cell,
     )
-    # Silverchair uses sibling h2/h3/h4 nodes rather than nested sections.
-    # The shared container renderer emits its supplied level for each sibling;
-    # restore the DOM levels before assembly so empty parent headings survive.
-    heading_levels: dict[str, deque[int]] = defaultdict(deque)
-    for node in body.find_all(re.compile(r"^h[2-6]$")):
-        heading_levels[normalize_text(render_heading_text_from_html(node))].append(
-            int(node.name[1])
-        )
-
-    def restore_heading_level(match: re.Match[str]) -> str:
-        levels = heading_levels.get(normalize_text(match[1]))
-        if not levels:
-            return match[0]
-        return "#" * levels.popleft() + " " + match[1]
-
-    markdown = re.sub(
-        r"(?m)^#{2,6} (.+)$",
-        restore_heading_level,
-        markdown,
-    )
-    for marker, rendered_table in table_replacements.items():
-        markdown = markdown.replace(marker, rendered_table)
-    markdown = clean_rendered_markdown(
-        markdown, noise_profile=OXFORDACADEMIC_NOISE_PROFILE
-    )
-    markdown = "\n".join(
-        line
-        for line in markdown.splitlines()
-        if normalize_text(line) not in OXFORDACADEMIC_MARKDOWN_NOISE_LINES
-    )
-    if supplementary_lines:
-        markdown = clean_rendered_markdown(
-            markdown
-            + "\n\n## Supplementary Files\n\n"
-            + "\n".join(supplementary_lines),
-            noise_profile=OXFORDACADEMIC_NOISE_PROFILE,
-        )
-    if structured_text:
-        markdown = f"## {structured_heading}\n\n{structured_text}\n\n{markdown}"
+    markdown, payload = source_section_payload(sections, title=None)
+    if payload["abstract_text"]:
+        merged_metadata["abstract"] = payload["abstract_text"]
     return OxfordAcademicExtraction(
         markdown_text=markdown,
         metadata=merged_metadata,
-        html_text=body_html,
-        abstract_sections=abstract_sections,
-        section_hints=section_hints,
-        extracted_assets=body_assets + supplementary_assets,
+        html_text=str(body),
+        abstract_sections=payload["abstract_sections"],
+        body_sections=payload["body_sections"],
+        section_hints=payload["section_hints"],
+        confirmed_body_sections=evidence,
+        extracted_assets=[*figures, *formulas, *supplementary_assets],
         source_mathml_error_count=source_mathml_error_count,
     )
 
@@ -815,11 +709,6 @@ def pdf_candidate_urls(
 
 __all__ = [
     "OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS",
-    "OXFORDACADEMIC_FRONT_MATTER_CONTAINS_TOKENS",
-    "OXFORDACADEMIC_FRONT_MATTER_EXACT_TEXTS",
-    "OXFORDACADEMIC_FRONT_MATTER_PUBLICATION_KEYWORDS",
-    "OXFORDACADEMIC_MARKDOWN_PROMO_TOKENS",
-    "OXFORDACADEMIC_NOISE_PROFILE",
     "OXFORDACADEMIC_SITE_RULE_OVERRIDES",
     "OXFORDACADEMIC_SUPPLEMENTARY_TEXT_TOKENS",
     "OxfordAcademicExtraction",

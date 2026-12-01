@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from copy import deepcopy
+from dataclasses import asdict, replace
 from typing import Any, Literal
 from urllib.parse import quote, urljoin
 
@@ -23,7 +24,9 @@ from ..extraction.html.inline import (
     render_html_inline_node,
     render_inline_tokens,
 )
+from ..extraction.html.language import html_node_language_hint
 from ..extraction.html.semantics import normalize_section_title
+from ..extraction.html.tables import render_table_inline_text
 from ..extraction.markdown_render.figures import (
     FIGURE_DESCRIPTION_SELECTORS as FIGURE_DESCRIPTION_SELECTORS,
 )
@@ -74,11 +77,14 @@ from ..formula.validation import formula_document
 from ..markdown.citations import numeric_citation_payload_from_html_node
 from ..markdown.images import render_markdown_image
 from ..markdown.math import protect_markdown_math, restore_markdown_math
-from ..models import normalize_text
+from ..models import Section, normalize_text
+from ..models.render import render_section
+from ..models.sections import first_abstract_text
 
 INLINE_IMAGE_SPACING_PATTERN = re.compile(r"(?<=[^\s])(!\[)")
 LINE_EDGE_WHITESPACE_PATTERN = re.compile(r" *\n *")
 MARKDOWN_BLANK_RUN_PATTERN = re.compile(r"\n{3,}")
+SOURCE_BLOCK_TAGS = HTML_BLOCK_TAGS | {"figure", "h1", "h2", "h3", "h4", "h5", "h6"}
 ORDERED_LIST_PREFIX_PATTERN = re.compile(
     r"^\s*(?:\(?\d+[A-Za-z]?\)?|[ivxlcdm]+)[.)]\s+", flags=re.IGNORECASE
 )
@@ -293,9 +299,14 @@ def render_container_markdown(
             }
             and not _is_display_formula_node(child)
             and child.get("role") not in {"list", "listitem"}
+            and not (retained and child.has_attr("data-paper-fetch-section-kind"))
             and (
                 child.name in {"math", "tex-math", "inline-formula"}
-                or child.find(["p", "div", "ul", "ol", "h2", "h3", "h4", "section"])
+                or child.find(
+                    SOURCE_BLOCK_TAGS
+                    if retained
+                    else ["p", "div", "ul", "ol", "h2", "h3", "h4", "section"]
+                )
                 is None
             )
         ):
@@ -320,6 +331,7 @@ def render_container_markdown(
                 section_boundary=section_boundary,
                 record_paragraph=record_paragraph,
                 preserve_heading_levels=True,
+                render_table_cell=render_table_cell,
             )
             if section_boundary:
                 section_boundary(child, lines, "leave")
@@ -417,10 +429,10 @@ def render_container_markdown(
             )
             continue
         if not retained and _is_figure_container(child):
-            render_figure_markdown(child, lines)
+            render_figure_markdown(child, lines, retained=retained)
             continue
         if child.name == "figure":
-            render_figure_markdown(child, lines)
+            render_figure_markdown(child, lines, retained=retained)
             continue
         if child.name == "table":
             from ..extraction.html.tables import render_table_markdown
@@ -476,7 +488,11 @@ def render_container_markdown(
             )
             continue
         if (
-            child.find(["p", "div", "ul", "ol", "h2", "h3", "h4", "h5", "section"])
+            child.find(
+                SOURCE_BLOCK_TAGS
+                if retained
+                else ["p", "div", "ul", "ol", "h2", "h3", "h4", "h5", "section"]
+            )
             is not None
         ):
             render_container_markdown(
@@ -625,9 +641,11 @@ def _is_div_section_container(node: Any) -> bool:
     )
 
 
-def render_figure_markdown(node: Any, lines: list[str]) -> None:
+def render_figure_markdown(
+    node: Any, lines: list[str], *, retained: bool = False
+) -> None:
     render_html_figure_markdown(
-        node, lines, render_clean_text=render_clean_text_from_html
+        node, lines, render_clean_text=render_clean_text_from_html, retained=retained
     )
 
 
@@ -884,6 +902,160 @@ def render_clean_children(node: Any) -> str:
         text += rendered
     flush_inline_tokens()
     return text
+
+
+def render_source_table_cell(node: Tag) -> str:
+    """Preserve a converted formula or link while the table renderer formats its cell."""
+    clone = deepcopy(node)
+    literals: dict[str, str] = {}
+    for raw in clone.select("[data-paper-fetch-markdown]"):
+        token = f"PAPERFETCHTABLELITERAL{len(literals)}TOKEN"
+        while token in clone.get_text():
+            token += "X"
+        literals[token] = raw.get_text("\n\n", strip=False)
+        raw.replace_with(token)
+    text = render_table_inline_text(clone)
+    for token, value in literals.items():
+        text = text.replace(token, value)
+    return text
+
+
+def source_selector(node: Tag) -> str:
+    """Address a node before the provider moves or normalizes it."""
+    if selector := node.get("data-paper-fetch-source"):
+        return str(selector)
+    if node.get("id"):
+        return "#" + node.css.escape(str(node["id"]))
+    if node.parent is None or isinstance(node.parent, BeautifulSoup):
+        return node.name
+    index = 1 + len(node.find_previous_siblings(node.name))
+    return f"{source_selector(node.parent)} > {node.name}:nth-of-type({index})"
+
+
+def mark_source_selectors(root: Tag) -> None:
+    if not isinstance(root, BeautifulSoup):
+        root["data-paper-fetch-source"] = source_selector(root)
+    for node in root.select(
+        "h1,h2,h3,h4,h5,h6,section,[data-paper-fetch-section-kind]"
+    ):
+        node["data-paper-fetch-source"] = source_selector(node)
+
+
+def render_source_sections(
+    root: Tag,
+    *,
+    kind: str = "body",
+    source_url: str = "",
+    evidence: list[Section] | None = None,
+    render_table_cell: Callable[[Any], str] | None = None,
+) -> list[Section]:
+    """Render an identified publisher region, retaining scope across nested sections."""
+    if source_url:
+        for link in root.select("a[href]"):
+            href = str(link["href"])
+            if not href.startswith(("#", "javascript:")):
+                link["href"] = urljoin(source_url, href)
+    current = Section(
+        "",
+        2,
+        str(root.get("data-paper-fetch-section-kind") or kind),
+        "",
+        source_selector(root),
+    )
+    if current.kind == "abstract":
+        current.language = html_node_language_hint(root)
+    scope = current
+    stack: list[tuple[Section, Section]] = []
+    result: list[Section] = []
+    paragraphs: list[str] = []
+
+    def flush(lines: list[str]) -> None:
+        text = "\n".join(lines).strip()
+        if text or current.heading:
+            result.append(replace(current, text=text))
+        if evidence is not None and paragraphs:
+            evidence.append(replace(current, text="\n\n".join(paragraphs)))
+        paragraphs.clear()
+        lines.clear()
+
+    def record(text: str) -> None:
+        if current.kind == "body" and text:
+            paragraphs.append(text)
+
+    def boundary(node: Tag, lines: list[str], event: str) -> None:
+        nonlocal current, scope
+        flush(lines)
+        if event == "enter":
+            stack.append((scope, current))
+            role = str(node.get("data-paper-fetch-section-kind") or current.kind)
+            scope = current = Section(
+                "", current.level, role, "", source_selector(node)
+            )
+            if role == "abstract":
+                current.language = (
+                    html_node_language_hint(node) or stack[-1][1].language
+                )
+        elif event == "leave":
+            scope, parent = stack.pop()
+            current = replace(parent, heading="", text="")
+        else:
+            current = replace(
+                scope,
+                heading=render_heading_text_from_html(node),
+                level=int(node.name[1]),
+                source_selector=source_selector(node),
+            )
+            if current.kind == "abstract":
+                current.language = html_node_language_hint(node) or scope.language
+
+    lines: list[str] = []
+    if root.name not in {"article", "main", "section", "div", "body", "[document]"}:
+        wrapper = Tag(name="div")
+        wrapper.append(deepcopy(root))
+        root = wrapper
+    render_container_markdown(
+        root,
+        lines,
+        level=2,
+        retained=True,
+        preserve_heading_levels=True,
+        section_boundary=boundary,
+        record_paragraph=record if evidence is not None else None,
+        render_table_cell=render_table_cell,
+    )
+    flush(lines)
+    return result
+
+
+def source_section_payload(
+    sections: list[Section], *, title: str | None
+) -> tuple[str, dict[str, Any]]:
+    """Keep each abstract's position in the complete source sequence through assembly."""
+    abstracts = [
+        dict(asdict(s), order=i) for i, s in enumerate(sections) if s.kind == "abstract"
+    ]
+    body = [s for s in sections if s.kind != "abstract"]
+    markdown = "\n\n".join(
+        [*([f"# {title}"] if title else []), *(render_section(s) for s in sections)]
+    )
+    return markdown, {
+        "title": title,
+        "abstract_sections": abstracts,
+        "body_sections": [asdict(s) for s in body],
+        "abstract_text": first_abstract_text(abstract_text=None, sections=sections)
+        or None,
+        "section_hints": [
+            dict(
+                heading=s.heading,
+                level=s.level,
+                kind=s.kind,
+                order=i,
+                source_selector=s.source_selector,
+            )
+            for i, s in enumerate(body)
+            if s.heading
+        ],
+    }
 
 
 def render_html_fragment_markdown(html_text: str, source_url: str) -> str:

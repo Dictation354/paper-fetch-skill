@@ -6,10 +6,12 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10641
+token_estimate: 10697
 ---
 
 # The Tipping Effect of Delayed Interventions on the Evolution of COVID-19 Incidence
+
+Department of Mathematics and Statistics, UiT—The Arctic University of Norway, 9019 Tromsø, Norway
 
 ## Abstract
 
@@ -199,13 +201,12 @@ The idea of NPIs trigged as incidence rates exceed a certain threshold is not ne
 
 1. The effect on $\mathcal{R}(t)$ of crossing the incidence threshold is not an instantaneous shift, but an effect on the rate of change $d_{t}\ln \mathcal{R}(t)$ which is proportional to the deviation from the threshold. In this way one allows for an inertia in the response, which gives rise to a damped oscillation around the threshold incidence. This can be seen from introducing the perturbations $\widetilde{\mathcal{R}}(t) = \mathcal{R}(t) - 1$, $\tilde{I}(t) = I(t) - 1$ around the equilibrium $\left(\mathcal{R},I \right) = (1,1)$, and linearizing the model system ([6](https://www.mdpi.com/1660-4601/18/9/4484#FD6-ijerph-18-04484)) for $\delta = 0$, which yields the damped harmonic oscillator equation;
 
-$$
- d_{t}^{2}\tilde{I} + \kappa d_{t}\tilde{I} + \kappa\tilde{I} = 0,
- $$
+   $$
+   d_{t}^{2}\tilde{I} + \kappa d_{t}\tilde{I} + \kappa\tilde{I} = 0,
+   $$
+   (10)
 
-(10)
-
-where the “friction coefficient” and the “spring constant” both are the same and given by $\kappa$.
+   where the “friction coefficient” and the “spring constant” both are the same and given by $\kappa$.
 2. We allow for a delay $\delta$ in the NPI-response with respect to the time the incidence threshold is crossed, and demonstrate that a sufficiently large delay may lead to a transition from a damped oscillation to a growing oscillation.
 
 The only damping taking place in \[9\] is a very slow reduction in effective reproduction number arising from emerging herd immunity, i.e., reduction of the fraction of susceptible individuals, *S*. This damping effect is not taken into account in our model, since it assumed to be a negligible effect until vaccines effective against disease transmission have been rolled out in all adult age groups. On the other hand, the present work takes immunity due to vaccination into account and shows that it can prolong the quiet periods between outbreaks, but may not alone be sufficient to prevent new outbreaks altogether. Effective prevention of repeated outbreaks may require a permanent reduction of the basic reproduction number, or in other words, a societal transformation to a new post-pandemic normal. Some countries, like China, New-Zealand, and Australia, have had some success in adopting such a new normal by implementing varying approaches to reduce $\mathcal{R}_{N}$. Common to all, though, is that this has been achieved without extensive vaccination.
@@ -242,10 +243,10 @@ The author declares no conflict of interest.
 
 The following abbreviations are used in this manuscript:
 
-| | |
+|            |                                                  |
 | ---------- | ------------------------------------------------ |
-| COVID-19 | Coronavirus disease 19 |
-| NPI | Non-pharmaceutical intervention |
+| COVID-19   | Coronavirus disease 19                           |
+| NPI        | Non-pharmaceutical intervention                  |
 | SARS-CoV-2 | Severe accute respiratory syndrome coronavirus 2 |
 
 ## References (9 total, showing 9)

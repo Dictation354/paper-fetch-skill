@@ -12,10 +12,8 @@ from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
     ProviderAssetRules,
     ProviderCleanupRules,
-    ProviderFrontMatterRules,
     ProviderHtmlRules,
 )
-from ..extraction.html.signals import HtmlExtractionFailure
 from ..models import AssetProfile
 from ..provider_catalog import (
     host_matches_domain,
@@ -23,7 +21,7 @@ from ..provider_catalog import (
 from ..publisher_identity import normalize_doi
 from ..quality.html_availability import (
     HtmlQualityAssessor,
-    availability_failure_message,
+    require_source_html_fulltext,
 )
 from ..runtime import RuntimeContext
 from ..utils import empty_asset_results, extend_unique, normalize_text
@@ -115,16 +113,12 @@ class RoyalsocietypublishingClient(browser_workflow.BrowserWorkflowClient):
         diagnostics = HtmlQualityAssessor(self.name).assess(
             extraction.markdown_text,
             extraction.metadata,
-            html_text=extraction.html_text or html_text,
+            html_text=html_text,
+            confirmed_body_sections=extraction.body_evidence,
             title=title,
             final_url=final_url,
             section_hints=extraction.section_hints,
         )
-        if not diagnostics.accepted:
-            raise HtmlExtractionFailure(
-                diagnostics.reason,
-                availability_failure_message(diagnostics),
-            )
 
         abstract_text = (
             normalize_text(str(extraction.abstract_sections[0].get("text") or ""))
@@ -137,6 +131,8 @@ class RoyalsocietypublishingClient(browser_workflow.BrowserWorkflowClient):
             "metadata": dict(extraction.metadata),
             "abstract_text": abstract_text,
             "abstract_sections": extraction.abstract_sections,
+            "body_sections": [asdict(s) for s in extraction.body_sections],
+            "keywords": extraction.metadata.get("keywords") or [],
             "section_hints": extraction.section_hints,
             "availability_diagnostics": diagnostics.to_dict(),
             "extracted_authors": royal_html.extract_authors(html_text),
@@ -144,6 +140,9 @@ class RoyalsocietypublishingClient(browser_workflow.BrowserWorkflowClient):
             "extracted_assets": extraction.extracted_assets,
             "semantic_losses": asdict(extraction.semantic_losses),
         }
+        require_source_html_fulltext(
+            diagnostics, extraction.markdown_text, extraction_payload
+        )
         return extraction.markdown_text, extraction_payload
 
     def to_article_model(
@@ -238,12 +237,7 @@ PROVIDER_BUNDLE = ProviderBundle(
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
         cleanup=ProviderCleanupRules(
-            markdown_promo_tokens=royal_html.ROYAL_SOCIETY_MARKDOWN_PROMO_TOKENS,
             extraction_cleanup_selectors=royal_html.ROYAL_SOCIETY_EXTRACTION_CLEANUP_SELECTORS,
-        ),
-        front_matter=ProviderFrontMatterRules(
-            exact_texts=royal_html.ROYAL_SOCIETY_FRONT_MATTER_EXACT_TEXTS,
-            publication_keywords=("royal society", "royal society publishing"),
         ),
         assets=ProviderAssetRules(
             supplementary_text_tokens=royal_html.ROYAL_SOCIETY_SUPPLEMENTARY_TEXT_TOKENS,

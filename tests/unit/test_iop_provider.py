@@ -87,7 +87,10 @@ def _iop_article_html() -> str:
           <p>{body}</p>
           <figure>
             <img src="/article/figure/example.png" alt="Figure 1" />
-            <figcaption>Figure 1. Figure 1. Example IOP figure caption. Download figure: Standard image High-resolution image</figcaption>
+            <figcaption><p>Figure 1. Example IOP figure caption.</p>
+            <p class="mb-05 print-hide">Download figure:</p>
+            <span class="btn-multi-block print-hide"><a class="fig-dwnld-std-img" href="/f1_lr.jpg">Standard image</a>
+            <a class="fig-dwnld-hi-img" href="/f1_hr.jpg">High-resolution image</a></span></figcaption>
           </figure>
           <h2 class="header-anchor">2. Results</h2>
           <p>{body}</p>
@@ -383,7 +386,11 @@ def test_iop_extract_markdown_preserves_article_sections_figure_and_references()
     assert f"# {IOP_SAMPLE_TITLE}" in markdown
     assert "## Abstract" in markdown
     assert "## 1. Introduction" in markdown
-    assert "Figure 1. Example IOP figure caption." in markdown
+    assert "**Figure 1.** Example IOP figure caption." in markdown
+    assert (
+        extraction["extracted_assets"][0]["full_size_url"]
+        == "https://iopscience.iop.org/f1_hr.jpg"
+    )
     assert "**Figure 1.** **Figure 1.**" not in markdown
     assert "Download figure:" not in markdown
     assert "## References" in markdown
@@ -411,85 +418,88 @@ def test_iop_extract_markdown_preserves_article_sections_figure_and_references()
     assert "Download PDF" not in markdown
 
 
-def test_iop_appendix_figure_caption_match_prevents_duplicate_append() -> None:
-    markdown = """
-## Appendix:
+def test_iop_source_objects_controls_and_parent_continuations_survive_assembly():
+    from paper_fetch.models.codec import article_from_payload
 
-**Figure** **Figure A.1.** Visualization of four elements in a three-dimensional data cube. In our definition of connectivity these four elements are connected and could form an extreme event.
-
-## References
-"""
-    caption = (
-        "Figure A.1. Figure A.1. Visualization of four elements in a three-dimensional "
-        "data cube. In our definition of connectivity these four elements are connected "
-        "and could form an extreme event. Download figure: Standard image High-resolution image"
-    )
-
-    updated = _iop_html._append_missing_figure_captions(markdown, [caption])
-
-    assert updated == markdown
-    assert updated.count("Visualization of four elements") == 1
-
-
-def test_iop_caption_dom_cleanup_removes_prompt_before_download_buttons():
-    from bs4 import BeautifulSoup
-
-    soup = BeautifulSoup(
-        """
-    <article><p>Download figure: is a term discussed in the article.</p>
-    <figure><figcaption><div class="figure-caption"><p>Figure 1. Scientific caption with <em>emphasis</em> and a download comparison.</p></div>
-    <p class="mb-05 print-hide">Download figure:</p>
-    <span class="btn-multi-block print-hide">
-    <a class="fig-dwnld-std-img" href="/f1_lr.jpg">Standard image</a>
-    <a class="fig-dwnld-hi-img" href="/f1_hr.jpg">High-resolution image</a>
-    </span></figcaption></figure></article>
-    """,
-        "html.parser",
-    )
-    captions = _iop_html._extract_figure_captions_from_soup(soup)
-    assert captions == [
-        "Figure 1. Scientific caption with emphasis and a download comparison."
-    ]
-    _iop_html.iop_body_container(soup.article)
-    assert soup.em.get_text() == "emphasis"
-    assert soup.article.p.get_text().startswith("Download figure: is a term")
-    assert "Download figure:" not in soup.figcaption.get_text()
-    assert soup.figcaption.find("a") is None
-
-
-def test_iop_suppresses_only_non_inline_asset_captions_already_in_markdown() -> None:
-    markdown = """
-![Figure 1](https://content.cld.iop.org/example/f1_online.jpg)
-
-**Figure 1.** Main figure caption already rendered next to the inline image.
-
-## Appendix:
-
-**Figure** **Figure A.1.** Appendix figure caption already rendered in the appendix text.
-"""
-    assets = [
-        {
-            "kind": "figure",
-            "heading": "Figure 1",
-            "caption": "Figure 1. Main figure caption already rendered next to the inline image.",
-            "url": "https://content.cld.iop.org/example/f1_online.jpg",
+    text = "In this model permissions and article metrics vary independently between observations. "
+    repeated = "Article metrics were recorded."
+    html = f"""<article id="article"><section role="doc-abstract" lang="en"><h2>Abstract</h2>
+    <p>Export citation and abstract describes the command we studied.</p></section>
+    <section role="doc-abstract" lang="fr"><h2>Résumé</h2><p>Second abstract.</p></section>
+    <section itemprop="articleBody"><section id="parent"><h2>Permissions</h2>
+    <div><p>{repeated}</p><p>{text * 3}</p></div><section><h3>Permissions</h3>
+    <ul><li>Download PDF in a controlled trial.</li></ul></section>
+    <p>{repeated}</p><section data-title="Appendix"><h3>Appendix</h3>
+    <figure id="one"><img src="/shared.jpg"><figcaption><p>Figure A.1. Shared observation.</p>
+    <p class="mb-05 print-hide">Download figure:</p><span class="btn-multi-block print-hide">
+    <a class="fig-dwnld-std-img" href="/rendition">Standard image</a><em>Retained adjacent note.</em></span>
+    </figcaption></figure></section><figure id="two"><img src="/shared.jpg">
+    <figcaption>Figure 2. Download figure: Standard image High-resolution image was the prompt.</figcaption>
+    </figure></section><section data-title="References"><h2>References</h2><ol>
+    <li><a href="/paper">Article metrics</a> 2017<span class="reference-links">Google Scholar</span></li>
+    </ol><p>Reference corpus note.</p></section></section></article>"""
+    client = IopClient(None, {})
+    markdown, data = client.extract_markdown(html, IOP_SAMPLE_LANDING, metadata={})
+    payload = _iop_html_raw_payload(html, doi=IOP_SAMPLE_DOI)
+    payload.content = replace(
+        payload.content,
+        markdown_text=markdown,
+        extracted_assets=data["extracted_assets"],
+        diagnostics={
+            "extraction": data,
+            "availability_diagnostics": data["availability_diagnostics"],
         },
-        {
-            "kind": "figure",
-            "heading": "Figure A.1",
-            "caption": "Figure A.1. Appendix figure caption already rendered in the appendix text.",
-            "url": "https://content.cld.iop.org/example/fA1_online.jpg",
-        },
-    ]
-
-    suppressed = _iop_html.suppress_iop_asset_captions_already_in_markdown(
-        assets,
-        markdown,
     )
+    article = client.to_article_model(
+        {"doi": IOP_SAMPLE_DOI},
+        payload,
+        context=RuntimeContext(env={}, asset_profile="all"),
+    )
+    rendered = article.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    assert rendered == article_from_payload(article.to_dict()).to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    assert [s.language for s in article.sections if s.kind == "abstract"] == [
+        "en",
+        "fr",
+    ]
+    assert "Export citation and abstract describes the command we studied." in rendered
+    assert rendered.count(repeated) == 2
+    assert (
+        rendered.index(repeated)
+        < rendered.index("### Permissions")
+        < rendered.rindex(repeated)
+    )
+    assert "Download PDF in a controlled trial." in rendered
+    assert rendered.count("https://iopscience.iop.org/shared.jpg") == 2
+    assert [
+        (a.anchor_key, a.render_state) for a in article.assets if a.kind == "figure"
+    ] == [("#one:image-1", "inline"), ("#two:image-1", "inline")]
+    assert "Retained adjacent note." in rendered and "/rendition" not in rendered
+    assert (
+        "Download figure: Standard image High-resolution image was the prompt."
+        in rendered
+    )
+    assert "Google Scholar" not in rendered
+    assert (
+        "[Article metrics](https://iopscience.iop.org/paper)"
+        in article.references[0].raw
+    )
+    assert "Reference corpus note." in rendered
 
-    assert suppressed[0]["caption"] == assets[0]["caption"]
-    assert suppressed[1]["caption"] == ""
-    assert suppressed[1]["url"].endswith("fA1_online.jpg")
+
+def test_iop_appendix_and_reference_notes_alone_do_not_supply_a_fulltext():
+    text = "Only the published appendix is visible in this preview. "
+    html = f"""<div class="article-content"><div class="article-abstract"><h2>Abstract</h2><p>Short abstract.</p></div>
+    <div itemprop="articleBody"><section role="doc-appendix"><h2>Appendix</h2><p>{text * 30}</p></section></div>
+    <div id="references-wrapper"><p>Reference note.</p></div></div>"""
+    with pytest.raises(HtmlExtractionFailure) as caught:
+        IopClient(None, {}).extract_markdown(html, IOP_SAMPLE_LANDING, metadata={})
+    markdown, extraction = caught.value.partial_extraction
+    assert extraction["availability_diagnostics"]["accepted"] is False
+    assert text.strip() in markdown and "Reference note." in markdown
 
 
 def test_iop_extracts_high_resolution_candidate_from_standard_figure_url() -> None:

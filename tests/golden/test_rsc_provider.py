@@ -382,3 +382,69 @@ def test_rsc_pdf_replay_validates_bytes_identity_and_converter_passthrough(
                 expected_identity={"doi": doi},
             )
         assert exc.value.kind == reason
+
+
+@pytest.mark.parametrize("doi", HTML_DOIS)
+def test_current_and_historical_rsc_sections_and_bibliography_match_source(
+    doi, tmp_path
+):
+    from paper_fetch.models.codec import article_from_payload
+
+    fixture = golden_corpus_fixture_for_doi(doi)
+    prior = golden_criteria_asset(doi, "original.html")
+    for path in [fixture.raw_path, prior]:
+        html = path.read_text()
+        source = BeautifulSoup(html, "lxml")
+        client = _replay_client(tmp_path, fixture.sample, html)
+        result = client.fetch_result(
+            doi,
+            {"doi": doi, "landing_page_url": fixture.source_url},
+            None,
+            asset_profile="none",
+        )
+        current = result.article
+        restored = article_from_payload(current.to_dict())
+        markdown = restored.to_ai_markdown(
+            include_refs="all", max_tokens="full_text", asset_profile="all"
+        )
+        assert current.quality.has_fulltext
+        assert all(
+            section.source_selector and source.select_one(section.source_selector)
+            for section in restored.sections
+        )
+        front = " ".join(s.text for s in restored.sections if s.kind == "front_matter")
+        for note in source.select(
+            ".widget-ArticleTopInfo .wi-footnotes .article-footnote"
+        ):
+            assert _dom_key(note) in scientific_text_key(front)
+            for email in note.select('a[href^="mailto:"]'):
+                assert front.count(email["href"]) == 1
+        for owner in source.select(
+            ".widget-items > .article-metadata-panel + .article-section-wrapper > .boxed-text"
+        ):
+            for p in owner.select("p"):
+                assert _dom_key(p) in scientific_text_key(front)
+        for group in source.select(".js-splitview-ref-list > .ref-list:has(> p)"):
+            introduction = group.select_one(":scope > p").get_text(" ", strip=True)
+            label = "".join(group.select_one(".ref .label").stripped_strings)
+            first = next(
+                r for r in restored.references if r.raw.startswith(label + " ")
+            )
+            assert first.group_intro == introduction and introduction not in first.raw
+            index = restored.references.index(first)
+            assert (
+                markdown.index(restored.references[index - 1].raw)
+                < markdown.index(introduction)
+                < markdown.index(first.raw)
+            )
+        for expected, observed in zip(
+            source.select(".js-splitview-ref-list .ref"),
+            restored.references,
+            strict=True,
+        ):
+            for note in expected.select(".ref-body > .ref-note"):
+                assert _dom_key(note) in scientific_text_key(observed.raw)
+            for a in expected.select(".ref-body a[href]"):
+                if a.find_parent(class_="citation-links") is None:
+                    assert urljoin(fixture.source_url, a["href"]) in observed.raw
+        assert "Open figure viewer" not in markdown and "Google Scholar" not in markdown

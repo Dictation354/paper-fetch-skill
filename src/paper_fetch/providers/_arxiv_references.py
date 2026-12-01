@@ -6,7 +6,9 @@ import copy
 import re
 from typing import Any
 
-from ..extraction.html.tables import render_table_markdown, table_placeholder
+from bs4 import NavigableString
+
+from ..extraction.html.tables import render_table_markdown
 from ..models.markdown import normalize_markdown_text
 from ..utils import normalize_text
 from ._arxiv_html import (
@@ -26,16 +28,6 @@ from ._html_section_markdown import (
 from ._reference_doi import reference_doi_match as _reference_doi_match
 
 _REFERENCE_YEAR_PATTERN = re.compile(r"\b((?:18|19|20)\d{2})\b")
-_ARXIV_TABLE_ID_PATTERN = re.compile(
-    r"(?:^|[.])T(?P<number>\d+[A-Za-z]?)\b", flags=re.IGNORECASE
-)
-_ARXIV_ALGORITHM_ID_PATTERN = re.compile(
-    r"(?:^|[.])algorithm(?P<number>\d+)\b", flags=re.IGNORECASE
-)
-_ARXIV_CAPTION_LABEL_PATTERN = re.compile(
-    r"^(?P<label>(?:Table|Algorithm)\s+\d+[A-Za-z]?)[.:]?\s*(?P<caption>.*)$",
-    flags=re.IGNORECASE,
-)
 
 
 def _extract_reference_doi(node: Any) -> str | None:
@@ -83,16 +75,18 @@ def _clean_arxiv_reference_node(node: Any) -> Any:
     if not isinstance(clone, Tag):
         return None
 
+    for links in clone.select(".ltx_bib_links"):
+        label = links.previous_sibling
+        if (
+            links.parent
+            and "ltx_bibblock" in links.parent.get("class", [])
+            and isinstance(label, NavigableString)
+            and label.strip().casefold() == "external links:"
+        ):
+            label.extract()
     for selector in _arxiv_ar5iv_selectors("reference_noise"):
         for match in clone.select(selector):
             match.decompose()
-    for block in _arxiv_select(clone, "reference_blocks"):
-        block_text = normalize_text(block.get_text(" ", strip=True)).lower()
-        if _arxiv_select_one(block, "reference_links") is not None:
-            block.decompose()
-            continue
-        if block_text.startswith(("external links", "cited by")):
-            block.decompose()
     return clone
 
 
@@ -139,12 +133,10 @@ def _candidate_arxiv_bibitems(root: Any) -> list[Any]:
 
 def _extract_arxiv_html_references(root: Any) -> list[dict[str, str | None]]:
     references: list[dict[str, str | None]] = []
-    seen: set[str] = set()
     for node in _candidate_arxiv_bibitems(root):
         raw = _arxiv_reference_text(node)
-        if not raw or raw in seen:
+        if not raw:
             continue
-        seen.add(raw)
         references.append(
             {
                 "raw": raw,
@@ -163,17 +155,7 @@ def _is_arxiv_table_figure(node: Any) -> bool:
         and node.find("table") is not None
         and (
             _arxiv_node_has_class(node, "ltx_table")
-            or (
-                node.find("figcaption", recursive=False) is not None
-                and bool(
-                    re.match(
-                        r"Table\s+\d",
-                        node.find("figcaption", recursive=False).get_text(
-                            " ", strip=True
-                        ),
-                    )
-                )
-            )
+            or node.select_one(":scope > figcaption .ltx_tag_table") is not None
         )
     )
 
@@ -212,78 +194,6 @@ def _is_arxiv_inline_figure_container(node: Any) -> bool:
     ):
         return False
     return not _is_arxiv_table_figure(node) and not _is_arxiv_algorithm_figure(node)
-
-
-def _arxiv_parent_identities(node: Any) -> set[int]:
-    identities: set[int] = set()
-    current = getattr(node, "parent", None)
-    while isinstance(current, Tag):
-        identities.add(id(current))
-        current = getattr(current, "parent", None)
-    return identities
-
-
-def _arxiv_topmost_figure_ancestor(node: Any, article: Any) -> Any:
-    if not isinstance(node, Tag):
-        return None
-    topmost = None
-    current = getattr(node, "parent", None)
-    while isinstance(current, Tag) and current is not article:
-        if current.name == "figure":
-            topmost = current
-        current = getattr(current, "parent", None)
-    return topmost
-
-
-def _replace_arxiv_semantic_node_with_placeholder(
-    node: Any, article: Any, soup: Any, placeholder: str
-) -> None:
-    if not isinstance(node, Tag):
-        return
-    placeholder_node = soup.new_tag("p", attrs={"data-paper-fetch-markdown": "1"})
-    placeholder_node.string = placeholder
-    node.replace_with(placeholder_node)
-
-
-def _arxiv_label_from_identifier(node: Any, *, default_label: str) -> str:
-    if not isinstance(node, Tag):
-        return default_label
-    current: Any = node
-    while isinstance(current, Tag):
-        node_id = normalize_text(str(current.get("id") or ""))
-        table_match = _ARXIV_TABLE_ID_PATTERN.search(node_id)
-        if table_match is not None and default_label.lower() == "table":
-            return f"Table {table_match.group('number')}."
-        algorithm_match = _ARXIV_ALGORITHM_ID_PATTERN.search(node_id)
-        if algorithm_match is not None and default_label.lower() == "algorithm":
-            return f"Algorithm {algorithm_match.group('number')}."
-        current = getattr(current, "parent", None)
-    return default_label
-
-
-def _normalize_arxiv_caption_text(text: str) -> str:
-    return normalize_text(str(text or "").replace("\n", " "))
-
-
-def _arxiv_caption_label_and_text(node: Any, *, default_label: str) -> tuple[str, str]:
-    caption = ""
-    if isinstance(node, Tag):
-        caption_node = node.find("figcaption")
-        if isinstance(caption_node, Tag):
-            caption = _normalize_arxiv_caption_text(
-                render_clean_text_from_html(caption_node)
-            )
-    label = _arxiv_label_from_identifier(node, default_label=default_label)
-    if caption:
-        match = _ARXIV_CAPTION_LABEL_PATTERN.match(caption)
-        if match is not None and match.group("label").lower().startswith(
-            default_label.lower()
-        ):
-            raw_label = normalize_text(match.group("label"))
-            number = raw_label.split(None, 1)[1] if " " in raw_label else ""
-            label = f"{default_label} {number}.".strip() if number else label
-            caption = _normalize_arxiv_caption_text(match.group("caption"))
-    return label, caption
 
 
 def _arxiv_table_markdown_has_body(markdown_text: str) -> bool:
@@ -327,20 +237,12 @@ def _render_arxiv_table_cell(node: Any) -> str:
 def _render_arxiv_table_block(node: Any) -> tuple[str, bool, bool]:
     if not isinstance(node, Tag):
         return "", False, False
-    notes = []
-    for note in node.select("figcaption p[data-paper-fetch-markdown]"):
-        notes.append(render_clean_text_from_html(note))
-        note.decompose()
-    label, caption = _arxiv_caption_label_and_text(node, default_label="Table")
-    if label == "Table" and not caption:
-        label = ""
     markdown = render_table_markdown(
         node,
-        label=label,
-        caption=caption,
+        label="",
+        caption="",
         render_inline_text=_render_arxiv_table_cell,
     )
-    markdown = "\n\n".join([markdown, *notes])
     rendered = _arxiv_table_markdown_has_body(markdown)
     return (
         normalize_markdown_text(markdown),
@@ -380,27 +282,15 @@ def _render_arxiv_listing_lines(listing_node: Any) -> list[str]:
 def _render_arxiv_listing_block(node: Any) -> tuple[str, bool]:
     if not isinstance(node, Tag):
         return "", False
-    listing = (
-        _arxiv_select_one(node, "algorithm_listing") if node.name == "figure" else node
-    )
-    if not isinstance(listing, Tag):
-        return "", False
-    label, caption = _arxiv_caption_label_and_text(node, default_label="Algorithm")
-    heading_line = f"**{label}** {caption}".strip()
-    code_lines = _render_arxiv_listing_lines(listing)
-    if not code_lines:
-        return normalize_markdown_text(heading_line), False
-    escaped_lines = [line.replace("```", "'''") for line in code_lines]
-    return normalize_markdown_text("\n\n".join([heading_line, *escaped_lines])), True
+    code_lines = _render_arxiv_listing_lines(node)
+    return normalize_markdown_text("\n\n".join(code_lines)), bool(code_lines)
 
 
 def _prepare_arxiv_semantic_blocks(article: Any, soup: Any) -> ArxivSemanticPreparation:
     if not isinstance(article, Tag):
-        return ArxivSemanticPreparation(entries=[], diagnostics={}, warnings=[])
+        return ArxivSemanticPreparation(diagnostics={}, warnings=[])
 
-    entries: list[dict[str, Any]] = []
     warnings: list[str] = []
-    selected_ancestor_ids: set[int] = set()
     table_total = 0
     listing_total = 0
     table_rendered = 0
@@ -408,38 +298,21 @@ def _prepare_arxiv_semantic_blocks(article: Any, soup: Any) -> ArxivSemanticPrep
     table_key_value_fallback = 0
     semantic_loss_count = 0
 
-    for node in list(article.find_all(True)):
-        if id(node) in selected_ancestor_ids or selected_ancestor_ids.intersection(
-            _arxiv_parent_identities(node)
-        ):
+    for node in article.select("table, div.ltx_listing"):
+        if node.find_parent("table") or node.find_parent("div", class_="ltx_listing"):
             continue
-
-        kind = ""
-        markdown = ""
-        rendered = False
         key_value_fallback = False
-        if _is_arxiv_algorithm_figure(node):
-            kind = "listing"
-            listing_total += 1
-            markdown, rendered = _render_arxiv_listing_block(node)
-        elif _is_arxiv_table_figure(node):
-            kind = "table"
-            table_total += 1
-            markdown, rendered, key_value_fallback = _render_arxiv_table_block(node)
-        elif _is_arxiv_tabular_table(node) and not any(
-            _is_arxiv_table_figure(parent) for parent in node.parents
+        if _is_arxiv_tabular_table(node) or (
+            node.name == "table" and _is_arxiv_table_figure(node.find_parent("figure"))
         ):
             kind = "table"
             table_total += 1
             markdown, rendered, key_value_fallback = _render_arxiv_table_block(node)
-        elif _is_arxiv_listing_node(node) and not any(
-            _is_arxiv_algorithm_figure(parent) for parent in node.parents
-        ):
+        elif _is_arxiv_listing_node(node):
             kind = "listing"
             listing_total += 1
             markdown, rendered = _render_arxiv_listing_block(node)
-
-        if not kind:
+        else:
             continue
         if not rendered:
             semantic_loss_count += 1
@@ -448,23 +321,15 @@ def _prepare_arxiv_semantic_blocks(article: Any, soup: Any) -> ArxivSemanticPrep
             )
             continue
 
-        placeholder = table_placeholder(len(entries))
-        entries.append(
-            {
-                "kind": kind,
-                "placeholder": placeholder,
-                "markdown": markdown,
-                "key_value_fallback": key_value_fallback,
-            }
-        )
         if kind == "table":
             table_rendered += 1
             if key_value_fallback:
                 table_key_value_fallback += 1
         else:
             listing_rendered += 1
-        selected_ancestor_ids.add(id(node))
-        _replace_arxiv_semantic_node_with_placeholder(node, article, soup, placeholder)
+        block = soup.new_tag("div", attrs={"data-paper-fetch-markdown": "1"})
+        block.string = markdown
+        node.replace_with(block)
 
     diagnostics = {
         "table_block_count": table_total,
@@ -476,6 +341,4 @@ def _prepare_arxiv_semantic_blocks(article: Any, soup: Any) -> ArxivSemanticPrep
         "semantic_block_rendered_count": table_rendered + listing_rendered,
         "semantic_block_loss_count": semantic_loss_count,
     }
-    return ArxivSemanticPreparation(
-        entries=entries, diagnostics=diagnostics, warnings=warnings
-    )
+    return ArxivSemanticPreparation(diagnostics=diagnostics, warnings=warnings)

@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11569
+token_estimate: 11599
 ---
 
 # Global snow drought hot spots and characteristics
@@ -85,7 +85,7 @@ The framework introduced here can be used for a wide range of applications inclu
 
 ## Materials and Methods
 
-### Global Snow Data and Domain
+### Global Snow Data and Domain.
 
 We use SWE from MERRA-2 ([34](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r33)) during October 1980 through September 2018. This global reanalysis has a spatial resolution of 0.5° × 0.625°. Previous studies have shown that MERRA-2 SWE and snow cover estimates are biased relative to observations ([56](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r55)); however, they suggest that MERRA-2’s biases may be smaller than other global SWE products particularly across North America ([57](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r56), [58](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r57)). We acknowledge large data uncertainties in regions such as high mountain Asia (stretching from the Hindu Kush and Tien Shan in the west to the eastern Himalaya), where SWE information is largely missing. Despite this, our standardized snow drought framework (presented below) depends on the individual ranks of the data values—i.e., it depends on their relative relationship to one another instead of their exact magnitudes. Below and in [*SI Appendix*](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials), we also further discuss the ability of our approach to represent periods of drought and surfeit relative to the Snow Data Assimilation System (SNODAS) ([59](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r58), [60](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r59)) and Famine Early Warning System Network (FEWS NET) ([61](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r60)).
 
@@ -93,7 +93,7 @@ We combine the MERRA-2 snow information with the level-3 Moderate Resolution Ima
 
 Using the global domain defined with the SC threshold, we exclude MERRA-2 grid boxes with combined land and land ice fractions below 50%. Furthermore, we only consider grid boxes where at least 75% of a given month (e.g., January) for all years has a nonzero (3-mo) SWE value. For a grid box to be included in the study domain (colored regions in the map in [Fig. 1](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#fig01)), it must meet these criteria for at least one set of 3 mo (e.g., November–December–January, December–January–February, etc.). We exclude areas poleward of ±60° latitude since SC is not available during polar night (given its use of visible frequencies). An additional constraint is that precipitation poleward of ±62.5° latitude is modeled by MERRA-2 ([34](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r33)).
 
-### Standardized Snow Water Equivalent Index
+### Standardized Snow Water Equivalent Index.
 
 We extend the nonparametric approach described by Farahmand and AghaKouchak ([64](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r63)) to standardize a variable, in this case SWE, for drought monitoring. Since SWE has both zero and nonzero values, we randomly perturb values of zero with positive numbers that are smaller than the lowest nonzero data value. The perturbation only occurs for grid boxes meeting the criteria described above. Rather than fitting a specific distribution function to the data, we determine the probabilities associated with the data by computing the empirical Gringorten ([65](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r64)) plotting position:
 
@@ -127,7 +127,7 @@ For locations that satisfy the abovementioned criteria to be included in the stu
 
 Since we use a general drought monitoring framework, it can be applied to other SWE datasets in the future when higher-resolution global snow data become available. Analysis can also be performed at the regional scale. Although our approach has the flexibility to be applied at different time scales, longer time scales (e.g., 6, 12, 24, and 48 mo) do not carry the same meaning as for other drought-related variables (soil moisture and precipitation) since a region with a seasonal snowpack commonly has several consecutive months of no SWE (e.g., complete melt out during the summer). Moreover, it is also possible to use a shorter time scale (e.g., 1 mo) for drought analysis; however, a short time scale can be more sensitive to the occurrence of a single event (snowstorm or melt event), particularly near the beginning of the accumulation season or during the melt season. We therefore use a 3-mo time scale throughout this study. We also restrict snow drought duration analysis to a maximum length of 6 mo for this same reason (November to April in the Northern Hemisphere and May to October in the Southern Hemisphere) even though a drought may be observed during multiple consecutive snow seasons.
 
-### Verification
+### Verification.
 
 To verify the timing and spatial coherence of the snow drought patterns observed using our SWEI method, we do not use ground-based in situ observations (i.e., snow courses and snow pillows) because of the large spatial disparity between a point-scale measurement and the grid-averaged MERRA-2 dataset. Instead, we compare our results with SWE anomalies computed using other available gridded SWE estimates over the contiguous United States (CONUS) and Afghanistan, using SWE from SNODAS and FEWS NET, respectively ([61](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r60)). Selected examples for these regions correspond to case studies presented in [Figs. 2](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#fig02) and [3](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#fig03).
 
@@ -137,7 +137,7 @@ Our verification of the MERRA-2 SWEI ([*SI Appendix*, Figs. S1 and S2](https://w
 
 Despite the verification of our SWEI approach in [*SI Appendix*, Figs. S1 and S2](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials), additional validations and agency partnerships are needed before our snow drought monitoring can be implemented operationally. The following section describes some additional limitations associated with our study.
 
-### Limitations
+### Limitations.
 
 In this study, we utilize MERRA-2 SWE to understand and characterize snow droughts across the globe. We acknowledge that the spatial resolution of MERRA-2 limits our ability to capture the high heterogeneity of SWE that occurs in complex mountainous terrain. Construction of a high-resolution global SWE dataset has not yet been achieved. Given limited availability of SWE observations and information across the globe, large uncertainties in precipitation and SWE estimates can occur, especially in high mountain Asia where ∼800 million people depend on snow and ice melt and face food insecurity issues ([20](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r20), [68](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r68)).
 
@@ -147,25 +147,31 @@ As noted above, we consider SWE at 3-mo time scales, which is commonly used in d
 
 Data supporting the conclusions of this study can be obtained from [https://doi.org/10.6084/m9.figshare.c.5055179](https://doi.org/10.6084/m9.figshare.c.5055179). MERRA-2 data are available from [https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/data\_access/](https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/data_access/). MODIS/Terra monthly snow cover data are available from [https://doi.org/10.5067/MODIS/MOD10CM.006](https://doi.org/10.5067/MODIS/MOD10CM.006). The SNODAS and FEWS NET SWE information used in [*SI Appendix*](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials) over CONUS and Afghanistan can be downloaded from [https://doi.org/10.7265/N5TB14TC](https://doi.org/10.7265/N5TB14TC) and [https://earlywarning.usgs.gov/fews/product/188](https://earlywarning.usgs.gov/fews/product/188), respectively.
 
+## Data Availability
+
 Data deposition: Data supporting the conculsions in this study can be obtained from [https://doi.org/10.6084/m9.figshare.c.5055179](https://doi.org/10.6084/m9.figshare.c.5055179). Modern-Era Retrospective Analysis for Research and Applications, version 2, data are available from [https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/data\_access/](https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/data_access/). Moderate Resolution Imaging Spectroradiometer (MODIS)/Terra monthly snow cover data are available from [https://doi.org/10.5067/MODIS/MOD10CM.006](https://doi.org/10.5067/MODIS/MOD10CM.006). The Snow Data Assimilation System and Famine Early Warning System Network snow water equivalent information used in [*SI Appendix*](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials) over the contiguous United States and Afghanistan can be downloaded from [https://doi.org/10.7265/N5TB14TC](https://doi.org/10.7265/N5TB14TC) and [https://earlywarning.usgs.gov/fews/product/188](https://earlywarning.usgs.gov/fews/product/188), respectively.
 
 ## Acknowledgments
 
 This work was partially supported by the National Science Foundation (NSF) Earth Sciences Postdoctoral Fellowship Award EAR-1725789, NSF Award OAC-1931335, National Aeronautics and Space Administration (NASA) Grant NNX16AO56G, and National Oceanic and Atmospheric Administration (NOAA) Grant NA14OAR4310222.
 
-## Author contributions
-
-L.S.H. and A.A. designed research; L.S.H. performed research; L.S.H. analyzed data; and L.S.H. and A.A. wrote the paper.
-
-## Competing interests
-
-The authors declare no competing interest.
-
-## Supplementary Materials
+## Supporting Information
 
 Appendix (PDF)
 
-[Download, PDF (15.65 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.1915921117/suppl_file/pnas.1915921117.sapp.pdf)
+[pnas.1915921117.sapp.pdf, PDF (15.65 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.1915921117/suppl_file/pnas.1915921117.sapp.pdf)
+
+#### Notes
+
+1
+
+To whom correspondence may be addressed. Email: [lhuning@uci.edu](mailto:lhuning@uci.edu).
+
+Author contributions: L.S.H. and A.A. designed research; L.S.H. performed research; L.S.H. analyzed data; and L.S.H. and A.A. wrote the paper.
+
+#### Competing Interests
+
+The authors declare no competing interest.
 
 ## References (68 total, showing 68)
 
@@ -233,13 +239,13 @@ Appendix (PDF)
 
 32. S. A. Margulis, G. Cortés, M. Girotto, M. Durand, A Landsat-era Sierra Nevada snow reanalysis (1985–2015). *J. Hydrometeorol.* **17**, 1203–1221 (2016). https://doi.org/10.1175/jhm-d-15-0177.1
 
-33. L. S. Huning, A. AghaKouchak, Global snow drought data set. Figshare. https://doi.org/10.6084/m9.figshare.c.5055179. Deposited 9 July 2020.
+33. L. S. Huning, A. AghaKouchak, Global snow drought data set. Figshare. [https://doi.org/10.6084/m9.figshare.c.5055179](https://doi.org/10.6084/m9.figshare.c.5055179). Deposited 9 July 2020.
 
 34. R. Gelaro et al., The Modern-Era Retrospective Analysis for Research and Applications, version 2 (MERRA-2). *J. Clim.* **30**, 5419–5454 (2017). https://doi.org/10.1175/jcli-d-16-0758.1
 
 35. M. J. Hayes, C. Alvord, J. Lowry, Drought indices. *Intermountain West Clim. Summ.* **3**, 2–6 (2007).
 
-36. World Meteorological Organization, Global Water Partnership, Handbook of Drought Indicators and Indices. https://www.droughtmanagement.info/handbook-drought-indicators-and-indices/ (2016). Accessed 5 July 2018.
+36. World Meteorological Organization, Global Water Partnership, Handbook of Drought Indicators and Indices. [https://www.droughtmanagement.info/handbook-drought-indicators-and-indices/](https://www.droughtmanagement.info/handbook-drought-indicators-and-indices/) (2016). Accessed 5 July 2018.
 
 37. M. Svoboda et al., The drought monitor. *Bull. Am. Meteorol. Soc.* **83**, 1181–1190 (2002). https://doi.org/10.1175/1520-0477-83.8.1181
 
@@ -261,9 +267,9 @@ Appendix (PDF)
 
 46. E. H. Bair, A. Abreu Calfa, K. Rittger, J. Dozier, Using machine learning for real-time estimates of snow water equivalent in the watersheds of Afghanistan. *Cryosphere* **12**, 1579–1594 (2018). https://doi.org/10.5194/tc-12-1579-2018
 
-47. International Federation of Red Cross and Red Crescent Societies, Emergency Plan of Action (EPoA) Afghanistan: Drought 2018. https://reliefweb.int/report/afghanistan/afghanistan-drought-emergency-plan-action-epoa-dref-n-mdraf004 (2018). Accessed 25 July 2019.
+47. International Federation of Red Cross and Red Crescent Societies, Emergency Plan of Action (EPoA) Afghanistan: Drought 2018. [https://reliefweb.int/report/afghanistan/afghanistan-drought-emergency-plan-action-epoa-dref-n-mdraf004](https://reliefweb.int/report/afghanistan/afghanistan-drought-emergency-plan-action-epoa-dref-n-mdraf004) (2018). Accessed 25 July 2019.
 
-48. Food and Agriculture Organization of the United Nations, Farmers grappling with Afghanistan drought urgently need seed and animal feed support. http://www.fao.org/news/story/en/item/1171752/icode/ (2018). Accessed 4 June 2019.
+48. Food and Agriculture Organization of the United Nations, Farmers grappling with Afghanistan drought urgently need seed and animal feed support. [http://www.fao.org/news/story/en/item/1171752/icode/](http://www.fao.org/news/story/en/item/1171752/icode/) (2018). Accessed 4 June 2019.
 
 49. C. P. Kelley, S. Mohtadi, M. A. Cane, R. Seager, Y. Kushnir, Climate change in the Fertile Crescent and implications of the recent Syrian drought. *Proc. Natl. Acad. Sci. U.S.A.* **112**, 3241–3246 (2015).
 
@@ -273,7 +279,7 @@ Appendix (PDF)
 
 52. B. Nandintsetseg, M. Shinoda, B. Erdenetsetseg, Contributions of multiple climate hazards and overgrazing to the 2009/2010 winter disaster in Mongolia. *Nat. Hazards* **92**, 109–126 (2018). https://doi.org/10.1007/s11069-017-2954-8
 
-53. International Federation of Red Cross and Red Crescent Societies, Emergency appeal operations update Mongolia: Extreme winter condition. https://reliefweb.int/report/mongolia/mongolia-extreme-winter-condition-mdrmn005-emergency-appeal-operations-update-n-1. Accessed 22 June 2019.
+53. International Federation of Red Cross and Red Crescent Societies, Emergency appeal operations update Mongolia: Extreme winter condition. [https://reliefweb.int/report/mongolia/mongolia-extreme-winter-condition-mdrmn005-emergency-appeal-operations-update-n-1](https://reliefweb.int/report/mongolia/mongolia-extreme-winter-condition-mdrmn005-emergency-appeal-operations-update-n-1). Accessed 22 June 2019.
 
 54. M. Huss et al., Toward mountains without permanent snow and ice. *Earths Future* **5**, 418–435 (2017). https://doi.org/10.1002/2016ef000514
 
@@ -287,11 +293,11 @@ Appendix (PDF)
 
 59. T. Carroll et al., “NOHRSC Operations and the simulation of snow cover properties for the coterminous U.S.” in *Proceedings of the 69th Annual Meeting of the Western Snow Conference*, (Western Snow Conference, 2001), p. 14.
 
-60. National Operational Hydrologic Remote Sensing Center, *Snow Data Assimilation System (SNODAS) Data Products at NSIDC, Version 1*, (National Snow and Ice Data Center, 2004), https://doi.org/10.7265/N5TB14TC.
+60. National Operational Hydrologic Remote Sensing Center, *Snow Data Assimilation System (SNODAS) Data Products at NSIDC, Version 1*, (National Snow and Ice Data Center, 2004), [https://doi.org/10.7265/N5TB14TC](https://doi.org/10.7265/N5TB14TC).
 
-61. Famine Early Warning System Network, Snow Water Equivalent Anomaly with Provinces. (Famine Early Warning System Network) https://earlywarning.usgs.gov/fews/product/188. Accessed 25 July 2019.
+61. Famine Early Warning System Network, Snow Water Equivalent Anomaly with Provinces. (Famine Early Warning System Network) [https://earlywarning.usgs.gov/fews/product/188](https://earlywarning.usgs.gov/fews/product/188). Accessed 25 July 2019.
 
-62. D. K. Hall, G. A. Riggs, *MODIS/Terra Snow Cover Monthly L3 Global 0.05Deg CMG, Version 6*, (NASA National Snow and Ice Data Center Distributed Active Archive Center, 2015), https://doi.org/10.5067/MODIS/MOD10CM.006.
+62. D. K. Hall, G. A. Riggs, *MODIS/Terra Snow Cover Monthly L3 Global 0.05Deg CMG, Version 6*, (NASA National Snow and Ice Data Center Distributed Active Archive Center, 2015), [https://doi.org/10.5067/MODIS/MOD10CM.006](https://doi.org/10.5067/MODIS/MOD10CM.006).
 
 63. D. S. Wilks, *Statistical Methods in the Atmospheric Sciences*, (Academic Press, ed. 2, 2006).
 

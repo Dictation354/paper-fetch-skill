@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17586
+token_estimate: 17616
 ---
 
 # Dryland sensitivity to climate change and variability using nonlinear dynamics
@@ -71,11 +71,11 @@ Using an equation-free, nonlinear time-series analyses ([16](https://www.pnas.or
 
 ## Materials and Methods
 
-### Datasets
+### Datasets.
 
 The Information and Research Institute of Meteorology, Hydrology, and Environment (IRIMHE) of Mongolia monitored climate variables (daily mean air temperature and precipitation) and ANPP at 48 meteorological observation sites. These sites are widely distributed across Mongolian grasslands (spanning 2,160 km in linear distance from the western to eastern Mongolia and 1,050 km from the northern to southern Mongolia; [*SI Appendix*, Fig. S2](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials) and [Table S1](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)) in 1978 to 2017 (note: at some sites, the time series started after 1979). ANPP was calculated as the mean of aboveground plant biomass harvested from four “1 × 1 m” quadrats randomly placed within each station at the beginning, middle, and end of August, within the peak season of plant growth ([56](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r56), [57](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r57)). At each harvest, the locations of the sampling quadrats were moved within each site to avoid the effects of harvesting on the ANPP measures. In addition, we harvested only the current-year shoot of the shrub species to ensure that harvested plant materials can approximate ANPP. Although the number of samples at one time was relatively small, repeated measurements of aboveground plant biomass during the peak growing season would allow the estimation of ANPP at each site. Each station was fenced to avoid damage to observation equipment by livestock. Our time-series analyses require continuous and equidistant data ([16](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r16), [17](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r17)); therefore, we imputed missing values for ANPP up to a maximum of five consecutive years using a Kalman smoother algorithm ([58](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r58)). Sites that had more than five consecutive missing years were removed from the analysis, resulting in 48 of 70 candidate meteorological sites. Toward lower latitude sites, the long-term MAP generally decreased whereas the MAT increased ([Fig. 1 *A* and *B*](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#fig01) and [*SI Appendix*, Table S1](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)). Mongolia is characterized by a dryland climate, and ~70% of annual precipitation falls between June and August. In addition, we observed increasing growing degree days with rising annual mean temperature and summer mean temperature over time ([*SI Appendix*, Fig. S3](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)). As such, our climate measures are conducted on an annual basis, including extreme climatic events in summer, such as drought and extreme precipitation over a long period of time. The vegetation type across all sites was grasslands, including forest steppe, steppe, and desert steppe ([*SI Appendix*, Table S1](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)). Across the datasets of all the 48 sites, 92.7% of ANPP values (ranging from 77.5 to 100%) remained fixed (not imputed) over the time series ([*SI Appendix*, Table S1](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)). There were no missing values for the climate variables.
 
-### Data Processing
+### Data Processing.
 
 At each meteorological site, annual precipitation was calculated as the sum of daily precipitation across a year. Annual mean temperature and summer mean temperature were calculated as the average of mean daily air temperature across a year and the average of mean daily air temperature between June and August (i.e., a growing season), respectively. Here, a year was defined from the beginning of September in the preceding year to the end of August in the focal year. We focused on the role of annual mean temperature as well as summer mean temperature in driving ANPP in the following analyses. Previous studies have suggested that both annual and summer temperatures can affect plant productivity, especially in cold regions ([26](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r26), [33](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r33), [59](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r59)). We also calculated growing degree days (°) as the sum of mean daily temperature above 10 ° in a year.
 
@@ -83,15 +83,15 @@ We calculated the aridity index, known as SPEI, which integrates both precipitat
 
 To quantify climate variabilities, we aggregated yearly data in 6-y moving windows and calculated the coefficient of variation of annual precipitation and SDs of annual mean temperature, summer mean temperature, and annual SPEI. We used the SDs of annual mean temperature, summer mean temperature, and annual SPEI to avoid interference caused by divisions by their mean values closer to zero. The mean ANPP for each window was also calculated. This approach ([11](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r11)) allowed us to directly test the causal effects of climate variability on plant primary productivity. We decided to use overlapping window analyses because nonoverlapping windows reduce the time-series length and may undermine the efficacy of time-series analysis ([16](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r16), [17](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r17)). The potential effects of the overlapping nature of the data on our results were addressed by developing a null test with a surrogate time-series (refer to the next section). To examine the robustness of our results to different time windows, we repeated the time-series analysis using data with 4- and 5-y moving windows.
 
-### Long-Term Trends in Regional Climate
+### Long-Term Trends in Regional Climate.
 
 Long-term trends in climate variables and their variabilities across Mongolia were visualized using a generalized least-squares (GLS) regression with the site as a random effect and the first-order autoregressive processes (AR1). Annual precipitation did not change significantly across the 48 sites from 1978 to 2017 ([*SI Appendix*, Fig. S3<em>A</em>](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)). Over the same period, annual mean temperature and summer mean temperature increased ([*SI Appendix*, Fig. S3 *B* and *C*](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)). Growing degree days also increased steadily over time ([*SI Appendix*, Fig. S3<em>D</em>](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)). Because of rising temperature despite no changes in precipitation amount, annual SPEI has declined, indicating that aridity has increased over time ([*SI Appendix*, Fig. S3<em>E</em>](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)). Furthermore, interannual precipitation variability in 6-y moving windows showed no directional change ([*SI Appendix*, Fig. S3<em>F</em>](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)). Interannual variabilities of annual mean temperature and SPEI have increased significantly over time ([*SI Appendix*, Fig. S3 *G* and *H*](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)).
 
-### Vegetation Shifts along Climatic Gradients
+### Vegetation Shifts along Climatic Gradients.
 
 Vegetation data are not available for the same time-series of ANPP and climate because vegetation surveys were not conducted simultaneously with ANPP measurements. Instead, we used recent observational data of vegetation between 2012 and 2019 at or near the meteorological sites ([*SI Appendix*, Table S2](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)). The sampling locations near the meteorological sites were located on flat areas or gentle slopes where no livestock dung or plants damaged by grazing was evident (i.e., a similar condition to the fenced meteorological sites). At each location, plant species composition was sampled annually at the beginning of August between 2012 and 2019 (note: observation years slightly varied among the locations). Plant species composition was determined along two 50-m permanent lines. Along each line, a 50-cm pole was placed at 25-cm intervals (i.e., 201 points in total), and all plant individuals whose leaves and/or stems touched the pole were identified, and the total number of touches were counted. The abundance of each plant species was then determined by dividing the total number of touches for each species by the total number of points along a line. Data on plant species composition along the two lines were pooled across observation years. To confirm the potential vegetation shifts along climatic gradients across Mongolia ([34](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r34)), we used a generalized linear model with a quasibinomial error structure and a logit link function to analyze the changes in the relative abundance of C3/C4 species, annual/perennial species, and grass/forb/shrub species (defined based on the existing literature) ([34](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r34), [60](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r60)) according to long-term MAP and MAT at each site ([*SI Appendix*, Fig. S4](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)). In accordance with the previous report across Mongolia ([34](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r34)), the relative abundance of C4 ([*SI Appendix*, Fig. S4 *A* and *B*](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)) and annual species ([*SI Appendix*, Fig. S4 *E* and *F*](https://www.pnas.org/lookup/doi/10.1073/pnas.2305050120#supplementary-materials)) increased with decreasing precipitation and increasing temperature.
 
-### Data Analysis
+### Data Analysis.
 
 To determine the potential causal effects of climate variables and their variabilities on ANPP and mean ANPP in moving windows, we used the EDM method to detect causality \[i.e., CCM ([16](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r16))\]. The basic concept of CCM is to use the prediction between variables as a test for causality. If variable X (e.g., precipitation) had a causal effect on variable Y (e.g., productivity), then the causal information of variable X should be present in Y. The attractor recovered for variable Y should be able to predict the state of variable X. The prediction skill of cross-mapping (cross-map skill) was measured using Pearson’s correlation coefficient (ρ) between the predicted and observed X values. This procedure was repeated using a subset of the time series X with different lengths. When the cross-map skill from variable Y to X improves with the time-series length (i.e., convergence), variable X has a causal effect on Y ([16](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r16)). Theoretical details of the CCM algorithm can be found in previous studies ([16](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r16), [17](https://www.pnas.org/doi/full/10.1073/pnas.2305050120#r17)).
 
@@ -129,11 +129,17 @@ T.S., S.L.C., J.A.R., G.B., E.B., and T.K. designed research; T.S., S.L.C., J.A.
 
 The authors declare no competing interest.
 
-## Supplementary Materials
+## Supporting Information
 
 Appendix 01 (PDF)
 
-[Download, PDF (1.59 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2305050120/suppl_file/pnas.2305050120.sapp.pdf)
+[pnas.2305050120.sapp.pdf, PDF (1.59 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2305050120/suppl_file/pnas.2305050120.sapp.pdf)
+
+#### Notes
+
+1
+
+To whom correspondence may be addressed. Email: [sasaki-takehiro-kw@ynu.ac.jp](mailto:sasaki-takehiro-kw@ynu.ac.jp).
 
 ## References (68 total, showing 68)
 
@@ -271,4 +277,4 @@ Appendix 01 (PDF)
 
 67. R Development Core Team, *R: A Language and Environment for Statistical Computing* (R Foundation for Statistical Computing, 2021).
 
-68. T. Sasaki et al., Data for the paper: Dryland sensitivity to climate change and variability using nonlinear dynamics. Figshare. https://doi.org/10.6084/m9.figshare.23898690.v1. Deposited 7 August 2023.
+68. T. Sasaki et al., Data for the paper: Dryland sensitivity to climate change and variability using nonlinear dynamics. Figshare. [https://doi.org/10.6084/m9.figshare.23898690.v1](https://doi.org/10.6084/m9.figshare.23898690.v1). Deposited 7 August 2023.

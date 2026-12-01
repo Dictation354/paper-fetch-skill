@@ -8,10 +8,26 @@ source: "frontiers_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9620
+token_estimate: 9877
 ---
 
 # Ocean acidification and warming modify stimulatory benthos effects on sediment functioning: An experimental study on two ecosystem engineers
+
+## Author notes
+
+Edited by: Panagiotis D. Dimitriou, University of Crete, Greece
+
+## Author notes
+
+Reviewed by: Eva Chatzinikolaou, Hellenic Centre for Marine Research, Greece; Ulisse Cardini, Anton Dohrn Zoological Station Naples, Italy
+
+## Author notes
+
+\*Correspondence: Carl Van Colen, [carl.vancolen@ugent.be](mailto:carl.vancolen@ugent.be)
+
+## Author notes
+
+This article was submitted to Marine Ecosystem Ecology, a section of the journal Frontiers in Marine Science
 
 ## Abstract
 
@@ -31,7 +47,7 @@ In the present work, two microcosm experiments were conducted, where sediments a
 
 ### 2.1 Field sampling
 
-Sediment for all experiments was collected in June 2019 at station 780 (N:51°28.292’, E:3°3.523’) in the Belgian part of the North Sea; this station is characterized by fine sandy sediments with an organic carbon content of 0.40% and nitrogen content of 0.04-0.07% (Braeckman et al., 2014). Multiple Van Veen grabs were deployed from the Research Vessel Simon Stevin. On board of the ship, sediment was first sieved over a 1-mm mesh to eliminate all macrofauna. Subsequently, the sediment was thoroughly mixed before placing it in the experimental set-up. *Abra alba* individuals were collected at the same station and with the same gear on August 27<sup>th</sup> 2019. *Lanice conchilega* individuals were collected at an intertidal sandy beach in Boulogne-sur-Mer (Nord Pas-de-Calais, France: N: 50.7345, E:1.5881) on July 4<sup>th</sup> of the same year; we decided to collect the latter species from intertidal sediments since Van Veen grabs damage these organisms and we wanted to ensure collection of complete, undamaged and similarly sized tubes. *Lanice conchilega* specimens were transported to the laboratory in buckets with sediment and aerated seawater within 4 h after collection, and were incubated in circulating aerated seawater at *in situ* conditions in a climate-controlled room (**Table 1**). Water flow (approximately 500 L.h<sup>-1</sup>) was established between two tanks; one incubation tank (120 L) holding the cores with sediment and macrofauna (see 2.2), and one storage tank (80 L) with the pump. On a weekly basis, 30 L of seawater was refreshed to maintain ambient salinity and avoid nutrient build-up. All systems were subjected to a 12:12 h light:dark regime in a temperature-controlled room.
+Sediment for all experiments was collected in June 2019 at station 780 (N:51°28.292’, E:3°3.523’) in the Belgian part of the North Sea; this station is characterized by fine sandy sediments with an organic carbon content of 0.40% and nitrogen content of 0.04-0.07% (Braeckman et al., 2014). Multiple Van Veen grabs were deployed from the Research Vessel Simon Stevin. On board of the ship, sediment was first sieved over a 1-mm mesh to eliminate all macrofauna. Subsequently, the sediment was thoroughly mixed before placing it in the experimental set-up. *Abra alba* individuals were collected at the same station and with the same gear on August 27<sup>th</sup> 2019. *Lanice conchilega* individuals were collected at an intertidal sandy beach in Boulogne-sur-Mer (Nord Pas-de-Calais, France: N: 50.7345, E:1.5881) on July 4<sup>th</sup> of the same year; we decided to collect the latter species from intertidal sediments since Van Veen grabs damage these organisms and we wanted to ensure collection of complete, undamaged and similarly sized tubes. *Lanice conchilega* specimens were transported to the laboratory in buckets with sediment and aerated seawater within 4 h after collection, and were incubated in circulating aerated seawater at *in situ* conditions in a climate-controlled room ( **Table 1** ). Water flow (approximately 500 L.h<sup>-1</sup>) was established between two tanks; one incubation tank (120 L) holding the cores with sediment and macrofauna (see 2.2), and one storage tank (80 L) with the pump. On a weekly basis, 30 L of seawater was refreshed to maintain ambient salinity and avoid nutrient build-up. All systems were subjected to a 12:12 h light:dark regime in a temperature-controlled room.
 
 Table 1
 
@@ -42,22 +58,22 @@ Water chemistry over the duration of the experiments: temperature, total pH, sal
 | Treatment                                        | Control        | Acidification  | Temperature    | Climate Change |
 | ------------------------------------------------ | -------------- | -------------- | -------------- | -------------- |
 | **Temperature (° C)**                            | 18.3 ± 0.8     | 19.4 ± 0.9     | 21.1 ± 0.9     | 21.9 ± 1.4     |
-| **pH<sub>T</sub>** | 8.1 ± 0.2 | 7.7 ± 0.3 | 8.1 ± 0.2 | 7.7 ± 0.2 |
+| **pH<sub>T</sub>**                               | 8.1 ± 0.2      | 7.7 ± 0.3      | 8.1 ± 0.2      | 7.7 ± 0.2      |
 | **Salinity**                                     | 37.1 ± 1.4     | 37.4 ± 1.9     | 37.4 ± 1.7     | 37.9 ± 1.7     |
-| **pCO<sub>2</sub> (μatm)** | 496.3 ± 65.0 | 1515.7 ± 420.5 | 488.4 ± 67.8 | 1297.2 ± 195.2 |
-| **TA (μmol kg<sup>-1</sup>)** | 2608.8 ± 3.4 | 2608.6 ± 4.3 | 2607.8 ± 4.1 | 2606.7 ± 3.0 |
-| $\text{HCO}_{3}^{-}$ **(μmol kg<sup>-1</sup>)** | 2094.5 ± 163.8 | 2326.3 ± 42.9 | 2039.7 ± 173.3 | 2315.2 ± 34.4 |
-| $\text{CO}_{3}^{2 -}$ **(μmol kg<sup>-1</sup>)** | 210.5 ± 19.5 | 115.3 ± 17.4 | 232.9 ± 20.6 | 119.0 ± 14.2 |
+| **pCO<sub>2</sub> (μatm)**                       | 496.3 ± 65.0   | 1515.7 ± 420.5 | 488.4 ± 67.8   | 1297.2 ± 195.2 |
+| **TA (μmol kg<sup>-1</sup>)**                    | 2608.8 ± 3.4   | 2608.6 ± 4.3   | 2607.8 ± 4.1   | 2606.7 ± 3.0   |
+| $\text{HCO}_{3}^{-}$ **(μmol kg<sup>-1</sup>)**  | 2094.5 ± 163.8 | 2326.3 ± 42.9  | 2039.7 ± 173.3 | 2315.2 ± 34.4  |
+| $\text{CO}_{3}^{2 -}$ **(μmol kg<sup>-1</sup>)** | 210.5 ± 19.5   | 115.3 ± 17.4   | 232.9 ± 20.6   | 119.0 ± 14.2   |
 | **Ωar**                                          | 3.2 ± 1.1      | 1.8 ± 0.8      | 3.6 ± 1.1      | 1.8 ± 0.8      |
 | **Ωc**                                           | 4.7 ± 1.5      | 2.6 ± 1.2      | 5.2 ± 1.7      | 2.7 ± 1.1      |
 | <strong>*Abra alba*</strong>                     |                |                |                |                |
 | **Temperature (° C)**                            | 19.3 ± 0.5     | 19.4 ± 0.4     | 22.1 ± 0.8     | 22.4 ± 0.7     |
-| **pH<sub>T</sub>** | 8.2 ± 0.03 | 7.9 ± 0.08 | 8.2 ± 0.8 | 7.9 ± 0.07 |
+| **pH<sub>T</sub>**                               | 8.2 ± 0.03     | 7.9 ± 0.08     | 8.2 ± 0.8      | 7.9 ± 0.07     |
 | **Salinity**                                     | 34.2 ± 0.9     | 34.0 ± 0.8     | 34.7 ± 1.3     | 35.0 ± 1.5     |
-| **pCO<sub>2</sub> (μatm)** | 316.9 ± 21.9 | 632.9 ± 126.5 | 285.5 ± 21.7 | 611.4 ± 105.6 |
-| **TA (μmol kg<sup>-1</sup>)** | 2605 ± 1.3 | 2605.8 ± 0.9 | 2604.5 ± 2.8 | 2603.8 ± 0.5 |
-| $\text{HCO}_{3}^{-}$ **(μmol kg<sup>-1</sup>)** | 1986 ± 30.6 | 2210.4 ± 57.5 | 1889.7 ± 41.3 | 2153.3 ± 61.2 |
-| $\text{CO}_{3}^{2 -}$ **(μmol kg<sup>-1</sup>)** | 257.2 ± 13.2 | 164.2 ± 24.5 | 297.4 ± 17.2 | 187.0 ± 25.6 |
+| **pCO<sub>2</sub> (μatm)**                       | 316.9 ± 21.9   | 632.9 ± 126.5  | 285.5 ± 21.7   | 611.4 ± 105.6  |
+| **TA (μmol kg<sup>-1</sup>)**                    | 2605 ± 1.3     | 2605.8 ± 0.9   | 2604.5 ± 2.8   | 2603.8 ± 0.5   |
+| $\text{HCO}_{3}^{-}$ **(μmol kg<sup>-1</sup>)**  | 1986 ± 30.6    | 2210.4 ± 57.5  | 1889.7 ± 41.3  | 2153.3 ± 61.2  |
+| $\text{CO}_{3}^{2 -}$ **(μmol kg<sup>-1</sup>)** | 257.2 ± 13.2   | 164.2 ± 24.5   | 297.4 ± 17.2   | 187.0 ± 25.6   |
 | **Ωar**                                          | 3.9 ± 0.2      | 2.5 ± 0.4      | 4.5 ± 0.3      | 2.9 ± 0.4      |
 | **Ωca**                                          | 5.7 ± 0.3      | 3.6 ± 0.5      | 6.6 ± 0.4      | 4.1 ± 0.6      |
 
@@ -65,7 +81,7 @@ Standard deviation is given for each value. All tanks were kept at control value
 
 ### 2.2 Experimental set-up and seawater manipulation
 
-Separate experiments were conducted with *A. alba* (from 01/07/2019 to 12/08/2019) and with *L. conchilega* (from 02/09/2019 to 18/10/2019). 32 Plexiglas cores (10 cm internal diameter) were used in each experiment in order to establish a total of 4 replicates for the 4 seawater condition treatments for each of the two sediment types (with and without macrofauna). All cores were filled with sieved and mixed sediment up to approximately 10 cm and distributed over 16 tank systems, 4 replicate tanks for each of the 4 treatments. Sediment (volume = 0.772 ± 0.006 L) was allowed to settle and stabilize for 7 days, after which *A. alba* or *L. conchilega* individuals were added at natural densities (*A. alba*: n = 9, *L. conchilega*: n = 6; Van Hoey et al., 2014) to one core in each tank). A fully crossed experimental design with the factors temperature (ambient or elevated), pH (ambient or lowered) and exposure time (3 or 6 weeks), was followed to investigate the effects of climate change on macrofauna and their effect on sediment biogeochemistry. After one (*L. conchilega*) and two (*A. alba*) weeks of acclimatization to ambient conditions, seawater pH was lowered by 0.1 unit per day and temperature was elevated by 1°C per day over a period of three days following a commonly applied gradual change for continental shelf benthos from temperate regions (e.g. Widdicombe and Needham, 2007, Matoo et al., 2013; Voet et al., 2022). Seawater pH manipulation (-0.3 units) was achieved using an IKS Aquastar Industrial control system with pH glass electrodes through the bubbling of pure CO<sub>2</sub>. PH electrodes were 2-point calibrated on a weekly basis with Hanna instrument buffer solutions (pH 4.01 and 7.01). The climate room was set at ambient temperature and an external heating system (Teco Refrigeration technologies; Model: TK2000) was used to manipulate seawater temperature (+3°C). Temperature and pH were logged every 15 minutes with the IKS Aquastar system. Twice a week, organisms were fed 5 mL of commercial Shellfish Diet 1800, corresponding roughly to 125 mgC m<sup>-3</sup> (Reed Mariculture Inc., composed of 40% *Isochrysis*, 15% *Pavlova*, 25% *Tetraselmis* and 20% *Thalassiosira weissflogii*) diluted in 16 L of seawater and distributed equally in the 16 tanks. On a weekly basis, salinity was measured with a portable conductivity meter (YSI 30M salinity system). Temperature and pH were measured every week with a portable pH/conductivity meter (Metrohm; Model: 914). This pH electrode was calibrated using a TRIS buffer to allow conversion of the continuously measured pH (NBS) data to total (pH) scale (Dickson, 2010). Weekly water samples were taken from each tank and filtered through GF/C filter papers for total alkalinity (TA) measurements. The samples were kept at 4° C until analysis *via* titration using a HydroFIA TA (CONTROS Systems & Solutions GmbH) at the Flanders Marine Institute (VLIZ). Carbonate chemistry parameters (pH<sub>T</sub>, pCO<sub>2</sub>, $\text{HCO}_{3}^{-}$, $\text{CO}_{3}^{2 -}$, Ωc and Ωa) were derived from the measured values for temperature, pH, salinity and TA *via* CO2SYS software (Pierrot et al., 2011)(**Table 1**). Mortality was checked daily and dead organisms (*L. conchilega:* n = 2, *A. alba:* n = 61) were removed to avoid nutrient build-up.
+Separate experiments were conducted with *A. alba* (from 01/07/2019 to 12/08/2019) and with *L. conchilega* (from 02/09/2019 to 18/10/2019). 32 Plexiglas cores (10 cm internal diameter) were used in each experiment in order to establish a total of 4 replicates for the 4 seawater condition treatments for each of the two sediment types (with and without macrofauna). All cores were filled with sieved and mixed sediment up to approximately 10 cm and distributed over 16 tank systems, 4 replicate tanks for each of the 4 treatments. Sediment (volume = 0.772 ± 0.006 L) was allowed to settle and stabilize for 7 days, after which *A. alba* or *L. conchilega* individuals were added at natural densities (*A. alba*: n = 9, *L. conchilega*: n = 6; Van Hoey et al., 2014) to one core in each tank ). A fully crossed experimental design with the factors temperature (ambient or elevated), pH (ambient or lowered) and exposure time (3 or 6 weeks), was followed to investigate the effects of climate change on macrofauna and their effect on sediment biogeochemistry. After one (*L. conchilega*) and two (*A. alba*) weeks of acclimatization to ambient conditions, seawater pH was lowered by 0.1 unit per day and temperature was elevated by 1°C per day over a period of three days following a commonly applied gradual change for continental shelf benthos from temperate regions (e.g. Widdicombe and Needham, 2007, Matoo et al., 2013; Voet et al., 2022). Seawater pH manipulation (-0.3 units) was achieved using an IKS Aquastar Industrial control system with pH glass electrodes through the bubbling of pure CO<sub>2</sub>. PH electrodes were 2-point calibrated on a weekly basis with Hanna instrument buffer solutions (pH 4.01 and 7.01). The climate room was set at ambient temperature and an external heating system (Teco Refrigeration technologies; Model: TK2000) was used to manipulate seawater temperature (+3°C). Temperature and pH were logged every 15 minutes with the IKS Aquastar system. Twice a week, organisms were fed 5 mL of commercial Shellfish Diet 1800, corresponding roughly to 125 mgC m<sup>-3</sup> (Reed Mariculture Inc., composed of 40% *Isochrysis*, 15% *Pavlova*, 25% *Tetraselmis* and 20% *Thalassiosira weissflogii*) diluted in 16 L of seawater and distributed equally in the 16 tanks. On a weekly basis, salinity was measured with a portable conductivity meter (YSI 30M salinity system). Temperature and pH were measured every week with a portable pH/conductivity meter (Metrohm; Model: 914). This pH electrode was calibrated using a TRIS buffer to allow conversion of the continuously measured pH (NBS) data to total (pH) scale (Dickson, 2010). Weekly water samples were taken from each tank and filtered through GF/C filter papers for total alkalinity (TA) measurements. The samples were kept at 4° C until analysis *via* titration using a HydroFIA TA (CONTROS Systems & Solutions GmbH) at the Flanders Marine Institute (VLIZ). Carbonate chemistry parameters (pH<sub>T</sub>, pCO<sub>2</sub>, $\text{HCO}_{3}^{-}$, $\text{CO}_{3}^{2 -}$, Ωc and Ωa) were derived from the measured values for temperature, pH, salinity and TA *via* CO2SYS software (Pierrot et al., 2011)( **Table 1** ). Mortality was checked daily and dead organisms (*L. conchilega:* n = 2, *A. alba:* n = 61) were removed to avoid nutrient build-up.
 
 ### 2.3 Flux measurements and sampling
 
@@ -79,7 +95,7 @@ $$
 \text{SCOC~=~}\frac{dC}{dt}\frac{V}{A}
 $$
 
-where $\frac{dC}{dt}$ is the change in oxygen concentration in the overlying water (in mmol L<sup>−1</sup>  d<sup>−1</sup>), V is the volume of the overlying water (in L), and A is the sediment surface area (in m<sup>2</sup>).
+where $\frac{dC}{dt}$ is the change in oxygen concentration in the overlying water (in mmol L<sup>−1</sup> d<sup>−1</sup>), V is the volume of the overlying water (in L), and A is the sediment surface area (in m<sup>2</sup>).
 
 Nutrient fluxes were calculated as the difference between the nutrient concentrations at the end and start of the incubation. After the closed-core incubations after 3 weeks of incubation, the cores were reconnected to the normal water circulation, in order to be sampled again after 6 weeks of incubation.
 
@@ -99,7 +115,7 @@ Differences in survival of study organisms between treatments at the end of incu
 
 ### 3.1 Macrofauna survival
 
-There was no significant temperature, pH or interaction effect on the survival of *L. conchilega.* Increased seawater temperature did, however, significantly reduce the survival of *A. alba* (p-value< 0.05), decreasing its survival by 34 (± 0.08) % after 6 weeks of incubation under both warmed conditions (i.e. warming; 50 ± 19%,and climate change: 42 ± 13%) compared to the control (67 ± 15%) and ocean acidification (72 ± 11%) conditions (**Figure 1**; **Table 2**).
+There was no significant temperature, pH or interaction effect on the survival of *L. conchilega.* Increased seawater temperature did, however, significantly reduce the survival of *A. alba* (p-value< 0.05), decreasing its survival by 34 (± 0.08) % after 6 weeks of incubation under both warmed conditions (i.e. warming; 50 ± 19%,and climate change: 42 ± 13%) compared to the control (67 ± 15%) and ocean acidification (72 ± 11%) conditions ( **Figure 1** ; **Table 2** ).
 
 Table 2
 
@@ -110,19 +126,19 @@ Linear mixed effects models comparing OPD and biogeochemical cycling in differen
 | Survival           |     |        |         |          |
 | *OW*               | 1   | 12     | 9.527   | 0.00942  |
 | OPD                |     |        |         |          |
-| *OA: OW*          | 1   | 12     | 5.6471  | 0.03499  |
+| *OA : OW*          | 1   | 12     | 5.6471  | 0.03499  |
 | *Organism*         | 1   | 15     | 53.4393 | 0.001    |
 | SCOC               |     |        |         |          |
-| *OA: Organism*    | 1   | 37.453 | 4.5313  | 0.039920 |
+| *OA : Organism*    | 1   | 37.453 | 4.5313  | 0.039920 |
 | *Time*             | 1   | 37.479 | 12.6190 | 0.01051  |
 | *Organism*         | 1   | 37.453 | 19.1636 | 0.001    |
 | Nitrifrication     |     |        |         |          |
-| *OA: OW:Organism* | 1   | 29.07  | 4.826   | 0.03616  |
-| *OA: Organism*    | 1   | 29.07  | 1.3098  | 0.0196   |
+| *OA : OW:Organism* | 1   | 29.07  | 4.826   | 0.03616  |
+| *OA : Organism*    | 1   | 29.07  | 1.3098  | 0.0196   |
 | *Time*             | 1   | 30.735 | 29.4607 | 0.001    |
 | *Organism*         | 1   | 29.07  | 31.5985 | 0.001    |
 | Denitrification    |     |        |         |          |
-| *OA: OW:Organism* | 1   | 37.619 | 9.9398  | 0.00322  |
+| *OA : OW:Organism* | 1   | 37.619 | 9.9398  | 0.00322  |
 | *Time*             | 1   | 37.619 | 5.5406  | 0.023909 |
 | *OW*               | 1   | 28.954 | 4.1962  | 0.049678 |
 | *Organism*         | 1   | 37.619 | 6.1005  | 0.018168 |
@@ -137,7 +153,7 @@ Effects of temperature and pH on the survival rate of *A. alba* and *L. conchile
 
 #### 3.2.1 Lanice conchilega
 
-The presence of *L. conchilega* significantly increased OPD by 31 (± 1) %, compared to cores with no *L. conchilega* individuals present (**Figure 2**). Furthermore, *L. conchilega* increased SCOC by 28% under ambient conditions, whereas stimulation in an acidified environment was even greater with a 37 (± 8) % increase (**Table 3**, interaction effect of OA and organism presence; **Figure 3**; pairwise p-value< 0.001). Similarly, acidified conditions increased the stimulatory effect of *L. conchilega* on nitrification and denitrification, with respective increases of 41 (± 7) % and 25 (± 7) %, when comparing all non-acidified treatments with all acidified treatments (**Table 3**, interaction effect of OA and organism; **Figure 3**; pairwise p-values< 0.001). On average the highest stimulation was found in the CC treatment, although this effect was not significant (p-value = 0.842). Experimental duration did not affect fluxes, therefore time was pooled in the graphic representation of the results (**Figure 3**).
+The presence of *L. conchilega* significantly increased OPD by 31 (± 1) %, compared to cores with no *L. conchilega* individuals present ( **Figure 2** ). Furthermore, *L. conchilega* increased SCOC by 28% under ambient conditions, whereas stimulation in an acidified environment was even greater with a 37 (± 8) % increase ( **Table 3** , interaction effect of OA and organism presence; **Figure 3** ; pairwise p-value< 0.001). Similarly, acidified conditions increased the stimulatory effect of *L. conchilega* on nitrification and denitrification, with respective increases of 41 (± 7) % and 25 (± 7) %, when comparing all non-acidified treatments with all acidified treatments ( **Table 3** , interaction effect of OA and organism; **Figure 3** ; pairwise p-values< 0.001). On average the highest stimulation was found in the CC treatment, although this effect was not significant (p-value = 0.842). Experimental duration did not affect fluxes, therefore time was pooled in the graphic representation of the results ( **Figure 3** ).
 
 Table 3
 
@@ -148,14 +164,14 @@ Linear mixed effects models comparing OPD and biogeochemical cycling in differen
 | OPD             |     |        |         |          |
 | *Organism*      | 1   | 13     | 37.7055 | 0.001    |
 | SCOC            |     |        |         |          |
-| *OA: Organism* | 1   | 40.367 | 6.4167  | 0.015291 |
+| *OA : Organism* | 1   | 40.367 | 6.4167  | 0.015291 |
 | *OA*            | 1   | 46.814 | 10.0819 | 0.002648 |
 | *Organism*      | 1   | 41.515 | 43.7920 | 0.001    |
 | Nitrifrication  |     |        |         |          |
-| *OA: Organism* | 1   | 50.342 | 6.4009  | 0.01458  |
+| *OA : Organism* | 1   | 50.342 | 6.4009  | 0.01458  |
 | *Organism*      | 1   | 41.763 | 18.5983 | 0.001    |
 | Denitrification |     |        |         |          |
-| *OA: Organism* | 1   | 48.271 | 5.7905  | 0.019989 |
+| *OA : Organism* | 1   | 48.271 | 5.7905  | 0.019989 |
 | *Organism*      | 1   | 40.012 | 18.4244 | 0.0001   |
 
 Only significant effects are presented in the table.
@@ -170,11 +186,11 @@ Effect of *Lanice conchilega* presence (present: orange bars, absent: grey bars)
 
 #### 3.2.2 Abra alba
 
-Experimental duration significantly affected nitrification and denitrification rates, with respective decreases of 23 (± 6) % and 22 (± 1) % after six weeks of incubation compared to three weeks of incubation (**Table 2**, Time effect; **Figure 1**).
+Experimental duration significantly affected nitrification and denitrification rates, with respective decreases of 23 (± 6) % and 22 (± 1) % after six weeks of incubation compared to three weeks of incubation ( **Table 2** , Time effect; **Figure 1** ).
 
-*Abra alba* presence increased OPD by 27 (± 6) % in all treatments, when compared to all cores without *A. alba* presence (**Table 2**, organism effect; **Figure 2**). Irrespective of the presence of *A. alba*, the interaction of seawater pH and temperature significantly affected OPD (**Table 2**, interaction effect of OA and OW; **Figure 2**). On average, OPD in sediments with Abra was deeper in CTRL when compared to OW, OA or CC (17%, 19%, and 6%, respectively).
+*Abra alba* presence increased OPD by 27 (± 6) % in all treatments, when compared to all cores without *A. alba* presence ( **Table 2** , organism effect; **Figure 2** ). Irrespective of the presence of *A. alba*, the interaction of seawater pH and temperature significantly affected OPD ( **Table 2** , interaction effect of OA and OW; **Figure 2** ). On average, OPD in sediments with Abra was deeper in CTRL when compared to OW, OA or CC (17%, 19%, and 6%, respectively).
 
-In non-acidified conditions, *A. alba* significantly stimulated SCOC resulting in an increase of 35 (± 15) % averaged over time (**Table 2**, interaction effect of OA and organism; **Figure 4**; pairwise p-value< 0.001). Although the stimulation was on average larger in the CC treatment with *A. alba*, the statistical comparison revealed that SCOC rates did not differ significantly between the sediment with and without *A.alba* in the CC treatment (p = 0.086). This stimulatory effect was absent under acidified conditions. Nitrification and denitrification were both stimulated by the presence of *A. alba* in a control environment (pairwise p-value = 0.001 and 0.010 respectively). This stimulatory effect was absent when either seawater temperature was raised (OW) or pH was lowered (OA) (pairwise p-values all< 0.05). However, nitrification and denitrification rates were stimulated by the presence of *A. alba* under combined warming and acidification, i.e. the CC scenario, with an increase of 61 (± 5) % and 110 (± 1) % averaged over time respectively (pairwise p-values: 0.008 and 0.010 respectively; **Table 2**: OW, OA and organism interaction effect; **Figure 4**).
+In non-acidified conditions, *A. alba* significantly stimulated SCOC resulting in an increase of 35 (± 15) % averaged over time ( **Table 2** , interaction effect of OA and organism; **Figure 4** ; pairwise p-value< 0.001). Although the stimulation was on average larger in the CC treatment with *A. alba*, the statistical comparison revealed that SCOC rates did not differ significantly between the sediment with and without *A.alba* in the CC treatment (p = 0.086). This stimulatory effect was absent under acidified conditions. Nitrification and denitrification were both stimulated by the presence of *A. alba* in a control environment (pairwise p-value = 0.001 and 0.010 respectively). This stimulatory effect was absent when either seawater temperature was raised (OW) or pH was lowered (OA) (pairwise p-values all< 0.05). However, nitrification and denitrification rates were stimulated by the presence of *A. alba* under combined warming and acidification, i.e. the CC scenario, with an increase of 61 (± 5) % and 110 (± 1) % averaged over time respectively (pairwise p-values: 0.008 and 0.010 respectively; **Table 2** : OW, OA and organism interaction effect; **Figure 4** ).
 
 ![Figure 4](https://www.frontiersin.org/files/Articles/1101972/xml-images/fmars-10-1101972-g004.webp)
 
@@ -188,7 +204,7 @@ Laboratory and climate change conditions had no effect on *Lanice conchilega* su
 
 *Abra alba* and *Lanice conchilega* individuals increased oxygen penetration depth in an environment with ambient pH and temperature which corroborates the found stimulatory effect on biogeochemical cycling of both species under those conditions. Pumping activity of *Lanice conchilega* increased oxygen penetration by 1.32 (± 0.16) mm which is similar to the 1.2 mm increase found for similar organism densities by Braeckman et al. (2010). Interestingly, even though *L. conchilega* is known to increase pumping frequency in a similarly acidified environment by 30% (Vlaminck et al., 2022a), oxygen penetration depth did not differ across treatments suggesting that in this experiment seawater conditions did not affect tube structure or ventilation magnitude which could lead to change in oxygenation depth (Kristensen et al., 2012). Such increased pumping frequency allows the worm to renew the O<sub>2</sub> pool faster in order to cope with the higher metabolic cost associated with inhabiting low pH environments (Briffa et al., 2012; Turner et al., 2015). This was for example also observed for the polychaete *Alitta virens* (Godbold and Solan, 2013) while a similar bio-irrigation response to other environmental stressors, like hypoxia and increased temperature, has been found for different polychaete species (Kristensen, 1983; Forster and Graf, 1995; Ouellette et al., 2004). The pumping of *L. conchilega* transports nitrate into the sediment and increases the availability of oxygen in deeper layers of the sediment (Forster and Graf, 1995), increasing the surface for coupled nitrification-denitrifcation, stimulating these processes. Foshtomi et al. (2018) furthermore proofs that *L. conchilega* influences the composition and density of denitrifying communities by changing the availability of nitrate. Higher diversity at depth was observed in *L. conchilega* patches, resulting in high denitrification rates. Increased irrigation activity under low pH conditions can thus explain the observed increased nitrification and denitrifcation rates under simulated ocean acidification and climate change in our study. Warming did however not significantly affect this species contribution to biogeochemical cycling, most likely due to the abovementioned tolerance to temperature fluctuations.
 
-*A. alba* did not stimulate nitrogen cycling in ocean acidification or ocean warming conditions as was the case under ambient and climate change conditions. After 6 weeks of incubation, the stimulatory effect was greatest under ambient conditions where sediment oxygenation was, on average, the deepest in comparison to the other treatments. In a similarly acidified environment, *A. alba* reduced respiration and feeding, especially suspension feeding which is known to create the greatest subsurface advective flows (and hence stimulatory effects *via* sediment oxygenation) by tellinid bivalves (Volkenborn et al., 2012; Vlaminck et al., 2022a). These behavioral changes reduce the uptake of low-pH seawater, thereby limiting possible physiological costs related to hypercapnia but at the same time also reduce particle mixing and bio-irrigation, which can therefore explain the observed absence of *A. alba* contribution on all measured functions (SCOC, nitrification and denitrification) under ocean acidification in this study. Interestingly, when combined with warming (i.e. the climate change treatment), *A.alba* did stimulate nitrogen cycling under reduced pH. This difference can possibly be attributed to the lower costs for calcification with higher temperature (Clarke, 1993; Mancuso et al., 2019) as demonstrated by the higher saturation state of calcite and aragonite in both warmer treatments (**Table 1**). This may leave more energy for feeding and maneuvering in comparison to the single pH treatment where warming was not present, thereby stimulating biogeochemical cycling. This effect however seems to decrease with time when densities dropped at warmer temperatures, i.e. the ocean warming and climate change treatments. Braeckman et al. (2010) studied the effect of *A.alba* density on bioturbation and its contribution to sediment biogeochemistry. They found decreasing bioturbation rates and ammonium effluxes with decreasing density of *A. alba*. After six weeks of incubation only four *A. alba* individuals remained in the warmer treatments in our study, which is a similar density as the lowest that was used by Braeckman et al. (2010), where bioturbation was 78% lower compared to natural densities. Our study shows that at such reduced densities the stimulatory effect can disappear especially in the warming treatment where biogeochemical cycling is boosted in the absence of *A. alba*.
+*A. alba* did not stimulate nitrogen cycling in ocean acidification or ocean warming conditions as was the case under ambient and climate change conditions. After 6 weeks of incubation, the stimulatory effect was greatest under ambient conditions where sediment oxygenation was, on average, the deepest in comparison to the other treatments. In a similarly acidified environment, *A. alba* reduced respiration and feeding, especially suspension feeding which is known to create the greatest subsurface advective flows (and hence stimulatory effects *via* sediment oxygenation) by tellinid bivalves (Volkenborn et al., 2012; Vlaminck et al., 2022a). These behavioral changes reduce the uptake of low-pH seawater, thereby limiting possible physiological costs related to hypercapnia but at the same time also reduce particle mixing and bio-irrigation, which can therefore explain the observed absence of *A. alba* contribution on all measured functions (SCOC, nitrification and denitrification) under ocean acidification in this study. Interestingly, when combined with warming (i.e. the climate change treatment), *A.alba* did stimulate nitrogen cycling under reduced pH. This difference can possibly be attributed to the lower costs for calcification with higher temperature (Clarke, 1993; Mancuso et al., 2019) as demonstrated by the higher saturation state of calcite and aragonite in both warmer treatments ( **Table 1** ). This may leave more energy for feeding and maneuvering in comparison to the single pH treatment where warming was not present, thereby stimulating biogeochemical cycling. This effect however seems to decrease with time when densities dropped at warmer temperatures, i.e. the ocean warming and climate change treatments. Braeckman et al. (2010) studied the effect of *A.alba* density on bioturbation and its contribution to sediment biogeochemistry. They found decreasing bioturbation rates and ammonium effluxes with decreasing density of *A. alba*. After six weeks of incubation only four *A. alba* individuals remained in the warmer treatments in our study, which is a similar density as the lowest that was used by Braeckman et al. (2010), where bioturbation was 78% lower compared to natural densities. Our study shows that at such reduced densities the stimulatory effect can disappear especially in the warming treatment where biogeochemical cycling is boosted in the absence of *A. alba*.
 
 In conclusion, we show that ocean warming and acidification change the contribution of macrofauna to benthic ecosystem functioning, i.e. biogeochemical cycling. Declines in macrofauna activity or density, as observed for *A. alba*, will ultimately lead to major changes in the contribution of benthos to global nitrogen and carbon cycling (Sweetman et al., 2017; Snelgrove et al., 2018). However other effects, such as observed for *L. conchilega*, where ocean acidification increased the contribution of this species to overall sediment metabolism and biogeochemical cycling, could mitigate such reduced sediment functioning related to climate change. The variable results for both key-species depending on physiological tolerance and behavioral plasticity highlight the difficulty to upscale population studies to the community and ecosystem level (Ehrnsten et al., 2020).
 
@@ -211,6 +227,10 @@ Sampling at sea was performed with logistic support from the Research Vessel Sim
 ## Conflict of interest
 
 The authors declare that the research was conducted in the absence of any commercial or financial relationships that could be construed as a potential conflict of interest.
+
+## Publisher’s note
+
+All claims expressed in this article are solely those of the authors and do not necessarily represent those of their affiliated organizations, or those of the publisher, the editors and the reviewers. Any product that may be evaluated in this article, or claim that may be made by its manufacturer, is not guaranteed or endorsed by the publisher.
 
 ## Supplementary material
 

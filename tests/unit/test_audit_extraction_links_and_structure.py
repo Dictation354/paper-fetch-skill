@@ -4,10 +4,7 @@ from bs4 import BeautifulSoup
 
 from paper_fetch.extraction.html.object_links import prepare_retained_object_links
 from paper_fetch.markdown.images import short_image_alt
-from paper_fetch.providers._acs_html import (
-    acs_before_block_normalization,
-    render_acs_table,
-)
+from paper_fetch.providers._acs_html import render_acs_table
 from paper_fetch.providers._article_markdown_jats import parse_jats_xml
 from paper_fetch.providers._html_section_markdown import render_container_markdown
 
@@ -94,7 +91,6 @@ def test_acs_segments_share_label_and_lift_spanning_model_once():
     </div></article>""",
         "lxml",
     )
-    acs_before_block_normalization(soup.article)
     assert len(soup.select(".table-wrap")) == 1
     markdown = render_acs_table(
         soup.select_one(".table-wrap"), label="Table 2", caption="Source caption"
@@ -111,33 +107,27 @@ def test_acs_segments_share_label_and_lift_spanning_model_once():
 
 
 def test_frontiers_shared_entry_preserves_six_filename_identities():
-    from paper_fetch.models import ArticleModel, Asset, Metadata, Section
-    from paper_fetch.providers.frontiers import _retain_frontiers_supplementary_section
+    from paper_fetch.models.builders import article_from_markdown
+    from paper_fetch.providers.frontiers import parse_frontiers_xml
 
-    article = ArticleModel(
-        doi=None,
-        source="frontiers_xml",
-        metadata=Metadata(title="Paper"),
-        sections=[
-            Section(
-                heading="Supplementary Material",
-                level=2,
-                kind="supplementary",
-                text="Author statement.\n\n- [Source dataset](https://example.org/data)",
-            )
-        ],
-        assets=[
-            Asset(
-                kind="supplementary",
-                heading="Supplementary material",
-                anchor_key=f"SM{i}",
-                source_href=f"Table_{i}.docx",
-                original_url="https://example.org/p#supplementary",
-            )
-            for i in range(1, 7)
-        ],
+    links = "".join(
+        f'<supplementary-material id="SM{i}" xlink:href="Table_{i}.docx"/>'
+        for i in range(1, 7)
     )
-    _retain_frontiers_supplementary_section(article)
+    xml = f"""<article xmlns:xlink="http://www.w3.org/1999/xlink"><body>
+    <sec sec-type="supplementary-material"><title>Supplementary Material</title>
+    <p>Author statement. <ext-link xlink:href="https://example.org/data">Source dataset</ext-link></p>
+    {links}</sec></body></article>""".encode()
+    extraction = parse_frontiers_xml(xml, source_url="https://example.org/p")
+    assert extraction is not None
+    article = article_from_markdown(
+        source="frontiers_xml",
+        doi=None,
+        metadata={"title": "Paper"},
+        markdown_text=extraction.markdown_text,
+        body_sections=extraction.body_sections,
+        assets=extraction.assets,
+    )
     markdown = article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
     assert markdown.count("## Supplementary") == 1
     assert "[Source dataset](https://example.org/data)" in markdown

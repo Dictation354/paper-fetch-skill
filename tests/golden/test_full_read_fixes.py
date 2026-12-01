@@ -325,8 +325,18 @@ def assert_record(case, fixture, source, article, markdown):
                         "https://doi.org/" + url.removeprefix("info:doi/")
                     ) in markdown
     elif kind == "availability":
-        assert len(source.select("#data-availability-1, #data-availability-2")) == 2
-        assert markdown.count("## Data Availability") == 1
+        zones = source.select("#data-availability-1, #data-availability-2")
+        assert len(zones) == 2
+        headings = [zone.find(["h2", "h3"]).get_text(" ", strip=True) for zone in zones]
+        assert [
+            section.heading
+            for section in article.sections
+            if section.kind == "data_availability" and section.heading
+        ] == headings
+        for heading in set(headings):
+            assert markdown.splitlines().count("## " + heading) == headings.count(
+                heading
+            )
         assert "Data deposition" in markdown
     elif kind == "frontiers":
         capture = golden_criteria_asset(

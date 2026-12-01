@@ -133,3 +133,90 @@ def test_xml_keywords_and_graphical_abstract_reach_final_article():
         for section in article.sections
         if section.kind == "body"
     )
+
+
+def test_xml_source_roles_wrappers_repetitions_and_reference_notes_survive_codec():
+    from dataclasses import asdict
+
+    from paper_fetch.models.codec import article_from_payload
+
+    source = b"""<article><head><abstract xml:lang="de"><abstract-sec><simple-para>Abstract.</simple-para></abstract-sec></abstract></head>
+    <body><sections><section id="parent"><section-title>Supplementary data</section-title>
+    <wrapper><para>Initial observation.</para><section id="nested"><section-title>Graphical abstract</section-title>
+    <para>Repeated observation.</para></section><para>Repeated observation.</para></wrapper>
+    <data-availability id="local"><section-title>Access</section-title><para>Local declaration.</para></data-availability>
+    <para>Research continues.</para></section></sections></body>
+    <tail><bibliography><section-title>References</section-title><bibliography-sec>
+    <bib-reference><source-text>A source about metrics.</source-text></bib-reference>
+    <para>Independent bibliography note.</para></bibliography-sec></bibliography></tail></article>"""
+    raw = build_provider_payload(
+        provider="elsevier",
+        route_kind="xml",
+        source_url="https://api.elsevier.com",
+        content_type="text/xml",
+        body=source,
+    )
+    article = ElsevierClient(None, {}).to_article_model(
+        {"doi": "10.1016/test", "title": "A paper"}, raw
+    )
+    restored = article_from_payload(asdict(article))
+    assert restored.sections == article.sections
+    assert restored.sections[0].language == "de"
+    assert [(s.heading, s.kind, s.source_selector) for s in restored.sections[1:6]] == [
+        ("Supplementary data", "body", "#parent"),
+        ("Graphical abstract", "body", "#nested"),
+        ("", "body", "#parent"),
+        ("Access", "data_availability", "#local"),
+        ("", "body", "#parent"),
+    ]
+    assert restored.sections[-1].kind == "back_matter"
+    markdown = restored.to_ai_markdown(
+        max_tokens="full_text", include_refs="all", asset_profile="all"
+    )
+    offset = 0
+    for text in (
+        "## Supplementary data",
+        "Initial observation.",
+        "### Graphical abstract",
+        "Repeated observation.",
+        "Repeated observation.",
+        "Local declaration.",
+        "Research continues.",
+        "Independent bibliography note.",
+        "A source about metrics.",
+    ):
+        offset = markdown.index(text, offset) + len(text)
+    assert markdown.count("Repeated observation.") == 2
+
+
+def test_distinct_xml_figures_can_share_one_download_and_caption():
+    xml = b"""<article><body><section><section-title>Figures</section-title>
+    <para><display><figure id="first"><label>Figure 1</label><caption><simple-para>Same observation.</simple-para></caption><link locator="gr1"/></figure></display></para>
+    <para>Between objects.</para>
+    <para><display><figure id="second"><label>Figure 2</label><caption><simple-para>Same observation.</simple-para></caption><link locator="gr1"/></figure></display></para></section></body></article>"""
+    structure = build_article_structure(
+        provider="elsevier",
+        metadata={},
+        xml_body=xml,
+        xml_path=Path("article.xml"),
+        assets=[
+            {
+                "asset_type": "image",
+                "source_ref": "gr1",
+                "source_url": "https://example.test/fig.jpg",
+            }
+        ],
+    )
+    assert structure is not None
+    text = "\n".join(structure.body_lines)
+    assert (
+        text.count("https://example.test/fig.jpg")
+        == text.count("Same observation.")
+        == 2
+    )
+    assert (
+        text.index("![Figure 1]")
+        < text.index("Between objects.")
+        < text.index("![Figure 2]")
+    )
+    assert {entry["key"] for entry in structure.figure_entries} == {"first", "second"}

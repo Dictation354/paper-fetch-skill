@@ -6,7 +6,7 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17763
+token_estimate: 17786
 ---
 
 # Assessing Air–Sea Surface Turbulent Heat Fluxes from Reanalyses Using Concurrent Shipboard Measurements
@@ -14,6 +14,8 @@ token_estimate: 17763
 ## Abstract
 
 Air–sea surface turbulent heat fluxes are crucial to forming accurate weather and climate predictions. However, there is considerable disagreement among current reanalysis products. The study assesses biases in these products using concurrent shipboard measurements of air temperature, barometric pressure, relative humidity, and upper-ocean temperature taken along two transbasin expendable bathythermograph (XBT) transects in the North Atlantic between 2020 and 2022. Following a quality control procedure, the data from shipboard measurements and hourly ERA5 and 6-hourly NCEP-2 reanalysis data were collocated to the locations and time of the XBT profile data. Our analyses show that mean biases among the three products are not statistically significant for all variables, but the biases for individual cases can be large. XBT could reliably estimate SST in the mixed layer, with a good comparison with the reanalysis products. Additionally, the correlation between the shipboard measurements and reanalyses is high (*r* &gt; 0.9) for all variables except relative humidity (RH). Specifically, RH shows a correlation slightly lower between shipboard and ERA5 data (*r* = 0.84) and much lower between NCEP-2 and the other products (*r* = 0.42 for shipboard and *r* = 0.46 for ERA5 data). The collocated data were then used to compute the surface latent and sensible heat fluxes in four scenarios using the Coupled Ocean–Atmosphere Response Experiment flux algorithm version 3.6: in situ data with satellite winds, in situ data with ERA5 winds, ERA5 data, and NCEP-2 data. Overall, ERA5-based fluxes agree better with the shipboard estimates of both latent and sensible heat fluxes than NCEP-2-based fluxes, pointing to the importance of higher-resolution reanalysis to improve air–sea flux estimates.
+
+*Corresponding author*: Shenfu Dong, [shenfu.dong@noaa.gov](mailto:shenfu.dong@noaa.gov)
 
 ## 1. Introduction
 
@@ -220,11 +222,15 @@ No significant spatial trends were detected for biases in MSLP or WS, nor do the
 
 Here, we compare the turbulent (latent and sensible) heat fluxes derived from the measured variables and estimate the sensitivity of these fluxes on the variables from the scenarios outlined in [section 3e](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#s3e). Key statistical characteristics of the THF estimates from all four scenarios and their comparisons are shown in [Tables 1](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#tbl1) and [2](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#tbl2) and [Fig. 7](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#fig7). [Table 1](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#tbl1) compares the mean, median, and standard deviation of THF. Regular numbers are derived from 103 data samples when fluxes from all four scenarios are available, and the bold numbers correspond to values derived from 837 data samples when fluxes from scenarios 2–4 are available. [Table 2](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#tbl2) shows the differences and correlations of THF estimates between different scenarios.
 
-**Table 1.** Means, medians, and standard deviations of LHF and SHF estimates from all four scenarios (defined in [section 3e](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#s3e)). Regular numbers are derived from cases when flux estimates are available for all four scenarios (103 data points). Bold numbers are derived from cases when flux estimates are available for scenarios 2–4 (837 data points). All values are measured in watts per square meter. For all products, positive represents the direction into the atmosphere.
+**Table 1.**
+
+Means, medians, and standard deviations of LHF and SHF estimates from all four scenarios (defined in [section 3e](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#s3e)). Regular numbers are derived from cases when flux estimates are available for all four scenarios (103 data points). Bold numbers are derived from cases when flux estimates are available for scenarios 2–4 (837 data points). All values are measured in watts per square meter. For all products, positive represents the direction into the atmosphere.
 
 ![Table 1](https://journals.ametsoc.org/view/journals/atot/41/12/full-JTECH-D-24-0028.1-t1.jpg)
 
-**Table 2.** Means, medians, and standard deviations of the differences between LHF and SHF from all four scenarios and their correlation coefficients. Flux labels adhere to the following convention: OBS–ERA5 (1–3) represents the fluxes calculated from ERA5 data subtracted from the fluxes calculated from observed data, with the numbers in parentheses showing the associated COARE scenario numbers. Fluxes are assessed in watts per meter square.
+**Table 2.**
+
+Means, medians, and standard deviations of the differences between LHF and SHF from all four scenarios and their correlation coefficients. Flux labels adhere to the following convention: OBS–ERA5 (1–3) represents the fluxes calculated from ERA5 data subtracted from the fluxes calculated from observed data, with the numbers in parentheses showing the associated COARE scenario numbers. Fluxes are assessed in watts per meter square.
 
 ![Table 2](https://journals.ametsoc.org/view/journals/atot/41/12/full-JTECH-D-24-0028.1-t2.jpg)
 
@@ -276,11 +282,11 @@ These biases present challenges for the reanalysis flux calculations. Specifical
 
 Heat exchange between the atmosphere and ocean is an important process reflecting the interaction of the coupled climate system and affecting regional and global climate and weather ([Trenberth and Fasullo 2010](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#bib45); [Booth et al. 2017](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#bib5)). Global air–sea heat fluxes have been used in numerous aspects of climate studies over many time scales and are needed to evaluate coupled atmosphere–ocean models and weather forecasting models (e.g., [Cronin et al. 2019](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#bib14)). Accurate estimates of air–sea heat fluxes are also important for evaluating regional and global heat budgets and for inferring or assessing oceanic meridional heat transports (e.g., [Trenberth and Caron 2001](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#bib44); [Grist and Josey 2003](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#bib23); [Trenberth et al. 2019](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#bib46)). However, commonly used reanalysis flux products can differ by 100 W m<sup>−2</sup> or more due to biases in flux-related variables ([Dong et al. 2010](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#bib15); [Zhang et al. 2016](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#bib49); [Pokhrel et al. 2020](https://journals.ametsoc.org/view/journals/atot/41/12/JTECH-D-24-0028.1.xml#bib35)). VOS ships provide a great cost-effective platform to obtain simultaneous near-surface variables with good spatial coverage. Results presented in this study from analyzing data collected in the subtropical North Atlantic demonstrate the potential to improve turbulent flux estimates by reducing biases in near-surface atmospheric variables using VOS ships.
 
-## Acknowledgments
+## Acknowledgments.
 
 The authors thank NOAA-NWP and NOAA-GOMO for the funding, NOAA/AOML for the support and for the XBT network program, and the NOAA engineering group for developing, installing, and carrying out the meteorological observations. The authors also thank the Hapag-Lloyd Company for allowing the installation of weather stations on its container ships and the crew for deploying XBTs. This work was carried out under the University of Miami/CIMAS Cooperative Agreement NA20OAR4320472. The authors thank the William M. Lapenta NOAA Student Internship Program of summer 2022, which made this work possible.
 
-## Data availability statement
+## Data availability statement.
 
 The ERA5 reanalysis was downloaded from the Copernicus Climate Change Service Climate Data Store ([https://cds.climate.copernicus.eu/](https://cds.climate.copernicus.eu/)). The NCEP-2 reanalysis was downloaded from the NOAA Physical Sciences Laboratory ([https://psl.noaa.gov/data/gridded/data.ncep.reanalysis2.html](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis2.html)). The XBT data are available at the NOAA AOML webpage ([https://www.aoml.noaa.gov/phod/hdenxbt/index.php](https://www.aoml.noaa.gov/phod/hdenxbt/index.php)). The satellite altimeter wind data are available at [ftp://avisoftp.cnes.fr/AVISO/pub/](http://ftp://avisoftp.cnes.fr/AVISO/pub/) and [ftp://ftp.star.nesdis.noaa.gov/pub/sod/lsa/cs2igdr/](http://ftp://ftp.star.nesdis.noaa.gov/pub/sod/lsa/cs2igdr/). The AODN portal can be accessed at [https://portal.aodn.org.au/](https://portal.aodn.org.au/). Weather station data are available at [https://www.aoml.noaa.gov/ftp/pub/phod/soopdata/XBT/](https://www.aoml.noaa.gov/ftp/pub/phod/soopdata/XBT/).
 
@@ -288,98 +294,98 @@ The ERA5 reanalysis was downloaded from the Copernicus Climate Change Service Cl
 
 - Bailey, R. J., H. E. Phillips, and G. Meyers, 1989: Relevance to TOGA of systematic XBT errors. <em>Proceedings of the Western Pacific International Meeting and Workshop on TOGA COARE</em>, J. Picaut et al., Eds., Ostrom, Noumea, New Caledonia, 775–784.
 
-- Bellucci, A., and Coauthors, 2021: Air-sea interaction over the Gulf Stream in an ensemble of HighResMIP present climate simulations. <em>Climate Dyn.</em>, **56**, 2093–2111, https://doi.org/10.1007/s00382-020-05573-z.
+- Bellucci, A., and Coauthors, 2021: Air-sea interaction over the Gulf Stream in an ensemble of HighResMIP present climate simulations. <em>Climate Dyn.</em>, **56**, 2093–2111, [https://doi.org/10.1007/s00382-020-05573-z](https://doi.org/10.1007/s00382-020-05573-z).
 
-- Bishop, S. P., R. J. Small, F. O. Bryan, and R. A. Tomas, 2017: Scale dependence of midlatitude air–sea interaction. <em>J. Climate</em>, **30**, 8207–8221, https://doi.org/10.1175/JCLI-D-17-0159.1.
+- Bishop, S. P., R. J. Small, F. O. Bryan, and R. A. Tomas, 2017: Scale dependence of midlatitude air–sea interaction. <em>J. Climate</em>, **30**, 8207–8221, [https://doi.org/10.1175/JCLI-D-17-0159.1](https://doi.org/10.1175/JCLI-D-17-0159.1).
 
-- Blanc, T. V., 1987: Accuracy of bulk-method-determined flux, stability, and sea surface roughness. <em>J. Geophys. Res.</em>, **92**, 3867–3876, https://doi.org/10.1029/JC092iC04p03867.
+- Blanc, T. V., 1987: Accuracy of bulk-method-determined flux, stability, and sea surface roughness. <em>J. Geophys. Res.</em>, **92**, 3867–3876, [https://doi.org/10.1029/JC092iC04p03867](https://doi.org/10.1029/JC092iC04p03867).
 
-- Booth, J. F., Y.-O. Kwon, S. Ko, R. J. Small, and R. Msadek, 2017: Spatial patterns and intensity of the surface storm tracks in CMIP5 models. <em>J. Climate</em>, **30**, 4965–4981, https://doi.org/10.1175/JCLI-D-16-0228.1.
+- Booth, J. F., Y.-O. Kwon, S. Ko, R. J. Small, and R. Msadek, 2017: Spatial patterns and intensity of the surface storm tracks in CMIP5 models. <em>J. Climate</em>, **30**, 4965–4981, [https://doi.org/10.1175/JCLI-D-16-0228.1](https://doi.org/10.1175/JCLI-D-16-0228.1).
 
-- Bourassa, M. A., D. M. Legler, J. J. O’Brien, and S. R. Smith, 2003: SeaWinds validation with research vessels. <em>J. Geophys. Res.</em>, **108**, 3019, https://doi.org/10.1029/2001JC001028.
+- Bourassa, M. A., D. M. Legler, J. J. O’Brien, and S. R. Smith, 2003: SeaWinds validation with research vessels. <em>J. Geophys. Res.</em>, **108**, 3019, [https://doi.org/10.1029/2001JC001028](https://doi.org/10.1029/2001JC001028).
 
-- Brodeau, L., B. Barnier, S. K. Gulev, and C. Woods, 2017: Climatologically significant effects of some approximations in the bulk parameterizations of turbulent air–sea fluxes. <em>J. Phys. Oceanogr.</em>, **47**, 5–28, https://doi.org/10.1175/JPO-D-16-0169.1.
+- Brodeau, L., B. Barnier, S. K. Gulev, and C. Woods, 2017: Climatologically significant effects of some approximations in the bulk parameterizations of turbulent air–sea fluxes. <em>J. Phys. Oceanogr.</em>, **47**, 5–28, [https://doi.org/10.1175/JPO-D-16-0169.1](https://doi.org/10.1175/JPO-D-16-0169.1).
 
-- Brunke, M. A., X. Zeng, and S. Anderson, 2002: Uncertainties in sea surface turbulent flux algorithms and data sets. <em>J. Geophys. Res.</em>, **107**, 3141, https://doi.org/10.1029/2001JC000992.
+- Brunke, M. A., X. Zeng, and S. Anderson, 2002: Uncertainties in sea surface turbulent flux algorithms and data sets. <em>J. Geophys. Res.</em>, **107**, 3141, [https://doi.org/10.1029/2001JC000992](https://doi.org/10.1029/2001JC000992).
 
-- Campos, R. M., 2023: Analysis of spatial and temporal criteria for altimeter collocation of significant wave height and wind speed data in deep waters. <em>Remote Sens.</em>, **15**, 2203, https://doi.org/10.3390/rs15082203.
+- Campos, R. M., 2023: Analysis of spatial and temporal criteria for altimeter collocation of significant wave height and wind speed data in deep waters. <em>Remote Sens.</em>, **15**, 2203, [https://doi.org/10.3390/rs15082203](https://doi.org/10.3390/rs15082203).
 
-- Campos, R. M., J.-H. G. M. Alves, S. G. Penny, and V. Krasnopolsky, 2020: Global assessments of the NCEP Ensemble Forecast System using altimeter data. <em>Ocean Dyn.</em>, **70**, 405–419, https://doi.org/10.1007/s10236-019-01329-4.
+- Campos, R. M., J.-H. G. M. Alves, S. G. Penny, and V. Krasnopolsky, 2020: Global assessments of the NCEP Ensemble Forecast System using altimeter data. <em>Ocean Dyn.</em>, **70**, 405–419, [https://doi.org/10.1007/s10236-019-01329-4](https://doi.org/10.1007/s10236-019-01329-4).
 
-- Campos, R. M., C. B. Gramcianinov, R. de Camargo, and P. L. da Silva Dias, 2022: Assessment and calibration of ERA5 severe winds in the Atlantic Ocean using satellite data. <em>Remote Sens.</em>, **14**, 4918, https://doi.org/10.3390/rs14194918.
+- Campos, R. M., C. B. Gramcianinov, R. de Camargo, and P. L. da Silva Dias, 2022: Assessment and calibration of ERA5 severe winds in the Atlantic Ocean using satellite data. <em>Remote Sens.</em>, **14**, 4918, [https://doi.org/10.3390/rs14194918](https://doi.org/10.3390/rs14194918).
 
-- Camuffo, D., A. della Valle, and F. Becherini, 2017: A critical analysis of one standard and five methods to monitor surface wetness and time-of-wetness. <em>Theor. Appl. Climatol.</em>, **132**, 1143–1151, https://doi.org/10.1007/s00704-017-2167-9.
+- Camuffo, D., A. della Valle, and F. Becherini, 2017: A critical analysis of one standard and five methods to monitor surface wetness and time-of-wetness. <em>Theor. Appl. Climatol.</em>, **132**, 1143–1151, [https://doi.org/10.1007/s00704-017-2167-9](https://doi.org/10.1007/s00704-017-2167-9).
 
-- Cheng, L., J. Zhu, R. Cowley, T. Boyer, and S. Wijffels, 2014: Time, probe type, and temperature variable bias corrections to historical expendable bathythermograph observations. <em>J. Atmos. Oceanic Technol.</em>, **31**, 1793–1825, https://doi.org/10.1175/JTECH-D-13-00197.1.
+- Cheng, L., J. Zhu, R. Cowley, T. Boyer, and S. Wijffels, 2014: Time, probe type, and temperature variable bias corrections to historical expendable bathythermograph observations. <em>J. Atmos. Oceanic Technol.</em>, **31**, 1793–1825, [https://doi.org/10.1175/JTECH-D-13-00197.1](https://doi.org/10.1175/JTECH-D-13-00197.1).
 
-- Cronin, M. F., and Coauthors, 2019: Air-sea fluxes with a focus on heat and momentum. <em>Front. Mar. Sci.</em>, **6**, 430, https://doi.org/10.3389/fmars.2019.00430.
+- Cronin, M. F., and Coauthors, 2019: Air-sea fluxes with a focus on heat and momentum. <em>Front. Mar. Sci.</em>, **6**, 430, [https://doi.org/10.3389/fmars.2019.00430](https://doi.org/10.3389/fmars.2019.00430).
 
-- Dong, S., S. T. Gille, J. Sprintall, and E. J. Fetzer, 2010: Assessing the potential of the Atmospheric Infrared Sounder (AIRS) surface temperature and specific humidity in turbulent heat flux estimates in the Southern Ocean. <em>J. Geophys. Res.</em>, **115**, C05013, https://doi.org/10.1029/2009JC005542.
+- Dong, S., S. T. Gille, J. Sprintall, and E. J. Fetzer, 2010: Assessing the potential of the Atmospheric Infrared Sounder (AIRS) surface temperature and specific humidity in turbulent heat flux estimates in the Southern Ocean. <em>J. Geophys. Res.</em>, **115**, C05013, [https://doi.org/10.1029/2009JC005542](https://doi.org/10.1029/2009JC005542).
 
-- Edson, J. B., and Coauthors, 2013: On the exchange of momentum over the open ocean. <em>J. Phys. Oceanogr.</em>, **43**, 1589–1610, https://doi.org/10.1175/JPO-D-12-0173.1.
+- Edson, J. B., and Coauthors, 2013: On the exchange of momentum over the open ocean. <em>J. Phys. Oceanogr.</em>, **43**, 1589–1610, [https://doi.org/10.1175/JPO-D-12-0173.1](https://doi.org/10.1175/JPO-D-12-0173.1).
 
-- Eymard, L., and Coauthors, 1999: Surface fluxes in the North Atlantic current during CATCH/FASTEX. <em>Quart. J. Roy. Meteor. Soc.</em>, **125**, 3563–3599, https://doi.org/10.1002/qj.49712556121.
+- Eymard, L., and Coauthors, 1999: Surface fluxes in the North Atlantic current during CATCH/FASTEX. <em>Quart. J. Roy. Meteor. Soc.</em>, **125**, 3563–3599, [https://doi.org/10.1002/qj.49712556121](https://doi.org/10.1002/qj.49712556121).
 
-- Fairall, C. W., E. F. Bradley, J. E. Hare, A. A. Grachev, and J. B. Edson, 2003: Bulk parameterization of air–sea fluxes: Updates and verification for the COARE algorithm. <em>J. Climate</em>, **16**, 571–591, https://doi.org/10.1175/1520-0442(2003)016<0571:BPOASF&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(2003)016<0571:bpoasf>2.0.co;2
+- Fairall, C. W., E. F. Bradley, J. E. Hare, A. A. Grachev, and J. B. Edson, 2003: Bulk parameterization of air–sea fluxes: Updates and verification for the COARE algorithm. <em>J. Climate</em>, **16**, 571–591, [https://doi.org/10.1175/1520-0442(2003)016<0571:BPOASF&gt;2.0.CO;2](https://doi.org/10.1175/1520-0442%282003%29016%3C0571:BPOASF%3E2.0.CO;2).
 
-- Fairall, C. W., and Coauthors, 2011: Implementation of the Coupled Ocean-Atmosphere Response Experiment flux algorithm with CO<sub>2</sub>, dimethyl sulfide, and O<sub>3</sub>. <em>J. Geophys. Res.</em>, **116**, C00F09, https://doi.org/10.1029/2010JC006884.
+- Fairall, C. W., and Coauthors, 2011: Implementation of the Coupled Ocean-Atmosphere Response Experiment flux algorithm with CO<sub>2</sub>, dimethyl sulfide, and O<sub>3</sub>. <em>J. Geophys. Res.</em>, **116**, C00F09, [https://doi.org/10.1029/2010JC006884](https://doi.org/10.1029/2010JC006884).
 
-- Frankignoul, C., and K. Hasselmann, 1977: Stochastic climate models, Part II Application to sea-surface temperature anomalies and thermocline variability. <em>Tellus</em>, **29A**, 289–305, https://doi.org/10.3402/tellusa.v29i4.11362.
+- Frankignoul, C., and K. Hasselmann, 1977: Stochastic climate models, Part II Application to sea-surface temperature anomalies and thermocline variability. <em>Tellus</em>, **29A**, 289–305, [https://doi.org/10.3402/tellusa.v29i4.11362](https://doi.org/10.3402/tellusa.v29i4.11362).
 
-- Goes, M., E. Babcock, F. Bringas, P. Ortner, and G. Goni, 2017: The impact of improved thermistor calibration on the expendable bathythermograph profile data. <em>J. Atmos. Oceanic Technol.</em>, **34**, 1947–1961, https://doi.org/10.1175/JTECH-D-17-0024.1.
+- Goes, M., E. Babcock, F. Bringas, P. Ortner, and G. Goni, 2017: The impact of improved thermistor calibration on the expendable bathythermograph profile data. <em>J. Atmos. Oceanic Technol.</em>, **34**, 1947–1961, [https://doi.org/10.1175/JTECH-D-17-0024.1](https://doi.org/10.1175/JTECH-D-17-0024.1).
 
-- Goni, G. J., and Coauthors, 2019: More than 50 years of successful continuous temperature section measurements by the global expendable bathythermograph network, its integrability, societal benefits, and future. <em>Front. Mar. Sci.</em>, **6**, 452, https://doi.org/10.3389/fmars.2019.00452.
+- Goni, G. J., and Coauthors, 2019: More than 50 years of successful continuous temperature section measurements by the global expendable bathythermograph network, its integrability, societal benefits, and future. <em>Front. Mar. Sci.</em>, **6**, 452, [https://doi.org/10.3389/fmars.2019.00452](https://doi.org/10.3389/fmars.2019.00452).
 
-- Grist, J. P., and S. A. Josey, 2003: Inverse analysis adjustment of the SOC air–sea flux climatology using ocean heat transport constraints. <em>J. Climate</em>, **16**, 3274–3295, https://doi.org/10.1175/1520-0442(2003)016<3274:IAAOTS&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(2003)016<3274:iaaots>2.0.co;2
+- Grist, J. P., and S. A. Josey, 2003: Inverse analysis adjustment of the SOC air–sea flux climatology using ocean heat transport constraints. <em>J. Climate</em>, **16**, 3274–3295, [https://doi.org/10.1175/1520-0442(2003)016<3274:IAAOTS&gt;2.0.CO;2](https://doi.org/10.1175/1520-0442%282003%29016%3C3274:IAAOTS%3E2.0.CO;2).
 
-- Hempel, S., M. König, C. Menz, D. Janke, B. Amon, T. M. Banhazi, F. Estellés, and T. Amon, 2018: Uncertainty in the measurement of indoor temperature and humidity in naturally ventilated dairy buildings as influenced by measurement technique and data variability. <em>Biosyst. Eng.</em>, **166**, 58–75, https://doi.org/10.1016/j.biosystemseng.2017.11.004.
+- Hempel, S., M. König, C. Menz, D. Janke, B. Amon, T. M. Banhazi, F. Estellés, and T. Amon, 2018: Uncertainty in the measurement of indoor temperature and humidity in naturally ventilated dairy buildings as influenced by measurement technique and data variability. <em>Biosyst. Eng.</em>, **166**, 58–75, [https://doi.org/10.1016/j.biosystemseng.2017.11.004](https://doi.org/10.1016/j.biosystemseng.2017.11.004).
 
-- Hersbach, H., and Coauthors, 2020: The ERA5 global reanalysis. <em>Quart. J. Roy. Meteor. Soc.</em>, **146**, 1999–2049, https://doi.org/10.1002/qj.3803.
+- Hersbach, H., and Coauthors, 2020: The ERA5 global reanalysis. <em>Quart. J. Roy. Meteor. Soc.</em>, **146**, 1999–2049, [https://doi.org/10.1002/qj.3803](https://doi.org/10.1002/qj.3803).
 
-- Hoffmann, L., and Coauthors, 2019: From ERA-Interim to ERA5: The considerable impact of ECMWF’s next-generation reanalysis on Lagrangian transport simulations. <em>Atmos. Chem. Phys.</em>, **19**, 3097–3124, https://doi.org/10.5194/acp-19-3097-2019.
+- Hoffmann, L., and Coauthors, 2019: From ERA-Interim to ERA5: The considerable impact of ECMWF’s next-generation reanalysis on Lagrangian transport simulations. <em>Atmos. Chem. Phys.</em>, **19**, 3097–3124, [https://doi.org/10.5194/acp-19-3097-2019](https://doi.org/10.5194/acp-19-3097-2019).
 
-- Jin, X., and L. Yu, 2013: Assessing high-resolution analysis of surface heat fluxes in the Gulf Stream region. <em>J. Geophys. Res. Oceans</em>, **118**, 5353–5375, https://doi.org/10.1002/jgrc.20386.
+- Jin, X., and L. Yu, 2013: Assessing high-resolution analysis of surface heat fluxes in the Gulf Stream region. <em>J. Geophys. Res. Oceans</em>, **118**, 5353–5375, [https://doi.org/10.1002/jgrc.20386](https://doi.org/10.1002/jgrc.20386).
 
-- Kanamitsu, M., W. Ebisuzaki, J. Woollen, S.-K. Yang, J. J. Hnilo, M. Fiorino, and G. L. Potter, 2002: NCEP–DOE AMIP-II reanalysis (R-2). <em>Bull. Amer. Meteor. Soc.</em>, **83**, 1631–1643, https://doi.org/10.1175/BAMS-83-11-1631.
+- Kanamitsu, M., W. Ebisuzaki, J. Woollen, S.-K. Yang, J. J. Hnilo, M. Fiorino, and G. L. Potter, 2002: NCEP–DOE AMIP-II reanalysis (R-2). <em>Bull. Amer. Meteor. Soc.</em>, **83**, 1631–1643, [https://doi.org/10.1175/BAMS-83-11-1631](https://doi.org/10.1175/BAMS-83-11-1631).
 
-- Kelly, K. A., R. J. Small, R. M. Samelson, B. Qiu, T. M. Joyce, Y.-O. Kwon, and M. F. Cronin, 2010: Western boundary currents and frontal air–sea interaction: Gulf Stream and Kuroshio Extension. <em>J. Climate</em>, **23**, 5644–5667, https://doi.org/10.1175/2010JCLI3346.1.
+- Kelly, K. A., R. J. Small, R. M. Samelson, B. Qiu, T. M. Joyce, Y.-O. Kwon, and M. F. Cronin, 2010: Western boundary currents and frontal air–sea interaction: Gulf Stream and Kuroshio Extension. <em>J. Climate</em>, **23**, 5644–5667, [https://doi.org/10.1175/2010JCLI3346.1](https://doi.org/10.1175/2010JCLI3346.1).
 
-- Kizu, S., and K. Hanawa, 2002: Start-up transient of XBT measurement. <em>Deep-Sea Res. I</em>, **49**, 935–940, https://doi.org/10.1016/S0967-0637(02)00003-1.
+- Kizu, S., and K. Hanawa, 2002: Start-up transient of XBT measurement. <em>Deep-Sea Res. I</em>, **49**, 935–940, [https://doi.org/10.1016/S0967-0637(02)00003-1](https://doi.org/10.1016/S0967-0637%2802%2900003-1).
 
-- Laurindo, L. C., A. J. Mariano, and R. Lumpkin, 2017: An improved near-surface velocity climatology for the global ocean from drifter observations. <em>Deep-Sea Res. I</em>, **124**, 73–92, https://doi.org/10.1016/j.dsr.2017.04.009.
+- Laurindo, L. C., A. J. Mariano, and R. Lumpkin, 2017: An improved near-surface velocity climatology for the global ocean from drifter observations. <em>Deep-Sea Res. I</em>, **124**, 73–92, [https://doi.org/10.1016/j.dsr.2017.04.009](https://doi.org/10.1016/j.dsr.2017.04.009).
 
-- McPhaden, M. J., and Coauthors, 2009: RAMA: The research moored array for African–Asian–Australian monsoon analysis and prediction. <em>Bull. Amer. Meteor. Soc.</em>, **90**, 459–480, https://doi.org/10.1175/2008BAMS2608.1.
+- McPhaden, M. J., and Coauthors, 2009: RAMA: The research moored array for African–Asian–Australian monsoon analysis and prediction. <em>Bull. Amer. Meteor. Soc.</em>, **90**, 459–480, [https://doi.org/10.1175/2008BAMS2608.1](https://doi.org/10.1175/2008BAMS2608.1).
 
-- Moore, G. W. K., and I. A. Renfrew, 2002: An assessment of the surface turbulent heat fluxes from the NCEP–NCAR reanalysis over the western boundary currents. <em>J. Climate</em>, **15**, 2020–2037, https://doi.org/10.1175/1520-0442(2002)015<2020:AAOTST&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(2002)015<2020:aaotst>2.0.co;2
+- Moore, G. W. K., and I. A. Renfrew, 2002: An assessment of the surface turbulent heat fluxes from the NCEP–NCAR reanalysis over the western boundary currents. <em>J. Climate</em>, **15**, 2020–2037, [https://doi.org/10.1175/1520-0442(2002)015<2020:AAOTST&gt;2.0.CO;2](https://doi.org/10.1175/1520-0442%282002%29015%3C2020:AAOTST%3E2.0.CO;2).
 
 - Payne, R. E., and Coauthors, 2002: A comparison of buoy meteorological systems. *UOP Technical Report 02-05, Woods Hole Oceanographic Institution*, 67 pp.
 
-- Pokhrel, S., U. Dutta, H. Rahaman, H. Chaudhari, A. Hazra, S. K. Saha, and C. Veeranjaneyulu, 2020: Evaluation of different heat flux products over the tropical Indian Ocean. <em>Earth Space Sci.</em>, **7**, e2019EA000988, https://doi.org/10.1029/2019EA000988.
+- Pokhrel, S., U. Dutta, H. Rahaman, H. Chaudhari, A. Hazra, S. K. Saha, and C. Veeranjaneyulu, 2020: Evaluation of different heat flux products over the tropical Indian Ocean. <em>Earth Space Sci.</em>, **7**, e2019EA000988, [https://doi.org/10.1029/2019EA000988](https://doi.org/10.1029/2019EA000988).
 
-- Ribal, A., and I. R. Young, 2019: 33 years of globally calibrated wave height and wind speed data based on altimeter observations. <em>Sci. Data</em>, **6**, 77, https://doi.org/10.1038/s41597-019-0083-9.
+- Ribal, A., and I. R. Young, 2019: 33 years of globally calibrated wave height and wind speed data based on altimeter observations. <em>Sci. Data</em>, **6**, 77, [https://doi.org/10.1038/s41597-019-0083-9](https://doi.org/10.1038/s41597-019-0083-9).
 
-- Ribal, A., and I. R. Young, 2020: Calibration and cross validation of global ocean wind speed based on scatterometer observation. <em>J. Atmos. Oceanic Technol.</em>, **37**, 279–297, https://doi.org/10.1175/JTECH-D-19-0119.1.
+- Ribal, A., and I. R. Young, 2020: Calibration and cross validation of global ocean wind speed based on scatterometer observation. <em>J. Atmos. Oceanic Technol.</em>, **37**, 279–297, [https://doi.org/10.1175/JTECH-D-19-0119.1](https://doi.org/10.1175/JTECH-D-19-0119.1).
 
-- Schellenberg, R., 2002: The Trouble with humidity: the hidden challenges of RH calibration. Veriteq instruments, 3 pp., http://www.vaisala.com/Vaisala%20Documents/White%20Papers/lsh-Trouble-with-Humidity.pdf.
+- Schellenberg, R., 2002: The Trouble with humidity: the hidden challenges of RH calibration. Veriteq instruments, 3 pp., [http://www.vaisala.com/Vaisala%20Documents/White%20Papers/lsh-Trouble-with-Humidity.pdf](http://www.vaisala.com/Vaisala%20Documents/White%20Papers/lsh-Trouble-with-Humidity.pdf).
 
-- Smith, S. R., D. M. Legler, and K. V. Verzone, 2001: Quantifying uncertainties in NCEP reanalyses using high-quality research vessel observations. <em>J. Climate</em>, **14**, 4062–4072, https://doi.org/10.1175/1520-0442(2001)014<4062:QUINRU&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(2001)014<4062:quinru>2.0.co;2
+- Smith, S. R., D. M. Legler, and K. V. Verzone, 2001: Quantifying uncertainties in NCEP reanalyses using high-quality research vessel observations. <em>J. Climate</em>, **14**, 4062–4072, [https://doi.org/10.1175/1520-0442(2001)014<4062:QUINRU&gt;2.0.CO;2](https://doi.org/10.1175/1520-0442%282001%29014%3C4062:QUINRU%3E2.0.CO;2).
 
-- Smith, S. R., K. Briggs, M. A. Bourassa, J. Elya, and C. R. Paver, 2018: Shipboard automated meteorological and oceanographic system data archive: 2005–2017. <em>Geosci. Data J.</em>, **6**, 73–86, https://doi.org/10.1002/gdj3.59.
+- Smith, S. R., K. Briggs, M. A. Bourassa, J. Elya, and C. R. Paver, 2018: Shipboard automated meteorological and oceanographic system data archive: 2005–2017. <em>Geosci. Data J.</em>, **6**, 73–86, [https://doi.org/10.1002/gdj3.59](https://doi.org/10.1002/gdj3.59).
 
 - Stull, R. B., 2017: *Practical Meteorology: An Algebra-based Survey of Atmospheric Science*. Department of Earth, Ocean and Atmospheric Sciences, University of British Columbia, 926 pp.
 
 - Taylor, S. T., and C. H. Cheng, 2010: Economizer high limit controls and why enthalpy economizers don’t work. <em>ASHRAE J.</em>, **52**, 12–28.
 
-- Thadathil, P., A. K. Ghosh, J. Pattanaik, and J. Ratnakaran, 1999: A quality-control procedure for surface temperature and surface layer inversion in the XBT data archive from the Indian Ocean. <em>J. Atmos. Oceanic Technol.</em>, **16**, 980–982, https://doi.org/10.1175/1520-0426(1999)016<0980:AQCPFS&gt;2.0.CO;2. https://doi.org/10.1175/1520-0426(1999)016<0980:aqcpfs>2.0.co;2
+- Thadathil, P., A. K. Ghosh, J. Pattanaik, and J. Ratnakaran, 1999: A quality-control procedure for surface temperature and surface layer inversion in the XBT data archive from the Indian Ocean. <em>J. Atmos. Oceanic Technol.</em>, **16**, 980–982, [https://doi.org/10.1175/1520-0426(1999)016<0980:AQCPFS&gt;2.0.CO;2](https://doi.org/10.1175/1520-0426%281999%29016%3C0980:AQCPFS%3E2.0.CO;2).
 
-- Trenberth, K. E., and J. M. Caron, 2001: Estimates of meridional atmosphere and ocean heat transports. <em>J. Climate</em>, **14**, 3433–3443, https://doi.org/10.1175/1520-0442(2001)014<3433:EOMAAO&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(2001)014<3433:eomaao>2.0.co;2
+- Trenberth, K. E., and J. M. Caron, 2001: Estimates of meridional atmosphere and ocean heat transports. <em>J. Climate</em>, **14**, 3433–3443, [https://doi.org/10.1175/1520-0442(2001)014<3433:EOMAAO&gt;2.0.CO;2](https://doi.org/10.1175/1520-0442%282001%29014%3C3433:EOMAAO%3E2.0.CO;2).
 
-- Trenberth, K. E., and J. T. Fasullo, 2010: Tracking Earth’s energy. <em>Science</em>, **328**, 316–317, https://doi.org/10.1126/science.1187272.
+- Trenberth, K. E., and J. T. Fasullo, 2010: Tracking Earth’s energy. <em>Science</em>, **328**, 316–317, [https://doi.org/10.1126/science.1187272](https://doi.org/10.1126/science.1187272).
 
-- Trenberth, K. E., Y. Zhang, J. T. Fasullo, and L. Cheng, 2019: Observation-based estimates of global and basin ocean meridional heat transport time series. <em>J. Climate</em>, **32**, 4567–4583, https://doi.org/10.1175/JCLI-D-18-0872.1.
+- Trenberth, K. E., Y. Zhang, J. T. Fasullo, and L. Cheng, 2019: Observation-based estimates of global and basin ocean meridional heat transport time series. <em>J. Climate</em>, **32**, 4567–4583, [https://doi.org/10.1175/JCLI-D-18-0872.1](https://doi.org/10.1175/JCLI-D-18-0872.1).
 
-- Valdivieso, M., and Coauthors, 2017: An assessment of air–sea heat fluxes from ocean and coupled reanalyses. <em>Climate Dyn.</em>, **49**, 983–1008, https://doi.org/10.1007/s00382-015-2843-3.
+- Valdivieso, M., and Coauthors, 2017: An assessment of air–sea heat fluxes from ocean and coupled reanalyses. <em>Climate Dyn.</em>, **49**, 983–1008, [https://doi.org/10.1007/s00382-015-2843-3](https://doi.org/10.1007/s00382-015-2843-3).
 
-- Wu, R., B. P. Kirtman, and K. Pegion, 2006: Local air–sea relationship in observations and model simulations. <em>J. Climate</em>, **19**, 4914–4932, https://doi.org/10.1175/JCLI3904.1.
+- Wu, R., B. P. Kirtman, and K. Pegion, 2006: Local air–sea relationship in observations and model simulations. <em>J. Climate</em>, **19**, 4914–4932, [https://doi.org/10.1175/JCLI3904.1](https://doi.org/10.1175/JCLI3904.1).
 
-- Zhang, D., M. F. Cronin, C. Wen, Y. Xue, A. Kumar, and D. McClurg, 2016: Assessing surface heat fluxes in atmospheric reanalyses with a decade of data from the NOAA Kuroshio Extension Observatory. <em>J. Geophys. Res. Oceans</em>, **121**, 6874–6890, https://doi.org/10.1002/2016JC011905.
+- Zhang, D., M. F. Cronin, C. Wen, Y. Xue, A. Kumar, and D. McClurg, 2016: Assessing surface heat fluxes in atmospheric reanalyses with a decade of data from the NOAA Kuroshio Extension Observatory. <em>J. Geophys. Res. Oceans</em>, **121**, 6874–6890, [https://doi.org/10.1002/2016JC011905](https://doi.org/10.1002/2016JC011905).

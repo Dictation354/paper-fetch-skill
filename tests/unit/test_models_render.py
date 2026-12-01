@@ -33,6 +33,26 @@ from tests.support._paper_fetch_support import sample_article
 
 
 class ModelsRenderTests(unittest.TestCase):
+    def test_source_image_links_keep_distinct_files_on_one_download_endpoint(self):
+        from paper_fetch.models.render import rewrite_markdown_asset_links
+
+        assets = [
+            Asset(
+                "formula",
+                "Formula",
+                url=f"https://p.test/file?id={i}",
+                path=f"assets/{i}.png",
+                anchor_key=f"e{i}",
+            )
+            for i in (1, 2)
+        ]
+        source = "![Formula](https://p.test/file?id=2) then ![Formula](https://p.test/file?id=1)"
+        result = rewrite_markdown_asset_links(source, assets, mark_inline=True)
+        self.assertEqual(
+            result, "![Formula](assets/2.png) then ![Formula](assets/1.png)"
+        )
+        self.assertEqual([asset.render_state for asset in assets], ["inline", "inline"])
+
     def test_reference_doi_in_full_and_budgeted_rendering(self):
         article = sample_article()
         article.references = [
@@ -87,6 +107,56 @@ class ModelsRenderTests(unittest.TestCase):
         self.assertIn("[Dataset A](assets/data.xlsx)\n\nSource description.", rendered)
         self.assertEqual(rendered.count("assets/data.xlsx"), 1)
         self.assertNotIn(url, rendered)
+
+    def test_separate_source_objects_keep_reused_file_and_caption(self):
+        article = sample_article()
+        image = "assets/shared.png"
+        attachment = "https://publisher.test/download"
+        caption = "The same legend is printed at both source locations."
+        article.sections = [
+            Section(
+                "Results",
+                2,
+                "body",
+                f"![Figure 1]({image})\n\n{caption}\n\n[Paper link]({attachment})",
+                "#results",
+            )
+        ]
+        article.assets = [
+            Asset(
+                "figure",
+                "Figure 1",
+                caption=caption,
+                path=image,
+                anchor_key="f1",
+                render_state="inline",
+            ),
+            Asset(
+                "figure",
+                "Figure 2",
+                caption=caption,
+                path=image,
+                anchor_key="f2",
+                render_state="appendix",
+            ),
+            Asset(
+                "supplementary", "Dataset A", original_url=attachment, anchor_key="s1"
+            ),
+            Asset(
+                "supplementary", "Dataset B", original_url=attachment, anchor_key="s2"
+            ),
+        ]
+        md = article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+        assert md.count(caption) == 2
+        assert md.count(image) == 2
+        assert md.count(attachment) == 3
+        assert "Dataset A" in md and "Dataset B" in md
+        article.sections.append(
+            Section("Files", 2, "supplementary", f"[Dataset B]({attachment})", "#s2")
+        )
+        md = article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+        assert md.count(attachment) == 3
+        assert md.count("Dataset A") == md.count("Dataset B") == 1
 
     def test_short_image_alt_omits_caption_text_and_unbalanced_brackets(self) -> None:
 

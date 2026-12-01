@@ -46,6 +46,7 @@ from ..models import (
     article_from_markdown,
     metadata_only_article,
 )
+from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..provider_catalog import (
     compile_route_execution_policy_for_kind,
     provider_domains,
@@ -82,12 +83,10 @@ from ..xml_security import XmlParseFailure, parse_xml
 from ._article_markdown_common import (
     first_child,
     first_descendant,
-    iter_descendants,
     xml_local_name,
 )
 from ._article_markdown_copernicus import (
     CopernicusExtraction,
-    misplaced_copernicus_body_blocks,
     parse_copernicus_xml,
 )
 from ._definitions import PROVIDER_DEFINITIONS
@@ -441,28 +440,12 @@ class CopernicusClient(ProviderClient):
             )
         article_meta = first_descendant(first_child(root, "front"), "article-meta")
         body = first_child(root, "body")
-        body_sections = iter_descendants(body, "sec")
-        if not body_sections:
-            body_sections = [
-                section
-                for block in misplaced_copernicus_body_blocks(
-                    body, first_child(root, "back")
-                )
-                if xml_local_name(block.tag) == "sec"
-                for section in iter_descendants(block, "sec")
-            ]
-        body_section_paragraph_chars = 0
-        body_sections_with_paragraphs = 0
-        for section in body_sections:
-            section_chars = sum(
-                len(normalize_text(" ".join(paragraph.itertext())))
-                for paragraph in iter_descendants(section, "p")
-            )
-            if section_chars > 0:
-                body_sections_with_paragraphs += 1
-                body_section_paragraph_chars += section_chars
         abstract_text = normalize_text(str(extraction.metadata.get("abstract") or ""))
-        if article_meta is None or body is None or not body_sections:
+        if (
+            article_meta is None
+            or body is None
+            or not (extraction.body_section_count or extraction.body_paragraph_count)
+        ):
             raise ProviderFailure(
                 NO_RESULT,
                 "Copernicus XML payload is missing article metadata or body sections.",
@@ -471,18 +454,18 @@ class CopernicusClient(ProviderClient):
             raise ProviderFailure(
                 NO_RESULT, "Copernicus XML payload did not expose a non-empty abstract."
             )
-        if body_sections_with_paragraphs == 0:
+        if extraction.body_paragraph_count == 0:
             raise ProviderFailure(
                 NO_RESULT, "Copernicus XML payload did not expose body paragraphs."
             )
-        if body_section_paragraph_chars < MIN_BODY_CHARS:
+        if extraction.body_char_count < MIN_BODY_CHARS:
             raise ProviderFailure(
                 NO_RESULT, "Copernicus XML payload did not expose enough body text."
             )
         return extraction
 
     def _fetch_xml_payload(
-        self, attempt: CopernicusLandingAttempt
+        self, attempt: CopernicusLandingAttempt, partial: list[RawFulltextPayload]
     ) -> RawFulltextPayload:
         if not attempt.xml_candidates:
             raise ProviderFailure(
@@ -507,24 +490,37 @@ class CopernicusClient(ProviderClient):
                     raise ProviderFailure(
                         exc.code, "Copernicus XML payload could not be parsed."
                     ) from exc
-                extraction = self._validate_xml_extraction(
-                    parse_copernicus_xml(
-                        body,
-                        source_url=response_url,
-                        base_metadata=attempt.merged_metadata,
-                        xml_root=xml_root,
-                    ),
-                    xml_root,
+                extraction = parse_copernicus_xml(
+                    body,
+                    source_url=response_url,
+                    base_metadata=attempt.merged_metadata,
+                    xml_root=xml_root,
                 )
-                markdown_text = extraction.markdown_text
-                return build_provider_payload(
+                rejection = None
+                try:
+                    extraction = self._validate_xml_extraction(extraction, xml_root)
+                except ProviderFailure as exc:
+                    if extraction is None or partial:
+                        raise
+                    identity = extraction.metadata.get("identity_evidence") or {}
+                    if normalize_doi(identity.get("doi")) != attempt.normalized_doi:
+                        raise
+                    if not (
+                        extraction.abstract_sections
+                        or extraction.body_sections
+                        or extraction.references
+                    ):
+                        raise
+                    rejection = exc
+                payload = build_provider_payload(
                     provider=self.name,
                     route_kind="xml",
                     route_name="xml",
                     source_url=response_url,
                     content_type=content_type,
                     body=body,
-                    markdown_text=markdown_text,
+                    markdown_text=extraction.markdown_text,
+                    body_sections=extraction.body_sections,
                     merged_metadata=extraction.metadata,
                     diagnostics={
                         "extraction": {
@@ -535,10 +531,21 @@ class CopernicusClient(ProviderClient):
                             "semantic_losses": asdict(extraction.semantic_losses),
                         }
                     },
-                    reason="Downloaded full text from Copernicus NLM/JATS XML.",
+                    reason=(
+                        "Retained partial Copernicus NLM/JATS XML."
+                        if rejection
+                        else "Downloaded full text from Copernicus NLM/JATS XML."
+                    ),
                     extracted_assets=extraction.assets,
                     warnings=list(attempt.warnings or []),
                 )
+                if rejection:
+                    payload.content.diagnostics["extraction"]["quality_flags"] = [
+                        QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+                    ]
+                    partial.append(payload)
+                    raise rejection
+                return payload
             except ProviderFailure as exc:
                 propagate_paywall(exc)
                 failures.append((candidate, exc))
@@ -669,12 +676,14 @@ class CopernicusClient(ProviderClient):
             landing_context["attempt"] = attempt
             return attempt
 
+        partial_xml: list[RawFulltextPayload] = []
+
         def run_xml(_state: ProviderWaterfallState) -> RawFulltextPayload:
             attempt = landing_attempt()
             for marker in attempt.events or []:
                 if marker not in _state.initial_events:
                     _state.initial_events.append(marker)
-            return self._fetch_xml_payload(attempt)
+            return self._fetch_xml_payload(attempt, partial_xml)
 
         def run_pdf(state: ProviderWaterfallState) -> RawFulltextPayload:
             attempt = landing_attempt()
@@ -717,6 +726,12 @@ class CopernicusClient(ProviderClient):
                 failure_warning=lambda failure, _state: (
                     f"Copernicus PDF fallback was not usable ({failure.message})."
                 ),
+            ),
+            ProviderWaterfallStep(
+                label="retained_xml",
+                route_name="xml",
+                condition=lambda _state: bool(partial_xml),
+                run=lambda _state: partial_xml[0],
             ),
         ]
         token = request_timeout_limit.set(remaining)
@@ -911,7 +926,7 @@ class CopernicusClient(ProviderClient):
             markdown_text = str(
                 (content.markdown_text if content is not None else "") or ""
             )
-            if not markdown_text:
+            if not markdown_text and content.body_sections is None:
                 warnings.append(
                     "Copernicus XML retrieval did not produce usable Markdown."
                 )
@@ -945,6 +960,8 @@ class CopernicusClient(ProviderClient):
                 metadata=article_metadata,
                 doi=normalize_doi(str(article_metadata.get("doi") or doi)) or None,
                 markdown_text=markdown_text,
+                body_sections=content.body_sections,
+                quality_flags=extraction_diagnostics.get("quality_flags"),
                 abstract_sections=abstract_sections
                 if isinstance(abstract_sections, list)
                 else None,

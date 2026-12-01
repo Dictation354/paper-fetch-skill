@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import copy
 import re
 import urllib.parse
 from typing import Any
@@ -10,7 +9,9 @@ from typing import Any
 from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html.assets import (
-    extract_scoped_html_assets as extract_provider_neutral_scoped_assets,
+    extract_figure_assets,
+    extract_formula_assets,
+    supplementary_file_suffixes,
 )
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.signals import HtmlExtractionFailure
@@ -21,17 +22,13 @@ from ..models.markdown import (
     iter_markdown_images,
 )
 from ..utils import extend_unique, normalize_text
+from ._html_section_markdown import source_selector
 from ._mdpi_dom import (
     MDPI_NOISE_PROFILE,
-    MDPI_SUPPLEMENTARY_TEXT_TOKENS,
+    _mark_article_regions,
     _normalize_mdpi_dom,
+    _remove_gallery_copies,
     _select_article_container,
-)
-
-_SUPPLEMENTARY_SELECTORS = (
-    "section[id*='supplement']",
-    "div[id*='supplement']",
-    "section[id^='app']",
 )
 
 
@@ -106,49 +103,43 @@ def mdpi_pdf_url_from_landing_url(url: str | None) -> str | None:
     return None
 
 
-def extract_asset_html_scopes(html_text: str, source_url: str) -> tuple[str, str]:
-    del source_url
-    soup = BeautifulSoup(html_text, choose_parser())
-    container = _select_article_container(soup)
-    if container is None:
-        raise HtmlExtractionFailure(
-            "article_container_not_found",
-            "Could not identify the MDPI article container for assets.",
-        )
-    body_container = copy.deepcopy(container)
-    supplementary_container = copy.deepcopy(container)
-    _normalize_mdpi_dom(body_container)
-    _normalize_mdpi_dom(supplementary_container)
-
-    for node in list(body_container.select(", ".join(_SUPPLEMENTARY_SELECTORS))):
-        if (
-            isinstance(node, Tag)
-            and "supplement" in normalize_text(node.get_text(" ", strip=True)).lower()
+def _supplementary_assets(soup: Tag, source_url: str) -> list[dict[str, str]]:
+    assets = []
+    supplement_selector = '[data-paper-fetch-section-kind="supplementary"]'
+    for link in soup.select(
+        supplement_selector + " a[href], #supplementaryModal a[href]"
+    ):
+        href = str(link["href"])
+        url = urllib.parse.urljoin(source_url, href)
+        path = urllib.parse.urlsplit(url).path.lower()
+        if href.startswith("#") or not (
+            (is_mdpi_url(url) and re.search(r"/s[0-9]+$", path))
+            or path.endswith(supplementary_file_suffixes())
+            or link.has_attr("download")
         ):
-            node.decompose()
-
-    return str(body_container), _supplementary_scope(supplementary_container)
-
-
-def _supplementary_scope(supplementary_container: Tag) -> str:
-    supplementary_nodes: list[Tag] = []
-    for selector in _SUPPLEMENTARY_SELECTORS:
-        for node in supplementary_container.select(selector):
-            if not isinstance(node, Tag):
-                continue
-            text = normalize_text(node.get_text(" ", strip=True)).lower()
-            if "supplement" in text or any(
-                token in text for token in MDPI_SUPPLEMENTARY_TEXT_TOKENS
-            ):
-                supplementary_nodes.append(node)
-    return "\n".join(str(node) for node in supplementary_nodes)
+            continue
+        parent = link.find_parent(["p", "div", "section"])
+        assets.append(
+            {
+                "kind": "supplementary",
+                "heading": link.get_text(" ", strip=True) or "Supplementary Material",
+                "caption": parent.get_text(" ", strip=True) if parent else "",
+                "url": url,
+                "section": "supplementary",
+                "anchor_key": source_selector(link),
+                "source_href": href,
+                "source_page_url": source_url,
+            }
+        )
+    return assets
 
 
 def extract_supplementary_index(
     html_text: str, source_url: str
 ) -> list[dict[str, str]]:
-    scope = _supplementary_scope(BeautifulSoup(html_text, choose_parser()))
-    assets = _dedupe_assets(_extract_mdpi_supplementary_assets(scope, source_url))
+    soup = BeautifulSoup(html_text, choose_parser())
+    _mark_article_regions(soup)
+    assets = _supplementary_assets(soup, source_url)
     _bind_supplementary_modal_links(html_text, source_url, assets)
     return assets
 
@@ -159,23 +150,40 @@ def extract_scoped_html_assets(
     *,
     asset_profile,
 ) -> list[dict[str, str]]:
-    body_html, supplementary_html = extract_asset_html_scopes(html_text, source_url)
-    assets = extract_provider_neutral_scoped_assets(
-        body_html,
-        source_url,
-        asset_profile=asset_profile,
-        supplementary_html_text=supplementary_html,
-        noise_profile=MDPI_NOISE_PROFILE,
+    soup = BeautifulSoup(html_text, choose_parser())
+    container = _select_article_container(soup)
+    if container is None:
+        raise HtmlExtractionFailure(
+            "article_container_not_found",
+            "Could not identify the MDPI article container for assets.",
+        )
+    _remove_gallery_copies(container)
+    _mark_article_regions(container)
+    supplementary = (
+        _supplementary_assets(soup, source_url) if asset_profile == "all" else []
+    )
+    for region in container.select(
+        '[data-paper-fetch-section-kind="supplementary"], .html-fig_show, .html-table_show'
+    ):
+        region.decompose()
+    # Normalize controls without relocating the source figure from its owner.
+    container.name = "div"
+    _normalize_mdpi_dom(container)
+    assets = []
+    for figure in container.select("figure"):
+        key = source_selector(figure)
+        for asset in extract_figure_assets(str(figure), source_url):
+            asset["anchor_key"] = key
+            assets.append(asset)
+    assets.extend(
+        extract_formula_assets(
+            str(container), source_url, noise_profile=MDPI_NOISE_PROFILE
+        )
     )
     _bind_explicit_cdn_download_urls(html_text, assets)
-    if asset_profile == "all":
-        assets.extend(
-            _extract_mdpi_supplementary_assets(supplementary_html, source_url)
-        )
-    assets = _dedupe_assets(assets)
-    if asset_profile == "all":
-        _bind_supplementary_modal_links(html_text, source_url, assets)
-    return assets
+    if supplementary:
+        _bind_supplementary_modal_links(html_text, source_url, supplementary)
+    return [*assets, *supplementary]
 
 
 def _bind_supplementary_modal_links(
@@ -184,6 +192,8 @@ def _bind_supplementary_modal_links(
     """Retain the explicit versioned modal link for a DOI-form attachment."""
     soup = BeautifulSoup(html_text, choose_parser())
     article = urllib.parse.urlsplit(source_url)
+    modal_links = soup.select("#supplementaryModal a[href]")
+    modal_keys = {source_selector(link) for link in modal_links}
     for asset in assets:
         if asset.get("kind") != "supplementary":
             continue
@@ -192,7 +202,7 @@ def _bind_supplementary_modal_links(
         if not re.fullmatch(r"s[0-9]+", suffix):
             continue
         candidates = []
-        for anchor in soup.select("#supplementaryModal a[href]"):
+        for anchor in modal_links:
             href = str(anchor.get("href") or "")
             candidate = urllib.parse.urlsplit(urllib.parse.urljoin(source_url, href))
             if (
@@ -216,7 +226,7 @@ def _bind_supplementary_modal_links(
     assets[:] = [
         asset
         for asset in assets
-        if asset.get("kind") != "supplementary" or asset.get("url") not in aliases
+        if asset.get("anchor_key") not in modal_keys or asset.get("url") not in aliases
     ]
 
 
@@ -248,58 +258,7 @@ def _bind_explicit_cdn_download_urls(
             asset.setdefault("download_url", candidate)
 
 
-def _extract_mdpi_supplementary_assets(
-    supplementary_html: str,
-    source_url: str,
-) -> list[dict[str, str]]:
-    soup = BeautifulSoup(supplementary_html, choose_parser())
-    assets: list[dict[str, str]] = []
-    for anchor in soup.find_all("a", href=True):
-        href = normalize_text(str(anchor.get("href") or ""))
-        if not href or href.startswith("#"):
-            continue
-        text = normalize_text(anchor.get_text(" ", strip=True))
-        context = normalize_text(
-            anchor.find_parent(["section", "div"]).get_text(" ", strip=True)
-            if isinstance(anchor.find_parent(["section", "div"]), Tag)
-            else ""
-        )
-        lowered = " ".join([href, text, context]).lower()
-        if not any(
-            token in lowered for token in ("supplement", "/s1", "table s", "figure s")
-        ):
-            continue
-        assets.append(
-            {
-                "kind": "supplementary",
-                "heading": text or "Supplementary Material",
-                "caption": context,
-                "section": "supplementary",
-                "url": urllib.parse.urljoin(source_url, href),
-                "source_href": href,
-                "source_page_url": source_url,
-            }
-        )
-    return assets
-
-
-def _dedupe_assets(assets: list[dict[str, str]]) -> list[dict[str, str]]:
-    deduped: list[dict[str, str]] = []
-    seen: set[tuple[str, str]] = set()
-    for asset in assets:
-        key = (
-            normalize_text(str(asset.get("kind") or "")),
-            normalize_text(str(asset.get("url") or asset.get("heading") or "")),
-        )
-        if key in seen:
-            continue
-        seen.add(key)
-        deduped.append(asset)
-    return deduped
-
-
 __all__ = [
-    "extract_asset_html_scopes",
     "extract_pdf_urls",
     "extract_scoped_html_assets",
     "mark_inline_assets",

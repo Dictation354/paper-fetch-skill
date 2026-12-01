@@ -6,14 +6,38 @@ source: "iop_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 6959
+token_estimate: 7065
 ---
 
 # Quantifying the role of internal variability in the temperature we expect to observe in the coming decades
 
+### Nicola Maher
+
+AFFILIATIONS
+
+Max Planck Institute for Meteorology, Hamburg, Germany
+
+EMAIL
+
+[nicola.maher@mpimet.mpg.de](mailto:nicola.maher@mpimet.mpg.de)
+
+### Flavio Lehner
+
+AFFILIATIONS
+
+Institute for Atmospheric and Climate Science, ETH Zürich, Zürich, Switzerland and Climate and Global Dynamics Laboratory, National Center for Atmospheric Research, Boulder, United States of America
+
+### Jochem Marotzke
+
+AFFILIATIONS
+
+Max Planck Institute for Meteorology, Hamburg, Germany
+
 ## Abstract
 
 On short (15-year) to mid-term (30-year) time-scales how the Earth’s surface temperature evolves can be dominated by internal variability as demonstrated by the global-warming pause or ‘hiatus’. In this study, we use six single model initial-condition large ensembles (SMILEs) and the Coupled Model Intercomparison Project 5 (CMIP5) to visualise the role of internal variability in controlling possible observable surface temperature trends in the short-term and mid-term projections from 2019 onwards. We confirm that in the short-term, surface temperature trend projections are dominated by internal variability, with little influence of structural model differences or warming pathway. Additionally we demonstrate that this result is independent of the model-dependent estimate of the magnitude of internal variability. Indeed, and perhaps counter intuitively, in all models a lack of warming, or even a cooling trend could be observed at all individual points on the globe, even under the largest greenhouse gas emissions. The near-equivalence of all six SMILEs and CMIP5 demonstrates the robustness of this result to the choice of models used. On the mid-term time-scale, we confirm that structural model differences and scenario uncertainties play a larger role in controlling surface temperature trend projections than they did on the shorter time-scale. In addition we show that whether internal variability still dominates, or whether model uncertainties and internal variability are a similar magnitude, depends on the estimate of internal variability, which differs between the SMILEs. Finally we show that even out to thirty years large parts of the globe (or most of the globe in MPI-GE and CMIP5) could still experience no-warming due to internal variability.
+
+[Supplementary data](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02/data)
 
 ## 1. Introduction
 
@@ -52,15 +76,15 @@ We additionally use all available ensemble members from the CMIP5 archive (Suppl
 
 The mean short-term trend at each point on the globe (2019-2034) and the trend at each grid-point when the global surface temperature trend is both maximum and minimum is demonstrated for the mean of the SMILEs and CMIP5 in figure [1](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02f1). We find that the SMILEs broadly replicate the CMIP5 response, despite consisting of only 6 models. This highlights the large role of internal variability in driving the CMIP5 spread on short time-scales. The main differences between CMIP5 and the SMILEs are found at high-latitudes when the global surface temperature trend is minimum. In this case CMIP5 shows larger cooling than the SMILEs, suggesting that in this case the SMILEs do not quite cover the range of possible model results at high-latitudes. When the global surface temperature trend is minimum, both CMIP5 and the SMILEs show a negative Interdecadal Pacific Oscillation (IPO) like pattern (figure [1](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02f1); top row, individual models in Supplementary figures [2](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02f2) and [3](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02f3)), while when the global surface temperature trend is maximum all maps show a positive IPO-like pattern (figure [1](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02f1); middle row, individual models in Supplementary figures [2](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02f2) and [3](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02f3)). This result agrees well with Meehl *et al* ([2013](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02bib20)) and Maher *et al* ([2014](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02bib15)), who demonstrated for CCSM4 and CMIP5, respectively, that decades of cooling resemble a negative IPO-like pattern and decades of accelerated warming tend to resemble a positive IPO-like pattern.
 
-![Figure 1](https://content.cld.iop.org/journals/1748-9326/15/5/054014/revision2/erlab7d02f1_lr.jpg)
+![Figure 1](acquisition/assets-2026-09-15/ee28e5d600b0577c-http-1.bin)
 
 **Figure 1.** Short-term (2019-2034) trend in surface temperature. Shown for the maximum (top row) and minimum (second row) global mean surface temperature trend, and the mean trend (bottom row). All trends are shown as a mean of the six SMILEs (left) and CMIP5 mean (right). All panels use the RCP8.5 scenario.
 
-![Figure 2](https://content.cld.iop.org/journals/1748-9326/15/5/054014/revision2/erlab7d02f2_lr.jpg)
+![Figure 2](acquisition/assets-2026-09-15/b253e577953551ca-http-1.bin)
 
 **Figure 2.** Percentage role of internal variability (top row), model uncertainty (middle row) and scenario uncertainty (bottom row). Shown for the short-term (left; 2019-2034) and mid-term (right; 2019-2049) trends. Internal variability is calculated as the standard deviation of a single SMILE, then averaged across SMILEs. Model uncertainty is calculated as the standard deviation across the six SMILE means. Scenario uncertainty is calculated as the standard deviation across the MPI-GE means from the three scenarios.
 
-![Figure 3](https://content.cld.iop.org/journals/1748-9326/15/5/054014/revision2/erlab7d02f3_lr.jpg)
+![Figure 3](acquisition/assets-2026-09-15/7b1509fa1dd1d6eb-http-1.bin)
 
 **Figure 3.** Percentage role of minimum and maximum possible internal variability (top row), model uncertainty (middle row) and scenario uncertainty (bottom row) for the short-term (2019-2034; left two panels) and mid-term (2019-2049; right two panels) trends. Internal variability is calculated as the minimum or maximum standard deviation from the SMILEs. Model uncertainty is calculated as the standard deviation across the six SMILE means. Scenario uncertainty is calculated as the standard deviation across the MPI-GE means from the three scenarios.
 
@@ -68,11 +92,11 @@ We next investigate the relative importance of internal variability, model struc
 
 We also visualise what the largest and smallest trends at any given location on the globe could be (note that these trends are very unlikely to occur at the same time across the globe), and determine the likelihood of warming occurring on a short-term time-scale at each location (figure [4](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02f4)). We present these results using MPI-GE (RCP2.6 and RCP8.5) and CESM-LE (RCP8.5), as these models represent the spread of all of the SMILEs with RCP2.6 and RCP8.5 covering the scenario spread (individual model results; Supplementary figures [4](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02f4) and [5](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02f5)). We confirm, again that on short time-scales it is not model differences or scenario uncertainties that dominate what temperature trend might be observed at each location. What will be observed in the coming 15 years is largely determined by internal variability. Counter-intuitively to what one might expect given ever increasing greenhouse gas emissions, figure [4](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02f4) visually demonstrates that at all locations a cooling trend (or lack of warming trend) could be observed due to the large internal variability on short-term time-scales. We do, however, show that all locations, besides the Southern Ocean and the North Atlantic Ocean are much more likely to warm, than cool, demonstrating the role of increasing greenhouse gases (the forced response). This likelihood increases with increasing greenhouse gas emissions as demonstrated by the differences between the two MPI-GE scenarios and the two CMIP5 scenarios (Supplementary figure [5](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02f5)). Again we emphasise the robustness of these results given the near-identical results found in all individual SMILEs and CMIP5 (Supplementary figures [4](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02f4) and [5](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02#erlab7d02f5)).
 
-![Figure 4](https://content.cld.iop.org/journals/1748-9326/15/5/054014/revision2/erlab7d02f4_lr.jpg)
+![Figure 4](acquisition/assets-2026-09-15/a9404274d7afe86c-http-1.bin)
 
 **Figure 4.** Point-wise maximum (top row) and minimum (middle row) short-term (2019-2034) trend in surface temperature, and percentage of ensemble members with an increasing surface temperature trend (bottom row). Shown for MPI-GE, RCP2.6 scenario (left) and RCP8.5 scenario (middle), and CESM-LE, RCP8.5 scenario (right). Note that these trends are very unlikely to occur at the same time across the globe.
 
-![Figure 5](https://content.cld.iop.org/journals/1748-9326/15/5/054014/revision2/erlab7d02f5_lr.jpg)
+![Figure 5](acquisition/assets-2026-09-15/b1f179c9252b7909-http-1.bin)
 
 **Figure 5.** Mean mid-term (2019-2049) surface temperature trend (top row). Point-wise maximum (second row) and minimum (third row) mid-term trend in surface temperature, and percentage of ensemble members with a increasing surface temperature trend (bottom row). Shown for MPI-GE, RCP2.6 scenario (left) and RCP8.5 scenario (middle), and CESM-LE, RCP8.5 scenario (right). Note that these trends are very unlikely to occur at the same time across the globe.
 

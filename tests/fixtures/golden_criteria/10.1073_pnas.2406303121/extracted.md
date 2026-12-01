@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15497
+token_estimate: 15778
 ---
 
 # The kinetics of SARS-CoV-2 infection based on a human challenge study
@@ -29,7 +29,7 @@ Here, we aim to understand better the in vivo kinetics of the virus during infec
 
 ## Methods
 
-### Data
+### Data.
 
 We digitized, using WebPlotDigitizer software v4.6 ([31](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r31)), the longitudinal viral RNA and infectious virus measurements for the participants of a SARS-CoV-2 human challenge study (extended figure 5 from ref. [8](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r8)), an open, nonrandomized clinical trial NCT04865237 ([8](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r8)). The data were recently published ([32](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r32)), after our study was completed, but we confirmed that the digitized data are nearly identical to the published data. In the study, thirty-six healthy unvaccinated individuals, aged 18 to 29 y with no evidence of previous SARS-CoV-2 infection, were challenged intranasally with 10 Tissue Culture Infectious Doses (TCID<sub>50</sub>) of a wild-type SARS-CoV-2 (SARS-CoV-2/human/GBR/484861/2020). Viral RNA was quantified in nose swabs using qPCR and at the same time, infectious virus was quantified in terms of focus forming units (FFU) using a focus-forming assay. Here, we analyze the data from the 12 participants in the study, who developed an infection and were not treated with remdesivir or other antivirals ([8](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r8)).
 
@@ -41,7 +41,7 @@ We digitized, using WebPlotDigitizer software v4.6 ([31](https://www.pnas.org/do
 
 ## Mathematical Models
 
-### The Relationship between Total and Infectious Virus
+### The Relationship between Total and Infectious Virus.
 
 We studied the relationship between total viral RNA (*V*) and infectious virus (*V<sub>i</sub>*) during SARS-CoV-2 infection using a power-law model (PLM), given by
 
@@ -53,7 +53,7 @@ $$
 
 where *B* and *h* are constants to be estimated from the data. This equation is more general than the linear relationship, i.e., *h* = 1, that has frequently been used ([13](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r13), [24](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r24)–[29](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r29)) and thus allows us to test whether this nonlinear model is more compatible with the data. We incorporate this model into our viral dynamic models to link the viral RNA and infectious virus kinetics during infection. As done previously ([10](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r10)), we also studied a saturation model, where *f*(*V*) is a Hill function ([*SI Appendix*, S1](https://www.pnas.org/lookup/doi/10.1073/pnas.2406303121#supplementary-materials)), but that model and the linear model were not as good at describing the data.
 
-### Model of Viral Dynamics
+### Model of Viral Dynamics.
 
 Next, we studied the in vivo kinetics of the virus using viral dynamics models. We started with a simple target-cell limited (TCL) model ([3](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r3), [10](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r10), [12](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r12), [18](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r18), [21](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r21), [33](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r33)–[37](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r37)), which was later extended to include innate and adaptive immune responses. Our best performing model incorporates both forms of immune responses to viral infection.
 
@@ -93,7 +93,7 @@ $$
 
 where *h*<sub>0</sub> is the baseline value of *h*(*t*) before humoral immunity activation, and *σ<sub>h</sub>* is the exponential decay rate of *h*<sub>0</sub> after immune response activation. The formulation in Eq. [**4**](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#eqn4) is an empirical approach to model the effect of neutralizing antibodies, and its implementation requires the availability of infectious virus measurements.
 
-### Data Fitting and Parameter Estimation
+### Data Fitting and Parameter Estimation.
 
 We fit our models to the longitudinal data (in logarithm scale) using a nonlinear mixed-effects modeling framework with Monolix version 2021R1 ([44](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r44)) ([*SI Appendix*, S5](https://www.pnas.org/lookup/doi/10.1073/pnas.2406303121#supplementary-materials)). First, we estimated the initial growth rate of viral RNA and infectious virus including only the participants with at least two quantified measurements of *V* or *V<sub>i</sub>*, before the peak viral level, since this is the minimum data providing information on the growth rate. Next, we fitted the power-law and saturation models to the data to find the relationship between viral RNA and infectious virus. To this end, we excluded infectious virus measurements below the LLOQ of 1.27 (log<sub>10</sub> FFU/mL) and the concomitant viral RNA measurements, because they do not provide any information regarding the relationship between *V* and *V<sub>i</sub>*, and in fact would distort it.
 
@@ -105,7 +105,7 @@ Based on prior studies, we fixed the rate at which cells in the eclipse phase be
 
 ## Results
 
-### Relationship between Total Viral RNA and Infectious Virus
+### Relationship between Total Viral RNA and Infectious Virus.
 
 As shown in [Fig. 1](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#fig01), the viral RNA quickly rises to a peak level (median time of 6.5 d postinoculation) and then decays until it becomes undetectable (median time of 16.5 d postinoculation). In three individuals (IDs 13, 14, and 15), there is a secondary viral peak before the virus ultimately decays to an undetectable level. Using a mixed-effects approach, we estimated the initial growth rate of the viral RNA across all individuals to be 7.86/d (SD = 0.28) and that of infectious virus as 5.36/d (SD = 0.17). This corresponds to a doubling time of ∼2 h for viral RNA and ∼3 h for infectious virus ([*SI Appendix*, S6 and Fig. S1](https://www.pnas.org/lookup/doi/10.1073/pnas.2406303121#supplementary-materials)), suggesting that viral RNA grows ∼1.5 times faster than infectious virus during the early stage of infection. The data in [Fig. 1](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#fig01) show a delay in detecting both the viral RNA and infectious virus.
 
@@ -117,13 +117,13 @@ The fits in [Fig. 3](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#fig03
 
 **Figure 3.** Fits using mixed-effects of the PLM to viral RNA and infectious virus. Blue triangles and green dots are for data obtained before the viral RNA peak and postpeak, respectively. Peak viral measurements are plotted together with the prepeak data except for participant 12, who does not have prepeak measurements. The solid black line is the model prediction. The horizontal red dashed line is the LLOQ of infectious virus (1.27 log<sub>10</sub> FFU/mL). Data below the limit of quantification were not used in this analysis as there is no proper way to include them.
 
-### Early Infection Dynamics
+### Early Infection Dynamics.
 
 We used a TCL model ([3](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r3), [10](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r10), [11](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r11), [14](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r14), [37](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r37)) of SARS-CoV-2 infection ([Fig. 2](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#fig02)) and its extension with an innate immune response, which we refer to as the RCM ([Fig. 2](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#fig02) and [Eq. **2**](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#eqn2)), to analyze the virus dynamics. We used the PLM to describe the relationship between viral RNA and infectious virus in the dynamic models. Initially, we fixed this relationship with the parameters found above (*B* = 2.63 × 10<sup>−3</sup> and *h* = 0.68) but the fits obtained were poor ([*SI Appendix*, Figs. S2 and S3](https://www.pnas.org/lookup/doi/10.1073/pnas.2406303121#supplementary-materials)). A comparison of model fits is given in [*SI Appendix*, Table S1](https://www.pnas.org/lookup/doi/10.1073/pnas.2406303121#supplementary-materials). The best-fit model parameters are given in [*SI Appendix*, Tables S2 and S3](https://www.pnas.org/lookup/doi/10.1073/pnas.2406303121#supplementary-materials). It is possible that this is because in the dynamical model, we used the full dataset, including censored data below the limit of quantification that were not used to determine the power law parameters (*Methods*). Thus, we imposed the power-law relationship, but reestimated the parameters when fitting the viral dynamic models. Below we discuss and justify this further.
 
 In fitting the models, we allowed for a delay *t<sub>d</sub>* after challenge, before infection takes hold ([*SI Appendix*, S2](https://www.pnas.org/lookup/doi/10.1073/pnas.2406303121#supplementary-materials)). This delay, estimated at *t<sub>d</sub>*~ 1 d improved the model description of the viral load data substantially (ΔBICc ~ 40 units) ([*SI Appendix*, Figs. S4–S7 and Tables S4–S7](https://www.pnas.org/lookup/doi/10.1073/pnas.2406303121#supplementary-materials)). Overall, we found that a model with a delay of ~1 d between inoculum and the start of the exponential growth of the virus and incorporating an innate response that put cells in a refractory state for infection (RCM) described the data well. Based on this and the biological relevance of the innate immune response mechanisms involved, we adopt the RCM for further analyses.
 
-### Postpeak Viral Dynamics Predicted by Infectious Virus
+### Postpeak Viral Dynamics Predicted by Infectious Virus.
 
 In some participants, the viral decline appears to be multiphasic, with some participants having viral rebounds toward the end of their infection (IDs 13, 14, and 15). Another common feature is a sudden and sharp decline in the viral RNA, which often coincides with the infectious virus becoming undetectable.
 
@@ -133,7 +133,7 @@ We analyzed separately both forms of adaptive immunity in the RCM, fitting each 
 
 Using the humoral immune response model, we reestimated the parameters of the power-law relationship between viral RNA and infectious virus and found that the baseline *h*<sub>0</sub> = 0.84, which then declines starting at *t<sub>a</sub>* = 7.3 d postinoculation with rate *σ<sub>h</sub>* = 0.09/d. If we use these estimates to calculate the average *h* over the 20 d of infection (typical duration in our fits), we find average *h* = 0.62, which is very close to *h* = 0.68 obtained in the PLM fit to the viral data directly in [Fig. 3](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#fig03). This suggests that the initial estimate in [Fig. 3](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#fig03) is an average and not constant, which explains why fixing the power-law parameters from [Fig. 3](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#fig03) in our viral dynamics model results in poor fits ([*SI Appendix*, Figs. S2 and S3](https://www.pnas.org/lookup/doi/10.1073/pnas.2406303121#supplementary-materials)).
 
-### Modeling Viral Rebound
+### Modeling Viral Rebound.
 
 Incorporating adaptive immune response into our RCM improved the quality of the model fits. However, the viral rebound after the peak viral load experienced by some participants is still difficult to capture. It is likely that these rebounds require more target cells for the virus to infect, which the adaptive immunity models do not provide ([48](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r48)). One possibility is that refractory cells transition back to target cells faster after the peak, which the constant rate of transition does not capture. Therefore, we further extend the models by assuming that the rate at which refractory cells transition back into target cells depends on the density of infected cells (*Methods*) and, thus, becomes faster as infected cells decline after the peak. In our model, we assume that the level of IFN is proportional to the level of infected cells, so the transition rate out of the refractory state reflects not only the decline in infected cells but also the decline of IFN ([24](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r24), [49](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r49), [50](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r50)). We refer to this model as the density-dependent RCM (DDRCM) ([*SI Appendix*, S3](https://www.pnas.org/lookup/doi/10.1073/pnas.2406303121#supplementary-materials)). While this model fit the data slightly better than the RCM without density dependence, it was not favored because the extra parameters lead to an increase in the BICc of 15.3 points ([*SI Appendix*, Table S1](https://www.pnas.org/lookup/doi/10.1073/pnas.2406303121#supplementary-materials)) The fit and best-fit parameters are given in [*SI Appendix*, Fig. S10 and Table S10](https://www.pnas.org/lookup/doi/10.1073/pnas.2406303121#supplementary-materials).
 
@@ -147,18 +147,18 @@ However, the DDRCM with either form of adaptive immune response improved the fit
 
 | Parameter                 | Description                                                                                                                                         | Fixed Effects (R.S.E., %)    |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| *β*(mL/FFU/d) | Virus infection rate | 8.3 × 10<sup>–4</sup> (22.2) |
+| *β*(mL/FFU/d)             | Virus infection rate                                                                                                                                | 8.3 × 10<sup>–4</sup> (22.2) |
 | *δ*(/d)                   | Death rate of productively infected cells                                                                                                           | 2.17 (24.0)                  |
 | *π*(RNA copies/mL/cell/d) | Product of virus production rate and fraction of virus sampled on a swab (see ref. [10](https://www.pnas.org/doi/full/10.1073/pnas.2406303121#r10)) | 467.7 (16.7)                 |
-| *ϕ*(/cell/d) | Rate constant for conversion of target cells to refractory cells | 1.1 × 10<sup>–7</sup> (19.1) |
-| *ρ*<sub>0</sub>(/d) | Baseline rate at which refractory cells transition back into target cells | 9.8 (NaN) |
+| *ϕ*(/cell/d)              | Rate constant for conversion of target cells to refractory cells                                                                                    | 1.1 × 10<sup>–7</sup> (19.1) |
+| *ρ*<sub>0</sub>(/d)       | Baseline rate at which refractory cells transition back into target cells                                                                           | 9.8 (NaN)                    |
 | *n*                       | Hill coefficient for the density-dependent rate at which refractory cells transition back into target cells                                         | 4.88 (159)                   |
-| *K<sub>ρ</sub>*(cells) | Number of infected cells required to achieve half the baseline rate *ρ*<sub>0</sub> | 1.3 × 10<sup>–3</sup> (19.0) |
-| *t<sub>d</sub>*(d) | Initial delay in target cell infection | 0.87 (30.9) |
-| *t<sub>a</sub>*(d) | Humoral immunity activation time | 9.04 (17.4) |
-| *B* | Proportionality constant in the PLM | 8.1 × 10<sup>–5</sup> (13.7) |
-| *h*<sub>0</sub> | Baseline exponent of viral RNA in the PLM before humoral immunity activation | 0.86 (5.93) |
-| *σ<sub>h</sub>*(/d) | Decay rate of *h* due to humoral immunity | 0.4 (71.4) |
+| *K<sub>ρ</sub>*(cells)    | Number of infected cells required to achieve half the baseline rate *ρ*<sub>0</sub>                                                                 | 1.3 × 10<sup>–3</sup> (19.0) |
+| *t<sub>d</sub>*(d)        | Initial delay in target cell infection                                                                                                              | 0.87 (30.9)                  |
+| *t<sub>a</sub>*(d)        | Humoral immunity activation time                                                                                                                    | 9.04 (17.4)                  |
+| *B*                       | Proportionality constant in the PLM                                                                                                                 | 8.1 × 10<sup>–5</sup> (13.7) |
+| *h*<sub>0</sub>           | Baseline exponent of viral RNA in the PLM before humoral immunity activation                                                                        | 0.86 (5.93)                  |
+| *σ<sub>h</sub>*(/d)       | Decay rate of *h* due to humoral immunity                                                                                                           | 0.4 (71.4)                   |
 
 Note: NaN is specified for RSE when there is too much uncertainty in the parameter estimation. The uncertainty and NaN do not affect the maximum likelihood estimation.
 
@@ -202,15 +202,21 @@ S.A.I., R.M.R., R.K., and A.S.P. designed research; S.A.I., R.M.R., C.Z., T.P., 
 
 The authors declare no competing interest.
 
-## Supplementary Materials
+## Supporting Information
 
 Appendix 01 (PDF)
 
-[Download, PDF (5.24 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2406303121/suppl_file/pnas.2406303121.sapp.pdf)
+[pnas.2406303121.sapp.pdf, PDF (5.24 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2406303121/suppl_file/pnas.2406303121.sapp.pdf)
+
+#### Notes
+
+2
+
+To whom correspondence may be addressed. Email: [asp@lanl.gov](mailto:asp@lanl.gov).
 
 ## References (78 total, showing 78)
 
-1. World Health Organization (WHO), Number of COVID-19 deaths reported to WHO. *WHO* (2024). https://data.who.int/dashboards/covid19/cases?n=c. Accessed 14 March 2024.
+1. World Health Organization (WHO), Number of COVID-19 deaths reported to WHO. *WHO* (2024). [https://data.who.int/dashboards/covid19/cases?n=c](https://data.who.int/dashboards/covid19/cases?n=c). Accessed 14 March 2024.
 
 2. Y.-C. Li, W.-Z. Bai, T. Hashikawa, The neuroinvasive potential of SARS-CoV2 may play a role in the respiratory failure of COVID-19 patients. *J. Med. Virol.* **92**, 552–555 (2020). https://doi.org/10.1002/jmv.25728
 
@@ -220,7 +226,7 @@ Appendix 01 (PDF)
 
 5. R. Wölfel et al., Virological assessment of hospitalized patients with COVID-2019. *Nature* **581**, 465–469 (2020). https://doi.org/10.1038/s41586-020-2196-x
 
-6. World Health Organization (WHO), Timeline: WHO’s COVID-19 response. *WHO* (2023). https://www.who.int/emergencies/diseases/novel-coronavirus-2019/interactive-timeline. Accessed 14 March 2024.
+6. World Health Organization (WHO), Timeline: WHO’s COVID-19 response. *WHO* (2023). [https://www.who.int/emergencies/diseases/novel-coronavirus-2019/interactive-timeline](https://www.who.int/emergencies/diseases/novel-coronavirus-2019/interactive-timeline). Accessed 14 March 2024.
 
 7. S. Hakki et al., Onset and window of SARS-CoV-2 infectiousness and temporal correlation with symptom onset: A prospective, longitudinal, community cohort study. *Lancet Respir. Med.* **10**, 1061–1073 (2022). https://doi.org/10.1016/s2213-2600(22)00226-0
 
@@ -236,7 +242,7 @@ Appendix 01 (PDF)
 
 13. A. Marc et al., Quantifying the relationship between SARS-CoV-2 viral load and infectiousness. *Elife* **10**, e69302 (2021). https://doi.org/10.7554/elife.69302
 
-14. J. Carruthers, J. Xu, T. Finnie, I. Hall, A within-host model of SARS-CoV-2 infection. medRxiv \[Preprint\] (2022). https://doi.org/10.1101/2022.04.22.22274137v1 (Accessed 18 January 2024).
+14. J. Carruthers, J. Xu, T. Finnie, I. Hall, A within-host model of SARS-CoV-2 infection. medRxiv \[Preprint\] (2022). [https://doi.org/10.1101/2022.04.22.22274137v1](https://doi.org/10.1101/2022.04.22.22274137v1) (Accessed 18 January 2024).
 
 15. J. D. Challenger et al., Modelling upper respiratory viral load dynamics of SARS-CoV-2. *BMC Med.* **20**, 25 (2022). https://doi.org/10.1186/s12916-021-02220-0
 
@@ -262,7 +268,7 @@ Appendix 01 (PDF)
 
 26. G. Lingas et al., Effect of remdesivir on viral dynamics in COVID-19 hospitalized patients: A modelling analysis of the randomized, controlled, open-label DisCoVeRy trial. *J. Antimicrob Chemother.* **77**, 1404–1412 (2022). https://doi.org/10.1093/jac/dkac048
 
-27. G. Lingas et al., Modelling the association between neutralizing antibody levels and SARS-CoV-2 viral dynamics: Implications to define correlates of protection against infection. medRxiv \[Preprint\] (2023). https://doi.org/10.1101/2023.03.05.23286816.
+27. G. Lingas et al., Modelling the association between neutralizing antibody levels and SARS-CoV-2 viral dynamics: Implications to define correlates of protection against infection. medRxiv \[Preprint\] (2023). [https://doi.org/10.1101/2023.03.05.23286816](https://doi.org/10.1101/2023.03.05.23286816).
 
 28. A. Marc et al., Impact of variants of concern on SARS-CoV-2 viral dynamics in non-human primates. *PLoS Comput. Biol.* **19**, e1010721 (2023). https://doi.org/10.1371/journal.pcbi.1010721
 
@@ -270,7 +276,7 @@ Appendix 01 (PDF)
 
 30. S. Iwanami et al., Detection of significant antiviral drug effects on COVID-19 with reasonable sample sizes in randomized controlled trials: A modeling study. *PLoS Med.* **18**, e1003660 (2021). https://doi.org/10.1371/journal.pmed.1003660
 
-31. A. Rohatgi, WebPlotDigitizer–Copyright 2010–2022 Ankit Rohatgi. Automeris.io (2022). https://apps.automeris.io/wpd/. Accessed 24 February 2023.
+31. A. Rohatgi, WebPlotDigitizer–Copyright 2010–2022 Ankit Rohatgi. Automeris.io (2022). [https://apps.automeris.io/wpd/](https://apps.automeris.io/wpd/). Accessed 24 February 2023.
 
 32. H. R. Wagstaffe et al., Mucosal and systemic immune correlates of viral control after SARS-CoV-2 infection challenge in seronegative adults. *Sci. Immunol.* **9**, eadj9285 (2024). https://doi.org/10.1126/sciimmunol.adj9285
 
@@ -296,7 +302,7 @@ Appendix 01 (PDF)
 
 43. P. R. Somvanshi, K. V. Venkatesh, “Hill equation” in *Encyclopedia of Systems Biology*, W. Dubitzky, O. Wolkenhauer, K.-H. Cho, H. Yokota, Eds. (Springer, 2013), pp. 892–895. https://doi.org/10.1007/978-1-4419-9863-7_946
 
-44. S. A. S. Lixoft, Monolix|Lixoft. Lixoft (2015). https://lixoft.com/products/monolix/. Accessed 20 January 2023.
+44. S. A. S. Lixoft, Monolix|Lixoft. Lixoft (2015). [https://lixoft.com/products/monolix/](https://lixoft.com/products/monolix/). Accessed 20 January 2023.
 
 45. K. P. Burnham, D. R. Anderson, “Practical use of the Information-theoretic approach” in *Model Selection and Inference: A Practical Information-Theoretic Approach*, K. P. Burnham, D. R. Anderson, Eds. (Springer, 1998), pp. 75–117. https://doi.org/10.1007/978-1-4757-2917-7_3
 
@@ -304,7 +310,7 @@ Appendix 01 (PDF)
 
 47. N. S. Ogando et al., SARS-coronavirus-2 replication in Vero E6 cells: Replication kinetics, rapid adaptation and cytopathology. *J. Gen. Virol.* **101**, 925–940 (2020). https://doi.org/10.1099/jgv.0.001453
 
-48. A. S. Perelson, R. M. Ribeiro, T. Phan, An explanation for SARS-CoV-2 rebound after Paxlovid treatment. medRxiv \[Preprint\] (2023). https://www.medrxiv.org/content/ (Accessed 15 February 2024).
+48. A. S. Perelson, R. M. Ribeiro, T. Phan, An explanation for SARS-CoV-2 rebound after Paxlovid treatment. medRxiv \[Preprint\] (2023). [https://www.medrxiv.org/content/](https://www.medrxiv.org/content/) (Accessed 15 February 2024).
 
 49. E. A. Voigt, A. Swick, J. Yin, Rapid induction and persistence of paracrine-induced cellular antiviral states arrest viral infection spread in A549 cells. *Virology* **496**, 59–66 (2016). https://doi.org/10.1016/j.virol.2016.05.019
 
@@ -364,4 +370,4 @@ Appendix 01 (PDF)
 
 77. S. M. Ciupe, N. Tuncer, Identifiability of parameters in mathematical models of SARS-CoV-2 infections in humans. *Sci. Rep.* **12**, 1–14 (2022). https://doi.org/10.1038/s41598-022-18683-x
 
-78. H. Miao, X. Xia, A. S. Perelson, H. Wu, On identifiability of nonlinear ODE models and applications in viral dynamics. *SIAM Rev. Soc. Ind. Appl. Math.* **53**, 3–39 (2011), https://doi.org/10.1137/090757009.
+78. H. Miao, X. Xia, A. S. Perelson, H. Wu, On identifiability of nonlinear ODE models and applications in viral dynamics. *SIAM Rev. Soc. Ind. Appl. Math.* **53**, 3–39 (2011), [https://doi.org/10.1137/090757009](https://doi.org/10.1137/090757009).

@@ -6,6 +6,7 @@ import copy
 import json
 import re
 import urllib.parse
+from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -18,6 +19,7 @@ from ..extraction.html.formula_rules import (
     mathml_element_from_html_node,
 )
 from ..extraction.html.inline import render_html_inline_node
+from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.shared import append_text_block, short_text, soup_root
 from ..extraction.html.signals import HtmlExtractionFailure
@@ -32,6 +34,7 @@ from ..utils import normalize_text
 from ._article_markdown_math import (
     render_external_mathml_expression,
 )
+from ._html_section_markdown import mark_source_selectors, source_selector
 
 MDPI_NOISE_PROFILE = "mdpi"
 
@@ -86,57 +89,12 @@ MDPI_SITE_RULE_OVERRIDES: dict[str, Any] = {
     },
 }
 
-# SITE_UI_COPY_REGRESSION_MARKER: MDPI-owned article toolbar labels; keep tied to provider cleanup tests.
-# STRUCTURAL_UI_COPY_HOOK: provider cleanup policy removes these only from MDPI article chrome.
-MDPI_MARKDOWN_PROMO_TOKENS = (
-    "browse figures",
-    "download citation",
-    "download pdf",
-    "download xml",
-    "share and cite",
-    "submit to this journal",
-    "article metrics",
-    "sciprofiles",
-)
-
-MDPI_FRONT_MATTER_EXACT_TEXTS = (
-    "article",
-    "open access",
-    "review",
-    "communication",
-)
-
-MDPI_FRONT_MATTER_CONTAINS_TOKENS = (
-    "academic editor",
-    "check for updates",
-    "received:",
-    "revised:",
-    "accepted:",
-    "published:",
-)
-
-# SITE_UI_COPY_REGRESSION_MARKER: MDPI-owned post-content navigation labels.
-# STRUCTURAL_UI_COPY_HOOK: provider cleanup policy uses these as post-body boundaries, not global denylist text.
-MDPI_POST_CONTENT_BREAK_TOKENS = (
-    "article metrics",
-    "further information",
-    "mdpi and acs style",
-    "submit to this journal",
-)
-
-MDPI_EXTRACTION_CLEANUP_SELECTORS = (
-    ".profile-card-content",
-    ".sciprofiles-link",
-    ".js-browse-figures",
-    ".openpopupgallery",
-    ".UI_BrowseArticleFigures",
-    ".google-scholar",
-    ".cross-ref",
-    ".pub_med",
-    "#table_of_contents",
-    "ul.html-nav",
-    "[data-reveal-id*='share']",
-    "[data-reveal-id*='help']",
+_ARTICLE_CHROME = (
+    "ul.html-nav, #table_of_contents, .article-menu, .article__menu, "
+    ".article-sidebar, .article-metrics, .article-citation, .social-share, "
+    ".profile-card-content, .sciprofiles-link, .js-browse-figures, "
+    ".openpopupgallery, .UI_BrowseArticleFigures, #Article_Metrics, "
+    "nav, #html-keywords, #html-copyright"
 )
 
 MDPI_SUPPLEMENTARY_TEXT_TOKENS = (
@@ -159,11 +117,6 @@ _ABSTRACT_SELECTORS = (
     "[id='Abstract']",
     ".art-abstract",
 )
-_NOISY_ANCHOR_CLASSES = {
-    "cross-ref",
-    "google-scholar",
-    "pub_med",
-}
 _MDPI_INLINE_IMAGE_ATTRS = (
     "data-original",
     "data-large",
@@ -183,7 +136,7 @@ _MDPI_DISPLAY_REF_TEMPLATE = r"\b(?:{kind})\s*\.?\s*{number}\b"
 _MDPI_DISPLAY_BLOCK_ATTR = "data-paper-fetch-mdpi-display-object"
 _MDPI_FORMULA_BLOCK_ATTR = "data-paper-fetch-mdpi-formula-block"
 _MDPI_DISPLAY_SECTION_TYPES = {"display-objects"}
-_MDPI_DISPLAY_SECTION_IDS = {"figures", "figuresandtables"}
+_MDPI_DISPLAY_SECTION_IDS = {"figures", "figuresandtable", "figuresandtables"}
 _MDPI_INLINE_WRAPPER_NAMES = ("div", "span")
 _MDPI_NON_INLINE_DESCENDANT_NAMES = {
     "article",
@@ -228,9 +181,7 @@ class _MdpiDisplayObject:
     kind: str
     key: str
     label: str
-    caption: str
     node: Tag
-    source_index: int
     ids: tuple[str, ...] = ()
 
 
@@ -283,24 +234,6 @@ def _select_article_container(soup: BeautifulSoup) -> Tag | None:
     return None
 
 
-def _new_article_soup() -> tuple[BeautifulSoup, Tag]:
-    soup = BeautifulSoup("<article></article>", choose_parser())
-    article = soup.find("article")
-    if not isinstance(article, Tag):
-        raise HtmlExtractionFailure(
-            "article_container_not_found",
-            "Could not allocate MDPI article container.",
-        )
-    return soup, article
-
-
-def _append_fragment(destination: Tag, html_text: str) -> None:
-    fragment = BeautifulSoup(html_text, choose_parser())
-    source = fragment.body if fragment.body is not None else fragment
-    for child in list(source.contents):
-        destination.append(child)
-
-
 def _copy_node(node: Tag) -> Tag | None:
     copied = copy.deepcopy(node)
     if not isinstance(copied, Tag):
@@ -310,25 +243,26 @@ def _copy_node(node: Tag) -> Tag | None:
     return copied
 
 
-def _retained_mdpi_statement(node: Tag) -> bool:
-    heading = node.find(re.compile(r"^h[1-6]$"))
-    return heading is not None and normalize_text(
-        heading.get_text(" ", strip=True)
-    ).casefold() in {
-        "data availability statement",
-        "data availability",
-        "code availability statement",
-        "code availability",
-        "abbreviations",
-        "author contributions",
-        "funding",
-        "acknowledgments",
-        "acknowledgements",
-        "conflicts of interest",
-        "institutional review board statement",
-        "informed consent statement",
-        "supplementary materials",
+def _remove_gallery_copies(container: Tag) -> None:
+    # The new page keeps an inline owner plus a media_<owner> presentation
+    # in its gallery. Both controls open the same source dialog.
+    owners = {
+        str(n["id"]): n
+        for n in container.select(".html-fig-wrap[id], .html-table-wrap[id]")
     }
+    for viewer in container.select(
+        "[type='display-objects'] .html-fig-wrap[id], [type='display-objects'] .html-table-wrap[id]"
+    ):
+        key = str(viewer["id"])
+        if not key.startswith("media_"):
+            continue
+        owner = owners.get(key.removeprefix("media_"))
+        if owner is None:
+            continue
+        control = ".html-figpopup[href], .html-tablepopup[href]"
+        targets = {str(n["href"]) for n in owner.select(control)}
+        if targets and targets == {str(n["href"]) for n in viewer.select(control)}:
+            viewer.decompose()
 
 
 def _mdpi_retained_link_targets(soup: Tag) -> dict[str, str]:
@@ -348,25 +282,64 @@ def _mdpi_retained_link_targets(soup: Tag) -> dict[str, str]:
     return targets
 
 
-def _restore_mdpi_lazy_math(soup: BeautifulSoup, container: Tag) -> None:
-    if container.find("mjx-lazy") is None:
-        return
+def _nuxt_article_field(soup: BeautifulSoup, field: str, *, guest: bool = False):
     payload = soup.select_one("script#__NUXT_DATA__")
     canonical = soup.select_one("link[rel=canonical][href]")
     if payload is None or canonical is None:
-        return
+        return None
     article_key = (
         urllib.parse.urlsplit(canonical["href"]).path.strip("/").replace("/", "-")
     )
+    if guest:
+        article_key = f"article-{article_key}-guest"
     try:
         state = json.loads(payload.string or "")
         nuxt = state[state[0][1]]
         data = state[nuxt["data"]]
         records = state[data[1]]
         article_record = state[records[article_key]]
-        contents = state[article_record["contents"]]
+        value = state[article_record[field]]
+        if field == "affiliations":
+            return [
+                (state[state[index]["identifier"]], state[state[index]["name"]])
+                for index in value
+            ]
+        return value
     except (ValueError, IndexError, KeyError, TypeError):
+        return None
+
+
+def _complete_collapsed_affiliations(soup: BeautifulSoup, panel: Tag) -> None:
+    if not panel.select_one(":scope > button"):
         return
+    affiliations = _nuxt_article_field(soup, "affiliations", guest=True)
+    if not affiliations:
+        return
+    visible = [
+        (
+            short_text(node.select_one("sup")),
+            short_text(node.select_one(".m-rich-text")),
+        )
+        for node in panel.select(':scope > [data-testid="article-affiliation"]')
+    ]
+    if visible != affiliations[: len(visible)]:
+        return
+    for marker, name in affiliations[len(visible) :]:
+        row = soup.new_tag("div")
+        label = soup.new_tag("sup")
+        label.string = marker
+        row.append(label)
+        address = soup.new_tag("div")
+        fragment = BeautifulSoup(name, choose_parser())
+        address.extend(list((fragment.body or fragment).contents))
+        row.append(address)
+        panel.append(row)
+
+
+def _restore_mdpi_lazy_math(soup: BeautifulSoup, container: Tag) -> None:
+    if container.find("mjx-lazy") is None:
+        return
+    contents = _nuxt_article_field(soup, "contents")
     if not isinstance(contents, str):
         return
     original = BeautifulSoup(contents, choose_parser())
@@ -395,104 +368,109 @@ def _restore_mdpi_lazy_math(soup: BeautifulSoup, container: Tag) -> None:
                 wrapper.replace_with(copy.deepcopy(originals[index]))
 
 
-def _article_container_html(
-    html_text: str,
-    metadata: Mapping[str, Any] | None,
-    source_url: str = "",
-) -> tuple[str, str | None, str | None, int]:
-    soup = BeautifulSoup(html_text, choose_parser())
-    from ..extraction.html.object_links import prepare_retained_object_links
+def _section_kind(section: Tag) -> str:
+    heading = section.find(re.compile(r"^h[1-6]$"), recursive=False)
+    label = short_text(heading).casefold() if heading else ""
+    if label in {"data availability", "data availability statement"}:
+        return "data_availability"
+    if label in {"code availability", "code availability statement"}:
+        return "code_availability"
+    if label in {"supplementary materials", "supplementary material"}:
+        return "supplementary"
+    return "back_matter"
 
-    prepare_retained_object_links(
-        soup, source_url, aliases=_mdpi_retained_link_targets(soup)
-    )
-    title = _extract_title(soup, metadata)
-    source_container = _select_article_container(soup)
-    if source_container is None:
+
+def _mark_article_regions(container: Tag) -> None:
+    for section in container.select(
+        ".html-back, .html-notes, .html-ack, #html-glossary, "
+        "#html-references_list, .html-fn_group, [type='display-objects']"
+    ):
+        section["data-paper-fetch-section-kind"] = _section_kind(section)
+    for section in container.select("section[id]"):
+        if re.match(r"^app\d+(?:-|$)", str(section["id"]), re.I):
+            section["data-paper-fetch-section-kind"] = _section_kind(section)
+    for node in container.select(", ".join(_ABSTRACT_SELECTORS)):
+        node["data-paper-fetch-section-kind"] = "abstract"
+    mark_source_selectors(container)
+
+
+def article_dom(
+    soup: BeautifulSoup, source_url: str
+) -> tuple[Tag, list[dict[str, str | None]]]:
+    from ._mdpi_references import extract_references
+
+    container = _select_article_container(soup)
+    if container is None or (
+        container.name == "article"
+        and container.get("id") != "article-contents"
+        and not _has_class(container, "prose-article")
+        and not container.select_one(".html-body, .html-abstract, .art-abstract")
+    ):
         raise HtmlExtractionFailure(
-            "article_container_not_found",
-            "Could not identify the main MDPI article container.",
+            "article_container_not_found", "Could not identify the MDPI article."
         )
+    _remove_gallery_copies(container)
+    aliases = _mdpi_retained_link_targets(soup)
+    # Popup controls retain their local href until their display objects have
+    # been paired. Normal article callouts resolve against the visible owner.
+    popup_ids = {
+        str(node["id"])
+        for node in soup.select(".html-fig_show[id], .html-table_show[id]")
+    }
+    controls = [
+        (link, link["href"])
+        for link in container.select(
+            ".html-table-wrap a[href^='#'], .html-fig-wrap a[href^='#']"
+        )
+        if _href_fragment(str(link["href"])) in popup_ids
+    ]
+    prepare_retained_object_links(soup, source_url, aliases=aliases)
+    if not source_url:
+        for link in container.select('a[href^="#"]'):
+            if _href_fragment(str(link["href"])) in aliases.values():
+                del link["href"]
+    for link, href in controls:
+        link["href"] = href
+    _restore_mdpi_lazy_math(soup, container)
+    _mark_article_regions(container)
+    refs = extract_references(soup)
+    for ref_list in container.select("#html-references_list"):
+        heading = ref_list.find(["h2", "h3"], recursive=False)
+        if heading and short_text(heading).casefold() in {"references", "bibliography"}:
+            heading.decompose()
 
-    _restore_mdpi_lazy_math(soup, source_container)
-    article_soup, article = _new_article_soup()
-    if title:
-        title_node = article_soup.new_tag("h1")
-        title_node.string = title
-        article.append(title_node)
-
-    old_style_body_nodes: list[Tag] = []
-    old_style_display_nodes: list[Tag] = []
-    seen_old_style_nodes: set[int] = set()
-    for selector in (
-        ".art-abstract",
-        ".html-body",
+    # The legacy reading column contains article metadata and unrelated tools.
+    # Its abstract panel and the wrapper shared by the body/back are paper.
+    legacy_body = container.select_one(".html-body")
+    article = soup.new_tag("article")
+    article["data-paper-fetch-source"] = source_selector(container)
+    affiliation = soup.select_one('[data-testid="article-affiliations-section"]')
+    if affiliation:
+        _complete_collapsed_affiliations(soup, affiliation)
+        affiliation["data-paper-fetch-section-kind"] = "back_matter"
+        mark_source_selectors(affiliation)
+        article.append(affiliation.extract())
+    if _has_class(container, "html-article-content") and (
+        legacy_body or container.select_one(".art-abstract, .article-icons")
     ):
-        for node in source_container.select(selector):
-            if not isinstance(node, Tag) or id(node) in seen_old_style_nodes:
-                continue
-            seen_old_style_nodes.add(id(node))
-            old_style_body_nodes.append(node)
-    for selector in (
-        "section[type='display-objects']",
-        "#Figures",
-        "#FiguresandTables",
-    ):
-        for node in source_container.select(selector):
-            if not isinstance(node, Tag) or id(node) in seen_old_style_nodes:
-                continue
-            seen_old_style_nodes.add(id(node))
-            old_style_display_nodes.append(node)
-    # Older MDPI templates place scientific appendices beside .html-body,
-    # outside FiguresandTables. Copy only labelled appendices, not generic
-    # html-back sections such as supplementary downloads or site declarations.
-    old_style_appendices: list[Tag] = []
-    for node in source_container.select(
-        "section[id^='app'], section.html-notes, section.html-ack, section#html-glossary"
-    ):
-        heading = node.find(re.compile(r"^h[1-6]$"))
-        if (
-            _retained_mdpi_statement(node)
-            or (
-                heading is not None
-                and normalize_text(heading.get_text(" ", strip=True))
-                .lower()
-                .startswith("supplementary")
-            )
-            or (
-                heading is not None
-                and normalize_text(heading.get_text(" ", strip=True))
-                .lower()
-                .startswith("appendix")
-            )
+        for block in container.select(
+            ".art-affiliations, .html-dynamic, .art-abstract, .hypothesis_container:has(> .html-body), .html-body, .html-back"
         ):
-            if not any(
-                parent is copied
-                for parent in node.parents
-                for copied in [*old_style_body_nodes, *old_style_appendices]
-            ):
-                old_style_appendices.append(node)
-    content_nodes = (
-        [*old_style_body_nodes, *old_style_appendices, *old_style_display_nodes]
-        if old_style_body_nodes
-        else [source_container]
-    )
-    for node in content_nodes:
-        copied = _copy_node(node)
-        if copied is None:
-            continue
-        _normalize_mdpi_dom(copied)
-        _append_fragment(article, str(copied))
-    _append_mdpi_external_tables(soup, source_container, article)
-    if len(article.find_all(True)) <= 1:
-        raise HtmlExtractionFailure(
-            "article_container_not_found",
-            "Could not copy the main MDPI article content.",
-        )
+            if any(parent is article for parent in block.parents):
+                continue
+            if _has_class(block, "art-affiliations"):
+                block["data-paper-fetch-section-kind"] = "back_matter"
+                block["data-paper-fetch-source"] = source_selector(block)
+            article.append(block.extract())
+    else:
+        for heading in container.select(":scope > h1"):
+            heading.decompose()
+        article.extend(list(container.contents))
+    _append_mdpi_external_tables(soup, container, article)
+    staging = BeautifulSoup("", choose_parser())
+    staging.append(article)
     _normalize_mdpi_dom(article)
-    article_text_length = len(" ".join(article.stripped_strings))
-    abstract_text = _extract_abstract_text(article)
-    return str(article), title, abstract_text, article_text_length
+    return article, refs
 
 
 def _append_mdpi_external_tables(
@@ -509,25 +487,6 @@ def _append_mdpi_external_tables(
         if popup is not None and _popup_for_wrapper(wrapper, {target: popup}) is popup:
             article.append(copy.deepcopy(popup))
             del external_tables[target]
-
-
-def _extract_abstract_text(container: Tag) -> str | None:
-    for selector in _ABSTRACT_SELECTORS:
-        node = container.select_one(selector)
-        if isinstance(node, Tag):
-            copied = _copy_node(node) or node
-            for keyword_node in list(
-                copied.select("#html-keywords, #html-keywords-title")
-            ):
-                keyword_node.decompose()
-            from ._html_section_markdown import render_retained_text_from_html
-
-            text = render_retained_text_from_html(copied)
-            if text:
-                return normalize_text(
-                    re.sub(r"^Abstract\s*:?\s*", "", text, flags=re.IGNORECASE)
-                )
-    return None
 
 
 def _normalize_mdpi_dom(container: Tag) -> None:
@@ -555,6 +514,14 @@ def _normalize_mdpi_dom(container: Tag) -> None:
             for item in definitions:
                 item.insert_before(Tag(name="br"))
                 item.insert_before(NavigableString("• "))
+    for node in list(container.select(".html-italic")):
+        if isinstance(node, Tag) and normalize_text(node.name).lower() == "span":
+            node.name = "em"
+
+    for node in list(container.select(".html-bold")):
+        if isinstance(node, Tag) and normalize_text(node.name).lower() == "span":
+            node.name = "strong"
+
     for table in list(container.select("#html-glossary table")):
         block = Tag(name="div", attrs={"data-paper-fetch-markdown": "1"})
         block.string = render_table_markdown(table, label="", caption="")
@@ -564,26 +531,34 @@ def _normalize_mdpi_dom(container: Tag) -> None:
         if url:
             image["src"] = url
     _normalize_mdpi_mathjax_groups(container)
-    # Scientific data/code statements share html-notes with author/ethics UI in
-    # both captured MDPI templates. Preserve just the explicitly labelled notes.
-    from ._html_section_markdown import render_retained_text_from_html
-
-    for section in container.select("section.html-notes, section#html-glossary"):
-        if _retained_mdpi_statement(section):
-            section["class"] = [
-                c for c in section.get("class", []) if c != "html-notes"
-            ]
-            for paragraph in section.select(".html-p, p"):
-                text = render_retained_text_from_html(paragraph)
-                paragraph.clear()
-                paragraph.append(text)
-                paragraph["data-paper-fetch-markdown"] = "1"
-    for selector in MDPI_EXTRACTION_CLEANUP_SELECTORS:
-        for node in list(container.select(selector)):
-            node.decompose()
-
-    for node in list(container.select("#html-keywords")):
+    for node in container.select(_ARTICLE_CHROME):
         node.decompose()
+
+    # This unnumbered cell is MDPI's standard publisher disclaimer. Keep
+    # separately authored notes and additional cells/paragraphs in the table.
+    for paragraph in container.select(
+        ".html-fn_group tr > td:nth-of-type(2) > .html-p"
+    ):
+        label = paragraph.find("b", recursive=False)
+        marker = paragraph.parent.find_previous_sibling("td")
+        if not label or marker is None or marker.get_text(strip=True):
+            continue
+        if short_text(paragraph) in {
+            "Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications "
+            "are solely those of the individual author(s) and contributor(s) and not of MDPI and/or the "
+            "editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to people or "
+            "property resulting from any ideas, methods, instructions or products referred to in the content.",
+            "Publisher’s Note: MDPI stays neutral with regard to jurisdictional claims in published maps "
+            "and institutional affiliations.",
+        }:
+            table = paragraph.find_parent("table")
+            paragraph.decompose()
+            if (
+                table
+                and not table.get_text(strip=True)
+                and not table.select_one("img, math, a[href]")
+            ):
+                table.decompose()
 
     for button in container.select(".html-fig-wrap button.html-media-button"):
         for image in button.find_all("img"):
@@ -595,20 +570,6 @@ def _normalize_mdpi_dom(container: Tag) -> None:
         )
     ):
         node.decompose()
-
-    for anchor in list(container.find_all("a")):
-        if not isinstance(anchor, Tag):
-            continue
-        classes = {
-            normalize_text(str(value)).lower() for value in anchor.get("class") or []
-        }
-        href = normalize_text(str(anchor.get("href") or "")).lower()
-        text = normalize_text(anchor.get_text(" ", strip=True)).lower()
-        if classes & _NOISY_ANCHOR_CLASSES or "scholar.google." in href:
-            anchor.decompose()
-            continue
-        if text in {"google scholar", "crossref", "pubmed"}:
-            anchor.decompose()
 
     _remove_mdpi_abstract_title_colon(container)
     _normalize_mdpi_section_heading_levels(container)
@@ -632,14 +593,6 @@ def _normalize_mdpi_dom(container: Tag) -> None:
             node.name = "p"
 
     _normalize_mdpi_inline_block_wrappers(container)
-
-    for node in list(container.select(".html-italic")):
-        if isinstance(node, Tag) and normalize_text(node.name).lower() == "span":
-            node.name = "em"
-
-    for node in list(container.select(".html-bold")):
-        if isinstance(node, Tag) and normalize_text(node.name).lower() == "span":
-            node.name = "strong"
 
 
 def _is_mdpi_paragraph_context(node: Tag) -> bool:
@@ -761,11 +714,7 @@ def _mdpi_markdown_formula_replacement(
     replacement = soup.new_tag("div")
     replacement[_MDPI_FORMULA_BLOCK_ATTR] = "1"
     replacement["data-paper-fetch-markdown"] = "1"
-    for line in ("$$", latex, "$$"):
-        append_text_block(replacement, line, soup=soup)
-    normalized_label = normalize_text(label)
-    if normalized_label:
-        append_text_block(replacement, normalized_label, soup=soup)
+    replacement.string = f"$$\n{latex}\n$$" + (f"\n\n{label}" if label else "")
     return replacement
 
 
@@ -854,8 +803,7 @@ def _normalize_mdpi_mathjax_groups(container: Tag) -> None:
                     _MDPI_FORMULA_BLOCK_ATTR: "1",
                     "data-paper-fetch-markdown": "1",
                 }
-                for line in rendered.strip().splitlines():
-                    append_text_block(replacement, line, soup=soup)
+                replacement.string = rendered.strip()
             else:
                 replacement = Tag(name="span", attrs={"data-paper-fetch-markdown": "1"})
                 replacement.string = rendered
@@ -1014,9 +962,6 @@ def _mdpi_display_label_from_id(kind: str, node_id: str) -> str:
 def _mdpi_display_key(kind: str, label: str, node_id: str, index: int) -> str:
     if node_id:
         return node_id
-    number = _mdpi_display_label_number(label)
-    if number:
-        return f"{kind}:{number.lower()}"
     return f"{kind}:source:{index}"
 
 
@@ -1048,9 +993,7 @@ def _figure_display_object(wrapper: Tag, index: int) -> _MdpiDisplayObject | Non
         kind="figure",
         key=_mdpi_display_key("figure", label, node_id, index),
         label=label or "Figure",
-        caption=caption,
         node=wrapper,
-        source_index=index,
         ids=tuple(item for item in (node_id,) if item),
     )
 
@@ -1091,18 +1034,6 @@ def _first_mdpi_image_url(node: Tag | None) -> str:
         return _mdpi_image_url(node, "")
     image = node.find("img")
     return _mdpi_image_url(image, "") if isinstance(image, Tag) else ""
-
-
-def _dedupe_mdpi_text_lines(text: str) -> list[str]:
-    lines: list[str] = []
-    seen: set[str] = set()
-    for line in normalize_text(text).splitlines():
-        normalized = normalize_text(line)
-        if not normalized or normalized in seen:
-            continue
-        seen.add(normalized)
-        lines.append(normalized)
-    return lines
 
 
 def _render_mdpi_table_object_markdown(
@@ -1149,13 +1080,12 @@ def _render_mdpi_table_object_markdown(
         )
 
     heading = f"**{label}** {caption}".strip() if label else caption
-    fallback_text = short_text(popup) if isinstance(popup, Tag) else short_text(wrapper)
-    lines = _dedupe_mdpi_text_lines(fallback_text)
-    if heading:
-        heading_plain = normalize_text(re.sub(r"[*_`]+", "", heading))
-        lines = [line for line in lines if normalize_text(line) != heading_plain]
-        return normalize_text("\n".join([heading, *lines]))
-    return normalize_text("\n".join(lines))
+    source = popup if isinstance(popup, Tag) else wrapper
+    rest = copy.deepcopy(source)
+    caption_node = _table_caption_node(rest, None)
+    if caption_node:
+        caption_node.decompose()
+    return "\n\n".join(part for part in (heading, short_text(rest)) if part)
 
 
 def _markdown_display_block(
@@ -1197,9 +1127,7 @@ def _table_display_object(
         kind="table",
         key=_mdpi_display_key("table", label, node_id, index),
         label=label or "Table",
-        caption=caption,
         node=block,
-        source_index=index,
         ids=tuple(item for item in (node_id,) if item),
     )
 
@@ -1219,8 +1147,8 @@ def _collect_mdpi_display_objects(container: Tag) -> list[_MdpiDisplayObject]:
         for node in container.select(".html-fig_show, .html-table_show")
         if isinstance(node, Tag) and normalize_text(str(node.get("id") or ""))
     }
+    paired_popups: set[str] = set()
     display_objects: list[_MdpiDisplayObject] = []
-    seen: set[tuple[str, str]] = set()
     for index, node in enumerate(
         list(container.select(".html-fig-wrap, .html-table-wrap"))
     ):
@@ -1233,25 +1161,23 @@ def _collect_mdpi_display_objects(container: Tag) -> list[_MdpiDisplayObject]:
             item = _table_display_object(node, popup_by_id, index)
         if item is None:
             continue
-        dedupe_key = (
-            item.kind,
-            _mdpi_display_label_number(item.label).lower() or item.key,
-        )
-        if dedupe_key in seen:
-            node.decompose()
-            continue
-        seen.add(dedupe_key)
-        if appendix is not None:
-            # Appendix tables belong to that appendix even when cited earlier
-            # in the research body. Relocation otherwise empties its section.
+        popup = _popup_for_wrapper(node, popup_by_id)
+        if popup is not None:
+            paired_popups.add(str(popup["id"]))
+        if appendix is not None or not any(
+            _is_mdpi_display_section(parent)
+            for parent in node.parents
+            if isinstance(parent, Tag)
+        ):
+            # Inline objects already belong to their source section.
             if item.node is not node:
                 node.replace_with(item.node)
             continue
         if item.kind == "table":
             node.decompose()
         display_objects.append(item)
-    for node in list(container.select(".html-fig_show, .html-table_show")):
-        if isinstance(node, Tag):
+    for node in container.select(".html-fig_show[id], .html-table_show[id]"):
+        if node["id"] in paired_popups:
             node.decompose()
     return display_objects
 
@@ -1276,13 +1202,6 @@ def _is_inside_references(node: Tag) -> bool:
     while isinstance(current, Tag):
         node_id = normalize_text(str(current.get("id") or "")).lower()
         if node_id == "html-references_list":
-            return True
-        heading = current.find(re.compile(r"^h[1-6]$"), recursive=False)
-        if (
-            isinstance(heading, Tag)
-            and normalize_text(heading.get_text(" ", strip=True)).lower()
-            == "references"
-        ):
             return True
         current = current.parent if isinstance(current.parent, Tag) else None
     return False
@@ -1326,6 +1245,7 @@ def _display_objects_for_block(
     block: Tag,
     display_objects: list[_MdpiDisplayObject],
     used_keys: set[str],
+    labels: Counter[tuple[str, str]],
 ) -> list[_MdpiDisplayObject]:
     matched_keys: set[str] = set()
     for anchor in block.find_all("a", href=True):
@@ -1345,7 +1265,7 @@ def _display_objects_for_block(
         if item.key in used_keys or item.key in matched_keys:
             continue
         number = _mdpi_display_label_number(item.label)
-        if not number:
+        if not number or labels[item.kind, item.label] != 1:
             continue
         kind_pattern = "table" if item.kind == "table" else r"fig(?:ure)?"
         pattern = re.compile(
@@ -1368,13 +1288,6 @@ def _references_anchor(container: Tag) -> Tag | None:
     references = container.select_one("#html-references_list")
     if isinstance(references, Tag):
         return references
-    for heading in container.find_all(re.compile(r"^h[1-6]$")):
-        if (
-            isinstance(heading, Tag)
-            and normalize_text(heading.get_text(" ", strip=True)).lower()
-            == "references"
-        ):
-            return heading.parent if isinstance(heading.parent, Tag) else heading
     return None
 
 
@@ -1390,8 +1303,9 @@ def _normalize_mdpi_display_objects(container: Tag) -> None:
         return
 
     used_keys: set[str] = set()
+    labels = Counter((item.kind, item.label) for item in display_objects)
     for block in _iter_mdpi_reference_blocks(container):
-        matches = _display_objects_for_block(block, display_objects, used_keys)
+        matches = _display_objects_for_block(block, display_objects, used_keys, labels)
         if not matches:
             continue
         cursor: Tag = block

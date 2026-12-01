@@ -152,7 +152,7 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
                 frame = '<span class="MathJax" id="MathJax-Element-1-Frame"><span class="math">CO2</span></span>'
                 if display:
                     frame = f'<div class="MathJax_Display">{frame}</div>'
-                html = f"""<article><h1>Energy emissions</h1><h2>Results</h2>
+                html = f"""<article id="article-contents"><h1>Energy emissions</h1><h2>Results</h2>
                 <p>{filler}</p><p>Measured
                 <span class="MathJax_Preview">{preview}</span>{frame}
                 <script id="MathJax-Element-1" type="{script_type}">{source}</script>
@@ -265,7 +265,7 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
                         source_url=resolver_url,
                         final_url=MDPI_LANDING_URL,
                         html=(
-                            "<html><body><article><h2>Results</h2>"
+                            "<html><body><article id='article-contents'><h2>Results</h2>"
                             + ("<p>Complete MDPI body text.</p>" * 100)
                             + "</article></body></html>"
                         ),
@@ -574,3 +574,103 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_mdpi_nested_reading_column_keeps_article_text_and_removes_companion_controls():
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.providers._mdpi_assets import extract_scoped_html_assets
+
+    prose = (
+        "The reported measurements compare institutional access and article metrics. "
+        * 35
+    )
+    fig = """<div class="html-fig-wrap" id="{key}"><div class="html-figpopup" href="#{dialog}">
+    <button class="html-media-button"><img data-original="/shared.png"/></button></div>
+    <div class="html-fig_description"><b>Figure 1.</b> Shared caption.</div></div>"""
+    html = f"""<article><div id="article-contents">
+    <section class="html-abstract" lang="en"><h2>Abstract</h2><p>Public findings.</p></section>
+    <section class="html-abstract" lang="fr"><h2>Résumé</h2><p>Résultats publics.</p></section>
+    <p>Unheaded before the body.</p><section id="primary"><h2>Article Metrics</h2>
+    <div class="not-article-metrics"><p>{prose}</p><p>Download PDF</p></div>
+    <nav class="article-menu">Browse Figures in the toolbar</nav>
+    <div><section><h3>Permissions</h3><p>Share and Cite</p></section></div>
+    <section class="html-notes"><h3>Data Availability Statement</h3><p>Open archive.</p></section>
+    <blockquote>Download PDF</blockquote>
+    {fig.format(key="object-a", dialog="dialog-a")}{fig.format(key="object-b", dialog="dialog-b")}
+    <p>Parent continuation.</p></section>
+    <section id="html-references_list"><h2>References</h2><ol>
+    <li data-content="1.">A paper about [Google Scholar] and <a href="/corpus">the corpus</a>. [<a class="google-scholar" href="/search">Google Scholar</a>]</li></ol>
+    <p>Independent bibliography note.</p></section>
+    <section type="display-objects">{fig.format(key="media_object-a", dialog="dialog-a")}</section>
+    </div></article>"""
+    client = MdpiClient(transport=None, env={})
+    article = client.to_article_model(
+        {"doi": MDPI_STRUCTURE_DOI, "title": "Source identity"},
+        _typed_raw_payload(
+            provider="mdpi",
+            source_url=MDPI_LANDING_URL,
+            content_type="text/html",
+            body=html.encode(),
+            route="html",
+        ),
+    )
+    restored = article_from_payload(article.to_dict())
+    assert [
+        (s.heading, s.language) for s in restored.sections if s.kind == "abstract"
+    ] == [
+        ("Abstract", "en"),
+        ("Résumé", "fr"),
+    ]
+    body = restored.sections
+    assert (
+        next(s for s in body if s.heading == "Data Availability Statement").kind
+        == "data_availability"
+    )
+    assert next(s for s in body if "Parent continuation." in s.text).kind == "body"
+    assert (
+        next(s for s in body if "Independent bibliography note." in s.text).kind
+        == "back_matter"
+    )
+    final = restored.to_ai_markdown(
+        include_refs="all", max_tokens="full_text", asset_profile="all"
+    )
+    sequence = [
+        "Unheaded before the body.",
+        "## Article Metrics",
+        "Download PDF",
+        "### Permissions",
+        "Share and Cite",
+        "Open archive.",
+        "> Download PDF",
+        "Shared caption.",
+        "Parent continuation.",
+        "Independent bibliography note.",
+    ]
+    assert [final.index(text) for text in sequence] == sorted(
+        final.index(text) for text in sequence
+    )
+    assert final.count("Shared caption.") == 2
+    assert final.count("Google Scholar") == 1
+    assert "Browse Figures in the toolbar" not in final
+    assert "[the corpus](https://www.mdpi.com/corpus)" in final
+    assets = extract_scoped_html_assets(html, MDPI_LANDING_URL, asset_profile="body")
+    assert [(a["anchor_key"], a["url"]) for a in assets] == [
+        ("#object-a", "https://www.mdpi.com/shared.png"),
+        ("#object-b", "https://www.mdpi.com/shared.png"),
+    ]
+
+
+def test_mdpi_empty_body_preserves_public_sections_after_failed_assessment():
+    import pytest
+
+    html = (
+        '<div id="article-contents"><section class="html-abstract" lang="de"><h2>Zusammenfassung</h2><p>Öffentlicher Text.</p></section><section id="app1-notes"><h2>Appendix</h2><p>'
+        + "Appendix observations. " * 170
+        + "</p></section></div>"
+    )
+    with pytest.raises(HtmlExtractionFailure) as error:
+        _mdpi_markdown.extract_markdown(html, MDPI_LANDING_URL)
+    _, payload = error.value.partial_extraction
+    assert payload["abstract_sections"][0]["language"] == "de"
+    assert payload["body_sections"][0]["kind"] == "back_matter"
+    assert not payload["availability_diagnostics"]["accepted"]

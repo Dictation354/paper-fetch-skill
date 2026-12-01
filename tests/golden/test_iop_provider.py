@@ -187,3 +187,110 @@ def test_iop_real_pdf_fallback_fixture_records_iop_pdf_source() -> None:
     assert "## **Abstract**" in markdown
     assert "Radware Bot Manager" not in markdown
     assert "hCaptcha" not in markdown
+
+
+def test_iop_archives_preserve_author_records_and_object_owners():
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import iter_golden_corpus_fixtures
+    from tests.support.scientific_content import scientific_text_key
+
+    for fixture in iter_golden_corpus_fixtures():
+        if fixture.provider != "iop" or fixture.raw_path.suffix != ".html":
+            continue
+        source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+        column = source.select_one("[itemprop=articleBody]")
+        article = build_article_from_fixture(fixture)
+        output = article.to_ai_markdown(
+            include_refs="all", max_tokens="full_text", asset_profile="all"
+        )
+        assert output == article_from_payload(article.to_dict()).to_ai_markdown(
+            include_refs="all", max_tokens="full_text", asset_profile="all"
+        )
+        cards = source.select("#nav-dropdown-authors dt.author-list__name")
+        front = [s for s in article.sections if s.kind == "front_matter"]
+        assert [s.heading for s in front] == [
+            n.get_text(" ", strip=True) for n in cards
+        ]
+        for name, section in zip(cards, front, strict=True):
+            details = name.find_next_sibling("dd")
+            assert source.select_one(section.source_selector) is details
+            for paragraph in details.select("p.mb-05"):
+                assert scientific_text_key(
+                    paragraph.get_text(" ", strip=True)
+                ) in scientific_text_key(section.text)
+            for link in details.select("a[href]"):
+                assert str(link["href"]) in section.text
+        figures = column.select('figure[data-toolbar-type="figure"]')
+        tables = [
+            owner
+            for owner in column.select(".boxout[id]")
+            if owner.select_one(":scope > table[data-toolbar-type=table]")
+        ]
+        assert [a.anchor_key for a in article.assets if a.kind == "figure"] == [
+            f"#{n['id']}:image-1" for n in figures
+        ]
+        assert [a.anchor_key for a in article.assets if a.kind == "table"] == [
+            f"#{n['id']}" for n in tables
+        ]
+        refs = [
+            n
+            for n in source.select("meta[name=citation_reference]")
+            if str(n["content"]).strip()
+        ]
+        assert len(article.references) == len(refs)
+        for node, reference in zip(refs, article.references, strict=True):
+            fields = [
+                part.strip().partition("=") for part in str(node["content"]).split(";")
+            ]
+            for key, _, value in fields:
+                if key == "citation_title":
+                    assert reference.title == value.strip()
+                if key == "citation_author" and value.strip():
+                    assert value.strip() in reference.raw
+        for control in source.select(
+            ".export-options, .zoom-tools, .figure-caption ~ .btn-multi-block, #references-wrapper .loading-icon"
+        ):
+            label = control.get_text(" ", strip=True)
+            if label:
+                assert label not in output
+
+
+def test_captured_iop_supplementary_index_and_blocked_article_preserve_public_scope():
+    import pytest
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.extraction.html.signals import HtmlExtractionFailure
+
+    index_path = (
+        REPO_ROOT
+        / "tests/fixtures/golden_criteria"
+        / IOP_SAMPLE_DOI.replace("/", "_")
+        / "acquisition/network-repair/supplementary-index.html"
+    )
+    source = index_path.read_text()
+    anchor = BeautifulSoup(source, "lxml").select_one("#supplementarydata a#supp1")
+    entries = _iop_html.extract_supplementary_data_assets(
+        source, IOP_SAMPLE_LANDING + "/data", expected_doi=IOP_SAMPLE_DOI
+    )
+    assert [(a["anchor_key"], a["heading"], a["source_href"]) for a in entries] == [
+        (anchor["id"], anchor.get_text(" ", strip=True), anchor["href"])
+    ]
+
+    doi = "10.1088/0034-4885/53/3/002"
+    html = (
+        REPO_ROOT / "tests/fixtures/block" / doi.replace("/", "_") / "raw.html"
+    ).read_text()
+    soup = BeautifulSoup(html, "lxml")
+    assert soup.select_one("#wd-jnl-art-turn-away-panel")
+    assert soup.select_one("[itemprop=articleBody]") is None
+    with pytest.raises(HtmlExtractionFailure) as failure:
+        IopClient(None, {}).extract_markdown(
+            html, _iop_html.direct_article_url(doi), metadata={"doi": doi}
+        )
+    assert failure.value.partial_extraction is not None
+    md, data = failure.value.partial_extraction
+    assert data["availability_diagnostics"]["accepted"] is False
+    assert "From simple micelles" in data["abstract_text"]
+    assert "The computer you are using" not in md

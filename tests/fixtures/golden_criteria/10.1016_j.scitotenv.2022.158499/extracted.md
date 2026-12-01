@@ -6,7 +6,7 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12035
+token_estimate: 12069
 ---
 
 # Assessing the impact of drought-land cover change on global vegetation greenness and productivity

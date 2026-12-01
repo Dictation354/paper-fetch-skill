@@ -8,14 +8,54 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 6940
+token_estimate: 6962
 ---
 
 # Relationship between loss of desiccation tolerance and programmed cell death (PCD) in mung bean (*Vigna radiata*) seeds
 
+## Author contributions
+
+Xiangrong Tian: Conceptualization, Investigation, Writing – original draft, Writing – review & editing
+
+## Author contributions
+
+Sidi Li: Data curation
+
+## Author contributions
+
+Qing Zeng: Investigation, Writing – original draft
+
+## Author contributions
+
+Wei Huang: Investigation, Writing – original draft
+
+## Author contributions
+
+Xuanming Liu: Conceptualization, Investigation, Writing – review & editing
+
+## Author contributions
+
+Songquan Song: Formal analysis, Investigation, Writing – review & editing
+
+## Competing interests
+
+The authors have declared that no competing interests exist.
+
+## Correspondence
+
+\* E-mail: dan\_ran\_pro@126.com (XT); xmliu105@sina.com (XL); sqsong105@sina.com (SS)
+
 ## Abstract
 
 Mung bean (*Vigna radiata*), an important legume crop, has the property of desiccation tolerance (DT), which is lost in the final stage of germination (preimbibition, 18 h-24 h). We compared parameters related to the programmed cell death (PCD) of mung bean seeds before and after dehydration at different imbibition stages through various detection methods. The results of Evans blue and TTC staining methods showed that the dehydration process could lead to cell death. The results of optical and subcellular morphology showed that PCD occurred after dehydration. The destruction of DNA integrity and the activity changes in caspase and total nuclease in mung bean seeds after dehydration treatment indicated that the loss of desiccation tolerance was related to PCD. Dehydration resulted in the destruction of the mitochondrial structure, reversal of the membrane potential, and the entrance of cytochrome C into the cytoplasm. These processes all indicate that the mitochondrial apoptosis pathway was the main form of dehydration-induced PCD. The results of cytoplasmic Ca<sup>2+</sup> concentration showed that Ca<sup>2+</sup> signaling also played a role in inducing PCD, with the upstream signal being dehydration-induced changes in water potential and the downstream signal being the ROS and mitochondrial PT channel, according to the order in which these signals happened. The mitochondrial apoptosis pathway can be considered the main mechanism of dehydration-induced PCD based on our analysis of the sequence of major events in PCD. The main processes include dehydration induction, changes in Ca<sup>2+</sup> and mitochondrial respiratory electron transport, the reversal of mitochondrial membrane potential induced by ROS and Ca<sup>2+</sup>, and the transmission and execution of PCD downstream signals induced by cytochrome C release.
+
+## Funding
+
+This work was supported by the Natural Science Foundation of China (Grant No. 31360062, 31660119).
+
+## Data availability
+
+All relevant data are within the manuscript and its Supporting Information files.
 
 ## Introduction
 
@@ -217,56 +257,89 @@ The increase in cytoplasmic Ca<sup>2+</sup> concentration is a precursor signal 
 
 The results of mitochondrial membrane potential and fluorescent in situ localization of cytochrome C, combined with the results of morphological changes in mitochondria, suggested that mitochondria are an important inducer and transmitter involved in PCD in the dehydration response process. That is, the mitochondrial apoptosis pathway can be considered the main form of dehydration-induced PCD. The whole process can be divided into dehydration induction, transfer changes in Ca<sup>2+</sup> and mitochondrial respiratory electron, ROS and Ca<sup>2+</sup>-induced mitochondrial membrane potential reversal, and cytochrome C release. The hypothesis of mitochondrial pathway PCD as the reason for loss of desiccation tolerance can be confirmed by classical morphological observation and by physiological and biochemical analysis (S4 Fig).
 
-## Competing interests
+## Supporting information
 
-The authors have declared that no competing interests exist.
+- [S1 Fig](https://doi.org/10.1371/journal.pone.0218513.s001): Electrophoresis of total DNA from mung bean hypocotyls in different preimbibition and dehydration states.
 
-## Author contributions
+A shows electrophoresis of total DNA at 0, 3, 6, 18 and 24 h of preimbibition, while B shows electrophoresis of total DNA at 0, 3, 6, 18 and 24 h preimbibition after 24 h of dehydration.
 
-Xiangrong Tian: Conceptualization, Investigation, Writing – original draft, Writing – review & editing
+(TIF)
 
-Sidi Li: Data curation
+- [S2 Fig](https://doi.org/10.1371/journal.pone.0218513.s002): TUNEL in mung bean hypocotyls in different preimbibition and dehydration states.
 
-Qing Zeng: Investigation, Writing – original draft
+A, C, E and G show mung bean hypocotyl tissue at 3, 6, 18 and 24 h of preimbibition, respectively. B, D, F and H show the transverse section of the hypocotyl at 3, 6, 18 and 24 h of preimbibition after 24 h of dehydration, respectively.
 
-Wei Huang: Investigation, Writing – original draft
+(TIF)
 
-Xuanming Liu: Conceptualization, Investigation, Writing – review & editing
+- [S3 Fig](https://doi.org/10.1371/journal.pone.0218513.s003): Flow cytometer quantity of JC-1 staining in protoplasts from mung bean hypocotyls in different preimbibition and dehydration states.
 
-Songquan Song: Formal analysis, Investigation, Writing – review & editing
+A, C, E, G and I represent the measurement of protoplasts at 3, 6, 18 and 24 h of preimbibition, respectively. B, D, F, H and J represent the measurement of protoplasts at 0, 3, 6, 18 and 24 h of preimbibition after 24 h of dehydration, respectively.
 
-## Funding
+(TIF)
 
-This work was supported by the Natural Science Foundation of China (Grant No. 31360062, 31660119).
+- [S4 Fig](https://doi.org/10.1371/journal.pone.0218513.s004): Illustration of the mechanism of PCD induced by dehydration in mung bean hypocotyls.
 
-## Data availability
+(TIF)
 
-All relevant data are within the manuscript and its Supporting Information files.
+- [S1 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s005): Raw images of Evans blue staining of mung bean hypocotyls in different preimbibition and dehydration states.
+
+(ZIP)
+
+- [S2 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s006): Raw images of TTC staining of mung bean hypocotyls in different preimbibition and dehydration states.
+
+(ZIP)
+
+- [S3 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s007): Raw images of Toluidine blue staining of mung bean hypocotyls in different preimbibition and dehydration states.
+
+(ZIP)
+
+- [S4 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s008): Raw images of subcellular structure of meristematic cells from mung bean hypocotyls in different preimbibition and dehydration states.
+
+(ZIP)
+
+- [S5 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s009): Raw images of ultrastructure of meristematic cell nuclei in different preimbibition and dehydration states.
+
+(ZIP)
+
+- [S6 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s010): Raw images of ultrastructure of meristematic cell mitochondria in different preimbibition and dehydration states.
+
+(ZIP)
+
+- [S7 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s011): Raw images of electrophoresis of total DNA from mung bean hypocotyls in different preimbibition and dehydration states.
+
+(ZIP)
+
+- [S8 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s012): Raw images of TUNEL in mung bean hypocotyls in different preimbibition and dehydration states.
+
+(ZIP)
+
+- [S9 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s013): Individual data points for analysis of nuclease activity and nucleosome content in mung bean hypocotyls in different preimbibition and dehydration states.
+
+(OPJ)
+
+- [S10 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s014): Individual data points for analysis of activities of caspase-3 and caspase-9 in mung bean hypocotyls in different preimbibition and dehydration states.
+
+(OPJ)
+
+- [S11 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s015): Raw images of JC-1 staining of protoplasts from mung bean hypocotyls in different preimbibition and dehydration states.
+
+(ZIP)
+
+- [S12 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s016): Raw images of flow cytometer quantity of JC-1 staining in protoplasts from mung bean hypocotyls in different preimbibition and dehydration states.
+
+(ZIP)
+
+- [S13 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s017): Raw images of fluorescent in situ localization of cytochrome C from mung bean hypocotyls in different preimbibition and dehydration states.
+
+(ZIP)
+
+- [S14 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s018): Individual data points for concentration of cytoplasmic Ca<sup>2+</sup> in mung bean hypocotyl tissue in different preimbibition and dehydration states.
+
+(XLSX)
 
 ## Acknowledgments
 
 The authors thank the technical staff from the participating labs for their contributions to this research.
-
-## Supplementary Materials
-
-- [S1 Fig](https://doi.org/10.1371/journal.pone.0218513.s001): S1 Fig Electrophoresis of total DNA from mung bean hypocotyls in different preimbibition and dehydration states. A shows electrophoresis of total DNA at 0, 3, 6, 18 and 24 h of preimbibition, while B shows electrophoresis of total DNA at 0, 3, 6, 18 and 24 h preimbibition after 24 h of dehydration. (TIF)
-- [S2 Fig](https://doi.org/10.1371/journal.pone.0218513.s002): S2 Fig TUNEL in mung bean hypocotyls in different preimbibition and dehydration states. A, C, E and G show mung bean hypocotyl tissue at 3, 6, 18 and 24 h of preimbibition, respectively. B, D, F and H show the transverse section of the hypocotyl at 3, 6, 18 and 24 h of preimbibition after 24 h of dehydration, respectively. (TIF)
-- [S3 Fig](https://doi.org/10.1371/journal.pone.0218513.s003): S3 Fig Flow cytometer quantity of JC-1 staining in protoplasts from mung bean hypocotyls in different preimbibition and dehydration states. A, C, E, G and I represent the measurement of protoplasts at 3, 6, 18 and 24 h of preimbibition, respectively. B, D, F, H and J represent the measurement of protoplasts at 0, 3, 6, 18 and 24 h of preimbibition after 24 h of dehydration, respectively. (TIF)
-- [S4 Fig](https://doi.org/10.1371/journal.pone.0218513.s004): S4 Fig Illustration of the mechanism of PCD induced by dehydration in mung bean hypocotyls. (TIF)
-- [S1 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s005): S1 Supporting Information Raw images of Evans blue staining of mung bean hypocotyls in different preimbibition and dehydration states. (ZIP)
-- [S2 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s006): S2 Supporting Information Raw images of TTC staining of mung bean hypocotyls in different preimbibition and dehydration states. (ZIP)
-- [S3 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s007): S3 Supporting Information Raw images of Toluidine blue staining of mung bean hypocotyls in different preimbibition and dehydration states. (ZIP)
-- [S4 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s008): S4 Supporting Information Raw images of subcellular structure of meristematic cells from mung bean hypocotyls in different preimbibition and dehydration states. (ZIP)
-- [S5 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s009): S5 Supporting Information Raw images of ultrastructure of meristematic cell nuclei in different preimbibition and dehydration states. (ZIP)
-- [S6 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s010): S6 Supporting Information Raw images of ultrastructure of meristematic cell mitochondria in different preimbibition and dehydration states. (ZIP)
-- [S7 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s011): S7 Supporting Information Raw images of electrophoresis of total DNA from mung bean hypocotyls in different preimbibition and dehydration states. (ZIP)
-- [S8 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s012): S8 Supporting Information Raw images of TUNEL in mung bean hypocotyls in different preimbibition and dehydration states. (ZIP)
-- [S9 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s013): S9 Supporting Information Individual data points for analysis of nuclease activity and nucleosome content in mung bean hypocotyls in different preimbibition and dehydration states. (OPJ)
-- [S10 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s014): S10 Supporting Information Individual data points for analysis of activities of caspase-3 and caspase-9 in mung bean hypocotyls in different preimbibition and dehydration states. (OPJ)
-- [S11 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s015): S11 Supporting Information Raw images of JC-1 staining of protoplasts from mung bean hypocotyls in different preimbibition and dehydration states. (ZIP)
-- [S12 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s016): S12 Supporting Information Raw images of flow cytometer quantity of JC-1 staining in protoplasts from mung bean hypocotyls in different preimbibition and dehydration states. (ZIP)
-- [S13 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s017): S13 Supporting Information Raw images of fluorescent in situ localization of cytochrome C from mung bean hypocotyls in different preimbibition and dehydration states. (ZIP)
-- [S14 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s018): S14 Supporting Information Individual data points for concentration of cytoplasmic Ca<sup>2+</sup> in mung bean hypocotyl tissue in different preimbibition and dehydration states. (XLSX)
 
 ## References (20 total, showing 20)
 

@@ -63,7 +63,13 @@ def test_nwae442_source_and_final_markdown_contract():
     for _, caption in captions:
         assert markdown.count(caption) == 1
     file = soup.select_one(".dataSuppLink a[href]")["href"].split("?")[0]
-    assert markdown.count(file) == 1
+    source_links = [
+        a
+        for a in soup.select(".widget-ArticleFulltext a[href], .dataSuppLink a[href]")
+        if a["href"].split("?")[0] == file
+    ]
+    assert len(source_links) > 1
+    assert markdown.count(file) == len(source_links)
     assert "Equally contributed to this work." in markdown
     assert not re.search(r"[^\n]+: Equally contributed to this work\.", markdown)
     references = article.references
@@ -259,3 +265,64 @@ def test_structured_abstract_owns_each_source_paragraph_and_link(suffix):
     )
     for p in source.select("p"):
         assert words(body).count(words(p)) == 1
+
+
+@pytest.mark.parametrize("suffix", ["btaa161", "btaa823"])
+def test_saved_browser_dom_and_public_article_payload_agree_on_visible_objects(suffix):
+    from paper_fetch.providers.oxfordacademic import OxfordAcademicArticleAttempt
+
+    doi = f"10.1093/bioinformatics/{suffix}"
+    source_url = golden_criteria_sample_for_doi(doi)["source_url"]
+    folder = golden_criteria_asset(doi, "acquisition/assets-2026-09-15")
+    html = next(folder.glob("*browser_dom.html")).read_text()
+    soup = BeautifulSoup(html, "lxml")
+    source = soup.select_one(".widget-ArticleFulltext .widget-items")
+    meta = _oxfordacademic_html.merge_metadata_with_html({"doi": doi}, html, source_url)
+    client = OxfordAcademicClient(FixtureHtmlTransport({}), {})
+    raw = client._fetch_article_html_payload(
+        OxfordAcademicArticleAttempt(doi, source_url, source_url, html, None, {}, meta),
+        asset_profile="all",
+    )
+    article = client.to_article_model(meta, raw)
+    rendered = article.to_ai_markdown(
+        max_tokens="full_text", include_refs="all", asset_profile="all"
+    )
+    assert raw.content.route_kind == "html"
+    for selector in (
+        ".toolbar-wrap",
+        ".downloadImagesppt",
+        ".ref-list .citation-links",
+    ):
+        text = next(
+            n.get_text(" ", strip=True)
+            for n in soup.select(selector)
+            if n.get_text(strip=True)
+        )
+        assert text not in rendered
+    assert "Open in new tab" not in rendered and "Download slide" not in rendered
+    from tests.support.canonical_content import source_caption_runs
+    from tests.support.scientific_content import scientific_text_key
+
+    for table in source.select(".table-wrap"):
+        assert len(table.select(":scope > .table-overflow > table")) == 1
+        assert len(table.select(":scope > .table-modal > table")) == 1
+        label = table.select_one(".table-wrap-title .label").get_text(strip=True)
+        (caption_line,) = [
+            line for line in rendered.splitlines() if line.startswith(f"**{label}**")
+        ]
+        normalized = scientific_text_key(caption_line)
+        pos = 0
+        for run in source_caption_runs(table.select_one(".caption")):
+            needle = scientific_text_key(run)
+            pos = normalized.index(needle, pos) + len(needle)
+    headings = source.select("h2.section-title, h3.section-title, h4.section-title")
+    source_ids = {id(h) for h in headings}
+    actual = [
+        (s.level, id(soup.select_one(s.source_selector)))
+        for s in article.sections
+        if s.heading and s.source_selector
+    ]
+    assert [(level, node) for level, node in actual if node in source_ids] == [
+        (int(h.name[1]), id(h)) for h in headings
+    ]
+    assert len(article.references) == len(source.select(".ref-list .ref"))

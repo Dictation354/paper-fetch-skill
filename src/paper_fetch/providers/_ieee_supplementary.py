@@ -32,12 +32,10 @@ from ..models import AssetProfile
 from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
 from ..utils import empty_asset_results, normalize_text, strip_html_tags
+from ._html_section_markdown import source_selector
 from ._ieee_asset_memo import (
     cache_ieee_multimedia_assets,
     cached_ieee_multimedia_assets,
-)
-from ._ieee_asset_memo import (
-    ieee_asset_key as _supplementary_asset_key,
 )
 from ._ieee_metadata import IeeeLandingAttempt, _landing_metadata_has_multimedia_scope
 from ._ieee_url import (
@@ -86,26 +84,20 @@ def _ieee_support_icon_text(value: str) -> bool:
 
 
 def _looks_like_ieee_support_icon_node(node: Tag) -> bool:
-    attrs = getattr(node, "attrs", None) or {}
-    text_parts = [
-        normalize_text(str(attrs.get("alt") or "")),
-        normalize_text(str(attrs.get("title") or "")),
-        normalize_text(str(attrs.get("aria-label") or "")),
-        normalize_text(str(attrs.get("id") or "")),
-    ]
-    class_values = attrs.get("class")
-    if isinstance(class_values, (list, tuple, set)):
-        text_parts.extend(normalize_text(str(item)) for item in class_values)
-    else:
-        text_parts.append(normalize_text(str(class_values or "")))
-    if not _ieee_support_icon_text(" ".join(text_parts)):
+    if node.name != "img":
         return False
-    width_small = _small_html_dimension(attrs.get("width"))
-    height_small = _small_html_dimension(attrs.get("height"))
-    return (
-        width_small
-        or height_small
-        or normalize_text(getattr(node, "name", "")).lower() == "img"
+    if set(node.get("class", [])) >= {"qtooltip", "moreInfo"} and node.find_parent(
+        class_="formula"
+    ):
+        return True
+    # A separately hosted Xplore support icon is an interface thumbnail.
+    return bool(
+        _absolute_ieee_asset_url(str(node.get("src") or ""), IEEE_BASE_URL).startswith(
+            IEEE_BASE_URL + "/assets/img/"
+        )
+        and _ieee_support_icon_text(str(node.get("alt") or node.get("title") or ""))
+        and _small_html_dimension(node.get("width"))
+        and _small_html_dimension(node.get("height"))
     )
 
 
@@ -142,8 +134,7 @@ def _supplementary_assets_from_ieee_multimedia_payload(
     if not isinstance(raw_items, list):
         return []
     assets: list[dict[str, str]] = []
-    seen: set[str] = set()
-    for item in raw_items:
+    for index, item in enumerate(raw_items):
         if not isinstance(item, Mapping):
             continue
         url = _absolute_ieee_asset_url(
@@ -158,10 +149,6 @@ def _supplementary_assets_from_ieee_multimedia_payload(
         )
         if not url or _is_ignored_ieee_asset_url(url):
             continue
-        key = url.lower()
-        if key in seen:
-            continue
-        seen.add(key)
         filename = normalize_text(str(item.get("fileName") or ""))
         title = normalize_text(str(item.get("title") or ""))
         description = normalize_text(
@@ -170,6 +157,7 @@ def _supplementary_assets_from_ieee_multimedia_payload(
         asset: dict[str, str] = {
             "kind": "supplementary",
             "heading": title or filename or "Supplementary Material",
+            "anchor_key": f"multimedia[{index}]",
             "caption": description,
             "url": url,
             "section": "supplementary",
@@ -273,85 +261,9 @@ def _ieee_supplementary_token_match(text: str) -> bool:
     return False
 
 
-def _ieee_node_identity_text(
-    node: Tag, *, include_accessible_labels: bool = True
-) -> str:
-    values: list[str] = []
-    for key, value in (getattr(node, "attrs", None) or {}).items():
-        normalized_key = normalize_text(str(key)).lower()
-        if normalized_key in {"href", "src", "srcset"}:
-            continue
-        if normalized_key in {"title", "aria-label"} and not include_accessible_labels:
-            continue
-        if normalized_key in {
-            "id",
-            "class",
-            "role",
-            "title",
-            "aria-label",
-        } or normalized_key.startswith("data-"):
-            if isinstance(value, list):
-                values.extend(normalize_text(str(item)) for item in value)
-            else:
-                values.append(normalize_text(str(value)))
-    return " ".join(value for value in values if value)
-
-
-def _ieee_direct_heading_texts(node: Tag) -> list[str]:
-    texts: list[str] = []
-    for child in node.find_all(True, recursive=False):
-        if not isinstance(child, Tag):
-            continue
-        child_name = normalize_text(getattr(child, "name", "")).lower()
-        if re.fullmatch(r"h[1-6]", child_name):
-            text = normalize_text(child.get_text(" ", strip=True))
-            if text:
-                texts.append(text)
-            continue
-        child_identity = _ieee_node_identity_text(child)
-        if child_name != "header" and "header" not in child_identity.lower():
-            continue
-        for heading in child.find_all(re.compile(r"^h[1-6]$")):
-            if isinstance(heading, Tag):
-                text = normalize_text(heading.get_text(" ", strip=True))
-                if text:
-                    texts.append(text)
-    return texts
-
-
-def _is_ieee_supplementary_scope_node(node: Tag) -> bool:
-    node_name = normalize_text(getattr(node, "name", "")).lower()
-    if node_name not in {"section", "div", "aside", "ul", "ol"}:
-        return False
-    return _ieee_supplementary_token_match(_ieee_node_identity_text(node)) or any(
-        _ieee_supplementary_token_match(text)
-        for text in _ieee_direct_heading_texts(node)
-    )
-
-
-def _is_descendant_of_any(node: Tag, ancestors: list[Tag]) -> bool:
-    parent = node.parent
-    while isinstance(parent, Tag):
-        if any(parent is ancestor for ancestor in ancestors):
-            return True
-        parent = parent.parent
-    return False
-
-
-def _ieee_supplementary_scope_nodes(soup: BeautifulSoup) -> list[Tag]:
-    scopes: list[Tag] = []
-    for node in soup.find_all(True):
-        if not isinstance(node, Tag) or not _is_ieee_supplementary_scope_node(node):
-            continue
-        if not _is_descendant_of_any(node, scopes):
-            scopes.append(node)
-    return scopes
-
-
-def _is_ieee_marked_supplementary_anchor(anchor: Tag) -> bool:
-    return _ieee_supplementary_token_match(
-        _ieee_node_identity_text(anchor, include_accessible_labels=False)
-    )
+IEEE_SUPPLEMENTARY_SCOPE = (
+    "#supplementary-materials, .supplementary-materials, #multimedia, .multimedia-files"
+)
 
 
 def _ieee_anchor_semantic_text(anchor: Tag, href: str) -> str:
@@ -379,7 +291,7 @@ def _is_ieee_supplementary_anchor(
         return _ieee_supplementary_token_match(
             semantic_text
         ) or _has_ieee_supplementary_file_suffix(absolute_url)
-    return _is_ieee_marked_supplementary_anchor(anchor) and (
+    return anchor.get("ref-type") == "supplementary-material" and (
         _ieee_supplementary_token_match(semantic_text)
         or _has_ieee_supplementary_file_suffix(absolute_url)
     )
@@ -415,30 +327,16 @@ def _extract_ieee_supplementary_assets(
 ) -> list[dict[str, str]]:
     soup = BeautifulSoup(html_text, choose_parser())
     assets: list[dict[str, str]] = []
-    seen: set[str] = set()
-    scope_nodes = _ieee_supplementary_scope_nodes(soup)
-
-    def add_anchor(anchor: Tag, *, in_explicit_scope: bool) -> None:
-        asset = _ieee_supplementary_asset_from_anchor(
-            anchor, source_url, in_explicit_scope=in_explicit_scope
-        )
-        if asset is None:
-            return
-        key = _supplementary_asset_key(asset)
-        if key and key in seen:
-            return
-        if key:
-            seen.add(key)
-        assets.append(asset)
-
-    for scope in scope_nodes:
-        for anchor in scope.find_all("a", href=True):
-            if isinstance(anchor, Tag):
-                add_anchor(anchor, in_explicit_scope=True)
+    scopes = {id(node) for node in soup.select(IEEE_SUPPLEMENTARY_SCOPE)}
     for anchor in soup.find_all("a", href=True):
-        if not isinstance(anchor, Tag) or _is_descendant_of_any(anchor, scope_nodes):
-            continue
-        add_anchor(anchor, in_explicit_scope=False)
+        asset = _ieee_supplementary_asset_from_anchor(
+            anchor,
+            source_url,
+            in_explicit_scope=any(id(parent) in scopes for parent in anchor.parents),
+        )
+        if asset:
+            asset["anchor_key"] = source_selector(anchor)
+            assets.append(asset)
     return assets
 
 

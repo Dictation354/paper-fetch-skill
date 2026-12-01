@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, quote, urljoin, urlparse
@@ -26,7 +26,6 @@ from ..extraction.html.landing import REDIRECT_STATUS_CODES, fetch_landing_html
 from ..extraction.html.provider_rules import (
     ProviderAssetRules,
     ProviderCleanupRules,
-    ProviderFrontMatterRules,
     ProviderHtmlRules,
 )
 from ..http import (
@@ -39,10 +38,12 @@ from ..http.headers import header_value
 from ..http.provider_policy import provider_request_policy
 from ..models import (
     AssetProfile,
+    Section,
     SourceKind,
     article_from_markdown,
     metadata_only_article,
 )
+from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..models.render import rewrite_markdown_asset_links
 from ..pdf_limits import pdf_max_bytes
 from ..publisher_identity import normalize_doi
@@ -51,7 +52,7 @@ from ..quality.html_availability import (
     HtmlQualityAssessor,
     availability_failure_message,
 )
-from ..reason_codes import NO_RESULT, OK, PDF_FALLBACK
+from ..reason_codes import ABSTRACT_ONLY, INSUFFICIENT_BODY, NO_RESULT, OK, PDF_FALLBACK
 from ..runtime import RuntimeContext
 from ..tracing import TraceEvent, download_event, fulltext_event
 from ..utils import empty_asset_results, extend_unique, normalize_text
@@ -132,18 +133,24 @@ def _merge_oxford_assets(
     extracted_assets: Sequence[Mapping[str, Any]],
     downloaded_assets: Sequence[Mapping[str, Any]],
 ) -> list[dict[str, Any]]:
-    merged: list[dict[str, Any]] = []
-    by_identity: dict[object, dict[str, Any]] = {}
-    for item in [*extracted_assets, *downloaded_assets]:
-        asset = dict(item)
-        identity = _oxford_asset_identity(asset)
-        existing = by_identity.get(identity) if identity else None
-        if existing is not None:
-            existing.update(asset)
-            continue
-        merged.append(asset)
-        if identity:
-            by_identity[identity] = asset
+    merged = [dict(item) for item in extracted_assets]
+    for downloaded in downloaded_assets:
+        anchor = downloaded.get("anchor_key")
+        matches = [
+            asset
+            for asset in merged
+            if (anchor and anchor == asset.get("anchor_key"))
+            or (
+                not anchor
+                and _oxford_asset_identity(asset) == _oxford_asset_identity(downloaded)
+            )
+        ]
+        if matches:
+            for asset in matches:
+                asset.update(downloaded)
+        else:
+            merged.append(dict(downloaded))
+
     return merged
 
 
@@ -301,14 +308,25 @@ class OxfordAcademicClient(ProviderClient):
         diagnostics = HtmlQualityAssessor(self.name).assess(
             extraction.markdown_text,
             extraction.metadata,
-            html_text=extraction.html_text or attempt.html_text,
+            html_text=attempt.html_text,
+            structure_html_text=extraction.html_text,
+            confirmed_body_sections=extraction.confirmed_body_sections,
             title=str(extraction.metadata.get("title") or ""),
             requested_url=attempt.requested_url,
             final_url=attempt.final_url,
             response_status=attempt.response_status,
             section_hints=extraction.section_hints,
         )
-        if not diagnostics.accepted:
+        if not diagnostics.accepted and (
+            diagnostics.reason not in {ABSTRACT_ONLY, INSUFFICIENT_BODY}
+            or diagnostics.blocking_fallback_signals
+            or not (
+                extraction.abstract_sections
+                or extraction.body_sections
+                or extraction.metadata.get("abstract")
+                or extraction.metadata.get("references")
+            )
+        ):
             raise ProviderFailure(NO_RESULT, availability_failure_message(diagnostics))
 
         content_type = header_value(
@@ -316,11 +334,12 @@ class OxfordAcademicClient(ProviderClient):
         )
         return build_provider_payload(
             provider=self.name,
-            route_kind="html",
+            route_kind="html" if diagnostics.accepted else ABSTRACT_ONLY,
             route_name="direct_html",
             source_url=attempt.final_url,
             content_type=content_type,
-            body=extraction.html_text.encode("utf-8"),
+            body=attempt.html_text.encode("utf-8"),
+            body_sections=[Section(**s) for s in extraction.body_sections],
             markdown_text=extraction.markdown_text,
             merged_metadata=extraction.metadata,
             diagnostics={
@@ -331,7 +350,9 @@ class OxfordAcademicClient(ProviderClient):
                     "source_mathml_error_count": extraction.source_mathml_error_count,
                 },
             },
-            reason="Downloaded full text from the Oxford Academic public article HTML route.",
+            reason="Downloaded full text from the Oxford Academic public article HTML route."
+            if diagnostics.accepted
+            else availability_failure_message(diagnostics),
             extracted_assets=extraction.extracted_assets,
         )
 
@@ -486,15 +507,26 @@ class OxfordAcademicClient(ProviderClient):
             propagate_paywall(exc)
             article_fetch_failure = exc
 
+        partial_html: list[RawFulltextPayload] = []
+
         def run_article_html(_state: ProviderWaterfallState) -> RawFulltextPayload:
             if article_fetch_failure is not None:
                 raise article_fetch_failure
             assert article_attempt is not None
-            return self._fetch_article_html_payload(
+            payload = self._fetch_article_html_payload(
                 article_attempt,
                 asset_profile="all",
                 context=runtime_context,
             )
+
+            if payload.content.route_kind == ABSTRACT_ONLY:
+                partial_html.append(payload)
+                raise ProviderFailure(
+                    NO_RESULT,
+                    payload.content.reason
+                    or "Insufficient Oxford Academic article body.",
+                )
+            return payload
 
         def run_pdf_fallback(state: ProviderWaterfallState) -> RawFulltextPayload:
             html_failure = state.failure("article_html")
@@ -574,6 +606,13 @@ class OxfordAcademicClient(ProviderClient):
                     ),
                     continue_codes=DEFAULT_WATERFALL_CONTINUE_CODES,
                 ),
+                ProviderWaterfallStep(
+                    label="retained_html",
+                    route_name="direct_html",
+                    condition=lambda _state: bool(partial_html),
+                    run=lambda _state: partial_html[0],
+                    success_events=(fulltext_event(self.name, ABSTRACT_ONLY),),
+                ),
             ],
             doi=doi,
             metadata=metadata,
@@ -590,18 +629,27 @@ class OxfordAcademicClient(ProviderClient):
         metadata: Mapping[str, Any],
         context: RuntimeContext,
     ) -> tuple[str, Mapping[str, Any]]:
-        del context
-        extraction = oxford_html.extract_markdown(
-            html_text,
-            source_url,
-            metadata=metadata,
+        merged = oxford_html.merge_metadata_with_html(metadata, html_text, source_url)
+        payload = self._fetch_article_html_payload(
+            OxfordAcademicArticleAttempt(
+                str(merged.get("doi") or ""),
+                source_url,
+                source_url,
+                html_text,
+                None,
+                {},
+                merged,
+            ),
             asset_profile="all",
+            context=context,
         )
-        return extraction.markdown_text, {
-            "abstract_sections": extraction.abstract_sections,
-            "section_hints": extraction.section_hints,
-            "source_mathml_error_count": extraction.source_mathml_error_count,
-            "extracted_assets": extraction.extracted_assets,
+        content = payload.content
+        return str(content.markdown_text or ""), {
+            **content.diagnostics["extraction"],
+            "body_sections": [asdict(s) for s in content.body_sections or []],
+            "merged_metadata": content.merged_metadata,
+            "availability_diagnostics": content.diagnostics["availability_diagnostics"],
+            "extracted_assets": content.extracted_assets,
         }
 
     def to_article_model(
@@ -613,8 +661,9 @@ class OxfordAcademicClient(ProviderClient):
         asset_failures: list[Mapping[str, Any]] | None = None,
         context: RuntimeContext | None = None,
     ):
-        del context
-        content = raw_payload.content
+        content = self.ensure_html_markdown(
+            raw_payload, metadata, context=self._runtime_context(context)
+        ).content
         route = normalize_text(
             content.route_kind if content is not None else ""
         ).lower()
@@ -645,27 +694,32 @@ class OxfordAcademicClient(ProviderClient):
         )
         availability = diagnostics.get("availability_diagnostics")
         assets = _merge_oxford_assets(
-            list(content.extracted_assets if content is not None else []),
+            list(content.extracted_assets or extraction.get("extracted_assets") or []),
             list(downloaded_assets or []),
         )
         abstract_sections = list(extraction.get("abstract_sections") or [])
-        if source == "oxfordacademic_html":
-            # Structured abstracts are delivered as one model section. Keep the
-            # same complete Markdown available to raw HTML callers.
-            match abstract_sections:
-                case [{"heading": str(heading), "text": str(text)}] if text.startswith(
-                    "### "
-                ):
-                    markdown_text = markdown_text.removeprefix(
-                        f"## {heading}\n\n{text}\n\n"
-                    )
+        body_sections = content.body_sections
+        if body_sections is None and isinstance(extraction.get("body_sections"), list):
+            body_sections = [Section(**item) for item in extraction["body_sections"]]
+        if source == "oxfordacademic_html" and body_sections is None:
             markdown_text = rewrite_markdown_asset_links(markdown_text, assets)
+        if isinstance(extraction.get("merged_metadata"), Mapping):
+            merged_metadata.update(extraction["merged_metadata"])
         article = article_from_markdown(
             source=source,
             metadata=merged_metadata,
             doi=normalize_doi(str(merged_metadata.get("doi") or "")) or None,
             markdown_text=markdown_text,
             abstract_sections=abstract_sections,
+            body_sections=body_sections,
+            quality_flags=[QUALITY_FLAG_RETAINED_SOURCE_SECTIONS]
+            if route == ABSTRACT_ONLY
+            or (
+                isinstance(availability, Mapping)
+                and availability.get("reason") in {ABSTRACT_ONLY, INSUFFICIENT_BODY}
+                and body_sections is not None
+            )
+            else None,
             section_hints=list(extraction.get("section_hints") or []),
             assets=assets,
             warnings=[
@@ -831,13 +885,7 @@ PROVIDER_BUNDLE = ProviderBundle(
         name=_PROVIDER_DEFINITION.rules_name,
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
         cleanup=ProviderCleanupRules(
-            markdown_promo_tokens=oxford_html.OXFORDACADEMIC_MARKDOWN_PROMO_TOKENS,
             extraction_cleanup_selectors=oxford_html.OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS,
-        ),
-        front_matter=ProviderFrontMatterRules(
-            exact_texts=oxford_html.OXFORDACADEMIC_FRONT_MATTER_EXACT_TEXTS,
-            contains_tokens=oxford_html.OXFORDACADEMIC_FRONT_MATTER_CONTAINS_TOKENS,
-            publication_keywords=oxford_html.OXFORDACADEMIC_FRONT_MATTER_PUBLICATION_KEYWORDS,
         ),
         assets=ProviderAssetRules(
             supplementary_text_tokens=oxford_html.OXFORDACADEMIC_SUPPLEMENTARY_TEXT_TOKENS,

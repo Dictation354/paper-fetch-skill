@@ -8,10 +8,14 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11949
+token_estimate: 11843
 ---
 
 # On the use of routine airborne observations for evaluation and monitoring of satellite observations of thermodynamic profiles
+
+## Correspondence
+
+Timothy J. Wagner (tim.wagner@ssec.wisc.edu)
 
 ## Abstract
 

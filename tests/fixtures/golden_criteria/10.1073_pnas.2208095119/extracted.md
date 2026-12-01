@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12178
+token_estimate: 12215
 ---
 
 # The importance of internal climate variability in climate impact projections
@@ -97,21 +97,21 @@ Generally, impact projection studies should account for uncertainty due to inter
 
 ## Materials and Methods
 
-### Climate Data
+### Climate Data.
 
-#### Multimodel LE archive
+#### Multimodel LE archive.
 
 We use all seven models that provide output from 1950 to 2100 and contain ensembles of at least 16 members from the multimodel LE archive ([*SI Appendix*, Table S3](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials), and table 1 of ref. [21](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r21)). Each model is forced with historical forcings from 1950 to 2005 and RCP8.5 forcings from 2006 to 2100. We use monthly near-surface air temperature from each ensemble member of each model. We use monthly data since not all models saved output at a higher temporal resolution.
 
-#### CMIP5 models
+#### CMIP5 models.
 
 To characterize scenario uncertainty, we use 14 models from CMIP5 ([47](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r47)) ([*SI Appendix*, Table S4](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)). We use every model that had available near-surface monthly temperature output for all four 21st-century scenarios \[RCP2.6, RCP4.5, RCP6.0, and RCP8.5 ([38](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r38))\]. Note that this selection of models includes several which have LE configurations that are included in this study (GFDL-CM3, GFDL-ESM2M, and the Commonwealth Scientific and Industrial Research Organization’s \[CSIRO\] Mk3.6 model \[CSIRO-Mk3.6.0\].
 
-#### Historical climate data
+#### Historical climate data.
 
 We use daily mean, maximum, and minimum near-surface air temperature data from “ERA-Interim” ([35](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r35)) from 1980 to 2009 to characterize historical temperature over CONUS. Mean temperature is used for calculating mortality and GDP impacts, and maximum and minimum temperature are used to calculate corn yield impacts.
 
-### Building Climate Projections
+### Building Climate Projections.
 
 We develop a series of climate projections for each climate model and ensemble member to quantify the uncertainty in future projections of climate impacts. Daily temperature projections are made with the delta method ([48](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r48), [49](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r49)) (sometimes also known as the change factor method), which assumes that model changes are less biased in absolute terms than model mean states. All calculations occur for each pixel separately. First, 1980 to 2009 “ERA-Interim” daily temperature at all pixels covering CONUS are regridded to each model’s grid to create $T_{i}^{\mathit{ERA}}$, the base period temperature time series for day *d* in month *m* for a particular model. Then, temperature projections *T<sub>f</sub>* are constructed as follows for each future time period $f = \lbrack 2010,2039\rbrack,\ {}\lbrack 2040,2069\rbrack,\ {}\lbrack 2070,2099\rbrack$:
 
@@ -127,15 +127,15 @@ Using the method above, we create future projections of the mean, minimum, and m
 
 This projection method accounts for annual mean temperature change as well as any changes to the seasonal cycle. However, it ignores well-known changes in the shape of the daily temperature distributions ([36](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r36), [37](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r37)), which are not considered here as many of the CGCM LEs used in this study only published monthly data.
 
-### Dose–Response Functions
+### Dose–Response Functions.
 
 The dose–response functions used are the estimates as given in the studies on mortality ([32](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r32)), GDP per capita ([33](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r33)), and corn yield ([34](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r34)). We use the methodologies of each original dose–response function project to convert differences in temperature time series into projections of climate impacts; a summary of these methodologies is reproduced here for convenience.
 
-### Mortality
+### Mortality.
 
 The mortality dose–response function of ref. [32](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r32) is based on 10 ${}^{\circ}$F-wide temperature bins from less than 10 ${}^{\circ}$F to more than 90 ${}^{\circ}$F. For each pixel, the change in the number of days per year in each temperature bin between the historical and a given future time period is dotted into the dose–response function to get the change in annual mortality rate/100,000. After this change in mortality rate is aggregated to the county level, the total CONUS mortality change is calculated as the sum across counties of the product of the change in mortality rate and the population in each county. We use the total population in each county in 2015 from the SEER database ([50](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r50)).
 
-### GDP per Capita
+### GDP per Capita.
 
 The GDP per capita dose–response of ref. [33](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r33) is based on 3 ${}^{\circ}$C-wide temperature bins from less than $- 15\ {}^{\circ}$C to more than 30 ${}^{\circ}$C. For each pixel, the change in the number of days per year in each temperature bin between the historical and a given future time period is dotted into the dose–response function to get the log change in annual GDP per capita. After this change is aggregated to the county level, the total CONUS GDP per capita change is calculated as the population-weighted average of each county’s GDP change across all counties.
 
@@ -143,7 +143,7 @@ We use 2015 GDP per capita for counties from the Bureau of Economic Analysis’s
 
 We only use the effect of the current year in ref. [33](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r33) (i.e., the terms involving ${\tilde{T}}_{it}^{m}$ in equation 9 of ref. [33](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r33)) and ignore the effect of the prior year, which the authors conclude is statistically insignificant.
 
-### Corn Yields
+### Corn Yields.
 
 We use the piecewise linear formulation of the corn yield–temperature dose–response function of ref. [34](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r34) (e.g., the red line in [figure 1A](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#fig01) of ref. [34](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r34)). As in that study, we model the progression of daily temperature by fitting a sinusoidal between the minimum and maximum temperature (discretized using 15 points per day). The impact calculation is similar to that of mortality and GDP above, although additionally scaled by the number of points used to discretize daily temperature distributions.
 
@@ -151,7 +151,7 @@ We use corn yields from the US Department of Agriculture’s National Agricultur
 
 We report the average change in county-level corn yields for CONUS by aggregating across counties with corn production in the sample and weighting by this county-level corn production. We follow ref. [34](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r34) and report results in percent change over the historical period.
 
-### Projecting Impacts
+### Projecting Impacts.
 
 Each impact projection is calculated at the pixel level before aggregating to counties; e.g., we create projections of changes in mortality rate for each pixel. This is done to minimize distortions that may occur upon geographical aggregation and to preserve the within-county temperature variation.
 
@@ -159,19 +159,19 @@ We then aggregate changes in mortality rate, GDP per capita, and corn yield to t
 
 A single estimate for the change in an impact variable is calculated for each run in each model for the entire CONUS by aggregating county-level results.
 
-### Partitioning Climate Uncertainty in Impact Projections
+### Partitioning Climate Uncertainty in Impact Projections.
 
 Climate uncertainty is calculated as the variance across estimates for total CONUS mortality, GDP per capita, and corn yield changes, following the partitioning methodology of ref. [3](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r3). Estimates are calculated for each run in each LE (RCP8.5) and for each CMIP5 model in the sample for each scenario (RCP2.6, RCP4.5, RCP6.0, and RCP8.5).
 
-### Internal Uncertainty
+### Internal Uncertainty.
 
 Internal uncertainty is calculated as the mean across LEs of each LE’s variance of outcomes across runs.
 
-### Model Uncertainty
+### Model Uncertainty.
 
 Model uncertainty is calculated as the variance across LEs of each LE’s mean of outcomes across runs.
 
-### Scenario Uncertainty
+### Scenario Uncertainty.
 
 Since most LEs were only run on one scenario due to computational constraints, we follow refs. 3, 39 and estimate scenario uncertainty using a range of CMIP5 models. Many of the LEs used in this sample are versions of the models submitted to the CMIP5 project; CMIP5 models therefore provide a reasonable estimate of the scenario uncertainty that LEs would show. Scenario uncertainty is calculated as the variance across scenarios of the mean outcome across CMIP5 models for each scenario. In [*SI Appendix*, Fig. S7 *M*–*O*](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials), we alternatively show scenario uncertainty calculated using the MPI-ESM LE, which had saved output for the RCP2.6 and RCP4.5 scenarios in addition to RCP8.5, as was done by, e.g., ref. [40](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r40). In this case, scenario uncertainty is calculated as the variance across scenarios of the mean outcome across MPI-ESM ensemble members.
 
@@ -183,19 +183,23 @@ Source code and raw data has been deposited to Mendeley ([https://data.mendeley.
 
 We thank the editor and two anonymous reviewers for their constructive comments that improved the presentation of this work. We are grateful for thoughtful comments from James Rising, Mingfang Ting, Kate Marvel, Tom Bearpark, Corey Lesk, Gernot Wagner, and the Large Ensemble community. We also thank the US Climate and Ocean: Variability, Preditability, and Change (US CLIVAR) Working Group on Large Ensembles for coordinating the multimodel LE experiment and making the data public.
 
-## Author contributions
-
-K.S. and N.L. designed research; K.S. performed research; K.S. and N.L. analyzed data; and K.S. and N.L. wrote the paper.
-
-## Competing interests
-
-The authors declare no competing interest.
-
-## Supplementary Materials
+## Supporting Information
 
 Appendix 01 (PDF)
 
-[Download, PDF (28.51 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2208095119/suppl_file/pnas.2208095119.sapp.pdf)
+[pnas.2208095119.sapp.pdf, PDF (28.51 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2208095119/suppl_file/pnas.2208095119.sapp.pdf)
+
+#### Notes
+
+1
+
+To whom correspondence may be addressed. Email: [kevin.schwarzwald@columbia.edu](mailto:kevin.schwarzwald@columbia.edu).
+
+Author contributions: K.S. and N.L. designed research; K.S. performed research; K.S. and N.L. analyzed data; and K.S. and N.L. wrote the paper.
+
+#### Competing Interests
+
+The authors declare no competing interest.
 
 ## References (54 total, showing 54)
 
@@ -247,7 +251,7 @@ Appendix 01 (PDF)
 
 24. S. Hallegatte, Strategies to adapt to an uncertain climate change. *Glob. Environ. Change* **19**, 240–247 (2009). https://doi.org/10.1016/j.gloenvcha.2008.12.003
 
-25. S. Hallegatte, A. Shah, R. Lempert, C. Brown, S. Gill, “Investment decision making under deep uncertainty—Application to climate change” (Policy Research Working Papers, The World Bank, 2012). https://ssrn.com/abstract=2143067. Accessed 23 September 2022.
+25. S. Hallegatte, A. Shah, R. Lempert, C. Brown, S. Gill, “Investment decision making under deep uncertainty—Application to climate change” (Policy Research Working Papers, The World Bank, 2012). [https://ssrn.com/abstract=2143067](https://ssrn.com/abstract=2143067). Accessed 23 September 2022.
 
 26. C. Proistosescu, G. Wagner, Uncertainties in climate and weather extremes increase the cost of carbon. *One Earth* **2**, 515–517 (2020). https://doi.org/10.1016/j.oneear.2020.06.002
 
@@ -263,7 +267,7 @@ Appendix 01 (PDF)
 
 32. O. Deschênes, M. Greenstone, Climate change, mortality, and adaptation: Evidence from annual fluctuations in weather in the US. *Am. Econ. J. Appl. Econ.* **3**, 152–185 (2011). https://doi.org/10.1257/app.3.4.152
 
-33. T. Deryugina, S. M. Hsiang, “Does the environment still matter? Daily temperature and income in the United States” (National Bureau of Economic Research, Working Paper 20750, 2014). https://www.nber.org/papers/w20750. Accessed 23 September 2022.
+33. T. Deryugina, S. M. Hsiang, “Does the environment still matter? Daily temperature and income in the United States” (National Bureau of Economic Research, Working Paper 20750, 2014). [https://www.nber.org/papers/w20750](https://www.nber.org/papers/w20750). Accessed 23 September 2022.
 
 34. W. Schlenker, M. J. Roberts, Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change. *Proc. Natl. Acad. Sci. U.S.A.* **106**, 15594–15598 (2009).
 
@@ -281,7 +285,7 @@ Appendix 01 (PDF)
 
 41. L. Suarez-Gutierrez, N. Maher, S. Milinski, Evaluating the internal variability and forced response in Large Ensembles. *US CLIVAR Var.* **18**, 27–35 (2020).
 
-42. Centers for Disease Control and Prevention, National Center for Health Statistics, National Vital Statistics System, Mortality 1999–2020, CDC WONDER Online Database (2021). https://wonder.cdc.gov/. Accessed 4 August 2022.
+42. Centers for Disease Control and Prevention, National Center for Health Statistics, National Vital Statistics System, Mortality 1999–2020, CDC WONDER Online Database (2021). [https://wonder.cdc.gov/](https://wonder.cdc.gov/). Accessed 4 August 2022.
 
 43. S. C. Sherwood et al., Aln assessment of Earth’s climate sensitivity using multiple lines of evidence. *Rev. Geophys.* **58**, e2019RG000678 (2020). https://doi.org/10.1029/2019rg000678
 
@@ -297,12 +301,12 @@ Appendix 01 (PDF)
 
 49. J. Diaz-Nieto, R. L. Wilby, A comparison of statistical downscaling and climate change factor methods: Impacts on low flows in the River Thames, United Kingdom. *Clim. Change* **69**, 245–268 (2005). https://doi.org/10.1007/s10584-005-1157-6
 
-50. National Cancer Institute, Surveillance, Epidemiology, and End Results (SEER) program populations (1969–2019) (2021). https://seer.cancer.gov/. Accessed 22 March 2022.
+50. National Cancer Institute, Surveillance, Epidemiology, and End Results (SEER) program populations (1969–2019) (2021). [https://seer.cancer.gov/](https://seer.cancer.gov/). Accessed 22 March 2022.
 
-51. US Bureau of Economic Analysis, CAGDP1 gross domestic product (GDP) summary by county and metropolitan area (2021). https://apps.bea.gov/itable/iTable.cfm?ReqID=70&step=1&acrdn=5. Accessed 28 February 2022.
+51. US Bureau of Economic Analysis, CAGDP1 gross domestic product (GDP) summary by county and metropolitan area (2021). [https://apps.bea.gov/itable/iTable.cfm?ReqID=70&step=1&acrdn=5](https://apps.bea.gov/itable/iTable.cfm?ReqID=70&step=1&acrdn=5). Accessed 28 February 2022.
 
-52. National Agricultural Statistics Service, USDA, 1979–2010 NASS corn yields (2019). https://quickstats.nass.usda.gov. Accessed 27 July 2021.
+52. National Agricultural Statistics Service, USDA, 1979–2010 NASS corn yields (2019). [https://quickstats.nass.usda.gov](https://quickstats.nass.usda.gov). Accessed 27 July 2021.
 
-53. K. Schwarzwald, N. Lenssen, Dataset-Climate uncertainty in climate impact studies. Mendeley Data. V1. https://data.mendeley.com/datasets/48m4scp8jx/1. Deposited 19 September 2022.
+53. K. Schwarzwald, N. Lenssen, Dataset - Climate uncertainty in climate impact studies. Mendeley Data. V1. [https://data.mendeley.com/datasets/48m4scp8jx/1](https://data.mendeley.com/datasets/48m4scp8jx/1). Deposited 19 September 2022.
 
-54. K. Schwarzwald, IV Impacts. GitHub. https://github.com/ks905383/iv\_impacts. Deposited 5 August 2022.
+54. K. Schwarzwald, IV Impacts. GitHub. [https://github.com/ks905383/iv\_impacts](https://github.com/ks905383/iv_impacts). Deposited 5 August 2022.

@@ -231,13 +231,16 @@ def _xml_image_assets(
                 kind = "table"
         return kind
 
+    figure_number = 0
     for node in root.iter():
         name = local_name(node)
         if name == "fig":
-            entry = _figure_entry(node, source_url)
-            if entry:
-                entry["kind"] = image_kind(node)
-                assets.append(entry)
+            figure_number += 1
+            entry = _figure_entry(
+                node, source_url, fallback_key=f"jats:fig:{figure_number}"
+            )
+            entry["kind"] = image_kind(node)
+            assets.append(entry)
         elif name in {"graphic", "inline-graphic"}:
             href = node.get("{http://www.w3.org/1999/xlink}href") or node.get("href")
             if not href:

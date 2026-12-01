@@ -6,10 +6,14 @@ source: "annualreviews_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 23548
+token_estimate: 23679
 ---
 
 # Active Properties of Neocortical Pyramidal Neuron Dendrites
+
+<sup>1</sup>School of Biosciences, Cardiff University, Cardiff, CF10 3AX, United Kingdom; email: [majorg@cardiff.ac.uk](mailto:majorg@cardiff.ac.uk) <sup>2</sup>Charité University, Neuroscience Research Center (NWFZ), D-10117 Berlin, Germany; email: [matthew.larkum@gmail.com](mailto:matthew.larkum@gmail.com) <sup>3</sup>Department of Physiology, Technion Medical School, Haifa 31096, Israel; email: [jackie@techunix.technion.ac.il](mailto:jackie@techunix.technion.ac.il)
+
+\*These authors contributed equally to this work.
 
 ## Abstract
 
@@ -198,13 +202,39 @@ The authors are not aware of any affiliations, memberships, funding, or financia
 
 <sup>3</sup> Diameter less than ∼1.5 μm, with the possible exception of thin apical trunks (and very proximal basal segments).
 
-## Supplementary Materials
+#### Supplementary Data
 
-- [Supplemental Material](https://www.annualreviews.org/deliver/fulltext/neuro/36/1/ne36_schiller_supmat.pdf?itemId=/content/suppdata/10.1146/annurev-neuro-062111-150343/1): Download all Supplemental Material as one PDF. Includes links to Supplemental Videos 1-4 (videos embedded below), Supplemental Figures 1-6, and a Supplemental Discussion.
-- [Supplemental Video 1](https://www.annualreviews.org/deliver/fulltext/neuro/36/1/schiller_video1.mpg?itemId=/content/suppdata/10.1146/annurev-neuro-062111-150343/1): Supplemental Video 1 : g max AMPA = 2.1 × leak (subthreshold). Download video file (MPG)
-- [Supplemental Video 2](https://www.annualreviews.org/deliver/fulltext/neuro/36/1/schiller_video2.mpg?itemId=/content/suppdata/10.1146/annurev-neuro-062111-150343/1): Supplemental Video 2 : g max AMPA = 2.2 × leak (suprathreshold). Download video file (MPG)
-- [Supplemental Video 3](https://www.annualreviews.org/deliver/fulltext/neuro/36/1/schiller_video3.mpg?itemId=/content/suppdata/10.1146/annurev-neuro-062111-150343/1): Supplemental Video 3 : g max AMPA = 1.37 × leak (subthreshold). Download video file (MPG)
-- [Supplemental Video 4](https://www.annualreviews.org/deliver/fulltext/neuro/36/1/schiller_video4.mpg?itemId=/content/suppdata/10.1146/annurev-neuro-062111-150343/1): Supplemental Video 4 : g max AMPA = 1.38 × leak (suprathreshold). Download video file (MPG)
+- Download all [**Supplemental Material**](https://www.annualreviews.org/deliver/fulltext/neuro/36/1/ne36_schiller_supmat.pdf?itemId=/content/suppdata/10.1146/annurev-neuro-062111-150343/1) as one PDF. Includes links to Supplemental Videos 1-4 (videos embedded below), Supplemental Figures 1-6, and a Supplemental Discussion.
+
+  Videos show time evolution of I-V curves and membrane potential (V<sub>m</sub>) of models, following a brief pulse of glutamate, with AMPAR conductances yielding just subthreshold and just-suprathreshold responses. Pale orange line in top panel and X in bottom right panel indicate threshold when bistable state exists. Download video files to view with QuickTime Player, dragging slider back and forth to vary speed and to replay key portions such as when threshold declines until it sinks below voltage (so technically, in this situation, voltage doesn’t cross above threshold, rather, threshold crosses below voltage).
+
+  In some cases, the threshold (orange line and X) first appears transiently below V<sub>m</sub>, and then rapidly rises above V<sub>m</sub> as the AMPAR conductance continues to fall; the net current is too small to charge the membrane capacitance fast enough to move the membrane into the up-state at that point (e.g. Supplemental Videos 2, 4).
+
+  Matlab code available on request.
+
+  **Supplemental Videos 1 and 2**. Highest g<sub>max</sub> NMDA = 5 × leak (as in Figure 3b, dark green curve or Supplemental Figure 4c).
+
+  **Supplemental Video 1**: g<sub>max</sub> AMPA = 2.1 × leak (subthreshold). [schiller\_video1.mpg](https://www.annualreviews.org/deliver/fulltext/neuro/36/1/schiller_video1.mpg?itemId=/content/suppdata/10.1146/annurev-neuro-062111-150343/1) (MPG)
+
+  [Supplemental video](https://www.youtube-nocookie.com/embed/o2MD5-28jJA?rel=0&enablejsapi=1&origin=https%3A%2F%2Fwww.annualreviews.org)
+
+  **Supplemental Video 2** : g<sub>max</sub> AMPA = 2.2 × leak (suprathreshold). [schiller\_video2.mpg](https://www.annualreviews.org/deliver/fulltext/neuro/36/1/schiller_video2.mpg?itemId=/content/suppdata/10.1146/annurev-neuro-062111-150343/1) (MPG)
+
+  [Supplemental video](https://www.youtube-nocookie.com/embed/tL1jHPb-ctM?rel=0)
+
+  Would see small spike "riding on" big subthreshold response (if superimposed).
+
+  **Supplemental Videos 3 and 4**. Highest g<sub>max</sub> NMDA = 6 × leak (as in Figure 3a, green curve, or Supplemental Figure 4d).
+
+  **Supplemental Video 3**: g<sub>max</sub> AMPA = 1.37 × leak (subthreshold). [schiller\_video3.mpg](https://www.annualreviews.org/deliver/fulltext/neuro/36/1/schiller_video3.mpg?itemId=/content/suppdata/10.1146/annurev-neuro-062111-150343/1) (MPG)
+
+  [Supplemental video](https://www.youtube-nocookie.com/embed/SaW-Q_l83nI?rel=0)
+
+  **Supplemental Video 4** : g<sub>max</sub> AMPA = 1.38 × leak (suprathreshold). [schiller\_video4.mpg](https://www.annualreviews.org/deliver/fulltext/neuro/36/1/schiller_video4.mpg?itemId=/content/suppdata/10.1146/annurev-neuro-062111-150343/1) (MPG)
+
+  [Supplemental video](https://www.youtube-nocookie.com/embed/v3LuU-E3YQg?rel=0)
+
+  Would see medium spike "riding on" medium subthreshold response (if superimposed).
 
 ## References (151 total, showing 151)
 

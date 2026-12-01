@@ -121,14 +121,23 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                     )
                     continue
                 self.assertTrue(
-                    any(
+                    profile.extract_source_markdown is not None
+                    or any(
                         getattr(profile.dom_hooks, field.name) is not None
                         for field in fields(profile.dom_hooks)
                     )
                 )
-                self.assertIsNotNone(profile.scoped_asset_extractor)
+                if name == "iop":
+                    from paper_fetch.providers import _iop_html, iop
 
-        self.assertIsNotNone(publisher_profile("science").is_front_matter_teaser_figure)
+                    self.assertIs(
+                        iop.IOP_BROWSER_PROFILE.scoped_asset_extractor,
+                        _iop_html.extract_scoped_html_assets,
+                    )
+                else:
+                    self.assertIsNotNone(profile.scoped_asset_extractor)
+
+        self.assertIsNotNone(publisher_profile("science").extract_source_markdown)
         self.assertIsNone(publisher_profile("springer").scoped_asset_extractor)
         ams_profile = publisher_profile("ams")
         self.assertIs(
@@ -136,8 +145,8 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
             _ams_dom.refine_selected_container,
         )
         self.assertIs(
-            ams_profile.finalize_extraction,
-            _ams_markdown.finalize_extraction,
+            ams_profile.extract_source_markdown,
+            _ams_markdown.extract_source_markdown,
         )
         self.assertIs(
             ams_profile.scoped_asset_extractor,
@@ -212,10 +221,19 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                 "drop_text": {"Download Citation", "Check for updates"},
             },
             "aip": {
-                "candidate_selectors": {"#itemFullTextId", "[itemprop='articleBody']"},
-                "remove_selectors": {".article-metrics", ".cookie-banner"},
-                "drop_keywords": {"article-metrics", "rightslink"},
-                "drop_text": {"Download Citation", "Check for updates"},
+                "candidate_selectors": {
+                    "#itemFullTextId",
+                    ".widget-ArticleFulltext",
+                    "[itemprop='articleBody']",
+                },
+                "remove_selectors": {
+                    ".article-metrics",
+                    ".rightsLink",
+                    ".citationTools",
+                    ".cookie-banner",
+                },
+                "drop_keywords": {"rightslink"},
+                "drop_text": {"Check for updates"},
             },
         }
 

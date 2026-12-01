@@ -10,7 +10,6 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from ..extraction.html.semantics import FRONT_MATTER_HEADINGS
 from ..reason_codes import METADATA_ONLY
 from ..utils import normalize_text
 
@@ -64,11 +63,6 @@ class ElsevierElementRule:
     handler: str
     markdown_behavior: str
     notes: str = ""
-
-
-@dataclass(frozen=True)
-class ElsevierXmlRules:
-    ignored_section_titles: frozenset[str]
 
 
 ELSEVIER_ELEMENT_RULES: dict[str, ElsevierElementRule] = {
@@ -205,14 +199,6 @@ ELSEVIER_DECLARATION_ELEMENTS = frozenset(
 )
 
 
-ELSEVIER_XML_RULES = ElsevierXmlRules(
-    # Elsevier XML renders graphical abstracts as section-like metadata blocks.
-    # Derive the shared front-matter heading while keeping supplementary data
-    # provider-specific because it is an Elsevier XML section title.
-    ignored_section_titles=(FRONT_MATTER_HEADINGS & {"graphical abstract"})
-    | {"supplementary data"}
-)
-
 ELSEVIER_IMAGE_ASSET_TYPES = frozenset(
     {
         "image",
@@ -272,17 +258,6 @@ def get_elsevier_element_rule(local_name: str) -> ElsevierElementRule:
             handler="unknown",
             markdown_behavior="ignore unless explicitly handled",
         ),
-    )
-
-
-def normalize_elsevier_section_title(value: str | None) -> str:
-    return re.sub(r"\s+", " ", value or "").strip().lower()
-
-
-def should_ignore_elsevier_section_title(value: str | None) -> bool:
-    return (
-        normalize_elsevier_section_title(value)
-        in ELSEVIER_XML_RULES.ignored_section_titles
     )
 
 

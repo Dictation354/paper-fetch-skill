@@ -6,10 +6,18 @@ source: "tandf_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17889
+token_estimate: 17922
 ---
 
 # The affective turn and the management of conservation within the museum
+
+“El giro afectivo y la gestión de la conservación”
+
+المنعطف العاطفي وإدارة ممارسات الصون
+
+“A Virada Afetiva e a gestão da conservação”
+
+“情感转向与保护管理”
 
 ## Abstract
 
@@ -21,7 +29,7 @@ Enmarcar la conservación como una práctica de cuidado, aunque sea privilegiada
 
 ## الملخص
 
-إن تأطير الصون بوصفه ممارسةً للعناية، رغم ما تنطوي عليه من امتيازات مؤسساتية ومهنية، قد أثبت فاعليته في إبراز الروابط بين الصون من جهة، والقضايا الاجتماعية والسياسية الأوسع من جهة أخرى. إذ يموضع خطاب العناية ممارسات الصون ضمن الجهود الأوسع الرامية إلى ‘صيانة واستمرار وإصلاح عالمنا’. يُبرز هذا الإطار الطبيعة الجسدية والعاطفية لممارسة الصون، بوصفها ممارسة مادية ‘نفعلها ونشعر بها’. ومن خلال الاعتراف بأن المحافظين أنفسهم معرضون لاستجابات وجدانية، ومآزق أخلاقية، وضغوط نفسية، ومتطلبات متضاربة، تطرح هذه الدراسة سؤالًا جوهريًا: كيف يمكن للمنعطف العاطفي أن يغيّر الطريقة التي نفكر بها في إدارة ممارسات الصون؟ انطلاقًا من الأدبيات ذات الصلة في مجالات مجاورة، ومن خلال الاعتراف بأن فهمنا لهذا العمل يتكشف من خلال التوترات التي تنشأ أثناء ممارستنا له، ضمن سياقات زمانية ومكانية محددة، تستكشف المقالة عناصر محورية من أخلاقيات العناية وتقاطعاتها مع إدارة ممارسات الصون.‏
+إن تأطير الصون بوصفه ممارسةً للعناية، رغم ما تنطوي عليه من امتيازات مؤسساتية ومهنية، قد أثبت فاعليته في إبراز الروابط بين الصون من جهة، والقضايا الاجتماعية والسياسية الأوسع من جهة أخرى. إذ يموضع خطاب العناية ممارسات الصون ضمن الجهود الأوسع الرامية إلى ‘صيانة واستمرار وإصلاح عالمنا’. يُبرز هذا الإطار الطبيعة الجسدية والعاطفية لممارسة الصون، بوصفها ممارسة مادية ‘نفعلها ونشعر بها’. ومن خلال الاعتراف بأن المحافظين أنفسهم معرضون لاستجابات وجدانية، ومآزق أخلاقية، وضغوط نفسية، ومتطلبات متضاربة، تطرح هذه الدراسة سؤالًا جوهريًا: كيف يمكن للمنعطف العاطفي أن يغيّر الطريقة التي نفكر بها في إدارة ممارسات الصون؟ انطلاقًا من الأدبيات ذات الصلة في مجالات مجاورة، ومن خلال الاعتراف بأن فهمنا لهذا العمل يتكشف من خلال التوترات التي تنشأ أثناء ممارستنا له، ضمن سياقات زمانية ومكانية محددة، تستكشف المقالة عناصر محورية من أخلاقيات العناية وتقاطعاتها مع إدارة ممارسات الصون .‏
 
 ## Resumo
 
@@ -137,9 +145,11 @@ From this provisional exploration, we can perhaps begin to see notions of good c
 
 I would like to thank Jill Sterrett, Director of Collections, Wisconsin Historical Society; Dr. Nina Quabeck, Head of Conservation, Kunstsammlung Nordrhein-Westfalen, Germany; Amanda Pagliarino, Head of Conservation & Registration, Queensland Art Gallery, Gallery of Modern Art (QAGOMA), Queensland, Australia and the interviewee who chose to remain anonymous. All of these extraordinary leaders were kind enough to participate in this research and generously share their wealth of experience and expertise for this article. I look forward to continuing our conservations. I would also like to thank Dr Brian Castriota and Jill Sterrett for their feedback on an earlier draft of this article and the two anonymous peer reviewers for their constructive and thoughtful feedback. Finally, I would like to thank Dr Helia Marçal and Dr Jonathan Kemp for their work as editors of this volume and the extraordinarily patient production team for their careful and detailed work.
 
+## Additional information
+
 ### Notes on contributors
 
-**Pip Laurenson**
+#### Pip Laurenson
 
 Pip Laurenson, ACR, FIIC, is Professor of Conservation, UCL. With 30 years of experience in the conservation of contemporary art, Pip is currently the director of the MSc Conservation of Contemporary Art and Media at University College of London. She started her career as a sculpture conservator at Tate, later establishing and leading Tate’s Time-based Media Conservation section (1996–2010). Between 2010 and 2022, Pip was Head of Collection Care Research at Tate. Pip received her doctorate from UCL and is co-chair of ICON Contemporary and chair of the Steering Committee for the International Network for the Conservation of Contemporary Art (INCCA). She is also Fellow of the International Institute for Conservation (IIC).
 

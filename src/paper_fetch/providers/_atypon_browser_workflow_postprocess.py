@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import re
 
-from ..extraction.html.provider_rules import MarkdownHooks
 from ..markdown.citations import (
     clean_citation_markers,
     normalize_inline_citation_markdown,
@@ -39,18 +38,7 @@ def normalize_equation_markdown_blocks(markdown_text: str) -> str:
     return DISPLAY_MATH_BLOCK_PATTERN.sub(normalize_display_math, text)
 
 
-def normalize_browser_workflow_markdown(
-    markdown_text: str,
-    *,
-    markdown_hooks: MarkdownHooks | None = None,
-) -> str:
-    # Shared cleanup runs for every browser-workflow publisher before any
-    # provider-specific markdown hook, such as Science citation italic repair.
+def normalize_browser_workflow_markdown(markdown_text: str) -> str:
     normalized = normalize_equation_markdown_blocks(markdown_text)
     normalized = clean_citation_markers(normalized)
-    normalize_markdown = (
-        markdown_hooks.normalize_markdown if markdown_hooks is not None else None
-    )
-    if normalize_markdown is not None:
-        normalized = normalize_markdown(normalized)
     return normalize_inline_citation_markdown(normalized)

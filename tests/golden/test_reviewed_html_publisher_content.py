@@ -203,7 +203,7 @@ def test_reviewed_table_all_rows_preserve_column_assignment(doi, selector):
     rows = [
         [_table_cell(c) for c in line.strip().strip("|").split("|")]
         for line in markdown.splitlines()
-        if line.startswith("|")
+        if line.lstrip().startswith("|")
     ]
     originals = [
         [

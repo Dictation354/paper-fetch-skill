@@ -10,7 +10,7 @@ from tests.support.reviewed_publisher_content import _words
 def assert_numbering_and_list_structure(source, xml, markdown, *, route):
     """Source-derived checks shared with the saved comparison report."""
     assert_section_numbering(source, xml, markdown, route=route)
-    assert_front_highlights_removed(source, markdown, route=route)
+    assert_author_highlights(source, markdown, route=route)
     assert_list_structure(source, markdown, route=route)
 
 
@@ -37,18 +37,15 @@ def assert_section_numbering(source, xml, markdown, *, route):
         assert _words(heading) in actual, heading
 
 
-def assert_front_highlights_removed(source, markdown, *, route):
-    if route == "html":
-        retained = " ".join(
-            n.get_text("", strip=False)
-            for n in source.select("#body, #abstracts > .abstract.author")
-        )
-        retained, actual = _words(retained), _words(markdown)
-        for node in source.select(".author-highlights, .Highlights, .highlights"):
-            if node.find_parent(id="body") is None:
-                for paragraph in node.select("p, .list-content"):
-                    key = _words(paragraph.get_text("", strip=False))
-                    assert actual.count(key) <= retained.count(key), key
+def assert_author_highlights(source, markdown, *, route):
+    if route != "html":
+        return
+    actual = _words(markdown)
+    position = 0
+    for item in source.select("#abstracts .author-highlights li .list-content"):
+        key = _words(item.get_text("", strip=False))
+        assert key in actual[position:], key
+        position = actual.index(key, position) + len(key)
 
 
 def assert_list_structure(source, markdown, *, route):

@@ -75,6 +75,12 @@ def test_html_fixture_localizes_all_preview_images_without_duplicates(
                 markdown_text=extraction.markdown_text,
                 merged_metadata=extraction.metadata,
                 extracted_assets=extraction.extracted_assets,
+                diagnostics={
+                    "extraction": {
+                        "body_sections": extraction.body_sections,
+                        "abstract_sections": extraction.abstract_sections,
+                    }
+                },
             ),
             source_url=source_url,
             content_type="text/html",
@@ -129,10 +135,11 @@ def test_markdown_contract_table_fixture() -> None:
     markdown = _extract_html_fixture().markdown_text
     assert "Table 4" in markdown
     assert "Number of features selected" in markdown
+    # Hidden dots in the OUP th spans are not parts of the visible headers.
     # Original btaa161-T4: quantitative and dichotomous feature counts.
     compact = re.sub(r"\s+", " ", markdown)
     assert (
-        r"| Data type . / Dataset . | Quantitative . / ${\hat{\chi}}_{\text{PO}}^{2}$ . | Quantitative . / CON . | Dichotomous . / ${\hat{\chi}}_{\text{PO}}^{2}$ . | Dichotomous . / CON . |"
+        r"| Data type / Dataset | Quantitative / ${\hat{\chi}}_{\text{PO}}^{2}$ | Quantitative / CON | Dichotomous / ${\hat{\chi}}_{\text{PO}}^{2}$ | Dichotomous / CON |"
         in compact
     )
     assert "| 1 | 1097 | 99 | 318 | 0 |" in compact

@@ -8,10 +8,28 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16334
+token_estimate: 16440
 ---
 
 # UniPool: A Globally Shared Expert Pool for Mixture-of-Experts
+
+## Author notes
+
+Minbin Huang Han Shi Chuanyang Zheng Yimeng Wu:
+
+Affiliation: The Chinese University of Hong Kong
+
+Affiliation: Huawei Technologies
+
+## Author notes
+
+Guoxuan Chen Xingtong Yu Yichun Yin Hong Cheng:
+
+Affiliation: The Chinese University of Hong Kong
+
+Affiliation: Huawei Technologies
+
+Affiliation: The University of Hong Kong
 
 ## Abstract
 
@@ -40,15 +58,15 @@ In summary, our contributions are as follows:
 
 ## 2 Related Work
 
-### Sparse MoE and scaling.
+#### Sparse MoE and scaling.
 
 The modern MoE paradigm for language models was established by sparsely gated expert layers \[[42](https://arxiv.org/html/2605.06665v1#bib.bib3)\], then scaled through top-1 routing in Switch Transformer \[[11](https://arxiv.org/html/2605.06665v1#bib.bib2)\], expert-parallel distributed training in GShard \[[28](https://arxiv.org/html/2605.06665v1#bib.bib4)\], and stability improvements such as ST-MoE’s router z-loss \[[66](https://arxiv.org/html/2605.06665v1#bib.bib13)\]. Recent large-scale systems including Mixtral \[[23](https://arxiv.org/html/2605.06665v1#bib.bib5)\] and the DeepSeek series \[[7](https://arxiv.org/html/2605.06665v1#bib.bib6), [8](https://arxiv.org/html/2605.06665v1#bib.bib7), [9](https://arxiv.org/html/2605.06665v1#bib.bib8)\] further show that sparse expert capacity is an effective way to scale language models. Complementary work studies expert granularity and scaling laws, finding that a larger number of smaller experts can improve performance when paired with appropriate routing \[[25](https://arxiv.org/html/2605.06665v1#bib.bib16)\], with extreme variants considering up to a million experts \[[17](https://arxiv.org/html/2605.06665v1#bib.bib21)\]. These works largely retain per-layer expert ownership; UniPool instead studies whether expert capacity can be reused across depth through a global shared pool.
 
-### Routing and load balancing.
+#### Routing and load balancing.
 
 Effective MoE training depends on routing mechanisms that select useful experts while keeping utilization balanced. The standard approach uses softmax routing with the Switch auxiliary loss, which penalizes correlation between per-expert token fractions and routing probabilities within each layer \[[11](https://arxiv.org/html/2605.06665v1#bib.bib2)\]. Other routing designs enforce or encourage balance through expert choice \[[64](https://arxiv.org/html/2605.06665v1#bib.bib20)\], linear assignment in BASE layers \[[29](https://arxiv.org/html/2605.06665v1#bib.bib18)\], deterministic hash routing \[[40](https://arxiv.org/html/2605.06665v1#bib.bib19)\], sigmoid gating \[[9](https://arxiv.org/html/2605.06665v1#bib.bib8)\], or ReLU-based sparse routing \[[32](https://arxiv.org/html/2605.06665v1#bib.bib30)\]. UniPool addresses a different balancing regime: once experts are shared across layers, dead-expert prevention should be defined over the global pool rather than within every layer, so we combine a pool-level auxiliary loss with NormRouter’s L2-normalized ReLU scores.
 
-### Parameter sharing and expert reuse.
+#### Parameter sharing and expert reuse.
 
 Cross-layer parameter sharing has been explored as a way to improve parameter efficiency in Transformers, including Universal Transformers \[[10](https://arxiv.org/html/2605.06665v1#bib.bib10)\] and ALBERT \[[27](https://arxiv.org/html/2605.06665v1#bib.bib11)\]. Those models share broad parameters across depth, whereas UniPool applies sharing selectively to MoE expert FFNs while retaining layer-specific attention blocks and routers. A closer line of work, MoEUT \[[6](https://arxiv.org/html/2605.06665v1#bib.bib66)\], cyclically repeats a small group of shared transformer blocks across depth with per-layer entropy balancing; UniPool instead shares only the FFN experts as a single global pool, leaves routers and attention per-layer, and balances utilization at the pool level. This targeted sharing matches the structure of sparse MoE models: expert FFNs constitute a large fraction of stored parameters, but routers at different depths can still learn distinct token-to-expert policies.
 
@@ -162,8 +180,6 @@ After computing scores via Eq. ([7](https://arxiv.org/html/2605.06665v1#S4.E7)),
 
 ### 5.1 Experimental Setup
 
-**Table 2.** Main results after 30B training tokens under the default 8E/top-1 MoE configuration.
-
 | **Scale** | **Arch.** | **Method**  | **Loss** $\downarrow$ | **PPL** $\downarrow$ |
 | --------- | --------- | ----------- | --------------------- | -------------------- |
 | 182M      | 12/768    | Dense       | 2.042                 | 7.708                |
@@ -182,9 +198,15 @@ After computing scores via Eq. ([7](https://arxiv.org/html/2605.06665v1#S4.E7)),
 | 978M      | 24/1536   | Vanilla MoE | 1.7171                | 5.5683               |
 | 978M      | 24/1536   | UniPool     | **1.6999**            | **5.4736**           |
 
+**Table 2.** Main results after 30B training tokens under the default 8E/top-1 MoE configuration.
+
 ![Figure 2](acquisition/asset-evidence-2026-09-18/c4a3f9db641cdf25fe.svg)
 
+(a)
+
 ![Figure 2](acquisition/asset-evidence-2026-09-18/05c0442a98b884663b.svg)
+
+(b)
 
 **Figure 2.** Efficiency and granularity sweeps for UniPool.
 
@@ -233,6 +255,10 @@ Table [2](https://arxiv.org/html/2605.06665v1#S5.T2) reports the validation loss
 
 The improvement from UniPool over vanilla MoE is consistent at all five scales, with validation loss reductions of 0.0288 (182M), 0.0346 (469M), 0.0308 (650M), 0.0386 (830M), and 0.0172 (978M). Both MoE methods substantially outperform the dense baseline (e.g., 1.9029 vs. 2.042 at 182M), confirming that sparse expert routing is effective, and UniPool further widens this gap by making better use of the shared expert capacity. The 830M/978M pair is especially informative because it changes the architecture shape rather than only the nominal scale. The 978M model allocates capacity primarily to width (24 layers, hidden size 1536), whereas the 830M model uses a deeper stack (48 layers, hidden size 1024) with fewer active parameters and fewer stored UniPool parameters.<sup>1</sup> UniPool achieves both its largest loss reduction over vanilla MoE in the deeper 830M model ($-0.0386$) and a lower absolute validation loss than the wider 978M UniPool model (1.6923 vs. 1.6999), despite the latter having a larger active and stored parameter budget. This supports a budget-allocation view of shared-pool MoE: for this architecture family, allocating capacity toward depth and reusable expert pools can be more effective than allocating it primarily to width, because additional layers create more sites that can reuse the global expert pool. Under this view, the smaller 978M gap is expected rather than contradictory; it suggests that UniPool’s marginal gain is strongest when the architecture exposes more cross-layer expert-reuse opportunities, not merely when the total parameter count increases.
 
+## Notes
+
+<sup>1</sup> Appendix Table [6](https://arxiv.org/html/2605.06665v1#A2.T6) reports the stored UniPool parameter counts: 5.081B/5.742B for the 830M/978M configurations.
+
 #### Total-parameter efficiency: matching the baseline with a smaller pool.
 
 Figure [2](https://arxiv.org/html/2605.06665v1#S5.F2)(a) plots validation-loss change against the fraction of vanilla expert parameters retained in the shared pool. The key pattern is that UniPool can beat the layer-private baseline before reaching the matched expert budget: the smallest winning pools use $66.7\%$ of vanilla expert parameters at 182M, $50\%$ at 469M and 650M, and $41.6\%$ at 830M. Thus, under the same top-1 active expert compute, pool size becomes a practical depth-scaling knob rather than forcing expert parameters to grow linearly with the number of layers.
@@ -259,20 +285,18 @@ Table [5](https://arxiv.org/html/2605.06665v1#S6.T5) summarizes the component ab
 
 ## 6 Analysis
 
-**Table 4.** Avg-only routing-randomization results on our trained models. <sup>†</sup> denotes the matched top-8 random protocol for UniPool. Full per-task values are in Appendix Table [11](https://arxiv.org/html/2605.06665v1#A6.T11).
-
 | **Model**          | **Routing**        | **Avg**        |
 | ------------------ | ------------------ | -------------- |
 | Vanilla MoE (469M) | Top-K              | 45.10          |
 | Vanilla MoE (469M) | Random             | 43.83 ($-1.3$) |
 | UniPool (469M)     | Top-K              | 47.16          |
-| UniPool (469M) | Random<sup>†</sup> | 43.10 ($-4.1$) |
+| UniPool (469M)     | Random<sup>†</sup> | 43.10 ($-4.1$) |
 | Vanilla MoE (978M) | Top-K              | 48.13          |
 | Vanilla MoE (978M) | Random             | 46.64 ($-1.5$) |
 | UniPool (978M)     | Top-K              | 48.35          |
-| UniPool (978M) | Random<sup>†</sup> | 44.25 ($-4.1$) |
+| UniPool (978M)     | Random<sup>†</sup> | 44.25 ($-4.1$) |
 
-**Table 5.** Ablation study at 182M; $\Delta$ is relative to vanilla MoE. Endpoint rows also correspond to the $G{=}12$ and $G{=}1$ sharing-scope settings.
+**Table 4.** Avg-only routing-randomization results on our trained models. <sup>†</sup> denotes the matched top-8 random protocol for UniPool. Full per-task values are in Appendix Table [11](https://arxiv.org/html/2605.06665v1#A6.T11).
 
 | Configuration                    | Loss       | $\Delta$ |
 | -------------------------------- | ---------- | -------- |
@@ -287,6 +311,8 @@ Table [5](https://arxiv.org/html/2605.06665v1#S6.T5) summarizes the component ab
 | $G{=}6$                          | 1.9121     | -0.0196  |
 | $G{=}4$                          | 1.9099     | -0.0218  |
 | $G{=}2$                          | 1.9213     | -0.0104  |
+
+**Table 5.** Ablation study at 182M; $\Delta$ is relative to vanilla MoE. Endpoint rows also correspond to the $G{=}12$ and $G{=}1$ sharing-scope settings.
 
 Beyond the main results, we provide three analytical lenses on UniPool’s behavior: a routing-randomization comparison with vanilla MoE (Section [6.1](https://arxiv.org/html/2605.06665v1#S6.SS1)), an expert-reuse and budget-allocation view of cross-layer sharing (Section [6.2](https://arxiv.org/html/2605.06665v1#S6.SS2)), and an empirical study of expert utilization and routing diversity under the shared pool (Section [6.3](https://arxiv.org/html/2605.06665v1#S6.SS3)).
 
@@ -310,33 +336,29 @@ Figure [3](https://arxiv.org/html/2605.06665v1#S6.F3) illustrates why pool-level
 
 ![Figure 3](https://arxiv.org/html/2605.06665v1/moe-182m-baseline_sftmx_per_layer_aux.png)
 
-(a) Shared pool + softmax + per-layer aux loss
+**(a)** Shared pool + softmax + per-layer aux loss
 
 ![Figure 3](https://arxiv.org/html/2605.06665v1/moe-182m-norm-pool-aux.png)
 
-(b) UniPool (shared pool + NormRouter + pool aux loss)
+**(b)** UniPool (shared pool + NormRouter + pool aux loss)
 
-Figure 3: Expert utilization at the 182M scale: per-layer auxiliary loss leads to global expert collapse, while UniPool restores balanced shared-pool usage.
+**Figure 3.** Expert utilization at the 182M scale: per-layer auxiliary loss leads to global expert collapse, while UniPool restores balanced shared-pool usage.
 
 ## 7 Conclusion
 
 We introduced UniPool, a Mixture-of-Experts architecture that replaces layer-private expert ownership with a global shared pool trained using pool-level balancing and NormRouter. Across five model scales, UniPool improves validation loss and perplexity over matched vanilla MoE baselines, while reduced-pool variants can outperform vanilla MoE with only $41.6\%$–$66.7\%$ of its expert-parameter budget. These results suggest that MoE expert capacity can be allocated as a reusable global budget whose pool size scales sublinearly with depth, rather than being tied rigidly to per-layer expert ownership.
 
-## Notes
-
-<sup>1</sup> Appendix Table [6](https://arxiv.org/html/2605.06665v1#A2.T6) reports the stored UniPool parameter counts: 5.081B/5.742B for the 830M/978M configurations.
-
 ## Appendix A Limitations and Future Work
 
-### Scale of experiments.
+#### Scale of experiments.
 
 Our experiments are conducted at 182M–978M parameter scales with 30B training tokens. While the consistent improvement across five scales is encouraging, validating UniPool at billion-parameter scales with longer training horizons is an important direction.
 
-### Throughput and memory.
+#### Throughput and memory.
 
 We do not report wall-clock throughput comparisons in this work. At the matched setting ($M=8L$), UniPool has the same total expert FFN count as vanilla MoE, so the architectural change is that all layers share a single pool by reference rather than that the parameter count itself decreases. Storage and memory savings emerge only in the reduced-pool regime (Section [5.2](https://arxiv.org/html/2605.06665v1#S5.SS2.SSS0.Px2)), where smaller pools achieve matched or better quality with strictly fewer expert parameters. The pool auxiliary loss also introduces a small overhead from cross-layer statistic accumulation, and routing into a larger candidate pool may affect token-dispatch efficiency under expert parallelism; a detailed throughput and expert-parallel scaling study is left for future work.
 
-### Downstream evaluation.
+#### Downstream evaluation.
 
 We evaluate on seven zero-shot benchmarks (Section [5.3](https://arxiv.org/html/2605.06665v1#S5.SS3)). A broader evaluation including few-shot settings would further strengthen the findings.
 
@@ -374,21 +396,21 @@ Panel (d) reports the 182M sharing-scope ablation over training. The trajectory 
 
 ![Figure 4](acquisition/asset-evidence-2026-09-18/8b6212ca3f1c57224f.svg)
 
-(a) 182M
+**(a)** 182M
 
 ![Figure 4](acquisition/asset-evidence-2026-09-18/a318d41792ebcf8a7d.svg)
 
-(b) 469M
+**(b)** 469M
 
 ![Figure 4](acquisition/asset-evidence-2026-09-18/a01aae9b1f132f26a8.svg)
 
-(c) 650M
+**(c)** 650M
 
 ![Figure 4](acquisition/asset-evidence-2026-09-18/94951702122c246847.svg)
 
-(d) Sharing scope ablation (182M)
+**(d)** Sharing scope ablation (182M)
 
-Figure 4: Validation loss curves. Panels (a)–(c) compare UniPool with vanilla MoE at 182M, 469M, and 650M over 30B Pile tokens. Panel (d) shows the 182M sharing-scope ablation, where $G{=}1$ is full UniPool and $G{=}12$ is vanilla MoE; grouped configurations interpolate between the endpoints.
+**Figure 4.** Validation loss curves. Panels (a)–(c) compare UniPool with vanilla MoE at 182M, 469M, and 650M over 30B Pile tokens. Panel (d) shows the 182M sharing-scope ablation, where $G{=}1$ is full UniPool and $G{=}12$ is vanilla MoE; grouped configurations interpolate between the endpoints.
 
 ## Appendix D Hyperparameter Details
 
@@ -459,7 +481,7 @@ We report the validation-set average $\mathbb{E}_{x}[U(x)]$ and the normalized f
 
 ## Appendix F Additional Routing-Randomization Details
 
-### Production MoE models: per-task results.
+#### Production MoE models: per-task results.
 
 Table [10](https://arxiv.org/html/2605.06665v1#A6.T10) reports per-task downstream accuracy under the single-layer deep-half random-routing intervention for the three production MoE models discussed in Section [3](https://arxiv.org/html/2605.06665v1#S3). Top-K denotes the model’s original learned top-$k$ router and Random denotes the mean accuracy after randomizing one deep-half MoE layer at a time and averaging across layers; Avg is the unweighted mean and drops are measured relative to Top-K.
 
@@ -474,7 +496,7 @@ Table [10](https://arxiv.org/html/2605.06665v1#A6.T10) reports per-task downstre
 | Qwen3-30B-A3B    | Top-K       | 79.50     | 55.97     | 80.79    | 77.70         | 71.11          | 73.02          |
 | Qwen3-30B-A3B    | Random      | 78.67     | 54.98     | 79.71    | 76.85         | 70.10          | 72.06 ($-1.0$) |
 
-### Matched randomization for shared experts.
+#### Matched randomization for shared experts.
 
 For vanilla MoE, the random-routing intervention samples uniformly from the 8 private experts owned by the selected layer. For UniPool, uniform sampling over the full shared pool would not be comparable, because each layer can choose from $M=L\times 8$ experts rather than from 8 private experts. We therefore first identify each layer’s top-8 most-used shared experts on a held-out Pile validation split, then sample uniformly from that per-layer top-8 set during the intervention. This keeps the randomized choice set the same size as vanilla MoE while respecting the fact that different UniPool layers can prefer different regions of the global pool. We also report the standard full-pool random protocol, where UniPool samples uniformly from all shared experts.
 
@@ -486,12 +508,12 @@ For vanilla MoE, the random-routing intervention samples uniformly from the 8 pr
 | Vanilla MoE (469M) | Random             | 43.05     | 24.82     | 63.43    | 37.73         | 50.12          | 43.83 ($-1.3$) |
 | UniPool (469M)     | Top-K              | 47.39     | 25.94     | 69.10    | 40.64         | 52.72          | 47.16          |
 | UniPool (469M)     | Random             | 42.06     | 24.76     | 60.30    | 37.26         | 52.32          | 43.34 ($-3.8$) |
-| UniPool (469M) | Random<sup>†</sup> | 41.61 | 25.21 | 60.62 | 37.46 | 50.61 | 43.10 ($-4.1$) |
+| UniPool (469M)     | Random<sup>†</sup> | 41.61     | 25.21     | 60.62    | 37.46         | 50.61          | 43.10 ($-4.1$) |
 | Vanilla MoE (978M) | Top-K              | 48.65     | 26.45     | 68.88    | 44.24         | 52.41          | 48.13          |
 | Vanilla MoE (978M) | Random             | 46.06     | 26.36     | 66.11    | 42.69         | 52.00          | 46.64 ($-1.5$) |
 | UniPool (978M)     | Top-K              | 49.03     | 25.60     | 70.24    | 44.73         | 52.17          | 48.35          |
 | UniPool (978M)     | Random             | 43.21     | 25.59     | 62.40    | 40.30         | 50.39          | 44.38 ($-4.0$) |
-| UniPool (978M) | Random<sup>†</sup> | 42.33 | 25.29 | 62.13 | 40.40 | 51.10 | 44.25 ($-4.1$) |
+| UniPool (978M)     | Random<sup>†</sup> | 42.33     | 25.29     | 62.13    | 40.40         | 51.10          | 44.25 ($-4.1$) |
 
 ## Appendix G Pool Auxiliary Loss: Detailed Derivation
 
@@ -519,7 +541,7 @@ $$
 
 The last step uses the fact that $\overline{f}_{i}$ does not depend on $l$. Each summand is the per-layer pool loss contribution, which can be computed independently.
 
-### One-step-behind computation.
+#### One-step-behind computation.
 
 Computing $\overline{f}_{i}$ requires statistics from all layers, which are unavailable until the full forward pass completes. To avoid cross-layer tensor dependencies (which would break activation checkpointing), we use a *one-step-behind* scheme: each layer computes its pool loss contribution using $\overline{f}_{i}$ from the *previous* micro-batch. The global token distribution $\overline{f}_{i}$ is accumulated without gradients and updated after all layers complete their forward pass. Only the routing probabilities $P_{i}^{(l)}$ carry gradients, so the pool loss only updates router parameters, not expert FFN parameters, through this path.
 

@@ -230,3 +230,44 @@ class AtyponBrowserWorkflowProviderAssetFailureTests(
         assert failure is not None
         self.assertEqual(failure["reason"], "cloudflare_challenge")
         self.assertNotIn("recovery_attempts", failure)
+
+
+def test_source_attachment_survives_failed_download_with_its_url():
+    from paper_fetch.http import HttpTransport
+    from paper_fetch.models import Section
+    from paper_fetch.providers._payloads import build_provider_payload
+    from paper_fetch.providers.science import ScienceClient
+    from paper_fetch.runtime import RuntimeContext
+
+    url = "https://www.science.org/files/dataset.zip"
+    raw = build_provider_payload(
+        provider="science",
+        route_kind="html",
+        source_url="https://www.science.org/paper",
+        content_type="text/html",
+        body=b"<article/>",
+        markdown_text="Results",
+        body_sections=[
+            Section(
+                "Results", 2, "body", "Measurements were recorded. " * 20, "#results"
+            )
+        ],
+        extracted_assets=[
+            {
+                "kind": "supplementary",
+                "anchor_key": "file-A",
+                "heading": "Dataset",
+                "original_url": url,
+            }
+        ],
+    )
+    with RuntimeContext(env={}) as context:
+        context.asset_profile = "all"
+        article = ScienceClient(HttpTransport(), {}).to_article_model(
+            {"title": "Measurements"},
+            raw,
+            downloaded_assets=[],
+            context=context,
+        )
+    assert [(a.anchor_key, a.original_url) for a in article.assets] == [("file-A", url)]
+    assert article.to_ai_markdown(asset_profile="all").count(f"[Dataset]({url})") == 1

@@ -23,7 +23,6 @@ from ...extraction.html.tables import inject_inline_table_blocks
 from ...models import normalize_markdown_text
 from ...utils import normalize_text
 from .._atypon_browser_workflow_postprocess import normalize_browser_workflow_markdown
-from .._atypon_browser_workflow_profiles import publisher_profile as _publisher_profile
 from .normalization import _render_non_table_inline_text
 from .profile import (
     HEADING_TAG_PATTERN,
@@ -165,18 +164,10 @@ def _missing_abstract_markdown(
 
     if not abstract_blocks:
         return ""
-    abstract_markdown = clean_markdown(
+    return clean_markdown(
         "\n\n".join(abstract_blocks),
         noise_profile=_noise_profile_for_publisher(publisher),
     )
-    suppress_missing_abstract = _publisher_profile(
-        publisher
-    ).markdown_hooks.suppress_missing_abstract
-    if suppress_missing_abstract is not None and suppress_missing_abstract(
-        markdown_text
-    ):
-        return ""
-    return abstract_markdown
 
 
 def _inject_inline_figure_links(
@@ -314,13 +305,6 @@ def _block_matches_known_abstract_text(
     return False
 
 
-def _normalize_browser_workflow_markdown(markdown_text: str, *, publisher: str) -> str:
-    return normalize_browser_workflow_markdown(
-        markdown_text,
-        markdown_hooks=_publisher_profile(publisher).markdown_hooks,
-    )
-
-
 def _postprocess_browser_workflow_markdown(
     markdown_text: str,
     *,
@@ -330,16 +314,12 @@ def _postprocess_browser_workflow_markdown(
     table_entries: Sequence[Mapping[str, str]] | None = None,
     abstract_block_texts: list[str] | None = None,
 ) -> str:
-    markdown_text = _normalize_browser_workflow_markdown(
-        markdown_text, publisher=publisher
-    )
+    markdown_text = normalize_browser_workflow_markdown(markdown_text)
     blocks = [
         block.strip("\r\n")
         for block in re.split(r"\n\s*\n", markdown_text)
         if normalize_text(block)
     ]
-    profile = _publisher_profile(publisher)
-    markdown_hooks = profile.markdown_hooks
     kept: list[str] = []
     normalized_title = normalize_text(title or "")
     normalized_title_lower = normalized_title.lower()
@@ -351,7 +331,6 @@ def _postprocess_browser_workflow_markdown(
     title_kept = False
     started_content = False
     state = SectionScanState()
-    abstract_prose_blocks_seen = 0
 
     for block in blocks:
         heading_info = _markdown_heading_info(block)
@@ -363,7 +342,6 @@ def _postprocess_browser_workflow_markdown(
                     kept.append(f"# {normalized_title}")
                     title_kept = True
                 state.transition("front_matter", is_heading=False)
-                abstract_prose_blocks_seen = 0
                 continue
 
             category = _heading_category(
@@ -371,21 +349,12 @@ def _postprocess_browser_workflow_markdown(
                 heading_text,
                 title=normalized_title or None,
             )
-            classify_heading = markdown_hooks.classify_heading
-            override_category = (
-                classify_heading(heading_text, normalized_title or None)
-                if classify_heading is not None
-                else None
-            )
-            if override_category is not None:
-                category = override_category
             if category == "references_or_back_matter" and not re.match(
                 r"^(?:references|bibliography|literature cited)\b", heading_text, re.I
             ):
                 category = "body_heading"
             if category == "front_matter":
                 state.transition(category, is_heading=True)
-                abstract_prose_blocks_seen = 0
                 continue
             if category in {"references_or_back_matter", "ancillary"}:
                 if category == "ancillary" and started_content:
@@ -394,7 +363,6 @@ def _postprocess_browser_workflow_markdown(
                     state.transition("front_matter", is_heading=False)
                 else:
                     state.transition(category, is_heading=True)
-                abstract_prose_blocks_seen = 0
                 continue
             if category == "abstract":
                 if not title_kept and normalized_title:
@@ -403,7 +371,6 @@ def _postprocess_browser_workflow_markdown(
                 kept.append(block)
                 started_content = True
                 state.transition(category, is_heading=True)
-                abstract_prose_blocks_seen = 0
                 continue
             if category in {"data_availability", "code_availability"}:
                 if not title_kept and normalized_title:
@@ -413,7 +380,6 @@ def _postprocess_browser_workflow_markdown(
                 kept.append(f"{'#' * level} {cleaned_heading}")
                 started_content = True
                 state.transition(category, is_heading=True)
-                abstract_prose_blocks_seen = 0
                 continue
             if category == "body_heading":
                 if not title_kept and normalized_title:
@@ -423,7 +389,6 @@ def _postprocess_browser_workflow_markdown(
                 kept.append(f"{'#' * level} {cleaned_heading}")
                 started_content = True
                 state.transition(category, is_heading=True)
-                abstract_prose_blocks_seen = 0
                 continue
 
         normalized_block = normalize_text(block)
@@ -443,31 +408,14 @@ def _postprocess_browser_workflow_markdown(
                 and not is_auxiliary_block
                 and not _block_matches_known_abstract_text(block, known_abstract_blocks)
             ):
-                keep_unknown_abstract_block = markdown_hooks.keep_unknown_abstract_block
-                keep_in_abstract = (
-                    abstract_prose_blocks_seen == 0
-                    and keep_unknown_abstract_block is not None
-                    and keep_unknown_abstract_block(block)
-                )
-                if keep_in_abstract:
-                    if not title_kept and normalized_title:
-                        kept.insert(0, f"# {normalized_title}")
-                        title_kept = True
-                    kept.append(block)
-                    started_content = True
-                    abstract_prose_blocks_seen += 1
-                    continue
                 kept.append("## Main Text")
                 state.transition("body_heading", is_heading=True)
-                abstract_prose_blocks_seen = 0
             else:
                 if not title_kept and normalized_title:
                     kept.insert(0, f"# {normalized_title}")
                     title_kept = True
                 kept.append(block)
                 started_content = True
-                if _is_substantial_prose(normalized_block) and not is_auxiliary_block:
-                    abstract_prose_blocks_seen += 1
                 continue
         if state.in_back_matter:
             continue
@@ -483,11 +431,7 @@ def _postprocess_browser_workflow_markdown(
                 break
             continue
         if not started_content and is_auxiliary_block:
-            keep_leading = markdown_hooks.keep_leading_auxiliary_block
-            if keep_leading is None or not keep_leading(
-                normalized_block, publisher=publisher, figure_assets=figure_assets
-            ):
-                continue
+            continue
         if not is_auxiliary_block and _looks_like_front_matter_paragraph(
             normalized_block,
             allow_byline=not started_content,
@@ -518,11 +462,11 @@ def _postprocess_browser_workflow_markdown(
         "\n\n".join(kept),
         noise_profile=_noise_profile_for_publisher(publisher),
     )
-    cleaned = _normalize_browser_workflow_markdown(cleaned, publisher=publisher)
+    cleaned = normalize_browser_workflow_markdown(cleaned)
     cleaned = _inject_inline_table_blocks(
         cleaned, table_entries=table_entries, publisher=publisher
     )
-    cleaned = _normalize_browser_workflow_markdown(cleaned, publisher=publisher)
+    cleaned = normalize_browser_workflow_markdown(cleaned)
     return _inject_inline_figure_links(
         cleaned,
         figure_assets=list(figure_assets) if figure_assets is not None else None,

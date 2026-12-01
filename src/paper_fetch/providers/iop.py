@@ -13,7 +13,6 @@ from ..extraction.html.provider_rules import (
     ProviderAssetRules,
     ProviderCleanupRules,
     ProviderFormulaRules,
-    ProviderFrontMatterRules,
     ProviderHtmlRules,
 )
 from ..extraction.html.signals import HtmlExtractionFailure
@@ -43,6 +42,7 @@ IOP_BROWSER_PROFILE = browser_workflow.make_browser_profile(
     "iop",
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_iop_html.extract_authors,
+    scoped_asset_extractor=_iop_html.extract_scoped_html_assets,
     policy=browser_workflow.BrowserWorkflowPolicy(
         blocked_resource_types=("image", "font", "media"),
     ),
@@ -156,18 +156,11 @@ class IopClient(browser_workflow.BrowserWorkflowClient):
             doi=normalized_doi,
         )
 
-    def extract_markdown(
-        self,
-        html_text: str,
-        final_url: str,
-        *,
-        metadata: Mapping[str, Any],
-    ) -> tuple[str, dict[str, Any]]:
-        return _iop_html.extract_markdown(
-            html_text,
-            final_url,
-            metadata=metadata,
-        )
+    def extract_asset_html_scopes(
+        self, html_text: str, source_url: str
+    ) -> tuple[str, str]:
+        # IOP's extractor scopes the original DOM; supplementary files live on the separate index.
+        return html_text, ""
 
     def _resolve_supplementary_data_assets(
         self,
@@ -427,11 +420,19 @@ class IopClient(browser_workflow.BrowserWorkflowClient):
         if not normalized_doi:
             return empty_asset_results()
         html_text = raw_payload.content.body.decode("utf-8", errors="replace")
-        assets = _iop_html.extract_scoped_html_assets(
-            html_text,
-            raw_payload.content.source_url,
-            asset_profile=asset_profile,
-        )
+        extraction = raw_payload.content.diagnostics.get("extraction") or {}
+        if "extracted_assets" in extraction:
+            assets = [
+                dict(asset)
+                for asset in extraction["extracted_assets"]
+                if asset.get("kind") in {"figure", "formula"} and asset.get("url")
+            ]
+        else:
+            assets = _iop_html.extract_scoped_html_assets(
+                html_text,
+                raw_payload.content.source_url,
+                asset_profile=asset_profile,
+            )
         index_failures: list[dict[str, Any]] = []
         if asset_profile == "all":
             index_urls = _iop_html.extract_supplementary_index_urls(
@@ -448,11 +449,6 @@ class IopClient(browser_workflow.BrowserWorkflowClient):
                 )
             )
             assets.extend(supplementary_assets)
-        if content is not None and content.markdown_text:
-            assets = _iop_html.suppress_iop_asset_captions_already_in_markdown(
-                assets,
-                content.markdown_text,
-            )
         if not assets:
             return {
                 "assets": [],
@@ -503,15 +499,8 @@ PROVIDER_BUNDLE = ProviderBundle(
         name=_PROVIDER_DEFINITION.rules_name,
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
         cleanup=ProviderCleanupRules(
-            markdown_promo_tokens=_iop_html.IOP_MARKDOWN_PROMO_TOKENS,
             extraction_cleanup_selectors=_iop_html.IOP_EXTRACTION_CLEANUP_SELECTORS,
-            post_content_break_tokens=_iop_html.IOP_POST_CONTENT_BREAK_TOKENS,
             access_block_text_tokens=_iop_html.IOP_ACCESS_BLOCK_TEXT_TOKENS,
-        ),
-        front_matter=ProviderFrontMatterRules(
-            exact_texts=_iop_html.IOP_FRONT_MATTER_EXACT_TEXTS,
-            contains_tokens=_iop_html.IOP_FRONT_MATTER_CONTAINS_TOKENS,
-            publication_keywords=_iop_html.IOP_FRONT_MATTER_PUBLICATION_KEYWORDS,
         ),
         formula=ProviderFormulaRules(
             container_tokens=_iop_html.IOP_FORMULA_CONTAINER_TOKENS,
@@ -530,11 +519,7 @@ PROVIDER_BUNDLE = ProviderBundle(
             access_block_text_tokens=_iop_html.IOP_ACCESS_BLOCK_TEXT_TOKENS,
         ),
         dom_hooks=DomHooks(
-            before_block_normalization=_iop_html.iop_body_container,
             before_inline_formula_normalization=_iop_html.iop_before_inline_formula_normalization,
-            body_container=_iop_html.iop_body_container,
-            asset_body_container=_iop_html.iop_asset_body_container,
-            asset_figure_extraction=_iop_html.iop_asset_figure_extraction,
         ),
     ),
     sources=_PROVIDER_DEFINITION.sources,

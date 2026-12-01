@@ -1,5 +1,14 @@
 # Land-atmosphere feedback exacerbated the mega heatwave and drought over the Yangtze River Basin of China during summer 2022
 
+## Highlights
+
+<a id="elsevier-abs0001"></a>
+
+- Record-breaking heatwave and drought event hit the Yangtze River Basin in 2022.
+- Unprecedented dry soils altered surface fluxes, heating and drying the atmosphere.
+- Soil moisture below the critical threshold makes the maximum air temperatures more sensitive to drying.
+- Land-atmosphere feedback exacerbate heat during the 2022 extreme in the Yangtze River Basin.
+
 ## Abstract
 
 <a id="elsevier-abs0002"></a>
@@ -31,7 +40,6 @@ The selected study area comprises nine provinces (and municipalities) within the
 ![Figure 1](https://ars.els-cdn.com/content/image/1-s2.0-S0168192324004349-gr1_lrg.jpg)
 
 <a id="elsevier-fig0001"></a>Fig. 1. Overview of the Yangtze River Basin. The figure on the left represents the DEM of the YR Basin, and the figure on the right depicts its geographic location.
-
 
 Since the higher elevations in the western mountainous regions could cause deviations in regional climate averages, this study focused on the part of the basin with elevations below 2000 m for describing the regional characteristics of this extreme event.
 
@@ -169,7 +177,6 @@ The canonical framework between SM and EF delineates two evaporation status: ene
 
 <a id="elsevier-fig0002"></a>Fig. 2. Schematic of segmented linear regression fitting of SM-EF and SM-T<sub>max</sub> relationships. The attached figure in the top graph represents several candidates for the SM-EF relationship. The criterions for each regression are noted on the right side of the figure, respectively.
 
-
 We utilized daily data from 1980 to 2022 to identify the SM-EF relationship of each grid point in the YR Basin. The data for dry states were insufficient due to the predominantly moist conditions in the YR Basin. We proposed several candidates of regression and used the Bayesian Information Criterion (BIC) to determine the best fit for each grid point.
 
 <a id="elsevier-eqn0008"></a>
@@ -202,7 +209,6 @@ To gain insights into the evolution of the 2022 summer mega-heatwave and drought
 
 <a id="elsevier-fig0003"></a>Fig. 3. The meteorology of the YR Basin 2022 heat extreme. (a) and (b) represent the standardized anomalies of monthly T<sub>max</sub> and SM in the YR Basin during the summer of 2022. (c) and (d) represent the observed daily T<sub>max</sub> and SM of JJA in YR Basin from 1980 to 2022. The shaded areas in (c) and (d) represent the range of the mean ±1 standard deviation. Historical data from 1980 to 2021 are plotted in grey, with record-breaking warm and dry events indicated by the T<sub>max</sub> (SM) exceeding (falling below) the horizontal values of any grey line during a specific period.
 
-
 Analysis of the spatial-temporal distribution of net shortwave radiation and net longwave radiation (Fig. S1) indicates that, in June, the southern part of the Yangtze River Basin experienced negative anomalies in net shortwave radiation, while net longwave radiation exhibited positive anomalies. Concurrently, precipitation showed positive anomalies, suggesting that, due to cloud cover, severe dry and hot conditions were not prevalent in the region during June. In July, reduced cloud cover led to an increase in net shortwave radiation and a decrease in net longwave radiation, resulting in an overall increase in net surface radiation. With ample energy supply, surface latent heat flux exhibited positive anomalies, signifying a substantial loss of water from the surface. In August, excessive energy supply (positive anomaly in net radiation) coupled with insufficient water replenishment (negative anomaly in precipitation) led to soil moisture depletion. This, in turn, resulted in a reduction in latent heat flux (negative anomaly) and an increase in sensible heat flux, further elevating air temperatures and triggering the extreme heatwave.
 
 While monthly standardized anomalies can partially describe the extent of the warm and dry conditions, they fail to reveal more detailed changes and capture the peak periods of event development. Therefore, the area-averaged daily time series of T<sub>max</sub> and SM for the three months from June to August in the YR Basin are presented in [Fig. 3c](#elsevier-fig0003), [d](#elsevier-fig0003). Additionally, to illustrate the extremity of this event, the conditions from 1980 to 2021 are concurrently plotted. The highest regional average daily T<sub>max</sub> in July was observed on July 14, 2022, at 35.5 °C, while in August, the highest regional average daily T<sub>max</sub> occurred on August 19, 2022, reaching 36.6 °C. Considering the deviation of the 2022 summer T<sub>max</sub> from the multi-year average daily air temperatures, record-breaking T<sub>max</sub> were observed, with 2.6 standard deviations (SDs) in July and 2.7 SDs in August. SM exhibited record-breaking deficits on July 14, 2022, and August 22, 2022, with deviations of −3.2 SDs and −3.6 SDs, respectively, compared to the multi-year average.
@@ -217,7 +223,6 @@ From a regional perspective, we applied the $\pi$ coupling metric to analyze the
 
 <a id="elsevier-fig0004"></a>Fig. 4. Land-atmosphere coupling in YR Basin during 2022 mega-heatwave summer. The pink color-filled block represents the mega-heatwave that occurred around August 2022. The orange filled part indicates the anomalies of the regional mean $T_{\max }\hspace{0.33em}\left({T_{\max }}' \right)$ in the YR Basin, and the blue solid and dashed lines indicate the anomalies of $H\hspace{0.33em}\left(H' \right)$ and $H_{p}\hspace{0.33em}\left(\hspace{4pt}{H_{p}}' \right)$, respectively. The blue filled part represents $H' - H_{p}^{{}'}$, which is the energy anomalies induced by negative SM anomalies.
 
-
 To assess the magnitude of coupling strength during this event in the historical context, we calculated the values of the $\pi$ coupling metric for the summer months (June to August) in the YR Basin from 1980 to 2022 (see Fig. S2). It can be observed that for most of the historical period, the π values were mostly below 1, with a brief occurrence of values exceeding 4 in 2013. However, in August 2022, the π value reached a record-breaking high (8.5 on August 22), and it remained at elevated levels above 4 for 17 days (from August 8 to 25). This indicates that, in this unprecedented warm and dry event, both the intensity and the prolonged duration of high coupling strength were unparalleled in the historical record.
 
 ### 3.3. Soil moisture regimes of the YR basin
@@ -229,7 +234,6 @@ Utilizing a segmented regression approach, we fitted daily SM and EF for each gr
 ![Figure 5](https://ars.els-cdn.com/content/image/1-s2.0-S0168192324004349-gr5_lrg.jpg)
 
 <a id="elsevier-fig0005"></a>Fig. 5. Spatial distribution of soil regimes over YR Basin. (a) shows the SM-EF relationship for each grid point in the YR Basin. (b) shows the proportionality of each evaporation regime in the YR Basin via the longitude direction. (c)- (e) represent the spatial distribution of SM thresholds of SM—EF, SM—T<sub>max</sub> and the sensitivity difference of SM—T<sub>max</sub>, respectively.
-
 
 Simultaneously, employing the same method, the SM-T<sub>max</sub> relationship for the YR Basin was determined, according to the previously mentioned criteria (see [Section 2.3.3](#elsevier-sec0010)), and the spatial distribution of critical points and sensitivity (slope) differences were exhibited in [Fig. 5e](#elsevier-fig0005). The results were calculated for each summer month, showing consistent evaporative state distribution (not shown), and thus, only the results for August are displayed. The spatial distribution of slope changes reveals a sharp increase in T<sub>max</sub> sensitivity to SM (slope of the segmented fitting line) when SM decreases (shift from wet to dry). This suggests that the occurrence of high-temperature weather is exacerbated as the soil becomes drier.
 
@@ -254,7 +258,6 @@ Actually, other evidence for the effect of soil moisture is the diverging Hp' fr
 ![Figure 6](https://ars.els-cdn.com/content/image/1-s2.0-S0168192324004349-gr6_lrg.jpg)
 
 <a id="elsevier-fig0006"></a>Fig. 6. Schematic representation of land-atmosphere feedbacks exacerbating heat and drought events. Here, plus (+) and minus (‒) indicate positive and negative relations, respectively.
-
 
 ### 4.2. Uncertainties
 

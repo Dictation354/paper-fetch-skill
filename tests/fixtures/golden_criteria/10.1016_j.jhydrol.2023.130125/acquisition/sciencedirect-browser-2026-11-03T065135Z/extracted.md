@@ -1,5 +1,15 @@
 # An evaluation of the response of vegetation greenness, moisture, fluorescence, and temperature-based remote sensing indicators to drought stress
 
+## Highlights
+
+<a id="elsevier-ab005"></a>
+
+- Vegetation responses to drought were more sensitive in arid and transitional areas.
+- Vegetation temperature presented the greatest sensitivity to drought stress.
+- Vegetation moisture presented the second greatest sensitivity to drought stress.
+- Feature space model is a feasible way for reducing soil background effect.
+- Vegetation temperature anomaly should be integrated in comprehensive drought index.
+
 ## Abstract
 
 <a id="elsevier-ab010"></a>
@@ -39,7 +49,6 @@ In summary, when vegetation suffers drought stress, its features of greenness, w
 ![Figure 1](https://ars.els-cdn.com/content/image/1-s2.0-S0022169423010673-gr1_lrg.jpg)
 
 <a id="elsevier-f0005"></a>Fig. 1. Spatial distribution of the study area and meteorological stations with the background of land cover types mapped from the MCD12Q1 in 2020. The geographic coordinate system adopts GCS\_WGS\_1984. The polygon of climate zones was divided by the Aridity Index. The subfigures (a), (b), and (c) are three relatively small regions in Abaga Banner, Jilin, and Henan, respectively, for [Section 5.3](#elsevier-s0090).
-
 
 ### 2.2. Remote sensing data
 
@@ -166,13 +175,11 @@ As shown in [Fig. 1](#elsevier-f0005), the areas with AI less than 0.05 are usua
 
 <a id="elsevier-f0010"></a>Fig. 2. Spatial distribution of the Pearson and Spearman correlation coefficients and their p-values for temporal correlation analysis between remote sensing indicator anomaly and CRA/LAND soil moisture anomaly from May to September 2000 to 2020.
 
-
 To see the differences among the responses of various remote sensing indicators to drought stress, [Fig. 3](#elsevier-f0015) presents box statistics of Spearman correlation coefficients on different climate-type areas using data pairs from May to September 2000–2020. Both the CRA/LAND soil moisture dataset and the ESA CCI soil moisture dataset were used in the statistics of [Fig. 3](#elsevier-f0015). Moreover, although water, urban, snow and ice, desert, and other non-vegetated areas were excluded in the investigation by MODIS land cover type data, we are hesitant about farmland because sometimes there is vegetation and sometimes there is no vegetation on farmland. Therefore, the farmland was excluded in [Fig. 3](#elsevier-f0015) (a) and (c), while it was included in [Fig. 3](#elsevier-f0015) (b) and (d).
 
 ![Figure 3](https://ars.els-cdn.com/content/image/1-s2.0-S0022169423010673-gr3_lrg.jpg)
 
 <a id="elsevier-f0015"></a>Fig. 3. Box plots of the Spearman correlation coefficients (Spearman-r) between remote sensing indicator anomalies and soil moisture anomaly, where (a) and (b) are the statistics with CRA/LAND soil moisture data, (c) and (d) are the statistics with CCI soil moisture data. (a) and (c) do not contain farmland areas, while (b) and (d) contain farmland areas.
-
 
 The results in [Fig. 3](#elsevier-f0015) demonstrate that the evaluation results with the two soil moisture datasets (CRA/LAND and ESA CCI) are very similar. Moreover, the evaluation results with farmland areas are similar to the results without farmland areas. Overall, the correlation coefficients were found to be higher in arid areas, followed by that in transitional areas, and the relatively lowest in humid areas. As to the specific remote sensing indicators, a significant rule can be found for all areas that the temperature-based indicator presented the most sensitive responses. The moisture-based indicators presented the second sensitive response, particularly compared with ESA CCI soil moisture anomaly. Fluorescence-based and greenness-based indicators presented the last sensitive responses.
 
@@ -182,13 +189,11 @@ To explore the influence of different SIF products, all five SIF products were u
 
 <a id="elsevier-f0020"></a>Fig. 4. Box plots of the Spearman correlation coefficients (Spearman-r) between SIF anomaly from five SIF products and soil moisture anomaly, where (a) and (b) are the statistics with CRA/LAND soil moisture data, (c) and (d) are the statistics with CCI soil moisture data. (a) and (c) do not contain farmland areas, while (b) and (d) contain farmland areas.
 
-
 [Fig. 5](#elsevier-f0025) presents the mean Spearman correlation coefficients on different climate-type areas using data pairs for each month during 2000–2020. The farmland is included in [Fig. 5](#elsevier-f0025). Results also illustrated that arid areas have the relatively highest sensitivity followed by the transitional areas and the humid areas are the last. Moreover, it quantitatively demonstrated that the temperature-based indicator has the highest sensitivity among the various remote sensing indexes whether in arid, transitional, or humid areas. It also demonstrated that the moisture-based indicators have a higher sensitivity than the fluorescence-based and greenness-based indicators whether in arid, transitional, or humid areas. As to the fluorescence-based and greenness-based indicators, the former presented a comparatively sensitive response to the letter in arid, transitional, or humid areas. For example, the mean correlation coefficients of temperature-based LST, moisture-based VSDI, fluorescence-based GOSIF, and greenness-based EVI are around 0.6, 0.50, 0.43, and 0.41, respectively, in arid areas. That mean correlation coefficients are around 0.50, 0.32, 0.18, and 0.21, respectively, in the transitional area.
 
 ![Figure 5](https://ars.els-cdn.com/content/image/1-s2.0-S0022169423010673-gr5_lrg.jpg)
 
 <a id="elsevier-f0025"></a>Fig. 5. Heat map of the mean Spearman correlation coefficient of remote sensing indicator anomalies with CRA/LAND soil moisture anomaly on each vegetation growing month (5, 6, 7, 8, 9) and their average (AVG) in the (a) arid, (b) transitional, and (c) humid climate.
-
 
 ### 4.2. Comparisons with SPEI3
 
@@ -200,13 +205,11 @@ In addition to soil moisture anomaly, the SPEI was utilized to represent the dro
 
 <a id="elsevier-f0030"></a>Fig. 6. Box plots for the correlation analysis between remote sensing indicator anomalies and SPEI3. (a) and (b) are the statistics based on CRA/LAND meteorological data. (c) and (d) are the statistics based on in-situ meteorological data. (a) and (c) do not contain farmland areas, while (b) and (d) contain farmland areas.
 
-
 [Fig. 7](#elsevier-f0035) presents the mean Spearman correlation coefficients on different climate-type areas using data pairs on each month from 2000 to 2020. The farmland is included in [Fig. 7](#elsevier-f0035). Note that only CRA/LAND meteorological data was used in this figure. [Fig. 7](#elsevier-f0035) illustrated that arid areas have the relatively highest sensitivity followed by the transitional areas and the humid areas. Moreover, it demonstrated that the temperature-based indicator has the highest sensitivity among the various remote sensing indexes in transitional and humid areas. The moisture-based indicators also have a higher sensitivity than the fluorescence-based and greenness-based indicators whether in arid, transitional, or humid areas. The fluorescence-based indicator presented a comparatively sensitive response to the greenness-based indicators. Certainly, in the comparisons with SPEI3, the temperature-based indicator did not manifest its advantage as significantly as that in comparisons with soil moisture anomaly. This is reasonable because soil moisture is a straighter influencer of vegetation water requirements.
 
 ![Figure 7](https://ars.els-cdn.com/content/image/1-s2.0-S0022169423010673-gr7_lrg.jpg)
 
 <a id="elsevier-f0035"></a>Fig. 7. Heat map of the mean Spearman correlation coefficient of remote sensing indicator anomalies with SPEI3 based on CRA/LAND meteorological data on each vegetation growing month (5, 6, 7, 8, 9) and their average (AVG) in the (a) arid, (b) transitional, and (c) humid climate regions.
-
 
 ### 4.3. Comparisons with SPI3
 
@@ -218,11 +221,9 @@ In addition to the comparisons with soil moisture anomaly and SPEI3, we also mad
 
 <a id="elsevier-f0040"></a>Fig. 8. Box plots for the correlation analysis between remote sensing indicator anomalies and SPI3. (a) and (b) are the statistics based on CRA/LAND meteorological data. (c) and (d) are the statistics based on in-situ meteorological data. (a) and (c) do not contain farmland areas, while (b) and (d) contain farmland areas.
 
-
 ![Figure 9](https://ars.els-cdn.com/content/image/1-s2.0-S0022169423010673-gr9_lrg.jpg)
 
 <a id="elsevier-f0045"></a>Fig. 9. Heat map of the mean Spearman correlation coefficient of remote sensing indicator anomalies with SPI3 based on CRA/LAND meteorological data on each vegetation growing month (5, 6, 7, 8, 9) and their average (AVG) in the (a) arid, (b) transitional, and (c) humid climate regions.
-
 
 [Fig. 8](#elsevier-f0040) and [Fig. 9](#elsevier-f0045) both demonstrated that the vegetation responses to drought stress were the most sensitive in arid areas, the second in transitional areas, and the third in humid areas. As to the specific remote sensing indicators, the temperature-based indicator was the most sensitive whether in arid, transitional, or humid areas. The moisture-based indicators were found to be the second most sensitive. As to the fluorescence-based and greenness-based indicators, it was not significant to conclude which one is more sensitive. Therefore, we think they have comparative performances while the fluorescence-based indicator presented a little bit better than the greenness-based indicators by synthesizing the above studies.
 
@@ -243,7 +244,6 @@ As to the four response characteristics, we found that the temperature-based ind
 ![Figure 10](https://ars.els-cdn.com/content/image/1-s2.0-S0022169423010673-gr10_lrg.jpg)
 
 <a id="elsevier-f0050"></a>Fig. 10. A general form of vegetation response processes with increasing drought stress reproduced ([Choat et al., 2018](#elsevier-h0025)).
-
 
 ### 5.2. Prospects of research
 
@@ -266,7 +266,6 @@ To remove the influence of soil background on moisture-based remote sensing indi
 ![Figure 11](https://ars.els-cdn.com/content/image/1-s2.0-S0022169423010673-gr11_lrg.jpg)
 
 <a id="elsevier-f0055"></a>Fig. 11. The VSDI and NDVI feature space (VSDI/NDVI space model).
-
 
 (3).
 
@@ -299,13 +298,11 @@ Taking the three small study areas shown in [Fig. 1](#elsevier-f0005) as an exam
 
 <a id="elsevier-f0060"></a>Fig. 12. The VSDI/NDVI feature space and its fitted dry and wet edges in the research areas of (a) Inner Mongolia, (b) Jilin, and (c) Henan.
 
-
 To evaluate the MVSDI and VSDI, we first calculated the Pearson correlation coefficient between them and soil moisture anomaly based on the SMC dataset on each month from 2000 to 2020. The calculation results can be labeled as R<sub>MVSDI</sub> and R<sub>VSDI</sub>, respectively. Subsequently, the relative change of the above two correlation coefficients can be obtained by the equation of Relative Change = (R<sub>MVSDI</sub> − R<sub>VSDI</sub>)/abs(R<sub>VSDI</sub>), where abs() means taking the absolute value. A greater Relative Change indicates a greater improvement of the MVSDI as compared with the VSDI. [Fig. 13](#elsevier-f0065) presents the statistics of the Relative Change for each month and the average value for all study months. The results illustrated that the MVSDI outperformed the VSDI statistically, which demonstrated the possibility of the proposed solution for removing the soil background effect in VSDI. For example, the first quartile and the third quartile of the average Relative Change varied between 0 and 1 for Anyang and Hebi in Henan and Abaga Banner in Inner Mongolia. In contrast, the values varied between 2 and 7 for Nong’an County in Jilin. Certainly, there are some uncertainties like the comparisons in August of [Fig. 13](#elsevier-f0065) (a) and (c). We think the uncertainties may come from the determination of the dry and wet edges of the VSDI/NDVI space especially over the high vegetation coverage area. The average NDVI in August is usually higher than in the other months in [Fig. 13](#elsevier-f0065). Further studies could pay attention to the determination of the dry and wet edges in theoretical or semi-theoretical calculation way rather than the pure auto-fitting method.
 
 ![Figure 13](https://ars.els-cdn.com/content/image/1-s2.0-S0022169423010673-gr13_lrg.jpg)
 
 <a id="elsevier-f0065"></a>Fig. 13. Statistical analysis of the Relative Change from R<sub>VSDI</sub> to R<sub>MVSDI</sub> on each study month where R<sub>VSDI</sub> is the Pearson correlation coefficient between VSDI anomaly and SMC soil moisture anomaly and R<sub>MVSDI</sub> is the Pearson correlation coefficient between MVSDI anomaly and SMC soil moisture anomaly. The right axis NDVI is the average NDVI during multiple years. (a) is in Anyang and Hebi, Henan. (b) is in Nong’an County, Jilin. (c) is in Abaga Banner, Inner Mongolia.
-
 
 Anyway, satellite remote sensing observes the vegetation status from space satellite platforms. Since the limited instantaneous field of view, the soil background inevitably interferes with the remote sensing of vegetation status. Therefore, the satellite remotely sensed temperature, moisture, greenness, and fluorescence signals are the mixture of signals from vegetation and its soil background. Using such mixed remote sensing signals to reflect vegetation status under drought is therefore existing some uncertainties. To monitor drought in a more timely and accurate manner, we suggested that the above remote sensing indicators should be further processed by eliminating the interference of the soil background. The Feature space model like LST/FVC space and VSDI/NDVI space is a possible solution but requires more research attention.
 

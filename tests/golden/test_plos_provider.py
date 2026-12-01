@@ -467,3 +467,97 @@ def test_real_plos_table_preserves_cipher_parameters() -> None:
     assert visible_markdown(
         "| 4 | Kuznyechik [24, 32] | 16×16,<br>*GF*(2<sup>8</sup>) | 64 | 64 KB | 32 | 32 | 32 | 128 bits |"
     ) in visible_markdown(compact)
+
+
+def test_plos_xml_sections_author_notes_and_glossary_match_captured_sources():
+    from xml.etree import ElementTree
+
+    from paper_fetch.models.codec import article_from_payload
+
+    for doi in (
+        STRUCTURE_DOI,
+        TABLE_DOI,
+        FORMULA_DOI,
+        FIGURE_DOI,
+        SUPPLEMENTARY_DOI,
+        REFERENCES_DOI,
+        PDF_FALLBACK_DOI,
+        "10.1371/journal.pcbi.1003118",
+    ):
+        fixture = golden_corpus_fixture_for_doi(doi)
+        root = ElementTree.parse(fixture.raw_path).getroot()
+        meta = root.find("./front/article-meta")
+        article = build_article_from_fixture(fixture)
+        restored = article_from_payload(article.to_dict())
+        assert restored.sections == article.sections
+        markdown = restored.to_ai_markdown(
+            include_refs="all", asset_profile="all", max_tokens="full_text"
+        )
+        assert len(
+            [section for section in article.sections if section.kind == "abstract"]
+        ) == len(meta.findall("abstract"))
+        visible = visible_markdown(markdown)
+        positions = {node: i for i, node in enumerate(root.iter())}
+        front_sections = [
+            section
+            for section in restored.sections
+            if section.source_selector
+            and section.source_selector.startswith("./front/")
+        ]
+        front_order = [positions[root.find(s.source_selector)] for s in front_sections]
+        assert front_order == sorted(front_order)
+        assert restored.sections[: len(front_sections)] == front_sections
+        offset = 0
+        for section in front_sections:
+            heading = f"\n{'#' * section.level} {section.heading}\n"
+            offset = markdown.index(heading, offset) + len(heading)
+        assert len(article.references) == len(root.findall("./back/ref-list/ref"))
+        for index, note in enumerate(meta.findall("author-notes/corresp"), 1):
+            correspondences = [
+                sec
+                for sec in restored.sections
+                if sec.source_selector
+                and sec.source_selector.endswith(f"/author-notes[1]/corresp[{index}]")
+            ]
+            assert len(correspondences) == 1
+            for email in note.iter("email"):
+                assert email.text in visible_markdown(correspondences[0].text)
+                assert email.text in visible
+        # The locator must resolve each titled source section; titles alone are
+        # ambiguous for repeated subsection names.
+        for sec in restored.sections:
+            if sec.kind not in {"body", "supplementary"} or not sec.heading:
+                continue
+            original = root.find(sec.source_selector)
+            assert original is not None
+            title = original.find("title")
+            if title is not None and not len(title) and title.text:
+                assert visible_markdown("## " + sec.heading) == title.text.strip()
+        for group in root.findall("./back/glossary"):
+            glossary = [
+                s for s in restored.sections if s.heading == group.findtext("title")
+            ]
+            assert len(glossary) == 1
+            source_items = group.findall("./def-list/def-item")
+            offset = 0
+            for item in source_items:
+                term = "".join(item.find("term").itertext()).strip()
+                definition = "".join(item.find("def").itertext()).strip()
+                offset = glossary[0].text.index(term, offset) + len(term)
+                offset = glossary[0].text.index(definition, offset) + len(definition)
+                assert term in markdown and definition in markdown
+        if doi == "10.1371/journal.pcbi.1003118":
+            quote = root.find("./body/sec/disp-quote/p")
+            assert " ".join("".join(quote.itertext()).split()) in visible_markdown(
+                markdown
+            )
+        for supplement in root.findall("./body/sec/supplementary-material"):
+            heading = supplement.findtext("label").strip()
+            index = next(
+                s
+                for s in article.sections
+                if s.kind == "supplementary" and f"[{heading}](" in s.text
+            )
+            assert index.source_selector and root.find(index.source_selector).get(
+                "id"
+            ) == supplement.get("id")

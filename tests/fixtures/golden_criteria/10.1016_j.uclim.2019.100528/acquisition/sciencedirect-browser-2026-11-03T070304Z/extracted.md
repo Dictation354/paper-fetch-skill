@@ -1,5 +1,14 @@
 # A methodological assessment of extreme heat mortality modeling and heat vulnerability mapping in Dallas, Texas
 
+## Highlights
+
+<a id="elsevier-ab0010"></a>
+
+- Heat vulnerability index is compared to a temperature exposure-response function.
+- HVI scores were not found to correlate strongly with estimates of heat mortality.
+- HVI may provide useful information if components are mapped separately.
+- Methods can be combined to assess appropriate urban heat management strategies.
+
 ## Abstract
 
 <a id="elsevier-ab0005"></a>
@@ -49,7 +58,6 @@ Researchers are increasingly using exposure-response functions to estimate the h
 ![Figure 1](https://ars.els-cdn.com/content/image/1-s2.0-S2212095518300610-gr1_lrg.jpg)
 
 <a id="elsevier-f0005"></a>Fig. 1. Number of deaths during Paris heat wave ([Dousset et al., 2010](#elsevier-rf0060)).
-
 
 Eq. [(2)](#elsevier-fo0010) summarizes how a change in mortality for a population can be predicted based on a change in heat exposure, the historical rate of all-cause mortality for a location, and an established health-response function for heat, represented as the additional mortality expected per unit change in temperature.
 
@@ -157,13 +165,11 @@ Mortality estimates and HVI results were compared using two methods. Bivariate r
 
 <a id="elsevier-f0010"></a>Fig. 2. WRF-generated gridded air temperature (left) and total population (right) used to estimate heat-related mortality.
 
-
 By adding the mortality estimates across all grid cells, the results of this analysis indicate that 112 deaths can be attributed to heat across the City of Dallas during the 2011 warm season. [Fig. 3](#elsevier-f0015) shows the gridded heat-related mortality estimates. This shows the influence of temperature on mortality, with warmer areas estimated to have higher heat-related mortality. These results are aggregated by census tract for comparison with the HVI results. Note that the mortality is heavily influenced by the population, but is modified by air temperature. This effect can be seen in the northwestern corridor that has very low population, but high heat. This means that though the population is low, the extreme temperatures put that population at much greater risk of heat exposure.
 
 ![Figure 3](https://ars.els-cdn.com/content/image/1-s2.0-S2212095518300610-gr3_lrg.jpg)
 
 <a id="elsevier-f0015"></a>Fig. 3. Gridded heat-related mortality estimate results, reported as number of deaths per grid cell.
-
 
 ### 3.2. Heat vulnerability index
 
@@ -197,7 +203,6 @@ While components 1 and 2 are strongly aligned with indicators of sensitivity and
 ![Figure 4](https://ars.els-cdn.com/content/image/1-s2.0-S2212095518300610-gr4_lrg.jpg)
 
 <a id="elsevier-f0020"></a>Fig. 4. Vulnerability maps depicting total heat-related deaths (left), PCA HVI Score (right). Hollow tracts indicate incomplete data for HVI construction.
-
 
 [Table 4](#elsevier-t0020) shows the strength of the correlation between the two models. The bivariate spatial regressions show very little correlation between the total deaths from the response function and the HVI score, with an R<sup>2</sup> of 0.03. The multivariate regression that does not use PCA analysis shows greater correlation with the response function method with an R<sup>2</sup> of 0.4.
 
@@ -253,7 +258,6 @@ One possible solution to retain this valuable information is to keep these compo
 ![Figure 5](https://ars.els-cdn.com/content/image/1-s2.0-S2212095518300610-gr5_lrg.jpg)
 
 <a id="elsevier-f0025"></a>Fig. 5. HVI exposure (left) and sensitivity (right) components mapped separately.
-
 
 ## 5. Conclusions
 

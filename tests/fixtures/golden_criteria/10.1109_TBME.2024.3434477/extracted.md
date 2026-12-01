@@ -8,14 +8,14 @@ source: "ieee_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9666
+token_estimate: 9665
 ---
 
 # Paediatric Prosthetic Knee Design: The Technical Requirements of a Swing Phase Control Mechanism Are Correlated With Parameters of Childhood Growth
 
 **Abstract.** Objective: There is a lack of innovation in affordable prosthetic knee joints for children. One significant reason is the absence of technical requirements which consider the foundation of childhood: growth. This study aims to develop and use a modelling tool to determine the technical requirements throughout childhood growth for one prosthetic knee design feature, a swing phase control mechanism (SPCM). Methods: 3D gait data of 31 non-disabled children across a range of physical maturities were analyzed. For each participant 2 models were created from a validated paediatric non-disabled musculoskeletal model. The model was first linearly scaled, then a corresponding unilateral right knee-disarticulation amputation model produced by removing segments below the knee and replacing with prosthetic componentry. Long established low-cost prosthetic componentry and a novel polycentric knee were implemented. For each participant, inverse dynamics were conducted and the SPCM torque requirements defined. Results: Prosthetic knee SPCM torque requirements were significantly less than the non-disabled knee to emulate non-disabled gait at free speed: 17.9% (± 10.2) and 66.3% (± 17.0) reduction in maximum extension and flexion torque, respectively. Maximum knee extension torque showed the strongest negative correlation with intact body mass (ρ = −0.6251) whereas flexion torque showed the strongest correlation with height (ρ = 0.6611). Corresponding linear regression fits produced RMSE of 1.91and 1.73 Nm, respectively. Results were also determined for slow and fast speeds. Conclusion: The torque requirements of an affordable paediatric prosthetic knee SPCM are defined and found to strongly correlate with parameters of childhood growth (body mass, height, and age). Significance: Current results recommend low-cost paediatric prosthetic SPCM designs can be tailored to accommodate growth. The creation of musculoskeletal models facilitate multiple future studies.
 
-## Introduction
+## I. Introduction
 
 Children in low resourced environments (LREs) such as conflict and post-conflict zones and low to middle income countries have limited access to appropriate prosthetic devices to return functionality after limb loss<sup>1</sup>. This is especially pertinent for children with above knee amputation who require a prosthetic knee joint at as early an age as possible to allow for successful adoption of appropriate gait patterns<sup>2</sup>. In these LREs the most widely available device is the polypropylene technology delivered by the International Committee of the Red Cross (ICRC)<sup>3, 4</sup>. Although this technology is currently providing an effective basic solution to these children, the device was designed in the previous century and lacks features that are now deemed essential in mechanical prosthetic knee joints for successful non-disabled gait replication. These essential features include a swing phase control mechanism (SPCM).
 
@@ -35,7 +35,7 @@ To address the above hypotheses, a modelling methodology can be utilized. Modell
 
 The aim of this study is twofold. First to develop a novel inverse dynamics model of a child with KD. Second to utilize this model to determine the technical specifications of the prosthetic knee swing phase torque required to best emulate non-disabled gait kinematics throughout growth.
 
-## Materials and Methods
+## II. Materials and Methods
 
 ### A. Non-Disabled Gait Data
 
@@ -45,9 +45,9 @@ The aim of this study is twofold. First to develop a novel inverse dynamics mode
 
 **Figure 1.** The lower limb retroreflective motion capture markers used in the two gait databases of typically developing children. Red markers show anatomical landmark markers, green markers show segment cluster markers. Skeleton figures edited from another source ([https://pixabay.com/vectors/skeleton-human-skeletal-anatomy-41548/](https://pixabay.com/vectors/skeleton-human-skeletal-anatomy-41548/), [https://pixabay.com/vectors/skeleton-human-skeletal-anatomy-41550/](https://pixabay.com/vectors/skeleton-human-skeletal-anatomy-41550/) (a) the marker set used in the Salford data collection. (b) The marker set used in the Lencioni data collection<sup>27</sup>.
 
-![Table I](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10/10762826/10612240/edgar.t1-3434477-large.gif)
-
 **TABLE I** Participant Demographics Showing Median Value and the Range for Both Paediatric Non-Disabled Gait Datasets
+
+![Table I](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10/10762826/10612240/edgar.t1-3434477-large.gif)
 
 ### B. Model Creation and Prosthetic Joint Definition
 
@@ -101,7 +101,7 @@ To address hypothesis 1 and compare how the prosthetic solution varied from the 
 
 To test the second hypothesis that knee torque is correlated to parameters of growth, Spearman's rank correlation coefficient and linear regression models were determined for the maximum extension and flexion torque against height, intact body mass, and age. Intact body mass was defined as the body mass of the child without the prosthesis. The linear regression model was first used to determine if there were any outliers in the datasets by analyzing the standardized residuals of the model fit and the Cook's Distance<sup>45</sup>. If the standardized residual of any data point was greater than or equal to 3.29 or −3.29, that observation may be an outlier and should be considered for alteration or deletion before further statistical analysis<sup>45</sup>. Additionally, if the Cook's Distance is greater than 1, the influence of the outlier can be said to be large so alteration or deletion of the datapoint should be considered. Following the potential removal of outliers, Spearman's rank correlation coefficient was determined for each comparison to show whether the second hypothesis (correlation between required torque and growth parameters) was correct. A strong correlation is defined as greater than 0.5 or less than −0.5<sup>46</sup>. Finally, the equation of the line of best fit from the linear regression model was determined along with the root mean square error (RMSE) in the model and the R<sup>2</sup> value. The latter two were used to determine the predictive strength of the growth parameter for the torque required for other children with access to the same prosthetic componentry.
 
-## Results
+## III. Results
 
 ### A. Modelling Method: Knee-Disarticulation and Non-Disabled Model Kinematics
 
@@ -123,19 +123,19 @@ The knee torque required by the SPCM for the KD model to emulate non-disabled ga
 
 The torque required from the prosthetic knee joint differed across participants at different stages of physical growth. The linear regression models showed no outliers across the population. Maximum flexion and extension torque showed strong correlation with one or more parameters of growth at all speeds except maximum extension torque at slow speed. (Table II). The sign of correlation reflects the direction and not the magnitude. Scatter plots of the strongest correlation at free speed for maximum extension and flexion torques are shown in Fig. 6. with the linear regression line of best fit and the 95% confidence bounds. These plots show the range of torque required to cover an expected paediatric population. The equation of the line of best fit for each is shown in Table III along with the RMSE and the R<sup>2</sup> value of the fit.
 
-![Table II](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10/10762826/10612240/edgar.t2-3434477-large.gif)
-
 **TABLE II** Spearman's Rank Correlation Analysis of the Maximum Torques Required From a Paediatric Knee-Disarticulation Prosthetic Knee Swing Phase Control Mechanism With Three Parameters of Growth (Age, Height, and Intact Body Mass). The Results Are Split by Walking Speed. The Strongest Correlations Are Shown in Bold
+
+![Table II](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10/10762826/10612240/edgar.t2-3434477-large.gif)
 
 ![Figure 6](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10/10762826/10612240/edgar6-3434477-large.gif)
 
 **Figure 6.** Scatter plots showing the linear regression line of best fit for the strongest correlations between growth parameters and the maximum torque required from a paediatric knee disarticulation prosthetic knee joint. The results are shown for free speed. Both graphs show the data points (blue), line of best fit (bold red) and the 95% confidence bounds (dashed red) for each fit. (a) The strongest correlation for the maximum extension torque at free speed is with intact body mass. The linear regression fit is shown. (b) The strongest correlation for the maximum flexion torque at free speed is with intact height. The linear regression fit is shown.
 
-![Table III](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10/10762826/10612240/edgar.t3-3434477-large.gif)
-
 **TABLE III** The Equation of the Linear Line of Best Fit Is Given for Each Comparison Between the Three Growth Parameters (Age, Height, and Intact Body Mass) With Maximum Extension and Flexion Torque From a Paediatric Knee-Disarticulation Prosthetic Knee. The Results Are Split by Walking Speed. The RMSE for the Fit Is Provided Alongside the R2 Value. The Fits With the Smallest Errors Are Shown in Bold
 
-## Discussion
+![Table III](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10/10762826/10612240/edgar.t3-3434477-large.gif)
+
+## IV. Discussion
 
 The field lacked any toolsets to begin research with this unique cohort, and the starting point was almost unknown with no current specifications for paediatric prosthetic knee SPCM mechanisms available. Thus, the methodology utilized a novel inverse dynamics model of a child with knee-disarticulation amputation and low-cost prosthetic componentry. This is the first time this approach has been taken in the field of technical specification for paediatric prosthetic knee design and forms a key starting point from which multiple design specifications can be drawn. The model utilized will be widely available on OpenSim following further gait analysis work with children with limb loss.
 
@@ -157,17 +157,17 @@ A stronger prediction is possible for the flexion torque than the extension torq
 
 The full identification of the range of maximum extension and flexion torques for an SPCM across this large anthropometric range will allow the sectioning of this range into physically achievable low-cost design solutions. Solutions with sufficient adjustability can be designed to allow for differing stages of maturity and walking speeds. This work pushes forward understanding of one key aspect of paediatric prosthetic knees: SPCMs. Future work must be continued in this field to identify other user needs and accelerate innovation in durable, lightweight solutions that can incorporate novel design features successfully.
 
-## Limitations
+## V. Limitations
 
 The creation of the KD model minimized assumptions using the principles laid out by Hicks et al. however some remain<sup>37</sup>. It is known from work with adults that some muscular atrophy or hypertrophy can occur post amputation which may affect the BSIPs of the residual and intact limbs<sup>50</sup>. This has not been accounted for and could be addressed in the future using subject specific musculoskeletal models. Additionally, as this model is for a child with unilateral KD, direct extrapolation of the current reported results to a transfemoral or bilateral population is not yet possible, although similarities are envisioned population. Expected differences would be due to the greater variation in thigh segment length and thus BSIPs in the transfemoral population. Furthermore, the knee axis may be placed more proximally as the full length of the femur is not retained. Finally, one limitation in the model is the possible impact of the different types of footwear the child may wear. The differing BSIPs of the footwear choice could alter the torque required. To expand impact, the model can be continually developed and validated through future gait data collection with children with limb-loss and should therefore form a key resource for development within this field.
 
 Regarding the demographics, the ethnicity and socioeconomic demographics of these children were unknown which may mean the results are representative of a select group. Potential differences due to variation in growth patterns for different demographics of children may exist<sup>48, 49</sup>.
 
-## Conclusion
+## VI. Conclusion
 
 This work utilized a novel model to produce for the first time a set of technical specifications for paediatric prosthetic knee swing phase control mechanisms to be used with low-cost componentry. The work showed that direct use of non-disabled knee torque values in prosthetic knee design is not possible due to the impact of differing body segment inertial properties. Additionally, the first quantified correlation between the parameters of childhood growth and prosthetic knee design have been determined and the correlations shown to be strong. Future work should involve forward dynamic simulations and implementation into physical design solutions.
 
-## ACKNOWLEDGMENT
+### ACKNOWLEDGMENT
 
 The authors would like to acknowledge the benefit of opensource data and data sharing agreements without which this work would not have been possible. Secondary data used in this work was collected from two sources. Data from the University of Salford is lab specific normative data from the clinical gait laboratory service consented and held by the University of Salford. The second dataset is opensource and is available at: [https://doi.org/10.6084/m9.figshare.c.4494755.v1](https://doi.org/10.6084/m9.figshare.c.4494755.v1).
 

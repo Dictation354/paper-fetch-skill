@@ -6,10 +6,50 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9764
+token_estimate: 10094
 ---
 
 # Homogenous UV/Periodate Process for the Treatment of Acid Orange 10 Polluted Water
+
+<sup>1</sup>
+
+Laboratory Sciences and Technical Water and Environment, Faculty of Science and Technology, Mohamed Cherif Messaadia University, Souk-Ahras 41000, Algeria
+
+<sup>2</sup>
+
+Laboratory of Physics of Matter and Radiation, Mohamed Cherif Messadia-Souk Ahras University, Souk Ahras 41000, Algeria
+
+<sup>3</sup>
+
+Laboratory of Mechanical Engineering and Materials, Faculty of Technology, University 20 August 1955 of Skikda, Skikda 21000, Algeria
+
+<sup>4</sup>
+
+Department of Technology, University 20 August 1955 of Skikda, Skikda 21000, Algeria
+
+<sup>5</sup>
+
+Department of Chemical Engineering, Faculty of Process Engineering, University Constantine 3-Salah Boubnider, Constantine 25000, Algeria
+
+<sup>6</sup>
+
+Department of Chemistry, College of Science, King Saud University, Riyadh 11451, Saudi Arabia
+
+<sup>7</sup>
+
+Department of Chemical Sciences, University of Naples Federico II, Complesso Universitario di Monte Sant’Angelo, 80126 Napoli, Italy
+
+<sup>8</sup>
+
+Laboratory of Biopharmaceuticals and Pharmaceutical Technology (LBPT), Ferhat Abbas Setif 1 University, Setif 19000, Algeria
+
+<sup>9</sup>
+
+Department of Chemical, Materials and Production Engineering, University of Naples Federico II, P.le Tecchio, 80, 80125 Napoli, Italy
+
+<sup>\*</sup>
+
+Author to whom correspondence should be addressed.
 
 ## Abstract
 

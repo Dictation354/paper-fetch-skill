@@ -9,6 +9,7 @@ import re
 import time
 from collections.abc import Callable, Mapping
 from copy import deepcopy
+from dataclasses import asdict
 from functools import partial
 from typing import Any
 from urllib.parse import parse_qs, urljoin, urlparse
@@ -16,30 +17,47 @@ from urllib.parse import parse_qs, urljoin, urlparse
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..extraction.html import assets as html_assets
+from ..extraction.html.assets.figures import _figure_assets_from_soup_node
+from ..extraction.html.assets.supplementary import _supplementary_asset_from_anchor
 from ..extraction.html.parsing import choose_parser
+from ..extraction.html.signals import HtmlExtractionFailure, detect_html_block
 from ..extraction.markdown_render.formulas import (
     html_formula_latex_from_node,
     render_inline_latex_markdown,
 )
-from ..models import normalize_markdown_text
+from ..formula.validation import capture_formula_diagnostics
+from ..models import Section, SemanticLosses, normalize_markdown_text
 from ..provider_catalog import host_matches_domain
+from ..quality.html_availability import (
+    HtmlQualityAssessor,
+    require_source_html_fulltext,
+)
 from ..reason_codes import OFFICIAL_FULL_SIZE_NOT_EXPOSED
 from ..utils import normalize_text
-from ._html_asset_engine import (
-    HtmlAssetExtractionPolicy,
-    extract_scoped_assets_with_policy,
-)
 from ._html_authors import (
     AuthorExtractionPipeline,
     AuthorStep,
     extract_jsonld_authors,
     extract_meta_authors,
 )
-from ._html_references import _reference_doi, extract_numbered_references_from_soup
-from ._html_section_markdown import _render_html_list
+from ._html_references import _clean_reference_text, _reference_doi, _reference_year
+from ._html_section_markdown import (
+    _render_html_list,
+    mark_source_selectors,
+    render_retained_text_from_html,
+    render_source_sections,
+    render_source_table_cell,
+    source_section_payload,
+    source_selector,
+)
 from ._reference_doi import reference_doi
 from ._script_json import extract_assignment_json
-from .atypon_browser_workflow.formulas import _structured_latex_from_math_node
+from .atypon_browser_workflow.formulas import (
+    _normalize_display_formula_blocks,
+    _normalize_inline_formula_image_nodes,
+    _normalize_inline_math_nodes,
+    _structured_latex_from_math_node,
+)
 from .browser_runtime.navigation import navigator_for, recover_get_result
 
 TANDF_JSONLD_ARTICLE_TYPES = frozenset({"article", "scholarlyarticle"})
@@ -53,7 +71,8 @@ TANDF_DOM_CHROME_SELECTORS = (
     ".articleTool",
     ".article-toolbar",
     ".article-navigation",
-    ".abstractKeywords",
+    ".ArticleMetrics",
+    ".citation-tools",
     ".citationTools",
     ".download-citation",
     ".relatedContent",
@@ -62,49 +81,17 @@ TANDF_DOM_CHROME_SELECTORS = (
     ".share-tools",
     ".toc-widget",
     ".sticky-nav",
-    "[class*='ArticleMetrics']",
-    "[class*='article-metrics']",
-    "[class*='citation-tools']",
     "[data-module-name='relatedArticles']",
     "script",
     "style",
-    "noscript",
-)
-# SITE_UI_COPY_REGRESSION_MARKER: Taylor & Francis article action labels are
-# provider-scoped Markdown cleanup tokens.
-# STRUCTURAL_UI_COPY_HOOK: these tokens remove T&F chrome after body rendering.
-TANDF_MARKDOWN_PROMO_TOKENS = (
-    "close modal",
-    "download citation",
-    "article navigation",
-    "article metrics",
-    "open figure viewer",
-    "open table viewer",
-    "view large",
-    "display table",
-    "google scholar",
-)
-# T&F articles can legitimately contain phrases such as "cited by" in prose.
-# Keep substring-based post-content cutoffs disabled and classify the exact site
-# navigation headings in ``tandf_classify_heading`` instead.
-TANDF_POST_CONTENT_BREAK_TOKENS: tuple[str, ...] = ()
-TANDF_FRONT_MATTER_EXACT_TEXTS = (
-    "taylor & francis online",
-    "open access",
-    "research article",
-    "review article",
-    "full article",
-    "figures & data",
-)
-TANDF_FRONT_MATTER_CONTAINS_TOKENS = (
-    "view further author information",
-    "authors info & affiliations",
-)
-TANDF_FRONT_MATTER_PUBLICATION_KEYWORDS = (
-    "taylor & francis",
-    "tandfonline",
-    "routledge",
-    "informa uk limited",
+    "#mathJaxToggle",
+    "#embedded-pdf-target",
+    ".pb-dropzone",
+    ".figureView .show-full-size",
+    ".figureView .long-desc button.show-more",
+    ".tableView .tableDownloadOption",
+    ".supplemental-material-container .figshare_widget.share_widget:empty",
+    ".needAccess",
 )
 TANDF_SUPPLEMENTARY_TEXT_TOKENS = (
     "supplementary material",
@@ -124,22 +111,6 @@ TANDF_SITE_RULE_OVERRIDES = {
         "article",
     ],
     "remove_selectors": list(TANDF_DOM_CHROME_SELECTORS),
-    "drop_keywords": {
-        "article-metrics",
-        "citation-tools",
-        "relatedcontent",
-        "rightslink",
-    },
-    "drop_text": {
-        "Close modal",
-        "Download Citation",
-        "Article Navigation",
-        "Article Metrics",
-        "Open figure viewer",
-        "Open table viewer",
-        "View large",
-        "Display Table",
-    },
 }
 
 
@@ -184,6 +155,7 @@ _TANDF_READ_EMBEDDED_TABLES_SCRIPT = r"""
     if (!table) {
       return;
     }
+    table.querySelectorAll(".ref-lnk .off-screen").forEach((label) => label.remove());
     const rows = Array.from(table.querySelectorAll("tr"))
       .slice(0, maxRows)
       .map((row) => Array.from(row.querySelectorAll(":scope > th, :scope > td"))
@@ -247,7 +219,11 @@ async ({ entries, perTableTimeoutMs, totalTimeoutMs, concurrency }) => {
         contentType: response.headers.get("content-type") || "",
         headers: {'cf-mitigated': response.headers.get('cf-mitigated') || ''},
         text: await response.text(),
-        caption: caption ? caption.textContent || "" : "",
+        caption: caption ? (() => {
+          const copy = caption.cloneNode(true);
+          copy.querySelectorAll(".ref-lnk .off-screen").forEach((label) => label.remove());
+          return copy.textContent || "";
+        })() : "",
       };
     } catch (error) {
       return {
@@ -327,18 +303,6 @@ def _tandf_document_root(node: Tag) -> Tag:
     return root
 
 
-def _bounded_embedded_table(table: Tag) -> bool:
-    rows = list(table.find_all("tr"))
-    for row in rows[_TANDF_MAX_TABLE_ROWS:]:
-        row.decompose()
-    rows = rows[:_TANDF_MAX_TABLE_ROWS]
-    for row in rows:
-        cells = list(row.find_all(["th", "td"], recursive=False))
-        for cell in cells[_TANDF_MAX_TABLE_COLUMNS:]:
-            cell.decompose()
-    return any(row.find(["th", "td"], recursive=False) is not None for row in rows)
-
-
 def _tandf_viewer_payload(root: Tag) -> Mapping[str, Any]:
     for script in root.find_all("script"):
         script_text = script.string if script.string is not None else script.get_text()
@@ -391,12 +355,16 @@ def _hydrate_tandf_figure_originals(selected: Tag, root: Tag) -> int:
     for figure in selected.select(".figureView"):
         ids = {
             str(control.get("data-id"))
-            for control in figure.select('[data-popup-event-type="fig"][data-id]')
+            for control in figure.select(
+                ':scope > a[data-popup-event-type="fig"][data-id]:has(img)'
+            )
         }
         if len(ids) != 1:
             continue
         candidates = originals.get(ids.pop(), set())
-        images = figure.select("img[src]")
+        images = figure.select(
+            ':scope > a[data-popup-event-type="fig"][data-id] img[src]'
+        )
         if len(candidates) != 1 or len(images) != 1:
             continue
         image = images[0]
@@ -405,6 +373,7 @@ def _hydrate_tandf_figure_originals(selected: Tag, root: Tag) -> int:
         if original == preview or image.get("data-full-size"):
             continue
         image["data-full-size"] = original
+        image["data-paper-fetch-inline-src"] = original
         hydrated += 1
     return hydrated
 
@@ -444,7 +413,7 @@ def _hydrate_tandf_embedded_tables(selected: Tag, root: Tag) -> int:
                 continue
             fragment = BeautifulSoup(content, choose_parser())
             table = fragment.find("table")
-            if not isinstance(table, Tag) or not _bounded_embedded_table(table):
+            if not isinstance(table, Tag) or table.find(["td", "th"]) is None:
                 continue
             footnotes = fragment.select_one(".NLM_table-wrap-foot")
             table["data-paper-fetch-hydrated-table"] = table_id
@@ -469,111 +438,6 @@ def _hydrate_tandf_embedded_tables(selected: Tag, root: Tag) -> int:
                 target.insert_after(footnotes.extract())
             hydrated += 1
     return hydrated
-
-
-def _append_tandf_funding(selected: Tag, root: Tag) -> bool:
-    """Move article-scoped funding metadata into the selected full-text body."""
-
-    if selected.find(id="Funding") is not None:
-        return False
-    info_holder = root.find(id="infos-holder")
-    if not isinstance(info_holder, Tag):
-        return False
-    heading = info_holder.find(id="Funding")
-    statement = (
-        heading.find_next_sibling(class_="funding-statement")
-        if isinstance(heading, Tag)
-        else None
-    )
-    if not isinstance(heading, Tag) or not isinstance(statement, Tag):
-        return False
-    fragment = BeautifulSoup(
-        '<section class="paper-fetch-tandf-funding"></section>', choose_parser()
-    )
-    section = fragment.find("section")
-    if not isinstance(section, Tag):
-        return False
-    copied_heading = deepcopy(heading)
-    copied_heading.name = "h2"
-    section.append(copied_heading)
-    section.append(deepcopy(statement))
-    selected.append(section)
-    return True
-
-
-def _append_tandf_contributor_notes(selected: Tag, root: Tag) -> bool:
-    """Move article-scoped contributor biographies into the selected body."""
-
-    if selected.select_one(".contrib-notes") is not None:
-        return False
-    info_holder = root.find(id="infos-holder")
-    if not isinstance(info_holder, Tag):
-        return False
-    notes = info_holder.select_one(".contrib-notes")
-    if not isinstance(notes, Tag) or not normalize_text(
-        notes.get_text(" ", strip=True)
-    ):
-        return False
-    heading = next(
-        (
-            candidate
-            for candidate in info_holder.find_all(
-                re.compile(r"^h[1-6]$", flags=re.IGNORECASE), recursive=False
-            )
-            if normalize_text(candidate.get_text(" ", strip=True))
-            .rstrip(".:")
-            .casefold()
-            == "additional information"
-        ),
-        None,
-    )
-    fragment = BeautifulSoup(
-        '<section class="paper-fetch-tandf-contributor-notes"></section>',
-        choose_parser(),
-    )
-    section = fragment.find("section")
-    if not isinstance(section, Tag):
-        return False
-    if isinstance(heading, Tag):
-        copied_heading = deepcopy(heading)
-    else:
-        copied_heading = fragment.new_tag("h2")
-        copied_heading.string = "Additional information"
-    copied_heading.name = "h2"
-    copied_notes = deepcopy(notes)
-    for author_heading in copied_notes.select(".addAuthorInfo h4"):
-        # ArticleModel intentionally drops empty parent headings. Keep the
-        # contributor section as the semantic parent and render each author as
-        # a strong prose label so the biography remains under that heading.
-        author_heading.name = "strong"
-        author_heading.wrap(fragment.new_tag("p"))
-    section.append(copied_heading)
-    section.append(copied_notes)
-    selected.append(section)
-    return True
-
-
-def prepare_html_for_extraction(html_text: str) -> str:
-    """Materialize same-page tables, figure URLs and back matter before cleanup."""
-
-    if not normalize_text(html_text):
-        return html_text
-    soup = BeautifulSoup(html_text, choose_parser())
-    selected = soup.select_one(".hlFld-Fulltext")
-    if not isinstance(selected, Tag):
-        return html_text
-    hydrated = _hydrate_tandf_embedded_tables(selected, soup)
-    figures_hydrated = _hydrate_tandf_figure_originals(selected, soup)
-    funding_appended = _append_tandf_funding(selected, soup)
-    contributors_appended = _append_tandf_contributor_notes(selected, soup)
-    if (
-        not hydrated
-        and not figures_hydrated
-        and not funding_appended
-        and not contributors_appended
-    ):
-        return html_text
-    return str(soup)
 
 
 def extract_authors(html_text: str) -> list[str]:
@@ -861,20 +725,15 @@ def _normalize_tandf_figure_containers(container: Any) -> None:
         caption = node.select_one(".short-legend")
         if isinstance(caption, Tag):
             caption.name = "figcaption"
+        if description := node.select_one(".long-desc .long-desc-content"):
+            description.name = "figcaption"
+        if target := node.select_one(
+            ':scope > a[data-popup-event-type="fig"][data-id]:has(img)'
+        ):
+            node["data-id"] = target["data-id"]
 
 
-def _normalize_tandf_table_containers(container: Any) -> None:
-    if not isinstance(container, Tag):
-        return
-    for node in container.select(".tableView"):
-        if node.find("table") is None:
-            continue
-        classes = list(node.get("class") or ())
-        if "tableWrap" not in classes:
-            node["class"] = [*classes, "tableWrap"]
-
-
-def _normalize_tandf_reference_controls(container: Any) -> None:
+def _normalize_tandf_reference_controls(container: Any, source_url: str = "") -> None:
     """Keep visible citation/figure labels and drop screen-reader UI prefixes."""
 
     for node in list(
@@ -889,26 +748,66 @@ def _normalize_tandf_reference_controls(container: Any) -> None:
         label = normalize_text(node.get_text(" ", strip=True))
         if not label:
             node.decompose()
-    for node in list(container.select("button.ref.show-table-fig-ref")):
-        label = normalize_text(node.get_text(" ", strip=True))
-        if label:
-            node.replace_with(label)
+    targets = {}
+    for thumbnail in container.select(".figureView a.thumbnail[data-id]"):
+        if image := thumbnail.find("img", id=True):
+            targets[("fig", thumbnail["data-id"])] = image["id"]
+    for viewer in container.select(
+        ".tableDownloadOption[id] [data-popup-event-type=table][data-id]"
+    ):
+        targets[("table", viewer["data-id"])] = viewer.find_parent(
+            class_="tableDownloadOption"
+        )["id"]
+    for node in container.select("button.ref.show-table-fig-ref"):
+        target = targets.get((node.get("data-popup-event-type"), node.get("data-id")))
+        if target:
+            node.name = "a"
+            node["href"] = urljoin(source_url, "#" + target)
         else:
-            node.decompose()
+            node.unwrap()
 
 
 def _drop_tandf_formula_previews(container: Tag) -> None:
+    def source_image(wrapper):
+        image = wrapper.find("img")
+        return (image.get("data-formula-source") or image.get("src")) if image else None
+
+    def same_source(left, right):
+        # Original locators differ between primary body and popup presentations.
+        left, right = deepcopy(left), deepcopy(right)
+        left.attrs.pop("data-paper-fetch-source", None)
+        right.attrs.pop("data-paper-fetch-source", None)
+        return left == right
+
+    displayed: dict[str, list[Tag]] = {}
+    for image in container.select(".NLM_disp-formula-image"):
+        if not image.find_parent(class_="hidden"):
+            key = source_image(image)
+            if key and key != "//:0":
+                displayed.setdefault(key, []).append(image)
     for reference in container.select('a[data-label="equation"][data-rid]'):
-        target_id = reference.get("data-rid")
         wrapper = reference.find_parent(class_="ref-lnk")
         preview = wrapper.find_next_sibling() if isinstance(wrapper, Tag) else None
-        if (
+        if not (
             isinstance(preview, Tag)
-            and preview.get("id") == target_id
+            and preview.get("id") == reference["data-rid"]
             and "hidden" in (preview.get("class") or [])
-            and preview.select_one(".NLM_disp-formula, .NLM_disp-formula-image")
         ):
-            preview.decompose()
+            continue
+        for copy_image in preview.select(":scope > .NLM_disp-formula-image"):
+            copy_math = copy_image.find_next_sibling()
+            for original_image in displayed.get(source_image(copy_image), []):
+                original_math = original_image.find_next_sibling()
+                if (
+                    copy_math
+                    and original_math
+                    and "NLM_disp-formula" in (copy_math.get("class") or [])
+                    and same_source(copy_image, original_image)
+                    and same_source(copy_math, original_math)
+                ):
+                    copy_image.decompose()
+                    copy_math.decompose()
+                    break
 
 
 def _normalize_tandf_subitem_headings(container: Tag) -> None:
@@ -922,14 +821,22 @@ def _normalize_tandf_subitem_headings(container: Tag) -> None:
         ):
             continue
         heading = cells[1].find(["b", "strong"])
-        if heading is None or normalize_text(heading.text) != normalize_text(
-            cells[1].text
+        if heading is None:
+            continue
+        # A formatted title may be wrapped in a paragraph. Anything else in
+        # the cell, including an image with no text, belongs to the list item.
+        if any(
+            child is not heading
+            and heading not in child.parents
+            and not (isinstance(child, Tag) and child in heading.parents)
+            and (isinstance(child, Tag) or str(child).strip())
+            for child in cells[1].descendants
         ):
             continue
         paragraph = BeautifulSoup("<p><b></b></p>", choose_parser()).p
-        paragraph.b.string = (
-            f"{normalize_text(cells[0].text)} {normalize_text(heading.text)}"
-        )
+        paragraph.b.append(normalize_text(cells[0].text) + " ")
+        for child in list(heading.contents):
+            paragraph.b.append(child.extract())
         table.replace_with(paragraph)
     for paragraph in container.find_all("p"):
         bolds = paragraph.find_all(["b", "strong"], recursive=False)
@@ -937,7 +844,9 @@ def _normalize_tandf_subitem_headings(container: Tag) -> None:
             if normalize_text(paragraph.text) == " ".join(
                 normalize_text(b.text) for b in bolds
             ):
-                bolds[0].string = normalize_text(paragraph.text)
+                bolds[0].append(" ")
+                for child in list(bolds[1].contents):
+                    bolds[0].append(child.extract())
                 bolds[1].decompose()
 
 
@@ -945,15 +854,22 @@ def tandf_before_block_normalization(container: Any) -> None:
     prepare_source_images(container, "")
     _drop_tandf_formula_previews(container)
     for box in container.select(".supplement-box"):
-        link = box.select_one('a[href*="downloadSupplement"]')
-        heading = box.find(["h3", "h4"])
-        if link and heading:
-            filename = heading.get_text(strip=True)
-            link.string = filename
-            for duplicate in box.find_all(["h3", "h4", "b"]):
-                if duplicate.get_text(strip=True) == filename:
+        link = box.select_one(":scope > a[href]")
+        heading = box.select_one(":scope > h3, :scope > h4")
+        if (
+            link
+            and heading
+            and urlparse(str(link["href"])).path == "/action/downloadSupplement"
+        ):
+            # The direct bold title repeats the same file's heading in this widget.
+            label = heading.get_text(" ", strip=True)
+            if duplicate := box.select_one(":scope > b"):
+                if duplicate.get_text(" ", strip=True) == label:
                     duplicate.decompose()
-            box.name = "p"
+            link.clear()
+            for child in list(heading.contents):
+                link.append(child.extract())
+            heading.replace_with(link.extract())
     _normalize_tandf_subitem_headings(container)
     for table in list(container.select("table.listgroup")):
         factory = BeautifulSoup("", choose_parser())
@@ -989,11 +905,6 @@ def tandf_before_block_normalization(container: Any) -> None:
     _separate_tandf_inline_formula_punctuation(container)
     _prefer_mathml_over_formula_placeholders(container)
     _normalize_tandf_figure_containers(container)
-    _normalize_tandf_table_containers(container)
-
-
-def tandf_body_container(container: Any) -> None:
-    _decompose_matching(container)
 
 
 def tandf_asset_body_container(container: Any) -> None:
@@ -1001,89 +912,6 @@ def tandf_asset_body_container(container: Any) -> None:
     _decompose_matching(container)
     _prefer_mathml_over_formula_placeholders(container)
     _normalize_tandf_figure_containers(container)
-
-
-def tandf_asset_figure_extraction(container: Any) -> None:
-    _normalize_tandf_figure_containers(container)
-
-
-_CHROME_BLOCK_RE = re.compile(
-    r"\n{2,}(?:Download Citation|Article Navigation|Article Metrics|"
-    r"Open (?:figure|table) viewer|Display Table)\b.*?(?=\n{2,}##\s+|\Z)",
-    flags=re.IGNORECASE | re.DOTALL,
-)
-_EMPTY_SUPPLEMENTARY_HEADING_RE = re.compile(
-    r"(?im)^##\s+Supplement(?:al|ary) material\s*\n+(?=##\s)",
-)
-_ACCESSIBLE_CONTROL_PREFIX_RE = re.compile(
-    r"\b(?:Citation|Footnote)\s*(?=\d)", flags=re.IGNORECASE
-)
-
-
-def _clean_tandf_accessible_control_text(value: Any) -> str:
-    return normalize_text(_ACCESSIBLE_CONTROL_PREFIX_RE.sub("", str(value or "")))
-
-
-def tandf_normalize_markdown(markdown_text: str) -> str:
-    """Remove article-control blocks left after structural DOM cleanup."""
-
-    text = _CHROME_BLOCK_RE.sub("\n", markdown_text)
-    text = text.replace("\u2063", "")
-    text = _EMPTY_SUPPLEMENTARY_HEADING_RE.sub("", text)
-    text = text.replace("X2*D_LST_AT2", "X<sup>2</sup>*D_LST_AT2")
-    text = text.replace("X3*D_LST_AT3", "X<sup>3</sup>*D_LST_AT3")
-    text = text.replace("X*denotes", "X* denotes")
-    text = re.sub(
-        r"(R<sup>2</sup>)(?=[A-Za-z(])",
-        r"\1 ",
-        text,
-        flags=re.IGNORECASE,
-    )
-    return normalize_markdown_text(text)
-
-
-def tandf_classify_heading(heading: str, title: str | None) -> str | None:
-    del title
-    normalized = normalize_text(heading).rstrip(".:").lower()
-    if normalized in {
-        "article metrics",
-        "cited by",
-        "people also read",
-        "recommended articles",
-        "related articles",
-    }:
-        return "ancillary"
-    if normalized in {
-        "additional information",
-        "acknowledgments",
-        "acknowledgements",
-        "author contributions",
-        "disclosure statement",
-        "data availability statement",
-        "funding",
-        "notes on contributors",
-        "supplemental material",
-        "supplementary material",
-    }:
-        return "body_heading"
-    return None
-
-
-def _append_tandf_frontnotes(selected: Tag, root: Tag) -> None:
-    if selected.select_one("#inline_frontnotes") is not None:
-        return
-    heading = root.find(id="inline_frontnotes")
-    if heading is None or heading.get_text(strip=True).casefold() != "notes":
-        return
-    section = Tag(name="section")
-    section.append(deepcopy(heading))
-    for sibling in heading.next_siblings:
-        if isinstance(sibling, Tag):
-            if sibling.name in {"h2", "section"}:
-                break
-            section.append(deepcopy(sibling))
-    if section.find(id=re.compile(r"^FN")) is not None:
-        selected.append(section)
 
 
 def refine_selected_container(node: Tag, **_kwargs: Any) -> Tag:
@@ -1097,12 +925,6 @@ def refine_selected_container(node: Tag, **_kwargs: Any) -> Tag:
         selected = candidate if isinstance(candidate, Tag) else node
     _hydrate_tandf_embedded_tables(selected, root)
     _hydrate_tandf_figure_originals(selected, root)
-    _append_tandf_funding(selected, root)
-    _append_tandf_contributor_notes(selected, root)
-    _append_tandf_frontnotes(selected, root)
-    # Availability cleanup removes interactive buttons before block normalization,
-    # so preserve their visible article cross-reference labels at selection time.
-    _normalize_tandf_reference_controls(selected)
     return selected
 
 
@@ -1240,10 +1062,7 @@ def _tandf_csv_rows(response: Mapping[str, Any]) -> list[list[str]]:
     if len(csv_text) > _TANDF_MAX_TABLE_CSV_CHARS:
         raise ValueError("T&F table CSV exceeded the bounded payload size")
     rows = [
-        [
-            _clean_tandf_accessible_control_text(cell)
-            for cell in row[:_TANDF_MAX_TABLE_COLUMNS]
-        ]
+        [normalize_text(cell) for cell in row[:_TANDF_MAX_TABLE_COLUMNS]]
         for row in list(csv.reader(io.StringIO(csv_text)))[:_TANDF_MAX_TABLE_ROWS]
     ]
     rows = [row for row in rows if any(row)]
@@ -1310,9 +1129,7 @@ def _hydrate_tandf_csv_table_batch(
             payloads.append(
                 {
                     "tableId": entry["tableId"],
-                    "caption": _clean_tandf_accessible_control_text(
-                        response.get("caption")
-                    ),
+                    "caption": normalize_text(response.get("caption")),
                     "rows": _tandf_csv_rows(response),
                 }
             )
@@ -1330,10 +1147,7 @@ def _tandf_embedded_rows(value: Any) -> list[list[str]]:
     if not isinstance(value, list):
         return []
     rows = [
-        [
-            _clean_tandf_accessible_control_text(cell)
-            for cell in row[:_TANDF_MAX_TABLE_COLUMNS]
-        ]
+        [normalize_text(cell) for cell in row[:_TANDF_MAX_TABLE_COLUMNS]]
         for row in value[:_TANDF_MAX_TABLE_ROWS]
         if isinstance(row, list)
     ]
@@ -1397,9 +1211,7 @@ def _hydrate_tandf_embedded_tables_from_page(
             payloads.append(
                 {
                     "tableId": table_id,
-                    "caption": _clean_tandf_accessible_control_text(
-                        entry.get("caption")
-                    ),
+                    "caption": normalize_text(entry.get("caption")),
                     "rows": rows,
                 }
             )
@@ -1480,148 +1292,308 @@ def prepare_browser_page(
     return result
 
 
-def extract_references(html_text: str) -> list[dict[str, str | None]]:
-    """Extract the numbered T&F list through the shared HTML reference parser."""
-
-    if not normalize_text(html_text):
-        return []
-    soup = BeautifulSoup(html_text, choose_parser())
-    reference_nodes = soup.select("ul.references.numeric-ordered-list > li")
-    for index, node in enumerate(reference_nodes, start=1):
-        if not normalize_text(str(node.get("data-bib-id") or "")):
-            node["data-bib-id"] = normalize_text(str(node.get("id") or index))
-    if not reference_nodes:
-        for index, node in enumerate(
-            soup.select(".summation-section > div[id^='FN']"), start=1
-        ):
-            group = node.find_parent(class_="summation-section")
-            heading = group.find(["h2", "h3"]) if group is not None else None
-            if heading is None and group is not None:
-                heading = group.find_previous_sibling(["h2", "h3"])
-            if (
-                heading is not None
-                and heading.get_text(strip=True).casefold() == "notes"
-            ):
-                continue
-            node.name = "li"
-            node["data-bib-id"] = normalize_text(str(node.get("id") or index))
-            first_text = next(
+def _references(root: Tag, source_url: str) -> list[dict[str, str | None]]:
+    references = []
+    for index, node in enumerate(
+        root.select(
+            "ul.references.numeric-ordered-list > li, #references-Section1 .summation-section > div[id^=FN]"
+        ),
+        1,
+    ):
+        candidates = [
+            str(n["data-target"]) for n in node.select(".getFTR[data-target]")
+        ]
+        for anchor in node.select(".extra-links a[href]"):
+            query = parse_qs(urlparse(str(anchor["href"])).query)
+            for key in ("refDoi", "doiOfLink"):
+                candidates.extend(query.get(key, []))
+        for tools in node.select(".extra-links"):
+            tools.decompose()
+        text = _clean_reference_text(
+            render_retained_text_from_html(node, source_url=source_url)
+        )
+        if text:
+            doi = _reference_doi(node, include_text=False) or next(
                 (
-                    child
-                    for child in node.descendants
-                    if isinstance(child, NavigableString) and normalize_text(str(child))
+                    value
+                    for candidate in candidates
+                    if (value := reference_doi(candidate))
                 ),
                 None,
             )
-            if first_text is not None:
-                cleaned = re.sub(rf"^\s*{index}\s+", "", str(first_text), count=1)
-                first_text.replace_with(cleaned)
-    references = extract_numbered_references_from_soup(soup)
-    # T&F linkouts use the current article's `doi` alongside a distinct
-    # `refDoi`/`doiOfLink` for the cited work. Only the latter identify references.
-    reference_dois: dict[str, str] = {}
-    direct_dois: dict[str, str | None] = {}
-    for index, node in enumerate(reference_nodes, start=1):
-        direct_dois[f"{index}."] = _reference_doi(node, include_text=False)
-        candidates = [
-            str(target.get("data-target") or "")
-            for target in node.select(".getFTR[data-target]")
-        ]
-        for anchor in node.select("a[href]"):
-            query = parse_qs(urlparse(str(anchor.get("href") or "")).query)
-            for key in ("refDoi", "doiOfLink"):
-                candidates.extend(query.get(key, []))
-        for candidate in candidates:
-            doi = reference_doi(candidate)
-            if doi:
-                reference_dois[f"{index}."] = doi
-                break
-    for reference in references:
-        label = str(reference.get("label") or "")
-        reference["doi"] = (
-            direct_dois.get(label) or reference_dois.get(label) or reference.get("doi")
-        )
+            references.append(
+                dict(
+                    label=f"{index}.",
+                    raw=text,
+                    doi=doi or reference_doi(text),
+                    year=_reference_year(node, text),
+                )
+            )
+            node.decompose()
     return references
 
 
-def _normalize_tandf_section_hints(section_hints: Any) -> list[dict[str, Any]]:
-    normalized_hints: list[dict[str, Any]] = []
-    for hint in section_hints or []:
-        if not isinstance(hint, Mapping):
-            continue
-        normalized_hint = dict(hint)
-        heading = normalize_text(str(normalized_hint.get("heading") or "")).rstrip(
-            ".: "
+def _render_source_formulas(root: Tag, losses: SemanticLosses) -> None:
+    _normalize_display_formula_blocks(root, losses)
+    _normalize_inline_math_nodes(root, losses)
+    _normalize_inline_formula_image_nodes(root, losses)
+    # Normalized literals retain the publisher wrapper around converted inline
+    # math. A table cell must use the literal, including its image fallback.
+    for wrapper in root.select(".inline-formula:has([data-paper-fetch-markdown])"):
+        if not wrapper.select_one("math, img"):
+            wrapper.unwrap()
+
+
+def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
+    body = soup.select_one(
+        ".hlFld-Fulltext, #itemFullTextId, #html_fulltext, .article-body, .article-content, .articleSection"
+    )
+    if body is None:
+        body = soup.select_one(
+            "article:has(.hlFld-Abstract), article:has(.NLM_sec), .hlFld-Abstract"
         )
-        if heading:
-            normalized_hint["heading"] = heading
-        if heading.lower() in {
-            "additional information",
-            "acknowledgment",
-            "acknowledgments",
-            "acknowledgement",
-            "acknowledgements",
-            "funding",
-            "notes on contributors",
-        }:
-            normalized_hint["kind"] = "body"
-        normalized_hints.append(normalized_hint)
-    return normalized_hints
-
-
-def finalize_extraction(
-    html_text: str,
-    source_url: str,
-    markdown_text: str,
-    extraction: Mapping[str, Any],
-    *,
-    metadata: Mapping[str, Any] | None = None,
-) -> tuple[str, dict[str, Any]]:
-    del source_url, metadata
-    finalized = dict(extraction)
-    finalized["section_hints"] = _normalize_tandf_section_hints(
-        finalized.get("section_hints")
+    if body is None:
+        block = detect_html_block(
+            soup.title.get_text(strip=True) if soup.title else "",
+            soup.get_text(" ", strip=True),
+            None,
+            html_text=html_text,
+        )
+        if block:
+            raise block
+        raise HtmlExtractionFailure(
+            "article_container_not_found",
+            "Taylor & Francis article container is missing.",
+        )
+    root = body.find_parent("article") or body
+    if heading := soup.select_one("h1 > .NLM_article-title.hlFld-title"):
+        for badge in heading.select(".open_science_badges"):
+            badge.decompose()
+        title = render_retained_text_from_html(heading, source_url=source_url)
+        if root in heading.parents:
+            heading.decompose()
+    if "hlFld-Abstract" in (root.get("class") or ()):
+        root["data-paper-fetch-section-kind"] = "abstract"
+    structure_html = str(body)
+    for node in root.select(
+        ".NLM_sec, .hlFld-Abstract, .figureView, figure, .summation-section, .NLM_disp-formula, .NLM_disp-formula-image, .supplemental-material-container, .data-availability"
+    ):
+        node["data-paper-fetch-source"] = source_selector(node)
+    mark_source_selectors(root)
+    _hydrate_tandf_embedded_tables(body, soup)
+    _hydrate_tandf_figure_originals(body, soup)
+    keywords = [
+        a.get_text(" ", strip=True) for a in root.select(".hlFld-KeywordText a.kwd-btn")
+    ]
+    for widget in root.select(".abstractKeywords .hlFld-KeywordText"):
+        widget["data-paper-fetch-section-kind"] = "front_matter"
+        widget["data-paper-fetch-source"] = source_selector(widget)
+        for keyword in widget.select("a.kwd-btn"):
+            owner = keyword.find_parent("ul")
+            if owner and (label_id := owner.get("aria-labelledby")):
+                label = widget.find(id=label_id, class_="kwd-title")
+                if label:
+                    label.decompose()
+            item = keyword.find_parent("li")
+            keyword.decompose()
+            if (
+                item
+                and not item.get_text(strip=True)
+                and not item.find(["img", "math"])
+            ):
+                item.decompose()
+    for node in root.select(".NLM_sec"):
+        node.name = "section"
+    roles = {
+        "abstract": ".hlFld-Abstract",
+        "back_matter": "#ack, #coi-statement, #infos-holder, #references-Section1",
+        "supplementary": ".supplemental-material-container",
+        "data_availability": "#data-availability, .data-availability",
+    }
+    for kind, selector in roles.items():
+        for node in root.select(selector):
+            node["data-paper-fetch-section-kind"] = kind
+    # This layout separates the body and declarations with its second ad slot.
+    zones = body.select(":scope > .pb-dropzone")
+    if len(zones) >= 2:
+        for section in zones[-1].find_next_siblings("section"):
+            heading = section.find(["h2", "h3"], recursive=False)
+            if heading and heading.get_text(" ", strip=True).casefold() in {
+                "data availability statement",
+                "data availability",
+            }:
+                section["data-paper-fetch-section-kind"] = "data_availability"
+            elif heading and heading.get_text(" ", strip=True).casefold() in {
+                "supplemental material",
+                "supplementary material",
+            }:
+                section["data-paper-fetch-section-kind"] = "supplementary"
+    for notes in root.select("#inline_frontnotes + .summation-section"):
+        heading = notes.find_previous_sibling()
+        notes["data-paper-fetch-section-kind"] = "back_matter"
+        notes.insert(0, heading.extract())
+    references = _references(root, source_url)
+    for region in root.select("#references-Section1"):
+        for listing in region.select("ul.references.numeric-ordered-list"):
+            heading = listing.find_previous_sibling()
+            if (
+                heading
+                and heading.name in {"h2", "h3"}
+                and heading.get_text(" ", strip=True).casefold() == "references"
+            ):
+                heading.decompose()
+    _normalize_tandf_reference_controls(root, source_url)
+    prepare_source_images(root, source_url)
+    supplements = _extract_tandf_supplementary_assets(
+        "".join(map(str, root.select(".supplemental-material-container"))), source_url
     )
-    extracted_authors = extract_authors(html_text)
-    if extracted_authors:
-        finalized["extracted_authors"] = extracted_authors
-    extracted_references = extract_references(html_text)
-    if extracted_references:
-        finalized["references"] = extracted_references
-    return tandf_normalize_markdown(markdown_text), finalized
+    tandf_before_block_normalization(root)
+    assets = _body_assets(root, source_url)
+    for table in root.select(".tableView"):
+        table["data-paper-fetch-nonprose"] = "1"
+        external = table.select_one(":scope > .tableCaption .captionText")
+        if external:
+            if redundant := table.select_one(
+                ":scope > table[data-paper-fetch-hydrated-table] > caption"
+            ):
+                redundant.decompose()
+            for label in external.select(".captionLabel"):
+                label.name = "strong"
+    for foot in root.select(".NLM_table-wrap-foot"):
+        foot["data-paper-fetch-nonprose"] = "1"
+    losses = SemanticLosses()
+    _render_source_formulas(root, losses)
+    evidence: list[Section] = []
+    sections = render_source_sections(
+        root,
+        source_url=source_url,
+        evidence=evidence,
+        render_table_cell=render_source_table_cell,
+    )
+    for translated in reversed(
+        soup.select(".literatumPublicationTitle .NLM_trans-title-group[lang] > h1")
+    ):
+        sections.insert(
+            0,
+            Section(
+                "",
+                2,
+                "front_matter",
+                render_retained_text_from_html(translated, source_url=source_url),
+                source_selector(translated),
+                str(translated.parent["lang"]),
+            ),
+        )
+    for section in sections:
+        section.text = normalize_markdown_text(section.text.replace("\u2063", ""))
+    markdown, payload = source_section_payload(sections, title=title)
+    quality_metadata = dict(metadata or {})
+    if payload["abstract_text"]:
+        quality_metadata["abstract"] = payload["abstract_text"]
+    diagnostics = HtmlQualityAssessor("tandf").assess(
+        markdown,
+        quality_metadata,
+        title=title,
+        final_url=source_url,
+        html_text=html_text,
+        structure_html_text=structure_html,
+        container_tag=root.name,
+        confirmed_body_sections=evidence,
+    )
+    capture_formula_diagnostics(losses, count_fallbacks=True)
+    payload.update(
+        extracted_authors=extract_authors(html_text),
+        extracted_assets=_mark_tandf_accepted_figure_previews(assets) + supplements,
+        references=references,
+        keywords=keywords,
+        container_scope="article",
+        container_selector=source_selector(body),
+        container_tag=root.name,
+        container_synthetic=False,
+        container_text_length=len(root.get_text(" ", strip=True)),
+        availability_diagnostics=diagnostics.to_dict(),
+        semantic_losses=asdict(losses),
+    )
+    require_source_html_fulltext(diagnostics, markdown, payload)
+    return markdown, payload
 
 
-def extract_asset_html_scopes(
-    body_container: Tag,
-    supplementary_container: Tag,
-    *,
-    publisher: str,
-    content_fragment_html,
-    **_kwargs: Any,
-) -> tuple[str, str]:
-    selector = ".supplemental-material-container"
-    for node in list(body_container.select(selector)):
-        node.decompose()
+def _body_assets(root: Tag, source_url: str) -> list[dict[str, Any]]:
+    assets = []
+    for figure in root.select("figure"):
+        for image in figure.select("img[src]"):
+            image["src"] = urljoin(source_url, str(image["src"]))
+        for index, asset in enumerate(
+            _figure_assets_from_soup_node(figure, root, source_url), 1
+        ):
+            asset["anchor_key"] = f"{source_selector(figure)}:image-{index}"
+            if preview := asset.get("preview_url"):
+                asset["source_href"] = preview
+            asset["render_state"] = "inline"
+            if descriptions := figure.select(".long-desc-content"):
+                asset["caption"] = "\n".join(
+                    [
+                        asset.get("caption", ""),
+                        *(
+                            render_retained_text_from_html(desc, source_url=source_url)
+                            for desc in descriptions
+                        ),
+                    ]
+                ).strip()
+            assets.append(asset)
+    for formula in root.select(".NLM_disp-formula, .NLM_disp-formula-image"):
+        if formula.select_one("img[src]"):
+            for asset in html_assets.extract_formula_assets(str(formula), source_url):
+                asset["anchor_key"] = source_selector(formula)
+                asset["render_state"] = "inline"
+                assets.append(asset)
+    return assets
+
+
+def extract_asset_html_scopes(body: Tag, *, source_url: str) -> tuple[str, str]:
+    for node in body.select(".figureView, .NLM_disp-formula, .NLM_disp-formula-image"):
+        node["data-paper-fetch-source"] = source_selector(node)
+    prepare_source_images(body, source_url)
+    _drop_tandf_formula_previews(body)
+    tandf_asset_body_container(body)
     supplementary_html = "\n".join(
-        str(node) for node in supplementary_container.select(selector)
+        str(n) for n in body.select(".supplemental-material-container")
     )
-    return content_fragment_html(
-        body_container, publisher=publisher
-    ), supplementary_html
+    for node in list(body.select(".supplemental-material-container")):
+        node.decompose()
+    return str(body), supplementary_html
 
 
 def _extract_tandf_supplementary_assets(
     html_text: str, source_url: str
 ) -> list[dict[str, str]]:
-    assets = [
-        asset
-        for asset in html_assets.extract_supplementary_assets(html_text, source_url)
-        if "/action/downloadsupplement" in normalize_text(asset.get("url")).lower()
-    ]
-    for asset in assets:
+    soup = BeautifulSoup(html_text, choose_parser())
+    assets = []
+    for anchor in soup.select("a[href]"):
+        if (
+            urlparse(str(anchor["href"])).path.casefold()
+            != "/action/downloadsupplement"
+        ):
+            continue
+        asset = _supplementary_asset_from_anchor(anchor, source_url)
+        if asset is None:
+            continue
+        asset["anchor_key"] = source_selector(anchor)
         filenames = parse_qs(urlparse(asset["url"]).query).get("file", [])
         if len(filenames) == 1 and normalize_text(filenames[0]):
             asset["filename_hint"] = filenames[0]
+        if box := anchor.find_parent(class_="supplement-box"):
+            heading = box.find(["h3", "h4"], recursive=False)
+            caption = box.select_one(":scope > .captionText")
+            if heading:
+                asset["heading"] = render_retained_text_from_html(
+                    heading, source_url=source_url
+                )
+            if caption:
+                asset["caption"] = render_retained_text_from_html(
+                    caption, source_url=source_url
+                )
+        assets.append(asset)
     return assets
 
 
@@ -1654,38 +1626,10 @@ def scoped_asset_extractor(
     asset_profile,
     supplementary_html_text: str | None = None,
 ) -> list[dict[str, Any]]:
-    return extract_scoped_assets_with_policy(
-        body_html_text,
-        source_url,
-        asset_profile=asset_profile,
-        supplementary_html_text=supplementary_html_text,
-        policy=HtmlAssetExtractionPolicy(
-            supplementary_extractor=_extract_tandf_supplementary_assets,
-            finalizer=_mark_tandf_accepted_figure_previews,
-        ),
-    )
-
-
-__all__ = [
-    "TANDF_DOM_CHROME_SELECTORS",
-    "TANDF_FRONT_MATTER_CONTAINS_TOKENS",
-    "TANDF_FRONT_MATTER_EXACT_TEXTS",
-    "TANDF_FRONT_MATTER_PUBLICATION_KEYWORDS",
-    "TANDF_MARKDOWN_PROMO_TOKENS",
-    "TANDF_POST_CONTENT_BREAK_TOKENS",
-    "TANDF_SITE_RULE_OVERRIDES",
-    "TANDF_SUPPLEMENTARY_TEXT_TOKENS",
-    "extract_asset_html_scopes",
-    "extract_authors",
-    "extract_references",
-    "finalize_extraction",
-    "prepare_browser_page",
-    "refine_selected_container",
-    "scoped_asset_extractor",
-    "tandf_asset_body_container",
-    "tandf_asset_figure_extraction",
-    "tandf_before_block_normalization",
-    "tandf_body_container",
-    "tandf_classify_heading",
-    "tandf_normalize_markdown",
-]
+    root = BeautifulSoup(body_html_text, choose_parser())
+    assets = _body_assets(root, source_url)
+    if asset_profile == "all" and supplementary_html_text:
+        assets.extend(
+            _extract_tandf_supplementary_assets(supplementary_html_text, source_url)
+        )
+    return _mark_tandf_accepted_figure_previews(assets)

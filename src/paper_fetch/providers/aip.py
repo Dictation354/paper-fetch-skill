@@ -8,13 +8,8 @@ from urllib.parse import urlparse
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
-    ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
-    ATYPON_FRONT_MATTER_EXACT_TEXTS,
-    DomHooks,
-    MarkdownHooks,
     ProviderAssetRules,
     ProviderCleanupRules,
-    ProviderFrontMatterRules,
     ProviderHtmlRules,
 )
 from ..provider_catalog import (
@@ -32,42 +27,10 @@ from ._registry import BrowserAssetPolicy, ProviderBundle
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["aip"]
 
-AIP_MARKDOWN_PROMO_TOKENS = (
-    "close modal",
-    "download citation",
-    "article navigation",
-    "article contents",
-    "article metrics",
-    "open figure viewer",
-    "sign in or purchase",
-    "view large",
-)
-AIP_FRONT_MATTER_EXACT_TEXTS = (
-    *ATYPON_FRONT_MATTER_EXACT_TEXTS,
-    "aip publishing",
-    "aip advances",
-    "journal of applied physics",
-    "applied physics letters",
-    "topics",
-)
-AIP_FRONT_MATTER_PUBLICATION_KEYWORDS = (
-    "aip",
-    "aip publishing",
-    "aip advances",
-    "journal of applied physics",
-    "applied physics letters",
-)
-# SITE_UI_COPY_REGRESSION_MARKER: AIP post-article chrome labels owned by provider cleanup policy.
-# STRUCTURAL_UI_COPY_HOOK: provider cleanup uses these as post-body boundaries, not global denylist text.
-AIP_POST_CONTENT_BREAK_TOKENS = (
-    "article metrics",
-    "views",
-    "cited by",
-    "related articles",
-    "recommended",
-)
 AIP_SITE_RULE_OVERRIDES = {
     "candidate_selectors": [
+        ".article-body",
+        ".widget-ArticleFulltext",
         "#itemFullTextId",
         "#html_fulltext",
         ".hlFld-Fulltext",
@@ -83,14 +46,6 @@ AIP_SITE_RULE_OVERRIDES = {
         ".rightsLink",
         ".relatedContent",
     ],
-    "drop_keywords": {"article-metrics", "citation-tools", "rightslink"},
-    "drop_text": {
-        "Close modal",
-        "Download Citation",
-        "Article Navigation",
-        "Open figure viewer",
-        "View large",
-    },
 }
 AIP_SUPPLEMENTARY_TEXT_TOKENS = (
     "supplementary material",
@@ -144,16 +99,9 @@ PROVIDER_BUNDLE = ProviderBundle(
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
         cleanup=ProviderCleanupRules(
-            markdown_promo_tokens=AIP_MARKDOWN_PROMO_TOKENS,
             extraction_cleanup_selectors=tuple(
                 AIP_SITE_RULE_OVERRIDES["remove_selectors"]
             ),
-            post_content_break_tokens=AIP_POST_CONTENT_BREAK_TOKENS,
-        ),
-        front_matter=ProviderFrontMatterRules(
-            exact_texts=AIP_FRONT_MATTER_EXACT_TEXTS,
-            contains_tokens=ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
-            publication_keywords=AIP_FRONT_MATTER_PUBLICATION_KEYWORDS,
         ),
         assets=ProviderAssetRules(
             supplementary_text_tokens=AIP_SUPPLEMENTARY_TEXT_TOKENS,
@@ -170,14 +118,6 @@ PROVIDER_BUNDLE = ProviderBundle(
                     ),
                 )
             ),
-        ),
-        dom_hooks=DomHooks(
-            before_block_normalization=_aip_html.aip_before_block_normalization,
-            body_container=_aip_html.aip_body_container,
-        ),
-        markdown_hooks=MarkdownHooks(
-            normalize_markdown=_aip_html.aip_normalize_markdown,
-            classify_heading=_aip_html.aip_classify_heading,
         ),
     ),
     sources=_PROVIDER_DEFINITION.sources,

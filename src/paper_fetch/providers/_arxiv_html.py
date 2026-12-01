@@ -4,37 +4,31 @@ from __future__ import annotations
 
 import copy
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup, Tag
 
 from ..common_patterns import WORD_TOKEN_PATTERN
-from ..extraction.html._runtime import clean_markdown
-from ..extraction.html.html_tags import HTML_DROP_TAGS
-from ..extraction.html.semantics import (
-    HTML_BLOCK_TAGS,
-    SECTION_HEADING_PATTERN,
-    heading_category,
-    node_source_selector,
-    section_hint_kind_for_category,
-)
-from ..extraction.html.tables import (
-    TABLE_PLACEHOLDER_PREFIX,
-    inject_inline_table_blocks,
-)
 from ..formula.validation import formula_diagnostics, formula_document
 from ..metadata.types import ProviderMetadata
+from ..models import Section
 from ..models.markdown import normalize_markdown_text
-from ..quality.html_availability import assess_plain_text_fulltext_availability
-from ..reason_codes import FULLTEXT, NO_RESULT
+from ..quality.html_availability import assess_html_fulltext_availability
+from ..reason_codes import NO_RESULT
 from ..utils import normalize_text
 from ._arxiv_parsing import ARXIV_HTML_PARSER
 from ._html_section_markdown import (
+    INLINE_FIGURE_ALT_ATTR,
+    INLINE_FIGURE_SRC_ATTR,
+    mark_source_selectors,
     render_clean_text_from_html,
-    render_container_markdown,
-    render_heading_text_from_html,
+    render_retained_text_from_html,
+    render_source_sections,
+    source_section_payload,
+    source_selector,
 )
 from .base import ProviderFailure
 
@@ -58,17 +52,16 @@ _ARXIV_AR5IV_SELECTORS: Mapping[str, tuple[str, ...]] = {
     "author_creators": (".ltx_creator.ltx_role_author",),
     "author_person_names": (".ltx_personname",),
     "document_title": ("h1.ltx_title_document",),
-    "abstract": ("div.ltx_abstract",),
+    "abstract": (".ltx_abstract",),
     "abstract_heading": (".ltx_title_abstract", "h1", "h2", "h3", "h4", "h5", "h6"),
-    "bibliography_containers": ("section.ltx_bibliography", "section#bib"),
-    "bibliography_items": (".ltx_bibitem", "li.ltx_bibitem"),
+    "bibliography_items": (
+        ".ltx_bibliography .ltx_bibitem, .ltx_biblist .ltx_bibitem, section#bib .ltx_bibitem",
+    ),
     "reference_noise": (
         *_ARXIV_BASE_CHROME_SELECTORS,
         ".ltx_bib_cited",
         ".ltx_bib_links",
     ),
-    "reference_links": (".ltx_bib_links", ".ltx_bib_cited"),
-    "reference_blocks": (".ltx_bibblock",),
     "reference_year": (".ltx_bib_year",),
     "reference_title": (".ltx_bib_title",),
     "algorithm_listing": ("div.ltx_listing",),
@@ -83,66 +76,12 @@ _ARXIV_AR5IV_SELECTORS: Mapping[str, tuple[str, ...]] = {
     "article_chrome": (
         *_ARXIV_BASE_CHROME_SELECTORS,
         "nav",
-        "header",
-        "footer",
+        ".ltx_page_header, .ltx_page_footer",
         "h1.ltx_title_document",
         "div.ltx_authors",
-        "div.ltx_dates",
-        "span.ltx_note.ltx_role_thanks",
-        "span.ltx_note.ltx_note_frontmatter",
-        "span.ltx_role_submissionid",
-        "span.ltx_role_journal",
-        "span.ltx_role_ccs",
+        "span.ltx_note_frontmatter.ltx_role_submissionid",
+        ".ltx_pubnotes_meta > .ltx_pubnotes_content > .ltx_role_submissionid",
         ".ltx_pagination",
-    ),
-}
-_ARXIV_AR5IV_FATAL_ERROR_TEXTS = (
-    "an error in the conversion from latex to xml has occurred",
-)
-_ARXIV_PLACEHOLDER_PATTERN = re.compile(
-    rf"\b{re.escape(TABLE_PLACEHOLDER_PREFIX)}\d{{4}}\b"
-)
-_ARXIV_HTML_FATAL_ERROR_PATTERNS = (
-    *(
-        re.compile(r"\s+".join(re.escape(part) for part in text.split()), re.IGNORECASE)
-        for text in _ARXIV_AR5IV_FATAL_ERROR_TEXTS
-    ),
-)
-_ARXIV_SECTION_HINT_SKIP_CLASS_TOKENS = {
-    "ltx_toc",
-    "ltx_toclist",
-    "ltx_tocentry",
-    "ltx_page_navbar",
-    "ltx_page_header",
-    "ltx_page_footer",
-    "ltx_pagination",
-    "ltx_authors",
-    "ltx_dates",
-    "ltx_role_thanks",
-    "ltx_note_frontmatter",
-}
-_ARXIV_SECTION_HINT_STRUCTURAL_SKIP_TAGS = (
-    "aside",
-    "figcaption",
-    "footer",
-    "header",
-    "nav",
-    "table",
-    "tbody",
-    "td",
-    "tfoot",
-    "th",
-    "thead",
-    "tr",
-)
-_ARXIV_SECTION_HINT_SKIP_TAGS = {
-    "figure",
-    "math",
-    *(tag for tag in HTML_DROP_TAGS if tag in {"script", "style", "svg"}),
-    *(
-        tag
-        for tag in _ARXIV_SECTION_HINT_STRUCTURAL_SKIP_TAGS
-        if tag in HTML_BLOCK_TAGS
     ),
 }
 
@@ -152,6 +91,7 @@ class ArxivHtmlExtraction:
     markdown_text: str
     merged_metadata: ProviderMetadata
     extracted_assets: list[dict[str, Any]]
+    body_sections: list[Section]
     section_hints: list[dict[str, Any]]
     diagnostics: dict[str, Any]
     warnings: list[str]
@@ -160,7 +100,6 @@ class ArxivHtmlExtraction:
 
 @dataclass(frozen=True)
 class ArxivSemanticPreparation:
-    entries: list[dict[str, Any]]
     diagnostics: dict[str, Any]
     warnings: list[str]
 
@@ -237,215 +176,73 @@ def _markdown_word_count(markdown_text: str) -> int:
     return len(_WORD_PATTERN.findall(normalize_text(markdown_text)))
 
 
-def _split_markdown_block_around_placeholder(
-    block: str, placeholder: str, replacement: str
-) -> list[str]:
-    pieces: list[str] = []
-    remaining = block
-    while placeholder in remaining:
-        before, remaining = remaining.split(placeholder, 1)
-        if normalize_text(before):
-            pieces.append(before.strip("\r\n"))
-        pieces.extend(
-            part.strip("\r\n")
-            for part in re.split(r"\n\s*\n", replacement)
-            if normalize_text(part)
-        )
-    if normalize_text(remaining):
-        pieces.append(remaining.strip("\r\n"))
-    return pieces
+def _prepare_article_figures(
+    article: Tag, soup: BeautifulSoup, source_url: str
+) -> None:
+    """Keep every panel, label and caption at its original position."""
+    from ..extraction.markdown_render.figures import html_figure_label_from_text
+    from ..markdown.images import render_markdown_image
+    from ._arxiv_assets import _arxiv_figure_label_from_dom_id
 
-
-def _inject_arxiv_semantic_blocks(
-    markdown_text: str,
-    *,
-    entries: list[dict[str, Any]],
-) -> tuple[str, dict[str, int], list[str]]:
-    if not entries:
-        return markdown_text, {"inserted_count": 0, "appended_count": 0}, []
-
-    markdown_text = inject_inline_table_blocks(
-        markdown_text,
-        table_entries=entries,
-        clean_markdown_fn=clean_markdown,
-    )
-    replacement_by_placeholder = {
-        normalize_text(str(entry.get("placeholder") or "")): normalize_markdown_text(
-            str(entry.get("markdown") or "")
-        )
-        for entry in entries
-        if normalize_text(str(entry.get("placeholder") or ""))
-        and normalize_text(str(entry.get("markdown") or ""))
-    }
-    inserted: set[str] = {
-        placeholder
-        for placeholder, replacement in replacement_by_placeholder.items()
-        if replacement
-        and replacement in markdown_text
-        and placeholder not in markdown_text
-    }
-    blocks = [
-        block.strip("\r\n")
-        for block in re.split(r"\n\s*\n", markdown_text)
-        if normalize_text(block)
-    ]
-    injected: list[str] = []
-    for block in blocks:
-        placeholders = [
-            placeholder
-            for placeholder in _ARXIV_PLACEHOLDER_PATTERN.findall(block)
-            if placeholder in replacement_by_placeholder
+    for figure in article.select("figure"):
+        images = [
+            im for im in figure.select("img") if im.find_parent("figure") is figure
         ]
-        if not placeholders:
-            injected.append(block)
-            continue
-        pending_blocks = [block]
-        for placeholder in placeholders:
-            replacement = replacement_by_placeholder[placeholder]
-            next_blocks: list[str] = []
-            for pending_block in pending_blocks:
-                if placeholder in pending_block:
-                    next_blocks.extend(
-                        _split_markdown_block_around_placeholder(
-                            pending_block, placeholder, replacement
-                        )
-                    )
-                    inserted.add(placeholder)
-                else:
-                    next_blocks.append(pending_block)
-            pending_blocks = next_blocks
-        injected.extend(pending_blocks)
-
-    appended_markdown: list[str] = []
-    appended_count = 0
-    for entry in entries:
-        placeholder = normalize_text(str(entry.get("placeholder") or ""))
-        replacement = replacement_by_placeholder.get(placeholder, "")
-        if not placeholder or not replacement or placeholder in inserted:
-            continue
-        appended_markdown.append(replacement)
-        appended_count += 1
-
-    warnings: list[str] = []
-    if appended_markdown:
-        warnings.append(
-            f"arXiv HTML semantic block placeholders could not all be reinserted; appended {appended_count} block(s) at document end."
-        )
-    cleaned = clean_markdown("\n\n".join([*injected, *appended_markdown]))
-    return (
-        cleaned,
-        {"inserted_count": len(inserted), "appended_count": appended_count},
-        warnings,
-    )
-
-
-def _clean_arxiv_html_markdown_noise(markdown_text: str) -> str:
-    blocks = [
-        block.strip("\r\n")
-        for block in re.split(r"\n\s*\n", markdown_text)
-        if normalize_text(block)
-    ]
-    cleaned_blocks: list[str] = []
-    for block in blocks:
-        normalized = normalize_text(block)
-        if normalized in {"****"}:
-            continue
-        cleaned_blocks.append(block)
-    cleaned = "\n\n".join(cleaned_blocks)
-    cleaned = re.sub(
-        r"(<sup>(?P<marker>[^<]+)</sup>)\s*<sup>(?P=marker)</sup>\s*(?P=marker)\s*",
-        r"\1 ",
-        cleaned,
-    )
-    cleaned = re.sub(r"(?m)^-\s+[•◦▪▫‣⁃∙●○◾◽◼□■]\s*", "- ", cleaned)
-    return clean_markdown(cleaned)
-
-
-def _arxiv_html_contains_fatal_conversion_error(markdown_text: str) -> bool:
-    normalized = normalize_text(markdown_text)
-    return any(
-        pattern.search(normalized) for pattern in _ARXIV_HTML_FATAL_ERROR_PATTERNS
-    )
-
-
-def _is_arxiv_bibliography_title_heading(node: Any) -> bool:
-    if not isinstance(node, Tag):
-        return False
-    if _arxiv_node_has_class(node, "ltx_title_bibliography"):
-        return True
-    text = normalize_text(render_heading_text_from_html(node)).lower().strip(" .:")
-    return text in {"references", "bibliography"}
-
-
-def _arxiv_heading_in_skipped_hint_scope(node: Any, article: Any) -> bool:
-    if not isinstance(node, Tag):
-        return True
-    current: Any = node
-    while isinstance(current, Tag) and current is not article:
-        name = normalize_text(current.name or "").lower()
-        if name in _ARXIV_SECTION_HINT_SKIP_TAGS:
-            return True
-        classes = _arxiv_node_classes(current)
-        if classes.intersection(_ARXIV_SECTION_HINT_SKIP_CLASS_TOKENS):
-            return True
-        if "ltx_bibliography" in classes and not _is_arxiv_bibliography_title_heading(
-            node
-        ):
-            return True
-        current = getattr(current, "parent", None)
-    return False
-
-
-def _arxiv_section_hint_kind(
-    node: Any, heading: str, *, title: str | None
-) -> str | None:
-    if normalize_text(heading).casefold() == "notes":
-        return "body"
-    node_name = normalize_text(getattr(node, "name", "") or "").lower()
-    category = heading_category(node_name, heading, title=title)
-    if category in {"abstract", "front_matter"}:
-        return None
-    shared_kind = section_hint_kind_for_category(category)
-    if shared_kind is not None:
-        return shared_kind
-    return "body"
-
-
-def _collect_arxiv_html_section_hints(
-    article: Any, *, title: str | None = None
-) -> list[dict[str, Any]]:
-    if not isinstance(article, Tag):
-        return []
-    hints: list[dict[str, Any]] = []
-    for node in article.find_all(SECTION_HEADING_PATTERN):
-        if not isinstance(node, Tag) or _arxiv_heading_in_skipped_hint_scope(
-            node, article
-        ):
-            continue
-        heading = normalize_text(render_heading_text_from_html(node))
-        if not heading:
-            continue
-        kind = _arxiv_section_hint_kind(node, heading, title=title)
-        if kind is None:
-            continue
-        level_match = SECTION_HEADING_PATTERN.fullmatch(
-            normalize_text(node.name or "").lower()
-        )
-        level = int(level_match.group(1)) if level_match else 2
-        selector_node = (
-            node.parent if isinstance(getattr(node, "parent", None), Tag) else node
-        )
-        hints.append(
-            {
-                "heading": heading,
-                "level": level,
-                "kind": kind,
-                "order": len(hints),
-                "language": None,
-                "source_selector": node_source_selector(selector_node) or None,
-            }
-        )
-    return hints
+        captions = [
+            cap
+            for cap in figure.select("figcaption")
+            if cap.find_parent("figure") is figure
+        ]
+        for index, image in enumerate(images):
+            url = image.get(INLINE_FIGURE_SRC_ATTR) or image.get("src")
+            if not url:
+                continue
+            cap = (
+                captions[index]
+                if len(captions) == len(images)
+                else captions[0]
+                if len(captions) == 1
+                else None
+            )
+            label = cap.select_one(".ltx_tag_figure") if cap else None
+            alt = (
+                (
+                    html_figure_label_from_text(label.get_text(" ", strip=True))[0]
+                    if label
+                    else ""
+                )
+                or _arxiv_figure_label_from_dom_id(figure.get("id"))
+                or image.get(INLINE_FIGURE_ALT_ATTR)
+                or image.get("alt")
+                or "Figure"
+            )
+            block = soup.new_tag("span", attrs={"data-paper-fetch-markdown": "1"})
+            block.string = render_markdown_image(
+                "figure", alt, urljoin(source_url, url)
+            )
+            image.replace_with(block)
+        # The scoped walker renders nested figures, their captions and adjacent
+        # paragraphs in DOM order, including semantically rendered child tables.
+        figure.name = "div"
+        figure["data-paper-fetch-nonprose"] = "1"
+    for caption in article.select("figcaption"):
+        label = caption.select_one(".ltx_tag_figure, .ltx_tag_table, .ltx_tag_float")
+        if label is not None:
+            raw_label = normalize_text(label.get_text(" ", strip=True))
+            heading = html_figure_label_from_text(raw_label)[0] or raw_label
+            if re.fullmatch(r"(?:Table|Algorithm)\s+\d+[a-zA-Z]?\s*[.:]?", heading):
+                heading = heading.rstrip(".:").rstrip() + "."
+            label.extract()
+            text = render_retained_text_from_html(caption, source_url=source_url)
+            text = f"**{heading}** {text}".strip() if heading else text
+        else:
+            text = render_retained_text_from_html(caption, source_url=source_url)
+            text = re.sub(
+                r"^(Table|Algorithm) (\d+[A-Za-z]?)[.:]?\s+", r"**\1 \2.** ", text
+            )
+        caption.name = "div"
+        caption["data-paper-fetch-markdown"] = "1"
+        caption.string = text
 
 
 @formula_document(new_document=True)
@@ -454,14 +251,25 @@ def _extract_arxiv_html_markdown(
     source_url: str,
     *,
     metadata: Mapping[str, Any],
+    recovered_images: Sequence[Mapping[str, Any]] = (),
 ) -> ArxivHtmlExtraction:
     soup = BeautifulSoup(html_text, ARXIV_HTML_PARSER)
-    article = _arxiv_select_one(soup, "article_root") or soup.find("article")
+    article = _arxiv_select_one(soup, "article_root") or soup.select_one(
+        "article:has(.ltx_section), article:has(.ltx_para)"
+    )
     if not isinstance(article, Tag):
         raise ProviderFailure(
             NO_RESULT, "arXiv official HTML did not expose a LaTeXML article body."
         )
 
+    if any(
+        "an error in the conversion from latex to xml has occurred"
+        in normalize_text(node.get_text(" ", strip=True)).casefold()
+        for node in article.select(".ltx_ERROR")
+    ):
+        raise ProviderFailure(
+            NO_RESULT, "arXiv official HTML was not classified as usable full text."
+        )
     from ..extraction.html.object_links import prepare_retained_object_links
     from ._arxiv_assets import (
         _annotate_arxiv_inline_figure_images,
@@ -478,8 +286,21 @@ def _extract_arxiv_html_markdown(
         _prepare_arxiv_semantic_blocks,
     )
 
-    body_image_urls = arxiv_body_image_urls(soup.find("article") or soup, source_url)
+    note_selector = (
+        ".ltx_role_thanks .ltx_note_content, .ltx_authors .ltx_author_notes, "
+        "h1.ltx_title_document .ltx_pubnote.ltx_role_thanks"
+    )
+    for node in article.select(
+        note_selector + ", span.ltx_note, .ltx_abstract, .ltx_classification"
+    ):
+        node["data-paper-fetch-source"] = source_selector(node)
+    mark_source_selectors(article)
+    body_image_urls = arxiv_body_image_urls(article, source_url)
     prepare_retained_object_links(article, source_url)
+    for link in article.select("a[href]"):
+        href = str(link["href"])
+        if not href.startswith(("#", "javascript:")):
+            link["href"] = urljoin(source_url, href)
     html_frontmatter = _extract_arxiv_html_frontmatter(
         soup,
         article,
@@ -488,14 +309,37 @@ def _extract_arxiv_html_markdown(
     )
     from ._arxiv_graphics import prepare_arxiv_graphics
 
-    front_lines = []
     document_title = article.select_one("h1.ltx_title_document")
     if document_title:
-        for paragraph in reversed(
-            document_title.find_previous_siblings(class_="ltx_para")
-        ):
-            front_lines.append(render_clean_text_from_html(paragraph))
-            paragraph.decompose()
+        for paragraph in document_title.find_previous_siblings(class_="ltx_para"):
+            paragraph["data-paper-fetch-section-kind"] = "back_matter"
+    for node in article.select(".ltx_abstract"):
+        node["data-paper-fetch-section-kind"] = "abstract"
+        if heading := node.select_one(".ltx_title_abstract"):
+            heading.name = "h2"
+    for node in article.select(
+        ".ltx_appendix, .ltx_bibliography, section#bib, .ltx_acknowledgements, .ltx_acknowledgments"
+    ):
+        node["data-paper-fetch-section-kind"] = "back_matter"
+    for field in article.select(
+        "span.ltx_note_frontmatter:is(.ltx_role_journal,.ltx_role_ccs), "
+        ".ltx_pubnotes_meta > .ltx_pubnotes_content > :is(.ltx_role_journal,.ltx_role_ccs), "
+        "div.ltx_dates"
+    ):
+        selector = source_selector(field)
+        for marker in field.select(".ltx_note_mark, .ltx_note_name, .ltx_note_type"):
+            marker.decompose()
+        value = normalize_text(field.get_text(" ", strip=True))
+        if "ltx_role_ccs" in field.get("class", []):
+            if value:
+                html_frontmatter.setdefault("keywords", []).append(value)
+            field.decompose()
+        else:
+            field.name = "div"
+            field["data-paper-fetch-section-kind"] = "back_matter"
+            field["data-paper-fetch-source"] = selector
+            if "ltx_role_journal" in field.get("class", []):
+                field.insert(0, "Journal: ")
     for classification in article.select(".ltx_classification"):
         label = classification.select_one(".ltx_title_classification")
         if label is None:
@@ -509,8 +353,10 @@ def _extract_arxiv_html_markdown(
                     word.strip() for word in value.split(",") if word.strip()
                 )
             else:
-                front_lines.append("PACS: " + value)
-            classification.decompose()
+                classification.string = "PACS: " + value
+                classification["data-paper-fetch-section-kind"] = "back_matter"
+            if kind == "keywords":
+                classification.decompose()
     abstract = article.select_one(".ltx_abstract")
     if (
         abstract
@@ -519,72 +365,95 @@ def _extract_arxiv_html_markdown(
     ):
         # A headingless article starts its body immediately after the abstract.
         body_heading = soup.new_tag("h2")
+        body_heading["data-paper-fetch-source"] = source_selector(sibling)
         body_heading.string = "Full text"
         sibling.insert_before(body_heading)
-    thanks = []
-    for note in article.select(".ltx_role_thanks .ltx_note_content"):
-        clone = copy.deepcopy(note)
-        for marker in clone.select(".ltx_note_type, .ltx_note_mark"):
+    for note in article.select(note_selector):
+        selector = source_selector(note)
+        text_owner = note.find_parent(class_="ltx_creator")
+        for marker in note.select(".ltx_note_type, .ltx_note_mark, .ltx_tag_note"):
             marker.decompose()
-        text = normalize_text(clone.get_text(" ", strip=True))
-        author = note.find_parent(class_="ltx_creator")
-        if author and (name := author.select_one(".ltx_personname")):
-            text = name.get_text(" ", strip=True) + ": " + text
-        if text and text not in thanks:
-            thanks.append(text)
+        wrapper = soup.new_tag(
+            "section",
+            attrs={
+                "data-paper-fetch-section-kind": "back_matter",
+                "data-paper-fetch-source": selector,
+            },
+        )
+        heading = soup.new_tag("h2", attrs={"data-paper-fetch-source": selector})
+        heading.string = "Author notes"
+        wrapper.append(heading)
+        if text_owner and (name := text_owner.select_one(".ltx_personname")):
+            wrapper.append(name.get_text(" ", strip=True) + ": ")
+        outer = (
+            note.find_parent(class_="ltx_authors")
+            or note.find_parent("h1")
+            or note.find_parent(class_="ltx_role_thanks")
+            or note
+        )
+        outer.insert_before(wrapper)
+        for field in note.select(".ltx_contact"):
+            field.name = "p"
+        wrapper.extend(list(note.contents))
+        if outer is not note and "ltx_role_thanks" in outer.get("class", []):
+            outer.decompose()
+        else:
+            note.decompose()
     prepare_arxiv_graphics(article, source_url)
     noise_diagnostics = _clean_official_html_latexml_noise(article)
     extracted_references = _extract_arxiv_html_references(article)
+    for item in _arxiv_select(article, "bibliography_items"):
+        item.decompose()
+    for bib in article.select(".ltx_bibliography, section#bib"):
+        for heading in bib.select(":scope > .ltx_title_bibliography, :scope > h2"):
+            if "ltx_title_bibliography" in heading.get(
+                "class", []
+            ) or heading.find_next_sibling(class_="ltx_biblist"):
+                heading.decompose()
     extracted_assets = _extract_arxiv_html_assets(str(article), source_url)
     inline_figure_diagnostics = _annotate_arxiv_inline_figure_images(
         article, extracted_assets, source_url
     )
+    missing_sources = bool(
+        article.select_one("figure img:not([src]), figure img[src='']")
+    )
+    if recovered_images:
+        _annotate_arxiv_inline_figure_images(article, recovered_images, source_url)
     semantic_preparation = _prepare_arxiv_semantic_blocks(article, soup)
 
     for selector in _arxiv_ar5iv_selectors("article_chrome"):
         for node in article.select(selector):
             node.decompose()
 
-    section_hints = _collect_arxiv_html_section_hints(
-        article,
-        title=normalize_text(metadata.get("title")),
+    _prepare_article_figures(article, soup, source_url)
+    evidence: list[Section] = []
+    sections = render_source_sections(article, source_url=source_url, evidence=evidence)
+    for section in sections:
+        section.text = normalize_markdown_text(section.text)
+    markdown_text, payload = source_section_payload(sections, title=None)
+    section_hints = payload["section_hints"]
+    merged_metadata = _merge_arxiv_metadata_layers(
+        metadata, html_metadata=html_frontmatter, references=extracted_references
     )
-    lines: list[str] = []
-    render_container_markdown(article, lines, level=2, section_content_selectors=())
-    if front_lines:
-        lines = ["## Front matter", "", "\n\n".join(front_lines), "", *lines]
-    if thanks:
-        lines.extend(["## Author notes", "", "\n\n".join(thanks)])
-    markdown_text = normalize_markdown_text("\n".join(lines))
-    markdown_text, insertion_diagnostics, insertion_warnings = (
-        _inject_arxiv_semantic_blocks(
-            markdown_text,
-            entries=semantic_preparation.entries,
-        )
-    )
-    markdown_text = _clean_arxiv_html_markdown_noise(markdown_text)
-    if _arxiv_html_contains_fatal_conversion_error(markdown_text):
-        raise ProviderFailure(
-            NO_RESULT, "arXiv official HTML was not classified as usable full text."
-        )
-    if _markdown_word_count(markdown_text) < MIN_HTML_MARKDOWN_WORDS:
-        raise ProviderFailure(
-            NO_RESULT, "arXiv official HTML did not expose enough body text."
-        )
-    if "##" not in markdown_text:
-        raise ProviderFailure(
-            NO_RESULT, "arXiv official HTML did not expose section headings."
-        )
-
-    diagnostics = assess_plain_text_fulltext_availability(
+    if payload["abstract_text"]:
+        merged_metadata["abstract"] = payload["abstract_text"]
+    diagnostics = assess_html_fulltext_availability(
         markdown_text,
-        metadata,
-        title=normalize_text(metadata.get("title")),
-        section_hints=section_hints,
+        merged_metadata,
+        title=merged_metadata.get("title"),
+        confirmed_body_sections=evidence,
+        provider="arxiv",
+        container_tag="article",
+        final_url=source_url,
     ).to_dict()
-    if diagnostics.get("content_kind") != FULLTEXT:
-        raise ProviderFailure(
-            NO_RESULT, "arXiv official HTML was not classified as usable full text."
+    words = sum(_markdown_word_count(s.text) for s in evidence)
+    if words < MIN_HTML_MARKDOWN_WORDS:
+        diagnostics.update(
+            accepted=False,
+            content_kind="abstract_only"
+            if merged_metadata.get("abstract")
+            else "metadata_only",
+            reason="insufficient_body",
         )
     diagnostics.setdefault("extraction", {})
     diagnostics["extraction"] = {
@@ -595,18 +464,17 @@ def _extract_arxiv_html_markdown(
         "formula_block_count": markdown_text.count("$$") // 2,
         "reference_count": len(extracted_references),
         "asset_count": len(extracted_assets),
-        "section_hints": [dict(item) for item in section_hints],
+        "section_hints": section_hints,
+        "abstract_sections": payload["abstract_sections"],
+        "main_word_count": words,
+        "missing_figure_sources": missing_sources,
         **noise_diagnostics,
         **inline_figure_diagnostics,
         **semantic_preparation.diagnostics,
-        **{
-            "semantic_block_inserted_count": insertion_diagnostics.get(
-                "inserted_count", 0
-            ),
-            "semantic_block_appended_count": insertion_diagnostics.get(
-                "appended_count", 0
-            ),
-        },
+        "semantic_block_inserted_count": semantic_preparation.diagnostics[
+            "semantic_block_rendered_count"
+        ],
+        "semantic_block_appended_count": 0,
     }
     semantic_loss_count = int(
         semantic_preparation.diagnostics.get("semantic_block_loss_count") or 0
@@ -620,17 +488,13 @@ def _extract_arxiv_html_markdown(
             for item in formula_diagnostics()
         ),
     }
-    merged_metadata = _merge_arxiv_metadata_layers(
-        metadata,
-        html_metadata=html_frontmatter,
-        references=extracted_references,
-    )
     return ArxivHtmlExtraction(
         markdown_text=markdown_text,
         merged_metadata=merged_metadata,
         extracted_assets=extracted_assets,
-        section_hints=[dict(item) for item in section_hints],
+        body_sections=[s for s in sections if s.kind != "abstract"],
+        section_hints=section_hints,
         diagnostics=diagnostics,
-        warnings=[*semantic_preparation.warnings, *insertion_warnings],
+        warnings=semantic_preparation.warnings,
         body_image_urls=body_image_urls,
     )

@@ -4867,6 +4867,44 @@
         "scope": "AMS verified profile gate, CLI authentication handoff, cache reuse and batch failure contracts.",
         "reason": "最小状态摘要与边界 mock 验证认证前置，不证明远端访问或出版社内容完整性。"
       }
+    },
+    "tests/unit/test_pnas_source_sections.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "PNAS 来源章节的可见顺序、角色与书目控制边界。",
+        "reason": "最小 DOM 片段经模型往返及最终 Markdown 验证。"
+      }
+    },
+    "tests/golden/test_pnas_source_sections.py": {
+      "default": {
+        "kind": "content",
+        "scope": "PNAS 2406303121 存档中的作者注记、附件和摘要注册控件。",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "snapshot"
+        ]
+      }
+    },
+    "tests/unit/test_science_source_sections.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Science 来源章节的可见顺序、角色与书目控制边界。",
+        "reason": "最小 DOM 片段经模型往返及最终 Markdown 验证。"
+      }
+    },
+    "tests/golden/test_science_source_sections.py": {
+      "default": {
+        "kind": "content",
+        "scope": "Science adp0212 存档中的正式勘误、原位图表与操作控件。",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "snapshot"
+        ]
+      }
     }
   }
 }

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 import warnings
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping
 from collections.abc import Mapping as MappingABC
 from collections.abc import Set as SetABC
 from dataclasses import dataclass, field, replace
@@ -117,12 +117,6 @@ SCIENCE_SITE_RULE_OVERRIDES: dict[str, Any] = {
     "drop_text": {"Permissions"},
 }
 
-# SITE_UI_COPY_REGRESSION_MARKER: site-owned UI copy; rerun extraction rules
-# when publisher text changes.
-PNAS_MARKDOWN_PROMO_TOKENS = (
-    "sign up for pnas alerts",
-    "get alerts for new articles, or get an alert when an article is cited",
-)
 ATYPON_FRONT_MATTER_EXACT_TEXTS = (
     # These article-type labels are front-matter chrome for Atypon renderers.
     # html_availability.NARRATIVE_ARTICLE_TYPES is a separate quality heuristic
@@ -138,9 +132,7 @@ ATYPON_FRONT_MATTER_EXACT_TEXTS = (
 )
 ATYPON_FRONT_MATTER_CONTAINS_TOKENS = ("authors info", "affiliations")
 SCIENCE_MASTHEAD_TEXTS = ("science",)
-PNAS_MASTHEAD_TEXTS = ("pnas",)
 SCIENCE_FRONT_MATTER_PUBLICATION_KEYWORDS = SCIENCE_MASTHEAD_TEXTS
-PNAS_FRONT_MATTER_PUBLICATION_KEYWORDS = PNAS_MASTHEAD_TEXTS
 SCIENCE_FRONT_MATTER_EXACT_TEXTS = (
     *ATYPON_FRONT_MATTER_EXACT_TEXTS,
     *SCIENCE_MASTHEAD_TEXTS,
@@ -154,7 +146,6 @@ SCIENCE_POST_CONTENT_BREAK_TOKENS = (
     "become a aaas member",
     "activate your aaas id",
 )
-PNAS_FRONT_MATTER_EXACT_TEXTS = (*ATYPON_FRONT_MATTER_EXACT_TEXTS, *PNAS_MASTHEAD_TEXTS)
 WILEY_FRONT_MATTER_EXACT_TEXTS = ATYPON_FRONT_MATTER_EXACT_TEXTS
 PNAS_SITE_RULE_OVERRIDES: dict[str, Any] = {
     "candidate_selectors": [
@@ -328,15 +319,6 @@ IEEE_AVAILABILITY_DROP_KEYWORDS = (
     "zoom",
 )
 IEEE_AVAILABILITY_DROP_TEXT = ("Show All", "View References", "Download PDF")
-# SITE_UI_COPY_REGRESSION_MARKER: site-owned UI copy; rerun extraction rules
-# when IEEE toolbar labels change.
-IEEE_MARKDOWN_PROMO_TOKENS = (
-    DOWNLOAD_PDF_LABEL,
-    *CITATION_TOOL_CHROME_TOKENS,
-    "show all",
-    "view references",
-    "view all authors",
-)
 IEEE_SITE_RULE_OVERRIDES: dict[str, Any] = {
     "candidate_selectors": ["#article", "#BodyWrapper", ".ArticlePage"],
     "remove_selectors": list(IEEE_EXTRACTION_CLEANUP_SELECTORS),
@@ -387,34 +369,11 @@ class TableRenderHook(Protocol):
     def __call__(self, node: Any, *, label: str, caption: str) -> str | None: ...
 
 
-class LeadingAuxiliaryBlockHook(Protocol):
-    def __call__(
-        self,
-        block: str,
-        *,
-        publisher: str,
-        figure_assets: Sequence[Mapping[str, Any]] | None,
-    ) -> bool: ...
-
-
 @dataclass(frozen=True)
 class DomHooks:
     before_block_normalization: Callable[[Any], None] | None = None
-    after_block_normalization: Callable[[Any], None] | None = None
-    body_container: Callable[[Any], None] | None = None
-    asset_body_container: Callable[[Any], None] | None = None
-    asset_figure_extraction: Callable[[Any], None] | None = None
     before_inline_formula_normalization: Callable[[Any], None] | None = None
     render_table: TableRenderHook | None = None
-
-
-@dataclass(frozen=True)
-class MarkdownHooks:
-    normalize_markdown: Callable[[str], str] | None = None
-    classify_heading: Callable[[str, str | None], str | None] | None = None
-    keep_unknown_abstract_block: Callable[[str], bool] | None = None
-    suppress_missing_abstract: Callable[[str], bool] | None = None
-    keep_leading_auxiliary_block: LeadingAuxiliaryBlockHook | None = None
 
 
 def _empty_availability_policy() -> AvailabilityPolicy:
@@ -493,7 +452,6 @@ class ProviderHtmlRules:
     heading: ProviderHeadingRules = field(default_factory=ProviderHeadingRules)
     availability: AvailabilityPolicy = field(default_factory=_empty_availability_policy)
     dom_hooks: DomHooks = field(default_factory=DomHooks)
-    markdown_hooks: MarkdownHooks = field(default_factory=MarkdownHooks)
 
     def __post_init__(self) -> None:
         object.__setattr__(
@@ -729,10 +687,7 @@ __all__ = [
     "IEEE_AVAILABILITY_DROP_KEYWORDS",
     "IEEE_AVAILABILITY_DROP_TEXT",
     "IEEE_EXTRACTION_CLEANUP_SELECTORS",
-    "IEEE_MARKDOWN_PROMO_TOKENS",
     "IEEE_SITE_RULE_OVERRIDES",
-    "PNAS_FRONT_MATTER_PUBLICATION_KEYWORDS",
-    "PNAS_MARKDOWN_PROMO_TOKENS",
     "PNAS_SITE_RULE_OVERRIDES",
     "PROVIDER_HTML_RULES",
     "REGISTERED_NOISE_PROFILES",
@@ -751,7 +706,6 @@ __all__ = [
     "WILEY_FORMULA_CONTAINER_TOKENS",
     "WILEY_SITE_RULE_OVERRIDES",
     "DomHooks",
-    "MarkdownHooks",
     "ProviderAssetRules",
     "ProviderCleanupRules",
     "ProviderFormulaRules",

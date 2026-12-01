@@ -15,7 +15,7 @@ token_estimate: 5452
 
 **Abstract.** The level of crime rates in practically every part of the world has risen to unprecedented levels. These are tough times that call for extreme methods to protect individuals, particularly those who must travel to unknown and known locations on a daily basis. Regardless of the mode of transportation used by the victim walking, driving one's own car, using a public transportation vehicle, autorickshaws, or taxis the majority of these crimes happen when the victim is traveling. This research suggests a Deep Learning Based Model To Recommend Safe Route Navigation System that shows the user a safe path shown on maps and based on the area's historical criminal history. Our approach is implemented in a hierarchical manner: a Decision Network is used to determine the user-specific attributes in the first place, and then that same Decision Network is used to activate the creation of safe routes via Geospatial Data Analysis. Users can view the navigated routes of the effective system as a colour coded map. Acknowledging that the real consequences which our research strive for should produce, we validated our model with specific data of San Francisco city for demonstrative purposes.
 
-## Introduction
+## I. Introduction
 
 In today's society, the primary concern for most parents is sending their children to school. Walking down the street at night for ladies is fraught with danger owing to eve-teasers and ruffians. Moreover, there is a tendency for families to prefer staying indoors than going out owing to the rampant abuse of alcohol and the dangerous elements on the streets. Crime affects everybody and everything, and that is a sad reality. With an increment in crime, despair and anxiety creep in every people’s life. In most of such cases, the police simply do not reach or do not want to reach out to the problems that matter most in the specific society and remain distant, which creates insecurity.
 
@@ -25,7 +25,7 @@ A system that recommends safe places employs prediction techniques and data mode
 
 Given the average level of interpretive ability among users, the anticipated route visualization is equally important. After all, any safety-based program need to be widely accessible, utilized by everyone who can profit from it, and help them live better lives.
 
-## LITERATURE REVIEW
+## II. LITERATURE REVIEW
 
 The publication of a report measuring the path taking the lowest risk score is already out. They averaged the risk level of crime or incident occurrences across clusters and utilized openly available data on accidents and crimes from the NYC Open Data initiative. Their approach was based on artificial intelligence techniques including K Means Clustering and KNN Regressor, which were used to assign risk scores on each given path<sup>1</sup>.
 
@@ -45,7 +45,7 @@ In<sup>8</sup>, two authors detailed their approach to safe route selection algo
 
 Moreover, Nima Hoseinzadeh et al.<sup>9</sup> suggested using large data produced by cloud-connected automobiles. They use volatility as a crude concept to measure driver behaviour and road safety. To generate safety indices, real-time traffic data from the cars is supplied into the framework together with other relevant big data. The driver's five-year collision history, average speed along the route, acceleration volatility, and driver volatility are regarded as the main indices. To choose the best route, they employ a cost function called route impedance that is calculated using a mix of travel time and safety. Additionally, weights can be assigned dynamically according to user choices.
 
-## FINDINGS AND CHALLENGES
+## III. FINDINGS AND CHALLENGES
 
 Today’s applications will direct a user to the nearest distance from point A to B but they do not indicate the safety score of that distance thereby making one end up in desolate and dark places. Such locations predispose them to offenders and have led to various crimes such as carjackings, sexual assaults, and thefts.
 
@@ -55,19 +55,19 @@ To create a safer navigation experience for the user and even alert the user of 
 
 The majority of the work that is now available only considers women's safety and only includes information on the gender of the users. Furthermore, the methods only produce a single safe path, offering the user no other options. There isn't an alerting mechanism in any of the current systems to alert users to potentially unsafe regions while they're traveling.
 
-## DATASET DESCRIPTION
+## IV. DATASET DESCRIPTION
 
 In order to assess the risk level of a user, we make use of the FBI UCR<sup>15</sup> database, which has suitably enriched equalized records of victims for crime studies, and that jurisdictions have adopted it for more than 15 years.
 
 We use the San Francisco dataset, which has recorded crime occurrences over a 12-year period, for the algorithm's route profiling step. We evaluate the type of crime that was reported as well as the incident's geographic location. These offenses include everything from minor moving infractions to violence and attempted murder. Every occurrence that happened in the city throughout a 12-year period is taken into account in the dataset.
 
-## PREPROCESSING THE DATA
+## V. PREPROCESSING THE DATA
 
 Dataset preprocessing is performed in order to render the datasets fit for its intended use. The FBI data was sufficiently restricted to appropriate fields and regrouped as required for our application of the algorithm.
 
 As for the San Francisco dataset, those crimes are first counted, where each reported incident is assigned to the appropriate category and summed up to a specific crime count for a certain geographic area.
 
-## PROPOSED WORK
+## VI. PROPOSED WORK
 
 ### A. User Risk Calculation
 
@@ -79,9 +79,9 @@ The FBI UCR database, which has carefully selected and well-balanced victim reco
 
 We have limited ourselves to modelling the algorithm with only the necessary data, understanding that users must be eager to give their data with us while also protecting their privacy. This includes the user's age, gender, and desired travel time, as these details are typically included in crime reports. Three distinct datasets are employed, each including statistical information about crimes grouped according to age, gender, and date. A careful examination of the data indicates that the aforementioned characteristics have a major impact on an individual's likelihood of becoming a victim of a specific crime.
 
-![Table I](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10932329/10932331/10932570/garg.t1-p6-garg-large.gif)
-
 **TABLE I.** Comparison of the Current and Planned Work.
+
+![Table I](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10932329/10932331/10932570/garg.t1-p6-garg-large.gif)
 
 To illustrate this, we have included the graphics below. The graphs in Figures 1, 2, and 3 show the correlation between the crime rate and the age group, gender, and time, respectively.
 
@@ -133,9 +133,9 @@ $$
 
 Accordingly, the algorithm's first phase comprises evaluating the risks related to the traveller, who is linked to a certain profile. It then generates a risk index, which serves as an input for subsequent procedures.
 
-![Table II](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10932329/10932331/10932570/garg.t2-p6-garg-large.gif)
-
 **TABLE II.** Crime Score.
+
+![Table II](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10932329/10932331/10932570/garg.t2-p6-garg-large.gif)
 
 #### 3) Reduced Geo-Spatial Information
 
@@ -184,7 +184,7 @@ A flowchart representing the route profiling algorithm is shown in Figure 7.
 
 **Figure 7.** Optimal Route Profiling
 
-## IMPLEMENTATION
+## VII. IMPLEMENTATION
 
 Utilizing Bayesian methodology, risk structure parameters as well as the cluster database system formulated employing K MEANS clustering have been calculated a priori.
 
@@ -192,7 +192,7 @@ Such a derived knowledge base is held in data storage systems and is applied whe
 
 All data pre-processing, risk analysis, and data clustering functionalities are implemented using Python. We have expanded our model's coverage across San Francisco's Northern District in order to validate it. The user can query for routes via the web-based interface, and an interactive dashboard helps the user with any warnings or alarms.
 
-## RESULTS AND CONCLUSION
+## VIII. RESULTS AND CONCLUSION
 
 Our system finds the safest path between two sites after being tested on San Francisco streets. Different source and destination locations, as well as a range of user data use cases, are tested for the algorithm. Figure 8 and 9 depict the user-friendly interface, which is made to adapt to the user's needs in real time.
 
@@ -216,7 +216,7 @@ In our work, we present an effective modelling of individual user profile risks 
 
 Street profiles are created using Google API technology and the K-means clustering algorithm, and an efficient safe-route is constructed and visualized using a variety of methods. Unlike the famous Google maps, which only addresses the time and distance boundaries, the proposed approach is fundamentally better than previous solutions. This is because it makes use of crime statistics and a user-specific risk factor. In addition, the model outperforms its peers in the quantity of pertinent user attributes taken into account when generating safe routes.
 
-## FUTURE SCOPE
+## IX. FUTURE SCOPE
 
 With the model's applicability in mind, further research has the potential to expand the suggested approach's sphere of influence. Future research could focus on including other elements in the calculation of route safety. By being available on several platforms, the suggested concept can be put into practice as an Android app, which would increase accessibility and broaden its audience. To improve the user experience, the UI might also have more interactive features incorporated.
 

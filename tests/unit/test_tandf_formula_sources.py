@@ -9,9 +9,6 @@ from bs4 import BeautifulSoup
 from paper_fetch.models import SemanticLosses
 from paper_fetch.models.markdown import iter_markdown_images
 from paper_fetch.providers import _tandf_html as tandf
-from paper_fetch.providers.atypon_browser_workflow.normalization import (
-    _normalize_special_blocks,
-)
 
 SOURCE = "https://www.tandfonline.com/doi/full/10.1080/example"
 IMAGE = "/cms/asset/source/equation.gif?token=kept"
@@ -29,7 +26,8 @@ def _render(fragment):
     soup = BeautifulSoup(f"<article>{fragment}</article>", "lxml")
     tandf.prepare_source_images(soup.article, SOURCE)
     losses = SemanticLosses()
-    _normalize_special_blocks(soup.article, "tandf", losses)
+    tandf.tandf_before_block_normalization(soup.article)
+    tandf._render_source_formulas(soup.article, losses)
     return soup.article.get_text(" ", strip=True), losses
 
 
@@ -143,9 +141,27 @@ def test_standalone_placeholder_is_consumed_before_repeated_normalization(conten
     )
     tandf.prepare_source_images(soup.article, SOURCE)
     losses = SemanticLosses()
-    _normalize_special_blocks(soup.article, "tandf", losses)
+    tandf.tandf_before_block_normalization(soup.article)
+    tandf._render_source_formulas(soup.article, losses)
     before = str(soup.article)
     missing_before = losses.formula_missing_count
-    _normalize_special_blocks(soup.article, "tandf", losses)
+    tandf.tandf_before_block_normalization(soup.article)
+    tandf._render_source_formulas(soup.article, losses)
     assert str(soup.article) == before
     assert losses.formula_missing_count == missing_before
+
+
+def test_equation_preview_only_removes_its_identical_paired_representation():
+    primary = _pair("<math><mi>x</mi></math>")
+    different = _pair("<math><mi>y</mi></math>")
+    toggle = (
+        '<span class="ref-lnk"><a data-label="equation" data-rid="eq1">Eq. 1</a></span>'
+    )
+    soup = BeautifulSoup(
+        f'<article>{primary}<p>{toggle}<span class="hidden" id="eq1">{primary}<i>Original note.</i>{different}</span></p></article>',
+        "lxml",
+    )
+    tandf._drop_tandf_formula_previews(soup.article)
+    assert soup.select_one("#eq1 i").get_text() == "Original note."
+    assert [m.get_text() for m in soup.select("#eq1 math")] == ["y"]
+    assert [m.get_text() for m in soup.select("math")] == ["x", "y"]

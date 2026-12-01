@@ -418,7 +418,7 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
             injected.index("**Figure 3.** Caption body."),
         )
 
-    def test_wiley_abbreviations_scenario_moves_frontmatter_glossary_after_body(
+    def test_wiley_abbreviations_scenario_preserves_glossary_before_body(
         self,
     ) -> None:
         markdown, _ = self._extract_fixture_markdown(
@@ -433,11 +433,11 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         self.assertIn("## 1 INTRODUCTION", markdown)
         self.assertIn("**Table 1.** Scenario table.", markdown)
         self.assertIn("## Abbreviations", markdown)
-        self.assertIn("AI: artificial intelligence", markdown)
-        self.assertGreater(
+        self.assertRegex(markdown, r"\| AI\s+\| artificial intelligence\s+\|")
+        self.assertLess(
             markdown.index("## Abbreviations"), markdown.index("## 1 INTRODUCTION")
         )
-        self.assertGreater(
+        self.assertLess(
             markdown.index("## Abbreviations"), markdown.index("**Table 1.**")
         )
 

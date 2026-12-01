@@ -6,7 +6,7 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12789
+token_estimate: 12810
 ---
 
 # A Slower North Equatorial Countercurrent but Faster Equatorial Undercurrent in a Warming Climate
@@ -14,6 +14,8 @@ token_estimate: 12789
 ## Abstract
 
 We analyze century-end projections for the tropical Pacific upper-ocean currents simulated within phase 6 of the Coupled Model Intercomparison Project (CMIP6) under global warming. We find that while the intensity of precipitation within the intertropical convergence zone (ITCZ) increases, the ITCZ also shifts toward the equator and broadens, which reduces wind stress curl north of the equator. Consequently, the North Equatorial Countercurrent (NECC) shifts equatorward, following the ITCZ, and weakens, despite the more intense ITCZ. The strength of the North Equatorial Current (NEC) and the South Equatorial Current (SEC) also decreases due to the weakening of the Walker circulation and the corresponding wind stress. However, despite the weaker winds, the Equatorial Undercurrent (EUC) intensifies as it shoals due to stronger vertical stratification induced by surface warming. Furthermore, we find a slightly stronger zonal pressure gradient along the core of the EUC, instead of a weaker one expected from weaker wind stress and sea surface height (SSH) gradient along the equator. Ultimately, we suggest that the reduced vertical friction, driven by enhanced ocean stratification and a higher Richardson number, is essential for the accelerated EUC. These intricate balances control future changes in equatorial currents, and the uncertainties of projected changes need to be further examined.
+
+*Corresponding author*: Zhiyuan Li, [zhiyuan.li@yale.edu](mailto:zhiyuan.li@yale.edu)
 
 ## 1. Introduction
 
@@ -145,142 +147,142 @@ Uncertainties in CMIP6 future projections should be taken into account when inte
 
 Moreover, in all models considered, the simulated NECC is still too weak, suggesting potential deficiencies in the models’ underlying physical mechanisms. The model atmospheric horizontal resolution is relatively coarse, on the order of 1°, which can also affect future projections. Only one model within CMIP6 (IPSL) provided the viscosity data, necessary for the analysis of the EUC changes. Ultimately, more detailed studies using high-resolution coupled models may be needed to resolve some of these issues.
 
-## Acknowledgments
+## Acknowledgments.
 
 This study has been supported by NASA (80NSSC21K0558 and 80NSSC20K1634) and NOAA (NA20OAR4310377). Additional support is provided by the ARCHANGE Project (ANR-18-MPGA-0001, France).
 
-## Data availability statement
+## Data availability statement.
 
 The Ocean Surface Current Analysis–Real Time (OSCAR) dataset used in this study is openly available from the NASA Physical Oceanography Distributed Active Archive Center at [https://doi.org/10.5067/OSCAR-10D01](https://doi.org/10.5067/OSCAR-10D01) as cited in [Bonjean and Lagerloef (2002)](https://journals.ametsoc.org/view/journals/clim/37/24/JCLI-D-23-0738.1.xml#bib5). The CMIP6 dataset is also available from World Climate Research Programme at [https://esgf-node.llnl.gov/projects/cmip6/](https://esgf-node.llnl.gov/projects/cmip6/) as cited in [Eyring et al. (2016)](https://journals.ametsoc.org/view/journals/clim/37/24/JCLI-D-23-0738.1.xml#bib20) and [Balaji et al. (2018)](https://journals.ametsoc.org/view/journals/clim/37/24/JCLI-D-23-0738.1.xml#bib3).
 
 ## References (65 total, showing 65)
 
-- Adler, R. F., G. Gu, M. Sapiano, J.-J. Wang, and G. J. Huffman, 2017: Global precipitation: Means, variations and trends during the satellite era (1979–2014). <em>Surv. Geophys.</em>, **38**, 679–699, https://doi.org/10.1007/s10712-017-9416-4.
+- Adler, R. F., G. Gu, M. Sapiano, J.-J. Wang, and G. J. Huffman, 2017: Global precipitation: Means, variations and trends during the satellite era (1979–2014). <em>Surv. Geophys.</em>, **38**, 679–699, [https://doi.org/10.1007/s10712-017-9416-4](https://doi.org/10.1007/s10712-017-9416-4).
 
-- Balaji, V., and Coauthors, 2018: Requirements for a global data infrastructure in support of CMIP6. <em>Geosci. Model Dev.</em>, **11**, 3659–3680, https://doi.org/10.5194/gmd-11-3659-2018.
+- Balaji, V., and Coauthors, 2018: Requirements for a global data infrastructure in support of CMIP6. <em>Geosci. Model Dev.</em>, **11**, 3659–3680, [https://doi.org/10.5194/gmd-11-3659-2018](https://doi.org/10.5194/gmd-11-3659-2018).
 
-- Blanke, B., and P. Delecluse, 1993: Variability of the tropical Atlantic Ocean simulated by a general circulation model with two different mixed-layer physics. <em>J. Phys. Oceanogr.</em>, **23**, 1363–1388, https://doi.org/10.1175/1520-0485(1993)023<1363:VOTTAO&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(1993)023<1363:vottao>2.0.co;2
+- Blanke, B., and P. Delecluse, 1993: Variability of the tropical Atlantic Ocean simulated by a general circulation model with two different mixed-layer physics. <em>J. Phys. Oceanogr.</em>, **23**, 1363–1388, [https://doi.org/10.1175/1520-0485(1993)023<1363:VOTTAO&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%281993%29023%3C1363:VOTTAO%3E2.0.CO;2).
 
-- Bonjean, F., and G. S. E. Lagerloef, 2002: Diagnostic model and analysis of the surface currents in the tropical Pacific Ocean. <em>J. Phys. Oceanogr.</em>, **32**, 2938–2954, https://doi.org/10.1175/1520-0485(2002)032<2938:DMAAOT&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(2002)032<2938:dmaaot>2.0.co;2
+- Bonjean, F., and G. S. E. Lagerloef, 2002: Diagnostic model and analysis of the surface currents in the tropical Pacific Ocean. <em>J. Phys. Oceanogr.</em>, **32**, 2938–2954, [https://doi.org/10.1175/1520-0485(2002)032<2938:DMAAOT&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%282002%29032%3C2938:DMAAOT%3E2.0.CO;2).
 
-- Brown, J. N., and A. V. Fedorov, 2008: Mean energy balance in the tropical Pacific Ocean. <em>J. Mar. Res.</em>, **66** (1), 1–23, https://doi.org/10.1357/002224008784815757.
+- Brown, J. N., and A. V. Fedorov, 2008: Mean energy balance in the tropical Pacific Ocean. <em>J. Mar. Res.</em>, **66** (1), 1–23, [https://doi.org/10.1357/002224008784815757](https://doi.org/10.1357/002224008784815757).
 
-- Brown, J. N., and A. V. Fedorov, 2010: Estimating the diapycnal transport contribution to warm water volume variations in the tropical Pacific Ocean. <em>J. Climate</em>, **23**, 221–237, https://doi.org/10.1175/2009JCLI2347.1.
+- Brown, J. N., and A. V. Fedorov, 2010: Estimating the diapycnal transport contribution to warm water volume variations in the tropical Pacific Ocean. <em>J. Climate</em>, **23**, 221–237, [https://doi.org/10.1175/2009JCLI2347.1](https://doi.org/10.1175/2009JCLI2347.1).
 
-- Brown, J. N., J. S. Godfrey, and R. Fiedler, 2007: A zonal momentum balance on density layers for the central and eastern equatorial Pacific. <em>J. Phys. Oceanogr.</em>, **37**, 1939–1955, https://doi.org/10.1175/JPO3090.1.
+- Brown, J. N., J. S. Godfrey, and R. Fiedler, 2007: A zonal momentum balance on density layers for the central and eastern equatorial Pacific. <em>J. Phys. Oceanogr.</em>, **37**, 1939–1955, [https://doi.org/10.1175/JPO3090.1](https://doi.org/10.1175/JPO3090.1).
 
-- Bryden, H. L., and E. C. Brady, 1985: Diagnostic model of the three-dimensional circulation in the upper equatorial Pacific Ocean. <em>J. Phys. Oceanogr.</em>, **15**, 1255–1273, https://doi.org/10.1175/1520-0485(1985)015<1255:DMOTTD&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(1985)015<1255:dmottd>2.0.co;2
+- Bryden, H. L., and E. C. Brady, 1985: Diagnostic model of the three-dimensional circulation in the upper equatorial Pacific Ocean. <em>J. Phys. Oceanogr.</em>, **15**, 1255–1273, [https://doi.org/10.1175/1520-0485(1985)015<1255:DMOTTD&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%281985%29015%3C1255:DMOTTD%3E2.0.CO;2).
 
-- Capotondi, A., and B. Qiu, 2023: Decadal variability of the Pacific shallow overturning circulation and the role of local wind forcing. <em>J. Climate</em>, **36**, 1001–1015, https://doi.org/10.1175/JCLI-D-22-0408.1.
+- Capotondi, A., and B. Qiu, 2023: Decadal variability of the Pacific shallow overturning circulation and the role of local wind forcing. <em>J. Climate</em>, **36**, 1001–1015, [https://doi.org/10.1175/JCLI-D-22-0408.1](https://doi.org/10.1175/JCLI-D-22-0408.1).
 
-- Chou, C., and J. D. Neelin, 2004: Mechanisms of global warming impacts on regional tropical precipitation. <em>J. Climate</em>, **17**, 2688–2701, https://doi.org/10.1175/1520-0442(2004)017<2688:MOGWIO&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(2004)017<2688:mogwio>2.0.co;2
+- Chou, C., and J. D. Neelin, 2004: Mechanisms of global warming impacts on regional tropical precipitation. <em>J. Climate</em>, **17**, 2688–2701, [https://doi.org/10.1175/1520-0442(2004)017<2688:MOGWIO&gt;2.0.CO;2](https://doi.org/10.1175/1520-0442%282004%29017%3C2688:MOGWIO%3E2.0.CO;2).
 
-- Collins, M., and Coauthors, 2010: The impact of global warming on the tropical Pacific Ocean and El Niño. <em>Nat. Geosci.</em>, **3**, 391–397, https://doi.org/10.1038/ngeo868.
+- Collins, M., and Coauthors, 2010: The impact of global warming on the tropical Pacific Ocean and El Niño. <em>Nat. Geosci.</em>, **3**, 391–397, [https://doi.org/10.1038/ngeo868](https://doi.org/10.1038/ngeo868).
 
-- Dai, A., 2013: Increasing drought under global warming in observations and models. <em>Nat. Climate Change</em>, **3**, 52–58, https://doi.org/10.1038/nclimate1633.
+- Dai, A., 2013: Increasing drought under global warming in observations and models. <em>Nat. Climate Change</em>, **3**, 52–58, [https://doi.org/10.1038/nclimate1633](https://doi.org/10.1038/nclimate1633).
 
-- Danabasoglu, G., and Coauthors, 2014: North Atlantic simulations in Coordinated Ocean-ice Reference Experiments phase II (CORE-II). Part I: Mean states. <em>Ocean Modell.</em>, **73**, 76–107, https://doi.org/10.1016/j.ocemod.2013.10.005.
+- Danabasoglu, G., and Coauthors, 2014: North Atlantic simulations in Coordinated Ocean-ice Reference Experiments phase II (CORE-II). Part I: Mean states. <em>Ocean Modell.</em>, **73**, 76–107, [https://doi.org/10.1016/j.ocemod.2013.10.005](https://doi.org/10.1016/j.ocemod.2013.10.005).
 
-- Donguy, J. R., and G. Meyers, 1996: Mean annual variation of transport of major currents in the tropical Pacific Ocean. <em>Deep-Sea Res. I</em>, **43**, 1105–1122, https://doi.org/10.1016/0967-0637(96)00047-7.
+- Donguy, J. R., and G. Meyers, 1996: Mean annual variation of transport of major currents in the tropical Pacific Ocean. <em>Deep-Sea Res. I</em>, **43**, 1105–1122, [https://doi.org/10.1016/0967-0637(96)00047-7](https://doi.org/10.1016/0967-0637%2896%2900047-7).
 
-- Eyring, V., S. Bony, G. A. Meehl, C. A. Senior, B. Stevens, R. J. Stouffer, and K. E. Taylor, 2016: Overview of the Coupled Model Intercomparison Project phase 6 (CMIP6) experimental design and organization. <em>Geosci. Model Dev.</em>, **9**, 1937–1958, https://doi.org/10.5194/gmd-9-1937-2016.
+- Eyring, V., S. Bony, G. A. Meehl, C. A. Senior, B. Stevens, R. J. Stouffer, and K. E. Taylor, 2016: Overview of the Coupled Model Intercomparison Project phase 6 (CMIP6) experimental design and organization. <em>Geosci. Model Dev.</em>, **9**, 1937–1958, [https://doi.org/10.5194/gmd-9-1937-2016](https://doi.org/10.5194/gmd-9-1937-2016).
 
-- Firing, E., R. Lukas, J. Sadler, and K. Wyrtki, 1983: Equatorial undercurrent disappears during 1982–1983 El Niño. <em>Science</em>, **222**, 1121–1123, https://doi.org/10.1126/science.222.4628.1121.
+- Firing, E., R. Lukas, J. Sadler, and K. Wyrtki, 1983: Equatorial undercurrent disappears during 1982–1983 El Niño. <em>Science</em>, **222**, 1121–1123, [https://doi.org/10.1126/science.222.4628.1121](https://doi.org/10.1126/science.222.4628.1121).
 
-- Gaspar, P., Y. Grégoris, and J.-M. Lefevre, 1990: A simple eddy kinetic energy model for simulations of the oceanic vertical mixing: Tests at station Papa and long‐term upper ocean study site. <em>J. Geophys. Res.</em>, **95**, 16 179–16 193, https://doi.org/10.1029/JC095iC09p16179.
+- Gaspar, P., Y. Grégoris, and J.-M. Lefevre, 1990: A simple eddy kinetic energy model for simulations of the oceanic vertical mixing: Tests at station Papa and long‐term upper ocean study site. <em>J. Geophys. Res.</em>, **95**, 16 179–16 193, [https://doi.org/10.1029/JC095iC09p16179](https://doi.org/10.1029/JC095iC09p16179).
 
-- Graffino, G., R. Farneti, and F. Kucharski, 2021: Low-frequency variability of the Pacific Subtropical Cells as reproduced by coupled models and ocean reanalyses. <em>Climate Dyn.</em>, **56**, 3231–3254, https://doi.org/10.1007/s00382-021-05639-6.
+- Graffino, G., R. Farneti, and F. Kucharski, 2021: Low-frequency variability of the Pacific Subtropical Cells as reproduced by coupled models and ocean reanalyses. <em>Climate Dyn.</em>, **56**, 3231–3254, [https://doi.org/10.1007/s00382-021-05639-6](https://doi.org/10.1007/s00382-021-05639-6).
 
-- Grima, N., A. Bentamy, K. Katsaros, Y. Quilfen, P. Delecluse, and C. Levy, 1999: Sensitivity of an oceanic general circulation model forced by satellite wind stress fields. <em>J. Geophys. Res.</em>, **104**, 7967–7989, https://doi.org/10.1029/1999JC900007.
+- Grima, N., A. Bentamy, K. Katsaros, Y. Quilfen, P. Delecluse, and C. Levy, 1999: Sensitivity of an oceanic general circulation model forced by satellite wind stress fields. <em>J. Geophys. Res.</em>, **104**, 7967–7989, [https://doi.org/10.1029/1999JC900007](https://doi.org/10.1029/1999JC900007).
 
-- Han, X., J. Feng, Y. Lu, and D. Hu, 2024: Variability of the Pacific subtropical cells under global warming in CMIP6 models. <em>J. Oceanol. Limnol.</em>, **42**, 24–40, https://doi.org/10.1007/s00343-023-2315-2.
+- Han, X., J. Feng, Y. Lu, and D. Hu, 2024: Variability of the Pacific subtropical cells under global warming in CMIP6 models. <em>J. Oceanol. Limnol.</em>, **42**, 24–40, [https://doi.org/10.1007/s00343-023-2315-2](https://doi.org/10.1007/s00343-023-2315-2).
 
-- Hayashi, M., F.-F. Jin, and M. F. Stuecker, 2020: Dynamics for El Niño-La Niña asymmetry constrain equatorial-Pacific warming pattern. <em>Nat. Commun.</em>, **11**, 4230, https://doi.org/10.1038/s41467-020-17983-y.
+- Hayashi, M., F.-F. Jin, and M. F. Stuecker, 2020: Dynamics for El Niño-La Niña asymmetry constrain equatorial-Pacific warming pattern. <em>Nat. Commun.</em>, **11**, 4230, [https://doi.org/10.1038/s41467-020-17983-y](https://doi.org/10.1038/s41467-020-17983-y).
 
-- Heede, U. K., and A. V. Fedorov, 2022: Colder eastern equatorial Pacific and stronger Walker cell in the early 21st century: Isolating the forced response to global warming. ESS Open Archive, 10512304.1, https://doi.org/10.1002/essoar.10512304.1.
+- Heede, U. K., and A. V. Fedorov, 2022: Colder eastern equatorial Pacific and stronger Walker cell in the early 21st century: Isolating the forced response to global warming. ESS Open Archive, 10512304.1, [https://doi.org/10.1002/essoar.10512304.1](https://doi.org/10.1002/essoar.10512304.1).
 
-- Heede, U. K., and A. V. Fedorov, 2023: Colder eastern equatorial Pacific and stronger Walker circulation in the early 21st century: Separating the forced response to global warming from natural variability. <em>Geophys. Res. Lett.</em>, **50**, e2022GL101020, https://doi.org/10.1029/2022GL101020.
+- Heede, U. K., and A. V. Fedorov, 2023: Colder eastern equatorial Pacific and stronger Walker circulation in the early 21st century: Separating the forced response to global warming from natural variability. <em>Geophys. Res. Lett.</em>, **50**, e2022GL101020, [https://doi.org/10.1029/2022GL101020](https://doi.org/10.1029/2022GL101020).
 
-- Heede, U. K., A. V. Fedorov, and N. J. Burls, 2021: A stronger versus weaker Walker: Understanding model differences in fast and slow tropical Pacific responses to global warming. <em>Climate Dyn.</em>, **57**, 2505–2522, https://doi.org/10.1007/s00382-021-05818-5.
+- Heede, U. K., A. V. Fedorov, and N. J. Burls, 2021: A stronger versus weaker Walker: Understanding model differences in fast and slow tropical Pacific responses to global warming. <em>Climate Dyn.</em>, **57**, 2505–2522, [https://doi.org/10.1007/s00382-021-05818-5](https://doi.org/10.1007/s00382-021-05818-5).
 
-- Held, I. M., and B. J. Soden, 2006: Robust responses of the hydrological cycle to global warming. <em>J. Climate</em>, **19**, 5686–5699, https://doi.org/10.1175/JCLI3990.1.
+- Held, I. M., and B. J. Soden, 2006: Robust responses of the hydrological cycle to global warming. <em>J. Climate</em>, **19**, 5686–5699, [https://doi.org/10.1175/JCLI3990.1](https://doi.org/10.1175/JCLI3990.1).
 
-- Hu, S., J. Sprintall, C. Guan, M. J. McPhaden, F. Wang, D. Hu, and W. Cai, 2020: Deep-reaching acceleration of global mean ocean circulation over the past two decades. <em>Sci. Adv.</em>, **6**, eaax7727, https://doi.org/10.1126/sciadv.aax7727.
+- Hu, S., J. Sprintall, C. Guan, M. J. McPhaden, F. Wang, D. Hu, and W. Cai, 2020: Deep-reaching acceleration of global mean ocean circulation over the past two decades. <em>Sci. Adv.</em>, **6**, eaax7727, [https://doi.org/10.1126/sciadv.aax7727](https://doi.org/10.1126/sciadv.aax7727).
 
-- Johnson, G. C., B. M. Sloyan, W. S. Kessler, and K. E. McTaggart, 2002: Direct measurements of upper ocean currents and water properties across the tropical Pacific during the 1990s. <em>Prog. Oceanogr.</em>, **52**, 31–61, https://doi.org/10.1016/S0079-6611(02)00021-6.
+- Johnson, G. C., B. M. Sloyan, W. S. Kessler, and K. E. McTaggart, 2002: Direct measurements of upper ocean currents and water properties across the tropical Pacific during the 1990s. <em>Prog. Oceanogr.</em>, **52**, 31–61, [https://doi.org/10.1016/S0079-6611(02)00021-6](https://doi.org/10.1016/S0079-6611%2802%2900021-6).
 
-- Karnauskas, K. B., G. C. Johnson, and R. Murtugudde, 2012: An equatorial ocean bottleneck in global climate models. <em>J. Climate</em>, **25**, 343–349, https://doi.org/10.1175/JCLI-D-11-00059.1.
+- Karnauskas, K. B., G. C. Johnson, and R. Murtugudde, 2012: An equatorial ocean bottleneck in global climate models. <em>J. Climate</em>, **25**, 343–349, [https://doi.org/10.1175/JCLI-D-11-00059.1](https://doi.org/10.1175/JCLI-D-11-00059.1).
 
-- Karnauskas, K. B., J. Jakoboski, T. M. S. Johnston, W. B. Owens, D. L. Rudnick, and R. E. Todd, 2020: The Pacific Equatorial Undercurrent in three generations of global climate models and glider observations. <em>J. Geophys. Res. Oceans</em>, **125**, e2020JC016609, https://doi.org/10.1029/2020JC016609.
+- Karnauskas, K. B., J. Jakoboski, T. M. S. Johnston, W. B. Owens, D. L. Rudnick, and R. E. Todd, 2020: The Pacific Equatorial Undercurrent in three generations of global climate models and glider observations. <em>J. Geophys. Res. Oceans</em>, **125**, e2020JC016609, [https://doi.org/10.1029/2020JC016609](https://doi.org/10.1029/2020JC016609).
 
-- Kessler, W. S., 2006: The circulation of the eastern tropical Pacific: A review. <em>Prog. Oceanogr.</em>, **69**, 181–217, https://doi.org/10.1016/j.pocean.2006.03.009.
+- Kessler, W. S., 2006: The circulation of the eastern tropical Pacific: A review. <em>Prog. Oceanogr.</em>, **69**, 181–217, [https://doi.org/10.1016/j.pocean.2006.03.009](https://doi.org/10.1016/j.pocean.2006.03.009).
 
-- Kessler, W. S., L. M. Rothstein, and D. Chen, 1998: The annual cycle of SST in the eastern tropical Pacific, diagnosed in an ocean GCM. <em>J. Climate</em>, **11**, 777–799, https://doi.org/10.1175/1520-0442(1998)011<0777:TACOSI&gt;2.0.CO;2. https://doi.org/10.1175/1520-0442(1998)011<0777:tacosi>2.0.co;2
+- Kessler, W. S., L. M. Rothstein, and D. Chen, 1998: The annual cycle of SST in the eastern tropical Pacific, diagnosed in an ocean GCM. <em>J. Climate</em>, **11**, 777–799, [https://doi.org/10.1175/1520-0442(1998)011<0777:TACOSI&gt;2.0.CO;2](https://doi.org/10.1175/1520-0442%281998%29011%3C0777:TACOSI%3E2.0.CO;2).
 
-- Lagerloef, G. S. E., G. T. Mitchum, R. B. Lukas, and P. P. Niiler, 1999: Tropical Pacific near‐surface currents estimated from altimeter, wind, and drifter data. <em>J. Geophys. Res.</em>, **104**, 23 313–23 326, https://doi.org/10.1029/1999JC900197.
+- Lagerloef, G. S. E., G. T. Mitchum, R. B. Lukas, and P. P. Niiler, 1999: Tropical Pacific near‐surface currents estimated from altimeter, wind, and drifter data. <em>J. Geophys. Res.</em>, **104**, 23 313–23 326, [https://doi.org/10.1029/1999JC900197](https://doi.org/10.1029/1999JC900197).
 
-- Lau, K.-M., and H.-T. Wu, 2007: Detecting trends in tropical rainfall characteristics, 1979–2003. <em>Int. J. Climatol.</em>, **27**, 979–988, https://doi.org/10.1002/joc.1454.
+- Lau, K.-M., and H.-T. Wu, 2007: Detecting trends in tropical rainfall characteristics, 1979–2003. <em>Int. J. Climatol.</em>, **27**, 979–988, [https://doi.org/10.1002/joc.1454](https://doi.org/10.1002/joc.1454).
 
-- Li, Z., and A. V. Fedorov, 2022: Coupled dynamics of the North Equatorial Countercurrent and Intertropical Convergence Zone with relevance to the double-ITCZ problem. <em>Proc. Natl. Acad. Sci. USA</em>, **119**, e2120309119, https://doi.org/10.1073/pnas.2120309119.
+- Li, Z., and A. V. Fedorov, 2022: Coupled dynamics of the North Equatorial Countercurrent and Intertropical Convergence Zone with relevance to the double-ITCZ problem. <em>Proc. Natl. Acad. Sci. USA</em>, **119**, e2120309119, [https://doi.org/10.1073/pnas.2120309119](https://doi.org/10.1073/pnas.2120309119).
 
-- Li, Z., Y. Luo, N. Arnold, and E. Tziperman, 2019: Reductions in strong upwelling‐favorable wind events in the Pliocene. <em>Paleoceanogr. Paleoclimatol.</em>, **34**, 1931–1944, https://doi.org/10.1029/2019PA003760.
+- Li, Z., Y. Luo, N. Arnold, and E. Tziperman, 2019: Reductions in strong upwelling‐favorable wind events in the Pliocene. <em>Paleoceanogr. Paleoclimatol.</em>, **34**, 1931–1944, [https://doi.org/10.1029/2019PA003760](https://doi.org/10.1029/2019PA003760).
 
-- Luo, Y., L. M. Rothstein, and R.-H. Zhang, 2009: Response of Pacific subtropical‐tropical thermocline water pathways and transports to global warming. <em>Geophys. Res. Lett.</em>, **36**, L04601, https://doi.org/10.1029/2008GL036705.
+- Luo, Y., L. M. Rothstein, and R.-H. Zhang, 2009: Response of Pacific subtropical‐tropical thermocline water pathways and transports to global warming. <em>Geophys. Res. Lett.</em>, **36**, L04601, [https://doi.org/10.1029/2008GL036705](https://doi.org/10.1029/2008GL036705).
 
-- Maes, C., G. Madec, and P. Delecluse, 1997: Sensitivity of an equatorial Pacific OGCM to the lateral diffusion. <em>Mon. Wea. Rev.</em>, **125**, 958–971, https://doi.org/10.1175/1520-0493(1997)125<0958:SOAEPO&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1997)125<0958:soaepo>2.0.co;2
+- Maes, C., G. Madec, and P. Delecluse, 1997: Sensitivity of an equatorial Pacific OGCM to the lateral diffusion. <em>Mon. Wea. Rev.</em>, **125**, 958–971, [https://doi.org/10.1175/1520-0493(1997)125<0958:SOAEPO&gt;2.0.CO;2](https://doi.org/10.1175/1520-0493%281997%29125%3C0958:SOAEPO%3E2.0.CO;2).
 
-- Mamalakis, A., and Coauthors, 2021: Zonally contrasting shifts of the tropical rain belt in response to climate change. <em>Nat. Climate Change</em>, **11**, 143–151, https://doi.org/10.1038/s41558-020-00963-x.
+- Mamalakis, A., and Coauthors, 2021: Zonally contrasting shifts of the tropical rain belt in response to climate change. <em>Nat. Climate Change</em>, **11**, 143–151, [https://doi.org/10.1038/s41558-020-00963-x](https://doi.org/10.1038/s41558-020-00963-x).
 
-- Masunaga, H., and T. S. L’Ecuyer, 2011: Equatorial asymmetry of the east Pacific ITCZ: Observational constraints on the underlying processes. <em>J. Climate</em>, **24**, 1784–1800, https://doi.org/10.1175/2010JCLI3854.1.
+- Masunaga, H., and T. S. L’Ecuyer, 2011: Equatorial asymmetry of the east Pacific ITCZ: Observational constraints on the underlying processes. <em>J. Climate</em>, **24**, 1784–1800, [https://doi.org/10.1175/2010JCLI3854.1](https://doi.org/10.1175/2010JCLI3854.1).
 
-- McDougall, T. J., and P. M. Barker, 2011: Getting started with TEOS-10 and the Gibbs Seawater (GSW) oceanographic toolbox. SCOR/IAPSO WG127, 28 pp., https://www.teos-10.org/pubs/Getting\_Started.pdf.
+- McDougall, T. J., and P. M. Barker, 2011: Getting started with TEOS-10 and the Gibbs Seawater (GSW) oceanographic toolbox. SCOR/IAPSO WG127, 28 pp., [https://www.teos-10.org/pubs/Getting\_Started.pdf](https://www.teos-10.org/pubs/Getting_Started.pdf).
 
-- McPhaden, M. J., and D. Zhang, 2002: Slowdown of the meridional overturning circulation in the upper Pacific Ocean. <em>Nature</em>, **415**, 603–608, https://doi.org/10.1038/415603a.
+- McPhaden, M. J., and D. Zhang, 2002: Slowdown of the meridional overturning circulation in the upper Pacific Ocean. <em>Nature</em>, **415**, 603–608, [https://doi.org/10.1038/415603a](https://doi.org/10.1038/415603a).
 
-- Mechoso, C. R., and Coauthors, 1995: The seasonal cycle over the tropical Pacific in coupled ocean–atmosphere general circulation models. <em>Mon. Wea. Rev.</em>, **123**, 2825–2838, https://doi.org/10.1175/1520-0493(1995)123<2825:TSCOTT&gt;2.0.CO;2. https://doi.org/10.1175/1520-0493(1995)123<2825:tscott>2.0.co;2
+- Mechoso, C. R., and Coauthors, 1995: The seasonal cycle over the tropical Pacific in coupled ocean–atmosphere general circulation models. <em>Mon. Wea. Rev.</em>, **123**, 2825–2838, [https://doi.org/10.1175/1520-0493(1995)123<2825:TSCOTT&gt;2.0.CO;2](https://doi.org/10.1175/1520-0493%281995%29123%3C2825:TSCOTT%3E2.0.CO;2).
 
-- O’Neill, B. C., and Coauthors, 2016: The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6. <em>Geosci. Model Dev.</em>, **9**, 3461–3482, https://doi.org/10.5194/gmd-9-3461-2016.
+- O’Neill, B. C., and Coauthors, 2016: The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6. <em>Geosci. Model Dev.</em>, **9**, 3461–3482, [https://doi.org/10.5194/gmd-9-3461-2016](https://doi.org/10.5194/gmd-9-3461-2016).
 
-- Pacanowski, R. C., and S. G. H. Philander, 1981: Parameterization of vertical mixing in numerical models of tropical oceans. <em>J. Phys. Oceanogr.</em>, **11**, 1443–1451, https://doi.org/10.1175/1520-0485(1981)011<1443:POVMIN&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(1981)011<1443:povmin>2.0.co;2
+- Pacanowski, R. C., and S. G. H. Philander, 1981: Parameterization of vertical mixing in numerical models of tropical oceans. <em>J. Phys. Oceanogr.</em>, **11**, 1443–1451, [https://doi.org/10.1175/1520-0485(1981)011<1443:POVMIN&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%281981%29011%3C1443:POVMIN%3E2.0.CO;2).
 
-- Pedlosky, J., 1988: Entrainment and the termination of the equatorial undercurrent. <em>J. Phys. Oceanogr.</em>, **18**, 880–886, https://doi.org/10.1175/1520-0485(1988)018<0880:EATTOT&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(1988)018<0880:eattot>2.0.co;2
+- Pedlosky, J., 1988: Entrainment and the termination of the equatorial undercurrent. <em>J. Phys. Oceanogr.</em>, **18**, 880–886, [https://doi.org/10.1175/1520-0485(1988)018<0880:EATTOT&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%281988%29018%3C0880:EATTOT%3E2.0.CO;2).
 
-- Peng, Q., S.-P. Xie, D. Wang, R. X. Huang, G. Chen, Y. Shu, J.-R. Shi, and W. Liu, 2022: Surface warming–induced global acceleration of upper ocean currents. <em>Sci. Adv.</em>, **8**, eabj8394, https://doi.org/10.1126/sciadv.abj8394.
+- Peng, Q., S.-P. Xie, D. Wang, R. X. Huang, G. Chen, Y. Shu, J.-R. Shi, and W. Liu, 2022: Surface warming–induced global acceleration of upper ocean currents. <em>Sci. Adv.</em>, **8**, eabj8394, [https://doi.org/10.1126/sciadv.abj8394](https://doi.org/10.1126/sciadv.abj8394).
 
-- Philander, S. G. H., W. J. Hurlin, and A. D. Seigel, 1987: Simulation of the seasonal cycle of the tropical Pacific Ocean. <em>J. Phys. Oceanogr.</em>, **17**, 1986–2002, https://doi.org/10.1175/1520-0485(1987)017<1986:SOTSCO&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(1987)017<1986:sotsco>2.0.co;2
+- Philander, S. G. H., W. J. Hurlin, and A. D. Seigel, 1987: Simulation of the seasonal cycle of the tropical Pacific Ocean. <em>J. Phys. Oceanogr.</em>, **17**, 1986–2002, [https://doi.org/10.1175/1520-0485(1987)017<1986:SOTSCO&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%281987%29017%3C1986:SOTSCO%3E2.0.CO;2).
 
-- Reverdin, G., C. Frankignoul, E. Kestenare, and M. J. McPhaden, 1994: Seasonal variability in the surface currents of the equatorial Pacific. <em>J. Geophys. Res.</em>, **99**, 20 323–20 344, https://doi.org/10.1029/94JC01477.
+- Reverdin, G., C. Frankignoul, E. Kestenare, and M. J. McPhaden, 1994: Seasonal variability in the surface currents of the equatorial Pacific. <em>J. Geophys. Res.</em>, **99**, 20 323–20 344, [https://doi.org/10.1029/94JC01477](https://doi.org/10.1029/94JC01477).
 
-- Santiago-Mandujano, F., and E. Firing, 1990: Mixed-layer shear generated by wind stress in the central equatorial Pacific. <em>J. Phys. Oceanogr.</em>, **20**, 1576–1582, https://doi.org/10.1175/1520-0485(1990)020<1576:MLSGBW&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(1990)020<1576:mlsgbw>2.0.co;2
+- Santiago-Mandujano, F., and E. Firing, 1990: Mixed-layer shear generated by wind stress in the central equatorial Pacific. <em>J. Phys. Oceanogr.</em>, **20**, 1576–1582, [https://doi.org/10.1175/1520-0485(1990)020<1576:MLSGBW&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%281990%29020%3C1576:MLSGBW%3E2.0.CO;2).
 
-- Sen Gupta, A., A. Ganachaud, S. McGregor, J. N. Brown, and L. Muir, 2012: Drivers of the projected changes to the Pacific Ocean equatorial circulation. <em>Geophys. Res. Lett.</em>, **39**, L09605, https://doi.org/10.1029/2012GL051447.
+- Sen Gupta, A., A. Ganachaud, S. McGregor, J. N. Brown, and L. Muir, 2012: Drivers of the projected changes to the Pacific Ocean equatorial circulation. <em>Geophys. Res. Lett.</em>, **39**, L09605, [https://doi.org/10.1029/2012GL051447](https://doi.org/10.1029/2012GL051447).
 
-- Sloyan, B. M., G. C. Johnson, and W. S. Kessler, 2003: The Pacific cold tongue: A pathway for interhemispheric exchange. <em>J. Phys. Oceanogr.</em>, **33**, 1027–1043, https://doi.org/10.1175/1520-0485(2003)033<1027:TPCTAP&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(2003)033<1027:tpctap>2.0.co;2
+- Sloyan, B. M., G. C. Johnson, and W. S. Kessler, 2003: The Pacific cold tongue: A pathway for interhemispheric exchange. <em>J. Phys. Oceanogr.</em>, **33**, 1027–1043, [https://doi.org/10.1175/1520-0485(2003)033<1027:TPCTAP&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%282003%29033%3C1027:TPCTAP%3E2.0.CO;2).
 
-- Stellema, A., A. Sen Gupta, A. S. Taschetto, and M. Feng, 2022: Pacific Equatorial Undercurrent: Mean state, sources, and future changes across models. <em>Front. Climate</em>, **4**, 933091, https://doi.org/10.3389/fclim.2022.933091.
+- Stellema, A., A. Sen Gupta, A. S. Taschetto, and M. Feng, 2022: Pacific Equatorial Undercurrent: Mean state, sources, and future changes across models. <em>Front. Climate</em>, **4**, 933091, [https://doi.org/10.3389/fclim.2022.933091](https://doi.org/10.3389/fclim.2022.933091).
 
-- Studholme, J., A. V. Fedorov, S. K. Gulev, K. Emanuel, and K. Hodges, 2022: Poleward expansion of tropical cyclone latitudes in warming climates. <em>Nat. Geosci.</em>, **15**, 14–28, https://doi.org/10.1038/s41561-021-00859-1.
+- Studholme, J., A. V. Fedorov, S. K. Gulev, K. Emanuel, and K. Hodges, 2022: Poleward expansion of tropical cyclone latitudes in warming climates. <em>Nat. Geosci.</em>, **15**, 14–28, [https://doi.org/10.1038/s41561-021-00859-1](https://doi.org/10.1038/s41561-021-00859-1).
 
-- Sverdrup, H. U., 1947: Wind-driven currents in a baroclinic ocean; with application to the equatorial currents of the eastern Pacific. <em>Proc. Natl. Acad. Sci. USA</em>, **33**, 318–326, https://doi.org/10.1073/pnas.33.11.318.
+- Sverdrup, H. U., 1947: Wind-driven currents in a baroclinic ocean; with application to the equatorial currents of the eastern Pacific. <em>Proc. Natl. Acad. Sci. USA</em>, **33**, 318–326, [https://doi.org/10.1073/pnas.33.11.318](https://doi.org/10.1073/pnas.33.11.318).
 
-- Tian, B., and X. Dong, 2020: The double‐ITCZ bias in CMIP3, CMIP5, and CMIP6 models based on annual mean precipitation. <em>Geophys. Res. Lett.</em>, **47**, e2020GL087232, https://doi.org/10.1029/2020GL087232.
+- Tian, B., and X. Dong, 2020: The double‐ITCZ bias in CMIP3, CMIP5, and CMIP6 models based on annual mean precipitation. <em>Geophys. Res. Lett.</em>, **47**, e2020GL087232, [https://doi.org/10.1029/2020GL087232](https://doi.org/10.1029/2020GL087232).
 
-- Tseng, Y. H., and Coauthors, 2016: North and equatorial Pacific Ocean circulation in the CORE-II hindcast simulations. <em>Ocean Modell.</em>, **104**, 143–170, https://doi.org/10.1016/j.ocemod.2016.06.003.
+- Tseng, Y. H., and Coauthors, 2016: North and equatorial Pacific Ocean circulation in the CORE-II hindcast simulations. <em>Ocean Modell.</em>, **104**, 143–170, [https://doi.org/10.1016/j.ocemod.2016.06.003](https://doi.org/10.1016/j.ocemod.2016.06.003).
 
-- Voigt, A., and T. A. Shaw, 2015: Circulation response to warming shaped by radiative changes of clouds and water vapor. <em>Nat. Geosci.</em>, **8**, 102–106, https://doi.org/10.1038/ngeo2345.
+- Voigt, A., and T. A. Shaw, 2015: Circulation response to warming shaped by radiative changes of clouds and water vapor. <em>Nat. Geosci.</em>, **8**, 102–106, [https://doi.org/10.1038/ngeo2345](https://doi.org/10.1038/ngeo2345).
 
-- Voigt, A., S. Bony, J. L. Dufresne, and B. Stevens, 2014: The radiative impact of clouds on the shift of the intertropical convergence zone. <em>Geophys. Res. Lett.</em>, **41**, 4308–4315, https://doi.org/10.1002/2014GL060354.
+- Voigt, A., S. Bony, J. L. Dufresne, and B. Stevens, 2014: The radiative impact of clouds on the shift of the intertropical convergence zone. <em>Geophys. Res. Lett.</em>, **41**, 4308–4315, [https://doi.org/10.1002/2014GL060354](https://doi.org/10.1002/2014GL060354).
 
-- Wang, D., and M. A. Cane, 2011: Pacific shallow meridional overturning circulation in a warming climate. <em>J. Climate</em>, **24**, 6424–6439, https://doi.org/10.1175/2011JCLI4100.1.
+- Wang, D., and M. A. Cane, 2011: Pacific shallow meridional overturning circulation in a warming climate. <em>J. Climate</em>, **24**, 6424–6439, [https://doi.org/10.1175/2011JCLI4100.1](https://doi.org/10.1175/2011JCLI4100.1).
 
-- Wyrtki, K., and R. Kendall, 1967: Transports of the Pacific equatorial countercurrent. <em>J. Geophys. Res.</em>, **72**, 2073–2076, https://doi.org/10.1029/JZ072i008p02073.
+- Wyrtki, K., and R. Kendall, 1967: Transports of the Pacific equatorial countercurrent. <em>J. Geophys. Res.</em>, **72**, 2073–2076, [https://doi.org/10.1029/JZ072i008p02073](https://doi.org/10.1029/JZ072i008p02073).
 
-- Xie, S. P., and S. G. H. Philander, 1994: A coupled ocean‐atmosphere model of relevance to the ITCZ in the eastern Pacific. <em>Tellus</em>, **46A**, 340–350, https://doi.org/10.3402/tellusa.v46i4.15484.
+- Xie, S. P., and S. G. H. Philander, 1994: A coupled ocean‐atmosphere model of relevance to the ITCZ in the eastern Pacific. <em>Tellus</em>, **46A**, 340–350, [https://doi.org/10.3402/tellusa.v46i4.15484](https://doi.org/10.3402/tellusa.v46i4.15484).
 
-- Xie, S. P., C. Deser, G. A. Vecchi, J. Ma, H. Teng, and A. T. Wittenberg, 2010: Global warming pattern formation: Sea surface temperature and rainfall. <em>J. Climate</em>, **23**, 966–986, https://doi.org/10.1175/2009JCLI3329.1.
+- Xie, S. P., C. Deser, G. A. Vecchi, J. Ma, H. Teng, and A. T. Wittenberg, 2010: Global warming pattern formation: Sea surface temperature and rainfall. <em>J. Climate</em>, **23**, 966–986, [https://doi.org/10.1175/2009JCLI3329.1](https://doi.org/10.1175/2009JCLI3329.1).
 
-- Yu, Z., and P. S. Schopf, 1997: Vertical eddy mixing in the tropical upper ocean: Its influence on zonal currents. <em>J. Phys. Oceanogr.</em>, **27**, 1447–1458, https://doi.org/10.1175/1520-0485(1997)027<1447:VEMITT&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(1997)027<1447:vemitt>2.0.co;2
+- Yu, Z., and P. S. Schopf, 1997: Vertical eddy mixing in the tropical upper ocean: Its influence on zonal currents. <em>J. Phys. Oceanogr.</em>, **27**, 1447–1458, [https://doi.org/10.1175/1520-0485(1997)027<1447:VEMITT&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%281997%29027%3C1447:VEMITT%3E2.0.CO;2).
 
-- Yu, Z., J. P. McCreary Jr., W. S. Kessler, and K. A. Kelly, 2000: Influence of equatorial dynamics on the Pacific North Equatorial Countercurrent. <em>J. Phys. Oceanogr.</em>, **30**, 3179–3190, https://doi.org/10.1175/1520-0485(2000)030<3179:IOEDOT&gt;2.0.CO;2. https://doi.org/10.1175/1520-0485(2000)030<3179:ioedot>2.0.co;2
+- Yu, Z., J. P. McCreary Jr., W. S. Kessler, and K. A. Kelly, 2000: Influence of equatorial dynamics on the Pacific North Equatorial Countercurrent. <em>J. Phys. Oceanogr.</em>, **30**, 3179–3190, [https://doi.org/10.1175/1520-0485(2000)030<3179:IOEDOT&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%282000%29030%3C3179:IOEDOT%3E2.0.CO;2).
 
-- Zhao, B., and A. Fedorov, 2020: The seesaw response of the intertropical and South Pacific convergence zones to hemispherically asymmetric thermal forcing. <em>Climate Dyn.</em>, **54**, 1639–1653, https://doi.org/10.1007/s00382-019-05076-6.
+- Zhao, B., and A. Fedorov, 2020: The seesaw response of the intertropical and South Pacific convergence zones to hemispherically asymmetric thermal forcing. <em>Climate Dyn.</em>, **54**, 1639–1653, [https://doi.org/10.1007/s00382-019-05076-6](https://doi.org/10.1007/s00382-019-05076-6).
