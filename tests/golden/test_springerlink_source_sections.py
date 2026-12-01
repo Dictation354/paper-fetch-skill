@@ -9,6 +9,7 @@ import pytest
 from bs4 import BeautifulSoup
 
 from paper_fetch import cli, runtime
+from paper_fetch.models.codec import article_from_payload
 from paper_fetch.providers.springer import SpringerClient
 from paper_fetch.runtime import RuntimeContext
 from tests.golden_corpus import golden_corpus_fixture_for_doi
@@ -139,6 +140,29 @@ def test_source_sections_survive_assembly_and_render(doi, ref_count):
             (s.h2.get_text(), s["lang"]) for s in originals
         ]
         assert len(abstracts) == 3
+        expected_languages = [(s.h2.get_text(), s["lang"]) for s in originals]
+        wire = json.loads(article.to_json())
+        restored = article_from_payload(wire)
+        for model in (article, restored):
+            assert [
+                (s.heading, s.language) for s in model.sections if s.kind == "abstract"
+            ] == expected_languages
+            assert (
+                model.to_ai_markdown(
+                    include_refs="all", max_tokens="full_text", asset_profile="all"
+                )
+                == full
+            )
+        for section in wire["sections"]:
+            section.pop("language")
+        legacy = article_from_payload(wire)
+        assert all(s.language is None for s in legacy.sections)
+        assert (
+            legacy.to_ai_markdown(
+                include_refs="all", max_tokens="full_text", asset_profile="all"
+            )
+            == full
+        )
         for s in originals:
             assert full.count("## " + s.h2.get_text() + "\n") == 1
         assert full.count("**Table 2.**") == 1
@@ -256,3 +280,92 @@ def test_wrapped_main_and_adjacent_prose_keep_source_order():
     assert full.count(OBSERVATION) == 1 and full.index(OBSERVATION) > full.index(
         originals[-1].heading
     )
+
+
+@pytest.mark.parametrize("doi", [CLASSIC, MODERN, "10.1038/d41586-022-01795-9"])
+def test_body_siblings_and_notes_in_reference_lists_reach_delivery(doi):
+    from tests.golden_corpus import replay_springer_direct_html
+
+    fixture = golden_corpus_fixture_for_doi(doi)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    body = source.select_one(".c-article-body")
+    fragment = BeautifulSoup(
+        """
+        <section id="workflow"><h2 id="protocol">Sampling protocol</h2>
+        <p>Samples were measured independently.</p>
+        <div data-test="supplementary-info"><p>Attached workbook details.</p></div>
+        <p>The laboratory repeated the measurements.</p></section>
+        <p id="nearby">Replicates were paired.</p>
+        <div class="c-article-box"><div><p>Box observation about variation.</p></div></div>
+        <aside><section data-title="Other article"><p>Sidebar recommendation.</p></section></aside>
+    """,
+        "html.parser",
+    )
+    body.insert_after(*list(fragment.contents))
+    opening = source.new_tag("p")
+    opening.string = "The first survey preceded the sampling protocol."
+    body.insert_before(opening)
+    region = source.select_one(
+        ".c-article-references, .c-article-references__container"
+    )
+    if not region.select_one("li.c-article-references__item"):
+        region.append(
+            BeautifulSoup(
+                '<ol><li class="c-article-references__item" data-counter="1"><p class="c-article-references__text">Study.</p></li></ol>',
+                "html.parser",
+            ).ol
+        )
+    item = region.select_one("li.c-article-references__item")
+    citation = item.select_one(".c-article-references__text")
+    citation.string = "Indexing the cohort in PubMed"
+    note = source.new_tag("p")
+    note.string = "The bibliography covers both sampling periods."
+    item.append(note)
+    outside = source.new_tag("li")
+    outside.string = "Archive annotations follow the cited edition."
+    item.insert_after(outside)
+    expected_notes = [note.get_text(strip=True), outside.get_text(strip=True)]
+    responses = captured_table_pages(fixture)
+    responses[fixture.source_url] = http_response(
+        fixture.source_url, str(source).encode(), "text/html; charset=utf-8"
+    )
+    article, _ = replay_springer_direct_html(fixture, responses)
+    full = article.to_ai_markdown(
+        max_tokens="full_text", asset_profile="all", include_refs="all"
+    )
+    body_only = article.to_ai_markdown(
+        max_tokens="full_text", asset_profile="body", include_refs="none"
+    )
+    expected_label = item.get("data-counter")
+    expected_raw = (
+        f"{expected_label.rstrip('.')}. {citation.string}"
+        if expected_label
+        else citation.string
+    )
+    assert article.references[0].raw == expected_raw
+    assert full.count(citation.string) == 1 and citation.string not in body_only
+    for output in [body_only, full]:
+        assert output.count(opening.string) == 1
+        teaser = source.select_one(".c-article-main-column .c-article-teaser-text")
+        if teaser:
+            visible = visible_markdown(output)
+            assert visible.index(teaser.get_text(strip=True)) < visible.index(
+                opening.string
+            )
+        positions = [output.index(opening.string)]
+        for p in source.select("#workflow > p, #nearby, #nearby + .c-article-box p"):
+            text = p.get_text()
+            assert output.count(text) == 1
+            positions.append(output.index(text))
+            assert next(s for s in article.sections if text in s.text).kind == "body"
+        assert positions == sorted(positions)
+        for text in expected_notes:
+            assert output.count(text) == 1
+            assert (
+                next(s for s in article.sections if text in s.text).kind
+                == "back_matter"
+            )
+        assert output.index(expected_notes[0]) < output.index(expected_notes[1])
+        assert "Sidebar recommendation." not in output
+    assert body_only.count("Attached workbook details.") == 0
+    assert full.count("Attached workbook details.") == 1

@@ -94,6 +94,7 @@ def article_from_payload(value: Mapping[str, Any] | None) -> ArticleModel | None
             kind=normalize_text(entry.get("kind")) or "body",
             text=str(entry.get("text") or ""),
             source_selector=entry.get("source_selector"),
+            language=entry.get("language"),
         )
         for entry in value.get("sections") or []
         if isinstance(entry, Mapping)

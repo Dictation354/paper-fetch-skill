@@ -97,7 +97,7 @@ QualityConfidence = Literal["high", "medium", "low"]
 
 TRUNCATION_WARNING = "Output truncated to satisfy token budget."
 # Increment when extraction changes invalidate previously cached articles.
-EXTRACTION_REVISION = 25
+EXTRACTION_REVISION = 26
 
 
 @dataclass
@@ -122,6 +122,7 @@ class Section:
     kind: str
     text: str
     source_selector: str | None = None
+    language: str | None = None
 
 
 @dataclass(frozen=True)

@@ -510,6 +510,7 @@ def article_from_markdown(
                         kind="abstract",
                         text=block["text"],
                         source_selector=block["source_selector"],
+                        language=block.get("language"),
                     ),
                 )
             else:

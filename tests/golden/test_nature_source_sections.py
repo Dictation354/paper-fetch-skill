@@ -194,6 +194,13 @@ def test_nature_news_preserves_its_teaser_and_published_corrections(suffix):
     teaser = source.select_one(".c-article-header .c-article-teaser-text").get_text(
         " ", strip=True
     )
+    doi_line = source.select_one(".c-article-body.main-content + p > em").get_text(
+        strip=True
+    )
+    published = next(s for s in article.sections if s.text == f"*{doi_line}*")
+    assert published.kind == "back_matter"
+    assert source.select_one(published.source_selector).get_text(strip=True) == doi_line
+    assert visible.count(doi_line) == 1
     assert visible.count(teaser) == 1
     assert visible.index(teaser) < visible.index("Credit:")
     assert "You have full access to this article" not in visible

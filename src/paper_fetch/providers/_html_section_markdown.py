@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from copy import deepcopy
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import quote, urljoin
 
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
@@ -24,9 +24,6 @@ from ..extraction.html.inline import (
     render_inline_tokens,
 )
 from ..extraction.html.semantics import normalize_section_title
-from ..extraction.markdown_render.figures import (
-    FIGURE_ACTION_TRAILING_LINK_PATTERN as FIGURE_ACTION_TRAILING_LINK_PATTERN,
-)
 from ..extraction.markdown_render.figures import (
     FIGURE_DESCRIPTION_SELECTORS as FIGURE_DESCRIPTION_SELECTORS,
 )
@@ -212,12 +209,18 @@ def render_container_markdown(
     section_content_selectors: tuple[str, ...] = ("div.c-article-section__content",),
     preserve_heading_levels: bool = False,
     retained: bool = False,
-    record_paragraph: Callable[[Tag], None] | None = None,
-    section_boundary: Callable[[Tag | None, list[str]], None] | None = None,
+    record_paragraph: Callable[[str], None] | None = None,
+    section_boundary: Callable[
+        [Tag, list[str], Literal["enter", "leave", "heading"]], None
+    ]
+    | None = None,
     render_table_cell: Callable[[Any], str] | None = None,
 ) -> None:
     if node is None:
         return
+
+    if record_paragraph and node.has_attr("data-paper-fetch-nonprose"):
+        record_paragraph = None
 
     pending_inline: list[Any] = []
 
@@ -230,6 +233,16 @@ def render_container_markdown(
         text = render_clean_text_from_html(span, collapse_prose_line_breaks=True)
         pending_inline.clear()
         if text:
+            if record_paragraph and node.name in {
+                "p",
+                "div",
+                "section",
+                "article",
+                "main",
+                "blockquote",
+                "li",
+            }:
+                record_paragraph(span.get_text(" ", strip=True))
             lines.extend([text, ""])
 
     for child in node.children:
@@ -294,7 +307,11 @@ def render_container_markdown(
             if text:
                 lines.extend([text, ""])
             continue
-        if retained and child.name == "section":
+        if retained and (
+            child.name == "section" or child.has_attr("data-paper-fetch-section-kind")
+        ):
+            if section_boundary:
+                section_boundary(child, lines, "enter")
             render_container_markdown(
                 child,
                 lines,
@@ -305,7 +322,7 @@ def render_container_markdown(
                 preserve_heading_levels=True,
             )
             if section_boundary:
-                section_boundary(child, lines)
+                section_boundary(child, lines, "leave")
             continue
         if child.name == "section":
             render_section_markdown(
@@ -329,7 +346,7 @@ def render_container_markdown(
             continue
         if child.name and HEADING_TAG_PATTERN.match(child.name):
             if section_boundary is not None:
-                section_boundary(child, lines)
+                section_boundary(child, lines, "heading")
                 continue
             heading_text = render_heading_text_from_html(child)
             if skip_first_heading and normalize_section_title(
@@ -348,6 +365,7 @@ def render_container_markdown(
                 child,
                 quoted,
                 level=level,
+                record_paragraph=record_paragraph,
                 preserve_heading_levels=preserve_heading_levels,
                 retained=retained,
                 render_table_cell=render_table_cell,
@@ -375,7 +393,7 @@ def render_container_markdown(
             text = render_clean_text_from_html(child, collapse_prose_line_breaks=True)
             if text:
                 if record_paragraph:
-                    record_paragraph(child)
+                    record_paragraph(child.get_text(" ", strip=True))
                 lines.extend([text, ""])
             continue
         if child.name == "pre":
@@ -390,6 +408,7 @@ def render_container_markdown(
             lines.extend(
                 _render_html_list(
                     child,
+                    record_paragraph=record_paragraph,
                     level=level,
                     render_table_cell=render_table_cell,
                     preserve_heading_levels=preserve_heading_levels,
@@ -481,6 +500,7 @@ def _render_html_list(
     node: Tag,
     *,
     level: int,
+    record_paragraph: Callable[[str], None] | None = None,
     render_table_cell: Callable[[Any], str] | None = None,
     preserve_heading_levels: bool = False,
     retained: bool = False,
@@ -545,6 +565,7 @@ def _render_html_list(
             render_container_markdown(
                 item,
                 blocks,
+                record_paragraph=record_paragraph,
                 level=level,
                 render_table_cell=render_table_cell,
                 preserve_heading_levels=preserve_heading_levels,

@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 908
+token_estimate: 921
 ---
 
 # How to make the workplace fairer for female researchers
@@ -40,3 +40,5 @@ Lots of respondents wanted to see better childcare and parental-leave provision,
 The action that was mentioned most forcefully in the responses was that tackling the gender pay gap should be a priority in achieving a fairer workplace. “PAY US EQUAL TO THE MEN. NOW. Really look at this. Really, really, look at this. Even if, on paper, it looks like we are being paid the same, we are often not,” one reply said. Others suggested recruitment targets to speed up change: “Quotas. As much as it pains me to say. Without quotas change will take another lifetime to achieve and I am tired of waiting.”
 
 There is some way to go until women are treated fairly. That common themes have emerged can be taken as a sign that the solutions are there, and now they need to be acted on
+
+*doi: https://doi.org/10.1038/d41586-023-01829-w*

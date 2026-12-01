@@ -14,23 +14,6 @@ from ..utils import normalize_text
 from ._reference_doi import reference_doi
 
 YEAR_PATTERN = re.compile(r"\((?P<year>(?:18|19|20)\d{2})\)")
-REFERENCE_LINKOUT_LABELS = (
-    "Article",
-    "ADS",
-    "COPAC",
-    "Crossref",
-    "Google Scholar",
-    "Google Preview",
-    "OpenURL",
-    "PubMed",
-    "Search ADS",
-    "Web of Science",
-    "WorldCat",
-    "CAS",
-)
-REFERENCE_LINKOUT_LABEL_PATTERN = re.compile(
-    rf"\b(?:{'|'.join(re.escape(label) for label in REFERENCE_LINKOUT_LABELS)})\b(?:\s*\|?\s*)*$"
-)
 NUMBERED_BIBLIOGRAPHY_SELECTORS = (
     ".ref-list .js-splitview-ref-item",
     ".ref-list .ref",
@@ -54,7 +37,9 @@ REFERENCE_CONTENT_SELECTORS = (
     ".reference",
     "p",
 )
+SPRINGER_REFERENCE_CONTROLS = ".c-article-references__links a[href]"
 REFERENCE_NOISE_SELECTORS = (
+    SPRINGER_REFERENCE_CONTROLS,
     ".citation-links",
     ".extra-links",
     ".getFTR",
@@ -153,7 +138,6 @@ def _reference_content_node(node: Any) -> Any:
 
 
 def _clean_reference_text(text: str) -> str:
-    text = REFERENCE_LINKOUT_LABEL_PATTERN.sub("", text)
     text = re.sub(r"\s+([,.;:])", r"\1", text)
     text = re.sub(r"([(\[])\s+", r"\1", text)
     text = re.sub(r"\s+([)\]])", r"\1", text)
@@ -165,18 +149,19 @@ def _reference_text(node: Any, *, content_selector: str | None = None) -> str:
     content_node = node.select_one(content_selector) if content_selector else None
     if content_node is None:
         content_node = _reference_content_node(node)
+    return _reference_content_text(content_node)
+
+
+def _reference_content_text(content_node: Tag) -> str:
     if not isinstance(content_node, Tag):
         return ""
-    active_node = content_node
     clone = copy.deepcopy(content_node)
-    if isinstance(clone, Tag):
-        for selector in REFERENCE_NOISE_SELECTORS:
-            for match in clone.select(selector):
-                match.decompose()
-        active_node = clone
+    for selector in REFERENCE_NOISE_SELECTORS:
+        for match in clone.select(selector):
+            match.decompose()
     from ..extraction.html.inline import render_html_inline_node
 
-    text = normalize_text(render_html_inline_node(active_node))
+    text = normalize_text(render_html_inline_node(clone))
     return _clean_reference_text(text)
 
 

@@ -674,6 +674,8 @@ def _springer_inline_table_nodes(soup: Tag) -> list[Tag]:
     for selector in SPRINGER_INLINE_TABLE_SELECTORS:
         try:
             matches = soup.select(selector)
+            if soup.css.match(selector):
+                matches.insert(0, soup)
         except Exception:
             continue
         for match in matches:

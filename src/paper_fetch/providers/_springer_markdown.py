@@ -11,10 +11,13 @@ from ..extraction.html._runtime import clean_markdown
 from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
 from ._html_references import (
+    SPRINGER_REFERENCE_CONTROLS,
+    _candidate_reference_nodes,
+    _reference_content_node,
+    _reference_content_text,
     _reference_doi,
-    _reference_text,
+    _reference_label,
     _reference_year,
-    extract_numbered_references_from_soup,
 )
 from ._springer_authors import extract_authors
 from ._springer_dom import (
@@ -26,10 +29,7 @@ from ._springer_sections import (
     mark_article_sources,
     prepare_article_scope,
 )
-from .html_springer_nature import (
-    NATURE_NEWS_BODY,
-    structured_article_roots,
-)
+from .html_springer_nature import structured_article_roots
 
 
 def extract_article_markdown(cleaned_html: str, source_url: str) -> str:
@@ -41,22 +41,45 @@ def _extract_references(reference_soup: Tag, source_url: str) -> list[dict]:
         href = str(anchor["href"])
         if href.startswith(("/", "./", "../")):
             anchor["href"] = urljoin(source_url, href)
-    extracted_references = extract_numbered_references_from_soup(reference_soup)
-    if not extracted_references:
-        # Springer Classic uses an unnumbered author-date bibliography. Preserve
-        # that list without inventing numeric callouts for its author-year cites.
-        for node in reference_soup.select(".c-article-references__item"):
-            raw = _reference_text(node)
-            if raw:
-                extracted_references.append(
-                    {
-                        "label": None,
-                        "raw": raw,
-                        "doi": _reference_doi(node),
-                        "year": _reference_year(node, raw),
-                    }
-                )
-    return extracted_references
+    items = reference_soup.select(".c-article-references__item")
+    if not items:
+        items = _candidate_reference_nodes(reference_soup) or reference_soup.select(
+            ".c-article-references > li, :scope:is(ol,ul) > li, :scope > :is(ol,ul) > li"
+        )
+    references = []
+    seen = set()
+    consumed_lists = {}
+    for index, item in enumerate(items, start=1):
+        content = _reference_content_node(item)
+        raw = _reference_content_text(content)
+        if not raw:
+            continue
+        label = _reference_label(item, fallback_index=index)
+        if label is None or (label, raw) not in seen:
+            references.append(
+                {
+                    "label": label,
+                    "raw": raw,
+                    "doi": _reference_doi(item),
+                    "year": _reference_year(item, raw),
+                }
+            )
+            seen.add((label, raw))
+        if item.name == "li" and item.parent.name in {"ol", "ul"}:
+            consumed_lists[id(item.parent)] = item.parent
+        content.decompose()
+        if content is not item:
+            for control in item.select(SPRINGER_REFERENCE_CONTROLS):
+                control.decompose()
+            if item.name == "li":
+                item.unwrap()
+    # Once citation items are delivered separately, residual notes can be
+    # direct children of the list. Keep those nodes in their source order.
+    for listing in consumed_lists.values():
+        listing.name = "div"
+    for control in reference_soup.select(".c-article-references__download a[href]"):
+        control.decompose()
+    return references
 
 
 def extract_html_payload(
@@ -93,38 +116,39 @@ def extract_html_payload(
             image["src"] = urljoin(source_url, image["src"])
         scope = prepare_article_scope(article)
         extracted_references = []
+        bibliography = "section[data-title='References' i], section[role=doc-bibliography], [data-paper-fetch-bibliography]"
+        selector = f"{bibliography}, [data-container-section=references], .c-article-references, .c-article-references__container"
         for root in article_content_roots(article, scope):
-            for region in root.select(
-                "[data-container-section=references], "
-                "section[data-title='References'] > ol:not([data-container-section]), "
-                ".c-article-references:not([data-container-section=references] *)"
+            for heading in root.select(
+                "section:not([data-title], [role]) > :is(h2,h3):first-child:has(+ :is(ol,ul))"
             ):
-                if region.parent is None:
-                    continue
-                extracted_references.extend(_extract_references(region, source_url))
-                owner = region.find_parent("section")
-                if owner and (
-                    str(owner.get("data-title", "")).casefold() == "references"
-                    or owner.get("role") == "doc-bibliography"
-                ):
+                if heading.get_text(" ", strip=True).casefold() == "references":
+                    heading.parent["data-paper-fetch-bibliography"] = "1"
+            regions = [root] if root.css.match(selector) else root.select(selector)
+            region_ids = {id(region) for region in regions}
+            top_regions = [
+                r for r in regions if not any(id(p) in region_ids for p in r.parents)
+            ]
+            for region in top_regions:
+                owner = (
+                    region
+                    if region.css.match(bibliography)
+                    else region.find_parent("section")
+                )
+                references = _extract_references(region, source_url)
+                extracted_references.extend(references)
+                if references and owner and owner.css.match(bibliography):
                     heading = (
                         owner.find(id=owner["aria-labelledby"])
                         if owner.has_attr("aria-labelledby")
                         else owner.find(["h2", "h3"], recursive=False)
                     )
-                    if heading:
+                    if (
+                        heading
+                        and owner.get_text(strip=True) == heading.get_text(strip=True)
+                        and not owner.select_one("img,table,math,figure,a[href]")
+                    ):
                         heading.decompose()
-                if region.name in {"ul", "ol"}:
-                    region.decompose()
-                    continue
-                for component in region.select(
-                    ".c-article-references, .c-article-references__download"
-                ):
-                    component.decompose()
-        if main is not None and main.css.match(NATURE_NEWS_BODY):
-            news_column = main.find_parent(class_="c-article-main-column")
-            for region in news_column.select(".c-article-references__container"):
-                extracted_references.extend(_extract_references(region, source_url))
         payload = extract_structured_sections(soup, source_url, article, main)
     else:
         extracted_references = []

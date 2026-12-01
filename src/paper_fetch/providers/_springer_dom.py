@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import urllib.parse
 from collections.abc import Iterable, Mapping
+from copy import deepcopy
 from typing import Any
 
 from bs4 import BeautifulSoup, Tag
@@ -39,9 +40,6 @@ from ..extraction.html.ui_tokens import (
 from ..metadata.types import MetadataMergeRule, merge_metadata_layers
 from ..publisher_identity import normalize_doi
 from ..utils import dedupe_authors, dedupe_normalized, normalize_text
-from ._html_section_markdown import (
-    FIGURE_ACTION_TRAILING_LINK_PATTERN as SPRINGER_FIGURE_TRAILING_LINK_PATTERN,
-)
 from ._springer_authors import normalize_display_authors
 from .html_springer_nature import (
     clean_springer_nature_text_fragment,
@@ -316,9 +314,26 @@ def merge_html_metadata(base_metadata, html_metadata):
     return merged
 
 
-def _clean_springer_asset_caption(text: str) -> str:
-    cleaned = SPRINGER_FIGURE_TRAILING_LINK_PATTERN.sub("", normalize_text(text or ""))
-    return normalize_text(cleaned)
+def strip_figure_controls(node: Tag) -> None:
+    for link in node.select(
+        ".c-article-section__figure-link a[data-track-action='view figure'], a[data-track-action='view figure'][data-test=article-link]"
+    ):
+        link.decompose()
+    for link in node.select(
+        ".c-article-section__figure-description > p > a:only-child"
+    ):
+        if (
+            link.get_text(strip=True)
+            == link.parent.get_text(strip=True)
+            == "PowerPoint slide"
+        ):
+            link.decompose()
+
+
+def _clean_springer_asset_caption(node: Tag) -> str:
+    caption = deepcopy(node)
+    strip_figure_controls(caption)
+    return normalize_text(caption.get_text(" ", strip=True))
 
 
 def _springer_node_context_text(node: Any) -> str:
@@ -452,7 +467,7 @@ def _springer_figure_caption(node: Any, soup: Any) -> str:
         return ""
     figcaption = node.find("figcaption")
     if isinstance(figcaption, Tag):
-        caption = _clean_springer_asset_caption(figcaption.get_text(" ", strip=True))
+        caption = _clean_springer_asset_caption(figcaption)
         if caption:
             return caption
     image = node.find("img")
@@ -461,9 +476,7 @@ def _springer_figure_caption(node: Any, soup: Any) -> str:
         if described_by:
             described_node = soup.find(id=described_by)
             if isinstance(described_node, Tag):
-                caption = _clean_springer_asset_caption(
-                    described_node.get_text(" ", strip=True)
-                )
+                caption = _clean_springer_asset_caption(described_node)
                 if caption:
                     return caption
     for context in (node, node.parent if isinstance(node.parent, Tag) else None):
@@ -472,9 +485,7 @@ def _springer_figure_caption(node: Any, soup: Any) -> str:
         for selector in SPRINGER_FIGURE_DESCRIPTION_SELECTORS:
             description = context.select_one(selector)
             if isinstance(description, Tag):
-                caption = _clean_springer_asset_caption(
-                    description.get_text(" ", strip=True)
-                )
+                caption = _clean_springer_asset_caption(description)
                 if caption:
                     return caption
     return ""

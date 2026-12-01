@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 1458
+token_estimate: 1471
 ---
 
 # After COVID, African countries vow to take the fight to malaria
@@ -52,6 +52,8 @@ The conference heard how some countries have applied lessons learnt from handlin
 Nigeria leveraged the switch to virtual consultations and digital technology to connect caregivers with doctors during the pandemic to control malaria and NTDs, said the country’s health minister, Osagie Ehanire. Despite restrictions due to the pandemic, the country distributed 17 million insecticide-treated bed nets and scaled up preventive chemotherapy for NTDs to 23 million children, Nigerian President Muhammadu Buhari told the summit. Rwanda is attempting to combine malaria treatment with optical and dental-care services, the conference heard.
 
 Corine Karema, who heads the RBM Partnership to End Malaria, told *Nature* that if malaria and NTDs are not stopped in their tracks, “billions of people worldwide will continue to suffer or die from these diseases”. This will “cause greater strain on health systems”, which, in turn, will impede their ability to respond to current and future health threats.
+
+*doi: https://doi.org/10.1038/d41586-022-01795-9*
 
 ### Updates & Corrections
 

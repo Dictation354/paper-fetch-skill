@@ -28,6 +28,7 @@ from ._springer_dom import (
     SPRINGER_EXTENDED_DATA_SECTION_TITLES,
     _springer_collect_asset_sections,
     promote_springer_media_url_to_full_size,
+    strip_figure_controls,
 )
 from .html_springer_nature import (
     NATURE_NEWS_BODY,
@@ -53,10 +54,14 @@ def mark_article_sources(article: Tag) -> None:
     # Keep addresses from the original tree when table pages are hydrated,
     # elements are cloned or the retained regions are traversed separately.
     for node in article.select(
+        "[data-test=supplementary-info], #data-availability, #code-availability, "
         "h1,h2,h3,h4,h5,h6,section,.main-content,.c-article-section__content--standfirst,"
         ".c-article-table,[data-test='inline-table'], p:not(.main-content p), .c-article-corrections__container"
     ):
         node["data-paper-fetch-source"] = _source_selector(node)
+    scope = article.select_one(".c-article-body, [data-test=article-body]") or article
+    for root in article_content_roots(article, scope):
+        root["data-paper-fetch-source"] = _source_selector(root)
 
 
 def _prepare_objects(article: Tag, soup: BeautifulSoup, source_url: str) -> None:
@@ -65,7 +70,6 @@ def _prepare_objects(article: Tag, soup: BeautifulSoup, source_url: str) -> None
         anchor["href"] = urljoin(source_url, anchor["href"])
     _normalize_springer_nature_inline_mathjax(article)
     for control in article.select(
-        "figure .c-article-section__figure-link a[data-track-action='view figure'], "
         ".c-article-metrics-bar__wrapper > ul.c-article-metrics-bar > li[data-test] > .c-article-metrics-bar__count, "
         ".c-article-metrics-bar__wrapper .c-article-metrics-bar__details a[data-track-action='view metrics'], "
         ".c-article-section__figure > span.u-visually-hidden[id^='ai-alt-disclaimer-illus-'], "
@@ -102,14 +106,7 @@ def _prepare_objects(article: Tag, soup: BeautifulSoup, source_url: str) -> None
     for figure in article.select("figure"):
         # Render the identified image and caption with the ordinary inline
         # tools. Leave other paragraphs, links and formulas in the object.
-        for link in figure.select(
-            ".c-article-section__figure-description > p > a:only-child"
-        ):
-            if (
-                link.get_text(strip=True) == "PowerPoint slide"
-                and link.parent.get_text(strip=True) == "PowerPoint slide"
-            ):
-                link.decompose()
+        strip_figure_controls(figure)
         caption = figure.find("figcaption", recursive=False)
         label = ""
         if caption is not None:
@@ -161,6 +158,14 @@ def _declared_section_kind(region: Tag) -> str | None:
         "about this article",
     }:
         return "back_matter"
+    if (
+        title == "references"
+        or region.get("role") == "doc-bibliography"
+        or region.has_attr("data-paper-fetch-bibliography")
+    ):
+        return "back_matter"
+    if region.get("id") in {"data-availability", "code-availability"}:
+        return region["id"].replace("-", "_")
     if title in {"data availability", "code availability"}:
         return title.replace(" ", "_")
     return None
@@ -170,22 +175,16 @@ def _sections(
     root: Tag, kind: str, selector: str, *, nature: bool, evidence: list[Section] | None
 ) -> list[Section]:
     sections: list[Section] = []
-    by_owner: dict[str, Section] = {}
     current = Section("", 2, kind, "", selector)
-
+    scope = current
+    parents: list[tuple[Section, Section]] = []
     paragraphs: list[str] = []
 
-    def record_paragraph(node: Tag) -> None:
-        if current.kind == "body" and not node.css.match(
-            "[data-paper-fetch-figure] p, .c-article-section__figure-description p, "
-            "[data-test='supplementary-info'] p, .c-article-table p"
-        ):
-            plain = node.get_text(" ", strip=True)
-            if plain:
-                paragraphs.append(plain)
+    def record_paragraph(text: str) -> None:
+        if current.kind == "body" and text:
+            paragraphs.append(text)
 
-    def boundary(heading: Tag | None, lines: list[str]) -> None:
-        nonlocal current
+    def flush(lines: list[str]) -> None:
         if evidence is not None and paragraphs:
             evidence.append(replace(current, text="\n\n".join(paragraphs)))
             paragraphs.clear()
@@ -195,38 +194,44 @@ def _sections(
         ):
             sections.append(current)
         lines.clear()
-        current = Section("", 2, kind, "", selector)
-        if heading is not None and heading.name == "section":
-            parent = heading.find_parent("section")
-            if parent and (owner_section := by_owner.get(_source_selector(parent))):
-                current = Section(
-                    "",
-                    owner_section.level,
-                    owner_section.kind,
-                    "",
-                    owner_section.source_selector,
-                )
-            return
-        if heading is not None:
-            current.heading = render_heading_text_from_html(heading)
+
+    def boundary(node: Tag, lines: list[str], event: str) -> None:
+        nonlocal current, scope
+        flush(lines)
+        if event == "enter":
+            parents.append((scope, current))
+            scope = Section(
+                "",
+                current.level,
+                node.get("data-paper-fetch-section-kind")
+                or _declared_section_kind(node)
+                or current.kind,
+                "",
+                _source_selector(node),
+            )
+            if scope.kind == "abstract":
+                scope.language = html_node_language_hint(node) or current.language
+            current = scope
+        elif event == "leave":
+            scope, previous = parents.pop()
+            current = replace(previous, heading="", text="")
+        else:
+            heading = node
             owner = heading.find_parent("section")
-            if owner is not None and (
-                owner.has_attr("data-paper-fetch-extended-table")
-                or (
-                    owner.get("data-title", "").casefold()
-                    in SPRINGER_EXTENDED_DATA_SECTION_TITLES
-                    and owner.select_one(
-                        ".c-article-supplementary__item, [data-paper-fetch-table-mention], [data-paper-fetch-supplementary], .c-article-table"
-                    )
+            current = replace(
+                scope,
+                heading=render_heading_text_from_html(heading),
+                level=int(heading.name[1]),
+                source_selector=heading["data-paper-fetch-source"],
+            )
+            if heading_kind := _declared_section_kind(heading):
+                current.kind = heading_kind
+            if current.kind == "abstract":
+                current.language = (
+                    html_node_language_hint(heading)
+                    or (html_node_language_hint(owner) if owner else None)
+                    or scope.language
                 )
-            ):
-                current.kind = "supplementary"
-            if owner:
-                current.kind = _declared_section_kind(owner) or current.kind
-            current.level = int(heading.name[1])
-            current.source_selector = heading["data-paper-fetch-source"]
-            if owner:
-                by_owner[_source_selector(owner)] = current
             if (
                 nature
                 and owner
@@ -243,7 +248,15 @@ def _sections(
                 if declaration in {"code availability", "data availability"}:
                     current.kind = declaration.replace(" ", "_")
 
+    if kind == "abstract":
+        current.language = html_node_language_hint(root)
     lines: list[str] = []
+    if root.name not in {"article", "section", "div", "main"}:
+        # Render standalone paragraphs, boxes and lists with the same block
+        # handling as their siblings inside the body.
+        wrapper = Tag(name="div")
+        root.wrap(wrapper)
+        root = wrapper
     render_container_markdown(
         root,
         lines,
@@ -253,7 +266,7 @@ def _sections(
         section_boundary=boundary,
         record_paragraph=record_paragraph if evidence is not None else None,
     )
-    boundary(None, lines)
+    flush(lines)
     return sections
 
 
@@ -297,7 +310,7 @@ def prepare_article_scope(article: Tag) -> Tag:
             node.decompose()
     # Some captions put notes after an inline title without a separate title
     # element. Only the leading inline run belongs to the viewer replacement.
-    for caption in scope.select(
+    for caption in article.select(
         ".c-article-table figcaption:has(p):not(:has([data-test='table-caption'], [data-paper-fetch-table-caption]))"
     ):
         title_nodes = list(
@@ -320,16 +333,62 @@ def prepare_article_scope(article: Tag) -> Tag:
 def article_content_roots(article: Tag, scope: Tag) -> list[Tag]:
     if scope is article:
         return [article]
+    # A sibling in the article's text column can continue the paper on either
+    # side of the body. Stop at the header, sidebar or publisher component.
+    outside = (
+        "article, header, nav, footer, aside, [role=navigation], [role=complementary], "
+        ".c-article-header, .c-context-bar, .c-pdf-button__container, "
+        ".js-context-bar-sticky-point-mobile, .c-article-latest-content__container, "
+        ".c-article-related-articles, .c-article-subjects, #rights-link, "
+        ".c-article-recommendations-card, .js-jobs-career-wrapper"
+    )
+    column = (
+        scope.find_parent(class_="c-article-main-column")
+        or scope.find_parent("main")
+        or article
+    )
+    root_ids = {id(scope)}
+    branch = scope
+    while branch is not column and branch is not article:
+        for siblings in (branch.find_previous_siblings(), branch.find_next_siblings()):
+            for node in siblings:
+                if node.css.match(outside):
+                    break
+                if not (
+                    node.name
+                    in {"p", "section", "figure", "blockquote", "ol", "ul", "table"}
+                    or node.css.match(
+                        ".c-article-box, .c-article-corrections__container, .c-article-references__container"
+                    )
+                    or (
+                        node.name == "div"
+                        and node.select_one("p, section, figure, blockquote, table")
+                        and not node.select_one(outside)
+                    )
+                ):
+                    break
+                root_ids.add(id(node))
+        branch = branch.parent
+
+    news = scope.css.match(NATURE_NEWS_BODY)
+    explicit = (
+        column.select(
+            ".c-article-corrections__container, .c-article-references__container"
+        )
+        if news
+        else article.select("section[data-title]")
+    )
+    scope_ancestors = {id(p) for p in scope.parents}
+    for node in explicit:
+        if id(node) in scope_ancestors or (not news and node.find_parent("section")):
+            continue
+        lineage = takewhile(lambda p: p is not article, (node, *node.parents))
+        if not any(p is scope or p.css.match(outside) for p in lineage):
+            root_ids.add(id(node))
     return [
-        scope,
-        *(
-            n
-            for n in article.select("section[data-title]")
-            if scope is not n
-            and scope not in n.parents
-            and n.find_parent("section") is None
-            and n.find_parent("article") is article
-        ),
+        node
+        for node in article.descendants
+        if id(node) in root_ids and not any(id(p) in root_ids for p in node.parents)
     ]
 
 
@@ -339,7 +398,21 @@ def article_asset_sections(roots: list[Tag]) -> tuple[list[Tag], list[Tag]]:
         if root.css.match("section[data-title]"):
             sections.append(root)
         sections.extend(root.select("section[data-title]"))
-    return _springer_collect_asset_sections(sections, structured=True)
+    supplementary, source_data = _springer_collect_asset_sections(
+        sections, structured=True
+    )
+    owners = {id(n) for n in [*supplementary, *source_data]}
+    for root in roots:
+        components = root.select("[data-test=supplementary-info]")
+        if root.get("data-test") == "supplementary-info":
+            components.insert(0, root)
+        for component in components:
+            if id(component) not in owners and not any(
+                id(p) in owners for p in component.parents
+            ):
+                supplementary.append(component)
+                owners.add(id(component))
+    return supplementary, source_data
 
 
 def _source_asset_scopes(
@@ -348,10 +421,7 @@ def _source_asset_scopes(
     body = []
     for region in body_regions:
         node = deepcopy(region)
-        nested, data = _springer_collect_asset_sections(
-            node.select("section[data-title]"), structured=True
-        )
-        for section in [*nested, *data]:
+        for section in node.select("[data-paper-fetch-section-kind=supplementary]"):
             section.decompose()
         for box in node.select(".c-article-box__content > img"):
             box.wrap(Tag(name="figure"))
@@ -365,18 +435,17 @@ def _source_asset_scopes(
 
 def _article_regions(soup, scope, main):
     """Split only at publisher region boundaries. Ordinary wrappers are transparent."""
-    markers = ".main-content, section, .c-article-section__content--standfirst"
+    markers = (
+        ".main-content, section, .c-article-section__content--standfirst, "
+        "[data-test=supplementary-info], div#data-availability, div#code-availability"
+    )
 
     def contains_region(node):
         return isinstance(node, Tag) and (
             node.css.match(markers) or node.select_one(markers) is not None
         )
 
-    if (
-        scope is main
-        or scope.name == "section"
-        or scope.css.match(".c-article-section__content--standfirst")
-    ):
+    if scope is main or scope.css.match(markers):
         yield scope
         return
     for boundary, children in groupby(list(scope.children), contains_region):
@@ -449,25 +518,29 @@ def extract_structured_sections(
         else None
     )
     teaser = None
+    news_doi_line = None
     if news_column is not None:
         prepare_nature_news_content(article)
+        identifier = soup.select_one('meta[name="dc.identifier"][content^="doi:"]')
+        if identifier:
+            news_doi_line = "doi: https://doi.org/" + identifier[
+                "content"
+            ].removeprefix("doi:")
         teaser = news_column.select_one(
             ".c-article-header header .c-article-teaser-text"
         )
-        candidates = [
-            n
-            for n in news_column.select(
-                ".main-content, .c-article-corrections__container"
-            )
-            if n is main or "c-article-corrections__container" in n.get("class", [])
-        ]
-    else:
-        candidates = list(_article_regions(soup, scope, main))
-        # Some templates place supplementary sections beside the article body.
-        if scope is not article:
-            candidates.extend(roots[1:])
-            order = {id(n): i for i, n in enumerate(article.descendants)}
-            candidates.sort(key=lambda n: order[id(n)])
+    candidates = []
+    for root in roots:
+        if root is scope:
+            candidates.extend(_article_regions(soup, scope, main))
+        else:
+            candidates.append(root)
+    # A news teaser precedes any independently owned prose before main.
+    separate_teaser = (
+        teaser is not None and bool(candidates) and candidates[0] is not main
+    )
+    if separate_teaser:
+        candidates.insert(0, teaser)
     supplementary, source_data = article_asset_sections(roots)
     supplementary_ids = {id(n) for n in [*supplementary, *source_data]}
     regions = []
@@ -479,7 +552,9 @@ def extract_structured_sections(
             kind = "back_matter"
         elif region.has_attr("data-paper-fetch-extended-table"):
             kind = "supplementary"
-        elif "c-article-section__content--standfirst" in region.get("class", []):
+        elif region is teaser or "c-article-section__content--standfirst" in region.get(
+            "class", []
+        ):
             kind = "lead"
         elif declared := _declared_section_kind(region):
             kind = declared
@@ -499,23 +574,49 @@ def extract_structured_sections(
             ):
                 continue
             kind = "supplementary"
-        elif id(region) in supplementary_ids or region.select_one(
-            "[data-test='supplementary-info']"
-        ):
+        elif id(region) in supplementary_ids:
             kind = "supplementary"
-        elif region.select_one("#data-availability, #code-availability"):
-            kind = region.select_one("#data-availability, #code-availability")[
-                "id"
-            ].replace("-", "_")
+        elif (
+            news_doi_line
+            and region.name == "p"
+            and region.select_one(":scope > em:only-child")
+            and region.get_text(strip=True) == news_doi_line
+        ):
+            kind = "back_matter"
+        elif region.css.match(".c-article-references__container"):
+            kind = "back_matter"
         else:
             kind = "body"
         regions.append((region, kind, source))
+
+    for node in [
+        *supplementary,
+        *source_data,
+        *article.select(
+            "[data-test=supplementary-info], [data-paper-fetch-extended-table]"
+        ),
+    ]:
+        node["data-paper-fetch-section-kind"] = "supplementary"
+    for node in article.select(
+        ".c-article-corrections__container, .c-article-references__container"
+    ):
+        node["data-paper-fetch-section-kind"] = "back_matter"
+    for node in article.select("#data-availability, #code-availability"):
+        if node.name in {"div", "section", "p"}:
+            node["data-paper-fetch-section-kind"] = _declared_section_kind(node)
+        elif node.name in {"h2", "h3", "h4", "h5", "h6"} and node.parent.name == "div":
+            if not node.parent.has_attr("data-paper-fetch-section-kind"):
+                node.parent["data-paper-fetch-section-kind"] = ""
 
     evidence: list[Section] = []
     body_html = "".join(str(n) for n, k, _ in regions if k == "body")
     asset_regions = [n for n, k, _ in regions if k != "supplementary"]
     asset_scopes = _source_asset_scopes(asset_regions, supplementary, source_data)
     _prepare_objects(article, soup, source_url)
+    for node in article.select(
+        "[data-paper-fetch-figure], .c-article-section__figure-description, figcaption, .c-article-table"
+    ):
+        node["data-paper-fetch-nonprose"] = "1"
     ordered_sections: list[Section] = []
     abstracts: list[dict[str, Any]] = []
     body_sections = []
@@ -530,7 +631,7 @@ def extract_structured_sections(
         )
         if kind == "body":
             main_sections.extend(b for b in blocks if b.kind == "body")
-        if region is main and teaser is not None:
+        if region is main and teaser is not None and not separate_teaser:
             # The header and opening paragraphs belong to the same news
             # column. Keep the original main blocks for access assessment.
             lead = render_clean_text_from_html(teaser, collapse_prose_line_breaks=True)
@@ -554,11 +655,6 @@ def extract_structured_sections(
                     {
                         **asdict(block),
                         "heading": block.heading or "Abstract",
-                        **(
-                            {"language": html_node_language_hint(region)}
-                            if not nature
-                            else {}
-                        ),
                         "order": len(ordered_sections),
                     }
                 )

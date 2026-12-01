@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from difflib import SequenceMatcher
 from typing import Any
 
@@ -438,6 +439,7 @@ def _coerce_explicit_abstract_blocks(
             candidate = ExtractedAbstractBlock(
                 heading=normalize_text(block.heading) or "Abstract",
                 text=normalize_markdown_text(block.text),
+                language=block.language,
                 kind="abstract",
                 order=index,
             )
@@ -484,6 +486,7 @@ def _abstract_sections_from_blocks(
                 level=2,
                 kind="abstract",
                 text=normalize_markdown_text(block.text),
+                language=block.language,
             )
         )
     return sections
@@ -698,12 +701,7 @@ def _normalize_inline_citations_in_section(section: Section) -> Section:
     normalized_text = normalize_inline_citation_markdown(section.text)
     if normalized_text == section.text:
         return section
-    return Section(
-        heading=section.heading,
-        level=section.level,
-        kind=section.kind,
-        text=normalized_text,
-    )
+    return replace(section, text=normalized_text)
 
 
 def split_leading_inline_abstract(

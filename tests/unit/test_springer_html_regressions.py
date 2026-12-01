@@ -1028,3 +1028,69 @@ def test_structured_abstract_keeps_its_position_after_standfirst():
         < rendered.index("## Abstract")
         < rendered.index("### Secondary endpoints")
     )
+
+
+def test_mixed_methods_keeps_its_prose_and_counts_rendered_paragraphs():
+    quote = "The two laboratories repeated the blinded measurements independently and obtained the same concentration."
+    methods = f"""<section data-title="Methods"><h2 id="methods">Methods</h2>
+    <p>First observation.</p><div data-test="supplementary-info"><p>Attachment note.</p></div>
+    <blockquote><p>{quote}</p></blockquote>
+    <ol><li><p>Grouped samples.</p><ul><li>Nested measurements.</li></ul></li></ol>
+    <div><h3 id="data-availability">Data location</h3><p>Archive address.</p></div>
+    <section id="code-availability"><p>Code address.</p></section>
+    <div>Final <em>calibration</em> result.</div>
+    <figure><figcaption>Caption.</figcaption><ol><li><p>Figure note.</p></li></ol></figure>
+    </section>"""
+    for fragment in (methods, f'<div class="main-content">{methods}</div>'):
+        payload = _springer_markdown.extract_html_payload(
+            f"<article>{fragment}</article>", "https://www.nature.com/articles/example"
+        )
+        owners = [(s.kind, s.text) for s in payload["body_sections"]]
+        assert [kind for kind, _ in owners] == [
+            "body",
+            "supplementary",
+            "body",
+            "data_availability",
+            "code_availability",
+            "body",
+        ]
+        assert owners[1][1] == "Attachment note."
+        assert owners[3][1] == "Archive address." and owners[4][1] == "Code address."
+        assert f"> {quote}" in owners[2][1]
+        assert "1. Grouped samples." in owners[2][1]
+        assert [
+            p for s in payload["confirmed_body_sections"] for p in s.text.split("\n\n")
+        ] == [
+            "First observation.",
+            quote,
+            "Grouped samples.",
+            "Nested measurements.",
+            "Final calibration result.",
+        ]
+        assessment = assess_html_fulltext_availability(
+            payload["body_markdown"],
+            {},
+            provider="springer",
+            structure_html_text=payload["body_html"],
+            confirmed_body_sections=payload["confirmed_body_sections"],
+        )
+        assert assessment.accepted
+        assert assessment.body_metrics["body_block_count"] == 5
+        assert assessment.body_metrics["body_run_char_count"] == len(quote)
+        body, supplement, _ = payload["asset_scopes"]
+        assert "Attachment note." not in body and "Attachment note." in supplement
+
+
+def test_caption_metadata_keeps_figure_action_words_in_authored_text():
+    soup = BeautifulSoup(
+        """<figure><img src="image.png"><figcaption>How a Full size image
+        was evaluated using a PowerPoint slide <a data-track-action="view figure"
+        data-test="article-link" href="/figures/1">Full size image</a></figcaption></figure>""",
+        "lxml",
+    )
+    (asset,) = _springer_assets.extract_figure_assets(
+        str(soup), "https://www.nature.com/articles/example"
+    )
+    assert asset["caption"].split() == (
+        "How a Full size image was evaluated using a PowerPoint slide".split()
+    )
