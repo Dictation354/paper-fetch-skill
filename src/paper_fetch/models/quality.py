@@ -51,6 +51,7 @@ from .tokens import build_token_estimate_breakdown
 QUALITY_FLAG_ACCESS_GATE_DETECTED = "access_gate_detected"
 
 
+QUALITY_FLAG_RETAINED_SOURCE_SECTIONS = "retained_source_sections_insufficient_body"
 QUALITY_FLAG_INSUFFICIENT_BODY = INSUFFICIENT_BODY
 
 
@@ -194,9 +195,15 @@ def coerce_semantic_losses(
 
 
 def classify_content(
-    *, sections: Sequence[Section], abstract_text: str | None
+    *,
+    sections: Sequence[Section],
+    abstract_text: str | None,
+    quality_flags: Sequence[str] = (),
 ) -> ContentKind:
-    if filtered_body_sections(sections):
+    if (
+        QUALITY_FLAG_RETAINED_SOURCE_SECTIONS not in quality_flags
+        and filtered_body_sections(sections)
+    ):
         return "fulltext"
     if normalize_text(abstract_text) or abstract_sections(sections):
         return "abstract_only"
@@ -218,7 +225,13 @@ def classify_article_content(article: ArticleModel) -> ContentKind:
             ),
             "",
         )
-    return classify_content(sections=sections, abstract_text=abstract_text)
+    return classify_content(
+        sections=sections,
+        abstract_text=abstract_text,
+        quality_flags=article.quality.flags
+        if isinstance(article, ArticleModel)
+        else (),
+    )
 
 
 def _dedupe_strings(values: Sequence[str] | None) -> list[str]:
@@ -677,6 +690,7 @@ def _refresh_article_quality(
     content_kind: ContentKind = explicit_content_kind or classify_content(
         sections=article.sections,
         abstract_text=article.metadata.abstract,
+        quality_flags=article.quality.flags,
     )
     article.quality.content_kind = content_kind
     article.quality.has_abstract = bool(
@@ -778,6 +792,8 @@ def apply_quality_assessment(
         article, availability_diagnostics=availability_diagnostics
     )
     flags = _dedupe_strings(extra_flags)
+    if QUALITY_FLAG_RETAINED_SOURCE_SECTIONS in article.quality.flags:
+        flags.append(QUALITY_FLAG_RETAINED_SOURCE_SECTIONS)
     reason = normalize_text(
         (availability_diagnostics or {}).get("reason")
         if isinstance(availability_diagnostics, Mapping)
@@ -805,9 +821,14 @@ def apply_quality_assessment(
     if cached_with_current_revision:
         flags.append(QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION)
 
-    if allow_downgrade_from_diagnostics and _diagnostics_require_downgrade(
-        availability_diagnostics,
-        body_metrics=body_metrics,
+    article.quality.flags = _dedupe_strings(flags)
+    if (
+        allow_downgrade_from_diagnostics
+        and QUALITY_FLAG_RETAINED_SOURCE_SECTIONS not in flags
+        and _diagnostics_require_downgrade(
+            availability_diagnostics,
+            body_metrics=body_metrics,
+        )
     ):
         raw_target_kind = normalize_text(
             (availability_diagnostics or {}).get("content_kind")
@@ -830,7 +851,6 @@ def apply_quality_assessment(
     else:
         _refresh_article_quality(article, recompute_tokens=recompute_tokens)
 
-    article.quality.flags = _dedupe_strings(flags)
     article.quality.body_metrics = body_metrics
     article.quality.semantic_losses = losses
     article.quality.extraction_revision = EXTRACTION_REVISION

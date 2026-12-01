@@ -35,7 +35,7 @@ fetch 默认为 temporary_read。完整 Markdown、逐篇 schema-v3 manifest、�
 
 `status` 保持任务生命周期含义；`target_satisfied` 直接复用退出码使用的目标满足判断。`error` 无异常为 null，有异常时投影 status、reason、provider、route、stage、http_status、retryable 并脱敏。顶层原因码稳定去重并包含资产验收 issue/failure codes，例如 `asset_not_archived`。
 
-完整 trace 和验收细节保存在 manifest 与诊断文件。完整正文落盘后，常规 `diagnostics.json` 保留 `body_path`、正文计数和验收信号。`--artifact-mode all` 同时保留脱敏后的 `body_metrics.text` 和 `body_metrics.abstract_text`。取得全文（包括降级全文）退出 0；仅摘要、元数据或失败退出 1，保留结果；参数错误退出 2。正文截断标记不表示本地 reader 已读取的范围。
+完整 trace 和验收细节保存在 manifest 与诊断文件。完整正文落盘后，常规 `diagnostics.json` 保留 `body_path`、正文计数和验收信号。`--artifact-mode all` 同时保留脱敏后的 `body_metrics.text` 和 `body_metrics.abstract_text`。取得全文（包括降级全文）退出 0；仅摘要、元数据或失败退出 1，保留结果；参数错误退出 2。Springer 的受限交付可在同一 Markdown 中包含已核实的公开段落或附录。回执的 `acceptance.has_fulltext` 仍为 `false`，退出码为 1。正文截断标记不表示本地 reader 已读取的范围。
 
 按 `section_index_path` 打开 `sections.json`，其中 `sections` 每项含 `title`、`level`、`start_line`、`end_line` 和 `subtree_end_line`。行号对应正文快照 `body.md`，从 1 开始，两端包含；已完成的全文结果统一提供经校验的 `body_path` 与 `section_index_path`。直属内容读到 `end_line`，含子节的整章读到 `subtree_end_line`。旧索引以之后首个同级或更高级标题的前一行作为整章末行，找不到时读到文末。Nature 的无标题引言可从 `Main` 起读。
 

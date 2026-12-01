@@ -50,7 +50,6 @@ from ..extraction.html.provider_rules import (
 )
 from ..extraction.html.signals import summarize_html
 from ..extraction.html.tables import (
-    inject_inline_table_blocks,
     render_table_markdown,
     table_placeholder,
 )
@@ -64,6 +63,7 @@ from ..http import (
 from ..markdown.images import render_markdown_image
 from ..metadata.types import ProviderMetadata
 from ..models import AssetProfile, article_from_markdown, metadata_only_article
+from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..models.schema import Section
 from ..page_diagnostics import PageDiagnosticRequest, capture_page_diagnostic
 from ..publisher_identity import normalize_doi, validate_extracted_identity
@@ -124,7 +124,12 @@ from ._pdf_common import (
 from ._pdf_fallback import PdfFallbackStrategy, PdfFetchFailure, fetch_pdf_over_http
 from ._registry import ProviderBundle
 from ._springer_dom import promote_springer_media_url_to_full_size
-from ._springer_sections import mark_article_sources
+from ._springer_sections import (
+    article_asset_sections,
+    article_content_roots,
+    mark_article_sources,
+    prepare_article_scope,
+)
 from ._waterfall import (
     DEFAULT_WATERFALL_CONTINUE_CODES,
     ProviderWaterfallState,
@@ -177,7 +182,7 @@ SPRINGER_TABLE_LINK_SELECTORS = (
     "a[href*='/tables/']",
 )
 SPRINGER_TABLE_CAPTION_SELECTORS = (
-    "[data-test='table-caption']",
+    "[data-test='table-caption'], [data-paper-fetch-table-caption]",
     ".c-article-table__figcaption",
     ".c-article-satellite-title",
     "figcaption",
@@ -635,27 +640,6 @@ def _springer_table_image_asset(
     return asset
 
 
-def _springer_markdown_with_tables(
-    markdown_text: str, table_entries: Sequence[Mapping[str, str]]
-) -> str:
-    markdown_text = inject_inline_table_blocks(
-        markdown_text,
-        table_entries=table_entries,
-        clean_markdown_fn=_springer_markdown.clean_markdown,
-    )
-    normalized_markdown_text = normalize_text(markdown_text)
-    appended_table_markdown: list[str] = []
-    for entry in table_entries:
-        rendered_table = normalize_text(str(entry.get("markdown") or ""))
-        if rendered_table and rendered_table not in normalized_markdown_text:
-            appended_table_markdown.append(str(entry.get("markdown") or ""))
-    if appended_table_markdown:
-        markdown_text = _springer_markdown.clean_markdown(
-            "\n\n".join([markdown_text, *appended_table_markdown])
-        )
-    return markdown_text
-
-
 def _springer_table_image_markdown(asset: Mapping[str, Any], *, label: str) -> str:
     heading = normalize_text(
         str(asset.get("heading") or "")
@@ -1063,21 +1047,21 @@ class SpringerClient(ProviderClient):
         table_responses: dict[str, tuple[Any, str]] = {}
         soup = BeautifulSoup(html_text, choose_parser())
         roots = _springer_dom.structured_article_roots(soup, source_url)
-        structured = roots is not None
-        if roots:
-            mark_article_sources(roots[0])
+        if roots is None:
+            return html_text, [], [], []
+        article, _main = roots
+        mark_article_sources(article)
+        scope = prepare_article_scope(article)
         table_entries: list[dict[str, str]] = []
         warnings: list[str] = []
         table_assets: list[dict[str, Any]] = []
-        supplementary_sections, source_data_sections = (
-            _springer_dom._springer_collect_asset_sections(
-                roots[0] if roots else soup, structured=structured
-            )
+        content_roots = article_content_roots(article, scope)
+        supplementary_sections, source_data_sections = article_asset_sections(
+            content_roots
         )
-
-        for node in _springer_inline_table_nodes(roots[0] if roots else soup):
-            if not isinstance(node, Tag) or node.parent is None:
-                continue
+        for node in (
+            n for root in content_roots for n in _springer_inline_table_nodes(root)
+        ):
             label = _springer_table_label(node)
             supplementary = bool(_springer_extended_data_table_number(label)) or any(
                 node is section
@@ -1088,34 +1072,7 @@ class SpringerClient(ProviderClient):
                 # Preserve the caption and official entry without downloading
                 # excluded supplementary content. Nature may place it outside
                 # main-content, so mark it for the provider renderer as well.
-                if structured:
-                    # Leave the source caption, links and neighbouring notes in
-                    # place. Only the optional satellite request is suppressed.
-                    node["data-paper-fetch-table-mention"] = "true"
-                    continue
-                mention = soup.new_tag("p")
-                mention["data-paper-fetch-table-mention"] = "true"
-                caption = next(
-                    (
-                        node.select_one(selector)
-                        for selector in SPRINGER_TABLE_CAPTION_SELECTORS
-                        if node.select_one(selector) is not None
-                    ),
-                    None,
-                )
-                mention.string = _springer_short_text(caption or node)
-                for selector in SPRINGER_TABLE_LINK_SELECTORS:
-                    link = node.select_one(selector)
-                    if isinstance(link, Tag) and link.get("href"):
-                        entry = soup.new_tag(
-                            "a",
-                            href=urllib.parse.urljoin(source_url, str(link["href"])),
-                        )
-                        entry.string = mention.get_text()
-                        mention.clear()
-                        mention.append(entry)
-                        break
-                node.replace_with(mention)
+                node["data-paper-fetch-table-mention"] = "true"
                 continue
             caption = _springer_table_caption(node, label)
             table_url = ""
@@ -1127,7 +1084,7 @@ class SpringerClient(ProviderClient):
                     )
                     if table_url:
                         break
-            if structured and node.find("table") is not None:
+            if node.find("table") is not None:
                 continue
             if not table_url:
                 warning = f"Springer inline table supplement for {label} was skipped because no table page link was found."
@@ -1142,8 +1099,6 @@ class SpringerClient(ProviderClient):
                             "source_url": source_url,
                         }
                     )
-                if not structured:
-                    node.decompose()
                 continue
 
             allow_image_fallback = _springer_allows_extended_data_table_image_fallback(
@@ -1176,8 +1131,6 @@ class SpringerClient(ProviderClient):
                         }
                     )
             if not rendered_page_markdown:
-                if not structured:
-                    node.decompose()
                 continue
 
             if asset is not None:
@@ -1187,29 +1140,26 @@ class SpringerClient(ProviderClient):
                 table_assets.append(asset)
             placeholder = table_placeholder(len(table_entries) + 1)
             block = soup.new_tag("p")
-            block.string = rendered_page_markdown if structured else placeholder
+            block.string = rendered_page_markdown
             block["data-paper-fetch-markdown"] = "1"
             if supplementary:
                 block["data-paper-fetch-supplementary"] = "1"
-                if structured and _springer_extended_data_table_number(label):
+                if _springer_extended_data_table_number(label):
                     block["data-paper-fetch-table-mention"] = "true"
                     block["data-paper-fetch-source"] = node["data-paper-fetch-source"]
-            if structured:
-                # Only the object caption and its viewer control are replaced.
-                # Independent notes and scientific siblings stay in DOM order.
-                caption_node = node.select_one(
-                    "[data-test='table-caption']"
-                ) or node.select_one("figcaption")
-                if caption_node and (wrapper := caption_node.find_parent("figcaption")):
-                    wrapper.name = "div"
-                if caption_node:
-                    caption_node.replace_with(block)
-                else:
-                    node.insert(0, block)
-                for control in node.select("a[data-test='table-link']"):
-                    control.decompose()
+            # Only the object caption and its viewer control are replaced.
+            # Independent notes and scientific siblings stay in DOM order.
+            caption_node = node.select_one(
+                "[data-test='table-caption'], [data-paper-fetch-table-caption]"
+            ) or node.select_one("figcaption")
+            if caption_node and (wrapper := caption_node.find_parent("figcaption")):
+                wrapper.name = "div"
+            if caption_node:
+                caption_node.replace_with(block)
             else:
-                node.replace_with(block)
+                node.insert(0, block)
+            for control in node.select("a[data-test='table-link']"):
+                control.decompose()
             table_entries.append(
                 {"placeholder": placeholder, "markdown": rendered_page_markdown}
             )
@@ -1280,7 +1230,7 @@ class SpringerClient(ProviderClient):
         merged_metadata = _springer_dom.merge_html_metadata(metadata, html_metadata)
         if not merged_metadata.get("doi"):
             merged_metadata["doi"] = normalized_doi
-        prepared_html, table_entries, table_warnings, table_assets = (
+        prepared_html, _, table_warnings, table_assets = (
             self._prepare_html_with_inline_tables(
                 html_text,
                 response_url,
@@ -1296,48 +1246,25 @@ class SpringerClient(ProviderClient):
             response_url,
             title=str(merged_metadata.get("title") or ""),
         )
-        asset_body_html, asset_supplementary_html = (
-            _springer_assets.extract_asset_html_scopes(
-                prepared_html,
-                response_url,
-                title=str(merged_metadata.get("title") or "") or None,
-            )
-        )
-        asset_source_data_html = _springer_assets.extract_source_data_html_scope(
-            prepared_html,
-            response_url,
-            title=str(merged_metadata.get("title") or "") or None,
+        asset_body_html, asset_supplementary_html, asset_source_data_html = (
+            extraction_payload.get("asset_scopes", ("", "", ""))
         )
         body_sections = extraction_payload.get("body_sections")
-        if body_sections is not None:
-            markdown_text = extraction_payload[MARKDOWN_TEXT_KEY]
-        else:
-            markdown_text = _springer_markdown_with_tables(
-                extraction_payload[MARKDOWN_TEXT_KEY], table_entries
-            )
+        markdown_text = extraction_payload[MARKDOWN_TEXT_KEY]
         abstract_sections = list(extraction_payload["abstract_sections"])
         section_hints = list(extraction_payload["section_hints"])
         body_markdown = extraction_payload.get("body_markdown")
         assessment_metadata = merged_metadata
-        if body_markdown is not None:
-            if body_sections is None:
-                body_entries = [
-                    entry
-                    for entry in table_entries
-                    if entry["placeholder"] in extraction_payload["body_html"]
-                ]
-                body_markdown = _springer_markdown_with_tables(
-                    body_markdown, body_entries
-                )
-            if abstract_sections:
-                assessment_metadata = {
-                    **merged_metadata,
-                    "abstract": abstract_sections[0]["text"],
-                }
+        if abstract_sections:
+            assessment_metadata = {
+                **merged_metadata,
+                "abstract": abstract_sections[0]["text"],
+            }
         diagnostics = HtmlQualityAssessor(self.name).assess(
             markdown_text if body_markdown is None else body_markdown,
             assessment_metadata,
             structure_html_text=extraction_payload.get("body_html"),
+            confirmed_body_sections=extraction_payload.get("confirmed_body_sections"),
             html_text=access_html,
             title=str(merged_metadata.get("title") or ""),
             requested_url=landing_url,
@@ -1353,16 +1280,6 @@ class SpringerClient(ProviderClient):
             title = str(merged_metadata.get("title") or "")
             if title:
                 markdown_text = f"# {title}\n\n{markdown_text}".strip()
-        if (
-            body_sections is None or not body_markdown
-        ) and _springer_dom.early_access_without_body(html_text):
-            diagnostics = replace(
-                diagnostics,
-                accepted=False,
-                reason="abstract_only",
-                content_kind="abstract_only",
-                strong_positive_signals=[],
-            )
         trace.append(_springer_html_timing("springer_html_extract", started, "ok"))
         return SpringerHtmlAttempt(
             normalized_doi=normalized_doi,
@@ -1502,17 +1419,13 @@ class SpringerClient(ProviderClient):
                     else metadata.get("title") or ""
                 )
             )
-            asset_body_html, asset_supplementary_html = (
-                _springer_assets.extract_asset_html_scopes(
+            asset_body_html, asset_supplementary_html, asset_source_data_html = (
+                _cached_springer_html_payload(
+                    context,
                     html_text,
                     raw_payload.content.source_url,
                     title=title or None,
-                )
-            )
-            asset_source_data_html = _springer_assets.extract_source_data_html_scope(
-                html_text,
-                raw_payload.content.source_url,
-                title=title or None,
+                )["asset_scopes"]
             )
             article_assets = _filter_springer_assets_for_profile(
                 _cached_springer_scoped_assets(
@@ -1738,21 +1651,21 @@ class SpringerClient(ProviderClient):
             attempt_context["response_url"] = attempt.response_url
             attempt_context["html_text"] = attempt.html_text
             attempt_context["merged_metadata"] = dict(attempt.merged_metadata)
+            extracted_assets = _filter_springer_assets_for_profile(
+                [
+                    *_cached_springer_scoped_assets(
+                        context,
+                        attempt.asset_body_html,
+                        attempt.response_url,
+                        asset_profile="all",
+                        supplementary_html_text=attempt.asset_supplementary_html,
+                        source_data_html_text=attempt.asset_source_data_html,
+                    ),
+                    *[dict(item) for item in attempt.inline_table_assets],
+                ],
+                asset_profile=asset_profile,
+            )
             if attempt.diagnostics.accepted:
-                extracted_assets = _filter_springer_assets_for_profile(
-                    [
-                        *_cached_springer_scoped_assets(
-                            context,
-                            attempt.asset_body_html,
-                            attempt.response_url,
-                            asset_profile="all",
-                            supplementary_html_text=attempt.asset_supplementary_html,
-                            source_data_html_text=attempt.asset_source_data_html,
-                        ),
-                        *[dict(item) for item in attempt.inline_table_assets],
-                    ],
-                    asset_profile=asset_profile,
-                )
                 html_payload = _springer_html_payload_from_attempt(
                     attempt,
                     trace_events=[fulltext_event("springer", "ok", route="html")],
@@ -1800,7 +1713,8 @@ class SpringerClient(ProviderClient):
                 provisional_payload = _springer_html_payload_from_attempt(
                     attempt,
                     trace_events=[fulltext_event("springer", "fail", route="html")],
-                    reason="Springer HTML route only exposed abstract-level content after markdown extraction.",
+                    reason=availability_failure_message(attempt.diagnostics),
+                    extracted_assets=extracted_assets,
                 )
                 attempt_context["provisional_payload"] = provisional_payload
                 attempt_context["provisional_article"] = self.to_article_model(
@@ -2032,7 +1946,7 @@ class SpringerClient(ProviderClient):
                         warnings=[
                             *warnings,
                             (
-                                "Springer HTML route only exposed abstract-level content after markdown extraction, "
+                                "Springer HTML had insufficient main-body evidence, "
                                 "and PDF fallback did not return usable full text; returning abstract-only content."
                             ),
                         ],
@@ -2046,7 +1960,11 @@ class SpringerClient(ProviderClient):
                     result_trace=merge_trace(
                         prepared.raw_payload.trace,
                         exc.trace,
-                        [fulltext_event("springer", ABSTRACT_ONLY)],
+                        [
+                            fulltext_event(
+                                "springer", provisional_article.quality.content_kind
+                            )
+                        ],
                     ),
                 )
             raise combine_provider_failures(
@@ -2234,7 +2152,7 @@ class SpringerClient(ProviderClient):
                 markdown_text = rewrite_inline_figure_links(
                     markdown_text,
                     figure_assets=inline_figure_assets,
-                    clean_markdown_fn=_springer_markdown.clean_markdown,
+                    clean_markdown_fn=lambda value: value,
                 )
         availability_diagnostics = (
             dict(content.diagnostics.get("availability_diagnostics") or {})
@@ -2242,16 +2160,22 @@ class SpringerClient(ProviderClient):
             and isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
             else None
         )
-        # The preview already has an abstract-only model when its selected main
-        # is empty. A second downgrade discards the publicly rendered appendix.
-        source_preview = (
+        retained_partial = bool(
             body_sections is not None
-            and _springer_dom.is_springerlink_url(content.source_url)
-            and availability_diagnostics is not None
-            and availability_diagnostics.get("reason") == ABSTRACT_ONLY
-            and not any(
-                section.kind == "body" and section.text for section in body_sections
+            and (body_sections or (abstract_sections and assets))
+            and availability_diagnostics
+            and availability_diagnostics.get("accepted") is False
+            and availability_diagnostics.get("reason")
+            in {ABSTRACT_ONLY, "insufficient_body"}
+            and not availability_diagnostics.get("confirmed_article_paywall")
+            and (
+                not availability_diagnostics.get("blocking_fallback_signals")
+                or (
+                    _springer_dom.is_springerlink_url(content.source_url)
+                    and not any(s.kind == "body" and s.text for s in body_sections)
+                )
             )
+            and not availability_diagnostics.get("hard_negative_signals")
         )
         return article_from_markdown(
             source="springer_pdf" if route == PDF_FALLBACK else "springer_html",
@@ -2265,7 +2189,10 @@ class SpringerClient(ProviderClient):
             warnings=warnings,
             trace=trace,
             availability_diagnostics=availability_diagnostics,
-            allow_downgrade_from_diagnostics=not source_preview,
+            quality_flags=[QUALITY_FLAG_RETAINED_SOURCE_SECTIONS]
+            if retained_partial
+            else [],
+            allow_downgrade_from_diagnostics=True,
         )
 
     def describe_artifacts(

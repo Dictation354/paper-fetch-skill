@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import copy
 import re
 import urllib.parse
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 from bs4 import BeautifulSoup, Tag
@@ -21,33 +20,21 @@ from ..extraction.html import decode_html as _decode_html
 from ..extraction.html._metadata import (
     parse_html_metadata as parse_generic_html_metadata,
 )
-from ..extraction.html._runtime import (
-    clean_markdown,
-    prune_html_tree,
-)
 from ..extraction.html.assets import (
     FULL_SIZE_IMAGE_ATTRS,
     _soup_attr_url,
     looks_like_full_size_asset_url,
 )
-from ..extraction.html.language import (
-    collect_html_abstract_blocks,
-    html_node_language_hint,
-)
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.semantics import (
     BACK_MATTER_HEADINGS,
-    SECTION_HEADING_PATTERN,
     SUPPLEMENTARY_BACK_MATTER_HEADINGS,
-    collect_html_section_hints,
     heading_category,
-    node_source_selector,
     normalize_section_title,
 )
 from ..extraction.html.ui_tokens import (
     SPRINGER_FULL_SIZE_IMAGE_LABEL,
     SPRINGER_NATURE_SOURCE_DATA_LABEL,
-    SPRINGER_PREVIEW_PHRASE,
 )
 from ..metadata.types import MetadataMergeRule, merge_metadata_layers
 from ..publisher_identity import normalize_doi
@@ -55,21 +42,16 @@ from ..utils import dedupe_authors, dedupe_normalized, normalize_text
 from ._html_section_markdown import (
     FIGURE_ACTION_TRAILING_LINK_PATTERN as SPRINGER_FIGURE_TRAILING_LINK_PATTERN,
 )
-from ._html_section_markdown import (
-    render_clean_text_from_html,
-    render_heading_text_from_html,
-)
 from ._springer_authors import normalize_display_authors
 from .html_springer_nature import (
     clean_springer_nature_text_fragment,
-    is_nature_url,
     is_springer_nature_url,
-    is_springerlink_url,
-    prepare_nature_news_content,
-    select_nature_abstract_section,
-    select_springer_nature_article_root,
-    strip_supplement_download_controls,
-    structured_article_roots,
+)
+from .html_springer_nature import (
+    is_springerlink_url as is_springerlink_url,
+)
+from .html_springer_nature import (
+    structured_article_roots as structured_article_roots,
 )
 
 
@@ -225,13 +207,7 @@ SPRINGER_SUPPLEMENTARY_HOST_TOKENS = (
     "static-content.springer.com/esm/",
     "/mediaobjects/",
 )
-SPRINGER_PREVIEW_SENTENCE_PATTERN = re.compile(
-    rf"\b{re.escape(SPRINGER_PREVIEW_PHRASE)}\b[,.!;:]*",
-    flags=re.IGNORECASE,
-)
-SPRINGER_PREVIEW_MARKDOWN_LINE_PATTERN = re.compile(
-    rf"(?im)^[ \t>*-]*{re.escape(SPRINGER_PREVIEW_PHRASE)}[,.!;:]*\s*$\n?",
-)
+
 SPRINGER_AI_ALT_DISCLAIMER_ID_TOKEN = "ai-alt-disclaimer"
 SPRINGER_NON_SUPPLEMENTARY_BACK_MATTER_HEADINGS = (
     BACK_MATTER_HEADINGS - SUPPLEMENTARY_BACK_MATTER_HEADINGS
@@ -340,41 +316,9 @@ def merge_html_metadata(base_metadata, html_metadata):
     return merged
 
 
-def _clean_springer_preview_fragment(text: str) -> str:
-    cleaned = SPRINGER_PREVIEW_SENTENCE_PATTERN.sub(" ", text or "")
-    return clean_springer_nature_text_fragment(cleaned)
-
-
 def _clean_springer_asset_caption(text: str) -> str:
     cleaned = SPRINGER_FIGURE_TRAILING_LINK_PATTERN.sub("", normalize_text(text or ""))
     return normalize_text(cleaned)
-
-
-def _clean_springer_preview_markdown(markdown_text: str) -> str:
-    if not markdown_text:
-        return ""
-    cleaned = SPRINGER_PREVIEW_MARKDOWN_LINE_PATTERN.sub("", markdown_text)
-    cleaned = SPRINGER_PREVIEW_SENTENCE_PATTERN.sub(" ", cleaned)
-    return clean_markdown(cleaned)
-
-
-def _clean_springer_abstract_sections(
-    sections: list[dict[str, Any]],
-) -> list[dict[str, Any]]:
-    cleaned_sections: list[dict[str, Any]] = []
-    for section in sections:
-        if (
-            normalize_section_title(str(section.get("heading") or ""))
-            == "reporting summary"
-        ):
-            continue
-        cleaned_section = dict(section)
-        if cleaned_section.get("text") is not None:
-            cleaned_section["text"] = _clean_springer_preview_fragment(
-                str(cleaned_section.get("text") or "")
-            )
-        cleaned_sections.append(cleaned_section)
-    return cleaned_sections
 
 
 def _springer_node_context_text(node: Any) -> str:
@@ -431,242 +375,6 @@ def _remove_springer_ai_alt_disclaimers(root: Any) -> None:
     _strip_ai_alt_disclaimer_references(root)
 
 
-def _normalized_root_html(html_text: str, *, source_url: str = "") -> tuple[str, Any]:
-    soup = BeautifulSoup(html_text, choose_parser())
-    roots = structured_article_roots(soup, source_url)
-    root = (
-        roots[0]
-        if roots
-        else (
-            select_springer_nature_article_root(soup)
-            or soup.select_one("article")
-            or soup.select_one("main")
-        )
-    )
-    if root is None:
-        root = soup.body or soup
-    active_root = copy.deepcopy(root)
-    strip_supplement_download_controls(active_root)
-    prepare_nature_news_content(active_root)
-    for expandable_box in active_root.select(
-        '[data-expandable-box="true"][aria-hidden="true"]'
-    ):
-        del expandable_box["aria-hidden"]
-    # Image-only Nature boxes are captioned figures. Keep the source title
-    # beside the bitmap instead of producing a text-empty body section that
-    # the article renderer omits when deciding which sections contain prose.
-    for box in active_root.select(".c-article-box__content"):
-        images = box.find_all("img", recursive=False)
-        if images and not normalize_text(box.get_text(" ", strip=True)):
-            heading = box.parent.find(re.compile(r"^h[1-6]$"), recursive=False)
-            if heading is not None:
-                heading.name = "p"
-                bold = soup.new_tag("strong")
-                for child in list(heading.contents):
-                    bold.append(child.extract())
-                heading.append(bold)
-        for image in images:
-            image.wrap(soup.new_tag("figure"))
-    if roots is None:
-        prune_html_tree(active_root)
-        _remove_springer_ai_alt_disclaimers(active_root)
-    else:
-        for node in active_root.select(
-            "figure span.u-visually-hidden[id^='ai-alt-disclaimer-figure-']"
-        ):
-            node.decompose()
-    return str(active_root), active_root
-
-
-def _springerlink_body_scope(root: Tag) -> tuple[list[dict[str, Any]], str | None]:
-    """Separate publisher-owned abstract and auxiliary blocks before grading prose."""
-    abstract_nodes: list[Tag] = []
-    auxiliary_nodes = list(
-        root.select(
-            ".c-pdf-preview, #pdf-preview, #article-preview, "
-            "[data-test='pdf-preview'], [data-component='pdf-preview']"
-        )
-    )
-    translated_abstract = False
-    for section in root.find_all("section"):
-        heading = section.find(SECTION_HEADING_PATTERN)
-        if heading is not None and heading.find_parent("section") is not section:
-            heading = None
-        label = normalize_text(
-            str(
-                section.get("data-title")
-                or section.get("aria-label")
-                or (heading.get_text(" ", strip=True) if heading else "")
-            )
-        ).casefold()
-        markers = (
-            section.get("aria-labelledby"),
-            section.get("data-id"),
-            section.get("id"),
-            heading.get("id") if heading else None,
-        )
-        if (
-            any(
-                re.fullmatch(r"Abs\d+(?:-section)?", str(marker), re.I)
-                for marker in markers
-            )
-            or heading_category("h2", label) == "abstract"
-            or label == "摘要"
-        ):
-            abstract_nodes.append(section)
-            translated_abstract |= label not in {
-                "abstract",
-                "structured abstract",
-                "summary",
-            }
-        elif label in {"pdf preview", "article preview", "preview pdf", "preview"} or (
-            label == "additional information"
-            and any(
-                normalize_text(h.get_text(" ", strip=True)).casefold()
-                == "article highlights"
-                for h in section.find_all(SECTION_HEADING_PATTERN)
-            )
-        ):
-            auxiliary_nodes.append(section)
-
-    if not (auxiliary_nodes or translated_abstract or len(abstract_nodes) > 1):
-        return _clean_springer_abstract_sections(
-            collect_html_abstract_blocks(root)
-        ), None
-
-    for node in auxiliary_nodes:
-        node.extract()
-    if abstract_nodes:
-        # Limit multilingual sibling discovery to sections owned by the abstract.
-        abstracts = BeautifulSoup("", choose_parser())
-        for node in abstract_nodes:
-            node.extract()
-            node["class"] = [*node.get("class", []), "abstract"]
-            abstracts.append(node)
-        blocks = collect_html_abstract_blocks(abstracts)
-    else:
-        blocks = collect_html_abstract_blocks(root)
-    return _clean_springer_abstract_sections(blocks), str(root)
-
-
-def extract_html_extraction_sidecars(
-    html_text: str,
-    source_url: str,
-    *,
-    title: str | None = None,
-) -> dict[str, Any]:
-    cleaned_html, active_root = _normalized_root_html(html_text)
-    if active_root is None:
-        return {
-            "cleaned_html": cleaned_html,
-            "abstract_sections": [],
-            "section_hints": [],
-        }
-    for anchor in active_root.select("a[href]"):
-        href = str(anchor["href"])
-        if href.startswith(("/", "./", "../")):
-            anchor["href"] = urllib.parse.urljoin(source_url, href)
-    body_html = None
-    if is_nature_url(source_url):
-        article_root = select_springer_nature_article_root(active_root) or active_root
-        body_root = (
-            article_root.select_one("div.c-article-body")
-            if isinstance(article_root, Tag)
-            else None
-        )
-        abstract_node = select_nature_abstract_section(body_root or article_root)
-        if isinstance(abstract_node, Tag):
-            content_root = (
-                abstract_node.select_one("div.c-article-section__content")
-                or abstract_node
-            )
-            abstract_text = render_clean_text_from_html(content_root)
-            if content_root.find("figure"):
-                from ._html_section_markdown import render_container_markdown
-
-                for image in content_root.select("img[src]"):
-                    image["src"] = urllib.parse.urljoin(source_url, str(image["src"]))
-                lines: list[str] = []
-                render_container_markdown(content_root, lines, level=3)
-                abstract_text = "\n".join(lines).strip()
-            abstract_sections = (
-                [
-                    {
-                        "heading": "Abstract",
-                        "text": abstract_text,
-                        "language": html_node_language_hint(
-                            abstract_node, allow_soft_hints=True
-                        ),
-                        "kind": "abstract",
-                        "order": 0,
-                        "source_selector": "section",
-                    }
-                ]
-                if abstract_text
-                else []
-            )
-        else:
-            abstract_sections = _clean_springer_abstract_sections(
-                collect_html_abstract_blocks(active_root)
-            )
-    elif is_springerlink_url(source_url):
-        abstract_sections, body_html = _springerlink_body_scope(active_root)
-    else:
-        abstract_sections = _clean_springer_abstract_sections(
-            collect_html_abstract_blocks(active_root)
-        )
-    return {
-        "cleaned_html": cleaned_html,
-        "body_html": body_html,
-        "abstract_sections": abstract_sections,
-        "section_hints": _springer_section_hints(active_root, title=title),
-    }
-
-
-def _springer_section_hints(root: Tag, *, title: str | None) -> list[dict[str, Any]]:
-    hints = collect_html_section_hints(
-        root,
-        title=title,
-        language_hint_resolver=lambda node: html_node_language_hint(
-            node, allow_soft_hints=True
-        ),
-    )
-    attachment_headings = {
-        (
-            normalize_text(node.get_text(" ", strip=True)),
-            node_source_selector(node.parent),
-        ): render_heading_text_from_html(node)
-        for node in root.select(
-            'section[data-title="Supplementary information" i] h3.c-article-supplementary__title:has(a[href])'
-        )
-    }
-    methods_ethics = set()
-    for heading in root.find_all(re.compile(r"^h[3-6]$")):
-        label = normalize_text(heading.get_text(" ", strip=True))
-        if normalize_section_title(label) not in {
-            "ethics compliance",
-            "ethics statement",
-        }:
-            continue
-        if any(
-            _springer_section_title_key(ancestor)
-            in {"methods", "materials and methods", "methodology"}
-            for ancestor in heading.parents
-            if isinstance(ancestor, Tag) and ancestor.name == "section"
-        ):
-            methods_ethics.add((label, node_source_selector(heading.parent)))
-    for hint in hints:
-        owner = (hint["heading"], hint["source_selector"])
-        if owner in attachment_headings:
-            hint["heading"] = attachment_headings[owner]
-            hint["kind"] = "supplementary"
-        if str(hint["heading"]).casefold().startswith("extended data"):
-            hint["kind"] = "supplementary"
-        if owner in methods_ethics:
-            hint["kind"] = "body"
-    return hints
-
-
 def _springer_section_title_key(node: Any) -> str:
     if not isinstance(node, Tag):
         return ""
@@ -707,18 +415,10 @@ def _springer_is_supplementary_like_section_title(title_key: str) -> bool:
 
 
 def _springer_collect_asset_sections(
-    article_root: Any, *, structured: bool = False
+    nodes: Iterable[Tag], *, structured: bool = False
 ) -> tuple[list[Any], list[Any]]:
-    if not isinstance(article_root, Tag):
-        return [], []
     supplementary_sections: list[Any] = []
     source_data_sections: list[Any] = []
-
-    nodes = (
-        article_root.select("section[data-title]")
-        if structured
-        else article_root.find_all(["section", "div"])
-    )
     for node in nodes:
         if (
             structured
@@ -745,63 +445,6 @@ def _springer_collect_asset_sections(
             supplementary_sections.append(node)
 
     return supplementary_sections, source_data_sections
-
-
-def _springer_merge_scope_fragments(nodes: list[Any]) -> str:
-    fragments = [
-        str(node)
-        for node in nodes
-        if isinstance(node, Tag) and normalize_text(str(node))
-    ]
-    return "\n".join(fragments)
-
-
-def _extract_asset_html_scope_fragments(
-    cleaned_html: str, active_root: Any, *, source_url: str = ""
-) -> tuple[str, str, str]:
-    if roots := structured_article_roots(active_root, source_url):
-        article_root, main = roots
-        supplementary, source_data = _springer_collect_asset_sections(
-            article_root, structured=True
-        )
-        supplementary_html = _springer_merge_scope_fragments(supplementary)
-        source_data_html = _springer_merge_scope_fragments(
-            [*supplementary, *source_data]
-        )
-        for section in [*supplementary, *source_data]:
-            if main and _springer_is_descendant_of(section, main):
-                section.extract()
-        return (
-            str(main) if main is not None else "",
-            supplementary_html,
-            source_data_html,
-        )
-    article_root = select_springer_nature_article_root(active_root) or active_root
-    if isinstance(article_root, Tag):
-        body_root = (
-            article_root.select_one("div.c-article-body div.main-content")
-            or article_root.select_one("div.c-article-body")
-            or article_root.select_one("div.main-content")
-            or article_root
-        )
-    else:
-        body_root = active_root
-
-    supplementary_sections, source_data_sections = _springer_collect_asset_sections(
-        article_root if isinstance(article_root, Tag) else active_root
-    )
-    body_html = str(body_root) if isinstance(body_root, Tag) else cleaned_html
-    supplementary_html = _springer_merge_scope_fragments(supplementary_sections)
-    source_data_html = _springer_merge_scope_fragments(
-        [*supplementary_sections, *source_data_sections]
-    )
-    # Extended Data can be nested inside main-content on older Nature pages.
-    body_soup = BeautifulSoup(body_html, choose_parser())
-    body_supplementary, body_source_data = _springer_collect_asset_sections(body_soup)
-    for section in [*body_supplementary, *body_source_data]:
-        section.decompose()
-    body_html = str(body_soup)
-    return body_html, supplementary_html, source_data_html
 
 
 def _springer_figure_caption(node: Any, soup: Any) -> str:

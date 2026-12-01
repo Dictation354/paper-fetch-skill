@@ -44,8 +44,6 @@ from ._springer_dom import (
     SPRINGER_PEER_REVIEW_TOKENS,
     SPRINGER_SOURCE_DATA_TITLE_PREFIX,
     SPRINGER_TABLE_LABEL_PATTERN,
-    _extract_asset_html_scope_fragments,
-    _normalized_root_html,
     _springer_collect_asset_sections,
     _springer_expected_table_number,
     _springer_figure_asset_key,
@@ -60,7 +58,6 @@ from ._springer_dom import (
     _springer_table_meta_image_urls,
     decode_html,
     extract_full_size_figure_image_url,
-    extract_html_extraction_sidecars,
     promote_springer_media_url_to_full_size,
 )
 from ._springer_dom import (
@@ -74,20 +71,10 @@ def extract_asset_html_scopes(
     *,
     title: str | None = None,
 ) -> tuple[str, str]:
-    cleaned_html, active_root = _normalized_root_html(html_text, source_url=source_url)
-    if active_root is None:
-        extraction_sidecars = extract_html_extraction_sidecars(
-            html_text, source_url, title=title
-        )
-        cleaned_html = str(extraction_sidecars["cleaned_html"] or "")
-        return cleaned_html, ""
+    from ._springer_markdown import extract_html_payload
 
-    body_html, supplementary_html, _ = _extract_asset_html_scope_fragments(
-        cleaned_html,
-        active_root,
-        source_url=source_url,
-    )
-    return body_html, supplementary_html
+    body, supplementary, _ = extract_html_payload(html_text, source_url)["asset_scopes"]
+    return body, supplementary
 
 
 def extract_source_data_html_scope(
@@ -96,19 +83,9 @@ def extract_source_data_html_scope(
     *,
     title: str | None = None,
 ) -> str:
-    cleaned_html, active_root = _normalized_root_html(html_text, source_url=source_url)
-    if active_root is None:
-        extraction_sidecars = extract_html_extraction_sidecars(
-            html_text, source_url, title=title
-        )
-        return str(extraction_sidecars["cleaned_html"] or "")
+    from ._springer_markdown import extract_html_payload
 
-    _, _, source_data_html = _extract_asset_html_scope_fragments(
-        cleaned_html,
-        active_root,
-        source_url=source_url,
-    )
-    return source_data_html
+    return extract_html_payload(html_text, source_url)["asset_scopes"][2]
 
 
 def extract_springer_table_image_url(
@@ -449,7 +426,7 @@ def extract_source_data_assets(html_text: str, source_url: str) -> list[dict[str
     soup = BeautifulSoup(html_text, choose_parser())
     root = soup.body or soup
     supplementary_sections, source_data_sections = _springer_collect_asset_sections(
-        root
+        root.find_all(["section", "div"])
     )
     assets: list[dict[str, str]] = []
 
@@ -556,8 +533,11 @@ def extract_html_assets(
     *,
     asset_profile,
 ) -> list[dict[str, str]]:
-    body_html, supplementary_html = extract_asset_html_scopes(html_text, source_url)
-    source_data_html = extract_source_data_html_scope(html_text, source_url)
+    from ._springer_markdown import extract_html_payload
+
+    body_html, supplementary_html, source_data_html = extract_html_payload(
+        html_text, source_url
+    )["asset_scopes"]
     return extract_scoped_html_assets(
         body_html,
         source_url,

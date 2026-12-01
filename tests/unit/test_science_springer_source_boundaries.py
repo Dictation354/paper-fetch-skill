@@ -4,7 +4,7 @@ import pytest
 from bs4 import BeautifulSoup
 
 from paper_fetch.providers._science_html import render_table_with_missing_trailing_cells
-from paper_fetch.providers._springer_dom import extract_html_extraction_sidecars
+from paper_fetch.providers._springer_markdown import extract_html_payload
 
 
 def test_science_short_unspanned_row_keeps_columns_without_inventing_text():
@@ -40,14 +40,14 @@ def test_science_short_row_handler_does_not_guess_spans_overwide_or_empty_rows(r
 
 def test_springer_ethics_hint_requires_methods_dom_ancestor():
     html = '<article><section data-title="Methods"><h2>Methods</h2><div id="method"><h3>Ethics statement</h3><p>Permit ABC123.</p></div></section><section data-title="Ethics declarations"><h2>Ethics declarations</h2><div id="back"><h3>Ethics statement</h3><p>Back matter.</p><h3>Competing interests</h3></div></section></article>'
-    hints = extract_html_extraction_sidecars(
-        html, "https://www.nature.com/articles/example"
-    )["section_hints"]
+    hints = extract_html_payload(html, "https://www.nature.com/articles/example")[
+        "section_hints"
+    ]
     ethics = [hint for hint in hints if hint["heading"] == "Ethics statement"]
-    assert [hint["kind"] for hint in ethics] == ["body", "references"]
+    assert [hint["kind"] for hint in ethics] == ["body", "back_matter"]
     assert (
         next(hint for hint in hints if hint["heading"] == "Competing interests")["kind"]
-        == "references"
+        == "back_matter"
     )
 
 

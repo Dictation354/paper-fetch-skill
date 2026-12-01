@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from paper_fetch import cli, runtime
 from paper_fetch.providers import _springer_dom
 from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
@@ -152,3 +154,99 @@ def test_nature_url_and_doi_share_one_fetch_and_deliver_timed_sections(
             "springer_html_extract",
         } <= timed.keys()
         assert all(duration >= 0 for duration in timed.values())
+
+
+@pytest.mark.parametrize(
+    ("route", "abstract"),
+    [
+        ("pdf_failure", ""),
+        ("pdf_failure", "Public abstract."),
+        ("pdf_success", "Public abstract."),
+        ("confirmed_paywall", "Public abstract."),
+    ],
+)
+def test_nature_cli_after_insufficient_html(
+    tmp_path, capsys, monkeypatch, route, abstract
+):
+    from paper_fetch.providers._pdf_common import PdfFetchFailure, PdfFetchResult
+    from paper_fetch.providers.springer import PdfFallbackStrategy
+
+    abstract_html = (
+        (
+            f'<section aria-labelledby="Abs1"><h2 id="Abs1">Abstract</h2>'
+            f"<p>{abstract}</p></section>"
+        )
+        if abstract
+        else ""
+    )
+    fragment = "A short calibration observation."
+    html = f"""<meta name="citation_doi" content="{DOI}"><meta name="citation_title" content="{TITLE}">
+    <article><div class="c-article-body">{abstract_html}
+    <div class="main-content"><h2 id="measure">Metrics</h2><p>{fragment}</p></div>
+    <section aria-labelledby="appendices"><h2 id="appendices">Appendix</h2><p>Public appendix.</p></section>
+    </div></article>"""
+    if route == "confirmed_paywall":
+        html += '<p data-test="institution-access-preview">This is a preview of subscription content</p>'
+    message = {"DOI": DOI, "URL": URL, "title": [TITLE], "publisher": "Springer Nature"}
+    transport = FixtureHtmlTransport(
+        {
+            URL: http_response(URL, html.encode(), "text/html"),
+            CROSSREF_URL: http_response(
+                CROSSREF_URL,
+                json.dumps({"message": message}).encode(),
+                "application/json",
+            ),
+        }
+    )
+
+    def fetch_pdf(strategy, urls):
+        assert route != "confirmed_paywall"
+        if route == "pdf_success":
+            return PdfFetchResult(
+                source_url=URL + ".pdf",
+                final_url=URL + ".pdf",
+                pdf_bytes=b"%PDF-1.4",
+                markdown_text="Recovered PDF observation.",
+                suggested_filename="paper.pdf",
+            )
+        raise PdfFetchFailure("pdf_download_failed", "PDF unavailable.")
+
+    monkeypatch.setattr(PdfFallbackStrategy, "fetch", fetch_pdf)
+    monkeypatch.setattr(cli, "build_runtime_env", lambda: {})
+    monkeypatch.setattr(
+        runtime, "build_http_transport_for_context", lambda *a, **k: transport
+    )
+    arguments = [
+        "fetch",
+        "--query",
+        URL,
+        "--output-dir",
+        str(tmp_path),
+        "--max-tokens",
+        "full_text",
+    ]
+    assert cli.main(arguments) == (0 if route == "pdf_success" else 1)
+    receipt = json.loads(capsys.readouterr().out)
+    markdown = Path(receipt["body_path"]).read_text()
+    if route == "pdf_success":
+        assert (
+            receipt["source"] == "springer_pdf"
+            and receipt["acceptance"]["has_fulltext"]
+        )
+        assert "Recovered PDF observation." in markdown and fragment not in markdown
+        return
+    assert receipt["source"] == "springer_html"
+    if route == "confirmed_paywall":
+        assert (
+            not receipt["target_satisfied"]
+            and not receipt["acceptance"]["has_fulltext"]
+        )
+        assert fragment not in markdown and "Public appendix." not in markdown
+        return
+    assert receipt["content_kind"] == ("abstract_only" if abstract else "metadata_only")
+    assert not receipt["target_satisfied"] and not receipt["acceptance"]["has_fulltext"]
+    assert markdown.count(fragment) == markdown.count("Public appendix.") == 1
+    assert markdown.index(fragment) < markdown.index("Public appendix.")
+    calls = sum(call["url"] == URL for call in transport.calls)
+    assert cli.main(arguments) == 1
+    assert sum(call["url"] == URL for call in transport.calls) == calls + 1

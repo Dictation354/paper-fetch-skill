@@ -816,3 +816,30 @@ def test_nature_body_all_scope_downloads_and_missing_evidence(tmp_path):
                     article_html, NATURE13006_URL, asset_profile="body"
                 )
             )
+
+
+def test_article_fallback_replaces_only_inline_table_title(monkeypatch):
+    from paper_fetch.providers._springer_markdown import extract_html_payload
+
+    url = "https://www.nature.com/articles/example"
+    html = """<article><section><h2>Results</h2><div class="c-article-table"><figure>
+    <figcaption class="c-article-table__figcaption">Table 1. Calibration<p>Independent table note.</p></figcaption>
+    <a data-test="table-link" href="/tables/1">Full size table</a></figure></div></section></article>"""
+    client = springer_provider.SpringerClient(FakeTransport({}), {})
+
+    def render(url, **kwargs):
+        assert kwargs["fallback_caption"] == "Calibration"
+        return "**Table 1.** Calibration\n\n| Value |\n| --- |\n| 12 |", None, None
+
+    monkeypatch.setattr(client, "_render_table_page_markdown", render)
+    with RuntimeContext(env={}, transport=client.transport) as context:
+        prepared, _, _, _ = client._prepare_html_with_inline_tables(
+            html, url, context=context
+        )
+    for source in [html, prepared]:
+        output = extract_html_payload(source, url)["markdown_text"]
+        assert (
+            output.count("Calibration") == output.count("Independent table note.") == 1
+        )
+        assert output.index("Calibration") < output.index("Independent table note.")
+    assert "| 12 |" in output

@@ -97,7 +97,7 @@ QualityConfidence = Literal["high", "medium", "low"]
 
 TRUNCATION_WARNING = "Output truncated to satisfy token budget."
 # Increment when extraction changes invalidate previously cached articles.
-EXTRACTION_REVISION = 24
+EXTRACTION_REVISION = 25
 
 
 @dataclass
@@ -501,7 +501,9 @@ class ArticleModel:
         if abstract_text and not normalize_text(self.metadata.abstract):
             self.metadata.abstract = abstract_text
         content_kind = classify_content(
-            sections=self.sections, abstract_text=abstract_text
+            sections=self.sections,
+            abstract_text=abstract_text,
+            quality_flags=self.quality.flags,
         )
         self.quality.content_kind = content_kind
         self.quality.has_abstract = bool(abstract_text)

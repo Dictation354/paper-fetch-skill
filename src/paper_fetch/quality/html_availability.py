@@ -9,11 +9,17 @@ from typing import Any
 
 from bs4 import BeautifulSoup, Tag
 
-from ..extraction.html._runtime import body_metrics, has_sufficient_article_body
+from ..extraction.html._runtime import (
+    _body_metrics_from_blocks,
+    body_metrics,
+    body_metrics_are_sufficient,
+    has_sufficient_article_body,
+)
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.provider_rules import availability_rules_for_provider
 from ..extraction.html.signals import detect_html_access_signals, html_failure_message
 from ..models import classify_article_content, filtered_body_sections
+from ..models.schema import Section
 from ..reason_codes import (
     ABSTRACT_ONLY,
     ACCESS_PAGE_URL,
@@ -124,6 +130,7 @@ class HtmlAssessmentInput:
     metadata: dict[str, Any]
     provider: str | None = None
     html_text: str | None = None
+    confirmed_body_sections: list[Section] | None = None
     structure_html_text: str | None = None
     structure_dom: BeautifulSoup | None = None
     title: str | None = None
@@ -536,21 +543,39 @@ def _assess_html_input(
         or (structure.substantive_article_container and not synthetic_page_wrapper)
         or structure.substantive_body_container
     )
-    body_ok = trusted_container_scope and (
-        structure_accepts_fulltext(structure)
-        or has_sufficient_article_body(
+    if assessment.confirmed_body_sections is None:
+        metrics = body_metrics(
             assessment.markdown_text,
             assessment.metadata,
             section_hints=assessment.section_hints,
-            provider=assessment.provider,
         )
+    else:
+        sections = assessment.confirmed_body_sections
+        paragraphs = [p for s in sections for p in s.text.split("\n\n") if p.strip()]
+        abstract = normalize_text(assessment.metadata.get("abstract"))
+        metrics = _body_metrics_from_blocks(
+            {
+                "body_text": "\n\n".join(paragraphs),
+                "abstract_text": abstract,
+                "has_abstract": bool(abstract),
+                "body_heading_count": sum(bool(s.heading) for s in sections),
+                "body_block_count": len(paragraphs),
+            },
+            assessment.metadata,
+        )
+        substantial = [p for p in paragraphs if is_substantial_prose(p)]
+        structure.body_paragraph_count = structure.body_run_paragraph_count = len(
+            substantial
+        )
+        structure.body_run_char_count = sum(map(len, substantial))
+        structure.explicit_body_container = bool(substantial)
+        structure.substantive_body_container = bool(substantial)
+        trusted_container_scope = bool(sections)
+    body_ok = trusted_container_scope and (
+        structure_accepts_fulltext(structure)
+        or body_metrics_are_sufficient(metrics, assessment.provider)
     )
 
-    metrics = body_metrics(
-        assessment.markdown_text,
-        assessment.metadata,
-        section_hints=assessment.section_hints,
-    )
     metrics.update(
         {
             "body_run_paragraph_count": structure.body_run_paragraph_count,
@@ -674,6 +699,7 @@ def assess_html_fulltext_availability(
     *,
     provider: str | None = None,
     html_text: str | None = None,
+    confirmed_body_sections: list[Section] | None = None,
     structure_html_text: str | None = None,
     structure_dom: BeautifulSoup | None = None,
     title: str | None = None,
@@ -693,6 +719,7 @@ def assess_html_fulltext_availability(
             provider=provider,
             html_text=html_text,
             structure_html_text=structure_html_text,
+            confirmed_body_sections=confirmed_body_sections,
             structure_dom=structure_dom,
             title=title,
             response_status=response_status,

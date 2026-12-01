@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15236
+token_estimate: 15284
 ---
 
 # Thermal adaptation best explains Bergmann’s and Allen’s Rules across ecologically diverse shorebirds
@@ -140,6 +140,24 @@ This research is possible thanks to the extraordinary efforts and expertise of c
 ## Author information
 
 1. Full lists of members and their affiliations appear in the Supplementary Information.
+
+### Consortia
+
+### Victorian Wader Study Group
+
+- Alexandra McQueen
+- , Marcel Klaassen
+- , Robyn Atkinson
+- , Roz Jessop
+- & Maureen Christie
+
+### Australasian Wader Studies Group
+
+- Marcel Klaassen
+- , Robyn Atkinson
+- , Roz Jessop
+- , Chris J. Hassell
+- & Maureen Christie
 
 ### Contributions
 

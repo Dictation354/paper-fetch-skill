@@ -228,3 +228,31 @@ def test_modern_cli_persists_source_order(tmp_path, capsys, monkeypatch):
         < markdown.rindex(OBSERVATION)
     )
     assert NOTE in markdown and "## References (18 total" in markdown
+
+
+def test_wrapped_main_and_adjacent_prose_keep_source_order():
+    from tests.golden_corpus import replay_springer_direct_html
+
+    fixture = golden_corpus_fixture_for_doi(MODERN)
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    original, _ = replay_springer_direct_html(fixture)
+    originals = [s for s in original.sections if s.kind == "body"]
+    assert len(originals) == 12
+    main = source.select_one(".c-article-body .main-content")
+    wrapper = main.wrap(source.new_tag("div"))
+    sibling = source.new_tag("p", id="independent-observation")
+    sibling.string = OBSERVATION
+    wrapper.insert_after(sibling)
+    responses = captured_table_pages(fixture)
+    responses[fixture.source_url] = http_response(
+        fixture.source_url, str(source).encode(), "text/html; charset=utf-8"
+    )
+    article, _ = replay_springer_direct_html(fixture, responses)
+    blocks = [s for s in article.sections if s.kind == "body"]
+    assert blocks[:-1] == originals
+    assert blocks[-1].source_selector == "#independent-observation"
+    assert all(source.select_one(s.source_selector) for s in blocks)
+    full = article.to_ai_markdown(max_tokens="full_text")
+    assert full.count(OBSERVATION) == 1 and full.index(OBSERVATION) > full.index(
+        originals[-1].heading
+    )

@@ -212,6 +212,7 @@ def render_container_markdown(
     section_content_selectors: tuple[str, ...] = ("div.c-article-section__content",),
     preserve_heading_levels: bool = False,
     retained: bool = False,
+    record_paragraph: Callable[[Tag], None] | None = None,
     section_boundary: Callable[[Tag | None, list[str]], None] | None = None,
     render_table_cell: Callable[[Any], str] | None = None,
 ) -> None:
@@ -300,6 +301,7 @@ def render_container_markdown(
                 level=level,
                 retained=True,
                 section_boundary=section_boundary,
+                record_paragraph=record_paragraph,
                 preserve_heading_levels=True,
             )
             if section_boundary:
@@ -365,12 +367,15 @@ def render_container_markdown(
                 preserve_heading_levels=preserve_heading_levels,
                 retained=retained,
                 section_boundary=section_boundary,
+                record_paragraph=record_paragraph,
                 render_table_cell=render_table_cell,
             )
             continue
         if child.name in {"p", "blockquote"}:
             text = render_clean_text_from_html(child, collapse_prose_line_breaks=True)
             if text:
+                if record_paragraph:
+                    record_paragraph(child)
                 lines.extend([text, ""])
             continue
         if child.name == "pre":
@@ -447,6 +452,7 @@ def render_container_markdown(
                 preserve_heading_levels=preserve_heading_levels,
                 retained=retained,
                 section_boundary=section_boundary,
+                record_paragraph=record_paragraph,
                 render_table_cell=render_table_cell,
             )
             continue
@@ -461,6 +467,7 @@ def render_container_markdown(
                 preserve_heading_levels=preserve_heading_levels,
                 retained=retained,
                 section_boundary=section_boundary,
+                record_paragraph=record_paragraph,
                 render_table_cell=render_table_cell,
             )
             continue

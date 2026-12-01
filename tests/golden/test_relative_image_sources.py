@@ -6,8 +6,10 @@ import pytest
 from bs4 import BeautifulSoup
 
 from paper_fetch.providers._atypon_browser_workflow_profiles import publisher_profile
-from paper_fetch.providers._springer_assets import extract_figure_assets
-from paper_fetch.providers._springer_dom import extract_html_extraction_sidecars
+from paper_fetch.providers._springer_assets import (
+    extract_asset_html_scopes,
+    extract_figure_assets,
+)
 from tests.golden_corpus import build_article_from_fixture
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
 from tests.support.acquired_publisher_inputs import CapturedSourceFixture, _record
@@ -123,9 +125,7 @@ def test_nature_protocol_relative_images_keep_source_rendition(doi, path, select
     assert original.startswith("//media.")
     expected = urljoin(record["final_url"], original)
 
-    cleaned = extract_html_extraction_sidecars(body.decode(), record["final_url"])[
-        "cleaned_html"
-    ]
+    cleaned, _ = extract_asset_html_scopes(body.decode(), record["final_url"])
     assets_before = extract_figure_assets(cleaned, record["final_url"])
     normalized = BeautifulSoup(cleaned, "lxml")
     for image in normalized.select('img[src^="//"]'):

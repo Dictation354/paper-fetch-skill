@@ -915,6 +915,12 @@ def body_metrics(
         section_hints=section_hints,
         noise_profile=noise_profile,
     )
+    return _body_metrics_from_blocks(filtered, metadata)
+
+
+def _body_metrics_from_blocks(
+    filtered: Mapping[str, Any], metadata: Mapping[str, Any]
+) -> dict[str, Any]:
     candidate = filtered["body_text"]
     char_count = len(candidate)
     word_count = count_words(candidate)
@@ -963,9 +969,15 @@ def has_sufficient_article_body(
         section_hints=section_hints,
         noise_profile=noise_profile,
     )
+    return body_metrics_are_sufficient(metrics, provider or noise_profile)
+
+
+def body_metrics_are_sufficient(
+    metrics: Mapping[str, Any], provider: str | None
+) -> bool:
     from ...provider_catalog import provider_body_text_thresholds
 
-    thresholds = provider_body_text_thresholds(provider or noise_profile)
+    thresholds = provider_body_text_thresholds(provider)
     if metrics["char_count"] < thresholds.short_body_min_chars:
         return False
     has_body_structure = (

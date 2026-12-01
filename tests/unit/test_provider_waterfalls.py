@@ -835,6 +835,7 @@ class PublisherWaterfallTests(unittest.TestCase):
                 springer_markdown,
                 "extract_html_payload",
                 return_value={
+                    "asset_scopes": ("", "", ""),
                     "markdown_text": f"# {SPRINGER_SAMPLE.title}\n\n## Abstract\n\nHTML abstract only.",
                     "abstract_sections": [
                         {
@@ -956,6 +957,7 @@ class PublisherWaterfallTests(unittest.TestCase):
                 springer_markdown,
                 "extract_html_payload",
                 return_value={
+                    "asset_scopes": ("", "", ""),
                     "markdown_text": f"# {SPRINGER_SAMPLE.title}\n\nAccess restricted.",
                     "abstract_sections": [],
                     "section_hints": [],
@@ -1010,6 +1012,7 @@ class PublisherWaterfallTests(unittest.TestCase):
                 springer_markdown,
                 "extract_html_payload",
                 return_value={
+                    "asset_scopes": ("", "", ""),
                     "markdown_text": f"# {SPRINGER_SAMPLE.title}\n\n## Abstract\n\nHTML abstract only.",
                     "abstract_sections": [
                         {
@@ -1081,6 +1084,7 @@ class PublisherWaterfallTests(unittest.TestCase):
                 springer_markdown,
                 "extract_html_payload",
                 return_value={
+                    "asset_scopes": ("", "", ""),
                     "markdown_text": f"# {SPRINGER_SAMPLE.title}\n\n## Abstract\n\nHTML abstract only.",
                     "abstract_sections": [
                         {

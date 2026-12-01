@@ -20,6 +20,30 @@ def _visible_key(text):
     return "".join(text.split())
 
 
+def test_graphical_abstract_and_numbered_figures_keep_source_order():
+    fixture = golden_corpus_fixture_for_doi("10.1038/s41522-026-01027-2")
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    images = source.select(
+        "section[data-title='Abstract'] figure img, .main-content figure img"
+    )
+    filenames = [node["src"].rsplit("/", 1)[1] for node in images]
+    assert len(filenames) == 8
+    article = build_article_from_fixture(fixture)
+    assert [
+        asset.original_url.rsplit("/", 1)[1]
+        for asset in article.assets
+        if asset.kind == "figure"
+    ] == filenames
+    abstract = next(
+        section for section in article.sections if section.kind == "abstract"
+    )
+    assert filenames[0] in abstract.text
+    markdown = article.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    assert markdown.count(filenames[0]) == 1
+
+
 def _assert_outside_main(article, rendered):
     # Inventory article paragraphs independently, starting outside the selected
     # main body. The exclusions below were inspected in these three captures.
@@ -189,7 +213,15 @@ def test_nature_news_preserves_its_teaser_and_published_corrections(suffix):
 
 
 @pytest.mark.parametrize(
-    "variant", ["original", "wrapper", "metrics", "open-access", "no-corrections"]
+    "variant",
+    [
+        "original",
+        "wrapper",
+        "metrics",
+        "open-access",
+        "former-fallback",
+        "no-corrections",
+    ],
 )
 def test_news_source_paragraphs_survive_provider_render(variant):
     fixture = golden_corpus_fixture_for_doi("10.1038/d41586-022-01795-9")
@@ -205,6 +237,15 @@ def test_news_source_paragraphs_survive_provider_render(variant):
     elif variant == "open-access":
         main.h2.name = "h3"
         main.h3.string = "Open Access"
+    elif variant == "former-fallback":
+        main.wrap(source.new_tag("div"))
+        main.h2.name = "h3"
+        main.h3.string = "Open Access"
+        main.h2.string = "Permissions"
+        paragraphs[0]["data-variable"] = "weekly-article-metrics"
+        assert not main.css.match(
+            ".c-article-main-column > div.c-article-body.main-content"
+        )
     elif variant == "no-corrections":
         source.select_one(".c-article-corrections__container").decompose()
     url = fixture.source_url
@@ -221,6 +262,7 @@ def test_news_source_paragraphs_survive_provider_render(variant):
         assert blocks.count(key) == 1
         position = blocks.index(key, position + 1)
     body = [s for s in article.sections if s.kind == "body"]
+    assert all(source.select_one(s.source_selector) for s in body)
     assert len(body) == 3
     assert "You have full access to this article" not in rendered
     assert ("Updates & Corrections" in rendered) == (variant != "no-corrections")
@@ -235,3 +277,34 @@ def test_news_source_paragraphs_survive_provider_render(variant):
                 ]
             )
         )
+
+
+def test_wrapped_author_notes_and_independent_paragraph_keep_original_owner():
+    fixture = golden_corpus_fixture_for_doi("10.1038/s41467-018-07899-z")
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    notes = source.select_one(
+        "#author-information-content > ol.c-article-author-information__list"
+    )
+    expected = [li.get_text(" ", strip=True) for li in notes.select("li")]
+    wrapper = notes.wrap(source.new_tag("div"))
+    paragraph = source.new_tag("p")
+    paragraph.string = "The research teams contributed independent annotations."
+    wrapper.insert_before(paragraph)
+    article, _ = replay_springer_direct_html(
+        fixture,
+        {
+            fixture.source_url: http_response(
+                fixture.source_url, str(source).encode(), "text/html; charset=utf-8"
+            )
+        },
+    )
+    owner = next(
+        s for s in article.sections if s.source_selector == "#author-information"
+    )
+    assert owner.kind == "back_matter"
+    markdown = visible_markdown(article.to_ai_markdown(max_tokens="full_text"))
+    cursor = 0
+    for text in [paragraph.string, *expected]:
+        assert text in visible_markdown(owner.text) and markdown.count(text) == 1
+        cursor = markdown.index(text, cursor) + len(text)
+    assert "View author publications" not in markdown

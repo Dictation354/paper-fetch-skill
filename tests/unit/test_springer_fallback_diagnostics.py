@@ -305,3 +305,84 @@ def test_springerlink_bilingual_preview_receipt(route, heading, monkeypatch, tmp
                 s.heading not in {"摘要", "PDF preview", "Article Highlights"}
                 for s in body_sections
             )
+
+
+def test_confirmed_metrics_prose_equal_to_abstract_counts_at_its_source():
+    doi = "10.1007/example"
+    url = f"https://link.springer.com/article/{doi}"
+    text = (
+        "Monitoring permissions at each station identified a seasonal shift in the observed temperatures. "
+        * 3
+    )
+    html = f"""<article id="main"><div class="c-article-body">
+    <section aria-labelledby="Abs1"><h2 id="Abs1">Abstract</h2><p>{text}</p></section>
+    <div class="main-content"><section><h2 id="measurement">Metrics</h2><p>{text}</p></section></div>
+    </div></article>"""
+    transport = FixtureHtmlTransport(
+        {url: http_response(url, html.encode(), "text/html")}
+    )
+    with RuntimeContext(env={}, transport=transport) as context:
+        result = SpringerClient(transport, {}).fetch_result(
+            doi, {"doi": doi, "landing_page_url": url}, None, context=context
+        )
+    assert result.article.quality.has_fulltext
+    metrics = result.content.diagnostics["availability_diagnostics"]["body_metrics"]
+    assert metrics["text"] == text.strip() and metrics["body_block_count"] == 1
+    assert (
+        result.article.to_ai_markdown(max_tokens="full_text").count(text.strip()) == 2
+    )
+    assert [s.source_selector for s in result.article.sections] == [
+        "#Abs1",
+        "#measurement",
+    ]
+
+
+@pytest.mark.parametrize(
+    "abstract,kind", [("", "metadata_only"), ("Public abstract.", "abstract_only")]
+)
+def test_retained_partial_is_article_scoped_on_envelope_readback(abstract, kind):
+    from paper_fetch.models import Section, article_from_markdown
+    from paper_fetch.models.codec import envelope_from_payload
+    from paper_fetch.models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+
+    article = article_from_markdown(
+        source="springer_html",
+        doi="10.1007/example",
+        metadata={"abstract": abstract},
+        markdown_text="",
+        body_sections=[
+            Section("Metrics", 2, "body", "One public measurement.", "#measure")
+        ],
+        quality_flags=[QUALITY_FLAG_RETAINED_SOURCE_SECTIONS],
+    )
+    envelope = FetchEnvelope(
+        doi=article.doi,
+        source=article.source,
+        article=article,
+        markdown=article.to_ai_markdown(max_tokens="full_text"),
+    )
+    payload = envelope.to_dict()
+    restored = envelope_from_payload(payload)
+    assert restored.quality.content_kind == kind and not restored.quality.has_fulltext
+    assert restored.article.sections == article.sections
+    assert restored.article.to_ai_markdown(max_tokens="full_text") == envelope.markdown
+    from paper_fetch.delivery.fetch_cache import cached_payload_satisfies_request
+    from paper_fetch.delivery.requests import FetchPaperRequest
+
+    strict = FetchPaperRequest(
+        query=article.doi, strategy={"allow_metadata_only_fallback": False}
+    )
+    assert not cached_payload_satisfies_request(payload, strict)
+    assert not cached_payload_satisfies_request(
+        {
+            **payload,
+            "quality": {
+                **payload["quality"],
+                "content_kind": "fulltext",
+                "has_fulltext": True,
+            },
+        },
+        FetchPaperRequest(query=article.doi),
+    )
+    payload["quality"]["flags"].remove(QUALITY_FLAG_RETAINED_SOURCE_SECTIONS)
+    assert envelope_from_payload(payload).quality.has_fulltext

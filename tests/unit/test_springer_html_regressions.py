@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 
 from paper_fetch.http import HttpTransport
 from paper_fetch.markdown.citations import normalize_inline_citation_markdown
+from paper_fetch.models import Section
 from paper_fetch.providers import (
     _springer_assets,
     _springer_dom,
@@ -25,6 +26,33 @@ from paper_fetch.utils import normalize_text
 
 
 class SpringerHtmlRegressionTests(unittest.TestCase):
+    def test_recommendation_card_alone_does_not_establish_article_ownership(self):
+        html = """<main><article class="c-article-recommendations-card">
+        <div class="c-article-body"><p>A recommended paper.</p></div></article></main>"""
+        payload = _springer_markdown.extract_html_payload(
+            html, "https://www.nature.com/articles/example"
+        )
+        self.assertEqual(payload["confirmed_body_sections"], [])
+        self.assertEqual(payload["markdown_text"], "")
+
+    def test_bibliography_inside_research_section_keeps_its_heading(self):
+        html = """<article><div class="c-article-body">
+        <section aria-labelledby="survey"><h2 id="survey">Survey results</h2>
+        <ol class="c-article-references"><li class="c-article-references__item" data-counter="1.">
+        <p class="c-article-references__text" id="ref-CR1">Earlier work.</p></li></ol>
+        <p>Transect measurements.</p></section></div></article>"""
+        payload = _springer_markdown.extract_html_payload(
+            html, "https://www.nature.com/articles/example"
+        )
+        self.assertEqual([r["raw"] for r in payload["references"]], ["Earlier work."])
+        self.assertEqual(
+            [
+                (s.heading, s.text.strip(), s.source_selector)
+                for s in payload["body_sections"]
+            ],
+            [("Survey results", "Transect measurements.", "#survey")],
+        )
+
     def test_keywords_preserve_visible_order_and_merge_existing_metadata(self):
         html = """<head><meta name="citation_keywords" content="Second"></head>
         <article id="main"><div id="article-info-content"><ul class="c-article-subject-list">
@@ -148,35 +176,30 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
                 self.assertIn("Preserved box prose.", payload["cleaned_html"])
                 self.assertNotIn("Hidden interface text.", payload["cleaned_html"])
 
-    def test_springer_nature_license_cleanup_uses_creative_commons_link(self) -> None:
-        soup = BeautifulSoup(
-            """
-            <article>
-              <p id="license">This article is licensed under
-                <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-              </p>
-              <p id="body">The phrase creative commons alone is body text here.</p>
-            </article>
-            """,
-            "html.parser",
+    def test_former_article_fallback_keeps_research_next_to_publisher_components(self):
+        html = """<article><section><h3>Open Access</h3>
+        <p data-measurement="article-metrics">Measured access increased.</p>
+        <h3>Permissions</h3><div class="c-article-metrics-bar__wrapper">
+        <ul class="c-article-metrics-bar"><li data-test="access-count">
+        <p class="c-article-metrics-bar__count">Toolbar count.</p>
+        <p>Independent permissions measurement.</p></li></ul></div></section>
+        <section><div id="rightslink-section"><h2 id="rightslink">Rights and permissions</h2>
+        <div id="rightslink-content"><p>License boilerplate <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>.</p>
+        <p>Research on licensing outcomes.</p></div></div></section></article>"""
+        payload = _springer_markdown.extract_html_payload(
+            html, "https://www.nature.com/articles/example"
         )
-
-        html_springer_nature._prune_springer_nature_chrome(soup)
-
-        self.assertIsNone(soup.find(id="license"))
-        self.assertIsNotNone(soup.find(id="body"))
-
-    def test_springer_nature_heading_normalization_comes_from_provider_rules(
-        self,
-    ) -> None:
-        soup = BeautifulSoup(
-            "<section><h2>Online Methods</h2><p>Protocol.</p></section>", "html.parser"
-        )
-
-        self.assertEqual(
-            html_springer_nature._normalized_nature_section_heading(soup.section),
-            "Methods",
-        )
+        markdown = payload["markdown_text"]
+        for fragment in (
+            "### Open Access",
+            "Measured access increased.",
+            "### Permissions",
+            "Independent permissions measurement.",
+            "Research on licensing outcomes.",
+        ):
+            self.assertEqual(markdown.count(fragment), 1)
+        self.assertNotIn("License boilerplate", markdown)
+        self.assertNotIn("Toolbar count", markdown)
 
     def test_extract_numbered_references_from_springer_html_preserves_labels(
         self,
@@ -924,12 +947,11 @@ def test_recognized_empty_main_does_not_reparse_page_markdown():
     assert partial.quality.content_kind == "abstract_only"
     assert "Funding statement." in partial.to_ai_markdown(max_tokens="full_text")
 
-    assert (
-        _springer_markdown.extract_html_payload(
-            "<article><p>A magazine</p></article>", url
-        ).get("body_sections")
-        is None
-    )
+    assert _springer_markdown.extract_html_payload(
+        "<article><p>A magazine</p></article>", url
+    ).get("body_sections") == [
+        Section("", 2, "body", "A magazine", "article > p:nth-of-type(1)")
+    ]
 
 
 def test_nature_image_only_section_with_download_survives_serialization():

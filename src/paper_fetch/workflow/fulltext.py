@@ -13,6 +13,7 @@ from ..failure import FailureDiagnostics
 from ..http import RequestFailure
 from ..logging_utils import emit_structured_log
 from ..models import ArticleModel, AssetProfile, metadata_only_article
+from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..provider_catalog import (
     acquisition_for_provider_route,
     is_official_provider,
@@ -319,6 +320,14 @@ def _try_official_provider(
                 warnings=warnings,
                 trace=merge_trace(events, workflow_trace),
             )
+        if QUALITY_FLAG_RETAINED_SOURCE_SECTIONS in article.quality.flags:
+            if strategy.allow_metadata_only_fallback:
+                return finalize_article(
+                    article,
+                    warnings=warnings,
+                    trace=merge_trace(events, workflow_trace),
+                )
+            return None
         if article.quality.content_kind == ABSTRACT_ONLY:
             emit_structured_log(
                 logger,

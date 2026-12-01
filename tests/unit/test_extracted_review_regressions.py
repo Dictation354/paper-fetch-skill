@@ -10,10 +10,10 @@ from paper_fetch.providers._atypon_browser_workflow_postprocess import (
 )
 from paper_fetch.providers._html_section_markdown import render_container_markdown
 from paper_fetch.providers._ieee_html import _annotate_ieee_inline_media_blocks
-from paper_fetch.providers._springer_dom import _normalized_root_html
 from paper_fetch.providers.atypon_browser_workflow.normalization import (
     _normalize_special_blocks,
 )
+from paper_fetch.providers.html_springer_nature import prepare_nature_news_content
 
 
 def test_browser_list_item_keeps_already_rendered_formula_link_and_scripts():
@@ -66,8 +66,12 @@ def test_table_pipe_escaping_does_not_double_existing_tex_norm_delimiters():
 
 
 def test_nature_caption_retains_css_gap_before_credit():
-    _, root = _normalized_root_html("""<article><figure><figcaption>
+    root = BeautifulSoup(
+        """<article><figure><figcaption>
     <p class="figure__caption"><span class="u-mr-8">Caption.</span><span>Credit: Author</span></p>
-    </figcaption></figure><p><span>A</span><span>B</span></p></article>""")
+    </figcaption></figure><p><span>A</span><span>B</span></p></article>""",
+        "lxml",
+    )
+    prepare_nature_news_content(root.article)
     assert "Caption. Credit: Author" in root.figcaption.get_text()
     assert root.find_all("p")[-1].get_text() == "AB"

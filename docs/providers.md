@@ -807,6 +807,8 @@ PAPER_FETCH_ENV_FILE=/path/to/.env
 
 ### Springer
 
+当 HTML 中的公开段落不足以验收为全文时，Springer 继续尝试同篇 PDF。PDF 回退用尽且允许降级时，模型及 Markdown 按来源保留已核实的公开章节和所请求的资产记录。文章级 `quality.flags` 中的 `retained_source_sections_insufficient_body` 表示本次交付的全文证据不足。有摘要时 `content_kind=abstract_only`，无摘要时为 `metadata_only`，两者均为 `has_fulltext=false`。模型读回使用同一判定，旧模型缺少该标记时沿用原分类。CLI 保留既有阅读文件和退出码 1，全文缓存命中仍须通过统一验收。已确认的访问限制按原始响应执行。
+
 Springer direct HTML / direct HTTP PDF 路线没有额外必填 publisher env：
 
 - `provider_status()` 中会稳定表现为本地 `html_route` 已就绪

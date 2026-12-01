@@ -31,6 +31,7 @@ from ..models.codec import (
     quality_from_payload,
     trace_from_payload,
 )
+from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..publisher_identity import extract_doi, nature_doi_from_article_url, normalize_doi
 from ..runtime import RuntimeContext
 from ..utils import normalize_text, sanitize_filename
@@ -176,6 +177,10 @@ def cached_payload_satisfies_request(
         or (content_kind == "abstract_only" and not has_abstract)
     ):
         return False
+    flags = quality.get("flags")
+    if isinstance(flags, list) and QUALITY_FLAG_RETAINED_SOURCE_SECTIONS in flags:
+        if has_fulltext or not request.strategy.allow_metadata_only_fallback:
+            return False
     source = payload.get("source")
     if not isinstance(source, str):
         return False

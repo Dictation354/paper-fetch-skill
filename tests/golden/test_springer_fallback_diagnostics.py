@@ -79,3 +79,60 @@ def test_abstract_only_diagnostic_survives_successful_pdf_recovery(
     )
     assert any(expected_reason in code for code in acceptance.provenance.failure_codes)
     assert acceptance.overall != "complete"
+
+
+def test_early_release_retains_public_sections_after_pdf_failure(monkeypatch):
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.providers._pdf_common import PdfFetchFailure
+    from tests.support.markdown_presentation import visible_markdown
+
+    doi = "10.1038/s41419-026-09210-1"
+    record, body = _record(
+        doi, "acquisition/requested-templates-2026-09-16/article-response.html"
+    )
+    source = BeautifulSoup(body, "lxml")
+    url = record["requested_url"]
+    transport = FixtureHtmlTransport({url: _response(record, body)})
+    client = SpringerClient(transport, {})
+
+    def unavailable(attempt, **kwargs):
+        assert attempt.diagnostics.body_metrics["char_count"] == 0
+        raise PdfFetchFailure("pdf_download_failed", "Same-article PDF unavailable.")
+
+    monkeypatch.setattr(client, "_fetch_pdf_payload_from_html_attempt", unavailable)
+    with RuntimeContext(env={}, transport=transport) as context:
+        result = client.fetch_result(
+            doi,
+            {"doi": doi, "landing_page_url": url},
+            None,
+            asset_profile="all",
+            context=context,
+        )
+    restored = article_from_payload(result.article.to_dict())
+    assert restored.sections == result.article.sections
+    assert [a.original_url for a in restored.assets] == [
+        a.original_url for a in result.article.assets
+    ]
+    assert restored.to_ai_markdown(
+        asset_profile="all"
+    ) == result.article.to_ai_markdown(asset_profile="all")
+    assert restored.quality.content_kind == "abstract_only"
+    assert not restored.quality.has_fulltext
+    rendered = visible_markdown(
+        restored.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+    )
+    cursor = 0
+    for selector in [
+        "#Ack1-content > p",
+        "#Fun-content > p",
+        "#author-information-content ol.c-article-author-information__list li",
+    ]:
+        node = source.select_one(selector)
+        expected = " ".join(node.stripped_strings)
+        assert rendered.count(expected) == 1
+        cursor = rendered.index(expected, cursor) + len(expected)
+    link = source.select_one("[data-test='supp-info-link']")
+    assert link["href"] in [a.original_url for a in restored.assets]
+    assert link["href"] in restored.to_ai_markdown(
+        asset_profile="all", max_tokens="full_text"
+    )
