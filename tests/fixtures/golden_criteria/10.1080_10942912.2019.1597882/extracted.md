@@ -6,10 +6,15 @@ source: "tandf_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7127
+token_estimate: 7228
 ---
 
 # Anticholinergic and antidiabetic effects of isoeugenol from clove ( <i>Eugenia caryophylata</i> ) oil
+
+Fevzi Topal
+
+Gumushane Vocational School, Department of Chemical and Chemical Processing Technologies, Laboratory Technology Program, Gumushane University, Gumushane, Turkey
+Correspondence [topalfevzi@hotmail.com](mailto:topalfevzi@hotmail.com)
 
 ## ABSTRACT
 
@@ -93,7 +98,7 @@ Evaluation of the effects of the isoeugenol on AChE, α-amylase, and α-glycosid
 
 <sup>a</sup> Ki values could not be determined for α-amylase enzyme.
 
-<sup>b</sup> It was used as positive control for α-amylase and α-glycosidase enzymes and determined as µM levels, which taken from literatures.<sup>\[37,38\]</sup>
+<sup>b</sup> It was used as positive control for α-amylase and α-glycosidase enzymes and determined as µM levels, which taken from literatures.<sup>\[[37](https://www.tandfonline.com/doi/full/10.1080/10942912.2019.1597882#cit0037),[38](https://www.tandfonline.com/doi/full/10.1080/10942912.2019.1597882#cit0038)\]</sup>
 
 <sup>c</sup> Tacrine was used as a positive control for acetylcholinesterase (AChE) enzyme.
 

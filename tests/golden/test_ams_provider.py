@@ -680,3 +680,87 @@ def test_ams_inline_supplements_are_scoped_to_parent_and_deduplicated() -> None:
         )
         == []
     )
+
+
+def test_numbered_research_steps_keep_labels_and_stay_in_body(tmp_path):
+    from dataclasses import replace
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
+    )
+
+    fixture = golden_corpus_fixture_for_doi("10.1175/bams-d-24-0223.1")
+    doc = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    ordered = next(
+        group
+        for group in doc.select("#articleBody ol.label-provided")
+        if group.select_one("li > span.mr-1").get_text(strip=True) == "1)"
+    )
+    lines = [li.get_text(" ", strip=True) for li in ordered.select(":scope > li")]
+    assert len(lines) == 8
+    reference_count = len(doc.select(".refSection .reference > p.citationText"))
+    assert reference_count > 0
+
+    def verify(source, steps):
+        article = article_from_payload(build_article_from_fixture(source).to_dict())
+        assert len(article.references) == reference_count
+        [section] = [s for s in article.sections if steps[0] in s.text]
+        assert section.kind == "body"
+        for refs in ("all", "none"):
+            output = article.to_ai_markdown(include_refs=refs, max_tokens="full_text")
+            assert output.count("\n".join(steps)) == 1
+        return section
+
+    verify(fixture, lines)
+    wrapper = doc.new_tag(
+        "section", attrs={"data-title": "References", "id": "research-steps"}
+    )
+    ordered.wrap(wrapper)
+    headline = doc.new_tag("h3")
+    headline.string = "References"
+    wrapper.insert(0, headline)
+    # A literal initial in the first step is part of its prose.
+    ordered.select_one("li > span + span").insert(0, "I. ")
+    lines[0] = lines[0].replace("1) ", "1) I. ", 1)
+    path = tmp_path / "article.html"
+    path.write_text(str(doc))
+    binding = dict(
+        fixture.baseline_input,
+        path=str(path),
+        source_url=fixture.source_url,
+        route_kind=fixture.route_kind,
+    )
+    section = verify(
+        replace(fixture, sample=dict(fixture.sample, baseline_input=binding)), lines
+    )
+    assert section.heading == "References"
+
+
+def test_author_affiliations_keep_popup_owner_and_exclude_search_controls():
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import build_article_from_fixture
+
+    fixture = golden_corpus_fixture_for_doi("10.1175/aies-d-23-0093.1")
+    doc = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    header = doc.select_one("#mainContent .type-index-card:has(h1)")
+    cards = header.select(".contributor-details-block > .contributor-details-pop-up")
+    assert len(cards) == 16
+    article = article_from_payload(build_article_from_fixture(fixture).to_dict())
+    output = article.to_ai_markdown(include_refs="none", max_tokens="full_text")
+    previous = 0
+    for card in cards:
+        name = card.select_one(".contributor-details-pop-up-name").get_text(strip=True)
+        field = card.select_one(".contributor-details-pop-up-affiliation")
+        # The article's address precedes the search prompt in this capture.
+        raw = field.get_text("", strip=False).split("Search for other papers by", 1)[0]
+        address = " ".join(raw.split())
+        [note] = [s for s in article.sections if s.source_selector == "#" + card["id"]]
+        assert (note.kind, note.text) == ("front_matter", f"**{name}** {address}")
+        assert output.count(note.text) == 1
+        previous = output.index(note.text, previous) + len(note.text)
+    assert previous < output.index("## Abstract")
+    assert "Search for other papers by" not in output
+    assert "scholar.google.com/scholar?" not in output

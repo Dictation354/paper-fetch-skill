@@ -6,10 +6,39 @@ source: "tandf_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10307
+token_estimate: 10597
 ---
 
 # An optimal composite interval index to produce remote-sensing time-series data
+
+Yang Chen
+
+a State Key Laboratory of Earth Surface Processes and Resource Ecology, Institute of Remote Sensing Science and Engineering, Faculty of Geographical Science, Beijing Normal University, Beijing, China;b Aerospace Information Research Institute, Chinese Academy of Sciences, Beijing, China
+
+Jin Chen
+
+a State Key Laboratory of Earth Surface Processes and Resource Ecology, Institute of Remote Sensing Science and Engineering, Faculty of Geographical Science, Beijing Normal University, Beijing, China
+
+Lijun Zuo
+
+b Aerospace Information Research Institute, Chinese Academy of Sciences, Beijing, China
+
+Ping Huang
+
+c Institute of Remote Sensing and Digital Agriculture, Sichuan Academy of Agricultural Sciences, Chengdu, Sichuan, China
+
+Changping Huang
+
+b Aerospace Information Research Institute, Chinese Academy of Sciences, Beijing, China
+
+Zhifen Chen
+
+d Xiongan Research Institute, China Academy of Urban Planning and Design, Beijing, China
+
+Ruyin Cao
+
+e School of Resources and Environment, University of Electronic Science and Technology of China, Chengdu, Sichuan, China
+Correspondence [cao.ruyin@uestc.edu.cn](mailto:cao.ruyin@uestc.edu.cn)
 
 ## ABSTRACT
 

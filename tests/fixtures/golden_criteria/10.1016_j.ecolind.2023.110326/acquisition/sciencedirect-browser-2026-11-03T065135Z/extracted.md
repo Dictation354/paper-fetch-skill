@@ -230,11 +230,11 @@ GOSIF data are available at [http://data.globalecology.unh.edu/data/GOSIF\_v2/](
 
 3. <a id="elsevier-h0015"></a>M.R. Allen, S.F.B. Tett Checking for model consistency in optimal fingerprinting Clim. Dyn., 15 (6) (1999), pp. 419-434 [Allen and Tett, 1999]
 
-4. <a id="elsevier-h0020"></a>J. Barichivich, K.R. Briffa, R.B. Myneni, T.J. Osborn, T.M. Melvin, P. Ciais, S. Piao, C. Tucker Large-scale variations in the vegetation growing season and annual cycle of atmospheric CO2 at high northern latitudes from 1950 to 2011 Glob. Chang Biol., 19 (10) (2013), pp. 3167-3183. 10.1111/gcb.12283 [Barichivich et al., 2013]
+4. <a id="elsevier-h0020"></a>J. Barichivich, K.R. Briffa, R.B. Myneni, T.J. Osborn, T.M. Melvin, P. Ciais, S. Piao, C. Tucker Large-scale variations in the vegetation growing season and annual cycle of atmospheric CO<sub>2</sub> at high northern latitudes from 1950 to 2011 Glob. Chang Biol., 19 (10) (2013), pp. 3167-3183. 10.1111/gcb.12283 [Barichivich et al., 2013]
 
 5. <a id="elsevier-h0025"></a>B.H. Braswell, D.S. Schimel, E. Linder, B. Moore Iii The response of global terrestrial ecosystems to interannual temperature variability Science, 278 (5339) (1997), pp. 870-873 [Braswell et al., 1997]
 
-6. <a id="elsevier-h0030"></a>R.E. Came, J.M. Eiler, J. Veizer, K. Azmy, U. Brand, C.R. Weidman Coupling of surface temperatures and atmospheric CO2 concentrations during the Palaeozoic era Nature, 449 (7159) (2007), pp. 198-201. 10.1038/nature06085 [Came et al., 2007]
+6. <a id="elsevier-h0030"></a>R.E. Came, J.M. Eiler, J. Veizer, K. Azmy, U. Brand, C.R. Weidman Coupling of surface temperatures and atmospheric CO<sub>2</sub> concentrations during the Palaeozoic era Nature, 449 (7159) (2007), pp. 198-201. 10.1038/nature06085 [Came et al., 2007]
 
 7. <a id="elsevier-h0035"></a>A. Chen, J. Mao, D. Ricciuto, J. Xiao, C. Frankenberg, X. Li, P.E. Thornton, L. Gu, A.K. Knapp Moisture availability mediates the relationship between terrestrial gross primary production and solar-induced chlorophyll fluorescence: Insights from global-scale variations Glob. Chang Biol., 27 (6) (2021), pp. 1144-1156. 10.1111/gcb.15373 [Chen et al., 2021]
 
@@ -280,7 +280,7 @@ GOSIF data are available at [http://data.globalecology.unh.edu/data/GOSIF\_v2/](
 
 28. <a id="elsevier-h0140"></a>B. Jia, G. Zhou Estimation of global karst carbon sink from 1950s to 2050s using response surface methodology Geo. Spat. Inf. Sci. (2023), pp. 1-18 [Jia and Zhou, 2023]
 
-29. <a id="elsevier-h0145"></a>T.F. Keenan, X. Luo, M.G. Kauwe, B.E. Medlyn, I.C. Prentice, B.D. Stocker, N. Smith, C. Terrer, H. Wang, Y. Zhang, S. Zhou A constraint on historic growth in global photosynthesis due to increasing CO2 Nature, 600 (2021), pp. 253-258. 10.1038/s41586-021-04096-9 [Keenan et al., 2021]
+29. <a id="elsevier-h0145"></a>T.F. Keenan, X. Luo, M.G. Kauwe, B.E. Medlyn, I.C. Prentice, B.D. Stocker, N. Smith, C. Terrer, H. Wang, Y. Zhang, S. Zhou A constraint on historic growth in global photosynthesis due to increasing CO<sub>2</sub> Nature, 600 (2021), pp. 253-258. 10.1038/s41586-021-04096-9 [Keenan et al., 2021]
 
 30. <a id="elsevier-h0150"></a>T.F. Keenan, W.J. Riley Greening of the land surface in the world’s cold regions consistent with recent warming Nat. Clim. Change, 8 (9) (2018), pp. 825-828. 10.1038/s41558-018-0258-y [Keenan and Riley, 2018]
 
@@ -350,7 +350,7 @@ GOSIF data are available at [http://data.globalecology.unh.edu/data/GOSIF\_v2/](
 
 63. <a id="elsevier-h0315"></a>G.-R. Walther, E. Post, P. Convey, A. Menzel, C. Parmesan, T.J.C. Beebee, J.-M. Fromentin, O. Hoegh-Guldberg, F. Bairlein Ecological responses to recent climate change Nature, 416 (6879) (2002), pp. 389-395 [Walther et al., 2002]
 
-64. <a id="elsevier-h0320"></a>S. Wang, Y. Zhang, W. Ju, J.M. Chen, P. Ciais, A. Cescatti, J. Sardans, I.A. Janssens, M. Wu, J.A. Berry, E. Campbell, M. Fernández-Martínez, R. Alkama, S. Sitch, P. Friedlingstein, W.K. Smith, W. Yuan, W. He, D. Lombardozzi, M. Kauts, D. Zhu, S. Lienert, E. Kato, B. Poulter, T.G.M. Sanders, I. Krüger, R. Wang, N. Zeng, H. Tian, N. Vuichard, A.K. Jain, A. Wiltshire, V. Haverd, D.S. Goll, J. Peñuelas Recent global decline of CO2 fertilization effects on vegetation photosynthesis Science, 370 (6522) (2020), pp. 1295-1300. 10.1126/science.abb7772 [Wang et al., 2020]
+64. <a id="elsevier-h0320"></a>S. Wang, Y. Zhang, W. Ju, J.M. Chen, P. Ciais, A. Cescatti, J. Sardans, I.A. Janssens, M. Wu, J.A. Berry, E. Campbell, M. Fernández-Martínez, R. Alkama, S. Sitch, P. Friedlingstein, W.K. Smith, W. Yuan, W. He, D. Lombardozzi, M. Kauts, D. Zhu, S. Lienert, E. Kato, B. Poulter, T.G.M. Sanders, I. Krüger, R. Wang, N. Zeng, H. Tian, N. Vuichard, A.K. Jain, A. Wiltshire, V. Haverd, D.S. Goll, J. Peñuelas Recent global decline of CO<sub>2</sub> fertilization effects on vegetation photosynthesis Science, 370 (6522) (2020), pp. 1295-1300. 10.1126/science.abb7772 [Wang et al., 2020]
 
 65. <a id="elsevier-h0325"></a>M.A. White, P.E. Thornton, S.W. Running A continental phenology model for monitoring vegetation responses to interannual climatic variability Global Biogeochem. Cy., 11 (2) (1997), pp. 217-234 [White et al., 1997]
 

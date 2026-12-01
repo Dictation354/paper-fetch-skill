@@ -97,22 +97,33 @@ def extract_references(soup: Tag) -> list[dict[str, str | None]]:
     ]
 
 
+def keyword_groups(panel: Tag) -> list[Tag]:
+    groups = panel.select(":scope > .html-gwd-group")
+    if not groups:
+        return [panel]
+    return [
+        group
+        for group in groups
+        if (label := group.select_one(":scope > #html-keywords-title")) is not None
+        and label.get_text(strip=True).rstrip(":").casefold() == "keywords"
+    ]
+
+
 def extract_keywords(html_text: str) -> list[str]:
     soup = BeautifulSoup(html_text, choose_parser())
     keywords: list[str] = []
-    for container in soup.select("#html-keywords"):
-        if not isinstance(container, Tag):
-            continue
-        for title_node in list(container.select("#html-keywords-title")):
-            title_node.decompose()
-        for node in container.find_all("a"):
-            if isinstance(node, Tag):
-                extend_unique(keywords, [node.get_text(" ", strip=True)])
-        if keywords:
-            continue
-        text = normalize_text(container.get_text(" ", strip=True))
-        text = re.sub(r"^Keywords\s*:?\s*", "", text, flags=re.IGNORECASE)
-        extend_unique(keywords, re.split(r"\s*;\s*", text))
+    for panel in soup.select("#html-keywords"):
+        for group in keyword_groups(panel):
+            for label in group.select("#html-keywords-title"):
+                label.decompose()
+            if links := group.find_all("a"):
+                extend_unique(
+                    keywords, [node.get_text(" ", strip=True) for node in links]
+                )
+            else:
+                text = normalize_text(group.get_text(" ", strip=True))
+                text = re.sub(r"^Keywords\s*:?\s*", "", text, flags=re.IGNORECASE)
+                extend_unique(keywords, re.split(r"\s*;\s*", text))
     return keywords
 
 

@@ -157,8 +157,8 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         <p class="c-article-metrics-bar__count">Toolbar count.</p>
         <p>Independent permissions measurement.</p></li></ul></div></section>
         <section><div id="rightslink-section"><h2 id="rightslink">Rights and permissions</h2>
-        <div id="rightslink-content"><p>License boilerplate <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>.</p>
-        <p>Research on licensing outcomes.</p></div></div></section></article>"""
+        <div id="rightslink-content"><p><b>Open Access</b> This article is licensed under the Creative Commons licence. To view a copy visit <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>.</p>
+        <p>Research on <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">licensing outcomes</a>.</p></div></div></section></article>"""
         payload = _springer_markdown.extract_html_payload(
             html, "https://www.nature.com/articles/example"
         )
@@ -168,10 +168,10 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
             "Measured access increased.",
             "### Permissions",
             "Independent permissions measurement.",
-            "Research on licensing outcomes.",
+            "Research on [licensing outcomes]",
         ):
             self.assertEqual(markdown.count(fragment), 1)
-        self.assertNotIn("License boilerplate", markdown)
+        self.assertNotIn("To view a copy visit", markdown)
         self.assertNotIn("Toolbar count", markdown)
 
     def test_extract_numbered_references_from_springer_html_preserves_labels(

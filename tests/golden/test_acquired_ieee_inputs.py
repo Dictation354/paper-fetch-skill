@@ -190,3 +190,38 @@ def test_captured_stamp_pdf_current_provider_and_final_article():
         build_envelope(article), asset_profile="none", doi=DOI, expected_doi=DOI
     )
     assert acceptance.overall == "degraded"
+
+
+def test_scripted_figure_link_preserves_the_source_image_and_caption(tmp_path):
+    from dataclasses import replace
+    from urllib.parse import urljoin
+
+    from bs4 import BeautifulSoup
+
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
+    )
+    from tests.support.markdown_presentation import visible_markdown
+
+    fixture = golden_corpus_fixture_for_doi(DOI)
+    source = BeautifulSoup(fixture.raw_path.read_text().split("?>", 1)[-1], "lxml")
+    figure = source.select_one("#article #fig1")
+    link = figure.select_one(".img-wrap > a")
+    caption = figure.select_one(".figcaption p").get_text(" ", strip=True)
+    url = urljoin(fixture.source_url, link.img["src"])
+    link["href"] = "javascript:openViewer()"
+    path = tmp_path / "original.html"
+    path.write_text(str(source))
+    fixture = replace(
+        fixture,
+        sample=dict(
+            fixture.sample, baseline_input=dict(fixture.baseline_input, path=str(path))
+        ),
+    )
+    article = build_article_from_fixture(fixture)
+    image = next(a for a in article.assets if a.original_url == url)
+    section = next(s for s in article.sections if image.path in s.text)
+    assert " ".join(caption.split()[:9]) in visible_markdown(section.text)
+    output = article.to_ai_markdown(max_tokens="full_text", asset_profile="all")
+    assert output.count(f"]({image.path})") == 1

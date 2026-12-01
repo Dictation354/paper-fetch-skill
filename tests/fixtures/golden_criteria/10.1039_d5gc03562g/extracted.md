@@ -12,12 +12,58 @@ acquisition:
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10350
+token_estimate: 10772
 ---
 
 # Photocatalytic upcycling of PET into methane, hydrogen and high-value liquid products
 
+Madeline Weisweiller
+
+<sup><em>a</em></sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
+
+[0009-0001-6101-4735](https://orcid.org/0009-0001-6101-4735)
+
+Adrian Ertl
+
+<sup><em>a</em></sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
+
+Cornelia von Baeckmann
+
+<sup><em>a</em></sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
+
+Anil Kumar Sihag
+
+<sup><em>b</em></sup> CEST – Centre for Electrochemistry and Surface Technology, Wr. Neustadt, Viktor-Kaplan-Straße 2 2700 Wiener Neustadt, Austria.
+
+<sup><em>c</em></sup> Institute of Applied Physics, TU Wien, Wiedner Hauptstraße 8, 1040, Vienna, Austria.
+
+Christian M. Pichler
+
+<sup><em>b</em></sup> CEST – Centre for Electrochemistry and Surface Technology, Wr. Neustadt, Viktor-Kaplan-Straße 2 2700 Wiener Neustadt, Austria.
+
+<sup><em>c</em></sup> Institute of Applied Physics, TU Wien, Wiedner Hauptstraße 8, 1040, Vienna, Austria.
+
+[0000-0001-7686-7215](https://orcid.org/0000-0001-7686-7215)
+
+Freddy Kleitz
+
+<sup><em>d</em></sup> Department of Functional Materials and Catalysis, Faculty of Chemistry, University of Vienna, Währinger Straße 42, 1090 Vienna, Austria.
+
+[0000-0001-6769-4180](https://orcid.org/0000-0001-6769-4180)
+
+Dominik Eder
+
+<sup><em>a</em></sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
+
+[0000-0002-5395-564X](https://orcid.org/0000-0002-5395-564X)
+
+Alexey Cherevan
+
+<sup><em>a</em></sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
+
 **Correspondence** Email: [alexey.cherevan@tuwien.ac.at](mailto:alexey.cherevan@tuwien.ac.at).
+
+[0000-0001-8934-6371](https://orcid.org/0000-0001-8934-6371)
 
 ## Abstract
 

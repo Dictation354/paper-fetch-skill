@@ -3148,6 +3148,27 @@
         }
       }
     },
+    "tests/golden/test_publisher_author_cards.py": {
+      "default": {
+        "kind": "content",
+        "scope": "Author affiliations, credits and correspondence tied to the originating article-header card and rendered after model serialization.",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "asset",
+          "snapshot"
+        ]
+      }
+    },
+    "tests/golden/test_publisher_source_fidelity.py": {
+      "default": {
+        "kind": "content",
+        "scope": "Publisher source ownership, visible links and same-article structural variants after model serialization.",
+        "primary": ["source"],
+        "auxiliary": ["asset", "snapshot"]
+      }
+    },
     "tests/golden/test_retained_publisher_notes.py": {
       "default": {
         "kind": "content",

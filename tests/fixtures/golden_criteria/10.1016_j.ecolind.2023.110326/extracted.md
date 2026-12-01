@@ -6,10 +6,14 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10506
+token_estimate: 10614
 ---
 
 # Climate warming-induced phenology changes dominate vegetation productivity in Northern Hemisphere ecosystems
+
+## Correspondence
+
+Zhenfeng Shao ⁎ Corresponding author.
 
 ## Abstract
 
@@ -19,7 +23,7 @@ The climate change is expected to trigger changes in vegetation phenology, tempe
 
 ## Data availability
 
-GOSIF data are available at http://data.globalecology.unh.edu/data/GOSIF\_v2/; MODIS data are available at https://search.earthdata.nasa.gov/; FLUXNET2015 Dataset are available at https://fluxnet.org/data/fluxnet2015-dataset/; TerraClimate data are available at https://climatedataguide.ucar.edu/.
+GOSIF data are available at [http://data.globalecology.unh.edu/data/GOSIF\_v2/](http://data.globalecology.unh.edu/data/GOSIF_v2/); MODIS data are available at [https://search.earthdata.nasa.gov/](https://search.earthdata.nasa.gov/); FLUXNET2015 Dataset are available at [https://fluxnet.org/data/fluxnet2015-dataset/](https://fluxnet.org/data/fluxnet2015-dataset/); TerraClimate data are available at [https://climatedataguide.ucar.edu/](https://climatedataguide.ucar.edu/).
 
 ## 1 Introduction
 
@@ -45,25 +49,25 @@ In this study, we investigated trends in vegetation productivity (solar-induced 
 
 <a id="elsevier-s0020"></a>
 
-SIF is considered a great proxy for vegetation productivity in ecosystems (Guanter et al., 2014; Sun et al., 2017; Chen et al., 2021). The global product of SIF (GOSIF) dataset from 2001 to 2019 used in this study was developed using MODIS products and reanalysis data and orbiting carbon ervatory-2(OCO-2) (https://data.globalecology.unh.edu/data/GOSIF\_v2/). The GOSIF (hereinafter referred to as SIF) dataset contains three sub-datasets with temporal resolution of 8-day, monthly and yearly, and a spatial resolution of 0.05° ([Li and Xiao, 2019](#elsevier-b0180)). This study used SIF annual temporal resolution data as a proxy for vegetation productivity.
+SIF is considered a great proxy for vegetation productivity in ecosystems (Guanter et al., 2014; Sun et al., 2017; Chen et al., 2021). The global product of SIF (GOSIF) dataset from 2001 to 2019 used in this study was developed using MODIS products and reanalysis data and orbiting carbon ervatory-2(OCO-2) ([https://data.globalecology.unh.edu/data/GOSIF\_v2/](https://data.globalecology.unh.edu/data/GOSIF_v2/)). The GOSIF (hereinafter referred to as SIF) dataset contains three sub-datasets with temporal resolution of 8-day, monthly and yearly, and a spatial resolution of 0.05° ([Li and Xiao, 2019](#elsevier-b0180)). This study used SIF annual temporal resolution data as a proxy for vegetation productivity.
 
 #### 2.1.2 Gross primary productivity and net primary productivity
 
 <a id="elsevier-s0025"></a>
 
-GPP and NPP represent vegetation productivity, with larger numbers indicating greater productivity. In this study, GPP (2001 to 2019) were obtained from MODIS products (MOD17A2H Version 6, 8-day, 500 m, https://search.earthdata.nasa.gov/). The 8-day cumulative composite values were averaged as annual means with spatial resolution resampled to 0.05° for analysis. In addition, the NPP from 2001 to 2019 were obtained from MODIS products (MOD17A3HGF Version 6, annual, 500 m, https://search.earthdata.nasa.gov/) with a spatial resolution resampling of 0.05° for analysis.
+GPP and NPP represent vegetation productivity, with larger numbers indicating greater productivity. In this study, GPP (2001 to 2019) were obtained from MODIS products (MOD17A2H Version 6, 8-day, 500 m, [https://search.earthdata.nasa.gov/](https://search.earthdata.nasa.gov/)). The 8-day cumulative composite values were averaged as annual means with spatial resolution resampled to 0.05° for analysis. In addition, the NPP from 2001 to 2019 were obtained from MODIS products (MOD17A3HGF Version 6, annual, 500 m, [https://search.earthdata.nasa.gov/](https://search.earthdata.nasa.gov/)) with a spatial resolution resampling of 0.05° for analysis.
 
 #### 2.1.3 P<em>henology indicators</em>
 
 <a id="elsevier-s0030"></a>
 
-The phenology indicators with a spatial resolution of 500 m (2001 to 2019), including SOS, EOS, and GSL, were derived from the MODIS Land Cover Dynamics (MCD12Q2) product (https://search.earthdata.nasa.gov/) ([Ganguly et al., 2010](#elsevier-b0080)). They were resampled at a spatial resolution of 0.05° for analysis.
+The phenology indicators with a spatial resolution of 500 m (2001 to 2019), including SOS, EOS, and GSL, were derived from the MODIS Land Cover Dynamics (MCD12Q2) product ([https://search.earthdata.nasa.gov/](https://search.earthdata.nasa.gov/)) ([Ganguly et al., 2010](#elsevier-b0080)). They were resampled at a spatial resolution of 0.05° for analysis.
 
 #### 2.1.4 Land surface temperature
 
 <a id="elsevier-s0035"></a>
 
-LST were derived from the MODIS Land Surface Temperature (MOD11C3) product (https://search.earthdata.nasa.gov/) from 2001 to 2019, which has a spatial resolution of 0.05°. The correlation coefficient between LST and air temperature (Ts) from FLUXNET dataset is 0.946 (P < 0.01, [Fig. S1](#elsevier-s0120)). It should be noted that LST denotes vegetation canopy temperature and Ts denotes air temperature. Moreover, the LST from the MODIS was reported to correlate closely with the Ts (Sims et al., 2008; Ueyama et al., 2010). Therefore, LST is a good substitute for Ts for the analysis.
+LST were derived from the MODIS Land Surface Temperature (MOD11C3) product ([https://search.earthdata.nasa.gov/](https://search.earthdata.nasa.gov/)) from 2001 to 2019, which has a spatial resolution of 0.05°. The correlation coefficient between LST and air temperature (Ts) from FLUXNET dataset is 0.946 (P < 0.01, [Fig. S1](#elsevier-s0120)). It should be noted that LST denotes vegetation canopy temperature and Ts denotes air temperature. Moreover, the LST from the MODIS was reported to correlate closely with the Ts (Sims et al., 2008; Ueyama et al., 2010). Therefore, LST is a good substitute for Ts for the analysis.
 
 #### 2.1.5 Soil moisture
 
@@ -75,19 +79,19 @@ SM from 2001 to 2019 were obtained from the TerraClimate with a spatial resoluti
 
 <a id="elsevier-s0045"></a>
 
-The vegetation cover types were derived from the MODIS Land Cover Type (MCD12C1) product with the International Geosphere-Biosphere Programme (IGBP) classification scheme (https://search.earthdata.nasa.gov/). MODIS IGBP land cover data is an annual synthetic product with a spatial resolution of 0.05°. The vegetation types include evergreen needleleaf forests (ENF), evergreen broadleaf forests (EBF), deciduous needleleaf forests (DNF), deciduous broadleaf forests (DBF), mixed forests (MF), closed shrublands (CSH), open shrublands (OSH), woody savannas (WSA), savannas (SAV), grasslands (GRA), wetlands (WET), croplands (CRO), urban and built lands (UBL), and cropland/natural vegetation mosaics (CNV).
+The vegetation cover types were derived from the MODIS Land Cover Type (MCD12C1) product with the International Geosphere-Biosphere Programme (IGBP) classification scheme ([https://search.earthdata.nasa.gov/](https://search.earthdata.nasa.gov/)). MODIS IGBP land cover data is an annual synthetic product with a spatial resolution of 0.05°. The vegetation types include evergreen needleleaf forests (ENF), evergreen broadleaf forests (EBF), deciduous needleleaf forests (DNF), deciduous broadleaf forests (DBF), mixed forests (MF), closed shrublands (CSH), open shrublands (OSH), woody savannas (WSA), savannas (SAV), grasslands (GRA), wetlands (WET), croplands (CRO), urban and built lands (UBL), and cropland/natural vegetation mosaics (CNV).
 
 #### 2.1.7 Land model
 
 <a id="elsevier-s0050"></a>
 
-To further identify the controlling factors for the temporal dynamics of vegetation productivity, we used GPP simulated by the land model (CABLE, 2001–2016) under different forcing scenarios (https://zenodo.org/record/3629955#.YykVl8hlL15) ([Sitch et al., 2015](#elsevier-b0285)). The CABLE model was run in four scenarios (S0: constant CO<sub>2</sub>, climate change, and land cover change; S1: changing CO<sub>2</sub> concentration only; S2: changing CO<sub>2</sub> concentration and climate factors; S3: changing CO<sub>2</sub> concentration, climate factors, and land cover). These four scenario simulations enable us to quantify the impact of CO<sub>2</sub> fertilization (S1-S0), climate change (S2-S1) and land use cover change (S3-S2).
+To further identify the controlling factors for the temporal dynamics of vegetation productivity, we used GPP simulated by the land model (CABLE, 2001–2016) under different forcing scenarios ([https://zenodo.org/record/3629955#.YykVl8hlL15](https://zenodo.org/record/3629955%23.YykVl8hlL15)) ([Sitch et al., 2015](#elsevier-b0285)). The CABLE model was run in four scenarios (S0: constant CO<sub>2</sub>, climate change, and land cover change; S1: changing CO<sub>2</sub> concentration only; S2: changing CO<sub>2</sub> concentration and climate factors; S3: changing CO<sub>2</sub> concentration, climate factors, and land cover). These four scenario simulations enable us to quantify the impact of CO<sub>2</sub> fertilization (S1-S0), climate change (S2-S1) and land use cover change (S3-S2).
 
 #### 2.1.8 FLUXNET2015 dataset
 
 <a id="elsevier-s0055"></a>
 
-Flux tower observations were obtained from the FLUXNET2015 Dataset provided by the Global Energy Observations (https://fluxnet.org/data/fluxnet2015-dataset/). The FLUXNET dataset provides GPP estimates based on the respiration extrapolation method ([Reichstein et al., 2005](#elsevier-b0250)) and the light use efficiency method ([Lasslop et al., 2010](#elsevier-b0170)), and thus the mean values of GPP from these two methods were used as the phenological parameters. In addition, FLUXNET dataset also provides Ts and soil water content data (SWC). It should be noted that both SWC of FLUXNET and the SM of TerraClimate are indicators of soil moisture content, only differing in the names of the different products. To reflect long-term GPP and phenology dynamics, FLUXNET sites ([Fig. S2](#elsevier-s0120); [Table S1](#elsevier-s0120)) with no less than ten years of data were selected. We used Savitzky-Golay (SG) filtering to smooth the daily GPP curves for all 32 FLUXNET sites and then extracted the waiting parameters using the dynamic threshold method ([Cong et al., 2012](#elsevier-b0045)).
+Flux tower observations were obtained from the FLUXNET2015 Dataset provided by the Global Energy Observations ([https://fluxnet.org/data/fluxnet2015-dataset/](https://fluxnet.org/data/fluxnet2015-dataset/)). The FLUXNET dataset provides GPP estimates based on the respiration extrapolation method ([Reichstein et al., 2005](#elsevier-b0250)) and the light use efficiency method ([Lasslop et al., 2010](#elsevier-b0170)), and thus the mean values of GPP from these two methods were used as the phenological parameters. In addition, FLUXNET dataset also provides Ts and soil water content data (SWC). It should be noted that both SWC of FLUXNET and the SM of TerraClimate are indicators of soil moisture content, only differing in the names of the different products. To reflect long-term GPP and phenology dynamics, FLUXNET sites ([Fig. S2](#elsevier-s0120); [Table S1](#elsevier-s0120)) with no less than ten years of data were selected. We used Savitzky-Golay (SG) filtering to smooth the daily GPP curves for all 32 FLUXNET sites and then extracted the waiting parameters using the dynamic threshold method ([Cong et al., 2012](#elsevier-b0045)).
 
 ### 2.2 Data analysis
 
@@ -213,7 +217,7 @@ This work was supported in part by the National Natural Science Foundation of Ch
 
 <a id="elsevier-s0115"></a>
 
-Supplementary data to this article can be found online at https://doi.org/10.1016/j.ecolind.2023.110326.
+Supplementary data to this article can be found online at [https://doi.org/10.1016/j.ecolind.2023.110326](https://doi.org/10.1016/j.ecolind.2023.110326).
 
 ## Appendix A Supplementary data
 
@@ -233,11 +237,11 @@ The following are the Supplementary data to this article:
 
 3. <a id="elsevier-b0015"></a>M.R. Allen, S.F.B. Tett. 1999. Checking for model consistency in optimal fingerprinting. Clim. Dyn., 15(6): 419-434 [Allen and Tett, 1999]
 
-4. <a id="elsevier-b0020"></a>J. Barichivich, K.R. Briffa, R.B. Myneni, T.J. Osborn, T.M. Melvin, P. Ciais, S. Piao, C. Tucker. 2013. Large-scale variations in the vegetation growing season and annual cycle of atmospheric CO2 at high northern latitudes from 1950 to 2011. Glob. Chang Biol., 19(10): 3167-3183 [Barichivich et al., 2013]
+4. <a id="elsevier-b0020"></a>J. Barichivich, K.R. Briffa, R.B. Myneni, T.J. Osborn, T.M. Melvin, P. Ciais, S. Piao, C. Tucker. 2013. Large-scale variations in the vegetation growing season and annual cycle of atmospheric CO<sub>2</sub> at high northern latitudes from 1950 to 2011. Glob. Chang Biol., 19(10): 3167-3183 [Barichivich et al., 2013]
 
 5. <a id="elsevier-b0025"></a>B.H. Braswell, D.S. Schimel, E. Linder, B. Moore Iii. 1997. The response of global terrestrial ecosystems to interannual temperature variability. Science, 278(5339): 870-873 [Braswell et al., 1997]
 
-6. <a id="elsevier-b0030"></a>R.E. Came, J.M. Eiler, J. Veizer, K. Azmy, U. Brand, C.R. Weidman. 2007. Coupling of surface temperatures and atmospheric CO2 concentrations during the Palaeozoic era. Nature, 449(7159): 198-201 [Came et al., 2007]
+6. <a id="elsevier-b0030"></a>R.E. Came, J.M. Eiler, J. Veizer, K. Azmy, U. Brand, C.R. Weidman. 2007. Coupling of surface temperatures and atmospheric CO<sub>2</sub> concentrations during the Palaeozoic era. Nature, 449(7159): 198-201 [Came et al., 2007]
 
 7. <a id="elsevier-b0035"></a>A. Chen, J. Mao, D. Ricciuto, J. Xiao, C. Frankenberg, X. Li, P.E. Thornton, L. Gu, A.K. Knapp. 2021. Moisture availability mediates the relationship between terrestrial gross primary production and solar-induced chlorophyll fluorescence: Insights from global-scale variations. Glob. Chang Biol., 27(6): 1144-1156 [Chen et al., 2021]
 
@@ -283,7 +287,7 @@ The following are the Supplementary data to this article:
 
 28. <a id="elsevier-b0140"></a>B. Jia, G. Zhou. 2023. Estimation of global karst carbon sink from 1950s to 2050s using response surface methodology. Geo. Spat. Inf. Sci.: 1-18 [Jia and Zhou, 2023]
 
-29. <a id="elsevier-b0145"></a>T.F. Keenan, X. Luo, M.G. Kauwe, B.E. Medlyn, I.C. Prentice, B.D. Stocker, N. Smith, C. Terrer, H. Wang, Y. Zhang, S. Zhou. 2021. A constraint on historic growth in global photosynthesis due to increasing CO2. Nature, 600: 253-258 [Keenan et al., 2021]
+29. <a id="elsevier-b0145"></a>T.F. Keenan, X. Luo, M.G. Kauwe, B.E. Medlyn, I.C. Prentice, B.D. Stocker, N. Smith, C. Terrer, H. Wang, Y. Zhang, S. Zhou. 2021. A constraint on historic growth in global photosynthesis due to increasing CO<sub>2</sub>. Nature, 600: 253-258 [Keenan et al., 2021]
 
 30. <a id="elsevier-b0150"></a>T.F. Keenan, W.J. Riley. 2018. Greening of the land surface in the world’s cold regions consistent with recent warming. Nat. Clim. Change, 8(9): 825-828 [Keenan and Riley, 2018]
 
@@ -353,7 +357,7 @@ The following are the Supplementary data to this article:
 
 63. <a id="elsevier-b0315"></a>G.-R. Walther, E. Post, P. Convey, A. Menzel, C. Parmesan, T.J.C. Beebee, J.-M. Fromentin, O. Hoegh-Guldberg, F. Bairlein. 2002. Ecological responses to recent climate change. Nature, 416(6879): 389-395 [Walther et al., 2002]
 
-64. <a id="elsevier-b0320"></a>S. Wang, Y. Zhang, W. Ju, J.M. Chen, P. Ciais, A. Cescatti, J. Sardans, I.A. Janssens, M. Wu, J.A. Berry, E. Campbell, M. Fernández-Martínez, R. Alkama, S. Sitch, P. Friedlingstein, W.K. Smith, W. Yuan, W. He, D. Lombardozzi, M. Kauts, D. Zhu, S. Lienert, E. Kato, B. Poulter, T.G.M. Sanders, I. Krüger, R. Wang, N. Zeng, H. Tian, N. Vuichard, A.K. Jain, A. Wiltshire, V. Haverd, D.S. Goll, J. Peñuelas. 2020. Recent global decline of CO2 fertilization effects on vegetation photosynthesis. Science, 370(6522): 1295-1300 [Wang et al., 2020]
+64. <a id="elsevier-b0320"></a>S. Wang, Y. Zhang, W. Ju, J.M. Chen, P. Ciais, A. Cescatti, J. Sardans, I.A. Janssens, M. Wu, J.A. Berry, E. Campbell, M. Fernández-Martínez, R. Alkama, S. Sitch, P. Friedlingstein, W.K. Smith, W. Yuan, W. He, D. Lombardozzi, M. Kauts, D. Zhu, S. Lienert, E. Kato, B. Poulter, T.G.M. Sanders, I. Krüger, R. Wang, N. Zeng, H. Tian, N. Vuichard, A.K. Jain, A. Wiltshire, V. Haverd, D.S. Goll, J. Peñuelas. 2020. Recent global decline of CO<sub>2</sub> fertilization effects on vegetation photosynthesis. Science, 370(6522): 1295-1300 [Wang et al., 2020]
 
 65. <a id="elsevier-b0325"></a>M.A. White, P.E. Thornton, S.W. Running. 1997. A continental phenology model for monitoring vegetation responses to interannual climatic variability. Global Biogeochem. Cy., 11(2): 217-234 [White et al., 1997]
 

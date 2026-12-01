@@ -6,10 +6,14 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12562
+token_estimate: 12579
 ---
 
 # Developing an applied extreme heat vulnerability index utilizing socioeconomic and environmental data
+
+## Correspondence
+
+Daniel P. Johnson ∗ Corresponding author. Tel.: +1 317 274 1128.
 
 ## Abstract
 

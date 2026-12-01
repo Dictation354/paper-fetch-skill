@@ -6,10 +6,14 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 22248
+token_estimate: 22302
 ---
 
 # Local Energetics of Extratropical Transition: A Case Study of Typhoon Hagibis (2019)
+
+**Yeeun Kwon** School of Earth and Environmental Sciences, Seoul National University, Seoul, South Korea
+
+**Seok-Woo Son** School of Earth and Environmental Sciences, Seoul National University, Seoul, South Korea
 
 ## Abstract
 

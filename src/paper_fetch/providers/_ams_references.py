@@ -7,12 +7,24 @@ from ._html_references import _reference_doi, _reference_label, _reference_year
 from ._html_section_markdown import render_retained_text_from_html
 from ._reference_doi import reference_doi
 
+_REFERENCE_REGION = ".refSection, section[role=doc-bibliography], #bibliography"
+
 
 def take_references(scope, *, source_url: str) -> list[dict[str, str | None]]:
     references: list[dict[str, str | None]] = []
-    for bib in scope.select(
-        ".refSection, section[role=doc-bibliography], section[data-title=References], #bibliography"
-    ):
+    for bib in scope.select(f"{_REFERENCE_REGION}, section[data-title=References]"):
+        if not bib.css.match(_REFERENCE_REGION) and not bib.select_one(
+            ".refList .reference, .biblioentry .citation-content"
+        ):
+            # The plain article template also exposes a direct, numbered
+            # bibliography. In the research body the same title can head a list.
+            if not (
+                scope.name == "article"
+                and bib.parent is scope
+                and bib.select_one(":scope > ol > li")
+            ):
+                continue
+        bib["data-paper-fetch-section-kind"] = "back_matter"
         for entry in bib.select(
             ".refList .reference > p.citationText, :scope > ol > li, "
             ".biblioentry .citation-content"

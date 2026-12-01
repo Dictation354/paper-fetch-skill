@@ -418,7 +418,15 @@ def test_current_and_historical_rsc_sections_and_bibliography_match_source(
         ):
             assert _dom_key(note) in scientific_text_key(front)
             for email in note.select('a[href^="mailto:"]'):
-                assert front.count(email["href"]) == 1
+                owners = [
+                    c
+                    for c in source.select(".wi-authors .info-card-author")
+                    if any(
+                        a["href"] == email["href"]
+                        for a in c.select(".info-author-correspondence a[href]")
+                    )
+                ]
+                assert front.count(email["href"]) == max(1, len(owners))
         for owner in source.select(
             ".widget-items > .article-metadata-panel + .article-section-wrapper > .boxed-text"
         ):

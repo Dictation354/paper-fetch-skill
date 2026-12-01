@@ -6,10 +6,36 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14680
+token_estimate: 14883
 ---
 
 # Accelerated rate of vegetation green-up related to warming at northern high latitudes
+
+### Hoonyoung Park
+
+Department of Environmental Planning, Graduate School of Environmental Studies, Seoul National University, Seoul, Republic of Korea
+
+Institute for Sustainable Development (ISD), Seoul National University, Seoul, Republic of Korea
+
+### Sujong Jeong
+
+Corresponding Author
+
+Department of Environmental Planning, Graduate School of Environmental Studies, Seoul National University, Seoul, Republic of Korea
+
+Institute for Sustainable Development (ISD), Seoul National University, Seoul, Republic of Korea
+
+**Correspondence**
+
+Sujong Jeong, Department of Environmental Planning, Graduate School of Environmental Studies, Seoul National University, Seoul, Republic of Korea.
+
+Email: [sujong@snu.ac.kr](mailto:sujong@snu.ac.kr)
+
+### Josep Peñuelas
+
+CSIC, Global Ecology Unit CREAF-CSIC-UAB, Bellaterra, Spain
+
+CREAF, Cerdanyola del Vallès, Bellaterra, Spain
 
 ## Abstract
 

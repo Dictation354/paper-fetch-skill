@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import copy
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping, Sequence
@@ -23,6 +22,7 @@ from ._article_markdown_common import (
     normalize_text,
     path_relative_to,
     render_inline_text,
+    split_xml_inline_blocks,
     xml_local_name,
 )
 from ._article_markdown_elsevier_tables import (
@@ -127,44 +127,21 @@ def add_elsevier_figure_once(
     add_figure_once(lines, entry, used_figure_keys)
 
 
-def append_text_to_fragment(root: ET.Element, text: str | None) -> None:
-    if not text:
-        return
-    if len(root):
-        last_child = root[-1]
-        last_child.tail = (last_child.tail or "") + text
-        return
-    root.text = (root.text or "") + text
-
-
 def render_elsevier_paragraph_fragments(
     element: ET.Element,
 ) -> list[tuple[str, ET.Element]]:
-    fragments: list[tuple[str, ET.Element]] = []
-    current = ET.Element("fragment")
-    current.text = element.text or ""
-
-    for child in list(element):
-        if not isinstance(child.tag, str):
-            append_text_to_fragment(current, child.tail)
-            continue
-
-        local_name = xml_local_name(child.tag)
-        if local_name in ELSEVIER_BLOCK_LOCAL_NAMES:
-            if render_inline_text(current):
-                fragments.append(("text", current))
-            fragments.append(("block", child))
-            current = ET.Element("fragment")
-            current.text = child.tail or ""
-            continue
-
-        clone = copy.deepcopy(child)
-        clone.tail = child.tail or ""
-        current.append(clone)
-
-    if render_inline_text(current):
-        fragments.append(("text", current))
-    return fragments
+    blocks = {
+        child
+        for child in element.iter()
+        if isinstance(child.tag, str)
+        and xml_local_name(child.tag) in ELSEVIER_BLOCK_LOCAL_NAMES
+    }
+    if not blocks:
+        return [("text", element)]
+    return [
+        ("block" if piece in blocks else "text", piece)
+        for piece in split_xml_inline_blocks(element, blocks)
+    ]
 
 
 def extract_elsevier_figure_refs(element: ET.Element) -> list[str]:

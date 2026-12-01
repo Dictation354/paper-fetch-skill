@@ -26,8 +26,9 @@ from ._html_section_markdown import source_selector
 from ._mdpi_dom import (
     MDPI_NOISE_PROFILE,
     _mark_article_regions,
+    _merge_gallery_copies,
     _normalize_mdpi_dom,
-    _remove_gallery_copies,
+    _restore_mdpi_lazy_math,
     _select_article_container,
 )
 
@@ -157,7 +158,8 @@ def extract_scoped_html_assets(
             "article_container_not_found",
             "Could not identify the MDPI article container for assets.",
         )
-    _remove_gallery_copies(container)
+    _restore_mdpi_lazy_math(soup, container)
+    _merge_gallery_copies(container)
     _mark_article_regions(container)
     supplementary = (
         _supplementary_assets(soup, source_url) if asset_profile == "all" else []

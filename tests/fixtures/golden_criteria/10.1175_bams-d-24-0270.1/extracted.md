@@ -6,10 +6,38 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 5210
+token_estimate: 5493
 ---
 
 # Integrating High-Resolution Modeling with Diverse Field Campaign Observations through an Open Science Summer School
+
+**Maxwell A. Grover** Argonne National Laboratory, Lemont, Illinois;
+
+**Scott Collis** Argonne National Laboratory, Lemont, Illinois; Northwestern University, Evanston, Illinois;
+
+**Daniel Feldman** Lawrence Berkeley National Laboratory, Berkeley, California;
+
+**Ann Fridlind** NASA Goddard Institute for Space Studies, New York, New York;
+
+**Ya-Chien Feng** Pacific Northwest National Laboratory, Richland, Washington;
+
+**Michael Giansiracusa** Oak Ridge National Laboratory, Oak Ridge, Tennessee;
+
+**Sujata Goswami** Oak Ridge National Laboratory, Oak Ridge, Tennessee;
+
+**William I. Gustafson Jr.** Pacific Northwest National Laboratory, Richland, Washington;
+
+**Thijs Heus** Cleveland State University, Cleveland, Ohio;
+
+**Robert C. Jackson** Argonne National Laboratory, Lemont, Illinois; Northwestern University, Evanston, Illinois;
+
+**Timothy W. Juliano** NSF National Center for Atmospheric Research, Boulder, Colorado
+
+**Lishan Li** University of Oklahoma, Norman, Oklahoma;
+
+**Joseph R. O’Brien** Argonne National Laboratory, Lemont, Illinois;
+
+**Damao Zhang** Pacific Northwest National Laboratory, Richland, Washington;
 
 *Corresponding author*: Maxwell A. Grover, [mgroverwx@gmail.com](mailto:mgroverwx@gmail.com)
 

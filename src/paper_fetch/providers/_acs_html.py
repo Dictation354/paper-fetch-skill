@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import re
 from dataclasses import asdict
 from functools import partial
 from typing import Any
@@ -24,6 +25,7 @@ from ..extraction.html.tables import (
     table_header_row_count,
     table_rows,
 )
+from ..extraction.html.viewers import merge_viewer_children
 from ..extraction.markdown_render.tables import render_grouped_table_block
 from ..extraction.table_grid import normalize_table
 from ..formula.validation import capture_formula_diagnostics
@@ -50,6 +52,8 @@ from ._html_section_markdown import (
     source_section_payload,
     source_selector,
 )
+from ._silverchair_authors import author_card_sections
+from ._silverchair_tables import has_duplicate_viewer_grid, reconcile_table_viewers
 from .atypon_browser_workflow.asset_scopes import extract_supplementary_assets
 from .atypon_browser_workflow.formulas import (
     _normalize_display_formula_blocks,
@@ -122,13 +126,15 @@ def _normalize_math_spacing(container: Tag) -> None:
 
 def render_acs_table(node: Tag, *, label: str, caption: str) -> str | None:
     """Group visible source segments and lift coefficient-group expressions once."""
-    tables = [
-        t
-        for t in ([node] if node.name == "table" else node.find_all("table"))
-        if not t.css.match(
-            ".table-overflow:has(table) + .table-modal > table[aria-hidden=true]"
-        )
-    ]
+    tables = (
+        [node]
+        if node.name == "table"
+        else [
+            table
+            for table in node.find_all("table")
+            if not has_duplicate_viewer_grid(table)
+        ]
+    )
     if not tables or (len(tables) == 1 and not tables[0].select("thead [colspan]")):
         return None
     groups = []
@@ -173,7 +179,7 @@ def render_acs_table(node: Tag, *, label: str, caption: str) -> str | None:
     ).rstrip()
 
 
-def _remove_object_copies(body: Tag) -> None:
+def _remove_object_copies(body: Tag, source_url: str) -> None:
     # Newer pages wrap each rendition in an extra semantic figure. Both
     # templates bind the two components through the outer Silverchair ID.
     for nested in body.select(".fig-section > figure, .fig-modal > figure"):
@@ -189,18 +195,26 @@ def _remove_object_copies(body: Tag) -> None:
             ":scope > .graphic-bottom",
         ):
             for component in modal.select(selector):
-                if figure.select_one(selector) is not None:
-                    component.decompose()
-                else:
+                original = figure.select_one(selector)
+                if original is None:
                     figure.append(component.extract())
+                    continue
+                if component != original:
+                    # The graphic-bottom wrapper contains its label and a nested
+                    # caption. An extra paragraph can precede a repeated one.
+                    caption = original.select_one(":scope > .caption")
+                    alternate = component.select_one(":scope > .caption")
+                    if caption is not None and alternate is not None:
+                        merge_viewer_children(caption, alternate)
+                        alternate.replace_with(copy.deepcopy(caption))
+                    merge_viewer_children(original, component)
+                component.decompose()
         _drop(modal, ":scope > .close-reveal-modal")
         # A paragraph alongside the duplicated components can be an original note.
         modal.unwrap()
+    reconcile_table_viewers(body, source_url)
     for modal in body.select(".table-wrap > .table-modal"):
         owner = modal.parent
-        if previous := modal.find_previous_sibling():
-            if previous.css.match(".table-overflow") and previous.select_one("table"):
-                _drop(modal, ":scope > table[aria-hidden=true]")
         for image in modal.select("img[path-from-xml]"):
             if any(
                 other.get("path-from-xml") == image["path-from-xml"]
@@ -210,7 +224,7 @@ def _remove_object_copies(body: Tag) -> None:
 
 
 def extract_asset_html_scopes(body: Tag, *, source_url: str) -> tuple[str, str]:
-    _remove_object_copies(body)
+    _remove_object_copies(body, source_url)
     supplements: list[str] = []
     for zone in body.select(".widget-ArticleDataSupplements"):
         supplements.extend(
@@ -334,7 +348,7 @@ def _regions(body: Tag):
 
 
 def _objects(body, source_url, losses):
-    _remove_object_copies(body)
+    _remove_object_copies(body, source_url)
     _drop(body, ARTICLE_CONTROLS)
     _normalize_math_spacing(body)
     _normalize_display_formula_blocks(body, losses)
@@ -474,7 +488,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     for link in body.select("a[href]"):
         if not str(link["href"]).startswith(("#", "javascript:")):
             link["href"] = urljoin(source_url, str(link["href"]))
-    sections = []
+    sections = author_card_sections(soup, source_url)
     top = body.find_parent(class_="content-inner-wrap")
     if top:
         for foot in top.select(":scope > .widget-ArticleTopInfo .wi-footnotes"):
@@ -491,6 +505,35 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         asset_profile="all",
         supplementary_html_text=asset_supplement,
     )
+    for link in body.select("a.xref-bibr[ref-data-modal-source-id]"):
+        ids = link["ref-data-modal-source-id"].split()
+        if len(ids) < 2:
+            continue
+        targets = {}
+        for identity in ids:
+            owner = body.find(attrs={"data-content-id": identity}) or body.find(
+                id=identity
+            )
+            label = (
+                owner.select_one(".ref-label, .ref-content > .label") if owner else None
+            )
+            if label and (
+                number := re.fullmatch(r"\(?([0-9]+)\)?\.?", label.get_text(strip=True))
+            ):
+                targets[number[1]] = owner.get("id") or identity
+        for string in list(link.strings):
+            for piece in re.split(r"(\d+)", str(string)):
+                if piece in targets:
+                    anchor = Tag(
+                        name="a",
+                        attrs={"href": urljoin(source_url, "#" + targets[piece])},
+                    )
+                    anchor.string = piece
+                    string.insert_before(anchor)
+                elif piece:
+                    string.insert_before(piece)
+            string.extract()
+        link.unwrap()
     references = _bibliography(body, source_url)
     _drop(
         body,

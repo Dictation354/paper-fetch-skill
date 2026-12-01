@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import urllib.parse
+from collections import Counter
 from copy import deepcopy
 from dataclasses import asdict
 from functools import partial
@@ -337,6 +338,78 @@ def _prepare_source_objects(scope, source_url, losses):
         caption.string = text
 
 
+def _author_card_sections(article, source_url, article_sections):
+    from ..models.schema import Section
+    from ._html_section_markdown import render_retained_text_from_html
+
+    def credit_words(text: str) -> str:
+        return " ".join(re.findall(r"\w+", text.casefold().replace("&", " and ")))
+
+    contribution_sections = [
+        credit_words(s.text)
+        for s in article_sections
+        if s.kind == "back_matter" and s.heading.casefold() == "author contributions"
+    ]
+    sections = []
+    paired: dict[tuple[str, str, bool], tuple[Section, Counter[str]]] = {}
+    for card in article.select(".article-citation .author-info"):
+        author = card.select_one(":scope > .author-name")
+        fields = card.select(
+            ":scope > p:not(.author-name), :scope > ul a[href^='mailto:']"
+        )
+        if not author or not fields:
+            continue
+        name = author.get_text(" ", strip=True)
+        # This template repeats named CRediT statements in its author cards.
+        # Compare the author's complete field with the delivered contribution section.
+        if contribution_sections:
+            distinct_fields = []
+            for field in fields:
+                label, separator, roles = field.get_text(" ", strip=True).partition(":")
+                if (
+                    field.name == "p"
+                    and separator
+                    and label.casefold() == "contribution"
+                ):
+                    credit = credit_words(name + " " + roles)
+                    if any(
+                        " " + credit + " " in " " + text + " "
+                        for text in contribution_sections
+                    ):
+                        continue
+                distinct_fields.append(field)
+            fields = distinct_fields
+        linked = {
+            a["href"]
+            for field in fields
+            if field.name == "p"
+            for a in field.select("a[href]")
+        }
+        parts = [
+            render_retained_text_from_html(field, source_url=source_url)
+            for field in fields
+            if field.name != "a" or field["href"] not in linked
+        ]
+        panel = re.fullmatch(r"a(m?)(\d+)", str(card.get("id", "")))
+        if panel:
+            peer = paired.pop((panel[2], name, not bool(panel[1])), None)
+            if peer is not None:
+                section, counts = peer
+                for part in parts:
+                    if counts[part]:
+                        counts[part] -= 1
+                    else:
+                        section.text += "\n\n" + part
+                continue
+        section = Section(
+            name, 3, "front_matter", "\n\n".join(parts), source_selector(card)
+        )
+        sections.append(section)
+        if panel:
+            paired[panel[2], name, bool(panel[1])] = section, Counter(parts)
+    return sections
+
+
 def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     from ..extraction.html.signals import HtmlExtractionFailure
     from ..formula.validation import capture_formula_diagnostics
@@ -458,6 +531,8 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     _prepare_source_objects(scope, source_url, losses)
     evidence: list[Section] = []
     sections = render_source_sections(scope, source_url=source_url, evidence=evidence)
+    owner = scope.find_parent("article") or scope
+    sections[:0] = _author_card_sections(owner, source_url, sections)
     markdown, payload = source_section_payload(sections, title=title)
     quality_metadata = dict(metadata or {})
     if payload["abstract_text"]:

@@ -6,10 +6,12 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12441
+token_estimate: 12486
 ---
 
 # What Makes a Successful Community Model for Research and Operations? Lessons Learned from WAVEWATCH III®
+
+**Hendrik L. Tolman** Office of Science and Technology Integration, National Weather Service, National Oceanographic and Oceanic Administration, Silver Spring, Maryland
 
 ## Abstract
 
@@ -174,14 +176,14 @@ The experience gained with WW3 suggests that much of the success of a community 
 
 Together with these technical issues, the success of a community model is strongly driven by code management principles, in particular with respect to the following best practices.
 
-- Define and strictly enforce a clear development workflow/pipeline,
-- an authoritative repository structure,
-- extensive unit and/or functional regression testing, and
-- an authoritative, dedicated, and funded code manager.
-- Define ownership of code; in case of a framework code design, the community needs to jointly own the framework, whereas the ownership of optional physical and numerical approaches is naturally distributed among their developers and users.
-- Ownership implies providing the resources needed to develop and maintain the associated part(s) of the model.
-- Based on the above ownership principle, code without sustained ownership is removed.
-- New code options should follow the “do not harm” principle, unless the broader community provides an exception to this principle.
+1) Define and strictly enforce a clear development workflow/pipeline,
+2) an authoritative repository structure,
+3) extensive unit and/or functional regression testing, and
+4) an authoritative, dedicated, and funded code manager.
+5) Define ownership of code; in case of a framework code design, the community needs to jointly own the framework, whereas the ownership of optional physical and numerical approaches is naturally distributed among their developers and users.
+6) Ownership implies providing the resources needed to develop and maintain the associated part(s) of the model.
+7) Based on the above ownership principle, code without sustained ownership is removed.
+8) New code options should follow the “do not harm” principle, unless the broader community provides an exception to this principle.
 
 The above lessons learned address technical principles as well as code management, with the second half of the code management principles bleeding over into governance. The following lessons learned are associated with how a community works together and is established.
 

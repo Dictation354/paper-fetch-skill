@@ -8,12 +8,82 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18438
+token_estimate: 18808
 ---
 
 # Creation and application of virtual patient cohorts of heart models
 
+S. A. Niederer
+
+<sup>1</sup> King’s College London, London, UK
+
 [steven.niederer@kcl.ac.uk](mailto:steven.niederer@kcl.ac.uk)
+
+[0000-0002-4612-6982](https://orcid.org/0000-0002-4612-6982)
+
+Y. Aboelkassem
+
+<sup>2</sup> University of California San Diego, La Jolla, CA, USA
+
+C. D. Cantwell
+
+<sup>3</sup> Imperial College London, London, UK
+
+C. Corrado
+
+<sup>1</sup> King’s College London, London, UK
+
+[0000-0002-8914-8735](https://orcid.org/0000-0002-8914-8735)
+
+S. Coveney
+
+<sup>4</sup> University of Sheffield, Sheffield, UK
+
+E. M. Cherry
+
+<sup>5</sup> Georgia Institute of Technology, Atlanta, GA, USA
+
+[0000-0001-5194-9572](https://orcid.org/0000-0001-5194-9572)
+
+T. Delhaas
+
+<sup>6</sup> Maastricht University, Maastricht, the Netherlands
+
+F. H. Fenton
+
+<sup>5</sup> Georgia Institute of Technology, Atlanta, GA, USA
+
+A. V. Panfilov
+
+<sup>7</sup> Ghent University, Gent, Belgium
+
+<sup>12</sup> Laboratory of Computational Biology and Medicine, Ural Federal University, Ekaterinburg, Russia
+
+P. Pathmanathan
+
+<sup>8</sup> Center for Devices and Radiological Health, U.S. Food and Administration, Rockville, MD, USA
+
+G. Plank
+
+<sup>9</sup> Medical University of Graz, Graz, Austria
+
+[0000-0002-7380-6908](https://orcid.org/0000-0002-7380-6908)
+
+M. Riabiz
+
+<sup>1</sup> King’s College London, London, UK
+
+C. H. Roney
+
+<sup>1</sup> King’s College London, London, UK
+
+R. W. dos Santos
+
+<sup>10</sup> Universidade Federal de Juiz de Fora, Juiz de Fora, Brazil
+
+L. Wang
+
+<sup>11</sup> Rochester Institute of Technology, La JollaRochester, NY, USA
 
 One contribution of 16 to a theme issue ‘[Uncertainty quantification in cardiac and cardiovascular modelling and simulation](http://dx.doi.org/10.1098/rsta/378/2173)’.
 

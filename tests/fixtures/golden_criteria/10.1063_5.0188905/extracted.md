@@ -6,12 +6,44 @@ source: "aip_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11750
+token_estimate: 12104
 ---
 
 # Machine-learned atomic cluster expansion potentials for fast and quantum-accurate thermal simulations of wurtzite AlN
 
+Guang Yang
+
+(Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Software, Validation, Visualization, Writing – original draft)
+
+<sup>1</sup> Key Laboratory for Thermal Science and Power Engineering of Ministry of Education, Department of Engineering Mechanics, Tsinghua University, Beijing 100084, China
+
+[0000-0002-8941-5450](https://orcid.org/0000-0002-8941-5450)
+
+Yuan-Bin Liu
+
+(Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Resources, Software, Validation, Visualization, Writing – original draft, Writing – review & editing)
+
+<sup>2</sup> Inorganic Chemistry Laboratory, Department of Chemistry, University of Oxford, Oxford OX1 3QR, United Kingdom
+
+[0000-0002-5948-7031](https://orcid.org/0000-0002-5948-7031)
+
+Lei Yang
+
+(Methodology, Software)
+
+<sup>1</sup> Key Laboratory for Thermal Science and Power Engineering of Ministry of Education, Department of Engineering Mechanics, Tsinghua University, Beijing 100084, China
+
+[0000-0003-3250-138X](https://orcid.org/0000-0003-3250-138X)
+
+Bing-Yang Cao <sup>a)</sup>
+
+(Funding acquisition, Project administration, Resources, Supervision, Writing – review & editing)
+
+<sup>1</sup> Key Laboratory for Thermal Science and Power Engineering of Ministry of Education, Department of Engineering Mechanics, Tsinghua University, Beijing 100084, China
+
 a)**Author to whom correspondence should be addressed:** [caoby@mail.tsinghua.edu.cn](mailto:mailto:caoby@mail.tsinghua.edu.cn)
+
+[0000-0003-3588-972X](https://orcid.org/0000-0003-3588-972X)
 
 Note: This paper is part of the special topic, Machine Learning for Thermal Transport.
 

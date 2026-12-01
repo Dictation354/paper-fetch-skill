@@ -6,10 +6,14 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11011
+token_estimate: 11069
 ---
 
 # Land-atmosphere feedback exacerbated the mega heatwave and drought over the Yangtze River Basin of China during summer 2022
+
+## Correspondence
+
+Binxiang Huang, Zhihua Pan ⁎ Corresponding authors at: College of Resources and Environment, China Agricultural University, No.2Yuanmingyuan West Road, Haidian District, Beijing 100193, China.
 
 ## Abstract
 
@@ -59,7 +63,7 @@ The meteorological data used in this study are from the European Climate Centre'
 
 <a id="elsevier-sec0006"></a>
 
-Elevation data are provided by the Shuttle Radar Topography Mission (SRTM) and downloaded from the official SRTM website (http://SRTM.csi.cgiar.org/download). The data were spatially resampled to a resolution of 0.25° using image processing software. To mitigate the influence of elevation on air temperature, grid points with elevations above 2000 m were masked when analyzing the characteristics of maximum air temperature and soil moisture within the study area, which are mainly located in the northwest part of the YR Basin.
+Elevation data are provided by the Shuttle Radar Topography Mission (SRTM) and downloaded from the official SRTM website ([http://SRTM.csi.cgiar.org/download](http://SRTM.csi.cgiar.org/download)). The data were spatially resampled to a resolution of 0.25° using image processing software. To mitigate the influence of elevation on air temperature, grid points with elevations above 2000 m were masked when analyzing the characteristics of maximum air temperature and soil moisture within the study area, which are mainly located in the northwest part of the YR Basin.
 
 ### 2.3 Methods
 
@@ -289,7 +293,7 @@ This work is funded by the National Key Research and Development Plan of China (
 
 <a id="elsevier-sec0023"></a>
 
-All data used in this work are publicly available: The global high-resolution gridded climate reanalysis dataset, ERA5, is available at https://cds.climate.copernicus.eu/. Elevation data are provided by the Shuttle Radar Topography Mission (SRTM) and downloaded from the official SRTM website (http://SRTM.csi.cgiar.org/download). The data that support the findings of this study are available upon reasonable request from the authors.
+All data used in this work are publicly available: The global high-resolution gridded climate reanalysis dataset, ERA5, is available at [https://cds.climate.copernicus.eu/](https://cds.climate.copernicus.eu/). Elevation data are provided by the Shuttle Radar Topography Mission (SRTM) and downloaded from the official SRTM website ([http://SRTM.csi.cgiar.org/download](http://SRTM.csi.cgiar.org/download)). The data that support the findings of this study are available upon reasonable request from the authors.
 
 ## References (59 total, showing 59)
 

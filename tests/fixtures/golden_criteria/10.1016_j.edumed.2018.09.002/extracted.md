@@ -6,10 +6,18 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 4874
+token_estimate: 4905
 ---
 
 # Simulación de la cesárea *perimortem*, más allá del «saber qué»
+
+## Translated title
+
+Simulation of the peri-mortem caesarean; beyond the «know-how»
+
+## Correspondence
+
+Jorge Norvey Alvarez Ríos ⁎ Autor para correspondencia.
 
 ## Resumen
 

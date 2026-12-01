@@ -162,10 +162,7 @@ def _clean_ieee_article(article: Tag) -> None:
             anchor.attrs.pop("href", None)
             if _is_ieee_bibliography_anchor(anchor):
                 continue
-            if normalize_text(anchor.get_text(" ", strip=True)):
-                anchor.unwrap()
-            else:
-                anchor.decompose()
+            anchor.unwrap()
             continue
         for attr in ("onclick", "data-docId", "data-docid", "data-figure-id"):
             anchor.attrs.pop(attr, None)
@@ -209,7 +206,7 @@ def _annotate_ieee_inline_media_blocks(article: Tag, source_url: str) -> None:
         if asset is None:
             continue
         for preview in block.select(
-            ".img-wrap > a > img, :scope > a > img, :scope > img"
+            ".img-wrap > a > img, .img-wrap > img, :scope > a > img, :scope > img"
         ):
             anchor = preview.parent if preview.parent.name == "a" else None
             href = anchor.get("href") if anchor else None
@@ -522,6 +519,22 @@ def _extract_ieee_html(
         section.heading = normalize_inline_citation_markdown(section.heading)
         section.text = normalize_markdown_text(
             normalize_inline_citation_markdown(section.text)
+        )
+    funding = metadata.get("ieee_verified_funding") or {}
+    agencies = [
+        " ".join(filter(None, (agency.get("fundingName"), agency.get("grantNumber"))))
+        for agency in funding.get("fundingAgency", [])
+        if agency.get("fundingName")
+    ]
+    if agencies:
+        sections.append(
+            Section(
+                "Funding",
+                2,
+                "back_matter",
+                "\n\n".join(agencies),
+                "ieee:fundingAgencies",
+            )
         )
     body_sections = [s for s in sections if s.kind != "abstract"]
     markdown_text, payload = source_section_payload(sections, title=None)

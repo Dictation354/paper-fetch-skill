@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from functools import partial
 from typing import Any
 
-from bs4 import Tag
+from bs4 import NavigableString, Tag
 
+from ..extraction.html.shared import source_selector
+from ..models import Section
 from ..utils import normalize_text
 from ._html_authors import (
     ATYPON_AUTHOR_NOISE_TEXT,
@@ -16,6 +19,7 @@ from ._html_authors import (
     extract_property_authors,
     extract_selector_authors,
 )
+from ._html_section_markdown import render_retained_text_from_html
 
 
 def _ams_node_text(node: Any) -> str:
@@ -60,6 +64,54 @@ _AUTHOR_PIPELINE = AuthorExtractionPipeline(
 
 def extract_authors(html_text: str) -> list[str]:
     return _AUTHOR_PIPELINE(html_text)
+
+
+def affiliation_sections(soup: Tag, source_url: str) -> list[Section]:
+    sections = []
+    for card in soup.select(
+        "#mainContent .type-index-card:has(h1) "
+        ".component-content-contributors .contributor-details-pop-up"
+    ):
+        name = card.select_one(":scope > .contributor-details-pop-up-name")
+        if name is None:
+            continue
+        fields = []
+        for field in card.select(":scope > .contributor-details-pop-up-affiliation"):
+            field = deepcopy(field)
+            # AMS puts its search prompt and links inside the affiliation text.
+            for link in field.select(
+                ':scope > a[href^="https://journals.ametsoc.org/search?f_0=author"], '
+                ':scope > a[href^="https://scholar.google.com/scholar?"], '
+                ':scope > a[href^="https://pubmed.ncbi.nlm.nih.gov/?term="]'
+            ):
+                if link.get_text(strip=True) == "Current site":
+                    br = link.find_previous_sibling()
+                    prompt = br.previous_sibling if br and br.name == "br" else None
+                    if isinstance(prompt, NavigableString) and prompt.strip() == (
+                        f"Search for other papers by {name.get_text(strip=True)} in"
+                    ):
+                        prompt.extract()
+                if link.get_text(strip=True) in {
+                    "Current site",
+                    "Google Scholar",
+                    "PubMed",
+                }:
+                    link.decompose()
+            text = render_retained_text_from_html(field, source_url=source_url)
+            if text:
+                fields.append(text)
+        if fields:
+            author = render_retained_text_from_html(name, source_url=source_url)
+            sections.append(
+                Section(
+                    "",
+                    2,
+                    "front_matter",
+                    f"**{author}** " + "\n\n".join(fields),
+                    source_selector(card),
+                )
+            )
+    return sections
 
 
 __all__ = [

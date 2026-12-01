@@ -6,10 +6,37 @@ source: "tandf_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15326
+token_estimate: 15571
 ---
 
 # A new approach to LST modeling and normalization under clear-sky conditions based on a local optimization strategy
+
+Majid Kiavarz
+
+a Department of Remote Sensing and GIS, University of Tehran, Tehran, Iran
+Correspondence [kiavarzmajid@ut.ac.ir](mailto:kiavarzmajid@ut.ac.ir)
+[https://orcid.org/0000-0003-0335-3795](https://orcid.org/0000-0003-0335-3795)
+
+Mohammad Karimi Firozjaei
+
+a Department of Remote Sensing and GIS, University of Tehran, Tehran, Iran
+[https://orcid.org/0000-0002-3060-9162](https://orcid.org/0000-0002-3060-9162)
+
+Seyed Kazem Alavipanah
+
+a Department of Remote Sensing and GIS, University of Tehran, Tehran, Iran
+
+Quazi K. Hassan
+
+b Geomatics Engineering, Schulich School of Engineering, University of Calgary, Calgary, Canada
+
+Yoann Malbéteau
+
+c Center for Remote Sensing Applications, Mohammed VI Polytechnic University (UM6P), Ben Guerir, Morocco
+
+Si-Bo Duan
+
+d Key Laboratory of Agricultural Remote Sensing, Ministry of Agriculture/Institute of Agricultural Resources and Regional Planning, Chinese Academy of Agricultural Sciences, Beijing, People’s Republic of China
 
 ## ABSTRACT
 

@@ -230,11 +230,21 @@ def test_structured_abstract_owns_each_source_paragraph_and_link(suffix):
 
     fixture = golden_corpus_fixture_for_doi("10.1093/bioinformatics/" + suffix)
     html = fixture.raw_path.read_text()
-    source = BeautifulSoup(html, "lxml").select_one("section.abstract")
+    page = BeautifulSoup(html, "lxml")
+    source = page.select_one("section.abstract")
+    cards = page.select(".widget-ArticleTopInfo .al-author-info-wrap")
+    assert cards
     article = build_oxford_html_article(html, fixture.source_url, fixture.doi)
     assert article.quality.has_abstract
-    assert article.sections[0].heading == "Abstract"
-    assert article.sections[1].heading.endswith("Introduction")
+    for card, section in zip(cards, article.sections[: len(cards)], strict=True):
+        assert section.kind == "front_matter"
+        assert section.source_selector == "#" + card["id"]
+        assert section.text.splitlines()[0] == card.select_one(
+            ".info-card-name"
+        ).get_text(strip=True)
+    abstract, introduction = article.sections[len(cards) : len(cards) + 2]
+    assert (abstract.kind, abstract.heading) == ("abstract", "Abstract")
+    assert introduction.kind == "body" and introduction.heading.endswith("Introduction")
     markdown = article.to_ai_markdown(
         include_refs="all", asset_profile="all", max_tokens="full_text"
     )
@@ -246,7 +256,7 @@ def test_structured_abstract_owns_each_source_paragraph_and_link(suffix):
     assert [h.get_text(strip=True) for h in rendered.select("h3")] == [
         h.get_text(strip=True) for h in source.select(".sec > .title")
     ]
-    for protected in source.select("[data-cfemail]"):
+    for protected in page.select("[data-cfemail]"):
         encoded = bytes.fromhex(protected["data-cfemail"])
         protected.string = bytes(value ^ encoded[0] for value in encoded[1:]).decode()
 
@@ -263,8 +273,16 @@ def test_structured_abstract_owns_each_source_paragraph_and_link(suffix):
         MarkdownIt("commonmark", {"html": True}).render(markdown.split("---", 2)[-1]),
         "lxml",
     )
+    contacts = page.select(
+        ".widget-ArticleTopInfo .info-card-author .info-author-correspondence"
+    )
     for p in source.select("p"):
-        assert words(body).count(words(p)) == 1
+        # An abstract contact paragraph and the author's correspondence card
+        # can independently publish the same email address.
+        paragraph = words(p)
+        assert words(body).count(paragraph) == 1 + sum(
+            words(contact).count(paragraph) for contact in contacts
+        )
 
 
 @pytest.mark.parametrize("suffix", ["btaa161", "btaa823"])

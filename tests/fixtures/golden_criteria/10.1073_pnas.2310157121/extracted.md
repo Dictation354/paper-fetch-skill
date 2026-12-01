@@ -6,10 +6,12 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13121
+token_estimate: 13554
 ---
 
 # A large net carbon loss attributed to anthropogenic and natural disturbances in the Amazon Arc of Deforestation
+
+Edited by Carlos Nobre, Universidade de Sao Paulo, Sao Jose dos Campos, Brazil; received June 20, 2023; accepted June 26, 2024
 
 ## Significance
 
@@ -187,9 +189,67 @@ Appendix 01 (PDF)
 
 #### Notes
 
+This article is a PNAS Direct Submission.
+
+**Ovidiu Csillik**
+
+Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA 91109
+
+**Ovidiu Csillik**
+
+Present address: Environment and Sustainability Studies Program, Wake Forest University, Winston Salem, NC 27109.
+
+**Michael Keller**
+
+Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA 91109
+
+International Institute of Tropical Forestry, United Stated Department of Agriculture (USDA) Forest Service, Río Piedras 00926, Puerto Rico
+
+**Marcos Longo**
+
+Climate and Ecosystem Sciences Division, Lawrence Berkeley National Laboratory, Berkeley, CA 94720
+
+**Antonio Ferraz**
+
+Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA 91109
+
+**Ekena Rangel Pinagé**
+
+College of Forestry, Oregon State University, Corvallis, OR 97333
+
+**Eric Bastos Görgens**
+
+Department of Forest Engineering, Universidade Federal dos Vales do Jequitinhonha e Mucuri, Diamantina, MG 39100-000, Brazil
+
+**Jean P. Ometto**
+
+Earth System Sciences Center, National Institute for Space Research-National Institute for Space Research (INPE), São José dos Campos, SP 12227-010, Brazil
+
+**Vinicius Silgueiro**
+
+Instituto Centro de Vida, Alta Floresta, MT 78580-000, Brazil
+
+**David Brown**
+
+Neptune and Company, Inc., Lakewood, CO 80215
+
+**Paul Duffy**
+
+Neptune and Company, Inc., Lakewood, CO 80215
+
+**K. C. Cushman**
+
+Environmental Sciences Division, Oak Ridge National Laboratory, Oak Ridge, TN 37830
+
+**Sassan Saatchi**
+
+Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA 91109
+
+#### Notes
+
 2
 
-To whom correspondence may be addressed. Email: [ovidiu.csillik@gmail.com](mailto:ovidiu.csillik@gmail.com).
+**Ovidiu Csillik** To whom correspondence may be addressed. Email: [ovidiu.csillik@gmail.com](mailto:ovidiu.csillik@gmail.com).
 
 ## References (88 total, showing 88)
 

@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11158
+token_estimate: 11471
 ---
 
 # Earlier spring greening in Northern Hemisphere terrestrial biomes enhanced net ecosystem productivity in summer
@@ -169,9 +169,43 @@ Codes used to generate main figures are available on request from the authors.
 
 The research was supported by the National Natural Science Foundation of China (Grant no. 41971031) and the National Science Fund for Distinguished Young Scholars (Grant no. 42225107).
 
+### Authors and Affiliations
+
+1. School of Geography and Planning, Sun Yat-sen University, Guangzhou, Guangdong, 510275, China
+
+   Yijia Ren, Jianxiu Qiu & Xiaoping Liu
+2. Key Laboratory of Water Cycle and Related Land Surface Processes, Institute of Geographic Sciences and Natural Resources Research, Chinese Academy of Sciences, Beijing, 100101, China
+
+   Yijia Ren
+3. University of Chinese Academy of Sciences, Beijing, 100049, China
+
+   Yijia Ren
+4. School of Environmental Science and Engineering, Southern University of Science and Technology, Shenzhen, Guangdong, 518055, China
+
+   Zhenzhong Zeng
+5. College of Life and Environmental Sciences, University of Exeter, Exeter, EX4 4RJ, UK
+
+   Stephen Sitch
+6. Department of Environmental Engineering, Technical University of Denmark, 2800 Kgs, Lyngby, Denmark
+
+   Kim Pilegaard
+7. Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, 100871, China
+
+   Tianyao Yang & Wenping Yuan
+8. Department of Agroecology, Aarhus University, Slagelse, 4200, Denmark
+
+   Sheng Wang
+9. Department of Atmospheric Sciences, University of Illinois Urbana-Champaign, Urbana, IL, 61801, USA
+
+   Atul K. Jain
+
 ### Contributions
 
 Conceptualization: Yijia Ren, Jianxiu Qiu, and Zhenzhong Zeng. Methodology: Yijia Ren, and Jianxiu Qiu. Investigation: Yijia Ren, Jianxiu Qiu, and Tianyao Yang. Writing—original draft: Yijia Ren, Jianxiu Qiu, and Zhenzhong Zeng. All authors contributed to reviewing & editing of this manuscript.
+
+### Corresponding author
+
+Correspondence to [Jianxiu Qiu](mailto:qiujianxiu@mail.sysu.edu.cn).
 
 ## Ethics declarations
 

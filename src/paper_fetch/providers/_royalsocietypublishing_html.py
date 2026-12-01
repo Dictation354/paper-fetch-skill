@@ -46,6 +46,9 @@ from ._html_section_markdown import (
     source_section_payload,
     source_selector,
 )
+from ._silverchair_authors import author_card_sections
+from ._silverchair_figures import reconcile_figure_viewers
+from ._silverchair_tables import reconcile_table_viewers
 
 ARTICLE_BODY_SELECTORS = (
     ".article-body",
@@ -115,16 +118,11 @@ def _first_article_body(soup: BeautifulSoup) -> Tag | None:
     return None
 
 
-def _remove_noise_nodes(container: Tag) -> None:
+def _remove_noise_nodes(container: Tag, source_url: str) -> None:
     for node in container.select(", ".join(ROYAL_SOCIETY_EXTRACTION_CLEANUP_SELECTORS)):
         if node.parent is not None:
             node.decompose()
-    for wrap in container.select(".table-wrap"):
-        if wrap.select_one(":scope > .table-overflow table") is not None:
-            for copy_node in wrap.select(
-                ":scope > .table-modal > table[aria-hidden=true]"
-            ):
-                copy_node.decompose()
+    reconcile_table_viewers(container, source_url)
     for anchor in container.select('a[href="javascript:;"], a[href="javascript:"]'):
         anchor.unwrap()
 
@@ -475,20 +473,8 @@ def _figure_asset(node: Tag, source_url: str) -> dict[str, str] | None:
 
 def _prepare_figures(body: Tag, source_url: str) -> list[dict[str, Any]]:
     assets: list[dict[str, Any]] = []
-    dialogs = {
-        str(n.get("content-id") or n["id"]): n
-        for n in body.select(".fig-modal[id], .fig-modal[content-id]")
-    }
+    reconcile_figure_viewers(body)
     for node in body.select(".fig-section"):
-        dialog = dialogs.get(str(node.get("data-id")))
-        if dialog is not None:
-            # A dialog has the same object ID as its visible rendition. Keep
-            # a caption or image when the dialog is its only representation.
-            for selector in (".fig-caption", ".graphic-wrap"):
-                displayed = node.select_one(selector)
-                if displayed is None and (component := dialog.select_one(selector)):
-                    (node.find("figure") or node).append(component.extract())
-            dialog.decompose()
         asset = _figure_asset(node, source_url)
         if not asset:
             continue
@@ -641,21 +627,24 @@ def extract_markdown(
         else:
             content.decompose()
     figures = _prepare_figures(body, source_url)
-    _remove_noise_nodes(body)
+    _remove_noise_nodes(body, source_url)
     _normalize_silverchair_dom(body)
     _group_flat_sections(body, soup)
 
+    sections = author_card_sections(soup, source_url)
     notes = soup.select_one(".widget-ArticleTopInfo .wi-footnotes")
     if notes is not None and notes.get_text(strip=True):
         notes["data-paper-fetch-source"] = source_selector(notes)
         notes["data-paper-fetch-section-kind"] = "front_matter"
         body.insert(0, notes.extract())
     evidence: list[Section] = []
-    sections = render_source_sections(
-        body,
-        source_url=source_url,
-        evidence=evidence,
-        render_table_cell=render_source_table_cell,
+    sections.extend(
+        render_source_sections(
+            body,
+            source_url=source_url,
+            evidence=evidence,
+            render_table_cell=render_source_table_cell,
+        )
     )
     title = str(merged.get("title") or "")
     markdown, payload = source_section_payload(sections, title=title)

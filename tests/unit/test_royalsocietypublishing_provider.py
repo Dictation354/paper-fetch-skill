@@ -455,7 +455,7 @@ def test_distinct_figures_reusing_a_rendition_keep_source_identity_and_inline_ca
         html += (
             f'<div class="fig-section" data-id="{key}"><figure>{common}'
             '<div class="fig-label">Figure 1</div><figcaption class="fig-caption">Repeated caption.</figcaption></figure></div>'
-            f'<div class="fig-modal" id="{key}"><figure><figcaption>Dialog copy.</figcaption></figure></div>'
+            f'<div class="fig-modal" id="{key}"><figure><figcaption class="fig-caption">Repeated caption.</figcaption><p>Panel note for {key}.</p></figure></div>'
         )
     result = _royalsocietypublishing_html.extract_markdown(html + "</div>", source)
     assert [a["anchor_key"] for a in result.extracted_assets] == ["first", "second"]
@@ -472,7 +472,8 @@ def test_distinct_figures_reusing_a_rendition_keep_source_identity_and_inline_ca
         result.markdown_text.count("](https://royalsocietypublishing.org/shared.png)")
         == 2
     )
-    assert "Dialog copy." not in result.markdown_text
+    for key in ("first", "second"):
+        assert result.markdown_text.count(f"Panel note for {key}.") == 1
     files = '<div class="widget-ArticleDataSupplements"><h2 class="supplementary-data-section-title">Supplementary data</h2><div class="dataSuppLink"><a href="/shared.zip">A</a><a href="/shared.zip">B</a></div></div>'
     result = _royalsocietypublishing_html.extract_markdown(
         html + files + "</div>", source, asset_profile="all"

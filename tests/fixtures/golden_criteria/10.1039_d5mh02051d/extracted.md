@@ -12,10 +12,22 @@ acquisition:
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13329
+token_estimate: 13460
 ---
 
 # Harnessing diffraction with metamaterial noise barriers for enhanced sound attenuation
+
+Jieun Yang
+
+<sup><em>a</em></sup> Department of Precision and Microsystems Engineering, Faculty of Mechanical Engineering, Delft University of Technology, Mekelweg 2, 2628 CD, Delft, The Netherlands.
+
+**Correspondence** Email: [jieun.yang@tudelft.nl](mailto:jieun.yang@tudelft.nl); [psma@gachon.ac.kr](mailto:psma@gachon.ac.kr).
+
+[0000-0001-8142-2675](https://orcid.org/0000-0001-8142-2675)
+
+Pyung-Sik Ma
+
+<sup><em>b</em></sup> Department of Mechanical Engineering, Gachon University, Seongnam, 13120, Republic of Korea.
 
 **Correspondence** Email: [jieun.yang@tudelft.nl](mailto:jieun.yang@tudelft.nl); [psma@gachon.ac.kr](mailto:psma@gachon.ac.kr).
 

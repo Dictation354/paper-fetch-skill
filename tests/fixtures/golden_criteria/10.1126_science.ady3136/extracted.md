@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 22275
+token_estimate: 23903
 ---
 
 # Hyaluronic acid and tissue mechanics orchestrate mammalian digit tip regeneration
@@ -266,6 +266,178 @@ Tables S1 to S7
 MDAR Reproducibility Checklist
 
 [science.ady3136\_mdar\_reproducibility\_checklist.pdf, PDF (506.63 KB)](https://www.science.org/doi/suppl/10.1126/science.ady3136/suppl_file/science.ady3136_mdar_reproducibility_checklist.pdf)
+
+**Byron W. H. Mui**
+
+Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
+
+Skeletal Biology Section, National Institute of Dental and Craniofacial Research, National Institutes of Health, Department of Health and Human Services, Bethesda, MD, USA.
+
+NIH Oxford-Cambridge Scholars Program, National Institutes of Health, Department of Health and Human Services, Bethesda, MD, USA.
+
+Stanford Cardiovascular Institute, Stanford University School of Medicine, Stanford, CA, USA.
+
+**Byron W. H. Mui** Roles: Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Project administration, Resources, Software, Supervision, Validation, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Joseph J. Y. Wong**
+
+Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
+
+**Joseph J. Y. Wong** Roles: Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Resources, Software, Validation, Visualization, and Writing - review & editing.
+
+**Camille E. Dumas**
+
+Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
+
+**Camille E. Dumas** Roles: Conceptualization, Formal analysis, Investigation, Methodology, Project administration, Validation, Visualization, and Writing - review & editing.
+
+**Jia Hua Wang**
+
+Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
+
+**Jia Hua Wang** Role: Investigation.
+
+**Toni Bray**
+
+Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
+
+**Toni Bray** Roles: Investigation and Methodology.
+
+**Kentaro Hirose**
+
+Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
+
+**Kentaro Hirose** Roles: Investigation, Methodology, Validation, and Writing - review & editing.
+
+**Lauren Connolly**
+
+Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
+
+**Lauren Connolly** Role: Investigation.
+
+**Alexander Winkel**
+
+Department of Physiology, Development and Neuroscience, University of Cambridge, Cambridge, UK.
+
+**Alexander Winkel** Roles: Data curation, Formal analysis, Investigation, Methodology, Resources, Software, Validation, Visualization, and Writing - review & editing.
+
+**Sebastian Timmler**
+
+Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
+
+**Sebastian Timmler** Roles: Formal analysis, Investigation, Resources, and Visualization.
+
+**Nicholas A. Bright**
+
+Cambridge Institute for Medical Research, University of Cambridge, Cambridge, UK.
+
+**Nicholas A. Bright** Roles: Investigation, Methodology, and Writing - review & editing.
+
+**Evelina Sliauteryte**
+
+Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
+
+**Evelina Sliauteryte** Roles: Investigation and Visualization.
+
+**Ragnhildur Thóra Káradóttir**
+
+Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
+
+Department of Physiology, BioMedical Center, Faculty of Medicine, University of Iceland, Reykjavik, Iceland.
+
+**Ragnhildur Thóra Káradóttir** Roles: Funding acquisition, Methodology, and Supervision.
+
+**Pamela G. Robey**
+
+Skeletal Biology Section, National Institute of Dental and Craniofacial Research, National Institutes of Health, Department of Health and Human Services, Bethesda, MD, USA.
+
+**Pamela G. Robey** Roles: Conceptualization, Supervision, and Writing - review & editing.
+
+**Kristian Franze**
+
+Department of Physiology, Development and Neuroscience, University of Cambridge, Cambridge, UK.
+
+Max-Planck-Zentrum für Physik und Medizin, Erlangen, Germany.
+
+Medical Institute of Biophysics, Friedrich-Alexander-Universität Erlangen-Nürnberg, Erlangen, Germany.
+
+**Kristian Franze** Role: Methodology.
+
+**Kevin J. Chalut**
+
+Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
+
+Cyclana Bio, Babraham Institute, Cambridge, UK.
+
+**Kevin J. Chalut** Roles: Conceptualization, Funding acquisition, Methodology, Project administration, Supervision, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Mekayla A. Storer**
+
+Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
+
+Department of Physiology, Development and Neuroscience, University of Cambridge, Cambridge, UK.
+
+**Mekayla A. Storer** Roles: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Supervision, Validation, Writing - original draft, and Writing - review & editing.
+
+#### Funding Information
+
+[National Institutes of Health](https://dx.doi.org/10.13039/100000002): 1ZIADE000380 (PGR)
+
+[Alexander von Humboldt-Stiftung](https://dx.doi.org/10.13039/100005156)
+
+[Wellcome](https://dx.doi.org/10.13039/100010269): 226520/Z/22/Z
+
+[Wellcome](https://dx.doi.org/10.13039/100010269): 226928/Z/23/Z
+
+[European Research Council](https://dx.doi.org/10.13039/501100000781): 772426
+
+[European Research Council](https://dx.doi.org/10.13039/501100000781): 101118729
+
+[Medical Research Council](https://dx.doi.org/10.13039/501100000265): MR/Z506011/1
+
+[Medical Research Council](https://dx.doi.org/10.13039/501100000265): MR/Y014537/1
+
+[Wellcome](https://dx.doi.org/10.13039/100010269): 203151/Z/16/Z
+
+[Wellcome](https://dx.doi.org/10.13039/100010269): G117552
+
+[Wellcome](https://dx.doi.org/10.13039/100010269): 226520/Z/22/Z
+
+[H2020 European Research Council](https://dx.doi.org/10.13039/100010663): 772426
+
+[H2020 European Research Council](https://dx.doi.org/10.13039/100010663): 101119729
+
+[Wellcome](https://dx.doi.org/10.13039/100010269): 226928/Z/23/Z
+
+National Institutes of Health Department of Intramural Research National Institutes of Dental and Craniofacial Research PGR: 1ZIADE000380
+
+[Kreitman Foundation](https://dx.doi.org/10.13039/501100022770): 1ZIADE000380
+
+[Medical Research Council Canada](https://dx.doi.org/10.13039/501100007155): MR/Z506011/1
+
+[Medical Research Council Canada](https://dx.doi.org/10.13039/501100007155): MR/Y014537/1
+
+[Wellcome](https://dx.doi.org/10.13039/100010269): 203151/A/16/Z
+
+[Wellcome](https://dx.doi.org/10.13039/100010269): 226795/Z/22/Z
+
+[Medical Research Council](https://dx.doi.org/10.13039/501100000265): MC\_PC\_17230
+
+[H2020 European Research Council](https://dx.doi.org/10.13039/100010663): 772798
+
+#### Notes
+
+\*
+
+**Kevin J. Chalut** Corresponding author. Email: [kc370@cam.ac.uk](mailto:kc370@cam.ac.uk) (K.J.C.);
+
+\*
+
+**Mekayla A. Storer** Corresponding author. Email: [ms2786@cam.ac.uk](mailto:ms2786@cam.ac.uk) (M.A.S.)
+
+†
+
+**Joseph J. Y. Wong, Camille E. Dumas, Kevin J. Chalut, Mekayla A. Storer** These authors contributed equally to this work.
 
 ## References (71 total, showing 71)
 

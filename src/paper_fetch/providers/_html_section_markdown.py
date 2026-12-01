@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from copy import deepcopy
 from dataclasses import asdict, replace
 from typing import Any, Literal
@@ -519,6 +519,55 @@ def render_container_markdown(
     flush_inline()
 
 
+def _is_list_item(node: Tag) -> bool:
+    return node.name == "li" or node.get("role") == "listitem"
+
+
+def _retained_list_parts(node: Tag) -> Iterator[tuple[bool, Tag]]:
+    """Yield owned items and intervening content in source order."""
+
+    # Only unwrap ancestors of this list's items. A table or figure containing
+    # a separate nested list remains an object and retains its own renderer.
+    wrappers: set[int] = set()
+    for item in node.find_all(_is_list_item):
+        path: list[int] = []
+        for parent in item.parents:
+            if parent is node:
+                wrappers.update(path)
+                break
+            if parent.name in {"li", "ol", "ul"} or parent.get("role") in {
+                "list",
+                "listitem",
+            }:
+                break
+            path.append(id(parent))
+
+    def children(parent: Tag) -> Iterator[tuple[bool, Tag | NavigableString]]:
+        for child in parent.children:
+            if isinstance(child, Comment):
+                continue
+            if isinstance(child, Tag):
+                if _is_list_item(child):
+                    yield True, child
+                    continue
+                if id(child) in wrappers:
+                    yield from children(child)
+                    continue
+            yield False, child
+
+    remainder = Tag(name="div")
+    for is_item, child in children(node):
+        if is_item:
+            if remainder.contents:
+                yield False, remainder
+                remainder = Tag(name="div")
+            yield True, child
+        elif remainder.contents or isinstance(child, Tag) or str(child).strip():
+            remainder.append(deepcopy(child))
+    if remainder.contents:
+        yield False, remainder
+
+
 def _render_html_list(
     node: Tag,
     *,
@@ -528,18 +577,38 @@ def _render_html_list(
     preserve_heading_levels: bool = False,
     retained: bool = False,
 ) -> list[str]:
-    lines = []
+    lines: list[str] = []
     try:
         number = int(node.get("start", "1"))
     except ValueError:
         number = 1
     ordered = node.name == "ol"
-    items = (
-        node.find_all("li", recursive=False)
-        if node.name in {"ul", "ol"}
-        else node.find_all(attrs={"role": "listitem"}, recursive=False)
-    )
-    for item in items:
+    if retained:
+        parts = _retained_list_parts(node)
+    else:
+        items = (
+            node.find_all("li", recursive=False)
+            if node.name in {"ul", "ol"}
+            else node.find_all(attrs={"role": "listitem"}, recursive=False)
+        )
+        parts = ((True, item) for item in items)
+    for is_item, item in parts:
+        if not is_item:
+            other_lines: list[str] = []
+            render_container_markdown(
+                item,
+                other_lines,
+                level=level,
+                record_paragraph=record_paragraph,
+                render_table_cell=render_table_cell,
+                preserve_heading_levels=preserve_heading_levels,
+                retained=True,
+            )
+            if other_lines:
+                if lines and lines[-1]:
+                    lines.append("")
+                lines.extend(other_lines)
+            continue
         try:
             number = int(item.get("value", number))
         except ValueError:
@@ -556,12 +625,25 @@ def _render_html_list(
             content = item.select_one(":scope > .list-content")
             if content is not None:
                 content.unwrap()
+        supplied_marker = ""
         if not explicit_source_label and "label-provided" in node.get("class", []):
-            supplied = item.find("span", recursive=False)
+            supplied = item.select_one(":scope > span.mr-1")
             if supplied is not None:
-                item["data-list-item-label"] = supplied.get_text(strip=True)
+                label = supplied.get_text(strip=True)
+                if ordered and re.fullmatch(r"\d{1,9}[.)]", label):
+                    supplied_marker = label
+                    number = int(label[:-1])
+                else:
+                    item["data-list-item-label"] = label
                 supplied.decompose()
-        label_node = item.select_one(".ltx_tag_item, .indices-id, :scope > .label")
+        label_node = next(
+            (
+                label
+                for label in item.select(".ltx_tag_item, .indices-id, :scope > .label")
+                if label.find_parent(_is_list_item) is item
+            ),
+            None,
+        )
         source_label = (
             label_node.get_text("", strip=True) if label_node is not None else ""
         )
@@ -607,7 +689,7 @@ def _render_html_list(
             and not re.fullmatch(r"\d+[.)]?", source_label)
         ):
             explicit = source_label
-        marker = f"{number}." if ordered and not explicit else "-"
+        marker = supplied_marker or (f"{number}." if ordered and not explicit else "-")
         blocks = [
             line for block in blocks for line in (block.splitlines() if block else [""])
         ]
@@ -616,11 +698,12 @@ def _render_html_list(
         if not blocks:
             continue
         first, *rest = blocks
-        first = (
-            ORDERED_LIST_PREFIX_PATTERN.sub("", first)
-            if ordered and not explicit
-            else UNORDERED_LIST_PREFIX_PATTERN.sub("", first)
-        )
+        if not retained:
+            first = (
+                ORDERED_LIST_PREFIX_PATTERN.sub("", first)
+                if ordered and not explicit
+                else UNORDERED_LIST_PREFIX_PATTERN.sub("", first)
+            )
         if explicit and (
             explicit_source_label or not re.fullmatch(r"\d+[.)]?", explicit)
         ):
@@ -1020,6 +1103,49 @@ def render_source_sections(
     )
     flush(lines)
     return result
+
+
+def _contributor_name(owner: Tag) -> str:
+    return " ".join(
+        part.get_text(" ", strip=True)
+        for part in owner.select(
+            ":scope > .heading [property=givenName], :scope > .heading [property=familyName]"
+        )
+    )
+
+
+def _prefix_names(note: Tag, names: str) -> None:
+    if names:
+        byline = Tag(name="strong")
+        byline.string = names
+        note.insert(0, " ")
+        note.insert(0, byline)
+
+
+def prefix_contributor_name(note: Tag) -> None:
+    """Attach the name from the owning Atypon contributor card."""
+    owner = note.find_parent(attrs={"property": "author"})
+    if owner is not None:
+        _prefix_names(note, _contributor_name(owner))
+
+
+def link_contributor_footnotes(article: Tag, source_url: str) -> None:
+    """Carry the author-to-note references from the contributor tab into the note."""
+    for panel in article.select("#tab-contributors"):
+        notes = {
+            urljoin(source_url, "#" + quote(n["id"])): n
+            for n in panel.select(".core-authors-notes [id]")
+        }
+        by_target: dict[str, list[str]] = {}
+        for author in panel.select(".core-authors [property=author]"):
+            targets = {
+                a["href"]
+                for a in author.select(":scope > .heading a[role=doc-noteref][href]")
+            }
+            for target in targets & notes.keys():
+                by_target.setdefault(target, []).append(_contributor_name(author))
+        for target, names in by_target.items():
+            _prefix_names(notes[target], ", ".join(filter(None, names)))
 
 
 def source_section_payload(

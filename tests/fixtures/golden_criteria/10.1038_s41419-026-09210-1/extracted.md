@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 22414
+token_estimate: 22724
 ---
 
 # PTTG1-driven self-amplifying loop with SP1 and ENO1 promotes IRF4-mediated myeloma progression and bone destruction
@@ -221,9 +221,34 @@ This research was supported by the National Natural Science Foundation of China 
 
 1. These authors contributed equally: Rui Liu, Yazhu Huang, Zhihong Fang.
 
+### Authors and Affiliations
+
+1. Institute for Common Diseases, JinJiang Municipal Hospital, School of Medicine, Xiamen University, Department of Hematology, The First Affiliated Hospital of Xiamen University and Institute of Hematology, School of Medicine, Xiamen University, Xiamen, China
+
+   Rui Liu, Yazhu Huang, Zhihong Fang & Huan Liu
+2. Department of Hematology, Key Laboratory of Xiamen for Diagnosis and Treatment of Hematological Malignancy, Xiamen, China
+
+   Zhihong Fang
+3. Shenzhen Key Laboratory for Systems Medicine in Inflammatory Diseases, School of Medicine, Shenzhen Campus of Sun Yat-Sen University, Sun Yat-Sen University, Shenzhen, China
+
+   Xingding Zhang
+4. Department of Hematology, Tianjin Medical University Cancer Institute and Hospital, National Clinical Research Center of Cancer, Tianjin Key Laboratory of Cancer Prevention and Therapy, Tianjin’s Clinical Research Center of Cancer, Tianjin, China
+
+   Yafei Wang
+5. School of Life Sciences, Anhui Medical University, Hefei, China
+
+   Zongwei Li
+6. Shenzhen Research Institute of Xiamen University, Xiamen University, Xiamen, China
+
+   Huan Liu
+
 ### Contributions
 
 HL, ZWL, and YFW designed all experiments and wrote the manuscript; RL, YZH, XDZ, and ZHF performed the experiments and statistical analysis; ZHF provided patient samples. All authors have reviewed the final manuscript.
+
+### Corresponding authors
+
+Correspondence to [Yafei Wang](mailto:yfwang@tmu.edu.cn), [Zongwei Li](mailto:lizongwei@ahmu.edu.cn) or [Huan Liu](mailto:huanliu@xmu.edu.cn).
 
 ## Ethics declarations
 

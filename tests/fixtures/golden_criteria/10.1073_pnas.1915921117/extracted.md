@@ -6,10 +6,12 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11599
+token_estimate: 11732
 ---
 
 # Global snow drought hot spots and characteristics
+
+Edited by Benjamin D. Santer, Lawrence Livermore National Laboratory, Livermore, CA, and approved June 23, 2020 (received for review September 17, 2019)
 
 ## Significance
 
@@ -163,9 +165,23 @@ Appendix (PDF)
 
 #### Notes
 
+This article is a PNAS Direct Submission.
+
+**Laurie S. Huning**
+
+Department of Civil and Environmental Engineering, University of California, Irvine, CA 92697;
+
+**Amir AghaKouchak**
+
+Department of Civil and Environmental Engineering, University of California, Irvine, CA 92697;
+
+Department of Earth System Science, University of California, Irvine, CA 92697
+
+#### Notes
+
 1
 
-To whom correspondence may be addressed. Email: [lhuning@uci.edu](mailto:lhuning@uci.edu).
+**Laurie S. Huning** To whom correspondence may be addressed. Email: [lhuning@uci.edu](mailto:lhuning@uci.edu).
 
 Author contributions: L.S.H. and A.A. designed research; L.S.H. performed research; L.S.H. analyzed data; and L.S.H. and A.A. wrote the paper.
 

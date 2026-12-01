@@ -6,10 +6,12 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 19734
+token_estimate: 19998
 ---
 
 # Partitioning the drivers of Antarctic glacier mass balance (2003-2020) using satellite observations and a regional climate model
+
+Edited by Anny Cazenave, Centre National d’Etudes Spatiales, Toulouse Cedex 9, France; received December 22, 2023; accepted August 18, 2024
 
 ## Significance
 
@@ -275,9 +277,41 @@ Dataset S01 (XLSX)
 
 #### Notes
 
+This article is a PNAS Direct Submission.
+
+**Byeong-Hoon Kim**
+
+Division of Glacier & Earth Sciences, Korea Polar Research Institute, Incheon 21990, Republic of Korea
+
+**Ki-Weon Seo**
+
+Department of Earth Science Education, Seoul National University, Seoul 08826, Republic of Korea
+
+**Choon-Ki Lee**
+
+Division of Glacier & Earth Sciences, Korea Polar Research Institute, Incheon 21990, Republic of Korea
+
+**Jae-Seung Kim**
+
+Department of Earth Science Education, Seoul National University, Seoul 08826, Republic of Korea
+
+**Won Sang Lee**
+
+Division of Glacier & Earth Sciences, Korea Polar Research Institute, Incheon 21990, Republic of Korea
+
+**Emilia Kyung Jin**
+
+Division of Glacier & Earth Sciences, Korea Polar Research Institute, Incheon 21990, Republic of Korea
+
+**Michiel van den Broeke**
+
+Institute for Marine and Atmospheric Research, Utrecht University, Utrecht 3854 CS, The Netherlands
+
+#### Notes
+
 1
 
-To whom correspondence may be addressed. Email: [seokiweon@snu.ac.kr](mailto:seokiweon@snu.ac.kr).
+**Ki-Weon Seo** To whom correspondence may be addressed. Email: [seokiweon@snu.ac.kr](mailto:seokiweon@snu.ac.kr).
 
 ## References (78 total, showing 78)
 

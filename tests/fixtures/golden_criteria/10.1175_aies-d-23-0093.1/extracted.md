@@ -6,10 +6,42 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 21458
+token_estimate: 21870
 ---
 
 # Evidential Deep Learning: Enhancing Predictive Uncertainty Estimation for Earth System Science Applications
+
+**John S. Schreck** NSF National Center for Atmospheric Research, Boulder, Colorado
+
+**David John Gagne II** NSF National Center for Atmospheric Research, Boulder, Colorado
+
+**Charlie Becker** NSF National Center for Atmospheric Research, Boulder, Colorado
+
+**William E. Chapman** NSF National Center for Atmospheric Research, Boulder, Colorado
+
+**Kim Elmore** Cooperative Institute for Severe and High-Impact Weather Research and Operations, National Severe Storms Laboratory, Norman, Oklahoma
+
+**Da Fan** Department of Meteorology and Atmospheric Science, The Pennsylvania State University, University Park, Pennsylvania
+
+**Gabrielle Gantos** NSF National Center for Atmospheric Research, Boulder, Colorado
+
+**Eliot Kim** NSF National Center for Atmospheric Research, Boulder, Colorado
+
+**Dhamma Kimpara** Department of Computer Science, University of Colorado Boulder, Boulder, Colorado
+
+**Thomas Martin** University Corporation for Atmospheric Research, Unidata, Boulder, Colorado
+
+**Maria J. Molina** Department of Atmospheric and Oceanic Science, University of Maryland, College Park, College Park, Maryland NSF National Center for Atmospheric Research, Boulder, Colorado
+
+**Vanessa M. Przybylo** University at Albany, State University of New York, Albany, New York
+
+**Jacob Radford** Cooperative Institute for Research in the Atmosphere, Colorado State University, Fort Collins, Colorado
+
+**Belen Saavedra** NSF National Center for Atmospheric Research, Boulder, Colorado
+
+**Justin Willson** NSF National Center for Atmospheric Research, Boulder, Colorado
+
+**Christopher Wirz** NSF National Center for Atmospheric Research, Boulder, Colorado
 
 ## Abstract
 

@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12554
+token_estimate: 12688
 ---
 
 # Embedding machine-learnt sub-grid variability improves climate model precipitation patterns
@@ -217,9 +217,28 @@ All code used to produce the results presented is available at the following pub
 
 SG and DG were funded by EPSRC project EP/W007711/1 “Software Environment for Actionable & VVUQ-evaluated Exascale Applications" (SEAVEA). JB was funded by EPSRC project EP/V520263/1 “Maths DTP 2020 University College London". The skew-T log-p diagram was plotted using MetPy<sup>[40](https://www.nature.com/articles/s43247-024-01885-8#ref-CR40)</sup>.
 
+### Authors and Affiliations
+
+1. Department of Computer Science, UCL Centre for Artificial Intelligence, University College London, London, UK
+
+   Daniel Giles
+2. Department of Statistical Sciences, University College London, London, UK
+
+   James Briant & Serge Guillas
+3. Met Office, Exeter, UK
+
+   Cyril J. Morcrette
+4. Department of Mathematics and Statistics, Institute for Data Science and Artificial Intelligence and Global Systems Institute, University of Exeter, Exeter, UK
+
+   Cyril J. Morcrette
+
 ### Contributions
 
 D.G.; Conceptualisation, Methodology, Software, Validation, Writing - Original Draft, Writing - Review & Editing. J.B.; Methodology, Software, Validation, Formal analysis, Writing - Original Draft, Writing - Review & Editing, Visualization. C.M.; Conceptualisation, Methodology, Data Curation, Writing - Original Draft, Writing - Review & Editing, Supervision. S.G.; Conceptualisation, Methodology, Writing - Original Draft, Writing - Review & Editing, Supervision.
+
+### Corresponding author
+
+Correspondence to [Daniel Giles](mailto:d.giles@ucl.ac.uk).
 
 ## Ethics declarations
 

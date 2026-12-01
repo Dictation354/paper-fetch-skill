@@ -8,12 +8,26 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 20025
+token_estimate: 20163
 ---
 
 # First report of <i>Plesiochelys etalloni</i> and <i>Tropidemys langii</i> from the Late Jurassic of the UK and the palaeobiogeography of plesiochelyid turtles
 
+Jérémy Anquetin
+
+<sup>1</sup> JURASSICA Museum, Route de Fontenais 21, 2900 Porrentruy, Switzerland
+
+<sup>2</sup> Department of Geosciences, University of Fribourg, Chemin du Musée 6, 1700 Fribourg, Switzerland
+
+<sup>3</sup> Section d’archéologie et paléontologie, Office de la culture, République et Canton du Jura, Hôtel des Halles, 2900 Porrentruy, Switzerland
+
 e-mail: [jeremy.anquetin@jurassica.ch](mailto:jeremy.anquetin@jurassica.ch)
+
+[0000-0001-5539-8691](https://orcid.org/0000-0001-5539-8691)
+
+Sandra D. Chapman
+
+<sup>4</sup> Department of Earth Sciences, The Natural History Museum, Cromwell Road, London SW7 5BD, UK
 
 ## Abstract
 

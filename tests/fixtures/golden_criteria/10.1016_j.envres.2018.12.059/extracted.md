@@ -6,10 +6,18 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 21971
+token_estimate: 22036
 ---
 
 # New approach to identifying proper thresholds for a heat warning system using health risk increments
+
+## Correspondence
+
+Shih-Chun Candice Lung ⁎ Correspondence to: Research Center for Environmental Changes, Academia Sinica, No. 128, Section 2, Academia Rd, Nangang, Taipei 11529, Taiwan.
+
+## Correspondence
+
+Jing-Shiang Hwang ⁎⁎ Corresponding author.
 
 ## Abstract
 
@@ -327,7 +335,7 @@ This work was supported by the Research Center for Environmental Changes of Acad
 
 <a id="elsevier-s0055"></a>
 
-Supplementary data associated with this article can be found in the online version at doi:10.1016/j.envres.2018.12.059
+Supplementary data associated with this article can be found in the online version at [doi:10.1016/j.envres.2018.12.059](https://doi.org/10.1016/j.envres.2018.12.059)
 
 ## Supplementary Materials
 

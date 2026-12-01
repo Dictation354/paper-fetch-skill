@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15234
+token_estimate: 15444
 ---
 
 # Choline counteracts pregnancy undernutrition-associated colitis in sheep by restoring microbiota driven bile acid metabolism
@@ -225,9 +225,31 @@ We acknowledge Figdraw (www.figdraw.com) for providing the graphical elements an
 
 1. These authors contributed equally: Weibin Wu, Peng Jiao, Yamei Gu.
 
+### Authors and Affiliations
+
+1. College of Animal Science and Technology, Anhui Agricultural University, Hefei, China
+
+   Weibin Wu, Peng Jiao, Yamei Gu, Caiyun Fan, Jianbo Cheng & Yanfeng Xue
+2. School of Plant Protection, Anhui Agricultural University, Hefei, China
+
+   Huizhen Lu
+3. Department of Medicine, Division of Diabetes, Endocrinology, and Metabolism, Baylor College of Medicine, Houston, TX, USA
+
+   Zheng Sun
+4. State Key Laboratory of Plateau Ecology and Agriculture, Qinghai Academy of Animal Science and Veterinary Medicine, Qinghai University, Xining, China
+
+   Lizhuang Hao
+5. College of Animal Science and Technology, Nanjing Agricultural University, Nanjing, China
+
+   Shengyong Mao
+
 ### Contributions
 
 W.W., Y.X., and J.C. conceived and planned the experiments. Y.X., S.M., and J.C. designed and supervised the study. W.W. and P.J. performed the experiments and analyzed the data. W.W., P.J., Y.G., H.L., and C.F. wrote the manuscript. Y.X., Z.S., S.M., and W.W. revised the manuscript. All the authors edited the manuscript and approved the final manuscript.
+
+### Corresponding authors
+
+Correspondence to [Shengyong Mao](mailto:maoshengyong@njau.edu.cn), [Jianbo Cheng](mailto:chengjianbofcy@163.com) or [Yanfeng Xue](mailto:xueyanfeng1990@163.com).
 
 ## Ethics declarations
 

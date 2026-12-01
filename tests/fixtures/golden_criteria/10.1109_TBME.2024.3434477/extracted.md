@@ -8,7 +8,7 @@ source: "ieee_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9665
+token_estimate: 9709
 ---
 
 # Paediatric Prosthetic Knee Design: The Technical Requirements of a Swing Phase Control Mechanism Are Correlated With Parameters of Childhood Growth
@@ -170,6 +170,14 @@ This work utilized a novel model to produce for the first time a set of technica
 ### ACKNOWLEDGMENT
 
 The authors would like to acknowledge the benefit of opensource data and data sharing agreements without which this work would not have been possible. Secondary data used in this work was collected from two sources. Data from the University of Salford is lab specific normative data from the clinical gait laboratory service consented and held by the University of Salford. The second dataset is opensource and is available at: [https://doi.org/10.6084/m9.figshare.c.4494755.v1](https://doi.org/10.6084/m9.figshare.c.4494755.v1).
+
+## Funding
+
+Engineering and Physical Sciences Research Council EP/S02249X/1
+
+Doctoral Training in Prosthetics and Orthotics and the Department of Bioengineering
+
+Imperial College London
 
 ## References (51 total, showing 51)
 

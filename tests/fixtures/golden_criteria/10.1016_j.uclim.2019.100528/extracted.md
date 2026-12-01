@@ -6,10 +6,14 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10823
+token_estimate: 10832
 ---
 
 # A methodological assessment of extreme heat mortality modeling and heat vulnerability mapping in Dallas, Texas
+
+## Correspondence
+
+Evan Mallen ⁎ Corresponding author.
 
 ## Abstract
 

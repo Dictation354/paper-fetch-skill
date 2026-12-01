@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10253
+token_estimate: 10399
 ---
 
 # Hydrological response to climate change in a glacierized catchment in the Himalayas
@@ -249,6 +249,28 @@ This study was financially supported by the Netherlands Organisation for Scienti
 ### Open Access
 
 This article is distributed under the terms of the Creative Commons Attribution Noncommercial License which permits any noncommercial use, distribution, and reproduction in any medium, provided the original author(s) and source are credited.
+
+### Authors and Affiliations
+
+1. FutureWater, Wageningen, The Netherlands
+
+   Walter W. Immerzeel
+2. Department of Physical Geography, Utrecht University, Utrecht, The Netherlands
+
+   Walter W. Immerzeel, L. P. H. van Beek & M. F. P. Bierkens
+3. Institute of Environmental Engineering, Hydrology and Water Resources Management, ETH Zurich, Zurich, Switzerland
+
+   M. Konz
+4. International Centre for Integrated Mountain Development (ICIMOD), Kathmandu, Nepal
+
+   A. B. Shrestha
+5. Deltares, Utrecht, The Netherlands
+
+   M. F. P. Bierkens
+
+### Corresponding author
+
+Correspondence to [Walter W. Immerzeel](mailto:w.immerzeel@futurewater.nl).
 
 ## References (39 total, showing 39)
 

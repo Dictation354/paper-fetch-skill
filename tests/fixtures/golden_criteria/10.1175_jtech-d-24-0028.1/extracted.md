@@ -6,10 +6,22 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17786
+token_estimate: 17996
 ---
 
 # Assessing Air–Sea Surface Turbulent Heat Fluxes from Reanalyses Using Concurrent Shipboard Measurements
+
+**Rebecca Foody** Cornell University Department of Earth and Atmospheric Sciences, Ithaca, New York
+
+**Shenfu Dong** NOAA/Atlantic Oceanographic and Meteorological Laboratory, Miami, Florida
+
+**Marlos Goes** NOAA/Atlantic Oceanographic and Meteorological Laboratory, Miami, Florida University of Miami Cooperative Institute for Marine and Atmospheric Studies, Miami, Florida
+
+**Ricardo Campos** NOAA/Atlantic Oceanographic and Meteorological Laboratory, Miami, Florida University of Miami Cooperative Institute for Marine and Atmospheric Studies, Miami, Florida
+
+**Pedro Pena** NOAA/Atlantic Oceanographic and Meteorological Laboratory, Miami, Florida
+
+**Zachary Barton** NOAA/Atlantic Oceanographic and Meteorological Laboratory, Miami, Florida University of Miami Cooperative Institute for Marine and Atmospheric Studies, Miami, Florida
 
 ## Abstract
 

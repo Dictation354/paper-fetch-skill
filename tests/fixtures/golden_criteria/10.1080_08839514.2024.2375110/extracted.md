@@ -6,10 +6,27 @@ source: "tandf_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 24540
+token_estimate: 24842
 ---
 
 # An algorithmic multiple attribute decision-making context to model uncertainty associated with hospital site selection problem using complex sv-neutrosophic soft information
+
+Khuram Ali Khan
+
+a Department of Mathematics, University of Sargodha, Sargodha, Pakistan
+
+Ali Asghar
+
+a Department of Mathematics, University of Sargodha, Sargodha, Pakistan
+
+Atiqe Ur Rahman
+
+b Department of Mathematics, University of Management and Technology, Lahore, Pakistan
+
+Rostin Matendo Mabela
+
+c Department of Maths and Computer Science, Faculty of Science, University of Kinshasa, Kinshasa, The Democratic Republic of the Congo
+Correspondence [rostin.mabela@unikin.ac.cd](mailto:rostin.mabela@unikin.ac.cd)
 
 ## ABSTRACT
 
@@ -133,15 +150,15 @@ $$
 $$
 
 $$
-\widetilde{\mathrm{Θ}}({\widetilde{\mathrm{ℏ}}}_{2}) = \begin{Bmatrix} {\left({{\tilde{n}}_{1},\left\langle \begin{matrix} {0.82\mathit{ex}p^{\mathit{i}2\mathit{π}(0.24)},0.76\mathit{ex}p^{\mathit{i}2\mathit{π}(0.30)},0.85\mathit{ex}p^{\mathit{i}2\mathit{π}(0.40)}} \end{matrix} \right\rangle} \right),} \\ {\left({{\tilde{n}}_{2},\left\langle \begin{matrix} {0.92\mathit{ex}p^{\mathit{i}2\mathit{π}(0.31)},0.85\mathit{ex}p^{\mathit{i}2\mathit{π}(0.34)},0.78\mathit{ex}p^{\mathit{i}2\mathit{π}(0.37)}} \end{matrix} \right\rangle} \right),} \\ {\left({{\tilde{n}}_{3},\left\langle \begin{matrix} {0.63\mathit{ex}p^{\mathit{i}2\mathit{π}(0.32)},0.96\mathit{ex}p^{\mathit{i}2\mathit{π}(0.35)},0.79\mathit{ex}p^{\mathit{i}2\mathit{π}(0.38)}} \end{matrix} \right\rangle} \right),} \\ \left({{\tilde{n}}_{4},\left\langle \begin{matrix} {0.94\mathit{ex}p^{\mathit{i}2\mathit{π}(0.33)},0.77\mathit{ex}p^{\mathit{i}2\mathit{π}(0.36)},0.56\mathit{ex}p^{\mathit{i}2\mathit{π}(0.39)}} \end{matrix} \right\rangle} \right) \end{Bmatrix},
+\widetilde{\mathrm{Θ}}({\widetilde{\mathrm{ℏ}}}_{2}) = \begin{Bmatrix} {\left({{\tilde{n}}_{1},\left\langle \begin{matrix} {0.82\mathit{ex}p^{\mathit{i}2\mathit{π}(0.24)}0.76\mathit{ex}p^{\mathit{i}2\mathit{π}(0.30)}0.85\mathit{ex}p^{\mathit{i}2\mathit{π}(0.40)}} \end{matrix} \right\rangle} \right),} \\ {\left({{\tilde{n}}_{2},\left\langle \begin{matrix} {0.92\mathit{ex}p^{\mathit{i}2\mathit{π}(0.31)}0.85\mathit{ex}p^{\mathit{i}2\mathit{π}(0.34)}0.78\mathit{ex}p^{\mathit{i}2\mathit{π}(0.37)}} \end{matrix} \right\rangle} \right),} \\ {\left({{\tilde{n}}_{3},\left\langle \begin{matrix} {0.63\mathit{ex}p^{\mathit{i}2\mathit{π}(0.32)}0.96\mathit{ex}p^{\mathit{i}2\mathit{π}(0.35)}0.79\mathit{ex}p^{\mathit{i}2\mathit{π}(0.38)}} \end{matrix} \right\rangle} \right),} \\ \left({{\tilde{n}}_{4},\left\langle \begin{matrix} {0.94\mathit{ex}p^{\mathit{i}2\mathit{π}(0.33)}0.77\mathit{ex}p^{\mathit{i}2\mathit{π}(0.36)}0.56\mathit{ex}p^{\mathit{i}2\mathit{π}(0.39)}} \end{matrix} \right\rangle} \right) \end{Bmatrix},
 $$
 
 $$
-\widetilde{\mathrm{Θ}}({\widetilde{\mathrm{ℏ}}}_{5}) = \begin{Bmatrix} {\left({{\tilde{n}}_{1},\left\langle \begin{matrix} {0.90\mathit{ex}p^{\mathit{i}2\mathit{π}(0.41)},0.72\mathit{ex}p^{\mathit{i}2\mathit{π}(0.31)},0.70\mathit{ex}p^{\mathit{i}2\mathit{π}(0.51)}} \end{matrix} \right\rangle} \right),} \\ {\left({{\tilde{n}}_{2},\left\langle \begin{matrix} {0.99\mathit{ex}p^{\mathit{i}2\mathit{π}(0.30)},0.91\mathit{ex}p^{\mathit{i}2\mathit{π}(0.33)},0.67\mathit{ex}p^{\mathit{i}2\mathit{π}(0.36)}} \end{matrix} \right\rangle} \right),} \\ {\left({{\tilde{n}}_{3},\left\langle \begin{matrix} {0.83\mathit{ex}p^{\mathit{i}2\mathit{π}(0.31)},0.65\mathit{ex}p^{\mathit{i}2\mathit{π}(0.34)},0.98\mathit{ex}p^{\mathit{i}2\mathit{π}(0.37)}} \end{matrix} \right\rangle} \right),} \\ \left({{\tilde{n}}_{4},\left\langle \begin{matrix} {0.93\mathit{ex}p^{\mathit{i}2\mathit{π}(0.32)},0.96\mathit{ex}p^{\mathit{i}2\mathit{π}(0.35)},0.69\mathit{ex}p^{\mathit{i}2\mathit{π}(0.38)}} \end{matrix} \right\rangle} \right) \end{Bmatrix},
+\widetilde{\mathrm{Θ}}({\widetilde{\mathrm{ℏ}}}_{5}) = \begin{Bmatrix} {\left({{\tilde{n}}_{1},\left\langle \begin{matrix} {0.90\mathit{ex}p^{\mathit{i}2\mathit{π}(0.41)}0.72\mathit{ex}p^{\mathit{i}2\mathit{π}(0.31)}0.70\mathit{ex}p^{\mathit{i}2\mathit{π}(0.51)}} \end{matrix} \right\rangle} \right),} \\ {\left({{\tilde{n}}_{2},\left\langle \begin{matrix} {0.99\mathit{ex}p^{\mathit{i}2\mathit{π}(0.30)}0.91\mathit{ex}p^{\mathit{i}2\mathit{π}(0.33)}0.67\mathit{ex}p^{\mathit{i}2\mathit{π}(0.36)}} \end{matrix} \right\rangle} \right),} \\ {\left({{\tilde{n}}_{3},\left\langle \begin{matrix} {0.83\mathit{ex}p^{\mathit{i}2\mathit{π}(0.31)}0.65\mathit{ex}p^{\mathit{i}2\mathit{π}(0.34)}0.98\mathit{ex}p^{\mathit{i}2\mathit{π}(0.37)}} \end{matrix} \right\rangle} \right),} \\ \left({{\tilde{n}}_{4},\left\langle \begin{matrix} {0.93\mathit{ex}p^{\mathit{i}2\mathit{π}(0.32)}0.96\mathit{ex}p^{\mathit{i}2\mathit{π}(0.35)}0.69\mathit{ex}p^{\mathit{i}2\mathit{π}(0.38)}} \end{matrix} \right\rangle} \right) \end{Bmatrix},
 $$
 
 $$
-\widetilde{\mathrm{Θ}}({\widetilde{\mathrm{ℏ}}}_{6}) = \begin{Bmatrix} {\left({{\tilde{n}}_{1},\left\langle \begin{matrix} {0.86\mathit{ex}p^{\mathit{i}2\mathit{π}(0.44)},0.94\mathit{ex}p^{\mathit{i}2\mathit{π}(0.55)},0.89\mathit{ex}p^{\mathit{i}2\mathit{π}(0.66)}} \end{matrix} \right\rangle} \right),} \\ {\left({{\tilde{n}}_{2},\left\langle \begin{matrix} {0.78\mathit{ex}p^{\mathit{i}2\mathit{π}(0.18)},0.88\mathit{ex}p^{\mathit{i}2\mathit{π}(0.21)},0.91\mathit{ex}p^{\mathit{i}2\mathit{π}(0.24)}} \end{matrix} \right\rangle} \right),} \\ {\left({{\tilde{n}}_{3},\left\langle \begin{matrix} {0.96\mathit{ex}p^{\mathit{i}2\mathit{π}(0.19)},0.69\mathit{ex}p^{\mathit{i}2\mathit{π}(0.22)},0.82\mathit{ex}p^{\mathit{i}2\mathit{π}(0.25)}} \end{matrix} \right\rangle} \right),} \\ \left({{\tilde{n}}_{4},\left\langle \begin{matrix} {0.77\mathit{ex}p^{\mathit{i}2\mathit{π}(0.20)},0.90\mathit{ex}p^{\mathit{i}2\mathit{π}(0.23)},0.53\mathit{ex}p^{\mathit{i}2\mathit{π}(0.26)}} \end{matrix} \right\rangle} \right) \end{Bmatrix}.
+\widetilde{\mathrm{Θ}}({\widetilde{\mathrm{ℏ}}}_{6}) = \begin{Bmatrix} {\left({{\tilde{n}}_{1},\left\langle \begin{matrix} {0.86\mathit{ex}p^{\mathit{i}2\mathit{π}(0.44)}0.94\mathit{ex}p^{\mathit{i}2\mathit{π}(0.55)}0.89\mathit{ex}p^{\mathit{i}2\mathit{π}(0.66)}} \end{matrix} \right\rangle} \right),} \\ {\left({{\tilde{n}}_{2},\left\langle \begin{matrix} {0.78\mathit{ex}p^{\mathit{i}2\mathit{π}(0.18)}0.88\mathit{ex}p^{\mathit{i}2\mathit{π}(0.21)}0.91\mathit{ex}p^{\mathit{i}2\mathit{π}(0.24)}} \end{matrix} \right\rangle} \right),} \\ {\left({{\tilde{n}}_{3},\left\langle \begin{matrix} {0.96\mathit{ex}p^{\mathit{i}2\mathit{π}(0.19)}0.69\mathit{ex}p^{\mathit{i}2\mathit{π}(0.22)}0.82\mathit{ex}p^{\mathit{i}2\mathit{π}(0.25)}} \end{matrix} \right\rangle} \right),} \\ \left({{\tilde{n}}_{4},\left\langle \begin{matrix} {0.77\mathit{ex}p^{\mathit{i}2\mathit{π}(0.20)}0.90\mathit{ex}p^{\mathit{i}2\mathit{π}(0.23)}0.53\mathit{ex}p^{\mathit{i}2\mathit{π}(0.26)}} \end{matrix} \right\rangle} \right) \end{Bmatrix}.
 $$
 
 The csvNSS ${\widetilde{\mathcal{N}}}_{1}$ is constructed as
@@ -150,7 +167,7 @@ $$
 {\widetilde{\mathcal{N}}}_{1} = \begin{Bmatrix} {({\widetilde{\mathrm{ℏ}}}_{1},{\widetilde{\mathrm{Θ}}}_{1}({\widetilde{\mathrm{ℏ}}}_{1})),({\widetilde{\mathrm{ℏ}}}_{2},{\widetilde{\mathrm{Θ}}}_{1}({\widetilde{\mathrm{ℏ}}}_{2})),({\widetilde{\mathrm{ℏ}}}_{5},{\widetilde{\mathrm{Θ}}}_{1}({\widetilde{\mathrm{ℏ}}}_{5})),({\widetilde{\mathrm{ℏ}}}_{6},{\widetilde{\mathrm{Θ}}}_{1}({\widetilde{\mathrm{ℏ}}}_{6}))} \end{Bmatrix}
 $$
 
-It can be represented in matrix notation as
+. It can be represented in matrix notation as
 
 $$
 {\widetilde{\mathcal{N}}}_{1} = \begin{pmatrix} \left\langle \begin{matrix} {0.51^{0.22},} \\ {0.65^{0.31},} \\ 0.92^{0.15} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.93^{0.18},} \\ {0.45^{0.21},} \\ 0.59^{0.22} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.99^{0.25},} \\ {0.75^{0.30},} \\ 0.40^{0.45} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.95^{0.30},} \\ {0.91^{0.45},} \\ 0.43^{0.60} \end{matrix} \right\rangle \\ \left\langle \begin{matrix} {0.12^{0.82},} \\ {0.76^{0.30},} \\ 0.85^{0.40} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.92^{0.31},} \\ {0.85^{0.34},} \\ 0.78^{0.37} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.63^{0.32},} \\ {0.96^{0.35},} \\ 0.79^{0.38} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.94^{0.33},} \\ {0.77^{0.36},} \\ 0.56^{0.39} \end{matrix} \right\rangle \\ \left\langle \begin{matrix} {0.90^{0.41},} \\ {0.72^{0.31},} \\ 0.70^{0.51} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.99^{0.30},} \\ {0.91^{0.33},} \\ 0.67^{0.36} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.83^{0.31},} \\ {0.65^{0.34},} \\ 0.98^{0.37} \end{matrix} \right\rangle & \left\langle \begin{matrix} {.93^{0.32},} \\ {0.96^{0.35},} \\ 0.69^{0.38} \end{matrix} \right\rangle \\ \left\langle \begin{matrix} {0.86^{0.44},} \\ {0.94^{0.55},} \\ 0.89^{0.66} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.78^{0.18},} \\ {0.88^{0.21},} \\ 0.91^{0.24} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.96^{0.19},} \\ {0.69^{0.22},} \\ 0.82^{0.25} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.77^{0.20},} \\ {0.90^{0.23},} \\ 0.53^{0.26} \end{matrix} \right\rangle \end{pmatrix}
@@ -215,7 +232,7 @@ $$
 $$
 
 $$
-{{\widetilde{\mathcal{N}}}_{1}}^{\mathit{c}} = \begin{pmatrix} \left\langle \begin{matrix} {0.92^{0.15},} \\ {0.35^{0.31},} \\ 0.51^{0.22} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.59^{0.22},} \\ {0.55^{0.21},} \\ 0.93^{0.18} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.40^{0.45},} \\ {0.25^{0.30},} \\ 0.99^{0.25} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.43^{0.60},} \\ {0.09^{0.45},} \\ 0.95^{0.30} \end{matrix} \right\rangle \\ \left\langle \begin{matrix} {0.85^{0.40},} \\ {0.24^{0.30},} \\ 0.12^{0.82} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.78^{0.37},} \\ {0.15^{0.34},} \\ 0.92^{0.31} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.79^{0.38},} \\ {0.04^{0.35},} \\ 0.63^{0.32} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.56^{0.39},} \\ {0.33^{0.36},} \\ 0.94^{0.33} \end{matrix} \right\rangle \\ \left\langle \begin{matrix} {0.70^{0.51},} \\ {0.28^{0.31},} \\ 0.90^{0.41} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.67^{0.36},} \\ {0.09^{0.33},} \\ 0.99^{0.30} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.98^{0.37},} \\ {0.35^{0.34},} \\ 0.83^{0.31} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.69^{0.38},} \\ {0.04^{0.35},} \\ 0.93^{0.32} \end{matrix} \right\rangle \\ \left\langle \begin{matrix} {0.89^{0.66},} \\ {0.06^{0.55},} \\ 0.86^{0.44} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.91^{0.24},} \\ {0.12^{0.21},} \\ 0.78^{0.18} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.82^{0.25},} \\ {0.31^{0.22},} \\ 0.96^{0.19} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.53^{0.26},} \\ {0.10^{0.23},} \\ 0.77^{0.20} \end{matrix} \right\rangle \end{pmatrix}.
+{{\widetilde{\mathcal{N}}}_{1}}^{\mathit{c}} = \begin{pmatrix} \left\langle \begin{matrix} {0.92^{0.15},} \\ {0.35^{0.31},} \\ {0.51^{0.22}\rangle} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.59^{0.22},} \\ {0.55^{0.21},} \\ 0.93^{0.18} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.40^{0.45},} \\ {0.25^{0.30},} \\ 0.99^{0.25} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.43^{0.60},} \\ {0.09^{0.45},} \\ 0.95^{0.30} \end{matrix} \right\rangle \\ \left\langle \begin{matrix} {0.85^{0.40},} \\ {0.24^{0.30},} \\ 0.12^{0.82} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.78^{0.37},} \\ {0.15^{0.34},} \\ 0.92^{0.31} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.79^{0.38},} \\ {0.04^{0.35},} \\ 0.63^{0.32} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.56^{0.39},} \\ {0.33^{0.36},} \\ 0.94^{0.33} \end{matrix} \right\rangle \\ \left\langle \begin{matrix} {0.70^{0.51},} \\ {0.28^{0.31},} \\ 0.90^{0.41} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.67^{0.36},} \\ {0.09^{0.33},} \\ 0.99^{0.30} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.98^{0.37},} \\ {0.35^{0.34},} \\ 0.83^{0.31} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.69^{0.38},} \\ {0.04^{0.35},} \\ 0.93^{0.32} \end{matrix} \right\rangle \\ \left\langle \begin{matrix} {0.89^{0.66},} \\ {0.06^{0.55},} \\ 0.86^{0.44} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.91^{0.24},} \\ {0.12^{0.21},} \\ 0.78^{0.18} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.82^{0.25},} \\ {0.31^{0.22},} \\ 0.96^{0.19} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.53^{0.26},} \\ {0.10^{0.23},} \\ 0.77^{0.20} \end{matrix} \right\rangle \end{pmatrix}.
 $$
 
 Definition 3.6.
@@ -233,7 +250,7 @@ $$
 where $\mathit{C} = {\widetilde{\mathcal{N}}}_{1} \cup {\widetilde{\mathcal{N}}}_{2}$, $\widetilde{\mathrm{ℏ}} \in \widetilde{\mathcal{G}}$, and
 
 $$
-{\tilde{\Theta}}_{1}(\tilde{\hslash})\check{\cup \text{\!\!}}\text{ \!}{\tilde{\Theta}}_{2}(\tilde{\hslash}) = {\{\begin{array}{l} {({\tilde{\mathcal{L}}}_{{\tilde{T}}_{1}}(\tilde{\hslash}) \vee {\tilde{\mathcal{L}}}_{T_{2}}(\tilde{\hslash}))e^{i({\tilde{\Psi}}_{{\tilde{T}}_{1}}(\tilde{\hslash}) \cup {\tilde{\Psi}}_{{\tilde{T}}_{2}}(\tilde{\hslash}))},} \\ {({\tilde{\mathcal{L}}}_{I_{1}}(\tilde{\hslash}) \land \mathcal{L}_{{\tilde{I}}_{2}}(\tilde{\hslash}))e^{i({\tilde{\Psi}}_{{\tilde{I}}_{1}}(\tilde{\hslash}) \cup {\tilde{\Psi}}_{{\tilde{I}}_{2}}(\tilde{\hslash}))},} \\ {({\tilde{\mathcal{L}}}_{{\tilde{F}}_{1}}(\tilde{\hslash}) \land {\tilde{\mathcal{L}}}_{{\tilde{F}}_{2}}(\tilde{\hslash}))e^{i({\tilde{\Psi}}_{{\tilde{F}}_{1}}(\tilde{\hslash}) \cup {\tilde{\Psi}}_{{\tilde{F}}_{2}}(\tilde{\hslash}))}} \end{array}\}}.
+{\tilde{\Theta}}_{1}(\tilde{\hslash})\check{\cup \text{\!\!}}\text{ \!}{\tilde{\Theta}}_{2}(\tilde{\hslash})) = {\{\begin{array}{l} {({\tilde{\mathcal{L}}}_{{\tilde{T}}_{1}}(\tilde{\hslash}) \vee {\tilde{\mathcal{L}}}_{T_{2}}(\tilde{\hslash}))e^{i({\tilde{\Psi}}_{{\tilde{T}}_{1}}(\tilde{\hslash}) \cup {\tilde{\Psi}}_{{\tilde{T}}_{2}}(\tilde{\hslash}))},} \\ {({\tilde{\mathcal{L}}}_{I_{1}}(\tilde{\hslash}) \land \mathcal{L}_{{\tilde{I}}_{2}}(\tilde{\hslash}))e^{i({\tilde{\Psi}}_{{\tilde{I}}_{1}}(\tilde{\hslash}) \cup {\tilde{\Psi}}_{{\tilde{I}}_{2}}(\tilde{\hslash})},} \\ {({\tilde{\mathcal{L}}}_{{\tilde{F}}_{1}}(\tilde{\hslash}) \land {\tilde{\mathcal{L}}}_{{\tilde{F}}_{2}}(\tilde{\hslash}))e^{i({\tilde{\Psi}}_{{\tilde{F}}_{1}}(\tilde{\hslash}) \cup {\tilde{\Psi}}_{{\tilde{F}}_{2}}(\tilde{\hslash})}} \end{array}\}}.
 $$
 
 In the above definition, the symbol $\vee$ is for the maximum and the symbol $\land$ is for the minimum operators. The phase terms associated with each of the function fall within the interval $(0,2\mathit{π}\rbrack$ and can be calculated by using any of the following operators:
@@ -315,7 +332,7 @@ $$
 where $\mathit{D} = {\widetilde{\mathcal{N}}}_{1} \cap {\widetilde{\mathcal{N}}}_{2}$, $\widetilde{\mathrm{ℏ}} \in \widetilde{\mathcal{G}}$, and
 
 $$
-{\tilde{\Theta}}_{1}(\tilde{\hslash})\check{\cap \text{\!\!}}\text{ \!}{\tilde{\Theta}}_{2}(\tilde{\hslash}) = {\{\begin{array}{l} {({\tilde{\mathcal{L}}}_{T_{1}}(\tilde{\hslash}) \land {\tilde{\mathcal{L}}}_{{\tilde{T}}_{2}}(\tilde{\hslash}))e^{i({\tilde{\Psi}}_{{\tilde{T}}_{1}}(\tilde{\hslash}) \cup {\tilde{\Psi}}_{{\tilde{T}}_{2}}(\tilde{\hslash}))},} \\ {({\tilde{\mathcal{L}}}_{{\tilde{I}}_{1}}(\tilde{\hslash}) \vee {\tilde{\mathcal{L}}}_{{\tilde{I}}_{2}}(\tilde{\hslash}))e^{i({\tilde{\Psi}}_{{\tilde{I}}_{1}}(\tilde{\hslash}) \cup {\tilde{\Psi}}_{{\tilde{I}}_{2}}(\tilde{\hslash}))},} \\ {({\tilde{\mathcal{L}}}_{{\tilde{F}}_{1}}(\tilde{\hslash}) \vee {\tilde{\mathcal{L}}}_{{\tilde{F}}_{2}}(\tilde{\hslash}))e^{i({\tilde{\Psi}}_{{\tilde{F}}_{1}}(\tilde{\hslash}) \cup {\tilde{\Psi}}_{{\tilde{F}}_{2}}(\tilde{\hslash}))}} \end{array}\}}.
+{\tilde{\Theta}}_{1}(\tilde{\hslash})\check{\cap \text{\!\!}}\text{ \!}{\tilde{\Theta}}_{2}(\tilde{\hslash})) = {\{\begin{array}{l} {({\tilde{\mathcal{L}}}_{T_{1}}(\tilde{\hslash}) \land {\tilde{\mathcal{L}}}_{{\tilde{T}}_{2}}(\tilde{\hslash}))e^{i({\tilde{\Psi}}_{{\tilde{T}}_{1}}(\tilde{\hslash}) \cup {\tilde{\Psi}}_{{\tilde{T}}_{2}}(\tilde{\hslash}))},} \\ {({\tilde{\mathcal{L}}}_{{\tilde{I}}_{1}}(\tilde{\hslash}) \vee {\tilde{\mathcal{L}}}_{{\tilde{I}}_{2}}(\tilde{\hslash}))e^{i({\tilde{\Psi}}_{{\tilde{I}}_{1}}(\tilde{\hslash}) \cup {\tilde{\Psi}}_{{\tilde{I}}_{2}}(\tilde{\hslash})},} \\ {({\tilde{\mathcal{L}}}_{{\tilde{F}}_{1}}(\tilde{\hslash}) \vee {\tilde{\mathcal{L}}}_{{\tilde{F}}_{2}}(\tilde{\hslash}))e^{i({\tilde{\Psi}}_{{\tilde{F}}_{1}}(\tilde{\hslash}) \cup {\tilde{\Psi}}_{{\tilde{F}}_{2}}(\tilde{\hslash})}} \end{array}\}}.
 $$
 
 In the above definition the symbol $\vee$ is for the maximum and the symbol $\land$ is for the minimum operators. The phase terms associated with the each of the function fall within interval $(0,2\mathit{π}\rbrack$, these phase terms can be determined with the help of any one of the operator that were explained Definition 3.6.
@@ -342,7 +359,7 @@ $$
 {\widetilde{\mathcal{N}}}_{2} = \begin{Bmatrix} {({\widetilde{\mathrm{ℏ}}}_{1},{\widetilde{\mathrm{Θ}}}_{2}({\widetilde{\mathrm{ℏ}}}_{1})),({\widetilde{\mathrm{ℏ}}}_{3},{\widetilde{\mathrm{Θ}}}_{2}({\widetilde{\mathrm{ℏ}}}_{3})),({\widetilde{\mathrm{ℏ}}}_{4},{\widetilde{\mathrm{Θ}}}_{2}({\widetilde{\mathrm{ℏ}}}_{4})),({\widetilde{\mathrm{ℏ}}}_{6},{\widetilde{\mathrm{Θ}}}_{2}({\widetilde{\mathrm{ℏ}}}_{6}))} \end{Bmatrix}
 $$
 
-is given as
+, is given as
 
 $$
 {\widetilde{\mathcal{N}}}_{2} = \begin{pmatrix} \left\langle \begin{matrix} {0.62^{0.12},} \\ {0.76^{0.21},} \\ 0.90^{0.35} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.93^{0.12},} \\ {0.65^{0.25},} \\ 0.89^{0.21} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.90^{0.14},} \\ {0.78^{0.31},} \\ 0.51^{0.42} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.91^{0.28},} \\ {0.51^{0.13},} \\ 0.44^{0.19} \end{matrix} \right\rangle \\ \left\langle \begin{matrix} {0.72^{0.32},} \\ {0.71^{0.25},} \\ 0.85^{0.37} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.92^{0.11},} \\ {0.55^{0.24},} \\ 0.88^{0.47} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.43^{0.22},} \\ {0.99^{0.15},} \\ 0.69^{0.41} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.98^{0.14},} \\ {0.87^{0.26},} \\ 0.67^{0.52} \end{matrix} \right\rangle \\ \left\langle \begin{matrix} {0.93^{0.21},} \\ {0.62^{0.32},} \\ 0.65^{0.46} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.89^{0.32},} \\ {0.90^{0.41},} \\ 0.64^{0.26} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.92^{0.11},} \\ {0.85^{0.24},} \\ 0.94^{0.47} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.93^{0.19},} \\ {0.96^{0.45},} \\ 0.73^{0.29} \end{matrix} \right\rangle \\ \left\langle \begin{matrix} {0.96^{0.35},} \\ {0.94^{0.35},} \\ 0.49^{0.36} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.88^{0.24},} \\ {0.69^{0.32},} \\ 0.56^{0.13} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.96^{0.22},} \\ {0.49^{0.32},} \\ 0.25^{0.36} \end{matrix} \right\rangle & \left\langle \begin{matrix} {0.90^{0.20},} \\ {0.68^{0.33},} \\ 0.43^{0.32} \end{matrix} \right\rangle \end{pmatrix}.
@@ -517,15 +534,15 @@ Sifting over the intricacies of uncertainty and indeterminacy-two aspects that c
 
 **Table 2.** The comparison of the suggested framework with existing ones.
 
-| References                  | Uncertainty management | Indeterminacy management | Vagueness management | Hospital sites ranking | MADM      |
-| --------------------------- | ---------------------- | ------------------------ | -------------------- | ---------------------- | --------- |
-| Şahin, Ocak, and Top (2019) | Deficient              | Deficient                | Deficient            | Ample                  | Deficient |
-| Pinar and Antmen (2019)     | Ample                  | Deficient                | Deficient            | Ample                  | Deficient |
-| Chatterjee (2014)           | Ample                  | Deficient                | Deficient            | Ample                  | Deficient |
-| Yucesan and Gul (2020)      | Ample                  | Deficient                | Deficient            | Ample                  | Deficient |
-| Gul and Guneri, (2021)      | Deficient              | Deficient                | Deficient            | Ample                  | Deficient |
-| Soltani and Marandi (2011)  | Ample                  | Deficient                | Deficient            | Ample                  | Ample     |
-| Presented Approach          | Ample                  | Ample                    | Ample                | Ample                  | Ample     |
+| References                                                                                                | Uncertainty management | Indeterminacy management | Vagueness management | Hospital sites ranking | MADM      |
+| --------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------ | -------------------- | ---------------------- | --------- |
+| Şahin, Ocak, and Top ([2019](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#cit0040)) | Deficient              | Deficient                | Deficient            | Ample                  | Deficient |
+| Pinar and Antmen ([2019](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#cit0034))     | Ample                  | Deficient                | Deficient            | Ample                  | Deficient |
+| Chatterjee ([2014](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#cit0019))           | Ample                  | Deficient                | Deficient            | Ample                  | Deficient |
+| Yucesan and Gul ([2020](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#cit0051))      | Ample                  | Deficient                | Deficient            | Ample                  | Deficient |
+| Gul and Guneri, ([2021](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#cit0023))      | Deficient              | Deficient                | Deficient            | Ample                  | Deficient |
+| Soltani and Marandi ([2011](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#cit0045))  | Ample                  | Deficient                | Deficient            | Ample                  | Ample     |
+| Presented Approach                                                                                        | Ample                  | Ample                    | Ample                | Ample                  | Ample     |
 
 **Table 3.** Statistical analysis of scores.
 

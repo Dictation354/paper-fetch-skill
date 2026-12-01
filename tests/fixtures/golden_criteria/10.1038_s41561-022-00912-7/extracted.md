@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14627
+token_estimate: 14705
 ---
 
 # Drought self-propagation in drylands due to land-atmosphere feedbacks
@@ -193,9 +193,22 @@ The code used for analysis is publicly available through Zenodo at [https://doi.
 
 The authors acknowledge support from the European Research Council (ERC) under grant agreement no. 715254 (DRY–2–DRY). We also thank R. Nieto, L. Gimeno and A. Drumond for providing FLEXPART simulations and related support. The computational resources and services used for this study were provided by the VSC (Flemish Supercomputer Center), funded by the Research Foundation—Flanders (FWO) and the Flemish Government, Department of Economy, Science and Innovation (EWI).
 
+### Authors and Affiliations
+
+1. Hydro-Climate Extremes Lab, Ghent University, Ghent, Belgium
+
+   Dominik L. Schumacher, Jessica Keune & Diego G. Miralles
+2. Center for Ocean-Land-Atmosphere Studies, George Mason University, Fairfax, VA, USA
+
+   Paul Dirmeyer
+
 ### Contributions
 
 D.G.M. conceived the study. D.L.S. and J.K. designed the experiments. D.L.S. conducted the analysis. D.L.S., D.G.M., J.K. and P.D. wrote the paper. All authors contributed to the interpretation and discussion of the results and the editing of the manuscript.
+
+### Corresponding author
+
+Correspondence to [Dominik L. Schumacher](mailto:dominik.schumacher@env.ethz.ch).
 
 ## Ethics declarations
 

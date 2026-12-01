@@ -6,7 +6,8 @@ import os
 import re
 import urllib.parse
 import xml.etree.ElementTree as ET
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -59,6 +60,7 @@ __all__ = [
     "render_inline_text",
     "render_structured_table_block",
     "render_table_block",
+    "split_xml_inline_blocks",
     "table_conversion_note",
     "table_entry_semantic_count",
     "xml_local_name",
@@ -115,6 +117,42 @@ def iter_descendants(element: ET.Element | None, local_name: str) -> list[ET.Ele
         for node in element.iter()
         if isinstance(node.tag, str) and xml_local_name(node.tag) == local_name
     ]
+
+
+def split_xml_inline_blocks(
+    node: ET.Element, blocks: set[ET.Element]
+) -> Iterator[ET.Element]:
+    # A wrapper can contain formatted text on both sides of a block.
+    inline = ET.Element(node.tag, node.attrib)
+    inline.text = node.text
+    for child in node:
+        if not isinstance(child.tag, str):
+            if len(inline):
+                inline[-1].tail = (inline[-1].tail or "") + (child.tail or "")
+            else:
+                inline.text = (inline.text or "") + (child.tail or "")
+            continue
+        if child in blocks:
+            pieces = iter((child,))
+        elif not blocks.isdisjoint(child.iter()):
+            pieces = split_xml_inline_blocks(child, blocks)
+        else:
+            inline.append(deepcopy(child))
+            continue
+        for piece in pieces:
+            if piece in blocks:
+                if inline.text or len(inline):
+                    yield inline
+                yield piece
+                inline = ET.Element(node.tag, node.attrib)
+            else:
+                inline.append(piece)
+        if len(inline):
+            inline[-1].tail = child.tail
+        else:
+            inline.text = child.tail
+    if inline.text or len(inline):
+        yield inline
 
 
 def normalize_inline_markup_text(value: str | None) -> str:

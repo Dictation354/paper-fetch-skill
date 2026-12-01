@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13764
+token_estimate: 14349
 ---
 
 # Increasing precipitation variability on daily-to-multiyear time scales in a warmer world
@@ -260,6 +260,76 @@ All data needed to evaluate the conclusions in the paper are present in the pape
 - File (sciadv.abf8021\_sm.pdf)
 
   [sciadv.abf8021\_sm.pdf, PDF (3.64 MB)](https://www.science.org/doi/suppl/10.1126/sciadv.abf8021/suppl_file/sciadv.abf8021_sm.pdf)
+
+**Wenxia Zhang**
+
+State Key Laboratory of Numerical Modeling for Atmospheric Sciences and Geophysical Fluid Dynamics, Institute of Atmospheric Physics, Chinese Academy of Sciences, Beijing, China.
+
+**Wenxia Zhang** Roles: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Software, Supervision, Validation, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Kalli Furtado**
+
+Met Office, Exeter, UK.
+
+**Kalli Furtado** Roles: Conceptualization, Data curation, Funding acquisition, Methodology, Project administration, Supervision, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Peili Wu**
+
+Met Office, Exeter, UK.
+
+**Peili Wu** Roles: Conceptualization, Supervision, and Writing - original draft.
+
+**Tianjun Zhou**
+
+State Key Laboratory of Numerical Modeling for Atmospheric Sciences and Geophysical Fluid Dynamics, Institute of Atmospheric Physics, Chinese Academy of Sciences, Beijing, China.
+
+CAS Center for Excellence in Tibetan Plateau Earth Sciences, Chinese Academy of Sciences, Beijing, China.
+
+University of Chinese Academy of Sciences, Beijing, China.
+
+**Tianjun Zhou** Roles: Conceptualization, Funding acquisition, Methodology, Project administration, Supervision, and Writing - review & editing.
+
+**Robin Chadwick**
+
+Met Office, Exeter, UK.
+
+Global Systems Institute, University of Exeter, Exeter, UK.
+
+**Robin Chadwick** Roles: Conceptualization, Methodology, and Writing - review & editing.
+
+**Charline Marzin**
+
+Met Office, Exeter, UK.
+
+**John Rostron**
+
+Met Office, Exeter, UK.
+
+**John Rostron** Roles: Methodology and Software.
+
+**David Sexton**
+
+Met Office, Exeter, UK.
+
+**David Sexton** Roles: Investigation and Validation.
+
+#### Funding Information
+
+[National Natural Science Foundation of China](https://dx.doi.org/10.13039/501100001809): 41988101
+
+[National Natural Science Foundation of China](https://dx.doi.org/10.13039/501100001809): 41905064
+
+[China Postdoctoral Science Foundation](https://dx.doi.org/10.13039/501100002858): 2018M641450
+
+[Alzheimer Nadační Fond](https://dx.doi.org/10.13039/501100013854): 2018M641450
+
+International Partnership Program of Chinese Academy of Sciences: 134111KYSB20160031
+
+#### Notes
+
+\*
+
+**Tianjun Zhou** Corresponding author. Email: [zhoutj@lasg.iap.ac.cn](mailto:zhoutj@lasg.iap.ac.cn)
 
 ## References (43 total, showing 43)
 

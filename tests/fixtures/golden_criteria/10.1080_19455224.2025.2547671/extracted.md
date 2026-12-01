@@ -6,7 +6,7 @@ source: "tandf_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17922
+token_estimate: 17968
 ---
 
 # The affective turn and the management of conservation within the museum
@@ -18,6 +18,12 @@ token_estimate: 17922
 “A Virada Afetiva e a gestão da conservação”
 
 “情感转向与保护管理”
+
+Pip Laurenson
+
+UCL East, London, UK
+Correspondence [p.laurenson@ucl.ac.uk](mailto:p.laurenson@ucl.ac.uk)
+[https://orcid.org/0000-0001-7488-4986](https://orcid.org/0000-0001-7488-4986)
 
 ## Abstract
 

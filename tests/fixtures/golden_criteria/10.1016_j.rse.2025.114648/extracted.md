@@ -6,10 +6,18 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14658
+token_estimate: 14695
 ---
 
 # Seasonality of vegetation greenness in Southeast Asia unveiled by geostationary satellite observations
+
+## Correspondence
+
+Jiaqi Tian, Xiangzhong Luo ⁎ Corresponding authors at: Department of Geography, National University of Singapore, Singapore.
+
+## Article notes
+
+Editor: Jing M. Chen
 
 ## Abstract
 
@@ -19,7 +27,7 @@ Tropical forests in the Amazon are characterized by a dry-season green-up, indic
 
 ## Data availability
 
-The Himawari-8 SR dataset can be downloaded via https://data.nas.nasa.gov/geonex/geonexdata/HIMAWARI8/GEONEX-L2/MAIAC/. The Himawari-8 TOA dataset can be found from https://data.nas.nasa.gov/geonex/geonexdata/HIMAWARI8/GEONEX-L1G/. The MODIS MCD19A3CMG (v061) can be downloaded from https://lpdaac.usgs.gov/products/mcd19a3cmgv061/. The ESA CCI (v2.1.1) can be downloaded from https://www.esa-landcover-cci.org/?q=node/164. The ERA5-Land product can be accessed from https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-land?tab=overview. The flux data can be downloaded via: https://asiaflux.net/index.php?page\_id=76.
+The Himawari-8 SR dataset can be downloaded via [https://data.nas.nasa.gov/geonex/geonexdata/HIMAWARI8/GEONEX-L2/MAIAC/](https://data.nas.nasa.gov/geonex/geonexdata/HIMAWARI8/GEONEX-L2/MAIAC/). The Himawari-8 TOA dataset can be found from [https://data.nas.nasa.gov/geonex/geonexdata/HIMAWARI8/GEONEX-L1G/](https://data.nas.nasa.gov/geonex/geonexdata/HIMAWARI8/GEONEX-L1G/). The MODIS MCD19A3CMG (v061) can be downloaded from [https://lpdaac.usgs.gov/products/mcd19a3cmgv061/](https://lpdaac.usgs.gov/products/mcd19a3cmgv061/). The ESA CCI (v2.1.1) can be downloaded from [https://www.esa-landcover-cci.org/?q=node/164](https://www.esa-landcover-cci.org/?q=node/164). The ERA5-Land product can be accessed from [https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-land?tab=overview](https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-land?tab=overview). The flux data can be downloaded via: [https://asiaflux.net/index.php?page\_id=76](https://asiaflux.net/index.php?page_id=76).
 
 ## 1 Introduction
 
@@ -291,7 +299,7 @@ In conclusion, we used new observations from the Himawari-8 geostationary satell
 
 <a id="elsevier-s0085"></a>
 
-The codes used for data processing and analysis in this study are available at https://zenodo.org/records/14847742.
+The codes used for data processing and analysis in this study are available at [https://zenodo.org/records/14847742](https://zenodo.org/records/14847742).
 
 ## CRediT authorship contribution statement
 

@@ -166,7 +166,8 @@ def filtered_body_sections(sections: Sequence[Section]) -> list[Section]:
         and _normalized_text_field(getattr(section, "kind", None)).lower()
         not in BODY_SECTION_EXCLUDED_KINDS
         and not (
-            getattr(section, "source_selector", None) and section.kind == "back_matter"
+            getattr(section, "source_selector", None)
+            and section.kind in {"front_matter", "lead", "back_matter"}
         )
     ]
 

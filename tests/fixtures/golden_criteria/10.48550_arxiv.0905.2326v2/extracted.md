@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 5773
+token_estimate: 5785
 ---
 
 # The Ultraviolet Behavior of ${{\cal N}=8}$ Supergravity at Four Loops
@@ -17,7 +17,7 @@ UCLA/09/TEP/09/47 SLAC–PUB–13608
 
 ## Author notes
 
-Z. Bern a , J. J. Carrasco a , L. J. Dixon b , H. Johansson a , and R. Roiban c:
+Z. Bern<sup>a</sup>, J. J. Carrasco<sup>a</sup>, L. J. Dixon<sup>b</sup>, H. Johansson<sup>a</sup>, and R. Roiban<sup>c</sup>:
 
 Affiliation: <sup>a</sup>Department of Physics and Astronomy, UCLA, Los Angeles, CA 90095-1547, USA <sup>b</sup>SLAC National Accelerator Laboratory, Stanford University, Stanford, CA 94309, USA <sup>c</sup>Department of Physics, Pennsylvania State University, University Park, PA 16802, USA
 

@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 5368
+token_estimate: 5699
 ---
 
 # Strong future increases in Arctic precipitation variability linked to poleward moisture transport
@@ -114,6 +114,50 @@ References ([*28*](https://www.science.org/doi/10.1126/sciadv.aax6869#R28)–[*3
 - File (aax6869\_sm.pdf)
 
   [aax6869\_sm.pdf, PDF (518.13 KB)](https://www.science.org/doi/suppl/10.1126/sciadv.aax6869/suppl_file/aax6869_sm.pdf)
+
+**R. Bintanja**
+
+Royal Netherlands Meteorological Institute (KNMI), Utrechtseweg 297, 3731 GA De Bilt, Netherlands.
+
+Energy and Sustainability Research Institute Groningen (ESRIG), University of Groningen, Nijenborgh 6/7, 9747 AG Groningen, Netherlands.
+
+**K. van der Wiel**
+
+Royal Netherlands Meteorological Institute (KNMI), Utrechtseweg 297, 3731 GA De Bilt, Netherlands.
+
+**E. C. van der Linden**
+
+Royal Netherlands Meteorological Institute (KNMI), Utrechtseweg 297, 3731 GA De Bilt, Netherlands.
+
+Water Systems and Global Change Group, Wageningen University and Research (WUR), Droevendaalsesteeg 3, 6708 PB Wageningen, Netherlands.
+
+**J. Reusen**
+
+Royal Netherlands Meteorological Institute (KNMI), Utrechtseweg 297, 3731 GA De Bilt, Netherlands.
+
+Astrodynamics and Space Missions, Delft University of Technology (TUD), Kluyverweg 1, 2629 HS Delft, Netherlands.
+
+**L. Bogerd**
+
+Royal Netherlands Meteorological Institute (KNMI), Utrechtseweg 297, 3731 GA De Bilt, Netherlands.
+
+**F. Krikken**
+
+Royal Netherlands Meteorological Institute (KNMI), Utrechtseweg 297, 3731 GA De Bilt, Netherlands.
+
+**F. M. Selten**
+
+Royal Netherlands Meteorological Institute (KNMI), Utrechtseweg 297, 3731 GA De Bilt, Netherlands.
+
+#### Funding Information
+
+EU-H2020
+
+#### Notes
+
+\*
+
+**R. Bintanja** Corresponding author. Email: [bintanja@gmail.com](mailto:bintanja@gmail.com)
 
 ## References (31 total, showing 31)
 

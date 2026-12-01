@@ -12,12 +12,26 @@ acquisition:
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14759
+token_estimate: 14900
 ---
 
 # Navigating chemical space: multi-level Bayesian optimization with hierarchical coarse-graining
 
+Luis J. Walter
+
+<sup><em>a</em></sup> Institute for Theoretical Physics, Heidelberg University, Philosophenweg 19, 69120 Heidelberg, Germany.
+
+[0009-0000-0113-6215](https://orcid.org/0009-0000-0113-6215)
+
+Tristan Bereau
+
+<sup><em>a</em></sup> Institute for Theoretical Physics, Heidelberg University, Philosophenweg 19, 69120 Heidelberg, Germany.
+
+<sup><em>b</em></sup> Interdisciplinary Center for Scientific Computing (IWR), Heidelberg University, Im Neuenheimer Feld 205, 69120 Heidelberg, Germany.
+
 **Correspondence** Email: [bereau@uni-heidelberg.de](mailto:bereau@uni-heidelberg.de).
+
+[0000-0001-9945-1271](https://orcid.org/0000-0001-9945-1271)
 
 ## Abstract
 

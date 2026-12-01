@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 2205
+token_estimate: 2350
 ---
 
 # Reconfigurable hydrogel interfaces for soft brain electrodes
@@ -40,9 +40,25 @@ The authors declare no competing interest.
 
 #### Notes
 
+See companion article, “A soft electrode array with reconfigurable hydrogel interfaces for high-fidelity neurophysiological monitoring during craniotomy,” [https://doi.org/10.1073/pnas.2533145123](https://doi.org/10.1073/pnas.2533145123).
+
+**Zhichang Liu**
+
+Pritzker School of Molecular Engineering, The University of Chicago, Chicago, IL 60637
+
+**Sihong Wang**
+
+Pritzker School of Molecular Engineering, The University of Chicago, Chicago, IL 60637
+
+Nanoscience and Technology Division, Argonne National Laboratory, Lemont, IL 60439
+
+Biohub, Chicago, IL 60642
+
+#### Notes
+
 1
 
-To whom correspondence may be addressed. Email: [sihongwang@uchicago.edu](mailto:sihongwang@uchicago.edu).
+**Sihong Wang** To whom correspondence may be addressed. Email: [sihongwang@uchicago.edu](mailto:sihongwang@uchicago.edu).
 
 ## References (16 total, showing 16)
 

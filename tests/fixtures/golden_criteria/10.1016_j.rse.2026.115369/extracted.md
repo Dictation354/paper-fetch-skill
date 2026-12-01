@@ -6,10 +6,18 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 32356
+token_estimate: 32379
 ---
 
 # Sentinel-1 for offshore wind energy application
+
+## Correspondence
+
+C.B. Hasager ⁎ Corresponding author.
+
+## Article notes
+
+Edited by: Marie Weiss
 
 ## Abstract
 
@@ -45,7 +53,7 @@ SAR-based wind resource maps have been obtained from SAR since the early days of
 
 For offshore wind energy planning, information about winds at sea is critically important. The winds are the foundation for the generation of electricity and income. The atmospheric flow in coastal areas differs between locations relevant to offshore wind energy ([Veers et al., 2022](#elsevier-bb0610)). Satellite SAR provides wind speed observation over extensive coastal spatial areas relevant to the needs of wind engineering. Observations in the marine environment are necessary to validate numerical model results of the marine atmosphere, ranging from the microscale to the mesoscale ([Shaw et al., 2022](#elsevier-bb0550)).
 
-In the offshore environment, observations are costly and sparse. Buoy data are observed at low heights compared to wind turbine heights. Meteorological masts equipped with wind sensors are no longer a standard feature. It is a technical challenge to install masts that are tall enough. Floating platforms with installed wind profiling lidars have become the standard for measuring winds at altitudes ranging from 100 m to 200 m above sea level ([Gottschall et al., 2017](#elsevier-bb0215)). Proprietary observations from floating lidar are often collected for one or two years by wind farm developers. In contrast, policy planning typically relies on numerical models of wind conditions, such as the United Nations Environment Programme-funded Global Wind Atlas, freely available at https://globalwindatlas.info ([Davis et al., 2023](#elsevier-bb0130)).
+In the offshore environment, observations are costly and sparse. Buoy data are observed at low heights compared to wind turbine heights. Meteorological masts equipped with wind sensors are no longer a standard feature. It is a technical challenge to install masts that are tall enough. Floating platforms with installed wind profiling lidars have become the standard for measuring winds at altitudes ranging from 100 m to 200 m above sea level ([Gottschall et al., 2017](#elsevier-bb0215)). Proprietary observations from floating lidar are often collected for one or two years by wind farm developers. In contrast, policy planning typically relies on numerical models of wind conditions, such as the United Nations Environment Programme-funded Global Wind Atlas, freely available at [https://globalwindatlas.info](https://globalwindatlas.info) ([Davis et al., 2023](#elsevier-bb0130)).
 
 Offshore wind energy has become a crucial component of the green transition, helping to reduce CO<sub>2</sub> emissions. There were over 2000 offshore wind farms in 53 countries at the end of 2023 ([4C Offshore, 2025](#elsevier-bb0005)). The installed offshore wind capacity globally at the end of 2023 was 75 GW, distributed among 38 GW in China, 34 GW in Europe, and the remaining turbines in the Asia-Pacific and the US. Most are bottom-fixed turbines, while the capacity of floating turbines is 0.25 GW ([GWEC, 2024](#elsevier-bb0220)). The locations of offshore wind farms globally, in operation, under construction, consented, and in early planning, can be viewed in ([4C Offshore, 2025](#elsevier-bb0005)).
 

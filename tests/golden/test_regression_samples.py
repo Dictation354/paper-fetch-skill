@@ -199,7 +199,7 @@ class RegressionSampleTests(unittest.TestCase):
         first_body_section = next(
             section
             for section in article.sections[len(front) :]
-            if section.kind != "abstract"
+            if section.kind not in {"abstract", "front_matter"}
         )
         self.assertEqual(first_body_section.kind, "body")
         self.assertEqual(first_body_section.heading, first_body_heading)
@@ -970,8 +970,8 @@ class RegressionSampleTests(unittest.TestCase):
         markdown = article.to_ai_markdown(max_tokens=16000)
         self.assertTrue(article.metadata.abstract)
         self.assertIn("## Significance", markdown)
-        self.assertEqual(article.sections[0].kind, "abstract")
-        self.assertEqual(article.sections[0].heading, "Significance")
+        first_abstract = next(s for s in article.sections if s.kind == "abstract")
+        self.assertEqual(first_abstract.heading, "Significance")
         self.assertIn("![Figure 1](", markdown)
         from bs4 import BeautifulSoup
 

@@ -6,10 +6,14 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12023
+token_estimate: 12093
 ---
 
 # The variability in sensitivity of vegetation greenness to climate change across Eurasia
+
+## Correspondence
+
+Jianshuang Wu ⁎ Corresponding author.
 
 ## Abstract
 
@@ -43,7 +47,7 @@ Eurasia, with a total area of more than 50 million km<sup>2</sup>, is the larges
 
 <a id="elsevier-s0015"></a>
 
-With Eurasia as the target region, we used the Terrestrial Ecoregions of the World (TEOW) to distinguish different biomes across Eurasia. It provides 14 different biome classifications, including Tropical and Subtropical Moist Broadleaf Forests (TSMBF), Tropical and Subtropical Dry Broadleaf Forests (TSDBF), Tropical and Subtropical Coniferous Forests (TSCF), Temperate Broadleaf and Mixed Forests (TBMF), Temperate Coniferous Forests (TCF), Boreal Forests/Taiga (BF), Tropical and Subtropical Grasslands, Savannas and Shrublands (TSGSS), Temperate Grasslands, Savannas and Shrublands (TGSS), Flooded Grasslands and Savannas (FGS), Montane Grasslands and Shrublands (MGS), Tundra, Mediterranean Forests, Woodlands and Scrub (MFWS), Deserts and Xeric Shrublands (DXS), and Mangroves (Ma) ([Olson et al., 2001](#elsevier-b0190)). In addition, we also collected the satellite-based land cover classification product (MCD12C1) from the National Aeronautics and Space Administration (NASA, https://search.earthdata.nasa.gov/). The MCD12C1 product is derived from the Moderate Resolution Imaging Spectroradiometer (MODIS) boarded on Terra and Aqua, and supplies yearly global land classifications at 0.05°×0.05° spatial resolution.
+With Eurasia as the target region, we used the Terrestrial Ecoregions of the World (TEOW) to distinguish different biomes across Eurasia. It provides 14 different biome classifications, including Tropical and Subtropical Moist Broadleaf Forests (TSMBF), Tropical and Subtropical Dry Broadleaf Forests (TSDBF), Tropical and Subtropical Coniferous Forests (TSCF), Temperate Broadleaf and Mixed Forests (TBMF), Temperate Coniferous Forests (TCF), Boreal Forests/Taiga (BF), Tropical and Subtropical Grasslands, Savannas and Shrublands (TSGSS), Temperate Grasslands, Savannas and Shrublands (TGSS), Flooded Grasslands and Savannas (FGS), Montane Grasslands and Shrublands (MGS), Tundra, Mediterranean Forests, Woodlands and Scrub (MFWS), Deserts and Xeric Shrublands (DXS), and Mangroves (Ma) ([Olson et al., 2001](#elsevier-b0190)). In addition, we also collected the satellite-based land cover classification product (MCD12C1) from the National Aeronautics and Space Administration (NASA, [https://search.earthdata.nasa.gov/](https://search.earthdata.nasa.gov/)). The MCD12C1 product is derived from the Moderate Resolution Imaging Spectroradiometer (MODIS) boarded on Terra and Aqua, and supplies yearly global land classifications at 0.05°×0.05° spatial resolution.
 
 In this study, we excluded biome types with a small proportion of area and retained 10 types in Eurasia from the TEOW ([Fig. 1](#elsevier-f0005) ). The sensitivity of crops to climate change is strongly influenced by human activities, which can be different from natural vegetation. The TEOW classification does not have a clear division in croplands, which may affect our cognition. Therefore, we superimposed layers of TEOW and satellite-based landcover classification (MCD12C1) in 2001 to isolate the distribution of farmland in Eurasia. The croplands layer under the International Geosphere-Biosphere Program (IGBP) classification scheme within the MCD12C1 were selected to overlay the TEOW-biomes classification. Finally, the repainted biome domains at 0.05°×0.05° spatial resolution were aggregated to 0.5°×0.5° with majority filter (modal) method, and the procedure was achieved through ‘aggregate’ function in ‘raster’ package in R4.2.2 software.
 
@@ -55,9 +59,9 @@ In this study, we excluded biome types with a small proportion of area and retai
 
 <a id="elsevier-s0020"></a>
 
-The third-generation bi-weekly Normalized Difference Vegetation Index (NDVI), widely used as a proxy for vegetation growth, was derived from the Advanced Very High-Resolution Radiometer (AVHRR) and produced with the Global Inventory Monitoring and Modeling System (GIMMS) (https://ecocast.arc.nasa.gov/). The GIMMS NDVI3g covers the period 1982–2015 and is at 1/12 × 1/12 degree spatial resolution. We acquired the monthly air temperature and total precipitation datasets, with a spatial resolution of 0.5°×0.5°, from the Climate Research Unit (CRU) at the University of East Anglia (CRU TS v4.06) (https://crudata.uea.ac.uk/cru/data/). The monthly mean surface shortwave radiation data, with 0.25°×0.25° spatial resolution, was retrieved from the fifth-generation ECMWF (European Centre for Medium-Range Weather Forecasts) reanalysis assimilation product (ERA5) ([Hersbach et al., 2019](#elsevier-b0085)) (https://www.ecmwf.int).
+The third-generation bi-weekly Normalized Difference Vegetation Index (NDVI), widely used as a proxy for vegetation growth, was derived from the Advanced Very High-Resolution Radiometer (AVHRR) and produced with the Global Inventory Monitoring and Modeling System (GIMMS) ([https://ecocast.arc.nasa.gov/](https://ecocast.arc.nasa.gov/)). The GIMMS NDVI3g covers the period 1982–2015 and is at 1/12 × 1/12 degree spatial resolution. We acquired the monthly air temperature and total precipitation datasets, with a spatial resolution of 0.5°×0.5°, from the Climate Research Unit (CRU) at the University of East Anglia (CRU TS v4.06) ([https://crudata.uea.ac.uk/cru/data/](https://crudata.uea.ac.uk/cru/data/)). The monthly mean surface shortwave radiation data, with 0.25°×0.25° spatial resolution, was retrieved from the fifth-generation ECMWF (European Centre for Medium-Range Weather Forecasts) reanalysis assimilation product (ERA5) ([Hersbach et al., 2019](#elsevier-b0085)) ([https://www.ecmwf.int](https://www.ecmwf.int)).
 
-In this study, we averaged the bi-weekly NDVI of the growing season (April–October) (hereafter NDVI) to indicate annual vegetation activity while partly avoiding the confounding effects from soil background. Based on the monthly climate data, we calculated the mean growing season air temperature (TEM), total precipitation (PRE), and mean surface shortwave radiation (RAD). To match the spatial resolution of these climate data, all NDVI and radiation grid layers across Eurasia were aggregated to 0.5°×0.5° spatial resolution through ‘mean’ method embedded in ‘aggregate’ function in ‘raster’ package in R4.2.2 software. The in-situ atmospheric CO<sub>2</sub> concentration records from the Mauna Loa Observatory were obtained from the Scripps Institution of Oceanography (the Scripps CO<sub>2</sub> program) (https://scrippsco2.ucsd.edu/). The historical atmospheric nitrogen decomposition dataset was retrieved from the Inter-Sectoral Impact Model Intercomparison Project (ISIMIP) and the simulation round ISIMIP2a was selected in this study (https://data.isimip.org/). The data, including reduced nitrogen and oxidized nitrogen depositions, is in 0.5°×0.5° spatial resolution and covers the period 1860–2016. And we simply summed the two parts as the totally atmospheric nitrogen deposition.
+In this study, we averaged the bi-weekly NDVI of the growing season (April–October) (hereafter NDVI) to indicate annual vegetation activity while partly avoiding the confounding effects from soil background. Based on the monthly climate data, we calculated the mean growing season air temperature (TEM), total precipitation (PRE), and mean surface shortwave radiation (RAD). To match the spatial resolution of these climate data, all NDVI and radiation grid layers across Eurasia were aggregated to 0.5°×0.5° spatial resolution through ‘mean’ method embedded in ‘aggregate’ function in ‘raster’ package in R4.2.2 software. The in-situ atmospheric CO<sub>2</sub> concentration records from the Mauna Loa Observatory were obtained from the Scripps Institution of Oceanography (the Scripps CO<sub>2</sub> program) ([https://scrippsco2.ucsd.edu/](https://scrippsco2.ucsd.edu/)). The historical atmospheric nitrogen decomposition dataset was retrieved from the Inter-Sectoral Impact Model Intercomparison Project (ISIMIP) and the simulation round ISIMIP2a was selected in this study ([https://data.isimip.org/](https://data.isimip.org/)). The data, including reduced nitrogen and oxidized nitrogen depositions, is in 0.5°×0.5° spatial resolution and covers the period 1860–2016. And we simply summed the two parts as the totally atmospheric nitrogen deposition.
 
 ### 2.3 Trend and sensitivity analysis
 
@@ -195,7 +199,7 @@ This research was jointly funded by the Second Tibetan Plateau Scientific Expedi
 
 <a id="elsevier-s0085"></a>
 
-Supplementary data to this article can be found online at https://doi.org/10.1016/j.ecolind.2024.112140.
+Supplementary data to this article can be found online at [https://doi.org/10.1016/j.ecolind.2024.112140](https://doi.org/10.1016/j.ecolind.2024.112140).
 
 ## Appendix A Supplementary data
 
@@ -239,7 +243,7 @@ The following are the Supplementary data to this article:
 
 15. <a id="elsevier-b0080"></a>B. He, L. Huang, Z. Chen, H. Wang. 2018. Weakening sensitivity of global vegetation to long-term droughts. Science China-Earth Sciences, 61: 60-70 [He et al., 2018]
 
-16. <a id="elsevier-b0010"></a>Chen, C., Riley, W.J., Prentice, I.C., Keenan, T.F., 2022. CO 2 fertilization of terrestrial photosynthesis inferred from site to global scales. Proc. Natl. Acad. Sci. U. S. A. 119. [Chen et al., 2022]
+16. <a id="elsevier-b0010"></a>Chen, C., Riley, W.J., Prentice, I.C., Keenan, T.F., 2022. CO<sub>2</sub> fertilization of terrestrial photosynthesis inferred from site to global scales. Proc. Natl. Acad. Sci. U. S. A. 119. [Chen et al., 2022]
 
 17. <a id="elsevier-b0085"></a>Hersbach, H., Bell, B., Berrisford, P., Biavati, G., Horányi, A., Muñoz Sabater, J., Nicolas, J., Peubey, C., Radu, R., Rozum, I., Schepers, D., Simmons, A., Soci, C., Dee, D., Thépaut, J.-N., 2019. ERA5 monthly averaged data on single levels from 1979 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS). (Accessed on < 02-06-2020 >). [Hersbach et al., 2019]
 

@@ -6,10 +6,12 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15778
+token_estimate: 16067
 ---
 
 # The kinetics of SARS-CoV-2 infection based on a human challenge study
+
+Edited by Marcus Feldman, Stanford University, Stanford, CA; received March 28, 2024; accepted October 9, 2024
 
 ## Significance
 
@@ -210,9 +212,41 @@ Appendix 01 (PDF)
 
 #### Notes
 
+This article is a PNAS Direct Submission.
+
+**Sarafa A. Iyaniwura**
+
+Theoretical Division, Theoretical Biology and Biophysics, Los Alamos National Laboratory, Los Alamos, NM 87545
+
+**Sarafa A. Iyaniwura**
+
+Present address: Biostatistics, Bioinformatics, and Epidemiology Program, Vaccine and Infectious Disease Division, Fred Hutchinson Cancer Center, Seattle, WA 98109.
+
+**Ruy M. Ribeiro**
+
+Theoretical Division, Theoretical Biology and Biophysics, Los Alamos National Laboratory, Los Alamos, NM 87545
+
+**Carolin Zitzmann**
+
+Theoretical Division, Theoretical Biology and Biophysics, Los Alamos National Laboratory, Los Alamos, NM 87545
+
+**Tin Phan**
+
+Theoretical Division, Theoretical Biology and Biophysics, Los Alamos National Laboratory, Los Alamos, NM 87545
+
+**Ruian Ke**
+
+Theoretical Division, Theoretical Biology and Biophysics, Los Alamos National Laboratory, Los Alamos, NM 87545
+
+**Alan S. Perelson**
+
+Theoretical Division, Theoretical Biology and Biophysics, Los Alamos National Laboratory, Los Alamos, NM 87545
+
+#### Notes
+
 2
 
-To whom correspondence may be addressed. Email: [asp@lanl.gov](mailto:asp@lanl.gov).
+**Alan S. Perelson** To whom correspondence may be addressed. Email: [asp@lanl.gov](mailto:asp@lanl.gov).
 
 ## References (78 total, showing 78)
 

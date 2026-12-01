@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 5081
+token_estimate: 5569
 ---
 
 # Magma accumulation at depths of prior rhyolite storage beneath Yellowstone Caldera
@@ -86,6 +86,60 @@ Tables S1 and S2
 References ([*32*](https://www.science.org/doi/10.1126/science.ade0347#R32)–[*50*](https://www.science.org/doi/10.1126/science.ade0347#R50))
 
 [science.ade0347\_sm.pdf, PDF (1.93 MB)](https://www.science.org/doi/suppl/10.1126/science.ade0347/suppl_file/science.ade0347_sm.pdf)
+
+**Ross Maguire**
+
+Department of Geology, School of Earth, Society, and Environment, University of Illinois, Urbana, IL, USA.
+
+**Ross Maguire** Roles: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Software, Supervision, Validation, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Brandon Schmandt**
+
+Department of Earth and Planetary Sciences, University of New Mexico, Albuquerque, NM, USA.
+
+**Brandon Schmandt** Roles: Conceptualization, Funding acquisition, Project administration, Resources, Supervision, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Jiaqi Li**
+
+Department of Earth, Planetary, and Space Sciences, University of California, Los Angeles, Los Angeles, CA, USA.
+
+**Jiaqi Li** Roles: Methodology, Resources, Software, Validation, and Writing - review & editing.
+
+**Chengxin Jiang**
+
+Department of Earth Sciences, Australian National University, Canberra, Australia.
+
+**Chengxin Jiang** Roles: Software and Writing - review & editing.
+
+**Guoliang Li**
+
+Southern California Earthquake Center, University of Southern California, Los Angeles CA, USA.
+
+**Guoliang Li** Roles: Methodology, Software, and Writing - review & editing.
+
+**Justin Wilgus**
+
+Department of Earth and Planetary Sciences, University of New Mexico, Albuquerque, NM, USA.
+
+**Justin Wilgus** Roles: Methodology and Software.
+
+**Min Chen**
+
+Department of Computational Mathematics, Science, and Engineering, Michigan State University, East Lansing, MI, USA.
+
+Department of Earth and Environmental Sciences, Michigan State University, East Lansing, MI, USA.
+
+#### Funding Information
+
+[Division of Earth Sciences](https://dx.doi.org/10.13039/100000160): 1806412
+
+[Division of Earth Sciences](https://dx.doi.org/10.13039/100000160): NSF EAR-1950328
+
+#### Notes
+
+\*
+
+**Ross Maguire** Corresponding author. Email: [rossrm@illinois.edu](mailto:rossrm@illinois.edu)
 
 ## References (50 total, showing 50)
 

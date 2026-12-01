@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 19915
+token_estimate: 20038
 ---
 
 # Encoded and non-genetic protein variants expand the human functional proteome
@@ -235,9 +235,22 @@ We thank A. I. Nesvizhskii, F. Yu and K. Yang for providing pre-release version 
 
 V.T. was supported by a postdoctoral fellowship from the Azrieli Foundation. We thank the Minerva Foundation for establishing the Center for Live Emulation of Evolution in the Lab. Y.P. is an incumbent of the Ben May Professorial Chair. Y.P. is a Kimmel Investigator. This work was delivered as part of the ILLUMINE team supported by the Cancer Grand Challenges partnership funded by Cancer Research UK (CGCATF-2025/100036) and the National Cancer Institute, the Cancer Research Institute and KiKa (Children Cancer Free Foundation).
 
+### Authors and Affiliations
+
+1. Department of Molecular Genetics, Weizmann Institute of Science, Rehovot, Israel
+
+   Vyacheslav Tretyachenko, Tehila Leiman, Omer Asraf, Orna Dahan, Dvir Dahary & Yitzhak Pilpel
+2. Nancy and Stephen Grand Israel National Center for Personalized Medicine G-INCPM, Weizmann Institute of Science, Rehovot, Israel
+
+   David Morgenstern & Yishai Levin
+
 ### Contributions
 
 Y.P. and V.T. designed and supervised the study. V.T., T.L. and O.A. performed data analysis. D.M. and Y.L. did the protein and peptide MS. V.T. and Y.P. wrote a draft. O.A., D.D., D.M. and O.D. consulted the study and critically reviewed the text. All of the authors approved the manuscript.
+
+### Corresponding authors
+
+Correspondence to [Vyacheslav Tretyachenko](mailto:vjaceslav.tretjacenko@uochb.cas.cz) or [Yitzhak Pilpel](mailto:pilpel@weizmann.ac.il).
 
 ## Ethics declarations
 

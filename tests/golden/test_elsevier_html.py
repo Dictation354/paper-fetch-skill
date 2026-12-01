@@ -321,8 +321,74 @@ def test_final_acquisition_routes_preserve_statements_abstracts_keywords_and_doi
     }
     for route, result in results.items():
         assert result.article.source == f"elsevier_{route}"
+        if route == "xml":
+            from paper_fetch.models.codec import article_from_payload
+            from tests.support.markdown_presentation import visible_markdown
+
+            restored = article_from_payload(result.article.to_dict())
+            notes = [
+                s
+                for s in restored.sections
+                if s.kind == "front_matter"
+                and s.heading in {"Correspondence", "Article notes"}
+            ]
+            from paper_fetch.models.quality import apply_quality_assessment
+
+            without_notes = deepcopy(restored)
+            without_notes.sections = [
+                s for s in without_notes.sections if s.kind != "front_matter"
+            ]
+            assert (
+                apply_quality_assessment(restored).quality.body_metrics
+                == apply_quality_assessment(without_notes).quality.body_metrics
+            )
+            source_notes = xml.select(
+                "head > miscellaneous, head author-group > correspondence"
+            )
+            for note, section in zip(source_notes, notes, strict=True):
+                content = note.find("text") if note.name == "correspondence" else note
+                expected = "".join(content.get_text().split())
+                assert expected in "".join(visible_markdown(section.text).split())
+                assert section.text in rendered[route]
+                if note.name == "correspondence":
+                    for author in note.parent.find_all("author", recursive=False):
+                        if any(
+                            note.get("id") in ref.get("refid", "").split()
+                            for ref in author.find_all("cross-ref")
+                        ):
+                            assert (
+                                author.find("surname").get_text(strip=True)
+                                in section.text
+                            )
         if doi == "10.1016/j.edumed.2018.09.002":
-            assert "*perimortem*," in result.article.metadata.title
+            from paper_fetch.models.codec import article_from_payload
+
+            restored = article_from_payload(result.article.to_dict())
+            node = (
+                source.select_one("h1 .article-alt-title")
+                if route == "html"
+                else xml.find("alt-title")
+            )
+            translated = next(
+                s for s in restored.sections if s.heading == "Translated title"
+            )
+            assert translated.kind == "front_matter"
+            assert (
+                translated.language
+                == (node.get("lang") or node.get("xml:lang"))
+                == "en"
+            )
+            assert translated.text == node.get_text(strip=True)
+            md = restored.to_ai_markdown(
+                max_tokens="full_text", include_refs="none", asset_profile="all"
+            )
+            assert md.count(translated.text) == 1
+            assert (
+                md.index(translated.text)
+                < md.index("## Resumen")
+                < md.index("## Abstract")
+            )
+            assert "*perimortem*," in restored.metadata.title
             assert rendered[route].count("## Resumen\n") == 1
             assert rendered[route].count("## Abstract\n") == 1
         for abstract in source.select("#abstracts > .abstract.author"):
@@ -391,6 +457,36 @@ def test_final_acquisition_routes_preserve_statements_abstracts_keywords_and_doi
     original_refs = xml.find_all("bib-reference")
     web_refs = source.select("#references ol.references > li")
     assert len(xml_article.references) == len(original_refs) == len(web_refs)
+    from markdown_it import MarkdownIt
+
+    render_inline = MarkdownIt("commonmark", {"html": True}).renderInline
+    for route, entries, selector in (
+        (
+            "xml",
+            original_refs,
+            "maintitle :is(inf, sup, italic, bold), textref :is(inf, sup, italic, bold)",
+        ),
+        ("html", web_refs, ":is(.title, .other-ref) :is(sub, sup, i, em, strong, b)"),
+    ):
+        for entry, reference in zip(
+            entries, results[route].article.references, strict=True
+        ):
+            styled = entry.select(selector)
+            if not styled:
+                continue
+            actual = BeautifulSoup(render_inline(reference.raw), "lxml")
+            for field in styled:
+                tag = {
+                    "inf": "sub",
+                    "italic": "em",
+                    "i": "em",
+                    "bold": "strong",
+                    "b": "strong",
+                }.get(field.name, field.name)
+                assert any(
+                    n.get_text() == field.get_text() for n in actual.find_all(tag)
+                )
+            assert reference.raw in rendered[route]
     completion = results["xml"].content.diagnostics.get("reference_doi_completion", {})
     # The replay serves empty Crossref records. Each route keeps its own DOIs.
     assert not completion.get("matches")
@@ -467,6 +563,68 @@ def test_reference_corpus_membership_from_all_fifteen_sources():
         assert count == len(xml.find_all("bib-reference"))
         total += count
     assert total == 938
+
+
+def test_research_content_sharing_sciencedirect_control_classes(tmp_path):
+    from tests.support.elsevier_routes import replay_route
+
+    doi = "10.1016/j.envres.2018.12.059"
+    path = golden_criteria_asset(doi, "sciencedirect.html")
+    source = BeautifulSoup(path.read_text(), "lxml")
+    url = json.loads(path.with_name("provenance.json").read_text())["final_url"]
+    keywords = [n.get_text(strip=True) for n in source.select(".keywords .keyword")]
+    assert (
+        keywords
+        and source.select_one("td > .screen-reader-only").string == "Empty Cell"
+    )
+
+    # Keep the same source words and mark a research paragraph and a populated
+    # table cell with classes also used by the metadata panel and reader UI.
+    paragraph = source.select_one("#p0030")
+    text = paragraph.span.find(string=True).strip()
+    paragraph["class"].append("keywords-section")
+    paragraph.span["class"] = ["keyword"]
+    cell = next(
+        c
+        for c in source.select("#body td")
+        if c.string and c.string.strip() and c.find() is None
+    )
+    row_values = [c.get_text(strip=True) for c in cell.parent.select(":scope > td")]
+    wrapper = source.new_tag("span", attrs={"class": "screen-reader-only"})
+    cell.string.wrap(wrapper)
+    caption = source.select_one("#body figure .captions p")
+    caption_text = str(caption.contents[-1])
+    caption_link = source.new_tag(
+        "a", href=url + "?figure-data=1", attrs={"class": "download-link"}
+    )
+    caption.contents[-1].wrap(caption_link)
+    article = replay_route(
+        route="html",
+        metadata={
+            "doi": doi,
+            "title": source.h1.get_text(strip=True),
+            "landing_page_url": url,
+        },
+        html_text=str(source),
+        xml_body=golden_criteria_asset(doi, "original.xml").read_bytes(),
+        output_dir=tmp_path,
+    ).article
+    md = article.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    assert article.metadata.keywords == keywords
+    assert md.count(text) == 1
+    table_row = next(
+        line
+        for line in md.splitlines()
+        if line.startswith("|") and "Daily all-cause mortality" in line
+    )
+    assert [
+        value.strip() for value in table_row.strip("|").split("|")[1:]
+    ] == row_values
+    assert _words(caption_text) in _words(md)
+    assert md.count(caption_link["href"]) == 1
+    assert "Download high-res image" not in md and "Empty Cell" not in md
 
 
 def test_archived_sciencedirect_articles_take_their_doi_from_the_bound_page():

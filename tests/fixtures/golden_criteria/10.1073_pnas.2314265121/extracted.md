@@ -6,10 +6,12 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8806
+token_estimate: 8917
 ---
 
 # Weaker land-atmosphere coupling in global storm-resolving simulation
+
+Edited by Paul A. Dirmeyer, George Mason University, Fairfax, VA; received August 18, 2023; accepted January 29, 2024 by Editorial Board Member Robert E. Dickinson
 
 ## Significance
 
@@ -137,9 +139,21 @@ Appendix 01 (PDF)
 
 #### Notes
 
+This article is a PNAS Direct Submission. P.A.D. is a guest editor invited by the Editorial Board.
+
+**Junhong Lee**
+
+Max Planck Institute for Meteorology, Hamburg 20146, Germany
+
+**Cathy Hohenegger**
+
+Max Planck Institute for Meteorology, Hamburg 20146, Germany
+
+#### Notes
+
 1
 
-To whom correspondence may be addressed. Email: [junhong.lee@mpimet.mpg.de](mailto:junhong.lee@mpimet.mpg.de).
+**Junhong Lee** To whom correspondence may be addressed. Email: [junhong.lee@mpimet.mpg.de](mailto:junhong.lee@mpimet.mpg.de).
 
 ## References (53 total, showing 53)
 

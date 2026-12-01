@@ -8,7 +8,7 @@ source: "frontiers_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13927
+token_estimate: 13937
 ---
 
 # Concurrent Increases in Leaf Temperature With Light Accelerate Photosynthetic Induction in Tropical Tree Seedlings
@@ -32,6 +32,10 @@ This article was submitted to Plant Abiotic Stress, a section of the journal Fro
 ## Abstract
 
 Leaf temperature changes with incident light intensity, but it is unclear how the concurrent changes influence leaf photosynthesis. We examined the time courses of CO<sub>2</sub> gas exchanges and chlorophyll fluorescence of seedling leaves in four tropical tree species in response to lightflecks under three different temperature conditions. The three conditions were two constant temperatures at 30°C (*T*<sub>30</sub>) and 40°C (*T*<sub>40</sub>), and a simulated gradually changing temperature from 30 to 40°C (*T*<sub>dyn</sub>). The time required to reach 50% of the full photosynthetic induction under *T*<sub>40</sub> was similar to, or even larger than, that under *T*<sub>30</sub>. However, the induction of assimilation rate (*A*) and electron transport rate of photosystem II (ETR II) and Rubisco activation process were generally accelerated under *T*<sub>dyn</sub> compared to those at either *T*<sub>30</sub> or *T*<sub>40</sub>. The acceleration in photosynthetic induction under *T*<sub>dyn</sub> was significantly greater in the shade-tolerant species than in the shade-intolerant species. A modified photosynthetic limitation analysis indicated that the acceleration was likely to be mainly due to ETR II at the early stage of photosynthetic induction. The study suggests that concurrent increases in leaf temperature with light may increase leaf carbon gain under highly fluctuating light in tropical tree seedlings, particularly in shade-tolerant species.
+
+## Funding
+
+Peking University 10.13039/501100007937
 
 ## Introduction
 
@@ -169,6 +173,7 @@ Parameters of photosynthetic induction since the increase in irradiance from 50 
 |                        | *T*<sub>40</sub>        | 1.42 ± 0.10b                                             | 3.78 ± 0.40                                            | 20.5 ± 3.7                                                  | 46.6 ± 8.9                                                | 264 ± 10                                      | 235 ± 11                                    | 137.7 ± 3.0a<sup>†</sup>   | 0.022 ± 0.004c                                                 | 0.114 ± 0.017                                                  |
 
 Shown are data recorded during gas exchange only measurements. Values are the means of five to six individual seedlings for each species ( ± standard error). Different letters following means indicate significant difference across different temperature conditions within each species, according to a LSD test conducted at P = 0.05 level. Absence of letters denotes absence of significant difference.
+
 <sup>†</sup>Statistical analysis using one-way ANOVA and Dunnett’s T3 test.
 
 Photosynthetic rate increased faster under *T*<sub>dyn</sub> than either *T*<sub>30</sub> or *T*<sub>40</sub> and showed an overshoot within 10 min after light intensity increased. *A*<sub>f</sub> under *T*<sub>dyn</sub> was similar to that under *T*<sub>40</sub>. The time required to reach 50% of full photosynthetic induction (IT<sub>f50%</sub>) under *T*<sub>dyn</sub> was 69–86% lower and 73–89% lower than that under *T*<sub>30</sub> and *T*<sub>40</sub>, respectively ( **Table 1** ). The difference in $\frac{dA}{dt}_{\max }$ between *T*<sub>30</sub> and *T*<sub>dyn</sub> was significant in the shade-tolerant species.
@@ -199,6 +204,7 @@ Parameters of the time courses of ETR II and *V*<sub>c</sub> during photosynthet
 |                      | *T*<sub>40</sub>      | 47.0 ± 4.3                                           | 47.7 ± 4.5                                           | 61.3 ± 4.5                                                        | 123.7 ± 8.9a            | 214.0 ± 18.3b<sup>†</sup>  |
 
 ETR<sub>f</sub> and V<sub>c,f</sub>, ETR II and V<sub>c</sub> reached at the end of photosynthetic induction, respectively; ETR<sub>m</sub>, maximum ETR II reached during photosynthetic induction; ETR<sub>50%</sub>, the time required for ETR II to reach 50% of full induction; τ<sub>Rubisco</sub>, the apparent time constant of Rubisco activation. Estimation was based on data recorded during chlorophyll flourescence measurements. Values are means of four to six individual seedlings for each species ( ± standard error). Different letters following means indicate significant difference across different temperature conditions within each species, according to a LSD test conducted at P = 0.05 level. Absence of letters denotes absence of significant difference.
+
 <sup>†</sup>Statistical analysis using one-way ANOVA and Dunnett’s T3 test.
 
 ![Figure 2](https://www.frontiersin.org/files/Articles/569407/xml-images/fpls-11-01216-g002.webp)

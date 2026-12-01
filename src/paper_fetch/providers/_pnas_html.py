@@ -34,7 +34,9 @@ from ._html_authors import (
 )
 from ._html_references import _reference_doi, _reference_label, _reference_year
 from ._html_section_markdown import (
+    link_contributor_footnotes,
     mark_source_selectors,
+    prefix_contributor_name,
     render_retained_text_from_html,
     render_source_sections,
     source_section_payload,
@@ -107,7 +109,7 @@ BODY = (
 SUPPLEMENTS = "#supplementary-materials, .core-supplementary-materials, .widget-ArticleDataSupplements"
 ZONES = {
     "abstract": '#abstracts, section[role="doc-abstract"], section.abstract, #abstract',
-    "back_matter": '#backmatter, #acknowledgments, #acknowledgements, [role="doc-acknowledgments"], #bibliography, [role="doc-bibliography"], #tab-contributors .core-authors-notes, #tab-contributors .core-conflict, [data-type="appendix"]',
+    "back_matter": '#backmatter, #acknowledgments, #acknowledgements, [role="doc-acknowledgments"], #bibliography, [role="doc-bibliography"], #tab-contributors .core-authors-notes, #tab-contributors .core-conflict, #tab-contributors .author-notes, #tab-contributors .core-authors [property=author] .content > .affiliations, #tab-information .core-article-notes, header .core-editor-notes, [data-type="appendix"]',
     "data_availability": "#data-availability, .core-data-availability, .data-availability",
     "code_availability": "#code-availability, .code-availability",
     "supplementary": SUPPLEMENTS,
@@ -145,6 +147,7 @@ def _content_roots(article):
         for r in roots
         if not r.find_parent(class_="core-collateral")
         or r.find_parent(id="tab-contributors")
+        or r.css.match("#tab-information .core-article-notes")
     ]
 
 
@@ -275,6 +278,11 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         heading = candidate.find(["h2", "h3"], recursive=False)
         if heading and heading.get_text(" ", strip=True).casefold() == "abstract":
             candidate["data-paper-fetch-section-kind"] = "abstract"
+    link_contributor_footnotes(article, source_url)
+    for note in article.select(
+        "#tab-contributors .core-authors [property=author] :is(.author-notes, .content > .affiliations)"
+    ):
+        prefix_contributor_name(note)
     _remove_controls(article)
     refs = _bibliography(article, source_url)
     for link in article.select(

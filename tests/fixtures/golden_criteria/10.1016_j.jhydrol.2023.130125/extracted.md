@@ -6,10 +6,14 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16075
+token_estimate: 16110
 ---
 
 # An evaluation of the response of vegetation greenness, moisture, fluorescence, and temperature-based remote sensing indicators to drought stress
+
+## Correspondence
+
+Hao Sun ⁎ Corresponding author.
 
 ## Abstract
 
@@ -86,15 +90,15 @@ In addition, the European Space Agency (ESA) Climate Change Initiative (CCI) Rem
 
 <a id="elsevier-s0025"></a>
 
-A reanalysis dataset called China Global Land Reanalysis (CRA/LAND) was used for obtaining Soil moisture, Precipitation, and Potential evapotranspiration to measure drought stress. The download address is the National Meteorological Science Data Center (https://data.cma.cn/CRA), the downloaded period is from 2000 to 2020, with a temporal resolution of 1 month and a spatial resolution of 0.25°.
+A reanalysis dataset called China Global Land Reanalysis (CRA/LAND) was used for obtaining Soil moisture, Precipitation, and Potential evapotranspiration to measure drought stress. The download address is the National Meteorological Science Data Center ([https://data.cma.cn/CRA](https://data.cma.cn/CRA)), the downloaded period is from 2000 to 2020, with a temporal resolution of 1 month and a spatial resolution of 0.25°.
 
-Additionally, a fine spatial resolution soil moisture dataset i.e., SMC dataset: Soil Moisture in China dataset (2002–2018) was used for the comparative analysis over small-scale regions i.e., the regions (a)∼(c) in [Fig. 1](#elsevier-f0005). The download address is the National Qinghai-Tibet Plateau Scientific Data Center (https://data.tpdc.ac.cn/). The dataset contains terrestrial soil moisture data in China from 2002 to 2018, the unit is m<sup>3</sup>/m<sup>3</sup>, the temporal resolution is monthly, and the spatial resolution is 0.05°. It was reported that the SMC dataset is consistent with field measurements (R greater than 0.78) with low RMSE (ubRMSE less than 0.05 m<sup>3</sup>/m<sup>3</sup>) ([Meng et al., 2021](#elsevier-b0090)).
+Additionally, a fine spatial resolution soil moisture dataset i.e., SMC dataset: Soil Moisture in China dataset (2002–2018) was used for the comparative analysis over small-scale regions i.e., the regions (a)∼(c) in [Fig. 1](#elsevier-f0005). The download address is the National Qinghai-Tibet Plateau Scientific Data Center ([https://data.tpdc.ac.cn/](https://data.tpdc.ac.cn/)). The dataset contains terrestrial soil moisture data in China from 2002 to 2018, the unit is m<sup>3</sup>/m<sup>3</sup>, the temporal resolution is monthly, and the spatial resolution is 0.05°. It was reported that the SMC dataset is consistent with field measurements (R greater than 0.78) with low RMSE (ubRMSE less than 0.05 m<sup>3</sup>/m<sup>3</sup>) ([Meng et al., 2021](#elsevier-b0090)).
 
 ### 2.4 In-situ data
 
 <a id="elsevier-s0030"></a>
 
-As shown in [Fig. 1](#elsevier-f0005), there are around 300 meteorological stations in the study area. Long-term meteorological data including precipitation and air temperature at these stations were collected in this study from the NCDC (National Climatic Data Center). The downloading address is ftp://ftp.ncdc.noaa.gov/pub/data/noaa/isd-lite/. [Table 1](#elsevier-t0005) presents the data sources used in this study and their specific spatial and temporal resolutions.
+As shown in [Fig. 1](#elsevier-f0005), there are around 300 meteorological stations in the study area. Long-term meteorological data including precipitation and air temperature at these stations were collected in this study from the NCDC (National Climatic Data Center). The downloading address is ftp://[ftp.ncdc.noaa.gov/pub/data/noaa/isd-lite/](http://ftp.ncdc.noaa.gov/pub/data/noaa/isd-lite/). [Table 1](#elsevier-t0005) presents the data sources used in this study and their specific spatial and temporal resolutions.
 
 ## 3 Methods
 

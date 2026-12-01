@@ -6,10 +6,40 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 24954
+token_estimate: 25173
 ---
 
 # Climate-driven vegetation greening further reduces water availability in drylands
+
+### Zefeng Chen
+
+State Key Laboratory of Hydrology-Water Resources and Hydraulic Engineering, Hohai University, Nanjing, China
+
+College of Hydrology and Water Resources, Hohai University, Nanjing, China
+
+### Weiguang Wang
+
+Corresponding Author
+
+State Key Laboratory of Hydrology-Water Resources and Hydraulic Engineering, Hohai University, Nanjing, China
+
+College of Hydrology and Water Resources, Hohai University, Nanjing, China
+
+Key Laboratory of Water Big Data Technology of Ministry of Water Resources, Hohai University, Nanjing, China
+
+**Correspondence**
+
+Weiguang Wang, State Key Laboratory of Hydrology-Water Resources and Hydraulic Engineering, Hohai University, Nanjing 210098, China.
+
+Email: [wangweiguang006@126.com](mailto:wangweiguang006@126.com)
+
+### Alessandro Cescatti
+
+European Commission, Joint Research Centre, Ispra, Italy
+
+### Giovanni Forzieri
+
+Department of Civil and Environmental Engineering, University of Florence, Florence, Italy
 
 ## Abstract
 

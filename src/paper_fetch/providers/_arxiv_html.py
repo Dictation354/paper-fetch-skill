@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import re
 from collections.abc import Mapping, Sequence
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urljoin
@@ -382,7 +383,11 @@ def _extract_arxiv_html_markdown(
         heading.string = "Author notes"
         wrapper.append(heading)
         if text_owner and (name := text_owner.select_one(".ltx_personname")):
-            wrapper.append(name.get_text(" ", strip=True) + ": ")
+            if name.select_one("sup, sub"):
+                wrapper.append(deepcopy(name))
+                wrapper.append(": ")
+            else:
+                wrapper.append(name.get_text(" ", strip=True) + ": ")
         outer = (
             note.find_parent(class_="ltx_authors")
             or note.find_parent("h1")
@@ -397,6 +402,18 @@ def _extract_arxiv_html_markdown(
             outer.decompose()
         else:
             note.decompose()
+    for name in article.select(".ltx_authors .ltx_personname:has(br.ltx_break)"):
+        owner = name.find_parent(class_="ltx_authors")
+        selector = source_selector(name)
+        block = soup.new_tag(
+            "section",
+            attrs={
+                "data-paper-fetch-section-kind": "front_matter",
+                "data-paper-fetch-source": selector,
+            },
+        )
+        owner.insert_before(block)
+        block.append(name.extract())
     prepare_arxiv_graphics(article, source_url)
     noise_diagnostics = _clean_official_html_latexml_noise(article)
     extracted_references = _extract_arxiv_html_references(article)

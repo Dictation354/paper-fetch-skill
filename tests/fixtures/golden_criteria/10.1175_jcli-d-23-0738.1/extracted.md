@@ -6,10 +6,14 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12810
+token_estimate: 12883
 ---
 
 # A Slower North Equatorial Countercurrent but Faster Equatorial Undercurrent in a Warming Climate
+
+**Zhiyuan Li** <sup>a</sup> Department of Earth and Planetary Science, Yale University, New Haven, Connecticut
+
+**Alexey V. Fedorov** <sup>a</sup> Department of Earth and Planetary Science, Yale University, New Haven, Connecticut <sup>b</sup> LOCEAN/IPSL, Sorbonne University, Paris, France
 
 ## Abstract
 

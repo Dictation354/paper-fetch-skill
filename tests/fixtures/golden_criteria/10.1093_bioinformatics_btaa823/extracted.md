@@ -8,10 +8,28 @@ source: "oxfordacademic_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16476
+token_estimate: 16666
 ---
 
 # Text mining for modeling of protein complexes enhanced by machine learning
+
+Varsha D Badal
+
+Computational Biology Program
+
+Petras J Kundrotas
+
+Computational Biology Program
+
+To whom correspondence should be addressed. [vakser@ku.edu](https://academic.oup.com/cdn-cgi/l/email-protection#8afcebe1f9eff8cae1ffa4efeeff) or [pkundro@ku.edu](https://academic.oup.com/cdn-cgi/l/email-protection#0b7b607e656f79644b607e256e6f7e)
+
+Ilya A Vakser
+
+Computational Biology Program
+
+Department of Molecular Biosciences, The University of Kansas, Lawrence, KS 66045, USA
+
+To whom correspondence should be addressed. [vakser@ku.edu](https://academic.oup.com/cdn-cgi/l/email-protection#1d6b7c766e786f5d766833787968) or [pkundro@ku.edu](https://academic.oup.com/cdn-cgi/l/email-protection#98e8f3edf6fceaf7d8f3edb6fdfced)
 
 ## Abstract
 
@@ -254,6 +272,8 @@ By its nature, the approach based on full-text articles depends on the pool of p
 This study was supported by NIH \[R01GM074255\] and NSF \[DBI1565107 and DBI1917263\].
 
 *Conflict of Interest*: none declared.
+
+Associate Editor: Arne Elofsson
 
 ## Supplementary data
 

@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 921
+token_estimate: 920
 ---
 
 # How to make the workplace fairer for female researchers

@@ -190,3 +190,29 @@ def test_jats_cals_tgroups_render_as_independent_ordered_grids() -> None:
     assert "| 2" in markdown
     assert extraction.semantic_losses.table_fallback_count == 0
     assert extraction.semantic_losses.table_layout_degraded_count == 0
+
+
+def test_jats_caption_and_table_notes_follow_owned_source_blocks():
+    extraction = parse_jats_xml(
+        _jats(
+            body="""<body><sec><title>Results</title><fig>
+        <label>Figure 1</label><caption>Before <italic>panel</italic>.
+        <wrapper><p>Middle <inline-formula><inline-graphic href="eq.png"/></inline-formula>.</p></wrapper>
+        <p>End.</p></caption><graphic href="panel.png"/></fig>
+        <table-wrap><label>Table 1</label><table><tr><td>Observed</td></tr></table>
+        <table-wrap-foot><p>First.</p><wrapper><fn><p>Repeated.</p></fn>
+        <fn><p>Repeated.</p></fn></wrapper><p>Last.</p></table-wrap-foot>
+        </table-wrap></sec></body>"""
+        ),
+        source_url="https://example.org/article.xml",
+    )
+    figure, table = extraction.assets
+    assert figure["link"] == "https://example.org/panel.png"
+    assert [item["url"] for item in figure["alternatives"]] == [figure["link"]]
+    assert figure["caption"].splitlines() == [
+        "Before *panel*.",
+        "Middle ![Formula](https://example.org/eq.png).",
+        "End.",
+    ]
+    assert table["footnotes"] == ["First.", "Repeated.", "Repeated.", "Last."]
+    assert "\n\n".join(table["footnotes"]) in extraction.markdown_text

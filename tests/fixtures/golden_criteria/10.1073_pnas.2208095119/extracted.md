@@ -6,10 +6,12 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12215
+token_estimate: 12326
 ---
 
 # The importance of internal climate variability in climate impact projections
+
+Edited by Timothy Palmer, University of Oxford, Oxford, United Kingdom; received May 10, 2022; accepted August 18, 2022
 
 ## Significance
 
@@ -191,9 +193,23 @@ Appendix 01 (PDF)
 
 #### Notes
 
+This article is a PNAS Direct Submission.
+
+**Kevin Schwarzwald**
+
+Lamont-Doherty Earth Observatory, Columbia University, Palisades, NY 10964
+
+**Nathan Lenssen**
+
+Lamont-Doherty Earth Observatory, Columbia University, Palisades, NY 10964
+
+NASA Goddard Institute for Space Studies, New York, NY 10025
+
+#### Notes
+
 1
 
-To whom correspondence may be addressed. Email: [kevin.schwarzwald@columbia.edu](mailto:kevin.schwarzwald@columbia.edu).
+**Kevin Schwarzwald** To whom correspondence may be addressed. Email: [kevin.schwarzwald@columbia.edu](mailto:kevin.schwarzwald@columbia.edu).
 
 Author contributions: K.S. and N.L. designed research; K.S. performed research; K.S. and N.L. analyzed data; and K.S. and N.L. wrote the paper.
 

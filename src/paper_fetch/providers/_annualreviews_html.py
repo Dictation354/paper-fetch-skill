@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
+from copy import deepcopy
 from typing import Any
 from urllib.parse import parse_qs, quote, urljoin, urlsplit
 
@@ -310,6 +311,26 @@ def _normalize_tables(container: Tag) -> None:
         _replace_with_markdown_table(table, table)
 
 
+def _same_abstract_preview(preview: Tag, embedded: Tag) -> bool:
+    if preview.get("lang") != embedded.get("lang"):
+        return False
+    copy = deepcopy(preview)
+    for wrapper in copy.select("div"):
+        wrapper.unwrap()
+    label = copy.find("h2", recursive=False)
+    embedded_label = embedded.select_one(".sectionDivider > .title")
+    if (
+        label
+        and embedded_label
+        and _node_text(label).casefold() == _node_text(embedded_label).casefold()
+    ):
+        label.decompose()
+    content = [
+        child for child in copy.contents if isinstance(child, Tag) or child.strip()
+    ]
+    return bool(content) and content == embedded.select(":scope > p")
+
+
 def _article_dom(soup: BeautifulSoup, source_url: str) -> Tag:
     from ..extraction.html.object_links import prepare_retained_object_links
 
@@ -347,11 +368,8 @@ def _article_dom(soup: BeautifulSoup, source_url: str) -> Tag:
         article["data-paper-fetch-abstract-source"] = source_selector(meta)
     prepare_retained_object_links(soup, source_url)
     roots = []
-    embedded_languages = {node.get("lang") for node in embedded}
     for preview in previews:
-        if not embedded or (
-            preview.get("lang") and preview["lang"] not in embedded_languages
-        ):
+        if not any(_same_abstract_preview(preview, node) for node in embedded):
             preview["data-paper-fetch-section-kind"] = "abstract"
             roots.append(preview)
     if root is not None:
@@ -371,8 +389,13 @@ def _article_dom(soup: BeautifulSoup, source_url: str) -> Tag:
         article.append(zone.extract())
     for node in article.select(_UI):
         node.decompose()
+    for authors in article.select(".article-title-and-authors > .authors"):
+        if any(label.get_text(strip=True) for label in authors.select(".au-label")):
+            authors.name = "p"
+        else:
+            authors.decompose()
     for node in article.select(
-        ".article-title-and-authors > h1, .article-title-and-authors > .authors, .article-header-metadata"
+        ".article-title-and-authors > h1, .article-header-metadata"
     ):
         node.decompose()
     for zone in article.select(

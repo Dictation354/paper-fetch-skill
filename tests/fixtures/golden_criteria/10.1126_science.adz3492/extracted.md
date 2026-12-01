@@ -6,10 +6,12 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 5182
+token_estimate: 5306
 ---
 
 # New demand goals for energy and climate resilience
+
+Current climate goals, largely focused on energy supply, should be complemented by targeting demand
 
 ## Main Text
 
@@ -80,6 +82,24 @@ The authors acknowledge support under the EDITS Project for part of the research
 science.org/doi/10.1126/science.adz3492
 
 [science.adz3492\_sm.pdf, PDF (1.46 MB)](https://www.science.org/doi/suppl/10.1126/science.adz3492/suppl_file/science.adz3492_sm.pdf)
+
+**N. Bento**
+
+Instituto Universitário de Lisboa (ISCTE-IUL), DINÂMIA’CET, Lisbon, Portugal.
+
+**A. Grubler**
+
+International Institute for Applied Systems Analysis (IIASA), Laxenburg, Austria.
+
+Montanuniversität Leoben, Leoben, Austria.
+
+**N. Nakicenovic**
+
+International Institute for Applied Systems Analysis (IIASA), Laxenburg, Austria.
+
+#### Notes
+
+Email: [nuno.bento@iscte.pt](mailto:nuno.bento@iscte.pt)
 
 ## References (15 total, showing 15)
 

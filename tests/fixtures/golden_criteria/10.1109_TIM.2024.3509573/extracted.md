@@ -8,7 +8,7 @@ source: "ieee_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14965
+token_estimate: 15052
 ---
 
 # Skeleton-Based Few-Shot Action Recognition via Fine-Grained Information Capture and Adaptive Metric Aggregation
@@ -246,6 +246,16 @@ These findings have two important implications: 1) models can achieve comparable
 ## V. Conclusion
 
 In this study, we propose an effective FICAMA framework for skeleton-based FSAR to increase the fine-grained information of samples and fuse multiple metrics to improve matching accuracy. FICAMA consists of three novel modules: the GRS for increasing the self-information of support set samples to encourage the model to capture fine-grained and unique representations, the skeletal motion fusion module for fusing unique representations and global representations, and the AMA for aggregating the results of multiple metric functions. The proposed framework’s effectiveness is validated by the results on two mainstream benchmark datasets, and extensive ablation experiments are conducted to analyze the potential of basic metrics and the noise in the Kinetics dataset. Building on these findings, future research could explore the integration of data from complementary modalities to further enhance model performance, potentially addressing the limitations of skeleton-based representations in FSAR scenarios. In addition, future work could focus on enhancing the adaptability of skeleton-based action recognition methods across varying conditions.
+
+## Funding
+
+Yunnan Fundamental Research Projects 202401CF070164
+
+National Natural Science Foundation of China 52102382, 62362070 and 61761046
+
+Key Project of Applied Basic Research Program of Yunnan Provincial Department of Science and Technology of China 202001BB050043
+
+Major Science and Technology Special Project in Yunnan Province of China 202302AF080006
 
 ## References (46 total, showing 46)
 

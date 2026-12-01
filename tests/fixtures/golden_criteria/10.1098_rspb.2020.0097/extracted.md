@@ -8,12 +8,30 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12142
+token_estimate: 12303
 ---
 
 # Fitness benefits of male dominance behaviours depend on the degree of individual inbreeding in a polyandrous lizard
 
+Carmen Piza-Roca
+
+<sup>1</sup> Global-Change Ecology Research Group, University of the Sunshine Coast, Queensland, Australia
+
 [carmen.pizaroca@research.usc.edu.au](mailto:carmen.pizaroca@research.usc.edu.au)
+
+[0000-0001-9876-2350](https://orcid.org/0000-0001-9876-2350)
+
+David Schoeman
+
+<sup>1</sup> Global-Change Ecology Research Group, University of the Sunshine Coast, Queensland, Australia
+
+<sup>2</sup> Centre for African Conservation Ecology, Department of Zoology, Nelson Mandela Metropolitan University, Port Elizabeth, South Africa
+
+Celine Frere
+
+<sup>1</sup> Global-Change Ecology Research Group, University of the Sunshine Coast, Queensland, Australia
+
+[0000-0002-9671-2138](https://orcid.org/0000-0002-9671-2138)
 
 Electronic supplementary material is available online at [https://doi.org/10.6084/m9.figshare.c.4971116](https://doi.org/10.6084/m9.figshare.c.4971116).
 

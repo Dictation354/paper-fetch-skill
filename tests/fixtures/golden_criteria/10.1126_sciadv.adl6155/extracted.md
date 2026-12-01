@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18412
+token_estimate: 18984
 ---
 
 # Enhanced global carbon cycle sensitivity to tropical temperature linked to internal climate variability
@@ -280,6 +280,68 @@ Figs. S1 to S10
 Tables S1 to S8
 
 [sciadv.adl6155\_sm.pdf, PDF (1.13 MB)](https://www.science.org/doi/suppl/10.1126/sciadv.adl6155/suppl_file/sciadv.adl6155_sm.pdf)
+
+**Na Li**
+
+Max Planck Institute for Biogeochemistry, Jena 07745, Germany.
+
+Institute of Meteorology, Leipzig University, Leipzig 04103, Germany.
+
+**Na Li** Roles: Conceptualization, Formal analysis, Investigation, Methodology, Software, Validation, Visualization, and Writing - original draft.
+
+**Sebastian Sippel**
+
+Institute of Meteorology, Leipzig University, Leipzig 04103, Germany.
+
+**Sebastian Sippel** Roles: Conceptualization, Formal analysis, Methodology, Writing - original draft, and Writing - review & editing.
+
+**Nora Linscheid**
+
+Max Planck Institute for Biogeochemistry, Jena 07745, Germany.
+
+**Nora Linscheid** Roles: Methodology, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Christian Rödenbeck**
+
+Max Planck Institute for Biogeochemistry, Jena 07745, Germany.
+
+**Christian Rödenbeck** Roles: Formal analysis, Investigation, Resources, Software, Validation, Visualization, and Writing - review & editing.
+
+**Alexander J. Winkler**
+
+Max Planck Institute for Biogeochemistry, Jena 07745, Germany.
+
+**Alexander J. Winkler** Roles: Conceptualization, Methodology, Resources, Validation, and Writing - original draft.
+
+**Markus Reichstein**
+
+Max Planck Institute for Biogeochemistry, Jena 07745, Germany.
+
+**Markus Reichstein** Roles: Conceptualization, Funding acquisition, Methodology, Project administration, Supervision, and Writing - review & editing.
+
+**Miguel D. Mahecha**
+
+Institute for Earth System Science and Remote Sensing, Remote Sensing Centre for Earth System Research (RSC4Earth), Leipzig University, 04103 Leipzig, Germany.
+
+**Miguel D. Mahecha** Roles: Conceptualization, Methodology, and Supervision.
+
+**Ana Bastos**
+
+Max Planck Institute for Biogeochemistry, Jena 07745, Germany.
+
+Institute for Earth System Science and Remote Sensing, Remote Sensing Centre for Earth System Research (RSC4Earth), Leipzig University, 04103 Leipzig, Germany.
+
+**Ana Bastos** Roles: Conceptualization, Formal analysis, Methodology, Project administration, Software, Supervision, Validation, Visualization, Writing - original draft, and Writing - review & editing.
+
+#### Funding Information
+
+[European Research Council](https://dx.doi.org/10.13039/501100000781): 101039567
+
+#### Notes
+
+\*
+
+**Na Li** Corresponding author. Email: [nali@bgc-jena.mpg.de](mailto:nali@bgc-jena.mpg.de)
 
 ## References (89 total, showing 89)
 

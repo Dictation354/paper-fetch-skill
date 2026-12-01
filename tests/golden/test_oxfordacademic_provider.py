@@ -290,3 +290,31 @@ def test_oxford_supplements_exclude_body_pdf_and_dedupe_before_download() -> Non
     )
     assert supplements[0]["url"] == soup.select_one(".dataSuppLink a")["href"]
     assert supplements[0]["heading"] == "btaa161_Supplementary_Materials"
+
+
+def test_published_editor_credits_keep_their_roles_without_search_flyouts():
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.replay import build_article_from_fixture as replay
+
+    for doi in (HTML_DOI, FIGURE_DOI, PDF_DOI, "10.1093/beheco/arag047"):
+        fixture = golden_corpus_fixture_for_doi(doi)
+        source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+        widget = source.select_one(".article-body .widget-EditorInformation")
+        label = widget.select_one(".editor-tag-label")
+        role = label.select_one(".editor-role-name").get_text(strip=True)
+        name = label.select_one(".al-author-name > .linked-name").get_text(strip=True)
+        search = label.select_one(".info-card-search-label").get_text(strip=True)
+        article = article_from_payload(replay(fixture).to_dict())
+        credit = f"{role} {name}"
+        [section] = [s for s in article.sections if s.text == credit]
+        assert (
+            section.kind == "back_matter"
+            and source.select_one(section.source_selector) is widget
+        )
+        assert name not in article.metadata.authors
+        output = article.to_ai_markdown(
+            include_refs="all", asset_profile="all", max_tokens="full_text"
+        )
+        assert output.count(credit) == 1 and search not in output

@@ -6,10 +6,46 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 20177
+token_estimate: 20412
 ---
 
 # Tropical surface temperature response to vegetation cover changes and the role of drylands
+
+### Andrew F. Feldman
+
+Corresponding Author
+
+Biospheric Sciences Laboratory, NASA Goddard Space Flight Center, Greenbelt, Maryland, USA
+
+NASA Postdoctoral Program, NASA Goddard Space Flight Center, Greenbelt, Maryland, USA
+
+**Correspondence**
+
+Andrew F. Feldman, Biospheric Sciences Laboratory, NASA Goddard Space Flight Center, Greenbelt, MD, USA.
+
+Email: [afeld24@mit.edu](mailto:afeld24@mit.edu)
+
+### Daniel J. Short Gianotti
+
+Department of Civil and Environmental Engineering, Massachusetts Institute of Technology, Cambridge, Massachusetts, USA
+
+### Jianzhi Dong
+
+Department of Civil and Environmental Engineering, Massachusetts Institute of Technology, Cambridge, Massachusetts, USA
+
+### Isabel F. Trigo
+
+Instituto Português do Mar e da Atmosfera I.P. (IPMA), Lisbon, Portugal
+
+Instituto Dom Luiz (IDL), Lisbon, Portugal
+
+### Guido D. Salvucci
+
+Department of Earth and Environment, Boston University, Boston, Massachusetts, USA
+
+### Dara Entekhabi
+
+Department of Civil and Environmental Engineering, Massachusetts Institute of Technology, Cambridge, Massachusetts, USA
 
 ## Abstract
 

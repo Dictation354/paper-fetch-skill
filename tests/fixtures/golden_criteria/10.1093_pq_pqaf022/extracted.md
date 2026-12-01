@@ -8,10 +8,14 @@ source: "oxfordacademic_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 2204
+token_estimate: 2213
 ---
 
 # Embodied Idealism: Merleau-Ponty's Transcendental Philosophy
+
+Yuhui Li
+
+Hunan University, China
 
 Maurice Merleau-Ponty's connection to idealism has long been debated in philosophical circles. Although his phenomenology is rooted in embodied subjectivity—the idea that subjectivity, or the self, is always tied to and shaped by bodily experience—it challenges the standard assumptions of the idealist tradition. In *Embodied Idealism*, Berendzen tackles Merleau-Pontys transcendental idealism, grounded in embodiment, as presented in his early works. The book is divided into two parts: the first focuses on Merleau-Ponty's work before *Phenomenology of Perception* and the second on *Phenomenology of Perception* itself; I will consider the contributions and limitations of each in turn.
 

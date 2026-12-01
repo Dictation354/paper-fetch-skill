@@ -22,6 +22,56 @@ ACS_SAMPLE_LANDING = f"https://pubs.acs.org/doi/{ACS_SAMPLE_DOI}"
 ACS_FORMULA_DOI = "10.1021/acsomega.3c06992"
 
 
+def test_acs_paired_figure_retains_viewer_only_caption_paragraph(tmp_path):
+    from dataclasses import replace
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
+    )
+    from tests.support.markdown_presentation import visible_markdown
+
+    fixture = golden_corpus_fixture_for_doi(ACS_SAMPLE_DOI)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    figure = source.select_one(".fig-section[data-id]")
+    viewer = source.find(class_="fig-modal", attrs={"content-id": figure["data-id"]})
+    if viewer is None:
+        viewer = source.find(class_="fig-modal", id=figure["data-id"])
+    caption = figure.select_one(".graphic-bottom .caption")
+    alternate = viewer.select_one(".graphic-bottom .caption")
+    assert alternate == caption
+    # Insert a paragraph on each side of the caption's repeated source text.
+    note = source.new_tag("p")
+    note.string = "Panel annotations follow the order of the labeled molecules."
+    alternate.append(note)
+    first_note = source.new_tag("p")
+    first_note.string = "The inset uses the scale of the first panel."
+    alternate.insert(0, first_note)
+    path = tmp_path / "original.html"
+    path.write_text(str(source))
+    binding = dict(fixture.baseline_input, path=str(path))
+    article = build_article_from_fixture(
+        replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+    )
+    restored = article_from_payload(article.to_dict())
+    original_text = " ".join(caption.stripped_strings)
+    sections = [
+        s for s in restored.sections if original_text in visible_markdown(s.text)
+    ]
+    assert len(sections) == 1
+    assert note.string in sections[0].text
+    output = visible_markdown(
+        restored.to_ai_markdown(
+            include_refs="all", asset_profile="body", max_tokens="full_text"
+        )
+    )
+    cursor = 0
+    for text in (first_note.string, original_text, note.string):
+        assert output.count(text) == 1
+        cursor = output.index(text, cursor) + len(text)
+
+
 def test_acs_silverchair_structure_fixture_extracts_complete_current_article() -> None:
 
     html = golden_criteria_asset(ACS_SAMPLE_DOI, "original.html").read_text(
@@ -183,7 +233,9 @@ def test_acs_archived_source_positions_notes_and_bibliography(subtests):
                 "Visual Abstract",
             ]
             assert len(restored.references) == len(body.select(".ref-list .ref"))
-            front = [s for s in restored.sections if s.kind == "front_matter"]
+            front = " ".join(
+                s.text for s in restored.sections if s.kind == "front_matter"
+            )
             notes = soup.select(
                 ".widget-ArticleTopInfo .wi-footnotes .article-footnote"
             )
@@ -191,13 +243,13 @@ def test_acs_archived_source_positions_notes_and_bibliography(subtests):
                 for string in note.stripped_strings:
                     key = scientific_text_key(string)
                     if key:
-                        assert key in scientific_text_key(front[0].text)
+                        assert key in scientific_text_key(front)
                 for email in note.select('a[href^="mailto:"]'):
                     assert email["href"] in output
             for subject in body.select(
                 ".content-metadata-taxonomies .article-metadata > a[href]"
             ):
-                assert subject.get_text(" ", strip=True) in front[1].text
+                assert subject.get_text(" ", strip=True) in front
             for label in (
                 "Open figure viewer",
                 "Close modal",

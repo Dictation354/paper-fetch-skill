@@ -45,3 +45,67 @@ def test_article_correction_link_and_notice_survive_separate_source_regions():
         text = node.get_text(" ", strip=True)
         if text:
             assert text not in visible_markdown(md)
+
+
+def test_table_caption_keeps_notes_beside_the_caption_title(tmp_path):
+    from dataclasses import replace
+
+    from tests.golden_corpus import build_article_from_fixture as replay
+
+    fixture = golden_corpus_fixture_for_doi("10.1126/sciadv.abj3309")
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    cap = source.select_one("#T4 > figcaption")
+    title = cap.select_one(":scope > .caption").get_text(" ", strip=True)
+    footnote = cap.select_one(":scope > .notes").get_text(" ", strip=True)
+    for variant in (False, True):
+        if variant:
+            explanation = source.new_tag("p")
+            explanation.string = "The spatial column reports the regional estimates."
+            cap.select_one(".notes").insert_before(explanation)
+            path = tmp_path / "original.html"
+            path.write_text(str(source))
+            binding = dict(fixture.baseline_input, path=str(path))
+            article = replay(
+                replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+            )
+        else:
+            article = build_article_from_fixture(fixture)
+        normalized = visible_markdown(
+            article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+        )
+        assert normalized.count(footnote) == 1
+        start = normalized.index(title.split(". ")[-1])
+        if variant:
+            assert normalized.count(explanation.string) == 1
+            start = normalized.index(explanation.string, start)
+        assert start < normalized.index(footnote)
+
+
+def test_joint_contribution_note_identifies_authors_from_its_own_references():
+    fixture = golden_corpus_fixture_for_doi("10.1126/science.ady3136")
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    tab = source.select_one("#tab-contributors")
+    body = tab.select_one(".core-authors-notes #afn1").get_text(strip=True)
+    names = [
+        " ".join(
+            p.get_text(strip=True)
+            for p in a.find_parent(class_="heading").select(
+                "[property=givenName],[property=familyName]"
+            )
+        )
+        for a in tab.select('.core-authors a[role=doc-noteref][href="#afn1"]')
+    ]
+    assert len(names) == 4
+    article = build_article_from_fixture(fixture)
+    note = next(
+        s for s in article.sections if s.kind == "back_matter" and body in s.text
+    )
+    assert tab.select_one(".core-authors-notes h4") is source.select_one(
+        note.source_selector
+    )
+    expected = ", ".join(names) + " " + body
+    assert expected in visible_markdown(note.text)
+    assert (
+        visible_markdown(article.to_ai_markdown(max_tokens="full_text")).count(expected)
+        == 1
+    )

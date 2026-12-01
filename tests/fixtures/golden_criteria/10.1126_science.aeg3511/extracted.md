@@ -6,10 +6,12 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 2187
+token_estimate: 2251
 ---
 
 # Magma plumbing beneath Yellowstone
+
+Geodynamic modeling helps to elucidate magma formation and movement below Yellowstone
 
 ![Figure 1](https://www.science.org/cms/10.1126/science.aeg3511/asset/a7f25ff0-637d-4cbf-8f5f-d034d1228dd0/assets/images/large/science.aeg3511-f1.jpg)
 
@@ -26,6 +28,14 @@ Cao *et al.* used existing data on the Yellowstone volcanic system and the nearb
 The study of Cao *et al.* predicts bifurcation (melt traveling in two split directions as it rises to Earth’s surface) of the upwelling melts in the crust, which is consistent with previous magnetotelluric imaging (*4*). This implies that a volcano-free segment of the Eastern Snake River Plain, which stretches southwest from the Yellowstone volcanic field, could force upwelling melt to migrate in different paths—toward the southwest of the Snake River Plain and northeast toward Yellowstone. The basaltic melt that migrates toward Yellowstone stops its vertical movement when the density of the basaltic melt becomes greater than that of the surrounding crustal silicic rocks, which it is intruding in the lower crust. This creates bodies of basaltic partial melt in the lower crust (*[1](https://www.science.org/doi/10.1126/science.aeg3511#R1)*) above which ongoing extension of the crust allows for incremental injection of basaltic material into the middle-to-upper crust. The resulting injected basaltic melt eventually differentiates and forms the body of silicic partial melt in the upper crust (*[1](https://www.science.org/doi/10.1126/science.aeg3511#R1)–[3](https://www.science.org/doi/10.1126/science.aeg3511#R3)*) that feeds the surficial eruptions that have occurred in the Yellowstone region.
 
 The findings of Cao *et al.* suggest the existence of a translithospheric magma plumbing system—a vertical network of magma channels and reservoirs that transports magma from the asthenosphere to the surface—beneath the Yellowstone volcanic field. This implies that lithospheric tectonics plays an essential role in producing asthenosphere-sourced melts in the Yellowstone volcanic region with little to no contribution from a mantle plume, supporting the nonplume hypothesis. Cao *et al.* provide important new constraints for melt formation in Yellowstone that could help to better understand the physics of the magmatic system at depth. Beyond the Yellowstone volcanic system, geodynamic modeling can be applied to other volcanic systems around the world to reveal subsurface processes that give rise to melt generation, mobility, and eruptions on the surface. This information is essential for assessing hazards and associated risks of large and active volcanic systems.
+
+**Jamie Farrell**
+
+Department of Geology and Geophysics, The University of Utah, Salt Lake City, UT, USA.
+
+#### Notes
+
+Email: [jamie.farrell@utah.edu](mailto:jamie.farrell@utah.edu)
 
 ## References (14 total, showing 14)
 

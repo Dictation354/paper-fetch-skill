@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7367
+token_estimate: 7441
 ---
 
 # Intracellular thermometry uncovers spontaneous thermogenesis and associated thermal signaling
@@ -90,9 +90,22 @@ Further information on research design is available in the [Nature Research Repo
 
 We are grateful for financial support from PRESTO of JST and JSPS KAKENHI (17H03075 and 20H05785).
 
+### Authors and Affiliations
+
+1. Graduate School of Pharmaceutical Sciences, The University of Tokyo, Tokyo, Japan
+
+   Kohki Okabe & Seiichi Uchiyama
+2. JST, PRESTO, Saitama, Japan
+
+   Kohki Okabe
+
 ### Contributions
 
 S.U. organized this work. K.O. and S.U. wrote the paper with continuous discussion.
+
+### Corresponding authors
+
+Correspondence to [Kohki Okabe](mailto:okabe@mol.f.u-tokyo.ac.jp) or [Seiichi Uchiyama](mailto:seiichi@g.ecc.u-tokyo.ac.jp).
 
 ## Ethics declarations
 

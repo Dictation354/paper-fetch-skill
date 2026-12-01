@@ -163,15 +163,30 @@ def _top_nodes(root, selector):
 def prepare_source_images(container, source_url):
     for figure in container.select("figure, .figure"):
         preferred = None
-        for link in figure.select("a.download-link[href]"):
+        # The publisher puts image controls next to the image. A download
+        # link inside its caption can instead point to an authored resource.
+        controls = figure.select(
+            ":scope > a.download-link[href], "
+            ":scope > span > img ~ ol > li > a.download-link[download][href], "
+            ":scope > img ~ ol > li > a.download-link[download][href]"
+        )
+        for link in controls:
             label = normalize_text(link.get_text(" ", strip=True)).lower()
-            if (
+            if preferred is None and (
                 "high-res" in label
                 or "high resolution" in label
                 or "high-res" in link.get("class", [])
             ):
                 preferred = urljoin(source_url, str(link["href"]))
-                break
+            if link.select_one(".download-link-title") or (
+                link.parent is figure
+                and label.startswith("download ")
+                and label.endswith(" image")
+            ):
+                item = link.parent
+                link.decompose()
+                if item.name == "li" and not item.contents:
+                    item.decompose()
         images = [
             img
             for img in figure.select("img")
@@ -214,27 +229,28 @@ def _prepare_dom(soup, source_url, losses=None):
         }:
             script.decompose()
     prepare_source_images(soup, source_url)
-    for node in list(soup.select("figure a.download-link, .figure a.download-link")):
-        item = node.find_parent("li")
-        node.decompose()
-        if (
-            item
-            and not item.get_text(strip=True)
-            and not item.select_one("img, math, table")
-        ):
-            item.decompose()
     for node in list(soup.select(NOISE_SELECTOR)):
         node.decompose()
-    for node in list(
-        soup.select(
-            "td .screen-reader-only, th .screen-reader-only, button .sr-only, button .u-screen-reader-only"
-        )
+    for node in soup.select(
+        "td > span.screen-reader-only, th > span.screen-reader-only"
     ):
+        if (
+            node.string == "Empty Cell"
+            and list(node.parent.stripped_strings) == ["Empty Cell"]
+            and not node.parent.select_one("img, math, a, table")
+        ):
+            node.decompose()
+    for node in soup.select("button .sr-only, button .u-screen-reader-only"):
         node.decompose()
     for node in list(soup.select(".MathJax_Preview")):
         node.decompose()
     for link in list(soup.select("a[href]")):
-        if "/topics/" in str(link["href"]):
+        target = urlsplit(urljoin(source_url, str(link["href"])))
+        if (
+            "topic-link" in link.get("class", [])
+            and target.hostname in {"www.sciencedirect.com", "sciencedirect.com"}
+            and target.path.startswith("/topics/")
+        ):
             link.unwrap()
             continue
         if not str(link["href"]).startswith("#"):
@@ -514,9 +530,6 @@ def _content_nodes(soup):
             continue
         if sibling.get("id") == "footnotes" or set(sibling.get("class", [])) & {
             "author-group",
-            "keywords",
-            "Keywords",
-            "keywords-section",
         }:
             continue
         candidates.append(sibling)
@@ -592,6 +605,14 @@ def _references(soup):
             ".ReferenceLinks, [data-aa-region='reference-links'], svg.arrow-external-link"
         ):
             noise.decompose()
+        for styled in clone.select(
+            ":is(.title, .other-ref) :is(i, em, b, strong, sup, sub)"
+        ):
+            # Keep nested links available to the citation-link pass below.
+            tag = {"i": "em", "b": "strong"}.get(styled.name, styled.name)
+            styled.insert_before(f"<{tag}>")
+            styled.insert_after(f"</{tag}>")
+            styled.unwrap()
         for link in clone.select("a[href]"):
             url = str(link["href"])
             visible = normalize_text(link.get_text("", strip=False))
@@ -693,14 +714,32 @@ def extract_markdown(html_text: str, source_url: str, *, metadata=None):
     title = extract_title(soup, page_metadata=page_metadata, metadata=metadata)
     authors = extract_authors(html_text)
     refs = _references(soup)
-    keywords = [
-        normalize_text(node.get_text("", strip=False))
-        for node in soup.select(".Keywords .keyword, .keywords-section .keyword")
-    ]
+    keywords = []
+    scope = _article_scope(soup)
+    for group in scope.select(
+        ".Keywords:has(> .keyword), .keywords-section:has(> .keyword)"
+    ):
+        if body is not None and (
+            group is body or any(p is body for p in group.parents)
+        ):
+            continue
+        heading = group.select_one(":scope > .section-title:first-child")
+        for node in group.find_all(recursive=False):
+            if "keyword" in node.get("class", []):
+                keywords.append(normalize_text(node.get_text("", strip=False)))
+            elif not (
+                node is heading
+                or (
+                    node.name == "span"
+                    and node.string is not None
+                    and node.string.strip() == ";"
+                )
+            ):
+                continue
+            node.decompose()
     losses = SemanticLosses()
     _prepare_dom(soup, source_url, losses)
     container = BeautifulSoup("<article></article>", choose_parser()).article
-    scope = _article_scope(soup)
     for node in scope.select(".Appendices, .appendices"):
         node["data-paper-fetch-section-kind"] = "back_matter"
     for node in scope.select("[data-testid='data-availability']"):
@@ -747,8 +786,6 @@ def extract_markdown(html_text: str, source_url: str, *, metadata=None):
         mark_source_selectors(node)
         container.append(deepcopy(node))
     _reference_notes(container)
-    for node in _top_nodes(container, ".Keywords, .keywords-section"):
-        node.decompose()
     _prepare_navigation(container, soup, refs)
     _prepare_figures(container, soup)
     for heading in container.select("h1, h2, h3, h4, h5, h6"):
@@ -802,6 +839,18 @@ def extract_markdown(html_text: str, source_url: str, *, metadata=None):
     sections = render_source_sections(
         container, render_table_cell=render_source_table_cell, evidence=evidence
     )
+    for translated in reversed(soup.select("h1.content-title > .article-alt-title")):
+        sections.insert(
+            0,
+            Section(
+                "Translated title",
+                2,
+                "front_matter",
+                render_html_inline_node(translated, render_text_styles=True),
+                source_selector(translated),
+                translated.get("lang"),
+            ),
+        )
     notes = _article_notes(soup)
     if notes:
         sections.append(

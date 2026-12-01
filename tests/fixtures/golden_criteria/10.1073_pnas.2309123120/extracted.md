@@ -6,10 +6,12 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11500
+token_estimate: 11770
 ---
 
 # Amazon deforestation causes strong regional warming
+
+Edited by Carlos Nobre, University of São Paulo, São José dos Campos, Brazil; received May 31, 2023; accepted August 30, 2023
 
 ## Significance
 
@@ -166,9 +168,39 @@ Appendix 01 (PDF)
 
 #### Notes
 
+This article is a PNAS Direct Submission.
+
+**Edward W. Butt**
+
+Institute for Climate and Atmospheric Science, School of Earth and Environment, University of Leeds, Leeds LS2 9JT, United Kingdom
+
+**Jessica C. A. Baker**
+
+Institute for Climate and Atmospheric Science, School of Earth and Environment, University of Leeds, Leeds LS2 9JT, United Kingdom
+
+**Francisco G. Silva Bezerra**
+
+INPE - Instituto Nacional de Pesquisas Espaciais, São José dos Campos 12227-010, Brazil
+
+**Celso von Randow**
+
+INPE - Instituto Nacional de Pesquisas Espaciais, São José dos Campos 12227-010, Brazil
+
+**Ana P. D. Aguiar**
+
+INPE - Instituto Nacional de Pesquisas Espaciais, São José dos Campos 12227-010, Brazil
+
+Stockholm Resilience Centre, Stockholm University, Stockholm 106 91, Sweden
+
+**Dominick V. Spracklen**
+
+Institute for Climate and Atmospheric Science, School of Earth and Environment, University of Leeds, Leeds LS2 9JT, United Kingdom
+
+#### Notes
+
 1
 
-To whom correspondence may be addressed. Email: [e.butt@leeds.ac.uk](mailto:e.butt@leeds.ac.uk).
+**Edward W. Butt** To whom correspondence may be addressed. Email: [e.butt@leeds.ac.uk](mailto:e.butt@leeds.ac.uk).
 
 ## References (66 total, showing 66)
 

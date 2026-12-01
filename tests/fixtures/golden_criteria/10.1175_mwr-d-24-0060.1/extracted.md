@@ -6,10 +6,20 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16212
+token_estimate: 16335
 ---
 
 # Lightning and Radar Measures of Mixed-Phase Updraft Variability in Tracked Storms during the TRACER Field Campaign in Houston, Texas
+
+**Eric C. Bruning** Texas Tech University, Lubbock, Texas
+
+**Kelcy N. Brunner** Texas Tech University, Lubbock, Texas
+
+**Marcus van Lier-Walqui** Columbia University, New York, New York NASA Goddard Institute for Space Studies, New York, New York
+
+**Timothy Logan** Texas A&M University, College Station, Texas
+
+**Toshi Matsui** Earth System Science Interdisciplinary Center, University of Maryland, College Park, College Park, Maryland NASA Goddard Space Flight Center, Greenbelt, Maryland
 
 ## Abstract
 

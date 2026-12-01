@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14538
+token_estimate: 14975
 ---
 
 # Widespread spring phenology effects on drought recovery of Northern Hemisphere ecosystems
@@ -135,9 +135,55 @@ All codes<sup>[69](https://www.nature.com/articles/s41558-022-01584-2#ref-CR69)<
 
 X.W. was financially supported by the National Natural Science Foundation of China (grant nos. 41922001 and 42171050), the Second Tibetan Plateau Scientific Expedition and Research Program (grant no. 2019QZKK0306) and the National Key Research and Development Program of China (grant no. 2022YFF0801800). S.A.K. was supported by the US Department of Energy Environmental System Science program grant no. DE-SC0022052. A.G. is supported by the Ramon y Cajal Program of the Spanish MICINN under grant RyC2020- 030647-I, and by CSIC under grant PIE-20223AT003. W.K.S. and W.Z. were supported by the NASA Carbon Cycle and Ecosystems Program under grant 80NSSC21K1709.
 
+### Authors and Affiliations
+
+1. State Key Laboratory of Earth Surface Processes and Resource Ecology, Faculty of Geographical Science, Beijing Normal University, Beijing, China
+
+   Yang Li & Xiuchen Wu
+2. State Key Laboratory of Remote Sensing Science, Faculty of Geographical Science, Beijing Normal University, Beijing, China
+
+   Yang Li
+3. School of Natural Resources and the Environment, University of Arizona, Tucson, AZ, USA
+
+   Wen Zhang & William K. Smith
+4. Woodwell Climate Research Center, Falmouth, MA, USA
+
+   Christopher R. Schwalm
+5. Department of Earth and Environmental Engineering, Columbia University, New York, NY, USA
+
+   Pierre Gentine
+6. Laboratoire des Sciences du Climat et de l’Environnement, CEA/CNRS/UVSQ/Universit ́e Paris Saclay, Gif-sur-Yvette, France
+
+   Philippe Ciais
+7. Numerical Terradynamic Simulation Group, College of Forestry & Conservation, University of Montana, Missoula, MT, USA
+
+   John S. Kimball
+8. Pyrenean Institute of Ecology (IPE-CSIC), Zaragoza, Spain
+
+   Antonio Gazol
+9. School of Biological Sciences, University of Utah, Salt Lake City, UT, USA
+
+   Steven A. Kannenberg
+10. Department of Biology and Graduate Degree Program in Ecology, Colorado State University, Fort Collins, CO, USA
+
+    Steven A. Kannenberg & Anping Chen
+11. Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
+
+    Shilong Piao & Hongyan Liu
+12. Regional Climate Group, Department of Earth Sciences, University of Gothenburg, Gothenburg, Sweden
+
+    Deliang Chen
+13. Academy of Plateau Science and Sustainability, People’s Government of Qinghai Province & Beijing Normal University, Xining, China
+
+    Xiuchen Wu
+
 ### Contributions
 
 X.W. conceived the idea with important inputs from C.R.S., P.G., W.K.S. and J.S.K. Y.L., W.Z. and X.W. performed the data analyses. X.W., W.Z., C.R.S., P.G., W.K.S., P.C. and J.S.K. drafted the manuscript. X.W., C.R.S., P.G., W.K.S., J.S.K., Y.L., W.Z., P.C., A.G., S.A.K., A.C., S.P., H.L. and D.C. contributed to the revision of the manuscript.
+
+### Corresponding author
+
+Correspondence to [Xiuchen Wu](mailto:xiuchen.wu@bnu.edu.cn).
 
 ## Ethics declarations
 

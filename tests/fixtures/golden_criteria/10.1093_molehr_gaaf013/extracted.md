@@ -8,10 +8,68 @@ source: "oxfordacademic_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15140
+token_estimate: 15788
 ---
 
 # Effects of chronic particulate matter exposure on endometriosis-associated signaling pathways and disease progression
+
+Gee Soo Jung
+
+Department of Integrative Medicine, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+Jae Hoon Lee
+
+Department of Obstetrics and Gynecology, Gangnam Severance Hospital, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+Institute of Women’s Life Medical Science, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+Min Jung Lee
+
+Department of Obstetrics and Gynecology, Gangnam Severance Hospital, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+Institute of Women’s Life Medical Science, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+Inha Lee
+
+Department of Obstetrics and Gynecology, Gangnam Severance Hospital, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+Institute of Women’s Life Medical Science, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+Hyemin Park
+
+Department of Obstetrics and Gynecology, Gangnam Severance Hospital, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+Institute of Women’s Life Medical Science, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+Nara Kim
+
+Department of Medical Device Engineering and Management, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+Ji-Ye Kim
+
+Department of Pathology, Ilsan Paik Hospital, Inje University College of Medicine, Goyang-Si, Gyeonggi-Do, Republic of Korea
+
+Wooseok Im
+
+Department of Obstetrics and Gynecology, Gangnam Severance Hospital, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+Institute of Women’s Life Medical Science, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+SiHyun Cho
+
+Department of Obstetrics and Gynecology, Gangnam Severance Hospital, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+Institute of Women’s Life Medical Science, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+Correspondence address. Department of Obstetrics and Gynecology, Gangnam Severance Hospital, Yonsei University College of Medicine, Eonju-Ro 211, Gangnam-Gu, Seoul 06273, Republic of Korea. E-mail: [sihyuncho@yuhs.ac](https://academic.oup.com/cdn-cgi/l/email-protection#addec4c5d4d8c3cec5c2edd4d8c5de83ccce)
+
+[https://orcid.org/0000-0003-2718-6645](https://orcid.org/0000-0003-2718-6645)
+
+Young Sik Choi
+
+Institute of Women’s Life Medical Science, Yonsei University College of Medicine, Seoul, Republic of Korea
+
+Department of Obstetrics and Gynecology, Division of Reproductive Endocrinology Severance Hospital, Yonsei University College of Medicine, Seoul, Republic of Korea
 
 ## Abstract
 

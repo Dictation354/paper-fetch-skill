@@ -8,7 +8,7 @@ source: "ieee_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17110
+token_estimate: 17260
 ---
 
 # NDPmulator: Enabling Full-System Simulation for Near-Data Accelerators From Caches to DRAM
@@ -316,6 +316,20 @@ Nevertheless, NDPmulator still allows to correlate the high-level model of the a
 The obtained experimental results show that NDPmulator is capable of accurately modeling NDAccs, by reproducing the evaluation results of existing NDAccs. In addition, by allowing to simulate an entire processing system featuring NDAccs and even an OS being executed on top of the simulated hardware, accurate results that would otherwise be impossible to obtain can be extracted. Furthermore, NDPmulator offers significant simulation performance improvements over alternative evaluation platforms, being capable of estimating the performance of NDAccs in a fraction of the time. Moreover, NDPmulator allows to easily evaluate the impact of changing core features of a system by simply changing few parameters, while classic evaluation strategies would require significantly more effort if not a partial redesign of the system.
 
 Finally, NDPmulator is an open-source tool publicly available at [https://github.com/hpc-ulisboa/NDPmulator](https://github.com/hpc-ulisboa/NDPmulator). Instructions on how to obtain the FS file system images and kernels are also available at this location.
+
+## Funding
+
+Fundação para a Ciência e a Tecnologia (FCT) 2022.06780.PTDC (DOI: 10.54499/2022.06780.PTDC)
+
+projects UIDB/50008/2020, UIDB/50021/2020 (DOI: 10.54499/UIDB/50021/2020), EXPL/EEI-HAC/1511/2021 (DOI: 10.54499/EXPL/EEI-HAC/1511/2021) and 2022.11626.BD
+
+research SFRH/BD/144047/2019
+
+European High Performance Computing Joint Undertaking (JU) under Framework Partnership Agreement 800928
+
+Specific Grant Agreement 101036168 (EPI SGA2)
+
+European Union’s Horizon 2020 research and innovation programme and from Croatia, France, Germany, Greece, Italy, Netherlands, Portugal, Spain, Sweden, and Switzerland
 
 ## References (60 total, showing 60)
 

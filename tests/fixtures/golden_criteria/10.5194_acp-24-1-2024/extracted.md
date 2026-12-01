@@ -8,7 +8,7 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 24581
+token_estimate: 24654
 ---
 
 # Seasonal variations in photooxidant formation and light absorption in aqueous extracts of ambient particles
@@ -20,6 +20,18 @@ Cort Anastasio (canastasio@ucdavis.edu)
 ## Abstract
 
 Fog/cloud drops and aerosol liquid water are important sites for the transformations of atmospheric species, largely through reactions with photoformed oxidants such as the hydroxyl radical ($^{\mathrm{⚫}}\mathrm{OH}$), singlet molecular oxygen ($^{1}\mathrm{O}_{2}^{\ast}$), and oxidizing triplet excited states of organic matter ($^{3}\mathrm{C}^{\ast}$). Despite their importance, few studies have measured these oxidants or their seasonal variations. To address this gap, we collected ambient $\mathrm{PM}_{2.5}$ from Davis, California, over the course of a year and measured photooxidant concentrations and light absorption in dilute aqueous extracts. Mass absorption coefficients (MACs) normalized by dissolved organic carbon range from 0.4–3.8 $\mathrm{m}^{2}$ per gram C at 300 $\mathrm{nm}$. Concentrations of $^{\mathrm{⚫}}\mathrm{OH}$, $^{1}\mathrm{O}_{2}^{\ast}$, and $^{3}\mathrm{C}^{\ast}$ in the extracts range from (0.2–4.7) $\times$ 10$^{- 15}$ $\mathrm{M}$, (0.7–45) $\times$ 10$^{- 13}$ $\mathrm{M}$, and (0.03–7.9) $\times$ 10$^{- 13}$ $\mathrm{M}$, respectively, with biomass burning brown carbon playing a major role in light absorption and the formation of $^{1}\mathrm{O}_{2}^{\ast}$ and $^{3}\mathrm{C}^{\ast}$. Extrapolating photooxidant kinetics from our dilute particle extracts to concentrated aerosol liquid water (ALW) conditions gives an estimated $^{\mathrm{⚫}}\mathrm{OH}$ concentration of 7 $\times$ 10$^{- 15}$ $\mathrm{M}$ and ranges for $^{1}\mathrm{O}_{2}^{\ast}$ and $^{3}\mathrm{C}^{\ast}$ of (0.6–7) $\times$ 10$^{- 12}$ $\mathrm{M}$ and (0.2–1) $\times$ 10$^{- 12}$ $\mathrm{M}$, respectively. Compared to the results in Kaur et al. (2019), our ALW predictions show roughly 10 times higher $^{\mathrm{⚫}}\mathrm{OH}$, up to 5 times higher $^{3}$C, and $^{1}\mathrm{O}_{2}^{\ast}$ concentrations that are lower by factors of 20–100. These concentrations suggest that $^{3}\mathrm{C}^{\ast}$ and $^{1}\mathrm{O}_{2}^{\ast}$ in ALW dominate the processing of organic compounds that react quickly with these oxidants (e.g., phenols and furans, respectively), while $^{\mathrm{⚫}}\mathrm{OH}$ is more important for less reactive organics.
+
+## Funding
+
+National Science Foundation AGS-1649212 AGS-2220307
+
+## Funding
+
+Division of Agriculture and Natural Resources, University of California CA-D-LAW-6403-RR CA-D-ETX-2102-H
+
+## Funding
+
+University of California, Davis Donald G. Crosby Graduate Fellowships in Environmental Chemistry and Jastro-Shields Research Awards
 
 ## 1 Introduction
 

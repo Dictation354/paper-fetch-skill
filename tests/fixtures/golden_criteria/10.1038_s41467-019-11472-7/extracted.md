@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13294
+token_estimate: 14213
 ---
 
 # Global ecological predictors of the soil priming effect
@@ -127,9 +127,88 @@ The complete dataset associated with this paper has been deposited in figshare: 
 
 This project has received funding from the European Union’s Horizon 2020 research and innovation programme under the Marie Sklodowska-Curie grant agreement No 702057. F.B., J.L., A.V., C.G., T.H. thank the Spanish Ministry and FEDER funds for the CICYT project AGL2017–85755-R, the CSIC projects 201740I008 and I-LINK + 2018 (LINKA20069), and funds from “Fundación Séneca” from Murcia Province (19896/GERM/15). M.D-B. acknowledges support from the Marie Sklodowska-Curie Actions of the Horizon 2020 Framework Programme H2020-MSCA-IF-2016 under REA grant agreement n°702057. S.A and F.D.A were supported by FONDECYT 1170995. C.A.P is grateful to IAI-CRN 3005. C.A.P and F.D.A were supported by PFB-23 (from CONICYT) and P05–002 (from Millennium Scientific Initiative) to the Institute of Ecology and Biodiversity, Chile. N.A.C is grateful to Churchill College (University of Cambridge) for financial support and to Dr. Vicki Parry for fieldwork assistance. S.R acknowledges support from the Department of Energy Terrestrial Ecosystem Sciences Program (DESC-0008168) and the USGS Ecosystems Mission Area. A.A.B. and F.S. acknowledge support from Jennifer Harden and Sebastian Doetterl for prior works and information about sites along the Merced Chronosequence and from Benjamin Sulman for help during sampling. The Arizona research sites were established with the support of an EPA‐STAR Graduate Fellowship (U-916251), a Merriam-Powell Center for Environmental Research Graduate Fellowship, an Achievement Rewards for College Scientists (ARCS) Foundation of Arizona Scholarship, and McIntire-Stennis appropriations to Northern Arizona University and the State of Arizona. Any use of trade, firm, or product names is for descriptive purposes only and does not imply endorsement by the U.S. Government.
 
+### Authors and Affiliations
+
+1. CEBAS-CSIC, Department of Soil and Water Conservation, Campus Universitario de Espinardo, 30100, Murcia, Spain
+
+   Felipe Bastida, Carlos García, Teresa Hernández, Alfonso Vera & José Luis Moreno
+2. Cooperative Institute for Research in Environmental Sciences, University of Colorado, Boulder, CO, 80309, USA
+
+   Noah Fierer
+3. Department of Ecology and Evolutionary Biology, University of Colorado, Boulder, CO, 80309, USA
+
+   Noah Fierer
+4. Centre for Ecosystem Science, School of Biological, Earth and Environmental Sciences, University of New South Wales, Sydney, NSW, 2052, Australia
+
+   David J. Eldridge
+5. School of Forestry, Northern Arizona University, 200 E. Pine Knoll Dr., Box 15018, Flagstaff, AZ, 86011, USA
+
+   Matthew A. Bowker
+6. GEMA Center for Genomics, Ecology & Environment, Universidad Mayor, Camino La Piramide 5750, Huechuraba, Santiago, 8580745, Chile
+
+   Sebastián Abades & Fernando D. Alfaro
+7. Instituto de Ecología and Biodiversidad (IEB), Casilla, Santiago, 653, Chile
+
+   Fernando D. Alfaro & Cecilia A. Pérez
+8. Centro de Biodiversidad y Genética (CBG), Facultad de Ciencias y Tecnología, Universidad Mayor de San Simón, Sucre y Parque La Torre, Cochabamba, 538, Bolivia
+
+   Fernando D. Alfaro
+9. Department of Life and Environmental Sciences, and Sierra Nevada Research Institute University of California, Merced, CA, 95343, USA
+
+   Asmeret Asefaw Berhe, Stephen C. Hart & Fernanda Santos
+10. School of Geography, Politics and Sociology, Newcastle University, Newcastle, NE1 7RU, UK
+
+    Nick A. Cutler
+11. Departamento de Sistemas Físicos, Químicos y Naturales. Universidad Pablo de Olavide, 41013, Sevilla, Spain
+
+    Antonio Gallardo & Laura García-Velázquez
+12. School of Biological Sciences, The University of Western Australia, Perth, WA, 6009, Australia
+
+    Patrick E. Hayes & Hans Lambers
+13. Centre for Microscopy, Characterisation and Analysis, The University of Western Australia, Perth, WA, 6009, Australia
+
+    Patrick E. Hayes
+14. Crop, Livestock and Environment Division, Japan International Research Centre for Agricultural Sciences, Tsukuba, Ibaraki, 305-8656, Japan
+
+    Patrick E. Hayes
+15. Department of Agricultural Chemistry, National Taiwan University, Taipei, 10617, Taiwan
+
+    Zeng-Yei Hseu
+16. Helmholtz-Centre for Environmental Research – UFZ, Department of Molecular Systems Biology, Permoserstrasse, 15, 04318, Leipzig, Germany
+
+    Nico Jehmlich
+17. Institute of Microbiology, University of Innsbruck, Technikerstrasse 25, A-6020, Innsbruck, Austria
+
+    Martin Kirchmair & Sigrid Neuhauser
+18. Instituto de Geología, Universidad Nacional Autónoma de México, Ciudad Universitaria, México D.F., CP 04510, Mexico
+
+    Víctor M. Peña-Ramírez & Christina Siebe
+19. Instituto de Ecología y Biodiversidad, Las Palmeras, Santiago, 3425, Chile
+
+    Cecilia A. Pérez
+20. U.S. Geological Survey, Southwest Biological Science Center, Moab, UT, 84532, USA
+
+    Sasha C. Reed
+21. Department of Natural Resources and Environmental Science & The Global Water Center, University of Nevada, Reno, 1664 N. Virginia Street, Reno, NV, 89557, USA
+
+    Benjamin W. Sullivan
+22. Department of Bioagricultural Sciences and Pest Management, Colorado State University, Fort Collins, CO, 80523, USA
+
+    Pankaj Trivedi
+23. School of Plant and Environmental Sciences, Virginia Tech, Blacksburg, VA, 24061, USA
+
+    Mark A. Williams
+24. Departamento de Biología y Geología, Física y Química Inorgánica, Escuela Superior de Ciencias Experimentales y Tecnología, Universidad Rey Juan Carlos, Calle Tulipán Sin Número, 28933, Móstoles, Spain
+
+    Manuel Delgado-Baquerizo
+
 ### Contributions
 
 F.B. and M.D.-B. designed the research and analyzed data. M.D.-B. designed the field study and coordinated all field and laboratory operations. Field data were collected by M.D.-B. D.J.E., M.A.B, S.A., F.D.A., A.A.B., N.A.C., A.G., L.GV., S.C.H., P.E.H., Z.Y.S., M.K., H.L., S.N., V.M.P.R., C.A.P., S.C.R., F.S., C.S., B.W.S. and M.A.W. Laboratory analyses were done by F.B., N.J., A.V., C.G., T.H., J.L.M., P.T., N.F. and M.D.-B. Statistical models were developed by M.D.-B. in consultation with M.A.B. and F.B. The paper was written by F.B and M.D.-B, edited by N.F., and the rest of the co-authors contributed to improve it.
+
+### Corresponding author
+
+Correspondence to [Felipe Bastida](mailto:fbastida@cebas.csic.es).
 
 ## Ethics declarations
 

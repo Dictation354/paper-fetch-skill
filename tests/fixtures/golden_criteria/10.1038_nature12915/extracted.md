@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10547
+token_estimate: 11082
 ---
 
 # A two-fold increase of carbon cycle sensitivity to tropical temperature variations
@@ -119,9 +119,43 @@ where *T*<sub><em>i</em></sub> and *C*<sub><em>i</em></sub> are the mean annual 
 
 We thank S. Seneviratne and G. Zhang for comments and J. Gash for English editing. This study was supported by the National Natural Science Foundation of China (41125004), the National Basic Research Program of China (grant nos 2010CB950601 and 2013CB956303) and the National Youth Top-notch Talent Support Program in China. R.B.M. was funded by the NASA Earth Science Division.
 
+### Authors and Affiliations
+
+1. Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, 100871, China
+
+   Xuhui Wang, Shilong Piao, Philippe Ciais, Shushi Peng, Tao Wang & Hui Yang
+2. Institute of Tibetan Plateau Research, Chinese Academy of Sciences, Beijing, 100085, China
+
+   Shilong Piao
+3. Laboratoire des Sciences du Climat et de l’Environnement, CEA CNRS UVSQ, 91191 Gif-sur-Yvette, France ,
+
+   Philippe Ciais & Tao Wang
+4. College of Engineering, Mathematics, and Physical Sciences, University of Exeter, Exeter EX4 4QF, UK ,
+
+   Pierre Friedlingstein & Peter Cox
+5. Department of Earth and Environment, Boston University, Boston, 02215, Massachusetts, USA
+
+   Ranga B. Myneni
+6. Max Planck Institute for Biogeochemistry, 07701 Jena, Germany ,
+
+   Martin Heimann
+7. Global Monitoring Division, Earth System Research Laboratory, National Oceanic and Atmospheric Administration, 325 Broadway, Boulder, 80305, Colorado, USA
+
+   John Miller
+8. Cooperative Institute for Research in Environmental Sciences, University of Colorado, Boulder, 80309, Colorado, USA
+
+   John Miller
+9. Department of Ecology and Evolutionary Biology, Princeton University, Princeton, 08544-1003, New Jersey, USA
+
+   Anping Chen
+
 ### Contributions
 
 S. Piao, P. Ciais and X.W. designed the research; X.W. performed the analysis; S. Piao, P. Ciais and X.W. drafted the paper; and P.F., R.B.M., P. Cox., M.H., J.M., S. Peng, T.W., H.Y. and A.C. contributed to the interpretation of the results and to the text.
+
+### Corresponding author
+
+Correspondence to [Shilong Piao](mailto:slpiao@pku.edu.cn).
 
 ## Ethics declarations
 
@@ -190,6 +224,12 @@ The effects of interannual variations of tropical precipitation (P), tropical sh
 ![Extended Data Figure 10](https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fnature12915/MediaObjects/41586_2014_BFnature12915_Fig13_ESM.jpg)
 
 **a**, Autocorrelation coefficients for detrended anomalies of CGR from Mauna Loa during 1960–2011. **b**, Autocorrelation coefficients for detrended anomalies of MAT during 1960–2011. Dashed lines in **a** and **b** indicate 95% confidence bands. **c**, The comparison between ![Formula](https://media.springernature.com/lw30/springer-static/image/art%3A10.1038%2Fnature12915/MediaObjects/41586_2014_BFnature12915_IEq105_HTML.jpg) calculated in the multiple regression of interannual variations of the Mauna Loa CGR record against interannual variations in temperature, precipitation and solar radiation (*x* axis) and ![Formula](https://media.springernature.com/lw30/springer-static/image/art%3A10.1038%2Fnature12915/MediaObjects/41586_2014_BFnature12915_IEq106_HTML.jpg) calculated in the linear mixed model with same independent variables and a first-order autocorrelation function (*y* axis). Solid line indicates 1:1 ratio. This 1:1 relationship holds for ![Formula](https://media.springernature.com/lw30/springer-static/image/art%3A10.1038%2Fnature12915/MediaObjects/41586_2014_BFnature12915_IEq107_HTML.jpg) derived for different time-window lengths.
+
+## Editorial Summary
+
+### Sensitivity of tropical carbon flux to temperature
+
+Global warming and increasing drought conditions are thought likely to reduce the capacity of the tropical land carbon sink during this century, causing a positive climate feedback, but limited data are available to test the Earth system models making such predictions. This study makes use of long-term records of atmospheric CO<sub>2</sub> growth rate and from Mauna Loa and the South Pole to demonstrate that the sensitivity of the tropical terrestrial carbon cycle to temperature fluctuations has increased by a factor of two during the past 50 years — most probably in response to changes in humidity. The analysis also suggests that current models do not capture the observed increase in sensitivity and that a better understanding of the factors driving the response of tropical ecosystems to drought and warming is needed.
 
 ## References (51 total, showing 51)
 

@@ -280,7 +280,7 @@ def test_partial_body_preserves_public_sections_only_after_pdf_failure(monkeypat
     assert md.count("Long grant statement.") == 150
 
 
-def test_inline_table_and_viewer_keep_only_one_table_and_keep_notes_from_both():
+def test_inline_table_and_viewer_keep_distinct_cells_and_notes_from_both():
     html = """<article><div class="table-wrap"><div class="table-overflow">
     <table><tr><th>Panel</th></tr><tr><td>Author value.</td></tr></table></div>
     <div class="table-modal"><table><tr><td>Viewer copy.</td></tr></table><p>Publisher table correction.</p></div>
@@ -295,7 +295,7 @@ def test_inline_table_and_viewer_keep_only_one_table_and_keep_notes_from_both():
         "Second value.",
     ):
         assert md.count(text) == 1
-    assert "Viewer copy." not in md
+    assert md.count("Viewer copy.") == 1
 
 
 def test_reused_images_and_attachment_urls_keep_each_source_object():

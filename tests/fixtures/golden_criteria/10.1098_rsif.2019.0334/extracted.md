@@ -8,12 +8,34 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12356
+token_estimate: 12613
 ---
 
 # Hepatitis C virus modelled as an indirectly transmitted infection highlights the centrality of injection drug equipment in disease dynamics
 
+Miles D. Miller-Dickson [<sup>†</sup>](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#AN1)
+
+<sup>1</sup> Department of Ecology and Evolutionary Biology, Brown University, Providence, RI 02906, USA
+
+Victor A. Meszaros [<sup>†</sup>](https://royalsocietypublishing.org/rsif/article/16/158/20190334/87174/Hepatitis-C-virus-modelled-as-an-indirectly#AN1)
+
+<sup>1</sup> Department of Ecology and Evolutionary Biology, Brown University, Providence, RI 02906, USA
+
+Salvador Almagro-Moreno
+
+<sup>2</sup> Burnett School of Biomedical Sciences, University of Central Florida, Orlando, FL 32827, USA
+
+<sup>3</sup> National Center for Integrated Coastal Research, University of Central Florida, Orlando, FL 32816, USA
+
+[0000-0002-1121-1204](https://orcid.org/0000-0002-1121-1204)
+
+C. Brandon Ogbunugafor
+
+<sup>1</sup> Department of Ecology and Evolutionary Biology, Brown University, Providence, RI 02906, USA
+
 [brandon\_ogbunu@brown.edu](mailto:brandon_ogbunu@brown.edu)
+
+[0000-0002-1581-8345](https://orcid.org/0000-0002-1581-8345)
 
 <sup>†</sup>
 

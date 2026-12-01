@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from itertools import pairwise
 
 from tests.golden_corpus import (
     build_article_from_fixture,
@@ -98,3 +99,24 @@ def test_real_fmars_treatment_table_preserves_species_and_cells() -> None:
         "| **pCO<sub>2</sub> (μatm)** | 496.3 ± 65.0 | 1515.7 ± 420.5 | 488.4 ± 67.8 | 1297.2 ± 195.2 |"
         in compact
     )
+
+
+def test_fpls_table_notes_keep_original_paragraph_boundaries():
+    import xml.etree.ElementTree as ET
+
+    fixture = golden_corpus_fixture_for_doi(TARGET_DOI)
+    source = ET.parse(fixture.raw_path)
+    tables = source.findall(".//table-wrap")
+    markdown = build_article_from_fixture(fixture).to_ai_markdown(
+        max_tokens="full_text"
+    )
+    for table, next_table in pairwise(tables):
+        paragraphs = table.findall("./table-wrap-foot/p")
+        assert len(paragraphs) == 2
+        before = "".join(paragraphs[0].itertext()).strip().rsplit(". ", 1)[-1]
+        marker = paragraphs[1].find("sup")
+        content = markdown.split(f"\n{table.findtext('label')}\n")[1].split(
+            f"\n{next_table.findtext('label')}\n"
+        )[0]
+        assert content.count(f"{before}\n\n<sup>{marker.text}</sup>{marker.tail}") == 1
+    assert len(tables) == 3

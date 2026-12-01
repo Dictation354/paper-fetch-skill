@@ -440,6 +440,16 @@ def _merge_ieee_metadata(
         [{"authors": landing_authors}, {"authors": base_authors}],
         rule=_IEEE_AUTHOR_MERGE_RULE,
     )
+    landing_number = _article_number_from_metadata(landing_metadata)
+    merged.pop("ieee_verified_funding", None)
+    if (
+        landing_number
+        and landing_number == _article_number_from_url(response_url)
+        and base_layer.get("doi")
+        and landing_layer["doi"] == base_layer["doi"]
+        and landing_metadata.get("fundingAgencies")
+    ):
+        merged["ieee_verified_funding"] = landing_metadata["fundingAgencies"]
     merged["publisher"] = merged.get("publisher") or "IEEE"
     merged["keywords"] = list(merged.get("keywords") or [])
     merged["authors"] = dedupe_authors(

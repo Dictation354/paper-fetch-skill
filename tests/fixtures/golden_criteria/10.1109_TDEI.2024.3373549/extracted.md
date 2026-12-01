@@ -8,7 +8,7 @@ source: "ieee_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10780
+token_estimate: 10799
 ---
 
 # Nonlinear Traits of Leakage Current and Dynamic Actions of Surface Discharges on Ice-Covered Insulators Under DC Voltages
@@ -214,6 +214,10 @@ Laboratory icing flashover experiments were performed under dc voltage to invest
 - The estimated maximum Lyapunov exponent ($L_{\mathrm {max}}$) under dc voltage is greater than 0, indicating that LC has chaotic characteristics. Since the main discharge mode during the early stage of stage II is corona discharge accompanied by short and unstable arc discharge, $L_{\mathrm {max}}$ is the smallest, showing the most obvious surface discharge chaotic characteristics.
 - The nonlinear changes of LC can be intuitively revealed by RP technology in the form of graphs, reflecting the dynamic behavior of icing insulator arc discharge. The nonlinear indicators RR and DET of LC increase continuously with the development of arc discharge, indicating that the regularity and DET of its discharge are increasing.
 - Both LC and arc circumference synchronously increase and have a significant correlation during the four arc extension periods of T1–T4. When LC is low, the fitting effect of the two is poor. As the flashover approaches, the fitting degree of the two increases significantly.
+
+## Funding
+
+National Natural Science Foundation of China (NSFC) 51677128 and 52077119
 
 ## References (22 total, showing 22)
 

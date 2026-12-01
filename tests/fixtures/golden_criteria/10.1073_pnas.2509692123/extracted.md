@@ -6,10 +6,12 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16504
+token_estimate: 17427
 ---
 
 # A discrete serotonergic circuit involved in the generation of tinnitus behavior
+
+Edited by Moses V. Chao, New York University Langone Medical Center, New York, NY; received May 1, 2025; accepted February 13, 2026
 
 ## Significance
 
@@ -151,13 +153,93 @@ Dataset S01 (XLSX)
 
 #### Notes
 
+This article is a PNAS Direct Submission.
+
+**Meng-Ting Yu**
+
+School of Life Sciences and Medical Engineering, Anhui University, Hefei 230601, China
+
+Key Laboratory of Human Microenvironment and Precision Medicine of Anhui Higher Education Institutes, Anhui University, Hefei 230601, China
+
+**Zhen-Yu Dai**
+
+School of Life Sciences and Medical Engineering, Anhui University, Hefei 230601, China
+
+Key Laboratory of Human Microenvironment and Precision Medicine of Anhui Higher Education Institutes, Anhui University, Hefei 230601, China
+
+**Si-Xin Wang**
+
+School of Life Sciences and Medical Engineering, Anhui University, Hefei 230601, China
+
+Key Laboratory of Human Microenvironment and Precision Medicine of Anhui Higher Education Institutes, Anhui University, Hefei 230601, China
+
+**Ke-Jian Wang**
+
+School of Life Sciences and Medical Engineering, Anhui University, Hefei 230601, China
+
+Key Laboratory of Human Microenvironment and Precision Medicine of Anhui Higher Education Institutes, Anhui University, Hefei 230601, China
+
+**Chun-Hui Qin**
+
+School of Life Sciences and Medical Engineering, Anhui University, Hefei 230601, China
+
+Key Laboratory of Human Microenvironment and Precision Medicine of Anhui Higher Education Institutes, Anhui University, Hefei 230601, China
+
+**Yi-Mei Zhou**
+
+School of Life Sciences and Medical Engineering, Anhui University, Hefei 230601, China
+
+Key Laboratory of Human Microenvironment and Precision Medicine of Anhui Higher Education Institutes, Anhui University, Hefei 230601, China
+
+**Xiao-Tao Guo**
+
+Department of Otolaryngology Head and Neck Surgery, The First Affiliated Hospital of University of Science and Technology of China, Division of Life Sciences and Medicine, University of Science and Technology of China, Hefei, Anhui 230001, China
+
+**Chun-Chen Pan**
+
+Department of Otolaryngology Head and Neck Surgery, The First Affiliated Hospital of University of Science and Technology of China, Division of Life Sciences and Medicine, University of Science and Technology of China, Hefei, Anhui 230001, China
+
+**Jia-Qiang Sun**
+
+Department of Otolaryngology Head and Neck Surgery, The First Affiliated Hospital of University of Science and Technology of China, Division of Life Sciences and Medicine, University of Science and Technology of China, Hefei, Anhui 230001, China
+
+**Jing-Wu Sun**
+
+Department of Otolaryngology Head and Neck Surgery, The First Affiliated Hospital of University of Science and Technology of China, Division of Life Sciences and Medicine, University of Science and Technology of China, Hefei, Anhui 230001, China
+
+**Wei-Heng Chen**
+
+Division of Life Sciences and Medicine, University of Science and Technology of China, Hefei 230027, China
+
+**Yan Jin**
+
+Division of Life Sciences and Medicine, University of Science and Technology of China, Hefei 230027, China
+
+**Qin-Wei Wu**
+
+School of Life Sciences and Medical Engineering, Anhui University, Hefei 230601, China
+
+Key Laboratory of Human Microenvironment and Precision Medicine of Anhui Higher Education Institutes, Anhui University, Hefei 230601, China
+
+**Laurence O. Trussell**
+
+Oregon Hearing Research Center and Vollum Institute, Oregon Health and Science University, Portland, OR 97239
+
+**Zheng-Quan Tang**
+
+School of Life Sciences and Medical Engineering, Anhui University, Hefei 230601, China
+
+Key Laboratory of Human Microenvironment and Precision Medicine of Anhui Higher Education Institutes, Anhui University, Hefei 230601, China
+
+#### Notes
+
 2
 
-To whom correspondence may be addressed. Email: [qwwu@ahu.edu.cn](mailto:qwwu@ahu.edu.cn), [trussell@ohsu.edu](mailto:trussell@ohsu.edu), or [zqtang@ahu.edu.cn](mailto:zqtang@ahu.edu.cn).
+**Qin-Wei Wu, Laurence O. Trussell, Zheng-Quan Tang** To whom correspondence may be addressed. Email: [qwwu@ahu.edu.cn](mailto:qwwu@ahu.edu.cn), [trussell@ohsu.edu](mailto:trussell@ohsu.edu), or [zqtang@ahu.edu.cn](mailto:zqtang@ahu.edu.cn).
 
 1
 
-M.-T.Y., Z.-Y.D., and S.-X.W. contributed equally to this work.
+**Meng-Ting Yu, Zhen-Yu Dai, Si-Xin Wang** M.-T.Y., Z.-Y.D., and S.-X.W. contributed equally to this work.
 
 ## References (57 total, showing 57)
 

@@ -8,10 +8,50 @@ source: "oxfordacademic_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12942
+token_estimate: 13462
 ---
 
 # The protective value of the size and movement components of deimatic behavior
+
+Liisa Hämäläinen
+
+School of Science, Western Sydney University, Locked Bag 1797, Penrith, NSW 2751, Australia
+
+Department of Biological and Environmental Science, PO Box 35, University of Jyväskylä, 40014 Jyväskylä, Finland
+
+Corresponding author: Department of Biological and Environmental Science, PO Box 35, University of Jyväskylä, 40014 Jyväskylä, Finland. Email: [liisa.l.hamalainen@jyu.fi](https://academic.oup.com/cdn-cgi/l/email-protection#274b4e4e5446094b094f464a464b464e494249674d5e5209414e)
+
+[https://orcid.org/0000-0002-3766-915X](https://orcid.org/0000-0002-3766-915X)
+
+Connor M Marsland
+
+Conceptualization (supporting), Investigation (equal), Methodology (supporting), Writing - review & editing (supporting)
+
+School of Science, Western Sydney University, Locked Bag 1797, Penrith, NSW 2751, Australia
+
+Thomas E White
+
+Conceptualization (equal), Data curation (equal), Formal analysis (supporting), Methodology (equal), Resources (equal), Software (lead), Writing - review & editing (equal)
+
+School of Life and Environmental Sciences, The University of Sydney, Camperdown, Sydney, NSW 2006, Australia
+
+[https://orcid.org/0000-0002-3976-1734](https://orcid.org/0000-0002-3976-1734)
+
+Hannah M Rowland
+
+Conceptualization (equal), Methodology (equal), Writing - review & editing (equal)
+
+Department of Evolution, Ecology and Behaviour, Institute of Infection, Veterinary and Ecological Sciences, University of Liverpool, Biosciences Building, Crown St, Liverpool L69 7ZB, United Kingdom
+
+[https://orcid.org/0000-0002-1040-555X](https://orcid.org/0000-0002-1040-555X)
+
+Kate D L Umbers
+
+Conceptualization (equal), Data curation (supporting), Formal analysis (supporting), Funding acquisition (lead), Investigation (equal), Methodology (equal), Project administration (equal), Resources (lead), Supervision (lead), Validation (equal), Writing - review & editing (equal)
+
+School of Science, Western Sydney University, Locked Bag 1797, Penrith, NSW 2751, Australia
+
+[https://orcid.org/0000-0002-9375-4527](https://orcid.org/0000-0002-9375-4527)
 
 ## Abstract
 
@@ -158,6 +198,8 @@ Analyses reported in this article can be reproduced using the data and the code 
 ## Author notes
 
 Conflicts of interest: None declared.
+
+Handling Editor: Eva Ringler
 
 ## Supplementary data
 

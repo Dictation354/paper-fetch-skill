@@ -6,10 +6,18 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9087
+token_estimate: 9136
 ---
 
 # Land-atmosphere coupling speeds up flash drought onset
+
+## Correspondence
+
+Xing Yuan ⁎ Corresponding author at: School of Hydrology and Water Resources, Nanjing University of Information Science and Technology, Nanjing 210044, Jiangsu, China.
+
+## Article notes
+
+Editor: Elena Paoletti
 
 ## Abstract
 

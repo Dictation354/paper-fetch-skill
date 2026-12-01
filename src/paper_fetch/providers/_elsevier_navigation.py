@@ -101,7 +101,18 @@ def finalize_markdown(markdown: str) -> str:
 
 def prepare_xml_navigation(root):
     """Annotate a private XML tree using source refids, never citation positions."""
-    from ._article_markdown_common import render_inline_text, xml_local_name
+    from ._article_markdown_common import XLINK_HREF, render_inline_text, xml_local_name
+
+    # Bibliographic inter-ref nodes are read separately by the reference parser.
+    for region in root.iter():
+        if xml_local_name(region.tag) in {"body", "head"}:
+            for link in region.iter():
+                if xml_local_name(link.tag) == "inter-ref" and (
+                    href := link.get(XLINK_HREF)
+                ):
+                    label = render_inline_text(link) or href
+                    link.set("data-paper-fetch-markdown", "1")
+                    link.text = f"[{label}]({href})"
 
     targets = {node.get("id"): node for node in root.iter() if node.get("id")}
     linked_keys: set[str] = set()

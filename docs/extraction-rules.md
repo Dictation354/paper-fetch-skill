@@ -20,11 +20,21 @@
 - 完整性验收的预期取自原始来源的受影响区域。正文逐段核对最终 Markdown 的可见内容、出现次数及顺序，元数据逐项核对最终模型字段，图表等对象核对其所属章节和关联链接。用包含目标内容的输出范围及全文预算验收。用户选择的参考文献、资产范围及 token 预算另按输出策略核对。
 - 新增或恢复材料时，同时核对章节角色和是否计入主文。模型中保留导语、正式勘误、作者注记或附录的来源位置与归属，最终输出按约定位置呈现。主文计数和全文充分性只使用相应模板认定的主文证据。`has_fulltext` 用于核验全文可用性，段落覆盖以原文逐段比对为准。
 - 章节去重须确认两个输出重复呈现了同一份源内容。不同源节点的同文或同名章节按原位置分别保留。子节之后的父节续段可以和前段共用 `source_selector`，两段在输出中仍分处子节前后。验收时把定位回查到原始文档，核对所属章节、次数和相对位置。
-- Nature 研究模板、新闻主栏及 `link.springer.com` 的 `article#main → .c-article-body` 模板按原始标题 ID 或 DOM 路径生成章节。多语摘要按来源顺序组装，单个摘要的语言随 `Section.language` 序列化；旧数据缺少该字段时读作 `None`，语言字段不参与 Markdown 排版及充分性判断。编号标题、同名子节和子节后的父节续段保留各自位置。参考文献由独立书目通路交付，原容器内的独立说明按来源位置保留。提取修订号为 26。
+- Nature 研究模板、新闻主栏及 `link.springer.com` 的 `article#main → .c-article-body` 模板按原始标题 ID 或 DOM 路径生成章节。多语摘要按来源顺序组装，单个摘要的语言随 `Section.language` 序列化；旧数据缺少该字段时读作 `None`，语言字段不参与 Markdown 排版及充分性判断。编号标题、同名子节和子节后的父节续段保留各自位置。参考文献由独立书目通路交付，原容器内的独立说明按来源位置保留。提取修订号为 31。
+- 作者卡片中的单位和贡献按姓名保存，包括 PNAS、Science 的折叠单位与 Wiley 非通讯作者的字段。Oxford 编辑信息面板的职务和姓名作为文章后置信息保留。Annual Reviews 同语摘要预览仅在确认为同一份摘要时合并。
+- 对已配对的 ACS、AIP 和 Royal Society 图窗，原图已有的图注只呈现一次，弹窗独有的有序段落及说明随原图交付。Springer 权利面板中的独立研究说明保留，开放许可标签和标准权限申请控件仅在其模板边界内移除。
+- IOP 的书目移交核对来源的书目面板或条目标记。ScienceDirect 正文中的关键词面板、表内屏幕阅读器标签和图注下载链接按具体控件识别。Elsevier 的 HTML/XML 书目保留上下标与斜体，XML 段内的普通包装保留陈列公式前后正文。
 - 结构化全文可以在主文证据不足时保留公开摘要、作者注记、声明和书目。已接入的路线先尝试其既有回退，回退失败时保留的来源片段仍标记为非全文。Copernicus 的 XML 节点路径在错置正文恢复后仍指向原文位置，摘要保留 XML 的语言声明。[各 provider 的来源与验证记录](evidence/provider-source-migration.md)
-- Springer/Nature 作者信息中的作者注记列表与贡献段按原序交付。Nature 新闻页保留文章页头的导语和主栏末尾的正式勘误。补充附件标题仅在末尾操作文案与下载图标、文件扩展名均吻合时去掉操作提示，保留附件名及链接。[来源样本与验收条件](#rule-springer-source-acceptance)
+- Springer/Nature 作者信息中的单位、对应姓名、通讯段、邮件链接、作者注记列表与贡献段按原序交付，移除作者检索控件。Nature 新闻页保留文章页头的导语和主栏末尾的正式勘误。补充附件标题仅在末尾操作文案与下载图标、文件扩展名均吻合时去掉操作提示，保留附件名及链接。[来源样本与验收条件](#rule-springer-source-acceptance)
 - SpringerLink 在所属文章内定位 `.main-content`。普通包装层保留原有段落、作者注记与列表，同一文章正文栏中与 `.c-article-body` 相邻的研究段落、无标题属性的章节和 Box 按来源顺序保留。内嵌附件和数据／代码声明的类别限于所属区域，退出后恢复父节归属。预览页公开的附录、声明、补充材料和书目各有独立归属，主文缺失或为空时依据原始响应执行访问判断与 PDF 回退。独立表页只替换原位表格表示，相邻说明随来源章节交付。Springer 的 HTML 充分性评估使用已确认主文章节中的段落，包括列表、引述以及正文容器内连续的行内文字；与摘要同文的正文也按其独立来源计入。导语、勘误、附录和资产说明按各自归属交付。[SpringerLink 原始样本与 CLI 回放](../tests/golden/test_springerlink_source_sections.py)
 - [Nature 来源覆盖检查](../tests/golden/test_nature_source_sections.py)枚举三份存档 article 内、主文之外的论文段落，核对分离图注、Extended Data 说明及四个独立表页的脚注，并用新增范围外研究段落验证能检测遗漏。作者单位、通信地址、推荐、许可及文章元信息组件未纳入该段落检查；它不覆盖任意 Nature 模板、所有非段落对象或线上页面。
+
+- Science 页头导语、Science 与 PNAS 作者或文章页签的说明、Wiley 通讯卡、arXiv 混排作者块及 Annual Reviews 共同贡献标记按源节点保留姓名、标号与原文的对应关系。Wiley 按作者配对桌面与移动卡片。Elsevier 从 XML 和 ScienceDirect HTML 各自的显式译题节点读取题名及语言，XML 通讯说明通过来源交叉引用关联作者。导语、作者注、编辑说明与资助说明使用各自章节角色。有来源定位的 `lead`、`front_matter`、`back_matter` 章节参与 Markdown 交付，计算正文词数、段数及判定全文时跳过这些章节。
+- Frontiers 与 Copernicus 保留前置资助节点中的机构名和编号，并独立交付后置资助说明。IEEE 使用与请求 DOI 及落地页文章编号均相符的文章元数据中的 `fundingAgencies`。
+- JATS 段落在包装内遇到列表或陈列公式时按文档顺序分块，前后文字和行内格式随所属段落交付。SpringerLink 主文内的书目移交需要可识别的书目容器或条目。ACS 成组引文按可见编号与来源 ID 逐一配对，PLOS 表内脚注链接使用所属表注的 ID。
+- Silverchair 与 T&F 作者卡保留姓名、单位、职责、通信信息及 ORCID。AIP 主题面板中的本站分类链接进入关键词字段，面板中的研究说明与独立链接随文交付。T&F 的成对表题按内容和链接目标核对，表内及表注中的书目链接保留来源目标。Science、PNAS 的作者脚注依同篇显式引用关联署名。Nature 新闻导语、署名简介、随文编辑摘要和勘误文章关系各自保留归属，独立于主文充分性计数。
+- JATS 图注及表注按来源段落、脚注和混合包装的原序呈现，图注中的公式图归属于图注。Elsevier XML 正文与摘要中的外链保留可见标签和来源目标。ScienceDirect 仅在本站主题导航组件中将链接转为文字。
+- 配对弹窗中的表题、表注和不同单元格按各自内容保留。T&F 依据原 MathML 运算符、公式编号及公式后的文本渲染，只在广告容器中移除已识别的站点组件。[原件与同篇变体的回放断言](../tests/golden/test_publisher_source_fidelity.py)
 
 <a id="rule-pdf-conversion-boundary"></a>
 
@@ -347,6 +357,8 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
 
 <a id="rule-html-list-marker-rendering"></a>
 ### HTML 列表必须只保留一层 Markdown marker
+
+- 已选正文中的 HTML 列表和 ARIA 列表按原序保留条目。普通包装中的条目仍归属于该列表，条目之间的独立说明保留原位，不占用条目编号。嵌套列表的可见序号只用于它所属的条目。
 
 - 列表项若已经由提取阶段生成 Markdown，应直接消费该表示，保留其中公式、链接、强调与上下标，不能再按普通字符数据转义。
 
@@ -867,6 +879,7 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 <a id="rule-ams-html-body-assets-formulas"></a>
 ### AMS HTML 必须保留完整正文并把图表图片回填原位
 
+- AMS 文章页头的作者弹窗按卡片保留姓名与完整单位，排除同卡检索提示与站外检索控件。该信息位于摘要之前，不计入主文充分性。正文有序列表保留来源给出的步骤编号；主文内仅有 References 标题的研究列表仍留在所属章节。
 - AMS HTML 要从 `#articleBody` / `.container-fulltext-display` 等完整正文容器抽取正文，保留通讯作者注记、摘要、Significance Statement、后部 section、Acknowledgments、Data availability 和书目旁注；正文中的 figure 与 image-only `.tableWrap` 要在原始位置渲染图片块与 caption；MathJax 渲染层旁边的扁平 fallback 文本不能和结构化公式重复出现；display equation 编号只来自源站明确 label 或 AMS `E...` 公式 id，`UE...` 无编号公式不合成 `Equation n.`；AMS 专用 inline renderer 要在正文和 caption 中保留 MathML、上下标和斜体变量，并保守修复上下标后 prose 括注的空格。
 - AMS 默认用 selected-browser 请求 `journals.ametsoc.org/view/...xml`；浏览器 HTML 失败或正文质量门槛不通过时，沿用同一 runtime/profile 和页面 seed 尝试 AMS `downloadpdf` PDF fallback。
 - AMS figure 资产候选必须优先使用源 HTML 的 `Download Figure` EPS/TIFF 链接，并保留网页 full-size JPG/PNG 作为回退；PowerPoint 下载项不是图片资产。EPS/TIFF 下载请求必须继承浏览器 UA/Referer，下载成功后应通过图片转换后端转成 PNG 用于 Markdown，本地同时保留原始源文件和转换元数据。
@@ -902,7 +915,9 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 <a id="rule-mdpi-display-object-anchoring-dedupe"></a>
 ### MDPI 正文与附录图表的原位及图集副本
 
-- 正文和附录已有的图表在所属节点渲染，保留嵌套列表中的表格、图注和脚注。图集包装器的 `media_<对象 ID>` 指向已有图表，且二者弹窗片段集合相同，才删除图集副本。单独由图集提供的对象按原文链接或唯一图表编号就位，未引用的对象依源序置于书目前或内容末尾。图片 alt 使用短标签，完整说明在图注内呈现。
+- 已按源 ID 和打开目标配对的图表弹窗，其独有图注、说明和链接跟随原位图表。可见文字相同而链接目标或科学上下标不同的内容分别保留。
+
+- 正文和附录已有的图表在所属节点渲染，保留嵌套列表中的表格、图注和脚注。图集包装器的 `media_<对象 ID>` 指向已有图表，且二者弹窗片段集合相同时，合并图注和已对应的图像。图集独有的说明保留在所属对象处。单独由图集提供的对象按原文链接或唯一图表编号就位，未引用的对象依源序置于书目前或内容末尾。图片 alt 使用短标签，完整说明在图注内呈现。
 - 新模板的图件按钮在清理前保留其论文图片。正文表格包装器按 ID 和片段链接匹配正文容器外的 `.html-table_show`，复用原图 URL、图注、表格及脚注渲染。新旧模板回放见 [MDPI golden](../tests/golden/test_mdpi_provider.py)。
 - 代表性 HTML：
   - [`../tests/fixtures/golden_criteria/10.3390_su12072826/original.html`](../tests/fixtures/golden_criteria/10.3390_su12072826/original.html)
@@ -939,7 +954,7 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 <a id="rule-mdpi-body-semantics-chrome-removal"></a>
 ### MDPI article body 必须保留正文语义并移除 chrome
 
-- MDPI selected-browser HTML 只能从 article container 中抽取题名、摘要、正文 section、references、figures、tables、formula 和明确 supplementary section；article menu、下载按钮、分享/引用/metrics、SciProfiles 等站点 chrome 不能进入最终 Markdown，也不能通过全页后缀扫描把正文外链接误判为 supplementary；`#html-keywords` 只进入 `metadata.keywords`，不能进入 Abstract 或独立 Markdown section。
+- MDPI selected-browser HTML 只能从 article container 中抽取题名、摘要、正文 section、references、figures、tables、formula 和明确 supplementary section；article menu、下载按钮、分享/引用/metrics、SciProfiles 等站点 chrome 不能进入最终 Markdown，也不能通过全页后缀扫描把正文外链接误判为 supplementary。`#html-keywords` 中的关键词组进入 `metadata.keywords`。同面板独立标注的数学学科分类（MSC）在原位置作为前置信息保留。
 - 代表性 HTML：
   - [`../tests/fixtures/golden_criteria/10.3390_membranes15030093/original.html`](../tests/fixtures/golden_criteria/10.3390_membranes15030093/original.html)
   - [`../tests/fixtures/golden_criteria/10.3390_s23010001/original.html`](../tests/fixtures/golden_criteria/10.3390_s23010001/original.html)
@@ -1011,6 +1026,8 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 <a id="rule-ieee-real-html-semantics"></a>
 <a id="rule-ieee-html-structure"></a>
 ### IEEE REST HTML 必须保留正文结构和标题层级
+
+- 图像或图注位于脚本型链接内部时，去掉链接动作，保留其包裹的论文内容。
 
 - IEEE Xplore REST `#article` HTML 要按真实 DOM 结构抽取正文，而不是依赖 synthetic 片段。`SECTION I.` 这类裸 marker 必须清理；`div.section` / `div.section_2` 嵌套层级必须保留为主节 `##`、字母子节 `###`、数字子节 `####`；`tex-math` / `disp-formula` 必须渲染成可见 LaTeX，不能输出 `[Formula unavailable]`。Xplore 表题中作为字符数据提供的 `$…$` 同样按公式处理，不能二次转义为字面 TeX。
 - 代表性 HTML：

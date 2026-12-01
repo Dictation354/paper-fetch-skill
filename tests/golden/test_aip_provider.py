@@ -329,3 +329,90 @@ def test_archived_aip_reading_columns_round_trip_with_notes_keywords_and_referen
                     ".permissionstatement-section-wrapper > .copyright-holder"
                 )
             )
+
+
+def test_paired_silverchair_figures_keep_unique_viewer_content_in_order(tmp_path):
+    from dataclasses import replace
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.markdown_presentation import visible_markdown
+
+    for doi in (AIP_TABLE_FORMULA_DOI, "10.1098/rsif.2019.0334"):
+        fixture = golden_corpus_fixture_for_doi(doi)
+        source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+        owner = source.select_one(".fig-section[data-id]")
+        viewer = source.select_one(f'.fig-modal[content-id="{owner["data-id"]}"]')
+        caption = viewer.select_one("figure > .fig-caption")
+        original = owner.select_one(".fig-caption p")
+        anchor = next(t.strip() for t in original.strings if len(t.strip()) > 35)
+        assert anchor in caption.get_text()
+        # The archive repeats the caption. This variant adds a distinct
+        # opening paragraph and a note alongside the paired figure.
+        extra = source.new_tag("p")
+        extra.string = "Measurement uncertainty in this panel is shown by shading."
+        caption.insert(0, extra)
+        note = source.new_tag("p")
+        note.string = "The second axis uses the same calibration."
+        viewer.figure.insert_after(note)
+        path = tmp_path / "article.html"
+        path.write_text(str(source))
+        binding = dict(fixture.baseline_input, path=str(path))
+        article = build_article_from_fixture(
+            replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+        )
+        article = article_from_payload(article.to_dict())
+        output = visible_markdown(
+            article.to_ai_markdown(
+                include_refs="all", asset_profile="body", max_tokens="full_text"
+            )
+        )
+        expected = [
+            " ".join(text.split()) for text in (extra.string, anchor, note.string)
+        ]
+        for text in expected:
+            assert output.count(text) == 1
+        assert (
+            output.index(expected[0])
+            < output.index(expected[1])
+            < output.index(expected[2])
+        )
+        [figure] = [
+            a
+            for a in article.assets
+            if a.kind == "figure"
+            and a.anchor_key in {owner["data-id"], f"{owner['data-id']}:image-1"}
+        ]
+        assert expected[0] in figure.caption
+
+
+def test_topic_panel_keeps_neighboring_note_and_link(tmp_path):
+    from dataclasses import replace
+
+    from paper_fetch.models import filtered_body_sections
+
+    fixture = golden_corpus_fixture_for_doi(AIP_STRUCTURE_DOI)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    panel = source.select_one(".article-metadata-taxonomies > .content-metadata")
+    topics = [a.get_text(strip=True) for a in panel.select(":scope > a[href]")]
+    note = source.new_tag("p")
+    note.string = "Additional classification details accompany the source data."
+    link = source.new_tag("a", href="https://example.org/classification")
+    link.string = "Classification protocol"
+    panel.append(note)
+    panel.append(link)
+    path = tmp_path / "original.html"
+    path.write_text(str(source))
+    sample = dict(
+        fixture.sample, baseline_input=dict(fixture.baseline_input, path=str(path))
+    )
+    article = build_article_from_fixture(replace(fixture, sample=sample))
+    assert article.metadata.keywords == topics
+    (section,) = (s for s in article.sections if note.string in s.text)
+    assert section.kind == "front_matter" and section not in filtered_body_sections(
+        article.sections
+    )
+    markdown = article.to_ai_markdown(max_tokens="full_text")
+    assert markdown.count(note.string) == 1
+    assert markdown.index(note.string) < markdown.index(
+        f"[{link.string}]({link['href']})"
+    )

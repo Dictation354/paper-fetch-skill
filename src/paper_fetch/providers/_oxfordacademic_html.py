@@ -41,6 +41,8 @@ from ._pdf_candidates import (
     extract_pdf_candidate_urls_from_html,
     extract_pdf_url_from_metadata_links,
 )
+from ._silverchair_authors import author_card_sections
+from ._silverchair_tables import reconcile_table_viewers
 
 OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS = (
     "#Toolbar",
@@ -77,7 +79,6 @@ OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS = (
     "nav",
     ".toolbar",
     ".widget-ArticleTools",
-    ".widget-EditorInformation",
 )
 OXFORDACADEMIC_SITE_RULE_OVERRIDES: dict[str, Any] = {
     "candidate_selectors": [
@@ -439,6 +440,8 @@ def _retain_author_footnotes(soup: BeautifulSoup, body: Tag) -> None:
 def _mark_article_regions(
     body: Tag, soup: BeautifulSoup, merged_metadata: dict[str, Any]
 ) -> None:
+    for editors in body.select(".widget-EditorInformation"):
+        editors["data-paper-fetch-section-kind"] = "back_matter"
     for item in body.select(".ref-list .ref"):
         citation = item.select_one(".mixed-citation, .citation") or item.select_one(
             ".ref-content"
@@ -519,12 +522,9 @@ def _mark_article_regions(
             subheading["data-paper-fetch-markdown"] = "1"
 
 
-def _prepare_tables(body: Tag) -> None:
+def _prepare_tables(body: Tag, source_url: str) -> None:
     # Drop the viewer's copy only when the same table wrapper owns an inline rendering.
     for wrapper in body.select(".table-wrap"):
-        if wrapper.select_one(":scope > .table-overflow table"):
-            for table in wrapper.select(":scope > .table-modal > table"):
-                table.decompose()
         wrapper["data-paper-fetch-nonprose"] = "1"
         for label in wrapper.select(".fn-label"):
             paragraph = label.find_next_sibling()
@@ -536,6 +536,7 @@ def _prepare_tables(body: Tag) -> None:
                 punctuation.get("style", "")
             ).replace(" ", ""):
                 punctuation.decompose()
+    reconcile_table_viewers(body, source_url)
 
 
 def _render_tables(body: Tag) -> None:
@@ -614,8 +615,10 @@ def extract_markdown(
         for abstract in soup.select("section.abstract, [role=doc-abstract]"):
             abstract["data-paper-fetch-source"] = source_selector(abstract)
             body.append(abstract.extract())
-    # Some older article fragments carry the attachment widget as a sibling.
-    for panel in soup.select(".widget-ArticleDataSupplements, .dataSuppLink"):
+    # Older fragments carry article widgets beside the full-text container.
+    for panel in soup.select(
+        ".widget-EditorInformation, .widget-ArticleDataSupplements, .dataSuppLink"
+    ):
         if (
             not any(parent is body for parent in panel.parents)
             and panel.find_parent(class_="widget-ArticleDataSupplements") is None
@@ -624,9 +627,10 @@ def extract_markdown(
             body.append(panel.extract())
     mark_source_selectors(body)
     for region in body.select(
-        ".ref-list, .footnote, .widget-ArticleDataSupplements, .dataSuppLink, .widget-ArticleDataRepositories, [role=doc-abstract]"
+        ".ref-list, .footnote, .widget-EditorInformation, .widget-ArticleDataSupplements, .dataSuppLink, .widget-ArticleDataRepositories, [role=doc-abstract]"
     ):
         region["data-paper-fetch-source"] = source_selector(region)
+    sections = author_card_sections(soup, source_url)
     _retain_author_footnotes(soup, body)
     figures = extract_inline_figures(body, source_url)
     for node in body.select(", ".join(OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS)):
@@ -640,7 +644,7 @@ def extract_markdown(
         ):
             anchor.decompose()
     _normalize_oxford_body_for_rendering(body)
-    _prepare_tables(body)
+    _prepare_tables(body, source_url)
     source_mathml_error_count = len(body.select("math merror"))
     for figure in body.select(".fig, figure"):
         figure["data-paper-fetch-nonprose"] = "1"
@@ -648,11 +652,13 @@ def extract_markdown(
     _render_tables(body)
     _mark_article_regions(body, soup, merged_metadata)
     evidence: list[Section] = []
-    sections = render_source_sections(
-        body,
-        source_url=source_url,
-        evidence=evidence,
-        render_table_cell=render_source_table_cell,
+    sections.extend(
+        render_source_sections(
+            body,
+            source_url=source_url,
+            evidence=evidence,
+            render_table_cell=render_source_table_cell,
+        )
     )
     markdown, payload = source_section_payload(sections, title=None)
     if payload["abstract_text"]:

@@ -8,10 +8,72 @@ source: "oxfordacademic_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18138
+token_estimate: 18883
 ---
 
 # Principle-based adept predictions of global warming from climate mean states
+
+Ming Cai
+
+Conceptualization (lead), Formal analysis (lead), Investigation (equal), Methodology (equal), Project administration (lead), Software (equal), Supervision (lead), Validation (equal), Visualization (equal), Writing - original draft (equal), Writing - review & editing (equal)
+
+Department of Earth, Ocean, and Atmosphere Science, Florida State University, Tallahassee, FL 32306, USA
+
+**Corresponding author.** E-mail: [mcai@fsu.edu](https://academic.oup.com/cdn-cgi/l/email-protection#94f9f7f5fdd4f2e7e1baf1f0e1)
+
+[https://orcid.org/0000-0002-1614-1102](https://orcid.org/0000-0002-1614-1102)
+
+Xiaoming Hu
+
+Data curation (lead), Formal analysis (supporting), Investigation (equal), Methodology (equal), Software (equal), Validation (supporting), Visualization (equal), Writing - original draft (equal), Writing - review & editing (equal)
+
+School of Atmospheric Sciences, Sun Yat-sen University and Southern Marine Science and Engineering Guangdong Laboratory (Zhuhai), Zhuhai 519082, China
+
+Guangdong Province Key Laboratory for Climate Change and Natural Disaster Studies, Sun Yat-sen University, Zhuhai 519082, China
+
+[https://orcid.org/0000-0002-1001-6191](https://orcid.org/0000-0002-1001-6191)
+
+Jie Sun
+
+Formal analysis (equal), Investigation (equal), Methodology (supporting), Software (equal), Validation (equal), Visualization (lead), Writing - original draft (equal), Writing - review & editing (equal)
+
+Department of Earth, Ocean, and Atmosphere Science, Florida State University, Tallahassee, FL 32306, USA
+
+[https://orcid.org/0000-0002-8138-8224](https://orcid.org/0000-0002-8138-8224)
+
+Yongyun Hu
+
+Formal analysis (supporting), Investigation (supporting), Validation (supporting), Writing - original draft (equal), Writing - review & editing (equal)
+
+Department of Atmospheric and Oceanic Sciences, Peking University, Beijing 100871, China
+
+Guosheng Liu
+
+Validation (equal), Visualization (supporting), Writing - original draft (equal), Writing - review & editing (equal)
+
+Department of Earth, Ocean, and Atmosphere Science, Florida State University, Tallahassee, FL 32306, USA
+
+Zhaohua Wu
+
+Software (supporting), Visualization (supporting), Writing - original draft (equal), Writing - review & editing (equal)
+
+Department of Earth, Ocean, and Atmosphere Science, Florida State University, Tallahassee, FL 32306, USA
+
+Feng Ding
+
+Formal analysis (supporting), Methodology (supporting), Validation (supporting), Writing - original draft (equal), Writing - review & editing (equal)
+
+Department of Atmospheric and Oceanic Sciences, Peking University, Beijing 100871, China
+
+[https://orcid.org/0000-0001-7758-4110](https://orcid.org/0000-0001-7758-4110)
+
+Wanying Kang
+
+Validation (supporting), Writing - original draft (equal), Writing - review & editing (equal)
+
+Department of Earth, Atmospheric, and Planetary Sciences, Massachusetts Institute of Technology, Boston, MA 02139, USA
+
+[https://orcid.org/0000-0002-4615-3702](https://orcid.org/0000-0002-4615-3702)
 
 ## ABSTRACT
 

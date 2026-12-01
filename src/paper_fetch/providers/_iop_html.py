@@ -318,8 +318,8 @@ _BODY = (
 )
 _ABSTRACT = ".article-abstract, [role='doc-abstract'], section.abstract, #abstracts, .wd-jnl-art-abstract"
 _REFERENCE_PANEL = (
-    "section[data-title='References' i], #references-wrapper, #bibliography, "
-    ".ref-list, .references, section.article-references"
+    "[role='doc-bibliography'], #references-wrapper, #bibliography, "
+    ".ref-list, .references:has(#references-wrapper), section.article-references"
 )
 
 
@@ -340,13 +340,21 @@ def _take_references(
     soup: BeautifulSoup, column: Tag, source_url: str
 ) -> list[dict[str, Any]]:
     entries: list[dict[str, Any]] = []
-    for panel in column.select(_REFERENCE_PANEL):
-        panel["data-paper-fetch-section-kind"] = "back_matter"
-        for node in list(
-            panel.select(
+    for panel in column.select(
+        f"{_REFERENCE_PANEL}, .references, section[data-title='References' i]"
+    ):
+        if panel.css.match(_REFERENCE_PANEL):
+            panel["data-paper-fetch-section-kind"] = "back_matter"
+            records = panel.select(
                 ":scope > ol > li, :scope > ul > li, .ref-list > ol > li, .ref-list > ul > li, .reference, .ref"
             )
-        ):
+        else:
+            # A data-title also labels ordinary research sections. Only a
+            # marked bibliographic record can leave such a section.
+            records = panel.select(
+                ".reference, .ref, li:has(.reference-links, .ref-links, .citation-links)"
+            )
+        for node in records:
             if node.parent is None or node.find_parent(["li"]) is not None:
                 continue
             for control in node.select(".reference-links, .ref-links, .citation-links"):
@@ -367,9 +375,11 @@ def _take_references(
                 )
             node.decompose()
         for heading in panel.select(":scope > h2"):
-            if heading.get_text(
-                strip=True
-            ).casefold() == "references" and panel.select_one("ol, ul"):
+            if (
+                panel.css.match(_REFERENCE_PANEL)
+                and heading.get_text(strip=True).casefold() == "references"
+                and panel.select_one("ol, ul")
+            ):
                 heading.decompose()
     if entries:
         return entries

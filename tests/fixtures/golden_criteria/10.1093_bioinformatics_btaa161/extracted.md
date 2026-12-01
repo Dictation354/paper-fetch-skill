@@ -8,10 +8,22 @@ source: "oxfordacademic_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 20904
+token_estimate: 21035
 ---
 
 # Unified methods for feature selection in large-scale genomic studies with censored survival outcomes
+
+Lauren Spirko-Burns
+
+Department of Statistical Science, Temple University
+
+Karthik Devarajan
+
+Department of Biostatistics & Bioinformatics, Fox Chase Cancer Center, Temple University Health System, Philadelphia, PA, USA
+
+To whom correspondence should be addressed. Email: [karthik.devarajan@fccc.edu](https://academic.oup.com/cdn-cgi/l/email-protection#cea5afbcbaa6a7a5e0aaabb8afbcafa4afa08ea8adadade0abaabb)
+
+[https://orcid.org/0000-0002-8475-383X](https://orcid.org/0000-0002-8475-383X)
 
 ## Abstract
 
@@ -341,6 +353,8 @@ The authors would like to thank the reviewers for thoughtful comments that helpe
 This work was partially supported by the National Institutes of Health/National Cancer Institute \[P30 CA006927 to K.D.\]; the National Science Foundation \[625061\]; and US Army grant \[W911NF-16-2-0189\] (Temple University’s HPC resources).
 
 *Conflict of Interest*: none declared.
+
+Associate Editor: Alfonso Valencia
 
 ## Supplementary data
 

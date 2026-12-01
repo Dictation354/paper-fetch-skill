@@ -20,6 +20,63 @@ def _visible_key(text):
     return "".join(text.split())
 
 
+@pytest.mark.parametrize(
+    "doi", ["10.1038/s41586-026-11124-z", "10.1038/s41467-018-07899-z"]
+)
+def test_rights_paragraph_retains_independent_note_and_link(doi):
+    fixture = golden_corpus_fixture_for_doi(doi)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    control = source.select_one("#rightslink-content > p.c-article-rights")
+    statement = control.find_previous_sibling("p")
+    rights_action = control.a.get_text(" ", strip=True)
+    original = build_article_from_fixture(fixture)
+    original_md = original.to_ai_markdown(max_tokens="full_text")
+    assert statement.get_text(" ", strip=True)[:58] not in original_md
+    assert rights_action not in original_md
+    note = source.new_tag("a", href="https://example.org/annotations")
+    note.string = "The archived annotations have a separate agreement."
+    statement.append(note)
+    control.append("The authors retained the annotations from the pilot.")
+    variant, _ = replay_springer_direct_html(
+        fixture,
+        {
+            fixture.source_url: http_response(
+                fixture.source_url, str(source).encode(), "text/html"
+            )
+        },
+    )
+    output = variant.to_ai_markdown(max_tokens="full_text")
+    assert output.count(note["href"]) == output.count(control.contents[-1]) == 1
+    assert output.index(note["href"]) < output.index(control.contents[-1])
+    assert rights_action not in output
+    assert any(
+        s.kind == "back_matter" and note["href"] in s.text for s in variant.sections
+    )
+
+
+@pytest.mark.parametrize("inside_link", [False, True])
+def test_open_access_notice_keeps_prose_inside_the_same_text_node(inside_link):
+    fixture = golden_corpus_fixture_for_doi("10.1038/s41467-018-07899-z")
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    link = source.select_one("#rightslink-content > p > a[rel~=license]")
+    before = link.previous_sibling
+    addition = "The maps in this study use a separate archival source."
+    if inside_link:
+        link.append(" " + addition)
+    else:
+        before.replace_with(str(before).replace("To view", addition + " To view"))
+    article, _ = replay_springer_direct_html(
+        fixture,
+        {
+            fixture.source_url: http_response(
+                fixture.source_url, str(source).encode(), "text/html"
+            )
+        },
+    )
+    assert article.to_ai_markdown(max_tokens="full_text").count(addition) == 1
+    assert any(s.kind == "back_matter" and addition in s.text for s in article.sections)
+
+
 def test_graphical_abstract_and_numbered_figures_keep_source_order():
     fixture = golden_corpus_fixture_for_doi("10.1038/s41522-026-01027-2")
     source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
@@ -204,6 +261,21 @@ def test_nature_news_preserves_its_teaser_and_published_corrections(suffix):
     assert visible.count(teaser) == 1
     assert visible.index(teaser) < visible.index("Credit:")
     assert "You have full access to this article" not in visible
+    lead = next(s for s in article.sections if s.kind == "lead")
+    assert source.select_one(lead.source_selector).get_text(" ", strip=True) == teaser
+    card = source.select_one(".c-article-authors-listing__item")
+    biography = card.select_one(".c-article-author-affiliation__address")
+    if biography:
+        note = biography.get_text(" ", strip=True)
+        name = card.select_one(".c-article-authors-search__title")
+        author_section = next(s for s in article.sections if s.kind == "front_matter")
+        assert author_section.heading == name.get_text(strip=True)
+        assert source.select_one(author_section.source_selector) is name
+        assert visible.count(note) == 1
+        assert visible.index(teaser) < visible.index(note) < visible.index("Credit:")
+    else:
+        assert all(s.kind != "front_matter" for s in article.sections)
+    assert "View author publications" not in visible
     if suffix == "d41586-022-01795-9":
         corrections = source.select_one(".c-article-corrections__container")
         heading = corrections.h3.get_text(strip=True)
@@ -315,3 +387,37 @@ def test_wrapped_author_notes_and_independent_paragraph_keep_original_owner():
         assert text in visible_markdown(owner.text) and markdown.count(text) == 1
         cursor = markdown.index(text, cursor) + len(text)
     assert "View author publications" not in markdown
+
+
+@pytest.mark.parametrize("doi", ["10.1038/nature12915", "10.1038/nature13376"])
+def test_article_sidebar_retains_its_editorial_summary(doi):
+    fixture = golden_corpus_fixture_for_doi(doi)
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    panel = source.select_one("aside #editorial-summary")
+    article = build_article_from_fixture(fixture)
+    title = panel.h3.get_text(" ", strip=True)
+    summary = next(s for s in article.sections if s.heading == title)
+    assert summary.kind == "back_matter"
+    assert source.select_one(summary.source_selector) is panel.h3
+    output = visible_markdown(article.to_ai_markdown(max_tokens="full_text"))
+    for p in panel.select(".c-article-editorial-summary__content > p"):
+        expected = _visible_key(p.get_text())
+        assert _visible_key(visible_markdown(summary.text)).count(expected) == 1
+        assert _visible_key(output).count(expected) == 1
+    assert panel.button.get_text(strip=True) not in output
+
+
+def test_correction_header_preserves_link_to_original_work():
+    fixture = golden_corpus_fixture_for_doi("10.1038/s41586-020-1941-5")
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    link = source.select_one(".c-article-header .c-status-message p a.relation-link")
+    article = build_article_from_fixture(fixture)
+    relation = next(
+        s
+        for s in article.sections
+        if link["href"] in s.text and s.kind == "front_matter"
+    )
+    assert source.select_one(relation.source_selector) is link.parent
+    expected = " ".join(link.parent.get_text().split())
+    assert visible_markdown(relation.text) == expected
+    assert article.to_ai_markdown(max_tokens="full_text").count(relation.text) == 1

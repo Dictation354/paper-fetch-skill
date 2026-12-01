@@ -17,7 +17,7 @@ from ..quality.html_availability import (
     HtmlQualityAssessor,
     require_source_html_fulltext,
 )
-from ._html_section_markdown import render_retained_text_from_html, source_selector
+from ._html_section_markdown import source_selector
 from .atypon_browser_workflow.formulas import (
     _normalize_display_formula_blocks,
     _normalize_inline_formula_image_nodes,
@@ -26,6 +26,7 @@ from .atypon_browser_workflow.formulas import (
 from .atypon_browser_workflow.normalization import (
     _caption_label,
     _caption_text,
+    _render_caption_text,
     _render_table_markdown,
     _strip_caption_label,
     _table_caption_text,
@@ -102,7 +103,12 @@ def _prepare_objects(scope, soup, source_url, losses):
     for table in scope.select("table"):
         owner = table.find_parent("figure", class_="table") or table
         label = _caption_label(owner, kind="Table")
-        caption = _table_caption_text(owner, label)
+        cap = owner.find("figcaption", recursive=False) if owner is not table else None
+        if cap is not None:
+            title = cap.select_one(":scope > .caption") or cap
+            caption = _strip_caption_label(_render_caption_text(title), label)
+        else:
+            caption = _table_caption_text(owner, label)
         markdown = render_table_with_missing_trailing_cells(
             owner, label=label, caption=caption
         )
@@ -120,15 +126,13 @@ def _prepare_objects(scope, soup, source_url, losses):
         block.string = markdown
         table.replace_with(block)
         if owner is not table:
-            cap = owner.find("figcaption", recursive=False)
-            if cap:
-                notes = cap.select_one(".notes")
-                if notes:
-                    block.append(
-                        "\n\n"
-                        + render_retained_text_from_html(notes, source_url=source_url)
-                    )
-                cap.decompose()
+            if cap is not None:
+                title.decompose()
+                if title is not cap:
+                    # Only the title was emitted with the rows. Leave every
+                    # remaining caption child in place, including author notes.
+                    cap.name = "div"
+                    cap["data-paper-fetch-nonprose"] = "1"
             owner.name = "div"
     for figure in scope.select("figure"):
         caption = figure.find("figcaption")
@@ -243,7 +247,9 @@ def _prepare_scopes(scope: Tag, soup: BeautifulSoup) -> None:
 
 def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     from ._html_section_markdown import (
+        link_contributor_footnotes,
         mark_source_selectors,
+        prefix_contributor_name,
         render_source_sections,
         source_section_payload,
     )
@@ -291,8 +297,24 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
             f"{BODY}, {ABSTRACT}, {BACK}, {AVAILABILITY}, section#editor-abstract, section#structured-abstract"
         )
     )
+    link_contributor_footnotes(article, source_url)
+    for node in article.select(
+        "header .core-lede, #tab-contributors .core-authors-notes, #tab-contributors .core-funding, "
+        "#tab-contributors .core-authors [property=author] :is(.core-credits, .content > .affiliations)"
+    ):
+        mark_source_selectors(node)
+        if node.find_parent(attrs={"property": "author"}):
+            prefix_contributor_name(node)
+        node["data-paper-fetch-section-kind"] = (
+            "lead" if "core-lede" in node.get("class", []) else "back_matter"
+        )
+        roots.append(node)
     root_ids = {id(node) for node in roots}
-    roots = [r for r in roots if not any(id(p) in root_ids for p in r.parents)]
+    roots = [
+        node
+        for node in [article, *article.find_all(True)]
+        if id(node) in root_ids and not any(id(p) in root_ids for p in node.parents)
+    ]
     body_evidence: list[Section] = []
     sections = []
     captions = []

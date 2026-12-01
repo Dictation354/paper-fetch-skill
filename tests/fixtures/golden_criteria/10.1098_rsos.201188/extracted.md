@@ -8,12 +8,30 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15514
+token_estimate: 15655
 ---
 
 # Learning agents in Black–Scholes financial markets
 
+Tushar Vaidya
+
+<sup>1</sup> Singapore University of Technology and Design, 8 Somapah Road, Singapore 487372, Singapore
+
 [tushar\_vaidya@sutd.edu.sg](mailto:tushar_vaidya@sutd.edu.sg)
+
+[0000-0002-2264-2595](https://orcid.org/0000-0002-2264-2595)
+
+Carlos Murguia
+
+<sup>2</sup> Eindhoven University of Technology, Department of Mechanical Engineering, 5612 AZ Eindhoven, Netherlands
+
+[0000-0002-8887-1390](https://orcid.org/0000-0002-8887-1390)
+
+Georgios Piliouras
+
+<sup>1</sup> Singapore University of Technology and Design, 8 Somapah Road, Singapore 487372, Singapore
+
+[0000-0002-6236-3566](https://orcid.org/0000-0002-6236-3566)
 
 ## Abstract
 

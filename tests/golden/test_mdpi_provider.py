@@ -537,3 +537,159 @@ def test_mdpi_closed_affiliation_panel_preserves_all_published_addresses_and_cor
     assert at == sorted(at) and at[-1] < final.index("## Abstract")
     assert addresses[-1] == "Author to whom correspondence should be addressed."
     assert "Show more" not in final
+
+
+@pytest.mark.parametrize("historical", [False, True], ids=["current", "legacy"])
+def test_keyword_panel_retains_separate_subject_classification(historical):
+    from dataclasses import replace
+
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models import filtered_body_sections
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import build_article_from_fixture
+
+    fixture = golden_corpus_fixture_for_doi(MDPI_FORMULA_DOI)
+    if historical:
+        source = fixture.expected_path.parent / "original.html"
+        binding = dict(fixture.baseline_input, path=str(source))
+        fixture = replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+    doc = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    keywords, classification = doc.select("#html-keywords > .html-gwd-group")
+    terms = [a.get_text(strip=True) for a in keywords.select("a")]
+    statement = classification.get_text(" ", strip=True)
+    assert terms == ["SOEs", "efficiency", "SFA"] and statement == "MSC: 91B38"
+
+    article = article_from_payload(build_article_from_fixture(fixture).to_dict())
+    assert article.metadata.keywords == terms
+    [note] = [s for s in article.sections if s.source_selector == "#html-keywords"]
+    assert (note.kind, note.text) == ("front_matter", statement)
+    assert note not in filtered_body_sections(article.sections)
+    rendered = article.to_ai_markdown(include_refs="none", max_tokens="full_text")
+    assert rendered.count(statement) == 1
+    assert (
+        rendered.index("## Abstract")
+        < rendered.index(statement)
+        < rendered.index("## 1. Introduction")
+    )
+
+
+def test_gallery_copy_keeps_distinct_caption_and_adjacent_note(tmp_path):
+    from dataclasses import replace
+
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import build_article_from_fixture
+    from tests.support.markdown_presentation import visible_markdown
+
+    fixture = golden_corpus_fixture_for_doi(MDPI_TABLE_DOI)
+    doc = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    cases = []
+    for component, caption_class in (
+        ("html-fig-wrap", "html-fig_description"),
+        ("html-table-wrap", "html-table_wrap_discription"),
+    ):
+        viewer = doc.select_one(
+            f"#article-contents [type=display-objects] .{component}"
+        )
+        owner = doc.find(id=viewer["id"].removeprefix("media_"))
+        caption = viewer.select_one("." + caption_class)
+        original = owner.select_one("." + caption_class).get_text(" ", strip=True)
+        assert original == caption.get_text(" ", strip=True)
+        label = caption.select_one("b").get_text(strip=True)
+        extra = doc.new_tag("p")
+        extra.string = f"Additional measurements for {label}"
+        caption.append(extra)
+        note = doc.new_tag("p")
+        note.string = f"Uncertainty estimates for {label}"
+        viewer.append(note)
+        section_id = owner.find_parent("section")["id"]
+        cases.append((original, extra.string, note.string, section_id))
+
+    path = tmp_path / "article.html"
+    path.write_text(str(doc))
+    binding = dict(fixture.baseline_input, path=str(path))
+    variant = replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+    article = article_from_payload(build_article_from_fixture(variant).to_dict())
+    final = visible_markdown(
+        article.to_ai_markdown(
+            include_refs="none", asset_profile="all", max_tokens="full_text"
+        )
+    )
+    for caption, extra, note, section_id in cases:
+        [section] = [s for s in article.sections if note in s.text]
+        assert section.source_selector.startswith("#" + section_id + " ")
+        for text in (final, visible_markdown(section.text)):
+            assert text.count(caption) == text.count(extra) == text.count(note) == 1
+            assert text.index(caption) < text.index(extra) < text.index(note)
+
+
+@pytest.mark.parametrize("historical", [False, True])
+def test_paired_popup_keeps_distinct_paragraphs_with_its_figure_or_table(
+    tmp_path, historical
+):
+    from dataclasses import replace
+
+    from bs4 import BeautifulSoup
+
+    from tests.golden_corpus import build_article_from_fixture
+    from tests.support.markdown_presentation import visible_markdown
+
+    fixture = golden_corpus_fixture_for_doi(
+        "10.3390/foods10081757", historical=historical
+    )
+    doc = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    fields = []
+    for kind in ("fig", "table"):
+        owner = doc.select_one(f".html-{kind}-wrap")
+        control = owner.select_one(f".html-{kind}popup[href]")
+        popup = doc.select_one(control["href"])
+        caption = popup.select_one(".html-caption")
+        assert caption and popup.select_one(".html-img" if kind == "fig" else "table")
+        published = caption.get_text(" ", strip=True).split(". ", 1)[1]
+        for container, target, script in (
+            (
+                owner.select_one(".html-fig_description, .html-table_wrap_discription"),
+                "source",
+                "sub",
+            ),
+            (caption, "validation", "sup"),
+        ):
+            detail = doc.new_tag("p")
+            reference = doc.new_tag("a", href=f"https://example.org/{kind}/{target}")
+            reference.string = "Calibration"
+            detail.append(reference)
+            detail.append(" ")
+            value = doc.new_tag(script)
+            value.string = "2"
+            detail.append(value)
+            container.append(detail)
+        note = doc.new_tag("p")
+        note.string = (
+            f"The recorded uncertainty for the {kind} was independently assessed."
+        )
+        popup.append(note)
+        fields.append((kind, published, note.string))
+    path = tmp_path / "original.html"
+    path.write_text(str(doc))
+    binding = dict(
+        fixture.baseline_input,
+        path=str(path),
+        source_url=fixture.source_url,
+        route_kind=fixture.route_kind,
+    )
+    article = build_article_from_fixture(
+        replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+    )
+    markdown = article.to_ai_markdown(max_tokens="full_text", asset_profile="all")
+    output = visible_markdown(markdown)
+    for kind, caption, note in fields:
+        section = next(s for s in article.sections if note in s.text)
+        for target, script in (("source", "sub"), ("validation", "sup")):
+            url = f"https://example.org/{kind}/{target}"
+            assert markdown.count(url) == 1
+            assert f"[Calibration]({url}) <{script}>2</{script}>" in section.text
+        assert output.count(caption) == output.count(note) == 1
+        text = visible_markdown(section.text)
+        assert text.index(caption) < text.index(note)

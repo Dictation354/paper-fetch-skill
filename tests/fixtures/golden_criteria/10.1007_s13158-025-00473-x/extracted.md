@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13558
+token_estimate: 13640
 ---
 
 # Stagnated Development of Home Language Vocabulary in Japanese–Chinese Bilingual Children at Risk for Autism Spectrum Disorder
@@ -197,9 +197,22 @@ This manuscript is part of the first author’s master’s thesis, which was ori
 
 This research was partly supported by Grants-in-Aid for Scientific Research (KAKENHI) from the Japan Society for the Promotion of Science (JSPS), grant number 22K13739.
 
+### Authors and Affiliations
+
+1. Graduate school of Human Sciences, Waseda University, 2-579-15, Mikajima, Tokorozawa-shi, Saitama, 359-1192, Japan
+
+   Hsin I. Lin
+2. Faculty of Human Sciences, Waseda University, 2-579-15, Mikajima, Tokorozawa-shi, Saitama, 359-1192, Japan
+
+   Mikimasa Omori
+
 ### Contributions
 
 Both authors contributed substantially to the conception, and design of the study, as well as data acquisition, analysis, and interpretation. The first author wrote the first draft of the manuscript and the second author revied and edited the draft.
+
+### Corresponding author
+
+Correspondence to [Mikimasa Omori](mailto:mikkiomori@waseda.jp).
 
 ## Ethics declarations
 

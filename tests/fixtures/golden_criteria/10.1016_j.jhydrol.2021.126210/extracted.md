@@ -6,10 +6,18 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10904
+token_estimate: 11026
 ---
 
 # The interactions between hydrological drought evolution and precipitation-streamflow relationship
+
+## Correspondence
+
+Xiaohong Chen ⁎ Corresponding author.
+
+## Article notes
+
+This manuscript was handled by Marco Borga, Editor-in-Chief, with the assistance of Hanbo Yang, Associate Editor
 
 ## Abstract
 
@@ -135,7 +143,7 @@ We present results from three case studies selected from different countries (Ch
 
 <a id="elsevier-s0045"></a>
 
-The monthly streamflow and precipitation records of the Chinese stations were obtained from the Water Conservancy and Electric Bureau in Guangdong Province. Monthly streamflow records for the USA stations were downloaded from U.S. Geological Survey ( https://waterdata.usgs.gov/nwis/rt ). The corresponding monthly precipitation for the USA stations was obtained from the PRISM Climate Group ( http://prism.oregonstate.edu/ ). The streamflow data for the Australian stations were obtained from WaterNSW of Australia ( https://www.waternsw.con.au/ ). We obtained the corresponding monthly precipitation for the Australian station from the Australia Bureau of Meteorology ( http://www.bom.gov.au/?ref = logo) based on the location of the hydrometric stations.
+The monthly streamflow and precipitation records of the Chinese stations were obtained from the Water Conservancy and Electric Bureau in Guangdong Province. Monthly streamflow records for the USA stations were downloaded from U.S. Geological Survey ([https://waterdata.usgs.gov/nwis/rt](https://waterdata.usgs.gov/nwis/rt)). The corresponding monthly precipitation for the USA stations was obtained from the PRISM Climate Group ([http://prism.oregonstate.edu/](http://prism.oregonstate.edu/)). The streamflow data for the Australian stations were obtained from WaterNSW of Australia ([https://www.waternsw.con.au/](https://www.waternsw.con.au/)). We obtained the corresponding monthly precipitation for the Australian station from the Australia Bureau of Meteorology ([http://www.bom.gov.au/?ref](http://www.bom.gov.au/%3fref) = logo) based on the location of the hydrometric stations.
 
 These hydrometric stations were chosen because they also have been used as unregulated stations for hydrological process and drought identification analysis in previous studies (Blum et al., 2017; Lin et al., 2014; Tu et al., 2018; Van Loon et al., 2019; Wu et al., 2018b; Yang et al., 2017). Only a few months of streamflow data were missing in the datasets of these hydrometric stations. The missing data were filled by using the average of the month in the same period in history (≥30 years). There were no missing data in the monthly precipitation records. The detailed information on the hydro-meteorological data is given in [Table 1](#elsevier-t0005) .
 
@@ -158,7 +166,7 @@ Table 1
 | Meteorological | Australia | ID 55,031       | Null                            | 1883–2016   | 30°45′00″S | 150°43′12″E | Australia Bureau of Meteorology                                        |
 | Meteorological | Australia | ID 55,143       | Null                            | 1958–2015   | 31°01′12″S | 151°04′12″E | Australia Bureau of Meteorology                                        |
 
-To further investigate other drought-related variables (e.g., potential evapotranspiration, soil moisture, groundwater and etc.) during the drought and non-drought periods, we collected additional data from the two China stations. Thus, monthly weather data such as temperature, wind speed, and relative humanity during 1960–2006 were obtained from the National Meteorological Information Center of the China Meteorological Administration ( http://www.nmic.gov.cn ). These weather data were used to calculate the potential evapotranspiration (PET) using the Penman-Monteith equation (Penman, 1948; Monteith, 1965). Monthly groundwater and soil moisture (soil surface to 10 cm depth) data from 2002 to 2010 were also used in this study. The processed groundwater and soil moisture data were downloaded from the Google Earth Engine website; the former was derived from the Gravity Recovery and Climate Experiment (GRACE) Monthly Mass Grids-Land ( https://developers.google/com/earth-engine/datasets/catalog/NASA MASS GRIDS LAND) and the latter was obtained from the Global Land Data Assimilation System (GLDAS-2.1) ( https://developers.google.com/earth-engine/datasets/catalog/NASA GLDAS V021 NOAH G025 T3H). These data were used to determine the possible correlations between the variation in streamflow (hydrological drought characterization index) and these drought-related variables. The GRACE groundwater and GLDAS-2.1 soil moisture were used here because they have been widely employed to examine the evolution of global and regional water cycle (e.g., Famiglietti, 2014; Rodell and Famiglietti, 2001; Rodell et al., 2004).
+To further investigate other drought-related variables (e.g., potential evapotranspiration, soil moisture, groundwater and etc.) during the drought and non-drought periods, we collected additional data from the two China stations. Thus, monthly weather data such as temperature, wind speed, and relative humanity during 1960–2006 were obtained from the National Meteorological Information Center of the China Meteorological Administration ([http://www.nmic.gov.cn](http://www.nmic.gov.cn)). These weather data were used to calculate the potential evapotranspiration (PET) using the Penman-Monteith equation (Penman, 1948; Monteith, 1965). Monthly groundwater and soil moisture (soil surface to 10 cm depth) data from 2002 to 2010 were also used in this study. The processed groundwater and soil moisture data were downloaded from the Google Earth Engine website; the former was derived from the Gravity Recovery and Climate Experiment (GRACE) Monthly Mass Grids-Land ([https://developers.google/com/earth-engine/datasets/catalog/NASA](https://developers.google/com/earth-engine/datasets/catalog/NASA) MASS GRIDS LAND) and the latter was obtained from the Global Land Data Assimilation System (GLDAS-2.1) ([https://developers.google.com/earth-engine/datasets/catalog/NASA](https://developers.google.com/earth-engine/datasets/catalog/NASA) GLDAS V021 NOAH G025 T3H). These data were used to determine the possible correlations between the variation in streamflow (hydrological drought characterization index) and these drought-related variables. The GRACE groundwater and GLDAS-2.1 soil moisture were used here because they have been widely employed to examine the evolution of global and regional water cycle (e.g., Famiglietti, 2014; Rodell and Famiglietti, 2001; Rodell et al., 2004).
 
 ## 4 Results and discussion
 
@@ -253,7 +261,7 @@ The research is financially supported by the National Key Research and Developme
 
 <a id="elsevier-s0095"></a>
 
-Supplementary data to this article can be found online at https://doi.org/10.1016/j.jhydrol.2021.126210.
+Supplementary data to this article can be found online at [https://doi.org/10.1016/j.jhydrol.2021.126210](https://doi.org/10.1016/j.jhydrol.2021.126210).
 
 ## Appendix A Supplementary data
 

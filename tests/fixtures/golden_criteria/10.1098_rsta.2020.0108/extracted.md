@@ -8,12 +8,50 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13537
+token_estimate: 13843
 ---
 
 # Topics in the mathematical design of materials
 
+Xian Chen
+
+<sup>1</sup> Biomedical Imaging Science Department, Hong Kong University of Science and Technology, Pokfulam, Hong Kong
+
+[0000-0002-0114-4642](https://orcid.org/0000-0002-0114-4642)
+
+Irene Fonseca
+
+<sup>2</sup> Carnegie Mellon University, 5000 Forbes Avenue, Pittsburgh, PA 15213, UK
+
+Miha Ravnik
+
+<sup>3</sup> University of Ljubljana, Jadranska, 19, 1000 Ljubljana, UK
+
+<sup>4</sup> Jozef Stefan Insitute, Jamova cesta, 39, 1000 Ljubljana, UK
+
+[0000-0001-8883-9318](https://orcid.org/0000-0001-8883-9318)
+
+Valeriy Slastikov
+
+<sup>5</sup> School of Mathematics, University of Bristol, Bristol BS8 1TW, UK
+
+Claudio Zannoni
+
+<sup>6</sup> Dipartimento di Chimica Industriale ‘Toso Montanari’ and INSTM, Università di Bologna, Viale Risorgimento, 4, 40136 Bologna, UK
+
+[0000-0002-7977-1005](https://orcid.org/0000-0002-7977-1005)
+
+Arghir Zarnescu
+
+<sup>7</sup> BCAM, Basque Center for Applied Mathematics, Alameda Mazarredo, 14 Bilbao 48009, UK
+
+<sup>8</sup> IKERBASQUE, Basque Foundation for Science, Plaza Euskadi, 5 48009 Bilbao, Bizkaia, UK
+
+<sup>9</sup> ‘Simion Stoilow’ Institute of the Romanian Academy, 21 Calea Grivitei, 010702 Bucharest, UK
+
 [azarnescu@bcamath.org](mailto:azarnescu@bcamath.org)
+
+[0000-0002-3620-6196](https://orcid.org/0000-0002-3620-6196)
 
 One contribution of 10 to a theme issue ‘Topics in mathematical design of complex materials’.
 

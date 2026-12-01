@@ -6,10 +6,42 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12593
+token_estimate: 12904
 ---
 
 # Drought thresholds that impact vegetation reveal the divergent responses of vegetation growth to drought across China
+
+### Mingze Sun
+
+Institute of Carbon Neutrality, Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
+
+### Xiangyi Li
+
+Corresponding Author
+
+Institute of Carbon Neutrality, Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
+
+**Correspondence**
+
+Xiangyi Li, Institute of Carbon Neutrality, Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing 100871, China.
+
+Email: [xiangyili@pku.edu.cn](mailto:xiangyili@pku.edu.cn)
+
+### Hao Xu
+
+Institute of Carbon Neutrality, Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
+
+### Kai Wang
+
+Institute of Carbon Neutrality, Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
+
+### Nazhakaiti Anniwaer
+
+Institute of Carbon Neutrality, Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
+
+### Songbai Hong
+
+Institute of Carbon Neutrality, Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
 
 ## Abstract
 

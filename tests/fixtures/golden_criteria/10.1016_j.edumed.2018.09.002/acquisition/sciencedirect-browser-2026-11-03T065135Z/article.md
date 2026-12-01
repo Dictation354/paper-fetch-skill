@@ -1,5 +1,5 @@
 ---
-title: "Simulación de la cesárea perimortem , más allá del «saber qué»"
+title: "Simulación de la cesárea *perimortem*, más allá del «saber qué»"
 authors: "Jorge Norvey Alvarez Ríos, Juan Felipe Valencia Ríos, Laura Alarcón Hernández"
 doi: "10.1016/j.edumed.2018.09.002"
 source: "elsevier_html"
@@ -12,10 +12,14 @@ acquisition:
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 5116
+token_estimate: 5132
 ---
 
-# Simulación de la cesárea perimortem , más allá del «saber qué»
+# Simulación de la cesárea *perimortem*, más allá del «saber qué»
+
+## Translated title
+
+Simulation of the peri-mortem caesarean; beyond the «know-how»
 
 ## Resumen
 

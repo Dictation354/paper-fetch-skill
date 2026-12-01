@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8372
+token_estimate: 9552
 ---
 
 # Greenhouse warming intensifies north tropical Atlantic climate variability
@@ -156,6 +156,116 @@ Figs. S1 to S12
 Table S1
 
 [sciadv.abg9690\_sm.pdf, PDF (3.39 MB)](https://www.science.org/doi/suppl/10.1126/sciadv.abg9690/suppl_file/sciadv.abg9690_sm.pdf)
+
+**Yun Yang**
+
+College of Global Change and Earth System Science, Beijing Normal University, Beijing, China.
+
+State Key Laboratory of Numerical Modeling for Atmospheric Sciences and Geophysical Fluid Dynamics, Institute of Atmospheric Physics, Chinese Academy of Sciences, Beijing, China.
+
+**Yun Yang** Roles: Conceptualization, Formal analysis, Investigation, Methodology, Project administration, Software, Validation, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Lixin Wu**
+
+Key Laboratory of Physical Oceanography/Institute for Advanced Ocean Studies, Ocean University of China and Qingdao National Laboratory for Marine Science and Technology, Qingdao, China.
+
+**Lixin Wu** Roles: Conceptualization and Supervision.
+
+**Ying Guo**
+
+College of Global Change and Earth System Science, Beijing Normal University, Beijing, China.
+
+**Ying Guo** Roles: Formal analysis, Investigation, Software, and Validation.
+
+**Bolan Gan**
+
+Key Laboratory of Physical Oceanography/Institute for Advanced Ocean Studies, Ocean University of China and Qingdao National Laboratory for Marine Science and Technology, Qingdao, China.
+
+**Bolan Gan** Role: Investigation.
+
+**Wenju Cai**
+
+Key Laboratory of Physical Oceanography/Institute for Advanced Ocean Studies, Ocean University of China and Qingdao National Laboratory for Marine Science and Technology, Qingdao, China.
+
+Centre for Southern Hemisphere Oceans Research (CSHOR), CSIRO Oceans and Atmosphere, Hobart, Tasmania, Australia.
+
+**Wenju Cai** Roles: Conceptualization, Validation, Writing - original draft, and Writing - review & editing.
+
+**Gang Huang**
+
+State Key Laboratory of Numerical Modeling for Atmospheric Sciences and Geophysical Fluid Dynamics, Institute of Atmospheric Physics, Chinese Academy of Sciences, Beijing, China.
+
+Laboratory for Regional Oceanography and Numerical Modeling, Qingdao National Laboratory for Marine Science and Technology, Qingdao, China.
+
+University of Chinese Academy of Sciences, Beijing, China.
+
+**Gang Huang** Roles: Conceptualization, Formal analysis, Investigation, Methodology, Project administration, Software, Visualization, and Writing - review & editing.
+
+**Xichen Li**
+
+Institute of Atmospheric Physics, Chinese Academy of Sciences, Beijing, China.
+
+**Xichen Li** Roles: Conceptualization, Formal analysis, Software, and Validation.
+
+**Tao Geng**
+
+Key Laboratory of Physical Oceanography/Institute for Advanced Ocean Studies, Ocean University of China and Qingdao National Laboratory for Marine Science and Technology, Qingdao, China.
+
+**Tao Geng** Roles: Visualization and Writing - review & editing.
+
+**Zhao Jing**
+
+Key Laboratory of Physical Oceanography/Institute for Advanced Ocean Studies, Ocean University of China and Qingdao National Laboratory for Marine Science and Technology, Qingdao, China.
+
+**Zhao Jing** Role: Writing - review & editing.
+
+**Shujun Li**
+
+Key Laboratory of Physical Oceanography/Institute for Advanced Ocean Studies, Ocean University of China and Qingdao National Laboratory for Marine Science and Technology, Qingdao, China.
+
+**Shujun Li** Roles: Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Resources, Software, Validation, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Xi Liang**
+
+Key Laboratory of Research on Marine Hazards Forecasting, National Marine Environmental Forecasting Center, Beijing, China.
+
+**Xi Liang** Role: Methodology.
+
+**Shang-Ping Xie**
+
+Scripps Institution of Oceanography, University of California, San Diego, La Jolla, CA 92037, USA.
+
+**Shang-Ping Xie** Role: Writing - review & editing.
+
+#### Funding Information
+
+[National Science Foundation](https://dx.doi.org/10.13039/100000001): AGS 1637450
+
+[National Natural Science Foundation of China](https://dx.doi.org/10.13039/501100001809): 41976005
+
+[National Natural Science Foundation of China](https://dx.doi.org/10.13039/501100001809): 41676190
+
+[National Natural Science Foundation of China](https://dx.doi.org/10.13039/501100001809): 41976193
+
+[National Natural Science Foundation of China](https://dx.doi.org/10.13039/501100001809): 41831175
+
+[National Natural Science Foundation of China](https://dx.doi.org/10.13039/501100001809): 41922039
+
+[National Natural Science Foundation of China](https://dx.doi.org/10.13039/501100001809): 91858102
+
+National key R&D program of China: 2016YFA0601803
+
+Strategic Priority Research Program of Chinese Academy of Sciences: XDB40000000
+
+[Chinese Academy of Sciences](https://dx.doi.org/10.13039/501100002367): COMS2019Q03
+
+Centre for Southern Hemisphere Oceans Research, a joint research centre between QNLM and CSIRO
+
+#### Notes
+
+\*
+
+**Yun Yang** Corresponding author. Email: [yunyang@bnu.edu.cn](mailto:yunyang@bnu.edu.cn)
 
 ## References (60 total, showing 60)
 

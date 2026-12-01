@@ -501,3 +501,41 @@ def test_real_empty_shell_does_not_promote_page_chrome_to_fulltext() -> None:
         assert exc.partial_extraction is None
     else:
         raise AssertionError("Annual Reviews empty shell was accepted as full text")
+
+
+def test_same_language_abstract_preview_needs_a_matching_source_copy(tmp_path):
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
+    )
+    from tests.support.replay import build_article_from_fixture as replay
+
+    fixture = golden_corpus_fixture_for_doi(HTML_DOI)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    preview = source.select_one("#abstract_content .articleabstract .description > p")
+    embedded = source.select_one(".article-abstract > p")
+    assert preview == embedded
+    wording = " ".join(embedded.get_text(" ", strip=True).split())
+
+    def render(article):
+        return visible_markdown(
+            article.to_ai_markdown(include_refs="none", max_tokens="full_text")
+        )
+
+    assert render(replay(fixture)).count(wording) == 1
+    preview.string = "Shape sensing is the subject of the publisher’s shorter abstract."
+    path = tmp_path / "article.html"
+    path.write_text(str(source))
+    binding = dict(fixture.baseline_input, path=str(path))
+    model = build_article_from_fixture(
+        replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+    )
+    article = article_from_payload(model.to_dict())
+    output = render(article)
+    assert output.count(preview.string) == output.count(wording) == 1
+    assert output.index(preview.string) < output.index(wording)
+    assert [s.text for s in article.sections if s.kind == "abstract"] == [
+        preview.string,
+        wording,
+    ]

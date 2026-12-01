@@ -12,10 +12,26 @@ acquisition:
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14377
+token_estimate: 14552
 ---
 
 # Visible light C–H amidation of heteroarenes with benzoyl azides
+
+E. Brachet
+
+<sup><em>a</em></sup> University of Regensburg Faculty of Chemistry and Pharmacy, Institute of Organic Chemistry, Universitätsstraße 31, 93053 Regensburg, Germany.
+
+T. Ghosh
+
+<sup><em>a</em></sup> University of Regensburg Faculty of Chemistry and Pharmacy, Institute of Organic Chemistry, Universitätsstraße 31, 93053 Regensburg, Germany.
+
+I. Ghosh
+
+<sup><em>a</em></sup> University of Regensburg Faculty of Chemistry and Pharmacy, Institute of Organic Chemistry, Universitätsstraße 31, 93053 Regensburg, Germany.
+
+B. König
+
+<sup><em>a</em></sup> University of Regensburg Faculty of Chemistry and Pharmacy, Institute of Organic Chemistry, Universitätsstraße 31, 93053 Regensburg, Germany.
 
 **Correspondence** Email: [Burkhard.Koenig@chemie.uni-regensburg.de](mailto:Burkhard.Koenig@chemie.uni-regensburg.de).
 

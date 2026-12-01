@@ -1,5 +1,9 @@
 # Simulación de la cesárea *perimortem*, más allá del «saber qué»
 
+## Translated title
+
+Simulation of the peri-mortem caesarean; beyond the «know-how»
+
 ## Resumen
 
 <a id="elsevier-abs0010"></a>
@@ -190,13 +194,13 @@ A la Fundación Universitaria Autónoma de las Américas por facilitar el prést
 
 3. <a id="elsevier-sbref0130"></a>M. Vasco-Ramírez Resucitación cardiopulmonar y cerebral en la embarazada. Al final del colapso materno Rev Colomb Obstetr Ginecol., 65 (2014), pp. 228-242. 10.18597/rcog.50
 
-4. <a id="elsevier-sbref0135"></a>L.A. Urrego, D.P. Cárdenas, J.F. Velázquez, A. Archila, M.A. Perdomo, D.A. Muñoz, et al. Cesárea perimortem y reanimación materno-fetal en el Servicio de Urgencias. Reporte de caso y revisión de la literatura Arch Med Urg Mex., 4 (2012), pp. 131-135
+4. <a id="elsevier-sbref0135"></a>L.A. Urrego, D.P. Cárdenas, J.F. Velázquez, A. Archila, M.A. Perdomo, D.A. Muñoz, et al. Cesárea <em>perimortem</em> y reanimación materno-fetal en el Servicio de Urgencias. Reporte de caso y revisión de la literatura Arch Med Urg Mex., 4 (2012), pp. 131-135
 
-5. <a id="elsevier-sbref0140"></a>M.C. Matera Cesárea perimortem: a propósito de un caso Rev Hosp Mat Inf Ramón Sardá., 30 (2011), pp. 122-126
+5. <a id="elsevier-sbref0140"></a>M.C. Matera Cesárea <em>perimortem</em>: a propósito de un caso Rev Hosp Mat Inf Ramón Sardá., 30 (2011), pp. 122-126
 
 6. <a id="elsevier-sbref0145"></a>M.E. Saenz Madrigal Paro cardiaco en el embarazo Rev Costarr Cardiol., 15 (2.) (2013)
 
-7. <a id="elsevier-sbref0150"></a>A.J. Eldridge, R. Ford Partos por cesárea perimotem Int J Obstetr Anesth., 27 (2016), pp. 46-54
+7. <a id="elsevier-sbref0150"></a>A.J. Eldridge, R. Ford Partos por cesárea <em>perimotem</em> Int J Obstetr Anesth., 27 (2016), pp. 46-54
 
 8. <a id="elsevier-sbref0155"></a>S.S. Lipman, K.L. Daniels, J. Arafeh, L.P. Halamek El caso de OBLS: un programa de apoyo vital obstétrico basado en simulación Semin Perinatol, 35 (2011), pp. 74-79
 

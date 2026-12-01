@@ -6,10 +6,79 @@ source: "tandf_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 27137
+token_estimate: 27927
 ---
 
 # Quantifying cumulative heat effects on heat-related mortality using MODIS land surface temperature data
+
+Long Qian
+
+a School of Soil and Water Conservation, Jiangxi University of Water Resources and Electric Power, Nanchang, China;b Faculty of Modern Agricultural Engineering, Kunming University of Science and Technology, Kunming, China
+[https://orcid.org/0000-0002-0669-8089](https://orcid.org/0000-0002-0669-8089)
+Contribution Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Software, Visualization, Writing – original draft
+
+Lifeng Wu
+
+a School of Soil and Water Conservation, Jiangxi University of Water Resources and Electric Power, Nanchang, China;b Faculty of Modern Agricultural Engineering, Kunming University of Science and Technology, Kunming, China
+Correspondence [china.sw@163.com](mailto:china.sw@163.com)
+[https://orcid.org/0000-0002-1210-5411](https://orcid.org/0000-0002-1210-5411)
+Contribution Conceptualization, Data curation, Funding acquisition, Investigation, Methodology, Validation
+
+Xingjiao Yu
+
+b Faculty of Modern Agricultural Engineering, Kunming University of Science and Technology, Kunming, China
+[https://orcid.org/0009-0007-1989-877X](https://orcid.org/0009-0007-1989-877X)
+Contribution Formal analysis, Methodology
+
+Guomin Huang
+
+a School of Soil and Water Conservation, Jiangxi University of Water Resources and Electric Power, Nanchang, China
+Contribution Methodology, Software
+
+Xin Ma
+
+c School of Science, Southwest University of Science and Technology, Mianyang, China
+Contribution Conceptualization, Resources
+
+Xiaogang Liu
+
+b Faculty of Modern Agricultural Engineering, Kunming University of Science and Technology, Kunming, China
+[https://orcid.org/0000-0002-6004-0712](https://orcid.org/0000-0002-6004-0712)
+Contribution Conceptualization, Funding acquisition
+
+Qiliang Yang
+
+b Faculty of Modern Agricultural Engineering, Kunming University of Science and Technology, Kunming, China
+Contribution Project administration, Resources
+
+Fa Liu
+
+d Key Laboratory of Water Cycle and Related Land Surface Processes, Institute of Geographic Sciences and Natural Resources Research, Chinese Academy of Sciences, Beijing, China
+Contribution Conceptualization, Methodology, Project administration, Supervision
+
+Rangjian Qiu
+
+e State Key Laboratory of Water Resources Engineering and Management, Wuhan University, Wuhan, China
+[https://orcid.org/0000-0003-0534-0496](https://orcid.org/0000-0003-0534-0496)
+Contribution Formal analysis, Software
+
+Jianhua Dong
+
+b Faculty of Modern Agricultural Engineering, Kunming University of Science and Technology, Kunming, China;e State Key Laboratory of Water Resources Engineering and Management, Wuhan University, Wuhan, China
+[https://orcid.org/0009-0008-3766-4691](https://orcid.org/0009-0008-3766-4691)
+Contribution Software
+
+Yaokui Cui
+
+f Institute of RS and GIS, School of Earth and Space Sciences, Peking University, Beijing, China
+[https://orcid.org/0000-0003-3113-4610](https://orcid.org/0000-0003-3113-4610)
+Contribution Data curation, Resources
+
+Sien Li
+
+g Center for Agricultural Water Research in China, China Agricultural University, Beijing, China
+[https://orcid.org/0000-0002-9460-7449](https://orcid.org/0000-0002-9460-7449)
+Contribution Methodology
 
 ## Abstract
 

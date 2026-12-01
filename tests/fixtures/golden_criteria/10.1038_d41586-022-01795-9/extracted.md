@@ -8,12 +8,16 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 1471
+token_estimate: 1488
 ---
 
 # After COVID, African countries vow to take the fight to malaria
 
 Donors pledge more than US\$4 billion in renewed bid to cut new malaria cases by 90%.
+
+### T. V. Padma
+
+1. T. V. Padma is a science journalist based in New Delhi, India.
 
 ![Figure](https://media.nature.com/lw767/magazine-assets/d41586-022-01795-9/d41586-022-01795-9_23214848.jpg)
 

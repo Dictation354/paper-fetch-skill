@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import urllib.parse
 import xml.etree.ElementTree as ET
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from copy import deepcopy
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -26,6 +27,7 @@ from ._article_markdown_common import (
     iter_descendants,
     normalize_table_cell_text,
     render_inline_text,
+    split_xml_inline_blocks,
     table_conversion_note,
     xml_local_name,
 )
@@ -111,20 +113,29 @@ def _heading_text(section: ET.Element) -> str:
     return title or label
 
 
-def _caption_text(container: ET.Element | None) -> str:
+def _object_text_parts(node: ET.Element, source_url: str) -> list[str]:
+    # Split at paragraph boundaries without discarding surrounding mixed content.
+    blocks = {
+        part
+        for part in node.iter()
+        if part is not node
+        and isinstance(part.tag, str)
+        and xml_local_name(part.tag) in {"p", "title", "fn"}
+    }
+    parts = []
+    for piece in split_xml_inline_blocks(node, blocks):
+        if piece in blocks and xml_local_name(piece.tag) == "fn":
+            parts.extend(_object_text_parts(piece, source_url))
+        elif text := render_inline_text(piece, source_url=source_url):
+            parts.append(text)
+    return parts
+
+
+def _caption_text(container: ET.Element, source_url: str) -> str:
     caption = first_child(container, "caption")
     if caption is None:
         return ""
-    paragraphs = _render_paragraph_texts(caption)
-    if paragraphs:
-        title = first_child(caption, "title")
-        title_text = (
-            normalize_text(render_inline_text(title)) if title is not None else ""
-        )
-        return normalize_text(
-            "\n\n".join([*([title_text] if title_text else []), *paragraphs])
-        )
-    return normalize_text(render_inline_text(caption))
+    return normalize_text("\n\n".join(_object_text_parts(caption, source_url)))
 
 
 def _graphic_alternatives(
@@ -133,9 +144,20 @@ def _graphic_alternatives(
 ) -> list[dict[str, Any]]:
     alternatives: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for node in container.iter():
-        if not isinstance(node.tag, str):
-            continue
+
+    def graphical_children(parent: ET.Element) -> Iterator[ET.Element]:
+        for child in iter_children(parent):
+            if xml_local_name(child.tag) not in {
+                "caption",
+                "table-wrap-foot",
+                "table",
+                "table-wrap",
+                "fig",
+            }:
+                yield child
+                yield from graphical_children(child)
+
+    for node in graphical_children(container):
         local_name = xml_local_name(node.tag)
         if local_name not in {"graphic", "inline-graphic", "media"}:
             continue
@@ -169,7 +191,7 @@ def _figure_entry(
     url = normalize_text(alternatives[0]["url"]) if alternatives else ""
     label = normalize_text(child_text(figure, "label")) or "Figure"
     figure_id = _element_id(figure)
-    caption = _caption_text(figure)
+    caption = _caption_text(figure, source_url)
     key = figure_id or fallback_key
     entry: dict[str, Any] = {
         "kind": "figure",
@@ -266,17 +288,18 @@ def _render_structured_table_groups(
     return results
 
 
-def _table_footnotes(table_wrap: ET.Element) -> list[str]:
+def _table_footnotes(table_wrap: ET.Element, source_url: str) -> list[str]:
     notes: list[str] = []
-    seen: set[str] = set()
-    for local_name in ("table-wrap-foot", "fn"):
-        for node in iter_descendants(table_wrap, local_name):
-            text = normalize_text(
-                "\n\n".join(_render_paragraph_texts(node)) or render_inline_text(node)
-            )
-            if text and text not in seen:
-                notes.append(text)
-                seen.add(text)
+
+    def visit(parent: ET.Element) -> None:
+        for child in iter_children(parent):
+            name = xml_local_name(child.tag)
+            if name in {"table-wrap-foot", "fn"}:
+                notes.extend(_object_text_parts(child, source_url))
+            elif name != "table-wrap":
+                visit(child)
+
+    visit(table_wrap)
     return notes
 
 
@@ -287,11 +310,22 @@ def _table_entry(
     fallback_key: str,
 ) -> tuple[dict[str, Any] | None, bool]:
     label = normalize_text(child_text(table_wrap, "label")) or "Table"
-    caption = _caption_text(table_wrap)
+    caption = _caption_text(table_wrap, source_url)
     table = _table_node(table_wrap)
     key = _element_id(table_wrap) or _element_id(table) or fallback_key
     graphic_alternatives = _graphic_alternatives(table_wrap, source_url)
     if table is not None:
+        footnote_ids = {
+            n.get("id") for n in iter_descendants(table_wrap, "fn") if n.get("id")
+        }
+        if footnote_ids and source_url:
+            table = deepcopy(table)
+            for xref in iter_descendants(table, "xref"):
+                target = xref.get("rid")
+                if xref.get("ref-type") == "table-fn" and target in footnote_ids:
+                    label_text = render_inline_text(xref)
+                    xref.set("data-paper-fetch-markdown", "1")
+                    xref.text = f"[{label_text}]({source_url.split('#')[0]}#{target})"
         render_results = _render_structured_table_groups(table)
         rendered_groups = [result for result in render_results if result.rows]
         lossy = any(result.layout_degraded for result in rendered_groups)
@@ -327,7 +361,7 @@ def _table_entry(
             "caption": caption,
             "headers": primary_group.headers,
             "rows": primary_group.rows,
-            "footnotes": _table_footnotes(table_wrap),
+            "footnotes": _table_footnotes(table_wrap, source_url),
             "section": "body",
             "render_state": "inline",
             "_table_fallback_count": fallback_count,
@@ -371,7 +405,7 @@ def _table_entry(
             "anchor_key": key,
             "heading": label,
             "caption": caption,
-            "footnotes": _table_footnotes(table_wrap),
+            "footnotes": _table_footnotes(table_wrap, source_url),
             "section": "body",
             "render_state": "inline",
             "fallback_message": fallback_message,

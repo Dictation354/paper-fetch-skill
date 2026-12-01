@@ -6,10 +6,12 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11465
+token_estimate: 11751
 ---
 
 # US Corn Belt enhances regional precipitation recycling
+
+Edited by Dennis Lettenmaier, University of California, Los Angeles, CA; received February 14, 2024; accepted November 7, 2024 by Editorial Board Member Robert E. Dickinson
 
 ## Significance
 
@@ -205,9 +207,39 @@ Appendix 01 (PDF)
 
 #### Notes
 
+This article is a PNAS Direct Submission. D.P.L. is a guest editor invited by the Editorial Board.
+
+**Zhe Zhang**
+
+Advanced Study Program, NSF National Center for Atmospheric Research, Boulder, CO 80301
+
+Research Applications Laboratory, NSF National Center for Atmospheric Research, Boulder, CO 80301
+
+**Cenlin He**
+
+Research Applications Laboratory, NSF National Center for Atmospheric Research, Boulder, CO 80301
+
+**Fei Chen**
+
+Division of Environment and Sustainability, Hong Kong University of Science and Technology, Kowloon, Hong Kong Special Administrative Region (SAR), China
+
+**Gonzalo Miguez-Macho**
+
+Nonlinear Physics Group, Faculty of Physics, Universidade de Santiago de Compostela, Galicia 15782, Spain
+
+**Changhai Liu**
+
+Research Applications Laboratory, NSF National Center for Atmospheric Research, Boulder, CO 80301
+
+**Roy Rasmussen**
+
+Research Applications Laboratory, NSF National Center for Atmospheric Research, Boulder, CO 80301
+
+#### Notes
+
 1
 
-To whom correspondence may be addressed. Email: [zhezhang@ucar.edu](mailto:zhezhang@ucar.edu).
+**Zhe Zhang** To whom correspondence may be addressed. Email: [zhezhang@ucar.edu](mailto:zhezhang@ucar.edu).
 
 ## References (70 total, showing 70)
 

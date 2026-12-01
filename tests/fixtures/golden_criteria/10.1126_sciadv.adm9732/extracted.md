@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9490
+token_estimate: 10115
 ---
 
 # Disturbance amplifies sensitivity of dryland productivity to precipitation variability
@@ -32,7 +32,6 @@ We analyzed average annual NPP across gradients of mean annual precipitation (MA
 | Composition + Disturbance | 13  | 0.624           | 0.619                                  | 10.6       | 0.005  | MAP, Pdev, MAP\*Pdev, MAP\*Woody, MAP\*Herb, Pdev\*Woody, Pdev\*Herb, MAP\*Woody\*1/√YSD, MAP\*Herb\*1/√YSD, Pdev\*Woody\*1/√YSD, Pdev\*Herb\*1/√YSD |
 | Composition               | 9   | 0.623           | 0.621                                  | 0          | 0.995  | MAP, Pdev, MAP\*Pdev, MAP\*Woody, MAP\*Herb, Pdev\*Woody, Pdev\*Herb                                                                                 |
 | Disturbance               | 8   | 0.604           | 0.477                                  | 13,037     | 0      | MAP, Pdev, MAP\*Pdev MAP\*1/√YSD, MAP\*Pdev\*1/√YSD                                                                                                  |
-
 
 The disturbance model includes covariates of years since disturbance (YSD) and precipitation data of mean annual precipitation (MAP) and annual deviations from MAP (Pdev). The composition model includes covariates of woody (Woody) and herbaceous (Herb) plant cover and precipitation data. The composition + disturbance model includes woody and herbaceous plant cover, precipitation data, and YSD.
 
@@ -157,6 +156,76 @@ Table S1
 References
 
 [sciadv.adm9732\_sm.pdf, PDF (880.25 KB)](https://www.science.org/doi/suppl/10.1126/sciadv.adm9732/suppl_file/sciadv.adm9732_sm.pdf)
+
+**Tyson J. Terry**
+
+Department of Wildland Resources and the Ecology Center, Utah State University, Logan, UT 84322, USA.
+
+**Tyson J. Terry** Roles: Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Project administration, Software, Validation, Visualization, and Writing - original draft.
+
+**Osvaldo E. Sala**
+
+School of Life Sciences, Arizona State University, Tempe, AZ 85287, USA.
+
+**Osvaldo E. Sala** Roles: Conceptualization, Funding acquisition, Methodology, and Supervision.
+
+**Scott Ferrenberg**
+
+Department of Ecosystem and Conservation Sciences, University of Montana, Missoula, MT 59812, USA.
+
+**Scott Ferrenberg** Roles: Conceptualization, Funding acquisition, Methodology, Project administration, Supervision, and Writing - review & editing.
+
+**Sasha C. Reed**
+
+U.S. Geological Survey, Southwest Biological Science Center, Moab, UT 84532, USA.
+
+**Sasha C. Reed** Roles: Conceptualization, Funding acquisition, Methodology, Project administration, Supervision, and Writing - review & editing.
+
+**Brooke Osborne**
+
+U.S. Geological Survey, Southwest Biological Science Center, Moab, UT 84532, USA.
+
+Department of Environment and Society, Utah State University, Moab, UT 84532, USA.
+
+**Brooke Osborne** Roles: Conceptualization, Project administration, and Writing - review & editing.
+
+**Samuel Jordan**
+
+School of Life Sciences, Arizona State University, Tempe, AZ 85287, USA.
+
+**Samuel Jordan** Roles: Conceptualization, Validation, and Writing - review & editing.
+
+**Steven Lee**
+
+U.S. Geological Survey, Western Ecological Research Center, Wawona, CA 95389, USA.
+
+**Steven Lee** Roles: Conceptualization, Methodology, and Writing - review & editing.
+
+**Peter B. Adler**
+
+Department of Wildland Resources and the Ecology Center, Utah State University, Logan, UT 84322, USA.
+
+**Peter B. Adler** Roles: Conceptualization, Funding acquisition, Methodology, Project administration, Software, Supervision, Visualization, and Writing - review & editing.
+
+#### Funding Information
+
+[U.S. Department of Defense](https://dx.doi.org/10.13039/100000005): 201940
+
+[U.S. Department of Defense](https://dx.doi.org/10.13039/100000005): 201940
+
+[U.S. Department of Defense](https://dx.doi.org/10.13039/100000005): 201940
+
+[U.S. Department of Defense](https://dx.doi.org/10.13039/100000005): 201940
+
+USU Ecology Center Research Award: A07339-1068
+
+USU Ecology Center Research Award: A07339-1068
+
+#### Notes
+
+\*
+
+**Tyson J. Terry** Corresponding author. Email: [tysonjterry@gmail.com](mailto:tysonjterry@gmail.com)
 
 ## References (38 total, showing 38)
 

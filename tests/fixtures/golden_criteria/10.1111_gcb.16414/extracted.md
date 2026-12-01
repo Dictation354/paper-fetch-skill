@@ -6,10 +6,42 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13415
+token_estimate: 13670
 ---
 
 # Contrasting temperature effects on the velocity of early- versus late-stage vegetation green-up in the Northern Hemisphere
+
+### Songbai Hong
+
+Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
+
+### Yichen Zhang
+
+Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
+
+### Yitong Yao
+
+Laboratoire des Sciences du Climat et de l'Environnement, LSCE/IPSL, CEA-CNRS-UVSQ, Université Paris-Saclay, Gif-sur-Yvette, France
+
+### Fandong Meng
+
+Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
+
+### Qian Zhao
+
+Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
+
+### Yao Zhang
+
+Corresponding Author
+
+Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
+
+**Correspondence**
+
+Yao Zhang, Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing 100871, China.
+
+Email: [zhangyao@pku.edu.cn](mailto:zhangyao@pku.edu.cn)
 
 ## Abstract
 

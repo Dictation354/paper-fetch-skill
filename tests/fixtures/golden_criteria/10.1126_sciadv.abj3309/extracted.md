@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15863
+token_estimate: 16202
 ---
 
 # Projections of future forest degradation and CO<sub>2</sub> emissions for the Brazilian Amazon
@@ -222,7 +222,6 @@ INPE-EM combines land cover and biomass change maps to calculate CO<sub>2</sub> 
 | Litter loss   | Percentage of litter<br>lost as result of the<br>event                                   | 46.9% ([*57*](https://www.science.org/doi/10.1126/sciadv.abj3309#R57))                                                                  | 46.9% ([*57*](https://www.science.org/doi/10.1126/sciadv.abj3309#R57))                                                                  |
 | Growth curves | Rates of regeneration<br>of the AGB along<br>the years                                   | Based on ([*14*](https://www.science.org/doi/10.1126/sciadv.abj3309#R14))<br>relationship<br>between intact<br>and 1× burned<br>forests | Based on ([*14*](https://www.science.org/doi/10.1126/sciadv.abj3309#R14))<br>relationship<br>between<br>intact and 1×<br>burned forests |
 
-
 AGB, aboveground biomass; BGB, belowground biomass.
 
 We used INPE-EM nonspatial mode from 1960 to 2006 and spatial mode from 2007 to 2019. To account for lagged emissions and historical disturbances in the Amazon forest, we used historical nonspatial data, based on the literature for the 1960–2006 period, following the approach adopted in ([*25*](https://www.science.org/doi/10.1126/sciadv.abj3309#R25)).
@@ -256,6 +255,44 @@ Last, we used the annual degradation maps generated for each scenario up to 2050
 ## Data and materials availability
 
 Original data sources are described in the main text. Spatial data are compiled into cellular spaces; both model parameters and the LuccME e INPE-EM versions used to develop the model are available in Assis, Talita, Aguiar, Ana Paula, Von Randow, Celso, & Nobre, Carlos (2022). Dataset for Projections of Forest Degradation and CO<sub>2</sub> Emissions for the Brazilian Amazon \[Dataset\]. Zenodo. [https://doi.org/10.5281/zenodo.6462710](https://doi.org/10.5281/zenodo.6462710). The LuccME source code is also available at [http://luccme.ccst.inpe.br/](http://luccme.ccst.inpe.br/). The INPE-EM source code is also available at [http://inpe-em.ccst.inpe.br/](http://inpe-em.ccst.inpe.br/).
+
+**Talita O. Assis**
+
+National Institute for Space Research (INPE), São José dos Campos, Brazil.
+
+**Talita O. Assis** Roles: Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Software, Validation, Visualization, and Writing - original draft.
+
+**Ana Paula D. Aguiar**
+
+National Institute for Space Research (INPE), São José dos Campos, Brazil.
+
+Stockholm Resilience Centre, Stockholm, Sweden.
+
+**Ana Paula D. Aguiar** Roles: Conceptualization, Funding acquisition, Methodology, Project administration, and Supervision.
+
+**Celso von Randow**
+
+National Institute for Space Research (INPE), São José dos Campos, Brazil.
+
+**Celso von Randow** Roles: Conceptualization, Data curation, Formal analysis, Methodology, and Resources.
+
+**Carlos A. Nobre**
+
+Institute for Advanced Studies, University of São Paulo, São Paulo, Brazil.
+
+**Carlos A. Nobre** Roles: Conceptualization and Visualization.
+
+#### Funding Information
+
+[World Bank Group](https://dx.doi.org/10.13039/100004421): P143185
+
+?Development of systems to prevent forest fires and monitor vegetation cover in the Brazilian Cerrado? project - Forest Investment Program: World Bank Project #P143185
+
+#### Notes
+
+\*
+
+**Talita O. Assis, Ana Paula D. Aguiar** Corresponding author. Email: [talita.assis@inpe.br](mailto:talita.assis@inpe.br) (T.O.A.); [anapaula.aguiar@su.se](mailto:anapaula.aguiar@su.se) (A.P.D.A.)
 
 ## References (77 total, showing 77)
 

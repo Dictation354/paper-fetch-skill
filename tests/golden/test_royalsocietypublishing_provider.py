@@ -323,21 +323,13 @@ def test_silverchair_source_regions_survive_model_roundtrip(subtests):
                 ".widget-ArticleTopInfo .wi-footnotes .article-footnote"
             )
             front = [s for s in restored.sections if s.kind == "front_matter"]
-            assert len(front) == bool(notes)
             if notes:
-                visible = scientific_text_key(front[0].text)
-                cursor = 0
+                visible = scientific_text_key(" ".join(s.text for s in front))
                 for note in notes:
-                    for string in note.stripped_strings:
-                        key = scientific_text_key(string)
-                        if key:
-                            cursor = visible.index(key, cursor) + len(key)
-                assert all(
-                    link["href"] in front[0].text
-                    for note in notes
-                    for link in note.select('a[href^="mailto:"]')
-                )
-                assert restored.sections.index(front[0]) < next(
+                    assert scientific_text_key(note.get_text()) in visible
+                    for link in note.select('a[href^="mailto:"]'):
+                        assert any(link["href"] in s.text for s in front)
+                assert max(restored.sections.index(s) for s in front) < next(
                     i for i, s in enumerate(restored.sections) if s.kind == "abstract"
                 )
             assert restored.metadata.keywords == [

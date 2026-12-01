@@ -103,14 +103,32 @@ def extract_html_payload(
             image["src"] = urljoin(source_url, image["src"])
         scope = prepare_article_scope(article)
         extracted_references = []
-        bibliography = "section[data-title='References' i], section[role=doc-bibliography], [data-paper-fetch-bibliography]"
-        selector = f"{bibliography}, [data-container-section=references], .c-article-references, .c-article-references__container"
+        bibliography = "section[role=doc-bibliography], [data-paper-fetch-bibliography]"
+        containers = "[data-container-section=references], .c-article-references, .c-article-references__container"
+        selector = f"{bibliography}, {containers}"
         for root in article_content_roots(article, scope):
-            for heading in root.select(
-                "section:not([data-title], [role]) > :is(h2,h3):first-child:has(+ :is(ol,ul))"
+            for section in root.select("section") + (
+                [root] if root.name == "section" else []
             ):
-                if heading.get_text(" ", strip=True).casefold() == "references":
-                    heading.parent["data-paper-fetch-bibliography"] = "1"
+                heading = section.find(["h2", "h3"], recursive=False)
+                if not (
+                    section.get("data-title", "").casefold() == "references"
+                    or (
+                        heading
+                        and heading.get_text(" ", strip=True).casefold() == "references"
+                        and heading is section.find(recursive=False)
+                        and (listing := heading.find_next_sibling()) is not None
+                        and listing.name in {"ol", "ul"}
+                    )
+                ):
+                    continue
+                in_main = main is not None and any(
+                    p is main for p in (section, *section.parents)
+                )
+                if not in_main or section.select_one(
+                    f"{containers}, .c-article-references__item, li[data-bib-id]"
+                ):
+                    section["data-paper-fetch-bibliography"] = "1"
             regions = [root] if root.css.match(selector) else root.select(selector)
             region_ids = {id(region) for region in regions}
             top_regions = [

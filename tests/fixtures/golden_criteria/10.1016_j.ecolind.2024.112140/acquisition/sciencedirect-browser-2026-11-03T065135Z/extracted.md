@@ -236,7 +236,7 @@ Data will be made available on request.
 
 15. <a id="elsevier-h0080"></a>B. He, L. Huang, Z. Chen, H. Wang Weakening sensitivity of global vegetation to long-term droughts Science China-Earth Sciences, 61 (2018), pp. 60-70. 10.1007/s11430-016-9119-8 [He et al., 2018]
 
-16. <a id="elsevier-h0010"></a>Chen, C., Riley, W.J., Prentice, I.C., Keenan, T.F., 2022. CO2 fertilization of terrestrial photosynthesis inferred from site to global scales. Proc. Natl. Acad. Sci. U. S. A. 119. [Chen et al., 2022]
+16. <a id="elsevier-h0010"></a>Chen, C., Riley, W.J., Prentice, I.C., Keenan, T.F., 2022. CO<sub>2</sub> fertilization of terrestrial photosynthesis inferred from site to global scales. Proc. Natl. Acad. Sci. U. S. A. 119. [Chen et al., 2022]
 
 17. <a id="elsevier-h0085"></a>Hersbach, H., Bell, B., Berrisford, P., Biavati, G., Horányi, A., Muñoz Sabater, J., Nicolas, J., Peubey, C., Radu, R., Rozum, I., Schepers, D., Simmons, A., Soci, C., Dee, D., Thépaut, J.-N., 2019. ERA5 monthly averaged data on single levels from 1979 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS). (Accessed on < 02-06-2020 >). [Hersbach et al., 2019]
 

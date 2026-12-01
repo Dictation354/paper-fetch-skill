@@ -6,10 +6,16 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13594
+token_estimate: 13697
 ---
 
 # Retrieval of Boundary Layer Precipitable Water from GOES ABI Using Machine Learning Techniques
+
+**Yoonjin Lee** <sup>a</sup> Cooperative Institute for Research in the Atmosphere, Colorado State University, Fort Collins, Colorado
+
+**Kyle Hilburn** <sup>a</sup> Cooperative Institute for Research in the Atmosphere, Colorado State University, Fort Collins, Colorado
+
+**Akansha Singh Bansal** <sup>a</sup> Cooperative Institute for Research in the Atmosphere, Colorado State University, Fort Collins, Colorado
 
 ## Abstract
 

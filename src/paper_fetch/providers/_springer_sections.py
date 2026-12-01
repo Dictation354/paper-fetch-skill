@@ -9,7 +9,7 @@ from itertools import groupby, takewhile
 from typing import Any
 from urllib.parse import urljoin
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..extraction.html.language import html_node_language_hint
 from ..extraction.markdown_render.figures import (
@@ -51,6 +51,18 @@ def _source_selector(node: Tag) -> str:
 
 
 def mark_article_sources(article: Tag) -> None:
+    layout = article.find_parent(class_="c-article-main")
+    if layout:
+        # Nature's editorial summary is a companion of this article column.
+        for summary in layout.select(
+            ":scope > .c-article-sidebar #editorial-summary.c-article-editorial-summary__container"
+        ):
+            summary["data-paper-fetch-section-kind"] = "back_matter"
+            article.append(summary.extract())
+    for relation in article.select(
+        ".c-article-header .c-status-message > p:has(> a.relation-link[data-track-action='view linked article'])"
+    ):
+        relation["data-paper-fetch-section-kind"] = "front_matter"
     # Keep addresses from the original tree when table pages are hydrated,
     # elements are cloned or the retained regions are traversed separately.
     for node in article.select(
@@ -158,10 +170,8 @@ def _declared_section_kind(region: Tag) -> str | None:
         "about this article",
     }:
         return "back_matter"
-    if (
-        title == "references"
-        or region.get("role") == "doc-bibliography"
-        or region.has_attr("data-paper-fetch-bibliography")
+    if region.get("role") == "doc-bibliography" or region.has_attr(
+        "data-paper-fetch-bibliography"
     ):
         return "back_matter"
     if region.get("id") in {"data-availability", "code-availability"}:
@@ -270,16 +280,71 @@ def _sections(
     return sections
 
 
+_CC_IMAGES_NOTICE = (
+    "The images or other third party material in this article are included in the article’s Creative Commons license, "
+    "unless indicated otherwise in a credit line to the material. If material is not included in the article’s Creative "
+    "Commons license and your intended use is not permitted by statutory regulation or exceeds the permitted use, "
+    "you will need to obtain permission directly from the copyright holder. To view a copy of this license, visit"
+)
+_OPEN_ACCESS_NOTICES = {
+    "This article is licensed under the Creative Commons license. To view a copy visit",
+    "This is an open access article distributed under the terms of the Creative Commons Attribution Noncommercial License (",
+    "This article is licensed under a Creative Commons Attribution 4.0 International License, which permits use, sharing, "
+    "adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit to the "
+    "original author(s) and the source, provide a link to the Creative Commons license, and indicate if changes were made. "
+    + _CC_IMAGES_NOTICE,
+    "This article is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License, "
+    "which permits any non-commercial use, sharing, distribution and reproduction in any medium or format, as long as you "
+    "give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons license, "
+    "and indicate if you modified the licensed material. You do not have permission under this license to share adapted "
+    "material derived from this article or parts of it. " + _CC_IMAGES_NOTICE,
+}
+
+
 def prepare_article_scope(article: Tag) -> Tag:
     """Remove identified publisher components while the original DOM addresses exist."""
     scope = article.select_one(".c-article-body, [data-test='article-body']") or article
     for statement in article.select(
         "#rightslink-content > p:has(+ p.c-article-rights)"
     ):
-        if statement.get_text(" ", strip=True).startswith(
-            "Springer Nature or its licensor (e.g. a society or other partner) holds exclusive rights"
+        boilerplate = (
+            "Springer Nature or its licensor (e.g. a society or other partner) holds exclusive rights "
+            "to this article under a publishing agreement with the author(s) or other rightsholder(s); "
+            "author self-archiving of the accepted manuscript version of this article is solely governed "
+            "by the terms of such publishing agreement and applicable law."
+        )
+        first = statement.contents[0] if statement.contents else None
+        if isinstance(first, NavigableString) and first.startswith(boilerplate):
+            first.replace_with(first.removeprefix(boilerplate))
+    for link in article.select("#rightslink-content > p > a[rel~=license]"):
+        # The open-access template has a bold label, a single notice, the
+        # licence link and its closing sentence. Keep an unrecognized or
+        # mixed paragraph, including any neighbouring author material.
+        before = link.previous_sibling
+        label = before.previous_sibling if isinstance(before, NavigableString) else None
+        after = link.next_sibling
+        if (
+            isinstance(label, Tag)
+            and label.name in {"strong", "b"}
+            and label.get_text(strip=True) == "Open Access"
+            and label.previous_sibling is None
+            and str(before).strip().replace("licence", "license")
+            in _OPEN_ACCESS_NOTICES
+            and re.fullmatch(
+                r"https?://creativecommons\.org/licenses/(?:by|by-nc|by-nc-nd)/(?:2\.0|4\.0)/?",
+                link.get("href", ""),
+            )
+            and link.string in {link.get("href"), "CC BY"}
+            and isinstance(after, NavigableString)
+            and str(after).strip()
+            in {
+                ".",
+                "), which permits any noncommercial use, distribution, and reproduction in any medium, "
+                "provided the original author(s) and source are credited.",
+            }
+            and after.next_sibling is None
         ):
-            statement.decompose()
+            link.parent.decompose()
     for node in article.select(
         "[data-test='entitlement-box-main'] [data-test='access-message'], "
         "[data-test='entitlement-box-main'] [data-test='pdf-link'], "
@@ -295,14 +360,13 @@ def prepare_article_scope(article: Tag) -> Tag:
         "[data-component='article-subject-links'], #researcher-profile-container, "
         ".app-peer-review__link, .LiveAreaSection .BuyBoxSection, nav.c-access-options, "
         "h2#access-options.c-article-section__title, "
-        "#rightslink-section > #rightslink, #rightslink-content p.c-article-rights, "
-        "#rightslink-content p:has(a[rel~=license]), "
+        "#rightslink-section > #rightslink, "
+        "#rightslink-content p.c-article-rights > a[data-track-action='view rights and permissions'], "
+        "#editorial-summary button.c-article-editorial-summary__button, "
         "#article-info-section > #article-info, #article-info-section > #article-info-content, "
         "#author-information-content #author-notes.u-visually-hidden, "
-        "#author-information-content h3#affiliations, #author-information-content .c-article-author-affiliation__list, "
         "#author-information-content [data-test='author-info'] > .c-article__sub-heading, "
-        "#author-information-content .c-article-authors-search, "
-        "#author-information-content h3#corresponding-author, #author-information-content #corresponding-author-list"
+        "#author-information-content .c-article-authors-search"
     ):
         node.decompose()
     if scope is article:
@@ -377,6 +441,13 @@ def article_content_roots(article: Tag, scope: Tag) -> list[Tag]:
         )
         if news
         else article.select("section[data-title]")
+    )
+    root_ids.update(
+        id(node)
+        for node in article.select(
+            ".c-article-header .c-status-message > p[data-paper-fetch-section-kind], "
+            "#editorial-summary.c-article-editorial-summary__container"
+        )
     )
     scope_ancestors = {id(p) for p in scope.parents}
     for node in explicit:
@@ -517,7 +588,7 @@ def extract_structured_sections(
         if main is not None and main.css.match(NATURE_NEWS_BODY)
         else None
     )
-    teaser = None
+    candidates = []
     news_doi_line = None
     if news_column is not None:
         prepare_nature_news_content(article)
@@ -526,21 +597,29 @@ def extract_structured_sections(
             news_doi_line = "doi: https://doi.org/" + identifier[
                 "content"
             ].removeprefix("doi:")
-        teaser = news_column.select_one(
-            ".c-article-header header .c-article-teaser-text"
-        )
-    candidates = []
+        for field in news_column.select(
+            ".c-article-header header .c-article-teaser-text, "
+            ".c-article-header header [data-test=author-info] "
+            ".c-article-authors-listing__item:has(> .c-article-author-affiliation__list)"
+        ):
+            if "c-article-teaser-text" in field.get("class", ()):
+                field["data-paper-fetch-section-kind"] = "lead"
+            else:
+                field["data-paper-fetch-source"] = _source_selector(field)
+                field["data-paper-fetch-section-kind"] = "front_matter"
+                field.name = "div"
+                for search in field.select(".c-article-authors-search__list"):
+                    search.decompose()
+                name = field.select_one(":scope > .c-article-authors-search__title")
+                if name:
+                    name["data-paper-fetch-source"] = _source_selector(name)
+                    name.name = "h3"
+            candidates.append(field)
     for root in roots:
         if root is scope:
             candidates.extend(_article_regions(soup, scope, main))
         else:
             candidates.append(root)
-    # A news teaser precedes any independently owned prose before main.
-    separate_teaser = (
-        teaser is not None and bool(candidates) and candidates[0] is not main
-    )
-    if separate_teaser:
-        candidates.insert(0, teaser)
     supplementary, source_data = article_asset_sections(roots)
     supplementary_ids = {id(n) for n in [*supplementary, *source_data]}
     regions = []
@@ -552,9 +631,9 @@ def extract_structured_sections(
             kind = "back_matter"
         elif region.has_attr("data-paper-fetch-extended-table"):
             kind = "supplementary"
-        elif region is teaser or "c-article-section__content--standfirst" in region.get(
-            "class", []
-        ):
+        elif header_kind := region.get("data-paper-fetch-section-kind"):
+            kind = header_kind
+        elif "c-article-section__content--standfirst" in region.get("class", []):
             kind = "lead"
         elif declared := _declared_section_kind(region):
             kind = declared
@@ -624,31 +703,13 @@ def extract_structured_sections(
     for region, kind, source in regions:
         blocks = _sections(
             region,
-            "body" if kind == "lead" else kind,
+            kind,
             source,
             nature=nature,
             evidence=evidence if kind == "body" else None,
         )
         if kind == "body":
             main_sections.extend(b for b in blocks if b.kind == "body")
-        if region is main and teaser is not None and not separate_teaser:
-            # The header and opening paragraphs belong to the same news
-            # column. Keep the original main blocks for access assessment.
-            lead = render_clean_text_from_html(teaser, collapse_prose_line_breaks=True)
-            if blocks and not blocks[0].heading:
-                blocks = [
-                    replace(
-                        blocks[0],
-                        text=f"{lead}\n\n{blocks[0].text}".strip(),
-                        source_selector=_source_selector(news_column),
-                    ),
-                    *blocks[1:],
-                ]
-            elif lead:
-                blocks = [
-                    Section("", 2, "body", lead, _source_selector(teaser)),
-                    *blocks,
-                ]
         for block in blocks:
             if block.kind == "abstract":
                 abstracts.append(

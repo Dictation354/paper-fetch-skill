@@ -24,6 +24,7 @@ from ..extraction.html.parsing import choose_parser
 from ..extraction.html.shared import append_text_block, short_text, soup_root
 from ..extraction.html.signals import HtmlExtractionFailure
 from ..extraction.html.tables import render_table_markdown
+from ..extraction.html.viewers import merge_viewer_children
 from ..extraction.markdown_render.formulas import (
     html_formula_latex_from_node,
     render_html_formula_container,
@@ -34,7 +35,12 @@ from ..utils import normalize_text
 from ._article_markdown_math import (
     render_external_mathml_expression,
 )
-from ._html_section_markdown import mark_source_selectors, source_selector
+from ._html_section_markdown import (
+    mark_source_selectors,
+    render_retained_text_from_html,
+    source_selector,
+)
+from ._mdpi_references import keyword_groups
 
 MDPI_NOISE_PROFILE = "mdpi"
 
@@ -94,7 +100,7 @@ _ARTICLE_CHROME = (
     ".article-sidebar, .article-metrics, .article-citation, .social-share, "
     ".profile-card-content, .sciprofiles-link, .js-browse-figures, "
     ".openpopupgallery, .UI_BrowseArticleFigures, #Article_Metrics, "
-    "nav, #html-keywords, #html-copyright"
+    "nav, #html-copyright"
 )
 
 MDPI_SUPPLEMENTARY_TEXT_TOKENS = (
@@ -243,7 +249,7 @@ def _copy_node(node: Tag) -> Tag | None:
     return copied
 
 
-def _remove_gallery_copies(container: Tag) -> None:
+def _merge_gallery_copies(container: Tag) -> None:
     # The new page keeps an inline owner plus a media_<owner> presentation
     # in its gallery. Both controls open the same source dialog.
     owners = {
@@ -261,8 +267,34 @@ def _remove_gallery_copies(container: Tag) -> None:
             continue
         control = ".html-figpopup[href], .html-tablepopup[href]"
         targets = {str(n["href"]) for n in owner.select(control)}
-        if targets and targets == {str(n["href"]) for n in viewer.select(control)}:
-            viewer.decompose()
+        if not targets or targets != {str(n["href"]) for n in viewer.select(control)}:
+            continue
+        caption = (
+            ":scope > .html-fig_description, :scope > .html-table_wrap_discription"
+        )
+        primary = owner.select_one(caption)
+        alternate = viewer.select_one(caption)
+        if alternate is not None:
+            if primary is None:
+                owner.append(alternate.extract())
+            else:
+                merge_viewer_children(primary, alternate)
+                alternate.decompose()
+        # Both representations open the same object. Consume only images
+        # already supplied by its inline media control, occurrence by occurrence.
+        media = ".html-figpopup img, .html-tablepopup img"
+        images = Counter(_mdpi_image_url(image, "") for image in owner.select(media))
+        for image in viewer.select(media):
+            url = _mdpi_image_url(image, "")
+            if url and images[url]:
+                images[url] -= 1
+                image.decompose()
+        viewer.attrs.pop("class", None)
+        viewer["data-paper-fetch-nonprose"] = "1"
+        if _has_class(owner, "html-fig-wrap"):
+            owner.append(viewer.extract())
+        else:
+            owner.insert_after(viewer.extract())
 
 
 def _mdpi_retained_link_targets(soup: Tag) -> dict[str, str]:
@@ -391,6 +423,13 @@ def _mark_article_regions(container: Tag) -> None:
             section["data-paper-fetch-section-kind"] = _section_kind(section)
     for node in container.select(", ".join(_ABSTRACT_SELECTORS)):
         node["data-paper-fetch-section-kind"] = "abstract"
+    for panel in container.select("#html-keywords"):
+        for group in keyword_groups(panel):
+            group.decompose()
+        if panel.parent is not None:
+            panel["data-paper-fetch-section-kind"] = "front_matter"
+            for label in panel.select(".html-gwd-group > #html-keywords-title"):
+                label.name = "span"
     mark_source_selectors(container)
 
 
@@ -409,7 +448,8 @@ def article_dom(
         raise HtmlExtractionFailure(
             "article_container_not_found", "Could not identify the MDPI article."
         )
-    _remove_gallery_copies(container)
+    _restore_mdpi_lazy_math(soup, container)
+    _merge_gallery_copies(container)
     aliases = _mdpi_retained_link_targets(soup)
     # Popup controls retain their local href until their display objects have
     # been paired. Normal article callouts resolve against the visible owner.
@@ -431,7 +471,6 @@ def article_dom(
                 del link["href"]
     for link, href in controls:
         link["href"] = href
-    _restore_mdpi_lazy_math(soup, container)
     _mark_article_regions(container)
     refs = extract_references(soup)
     for ref_list in container.select("#html-references_list"):
@@ -466,27 +505,26 @@ def article_dom(
         for heading in container.select(":scope > h1"):
             heading.decompose()
         article.extend(list(container.contents))
-    _append_mdpi_external_tables(soup, container, article)
+    _append_mdpi_external_viewers(soup, container, article)
     staging = BeautifulSoup("", choose_parser())
     staging.append(article)
     _normalize_mdpi_dom(article)
     return article, refs
 
 
-def _append_mdpi_external_tables(
+def _append_mdpi_external_viewers(
     soup: BeautifulSoup, source_container: Tag, article: Tag
 ) -> None:
-    external_tables = {
+    external = {
         str(popup["id"]): popup
-        for popup in soup.select(".html-table_show[id]")
+        for popup in soup.select(".html-table_show[id], .html-fig_show[id]")
         if all(parent is not source_container for parent in popup.parents)
     }
-    for wrapper in article.select(".html-table-wrap[id]"):
-        target = f"table_body_display_{wrapper['id']}"
-        popup = external_tables.get(target)
-        if popup is not None and _popup_for_wrapper(wrapper, {target: popup}) is popup:
-            article.append(copy.deepcopy(popup))
-            del external_tables[target]
+    for wrapper in article.select(".html-table-wrap[id], .html-fig-wrap[id]"):
+        popup = _popup_for_wrapper(wrapper, external)
+        if popup is not None:
+            article.append(popup.extract())
+            del external[popup["id"]]
 
 
 def _normalize_mdpi_dom(container: Tag) -> None:
@@ -1006,9 +1044,7 @@ def _href_fragment(value: str | None) -> str:
 
 
 def _popup_for_wrapper(wrapper: Tag, popup_by_id: Mapping[str, Tag]) -> Tag | None:
-    for node in wrapper.find_all(attrs={"href": True}):
-        if not isinstance(node, Tag):
-            continue
+    for node in wrapper.select(".html-figpopup[href], .html-tablepopup[href]"):
         fragment = _href_fragment(str(node.get("href") or ""))
         popup = popup_by_id.get(fragment)
         if isinstance(popup, Tag):
@@ -1058,8 +1094,6 @@ def _render_mdpi_table_object_markdown(
             render_table_markdown(table, label=label, caption=caption)
         )
         if rendered and ("|" in rendered or "\n- " in rendered):
-            from ._html_section_markdown import render_retained_text_from_html
-
             notes = (popup if isinstance(popup, Tag) else wrapper).select(
                 ".html-table_foot"
             )
@@ -1069,6 +1103,11 @@ def _render_mdpi_table_object_markdown(
                     *(render_retained_text_from_html(note) for note in notes),
                 ]
             ).strip()
+            if popup is not None:
+                if any(parent is popup for parent in table.parents):
+                    table.decompose()
+                for note in notes:
+                    note.decompose()
             return rendered
 
     image_url = _first_mdpi_image_url(wrapper) or _first_mdpi_image_url(popup)
@@ -1080,8 +1119,10 @@ def _render_mdpi_table_object_markdown(
         )
 
     heading = f"**{label}** {caption}".strip() if label else caption
-    source = popup if isinstance(popup, Tag) else wrapper
-    rest = copy.deepcopy(source)
+    if popup is not None:
+        # Its remaining nodes are carried with the owner after rendering.
+        return heading
+    rest = copy.deepcopy(wrapper)
     caption_node = _table_caption_node(rest, None)
     if caption_node:
         caption_node.decompose()
@@ -1103,13 +1144,26 @@ def _markdown_display_block(
 
 def _table_display_object(
     wrapper: Tag,
-    popup_by_id: Mapping[str, Tag],
+    popup: Tag | None,
     index: int,
 ) -> _MdpiDisplayObject | None:
     node_id = normalize_text(str(wrapper.get("id") or ""))
-    popup = _popup_for_wrapper(wrapper, popup_by_id)
-    caption_text = _mdpi_caption_node_text(_table_caption_node(wrapper, popup))
-    label, caption = _split_mdpi_display_label_caption("table", caption_text)
+    title = _table_caption_node(wrapper, popup)
+    if title is not None:
+        title = copy.deepcopy(title)
+        marker = title.find(["b", "strong"], recursive=False)
+        if marker and not any(
+            isinstance(sibling, Tag) or str(sibling).strip()
+            for sibling in marker.previous_siblings
+        ):
+            label, rest = _split_mdpi_display_label_caption(
+                "table", marker.get_text(strip=True)
+            )
+            if label and not rest:
+                marker.unwrap()
+    label, caption = _split_mdpi_display_label_caption(
+        "table", render_retained_text_from_html(title) if title is not None else ""
+    )
     if not label:
         label = _mdpi_display_label_from_id("table", node_id)
     markdown = _render_mdpi_table_object_markdown(
@@ -1141,6 +1195,63 @@ def _is_mdpi_display_section(node: Tag) -> bool:
     )
 
 
+def _merge_mdpi_popup_caption(node: Tag, popup: Tag) -> None:
+    alternate = popup.select_one(":scope > .html-caption")
+    if alternate is None:
+        return
+    primary = (
+        _figure_caption_node(node)
+        if _has_class(node, "html-fig-wrap")
+        else _table_caption_node(node, None)
+    )
+    if primary is None:
+        alternate["class"] = [
+            "html-fig_description"
+            if _has_class(node, "html-fig-wrap")
+            else "html-table_wrap_discription"
+        ]
+        node.append(alternate.extract())
+    elif render_retained_text_from_html(primary) != render_retained_text_from_html(
+        alternate
+    ):
+        merge_viewer_children(
+            primary, alternate, comparison_key=render_retained_text_from_html
+        )
+
+
+def _retain_mdpi_popup_remainder(
+    node: Tag, popup: Tag, item: _MdpiDisplayObject
+) -> None:
+    # The owner delivers the caption, figure image or first table and its
+    # marked footnotes. A paired dialog can also carry independent blocks.
+    alternate = popup.select_one(":scope > .html-caption")
+    if alternate:
+        alternate.decompose()
+    if item.kind == "figure":
+        urls = Counter(
+            _mdpi_image_url(img, "") for img in node.select(".html-figpopup img")
+        )
+        for image in popup.select(":scope > .html-img img"):
+            url = _mdpi_image_url(image, "")
+            if url and urls[url]:
+                urls[url] -= 1
+                image.decompose()
+        for media in popup.select(":scope > .html-img"):
+            if not media.find() and not media.get_text(strip=True):
+                media.decompose()
+    remaining = [
+        part
+        for part in list(popup.children)
+        if isinstance(part, Tag) or str(part).strip()
+    ]
+    if remaining:
+        if item.kind == "table":
+            wrapper = Tag(name="div", attrs={"data-paper-fetch-nonprose": "1"})
+            wrapper.append(item.node)
+            item.node = wrapper
+        item.node.extend(part.extract() for part in remaining)
+
+
 def _collect_mdpi_display_objects(container: Tag) -> list[_MdpiDisplayObject]:
     popup_by_id = {
         normalize_text(str(node.get("id") or "")): node
@@ -1155,15 +1266,19 @@ def _collect_mdpi_display_objects(container: Tag) -> list[_MdpiDisplayObject]:
         if not isinstance(node, Tag):
             continue
         appendix = node.find_parent("section", id=re.compile(r"^app"))
+        popup = _popup_for_wrapper(node, popup_by_id)
+        if popup is not None:
+            popup = copy.deepcopy(popup)
+            _merge_mdpi_popup_caption(node, popup)
         if _has_class(node, "html-fig-wrap"):
             item = _figure_display_object(node, index)
         else:
-            item = _table_display_object(node, popup_by_id, index)
+            item = _table_display_object(node, popup, index)
         if item is None:
             continue
-        popup = _popup_for_wrapper(node, popup_by_id)
         if popup is not None:
             paired_popups.add(str(popup["id"]))
+            _retain_mdpi_popup_remainder(node, popup, item)
         if appendix is not None or not any(
             _is_mdpi_display_section(parent)
             for parent in node.parents

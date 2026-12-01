@@ -57,8 +57,14 @@ def test_equation_label_comes_only_from_source_and_image_fallback_is_counted():
 
 def test_real_paragraph_ids_underline_and_topics_keep_prose_together():
     md, _ = render("""<div id="p0030">The <u>same</u> sentence has
-    <a href="/topics/science/temperature">temperature</a> data.</div>""")
-    assert md.strip() == "The same sentence has temperature data."
+    <a class="topic-link" href="/topics/science/temperature">temperature</a> data.
+    See the <a href="https://data.example/topics/temperature">dataset</a>
+    and <a href="/topics/science/protocol">protocol</a>.</div>""")
+    assert md.strip() == (
+        "The same sentence has temperature data. "
+        "See the [dataset](https://data.example/topics/temperature) "
+        "and [protocol](https://www.sciencedirect.com/topics/science/protocol)."
+    )
 
 
 def test_table_callback_reaches_nested_sections_lists_and_default_is_unchanged():

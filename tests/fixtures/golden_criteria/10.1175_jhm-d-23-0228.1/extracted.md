@@ -6,10 +6,34 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15403
+token_estimate: 15800
 ---
 
 # Locally Defined Seasonal Rainfall Characteristics within the Horn of Africa Drylands from Rain Gauge Observations
+
+**Katherine Cocking** School of Earth and Environmental Sciences, Cardiff University, Cardiff, United Kingdom
+
+**Michael Bliss Singer** School of Earth and Environmental Sciences, Cardiff University, Cardiff, United Kingdom Earth Research Institute, University of California, Santa Barbara, Santa Barbara, California Water Research Institute, Cardiff University, Cardiff, United Kingdom
+
+**David MacLeod** School of Earth and Environmental Sciences, Cardiff University, Cardiff, United Kingdom
+
+**Mark O. Cuthbert** School of Earth and Environmental Sciences, Cardiff University, Cardiff, United Kingdom Water Research Institute, Cardiff University, Cardiff, United Kingdom
+
+**Rafael Rosolem** School of Geographical Sciences, University of Bristol, Bristol, England
+
+**Flavian Muthusi** Food and Agriculture Organization of the United Nations, Somalia Water and Land Information Management Project Office, Nairobi, Kenya
+
+**Paolo Paron** Food and Agriculture Organization of the United Nations, Somalia Water and Land Information Management Project Office, Nairobi, Kenya
+
+**Joyce Kimutai** Kenya Meteorological Department, Nairobi, Kenya
+
+**Phillip Omondi** IGAD Climate Prediction and Application Centre, Nairobi, Kenya
+
+**Ahmed Mohamed Hassan** Somali Ministry of Energy and Water Resources, Mogadishu, Somalia
+
+**Asaminew Teshome** Ethiopian Meteorological Institute, Addis Ababa, Ethiopia
+
+**Katerina Michaelides** Earth Research Institute, University of California, Santa Barbara, Santa Barbara, California School of Geographical Sciences, University of Bristol, Bristol, England
 
 ## Abstract
 

@@ -23,6 +23,16 @@ def test_pnas_contributor_notes_supplement_and_alert_in_final_output():
     notes = source.select_one("#tab-contributors .core-authors-notes [role=paragraph]")
     email = notes.a["href"]
     assert [s.kind for s in article.sections if email in s.text] == ["back_matter"]
+    linked = source.select_one(
+        f'#tab-contributors .core-authors a[href="#{notes["id"]}"]'
+    )
+    author = " ".join(
+        part.get_text(strip=True)
+        for part in linked.find_parent(class_="heading").select(
+            "[property=givenName], [property=familyName]"
+        )
+    )
+    assert f"**{author}** {notes.contents[0]}" in md
     assert md.count(email) == 1
     ad = source.select_one("#abstracts .signup-alert-ad .signup-alert-ad__title")
     assert ad.get_text(" ", strip=True) not in visible_markdown(md)

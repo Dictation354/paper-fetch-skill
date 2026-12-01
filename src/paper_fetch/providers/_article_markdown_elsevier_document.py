@@ -22,6 +22,7 @@ from ._article_markdown_common import (
     collect_conversion_notes,
     first_child,
     first_descendant,
+    iter_children,
     make_markdown_path,
     normalize_lines,
     normalize_text,
@@ -163,6 +164,15 @@ def _extract_reference_title(contribution: ET.Element | None) -> str:
     )
 
 
+def _formatted_reference_text(node: ET.Element | None, plain: str) -> str:
+    if node is not None and any(
+        xml_local_name(part.tag) in {"inf", "sub", "sup", "italic", "bold"}
+        for part in node.iter()
+    ):
+        return render_inline_text(node)
+    return plain
+
+
 def _extract_reference_source(host: ET.Element | None) -> str:
     series_node = first_descendant(host, "series")
     title_node = first_child(series_node, "title")
@@ -237,7 +247,9 @@ def _format_reference_body(
 
 
 def _raw_reference_text(bib_reference: ET.Element, *, label: str) -> str:
-    text = normalize_text(" ".join(bib_reference.itertext()))
+    text = _formatted_reference_text(
+        bib_reference, normalize_text(" ".join(bib_reference.itertext()))
+    )
     if not text:
         return ""
     if label:
@@ -284,11 +296,12 @@ def extract_elsevier_references(root: ET.Element) -> list[Reference]:
         sb_reference, label, fallback_text, doi = _xml_reference_source(bib_reference)
         contribution = first_child(sb_reference, "contribution")
         host = first_child(sb_reference, "host")
+        title_node = first_descendant(contribution, "maintitle")
         title = _extract_reference_title(contribution)
         year = _first_descendant_text(host, "date")
         body = _format_reference_body(
             authors=_extract_reference_authors(contribution),
-            title=title,
+            title=_formatted_reference_text(title_node, title),
             source=_extract_reference_source(host),
             volume=_first_descendant_text(host, "volume-nr"),
             issue=_first_descendant_text(host, "issue-nr"),
@@ -389,6 +402,51 @@ def _build_elsevier_article_structure(
             node = parent
         return "/" + "/".join([xml_local_name(node.tag), *reversed(path)])
 
+    front_sections = []
+    head = first_descendant(root, "head")
+    for node in head.iter() if head is not None else ():
+        name = xml_local_name(node.tag)
+        if name == "alt-title" and parents[node] is head:
+            heading, text = "Translated title", render_inline_text(node)
+        elif name == "miscellaneous" and parents[node] is head:
+            heading, text = "Article notes", render_inline_text(node)
+        elif (
+            name == "correspondence"
+            and xml_local_name(parents[node].tag) == "author-group"
+        ):
+            heading = "Correspondence"
+            authors_for_note = [
+                _extract_author_name(author)
+                for author in iter_children(parents[node], "author")
+                if any(
+                    node.get("id") in ref.get("refid", "").split()
+                    for ref in _iter_elements_by_local_name(author, "cross-ref")
+                )
+            ]
+            text = " ".join(
+                filter(
+                    None,
+                    (
+                        ", ".join(authors_for_note),
+                        child_text(node, "label"),
+                        render_inline_text(first_child(node, "text"))
+                        or render_inline_text(node, skip_local_names={"label"}),
+                    ),
+                )
+            )
+        else:
+            continue
+        if text:
+            front_sections.append(
+                Section(
+                    heading,
+                    2,
+                    "front_matter",
+                    text,
+                    source_selector(node),
+                    node.get("{http://www.w3.org/XML/1998/namespace}lang"),
+                )
+            )
     for abstract_node in abstracts:
         ancestor: ET.Element | None = abstract_node
         language = None
@@ -437,7 +495,7 @@ def _build_elsevier_article_structure(
                     "language": language,
                     "level": 2,
                     "source_selector": source_selector(abstract_node),
-                    "order": len(abstract_sections),
+                    "order": len(front_sections) + len(abstract_sections),
                 }
             )
     if not abstract_lines:
@@ -570,7 +628,7 @@ def _build_elsevier_article_structure(
         xml_path=xml_path,
         abstract_lines=abstract_lines,
         body_lines=body_lines,
-        body_sections=body_sections,
+        body_sections=[*front_sections, *body_sections],
         figure_entries=figure_entries,
         table_entries=table_entries,
         supplement_entries=supplement_entries,
@@ -644,6 +702,10 @@ def build_markdown_document(
     if structure.landing_page:
         lines.append(f"- Landing Page: {structure.landing_page}")
     lines.append("")
+
+    for section in structure.body_sections:
+        if section.kind == "front_matter":
+            lines.extend([render_section(section), ""])
 
     if structure.abstract_lines:
         lines.extend(["## Abstract", ""])

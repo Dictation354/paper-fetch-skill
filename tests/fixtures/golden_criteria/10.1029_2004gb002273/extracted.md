@@ -6,10 +6,26 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15240
+token_estimate: 15335
 ---
 
 # Terrestrial mechanisms of interannual CO<sub>2</sub> variability
+
+### N. Zeng
+
+[zeng@atmos.umd.edu](mailto:zeng@atmos.umd.edu)
+
+Department of Meteorology and Earth System Science Interdisciplinary Center, University of Maryland, College Park, Maryland, USA
+
+### A. Mariotti
+
+ENEA Climate Section, Rome, Italy
+
+Also at Earth System Science Interdisciplinary Center, University of Maryland, College Park, Maryland, USA.
+
+### P. Wetzel
+
+Max-Planck Institute for Meteorology, Hamburg, Germany
 
 ## Abstract
 

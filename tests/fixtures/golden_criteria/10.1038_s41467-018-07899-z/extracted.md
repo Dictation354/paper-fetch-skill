@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16326
+token_estimate: 16388
 ---
 
 # A quasi-integral controller for adaptation of genetic modules to variable ribosome demand
@@ -229,9 +229,19 @@ This work was supported in part by AFOSR grant FA9550-14-1-0060 and NSF MCB Awar
 
 1. These authors contributed equally: Hsin-Ho Huang, Yili Qian.
 
+### Authors and Affiliations
+
+1. Massachusetts Institute of Technology, Department of Mechanical Engineering, 77 Massachusetts Avenue, Cambridge, MA, 02139, USA
+
+   Hsin-Ho Huang, Yili Qian & Domitilla Del Vecchio
+
 ### Contributions
 
 D.D.V. designed the research. H.-H.H. created genetic constructs. Y.Q. developed mathematical models and directed the parameter tuning in the constructs. Y.Q. and H.-H.H. performed the experiments. All authors interpreted the data and wrote the manuscript.
+
+### Corresponding author
+
+Correspondence to [Domitilla Del Vecchio](mailto:ddv@mit.edu).
 
 ## Ethics declarations
 

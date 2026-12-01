@@ -6,10 +6,16 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 22717
+token_estimate: 22793
 ---
 
 # Optimal Transition Paths for AMOC Collapse and Recovery in a Stochastic Box Model
+
+**Jelle Soons** Institute for Marine and Atmospheric Research, Utrecht University, Utrecht, Netherlands
+
+**Tobias Grafke** Mathematics Institute, University of Warwick, Coventry, United Kingdom
+
+**Henk A. Dijkstra** Institute for Marine and Atmospheric Research, Utrecht University, Utrecht, Netherlands
 
 ## Abstract
 

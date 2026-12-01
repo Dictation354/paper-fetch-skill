@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15284
+token_estimate: 15486
 ---
 
 # Thermal adaptation best explains Bergmann’s and Allen’s Rules across ecologically diverse shorebirds
@@ -141,6 +141,27 @@ This research is possible thanks to the extraordinary efforts and expertise of c
 
 1. Full lists of members and their affiliations appear in the Supplementary Information.
 
+### Authors and Affiliations
+
+1. Centre for Integrative Ecology, School of Life and Environmental Sciences, Deakin University, Burwood, VIC, 3125, Australia
+
+   Alexandra McQueen & Matthew R. E. Symonds
+2. Centre for Integrative Ecology, School of Life and Environmental Sciences, Deakin University, Geelong, VIC, 3216, Australia
+
+   Marcel Klaassen
+3. Department of Biological Sciences, Brock University, 1812 Sir Isaac Brock Way, Saint Catharines, ON, L2S 3A1, Canada
+
+   Glenn J. Tattersall
+4. BirdLife Australia, Carlton, VIC, 3053, Australia
+
+   Robyn Atkinson & Roz Jessop
+5. Global Flyway Network, PO Box 3089, Broome, WA, 6725, Australia
+
+   Chris J. Hassell
+6. Friends of Shorebirds SE, Carpenter Rocks, SA, 5291, Australia
+
+   Maureen Christie
+
 ### Consortia
 
 ### Victorian Wader Study Group
@@ -162,6 +183,10 @@ This research is possible thanks to the extraordinary efforts and expertise of c
 ### Contributions
 
 A.M., G.J.T., M.K. and M.R.E.S. conceived the study; members of the Australasian Wader Studies Group (AWSG) and Victorian Wader Study Group (VWSG) collected the field data over 46 years, including C.J.H., M.C., M.K., R.A. and R.J.; A.M. collected data from handbooks; A.M. and M.R.E.S. analysed the data; A.M. wrote the manuscript, with contributions from G.J.T., M.K. and M.R.E.S.
+
+### Corresponding author
+
+Correspondence to [Matthew R. E. Symonds](mailto:matthew.symonds@deakin.edu.au).
 
 ## Ethics declarations
 

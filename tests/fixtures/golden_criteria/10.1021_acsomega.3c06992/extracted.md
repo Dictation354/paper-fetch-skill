@@ -6,12 +6,28 @@ source: "acs"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14999
+token_estimate: 15206
 ---
 
 # General Equation to Estimate the Physicochemical Properties of Aliphatic Amines
 
+Chao-Tun Cao
+
+Key Laboratory of Theoretical Organic Chemistry and Function Molecule, Ministry of Education, School of Chemistry and Chemical Engineering, Hunan University of Science and Technology, Xiangtan 411201, China
+
+[https://orcid.org/0000-0002-3390-7587](https://orcid.org/0000-0002-3390-7587)
+
+Shurui Chen
+
+Key Laboratory of Theoretical Organic Chemistry and Function Molecule, Ministry of Education, School of Chemistry and Chemical Engineering, Hunan University of Science and Technology, Xiangtan 411201, China
+
+Chenzhong Cao \*
+
+Key Laboratory of Theoretical Organic Chemistry and Function Molecule, Ministry of Education, School of Chemistry and Chemical Engineering, Hunan University of Science and Technology, Xiangtan 411201, China
+
 \*Email: [czcao@hnust.edu.cn](mailto:czcao@hnust.edu.cn).
+
+[https://orcid.org/0000-0001-5224-7716](https://orcid.org/0000-0001-5224-7716)
 
 **COI Statement:** The authors declare no competing financial interest.
 

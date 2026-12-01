@@ -6,7 +6,7 @@
     "status": "resolved",
     "doi": "10.1016/j.edumed.2018.09.002",
     "expected_doi": "10.1016/j.edumed.2018.09.002",
-    "title": "Simulación de la cesárea perimortem , más allá del «saber qué»",
+    "title": "Simulación de la cesárea *perimortem*, más allá del «saber qué»",
     "candidate_count": 0,
     "canonical_landing_url": null,
     "canonical_landing_verified": false,
@@ -22,7 +22,7 @@
     "status": "fulltext",
     "has_fulltext": true,
     "has_abstract": true,
-    "token_estimate": 5116,
+    "token_estimate": 5132,
     "semantic_losses": {
       "table_fallback_count": 0,
       "table_layout_degraded_count": 0,

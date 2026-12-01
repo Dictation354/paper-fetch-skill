@@ -6,12 +6,60 @@ source: "aip_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 23637
+token_estimate: 24092
 ---
 
 # A basis-free phase space electronic Hamiltonian that recovers beyond Born–Oppenheimer electronic momentum and current density
 
+Zhen Tao <sup>a)</sup>
+
+(Conceptualization, Data curation, Investigation, Methodology, Writing – original draft, Writing – review & editing)
+
+Department of Chemistry, Princeton University, Princeton, New Jersey 08544, USA
+
 a)Author to whom correspondence should be addressed: [zhen.tao@princeton.edu](mailto:mailto:zhen.tao@princeton.edu)
+
+[0000-0003-0511-7665](https://orcid.org/0000-0003-0511-7665)
+
+Tian Qiu [<sup>b)</sup>](https://pubs.aip.org/aip/jcp/article/162/14/144111/3343998/A-basis-free-phase-space-electronic-Hamiltonian#n1)
+
+(Conceptualization, Data curation, Investigation, Methodology, Writing – original draft, Writing – review & editing)
+
+Department of Chemistry, Princeton University, Princeton, New Jersey 08544, USA
+
+[0000-0001-8510-894X](https://orcid.org/0000-0001-8510-894X)
+
+Xuezhi Bian
+
+(Conceptualization, Data curation, Investigation, Methodology, Writing – original draft, Writing – review & editing)
+
+Department of Chemistry, Princeton University, Princeton, New Jersey 08544, USA
+
+[0000-0001-6445-7462](https://orcid.org/0000-0001-6445-7462)
+
+Titouan Duston
+
+(Investigation, Methodology, Writing – review & editing)
+
+Department of Chemistry, Princeton University, Princeton, New Jersey 08544, USA
+
+[0000-0002-1165-5817](https://orcid.org/0000-0002-1165-5817)
+
+Nadine Bradbury
+
+(Investigation, Methodology, Writing – review & editing)
+
+Department of Chemistry, Princeton University, Princeton, New Jersey 08544, USA
+
+[0000-0002-1214-113X](https://orcid.org/0000-0002-1214-113X)
+
+Joseph E. Subotnik [<sup>c)</sup>](https://pubs.aip.org/aip/jcp/article/162/14/144111/3343998/A-basis-free-phase-space-electronic-Hamiltonian#n2)
+
+(Conceptualization, Data curation, Funding acquisition, Investigation, Methodology, Writing – original draft, Writing – review & editing)
+
+Department of Chemistry, Princeton University, Princeton, New Jersey 08544, USA
+
+[0000-0003-2170-2020](https://orcid.org/0000-0003-2170-2020)
 
 Note: This paper is part of the JCP Special Topic, Festschrift for Abraham Nitzan.
 

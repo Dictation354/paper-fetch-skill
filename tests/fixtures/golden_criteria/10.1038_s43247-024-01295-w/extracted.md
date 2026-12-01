@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13735
+token_estimate: 13814
 ---
 
 # Hydrological drought forecasts using precipitation data depend on catchment properties and human activities
@@ -158,9 +158,19 @@ All codes used to conduct the analysis presented in this paper are available onl
 
 The research is supported by the CDHEU project, which is funded by the Wageningen Data Driven Discoveries in Changing Climate (D3-C2). I.G. was funded by the European Union (ERC Starting Grant, GROW- 101041110) and W.A.S. was funded by the Indonesia Endowment Fund for Education (LPDP) under the Ministry of Finance, Republic of Indonesia. The hydrometeorological outputs came from the EFAS that were downloaded from the Copernicus Data Store (CDS, see “Data availability” section). All data were processed using High Performance Computing Cluster Anunna hosted by Wageningen University and Research.
 
+### Authors and Affiliations
+
+1. Earth Systems and Global Change Group, Environmental Sciences Department, Wageningen University and Research, Droevendaalsesteeg 3a, 6708PB, Wageningen, the Netherlands
+
+   Samuel Jonson Sutanto, Wahdan Achmad Syaehuddin & Inge de Graaf
+
 ### Contributions
 
 All authors conceived and implemented the research. Data analyses, model output analyses, and all figures have been performed by W.A.S.; S.J.S. wrote the initial version of the paper. W.A.S. and I.G. contributed to interpreting the results, discussion, and improving the paper.
+
+### Corresponding author
+
+Correspondence to [Samuel Jonson Sutanto](mailto:samuel.sutanto@wur.nl).
 
 ## Ethics declarations
 

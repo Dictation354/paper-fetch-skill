@@ -35,6 +35,7 @@ from ._article_markdown_common import (
     render_figure_block,
     render_inline_text,
     render_table_block,
+    split_xml_inline_blocks,
     table_entry_semantic_count,
     xml_local_name,
 )
@@ -419,10 +420,11 @@ def _render_paragraph_block(
     code = _pure_code_paragraph(paragraph)
     if code is not None:
         return _code_block(code)
-    embedded_blocks = {
-        id(child)
-        for child in iter_children(paragraph)
-        if xml_local_name(child.tag) in JATS_BLOCK_LOCAL_NAMES
+
+    blocks = {
+        n
+        for n in paragraph.iter()
+        if isinstance(n.tag, str) and xml_local_name(n.tag) in JATS_BLOCK_LOCAL_NAMES
     }
 
     def render_inline(node: ET.Element) -> str:
@@ -439,32 +441,31 @@ def _render_paragraph_block(
                 assets.append(dict(formula, key=key, anchor_key=key))
         return text
 
-    if not embedded_blocks:
+    if not blocks:
         text = render_inline(paragraph)
         return [text, ""] if text else []
 
     lines: list[str] = []
-    paragraph_parts: list[str] = [_normalize_xml_character_data(paragraph.text)]
-    for child in iter_children(paragraph):
-        if id(child) in embedded_blocks:
-            _flush_paragraph_parts(lines, paragraph_parts)
+    for piece in split_xml_inline_blocks(paragraph, blocks):
+        if piece in blocks:
             _append_embedded_block(
-                child,
+                piece,
                 lines=lines,
                 source_url=source_url,
                 assets=assets,
                 table_entries=table_entries,
                 formula_renders=formula_renders,
             )
-        else:
+            continue
+        paragraph_parts = [_normalize_xml_character_data(piece.text)]
+        for child in iter_children(piece):
             wrapper = ET.Element("p")
-            inline_child = deepcopy(child)
-            inline_child.tail = None
-            wrapper.append(inline_child)
+            tail = child.tail
+            child.tail = None
+            wrapper.append(child)
             paragraph_parts.append(render_inline(wrapper))
-        if child.tail:
-            paragraph_parts.append(_normalize_xml_character_data(child.tail))
-    _flush_paragraph_parts(lines, paragraph_parts)
+            paragraph_parts.append(_normalize_xml_character_data(tail))
+        _flush_paragraph_parts(lines, paragraph_parts)
     return lines
 
 
@@ -675,6 +676,19 @@ def _front_sections(
                         "Author contributions",
                         author + ": " + ", ".join(roles),
                     )
+            elif parent is meta and name == "contract-sponsor":
+                heading = "Funding"
+                text = " ".join(
+                    part.strip() for part in child.itertext() if part.strip()
+                )
+            elif (
+                name == "award-group" and xml_local_name(parent.tag) == "funding-group"
+            ):
+                heading = "Funding"
+                text = " ".join(
+                    render_inline_text(field, source_url=source_url)
+                    for field in iter_children(child)
+                )
             elif name == "funding-statement":
                 heading, text = (
                     "Funding",

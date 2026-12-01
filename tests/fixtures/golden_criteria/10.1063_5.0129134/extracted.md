@@ -6,12 +6,138 @@ source: "aip_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8874
+token_estimate: 9860
 ---
 
 # On-chip on-demand delivery of K<sup>+</sup> for *in vitro* bioelectronics
 
+Harika Dechiraju
+
+(Investigation, Writing – original draft)
+
+1 Department of Electrical and Computer Engineering, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+[0000-0002-2991-9075](https://orcid.org/0000-0002-2991-9075)
+
+John Selberg
+
+(Investigation, Writing – original draft)
+
+1 Department of Electrical and Computer Engineering, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+Manping Jia
+
+(Investigation, Writing – original draft)
+
+1 Department of Electrical and Computer Engineering, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+Pattawong Pansodtee
+
+(Investigation, Writing – original draft)
+
+1 Department of Electrical and Computer Engineering, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+Houpu Li
+
+(Investigation, Writing – original draft)
+
+1 Department of Electrical and Computer Engineering, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+[0000-0001-9698-8911](https://orcid.org/0000-0001-9698-8911)
+
+Hao-Chieh Hsieh
+
+(Investigation, Writing – original draft)
+
+1 Department of Electrical and Computer Engineering, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+[0000-0002-6318-3903](https://orcid.org/0000-0002-6318-3903)
+
+Cristian Hernandez
+
+(Investigation)
+
+1 Department of Electrical and Computer Engineering, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+Narges Asefifeyzabadi
+
+(Investigation, Writing – original draft)
+
+1 Department of Electrical and Computer Engineering, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+Tiffany Nguyen
+
+(Investigation)
+
+1 Department of Electrical and Computer Engineering, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+[0000-0003-1088-7840](https://orcid.org/0000-0003-1088-7840)
+
+Prabhat Baniya
+
+(Investigation, Writing – original draft)
+
+1 Department of Electrical and Computer Engineering, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+[0000-0002-5041-3407](https://orcid.org/0000-0002-5041-3407)
+
+Giovanny Marquez
+
+(Investigation, Writing – original draft)
+
+2 Department of Applied Mathematics and Statistics, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+Cody Rasmussen-Ivey
+
+(Investigation, Writing – original draft)
+
+3 Department of Biology and Center for Regenerative and Developmental Biology, Tufts University, Medford, Massachusetts 02155, USA
+
+Carrie Bradley
+
+(Investigation)
+
+1 Department of Electrical and Computer Engineering, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+[0000-0001-6814-3532](https://orcid.org/0000-0001-6814-3532)
+
+Mircea Teodorescu
+
+(Supervision)
+
+1 Department of Electrical and Computer Engineering, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+4 Genomics Institute, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+Marcella Gomez
+
+(Supervision)
+
+2 Department of Applied Mathematics and Statistics, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+5 Institute for the Biology of Stem Cells, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+Michael Levin
+
+(Supervision, Writing – review & editing)
+
+3 Department of Biology and Center for Regenerative and Developmental Biology, Tufts University, Medford, Massachusetts 02155, USA
+
+[0000-0001-7292-8084](https://orcid.org/0000-0001-7292-8084)
+
+Marco Rolandi <sup>a)</sup>
+
+(Conceptualization, Supervision)
+
+1 Department of Electrical and Computer Engineering, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+4 Genomics Institute, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
+5 Institute for the Biology of Stem Cells, University of California Santa Cruz, Santa Cruz, California 95060, USA
+
 <sup>a)</sup>Author to whom correspondence should be addressed: [mrolandi@ucsc.edu](mailto:mrolandi@ucsc.edu)
+
+[0000-0001-7898-2479](https://orcid.org/0000-0001-7898-2479)
 
 ## Abstract
 

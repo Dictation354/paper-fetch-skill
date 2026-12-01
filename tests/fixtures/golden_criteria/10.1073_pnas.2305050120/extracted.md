@@ -6,10 +6,12 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17616
+token_estimate: 17901
 ---
 
 # Dryland sensitivity to climate change and variability using nonlinear dynamics
+
+Edited by Nils Stenseth, University of Oslo, Oslo, Norway; received March 28, 2023; accepted July 26, 2023
 
 ## Significance
 
@@ -137,9 +139,39 @@ Appendix 01 (PDF)
 
 #### Notes
 
+This article is a PNAS Direct Submission.
+
+Although PNAS asks authors to adhere to United Nations naming conventions for maps ([https://www.un.org/geospatial/mapsgeo](https://www.un.org/geospatial/mapsgeo)), our policy is to publish maps as provided by the authors.
+
+**Takehiro Sasaki**
+
+Graduate School of Environment and Information Sciences, Yokohama National University, Hodogaya, Yokohama 240-8501, Japan
+
+**Scott L. Collins**
+
+Department of Biology, MSC03-2020, University of New Mexico, Albuquerque, NM 87131
+
+**Jennifer A. Rudgers**
+
+Department of Biology, MSC03-2020, University of New Mexico, Albuquerque, NM 87131
+
+**Gantsetseg Batdelger**
+
+Information and Research Institute of Meteorology, Hydrology and Environment of Mongolia, Ulaanbaatar 15160, Mongolia
+
+**Erdenetsetseg Baasandai**
+
+Information and Research Institute of Meteorology, Hydrology and Environment of Mongolia, Ulaanbaatar 15160, Mongolia
+
+**Toshihiko Kinugasa**
+
+Faculty of Agriculture, Tottori University, Tottori 680-8553, Japan
+
+#### Notes
+
 1
 
-To whom correspondence may be addressed. Email: [sasaki-takehiro-kw@ynu.ac.jp](mailto:sasaki-takehiro-kw@ynu.ac.jp).
+**Takehiro Sasaki** To whom correspondence may be addressed. Email: [sasaki-takehiro-kw@ynu.ac.jp](mailto:sasaki-takehiro-kw@ynu.ac.jp).
 
 ## References (68 total, showing 68)
 

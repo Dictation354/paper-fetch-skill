@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11409
+token_estimate: 11614
 ---
 
 # Springtime arctic ozone depletion forces northern hemisphere climate anomalies
@@ -171,9 +171,37 @@ All codes and scripts used for the analysis in this study are available from the
 
 We are grateful for the assistance from U. Beyerle in data management and thank S. Muthers for support in the chemistry–climate modelling with SOCOL-MPIOM. Support from the Swiss National Science Foundation through Ambizione Grant PZ00P2\_180043 for M.F. and G.C and projects PP00P2\_170523 and PP00P2\_198896 to D.D. is gratefully acknowledged.
 
+### Authors and Affiliations
+
+1. Institute for Atmospheric and Climate Science, ETH Zürich, Zürich, Switzerland
+
+   Marina Friedel, Gabriel Chiodo, Andrea Stenke, Daniela I. V. Domeisen & Thomas Peter
+2. Institute of Biogeochemistry and Pollutant Dynamics, ETH Zürich, Zürich, Switzerland
+
+   Andrea Stenke
+3. Eawag, Swiss Federal Institute of Aquatic Science and Technology, Dübendorf, Switzerland
+
+   Andrea Stenke
+4. University of Lausanne, Lausanne, Switzerland
+
+   Daniela I. V. Domeisen
+5. Department of Geosciences, Princeton University, Princeton, NJ, USA
+
+   Stephan Fueglistaler
+6. Program in Atmospheric and Oceanic Sciences, Princeton University, Princeton, NJ, USA
+
+   Stephan Fueglistaler
+7. School of Engineering, ZHAW, Winterthur, Switzerland
+
+   Julien G. Anet
+
 ### Contributions
 
 G.C. conceived the modelling experiments. G.C., M.F., A.S. and J.A. conducted the modelling experiments. M.F. and G.C. processed the data. M.F., G.C., T.P., D.D. and S.F. analysed and interpreted the results. M.F. wrote the paper with input from all authors.
+
+### Corresponding author
+
+Correspondence to [Marina Friedel](mailto:marina.friedel@env.ethz.ch).
 
 ## Ethics declarations
 

@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15198
+token_estimate: 15347
 ---
 
 # Northern Hemisphere drought risk in a warming climate
@@ -238,9 +238,31 @@ Funding by the AWI Strategy Fund Project - PalEX (D.F.B.) and by the Helmholtz C
 
 Open Access funding enabled and organized by Projekt DEAL.
 
+### Authors and Affiliations
+
+1. Alfred-Wegener-Institute, Bremerhaven, 27570, Germany
+
+   Daniel F. Balting, Gerrit Lohmann & Monica Ionita
+2. Department of Civil and Environmental Engineering, University of California, Irvine, CA, USA
+
+   Amir AghaKouchak
+3. Department of Earth System Science, University of California, Irvine, CA, USA
+
+   Amir AghaKouchak
+4. Physics Department, University of Bremen, Bremen, 28359, Germany
+
+   Gerrit Lohmann
+5. Emil Racovita Institute of Speleology, Romanian Academy, Cluj-Napoca, 400006, Romania
+
+   Monica Ionita
+
 ### Contributions
 
 All authors contributed to the study and gave final approval for publication.
+
+### Corresponding author
+
+Correspondence to [Daniel F. Balting](mailto:Daniel.Balting@awi.de).
 
 ## Ethics declarations
 

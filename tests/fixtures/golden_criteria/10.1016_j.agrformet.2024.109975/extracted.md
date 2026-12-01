@@ -6,10 +6,14 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13425
+token_estimate: 13557
 ---
 
 # Optimal representation of spring phenology on photosynthetic productivity across the northern hemisphere forests
+
+## Correspondence
+
+Feng Liu ⁎ Corresponding author at: CAS Key Laboratory of Aquatic Botany and Watershed Ecology, Wuhan Botanical Garden, Chinese Academy of Sciences, Wuhan 430074, China.
 
 ## Abstract
 
@@ -41,7 +45,7 @@ A TBM, FORCCHN2 model, couples short- and long-term (i.e., daily and yearly) phe
 
 <a id="elsevier-sec0003"></a>
 
-We considered natural forest ecosystems across the northern temperate zone (latitudes exceeding 30° N, these regions had obvious changes in phenology). Leaf area index (LAI) from the GLASS (available at http://www.glass.umd.edu/Download.html) was used to initialize the vegetation information in the FORCCHN2 model and to extract the phenology dates for the first year. For initialization, we used the LAI data from 1982 with a spatial resolution of 0.5° and a time resolution of 8-days. We extracted the start date of the growing season (SOS) in 1982 and used these dates to calculate the phenological parameter (i.e.*,* the threshold of heat accumulation, see [Section 2.3](#elsevier-sec0005)). Following previous studies, our extraction of SOS was based on a 10 % LAI threshold and the Pruned Exact Linear Time (PELT) method with a penalty factor (equal to 0.5) and a minimum segment length of 14 days ([Richardson et al., 2018](#elsevier-bib0036); [Fang et al., 2022a](#elsevier-bib0010)). The penalty factor was used to control the quantity of identified significant changes by applying the additional penalty on each potential changepoint. Meanwhile, the minimum segment length regulated the minimum number of days allowed between these identified changepoints. We could find the changepoints in the time series in detail and did not need to preset the number of changepoints by using the PELT method.
+We considered natural forest ecosystems across the northern temperate zone (latitudes exceeding 30° N, these regions had obvious changes in phenology). Leaf area index (LAI) from the GLASS (available at [http://www.glass.umd.edu/Download.html](http://www.glass.umd.edu/Download.html)) was used to initialize the vegetation information in the FORCCHN2 model and to extract the phenology dates for the first year. For initialization, we used the LAI data from 1982 with a spatial resolution of 0.5° and a time resolution of 8-days. We extracted the start date of the growing season (SOS) in 1982 and used these dates to calculate the phenological parameter (i.e.*,* the threshold of heat accumulation, see [Section 2.3](#elsevier-sec0005)). Following previous studies, our extraction of SOS was based on a 10 % LAI threshold and the Pruned Exact Linear Time (PELT) method with a penalty factor (equal to 0.5) and a minimum segment length of 14 days ([Richardson et al., 2018](#elsevier-bib0036); [Fang et al., 2022a](#elsevier-bib0010)). The penalty factor was used to control the quantity of identified significant changes by applying the additional penalty on each potential changepoint. Meanwhile, the minimum segment length regulated the minimum number of days allowed between these identified changepoints. We could find the changepoints in the time series in detail and did not need to preset the number of changepoints by using the PELT method.
 
 Our definition of forest cover used the types and fractional coverage of forests at 0.5° resolution from the dataset of [Pugh et al. (2019)](#elsevier-bib0032) ([Fig. 1](#elsevier-fig0001) ). This dataset in turn was defined based on the European Space Agency Climate Change Initiative (ESA CCI) land cover. Forest was considered to be land with at least 15 % canopy cover ([Pugh et al., 2019](#elsevier-bib0032)). Forests were divided into five types: evergreen broadleaf forest (EBF), deciduous broadleaf forest (DBF), evergreen needleleaf forest (ENF), deciduous needleleaf forest (DNF), and mixed forest (MF). The distribution of forest types and fractional coverage were shown in [Fig 1](#elsevier-fig0001).
 
@@ -49,13 +53,13 @@ Our definition of forest cover used the types and fractional coverage of forests
 
 <a id="elsevier-fig0001"></a> Spatial distribution of flux sites, forest types, and coverage of northern hemisphere forests (latitudes&gt;30°N) at 0.5° resolution based on the European space agency climate change initiative land cover dataset. EBF: evergreen broadleaf forest; DBF: deciduous broadleaf forest; ENF: evergreen needleleaf forest; DNF: deciduous needleleaf forest; MF, mixed forest.
 
-The FORCCHN2 model is driven by daily climate and CO<sub>2</sub> data. In this case, we used the daily climate data (spatial resolution of 0.5°) from the ERA5-Land dataset (available at https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-land). The climate variables included the maximum and minimum air temperature (°C), precipitation (mm), relative humidity (%), wind speed (m s<sup>−1</sup>), atmospheric pressure (hPa), and shortwave radiation (W m<sup>−2</sup>). This dataset was generated by replaying the land component of the ECMWF ERA5 climate reanalysis. CO<sub>2</sub> concentration (ppm) was derived from Mauna Loa Observatory records (available at https://gml.noaa.gov/ccgg/trends/data.html). The used period was consistent with the GLASS-GPP, from 1982 to 2018. In addition, the climate data for driving the FORCCHN2 model at each flux site was observed by the eddy covariance (EC) towers.
+The FORCCHN2 model is driven by daily climate and CO<sub>2</sub> data. In this case, we used the daily climate data (spatial resolution of 0.5°) from the ERA5-Land dataset (available at [https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-land](https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-land)). The climate variables included the maximum and minimum air temperature (°C), precipitation (mm), relative humidity (%), wind speed (m s<sup>−1</sup>), atmospheric pressure (hPa), and shortwave radiation (W m<sup>−2</sup>). This dataset was generated by replaying the land component of the ECMWF ERA5 climate reanalysis. CO<sub>2</sub> concentration (ppm) was derived from Mauna Loa Observatory records (available at [https://gml.noaa.gov/ccgg/trends/data.html](https://gml.noaa.gov/ccgg/trends/data.html)). The used period was consistent with the GLASS-GPP, from 1982 to 2018. In addition, the climate data for driving the FORCCHN2 model at each flux site was observed by the eddy covariance (EC) towers.
 
 ### 2.2 GPP data
 
 <a id="elsevier-sec0004"></a>
 
-We compared the predicted results from FORCCHN2 with GPP observations at the flux tower sites. The EC tower-based GPP data were obtained and processed from the FLUXNET2015 dataset (available at https://fluxnet.org/). We extracted the GPP data according to the Variable Ustar Threshold Mean (VUT\_MEAN) values of FLUXNET2015 daily version ([Pastorello et al., 2020](#elsevier-bib0029)). The FLUXNET2015 dataset provided GPP estimates based on both nighttime (GPP\_NT\_VUT\_MEAN) and daytime (GPP\_DT\_VUT\_MEAN) methods (see [Reichstein et al. (2005)](#elsevier-bib0034) for details on the implementation of these methods). We used the average of the two estimates to evaluate our predictions. For all EC sites, we chose the 74 active forest sites with continuous daily GPP observations in the northern hemisphere (i.e.*,* a total of 226,818 daily observations; [Fig. 1a](#elsevier-fig0001)). These sites covered four major forest types: EBF, DBF, ENF, and MF. The type of DNF was lacking in the chosen data. On the regional scale, we also used the GLASS-GPP AVHRR dataset (http://www.glass.umd.edu/GPP/AVHRR/) with a spatial resolution of 0.5° from 1982 to 2018 to test the predicted GPP results across northern temperate zone forests. The GLASS-GPP algorithm originates from the latest version of the Eddy Covariance-Light Use Efficiency (EC-LUE) model, integrating the impacts of several environmental variables ([Liang et al., 2021](#elsevier-bib0021)).
+We compared the predicted results from FORCCHN2 with GPP observations at the flux tower sites. The EC tower-based GPP data were obtained and processed from the FLUXNET2015 dataset (available at [https://fluxnet.org/](https://fluxnet.org/)). We extracted the GPP data according to the Variable Ustar Threshold Mean (VUT\_MEAN) values of FLUXNET2015 daily version ([Pastorello et al., 2020](#elsevier-bib0029)). The FLUXNET2015 dataset provided GPP estimates based on both nighttime (GPP\_NT\_VUT\_MEAN) and daytime (GPP\_DT\_VUT\_MEAN) methods (see [Reichstein et al. (2005)](#elsevier-bib0034) for details on the implementation of these methods). We used the average of the two estimates to evaluate our predictions. For all EC sites, we chose the 74 active forest sites with continuous daily GPP observations in the northern hemisphere (i.e.*,* a total of 226,818 daily observations; [Fig. 1a](#elsevier-fig0001)). These sites covered four major forest types: EBF, DBF, ENF, and MF. The type of DNF was lacking in the chosen data. On the regional scale, we also used the GLASS-GPP AVHRR dataset ([http://www.glass.umd.edu/GPP/AVHRR/](http://www.glass.umd.edu/GPP/AVHRR/)) with a spatial resolution of 0.5° from 1982 to 2018 to test the predicted GPP results across northern temperate zone forests. The GLASS-GPP algorithm originates from the latest version of the Eddy Covariance-Light Use Efficiency (EC-LUE) model, integrating the impacts of several environmental variables ([Liang et al., 2021](#elsevier-bib0021)).
 
 ### 2.3 Multiple spring phenology models
 
@@ -219,7 +223,7 @@ In conclusion, we coupled five frequently applied spring phenology models with F
 
 <a id="elsevier-sec0004a"></a>
 
-The datasets predicted by the five coupled models include the 37-year (1982–2018) GPP for northern hemisphere forests (&gt;30°N, 0.5°×0.5°) are publicly available via 10.6084/m9.figshare.21599292.v1 ([Fang, 2022](#elsevier-bib0009)). We also provided the source code of the FORCCHN2 model in the zenodo database (https://zenodo.org/records/7078461).
+The datasets predicted by the five coupled models include the 37-year (1982–2018) GPP for northern hemisphere forests (&gt;30°N, 0.5°×0.5°) are publicly available via [10.6084/m9.figshare.21599292.v1](http://10.6084/m9.figshare.21599292.v1) ([Fang, 2022](#elsevier-bib0009)). We also provided the source code of the FORCCHN2 model in the zenodo database ([https://zenodo.org/records/7078461](https://zenodo.org/records/7078461)).
 
 ## CRediT authorship contribution statement
 
@@ -239,7 +243,7 @@ This study was supported by the National Natural Science Foundation of China (32
 
 <a id="elsevier-sec0014"></a>
 
-Supplementary material associated with this article can be found, in the online version, at doi:10.1016/j.agrformet.2024.109975.
+Supplementary material associated with this article can be found, in the online version, at [doi:10.1016/j.agrformet.2024.109975](https://doi.org/10.1016/j.agrformet.2024.109975).
 
 ## Supplementary Materials
 

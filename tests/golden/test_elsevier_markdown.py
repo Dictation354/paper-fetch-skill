@@ -109,6 +109,52 @@ def _assert_markdown_table_row(
 
 
 class ElsevierMarkdownTests(unittest.TestCase):
+    def test_wrapped_display_retains_equation_and_surrounding_paragraph(self):
+        from dataclasses import replace
+
+        from tests.golden_corpus import (
+            build_article_from_fixture,
+            golden_corpus_fixture_for_doi,
+        )
+
+        fixture = golden_corpus_fixture_for_doi("10.1016/j.agrformet.2024.109975")
+        root = ET.fromstring(fixture.raw_path.read_bytes())
+        paragraph = next(
+            p
+            for p in root.iterfind(".//{*}para")
+            if p.find("{*}display/{*}formula/{*}label") is not None
+        )
+        display = paragraph.find("{*}display")
+        label = display.findtext("{*}formula/{*}label")
+        before = paragraph.text.strip().split(",")[0]
+        self.assertEqual(label, "(26)")
+        self.assertEqual(display.tail.strip(), "where")
+        original = build_article_from_fixture(fixture)
+        owner = next(s for s in original.sections if before in s.text)
+        self.assertRegex(owner.text, rf"{re.escape(label)}\s+\$\$.*")
+        wrapper = ET.Element("wrapper")
+        wrapper.tail, display.tail = display.tail, None
+        paragraph.insert(list(paragraph).index(display), wrapper)
+        paragraph.remove(display)
+        wrapper.append(display)
+        with tempfile.TemporaryDirectory() as directory:
+            variant_path = Path(directory) / "wrapped.xml"
+            variant_path.write_bytes(ET.tostring(root))
+            binding = dict(
+                fixture.baseline_input,
+                path=str(variant_path),
+                source_url=fixture.source_url,
+                route_kind=fixture.route_kind,
+            )
+            variant = build_article_from_fixture(
+                replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+            )
+        self.assertEqual(original.sections, variant.sections)
+        self.assertEqual(
+            original.to_ai_markdown(max_tokens="full_text", asset_profile="all"),
+            variant.to_ai_markdown(max_tokens="full_text", asset_profile="all"),
+        )
+
     def test_apgeog_xml_preserves_author_abstract_and_textual_highlights(self) -> None:
         from bs4 import BeautifulSoup
 
@@ -850,3 +896,22 @@ def test_persisted_supplementary_appendices_keep_each_source_entry_once():
                 assert (
                     " ".join(caption.stripped_strings).replace("\xa0", " ") in markdown
                 )
+
+
+def test_archived_external_data_link_keeps_source_label_and_destination():
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import build_article_from_fixture
+
+    fixture = golden_corpus_fixture_for_doi("10.1016/j.ecolind.2023.110326")
+    root = ET.parse(fixture.raw_path)
+    xml_href = "{http://www.w3.org/1999/xlink}href"
+    link = next(
+        node
+        for node in root.findall(".//{*}body//{*}inter-ref")
+        if "%23" in node.attrib[xml_href]
+    )
+    article = build_article_from_fixture(fixture)
+    expected = f"[{''.join(link.itertext()).strip()}]({link.attrib[xml_href]})"
+    owner = next(s for s in article.sections if expected in s.text)
+    assert owner.kind == "body"
+    assert article.to_ai_markdown(max_tokens="full_text").count(expected) == 1

@@ -42,7 +42,7 @@ def assert_source_list_items(body, rendered):
     checked = 0
     for source in sources:
         ordered = source.name == "ol" or "html-order" in source.get("class", [])
-        supplied = "label-provided" in source.get("class", []) or any(
+        supplied = any(
             n.get("data-list-item-label")
             for n in source.find_all("li", recursive=False)
         )
@@ -73,6 +73,11 @@ def assert_source_list_items(body, rendered):
         else:
             items = source.find_all("li", recursive=False)
         for item in items:
+            if "label-provided" in source.get("class", []):
+                label = item.select_one(":scope > span.mr-1")
+                ordered = label is not None and bool(
+                    re.fullmatch(r"\d+[.)]", label.get_text(strip=True))
+                )
             text = next(
                 (
                     str(s)

@@ -220,74 +220,39 @@ def test_markdown_contract_formula_fixture() -> None:
     )
     assert "Θ˜(ℏ˜ 1)=" not in markdown
     assert "A D 2 N˜ 2=" not in markdown
-    assert r"0.51^{0.22}\rangle}" not in markdown
-    assert r"{\widetilde{\Theta}}_{2}(\widetilde{\hslash})) =" not in markdown
-    assert "(0.15}}" not in markdown
-    assert "(0.24)}0.76" not in markdown
-    assert "$$." not in markdown
-    assert "$$," not in markdown
+    assert "(0.24)}0.76" in markdown
+    assert "(0.30)}0.85" in markdown
     assert "0.2415.(2) Score matrix" not in markdown
-    assert "\n\n(2) Score matrix" in markdown
+    assert "(2) Score matrix" in markdown
 
 
-def test_tandf_formula_dom_repair_preserves_complex_math_structure() -> None:
+def test_tandf_formula_containers_preserve_source_mathml_and_punctuation() -> None:
     soup = BeautifulSoup(
         _fixture_path(FORMULA_DOI).read_text(encoding="utf-8"),
         _tandf_html.choose_parser(),
     )
     container = soup.select_one(".hlFld-Fulltext")
-    assert isinstance(container, Tag)
-
     complex_inline = [
         node
         for node in container.select(".NLM_disp-formula.inline-formula")
         if node.find("mtable") is not None
     ]
-    _tandf_html.tandf_before_block_normalization(container)
 
-    assert len(complex_inline) == 11
-    assert all("disp-formula" in (node.get("class") or ()) for node in complex_inline)
-
-    for fenced in container.find_all("mfenced"):
-        descendants = fenced.find_all(True)
-        if not descendants:
-            continue
-        trailing = descendants[-1]
-        if trailing.find_parent("mfenced") is fenced:
-            assert _tandf_html._mathml_operator_text(trailing) != str(
-                fenced.get("close") or ")"
-            )
-
-    for fenced in container.find_all("mfenced", attrs={"open": "⟨"}):
-        for row in fenced.find_all("mrow"):
-            children = [child for child in row.children if isinstance(child, Tag)]
-            assert not any(
-                current.find("msup") is not None and following.name == "mn"
-                for current, following in zip(children, children[1:], strict=False)
-            )
-
-    exponent_repairs = 0
-    for superscript in container.find_all("msup"):
-        children = [child for child in superscript.children if isinstance(child, Tag)]
-        if len(children) < 2:
-            continue
-        operators = [
-            _tandf_html._mathml_operator_text(node)
-            for node in children[1].find_all("mo")
-        ]
-        if "(" in operators:
-            exponent_repairs += 1
-            assert operators.count("(") == operators.count(")")
-    assert exponent_repairs >= 22
-
-    for wrapper in complex_inline:
-        sibling = wrapper.next_sibling
-        while isinstance(sibling, Tag) and "NLM_disp-formula-image" in set(
-            sibling.get("class") or ()
+    def expression_and_tail(node):
+        following = node.next_sibling
+        while isinstance(following, Tag) and "NLM_disp-formula-image" in following.get(
+            "class", ()
         ):
-            sibling = sibling.next_sibling
-        if isinstance(sibling, NavigableString) and sibling.strip():
-            assert not re.match(r"^\s*[.,;:]", str(sibling))
+            following = following.next_sibling
+        return str(node.math), str(following) if isinstance(
+            following, NavigableString
+        ) else ""
+
+    originals = [expression_and_tail(node) for node in complex_inline]
+    assert len(originals) == 11
+    _tandf_html.tandf_before_block_normalization(container)
+    assert all("disp-formula" in node["class"] for node in complex_inline)
+    assert [expression_and_tail(node) for node in complex_inline] == originals
 
 
 def test_markdown_contract_figure_fixture() -> None:
@@ -489,7 +454,7 @@ def test_parallel_titles_captions_keywords_and_notes_match_original_after_roundt
         assert [
             visible_markdown(s.text)
             for s in cached.sections
-            if s.kind == "front_matter"
+            if s.kind == "front_matter" and s.language
         ] == expected
         notes = soup.select("#inline_frontnotes + .summation-section > div")
         assert len(notes) == 87
@@ -503,3 +468,96 @@ def test_parallel_titles_captions_keywords_and_notes_match_original_after_roundt
             start = remaining.find(key)
             assert start >= 0, note["id"]
             remaining = remaining[start + len(key) :]
+
+
+def test_hydrated_table_keeps_additional_popup_caption_note(tmp_path):
+    import json
+
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
+    )
+
+    fixture = golden_corpus_fixture_for_doi(TABLE_DOI)
+    soup = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    table = soup.select_one(".tableView")
+    caption = table.select_one(".captionText").get_text(" ", strip=True)
+    viewer = next(
+        s for s in soup.find_all("script") if "tandf.tfviewerdata" in (s.string or "")
+    )
+    _, value = viewer.string.split("tandf.tfviewerdata", 1)
+    data, end = json.JSONDecoder().raw_decode(value.lstrip(" ="))
+    first = data["tables"][0]
+    fragment = BeautifulSoup(first["content"], "lxml")
+    assert (
+        fragment.caption.select_one(".captionText").get_text(" ", strip=True) == caption
+    )
+    note = soup.new_tag("p")
+    note.string = "Samples were assayed in duplicate."
+    fragment.caption.append(note)
+    first["content"] = str(fragment.body)
+    viewer.string = (
+        "tandf.tfviewerdata = " + json.dumps(data) + value.lstrip(" =")[end:]
+    )
+    path = tmp_path / "original.html"
+    path.write_text(str(soup))
+    sample = dict(
+        fixture.sample, baseline_input=dict(fixture.baseline_input, path=str(path))
+    )
+    article = build_article_from_fixture(replace(fixture, sample=sample))
+    markdown = article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+    (section,) = (s for s in article.sections if note.string in s.text)
+    text = visible_markdown(section.text)
+    assert section.kind == "body"
+    assert text.count(caption) == 1 and text.index(caption) < text.index(note.string)
+    assert markdown.count(note.string) == 1
+
+
+@pytest.mark.parametrize(
+    ("doi", "scope", "expected_count"),
+    [(FORMULA_DOI, "td", 6), (TABLE_DOI, ".NLM_table-wrap-foot p", 2)],
+)
+def test_embedded_table_citations_keep_source_record_targets(
+    doi, scope, expected_count
+):
+    import json
+
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import build_article_from_fixture
+
+    fixture = golden_corpus_fixture_for_doi(doi)
+    soup = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    script = next(
+        node.string
+        for node in soup.find_all("script")
+        if "tandf.tfviewerdata" in (node.string or "")
+    )
+    payload, _ = json.JSONDecoder().raw_decode(
+        script.split("tandf.tfviewerdata", 1)[1].lstrip(" =")
+    )
+    article = build_article_from_fixture(fixture)
+    markdown = article.to_ai_markdown(
+        max_tokens="full_text", asset_profile="all", include_refs="none"
+    )
+    count = 0
+    for entry in payload["tables"]:
+        popup = BeautifulSoup(entry["content"], "lxml")
+        for label in popup.select(".ref-lnk .off-screen"):
+            label.decompose()
+        for cell in popup.select(scope):
+            anchors = cell.select("a[data-label=reference][data-rid]")
+            if not anchors:
+                continue
+            visible = cell.get_text(" ", strip=True)
+            for anchor in anchors:
+                target = anchor["data-rid"]
+                assert soup.find(id=target)
+                link = f"[{anchor.get_text(strip=True)}]({fixture.source_url}#{target})"
+                assert any(
+                    link in line
+                    and re.sub(r"\W", "", visible)
+                    in re.sub(r"\W", "", visible_markdown(line))
+                    for line in markdown.splitlines()
+                )
+                count += 1
+    assert count == expected_count

@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7117
+token_estimate: 7454
 ---
 
 # Long-term forest degradation surpasses deforestation in the Brazilian Amazon
@@ -102,6 +102,44 @@ References ([*36*](https://www.science.org/doi/10.1126/science.abb3021#R36)–[*
 - File (abb3021\_matricardi\_sm.pdf)
 
   [abb3021\_matricardi\_sm.pdf, PDF (1.35 MB)](https://www.science.org/doi/suppl/10.1126/science.abb3021/suppl_file/abb3021_matricardi_sm.pdf)
+
+**Eraldo Aparecido Trondoli Matricardi**
+
+Department of Forestry, University of Brasilia, Campus Darcy Ribeiro, Brasília 70.900-910, Brazil.
+
+**David Lewis Skole**
+
+Global Observatory for Ecosystem Services, Department of Forestry, Michigan State University, East Lansing, MI 48823, USA.
+
+**Olívia Bueno Costa**
+
+Department of Forestry, University of Brasilia, Campus Darcy Ribeiro, Brasília 70.900-910, Brazil.
+
+**Marcos Antonio Pedlowski**
+
+Laboratório de Estudos do Espaço Antrópico (LEEA), Universidade Estadual do Norte Fluminense Darcy Ribeiro, Campos dos Goytacazes, RJ 28013, Brazil.
+
+**Jay Howard Samek**
+
+Global Observatory for Ecosystem Services, Department of Forestry, Michigan State University, East Lansing, MI 48823, USA.
+
+**Eder Pereira Miguel**
+
+Department of Forestry, University of Brasilia, Campus Darcy Ribeiro, Brasília 70.900-910, Brazil.
+
+#### Funding Information
+
+[National Aeronautics and Space Administration](https://dx.doi.org/10.13039/100000104): NNX14AD93G
+
+Coordenação de Aperfeiçoamento de Pessoal de Nível Superior – Brasil (CAPES): Finance Code 001
+
+National Council of Science and Technology of Brazil (CNPq): Productivity Grant
+
+#### Notes
+
+\*
+
+**Eraldo Aparecido Trondoli Matricardi, David Lewis Skole** Corresponding author. Email: [ematricardi@gmail.com](mailto:ematricardi@gmail.com) (E.A.T.M.); [skole@msu.edu](mailto:skole@msu.edu) (D.L.S.)
 
 ## References (45 total, showing 45)
 

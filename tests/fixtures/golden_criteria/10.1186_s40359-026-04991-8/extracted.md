@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7774
+token_estimate: 7910
 ---
 
 # Phubbing in pregnancy as a predictor of postpartum depressive symptoms: preliminary results
@@ -111,9 +111,28 @@ Preparation of this manuscript was supported by the grant “Time perspective an
 
 This manuscript was aided by the grant “Time perspective and circadian rhythm disruptions as predictors of stress and postpartum depressive symptoms: A longitudinal study” (2019/35/B/HS6/00611) granted by the National Science Centre (Poland).
 
+### Authors and Affiliations
+
+1. Uniwersytet Warszawski, Wydział Psychologii, ul. Banacha 2D, Warszawa, 02-097, Polska
+
+   Małgorzata Sobol
+2. Universita Degli Studi Di Padova, Via VIII Febbraio, 2, Padua, 35122, Italia
+
+   Elisa Mancinelli, Nicola Cellini, Giovanna Mioni & Silvia Salcuni
+3. Schiavo’s Studio, Piazza Alcide De Gasperi 41, Padua, 35131, Italia
+
+   Alessandra Schiavo
+4. Katolicki Uniwersytet Lubelski Jana Pawła II, Al. Racławickie 14, Lublin, 20-950, Polska
+
+   Agata Błachnio
+
 ### Contributions
 
 M.S. developed the study concept, designed the methodology, prepared the manuscript outline, performed the statistical analysis and interpretation of the results, wrote the main manuscript text, and prepared the tables and figure; E.M. coordinated the study, developed the study concept, and managed the data; A.S. conducted the research; N.C. performed the interpretation of the results and wrote parts of the text; G.M. performed the interpretation of the results and wrote parts of the text; A.B. wrote part of the Introduction and prepared the measurement tools; S.S. coordinated the study and developed the study concept. All authors reviewed the manuscript.
+
+### Corresponding author
+
+Correspondence to [Małgorzata Sobol](mailto:malgorzata.sobol@psych.uw.edu.pl).
 
 ## Ethics declarations
 

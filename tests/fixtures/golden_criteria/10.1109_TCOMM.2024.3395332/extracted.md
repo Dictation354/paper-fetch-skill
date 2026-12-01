@@ -8,7 +8,7 @@ source: "ieee_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 21340
+token_estimate: 21381
 ---
 
 # An Optimal Two-Step Decoding for PSK-Modulated Noisy Index Coding
@@ -506,6 +506,12 @@ Fig. 10a compares the performance of $R_{3}$ under all the aforementioned mappin
 ## VIII. Conclusion
 
 For a given ICP with unprioritized receivers, we proved that when multi-level modulation schemes are used for transmitting the index-coded bits over a noisy channel, minimizing the number of index-coded bits used for decoding a requested message does not assure the best probability of error performance. Further, when we consider the side information at the receivers to be noisy, the probability of error performance depends on the signal-to-noise ratio ($\Gamma _{si}$) at which the side information is broadcast. We also derived a criterion for selecting an optimal decoding strategy in both the low and the high $\Gamma _{si}$ regimes. An algorithm for determining the optimal decoding strategy at a given receiver was also proposed. We also showed that the criterion for selecting an optimal decoding strategy derived in this paper for PSK-modulated index code transmission does not hold if the modulation scheme employed is QAM. Characterizing the criterion for selection of the best decoding strategy at a receiver for QAM-modulated transmission of index codes and two-step decoding will be an interesting problem for future research.
+
+## Funding
+
+Science and Engineering Research Board (SERB) of Department of Science and Technology (DST), Government of India
+
+J. C. Bose National Fellowship to B. Sundar Rajan
 
 ## References (16 total, showing 16)
 

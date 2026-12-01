@@ -84,9 +84,15 @@ def test_legacy_replay_json_yaml_h1_use_original_title(
         expected_headings[2] = "Methods"
         retained = [
             "Acknowledgements",
+            soup.select_one("#affiliations").get_text(strip=True),
             "Contributions",
+            soup.select_one("#corresponding-author").get_text(strip=True),
             "Ethics declarations",
             "Competing interests",
+            *(
+                h.get_text(strip=True)
+                for h in soup.select("#editorial-summary h2, #editorial-summary h3")
+            ),
         ]
         for label in retained:
             assert any(h.get_text(strip=True) == label for h in soup.select("h2, h3"))

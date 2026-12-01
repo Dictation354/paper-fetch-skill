@@ -6,10 +6,70 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16229
+token_estimate: 16605
 ---
 
 # Cerrado deforestation threatens regional climate and water availability for agriculture and ecosystems
+
+### Ariane A. Rodrigues
+
+Corresponding Author
+
+Department of Ecology, University of Brasília, Brasília, Distrito Federal, Brazil
+
+**Correspondence**
+
+Ariane A. Rodrigues, Department of Ecology, University of Brasília, 70910-900 Brasília, Distrito Federal, Brazil.
+
+Email: [arianerodrigues@gmail.com](mailto:arianerodrigues@gmail.com)
+
+### Marcia N. Macedo
+
+Woodwell Climate Research Center, Falmouth, Massachusetts, USA
+
+Amazon Environmental Research Institute, Brasília, Distrito Federal, Brazil
+
+### Divino V. Silvério
+
+Amazon Environmental Research Institute, Brasília, Distrito Federal, Brazil
+
+Federal Rural University of the Amazon, Capitão Poço, Pará, Brazil
+
+### Leandro Maracahipes
+
+Amazon Environmental Research Institute, Brasília, Distrito Federal, Brazil
+
+Institute of Biology, State University of Campinas, Campinas, São Paulo, Brazil
+
+### Michael T. Coe
+
+Woodwell Climate Research Center, Falmouth, Massachusetts, USA
+
+Amazon Environmental Research Institute, Brasília, Distrito Federal, Brazil
+
+### Paulo M. Brando
+
+Woodwell Climate Research Center, Falmouth, Massachusetts, USA
+
+Amazon Environmental Research Institute, Brasília, Distrito Federal, Brazil
+
+Department of Earth System Science, University of California-Irvine, Irvine, California, USA
+
+### Julia Z. Shimbo
+
+Amazon Environmental Research Institute, Brasília, Distrito Federal, Brazil
+
+### Raoni Rajão
+
+Department of Production Engineering, Federal University of Minas Gerais, Belo Horizonte, Minas Gerais, Brazil
+
+### Britaldo Soares-Filho
+
+Center for Remote Sensing, Federal University of Minas Gerais, Belo Horizonte, Minas Gerais, Brazil
+
+### Mercedes M. C. Bustamante
+
+Department of Ecology, University of Brasília, Brasília, Distrito Federal, Brazil
 
 ## Abstract
 

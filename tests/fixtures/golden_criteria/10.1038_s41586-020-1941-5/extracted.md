@@ -8,10 +8,12 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 1779
+token_estimate: 1948
 ---
 
 # Forest age and water yield
+
+The [Original Article](https://doi.org/10.1038/s41586-019-1306-0) was published on 17 June 2019
 
 Arising from: Evaristo, J. & McDonnell, J. J. *Nature* [https://doi.org/10.1038/s41586-019-1306-0](https://doi.org/10.1038/s41586-019-1306-0) (2019); Addendum *Nature* [https://doi.org/10.1038/s41586-019-1586-4](https://doi.org/10.1038/s41586-019-1586-4) (2019); Author Correction *Nature* [https://doi.org/10.1038/s41586-019-1588-2](https://doi.org/10.1038/s41586-019-1588-2) (2019); Retraction *Nature* [https://doi.org/10.1038/s41586-020-1945-1](https://doi.org/10.1038/s41586-020-1945-1) (2020).
 
@@ -41,9 +43,25 @@ Further information on research design is available in the [Nature Research Repo
 
 Five-year-average water yield observations used in the analysis are provided in Extended Data Table [1](https://www.nature.com/articles/s41586-020-1941-5#Tab1).
 
+### Authors and Affiliations
+
+1. Hydrology and Quantitative Water Management Group, Wageningen University and Research, Wageningen, The Netherlands
+
+   Adriaan J. Teuling & Anne J. Hoek van Dijke
+2. Laboratory of Geo-Information Science and Remote Sensing, Wageningen University and Research, Wageningen, The Netherlands
+
+   Anne J. Hoek van Dijke
+3. Environmental Sensing and Modelling, Environmental Research and Innovation Department, Luxembourg Institute of Science and Technology (LIST), Belvaux, Luxembourg
+
+   Anne J. Hoek van Dijke
+
 ### Contributions
 
 A.J.T. conceived the idea and carried out the analysis. A.J.H.v.D. contributed to interpretation of results and writing of the manuscript.
+
+### Corresponding author
+
+Correspondence to [Adriaan J. Teuling](mailto:ryan.teuling@wur.nl).
 
 ## Ethics declarations
 

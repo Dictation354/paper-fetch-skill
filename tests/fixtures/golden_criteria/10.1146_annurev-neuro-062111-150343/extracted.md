@@ -6,10 +6,12 @@ source: "annualreviews_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 23678
+token_estimate: 23694
 ---
 
 # Active Properties of Neocortical Pyramidal Neuron Dendrites
+
+Guy Major 1 ; Matthew E. Larkum 2, \*; Jackie Schiller 3, \*
 
 <sup>1</sup>School of Biosciences, Cardiff University, Cardiff, CF10 3AX, United Kingdom; email: [majorg@cardiff.ac.uk](mailto:majorg@cardiff.ac.uk) <sup>2</sup>Charité University, Neuroscience Research Center (NWFZ), D-10117 Berlin, Germany; email: [matthew.larkum@gmail.com](mailto:matthew.larkum@gmail.com) <sup>3</sup>Department of Physiology, Technion Medical School, Haifa 31096, Israel; email: [jackie@techunix.technion.ac.il](mailto:jackie@techunix.technion.ac.il)
 

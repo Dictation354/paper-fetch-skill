@@ -8,12 +8,40 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9356
+token_estimate: 9542
 ---
 
 # Adaptation of the carbamoyl-phosphate synthetase enzyme in an extremophile fish
 
+Lewis J. White
+
+<sup>1</sup> Biology Department, University of York, York YO10 5DD, UK
+
 [ljw569@york.ac.uk](mailto:ljw569@york.ac.uk)
+
+[0000-0002-8764-2051](https://orcid.org/0000-0002-8764-2051)
+
+Gemma Sutton
+
+<sup>1</sup> Biology Department, University of York, York YO10 5DD, UK
+
+[0000-0002-0459-0912](https://orcid.org/0000-0002-0459-0912)
+
+Asilatu Shechonge
+
+<sup>2</sup> Tanzania Fisheries Research Institute, PO BOX 98, Kyela, Mbeya, Tanzania
+
+Julia J. Day
+
+<sup>3</sup> Department of Genetics, Evolution and Environment, University College London, Darwin Building, Gower Street, London WC1E 6BT, UK
+
+Kanchon K. Dasmahapatra
+
+<sup>1</sup> Biology Department, University of York, York YO10 5DD, UK
+
+Mary E. Pownall
+
+<sup>1</sup> Biology Department, University of York, York YO10 5DD, UK
 
 Electronic supplementary material is available online at [https://doi.org/10.6084/m9.figshare.c.5172175](https://doi.org/10.6084/m9.figshare.c.5172175).
 

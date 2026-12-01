@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 674
+token_estimate: 716
 ---
 
 # How Australia's Millennium drought induced hydrological shifts
@@ -26,3 +26,13 @@ The results suggest three plausible process explanations considering climatic dr
 While the paper focuses on individual mechanisms, the authors addressed the need for taking into account and quantifying potential process interactions. In their view, coordinated long-term monitoring of groundwater, vadose zone and other variables may accelerate a holistic understanding of process interactions. The results provide a detailed description of the catchment hydrological response to the Millennium Drought and insights on mechanisms underlying the hydrological shifts. The framework of hypothesized process explanations is transferrable for understanding long-term drying and its hydrological impact in other catchments across the globe, thus contributing to implementing water management strategies under the changing climate.
 
 **Original reference:** *Hydrol. Earth Syst. Sci*. [https://doi.org/10.5194/hess-26-6073-2022](https://doi.org/10.5194/hess-26-6073-2022) (2022)
+
+### Authors and Affiliations
+
+1. Nature Water [https://www.nature.com/natwater/](https://www.nature.com/natwater/)
+
+   Yanhua Chen
+
+### Corresponding author
+
+Correspondence to [Yanhua Chen](mailto:Yanhua.Chen@nature.com).

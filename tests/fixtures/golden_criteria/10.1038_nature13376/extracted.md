@@ -8,7 +8,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8223
+token_estimate: 8832
 ---
 
 # Contribution of semi-arid ecosystems to interannual variability of the global carbon cycle
@@ -83,9 +83,46 @@ Precipitation data from satellite (TRMM 3B43v7), reanalysis (NCEP-DOE Reanalysis
 
 We acknowledge support from the EU FP7 GEOCARBON programme (283080), and thank the researchers involved with collecting and maintaining the climate data at the Climate Research Unit, University of East Anglia, UK, and the National Center for Atmospheric Research, USA. We also acknowledge the World Climate Research Programme’s Working Group on Coupled Modelling, which is responsible for CMIP. We thank the climate modelling groups for producing and making available their model output. For CMIP the US Department of Energy’s Program for Climate Model Diagnosis and Intercomparison provides coordinating support and led development of software infrastructure in partnership with the Global Organization for Earth System Science Portals. We also thank M. Jung for providing the ‘upscaled’ NEE data used in our analysis. J.G.C. acknowledges the support of the Australian Climate Change Science Program. R.B.M. and S.W.R. were funded by the NASA Earth Science Division. C. Le Quéré and L. Cernusak provided comments and suggestions that improved the manuscript. This paper is a contribution to the Global Carbon Budget activity of the Global Carbon Project.
 
+### Authors and Affiliations
+
+1. Institute on Ecosystems and the Department of Ecology, Montana State University, Bozeman, 59717, Montana, USA
+
+   Benjamin Poulter
+2. Laboratoire des Sciences du Climat et de l’Environnement (LSCE), CEA CNRS UVSQ, 91191 Gif Sur Yvette, France,
+
+   Benjamin Poulter, Philippe Ciais, Gregoire Broquet & Frederic Chevallier
+3. Swiss Federal Research Institute WSL, Dendroclimatology, Zürcherstrasse 111, Birmensdorf 8903, Switzerland,
+
+   David Frank
+4. Oeschger Centre for Climate Change Research, University of Bern, CH-3012 Bern, Switzerland,
+
+   David Frank
+5. Department of Earth and Environment, Boston University, 685 Commonwealth Avenue, Boston, Massachusetts 02215, USA,
+
+   Ranga B. Myneni & Jian Bi
+6. Faculty of Earth and Life Sciences, VU University Amsterdam, 1085 De Boelelaan, 1081HV, Amsterdam, The Netherlands,
+
+   Niels Andela & Guido R. van der Werf
+7. Global Carbon Project, CSIRO, Marine and Atmospheric Research, Canberra, Australian Capital Territory 2601, Australia,
+
+   Josep G. Canadell
+8. ARC Centre of Excellence for Climate Systems Science & Climate Change Research Centre, University of New South Wales, Sydney, New South Wales 2052, Australia,
+
+   Yi Y. Liu
+9. Department of Ecosystem and Conservation Sciences, University of Montana, Missoula, 59812, Montana, USA
+
+   Steven W. Running
+10. College of Engineering, Computing and Mathematics, University of Exeter, Exeter EX4 4QF, UK,
+
+    Stephen Sitch
+
 ### Contributions
 
 B.P., D.F., P.C. and R.B.M. designed the analyses. J.B., F.C., G.B., D.F., R.B.M., S.W.R., S.S., G.R.v.d.W., J.G.C., Y.Y.L. and N.A. contributed data to the analyses. B.P., F.C., R.B.M., S.R. and D.F. conducted the analyses. All authors contributed to the writing of the manuscript.
+
+### Corresponding author
+
+Correspondence to [Benjamin Poulter](mailto:benjamin.poulter@montana.edu).
 
 ## Ethics declarations
 
@@ -154,6 +191,12 @@ Emissions are estimated from LPJ, and the GFAS<sup>[34](https://www.nature.com/a
 **Extended Data Table 4.** CMIP5 Earth system models from PCMDI node 9 that were accessed and where the RCP8.5 scenario (2005–2099) was merged with the historical simulation (1860–2005)
 
 Of the total ensemble, 15 models were used in the analysis because a full suite of historical and RCP8.5 simulations was available for the net biome production, air temperature and precipitation variables.
+
+## Editorial Summary
+
+### Australia driving carbon uptake
+
+Land and ocean take up around half of the annual anthropogenic carbon emissions, and a thorough understanding of this process is important for predicting future greenhouse gas concentrations and thus climate change. This study investigates the largest uptake of land carbon since atmospheric CO<sub>2</sub> measurements began in 1958. Three independent methods of global carbon budget determination point to an exceptionally large land carbon sink in response to extraordinary La Niña rainfall in semi-arid regions in the Southern Hemisphere, with almost 60% of carbon uptake attributed to the Australian ecosystem and an increase in the sensitivity of continental net carbon uptake to precipitation. Tropical rainforests have been thought to dominate the terrestrial processes driving global carbon cycle interannual variability, but this work suggests that semi-arid biomes might become the dominant drivers in future.
 
 ## References (40 total, showing 40)
 

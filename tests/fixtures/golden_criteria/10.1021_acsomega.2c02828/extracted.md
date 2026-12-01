@@ -6,12 +6,22 @@ source: "acs"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 20575
+token_estimate: 20760
 ---
 
 # General Equation to Express Changes in the Physicochemical Properties of Organic Homologues
 
+Chao-Tun Cao
+
+Key Laboratory of Theoretical Organic Chemistry and Function Molecule, Ministry of Education, School of Chemistry and Chemical Engineering, Hunan University of Science and Technology, Xiangtan 411201, China
+
+Chenzhong Cao \*
+
+Key Laboratory of Theoretical Organic Chemistry and Function Molecule, Ministry of Education, School of Chemistry and Chemical Engineering, Hunan University of Science and Technology, Xiangtan 411201, China
+
 \*Email: [czcao@hnust.edu.cn](mailto:czcao@hnust.edu.cn).
+
+[https://orcid.org/0000-0001-5224-7716](https://orcid.org/0000-0001-5224-7716)
 
 **COI Statement:** The authors declare no competing financial interest.
 
@@ -29,7 +39,7 @@ Changes in various physicochemical properties (*P*<sub>(<em>n</em>)</sub>) of or
 
 In 2021, Kontogeorgis et al. ([1](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit1)) investigated the industrial requirements for thermodynamic and transport properties, reporting that: “In terms of models, companies ideally wish for a single universal model for all/many applications, but there is understanding that this is possibly utopian. The second major wish is the need for predictive models validated on extensive experimental databases and not only on just a few available experimental data points.” This shows the importance of molecular modeling. The quantitative structure–property relationship (QSPR) method is important for understanding and predicting compound properties and it has seen rapid development. ([2](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit2),[3](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit3)) Recently, molecular dynamics and machine learning have also been used in drug design. ([4](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit4))
 
-The two key steps for developing successful QSPR models are molecular descriptor calculations and equation selection. Generally, the development of validated QSPR models first involves calculating the molecular descriptors and then, based on experimental data, selecting an appropriate number of descriptors from a large number of calculated molecular descriptors to establish the QSPR equation. ([2](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit2),5−9) In this method, descriptor screening and equation optimization are time-consuming, and the physical meaning of the resulting equations is unclear and difficult to interpret. Other methods are also available for predicting the physicochemical properties of compounds. In these methods, theoretical equations are first proposed and molecular characteristic parameters are extracted for specific compounds. Data fitting is then used to form specific application equations, such as in state equation 1 ([2](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit2))
+The two key steps for developing successful QSPR models are molecular descriptor calculations and equation selection. Generally, the development of validated QSPR models first involves calculating the molecular descriptors and then, based on experimental data, selecting an appropriate number of descriptors from a large number of calculated molecular descriptors to establish the QSPR equation. ([2](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit2),[5](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#ref5)−[9](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#ref9)) In this method, descriptor screening and equation optimization are time-consuming, and the physical meaning of the resulting equations is unclear and difficult to interpret. Other methods are also available for predicting the physicochemical properties of compounds. In these methods, theoretical equations are first proposed and molecular characteristic parameters are extracted for specific compounds. Data fitting is then used to form specific application equations, such as in state equation 1 ([2](https://pubs.acs.org/acsodf/article/7/30/26670/378916/General-Equation-to-Express-Changes-in-the#cit2))
 
 **Equation 1.**
 

@@ -6,10 +6,18 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12069
+token_estimate: 12158
 ---
 
 # Assessing the impact of drought-land cover change on global vegetation greenness and productivity
+
+## Correspondence
+
+Zhenfeng Shao ⁎ Corresponding author.
+
+## Article notes
+
+Editor: Elena Paoletti
 
 ## Abstract
 
@@ -25,7 +33,7 @@ Drought–land cover change (D-LCC) is considered to be an important stress fact
 
 ## Data availability
 
-All other data supporting the findings of this study are freely available from the following locations: GLASS LAI product, http://glass.umd.edu/LAI/MODIS/0.05D/; GLASS NPP products, http://www.glass.umd.edu/NPP/MODIS/500m/; GOSIF products, http://data.globalecology.unh.edu/data/GOSIF\_v2/; Global SPEI database, https://spei.csic.es/database.html; CRU TS v4.05 products, http://www.cru.uea.ac.uk/data/; GLEAM SM database, https://www.gleam.eu/; Land Cover Type products, https://lpdaac.usgs.gov/products/mcd12c1v006/.
+All other data supporting the findings of this study are freely available from the following locations: GLASS LAI product, [http://glass.umd.edu/LAI/MODIS/0.05D/](http://glass.umd.edu/LAI/MODIS/0.05D/;); GLASS NPP products, [http://www.glass.umd.edu/NPP/MODIS/500m/](http://www.glass.umd.edu/NPP/MODIS/500m/;); GOSIF products, [http://data.globalecology.unh.edu/data/GOSIF\_v2/](http://data.globalecology.unh.edu/data/GOSIF_v2/;); Global SPEI database, [https://spei.csic.es/database.html](https://spei.csic.es/database.html;); CRU TS v4.05 products, [http://www.cru.uea.ac.uk/data/](http://www.cru.uea.ac.uk/data/;); GLEAM SM database, [https://www.gleam.eu/](https://www.gleam.eu/;); Land Cover Type products, [https://lpdaac.usgs.gov/products/mcd12c1v006/](https://lpdaac.usgs.gov/products/mcd12c1v006/).
 
 ## 1 Introduction
 
@@ -53,37 +61,37 @@ We assess the synergistic D-LCC interactions on VG&P at the global scale using s
 
 <a id="elsevier-s0020"></a>
 
-The leaf area index (LAI), one of the most striking features of the vegetation canopy ([Dela Torre et al., 2021](#elsevier-bb0060)), denotes half of the total area of plant leaves per unit of land area ([Liang et al., 2021](#elsevier-bb0180)). As an important indicator of vegetation growth and greenness in terrestrial ecosystems ([Zhu et al., 2016](#elsevier-bb0325)), LAI plays an important role in the carbon cycle, climate model, terrestrial ecosystem simulation, and vegetation change monitoring ([Fang et al., 2019](#elsevier-bb0075)). LAI data from the Global Land Surface Satellite (GLASS) product (http://glass.umd.edu/LAI/MODIS/0.05D/), with a spatial resolution of 0.05-degree and temporal resolution of 8 days (from 2000 to 2020), have been proven to be of higher quality compared to other LAI products and precision ([Liang et al., 2021](#elsevier-bb0180); [Xiao et al., 2017](#elsevier-bb0290)).
+The leaf area index (LAI), one of the most striking features of the vegetation canopy ([Dela Torre et al., 2021](#elsevier-bb0060)), denotes half of the total area of plant leaves per unit of land area ([Liang et al., 2021](#elsevier-bb0180)). As an important indicator of vegetation growth and greenness in terrestrial ecosystems ([Zhu et al., 2016](#elsevier-bb0325)), LAI plays an important role in the carbon cycle, climate model, terrestrial ecosystem simulation, and vegetation change monitoring ([Fang et al., 2019](#elsevier-bb0075)). LAI data from the Global Land Surface Satellite (GLASS) product ([http://glass.umd.edu/LAI/MODIS/0.05D/](http://glass.umd.edu/LAI/MODIS/0.05D/)), with a spatial resolution of 0.05-degree and temporal resolution of 8 days (from 2000 to 2020), have been proven to be of higher quality compared to other LAI products and precision ([Liang et al., 2021](#elsevier-bb0180); [Xiao et al., 2017](#elsevier-bb0290)).
 
 #### 2.1.2 Net primary productivity (NPP)
 
 <a id="elsevier-s0025"></a>
 
-Net primary productivity (NPP) is defined as the amount of atmospheric carbon fixed in living plants per unit time per unit surface area ([Gui et al., 2021](#elsevier-bb0120); [Zhao and Running, 2010](#elsevier-bb0315); [Zhuang et al., 2022a](#elsevier-bb0330)). As an important parameter of terrestrial productivity and net carbon storage, NPP is an important indicator for the global carbon cycle and for evaluating the sustainable development of terrestrial ecosystems ([Xiao et al., 2019](#elsevier-bb0295)). The NPP product from GLASS was derived using an efficiency model (EC-LUE), considering long-term climate change ([Zheng et al., 2020](#elsevier-bb0320)) (http://glass.umd.edu/NPP/MODIS/500m/). GLASS NPP products span from 2000 to 2020 with a spatial resolution of 500 m and temporal resolution of 8 days (annual products are also available).
+Net primary productivity (NPP) is defined as the amount of atmospheric carbon fixed in living plants per unit time per unit surface area ([Gui et al., 2021](#elsevier-bb0120); [Zhao and Running, 2010](#elsevier-bb0315); [Zhuang et al., 2022a](#elsevier-bb0330)). As an important parameter of terrestrial productivity and net carbon storage, NPP is an important indicator for the global carbon cycle and for evaluating the sustainable development of terrestrial ecosystems ([Xiao et al., 2019](#elsevier-bb0295)). The NPP product from GLASS was derived using an efficiency model (EC-LUE), considering long-term climate change ([Zheng et al., 2020](#elsevier-bb0320)) ([http://glass.umd.edu/NPP/MODIS/500m/](http://glass.umd.edu/NPP/MODIS/500m/)). GLASS NPP products span from 2000 to 2020 with a spatial resolution of 500 m and temporal resolution of 8 days (annual products are also available).
 
 #### 2.1.3 Solar-induced chlorophyll fluorescence (SIF)
 
 <a id="elsevier-s0030"></a>
 
-Solar-induced chlorophyll fluorescence (SIF) is an effective optical signal to quantify vegetation photosynthesis on varying spatial scales ([Malenovský et al., 2021](#elsevier-bb0190); [Zhang et al., 2020](#elsevier-bb0310)), with significant spatiotemporal consistency between vegetation greenness and terrestrial ecosystem NPP on a global scale ([Sun et al., 2017](#elsevier-bb0270); [Zhang et al., 2016](#elsevier-bb0305)). We choose SIF as a supplementary proxy for LAI and NPP (http://data.globalecology.unh.edu/data/GOSIF\_v2/) ([Dang et al., 2022](#elsevier-bb0050); [Li and Xiao, 2019](#elsevier-bb0155)). The SIF products span from 2001 to 2020 with a spatial resolution of 0.05° and temporal resolution of 8 days (monthly and annual products are also available).
+Solar-induced chlorophyll fluorescence (SIF) is an effective optical signal to quantify vegetation photosynthesis on varying spatial scales ([Malenovský et al., 2021](#elsevier-bb0190); [Zhang et al., 2020](#elsevier-bb0310)), with significant spatiotemporal consistency between vegetation greenness and terrestrial ecosystem NPP on a global scale ([Sun et al., 2017](#elsevier-bb0270); [Zhang et al., 2016](#elsevier-bb0305)). We choose SIF as a supplementary proxy for LAI and NPP ([http://data.globalecology.unh.edu/data/GOSIF\_v2/](http://data.globalecology.unh.edu/data/GOSIF_v2/)) ([Dang et al., 2022](#elsevier-bb0050); [Li and Xiao, 2019](#elsevier-bb0155)). The SIF products span from 2001 to 2020 with a spatial resolution of 0.05° and temporal resolution of 8 days (monthly and annual products are also available).
 
 #### 2.1.4 Standardized precipitation evapotranspiration index (SPEI)
 
 <a id="elsevier-s0035"></a>
 
-Drought severity is quantified using the multiscalar standardized precipitation evapotranspiration index (SPEI) ([Schwalm et al., 2017](#elsevier-bb0240)). SPEI also considers the influence of temperature and precipitation conditions on drought development and has a flexible temporal scale; therefore, it has been widely used in large-scale and long-term meteorological drought monitoring ([Deng et al., 2021](#elsevier-bb0065)). SPEI on different temporal scales reflects the drought state of different temporal lengths. Short-term SPEI is suitable for monitoring drought formation, while long-term SPEI focuses on monitoring drought persistence ([Zhai et al., 2020](#elsevier-bb0300)). In this study, we used the SPEI-annual (the SPEI-12 of December) to characterize interannual drought ([Jiao et al., 2021](#elsevier-bb0150)). We reproduced the monthly SPEI global dataset using the SPEI package in the R software, with a 0.5° spatial resolution from 1901 to 2020 ([Beguería et al., 2010](#elsevier-bb0020); [Vicente-Serrano et al., 2010](#elsevier-bb0275)). The input datasets to derive SPEI are monthly precipitation and potential evapotranspiration (derived from the website of the Climatic Research Unit (CRU) TS v4.05 (http://www.cru.uea.ac.uk/data/).
+Drought severity is quantified using the multiscalar standardized precipitation evapotranspiration index (SPEI) ([Schwalm et al., 2017](#elsevier-bb0240)). SPEI also considers the influence of temperature and precipitation conditions on drought development and has a flexible temporal scale; therefore, it has been widely used in large-scale and long-term meteorological drought monitoring ([Deng et al., 2021](#elsevier-bb0065)). SPEI on different temporal scales reflects the drought state of different temporal lengths. Short-term SPEI is suitable for monitoring drought formation, while long-term SPEI focuses on monitoring drought persistence ([Zhai et al., 2020](#elsevier-bb0300)). In this study, we used the SPEI-annual (the SPEI-12 of December) to characterize interannual drought ([Jiao et al., 2021](#elsevier-bb0150)). We reproduced the monthly SPEI global dataset using the SPEI package in the R software, with a 0.5° spatial resolution from 1901 to 2020 ([Beguería et al., 2010](#elsevier-bb0020); [Vicente-Serrano et al., 2010](#elsevier-bb0275)). The input datasets to derive SPEI are monthly precipitation and potential evapotranspiration (derived from the website of the Climatic Research Unit (CRU) TS v4.05 ([http://www.cru.uea.ac.uk/data/](http://www.cru.uea.ac.uk/data/)).
 
 #### 2.1.5 Soil moisture (SM)
 
 <a id="elsevier-s0040"></a>
 
-Soil moisture (SM) is an important parameter for understanding the interactions and feedbacks of the atmosphere and the Earth's surface through the energy and water cycles and plays a key role in drought monitoring and prediction ([Li et al., 2021b](#elsevier-bb0170)). SM variability and trends reduce the present land VG&P ([Aghakouchak et al., 2015](#elsevier-bb0010); [Green et al., 2019](#elsevier-bb0115)). The SM products used in this study are from global land evaporation Amsterdam model v3.5a (GLEAM) root-zone soil moisture (SMroot) and surface soil moisture (SMsurf) (https://www.gleam.eu/). SM products span from 1980 to 2020, with a spatial resolution of 0.25° and temporal resolution of the day ([Martens et al., 2017](#elsevier-bb0200); [Miralles et al., 2011](#elsevier-bb0205)).
+Soil moisture (SM) is an important parameter for understanding the interactions and feedbacks of the atmosphere and the Earth's surface through the energy and water cycles and plays a key role in drought monitoring and prediction ([Li et al., 2021b](#elsevier-bb0170)). SM variability and trends reduce the present land VG&P ([Aghakouchak et al., 2015](#elsevier-bb0010); [Green et al., 2019](#elsevier-bb0115)). The SM products used in this study are from global land evaporation Amsterdam model v3.5a (GLEAM) root-zone soil moisture (SMroot) and surface soil moisture (SMsurf) ([https://www.gleam.eu/](https://www.gleam.eu/)). SM products span from 1980 to 2020, with a spatial resolution of 0.25° and temporal resolution of the day ([Martens et al., 2017](#elsevier-bb0200); [Miralles et al., 2011](#elsevier-bb0205)).
 
 #### 2.1.6 Land cover type (LC)
 
 <a id="elsevier-s0045"></a>
 
-Land cover type (LC) represents spatial information on different types of physical coverage of the Earth's surface, e.g., forests, grasslands, croplands, lakes, and wetlands ([Li et al., 2022](#elsevier-bb0175); [Song et al., 2018](#elsevier-bb0250)). LC products are derived from MODIS-derived global land cover type products, i.e., MCD12C1 ([Sulla-Menashe et al., 2019](#elsevier-bb0265)) (https://lpdaac.usgs.gov/products/mcd12c1v006/). The LC products used in this study are yearly products spanning from 2000 to 2020, with a spatial resolution of 0.05°.
+Land cover type (LC) represents spatial information on different types of physical coverage of the Earth's surface, e.g., forests, grasslands, croplands, lakes, and wetlands ([Li et al., 2022](#elsevier-bb0175); [Song et al., 2018](#elsevier-bb0250)). LC products are derived from MODIS-derived global land cover type products, i.e., MCD12C1 ([Sulla-Menashe et al., 2019](#elsevier-bb0265)) ([https://lpdaac.usgs.gov/products/mcd12c1v006/](https://lpdaac.usgs.gov/products/mcd12c1v006/)). The LC products used in this study are yearly products spanning from 2000 to 2020, with a spatial resolution of 0.05°.
 
 ### 2.2 Methods
 
@@ -368,7 +376,7 @@ Thanks sincerely to Wenping Yuan, Liang Shunlin, Jingfeng Xiao, Xing Li, Mengxia
 
 <a id="elsevier-s0130"></a>
 
-Supplementary data to this article can be found online at https://doi.org/10.1016/j.scitotenv.2022.158499.
+Supplementary data to this article can be found online at [https://doi.org/10.1016/j.scitotenv.2022.158499](https://doi.org/10.1016/j.scitotenv.2022.158499).
 
 ## Supplementary Materials
 

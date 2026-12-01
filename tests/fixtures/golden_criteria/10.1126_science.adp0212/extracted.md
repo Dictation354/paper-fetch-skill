@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7742
+token_estimate: 8154
 ---
 
 # Anthropogenic amplification of precipitation variability over the past century
@@ -142,6 +142,44 @@ References ([*50*](https://www.science.org/doi/10.1126/science.adp0212#R50)–[*
 ## Correction
 
 **Correction (8 August 2024):** [Figures 1 and 4, A to C](https://www.science.org/doi/10.1126/science.adp0212#F1), have been updated. The only difference is that national boundaries on the background maps (previous map database provided by the NCAR Command Language software) have been removed. This does not affect the research results and conclusions.
+
+**Wenxia Zhang**
+
+State Key Laboratory of Numerical Modeling for Atmospheric Sciences and Geophysical Fluid Dynamics, Institute of Atmospheric Physics, Chinese Academy of Sciences, Beijing, China.
+
+**Wenxia Zhang** Roles: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Software, Supervision, Validation, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Tianjun Zhou**
+
+State Key Laboratory of Numerical Modeling for Atmospheric Sciences and Geophysical Fluid Dynamics, Institute of Atmospheric Physics, Chinese Academy of Sciences, Beijing, China.
+
+College of Earth and Planetary Sciences, University of Chinese Academy of Sciences, Beijing, China.
+
+**Tianjun Zhou** Roles: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Supervision, Validation, and Writing - review & editing.
+
+**Peili Wu**
+
+Met Office Hadley Centre, Exeter, UK.
+
+**Peili Wu** Roles: Conceptualization, Supervision, and Writing - review & editing.
+
+#### Funding Information
+
+[National Natural Science Foundation of China](https://dx.doi.org/10.13039/501100001809): 41988101
+
+[National Natural Science Foundation of China](https://dx.doi.org/10.13039/501100001809): 42275038
+
+National Key Research and Development Program of China: 2020YFA0608904
+
+National Key Research and Development Program of China: 2023YFF0805202
+
+China Meteorological Administration Climate Change Special Program: QBZ202306
+
+#### Notes
+
+\*
+
+**Tianjun Zhou** Corresponding author. Email: [zhoutj@lasg.iap.ac.cn](mailto:zhoutj@lasg.iap.ac.cn)
 
 ## References (61 total, showing 61)
 

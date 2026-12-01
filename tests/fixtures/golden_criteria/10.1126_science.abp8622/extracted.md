@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17080
+token_estimate: 19715
 ---
 
 # The drivers and impacts of Amazon forest degradation
@@ -200,6 +200,290 @@ Tables S1 and S2
 ## Correction
 
 **Correction (16 February 2023):** A funder has been added to the Acknowledgments.
+
+**David M. Lapola**
+
+Laboratório de Ciência do Sistema Terrestre – LabTerra, Centro de Pesquisas Meteorológicas e Climáticas Aplicadas à Agricultura - CEPAGRI, Universidade Estadual de Campinas, Campinas, SP, Brazil.
+
+**David M. Lapola** Roles: Conceptualization, Data curation, Funding acquisition, Methodology, Project administration, Resources, Supervision, Writing - original draft, and Writing - review & editing.
+
+**Patricia Pinho**
+
+Instituto de Pesquisas Ambientais da Amazônia, Brasília, DF, Brazil.
+
+**Patricia Pinho** Roles: Conceptualization, Funding acquisition, Investigation, Methodology, Project administration, Supervision, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Jos Barlow**
+
+Lancaster Environment Centre, Lancaster University, Lancaster, UK.
+
+**Jos Barlow** Roles: Conceptualization, Methodology, Project administration, Supervision, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Luiz E. O. C. Aragão**
+
+Instituto Nacional de Pesquisas Espaciais, São José dos Campos, SP, Brazil.
+
+Geography, University of Exeter, Exeter, UK.
+
+**Luiz E. O. C. Aragão** Roles: Conceptualization, Investigation, Methodology, Project administration, Supervision, Validation, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Erika Berenguer**
+
+Lancaster Environment Centre, Lancaster University, Lancaster, UK.
+
+Environmental Change Institute, University of Oxford, Oxford, UK.
+
+**Erika Berenguer** Roles: Conceptualization, Methodology, and Writing - original draft.
+
+**Rachel Carmenta**
+
+University of East Anglia, Norwich, UK.
+
+**Rachel Carmenta** Roles: Conceptualization, Methodology, Validation, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Hannah M. Liddy**
+
+Columbia Climate School, Columbia University, New York, NY, USA.
+
+NASA Goddard Institute for Space Studies, New York, NY, USA.
+
+**Hannah M. Liddy** Roles: Conceptualization, Funding acquisition, Project administration, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Hugo Seixas**
+
+Laboratório de Ciência do Sistema Terrestre – LabTerra, Centro de Pesquisas Meteorológicas e Climáticas Aplicadas à Agricultura - CEPAGRI, Universidade Estadual de Campinas, Campinas, SP, Brazil.
+
+**Hugo Seixas** Roles: Conceptualization, Formal analysis, Investigation, Methodology, Software, Validation, Visualization, and Writing - review & editing.
+
+**Camila V. J. Silva**
+
+Instituto de Pesquisas Ambientais da Amazônia, Brasília, DF, Brazil.
+
+Lancaster Environment Centre, Lancaster University, Lancaster, UK.
+
+BeZero Carbon Ltd, London, UK.
+
+**Camila V. J. Silva** Roles: Conceptualization, Data curation, Formal analysis, Methodology, Software, Validation, Visualization, and Writing - original draft.
+
+**Celso H. L. Silva-Junior**
+
+Institute of Environment and Sustainability, University of California, Los Angeles, CA, USA.
+
+Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA, USA.
+
+Programa de Pós-graduação em Biodiversidade e Conservação, Universidade Federal do Maranhão - UFMA, São Luís, MA, Brazil.
+
+**Celso H. L. Silva-Junior** Roles: Conceptualization, Formal analysis, Investigation, Methodology, Software, Validation, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Ane A. C. Alencar**
+
+Instituto de Pesquisas Ambientais da Amazônia, Brasília, DF, Brazil.
+
+**Ane A. C. Alencar** Roles: Conceptualization, Methodology, and Validation.
+
+**Liana O. Anderson**
+
+Centro Nacional de Monitoramento e Alertas de Desastres Naturais, São José dos Campos, SP, Brazil.
+
+**Liana O. Anderson** Roles: Conceptualization, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Dolors Armenteras**
+
+Universidad Nacional de Colombia, Bogotá, Colombia.
+
+**Dolors Armenteras** Roles: Conceptualization, Investigation, Methodology, Validation, and Writing - review & editing.
+
+**Victor Brovkin**
+
+Max Planck Institute for Meteorology, Hamburg, Germany.
+
+**Victor Brovkin** Roles: Conceptualization, Software, and Writing - original draft.
+
+**Kim Calders**
+
+Computational & Applied Vegetation Ecology Laboratory, Department of Environment, Ghent University, Belgium.
+
+School of Forest Sciences, University of Eastern Finland, Joensuu, Finland.
+
+**Kim Calders** Roles: Conceptualization and Writing - review & editing.
+
+**Jeffrey Chambers**
+
+Lawrence Berkeley National Laboratory, Berkeley, CA, USA.
+
+**Jeffrey Chambers** Roles: Conceptualization and Writing - review & editing.
+
+**Louise Chini**
+
+University of Maryland, College Park, MD, USA.
+
+**Louise Chini** Roles: Conceptualization and Writing - review & editing.
+
+**Marcos H. Costa**
+
+Universidade Federal de Viçosa, Viçosa, MG, Brazil.
+
+**Marcos H. Costa** Roles: Conceptualization and Writing - review & editing.
+
+**Bruno L. Faria**
+
+Instituto Federal de Educação, Ciência e Tecnologia do Norte de Minas Gerais, Diamantina, MG, Brazil.
+
+**Bruno L. Faria** Roles: Data curation, Formal analysis, Resources, Software, Visualization, and Writing - review & editing.
+
+**Philip M. Fearnside**
+
+Instituto Nacional de Pesquisas da Amazônia, Manaus, AM, Brazil.
+
+**Philip M. Fearnside** Role: Writing - review & editing.
+
+**Joice Ferreira**
+
+Empresa Brasileira de Pesquisa Agropecuária, Belém, PA, Brazil.
+
+**Luciana Gatti**
+
+Instituto Nacional de Pesquisas Espaciais, São José dos Campos, SP, Brazil.
+
+**Luciana Gatti** Roles: Conceptualization, Investigation, Methodology, Resources, Writing - original draft, and Writing - review & editing.
+
+**Victor Hugo Gutierrez-Velez**
+
+Temple University, Philadelphia, PA, USA.
+
+**Victor Hugo Gutierrez-Velez** Roles: Conceptualization, Funding acquisition, Methodology, and Writing - review & editing.
+
+**Zhangang Han**
+
+Beijing Normal University, Beijing, China.
+
+**Zhangang Han** Roles: Conceptualization, Methodology, and Writing - review & editing.
+
+**Kathleen Hibbard**
+
+National Aeronautics and Space Administration Headquarters, Washington, DC, USA.
+
+**Kathleen Hibbard** Roles: Conceptualization, Methodology, Validation, Writing - original draft, and Writing - review & editing.
+
+**Charles Koven**
+
+Lawrence Berkeley National Laboratory, Berkeley, CA, USA.
+
+**Charles Koven** Role: Writing - review & editing.
+
+**Peter Lawrence**
+
+National Center for Atmospheric Research, Boulder, CO, USA.
+
+**Peter Lawrence** Roles: Conceptualization, Methodology, and Writing - review & editing.
+
+**Julia Pongratz**
+
+Max Planck Institute for Meteorology, Hamburg, Germany.
+
+Ludwig-Maximilians University of Munich, Munich, Germany.
+
+**Julia Pongratz** Roles: Conceptualization, Investigation, Methodology, Writing - original draft, and Writing - review & editing.
+
+**Bruno T. T. Portela**
+
+Instituto Nacional de Pesquisas da Amazônia, Manaus, AM, Brazil.
+
+**Bruno T. T. Portela** Roles: Data curation and Resources.
+
+**Mark Rounsevell**
+
+Karlsruhe Institute of Technology, Karlsruhe, Germany.
+
+University of Edinburgh, Edinburgh, UK.
+
+**Mark Rounsevell** Roles: Conceptualization, Investigation, Methodology, Validation, Visualization, Writing - original draft, and Writing - review & editing.
+
+**Alex C. Ruane**
+
+NASA Goddard Institute for Space Studies, New York, NY, USA.
+
+**Alex C. Ruane** Roles: Conceptualization and Writing - original draft.
+
+**Rüdiger Schaldach**
+
+University of Kassel, Kassel, Germany.
+
+**Rüdiger Schaldach** Roles: Conceptualization, Methodology, Writing - original draft, and Writing - review & editing.
+
+**Sonaira S. da Silva**
+
+Universidade Federal do Acre, Cruzeiro do Sul, AC, Brazil.
+
+**Sonaira S. da Silva** Roles: Conceptualization, Visualization, and Writing - review & editing.
+
+**Celso von Randow**
+
+Instituto Nacional de Pesquisas Espaciais, São José dos Campos, SP, Brazil.
+
+**Celso von Randow** Roles: Conceptualization, Methodology, and Visualization.
+
+**Wayne S. Walker**
+
+Woodwell Climate Research Center, Falmouth, MA, USA.
+
+**Wayne S. Walker** Roles: Conceptualization, Methodology, and Writing - review & editing.
+
+#### Funding Information
+
+[ASCRS Research Foundation](https://dx.doi.org/10.13039/100005930): 01.02.016301.00289/2021
+
+[University of Kentucky](https://dx.doi.org/10.13039/100007472): NE/S01084X/1
+
+[São Paulo Research Foundation](https://dx.doi.org/10.13039/501100001807): 2015/02537-7
+
+[São Paulo Research Foundation](https://dx.doi.org/10.13039/501100001807): 2020/08940-6
+
+[São Paulo Research Foundation](https://dx.doi.org/10.13039/501100001807): 2020/08916
+
+[São Paulo Research Foundation](https://dx.doi.org/10.13039/501100001807): 2016/02018-2
+
+[São Paulo Research Foundation](https://dx.doi.org/10.13039/501100001807): 2020/16457-3
+
+[Conselho Nacional de Desenvolvimento Científico e Tecnológico](https://dx.doi.org/10.13039/501100003593): 309074/2021-5
+
+[Conselho Nacional de Desenvolvimento Científico e Tecnológico](https://dx.doi.org/10.13039/501100003593): 441949/2018-5
+
+[Conselho Nacional de Desenvolvimento Científico e Tecnológico](https://dx.doi.org/10.13039/501100003593): 314242/2021-0
+
+[Conselho Nacional de Desenvolvimento Científico e Tecnológico](https://dx.doi.org/10.13039/501100003593): 314416/2020-0
+
+[Conselho Nacional de Desenvolvimento Científico e Tecnológico](https://dx.doi.org/10.13039/501100003593): 441949/2018-5
+
+[Conselho Nacional de Desenvolvimento Científico e Tecnológico](https://dx.doi.org/10.13039/501100003593): 409531/2021-9
+
+[Conselho Nacional de Desenvolvimento Científico e Tecnológico](https://dx.doi.org/10.13039/501100003593): 314473/2020-3
+
+[Conselho Nacional de Desenvolvimento Científico e Tecnológico](https://dx.doi.org/10.13039/501100003593): 314780/2020-3
+
+[Conselho Nacional de Desenvolvimento Científico e Tecnológico](https://dx.doi.org/10.13039/501100003593): 312450/2021-4
+
+[Conselho Nacional de Desenvolvimento Científico e Tecnológico](https://dx.doi.org/10.13039/501100003593): 314780/2020-3
+
+[São Paulo Research Foundation](https://dx.doi.org/10.13039/501100001807): 2020/15230-5
+
+[São Paulo Research Foundation](https://dx.doi.org/10.13039/501100001807): 2020/08916-8
+
+[Conselho Nacional de Desenvolvimento Científico e Tecnológico](https://dx.doi.org/10.13039/501100003593): 441949/2018-5
+
+[Conselho Nacional de Desenvolvimento Científico e Tecnológico](https://dx.doi.org/10.13039/501100003593): 314473/2020-3
+
+Sem Flama: 441573/2020-7
+
+Group on Earth Observations Work Program Number: 80NSSC18K0339
+
+Group on Earth Observations Work Programme Number: 80NSSC18K0339
+
+#### Notes
+
+\*
+
+**David M. Lapola** Corresponding author. Email: [dmlapola@unicamp.br](mailto:dmlapola@unicamp.br)
 
 ## References (130 total, showing 130)
 

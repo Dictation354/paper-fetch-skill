@@ -294,3 +294,49 @@ def test_captured_iop_supplementary_index_and_blocked_article_preserve_public_sc
     assert data["availability_diagnostics"]["accepted"] is False
     assert "From simple micelles" in data["abstract_text"]
     assert "The computer you are using" not in md
+
+
+def test_iop_research_list_in_references_named_section_stays_in_body(tmp_path):
+    from bs4 import BeautifulSoup
+
+    from tests.golden_corpus import build_article_from_fixture as replay_variant
+    from tests.support.markdown_presentation import visible_markdown
+
+    fixture = golden_corpus_fixture_for_doi(IOP_SAMPLE_DOI)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    listing = source.select_one(".wd-jnl-art-full-text ul.wd-inline-list")
+    items = [
+        item.get_text(" ", strip=True)
+        for item in listing.find_all("li", recursive=False)
+    ]
+    assert len(items) > 1 and source.select_one("#references-wrapper .loading-icon")
+    scope = source.new_tag(
+        "section", attrs={"class": "references", "data-title": "References"}
+    )
+    listing.wrap(scope)
+    heading = source.new_tag("h3", id="research-references")
+    heading.string = "References"
+    scope.insert(0, heading)
+    path = tmp_path / "article.html"
+    path.write_text(str(source))
+    binding = dict(fixture.baseline_input, path=str(path))
+    variant = replay_variant(
+        replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+    )
+    canonical = build_article_from_fixture(fixture)
+    assert variant.references == canonical.references
+    section = next(
+        s for s in variant.sections if s.source_selector == "#research-references"
+    )
+    assert section.kind == "body"
+    for refs in ("none", "all"):
+        output = visible_markdown(
+            variant.to_ai_markdown(include_refs=refs, max_tokens="full_text")
+        )
+        cursor = 0
+        for item in items:
+            # The source uses a separate span for the parenthesized list marker.
+            wording = " ".join(re.sub(r"^\([a-z]\)\s*", "", item).split())
+            assert output.count(wording) == 1
+            cursor = output.index(wording, cursor) + len(wording)
+        assert "Please wait… references are loading." not in output

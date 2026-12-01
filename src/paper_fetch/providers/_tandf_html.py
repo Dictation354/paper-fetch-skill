@@ -19,6 +19,7 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 from ..extraction.html import assets as html_assets
 from ..extraction.html.assets.figures import _figure_assets_from_soup_node
 from ..extraction.html.assets.supplementary import _supplementary_asset_from_anchor
+from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.signals import HtmlExtractionFailure, detect_html_block
 from ..extraction.markdown_render.formulas import (
@@ -86,7 +87,7 @@ TANDF_DOM_CHROME_SELECTORS = (
     "style",
     "#mathJaxToggle",
     "#embedded-pdf-target",
-    ".pb-dropzone",
+    ".pb-dropzone .widget.scholix-links",
     ".figureView .show-full-size",
     ".figureView .long-desc button.show-more",
     ".tableView .tableDownloadOption",
@@ -572,78 +573,8 @@ def _prefer_mathml_over_formula_placeholders(container: Any) -> None:
             placeholder.decompose()
 
 
-def _mathml_operator_text(node: Any) -> str:
-    if not isinstance(node, Tag) or normalize_text(node.name or "").lower() != "mo":
-        return ""
-    return normalize_text(node.get_text("", strip=True))
-
-
-def _new_mathml_operator(value: str) -> Tag | None:
-    fragment = BeautifulSoup(f"<mo>{value}</mo>", choose_parser())
-    node = fragment.find("mo")
-    return node.extract() if isinstance(node, Tag) else None
-
-
-def _restore_tandf_complex_tuple_commas(wrapper: Tag) -> None:
-    for fenced in wrapper.find_all("mfenced"):
-        if normalize_text(str(fenced.get("open") or "")) != "⟨":
-            continue
-        for row in fenced.find_all("mrow"):
-            children = [child for child in row.children if isinstance(child, Tag)]
-            for current, following in zip(children, children[1:], strict=False):
-                if current.find("msup") is None or following.name != "mn":
-                    continue
-                comma = _new_mathml_operator(",")
-                if isinstance(comma, Tag):
-                    current.insert_after(comma)
-
-
-def _strip_promoted_formula_leading_punctuation(wrapper: Tag) -> None:
-    sibling = wrapper.next_sibling
-    while sibling is not None:
-        following = sibling.next_sibling
-        if isinstance(sibling, NavigableString):
-            raw_text = str(sibling)
-            if not normalize_text(raw_text):
-                sibling = following
-                continue
-            cleaned = re.sub(r"^\s*[.,;:]\s*", " ", raw_text, count=1)
-            if cleaned != raw_text:
-                sibling.replace_with(cleaned)
-            return
-        if isinstance(sibling, Tag) and "NLM_disp-formula-image" in set(
-            sibling.get("class") or ()
-        ):
-            sibling = following
-            continue
-        return
-
-
-def _separate_tandf_inline_formula_punctuation(container: Tag) -> None:
-    for wrapper in container.select(".NLM_disp-formula"):
-        if "disp-formula" in (wrapper.get("class") or []):
-            continue
-        math = wrapper.find("math")
-        if not isinstance(math, Tag):
-            continue
-        children = [child for child in math.children if isinstance(child, Tag)]
-        trailing_space: list[Tag] = []
-        while children and children[-1].name == "mspace":
-            trailing_space.append(children.pop())
-        if (
-            children
-            and children[-1].name == "mo"
-            and children[-1].text in {",", ";", ":"}
-        ):
-            punctuation = children[-1].get_text()
-            children[-1].decompose()
-            for space in trailing_space:
-                space.decompose()
-            math.insert_after(punctuation + (" " if trailing_space else ""))
-
-
 def _normalize_tandf_formula_containers(container: Any) -> None:
-    """Repair bounded publisher MathML artifacts before shared conversion."""
+    """Retain source equation labels and display alignment tables as blocks."""
 
     if not isinstance(container, Tag):
         return
@@ -653,7 +584,6 @@ def _normalize_tandf_formula_containers(container: Any) -> None:
             number = re.fullmatch(r"\((\d+[A-Za-z]?)\)", normalize_text(label.text))
             if number:
                 wrapper["data-equation-label"] = f"Equation {number.group(1)}."
-    promoted_wrappers: list[Tag] = []
     for wrapper in container.select(".NLM_disp-formula"):
         if wrapper.find("mtable") is not None:
             classes = list(wrapper.get("class") or ())
@@ -661,60 +591,6 @@ def _normalize_tandf_formula_containers(container: Any) -> None:
                 wrapper["class"] = [c for c in classes if c != "inline-formula"] + [
                     "disp-formula"
                 ]
-                promoted_wrappers.append(wrapper)
-            _restore_tandf_complex_tuple_commas(wrapper)
-    for wrapper in promoted_wrappers:
-        _strip_promoted_formula_leading_punctuation(wrapper)
-
-    for fenced in container.find_all("mfenced"):
-        close = normalize_text(str(fenced.get("close") or ")"))
-        descendants = [node for node in fenced.find_all(True) if isinstance(node, Tag)]
-        trailing = descendants[-1] if descendants else None
-        if (
-            isinstance(trailing, Tag)
-            and trailing.find_parent("mfenced") is fenced
-            and _mathml_operator_text(trailing) == close
-        ):
-            trailing.decompose()
-
-    for math in container.find_all("math"):
-        direct_children = [child for child in math.children if isinstance(child, Tag)]
-        root_starts_with_open = bool(
-            direct_children
-            and _mathml_operator_text(direct_children[0]) in {"(", "[", "{"}
-        )
-        if not root_starts_with_open:
-            for index in range(1, len(direct_children) - 1):
-                previous = _mathml_operator_text(direct_children[index - 1])
-                current = _mathml_operator_text(direct_children[index])
-                following = _mathml_operator_text(direct_children[index + 1])
-                if (
-                    current
-                    in {
-                        ")",
-                        "]",
-                        "}",
-                    }
-                    and previous == current
-                    and following == "="
-                ):
-                    direct_children[index].decompose()
-
-        for superscript in math.find_all("msup"):
-            children = [
-                child for child in superscript.children if isinstance(child, Tag)
-            ]
-            if len(children) < 2:
-                continue
-            exponent = children[1]
-            operators = [
-                _mathml_operator_text(node) for node in exponent.find_all("mo")
-            ]
-            missing_closers = operators.count("(") - operators.count(")")
-            for _ in range(max(0, min(missing_closers, 4))):
-                closing = _new_mathml_operator(")")
-                if isinstance(closing, Tag):
-                    exponent.append(closing)
 
 
 def _normalize_tandf_figure_containers(container: Any) -> None:
@@ -902,7 +778,6 @@ def tandf_before_block_normalization(container: Any) -> None:
     _normalize_tandf_reference_controls(container)
     _decompose_matching(container)
     _normalize_tandf_formula_containers(container)
-    _separate_tandf_inline_formula_punctuation(container)
     _prefer_mathml_over_formula_placeholders(container)
     _normalize_tandf_figure_containers(container)
 
@@ -1380,7 +1255,22 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     ):
         node["data-paper-fetch-source"] = source_selector(node)
     mark_source_selectors(root)
-    _hydrate_tandf_embedded_tables(body, soup)
+    if _hydrate_tandf_embedded_tables(body, soup):
+        prepare_retained_object_links(root, source_url)
+    # Compare paired captions before citation controls and links are rewritten.
+    for table in body.select(".tableView"):
+        caption = table.select_one(
+            ":scope > table[data-paper-fetch-hydrated-table] > caption"
+        )
+        external = table.select_one(":scope > .tableCaption .captionText")
+        if caption is not None and external is not None:
+            copy = caption.select_one(".captionText") or caption
+            if render_retained_text_from_html(
+                copy, source_url=source_url
+            ) == render_retained_text_from_html(external, source_url=source_url) and [
+                n["data-rid"] for n in copy.select("[data-rid]")
+            ] == [n["data-rid"] for n in external.select("[data-rid]")]:
+                copy.decompose()
     _hydrate_tandf_figure_originals(body, soup)
     keywords = [
         a.get_text(" ", strip=True) for a in root.select(".hlFld-KeywordText a.kwd-btn")
@@ -1453,10 +1343,6 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         table["data-paper-fetch-nonprose"] = "1"
         external = table.select_one(":scope > .tableCaption .captionText")
         if external:
-            if redundant := table.select_one(
-                ":scope > table[data-paper-fetch-hydrated-table] > caption"
-            ):
-                redundant.decompose()
             for label in external.select(".captionLabel"):
                 label.name = "strong"
     for foot in root.select(".NLM_table-wrap-foot"):
@@ -1470,6 +1356,35 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         evidence=evidence,
         render_table_cell=render_source_table_cell,
     )
+    author_sections = []
+    for entry in soup.select(".literatumAuthors .NLM_contrib-group .entryAuthor"):
+        name = entry.select_one(":scope > a.author")
+        overlay = entry.select_one(":scope > .overlay")
+        if name is None or overlay is None:
+            continue
+        details = deepcopy(overlay)
+        details.name = "div"
+        for control in details.select(
+            "a.author-extra-info[data-behaviour=scroll], a.orcid-author > img[title='ORCID Icon']"
+        ):
+            control.decompose()
+        for group in details.select(":scope > .corr-sec"):
+            group.name = "div"
+            for label in group.select(":scope > .heading"):
+                label.append(" ")
+        for link in details.select(":scope > a.orcid-author"):
+            link.wrap(soup.new_tag("div"))
+        if text := render_retained_text_from_html(details, source_url=source_url):
+            author_sections.append(
+                Section(
+                    "",
+                    2,
+                    "front_matter",
+                    normalize_text(name.get_text(" ", strip=True)) + "\n\n" + text,
+                    source_selector(entry),
+                )
+            )
+    sections[:0] = author_sections
     for translated in reversed(
         soup.select(".literatumPublicationTitle .NLM_trans-title-group[lang] > h1")
     ):

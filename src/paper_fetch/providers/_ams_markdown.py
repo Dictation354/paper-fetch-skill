@@ -6,7 +6,7 @@ import re
 
 from ..common_patterns import FIGURE_LABEL_PATTERN, TABLE_LABEL_PATTERN
 from ..utils import normalize_text
-from ._ams_authors import extract_authors
+from ._ams_authors import affiliation_sections, extract_authors
 from ._ams_references import meta_references, take_references
 
 BODY_SELECTOR = '#contentRoot, #articleBody, #bodymatter, [property="articleBody"], [itemprop="articleBody"], .article__body, .article__fulltext, .article-body, .articleFullText, .NLM_body, .component-content-html, section.body'
@@ -196,7 +196,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         for n in scope.select("#articleBody > .keywords > a")
     ]
     evidence: list[Section] = []
-    sections: list[Section] = []
+    sections = affiliation_sections(soup, source_url)
     losses = SemanticLosses()
     for root in roots:
         for n in [
@@ -211,7 +211,6 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
                 or set(n.get("class", [])) & {"footnoteGroup", "refSection"}
                 or n.get("id") == "bibliography"
                 or n.get("role") == "doc-bibliography"
-                or (n.name == "section" and n.get("data-title") == "References")
             ):
                 n["data-paper-fetch-section-kind"] = "back_matter"
             elif (

@@ -7,7 +7,7 @@ from copy import deepcopy
 from dataclasses import asdict
 from functools import partial
 from typing import Any
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 
 from bs4 import BeautifulSoup, Tag
 
@@ -46,6 +46,9 @@ from ._html_section_markdown import (
     source_section_payload,
     source_selector,
 )
+from ._silverchair_authors import author_card_sections
+from ._silverchair_figures import reconcile_figure_viewers
+from ._silverchair_tables import reconcile_table_viewers
 from .atypon_browser_workflow.asset_scopes import extract_supplementary_assets
 from .atypon_browser_workflow.formulas import (
     _normalize_display_formula_blocks,
@@ -158,23 +161,9 @@ def _remove_controls(root: Tag, selector: str) -> None:
             node.decompose()
 
 
-def _remove_viewer_copies(root: Tag) -> None:
-    figures = {
-        str(node["data-id"]): node for node in root.select(".fig-section[data-id]")
-    }
-    for modal in root.select(".fig-modal[content-id]"):
-        owner = figures.get(str(modal["content-id"]))
-        if owner is None:
-            continue
-        for selector in (".fig-label", ".graphic-wrap", ".fig-caption"):
-            if owner.select_one(selector) is None and (
-                part := modal.select_one(selector)
-            ):
-                (owner.find("figure") or owner).append(part.extract())
-        modal.decompose()
-    for wrap in root.select(".table-wrap"):
-        if wrap.select_one(":scope > .table-overflow table"):
-            _remove_controls(wrap, ":scope > .table-modal > table[aria-hidden=true]")
+def _remove_viewer_copies(root: Tag, source_url: str) -> None:
+    reconcile_figure_viewers(root)
+    reconcile_table_viewers(root, source_url)
 
 
 def _extract_references(root: Tag, html_text: str, source_url: str):
@@ -335,7 +324,7 @@ def _mark_article_regions(root: Tag) -> None:
 
 
 def extract_asset_html_scopes(root: Tag, *, source_url: str) -> tuple[str, str]:
-    _remove_viewer_copies(root)
+    _remove_viewer_copies(root, source_url)
     supplements = [
         str(n) for n in root.select(".widget-ArticleDataSupplements .dataSuppLink")
     ]
@@ -435,14 +424,14 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         title = render_retained_text_from_html(h1, source_url=source_url)
         if body in h1.parents:
             h1.decompose()
-    sections = []
+    sections = author_card_sections(soup, source_url)
     if top := body.find_parent(class_="content-inner-wrap"):
         for note in top.select(":scope > .widget-ArticleTopInfo .wi-footnotes"):
             mark_source_selectors(note)
             sections.extend(
                 render_source_sections(note, kind="front_matter", source_url=source_url)
             )
-    _remove_viewer_copies(body)
+    _remove_viewer_copies(body, source_url)
     asset_body, asset_supplement = extract_asset_html_scopes(
         deepcopy(body), source_url=source_url
     )
@@ -457,10 +446,22 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     for topics in body.select(
         ".article-metadata-taxonomies > .content-metadata:has(> .article-metadata-taxonomies-title)"
     ):
-        keywords.extend(
-            a.get_text(" ", strip=True) for a in topics.select(":scope > a[href]")
-        )
-        topics.decompose()
+        topics["data-paper-fetch-section-kind"] = "front_matter"
+        for topic in topics.select(":scope > a[href]"):
+            url = urlparse(urljoin(source_url, topic["href"]))
+            if url.hostname == urlparse(source_url).hostname and (
+                url.path.startswith("/taxonomies/")
+                or (
+                    url.path.endswith("/search-results")
+                    and parse_qs(url.query).get("tax")
+                )
+            ):
+                keywords.append(topic.get_text(" ", strip=True))
+                separator = topic.find_next_sibling()
+                if separator and separator.name == "span" and separator.string == ",":
+                    separator.decompose()
+                topic.decompose()
+        _remove_controls(topics, ":scope > .article-metadata-taxonomies-title")
     _retain_figshare_records(body)
     _remove_controls(body, AIP_CONTROLS)
     _mark_article_regions(body)

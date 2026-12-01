@@ -35,6 +35,8 @@ from ._html_section_markdown import (
     source_section_payload,
     source_selector,
 )
+from ._silverchair_authors import author_card_sections
+from ._silverchair_tables import reconcile_table_viewers
 from .browser_runtime.types import BrowserFetchedHtml
 
 FULLTEXT_SELECTOR = ".article-body .widget-ArticleFulltext"
@@ -102,45 +104,6 @@ def remaining_html_candidates(
     return []
 
 
-def _table_cells(table: Tag) -> list[tuple]:
-    """Compare RSC's HTML cells with the XML-like cells in the paired viewer."""
-    cells = []
-    for row in table.find_all("tr"):
-        items = []
-        for source_cell in row.find_all(["th", "td"], recursive=False):
-            cell = deepcopy(source_cell)
-            for image in cell.select("inline-graphic, img"):
-                image.replace_with(
-                    str(
-                        image.get("path-from-xml")
-                        or image.get("href")
-                        or image.get("src")
-                        or ""
-                    )
-                )
-            for link in cell.select("xref, a"):
-                link.append(
-                    str(
-                        link.get("rid")
-                        or link.get("data-open")
-                        or link.get("href")
-                        or ""
-                    )
-                )
-            for script in cell.select("sup, sub"):
-                script.insert_before(script.name)
-            items.append(
-                (
-                    cell.name,
-                    cell.get("colspan"),
-                    cell.get("rowspan"),
-                    cell.get_text(" ", strip=True),
-                )
-            )
-        cells.append(tuple(items))
-    return cells
-
-
 def _prepare_objects(body: Tag, source_url: str) -> None:
     for obj in body.select(".fig-section, figure, img.content-image"):
         obj["data-paper-fetch-source"] = source_selector(obj)
@@ -181,25 +144,7 @@ def _prepare_objects(body: Tag, source_url: str) -> None:
             )
             if identity and identity in paths:
                 image.decompose()
-    for wrapper in body.select(".table-wrap"):
-        original_table = wrapper.select_one(":scope > .table-overflow > table")
-        if original_table is None:
-            continue
-        for duplicate in wrapper.select(
-            ":scope > .table-modal > table[aria-hidden=true]"
-        ):
-            if _table_cells(duplicate) == _table_cells(original_table):
-                original_caption = original_table.find("caption", recursive=False)
-                for caption in duplicate.find_all("caption", recursive=False):
-                    if original_caption and render_retained_text_from_html(
-                        original_caption, source_url=source_url
-                    ) == render_retained_text_from_html(caption, source_url=source_url):
-                        caption.decompose()
-                    else:
-                        caption.name = "div"
-                for row in duplicate.find_all("tr"):
-                    row.decompose()
-                duplicate.name = "div"
+    reconcile_table_viewers(body, source_url)
     for image in body.select("img.content-image"):
         if url := _content_image_url(image, source_url):
             image["src"] = url
@@ -586,6 +531,7 @@ def extract_markdown(
             ".article-body section.abstract, .article-body .abstractSection, .article-body .article-abstract"
         )
     supplements = soup.select_one(SUPPLEMENT_SELECTOR)
+    sections = author_card_sections(soup, source_url)
     notes = soup.select(".widget-ArticleTopInfo .wi-footnotes .article-footnote")
     if body is None and supplements is None and not notes:
         raise HtmlExtractionFailure(
@@ -595,7 +541,6 @@ def extract_markdown(
     references = []
     assets: list[dict[str, Any]] = []
     evidence: list[Section] = []
-    sections: list[Section] = []
     for note in notes:
         sections.extend(
             render_source_sections(note, kind="front_matter", source_url=source_url)

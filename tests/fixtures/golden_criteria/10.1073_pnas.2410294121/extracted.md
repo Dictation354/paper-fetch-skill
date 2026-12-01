@@ -6,10 +6,12 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11144
+token_estimate: 12493
 ---
 
 # Surging compound drought-heatwaves underrated in global soils
+
+Edited by Carlos Nobre, Universidade de Sao Paulo, Sao Jose dos Campos, Brazil; received May 23, 2024; accepted August 27, 2024
 
 ## Significance
 
@@ -155,9 +157,123 @@ Appendix 01 (PDF)
 
 #### Notes
 
+This article is a PNAS Direct Submission.
+
+Although PNAS asks authors to adhere to United Nations naming conventions for maps ([https://www.un.org/geospatial/mapsgeo](https://www.un.org/geospatial/mapsgeo)), our policy is to publish maps as provided by the authors.
+
+**Xingwang Fan**
+
+Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+Key Laboratory of Watershed Geographic Sciences, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+University of Chinese Academy of Sciences, Beijing 100049, China
+
+University of Chinese Academy of Sciences, Nanjing, Nanjing 211135, China
+
+**Yunlin Zhang**
+
+Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+University of Chinese Academy of Sciences, Beijing 100049, China
+
+University of Chinese Academy of Sciences, Nanjing, Nanjing 211135, China
+
+State Key Laboratory of Lake Science and Environment, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+**Kun Shi**
+
+Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+University of Chinese Academy of Sciences, Beijing 100049, China
+
+University of Chinese Academy of Sciences, Nanjing, Nanjing 211135, China
+
+State Key Laboratory of Lake Science and Environment, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+**Jian Peng**
+
+Department of Remote Sensing, Helmholtz Centre for Environmental Research, Leipzig Permoserstraße 15 04318, Germany
+
+Remote Sensing Centre for Earth System Research, Leipzig University, Leipzig Talstraße 35 04103, Germany
+
+**Yongwei Liu**
+
+Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+Key Laboratory of Watershed Geographic Sciences, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+University of Chinese Academy of Sciences, Beijing 100049, China
+
+**Yongqiang Zhou**
+
+Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+University of Chinese Academy of Sciences, Beijing 100049, China
+
+University of Chinese Academy of Sciences, Nanjing, Nanjing 211135, China
+
+State Key Laboratory of Lake Science and Environment, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+**Yuanbo Liu**
+
+Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+Key Laboratory of Watershed Geographic Sciences, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+University of Chinese Academy of Sciences, Beijing 100049, China
+
+University of Chinese Academy of Sciences, Nanjing, Nanjing 211135, China
+
+**Qing Zhu**
+
+Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+Key Laboratory of Watershed Geographic Sciences, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+University of Chinese Academy of Sciences, Beijing 100049, China
+
+University of Chinese Academy of Sciences, Nanjing, Nanjing 211135, China
+
+**Chunqiao Song**
+
+Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+Key Laboratory of Watershed Geographic Sciences, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+University of Chinese Academy of Sciences, Beijing 100049, China
+
+University of Chinese Academy of Sciences, Nanjing, Nanjing 211135, China
+
+**Rongrong Wan**
+
+Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+Key Laboratory of Watershed Geographic Sciences, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+University of Chinese Academy of Sciences, Beijing 100049, China
+
+University of Chinese Academy of Sciences, Nanjing, Nanjing 211135, China
+
+**Xiaosong Zhao**
+
+Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+Key Laboratory of Watershed Geographic Sciences, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
+
+University of Chinese Academy of Sciences, Beijing 100049, China
+
+University of Chinese Academy of Sciences, Nanjing, Nanjing 211135, China
+
+**R. Iestyn Woolway**
+
+School of Ocean Sciences, Bangor University, Menai Bridge, Anglesey LL59 5AB, Wales, United Kingdom
+
+#### Notes
+
 1
 
-To whom correspondence may be addressed. Email: [ylzhang@niglas.ac.cn](mailto:ylzhang@niglas.ac.cn).
+**Yunlin Zhang** To whom correspondence may be addressed. Email: [ylzhang@niglas.ac.cn](mailto:ylzhang@niglas.ac.cn).
 
 ## References (53 total, showing 53)
 

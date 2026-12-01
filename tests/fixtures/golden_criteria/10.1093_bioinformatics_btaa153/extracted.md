@@ -8,10 +8,32 @@ source: "oxfordacademic_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17123
+token_estimate: 17353
 ---
 
 # MIXnorm: normalizing RNA-seq data from formalin-fixed paraffin-embedded samples
+
+Shen Yin
+
+Department of Statistical Science, Southern Methodist University, Dallas, TX 75275-0332, USA
+
+Department of Population and Data Sciences, Quantitative Biomedical Research Center, The University of Texas Southwestern Medical Center, Dallas, TX 75390, USA
+
+Xinlei Wang
+
+Department of Statistical Science, Southern Methodist University, Dallas, TX 75275-0332, USA
+
+To whom correspondence should be addressed. Email: [swang@smu.edu](https://academic.oup.com/cdn-cgi/l/email-protection#582b2f39363f182b352d763d3c2d)
+
+[https://orcid.org/0000-0002-8561-6511](https://orcid.org/0000-0002-8561-6511)
+
+Gaoxiang Jia
+
+Department of Statistical Science, Southern Methodist University, Dallas, TX 75275-0332, USA
+
+Yang Xie
+
+Department of Population and Data Sciences, Quantitative Biomedical Research Center, The University of Texas Southwestern Medical Center, Dallas, TX 75390, USA
 
 ## Abstract
 
@@ -289,6 +311,8 @@ Single-cell RNA-sequencing (scRNA-seq) has become widely used for transcriptome 
 This work was supported by the National Institutes of Health \[grant R15GM131390 to X.W.\].
 
 *Conflict of Interest*: none declared.
+
+Associate Editor: Anthony Mathelier
 
 ## Supplementary data
 

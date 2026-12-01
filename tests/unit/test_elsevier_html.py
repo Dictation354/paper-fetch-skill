@@ -186,11 +186,11 @@ def test_reference_plain_doi_keeps_block_boundaries_and_ignores_recommendations(
 
 def test_table_reader_hint_removed_without_dropping_real_cell_text():
     soup = BeautifulSoup(
-        '<table><tr><td><span class="screen-reader-only">Empty Cell</span></td><td>Observed<span class="screen-reader-only">Helper</span> value</td></tr></table>',
+        '<table><tr><td><span class="screen-reader-only">Empty Cell</span></td><td>Observed <span class="screen-reader-only">minimum</span> value</td></tr></table>',
         "lxml",
     )
     html._prepare_dom(soup, URL)
-    assert [n.get_text() for n in soup.select("td")] == ["", "Observed value"]
+    assert [n.get_text() for n in soup.select("td")] == ["", "Observed minimum value"]
 
 
 def test_heading_labels_and_front_highlights_follow_structure():
