@@ -8,7 +8,7 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10567
+token_estimate: 10613
 ---
 
 # Software for Computing and Annotating Genomic Ranges
@@ -59,10 +59,13 @@ Other software tools provide facilities for working with genomic ranges, e.g., *
 
 We use the term “range” to denote an ordered set of consecutive integers. A range is represented by a pair of integers ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e001&type=thumbnail) satisfying ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e002&type=thumbnail). In Figure 1, ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e003&type=thumbnail) and ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e004&type=thumbnail) correspond to the *start* and *end* columns, respectively. The “width” of a range is given by ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e005&type=thumbnail), so a range for a single integer (modeling, for example, a single nucleotide position) has ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e006&type=thumbnail).
 
-![Figure 1](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.g001)
+**Figure 1**
 
 Tabular (top) and visual (bottom) representation of the exons for the human *KRAS* gene, derived from the UCSC known gene annotation.
+
 In the table, the columns *seqnames*, *start* and *end* locate the exons in the genome. The *strand* column indicates the direction of transcription. The exons are grouped into transcripts by *tx\_id*, and the exon IDs are given by *exon\_id*. Virtually all genomic data sets fit this pattern: genomic location, followed by a series of columns, often including strand and/or score, that annotate that location. In the plot, the rectangles represent exonic regions, and the arrows represent the introns, as well as the strand.
+
+![Figure 1](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.g001)
 
 The *IRanges* package, which is designed to be general and thus avoids biology-specific considerations, introduces the *IRanges* class to represent a vector of ranges. The *GenomicRanges* package builds on *IRanges* to include biologically relevant features such as strand and sequence (e.g., chromosome) name.
 
@@ -72,9 +75,11 @@ The *IRanges* class supports the basic R vector API, including the length access
 
 The available range operations are listed in Table 1. The *IRanges* object supports direct manipulation of the start, end and width of the contained ranges. In applications, many of these operations follow recurrent patterns, and manipulating start and end directly can be needlessly tedious and error-prone. For this reason, *shift*, *resize* and similar frequently useful range operations are provided. Ranges can be simplified and summarized with several functions, including `range`, `reduce` and `disjoin`. Figure 2 illustrates the latter two. It is often appropriate to conceive of an *IRanges* object as a mathematical set of integers, or, in the biological context, a set of nucleotide positions. `gaps` (complement), `union`, `intersect` and `setdiff` support this notion. For example, taking the `union` of two transcripts would yield the ranges covered by any *KRAS* exon. The `flank` function could be used to demarcate putative promoter regions of transcripts.
 
-![Figure 2](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.g002)
+**Figure 2**
 
 Illustration of the `reduce` and `disjoin` operations on the last exon from each of the *KRAS* transcripts.
+
+![Figure 2](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.g002)
 
 Table 1
 
@@ -119,10 +124,13 @@ Categorized listing and description of the API for range-based objects, such as 
 
 A recurrent operation is overlap detection; various instances are illustrated in Figure 3. In later sections, we apply overlap counting for finding the percentage of ChIP-seq peaks that overlap a promoter, counting the number of RNA-seq reads for each transcript, and other tasks. The `findOverlaps` function uses an efficient interval tree algorithm \[4\] to detect overlaps between two *IRanges* objects, as well as the more complex range-based data structures introduced later. The algorithm supports several types of overlap, including those defined by Allen's Interval Algebra \[5\]. The one-time cost of constructing the interval tree is ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e007&type=thumbnail), and queries are performed in logarithmic time. In accordance with the vectorized semantics of R, if multiple queries are submitted, they are efficiently processed in batch, without restarting at the root of the tree for each query. The language of implementation is C, which avoids the potentially expensive iteration over the tree in R.
 
-![Figure 3](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.g003)
+**Figure 3**
 
 Illustration of overlap (top) and adjacency (bottom) relationships.
+
 The *any* mode detects hits with partial or complete overlap, while *within* requires that the query range represents a subregion of the subject range.
+
+![Figure 3](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.g003)
 
 ### Working with Genomic Ranges
 
@@ -136,10 +144,13 @@ Some types of genomic data, for example gene models or aligned paired-end reads,
 
 For a *GRangesList*, overlap detection reports a hit at the element level, i.e., when any range within an element overlaps a query range. See Figure 4 for an illustration. This semantic is convenient, for example, when counting the total number of RNA-seq read pairs overlapping the exonic regions of each transcript. In that case, both the reads and the transcripts are *GRangesList* objects.
 
-![Figure 4](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.g004)
+**Figure 4**
 
 Illustration of overlap computations between two *GRangesList* objects.
+
 Each set of rectangles linked by solid lines represents a compound range, i.e., an element of the list. Ranges in the query (top) are being matched against ranges in the subject (bottom). The labels between them indicate the type of overlap (any, within, none).
+
+![Figure 4](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.g004)
 
 ### Accessing Gene Models
 
@@ -240,9 +251,11 @@ Vectors along the genome tend to have many repeated values. For the sake of comp
 
 The `roiCoverage` vector is plotted in Figure 5 and shows how the coverage relates to the gene context.
 
-![Figure 5](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.g005)
+**Figure 5**
 
 Visualization of the coverage of bases by GFP- and CTCF-bound fragments (top) in the context of part of the gene model for Rrp1, Entrez gene 18114 (bottom).
+
+![Figure 5](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.g005)
 
 Next, we wish to find peaks in the coverage vector by slicing it at a fixed threshold. We call the `slice` function and pass it a cutoff of 8:
 
@@ -323,15 +336,17 @@ Partial output of `countVariants` applied to a BAM file from an ENCODE CTCF ChIP
 | `NA06990_2` | `chr1`     | `[1376430, 1376430]` | `+`             | `\|` | `T`   | `C`   | `4`       | `4`     | `51`        |
 | `NA06990_2` | `chr1`     | `[1610542, 1610542]` | `+`             | `\|` | `A`   | `C`   | `4`       | `4`     | `28`        |
 
-The `GRanges` instance includes location-specific information on 24 attributes of each call, including information on sequencer cycle, base call quality distribution, and other features of BAM-based variant calling as performed by GSNAP \[11\].
+The `GRanges` instance includes location-specific information on 24 attributes of each call, including information on sequencer cycle, base call quality distribution, and other features of BAM-based variant calling as performed by GSNAP [\[11\]](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1003118#pcbi.1003118-Wu1).
 
 The genome-wide searches for allele-dependent CTCF binding events employed default settings for variant calling by *VariantTools* `callVariants`, which include criteria on minimum coverage, minimum diversity of read cycles at which base is found, and limitation of risk of strand bias. This process yielded a total of 19655 locations with evidence of allele-dependent CTCF binding, corresponding to 50750 events over the 12 individuals. We obtained `GRanges` representations of dbSNP build 137 with the `scanVcf` function of the *VariantAnnotation*. This facilitated distributed computation for partitioning allele-dependent CTCF binding events into 12691 coincident with known polymorphisms and 6964 at locations where no SNP has been reported in dbSNP.
 
 Allelic imbalance in CTCF binding corresponds to departure of the alternate nucleotide proportion (ANP) at a CTCF binding site from 50%. The upper panels of Figure 6 show the distributions of ANP stratified by coincidence of allele-dependent CTCF binding locations with locations of known SNP. The lower panels show identically stratified associations between ANP and mean base-call qualities for pileups over the allele-dependent binding locations. While the off-SNP locations show a proponderance of ANP below 20%, there is also an indication that base-call quality for such binding events is relatively low, implying that these findings would be unlikely to replicate. For example, among on-SNP allele-dependent binding calls with ANP below 20%, 5% had mean quality less than 5; the corresponding frequency for low-quality on-SNP allele-dependent binding locations calls was 41%.
 
-![Figure 6](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.g006)
+**Figure 6**
 
 Top panels: distributions of alternate nucleotide proportions for on- and off-SNP allele-dependent CTCF binding events. Bottom panels: relationships between average call quality values and alternate nucleotide proportions are depicted using a 2D density estimate (darker regions correspond to higher density.).
+
+![Figure 6](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.g006)
 
 Figure 6 was constructed using the packages and features described above with very little programming effort needed to specialize the computations to this example. Most computational biologists and other interested investigators could easily carry out these steps. We can conclude that allelic imbalance in CTCF binding events is frequently detectable but, for the data considered, the apparent imbalances observed are likely a mix of real biology and technical artifacts originating from, e.g., sequencing and read mapping errors. Careful analysis of metadata collected in the variant-calling process may help to disentangle the key factors contributing to allele-dependent CTCF binding.
 

@@ -8,7 +8,7 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 65898
+token_estimate: 65933
 ---
 
 # Scenario setup and forcing data for impact model evaluation and impact attribution within the third round of the Inter-Sectoral Impact Model Intercomparison Project (ISIMIP3a)
@@ -45,9 +45,11 @@ In the following Sect. 2 of this paper, we provide a comprehensive list of all I
 
 ISIMIP3a includes a core (“default”) set of experiments that are specified by a specific set of underlying climate-related forcings and direct human forcings that have to be indicated in the file names when submitting simulation data to the ISIMIP repository. In the following we first introduce these default experiments by defining the combination of the two types of forcing datasets. In the subheadings naming the experiments the associated CRF and DHF specifiers to be used in the file names are indicated in brackets where the third sensitivity specifier is set to default (CRF specifier $+$ DHF specifier; default). The different combinations of the default sets of ISIMIP3a CRFs (obsclim, counterclim) and DHFs (histsoc, 2015soc, 1901soc, 1850soc, nat) are sketched in Fig. 1 and defined in more detail below (see Table 1 for the default obsclim CRF and the default DHFs and Table 3 for the counterclim CRF). Some of the forcing datasets are mandatory: i.e., if impact models account for the forcing, the specified dataset must be used; if an alternative input dataset is used instead, the run cannot be considered an ISIMIP simulation. We also provide “optional” forcing data that could be used but are not “mandatory” in the above sense (see second column of Tables 1 and 3). In addition, the protocol includes a set of sensitivity experiments that are described as deviations from the default runs and labeled by the baseline CRF and DHF settings, with the third specifier then indicating the deviation from this default setting instead of being set to default. The ISIMIP3a sensitivity runs include experiments with high-resolution climate forcing (30arcsec, 90arcsec, 300arcsec, or 1800arcsec), fixed levels of atmospheric CO$_{2}$ concentrations (1901co2), a scenario assuming no water management (nowatermgt), simulations excluding the occurrence of wildfires (nofire), keeping irrigation patterns at 1901 levels (1901irr), and assuming fixed 1955 riverine inputs of freshwater and nutrients into the ocean (1955-riverine-input) (see Table 2). Tables 2 and 4 provide a comprehensive list of all obsclim- and counterclim-based experiments, respectively, and also indicate the priority of the experiments where “first priority” means that modelers should focus on this set of experiments if their capacities are limited and they want to limit the set of experiments. However, this is just an indication trying to ensure the generation of a small set of experiments that is covered by as many impact models as possible. If an impact modeler can only do part of the first priority setup or has to start from second-priority simulations these fragmented datasets can also be submitted to the ISIMIP3a repository.
 
-![Figure 1](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f01.png)
+**Figure 1**
 
 ISIMIP3a scenario design: illustration of the default ISIMIP3a forcing datasets. Each experiment is defined by a combination of a CRF dataset with a DHF dataset. The considered combinations are listed in Tables 2 and 4, and the underlying rationale is described in Sect. 2.1 (evaluation runs based on “obsclim” defined in Table 1) and Sect. 2.2 (attribution runs based on “counterclim” defined in Table 3). Table 1 also lists all datasets defining the “histsoc” DHF. Solid lines indicate the part of the experiments that should be reported, while the dashed lines illustrate the different spin-up procedures for the models that require a spin-up. Note that the oceanic climate-related forcing for the marine ecosystems and fisheries sector is only available for obsclim and the period 1961–2010; i.e., the actual experiments only start from the year 1961. The associated spin-up procedure and the simulation setup for a transition period are not illustrated in the figure but are described below for the “obsclim $+$ histsoc; default”, “obsclim $+$ nat; default”, “obsclim $+$ histsoc; 60arcmin”, and “obsclim $+$ nat; 60arcmin” experiments considered in this sector.
+
+![Figure 1](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f01.png)
 
 ### 2.1 Model evaluation and sensitivity experiments based on observed CRFs (obsclim)
 
@@ -382,9 +384,11 @@ $$
 
 with $\text{psl}_{\mathrm{dly}}^{\mathrm{W}5\mathrm{E}5}$ being the regridded 0.5$^{\circ}$ W5E5 daily mean sea level pressure (bilinear interpolation to 30$^{''}$), $g$ the gravitational acceleration constant (9.80665 m s$^{- 2}$), “orog” the altitude at which air pressure is calculated (CHELSA-W5E5 orog, m), $M$ the molar mass of dry air (0.02896968 kg mol$^{- 1}$), $R$ the universal gas constant (8.314462618 J (mol K)$^{- 1}$), and $T_{0}$ the sea level standard temperature (288.16 K).
 
-![Figure 2](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f02.png)
+**Figure 2**
 
 Tropical cyclone storm track (**a, b**, line with arrows), derived maximum wind speeds (**a**, colored shades), and accumulated rainfall totals (**b**, colored shades) of Hurricane Harvey that made landfall in Texas (USA) in August 2017. The wind speeds are according to the Holland wind profile (Holland, 1980, 2008), and the rainfall is according to the TCR model (Zhu et al., 2013). The coloring in **(b)** follows the tropical cyclone severity scale (Bloemendaal et al., 2021).
+
+![Figure 2](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f02.png)
 
 For surface downwelling longwave radiation (rlds) we follow Fiddes and Gruber (2014) as well as Konzelmann et al. (1994) and account for orographic effects by reducing the clear-sky component of all-sky emissivity with elevation. We assume cloud emissivity remains unchanged when moving from coarse to fine resolution. First, we compute clear-sky emissivity components for both the 0.5$^{\circ}$ W5E5 grid and the target 30$^{''}$ grid ($\mathit{ϵ}_{\mathrm{clear}}^{\mathrm{W}5\mathrm{E}5}$, $\mathit{ϵ}_{\mathrm{clear}}^{\mathrm{highres}}$, respectively):
 
@@ -478,9 +482,11 @@ For precipitation, we are also planning to provide rainfall fields, following a 
 
 Different TC wind profiles can be used as an input for the rain field model (Lu et al., 2018; Xi et al., 2020). We will provide the rainfall fields for the two wind profile models by Holland and Emanuel–Rotunno that we also use for the wind fields described above.
 
-![Figure 3](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f03.png)
+**Figure 3**
 
 Observed and reconstructed coastal relative water levels at New York, USA. The counterfactual baseline represents water levels without long-term trend since 1900. Water levels are aggregated to monthly means in panel **(a)** and daily means in the year 2011 in panel **(b)**, while panel **(c)** shows some of the data at hourly resolution. The reconstructed water levels are available as monthly mean values from 1901 to 1978 and as hourly mean values from 1979 to 2015.
+
+![Figure 3](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f03.png)
 
 Table 7
 
@@ -569,9 +575,11 @@ Continued.
 | Concentration of zooplankton of micro-scale expressed as carbon in seawater; vertically resolved or integrated over the grid cell column, respectively. | zmicro, zmicro-vint | mol m$^{- 3}$ | 0.25 and 1$^{\circ}$ grid, 35 levels (m from the surface) and vertically integrated, monthly | GFDL-COBALT2 simulation forced by the JRA-55 reanalysis, accounting for climate-driven changes in riverine inputs (default) or assuming fixed levels of riverine inputs (1955-riverine-input); standard saltwater density of 1035 kg m$^{- 3}$ and fixed N–C ratio of 6.625 applied when converting from mass to volumetric units, i.e., mol kg$^{- 1}$ to mol m$^{- 3}$; <br>extractions for individual grid cells of the vertically integrated dataset are available in ASCII format for regional models (see Table 1)                                                       |
 | Total zooplankton carbon concentration; vertically resolved or integrated over the grid cell column, respectively                                       | zooc, zooc-vint     | mol m$^{- 3}$ | 0.25 and 1$^{\circ}$ grid, 35 levels (m from the surface) and vertically integrated, monthly | GFDL-COBALT2 simulation forced by the JRA-55 reanalysis, accounting for climate-driven changes in riverine inputs (default) or assuming fixed levels of riverine inputs (1955-riverine-input), aggregated from large, medium, and micro-zooplankton; standard saltwater density of 1035 kg m$^{- 3}$ and fixed N–C ratio of 6.625 applied when converting from mass to volumetric units, i.e., mol kg$^{- 1}$ to mol m$^{- 3}$; <br>extractions for individual grid cells of the vertically integrated dataset are available in ASCII format for regional models (see Table 1) |
 
-![Figure 4](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f04.png)
+**Figure 4**
 
 Historical evaluation of population for different continents. Total number of people living in the region **(a)** and the urban population as a fraction of the total population per region **(b)**.
+
+![Figure 4](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f04.png)
 
 Table 9
 
@@ -596,9 +604,11 @@ For ISIMIP3a we provide consistent gridded and national population data (see Tab
 
 Data for all grid cells of a country, as defined by the ISIMIP 0.5$^{\circ}$ $\times$ 0.5$^{\circ}$ fractional country map (see Table 1), have been rescaled such that the country's total population matches the numbers provided in the national population data. Since the national data only start in 1950, all years prior to 1950 have been rescaled by the national scaling factors of 1950. The urban and rural populations have been rescaled by the same national scaling factors as the total population.
 
-![Figure 5](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f05.png)
+**Figure 5**
 
 Aggregated GDP (Int\$ PPP 2005) for different continents.
+
+![Figure 5](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f05.png)
 
 Table 10
 
@@ -619,13 +629,17 @@ Similar to the population data we also provide gridded and national GDP data (se
 
 As the disaggregation of GDP is not only based on population but also uses the NTL GDP per capita, it is not constant within different countries. Deriving the gridded GDP data from the gridded population data provided within ISIMIP3a ensures that the both datasets can be combined such that the associated GDP per capita no longer shows the artifacts that have been found in the ISIMIP2a GDP per capita (ISIMIP2a, 2023).
 
-![Figure 6](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f06.png)
+**Figure 6**
 
 Share of global land area excluding Antarctica covered by rainfed cropland (green), irrigated cropland (blue), and pasture (orange) \[%\]. The information is from the LUH v2 dataset provided as direct human forcing for ISIMIP3a (see details below).
 
-![Figure 7](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f07.png)
+![Figure 6](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f06.png)
+
+**Figure 7**
 
 **(a)** Share of global land area excluding Antarctica covered by different groups of crops (C$_{3}$ annual – blue, C$_{3}$ perennial – orange, C$_{4}$ annual – green, C$_{4}$ perennial – red, C$_{3}$ nitrogen-fixing – purple). **(b)** Fraction of irrigated land for the different groups of crops. The information is from the LUH v2 dataset (see details on further disaggregation of the LUH v2 groups below).
+
+![Figure 7](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f07.png)
 
 Table 11
 
@@ -672,9 +686,11 @@ The original HYDE 3.2 data distinguish four categories of land use: rainfed and 
 
 The area outside of the specified agricultural and urban land is considered “natural vegetation” and not prescribed further to not constrain the dynamical vegetation models.
 
-![Figure 8](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f08.png)
+**Figure 8**
 
 Mean mineral N-fertilizer input averaged across the land areas where the considered crop groups are grown.
+
+![Figure 8](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f08.png)
 
 Table 12
 
@@ -789,9 +805,11 @@ Continued.
 
 In order to offer a consistent and common source of information about reservoirs and associated dams for climate impact modelers (see Table 16), we joined the Global Reservoir and Dam Database of the Global Water System Project (GRanD v1.3; (Lehner et al., 2011a, b) with a subset of the Georeferenced global Dams And Reservoirs (GeoDAR v1.2) database (Wang et al., 2022), developed at Kansas State University (KSU) and provided by Jida Wang ahead of publication, so that it could be provided when launching ISIMIP3 in 2020. These additional dams have construction or projected finalization dates between 2016 and 2025, while GRanD v1.3 includes dams constructed up until 2017. In total, the combined database now includes 7331 dams whose construction will be finished by 2025. It includes dams that were constructed before the simulation period but still exist (the first reported dam was finished in the year 286). For the simulations described here, dams with (projected) construction dates after 2020 are not considered; these will become relevant in the ISIMIP3b simulations, with the exception of the Grand Ethiopian Renaissance Dam, which we decided to include since its reservoir reached the first stage of filling of 4.9 km$^{3}$ in July 2020 (BBC news: Nile dam row, 2020; Tractebel, 2020).
 
-![Figure 9](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f09.png)
+**Figure 9**
 
 Cumulative reservoir storage capacity between 1900 and 2020. Reservoirs that were active before the year 1901 have been assigned to the year 1900. The horizontal axis shows the year of construction, completion, or commissioning, reflecting ambiguity in available data.
+
+![Figure 9](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f09.png)
 
 The original GRanDv1.3 dam locations were mapped to the global 30 min drainage direction map (ISIMIPddm30, (Müller Schmied, 2022) based on DDM30 (Döll and Lehner, 2002) by applying the following algorithm.
 
@@ -801,9 +819,11 @@ Additionally, a visual validation and, where appropriate, manual relocation were
 
 In those cases, and based on visual GIS inspection, the best location was searched, e.g., by moving the dam location one cell upstream to preserve the routing order and to avoid a different or highly deviating river basin in the ISIMIPddm30 stream network. In the case that a dam is not assigned to any river basin in the ISIMIPddm30 (which can happen due to the difference in spatial resolution), the most suitable location according to the observed upstream area was selected. Because of limited capacity, this visual validation procedure was applied only for dams present in the earlier GranDv1.1 version that have a maximum storage capacity greater than 0.5 km$^{3}$ (1108 dams), as well as for all 458 additional dams in GRanDv1.3 and the 11 dams (excluding post-2020 dams) added from GeoDAR v1.2 but not for several thousand smaller dams present in GranDv1.1. In total the reported dams have a global cumulative storage capacity of approximately 6932 km$^{3}$ (Fig. 9).
 
-![Figure 10](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f10.png)
+**Figure 10**
 
 Evolution of historical nominal active fishing effort (NomActive) as provided for the spin-up, transition period, and “obsclim $+$ histoc; default” ISIMIP3a experiment, separated by target functional group. The groups represent an aggregation of 29 even finer categories covered by the dataset (see Table 17).
+
+![Figure 10](https://gmd.copernicus.org/articles/17/1/2024/gmd-17-1-2024-f10.png)
 
 Table 17
 

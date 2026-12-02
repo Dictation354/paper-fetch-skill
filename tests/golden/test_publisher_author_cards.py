@@ -99,3 +99,60 @@ def test_correspondence_with_a_different_footnote_id_is_retained(tmp_path):
             article.to_ai_markdown(max_tokens="full_text").count(f"]({address})")
             == count
         )
+
+
+@pytest.mark.parametrize(
+    "doi,card_selector,link_selector,name_selector",
+    [
+        (
+            "10.1111/gcb.16414",
+            ".article-citation .author-info",
+            ".sm-account a:has(.icon-orcid)",
+            ":scope > .author-name",
+        ),
+        (
+            "10.1073/pnas.1915921117",
+            "#tab-contributors .core-authors [property=author]",
+            ".heading a[property=identifier]",
+            ".heading [property=givenName], .heading [property=familyName]",
+        ),
+        (
+            "10.1126/science.adp0212",
+            "#tab-contributors .core-authors [property=author]",
+            ".heading a[property=identifier]",
+            ".heading [property=givenName], .heading [property=familyName]",
+        ),
+        (
+            "10.48550/arxiv.2605.06667v1",
+            ".ltx_creator.ltx_role_author",
+            ".ltx_role_orcid > a",
+            ".ltx_personname",
+        ),
+    ],
+)
+def test_orcid_link_is_delivered_once_with_its_author(
+    doi, card_selector, link_selector, name_selector
+):
+    fixture = golden_corpus_fixture_for_doi(doi)
+    soup = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    article = article_from_payload(build_article_from_fixture(fixture).to_dict())
+    expected = {}
+    for card in soup.select(card_selector):
+        if link := card.select_one(link_selector):
+            name = " ".join(n.get_text(strip=True) for n in card.select(name_selector))
+            expected[name, link["href"]] = card
+    assert expected
+    md = article.to_ai_markdown(max_tokens="full_text")
+    order = []
+    for (name, href), card in expected.items():
+        target = f"]({href})"
+        assert md.count(target) == 1
+        (section,) = [s for s in article.sections if target in s.text]
+        assert section.kind in {"front_matter", "back_matter"}
+        assert name in article.metadata.authors
+        assert name in (section.heading + " " + section.text)
+        if note := card.select_one(".ltx_author_notes"):
+            for link in note.select('a[href^="mailto:"]'):
+                assert section.text.count(f"]({link['href']})") == 1
+        order.append(md.index(target))
+    assert order == sorted(order)

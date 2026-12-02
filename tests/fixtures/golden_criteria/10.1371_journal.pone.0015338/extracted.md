@@ -8,7 +8,7 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11783
+token_estimate: 11816
 ---
 
 # Figure Text Extraction in Biomedical Literature
@@ -51,10 +51,13 @@ Most approaches to figure mining focus on extracting localization features from 
 
 Biomedical figure text, that is, text appearing in biomedical figures is important for understanding the meaning of figures. However, few approaches have been developed for extracting text from figures. Figure 1 shows representative examples of biomedical figure text, including biomedical named entities (e.g., tissue, species, chemical, and gene or protein names) and function descriptions (e.g., “DNA binding domain”). Such examples show the potential value that figure text has for biomedical figure mining but also suggest some of the challenges of such work, which will be discussed below.
 
-![Figure 1](body_assets/pone.0015338.g001.png)
+**Figure 1**
 
 Examples of figure text in figures.
+
 Biomedical figures generally include biomedical named entities (e.g., tissue, species, chemical, and gene or protein names) and functional description (e.g., “DNA binding domain”). Biomedical figure text (i.e., text appearing in a biomedical figure) is important for understanding the meaning of a figure.
+
+![Figure 1](body_assets/pone.0015338.g001.png)
 
 Existing work on text extraction from images has mainly focused on the open-domain of natural scene images \[17\], \[18\], \[19\] and videos \[20\]–\[23\] rather than biomedical figure text extraction. Previous research has applied off-the-shelf Optical Character Recognition (OCR) tools to figure retrieval \[7\] and figure panel detection \[24\]. Our own research has found that off-the-shelf OCR tools generally produce many recognition errors on biomedical figures; however, there is no published work on evaluating existing OCR tools for biomedical figures or improving the performance of such tools for biomedical work. Thus, this study is the first attempt for both tasks.
 
@@ -66,10 +69,13 @@ In this study, we first evaluated the performance of an off-the-shelf OCR tool. 
 
 As shown in Figure 2, FigTExT has three components: *image preprocessing*, *character recognition*, and *text correction*. *Image preprocessing* enhances not only text region detection by improving image contrast and determining the gray level of figure texts, but also image quality by up-sampling. FigTExT adapts an off-the-shelf OCR tool on the improved text localization for *character recognition*. For *text correction*, FigTExT first corrects misrecognized characters using a figure-specific lexicon and then refines the corrected result to filter out some spurious corrections.
 
-![Figure 2](body_assets/pone.0015338.g002.png)
+**Figure 2**
 
 FigTExT (Figure Text Extraction Tool).
+
 FigTExT has three components: image preprocessing, character recognition, and text correction. Image preprocessing enhances not only text region detection by improving image contrast and determining the gray-level of figure text, but also image quality by up-sampling. FigTExT incorporates an off-the-shelf OCR tool for character recognition. For text correction, FigTExT first corrects misrecognized characters with a figure-specific lexicon and then refines the corrected result to filter out some spurious corrections.
+
+![Figure 2](body_assets/pone.0015338.g002.png)
 
 ### Image Preprocessing
 
@@ -79,10 +85,13 @@ Text localization detects text regions in images. In this study, we adapted Gato
 
 We developed the contrast stretching transformation \[25\] as shown in Figure 3(a) to enhance the contrast of figure texts. However, the transformation can enhance the contrast of both non-text regions and text regions, and as a result, may lead to false localizations. For this work, our strategy was to enhance only the contrast of text regions and ignore non-text regions. Since we found that the gray-level of black text in our figure data (256 gray-level images) was usually lower than 10, and that of the white text was higher than 230, we modified the contrast-stretching transformation by setting a<sub>1</sub> = 10 and a<sub>2</sub> = 230 to lower and raise the gray-level of black text and white text, respectively, while preserving the contrast of non-text regions, as shown in Figure 3(b).
 
-![Figure 3](body_assets/pone.0015338.g003.png)
+**Figure 3**
 
 Contrast enhancement using modified contrast stretching transformation.
+
 (A) Conventional contrast stretching transformation may be able to enhance the contrast of non-text regions as well as text regions; therefore, false localization can be anticipated. (B) We focused on only enhancing the contrast of text regions, not non-text regions. Our figure data presented that the gray-level of black text is usually lower than 10, and that of white text is higher than 230 in the 256 gray-level image. Therefore, we modified the contrast-stretching transformation by setting a<sub>1</sub> = 10 and a<sub>2</sub> = 230 to lower and raise the gray-level of black text and white text, respectively, while preserving the contrast of non-text regions.
+
+![Figure 3](body_assets/pone.0015338.g003.png)
 
 To determine the gray-level of figure texts, we computed the average gray-level (*M*) of an input image (*I<sub>O</sub>*), as in Eq. (1). If *M* was higher than a certain threshold (*δ*), we considered the background image to be bright and the figure text dark, and we used the input image; otherwise, we inverted the input image before detecting text regions, as in Eq. (2). Implementing this approach enabled us to eliminate the redundancy of Gatos et al.'s approach.
 
@@ -96,10 +105,13 @@ To determine the gray-level of figure texts, we computed the average gray-level 
 
 Once the contrast was enhanced and the gray-level of the figure texts was determined, we adapted Gatos et al.'s approach to first obtain the binary image (Figure 4(b)) of the input image (Figure 4(a)) and then extract foreground objects (Figure 4(c)) according to the gray-level of the figure texts. Rather than identifying regions of foreground objects as others have done \[17\], \[19\], we extracted strong edges of foreground objects and then identified a set of connected components. This approach is motivated by the fact that figure text usually has a high contrast with its background due to the contrast stretching transformation in Figure 3(b). To detect character regions, we first applied geometrical constraints (e.g., size and aspect ratio of a character) to remove non-text regions. We then merged adjacent characters into the same text region with a morphological technique (Figure 4(d)). We first evaluated the performance of the text localization prior to applying it for FigTExT. To this end, we manually extracted 2,856 original text regions from 73 figure images randomly selected from the open-access articles deposited in PubMed Central. We then counted the number of correctly detected text regions (*N<sub>c</sub>*), the number of incorrectly detected text regions (*N<sub>f</sub>*), and the number of missed text regions (*N<sub>m</sub>*). Recall is computed as *N<sub>c</sub>*/(*N<sub>c</sub>*+*N<sub>m</sub>*); precision as *N<sub>c</sub>*/(*N<sub>c</sub>*+*N<sub>f</sub>*) and F1-score as the harmonic mean of recall and precision. Our evaluation results showed that our figure text localization attained approximately 84% precision, 98% recall, and 90% F1-score.
 
-![Figure 4](body_assets/pone.0015338.g004.png)
+**Figure 4**
 
 Figure text localization.
+
 (A) Input image. (B) Binary image. (C) Foreground objects. (D) Figure text regions.
+
+![Figure 4](body_assets/pone.0015338.g004.png)
 
 #### B. Image Up-sampling
 
@@ -131,19 +143,25 @@ Lexicon-based approaches require the identification of a specific lexicon (or wo
 
 ED measures the minimum number of edit operations (i.e., insertion, deletion, or substitution of a single character) required to transform one word into another word: the lower an ED, the higher the similarity between two words. Figure 5 shows an example in which we applied ED to compute the number of edit operations between the recognized word, *w*="antlsnze”, and its candidates, *c<sub>i</sub>*="antisense” and *c<sub>j</sub>*="antiserum.” Three edit operations (i.e., two substitutions and one insertion) are required to transform “antlsnze” to “antisense,” while five edit operations (i.e., four substitutions and one insertion) are required to transform “antlsnze” to “antiserum.” Therefore, according to ED, “antisense” has a higher similarity than “antiserum” to the recognized form “antlsnze” and is thus more likely to be the original form.
 
-![Figure 5](body_assets/pone.0015338.g005.png)
+**Figure 5**
 
 Example of edit distance (i.e., *Levenshtein* distance).
+
 Three edit operations (i.e., two substitutions and one insertion) are required to transform “antlsnze” to “antisense”, while five edit operations (i.e., four substitutions and one insertion) are required to transform “antlsnze” to “antiserum”. Therefore, according to ED, “antisense” has a higher similarity than “antiserum” to the recognized form “antlsnze”.
+
+![Figure 5](body_assets/pone.0015338.g005.png)
 
 LCS identifies the longest subsequence common to a set of words. A subsequence is a sequence that appears in the same relative order in all instances but not necessarily contiguously. For example, the LCS of the two words (*w* and *c<sub>i</sub>*) in Figure 5 is “antsne,” and the similarity of the two words is measured by the number of the letters in their LCS, which is 6, while the LCS of the two words (*w* and *c<sub>j</sub>*) is “ants”, and its similarity is 4. Therefore, LCS suggests that “antisense” is more likely than “antiserum” to have been the word incorrectly recognized as “antlsnze.”
 
 Similar to LCS, MSA also identifies regions of similarity between a word and a set of words. In contrast to LCS, however, it provides a gap penalty as well as match and mismatch scores to contribute to the overall score of alignments with a higher MSA score indicating a greater degree of similarity between the words. In this study, we assigned a positive match score (2), a negative mismatch score (−1), and a negative gap penalty (−2). Figure 6 shows an example in which MSA was used to compute the similarity of *w* with respect to *c<sub>i</sub>* and *c<sub>j</sub>* in Figure 5. As shown in Figure 6, there were 6 matching characters, 2 mismatched characters, and 1 gap between *w* and *c<sub>i</sub>*; thus, MSA provides a value of 8. On the other hand, there were 4 matching characters, 4 mismatched characters, and 1 gap between *w* and *c<sub>j</sub>*; thus, MSA provides a value of only 2. Therefore, similar to ED and LCS, MSA selects “antisense” as the original form misrecognized by OCR as “antlsnze.”
 
-![Figure 6](body_assets/pone.0015338.g006.png)
+**Figure 6**
 
 Example of multiple sequence alignment.
+
 The LCS of the two words (*w* and *c<sub>i</sub>*) is “antsne”, and its similarity is 6, i.e., the length of its LCS (“antsne”), while the LCS of the two words (*w* and *c<sub>j</sub>*) is “ants”, and its similarity is 4. Therefore, LCS suggests that “antisense” rather than “antiserum” is the correct form of “antlsnze.”
+
+![Figure 6](body_assets/pone.0015338.g006.png)
 
 Although in this illustration, the three similarity metrics produce similar results for text correction, the three algorithms differ in many other cases. In this study, we evaluate all three algorithms for biomedical figure text correction.
 
@@ -234,10 +252,13 @@ Performance of FigTExT for four figure-specific lexicons with refinement.
 
 We evaluated whether the performance of FigTExT related to word length. Figure 7(a) plots character accuracy as a function of word length. The plot is based on the best system (ED+caption+associated text) in Table 3 because it has the highest recall. As shown in Figure 7(a), the overall character accuracy of the baseline system (i.e., No correction in Figure 7(a)) was 79.2% and its variance 0.9%. The results show that FigTeXT's performance does not depend on word length. ED attained 81.7% overall character accuracy, which is 2.5% higher than the baseline system. In contrast to ED, LCS and MSA attained 75.5% and 78.8% overall character accuracies, which is 3.7% and 0.4% lower, respectively, than the baseline system.
 
-![Figure 7](body_assets/pone.0015338.g007.png)
+**Figure 7**
 
 Performance of FigTExT in terms of character and term accuracies.
+
 (A) Overall character accuracy of the baseline system (i.e., No correction) is 79.2% and its variance 0.9%. Our character recognition performed equally well regardless of word length. ED attained 81.7% overall character accuracy, which is 2.5% higher than the baseline system. In contrast to ED, LCS and MSA attained 75.5% and 78.8% overall character accuracies, which is 3.7% and 0.4% lower, respectively, than the baseline system. (B) Term accuracy decreases when the number of characters in a figure text is increased. ED still outperformed both LCS and MSA, and MSA outperformed LCS in all word lengths.
+
+![Figure 7](body_assets/pone.0015338.g007.png)
 
 Figure 7(b) shows the word accuracy (in contrast to character accuracy) of FigTExT. As expected, word accuracy decreases when the number of characters in a figure text is increased. ED still outperformed both LCS and MSA, and MSA outperformed LCS in all word length.
 
@@ -290,15 +311,21 @@ We analyzed sources of errors when figure texts appeared in the full-text. Using
 
 <strong>8) Non-Standard Font Type.</strong> Typically, the off-the-shelf OCR tool that we used in this study can recognize such standard font types as Arial, Century, and Times New Roman. However, we found that authors often use non-standard font type (e.g., outlined) to emphasize their results (e.g. Figure 9(e)). Although text localization can detect these non-standard font-type character regions, the OCR tool cannot always deal with them properly.
 
-![Figure 8](body_assets/pone.0015338.g008.png)
+**Figure 8**
 
 Reasons that figure text do not appear in the lexicons.
+
 (A) Abbreviations and linked terms. (B) Gene sequences.
 
-![Figure 9](body_assets/pone.0015338.g009.png)
+![Figure 8](body_assets/pone.0015338.g008.png)
+
+**Figure 9**
 
 Additional reasons for OCR errors.
+
 (A) High image complexity. (B) Thick stroke. (C) Low image contrast. (D) Small font size. (E) Non-standard font type.
+
+![Figure 9](body_assets/pone.0015338.g009.png)
 
 ## Discussion
 

@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11770
+token_estimate: 11849
 ---
 
 # Amazon deforestation causes strong regional warming
@@ -170,7 +170,7 @@ Appendix 01 (PDF)
 
 This article is a PNAS Direct Submission.
 
-**Edward W. Butt**
+**Edward W. Butt** [https://orcid.org/0000-0002-6087-4848](https://orcid.org/0000-0002-6087-4848)
 
 Institute for Climate and Atmospheric Science, School of Earth and Environment, University of Leeds, Leeds LS2 9JT, United Kingdom
 
@@ -178,7 +178,7 @@ Institute for Climate and Atmospheric Science, School of Earth and Environment, 
 
 Institute for Climate and Atmospheric Science, School of Earth and Environment, University of Leeds, Leeds LS2 9JT, United Kingdom
 
-**Francisco G. Silva Bezerra**
+**Francisco G. Silva Bezerra** [https://orcid.org/0000-0001-9635-0336](https://orcid.org/0000-0001-9635-0336)
 
 INPE - Instituto Nacional de Pesquisas Espaciais, São José dos Campos 12227-010, Brazil
 
@@ -186,13 +186,13 @@ INPE - Instituto Nacional de Pesquisas Espaciais, São José dos Campos 12227-01
 
 INPE - Instituto Nacional de Pesquisas Espaciais, São José dos Campos 12227-010, Brazil
 
-**Ana P. D. Aguiar**
+**Ana P. D. Aguiar** [https://orcid.org/0000-0002-0683-1142](https://orcid.org/0000-0002-0683-1142)
 
 INPE - Instituto Nacional de Pesquisas Espaciais, São José dos Campos 12227-010, Brazil
 
 Stockholm Resilience Centre, Stockholm University, Stockholm 106 91, Sweden
 
-**Dominick V. Spracklen**
+**Dominick V. Spracklen** [https://orcid.org/0000-0002-7551-4597](https://orcid.org/0000-0002-7551-4597)
 
 Institute for Climate and Atmospheric Science, School of Earth and Environment, University of Leeds, Leeds LS2 9JT, United Kingdom
 

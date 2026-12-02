@@ -23,7 +23,7 @@ from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.shared import append_text_block, short_text, soup_root
 from ..extraction.html.signals import HtmlExtractionFailure
-from ..extraction.html.tables import render_table_markdown
+from ..extraction.html.tables import render_table_inline_text, render_table_markdown
 from ..extraction.html.viewers import merge_viewer_children
 from ..extraction.markdown_render.formulas import (
     html_formula_latex_from_node,
@@ -239,6 +239,15 @@ def _select_article_container(soup: BeautifulSoup) -> Tag | None:
     return None
 
 
+def _mdpi_preview_images(wrapper: Tag) -> list[Tag]:
+    surrounding_table = wrapper.find_parent("table")
+    return [
+        image
+        for image in wrapper.select(".html-figpopup img, .html-tablepopup img")
+        if image.find_parent("table") is surrounding_table
+    ]
+
+
 def _merge_gallery_copies(container: Tag) -> None:
     # The new page keeps an inline owner plus a media_<owner> presentation
     # in its gallery. Both controls open the same source dialog.
@@ -272,19 +281,19 @@ def _merge_gallery_copies(container: Tag) -> None:
                 alternate.decompose()
         # Both representations open the same object. Consume only images
         # already supplied by its inline media control, occurrence by occurrence.
-        media = ".html-figpopup img, .html-tablepopup img"
-        images = Counter(_mdpi_image_url(image, "") for image in owner.select(media))
-        for image in viewer.select(media):
+        images = Counter(
+            _mdpi_image_url(image, "") for image in _mdpi_preview_images(owner)
+        )
+        for image in _mdpi_preview_images(viewer):
             url = _mdpi_image_url(image, "")
             if url and images[url]:
                 images[url] -= 1
                 image.decompose()
         viewer.attrs.pop("class", None)
         viewer["data-paper-fetch-nonprose"] = "1"
-        if _has_class(owner, "html-fig-wrap"):
-            owner.append(viewer.extract())
-        else:
-            owner.insert_after(viewer.extract())
+        if _has_class(owner, "html-table-wrap"):
+            viewer["data-paper-fetch-table-gallery"] = "1"
+        owner.append(viewer.extract())
 
 
 def _mdpi_retained_link_targets(soup: Tag) -> dict[str, str]:
@@ -588,7 +597,9 @@ def _normalize_mdpi_dom(container: Tag) -> None:
             ):
                 table.decompose()
 
-    for button in container.select(".html-fig-wrap button.html-media-button"):
+    for button in container.select(
+        ".html-fig-wrap button.html-media-button, .html-table-wrap button.html-media-button"
+    ):
         for image in button.find_all("img"):
             button.insert_before(image.extract())
 
@@ -1040,105 +1051,82 @@ def _popup_for_wrapper(wrapper: Tag, popup_by_id: Mapping[str, Tag]) -> Tag | No
     return None
 
 
-def _table_caption_node(wrapper: Tag, popup: Tag | None) -> Tag | None:
-    for root in (wrapper, popup):
-        if not isinstance(root, Tag):
-            continue
-        for selector in (".html-table_wrap_discription", ".html-caption", "caption"):
-            node = root.select_one(selector)
-            if isinstance(node, Tag):
-                return node
+def _table_caption_node(wrapper: Tag) -> Tag | None:
+    return (
+        wrapper.select_one(".html-table_wrap_discription")
+        or wrapper.select_one(".html-caption")
+        or wrapper.find("caption")
+    )
+
+
+def _paired_table_block_key(node: Tag) -> tuple:
+    if node.name != "table":
+        role = "foot" if _has_class(node, "html-table_foot") else "paragraph"
+        return role, render_retained_text_from_html(node)
+    # Compare source rows and cells, before normalizing spans for display.
+    rows = tuple(
+        (
+            row.parent.name,
+            tuple(
+                (
+                    cell.name,
+                    cell.get("rowspan", "1"),
+                    cell.get("colspan", "1"),
+                    render_table_inline_text(cell),
+                )
+                for cell in row.find_all(["th", "td"], recursive=False)
+            ),
+        )
+        for row in node.find_all("tr")
+    )
+    return (
+        "table",
+        render_retained_text_from_html(node.find("caption", recursive=False)),
+        rows,
+    )
+
+
+def _discard_paired_table_blocks(owner: Tag, viewer: Tag) -> None:
+    selector = "table, .html-table_foot, :scope > p, :scope > .html-p"
+    copies = viewer.select(selector)
+    originals = owner.select(selector) if copies else []
+    if originals:
+        counts = Counter(_paired_table_block_key(node) for node in originals)
+        for node in copies:
+            # Dropping a matched outer table can also consume a nested block.
+            if node.parent is None:
+                continue
+            key = _paired_table_block_key(node)
+            if counts[key]:
+                node.decompose()
+                counts[key] -= 1
+
+
+def _next_mdpi_table_part(node: Tag, wrapper: Tag):
+    # The preview is often the last child of an otherwise empty layout div.
+    while node is not wrapper:
+        for sibling in node.next_siblings:
+            if isinstance(sibling, Tag) or str(sibling).strip():
+                return sibling
+        node = node.parent
     return None
 
 
-def _first_mdpi_image_url(node: Tag | None) -> str:
-    if not isinstance(node, Tag):
-        return ""
-    if node.name == "img":
-        return _mdpi_image_url(node, "")
-    image = node.find("img")
-    return _mdpi_image_url(image, "") if isinstance(image, Tag) else ""
-
-
-def _render_mdpi_table_object_markdown(
-    wrapper: Tag,
-    popup: Tag | None,
-    *,
-    label: str,
-    caption: str,
-) -> str:
-    table = popup.find("table") if isinstance(popup, Tag) else None
-    if not isinstance(table, Tag):
-        table = wrapper.find("table")
-    if isinstance(table, Tag):
-        # Some chemical-property tables put key/value pairs in thead.
-        # Preserve their row relationships when a value is a structure image.
-        head = table.find("thead", recursive=False)
-        if head and head.select_one("th + th img") and len(head.select("tr")) > 1:
-            head.name = "tbody"
-            for th in head.select("th"):
-                th.name = "td"
-        rendered = normalize_text(
-            render_table_markdown(table, label=label, caption=caption)
-        )
-        if rendered and ("|" in rendered or "\n- " in rendered):
-            notes = (popup if isinstance(popup, Tag) else wrapper).select(
-                ".html-table_foot"
-            )
-            rendered = "\n\n".join(
-                [
-                    rendered,
-                    *(render_retained_text_from_html(note) for note in notes),
-                ]
-            ).strip()
-            if popup is not None:
-                if any(parent is popup for parent in table.parents):
-                    table.decompose()
-                for note in notes:
-                    note.decompose()
-            return rendered
-
-    image_url = _first_mdpi_image_url(wrapper) or _first_mdpi_image_url(popup)
-    if image_url:
-        image_line = render_markdown_image("table", label or "Table", image_url)
-        heading = f"**{label}** {caption}".strip() if label else caption
-        return normalize_text(
-            "\n\n".join(part for part in (image_line, heading) if part)
-        )
-
-    heading = f"**{label}** {caption}".strip() if label else caption
-    if popup is not None:
-        # Its remaining nodes are carried with the owner after rendering.
-        return heading
-    rest = copy.deepcopy(wrapper)
-    caption_node = _table_caption_node(rest, None)
-    if caption_node:
-        caption_node.decompose()
-    return "\n\n".join(part for part in (heading, short_text(rest)) if part)
-
-
-def _markdown_display_block(
-    reference: Tag, markdown_text: str, kind: str
-) -> Tag | None:
-    soup = soup_root(reference)
-    if soup is None:
-        return None
-    block = soup.new_tag("div")
-    block[_MDPI_DISPLAY_BLOCK_ATTR] = kind
-    block.append(NavigableString(markdown_text))
-    block["data-paper-fetch-markdown"] = "1"
-    return block
+def _mdpi_table_markdown(node: Tag, text: str) -> None:
+    node.name = "div"
+    node[_MDPI_DISPLAY_BLOCK_ATTR] = "table"
+    node["data-paper-fetch-markdown"] = "1"
+    node.string = text
 
 
 def _table_display_object(
     wrapper: Tag,
     popup: Tag | None,
     index: int,
-) -> _MdpiDisplayObject | None:
+) -> _MdpiDisplayObject:
     node_id = normalize_text(str(wrapper.get("id") or ""))
-    title = _table_caption_node(wrapper, popup)
+    title = _table_caption_node(wrapper)
     if title is not None:
-        title = copy.deepcopy(title)
         marker = title.find(["b", "strong"], recursive=False)
         if marker and not any(
             isinstance(sibling, Tag) or str(sibling).strip()
@@ -1150,27 +1138,84 @@ def _table_display_object(
             if label and not rest:
                 marker.unwrap()
     label, caption = _split_mdpi_display_label_caption(
-        "table", render_retained_text_from_html(title) if title is not None else ""
+        "table", render_retained_text_from_html(title)
     )
-    if not label:
-        label = _mdpi_display_label_from_id("table", node_id)
-    markdown = _render_mdpi_table_object_markdown(
-        wrapper,
-        popup,
-        label=label or "Table",
-        caption=caption,
-    )
-    if not markdown:
-        return None
-    block = _markdown_display_block(wrapper, markdown, "table")
-    if block is None:
-        return None
+    label = label or _mdpi_display_label_from_id("table", node_id) or "Table"
+    heading = f"**{label}** {caption}".strip()
+    wrapper["data-paper-fetch-nonprose"] = "1"
+    wrapper[_MDPI_DISPLAY_BLOCK_ATTR] = "table"
+
+    gallery = wrapper.select_one(":scope > [data-paper-fetch-table-gallery]")
+    if gallery:
+        gallery.extract()
+
+    preview = wrapper.select_one(".html-tablepopup[href]")
+    if popup is not None:
+        primary_grid = popup.find("table")
+        _discard_paired_table_blocks(wrapper, popup)
+        alternate = popup.select_one(":scope > .html-caption")
+        popup.attrs.pop("class", None)
+        if preview and primary_grid is not None and primary_grid.parent is not None:
+            # The preview and its immediately following title represent this
+            # dialog. Keep an intervening source paragraph on its original side.
+            if alternate and title and _next_mdpi_table_part(preview, wrapper) is title:
+                alternate.replace_with(title.extract())
+            elif alternate:
+                alternate.decompose()
+            preview.insert_before(popup)
+        else:
+            if alternate:
+                alternate.decompose()
+            wrapper.append(popup)
+    if gallery:
+        _discard_paired_table_blocks(wrapper, gallery)
+        wrapper.append(gallery)
+    if title is None:
+        title = Tag(name="div")
+        wrapper.insert(0, title)
+    if title.name == "caption":
+        title.parent.insert_before(title.extract())
+    _mdpi_table_markdown(title, heading)
+    grids = wrapper.find_all("table")
+    for image in _mdpi_preview_images(wrapper):
+        if grids:
+            image.decompose()
+        elif url := _mdpi_image_url(image, ""):
+            _mdpi_table_markdown(image, render_markdown_image("table", label, url))
+    for table in grids:
+        # Some chemical-property tables put key/value pairs in thead.
+        head = table.find("thead", recursive=False)
+        if head and head.select_one("th + th img") and len(head.select("tr")) > 1:
+            head.name = "tbody"
+            for th in head.select("th"):
+                th.name = "td"
+        inner = table.find("caption", recursive=False)
+        if inner:
+            inner.name = "div"
+            table.insert_before(inner.extract())
+        adjacent_title = (
+            title.parent is not None and _next_mdpi_table_part(title, wrapper) is table
+        )
+        if adjacent_title:
+            title.decompose()
+        _mdpi_table_markdown(
+            table,
+            normalize_text(
+                render_table_markdown(
+                    table,
+                    label=label if adjacent_title else "",
+                    caption=caption if adjacent_title else "",
+                )
+            ),
+        )
+    for note in wrapper.select(".html-table_foot"):
+        _mdpi_table_markdown(note, render_retained_text_from_html(note))
     return _MdpiDisplayObject(
         kind="table",
         key=_mdpi_display_key("table", label, node_id, index),
-        label=label or "Table",
-        node=block,
-        ids=tuple(item for item in (node_id,) if item),
+        label=label,
+        node=wrapper,
+        ids=(node_id,) if node_id else (),
     )
 
 
@@ -1190,7 +1235,7 @@ def _merge_mdpi_popup_caption(node: Tag, popup: Tag) -> None:
     primary = (
         _figure_caption_node(node)
         if _has_class(node, "html-fig-wrap")
-        else _table_caption_node(node, None)
+        else _table_caption_node(node)
     )
     if primary is None:
         alternate["class"] = [
@@ -1207,37 +1252,28 @@ def _merge_mdpi_popup_caption(node: Tag, popup: Tag) -> None:
         )
 
 
-def _retain_mdpi_popup_remainder(
-    node: Tag, popup: Tag, item: _MdpiDisplayObject
-) -> None:
-    # The owner delivers the caption, figure image or first table and its
-    # marked footnotes. A paired dialog can also carry independent blocks.
+def _retain_mdpi_figure_popup(node: Tag, popup: Tag) -> None:
     alternate = popup.select_one(":scope > .html-caption")
     if alternate:
         alternate.decompose()
-    if item.kind == "figure":
-        urls = Counter(
-            _mdpi_image_url(img, "") for img in node.select(".html-figpopup img")
-        )
-        for image in popup.select(":scope > .html-img img"):
-            url = _mdpi_image_url(image, "")
-            if url and urls[url]:
-                urls[url] -= 1
-                image.decompose()
-        for media in popup.select(":scope > .html-img"):
-            if not media.find() and not media.get_text(strip=True):
-                media.decompose()
+    urls = Counter(
+        _mdpi_image_url(img, "") for img in node.select(".html-figpopup img")
+    )
+    for image in popup.select(":scope > .html-img img"):
+        url = _mdpi_image_url(image, "")
+        if url and urls[url]:
+            urls[url] -= 1
+            image.decompose()
+    for media in popup.select(":scope > .html-img"):
+        if not media.find() and not media.get_text(strip=True):
+            media.decompose()
     remaining = [
         part
         for part in list(popup.children)
         if isinstance(part, Tag) or str(part).strip()
     ]
     if remaining:
-        if item.kind == "table":
-            wrapper = Tag(name="div", attrs={"data-paper-fetch-nonprose": "1"})
-            wrapper.append(item.node)
-            item.node = wrapper
-        item.node.extend(part.extract() for part in remaining)
+        node.extend(part.extract() for part in remaining)
 
 
 def _collect_mdpi_display_objects(container: Tag) -> list[_MdpiDisplayObject]:
@@ -1266,18 +1302,15 @@ def _collect_mdpi_display_objects(container: Tag) -> list[_MdpiDisplayObject]:
             continue
         if popup is not None:
             paired_popups.add(str(popup["id"]))
-            _retain_mdpi_popup_remainder(node, popup, item)
+            if item.kind == "figure":
+                _retain_mdpi_figure_popup(node, popup)
         if appendix is not None or not any(
             _is_mdpi_display_section(parent)
             for parent in node.parents
             if isinstance(parent, Tag)
         ):
             # Inline objects already belong to their source section.
-            if item.node is not node:
-                node.replace_with(item.node)
             continue
-        if item.kind == "table":
-            node.decompose()
         display_objects.append(item)
     for node in container.select(".html-fig_show[id], .html-table_show[id]"):
         if node["id"] in paired_popups:

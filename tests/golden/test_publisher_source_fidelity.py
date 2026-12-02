@@ -273,6 +273,15 @@ def test_header_and_contributor_panel_prose_has_source_owner(doi, selector, role
             if author
             else ""
         )
+        if author and note is author.select_one(
+            ".content > .affiliations, .author-notes, .core-credits"
+        ):
+            name += "".join(
+                link.get_text(strip=True)
+                for link in author.select(
+                    ":scope > .heading a.orcid-id[property=identifier]"
+                )
+            )
         for field in fields:
             value = _compact(field.get_text(" ", strip=True))
             start = markdown.index(value, cursor)
@@ -547,3 +556,132 @@ def test_inner_list_label_belongs_to_its_own_item(tmp_path):
         markdown,
         flags=re.M,
     )
+
+
+@pytest.mark.parametrize(
+    "doi",
+    [
+        "10.1021/acsomega.2c02828",
+        "10.1093/bioinformatics/btaa161",
+        "10.1063/5.0188905",
+        "10.1039/c4sc02365j",
+    ],
+)
+def test_silverchair_in_page_grid_owns_its_caption(doi, tmp_path):
+    fixture, doc = _source(doi)
+    wrap = doc.select_one(".table-wrap")
+    title = wrap.select_one(".table-wrap-title .caption")
+    title.append(" In-page grid caption.")
+    expected = _compact(title.get_text(" ", strip=True))
+    title.name = "caption"
+    table = wrap.select_one(".table-overflow > table")
+    table.insert(0, title.extract())
+    cell = table.find("td").get_text(" ", strip=True)
+    article = _variant(fixture, doc, tmp_path)
+    for assets in ("body", "all"):
+        output = _compact(visible_markdown(_render(article, assets=assets)))
+        assert output.count(expected) == 1
+        assert _compact(cell) in output.split(expected, 1)[1]
+
+
+@pytest.mark.parametrize("doi", ["10.1021/acsomega.2c02828", "10.1098/rsif.2019.0334"])
+def test_silverchair_table_title_preserves_sibling_paragraphs(doi, tmp_path):
+    fixture, doc = _source(doi)
+    title = doc.select_one(".table-wrap-title")
+    caption = title.select_one(".caption")
+    expected = _compact(caption.get_text(" ", strip=True))
+    for position in ("before", "after"):
+        note = doc.new_tag("p")
+        note.string = f"Independent {position}-caption measurements."
+        getattr(caption, "insert_" + position)(note)
+    article = _variant(fixture, doc, tmp_path)
+    [section] = [
+        s for s in article.sections if expected in _compact(visible_markdown(s.text))
+    ]
+    assert "Independent before-caption" in section.text
+    assert "Independent after-caption" in section.text
+    for assets in ("body", "all"):
+        text = _compact(visible_markdown(_render(article, assets=assets)))
+        fields = [
+            _compact("Independent before-caption measurements."),
+            expected,
+            _compact("Independent after-caption measurements."),
+        ]
+        assert all(text.count(value) == 1 for value in fields)
+        assert [text.index(value) for value in fields] == sorted(
+            text.index(value) for value in fields
+        )
+
+
+def test_royal_display_equation_keeps_adjacent_explanation(tmp_path):
+    fixture, doc = _source("10.1098/rsif.2019.0334")
+    formula = doc.select_one(".formula-wrap .disp-formula")
+    label = formula.parent.select_one(".label").get_text(strip=True)
+    note = doc.new_tag("p")
+    note.string = "Uncertainty was recorded for this equation."
+    formula.insert_after(note)
+    article = _variant(fixture, doc, tmp_path)
+    [section] = [s for s in article.sections if note.string in s.text]
+    for text in [section.text, *(_render(article, assets=a) for a in ("body", "all"))]:
+        assert text.count(note.string) == 1
+        assert text.index("Equation " + label) < text.index(note.string)
+
+
+def test_science_mixed_entries_and_multiple_citations_follow_their_number(tmp_path):
+    from copy import deepcopy
+
+    fixture, source = _source("10.1126/science.adp0212")
+    entries = source.select("#bibliography .biblioentry")
+    original = build_article_from_fixture(fixture)
+    assert len(entries) == len(original.references) == 61
+    first, second, third = [entry.select_one(".citation") for entry in entries[:3]]
+
+    def source_citation(citation):
+        content = deepcopy(citation.select_one(".citation-content"))
+        for tag, marker in [("em", "*"), ("b", "**")]:
+            for inline in content.select(tag):
+                inline.replace_with(marker + inline.get_text() + marker)
+        return content.get_text(strip=False).strip()
+
+    second_text, third_text = map(source_citation, (second, third))
+
+    # Two effective citations under the first number, and a delayed first
+    # paragraph under the second. Both entry templates occur on the same page.
+    first.select_one(".citation-content").string = "Initial undated measurement."
+    first.select_one(".external-links").decompose()
+    continuation = deepcopy(third)
+    last_text = continuation.select_one(".citation-content").contents[-1]
+    year = re.search(r"\((\d{4})\)", last_text)
+    year_span = source.new_tag("span", attrs={"class": "year"})
+    year_span.string = year[1]
+    last_text.replace_with(
+        last_text[: year.start(1)], year_span, last_text[year.end(1) :]
+    )
+    first.insert_after(continuation)
+    second.insert_before(deepcopy(second))
+    entries[1].select_one(".citation-content").clear()
+    del entries[2]["class"]
+    entries[2]["role"] = "listitem"
+    note = source.new_tag("p")
+    note.string = "The numbered group has an independent editorial note."
+    entries[0].append(note)
+
+    article = _variant(fixture, source, tmp_path)
+    assert len(article.references) == len(entries)
+    primary = article.references[0]
+    assert primary.raw == "1. Initial undated measurement.\n\n" + third_text
+    assert (primary.doi, primary.year) == (None, None)
+    assert article.references[1].raw == "2. " + second_text
+    assert article.references[1].year == re.search(r"\((\d{4})\)", second_text)[1]
+    assert all(
+        "missing cited targets" not in warning for warning in article.quality.warnings
+    )
+    assert [s.kind for s in article.sections if note.string in s.text] == [
+        "back_matter"
+    ]
+    for mode, copies in [("all", 2), ("top1", 1), ("none", 0)]:
+        markdown = _render(article, refs=mode)
+        assert markdown.count(note.string) == 1
+        assert markdown.count(third_text) == copies
+        assert markdown.count(second_text) == (mode == "all")
+        assert markdown.count(primary.raw) == (mode != "none")

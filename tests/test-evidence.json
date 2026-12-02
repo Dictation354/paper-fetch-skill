@@ -3151,7 +3151,7 @@
     "tests/golden/test_publisher_author_cards.py": {
       "default": {
         "kind": "content",
-        "scope": "Author affiliations, credits and correspondence tied to the originating article-header card and rendered after model serialization.",
+        "scope": "Author affiliations, credits, correspondence and ORCID links tied to their source author and rendered after model serialization.",
         "primary": [
           "source"
         ],
@@ -4086,6 +4086,14 @@
         "kind": "mechanism",
         "scope": "PLOS inline graphic and Copernicus citation boundaries",
         "reason": "Minimal XML snippets."
+      }
+    },
+    "tests/golden/test_jats_object_contents.py": {
+      "default": {
+        "kind": "content",
+        "scope": "Original PLOS references inside figures and tables; same-article JATS caption, panel, formula and annotation variants.",
+        "primary": ["source"],
+        "auxiliary": ["snapshot"]
       }
     },
     "tests/golden/test_jats_problem_fixes.py": {

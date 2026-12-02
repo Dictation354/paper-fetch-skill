@@ -393,7 +393,7 @@ In accordance with the copyright transfer or open access rules.
 
 21. <a id="elsevier-b0105"></a>J. Peng, J.-P. Muller, S. Blessing, R. Giering, O. Danne, N. Gobron, S. Kharbouche, R. Ludwig, B. Müller, G. Leng, Q. You, Z. Duan, S. Dadson. 2019. Can We Use Satellite-Based FAPAR to Detect Drought?. Sensors (Basel, Switzerland), 19(17): 3662. 10.3390/s19173662 [Peng et al., 2019]
 
-22. <a id="elsevier-b0110"></a>A.J. Peters. 2002. Drought Monitoring with NDVI-Based Standardized Vegetation Index. Photogrammetric Engineering and Remote Sensing, 68: 71-75 [Peters et al., 2002]
+22. <a id="elsevier-b0110"></a>A.J. Peters, et al. 2002. Drought Monitoring with NDVI-Based Standardized Vegetation Index. Photogrammetric Engineering and Remote Sensing, 68: 71-75 [Peters et al., 2002]
 
 23. <a id="elsevier-b0115"></a>Saleska, S.R., Didan, K., Huete, A.R., da Rocha, H.R., 2007. Amazon Forests Green-Up During 2005 Drought. 318(5850): 612-612. 10.1126/science.1146663. [Saleska et al., 2007]
 

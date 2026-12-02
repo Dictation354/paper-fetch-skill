@@ -226,7 +226,7 @@ Obviously, extreme heat is more than an academic concern to the public health an
 
 14. <a id="elsevier-bib14"></a>F.C. Curriero, K.S. Heiner, J.M. Samet, S.L. Zeger, L. Strug, J.A. Patz. 2002. Temperature and mortality in 11 cities of the eastern United States. American Journal of Epidemiology, 155: 80-87 [Curriero et al., 2002]
 
-15. <a id="elsevier-bib15"></a>S.L. Cutter, L. Barnes, M. Berry, C. Burton, E. Evans, E. Tate. 2008. A place-based model for understanding community resilience to natural disasters. Global Environmental Change-Human and Policy Dimensions, 18: 598-606 [Cutter et al., 2008]
+15. <a id="elsevier-bib15"></a>S.L. Cutter, L. Barnes, M. Berry, C. Burton, E. Evans, E. Tate, et al. 2008. A place-based model for understanding community resilience to natural disasters. Global Environmental Change-Human and Policy Dimensions, 18: 598-606 [Cutter et al., 2008]
 
 16. <a id="elsevier-bib16"></a>S.L. Cutter, B.J. Boruff, W. Shirley. 2003. Social vulnerability to environmental hazards. Social Science Quarterly (Blackwell Publishing Limited), 84: 242-261 [Cutter et al., 2003]
 
@@ -240,7 +240,7 @@ Obviously, extreme heat is more than an academic concern to the public health an
 
 21. <a id="elsevier-bib21"></a>B. Dousset, F. Gourmelon. 2003. Satellite multi-sensor data analysis of urban surface temperatures and landcover. ISPRS Journal of Photogrammetry and Remote Sensing, 58: 43-54 [Dousset and Gourmelon, 2003]
 
-22. <a id="elsevier-bib22"></a>B. Dousset, F. Gourmelon, K. Laaidi, A. Zeghnoun, E. Giraudet, P. Bretin. 2011. Satellite monitoring of summer heat waves in the Paris metropolitan area. International Journal of Climatology, 31: 313-323 [Dousset et al., 2011]
+22. <a id="elsevier-bib22"></a>B. Dousset, F. Gourmelon, K. Laaidi, A. Zeghnoun, E. Giraudet, P. Bretin, et al. 2011. Satellite monitoring of summer heat waves in the Paris metropolitan area. International Journal of Climatology, 31: 313-323 [Dousset et al., 2011]
 
 23. <a id="elsevier-bib23"></a>M. Duneier. 2006. Ethnography, the ecological fallacy, and the 1995 Chicago heat wave. American Sociological Review, 71: 679-688 [Duneier, 2006]
 
@@ -280,7 +280,7 @@ Obviously, extreme heat is more than an academic concern to the public health an
 
 41. <a id="elsevier-bib41"></a>G. Luber, M. McGeehin. 2008. Climate change and extreme heat events. American Journal of Preventive Medicine, 35: 429-435 [Luber and McGeehin, 2008]
 
-42. <a id="elsevier-bib42"></a>A.J. McMichael, P. Wilkinson, R.S. Kovats, S. Pattenden, S. Hajat, B. Armstrong. 2008. International study of temperature, heat and urban mortality: the ‘ISOTHURM’ project. International Journal of Epidemiology, 1 [McMichael et al., 2008]
+42. <a id="elsevier-bib42"></a>A.J. McMichael, P. Wilkinson, R.S. Kovats, S. Pattenden, S. Hajat, B. Armstrong, et al. 2008. International study of temperature, heat and urban mortality: the ‘ISOTHURM’ project. International Journal of Epidemiology, 1 [McMichael et al., 2008]
 
 43. <a id="elsevier-bib43"></a>H. Merbitz, M. Buttstädt, S. Michael, W. Dott, C. Schneider. 2012. GIS-based identification of spatial variables enhancing heat and poor air quality in urban areas. Applied Geography, 33: 94-106 [Merbitz et al., 2012]
 
@@ -288,7 +288,7 @@ Obviously, extreme heat is more than an academic concern to the public health an
 
 45. <a id="elsevier-bib45"></a>I.J. Miron, J.C. Montero, J.J. Criado-Alvarez, J. Diaz, C. Linares. 2010. Effects of temperature extremes on daily mortality in Castile-La Mancha (Spain): trends from 1975 to 2003. Gaceta Sanitaria, 24: 117-122 [Miron et al., 2010]
 
-46. <a id="elsevier-bib46"></a>M.P. Naughton, A. Henderson, M.C. Mirabelli, R. Kaiser, J.L. Wilhelm, S.M. Kieszak. 2002. Heat-related mortality during a 1999 heat wave in Chicago. American Journal of Preventive Medicine, 22: 221-227 [Naughton et al., 2002]
+46. <a id="elsevier-bib46"></a>M.P. Naughton, A. Henderson, M.C. Mirabelli, R. Kaiser, J.L. Wilhelm, S.M. Kieszak, et al. 2002. Heat-related mortality during a 1999 heat wave in Chicago. American Journal of Preventive Medicine, 22: 221-227 [Naughton et al., 2002]
 
 47. <a id="elsevier-bib47"></a>M.S. O’Neill, A. Zanobetti, J. Schwartz. 2005. Disparities by race in heat-related mortality in four US cities: the role of air conditioning prevalence. Journal of Urban Health, 82: 191-197 [O’Neill et al., 2005]
 
@@ -296,9 +296,9 @@ Obviously, extreme heat is more than an academic concern to the public health an
 
 49. <a id="elsevier-bib49"></a>D. Papanastasiou, D. Melas, T. Bartzanas, C. Kittas. 2010. Temperature, comfort and pollution levels during heat waves and the role of sea breeze. International Journal of Biometeorology, 54: 307-317 [Papanastasiou et al., 2010]
 
-50. <a id="elsevier-bib50"></a>J.A. Patz, M.A. McGeehin, S.M. Bernard, K.L. Ebi, P.R. Epstein, A. Grambsch. 2000. The potential health impacts of climate variability and change for the United States: executive summary of the report of the health sector of the US national assessment. Environmental Health Perspectives, 108: 367-376 [Patz et al., 2000]
+50. <a id="elsevier-bib50"></a>J.A. Patz, M.A. McGeehin, S.M. Bernard, K.L. Ebi, P.R. Epstein, A. Grambsch, et al. 2000. The potential health impacts of climate variability and change for the United States: executive summary of the report of the health sector of the US national assessment. Environmental Health Perspectives, 108: 367-376 [Patz et al., 2000]
 
-51. <a id="elsevier-bib51"></a>C.E. Reid, M.S. O’Neill, C.J. Gronlund, S.J. Brines, D.G. Brown, A.V. Diez-Roux. 2009. Mapping community determinants of heat vulnerability. Environmental Health Perspectives, 117: 1730-1736 [Reid et al., 2009]
+51. <a id="elsevier-bib51"></a>C.E. Reid, M.S. O’Neill, C.J. Gronlund, S.J. Brines, D.G. Brown, A.V. Diez-Roux, et al. 2009. Mapping community determinants of heat vulnerability. Environmental Health Perspectives, 117: 1730-1736 [Reid et al., 2009]
 
 52. <a id="elsevier-bib52"></a>C. Rinner, D. Patychuk, K. Bassil, S. Nasr, S. Gower, M. Campbell. 2010. The role of maps in neighborhood-level heat vulnerability assessment for the city of Toronto. Cartography and Geographic Information Science, 37: 31-44 [Rinner et al., 2010]
 
@@ -308,7 +308,7 @@ Obviously, extreme heat is more than an academic concern to the public health an
 
 55. <a id="elsevier-bib55"></a>J. Schwartz. 2005. Who is sensitive to extremes of temperature. Epidemiology, 16: 67-72 [Schwartz, 2005]
 
-56. <a id="elsevier-bib56"></a>J.C. Semenza, C.H. Rubin, K.H. Falter, J.D. Selanikio, W.D. Flanders, H.L. Howe. 1996. Heat-related deaths during the July 1995 heat wave in Chicago. The New England Journal of Medicine, 335: 84-90 [Semenza et al., 1996]
+56. <a id="elsevier-bib56"></a>J.C. Semenza, C.H. Rubin, K.H. Falter, J.D. Selanikio, W.D. Flanders, H.L. Howe, et al. 1996. Heat-related deaths during the July 1995 heat wave in Chicago. The New England Journal of Medicine, 335: 84-90 [Semenza et al., 1996]
 
 57. <a id="elsevier-bib57"></a>T.F. Shen, H.L. Howe, C. Alo, R.L. Moolenaar. 1998. Toward a broader definition of heat-related death: comparison of mortality estimates from medical examiners’ classification with those from total death differentials during the July 1995 heat wave in Chicago, Illinois. American Journal of Forensic Medicine and Pathology, 19: 113-118 [Shen et al., 1998]
 
@@ -320,7 +320,7 @@ Obviously, extreme heat is more than an academic concern to the public health an
 
 61. <a id="elsevier-bib61"></a>B. Stone, J.J. Hess, H. Frumkin. 2010. Urban form and extreme heat events: are sprawling cities more vulnerable to climate change than compact cities?. Environmental Health Perspectives, 118: 1425-1428 [Stone et al., 2010]
 
-62. <a id="elsevier-bib62"></a>J.G. Tan, Y.F. Zheng, X. Tang, C.Y. Guo, L.P. Li, G.X. Song. 2010. The urban heat island and its impact on heat waves and human health in Shanghai. International Journal of Biometeorology, 54: 75-84 [Tan et al., 2010]
+62. <a id="elsevier-bib62"></a>J.G. Tan, Y.F. Zheng, X. Tang, C.Y. Guo, L.P. Li, G.X. Song, et al. 2010. The urban heat island and its impact on heat waves and human health in Shanghai. International Journal of Biometeorology, 54: 75-84 [Tan et al., 2010]
 
 63. <a id="elsevier-bib63"></a>E. Tate, S.L. Cutter, M. Berry. 2010. Integrated multihazard mapping. Environment and Planning B – Planning & Design, 37: 646-663 [Tate et al., 2010]
 

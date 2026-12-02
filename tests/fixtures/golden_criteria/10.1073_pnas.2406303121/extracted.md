@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16067
+token_estimate: 16185
 ---
 
 # The kinetics of SARS-CoV-2 infection based on a human challenge study
@@ -214,7 +214,7 @@ Appendix 01 (PDF)
 
 This article is a PNAS Direct Submission.
 
-**Sarafa A. Iyaniwura**
+**Sarafa A. Iyaniwura** [https://orcid.org/0000-0002-8854-2335](https://orcid.org/0000-0002-8854-2335)
 
 Theoretical Division, Theoretical Biology and Biophysics, Los Alamos National Laboratory, Los Alamos, NM 87545
 
@@ -222,23 +222,23 @@ Theoretical Division, Theoretical Biology and Biophysics, Los Alamos National La
 
 Present address: Biostatistics, Bioinformatics, and Epidemiology Program, Vaccine and Infectious Disease Division, Fred Hutchinson Cancer Center, Seattle, WA 98109.
 
-**Ruy M. Ribeiro**
+**Ruy M. Ribeiro** [https://orcid.org/0000-0002-3988-8241](https://orcid.org/0000-0002-3988-8241)
 
 Theoretical Division, Theoretical Biology and Biophysics, Los Alamos National Laboratory, Los Alamos, NM 87545
 
-**Carolin Zitzmann**
+**Carolin Zitzmann** [https://orcid.org/0000-0001-5188-0042](https://orcid.org/0000-0001-5188-0042)
 
 Theoretical Division, Theoretical Biology and Biophysics, Los Alamos National Laboratory, Los Alamos, NM 87545
 
-**Tin Phan**
+**Tin Phan** [https://orcid.org/0000-0001-9998-8263](https://orcid.org/0000-0001-9998-8263)
 
 Theoretical Division, Theoretical Biology and Biophysics, Los Alamos National Laboratory, Los Alamos, NM 87545
 
-**Ruian Ke**
+**Ruian Ke** [https://orcid.org/0000-0001-5307-8934](https://orcid.org/0000-0001-5307-8934)
 
 Theoretical Division, Theoretical Biology and Biophysics, Los Alamos National Laboratory, Los Alamos, NM 87545
 
-**Alan S. Perelson**
+**Alan S. Perelson** [https://orcid.org/0000-0002-2455-0002](https://orcid.org/0000-0002-2455-0002)
 
 Theoretical Division, Theoretical Biology and Biophysics, Los Alamos National Laboratory, Los Alamos, NM 87545
 

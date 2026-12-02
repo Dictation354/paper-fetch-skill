@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12326
+token_estimate: 12365
 ---
 
 # The importance of internal climate variability in climate impact projections
@@ -195,11 +195,11 @@ Appendix 01 (PDF)
 
 This article is a PNAS Direct Submission.
 
-**Kevin Schwarzwald**
+**Kevin Schwarzwald** [https://orcid.org/0000-0001-8309-7124](https://orcid.org/0000-0001-8309-7124)
 
 Lamont-Doherty Earth Observatory, Columbia University, Palisades, NY 10964
 
-**Nathan Lenssen**
+**Nathan Lenssen** [https://orcid.org/0000-0002-6601-4187](https://orcid.org/0000-0002-6601-4187)
 
 Lamont-Doherty Earth Observatory, Columbia University, Palisades, NY 10964
 

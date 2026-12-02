@@ -206,7 +206,11 @@ def test_jats_caption_and_table_notes_follow_owned_source_blocks():
         ),
         source_url="https://example.org/article.xml",
     )
-    figure, table = extraction.assets
+    formula, figure, table = extraction.assets
+    assert (
+        formula["kind"] == "formula"
+        and formula["original_url"] == "https://example.org/eq.png"
+    )
     assert figure["link"] == "https://example.org/panel.png"
     assert [item["url"] for item in figure["alternatives"]] == [figure["link"]]
     assert figure["caption"].splitlines() == [
@@ -216,3 +220,17 @@ def test_jats_caption_and_table_notes_follow_owned_source_blocks():
     ]
     assert table["footnotes"] == ["First.", "Repeated.", "Repeated.", "Last."]
     assert "\n\n".join(table["footnotes"]) in extraction.markdown_text
+
+
+def test_object_paragraphs_nested_inside_a_list_do_not_qualify_as_body():
+    prose = "Object explanation. " * 90
+    result = parse_jats_xml(
+        _jats(
+            body=f"""<body><sec><list><list-item>
+        <fig><long-desc><p>{prose}</p></long-desc></fig>
+        <table-wrap><caption><p>{prose}</p></caption></table-wrap>
+        </list-item></list></sec></body>"""
+        )
+    )
+    assert result.body_char_count == 0
+    assert not assess_jats_body_availability(result, min_body_chars=1200).accepted

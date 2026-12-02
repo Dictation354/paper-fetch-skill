@@ -6,7 +6,7 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18505
+token_estimate: 18595
 ---
 
 # Contrasting ecosystem vegetation response in global drylands under drying and wetting conditions
@@ -14,6 +14,8 @@ token_estimate: 18505
 ### Christin Abel
 
 Corresponding Author
+
+[orcid.org/0000-0001-8938-4124](https://orcid.org/0000-0001-8938-4124)
 
 Department of Geosciences and Natural Resource Management, University of Copenhagen, Copenhagen, Denmark
 
@@ -25,11 +27,15 @@ Email: [christin.abel@ign.ku.dk](mailto:christin.abel@ign.ku.dk)
 
 ### Abdulhakim M. Abdi
 
+[orcid.org/0000-0001-6486-8747](https://orcid.org/0000-0001-6486-8747)
+
 Department of Geosciences and Natural Resource Management, University of Copenhagen, Copenhagen, Denmark
 
 Centre for Environmental and Climate Science, Lund University, Lund, Sweden
 
 ### Torbern Tagesson
+
+[orcid.org/0000-0003-3011-1775](https://orcid.org/0000-0003-3011-1775)
 
 Department of Geosciences and Natural Resource Management, University of Copenhagen, Copenhagen, Denmark
 
@@ -37,9 +43,13 @@ Department of Physical Geography and Ecosystem Science, Lund University, Lund, S
 
 ### Stephanie Horion
 
+[orcid.org/0000-0001-6716-1333](https://orcid.org/0000-0001-6716-1333)
+
 Department of Geosciences and Natural Resource Management, University of Copenhagen, Copenhagen, Denmark
 
 ### Rasmus Fensholt
+
+[orcid.org/0000-0003-3067-4527](https://orcid.org/0000-0003-3067-4527)
 
 Department of Geosciences and Natural Resource Management, University of Copenhagen, Copenhagen, Denmark
 

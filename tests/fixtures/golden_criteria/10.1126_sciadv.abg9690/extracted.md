@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9552
+token_estimate: 9750
 ---
 
 # Greenhouse warming intensifies north tropical Atlantic climate variability
@@ -157,7 +157,7 @@ Table S1
 
 [sciadv.abg9690\_sm.pdf, PDF (3.39 MB)](https://www.science.org/doi/suppl/10.1126/sciadv.abg9690/suppl_file/sciadv.abg9690_sm.pdf)
 
-**Yun Yang**
+**Yun Yang** [https://orcid.org/0000-0001-5031-3273](https://orcid.org/0000-0001-5031-3273)
 
 College of Global Change and Earth System Science, Beijing Normal University, Beijing, China.
 
@@ -165,7 +165,7 @@ State Key Laboratory of Numerical Modeling for Atmospheric Sciences and Geophysi
 
 **Yun Yang** Roles: Conceptualization, Formal analysis, Investigation, Methodology, Project administration, Software, Validation, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Lixin Wu**
+**Lixin Wu** [https://orcid.org/0000-0002-4694-5531](https://orcid.org/0000-0002-4694-5531)
 
 Key Laboratory of Physical Oceanography/Institute for Advanced Ocean Studies, Ocean University of China and Qingdao National Laboratory for Marine Science and Technology, Qingdao, China.
 
@@ -177,13 +177,13 @@ College of Global Change and Earth System Science, Beijing Normal University, Be
 
 **Ying Guo** Roles: Formal analysis, Investigation, Software, and Validation.
 
-**Bolan Gan**
+**Bolan Gan** [https://orcid.org/0000-0001-7620-485X](https://orcid.org/0000-0001-7620-485X)
 
 Key Laboratory of Physical Oceanography/Institute for Advanced Ocean Studies, Ocean University of China and Qingdao National Laboratory for Marine Science and Technology, Qingdao, China.
 
 **Bolan Gan** Role: Investigation.
 
-**Wenju Cai**
+**Wenju Cai** [https://orcid.org/0000-0001-6520-0829](https://orcid.org/0000-0001-6520-0829)
 
 Key Laboratory of Physical Oceanography/Institute for Advanced Ocean Studies, Ocean University of China and Qingdao National Laboratory for Marine Science and Technology, Qingdao, China.
 
@@ -191,7 +191,7 @@ Centre for Southern Hemisphere Oceans Research (CSHOR), CSIRO Oceans and Atmosph
 
 **Wenju Cai** Roles: Conceptualization, Validation, Writing - original draft, and Writing - review & editing.
 
-**Gang Huang**
+**Gang Huang** [https://orcid.org/0000-0002-8692-7856](https://orcid.org/0000-0002-8692-7856)
 
 State Key Laboratory of Numerical Modeling for Atmospheric Sciences and Geophysical Fluid Dynamics, Institute of Atmospheric Physics, Chinese Academy of Sciences, Beijing, China.
 
@@ -207,31 +207,31 @@ Institute of Atmospheric Physics, Chinese Academy of Sciences, Beijing, China.
 
 **Xichen Li** Roles: Conceptualization, Formal analysis, Software, and Validation.
 
-**Tao Geng**
+**Tao Geng** [https://orcid.org/0000-0002-3385-7110](https://orcid.org/0000-0002-3385-7110)
 
 Key Laboratory of Physical Oceanography/Institute for Advanced Ocean Studies, Ocean University of China and Qingdao National Laboratory for Marine Science and Technology, Qingdao, China.
 
 **Tao Geng** Roles: Visualization and Writing - review & editing.
 
-**Zhao Jing**
+**Zhao Jing** [https://orcid.org/0000-0002-8430-9149](https://orcid.org/0000-0002-8430-9149)
 
 Key Laboratory of Physical Oceanography/Institute for Advanced Ocean Studies, Ocean University of China and Qingdao National Laboratory for Marine Science and Technology, Qingdao, China.
 
 **Zhao Jing** Role: Writing - review & editing.
 
-**Shujun Li**
+**Shujun Li** [https://orcid.org/0000-0002-6116-0652](https://orcid.org/0000-0002-6116-0652)
 
 Key Laboratory of Physical Oceanography/Institute for Advanced Ocean Studies, Ocean University of China and Qingdao National Laboratory for Marine Science and Technology, Qingdao, China.
 
 **Shujun Li** Roles: Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Resources, Software, Validation, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Xi Liang**
+**Xi Liang** [https://orcid.org/0000-0001-8986-1154](https://orcid.org/0000-0001-8986-1154)
 
 Key Laboratory of Research on Marine Hazards Forecasting, National Marine Environmental Forecasting Center, Beijing, China.
 
 **Xi Liang** Role: Methodology.
 
-**Shang-Ping Xie**
+**Shang-Ping Xie** [https://orcid.org/0000-0002-3676-1325](https://orcid.org/0000-0002-3676-1325)
 
 Scripps Institution of Oceanography, University of California, San Diego, La Jolla, CA 92037, USA.
 

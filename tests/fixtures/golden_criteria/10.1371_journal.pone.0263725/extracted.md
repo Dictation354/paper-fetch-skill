@@ -8,7 +8,7 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8849
+token_estimate: 8852
 ---
 
 # Social media usage to share information in communication journals: An analysis of social media activity and article citations
@@ -145,10 +145,13 @@ GS: Google Scholar; WoS: Web of Science; SoMe: Social Media.
 
 It was observed that a significant correlation between the number of Twitter posts and the number of citations in GS (r = 0.44, p<0.001) and in WoS (r = 0.50, P<0.001). Similarly, there was also a positive correlation between the number of mentions on all platforms and the number of citations in GS (r = 0.83, p<0.001) and WoS (r = 0.71, p<0.001) (Fig 1).
 
-![Figure 1](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0263725.g001)
+**Fig 1**
 
 The correlation between citation of articles, and metric value and Twitter posts.
+
 A. The relationship between metric value of articles and Google scholar citations. B. The relationship between metric value of articles and Web of Science citations. C. The relationship between Twitter posts of articles and Web of Science citations. D. The relationship between Twitter posts of articles and Google Scholar citations.
+
+![Figure 1](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0263725.g001)
 
 ## Discussion
 

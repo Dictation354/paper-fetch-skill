@@ -263,7 +263,7 @@ Supplementary material associated with this article can be found, in the online 
 
 6. <a id="elsevier-bib0006"></a>I. Chuine. 2000. A Unified Model for Budburst of Trees. J. Theor. Biol., 207(3): 337-347. 10.1006/jtbi.2000.2178 [Chuine, 2000]
 
-7. <a id="elsevier-bib0009"></a>J. Fang. The GPP of northern hemisphere forests predicted by the FORCCHN2 model coupled with five phenology models. figshare, v1. 10.6084/m9.figshare.21599292.v1. https://doi.org/10.6084/m9.figshare.21599292.v1 [Fang, 2022]
+7. <a id="elsevier-bib0009"></a>J. Fang. The GPP of northern hemisphere forests predicted by the FORCCHN2 model coupled with five phenology models. figshare, v1. 10.6084/m9.figshare.21599292.v1. [https://doi.org/10.6084/m9.figshare.21599292.v1](https://doi.org/10.6084/m9.figshare.21599292.v1) [Fang, 2022]
 
 8. <a id="elsevier-bib0007"></a>N. Delpierre, E. Dufrêne, K. Soudani, E. Ulrich, S. Cecchini, J. Boé, C. François. 2009. Modelling interannual and spatial variability of leaf senescence for three deciduous tree species in France. Agric. For. Meteorol., 149(6): 938-948. 10.1016/j.agrformet.2008.11.014 [Delpierre et al., 2009]
 

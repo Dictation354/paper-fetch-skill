@@ -303,13 +303,13 @@ All data used in this work are publicly available: The global high-resolution gr
 
 3. <a id="elsevier-bib0003"></a>A. Bastos, S. Sippel, D. Frank, M.D. Mahecha, S. Zaehle, J. Zscheischler, M. Reichstein. 2023. A joint framework for studying compound ecoclimatic events. Nat. Rev. Earth Environ., 4(5): 333-350. 10.1038/s43017-023-00410-3 [Bastos et al., 2023]
 
-4. <a id="elsevier-bib0004"></a>A. Berg, K. Findell, B. Lintner, A. Giannini, S.I. Seneviratne, B. van den Hurk. 2016. Land-atmosphere feedbacks amplify aridity increase over land under global warming. Nat. Clim. Change, 6(9). 10.1038/nclimate3029. 869–+ [Berg et al., 2016]
+4. <a id="elsevier-bib0004"></a>A. Berg, K. Findell, B. Lintner, A. Giannini, S.I. Seneviratne, B. van den Hurk, et al. 2016. Land-atmosphere feedbacks amplify aridity increase over land under global warming. Nat. Clim. Change, 6(9). 10.1038/nclimate3029. 869–+ [Berg et al., 2016]
 
 5. <a id="elsevier-bib0005"></a>R. Chaluvadi, H. Varikoden, M. Mujumdar, S.T. Ingle. 2024. Unravelling the linkages between the intraseasonal variability of the west pacific subtropical high and Indian summer monsoon rainfall. Asia Pac. J. Atmos. Sci., 60(1): 49-64. 10.1007/s13143-023-00335-3 [Chaluvadi et al., 2024]
 
 6. <a id="elsevier-bib0006"></a>M.Y. Chen, J.Y. Yu, X. Wang, W.P. Jiang. 2019. The changing impact mechanisms of a diverse El Nino on the western pacific subtropical high. Geophys. Res. Lett., 46(2): 953-962. 10.1029/2018gl081131 [Chen et al., 2019]
 
-7. <a id="elsevier-bib0007"></a>X. Chen, Z. Pan, B. Huang, J. Liang, J. Wang, Z. Zhang. 2024. Influence paradigms of soil moisture on land surface energy partitioning under different climatic conditions. Sci. Total Environ., 916: 170098. 10.1016/j.scitotenv.2024.170098. -170098 [Chen et al., 2024]
+7. <a id="elsevier-bib0007"></a>X. Chen, Z. Pan, B. Huang, J. Liang, J. Wang, Z. Zhang, et al. 2024. Influence paradigms of soil moisture on land surface energy partitioning under different climatic conditions. Sci. Total Environ., 916: 170098. 10.1016/j.scitotenv.2024.170098. -170098 [Chen et al., 2024]
 
 8. <a id="elsevier-bib0008"></a>D. Coumou, G. Di Capua, S. Vavrus, L. Wang, S. Wang. 2018. The influence of Arctic amplification on mid-latitude summer circulation. Nat. Commun., 9. 10.1038/s41467-018-05256-8 [Coumou et al., 2018]
 
@@ -317,17 +317,17 @@ All data used in this work are publicly available: The global high-resolution gr
 
 10. <a id="elsevier-bib0010"></a>K.Q. Deng, X.W. Jiang, C.D. Hu, D.L. Chen. 2020. More frequent summer heat waves in southwestern China linked to the recent declining of Arctic sea ice. Environ. Res. Lett., 15(7). 10.1088/1748-9326/ab8335 [Deng et al., 2020]
 
-11. <a id="elsevier-bib0011"></a>J.M.C. Denissen, A.J. Teuling, A.J. Pitman, S. Koirala, M. Migliavacca, W.T. Li. 2022. Widespread shift from ecosystem energy to water limitation with climate change. Nat. Clim. Change, 12(7). 10.1038/s41558-022-01403-8. 677–+ [Denissen et al., 2022]
+11. <a id="elsevier-bib0011"></a>J.M.C. Denissen, A.J. Teuling, A.J. Pitman, S. Koirala, M. Migliavacca, W.T. Li, et al. 2022. Widespread shift from ecosystem energy to water limitation with climate change. Nat. Clim. Change, 12(7). 10.1038/s41558-022-01403-8. 677–+ [Denissen et al., 2022]
 
 12. <a id="elsevier-bib0012"></a>J.M.C. Denissen, A.J. Teuling, M. Reichstein, R. Orth. 2020. Critical soil moisture derived from satellite observations over Europe. J. Geophys. Res. Atmos., 125(6). 10.1029/2019jd031672 [Denissen et al., 2020]
 
 13. <a id="elsevier-bib0013"></a>P.A. Dirmeyer, G. Balsamo, E.M. Blyth, R. Morrison, H.M. Cooper. 2021. Land-atmosphere interactions exacerbated the drought and heatwave over northern europe during summer 2018. Agu Adv., 2(2). 10.1029/2020av000283 [Dirmeyer et al., 2021]
 
-14. <a id="elsevier-bib0014"></a>P.A. Dirmeyer, B.A. Cash, J.L. Kinter, C. Stan, T. Jung, L. Marx. 2012. Evidence for enhanced land-atmosphere feedback in a warming climate. J. Hydrometeorol., 13(3): 981-995. 10.1175/jhm-d-11-0104.1 [Dirmeyer et al., 2012]
+14. <a id="elsevier-bib0014"></a>P.A. Dirmeyer, B.A. Cash, J.L. Kinter, C. Stan, T. Jung, L. Marx, et al. 2012. Evidence for enhanced land-atmosphere feedback in a warming climate. J. Hydrometeorol., 13(3): 981-995. 10.1175/jhm-d-11-0104.1 [Dirmeyer et al., 2012]
 
 15. <a id="elsevier-bib0015"></a>P.A. Dirmeyer, F.J. Zeng, A. Ducharne, J.C. Morrill, R.D. Koster. 2000. The sensitivity of surface fluxes to soil water content in three land surface schemes. J. Hydrometeorol., 1(2): 121-134. 10.1175/1525-7541(2000)001<0121:tsosft>2.0.co;2 [Dirmeyer et al., 2000]
 
-16. <a id="elsevier-bib0016"></a>D.I.V. Domeisen, E.A.B. Eltahir, E.M. Fischer, R. Knutti, S.E. Perkins-Kirkpatrick, C. Schar. 2023. Prediction and projection of heatwaves. Nat. Rev. Earth Environ., 4(1): 36-50. 10.1038/s43017-022-00371-z [Domeisen et al., 2023]
+16. <a id="elsevier-bib0016"></a>D.I.V. Domeisen, E.A.B. Eltahir, E.M. Fischer, R. Knutti, S.E. Perkins-Kirkpatrick, C. Schar, et al. 2023. Prediction and projection of heatwaves. Nat. Rev. Earth Environ., 4(1): 36-50. 10.1038/s43017-022-00371-z [Domeisen et al., 2023]
 
 17. <a id="elsevier-bib0017"></a>A.F. Feldman, D.J.S. Gianotti, I.F. Trigo, G.D. Salvucci, D. Entekhabi. 2019. Satellite-based assessment of land surface energy partitioning-soil moisture relationships and effects of confounding variables. Water Resour. Res., 55(12): 10657-10677. 10.1029/2019wr025874 [Feldman et al., 2019]
 
@@ -337,9 +337,9 @@ All data used in this work are publicly available: The global high-resolution gr
 
 20. <a id="elsevier-bib0020"></a>P. Gentine, D. Entekhabi, A. Chehbouni, G. Boulet, B. Duchemin. 2007. Analysis of evaporative fraction diurnal behaviour. Agric. For. Meteorol., 143(1–2): 13-29. 10.1016/j.agrformet.2006.11.002 [Gentine et al., 2007]
 
-21. <a id="elsevier-bib0021"></a>H. Hersbach, B. Bell, P. Berrisford, S. Hirahara, A. Horanyi, J. Munoz-Sabater. 2020. The ERA5 global reanalysis. Q. J. R. Meteorol. Soc., 146(730): 1999-2049. 10.1002/qj.3803 [Hersbach et al., 2020]
+21. <a id="elsevier-bib0021"></a>H. Hersbach, B. Bell, P. Berrisford, S. Hirahara, A. Horanyi, J. Munoz-Sabater, et al. 2020. The ERA5 global reanalysis. Q. J. R. Meteorol. Soc., 146(730): 1999-2049. 10.1002/qj.3803 [Hersbach et al., 2020]
 
-22. <a id="elsevier-bib0022"></a>M. Hirschi, S.I. Seneviratne, V. Alexandrov, F. Boberg, C. Boroneant, O.B. Christensen. 2011. Observational evidence for soil-moisture impact on hot extremes in southeastern Europe. Nat. Geosci., 4(1): 17-21. 10.1038/ngeo1032 [Hirschi et al., 2011]
+22. <a id="elsevier-bib0022"></a>M. Hirschi, S.I. Seneviratne, V. Alexandrov, F. Boberg, C. Boroneant, O.B. Christensen, et al. 2011. Observational evidence for soil-moisture impact on hot extremes in southeastern Europe. Nat. Geosci., 4(1): 17-21. 10.1038/ngeo1032 [Hirschi et al., 2011]
 
 23. <a id="elsevier-bib0023"></a>R.M. Horton, J.S. Mankin, C. Lesk, E. Coffel, C. Raymond. 2016. A review of recent advances in research on extreme heat events. Curr. Clim. Change Rep., 2(4): 242-259. 10.1007/s40641-016-0042-x [Horton et al., 2016]
 
@@ -351,7 +351,7 @@ All data used in this work are publicly available: The global high-resolution gr
 
 27. <a id="elsevier-bib0027"></a>S.Z. Huang, G.Y. Leng, Q. Huang, Y.Y. Xie, S.Y. Liu, E.H. Meng, P. Li. 2017. The asymmetric impact of global warming on US drought types and distributions in a large ensemble of 97 hydro-climatic simulations. Sci. Rep., 7. 10.1038/s41598-017-06302-z [Huang et al., 2017]
 
-28. <a id="elsevier-bib0028"></a>R.D. Koster, P.A. Dirmeyer, Z.C. Guo, G. Bonan, E. Chan, P. Cox. 2004. Regions of strong coupling between soil moisture and precipitation. Science, 305(5687): 1138-1140. 10.1126/science.1100217. (1979) [Koster et al., 2004]
+28. <a id="elsevier-bib0028"></a>R.D. Koster, P.A. Dirmeyer, Z.C. Guo, G. Bonan, E. Chan, P. Cox, et al. 2004. Regions of strong coupling between soil moisture and precipitation. Science, 305(5687): 1138-1140. 10.1126/science.1100217. (1979) [Koster et al., 2004]
 
 29. <a id="elsevier-bib0029"></a>R.D. Koster, S.D. Schubert, M.J. Suarez. 2009. Analyzing the concurrence of meteorological droughts and warm periods, with implications for the determination of evaporative regime. J. Clim., 22(12): 3331-3341. 10.1175/2008jcli2718.1 [Koster et al., 2009]
 
@@ -385,19 +385,19 @@ All data used in this work are publicly available: The global high-resolution gr
 
 44. <a id="elsevier-bib0044"></a>C. Schwingshackl, M. Hirschi, S.I. Seneviratne. 2017. Quantifying spatiotemporal variations of soil moisture control on surface energy balance and near-surface air temperature. J. Clim., 30(18): 7105-7124. 10.1175/jcli-d-16-0727.1 [Schwingshackl et al., 2017]
 
-45. <a id="elsevier-bib0045"></a>S.I. Seneviratne, T. Corti, E.L. Davin, M. Hirschi, E.B. Jaeger, I. Lehner. 2010. Investigating soil moisture-climate interactions in a changing climate: a review. Earth Sci. Rev., 99(3–4): 125-161. 10.1016/j.earscirev.2010.02.004 [Seneviratne et al., 2010]
+45. <a id="elsevier-bib0045"></a>S.I. Seneviratne, T. Corti, E.L. Davin, M. Hirschi, E.B. Jaeger, I. Lehner, et al. 2010. Investigating soil moisture-climate interactions in a changing climate: a review. Earth Sci. Rev., 99(3–4): 125-161. 10.1016/j.earscirev.2010.02.004 [Seneviratne et al., 2010]
 
 46. <a id="elsevier-bib0046"></a>S.I. Seneviratne, D. Lüthi, M. Litschi, C. Schär. 2006. Land-atmosphere coupling and climate change in Europe. Nature, 443(7108): 205-209. 10.1038/nature05095 [Seneviratne et al., 2006]
 
-47. <a id="elsevier-bib0047"></a>S.I. Seneviratne, N. Nicholls, D. Easterling, C.M. Goodess, S. Kanae, J. Kossin. 2012. Changes in Climate Extremes and Their Impacts on the Natural Physical Environment. Cambridge University Press, New York [Seneviratne et al., 2012]
+47. <a id="elsevier-bib0047"></a>S.I. Seneviratne, N. Nicholls, D. Easterling, C.M. Goodess, S. Kanae, J. Kossin, et al. 2012. Changes in Climate Extremes and Their Impacts on the Natural Physical Environment. Cambridge University Press, New York [Seneviratne et al., 2012]
 
-48. <a id="elsevier-bib0048"></a>J. Sillmann, T. Thorarinsdottir, N. Keenlyside, N. Schaller, L.V. Alexander, G. Hegerl. 2017. Understanding, modeling and predicting weather and climate extremes: challenges and opportunities. Weather Clim. Extrem., 18: 65-74. 10.1016/j.wace.2017.10.003 [Sillmann et al., 2017]
+48. <a id="elsevier-bib0048"></a>J. Sillmann, T. Thorarinsdottir, N. Keenlyside, N. Schaller, L.V. Alexander, G. Hegerl, et al. 2017. Understanding, modeling and predicting weather and climate extremes: challenges and opportunities. Weather Clim. Extrem., 18: 65-74. 10.1016/j.wace.2017.10.003 [Sillmann et al., 2017]
 
 49. <a id="elsevier-bib0049"></a>A. Tavakol, V. Rahmani, J. Harrington Jr. 2020. Evaluation of hot temperature extremes and heat waves in the Mississippi River Basin. Atmos. Res.: 239. 10.1016/j.atmosres.2020.104907 [Tavakol et al., 2020]
 
-50. <a id="elsevier-bib0050"></a>V. Thompson, A.T. Kennedy-Asser, E. Vosper, Y.T.E. Lo, C. Huntingford, O. Andrews. 2022. The 2021 western North America heat wave among the most extreme events ever recorded globally. Sci. Adv., 8(18). 10.1126/sciadv.abm6860 [Thompson et al., 2022]
+50. <a id="elsevier-bib0050"></a>V. Thompson, A.T. Kennedy-Asser, E. Vosper, Y.T.E. Lo, C. Huntingford, O. Andrews, et al. 2022. The 2021 western North America heat wave among the most extreme events ever recorded globally. Sci. Adv., 8(18). 10.1126/sciadv.abm6860 [Thompson et al., 2022]
 
-51. <a id="elsevier-bib0051"></a>W.J. Wang, K. Shi, X.W. Wang, S.Q. Wang, D. Zhang, Y.Y. Peng. 2023. A record-breaking extreme heat event caused unprecedented warming of lakes in China. Sci. Bull., 68(6): 578-582. 10.1016/j.scib.2023.03.001. (Beijing) [Wang et al., 2023]
+51. <a id="elsevier-bib0051"></a>W.J. Wang, K. Shi, X.W. Wang, S.Q. Wang, D. Zhang, Y.Y. Peng, et al. 2023. A record-breaking extreme heat event caused unprecedented warming of lakes in China. Sci. Bull., 68(6): 578-582. 10.1016/j.scib.2023.03.001. (Beijing) [Wang et al., 2023]
 
 52. <a id="elsevier-bib0052"></a>K. Whan, J. Zscheischler, R. Orth, M. Shongwe, M. Rahimi, E.O. Asare, S.I. Seneviratne. 2015. Impact of soil moisture on extreme maximum temperatures in Europe. Weather Clim. Extrem., 9: 57-67. 10.1016/j.wace.2015.05.001 [Whan et al., 2015]
 
@@ -407,10 +407,10 @@ All data used in this work are publicly available: The global high-resolution gr
 
 55. <a id="elsevier-bib0055"></a>T.T. Zhang, Y. Deng, J.W. Chen, S. Yang, Y.J. Dai. 2023. An energetics tale of the 2022 mega-heatwave over central-eastern China. NPJ Clim. Atmos. Sci., 6(1). 10.1038/s41612-023-00490-4 [Zhang et al., 2023]
 
-56. <a id="elsevier-bib0056"></a>T.T. Zhang, X.W. Jiang, J.W. Chen, S. Yang, Y. Deng, W. Wei. 2021. Interannual variability of springtime extreme heat events over the southeastern edge of the Tibetan plateau: role of a spring-type circumglobal teleconnection pattern. J. Clim., 34(24): 9915-9930. 10.1175/jcli-d-21-0049.1 [Zhang et al., 2021]
+56. <a id="elsevier-bib0056"></a>T.T. Zhang, X.W. Jiang, J.W. Chen, S. Yang, Y. Deng, W. Wei, et al. 2021. Interannual variability of springtime extreme heat events over the southeastern edge of the Tibetan plateau: role of a spring-type circumglobal teleconnection pattern. J. Clim., 34(24): 9915-9930. 10.1175/jcli-d-21-0049.1 [Zhang et al., 2021]
 
-57. <a id="elsevier-bib0057"></a>J. Zscheischler, O. Martius, S. Westra, E. Bevacqua, C. Raymond, R.M. Horton. 2020. A typology of compound weather and climate events. Nat. Rev. Earth Environ., 1(7): 333-347. 10.1038/s43017-020-0060-z [Zscheischler et al., 2020]
+57. <a id="elsevier-bib0057"></a>J. Zscheischler, O. Martius, S. Westra, E. Bevacqua, C. Raymond, R.M. Horton, et al. 2020. A typology of compound weather and climate events. Nat. Rev. Earth Environ., 1(7): 333-347. 10.1038/s43017-020-0060-z [Zscheischler et al., 2020]
 
 58. <a id="elsevier-bib0058"></a>J. Zscheischler, S.I. Seneviratne. 2017. Dependence of drivers affects risks associated with compound events. Sci. Adv., 3(6). 10.1126/sciadv.1700263 [Zscheischler and Seneviratne, 2017]
 
-59. <a id="elsevier-bib0059"></a>J. Zscheischler, S. Westra, B. van den Hurk, S.I. Seneviratne, P.J. Ward, A. Pitman. 2018. Future climate risk from compound events. Nat. Clim. Change, 8(6): 469-477. 10.1038/s41558-018-0156-3 [Zscheischler et al., 2018]
+59. <a id="elsevier-bib0059"></a>J. Zscheischler, S. Westra, B. van den Hurk, S.I. Seneviratne, P.J. Ward, A. Pitman, et al. 2018. Future climate risk from compound events. Nat. Clim. Change, 8(6): 469-477. 10.1038/s41558-018-0156-3 [Zscheischler et al., 2018]

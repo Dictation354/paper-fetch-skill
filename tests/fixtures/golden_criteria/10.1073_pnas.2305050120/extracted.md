@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17901
+token_estimate: 18000
 ---
 
 # Dryland sensitivity to climate change and variability using nonlinear dynamics
@@ -143,19 +143,19 @@ This article is a PNAS Direct Submission.
 
 Although PNAS asks authors to adhere to United Nations naming conventions for maps ([https://www.un.org/geospatial/mapsgeo](https://www.un.org/geospatial/mapsgeo)), our policy is to publish maps as provided by the authors.
 
-**Takehiro Sasaki**
+**Takehiro Sasaki** [https://orcid.org/0000-0001-8727-9152](https://orcid.org/0000-0001-8727-9152)
 
 Graduate School of Environment and Information Sciences, Yokohama National University, Hodogaya, Yokohama 240-8501, Japan
 
-**Scott L. Collins**
+**Scott L. Collins** [https://orcid.org/0000-0002-0193-2892](https://orcid.org/0000-0002-0193-2892)
 
 Department of Biology, MSC03-2020, University of New Mexico, Albuquerque, NM 87131
 
-**Jennifer A. Rudgers**
+**Jennifer A. Rudgers** [https://orcid.org/0000-0001-7094-4857](https://orcid.org/0000-0001-7094-4857)
 
 Department of Biology, MSC03-2020, University of New Mexico, Albuquerque, NM 87131
 
-**Gantsetseg Batdelger**
+**Gantsetseg Batdelger** [https://orcid.org/0009-0000-9913-1120](https://orcid.org/0009-0000-9913-1120)
 
 Information and Research Institute of Meteorology, Hydrology and Environment of Mongolia, Ulaanbaatar 15160, Mongolia
 
@@ -163,7 +163,7 @@ Information and Research Institute of Meteorology, Hydrology and Environment of 
 
 Information and Research Institute of Meteorology, Hydrology and Environment of Mongolia, Ulaanbaatar 15160, Mongolia
 
-**Toshihiko Kinugasa**
+**Toshihiko Kinugasa** [https://orcid.org/0000-0002-4683-7645](https://orcid.org/0000-0002-4683-7645)
 
 Faculty of Agriculture, Tottori University, Tottori 680-8553, Japan
 

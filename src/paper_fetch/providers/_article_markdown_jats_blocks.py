@@ -22,7 +22,6 @@ from ._article_markdown_common import (
     XLINK_TITLE,
     child_text,
     first_child,
-    first_descendant,
     iter_children,
     iter_descendants,
     normalize_table_cell_text,
@@ -113,8 +112,8 @@ def _heading_text(section: ET.Element) -> str:
     return title or label
 
 
-def _object_text_parts(node: ET.Element, source_url: str) -> list[str]:
-    # Split at paragraph boundaries without discarding surrounding mixed content.
+def _object_text_nodes(node: ET.Element) -> Iterator[ET.Element]:
+    # Keep mixed content around paragraphs, titles and table notes.
     blocks = {
         part
         for part in node.iter()
@@ -122,45 +121,32 @@ def _object_text_parts(node: ET.Element, source_url: str) -> list[str]:
         and isinstance(part.tag, str)
         and xml_local_name(part.tag) in {"p", "title", "fn"}
     }
-    parts = []
     for piece in split_xml_inline_blocks(node, blocks):
         if piece in blocks and xml_local_name(piece.tag) == "fn":
-            parts.extend(_object_text_parts(piece, source_url))
-        elif text := render_inline_text(piece, source_url=source_url):
-            parts.append(text)
-    return parts
+            yield from _object_text_nodes(piece)
+        else:
+            yield piece
 
 
-def _caption_text(container: ET.Element, source_url: str) -> str:
-    caption = first_child(container, "caption")
-    if caption is None:
-        return ""
-    return normalize_text("\n\n".join(_object_text_parts(caption, source_url)))
+_GRAPHICS = {"graphic", "inline-graphic", "media"}
+
+
+def _graphic_nodes(representation: ET.Element) -> list[ET.Element]:
+    if xml_local_name(representation.tag) == "alternatives":
+        return [
+            n
+            for n in iter_children(representation)
+            if xml_local_name(n.tag) in _GRAPHICS
+        ]
+    return [representation] if xml_local_name(representation.tag) in _GRAPHICS else []
 
 
 def _graphic_alternatives(
-    container: ET.Element,
-    source_url: str,
+    representation: ET.Element, source_url: str
 ) -> list[dict[str, Any]]:
     alternatives: list[dict[str, Any]] = []
     seen: set[str] = set()
-
-    def graphical_children(parent: ET.Element) -> Iterator[ET.Element]:
-        for child in iter_children(parent):
-            if xml_local_name(child.tag) not in {
-                "caption",
-                "table-wrap-foot",
-                "table",
-                "table-wrap",
-                "fig",
-            }:
-                yield child
-                yield from graphical_children(child)
-
-    for node in graphical_children(container):
-        local_name = xml_local_name(node.tag)
-        if local_name not in {"graphic", "inline-graphic", "media"}:
-            continue
+    for node in _graphic_nodes(representation):
         url = _urljoin(source_url, _href(node))
         if not url or url in seen:
             continue
@@ -174,7 +160,7 @@ def _graphic_alternatives(
                 "url": url,
                 "original_url": url,
                 "content_type": mimetype or None,
-                "media_type": local_name,
+                "media_type": xml_local_name(node.tag),
                 "specific_use": _attribute_text(node, "specific-use", "content-type")
                 or None,
                 "source_id": _element_id(node) or None,
@@ -184,39 +170,47 @@ def _graphic_alternatives(
     return alternatives
 
 
-def _figure_entry(
+def _representation_key(owner_key: str, node: ET.Element, index: int) -> str:
+    if index == 1:
+        return owner_key
+    return (
+        _element_id(node)
+        or _element_id(_table_grid(node))
+        or next((_element_id(n) for n in _graphic_nodes(node) if _element_id(n)), "")
+        or f"{owner_key}:panel:{index}"
+    )
+
+
+def _figure_entries(
     figure: ET.Element, source_url: str, *, fallback_key: str
-) -> dict[str, Any]:
-    alternatives = _graphic_alternatives(figure, source_url)
-    url = normalize_text(alternatives[0]["url"]) if alternatives else ""
+) -> dict[ET.Element | None, dict[str, Any]]:
+    parts = [child for child in iter_children(figure) if _graphic_nodes(child)]
+    owner_key = _element_id(figure) or fallback_key
     label = normalize_text(child_text(figure, "label")) or "Figure"
-    figure_id = _element_id(figure)
-    caption = _caption_text(figure, source_url)
-    key = figure_id or fallback_key
-    entry: dict[str, Any] = {
-        "kind": "figure",
-        "key": key,
-        "anchor_key": key,
-        "heading": label,
-        "caption": caption,
-        "section": "body",
-        "render_state": "inline",
-    }
-    if url:
-        entry.update(
-            {
-                "link": url,
-                "original_url": url,
-                "alternatives": alternatives,
-            }
+    entries = {}
+    for index, part in enumerate(parts or [None], 1):
+        key = (
+            _representation_key(owner_key, part, index)
+            if part is not None
+            else owner_key
         )
-    return entry
-
-
-def _table_node(table_wrap: ET.Element) -> ET.Element | None:
-    if xml_local_name(table_wrap.tag) == "table":
-        return table_wrap
-    return first_descendant(table_wrap, "table")
+        entry: dict[str, Any] = dict(
+            kind="figure",
+            key=key,
+            anchor_key=key,
+            heading=label,
+            caption="",
+            section="body",
+            render_state="inline",
+        )
+        alternatives = (
+            _graphic_alternatives(part, source_url) if part is not None else []
+        )
+        if alternatives:
+            url = alternatives[0]["url"]
+            entry.update(link=url, original_url=url, alternatives=alternatives)
+        entries[part] = entry
+    return entries
 
 
 def _render_parsed_structured_table(
@@ -288,32 +282,27 @@ def _render_structured_table_groups(
     return results
 
 
-def _table_footnotes(table_wrap: ET.Element, source_url: str) -> list[str]:
-    notes: list[str] = []
-
-    def visit(parent: ET.Element) -> None:
-        for child in iter_children(parent):
-            name = xml_local_name(child.tag)
-            if name in {"table-wrap-foot", "fn"}:
-                notes.extend(_object_text_parts(child, source_url))
-            elif name != "table-wrap":
-                visit(child)
-
-    visit(table_wrap)
-    return notes
+def _table_grid(representation: ET.Element | None) -> ET.Element | None:
+    if representation is not None and xml_local_name(representation.tag) == "table":
+        return representation
+    return first_child(representation, "table")
 
 
 def _table_entry(
     table_wrap: ET.Element,
+    representation: ET.Element | None,
     source_url: str,
     *,
-    fallback_key: str,
-) -> tuple[dict[str, Any] | None, bool]:
+    key: str,
+    caption: str,
+) -> dict[str, Any] | None:
     label = normalize_text(child_text(table_wrap, "label")) or "Table"
-    caption = _caption_text(table_wrap, source_url)
-    table = _table_node(table_wrap)
-    key = _element_id(table_wrap) or _element_id(table) or fallback_key
-    graphic_alternatives = _graphic_alternatives(table_wrap, source_url)
+    table = _table_grid(representation)
+    graphic_alternatives = (
+        _graphic_alternatives(representation, source_url)
+        if representation is not None
+        else []
+    )
     if table is not None:
         footnote_ids = {
             n.get("id") for n in iter_descendants(table_wrap, "fn") if n.get("id")
@@ -361,7 +350,7 @@ def _table_entry(
             "caption": caption,
             "headers": primary_group.headers,
             "rows": primary_group.rows,
-            "footnotes": _table_footnotes(table_wrap, source_url),
+            "footnotes": [],
             "section": "body",
             "render_state": "inline",
             "_table_fallback_count": fallback_count,
@@ -391,7 +380,7 @@ def _table_entry(
             if conversion_notes:
                 entry["lossy_message"] = conversion_notes[0]
                 entry["conversion_notes"] = conversion_notes
-        return entry, lossy
+        return entry
     if caption or graphic_alternatives:
         fallback_message = (
             "Table was supplied as a graphic; its image asset and caption were retained."
@@ -405,7 +394,7 @@ def _table_entry(
             "anchor_key": key,
             "heading": label,
             "caption": caption,
-            "footnotes": _table_footnotes(table_wrap, source_url),
+            "footnotes": [],
             "section": "body",
             "render_state": "inline",
             "fallback_message": fallback_message,
@@ -421,8 +410,8 @@ def _table_entry(
                 if graphic_alternatives
                 else {}
             ),
-        }, True
-    return None, False
+        }
+    return None
 
 
 def _supplementary_entries(root: ET.Element, source_url: str) -> list[dict[str, Any]]:

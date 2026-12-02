@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 19715
+token_estimate: 20347
 ---
 
 # The drivers and impacts of Amazon forest degradation
@@ -201,25 +201,25 @@ Tables S1 and S2
 
 **Correction (16 February 2023):** A funder has been added to the Acknowledgments.
 
-**David M. Lapola**
+**David M. Lapola** [https://orcid.org/0000-0002-2654-7835](https://orcid.org/0000-0002-2654-7835)
 
 Laboratório de Ciência do Sistema Terrestre – LabTerra, Centro de Pesquisas Meteorológicas e Climáticas Aplicadas à Agricultura - CEPAGRI, Universidade Estadual de Campinas, Campinas, SP, Brazil.
 
 **David M. Lapola** Roles: Conceptualization, Data curation, Funding acquisition, Methodology, Project administration, Resources, Supervision, Writing - original draft, and Writing - review & editing.
 
-**Patricia Pinho**
+**Patricia Pinho** [https://orcid.org/0000-0002-4214-485X](https://orcid.org/0000-0002-4214-485X)
 
 Instituto de Pesquisas Ambientais da Amazônia, Brasília, DF, Brazil.
 
 **Patricia Pinho** Roles: Conceptualization, Funding acquisition, Investigation, Methodology, Project administration, Supervision, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Jos Barlow**
+**Jos Barlow** [https://orcid.org/0000-0003-4992-2594](https://orcid.org/0000-0003-4992-2594)
 
 Lancaster Environment Centre, Lancaster University, Lancaster, UK.
 
 **Jos Barlow** Roles: Conceptualization, Methodology, Project administration, Supervision, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Luiz E. O. C. Aragão**
+**Luiz E. O. C. Aragão** [https://orcid.org/0000-0002-4134-6708](https://orcid.org/0000-0002-4134-6708)
 
 Instituto Nacional de Pesquisas Espaciais, São José dos Campos, SP, Brazil.
 
@@ -227,7 +227,7 @@ Geography, University of Exeter, Exeter, UK.
 
 **Luiz E. O. C. Aragão** Roles: Conceptualization, Investigation, Methodology, Project administration, Supervision, Validation, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Erika Berenguer**
+**Erika Berenguer** [https://orcid.org/0000-0001-8157-8792](https://orcid.org/0000-0001-8157-8792)
 
 Lancaster Environment Centre, Lancaster University, Lancaster, UK.
 
@@ -235,13 +235,13 @@ Environmental Change Institute, University of Oxford, Oxford, UK.
 
 **Erika Berenguer** Roles: Conceptualization, Methodology, and Writing - original draft.
 
-**Rachel Carmenta**
+**Rachel Carmenta** [https://orcid.org/0000-0001-8607-4147](https://orcid.org/0000-0001-8607-4147)
 
 University of East Anglia, Norwich, UK.
 
 **Rachel Carmenta** Roles: Conceptualization, Methodology, Validation, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Hannah M. Liddy**
+**Hannah M. Liddy** [https://orcid.org/0000-0002-8666-0805](https://orcid.org/0000-0002-8666-0805)
 
 Columbia Climate School, Columbia University, New York, NY, USA.
 
@@ -255,7 +255,7 @@ Laboratório de Ciência do Sistema Terrestre – LabTerra, Centro de Pesquisas 
 
 **Hugo Seixas** Roles: Conceptualization, Formal analysis, Investigation, Methodology, Software, Validation, Visualization, and Writing - review & editing.
 
-**Camila V. J. Silva**
+**Camila V. J. Silva** [https://orcid.org/0000-0002-4867-9871](https://orcid.org/0000-0002-4867-9871)
 
 Instituto de Pesquisas Ambientais da Amazônia, Brasília, DF, Brazil.
 
@@ -265,7 +265,7 @@ BeZero Carbon Ltd, London, UK.
 
 **Camila V. J. Silva** Roles: Conceptualization, Data curation, Formal analysis, Methodology, Software, Validation, Visualization, and Writing - original draft.
 
-**Celso H. L. Silva-Junior**
+**Celso H. L. Silva-Junior** [https://orcid.org/0000-0002-1052-5551](https://orcid.org/0000-0002-1052-5551)
 
 Institute of Environment and Sustainability, University of California, Los Angeles, CA, USA.
 
@@ -275,31 +275,31 @@ Programa de Pós-graduação em Biodiversidade e Conservação, Universidade Fed
 
 **Celso H. L. Silva-Junior** Roles: Conceptualization, Formal analysis, Investigation, Methodology, Software, Validation, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Ane A. C. Alencar**
+**Ane A. C. Alencar** [https://orcid.org/0000-0001-5605-7469](https://orcid.org/0000-0001-5605-7469)
 
 Instituto de Pesquisas Ambientais da Amazônia, Brasília, DF, Brazil.
 
 **Ane A. C. Alencar** Roles: Conceptualization, Methodology, and Validation.
 
-**Liana O. Anderson**
+**Liana O. Anderson** [https://orcid.org/0000-0001-9545-5136](https://orcid.org/0000-0001-9545-5136)
 
 Centro Nacional de Monitoramento e Alertas de Desastres Naturais, São José dos Campos, SP, Brazil.
 
 **Liana O. Anderson** Roles: Conceptualization, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Dolors Armenteras**
+**Dolors Armenteras** [https://orcid.org/0000-0003-0922-7298](https://orcid.org/0000-0003-0922-7298)
 
 Universidad Nacional de Colombia, Bogotá, Colombia.
 
 **Dolors Armenteras** Roles: Conceptualization, Investigation, Methodology, Validation, and Writing - review & editing.
 
-**Victor Brovkin**
+**Victor Brovkin** [https://orcid.org/0000-0001-6420-3198](https://orcid.org/0000-0001-6420-3198)
 
 Max Planck Institute for Meteorology, Hamburg, Germany.
 
 **Victor Brovkin** Roles: Conceptualization, Software, and Writing - original draft.
 
-**Kim Calders**
+**Kim Calders** [https://orcid.org/0000-0002-4562-2538](https://orcid.org/0000-0002-4562-2538)
 
 Computational & Applied Vegetation Ecology Laboratory, Department of Environment, Ghent University, Belgium.
 
@@ -307,47 +307,47 @@ School of Forest Sciences, University of Eastern Finland, Joensuu, Finland.
 
 **Kim Calders** Roles: Conceptualization and Writing - review & editing.
 
-**Jeffrey Chambers**
+**Jeffrey Chambers** [https://orcid.org/0000-0003-3983-7847](https://orcid.org/0000-0003-3983-7847)
 
 Lawrence Berkeley National Laboratory, Berkeley, CA, USA.
 
 **Jeffrey Chambers** Roles: Conceptualization and Writing - review & editing.
 
-**Louise Chini**
+**Louise Chini** [https://orcid.org/0000-0002-9070-3505](https://orcid.org/0000-0002-9070-3505)
 
 University of Maryland, College Park, MD, USA.
 
 **Louise Chini** Roles: Conceptualization and Writing - review & editing.
 
-**Marcos H. Costa**
+**Marcos H. Costa** [https://orcid.org/0000-0001-6874-9315](https://orcid.org/0000-0001-6874-9315)
 
 Universidade Federal de Viçosa, Viçosa, MG, Brazil.
 
 **Marcos H. Costa** Roles: Conceptualization and Writing - review & editing.
 
-**Bruno L. Faria**
+**Bruno L. Faria** [https://orcid.org/0000-0002-8560-0034](https://orcid.org/0000-0002-8560-0034)
 
 Instituto Federal de Educação, Ciência e Tecnologia do Norte de Minas Gerais, Diamantina, MG, Brazil.
 
 **Bruno L. Faria** Roles: Data curation, Formal analysis, Resources, Software, Visualization, and Writing - review & editing.
 
-**Philip M. Fearnside**
+**Philip M. Fearnside** [https://orcid.org/0000-0003-3672-9082](https://orcid.org/0000-0003-3672-9082)
 
 Instituto Nacional de Pesquisas da Amazônia, Manaus, AM, Brazil.
 
 **Philip M. Fearnside** Role: Writing - review & editing.
 
-**Joice Ferreira**
+**Joice Ferreira** [https://orcid.org/0000-0002-4008-2341](https://orcid.org/0000-0002-4008-2341)
 
 Empresa Brasileira de Pesquisa Agropecuária, Belém, PA, Brazil.
 
-**Luciana Gatti**
+**Luciana Gatti** [https://orcid.org/0000-0003-4908-8974](https://orcid.org/0000-0003-4908-8974)
 
 Instituto Nacional de Pesquisas Espaciais, São José dos Campos, SP, Brazil.
 
 **Luciana Gatti** Roles: Conceptualization, Investigation, Methodology, Resources, Writing - original draft, and Writing - review & editing.
 
-**Victor Hugo Gutierrez-Velez**
+**Victor Hugo Gutierrez-Velez** [https://orcid.org/0000-0003-1338-2020](https://orcid.org/0000-0003-1338-2020)
 
 Temple University, Philadelphia, PA, USA.
 
@@ -365,19 +365,19 @@ National Aeronautics and Space Administration Headquarters, Washington, DC, USA.
 
 **Kathleen Hibbard** Roles: Conceptualization, Methodology, Validation, Writing - original draft, and Writing - review & editing.
 
-**Charles Koven**
+**Charles Koven** [https://orcid.org/0000-0002-3367-0065](https://orcid.org/0000-0002-3367-0065)
 
 Lawrence Berkeley National Laboratory, Berkeley, CA, USA.
 
 **Charles Koven** Role: Writing - review & editing.
 
-**Peter Lawrence**
+**Peter Lawrence** [https://orcid.org/0000-0002-4843-4903](https://orcid.org/0000-0002-4843-4903)
 
 National Center for Atmospheric Research, Boulder, CO, USA.
 
 **Peter Lawrence** Roles: Conceptualization, Methodology, and Writing - review & editing.
 
-**Julia Pongratz**
+**Julia Pongratz** [https://orcid.org/0000-0003-0372-3960](https://orcid.org/0000-0003-0372-3960)
 
 Max Planck Institute for Meteorology, Hamburg, Germany.
 
@@ -385,13 +385,13 @@ Ludwig-Maximilians University of Munich, Munich, Germany.
 
 **Julia Pongratz** Roles: Conceptualization, Investigation, Methodology, Writing - original draft, and Writing - review & editing.
 
-**Bruno T. T. Portela**
+**Bruno T. T. Portela** [https://orcid.org/0000-0002-1223-6665](https://orcid.org/0000-0002-1223-6665)
 
 Instituto Nacional de Pesquisas da Amazônia, Manaus, AM, Brazil.
 
 **Bruno T. T. Portela** Roles: Data curation and Resources.
 
-**Mark Rounsevell**
+**Mark Rounsevell** [https://orcid.org/0000-0001-7476-9398](https://orcid.org/0000-0001-7476-9398)
 
 Karlsruhe Institute of Technology, Karlsruhe, Germany.
 
@@ -399,31 +399,31 @@ University of Edinburgh, Edinburgh, UK.
 
 **Mark Rounsevell** Roles: Conceptualization, Investigation, Methodology, Validation, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Alex C. Ruane**
+**Alex C. Ruane** [https://orcid.org/0000-0002-5582-9217](https://orcid.org/0000-0002-5582-9217)
 
 NASA Goddard Institute for Space Studies, New York, NY, USA.
 
 **Alex C. Ruane** Roles: Conceptualization and Writing - original draft.
 
-**Rüdiger Schaldach**
+**Rüdiger Schaldach** [https://orcid.org/0000-0003-2513-9773](https://orcid.org/0000-0003-2513-9773)
 
 University of Kassel, Kassel, Germany.
 
 **Rüdiger Schaldach** Roles: Conceptualization, Methodology, Writing - original draft, and Writing - review & editing.
 
-**Sonaira S. da Silva**
+**Sonaira S. da Silva** [https://orcid.org/0000-0003-2177-4577](https://orcid.org/0000-0003-2177-4577)
 
 Universidade Federal do Acre, Cruzeiro do Sul, AC, Brazil.
 
 **Sonaira S. da Silva** Roles: Conceptualization, Visualization, and Writing - review & editing.
 
-**Celso von Randow**
+**Celso von Randow** [https://orcid.org/0000-0003-1045-4316](https://orcid.org/0000-0003-1045-4316)
 
 Instituto Nacional de Pesquisas Espaciais, São José dos Campos, SP, Brazil.
 
 **Celso von Randow** Roles: Conceptualization, Methodology, and Visualization.
 
-**Wayne S. Walker**
+**Wayne S. Walker** [https://orcid.org/0000-0001-9112-1139](https://orcid.org/0000-0001-9112-1139)
 
 Woodwell Climate Research Center, Falmouth, MA, USA.
 

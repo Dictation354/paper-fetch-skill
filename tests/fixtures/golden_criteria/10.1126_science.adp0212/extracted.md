@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8154
+token_estimate: 8213
 ---
 
 # Anthropogenic amplification of precipitation variability over the past century
@@ -143,13 +143,13 @@ References ([*50*](https://www.science.org/doi/10.1126/science.adp0212#R50)–[*
 
 **Correction (8 August 2024):** [Figures 1 and 4, A to C](https://www.science.org/doi/10.1126/science.adp0212#F1), have been updated. The only difference is that national boundaries on the background maps (previous map database provided by the NCAR Command Language software) have been removed. This does not affect the research results and conclusions.
 
-**Wenxia Zhang**
+**Wenxia Zhang** [https://orcid.org/0000-0001-8614-8070](https://orcid.org/0000-0001-8614-8070)
 
 State Key Laboratory of Numerical Modeling for Atmospheric Sciences and Geophysical Fluid Dynamics, Institute of Atmospheric Physics, Chinese Academy of Sciences, Beijing, China.
 
 **Wenxia Zhang** Roles: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Software, Supervision, Validation, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Tianjun Zhou**
+**Tianjun Zhou** [https://orcid.org/0000-0002-5829-7279](https://orcid.org/0000-0002-5829-7279)
 
 State Key Laboratory of Numerical Modeling for Atmospheric Sciences and Geophysical Fluid Dynamics, Institute of Atmospheric Physics, Chinese Academy of Sciences, Beijing, China.
 
@@ -157,7 +157,7 @@ College of Earth and Planetary Sciences, University of Chinese Academy of Scienc
 
 **Tianjun Zhou** Roles: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Supervision, Validation, and Writing - review & editing.
 
-**Peili Wu**
+**Peili Wu** [https://orcid.org/0000-0001-7908-7062](https://orcid.org/0000-0001-7908-7062)
 
 Met Office Hadley Centre, Exeter, UK.
 

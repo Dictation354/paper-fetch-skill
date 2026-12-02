@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11732
+token_estimate: 11752
 ---
 
 # Global snow drought hot spots and characteristics
@@ -171,7 +171,7 @@ This article is a PNAS Direct Submission.
 
 Department of Civil and Environmental Engineering, University of California, Irvine, CA 92697;
 
-**Amir AghaKouchak**
+**Amir AghaKouchak** [https://orcid.org/0000-0003-4689-8357](https://orcid.org/0000-0003-4689-8357)
 
 Department of Civil and Environmental Engineering, University of California, Irvine, CA 92697;
 

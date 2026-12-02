@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16202
+token_estimate: 16281
 ---
 
 # Projections of future forest degradation and CO<sub>2</sub> emissions for the Brazilian Amazon
@@ -256,13 +256,13 @@ Last, we used the annual degradation maps generated for each scenario up to 2050
 
 Original data sources are described in the main text. Spatial data are compiled into cellular spaces; both model parameters and the LuccME e INPE-EM versions used to develop the model are available in Assis, Talita, Aguiar, Ana Paula, Von Randow, Celso, & Nobre, Carlos (2022). Dataset for Projections of Forest Degradation and CO<sub>2</sub> Emissions for the Brazilian Amazon \[Dataset\]. Zenodo. [https://doi.org/10.5281/zenodo.6462710](https://doi.org/10.5281/zenodo.6462710). The LuccME source code is also available at [http://luccme.ccst.inpe.br/](http://luccme.ccst.inpe.br/). The INPE-EM source code is also available at [http://inpe-em.ccst.inpe.br/](http://inpe-em.ccst.inpe.br/).
 
-**Talita O. Assis**
+**Talita O. Assis** [https://orcid.org/0000-0002-3731-5554](https://orcid.org/0000-0002-3731-5554)
 
 National Institute for Space Research (INPE), São José dos Campos, Brazil.
 
 **Talita O. Assis** Roles: Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Software, Validation, Visualization, and Writing - original draft.
 
-**Ana Paula D. Aguiar**
+**Ana Paula D. Aguiar** [https://orcid.org/0000-0002-0683-1142](https://orcid.org/0000-0002-0683-1142)
 
 National Institute for Space Research (INPE), São José dos Campos, Brazil.
 
@@ -270,13 +270,13 @@ Stockholm Resilience Centre, Stockholm, Sweden.
 
 **Ana Paula D. Aguiar** Roles: Conceptualization, Funding acquisition, Methodology, Project administration, and Supervision.
 
-**Celso von Randow**
+**Celso von Randow** [https://orcid.org/0000-0003-1045-4316](https://orcid.org/0000-0003-1045-4316)
 
 National Institute for Space Research (INPE), São José dos Campos, Brazil.
 
 **Celso von Randow** Roles: Conceptualization, Data curation, Formal analysis, Methodology, and Resources.
 
-**Carlos A. Nobre**
+**Carlos A. Nobre** [https://orcid.org/0000-0002-5808-8784](https://orcid.org/0000-0002-5808-8784)
 
 Institute for Advanced Studies, University of São Paulo, São Paulo, Brazil.
 

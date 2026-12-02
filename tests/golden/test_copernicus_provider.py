@@ -37,8 +37,10 @@ def test_real_acp_figure_and_numbered_equations() -> None:
     assert "DOC-normalized mass absorption coefficients" in figure.caption
     image = f"![Figure 1]({url})"
     assert markdown.count(image) == 1
-    assert markdown.index(image) < markdown.index(
-        "DOC-normalized mass absorption coefficients"
+    assert (
+        markdown.index("**Figure 1**")
+        < markdown.index("DOC-normalized mass absorption coefficients")
+        < markdown.index(image)
     )
     from tests.support.canonical_content import comparable_cell
 

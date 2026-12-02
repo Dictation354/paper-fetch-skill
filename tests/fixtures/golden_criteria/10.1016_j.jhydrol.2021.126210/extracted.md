@@ -275,19 +275,19 @@ The following are the Supplementary data to this article:
 
 ## References (59 total, showing 59)
 
-1. <a id="elsevier-b0005"></a>A. AghaKouchak, D. Feldman, M. Hoerling. 2015. Recognize anthropogenic drought. Nature, 524(7566): 409-411. 10.1038/524409a [AghaKouchak et al., 2015]
+1. <a id="elsevier-b0005"></a>A. AghaKouchak, D. Feldman, M. Hoerling, et al. 2015. Recognize anthropogenic drought. Nature, 524(7566): 409-411. 10.1038/524409a [AghaKouchak et al., 2015]
 
-2. <a id="elsevier-bib296"></a>A. AghaKouchak, A. Mirchi, K. Madan. 2021. Anthropogenic drought: Definition, challenges and opportunities. Rev. Geophys. 10.1029/2019rg000683 [AghaKouchak et al., 2021]
+2. <a id="elsevier-bib296"></a>A. AghaKouchak, A. Mirchi, K. Madan, et al. 2021. Anthropogenic drought: Definition, challenges and opportunities. Rev. Geophys. 10.1029/2019rg000683 [AghaKouchak et al., 2021]
 
 3. <a id="elsevier-b0010"></a>B. Ashraf, A. AghaKouchak, A. Alizadeh, M. Mousavi Baygi, H. R. Moftakhari, A. Mirchi, H. Anjileli, K. Madani. 2017. Quantifying anthropogenic stress on groundwater resources. Sci. Rep., 7(1). 10.1038/s41598-017-12877-4 [Ashraf et al., 2017]
 
 4. <a id="elsevier-b0015"></a>A.G. Blum, S.A. Archfield, R.M. Vogel. 2017. On the probability distribution of daily streamflow in the United States. Hydro. Earth Syst. Sci., 21: 3093-3103. 10.5194/hess-21-3093-2017 [Blum et al., 2017]
 
-5. <a id="elsevier-b0020"></a>J.X. Chang, A.J. Guo, Y.M. Wang. 2019. Reservoir operations to mitigate drought effects with a hedging policy triggered by the drought prevention limiting water level. Water Resour Res., 55(2): 904-922 [Chang et al., 2019]
+5. <a id="elsevier-b0020"></a>J.X. Chang, A.J. Guo, Y.M. Wang, et al. 2019. Reservoir operations to mitigate drought effects with a hedging policy triggered by the drought prevention limiting water level. Water Resour Res., 55(2): 904-922 [Chang et al., 2019]
 
 6. <a id="elsevier-b0025"></a>J.S. Famiglietti. 2014. The global groundwater crisis. Nature Clim. Change., 4(11): 945-948 [Famiglietti, 2014]
 
-7. <a id="elsevier-b0035"></a>K. Haslinger, D. Koffler, W. Schoner. 2014. Exploring the link between meteorological drought and streamflow: effects of climate catchment interaction. Water Resour. Res., 50: 2468-2487. 10.1002/2013wr01505 [Haslinger et al., 2014]
+7. <a id="elsevier-b0035"></a>K. Haslinger, D. Koffler, W. Schoner, et al. 2014. Exploring the link between meteorological drought and streamflow: effects of climate catchment interaction. Water Resour. Res., 50: 2468-2487. 10.1002/2013wr01505 [Haslinger et al., 2014]
 
 8. <a id="elsevier-b0040"></a>R. Linsley, M. Kohler, J. Paulhus. 1982. Hydrology for Engineers. third edition, McGraw-Hill, New York [Linsley et al., 1982]
 
@@ -297,7 +297,7 @@ The following are the Supplementary data to this article:
 
 11. <a id="elsevier-b0055"></a>J.I. López-Moreno, S.M. Vicente-Serrano, J. Zabalza, S. Beguería, J. Lorenzo-Lacruz, C. Azorin-Molina, E. Morán-Tejeda. 2013. Hydrological response to climate variability at different time scales: a study in the Ebro basin. J. Hydrol., 477: 175-188. 10.1016/j.jhydrol.2012.11.028 [Lorenzo-Moreno et al., 2013]
 
-12. <a id="elsevier-b0060"></a>K.R. Lin, F.S. Lv, L. Chen. 2014. Xinanjiang model combined with curve number to simulate the effect of land use change on environmental flow. J. Hydrol., 519: 6142-13152. 10.1016/j.jhydrol.2014.10049 [Lin et al., 2014]
+12. <a id="elsevier-b0060"></a>K.R. Lin, F.S. Lv, L. Chen, et al. 2014. Xinanjiang model combined with curve number to simulate the effect of land use change on environmental flow. J. Hydrol., 519: 6142-13152. 10.1016/j.jhydrol.2014.10049 [Lin et al., 2014]
 
 13. <a id="elsevier-b0065"></a>Liu, M. et al., (2017). A new drought index that considers the joint effects of climate and land surface change. Water Resour. Res., doi: 10.1002/2016WR020178. [Liu et al., 2017]
 
@@ -307,7 +307,7 @@ The following are the Supplementary data to this article:
 
 16. <a id="elsevier-b0080"></a>S. Madadgar, A. AghaKouchak, A. Farahmand, S.J. Davis. 2017. Probabilistic estimates of drought impacts on agricultural production. Geophys. Res. Lett., 44(15): 7799-7807. 10.1002/2017gl073606 [Madadgar et al., 2017]
 
-17. <a id="elsevier-b0085"></a>A. Mehran, O. Mazdiyasni, A. AghaKouchak. 2015. A hybrid framework for assessing socioeconomic drought: linking climate variability, local resilience, and demand. J. Geophys. Res-Atmos., 120(15): 7520-7533. 10.1002/2015jd023147 [Mehran et al., 2015]
+17. <a id="elsevier-b0085"></a>A. Mehran, O. Mazdiyasni, A. AghaKouchak, et al. 2015. A hybrid framework for assessing socioeconomic drought: linking climate variability, local resilience, and demand. J. Geophys. Res-Atmos., 120(15): 7520-7533. 10.1002/2015jd023147 [Mehran et al., 2015]
 
 18. <a id="elsevier-b0090"></a>Mckee, B.T., Nolan, J., Kleist, J., (1993). The relationship of drought frequency and duration to time scales//The Eighth Conference on Applied Climatology, Anaheim California: 179–184. [Mckee et al., 1993]
 
@@ -333,17 +333,17 @@ The following are the Supplementary data to this article:
 
 29. <a id="elsevier-b0145"></a>S. Shukla, A.W. Wood. 2008. Use of a standardized runoff index for characterizing hydrologic drought. Geophys. Res. Lett., 35(2): 226-236. 10.1029/2009gl032487 [Shukla and Wood, 2008]
 
-30. <a id="elsevier-b0150"></a>M. Saft, A.W. Western, L. Zhang. 2015. The influence of multiyear drought on the annual rainfall-runoff relationship: an Australian perspective. Water Resour. Res., 51: 2444-2463 [Saft et al., 2015]
+30. <a id="elsevier-b0150"></a>M. Saft, A.W. Western, L. Zhang, et al. 2015. The influence of multiyear drought on the annual rainfall-runoff relationship: an Australian perspective. Water Resour. Res., 51: 2444-2463 [Saft et al., 2015]
 
 31. <a id="elsevier-b0155"></a>Q. Sun, C. Miao, A. AghaKouchak, Q. Duan. 2016. Century-scale causal relationships between global dry/wet conditions and the state of the Pacific and Atlantic Oceans. Geophys. Res. Lett., 43(12): 6528-6537. 10.1002/2016gl069628 [Sun et al., 2016]
 
 32. <a id="elsevier-b0160"></a>M. Stoelzle, K. Stahl, A. Morhard, M. Weiler. 2014. Streamflow sensitivity to drought scenarios in catchments with different geology. Geophys. Res. Lett., 41(17): 6174-6183. 10.1002/2014gl061344 [Stoelzle et al., 2014]
 
-33. <a id="elsevier-b0165"></a>R. Shao, B.Q. Zhang, T.X. Su. 2019. Estimating the increase in regional evaporative water consumption as a results of vegetation restoration over the Loess Plateau. China. J Geophys Res-Atmos., 124(11): 783-802 [Shao et al., 2019]
+33. <a id="elsevier-b0165"></a>R. Shao, B.Q. Zhang, T.X. Su, et al. 2019. Estimating the increase in regional evaporative water consumption as a results of vegetation restoration over the Loess Plateau. China. J Geophys Res-Atmos., 124(11): 783-802 [Shao et al., 2019]
 
 34. <a id="elsevier-b0170"></a>A.-N. Spiess, N. Neumeyer. 2010. An evaluation of R2 as an inadequate measure for nonlinear models in pharmacological and biochemical research: a Monte Carlo approach. BMC Pharmacol., 10(1). 10.1186/1471-2210-10-6 [Spiess and Neumeyer, 2010]
 
-35. <a id="elsevier-b0175"></a>X.J. Tu, H.O. Wu, V.P. Singh. 2018. Multivariate design of socioeconomic drought and impact of water reservoirs. J. Hydrol., 566: 192-204. 10.1016/l/jhydrol.2018.09.012 [Tu et al., 2018]
+35. <a id="elsevier-b0175"></a>X.J. Tu, H.O. Wu, V.P. Singh, et al. 2018. Multivariate design of socioeconomic drought and impact of water reservoirs. J. Hydrol., 566: 192-204. 10.1016/l/jhydrol.2018.09.012 [Tu et al., 2018]
 
 36. <a id="elsevier-b0180"></a>L.M. Tallaksen, H.A.J. Van Lanen. 2004. Hydrological drought: processes and estimation methods for streamflow and groundwater. Elsevier [Tallaksen and Van Lanen, 2004]
 
@@ -361,17 +361,17 @@ The following are the Supplementary data to this article:
 
 43. <a id="elsevier-b0215"></a>A.F. Van Loon. 2015. Hydrological drought explained. WIREs Water, 2: 359-392. 10.1002/wwat.1085 [Van Loon, 2015]
 
-44. <a id="elsevier-b0220"></a>A.F. Van Loon, S. Rangecroft, G. Coxon. 2019. Using paired catchment to quantify the human influence on hydrological droughts. Earth Syst. Sci., 23: 1725-1739. 10.5194/hess-23-1725-2019 [Van Loon et al., 2019]
+44. <a id="elsevier-b0220"></a>A.F. Van Loon, S. Rangecroft, G. Coxon, et al. 2019. Using paired catchment to quantify the human influence on hydrological droughts. Earth Syst. Sci., 23: 1725-1739. 10.5194/hess-23-1725-2019 [Van Loon et al., 2019]
 
 45. <a id="elsevier-b0225"></a>D.A. Wilhite, M.H. Glantz. 1985. Understanding the drought phenomenon: the role of definitions. Water Int, 10(3): 111-120 [Wilhite and Glantz, 1985]
 
 46. <a id="elsevier-b0230"></a>J. Wu, X. Chen, H. Yao, L.u. Gao, Y. Chen, M. Liu. 2017. Non-linear relationship of hydrological drought responding to meteorological drought and impact of a large reservoir. J. Hydrol., 551: 495-507. 10.1016/j.jhydrol.2017.06.029 [Wu et al., 2017]
 
-47. <a id="elsevier-b0235"></a>J.F. Wu, X.H. Chen, H.X. Yao. 2018. Hydrological drought instantaneous propagation speed (HDIPS) based on the variable motion relationship of speed-time process. Water Resour. Res. 10.1029/2018wr023120 [Wu et al., 2018a]
+47. <a id="elsevier-b0235"></a>J.F. Wu, X.H. Chen, H.X. Yao, et al. 2018. Hydrological drought instantaneous propagation speed (HDIPS) based on the variable motion relationship of speed-time process. Water Resour. Res. 10.1029/2018wr023120 [Wu et al., 2018a]
 
-48. <a id="elsevier-b0240"></a>J. Wu, Z. Liu, H. Yao, X. Chen, Y. Zheng, Y. He. 2018. Impacts of reservoir operations on multi-scale correlations between hydrological drought and meteorological drought. J. Hydrol., 563: 726-736. 10.1016/j.jhydrol.2018.06.053 [Wu et al., 2018b]
+48. <a id="elsevier-b0240"></a>J. Wu, Z. Liu, H. Yao, X. Chen, X. Chen, Y. Zheng, Y. He. 2018. Impacts of reservoir operations on multi-scale correlations between hydrological drought and meteorological drought. J. Hydrol., 563: 726-736. 10.1016/j.jhydrol.2018.06.053 [Wu et al., 2018b]
 
-49. <a id="elsevier-b0245"></a>J.F. Wu, X.H. Chen, Z.X. Yu. 2019. Assessing the impact of human regulations on hydrological drought development and recovery based on a ‘simulated-observed’ comparison of the SWAT model. J. Hydrol. 10.1016/j.jhdrol.2019.123990 [Wu et al., 2019]
+49. <a id="elsevier-b0245"></a>J.F. Wu, X.H. Chen, Z.X. Yu, et al. 2019. Assessing the impact of human regulations on hydrological drought development and recovery based on a ‘simulated-observed’ comparison of the SWAT model. J. Hydrol. 10.1016/j.jhdrol.2019.123990 [Wu et al., 2019]
 
 50. <a id="elsevier-b0250"></a>Yevjevich, V., (1967). An objective approach to definitions and investigation of continental hydrologic droughts, Hydrology Paper23, Colorado State U, Fort Collins. [Yevjevich, 1967]
 
@@ -379,11 +379,11 @@ The following are the Supplementary data to this article:
 
 52. <a id="elsevier-b0260"></a>X. Yuan, M. Zhang, L. Wang, T. Zhou. 2017. Understanding and seasonal forecasting of hydrological drought in the Anthropocene. Hydrol. Earth Syst. Sci., 21(11): 5477-5492. 10.5194/hess-21-5477-2017 [Yuan et al., 2017]
 
-53. <a id="elsevier-b0265"></a>D. Zhang, Q. Zhang, A.D. Werner. 2016. GRACE-based hydrological drought evaluation of the Yangtze River basin, China. J. Hydrometeorol., 17(3): 811-828. 10.1175/jhm-d-15-0084.1 [Zhang et al., 2016]
+53. <a id="elsevier-b0265"></a>D. Zhang, Q. Zhang, A.D. Werner, et al. 2016. GRACE-based hydrological drought evaluation of the Yangtze River basin, China. J. Hydrometeorol., 17(3): 811-828. 10.1175/jhm-d-15-0084.1 [Zhang et al., 2016]
 
 54. <a id="elsevier-b0270"></a>Y. Zhang, X. Feng, X. Wang, B. Fu. 2018. Characterizing drought in terms of changes in the precipitation-runoff relationship: a case study of the Loess Plateau, China. Hydrol. Earth Syst. Sci., 22(3): 1749-1766. 10.5194/hess-22-1749-2018 [Zhang et al., 2018]
 
-55. <a id="elsevier-b0275"></a>B.Q. Zhang, Y.L. Xia, S. Laurie. 2019. A framework for global multi-category and multi-scalar drought characterization accounting for snow process. Water Resour. Res., 55: 9258-9278 [Zhang et al., 2019a]
+55. <a id="elsevier-b0275"></a>B.Q. Zhang, Y.L. Xia, S. Laurie, et al. 2019. A framework for global multi-category and multi-scalar drought characterization accounting for snow process. Water Resour. Res., 55: 9258-9278 [Zhang et al., 2019a]
 
 56. <a id="elsevier-b0280"></a>B. Zhang, A. AghaKouchak, Y. Yang, J. Wei, G. Wang. 2019. A water-energy balance approach for multi-category drought assessment across globally diverse hydrological basins. Agr. Forest Meteorol., 264: 247-265. 10.1016/j.agrformet.2018.10.010 [Zhang et al., 2019b]
 
@@ -391,4 +391,4 @@ The following are the Supplementary data to this article:
 
 58. <a id="elsevier-b0290"></a>X.Y. Zhang, B.Q. Zhang. 2019. The response of natural vegetation dynamics to drought during the growing season across China. J. Hydrol., 574: 706-714 [Zhang and Zhang, 2019]
 
-59. <a id="elsevier-b0295"></a>A.Z. Zhao, A.B. Zhang, S. Cao. 2018. Responses of vegetation production to multi-scale drought in Loess Plateau, China. Catena, 163: 165-171. 10.1016/j.catena.2017.12.016 [Zhao et al., 2018]
+59. <a id="elsevier-b0295"></a>A.Z. Zhao, A.B. Zhang, S. Cao, et al. 2018. Responses of vegetation production to multi-scale drought in Loess Plateau, China. Catena, 163: 165-171. 10.1016/j.catena.2017.12.016 [Zhao et al., 2018]

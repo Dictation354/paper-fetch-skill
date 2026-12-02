@@ -8,7 +8,7 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9946
+token_estimate: 9977
 ---
 
 # A merged continental planetary boundary layer height dataset based on high-resolution radiosonde measurements, ERA5 reanalysis, and GLDAS
@@ -46,9 +46,11 @@ Basic information on the data used in the present study, including data source, 
 | University of Wyoming                           | 125                  | 5–10 m              | 2017–2021 |
 | Deutscher Wetterdienst (German Weather Service) | 14                   | 10 m                | 2011–2021 |
 
-![Figure 1](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f01.png)
+**Figure 1**
 
 Spatial distribution of sample number (color circles) for each radiosonde station at 00:00 **(a)**, 06:00 **(b)**, 12:00 **(c)**, and 18:00 UTC from the years 2011 to 2021. Stations with less than 10 samples are not indicated.
+
+![Figure 1](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f01.png)
 
 Among the instruments, radiosonde is the most accepted instrument for deriving PBLH for both CBL and the stable boundary layer (SBL), due to its unprecedented capability to provide in situ observations of the thermodynamic and dynamic states of the PBL (Seidel et al., 2010; de Arruda Moreira et al., 2018, Guo et al., 2019). In addition, the bulk Richardson number method has been proven to be the most suitable PBLH algorithm for application to a large radiosonde dataset (Seidel et al., 2012). The dataset with full vertical resolution (5–8 m) has previously been used to study PBLHs over China and the near globe (Guo et al., 2016, 2021). The limitation of this dataset is its poor coverage over the ocean and some continental areas without high-resolution radiosonde observations.
 
@@ -56,9 +58,11 @@ By contrast, reanalysis datasets, such as the ERA5 reanalysis and the Modern-Era
 
 By exploiting both the advantages of in situ atmospheric measurements from radiosonde and the high-resolution model products from ERA5 reanalysis, it is desirable to generate a new PBLH dataset by seamlessly blending these versatile products. The biases between PBLHs retrieved from the ERA5 and radiosonde could be represented by the land properties and near-surface meteorological conditions, among other things, and be minimized or optimized via a machine learning model. The Global Land Data Assimilation System (GLDAS) incorporates satellite- and ground-based observations and produces a global, high-resolution product regarding land states and fluxes (Rodell et al., 2004). To this end, the present analyses used the radiosonde dataset that contains around 180 million profiles over 370 stations across the world in combination with the ERA5 reanalysis and GLDAS data. A long-term merged PBLH dataset covering the period 2011 to 2021 was generated, which could have crucial implications for the development and evaluation of weather and climate, environmental meteorology, and boundary layer parameterization. The rest of the paper is organized as follows: Sect. 2 describes the fundamental datasets and the PBLH methodology we used in this study, Sects. 3 and 4 report on the machine learning algorithm used to generate the merged PBLH dataset and also reveal the data quality, Sect. 5 represents the climatological merged continental PBLH, and Sect. 6 ends with a brief summary and conclusion.
 
-![Figure 2](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f02.png)
+**Figure 2**
 
 Evolution of the difference between PBLH$_{\mathrm{ERA}5}$ and PBLH$_{\mathrm{RS}}$ at various time scales: different years **(a)**, different seasons **(b)**, and at different local times **(c)**. MAM, March–April–May; JJA, June–July–August; SON, September–October–November; DJF, December–January–February. The mean bias is labeled in the upper right corner of panel **(a)**. Note that the Southern Hemisphere DJF (JJA) is combined with Northern Hemisphere JJA (DJF).
+
+![Figure 2](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f02.png)
 
 ## 2 Data sources and conventional PBLH determination method
 
@@ -91,9 +95,11 @@ Summary of input parameters of machine learning algorithms and the corresponding
 | Near-surface wind speed                | NSWS                   | ERA5          | $- 0.08$                  | 100 %              |
 | Local solar time                       | LST                    | –             | 0.17                      | 100 %              |
 
-![Figure 3](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f03.png)
+**Figure 3**
 
 Joint distribution of the difference in PBLH$_{\mathrm{RS}}$ and PBLH$_{\mathrm{ERA}5}$ and the surface sensible heat flux **(a)**, the lower tropospheric stability **(b)**, transpiration **(c)**, and the near-surface temperature **(d)**. The box-and-whisker plots in 10 even intervals are overlaid in each panel, and the correlation coefficients are marked in the upper right corner of each panel, wherein the asterisks indicate that the values are statistically significant ($p < 0.05$).
+
+![Figure 3](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f03.png)
 
 The spatial distribution of sample numbers over each radiosonde station at four different synoptic times (00:00, 06:00, 12:00, 18:00 UTC) is presented in Fig. 1. It is noticeable that the radiosonde stations over Europe, the US, China, and Australia have an unprecedented, rich geographic coverage. Furthermore, the radiosonde measurements over China and the US have a fair temporal continuity at 00:00 and 12:00 UTC, with a total sample size reaching up to 3000 for each station. In comparison, the stations are poorly distributed over regions or countries such as South America, the Pacific islands, Russia, the Middle East, India, and Africa.
 
@@ -123,9 +129,11 @@ Evaluation indices of PBLH bias
 | PBLH$_{\mathrm{RS}}$ – PBLH$_{\mathrm{ERA}5}$   | 95.7    | 260     | 472 | 481 |
 | PBLH$_{\mathrm{RS}}$ – PBLH$_{\mathrm{merged}}$ | $- 0.9$ | 168     | 241 | 287 |
 
-![Figure 4](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f04.png)
+**Figure 4**
 
 Similar to Fig. 3, but for the difference between PBLH$_{\mathrm{RS}}$ and PBLH$_{\mathrm{merged}}$.
+
+![Figure 4](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f04.png)
 
 ### 2.3 PBLH determination using the bulk Richardson number method
 
@@ -145,9 +153,11 @@ The critical value of $Ri(z)$ can be used to identify a statically stable layer 
 
 As shown in Fig. 2, there exist discernable biases between PBLH retrieved from radiosonde (hereinafter referred to as PBLH$\left._{\mathrm{RS}} \right)$ and PBLH determined from ERA5 reanalysis (hereinafter referred to as PBLH$_{\mathrm{ERA}5}$). The match procedures between PBLH$_{\mathrm{RS}}$ and PBLH$_{\mathrm{ERA}5}$ follow Guo et al. (2021). Noticeably, the PBLH bias (PBLH$_{\mathrm{RS}}$ minus PBLH$_{\mathrm{ERA}5}$) is less dependent on years, with a mean bias of 95.7 m, indicative of a possible systematic PBLH underestimation by the ERA5 reanalysis. By contrast, the underestimation is around 137 m during the daytime (Guo et al., 2021), which is systematically larger than that during all days obtained in the present study. However, the bias is found to vary with season and local solar time (LST). More precisely, the mean bias varies from 150 m in March–April–May (MAM) to 64 m in September–October–November (SON), and from 309 m at 17:00 LST to 1.8 m at 00:00 LST. Moreover, the standard deviation of bias greatly changes from 64 m at 01:00 LST to 807 m at 17:00 LST. The large uncertainty raised by PBLH$_{\mathrm{ERA}5}$ during the daytime motivated this study to establish a new PBLH dataset that would be more consistent with observations.
 
-![Figure 5](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f05.png)
+**Figure 5**
 
 Spatial variations of PBLH differences between PBLH$_{\mathrm{RS}}$ and PBLH$_{\mathrm{merged}}$. Panel **(d)** indicates the overall spatial distribution, and panels **(c)** and **(e)** illustrate its longitudinal and latitudinal variations, respectively. Panels **(a)**, **(b)**, **(f)**, and **(g)** represent the seasonal variations over the four regions of interest, including North America, Europe, East Asia, and Australia, respectively. MAM, March–April–May; JJA, June–July–August; SON, September–October–November; DJF, December–January–February.
+
+![Figure 5](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f05.png)
 
 Previous studies have indicated that the bias could be physically attributed to variables such as SDDEM and LTS (Guo et al., 2021). However, the potential correlations with other variables, including DLWR, DSWR, SHF, LHF, evapotranspiration, transpiration, total precipitation rate (TPR), and soil moisture (SM), as well as wind speed, pressure, and air temperature at the near surface, have yet to be systematically investigated. Figure 3 shows that the bias is positively correlated with SHF, transpiration, LTS, and 2 m near-surface temperature, with a correlation coefficient ranging from 0.39 to 0.9 based on 10 evenly split bins. However, these parameters could be independent. For instance, evapotranspiration is determined by surface features which include plant physiology, land cover, and soil moisture, and it is the most important non-radiative process transmitting latent heat from the surface to the atmosphere (Cuxart and Boone, 2020). In addition, soil moisture probably contributes to decreases in the surface sensible flux locally (Basha and Ratnam, 2009). We further performed correlation analyses between the aforementioned variables and PBLH biases between radiosonde and ERA5 reanalysis, and the statistical results are shown in Table 2.
 
@@ -175,25 +185,33 @@ where the abbreviation RF represents the random forest regressor, and the other 
 
 Table 3a presents the prediction accuracy on the training and testing sets. Overall, the RMSE and arithmetic mean on the training subset are 243 and $- 0.2$, respectively. In comparison, these two metrics are 370 and $- 2.8$ on the testing subset, implying the presence of slight overfitting. To demonstrate the merit of PBLH$_{\mathrm{merged}}$, we further compared the PBLH bias before and after merging. As illustrated in Fig. 4a, the mean bias between PBLH$_{\mathrm{RS}}$ and PBLH$_{\mathrm{merged}}$ is $- 0.9$ m, which is smaller than the bias between PBLH$_{\mathrm{RS}}$ and PBLH$_{\mathrm{ERA}5}$. In addition, the mean of absolute bias decreases from 260 m (PBLH$_{\mathrm{RS}}$ minus PBLH$_{\mathrm{ERA}5}$) to 168 m (PBLH$_{\mathrm{RS}}$ minus PBLH$_{\mathrm{merged}}$), and the standard derivation declines from 472 to 241 m, as listed in Table 3b. Moreover, the correlation coefficient between PBLH$_{\mathrm{RS}}$ and PBLH$_{\mathrm{ERA}5}$ is 0.59, and it increases to 0.92 between PBLH$_{\mathrm{RS}}$ and PBLH$_{\mathrm{merged}}$. More importantly, the bias between PBLH$_{\mathrm{RS}}$ and PBLH$_{\mathrm{merged}}$ during the daytime is dramatically decreased, to 20 m, compared to the bias between PBLH$_{\mathrm{RS}}$ and PBLH$_{\mathrm{ERA}5}$ (300 m). These metrics clearly demonstrate a better accuracy of PBLH$_{\mathrm{merged}}$ than PBLH$_{\mathrm{ERA}5}$, indicative of the merit of correcting modeling biases in PBLH$_{\mathrm{ERA}5}$.
 
-![Figure 6](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f06.png)
+**Figure 6**
 
 **(a)** Spatial distributions of PBLH$_{\mathrm{merged}}$ at 06:00 UTC across China for the years 2011 to 2021. The scatter plot in the left bottom of the panel illustrates the statistical correlation between PBLH$_{\mathrm{merged}}$ and PBLH$_{\mathrm{RS}}$, where the asterisks indicate that the values are statistically significant ($p < 0.05$). Also shown is the temporal evolution of annual average PBLH$_{\mathrm{merged}}$, PBLH$_{\mathrm{RS}}$, and PBLH$_{\mathrm{ERA}5}$ during the period 2011 to 2021 **(b)**.
 
-![Figure 7](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f07.png)
+![Figure 6](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f06.png)
+
+**Figure 7**
 
 Temporal variations of PBLH$_{\mathrm{merged}}$ (red) and PBLH$_{\mathrm{RS}}$ (blue) at Beijing (39.8$^{\circ}$ N, 116.47$^{\circ}$ E) **(a)**, the Urad Zhongqi station (41.3$^{\circ}$ N, 108.3$^{\circ}$ E) **(b)** in the Nei Monggol Autonomous Region, and **(c)** the Heyuan station (23.7$^{\circ}$ N, 114.7$^{\circ}$ E) in the Guangdong province. Panels **(b)**, **(d)**, and **(f)** demonstrate the joint distributions of PBLH$_{\mathrm{RS}}$ and PBLH$_{\mathrm{merged}}$, and correlation coefficients ($R$) and the fitted linear functions are given in the bottom right corner, where the asterisks indicate that the values are statistically significant ($p < 0.05$).
 
+![Figure 7](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f07.png)
+
 Furthermore, the overview of PBLH bias (PBLH$_{\mathrm{RS}}$ minus PBLH$\left._{\mathrm{merged}} \right)$ in terms of spatial variation, and the seasonal variations over the four regions of interest are presented in Fig. 5. As compared to the finding in Guo et al. (2021), the bias dramatically decreases to dozens of meters for all stations (Fig. 5d), many of which slightly overestimate PBLH. More specifically, the PBLH over East Asia is overestimated by around 6 m (Fig. 5f), whereas it is underestimated by around 1 m over North America (Fig. 5a). Based on the bias with near-global coverage, we could infer that the merged model gives a more realistic PBLH estimate.
 
-![Figure 8](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f08.png)
+**Figure 8**
 
 Spatial distribution of PBLH at 00:00 **(a–d)** and 12:00 UTC **(e–h)** in four seasons over land produced by the merged algorithms proposed here **(i–l)**. The solid colored circles indicate the PBLH retrieved from high-resolution radiosondes. The shadow zones show nighttime regions, depending on the solar zenith angle on 15 April 2019 (MAM), 15 July 2019 (JJA), 15 October 2019 (SON), and 15 January 2019 (DJF). MAM, March–April–May; JJA, June–July–August; SON, September–October–November; DJF, December–January–February.
 
+![Figure 8](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f08.png)
+
 Intensive radiosonde observation is conducted across China in the boreal summer season at 06:00 UTC (14:00 Beijing Time), when the PBL is fully developed (Zhang et al., 2018). In addition to the overall near-global spatial distribution, a deeper investigation of PBLH$_{\mathrm{merged}}$ across China at 06:00 UTC is presented in Fig. 6. The spatial distribution of PBLH$_{\mathrm{merged}}$ exhibits a pronounced “northwest high southeast low” spatial pattern (Fig. 6a), which generally agrees with Zhang et al. (2018). The correlation coefficient between PBLH$_{\mathrm{merged}}$ and PBLH$_{\mathrm{RS}}$ is as high as 0.99, indicating their extreme consistencies in terms of spatial variations. The annual variations in PBLH$_{\mathrm{merged}}$, PBLH$_{\mathrm{RS}}$, and PBLH$_{\mathrm{ERA}5}$ followed a similar trend, achieving a maximum in 2013 and a minimum in 2019 (Fig. 6b). The variations in PBLH$_{\mathrm{merged}}$ and PBLH$_{\mathrm{RS}}$ are rather close to each other. However, PBLH$_{\mathrm{ERA}5}$ creates a different temporal variation, and it is systematically underestimated compared to PBLH$_{\mathrm{RS}}$.
 
-![Figure 9](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f09.png)
+**Figure 9**
 
 Spatial distributions of PBLH differences between the merged dataset and the ERA5 reanalysis from the years 2011 to 2021 at 00:00 **(a)**, 06:00 **(b)**, 12:00 **(c)**, and 18:00 UTC **(d)**.
+
+![Figure 9](https://essd.copernicus.org/articles/16/1/2024/essd-16-1-2024-f09.png)
 
 As a good case in point for the comparison of fine structures, we show the diurnal variation of PBLH$_{\mathrm{merged}}$ and PBLH$_{\mathrm{RS}}$ at 06:00 UTC over three stations in Fig. 7. Three sites, including one in northwestern China where the highest PBLH is usually obtained, one in northern China where the most intensive observations can be found, and one in southern China where the lowest PBLH can be detected. The diurnal variations of PBLH$_{\mathrm{merged}}$ and PBLH$_{\mathrm{RS}}$ are strongly correlated with the lowest correlation of 0.88 (Fig. 7d). From Figs. 5–7, we can observe that the spatiotemporal variations of PBLH$_{\mathrm{merged}}$ and PBLH$_{\mathrm{RS}}$ are in good agreement.
 

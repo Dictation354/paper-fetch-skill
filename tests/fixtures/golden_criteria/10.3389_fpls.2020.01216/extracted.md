@@ -8,7 +8,7 @@ source: "frontiers_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13937
+token_estimate: 13954
 ---
 
 # Concurrent Increases in Leaf Temperature With Light Accelerate Photosynthetic Induction in Tropical Tree Seedlings
@@ -149,9 +149,11 @@ To determine the effects of measurement temperature condition, data were compare
 
 Time courses of photosynthetic induction under three different temperature conditions are shown in **Figure 1** . After full acclimation under *T*<sub>40</sub>, both initial photosynthetic rate (*A*<sub>ini</sub>) and final steady-state photosynthetic rate (*A*<sub>f</sub>) were significantly smaller than those under *T*<sub>30</sub> ( **Table 1** ). The maximum rate of increase in $A\left(\frac{dA}{dt}_{\max } \right)$ under *T*<sub>40</sub> decreased by 31–64% compared to that under *T*<sub>30</sub>.
 
-![Figure 1](https://www.frontiersin.org/files/Articles/569407/xml-images/fpls-11-01216-g001.webp)
+**Figure 1**
 
 Time courses of <em>A</em> **(A–D)**, *g*<sub>sw</sub> **(E–H)**, *C*<sub>i</sub> **(I–L)**, *T*<sub>leaf</sub> **(M–P)**, and VPD **(Q–T)** during photosynthetic induction in <em>N. heimii</em> **(A, E, I, M, Q)**, <em>L. senegalensis</em> **(B, F, J, N, R)**, <em>C. argyratus</em> **(C, G, K, O, S)**, and <em>S. leprosula</em> **(D, H, L, P, T)**. Shown are the data recorded during gas exchange only measurements under constant 30°C (*T*<sub>30</sub>) and 40°C (*T*<sub>40</sub>) and simulated dynamic temperature condition (*T*<sub>dyn</sub>). Values are the means ( ± SE) of five to six individual seedlings for each species. *A*, assimilation rate; *g*<sub>sw</sub>, stomatal conductance for H<sub>2</sub>O; *C*<sub>i</sub>, intercellular CO<sub>2</sub> concentration; *T*<sub>leaf</sub>, leaf temperature; VPD, leaf-to-air vapor pressure deficit.
+
+![Figure 1](https://www.frontiersin.org/files/Articles/569407/xml-images/fpls-11-01216-g001.webp)
 
 Table 1
 
@@ -207,9 +209,11 @@ ETR<sub>f</sub> and V<sub>c,f</sub>, ETR II and V<sub>c</sub> reached at the end
 
 <sup>†</sup>Statistical analysis using one-way ANOVA and Dunnett’s T3 test.
 
-![Figure 2](https://www.frontiersin.org/files/Articles/569407/xml-images/fpls-11-01216-g002.webp)
+**Figure 2**
 
 Time courses of ETR II **(A–D)**, qP **(E–H)**, qL **(I–L)**, and NPQ **(M–P)** during photosynthetic induction in <em>N. heimii</em> **(A, E, I, M)**, <em>L. senegalensis</em> **(B, F, J, N)**, <em>C. argyratus</em> **(C, G, K, O)**, and <em>S. leprosula</em> **(D, H, L, P)**. Values are the means ( ± SE) of three to six individual seedlings for each species under constant 30°C (*T*<sub>30</sub>) and 40°C (*T*<sub>40</sub>) and dynamic temperature condition (*T*<sub>dyn</sub>). NPQ in *L. senegalensis* and *S. leprosula* was not shown due to insufficient replicates (n < 3, see *Materials and Methods*). ETR II, electron transport rate of photosystem II; qP and qL are photochemical quenching based on the puddle and the lake model, respectively; NPQ, non-photochemical quenching.
+
+![Figure 2](https://www.frontiersin.org/files/Articles/569407/xml-images/fpls-11-01216-g002.webp)
 
 Steady-state *V*<sub>c</sub> reached at the end of induction was higher under *T*<sub>dyn</sub> and *T*<sub>40</sub> than that under *T*<sub>30</sub> ( **Table 2** ). The time constants of Rubisco activation were larger under *T*<sub>40</sub> in all species, except for a small decrease in *N. heimii*. In comparison with *T*<sub>30</sub>, τ<sub>Rubisco</sub> decreased under *T*<sub>dyn</sub> in all species, except for a small increase in *C. argyratus*.
 
@@ -217,21 +221,27 @@ Steady-state *V*<sub>c</sub> reached at the end of induction was higher under *T
 
 As shown in **Figure 3** , estimated *A*<sub>c</sub> matched the time course of measured *A*. We noted that *A* was limited by *A*<sub>j</sub> only for the first several min ( **Figure S3** ), after which *A* was limited by *A*<sub>c</sub> instead. The averaged time length of *A*<sub>j</sub> limitation ranged from 1.4 to 2.7 min under *T*<sub>30</sub>, while the rest of photosynthetic induction was occupied by *A*<sub>c</sub> limitation. Limitation from *A*<sub>c</sub> almost dominated the entire induction process under *T*<sub>40</sub> ( **Figure S3** ). This was consistent with CO<sub>2</sub> response curves obtained at *T*<sub>40</sub>, as the transition point between Rubisco and RuBP regeneration limitation was much higher than transient *C*<sub>i</sub> during induction in all species ( **Figure 4** ).
 
-![Figure 3](https://www.frontiersin.org/files/Articles/569407/xml-images/fpls-11-01216-g003.webp)
+**Figure 3**
 
 Representative time courses of measured *A* (open symbols), estimated *A*<sub>c</sub> (red solid line), and estimated *A*<sub>j</sub> (orange symbols with solid line) during photosynthetic induction in <em>N. heimii</em> **(A, E, I)**, <em>L. senegalensis</em> **(B, F, J)**, <em>C. argyratus</em> **(C, G, K)**, and <em>S. leprosula</em> **(D, H, L)** under constant 30°C \[*T* <sub>30</sub> **(A–D)**\] simulated dynamic temperature \[*T* <sub>dyn</sub> **(E–H)**\] and constant 40°C condition \[*T* <sub>40</sub> **(I–L)**\], respectively. Measured *A* were those simultaneously recorded during chlorophyll fluorescence measurements. Estimated *A*<sub>c</sub> and *A*<sub>j</sub> were the potential *A* supported by *V*<sub>c</sub> and ETR II, respectively. Periodic oscillations of *A* were inevitable due to the periodic dark pulses necessary for determining fluorescence yield.
 
-![Figure 4](https://www.frontiersin.org/files/Articles/569407/xml-images/fpls-11-01216-g004.webp)
+![Figure 3](https://www.frontiersin.org/files/Articles/569407/xml-images/fpls-11-01216-g003.webp)
+
+**Figure 4**
 
 Photosynthetic CO<sub>2</sub> response curve at high temperature (*T*<sub>40</sub>) in <em>N. heimii</em> **(A)**, <em>L. senegalensis</em> **(B)**, <em>C. argyratus</em> **(C)**, and <em>S. leprosula</em> **(D)**. Assimilation rate (*A*) was recorded under 1000 μmol m<sup>-2</sup> s<sup>-1</sup> at an average leaf temperature of 36.7°C.The *x*-intercept of vertical dotted lines represents the averaged transition CO<sub>2</sub> concentration in each species, above which the primary limitation imposed on photosynthesis switched from *A*<sub>c</sub> to *A*<sub>j</sub>. Values are the means ( ± SE) of five to six individual seedlings for each species. *A*, assimilation rate; *C*<sub>i</sub>, intercellular CO<sub>2</sub> concentration.
+
+![Figure 4](https://www.frontiersin.org/files/Articles/569407/xml-images/fpls-11-01216-g004.webp)
 
 ### Carbon Gain
 
 ICG within the first 5 min under *T*<sub>40</sub> was 45–83% of that under *T*<sub>30</sub> ( **Figure 5** ). However, ICG within the first minute increased by 38–153% under *T*<sub>dyn</sub> compared to that under *T*<sub>30</sub>. The differences in ICG between *T*<sub>dyn</sub> and *T*<sub>30</sub> decreased as the integration interval increased. ICG over 30 min (ICG<sub>30min</sub>) was 20–38% lower under *T*<sub>dyn</sub> than that under *T*<sub>30</sub>. The shade-tolerant species showed larger increments in ICG under *T*<sub>dyn</sub> and smaller decreases under both *T*<sub>dyn</sub> and *T*<sub>40</sub> than the shade-intolerant species.
 
-![Figure 5](https://www.frontiersin.org/files/Articles/569407/xml-images/fpls-11-01216-g005.webp)
+**Figure 5**
 
 ICG under simulated dynamic temperature condition \[*T* <sub>dyn</sub> **(A)**\] and under constant 40°C \[*T* <sub>40</sub> **(B)**\] relative to that under constant 30°C (*T*<sub>30</sub>) as a function of the time since light increased in tree seedlings of four tropical woody species. Shown are data recorded during gas exchange only measurements. The dotted lines indicate equal amount of ICG between two temperature conditions. Open and closed symbols represent data from shade-intolerant and shade-tolerant species, respectively. Values are the means ( ± SE) of five to six individual seedlings for each species. No significant differences were found across species at *P* = 0.05 level.
+
+![Figure 5](https://www.frontiersin.org/files/Articles/569407/xml-images/fpls-11-01216-g005.webp)
 
 ### The Effects of Species-Specific Shade Tolerance and Growth Light Environment
 

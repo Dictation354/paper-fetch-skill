@@ -291,7 +291,7 @@ None.
 
 2. <a id="elsevier-bb0010"></a>J. Bao, X. Li, C. Yu. 2015. The Construction and Validation of the Heat Vulnerability Index, a Review. 7220-7234. 10.3390/ijerph120707220 [Bao et al., 2015]
 
-3. <a id="elsevier-bb0015"></a>J. Berko, D. Ingram, S. Saha, J. Parker. 2014. Deaths Attributed to Heat, Cold, and Other Weather Events in the United States, 2006–2010. National Health Statistics Reports no. 76, National Center for Health Statistics, Hyattsville, MD. http://www.cdc.gov/nchs/data/nhsr/nhsr076.pdf [Berko et al., 2014]
+3. <a id="elsevier-bb0015"></a>J. Berko, D. Ingram, S. Saha, J. Parker. 2014. Deaths Attributed to Heat, Cold, and Other Weather Events in the United States, 2006–2010. National Health Statistics Reports no. 76, National Center for Health Statistics, Hyattsville, MD. [http://www.cdc.gov/nchs/data/nhsr/nhsr076.pdf](http://www.cdc.gov/nchs/data/nhsr/nhsr076.pdf) [Berko et al., 2014]
 
 4. <a id="elsevier-bb0020"></a>J. Bobb, R. Peng, M. Bell, F. Dominici. 2014. Heat-related mortality and adaptation to heat in the United States. Environ. Health Perspect., 122: 811-816. 10.1289/ehp.1307392 [Bobb et al., 2014]
 
@@ -335,7 +335,7 @@ None.
 
 24. <a id="elsevier-bb0115"></a>G. Luber, M. McGeehin. 2008. Climate change and extreme heat events. Am. J. Prev. Med., 35(5): 429-435. 10.1016/j.amepre.2008.08.021 [Luber and McGeehin, 2008]
 
-25. <a id="elsevier-bb0125"></a>A.P. Manangan, C.K. Uejio, S. Saha, P.J. Schramm, G.D. Marinucci, C.L. Brown, George Luber. 2015. Assessing Health Vulnerability to Climate Change: A Guide for Health Departments. Center for Disease Control and Prevention. Retrieved from. http://www.cdc.gov/climateandhealth/pubs/AssessingHealthVulnerabilitytoClimateChange.pdf [Manangan et al., 2015]
+25. <a id="elsevier-bb0125"></a>A.P. Manangan, C.K. Uejio, S. Saha, P.J. Schramm, G.D. Marinucci, C.L. Brown, …, George Luber. 2015. Assessing Health Vulnerability to Climate Change: A Guide for Health Departments. Center for Disease Control and Prevention. Retrieved from. [http://www.cdc.gov/climateandhealth/pubs/AssessingHealthVulnerabilitytoClimateChange.pdf](http://www.cdc.gov/climateandhealth/pubs/AssessingHealthVulnerabilitytoClimateChange.pdf) [Manangan et al., 2015]
 
 26. <a id="elsevier-bb0130"></a>T.G. Measham, B.L. Preston, T.F. Smith, C. Brooke, R. Gorddard, G. Withycombe, C. Morrison. 2011. Adapting to climate change through local municipal planning: barriers and challenges. Mitig. Adapt. Strateg. Glob. Chang., 16(8): 889-909. 10.1007/s11027-011-9301-2 [Measham et al., 2011]
 
@@ -351,7 +351,7 @@ None.
 
 32. <a id="elsevier-bb0160"></a>US Global Change Research Program. 2016. The Impacts of Climate Change on Human Health in the United States: A Scientific Assessment. Washington DC [US Global Change Research Program, 2016]
 
-33. <a id="elsevier-bb0165"></a>A. Voorhees, N. Fann, C. Fulcher, P. Dolwick, B. Hubbell, B. Bierwagen, P. Morefield. 2011. Climate change-related temperature impacts on warm season heat mortality: a proof-of-concept methodology using BenMAP. Environ. Sci. Technol., 45: 1450-1457. 10.1021/es102820y. dx.doi.org/10.1021/es102820y [Voorhees et al., 2011]
+33. <a id="elsevier-bb0165"></a>A. Voorhees, N. Fann, C. Fulcher, P. Dolwick, B. Hubbell, B. Bierwagen, P. Morefield. 2011. Climate change-related temperature impacts on warm season heat mortality: a proof-of-concept methodology using BenMAP. Environ. Sci. Technol., 45: 1450-1457. 10.1021/es102820y. [dx.doi.org/10.1021/es102820y](http://dx.doi.org/10.1021/es102820y) [Voorhees et al., 2011]
 
 34. <a id="elsevier-bb0170"></a>Q. Weng, U. Rajasekar, X. Hu. 2011. Modeling urban heat islands and their relationship with impervious surface and vegetation abundance by using ASTER images. IEEE Trans. Geosci. Remote Sens., 49(10): 4080-4089 [Weng et al., 2011]
 

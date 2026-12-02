@@ -163,3 +163,17 @@ def test_pdf_failure_returns_only_the_public_article_regions(tmp_path):
     ]
     md = article.to_ai_markdown(max_tokens="full_text")
     assert "Resumen del estudio." in md and "Updated attribution." in md
+
+
+def test_numbered_items_outside_bibliography_keep_their_prose():
+    text = "This annotation records how sample identifiers were assigned to the control populations."
+    article = _article(
+        f'<section><h2>Sampling</h2><p>{text}</p><ul><li data-bib-id="R9">'
+        f"<p>Independent numbered observation.</p></li></ul></section>"
+    )
+    assert not article.references
+    assert any(
+        "Independent numbered observation." in s.text
+        for s in article.sections
+        if s.kind == "body"
+    )

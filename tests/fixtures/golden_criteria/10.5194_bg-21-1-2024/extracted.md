@@ -8,7 +8,7 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9716
+token_estimate: 9730
 ---
 
 # Soil priming effects and involved microbial community along salt gradients
@@ -137,23 +137,29 @@ During the whole 90 d of incubation, the cumulative evolved CO$_{2}$ had simil
 
 The total cumulative CO$_{2}$–C was divided into three parts based on the $\mathit{δ}^{13}$C value, including basal-soil-derived CO$_{2}$, cottonseed-meal-derived CO$_{2}$, and primed soil CO$_{2}$ (Fig. 1). The cottonseed-meal-derived CO$_{2}$ made a significant contribution to the total evolved CO$_{2}$ during the early incubation period. The cottonseed-meal-derived CO$_{2}$ was significantly higher in Salinity 1, Salinity 2, and Salinity 3 than in Salinity 4 and Salinity 5 before 28 d incubation. Meanwhile, the soil priming effects was negative in all amended soil treatments before 28 d incubation, and the direction of priming effects in most of the soil samples turned positive after 28 d. During the whole 90 d incubation, there was a negative correlation between cottonseed-meal-derived CO$_{2}$ and primed soil CO$_{2}$ (Fig. 2).
 
-![Figure 1](https://bg.copernicus.org/articles/21/1/2024/bg-21-1-2024-f01.png)
+**Figure 1**
 
 Partitioning of CO$_{2}$ evolution after the addition of cottonseed meal to the five saline soils. Cumulative evolved CO$_{2}$ from saline soil of 0.25 % **(a)**, 0.58 % **(b)**, 0.75 % **(c)**, 1.00 % **(d)**, and 2.64 % **(e)**. Bars represent SD of the mean ($n = 3$).
+
+![Figure 1](https://bg.copernicus.org/articles/21/1/2024/bg-21-1-2024-f01.png)
 
 ### 3.4 Bacterial diversity and community structure
 
 The number of sequences ranged from 64 425 to 91 261 per sample (average valve of 80 602). About 27 990 OTUs in total were obtained under the five different treatments. Bacterial community diversity was measured by a series of OTU-based analyses of $\mathit{α}$ diversity, including the chao1 estimator and observed\_species in the QIIME pipeline (Fig. 3). The chao1 diversity estimator and observed\_species were significantly different in treatments, being the highest in Salinity 1 and followed by Salinity 3, Salinity 2, Salinity 4, and Salinity 5 ($p < 0.01$). In general, bacterial community diversity decreased with increasing salinity (Fig. 3).
 
-![Figure 2](https://bg.copernicus.org/articles/21/1/2024/bg-21-1-2024-f02.png)
+**Figure 2**
 
 Correlation between primed soil mineralization and cottonseed meal mineralization in the five saline soils during the 90 d incubation.
 
+![Figure 2](https://bg.copernicus.org/articles/21/1/2024/bg-21-1-2024-f02.png)
+
 The most abundant phylum in the soils and their correlation with salinity are shown in Fig. 4. Among them, Actinobacteria was the dominant taxon in all soils, with the abundance ranging from 50.07 % (Salinity 3) to 68.99 % (Salinity 4). The relative abundance of Bacteroidetes, Firmicutes, and Deinococcus-Thermus increased with the salinity, while Acidobacteria decreased with salinity degree.
 
-![Figure 3](https://bg.copernicus.org/articles/21/1/2024/bg-21-1-2024-f03.png)
+**Figure 3**
 
 Microbial community $\mathit{α}$ diversity (chao1), observed\_species, and $\mathit{β}$ diversity. Within each panel, boxplot data refer to maximum date (top line), 99 % (the second line), mean (the third line), 1 % (the fourth line), and minimum date (bottom line) of the different treatments with statistical significance ($p < 0.05$).
+
+![Figure 3](https://bg.copernicus.org/articles/21/1/2024/bg-21-1-2024-f03.png)
 
 Based on OTUs of five salt-gradient treatments, the principal component analysis (PCA) showed that treatments from Salinity 2 and Salinity 4 clustered together. Meanwhile, soil samples of Salinity 1, Salinity 3, and Salinity 5 were distributed in the first, fourth, and third quadrants, which indicated that these treatments had large environmental heterogeneity (Fig. S4).
 
@@ -172,9 +178,11 @@ Mantel test and distance-based multivariate analysis relevance and contribution 
 
 Based on the O2PLS analysis, the variable influence projection (VIP) values of bacterial genera of more than 1.00 % show their contributions to C decomposition of cottonseed-meal-derived C, basal-soil-derived C, and primed soil C (Table 3). There were many microbial taxa positively correlating to primed soil CO$_{2}$; for instance, genera of *Actinomarinales*, *Luteimonas*, *Nocardioides*, *Hoeflea*, *Intrasporangium*, *Nitrolancea*, *Pseudarthrobacter*, and *Stenotrophomonas* had a positive correlation with primed CO$_{2}$. The result showed that soil pH and EC made a negative contribution to bacterial diversity, while bacterial diversity had a strong positive influence on the primed soil C (Table 2). For instance, salinity properties of EC had a directly negative influence on the bacterial diversity but positive influence on the primed soil C. Meanwhile, pH was negatively correlated with bacterial diversity and positively correlated with substrate-derived C.
 
-![Figure 4](https://bg.copernicus.org/articles/21/1/2024/bg-21-1-2024-f04.png)
+**Figure 4**
 
 The top 10 phyla and genera in the bacterial community in the soils with a gradient of salinity.
+
+![Figure 4](https://bg.copernicus.org/articles/21/1/2024/bg-21-1-2024-f04.png)
 
 ## 4 Discussion
 

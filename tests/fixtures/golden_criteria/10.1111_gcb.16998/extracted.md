@@ -6,18 +6,22 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12904
+token_estimate: 13012
 ---
 
 # Drought thresholds that impact vegetation reveal the divergent responses of vegetation growth to drought across China
 
 ### Mingze Sun
 
+[orcid.org/0009-0000-4559-4146](https://orcid.org/0009-0000-4559-4146)
+
 Institute of Carbon Neutrality, Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
 
 ### Xiangyi Li
 
 Corresponding Author
+
+[orcid.org/0000-0002-7639-7089](https://orcid.org/0000-0002-7639-7089)
 
 Institute of Carbon Neutrality, Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
 
@@ -29,17 +33,25 @@ Email: [xiangyili@pku.edu.cn](mailto:xiangyili@pku.edu.cn)
 
 ### Hao Xu
 
+[orcid.org/0000-0002-3725-9505](https://orcid.org/0000-0002-3725-9505)
+
 Institute of Carbon Neutrality, Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
 
 ### Kai Wang
+
+[orcid.org/0000-0001-6269-3517](https://orcid.org/0000-0001-6269-3517)
 
 Institute of Carbon Neutrality, Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
 
 ### Nazhakaiti Anniwaer
 
+[orcid.org/0009-0002-1572-6333](https://orcid.org/0009-0002-1572-6333)
+
 Institute of Carbon Neutrality, Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
 
 ### Songbai Hong
+
+[orcid.org/0000-0002-0450-0817](https://orcid.org/0000-0002-0450-0817)
 
 Institute of Carbon Neutrality, Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing, China
 

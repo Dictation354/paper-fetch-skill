@@ -6,7 +6,7 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12882
+token_estimate: 12990
 ---
 
 # Current status and future direction of cancer research using artificial intelligence for clinical application
@@ -14,6 +14,8 @@ token_estimate: 12882
 ### Ryuji Hamamoto
 
 Corresponding Author
+
+[orcid.org/0000-0002-2632-1334](https://orcid.org/0000-0002-2632-1334)
 
 Division of Medical AI Research and Development, National Cancer Center Research Institute, Tokyo, Japan
 
@@ -26,6 +28,8 @@ Ryuji Hamamoto, Division of Medical AI Research and Development, National Cancer
 Email: [rhamamot@ncc.go.jp](mailto:rhamamot@ncc.go.jp)
 
 ### Masaaki Komatsu
+
+[orcid.org/0000-0003-0421-8085](https://orcid.org/0000-0003-0421-8085)
 
 Division of Medical AI Research and Development, National Cancer Center Research Institute, Tokyo, Japan
 
@@ -43,6 +47,8 @@ Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Proje
 
 ### Masamichi Takahashi
 
+[orcid.org/0000-0001-8792-1993](https://orcid.org/0000-0001-8792-1993)
+
 Department of Neurosurgery and Neuro-Oncology, National Cancer Center Hospital, Tokyo, Japan
 
 Department of Neurosurgery, School of Medicine, Tokai University, Isehara, Kanagawa, Japan
@@ -57,6 +63,8 @@ Department of Dermatologic Oncology, National Cancer Center Hospital East, Kashi
 
 ### Takafumi Koyama
 
+[orcid.org/0000-0001-5807-8458](https://orcid.org/0000-0001-5807-8458)
+
 Department of Experimental Therapeutics, National Cancer Center Hospital, Tokyo, Japan
 
 ### Nobuji Kouno
@@ -68,6 +76,8 @@ Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Proje
 Department of Surgery, Graduate School of Medicine, Kyoto University, Kyoto, Japan
 
 ### Hidenori Machino
+
+[orcid.org/0000-0001-6843-7696](https://orcid.org/0000-0001-6843-7696)
 
 Division of Medical AI Research and Development, National Cancer Center Research Institute, Tokyo, Japan
 
@@ -90,6 +100,8 @@ Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Proje
 Disaster Resilience Science Team, RIKEN Center for Advanced Intelligence Project, Tokyo, Japan
 
 ### Syuzo Kaneko
+
+[orcid.org/0000-0003-4558-9800](https://orcid.org/0000-0003-4558-9800)
 
 Division of Medical AI Research and Development, National Cancer Center Research Institute, Tokyo, Japan
 

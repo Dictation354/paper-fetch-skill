@@ -674,3 +674,20 @@ def test_mdpi_empty_body_preserves_public_sections_after_failed_assessment():
     assert payload["abstract_sections"][0]["language"] == "de"
     assert payload["body_sections"][0]["kind"] == "back_matter"
     assert not payload["availability_diagnostics"]["accepted"]
+
+
+def test_mdpi_table_owner_paragraphs_do_not_supply_fulltext_evidence():
+    import pytest
+
+    description = "The table reports measurements from this observation. " * 100
+    html = (
+        '<div id="article-contents"><section><h2>Observations</h2>'
+        '<div class="html-table-wrap"><p>' + description + "</p>"
+        "<table><tr><th>Reading</th></tr><tr><td>42</td></tr></table>"
+        "</div></section></div>"
+    )
+    with pytest.raises(HtmlExtractionFailure) as error:
+        _mdpi_markdown.extract_markdown(html, MDPI_LANDING_URL)
+    markdown, payload = error.value.partial_extraction
+    assert description.strip() in markdown
+    assert not payload["availability_diagnostics"]["accepted"]

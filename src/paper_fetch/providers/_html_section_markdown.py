@@ -1083,11 +1083,31 @@ def _prefix_names(note: Tag, names: str) -> None:
         note.insert(0, byline)
 
 
-def prefix_contributor_name(note: Tag) -> None:
-    """Attach the name from the owning Atypon contributor card."""
-    owner = note.find_parent(attrs={"property": "author"})
-    if owner is not None:
-        _prefix_names(note, _contributor_name(owner))
+def contributor_card_fields(article: Tag, field_selector: str) -> list[Tag]:
+    """Keep Atypon contributor fields attributed, with the heading's ID shown once."""
+    result = []
+    for card in article.select("#tab-contributors .core-authors [property=author]"):
+        fields = card.select(field_selector)
+        identifiers = card.select(
+            ":scope > .heading a.orcid-id[property=identifier][href]"
+        )
+        if identifiers:
+            if not fields:
+                field = Tag(
+                    name="div",
+                    attrs={"data-paper-fetch-source": source_selector(identifiers[0])},
+                )
+                card.append(field)
+                fields = [field]
+            for link in reversed(identifiers):
+                fields[0].insert(0, " ")
+                fields[0].insert(0, link.extract())
+        name = _contributor_name(card)
+        for field in fields:
+            _prefix_names(field, name)
+            field["data-paper-fetch-section-kind"] = "back_matter"
+        result.extend(fields)
+    return result
 
 
 def link_contributor_footnotes(article: Tag, source_url: str) -> None:

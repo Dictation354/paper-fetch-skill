@@ -123,7 +123,9 @@ def _normalize_math_spacing(container: Tag) -> None:
             operator.attrs = {"width": width}
 
 
-def render_acs_table(node: Tag, *, label: str, caption: str) -> str | None:
+def render_acs_table(
+    node: Tag, *, label: str, caption: str, grouped: bool = False
+) -> str | None:
     """Group visible source segments and lift coefficient-group expressions once."""
     tables = (
         [node]
@@ -134,7 +136,9 @@ def render_acs_table(node: Tag, *, label: str, caption: str) -> str | None:
             if not has_duplicate_viewer_grid(table)
         ]
     )
-    if not tables or (len(tables) == 1 and not tables[0].select("thead [colspan]")):
+    if not tables or (
+        not grouped and len(tables) == 1 and not tables[0].select("thead [colspan]")
+    ):
         return None
     groups = []
     for original in tables:
@@ -396,44 +400,43 @@ def _objects(body, source_url, losses):
             source_url, str(graphic.get("data-src") or graphic.get("src") or "")
         )
     for wrapper in body.select(".table-wrap"):
+        wrapper["data-paper-fetch-nonprose"] = "1"
         title = wrapper.select_one(":scope > .table-wrap-title")
-        label = (
-            render_retained_text_from_html(
-                title.select_one(".label"), source_url=source_url
-            )
-            if title
-            else ""
-        )
-        caption = (
-            render_retained_text_from_html(
-                title.select_one(".caption"), source_url=source_url
-            )
-            if title
-            else ""
-        )
         tables = wrapper.find_all("table")
-        if tables:
-            block = render_acs_table(wrapper, label=label, caption=caption)
-            if not block:
-                block = render_table_markdown(
-                    tables[0],
-                    label=label,
-                    caption=caption,
-                    render_inline_text=render_source_table_cell,
-                )
-            rendered = Tag(name="p", attrs={"data-paper-fetch-markdown": "1"})
-            rendered.string = block
-            tables[0].replace_with(rendered)
-            for table in tables[1:]:
-                table.decompose()
-            if title:
-                title.decompose()
-        elif title:
-            title.name = "p"
-            title["data-paper-fetch-markdown"] = "1"
-            title.string = " ".join(
-                filter(None, (f"**{label}**" if label else "", caption))
+        if title:
+            label = title.select_one(".label")
+            caption = title.select_one(".caption")
+            # Grouped coefficient tables use a separate line for the caption.
+            grouped = len(tables) > 1 or any(
+                t.select("thead [colspan]") for t in tables
             )
+            if label:
+                text = render_retained_text_from_html(label, source_url=source_url)
+                label.name = "span"
+                label["data-paper-fetch-markdown"] = "1"
+                label.string = f"**{text}**"
+                label.insert_after(" ")
+            if caption:
+                text = render_retained_text_from_html(caption, source_url=source_url)
+                caption.name = "div" if grouped else "span"
+                caption["data-paper-fetch-markdown"] = "1"
+                caption.string = text
+        for table in tables:
+            inner = table.find("caption", recursive=False)
+            if inner:
+                inner.name = "div"
+                table.insert_before(inner.extract())
+            block = render_acs_table(
+                table, label="", caption="", grouped=len(tables) > 1
+            ) or render_table_markdown(
+                table,
+                label="",
+                caption="",
+                render_inline_text=render_source_table_cell,
+            )
+            table.name = "div"
+            table["data-paper-fetch-markdown"] = "1"
+            table.string = block.strip()
         for note in wrapper.select(".table-wrap-foot > .fn"):
             text = render_retained_text_from_html(note, source_url=source_url)
             note.name = "p"

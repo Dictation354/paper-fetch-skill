@@ -892,8 +892,8 @@ class CopernicusProviderTests(unittest.TestCase):
   </article-meta></front>
   <body><sec><title>Results</title><p>{_article_body_text()}</p>
     <fig id="fig-multi"><label>Figure 2</label><caption><p>Two panels.</p></caption>
-      <graphic xlink:href="panel-a.png" mimetype="image" mime-subtype="png"/>
-      <inline-graphic xlink:href="panel-b.svg" mimetype="image" mime-subtype="svg+xml"/>
+      <alternatives><graphic xlink:href="panel-a.png" mimetype="image" mime-subtype="png"/>
+      <inline-graphic xlink:href="panel-b.svg" mimetype="image" mime-subtype="svg+xml"/></alternatives>
     </fig>
     <table-wrap id="table-graphic"><label>Table 2</label>
       <caption><p>Table supplied as an image.</p></caption>
@@ -1189,3 +1189,21 @@ def test_direct_body_paragraph_and_distinct_reused_figure_survive():
         )
         == 2
     )
+
+
+def test_separate_copernicus_renditions_keep_intervening_text_and_attachment():
+    extraction = parse_copernicus_xml(
+        b"""<article><body><fig id="f"><label>Figure 1</label>
+        <inline-graphic href="a.png" specific-use="preview"/>Panel commentary.
+        <graphic href="b.png" specific-use="original"/>
+        <supplementary-material href="notes.csv"><label>Panel data</label></supplementary-material>
+        </fig></body></article>""",
+        source_url=XML_URL,
+    )
+    figures = [asset for asset in extraction.assets if asset["kind"] == "figure"]
+    assert [asset["key"] for asset in figures] == ["f", "f:panel:2"]
+    positions = [
+        extraction.markdown_text.index(item)
+        for item in ("a.png)", "Panel commentary.", "b.png)", "[Panel data](")
+    ]
+    assert positions == sorted(positions)

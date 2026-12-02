@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8917
+token_estimate: 8957
 ---
 
 # Weaker land-atmosphere coupling in global storm-resolving simulation
@@ -141,11 +141,11 @@ Appendix 01 (PDF)
 
 This article is a PNAS Direct Submission. P.A.D. is a guest editor invited by the Editorial Board.
 
-**Junhong Lee**
+**Junhong Lee** [https://orcid.org/0000-0001-6459-9284](https://orcid.org/0000-0001-6459-9284)
 
 Max Planck Institute for Meteorology, Hamburg 20146, Germany
 
-**Cathy Hohenegger**
+**Cathy Hohenegger** [https://orcid.org/0000-0002-7478-6275](https://orcid.org/0000-0002-7478-6275)
 
 Max Planck Institute for Meteorology, Hamburg 20146, Germany
 

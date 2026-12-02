@@ -8,7 +8,7 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14176
+token_estimate: 14203
 ---
 
 # Assessment of rock glaciers and their water storage in Guokalariju, Tibetan Plateau
@@ -29,9 +29,11 @@ The Tibetan Plateau (TP) is among the key high-altitude areas of periglacial lan
 
 To address this, our study aims to (i) compile a more comprehensive and systematic inventory of rock glaciers in Guokalariju (also known as Goikarla Rigyu), (ii) explore the regional occurrence characteristics and indicative environmental significance of these rock glaciers, (iii) assess the regional hydrological significance of rock glaciers and glaciers, and (iv) compare the distribution of Guokalariju's rock glaciers to the regional permafrost maps.
 
-![Figure 1](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f01.jpg)
+**Figure 1**
 
 **(a)** The location of Guokalariju on the TP; **(b)** the three sub-regions and the spatial distribution of streams. Rock glaciers are categorized as green (active rock glaciers), purple (transitional rock glaciers), and brown (relict rock glaciers), and glaciers are shown in light blue and white; **(c)** mean annual air temperature map for Guokalariju (Du and Yi, 2019a); **(d)** mean annual precipitation map for Guokalariju (Du and Yi, 2019b). Maps were created using ArcGIS<sup>®</sup> software by Esri.
+
+![Figure 1](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f01.jpg)
 
 ## 2 Study area
 
@@ -60,9 +62,11 @@ We divided the study areas into the western, central, and eastern sub-regions. T
 
 We used high-resolution © Google Earth Pro remote sensing images from March 2004 to August 2020 to manually and visually interpret and compile a rock glacier inventory for the study area (Selley et al., 2018; Magori et al., 2020; Hassan et al., 2021). The inventorying strategy follows the RGI\_PCv2.0 (RGIK, 2022b). According to the technical definition of rock glaciers, we conducted the detection of rock glacier landforms in the study area and confirmed the relevant landforms (system and unit). For areas with missing clear imagery and those covered by snow, we simultaneously used © Map World for comparison and verification, ensuring that all outline segments can be labeled with certainty. Each cataloged rock glacier system and unit was assigned a primary ID and delineated according to the extended standards, with the outline encompassing the entire rock glacier up to the rooting zone, including its external parts, such as the front and lateral margins (RGIK, 2022b). We followed as closely as possible the specific rules for delineating the upper boundaries of the rock glacier. Following the baseline concepts, the rock glacier without any (significant) headwall is classified as “debris-mantled-slope-connected” (Fig. 2a), the rock glacier unit subjacent and connected to a talus slope unit is classified as “talus-connected” (Fig. 2b), and the rock glacier developed within or from a (formerly) glaciated area is classified as “glacier-forefield-connected” (RGIK, 2022a) (Fig. 2c). In addition, any landform consisting of a single rock glacier unit or multiple spatially connected units is classified as a rock glacier system (RGIK, 2022a) (Fig. 2d). We also provided information on their morphological system and units as well as their upslope connection type in the attribute table in the Supplement (RGIK, 2022a, b). Due to the limited availability of accurate field observations and related data on rock glacier dynamics, their activity states were determined solely based on geomorphological criteria (RGIK, 2022a). In general, the “active” rock glacier has a steep front and freshly exposed material on top, indicating current movement (Fig. 2e); the “transitional” rock glacier has less distinct evidence of current movement compared to active ones in the same region (Fig. 2f); and the “relict” rock glacier shows no recent movement and has a subdued topography, has smooth lateral and frontal slopes/margins, and may have developed vegetation and soil cover (RGIK, 2022a) (Fig. 2g). The activity type of each rock glacier was recorded in the attribute table in the Supplement. Furthermore, we applied one-way ANOVA in SPSS27<sup>®</sup> software (IBM Corp, 2020) based on the $F$-test method to analyze the differences between groups of different types of rock glaciers in terms of mean altitude, mean area, and mean slope. The significance was evaluated at the level $p < 0.05$.
 
-![Figure 2](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f02.jpg)
+**Figure 2**
 
 Example images of different upslope boundary types of rock glaciers in Guokalariju. **(a)** A debris-mantled-slope-connected rock glacier; **(b)** a talus-connected rock glacier; **(c)** a glacier-forefield-connected rock glacier; **(d)** a rock glacier system; **(e)** an active rock glacier; **(f)** a transitional rock glacier; **(g)** a relict rock glacier. Images from © Google Earth.
+
+![Figure 2](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f02.jpg)
 
 ### 3.2 Estimating the hydrological storage
 
@@ -122,9 +126,11 @@ $$
 
 where the WVEQ ratio $\text{Rg}:\text{Glacier}$ is the ratio of rock glaciers' WVEQ to glaciers' WVEQ; WVEQ Rn$_{\mathrm{Rg}}$ ($n = 1$, 2, 3) represents the WVEQ values for rock glaciers in the western, central, and eastern regions, respectively; Rn$_{\mathrm{Rg}}$ ($n = 1$, 2, 3) represents the numbers of rock glaciers in the three sub-regions, respectively; All$_{\mathrm{Rg}}$ is the number of rock glaciers in the whole study area; WVEQ Rn$_{\mathrm{Glacier}}$ ($n = 1$, 2, 3) represents the WVEQ values for glaciers in the three sub-regions, respectively; Rn$_{\mathrm{Glacier}}$ ($n = 1$, 2, 3) represents the number of glaciers in the three sub-regions, respectively; and All$_{\mathrm{Glacier}}$ is the number of glaciers in the whole study area.
 
-![Figure 3](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f03.png)
+**Figure 3**
 
 The number of rock glaciers categorized by different **(a)** activity types and **(b)** upper-slope connection types in the entire study region and its sub-regions.
+
+![Figure 3](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f03.png)
 
 ## 4 Results
 
@@ -162,9 +168,11 @@ Mean characteristics for rock glaciers in three sub-regions.
 
 MEF: minimum altitude at the rock glacier front; MAGT: mean annual ground temperature; MAAT: mean annual air temperature; MAP: mean annual precipitation.
 
-![Figure 4](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f04.png)
+**Figure 4**
 
 The mean occurrence altitude of rock glaciers categorized by different activity and upper-slope connection types in **(a)** Guokalariju, **(b)** the western region, **(c)** the central region, and **(d)** the eastern region.
+
+![Figure 4](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f04.png)
 
 Around $90$ % of the rock glaciers are located between 4800 and 5400 m a.s.l., with a mean altitude of $\sim 5070$ m a.s.l. Active rock glaciers are statistically distributed at higher altitudes than transitional and relict rock glaciers (Table 3), at $\sim 76$ and $\sim 195$ m higher (Fig. 4a). The mean altitude of rock glaciers varies significantly depending on the type of spatial connection to the upper slope (Table 3). Compared to talus-connected ($\sim 5063$ m a.s.l.) and debris-mantled-slope-connected rock glaciers ($\sim 5044$ m a.s.l.), glacier-forefield-connected rock glaciers ($\sim 5185$ m a.s.l.) are more commonly found at higher elevations (Fig. 4a). The mean altitude of rock glaciers in the western region ($\sim 5132$ m a.s.l.) is higher than for those in the central ($\sim 5112$ m a.s.l.) and eastern region ($\sim 4909$ m a.s.l.) by $\sim 20$ and $\sim 223$ m, respectively (Table 2 and Fig. 4b–d). The lower altitudinal limit of rock glaciers declines as longitude increases eastward (Fig. 5).
 
@@ -179,21 +187,27 @@ The results of the one-way ANOVA. “df” stands for degrees of freedom.
 | upper-slope connection | mean area          | 2                 | 5054             | 89.814    | 0.000 |
 | sub-regions            | mean slope range   | 2                 | 4680             | 81.175    | 0.000 |
 
-![Figure 5](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f05.png)
+**Figure 5**
 
 Scatterplots and fitted curves of the mean altitudinal distribution of rock glaciers versus longitude.
 
+![Figure 5](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f05.png)
+
 In Guokalariju, the total area of rock glaciers is 404.69 km2, with active rock glaciers covering 187.88 km$^{2}$, transitional rock glaciers covering 103.73 km$^{2}$, and relict rock glaciers covering 113.09 km$^{2}$, respectively. With the mean area of each rock glacier being 0.08 km$^{2}$, the mean area of three different activity types of rock glaciers remains consistent with this value, but there are notable variations in the mean area of rock glaciers depending on their specific type of upper-slope connection (Table 3). Glacier-forefield-connected rock glaciers (0.12 km$^{2}$) generally have a larger mean area than the talus-connected ones (0.08 km$^{2}$) and the debris-mantled-slope-connected ones (0.06 km$^{2}$). The mean area of most types of rock glaciers is the biggest in the central region and smallest in the western region (Table 2). Furthermore, the mean slope range of rock glaciers in the eastern region is significantly steeper compared to that in other sub-regions (Table 3).
 
-![Figure 6](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f06.png)
+**Figure 6**
 
 The variation in mean altitude of rock glacier distribution with changes in mean annual precipitation for different mean MAGT states.
 
+![Figure 6](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f06.png)
+
 Around 90 % of the rock glaciers in Guokalariju are found in the region where the MAGT ranges from $- 2$ to 0 $^{\circ}$C. Additionally, the MAGT, MAAT, and MAP of the rock glaciers vary among the three sub-regions (Table 2). Specifically, the mean MAGT decreases gradually from the west to the east of the study area, while the mean MAP increases gradually. The mean MAAT follows the same order as the regional mean MAAT values listed in Table 1. With the same MAGT, the mean altitude of rock glacier distribution decreases with increasing MAP. Moreover, with the same MAP, the altitude of rock glacier distribution increases with decreasing MAGT (Fig. 6).
 
-![Figure 7](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f07.png)
+**Figure 7**
 
 Analysis of abundances of rock glaciers categorized by different upper-slope connection types in **(a)** Guokalariju, **(b)** the western region, **(c)** the central region, and **(d)** the eastern region. The numbers of rock glaciers for each aspect on the four radar plots are shown as percentages (%).
+
+![Figure 7](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f07.png)
 
 Rock glaciers predominantly occur on the north-facing aspect (23.9 %), northwest-facing aspect (18.7 %), and northeast-facing aspect (18.7 %), with some distributed on the west-facing aspect (17.7 %), and the fewest on the south-facing aspect (2.7 %), southeast-facing aspect (2.5 %), and southwest-facing aspect (7.9 %) (Fig. 7a). Compared with the obvious characteristics of the concentrated distribution of rock glaciers in the western and eastern region on the north-facing slope (Fig. 7b, d), rock glaciers in the central region are more evenly distributed on the slopes facing to the north, northeast, west, and northwest (Fig. 7c).
 
@@ -253,9 +267,11 @@ Based on the above discussion, we choose to use the results calculated based on 
 
 In Guokalariju, along with the continuous melting of glaciers in the study area, the area of active rock glaciers now exceeds the glacier area, and the estimated water storage of rock glaciers is about 59 % of the glacier water storage, which shows the indispensable hydrological significance of rock glaciers in the study area. Meanwhile, regional differences in the hydrological significance of rock glaciers under different climatic conditions also exist. In the central region, which is located in the transition zone between the semi-arid and semi-humid zones, the higher topography and suitable hydrothermal conditions lead to the highest concentration of glaciers and rock glaciers in this area, with rock glaciers accounting for 82 % of the rock glacier water storage in the entire study area and glaciers accounting for $\sim 67$ % of the study area's glacial water storage, with a ratio of $\sim 1:1.41$ between them. However, in terms of the ratio of rock glaciers to glacial water storage alone, rock glaciers are of greater hydrological significance in the western region, which is warmer and drier, despite storing only 8.7 % of the total water volume of all rock glaciers. In the western region, the water stored in rock glaciers is approximately 3 times that of glacier water storage. This partly explains why rock glaciers have a greater hydrological significance and refuge potential than long-term reservoirs in arid regions with small and rapidly vanishing glaciers. Furthermore, the relationship between the proportion of the water cycle occupied by rock glaciers and the water requirements of regional populations should be considered in more detail. More research is needed into the hydrochemical composition of the stored water in rock glaciers and whether it can be used for irrigation and drinking.
 
-![Figure 8](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f08.jpg)
+**Figure 8**
 
 Spatial distribution of rock glaciers vs. **(a)** Gruber's (2012) Permafrost Zonation Index (PZI) in Guokalariju and **(b)** map of the thermal stability of permafrost in Guokalariju (Ran et al., 2020).
+
+![Figure 8](https://tc.copernicus.org/articles/18/1/2024/tc-18-1-2024-f08.jpg)
 
 ### 5.3 Rock glaciers and permafrost presence
 

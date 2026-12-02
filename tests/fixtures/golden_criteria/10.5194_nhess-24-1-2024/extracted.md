@@ -8,7 +8,7 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10589
+token_estimate: 10610
 ---
 
 # Slope Unit Maker (SUMak): an efficient and parameter-free algorithm for delineating slope units to improve landslide modeling
@@ -75,9 +75,11 @@ $$
 
 where $N$ is the number of observations (Brier, 1950). Thus, a $B$ value of zero suggests perfect model fit, and a value of 1 indicates perfect misfit. In contrast to AUC–ROC, the Brier score provides a measure of the scale of the model fit and not just its ordering of landslide and non-landslide observations. Both metrics together provide a comprehensive evaluation of the model results. Following common practice (e.g., Molinaro et al., 2005), we use 70 % of the data to perform a 10-fold cross-validation procedure with 10 iterations to optimize the models parameters and obtain representative distributions of the ROC–AUC and Brier score metrics while reserving 30 % of the data as a final test set. Model development and post-processing is conducted within R (R Core Team, 2022).
 
-![Figure 1](https://nhess.copernicus.org/articles/24/1/2024/nhess-24-1-2024-f01.jpg)
+**Figure 1**
 
 Umpqua and Calapooia watersheds in Oregon. **(a, b)** Digital elevation models and landslide inventories. Also shown are the log-normalized histograms of the landslide polygon areas. **(c, d)** Zoomed-in portions of the slope unit maps with landslide polygons and grid-sampled points using the four sampling techniques superimposed. The 10 m point samples often overlap the 30 m samples. Sampling techniques are described in Sect. 2.2.
+
+![Figure 1](https://nhess.copernicus.org/articles/24/1/2024/nhess-24-1-2024-f01.jpg)
 
 ## 3 Results
 
@@ -95,31 +97,41 @@ SUMak performance metrics.
 | Calapooia   | 743               | No        | 10                     | 9.97                   | 6990                 | 0.8                              | 0.09                        |
 | Puerto Rico | 8870              | Yes       | 10                     | 383.28                 | 140 367              | 2.6                              | 0.16                        |
 
-![Figure 2](https://nhess.copernicus.org/articles/24/1/2024/nhess-24-1-2024-f02.jpg)
+**Figure 2**
 
 Island of Puerto Rico. **(a)** Slope unit delineation and mapped landslide points from Hurricane Maria. **(b)** Zoomed-in portion of the island. Basemap from Esri's World Topographic Map (Esri, 2021).
+
+![Figure 2](https://nhess.copernicus.org/articles/24/1/2024/nhess-24-1-2024-f02.jpg)
 
 ### 3.2 Landslide map comparison
 
 Comparison of the final landslide maps to the distribution of landslide deposits highlights several differences between the grid and slope-unit-based maps. The landslide inventories and examples of the grid sampling methods for the Oregon watersheds and Puerto Rico are in Figs. 1 and 2, respectively. The slope units provide a division for landslides that enables the characterization of the entire slope(s) that experiences a failure (Figs. 1c, d, 2). In contrast, the grid-based methods either minimize the entire landslide to a single representative point even for large ($\mathit{>}$ 1 km$^{2}$) landslides or an array of points. Figures 3 and 4 show the final landslide maps of the Oregon watersheds and Puerto Rico, respectively, using the 30 m sampling method for the grid-based maps and the slope-unit-based maps using the median and SD predictor values with XGBoost. The other landslide maps are in Figs. S5–S10. The slope unit maps generally better distinguish high and low probability zones with less area displaying probabilities near 0.5. Cumulative distribution functions of the maps' probabilities are shown in Figs. S11 and S12. Additionally, the slope-unit-based maps are more granular, which prevents the more localized variation in probability present in the grid-based maps. This granularity generally results in a higher percent of study sites' areas displaying higher probabilities (Figs. S13–S14). We note that the difference in map granularity is less for Puerto Rico than for the Oregon watersheds, likely due to the scale of mapped area, 30 m mapping unit, and the density of the landslide points (Fig. 2). Finally, the different maps highlight similar locations within the watersheds as having a relatively high or low probabilities.
 
-![Figure 3](https://nhess.copernicus.org/articles/24/1/2024/nhess-24-1-2024-f03.jpg)
+**Figure 3**
 
 Landslide susceptibility models for the Umpqua and Calapooia watersheds using **(a, b)** the 30 m sampling method for the grid-based maps and **(c, d)** slope units with median and standard deviation predictor values (SU\_medianSD) with XGBoost.
 
-![Figure 4](https://nhess.copernicus.org/articles/24/1/2024/nhess-24-1-2024-f04.jpg)
+![Figure 3](https://nhess.copernicus.org/articles/24/1/2024/nhess-24-1-2024-f03.jpg)
+
+**Figure 4**
 
 Puerto Rico landslide occurrence models from the 30 m grid-based maps and using slope units with median and standard deviation predictor values (SU\_medianSD) with XGBoost.
 
+![Figure 4](https://nhess.copernicus.org/articles/24/1/2024/nhess-24-1-2024-f04.jpg)
+
 Both the ROC–AUC and Brier score metrics show a better model fit using slope units compared to any of the grid-based models for our study sites (Figs. 5 and 6). The XGBoost and logistic regression machine learning algorithms show an increase in the median ROC–AUC and a decrease in the Brier scores for the slope-unit-based maps. For example, at Calapooia, the XGBoost algorithm on the grid-based models showed AUC–ROC values that would qualify as very good model performance (average of 0.83) when applied to the test data, while the two final slope-unit-based models had excellent performance (average of 0.96) when applied to the test data. The Brier scores of the same models applied to the test data demonstrate an average mean-square error of 0.17 and 0.07 for the grid-based and slope unit models, respectively. Using the median and SD of the predictor values in each slope unit also increases the model performance compared to slope unit models developed with only the median predictor values. The different sampling techniques for the grid-based maps showed little variation in the two model performance metrics. Finally, XGBoost generally shows better model performance compared to logistic regression. In summary, the slope-unit-based models can better differentiate high and low probability areas of the terrain.
 
-![Figure 5](https://nhess.copernicus.org/articles/24/1/2024/nhess-24-1-2024-f05.png)
+**Figure 5**
 
 **(a, b)** Receiver operator characteristics (ROC) area under the curve (AUC) and **(c, d)** Brier score boxplots from the 10-fold cross-validation procedure for landslide susceptibility models using the XGBoost (blue) and logistic regression (red) machine learning algorithms. The box hinges show the first and third quartiles; the whiskers extend to a maximum of 1.5 times the inter-quartile range; the red and blue dots show the data outlying the whiskers; the horizonal bars show the median values of the distributions. Distributions are for the different sampling methods (10m, 30m, 10m\_multi, 10m\_med) and the slope unit (SU) maps using only the median (SU\_medians) and the median and standard deviation of the predictor values (SU\_medianSD). The black dots show the scores of the test datasets.
 
-![Figure 6](https://nhess.copernicus.org/articles/24/1/2024/nhess-24-1-2024-f06.png)
+![Figure 5](https://nhess.copernicus.org/articles/24/1/2024/nhess-24-1-2024-f05.png)
+
+**Figure 6**
 
 **(a)** ROC–AUC and **(b)** Brier score boxplots from the 10-fold cross-validation procedure for landslide susceptibility models using the XGBoost (blue) and logistic regression (red) machine learning algorithms for the Hurricane Maria landslide catalog in Puerto Rico. Symbology is the same as Fig. 5.
+
+![Figure 6](https://nhess.copernicus.org/articles/24/1/2024/nhess-24-1-2024-f06.png)
 
 ## 4 Discussion
 

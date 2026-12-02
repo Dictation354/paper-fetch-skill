@@ -34,9 +34,9 @@ from ._html_authors import (
 )
 from ._html_references import _reference_doi, _reference_label, _reference_year
 from ._html_section_markdown import (
+    contributor_card_fields,
     link_contributor_footnotes,
     mark_source_selectors,
-    prefix_contributor_name,
     render_retained_text_from_html,
     render_source_sections,
     source_section_payload,
@@ -279,10 +279,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         if heading and heading.get_text(" ", strip=True).casefold() == "abstract":
             candidate["data-paper-fetch-section-kind"] = "abstract"
     link_contributor_footnotes(article, source_url)
-    for note in article.select(
-        "#tab-contributors .core-authors [property=author] :is(.author-notes, .content > .affiliations)"
-    ):
-        prefix_contributor_name(note)
+    contributor_card_fields(article, ".author-notes, .content > .affiliations")
     _remove_controls(article)
     refs = _bibliography(article, source_url)
     for link in article.select(

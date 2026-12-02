@@ -355,7 +355,8 @@ def _author_card_sections(article, source_url, article_sections):
     for card in article.select(".article-citation .author-info"):
         author = card.select_one(":scope > .author-name")
         fields = card.select(
-            ":scope > p:not(.author-name), :scope > ul a[href^='mailto:']"
+            ":scope > p:not(.author-name), :scope > ul a[href^='mailto:'], "
+            ":scope > ul.sm-account a[href]:has(.icon-orcid)"
         )
         if not author or not fields:
             continue

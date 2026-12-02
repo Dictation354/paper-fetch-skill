@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18984
+token_estimate: 19122
 ---
 
 # Enhanced global carbon cycle sensitivity to tropical temperature linked to internal climate variability
@@ -281,7 +281,7 @@ Tables S1 to S8
 
 [sciadv.adl6155\_sm.pdf, PDF (1.13 MB)](https://www.science.org/doi/suppl/10.1126/sciadv.adl6155/suppl_file/sciadv.adl6155_sm.pdf)
 
-**Na Li**
+**Na Li** [https://orcid.org/0000-0001-7169-0115](https://orcid.org/0000-0001-7169-0115)
 
 Max Planck Institute for Biogeochemistry, Jena 07745, Germany.
 
@@ -289,13 +289,13 @@ Institute of Meteorology, Leipzig University, Leipzig 04103, Germany.
 
 **Na Li** Roles: Conceptualization, Formal analysis, Investigation, Methodology, Software, Validation, Visualization, and Writing - original draft.
 
-**Sebastian Sippel**
+**Sebastian Sippel** [https://orcid.org/0000-0002-4510-4458](https://orcid.org/0000-0002-4510-4458)
 
 Institute of Meteorology, Leipzig University, Leipzig 04103, Germany.
 
 **Sebastian Sippel** Roles: Conceptualization, Formal analysis, Methodology, Writing - original draft, and Writing - review & editing.
 
-**Nora Linscheid**
+**Nora Linscheid** [https://orcid.org/0000-0001-8937-6247](https://orcid.org/0000-0001-8937-6247)
 
 Max Planck Institute for Biogeochemistry, Jena 07745, Germany.
 
@@ -307,25 +307,25 @@ Max Planck Institute for Biogeochemistry, Jena 07745, Germany.
 
 **Christian Rödenbeck** Roles: Formal analysis, Investigation, Resources, Software, Validation, Visualization, and Writing - review & editing.
 
-**Alexander J. Winkler**
+**Alexander J. Winkler** [https://orcid.org/0000-0001-6574-4471](https://orcid.org/0000-0001-6574-4471)
 
 Max Planck Institute for Biogeochemistry, Jena 07745, Germany.
 
 **Alexander J. Winkler** Roles: Conceptualization, Methodology, Resources, Validation, and Writing - original draft.
 
-**Markus Reichstein**
+**Markus Reichstein** [https://orcid.org/0000-0001-5736-1112](https://orcid.org/0000-0001-5736-1112)
 
 Max Planck Institute for Biogeochemistry, Jena 07745, Germany.
 
 **Markus Reichstein** Roles: Conceptualization, Funding acquisition, Methodology, Project administration, Supervision, and Writing - review & editing.
 
-**Miguel D. Mahecha**
+**Miguel D. Mahecha** [https://orcid.org/0000-0003-3031-613X](https://orcid.org/0000-0003-3031-613X)
 
 Institute for Earth System Science and Remote Sensing, Remote Sensing Centre for Earth System Research (RSC4Earth), Leipzig University, 04103 Leipzig, Germany.
 
 **Miguel D. Mahecha** Roles: Conceptualization, Methodology, and Supervision.
 
-**Ana Bastos**
+**Ana Bastos** [https://orcid.org/0000-0002-7368-7806](https://orcid.org/0000-0002-7368-7806)
 
 Max Planck Institute for Biogeochemistry, Jena 07745, Germany.
 

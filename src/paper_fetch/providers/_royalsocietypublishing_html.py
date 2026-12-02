@@ -138,15 +138,14 @@ def _normalize_silverchair_dom(container: Tag) -> None:
 
     _normalize_table_captions(container)
 
-    for formula_wrap in list(container.select(".formula-wrap")):
-        if not isinstance(formula_wrap, Tag):
-            continue
-        if _replace_display_formula(formula_wrap, formula_wrap.select_one(".label")):
-            continue
-
-    for formula in list(container.select(".disp-formula")):
-        if isinstance(formula, Tag):
-            _replace_display_formula(formula, None)
+    for wrapper in container.select(".formula-wrap, .table-wrap"):
+        wrapper["data-paper-fetch-nonprose"] = "1"
+    for formula in container.select(
+        ".disp-formula, .formula-wrap > .math, .formula-wrap > math"
+    ):
+        wrapper = formula.find_parent(class_="formula-wrap")
+        label = wrapper.select_one(":scope > .label") if wrapper else None
+        _replace_display_formula(formula, label)
 
     for formula in list(container.select(".inline-formula")):
         if not isinstance(formula, Tag):
@@ -171,57 +170,38 @@ def _normalize_silverchair_dom(container: Tag) -> None:
 
 
 def _normalize_table_captions(container: Tag) -> None:
-    for table_wrap in list(container.select(".table-wrap")):
-        if not isinstance(table_wrap, Tag):
-            continue
-        if table_wrap.select_one(".paper-fetch-table-title") is not None:
-            continue
-        title_node = table_wrap.select_one(".table-wrap-title")
-        label = (
-            render_clean_text_from_html(title_node.select_one(".label"))
-            if isinstance(title_node, Tag)
-            else ""
-        )
-        caption = (
-            render_clean_text_from_html(title_node.select_one(".caption"))
-            if isinstance(title_node, Tag)
-            else ""
-        )
-        text = normalize_text(": ".join(item for item in (label, caption) if item))
-        if not text:
-            continue
-        caption_node = Tag(
-            name="p",
-            attrs={
-                "class": "paper-fetch-table-title",
-                "data-paper-fetch-markdown": "1",
-            },
-        )
-        caption_node.string = text
-        if isinstance(title_node, Tag):
-            if title_node.get("id"):
-                caption_node["id"] = title_node["id"]
-            title_node.replace_with(caption_node)
-        else:
-            table_wrap.insert(0, caption_node)
+    for title in container.select(".table-wrap > .table-wrap-title"):
+        label = title.select_one(".label")
+        caption = title.select_one(".caption")
+        if label:
+            text = render_clean_text_from_html(label)
+            label.name = "span"
+            label["data-paper-fetch-markdown"] = "1"
+            label.string = text + (":" if caption else "")
+            label.insert_after(" ")
+        if caption:
+            text = render_clean_text_from_html(caption)
+            caption.name = "span"
+            caption["data-paper-fetch-markdown"] = "1"
+            caption.string = text
 
 
-def _replace_display_formula(node: Tag, label_node: Tag | None) -> bool:
-    formula_node = node.select_one(".disp-formula")
-    formula = formula_node if isinstance(formula_node, Tag) else node
+def _replace_display_formula(formula: Tag, label_node: Tag | None) -> None:
     math_text = render_html_formula_container(formula).strip()
-    math_node = formula.select_one(".math")
+    math_node = (
+        formula if "math" in formula.get("class", []) else formula.select_one(".math")
+    )
     if not math_text and isinstance(math_node, Tag):
         math_text = normalize_tex_formula_text(math_node.get_text("", strip=False))
     if not math_text:
-        return False
+        return
     label = short_text(label_node)
     prefix = f"Equation {label}: " if label else "Equation: "
-    node.name = "p"
-    node.clear()
-    node["data-paper-fetch-markdown"] = "1"
-    node.string = f"{prefix}{_inline_formula_markdown(math_text)}"
-    return True
+    formula.name = "p"
+    formula["data-paper-fetch-markdown"] = "1"
+    formula.string = f"{prefix}{_inline_formula_markdown(math_text)}"
+    if label_node:
+        label_node.decompose()
 
 
 def _inline_formula_markdown(markdown_text: str) -> str:

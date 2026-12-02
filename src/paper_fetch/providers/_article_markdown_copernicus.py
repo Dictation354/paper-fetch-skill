@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import replace
+from itertools import pairwise
 from typing import Any
 
 from bs4 import BeautifulSoup
@@ -241,6 +242,26 @@ def _separate_copernicus_footnotes(root: ET.Element, source: str) -> None:
         body.append(notes)
 
 
+def _group_copernicus_renditions(root: ET.Element) -> None:
+    # The older template labels adjacent preview/original renditions explicitly.
+    for fig in iter_descendants(root, "fig"):
+        for preview, original in pairwise(iter_children(fig)):
+            if (
+                xml_local_name(preview.tag) == "inline-graphic"
+                and preview.get("specific-use") == "preview"
+                and not (preview.tail or "").strip()
+                and xml_local_name(original.tag) == "graphic"
+                and original.get("specific-use") == "original"
+            ):
+                index = list(fig).index(preview)
+                group = ET.Element("alternatives")
+                fig.remove(preview)
+                fig.remove(original)
+                group.extend([original, preview])
+                group.tail, original.tail = original.tail, None
+                fig.insert(index, group)
+
+
 def _promote_copernicus_official_graphics(
     extraction: CopernicusExtraction,
 ) -> CopernicusExtraction:
@@ -324,6 +345,7 @@ def parse_copernicus_xml(
     _restore_embedded_inline_html(root)
     _restore_empty_bibliography_xrefs(root, source_url)
     _restore_empty_object_xrefs(root)
+    _group_copernicus_renditions(root)
     _separate_copernicus_footnotes(root, footnote_source)
     extraction = parse_jats_xml(
         xml_body,

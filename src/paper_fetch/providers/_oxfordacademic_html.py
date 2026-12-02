@@ -548,10 +548,14 @@ def _render_tables(body: Tag) -> None:
             continue
         label = wrapper.select_one(".table-wrap-title .label, :scope > .label")
         caption = wrapper.select_one(".table-wrap-title .caption, :scope > .caption")
+        inner = table.find("caption", recursive=False)
+        captions = [
+            render_clean_text_from_html(node) for node in (caption, inner) if node
+        ]
         rendered = render_table_markdown(
             table,
             label=render_clean_text_from_html(label),
-            caption=render_clean_text_from_html(caption),
+            caption="\n\n".join(captions),
             render_inline_text=render_source_table_cell,
         )
         for node in (label, caption):

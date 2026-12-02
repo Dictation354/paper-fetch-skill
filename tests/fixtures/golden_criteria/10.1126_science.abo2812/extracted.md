@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9472
+token_estimate: 9591
 ---
 
 # Satellites reveal widespread decline in global lake water storage
@@ -99,13 +99,13 @@ References ([*56*](https://www.science.org/doi/10.1126/science.abo2812#R56)*–*
 
 [science.abo2812\_sm.pdf, PDF (3.75 MB)](https://www.science.org/doi/suppl/10.1126/science.abo2812/suppl_file/science.abo2812_sm.pdf)
 
-**Fangfang Yao**
+**Fangfang Yao** [https://orcid.org/0000-0002-5382-6522](https://orcid.org/0000-0002-5382-6522)
 
 Cooperative Institute for Research in Environmental Sciences (CIRES), University of Colorado Boulder, Boulder, CO 80309, USA.
 
 **Fangfang Yao** Roles: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Software, Supervision, Validation, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Ben Livneh**
+**Ben Livneh** [https://orcid.org/0000-0001-5445-2473](https://orcid.org/0000-0001-5445-2473)
 
 Cooperative Institute for Research in Environmental Sciences (CIRES), University of Colorado Boulder, Boulder, CO 80309, USA.
 
@@ -113,7 +113,7 @@ Department of Civil, Environmental and Architectural Engineering, University of 
 
 **Ben Livneh** Roles: Conceptualization, Funding acquisition, Methodology, and Supervision.
 
-**Balaji Rajagopalan**
+**Balaji Rajagopalan** [https://orcid.org/0000-0002-6883-7240](https://orcid.org/0000-0002-6883-7240)
 
 Cooperative Institute for Research in Environmental Sciences (CIRES), University of Colorado Boulder, Boulder, CO 80309, USA.
 
@@ -121,7 +121,7 @@ Department of Civil, Environmental and Architectural Engineering, University of 
 
 **Balaji Rajagopalan** Roles: Conceptualization, Formal analysis, Funding acquisition, Methodology, and Validation.
 
-**Jida Wang**
+**Jida Wang** [https://orcid.org/0000-0003-3548-8918](https://orcid.org/0000-0003-3548-8918)
 
 Department of Geography and Geospatial Sciences, Kansas State University, Manhattan, KS 66506, USA.
 
@@ -133,7 +133,7 @@ Laboratoire d'Études en Géophysique et Océanographie Spatiales (LEGOS), Unive
 
 **Jean-François Crétaux** Roles: Conceptualization, Validation, Visualization, and Writing - review & editing.
 
-**Yoshihide Wada**
+**Yoshihide Wada** [https://orcid.org/0000-0003-4770-2539](https://orcid.org/0000-0003-4770-2539)
 
 Climate and Livability Initiative, Center for Desert Agriculture, Biological and Environmental Science and Engineering Division, King Abdullah University of Science and Technology, Thuwal 23955, Saudi Arabia.
 
@@ -141,7 +141,7 @@ International Institute for Applied Systems Analysis (IIASA), A-2361 Laxenburg, 
 
 **Yoshihide Wada** Roles: Conceptualization, Formal analysis, Investigation, Methodology, Supervision, Validation, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Muriel Berge-Nguyen**
+**Muriel Berge-Nguyen** [https://orcid.org/0000-0002-8385-7952](https://orcid.org/0000-0002-8385-7952)
 
 Laboratoire d'Études en Géophysique et Océanographie Spatiales (LEGOS), Université de Toulouse, CNES-IRD-CNRS-UT3, Centre National d'Études Spatiales (CNES), 31013 Toulouse, France.
 

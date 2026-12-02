@@ -693,3 +693,95 @@ def test_paired_popup_keeps_distinct_paragraphs_with_its_figure_or_table(
         assert output.count(caption) == output.count(note) == 1
         text = visible_markdown(section.text)
         assert text.index(caption) < text.index(note)
+
+
+@pytest.mark.parametrize("doi", ["10.3390/foods10081757", "10.3390/su12072826"])
+@pytest.mark.parametrize("historical", [True, False])
+@pytest.mark.parametrize("inline_grid", [True, False], ids=["owner-grid", "popup-grid"])
+def test_inline_table_grid_and_notes_follow_the_complete_object(
+    doi, historical, inline_grid, tmp_path
+):
+    from copy import deepcopy
+    from dataclasses import replace
+
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import build_article_from_fixture
+    from tests.support.markdown_presentation import visible_markdown
+
+    fixture = golden_corpus_fixture_for_doi(doi, historical=historical)
+    doc = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    owner = doc.select_one(".html-table-wrap")
+    preview = owner.select_one(".html-tablepopup[href]")
+    popup = doc.select_one(preview["href"])
+    title = owner.select_one(".html-table_wrap_discription").get_text(" ", strip=True)
+    popup.table.td.append(" (paired reading)")
+    cell_image = "https://example.org/measurement-diagram.png"
+    popup.table.td.append(doc.new_tag("img", src=cell_image, alt="Measurement diagram"))
+    anchor = preview
+    if inline_grid:
+        # The source provides the same grid in the owner and its explicit popup.
+        anchor = deepcopy(popup.table)
+        preview.append(anchor)
+    for position in ("before", "after"):
+        paragraph = doc.new_tag("p")
+        paragraph.string = f"Observations {position} the measured grid."
+        getattr(anchor, "insert_" + position)(paragraph)
+    note = doc.new_tag("div", attrs={"class": "html-table_foot"})
+    note.string = "The owner reports an uncertainty interval."
+    owner.append(note)
+    # Both extra grids have the same visible cells. Only their link targets differ.
+    extra = BeautifulSoup(
+        '<table><tr><th>Survey</th></tr><tr><td><a href="https://example.org/owner">Protocol</a></td></tr></table>',
+        "lxml",
+    ).table
+    owner.append(extra)
+    extra = deepcopy(extra)
+    extra.a["href"] = "https://example.org/popup"
+    popup.append(extra)
+    viewer = doc.find(id="media_" + owner["id"])
+    if viewer:
+        viewer.append(deepcopy(popup.table))
+        viewer.append(deepcopy(note))
+    path = tmp_path / "variant.html"
+    path.write_text(str(doc))
+    binding = dict(
+        fixture.baseline_input,
+        path=str(path),
+        source_url=fixture.source_url,
+        route_kind=fixture.route_kind,
+    )
+    article = article_from_payload(
+        build_article_from_fixture(
+            replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+        ).to_dict()
+    )
+    [section] = [s for s in article.sections if "(paired reading)" in s.text]
+    assert section.kind == "body"
+    for text in [
+        section.text,
+        *(
+            article.to_ai_markdown(
+                include_refs="none", asset_profile=a, max_tokens="full_text"
+            )
+            for a in ("body", "all")
+        ),
+    ]:
+        ordered = [
+            "Observations before",
+            "(paired reading)",
+            "Observations after",
+            note.string,
+            "https://example.org/owner",
+        ]
+        assert all(
+            text.count(field) == 1
+            for field in [*ordered, cell_image, "https://example.org/popup"]
+        )
+        assert [text.index(f) for f in ordered] == sorted(
+            text.index(f) for f in ordered
+        )
+        visible = visible_markdown(text)
+        # The source caption follows the newly inserted independent paragraph.
+        assert visible.index("Observations after") < visible.index(title)

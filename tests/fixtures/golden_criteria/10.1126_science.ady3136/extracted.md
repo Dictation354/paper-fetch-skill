@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 23903
+token_estimate: 24180
 ---
 
 # Hyaluronic acid and tissue mechanics orchestrate mammalian digit tip regeneration
@@ -267,7 +267,7 @@ MDAR Reproducibility Checklist
 
 [science.ady3136\_mdar\_reproducibility\_checklist.pdf, PDF (506.63 KB)](https://www.science.org/doi/suppl/10.1126/science.ady3136/suppl_file/science.ady3136_mdar_reproducibility_checklist.pdf)
 
-**Byron W. H. Mui**
+**Byron W. H. Mui** [https://orcid.org/0000-0002-5903-469X](https://orcid.org/0000-0002-5903-469X)
 
 Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
 
@@ -279,25 +279,25 @@ Stanford Cardiovascular Institute, Stanford University School of Medicine, Stanf
 
 **Byron W. H. Mui** Roles: Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Project administration, Resources, Software, Supervision, Validation, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Joseph J. Y. Wong**
+**Joseph J. Y. Wong** [https://orcid.org/0000-0002-0487-6056](https://orcid.org/0000-0002-0487-6056)
 
 Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
 
 **Joseph J. Y. Wong** Roles: Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Resources, Software, Validation, Visualization, and Writing - review & editing.
 
-**Camille E. Dumas**
+**Camille E. Dumas** [https://orcid.org/0000-0001-7395-6351](https://orcid.org/0000-0001-7395-6351)
 
 Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
 
 **Camille E. Dumas** Roles: Conceptualization, Formal analysis, Investigation, Methodology, Project administration, Validation, Visualization, and Writing - review & editing.
 
-**Jia Hua Wang**
+**Jia Hua Wang** [https://orcid.org/0000-0001-6026-4479](https://orcid.org/0000-0001-6026-4479)
 
 Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
 
 **Jia Hua Wang** Role: Investigation.
 
-**Toni Bray**
+**Toni Bray** [https://orcid.org/0009-0005-3905-1301](https://orcid.org/0009-0005-3905-1301)
 
 Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
 
@@ -315,31 +315,31 @@ Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
 
 **Lauren Connolly** Role: Investigation.
 
-**Alexander Winkel**
+**Alexander Winkel** [https://orcid.org/0000-0001-9400-7964](https://orcid.org/0000-0001-9400-7964)
 
 Department of Physiology, Development and Neuroscience, University of Cambridge, Cambridge, UK.
 
 **Alexander Winkel** Roles: Data curation, Formal analysis, Investigation, Methodology, Resources, Software, Validation, Visualization, and Writing - review & editing.
 
-**Sebastian Timmler**
+**Sebastian Timmler** [https://orcid.org/0000-0001-9258-2965](https://orcid.org/0000-0001-9258-2965)
 
 Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
 
 **Sebastian Timmler** Roles: Formal analysis, Investigation, Resources, and Visualization.
 
-**Nicholas A. Bright**
+**Nicholas A. Bright** [https://orcid.org/0000-0002-2791-6727](https://orcid.org/0000-0002-2791-6727)
 
 Cambridge Institute for Medical Research, University of Cambridge, Cambridge, UK.
 
 **Nicholas A. Bright** Roles: Investigation, Methodology, and Writing - review & editing.
 
-**Evelina Sliauteryte**
+**Evelina Sliauteryte** [https://orcid.org/0009-0008-5942-5990](https://orcid.org/0009-0008-5942-5990)
 
 Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
 
 **Evelina Sliauteryte** Roles: Investigation and Visualization.
 
-**Ragnhildur Thóra Káradóttir**
+**Ragnhildur Thóra Káradóttir** [https://orcid.org/0000-0001-9675-2722](https://orcid.org/0000-0001-9675-2722)
 
 Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
 
@@ -347,13 +347,13 @@ Department of Physiology, BioMedical Center, Faculty of Medicine, University of 
 
 **Ragnhildur Thóra Káradóttir** Roles: Funding acquisition, Methodology, and Supervision.
 
-**Pamela G. Robey**
+**Pamela G. Robey** [https://orcid.org/0000-0002-5316-5576](https://orcid.org/0000-0002-5316-5576)
 
 Skeletal Biology Section, National Institute of Dental and Craniofacial Research, National Institutes of Health, Department of Health and Human Services, Bethesda, MD, USA.
 
 **Pamela G. Robey** Roles: Conceptualization, Supervision, and Writing - review & editing.
 
-**Kristian Franze**
+**Kristian Franze** [https://orcid.org/0000-0002-8425-7297](https://orcid.org/0000-0002-8425-7297)
 
 Department of Physiology, Development and Neuroscience, University of Cambridge, Cambridge, UK.
 
@@ -363,7 +363,7 @@ Medical Institute of Biophysics, Friedrich-Alexander-Universität Erlangen-Nürn
 
 **Kristian Franze** Role: Methodology.
 
-**Kevin J. Chalut**
+**Kevin J. Chalut** [https://orcid.org/0000-0001-6200-9690](https://orcid.org/0000-0001-6200-9690)
 
 Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
 
@@ -371,7 +371,7 @@ Cyclana Bio, Babraham Institute, Cambridge, UK.
 
 **Kevin J. Chalut** Roles: Conceptualization, Funding acquisition, Methodology, Project administration, Supervision, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Mekayla A. Storer**
+**Mekayla A. Storer** [https://orcid.org/0000-0003-0242-1418](https://orcid.org/0000-0003-0242-1418)
 
 Cambridge Stem Cell Institute, University of Cambridge, Cambridge, UK.
 

@@ -197,3 +197,27 @@ def test_science_disappearing_controls_never_click_unrelated_links(science_page)
     assert result["missing_reference_targets"] == []
     assert not result["timed_out"]
     assert page.evaluate("window.unrelatedClicks") == 0
+
+
+@pytest.mark.browser
+def test_browser_extracts_mixed_templates_and_skips_empty_leading_citation(
+    science_page,
+):
+    science_page.set_content("""
+        <a role="doc-biblioref" href="#R1">1</a>
+        <a role="doc-biblioref" href="#R2">2</a>
+        <section id="bibliography">
+          <div class="biblioentry"><div class="citations" id="R1">
+            <div class="citation-content"></div><div class="citation-content">First study</div>
+          </div></div>
+          <div role="listitem" data-has="label"><div class="citations" id="R2">
+            <div class="citation-content">Second study</div>
+          </div></div>
+        </section>""")
+    result = prepare_browser_page(science_page, timeout_ms=0)
+    _, extraction = finalize_extraction(
+        science_page.content(), science_page.url, "", {}
+    )
+    assert result["extractable_references_after"] == len(extraction["references"]) == 2
+    assert not result["timed_out"]
+    assert not result["missing_reference_targets"]

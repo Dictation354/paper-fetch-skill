@@ -6,6 +6,8 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import pytest
+
 import paper_fetch.providers.elsevier as elsevier_provider
 from paper_fetch.extraction.markdown_render.tables import render_table_block
 from paper_fetch.models import article_from_markdown, article_from_structure
@@ -904,3 +906,63 @@ def test_archived_external_data_link_keeps_source_label_and_destination():
     owner = next(s for s in article.sections if expected in s.text)
     assert owner.kind == "body"
     assert article.to_ai_markdown(max_tokens="full_text").count(expected) == 1
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    [
+        "agrformet.2024.109975",
+        "agrformet.2024.110321",
+        "apgeog.2012.04.006",
+        "edumed.2018.09.002",
+        "envres.2018.12.059",
+        "jhydrol.2021.126210",
+        "jhydrol.2023.130125",
+        "rse.2025.114648",
+        "rse.2026.115369",
+        "uclim.2019.100528",
+    ],
+)
+def test_xml_reference_authors_and_source_links_follow_archived_nodes(suffix, subtests):
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import build_article_from_fixture
+
+    fixture = golden_corpus_fixture_for_doi("10.1016/j." + suffix)
+    source = ET.fromstring(fixture.raw_path.read_bytes())
+    entries = source.findall(".//{*}bib-reference")
+    article = article_from_payload(build_article_from_fixture(fixture).to_dict())
+    assert len(article.references) == len(entries)
+    modes = {
+        mode: article.to_ai_markdown(include_refs=mode, max_tokens="full_text")
+        for mode in ("all", "top1", "none")
+    }
+    for i, (entry, ref) in enumerate(zip(entries, article.references, strict=True)):
+        fields = [
+            "et al."
+            if node.tag.endswith("}et-al")
+            else "…"
+            if node.tag.endswith("}ellipsis")
+            else " ".join(" ".join(node.itertext()).split())
+            for node in entry.findall("{*}reference/{*}contribution/{*}authors/*")
+        ]
+        links = entry.findall(".//{*}inter-ref")
+        marked_authors = bool(
+            {"et al.", "…"}.intersection(fields) or len(set(fields)) < len(fields)
+        )
+        if not marked_authors and not links:
+            continue
+        with subtests.test(entry=entry.get("id")):
+            if marked_authors:
+                assert ", ".join(fields) in ref.raw
+            for link in links:
+                href = link.get("{http://www.w3.org/1999/xlink}href")
+                label = "".join(link.itertext()).strip()
+                bound = f"[{label}]({href})"
+                assert ref.raw.count(bound) == 1
+                assert bound + (link.tail or "").rstrip() in ref.raw
+                if href.startswith("https://doi.org/"):
+                    assert ref.doi == href.removeprefix("https://doi.org/").lower()
+            assert ref.raw in modes["all"]
+            assert (ref.raw in modes["top1"]) == (i == 0)
+            assert ref.raw not in modes["none"]

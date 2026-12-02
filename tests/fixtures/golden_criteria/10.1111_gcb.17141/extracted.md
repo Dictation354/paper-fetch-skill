@@ -6,7 +6,7 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15598
+token_estimate: 15688
 ---
 
 # Declining coupling between vegetation and drought over the past three decades
@@ -14,6 +14,8 @@ token_estimate: 15598
 ### Delong Li
 
 Corresponding Author
+
+[orcid.org/0000-0003-1050-9794](https://orcid.org/0000-0003-1050-9794)
 
 Institute of Geographical Sciences and Natural Resources Research, Chinese Academy of Sciences, Beijing, China
 
@@ -25,17 +27,23 @@ Email: [lidelong@igsnrr.ac.cn](mailto:lidelong@igsnrr.ac.cn) and [shenl@igsnrr.a
 
 ### Li An
 
+[orcid.org/0000-0002-7547-0221](https://orcid.org/0000-0002-7547-0221)
+
 Institute of Geographical Sciences and Natural Resources Research, Chinese Academy of Sciences, Beijing, China
 
 University of Chinese Academy of Sciences, Beijing, China
 
 ### Shuai Zhong
 
+[orcid.org/0000-0001-7529-454X](https://orcid.org/0000-0001-7529-454X)
+
 Institute of Geographical Sciences and Natural Resources Research, Chinese Academy of Sciences, Beijing, China
 
 ### Lei Shen
 
 Corresponding Author
+
+[orcid.org/0000-0003-4782-3779](https://orcid.org/0000-0003-4782-3779)
 
 Institute of Geographical Sciences and Natural Resources Research, Chinese Academy of Sciences, Beijing, China
 
@@ -52,6 +60,8 @@ Delong Li and Lei Shen, Institute of Geographical Sciences and Natural Resources
 Email: [lidelong@igsnrr.ac.cn](mailto:lidelong@igsnrr.ac.cn) and [shenl@igsnrr.ac.cn](mailto:shenl@igsnrr.ac.cn)
 
 ### Shuyao Wu
+
+[orcid.org/0000-0002-0057-5483](https://orcid.org/0000-0002-0057-5483)
 
 Center for Yellow River Ecosystem Products, Shandong University, Qingdao, Shandong, China
 

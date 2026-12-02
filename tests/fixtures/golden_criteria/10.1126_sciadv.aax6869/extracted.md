@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 5699
+token_estimate: 5778
 ---
 
 # Strong future increases in Arctic precipitation variability linked to poleward moisture transport
@@ -115,23 +115,23 @@ References ([*28*](https://www.science.org/doi/10.1126/sciadv.aax6869#R28)–[*3
 
   [aax6869\_sm.pdf, PDF (518.13 KB)](https://www.science.org/doi/suppl/10.1126/sciadv.aax6869/suppl_file/aax6869_sm.pdf)
 
-**R. Bintanja**
+**R. Bintanja** [https://orcid.org/0000-0002-0465-5923](https://orcid.org/0000-0002-0465-5923)
 
 Royal Netherlands Meteorological Institute (KNMI), Utrechtseweg 297, 3731 GA De Bilt, Netherlands.
 
 Energy and Sustainability Research Institute Groningen (ESRIG), University of Groningen, Nijenborgh 6/7, 9747 AG Groningen, Netherlands.
 
-**K. van der Wiel**
+**K. van der Wiel** [https://orcid.org/0000-0001-9365-5759](https://orcid.org/0000-0001-9365-5759)
 
 Royal Netherlands Meteorological Institute (KNMI), Utrechtseweg 297, 3731 GA De Bilt, Netherlands.
 
-**E. C. van der Linden**
+**E. C. van der Linden** [https://orcid.org/0000-0001-5052-7095](https://orcid.org/0000-0001-5052-7095)
 
 Royal Netherlands Meteorological Institute (KNMI), Utrechtseweg 297, 3731 GA De Bilt, Netherlands.
 
 Water Systems and Global Change Group, Wageningen University and Research (WUR), Droevendaalsesteeg 3, 6708 PB Wageningen, Netherlands.
 
-**J. Reusen**
+**J. Reusen** [https://orcid.org/0000-0002-1669-9771](https://orcid.org/0000-0002-1669-9771)
 
 Royal Netherlands Meteorological Institute (KNMI), Utrechtseweg 297, 3731 GA De Bilt, Netherlands.
 

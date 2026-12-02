@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7454
+token_estimate: 7553
 ---
 
 # Long-term forest degradation surpasses deforestation in the Brazilian Amazon
@@ -103,19 +103,19 @@ References ([*36*](https://www.science.org/doi/10.1126/science.abb3021#R36)–[*
 
   [abb3021\_matricardi\_sm.pdf, PDF (1.35 MB)](https://www.science.org/doi/suppl/10.1126/science.abb3021/suppl_file/abb3021_matricardi_sm.pdf)
 
-**Eraldo Aparecido Trondoli Matricardi**
+**Eraldo Aparecido Trondoli Matricardi** [https://orcid.org/0000-0002-5323-6100](https://orcid.org/0000-0002-5323-6100)
 
 Department of Forestry, University of Brasilia, Campus Darcy Ribeiro, Brasília 70.900-910, Brazil.
 
-**David Lewis Skole**
+**David Lewis Skole** [https://orcid.org/0000-0002-8575-3540](https://orcid.org/0000-0002-8575-3540)
 
 Global Observatory for Ecosystem Services, Department of Forestry, Michigan State University, East Lansing, MI 48823, USA.
 
-**Olívia Bueno Costa**
+**Olívia Bueno Costa** [https://orcid.org/0000-0002-6739-8135](https://orcid.org/0000-0002-6739-8135)
 
 Department of Forestry, University of Brasilia, Campus Darcy Ribeiro, Brasília 70.900-910, Brazil.
 
-**Marcos Antonio Pedlowski**
+**Marcos Antonio Pedlowski** [https://orcid.org/0000-0003-3949-8240](https://orcid.org/0000-0003-3949-8240)
 
 Laboratório de Estudos do Espaço Antrópico (LEEA), Universidade Estadual do Norte Fluminense Darcy Ribeiro, Campos dos Goytacazes, RJ 28013, Brazil.
 
@@ -123,7 +123,7 @@ Laboratório de Estudos do Espaço Antrópico (LEEA), Universidade Estadual do N
 
 Global Observatory for Ecosystem Services, Department of Forestry, Michigan State University, East Lansing, MI 48823, USA.
 
-**Eder Pereira Miguel**
+**Eder Pereira Miguel** [https://orcid.org/0000-0001-6259-4594](https://orcid.org/0000-0001-6259-4594)
 
 Department of Forestry, University of Brasilia, Campus Darcy Ribeiro, Brasília 70.900-910, Brazil.
 

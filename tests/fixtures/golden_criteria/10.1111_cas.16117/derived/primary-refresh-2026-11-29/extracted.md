@@ -6,7 +6,7 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9365
+token_estimate: 9383
 ---
 
 # Cell cycle heterogeneity and plasticity of colorectal cancer stem cells
@@ -18,6 +18,8 @@ Department of Molecular and Cellular Biology, Medical Institute of Bioregulation
 ### Keiichi I. Nakayama
 
 Corresponding Author
+
+[orcid.org/0000-0002-7185-1529](https://orcid.org/0000-0002-7185-1529)
 
 Department of Molecular and Cellular Biology, Medical Institute of Bioregulation, Kyushu University, Fukuoka, Japan
 

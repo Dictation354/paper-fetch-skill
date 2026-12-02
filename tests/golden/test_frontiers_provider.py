@@ -58,8 +58,10 @@ def test_real_fmars_figure_and_scoc_equation() -> None:
     assert "6-week incubation period" in figure.caption
     image = f"![Figure 1]({IMAGE_URL})"
     assert markdown.count(image) == 1
-    assert markdown.index(image) < markdown.index(
-        "Effects of temperature and pH on the survival rate"
+    assert (
+        markdown.index("**Figure 1**")
+        < markdown.index("Effects of temperature and pH on the survival rate")
+        < markdown.index(image)
     )
     # M1 consists of the product of two fractions, dC/dt and V/A.
     from tests.support.canonical_content import comparable_cell

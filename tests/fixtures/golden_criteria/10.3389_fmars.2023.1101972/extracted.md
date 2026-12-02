@@ -8,7 +8,7 @@ source: "frontiers_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9920
+token_estimate: 9933
 ---
 
 # Ocean acidification and warming modify stimulatory benthos effects on sediment functioning: An experimental study on two ecosystem engineers
@@ -157,9 +157,11 @@ Linear mixed effects models comparing OPD and biogeochemical cycling in differen
 
 Only significant effects are presented in the table.
 
-![Figure 1](https://www.frontiersin.org/files/Articles/1101972/xml-images/fmars-10-1101972-g001.webp)
+**Figure 1**
 
 Effects of temperature and pH on the survival rate of *A. alba* and *L. conchilega* during the 6-week incubation period. Error bars represent standard errors (± SE, n = 36).
+
+![Figure 1](https://www.frontiersin.org/files/Articles/1101972/xml-images/fmars-10-1101972-g001.webp)
 
 ### 3.2 Nutrient and oxygen fluxes and cycling
 
@@ -188,13 +190,17 @@ Linear mixed effects models comparing OPD and biogeochemical cycling in differen
 
 Only significant effects are presented in the table.
 
-![Figure 2](https://www.frontiersin.org/files/Articles/1101972/xml-images/fmars-10-1101972-g002.webp)
+**Figure 2**
 
 Temperature and pH effect on the oxygen penetration depth in the presence (orange circles) and absence (grey triangles) of *L. conchilega* and *A. alba*. Error bars represent the standard errors (± SE, n = 4).
 
-![Figure 3](https://www.frontiersin.org/files/Articles/1101972/xml-images/fmars-10-1101972-g003.webp)
+![Figure 2](https://www.frontiersin.org/files/Articles/1101972/xml-images/fmars-10-1101972-g002.webp)
+
+**Figure 3**
 
 Effect of *Lanice conchilega* presence (present: orange bars, absent: grey bars) on sediment community oxygen consumption (SCOC, mmol O<sub>2</sub> m<sup>-2</sup> d<sup>-1</sup>), nitrification, and denitrification rates (mmol N m<sup>-2</sup> d<sup>-1</sup>), in 4 different treatments, with different times pooled because experiment duration did not affect the fluxes and processes. Error bars represent standard errors (± SE).
+
+![Figure 3](https://www.frontiersin.org/files/Articles/1101972/xml-images/fmars-10-1101972-g003.webp)
 
 #### 3.2.2 Abra alba
 
@@ -204,9 +210,11 @@ Experimental duration significantly affected nitrification and denitrification r
 
 In non-acidified conditions, *A. alba* significantly stimulated SCOC resulting in an increase of 35 (± 15) % averaged over time ( **Table 2** , interaction effect of OA and organism; **Figure 4** ; pairwise p-value< 0.001). Although the stimulation was on average larger in the CC treatment with *A. alba*, the statistical comparison revealed that SCOC rates did not differ significantly between the sediment with and without *A.alba* in the CC treatment (p = 0.086). This stimulatory effect was absent under acidified conditions. Nitrification and denitrification were both stimulated by the presence of *A. alba* in a control environment (pairwise p-value = 0.001 and 0.010 respectively). This stimulatory effect was absent when either seawater temperature was raised (OW) or pH was lowered (OA) (pairwise p-values all< 0.05). However, nitrification and denitrification rates were stimulated by the presence of *A. alba* under combined warming and acidification, i.e. the CC scenario, with an increase of 61 (± 5) % and 110 (± 1) % averaged over time respectively (pairwise p-values: 0.008 and 0.010 respectively; **Table 2** : OW, OA and organism interaction effect; **Figure 4** ).
 
-![Figure 4](https://www.frontiersin.org/files/Articles/1101972/xml-images/fmars-10-1101972-g004.webp)
+**Figure 4**
 
 Effect of *Abra alba* presence (present: orange bars, absent: grey bars) on sediment community oxygen consumption (SCOC, mmol O<sub>2</sub> m<sup>-2</sup> d<sup>-1</sup>), nitrification and denitrification rates (mmol N m<sup>-2</sup> d<sup>-1</sup>), in 4 different treatments at 2 different times. Error bars represent standard errors (± SE).
+
+![Figure 4](https://www.frontiersin.org/files/Articles/1101972/xml-images/fmars-10-1101972-g004.webp)
 
 ## 4 Discussion
 

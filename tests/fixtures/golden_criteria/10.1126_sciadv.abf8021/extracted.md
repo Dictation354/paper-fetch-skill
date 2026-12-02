@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14349
+token_estimate: 14507
 ---
 
 # Increasing precipitation variability on daily-to-multiyear time scales in a warmer world
@@ -261,25 +261,25 @@ All data needed to evaluate the conclusions in the paper are present in the pape
 
   [sciadv.abf8021\_sm.pdf, PDF (3.64 MB)](https://www.science.org/doi/suppl/10.1126/sciadv.abf8021/suppl_file/sciadv.abf8021_sm.pdf)
 
-**Wenxia Zhang**
+**Wenxia Zhang** [https://orcid.org/0000-0001-8614-8070](https://orcid.org/0000-0001-8614-8070)
 
 State Key Laboratory of Numerical Modeling for Atmospheric Sciences and Geophysical Fluid Dynamics, Institute of Atmospheric Physics, Chinese Academy of Sciences, Beijing, China.
 
 **Wenxia Zhang** Roles: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Software, Supervision, Validation, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Kalli Furtado**
+**Kalli Furtado** [https://orcid.org/0000-0002-5166-112X](https://orcid.org/0000-0002-5166-112X)
 
 Met Office, Exeter, UK.
 
 **Kalli Furtado** Roles: Conceptualization, Data curation, Funding acquisition, Methodology, Project administration, Supervision, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Peili Wu**
+**Peili Wu** [https://orcid.org/0000-0001-7908-7062](https://orcid.org/0000-0001-7908-7062)
 
 Met Office, Exeter, UK.
 
 **Peili Wu** Roles: Conceptualization, Supervision, and Writing - original draft.
 
-**Tianjun Zhou**
+**Tianjun Zhou** [https://orcid.org/0000-0002-5829-7279](https://orcid.org/0000-0002-5829-7279)
 
 State Key Laboratory of Numerical Modeling for Atmospheric Sciences and Geophysical Fluid Dynamics, Institute of Atmospheric Physics, Chinese Academy of Sciences, Beijing, China.
 
@@ -289,7 +289,7 @@ University of Chinese Academy of Sciences, Beijing, China.
 
 **Tianjun Zhou** Roles: Conceptualization, Funding acquisition, Methodology, Project administration, Supervision, and Writing - review & editing.
 
-**Robin Chadwick**
+**Robin Chadwick** [https://orcid.org/0000-0001-6767-5414](https://orcid.org/0000-0001-6767-5414)
 
 Met Office, Exeter, UK.
 
@@ -297,17 +297,17 @@ Global Systems Institute, University of Exeter, Exeter, UK.
 
 **Robin Chadwick** Roles: Conceptualization, Methodology, and Writing - review & editing.
 
-**Charline Marzin**
+**Charline Marzin** [https://orcid.org/0000-0002-6746-7786](https://orcid.org/0000-0002-6746-7786)
 
 Met Office, Exeter, UK.
 
-**John Rostron**
+**John Rostron** [https://orcid.org/0000-0002-6746-7786](https://orcid.org/0000-0002-6746-7786)
 
 Met Office, Exeter, UK.
 
 **John Rostron** Roles: Methodology and Software.
 
-**David Sexton**
+**David Sexton** [https://orcid.org/0000-0002-0004-0518](https://orcid.org/0000-0002-0004-0518)
 
 Met Office, Exeter, UK.
 

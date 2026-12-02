@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17427
+token_estimate: 17546
 ---
 
 # A discrete serotonergic circuit involved in the generation of tinnitus behavior
@@ -167,7 +167,7 @@ School of Life Sciences and Medical Engineering, Anhui University, Hefei 230601,
 
 Key Laboratory of Human Microenvironment and Precision Medicine of Anhui Higher Education Institutes, Anhui University, Hefei 230601, China
 
-**Si-Xin Wang**
+**Si-Xin Wang** [https://orcid.org/0009-0009-8584-2955](https://orcid.org/0009-0009-8584-2955)
 
 School of Life Sciences and Medical Engineering, Anhui University, Hefei 230601, China
 
@@ -203,7 +203,7 @@ Department of Otolaryngology Head and Neck Surgery, The First Affiliated Hospita
 
 Department of Otolaryngology Head and Neck Surgery, The First Affiliated Hospital of University of Science and Technology of China, Division of Life Sciences and Medicine, University of Science and Technology of China, Hefei, Anhui 230001, China
 
-**Jing-Wu Sun**
+**Jing-Wu Sun** [https://orcid.org/0009-0002-3715-4794](https://orcid.org/0009-0002-3715-4794)
 
 Department of Otolaryngology Head and Neck Surgery, The First Affiliated Hospital of University of Science and Technology of China, Division of Life Sciences and Medicine, University of Science and Technology of China, Hefei, Anhui 230001, China
 
@@ -211,21 +211,21 @@ Department of Otolaryngology Head and Neck Surgery, The First Affiliated Hospita
 
 Division of Life Sciences and Medicine, University of Science and Technology of China, Hefei 230027, China
 
-**Yan Jin**
+**Yan Jin** [https://orcid.org/0000-0002-9644-6458](https://orcid.org/0000-0002-9644-6458)
 
 Division of Life Sciences and Medicine, University of Science and Technology of China, Hefei 230027, China
 
-**Qin-Wei Wu**
+**Qin-Wei Wu** [https://orcid.org/0009-0003-7561-308X](https://orcid.org/0009-0003-7561-308X)
 
 School of Life Sciences and Medical Engineering, Anhui University, Hefei 230601, China
 
 Key Laboratory of Human Microenvironment and Precision Medicine of Anhui Higher Education Institutes, Anhui University, Hefei 230601, China
 
-**Laurence O. Trussell**
+**Laurence O. Trussell** [https://orcid.org/0000-0003-1171-2356](https://orcid.org/0000-0003-1171-2356)
 
 Oregon Hearing Research Center and Vollum Institute, Oregon Health and Science University, Portland, OR 97239
 
-**Zheng-Quan Tang**
+**Zheng-Quan Tang** [https://orcid.org/0000-0003-1691-6358](https://orcid.org/0000-0003-1691-6358)
 
 School of Life Sciences and Medical Engineering, Anhui University, Hefei 230601, China
 

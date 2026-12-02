@@ -8,7 +8,7 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17924
+token_estimate: 17951
 ---
 
 # Water cycle changes in Czechia: a multi-source water budget perspective
@@ -43,9 +43,11 @@ In this study, we aim to estimate the water cycle changes over Czechia between t
 
 Czechia is a landlocked (surrounded by Germany, Austria, Slovakia, and Poland) European country that covers an area of 78 864 km$^{2}$. Czechia is an essential headwaters region of the European continent. The country is home to several large rivers, including the Vltava, the Elbe, the Morava, and the Oder, all of which have their sources within it. Czechia is situated at the intersection of three sea drainage basins, the North Sea, the Baltic Sea, and the Black Sea, which, in return, divide Czechia into three main hydrological catchment areas: the Elbe, Oder, and Danube basins (Fig. 1). All of these major watercourses drain water into neighboring states. The water sources of Czechia are thus almost exclusively dependent on precipitation.
 
-![Figure 1](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f01.png)
+**Figure 1**
 
 The three drainage basins within Czechia's administrative boundaries (red line): Elbe (light-gray shade), Danube (black stripes), and Oder (dark-gray points).
+
+![Figure 1](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f01.png)
 
 ### 2.2 Data
 
@@ -141,15 +143,19 @@ We assessed the empirical distribution of spatially weighted average values (acc
 
 Our analysis describes the most recent spatiotemporal changes on the water cycle in Czechia. For starters, we examined precipitation, evapotranspiration, and runoff estimates from the gathered data sets. Further, precipitation and runoff were compared to CHMI (Fig. 2a) and GRDC (Fig. 2c) as the respective evaluation references. The variability of estimates from precipitation and runoff data sets (Fig. 2a and c) visibly has a broader spread than of those from evapotranspiration (Fig. 2b). While one may suspect the spread in precipitation is due to the higher number of data sets available, they correlate better to their evaluation reference than runoff. The data set with the highest correlation values for precipitation is mHM(E-OBS) with $R^{2}$ of approximately 0.99 (Fig. 2a). mHM has the highest correlation for runoff, with $R^{2}$ circa 0.93 (Fig. 2c). In contrast, NCEP/NCAR R1 consistently reports the lowest correlation values regardless of the water flux of interest. Additionally it has substantially higher RMSE values than the rest of the data sets for precipitation. To some degree, ERA5-Land is the “in-between” data set because it has high correlation values and simultaneously has high RMSE for precipitation, yet for runoff, ERA5-Land exhibits moderate correlation and small RMSE.
 
-![Figure 2](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f02.png)
+**Figure 2**
 
 Benchmarking spatially weighted average annual water fluxes over Czechia between 1961 and 2020. For consistency and comparability between different water fluxes, annual anomalies were computed using the 1981–2010 average as a reference, the common period among all data sets. The 1981–2010 average and standard deviation are listed at the bottom left of each panel. Linear correlation summary statistics are displayed at the bottom right of each panel. The spread of the estimates being evaluated is shown in gray, and their mean is in white. **(a)** Precipitation evaluation. CHMI data are shown in blue. **(b)** Evapotranspiration evaluation. **(c)** Runoff evaluation. GRDC data are shown in purple.
 
+![Figure 2](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f02.png)
+
 The water cycle budget is meant to close over hydrological units. Accordingly, we examined the water fluxes of the data sets with the best evaluation over the subbasins enclosed by the Czech administrative borders (Fig. 3). For simplicity, we will refer to them by their river names inside Czechia, i.e., Morava for the Danube basin, Labe for the Elbe basin, and the Odra for the Oder basin. It can be seen that within each data set, no extremely deviant behavior is exhibited between basins or at the country level. In other words, the precipitation time series depicted by TerraClimate for Czechia is similar to the one depicted for the Morava, Labe, and Odra rivers. Comparing data sets, however, it is evident that ERA5-Land is different. At first glance, we evince higher magnitudes for ERA5-Land precipitation and evapotranspiration, yet the residuals do not appear to be that far off from those of mHM or TerraClimate. It is not until we look at the cumulative sum of the residuals that we can distinguish ERA5-Land water budget residuals are nonstationary with a decreasing trend.
 
-![Figure 3](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f03.png)
+**Figure 3**
 
 Spatially weighted average annual water fluxes over Czechia (first row), Labe River (Elbe basin inside Czechia; second row), Morava River (Danube basin inside Czechia; third row), and Odra River (Oder basin inside Czechia; fourth row), where $P$ is precipitation in blue, $E$ is evapotranspiration in green, $Q$ is runoff in purple, $\mathit{ξ}$ is the residual ($P - E - Q$) in black, and c($\mathit{ξ}$) is the cumulative sum of the residual in orange. Left column: TerraClimate ($P$), TerraClimate ($E$), and TerraClimate ($Q$). Middle column: mHM(E-OBS) ($P$), mHM ($E$), and mHM ($Q$). Right column: ERA5-Land ($P$), ERA5-Land ($E$), and ERA5-Land ($Q$).
+
+![Figure 3](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f03.png)
 
 It would be sensible to use the best data set for each water flux to proceed with further analysis. However, we first verified if the best data sets individually would depict the best water cycle budget in conjunction. Conventional metrics like $R^{2}$ and RMSE cannot be directly applied to a combination of data sets. We defined an empirical scoring metric, as described by Eq. (3), where the smallest the value, the better the data set combination. While our ranking approach is empirical and simple, Eq. (3) correctly identifies narrow distribution centered at mean zero with higher ranked positions compared to wider distributions centered around positive or negative values (Fig. 4). Upon ranking all 96 possible combinations (Table 2), we observe that even though mHM outperformed TerraClimate for individual water flux estimates, the TerraClimate exclusive combination offers the best water budget closure. We expected combinations with hydrological model data to be highly ranked and reanalyses to be poorly ranked due to the above-reported considerable biases of the latter. Notwithstanding, we were surprised to see the ERA5-Land exclusive combination (i.e., all flux estimates from the same data set) among the top six ranks despite non-steady water budget residuals (Fig. 3) as well as biases 1.7–3.3 and 3.8–4.2 times larger than those of models for runoff (Fig. 2c) and precipitation (Fig. 2a), respectively. The first combination that includes at least one estimate from NCEP/NCAR R1 is at the 38th rank, and the NCEP/NCAR R1 exclusive combination is at the 87th rank.
 
@@ -184,19 +190,25 @@ Data set ranking as determined by Eq. (3). $P$ is precipitation, $E$ is evapotra
 
 Moving forward, we computed the change in water fluxes' annual distribution via shifts on their 30-year median (Fig. 5). Also, we assessed the statistical significance of the observed change in the medians by non-parametric bootstrapping (10 000 iterations). Hereupon, we will report results only for the first- (TerraClimate exclusive), second- (mHM exclusive), and sixth-ranked (ERA5-Land exclusive) data combinations. Because the third- (CRU TS v4.06, TerraClimate, Terraclimate), fourth- (TerraClimate, TerraClimate, mHM), and fifth-ranked (CRU TS v4.06, TerraClimate, mHM) data combinations have a single data set different from the first- and second-ranked ones, as such, we would be showing the same plots and statistics multiple times. TerraClimate and mHM show similar increases in precipitation and evapotranspiration of circa 20 mm, but only evapotranspiration manifests a statistically significant change ($p < 0.01$). Evapotranspiration changes underwhelming those of precipitation stand further accentuated in ERA5-Land, whose magnitude of the change in evapotranspiration is almost 60 mm and in precipitation is less than $- 1$ mm. Another peculiarity of ERA5-Land is that runoff has a change of $- 56$ mm at $p = 0.01$ statistical significance. Regarding the estimates for precipitation minus evapotranspiration, we observe three different behaviors: TerraClimate has a change in $P - E$ in the opposite direction of runoff (1 mm vs. $- 5$ mm); mHM has a change in $P - E$ of smaller magnitude than runoff ($- 2$ mm vs. $- 9$ mm); and ERA5-Land has similar changes for both $P - E$ and runoff ($- 55$ mm vs. $- 56$ mm) but with values 1 order of magnitude higher than those of TerraClimate and mHM.
 
-![Figure 4](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f04.png)
+**Figure 4**
 
 Empirical distribution of the data set combinations listed on Table 2 colored based on their ranking as determined by Eq. (3). The color gradient goes from higher ranked combinations colored in shades of green to lower ranked combinations colored in shades of brown.
 
-![Figure 5](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f05.png)
+![Figure 4](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f04.png)
+
+**Figure 5**
 
 Box plots of spatially weighted average annual water fluxes over Czechia, where $P$ is precipitation, $E$ is evapotranspiration, $Q$ is runoff, and $P - E$ is precipitation minus evapotranspiration. Data are divided into two 30-year periods: 1961–1990 (blue) and 1991–2020 (yellow). Note that outliers are present only in the latter period (i.e., 1991–2020) as expected from the recorded severe drought of 2003.
 
+![Figure 5](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f05.png)
+
 The above results, seemingly disagreeing with the expected increases reported in the previous literature ([Kyselý and Beranová, 2009](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024.xml#bib1.bibx36); [Svoboda et al., 2016](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024.xml#bib1.bibx70); [Kašpárek and Kožín, 2022](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024.xml#bib1.bibx33)), indicate that there have not been any statistically significant changes in median annual precipitation over Czechia between the last two 30-year periods. Thereafter, we proceeded to look into changes between 1961–1990 and 1991–2020 monthly water fluxes (Fig. 6). Note that hereinafter we mention only months with statistically significant changes ($p < 0.01$). Regarding precipitation, we observe a consistent increase of around 14 mm during October and circa 11 mm during July present in TerraClimate, mHM(E-OBS), and ERA5-Land. Besides, mHM(E-OBS) and ERA5-Land had decreasing changes in April of $- 6$ and $- 9$ mm, respectively. We also found a $- 5$ mm decrease during November, present only in mHM(E-OBS). In terms of evapotranspiration, as expected from the statistically significant changes described for annual values, we report increases between 1–10 mm depending on the month. TerraClimate has the shortest period of continuous changes with gradually increasing magnitude from January (1 mm) to March(9 mm). mHM on top of said evapotranspiration behavior from January (1 mm) to April (4 mm) also shows subsequent oscillating behavior: May (2 mm), June (2 mm), July(4 mm), and August (3 mm). ERA5-Land changes in evapotranspiration have a behavior similar to mHM but with overall higher magnitudes and lasting 2 months longer, i.e., a consecutive increase from December (1 mm) to April (8 mm) and subsequent swings back and forth: May (7 mm), June (7 mm), July (10 mm), August (8 mm), and September (3 mm). Concerning runoff, there is a striking unique visual for TerraClimate, whose range of values from February to April is considerably larger than those of mHM or ERA5-Land. A runoff decrease is present in all data sets for April and May, with an added magnitude of $- 18$, $- 8$, and $- 12$ mm for TerraClimate, mHM, and ERA5-Land, respectively. Interestingly, these runoff decreases are translated only into mHM and ERA5-Land through precipitation minus evapotranspiration decrease in April ($- 6$ and $- 15$ mm).
 
-![Figure 6](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f06.png)
+**Figure 6**
 
 Box plot of spatially weighted average monthly water fluxes over Czechia, where $P$ is precipitation, $E$ is evapotranspiration, $Q$ is runoff, and $P - E$ is precipitation minus evapotranspiration. Data are divided into two 30-year periods: 1961–1990 (blue) and 1991–2020 (yellow). Left column: TerraClimate ($P$), TerraClimate ($E$), and TerraClimate ($Q$). Middle column: mHM(E-OBS) ($P$), mHM ($E$), and mHM ($Q$). Right column: ERA5-Land ($P$), ERA5-Land ($E$), and ERA5-Land ($Q$).
+
+![Figure 6](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f06.png)
 
 ### 3.3 Spatial patterns of water cycle changes
 
@@ -204,17 +216,21 @@ The results shown so far provide insight into the temporal changes water cycle c
 
 Contrary to the above-described agreement, there is no consensus on spatial precipitation patterns among data sets. We discern three different patterns: TerraClimate shows a homogeneous increase across the country, with a particular contour of higher increase that starts at the Šumava Mountains and diminishes toward the Ore Mountains and a slight decrease around the Sudetes; ERA5-Land portrays a somewhat zonal pattern with increasing bands north of 50.5$^{\circ}$ N and south of 49.5$^{\circ}$ N of the country and a decreasing band in the middle; and the mHM pattern is in between the patterns of TerraClimate and ERA5-Land, with the band of precipitation decrease being smaller than that of ERA5-Land confined west of 15$^{\circ}$ E. While some of these heterogeneities are echoed in $P - E$ spatial patterns, there is a general decrease across data sets over Czechia. Therefore, evapotranspiration changes appear to dominate the spatial distribution of water availability.
 
-![Figure 7](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f07.png)
+**Figure 7**
 
 Spatial pattern of changes in median water fluxes over Czechia between two 30-year periods, 1961–1990 and 1991–2020; i.e., the value of each grid cell is equal to the median value of 1991–2020 minus the median value of 1961–1990. $P$ is precipitation, $E$ is evapotranspiration, $Q$ is runoff, $P - E$ is precipitation minus evapotranspiration, and $\mathit{ξ}$ is the residual ($P - E - Q$). Left column: TerraClimate ($P$), TerraClimate ($E$), and TerraClimate ($Q$). Middle column: mHM(E-OBS) ($P$), mHM ($E$), and mHM ($Q$). Right column: ERA5-Land ($P$), ERA5-Land ($E$), and ERA5-Land ($Q$).
+
+![Figure 7](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f07.png)
 
 Based on the results observed in Fig. 6, we have previously identified that monthly patterns of increase or decrease in water fluxes are, to some extent, aligned with their seasonal variability. Thus, this time around, we aggregated the data seasonally rather than looking at the monthly spatial distribution of changes in the median between the two 30-year periods. While individual characteristics for each data set are further emphasized by looking into seasonal spatial patterns, we identify some common traits. A dominant pattern of precipitation decrease is localized to the westernmost part of Czechia during winter and expands to the rest of the country during spring. Evapotranspiration increases of the highest magnitude take place during spring and summer. As a result of this opposing direction, during spring, we see the most substantial decrease in runoff and $P - E$ therein. Furthermore, it is safe to state that if evapotranspiration generally increases despite decreasing patches of precipitation (present to a greater or lesser extent across all seasons), the water cycle in Czechia is dominated by changes in energy rather than water availability.
 
 TerraClimate, with a resolution of 4 km, offers far more detail on spatial patterns than other data sets (Fig. 8). It has a seasonal split for precipitation, with a decreasing pattern dominating winter and spring and an increasing pattern dominating summer and autumn. Evapotranspiration decreases during spring and summer but does not cover nearly as much area of Czechia as precipitation when decreasing. Runoff changes circumscribe winter (increase) and spring (decrease) and are relatively mute during summer and autumn. Regarding water availability, the patterns of $P - E$ reflect those of precipitation. However, the increases in summer and autumn are not as notable. Autumn is a season of spatial homogeneity in TerraClimate because precipitation, evapotranspiration, runoff, and $P - E$ all depict countrywide increases, albeit of smaller magnitude than in other seasons. On the other hand, a distinctive contrast takes place in winter, in which we have a decrease in runoff in spite of an increase in water availability.
 
-![Figure 8](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f08.png)
+**Figure 8**
 
 TerraClimate spatial pattern of changes in seasonal median water fluxes over Czechia between two 30-year periods, 1961–1990 and 1991–2020; i.e., the value of each grid cell is equal to the seasonal median value of 1991–2020 minus the seasonal median value of 1961–1990. $P$ is precipitation, $E$ is evapotranspiration, and $Q$ is runoff. The seasons are defined as follows: winter to be December, January, and February; spring to be March, April, and May; summer to be June, July, and August; and autumn to be September, October, and November.
+
+![Figure 8](https://hess.copernicus.org/articles/28/1/2024/hess-28-1-2024-f08.png)
 
 Seasonal spatial patterns of mHM have the least substantial changes, with magnitudes mainly in the $- 25$ to 25 mm range compared to the $- 40$ to 40 mm range of TerraClimate and ERA5-Land (Fig. S3). Precipitation patterns mimic those of TerraClimate except for autumn, where mHM(E-OBS) holds more heterogeneity. Contemporaneously, we observe slightly decreased evapotranspiration. For the rest of the seasons, evapotranspiration presents a widespread pattern of positive changes, with the highest magnitudes in summer. There is a dominant decreasing pattern for runoff across all seasons. In winter, there are pinpoint increases around the Czech borders near the Sudetic, Šumava, and Ore Mountains. $P - E$ has the highest magnitude for decreasing change in spring. There is a mixed pattern of increase and decrease for $P - E$ in winter and summer, yet the extent of decreasing changes is more prominent. Once again, analogous to TerraClimate, we find a season of contrasting runoff (decreasing) and $P - E$ (increasing) changes, but for mHM, it takes place in autumn.
 

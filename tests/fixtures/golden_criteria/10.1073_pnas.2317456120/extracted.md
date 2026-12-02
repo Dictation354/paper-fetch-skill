@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 3950
+token_estimate: 3969
 ---
 
 # Amazon deforestation implications in local/regional climate change
@@ -50,7 +50,7 @@ The author declares no competing interest.
 
 See companion article, “Amazon deforestation causes strong regional warming,” [https://doi.org/10.1073/pnas.2309123120](https://doi.org/10.1073/pnas.2309123120).
 
-**Paulo Artaxo**
+**Paulo Artaxo** [https://orcid.org/0000-0001-7754-3036](https://orcid.org/0000-0001-7754-3036)
 
 Center of Studies for Amazonian Sustainability, University of São Paulo, São Paulo 05508-090, Brazil
 

@@ -393,7 +393,7 @@ J.T. and X.L. are supported by the NUS Presidential Young Professorship awarded 
 
 22. <a id="elsevier-bb0110"></a>H. Fang, W. Li, R. Myneni. 2013. The impact of potential land cover misclassification on MODIS Leaf Area Index (LAI) estimation: a statistical perspective. Remote Sens., 5: 830-844. 10.3390/rs5020830 [Fang et al., 2013]
 
-23. <a id="elsevier-bb0115"></a>Gao, X., Huete, A.R., Ni, W., Miura, T., 2000. Optical–Biophysical Relationships of Vegetation Spectra without Background Contamination. Remote Sens. Environ. 74, 609–620. doi: https://doi.org/10.1016/S0034-4257(00)00150-4 . [Gao et al., 2000]
+23. <a id="elsevier-bb0115"></a>Gao, X., Huete, A.R., Ni, W., Miura, T., 2000. Optical–Biophysical Relationships of Vegetation Spectra without Background Contamination. Remote Sens. Environ. 74, 609–620. doi: [https://doi.org/10.1016/S0034-4257(00)00150-4](https://doi.org/10.1016/S0034-4257(00)00150-4). [Gao et al., 2000]
 
 24. <a id="elsevier-bb0120"></a>Si Gao, R. Zhong, K. Yan, X. Ma, X. Chen, J. Pu, Sicong Gao, J. Qi, G. Yin, R.B. Myneni. 2023. Evaluating the saturation effect of vegetation indices in forests using 3D radiative transfer simulations and satellite observations. Remote Sens. Environ., 295: 113665. 10.1016/j.rse.2023.113665 [Gao et al., 2023]
 

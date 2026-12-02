@@ -30,6 +30,7 @@ from .manifest import parse_manifest_record
 from .providers.base import ProviderContent, ProviderFailure, RawFulltextPayload
 from .reason_codes import AUTH_REQUIRED
 from .runtime import RuntimeContext
+from .utils import normalize_text
 
 URL_FIELDS = (
     "url",
@@ -220,7 +221,12 @@ def discover_content_images(
 def _xml_image_assets(
     body: bytes, source_url: str, provider: str
 ) -> list[dict[str, Any]]:
-    from .providers._article_markdown_jats_blocks import _figure_entry
+    from .providers._article_markdown_common import iter_children, render_inline_text
+    from .providers._article_markdown_jats_blocks import (
+        _figure_entries,
+        _graphic_nodes,
+        _object_text_nodes,
+    )
     from .xml_security import parse_xml
 
     if provider == "elsevier":
@@ -241,6 +247,11 @@ def _xml_image_assets(
 
     root = parse_xml(body, source="image index", allow_external_doctype=True)
 
+    if provider == "copernicus":
+        from .providers._article_markdown_copernicus import _group_copernicus_renditions
+
+        _group_copernicus_renditions(root)
+
     def local_name(node):
         return node.tag.rsplit("}", 1)[-1] if isinstance(node.tag, str) else ""
 
@@ -259,32 +270,28 @@ def _xml_image_assets(
 
     figure_number = 0
     represented = set()
+    panels = {}
     for ordinal, node in enumerate(root.iter()):
         name = local_name(node)
         if name == "fig":
             figure_number += 1
-            entry = _figure_entry(
+            entries = _figure_entries(
                 node, source_url, fallback_key=f"jats:fig:{figure_number}"
             )
-            entry["kind"] = image_kind(node)
-            assets.append(entry)
-            graphic = next(
-                (
-                    child
-                    for child in node.iter()
-                    if local_name(child) in {"graphic", "inline-graphic"}
-                    and urljoin(
-                        source_url,
-                        child.get("{http://www.w3.org/1999/xlink}href")
-                        or child.get("href")
-                        or "",
-                    )
-                    == entry.get("link")
-                ),
-                None,
+            next(iter(entries.values()))["caption"] = normalize_text(
+                "\n\n".join(
+                    render_inline_text(part, source_url=source_url)
+                    for caption in iter_children(node, "caption")
+                    for part in _object_text_nodes(caption)
+                )
             )
-            if graphic is not None:
-                represented.add(graphic)
+            for representation, entry in entries.items():
+                if representation is not None:
+                    entry["kind"] = image_kind(node)
+                    panels[representation] = entry
+                    represented.update(_graphic_nodes(representation))
+        elif node in panels:
+            assets.append(panels[node])
         elif node not in represented and name in {"graphic", "inline-graphic"}:
             href = node.get("{http://www.w3.org/1999/xlink}href") or node.get("href")
             if not href:

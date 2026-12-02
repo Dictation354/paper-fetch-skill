@@ -13,9 +13,10 @@ from typing import Any
 from ..formula.validation import formula_document
 from ..models import Reference, Section, SemanticLosses
 from ..publisher_identity import extract_doi, normalize_doi
-from ..utils import dedupe_authors
+from ..utils import dedupe_authors, normalize_author_name
 from ..xml_security import XmlParseFailure, parse_xml
 from ._article_markdown_common import (
+    XLINK_HREF,
     child_text,
     first_child,
     first_descendant,
@@ -120,20 +121,21 @@ def _extract_reference_authors(contribution: ET.Element | None) -> list[str]:
         return []
 
     authors: list[str] = []
-    for child in list(authors_node):
-        if not isinstance(child.tag, str):
+    for child in iter_children(authors_node):
+        name = xml_local_name(child.tag)
+        if name == "author":
+            value = _extract_author_name(child)
+        elif name == "collaboration":
+            value = normalize_text("".join(child.itertext()))
+        elif name == "ellipsis":
+            value = "…"
+        elif name == "et-al":
+            value = "et al."
+        else:
             continue
-        local_name = xml_local_name(child.tag)
-        if local_name == "author":
-            author_name = _extract_author_name(child)
-            if author_name:
-                authors.append(author_name)
-            continue
-        if local_name == "collaboration":
-            collaboration_name = normalize_text("".join(child.itertext()))
-            if collaboration_name:
-                authors.append(collaboration_name)
-    return dedupe_authors(authors)
+        if value:
+            authors.append(normalize_author_name(value))
+    return authors
 
 
 def _extract_reference_title(contribution: ET.Element | None) -> str:
@@ -144,7 +146,19 @@ def _extract_reference_title(contribution: ET.Element | None) -> str:
 
 
 def _formatted_reference_text(node: ET.Element | None, plain: str) -> str:
-    if node is not None and any(
+    if node is None:
+        return plain
+    if first_descendant(node, "inter-ref") is not None:
+        node = deepcopy(node)
+        for link in iter_descendants(node, "inter-ref"):
+            if href := link.get(XLINK_HREF):
+                bound = f"[{render_inline_text(link)}]({href})"
+                if link is node:
+                    return bound
+                link.set("data-paper-fetch-markdown", "1")
+                link.text = bound
+        return render_inline_text(node)
+    if any(
         xml_local_name(part.tag) in {"inf", "sub", "sup", "italic", "bold"}
         for part in node.iter()
     ):
@@ -260,9 +274,13 @@ def _xml_reference_source(
     if sb_reference is None:
         sb_reference = first_descendant(bib_reference, "reference")
     source_text = _child_text(bib_reference, "source-text")
-    fallback_text = source_text or _raw_reference_text(bib_reference, label=label)
+    textref = first_child(first_child(bib_reference, "other-ref"), "textref")
+    if textref is not None and first_descendant(textref, "inter-ref") is not None:
+        fallback_text = _formatted_reference_text(textref, "")
+    else:
+        fallback_text = source_text or _raw_reference_text(bib_reference, label=label)
     doi = normalize_doi(_first_descendant_text(sb_reference, "doi")) or (
-        extract_doi(fallback_text) or ""
+        extract_doi(source_text or " ".join(bib_reference.itertext())) or ""
     )
     return sb_reference, label, fallback_text, doi
 
@@ -302,7 +320,9 @@ def extract_elsevier_references(root: ET.Element) -> list[Reference]:
                 "article-number",
             }:
                 continue
-            note = normalize_text("".join(node.itertext()))
+            note = _formatted_reference_text(
+                node, normalize_text("".join(node.itertext()))
+            )
             if note and note not in body:
                 body = f"{body.rstrip('.')}. {note}"
         if not body:

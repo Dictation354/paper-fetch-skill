@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 2350
+token_estimate: 2369
 ---
 
 # Reconfigurable hydrogel interfaces for soft brain electrodes
@@ -46,7 +46,7 @@ See companion article, “A soft electrode array with reconfigurable hydrogel in
 
 Pritzker School of Molecular Engineering, The University of Chicago, Chicago, IL 60637
 
-**Sihong Wang**
+**Sihong Wang** [https://orcid.org/0000-0002-3611-0004](https://orcid.org/0000-0002-3611-0004)
 
 Pritzker School of Molecular Engineering, The University of Chicago, Chicago, IL 60637
 

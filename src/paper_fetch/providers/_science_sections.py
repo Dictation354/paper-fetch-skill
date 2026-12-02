@@ -247,13 +247,19 @@ def _prepare_scopes(scope: Tag, soup: BeautifulSoup) -> None:
 
 def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     from ._html_section_markdown import (
+        contributor_card_fields,
         link_contributor_footnotes,
         mark_source_selectors,
-        prefix_contributor_name,
         render_source_sections,
         source_section_payload,
     )
-    from ._science_html import extract_authors, finalize_extraction
+    from ._science_html import (
+        _REFERENCE_CONTROLS,
+        _citation_contents,
+        _reference_entries,
+        extract_authors,
+        finalize_extraction,
+    )
 
     article = soup.select_one(
         'article:has([data-core-wrapper="content"]), article:has(#bodymatter), article:has(.article__body), article:has([property="articleBody"])'
@@ -272,17 +278,16 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     ):
         node["data-paper-fetch-source"] = source_selector(node)
     _prepare_scopes(scope, soup)
+    for entry in _reference_entries(scope):
+        for component in [
+            *_citation_contents(entry),
+            *entry.select(
+                f"{_REFERENCE_CONTROLS}, :scope > .label, :scope > .ref-label"
+            ),
+        ]:
+            if component.parent:
+                component.decompose()
     for bib in scope.select('#bibliography, [role="doc-bibliography"]'):
-        for entry in bib.select(
-            '.biblioentry, [role="listitem"][data-has="label"], .citations:has(.citation-content)'
-        ):
-            if not entry.parent:
-                continue
-            for component in entry.select(
-                ".citation-content, .external-links, .to-citation__wrapper, :scope > .label"
-            ):
-                if component.parent:
-                    component.decompose()
         for lst in bib.select('[role="list"]'):
             # A bibliography may contain an independent note beside its entries.
             del lst["role"]
@@ -298,13 +303,16 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         )
     )
     link_contributor_footnotes(article, source_url)
-    for node in article.select(
-        "header .core-lede, #tab-contributors .core-authors-notes, #tab-contributors .core-funding, "
-        "#tab-contributors .core-authors [property=author] :is(.core-credits, .content > .affiliations)"
-    ):
+    card_fields = contributor_card_fields(
+        article, ".core-credits, .content > .affiliations"
+    )
+    for node in [
+        *article.select(
+            "header .core-lede, #tab-contributors .core-authors-notes, #tab-contributors .core-funding"
+        ),
+        *card_fields,
+    ]:
         mark_source_selectors(node)
-        if node.find_parent(attrs={"property": "author"}):
-            prefix_contributor_name(node)
         node["data-paper-fetch-section-kind"] = (
             "lead" if "core-lede" in node.get("class", []) else "back_matter"
         )

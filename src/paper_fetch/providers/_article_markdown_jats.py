@@ -39,16 +39,20 @@ from ._article_markdown_common import (
     xml_local_name,
 )
 from ._article_markdown_jats_blocks import (
+    _GRAPHICS,
     JATS_BLOCK_LOCAL_NAMES,
     _element_id,
-    _figure_entry,
+    _figure_entries,
     _heading_text,
     _href,
+    _object_text_nodes,
     _render_list,
     _render_paragraph_texts,
     _render_supplementary_materials,
+    _representation_key,
     _supplementary_entries,
     _table_entry,
+    _table_grid,
 )
 from ._article_markdown_math import FormulaRenderResult, render_display_formula_result
 
@@ -324,6 +328,102 @@ def _flush_paragraph_parts(lines: list[str], parts: list[str]) -> None:
         lines.extend([text, ""])
 
 
+def _render_jats_object(
+    owner: ET.Element,
+    *,
+    source_url: str,
+    assets: list[dict[str, Any]],
+    table_entries: list[dict[str, Any]],
+    formula_renders: list[FormulaRenderResult],
+) -> list[str]:
+    kind = xml_local_name(owner.tag)
+    figures = (
+        _figure_entries(
+            owner,
+            source_url,
+            fallback_key=owner.get("data-paper-fetch-figure-key", ""),
+        )
+        if kind == "fig"
+        else {}
+    )
+    table_key = _element_id(owner) or f"jats:table:{len(assets) + 1}"
+    grids: list[dict[str, Any]] = []
+    captions = []
+    notes = []
+    lines = []
+    children = [owner] if kind == "table" else _source_children(owner)
+    for child in children:
+        name = xml_local_name(child.tag)
+        if name == "object-id":
+            continue
+        if name == "label":
+            label = render_inline_text(child, source_url=source_url)
+            if label:
+                lines.extend([f"**{label}**" if kind == "fig" else label, ""])
+        elif child in figures:
+            panel = figures[child]
+            assets.append(panel)
+            if panel.get("link"):
+                lines.extend(render_figure_block(panel))
+        elif kind != "fig" and name in {"table", "alternatives", *_GRAPHICS}:
+            if not grids and not _element_id(owner):
+                table_key = _element_id(_table_grid(child)) or table_key
+            key = _representation_key(table_key, child, len(grids) + 1)
+            entry = _table_entry(owner, child, source_url, key=key, caption="")
+            if entry is not None:
+                assets.append(entry)
+                grids.append(entry)
+                table_entries.append(entry)
+                # The owner's label and notes are rendered at their XML positions.
+                # The renderer's leading label is still needed as the image alt.
+                rendered = render_table_block(entry)
+                lines.extend(
+                    rendered[2:]
+                    if first_child(owner, "label") is not None or len(grids) > 1
+                    else rendered
+                )
+        elif name in JATS_BLOCK_LOCAL_NAMES:
+            _append_embedded_block(
+                child,
+                lines=lines,
+                source_url=source_url,
+                assets=assets,
+                table_entries=table_entries,
+                formula_renders=formula_renders,
+            )
+        else:
+            for part in _object_text_nodes(child):
+                block = _render_paragraph_block(
+                    part,
+                    source_url=source_url,
+                    assets=assets,
+                    table_entries=table_entries,
+                    formula_renders=formula_renders,
+                )
+                lines.extend(block)
+                text = normalize_lines(block).strip()
+                if name == "caption" and text:
+                    captions.append(text)
+                elif name in {"table-wrap-foot", "fn"} and text:
+                    notes.append(text)
+
+    caption = normalize_text("\n\n".join(captions))
+    if figures:
+        next(iter(figures.values()))["caption"] = caption
+        if None in figures:
+            assets.append(figures[None])
+    elif not grids and kind != "fig" and caption:
+        entry = _table_entry(owner, None, source_url, key=table_key, caption=caption)
+        assert entry is not None
+        assets.append(entry)
+        grids.append(entry)
+        table_entries.append(entry)
+        lines.extend([entry["fallback_message"], ""])
+    if grids:
+        grids[0].update(caption=caption, footnotes=notes)
+    return lines
+
+
 def _append_embedded_block(
     node: ET.Element,
     *,
@@ -334,26 +434,22 @@ def _append_embedded_block(
     formula_renders: list[FormulaRenderResult],
 ) -> bool:
     local_name = xml_local_name(node.tag)
-    if local_name == "fig":
-        key = _element_id(node)
-        if not key:
-            figure_number = 1 + sum(item["kind"] == "figure" for item in assets)
-            key = f"jats:fig:{figure_number}"
-        entry = _figure_entry(node, source_url, fallback_key=key)
-        assets.append(entry)
-        if entry.get("link"):
-            lines.extend(render_figure_block(entry))
-        elif entry.get("caption"):
-            lines.extend([f"**{entry['heading']}** {entry['caption']}", ""])
-        return True
-    if local_name in {"table-wrap", "table"}:
-        table_entry, _lossy = _table_entry(
-            node, source_url, fallback_key=f"jats:table:{len(assets) + 1}"
+    if local_name in {"fig", "table-wrap", "table"}:
+        lines.extend(
+            _render_jats_object(
+                node,
+                source_url=source_url,
+                assets=assets,
+                table_entries=table_entries,
+                formula_renders=formula_renders,
+            )
         )
-        if table_entry is not None:
-            table_entries.append(table_entry)
-            assets.append(table_entry)
-            lines.extend(render_table_block(table_entry))
+        return True
+    if local_name == "supplementary-material":
+        content = _render_supplementary_materials(node, source_url)
+        lines.extend(
+            content[2:] or [render_inline_text(node, source_url=source_url), ""]
+        )
         return True
     if local_name == "disp-formula":
         result = render_display_formula_result(node, source_url=source_url)
@@ -867,6 +963,22 @@ def _main_paragraph_text(node: ET.Element) -> str:
     return normalize_text("".join(parts))
 
 
+def _narrative_paragraphs(node: ET.Element) -> Iterator[ET.Element]:
+    for child in iter_children(node):
+        name = xml_local_name(child.tag)
+        if name == "p":
+            yield child
+        elif name not in {
+            "fig",
+            "table",
+            "table-wrap",
+            "disp-formula",
+            "supplementary-material",
+            "fn",
+        }:
+            yield from _narrative_paragraphs(child)
+
+
 def _source_children(parent: ET.Element) -> Iterator[ET.Element]:
     """Keep mixed character data and inline markup around structural children."""
     paragraph = ET.Element("p")
@@ -1033,7 +1145,7 @@ def _source_sections(
                         paragraphs = (
                             [child]
                             if name == "p"
-                            else iter_descendants(child, "p")
+                            else _narrative_paragraphs(child)
                             if name in {"list", "disp-quote", "def-list"}
                             else []
                         )
@@ -1088,6 +1200,9 @@ def parse_jats_xml(
     assets: list[dict[str, Any]] = []
     table_entries: list[dict[str, Any]] = []
     formula_renders: list[FormulaRenderResult] = []
+    for number, figure in enumerate(iter_descendants(root, "fig"), 1):
+        if not _element_id(figure):
+            figure.set("data-paper-fetch-figure-key", f"jats:fig:{number}")
     retained, abstract_sections, body_paragraphs, body_section_count = _source_sections(
         root,
         source_url=source_url,

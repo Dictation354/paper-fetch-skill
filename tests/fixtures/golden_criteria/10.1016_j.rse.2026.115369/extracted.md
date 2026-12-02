@@ -779,7 +779,7 @@ Table A.1
 
 ## References (126 total, showing 126)
 
-1. <a id="elsevier-bb0005"></a>4C Offshore. 2025. https://www.4coffshore.com. (last access November 2025) [4C Offshore, 2025]
+1. <a id="elsevier-bb0005"></a>4C Offshore. 2025. [https://www.4coffshore.com](https://www.4coffshore.com). (last access November 2025) [4C Offshore, 2025]
 
 2. <a id="elsevier-bb0010"></a>T. Ahsbahs, M. Badger, I. Karagali, X.G. Larsén. 2017. Validation of sentinel-1A SAR coastal wind speeds against scanning LiDAR. Remote Sens., 9. 10.3390/rs9060552 [Ahsbahs et al., 2017]
 
@@ -811,7 +811,7 @@ Table A.1
 
 16. <a id="elsevier-bb0080"></a>M. Cathelain, R. Husson, H. Berger, M. Fragoso. 2023. Estimation of wind resource assessment at high-resolution using SAR observations, validated with lidar measurements. Offshore Technology Conference, Houston, Texas, USA. 10.4043/32164-ms [Cathelain et al., 2023]
 
-17. <a id="elsevier-bb0085"></a>CDSE. 2025. Copernicus Data Space Ecosystem. European Commission. https://dataspace.copernicus.eu/data-collections/sentinel-data/sentinel-1. (last access November 2025) [CDSE, 2025]
+17. <a id="elsevier-bb0085"></a>CDSE. 2025. Copernicus Data Space Ecosystem. European Commission. [https://dataspace.copernicus.eu/data-collections/sentinel-data/sentinel-1](https://dataspace.copernicus.eu/data-collections/sentinel-data/sentinel-1). (last access November 2025) [CDSE, 2025]
 
 18. <a id="elsevier-bb0090"></a>R. Chang, R. Zhu, M. Badger, C.B. Hasager, R. Zhou, D. Ye, X. Zhang. 2014. Applicability of synthetic aperture radar wind retrievals on offshore wind resources assessment in Hangzhou Bay, China. Energies, 7: 3339-3354. 10.3390/en7053339 [Chang et al., 2014]
 
@@ -825,11 +825,11 @@ Table A.1
 
 23. <a id="elsevier-bb0115"></a>M.B. Christiansen, W. Koch, J. Horstmann, C.B. Hasager, M. Nielsen. 2006. Wind resource assessment from C-band SAR. Remote Sens. Environ., 105: 68-81. 10.1016/j.rse.2006.06.005 [Christiansen et al., 2006]
 
-24. <a id="elsevier-bb0120"></a>Copernicus. 2025. https://www.copernicus.eu/en. (last access November 2025) [Copernicus, 2025]
+24. <a id="elsevier-bb0120"></a>Copernicus. 2025. [https://www.copernicus.eu/en](https://www.copernicus.eu/en). (last access November 2025) [Copernicus, 2025]
 
 25. <a id="elsevier-bb0125"></a>K.-F. Dagestad, J. Horstmann, A. Mouche, W. Perrie, H. Shen, B. Zhang, X. Li, F. Monaldo, W. Pichel, S. Lehner, M. Badger, C.B. Hasager, B. Furevik, R.C. Foster, S. Falchetti, M. Caruso, P. Vachon. 2012. Wind retrieval from synthetic aperture radar - an overview. Proceedings of SEASAR 2012 Advances in SAR Oceanography, (Tromsø Norway) [Dagestad et al., 2012]
 
-26. <a id="elsevier-bb0130"></a>N.N. Davis, J. Badger, A.N. Hahmann, B.O. Hansen, N.G. Mortensen, M. Kelly, X.G. Larsén, B.T. Olsen, R. Floors, G. Lizcano, P. Casso, O. Lacave, A. Bosch, I. Bauwens, O.J. Knight, A.P.V. Loon, R. Fox, T. Parvanyan, S.B.K. Hansen, R. Drummond. 2023. The global wind atlas: a high-resolution dataset of climatologies and associated web-based application. Bull. Am. Meteorol. Soc., 104: E1507-E1525. 10.1175/bams-d-21-0075.1 [Davis et al., 2023]
+26. <a id="elsevier-bb0130"></a>N.N. Davis, J. Badger, A.N. Hahmann, B.O. Hansen, N.G. Mortensen, M. Kelly, X.G. Larsén, B.T. Olsen, R. Floors, G. Lizcano, P. Casso, O. Lacave, A. Bosch, I. Bauwens, O.J. Knight, A.P.V. Loon, R. Fox, T. Parvanyan, S.B.K. Hansen, …, R. Drummond. 2023. The global wind atlas: a high-resolution dataset of climatologies and associated web-based application. Bull. Am. Meteorol. Soc., 104: E1507-E1525. 10.1175/bams-d-21-0075.1 [Davis et al., 2023]
 
 27. <a id="elsevier-bb0135"></a>O.L.F. de Carvalho, O.A. de Carvalho Júnior, A.O. de Albuquerque, D.G. e Silva. 2023. Offshore Wind Plant Instance Segmentation Using Sentinel-1 Time Series, GIS, and Semantic Segmentation Models. 10.48550/arxiv.2312.08773 [de Carvalho et al., 2023]
 
@@ -847,11 +847,11 @@ Table A.1
 
 34. <a id="elsevier-bb0170"></a>B. Djath, J. Schulz-Stellenfleth, B. Cañadillas. 2018. Impact of atmospheric stability on X-band and C-band synthetic aperture radar imagery of offshore Windpark wakes. J. Renew. Sustain. Energy, 10. 10.1063/1.5020437 [Djath et al., 2018]
 
-35. <a id="elsevier-bb0175"></a>DNV. 2024. Energy Transition Outlook 2024. A Global and Regional Forecast to 2025: 261. https://www.dnv.com/energy-transition-outlook/ [DNV, 2024]
+35. <a id="elsevier-bb0175"></a>DNV. 2024. Energy Transition Outlook 2024. A Global and Regional Forecast to 2025: 261. [https://www.dnv.com/energy-transition-outlook/](https://www.dnv.com/energy-transition-outlook/) [DNV, 2024]
 
 36. <a id="elsevier-bb0180"></a>P. Doubrawa, R.J. Barthelmie, S.C. Pryor, C.B. Hasager, M. Badger, I. Karagali. 2015. Satellite winds as a tool for offshore wind resource assessment: the Great Lakes Wind Atlas. Remote Sens. Environ., 168. 10.1016/j.rse.2015.07.008 [Doubrawa et al., 2015]
 
-37. <a id="elsevier-bb0185"></a>ESAWAII. 2025. https://www.eotdl.com/datasets/ESAWAAI. (latest access November 2025) [ESAWAII, 2025]
+37. <a id="elsevier-bb0185"></a>ESAWAII. 2025. [https://www.eotdl.com/datasets/ESAWAAI](https://www.eotdl.com/datasets/ESAWAAI). (latest access November 2025) [ESAWAII, 2025]
 
 38. <a id="elsevier-bb0190"></a>F. Fetterer, D. Gineris, C.C. Wackerman. 1998. Validating a scatterometer wind algorithm for ERS-1 SAR. IEEE Trans. Geosci. Remote Sens., 36: 479-492. 10.1109/36.662731 [Fetterer et al., 1998]
 
@@ -865,7 +865,7 @@ Table A.1
 
 43. <a id="elsevier-bb0215"></a>J. Gottschall, B. Gribben, D. Stein, I. Würth. 2017. Floating lidar as an advanced offshore wind speed measurement technique: current technology status and gap analysis in regard to full maturity. WIREs Energy Environ., 6. 10.1002/wene.250 [Gottschall et al., 2017]
 
-44. <a id="elsevier-bb0220"></a>GWEC. 2024. Global Wind Energy Council, Global Offshore Wind Report 2024. https://www.gwec.net/reports [GWEC, 2024]
+44. <a id="elsevier-bb0220"></a>GWEC. 2024. Global Wind Energy Council, Global Offshore Wind Report 2024. [https://www.gwec.net/reports](https://www.gwec.net/reports) [GWEC, 2024]
 
 45. <a id="elsevier-bb0225"></a>S. Hadjipetrou, S. Liodakis, A. Sykioti, L. Katikas, N.W. Park, S. Kalogirou, E. Akylas, P. Kyriakidis. 2022. Evaluating the suitability of Sentinel-1 SAR data for offshore wind resource assessment around Cyprus. Renew. Energy, 182: 1228-1239. 10.1016/j.renene.2021.10.100 [Hadjipetrou et al., 2022]
 
@@ -875,7 +875,7 @@ Table A.1
 
 48. <a id="elsevier-bb0245"></a>C.B. Hasager, R.J. Barthelmie, M.B. Christiansen, M. Nielsen, S.C. Pryor. 2006. Quantifying offshore wind resources from satellite wind maps: study area, the North Sea. Wind Energy, 9: 63-74. 10.1002/we.190 [Hasager et al., 2006]
 
-49. <a id="elsevier-bb0250"></a>C.B. Hasager, A. Peña, M.B. Christiansen, P. Astrup, M. Nielsen, F.M. Monaldo, D. Thompson. 2008. Remote sensing observation used in offshore wind energy. IEEE J. Sel. Top. Appl. Earth Obs. Remote Sens., 1: 67-79. 10.1109/jstars.2008.2002218 [Hasager et al., 2008]
+49. <a id="elsevier-bb0250"></a>C.B. Hasager, A. Peña, M.B. Christiansen, P. Astrup, M. Nielsen, F.M. Monaldo, D. Thompson, M. Nielsen. 2008. Remote sensing observation used in offshore wind energy. IEEE J. Sel. Top. Appl. Earth Obs. Remote Sens., 1: 67-79. 10.1109/jstars.2008.2002218 [Hasager et al., 2008]
 
 50. <a id="elsevier-bb0255"></a>C.B. Hasager, M. Badger, A. Peña, X.G. Larsén, F. Bingöl. 2011. SAR-based wind resource statistics in the Baltic Sea. Remote Sens., 3. 10.3390/rs3010117 [Hasager et al., 2011]
 
@@ -899,9 +899,9 @@ Table A.1
 
 60. <a id="elsevier-bb0305"></a>T. Hoeser, S. Feuerstein, C. Kuenzer. 2022. DeepOWT: a global offshore wind turbine data set derived with deep learning from Sentinel-1 data. Earth Syst. Sci. Data, 14: 4251-4270. 10.5194/essd-14-4251-2022 [Hoeser et al., 2022]
 
-61. <a id="elsevier-bb0310"></a>IEA World Energy Outlook. 2024. https://www.iea.org/reports/world-energy-outlook-2024 [IEA World Energy Outlook, 2024]
+61. <a id="elsevier-bb0310"></a>IEA World Energy Outlook. 2024. [https://www.iea.org/reports/world-energy-outlook-2024](https://www.iea.org/reports/world-energy-outlook-2024) [IEA World Energy Outlook, 2024]
 
-62. <a id="elsevier-bb0315"></a>IRENA World Energy Transition Outlook. 2024. https://www.irena.org/Publications/2024/Nov/World-Energy-Transitions-Outlook-2024 [IRENA World Energy Transition Outlook, 2024]
+62. <a id="elsevier-bb0315"></a>IRENA World Energy Transition Outlook. 2024. [https://www.irena.org/Publications/2024/Nov/World-Energy-Transitions-Outlook-2024](https://www.irena.org/Publications/2024/Nov/World-Energy-Transitions-Outlook-2024) [IRENA World Energy Transition Outlook, 2024]
 
 63. <a id="elsevier-bb0320"></a>S. Jacobsen, S. Lehner, J. Hieronimus, J. Schneemann, M. Kühn. 2017. Joint offshore wind field monitoring with spaceborne Sar and platform-based doppler lidar measurements. ISPRS Int. Arch. Photogramm. Remote. Sens. Spat. Inf. Sci., 2015(7): 959-966. 10.5194/isprsarchives-xl-7-w3-959-2015 [Jacobsen et al., 2017a]
 
@@ -955,7 +955,7 @@ Table A.1
 
 88. <a id="elsevier-bb0450"></a>A.A. Mouche, B. Chapron. 2015. Global C-band Envisat, RADARSAT-2 and Sentinel-1 SAR measurements in copolarization and cross-polarization. J. Geophys. Res. Oceans, 120: 7195-7207. 10.1002/2015jc011149 [Mouche and Chapron, 2015]
 
-89. <a id="elsevier-bb0455"></a>A.A. Mouche, P. Vincent. 2011. Sentinel-1 Ocean Wind Fields (OWI) Algorithm Definition (2011). https://sentinel.esa.int/documents/247904/3861173/Sentinel-1-Ocean-Wind-Fields-OWI-ATBD.pdf [Mouche and Vincent, 2011]
+89. <a id="elsevier-bb0455"></a>A.A. Mouche, P. Vincent. 2011. Sentinel-1 Ocean Wind Fields (OWI) Algorithm Definition (2011). [https://sentinel.esa.int/documents/247904/3861173/Sentinel-1-Ocean-Wind-Fields-OWI-ATBD.pdf](https://sentinel.esa.int/documents/247904/3861173/Sentinel-1-Ocean-Wind-Fields-OWI-ATBD.pdf) [Mouche and Vincent, 2011]
 
 90. <a id="elsevier-bb0470"></a>A.A. Mouche, B. Chapron, B. Zhang, R. Husson. 2017. Combined co- and cross-polarized SAR measurements under extreme wind conditions. IEEE Trans. Geosci. Remote Sens., 55: 6476-6755. 10.1109/tgrs.2017.2732508 [Mouche et al., 2017]
 
@@ -981,7 +981,7 @@ Table A.1
 
 101. <a id="elsevier-bb0525"></a>F.M. Rana, M. Adamo, R. Lucas, P. Blonda. 2019. Sea surface wind retrieval in coastal areas by means of Sentinel-1 and numerical weather prediction model data. Remote Sens. Environ., 225: 379-391. 10.1016/j.rse.2019.03.019 [Rana et al., 2019]
 
-102. <a id="elsevier-bb0530"></a>SATWINDS. 2025. Technical University of Denmark. Science Global Wind Atlas: Satellite-Derived Near-Real-Time Offshore Wind Fields. https://science.globalwindatlas.info/#/map/satwinds. (last access November 2025) [SATWINDS, 2025]
+102. <a id="elsevier-bb0530"></a>SATWINDS. 2025. Technical University of Denmark. Science Global Wind Atlas: Satellite-Derived Near-Real-Time Offshore Wind Fields. [https://science.globalwindatlas.info/#/map/satwinds](https://science.globalwindatlas.info/#/map/satwinds). (last access November 2025) [SATWINDS, 2025]
 
 103. <a id="elsevier-bb0535"></a>J. Schneemann, A. Rott, M. Dörenkämper, G. Steinfeld, M. Kühn. 2020. Cluster wakes impact on a far-distant offshore wind farm's power. Wind Energ. Sci., 5: 29-49. 10.5194/wes-5-29-2020 [Schneemann et al., 2020]
 
@@ -993,7 +993,7 @@ Table A.1
 
 107. <a id="elsevier-bb0555"></a>W. Shiyan, Y. Sheng, X. Dewei. 2020. On accuracy of SAR wind speed retrieval in coastal area. Appl. Ocean Res., 95: 102012. 10.1016/j.apor.2019.102012 [Shiyan et al., 2020]
 
-108. <a id="elsevier-bb0560"></a>SNAP. 2025. https://earth.esa.int/eogateway/tools/snap. (last accessed November 2025) [SNAP, 2025]
+108. <a id="elsevier-bb0560"></a>SNAP. 2025. [https://earth.esa.int/eogateway/tools/snap](https://earth.esa.int/eogateway/tools/snap). (last accessed November 2025) [SNAP, 2025]
 
 109. <a id="elsevier-bb0565"></a>A. Stoffelen, D.L.T. Anderson. 1997. Scatterometer data interpretation: estimation and validation of the transfer function CMOD4. J. Geophys. Res., 102: 5767-5780. 10.1029/96jc02860 [Stoffelen and Anderson, 1997]
 
@@ -1003,11 +1003,11 @@ Table A.1
 
 112. <a id="elsevier-bb0580"></a>D. Thompson, T. Elfouhaily, B. Chapron. 1998. Polarization ratio for microwave backscattering from the ocean surface at low to moderate incidence angles. Proc. Int. Geoscience and Remote Sensing Symp., Seattle, WA: 1671-1673. 10.1109/igarss.1998.692411 [Thompson et al., 1998]
 
-113. <a id="elsevier-bb0585"></a>I. Troen, E.L. Petersen. 1989. European Wind Atlas. Risø National Laboratory, Roskilde, Denmark. https://orbit.dtu.dk/en/publications/european-wind-atlas [Troen and Petersen, 1989]
+113. <a id="elsevier-bb0585"></a>I. Troen, E.L. Petersen. 1989. European Wind Atlas. Risø National Laboratory, Roskilde, Denmark. [https://orbit.dtu.dk/en/publications/european-wind-atlas](https://orbit.dtu.dk/en/publications/european-wind-atlas) [Troen and Petersen, 1989]
 
 114. <a id="elsevier-bb0590"></a>S. Tuy, H.S. Lee, K. Chreng. 2022. Integrated assessment of offshore wind power potential using weather research and forecast (WRF) downscaling with Sentinel-1 satellite imagery, optimal sites, annual energy production and equivalent CO2 reduction. Renew. Sust. Energ. Rev., 163: 112501. 10.1016/j.rser.2022.112501 [Tuy et al., 2022]
 
-115. <a id="elsevier-bb0595"></a>US DoE Departement of Energy Offshore Wind Market Report: 2023 2023. Edition Offshore Wind Powering Up https://www.energy.gov/eere/wind/articles/offshore-wind-market-report-2023-edition#:∼:text=Offshore%20Wind%20Powering%20Up ,over%2011%2C900%20operating%20wind%20turbines. [US DoE Departement of Energy Offshore Wind Market Report: 2023, 2023]
+115. <a id="elsevier-bb0595"></a>US DoE Departement of Energy Offshore Wind Market Report: 2023 2023. Edition Offshore Wind Powering Up [https://www.energy.gov/eere/wind/articles/offshore-wind-market-report-2023-edition#:∼:text=Offshore%20Wind%20Powering%20Up](https://www.energy.gov/eere/wind/articles/offshore-wind-market-report-2023-edition#:∼:text=Offshore%20Wind%20Powering%20Up),over%2011%2C900%20operating%20wind%20turbines. [US DoE Departement of Energy Offshore Wind Market Report: 2023, 2023]
 
 116. <a id="elsevier-bb0600"></a>P.W. Vachon, F.W. Dobson. 2000. Wind retrieval from RADARSAT SAR images: selection of a suitable C-band HH polarization wind retrieval model. Can. J. Remote. Sens., 26: 306-313. 10.1080/07038992.2000.10874781 [Vachon and Dobson, 2000]
 
@@ -1015,7 +1015,7 @@ Table A.1
 
 118. <a id="elsevier-bb0610"></a>P. Veers, K. Dykes, S. Basu, A. Bianchini, A. Clifton, P. Green, H. Holttinen, L. Kitzing, B. Kosovic, J.K. Lundquist, J. Meyers, M. O’Malley, W.J. Shaw, B. Straw. 2022. Grand challenges: wind energy research needs for a global energy transition. Wind Energy Sci., 7: 2491-2496. 10.5194/wes-7-2491-2022 [Veers et al., 2022]
 
-119. <a id="elsevier-bib646"></a>WWEA World Wind Energy Association https://www.wwindea.org/ (last access November 2025). [WWEA, 2025]
+119. <a id="elsevier-bib646"></a>WWEA World Wind Energy Association [https://www.wwindea.org/](https://www.wwindea.org/) (last access November 2025). [WWEA, 2025]
 
 120. <a id="elsevier-bb0620"></a>D. Yang, C. Meneveau, L. Shen. 2014. Large-eddy simulation of offshore wind farm. Phys. Fluids, 26: 025101. 10.1063/1.4863096 [Yang et al., 2014]
 

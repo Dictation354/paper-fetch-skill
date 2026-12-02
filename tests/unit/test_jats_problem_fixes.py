@@ -166,3 +166,45 @@ def test_distinct_unlabelled_figures_keep_identity_when_the_image_is_reused():
         < result.markdown_text.index("Intervening result.")
         < result.markdown_text.rindex("Repeated panel.")
     )
+
+
+def test_plos_binds_only_owned_resolvable_references_and_keeps_inline_emphasis():
+    source_url = "https://journals.plos.org/ploscompbiol/article/file"
+    raw = f"""<article><front><article-meta><article-id pub-id-type="doi">{DOI}</article-id>
+        </article-meta></front><body><p>Body <xref rid="r1" ref-type="bibr">1</xref>.</p>
+        <fig><caption><p>[<xref rid="r1" ref-type="bibr"><italic>1</italic></xref>],
+        <xref rid="absent" ref-type="bibr">unknown</xref>.</p></caption></fig></body>
+        <back><ref-list><ref id="r1"><mixed-citation>The source</mixed-citation></ref></ref-list></back></article>"""
+    result = parse_plos_xml(raw.encode(), source_url=source_url)
+    assert "Body 1." in result.markdown_text
+    assert (
+        rf"\[[*1*](https://journals.plos.org/ploscompbiol/article?id={DOI}#r1)\], unknown."
+        in result.markdown_text
+    )
+
+
+def test_nested_grid_id_and_unlabelled_panel_keys_survive_image_discovery():
+    from paper_fetch.providers._article_markdown_jats import parse_jats_xml
+    from paper_fetch.providers.base import ProviderContent
+    from paper_fetch.targeted_assets import discover_content_images
+
+    raw = b"""<article><body><fig><graphic href="a.png"/><graphic href="b.png"/></fig>
+        <fig><graphic href="c.png"/></fig><table-wrap><alternatives><table id="grid-source">
+        <tr><td>Measurement</td></tr></table></alternatives></table-wrap></body></article>"""
+    source_url = "https://example.org/source.xml"
+    result = parse_jats_xml(raw, source_url=source_url)
+    assert result.assets[-1]["anchor_key"] == "grid-source"
+    indexed = discover_content_images(
+        ProviderContent(
+            route_kind="xml",
+            content_type="application/xml",
+            source_url=source_url,
+            body=raw,
+        ),
+        provider="",
+    )
+    assert (
+        [a["anchor_key"] for a in result.assets[:-1]]
+        == [a["anchor_key"] for a in indexed]
+        == ["jats:fig:1", "jats:fig:1:panel:2", "jats:fig:2"]
+    )

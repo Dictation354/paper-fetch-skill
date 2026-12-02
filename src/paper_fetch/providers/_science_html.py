@@ -32,10 +32,9 @@ from ._html_authors import (
 )
 from ._html_references import (
     NUMBERED_BIBLIOGRAPHY_SELECTORS,
-    _candidate_reference_nodes,
+    REFERENCE_NOISE_SELECTORS,
     _reference_doi,
     _reference_label,
-    _reference_text,
     _reference_year,
 )
 from ._html_section_markdown import render_retained_text_from_html, source_selector
@@ -52,36 +51,69 @@ SCIENCE_IGNORED_AUTHOR_TEXT = {
 }
 
 
+_REFERENCE_REGIONS = (
+    "#bibliography, [role='doc-bibliography'], .ref-list, "
+    "section[data-title='References'], section[data-title='References and Notes'], "
+    "section.article-section__references"
+)
+_REFERENCE_ENTRIES = (
+    f":is({_REFERENCE_REGIONS}) :is({', '.join(NUMBERED_BIBLIOGRAPHY_SELECTORS)})"
+)
+_REFERENCE_CONTROLS = ".external-links, .to-citation__wrapper, .citation-links"
+
+
+def _reference_entries(scope: Tag) -> list[Tag]:
+    matches = scope.select(_REFERENCE_ENTRIES)
+    selected = {id(node) for node in matches}
+    return [
+        node for node in matches if not any(id(p) in selected for p in node.parents)
+    ]
+
+
+def _citation_contents(entry: Tag) -> list[Tag]:
+    contents = entry.select(".citation-content")
+    if contents or entry.css.match(".biblioentry, .citations, [data-has='label']"):
+        return contents
+    # The alternate numbered list exposes its citations as paragraphs.
+    contents = entry.select(".mixed-citation, .ref-content")
+    if contents:
+        return contents
+    paragraph = entry.find("p", recursive=False)
+    return [paragraph] if paragraph else []
+
+
+def _citation_text(content: Tag, source_url: str) -> str:
+    clone = deepcopy(content)
+    for control in clone.select(
+        ", ".join((*REFERENCE_NOISE_SELECTORS, _REFERENCE_CONTROLS))
+    ):
+        if control.parent:
+            control.decompose()
+    return render_retained_text_from_html(clone, source_url=source_url)
+
+
+def _reference_targets(entry: Tag, content: Tag) -> set[str]:
+    owner = content.find_parent(class_="citations")
+    return {
+        str(node["id"])
+        for node in (entry, owner)
+        if node and re.fullmatch(r"R\d+", str(node.get("id") or ""))
+    }
+
+
 def _usable_reference_targets(nodes: Sequence[Tag]) -> set[str]:
-    # Only targets in the candidate list used by extraction count as available.
-    available: set[str] = set()
-    for node in nodes:
-        if not _reference_text(node):
-            continue
-        targets = [node, *node.select(".citations[id]")]
-        available.update(
-            str(target["id"])
-            for target in targets
-            if target.get("id") and re.fullmatch(r"R\d+", str(target["id"]))
-        )
-    return available
-
-
-def _reference_coverage(soup: BeautifulSoup) -> tuple[set[str], set[str]]:
-    available = _usable_reference_targets(_candidate_reference_nodes(soup))
-    cited = {
-        str(node.get("data-xml-rid") or str(node.get("href") or "").split("#")[-1])
-        for node in soup.select("a[role='doc-biblioref'], a[data-xml-rid]")
+    return {
+        target
+        for entry in nodes
+        for content in _citation_contents(entry)
+        if _citation_text(content, "")
+        for target in _reference_targets(entry, content)
     }
-    return available, {value for value in cited if re.fullmatch(r"R\d+", value)}
 
 
-_SCIENCE_REFERENCE_SNAPSHOT = r"""selectors => {
-    let candidates = [];
-    for (const selector of selectors) {
-        candidates = Array.from(document.querySelectorAll(selector));
-        if (candidates.length) break;
-    }
+_SCIENCE_REFERENCE_SNAPSHOT = r"""selector => {
+    const candidates = Array.from(document.querySelectorAll(selector))
+        .filter(node => !node.parentElement?.closest(selector));
     const bibliography = document.querySelector('#bibliography');
     const controls = bibliography ? Array.from(bibliography.querySelectorAll('button, a')) : [];
     const pattern = /^(?:show|view|load)\s+(?:all|more|remaining)(?:\s+references)?(?:\s*\(\d+\))?$/i;
@@ -94,7 +126,8 @@ _SCIENCE_REFERENCE_SNAPSHOT = r"""selectors => {
     });
     return {
         reference_html: candidates.map(node => node.outerHTML).join(''),
-        reference_ids: Array.from(document.querySelectorAll('#bibliography .citations[id]'), node => node.id),
+        reference_ids: Array.from(document.querySelectorAll('#bibliography .citations[id]'), node => node.id)
+            .concat(candidates.map(node => node.id).filter(value => /^R\d+$/.test(value))),
         cited: Array.from(document.querySelectorAll('a[role="doc-biblioref"], a[data-xml-rid]'), node =>
             node.getAttribute('data-xml-rid') || (node.getAttribute('href') || '').split('#').pop()
         ).filter(value => /^R\d+$/.test(value)),
@@ -122,9 +155,7 @@ def prepare_browser_page(
         nonlocal previous_fragment, previous_available
         if cancel_check is not None:
             cancel_check()
-        state = page.evaluate(
-            _SCIENCE_REFERENCE_SNAPSHOT, list(NUMBERED_BIBLIOGRAPHY_SELECTORS)
-        )
+        state = page.evaluate(_SCIENCE_REFERENCE_SNAPSHOT, _REFERENCE_ENTRIES)
         # Reuse the actual extractor's candidate/text rules, including noise-only
         # entries, instead of treating an early ID or linkout as a loaded citation.
         reference_html = state["reference_html"]
@@ -455,26 +486,34 @@ def finalize_extraction(
     del metadata
     soup = BeautifulSoup(html_text, choose_parser())
     finalized = dict(extraction)
-    for index, node in enumerate(_candidate_reference_nodes(soup), start=1):
-        content = node.select_one(".citation-content")
-        if content is None or not _reference_text(node):
+    available: set[str] = set()
+    for index, entry in enumerate(_reference_entries(soup), start=1):
+        parts = []
+        for content in _citation_contents(entry):
+            raw = _citation_text(content, source_url)
+            if raw:
+                parts.append((content, raw))
+                available.update(_reference_targets(entry, content))
+        if not parts:
             continue
-        clone = deepcopy(content)
-        for control in clone.select(
-            ".citation-links, .external-links, .to-citation__wrapper"
-        ):
-            control.decompose()
-        raw = render_retained_text_from_html(clone, source_url=source_url)
-        if raw:
-            finalized.setdefault("references", []).append(
-                {
-                    "label": _reference_label(node, fallback_index=index),
-                    "raw": raw,
-                    "doi": _reference_doi(node),
-                    "year": _reference_year(node, raw),
-                }
-            )
-    available, cited = _reference_coverage(soup)
+        first, first_text = parts[0]
+        doi = _reference_doi(first)
+        links = first.find_next_sibling()
+        if not doi and links and links.css.match(_REFERENCE_CONTROLS):
+            doi = _reference_doi(links, include_text=False)
+        finalized.setdefault("references", []).append(
+            {
+                "label": _reference_label(entry, fallback_index=index),
+                "raw": "\n\n".join(text for _, text in parts),
+                "doi": doi,
+                "year": _reference_year(first, first_text),
+            }
+        )
+    cited = {
+        str(node.get("data-xml-rid") or str(node.get("href") or "").split("#")[-1])
+        for node in soup.select("a[role='doc-biblioref'], a[data-xml-rid]")
+    }
+    cited = {value for value in cited if re.fullmatch(r"R\d+", value)}
     missing = sorted(cited - available)
     if missing:
         finalized["quality_flags"] = [

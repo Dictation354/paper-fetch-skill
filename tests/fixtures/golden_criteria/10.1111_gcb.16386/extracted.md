@@ -6,7 +6,7 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16605
+token_estimate: 16785
 ---
 
 # Cerrado deforestation threatens regional climate and water availability for agriculture and ecosystems
@@ -14,6 +14,8 @@ token_estimate: 16605
 ### Ariane A. Rodrigues
 
 Corresponding Author
+
+[orcid.org/0000-0003-2542-2288](https://orcid.org/0000-0003-2542-2288)
 
 Department of Ecology, University of Brasília, Brasília, Distrito Federal, Brazil
 
@@ -25,11 +27,15 @@ Email: [arianerodrigues@gmail.com](mailto:arianerodrigues@gmail.com)
 
 ### Marcia N. Macedo
 
+[orcid.org/0000-0001-8102-5901](https://orcid.org/0000-0001-8102-5901)
+
 Woodwell Climate Research Center, Falmouth, Massachusetts, USA
 
 Amazon Environmental Research Institute, Brasília, Distrito Federal, Brazil
 
 ### Divino V. Silvério
+
+[orcid.org/0000-0003-1642-9496](https://orcid.org/0000-0003-1642-9496)
 
 Amazon Environmental Research Institute, Brasília, Distrito Federal, Brazil
 
@@ -37,17 +43,23 @@ Federal Rural University of the Amazon, Capitão Poço, Pará, Brazil
 
 ### Leandro Maracahipes
 
+[orcid.org/0000-0002-6148-3291](https://orcid.org/0000-0002-6148-3291)
+
 Amazon Environmental Research Institute, Brasília, Distrito Federal, Brazil
 
 Institute of Biology, State University of Campinas, Campinas, São Paulo, Brazil
 
 ### Michael T. Coe
 
+[orcid.org/0000-0002-7470-0697](https://orcid.org/0000-0002-7470-0697)
+
 Woodwell Climate Research Center, Falmouth, Massachusetts, USA
 
 Amazon Environmental Research Institute, Brasília, Distrito Federal, Brazil
 
 ### Paulo M. Brando
+
+[orcid.org/0000-0001-8952-7025](https://orcid.org/0000-0001-8952-7025)
 
 Woodwell Climate Research Center, Falmouth, Massachusetts, USA
 
@@ -57,17 +69,25 @@ Department of Earth System Science, University of California-Irvine, Irvine, Cal
 
 ### Julia Z. Shimbo
 
+[orcid.org/0000-0001-6432-0351](https://orcid.org/0000-0001-6432-0351)
+
 Amazon Environmental Research Institute, Brasília, Distrito Federal, Brazil
 
 ### Raoni Rajão
+
+[orcid.org/0000-0002-1133-4837](https://orcid.org/0000-0002-1133-4837)
 
 Department of Production Engineering, Federal University of Minas Gerais, Belo Horizonte, Minas Gerais, Brazil
 
 ### Britaldo Soares-Filho
 
+[orcid.org/0000-0002-7703-946X](https://orcid.org/0000-0002-7703-946X)
+
 Center for Remote Sensing, Federal University of Minas Gerais, Belo Horizonte, Minas Gerais, Brazil
 
 ### Mercedes M. C. Bustamante
+
+[orcid.org/0000-0003-1008-452X](https://orcid.org/0000-0003-1008-452X)
 
 Department of Ecology, University of Brasília, Brasília, Distrito Federal, Brazil
 

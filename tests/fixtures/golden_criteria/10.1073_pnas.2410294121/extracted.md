@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12493
+token_estimate: 12612
 ---
 
 # Surging compound drought-heatwaves underrated in global soils
@@ -161,7 +161,7 @@ This article is a PNAS Direct Submission.
 
 Although PNAS asks authors to adhere to United Nations naming conventions for maps ([https://www.un.org/geospatial/mapsgeo](https://www.un.org/geospatial/mapsgeo)), our policy is to publish maps as provided by the authors.
 
-**Xingwang Fan**
+**Xingwang Fan** [https://orcid.org/0000-0003-0099-1839](https://orcid.org/0000-0003-0099-1839)
 
 Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
 
@@ -181,7 +181,7 @@ University of Chinese Academy of Sciences, Nanjing, Nanjing 211135, China
 
 State Key Laboratory of Lake Science and Environment, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
 
-**Kun Shi**
+**Kun Shi** [https://orcid.org/0000-0002-6124-7512](https://orcid.org/0000-0002-6124-7512)
 
 Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
 
@@ -197,7 +197,7 @@ Department of Remote Sensing, Helmholtz Centre for Environmental Research, Leipz
 
 Remote Sensing Centre for Earth System Research, Leipzig University, Leipzig Talstraße 35 04103, Germany
 
-**Yongwei Liu**
+**Yongwei Liu** [https://orcid.org/0000-0002-0835-7325](https://orcid.org/0000-0002-0835-7325)
 
 Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
 
@@ -205,7 +205,7 @@ Key Laboratory of Watershed Geographic Sciences, Nanjing Institute of Geography 
 
 University of Chinese Academy of Sciences, Beijing 100049, China
 
-**Yongqiang Zhou**
+**Yongqiang Zhou** [https://orcid.org/0000-0003-1402-345X](https://orcid.org/0000-0003-1402-345X)
 
 Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
 
@@ -215,7 +215,7 @@ University of Chinese Academy of Sciences, Nanjing, Nanjing 211135, China
 
 State Key Laboratory of Lake Science and Environment, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
 
-**Yuanbo Liu**
+**Yuanbo Liu** [https://orcid.org/0000-0002-8780-927X](https://orcid.org/0000-0002-8780-927X)
 
 Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
 
@@ -235,7 +235,7 @@ University of Chinese Academy of Sciences, Beijing 100049, China
 
 University of Chinese Academy of Sciences, Nanjing, Nanjing 211135, China
 
-**Chunqiao Song**
+**Chunqiao Song** [https://orcid.org/0000-0003-1060-4636](https://orcid.org/0000-0003-1060-4636)
 
 Key Laboratory of Lake and Watershed Science for Water Security, Nanjing Institute of Geography and Limnology, Chinese Academy of Sciences, Nanjing 211135, China
 

@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11782
+token_estimate: 11935
 ---
 
 # ActCam: Zero-Shot Joint Camera and 3D Motion Control for Video Generation
@@ -19,6 +19,8 @@ Journal: TOG
 
 Omar El Khalifi:
 
+[ORCID 0009-0000-1116-4148](https://orcid.org/0009-0000-1116-4148)
+
 email: [omar@kinetix.tech](mailto:omar@kinetix.tech)
 
 Affiliation: Kinetix, France
@@ -26,6 +28,8 @@ Affiliation: Kinetix, France
 ## Author notes
 
 Thomas Rossi:
+
+[ORCID 0009-0009-9650-4783](https://orcid.org/0009-0009-9650-4783)
 
 email: [thomas.r@kinetix.tech](mailto:thomas.r@kinetix.tech)
 
@@ -35,6 +39,8 @@ Affiliation: Kinetix, France
 
 Oscar Fossey:
 
+[ORCID 0009-0008-7426-8604](https://orcid.org/0009-0008-7426-8604)
+
 email: [oscar@kinetix.tech](mailto:oscar@kinetix.tech)
 
 Affiliation: Kinetix, France
@@ -42,6 +48,8 @@ Affiliation: Kinetix, France
 ## Author notes
 
 Thibault Fouque:
+
+[ORCID 0009-0003-5296-9366](https://orcid.org/0009-0003-5296-9366)
 
 email: [thibault@kinetix.tech](mailto:thibault@kinetix.tech)
 
@@ -51,6 +59,8 @@ Affiliation: Kinetix, France
 
 Ulysse Mizrahi:
 
+[ORCID 0009-0005-2795-2321](https://orcid.org/0009-0005-2795-2321)
+
 email: [ulysse@kinetix.tech](mailto:ulysse@kinetix.tech)
 
 Affiliation: Kinetix, France
@@ -58,6 +68,8 @@ Affiliation: Kinetix, France
 ## Author notes
 
 Philip Torr:
+
+[ORCID 0009-0006-0259-5732](https://orcid.org/0009-0006-0259-5732)
 
 email: [philip.torr@eng.ox.ac.uk](mailto:philip.torr@eng.ox.ac.uk)
 
@@ -67,6 +79,8 @@ Affiliation: University of Oxford, United Kingdom
 
 Ivan Laptev:
 
+[ORCID 0000-0001-7072-3325](https://orcid.org/0000-0001-7072-3325)
+
 email: [Ivan.Laptev@mbzuai.ac.ae](mailto:Ivan.Laptev@mbzuai.ac.ae)
 
 Affiliation: MBZUAI, United Arab Emirates
@@ -75,6 +89,8 @@ Affiliation: MBZUAI, United Arab Emirates
 
 Fabio Pizzati:
 
+[ORCID 0000-0002-6249-5649](https://orcid.org/0000-0002-6249-5649)
+
 email: [Fabio.pizzati@mbzuai.ac.ae](mailto:Fabio.pizzati@mbzuai.ac.ae)
 
 Affiliation: MBZUAI, United Arab Emirates
@@ -82,6 +98,8 @@ Affiliation: MBZUAI, United Arab Emirates
 ## Author notes
 
 Baptiste Bellot-Gurlet:
+
+[ORCID 0009-0005-7062-6783](https://orcid.org/0009-0005-7062-6783)
 
 email: [baptiste.b@kinetix.tech](mailto:baptiste.b@kinetix.tech)
 

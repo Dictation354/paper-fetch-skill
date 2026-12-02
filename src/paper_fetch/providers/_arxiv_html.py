@@ -363,6 +363,24 @@ def _extract_arxiv_html_markdown(
         body_heading["data-paper-fetch-source"] = source_selector(sibling)
         body_heading.string = "Full text"
         sibling.insert_before(body_heading)
+    for field in article.select(
+        ".ltx_creator.ltx_role_author > .ltx_annotated_personname > .ltx_role_orcid:has(a[href])"
+    ):
+        creator = field.parent.parent
+        link = field.select_one("a[href]")
+        if not link.get_text(strip=True):
+            link.string = link.get("title") or link["href"]
+        notes = creator.select_one(":scope > .ltx_author_notes")
+        if notes is None:
+            notes = soup.new_tag(
+                "span",
+                attrs={
+                    "class": "ltx_author_notes",
+                    "data-paper-fetch-source": source_selector(field),
+                },
+            )
+            creator.append(notes)
+        notes.insert(0, field.extract())
     for note in article.select(note_selector):
         selector = source_selector(note)
         text_owner = note.find_parent(class_="ltx_creator")

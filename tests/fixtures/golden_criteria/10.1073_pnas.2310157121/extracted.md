@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13554
+token_estimate: 13693
 ---
 
 # A large net carbon loss attributed to anthropogenic and natural disturbances in the Amazon Arc of Deforestation
@@ -191,7 +191,7 @@ Appendix 01 (PDF)
 
 This article is a PNAS Direct Submission.
 
-**Ovidiu Csillik**
+**Ovidiu Csillik** [https://orcid.org/0000-0002-4590-3807](https://orcid.org/0000-0002-4590-3807)
 
 Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA 91109
 
@@ -199,7 +199,7 @@ Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA 9110
 
 Present address: Environment and Sustainability Studies Program, Wake Forest University, Winston Salem, NC 27109.
 
-**Michael Keller**
+**Michael Keller** [https://orcid.org/0000-0002-0253-3359](https://orcid.org/0000-0002-0253-3359)
 
 Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA 91109
 
@@ -217,7 +217,7 @@ Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA 9110
 
 College of Forestry, Oregon State University, Corvallis, OR 97333
 
-**Eric Bastos Görgens**
+**Eric Bastos Görgens** [https://orcid.org/0000-0003-2517-0279](https://orcid.org/0000-0003-2517-0279)
 
 Department of Forest Engineering, Universidade Federal dos Vales do Jequitinhonha e Mucuri, Diamantina, MG 39100-000, Brazil
 
@@ -225,19 +225,19 @@ Department of Forest Engineering, Universidade Federal dos Vales do Jequitinhonh
 
 Earth System Sciences Center, National Institute for Space Research-National Institute for Space Research (INPE), São José dos Campos, SP 12227-010, Brazil
 
-**Vinicius Silgueiro**
+**Vinicius Silgueiro** [https://orcid.org/0000-0002-0185-7386](https://orcid.org/0000-0002-0185-7386)
 
 Instituto Centro de Vida, Alta Floresta, MT 78580-000, Brazil
 
-**David Brown**
+**David Brown** [https://orcid.org/0009-0004-1502-1303](https://orcid.org/0009-0004-1502-1303)
 
 Neptune and Company, Inc., Lakewood, CO 80215
 
-**Paul Duffy**
+**Paul Duffy** [https://orcid.org/0009-0004-8667-2007](https://orcid.org/0009-0004-8667-2007)
 
 Neptune and Company, Inc., Lakewood, CO 80215
 
-**K. C. Cushman**
+**K. C. Cushman** [https://orcid.org/0000-0002-3464-1151](https://orcid.org/0000-0002-3464-1151)
 
 Environmental Sciences Division, Oak Ridge National Laboratory, Oak Ridge, TN 37830
 

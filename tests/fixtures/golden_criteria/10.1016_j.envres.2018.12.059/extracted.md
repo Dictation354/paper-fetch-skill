@@ -345,9 +345,9 @@ Supplementary data associated with this article can be found in the online versi
 
 1. <a id="elsevier-bib1"></a>D.O. Astrom, B. Forsberg, J. Rocklov. 2011. Heat wave impact on morbidity and mortality in the elderly population: a review of recent studies. Maturitas. 10.1016/j.maturitas.2011.03.008 [Astrom et al., 2011]
 
-2. <a id="elsevier-bib2"></a>Australian Government - Bureau of Meteorology, 2018. Homepage: Heatwave Service for Australia. Available: 〈http://www.bom.gov.au/australia/heatwave/index.shtml〉 (Accessed 11 May 2018). [Australian Government - Bureau of Meteorology, 2018]
+2. <a id="elsevier-bib2"></a>Australian Government - Bureau of Meteorology, 2018. Homepage: Heatwave Service for Australia. Available: [〈http://www.bom.gov.au/australia/heatwave/index.shtml〉](http://www.bom.gov.au/australia/heatwave/index.shtml) (Accessed 11 May 2018). [Australian Government - Bureau of Meteorology, 2018]
 
-3. <a id="elsevier-bib3"></a>L. Bai, G. Ding, S. Gu, P. Bi, B. Su, D. Qin. 2014. The effects of summer temperature and heat waves on heat-related illness in a coastal city of China, 2011–2013. Environ. Res. 10.1016/j.envres.2014.04.002 [Bai et al., 2014]
+3. <a id="elsevier-bib3"></a>L. Bai, G. Ding, S. Gu, P. Bi, B. Su, D. Qin, et al. 2014. The effects of summer temperature and heat waves on heat-related illness in a coastal city of China, 2011–2013. Environ. Res. 10.1016/j.envres.2014.04.002 [Bai et al., 2014]
 
 4. <a id="elsevier-bib4"></a>A.G. Barnett, S. Hajat, A. Gasparrini, J. Rocklov. 2012. Cold and heat waves in the United States. Environ. Res. 10.1016/j.envres.2011.12.010 [Barnett et al., 2012]
 
@@ -361,41 +361,41 @@ Supplementary data associated with this article can be found in the online versi
 
 9. <a id="elsevier-bib9"></a>J.Y. Chung, Y. Honda, Y.C. Hong, X.C. Pan, Y.L. Guo, H. Kim. 2009. Ambient temperature and mortality: an international study in four capital cities of East Asia. Sci. Total Environ. 10.1016/j.scitotenv.2009.09.009 [Chung et al., 2009]
 
-10. <a id="elsevier-bib10"></a>Y. Chung, Y.H. Lim, Y. Honda, Y.L. Guo, M. Hashizume, M.L. Bell. 2015. Mortality related to extreme temperature for 15 cities in Northeast Asia. Epidemiology. 10.1097/ede.0000000000000229 [Chung et al., 2015]
+10. <a id="elsevier-bib10"></a>Y. Chung, Y.H. Lim, Y. Honda, Y.L. Guo, M. Hashizume, M.L. Bell, et al. 2015. Mortality related to extreme temperature for 15 cities in Northeast Asia. Epidemiology. 10.1097/ede.0000000000000229 [Chung et al., 2015]
 
 11. <a id="elsevier-bib11"></a>S. Coccolo, J. Kämpf, J.-L. Scartezzini, D. Pearlmutter. 2016. Outdoor human comfort and thermal stress: a comprehensive review on models and standards. Urban Clim. 10.1016/j.uclim.2016.08.004 [Coccolo et al., 2016]
 
 12. <a id="elsevier-bib12"></a>A. Gasparrini, B. Armstrong. 2011. The impact of heat waves on mortality. Epidemiology. 10.1097/ede.0b013e3181fdcd99 [Gasparrini and Armstrong, 2011]
 
-13. <a id="elsevier-bib13"></a>A. Gasparrini, Y. Guo, M. Hashizume, E. Lavigne, A. Zanobetti, J. Schwartz. 2015. Mortality risk attributable to high and low ambient temperature: a multicountry observational study. Lancet. 10.1016/s0140-6736(14)62114-0 [Gasparrini et al., 2015]
+13. <a id="elsevier-bib13"></a>A. Gasparrini, Y. Guo, M. Hashizume, E. Lavigne, A. Zanobetti, J. Schwartz, et al. 2015. Mortality risk attributable to high and low ambient temperature: a multicountry observational study. Lancet. 10.1016/s0140-6736(14)62114-0 [Gasparrini et al., 2015]
 
 14. <a id="elsevier-bib14"></a>U. Ghumman, J. Horney. 2016. Characterizing the impact of extreme heat on mortality, Karachi, Pakistan, June 2015. Prehosp. Disaster Med. 10.1017/s1049023x16000273 [Ghumman and Horney, 2016]
 
 15. <a id="elsevier-bib15"></a>S.N. Gosling, J.A. Lowe, G.R. McGregor, M. Pelling, B.D. Malamud. 2009. Associations between elevated atmospheric temperature and human mortality: a critical review of the literature. Clim. Change. 10.1007/s10584-008-9441-x [Gosling et al., 2009]
 
-16. <a id="elsevier-bib16"></a>Y. Guo, A. Gasparrini, B. Armstrong, S. Li, B. Tawatsupa, A. Tobias. 2014. Global variation in the effects of ambient temperature on mortality: a systematic evaluation. Epidemiology. 10.1097/ede.0000000000000165 [Guo et al., 2014]
+16. <a id="elsevier-bib16"></a>Y. Guo, A. Gasparrini, B. Armstrong, S. Li, B. Tawatsupa, A. Tobias, et al. 2014. Global variation in the effects of ambient temperature on mortality: a systematic evaluation. Epidemiology. 10.1097/ede.0000000000000165 [Guo et al., 2014]
 
 17. <a id="elsevier-bib17"></a>Y. Honda, M. Kabuto, M. Ono, I. Uchiyama. 2007. Determination of optimum daily maximum temperature using climate data. Environ. Health Prev. Med. 10.1265/ehpm.12.209 [Honda et al., 2007]
 
-18. <a id="elsevier-bib18"></a>Y. Honda, M. Kondo, G. McGregor, H. Kim, Y.L. Guo, Y. Hijioka. 2013. Heat-related mortality risk model for climate change impact projection. Environ. Health Prev. Med. 10.1007/s12199-013-0354-6 [Honda et al., 2013]
+18. <a id="elsevier-bib18"></a>Y. Honda, M. Kondo, G. McGregor, H. Kim, Y.L. Guo, Y. Hijioka, et al. 2013. Heat-related mortality risk model for climate change impact projection. Environ. Health Prev. Med. 10.1007/s12199-013-0354-6 [Honda et al., 2013]
 
 19. <a id="elsevier-bib19"></a>O.M. Hyatt, B. Lemke, T. Kjellstrom. 2010. Regional maps of occupational heat exposure: past, present, and potential future. Glob. Health Action. 10.3402/gha.v3i0.5715 [Hyatt et al., 2010]
 
-20. <a id="elsevier-bib20"></a>ICSU (International Council for Science), 2014. Future earth 2025 vision. Available: 〈www.futureearth.org/〉 (Accessed 11 May 2018). [ICSU (International Council for Science), 2014]
+20. <a id="elsevier-bib20"></a>ICSU (International Council for Science), 2014. Future earth 2025 vision. Available: [〈www.futureearth.org/〉](http://www.futureearth.org/) (Accessed 11 May 2018). [ICSU (International Council for Science), 2014]
 
 21. <a id="elsevier-bib21"></a>IPCC (Intergovernmental Panel on Climate Change). 2014. C.B. Field, V.R. Barros, D.J. Dokken, K.J. Mach, M.D. Mastrandrea, T.E. Bilir, M. Chatterjee, K.L. Ebi, Y.O. Estrada, R.C. Genova, B. Girma, E.S. Kissel, A.N. Levy, S. MacCracken, P.R. Mastrandrea, L.L. White (eds.), Climate Change 2014: Impacts, Adaptation, and Vulnerability. Part A: Global and Aspects. Contribution of Working Group II to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change., Cambridge University Press, Cambridge, United Kingdom and New York, NY, USA: 1132 [IPCC (Intergovernmental Panel on Climate Change), 2014]
 
-22. <a id="elsevier-bib22"></a>ISO (International Standards Organization), 2017. Ergonomics of the thermal environment – assessment of heat stress using the WBGT (wet bulb globe temperature) index. Available: 〈https://www.iso.org/standard/67188.html〉 (Accessed 11 May 2018). [ISO (International Standards Organization), 2017]
+22. <a id="elsevier-bib22"></a>ISO (International Standards Organization), 2017. Ergonomics of the thermal environment – assessment of heat stress using the WBGT (wet bulb globe temperature) index. Available: [〈https://www.iso.org/standard/67188.html〉](https://www.iso.org/standard/67188.html) (Accessed 11 May 2018). [ISO (International Standards Organization), 2017]
 
-23. <a id="elsevier-bib23"></a>Japanese Ministry of the Environment, 2018. Homepage: Heat illness prevention information. Available: 〈http://www.wbgt.env.go.jp/en/〉 (Accessed 11 May 2018). [Japanese Ministry of the Environment, 2018]
+23. <a id="elsevier-bib23"></a>Japanese Ministry of the Environment, 2018. Homepage: Heat illness prevention information. Available: [〈http://www.wbgt.env.go.jp/en/〉](http://www.wbgt.env.go.jp/en/) (Accessed 11 May 2018). [Japanese Ministry of the Environment, 2018]
 
 24. <a id="elsevier-bib24"></a>R. Kaiser, A. Le Tertre, J. Schwartz, C.A. Gotway, W.R. Daley, C.H. Rubin. 2007. The effect of the 1995 heat wave in Chicago on all-cause and cause-specific mortality. Am. J. Public Health 97, Suppl 1: S158-S162 [Kaiser et al., 2007]
 
 25. <a id="elsevier-bib25"></a>T. Kakamu, K. Wada, D.R. Smith, S. Endo, T. Fukushima. 2017. Preventing heat illness in the anticipated hot climate of the Tokyo 2020 summer Olympic Games. Environ. Health Prev. Med., 22: 68 [Kakamu et al., 2017]
 
-26. <a id="elsevier-bib26"></a>K. Knowlton, M. Rotkin-Ellman, G. King, H.G. Margolis, D. Smith, G. Solomon. 2009. The 2006 California heat wave: impacts on hospitalizations and emergency department visits. Environ. Health Perspect., 117: 61-67 [Knowlton et al., 2009]
+26. <a id="elsevier-bib26"></a>K. Knowlton, M. Rotkin-Ellman, G. King, H.G. Margolis, D. Smith, G. Solomon, et al. 2009. The 2006 California heat wave: impacts on hospitalizations and emergency department visits. Environ. Health Perspect., 117: 61-67 [Knowlton et al., 2009]
 
-27. <a id="elsevier-bib27"></a>A. Le Tertre, A. Lefranc, D. Eilstein, C. Declercq, S. Medina, M. Blanchard. 2006. Impact of the 2003 heatwave on all-cause mortality in 9 French cities. Epidemiology. 10.1097/01.ede.0000187650.36636.1f [Le Tertre et al., 2006]
+27. <a id="elsevier-bib27"></a>A. Le Tertre, A. Lefranc, D. Eilstein, C. Declercq, S. Medina, M. Blanchard, et al. 2006. Impact of the 2003 heatwave on all-cause mortality in 9 French cities. Epidemiology. 10.1097/01.ede.0000187650.36636.1f [Le Tertre et al., 2006]
 
 28. <a id="elsevier-bib28"></a>K.L. Lee, Y.H. Chan, T.C. Lee, W.B. Goggins, E.Y. Chan. 2016. The development of the Hong Kong Heat Index for enhancing the heat stress information service of the Hong Kong Observatory. Int. J. Biometeorol., 60: 1029-1039 [Lee et al., 2016]
 
@@ -409,23 +409,23 @@ Supplementary data associated with this article can be found in the online versi
 
 33. <a id="elsevier-bib33"></a>G. Mastrangelo, U. Fedeli, C. Visentin, G. Milan, E. Fadda, P. Spolaore. 2007. Pattern and determinants of hospitalization during heat waves: an ecologic study. BMC Public Health. 10.1186/1471-2458-7-200 [Mastrangelo et al., 2007]
 
-34. <a id="elsevier-bib34"></a>P. Michelozzi, F.K. de' Donato, A.M. Bargagli, D. D'Ippoliti, M. De Sario, C. Marino. 2010. Surveillance of summer mortality and preparedness to reduce the health impact of heat waves in Italy. Int. J. Environ. Res. Public Health. 10.3390/ijerph7052256 [Michelozzi et al., 2010]
+34. <a id="elsevier-bib34"></a>P. Michelozzi, F.K. de' Donato, A.M. Bargagli, D. D'Ippoliti, M. De Sario, C. Marino, et al. 2010. Surveillance of summer mortality and preparedness to reduce the health impact of heat waves in Italy. Int. J. Environ. Res. Public Health. 10.3390/ijerph7052256 [Michelozzi et al., 2010]
 
 35. <a id="elsevier-bib35"></a>W.-H. Pan, L.-A. Li, M.-J. Tsai. 1995. Temperature extremes and mortality from coronary heart disease and cerebral infarction in elderly Chinese. Lancet. 10.1016/s0140-6736(95)90341-0 [Pan et al., 1995]
 
-36. <a id="elsevier-bib36"></a>M. Pascal, K. Laaidi, M. Ledrans, E. Baffert, C. Caserio-Schonemann, A. Le Tertre. 2006. France's heat health watch warning system. Int. J. Biometeorol. 10.1007/s00484-005-0003-x [Pascal et al., 2006]
+36. <a id="elsevier-bib36"></a>M. Pascal, K. Laaidi, M. Ledrans, E. Baffert, C. Caserio-Schonemann, A. Le Tertre, et al. 2006. France's heat health watch warning system. Int. J. Biometeorol. 10.1007/s00484-005-0003-x [Pascal et al., 2006]
 
 37. <a id="elsevier-bib37"></a>D.B. Petitti, D.M. Hondula, S. Yang, S.L. Harlan, G. Chowell. 2016. Multiple trigger points for quantifying heat-health impacts: new evidence from a hot climate. Environ. Health Perspect. 10.1289/ehp.1409119 [Petitti et al., 2016]
 
-38. <a id="elsevier-bib38"></a>M.A. Sarath Chandran, A.V.M. Subba Rao, V.M. Sandeep, V.P. Pramod, P. Pani, V.U.M. Rao. 2017. Indian summer heat wave of 2015: a biometeorological analysis using half hourly automatic weather station data with special reference to Andhra Pradesh. Int. J. Biometeorol. 10.1007/s00484-016-1286-9 [Sarath Chandran et al., 2017]
+38. <a id="elsevier-bib38"></a>M.A. Sarath Chandran, A.V.M. Subba Rao, V.M. Sandeep, V.P. Pramod, P. Pani, V.U.M. Rao, et al. 2017. Indian summer heat wave of 2015: a biometeorological analysis using half hourly automatic weather station data with special reference to Andhra Pradesh. Int. J. Biometeorol. 10.1007/s00484-016-1286-9 [Sarath Chandran et al., 2017]
 
-39. <a id="elsevier-bib39"></a>J.C. Semenza, C.H. Rubin, K.H. Falter, J.D. Selanikio, W.D. Flanders, H.L. Howe. 1996. Heat-related deaths during the July 1995 heat wave in Chicago. N. Engl. J. Med. 10.1056/nejm199607113350203 [Semenza et al., 1996]
+39. <a id="elsevier-bib39"></a>J.C. Semenza, C.H. Rubin, K.H. Falter, J.D. Selanikio, W.D. Flanders, H.L. Howe, et al. 1996. Heat-related deaths during the July 1995 heat wave in Chicago. N. Engl. J. Med. 10.1056/nejm199607113350203 [Semenza et al., 1996]
 
 40. <a id="elsevier-bib40"></a>J.C. Semenza, J.E. McCullough, W.D. Flanders, M.A. McGeehin, J.R. Lumpkin. 1999. Excess hospital admissions during the July 1995 heat wave in Chicago. J. Prev. Med. 10.1016/s0749-3797(99)00025-2 [Semenza et al., 1999]
 
 41. <a id="elsevier-bib41"></a>S.C. Sheridan, S. Lin. 2014. Assessing variability in the impacts of heat on health outcomes in New York City over time, season, and heat-wave duration. Ecohealth. 10.1007/s10393-014-0970-7 [Sheridan and Lin, 2014]
 
-42. <a id="elsevier-bib42"></a>K.R. Smith, A. Woodward, D. Campbell-Lendrum, D.D. Chadee, Y. Honda, Q. Liu. 2014. Human health: impacts, adaptation, and co-benefits. C.B. Field, V.R. Barros, D.J. Dokken, K.J. Mach, M.D. Mastrandrea, T.E. Bilir, M. Chatterjee, K.L. Ebi, Y.O. Estrada, R.C. Genova, B. Girma, E.S. Kissel, A.N. Levy, S. MacCracken, P.R. Mastrandrea, L.L. White (eds.), Climate Change 2014: Impacts, Adaptation, and Vulnerability. Part A: Global and Sectoral Aspects. Contribution of Working Group II to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change, Cambridge University Press, Cambridge, United Kingdom and New York, NY, USA: 709-754 [Smith et al., 2014]
+42. <a id="elsevier-bib42"></a>K.R. Smith, A. Woodward, D. Campbell-Lendrum, D.D. Chadee, Y. Honda, Q. Liu, et al. 2014. Human health: impacts, adaptation, and co-benefits. C.B. Field, V.R. Barros, D.J. Dokken, K.J. Mach, M.D. Mastrandrea, T.E. Bilir, M. Chatterjee, K.L. Ebi, Y.O. Estrada, R.C. Genova, B. Girma, E.S. Kissel, A.N. Levy, S. MacCracken, P.R. Mastrandrea, L.L. White (eds.), Climate Change 2014: Impacts, Adaptation, and Vulnerability. Part A: Global and Sectoral Aspects. Contribution of Working Group II to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change, Cambridge University Press, Cambridge, United Kingdom and New York, NY, USA: 709-754 [Smith et al., 2014]
 
 43. <a id="elsevier-bib43"></a>J.T. Spector, P.E. Sheffield. 2014. Re-evaluating occupational heat stress in a changing climate. Ann. Occup. Hyg. 10.1093/annhyg/meu073 [Spector and Sheffield, 2014]
 
@@ -433,21 +433,21 @@ Supplementary data associated with this article can be found in the online versi
 
 45. <a id="elsevier-bib45"></a>T.I. Sung, P.C. Wu, S.C. Lung, C.Y. Lin, M.J. Chen, H.J. Su. 2013. Relationship between heat index and mortality of 6 major cities in Taiwan. Sci. Total Environ. 10.1016/j.scitotenv.2012.09.068 [Sung et al., 2013]
 
-46. <a id="elsevier-bib46"></a>Taiwan National Development Council, 2018. Government website open information announcement. Available: 〈https://data.gov.tw/en〉 (Accessed 11 May 2018). [Taiwan National Development Council, 2018]
+46. <a id="elsevier-bib46"></a>Taiwan National Development Council, 2018. Government website open information announcement. Available: [〈https://data.gov.tw/en〉](https://data.gov.tw/en) (Accessed 11 May 2018). [Taiwan National Development Council, 2018]
 
-47. <a id="elsevier-bib47"></a>S.L. Tong, X.Y. Wang, G. FitzGerald, D. McRae, G. Neville, V. Tippett. 2014. Development of health risk-based metrics for defining a heatwave: a time series study in Brisbane, Australia. BMC Public Health. 10.1186/1471-2458-14-435. (Online May) [Tong et al., 2014]
+47. <a id="elsevier-bib47"></a>S.L. Tong, X.Y. Wang, G. FitzGerald, D. McRae, G. Neville, V. Tippett, et al. 2014. Development of health risk-based metrics for defining a heatwave: a time series study in Brisbane, Australia. BMC Public Health. 10.1186/1471-2458-14-435. (Online May) [Tong et al., 2014]
 
-48. <a id="elsevier-bib48"></a>UN (United Nations), 2018. Sustainable Development Goals (SDGs). Available: 〈https://www.un.org/sustainabledevelopment/〉 (Accessed 11May 2018). [UN (United Nations), 2018]
+48. <a id="elsevier-bib48"></a>UN (United Nations), 2018. Sustainable Development Goals (SDGs). Available: [〈https://www.un.org/sustainabledevelopment/〉](https://www.un.org/sustainabledevelopment/) (Accessed 11May 2018). [UN (United Nations), 2018]
 
 49. <a id="elsevier-bib49"></a>WHO (World Health Organization). 2014. Quantitative risk assessment of the effects of climate change on selected causes of death. S. Hales, S. Kovats, S. Lloyd, D. Campbell-Lendrum (eds.), 2030s and 2050s, World Health Organization (WHO) [WHO (World Health Organization), 2014]
 
-50. <a id="elsevier-bib50"></a>S. Williams, M. Nitschke, T. Sullivan, G.R. Tucker, P. Weinstein, D.L. Pisaniello. 2012. Heat and health in Adelaide, South Australia: assessment of heat thresholds and temperature relationships. Sci. Total Environ. 10.1016/j.scitotenv.2011.11.038 [Williams et al., 2012]
+50. <a id="elsevier-bib50"></a>S. Williams, M. Nitschke, T. Sullivan, G.R. Tucker, P. Weinstein, D.L. Pisaniello, et al. 2012. Heat and health in Adelaide, South Australia: assessment of heat thresholds and temperature relationships. Sci. Total Environ. 10.1016/j.scitotenv.2011.11.038 [Williams et al., 2012]
 
 51. <a id="elsevier-bib51"></a>WMO and WHO (World Meteorological Organization and World Health Organization). 2015. G.R. McGregor, P.E., K. Bessemoulin, B. Menne (eds.), Heatwaves and Health: Guidance on Warning-System Development, World Meteorological Organization(WMO) [WMO and WHO (World Meteorological Organization and World Health Organization), 2015]
 
 52. <a id="elsevier-bib52"></a>S.N. Wood. 2006. Generalized Additive Models: An Introduction with R. Chapman and Hall/CRC [Wood, 2006]
 
-53. <a id="elsevier-bib53"></a>Y. Xia, Y. Li, D. Guan, D.M. Tinoco, J. Xia, Z. Yan. 2018. Assessment of the economic impacts of heat waves: a case study of Nanjing, China. J. Clean. Prod. 10.1016/j.jclepro.2017.10.069 [Xia et al., 2018]
+53. <a id="elsevier-bib53"></a>Y. Xia, Y. Li, D. Guan, D.M. Tinoco, J. Xia, Z. Yan, et al. 2018. Assessment of the economic impacts of heat waves: a case study of Nanjing, China. J. Clean. Prod. 10.1016/j.jclepro.2017.10.069 [Xia et al., 2018]
 
 54. <a id="elsevier-bib54"></a>Z. Xu, R.A. Etzel, H. Su, C. Huang, Y. Guo, S. Tong. 2012. Impact of ambient temperature on children's health: a systematic review. Environ. Res., 117: 120-131 [Xu et al., 2012]
 

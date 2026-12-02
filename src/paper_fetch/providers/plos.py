@@ -278,10 +278,28 @@ def parse_plos_xml(
         ),
         "",
     )
+    journal = _plos_journal_path_from_url(source_url)
+    if not journal and (match := PLOS_DOI_JOURNAL_PATTERN.match(doi)):
+        journal = PLOS_JOURNAL_PATHS.get(match.group("code"))
+    ref_ids = {ref.get("id") for ref in iter_descendants(root, "ref") if ref.get("id")}
     for owner in root.iter():
         owner_tag = xml_local_name(owner.tag)
         if owner_tag not in {"inline-formula", "disp-formula", "fig", "table-wrap"}:
             continue
+        if owner_tag in {"fig", "table-wrap"}:
+            for xref in iter_descendants(owner, "xref"):
+                rid = xref.get("rid")
+                if (
+                    xref.get("ref-type") == "bibr"
+                    and rid in ref_ids
+                    and doi
+                    and journal
+                ):
+                    xref.tag = "ext-link"
+                    xref.set(
+                        XLINK_HREF,
+                        f"{PLOS_HOST}/{journal}/article?id={doi}#{rid}",
+                    )
         for graphic in owner.iter():
             if xml_local_name(graphic.tag) not in {"graphic", "inline-graphic"}:
                 continue

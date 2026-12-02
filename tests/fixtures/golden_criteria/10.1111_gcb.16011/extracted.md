@@ -6,18 +6,22 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12691
+token_estimate: 12727
 ---
 
 # Vegetation green-up date is more sensitive to permafrost degradation than climate change in spring across the northern permafrost region
 
 ### Jian Wang
 
+[orcid.org/0000-0003-0813-5965](https://orcid.org/0000-0003-0813-5965)
+
 Department of Geography, The Ohio State University, Columbus, Ohio, USA
 
 ### Desheng Liu
 
 Corresponding Author
+
+[orcid.org/0000-0002-6088-5985](https://orcid.org/0000-0002-6088-5985)
 
 Department of Geography, The Ohio State University, Columbus, Ohio, USA
 

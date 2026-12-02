@@ -6,7 +6,7 @@ source: "science"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 5569
+token_estimate: 5687
 ---
 
 # Magma accumulation at depths of prior rhyolite storage beneath Yellowstone Caldera
@@ -87,37 +87,37 @@ References ([*32*](https://www.science.org/doi/10.1126/science.ade0347#R32)–[*
 
 [science.ade0347\_sm.pdf, PDF (1.93 MB)](https://www.science.org/doi/suppl/10.1126/science.ade0347/suppl_file/science.ade0347_sm.pdf)
 
-**Ross Maguire**
+**Ross Maguire** [https://orcid.org/0000-0002-0822-8849](https://orcid.org/0000-0002-0822-8849)
 
 Department of Geology, School of Earth, Society, and Environment, University of Illinois, Urbana, IL, USA.
 
 **Ross Maguire** Roles: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Software, Supervision, Validation, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Brandon Schmandt**
+**Brandon Schmandt** [https://orcid.org/0000-0003-1049-9020](https://orcid.org/0000-0003-1049-9020)
 
 Department of Earth and Planetary Sciences, University of New Mexico, Albuquerque, NM, USA.
 
 **Brandon Schmandt** Roles: Conceptualization, Funding acquisition, Project administration, Resources, Supervision, Visualization, Writing - original draft, and Writing - review & editing.
 
-**Jiaqi Li**
+**Jiaqi Li** [https://orcid.org/0000-0001-7525-5401](https://orcid.org/0000-0001-7525-5401)
 
 Department of Earth, Planetary, and Space Sciences, University of California, Los Angeles, Los Angeles, CA, USA.
 
 **Jiaqi Li** Roles: Methodology, Resources, Software, Validation, and Writing - review & editing.
 
-**Chengxin Jiang**
+**Chengxin Jiang** [https://orcid.org/0000-0002-8768-2782](https://orcid.org/0000-0002-8768-2782)
 
 Department of Earth Sciences, Australian National University, Canberra, Australia.
 
 **Chengxin Jiang** Roles: Software and Writing - review & editing.
 
-**Guoliang Li**
+**Guoliang Li** [https://orcid.org/0000-0001-8601-8946](https://orcid.org/0000-0001-8601-8946)
 
 Southern California Earthquake Center, University of Southern California, Los Angeles CA, USA.
 
 **Guoliang Li** Roles: Methodology, Software, and Writing - review & editing.
 
-**Justin Wilgus**
+**Justin Wilgus** [https://orcid.org/0000-0001-9239-1579](https://orcid.org/0000-0001-9239-1579)
 
 Department of Earth and Planetary Sciences, University of New Mexico, Albuquerque, NM, USA.
 

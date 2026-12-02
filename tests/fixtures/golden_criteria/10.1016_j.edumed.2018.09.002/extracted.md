@@ -199,7 +199,7 @@ A la Fundación Universitaria Autónoma de las Américas por facilitar el prést
 
 3. <a id="elsevier-bib0130"></a>M. Vasco-Ramírez. 2014. Resucitación cardiopulmonar y cerebral en la embarazada. Al final del colapso materno. Rev Colomb Obstetr Ginecol., 65: 228-242
 
-4. <a id="elsevier-bib0135"></a>L.A. Urrego, D.P. Cárdenas, J.F. Velázquez, A. Archila, M.A. Perdomo, D.A. Muñoz. 2012. Cesárea *perimortem* y reanimación materno-fetal en el Servicio de Urgencias. Reporte de caso y revisión de la literatura. Arch Med Urg Mex., 4: 131-135
+4. <a id="elsevier-bib0135"></a>L.A. Urrego, D.P. Cárdenas, J.F. Velázquez, A. Archila, M.A. Perdomo, D.A. Muñoz, et al. 2012. Cesárea *perimortem* y reanimación materno-fetal en el Servicio de Urgencias. Reporte de caso y revisión de la literatura. Arch Med Urg Mex., 4: 131-135
 
 5. <a id="elsevier-bib0140"></a>M.C. Matera. 2011. Cesárea *perimortem*: a propósito de un caso. Rev Hosp Mat Inf Ramón Sardá., 30: 122-126
 
@@ -231,9 +231,9 @@ A la Fundación Universitaria Autónoma de las Américas por facilitar el prést
 
 19. <a id="elsevier-bib0210"></a>L. Juguera. 2014. La simulación clínica como herramienta pedagógica. Rev Electrón Enferm., 33: 1-13
 
-20. <a id="elsevier-bib0215"></a>R. Brydges, J. Manzone, D. Shanks, R. Hatala, S.J. Hamstra, B. Zendejas. 2015. Aprendizaje autorregulado en la formación basada en simulación: una revisión sistemática y un metaanálisis. Med Educ., 49: 368-378
+20. <a id="elsevier-bib0215"></a>R. Brydges, J. Manzone, D. Shanks, R. Hatala, S.J. Hamstra, B. Zendejas, et al. 2015. Aprendizaje autorregulado en la formación basada en simulación: una revisión sistemática y un metaanálisis. Med Educ., 49: 368-378
 
-21. <a id="elsevier-bib0220"></a>M.A. Kinney, C.H. Rose, K.D. Traynor, E. Deutsch, H.U. Memon, S. Tanouye. 2012. Partos de urgencia por cesárea: lecciones aprendidas en el trabajo de equipo y la seguridad del paciente. BMC Res Notes., 5: 412
+21. <a id="elsevier-bib0220"></a>M.A. Kinney, C.H. Rose, K.D. Traynor, E. Deutsch, H.U. Memon, S. Tanouye, et al. 2012. Partos de urgencia por cesárea: lecciones aprendidas en el trabajo de equipo y la seguridad del paciente. BMC Res Notes., 5: 412
 
 22. <a id="elsevier-bib0225"></a>Jedd Roe E. Parto por cesárea perimortem: resumen, técnica y preparación. 2017 [consultado 6 marzo 2018]. Disponible en: https://emedicine.medscape.com/article/83059-overview.‘13 Hernández Sampieri, R. Metodología de la Investigación. Quinta edición. México; 2016.
 
