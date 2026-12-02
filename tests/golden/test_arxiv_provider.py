@@ -7,25 +7,24 @@ import tarfile
 import tempfile
 import unittest
 from dataclasses import replace
-from datetime import datetime
 from pathlib import Path
-from types import SimpleNamespace
 from unittest import mock
-from xml.sax.saxutils import escape
 
 from paper_fetch import service as paper_fetch
-from paper_fetch.arxiv_id import canonical_arxiv_html_url, canonical_arxiv_pdf_url
+from paper_fetch.arxiv_id import (
+    canonical_arxiv_abs_url,
+    canonical_arxiv_html_url,
+    canonical_arxiv_pdf_url,
+)
 from paper_fetch.extraction.html import assets as html_assets
-from paper_fetch.http import RequestErrorCategory
+from paper_fetch.http import RequestErrorCategory, RequestFailure
 from paper_fetch.models import article_from_markdown
 from paper_fetch.providers import (
     _arxiv_asset_strategy,
     _arxiv_assets,
-    _arxiv_atom,
     _arxiv_html,
 )
 from paper_fetch.providers._html_section_markdown import render_container_markdown
-from paper_fetch.providers.arxiv import ArxivClient
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.tracing import trace_event
 from tests.golden_criteria import (
@@ -39,6 +38,7 @@ from tests.support._paper_fetch_support import (
     http_response,
 )
 from tests.support.acquired_publisher_inputs import _record, _response
+from tests.support.arxiv_browser_replay import abstract_html, replay_client
 from tests.support.markdown_presentation import visible_markdown
 from tests.support.trace import trace_facts
 
@@ -104,61 +104,24 @@ def _source_tar(files: dict[str, bytes]) -> bytes:
     return buffer.getvalue()
 
 
-def _atom_feed_from_raw_result(raw: dict) -> bytes:
-    categories = "\n".join(
-        f'    <category term="{escape(str(category))}" />'
-        for category in raw.get("categories", [])
+def _abstract_from_raw_result(raw):
+    return abstract_html(
+        raw["short_id"],
+        title=raw["title"],
+        authors=raw["authors"],
+        summary=raw["summary"],
+        subjects=raw["categories"],
+        external_doi=raw.get("doi") or "",
     )
-    authors = "\n".join(
-        f"    <author><name>{escape(str(author))}</name></author>"
-        for author in raw.get("authors", [])
-    )
-    primary_category = escape(str(raw.get("primary_category") or ""))
-    comment = (
-        f"    <arxiv:comment>{escape(str(raw['comment']))}</arxiv:comment>\n"
-        if raw.get("comment")
-        else ""
-    )
-    journal_ref = (
-        f"    <arxiv:journal_ref>{escape(str(raw['journal_ref']))}</arxiv:journal_ref>\n"
-        if raw.get("journal_ref")
-        else ""
-    )
-    doi = (
-        f"    <arxiv:doi>{escape(str(raw['doi']))}</arxiv:doi>\n"
-        if raw.get("doi")
-        else ""
-    )
-    pdf_url = escape(str(raw.get("pdf_url") or ""))
-    return f"""<?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
-  <entry>
-    <id>{escape(str(raw.get("entry_id") or ""))}</id>
-    <updated>{escape(str(raw.get("updated") or ""))}</updated>
-    <published>{escape(str(raw.get("published") or ""))}</published>
-    <title>{escape(str(raw.get("title") or ""))}</title>
-    <summary>{escape(str(raw.get("summary") or ""))}</summary>
-{authors}
-{comment}{journal_ref}{doi}    <arxiv:primary_category term="{primary_category}" />
-{categories}
-    <link href="{escape(str(raw.get("entry_id") or ""))}" rel="alternate" type="text/html" />
-    <link title="pdf" href="{pdf_url}" rel="related" type="application/pdf" />
-  </entry>
-</feed>
-""".encode()
 
 
-def _atom_feed_from_fixture(arxiv_id: str) -> bytes:
-    return _atom_feed_from_raw_result(_api_payload(arxiv_id)["raw_result"])
-
-
-def _api_atom_response(
-    arxiv_id: str, *, body: bytes | None = None
-) -> dict[str, object]:
+def _abstract_response(arxiv_id, *, body=None):
     return http_response(
-        _arxiv_atom.ARXIV_API_URL,
-        body if body is not None else _atom_feed_from_fixture(arxiv_id),
-        "application/atom+xml",
+        canonical_arxiv_abs_url(arxiv_id),
+        body
+        if body is not None
+        else _abstract_from_raw_result(_api_payload(arxiv_id)["raw_result"]),
+        "text/html",
     )
 
 
@@ -171,52 +134,6 @@ ARXIV_ANCILLARY_PAGES = {
     )
     for arxiv_id in ("0811.2625v2", "2606.00587v2", "0905.2326v2")
 }
-
-
-class ReplayArxivResult:
-    def __init__(self, raw: dict) -> None:
-        self.entry_id = raw["entry_id"]
-        self.updated = datetime.fromisoformat(raw["updated"])
-        self.published = datetime.fromisoformat(raw["published"])
-        self.title = raw["title"]
-        self.authors = [SimpleNamespace(name=name) for name in raw["authors"]]
-        self.summary = raw["summary"]
-        self.comment = raw.get("comment")
-        self.journal_ref = raw.get("journal_ref")
-        self.doi = raw.get("doi")
-        self.primary_category = raw["primary_category"]
-        self.categories = list(raw["categories"])
-        self.pdf_url = raw["pdf_url"]
-        self._short_id = raw["short_id"]
-
-    def get_short_id(self) -> str:
-        return self._short_id
-
-
-class ReplayArxivApiClient:
-    def __init__(self, payloads: dict[str, dict]) -> None:
-        self.payloads = payloads
-        self.queries: list[list[str]] = []
-
-    def results(self, search):
-        ids = list(search.id_list)
-        self.queries.append(ids)
-        for arxiv_id in ids:
-            payload = self.payloads.get(arxiv_id)
-            if payload is not None:
-                yield ReplayArxivResult(payload["raw_result"])
-
-
-class FailingArxivApiClient:
-    def __init__(self, message: str = "temporary API EOF") -> None:
-        self.message = message
-        self.queries: list[list[str]] = []
-
-    def results(self, search):
-        ids = list(search.id_list)
-        self.queries.append(ids)
-        raise RuntimeError(self.message)
-        yield  # pragma: no cover
 
 
 def _html_transport(
@@ -234,7 +151,9 @@ def _html_transport(
             html_body if html_body is not None else _fixture_html(arxiv_id),
             html_content_type,
         ),
-        ("GET", _arxiv_atom.ARXIV_API_URL): _api_atom_response(arxiv_id, body=api_body),
+        ("GET", canonical_arxiv_abs_url(arxiv_id)): _abstract_response(
+            arxiv_id, body=api_body
+        ),
     }
     responses.update(extra_responses or {})
     return RecordingTransport(responses)
@@ -264,7 +183,7 @@ def _html_then_pdf_transport(
             ("GET", pdf_url): http_response(
                 pdf_url, _fixture_pdf(arxiv_id), "application/pdf"
             ),
-            ("GET", _arxiv_atom.ARXIV_API_URL): _api_atom_response(arxiv_id),
+            ("GET", canonical_arxiv_abs_url(arxiv_id)): _abstract_response(arxiv_id),
         }
     )
 
@@ -311,43 +230,29 @@ def _multiline_plain_prose_blocks(markdown_text: str) -> list[str]:
 
 
 class ArxivProviderTests(unittest.TestCase):
-    def test_fetch_metadata_uses_replayed_arxiv_api_result(self) -> None:
-        api_client = ReplayArxivApiClient(
-            {"2605.06663v1": _api_payload("2605.06663v1")}
+    def test_metadata_from_archived_versioned_abstract(self):
+        version = "2606.00587v2"
+        url = canonical_arxiv_abs_url(version)
+        page = golden_criteria_asset(
+            _doi(version), "acquisition/abstract-page.html"
+        ).read_bytes()
+        browser = RecordingTransport(
+            {("GET", url): http_response(url, page, "text/html")}
         )
-        client = ArxivClient(RecordingTransport({}), {}, api_client=api_client)
-
-        metadata = client.fetch_metadata({"doi": _doi("2605.06663v1")})
-
-        self.assertEqual(metadata["provider"], "arxiv")
-        self.assertEqual(metadata["official_provider"], True)
-        self.assertEqual(metadata["doi"], _doi("2605.06663v1"))
-        self.assertEqual(metadata["arxiv_id"], "2605.06663v1")
+        metadata = replay_client(browser, {}).fetch_metadata({"doi": _doi(version)})
+        self.assertEqual(metadata["arxiv_id"], version)
+        self.assertEqual(metadata["authors"], ["Subir Majumder"])
         self.assertEqual(
-            metadata["landing_page_url"], "https://arxiv.org/abs/2605.06663v1"
+            metadata["title"],
+            "Hashprice moderates the electricity demand response of Bitcoin miners",
         )
-        self.assertEqual(metadata["html_url"], "https://arxiv.org/html/2605.06663v1")
-        self.assertEqual(metadata["pdf_url"], "https://arxiv.org/pdf/2605.06663v1")
-        self.assertNotIn("source_url", metadata)
-        self.assertEqual(
-            [link["url"] for link in metadata["fulltext_links"]],
-            [
-                "https://arxiv.org/html/2605.06663v1",
-                "https://arxiv.org/pdf/2605.06663v1",
-            ],
-        )
-        self.assertEqual(api_client.queries, [["2605.06663v1"]])
-
-    def test_fetch_metadata_rejects_api_result_for_different_arxiv_id(self) -> None:
-        api_client = ReplayArxivApiClient(
-            {"2605.06663v1": _api_payload("2605.06665v1")}
-        )
-        client = ArxivClient(RecordingTransport({}), {}, api_client=api_client)
-
-        with self.assertRaises(ProviderFailure) as raised:
-            client.fetch_metadata({"arxiv_id": "2605.06663v1"})
-
-        self.assertEqual(raised.exception.code, "identity_mismatch")
+        self.assertTrue(metadata["abstract"].startswith("Large controllable loads"))
+        self.assertEqual(metadata["categories"], ["econ.EM", "cs.ET", "eess.SY"])
+        self.assertEqual(metadata["publication_dates"][0]["value"], "2026-05-30")
+        self.assertEqual(metadata["updated"], "2026-06-03")
+        self.assertEqual(metadata["doi"], _doi(version))
+        self.assertIsNone(metadata["external_doi"])
+        self.assertEqual([call["url"] for call in browser.calls], [url])
 
     def test_arxiv_route_fixtures_have_expected_html_or_pdf_assets(self) -> None:
         for arxiv_id in HTML_ROUTE_IDS:
@@ -396,13 +301,13 @@ class ArxivProviderTests(unittest.TestCase):
                         (_fixture_dir(arxiv_id) / "expected.json").is_file()
                     )
 
-    def test_html_success_requests_official_html_then_default_api_enrichment(
+    def test_abstract_then_official_html(
         self,
     ) -> None:
         arxiv_id = "2605.06663v1"
         metadata = _metadata(arxiv_id)
         transport = _html_transport(arxiv_id)
-        client = ArxivClient(transport, {})
+        client = replay_client(transport, {})
 
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         article = client.to_article_model(metadata, raw_payload)
@@ -418,11 +323,7 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertEqual(raw_payload.warnings, [])
         self.assertEqual(
             [call["url"] for call in transport.calls],
-            [canonical_arxiv_html_url(arxiv_id), _arxiv_atom.ARXIV_API_URL],
-        )
-        self.assertEqual(
-            transport.calls[-1]["query"],
-            {"id_list": arxiv_id, "max_results": "1"},
+            [canonical_arxiv_abs_url(arxiv_id), canonical_arxiv_html_url(arxiv_id)],
         )
 
     def test_html_404_directly_requests_pdf_fallback(self) -> None:
@@ -430,11 +331,12 @@ class ArxivProviderTests(unittest.TestCase):
             with self.subTest(arxiv_id=arxiv_id):
                 metadata = _metadata(arxiv_id)
                 transport = _html_404_then_pdf_transport(arxiv_id)
-                client = ArxivClient(transport, {})
+                client = replay_client(transport, {})
 
                 raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
                 article = client.to_article_model(metadata, raw_payload)
 
+                self.assertEqual(raw_payload.content.route_name, "browser_pdf")
                 self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
                 self.assertEqual(article.source, "arxiv_pdf")
                 self.assertEqual(article.quality.content_kind, "fulltext")
@@ -452,9 +354,9 @@ class ArxivProviderTests(unittest.TestCase):
                 self.assertEqual(
                     [call["url"] for call in transport.calls],
                     [
+                        canonical_arxiv_abs_url(arxiv_id),
                         metadata["html_url"],
                         metadata["pdf_url"],
-                        _arxiv_atom.ARXIV_API_URL,
                     ],
                 )
                 self.assertIn("html:", raw_payload.content.html_failure_message)
@@ -486,7 +388,7 @@ class ArxivProviderTests(unittest.TestCase):
             html_body=b"not an html document",
             html_content_type="application/octet-stream",
         )
-        client = ArxivClient(transport, {})
+        client = replay_client(transport, {})
 
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         article = client.to_article_model(metadata, raw_payload)
@@ -503,7 +405,11 @@ class ArxivProviderTests(unittest.TestCase):
         )
         self.assertEqual(
             [call["url"] for call in transport.calls],
-            [metadata["html_url"], metadata["pdf_url"], _arxiv_atom.ARXIV_API_URL],
+            [
+                canonical_arxiv_abs_url(arxiv_id),
+                metadata["html_url"],
+                metadata["pdf_url"],
+            ],
         )
 
     def test_insufficient_html_body_directly_requests_pdf_fallback(self) -> None:
@@ -514,7 +420,7 @@ class ArxivProviderTests(unittest.TestCase):
             b"<p>Too short.</p></article></body></html>"
         )
         transport = _html_then_pdf_transport(arxiv_id, html_body=short_html)
-        client = ArxivClient(transport, {})
+        client = replay_client(transport, {})
 
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         article = client.to_article_model(metadata, raw_payload)
@@ -537,7 +443,11 @@ class ArxivProviderTests(unittest.TestCase):
         )
         self.assertEqual(
             [call["url"] for call in transport.calls],
-            [metadata["html_url"], metadata["pdf_url"], _arxiv_atom.ARXIV_API_URL],
+            [
+                canonical_arxiv_abs_url(arxiv_id),
+                metadata["html_url"],
+                metadata["pdf_url"],
+            ],
         )
 
     def test_polluted_html_body_directly_requests_pdf_fallback(self) -> None:
@@ -555,7 +465,7 @@ class ArxivProviderTests(unittest.TestCase):
         </article></body></html>
         """.encode()
         transport = _html_then_pdf_transport(arxiv_id, html_body=polluted_html)
-        client = ArxivClient(transport, {})
+        client = replay_client(transport, {})
 
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         article = client.to_article_model(metadata, raw_payload)
@@ -570,14 +480,22 @@ class ArxivProviderTests(unittest.TestCase):
         )
         self.assertEqual(
             [call["url"] for call in transport.calls],
-            [metadata["html_url"], metadata["pdf_url"], _arxiv_atom.ARXIV_API_URL],
+            [
+                canonical_arxiv_abs_url(arxiv_id),
+                metadata["html_url"],
+                metadata["pdf_url"],
+            ],
         )
 
-    def test_api_transient_failure_with_arxiv_doi_uses_derived_html_url(self) -> None:
+    def test_abstract_transient_failure_with_arxiv_doi_uses_derived_html_url(
+        self,
+    ) -> None:
         arxiv_id = "2605.06663v1"
-        api_client = FailingArxivApiClient("temporary SSL EOF")
         transport = _html_transport(arxiv_id)
-        client = ArxivClient(transport, {}, api_client=api_client)
+        transport.responses[("GET", canonical_arxiv_abs_url(arxiv_id))] = (
+            RequestFailure(429, "Unavailable")
+        )
+        client = replay_client(transport, {})
 
         raw_payload = client.fetch_raw_fulltext(_doi(arxiv_id), {})
 
@@ -591,23 +509,24 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertNotIn("source_url", raw_payload.content.merged_metadata)
         self.assertTrue(
             any(
-                "arXiv API metadata retrieval failed" in warning
+                "arXiv abstract metadata unavailable" in warning
                 for warning in raw_payload.warnings
             )
         )
-        self.assertEqual(api_client.queries, [[arxiv_id]])
         self.assertEqual(
             [call["url"] for call in transport.calls],
-            [canonical_arxiv_html_url(arxiv_id)],
+            [canonical_arxiv_abs_url(arxiv_id), canonical_arxiv_html_url(arxiv_id)],
         )
 
-    def test_api_failure_uses_html_frontmatter_metadata_without_untitled_article(
+    def test_abstract_failure_uses_html_frontmatter_metadata_without_untitled_article(
         self,
     ) -> None:
         arxiv_id = "2605.06663v1"
-        api_client = FailingArxivApiClient("HTTP 429: Too Many Requests")
         transport = _html_transport(arxiv_id)
-        client = ArxivClient(transport, {}, api_client=api_client)
+        transport.responses[("GET", canonical_arxiv_abs_url(arxiv_id))] = (
+            RequestFailure(429, "Unavailable")
+        )
+        client = replay_client(transport, {})
 
         raw_payload = client.fetch_raw_fulltext(_doi(arxiv_id), {})
         article = client.to_article_model({}, raw_payload)
@@ -625,26 +544,26 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertNotIn("# Untitled Article", markdown)
         self.assertTrue(
             any(
-                "arXiv API metadata retrieval failed" in warning
+                "arXiv abstract metadata unavailable" in warning
                 for warning in raw_payload.warnings
             )
         )
-        self.assertEqual(api_client.queries, [[arxiv_id]])
         self.assertEqual(
             [call["url"] for call in transport.calls],
-            [canonical_arxiv_html_url(arxiv_id)],
+            [canonical_arxiv_abs_url(arxiv_id), canonical_arxiv_html_url(arxiv_id)],
         )
 
-    def test_api_metadata_success_takes_priority_over_html_frontmatter_metadata(
+    def test_abstract_metadata_success_takes_priority_over_html_frontmatter_metadata(
         self,
     ) -> None:
         arxiv_id = "2605.06663v1"
         payload = json.loads(json.dumps(_api_payload(arxiv_id)))
         payload["raw_result"]["title"] = "API Preferred Title"
         payload["raw_result"]["authors"] = ["API Author", "HTML Merge Author"]
-        api_client = ReplayArxivApiClient({arxiv_id: payload})
-        transport = _html_transport(arxiv_id)
-        client = ArxivClient(transport, {}, api_client=api_client)
+        transport = _html_transport(
+            arxiv_id, api_body=_abstract_from_raw_result(payload["raw_result"])
+        )
+        client = replay_client(transport, {})
 
         raw_payload = client.fetch_raw_fulltext(_doi(arxiv_id), {})
         article = client.to_article_model({}, raw_payload)
@@ -658,9 +577,8 @@ class ArxivProviderTests(unittest.TestCase):
             raw_payload.content.merged_metadata["title"],
             "Emo: Pretraining Mixture of Experts for Emergent Modularity",
         )
-        self.assertEqual(api_client.queries, [[arxiv_id]])
 
-    def test_default_api_enrichment_fills_authors_when_html_has_no_author_dom(
+    def test_abstract_enrichment_fills_authors_when_html_has_no_author_dom(
         self,
     ) -> None:
         arxiv_id = "2605.05255v1"
@@ -709,9 +627,9 @@ class ArxivProviderTests(unittest.TestCase):
         transport = _html_transport(
             arxiv_id,
             html_body=html_body,
-            api_body=_atom_feed_from_raw_result(api_raw),
+            api_body=_abstract_from_raw_result(api_raw),
         )
-        client = ArxivClient(transport, {})
+        client = replay_client(transport, {})
 
         raw_payload = client.fetch_raw_fulltext(_doi(arxiv_id), {})
         article = client.to_article_model({}, raw_payload)
@@ -725,16 +643,18 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertEqual(raw_payload.warnings, [])
         self.assertEqual(
             [call["url"] for call in transport.calls],
-            [canonical_arxiv_html_url(arxiv_id), _arxiv_atom.ARXIV_API_URL],
+            [canonical_arxiv_abs_url(arxiv_id), canonical_arxiv_html_url(arxiv_id)],
         )
 
-    def test_pdf_without_metadata_rejected_before_api_enrichment(
+    def test_pdf_without_verified_metadata_rejected(
         self,
     ) -> None:
         arxiv_id = "2006.11239v2"
-        api_client = FailingArxivApiClient("temporary export API timeout")
         transport = _html_404_then_pdf_transport(arxiv_id)
-        client = ArxivClient(transport, {}, api_client=api_client)
+        transport.responses[("GET", canonical_arxiv_abs_url(arxiv_id))] = (
+            RequestFailure(429, "Unavailable")
+        )
+        client = replay_client(transport, {})
 
         with self.assertRaises(ProviderFailure) as failure:
             client.fetch_raw_fulltext(_doi(arxiv_id), {})
@@ -742,25 +662,28 @@ class ArxivProviderTests(unittest.TestCase):
             "does not establish the requested article DOI or title",
             str(failure.exception),
         )
-        self.assertEqual(api_client.queries, [])
         self.assertEqual(
             [call["url"] for call in transport.calls],
-            [canonical_arxiv_html_url(arxiv_id), canonical_arxiv_pdf_url(arxiv_id)],
+            [
+                canonical_arxiv_abs_url(arxiv_id),
+                canonical_arxiv_html_url(arxiv_id),
+                canonical_arxiv_pdf_url(arxiv_id),
+            ],
         )
 
-    def test_internal_atom_parse_failure_keeps_html_fulltext_payload(self) -> None:
+    def test_abstract_parse_failure_keeps_html_fulltext_payload(self) -> None:
         arxiv_id = "2605.06663v1"
         transport = _html_transport(
             arxiv_id,
             extra_responses={
-                ("GET", _arxiv_atom.ARXIV_API_URL): http_response(
-                    _arxiv_atom.ARXIV_API_URL,
+                ("GET", canonical_arxiv_abs_url(arxiv_id)): http_response(
+                    canonical_arxiv_abs_url(arxiv_id),
                     b"<feed",
-                    "application/atom+xml",
+                    "text/html",
                 )
             },
         )
-        client = ArxivClient(transport, {})
+        client = replay_client(transport, {})
 
         raw_payload = client.fetch_raw_fulltext(_doi(arxiv_id), {})
 
@@ -768,13 +691,13 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertEqual(raw_payload.content.merged_metadata["arxiv_id"], arxiv_id)
         self.assertTrue(
             any(
-                "arXiv API metadata retrieval failed" in warning
+                "arXiv abstract metadata unavailable" in warning
                 for warning in raw_payload.warnings
             )
         )
         self.assertEqual(
             [call["url"] for call in transport.calls],
-            [canonical_arxiv_html_url(arxiv_id), _arxiv_atom.ARXIV_API_URL],
+            [canonical_arxiv_abs_url(arxiv_id), canonical_arxiv_html_url(arxiv_id)],
         )
 
     def test_html_route_extracts_sections_abstract_formulas_and_citations_from_fixture(
@@ -783,7 +706,7 @@ class ArxivProviderTests(unittest.TestCase):
         arxiv_id = "2605.06663v1"
         metadata = _metadata(arxiv_id)
         transport = _html_transport(arxiv_id)
-        client = ArxivClient(transport, {})
+        client = replay_client(transport, {})
 
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         article = client.to_article_model(metadata, raw_payload)
@@ -823,7 +746,7 @@ class ArxivProviderTests(unittest.TestCase):
         )
         self.assertEqual(
             [call["url"] for call in transport.calls],
-            [canonical_arxiv_html_url(arxiv_id), _arxiv_atom.ARXIV_API_URL],
+            [canonical_arxiv_abs_url(arxiv_id), canonical_arxiv_html_url(arxiv_id)],
         )
         diagnostics = raw_payload.content.diagnostics["extraction"]
         self.assertEqual(diagnostics["parser"], "latexml_html")
@@ -936,7 +859,7 @@ class ArxivProviderTests(unittest.TestCase):
     ) -> None:
         arxiv_id = "2605.06556v1"
         metadata = _metadata(arxiv_id)
-        client = ArxivClient(_html_transport(arxiv_id), {})
+        client = replay_client(_html_transport(arxiv_id), {})
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         downloaded_assets = _downloaded_html_assets(raw_payload)
 
@@ -969,7 +892,7 @@ class ArxivProviderTests(unittest.TestCase):
     def test_html_route_uses_dom_id_labels_for_captionless_panel_figures(self) -> None:
         arxiv_id = "2605.06598v1"
         metadata = _metadata(arxiv_id)
-        client = ArxivClient(_html_transport(arxiv_id), {})
+        client = replay_client(_html_transport(arxiv_id), {})
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         downloaded_assets = _downloaded_html_assets(raw_payload)
 
@@ -1059,7 +982,7 @@ class ArxivProviderTests(unittest.TestCase):
     ) -> None:
         arxiv_id = "2605.06665v1"
         metadata = _metadata(arxiv_id)
-        client = ArxivClient(_html_transport(arxiv_id), {})
+        client = replay_client(_html_transport(arxiv_id), {})
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         downloaded_assets = _downloaded_html_assets(raw_payload)
 
@@ -1142,7 +1065,7 @@ class ArxivProviderTests(unittest.TestCase):
     def test_html_route_normalizes_footnotes_tables_and_image_alt_noise(self) -> None:
         arxiv_id = "2605.06665v1"
         metadata = _metadata(arxiv_id)
-        client = ArxivClient(_html_transport(arxiv_id), {})
+        client = replay_client(_html_transport(arxiv_id), {})
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         downloaded_assets = _downloaded_html_assets(raw_payload)
 
@@ -1245,7 +1168,7 @@ class ArxivProviderTests(unittest.TestCase):
     ) -> None:
         arxiv_id = "2605.06667v1"
         metadata = _metadata(arxiv_id)
-        client = ArxivClient(_html_transport(arxiv_id), {})
+        client = replay_client(_html_transport(arxiv_id), {})
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         downloaded_assets = _downloaded_html_assets(raw_payload, limit=5)
 
@@ -1306,7 +1229,7 @@ class ArxivProviderTests(unittest.TestCase):
     def test_arxiv_html_metrics_section_remains_renderable_body_content(self) -> None:
         arxiv_id = "2605.06667v1"
         metadata = _metadata(arxiv_id)
-        client = ArxivClient(_html_transport(arxiv_id), {})
+        client = replay_client(_html_transport(arxiv_id), {})
 
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         article = client.to_article_model(metadata, raw_payload)
@@ -1400,7 +1323,7 @@ class ArxivProviderTests(unittest.TestCase):
         arxiv_id = "2605.06663v1"
         metadata = _metadata(arxiv_id)
         transport = _html_transport(arxiv_id)
-        client = ArxivClient(transport, {})
+        client = replay_client(transport, {})
 
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         source_url = f"https://arxiv.org/e-print/{arxiv_id}"
@@ -1442,7 +1365,7 @@ class ArxivProviderTests(unittest.TestCase):
             self.assertGreater(markdown.count("!["), 0)
             non_asset_urls = {
                 canonical_arxiv_html_url(arxiv_id),
-                _arxiv_atom.ARXIV_API_URL,
+                canonical_arxiv_abs_url(arxiv_id),
                 source_url,
             }
             asset_calls = [
@@ -1467,7 +1390,7 @@ class ArxivProviderTests(unittest.TestCase):
         arxiv_id = "2605.06663v1"
         metadata = _metadata(arxiv_id)
         transport = _html_transport(arxiv_id)
-        client = ArxivClient(transport, {})
+        client = replay_client(transport, {})
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         extracted_assets = [
             dict(item) for item in raw_payload.content.extracted_assets[:3]
@@ -1567,13 +1490,19 @@ class ArxivProviderTests(unittest.TestCase):
         finally:
             context.close()
 
-        self.assertEqual(result["assets"], [initial_download, retry_download])
+        self.assertEqual(
+            result["assets"],
+            [
+                {**asset, "browser_backend": "replay", "final_fetcher": "replay"}
+                for asset in (initial_download, retry_download)
+            ],
+        )
         self.assertEqual(
             result["asset_failures"], [non_retryable_failure, non_image_failure]
         )
         self.assertEqual(
             downloader.call_args_list[0].kwargs["options"].asset_download_concurrency,
-            2,
+            1,
         )
         self.assertEqual(
             downloader.call_args_list[1].kwargs["options"].asset_download_concurrency,
@@ -1598,7 +1527,7 @@ class ArxivProviderTests(unittest.TestCase):
     ) -> None:
         arxiv_id = "2605.06663v1"
         metadata = _metadata(arxiv_id)
-        client = ArxivClient(_html_transport(arxiv_id), {})
+        client = replay_client(_html_transport(arxiv_id), {})
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         failure = {
             "kind": "figure",
@@ -1624,7 +1553,7 @@ class ArxivProviderTests(unittest.TestCase):
         arxiv_id = "2605.06663v1"
         metadata = _metadata(arxiv_id)
         transport = _html_transport(arxiv_id)
-        client = ArxivClient(transport, {})
+        client = replay_client(transport, {})
 
         with tempfile.TemporaryDirectory() as tmpdir:
             result = client.fetch_result(
@@ -1638,7 +1567,7 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertEqual(result.artifacts.assets, [])
         self.assertEqual(
             [call["url"] for call in transport.calls],
-            [canonical_arxiv_html_url(arxiv_id), _arxiv_atom.ARXIV_API_URL],
+            [canonical_arxiv_abs_url(arxiv_id), canonical_arxiv_html_url(arxiv_id)],
         )
 
     def test_html_route_recovers_missing_official_html_images_from_source_archive(
@@ -1667,7 +1596,7 @@ class ArxivProviderTests(unittest.TestCase):
                 ("GET", source_url): _response(source_record, source_archive)
             },
         )
-        client = ArxivClient(transport, {})
+        client = replay_client(transport, {})
 
         with tempfile.TemporaryDirectory() as tmpdir:
             result = client.fetch_result(
@@ -1710,7 +1639,7 @@ class ArxivProviderTests(unittest.TestCase):
                 ("GET", source_url): _response(source_record, source_archive)
             },
         )
-        client = ArxivClient(transport, {})
+        client = replay_client(transport, {})
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         preview = next(
             asset
@@ -1745,8 +1674,7 @@ class ArxivProviderTests(unittest.TestCase):
 
     def test_fetch_paper_uses_arxiv_provider_for_resolved_arxiv_id(self) -> None:
         arxiv_id = "2605.06663v1"
-        api_client = ReplayArxivApiClient({arxiv_id: _api_payload(arxiv_id)})
-        arxiv_client = ArxivClient(_html_transport(arxiv_id), {}, api_client=api_client)
+        arxiv_client = replay_client(_html_transport(arxiv_id), {})
         context = paper_fetch.RuntimeContext(
             env={},
             clients={
@@ -1780,12 +1708,11 @@ class ArxivProviderTests(unittest.TestCase):
             trace_facts(envelope.article.trace),
         )
         self.assertTrue(envelope.markdown)
-        self.assertEqual(api_client.queries, [[arxiv_id]])
 
     def test_crossref_only_preferred_providers_skip_arxiv_fulltext(self) -> None:
         arxiv_id = "2605.06663v1"
         metadata = _metadata(arxiv_id)
-        arxiv_client = ArxivClient(_html_transport(arxiv_id), {})
+        arxiv_client = replay_client(_html_transport(arxiv_id), {})
         context = paper_fetch.RuntimeContext(
             env={},
             clients={
@@ -1814,19 +1741,17 @@ class ArxivProviderTests(unittest.TestCase):
             trace_facts(trace_event("fulltext", "arxiv", "attempt")),
             trace_facts(envelope.article.trace),
         )
-        self.assertEqual(arxiv_client.transport.calls, [])
+        arxiv_client.browser.assert_not_called()
 
     def test_no_download_returns_markdown_without_payload_artifacts(self) -> None:
         arxiv_id = "2605.06663v1"
-        api_client = ReplayArxivApiClient({arxiv_id: _api_payload(arxiv_id)})
         with tempfile.TemporaryDirectory() as tmpdir:
             context = paper_fetch.RuntimeContext(
                 env={},
                 clients={
-                    "arxiv": ArxivClient(
+                    "arxiv": replay_client(
                         _html_transport(arxiv_id),
                         {},
-                        api_client=api_client,
                     ),
                     "crossref": FixtureProvider(
                         metadata=ProviderFailure("no_result", "Crossref not used.")
@@ -1846,16 +1771,14 @@ class ArxivProviderTests(unittest.TestCase):
 
     def test_download_dir_saves_arxiv_html_payload_only(self) -> None:
         arxiv_id = "2605.06663v1"
-        api_client = ReplayArxivApiClient({arxiv_id: _api_payload(arxiv_id)})
         with tempfile.TemporaryDirectory() as tmpdir:
             output_dir = Path(tmpdir)
             context = paper_fetch.RuntimeContext(
                 env={},
                 clients={
-                    "arxiv": ArxivClient(
+                    "arxiv": replay_client(
                         _html_transport(arxiv_id),
                         {},
-                        api_client=api_client,
                     ),
                     "crossref": FixtureProvider(
                         metadata=ProviderFailure("no_result", "Crossref not used.")
@@ -1888,6 +1811,13 @@ class TestArxivAncillaryAssets(unittest.TestCase):
         abstract = abstract.replace(fixture_id, arxiv_id).replace(
             fixture_id.rsplit("v", 1)[0], arxiv_id.rsplit("v", 1)[0]
         )
+        if fixture_id != arxiv_id:
+            # This mixed-fixture scenario borrows the ancillary links only.
+            from bs4 import BeautifulSoup
+
+            page = BeautifulSoup(abstract, "lxml")
+            page.select_one("#abs h1.title").string = _metadata(arxiv_id)["title"]
+            abstract = str(page)
         details = details.replace(fixture_id, arxiv_id)
         abs_url = f"https://arxiv.org/abs/{requested_id or arxiv_id}"
         details_url = f"https://arxiv.org/src/{arxiv_id}/anc"
@@ -1915,13 +1845,8 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                 tempfile.TemporaryDirectory() as tmpdir,
             ):
                 responses = self._responses(arxiv_id, requested_id=requested)
-                latest_api = _atom_feed_from_fixture(arxiv_id).replace(
-                    arxiv_id.encode(), f"{unversioned}v9".encode()
-                )
-                transport = _html_transport(
-                    arxiv_id, api_body=latest_api, extra_responses=responses
-                )
-                client = ArxivClient(transport, {})
+                transport = _html_transport(arxiv_id, extra_responses=responses)
+                client = replay_client(transport, {})
                 with paper_fetch.RuntimeContext(
                     env={}, download_dir=Path(tmpdir), asset_profile="all"
                 ) as context:
@@ -1940,7 +1865,13 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                 self.assertEqual(
                     transport.calls[2]["url"], canonical_arxiv_html_url(arxiv_id)
                 )
-                self.assertEqual(transport.calls[-1]["query"]["id_list"], arxiv_id)
+                self.assertEqual(
+                    sum(
+                        call["url"] == canonical_arxiv_abs_url(requested)
+                        for call in transport.calls
+                    ),
+                    1,
+                )
 
     def test_no_extra_requests_without_all_and_asset_output(self):
         arxiv_id = "2605.06663v1"
@@ -1955,7 +1886,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                 tempfile.TemporaryDirectory() as tmpdir,
             ):
                 transport = _html_transport(arxiv_id)
-                client = ArxivClient(transport, {})
+                client = replay_client(transport, {})
                 with paper_fetch.RuntimeContext(
                     env={},
                     download_dir=Path(tmpdir) if output else None,
@@ -1967,7 +1898,10 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                     )
                 self.assertEqual(
                     [call["url"] for call in transport.calls],
-                    [canonical_arxiv_html_url(arxiv_id), _arxiv_atom.ARXIV_API_URL],
+                    [
+                        canonical_arxiv_abs_url(arxiv_id),
+                        canonical_arxiv_html_url(arxiv_id),
+                    ],
                 )
 
     def test_html_downloads_notebooks_pdf_and_same_basename_paths(self):
@@ -1997,7 +1931,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                 "application/pdf" if path.endswith(".pdf") else "text/plain",
             )
         transport = _html_transport(arxiv_id, extra_responses=responses)
-        client = ArxivClient(transport, {})
+        client = replay_client(transport, {})
         with (
             tempfile.TemporaryDirectory() as tmpdir,
             mock.patch(
@@ -2065,8 +1999,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                     transport.responses[("GET", f"https://arxiv.org/abs/{arxiv_id}")][
                         "status"
                     ] = 503
-                client = ArxivClient(transport, {})
-                client.api_enrichment_enabled = False
+                client = replay_client(transport, {})
                 original_pdf = client._fetch_pdf_payload
                 image = Path(tmpdir) / "body.png"
                 image.write_bytes(PNG_1X1)
@@ -2181,10 +2114,9 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                 transport.responses[("GET", canonical_arxiv_html_url(arxiv_id))][
                     "body"
                 ] = str(soup).encode()
-                client = ArxivClient(
+                client = replay_client(
                     transport,
                     {},
-                    api_client=ReplayArxivApiClient({arxiv_id: _api_payload(arxiv_id)}),
                 )
                 with (
                     paper_fetch.RuntimeContext(
@@ -2262,7 +2194,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                     url, b"%PDF-1.4\n%%EOF", "application/pdf"
                 )
                 transport = _html_transport(arxiv_id, extra_responses=responses)
-                client = ArxivClient(transport, {})
+                client = replay_client(transport, {})
                 streaming = HttpTransport()
                 response = _FakeStreamResponse(
                     b"%PDF-1.4\n%%EOF", headers={"content-type": "application/pdf"}

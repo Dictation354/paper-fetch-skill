@@ -5,9 +5,9 @@ from pathlib import Path
 
 from paper_fetch.asset_budget import AssetBudget
 from paper_fetch.providers._arxiv_graphics import INLINE_SVG_PREFIX
-from paper_fetch.providers.arxiv import ArxivClient
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.runtime import RuntimeContext
+from tests.support.arxiv_browser_replay import replay_client
 
 
 class NoNetwork:
@@ -37,7 +37,7 @@ def test_inline_svg_client_publishes_bytes_and_honors_profile_and_budget(tmp_pat
             extracted_assets=[asset],
         ),
     )
-    client = ArxivClient(NoNetwork(), {})
+    client = replay_client(NoNetwork(), {})
     assert client.download_related_assets(
         "", {}, payload, tmp_path, asset_profile="none"
     ) == {"assets": [], "asset_failures": []}
@@ -89,7 +89,7 @@ def test_object_svg_uses_existing_download_pipeline_without_source_archive(tmp_p
             extracted_assets=[asset],
         ),
     )
-    result = ArxivClient(transport, {}).download_related_assets(
+    result = replay_client(transport, {}).download_related_assets(
         "", {}, payload, tmp_path, asset_profile="body"
     )
     assert result["asset_failures"] == []

@@ -66,18 +66,7 @@ pdf = [
   "PyMuPDF>=2,<3",
   "pymupdf4llm>=2,<3",
 ]
-full = [
-  "httpx>=0.28,<1",
-  "lxml>=6,<7",
-  "invisible-core==71.85.0; (sys_platform == 'linux' or sys_platform == 'win32') and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'amd64')",
-  "invisible-playwright==0.61.0; (sys_platform == 'linux' or sys_platform == 'win32') and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'amd64')",
-  "patchright==1.64.4; (sys_platform != 'linux' and sys_platform != 'win32') or (platform_machine != 'x86_64' and platform_machine != 'AMD64' and platform_machine != 'amd64')",
-  "playwright==1.65.3",
-  "scrapling[fetchers]==0.5.2; (sys_platform != 'linux' and sys_platform != 'win32') or (platform_machine != 'x86_64' and platform_machine != 'AMD64' and platform_machine != 'amd64')",
-  "PyMuPDF>=2,<3",
-  "pymupdf4llm>=2,<3",
-  "trafilatura>=2.4,<3",
-]
+full = ["paper-fetch-skill[browser,pdf]"]
 dev = [
   "cyclonedx-bom>=7,<10",
   "jsonschema>=4,<5",

@@ -9,6 +9,7 @@ import pytest
 from bs4 import BeautifulSoup
 
 from paper_fetch import cli, runtime
+from paper_fetch.cli import fetch_runner
 from paper_fetch.models.codec import article_from_payload
 from paper_fetch.providers.springer import SpringerClient
 from paper_fetch.runtime import RuntimeContext
@@ -210,7 +211,7 @@ def test_modern_cli_persists_source_order(tmp_path, capsys, monkeypatch):
         api, json.dumps({"message": message}).encode(), "application/json"
     )
     transport = FixtureHtmlTransport(responses)
-    monkeypatch.setattr(cli, "build_runtime_env", lambda: {})
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
     monkeypatch.setattr(
         runtime, "build_http_transport_for_context", lambda *a, **k: transport
     )

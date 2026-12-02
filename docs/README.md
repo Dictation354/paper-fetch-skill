@@ -26,8 +26,8 @@
   [fixture manifest](../tests/fixtures/golden_criteria/manifest.json)记录当前可执行样本与来源选择。
 - 发布构建、安装验收与平台证据统一见 [发布前检查](deployment.md#release-checklist)。
   协作要求见 [AGENTS.md](../AGENTS.md)。
-- CLI 参数以 `paper-fetch <command> --help` 与 [cli.py](../src/paper_fetch/cli.py) 为准，
-  CLI 入参与返回值以 [schemas.py](../src/paper_fetch/delivery/schemas.py)、tool adapter 和契约测试为准。
+- CLI 参数以 `paper-fetch <command> --help` 与 [参数解析](../src/paper_fetch/cli/parser.py) 为准，
+  CLI 入参与返回值以 [命令模型](../src/paper_fetch/cli/commands.py)、[回执实现](../src/paper_fetch/delivery/receipts.py)和[契约测试](../tests/integration/test_cli_receipts.py)为准。
 - 安装后的 [skill bundle](../skills/paper-fetch-skill/SKILL.md) 必须自包含，因此其
   预设、环境与验收摘要保留必要重复；不能改成依赖未随包安装的 `docs/` 链接。
 - 字段含义、默认值、cache 与资产语义在 [providers.md](providers.md) 维护，

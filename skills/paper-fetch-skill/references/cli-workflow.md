@@ -14,9 +14,9 @@ paper-fetch fetch --progress text --query "10.1186/1471-2105-11-421"
 
 ## 复用已交付正文
 
-`paper-fetch lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...] [--include-legacy]` 优先选最近的可校验全文。单篇返回一个 JSON 对象。批量文件每行一个 DOI，stdout 按输入顺序逐项输出 JSONL。`lookup --query-file` 各项的 `index` 始终为该 DOI 在查询文件中的行号，从 1 开始。
+`paper-fetch lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 优先选最近的可校验全文。单篇返回一个 JSON 对象。批量文件每行一个 DOI，stdout 按输入顺序逐项输出 JSONL。`lookup --query-file` 各项的 `index` 始终为该 DOI 在查询文件中的行号，从 1 开始。
 
-所有目录均无现行命中时，`--include-legacy` 按目录顺序回退到历史 v8/v2 sidecar、旧 manifest 或带受管 frontmatter 的 Markdown。按 `sidecar_path` 和 `body_json_pointer` 或直接按 `body_path` 读取，交接注明 `historical_unverified`。返回 `not_found` 时按任务需要抓取。
+返回 `not_found` 时按任务需要抓取。
 
 ## 批量
 

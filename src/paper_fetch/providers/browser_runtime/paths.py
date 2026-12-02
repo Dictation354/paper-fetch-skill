@@ -1,4 +1,4 @@
-"""Native profile paths and in-memory browser state filtering."""
+"""Native profile paths and atomic JSON writes."""
 
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
 
 from ...browser_runtime_policy import CHROMIUM_PROFILE_SUBDIRECTORY, selected_backend
 from ...config import (
@@ -17,13 +16,7 @@ from ...config import (
     BROWSER_USER_DATA_DIR_ENV_VAR,
     resolve_user_data_dir,
 )
-from ...provider_catalog import (
-    host_matches_domain,
-    provider_domain_matches,
-    provider_domains,
-)
 from ...utils import normalize_text, sanitize_filename
-from .seed import filter_browser_cookies_for_url
 from .types import BrowserRuntimeConfig
 
 
@@ -82,87 +75,6 @@ def runtime_with_default_profile(
             backend=runtime.backend,
         ),
     )
-
-
-def storage_origin_matches_url(origin: Mapping[str, Any], url: str | None) -> bool:
-    origin_url = normalize_text(str(origin.get("origin") or ""))
-    target_url = normalize_text(url)
-    if not origin_url or not target_url:
-        return True
-    try:
-        origin_host = normalize_text(urlparse(origin_url).hostname or "").lower()
-        target_host = normalize_text(urlparse(target_url).hostname or "").lower()
-    except Exception:
-        return True
-    return bool(
-        origin_host
-        and target_host
-        and (origin_host == target_host or target_host.endswith(f".{origin_host}"))
-    )
-
-
-def _storage_url_matches_provider(url: str, provider: str) -> bool:
-    hostname = normalize_text(urlparse(url).hostname or "").lower()
-    declared_domains = provider_domains(provider)
-    return bool(
-        hostname
-        and (not declared_domains or provider_domain_matches(provider, hostname))
-    )
-
-
-def _cookie_matches_provider(cookie: Mapping[str, Any], provider: str) -> bool:
-    cookie_domain = normalize_text(str(cookie.get("domain") or "")).lstrip(".").lower()
-    domains = provider_domains(provider)
-    return bool(
-        cookie_domain
-        and domains
-        and any(host_matches_domain(cookie_domain, domain) for domain in domains)
-    )
-
-
-def _origin_matches_provider(origin: Mapping[str, Any], provider: str) -> bool:
-    origin_url = normalize_text(str(origin.get("origin") or ""))
-    hostname = normalize_text(urlparse(origin_url).hostname or "").lower()
-    return bool(hostname and provider_domain_matches(provider, hostname))
-
-
-def _filtered_storage_state_mapping(
-    payload: Mapping[str, Any],
-    *,
-    url: str,
-    provider: str | None = None,
-) -> dict[str, Any] | None:
-    active_provider = normalize_text(provider).lower()
-    if active_provider and not _storage_url_matches_provider(url, active_provider):
-        return None
-    filtered = dict(payload)
-    payload_cookies = payload.get("cookies")
-    cookies = payload_cookies if isinstance(payload_cookies, list) else []
-    if active_provider and provider_domains(active_provider):
-        filtered["cookies"] = [
-            dict(cookie)
-            for cookie in cookies
-            if isinstance(cookie, Mapping)
-            and _cookie_matches_provider(cookie, active_provider)
-        ]
-    else:
-        filtered["cookies"] = filter_browser_cookies_for_url(cookies, url)
-    payload_origins = payload.get("origins")
-    origins = payload_origins if isinstance(payload_origins, list) else []
-    if active_provider and provider_domains(active_provider):
-        filtered["origins"] = [
-            dict(origin)
-            for origin in origins
-            if isinstance(origin, Mapping)
-            and _origin_matches_provider(origin, active_provider)
-        ]
-    else:
-        filtered["origins"] = [
-            dict(origin)
-            for origin in origins
-            if isinstance(origin, Mapping) and storage_origin_matches_url(origin, url)
-        ]
-    return filtered
 
 
 def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:

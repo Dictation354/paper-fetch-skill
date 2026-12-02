@@ -92,7 +92,7 @@ class ProviderCatalogTests(unittest.TestCase):
             self.assertTrue(callable(PROVIDER_BUNDLE_MAP[spec.name].client_factory))
             self.assertEqual(
                 provider_supports_metadata_api_probe(spec.name),
-                spec.probe_capability == "metadata_api",
+                spec.probe_capability in {"metadata_api", "browser_metadata"},
             )
 
     def test_body_asset_providers_declare_bounded_explicit_asset_routes(self) -> None:
@@ -121,7 +121,7 @@ class ProviderCatalogTests(unittest.TestCase):
                 self.assertEqual(policy.timeout_seconds, 20)
                 self.assertEqual(
                     policy.asset_concurrency_cap,
-                    {"arxiv": 2, "iop": 2, "wiley": 1}.get(spec.name, 4),
+                    {"arxiv": 1, "iop": 2, "wiley": 1}.get(spec.name, 4),
                 )
                 if spec.name in browser_recovery_without_direct_retries:
                     self.assertEqual(policy.transient_retries, 0)

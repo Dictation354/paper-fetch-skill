@@ -7,6 +7,7 @@ import re
 from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any, cast
+from urllib.parse import urljoin
 
 from ..arxiv_id import (
     arxiv_id_from_doi,
@@ -18,11 +19,10 @@ from ..arxiv_id import (
     normalize_arxiv_id,
 )
 from ..extraction.html.semantics import SECTION_HEADING_PATTERN
-from ..failure import FailureDiagnostics
 from ..http import PDF_MIME_TYPE
 from ..metadata.types import MetadataMergeRule, ProviderMetadata, merge_metadata_layers
 from ..publication_dates import normalize_publication_dates, publication_date
-from ..publisher_identity import validate_extracted_identity
+from ..publisher_identity import normalize_doi
 from ..reason_codes import IDENTITY_MISMATCH, NO_RESULT, NOT_SUPPORTED
 from ..utils import dedupe_authors, normalize_text
 from ._arxiv_authors import _AUTHOR_PIPELINE
@@ -68,7 +68,7 @@ _ARXIV_APPEND_MERGE_RULE = MetadataMergeRule(
     overwrite=_ARXIV_SCALAR_KEYS,
     concat_unique=tuple(_ARXIV_LIST_KEYS),
 )
-_ARXIV_API_MERGE_RULE = MetadataMergeRule(
+_ARXIV_ABSTRACT_MERGE_RULE = MetadataMergeRule(
     overwrite=(*_ARXIV_SCALAR_KEYS, *_ARXIV_LIST_KEYS),
 )
 _ARXIV_TEXT_LIST_RULE = MetadataMergeRule(concat_unique=("values",))
@@ -102,123 +102,100 @@ def _dedupe_metadata_text_values(values: Sequence[Any]) -> list[str]:
     return list(merged.get("values") or [])
 
 
-def _dedupe_strings(values: Sequence[Any]) -> list[str]:
-    return _dedupe_metadata_text_values(values)
-
-
-def _datetime_to_date(value: Any) -> str | None:
-    if isinstance(value, datetime):
-        return value.date().isoformat()
-    normalized = normalize_text(value)
-    return normalized or None
-
-
-def _result_short_id(result: Any) -> str:
-    get_short_id = getattr(result, "get_short_id", None)
-    if callable(get_short_id):
-        return normalize_arxiv_id(str(get_short_id()))
-    entry_id = normalize_text(getattr(result, "entry_id", ""))
-    return arxiv_id_from_query(entry_id)
-
-
-def _result_authors(result: Any) -> list[str]:
-    authors: list[str] = []
-    for author in list(getattr(result, "authors", []) or []):
-        name = normalize_text(getattr(author, "name", author))
-        if name and name not in authors:
-            authors.append(name)
-    return authors
-
-
-def metadata_from_arxiv_result(
-    result: Any, *, requested_arxiv_id: str | None = None
-) -> ProviderMetadata:
-    observed_arxiv_id = _result_short_id(result)
-    normalized_requested_id = normalize_arxiv_id(requested_arxiv_id)
-    if normalized_requested_id and observed_arxiv_id:
-        identity = validate_extracted_identity(
-            {"arxiv_id": normalized_requested_id},
-            {},
-            {"arxiv_id": observed_arxiv_id},
-        )
-        if identity.mismatch:
-            raise ProviderFailure(
-                IDENTITY_MISMATCH,
-                identity.reason
-                or "arXiv API result identifier does not match the request.",
-                diagnostics=FailureDiagnostics(
-                    details={"identity": identity.to_dict()}
-                ),
-            )
-    arxiv_id = (
-        normalized_requested_id
-        if re.search(r"v\d+$", normalized_requested_id)
-        else observed_arxiv_id or normalized_requested_id
+def abstract_page_version(abstract, requested_id: str) -> str:
+    citation = abstract.select_one('meta[name="citation_arxiv_id"]')
+    link = abstract.select_one("#abs .arxividv a[href]")
+    observed = normalize_arxiv_id(citation.get("content")) if citation else ""
+    version_url = (
+        urljoin(canonical_arxiv_abs_url(requested_id), link["href"]) if link else ""
     )
-    if not arxiv_id:
+    version = arxiv_id_from_query(version_url)
+    if (
+        not abstract.select_one("#abs h1.title")
+        or not observed
+        or not re.search(r"v\d+$", version)
+    ):
         raise ProviderFailure(
-            NO_RESULT, "arXiv API result did not include a usable arXiv ID."
+            NO_RESULT, "arXiv abstract page has no verifiable paper/version."
         )
-    pdf_url = normalize_text(getattr(result, "pdf_url", "")) or canonical_arxiv_pdf_url(
-        arxiv_id
+    base = re.sub(r"v\d+$", "", version)
+    if (
+        version_url != canonical_arxiv_abs_url(version)
+        or re.sub(r"v\d+$", "", observed) != base
+        or requested_id not in {version, base}
+        or observed not in {base, version}
+    ):
+        raise ProviderFailure(
+            IDENTITY_MISMATCH,
+            "arXiv abstract page identifier does not match requested paper/version.",
+        )
+    return version
+
+
+def metadata_from_abstract(abstract, requested_id: str) -> ProviderMetadata:
+    version = abstract_page_version(abstract, requested_id)
+
+    def meta(name):
+        tag = abstract.find("meta", attrs={"name": name})
+        return normalize_text(tag.get("content")) if tag else ""
+
+    def field(selector):
+        node = abstract.select_one(selector)
+        if not node:
+            return ""
+        return normalize_text(
+            " ".join(
+                str(text)
+                for text in node.find_all(string=True)
+                if not text.find_parent(class_="descriptor")
+            )
+        )
+
+    subjects = field("#abs .subjects")
+    categories = re.findall(r"\(([^()]+)\)(?=\s*(?:;|$))", subjects)
+    dates = {}
+    for label in abstract.select(".submission-history strong"):
+        date = re.search(r"\d{1,2} [A-Za-z]+ \d{4}", str(label.next_sibling))
+        if date:
+            dates[label.get_text(strip=True).strip("[]")] = _arxiv_date_to_iso(date[0])
+    issued = dates.get("v1") or meta("citation_date").replace("/", "-")
+    doi_link = abstract.select_one("#abs .doi a[href], #abs #doi-link")
+    external = meta("citation_doi") or (doi_link.get("href") if doi_link else "")
+    external = normalize_doi(external)
+    return _minimal_arxiv_metadata(
+        version,
+        doi=None,
+        metadata={
+            "title": meta("citation_title") or field("#abs h1.title"),
+            "authors": [
+                node.get_text(" ", strip=True)
+                for node in abstract.select("#abs .authors a")
+            ],
+            "abstract": meta("citation_abstract") or field("#abs blockquote.abstract"),
+            "primary_category": categories[0] if categories else None,
+            "categories": categories,
+            "keywords": categories,
+            "publication_dates": publication_date("issued", issued, "arxiv:published"),
+            "citation_pdf_url": canonical_arxiv_pdf_url(version)
+            if arxiv_id_from_query(meta("citation_pdf_url"))
+            in {version, version.rsplit("v", 1)[0]}
+            else None,
+            "updated": dates.get("v" + version.rsplit("v", 1)[1]),
+            "external_doi": external
+            if external and not arxiv_id_from_doi(external)
+            else None,
+        },
     )
-    if arxiv_id != observed_arxiv_id:
-        pdf_url = canonical_arxiv_pdf_url(arxiv_id)
-    categories = [
-        normalize_text(item)
-        for item in list(getattr(result, "categories", []) or [])
-        if normalize_text(item)
-    ]
-    external_doi = normalize_text(getattr(result, "doi", ""))
-    metadata: dict[str, Any] = {
-        "provider": "arxiv",
-        "official_provider": True,
-        "doi": canonical_arxiv_doi(arxiv_id),
-        "external_doi": external_doi or None,
-        "title": normalize_text(getattr(result, "title", "")) or None,
-        "authors": _result_authors(result),
-        "abstract": normalize_text(getattr(result, "summary", "")) or None,
-        "publication_dates": publication_date(
-            "issued",
-            _datetime_to_date(getattr(result, "published", None)),
-            "arxiv:published",
-        ),
-        "updated": _datetime_to_date(getattr(result, "updated", None)),
-        "journal_title": "arXiv",
-        "publisher": "arXiv",
-        "landing_page_url": canonical_arxiv_abs_url(arxiv_id),
-        "arxiv_id": arxiv_id,
-        "primary_category": normalize_text(getattr(result, "primary_category", ""))
-        or None,
-        "categories": categories,
-        "keywords": categories,
-        "license_urls": [],
-        "references": [],
-        "pdf_url": pdf_url,
-        "html_url": canonical_arxiv_html_url(arxiv_id),
-        "fulltext_links": [
-            {
-                "url": canonical_arxiv_html_url(arxiv_id),
-                "content_type": "text/html",
-                "content_version": arxiv_id,
-                "intended_application": "full_text",
-            },
-            {
-                "url": pdf_url,
-                "content_type": PDF_MIME_TYPE,
-                "content_version": arxiv_id,
-                "intended_application": "full_text",
-            },
-        ],
-    }
-    return cast(ProviderMetadata, metadata)
 
 
 def _arxiv_id_from_metadata_or_doi(doi: str | None, metadata: Mapping[str, Any]) -> str:
+    requested = arxiv_id_from_doi(doi)
+    if re.search(r"v\d+$", requested):
+        return requested
     return (
         normalize_arxiv_id(str(metadata.get("arxiv_id") or ""))
         or arxiv_id_from_doi(str(metadata.get("doi") or ""))
-        or arxiv_id_from_doi(doi)
+        or requested
         or arxiv_id_from_query(str(metadata.get("landing_page_url") or ""))
         or arxiv_id_from_query(str(metadata.get("html_url") or ""))
         or arxiv_id_from_query(str(metadata.get("pdf_url") or ""))
@@ -417,7 +394,7 @@ def _merge_arxiv_metadata_layers(
     derived_metadata: Mapping[str, Any],
     *,
     html_metadata: Mapping[str, Any] | None = None,
-    api_metadata: Mapping[str, Any] | None = None,
+    abstract_metadata: Mapping[str, Any] | None = None,
     references: Sequence[Mapping[str, Any]] | None = None,
 ) -> ProviderMetadata:
     merged = merge_metadata_layers(
@@ -428,8 +405,8 @@ def _merge_arxiv_metadata_layers(
         rule=_ARXIV_APPEND_MERGE_RULE,
     )
     merged = merge_metadata_layers(
-        [merged, _mergeable_arxiv_layer(api_metadata)],
-        rule=_ARXIV_API_MERGE_RULE,
+        [merged, _mergeable_arxiv_layer(abstract_metadata)],
+        rule=_ARXIV_ABSTRACT_MERGE_RULE,
     )
 
     arxiv_id = normalize_arxiv_id(str(merged.get("arxiv_id") or ""))
@@ -448,19 +425,19 @@ def _merge_arxiv_metadata_layers(
     merged["journal_title"] = normalize_text(merged.get("journal_title")) or "arXiv"
     merged["publisher"] = normalize_text(merged.get("publisher")) or "arXiv"
     # A versioned HTML author list is an ordered list, not additive metadata.
-    # Appending API spellings creates duplicate people when initials or spelling
+    # Appending alternate spellings creates duplicate people when initials or spelling
     # differ from the paper (observed in the Wunder and MoE-Prism originals).
     html_authors = dedupe_authors(
         [str(item) for item in (html_metadata or {}).get("authors") or []]
     )
-    api_authors = dedupe_authors(
-        [str(item) for item in (api_metadata or {}).get("authors") or []]
+    abstract_authors = dedupe_authors(
+        [str(item) for item in (abstract_metadata or {}).get("authors") or []]
     )
     # LaTeXML can put coauthors in affiliation nodes (GAN). Keep the complete
-    # API list in that case, without concatenating alternate name spellings.
+    # abstract-page list in that case, without concatenating alternate name spellings.
     merged["authors"] = (
-        api_authors
-        if len(api_authors) > len(html_authors)
+        abstract_authors
+        if len(abstract_authors) > len(html_authors)
         else html_authors or dedupe_authors(list(merged.get("authors") or []))
     )
     merged["keywords"] = _dedupe_metadata_text_values(

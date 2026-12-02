@@ -134,10 +134,17 @@ def test_scrapling_navigation_via_cli(tmp_path, provider, doi):
     assert receipt["target_satisfied"] is True
     assert receipt["acceptance"]["has_fulltext"] is True
     assert Path(receipt["body_path"]).is_file()
+    from paper_fetch.browser_runtime_policy import selected_backend
+
+    backend = selected_backend(env, provider=provider)
     assert any(
-        node.get("browser_backend") == "scrapling"
-        and node.get("chromium_version")
-        and node.get("headless") is True
+        (node.get("browser_backend") == "byparr" and node.get("operations"))
+        if backend == "byparr"
+        else (
+            node.get("browser_backend") == "scrapling"
+            and node.get("chromium_version")
+            and node.get("headless") is True
+        )
         for node in nodes
     )
     if provider == "pnas":
@@ -147,8 +154,12 @@ def test_scrapling_navigation_via_cli(tmp_path, provider, doi):
             if entry.get("source") == "pnas" and "sections" in entry
         ]
         assets = articles[0]["assets"]
+        body = Path(receipt["body_path"]).read_text()
+        assert "**Table 1.**" in body and "467.7 (16.7)" in body
         assert len(assets) == 4
         assert all(
-            asset.get("path") and asset.get("download_tier") == "full_size"
+            asset.get("path")
+            and Path(asset["path"]).is_file()
+            and asset.get("download_tier") == "full_size"
             for asset in assets
         )

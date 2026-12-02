@@ -10,26 +10,25 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from bs4 import BeautifulSoup
+
 from ..arxiv_id import (
-    arxiv_id_from_doi,
     arxiv_id_from_query,
+    canonical_arxiv_abs_url,
     canonical_arxiv_doi,
     canonical_arxiv_html_url,
     canonical_arxiv_pdf_url,
     normalize_arxiv_id,
 )
-from ..config import build_publisher_user_agent, build_user_agent
+from ..config import build_publisher_user_agent
 from ..extraction.html import assets as html_assets
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import ProviderHtmlRules
 from ..failure import FailureDiagnostics
 from ..http import (
-    DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
     PDF_MIME_TYPE,
     HttpTransport,
-    RequestCancelledError,
     RequestFailure,
-    classify_network_error,
 )
 from ..metadata.types import ProviderMetadata
 from ..models import (
@@ -39,8 +38,8 @@ from ..models import (
     metadata_only_article,
 )
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
-from ..quality.access_boundary import propagate_paywall
-from ..reason_codes import ERROR, NO_ACCESS, NO_RESULT, NOT_SUPPORTED, OK, PDF_FALLBACK
+from ..quality.access_boundary import propagate_paywall, raise_for_paywall
+from ..reason_codes import NO_ACCESS, NO_RESULT, NOT_SUPPORTED, OK, PDF_FALLBACK
 from ..runtime import RuntimeContext
 from ..tracing import download_event, fulltext_event
 from ..utils import empty_asset_results, normalize_text
@@ -50,44 +49,33 @@ from ._arxiv_asset_strategy import (
 )
 from ._arxiv_assets import (
     ARXIV_IMAGE_ACCEPT,
-    _arxiv_asset_download_concurrency,
     discover_arxiv_ancillary_assets,
     inline_arxiv_source_assets_in_markdown,
     reconcile_arxiv_body_assets,
 )
-from ._arxiv_atom import (
-    ARXIV_API_DELAY_SECONDS,
-    ARXIV_API_NUM_RETRIES,
-    ARXIV_API_TIMEOUT_SECONDS,
-)
-from ._arxiv_atom import (
-    ArxivSearch as _ArxivSearch,
-)
-from ._arxiv_atom import (
-    InternalArxivApiClient as _InternalArxivApiClient,
-)
+from ._arxiv_browser import ArxivBrowser
 from ._arxiv_html import _extract_arxiv_html_markdown, _looks_like_html
 from ._arxiv_metadata import (
     _arxiv_id_from_metadata_or_doi,
-    _dedupe_strings,
     _first_header_value,
     _merge_arxiv_metadata_layers,
     _minimal_arxiv_metadata,
     arxiv_metadata_probe_short_circuit,
-)
-from ._arxiv_metadata import (
-    metadata_from_arxiv_result as _metadata_from_arxiv_result,
+    metadata_from_abstract,
 )
 from ._definitions import PROVIDER_DEFINITIONS
 from ._payloads import build_provider_payload
 from ._pdf_common import (
-    default_pdf_headers,
+    PdfFetchFailure,
+    filename_from_headers,
+    looks_like_pdf_payload,
     pdf_asset_output_dir,
     pdf_asset_profile_from_context,
     pdf_fetch_result_assets,
+    pdf_fetch_result_from_bytes,
     pdf_fetch_result_warnings,
+    pdf_max_bytes,
 )
-from ._pdf_fallback import PdfFallbackStrategy, PdfFetchFailure, fetch_pdf_over_http
 from ._registry import ProviderBundle
 from ._waterfall import (
     DEFAULT_WATERFALL_CONTINUE_CODES,
@@ -103,10 +91,35 @@ from .base import (
     RawFulltextPayload,
     build_provider_status_check,
     map_request_failure,
-    summarize_capability_status,
 )
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["arxiv"]
+_CONTINUE_CODES = tuple(
+    code
+    for code in DEFAULT_WATERFALL_CONTINUE_CODES
+    if code not in {NO_ACCESS, "identity_mismatch"}
+)
+
+
+def _verify_document_url(final_url: str, requested_id: str) -> None:
+    observed = arxiv_id_from_query(final_url)
+    if not observed:
+        raise ProviderFailure(
+            NO_RESULT, f"arXiv did not return a paper document at {final_url}."
+        )
+    if requested_id not in {observed, re.sub(r"v\d+$", "", observed)}:
+        raise ProviderFailure(
+            "identity_mismatch",
+            "arXiv document redirected to a different paper or version.",
+        )
+
+
+def _arxiv_request_failure(exc):
+    if exc.status_code == 402:
+        return ProviderFailure(
+            NO_ACCESS, str(exc), diagnostics=FailureDiagnostics(http_status=402)
+        )
+    return map_request_failure(exc)
 
 
 class ArxivClient(ProviderClient):
@@ -116,60 +129,28 @@ class ArxivClient(ProviderClient):
         self,
         transport: HttpTransport,
         env: Mapping[str, str],
-        api_client: Any | None = None,
     ) -> None:
         self.transport = transport
         self.env = dict(env)
         self.user_agent = build_publisher_user_agent(env)
-        self.api_enrichment_enabled = True
-        self.api_client = api_client or _InternalArxivApiClient(
-            transport=self.transport,
-            user_agent=build_user_agent(env),
-        )
+
+    def browser(self, context, arxiv_id):
+        return ArxivBrowser(context, arxiv_id)
 
     def probe_status(self) -> ProviderStatusResult:
-        return summarize_capability_status(
-            self.name,
-            official_provider=self.official_provider,
-            checks=[
-                build_provider_status_check(
-                    "metadata_api",
-                    OK,
-                    (
-                        "arXiv API metadata route uses the internal Atom client for "
-                        "default metadata enrichment."
-                    ),
-                    details={
-                        "mode": "arxiv_api",
-                        "client": "internal_atom",
-                        "client_timeout_seconds": ARXIV_API_TIMEOUT_SECONDS,
-                        "client_delay_seconds": ARXIV_API_DELAY_SECONDS,
-                        "client_num_retries": ARXIV_API_NUM_RETRIES,
-                    },
-                ),
-                build_provider_status_check(
-                    "html_route",
-                    OK,
-                    "arXiv official HTML route is the primary full-text path and is available without local converters.",
-                    details={"mode": "direct_http_html"},
-                ),
-                build_provider_status_check(
-                    PDF_FALLBACK,
-                    OK,
-                    (
-                        "arXiv PDF fallback is available when official HTML "
-                        "is not usable."
-                    ),
-                    details={"mode": "direct_http_pdf"},
-                ),
-            ],
-        )
+        from .browser_runtime.api import probe_runtime_status
 
-    def _html_headers(self) -> dict[str, str]:
-        return {
-            "Accept": "text/html,application/xhtml+xml",
-            "User-Agent": self.user_agent,
-        }
+        status = probe_runtime_status(self.env, provider=self.name)
+        for route in _PROVIDER_DEFINITION.catalog.routes:
+            status.checks.append(
+                build_provider_status_check(
+                    route.name,
+                    OK if status.available else status.status,
+                    f"arXiv {route.kind} via the platform browser.",
+                    details={"mode": route.name, "transport": "browser"},
+                )
+            )
+        return status
 
     def _image_headers(self) -> dict[str, str]:
         return {
@@ -177,75 +158,30 @@ class ArxivClient(ProviderClient):
             "User-Agent": self.user_agent,
         }
 
-    def _pdf_headers(self, *, referer: str | None = None) -> dict[str, str]:
-        return default_pdf_headers(self.user_agent, referer=referer)
+    def _read_abstract(self, browser, arxiv_id):
+        url = canonical_arxiv_abs_url(arxiv_id)
+        try:
+            response = browser.read_page(url)
+        except RequestFailure as exc:
+            raise _arxiv_request_failure(exc) from exc
+        abstract = BeautifulSoup(response["body"].decode("utf-8"), "lxml")
+        metadata = metadata_from_abstract(abstract, arxiv_id)
+        if response["url"] not in {url, metadata["landing_page_url"]}:
+            raise ProviderFailure(
+                "identity_mismatch",
+                "arXiv abstract page redirected to a different paper or version.",
+            )
+        return metadata, abstract
 
-    def fetch_metadata(
-        self, query: Mapping[str, str | None], *, _optional_enrichment: bool = False
-    ) -> ProviderMetadata:
-        arxiv_id = (
-            normalize_arxiv_id(query.get("arxiv_id"))
-            or arxiv_id_from_doi(query.get("doi"))
-            or arxiv_id_from_query(query.get("landing_page_url"))
-            or arxiv_id_from_query(query.get("url"))
-        )
+    def fetch_metadata(self, query: Mapping[str, str | None]) -> ProviderMetadata:
+        arxiv_id = _arxiv_id_from_metadata_or_doi(query.get("doi"), query)
         if not arxiv_id:
             raise ProviderFailure(
                 NOT_SUPPORTED,
                 "arXiv metadata retrieval requires an arXiv ID or arXiv DOI.",
             )
-        try:
-            search = _ArxivSearch(id_list=[arxiv_id], max_results=1)
-            results = list(
-                self.api_client.results(search, optional_enrichment=True)
-                if _optional_enrichment
-                and isinstance(self.api_client, _InternalArxivApiClient)
-                else self.api_client.results(search)
-            )
-        except RequestCancelledError:
-            raise
-        except ProviderFailure:
-            raise
-        except Exception as exc:
-            propagate_paywall(exc)
-            if (
-                _optional_enrichment
-                and isinstance(exc, RequestFailure)
-                and exc.status_code in {401, 402, 403}
-            ):
-                if exc.status_code == 402:
-                    raise ProviderFailure(
-                        NO_ACCESS,
-                        str(exc),
-                        diagnostics=FailureDiagnostics(
-                            http_status=402, retryable=False
-                        ),
-                    ) from exc
-                raise map_request_failure(exc) from exc
-            error_category = classify_network_error(exc)
-            raise ProviderFailure(
-                ERROR,
-                f"arXiv API metadata retrieval failed: {exc}",
-                diagnostics=FailureDiagnostics(
-                    provider=self.name,
-                    route="metadata_api",
-                    stage="fetch_or_decode",
-                    error_category=error_category.value,
-                    retryable=error_category.value
-                    in {
-                        "timeout",
-                        "connection_reset",
-                        "connection_closed",
-                        "dns_error",
-                    },
-                    details={"exception_type": exc.__class__.__name__},
-                ),
-            ) from exc
-        if not results:
-            raise ProviderFailure(
-                NO_RESULT, f"arXiv API returned no result for {arxiv_id}."
-            )
-        return _metadata_from_arxiv_result(results[0], requested_arxiv_id=arxiv_id)
+        with self._runtime_context(None) as context:
+            return self._read_abstract(self.browser(context, arxiv_id), arxiv_id)[0]
 
     def _ensure_derived_metadata(
         self, doi: str, metadata: Mapping[str, Any]
@@ -258,41 +194,20 @@ class ArxivClient(ProviderClient):
             )
         return _minimal_arxiv_metadata(arxiv_id, doi=doi, metadata=metadata)
 
-    def _fetch_api_metadata_optional(
-        self, arxiv_id: str
-    ) -> tuple[ProviderMetadata | None, list[str]]:
-        try:
-            return self.fetch_metadata(
-                {"arxiv_id": arxiv_id}, _optional_enrichment=True
-            ), []
-        except ProviderFailure as exc:
-            propagate_paywall(exc)
-            if exc.code in {"no_access", "publisher_access_denied"}:
-                raise
-            warning = (
-                "arXiv API metadata retrieval failed; using official HTML front matter and derived "
-                f"arXiv URLs from identifier {arxiv_id} ({exc.message})."
-            )
-            return None, [warning]
-
-    def _payload_with_api_metadata(
+    def _payload_with_abstract_metadata(
         self,
         payload: RawFulltextPayload,
         *,
         derived_metadata: Mapping[str, Any],
-        api_metadata: Mapping[str, Any] | None,
+        abstract_metadata: Mapping[str, Any] | None,
         metadata_warnings: Sequence[str],
     ) -> RawFulltextPayload:
         warnings = [*list(payload.warnings), *list(metadata_warnings)]
-        if not api_metadata:
+        if not abstract_metadata:
             payload.warnings = warnings
             return payload
         content = payload.content
-        content_metadata = (
-            content.merged_metadata
-            if content is not None
-            else payload.content.merged_metadata
-        )
+        content_metadata = content.merged_metadata
         references = (
             list(content_metadata.get("references") or [])
             if isinstance(content_metadata, Mapping)
@@ -303,7 +218,7 @@ class ArxivClient(ProviderClient):
             html_metadata=content_metadata
             if isinstance(content_metadata, Mapping)
             else None,
-            api_metadata=api_metadata,
+            abstract_metadata=abstract_metadata,
             references=references,
         )
         fixed_id = str(derived_metadata.get("arxiv_id") or "")
@@ -316,31 +231,26 @@ class ArxivClient(ProviderClient):
         return payload
 
     def _fetch_html_payload(
-        self, api_metadata: Mapping[str, Any]
+        self, abstract_metadata: Mapping[str, Any], browser
     ) -> RawFulltextPayload:
-        arxiv_id = normalize_arxiv_id(str(api_metadata.get("arxiv_id") or ""))
+        arxiv_id = normalize_arxiv_id(str(abstract_metadata.get("arxiv_id") or ""))
         html_url = normalize_text(
-            str(api_metadata.get("html_url") or "")
+            str(abstract_metadata.get("html_url") or "")
         ) or canonical_arxiv_html_url(arxiv_id)
         if not html_url:
             raise ProviderFailure(
                 NO_RESULT, "arXiv metadata did not expose an HTML candidate."
             )
         try:
-            response = self.transport.request(
-                "GET",
-                html_url,
-                headers=self._html_headers(),
-                timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
-                retry_on_transient=True,
-            )
+            response = browser.read_page(html_url)
         except RequestFailure as exc:
-            raise map_request_failure(exc) from exc
+            raise _arxiv_request_failure(exc) from exc
 
         body = bytes(response.get("body") or b"")
         final_url = urllib.parse.urljoin(
             html_url, normalize_text(str(response.get("url") or "")) or html_url
         )
+        _verify_document_url(final_url, arxiv_id)
         content_type = _first_header_value(
             response.get("headers"), "content-type", "text/html"
         )
@@ -350,15 +260,16 @@ class ArxivClient(ProviderClient):
             )
         html_text = body.decode("utf-8", errors="replace")
         extraction = _extract_arxiv_html_markdown(
-            html_text, final_url, metadata=api_metadata
+            html_text, final_url, metadata=abstract_metadata
         )
         return build_provider_payload(
             provider=self.name,
             route_kind="html",
-            route_name="official_html",
+            route_name="browser_html",
             source_url=final_url,
             content_type=content_type,
             body=body,
+            fetcher=browser.config.backend,
             markdown_text=extraction.markdown_text,
             body_sections=extraction.body_sections,
             merged_metadata=extraction.merged_metadata,
@@ -376,68 +287,67 @@ class ArxivClient(ProviderClient):
 
     def _fetch_pdf_payload(
         self,
-        api_metadata: Mapping[str, Any],
+        abstract_metadata: Mapping[str, Any],
         *,
         previous_failure_message: str,
         context: RuntimeContext | None = None,
     ) -> RawFulltextPayload:
-        arxiv_id = normalize_arxiv_id(str(api_metadata.get("arxiv_id") or ""))
-        candidates = _dedupe_strings(
-            [
-                str(api_metadata.get("pdf_url") or ""),
-                canonical_arxiv_pdf_url(arxiv_id),
-            ]
-        )
-        if not candidates:
-            raise ProviderFailure(
-                NO_RESULT, "arXiv metadata did not expose a PDF candidate."
-            )
-        referer = normalize_text(
-            str(
-                api_metadata.get("html_url")
-                or api_metadata.get("landing_page_url")
-                or ""
-            )
-        )
+        arxiv_id = normalize_arxiv_id(str(abstract_metadata.get("arxiv_id") or ""))
+        url = canonical_arxiv_pdf_url(arxiv_id)
         effective_asset_profile = pdf_asset_profile_from_context(context)
         try:
-            pdf_result = PdfFallbackStrategy(
-                transport=self.transport,
-                provider_name="arxiv",
-                headers=self._pdf_headers(referer=referer),
-                timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+            browser = self.browser(context, arxiv_id)
+            response = browser.read_file(url, limit=pdf_max_bytes())
+        except RequestFailure as exc:
+            raise _arxiv_request_failure(exc) from exc
+        body, final_url = response["body"], response["url"]
+        _verify_document_url(final_url, arxiv_id)
+        headers = response["headers"]
+        if not looks_like_pdf_payload(
+            _first_header_value(headers, "content-type"), body, final_url
+        ):
+            raise_for_paywall(
+                body,
+                provider=self.name,
+                source_url=final_url,
+                metadata=abstract_metadata,
+            )
+            raise ProviderFailure(
+                NO_RESULT, "arXiv PDF candidate did not return a PDF."
+            )
+        try:
+            pdf_result = pdf_fetch_result_from_bytes(
+                artifact_dir=None,
+                source_url=url,
+                final_url=final_url,
+                pdf_bytes=body,
+                bytes_transport="browser_response",
+                suggested_filename=filename_from_headers(headers),
                 asset_profile=effective_asset_profile,
                 asset_output_dir=pdf_asset_output_dir(
                     context,
                     asset_profile=effective_asset_profile,
-                    doi=str(api_metadata.get("doi") or ""),
+                    doi=abstract_metadata["doi"],
                 ),
-                expected_identity={
-                    "doi": api_metadata.get("doi"),
-                    "arxiv_id": api_metadata.get("arxiv_id"),
-                    "title": api_metadata.get("title"),
-                },
-                context=context,
-                fetcher=fetch_pdf_over_http,
-            ).fetch(candidates)
+                expected_identity=abstract_metadata,
+            )
         except PdfFetchFailure as exc:
             propagate_paywall(exc)
             raise ProviderFailure(NO_RESULT, exc.message) from exc
-        final_url = urllib.parse.urljoin(
-            pdf_result.source_url or candidates[0], pdf_result.final_url
-        )
         return build_provider_payload(
             provider=self.name,
             route_kind=PDF_FALLBACK,
-            route_name="direct_pdf",
+            route_name="browser_pdf",
             source_url=final_url,
             content_type=PDF_MIME_TYPE,
             body=pdf_result.pdf_bytes,
+            fetcher=browser.config.backend,
             markdown_text=pdf_result.markdown_text,
-            merged_metadata=api_metadata,
+            merged_metadata=abstract_metadata,
             diagnostics={
                 PDF_FALLBACK: {
-                    "candidates": candidates,
+                    "candidates": [url],
+                    "bytes_transport": "browser_response",
                     "previous_failure_message": previous_failure_message,
                 }
             },
@@ -459,27 +369,68 @@ class ArxivClient(ProviderClient):
         *,
         context: RuntimeContext | None = None,
     ) -> RawFulltextPayload:
-        context = self._runtime_context(context)
+        if context is None:
+            with self._runtime_context(None) as owned:
+                return self.fetch_raw_fulltext(doi, metadata, context=owned)
         derived_metadata = self._ensure_derived_metadata(doi, metadata)
-        arxiv_id = normalize_arxiv_id(str(derived_metadata.get("arxiv_id") or ""))
+        arxiv_id = str(derived_metadata.get("arxiv_id") or "")
+        browser = self.browser(context, arxiv_id)
+        started = time.monotonic()
+        metadata_warnings = []
         ancillary = None
-        if (
+        want_ancillary = (
             context.asset_profile == "all"
             and context.artifact_store is not None
             and context.artifact_store.asset_download_dir is not None
-        ):
-            arxiv_id, ancillary = discover_arxiv_ancillary_assets(
-                self.transport, arxiv_id, user_agent=self.user_agent, context=context
+        )
+        try:
+            abstract_metadata, abstract = self._read_abstract(browser, arxiv_id)
+        except ProviderFailure as exc:
+            propagate_paywall(exc)
+            if exc.code in {
+                NO_ACCESS,
+                "publisher_access_denied",
+                "identity_mismatch",
+                "not_configured",
+            }:
+                raise
+            abstract_metadata = None
+            metadata_warnings.append(
+                f"arXiv abstract metadata unavailable for {arxiv_id}: {exc.message}"
             )
+            if want_ancillary:
+                ancillary = {
+                    "assets": [],
+                    "asset_failures": [
+                        {
+                            "kind": "supplementary",
+                            "section": "supplementary",
+                            "source_url": canonical_arxiv_abs_url(arxiv_id),
+                            "reason": "arxiv_ancillary_discovery_failed",
+                            "message": exc.message,
+                        }
+                    ],
+                }
+        elapsed = time.monotonic() - started
+        if abstract_metadata:
+            arxiv_id = abstract_metadata["arxiv_id"]
             derived_metadata = _minimal_arxiv_metadata(
                 arxiv_id, doi=doi, metadata=derived_metadata
             )
+            if want_ancillary:
+                _, ancillary = discover_arxiv_ancillary_assets(
+                    browser,
+                    arxiv_id,
+                    user_agent=self.user_agent,
+                    context=context,
+                    abstract=abstract,
+                )
 
         partial: RawFulltextPayload | None = None
 
         def run_html(_state: ProviderWaterfallState) -> RawFulltextPayload:
             nonlocal partial
-            result = self._fetch_html_payload(derived_metadata)
+            result = self._fetch_html_payload(derived_metadata, browser)
             verdict = result.content.diagnostics["availability_diagnostics"]
             if not verdict["accepted"]:
                 if (
@@ -508,7 +459,7 @@ class ArxivClient(ProviderClient):
                 "; ".join(failure_messages) or "arXiv official HTML route failed."
             )
             return self._fetch_pdf_payload(
-                derived_metadata,
+                {**derived_metadata, **(abstract_metadata or {})},
                 previous_failure_message=previous_failure_message,
                 context=context,
             )
@@ -517,11 +468,11 @@ class ArxivClient(ProviderClient):
             [
                 ProviderWaterfallStep(
                     label="html",
-                    route_name="official_html",
+                    route_name="browser_html",
                     run=run_html,
                     failure_event=fulltext_event(self.name, "fail", route="html"),
                     success_events=(fulltext_event(self.name, "ok", route="html"),),
-                    continue_codes=DEFAULT_WATERFALL_CONTINUE_CODES,
+                    continue_codes=_CONTINUE_CODES,
                     failure_warning=lambda failure, _state: (
                         "arXiv official HTML route was not usable "
                         f"({failure.message}); attempting PDF fallback."
@@ -529,20 +480,20 @@ class ArxivClient(ProviderClient):
                 ),
                 ProviderWaterfallStep(
                     label="pdf",
-                    route_name="direct_pdf",
+                    route_name="browser_pdf",
                     run=run_pdf,
                     failure_event=fulltext_event(self.name, "fail", route="pdf"),
                     success_events=(
                         fulltext_event(self.name, "ok", route=PDF_FALLBACK),
                     ),
-                    continue_codes=DEFAULT_WATERFALL_CONTINUE_CODES,
+                    continue_codes=_CONTINUE_CODES,
                     failure_warning=lambda failure, _state: (
                         f"arXiv PDF fallback was not usable ({failure.message})."
                     ),
                 ),
                 ProviderWaterfallStep(
                     label="partial_html",
-                    route_name="official_html",
+                    route_name="browser_html",
                     run=retain_partial,
                     condition=lambda _: partial is not None,
                 ),
@@ -561,33 +512,54 @@ class ArxivClient(ProviderClient):
                     "arxiv_ancillary": ancillary,
                 },
             )
-        if not self.api_enrichment_enabled:
-            return payload
-        context.raise_if_cancelled()
-        enrichment_started = time.monotonic()
-        api_metadata, metadata_warnings = self._fetch_api_metadata_optional(arxiv_id)
-        context.raise_if_cancelled()
         payload.content = replace(
             payload.content,
             diagnostics={
                 **payload.content.diagnostics,
                 "arxiv_optional_metadata": {
-                    "elapsed_seconds": round(time.monotonic() - enrichment_started, 3),
-                    "io_timeout_seconds": 10,
+                    "elapsed_seconds": round(elapsed, 3),
+                    "route": "browser_abstract",
+                    "browser_backend": browser.config.backend,
                     "request_attempts": 1,
-                    "result": "merged" if api_metadata else "fallback",
+                    "result": "merged" if abstract_metadata else "fallback",
                     "fallback_reason": metadata_warnings[0]
                     if metadata_warnings
                     else None,
                 },
             },
         )
-        return self._payload_with_api_metadata(
+        return self._payload_with_abstract_metadata(
             payload,
             derived_metadata=derived_metadata,
-            api_metadata=api_metadata,
+            abstract_metadata=abstract_metadata,
             metadata_warnings=metadata_warnings,
         )
+
+    def download_ancillary_files(self, arxiv_id, assets, output_dir, *, context):
+        browser = self.browser(context, arxiv_id)
+        result = html_assets.download_assets(
+            html_assets.SUPPLEMENTARY_KIND,
+            browser,
+            article_id=arxiv_id,
+            assets=assets,
+            output_dir=output_dir,
+            user_agent=self.user_agent,
+            asset_profile="all",
+            options=html_assets.AssetDownloadOptions(
+                allowed_hosts=("arxiv.org",),
+                provider_name=self.name,
+                runtime_context=context,
+                asset_download_concurrency=1,
+            ),
+        )
+        paths = {item["url"]: item["source_path"] for item in assets}
+        for item in result["assets"]:
+            item.update(
+                source_path=paths[item["download_url"]],
+                browser_backend=browser.config.backend,
+                final_fetcher=browser.config.backend,
+            )
+        return result
 
     def download_related_assets(
         self,
@@ -600,7 +572,16 @@ class ArxivClient(ProviderClient):
         context: RuntimeContext | None = None,
     ) -> dict[str, list[dict[str, Any]]]:
         del metadata
-        context = self._runtime_context(context, output_dir=output_dir)
+        if context is None:
+            with self._runtime_context(None, output_dir=output_dir) as owned:
+                return self.download_related_assets(
+                    doi,
+                    {},
+                    raw_payload,
+                    output_dir,
+                    asset_profile=asset_profile,
+                    context=owned,
+                )
         if output_dir is None or asset_profile == "none":
             return empty_asset_results()
         content = raw_payload.content
@@ -619,9 +600,10 @@ class ArxivClient(ProviderClient):
         article_html = bytes(
             content.body if content is not None else raw_payload.content.body or b""
         ).decode("utf-8", errors="replace")
+        browser = self.browser(context, arxiv_id)
         result = (
             download_arxiv_html_figure_assets(
-                self.transport,
+                browser,
                 ArxivHtmlAssetDownloadPlan(
                     arxiv_id=arxiv_id,
                     article_id=article_id,
@@ -644,28 +626,17 @@ class ArxivClient(ProviderClient):
             if route_kind == "html"
             else empty_asset_results()
         )
+        for item in result["assets"]:
+            if item.get("path") and item.get("source_kind") != "arxiv_inline_svg":
+                item.update(
+                    browser_backend=browser.config.backend,
+                    final_fetcher=browser.config.backend,
+                )
         ancillary = content.diagnostics.get("arxiv_ancillary") if content else None
         if asset_profile == "all" and ancillary is not None:
-            supplementary = html_assets.download_assets(
-                html_assets.SUPPLEMENTARY_KIND,
-                self.transport,
-                article_id=article_id,
-                assets=ancillary["assets"],
-                output_dir=output_dir,
-                user_agent=self.user_agent,
-                asset_profile=asset_profile,
-                options=html_assets.AssetDownloadOptions(
-                    allowed_hosts=("arxiv.org",),
-                    provider_name=self.name,
-                    runtime_context=context,
-                    asset_download_concurrency=_arxiv_asset_download_concurrency(
-                        context.env
-                    ),
-                ),
+            supplementary = self.download_ancillary_files(
+                arxiv_id, ancillary["assets"], output_dir, context=context
             )
-            paths = {item["url"]: item["source_path"] for item in ancillary["assets"]}
-            for item in supplementary["assets"]:
-                item["source_path"] = paths[item["download_url"]]
             result["assets"].extend(supplementary["assets"])
             result["asset_failures"].extend(ancillary["asset_failures"])
             result["asset_failures"].extend(supplementary["asset_failures"])

@@ -8,6 +8,8 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+- Remove the `lookup --include-legacy` option. Single and batch lookup return verified full text from v3 manifests. The CLI package exports `main`.
+
 ## 8.4.1 - 2026-12-02
 
 - Fix missing or misplaced figure and table content in HTML and XML full text. Text between figure panels stays in place, tables retain their captions and notes, and figure and table citations in PLOS articles keep their original link targets.

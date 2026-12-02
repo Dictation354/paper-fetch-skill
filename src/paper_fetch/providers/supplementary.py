@@ -602,7 +602,7 @@ def fetch_provider_supplementary(
 
         arxiv_id = arxiv_id_from_query(str(metadata.get("arxiv_id") or doi))
         arxiv_id, discovery = discover_arxiv_ancillary_assets(
-            client.transport,
+            client.browser(context, arxiv_id),
             arxiv_id,
             user_agent=client.user_agent,
             context=context,
@@ -624,7 +624,7 @@ def fetch_provider_supplementary(
             provider=client.name,
             route="source_assets",
             representation="html",
-            transport="http",
+            transport="browser",
         )
     else:
         try:
@@ -717,6 +717,10 @@ def fetch_provider_supplementary(
             asset_profile="all",
             assets=browser_assets,
             context=context,
+        )
+    elif client.name == "arxiv":
+        downloaded = client.download_ancillary_files(
+            arxiv_id, assets, output_dir, context=context
         )
     elif client.name == "springer":
         from ._springer_assets import download_assets_for_springer

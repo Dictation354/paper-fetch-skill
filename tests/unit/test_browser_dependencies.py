@@ -5,7 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from packaging.requirements import Requirement
+from scripts.validate_macos_adaptation import locked_extra_requirements
 
 from paper_fetch import browser_runtime_policy as policy
 
@@ -31,17 +31,14 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_supported_platforms_use_pinned_browser_packages(
     extra, python, system, machine, monkeypatch
 ):
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    lock = tomllib.loads((ROOT / "uv.lock").read_text())
     env = {
         "sys_platform": system,
         "platform_machine": machine,
         "python_version": python,
         "python_full_version": python + ".0",
     }
-    requirements = [
-        Requirement(value)
-        for value in project["project"]["optional-dependencies"][extra]
-    ]
+    requirements = locked_extra_requirements(lock, extra)
     active = {r.name: r for r in requirements if not r.marker or r.marker.evaluate(env)}
     monkeypatch.setattr(policy, "sys", SimpleNamespace(platform=system))
     monkeypatch.setattr(policy, "platform", SimpleNamespace(machine=lambda: machine))
@@ -61,7 +58,3 @@ def test_supported_platforms_use_pinned_browser_packages(
     if not byparr:
         assert active["scrapling"].extras == {"fetchers"}
     assert "camoufox" not in active
-    lock = tomllib.loads((ROOT / "uv.lock").read_text())
-    assert {(item["name"], item["version"]) for item in lock["package"]}.issuperset(
-        pins.items()
-    )

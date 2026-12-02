@@ -692,7 +692,10 @@ def provider_probe_capability(provider_name: str | None) -> str:
 
 
 def provider_supports_metadata_api_probe(provider_name: str | None) -> bool:
-    return provider_probe_capability(provider_name) == "metadata_api"
+    return provider_probe_capability(provider_name) in {
+        "metadata_api",
+        "browser_metadata",
+    }
 
 
 PROVIDER_CATALOG: MappingABC[str, ProviderSpec] = MappingProxyType(

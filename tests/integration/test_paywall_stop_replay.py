@@ -4,6 +4,7 @@ import json
 from unittest import mock
 
 from paper_fetch import cli, service
+from paper_fetch.cli import fetch_runner
 from paper_fetch.providers.browser_runtime import (
     BrowserFetchedHtml,
     BrowserRuntimeConfig,
@@ -79,7 +80,7 @@ def test_confirmed_subscription_stops_and_saves_cli_core(monkeypatch, tmp_path, 
             confidence=1.0,
         ),
     )
-    monkeypatch.setattr(cli, "build_runtime_env", lambda *a, **k: {})
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda *a, **k: {})
 
     output = tmp_path / "cli" / "paper.md"
     manifest = output.with_suffix(".json")

@@ -6,10 +6,12 @@
 | integration | provider/service/CLI、acceptance、cache/artifact、安装器和进程契约 | 受控响应、代表性输入；真实浏览器仅使用已准备 runtime 和本地页面 |
 | golden | 完整论文回放、HTML/XML 内容、资产集合、正负样本及来源 | 现有 canonical manifest/catalog/provider adapter；PDF 仅获取、身份、完整性、来源及转换结果透传 |
 
+首次运行前，用 `scripts/dev-bootstrap.sh` 准备仓库的 conda 开发环境。
+
 ```bash
-PYTHONPATH=src uv run python -m pytest tests/unit -q
-PYTHONPATH=src uv run python -m pytest tests/integration -q
-PYTHONPATH=src uv run python -m pytest tests/golden -q
+PYTHONPATH=src .venv/bin/python -m pytest tests/unit -q
+PYTHONPATH=src .venv/bin/python -m pytest tests/integration -q
+PYTHONPATH=src .venv/bin/python -m pytest tests/golden -q
 ```
 
 默认 pytest 和 `scripts/dev-preflight.sh` 执行 unit＋integration。发布前执行
@@ -58,9 +60,9 @@ read set。
 ```bash
 PAPER_FETCH_TEST_GHOSTSCRIPT_BIN=/absolute/path/to/gs \
   PAPER_FETCH_TEST_VIPS_BIN=/absolute/path/to/vips \
-  PYTHONPATH=src uv run python -m pytest tests/integration/test_offline_optional_tools.py -q
+  PYTHONPATH=src .venv/bin/python -m pytest tests/integration/test_offline_optional_tools.py -q
 PAPER_FETCH_REVIEW_READER_ROOT=/path/to/LitRoot \
-  PYTHONPATH=src uv run python -m pytest tests/integration/test_markdown_math_review.py -q
+  PYTHONPATH=src .venv/bin/python -m pytest tests/integration/test_markdown_math_review.py -q
 ```
 
 LitRoot 需已安装依赖；公式审阅工具用法见[部署指南](../docs/deployment.md#独立-markdown-公式审阅)。
@@ -83,7 +85,7 @@ pytest 隔离用户目录、profile 和 storage-state，复用已由官方包管
 
 ```bash
 PAPER_FETCH_RUN_LIVE=1 PAPER_FETCH_LIVE_ARTIFACT_DIR=failures/live-publishers \
-  PYTHONPATH=src uv run python -m pytest \
+  PYTHONPATH=src .venv/bin/python -m pytest \
   tests/live/test_live_publishers.py tests/live/test_live_mcp.py \
   -q -n 0 -o junit_family=legacy --junitxml=failures/live-publishers.xml
 ```
@@ -105,7 +107,7 @@ AIP 冷启动专项为每轮创建独立 profile，要求 HTML 路线及完整 a
 ```bash
 PAPER_FETCH_RUN_LIVE=1 PAPER_FETCH_RUN_AIP_COLD_STABILITY=1 \
   PAPER_FETCH_LIVE_ARTIFACT_DIR=failures/aip-cold-start \
-  PYTHONPATH=src uv run python -m pytest \
+  PYTHONPATH=src .venv/bin/python -m pytest \
   tests/live/test_live_publishers.py::test_aip_cold_start_stability_uses_html_for_five_fresh_profiles \
   -q -n 0
 ```
@@ -115,7 +117,7 @@ IEEE 大型 GIF 专项独立运行，要求正文资产为 full-size、文件有
 ```bash
 PAPER_FETCH_RUN_LIVE=1 PAPER_FETCH_RUN_IEEE_BROWSER_LIVE=1 \
   PAPER_FETCH_LIVE_ARTIFACT_DIR=failures/live-ieee-protected \
-  PYTHONPATH=src uv run python -m pytest tests/live/test_live_ieee_protected.py \
+  PYTHONPATH=src .venv/bin/python -m pytest tests/live/test_live_ieee_protected.py \
   -q -n 0 -o junit_family=legacy --junitxml=failures/live-ieee-protected.xml
 ```
 
@@ -129,7 +131,7 @@ direct 成功接受 `direct_http`；仅在进入 browser recovery 时核对 Scra
 
 ```bash
 PAPER_FETCH_RUN_SUPPLEMENT_CLICK=1 PAPER_FETCH_LIVE_ARTIFACT_DIR=failures/supplement-click \
-  PYTHONPATH=src uv run python -m pytest tests/live/test_live_supplement_click.py -q -n 0
+  PYTHONPATH=src .venv/bin/python -m pytest tests/live/test_live_supplement_click.py -q -n 0
 ```
 
 live 结果保存在已忽略的 `failures/` 或仓库外，不用 `git add -f` 提交，也不作为 fixture。
@@ -141,7 +143,7 @@ IEEE 专项再保留 `asset-hashes.json`。原始全文、图片和页面诊断�
 Elsevier 已登记样本的派生结果由现有脚本重建：
 
 ```bash
-PYTHONPATH=src:. uv run python scripts/refresh_elsevier_baselines.py
+PYTHONPATH=src:. .venv/bin/python scripts/refresh_elsevier_baselines.py
 ```
 
 脚本更新派生 Markdown、文章验收及哈希；源采集、资产与失败证据仍保留。

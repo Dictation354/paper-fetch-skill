@@ -11,6 +11,7 @@ import pytest
 from bs4 import BeautifulSoup
 
 from paper_fetch import cli, service
+from paper_fetch.cli import fetch_runner
 from paper_fetch.extraction.html._metadata import parse_html_metadata
 from paper_fetch.extraction.html.assets import (
     FIGURE_KIND,
@@ -185,7 +186,7 @@ def replay(monkeypatch):
             confidence=1.0,
         ),
     )
-    monkeypatch.setattr(cli, "build_runtime_env", lambda *a, **k: {})
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda *a, **k: {})
     return client
 
 

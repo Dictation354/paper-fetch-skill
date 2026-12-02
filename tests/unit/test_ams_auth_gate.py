@@ -1,6 +1,7 @@
 """AMS authentication requirements at acquisition and CLI boundaries."""
 
 import json
+import sys
 import threading
 from pathlib import Path
 from unittest.mock import Mock
@@ -8,6 +9,7 @@ from unittest.mock import Mock
 import pytest
 
 from paper_fetch import auth, cli, targeted_assets
+from paper_fetch.cli import commands, fetch_runner
 from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
 from paper_fetch.delivery.fetch_cache import FetchCache
 from paper_fetch.failure import FailureDiagnostics
@@ -123,9 +125,9 @@ def test_local_images_need_no_authentication(environment, tmp_path):
 
 @pytest.fixture
 def cli_boundary(monkeypatch, environment):
-    monkeypatch.setattr(cli, "build_runtime_env", lambda: environment)
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: environment)
     monkeypatch.setattr(
-        cli,
+        fetch_runner,
         "resolve_paper",
         lambda q, **kw: ResolvedQuery(
             query=q,
@@ -135,14 +137,14 @@ def cli_boundary(monkeypatch, environment):
         ),
     )
     fetch = Mock(side_effect=lambda q, **kw: sample_envelope(modes=kw["modes"], doi=q))
-    monkeypatch.setattr(cli, "fetch_paper", fetch)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     return fetch
 
 
 def test_noninteractive_cli_receipt_reports_auth_required(
     cli_boundary, monkeypatch, capsys, tmp_path
 ):
-    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: False)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
     assert cli.main(["fetch", "--query", DOI, "--output-dir", str(tmp_path)]) == 1
     receipt = json.loads(capsys.readouterr().out)
     assert not receipt["target_satisfied"]
@@ -154,13 +156,13 @@ def test_noninteractive_cli_receipt_reports_auth_required(
 
 @pytest.mark.parametrize("controlled", [False, True])
 def test_control_stdin_never_prompts(environment, monkeypatch, controlled):
-    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: controlled)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: controlled)
     authenticate = Mock()
-    monkeypatch.setattr(cli, "authenticate_provider_profile", authenticate)
+    monkeypatch.setattr(fetch_runner, "authenticate_provider_profile", authenticate)
     with RuntimeContext(env=environment) as runtime:
         with pytest.raises(ProviderFailure, match="paper-fetch auth ams"):
-            cli._ensure_cli_ams_auth(
-                cli.FetchExecutionOptions(control_stdin=controlled), runtime
+            fetch_runner._ensure_cli_ams_auth(
+                commands.FetchExecutionOptions(control_stdin=controlled), runtime
             )
     authenticate.assert_not_called()
 
@@ -168,13 +170,13 @@ def test_control_stdin_never_prompts(environment, monkeypatch, controlled):
 def test_interactive_auth_continues_and_keeps_stdout_json(
     cli_boundary, environment, monkeypatch, capsys, tmp_path
 ):
-    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
 
     def authenticate(**kwargs):
         write_verified_ams_profile(auth.ams_profile_path(kwargs["env"]))
 
     authenticate = Mock(side_effect=authenticate)
-    monkeypatch.setattr(cli, "authenticate_provider_profile", authenticate)
+    monkeypatch.setattr(fetch_runner, "authenticate_provider_profile", authenticate)
     assert cli.main(["fetch", "--query", DOI, "--output-dir", str(tmp_path)]) == 0
     output = capsys.readouterr()
     assert json.loads(output.out)["target_satisfied"] is True
@@ -187,7 +189,7 @@ def test_interactive_auth_continues_and_keeps_stdout_json(
 def test_failed_or_cancelled_auth_stops_acquisition(
     cli_boundary, monkeypatch, capsys, tmp_path, cancelled
 ):
-    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     failure = (
         RequestCancelledError("Cancelled")
         if cancelled
@@ -197,7 +199,9 @@ def test_failed_or_cancelled_auth_stops_acquisition(
             diagnostics=FailureDiagnostics(provider="ams", stage="auth_profile_reopen"),
         )
     )
-    monkeypatch.setattr(cli, "authenticate_provider_profile", Mock(side_effect=failure))
+    monkeypatch.setattr(
+        fetch_runner, "authenticate_provider_profile", Mock(side_effect=failure)
+    )
     assert cli.main(["fetch", "--query", DOI, "--output-dir", str(tmp_path)]) == 1
     receipt = json.loads(capsys.readouterr().out)
     assert not receipt["target_satisfied"]
@@ -218,10 +222,12 @@ def test_cache_hit_bypasses_resolution_and_auth(
     cached = sample_envelope(modes={"article", "markdown"}, doi=DOI)
     monkeypatch.setattr(FetchCache, "load_fetch_envelope", lambda *a, **kw: cached)
     monkeypatch.setattr(
-        cli, "resolve_paper", Mock(side_effect=AssertionError("must reuse cache"))
+        fetch_runner,
+        "resolve_paper",
+        Mock(side_effect=AssertionError("must reuse cache")),
     )
     monkeypatch.setattr(
-        cli,
+        fetch_runner,
         "authenticate_provider_profile",
         Mock(side_effect=AssertionError("must reuse cache")),
     )
@@ -247,7 +253,7 @@ def test_batch_cache_hits_need_no_auth(cli_boundary, monkeypatch, capsys, tmp_pa
     authenticate = Mock(
         side_effect=AssertionError("cached batch must not authenticate")
     )
-    monkeypatch.setattr(cli, "authenticate_provider_profile", authenticate)
+    monkeypatch.setattr(fetch_runner, "authenticate_provider_profile", authenticate)
     queries = tmp_path / "queries.txt"
     queries.write_text(f"{DOI}\n10.1175/second\n")
     assert (
@@ -275,7 +281,7 @@ def test_batch_cache_hits_need_no_auth(cli_boundary, monkeypatch, capsys, tmp_pa
 def test_batch_authenticates_once_on_scheduler_and_keeps_other_entries(
     cli_boundary, environment, monkeypatch, capsys, tmp_path, auth_success
 ):
-    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     threads = []
 
     def authenticate(**kwargs):
@@ -295,7 +301,7 @@ def test_batch_authenticates_once_on_scheduler_and_keeps_other_entries(
             )
         write_verified_ams_profile(auth.ams_profile_path(kwargs["env"]))
 
-    monkeypatch.setattr(cli, "authenticate_provider_profile", authenticate)
+    monkeypatch.setattr(fetch_runner, "authenticate_provider_profile", authenticate)
     queries = tmp_path / "queries.txt"
     queries.write_text(f"{DOI}\n10.1175/second\n10.1016/other\n")
     assert cli.main(

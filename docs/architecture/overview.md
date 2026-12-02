@@ -170,7 +170,7 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 - 各 provider 的 metadata / fulltext / asset 下载适配，以及 provider 格式到 `ArticleModel` 的转换
 - 返回 typed provider result（`ProviderContent`、`ProviderArtifacts`、`ProviderFetchResult`），而不是用无类型 metadata 口袋回传内部状态
 
-能力边界由 `paper_fetch.providers.protocols` 表达：`MetadataProvider`、`FulltextProvider`、`RawFulltextProvider`、`AssetProvider` 用于 workflow typing；`ProviderClient` 是 provider 可继承的 convenience base class。
+能力边界由 `paper_fetch.providers.protocols` 表达：`MetadataProvider` 和 `FulltextProvider` 用于 workflow typing；`ProviderClient` 是 provider 可继承的 convenience base class。
 
 provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 调用 `FulltextProvider.fetch_result()` 时传入 `artifact_store=` 与 `context=`，context 继续传给 raw fulltext、abstract-only recovery、related assets 和 `to_article_model`，使同一次 fetch 内可 memo 派生 payload 并复用 runtime browser。需要原始 payload 用 `fetch_raw_fulltext()`，需要完整结果用 `fetch_result()`。`RawFulltextPayload` 不提供 `metadata` 兼容视图；route、markdown_text、warnings、trace、diagnostics 等结构化字段必须由 typed fields 传入。`ProviderContent` 唯一持有正文 URL、类型、字节、合并 metadata 与本地复制状态；raw payload 上的同名扩展兼容属性只是投影，不保存副本。
 
@@ -205,7 +205,7 @@ provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 
 
 `HttpTransport` 保持 public request options、structured logs、cancel checks、`Retry-After` 最大等待和 `RequestFailure` 形状；瞬时错误与 429 retry policy 由 `retry.py`（基于 `urllib3.util.Retry`）表达，连接池由 `PoolManager(num_pools, maxsize, block=True)` 配置并按 hostname 复用。`SafeRemoteUrlPolicy` 在每个 redirect hop 检查 HTTP(S)、标准端口、无 userinfo、无 HTTPS 降级以及全部 DNS 答案均为公网地址，然后由共享 pool 按原 hostname 连接。跨 origin redirect 始终剥离 Authorization/Cookie/Proxy-Authorization/Referer；额外敏感 header 和 host allowlist 只有调用方显式放入 request policy 时才生效。`ResponseMemoryCache` 仅在当前进程内按请求 key、TTL、条数和总字节上限复用，不写磁盘、不做 conditional 304、reconcile 或 prune。
 
-`RequestRateGate`（`http/rate_limit.py`）统一管理每主机并发信号量、`Retry-After` 冷却与跨 worker 原子 QPS 时隙预留；服务端 `Retry-After` 与既有 minimum interval 总是取更晚 deadline。arXiv atom_metadata 与 source_assets route 分别使用独立 scope，在同一共享 transport 上各自至少间隔一秒，资产并发上限保持为 2，batch child context 共享该 transport 但不共享可变请求状态。
+`RequestRateGate`（`http/rate_limit.py`）统一管理每主机并发信号量、`Retry-After` 冷却与跨 worker 原子 QPS 时隙预留；服务端 `Retry-After` 与既有 minimum interval 总是取更晚 deadline。arXiv browser_abstract 与 source_assets route 分别使用独立 scope，在同一共享 transport 上各自至少间隔一秒，浏览器文件在持有 profile 的线程串行读取，batch child context 共享该 transport 但不共享可变请求状态。
 
 Fulltext provider identity evidence 保留 domain、publisher、DOI 的一致与冲突事实。DOI prefix 或两个独立信号一致才属于 strong；只有 strong provider 的 `NO_ACCESS` 能终止 provider waterfall，weak access boundary 会保留 diagnostics 后继续严格 identity-checked candidate。Acceptance 不用 title 证明 DOI-less identity；只有 DOI，或同时声明 URL、verified、unique 的 canonical landing fact，才会得到 `identity=resolved`。
 
@@ -244,7 +244,7 @@ merge。事实源是 `paper_fetch.metadata.types.PRIMARY_SECONDARY_METADATA_MERG
 `None`，authors 使用 semantic author key 去重，keywords 按大小写无关文本去重，
 `fulltext_links` 按 URL 去重，references 优先 DOI、否则 raw 文本去重。provider 内部
 多层 enrichment 使用 `MetadataMergeRule` / `merge_metadata_layers()`，局部 DOI/author
-规范化留在 adapter；arXiv 的延后 enrichment 和有序作者规则见 [provider 主路径](../providers.md#3-provider-全文主路径)。
+规范化留在 adapter；arXiv 的摘要页补充 和有序作者规则见 [provider 主路径](../providers.md#3-provider-全文主路径)。
 
 ### 4. provider fulltext
 

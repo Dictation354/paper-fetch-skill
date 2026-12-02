@@ -42,3 +42,44 @@ def test_pnas_contributor_notes_supplement_and_alert_in_final_output():
         n.get_text(" ", strip=True)
         for n in source.select('#abstracts [role="doc-abstract"] > h2')
     ]
+
+
+def test_body_assets_and_table_one_from_original_html():
+    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+    from paper_fetch.providers.pnas import PnasClient
+    from paper_fetch.runtime import RuntimeContext
+
+    fixture = golden_corpus_fixture_for_doi("10.1073/pnas.2406303121")
+    html = fixture.raw_path.read_bytes()
+    source = BeautifulSoup(html, "lxml")
+    with RuntimeContext(env={}, asset_profile="body") as context:
+        client = PnasClient(context.transport, {})
+        model = client.to_article_model(
+            {"doi": fixture.doi},
+            RawFulltextPayload(
+                provider="pnas",
+                content=ProviderContent(
+                    route_kind="html",
+                    source_url=fixture.source_url,
+                    content_type="text/html",
+                    body=html,
+                ),
+            ),
+            context=context,
+        )
+    assert [a.anchor_key for a in model.assets] == [
+        "#fig01",
+        "#fig02",
+        "#fig03",
+        "#fig04",
+    ]
+    rendered = model.to_ai_markdown(max_tokens="full_text", asset_profile="body")
+    table = source.select_one("#bodymatter figure.table")
+    assert (
+        table.figcaption.get_text(" ", strip=True) in rendered
+        and "**Table 1.**" in rendered
+    )
+    assert "| Parameter" in rendered and "467.7 (16.7)" in rendered
+    assert (
+        table.select_one('[role="doc-footnote"]').get_text(" ", strip=True) in rendered
+    )

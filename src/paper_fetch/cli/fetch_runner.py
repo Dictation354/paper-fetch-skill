@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import os
 import select
+import sys
 import tempfile
 import threading
+import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -15,12 +17,12 @@ from pathlib import Path
 from typing import Any
 from uuid import UUID
 
-import paper_fetch.cli as cli_pkg
-
+from ..artifacts import ArtifactStore
 from ..auth import (
     AuthCancelledError,
     ams_auth_coordination,
     ams_profile_path,
+    authenticate_provider_profile,
     has_verified_ams_profile,
     require_ams_auth,
 )
@@ -28,12 +30,17 @@ from ..capability_scope import (
     capability_scope_from_runtime_context,
     capability_scopes_for_query,
 )
+from ..config import build_runtime_env, resolve_cli_download_dir
 from ..delivery.fetch_cache import FetchCache
 from ..delivery.receipts import run_receipt_directory, target_satisfied
 from ..delivery.requests import FetchPaperRequest
 from ..http import RequestCancelledError
 from ..http.transport import request_cancel_check
-from ..manifest import ManifestBuilderDependencies, ManifestRecord
+from ..manifest import (
+    DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
+    ManifestBuilderDependencies,
+    ManifestRecord,
+)
 from ..manifest_writer import (
     deterministic_manifest_record_id,
     serialize_manifest_record,
@@ -42,7 +49,8 @@ from ..models.schema import FetchEnvelope
 from ..providers.base import ProviderFailure
 from ..reason_codes import ERROR, RATE_LIMITED
 from ..runtime import RuntimeContext
-from ..service import FetchStrategy, PaperFetchFailure
+from ..service import FetchStrategy, PaperFetchFailure, fetch_paper, resolve_paper
+from ..version import package_version
 from ..workflow.batch_routing import (
     expected_doi_from_query,
     fanout_batch_items,
@@ -60,6 +68,7 @@ from ..workflow.batch_runner import (
 )
 from ..workflow.batch_session import BatchExecutionSession
 from ..workflow.pipeline import FetchPipeline, FetchPipelineRequest
+from ..workflow.rendering import rewrite_markdown_asset_links
 from ..workflow.rendering import (
     save_markdown_to_disk as save_markdown_to_disk_for_target,
 )
@@ -116,8 +125,8 @@ class CliFetchOutcome:
 
 
 def _confirm_auth_on_stderr(prompt: str, context: RuntimeContext) -> None:
-    cli_pkg.sys.stderr.write(prompt)
-    cli_pkg.sys.stderr.flush()
+    sys.stderr.write(prompt)
+    sys.stderr.flush()
     # Keep Ctrl-C cooperative while waiting for a human on the terminal. The
     # control-stdin protocol never reaches this prompt.
     if os.name == "nt":
@@ -126,14 +135,14 @@ def _confirm_auth_on_stderr(prompt: str, context: RuntimeContext) -> None:
             context.raise_if_cancelled()
             if msvcrt.kbhit() and msvcrt.getwch() in {"\r", "\n"}:
                 break
-            cli_pkg.time.sleep(0.05)
+            time.sleep(0.05)
         return
 
     while True:
         context.raise_if_cancelled()
-        if select.select([cli_pkg.sys.stdin], [], [], 0.05)[0]:
+        if select.select([sys.stdin], [], [], 0.05)[0]:
             break
-    if not cli_pkg.sys.stdin.readline():
+    if not sys.stdin.readline():
         raise EOFError
 
 
@@ -143,16 +152,16 @@ def _ensure_cli_ams_auth(
     context.raise_if_cancelled()
     if has_verified_ams_profile(context.env or {}):
         return
-    if options.control_stdin or not cli_pkg.sys.stdin.isatty():
+    if options.control_stdin or not sys.stdin.isatty():
         require_ams_auth(context.env or {}, provider="ams")
     with ams_auth_coordination(context.env or {}, cancel=context.raise_if_cancelled):
         # Another CLI may have completed authentication while we waited.
         if has_verified_ams_profile(context.env or {}):
             return
         context.report_progress("stage", stage="authenticating")
-        cli_pkg.sys.stderr.write("AMS requires authentication before acquisition.\n")
+        sys.stderr.write("AMS requires authentication before acquisition.\n")
         try:
-            cli_pkg.authenticate_provider_profile(
+            authenticate_provider_profile(
                 provider="ams",
                 env=context.env,
                 confirm=lambda prompt: _confirm_auth_on_stderr(prompt, context),
@@ -177,7 +186,7 @@ def _ensure_cli_query_auth(
     lane = initial_provider_lane(query)
     if lane in {"ams", "generic"}:
         resolved = resolve_query_with_session_cache(
-            query, resolver=cli_pkg.resolve_paper, context=context
+            query, resolver=resolve_paper, context=context
         )
         if provider_lane_from_resolved(resolved) == "ams":
             _ensure_cli_ams_auth(options, context)
@@ -216,7 +225,7 @@ def _load_cli_fetch_cache(
         output_dir, credential_scope=scopes[0], read_credential_scopes=scopes
     )
     envelope = cache.load_fetch_envelope(
-        cache_request, resolve_paper_fn=cli_pkg.resolve_paper, context=context
+        cache_request, resolve_paper_fn=resolve_paper, context=context
     )
     prepared = (cache_request, envelope)
     context.set_session_cache(cache_key, prepared)
@@ -236,7 +245,7 @@ def run_single_fetch(
     """Run one complete fetch/output transaction in one runtime context."""
 
     owns_context = context is None
-    active_context = context or cli_pkg.RuntimeContext(
+    active_context = context or RuntimeContext(
         env=runtime_env,
         transport=transport,
         download_dir=output_dir,
@@ -248,7 +257,7 @@ def run_single_fetch(
     try:
         with active_context.fetch_browser_preparation():
             active_context.raise_if_cancelled()
-            return cli_pkg._run_single_fetch_with_context(
+            return _run_single_fetch_with_context(
                 options,
                 query=query,
                 output_dir=output_dir,
@@ -292,7 +301,7 @@ def _run_single_fetch_with_context(
         if envelope is None:
             _ensure_cli_query_auth(options, query=query, context=context)
         cache_hit = envelope is not None
-        envelope = envelope or FetchPipeline(cli_pkg.fetch_paper).run(
+        envelope = envelope or FetchPipeline(fetch_paper).run(
             FetchPipelineRequest(
                 query=query,
                 target=options.target,
@@ -365,7 +374,7 @@ def _run_single_fetch_with_context(
         )
 
     markdown_override = (
-        cli_pkg.rewrite_markdown_asset_links(
+        rewrite_markdown_asset_links(
             envelope.markdown or "",
             envelope,
             target_path=Path(plan.output),
@@ -441,7 +450,7 @@ def _resolve_cli_batch_item_lane(
         context.raise_if_cancelled()
         context.report_progress("stage", stage="identity")
         resolved = resolve_batch_item_routing(
-            item, context=context, resolver=cli_pkg.resolve_paper
+            item, context=context, resolver=resolve_paper
         )
         context.raise_if_cancelled()
         return resolved
@@ -462,7 +471,7 @@ def _run_batch_item(
     started_at = deps.clock()
     try:
         context.reset_request_deadline()
-        result = cli_pkg.run_single_fetch(
+        result = run_single_fetch(
             options,
             query=item.query,
             output_dir=output_dir,
@@ -616,13 +625,13 @@ def run_batch_fetch(
     options = command.options
     plan = options.output_plan
     queries = list(command.queries)
-    deps = manifest_deps or cli_pkg.DEFAULT_MANIFEST_BUILDER_DEPENDENCIES
+    deps = manifest_deps or DEFAULT_MANIFEST_BUILDER_DEPENDENCIES
     requested_results_path = (
         Path(command.batch_results)
         if command.batch_results
         else output_dir / "batch-results.jsonl"
     )
-    effective_tool_version = tool_version or cli_pkg.package_version()
+    effective_tool_version = tool_version or package_version()
     overwrite = plan.overwrite
     if requested_results_path.exists() and not overwrite:
         raise OutputOverwriteRequired(
@@ -631,7 +640,7 @@ def run_batch_fetch(
         )
 
     active_run_id = run_id or deps.uuid_factory()
-    progress = cli_pkg.FetchProgress(
+    progress = FetchProgress(
         options.progress,
         active_run_id,
         len(queries),
@@ -656,7 +665,7 @@ def run_batch_fetch(
     cancel_event = progress.cancel_all
     duplicates_by_owner: dict[int, tuple[CliBatchItem, ...]] = {}
     with (
-        cli_pkg.RuntimeContext(
+        RuntimeContext(
             env=runtime_env,
             download_dir=output_dir,
             artifact_mode=options.artifact_mode,
@@ -724,7 +733,7 @@ def run_batch_fetch(
 
                 prepared_lanes = session.resolve_all(
                     items,
-                    lambda item: cli_pkg._resolve_cli_batch_item_lane(
+                    lambda item: _resolve_cli_batch_item_lane(
                         item,
                         context=item_contexts[item.index],
                     ),
@@ -834,7 +843,7 @@ def run_batch_fetch(
 
                 run_result = run_batch(
                     scheduled_items,
-                    lambda item: cli_pkg._run_batch_item(
+                    lambda item: _run_batch_item(
                         item,
                         options=options,
                         output_dir=output_dir,
@@ -874,7 +883,7 @@ def run_batch_fetch(
         f"{serialize_manifest_record(record)}\n" for record in ordered_records
     )
     try:
-        cli_pkg.ArtifactStore.from_download_dir(output_dir).write_text_file(
+        ArtifactStore.from_download_dir(output_dir).write_text_file(
             requested_results_path,
             body,
             overwrite=overwrite,
@@ -894,7 +903,7 @@ def _resolve_fetch_output_dir(
     if configured is not None:
         base_dir = configured
     elif options.prefer_cache:
-        base_dir = cli_pkg.resolve_cli_download_dir(runtime_env)
+        base_dir = resolve_cli_download_dir(runtime_env)
     else:
         base_dir = Path(tempfile.mkdtemp(prefix="paper-fetch-read-"))
     return base_dir.expanduser().resolve()
@@ -904,17 +913,17 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
     """Execute a validated single-paper CLI fetch command."""
 
     options = command.options
-    manifest_deps = cli_pkg.DEFAULT_MANIFEST_BUILDER_DEPENDENCIES
+    manifest_deps = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES
     manifest_run_id = manifest_deps.uuid_factory()
-    manifest_tool_version = cli_pkg.package_version()
+    manifest_tool_version = package_version()
     manifest_started_at = manifest_deps.clock()
     progress: FetchProgress | None = None
     output_dir: Path | None = None
     try:
-        runtime_env = cli_pkg.build_runtime_env()
+        runtime_env = build_runtime_env()
         output_dir = _resolve_fetch_output_dir(options, runtime_env)
         prepare_output_dir(output_dir)
-        progress = cli_pkg.FetchProgress(
+        progress = FetchProgress(
             options.progress,
             manifest_run_id,
             1,
@@ -924,7 +933,7 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
         )
         if options.control_stdin:
             progress.start_control()
-        with cli_pkg.RuntimeContext(
+        with RuntimeContext(
             env=runtime_env,
             download_dir=output_dir,
             artifact_mode=options.artifact_mode,
@@ -933,7 +942,7 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
             progress_callback=lambda event, data: progress.emit(event, 1, **data),
         ) as context:
             with _cooperative_batch_cancel(progress.cancel_all, context.close):
-                result = cli_pkg.run_single_fetch(
+                result = run_single_fetch(
                     options,
                     query=command.query,
                     output_dir=output_dir,
@@ -983,9 +992,7 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
                 progress=progress,
             )
         if isinstance(exc, (OutputDirectoryError, PaperFetchFailure, ProviderFailure)):
-            cli_pkg.sys.stderr.write(
-                json.dumps(_error_payload(exc), ensure_ascii=False) + "\n"
-            )
+            sys.stderr.write(json.dumps(_error_payload(exc), ensure_ascii=False) + "\n")
             return 1
         if isinstance(exc, RequestCancelledError):
             return 1
@@ -995,21 +1002,19 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
 def run_batch_fetch_command(command: BatchFetchCommand) -> int:
     """Execute a validated batch CLI fetch command."""
 
-    manifest_deps = cli_pkg.DEFAULT_MANIFEST_BUILDER_DEPENDENCIES
+    manifest_deps = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES
     try:
-        runtime_env = cli_pkg.build_runtime_env()
+        runtime_env = build_runtime_env()
         output_dir = _resolve_fetch_output_dir(command.options, runtime_env)
         prepare_output_dir(output_dir)
-        return cli_pkg.run_batch_fetch(
+        return run_batch_fetch(
             command,
             output_dir=output_dir,
             runtime_env=runtime_env,
             manifest_deps=manifest_deps,
         )
     except (OutputDirectoryError, PaperFetchFailure, ProviderFailure) as exc:
-        cli_pkg.sys.stderr.write(
-            json.dumps(_error_payload(exc), ensure_ascii=False) + "\n"
-        )
+        sys.stderr.write(json.dumps(_error_payload(exc), ensure_ascii=False) + "\n")
         return 1
     except RequestCancelledError:
         return 1

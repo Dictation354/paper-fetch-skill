@@ -65,14 +65,27 @@ def _release_owner_facts(
     return targets, macos_targets, macos_installers
 
 
+def locked_extra_requirements(lock: dict[str, Any], extra: str) -> list[Requirement]:
+    """Read the resolved dependency edges, including platform markers, from uv.lock."""
+    packages = {package["name"]: package for package in lock["package"]}
+    edges = packages["paper-fetch-skill"]["optional-dependencies"][extra]
+    requirements = []
+    for edge in edges:
+        name = edge["name"]
+        extras = "[" + ",".join(edge["extra"]) + "]" if edge.get("extra") else ""
+        marker = "; " + edge["marker"] if edge.get("marker") else ""
+        version = packages[name]["version"]
+        requirements.append(Requirement(f"{name}{extras}=={version}{marker}"))
+    return requirements
+
+
 def _validate_darwin_requirements(
-    requirement_strings: list[str],
+    requirements: list[Requirement],
     *,
     source_label: str,
     expected: set[Requirement],
     errors: list[str],
 ) -> None:
-    requirements = [Requirement(value) for value in requirement_strings]
     for machine in ("arm64", "aarch64", "x86_64"):
         env = {"sys_platform": "darwin", "platform_machine": machine}
         active = {
@@ -310,13 +323,14 @@ def validate_contract(
         errors.append(
             "browser.python_requirements must match the pinned Scrapling, Patchright and Playwright versions"
         )
-    extras = project.get("project", {}).get("optional-dependencies", {})
-    for extra in ("browser", "full"):
+    browser_extra = project["project"]["optional-dependencies"]["browser"]
+    lock = tomllib.loads((repo_root / "uv.lock").read_text(encoding="utf-8"))
+    for label, requirements in (
+        ("project browser extra", [Requirement(value) for value in browser_extra]),
+        ("resolved full extra", locked_extra_requirements(lock, "full")),
+    ):
         _validate_darwin_requirements(
-            list(extras.get(extra, [])),
-            source_label=f"project {extra} extra",
-            expected=pinned,
-            errors=errors,
+            requirements, source_label=label, expected=pinned, errors=errors
         )
 
     release = contract.get("release", {})

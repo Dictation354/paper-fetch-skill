@@ -8,6 +8,8 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+- 移除 `lookup --include-legacy`。单篇和批量查找均从 v3 manifest 校验并返回全文回执。CLI 包的公开导出收窄为 `main`。
+
 ## 8.4.1 - 2026-12-02
 
 - 修复 HTML 和 XML 全文中图表内容遗漏或错位的问题。分图之间的说明文字保留在原位，表格保留对应的题注和表注，PLOS 正文中的图表引用保留原链接目标。

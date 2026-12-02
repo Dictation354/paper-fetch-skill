@@ -24,11 +24,9 @@ CLI 入口为 `paper-fetch`，命令包括 fetch、lookup、resolve、check、fe
 
 ## 已有正文查找
 
-`lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...] [--include-legacy]` 只读查找未截断的验收全文。按完成时间从新到旧核对正文与章节索引快照，同一时间按目录传入顺序。单篇命中返回原回执，未命中返回含 DOI 的 `status=not_found` 对象。
+`lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 只读查找未截断的验收全文。按完成时间从新到旧核对正文与章节索引快照，同一时间按目录传入顺序。单篇命中返回原回执，未命中返回含 DOI 的 `status=not_found` 对象。
 
 批量按输入顺序返回 JSONL，每条带 `index`。`lookup --query-file` 各项的 `index` 始终为该 DOI 在查询文件中的行号，从 1 开始。无效输入返回 `status=invalid_doi`、原 `query` 和 `doi=null`，有效 DOI 未命中时返回 `status=not_found` 和规范 DOI。全部命中退出 0，任一项未命中或 DOI 无效退出 1，命令参数错误退出 2。
-
-所有目录均无现行命中时，`--include-legacy` 按目录顺序检查历史结果。命中返回 `paper-fetch/legacy-lookup`（`schema_version=1`、`status=found`、`acceptance=historical_unverified`），并提供 `source`。v8/v2 sidecar 提供绝对 `sidecar_path`、`sidecar_version` 和 `body_json_pointer=/payload/markdown`。旧 manifest 或带受管 frontmatter 的 Markdown 提供绝对 `body_path`，来自 manifest 时还提供 `manifest_path`。
 
 ## 正文导出
 

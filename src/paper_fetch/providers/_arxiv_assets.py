@@ -14,10 +14,9 @@ from pathlib import Path
 from typing import Any
 
 from ..artifacts import ArtifactStore
-from ..arxiv_id import arxiv_id_from_query, canonical_arxiv_abs_url
+from ..arxiv_id import canonical_arxiv_abs_url
 from ..asset_budget import AssetBudget, AssetBudgetExceeded, AssetReservation
 from ..common_patterns import EXTENDED_DATA_FIGURE_LABEL
-from ..config import resolve_asset_download_concurrency
 from ..extraction.html import assets as html_assets
 from ..extraction.html.shared import source_selector
 from ..extraction.image_payloads import (
@@ -58,8 +57,8 @@ from ._html_section_markdown import (
     INLINE_FIGURE_SRC_ATTR,
     render_clean_text_from_html,
 )
+from .base import ProviderFailure
 
-ARXIV_ASSET_DOWNLOAD_CONCURRENCY_LIMIT = 2
 ARXIV_IMAGE_ACCEPT = "image/avif,image/webp,image/*,*/*;q=0.8"
 ARXIV_SOURCE_ACCEPT = (
     "application/gzip,application/x-gzip,application/x-tar,application/zip,*/*;q=0.8"
@@ -88,6 +87,7 @@ def discover_arxiv_ancillary_assets(
     *,
     user_agent: str,
     context: RuntimeContext,
+    abstract: BeautifulSoup | None = None,
 ) -> tuple[str, dict[str, list[dict[str, Any]]]]:
     """Pin the abstract-page version and read its complete official file list."""
     result = empty_asset_results()
@@ -107,37 +107,19 @@ def discover_arxiv_ancillary_assets(
             raise ValueError(
                 "arXiv ancillary page redirected to a different identity or route."
             )
-        if int(response.get("status") or 200) != 200:
+        if int(response.get("status_code") or response.get("status") or 200) != 200:
             raise ValueError("arXiv ancillary page did not return HTTP 200.")
         return BeautifulSoup(bytes(response.get("body") or b""), ARXIV_HTML_PARSER)
 
     try:
-        abstract = read_page(page_url)
-        identity = abstract.select_one('meta[name="citation_arxiv_id"]')
-        version_link = abstract.select_one(".arxividv a[href]")
-        observed = (
-            arxiv_id_from_query(str(identity.get("content") or "")) if identity else ""
-        )
-        version_url = (
-            _official_arxiv_ancillary_url(
-                urllib.parse.urljoin(page_url, str(version_link.get("href") or ""))
-            )
-            if version_link
-            else ""
-        )
-        version = arxiv_id_from_query(version_url)
-        if (
-            not abstract.select_one("#abs h1.title")
-            or not observed
-            or re.sub(r"v\d+$", "", observed) != re.sub(r"v\d+$", "", arxiv_id)
-            or not re.search(r"v\d+$", version)
-            or re.sub(r"v\d+$", "", version) != re.sub(r"v\d+$", "", arxiv_id)
-            or (re.search(r"v\d+$", arxiv_id) and version != arxiv_id)
-        ):
-            raise ValueError(
-                "arXiv abstract page identity/version could not be verified."
-            )
-        arxiv_id = version
+        from ._arxiv_metadata import abstract_page_version
+
+        if abstract is None:
+            abstract = read_page(page_url)
+        try:
+            arxiv_id = abstract_page_version(abstract, arxiv_id)
+        except ProviderFailure as exc:
+            raise ValueError(exc.message) from exc
         ancillary = abstract.select_one(".ancillary")
         if ancillary is None:
             return arxiv_id, result
@@ -227,12 +209,6 @@ _ARXIV_FIGURE_ID_PATTERN = re.compile(
     r"(?:^|[.])F(?P<number>\d+[A-Za-z]?(?:\.\d+[A-Za-z]?)?)(?=$|[.])",
     flags=re.IGNORECASE,
 )
-
-
-def _arxiv_asset_download_concurrency(env: Mapping[str, str] | None) -> int:
-    return min(
-        resolve_asset_download_concurrency(env), ARXIV_ASSET_DOWNLOAD_CONCURRENCY_LIMIT
-    )
 
 
 def _asset_candidate_urls(asset: Mapping[str, Any]) -> set[str]:

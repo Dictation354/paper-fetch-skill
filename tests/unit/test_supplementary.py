@@ -239,7 +239,7 @@ def test_target_cache_isolation_has_explicit_request_target():
 
 
 def test_arxiv_ancillary_is_independent_of_html_pdf_and_source_archive():
-    from paper_fetch.providers.arxiv import ArxivClient
+    from tests.support.arxiv_browser_replay import replay_client
 
     arxiv_id = "2606.00587v2"
     abs_url = f"https://arxiv.org/abs/{arxiv_id}"
@@ -252,7 +252,7 @@ def test_arxiv_ancillary_is_independent_of_html_pdf_and_source_archive():
             ("GET", detail_url): response(detail_url, details),
         }
     )
-    client = ArxivClient(transport, {})
+    client = replay_client(transport, {})
     with RuntimeContext(env={}, transport=transport) as context:
         result, _ = client.fetch_supplementary(
             f"10.48550/arxiv.{arxiv_id}", {"arxiv_id": arxiv_id}, None, context=context

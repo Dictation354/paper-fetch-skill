@@ -113,7 +113,6 @@ class LookupCommand:
 
     doi: str | None = None
     output_dirs: tuple[Path, ...] = ()
-    include_legacy: bool = False
     queries: tuple[tuple[int, str], ...] = ()
 
 

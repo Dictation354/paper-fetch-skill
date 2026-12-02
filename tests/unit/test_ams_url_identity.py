@@ -1,11 +1,13 @@
 """Modern AMS URL identity through the shared parser and public entry points."""
 
 import json
+import sys
 from unittest.mock import Mock
 
 import pytest
 
 from paper_fetch import auth, cli, publisher_identity, service
+from paper_fetch.cli import fetch_runner
 from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
 from paper_fetch.delivery.fetch_cache import FetchCache
 from paper_fetch.delivery.requests import FetchPaperRequest
@@ -111,11 +113,11 @@ def test_explicit_doi_keeps_priority():
 @pytest.fixture
 def boundaries(monkeypatch, tmp_path):
     env = {BROWSER_PROFILE_DIR_ENV_VAR: str(tmp_path / "profile")}
-    monkeypatch.setattr(cli, "build_runtime_env", lambda: env)
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: env)
     request = Mock(side_effect=AssertionError("identity must not request HTTP"))
     monkeypatch.setattr(HttpTransport, "request", request)
     authenticate = Mock()
-    monkeypatch.setattr(cli, "authenticate_provider_profile", authenticate)
+    monkeypatch.setattr(fetch_runner, "authenticate_provider_profile", authenticate)
     return env, request, authenticate
 
 
@@ -124,9 +126,9 @@ def test_cli_url_reports_auth_required(
     boundaries, monkeypatch, capsys, tmp_path, target
 ):
     _, request, authenticate = boundaries
-    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: False)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
     fetch = Mock(side_effect=AssertionError("must stop before acquisition"))
-    monkeypatch.setattr(cli, "fetch_paper", fetch)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     assert (
         cli.main(
             ["fetch", "--query", URL, "--target", target, "--output-dir", str(tmp_path)]
@@ -145,7 +147,7 @@ def test_interactive_url_authentication_and_batch_deduplication(
     boundaries, monkeypatch, capsys, tmp_path
 ):
     env, request, authenticate = boundaries
-    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     authenticate.side_effect = lambda **kw: write_verified_ams_profile(
         auth.ams_profile_path(kw["env"])
     )
@@ -158,7 +160,7 @@ def test_interactive_url_authentication_and_batch_deduplication(
         return sample_envelope(modes=kwargs["modes"], doi=resolved.doi)
 
     fetch = Mock(side_effect=acquire)
-    monkeypatch.setattr(cli, "fetch_paper", fetch)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     queries = tmp_path / "queries.txt"
     queries.write_text(f"{URL}\n{DOI}\n")
     assert (
@@ -273,7 +275,7 @@ def test_interactive_url_supplementary_continues_after_auth(
     boundaries, monkeypatch, capsys, tmp_path
 ):
     env, request, authenticate = boundaries
-    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     authenticate.side_effect = lambda **kw: write_verified_ams_profile(
         auth.ams_profile_path(kw["env"])
     )
@@ -299,7 +301,7 @@ def test_interactive_url_supplementary_continues_after_auth(
         )
 
     fetch = Mock(side_effect=acquire)
-    monkeypatch.setattr(cli, "fetch_paper", fetch)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     assert (
         cli.main(
             [

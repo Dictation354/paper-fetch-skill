@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from paper_fetch import cli, runtime
+from paper_fetch.cli import fetch_runner
 from paper_fetch.providers import _springer_dom
 from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
 
@@ -53,7 +54,7 @@ def test_nature_url_and_doi_share_one_fetch_and_deliver_timed_sections(
             ),
         }
     )
-    monkeypatch.setattr(cli, "build_runtime_env", lambda: {})
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
     monkeypatch.setattr(
         runtime, "build_http_transport_for_context", lambda *a, **k: transport
     )
@@ -212,7 +213,7 @@ def test_nature_cli_after_insufficient_html(
         raise PdfFetchFailure("pdf_download_failed", "PDF unavailable.")
 
     monkeypatch.setattr(PdfFallbackStrategy, "fetch", fetch_pdf)
-    monkeypatch.setattr(cli, "build_runtime_env", lambda: {})
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
     monkeypatch.setattr(
         runtime, "build_http_transport_for_context", lambda *a, **k: transport
     )

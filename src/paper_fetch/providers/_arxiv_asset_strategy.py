@@ -18,7 +18,6 @@ from ..runtime import RuntimeContext
 from ..utils import normalize_text
 from ._arxiv_assets import (
     ARXIV_ASSET_RETRY_POLICY,
-    _arxiv_asset_download_concurrency,
     _arxiv_asset_matches_failure,
     _asset_has_download_candidate,
     download_arxiv_source_figure_assets,
@@ -139,9 +138,7 @@ def download_arxiv_html_figure_assets(
                 headers=plan.image_headers,
                 provider_name="arxiv",
                 runtime_context=plan.runtime_context,
-                asset_download_concurrency=_arxiv_asset_download_concurrency(
-                    plan.runtime_context.env
-                ),
+                asset_download_concurrency=1,
             ),
         )
         remaining = [
@@ -179,7 +176,6 @@ def download_arxiv_html_figure_assets(
     if not fallback_assets:
         return source_result
 
-    concurrency = _arxiv_asset_download_concurrency(plan.runtime_context.env)
     initial_result = html_assets.download_assets(
         html_assets.FIGURE_KIND,
         transport,
@@ -190,7 +186,7 @@ def download_arxiv_html_figure_assets(
         asset_profile=plan.asset_profile,
         options=html_assets.AssetDownloadOptions(
             headers=plan.image_headers,
-            asset_download_concurrency=concurrency,
+            asset_download_concurrency=1,
             provider_name="arxiv",
             runtime_context=plan.runtime_context,
         ),

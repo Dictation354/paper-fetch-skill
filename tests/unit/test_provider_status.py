@@ -102,19 +102,19 @@ class ProviderStatusTests(unittest.TestCase):
         self.assertEqual(checks["html_route"].status, "ok")
         self.assertEqual(checks["pdf_fallback"].status, "ok")
 
-    def test_arxiv_api_html_and_pdf_routes_are_ready_without_env(self) -> None:
+    def test_arxiv_routes_report_platform_browser_availability(self):
         result = ArxivClient(DummyTransport(), {}).probe_status()
-
-        self.assertEqual(result.status, "ready")
-        self.assertTrue(result.available)
-        self.assertEqual(result.missing_env, [])
         checks = {check.name: check for check in result.checks}
-        self.assertEqual(checks["metadata_api"].status, "ok")
-        self.assertEqual(checks["html_route"].status, "ok")
-        self.assertEqual(checks["html_route"].details["mode"], "direct_http_html")
-        self.assertEqual(checks["pdf_fallback"].status, "ok")
-        self.assertEqual(checks["pdf_fallback"].details["mode"], "direct_http_pdf")
-        self.assertEqual(set(checks), {"metadata_api", "html_route", "pdf_fallback"})
+        for name in (
+            "browser_abstract",
+            "browser_html",
+            "browser_pdf",
+            "source_assets",
+        ):
+            self.assertEqual(
+                checks[name].status, "ok" if result.available else result.status
+            )
+            self.assertEqual(checks[name].details["transport"], "browser")
 
     def test_wiley_browser_runtime_ready_with_camoufox(self) -> None:
         with mock.patch.object(

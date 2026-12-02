@@ -203,7 +203,7 @@ def test_arxiv_merge_keeps_html_author_list_and_api_bibliographic_metadata() -> 
             "authors": ["HTML Author"],
             "keywords": ["cs.AI"],
         },
-        api_metadata={
+        abstract_metadata={
             "title": "API title",
             "authors": ["API Author"],
             "keywords": ["cs.LG"],

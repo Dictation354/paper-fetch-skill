@@ -105,7 +105,8 @@ paper-fetch-install-image-tools     # 可选：检测/配置 Ghostscript 与 lib
 
 | 类别 | 支持的 Provider | 获取主路径与说明 |
 | --- | --- | --- |
-| 开放获取直连（无需浏览器） | `arxiv`、`plos`、`frontiers`、`copernicus` | 优先使用官方 HTML 或 JATS/NLM XML（`arxiv` 优先匹配 e-print 源图并补充 Atom 元数据），不可用时回退直连 PDF |
+| 开放获取直连（无需浏览器） | `plos`、`frontiers`、`copernicus` | 优先使用官方 HTML 或 JATS/NLM XML，不可用时回退直连 PDF |
+| arXiv 全链路浏览器 | `arxiv` | 从官方摘要页核对版本，读取 HTML 或备用 PDF，按预设获取源码原图、正文图片及同版本附件 |
 | API / 直连与浏览器协同 | `elsevier`、`springer`、`oxfordacademic`、`ieee` | `elsevier`（ScienceDirect）支持官方 XML/PDF API 与浏览器双路线；`springer`（含 Nature / SpringerLink / BMC）与 `oxfordacademic` 走直连 HTML/PDF；`ieee` 先走直连/REST，受阻时切换受管浏览器 |
 | 受管浏览器优先 | `wiley`、`science`、`pnas`、`acs`、`rsc`、`iop`、`aip`、`tandf`、`royalsocietypublishing`、`annualreviews`、`mdpi`、`ams` | 优先捕获经就绪校验的出版社 HTML，失败时回退同会话浏览器 PDF/ePDF（`wiley` 另支持 TDM API PDF；`ams` 联网前需先完成一次 `paper-fetch auth ams` 验证） |
 | 身份解析与元数据兜底 | `crossref`（含 PubMed / PMC 链接解析） | 负责 DOI/标题消歧、PubMed 与 PMC 链接识别、出版社路由信号及无全文时的元数据兜底 |
@@ -117,7 +118,7 @@ paper-fetch-install-image-tools     # 可选：检测/配置 Ghostscript 与 lib
 | 命令 | 用途 |
 | --- | --- |
 | `fetch` | 单篇或 `--query-file` 批量抓取论文正文、归档资产或独立获取补充材料 |
-| `lookup` | 按单个 `--doi` 或 `--query-file` 在指定输出目录中只读查找已验收全文（`--include-legacy` 可回退历史结果） |
+| `lookup` | 按单个 `--doi` 或 `--query-file` 在指定输出目录中只读查找已验收全文 |
 | `fetch-assets` | 按已有 `--manifest`（或 `--query`）配合 `--asset-id`、`--asset-url` 或 `--kind {formula,figure,table}` 定向补取图片，无需重抓全文 |
 | `resolve` | 独立执行论文身份解析与候选消歧（支持单篇与批量） |
 | `check` | 仅探测全文可用性，不下载正文（支持单篇与批量） |

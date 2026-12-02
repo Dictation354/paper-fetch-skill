@@ -91,7 +91,7 @@ class _ControlledClock:
 
 def test_compiler_unifies_hosts_and_runtime_route_fields() -> None:
     copernicus = compile_route_execution_policy("copernicus", "xml")
-    arxiv = compile_route_execution_policy("arxiv", "atom_metadata")
+    arxiv = compile_route_execution_policy("arxiv", "browser_abstract")
 
     assert "copernicus.org" in copernicus.hosts
     assert copernicus.acceptance_policy == "structured_xml_body"
@@ -108,7 +108,7 @@ def test_compiler_unifies_hosts_and_runtime_route_fields() -> None:
 def test_provider_request_policy_projects_http_execution_fields() -> None:
     policy = provider_request_policy(
         "arxiv",
-        "atom_metadata",
+        "browser_abstract",
         base=HttpRequestPolicy(allowed_hosts=("mirror.example",)),
     )
 
@@ -117,7 +117,7 @@ def test_provider_request_policy_projects_http_execution_fields() -> None:
     assert policy.retry_on_transient is True
     assert policy.transient_retries == 2
     assert policy.minimum_interval_seconds == 1.0
-    assert policy.cooldown_scope == "provider:arxiv:atom_metadata"
+    assert policy.cooldown_scope == "provider:arxiv:browser_abstract"
 
 
 def test_arxiv_route_scopes_keep_independent_one_second_schedules() -> None:
@@ -125,7 +125,7 @@ def test_arxiv_route_scopes_keep_independent_one_second_schedules() -> None:
     clock = _FakeClock()
     policies = [
         provider_request_policy("arxiv", route)
-        for route in ("atom_metadata", "source_assets")
+        for route in ("browser_abstract", "source_assets")
     ]
     assert len({policy.cooldown_scope for policy in policies}) == 2
     with (
@@ -141,7 +141,7 @@ def test_arxiv_route_scopes_keep_independent_one_second_schedules() -> None:
                 assert clock.monotonic() == expected
 
 
-@pytest.mark.parametrize("route", ["atom_metadata", "source_assets"])
+@pytest.mark.parametrize("route", ["browser_abstract", "source_assets"])
 def test_shared_rate_slots_space_concurrent_workers_without_real_sleep(route) -> None:
     policy = provider_request_policy("arxiv", route)
     transport = HttpTransport(cache_ttl=0, cache_capacity=0)
@@ -171,7 +171,7 @@ def test_shared_rate_slots_space_concurrent_workers_without_real_sleep(route) ->
     assert all(delay <= 1.0 for delay in clock.sleeps)
 
 
-@pytest.mark.parametrize("route", ["atom_metadata", "source_assets"])
+@pytest.mark.parametrize("route", ["browser_abstract", "source_assets"])
 def test_retry_after_extends_existing_pacing_deadline(route) -> None:
     policy = provider_request_policy("arxiv", route)
     transport = HttpTransport(cache_ttl=0, cache_capacity=0)
@@ -193,7 +193,7 @@ def test_retry_after_extends_existing_pacing_deadline(route) -> None:
     assert clock.sleeps == [10.0]
 
 
-@pytest.mark.parametrize("route", ["atom_metadata", "source_assets"])
+@pytest.mark.parametrize("route", ["browser_abstract", "source_assets"])
 def test_late_retry_after_keeps_queued_starts_serialized(route) -> None:
     policy = provider_request_policy("arxiv", route)
     transport = HttpTransport(cache_ttl=0, cache_capacity=0)

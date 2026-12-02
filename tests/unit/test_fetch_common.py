@@ -103,19 +103,13 @@ class FetchCommonTests(unittest.TestCase):
         with (REPO_ROOT / "uv.lock").open("rb") as handle:
             uv_lock = tomllib.load(handle)
 
-        optional_dependencies = pyproject["project"]["optional-dependencies"]
-
-        for extra_name in ("browser", "full"):
-            scrapling_requirements = [
-                dependency
-                for dependency in optional_dependencies[extra_name]
-                if Requirement(dependency).name.casefold() == "scrapling"
-            ]
-            self.assertEqual(
-                [str(Requirement(r).specifier) for r in scrapling_requirements],
-                ["==0.5.2"],
-            )
-            self.assertIsNotNone(Requirement(scrapling_requirements[0]).marker)
+        browser = pyproject["project"]["optional-dependencies"]["browser"]
+        (scrapling,) = [
+            req for value in browser if (req := Requirement(value)).name == "scrapling"
+        ]
+        self.assertEqual(str(scrapling.specifier), "==0.5.2")
+        self.assertEqual(scrapling.extras, {"fetchers"})
+        self.assertIsNotNone(scrapling.marker)
 
         scrapling_packages = [
             package
@@ -134,20 +128,8 @@ class FetchCommonTests(unittest.TestCase):
             for package in uv_lock["package"]
             if package["name"] == "paper-fetch-skill"
         )
-        locked_requirements = project_package["metadata"]["requires-dist"]
-        for extra_name in ("browser", "full"):
-            marker = f"extra == '{extra_name}'"
-            scrapling_edges = [
-                requirement
-                for requirement in locked_requirements
-                if requirement["name"].casefold() == "scrapling"
-                and marker in requirement.get("marker", "")
-            ]
-            self.assertEqual(len(scrapling_edges), 1)
-            self.assertEqual(
-                scrapling_edges[0].get("specifier"),
-                "==0.5.2",
-            )
+        resolved = project_package["optional-dependencies"]
+        self.assertCountEqual(resolved["full"], resolved["browser"] + resolved["pdf"])
 
     def test_pdf_extras_require_coordinated_pymupdf_2_line(self) -> None:
         with (REPO_ROOT / "pyproject.toml").open("rb") as handle:
@@ -155,16 +137,11 @@ class FetchCommonTests(unittest.TestCase):
         with (REPO_ROOT / "uv.lock").open("rb") as handle:
             uv_lock = tomllib.load(handle)
 
-        optional_dependencies = pyproject["project"]["optional-dependencies"]
-        for extra_name in ("pdf", "full"):
-            requirements = {
-                Requirement(dependency).name.casefold(): Requirement(dependency)
-                for dependency in optional_dependencies[extra_name]
-                if Requirement(dependency).name.casefold() in {"pymupdf", "pymupdf4llm"}
-            }
-            self.assertEqual(set(requirements), {"pymupdf", "pymupdf4llm"})
-            for requirement in requirements.values():
-                self.assertEqual(str(requirement.specifier), "<3,>=2")
+        pdf = pyproject["project"]["optional-dependencies"]["pdf"]
+        requirements = {req.name.casefold(): req for req in map(Requirement, pdf)}
+        self.assertEqual(set(requirements), {"pymupdf", "pymupdf4llm"})
+        for requirement in requirements.values():
+            self.assertEqual(str(requirement.specifier), "<3,>=2")
 
         for name in ("pymupdf", "pymupdf4llm", "pymupdf-layout"):
             locked = [
@@ -184,6 +161,7 @@ class FetchCommonTests(unittest.TestCase):
             dependency
             for extra in project["optional-dependencies"].values()
             for dependency in extra
+            if Requirement(dependency).name != project["name"]
         )
 
         pinned_versions = {

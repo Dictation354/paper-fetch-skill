@@ -52,7 +52,7 @@ def test_gan_panel_table_rows_survive_final_rendering():
     ]
     assert len(authors) == 8
     client = ArxivClient(FixtureHtmlTransport({}), {})
-    payload = client._payload_with_api_metadata(
+    payload = client._payload_with_abstract_metadata(
         RawFulltextPayload(
             provider="arxiv",
             content=ProviderContent(
@@ -65,7 +65,7 @@ def test_gan_panel_table_rows_survive_final_rendering():
             ),
         ),
         derived_metadata={"arxiv_id": "1406.2661v1"},
-        api_metadata={"authors": authors},
+        abstract_metadata={"authors": authors},
         metadata_warnings=[],
     )
     enriched_article = client.to_article_model({"doi": fixture.doi}, payload)

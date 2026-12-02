@@ -12,7 +12,8 @@ Options:
   --days N    Only remove paths whose mtime is older than N days.
   -h, --help  Show this help text.
 
-When no PATH is provided, the script targets common ignored local artifact paths.
+Default targets include build artifacts, tool caches, bytecode and rollout logs.
+Pass historical fetch output directories explicitly to remove them.
 Every target is checked with git check-ignore before deletion.
 USAGE
 }
@@ -61,6 +62,7 @@ if [ -n "$days" ] && ! [[ "$days" =~ ^[0-9]+$ ]]; then
   exit 2
 fi
 
+expanded=()
 if [ "${#targets[@]}" -eq 0 ]; then
   targets=(
     ".pytest_cache"
@@ -69,15 +71,13 @@ if [ "${#targets[@]}" -eq 0 ]; then
     "build"
     "dist"
     "pip-wheel-metadata"
-    ".paper-fetch-runs"
-    "live-downloads"
     "rollout-*.jsonl"
   )
+  while IFS= read -r -d '' path; do
+    expanded+=("$path")
+  done < <(find src tests scripts -type d -name __pycache__ -prune -print0)
 fi
 
-shopt -s nullglob
-
-expanded=()
 for target in "${targets[@]}"; do
   if compgen -G "$target" >/dev/null; then
     while IFS= read -r match; do

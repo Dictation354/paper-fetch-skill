@@ -72,6 +72,10 @@ AUTH_TARGETS: Mapping[str, AuthTarget] = {
         doi="10.1126/science.adz3492",
         url="https://www.science.org/doi/full/10.1126/science.adz3492",
     ),
+    "arxiv": AuthTarget(
+        doi="10.48550/arxiv.2605.06663v1",
+        url="https://arxiv.org/html/2605.06663v1",
+    ),
     "pnas": AuthTarget(
         doi="10.1073/pnas.2406303121",
         url="https://www.pnas.org/doi/full/10.1073/pnas.2406303121",

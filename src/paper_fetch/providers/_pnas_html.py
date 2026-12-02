@@ -381,6 +381,27 @@ def extract_supplementary_index(
     return _supplementary_files("\n".join(map(str, sections)), source_url)
 
 
+def _figure_assets(html_text, source_url):
+    from ..extraction.html.assets import extract_figure_assets
+
+    assets = extract_figure_assets(html_text, source_url)
+    if all(asset.get("url") for asset in assets):
+        return assets
+    soup = BeautifulSoup(html_text, "lxml")
+    table_anchors = {
+        source_selector(figure)
+        for figure in soup.select("figure.table")
+        if any(
+            table.find_parent("figure") is figure for table in figure.find_all("table")
+        )
+    }
+    return [
+        asset
+        for asset in assets
+        if asset.get("url") or asset.get("anchor_key") not in table_anchors
+    ]
+
+
 def scoped_asset_extractor(
     body_html_text, source_url, *, asset_profile, supplementary_html_text=None
 ):
@@ -389,5 +410,8 @@ def scoped_asset_extractor(
         source_url,
         asset_profile=asset_profile,
         supplementary_html_text=supplementary_html_text,
-        policy=HtmlAssetExtractionPolicy(supplementary_extractor=_supplementary_files),
+        policy=HtmlAssetExtractionPolicy(
+            figure_extractor=_figure_assets,
+            supplementary_extractor=_supplementary_files,
+        ),
     )

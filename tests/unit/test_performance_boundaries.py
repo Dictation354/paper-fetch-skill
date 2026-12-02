@@ -4,9 +4,7 @@ import pytest
 from bs4 import BeautifulSoup
 
 from paper_fetch.http import RequestCancelledError, RequestFailure
-from paper_fetch.providers import _arxiv_atom
 from paper_fetch.providers._payloads import build_provider_payload
-from paper_fetch.providers.arxiv import ArxivClient
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.providers.browser_runtime import BrowserHtmlReadiness, html_fetcher
 from paper_fetch.providers.browser_runtime import readiness as browser_readiness
@@ -14,6 +12,7 @@ from paper_fetch.providers.browser_workflow.fetchers import readiness
 from paper_fetch.quality import access_boundary, html_availability
 from paper_fetch.runtime import RuntimeContext
 from tests.support._paper_fetch_support import RecordingTransport, http_response
+from tests.support.arxiv_browser_replay import abstract_html, replay_client
 
 
 @pytest.mark.parametrize(
@@ -95,66 +94,23 @@ def test_readiness_propagates_cancellation():
 @pytest.mark.parametrize(
     "failure",
     [
-        RequestFailure(None, "Timed out", error_category="timeout"),
-        RequestFailure(429, "Rate limited"),
-        RequestFailure(None, "connection closed", error_category="connection_closed"),
-    ],
-)
-def test_optional_atom_has_one_short_attempt_and_falls_back(failure):
-    transport = RecordingTransport({("GET", _arxiv_atom.ARXIV_API_URL): failure})
-    client = ArxivClient(transport, {})
-    metadata, warnings = client._fetch_api_metadata_optional("2605.06663v1")
-    assert metadata is None and "using official HTML front matter" in warnings[0]
-    assert len(transport.calls) == 1
-    call = transport.calls[0]
-    assert call["timeout"] == 10
-    assert call["retry_on_transient"] is call["retry_on_rate_limit"] is False
-    assert call["transient_retries"] == call["rate_limit_retries"] == 0
-    assert call["request_policy"].minimum_interval_seconds == 1
-
-
-@pytest.mark.parametrize(
-    "failure",
-    [
         RequestCancelledError("cancelled"),
         RequestFailure(403, "Forbidden"),
         RequestFailure(402, "Payment Required"),
     ],
 )
-def test_optional_atom_propagates_cancellation_and_access_restriction(failure):
-    transport = RecordingTransport({("GET", _arxiv_atom.ARXIV_API_URL): failure})
-    client = ArxivClient(transport, {})
+def test_abstract_metadata_propagates_cancellation_and_access_restriction(failure):
+    version = "2605.06663v1"
+    url = f"https://arxiv.org/abs/{version}"
+    transport = RecordingTransport({("GET", url): failure})
+    client = replay_client(transport, {})
     with pytest.raises(
         RequestCancelledError
         if isinstance(failure, RequestCancelledError)
         else ProviderFailure
     ):
-        client._fetch_api_metadata_optional("2605.06663v1")
-
-
-def test_optional_atom_success_and_independent_metadata_policy():
-    body = b"""<feed xmlns="http://www.w3.org/2005/Atom"><entry>
-    <id>http://arxiv.org/abs/2605.06663v1</id><title>API title</title>
-    <summary>API abstract</summary></entry></feed>"""
-    transport = RecordingTransport(
-        {
-            ("GET", _arxiv_atom.ARXIV_API_URL): http_response(
-                _arxiv_atom.ARXIV_API_URL,
-                body=body,
-                content_type="application/atom+xml",
-            )
-        }
-    )
-    client = ArxivClient(transport, {})
-    metadata, warnings = client._fetch_api_metadata_optional("2605.06663v1")
-    assert metadata["arxiv_id"] == "2605.06663v1" and metadata["title"] == "API title"
-    assert warnings == []
-    client.fetch_metadata({"arxiv_id": "2605.06663v1"})
-    assert transport.calls[-1]["timeout"] == 60
-    assert transport.calls[-1]["retry_on_transient"]
-    assert transport.calls[-1]["transient_retries"] == 2
-    with pytest.raises(ProviderFailure, match="identifier does not match"):
-        client.fetch_metadata({"arxiv_id": "2605.06663v2"})
+        client.fetch_raw_fulltext(f"10.48550/arxiv.{version}", {})
+    assert [call["url"] for call in transport.calls] == [url]
 
 
 @pytest.mark.parametrize("successful", [True, False])
@@ -162,23 +118,17 @@ def test_fulltext_optional_metadata_preserves_content_and_records_fallback(
     monkeypatch, successful
 ):
     arxiv_id = "2605.06663v1"
-    body = b"""<feed xmlns="http://www.w3.org/2005/Atom"><entry>
-    <id>http://arxiv.org/abs/2605.06663v1</id><title>API title</title>
-    <summary>API abstract</summary></entry></feed>"""
+    url = f"https://arxiv.org/abs/{arxiv_id}"
     response = (
-        http_response(
-            _arxiv_atom.ARXIV_API_URL, body=body, content_type="application/atom+xml"
-        )
+        http_response(url, abstract_html(arxiv_id, title="API title"), "text/html")
         if successful
         else RequestFailure(None, "Timed out", error_category="timeout")
     )
-    client = ArxivClient(
-        RecordingTransport({("GET", _arxiv_atom.ARXIV_API_URL): response}), {}
-    )
+    client = replay_client(RecordingTransport({("GET", url): response}), {})
     payload = build_provider_payload(
         provider="arxiv",
         route_kind="html",
-        route_name="official_html",
+        route_name="browser_html",
         source_url=f"https://arxiv.org/html/{arxiv_id}",
         content_type="text/html",
         body=b"<article>Original HTML</article>",
@@ -191,7 +141,9 @@ def test_fulltext_optional_metadata_preserves_content_and_records_fallback(
         },
         extracted_assets=[{"url": "https://arxiv.org/html/figure.png"}],
     )
-    monkeypatch.setattr(client, "_fetch_html_payload", lambda _metadata: payload)
+    monkeypatch.setattr(
+        client, "_fetch_html_payload", lambda _metadata, browser: payload
+    )
     with RuntimeContext(env={}) as context:
         result = client.fetch_raw_fulltext(
             f"10.48550/arxiv.{arxiv_id}", {}, context=context

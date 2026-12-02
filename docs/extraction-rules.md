@@ -1130,7 +1130,7 @@ Taylor & Francis 的相邻 `.NLM_disp-formula-image`／`.NLM_disp-formula` 属�
 
 - ACS／Royal 的原始文章可能只有缩略图、查看器和 `DownloadImage.aspx` 包装；独立查看器中存在直链不能证明文章也有普通直链。保留同图、同 CDN 的解包装检查；ACS 仅使用正文提供的图片候选，Royal 因真实分组 figure 反例保留该路径。原文回归见 `tests/golden/test_requested_template_evidence.py`。
 - PNAS 仅下载原图，不下载 preview；仍可从已有 figure-page 入口识别原图，并保留原图的浏览器恢复；浏览器 canvas/已加载图片须精确匹配目标 URL，不能以页面上的 preview 替代原图。原图失败按现有失败／远程资产验收报告，不以缩略图冲销。`tests/unit/test_provider_asset_candidate_boundaries.py` 覆盖串行浏览器和普通执行路径。其它 provider 的 preview 契约不变。
-- arXiv HTML frontmatter 和 bibliography 只使用已验证的 LaTeXML 选择器，并通过官方 ID/API 补齐 metadata。
+- arXiv HTML frontmatter 和 bibliography 只使用已验证的 LaTeXML 选择器，并通过官方摘要页和 ID 补齐 metadata。
 - Science 原生 canvas 导出字节单独记录 `capture_kind=browser_canvas_export`，HTTP 状态为未知。导出 helper 自带的 status 不能当成真实 HTTP 状态；文章导航 challenge 也不能替代图片请求 challenge。
 
 <a id="rule-arxiv-object-and-inline-svg"></a>
@@ -1152,7 +1152,7 @@ Taylor & Francis 的相邻 `.NLM_disp-formula-image`／`.NLM_disp-formula` 属�
 - Science 在浏览器中展开可见参考文献控件；仍缺正文引用目标时输出 `reference_targets_missing` 及缺失列表，统一验收降级。
 - Science 已加载的 `.biblioentry` 书目保留引用正文及其相邻外部 DOI 链接。IOP `citation_reference` 的会议名称和学位授予机构与其余书目字段一并保留。
 - IEEE 直接 stamp 路线未取得 PDF 时，可从同篇官方文章页点击可见 PDF 链接，捕获同篇 stamp/getPDF 的文档或下载响应（含 popup）；direct PDF 的 HTTP 502 允许进入该恢复路径。Byparr 已匹配的 PDF 响应若在读取字节时丢失，可在响应所属页面重取同源 PDF。继续执行既有大小、身份和权限验收，保留 HTML 失败及 PDF 降级来源。
-- arXiv HTML 作者列表短于官方 Atom 列表时保留 Atom 的完整有序列表；长度相同仍优先 HTML，不拼接不同拼写以免重复作者。
+- arXiv HTML 作者列表短于官方摘要页列表时保留摘要页 的完整有序列表；长度相同仍优先 HTML，不拼接不同拼写以免重复作者。
 - Royal Society、T&F、ACS 等 browser-workflow HTML 题名的源换行作为空白归一为单行 H1；ACS HTML 小节标题同样不因源换行拆成普通段落。此行为只作用于 HTML 路线，不改写 PDF 转换器输出。
 
 <a id="rule-source-inline-and-supplementary-fidelity"></a>

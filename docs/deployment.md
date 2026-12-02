@@ -13,10 +13,10 @@ provider 差异见 [providers.md](providers.md)，浏览器组件与状态见 [b
 libvips，图片工具默认不选，不会再次启动浏览器。
 
 默认 `pip install .` 只安装轻量 core。按需要选择 `.[browser]`（浏览器/HTML）、
-`.[pdf]`（PDF 转换）或 `.[full]`（两者）。开发与普通 CI 使用已提交的锁文件：
+`.[pdf]`（PDF 转换）或 `.[full]`（两者）。本地开发使用 conda 和 uv，从已提交的锁文件恢复 Python 3.14 环境中的 `dev` 和 `full` 依赖：
 
 ```bash
-uv sync --frozen --extra dev --extra full
+scripts/dev-bootstrap.sh
 ```
 
 如果目标是把本仓库的完整本地运行环境一次性准备好，推荐先使用顶层一键安装脚本：
@@ -40,7 +40,7 @@ uv sync --frozen --extra dev --extra full
 - 这是在线一键安装入口：用户不需要手动准备公式后端；浏览器路径通过统一后端接口执行。CLI/library 在首次实际使用后端时自动准备组件；进入受限网络前可按 [预置说明](#浏览器安装与准备) 准备所选引擎，再用 `paper-fetch browser-preflight` 验证
 - 如果只想安装 Python 包和配置骨架，不准备外部公式或图片转换后端，使用 `./install.sh --lite`
 - 如果要装进当前 `python3` 环境而不是 `.venv`，使用 `./install.sh --system`
-- arXiv 不需要本地转换器；official HTML 不可用或质量检测失败时直接进入 PDF fallback
+- arXiv 的摘要页、HTML、备用 PDF 和资产下载均使用平台浏览器。官方 HTML 缺失或正文不足时，浏览器下载 PDF 后交给现有 PDF 转换器。
 - 如果只想跳过公式 Node fallback，可使用 `--no-node`
 
 ### 浏览器安装与准备
@@ -473,7 +473,7 @@ CI setup、工具链版本和重试细节分别以 `.github/actions/`、workflow
 ### 发布前检查
 
 1. 在 `pyproject.toml` 定稿版本，更新中英文 changelog。运行
-   `uv lock`、`uv run python scripts/sync_version.py --write` 和 `--check`；提取语义变化时
+   `uv lock`、`.venv/bin/python scripts/sync_version.py --write` 和 `--check`；提取语义变化时
    更新现有 extraction revision，并验证缓存修订号检查，保留 fixture 的采集记录。
 2. 对候选运行 `scripts/dev-preflight.sh --with-golden`，覆盖完整并行 unit、integration、
    golden、格式、lint、mypy 和版本同步；另执行 `uv lock --check` 与锁定依赖审计。
@@ -496,7 +496,7 @@ scripts/clean-local-artifacts.sh --dry-run
 scripts/clean-local-artifacts.sh --days 7
 ```
 
-该脚本只删除 `git check-ignore` 确认为 ignored 的目标；未被 `.gitignore` 覆盖的路径会跳过。
+默认会清理 `src/`、`tests/` 和 `scripts/` 下的 `__pycache__/`。清理历史抓取结果需显式传入目录，例如 `scripts/clean-local-artifacts.sh .paper-fetch-runs`。该脚本只删除 `git check-ignore` 确认为 ignored 的目标；未被 `.gitignore` 覆盖的路径会跳过。
 
 ## 4. Provider 接入入口与本地运行时
 
@@ -543,12 +543,12 @@ CLI 默认采用 `temporary_read`，将完整 Markdown、逐篇 manifest、章�
 源码 checkout 使用锁定的开发与完整依赖，再运行本地门禁：
 
 ```bash
-uv sync --frozen --extra dev --extra full
+scripts/dev-bootstrap.sh
 bash scripts/dev-preflight.sh
 ```
 
 源码检查使用上述项目环境。
-preflight 优先使用 `.venv/bin/python`，没有时退回 `python3`，可通过
+preflight 默认使用 `.venv/bin/python`，可通过
 `PYTHON_BIN=/path/to/python` 显式选择已准备好的解释器。它检查格式、lint、完整生产包
 mypy、版本一致性及完整 unit＋integration。`--fast` / `--skip-integration` 跳过
 integration，`--skip-typecheck` 跳过 mypy。发布前使用 `--with-golden`，它与

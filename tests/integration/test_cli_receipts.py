@@ -17,17 +17,18 @@ def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
     tmp_path, monkeypatch, capsys
 ):
     from paper_fetch import cli
+    from paper_fetch.cli import fetch_runner
     from paper_fetch.models import TRUNCATION_WARNING
     from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
 
     doi = "10.1000/example"
     project = tmp_path / "papers"
     envelope = sample_envelope(modes={"article", "markdown"}, doi=doi)
-    monkeypatch.setattr(cli, "fetch_paper", lambda *a, **k: envelope)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", lambda *a, **k: envelope)
     monkeypatch.setattr(
-        cli, "resolve_paper", lambda query, **k: sample_resolved_query(query)
+        fetch_runner, "resolve_paper", lambda query, **k: sample_resolved_query(query)
     )
-    monkeypatch.setattr(cli, "build_runtime_env", lambda: {})
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
 
     def fetch(directory=project):
         assert (
@@ -45,7 +46,7 @@ def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
         )
         return json.loads(capsys.readouterr().out)
 
-    def lookup(*directories, query=doi, include_legacy=False):
+    def lookup(*directories, query=doi):
         return subprocess.run(
             [
                 sys.executable,
@@ -59,7 +60,6 @@ def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
                     for directory in directories or (project,)
                     for arg in ("--output-dir", str(directory))
                 ),
-                *(["--include-legacy"] if include_legacy else []),
             ],
             cwd=tmp_path,
             env={**os.environ, "PYTHONPATH": str(REPO_ROOT / "src")},
@@ -82,30 +82,8 @@ def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
     current = fetch()
     other_project = tmp_path / "another-project"
     other_project.mkdir()
-    sidecar = other_project / "10.1000_example.fetch-envelope.json"
-    historical_data = {
-        "version": 2,
-        "extraction_revision": 2,
-        "request": {"max_tokens": "full_text"},
-        "payload": {
-            "doi": doi,
-            "source": "wiley_browser",
-            "markdown": "# Historical text",
-            "content_kind": "fulltext",
-            "has_fulltext": True,
-            "warnings": [],
-            "quality": {
-                "content_kind": "fulltext",
-                "has_fulltext": True,
-                "warnings": [],
-            },
-        },
-    }
-    sidecar.write_text(json.dumps(historical_data))
     other = fetch(other_project)
-    assert (
-        json.loads(lookup(project, other_project, include_legacy=True).stdout) == other
-    )
+    assert json.loads(lookup(project, other_project).stdout) == other
 
     other_manifest = Path(other["manifest_path"])
     other_record = json.loads(other_manifest.read_text())
@@ -115,14 +93,8 @@ def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
     other_manifest.write_text(json.dumps(other_record))
     assert json.loads(lookup(project, other_project).stdout) == current
     assert json.loads(lookup(other_project, project).stdout) == other
-    assert (
-        json.loads(lookup(other_project, project, include_legacy=True).stdout) == other
-    )
     Path(other["section_index_path"]).write_text("damaged index")
-    assert (
-        json.loads(lookup(other_project, project, include_legacy=True).stdout)
-        == current
-    )
+    assert json.loads(lookup(other_project, project).stdout) == current
 
     missing = fetch()
     Path(missing["body_path"]).unlink()
@@ -149,51 +121,45 @@ def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
     assert miss.returncode == 1
     assert miss.stdout == elsewhere.stdout and len(miss.stdout.splitlines()) == 1
 
-    legacy = lookup(project, other_project, include_legacy=True)
-    assert legacy.returncode == 0, legacy.stderr
-    assert json.loads(legacy.stdout) == {
-        "schema_version": 1,
-        "contract": "paper-fetch/legacy-lookup",
-        "status": "found",
-        "doi": doi,
-        "source": "wiley_browser",
-        "sidecar_path": str(sidecar),
-        "sidecar_version": 2,
-        "body_json_pointer": "/payload/markdown",
-        "acceptance": "historical_unverified",
-    }
-    preferred_sidecar = project / sidecar.name
-    preferred_sidecar.write_text(sidecar.read_text())
-    assert json.loads(lookup(project, other_project, include_legacy=True).stdout)[
-        "sidecar_path"
-    ] == str(preferred_sidecar)
-    historical_data["payload"]["quality"]["warnings"] = [TRUNCATION_WARNING]
-    preferred_sidecar.write_text(json.dumps(historical_data))
-    assert json.loads(lookup(project, other_project, include_legacy=True).stdout)[
-        "sidecar_path"
-    ] == str(sidecar)
-
     invalid = lookup(query="not-a-doi")
     assert invalid.returncode == 2 and not invalid.stdout
 
-    Path(without_sections["section_index_path"]).unlink()
-    historical = json.loads(lookup(include_legacy=True).stdout)
-    assert historical["manifest_path"] == str(no_sections_manifest_path)
-    assert historical["body_path"] == without_sections["body_path"]
-    assert historical["source"] == without_sections["source"]
-    assert historical["acceptance"] == "historical_unverified"
-    body = Path(historical["body_path"])
-    body.write_text("Replaced body", encoding="utf-8")
-    assert lookup(include_legacy=True).returncode == 1
 
+def test_lookup_query_file_preserves_input_order_and_exit_status(
+    tmp_path, monkeypatch, capsys
+):
+    from paper_fetch import cli
+    from paper_fetch.cli import fetch_runner
+    from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
 
-def test_lookup_query_file_preserves_input_order_and_exit_status(tmp_path):
-    project = tmp_path / "project"
-    project.mkdir()
-    (project / "paper.md").write_text(
-        "---\ndoi: 10.1000/found\ncontent_kind: fulltext\n---\n# Article\n\nBody text.",
-        encoding="utf-8",
+    doi = "10.1000/example"
+    project = tmp_path / "papers"
+    fetch_queries = tmp_path / "fetch.txt"
+    fetch_queries.write_text("".join(f"10.1000/other-{i}\n" for i in range(4)) + doi)
+    monkeypatch.setattr(
+        fetch_runner,
+        "fetch_paper",
+        lambda query, **kwargs: sample_envelope(
+            modes={"article", "markdown"}, doi=query
+        ),
     )
+    monkeypatch.setattr(
+        fetch_runner,
+        "resolve_paper",
+        lambda query, **kwargs: sample_resolved_query(query),
+    )
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
+    assert (
+        cli.main(
+            ["fetch", "--query-file", str(fetch_queries), "--output-dir", str(project)]
+        )
+        == 0
+    )
+    receipts = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    receipt = receipts[4]
+    assert receipt["doi"] == doi and receipt["index"] == 5
+    assert json.loads(Path(receipt["manifest_path"]).read_text())["schema_version"] == 3
+
     queries = tmp_path / "queries.txt"
     command = [
         sys.executable,
@@ -204,7 +170,6 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(tmp_path):
         str(queries),
         "--output-dir",
         str(project),
-        "--include-legacy",
     ]
 
     def lookup(text):
@@ -219,11 +184,11 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(tmp_path):
         )
 
     process = lookup(
-        "# retained\n\n10.1000/FOUND\nnot-a-doi\n10.1000/missing\n10.1000/found"
+        "# retained\n\n10.1000/EXAMPLE\nnot-a-doi\n10.1000/missing\n10.1000/example"
     )
     assert process.returncode == 1 and not process.stderr
     first, invalid, missing, last = map(json.loads, process.stdout.splitlines())
-    assert first["status"] == "found" and first["index"] == 3
+    assert first == {**receipt, "index": 3}
     assert invalid == {
         "schema_version": 2,
         "contract": "paper-fetch/receipt",
@@ -240,65 +205,9 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(tmp_path):
         "status": "not_found",
     }
     assert last == {**first, "index": 6}
-    process = lookup("10.1000/found\n")
+    process = lookup("10.1000/example\n")
     assert process.returncode == 0
     assert json.loads(process.stdout) == {**first, "index": 1}
-
-
-def test_lookup_query_file_replaces_retained_batch_index(tmp_path, monkeypatch, capsys):
-    from paper_fetch import cli
-    from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
-
-    doi = "10.1000/example"
-    project = tmp_path / "papers"
-    fetch_queries = tmp_path / "fetch.txt"
-    fetch_queries.write_text("".join(f"10.1000/other-{i}\n" for i in range(4)) + doi)
-    monkeypatch.setattr(
-        cli,
-        "fetch_paper",
-        lambda query, **kwargs: sample_envelope(
-            modes={"article", "markdown"}, doi=query
-        ),
-    )
-    monkeypatch.setattr(
-        cli, "resolve_paper", lambda query, **kwargs: sample_resolved_query(query)
-    )
-    monkeypatch.setattr(cli, "build_runtime_env", lambda: {})
-    assert (
-        cli.main(
-            ["fetch", "--query-file", str(fetch_queries), "--output-dir", str(project)]
-        )
-        == 0
-    )
-    receipts = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
-    receipt = receipts[4]
-    assert receipt["doi"] == doi and receipt["index"] == 5
-    assert json.loads(Path(receipt["manifest_path"]).read_text())["schema_version"] == 3
-
-    lookup_queries = tmp_path / "lookup.txt"
-    lookup_queries.write_text(f"{doi}\n# ignored\n{doi.upper()}\n")
-    process = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "paper_fetch.cli",
-            "lookup",
-            "--query-file",
-            str(lookup_queries),
-            "--output-dir",
-            str(project),
-        ],
-        cwd=tmp_path,
-        env={**os.environ, "PYTHONPATH": str(REPO_ROOT / "src")},
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
-    assert process.returncode == 0, process.stderr
-    assert [json.loads(line) for line in process.stdout.splitlines()] == [
-        {**receipt, "index": 1},
-        {**receipt, "index": 3},
-    ]
 
 
 def _auth_process(script, path):
@@ -327,7 +236,8 @@ def test_concurrent_cli_auth_rechecks_actual_profile_and_opens_once(tmp_path):
     script = """
         import sys
         from types import SimpleNamespace
-        from paper_fetch import cli, auth
+        from paper_fetch import auth
+        from paper_fetch.cli import fetch_runner
         from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
         from paper_fetch.runtime import RuntimeContext
         from tests.support.publisher_profiles import write_verified_ams_profile
@@ -336,10 +246,10 @@ def test_concurrent_cli_auth_rechecks_actual_profile_and_opens_once(tmp_path):
             print('opened', flush=True)
             sys.stdin.readline()
             write_verified_ams_profile(auth.ams_profile_path(kwargs['env']))
-        cli.authenticate_provider_profile = authenticate
+        fetch_runner.authenticate_provider_profile = authenticate
         print('ready', flush=True)
         with RuntimeContext(env={BROWSER_PROFILE_DIR_ENV_VAR: sys.argv[1]}) as runtime:
-            cli._ensure_cli_ams_auth(SimpleNamespace(control_stdin=False), runtime)
+            fetch_runner._ensure_cli_ams_auth(SimpleNamespace(control_stdin=False), runtime)
         print('done', flush=True)
     """
     first = _auth_process(script, profile)
@@ -384,7 +294,7 @@ def test_cli_auth_wait_can_be_cancelled_without_fetching(tmp_path, waiting_for_h
     script = """
         import sys, time
         from types import SimpleNamespace
-        from paper_fetch import cli
+        from paper_fetch.cli import fetch_runner
         from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
         from paper_fetch.http import RequestCancelledError
         from paper_fetch.runtime import RuntimeContext
@@ -392,14 +302,14 @@ def test_cli_auth_wait_can_be_cancelled_without_fetching(tmp_path, waiting_for_h
         def authenticate(**kwargs):
             kwargs['confirm']('Complete authentication here.\\n')
             raise AssertionError('cancelled authentication must not continue')
-        cli.authenticate_provider_profile = authenticate
+        fetch_runner.authenticate_provider_profile = authenticate
         started = time.monotonic()
         with RuntimeContext(
             env={BROWSER_PROFILE_DIR_ENV_VAR: sys.argv[1]},
             cancel_check=lambda: time.monotonic() - started > 0.2,
         ) as runtime:
             try:
-                cli._ensure_cli_ams_auth(SimpleNamespace(control_stdin=False), runtime)
+                fetch_runner._ensure_cli_ams_auth(SimpleNamespace(control_stdin=False), runtime)
             except RequestCancelledError:
                 print('cancelled', flush=True)
             else:
@@ -426,6 +336,7 @@ def test_batch_manifest_is_readable_before_completion_and_after_cancel(tmp_path)
     script = textwrap.dedent("""
         import sys, time
         from paper_fetch import cli
+        from paper_fetch.cli import fetch_runner
         from paper_fetch.resolve.query import ResolvedQuery
         from tests.support.fetch_fixtures import sample_envelope
         def resolve(query, **kwargs):
@@ -436,9 +347,9 @@ def test_batch_manifest_is_readable_before_completion_and_after_cancel(tmp_path)
                     context.raise_if_cancelled()
                     time.sleep(0.01)
             return sample_envelope(modes={"article", "markdown"}, doi=query)
-        cli.resolve_paper = resolve
-        cli.fetch_paper = fetch
-        cli.build_runtime_env = lambda: {}
+        fetch_runner.resolve_paper = resolve
+        fetch_runner.fetch_paper = fetch
+        fetch_runner.build_runtime_env = lambda: {}
         raise SystemExit(cli.main(sys.argv[1:]))
     """)
     env = {

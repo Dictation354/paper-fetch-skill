@@ -7,8 +7,6 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal, cast
 
-import paper_fetch.cli as cli_pkg
-
 from ..artifacts import ArtifactMode
 from ..auth import browser_auth_provider_names
 from ..catalog_payload import canonical_provider_hint
@@ -16,6 +14,7 @@ from ..diagnostics import provider_status_group_names, provider_status_provider_
 from ..models.schema import AssetProfile, MaxTokensMode
 from ..provider_catalog import browser_preflight_provider_names
 from ..publisher_identity import DOI_PATTERN, SICI_DOI_PATTERN, normalize_doi
+from ..version import package_version
 from .commands import (
     AuthCommand,
     BatchFetchCommand,
@@ -284,7 +283,7 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--version",
         action="version",
-        version=f"paper-fetch {cli_pkg.package_version()}",
+        version=f"paper-fetch {package_version()}",
         help="Show the installed paper-fetch version and exit.",
     )
 
@@ -393,7 +392,7 @@ def _build_parser_bundle() -> tuple[
     parser.add_argument(
         "--version",
         action="version",
-        version=f"paper-fetch {cli_pkg.package_version()}",
+        version=f"paper-fetch {package_version()}",
         help="Show the installed paper-fetch version and exit.",
     )
     subparsers_action = parser.add_subparsers(
@@ -433,11 +432,6 @@ def _build_parser_bundle() -> tuple[
         action="append",
         required=True,
         help="Project directory to search. May be repeated.",
-    )
-    lookup_parser.add_argument(
-        "--include-legacy",
-        action="store_true",
-        help="Allow historical full text if no verified result exists.",
     )
     subparsers["lookup"] = lookup_parser
 
@@ -692,7 +686,6 @@ def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
         return LookupCommand(
             doi=doi,
             output_dirs=output_dirs,
-            include_legacy=ns.include_legacy,
             queries=lookup_queries,
         )
 

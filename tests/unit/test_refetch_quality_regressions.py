@@ -52,7 +52,7 @@ def test_arxiv_author_lists_are_complete_without_combining_spellings(
     merged = _merge_arxiv_metadata_layers(
         {"arxiv_id": "1406.2661v1"},
         html_metadata={"authors": html},
-        api_metadata={"authors": api},
+        abstract_metadata={"authors": api},
     )
     assert merged["authors"] == expected
 

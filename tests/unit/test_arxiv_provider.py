@@ -8,15 +8,17 @@ from pathlib import Path
 
 from paper_fetch import artifacts as paper_fetch_artifacts
 from paper_fetch import service as paper_fetch
-from paper_fetch.arxiv_id import canonical_arxiv_html_url, canonical_arxiv_pdf_url
+from paper_fetch.arxiv_id import (
+    canonical_arxiv_abs_url,
+    canonical_arxiv_html_url,
+    canonical_arxiv_pdf_url,
+)
 from paper_fetch.extraction.html.assets.dom import preview_dimensions_are_acceptable
 from paper_fetch.providers import (
     _arxiv_assets,
-    _arxiv_atom,
     _arxiv_authors,
     _arxiv_html,
 )
-from paper_fetch.providers.arxiv import ArxivClient
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.resolve.query import resolve_query
 from tests.golden_criteria import (
@@ -26,6 +28,7 @@ from tests.support._paper_fetch_support import (
     RecordingTransport,
     http_response,
 )
+from tests.support.arxiv_browser_replay import abstract_html, replay_client
 
 PDF_FALLBACK_IDS = ("2006.11239v2", "1406.2661v1")
 HTML_ROUTE_IDS = (
@@ -67,31 +70,6 @@ def _source_tar(files: dict[str, bytes]) -> bytes:
     return buffer.getvalue()
 
 
-def _atom_feed(arxiv_id: str) -> bytes:
-    return f"""<?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
-  <entry>
-    <id>http://arxiv.org/abs/{arxiv_id}</id>
-    <updated>2026-05-12T10:00:00Z</updated>
-    <published>2026-05-11T09:00:00Z</published>
-    <title>Internal Atom Title</title>
-    <summary>Atom abstract with
-      line breaks.</summary>
-    <author><name>First Author</name></author>
-    <author><name>Second Author</name></author>
-    <arxiv:comment>12 pages</arxiv:comment>
-    <arxiv:journal_ref>Example Journal 1</arxiv:journal_ref>
-    <arxiv:doi>10.1234/example</arxiv:doi>
-    <arxiv:primary_category term="cs.CL" />
-    <category term="cs.CL" />
-    <category term="cs.AI" />
-    <link href="https://arxiv.org/abs/{arxiv_id}" rel="alternate" type="text/html" />
-    <link title="pdf" href="https://arxiv.org/pdf/{arxiv_id}" rel="related" type="application/pdf" />
-  </entry>
-</feed>
-""".encode()
-
-
 # Official arXiv page fragments retrieved 2026-09-08; retained DOM and full
 # ancillary lists (not the source archives or the 103 binary attachments).
 ARXIV_ANCILLARY_PAGES = {
@@ -104,83 +82,34 @@ ARXIV_ANCILLARY_PAGES = {
 
 
 class ArxivProviderTests(unittest.TestCase):
-    def test_fetch_metadata_uses_internal_atom_api_client(self) -> None:
-        arxiv_id = "2605.06663v1"
-        transport = RecordingTransport(
-            {
-                ("GET", _arxiv_atom.ARXIV_API_URL): http_response(
-                    _arxiv_atom.ARXIV_API_URL,
-                    _atom_feed(arxiv_id),
-                    "application/atom+xml",
-                )
-            }
+    def test_metadata_preserves_authors_and_distinguishes_journal_doi(self):
+        version = "2605.06663v1"
+        url = canonical_arxiv_abs_url(version)
+        page = abstract_html(
+            version,
+            authors=["First Author", "Second Author"],
+            external_doi="10.1234/example",
         )
-        client = ArxivClient(transport, {})
-
-        metadata = client.fetch_metadata({"arxiv_id": arxiv_id})
-
-        self.assertEqual(metadata["provider"], "arxiv")
-        self.assertEqual(metadata["doi"], _doi(arxiv_id))
+        client = replay_client(
+            RecordingTransport({("GET", url): http_response(url, page, "text/html")}),
+            {},
+        )
+        metadata = client.fetch_metadata({"arxiv_id": version})
         self.assertEqual(metadata["external_doi"], "10.1234/example")
-        self.assertEqual(metadata["title"], "Internal Atom Title")
+        self.assertEqual(metadata["doi"], _doi(version))
         self.assertEqual(metadata["authors"], ["First Author", "Second Author"])
-        self.assertEqual(metadata["abstract"], "Atom abstract with line breaks.")
-        self.assertEqual(metadata["publication_dates"][0]["value"], "2026-05-11")
-        self.assertEqual(metadata["updated"], "2026-05-12")
-        self.assertEqual(metadata["primary_category"], "cs.CL")
-        self.assertEqual(metadata["categories"], ["cs.CL", "cs.AI"])
-        self.assertEqual(metadata["pdf_url"], canonical_arxiv_pdf_url(arxiv_id))
-        self.assertEqual(
-            transport.calls[0]["query"],
-            {"id_list": arxiv_id, "max_results": "1"},
-        )
-        self.assertEqual(
-            transport.calls[0]["headers"]["Accept"], _arxiv_atom.ARXIV_API_ACCEPT
-        )
-        self.assertEqual(
-            transport.calls[0]["timeout"], _arxiv_atom.ARXIV_API_TIMEOUT_SECONDS
-        )
-        self.assertTrue(transport.calls[0]["retry_on_transient"])
-        self.assertEqual(
-            transport.calls[0]["transient_retries"], _arxiv_atom.ARXIV_API_NUM_RETRIES
-        )
-        self.assertIn("User-Agent", transport.calls[0]["headers"])
 
-    def test_probe_status_reports_atom_client_timeout_and_retries(self) -> None:
-        client = ArxivClient(RecordingTransport({}), {})
-
-        status = client.probe_status()
-        metadata_check = next(
-            check for check in status.checks if check.name == "metadata_api"
+    def test_explicit_version_rejects_other_abstract_version(self):
+        version = "2605.06663v1"
+        url = canonical_arxiv_abs_url(version)
+        page = abstract_html("2605.06663v2")
+        client = replay_client(
+            RecordingTransport({("GET", url): http_response(url, page, "text/html")}),
+            {},
         )
-
-        self.assertEqual(
-            metadata_check.details["client_timeout_seconds"],
-            _arxiv_atom.ARXIV_API_TIMEOUT_SECONDS,
-        )
-        self.assertEqual(
-            metadata_check.details["client_num_retries"],
-            _arxiv_atom.ARXIV_API_NUM_RETRIES,
-        )
-
-    def test_fetch_metadata_reports_no_result_for_empty_atom_feed(self) -> None:
-        arxiv_id = "2605.06663v1"
-        transport = RecordingTransport(
-            {
-                ("GET", _arxiv_atom.ARXIV_API_URL): http_response(
-                    _arxiv_atom.ARXIV_API_URL,
-                    b'<feed xmlns="http://www.w3.org/2005/Atom"></feed>',
-                    "application/atom+xml",
-                )
-            }
-        )
-        client = ArxivClient(transport, {})
-
-        with self.assertRaises(ProviderFailure) as caught:
-            client.fetch_metadata({"arxiv_id": arxiv_id})
-
-        self.assertEqual(caught.exception.code, "no_result")
-        self.assertIn(arxiv_id, caught.exception.message)
+        with self.assertRaises(ProviderFailure) as failure:
+            client.fetch_raw_fulltext(_doi(version), {})
+        self.assertEqual(failure.exception.code, "identity_mismatch")
 
     def test_resolve_query_recognizes_arxiv_urls_ids_and_dois_without_network(
         self,
@@ -465,13 +394,13 @@ class TestArxivAncillaryAssets(unittest.TestCase):
             with self.subTest(failure=failure):
                 responses = self._responses(arxiv_id)
                 if failure == "abs_http":
-                    responses[("GET", abs_url)]["status"] = 503
+                    responses[("GET", abs_url)]["status_code"] = 503
                 elif failure == "abs_identity":
                     responses[("GET", abs_url)]["body"] = b"<html>Blocked</html>"
                 elif failure == "abs_redirect":
                     responses[("GET", abs_url)]["url"] = abs_url.replace("v2", "v3")
                 elif failure == "details_http":
-                    responses[("GET", details_url)]["status"] = 403
+                    responses[("GET", details_url)]["status_code"] = 403
                 elif failure == "details_identity":
                     responses[("GET", details_url)]["body"] = responses[
                         ("GET", details_url)
@@ -579,8 +508,11 @@ def test_source_sections_preserve_scopes_repetition_and_bibliography_controls():
     transport = RecordingTransport(
         {("GET", url): http_response(url, html.encode(), "text/html")}
     )
-    client = ArxivClient(transport, {})
-    client.api_enrichment_enabled = False
+    url_abs = canonical_arxiv_abs_url(arxiv_id)
+    transport.responses[("GET", url_abs)] = http_response(
+        url_abs, b"<html></html>", "text/html"
+    )
+    client = replay_client(transport, {})
     payload = client.fetch_raw_fulltext(_doi(arxiv_id), {"arxiv_id": arxiv_id})
     model = client.to_article_model({"arxiv_id": arxiv_id}, payload)
     restored = article_from_payload(model.to_dict())
@@ -629,8 +561,11 @@ def test_appendix_and_long_abstract_keep_partial_after_pdf_failure():
     transport = RecordingTransport(
         {("GET", url): http_response(url, html.encode(), "text/html")}
     )
-    client = ArxivClient(transport, {})
-    client.api_enrichment_enabled = False
+    url_abs = canonical_arxiv_abs_url(arxiv_id)
+    transport.responses[("GET", url_abs)] = http_response(
+        url_abs, b"<html></html>", "text/html"
+    )
+    client = replay_client(transport, {})
     with patch.object(
         client,
         "_fetch_pdf_payload",
@@ -648,3 +583,25 @@ def test_appendix_and_long_abstract_keep_partial_after_pdf_failure():
         ("Appendix", "back_matter"),
     ]
     assert "Ancillary commentary" in article.to_ai_markdown(max_tokens="full_text")
+
+
+def test_check_reuses_verified_abstract_without_direct_landing_probe():
+    version = "2605.06663v1"
+    url = canonical_arxiv_abs_url(version)
+    pdf = canonical_arxiv_pdf_url(version)
+    html = (
+        abstract_html(version)
+        + f'<meta name="citation_pdf_url" content="{pdf}">'.encode()
+    )
+    pages = RecordingTransport({("GET", url): http_response(url, html, "text/html")})
+    client = replay_client(pages, {})
+    with paper_fetch.RuntimeContext(
+        env={}, transport=client.transport, clients={"arxiv": client}
+    ) as context:
+        result = paper_fetch.probe_has_fulltext(version, context=context)
+    assert (
+        result.state == "likely_yes"
+        and "landing_page_citation_pdf_url" in result.evidence
+    )
+    assert [call["url"] for call in pages.calls] == [url]
+    client.transport.request.assert_not_called()

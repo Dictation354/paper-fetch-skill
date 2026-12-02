@@ -58,19 +58,13 @@ if [[ "$run_golden" == "1" && "$run_integration" == "0" ]]; then
   exit 2
 fi
 
-if [[ -z "${PYTHON_BIN:-}" ]]; then
-  if [[ -x ".venv/bin/python" ]]; then
-    PYTHON_BIN=".venv/bin/python"
-  else
-    PYTHON_BIN="python3"
-  fi
-fi
+PYTHON_BIN="${PYTHON_BIN:-.venv/bin/python}"
 
 require_module() {
   local module="$1"
   if ! "$PYTHON_BIN" -m "$module" --version >/dev/null 2>&1; then
     echo "Missing Python module '$module' for $PYTHON_BIN." >&2
-    echo "Run scripts/dev-bootstrap.sh, activate .venv, or set PYTHON_BIN to a prepared interpreter." >&2
+    echo "Run scripts/dev-bootstrap.sh or set PYTHON_BIN to a prepared interpreter." >&2
     exit 1
   fi
 }

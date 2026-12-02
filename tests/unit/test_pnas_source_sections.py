@@ -134,3 +134,40 @@ def test_legacy_abstract_section_is_retained_for_fallback():
     _, info = error.value.partial_extraction
     assert info["abstract_sections"][0]["text"] == "Source summary."
     assert not info["body_sections"]
+
+
+@pytest.mark.parametrize("body_scope", [True, False])
+def test_table_asset_requires_an_owned_table_and_keeps_real_images(body_scope):
+    from paper_fetch.providers._pnas_html import scoped_asset_extractor
+    from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
+        extract_browser_workflow_asset_html_scopes,
+    )
+
+    url = "https://www.pnas.org/doi/full/example"
+    figures = """
+    <figure class="table" id="tab"><figcaption>Table 1. Counts</figcaption>
+    <table><tr><th>Value</th></tr><tr><td>42</td></tr></table><p>Source note.</p></figure>
+    <figure class="table" id="tab2"><figcaption>Table 2. Panel</figcaption>
+    <table><tr><td><img src="/cell.png"></td></tr></table></figure>
+    <figure class="table" id="image"><img src="/positive.png"><figcaption>Figure</figcaption></figure>
+    <figure class="table" id="caption"><figcaption>Caption only</figcaption></figure>
+    """
+    body = f'<section id="bodymatter">{figures}</section>' if body_scope else figures
+    scope, _ = extract_browser_workflow_asset_html_scopes(
+        f"<article>{body}</article>", url, "pnas"
+    )
+    assets = scoped_asset_extractor(scope, url, asset_profile="body")
+    assert [(a["dom_id"], a["url"]) for a in assets] == [
+        ("tab2", "https://www.pnas.org/cell.png"),
+        ("image", "https://www.pnas.org/positive.png"),
+        ("caption", ""),
+    ]
+    md, _ = extract(
+        '<section id="bodymatter"><p>'
+        + "Measurements were recorded independently. " * 20
+        + "</p>"
+        + figures
+        + "</section>"
+    )
+    assert "Table 1. Counts" in md and "| 42" in md and "Source note." in md
+    assert "https://www.pnas.org/cell.png" in md

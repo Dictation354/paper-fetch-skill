@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from paper_fetch import cli, service
+from paper_fetch.cli import fetch_runner
 from paper_fetch.providers.oxfordacademic import OxfordAcademicClient
 from paper_fetch.providers.springer import SpringerClient
 from paper_fetch.resolve.query import ResolvedQuery
@@ -82,7 +83,7 @@ def supplementary_server(monkeypatch, request):
             query=query, query_kind="doi", doi=doi, provider_hint=provider
         ),
     )
-    monkeypatch.setattr(cli, "resolve_paper", service.resolve_paper)
+    monkeypatch.setattr(fetch_runner, "resolve_paper", service.resolve_paper)
     monkeypatch.setattr(
         supplementary,
         "fetch_metadata_for_resolved_query",

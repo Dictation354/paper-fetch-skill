@@ -51,12 +51,10 @@ fetch 默认为 temporary_read。完整 Markdown、逐篇 schema-v3 manifest、�
 
 ```bash
 paper-fetch lookup --doi DOI --output-dir ./papers --output-dir ./archive
-paper-fetch lookup --query-file dois.txt --output-dir ./papers --include-legacy
+paper-fetch lookup --query-file dois.txt --output-dir ./papers
 ```
 
-`lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...] [--include-legacy]` 只读扫描各指定目录的 `.paper-fetch-results` 下逐篇 schema-v3 manifest。按完成时间从新到旧检查验收通过且未截断的全文，同一时间优先选择先传入的目录。核验 `body.md` 与 `sections.json` 的大小和哈希，损坏或缺失时继续检查下一条。命中返回 v2 `paper-fetch/receipt`。
-
-所有目录均无现行命中时，`--include-legacy` 按传入的目录顺序查找历史 v8/v2 sidecar、旧 manifest 或带受管 frontmatter 的 Markdown。独立 Markdown 须包含正文，有正数 `token_estimate` 时还会用它检查摘要和正文是否被截断。历史回执为 `paper-fetch/legacy-lookup`（`schema_version=1`、`status=found`、`acceptance=historical_unverified`）。sidecar 回执提供绝对 `sidecar_path`、`sidecar_version` 和 `body_json_pointer=/payload/markdown`。旧 manifest 和 Markdown 回执提供绝对 `body_path`，由 manifest 命中时还提供 `manifest_path`。
+`lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 只读扫描各指定目录的 `.paper-fetch-results` 下逐篇 schema-v3 manifest。按完成时间从新到旧检查验收通过且未截断的全文，同一时间优先选择先传入的目录。核验 `body.md` 与 `sections.json` 的大小和哈希，损坏或缺失时继续检查下一条。命中返回 v2 `paper-fetch/receipt`。
 
 单篇输出一个 JSON 对象。批量读取 UTF-8 文件中的 DOI，每行一个，跳过空行和 `#` 注释，按输入顺序输出 JSONL。`lookup --query-file` 各项的 `index` 始终为该 DOI 在查询文件中的行号，从 1 开始。无可用结果时返回 `status=not_found` 和 `doi`，批量中的无效 DOI 返回 `status=invalid_doi`。全部命中退出 0，任一项未命中或批量 DOI 无效退出 1，参数错误退出 2。
 

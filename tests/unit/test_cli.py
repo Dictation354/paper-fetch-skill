@@ -16,11 +16,14 @@ from unittest import mock
 
 from paper_fetch import cli as paper_fetch_cli
 from paper_fetch import service as paper_fetch
+from paper_fetch.browser_preflight import BrowserPreflightResult
+from paper_fetch.cli import commands, fetch_runner, manifest_io, parser, subcommands
 from paper_fetch.config import DOWNLOAD_DIR_ENV_VAR
 from paper_fetch.logging_utils import emit_structured_log
 from paper_fetch.models import ArticleModel, Asset, Metadata, RenderOptions
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow.rendering import rewrite_markdown_asset_links
 from tests.support._paper_fetch_support import build_envelope, sample_article
 from tests.support.trace import trace_facts
 
@@ -42,18 +45,18 @@ class CliTests(unittest.TestCase):
                 release_first.set()
             article = sample_article()
             article.doi = item.query
-            return paper_fetch_cli.CliFetchOutcome(
+            return fetch_runner.CliFetchOutcome(
                 started_at=started_at,
                 completed_at=deps.clock(),
-                result=paper_fetch_cli.SingleFetchResult(build_envelope(article)),
+                result=manifest_io.SingleFetchResult(build_envelope(article)),
             )
 
         with tempfile.TemporaryDirectory() as tmpdir:
             output_dir = Path(tmpdir)
             results_path = output_dir / "batch-results.jsonl"
-            command = paper_fetch_cli.BatchFetchCommand(
+            command = commands.BatchFetchCommand(
                 queries=("10.1000/first", "10.1000/second"),
-                options=paper_fetch_cli.FetchExecutionOptions(
+                options=commands.FetchExecutionOptions(
                     artifact_mode="markdown-assets",
                 ),
                 batch_concurrency=2,
@@ -61,14 +64,14 @@ class CliTests(unittest.TestCase):
             )
             with (
                 mock.patch.object(
-                    paper_fetch_cli, "_run_batch_item", side_effect=run_item
+                    fetch_runner, "_run_batch_item", side_effect=run_item
                 ),
                 mock.patch(
                     "paper_fetch.runtime.build_http_transport_for_context",
                     return_value=object(),
                 ),
             ):
-                exit_code = paper_fetch_cli.run_batch_fetch(
+                exit_code = fetch_runner.run_batch_fetch(
                     command,
                     output_dir=output_dir,
                     runtime_env={},
@@ -149,9 +152,7 @@ class CliTests(unittest.TestCase):
         sys.argv = ["paper_fetch.py", "--version"]
         try:
             with (
-                mock.patch.object(
-                    paper_fetch_cli, "package_version", return_value="9.8.7"
-                ),
+                mock.patch.object(parser, "package_version", return_value="9.8.7"),
                 contextlib.redirect_stdout(stdout),
                 contextlib.redirect_stderr(stderr),
                 self.assertRaises(SystemExit) as raised,
@@ -165,7 +166,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(stderr.getvalue(), "")
 
     def test_help_documents_rendering_and_asset_options(self) -> None:
-        help_text = paper_fetch_cli.build_parser().format_help()
+        help_text = parser.build_parser().format_help()
         normalized_help = " ".join(help_text.split())
 
         self.assertIn(
@@ -211,7 +212,7 @@ class CliTests(unittest.TestCase):
             ),
             ("browser-preflight",): (
                 "usage: paper-fetch browser-preflight",
-                "--provider {elsevier,wiley,science,pnas,ieee,ams,mdpi",
+                "--provider {elsevier,wiley,science,pnas,ieee,arxiv,ams,mdpi",
                 "default: all browser-backed providers",
                 "save provider storage-state JSON on success",
             ),
@@ -264,7 +265,7 @@ class CliTests(unittest.TestCase):
         stdout = io.StringIO()
         with (
             mock.patch.object(
-                paper_fetch_cli, "build_doctor_payload", return_value=report
+                subcommands, "doctor_payload", return_value=report
             ) as build_report,
             contextlib.redirect_stdout(stdout),
         ):
@@ -304,9 +305,7 @@ class CliTests(unittest.TestCase):
         }
         stdout = io.StringIO()
         with (
-            mock.patch.object(
-                paper_fetch_cli, "build_doctor_payload", return_value=report
-            ),
+            mock.patch.object(subcommands, "doctor_payload", return_value=report),
             contextlib.redirect_stdout(stdout),
         ):
             exit_code = paper_fetch_cli.main(["doctor", "--provider", "wiley"])
@@ -321,7 +320,7 @@ class CliTests(unittest.TestCase):
     def test_doctor_rejects_incompatible_provider_group_before_probing(self) -> None:
         stderr = io.StringIO()
         with (
-            mock.patch.object(paper_fetch_cli, "build_doctor_payload") as build_report,
+            mock.patch.object(subcommands, "doctor_payload") as build_report,
             contextlib.redirect_stderr(stderr),
             self.assertRaises(SystemExit) as raised,
         ):
@@ -345,7 +344,7 @@ class CliTests(unittest.TestCase):
             "--query",
             "10.1000/example",
         ]
-        args = paper_fetch_cli.build_parser().parse_args(argv)
+        args = parser.build_parser().parse_args(argv)
 
         self.assertEqual(args.query, "10.1000/example")
         self.assertEqual(args.artifact_mode, "none")
@@ -354,9 +353,9 @@ class CliTests(unittest.TestCase):
         self.assertIsNone(args.output)
         self.assertIsNone(args.prefer_cache)
 
-        command = paper_fetch_cli.parse_cli_command(argv)
-        self.assertIsInstance(command, paper_fetch_cli.SingleFetchCommand)
-        assert isinstance(command, paper_fetch_cli.SingleFetchCommand)
+        command = parser.parse_cli_command(argv)
+        self.assertIsInstance(command, commands.SingleFetchCommand)
+        assert isinstance(command, commands.SingleFetchCommand)
         self.assertEqual(command.query, "10.1000/example")
         self.assertEqual(command.options.artifact_mode, "none")
         self.assertEqual(command.options.asset_profile, "all")
@@ -435,7 +434,7 @@ class CliTests(unittest.TestCase):
         try:
             with (
                 mock.patch.object(
-                    paper_fetch_cli,
+                    subcommands,
                     "authenticate_provider_profile",
                     return_value=auth_result,
                 ) as authenticate,
@@ -478,7 +477,7 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        paper_fetch_cli,
+                        subcommands,
                         "authenticate_provider_profile",
                         return_value=auth_result,
                     ) as authenticate,
@@ -513,7 +512,7 @@ class CliTests(unittest.TestCase):
         try:
             with (
                 mock.patch.object(
-                    paper_fetch_cli,
+                    subcommands,
                     "authenticate_provider_profile",
                     side_effect=ProviderFailure(
                         "not_configured", "CloakBrowser missing."
@@ -545,7 +544,7 @@ class CliTests(unittest.TestCase):
                 / "wiley"
                 / "storage-state.json"
             )
-            preflight_result = paper_fetch_cli.BrowserPreflightResult(
+            preflight_result = BrowserPreflightResult(
                 provider="wiley",
                 provider_label="Wiley",
                 status="ready",
@@ -571,7 +570,7 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        paper_fetch_cli,
+                        subcommands,
                         "run_browser_provider_preflight",
                         return_value=[preflight_result],
                     ) as run_preflight,
@@ -594,7 +593,7 @@ class CliTests(unittest.TestCase):
             self.assertEqual(kwargs["browser_user_agent"], "Mozilla/5.0 preflight-test")
 
     def test_browser_preflight_subcommand_reports_auth_hint_on_failure(self) -> None:
-        preflight_result = paper_fetch_cli.BrowserPreflightResult(
+        preflight_result = BrowserPreflightResult(
             provider="ieee",
             provider_label="IEEE",
             status="challenge",
@@ -613,7 +612,7 @@ class CliTests(unittest.TestCase):
         try:
             with (
                 mock.patch.object(
-                    paper_fetch_cli,
+                    subcommands,
                     "run_browser_provider_preflight",
                     return_value=[preflight_result],
                 ),
@@ -630,7 +629,7 @@ class CliTests(unittest.TestCase):
         self.assertIn("paper-fetch auth ieee", stderr.getvalue())
 
     def test_browser_preflight_reports_structured_runtime_failure(self) -> None:
-        preflight_result = paper_fetch_cli.BrowserPreflightResult(
+        preflight_result = BrowserPreflightResult(
             provider="wiley",
             provider_label="Wiley",
             status="runtime_error",
@@ -651,7 +650,7 @@ class CliTests(unittest.TestCase):
 
         with (
             mock.patch.object(
-                paper_fetch_cli,
+                subcommands,
                 "run_browser_provider_preflight",
                 return_value=[preflight_result],
             ),
@@ -687,11 +686,9 @@ class CliTests(unittest.TestCase):
                 recovery_attempts=[{"stage": "direct", "status": 403}],
             )
         ]
-        original_fetch = paper_fetch_cli.fetch_paper
+        original_fetch = fetch_runner.fetch_paper
         try:
-            paper_fetch_cli.fetch_paper = lambda *args, **kwargs: build_envelope(
-                article
-            )
+            fetch_runner.fetch_paper = lambda *args, **kwargs: build_envelope(article)
             for output_format in ("markdown", "json", "both"):
                 stdout = io.StringIO()
                 stderr = io.StringIO()
@@ -741,15 +738,13 @@ class CliTests(unittest.TestCase):
                         serialized_asset["recovery_attempts"][0]["status"], 403
                     )
         finally:
-            paper_fetch_cli.fetch_paper = original_fetch
+            fetch_runner.fetch_paper = original_fetch
 
     def test_main_writes_single_output_file_when_requested(self) -> None:
         article = sample_article()
-        original_fetch = paper_fetch_cli.fetch_paper
+        original_fetch = fetch_runner.fetch_paper
         try:
-            paper_fetch_cli.fetch_paper = lambda *args, **kwargs: build_envelope(
-                article
-            )
+            fetch_runner.fetch_paper = lambda *args, **kwargs: build_envelope(article)
             with tempfile.TemporaryDirectory() as tmpdir:
                 output_path = Path(tmpdir) / "article.md"
                 stdout = io.StringIO()
@@ -780,7 +775,7 @@ class CliTests(unittest.TestCase):
                     "# Example Article", output_path.read_text(encoding="utf-8")
                 )
         finally:
-            paper_fetch_cli.fetch_paper = original_fetch
+            fetch_runner.fetch_paper = original_fetch
 
     def test_main_explicit_output_path_takes_precedence_over_output_dir_default(
         self,
@@ -811,10 +806,10 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        paper_fetch_cli, "build_runtime_env", return_value={}
+                        fetch_runner, "build_runtime_env", return_value={}
                     ),
                     mock.patch.object(
-                        paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
+                        fetch_runner, "fetch_paper", side_effect=fake_fetch
                     ),
                     contextlib.redirect_stdout(stdout),
                     contextlib.redirect_stderr(stderr),
@@ -874,10 +869,10 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        paper_fetch_cli, "build_runtime_env", return_value={}
+                        fetch_runner, "build_runtime_env", return_value={}
                     ),
                     mock.patch.object(
-                        paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
+                        fetch_runner, "fetch_paper", side_effect=fake_fetch
                     ),
                     contextlib.redirect_stdout(stdout),
                     contextlib.redirect_stderr(stderr),
@@ -944,10 +939,10 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        paper_fetch_cli, "build_runtime_env", return_value={}
+                        fetch_runner, "build_runtime_env", return_value={}
                     ),
                     mock.patch.object(
-                        paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
+                        fetch_runner, "fetch_paper", side_effect=fake_fetch
                     ),
                     contextlib.redirect_stdout(stdout),
                     contextlib.redirect_stderr(stderr),
@@ -1000,10 +995,10 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        paper_fetch_cli, "build_runtime_env", return_value={}
+                        fetch_runner, "build_runtime_env", return_value={}
                     ),
                     mock.patch.object(
-                        paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
+                        fetch_runner, "fetch_paper", side_effect=fake_fetch
                     ),
                     contextlib.redirect_stdout(stdout),
                     contextlib.redirect_stderr(stderr),
@@ -1042,13 +1037,11 @@ class CliTests(unittest.TestCase):
             stderr = io.StringIO()
             with (
                 mock.patch.object(
-                    paper_fetch_cli,
+                    fetch_runner,
                     "build_runtime_env",
                     return_value={DOWNLOAD_DIR_ENV_VAR: str(output_dir)},
                 ),
-                mock.patch.object(
-                    paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
-                ),
+                mock.patch.object(fetch_runner, "fetch_paper", side_effect=fake_fetch),
                 contextlib.redirect_stdout(stdout),
                 contextlib.redirect_stderr(stderr),
             ):
@@ -1076,10 +1069,8 @@ class CliTests(unittest.TestCase):
             stderr = io.StringIO()
 
             with (
-                mock.patch.object(
-                    paper_fetch_cli, "build_runtime_env", return_value={}
-                ),
-                mock.patch.object(paper_fetch_cli, "fetch_paper", fetch_mock),
+                mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
+                mock.patch.object(fetch_runner, "fetch_paper", fetch_mock),
                 contextlib.redirect_stdout(stdout),
                 contextlib.redirect_stderr(stderr),
             ):
@@ -1122,15 +1113,11 @@ class CliTests(unittest.TestCase):
             stderr = io.StringIO()
 
             with (
+                mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
                 mock.patch.object(
-                    paper_fetch_cli, "build_runtime_env", return_value={}
+                    fetch_runner, "resolve_cli_download_dir", return_value=output_dir
                 ),
-                mock.patch.object(
-                    paper_fetch_cli, "resolve_cli_download_dir", return_value=output_dir
-                ),
-                mock.patch.object(
-                    paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
-                ),
+                mock.patch.object(fetch_runner, "fetch_paper", side_effect=fake_fetch),
                 contextlib.redirect_stdout(stdout),
                 contextlib.redirect_stderr(stderr),
                 self.assertRaises(FileNotFoundError),
@@ -1187,10 +1174,10 @@ class CliTests(unittest.TestCase):
                 try:
                     with (
                         mock.patch.object(
-                            paper_fetch_cli, "build_runtime_env", return_value={}
+                            fetch_runner, "build_runtime_env", return_value={}
                         ),
                         mock.patch.object(
-                            paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
+                            fetch_runner, "fetch_paper", side_effect=fake_fetch
                         ),
                         contextlib.redirect_stdout(stdout),
                         contextlib.redirect_stderr(stderr),
@@ -1243,10 +1230,10 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        paper_fetch_cli, "build_runtime_env", return_value={}
+                        fetch_runner, "build_runtime_env", return_value={}
                     ),
                     mock.patch.object(
-                        paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
+                        fetch_runner, "fetch_paper", side_effect=fake_fetch
                     ),
                     contextlib.redirect_stdout(stdout),
                     contextlib.redirect_stderr(stderr),
@@ -1286,15 +1273,15 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        paper_fetch_cli, "build_runtime_env", return_value={}
+                        fetch_runner, "build_runtime_env", return_value={}
                     ),
                     mock.patch.object(
-                        paper_fetch_cli,
+                        fetch_runner,
                         "resolve_cli_download_dir",
                         return_value=default_dir,
                     ),
                     mock.patch.object(
-                        paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
+                        fetch_runner, "fetch_paper", side_effect=fake_fetch
                     ),
                     contextlib.redirect_stdout(stdout),
                     contextlib.redirect_stderr(stderr),
@@ -1356,7 +1343,7 @@ class CliTests(unittest.TestCase):
             self.assertIn(str(figure_path), envelope.markdown)
             self.assertIn(str(supplement_path), envelope.markdown)
 
-            paper_fetch_cli.save_markdown_to_disk(
+            manifest_io.save_markdown_to_disk(
                 envelope,
                 output_dir=output_dir,
                 render=RenderOptions(asset_profile="all"),
@@ -1394,7 +1381,7 @@ class CliTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             output_dir = Path(tmpdir) / "downloads"
-            paper_fetch_cli.save_markdown_to_disk(
+            manifest_io.save_markdown_to_disk(
                 envelope,
                 output_dir=output_dir,
                 render=RenderOptions(),
@@ -1462,15 +1449,15 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        paper_fetch_cli, "build_runtime_env", return_value={}
+                        fetch_runner, "build_runtime_env", return_value={}
                     ),
                     mock.patch.object(
-                        paper_fetch_cli,
+                        fetch_runner,
                         "resolve_cli_download_dir",
                         return_value=output_dir,
                     ),
                     mock.patch.object(
-                        paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
+                        fetch_runner, "fetch_paper", side_effect=fake_fetch
                     ),
                     contextlib.redirect_stdout(stdout),
                     contextlib.redirect_stderr(stderr),
@@ -1529,7 +1516,7 @@ class CliTests(unittest.TestCase):
                 render=RenderOptions(asset_profile="all"),
             )
 
-            rewritten = paper_fetch_cli.rewrite_markdown_asset_links(
+            rewritten = rewrite_markdown_asset_links(
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "article.md",
@@ -1581,7 +1568,7 @@ class CliTests(unittest.TestCase):
                 render=RenderOptions(asset_profile="body"),
             )
 
-            rewritten = paper_fetch_cli.rewrite_markdown_asset_links(
+            rewritten = rewrite_markdown_asset_links(
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "article.md",
@@ -1625,7 +1612,7 @@ class CliTests(unittest.TestCase):
                 f"![Functional relation $\\mathcal{{F}}[R(\\Delta)]$]({figure_path})"
             )
 
-            rewritten = paper_fetch_cli.rewrite_markdown_asset_links(
+            rewritten = rewrite_markdown_asset_links(
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "article.md",
@@ -1672,7 +1659,7 @@ class CliTests(unittest.TestCase):
             )
             envelope.markdown = f"![Figure 1]({old_path})"
 
-            rewritten = paper_fetch_cli.rewrite_markdown_asset_links(
+            rewritten = rewrite_markdown_asset_links(
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "article.md",
@@ -1718,7 +1705,7 @@ class CliTests(unittest.TestCase):
                 render=RenderOptions(asset_profile="body"),
             )
 
-            rewritten = paper_fetch_cli.rewrite_markdown_asset_links(
+            rewritten = rewrite_markdown_asset_links(
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "article.md",
@@ -1769,7 +1756,7 @@ class CliTests(unittest.TestCase):
             )
             envelope.markdown = f"![Formula]({root_relative_url})"
 
-            rewritten = paper_fetch_cli.rewrite_markdown_asset_links(
+            rewritten = rewrite_markdown_asset_links(
                 envelope.markdown,
                 envelope,
                 target_path=output_dir / "article.md",
@@ -1797,7 +1784,7 @@ class CliTests(unittest.TestCase):
         )
         envelope.markdown = f"![Formula]({root_relative_url})"
 
-        rewritten = paper_fetch_cli.rewrite_markdown_asset_links(
+        rewritten = rewrite_markdown_asset_links(
             envelope.markdown,
             envelope,
             target_path=Path("output/article.md"),
@@ -1825,7 +1812,7 @@ class CliTests(unittest.TestCase):
                 )
                 envelope.markdown = f"![Formula]({root_relative_url})"
 
-                rewritten = paper_fetch_cli.rewrite_markdown_asset_links(
+                rewritten = rewrite_markdown_asset_links(
                     envelope.markdown,
                     envelope,
                     target_path=Path("output/article.md"),
@@ -1884,7 +1871,7 @@ class CliTests(unittest.TestCase):
                 render=RenderOptions(asset_profile="body"),
             )
 
-            rewritten = paper_fetch_cli.rewrite_markdown_asset_links(
+            rewritten = rewrite_markdown_asset_links(
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "article.md",
@@ -1939,7 +1926,7 @@ class CliTests(unittest.TestCase):
                 render=RenderOptions(asset_profile="body"),
             )
 
-            rewritten = paper_fetch_cli.rewrite_markdown_asset_links(
+            rewritten = rewrite_markdown_asset_links(
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "10.1073_pnas.1219683110.md",
@@ -1988,7 +1975,7 @@ class CliTests(unittest.TestCase):
                 render=RenderOptions(asset_profile="body"),
             )
 
-            rewritten = paper_fetch_cli.rewrite_markdown_asset_links(
+            rewritten = rewrite_markdown_asset_links(
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "article.md",
@@ -2042,15 +2029,15 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        paper_fetch_cli, "build_runtime_env", return_value={}
+                        fetch_runner, "build_runtime_env", return_value={}
                     ),
                     mock.patch.object(
-                        paper_fetch_cli,
+                        fetch_runner,
                         "resolve_cli_download_dir",
                         return_value=output_dir,
                     ),
                     mock.patch.object(
-                        paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
+                        fetch_runner, "fetch_paper", side_effect=fake_fetch
                     ),
                     contextlib.redirect_stdout(stdout),
                     contextlib.redirect_stderr(stderr),
@@ -2090,15 +2077,15 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        paper_fetch_cli, "build_runtime_env", return_value={}
+                        fetch_runner, "build_runtime_env", return_value={}
                     ),
                     mock.patch.object(
-                        paper_fetch_cli,
+                        fetch_runner,
                         "resolve_cli_download_dir",
                         return_value=output_dir,
                     ),
                     mock.patch.object(
-                        paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
+                        fetch_runner, "fetch_paper", side_effect=fake_fetch
                     ),
                     contextlib.redirect_stdout(stdout),
                     contextlib.redirect_stderr(stderr),
@@ -2171,10 +2158,10 @@ class CliTests(unittest.TestCase):
                 try:
                     with (
                         mock.patch.object(
-                            paper_fetch_cli, "build_runtime_env", return_value={}
+                            fetch_runner, "build_runtime_env", return_value={}
                         ),
                         mock.patch.object(
-                            paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
+                            fetch_runner, "fetch_paper", side_effect=fake_fetch
                         ),
                         contextlib.redirect_stdout(stdout),
                         contextlib.redirect_stderr(stderr),
@@ -2222,10 +2209,10 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        paper_fetch_cli, "build_runtime_env", return_value={}
+                        fetch_runner, "build_runtime_env", return_value={}
                     ),
                     mock.patch.object(
-                        paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
+                        fetch_runner, "fetch_paper", side_effect=fake_fetch
                     ),
                     contextlib.redirect_stdout(stdout),
                     contextlib.redirect_stderr(stderr),
@@ -2275,10 +2262,10 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        paper_fetch_cli, "build_runtime_env", return_value={}
+                        fetch_runner, "build_runtime_env", return_value={}
                     ),
                     mock.patch.object(
-                        paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
+                        fetch_runner, "fetch_paper", side_effect=fake_fetch
                     ),
                     contextlib.redirect_stdout(stdout),
                     contextlib.redirect_stderr(stderr),
@@ -2331,10 +2318,10 @@ class CliTests(unittest.TestCase):
                 try:
                     with (
                         mock.patch.object(
-                            paper_fetch_cli, "build_runtime_env", return_value={}
+                            fetch_runner, "build_runtime_env", return_value={}
                         ),
                         mock.patch.object(
-                            paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
+                            fetch_runner, "fetch_paper", side_effect=fake_fetch
                         ),
                         contextlib.redirect_stdout(stdout),
                         contextlib.redirect_stderr(stderr),
@@ -2371,7 +2358,7 @@ class CliTests(unittest.TestCase):
             )
 
             self.assertEqual(
-                paper_fetch_cli.read_query_file(query_file),
+                parser.read_query_file(query_file),
                 ["10.1000/a", "Example paper title", "https://example.test/paper"],
             )
 
@@ -2414,11 +2401,9 @@ class CliTests(unittest.TestCase):
             stderr = io.StringIO()
 
             with (
+                mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
                 mock.patch.object(
-                    paper_fetch_cli, "build_runtime_env", return_value={}
-                ),
-                mock.patch.object(
-                    paper_fetch_cli,
+                    fetch_runner,
                     "resolve_cli_download_dir",
                     return_value=Path(tmpdir) / "downloads",
                 ),
@@ -2496,14 +2481,10 @@ class CliTests(unittest.TestCase):
             self.assertFalse(output_dir.exists())
 
             with (
+                mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
+                mock.patch.object(fetch_runner, "fetch_paper", side_effect=fake_fetch),
                 mock.patch.object(
-                    paper_fetch_cli, "build_runtime_env", return_value={}
-                ),
-                mock.patch.object(
-                    paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
-                ),
-                mock.patch.object(
-                    paper_fetch_cli, "resolve_paper", side_effect=fake_resolve
+                    fetch_runner, "resolve_paper", side_effect=fake_resolve
                 ),
                 contextlib.redirect_stdout(stdout),
                 contextlib.redirect_stderr(stderr),
@@ -2603,18 +2584,14 @@ class CliTests(unittest.TestCase):
 
             with (
                 mock.patch.object(
-                    paper_fetch_cli,
+                    fetch_runner,
                     "resolve_paper",
                     return_value=paper_fetch.ResolvedQuery(
                         query="url", query_kind="url"
                     ),
                 ),
-                mock.patch.object(
-                    paper_fetch_cli, "build_runtime_env", return_value={}
-                ),
-                mock.patch.object(
-                    paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
-                ),
+                mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
+                mock.patch.object(fetch_runner, "fetch_paper", side_effect=fake_fetch),
                 contextlib.redirect_stdout(stdout),
                 contextlib.redirect_stderr(stderr),
             ):
@@ -2684,7 +2661,7 @@ class CliTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            paper_fetch_cli._formatted_output_filename(
+            manifest_io._formatted_output_filename(
                 build_envelope(article), output_format="markdown"
             ),
             "Panwar_et_al_2020_Imprints_of_evaporative_conditions_and_vegetation_"
@@ -2704,7 +2681,7 @@ class CliTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            paper_fetch_cli._formatted_output_filename(
+            manifest_io._formatted_output_filename(
                 envelope,
                 output_format="both",
                 fallback_query="https://doi.org/10.1000/example",
@@ -2751,14 +2728,10 @@ class CliTests(unittest.TestCase):
             stderr = io.StringIO()
 
             with (
+                mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
+                mock.patch.object(fetch_runner, "fetch_paper", side_effect=fake_fetch),
                 mock.patch.object(
-                    paper_fetch_cli, "build_runtime_env", return_value={}
-                ),
-                mock.patch.object(
-                    paper_fetch_cli, "fetch_paper", side_effect=fake_fetch
-                ),
-                mock.patch.object(
-                    paper_fetch_cli, "resolve_paper", side_effect=fake_resolve
+                    fetch_runner, "resolve_paper", side_effect=fake_resolve
                 ),
                 contextlib.redirect_stdout(stdout),
                 contextlib.redirect_stderr(stderr),
@@ -2863,17 +2836,17 @@ class CliTests(unittest.TestCase):
 
             with (
                 mock.patch.object(
-                    paper_fetch_cli,
+                    fetch_runner,
                     "build_runtime_env",
                     return_value={},
                 ),
                 mock.patch.object(
-                    paper_fetch_cli,
+                    fetch_runner,
                     "fetch_paper",
                     side_effect=fake_fetch,
                 ),
                 mock.patch.object(
-                    paper_fetch_cli,
+                    fetch_runner,
                     "resolve_paper",
                     side_effect=fake_resolve,
                 ),
@@ -2912,13 +2885,13 @@ class CliTests(unittest.TestCase):
         )
 
     def test_parse_max_tokens_accepts_full_text_and_integers(self) -> None:
-        self.assertEqual(paper_fetch_cli.parse_max_tokens("full_text"), "full_text")
-        self.assertEqual(paper_fetch_cli.parse_max_tokens("16000"), 16000)
+        self.assertEqual(parser.parse_max_tokens("full_text"), "full_text")
+        self.assertEqual(parser.parse_max_tokens("16000"), 16000)
 
     def test_compute_modes_covers_stdout_file_both_and_save_markdown(self) -> None:
         self.assertEqual(
-            paper_fetch_cli.compute_output_modes(
-                paper_fetch_cli.FetchOutputPlan(
+            commands.compute_output_modes(
+                commands.FetchOutputPlan(
                     output_format="markdown",
                     output="-",
                     save_markdown_to_disk=False,
@@ -2927,8 +2900,8 @@ class CliTests(unittest.TestCase):
             {"markdown"},
         )
         self.assertEqual(
-            paper_fetch_cli.compute_output_modes(
-                paper_fetch_cli.FetchOutputPlan(
+            commands.compute_output_modes(
+                commands.FetchOutputPlan(
                     output_format="markdown",
                     output="/tmp/out.md",
                     save_markdown_to_disk=False,
@@ -2937,8 +2910,8 @@ class CliTests(unittest.TestCase):
             {"article", "markdown"},
         )
         self.assertEqual(
-            paper_fetch_cli.compute_output_modes(
-                paper_fetch_cli.FetchOutputPlan(
+            commands.compute_output_modes(
+                commands.FetchOutputPlan(
                     output_format="markdown",
                     output="-",
                     save_markdown_to_disk=False,
@@ -2948,8 +2921,8 @@ class CliTests(unittest.TestCase):
             {"article", "markdown"},
         )
         self.assertEqual(
-            paper_fetch_cli.compute_output_modes(
-                paper_fetch_cli.FetchOutputPlan(
+            commands.compute_output_modes(
+                commands.FetchOutputPlan(
                     output_format="both",
                     output="-",
                     save_markdown_to_disk=False,
@@ -2958,8 +2931,8 @@ class CliTests(unittest.TestCase):
             {"article", "markdown"},
         )
         self.assertEqual(
-            paper_fetch_cli.compute_output_modes(
-                paper_fetch_cli.FetchOutputPlan(
+            commands.compute_output_modes(
+                commands.FetchOutputPlan(
                     output_format="json",
                     output="-",
                     save_markdown_to_disk=True,
@@ -2969,9 +2942,9 @@ class CliTests(unittest.TestCase):
         )
 
     def test_main_reports_ambiguous_errors_as_json(self) -> None:
-        original_fetch = paper_fetch_cli.fetch_paper
+        original_fetch = fetch_runner.fetch_paper
         try:
-            paper_fetch_cli.fetch_paper = lambda *args, **kwargs: (_ for _ in ()).throw(
+            fetch_runner.fetch_paper = lambda *args, **kwargs: (_ for _ in ()).throw(
                 paper_fetch.PaperFetchFailure(
                     "ambiguous",
                     "Need user confirmation.",
@@ -2985,9 +2958,9 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        paper_fetch_cli,
+                        fetch_runner,
                         "resolve_paper",
-                        side_effect=paper_fetch_cli.fetch_paper,
+                        side_effect=fetch_runner.fetch_paper,
                     ),
                     contextlib.redirect_stdout(stdout),
                     contextlib.redirect_stderr(stderr),
@@ -3007,10 +2980,10 @@ class CliTests(unittest.TestCase):
             self.assertEqual(payload["status"], "ambiguous")
             self.assertEqual(payload["candidates"][0]["doi"], "10.1000/a")
         finally:
-            paper_fetch_cli.fetch_paper = original_fetch
+            fetch_runner.fetch_paper = original_fetch
 
     def test_main_reports_provider_failure_status_and_exit_code(self) -> None:
-        original_fetch = paper_fetch_cli.fetch_paper
+        original_fetch = fetch_runner.fetch_paper
         try:
             for code, _expected_exit_code in (
                 ("no_access", 3),
@@ -3019,7 +2992,7 @@ class CliTests(unittest.TestCase):
             ):
                 stdout = io.StringIO()
                 stderr = io.StringIO()
-                paper_fetch_cli.fetch_paper = lambda *args, _code=code, **kwargs: (
+                fetch_runner.fetch_paper = lambda *args, _code=code, **kwargs: (
                     _ for _ in ()
                 ).throw(ProviderFailure(_code, f"{_code} failure"))
                 original_argv = sys.argv
@@ -3038,7 +3011,7 @@ class CliTests(unittest.TestCase):
                 self.assertEqual(payload["status"], code)
                 self.assertIn("failure", payload["reason"])
         finally:
-            paper_fetch_cli.fetch_paper = original_fetch
+            fetch_runner.fetch_paper = original_fetch
 
 
 def test_cli_read_and_archive_presets_preserve_explicit_output_and_asset_options(
@@ -3050,7 +3023,7 @@ def test_cli_read_and_archive_presets_preserve_explicit_output_and_asset_options
         seen.append(kwargs)
         return build_envelope(sample_article())
 
-    monkeypatch.setattr(paper_fetch_cli, "fetch_paper", fetch)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     root = tmp_path / "reading"
     assert (
         paper_fetch_cli.main(
@@ -3139,8 +3112,8 @@ def test_cli_material_archive_and_explicit_overrides():
             "--target=supplementary",
             *flags,
         ]
-        command = paper_fetch_cli.parse_cli_command(raw)
-        assert isinstance(command, paper_fetch_cli.SingleFetchCommand)
+        command = parser.parse_cli_command(raw)
+        assert isinstance(command, commands.SingleFetchCommand)
         assert (
             command.options.asset_profile,
             command.options.artifact_mode,

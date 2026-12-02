@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import tempfile
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
@@ -13,8 +14,7 @@ from pathlib import Path
 from typing import Any
 from uuid import UUID
 
-import paper_fetch.cli as cli_pkg
-
+from ..artifacts import ArtifactStore
 from ..delivery.receipts import (
     receipt_from_record,
     run_receipt_directory,
@@ -28,6 +28,7 @@ from ..manifest import (
     ManifestRecord,
     build_manifest_record,
 )
+from ..manifest_writer import write_manifest_record
 from ..models.schema import FetchEnvelope, RenderOptions
 from ..providers.base import ProviderFailure
 from ..publication_dates import citation_date
@@ -35,6 +36,7 @@ from ..reason_codes import ERROR
 from ..service import PaperFetchFailure
 from ..utils import _extract_year, format_paper_stem, normalize_text
 from ..workflow.batch_routing import expected_doi_from_query
+from ..workflow.rendering import rewrite_markdown_asset_links
 from ..workflow.rendering import (
     save_markdown_to_disk as save_markdown_to_disk_for_target,
 )
@@ -133,16 +135,16 @@ def write_output(
     if commit_guard is not None:
         commit_guard()
     if output == "-":
-        cli_pkg.sys.stdout.write(serialized)
+        sys.stdout.write(serialized)
         if not serialized.endswith("\n"):
-            cli_pkg.sys.stdout.write("\n")
+            sys.stdout.write("\n")
         return
     target = Path(output)
     if not target.parent.is_dir():
         # Preserve the legacy failure contract for an absent explicit parent.
         target.write_text(serialized, encoding="utf-8")
         return
-    cli_pkg.ArtifactStore.from_download_dir(
+    ArtifactStore.from_download_dir(
         target.parent,
         commit_guard=commit_guard,
     ).write_text_file(
@@ -224,7 +226,7 @@ def save_formatted_output_copy(
         fallback_query=fallback_query,
     )
     markdown_override = (
-        cli_pkg.rewrite_markdown_asset_links(
+        rewrite_markdown_asset_links(
             envelope.markdown or "",
             envelope,
             target_path=target,
@@ -236,7 +238,7 @@ def save_formatted_output_copy(
     serialized = serialize_envelope(
         envelope, output_format=output_format, markdown_override=markdown_override
     )
-    return cli_pkg.ArtifactStore.from_download_dir(
+    return ArtifactStore.from_download_dir(
         output_dir,
         commit_guard=commit_guard,
     ).write_text_file(
@@ -485,16 +487,16 @@ def _build_cli_manifest_record(
         _write_single_cli_manifest(requested_manifest, record, overwrite=plan.overwrite)
     if delivery_dir is not None:
         path = delivery_dir / "manifest.json"
-        cli_pkg.write_manifest_record(path, record, overwrite=True)
+        write_manifest_record(path, record, overwrite=True)
         receipt_line = (
             json.dumps(receipt_from_record(record, path), ensure_ascii=False) + "\n"
         )
-        cli_pkg.ArtifactStore.from_download_dir(delivery_dir).write_text_file(
+        ArtifactStore.from_download_dir(delivery_dir).write_text_file(
             delivery_dir / "receipt.json", receipt_line
         )
         if not (plan.output_is_explicit and plan.output == "-"):
-            cli_pkg.sys.stdout.write(receipt_line)
-            cli_pkg.sys.stdout.flush()
+            sys.stdout.write(receipt_line)
+            sys.stdout.flush()
     return record
 
 
@@ -505,7 +507,7 @@ def _write_single_cli_manifest(
     overwrite: bool,
 ) -> None:
     try:
-        cli_pkg.write_manifest_record(Path(path), record, overwrite=overwrite)
+        write_manifest_record(Path(path), record, overwrite=overwrite)
     except FileExistsError as exc:
         raise OutputOverwriteRequired(
             f"single-paper manifest already exists at {path}; use --overwrite after reviewing it"
@@ -542,7 +544,7 @@ def _write_single_failure_manifest(
 ) -> None:
     if progress is None:
         output_dir = Path(tempfile.mkdtemp(prefix="paper-fetch-failure-"))
-        progress = cli_pkg.FetchProgress(
+        progress = FetchProgress(
             command.options.progress,
             run_id,
             1,

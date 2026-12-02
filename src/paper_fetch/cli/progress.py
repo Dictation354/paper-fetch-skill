@@ -5,13 +5,13 @@ from __future__ import annotations
 import contextlib
 import json
 import signal
+import sys
 import threading
+import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 from uuid import UUID
-
-import paper_fetch.cli as cli_pkg
 
 from ..manifest import ManifestRecord
 from ..manifest_writer import serialize_manifest_record
@@ -25,9 +25,7 @@ class FetchProgress:
         self, mode: str, run_id: UUID, count: int, *, receipt_dir: Path | None = None
     ) -> None:
         self.mode = (
-            ("text" if cli_pkg.sys.stderr.isatty() else "none")
-            if mode == "auto"
-            else mode
+            ("text" if sys.stderr.isatty() else "none") if mode == "auto" else mode
         )
         self.run_id = str(run_id)
         self.cancel_all = threading.Event()
@@ -48,7 +46,7 @@ class FetchProgress:
             if index in self.terminal and event not in {"terminal", "cancel_response"}:
                 return
             if self.mode == "jsonl":
-                cli_pkg.sys.stderr.write(
+                sys.stderr.write(
                     json.dumps(
                         {
                             "paper_fetch_progress": True,
@@ -62,10 +60,10 @@ class FetchProgress:
                     )
                     + "\n"
                 )
-                cli_pkg.sys.stderr.flush()
+                sys.stderr.flush()
             elif self.mode == "text":
                 if event == "assets":
-                    current = cli_pkg.time.monotonic()
+                    current = time.monotonic()
                     counts = data["counts"]
                     if current - self.last_assets.get(index, 0) < 0.2:
                         return
@@ -101,7 +99,7 @@ class FetchProgress:
                             detail += f" execution={data['execution_seconds']:.3f}s"
                 print(
                     f"[{index}/{self.count}] {detail}",
-                    file=cli_pkg.sys.stderr,
+                    file=sys.stderr,
                     flush=True,
                 )
 
@@ -158,7 +156,7 @@ class FetchProgress:
     def read_control(self) -> None:
         try:
             discarding = False
-            for line in iter(lambda: cli_pkg.sys.stdin.readline(16_385), ""):
+            for line in iter(lambda: sys.stdin.readline(16_385), ""):
                 if len(line) > 16_384 or discarding:
                     if not discarding:
                         self.emit("cancel_response", 0, status="invalid_command")
@@ -205,7 +203,7 @@ def _cooperative_batch_cancel(
         print(
             "Cancellation requested; waiting for active batch workers to stop. "
             "Press Ctrl-C again to force browser shutdown.",
-            file=cli_pkg.sys.stderr,
+            file=sys.stderr,
         )
 
     for number in signals:

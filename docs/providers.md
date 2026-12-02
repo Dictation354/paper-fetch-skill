@@ -28,7 +28,7 @@ provider 能力、API 约束、路由和 waterfall 的文档说明集中在本�
 | `ams` | 依赖 Crossref | `DOI landing -> selected-browser HTML -> browser-seeded PDF fallback` | HTML 路线支持 `none` / `body` / `all`；正文 figure 优先 AMS `Download Figure` EPS/TIFF 源图并转 PNG，失败回退网页 JPG/PNG；PDF fallback 在 `body/all` 且允许落盘时提取 PDF 图片到 `<doi>_assets/` | 中 | AMS 默认用受管浏览器打开 `journals.ametsoc.org/view/...xml` 并允许站点静默完成 JavaScript/WAF 验证；联网前必须使用 `paper-fetch auth ams` 成功且原生 profile 重开验证通过的保存状态；缺少时 CLI 交互认证后继续，非交互及 Python 返回 `auth_required`；正文、附件与定向补图均受门禁约束；HTML 不可用时用同一 browser seed 尝试 `downloadpdf` PDF；通用 SICI DOI 提取会保留 `<...>` / `;` 后缀；显式忽略 `citation_xml_url`，不请求 `/doc/...xml`，不暴露 XML/JATS source；HTML 成功公开 `ams_html`，PDF fallback 成功公开 `ams_pdf` |
 | `mdpi` | 依赖 Crossref merge | `selected-browser HTML -> browser-seeded article PDF` | HTML 路线支持 `none` / `body` / `all`；PDF fallback 可提取 PDF 图片 | 中 | MDPI direct HTTP 常受 CDN 策略影响，主路径使用所选浏览器捕获公开 article HTML |
 | `ieee` | 依赖 Crossref merge + landing metadata | `direct landing -> selected-browser landing -> direct REST HTML -> selected-browser HTML -> direct PDF -> selected-browser PDF` | HTML 路线支持 `none` / `body` / `all`，figure/table/formula 和补充文件 direct-first browser recovery；PDF fallback 在 `body/all` 且允许落盘时提取 PDF 图片 | 中 | direct 成功不启动浏览器；eligible asset failure 在同一论文页 context/page 中串行恢复并复用最新 cookie/Referer；不对 `404/410/429` 做 browser recovery，不处理 CAPTCHA、登录自动化或权限绕过 |
-| `arxiv` | arXiv ID + 默认 Atom API enrichment | `ID 解析 -> arXiv official HTML -> direct HTTP PDF -> metadata fallback` | HTML 路线对每个正文 figure 优先尝试 arXiv e-print source 包中的官方源图，无法匹配或访问时才回退 official HTML rendition；PDF fallback 在 `body/all` 且允许落盘时提取 PDF 图片到 `<doi>_assets/`；`all` 另下载同版本官方 Ancillary files | 中 | HTML front matter 在主路径内合并；默认使用内部 arXiv Atom API client 在 HTML/PDF 主链结束后补齐 metadata，失败只追加 warning、不影响已得到的 fulltext payload；HTML 成功公开为 `arxiv_html`，PDF fallback 公开为 `arxiv_pdf`；可识别的 ID 形态（含 `vN` 版本、`10.48550/arXiv.*` 等）见后文 arXiv 小节 |
+| `arxiv` | 官方摘要页 | 平台浏览器依次打开摘要页、官方 HTML，正文不足时获取 PDF | 正文优先匹配同版本 e-print 源图，未匹配时下载 HTML 图片；`all` 同时下载官方附件 | 中 | 来源为 `arxiv_html` 或 `arxiv_pdf`，回执记录 `browser_html` 或 `browser_pdf` |
 | `copernicus` | 依赖 Crossref merge + landing metadata | `landing HTML / DOI-derived URL -> NLM/JATS XML -> direct HTTP PDF -> metadata fallback` | XML 路线支持 `none` / `body` / `all`，figure 从官方 JATS `graphic`/rendition 中选择最高质量候选；PDF fallback 在 `body/all` 且允许落盘时提取 PDF 图片到 `<doi>_assets/` | 强 | 开放获取 direct HTTP 路线，不需要登录态或本地浏览器运行时；XML 成功公开为 `copernicus_xml`，PDF fallback 公开为 `copernicus_pdf` |
 | `royalsocietypublishing` | Crossref/DOI browser HTML metadata merge | `selected-browser DOI HTML -> browser-seeded PDF -> metadata fallback` | HTML 路线支持 `none` / `body` / `all`；PDF fallback 在 `body/all` 且允许落盘时提取 PDF 图片到 `<doi>_assets/` | 强 | Royal Society Publishing 通过 `10.1098/` DOI 和 `royalsocietypublishing.org` 路由；HTML 成功公开为 `royalsocietypublishing_html`，PDF fallback 公开为 `royalsocietypublishing_pdf`；需要 Playwright/browser runtime；显式不把 `citation_xml_url` 当作 XML/JATS 路线 |
 | `rsc` | Crossref | `浏览器 HTML → 浏览器 PDF → metadata_only` | HTML 路线支持 `none` / `body` / `all`，`all` 包含论文补充材料。PDF 路线在允许落盘时支持提取正文图片 | 中 | Royal Society of Chemistry 期刊通过 `10.1039/`、`pubs.rsc.org` 和 Crossref 出版者名称路由。公开来源为 `rsc_html` 和 `rsc_pdf`，支持 `paper-fetch auth rsc`。详见 [RSC](#rsc) |
@@ -300,7 +300,7 @@ resolve
 ### 2. metadata 与路由
 
 - 系统会先尽可能拿到 Crossref metadata。
-- `elsevier` 和 `arxiv` 会参加 provider metadata probe；`arxiv` 通过项目内部 Atom API client 调用官方 arXiv API，使用 catalog 编译出的 60 秒超时、2 次 transient retry 与跨 worker/同 scope 至少 1 秒 pacing。每个 scope 使用串行 start gate；迟到的 `Retry-After` 移动队首后，后续 waiter 仍按实际起点间隔一秒，而不是在 cooldown deadline 一起放行。该调用获取 title、authors、abstract、publication_dates、categories、arXiv DOI、abs URL 和 PDF URL。
+- `elsevier` 通过 API 查询元数据。arXiv 的路由探测可根据已知 ID 构造候选 URL，独立元数据查询通过平台浏览器读取官方摘要页。
 - `springer`、`wiley`、`science`、`pnas`、`ieee`、`copernicus`、`ams`、`mdpi`、`royalsocietypublishing`、`rsc`、`annualreviews`、`plos`、`frontiers`、`oxfordacademic`、`acs`、`iop`、`aip`、`tandf` 在 `probe_official_provider()` 和 `probe_has_fulltext()` 中都只依赖 Crossref / landing-page / DOI 信号，不调用 publisher metadata API。
 - 最终会合并 primary / secondary metadata，统一生成正文抓取需要的元数据。
 
@@ -404,12 +404,12 @@ resolve
 - `ieee`：完整路径、来源和资产行为见上文 [IEEE](#ieee)。
 
 - `arxiv`
-  - HTML 标题、摘要和参考文献采用已验证的 LaTeXML `ltx_*` 结构。ID/API metadata 补全继续保留。
-  - 固定顺序是 `arXiv ID 解析 -> arXiv official HTML -> direct HTTP PDF fallback -> metadata-only`。
+  - HTML 标题、摘要和参考文献采用 LaTeXML `ltx_*` 结构。
+  - 浏览器打开 `/abs/{id}`，核对论文及版本，再打开 `/html/{版本化ID}`。HTML 缺失或正文不足时，通过浏览器获取 PDF，交给现有转换器。明确的访问限制终止正文抓取。
   - resolve 支持 `https://arxiv.org/abs/{id}`、`/html/{id}`、`/pdf/{id}`、`arXiv:{id}`、裸 `{id}` / `{id}vN`，以及 `10.48550/arXiv.{id}`。
-  - DOI、URL、裸 ID 或已有 metadata 中能可靠推导 arXiv ID 时，会先构造最小 metadata：`doi`、`arxiv_id`、`landing_page_url`、`html_url`、`pdf_url`、`provider=arxiv`，随后执行 HTML -> PDF waterfall（`all` 且允许资产落盘时先核对摘要页并发现附件）；主链结束后默认通过内部 Atom API client 补充 metadata，使用 10 秒单次 I/O 超时、一次请求尝试和 1 秒节流，关闭该调用的瞬时错误与限流重试；普通失败只记录 warning/diagnostic，保留已得到的全文。独立 metadata 查询使用 60 秒及原重试策略。
-  - official HTML front matter 会补齐 `title`、`authors`、`abstract`、`publication_dates`、`primary_category`、canonical DOI、HTML/PDF URL；普通字段合并优先级是 arXiv API metadata > HTML front matter > derived arXiv URLs；作者保留完整有序列表：API 列表更长时使用 API，否则优先 HTML，不拼接不同姓名写法；显式或本次固定的 `vN` 标识和对应 URL 不被 enrichment 改为最新版，因此 API 不可用时也不应出现 `Untitled Article` 或 authorless arXiv fulltext。
-  - official HTML 是主路径，直接请求 `https://arxiv.org/html/{id}`，抽取 Markdown、官方 bibliography references 和正文 figure 资产候选；可匹配到下载 URL 的正文 figure 会在原 caption 附近先以内联图片 Markdown 表达，下载后改写为 `body_assets/...` 本地链接；如果 official HTML 只有 `ltx_missing_image` 这类缺失图片占位符，会读取 `https://arxiv.org/e-print/{id}` source 包，按 LaTeX figure 顺序 / caption 匹配恢复图片或将 source PDF 图渲染为 PNG，再插回对应 figure caption 前；HTML 正文不足、非 HTML、不可访问或质量门控失败时直接继续 PDF fallback。
+  - 摘要页提供有序作者、标题、摘要、首次提交日期、版本日期和分类。期刊 DOI 保存在 `external_doi`，论文身份使用 arXiv DOI。未指定版本时使用摘要页“for this version”的链接，显式版本必须匹配。
+  - 摘要页元数据优先于 HTML front matter。作者列表按原顺序保留，摘要页列表更长时采用摘要页，否则优先 HTML。普通摘要页读取故障记录在 `arxiv_optional_metadata`，正文仍可使用 HTML front matter。
+  - official HTML 是主路径，通过浏览器读取 `https://arxiv.org/html/{id}`，抽取 Markdown、官方 bibliography references 和正文 figure 资产候选；可匹配到下载 URL 的正文 figure 会在原 caption 附近先以内联图片 Markdown 表达，下载后改写为 `body_assets/...` 本地链接；如果 official HTML 只有 `ltx_missing_image` 这类缺失图片占位符，会读取 `https://arxiv.org/e-print/{id}` source 包，按 LaTeX figure 顺序 / caption 匹配恢复图片或将 source PDF 图渲染为 PNG，再插回对应 figure caption 前；HTML 正文不足、缺失或质量门控失败时继续 PDF fallback。
   - official HTML 渲染前会做 arXiv/LaTeXML 专用语义块预处理：`figure.ltx_table` 和裸 `table.ltx_tabular` 复用共享 HTML table renderer 输出 Markdown 表格或 key-value 行，单个全宽 `colspan` 标题行会提升为表格前普通文本，`ltx_listing` / algorithm block 输出标题与保留数学的逐行内容，并用 placeholder 保持原文位置；无法插回的位置会追加到文末并记录 warning。
   - official HTML 的 section kind 由清洗后的 `article.ltx_document` DOM 结构 hint 驱动：`References` / `Bibliography` 与 Data / Code Availability 继续按共享语义分类，其它由正文渲染链路输出的 article 标题默认作为正文；页面外部 metrics / citation chrome 不进入 arXiv HTML 解析范围。
   - official HTML 会清理仅表示未定义宏的 `.ltx_ERROR.undefined` 节点（例如 `\addsec`）、图片 `alt="Refer to caption"` 占位噪声；公式内部 TeX 与嵌套 `$...$` 按共享公式保真契约保留；普通段落、list item 和 caption 的源 HTML 硬换行会折叠为空格，但 display math、Markdown 表格、列表边界、代码块和独立图片块仍保留必要换行。正常 caption、图片 URL 和正文 figure 下载链路不受影响。语义块渲染失败会写入 `semantic_losses.table_semantic_loss_count` / `table_fallback_count`，便于质量诊断。
@@ -815,14 +815,12 @@ Springer direct HTML / direct HTTP PDF 路线没有额外必填 publisher env：
 <a id="arxiv"></a>
 ### arXiv
 
-arXiv 无额外 publisher 凭证或本机 HTML 转换器要求；`provider_status()` 的 `metadata_api`、`html_route` 与 `pdf_fallback` 不依赖额外 env。ID、HTML/PDF 顺序、源图及 metadata 合并见[全文主路径](#3-provider-全文主路径)。
+arXiv 的摘要页、HTML、PDF、e-print、图片、附件目录与文件均使用项目的平台浏览器。`provider_status()` 返回实际运行时状态及 `browser_abstract`、`browser_html`、`browser_pdf`、`source_assets` 路由能力。
 
-Atom enrichment 的调用顺序、元数据合并与超时见[全文主路径](#3-provider-全文主路径)。I/O 超时不等于严格墙钟上限，`rate_limit_wait_ms` 另记节流等待。
-
-- 资产默认为 `body`。`asset_profile=all` 且允许资产落盘时，先读取官方 `/abs/{id}` 核对身份；无版本输入使用页面明确的本版本链接固定本次正文及附件版本，显式 `vN` 严格保留，后续 API enrichment 不改写版本。`none/body` 或禁止资产落盘不增加附件发现请求。
+- 资产默认为 `body`。仅在选择 `all` 且允许落盘时，复用本次读取的摘要页发现附件。
 - 从摘要页 Ancillary files 区域进入 `/src/{版本化ID}/anc`，按详情页完整列表下载同论文、同版本的官方 `a.anc-file-name` 链接；支持 `.nb`、`.m`、PDF 和嵌套路径，按规范化 URL 去重并保留来源路径。本地文件沿用安全文件名与重名处理，不按远端目录建树。
 - HTML 和 PDF fallback 都会将独立附件各登记一次并展示在 `Supplementary Materials`；PDF 正文图继续保留，只有附件的结果也不标为 text-only。附件齐全不改变 PDF fallback 的降级与 trace。
-- 正常摘要页无附件区域时返回空集合；发现请求、身份或详情完整性校验失败记录 `arxiv_ancillary_discovery_failed`，下载失败沿用现有资产原因，均保留成功正文。附件复用现有下载器、共享资产预算、source_assets scope 每秒一次请求的限速与最多 2 个 worker；不使用浏览器、源码包附件 fallback、外部数据仓库，也不归档源码包中的普通文件。
+- 摘要页无附件区域时返回空集合。目录读取或完整性校验失败记录 `arxiv_ancillary_discovery_failed`。浏览器逐个读取文件，下载和源码包解压使用共享资产预算；只归档匹配的正文图片与所选附件。
 
 ### IEEE
 
@@ -990,7 +988,7 @@ CLI 同一汇总入口为 `paper-fetch doctor`。真实页面预检与人工认�
 - `springer` / `oxfordacademic`
   - 返回本地 direct HTML / PDF route 就绪状态；不依赖本地浏览器运行时或 provider credential。
 - `arxiv`
-  - `metadata_api`、`html_route` 与 `pdf_fallback` 不依赖额外 env；official HTML 主路径不可用时继续 PDF fallback。
+  - 摘要页、HTML、PDF 和文件路由均依赖平台浏览器；状态报告包含运行时就绪情况。
 - `copernicus` / `plos` / `frontiers`
   - 返回本地 XML / PDF route 就绪状态；不依赖本地浏览器运行时或 provider credential。
 - `ieee`

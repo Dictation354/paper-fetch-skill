@@ -37,6 +37,7 @@ def test_resolve_pubmed_keeps_stdout_jsonl(progress):
             import json
             import sys
             from paper_fetch import cli
+            from paper_fetch.cli import subcommands
             from paper_fetch.runtime import RuntimeContext
             from tests.support._paper_fetch_support import RecordingTransport
 
@@ -51,7 +52,7 @@ def test_resolve_pubmed_keeps_stdout_jsonl(progress):
                     "URL": "https://www.sciencedirect.com/science/article/pii/example",
                 }}).encode()},
             })
-            cli.RuntimeContext = lambda **kw: RuntimeContext(env={}, transport=transport, **kw)
+            subcommands.RuntimeContext = lambda **kw: RuntimeContext(env={}, transport=transport, **kw)
             raise SystemExit(cli.main(sys.argv[1:]))
         """,
     )
@@ -75,6 +76,7 @@ def test_resolve_exhausted_incomplete_read_keeps_identity_diagnostics():
             import sys
             from http.client import IncompleteRead
             from paper_fetch import cli
+            from paper_fetch.cli import subcommands
             from paper_fetch.http import HttpTransport
             from paper_fetch.runtime import RuntimeContext
             from tests.support.http_cache import FakeHTTPResponse
@@ -87,7 +89,7 @@ def test_resolve_exhausted_incomplete_read_keeps_identity_diagnostics():
                 response.read = read
                 return response
             transport._perform_request = incomplete
-            cli.RuntimeContext = lambda **kw: RuntimeContext(env={}, transport=transport, **kw)
+            subcommands.RuntimeContext = lambda **kw: RuntimeContext(env={}, transport=transport, **kw)
             raise SystemExit(cli.main(sys.argv[1:]))
         """,
     )
@@ -138,6 +140,7 @@ def test_resolve_challenge_url_is_unresolved():
         script="""
             import sys
             from paper_fetch import cli
+            from paper_fetch.cli import subcommands
             from paper_fetch.runtime import RuntimeContext
             from tests.support._paper_fetch_support import RecordingTransport
 
@@ -145,7 +148,7 @@ def test_resolve_challenge_url_is_unresolved():
             transport = RecordingTransport({
                 ("GET", url): {"url": url, "status_code": 200, "body": b"<title>Just a moment...</title>"},
             })
-            cli.RuntimeContext = lambda **kw: RuntimeContext(env={}, transport=transport, **kw)
+            subcommands.RuntimeContext = lambda **kw: RuntimeContext(env={}, transport=transport, **kw)
             raise SystemExit(cli.main(sys.argv[1:]))
         """,
     )
@@ -167,6 +170,7 @@ def test_check_provider_transport_failure_retains_probe_diagnostics():
         script="""
             import sys
             from paper_fetch import cli, service
+            from paper_fetch.cli import subcommands
             from paper_fetch.http import RequestFailure
             from paper_fetch.runtime import RuntimeContext
             from paper_fetch.resolve.query import ResolvedQuery
@@ -179,7 +183,7 @@ def test_check_provider_transport_failure_retains_probe_diagnostics():
             def resolve(query, **kwargs):
                 return ResolvedQuery(query, "doi", doi=query, provider_hint="elsevier")
 
-            cli.RuntimeContext = lambda **kw: RuntimeContext(env={}, clients={"elsevier": Provider()}, **kw)
+            subcommands.RuntimeContext = lambda **kw: RuntimeContext(env={}, clients={"elsevier": Provider()}, **kw)
             service.probe_has_fulltext = lambda query, context: probe_has_fulltext(query, context=context, resolve_paper_fn=resolve)
             raise SystemExit(cli.main(sys.argv[1:]))
         """,

@@ -5,7 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from paper_fetch import cli
+from paper_fetch import cli, service
+from paper_fetch.artifacts import ArtifactStore
+from paper_fetch.cli import fetch_runner
 from paper_fetch.models import (
     AssetDiagnostic,
     AssetQualitySummary,
@@ -21,10 +23,10 @@ from tests.support.workflow_acceptance import _envelope
 
 @pytest.fixture
 def isolated(monkeypatch):
-    monkeypatch.setattr(cli, "build_runtime_env", lambda: {})
-    monkeypatch.setattr(cli, "fetch_paper", lambda *a, **kw: _envelope())
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
+    monkeypatch.setattr(fetch_runner, "fetch_paper", lambda *a, **kw: _envelope())
     monkeypatch.setattr(
-        cli,
+        fetch_runner,
         "resolve_paper",
         lambda q, **kw: ResolvedQuery(query=q, query_kind="doi", doi=q),
     )
@@ -87,7 +89,7 @@ def test_receipt_v2_projects_compact_fields_across_lookup(
             ),
         ],
     )
-    monkeypatch.setattr(cli, "fetch_paper", lambda *a, **kw: envelope)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", lambda *a, **kw: envelope)
     doi = "10.1000/acceptance"
     output = ["--output-dir", str(tmp_path)]
     assert (
@@ -168,7 +170,7 @@ def test_section_index_uses_written_body_lines_and_leaves_stdout_export_intact(
     )
     envelope = _envelope()
     envelope.markdown = markdown
-    monkeypatch.setattr(cli, "fetch_paper", lambda *a, **k: envelope)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", lambda *a, **k: envelope)
     args = ["fetch", "--query", "10.1000/acceptance", "--output-dir", str(tmp_path)]
     assert cli.main(args) == 0
     receipt = json.loads(capsys.readouterr().out)
@@ -265,7 +267,7 @@ def test_partial_and_failure_keep_manifest_and_return_one(
             quality=Quality(content_kind=kind),
         )
 
-    monkeypatch.setattr(cli, "fetch_paper", fetch)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     assert cli.main(["fetch", "--query", "10.1000/acceptance"]) == 1
     stdout = capsys.readouterr().out
     receipt = json.loads(stdout)
@@ -284,11 +286,10 @@ def test_resolve_and_check_map_inputs_without_body_fetch(
     source = tmp_path / "queries.txt"
     source.write_text("10.1000/first\n10.1000/second\n")
     monkeypatch.setattr(
-        cli,
+        service,
         "resolve_paper",
         lambda q, **kw: ResolvedQuery(query=q, query_kind="doi", doi=q),
     )
-    from paper_fetch import service
 
     monkeypatch.setattr(
         service,
@@ -299,7 +300,7 @@ def test_resolve_and_check_map_inputs_without_body_fetch(
     def forbidden(*args, **kwargs):
         raise AssertionError("lookup must not fetch a body")
 
-    monkeypatch.setattr(cli, "fetch_paper", forbidden)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", forbidden)
     for name in ("resolve", "check"):
         assert cli.main([name, "--query-file", str(source)]) == 0
         payloads = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
@@ -350,7 +351,9 @@ def test_manifest_assets_require_v3_and_never_fetch_body(
         lambda *a: pytest.fail("query fetch forbidden"),
     )
     monkeypatch.setattr(
-        cli, "fetch_paper", lambda *a, **kw: pytest.fail("body fetch forbidden")
+        fetch_runner,
+        "fetch_paper",
+        lambda *a, **kw: pytest.fail("body fetch forbidden"),
     )
     exit_code = cli.main(
         ["fetch-assets", "--manifest", str(manifest_path), "--kind", "formula"]
@@ -381,7 +384,7 @@ def test_compact_assets_return_actual_files_when_details_write_fails(
     def fail_write(*args, **kwargs):
         raise OSError("Unwritable path with token=private-value")
 
-    monkeypatch.setattr(cli.ArtifactStore, "write_json_file", fail_write)
+    monkeypatch.setattr(ArtifactStore, "write_json_file", fail_write)
     assert (
         cli.main(
             [
@@ -412,7 +415,7 @@ def test_truncation_reports_actual_render_warning(isolated, monkeypatch, capsys)
 
     envelope = _envelope()
     envelope.quality.warnings.append(TRUNCATION_WARNING)
-    monkeypatch.setattr(cli, "fetch_paper", lambda *a, **kw: envelope)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", lambda *a, **kw: envelope)
     assert (
         cli.main(["fetch", "--query", "10.1000/acceptance", "--max-tokens", "7"]) == 0
     )
@@ -439,7 +442,7 @@ def test_receipt_error_projects_diagnostics_and_redacts_secrets(
             ),
         )
 
-    monkeypatch.setattr(cli, "fetch_paper", fetch)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     assert cli.main(["fetch", "--query", "10.1000/acceptance"]) == 1
     output = capsys.readouterr()
     receipt = json.loads(output.out)
@@ -480,7 +483,7 @@ def test_diagnostic_body_metrics_follow_saved_body_and_artifact_mode(
         availability_diagnostics={"body_metrics": metrics},
         extraction=[{"body_metrics": metrics, "authorization": "private"}],
     )
-    monkeypatch.setattr(cli, "fetch_paper", lambda *a, **kw: envelope)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", lambda *a, **kw: envelope)
     assert (
         cli.main(
             [

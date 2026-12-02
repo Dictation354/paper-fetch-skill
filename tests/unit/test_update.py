@@ -10,6 +10,7 @@ from urllib.error import URLError
 import pytest
 
 from paper_fetch import cli, update
+from paper_fetch.cli import parser
 from tests.support._update_support import installation, release
 
 
@@ -18,7 +19,7 @@ def test_update_help_and_dispatch(monkeypatch, capsys):
         cli.main(["update", "--help"])
     assert error.value.code == 0
     assert "latest stable Release" in capsys.readouterr().out
-    assert "update" in cli.build_parser().format_help()
+    assert "update" in parser.build_parser().format_help()
     monkeypatch.setattr(update, "run_update", lambda: 0)
     assert cli.main(["update"]) == 0
 

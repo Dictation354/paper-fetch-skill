@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import shutil
+import sys
 import threading
 import time
 from contextlib import redirect_stderr, redirect_stdout
@@ -19,6 +20,8 @@ import pytest
 
 from paper_fetch import cli
 from paper_fetch import runtime as runtime_module
+from paper_fetch.cli import commands, fetch_runner, manifest_io
+from paper_fetch.cli.progress import FetchProgress
 from paper_fetch.manifest import (
     MANIFEST_RECORD_SCHEMA_VERSION,
     ManifestBuilderDependencies,
@@ -43,7 +46,9 @@ from tests.support.workflow_acceptance import _envelope
 def resolved_cli_identity(monkeypatch):
     from tests.support.fetch_fixtures import sample_resolved_query
 
-    monkeypatch.setattr(cli, "resolve_paper", lambda q, **kw: sample_resolved_query(q))
+    monkeypatch.setattr(
+        fetch_runner, "resolve_paper", lambda q, **kw: sample_resolved_query(q)
+    )
 
 
 RUN_ID = UUID("10000000-0000-4000-8000-000000000001")
@@ -54,24 +59,24 @@ COMPLETED_AT = datetime(2026, 7, 10, 8, 1, tzinfo=UTC)
 
 def _options(
     *,
-    output_format: cli.OutputFormat = "markdown",
+    output_format: commands.OutputFormat = "markdown",
     output: str = "-",
     save_markdown_to_disk: bool = False,
     artifact_mode: Literal["none", "markdown-assets", "all"] = "none",
-    asset_profile: cli.AssetProfile = "none",
-    include_refs: cli.IncludeRefsMode = "all",
+    asset_profile: commands.AssetProfile = "none",
+    include_refs: commands.IncludeRefsMode = "all",
     max_tokens: int | Literal["full_text"] = "full_text",
     require_local_body_assets: bool = False,
     require_full_size_body_assets: bool = False,
-) -> cli.FetchExecutionOptions:
-    return cli.FetchExecutionOptions(
+) -> commands.FetchExecutionOptions:
+    return commands.FetchExecutionOptions(
         artifact_mode=artifact_mode,
         asset_profile=asset_profile,
         include_refs=include_refs,
         max_tokens=max_tokens,
         require_local_body_assets=require_local_body_assets,
         require_full_size_body_assets=require_full_size_body_assets,
-        output_plan=cli.FetchOutputPlan(
+        output_plan=commands.FetchOutputPlan(
             output_format=output_format,
             output=output,
             save_markdown_to_disk=save_markdown_to_disk,
@@ -84,9 +89,9 @@ def _batch_command(
     *,
     batch_results: str | None = None,
     batch_concurrency: int = 1,
-    options: cli.FetchExecutionOptions | None = None,
-) -> cli.BatchFetchCommand:
-    return cli.BatchFetchCommand(
+    options: commands.FetchExecutionOptions | None = None,
+) -> commands.BatchFetchCommand:
+    return commands.BatchFetchCommand(
         queries=tuple(queries),
         options=options or _options(),
         batch_concurrency=batch_concurrency,
@@ -107,20 +112,20 @@ def _fixed_deps(
 def _build_record(
     tmp_path: Path,
     *,
-    options: cli.FetchExecutionOptions | None = None,
-    result: cli.SingleFetchResult | None = None,
+    options: commands.FetchExecutionOptions | None = None,
+    result: manifest_io.SingleFetchResult | None = None,
     error: Exception | None = None,
 ):
     deps = _fixed_deps()
-    return cli._build_cli_manifest_record(
-        cli.CliManifestBuildContext(
+    return manifest_io._build_cli_manifest_record(
+        manifest_io.CliManifestBuildContext(
             options=options or _options(),
             output_dir=tmp_path,
             run_id=RUN_ID,
             tool_version="3.1.0",
             deps=deps,
         ),
-        cli.CliManifestAttempt(
+        manifest_io.CliManifestAttempt(
             index=1,
             query="10.1000/acceptance",
             started_at=STARTED_AT,
@@ -145,10 +150,10 @@ def test_single_manifest_is_explicit_atomic_and_hashes_final_output(
     envelope = _envelope()
 
     with (
-        mock.patch.object(cli, "build_runtime_env", return_value={}),
-        mock.patch.object(cli, "fetch_paper", return_value=envelope),
-        mock.patch.object(cli, "package_version", return_value="3.1.0"),
-        mock.patch.object(cli, "DEFAULT_MANIFEST_BUILDER_DEPENDENCIES", deps),
+        mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
+        mock.patch.object(fetch_runner, "fetch_paper", return_value=envelope),
+        mock.patch.object(fetch_runner, "package_version", return_value="3.1.0"),
+        mock.patch.object(fetch_runner, "DEFAULT_MANIFEST_BUILDER_DEPENDENCIES", deps),
         redirect_stdout(io.StringIO()),
         redirect_stderr(io.StringIO()),
     ):
@@ -208,8 +213,8 @@ def test_single_manifest_hashes_primary_and_saved_markdown_outputs(
     manifest_path = tmp_path / "result.json"
 
     with (
-        mock.patch.object(cli, "build_runtime_env", return_value={}),
-        mock.patch.object(cli, "fetch_paper", return_value=_envelope()),
+        mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
+        mock.patch.object(fetch_runner, "fetch_paper", return_value=_envelope()),
         redirect_stdout(io.StringIO()),
         redirect_stderr(io.StringIO()),
     ):
@@ -254,10 +259,12 @@ def test_single_manifest_hashes_primary_and_saved_markdown_outputs(
 
 def test_single_default_writes_an_independent_manifest(tmp_path: Path) -> None:
     with (
-        mock.patch.object(cli, "build_runtime_env", return_value={}),
-        mock.patch.object(cli, "resolve_cli_download_dir", return_value=tmp_path),
-        mock.patch.object(cli, "fetch_paper", return_value=_envelope()),
-        mock.patch.object(cli, "write_manifest_record") as write_manifest,
+        mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
+        mock.patch.object(
+            fetch_runner, "resolve_cli_download_dir", return_value=tmp_path
+        ),
+        mock.patch.object(fetch_runner, "fetch_paper", return_value=_envelope()),
+        mock.patch.object(manifest_io, "write_manifest_record") as write_manifest,
         redirect_stdout(io.StringIO()),
         redirect_stderr(io.StringIO()),
     ):
@@ -282,8 +289,8 @@ def test_single_manifest_cannot_overwrite_the_primary_output(tmp_path: Path) -> 
     stderr = io.StringIO()
 
     with (
-        mock.patch.object(cli, "build_runtime_env", return_value={}),
-        mock.patch.object(cli, "fetch_paper", return_value=_envelope()),
+        mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
+        mock.patch.object(fetch_runner, "fetch_paper", return_value=_envelope()),
         redirect_stdout(io.StringIO()),
         redirect_stderr(stderr),
     ):
@@ -319,16 +326,16 @@ def test_single_failure_manifest_preserves_exit_code_and_null_output_fields(
     stderr = io.StringIO()
 
     with (
-        mock.patch.object(cli, "build_runtime_env", return_value={}),
+        mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
         mock.patch.object(
-            cli,
+            fetch_runner,
             "fetch_paper",
             side_effect=ProviderFailure(
                 "no_access", "Forbidden", warnings=["license required"]
             ),
         ),
-        mock.patch.object(cli, "package_version", return_value="3.1.0"),
-        mock.patch.object(cli, "DEFAULT_MANIFEST_BUILDER_DEPENDENCIES", deps),
+        mock.patch.object(fetch_runner, "package_version", return_value="3.1.0"),
+        mock.patch.object(fetch_runner, "DEFAULT_MANIFEST_BUILDER_DEPENDENCIES", deps),
         redirect_stdout(io.StringIO()),
         redirect_stderr(stderr),
     ):
@@ -400,7 +407,7 @@ def test_successful_pdf_fallback_keeps_html_browser_failure_degraded(
 
     record = _build_record(
         tmp_path,
-        result=cli.SingleFetchResult(envelope),
+        result=manifest_io.SingleFetchResult(envelope),
     )
 
     assert record.error is None
@@ -445,7 +452,7 @@ def test_successful_pdf_fallback_keeps_html_browser_failure_degraded(
 def test_cli_adapter_exposes_fulltext_limited_and_asset_acceptance(
     tmp_path: Path,
     case: str,
-    asset_profile: cli.AssetProfile,
+    asset_profile: commands.AssetProfile,
     overall: OverallAcceptanceStatus,
     asset_status: AssetAcceptanceStatus,
 ) -> None:
@@ -481,7 +488,7 @@ def test_cli_adapter_exposes_fulltext_limited_and_asset_acceptance(
     record = _build_record(
         tmp_path,
         options=_options(asset_profile=asset_profile),
-        result=cli.SingleFetchResult(envelope),
+        result=manifest_io.SingleFetchResult(envelope),
     )
 
     assert record.error is None
@@ -504,7 +511,7 @@ def test_cli_manifest_fingerprint_and_acceptance_include_strict_asset_flags(
     default = _build_record(
         tmp_path,
         options=_options(asset_profile="body"),
-        result=cli.SingleFetchResult(envelope),
+        result=manifest_io.SingleFetchResult(envelope),
     )
     strict = _build_record(
         tmp_path,
@@ -513,7 +520,7 @@ def test_cli_manifest_fingerprint_and_acceptance_include_strict_asset_flags(
             require_local_body_assets=False,
             require_full_size_body_assets=True,
         ),
-        result=cli.SingleFetchResult(envelope),
+        result=manifest_io.SingleFetchResult(envelope),
     )
 
     assert strict.request.parameters["strategy"] == {
@@ -610,8 +617,8 @@ def test_springer_formula_rendition_aliases_produce_complete_manifest(
     output_path = tmp_path / "nature16457.md"
     manifest_path = tmp_path / "nature16457.manifest.json"
     with (
-        mock.patch.object(cli, "build_runtime_env", return_value={}),
-        mock.patch.object(cli, "fetch_paper", return_value=envelope),
+        mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
+        mock.patch.object(fetch_runner, "fetch_paper", return_value=envelope),
         redirect_stdout(io.StringIO()),
         redirect_stderr(io.StringIO()),
     ):
@@ -657,7 +664,7 @@ def test_cli_adapter_publishes_semantic_losses(tmp_path: Path) -> None:
     )
     record = _build_record(
         tmp_path,
-        result=cli.SingleFetchResult(envelope),
+        result=manifest_io.SingleFetchResult(envelope),
     )
 
     losses = record.acceptance.content.semantic_losses
@@ -691,13 +698,13 @@ def test_batch_rate_limit_streams_one_terminal_record_per_input_and_aborts_lane(
         UUID("20000000-0000-4000-8000-000000000003"),
     )
     with (
-        mock.patch.object(cli, "run_single_fetch", side_effect=run_single),
+        mock.patch.object(fetch_runner, "run_single_fetch", side_effect=run_single),
         mock.patch(
             "paper_fetch.runtime.build_http_transport_for_context",
             return_value=object(),
         ),
     ):
-        exit_code = cli.run_batch_fetch(
+        exit_code = fetch_runner.run_batch_fetch(
             command,
             output_dir=tmp_path,
             runtime_env={},
@@ -751,16 +758,16 @@ def test_batch_rate_limit_keeps_an_unrelated_provider_lane_running(
         envelope.doi = query
         if envelope.article is not None:
             envelope.article.doi = query
-        return cli.SingleFetchResult(envelope)
+        return manifest_io.SingleFetchResult(envelope)
 
     with (
-        mock.patch.object(cli, "run_single_fetch", side_effect=run_single),
+        mock.patch.object(fetch_runner, "run_single_fetch", side_effect=run_single),
         mock.patch(
             "paper_fetch.runtime.build_http_transport_for_context",
             return_value=object(),
         ),
     ):
-        exit_code = cli.run_batch_fetch(
+        exit_code = fetch_runner.run_batch_fetch(
             command,
             output_dir=tmp_path,
             runtime_env={},
@@ -800,16 +807,16 @@ def test_batch_generic_exception_is_failed_and_does_not_drop_later_input(
     def run_single(_options, *, query: str, **_kwargs):
         if query == "broken title":
             raise RuntimeError("worker exploded")
-        return cli.SingleFetchResult(_envelope())
+        return manifest_io.SingleFetchResult(_envelope())
 
     with (
-        mock.patch.object(cli, "run_single_fetch", side_effect=run_single),
+        mock.patch.object(fetch_runner, "run_single_fetch", side_effect=run_single),
         mock.patch(
             "paper_fetch.runtime.build_http_transport_for_context",
             return_value=object(),
         ),
     ):
-        exit_code = cli.run_batch_fetch(
+        exit_code = fetch_runner.run_batch_fetch(
             command,
             output_dir=tmp_path,
             runtime_env={},
@@ -871,18 +878,18 @@ def test_batch_resolution_and_queue_time_do_not_consume_fetch_deadline(
             }
         )
         clock[0] += 200.0
-        return cli.SingleFetchResult(_envelope())
+        return manifest_io.SingleFetchResult(_envelope())
 
     monkeypatch.setattr(runtime_module.time, "monotonic", lambda: clock[0])
     with (
-        mock.patch.object(cli, "resolve_paper", side_effect=resolve),
-        mock.patch.object(cli, "run_single_fetch", side_effect=run_single),
+        mock.patch.object(fetch_runner, "resolve_paper", side_effect=resolve),
+        mock.patch.object(fetch_runner, "run_single_fetch", side_effect=run_single),
         mock.patch(
             "paper_fetch.runtime.build_http_transport_for_context",
             return_value=object(),
         ),
     ):
-        exit_code = cli.run_batch_fetch(
+        exit_code = fetch_runner.run_batch_fetch(
             command,
             output_dir=tmp_path,
             runtime_env={},
@@ -909,16 +916,16 @@ def test_metadata_only_batch_retains_results_with_nonzero_exit(tmp_path: Path) -
         ["10.1000/acceptance"],
         batch_results=str(results_path),
     )
-    outcome = cli.SingleFetchResult(_envelope("metadata_only"))
+    outcome = manifest_io.SingleFetchResult(_envelope("metadata_only"))
 
     with (
-        mock.patch.object(cli, "run_single_fetch", return_value=outcome),
+        mock.patch.object(fetch_runner, "run_single_fetch", return_value=outcome),
         mock.patch(
             "paper_fetch.runtime.build_http_transport_for_context",
             return_value=object(),
         ),
     ):
-        exit_code = cli.run_batch_fetch(
+        exit_code = fetch_runner.run_batch_fetch(
             command,
             output_dir=tmp_path,
             runtime_env={},
@@ -1019,7 +1026,7 @@ def test_science_occupancy_retains_resolved_identity_and_trace(
     monkeypatch.setattr(
         runtime_module.RuntimeContext, "get_clients", lambda self: {"science": client}
     )
-    monkeypatch.setattr(cli, "build_runtime_env", lambda: env)
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: env)
     monkeypatch.setattr(
         fulltext,
         "fetch_metadata_for_resolved_query",
@@ -1041,7 +1048,7 @@ def test_science_occupancy_retains_resolved_identity_and_trace(
             candidates=[],
         )
 
-    monkeypatch.setattr(cli, "resolve_paper", resolve)
+    monkeypatch.setattr(fetch_runner, "resolve_paper", resolve)
     monkeypatch.setattr(service, "resolve_paper", resolve)
     command = ["fetch", "--output-dir", str(tmp_path)]
     if batch:
@@ -1075,7 +1082,7 @@ def test_single_progress_jsonl_keeps_stdout_and_manifest_identical(
         context.report_progress("stage", stage="fetching")
         return envelope
 
-    monkeypatch.setattr(cli, "fetch_paper", fetch)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     manifest = tmp_path / "record.json"
     assert (
         cli.main(
@@ -1127,7 +1134,7 @@ def test_single_progress_jsonl_keeps_stdout_and_manifest_identical(
 def test_single_cancel_at_execution_boundaries_prevents_output(
     tmp_path, monkeypatch, capsys, stage
 ):
-    original_emit = cli.FetchProgress.emit
+    original_emit = FetchProgress.emit
 
     def emit(progress, event, index, **data):
         original_emit(progress, event, index, **data)
@@ -1148,9 +1155,9 @@ def test_single_cancel_at_execution_boundaries_prevents_output(
         context.raise_if_cancelled()
         return _envelope()
 
-    monkeypatch.setattr(cli.FetchProgress, "emit", emit)
-    monkeypatch.setattr(cli.FetchProgress, "start_control", lambda _self: None)
-    monkeypatch.setattr(cli, "fetch_paper", fetch)
+    monkeypatch.setattr(FetchProgress, "emit", emit)
+    monkeypatch.setattr(FetchProgress, "start_control", lambda _self: None)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     manifest = tmp_path / "record.json"
     assert (
         cli.main(
@@ -1180,7 +1187,7 @@ def test_single_cancel_at_execution_boundaries_prevents_output(
 
 
 def test_control_validation_eof_and_finished_race(tmp_path, monkeypatch, capsys):
-    progress = cli.FetchProgress("jsonl", RUN_ID, 2)
+    progress = FetchProgress("jsonl", RUN_ID, 2)
     progress.control(
         {"protocol_version": 1, "run_id": "old", "command": "cancel", "index": 1}
     )
@@ -1193,13 +1200,13 @@ def test_control_validation_eof_and_finished_race(tmp_path, monkeypatch, capsys)
         }
     )
     assert not progress.is_cancelled(1)
-    record = _build_record(tmp_path, result=cli.SingleFetchResult(_envelope()))
+    record = _build_record(tmp_path, result=manifest_io.SingleFetchResult(_envelope()))
     progress.complete(1, lambda _cancelled: record)
     progress.control(
         {"protocol_version": 1, "run_id": str(RUN_ID), "command": "cancel", "index": 1}
     )
     assert not progress.is_cancelled(1)
-    monkeypatch.setattr(cli.sys, "stdin", io.StringIO("not json\n"))
+    monkeypatch.setattr(sys, "stdin", io.StringIO("not json\n"))
     progress.read_control()
     assert progress.is_cancelled(2)
     events = [json.loads(line) for line in capsys.readouterr().err.splitlines()]
@@ -1214,7 +1221,7 @@ def test_batch_duplicate_cancellation_preserves_other_dependants(
 ):
     progress_ref = []
     monkeypatch.setattr(
-        cli.FetchProgress,
+        FetchProgress,
         "start_control",
         lambda progress: progress_ref.append(progress),
     )
@@ -1235,9 +1242,9 @@ def test_batch_duplicate_cancellation_preserves_other_dependants(
         context.raise_if_cancelled()
         return _envelope()
 
-    monkeypatch.setattr(cli, "fetch_paper", fetch)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     monkeypatch.setattr(
-        cli, "_resolve_cli_batch_item_lane", lambda item, **_kwargs: item
+        fetch_runner, "_resolve_cli_batch_item_lane", lambda item, **_kwargs: item
     )
     queries = tmp_path / "queries.txt"
     queries.write_text("10.1000/acceptance\n10.1000/acceptance\n")
@@ -1284,7 +1291,7 @@ def test_batch_progress_reports_out_of_order_before_final_manifest(
     tmp_path, monkeypatch, capsys
 ):
     second_finished = threading.Event()
-    original_emit = cli.FetchProgress.emit
+    original_emit = FetchProgress.emit
 
     def emit(progress, event, index, **data):
         original_emit(progress, event, index, **data)
@@ -1298,10 +1305,10 @@ def test_batch_progress_reports_out_of_order_before_final_manifest(
             time.sleep(0.01)
         return _envelope()
 
-    monkeypatch.setattr(cli, "fetch_paper", fetch)
-    monkeypatch.setattr(cli.FetchProgress, "emit", emit)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
+    monkeypatch.setattr(FetchProgress, "emit", emit)
     monkeypatch.setattr(
-        cli, "_resolve_cli_batch_item_lane", lambda item, **_kwargs: item
+        fetch_runner, "_resolve_cli_batch_item_lane", lambda item, **_kwargs: item
     )
     queries = tmp_path / "queries.txt"
     queries.write_text("10.1000/first\n10.1000/second\n")
@@ -1331,9 +1338,9 @@ def test_batch_progress_reports_out_of_order_before_final_manifest(
 
 
 def test_text_progress_auto_and_asset_throttle(monkeypatch, capsys):
-    monkeypatch.setattr(cli.sys.stderr, "isatty", lambda: True)
-    monkeypatch.setattr(cli.time, "monotonic", lambda: 100.0)
-    progress = cli.FetchProgress("auto", RUN_ID, 1)
+    monkeypatch.setattr(sys.stderr, "isatty", lambda: True)
+    monkeypatch.setattr(time, "monotonic", lambda: 100.0)
+    progress = FetchProgress("auto", RUN_ID, 1)
     progress.emit("stage", 1, stage="assets")
     for completed in range(20):
         progress.emit(
@@ -1349,8 +1356,8 @@ def test_text_progress_auto_and_asset_throttle(monkeypatch, capsys):
     assert "[1/1] assets" in output.err
     assert output.err.count("formula") == 1
     assert "0/?" in output.err
-    monkeypatch.setattr(cli.sys.stderr, "isatty", lambda: False)
-    cli.FetchProgress("auto", RUN_ID, 1)
+    monkeypatch.setattr(sys.stderr, "isatty", lambda: False)
+    FetchProgress("auto", RUN_ID, 1)
     assert capsys.readouterr().err == ""
 
 
@@ -1362,7 +1369,7 @@ def test_text_progress_reports_profile_queue_and_browser_execution(
 
     ticks = iter([10.0, 11.25, 11.25, 13.75])
     monkeypatch.setattr(profile, "time", SimpleNamespace(monotonic=lambda: next(ticks)))
-    progress = cli.FetchProgress("text", RUN_ID, 1)
+    progress = FetchProgress("text", RUN_ID, 1)
     runtime = runtime_module.RuntimeContext(
         env={}, progress_callback=lambda event, data: progress.emit(event, 1, **data)
     )
@@ -1394,7 +1401,7 @@ def test_cancellation_during_identity_closes_browser_on_owning_worker(
     owners = []
     closed = []
     monkeypatch.setattr(
-        cli.FetchProgress,
+        FetchProgress,
         "start_control",
         lambda progress: progress_ref.append(progress),
     )
@@ -1426,8 +1433,8 @@ def test_cancellation_during_identity_closes_browser_on_owning_worker(
     def fetch(*_args, **_kwargs):
         return _envelope()
 
-    monkeypatch.setattr(cli, "resolve_paper", resolve)
-    monkeypatch.setattr(cli, "fetch_paper", fetch)
+    monkeypatch.setattr(fetch_runner, "resolve_paper", resolve)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     queries = tmp_path / "queries.txt"
     queries.write_text("cancel during identity\n10.1111/other\n")
     cli.main(
@@ -1461,12 +1468,10 @@ def test_cancellation_during_identity_closes_browser_on_owning_worker(
 def test_control_eof_cancels_every_input_without_fetching(
     tmp_path, monkeypatch, capsys
 ):
-    monkeypatch.setattr(cli.sys, "stdin", io.StringIO(""))
-    monkeypatch.setattr(
-        cli.FetchProgress, "start_control", cli.FetchProgress.read_control
-    )
+    monkeypatch.setattr(sys, "stdin", io.StringIO(""))
+    monkeypatch.setattr(FetchProgress, "start_control", FetchProgress.read_control)
     fetch = mock.Mock(side_effect=AssertionError("EOF must cancel queued work"))
-    monkeypatch.setattr(cli, "fetch_paper", fetch)
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     queries = tmp_path / "queries.txt"
     queries.write_text("10.1111/one\n10.1111/two\n")
     cli.main(

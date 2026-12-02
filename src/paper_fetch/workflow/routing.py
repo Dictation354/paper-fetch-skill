@@ -9,6 +9,7 @@ from contextvars import copy_context
 from dataclasses import dataclass
 from typing import Any, cast
 
+from ..arxiv_id import arxiv_id_from_url, canonical_arxiv_doi
 from ..config import build_publisher_user_agent
 from ..extraction.html.landing import fetch_landing_html
 from ..http import HttpTransport, RequestFailure
@@ -270,22 +271,33 @@ def landing_page_citation_pdf_probe_with_session_cache(
     *,
     transport: HttpTransport,
     env: Mapping[str, str],
-    context: RuntimeContext | None = None,
+    context: RuntimeContext,
 ) -> LandingPageCitationPdfProbeResult:
     def fetch_probe() -> LandingPageCitationPdfProbeResult:
+        version = arxiv_id_from_url(landing_url)
+        if version:
+            metadata = (
+                fetch_provider_metadata_probe_with_session_cache(
+                    "arxiv",
+                    canonical_arxiv_doi(version),
+                    clients=context.get_clients(),
+                    context=context,
+                )
+                or {}
+            )
+            pdf = safe_text(metadata.get("citation_pdf_url"))
+            return LandingPageCitationPdfProbeResult(
+                bool(pdf), normalize_text(metadata.get("title")), [pdf] if pdf else []
+            )
         return _landing_page_citation_pdf_probe(
             landing_url, transport=transport, env=env
         )
 
-    return (
-        cached_call(
-            LANDING_PDF_PROBE_KEY,
-            (normalize_text(landing_url) or landing_url,),
-            context,
-            fetch_probe,
-        )
-        if context is not None
-        else fetch_probe()
+    return cached_call(
+        LANDING_PDF_PROBE_KEY,
+        (normalize_text(landing_url) or landing_url,),
+        context,
+        fetch_probe,
     )
 
 
@@ -469,7 +481,7 @@ def probe_has_fulltext(
             executor.submit(
                 copy_context().run, fetch_landing_probe, initial_landing_url
             )
-            if initial_landing_url
+            if initial_landing_url and not arxiv_id_from_url(initial_landing_url)
             else None
         )
 

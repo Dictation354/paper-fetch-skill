@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 from paper_fetch import cli
+from paper_fetch.cli import fetch_runner
 from paper_fetch.delivery.fetch_cache import (
     FetchCache,
     envelope_from_payload,
@@ -113,11 +114,15 @@ def test_cli_cache_and_manifest_adapters_share_acceptance_contract(
     cli_output = tmp_path / "cli-output.json"
     cli_manifest = tmp_path / "cli-manifest.json"
     with (
-        mock.patch.object(cli, "build_runtime_env", return_value={}),
+        mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
         mock.patch.object(
-            cli, "resolve_paper", return_value=sample_resolved_query(request.query)
+            fetch_runner,
+            "resolve_paper",
+            return_value=sample_resolved_query(request.query),
         ),
-        mock.patch.object(cli, "fetch_paper", return_value=_contract_envelope()),
+        mock.patch.object(
+            fetch_runner, "fetch_paper", return_value=_contract_envelope()
+        ),
         redirect_stdout(io.StringIO()),
         redirect_stderr(io.StringIO()),
     ):

@@ -1,11 +1,11 @@
-from paper_fetch import cli
+from paper_fetch.cli import commands, parser
 
 
 def test_presets_fill_only_omitted_cli_options():
     for preset in ("temporary_read", "cacheable_read", "archive"):
         raw = ["fetch", "--query", "paper", "--preset", preset]
-        command = cli.parse_cli_command(raw)
-        assert isinstance(command, cli.SingleFetchCommand)
+        command = parser.parse_cli_command(raw)
+        assert isinstance(command, commands.SingleFetchCommand)
         options = command.options
         assert options.asset_profile == "none" and options.artifact_mode == "none"
         assert options.max_tokens == "full_text" and options.include_refs == "all"
@@ -21,8 +21,8 @@ def test_presets_fill_only_omitted_cli_options():
         "--max-tokens",
         "42",
     ]
-    command = cli.parse_cli_command(raw)
-    assert isinstance(command, cli.SingleFetchCommand)
+    command = parser.parse_cli_command(raw)
+    assert isinstance(command, commands.SingleFetchCommand)
     options = command.options
     assert (options.asset_profile, options.artifact_mode, options.max_tokens) == (
         "body",
@@ -47,8 +47,8 @@ def test_supplementary_presets_default_to_downloads_and_preserve_explicit_option
                 preset,
                 *flags,
             ]
-            command = cli.parse_cli_command(raw)
-            assert isinstance(command, cli.SingleFetchCommand)
+            command = parser.parse_cli_command(raw)
+            assert isinstance(command, commands.SingleFetchCommand)
             options = command.options
             assert (options.asset_profile, options.artifact_mode) == expected
             assert options.prefer_cache == (preset != "temporary_read")

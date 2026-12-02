@@ -7,6 +7,7 @@ from unittest.mock import Mock
 import pytest
 
 from paper_fetch import cli, service
+from paper_fetch.cli import commands, fetch_runner, manifest_io
 from paper_fetch.http import RequestCancelledError
 from paper_fetch.providers.browser_runtime import api, preparation
 from paper_fetch.runtime import RuntimeContext
@@ -47,17 +48,17 @@ def test_cli_batch_prepares_before_scheduling_and_children_inherit(
     def fetch(_args, *, context, query, **_kwargs):
         result = service.fetch_paper(query, context=context)
         context.prepare_fetch_browser()
-        return cli.SingleFetchResult(result)
+        return manifest_io.SingleFetchResult(result)
 
-    monkeypatch.setattr(cli, "_resolve_cli_batch_item_lane", resolve)
-    monkeypatch.setattr(cli, "_run_single_fetch_with_context", fetch)
-    command = cli.BatchFetchCommand(
+    monkeypatch.setattr(fetch_runner, "_resolve_cli_batch_item_lane", resolve)
+    monkeypatch.setattr(fetch_runner, "_run_single_fetch_with_context", fetch)
+    command = commands.BatchFetchCommand(
         queries=("10.1000/one", "10.1000/two"),
-        options=cli.FetchExecutionOptions(artifact_mode="none"),
+        options=commands.FetchExecutionOptions(artifact_mode="none"),
         batch_concurrency=2,
     )
     assert (
-        cli.run_batch_fetch(
+        fetch_runner.run_batch_fetch(
             command,
             output_dir=tmp_path,
             runtime_env={},

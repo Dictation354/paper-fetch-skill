@@ -33,7 +33,8 @@ SETUP = textwrap.dedent("""
 CLI_ENTRY = textwrap.dedent("""
     import sys
     from paper_fetch import cli
-    cli.RuntimeContext = runtime
+    from paper_fetch.cli import subcommands
+    subcommands.RuntimeContext = runtime
     raise SystemExit(cli.main(sys.argv[1:]))
 """)
 
@@ -220,6 +221,7 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
     seed = SETUP + textwrap.dedent(r"""
         import sys
         from paper_fetch import cli
+        from paper_fetch.cli import fetch_runner
         from paper_fetch.providers.base import ProviderContent
         from tests.support.fetch_fixtures import sample_envelope
         def fetch(*args, **kwargs):
@@ -245,8 +247,8 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
             for asset in envelope._asset_context.assets:
                 asset["caption"] = (asset["asset_id"] + " long caption. ") * 100
             return envelope
-        cli.fetch_paper = fetch
-        cli.build_runtime_env = lambda: {}
+        fetch_runner.fetch_paper = fetch
+        fetch_runner.build_runtime_env = lambda: {}
         raise SystemExit(cli.main(sys.argv[1:]))
     """)
     first = run_cli(
@@ -329,6 +331,7 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
     seed = SETUP + textwrap.dedent(r"""
         import sys
         from paper_fetch import cli
+        from paper_fetch.cli import fetch_runner
         from tests.support.fetch_fixtures import sample_envelope
         from paper_fetch.providers.base import ProviderContent
         def fetch(*args, **kwargs):
@@ -339,8 +342,8 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
             envelope._asset_context = state
             envelope.markdown = "# Example Article\n\n![Figure 1](https://example.test/fig1.png)\n\n![Figure 2](https://example.test/fig1.png)\n"
             return envelope
-        cli.fetch_paper = fetch
-        cli.build_runtime_env = lambda: {}
+        fetch_runner.fetch_paper = fetch
+        fetch_runner.build_runtime_env = lambda: {}
         raise SystemExit(cli.main(sys.argv[1:]))
     """)
     first = run_cli(

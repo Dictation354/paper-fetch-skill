@@ -2021,7 +2021,7 @@
           "kind": "infrastructure",
           "scope": "ArxivProviderTests::test arxiv route fixtures have expected html or pdf assets"
         },
-        "ArxivProviderTests::test_api_failure_uses_html_frontmatter_metadata_without_untitled_article": {
+        "ArxivProviderTests::test_abstract_failure_uses_html_frontmatter_metadata_without_untitled_article": {
           "kind": "mechanism",
           "scope": "人为 API 失败时保留 HTML 元数据；失败由 mock 控制，不宣称捕获了一次 API 故障。",
           "reason": "人为 API 失败时保留 HTML 元数据；失败由 mock 控制，不宣称捕获了一次 API 故障。",
@@ -2033,7 +2033,7 @@
             "remaining": []
           }
         },
-        "ArxivProviderTests::test_api_metadata_success_takes_priority_over_html_frontmatter_metadata": {
+        "ArxivProviderTests::test_abstract_metadata_success_takes_priority_over_html_frontmatter_metadata": {
           "kind": "mechanism",
           "scope": "人为设置冲突的 API 标题/作者以证明优先级；冲突内容不应伪装为真实论文。",
           "reason": "人为设置冲突的 API 标题/作者以证明优先级；冲突内容不应伪装为真实论文。",
@@ -2045,7 +2045,7 @@
             "remaining": []
           }
         },
-        "ArxivProviderTests::test_api_transient_failure_with_arxiv_doi_uses_derived_html_url": {
+        "ArxivProviderTests::test_abstract_transient_failure_with_arxiv_doi_uses_derived_html_url": {
           "kind": "mechanism",
           "scope": "人为 SSL EOF 下 DOI→HTML 候选与 warning 透传；仅验证路由和错误处理。",
           "reason": "人为 SSL EOF 下 DOI→HTML 候选与 warning 透传；仅验证路由和错误处理。",
@@ -2069,7 +2069,7 @@
             "remaining": []
           }
         },
-        "ArxivProviderTests::test_default_api_enrichment_fills_authors_when_html_has_no_author_dom": {
+        "ArxivProviderTests::test_abstract_enrichment_fills_authors_when_html_has_no_author_dom": {
           "kind": "mechanism",
           "scope": "人工无作者 DOM 与指定 API 作者用于隔离 enrichment 条件，不作为该篇作者真实性证据。",
           "reason": "人工无作者 DOM 与指定 API 作者用于隔离 enrichment 条件，不作为该篇作者真实性证据。",
@@ -2199,7 +2199,7 @@
             "snapshot"
           ]
         },
-        "ArxivProviderTests::test_html_success_requests_official_html_then_default_api_enrichment": {
+        "ArxivProviderTests::test_abstract_then_official_html": {
           "kind": "mechanism",
           "scope": "HTML 成功→API enrichment 的调用顺序契约；本测试不验收原文语义。",
           "reason": "HTML 成功→API enrichment 的调用顺序契约；本测试不验收原文语义。",
@@ -2223,7 +2223,7 @@
             "remaining": []
           }
         },
-        "ArxivProviderTests::test_internal_atom_parse_failure_keeps_html_fulltext_payload": {
+        "ArxivProviderTests::test_abstract_parse_failure_keeps_html_fulltext_payload": {
           "kind": "mechanism",
           "scope": "人工破坏 Atom payload 时保留 HTML，属于解析失败控制。",
           "reason": "人工破坏 Atom payload 时保留 HTML，属于解析失败控制。",
@@ -2357,7 +2357,7 @@
             "remaining": []
           }
         },
-        "ArxivProviderTests::test_pdf_without_metadata_rejected_before_api_enrichment": {
+        "ArxivProviderTests::test_pdf_without_verified_metadata_rejected": {
           "kind": "mechanism",
           "scope": "不给目标标题且 PDF 不含目标 DOI 时在 API enrichment 前拒绝，身份验收时序契约。",
           "reason": "不给目标标题且 PDF 不含目标 DOI 时在 API enrichment 前拒绝，身份验收时序契约。",
@@ -3165,8 +3165,13 @@
       "default": {
         "kind": "content",
         "scope": "Publisher source ownership, visible links and same-article structural variants after model serialization.",
-        "primary": ["source"],
-        "auxiliary": ["asset", "snapshot"]
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "asset",
+          "snapshot"
+        ]
       }
     },
     "tests/golden/test_retained_publisher_notes.py": {
@@ -4092,8 +4097,12 @@
       "default": {
         "kind": "content",
         "scope": "Original PLOS references inside figures and tables; same-article JATS caption, panel, formula and annotation variants.",
-        "primary": ["source"],
-        "auxiliary": ["snapshot"]
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "snapshot"
+        ]
       }
     },
     "tests/golden/test_jats_problem_fixes.py": {
@@ -4939,6 +4948,22 @@
         ],
         "auxiliary": [
           "snapshot"
+        ]
+      }
+    },
+    "tests/integration/test_arxiv_browser.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "arXiv 平台浏览器页面读取、文件流和取消清理。",
+        "reason": "本地页面及二进制样本验证真实浏览器 I/O。"
+      }
+    },
+    "tests/live/test_live_arxiv.py": {
+      "default": {
+        "kind": "content",
+        "scope": "arXiv 串行 CLI 浏览器正文、附件与本地资产验收。",
+        "primary": [
+          "live_response"
         ]
       }
     }

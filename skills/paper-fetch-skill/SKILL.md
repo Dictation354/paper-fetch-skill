@@ -15,7 +15,7 @@ description: "获取、下载或核验指定论文全文或补充材料，或探
 paper-fetch fetch --progress text --query "10.1186/1471-2105-11-421"
 ```
 
-已知历史结果目录时，用 `paper-fetch lookup --doi <DOI> --output-dir <DIR>` 查单篇，用 `paper-fetch lookup --query-file <FILE> --output-dir <DIR>` 查一批 DOI。可重复传入 `--output-dir`。允许使用历史正文时，加 `--include-legacy` 回退到 v8/v2 sidecar、缺少 `sections.json` 的旧 manifest 或带受管 frontmatter 的 `.md` 文件。查到满足任务要求的正文就直接读取，缺少时再用 `fetch`。若要核对新版提取器是否补回遗漏，`lookup` 命中的仍是原快照。用当前版本对相关论文重新执行 `fetch`，从新回执的 `body_path` 读取待核对的内容。只需解析论文身份时，用 `paper-fetch resolve --query <QUERY>`。
+已知历史结果目录时，用 `paper-fetch lookup --doi <DOI> --output-dir <DIR>` 查单篇，用 `paper-fetch lookup --query-file <FILE> --output-dir <DIR>` 查一批 DOI。可重复传入 `--output-dir`。查到满足任务要求的正文就直接读取，缺少时再用 `fetch`。若要核对新版提取器是否补回遗漏，`lookup` 命中的仍是原快照。用当前版本对相关论文重新执行 `fetch`，从新回执的 `body_path` 读取待核对的内容。只需解析论文身份时，用 `paper-fetch resolve --query <QUERY>`。
 
 需要跨会话保留新结果时，用 `--preset cacheable_read` 并通过 `--output-dir` 指定任务输出目录。交接时记录论文身份、验收范围、`body_path`、`section_index_path`、`manifest_path`、`image_index_path`，以及已下载图片的 asset ID 和实际路径。
 
