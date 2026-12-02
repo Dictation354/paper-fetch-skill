@@ -61,6 +61,7 @@ jobs:
             smoke_python="$venv/bin/python"
             "$smoke_python" -m pip install "$artifact"
             "$venv/bin/paper-fetch" --version
+            "$venv/bin/paper-fetch" --help >/dev/null
             "$venv/bin/paper-fetch-install-formula-tools" --help >/dev/null
             "$venv/bin/paper-fetch-install-image-tools" --help >/dev/null
             "$smoke_python" - <<'PY'
@@ -69,10 +70,10 @@ jobs:
           import sys
 
           import paper_fetch
-          from paper_fetch.cli import build_parser
+          from paper_fetch.cli import main
 
           assert paper_fetch.__version__
-          assert build_parser().prog == "paper-fetch"
+          assert callable(main)
           formula = resources.files("paper_fetch.resources.formula")
           manifest = resources.files("paper_fetch.resources.manifest")
           assert formula.joinpath("mathml_to_latex_cli.mjs").is_file()

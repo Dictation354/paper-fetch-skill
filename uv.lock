@@ -1769,7 +1769,7 @@ wheels = [
 
 [[package]]
 name = "paper-fetch-skill"
-version = "8.4.1"
+version = "8.4.2"
 source = { editable = "." }
 dependencies = [
     { name = "beautifulsoup4" },

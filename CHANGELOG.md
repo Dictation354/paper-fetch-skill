@@ -8,6 +8,11 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.2 - 2026-12-02
+
+- Verify arXiv paper versions on the official abstract page in the browser, then retrieve the matching HTML. Fetch the PDF when HTML is missing or incomplete. Prefer figures from the matching source archive and download official ancillary files when `all` is selected.
+- Raise the batch concurrency limit for `resolve`, `check`, and `fetch` to 16. Full-paper fetches and `fetch-assets` for browser-based full-text providers can issue up to four concurrent HTTP image requests per paper. Eligible failures are retried in source order in the browser.
+- Fix PNAS body tables appearing as additional images with missing URLs. Preserve table content, captions, and notes. Advance the extraction revision to 34 so fetches can refresh older cached results.
 - Remove the `lookup --include-legacy` option. Single and batch lookup return verified full text from v3 manifests. The CLI package exports `main`.
 
 ## 8.4.1 - 2026-12-02
