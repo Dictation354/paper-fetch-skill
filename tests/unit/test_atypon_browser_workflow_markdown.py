@@ -10,7 +10,7 @@ from paper_fetch.providers.atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
 )
 from paper_fetch.providers.atypon_browser_workflow import (
-    normalization as atypon_browser_workflow_normalization,
+    formulas as atypon_formulas,
 )
 from tests.golden_criteria import golden_criteria_asset
 from tests.paths import FIXTURE_DIR
@@ -246,13 +246,8 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
 
         container = soup.select_one(".article-section__content")
         self.assertIsNotNone(container)
-        atypon_browser_workflow_normalization._normalize_display_formula_blocks(
-            container
-        )
-        atypon_browser_workflow_normalization._normalize_inline_math_nodes(container)
-        atypon_browser_workflow_normalization._normalize_non_table_inline_blocks(
-            container
-        )
+        atypon_formulas._normalize_display_formula_blocks(container)
+        atypon_formulas._normalize_inline_math_nodes(container)
 
         rendered = str(container)
         self.assertNotIn("[Formula unavailable]", rendered)
@@ -276,9 +271,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         container = soup.p
         self.assertIsNotNone(container)
 
-        atypon_browser_workflow_normalization._normalize_inline_formula_image_nodes(
-            container
-        )
+        atypon_formulas._normalize_inline_formula_image_nodes(container)
 
         rendered = str(container)
         self.assertIn("$x+y$", rendered)
@@ -303,9 +296,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
 
         container = soup.select_one(".article-section__content")
         self.assertIsNotNone(container)
-        atypon_browser_workflow_normalization._normalize_display_formula_blocks(
-            container
-        )
+        atypon_formulas._normalize_display_formula_blocks(container)
 
         rendered = str(container)
         self.assertNotIn("[Formula unavailable]", rendered)
@@ -343,9 +334,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         from paper_fetch.providers._wiley_html import wiley_before_block_normalization
 
         wiley_before_block_normalization(container)
-        atypon_browser_workflow_normalization._normalize_display_formula_blocks(
-            container
-        )
+        atypon_formulas._normalize_display_formula_blocks(container)
 
         rendered = str(container)
         self.assertIn("**Equation 1.**", rendered)
@@ -368,9 +357,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
 
         container = soup.select_one(".article-section__content")
         self.assertIsNotNone(container)
-        atypon_browser_workflow_normalization._normalize_display_formula_blocks(
-            container
-        )
+        atypon_formulas._normalize_display_formula_blocks(container)
 
         rendered = str(container)
         self.assertIn("<p>$$</p>", rendered)
@@ -399,9 +386,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         from paper_fetch.providers._wiley_html import wiley_before_block_normalization
 
         wiley_before_block_normalization(container)
-        atypon_browser_workflow_normalization._normalize_display_formula_blocks(
-            container
-        )
+        atypon_formulas._normalize_display_formula_blocks(container)
 
         rendered = str(container)
         self.assertIn("**Equation 1.**", rendered)

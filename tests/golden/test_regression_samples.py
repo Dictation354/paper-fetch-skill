@@ -8,10 +8,14 @@ from paper_fetch.extraction.html._metadata import parse_html_metadata
 from paper_fetch.extraction.html._runtime import (
     clean_markdown,
     extract_article_markdown,
-    extract_html_abstract_blocks,
-    extract_html_section_hints,
+    prepare_html_extraction_tree,
 )
 from paper_fetch.extraction.html.assets import extract_html_assets
+from paper_fetch.extraction.html.language import (
+    collect_html_abstract_blocks,
+    html_node_language_hint,
+)
+from paper_fetch.extraction.html.semantics import collect_html_section_hints
 from paper_fetch.http import HttpTransport, RequestFailure
 from paper_fetch.models import article_from_markdown
 from paper_fetch.providers import elsevier as elsevier_provider
@@ -157,8 +161,15 @@ def build_shared_html_fixture_article(
         extract_article_markdown(html, landing_url),
         noise_profile=noise_profile,
     )
-    abstract_sections = extract_html_abstract_blocks(html, noise_profile=noise_profile)
-    section_hints = extract_html_section_hints(html)
+    abstract_sections = collect_html_abstract_blocks(
+        prepare_html_extraction_tree(html, noise_profile=noise_profile)
+    )
+    section_hints = collect_html_section_hints(
+        prepare_html_extraction_tree(html),
+        language_hint_resolver=lambda node: html_node_language_hint(
+            node, allow_soft_hints=True
+        ),
+    )
     assets = extract_html_assets(html, landing_url, asset_profile="all")
 
     return article_from_markdown(

@@ -146,63 +146,6 @@ def test_acs_silverchair_browser_waits_for_article_body() -> None:
     )
 
 
-def test_acs_provider_owned_cleanup_removes_copy_chrome_and_extracts_references() -> (
-    None
-):
-    html = """
-    <article>
-      <h1>ACS title <span class="article__copy">Click to copy article link Article link copied!</span></h1>
-      <div property="articleBody">
-        <div class="NLM_sec">
-          <div class="article_content-title">
-            <h2>1. Introduction</h2>
-            <div class="article__copy">Click to copy section link Section link copied!</div>
-          </div>
-          <p>Body text remains.</p>
-        </div>
-        <div class="NLM_back">
-          <div class="refs-header-label"><h2>References</h2></div>
-          <ol id="references">
-            <li>
-              <div class="NLM_citation references__item" data-doi="10.1021/example">
-                <span><span class="NLM_string-name">Liu, L.</span>
-                <span class="NLM_article-title">Catalyst paper</span>.
-                <i>Chem. Rev.</i> <span class="NLM_year">2018</span>,
-                <span class="refDoi">DOI: 10.1021/example</span></span>
-                <div class="links-group"><a class="google-scholar">Google Scholar</a></div>
-                <div class="casRecord"><div class="casContent">CAS duplicate</div></div>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </div>
-    </article>
-    """
-    # Add substantive main text so the normal availability gate accepts the article.
-    html = html.replace(
-        "Body text remains.",
-        " ".join(
-            f"The catalyst at temperature {n} produced isolated samples with a measurable conversion and reaction yield."
-            for n in range(85)
-        ),
-    )
-    markdown, extraction = AcsClient(None, {}).extract_markdown(
-        html, ACS_SAMPLE_LANDING, metadata={}
-    )
-    assert "Click to copy" not in markdown
-    assert markdown.startswith("# ACS title")
-    assert extraction["references"] == [
-        {
-            "label": "1.",
-            "raw": "Liu, L. Catalyst paper. *Chem. Rev.* 2018, DOI: 10.1021/example",
-            "doi": "10.1021/example",
-            "year": "2018",
-        }
-    ]
-    assert "Google Scholar" not in extraction["references"][0]["raw"]
-    assert "CAS duplicate" not in extraction["references"][0]["raw"]
-
-
 def test_acs_silverchair_body_excludes_loaded_figshare_viewer() -> None:
     body_html = "".join(
         f"<p>Transition-metal catalyst observation {index} describes a distinct "
@@ -414,8 +357,7 @@ def test_acs_probe_status_uses_browser_runtime_requirements() -> None:
     assert checks["playwright_dependency"].status == "ok"
 
 
-@pytest.mark.parametrize("legacy", [False, True])
-def test_acs_structured_scopes_keep_source_siblings_and_linked_objects(legacy):
+def test_acs_structured_scopes_keep_source_siblings_and_linked_objects():
     body = """<p>Direct research paragraph.</p>
     <section id="one"><h2>Article views</h2>
     <div class="research-articleMetrics"><p>Download Citation appears in the source.</p></div>
@@ -434,8 +376,7 @@ def test_acs_structured_scopes_keep_source_siblings_and_linked_objects(legacy):
         f"Run {i} measures the catalyst in each condition and reports the measured result."
         for i in range(70)
     )
-    root = 'property="articleBody"' if legacy else 'class="article-body"'
-    html = f'<article><div {root}><div class="abstract" lang="en"><h2>Abstract</h2><p>Equal summary.</p></div><div class="abstract" lang="fr"><h2>Résumé</h2><p>Equal summary.</p></div>{body}<p>{paper}</p></div></article>'
+    html = f'<article><div class="article-body"><div class="abstract" lang="en"><h2>Abstract</h2><p>Equal summary.</p></div><div class="abstract" lang="fr"><h2>Résumé</h2><p>Equal summary.</p></div>{body}<p>{paper}</p></div></article>'
     markdown, payload = AcsClient(None, {}).extract_markdown(
         html, ACS_SAMPLE_LANDING, metadata={"title": "Test"}
     )

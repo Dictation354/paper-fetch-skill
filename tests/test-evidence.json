@@ -218,7 +218,7 @@
     "tests/unit/test_atypon_browser_workflow_postprocess_units.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "atypon browser workflow postprocess units",
+        "scope": "Atypon 标题和图注的行内文本，以及表格的行列渲染。",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
@@ -1126,12 +1126,12 @@
     "tests/unit/test_provider_typed_hooks.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "provider typed hooks",
+        "scope": "IOP 的行内公式来源优先次序与公式选择器",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
-          "scope": "typed hook 注册、调用次序和透传参数的契约；小片段用于隔离回调作用。",
+          "scope": "使用同一公式的 TeX、MathML 和图片片段检查优先次序，并核对 IOP 对共享公式选择器的扩展。",
           "evidence_tests": [],
           "remaining": []
         }
@@ -4464,7 +4464,7 @@
     "tests/unit/test_extracted_review_regressions.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "本轮缺陷的最小列表、IEEE 表题、公式定界和 GFM 表格转义片段。",
+        "scope": "IOP 含公式和链接的列表、IEEE 表题、GFM 表格转义及 Nature 图注间距。",
         "reason": "只证明提取和渲染边界；完整原文回放归 golden。"
       }
     },

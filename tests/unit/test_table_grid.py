@@ -4,7 +4,10 @@ import xml.etree.ElementTree as ET
 
 from bs4 import BeautifulSoup
 
-from paper_fetch.extraction.html.tables import table_headers_and_data
+from paper_fetch.extraction.html.tables import (
+    table_headers_and_data_from_rows,
+    table_rows,
+)
 from paper_fetch.extraction.table_grid import (
     TableCell,
     TableConversionReason,
@@ -84,7 +87,9 @@ def test_html_jats_and_cals_share_multilevel_header_contract() -> None:
         "html.parser",
     )
     assert html.table is not None
-    html_headers, html_data, html_rectangular = table_headers_and_data(html.table)
+    html_headers, html_data, html_rectangular = table_headers_and_data_from_rows(
+        html.table, table_rows(html.table), use_thead=True
+    )
     html_rows = tuple(
         tuple(normalize_text(str(cell.get("text") or "")) for cell in row)
         for row in html_data

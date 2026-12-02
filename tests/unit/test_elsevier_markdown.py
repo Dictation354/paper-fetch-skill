@@ -25,77 +25,12 @@ from paper_fetch.providers import (
 )
 from paper_fetch.providers._article_markdown_common import render_inline_text
 from paper_fetch.runtime import RuntimeContext
-from tests.golden_criteria import golden_criteria_asset, golden_criteria_scenario_asset
-
-
-def build_elsevier_markdown(
-    xml_body: bytes,
-    *,
-    assets: list[dict[str, str]] | None = None,
-    metadata: dict[str, str] | None = None,
-) -> str:
-    article_metadata = {
-        "doi": "10.1016/test",
-        "title": "Elsevier Markdown Example",
-        "journal_title": "Example Journal",
-        "publication_dates": [
-            {"kind": "unspecified", "value": "2026-01-01", "source": "test"}
-        ],
-        "landing_page_url": "https://example.test/article",
-        "abstract": "",
-    }
-    if metadata:
-        article_metadata.update(metadata)
-
-    with tempfile.TemporaryDirectory() as tmpdir:
-        xml_path = Path(tmpdir) / "10.1016_test.xml"
-        xml_path.write_bytes(xml_body)
-        prepared_assets: list[dict[str, str]] = []
-        for asset in assets or []:
-            prepared = dict(asset)
-            if prepared.get("path"):
-                asset_path = Path(tmpdir) / Path(prepared["path"]).name
-                asset_path.write_bytes(b"fake")
-                prepared["path"] = str(asset_path)
-            prepared_assets.append(prepared)
-        markdown_path = elsevier_document.write_article_markdown(
-            provider="elsevier",
-            metadata=article_metadata,
-            xml_body=xml_body,
-            output_dir=Path(tmpdir),
-            xml_path=str(xml_path),
-            assets=prepared_assets,
-        )
-
-        assert markdown_path is not None
-        return Path(markdown_path).read_text(encoding="utf-8")
-
-
-def _load_elsevier_golden_xml(doi: str) -> bytes:
-    return golden_criteria_asset(doi, "original.xml").read_bytes()
+from tests.golden_criteria import golden_criteria_scenario_asset
+from tests.support.elsevier_routes import build_elsevier_markdown
 
 
 def _load_elsevier_scenario_xml(name: str) -> bytes:
     return golden_criteria_scenario_asset(name, "original.xml").read_bytes()
-
-
-def _render_elsevier_golden_markdown(
-    doi: str,
-    *,
-    assets: list[dict[str, str]] | None = None,
-    metadata: dict[str, str] | None = None,
-) -> str:
-    article_metadata = {
-        "doi": doi,
-        "title": f"Elsevier Golden Fixture {doi}",
-    }
-    if metadata:
-        article_metadata.update(metadata)
-    return build_elsevier_markdown(
-        _load_elsevier_golden_xml(doi),
-        assets=assets,
-        metadata=article_metadata,
-    )
 
 
 def _assert_markdown_table_row(
@@ -163,8 +98,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
 
     def test_elsevier_document_module_remains_importable(self) -> None:
         self.assertTrue(callable(elsevier_document.build_article_structure))
-        self.assertTrue(callable(elsevier_document.build_markdown_document))
-        self.assertTrue(callable(elsevier_document.write_article_markdown))
         self.assertTrue(callable(article_markdown_math.render_mathml_expression))
 
     def test_elsevier_cached_xml_root_is_reused_read_only(self) -> None:
@@ -210,15 +143,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
         )
 
         self.assertIsNone(structure)
-        self.assertIsNone(
-            elsevier_document.build_markdown_document(
-                provider="not_elsevier",
-                metadata={"doi": "10.1016/test", "title": "Unsupported"},
-                xml_body=b"<article/>",
-                xml_path=Path("unsupported.xml"),
-                assets=[],
-            )
-        )
 
     def test_elsevier_asset_group_recognizes_author_manuscript_aliases(self) -> None:
         for value in (
@@ -339,7 +263,9 @@ class ElsevierMarkdownTests(unittest.TestCase):
             },
             doi="10.1016/figure-preserve",
             abstract_lines=structure.abstract_lines,
-            body_lines=structure.body_lines,
+            body_lines=[],
+            body_sections=structure.body_sections,
+            abstract_sections=structure.abstract_sections,
             figure_entries=structure.figure_entries,
             table_entries=structure.table_entries,
             supplement_entries=structure.supplement_entries,
@@ -410,7 +336,9 @@ class ElsevierMarkdownTests(unittest.TestCase):
             },
             doi="10.1016/figure-preserve",
             abstract_lines=structure.abstract_lines,
-            body_lines=structure.body_lines,
+            body_lines=[],
+            body_sections=structure.body_sections,
+            abstract_sections=structure.abstract_sections,
             figure_entries=structure.figure_entries,
             table_entries=structure.table_entries,
             supplement_entries=structure.supplement_entries,
@@ -445,16 +373,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
         expression = article_markdown_math.render_mathml_expression(math_node)
 
         self.assertEqual(expression, r"{\mathrm{NDVI}_{d - w}}_{\mathrm{cli}}")
-
-    def _assert_real_elsevier_display_formula_renders_as_formula_block(self) -> None:
-        markdown = _render_elsevier_golden_markdown("10.1016/j.agrformet.2024.109975")
-
-        self.assertIn("(26)", markdown)
-        self.assertRegex(
-            markdown,
-            r"\$\$\nF_\{crit\} = \\sum(?:\\limits)?_\{t_\{p\}\}\^\{SOS_\{y0\}\}\s*R_\{f\}\n\$\$",
-        )
-        self.assertLess(markdown.index("(26)"), markdown.index("$$"))
 
     def _assert_inline_math_symbols_in_paragraph_do_not_repeat_as_display_blocks(
         self,
@@ -491,7 +409,10 @@ class ElsevierMarkdownTests(unittest.TestCase):
         )
 
         assert structure is not None
-        self.assertIn("[Formula unavailable: (1)]", "\n".join(structure.body_lines))
+        self.assertIn(
+            "[Formula unavailable: (1)]",
+            "\n".join(section.text for section in structure.body_sections),
+        )
         self.assertEqual(structure.semantic_losses.formula_missing_count, 1)
         self.assertIn(
             "- (1): Formula could not be converted; an explicit placeholder was inserted.",
@@ -528,7 +449,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
         )
 
         assert structure is not None
-        markdown = "\n".join(structure.body_lines)
+        markdown = "\n".join(section.text for section in structure.body_sections)
         self.assertIn("![Formula](https://example.test/fx1-large.jpg)", markdown)
         self.assertIn("![Formula](https://example.test/fx2-large.jpg)", markdown)
         self.assertNotIn("fx1-small.jpg", markdown)
@@ -565,7 +486,10 @@ class ElsevierMarkdownTests(unittest.TestCase):
         )
 
         assert structure is not None
-        self.assertIn("[Formula unavailable: (9)]", "\n".join(structure.body_lines))
+        self.assertIn(
+            "[Formula unavailable: (9)]",
+            "\n".join(section.text for section in structure.body_sections),
+        )
         self.assertEqual(structure.semantic_losses.formula_fallback_count, 0)
         self.assertEqual(structure.semantic_losses.formula_missing_count, 1)
 
@@ -668,7 +592,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
         )
 
         assert structure is not None
-        markdown = "\n".join(structure.body_lines)
+        markdown = "\n".join(section.text for section in structure.body_sections)
         self.assertEqual(markdown.count("Table 1"), 1)
         self.assertEqual(markdown.count("Grouped risks."), 1)
         self.assertLess(markdown.index("(a) WBGT"), markdown.index("| Day"))
@@ -705,10 +629,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
         markdown = build_elsevier_markdown(xml_body)
 
         self.assertIn("- A: 1; B: 2", markdown)
-        self.assertIn(
-            "cell text was retained as a readable list",
-            markdown,
-        )
         structure = elsevier_document.build_article_structure(
             provider="elsevier",
             metadata={"doi": "10.1016/test", "title": "Table fallback"},
@@ -717,6 +637,10 @@ class ElsevierMarkdownTests(unittest.TestCase):
             assets=[],
         )
         assert structure is not None
+        self.assertIn(
+            "cell text was retained as a readable list",
+            "\n".join(structure.conversion_notes),
+        )
         self.assertEqual(structure.semantic_losses.table_fallback_count, 1)
         self.assertEqual(structure.semantic_losses.table_layout_degraded_count, 1)
         self.assertEqual(structure.semantic_losses.table_semantic_loss_count, 0)
@@ -754,55 +678,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
         self.assertEqual(text, "*r* =1.00; *T<sub>leaf <</sub> T<sub>air</sub>*.")
         self.assertNotIn("*r*\n=", text)
         self.assertNotIn("<\n", text)
-
-    def _render_real_elsevier_appendix_markdown(self) -> str:
-        return _render_elsevier_golden_markdown(
-            "10.1016/j.rse.2026.115369",
-            assets=[
-                {
-                    "asset_type": "appendix_image",
-                    "source_ref": "fx1",
-                    "path": "figure-a1.jpg",
-                }
-            ],
-        )
-
-    def _assert_real_elsevier_appendix_figure_renders_as_figure_block(self) -> None:
-        markdown = self._render_real_elsevier_appendix_markdown()
-        appendix_section = markdown[markdown.index("### Appendix") :]
-
-        self.assertIn("![Figure A.1](figure-a1.jpg)", appendix_section)
-        self.assertIn(
-            "Map of the locations of the offshore wind farms Vindeby, Horns Rev. 1, and Alpha Ventus, and three FINO meteorological masts.",
-            appendix_section,
-        )
-
-    def _assert_real_elsevier_appendix_figure_stays_in_appendix_when_referenced_from_body(
-        self,
-    ) -> None:
-        markdown = self._render_real_elsevier_appendix_markdown()
-        body_reference_idx = markdown.index("Fig. A.1 indicates locations.")
-        appendix_idx = markdown.index("### Appendix")
-        figure_idx = markdown.index("![Figure A.1](figure-a1.jpg)")
-
-        self.assertLess(body_reference_idx, appendix_idx)
-        self.assertLess(appendix_idx, figure_idx)
-
-    def _assert_real_elsevier_appendix_table_renders_as_markdown_table(self) -> None:
-        markdown = self._render_real_elsevier_appendix_markdown()
-        appendix_section = markdown[markdown.index("### Appendix") :]
-
-        self.assertIn("Table A.1", appendix_section)
-        self.assertIn(
-            "List of publications on SAR-based wind resources using Envisat ASAR, ERS, and R-1.",
-            appendix_section,
-        )
-        _assert_markdown_table_row(
-            self,
-            appendix_section,
-            ["Reference", "SAR", "Location"],
-            allow_more_cells=True,
-        )
 
     def test_unmarked_inline_variables_are_not_inferred_as_subscripts(self) -> None:
         xml_body = b"""<?xml version="1.0"?>
@@ -892,9 +767,9 @@ refers to the tie.</ce:para>
             )
 
         self.assertIn("## Additional Figures", markdown)
-        self.assertIn("### Fig. 1", markdown)
+        self.assertIn(f"![Figure 1]({body_path})", markdown)
         self.assertIn("Body figure caption.", markdown)
-        abstract, body = markdown.split("### Results", 1)
+        abstract, body = markdown.split("\n## Results\n", 1)
         self.assertIn("### Graphical abstract", abstract)
         self.assertEqual(abstract.count("ga.jpg"), 1)
         self.assertNotIn("ga.jpg", body)
@@ -943,138 +818,10 @@ refers to the tie.</ce:para>
 
         self.assertIn("Body text only.", markdown)
         self.assertNotIn("## Additional Figures", markdown)
-        abstract, body = markdown.split("### Results", 1)
+        abstract, body = markdown.split("\n## Results\n", 1)
         self.assertIn("### Graphical abstract", abstract)
         self.assertEqual(abstract.count("ga.jpg"), 1)
         self.assertNotIn("ga.jpg", body)
-
-    def _render_real_elsevier_body_table_markdown(self) -> str:
-        return _render_elsevier_golden_markdown("10.1016/j.jhydrol.2021.126210")
-
-    def _assert_real_elsevier_body_table_is_inserted_near_reference(self) -> None:
-        markdown = self._render_real_elsevier_body_table_markdown()
-        reference_idx = markdown.index(
-            "The detailed information on the hydro-meteorological data is given in Table 1"
-        )
-        caption_idx = markdown.index("Study area and data used in this study.")
-        header_match = re.search(
-            r"(?m)^\|\s*Type\s*\|\s*Location\s*\|\s*Station\s*\|", markdown
-        )
-        self.assertIsNotNone(header_match)
-        assert header_match is not None
-        header_idx = header_match.start()
-
-        self.assertLess(reference_idx, caption_idx)
-        self.assertLess(caption_idx, header_idx)
-        self.assertLess(header_idx - reference_idx, 500)
-
-    def _assert_real_elsevier_complex_body_table_prefers_normalized_markdown_over_image_fallback(
-        self,
-    ) -> None:
-        markdown = self._render_real_elsevier_body_table_markdown()
-
-        _assert_markdown_table_row(
-            self,
-            markdown,
-            [
-                "Hydrometric",
-                "China",
-                "Jiuzhou",
-                "385",
-                "1960–2006",
-                "23°04′12″N",
-                "114°35′24″E",
-                "Water Conservancy and Electric Power Bureau, Guangdong Province, China",
-            ],
-            allow_more_cells=True,
-        )
-        self.assertNotIn("Merged table spans were semantically expanded", markdown)
-        self.assertNotIn("- Table 1: None", markdown)
-        self.assertNotIn("![Table 1]", markdown)
-
-    def _assert_real_elsevier_consumed_table_is_not_appended_by_article_model(
-        self,
-    ) -> None:
-        doi = "10.1016/j.jhydrol.2021.126210"
-        structure = elsevier_document.build_article_structure(
-            provider="elsevier",
-            metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
-            xml_body=_load_elsevier_golden_xml(doi),
-            xml_path=Path("10.1016_j.jhydrol.2021.126210.xml"),
-            assets=[],
-        )
-
-        assert structure is not None
-        article = article_from_structure(
-            source="elsevier_xml",
-            metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
-            doi=doi,
-            abstract_lines=structure.abstract_lines,
-            body_lines=structure.body_lines,
-            figure_entries=structure.figure_entries,
-            table_entries=structure.table_entries,
-            supplement_entries=structure.supplement_entries,
-            conversion_notes=structure.conversion_notes,
-            semantic_losses=structure.semantic_losses,
-            inline_figure_keys=sorted(structure.used_figure_keys),
-            inline_table_keys=sorted(structure.used_table_keys),
-        )
-        rendered = article.to_ai_markdown(asset_profile="body")
-
-        self.assertTrue(
-            any(
-                asset.kind == "table" and asset.render_state == "inline"
-                for asset in article.assets
-            )
-        )
-        self.assertEqual(article.quality.semantic_losses.table_layout_degraded_count, 0)
-        self.assertNotIn("table_layout_degraded", article.quality.flags)
-        self.assertNotIn("table_semantic_loss", article.quality.flags)
-        self.assertNotIn("## Additional Tables", rendered)
-        self.assertEqual(rendered.count("Study area and data used in this study."), 1)
-
-    def _assert_unreferenced_body_table_is_listed_in_additional_tables(self) -> None:
-        xml_body = b"""<?xml version="1.0"?>
-<full-text-retrieval-response xmlns="http://www.elsevier.com/xml/svapi/article/dtd" xmlns:ce="http://www.elsevier.com/xml/common/dtd">
-  <body>
-    <ce:sections>
-      <ce:section>
-        <ce:section-title>Results</ce:section-title>
-        <ce:para>Main text only.</ce:para>
-      </ce:section>
-    </ce:sections>
-    <ce:floats>
-      <ce:table id="t0005">
-        <ce:label>Table 1</ce:label>
-        <ce:caption>
-          <ce:simple-para>Floating table.</ce:simple-para>
-        </ce:caption>
-        <tgroup cols="2">
-          <thead>
-            <row>
-              <entry>A</entry>
-              <entry>B</entry>
-            </row>
-          </thead>
-          <tbody>
-            <row>
-              <entry>1</entry>
-              <entry>2</entry>
-            </row>
-          </tbody>
-        </tgroup>
-      </ce:table>
-    </ce:floats>
-  </body>
-</full-text-retrieval-response>
-"""
-
-        markdown = build_elsevier_markdown(xml_body)
-
-        self.assertIn("Main text only.", markdown)
-        self.assertIn("## Additional Tables", markdown)
-        self.assertIn("Floating table.", markdown)
-        _assert_markdown_table_row(self, markdown, ["A", "B"])
 
     def test_xml_multilingual_abstract_preserves_parallel_abstract_sections(
         self,
@@ -1163,7 +910,9 @@ refers to the tie.</ce:para>
                 "",
             ],
         )
-        self.assertEqual(structure.body_lines, ["Body text.", ""])
+        self.assertEqual(
+            [section.text for section in structure.body_sections], ["Body text."]
+        )
 
     def test_xml_non_english_only_article_is_preserved(self) -> None:
         xml_body = b"""<?xml version="1.0"?>
@@ -1189,7 +938,7 @@ refers to the tie.</ce:para>
 
         self.assertIn("## Abstract", markdown)
         self.assertIn("Resumo em portugues que deve permanecer", markdown)
-        self.assertIn("### Resultados", markdown)
+        self.assertIn("\n## Resultados\n", markdown)
         self.assertIn("Texto principal em portugues que deve permanecer", markdown)
 
     def test_build_article_structure_extracts_authors_from_author_groups(self) -> None:
@@ -1255,12 +1004,14 @@ refers to the tie.</ce:para>
                 ],
             )
 
-        self.assertIn("### Results", markdown)
+        self.assertIn("\n## Results\n", markdown)
         self.assertIn("Core body text.", markdown)
         self.assertNotIn("### Supplementary data", markdown)
         self.assertNotIn("$$", markdown)
         self.assertIn("## Supplementary Materials", markdown)
-        self.assertIn("[Supplementary material 1](supp.pdf): Extra dataset.", markdown)
+        self.assertIn(
+            f"[Supplementary material 1]({asset_path}): Extra dataset.", markdown
+        )
 
     def test_supplementary_asset_without_display_is_listed_as_supplementary_material(
         self,
@@ -1282,7 +1033,7 @@ refers to the tie.</ce:para>
 
         self.assertIn("Core body text.", markdown)
         self.assertIn("## Supplementary Materials", markdown)
-        self.assertIn("[dataset.xlsx](dataset.xlsx)", markdown)
+        self.assertIn(f"[dataset.xlsx]({asset_path})", markdown)
         self.assertNotIn("## Additional Figures", markdown)
 
 

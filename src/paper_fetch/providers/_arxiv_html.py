@@ -71,7 +71,6 @@ _ARXIV_AR5IV_SELECTORS: Mapping[str, tuple[str, ...]] = {
     "note_content": (".ltx_note_content",),
     "listing_noise": (".ltx_rule", ".ltx_linenumber"),
     "listing_lines": (".ltx_listingline",),
-    "article_root": ("article.ltx_document",),
     "article_chrome": (
         *_ARXIV_BASE_CHROME_SELECTORS,
         "nav",
@@ -126,7 +125,7 @@ def _arxiv_select_one(node: Any, selector_group: str) -> Any:
     return None
 
 
-def _clean_arxiv_frontmatter_text(node: Any, *, remove_line_breaks: bool = True) -> str:
+def _clean_arxiv_frontmatter_text(node: Any) -> str:
     if not isinstance(node, Tag):
         return ""
     clone = copy.deepcopy(node)
@@ -135,10 +134,9 @@ def _clean_arxiv_frontmatter_text(node: Any, *, remove_line_breaks: bool = True)
     for selector in _arxiv_ar5iv_selectors("frontmatter_noise"):
         for match in clone.select(selector):
             match.decompose()
-    separator = " " if remove_line_breaks else "\n"
     text = render_clean_text_from_html(clone).replace("\u200b", " ")
     text = text.replace("\u2005", " ").replace("\u200a", " ").replace("\u2003", " ")
-    text = re.sub(r"\s*\n\s*", separator, text)
+    text = re.sub(r"\s*\n\s*", " ", text)
     return normalize_text(text)
 
 
@@ -253,9 +251,7 @@ def _extract_arxiv_html_markdown(
     recovered_images: Sequence[Mapping[str, Any]] = (),
 ) -> ArxivHtmlExtraction:
     soup = BeautifulSoup(html_text, ARXIV_HTML_PARSER)
-    article = _arxiv_select_one(soup, "article_root") or soup.select_one(
-        "article:has(.ltx_section), article:has(.ltx_para)"
-    )
+    article = soup.select_one("article.ltx_document")
     if not isinstance(article, Tag):
         raise ProviderFailure(
             NO_RESULT, "arXiv official HTML did not expose a LaTeXML article body."

@@ -22,7 +22,7 @@ catalog 只加载固定清单的静态定义并检查冲突。runtime bundle 在
 
 `ProviderRenderPolicy.rewrite_asset_links` 默认为 `None`，沿用通用资产链接匹配。需要精确对象身份的 provider 可提供 `(markdown_text, assets, doi) -> str` 函数，在现有 builder 内直接改写；PLOS 以论文 DOI 和对象 ID 绑定本地路径或官方远程 URL。该 callable 不进入公开序列化结果。
 
-HTML 后处理通过 `ProviderHtmlRules.dom_hooks` / `markdown_hooks` 注册 typed callable；未配置的 hook 为 `None`，不使用字符串 stage dispatch 或反射注册表。补充材料由 provider 显式切出 scope，再复用共享资产解析器；Science/PNAS 使用已有 `asset_scopes.extract_body_and_supplementary_html`。来源对象链接统一由 `extraction.html.object_links` 在原 DOM 清理前核验 ID 和别名，不伪造 Markdown 本地锚点。调用阶段及 owner 见 [提取架构](architecture/overview.md)。
+使用 Atypon 浏览器流程的 provider 通过 `PublisherProfile.extract_source_markdown` 接入正文提取，或在 client 中实现 `extract_markdown`。在出版社的结构化提取入口调用其专属 DOM 处理，例如 IOP 的公式归一化和 Science 的表格渲染。补充材料由 provider 显式切出 scope，再复用共享资产解析器；Science/PNAS 使用已有 `asset_scopes.extract_body_and_supplementary_html`。来源对象链接统一由 `extraction.html.object_links` 在原 DOM 清理前核验 ID 和别名，不伪造 Markdown 本地锚点。调用阶段及 owner 见 [提取架构](architecture/overview.md)。
 
 浏览器资产差异在 bundle 的 typed `BrowserAssetPolicy` 中声明，包括附件点击、figure page readiness/线程约束、provider 调度、retry identity 和 preview 标注；页面状态复核由 `BrowserPagePolicy` 回调承担。共享流程只消费能力与回调，不增加出版社名称分支。页面准备回调统一接受 `page`、`timeout_ms` 与可选 `cancel_check`。IOP 调度、Wiley 状态复核和 preview 标注、IEEE 多媒体控制查找均由各自 provider owner 实现。
 

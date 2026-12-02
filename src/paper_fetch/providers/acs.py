@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
-    ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
     ATYPON_FRONT_MATTER_EXACT_TEXTS,
     ProviderFrontMatterRules,
     ProviderHtmlRules,
@@ -73,7 +72,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
         front_matter=ProviderFrontMatterRules(
             exact_texts=ACS_FRONT_MATTER_EXACT_TEXTS,
-            contains_tokens=ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
             publication_keywords=ACS_FRONT_MATTER_PUBLICATION_KEYWORDS,
         ),
     ),

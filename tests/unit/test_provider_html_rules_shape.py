@@ -27,10 +27,8 @@ def test_cleanup_policy_for_generic_profile_stays_provider_neutral(
     policy = cleanup_policy_for_profile(value)
 
     assert policy.name == "generic"
-    assert "science" not in policy.front_matter_exact_texts
-    assert "ams" not in policy.front_matter_publication_keywords
-    assert "article type" not in policy.post_content_cutoff_tokens
-    assert "citation-tools" not in policy.extraction_drop_keywords
+    assert "citation-tools" not in policy.dom_attr_tokens
+    assert "sign up for alerts" not in policy.markdown_contains_tokens
 
 
 def test_unknown_provider_html_rules_warns_and_falls_back_to_generic() -> None:

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable, Mapping, Sequence
 from copy import deepcopy
 from typing import Any
@@ -11,9 +10,12 @@ from urllib.parse import quote
 from bs4 import Tag
 
 from ...markdown.images import render_markdown_image
-from ...models import normalize_markdown_text
 from ...utils import normalize_text
-from ..markdown_render import table_format as markdown_table_format
+from ..markdown_render.table_format import (
+    normalize_table_block_text,
+    normalize_table_cell_markdown_text,
+    render_aligned_markdown_table,
+)
 from ..table_grid import (
     TableCell,
     TableConversionReason,
@@ -22,21 +24,13 @@ from ..table_grid import (
 )
 from .inline import (
     render_html_inline_node,
-    wrap_html_inline_text_fragment,
 )
 from .shared import attr_text
 
-TABLE_PLACEHOLDER_PREFIX = "PAPER_FETCH_TABLE_PLACEHOLDER_"
-
 RenderInlineTextFn = Callable[[Any], str]
-CleanMarkdownFn = Callable[[str], str]
 
 
-def wrap_table_text_fragment(text: str, marker: str | None) -> str:
-    return wrap_html_inline_text_fragment(text, marker)
-
-
-def render_table_inline_node(node: Any, *, text_style: str | None = None) -> str:
+def render_table_inline_text(node: Any) -> str:
     def image_markdown(child: Any) -> str | None:
         if isinstance(child, Tag) and child.name == "a" and child.get("href"):
             href = quote(str(child["href"]), safe="/:#?=&%+@;,~!$*'[]")
@@ -45,7 +39,6 @@ def render_table_inline_node(node: Any, *, text_style: str | None = None) -> str
             label = render_html_inline_node(
                 content,
                 policy="table_cell",
-                text_style=text_style,
                 raw_markdown_from_node=image_markdown,
             )
             return label if href == "#" else f"[{label}]({href})"
@@ -87,13 +80,8 @@ def render_table_inline_node(node: Any, *, text_style: str | None = None) -> str
     return render_html_inline_node(
         node,
         policy="table_cell",
-        text_style=text_style,
         raw_markdown_from_node=image_markdown,
     )
-
-
-def render_table_inline_text(node: Any) -> str:
-    return render_table_inline_node(node)
 
 
 def table_cell_data(
@@ -206,8 +194,10 @@ def _table_rows_to_ir(
     )
 
 
-def table_header_row_count(table: Tag, rows: list[list[dict[str, Any]]]) -> int:
-    thead = table.find("thead")
+def table_header_row_count(
+    table: Tag, rows: list[list[dict[str, Any]]], *, use_thead: bool = True
+) -> int:
+    thead = table.find("thead") if use_thead else None
     if isinstance(thead, Tag):
         return len([row for row in thead.find_all("tr") if isinstance(row, Tag)])
     leading_all_header_rows = 0
@@ -264,16 +254,6 @@ def leading_full_width_spanner_rows(
     return lifted, rows[index:]
 
 
-def table_headers_and_data(
-    table: Tag,
-    *,
-    render_inline_text: RenderInlineTextFn = render_table_inline_text,
-) -> tuple[list[str], list[list[dict[str, Any]]], bool]:
-    rows = table_rows(table, render_inline_text=render_inline_text)
-    lifted_spanners, rows = leading_full_width_spanner_rows(rows)
-    return table_headers_and_data_from_rows(table, rows, use_thead=not lifted_spanners)
-
-
 def table_headers_and_data_from_rows(
     table: Tag,
     rows: list[list[dict[str, Any]]],
@@ -282,11 +262,7 @@ def table_headers_and_data_from_rows(
 ) -> tuple[list[str], list[list[dict[str, Any]]], bool]:
     if not rows:
         return [], [], False
-    header_row_count = (
-        table_header_row_count(table, rows)
-        if use_thead
-        else table_header_row_count_without_thead(rows)
-    )
+    header_row_count = table_header_row_count(table, rows, use_thead=use_thead)
     normalized = normalize_table(
         _table_rows_to_ir(rows),
         header_row_indices=tuple(range(header_row_count)),
@@ -307,44 +283,6 @@ def table_headers_and_data_from_rows(
         for row in normalized.rows
     ]
     return list(normalized.headers), data_rows, normalized.is_rectangular
-
-
-def table_header_row_count_without_thead(rows: list[list[dict[str, Any]]]) -> int:
-    leading_all_header_rows = 0
-    for row in rows:
-        if row and all(cell.get("is_header") for cell in row):
-            leading_all_header_rows += 1
-            continue
-        break
-    if leading_all_header_rows:
-        return leading_all_header_rows
-    if rows and rows[0] and any(cell.get("is_header") for cell in rows[0]):
-        return 1
-    if (
-        rows
-        and rows[0]
-        and len(rows) > 1
-        and all(normalize_text(str(cell.get("text") or "")) for cell in rows[0])
-        and all(cell.get("is_header_candidate") for cell in rows[0])
-    ):
-        return 1
-    return 0
-
-
-def normalize_table_block_text(text: str) -> str:
-    return markdown_table_format.normalize_table_block_text(text)
-
-
-def normalize_table_cell_markdown_text(text: str) -> str:
-    return markdown_table_format.normalize_table_cell_markdown_text(text)
-
-
-def escape_markdown_table_cell(text: str) -> str:
-    return markdown_table_format.escape_markdown_table_cell(text)
-
-
-def render_aligned_markdown_table(matrix: list[list[str]]) -> list[str]:
-    return markdown_table_format.render_aligned_markdown_table(matrix)
 
 
 def render_table_markdown(
@@ -448,48 +386,3 @@ def render_table_markdown(
         if fallback_headers:
             lines.append("- " + "; ".join(fallback_headers))
     return "\n".join(lines)
-
-
-def table_placeholder(index: int) -> str:
-    return f"{TABLE_PLACEHOLDER_PREFIX}{index:04d}"
-
-
-def inject_inline_table_blocks(
-    markdown_text: str,
-    *,
-    table_entries: Sequence[Mapping[str, str]] | None,
-    clean_markdown_fn: CleanMarkdownFn,
-) -> str:
-    if not table_entries:
-        return markdown_text
-    replacement_by_placeholder = {
-        normalize_text(str(entry.get("placeholder") or "")): normalize_markdown_text(
-            str(entry.get("markdown") or "")
-        )
-        for entry in table_entries
-        if normalize_text(str(entry.get("placeholder") or ""))
-        and normalize_text(str(entry.get("markdown") or ""))
-    }
-    if not replacement_by_placeholder:
-        return markdown_text
-
-    blocks = [
-        block.strip("\r\n")
-        for block in re.split(r"\n\s*\n", markdown_text)
-        if normalize_text(block)
-    ]
-    if not blocks:
-        return markdown_text
-
-    injected: list[str] = []
-    for block in blocks:
-        replacement = replacement_by_placeholder.get(normalize_text(block))
-        if replacement is None:
-            injected.append(block)
-            continue
-        injected.extend(
-            part.strip("\r\n")
-            for part in re.split(r"\n\s*\n", replacement)
-            if normalize_text(part)
-        )
-    return clean_markdown_fn("\n\n".join(injected))

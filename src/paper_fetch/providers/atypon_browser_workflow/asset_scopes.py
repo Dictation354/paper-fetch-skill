@@ -17,6 +17,7 @@ from ...quality.html_availability import (
     select_best_container,
 )
 from ...utils import normalize_text
+from .._atypon_browser_workflow_profiles import publisher_profile
 from .._html_asset_engine import (
     HtmlAssetExtractionPolicy,
     extract_scoped_assets_with_policy,
@@ -25,7 +26,6 @@ from .normalization import _normalize_abstract_blocks
 from .profile import (
     _container_selection_policy,
     _content_fragment_html,
-    _publisher_profile,
 )
 
 
@@ -83,7 +83,7 @@ def extract_browser_workflow_asset_html_scopes(
             "Could not identify the main article container in publisher HTML.",
         )
 
-    profile = _publisher_profile(publisher)
+    profile = publisher_profile(publisher)
     if profile.extract_asset_html_scopes is not None:
         return profile.extract_asset_html_scopes(container, source_url=source_url)
 

@@ -35,7 +35,6 @@ from ..quality.html_availability import (
     HtmlQualityAssessor,
     require_source_html_fulltext,
 )
-from ..utils import normalize_text
 from ._html_authors import (
     AuthorExtractionPipeline,
     AuthorStep,
@@ -66,7 +65,7 @@ ACS_JSONLD_ARTICLE_TYPES = frozenset({"article", "scholarlyarticle", "newsarticl
 # SITE_UI_COPY_REGRESSION_MARKER: ACS Publications controls within article roots.
 # STRUCTURAL_UI_COPY_HOOK: Only publishers' dedicated UI components are removed.
 ARTICLE_CONTROLS = (
-    ".article__copy, .articleMetrics, .article-tools, .citationTools, "
+    ".articleMetrics, .article-tools, .citationTools, "
     ".article_content-leftRail, .article_content-rightRail, .articleCitedByDropzone, "
     ".TermsAndConditionsDropzone3, #sr-fig-viewer-action, .widget-FirstPagePreview, "
     "nav, [role=navigation], .articleHeaderHistoryDropzone, "
@@ -248,10 +247,8 @@ def extract_asset_html_scopes(body: Tag, *, source_url: str) -> tuple[str, str]:
 
 def _bibliography(body, source_url):
     references: list[dict[str, Any]] = []
-    for node in body.select(".ref-list .ref, ol#references > li"):
-        citations = node.select(".mixed-citation, .NLM_citation") or node.select(
-            ".ref-body"
-        )
+    for node in body.select(".ref-list .ref"):
+        citations = node.select(".mixed-citation") or node.select(".ref-body")
         for citation in citations:
             label = _reference_label(node, fallback_index=len(references) + 1)
             _drop(citation, REFERENCE_CONTROLS)
@@ -262,7 +259,7 @@ def _bibliography(body, source_url):
                 render_retained_text_from_html(citation, source_url=source_url)
             )
             if raw:
-                year = citation.select_one(".NLM_year, .year")
+                year = citation.select_one(".year")
                 references.append(
                     dict(
                         label=label,
@@ -285,9 +282,7 @@ def _bibliography(body, source_url):
 
 
 def _regions(body: Tag):
-    for abstract in body.select(
-        ".abstract, .graphical-abstract, .NLM_abstract, [role=doc-abstract]"
-    ):
+    for abstract in body.select(".abstract, .graphical-abstract, [role=doc-abstract]"):
         if not abstract.find_parent(class_="graphical-abstract"):
             abstract["data-paper-fetch-section-kind"] = "abstract"
     for visual in body.select(".graphical-abstract"):
@@ -336,11 +331,9 @@ def _regions(body: Tag):
             wrapper.append(peer.extract())
         if heading.css.match(".backreferences-title"):
             heading.decompose()
-    for section in body.select(".NLM_sec"):
-        section.name = "section"
     for selector, role in (
         (".widget-ArticleDataSupplements", "supplementary"),
-        (".NLM_back, .ref-list, ol#references", "back_matter"),
+        (".ref-list", "back_matter"),
         (".article-metadata-panel", "front_matter"),
     ):
         for zone in body.select(selector):
@@ -448,43 +441,20 @@ def _objects(body, source_url, losses):
             note.string = text
 
 
-def _article_root(soup):
-    current = soup.select_one(".article-body")
-    if current is not None:
-        return current
-    legacy = soup.select_one(
-        '[property="articleBody"], #articleBody, .hlFld-Fulltext, .article_content'
-    )
-    if legacy is not None:
-        return legacy.find_parent("article") or legacy
-    return soup.select_one("article:not(figshare-widget article)")
-
-
 def refine_selected_container(node, **_kwargs):
     root = node
     while root.parent is not None:
         root = root.parent
-    return _article_root(root) or node
+    return root.select_one(".article-body") or node
 
 
 def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
-    body = _article_root(soup)
+    body = soup.select_one(".article-body")
     if body is None:
         raise HtmlExtractionFailure(
             "article_container_not_found", "ACS article container is missing."
         )
     mark_source_selectors(body)
-    if heading := body.select_one("h1"):
-        _drop(heading, ".article__copy")
-        if (metadata or {}).get("title") is None:
-            title = " ".join(heading.stripped_strings)
-        if normalize_text(heading.get_text(" ", strip=True)) == title:
-            heading.decompose()
-    if not (metadata or {}).get("title") and (
-        heading := soup.select_one("article > h1:has(.article__copy)")
-    ):
-        _drop(heading, ".article__copy")
-        title = normalize_text(heading.get_text(" ", strip=True))
     for link in body.select("a[href]"):
         if not str(link["href"]).startswith(("#", "javascript:")):
             link["href"] = urljoin(source_url, str(link["href"]))
@@ -535,10 +505,6 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
             string.extract()
         link.unwrap()
     references = _bibliography(body, source_url)
-    _drop(
-        body,
-        ".refs-header-label:has(+ ol#references) > h2, .refs-header-label:has(+ ol#references) > .references-count",
-    )
     _regions(body)
     losses = SemanticLosses()
     _objects(body, source_url, losses)

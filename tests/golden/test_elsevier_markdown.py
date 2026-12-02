@@ -7,54 +7,13 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import paper_fetch.providers.elsevier as elsevier_provider
+from paper_fetch.extraction.markdown_render.tables import render_table_block
 from paper_fetch.models import article_from_markdown, article_from_structure
 from paper_fetch.providers import (
     _article_markdown_elsevier_document as elsevier_document,
 )
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_scenario_asset
-
-
-def build_elsevier_markdown(
-    xml_body: bytes,
-    *,
-    assets: list[dict[str, str]] | None = None,
-    metadata: dict[str, str] | None = None,
-) -> str:
-    article_metadata = {
-        "doi": "10.1016/test",
-        "title": "Elsevier Markdown Example",
-        "journal_title": "Example Journal",
-        "publication_dates": [
-            {"kind": "unspecified", "value": "2026-01-01", "source": "test"}
-        ],
-        "landing_page_url": "https://example.test/article",
-        "abstract": "",
-    }
-    if metadata:
-        article_metadata.update(metadata)
-
-    with tempfile.TemporaryDirectory() as tmpdir:
-        xml_path = Path(tmpdir) / "10.1016_test.xml"
-        xml_path.write_bytes(xml_body)
-        prepared_assets: list[dict[str, str]] = []
-        for asset in assets or []:
-            prepared = dict(asset)
-            if prepared.get("path"):
-                asset_path = Path(tmpdir) / Path(prepared["path"]).name
-                asset_path.write_bytes(b"fake")
-                prepared["path"] = str(asset_path)
-            prepared_assets.append(prepared)
-        markdown_path = elsevier_document.write_article_markdown(
-            provider="elsevier",
-            metadata=article_metadata,
-            xml_body=xml_body,
-            output_dir=Path(tmpdir),
-            xml_path=str(xml_path),
-            assets=prepared_assets,
-        )
-
-        assert markdown_path is not None
-        return Path(markdown_path).read_text(encoding="utf-8")
+from tests.support.elsevier_routes import build_elsevier_markdown
 
 
 def _load_elsevier_golden_xml(doi: str) -> bytes:
@@ -291,7 +250,10 @@ class ElsevierMarkdownTests(unittest.TestCase):
         )
 
         assert structure is not None
-        self.assertIn("[Formula unavailable: (1)]", "\n".join(structure.body_lines))
+        self.assertIn(
+            "[Formula unavailable: (1)]",
+            "\n".join(section.text for section in structure.body_sections),
+        )
         self.assertEqual(structure.semantic_losses.formula_missing_count, 1)
         self.assertIn(
             "- (1): Formula could not be converted; an explicit placeholder was inserted.",
@@ -307,7 +269,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
             entry for entry in structure.table_entries if entry["heading"] == "Table 1"
         )
         groups = table["_table_groups"]
-        rendered = "\n".join(elsevier_document.render_table_block(table))
+        rendered = "\n".join(render_table_block(table))
 
         self.assertEqual([len(group["headers"]) for group in groups], [3, 5])
         self.assertEqual([len(group["rows"]) for group in groups], [5, 19])
@@ -360,7 +322,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
             entry for entry in structure.table_entries if entry["heading"] == "Table 2"
         )
         groups = table["_table_groups"]
-        rendered = "\n".join(elsevier_document.render_table_block(table))
+        rendered = "\n".join(render_table_block(table))
 
         self.assertEqual(
             [group.get("_table_prefix_rows") for group in groups],
@@ -408,7 +370,10 @@ class ElsevierMarkdownTests(unittest.TestCase):
 
         assert structure is not None
         formula_lines = [
-            line for line in structure.body_lines if line.startswith("![Formula](")
+            line
+            for section in structure.body_sections
+            for line in section.text.splitlines()
+            if line.startswith("![Formula](")
         ]
         self.assertEqual(len(formula_lines), 2)
         self.assertTrue(any("fx1_lrg.jpg" in line for line in formula_lines))
@@ -416,7 +381,10 @@ class ElsevierMarkdownTests(unittest.TestCase):
         self.assertEqual(structure.semantic_losses.formula_fallback_count, 2)
         self.assertEqual(structure.semantic_losses.formula_missing_count, 0)
         self.assertFalse(
-            any("[Formula unavailable" in line for line in structure.body_lines)
+            any(
+                "[Formula unavailable" in section.text
+                for section in structure.body_sections
+            )
         )
 
         article = article_from_structure(
@@ -424,7 +392,9 @@ class ElsevierMarkdownTests(unittest.TestCase):
             metadata={"doi": doi, "title": "Formula image regression"},
             doi=doi,
             abstract_lines=structure.abstract_lines,
-            body_lines=structure.body_lines,
+            body_lines=[],
+            body_sections=structure.body_sections,
+            abstract_sections=structure.abstract_sections,
             figure_entries=structure.figure_entries,
             table_entries=structure.table_entries,
             supplement_entries=structure.supplement_entries,
@@ -477,7 +447,9 @@ class ElsevierMarkdownTests(unittest.TestCase):
             metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
             doi=doi,
             abstract_lines=structure.abstract_lines,
-            body_lines=structure.body_lines,
+            body_lines=[],
+            body_sections=structure.body_sections,
+            abstract_sections=structure.abstract_sections,
             figure_entries=structure.figure_entries,
             table_entries=structure.table_entries,
             supplement_entries=structure.supplement_entries,
@@ -506,7 +478,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
 
     def _assert_real_elsevier_appendix_figure_renders_as_figure_block(self) -> None:
         markdown = self._render_real_elsevier_appendix_markdown()
-        appendix_section = markdown[markdown.index("### Appendix") :]
+        appendix_section = markdown[markdown.index("\n## Appendix") :]
 
         self.assertIn("![Figure A.1](figure-a1.jpg)", appendix_section)
         self.assertIn(
@@ -519,7 +491,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
     ) -> None:
         markdown = self._render_real_elsevier_appendix_markdown()
         body_reference_idx = markdown.index("indicates locations.")
-        appendix_idx = markdown.index("### Appendix")
+        appendix_idx = markdown.index("\n## Appendix")
         figure_idx = markdown.index("![Figure A.1](figure-a1.jpg)")
 
         self.assertLess(body_reference_idx, appendix_idx)
@@ -527,7 +499,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
 
     def _assert_real_elsevier_appendix_table_renders_as_markdown_table(self) -> None:
         markdown = self._render_real_elsevier_appendix_markdown()
-        appendix_section = markdown[markdown.index("### Appendix") :]
+        appendix_section = markdown[markdown.index("\n## Appendix") :]
 
         self.assertIn("Table A.1", appendix_section)
         self.assertIn(
@@ -605,7 +577,9 @@ class ElsevierMarkdownTests(unittest.TestCase):
             metadata={"doi": doi, "title": structure.title},
             doi=doi,
             abstract_lines=structure.abstract_lines,
-            body_lines=structure.body_lines,
+            body_lines=[],
+            body_sections=structure.body_sections,
+            abstract_sections=structure.abstract_sections,
             figure_entries=structure.figure_entries,
             table_entries=structure.table_entries,
             supplement_entries=structure.supplement_entries,
@@ -658,7 +632,9 @@ class ElsevierMarkdownTests(unittest.TestCase):
         self.assertEqual(graphical["section"], "abstract")
         self.assertIn(graphical["key"], structure.used_figure_keys)
         self.assertIn("ga1.jpg", "\n".join(structure.abstract_lines))
-        self.assertNotIn("ga1.jpg", "\n".join(structure.body_lines))
+        self.assertNotIn(
+            "ga1.jpg", "\n".join(section.text for section in structure.body_sections)
+        )
 
     def _render_real_elsevier_body_table_markdown(self) -> str:
         return _render_elsevier_golden_markdown("10.1016/j.jhydrol.2021.126210")
@@ -727,7 +703,9 @@ class ElsevierMarkdownTests(unittest.TestCase):
             metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
             doi=doi,
             abstract_lines=structure.abstract_lines,
-            body_lines=structure.body_lines,
+            body_lines=[],
+            body_sections=structure.body_sections,
+            abstract_sections=structure.abstract_sections,
             figure_entries=structure.figure_entries,
             table_entries=structure.table_entries,
             supplement_entries=structure.supplement_entries,
@@ -791,7 +769,18 @@ class ElsevierMarkdownTests(unittest.TestCase):
         self.assertIn("Main text only.", markdown)
         self.assertIn("## Additional Tables", markdown)
         self.assertIn("Floating table.", markdown)
-        _assert_markdown_table_row(self, markdown, ["A", "B"])
+        structure = elsevier_document.build_article_structure(
+            provider="elsevier",
+            metadata={},
+            xml_body=xml_body,
+            xml_path=Path("table.xml"),
+            assets=[],
+        )
+        assert structure is not None
+        self.assertEqual(len(structure.table_entries), 1)
+        table = "\n".join(render_table_block(structure.table_entries[0]))
+        _assert_markdown_table_row(self, table, ["A", "B"])
+        _assert_markdown_table_row(self, table, ["1", "2"])
 
     def test_elsevier_golden_fixture_classifies_data_and_code_availability_sections(
         self,

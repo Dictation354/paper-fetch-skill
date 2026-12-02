@@ -8,25 +8,12 @@ import importlib
 import logging
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
 from email.message import Message
 from html.parser import HTMLParser
 from typing import Any
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
-from ...extraction.html.cleanup_policy import (
-    HTML_DROP_SELECTORS as HTML_DROP_SELECTORS,
-)
-from ...extraction.html.cleanup_policy import (
-    HTML_EXACT_NOISE_TEXTS as HTML_EXACT_NOISE_TEXTS,
-)
-from ...extraction.html.cleanup_policy import (
-    HTML_NOISE_ATTR_TOKENS as HTML_NOISE_ATTR_TOKENS,
-)
-from ...extraction.html.cleanup_policy import (
-    HTML_PREFIX_NOISE_TEXTS as HTML_PREFIX_NOISE_TEXTS,
-)
 from ...extraction.html.cleanup_policy import (
     MARKDOWN_CHROME_SECTION_HEADINGS,
     CleanupPolicy,
@@ -35,30 +22,16 @@ from ...extraction.html.cleanup_policy import (
     count_words,
     looks_like_markdown_promo_line,
 )
-from ...extraction.html.cleanup_policy import (
-    MARKDOWN_EXACT_NOISE_TEXTS as MARKDOWN_EXACT_NOISE_TEXTS,
-)
-from ...extraction.html.cleanup_policy import (
-    MARKDOWN_PREFIX_NOISE_TEXTS as MARKDOWN_PREFIX_NOISE_TEXTS,
-)
-from ...extraction.html.cleanup_policy import (
-    MARKDOWN_SHORT_NOISE_TOKENS as MARKDOWN_SHORT_NOISE_TOKENS,
-)
 from ...extraction.html.front_matter import (
     ARTICLE_TYPE_FRONT_MATTER_PREFIXES,
     COMMON_FRONT_MATTER_LINE_PATTERNS,
 )
 from ...extraction.html.html_tags import HTML_DROP_TAGS
-from ...extraction.html.language import (
-    collect_html_abstract_blocks,
-    html_node_language_hint,
-)
 from ...extraction.html.parsing import choose_parser
 from ...extraction.html.section_scan import SectionScanState
 from ...extraction.html.semantics import (
     HTML_BLOCK_TAGS,
     coerce_html_section_hints,
-    collect_html_section_hints,
     markdown_heading_category,
     match_next_html_section_hint,
     parse_markdown_heading,
@@ -161,32 +134,9 @@ TEXT_EXTRACTION_BLOCK_TAGS = frozenset(
 _USE_MODULE_TRAFILATURA = object()
 
 
-@dataclass(frozen=True)
-class HtmlCleanupRules:
-    policy: CleanupPolicy
-    drop_selectors: tuple[str, ...]
-    exact_texts: frozenset[str]
-    extraction_cleanup_selectors: tuple[str, ...]
-    markdown_exact_texts: frozenset[str]
-    markdown_prefix_texts: tuple[str, ...]
-    markdown_short_tokens: tuple[str, ...]
-    markdown_promo_tokens: tuple[str, ...]
-
-
 @functools.lru_cache(maxsize=32)
-def html_cleanup_rules(noise_profile: str | None = None) -> HtmlCleanupRules:
-    active_noise_profile = _normalize_noise_profile(noise_profile)
-    policy = cleanup_policy_for_profile(active_noise_profile)
-    return HtmlCleanupRules(
-        policy=policy,
-        drop_selectors=policy.dom_drop_selectors,
-        exact_texts=policy.dom_exact_texts,
-        extraction_cleanup_selectors=policy.extraction_cleanup_selectors,
-        markdown_exact_texts=policy.markdown_exact_texts,
-        markdown_prefix_texts=policy.markdown_prefix_texts,
-        markdown_short_tokens=policy.markdown_short_tokens,
-        markdown_promo_tokens=policy.markdown_contains_tokens,
-    )
+def html_cleanup_rules(noise_profile: str | None = None) -> CleanupPolicy:
+    return cleanup_policy_for_profile(normalize_noise_profile(noise_profile))
 
 
 class _FallbackMarkdownParser(HTMLParser):
@@ -342,10 +292,6 @@ def decode_html(body: bytes, *, content_type: str | None = None) -> str:
     return body.decode("utf-8", errors="replace")
 
 
-def _normalize_noise_profile(noise_profile: str | None) -> str:
-    return normalize_noise_profile(noise_profile)
-
-
 def select_html_content_root(root: Any):
 
     best_candidate = None
@@ -361,12 +307,7 @@ def select_html_content_root(root: Any):
                 candidate, "parents", []
             ):
                 continue
-            if best_candidate is not None and candidate in getattr(
-                best_candidate, "parents", []
-            ):
-                words = _html_root_candidate_word_count(candidate)
-            else:
-                words = _html_root_candidate_word_count(candidate)
+            words = _html_root_candidate_word_count(candidate)
             if words > best_words:
                 best_candidate = candidate
                 best_words = words
@@ -390,7 +331,7 @@ def prune_html_tree(
     rules = html_cleanup_rules(noise_profile)
     for tag in root(HTML_DROP_TAGS):
         tag.decompose()
-    for selector in rules.drop_selectors:
+    for selector in rules.dom_drop_selectors:
         for element in root.select(selector):
             element.decompose()
     for selector in rules.extraction_cleanup_selectors:
@@ -409,13 +350,13 @@ def should_drop_html_element(
     element: Any,
     *,
     noise_profile: str | None = None,
-    rules: HtmlCleanupRules | None = None,
+    rules: CleanupPolicy | None = None,
 ) -> bool:
     cleanup_rules = rules or html_cleanup_rules(noise_profile)
     return (
         classify_dom_cleanup_node(
             element,
-            policy=cleanup_rules.policy,
+            policy=cleanup_rules,
             stage="extraction",
         ).action
         == "drop"
@@ -424,8 +365,7 @@ def should_drop_html_element(
 
 def prepare_html_extraction_tree(
     html_text: str, *, noise_profile: str | None = None
-) -> tuple[str, Any]:
-
+) -> BeautifulSoup | Tag:
     soup = BeautifulSoup(html_text, choose_parser())
     root = select_html_content_root(soup)
     classify_elements = True
@@ -437,70 +377,7 @@ def prepare_html_extraction_tree(
         noise_profile=noise_profile,
         classify_elements=classify_elements,
     )
-    return str(root), root
-
-
-def extract_html_extraction_sidecars(
-    html_text: str,
-    *,
-    noise_profile: str | None = None,
-    title: str | None = None,
-) -> dict[str, Any]:
-    cleaned_html, active_root = prepare_html_extraction_tree(
-        html_text, noise_profile=noise_profile
-    )
-    if active_root is None:
-        return {
-            "cleaned_html": cleaned_html,
-            "abstract_sections": [],
-            "section_hints": [],
-        }
-    return {
-        "cleaned_html": cleaned_html,
-        "abstract_sections": collect_html_abstract_blocks(active_root),
-        "section_hints": collect_html_section_hints(
-            active_root,
-            title=title,
-            language_hint_resolver=lambda node: html_node_language_hint(
-                node, allow_soft_hints=True
-            ),
-        ),
-    }
-
-
-def clean_html_for_extraction(
-    html_text: str, *, noise_profile: str | None = None
-) -> str:
-    cleaned_html, _ = prepare_html_extraction_tree(
-        html_text, noise_profile=noise_profile
-    )
-    return cleaned_html
-
-
-def extract_html_abstract_blocks(
-    html_text: str,
-    *,
-    noise_profile: str | None = None,
-    title: str | None = None,
-) -> list[dict[str, Any]]:
-    return list(
-        extract_html_extraction_sidecars(
-            html_text, noise_profile=noise_profile, title=title
-        )["abstract_sections"]
-    )
-
-
-def extract_html_section_hints(
-    html_text: str,
-    *,
-    noise_profile: str | None = None,
-    title: str | None = None,
-) -> list[dict[str, Any]]:
-    return list(
-        extract_html_extraction_sidecars(
-            html_text, noise_profile=noise_profile, title=title
-        )["section_hints"]
-    )
+    return root
 
 
 @formula_document
@@ -511,12 +388,10 @@ def extract_article_markdown(
     trafilatura_backend: Any = _USE_MODULE_TRAFILATURA,
     noise_profile: str | None = None,
 ) -> str:
-    active_noise_profile = _normalize_noise_profile(noise_profile)
-    cleaned_html, _ = prepare_html_extraction_tree(
-        html_text, noise_profile=active_noise_profile
-    )
+    active_noise_profile = normalize_noise_profile(noise_profile)
+    root = prepare_html_extraction_tree(html_text, noise_profile=active_noise_profile)
     return extract_article_markdown_from_cleaned_html(
-        cleaned_html,
+        str(root),
         source_url,
         trafilatura_backend=trafilatura_backend,
         noise_profile=active_noise_profile,
@@ -534,7 +409,7 @@ def extract_article_markdown_from_cleaned_html(
     raw_html: str | None = None,
 ) -> str:
     del source_url
-    active_noise_profile = _normalize_noise_profile(noise_profile)
+    active_noise_profile = normalize_noise_profile(noise_profile)
     active_trafilatura = (
         _module_trafilatura_backend()
         if trafilatura_backend is _USE_MODULE_TRAFILATURA
@@ -601,7 +476,7 @@ def clean_markdown(markdown_text: str, *, noise_profile: str | None = None) -> s
     cleaned_lines: list[str] = []
     for raw_line in markdown_text.splitlines():
         line = re.sub(r"\(\s*refs?\.\s*\)", "", raw_line, flags=re.IGNORECASE).rstrip()
-        decision = classify_markdown_cleanup_line(line, policy=cleanup_rules.policy)
+        decision = classify_markdown_cleanup_line(line, policy=cleanup_rules)
         if decision.action == "drop":
             continue
         cleaned_lines.append(line)
@@ -642,7 +517,7 @@ def _strip_title_heading(markdown_text: str, title: str) -> str:
 def _looks_like_access_block(
     text: str,
     *,
-    rules: HtmlCleanupRules | None = None,
+    rules: CleanupPolicy | None = None,
 ) -> bool:
     lowered = normalize_text(text).lower()
     if not lowered:
@@ -658,14 +533,14 @@ def _looks_like_access_block(
 def _looks_like_promo_block(
     text: str,
     *,
-    rules: HtmlCleanupRules | None = None,
+    rules: CleanupPolicy | None = None,
     noise_profile: str | None = None,
 ) -> bool:
     lowered = normalize_text(text).lower()
     if not lowered:
         return False
     cleanup_profile = rules or html_cleanup_rules(noise_profile)
-    return looks_like_markdown_promo_line(lowered, policy=cleanup_profile.policy)
+    return looks_like_markdown_promo_line(lowered, policy=cleanup_profile)
 
 
 def _looks_like_caption_block(text: str) -> bool:

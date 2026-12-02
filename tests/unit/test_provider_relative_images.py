@@ -5,9 +5,6 @@ from bs4 import BeautifulSoup
 
 from paper_fetch.providers import _ams_dom, _wiley_html
 from paper_fetch.providers._springer_markdown import extract_html_payload
-from paper_fetch.providers.atypon_browser_workflow.normalization import (
-    _normalize_special_blocks,
-)
 
 
 @pytest.mark.parametrize(
@@ -46,12 +43,6 @@ def test_source_image_hook_resolves_only_provider_remote_paths(hook, prefix):
     once = str(soup)
     hook(soup, "https://other.example/article")
     assert str(soup) == once
-
-
-def test_existing_dom_hooks_keep_the_single_container_contract():
-    soup = BeautifulSoup("<div><p>Body text.</p></div>", "html.parser")
-    assert _normalize_special_blocks(soup.div, "pnas") == []
-    assert soup.get_text() == "Body text."
 
 
 @pytest.mark.parametrize("scheme", ["http", "https"])

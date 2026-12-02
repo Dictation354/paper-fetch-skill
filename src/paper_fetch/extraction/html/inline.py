@@ -356,17 +356,6 @@ def render_html_inline_node(
     )
 
 
-def normalize_html_inline_text(value: str, *, policy: InlineTextPolicy = "body") -> str:
-    """Normalize whitespace around inline HTML fragments rendered as Markdown."""
-
-    return render_inline_tokens(
-        inline_markdown_tokens(value, parse_citations=True),
-        policy=policy,
-        collapse_newlines=True,
-        break_render="<br>",
-    )
-
-
 def render_inline_tokens(
     tokens: Sequence[InlineToken],
     *,

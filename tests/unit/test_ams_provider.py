@@ -381,7 +381,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
 
     def test_ams_formula_asset_extractor_uses_lazy_formula_image(self) -> None:
         html = """
-        <article>
+        <article id="articleBody">
           <figure>
             <img
               data-image-src="/view/journals/hydr/20/1/images/inline-jhm-d-18-0159_1-f1.jpg"
@@ -645,7 +645,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
         _, extraction = extract_atypon_browser_workflow_markdown(
             f"""<html><head>
               <meta name="citation_reference" content="Stale meta reference">
-            </head><body><article><section><h2>Measurements</h2><p>{prose}</p></section>
+            </head><body><article id="articleBody"><section><h2>Measurements</h2><p>{prose}</p></section>
               <section data-title="References">
                 <ol><li>Numbered Reference (2024). https://doi.org/10.1175/example</li></ol>
               </section>

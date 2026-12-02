@@ -13,7 +13,6 @@ from typing import Any, cast
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.landing import REDIRECT_STATUS_CODES
 from ..extraction.html.provider_rules import (
-    ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
     WILEY_FORMULA_CONTAINER_TOKENS,
     WILEY_FRONT_MATTER_EXACT_TEXTS,
     WILEY_SITE_RULE_OVERRIDES,
@@ -739,7 +738,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
         front_matter=ProviderFrontMatterRules(
             exact_texts=WILEY_FRONT_MATTER_EXACT_TEXTS,
-            contains_tokens=ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
         ),
     ),
     sources=_PROVIDER_DEFINITION.sources,

@@ -130,42 +130,6 @@ def is_tex_formula_script_node(node: Any) -> bool:
     )
 
 
-def formula_node_identity_text(node: Any) -> str:
-    if not isinstance(node, Tag):
-        return ""
-    attrs = getattr(node, "attrs", None) or {}
-    parts = [normalize_text(str(node.name or ""))]
-    for key in (
-        "id",
-        "class",
-        "role",
-        "data-test",
-        "data-type",
-        "data-container-section",
-    ):
-        value = attrs.get(key)
-        if isinstance(value, (list, tuple, set)):
-            parts.extend(normalize_text(str(item)) for item in value)
-        else:
-            parts.append(normalize_text(str(value or "")))
-    return " ".join(part.lower() for part in parts if part)
-
-
-def formula_ancestor_identity_text(node: Any, *, max_depth: int = 6) -> str:
-    parts: list[str] = []
-    current: Any = node
-    depth = 0
-    while isinstance(current, Tag) and depth < max_depth:
-        parts.append(formula_node_identity_text(current))
-        current = (
-            current.parent
-            if isinstance(getattr(current, "parent", None), Tag)
-            else None
-        )
-        depth += 1
-    return " ".join(part for part in parts if part)
-
-
 def _has_formula_container_identity(
     node: Any, *, noise_profile: str | None = None, max_depth: int = 6
 ) -> bool:

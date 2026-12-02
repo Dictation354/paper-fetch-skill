@@ -92,12 +92,6 @@ def extract_authors(html_text: str) -> list[str]:
     return list(parse_html_metadata(html_text, "").get("authors") or [])
 
 
-def _node_text(node: Tag | None) -> str:
-    if not isinstance(node, Tag):
-        return ""
-    return normalize_text(node.get_text(" ", strip=True))
-
-
 def _article_root(soup: BeautifulSoup) -> Tag | None:
     for selector in (
         "#itemFullTextId",
@@ -127,7 +121,7 @@ def _normalize_section_headings(container: Tag) -> None:
         title = divider.select_one(":scope > .tl-main-part.title")
         if title is not None:
             title.name = "h2"
-            display = _node_text(title)
+            display = short_text(title)
             if display.casefold() in {
                 "summary points",
                 "future issues",
@@ -292,7 +286,7 @@ def _normalize_tables(container: Tag) -> None:
                 if isinstance(node, Tag):
                     node.decompose()
         for label in list(caption.select(".table-label")):
-            text = _node_text(label)
+            text = short_text(label)
             if text:
                 replacement = _new_tag_like(label, "p", f"**{text}**")
                 replacement["data-paper-fetch-markdown"] = "1"
@@ -322,7 +316,7 @@ def _same_abstract_preview(preview: Tag, embedded: Tag) -> bool:
     if (
         label
         and embedded_label
-        and _node_text(label).casefold() == _node_text(embedded_label).casefold()
+        and short_text(label).casefold() == short_text(embedded_label).casefold()
     ):
         label.decompose()
     content = [
@@ -429,7 +423,7 @@ def _article_dom(soup: BeautifulSoup, source_url: str) -> Tag:
             continue
         tail = front.select(":scope > .articleSection")[-2:]
         headings = [
-            _node_text(
+            short_text(
                 n.select_one(":scope > .articleSection .sectionDivider > .title")
             ).casefold()
             for n in tail
@@ -453,7 +447,7 @@ def _article_dom(soup: BeautifulSoup, source_url: str) -> Tag:
         if (
             label is not None
             and "tl-lowest-section" in label.get("class", ())
-            and _node_text(label).casefold() == "keywords"
+            and short_text(label).casefold() == "keywords"
         ):
             group.insert(0, label.extract())
     for styled in article.select(".jp-sub, .jp-sup, .jp-italic, .jp-bold"):
@@ -476,18 +470,18 @@ def _article_dom(soup: BeautifulSoup, source_url: str) -> Tag:
     for formula in article.select(".disp-formula"):
         label = formula.find(class_="label", recursive=False)
         if isinstance(label, Tag):
-            formula.insert_before(_new_tag_like(label, "p", _node_text(label)))
+            formula.insert_before(_new_tag_like(label, "p", short_text(label)))
             label.decompose()
         formula["data-paper-fetch-nonprose"] = "1"
     _normalize_section_headings(article)
     for heading in article.select(".article-abstract h2"):
-        if _node_text(heading).casefold() == "abstract":
+        if short_text(heading).casefold() == "abstract":
             heading.string = "Abstract"
     for link in article.select("#supplementary_data_contents p a[href]"):
         target = urlsplit(link["href"])
         if (
             target.path.startswith("/deliver/fulltext/")
-            and _node_text(link).casefold() == "download video file"
+            and short_text(link).casefold() == "download video file"
         ):
             link.string = target.path.rsplit("/", 1)[-1]
     for player in article.select("#supplementary_data_contents iframe[src]"):
@@ -526,7 +520,7 @@ def _take_references(root: Tag, source_url: str) -> list[dict[str, Any]]:
         ref = node.extract()
         for tool in ref.select(_REFERENCE_TOOLS):
             if tool.name != "a" or (
-                _node_text(tool).casefold() == "[crossref]"
+                short_text(tool).casefold() == "[crossref]"
                 and extract_doi(str(tool.get("href") or ""))
             ):
                 tool.decompose()
@@ -576,9 +570,9 @@ def _take_references(root: Tag, source_url: str) -> list[dict[str, Any]]:
                     and (value := extract_doi(link["href"]))
                 ),
                 None,
-            ) or extract_doi(_node_text(ref))
-        title = _node_text(ref.select_one(".reference-article-title")) or None
-        year = _node_text(ref.select_one(".reference-year")) or None
+            ) or extract_doi(short_text(ref))
+        title = short_text(ref.select_one(".reference-article-title")) or None
+        year = short_text(ref.select_one(".reference-year")) or None
         references.append(
             {
                 "raw": f"{len(references) + 1}. {raw}",
@@ -779,7 +773,7 @@ def extract_markdown(
     extracted_assets = _extract_assets_from_scopes(
         str(article), supplementary, html_text, source_url, asset_profile="all"
     )
-    length = len(_node_text(article))
+    length = len(short_text(article))
     diagnostics = HtmlQualityAssessor("annualreviews").assess(
         markdown,
         {

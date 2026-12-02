@@ -10,7 +10,7 @@ from copy import deepcopy
 from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 
-from ..formula.validation import capture_formula_diagnostics, formula_document
+from ..formula.validation import formula_document
 from ..models import Section, SemanticLosses
 from ..models.render import render_section
 from ..publication_dates import PublicationDate, publication_date
@@ -24,7 +24,6 @@ from ..xml_security import XmlParseFailure, parse_xml
 from ._article_markdown_common import (
     _normalize_xml_character_data,
     child_text,
-    collect_conversion_notes,
     first_child,
     first_descendant,
     iter_children,
@@ -36,7 +35,7 @@ from ._article_markdown_common import (
     render_inline_text,
     render_table_block,
     split_xml_inline_blocks,
-    table_entry_semantic_count,
+    xml_conversion_diagnostics,
     xml_local_name,
 )
 from ._article_markdown_jats_blocks import (
@@ -1115,41 +1114,9 @@ def parse_jats_xml(
     if references:
         metadata["references"] = references
 
-    conversion_notes = collect_conversion_notes(
-        table_entries=table_entries,
-        formula_notes=[
-            str(result.note)
-            for result in formula_renders
-            if normalize_text(str(result.note or ""))
-        ],
+    semantic_losses, conversion_notes = xml_conversion_diagnostics(
+        table_entries, formula_renders
     )
-    semantic_losses = SemanticLosses(
-        table_fallback_count=sum(
-            table_entry_semantic_count(
-                entry,
-                "_table_fallback_count",
-            )
-            for entry in table_entries
-        ),
-        table_layout_degraded_count=sum(
-            table_entry_semantic_count(
-                entry,
-                "_table_layout_degraded_count",
-            )
-            for entry in table_entries
-        ),
-        formula_fallback_count=sum(
-            1
-            for result in formula_renders
-            if getattr(result, "fallback_kind", None) == "fallback"
-        ),
-        formula_missing_count=sum(
-            1
-            for result in formula_renders
-            if getattr(result, "fallback_kind", None) == "missing"
-        ),
-    )
-    capture_formula_diagnostics(semantic_losses)
     return JatsExtraction(
         metadata=metadata,
         abstract_sections=abstract_sections,

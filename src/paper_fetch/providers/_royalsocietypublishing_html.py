@@ -25,6 +25,7 @@ from ..extraction.html.assets.silverchair import (
 )
 from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
+from ..extraction.html.shared import short_text
 from ..extraction.markdown_render.formulas import (
     normalize_tex_formula_text,
     render_html_formula_container,
@@ -214,7 +215,7 @@ def _replace_display_formula(node: Tag, label_node: Tag | None) -> bool:
         math_text = normalize_tex_formula_text(math_node.get_text("", strip=False))
     if not math_text:
         return False
-    label = _node_text(label_node)
+    label = short_text(label_node)
     prefix = f"Equation {label}: " if label else "Equation: "
     node.name = "p"
     node.clear()
@@ -337,8 +338,8 @@ def _parse_html_reference_node(node: Tag, source_url: str) -> dict[str, Any] | N
     doi = _reference_doi(node) or extract_doi(ref.get_text(" ", strip=True))
     return {
         "raw": raw,
-        "title": _node_text(title_node) or None,
-        "year": _node_text(year_node) or None,
+        "title": short_text(title_node) or None,
+        "year": short_text(year_node) or None,
         "doi": doi or None,
     }
 
@@ -393,12 +394,6 @@ def extract_authors(html_text: str) -> list[str]:
     return list(metadata.get("authors") or [])
 
 
-def _node_text(node: Tag | None) -> str:
-    if not isinstance(node, Tag):
-        return ""
-    return normalize_text(node.get_text(" ", strip=True))
-
-
 def _figure_page_url(node: Tag, source_url: str) -> str:
     for anchor in node.find_all("a", href=True):
         href = normalize_text(str(anchor.get("href") or ""))
@@ -427,7 +422,7 @@ def _royal_figure_basename(value: str) -> str:
 
 
 def _figure_asset(node: Tag, source_url: str) -> dict[str, str] | None:
-    label = _node_text(node.select_one(".fig-label")) or "Figure"
+    label = short_text(node.select_one(".fig-label")) or "Figure"
     label = label.rstrip(".")
 
     caption_node = node.select_one(".fig-caption")

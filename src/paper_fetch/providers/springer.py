@@ -33,13 +33,8 @@ from ..extraction.html.landing import (
 )
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.provider_rules import (
-    SPRINGER_NATURE_CHROME_ATTR_TOKENS,
-    SPRINGER_NATURE_CHROME_SECTION_HEADINGS,
     SPRINGER_NATURE_DISPLAY_FORMULA_SELECTORS,
     SPRINGER_NATURE_FORMULA_CONTAINER_TOKENS,
-    SPRINGER_NATURE_LICENSE_LINK_HOSTS,
-    SPRINGER_NATURE_LICENSE_LINK_PATH_PREFIXES,
-    SPRINGER_NATURE_LICENSE_WORD_LIMIT,
     SPRINGER_NATURE_MARKDOWN_PROMO_TOKENS,
     SPRINGER_NATURE_SUPPLEMENTARY_TEXT_TOKENS,
     ProviderAssetRules,
@@ -48,6 +43,7 @@ from ..extraction.html.provider_rules import (
     ProviderHeadingRules,
     ProviderHtmlRules,
 )
+from ..extraction.html.shared import short_text
 from ..extraction.html.signals import summarize_html
 from ..extraction.html.tables import (
     render_table_markdown,
@@ -493,12 +489,6 @@ def _finalize_springer_abstract_only_article(
     return article
 
 
-def _springer_short_text(node: Tag | BeautifulSoup | None) -> str:
-    if node is None:
-        return ""
-    return normalize_text(node.get_text(" ", strip=True))
-
-
 def _springer_strip_table_label(text: str, label: str) -> str:
     label_text = normalize_text(label).rstrip(".")
     if not label_text:
@@ -511,15 +501,15 @@ def _springer_table_label(node: Tag | BeautifulSoup, *, fallback: str = "Table")
     for selector in SPRINGER_TABLE_CAPTION_SELECTORS:
         candidate = node.select_one(selector)
         if isinstance(candidate, Tag):
-            text = _springer_short_text(candidate)
+            text = short_text(candidate)
             match = SPRINGER_TABLE_LABEL_PATTERN.search(text)
             if match:
                 return f"{table_label_prefix_for_match(match.group('prefix'))} {match.group('number')}."
     if isinstance(node, BeautifulSoup) and isinstance(node.title, Tag):
-        match = SPRINGER_TABLE_LABEL_PATTERN.search(_springer_short_text(node.title))
+        match = SPRINGER_TABLE_LABEL_PATTERN.search(short_text(node.title))
         if match:
             return f"{table_label_prefix_for_match(match.group('prefix'))} {match.group('number')}."
-    match = SPRINGER_TABLE_LABEL_PATTERN.search(_springer_short_text(node))
+    match = SPRINGER_TABLE_LABEL_PATTERN.search(short_text(node))
     if match:
         return f"{table_label_prefix_for_match(match.group('prefix'))} {match.group('number')}."
     return fallback
@@ -529,11 +519,11 @@ def _springer_table_caption(node: Tag | BeautifulSoup, label: str) -> str:
     for selector in SPRINGER_TABLE_CAPTION_SELECTORS:
         candidate = node.select_one(selector)
         if isinstance(candidate, Tag):
-            text = _springer_strip_table_label(_springer_short_text(candidate), label)
+            text = _springer_strip_table_label(short_text(candidate), label)
             if text:
                 return text
     if isinstance(node, BeautifulSoup) and isinstance(node.title, Tag):
-        text = _springer_strip_table_label(_springer_short_text(node.title), label)
+        text = _springer_strip_table_label(short_text(node.title), label)
         if text:
             return text
     return ""
@@ -2198,11 +2188,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
         cleanup=ProviderCleanupRules(
             markdown_promo_tokens=SPRINGER_NATURE_MARKDOWN_PROMO_TOKENS,
-            chrome_section_headings=SPRINGER_NATURE_CHROME_SECTION_HEADINGS,
-            chrome_attr_tokens=SPRINGER_NATURE_CHROME_ATTR_TOKENS,
-            license_link_hosts=SPRINGER_NATURE_LICENSE_LINK_HOSTS,
-            license_link_path_prefixes=SPRINGER_NATURE_LICENSE_LINK_PATH_PREFIXES,
-            license_word_limit=SPRINGER_NATURE_LICENSE_WORD_LIMIT,
         ),
         formula=ProviderFormulaRules(
             container_tokens=SPRINGER_NATURE_FORMULA_CONTAINER_TOKENS,

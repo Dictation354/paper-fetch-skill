@@ -173,8 +173,11 @@ def test_xml_article_notes_keep_source_labels_and_table_notes_stay_out():
         xml_path=Path("a.xml"),
         assets=[],
     )
-    body = "\n".join(structure.body_lines)
-    notes = body.split("### Article notes", 1)[1]
+    notes = "\n".join(
+        section.text
+        for section in structure.body_sections
+        if section.kind == "back_matter"
+    )
     assert "1 " in notes and "Permanent address." in notes
     assert "* Special issue." in notes and "Table only." not in notes
 
@@ -258,7 +261,9 @@ def test_xml_navigation_keeps_nested_formula_and_article_note_targets():
         xml_path=Path("a.xml"),
         assets=[],
     )
-    md = finalize_markdown("\n".join(structure.body_lines))
+    md = finalize_markdown(
+        "\n".join(section.text for section in structure.body_sections)
+    )
     assert "[equation](#elsevier-eq1)" in md and "[note](#elsevier-fn1)" in md
     assert md.count('id="elsevier-eq1"') == md.count('id="elsevier-fn1"') == 1
 

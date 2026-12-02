@@ -53,14 +53,18 @@ def test_springer_ethics_hint_requires_methods_dom_ancestor():
 
 @pytest.mark.parametrize("publisher, padded", [("science", True), ("pnas", False)])
 def test_table_padding_is_science_only(publisher, padded):
-    from paper_fetch.providers.atypon_browser_workflow.normalization import (
-        _normalize_table_blocks,
+    from paper_fetch.providers.atypon_browser_workflow import (
+        extract_browser_workflow_markdown,
     )
 
-    soup = BeautifulSoup(
-        "<article><table><tr><th>A</th><th>B</th></tr><tr><td>source</td></tr></table></article>",
-        "lxml",
+    prose = "<p>" + "The experiment measured several distinct values. " * 22 + "</p>"
+    html = (
+        "<article><div id='bodymatter'><section><h2>Results</h2>"
+        + prose
+        + "<table><tr><th>A</th><th>B</th></tr><tr><td>source</td></tr></table></section></div></article>"
     )
-    entries = _normalize_table_blocks(soup.article, publisher)
-    assert len(entries) == 1
-    assert ("missing trailing cells are left blank" in entries[0]["markdown"]) is padded
+    markdown, _ = extract_browser_workflow_markdown(
+        html, "https://example.org/article", publisher, metadata={"title": "Paper"}
+    )
+    assert "source" in markdown
+    assert ("missing trailing cells are left blank" in markdown) is padded

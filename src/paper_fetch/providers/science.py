@@ -4,13 +4,9 @@ from __future__ import annotations
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
-    ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
     SCIENCE_FRONT_MATTER_EXACT_TEXTS,
     SCIENCE_FRONT_MATTER_PUBLICATION_KEYWORDS,
-    SCIENCE_POST_CONTENT_BREAK_TOKENS,
     SCIENCE_SITE_RULE_OVERRIDES,
-    DomHooks,
-    ProviderCleanupRules,
     ProviderFrontMatterRules,
     ProviderHtmlRules,
 )
@@ -55,9 +51,6 @@ PROVIDER_BUNDLE = ProviderBundle(
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
         aliases=_PROVIDER_DEFINITION.rules_aliases,
-        cleanup=ProviderCleanupRules(
-            post_content_break_tokens=SCIENCE_POST_CONTENT_BREAK_TOKENS,
-        ),
         availability=AvailabilityPolicy(
             paywall_gate_selectors="#bodymatter > .core-container > .denial-block",
             paywall_gate_pattern=r"view all access options to continue reading this article",
@@ -70,11 +63,7 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
         front_matter=ProviderFrontMatterRules(
             exact_texts=SCIENCE_FRONT_MATTER_EXACT_TEXTS,
-            contains_tokens=ATYPON_FRONT_MATTER_CONTAINS_TOKENS,
             publication_keywords=SCIENCE_FRONT_MATTER_PUBLICATION_KEYWORDS,
-        ),
-        dom_hooks=DomHooks(
-            render_table=_science_html.render_table_with_missing_trailing_cells,
         ),
     ),
     sources=_PROVIDER_DEFINITION.sources,

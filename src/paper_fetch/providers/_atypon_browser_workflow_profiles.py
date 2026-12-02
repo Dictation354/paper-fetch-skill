@@ -3,16 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import cache
 from importlib import import_module
 from types import ModuleType
 from typing import Any
 
-from ..extraction.html.provider_rules import (
-    DomHooks,
-    provider_html_rules,
-)
 from ..provider_catalog import (
     provider_base_domains,
     provider_crossref_pdf_position,
@@ -53,7 +49,6 @@ __all__ = [
 class PublisherProfile:
     name: str
     hosts: tuple[str, ...]
-    dom_hooks: DomHooks = field(default_factory=DomHooks)
     extract_source_markdown: Callable[..., tuple[str, dict[str, Any]]] | None = None
     refine_selected_container: Callable[..., Any] | None = None
     extract_asset_html_scopes: Callable[..., tuple[str, str]] | None = None
@@ -115,12 +110,10 @@ def publisher_profile(publisher: str | None) -> PublisherProfile:
     module = _publisher_module(normalized)
     if module is None:
         return GENERIC_PROFILE
-    rules = provider_html_rules(normalized)
     if normalized == "ams":
         return PublisherProfile(
             name=normalized,
             hosts=provider_domains(normalized),
-            dom_hooks=rules.dom_hooks,
             extract_source_markdown=_ams_markdown.extract_source_markdown,
             refine_selected_container=_ams_dom.refine_selected_container,
             extract_asset_html_scopes=_ams_assets.extract_asset_html_scopes,
@@ -129,7 +122,6 @@ def publisher_profile(publisher: str | None) -> PublisherProfile:
     return PublisherProfile(
         name=normalized,
         hosts=provider_domains(normalized),
-        dom_hooks=rules.dom_hooks,
         extract_source_markdown=getattr(module, "extract_source_markdown", None),
         refine_selected_container=getattr(module, "refine_selected_container", None),
         extract_asset_html_scopes=getattr(module, "extract_asset_html_scopes", None),

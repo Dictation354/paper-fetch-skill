@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Iterator, Mapping, Sequence
 from copy import deepcopy
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ..extraction.markdown_render.figures import add_figure_once, render_figure_block
 from ..extraction.markdown_render.tables import (
@@ -21,7 +21,7 @@ from ..extraction.markdown_render.tables import (
 )
 from ..extraction.table_grid import TableConversionStatus
 from ..markdown.math import protect_markdown_math, restore_markdown_math
-from ..utils import format_paper_stem, normalize_text
+from ..utils import normalize_text
 from ._article_markdown_xml import (
     child_text,
     first_child,
@@ -29,6 +29,11 @@ from ._article_markdown_xml import (
     normalize_compact_text,
     xml_local_name,
 )
+
+if TYPE_CHECKING:
+    from ..models import SemanticLosses
+    from ._article_markdown_math import FormulaRenderResult
+
 
 XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
 XLINK_TITLE = "{http://www.w3.org/1999/xlink}title"
@@ -42,13 +47,11 @@ __all__ = [
     "add_figure_once",
     "add_table_once",
     "child_text",
-    "collect_conversion_notes",
     "fallback_table_heading",
     "first_child",
     "first_descendant",
     "iter_children",
     "iter_descendants",
-    "make_markdown_path",
     "normalize_compact_text",
     "normalize_inline_markup_text",
     "normalize_lines",
@@ -62,7 +65,7 @@ __all__ = [
     "render_table_block",
     "split_xml_inline_blocks",
     "table_conversion_note",
-    "table_entry_semantic_count",
+    "xml_conversion_diagnostics",
     "xml_local_name",
 ]
 
@@ -389,17 +392,6 @@ def path_relative_to(base_dir: Path, target_path: str | Path) -> str:
     return urllib.parse.quote(relative.as_posix(), safe="/._-")
 
 
-def make_markdown_path(
-    output_dir: Path,
-    doi: str,
-    title: str | None,
-    *,
-    authors: list[str] | None = None,
-    year: str | None = None,
-) -> Path:
-    return output_dir / f"{format_paper_stem(authors, year, title, doi=doi)}.md"
-
-
 def fallback_table_heading(raw_value: str | None) -> str:
     normalized = normalize_text(raw_value)
     if not normalized:
@@ -429,7 +421,7 @@ def table_conversion_note(status: TableConversionStatus) -> str | None:
     return None
 
 
-def table_entry_semantic_count(
+def _table_entry_semantic_count(
     entry: Mapping[str, Any],
     field: str,
 ) -> int:
@@ -459,15 +451,17 @@ def normalize_lines(lines: list[str]) -> str:
     return "\n".join(cleaned).strip() + "\n"
 
 
-def collect_conversion_notes(
-    *,
-    table_entries: Sequence[Mapping[str, Any]] | None = None,
-    formula_notes: list[str] | None = None,
-) -> list[str]:
+def xml_conversion_diagnostics(
+    table_entries: Sequence[Mapping[str, Any]],
+    formula_renders: Sequence[FormulaRenderResult],
+) -> tuple[SemanticLosses, list[str]]:
+    from ..formula.validation import capture_formula_diagnostics
+    from ..models import SemanticLosses
+
     notes: list[str] = []
     seen: set[tuple[str, str]] = set()
 
-    for entry in table_entries or []:
+    for entry in table_entries:
         heading = normalize_text(str(entry.get("heading") or ""))
         messages = []
         for message in [
@@ -490,8 +484,8 @@ def collect_conversion_notes(
             else:
                 notes.append(f"- {message}")
 
-    for note in formula_notes or []:
-        normalized = normalize_text(note)
+    for formula in formula_renders:
+        normalized = normalize_text(formula.note)
         if not normalized:
             continue
         key = ("", normalized)
@@ -500,4 +494,21 @@ def collect_conversion_notes(
         seen.add(key)
         notes.append(f"- {normalized}")
 
-    return notes
+    losses = SemanticLosses(
+        table_fallback_count=sum(
+            _table_entry_semantic_count(entry, "_table_fallback_count")
+            for entry in table_entries
+        ),
+        table_layout_degraded_count=sum(
+            _table_entry_semantic_count(entry, "_table_layout_degraded_count")
+            for entry in table_entries
+        ),
+        formula_fallback_count=sum(
+            result.fallback_kind == "fallback" for result in formula_renders
+        ),
+        formula_missing_count=sum(
+            result.fallback_kind == "missing" for result in formula_renders
+        ),
+    )
+    capture_formula_diagnostics(losses)
+    return losses, notes

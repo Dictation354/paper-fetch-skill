@@ -20,6 +20,7 @@ from paper_fetch.common_patterns import (
 from paper_fetch.extraction.html import _metadata as html_metadata
 from paper_fetch.extraction.html import _runtime as html_runtime
 from paper_fetch.extraction.html import assets as html_assets
+from paper_fetch.extraction.html import cleanup_policy
 from paper_fetch.extraction.html import shared as html_shared
 from paper_fetch.extraction.html.assets.figures import _tag_class_tokens
 from paper_fetch.extraction.html.cleanup_policy import classify_markdown_cleanup_line
@@ -32,20 +33,18 @@ from paper_fetch.extraction.html.formula_rules import (
 from paper_fetch.extraction.html.formula_rules import (
     _class_tokens as _formula_class_tokens,
 )
-from paper_fetch.extraction.html.inline import normalize_html_inline_text
+from paper_fetch.extraction.html.inline import (
+    inline_markdown_tokens,
+    render_inline_tokens,
+)
 from paper_fetch.extraction.html.provider_rules import (
     availability_rules_for_provider,
     cleanup_policy_for_profile,
-    extraction_cleanup_selectors_for_profile,
-    extraction_drop_keywords_for_profile,
-    front_matter_contains_tokens_for_profile,
-    front_matter_exact_texts_for_profile,
-    front_matter_publication_keywords_for_profile,
-    markdown_promo_tokens_for_profile,
     provider_display_formula_selectors,
     provider_html_rules,
     provider_supplementary_text_tokens,
 )
+from paper_fetch.extraction.html.semantics import collect_html_section_hints
 from paper_fetch.extraction.html.tables import render_table_markdown
 from paper_fetch.extraction.markdown_render.figures import (
     _html_class_tokens as _markdown_figure_class_tokens,
@@ -64,11 +63,14 @@ from paper_fetch.providers._html_section_markdown import (
 from paper_fetch.providers.atypon_browser_workflow import (
     asset_scopes as atypon_browser_workflow_asset_scopes,
 )
-from paper_fetch.providers.atypon_browser_workflow import (
-    profile as atypon_browser_workflow_profile,
-)
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_scenario_asset
 from tests.support.transport import RecordedStreamTransport
+
+
+def _render_inline_text(text, *, policy="body"):
+    return render_inline_tokens(
+        inline_markdown_tokens(text, parse_citations=True), policy=policy
+    )
 
 
 class _DelayedAssetTransport(RecordedStreamTransport, HttpTransport):
@@ -1416,7 +1418,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
 </html>
 """
 
-        cleaned = html_runtime.clean_html_for_extraction(html)
+        cleaned = str(html_runtime.prepare_html_extraction_tree(html))
 
         self.assertIn("Introduction", cleaned)
         self.assertIn("Important body text.", cleaned)
@@ -1496,7 +1498,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
 
         try:
             html_runtime.should_drop_html_element = count_calls
-            cleaned = html_runtime.clean_html_for_extraction(html)
+            cleaned = str(html_runtime.prepare_html_extraction_tree(html))
         finally:
             html_runtime.should_drop_html_element = original
 
@@ -1619,7 +1621,9 @@ class SharedHtmlHelperTests(unittest.TestCase):
 </html>
 """
 
-        hints = html_runtime.extract_html_section_hints(html)
+        hints = collect_html_section_hints(
+            html_runtime.prepare_html_extraction_tree(html)
+        )
 
         self.assertEqual(len(hints), 1)
         self.assertEqual(hints[0]["heading"], "Availability Statement")
@@ -1639,7 +1643,9 @@ class SharedHtmlHelperTests(unittest.TestCase):
 </html>
 """
 
-        hints = html_runtime.extract_html_section_hints(html)
+        hints = collect_html_section_hints(
+            html_runtime.prepare_html_extraction_tree(html)
+        )
 
         self.assertEqual(len(hints), 1)
         self.assertEqual(hints[0]["heading"], "Availability Statement")
@@ -1732,93 +1738,54 @@ Learn more
         generic_cleanup = html_runtime.html_cleanup_rules()
         pnas_cleanup = html_runtime.html_cleanup_rules("pnas")
 
-        self.assertIn("toolbar", generic_cleanup.policy.dom_attr_tokens)
-        self.assertIn("toolbar", pnas_cleanup.policy.dom_attr_tokens)
-        self.assertNotIn("signup-alert-ad", generic_cleanup.policy.dom_attr_tokens)
-        self.assertNotIn("signup-alert-ad", pnas_cleanup.policy.dom_attr_tokens)
+        self.assertIn("toolbar", generic_cleanup.dom_attr_tokens)
+        self.assertIn("toolbar", pnas_cleanup.dom_attr_tokens)
+        self.assertNotIn("signup-alert-ad", generic_cleanup.dom_attr_tokens)
+        self.assertNotIn("signup-alert-ad", pnas_cleanup.dom_attr_tokens)
         self.assertNotIn(
             "sign up for pnas alerts",
-            generic_cleanup.markdown_promo_tokens,
+            generic_cleanup.markdown_contains_tokens,
         )
         self.assertNotIn(
             "sign up for pnas alerts",
-            pnas_cleanup.markdown_promo_tokens,
+            pnas_cleanup.markdown_contains_tokens,
         )
 
     def test_cleanup_policy_preserves_generic_runtime_tokens(self) -> None:
         policy = cleanup_policy_for_profile(None)
 
-        self.assertEqual(policy.dom_drop_selectors, html_runtime.HTML_DROP_SELECTORS)
-        self.assertEqual(policy.dom_exact_texts, html_runtime.HTML_EXACT_NOISE_TEXTS)
-        self.assertEqual(policy.dom_prefix_texts, html_runtime.HTML_PREFIX_NOISE_TEXTS)
+        self.assertEqual(policy.dom_drop_selectors, cleanup_policy.HTML_DROP_SELECTORS)
+        self.assertEqual(policy.dom_exact_texts, cleanup_policy.HTML_EXACT_NOISE_TEXTS)
         self.assertEqual(
-            policy.markdown_exact_texts, html_runtime.MARKDOWN_EXACT_NOISE_TEXTS
+            policy.dom_prefix_texts, cleanup_policy.HTML_PREFIX_NOISE_TEXTS
         )
         self.assertEqual(
-            policy.markdown_prefix_texts, html_runtime.MARKDOWN_PREFIX_NOISE_TEXTS
+            policy.markdown_exact_texts, cleanup_policy.MARKDOWN_EXACT_NOISE_TEXTS
         )
         self.assertEqual(
-            policy.markdown_short_tokens, html_runtime.MARKDOWN_SHORT_NOISE_TOKENS
+            policy.markdown_prefix_texts, cleanup_policy.MARKDOWN_PREFIX_NOISE_TEXTS
+        )
+        self.assertEqual(
+            policy.markdown_short_tokens, cleanup_policy.MARKDOWN_SHORT_NOISE_TOKENS
         )
 
     def test_cleanup_policy_preserves_provider_markdown_promo_tokens(self) -> None:
         pnas_policy = cleanup_policy_for_profile("pnas")
 
-        self.assertEqual(
-            markdown_promo_tokens_for_profile("pnas"),
-            pnas_policy.markdown_contains_tokens,
-        )
         self.assertIn("learn more", pnas_policy.markdown_contains_tokens)
         self.assertNotIn(
             "sign up for pnas alerts", pnas_policy.markdown_contains_tokens
-        )
-        self.assertEqual(
-            provider_html_rules("pnas").cleanup.markdown_promo_tokens,
-            pnas_policy.provider_markdown_promo_tokens,
-        )
-
-    def test_cleanup_policy_preserves_provider_front_matter_tokens(self) -> None:
-        science_policy = cleanup_policy_for_profile("science")
-
-        self.assertEqual(
-            front_matter_exact_texts_for_profile("science"),
-            science_policy.front_matter_exact_texts,
-        )
-        self.assertEqual(
-            front_matter_contains_tokens_for_profile("science"),
-            science_policy.front_matter_contains_tokens,
-        )
-        self.assertEqual(
-            front_matter_publication_keywords_for_profile("science"),
-            science_policy.front_matter_publication_keywords,
         )
 
     def test_cleanup_policy_preserves_ieee_extraction_cleanup_selectors(self) -> None:
         ieee_policy = cleanup_policy_for_profile("ieee")
 
-        self.assertEqual(
-            extraction_cleanup_selectors_for_profile("ieee"),
-            ieee_policy.extraction_cleanup_selectors,
-        )
-        self.assertEqual(
-            extraction_drop_keywords_for_profile("ieee"),
-            ieee_policy.extraction_drop_keywords,
-        )
+        self.assertIn("document-actions", ieee_policy.dom_attr_tokens)
         self.assertIn(".document-actions", ieee_policy.extraction_cleanup_selectors)
         self.assertIn(
             "document-actions",
             availability_rules_for_provider("ieee").container_rules.drop_keywords,
         )
-
-    def test_cleanup_policy_exposes_springer_nature_chrome_policy(self) -> None:
-        policy = cleanup_policy_for_profile("springer_nature")
-
-        self.assertIn("open access", policy.chrome_section_headings)
-        self.assertIn("rights and permissions", policy.chrome_section_headings)
-        self.assertIn("article-actions", policy.chrome_attr_tokens)
-        self.assertEqual(policy.license_link_hosts, ("creativecommons.org",))
-        self.assertEqual(policy.license_link_path_prefixes, ("/licenses/",))
-        self.assertEqual(policy.license_word_limit, 180)
 
     def test_ams_gallery_controls_are_scoped_to_the_source_object(self) -> None:
         from paper_fetch.providers._ams_dom import _drop_ams_chrome
@@ -1871,9 +1838,9 @@ Learn more
             )
         )
         self.assertFalse(
-            atypon_browser_workflow_profile._looks_like_publication_watermark(
+            html_runtime._looks_like_publication_watermark(
                 "PNAS Nexus",
-                publisher="pnas",
+                noise_profile="pnas",
             )
         )
         self.assertFalse(
@@ -1907,12 +1874,6 @@ Learn more
                     html_runtime._looks_like_publication_watermark(
                         text,
                         noise_profile=profile,
-                    )
-                )
-                self.assertFalse(
-                    atypon_browser_workflow_profile._looks_like_publication_watermark(
-                        text,
-                        publisher=profile,
                     )
                 )
 
@@ -1964,66 +1925,50 @@ Learn more
         raw_text = "CO <sub> 2 </sub> emission </sup> +"
 
         self.assertEqual(
-            normalize_html_inline_text("CO <sub> 2 </sub> emissions"),
+            _render_inline_text("CO <sub> 2 </sub> emissions"),
             "CO<sub>2</sub> emissions",
         )
         self.assertEqual(
-            normalize_html_inline_text("m <sup> -2 </sup> )", policy="body"),
+            _render_inline_text("m <sup> -2 </sup> )", policy="body"),
             "m<sup>-2</sup>)",
         )
         self.assertEqual(
-            normalize_html_inline_text("m <sup> -2 </sup> )", policy="table_cell"),
+            _render_inline_text("m <sup> -2 </sup> )", policy="table_cell"),
             "m<sup>-2</sup> )",
         )
         self.assertEqual(
-            normalize_html_inline_text(raw_text, policy="heading"),
+            _render_inline_text(raw_text, policy="heading"),
             "CO<sub>2</sub> emission</sup>+",
         )
 
     def test_inline_normalization_preserves_isotope_superscript_spacing(self) -> None:
         self.assertEqual(
-            normalize_html_inline_text("gas of <sup>6</sup>Li atoms"),
+            _render_inline_text("gas of <sup>6</sup>Li atoms"),
             "gas of <sup>6</sup>Li atoms",
         )
         self.assertEqual(
-            normalize_html_inline_text("states of <sup>6</sup>Li"),
+            _render_inline_text("states of <sup>6</sup>Li"),
             "states of <sup>6</sup>Li",
         )
 
     def test_inline_normalization_tightens_high_confidence_sup_sub_spacing(
         self,
     ) -> None:
+        self.assertEqual(_render_inline_text("[ <sup>17</sup>]"), "[<sup>17</sup>]")
+        self.assertEqual(_render_inline_text("m <sup> -2 </sup>"), "m<sup>-2</sup>")
+        self.assertEqual(_render_inline_text("km <sup>2</sup>"), "km<sup>2</sup>")
+        self.assertEqual(_render_inline_text("CO <sub>2</sub>"), "CO<sub>2</sub>")
+        self.assertEqual(_render_inline_text("H <sub>2</sub>O"), "H<sub>2</sub>O")
+        self.assertEqual(_render_inline_text("kg <sup>-1</sup>"), "kg<sup>-1</sup>")
+        self.assertEqual(_render_inline_text("AB <sub>3</sub>"), "AB<sub>3</sub>")
+        self.assertEqual(_render_inline_text("x <sup>2</sup>"), "x<sup>2</sup>")
+        self.assertEqual(_render_inline_text("*h* <sub>0</sub>"), "*h*<sub>0</sub>")
         self.assertEqual(
-            normalize_html_inline_text("[ <sup>17</sup>]"), "[<sup>17</sup>]"
-        )
-        self.assertEqual(
-            normalize_html_inline_text("m <sup> -2 </sup>"), "m<sup>-2</sup>"
-        )
-        self.assertEqual(
-            normalize_html_inline_text("km <sup>2</sup>"), "km<sup>2</sup>"
-        )
-        self.assertEqual(
-            normalize_html_inline_text("CO <sub>2</sub>"), "CO<sub>2</sub>"
-        )
-        self.assertEqual(
-            normalize_html_inline_text("H <sub>2</sub>O"), "H<sub>2</sub>O"
-        )
-        self.assertEqual(
-            normalize_html_inline_text("kg <sup>-1</sup>"), "kg<sup>-1</sup>"
-        )
-        self.assertEqual(
-            normalize_html_inline_text("AB <sub>3</sub>"), "AB<sub>3</sub>"
-        )
-        self.assertEqual(normalize_html_inline_text("x <sup>2</sup>"), "x<sup>2</sup>")
-        self.assertEqual(
-            normalize_html_inline_text("*h* <sub>0</sub>"), "*h*<sub>0</sub>"
-        )
-        self.assertEqual(
-            normalize_html_inline_text("number of <sup>6</sup>Li"),
+            _render_inline_text("number of <sup>6</sup>Li"),
             "number of <sup>6</sup>Li",
         )
         self.assertEqual(
-            normalize_html_inline_text("state of <sub>2</sub>"), "state of <sub>2</sub>"
+            _render_inline_text("state of <sub>2</sub>"), "state of <sub>2</sub>"
         )
 
     def test_inline_token_joiner_is_shared_by_body_heading_and_table_cells(

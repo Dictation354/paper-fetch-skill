@@ -5,14 +5,9 @@ from bs4 import BeautifulSoup
 from paper_fetch.extraction.markdown_render.table_format import (
     escape_markdown_table_cell,
 )
-from paper_fetch.providers._atypon_browser_workflow_postprocess import (
-    normalize_equation_markdown_blocks,
-)
 from paper_fetch.providers._html_section_markdown import render_container_markdown
 from paper_fetch.providers._ieee_html import _extract_ieee_html
-from paper_fetch.providers.atypon_browser_workflow.normalization import (
-    _normalize_special_blocks,
-)
+from paper_fetch.providers._iop_html import iop_before_inline_formula_normalization
 from paper_fetch.providers.html_springer_nature import prepare_nature_news_content
 
 
@@ -23,7 +18,7 @@ def test_browser_list_item_keeps_already_rendered_formula_link_and_scripts():
     in section <a href="#s1">1</a>, m s<sup>−1</sup>.</li></ul></article>""",
         "html.parser",
     )
-    _normalize_special_blocks(soup.article, "iop")
+    iop_before_inline_formula_normalization(soup.article)
     lines = []
     render_container_markdown(soup.article, lines, level=2)
     markdown = "\n".join(lines)
@@ -44,13 +39,6 @@ def test_ieee_literal_tex_caption_is_marked_before_character_data_escaping():
     assert r"$\Gamma _{ic}$" in markdown
     assert "$M$-PSK" in markdown
     assert r"\$" not in markdown
-
-
-def test_browser_postprocess_preserves_inline_fences_and_display_blocks():
-    text = "Before $$\\text{for $x>1$}$$ after.\n\n$$\n\nx=1\n\n$$"
-    assert normalize_equation_markdown_blocks(text) == (
-        "Before $$\\text{for $x>1$}$$ after.\n\n$$\nx=1\n$$"
-    )
 
 
 def test_table_pipe_escaping_does_not_double_existing_tex_norm_delimiters():

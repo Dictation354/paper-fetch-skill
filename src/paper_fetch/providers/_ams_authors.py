@@ -4,13 +4,11 @@ from __future__ import annotations
 
 from copy import deepcopy
 from functools import partial
-from typing import Any
 
 from bs4 import NavigableString, Tag
 
-from ..extraction.html.shared import source_selector
+from ..extraction.html.shared import short_text, source_selector
 from ..models import Section
-from ..utils import normalize_text
 from ._html_authors import (
     ATYPON_AUTHOR_NOISE_TEXT,
     AuthorExtractionPipeline,
@@ -20,12 +18,6 @@ from ._html_authors import (
     extract_selector_authors,
 )
 from ._html_section_markdown import render_retained_text_from_html
-
-
-def _ams_node_text(node: Any) -> str:
-    if not isinstance(node, Tag):
-        return ""
-    return normalize_text(node.get_text(" ", strip=True))
 
 
 def _extract_ams_property_authors(html_text: str) -> list[str]:
@@ -46,7 +38,7 @@ def _extract_ams_selector_authors(html_text: str) -> list[str]:
             ".authors a",
         ),
         ignored_text=ATYPON_AUTHOR_NOISE_TEXT,
-        node_text=_ams_node_text,
+        node_text=short_text,
         reject_email=True,
         reject_affiliation=True,
     )

@@ -1426,7 +1426,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         name=_PROVIDER_DEFINITION.rules_name,
         front_matter=ProviderFrontMatterRules(
             exact_texts=(),
-            contains_tokens=(),
             publication_keywords=("frontiers", "frontiers media"),
         ),
         availability=AvailabilityPolicy(name="frontiers"),

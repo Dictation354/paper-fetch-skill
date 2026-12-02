@@ -118,7 +118,6 @@ _ARTICLE_CONTAINER_SELECTORS = (
 )
 _ABSTRACT_SELECTORS = (
     ".html-abstract",
-    "section#html-abstract",
     "#html-abstract",
     "[id='Abstract']",
     ".art-abstract",
@@ -238,15 +237,6 @@ def _select_article_container(soup: BeautifulSoup) -> Tag | None:
         if isinstance(node, Tag) and normalize_text(node.get_text(" ", strip=True)):
             return node
     return None
-
-
-def _copy_node(node: Tag) -> Tag | None:
-    copied = copy.deepcopy(node)
-    if not isinstance(copied, Tag):
-        return None
-    wrapper = BeautifulSoup("", choose_parser())
-    wrapper.append(copied)
-    return copied
 
 
 def _merge_gallery_copies(container: Tag) -> None:
@@ -768,9 +758,7 @@ def _mdpi_html_formula_text(node: Tag) -> str:
     rendered = _render_mdpi_inline_text(content_node)
     if rendered:
         return rendered
-    copied = _copy_node(content_node)
-    if copied is None:
-        return ""
+    copied = copy.deepcopy(content_node)
     for label_node in list(copied.select("label, .l, .html-formula-number")):
         label_node.decompose()
     return normalize_text(copied.get_text(" ", strip=True))

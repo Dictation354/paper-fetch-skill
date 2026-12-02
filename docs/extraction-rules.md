@@ -880,7 +880,7 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 ### AMS HTML 必须保留完整正文并把图表图片回填原位
 
 - AMS 文章页头的作者弹窗按卡片保留姓名与完整单位，排除同卡检索提示与站外检索控件。该信息位于摘要之前，不计入主文充分性。正文有序列表保留来源给出的步骤编号；主文内仅有 References 标题的研究列表仍留在所属章节。
-- AMS HTML 要从 `#articleBody` / `.container-fulltext-display` 等完整正文容器抽取正文，保留通讯作者注记、摘要、Significance Statement、后部 section、Acknowledgments、Data availability 和书目旁注；正文中的 figure 与 image-only `.tableWrap` 要在原始位置渲染图片块与 caption；MathJax 渲染层旁边的扁平 fallback 文本不能和结构化公式重复出现；display equation 编号只来自源站明确 label 或 AMS `E...` 公式 id，`UE...` 无编号公式不合成 `Equation n.`；AMS 专用 inline renderer 要在正文和 caption 中保留 MathML、上下标和斜体变量，并保守修复上下标后 prose 括注的空格。
+- AMS HTML 从 `#contentRoot` 或 `#articleBody` 抽取正文。页面存在 `.container-fulltext-display` 时，在该全文标签页内查找。提取时保留通讯作者注记、摘要、Significance Statement、后部 section、Acknowledgments、Data availability 和书目旁注；正文中的 figure 与 image-only `.tableWrap` 要在原始位置渲染图片块与 caption；MathJax 渲染层旁边的扁平 fallback 文本不能和结构化公式重复出现；display equation 编号只来自源站明确 label 或 AMS `E...` 公式 id，`UE...` 无编号公式不合成 `Equation n.`；AMS 专用 inline renderer 要在正文和 caption 中保留 MathML、上下标和斜体变量，并保守修复上下标后 prose 括注的空格。
 - AMS 默认用 selected-browser 请求 `journals.ametsoc.org/view/...xml`；浏览器 HTML 失败或正文质量门槛不通过时，沿用同一 runtime/profile 和页面 seed 尝试 AMS `downloadpdf` PDF fallback。
 - AMS figure 资产候选必须优先使用源 HTML 的 `Download Figure` EPS/TIFF 链接，并保留网页 full-size JPG/PNG 作为回退；PowerPoint 下载项不是图片资产。EPS/TIFF 下载请求必须继承浏览器 UA/Referer，下载成功后应通过图片转换后端转成 PNG 用于 Markdown，本地同时保留原始源文件和转换元数据。
 - 代表性 HTML：

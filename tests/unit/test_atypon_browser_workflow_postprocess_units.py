@@ -10,32 +10,10 @@ from paper_fetch.providers.atypon_browser_workflow import (
 from paper_fetch.providers.atypon_browser_workflow import (
     normalization as atypon_browser_workflow_normalization,
 )
-from paper_fetch.providers.atypon_browser_workflow.postprocess import (
-    _postprocess_browser_workflow_markdown,
-)
 from tests.golden_criteria import golden_criteria_scenario_asset
 
 
 class AtyponBrowserWorkflowPostprocessUnitTests(unittest.TestCase):
-    def test_postprocess_preserves_complete_display_math_block(self) -> None:
-        markdown = _postprocess_browser_workflow_markdown(
-            """
-# Example Article
-
-## Results
-
-This body sentence establishes the main article content.
-
-$$
-E = MC^2
-$$
-            """,
-            title="Example Article",
-            publisher="wiley",
-        )
-
-        self.assertIn("$$\nE = MC^2\n$$", markdown)
-
     def test_wiley_caption_label_prefers_figure_identifier_over_caption_reference(
         self,
     ) -> None:

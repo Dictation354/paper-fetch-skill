@@ -104,22 +104,6 @@ def test_markdown_assembly_keeps_list_continuations_and_display_math(marker):
         + "\n".join(indent + line for line in equation.splitlines())
         + f"\n{indent}$$\n\n| Label | Value |\n| --- | --- |\n| sample | 28 |"
     )
-    from paper_fetch.providers.atypon_browser_workflow.postprocess import (
-        _postprocess_browser_workflow_markdown,
-    )
-
-    result = _postprocess_browser_workflow_markdown(
-        result,
-        title="Experiment",
-        publisher="pnas",
-        figure_assets=[
-            {
-                "kind": "figure",
-                "heading": "Figure 8",
-                "url": "https://publisher.example/chart.png",
-            }
-        ],
-    )
     result = _filtered_body_blocks(result, {"title": "Experiment"})["body_text"]
     article = article_from_markdown(
         source="arxiv_html",

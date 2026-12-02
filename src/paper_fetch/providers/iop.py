@@ -9,7 +9,6 @@ from typing import Any
 from ..extraction.html import decode_html
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
-    DomHooks,
     ProviderAssetRules,
     ProviderCleanupRules,
     ProviderFormulaRules,
@@ -517,9 +516,6 @@ PROVIDER_BUNDLE = ProviderBundle(
             site_rule_overrides=_iop_html.IOP_SITE_RULE_OVERRIDES,
             text_marker_signal_set=_iop_html.IOP_TEXT_MARKER_SIGNAL_SET,
             access_block_text_tokens=_iop_html.IOP_ACCESS_BLOCK_TEXT_TOKENS,
-        ),
-        dom_hooks=DomHooks(
-            before_inline_formula_normalization=_iop_html.iop_before_inline_formula_normalization,
         ),
     ),
     sources=_PROVIDER_DEFINITION.sources,

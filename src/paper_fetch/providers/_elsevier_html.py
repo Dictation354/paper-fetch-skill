@@ -47,7 +47,7 @@ from .browser_workflow.mathjax import prepare_browser_page as prepare_browser_pa
 from .browser_workflow.mathjax import restore_runtime_mathml
 
 BODY_SELECTOR = "#body"
-SUPPLEMENT_SELECTOR = ".Appendices .e-component, .appendices .e-component, .e-component, .supplementary-material, #supplementary-material"
+SUPPLEMENT_SELECTOR = ".e-component, .supplementary-material, #supplementary-material"
 REFERENCE_ITEMS = (
     "#references .references > li, .References .bib-reference, "
     ".references .bib-reference, #bibliography .bib-reference"

@@ -205,17 +205,10 @@ def _ieee_asset_identity_values(asset: Mapping[str, Any]) -> list[str]:
 
 def _ieee_asset_identity_index(
     assets: list[dict[str, Any]],
-    *,
-    fields: tuple[str, ...] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     index: dict[str, list[dict[str, Any]]] = {}
     for asset in assets:
-        values = (
-            _ieee_asset_values_for_fields(asset, fields)
-            if fields is not None
-            else _ieee_asset_identity_values(asset)
-        )
-        for value in values:
+        for value in _ieee_asset_identity_values(asset):
             bucket = index.setdefault(value, [])
             if all(existing is not asset for existing in bucket):
                 bucket.append(asset)

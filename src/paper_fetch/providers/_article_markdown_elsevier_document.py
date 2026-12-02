@@ -10,27 +10,20 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ..formula.validation import capture_formula_diagnostics, formula_document
+from ..formula.validation import formula_document
 from ..models import Reference, Section, SemanticLosses
-from ..models.render import render_section
-from ..publication_dates import citation_date
 from ..publisher_identity import extract_doi, normalize_doi
-from ..utils import _extract_year, dedupe_authors
+from ..utils import dedupe_authors
 from ..xml_security import XmlParseFailure, parse_xml
 from ._article_markdown_common import (
     child_text,
-    collect_conversion_notes,
     first_child,
     first_descendant,
     iter_children,
-    make_markdown_path,
-    normalize_lines,
+    iter_descendants,
     normalize_text,
-    path_relative_to,
-    render_figure_block,
     render_inline_text,
-    render_table_block,
-    table_entry_semantic_count,
+    xml_conversion_diagnostics,
     xml_local_name,
 )
 from ._article_markdown_elsevier import (
@@ -51,14 +44,8 @@ from ._elsevier_xml_rules import (
 @dataclass
 class ArticleStructure:
     title: str
-    doi: str
-    journal_title: str
-    published: str
-    landing_page: str
     authors: list[str]
-    xml_path: Path
     abstract_lines: list[str]
-    body_lines: list[str]
     figure_entries: list[dict[str, Any]]
     table_entries: list[dict[str, Any]]
     supplement_entries: list[dict[str, Any]]
@@ -70,14 +57,6 @@ class ArticleStructure:
     keywords: list[str]
     abstract_sections: list[dict[str, Any]]
     body_sections: list[Section]
-
-
-def _iter_elements_by_local_name(root: ET.Element, local_name: str) -> list[ET.Element]:
-    return [
-        element
-        for element in root.iter()
-        if isinstance(element.tag, str) and xml_local_name(element.tag) == local_name
-    ]
 
 
 def _extract_author_name(author_node: ET.Element) -> str:
@@ -97,7 +76,7 @@ def _extract_author_name(author_node: ET.Element) -> str:
 def extract_article_authors(root: ET.Element) -> list[str]:
     authors: list[str] = []
     parents = {child: parent for parent in root.iter() for child in parent}
-    for author_group in _iter_elements_by_local_name(root, "author-group"):
+    for author_group in iter_descendants(root, "author-group"):
         ancestor = parents.get(author_group)
         editorial_group = False
         while ancestor is not None:
@@ -185,7 +164,7 @@ def _extract_reference_source(host: ET.Element | None) -> str:
     if book is not None:
         editors = [
             name
-            for editor in _iter_elements_by_local_name(book, "editor")
+            for editor in iter_descendants(book, "editor")
             if (name := _extract_author_name(editor))
         ]
         if editors:
@@ -291,7 +270,7 @@ def _xml_reference_source(
 def extract_elsevier_references(root: ET.Element) -> list[Reference]:
     references: list[Reference] = []
     for index, bib_reference in enumerate(
-        _iter_elements_by_local_name(root, "bib-reference"), start=1
+        iter_descendants(root, "bib-reference"), start=1
     ):
         sb_reference, label, fallback_text, doi = _xml_reference_source(bib_reference)
         contribution = first_child(sb_reference, "contribution")
@@ -342,14 +321,17 @@ def extract_elsevier_references(root: ET.Element) -> list[Reference]:
 
 
 @formula_document(new_document=True)
-def _build_elsevier_article_structure(
+def build_article_structure(
     *,
+    provider: str,
     metadata: Mapping[str, Any],
     xml_body: bytes,
     xml_path: Path,
     assets: list[dict[str, Any]],
     xml_root: ET.Element | None = None,
 ) -> ArticleStructure | None:
+    if provider != "elsevier":
+        return None
     if xml_root is None:
         try:
             root = parse_xml(xml_body, source="Elsevier article XML payload")
@@ -368,10 +350,6 @@ def _build_elsevier_article_structure(
         or normalize_text(str(metadata.get("title") or ""))
         or "Untitled Article"
     )
-    doi = normalize_text(str(metadata.get("doi") or ""))
-    journal_title = normalize_text(str(metadata.get("journal_title") or ""))
-    published = citation_date(metadata.get("publication_dates")) or ""
-    landing_page = normalize_text(str(metadata.get("landing_page_url") or ""))
     authors = extract_article_authors(root)
     references: list[Reference] = []
 
@@ -387,7 +365,7 @@ def _build_elsevier_article_structure(
     )
     abstract_lines: list[str] = []
     abstract_sections: list[dict[str, Any]] = []
-    abstracts = _iter_elements_by_local_name(root, "abstract")
+    abstracts = iter_descendants(root, "abstract")
     parents = {child: parent for parent in root.iter() for child in parent}
 
     def source_selector(node):
@@ -420,7 +398,7 @@ def _build_elsevier_article_structure(
                 for author in iter_children(parents[node], "author")
                 if any(
                     node.get("id") in ref.get("refid", "").split()
-                    for ref in _iter_elements_by_local_name(author, "cross-ref")
+                    for ref in iter_descendants(author, "cross-ref")
                 )
             ]
             text = " ".join(
@@ -565,16 +543,11 @@ def _build_elsevier_article_structure(
                 )
             )
             has_notes = True
-    body_lines = [
-        line
-        for section in body_sections
-        for line in (*render_section(section, level_shift=-1).splitlines(), "")
-    ]
     keywords = list(
         dict.fromkeys(
             normalize_text("".join(keyword.itertext()))
-            for group in _iter_elements_by_local_name(root, "keywords")
-            for keyword in _iter_elements_by_local_name(group, "keyword")
+            for group in iter_descendants(root, "keywords")
+            for keyword in iter_descendants(group, "keyword")
             if normalize_text("".join(keyword.itertext()))
         )
     )
@@ -583,51 +556,13 @@ def _build_elsevier_article_structure(
     )
     references = extract_elsevier_references(root)
 
-    semantic_losses = SemanticLosses(
-        table_fallback_count=sum(
-            table_entry_semantic_count(
-                entry,
-                "_table_fallback_count",
-            )
-            for entry in table_entries
-        ),
-        table_layout_degraded_count=sum(
-            table_entry_semantic_count(
-                entry,
-                "_table_layout_degraded_count",
-            )
-            for entry in table_entries
-        ),
-        formula_fallback_count=sum(
-            1
-            for result in formula_renders
-            if getattr(result, "fallback_kind", None) == "fallback"
-        ),
-        formula_missing_count=sum(
-            1
-            for result in formula_renders
-            if getattr(result, "fallback_kind", None) == "missing"
-        ),
+    semantic_losses, conversion_notes = xml_conversion_diagnostics(
+        table_entries, formula_renders
     )
-    conversion_notes = collect_conversion_notes(
-        table_entries=table_entries,
-        formula_notes=[
-            str(result.note)
-            for result in formula_renders
-            if normalize_text(str(result.note or ""))
-        ],
-    )
-    capture_formula_diagnostics(semantic_losses)
     return ArticleStructure(
         title=title,
-        doi=doi,
-        journal_title=journal_title,
-        published=published,
-        landing_page=landing_page,
         authors=authors,
-        xml_path=xml_path,
         abstract_lines=abstract_lines,
-        body_lines=body_lines,
         body_sections=[*front_sections, *body_sections],
         figure_entries=figure_entries,
         table_entries=table_entries,
@@ -640,154 +575,3 @@ def _build_elsevier_article_structure(
         keywords=keywords,
         abstract_sections=abstract_sections,
     )
-
-
-_ARTICLE_STRUCTURE_BUILDERS = {
-    "elsevier": _build_elsevier_article_structure,
-}
-
-
-def build_article_structure(
-    *,
-    provider: str,
-    metadata: Mapping[str, Any],
-    xml_body: bytes,
-    xml_path: Path,
-    assets: list[dict[str, Any]],
-    xml_root: ET.Element | None = None,
-) -> ArticleStructure | None:
-    builder = _ARTICLE_STRUCTURE_BUILDERS.get(provider)
-    if builder is None:
-        return None
-    return builder(
-        metadata=metadata,
-        xml_body=xml_body,
-        xml_path=xml_path,
-        assets=assets,
-        xml_root=xml_root,
-    )
-
-
-def build_markdown_document(
-    *,
-    provider: str,
-    metadata: Mapping[str, Any],
-    xml_body: bytes,
-    xml_path: Path,
-    assets: list[dict[str, Any]],
-    xml_root: ET.Element | None = None,
-) -> str | None:
-    structure = build_article_structure(
-        provider=provider,
-        metadata=metadata,
-        xml_body=xml_body,
-        xml_path=xml_path,
-        assets=assets,
-        xml_root=xml_root,
-    )
-    if structure is None:
-        return None
-
-    lines = [f"# {structure.title}", ""]
-    if structure.doi:
-        lines.append(f"- DOI: `{structure.doi}`")
-    lines.append(f"- Provider: `{provider}`")
-    if structure.journal_title:
-        lines.append(f"- Journal: {structure.journal_title}")
-    if structure.published:
-        lines.append(f"- Published: {structure.published}")
-    lines.append(
-        f"- XML: [{structure.xml_path.name}]({path_relative_to(structure.xml_path.parent, structure.xml_path)})"
-    )
-    if structure.landing_page:
-        lines.append(f"- Landing Page: {structure.landing_page}")
-    lines.append("")
-
-    for section in structure.body_sections:
-        if section.kind == "front_matter":
-            lines.extend([render_section(section), ""])
-
-    if structure.abstract_lines:
-        lines.extend(["## Abstract", ""])
-        lines.extend(structure.abstract_lines)
-
-    if structure.body_lines:
-        if lines and normalize_text(lines[-1]):
-            lines.append("")
-        lines.extend(structure.body_lines)
-
-    remaining_figure_entries = [
-        entry
-        for entry in structure.figure_entries
-        if entry["key"] not in structure.used_figure_keys
-        and entry.get("section") == "body"
-    ]
-    if remaining_figure_entries:
-        lines.extend(["## Additional Figures", ""])
-        for entry in remaining_figure_entries:
-            lines.extend([f"### {entry['heading']}", ""])
-            lines.extend(render_figure_block(entry))
-
-    remaining_table_entries = [
-        entry
-        for entry in structure.table_entries
-        if str(entry["key"]) not in structure.used_table_keys
-        and entry.get("section") == "body"
-    ]
-    if remaining_table_entries:
-        lines.extend(["## Additional Tables", ""])
-        for entry in remaining_table_entries:
-            lines.extend(render_table_block(entry))
-
-    if structure.supplement_entries:
-        lines.extend(["## Supplementary Materials", ""])
-        for entry in structure.supplement_entries:
-            bullet = f"- [{entry['heading']}]({entry['link']})"
-            if entry["caption"]:
-                bullet = f"{bullet}: {entry['caption']}"
-            lines.append(bullet)
-        lines.append("")
-
-    if structure.conversion_notes:
-        lines.extend(["## Conversion Notes", ""])
-        lines.extend(structure.conversion_notes)
-        lines.append("")
-
-    from ._elsevier_navigation import finalize_markdown
-
-    return finalize_markdown(normalize_lines(lines))
-
-
-def write_article_markdown(
-    *,
-    provider: str,
-    metadata: Mapping[str, Any],
-    xml_body: bytes,
-    output_dir: Path | None,
-    xml_path: str | None,
-    assets: list[dict[str, Any]] | None = None,
-    xml_root: ET.Element | None = None,
-) -> str | None:
-    if output_dir is None or not xml_path:
-        return None
-
-    xml_output_path = Path(xml_path)
-    markdown_path = make_markdown_path(
-        output_dir,
-        str(metadata.get("doi") or ""),
-        metadata.get("title"),
-        authors=metadata.get("authors") or None,
-        year=_extract_year(citation_date(metadata.get("publication_dates"))),
-    )
-    document = build_markdown_document(
-        provider=provider,
-        metadata=metadata,
-        xml_body=xml_body,
-        xml_path=xml_output_path,
-        assets=list(assets or []),
-        xml_root=xml_root,
-    )
-    if document is None:
-        return None
-    markdown_path.write_text(document, encoding="utf-8")
-    return str(markdown_path)

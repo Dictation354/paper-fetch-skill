@@ -52,9 +52,6 @@ from ._arxiv_source_archive import (
 from ._arxiv_source_archive import (
     _retain_arxiv_source_member as _retain_arxiv_source_member,
 )
-from ._arxiv_source_archive import (
-    _safe_arxiv_source_member_name as _safe_arxiv_source_member_name,
-)
 from ._asset_retry import AssetRetryPolicy, is_retryable_asset_failure
 from ._html_section_markdown import (
     INLINE_FIGURE_ALT_ATTR,

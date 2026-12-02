@@ -120,13 +120,7 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                         _elsevier_html.prepare_browser_page,
                     )
                     continue
-                self.assertTrue(
-                    profile.extract_source_markdown is not None
-                    or any(
-                        getattr(profile.dom_hooks, field.name) is not None
-                        for field in fields(profile.dom_hooks)
-                    )
-                )
+                self.assertIsNotNone(profile.extract_source_markdown)
                 if name == "iop":
                     from paper_fetch.providers import _iop_html, iop
 

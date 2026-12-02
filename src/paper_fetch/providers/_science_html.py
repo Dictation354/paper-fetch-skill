@@ -14,13 +14,13 @@ from bs4 import BeautifulSoup, Tag
 from ..extraction.html.object_links import resolve_retained_object_links
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.tables import render_table_markdown
+from ..extraction.section_hints import normalize_section_hint_heading
 from ..quality.html_signals import (
     AAAS_DATALAYER_PATTERN,
     SCIENCE_SIGNAL_SET,
     evaluate_datalayer_blocking_signals,
-    evaluate_datalayer_positive_signals,
 )
-from ..utils import dedupe_authors, normalize_text
+from ..utils import dedupe_authors
 from ._html_authors import (
     ATYPON_AUTHOR_COLLAPSE_UI_TEXT,
     ATYPON_AUTHOR_COUNT_PATTERN,
@@ -241,14 +241,6 @@ def extract_authors(html_text: str) -> list[str]:
     return _AUTHOR_PIPELINE(html_text)
 
 
-def _normalize_science_heading(value: Any) -> str:
-    return normalize_text(value).lower().strip(" :")
-
-
-def positive_signals(html_text: str) -> tuple[list[str], list[str], list[str]]:
-    return evaluate_datalayer_positive_signals(html_text, SCIENCE_SIGNAL_SET)
-
-
 def science_before_block_normalization(container: Tag) -> None:
     _promote_science_availability(container)
     _normalize_science_table_row_groups(container)
@@ -344,7 +336,7 @@ def render_table_with_missing_trailing_cells(
 def science_classify_heading(heading: str, title: str | None = None) -> str | None:
     """AAAS labels include materials and combined data/code statements."""
     del title
-    label = _normalize_science_heading(heading)
+    label = normalize_section_hint_heading(heading)
     if label in {
         "data availability",
         "data availability statement",

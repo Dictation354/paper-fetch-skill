@@ -1701,7 +1701,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                     doi=doi or None,
                     abstract_lines=structure.abstract_lines,
                     abstract_sections=structure.abstract_sections,
-                    body_lines=structure.body_lines,
+                    body_lines=[],
                     body_sections=structure.body_sections,
                     quality_flags=[QUALITY_FLAG_RETAINED_SOURCE_SECTIONS]
                     if content.diagnostics.get("retained_source_sections")

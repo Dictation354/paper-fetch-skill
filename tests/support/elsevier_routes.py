@@ -6,6 +6,7 @@ from types import MethodType
 from unittest.mock import Mock
 
 from paper_fetch.providers import _elsevier_html
+from paper_fetch.providers._payloads import build_provider_payload
 from paper_fetch.providers.browser_runtime import (
     BrowserFetchedHtml,
     BrowserRuntimeConfig,
@@ -18,6 +19,26 @@ from paper_fetch.providers.elsevier import (
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow.session_cache import CROSSREF_METADATA_KEY
 from tests.support.transport import RecordedStreamTransport
+
+
+def build_elsevier_markdown(xml_body, *, assets=None, metadata=None):
+    article_metadata = {
+        "doi": "10.1016/test",
+        "title": "Elsevier Markdown Example",
+        **(metadata or {}),
+    }
+    raw = build_provider_payload(
+        provider="elsevier",
+        route_kind="xml",
+        source_url="https://api.elsevier.com/content/article/doi/"
+        + article_metadata["doi"],
+        content_type="text/xml",
+        body=xml_body,
+    )
+    article = ElsevierClient(None, {}).to_article_model(
+        article_metadata, raw, downloaded_assets=assets
+    )
+    return article.to_ai_markdown(max_tokens="full_text", asset_profile="all")
 
 
 class ReplayTransport(RecordedStreamTransport):

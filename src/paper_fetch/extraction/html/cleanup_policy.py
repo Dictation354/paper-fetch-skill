@@ -8,7 +8,6 @@ from typing import Any, Literal
 
 from ...models import normalize_text
 from .availability_policy import AvailabilityContainerRules
-from .html_tags import HTML_DROP_TAGS
 from .semantics import (
     MARKDOWN_AUXILIARY_HEADINGS,
     looks_like_reference_anchor,
@@ -109,7 +108,7 @@ BROWSER_WORKFLOW_SHORT_TEXT_PATTERNS = (
 
 _HEADING_TAG_RE = re.compile(r"^h[1-6]$")
 
-CleanupAction = Literal["keep", "drop", "cutoff"]
+CleanupAction = Literal["keep", "drop"]
 
 
 @dataclass(frozen=True)
@@ -124,119 +123,15 @@ KEEP_CLEANUP_DECISION = CleanupDecision("keep", "")
 @dataclass(frozen=True)
 class CleanupPolicy:
     name: str
-    dom_drop_tags: tuple[str, ...] = HTML_DROP_TAGS
     dom_drop_selectors: tuple[str, ...] = HTML_DROP_SELECTORS
     dom_exact_texts: frozenset[str] = HTML_EXACT_NOISE_TEXTS
     dom_prefix_texts: tuple[str, ...] = HTML_PREFIX_NOISE_TEXTS
     dom_attr_tokens: tuple[str, ...] = HTML_NOISE_ATTR_TOKENS
     extraction_cleanup_selectors: tuple[str, ...] = ()
-    dom_postprocess_cleanup_selectors: tuple[str, ...] = ()
-    chrome_section_headings: frozenset[str] = frozenset()
-    chrome_attr_tokens: tuple[str, ...] = ()
-    license_link_hosts: tuple[str, ...] = ()
-    license_link_path_prefixes: tuple[str, ...] = ()
-    license_word_limit: int = 0
-    extraction_drop_keywords: tuple[str, ...] = ()
     markdown_exact_texts: frozenset[str] = MARKDOWN_EXACT_NOISE_TEXTS
     markdown_prefix_texts: tuple[str, ...] = MARKDOWN_PREFIX_NOISE_TEXTS
     markdown_short_tokens: tuple[str, ...] = MARKDOWN_SHORT_NOISE_TOKENS
     markdown_contains_tokens: tuple[str, ...] = ()
-    provider_markdown_promo_tokens: tuple[str, ...] = ()
-    front_matter_exact_texts: tuple[str, ...] = ()
-    front_matter_contains_tokens: tuple[str, ...] = ()
-    front_matter_publication_keywords: tuple[str, ...] = ()
-    post_content_exact_texts: frozenset[str] = frozenset()
-    post_content_prefixes: tuple[str, ...] = ()
-    post_content_cutoff_tokens: tuple[str, ...] = ()
-
-
-def build_cleanup_policy(
-    name: str,
-    *,
-    markdown_contains_tokens: tuple[str, ...] = (),
-    provider_markdown_promo_tokens: tuple[str, ...] = (),
-    extraction_cleanup_selectors: tuple[str, ...] = (),
-    dom_postprocess_cleanup_selectors: tuple[str, ...] = (),
-    chrome_section_headings: tuple[str, ...] = (),
-    chrome_attr_tokens: tuple[str, ...] = (),
-    license_link_hosts: tuple[str, ...] = (),
-    license_link_path_prefixes: tuple[str, ...] = (),
-    license_word_limit: int = 0,
-    extraction_drop_keywords: tuple[str, ...] = (),
-    front_matter_exact_texts: tuple[str, ...] = (),
-    front_matter_contains_tokens: tuple[str, ...] = (),
-    front_matter_publication_keywords: tuple[str, ...] = (),
-    post_content_exact_texts: tuple[str, ...] = (),
-    post_content_prefixes: tuple[str, ...] = (),
-    post_content_cutoff_tokens: tuple[str, ...] = (),
-) -> CleanupPolicy:
-    return CleanupPolicy(
-        name=name,
-        dom_attr_tokens=(
-            *HTML_NOISE_ATTR_TOKENS,
-            *extraction_drop_keywords,
-        ),
-        extraction_cleanup_selectors=extraction_cleanup_selectors,
-        dom_postprocess_cleanup_selectors=dom_postprocess_cleanup_selectors,
-        chrome_section_headings=frozenset(chrome_section_headings),
-        chrome_attr_tokens=chrome_attr_tokens,
-        license_link_hosts=license_link_hosts,
-        license_link_path_prefixes=license_link_path_prefixes,
-        license_word_limit=license_word_limit,
-        extraction_drop_keywords=extraction_drop_keywords,
-        markdown_contains_tokens=markdown_contains_tokens,
-        provider_markdown_promo_tokens=provider_markdown_promo_tokens,
-        front_matter_exact_texts=front_matter_exact_texts,
-        front_matter_contains_tokens=front_matter_contains_tokens,
-        front_matter_publication_keywords=front_matter_publication_keywords,
-        post_content_exact_texts=frozenset(post_content_exact_texts),
-        post_content_prefixes=post_content_prefixes,
-        post_content_cutoff_tokens=post_content_cutoff_tokens,
-    )
-
-
-def extend_cleanup_policy(
-    policy: CleanupPolicy,
-    *,
-    post_content_exact_texts: tuple[str, ...] = (),
-    post_content_prefixes: tuple[str, ...] = (),
-    post_content_cutoff_tokens: tuple[str, ...] = (),
-) -> CleanupPolicy:
-    return CleanupPolicy(
-        name=policy.name,
-        dom_drop_tags=policy.dom_drop_tags,
-        dom_drop_selectors=policy.dom_drop_selectors,
-        dom_exact_texts=policy.dom_exact_texts,
-        dom_prefix_texts=policy.dom_prefix_texts,
-        dom_attr_tokens=policy.dom_attr_tokens,
-        extraction_cleanup_selectors=policy.extraction_cleanup_selectors,
-        dom_postprocess_cleanup_selectors=policy.dom_postprocess_cleanup_selectors,
-        chrome_section_headings=policy.chrome_section_headings,
-        chrome_attr_tokens=policy.chrome_attr_tokens,
-        license_link_hosts=policy.license_link_hosts,
-        license_link_path_prefixes=policy.license_link_path_prefixes,
-        license_word_limit=policy.license_word_limit,
-        extraction_drop_keywords=policy.extraction_drop_keywords,
-        markdown_exact_texts=policy.markdown_exact_texts,
-        markdown_prefix_texts=policy.markdown_prefix_texts,
-        markdown_short_tokens=policy.markdown_short_tokens,
-        markdown_contains_tokens=policy.markdown_contains_tokens,
-        provider_markdown_promo_tokens=policy.provider_markdown_promo_tokens,
-        front_matter_exact_texts=policy.front_matter_exact_texts,
-        front_matter_contains_tokens=policy.front_matter_contains_tokens,
-        front_matter_publication_keywords=policy.front_matter_publication_keywords,
-        post_content_exact_texts=frozenset(
-            (*policy.post_content_exact_texts, *post_content_exact_texts)
-        ),
-        post_content_prefixes=(
-            *policy.post_content_prefixes,
-            *post_content_prefixes,
-        ),
-        post_content_cutoff_tokens=(
-            *policy.post_content_cutoff_tokens,
-            *post_content_cutoff_tokens,
-        ),
-    )
 
 
 def count_words(text: str) -> int:
@@ -418,34 +313,4 @@ def classify_markdown_cleanup_line(
         and count_words(normalized) <= 16
     ):
         return CleanupDecision("drop", "markdown_short_access_token")
-    return KEEP_CLEANUP_DECISION
-
-
-def classify_markdown_cleanup_block(
-    block: str,
-    *,
-    policy: CleanupPolicy,
-    started_content: bool = False,
-) -> CleanupDecision:
-    normalized = normalize_text(block).lower()
-    if not normalized:
-        return KEEP_CLEANUP_DECISION
-    line_decision = classify_markdown_cleanup_line(normalized, policy=policy)
-    if line_decision.action != "keep":
-        return line_decision
-    if normalized in policy.post_content_exact_texts:
-        return CleanupDecision(
-            "cutoff" if started_content else "drop",
-            "post_content_exact_text",
-        )
-    if any(normalized.startswith(prefix) for prefix in policy.post_content_prefixes):
-        return CleanupDecision(
-            "cutoff" if started_content else "drop",
-            "post_content_prefix",
-        )
-    if any(token in normalized for token in policy.post_content_cutoff_tokens):
-        return CleanupDecision(
-            "cutoff" if started_content else "drop",
-            "post_content_token",
-        )
     return KEEP_CLEANUP_DECISION

@@ -29,12 +29,6 @@ from ..extraction.html.semantics import normalize_section_title
 from ..extraction.html.shared import source_selector
 from ..extraction.html.tables import render_table_inline_text
 from ..extraction.markdown_render.figures import (
-    FIGURE_DESCRIPTION_SELECTORS as FIGURE_DESCRIPTION_SELECTORS,
-)
-from ..extraction.markdown_render.figures import (
-    FIGURE_ID_PATTERN as FIGURE_ID_PATTERN,
-)
-from ..extraction.markdown_render.figures import (
     FIGURE_LABEL_PATTERN as FIGURE_LABEL_PATTERN,
 )
 from ..extraction.markdown_render.figures import (
@@ -132,39 +126,6 @@ def _select_first(node: Any, selectors: tuple[str, ...]) -> Any:
         if match is not None:
             return match
     return None
-
-
-def section_has_direct_renderable_content(
-    section: Any,
-    *,
-    section_content_selectors: tuple[str, ...] = ("div.c-article-section__content",),
-) -> bool:
-    if section is None:
-        return False
-    content_root = _select_first(section, section_content_selectors) or section
-    for child in content_root.children:
-        if isinstance(child, Comment):
-            continue
-        if isinstance(child, NavigableString):
-            if normalize_text(str(child)):
-                return True
-            continue
-        if not isinstance(child, Tag):
-            continue
-        if child.name in {"header", "footer"}:
-            continue
-        if child.name in HTML_DROP_TAGS or should_drop_html_element(child):
-            continue
-        if child.name in {"p", "blockquote", "pre", "ul", "ol", "figure", "table"}:
-            return True
-        if _is_figure_container(child):
-            return True
-        if child.name in {"div", "article", "main"}:
-            if child.find(
-                "section", recursive=False
-            ) is None and render_clean_text_from_html(child):
-                return True
-    return False
 
 
 def _heading_level(heading: Tag | None, level: int, preserve: bool) -> int:
@@ -1177,16 +1138,3 @@ def source_section_payload(
             if s.heading
         ],
     }
-
-
-def render_html_fragment_markdown(html_text: str, source_url: str) -> str:
-    """Render a publisher-selected fragment with the shared structural renderer."""
-    soup = BeautifulSoup(html_text, "lxml")
-    for anchor in soup.select("a[href]"):
-        if not str(anchor["href"]).startswith("#"):
-            anchor["href"] = urljoin(source_url, str(anchor["href"]))
-    lines: list[str] = []
-    render_container_markdown(
-        soup.body or soup, lines, level=2, preserve_heading_levels=True
-    )
-    return "\n".join(lines)

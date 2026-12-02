@@ -223,9 +223,8 @@ def _extract_ams_supplementary_assets(
 
 
 def extract_asset_html_scopes(scope: Tag, *, source_url: str) -> tuple[str, str]:
-    from ._ams_markdown import BODY_SELECTOR
-
-    body = scope if scope.css.match(BODY_SELECTOR) else scope.select_one(BODY_SELECTOR)
+    selector = "#contentRoot, #articleBody, .component-content-html"
+    body = scope if scope.css.match(selector) else scope.select_one(selector)
     if body is None:
         body = scope
     supplementary = list(

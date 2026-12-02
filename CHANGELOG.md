@@ -8,6 +8,13 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.0 - 2026-12-02
+
+- Improve HTML and XML extraction across 19 full-text providers. Sections, references and bibliography notes follow the source order. Multilingual abstracts retain their language, and figures, tables and author information stay with the content they describe.
+- Improve full-text retrieval for Nature news and SpringerLink articles. Fallback extraction preserves source sections, and image downloads and rendering retain the corresponding source image.
+- Locate the AMS article body within its full-text tab and retain figures, captions and author notes in place. Publishers using Atypon templates extract Markdown from their own article structures.
+- Advance the extraction revision to 32 so earlier cached extractions can be refreshed on fetch.
+
 ## 8.3.1 - 2026-11-30
 
 - Open supplementary file URLs in a new tab within the publisher session. If direct navigation fails, click the original attachment control once. Each attempt has a separate 300-second deadline and records its outcome in the article receipt.

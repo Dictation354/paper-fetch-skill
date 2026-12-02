@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import copy
 import warnings
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Iterator, Mapping
 from collections.abc import Mapping as MappingABC
 from collections.abc import Set as SetABC
 from dataclasses import dataclass, field, replace
-from typing import Any, Protocol
+from typing import Any
 
 from ...common_patterns import EXTENDED_DATA_LABEL
 from ...utils import normalize_text
@@ -17,17 +17,14 @@ from .cleanup_policy import (
     AVAILABILITY_DROP_TAGS,
     BROWSER_WORKFLOW_DROP_TAGS,
     BROWSER_WORKFLOW_SHORT_TEXT_PATTERNS,
+    HTML_NOISE_ATTR_TOKENS,
     CleanupPolicy,
-    build_cleanup_policy,
 )
 from .html_tags import HTML_DROP_TAGS
 from .provider_keys import normalize_provider_key
 from .signals import COMMON_ACCESS_BLOCK_TOKENS as SHARED_COMMON_ACCESS_BLOCK_TOKENS
 from .ui_tokens import (
-    CITATION_TOOL_CHROME_TOKENS,
     COMMON_NOISE_TOKENS,
-    DOWNLOAD_PDF_LABEL,
-    RELATED_CONTENT_CHROME_TOKENS,
     SPRINGER_NATURE_SOURCE_DATA_LABEL,
 )
 
@@ -37,9 +34,6 @@ COMMON_FRONT_MATTER_FOOTER_PREFIXES = ("all content on this site", "copyright")
 GENERIC_FRONT_MATTER_EXACT_TEXTS = (
     "authors",
     "author information",
-    # Generic cleanup only has exact matching. Atypon profiles use
-    # ATYPON_FRONT_MATTER_CONTAINS_TOKENS for longer "Authors info &
-    # affiliations" fragments, so this exact token is not a duplicate branch.
     "affiliations",
 )
 
@@ -130,21 +124,11 @@ ATYPON_FRONT_MATTER_EXACT_TEXTS = (
     "editorial",
     "commentary",
 )
-ATYPON_FRONT_MATTER_CONTAINS_TOKENS = ("authors info", "affiliations")
 SCIENCE_MASTHEAD_TEXTS = ("science",)
 SCIENCE_FRONT_MATTER_PUBLICATION_KEYWORDS = SCIENCE_MASTHEAD_TEXTS
 SCIENCE_FRONT_MATTER_EXACT_TEXTS = (
     *ATYPON_FRONT_MATTER_EXACT_TEXTS,
     *SCIENCE_MASTHEAD_TEXTS,
-)
-# SITE_UI_COPY_REGRESSION_MARKER: site-owned UI copy; rerun extraction rules
-# when publisher text changes.
-# STRUCTURAL_UI_COPY_HOOK: provider-specific post-content cutoff, not generic
-# body denylist.
-SCIENCE_POST_CONTENT_BREAK_TOKENS = (
-    "purchase access to other journals in the science family",
-    "become a aaas member",
-    "activate your aaas id",
 )
 WILEY_FRONT_MATTER_EXACT_TEXTS = ATYPON_FRONT_MATTER_EXACT_TEXTS
 PNAS_SITE_RULE_OVERRIDES: dict[str, Any] = {
@@ -172,31 +156,6 @@ SPRINGER_NATURE_MARKDOWN_PROMO_TOKENS = (
     "reprints and permissions",
     "similar content being viewed by others",
 )
-# SITE_UI_COPY_REGRESSION_MARKER: site-owned Springer/Nature chrome; rerun
-# extraction rules when article action or license section labels change.
-SPRINGER_NATURE_CHROME_SECTION_HEADINGS = (
-    "about this article",
-    "article information",
-    "author information",
-    "authors and affiliations",
-    "cite this article",
-    "open access",
-    "permissions",
-    "rights and permissions",
-    "reprints and permissions",
-)
-# SITE_UI_COPY_REGRESSION_MARKER: site-owned Springer/Nature action chrome;
-# rerun extraction rules when article action attributes change.
-SPRINGER_NATURE_CHROME_ATTR_TOKENS = (
-    "article-actions",
-    "article-metrics",
-    "saved-research",
-    "save-article",
-    "submit-manuscript",
-)
-SPRINGER_NATURE_LICENSE_LINK_HOSTS = ("creativecommons.org",)
-SPRINGER_NATURE_LICENSE_LINK_PATH_PREFIXES = ("/licenses/",)
-SPRINGER_NATURE_LICENSE_WORD_LIMIT = 180
 SPRINGER_NATURE_FORMULA_CONTAINER_TOKENS = (
     "c-article-equation",
     "c-article-equation__content",
@@ -227,37 +186,6 @@ WILEY_SITE_RULE_OVERRIDES: dict[str, Any] = {
     "drop_text": {"Recommended articles"},
 }
 
-# SITE_UI_COPY_REGRESSION_MARKER: site-owned UI copy; rerun extraction rules
-# when AMS toolbar / recommendation labels change.
-AMS_MARKDOWN_PROMO_TOKENS = (
-    DOWNLOAD_PDF_LABEL,
-    "share this article",
-    *CITATION_TOOL_CHROME_TOKENS,
-    *RELATED_CONTENT_CHROME_TOKENS,
-    "most read",
-    "most cited",
-)
-# SITE_UI_COPY_REGRESSION_MARKER: site-owned UI copy; rerun extraction rules
-# when publisher text changes. These tokens stop scanning after the article
-# body; provider_rules handles availability/container chrome before this stage.
-# STRUCTURAL_UI_COPY_HOOK: provider-specific post-content cutoff, not generic
-# body denylist.
-AMS_POST_CONTENT_BREAK_TOKENS = (
-    "article type",
-    "issue section",
-    "most read",
-    "most cited",
-    *RELATED_CONTENT_CHROME_TOKENS,
-    "ams publications",
-)
-AMS_MASTHEAD_TEXTS = ("ams", "bams")
-AMS_FRONT_MATTER_EXACT_TEXTS = (
-    *ATYPON_FRONT_MATTER_EXACT_TEXTS,
-    "american meteorological society",
-)
-# Provider-scoped masthead keywords only; runtime publication-watermark helpers
-# require short, punctuation-free, title-like text and must not match prose.
-AMS_FRONT_MATTER_PUBLICATION_KEYWORDS = AMS_MASTHEAD_TEXTS
 AMS_SITE_RULE_OVERRIDES: dict[str, Any] = {
     "candidate_selectors": [
         "#articleBody",
@@ -275,21 +203,6 @@ AMS_SITE_RULE_OVERRIDES: dict[str, Any] = {
     # broader citation token because its Atypon theme uses several variants.
     "drop_keywords": {"citation"},
 }
-# AMS DOM postprocess removes AMS-only interactive chrome that must survive
-# generic cleanup until figure/gallery asset URLs have been normalized.
-AMS_DOM_POSTPROCESS_CLEANUP_SELECTORS = (
-    "button[data-xsl-identifier]",
-    "[class*='popover']",
-    ".citation",
-    ".citationActions",
-    ".debug",
-    ".download-figure",
-    ".ppt",
-    ".gallery-link",
-    ".component-image-gallery",
-    ".gallery-overlay",
-)
-
 COMMON_ACCESS_BLOCK_TOKENS = SHARED_COMMON_ACCESS_BLOCK_TOKENS
 IEEE_ACCESS_BLOCK_TEXT_TOKENS = (
     *COMMON_ACCESS_BLOCK_TOKENS,
@@ -331,21 +244,13 @@ IEEE_SITE_RULE_OVERRIDES: dict[str, Any] = {
 class ProviderCleanupRules:
     markdown_promo_tokens: tuple[str, ...] = ()
     extraction_cleanup_selectors: tuple[str, ...] = ()
-    dom_postprocess_cleanup_selectors: tuple[str, ...] = ()
-    chrome_section_headings: tuple[str, ...] = ()
-    chrome_attr_tokens: tuple[str, ...] = ()
-    license_link_hosts: tuple[str, ...] = ()
-    license_link_path_prefixes: tuple[str, ...] = ()
-    license_word_limit: int = 0
     extraction_drop_keywords: tuple[str, ...] = ()
     access_block_text_tokens: tuple[str, ...] = ()
-    post_content_break_tokens: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class ProviderFrontMatterRules:
     exact_texts: tuple[str, ...] = GENERIC_FRONT_MATTER_EXACT_TEXTS
-    contains_tokens: tuple[str, ...] = ()
     publication_keywords: tuple[str, ...] = ()
 
 
@@ -363,17 +268,6 @@ class ProviderAssetRules:
 @dataclass(frozen=True)
 class ProviderHeadingRules:
     normalizations: Mapping[str, str] = field(default_factory=dict)
-
-
-class TableRenderHook(Protocol):
-    def __call__(self, node: Any, *, label: str, caption: str) -> str | None: ...
-
-
-@dataclass(frozen=True)
-class DomHooks:
-    before_block_normalization: Callable[[Any], None] | None = None
-    before_inline_formula_normalization: Callable[[Any], None] | None = None
-    render_table: TableRenderHook | None = None
 
 
 def _empty_availability_policy() -> AvailabilityPolicy:
@@ -451,7 +345,6 @@ class ProviderHtmlRules:
     assets: ProviderAssetRules = field(default_factory=ProviderAssetRules)
     heading: ProviderHeadingRules = field(default_factory=ProviderHeadingRules)
     availability: AvailabilityPolicy = field(default_factory=_empty_availability_policy)
-    dom_hooks: DomHooks = field(default_factory=DomHooks)
 
     def __post_init__(self) -> None:
         object.__setattr__(
@@ -594,26 +487,14 @@ REGISTERED_NOISE_PROFILES: SetABC[str] = _RegisteredNoiseProfiles()
 
 def _cleanup_policy_from_rules(rules: ProviderHtmlRules) -> CleanupPolicy:
     cleanup = rules.cleanup
-    front_matter = rules.front_matter
-    return build_cleanup_policy(
-        rules.noise_profile,
+    return CleanupPolicy(
+        name=rules.noise_profile,
+        dom_attr_tokens=(*HTML_NOISE_ATTR_TOKENS, *cleanup.extraction_drop_keywords),
+        extraction_cleanup_selectors=cleanup.extraction_cleanup_selectors,
         markdown_contains_tokens=(
             *COMMON_MARKDOWN_PROMO_TOKENS,
             *cleanup.markdown_promo_tokens,
         ),
-        provider_markdown_promo_tokens=cleanup.markdown_promo_tokens,
-        extraction_cleanup_selectors=cleanup.extraction_cleanup_selectors,
-        dom_postprocess_cleanup_selectors=cleanup.dom_postprocess_cleanup_selectors,
-        chrome_section_headings=cleanup.chrome_section_headings,
-        chrome_attr_tokens=cleanup.chrome_attr_tokens,
-        license_link_hosts=cleanup.license_link_hosts,
-        license_link_path_prefixes=cleanup.license_link_path_prefixes,
-        license_word_limit=cleanup.license_word_limit,
-        extraction_drop_keywords=cleanup.extraction_drop_keywords,
-        front_matter_exact_texts=front_matter.exact_texts,
-        front_matter_contains_tokens=front_matter.contains_tokens,
-        front_matter_publication_keywords=front_matter.publication_keywords,
-        post_content_cutoff_tokens=cleanup.post_content_break_tokens,
     )
 
 
@@ -627,10 +508,6 @@ def normalize_noise_profile(noise_profile: str | None) -> str:
     return provider_html_rules(noise_profile).noise_profile
 
 
-def markdown_promo_tokens_for_profile(noise_profile: str | None) -> tuple[str, ...]:
-    return cleanup_policy_for_profile(noise_profile).markdown_contains_tokens
-
-
 def front_matter_footer_prefixes() -> tuple[str, ...]:
     return COMMON_FRONT_MATTER_FOOTER_PREFIXES
 
@@ -639,26 +516,10 @@ def front_matter_exact_texts_for_profile(noise_profile: str | None) -> tuple[str
     return front_matter_rules_for_profile(noise_profile).exact_texts
 
 
-def front_matter_contains_tokens_for_profile(
-    noise_profile: str | None,
-) -> tuple[str, ...]:
-    return front_matter_rules_for_profile(noise_profile).contains_tokens
-
-
 def front_matter_publication_keywords_for_profile(
     noise_profile: str | None,
 ) -> tuple[str, ...]:
     return front_matter_rules_for_profile(noise_profile).publication_keywords
-
-
-def extraction_cleanup_selectors_for_profile(
-    noise_profile: str | None,
-) -> tuple[str, ...]:
-    return cleanup_policy_for_profile(noise_profile).extraction_cleanup_selectors
-
-
-def extraction_drop_keywords_for_profile(noise_profile: str | None) -> tuple[str, ...]:
-    return cleanup_policy_for_profile(noise_profile).extraction_drop_keywords
 
 
 def normalize_provider_heading(provider_name: str | None, heading: str | None) -> str:
@@ -672,10 +533,6 @@ def normalize_provider_heading(provider_name: str | None, heading: str | None) -
 
 
 __all__ = [
-    "AMS_DOM_POSTPROCESS_CLEANUP_SELECTORS",
-    "AMS_FRONT_MATTER_PUBLICATION_KEYWORDS",
-    "AMS_MARKDOWN_PROMO_TOKENS",
-    "AMS_POST_CONTENT_BREAK_TOKENS",
     "AMS_SITE_RULE_OVERRIDES",
     "COMMON_ACCESS_BLOCK_TOKENS",
     "COMMON_FRONT_MATTER_FOOTER_PREFIXES",
@@ -692,20 +549,13 @@ __all__ = [
     "PROVIDER_HTML_RULES",
     "REGISTERED_NOISE_PROFILES",
     "SCIENCE_FRONT_MATTER_PUBLICATION_KEYWORDS",
-    "SCIENCE_POST_CONTENT_BREAK_TOKENS",
     "SCIENCE_SITE_RULE_OVERRIDES",
-    "SPRINGER_NATURE_CHROME_ATTR_TOKENS",
-    "SPRINGER_NATURE_CHROME_SECTION_HEADINGS",
     "SPRINGER_NATURE_DISPLAY_FORMULA_SELECTORS",
     "SPRINGER_NATURE_FORMULA_CONTAINER_TOKENS",
-    "SPRINGER_NATURE_LICENSE_LINK_HOSTS",
-    "SPRINGER_NATURE_LICENSE_LINK_PATH_PREFIXES",
-    "SPRINGER_NATURE_LICENSE_WORD_LIMIT",
     "SPRINGER_NATURE_MARKDOWN_PROMO_TOKENS",
     "SPRINGER_NATURE_SUPPLEMENTARY_TEXT_TOKENS",
     "WILEY_FORMULA_CONTAINER_TOKENS",
     "WILEY_SITE_RULE_OVERRIDES",
-    "DomHooks",
     "ProviderAssetRules",
     "ProviderCleanupRules",
     "ProviderFormulaRules",
@@ -715,15 +565,11 @@ __all__ = [
     "asset_rules_for_provider",
     "availability_rules_for_provider",
     "cleanup_policy_for_profile",
-    "extraction_cleanup_selectors_for_profile",
-    "extraction_drop_keywords_for_profile",
     "formula_rules_for_provider",
-    "front_matter_contains_tokens_for_profile",
     "front_matter_exact_texts_for_profile",
     "front_matter_footer_prefixes",
     "front_matter_publication_keywords_for_profile",
     "front_matter_rules_for_profile",
-    "markdown_promo_tokens_for_profile",
     "merged_site_rule",
     "normalize_noise_profile",
     "normalize_provider_heading",

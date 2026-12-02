@@ -80,7 +80,7 @@ def test_declarations_across_head_body_tail_preserve_order_without_duplicates():
         xml_path=Path("article.xml"),
         assets=[],
     )
-    markdown = "\n".join(structure.body_lines)
+    markdown = "\n".join(section.text for section in structure.body_sections)
     paragraphs = [
         "Head statement.",
         "Body observation.",
@@ -208,7 +208,7 @@ def test_distinct_xml_figures_can_share_one_download_and_caption():
         ],
     )
     assert structure is not None
-    text = "\n".join(structure.body_lines)
+    text = "\n".join(section.text for section in structure.body_sections)
     assert (
         text.count("https://example.test/fig.jpg")
         == text.count("Same observation.")

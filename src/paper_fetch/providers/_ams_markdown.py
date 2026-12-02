@@ -9,8 +9,6 @@ from ..utils import normalize_text
 from ._ams_authors import affiliation_sections, extract_authors
 from ._ams_references import meta_references, take_references
 
-BODY_SELECTOR = '#contentRoot, #articleBody, #bodymatter, [property="articleBody"], [itemprop="articleBody"], .article__body, .article__fulltext, .article-body, .articleFullText, .NLM_body, .component-content-html, section.body'
-
 AMS_PROSE_PARENTHESIS_PATTERN = re.compile(
     r"(</(?:sub|sup)>)(\((?P<inner>[^()\n]{1,120})\))",
     flags=re.IGNORECASE,
@@ -98,11 +96,10 @@ def _prepare_objects(scope, soup, source_url, losses):
             if kind == "figure"
             else obj.select_one(".tableWrapLabel")
         )
-        heading = obj.select_one(".tableWrapLabel") if kind == "table" else label_node
         image = _ams_inline_image(obj)
         label = normalize_text(str(image.get("alt") or "")) if image else ""
-        if not label and heading:
-            label = heading.get_text(" ", strip=True)
+        if not label and label_node:
+            label = label_node.get_text(" ", strip=True)
         label = _normalize_ams_label_text(label, kind=kind)
         if kind == "figure":
             label = re.sub(r"^Fig\.\s*", "Figure ", label, flags=re.I)
@@ -171,14 +168,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
 
     display = soup.select_one(".container-fulltext-display")
     scope = display if display is not None else soup
-    body = (
-        scope.select_one("#contentRoot")
-        or scope.select_one("#articleBody")
-        or scope.select_one(BODY_SELECTOR)
-        or scope.select_one(
-            "article:has(> section:not(.abstract, [role=doc-abstract]))"
-        )
-    )
+    body = scope.select_one("#contentRoot") or scope.select_one("#articleBody")
     regions = scope.select(
         "section.abstract, section[role=doc-abstract], #abstracts, .abstractSection, .NLM_abstract, contributor-notes"
     )
