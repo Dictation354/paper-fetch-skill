@@ -23,7 +23,6 @@ from ..runtime import RuntimeContext
 from ..utils import empty_asset_results, extend_unique, normalize_text
 from . import _iop_html, browser_workflow
 from ._definitions import PROVIDER_DEFINITIONS
-from ._iop_asset_scheduler import _download_iop_body_assets
 from ._registry import BrowserAssetPolicy, ProviderBundle
 from .base import (
     ProviderFailure,
@@ -490,7 +489,6 @@ PROVIDER_BUNDLE = ProviderBundle(
     browser_asset_policy=BrowserAssetPolicy(
         click_supplements=True,
         supplement_activate=_activate_directory_attachment,
-        body_scheduler=_download_iop_body_assets,
     ),
     client_factory=IopClient,
     catalog=_PROVIDER_SPEC,

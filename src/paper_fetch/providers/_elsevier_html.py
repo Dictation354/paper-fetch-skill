@@ -199,7 +199,7 @@ def prepare_source_images(container, source_url):
             if full_size or value:
                 image["src"] = full_size or urljoin(source_url, str(value))
                 if full_size:
-                    image["data-full-size-src"] = full_size
+                    image["data-full-size"] = full_size
 
 
 def _prepare_dom(soup, source_url, losses=None):

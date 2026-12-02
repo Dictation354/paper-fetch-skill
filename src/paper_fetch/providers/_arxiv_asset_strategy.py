@@ -3,25 +3,33 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from ..config import resolve_asset_download_concurrency
 from ..extraction.html import assets as html_assets
-from ..http import HttpTransport
+from ..extraction.html.assets.streaming import (
+    browser_asset_request,
+    request_asset_candidate,
+)
+from ..http import HttpTransport, RequestFailure
+from ..http.headers import header_value
 from ..models import AssetProfile
 from ..reason_codes import (
     OFFICIAL_FULL_SIZE_ACCESS_RESTRICTED,
     OFFICIAL_FULL_SIZE_NOT_EXPOSED,
 )
 from ..runtime import RuntimeContext
-from ..utils import normalize_text
+from ..utils import empty_asset_results, normalize_text
 from ._arxiv_assets import (
     ARXIV_ASSET_RETRY_POLICY,
     _arxiv_asset_matches_failure,
     _asset_has_download_candidate,
     download_arxiv_source_figure_assets,
 )
+from ._arxiv_browser import ArxivBrowser
+from ._arxiv_graphics import save_arxiv_inline_svgs
 from ._asset_retry import (
     assets_for_network_retry,
     merge_asset_failures,
@@ -41,6 +49,7 @@ class ArxivHtmlAssetDownloadPlan:
     asset_profile: AssetProfile
     runtime_context: RuntimeContext
     image_headers: Mapping[str, str]
+    browser: ArxivBrowser
 
 
 def _download_arxiv_source_assets(
@@ -61,6 +70,7 @@ def _download_arxiv_source_assets(
         runtime_context=plan.runtime_context,
         placeholders=placeholders,
         admit_placeholders=admit_placeholders,
+        browser=plan.browser,
     )
 
 
@@ -105,134 +115,165 @@ def _preview_fallback_assets(
     return fallback_assets
 
 
+class _ArxivBrowserImageFetcher:
+    def __init__(self, browser: ArxivBrowser):
+        self.browser = browser
+        self.browser_backend = browser.config.backend
+        self.failures: dict[str, dict[str, Any]] = {}
+
+    def __call__(self, url, _asset):
+        request = browser_asset_request.get()
+        assert request is not None
+        self.failures.pop(url, None)
+        try:
+            return request_asset_candidate(
+                html_assets.FIGURE_KIND, self.browser, url, request_context=request
+            )
+        except RequestFailure as exc:
+            self.failures[url] = {
+                "reason": str(exc),
+                "status": exc.status_code,
+                "content_type": header_value(exc.headers, "content-type"),
+                "browser_backend": self.browser_backend,
+            }
+            return None
+
+    def failure_for(self, url):
+        return self.failures.get(url)
+
+
 def download_arxiv_html_figure_assets(
     transport: HttpTransport,
     plan: ArxivHtmlAssetDownloadPlan,
 ) -> dict[str, list[dict[str, Any]]]:
     """Prefer official source figures, then retain an audited HTML preview fallback."""
 
-    embedded = [
-        dict(item)
-        for item in plan.extracted_assets
-        if item.get("source_kind") in {"arxiv_inline_svg", "arxiv_html_object"}
-    ]
-    if embedded:
-        from ._arxiv_graphics import save_arxiv_inline_svgs
+    options = html_assets.AssetDownloadOptions(
+        headers=plan.image_headers,
+        image_document_fetcher=_ArxivBrowserImageFetcher(plan.browser),
+        fetch_policy="direct_then_browser",
+        batch_browser_recovery=True,
+        asset_download_concurrency=resolve_asset_download_concurrency(
+            plan.runtime_context.env
+        ),
+        provider_name="arxiv",
+        route_name="source_assets",
+        runtime_context=plan.runtime_context,
+    )
 
+    def download(images):
+        return html_assets.download_assets(
+            html_assets.FIGURE_KIND,
+            transport,
+            article_id=plan.article_id,
+            assets=images,
+            output_dir=plan.output_dir,
+            user_agent=plan.user_agent,
+            asset_profile=plan.asset_profile,
+            options=options,
+        )
+
+    inline, objects, ordinary = [], [], []
+    for asset in plan.extracted_assets:
+        if asset.get("source_kind") == "arxiv_inline_svg":
+            inline.append(asset)
+        elif asset.get("source_kind") == "arxiv_html_object":
+            objects.append(dict(asset))
+        elif _asset_has_download_candidate(asset):
+            ordinary.append(asset)
+
+    if not (inline or objects or ordinary):
+        return _download_arxiv_source_assets(transport, plan)
+
+    result = empty_asset_results()
+    if inline:
         result = save_arxiv_inline_svgs(
-            [a for a in embedded if a["source_kind"] == "arxiv_inline_svg"],
+            inline,
             output_dir=plan.output_dir,
             article_id=plan.article_id,
             source_url=plan.source_url,
             context=plan.runtime_context,
         )
-        remote = html_assets.download_assets(
-            html_assets.FIGURE_KIND,
+
+    fallback = []
+    source_failures = []
+    if ordinary:
+        source = _download_arxiv_source_assets(
             transport,
-            article_id=plan.article_id,
-            assets=[a for a in embedded if a["source_kind"] == "arxiv_html_object"],
-            output_dir=plan.output_dir,
-            user_agent=plan.user_agent,
-            asset_profile=plan.asset_profile,
-            options=html_assets.AssetDownloadOptions(
-                headers=plan.image_headers,
-                provider_name="arxiv",
-                runtime_context=plan.runtime_context,
-                asset_download_concurrency=1,
-            ),
+            plan,
+            placeholders=ordinary,
+            admit_placeholders=False,
         )
-        remaining = [
-            a
-            for a in plan.extracted_assets
-            if a.get("source_kind") not in {"arxiv_inline_svg", "arxiv_html_object"}
-        ]
-        ordinary = (
-            download_arxiv_html_figure_assets(
-                transport, replace(plan, extracted_assets=remaining)
+        result["assets"].extend(source["assets"])
+        source_failures = source["asset_failures"]
+        fallback = _preview_fallback_assets(ordinary, source_failures)
+        result["asset_failures"].extend(
+            failure
+            for failure in source_failures
+            if not any(
+                _arxiv_asset_matches_failure(asset, failure) for asset in fallback
             )
-            if remaining
-            else {"assets": [], "asset_failures": []}
         )
-        return {key: [*result[key], *remote[key], *ordinary[key]] for key in result}
 
-    extracted_assets = [
-        dict(item)
-        for item in plan.extracted_assets
-        if _asset_has_download_candidate(item)
-    ]
-    if not extracted_assets:
-        return _download_arxiv_source_assets(transport, plan)
-
-    source_result = _download_arxiv_source_assets(
-        transport,
-        plan,
-        placeholders=extracted_assets,
-        admit_placeholders=False,
-    )
-    fallback_assets = _preview_fallback_assets(
-        extracted_assets,
-        [dict(item) for item in source_result.get("asset_failures") or []],
-    )
-    if not fallback_assets:
-        return source_result
-
-    initial_result = html_assets.download_assets(
-        html_assets.FIGURE_KIND,
-        transport,
-        article_id=plan.article_id,
-        assets=fallback_assets,
-        output_dir=plan.output_dir,
-        user_agent=plan.user_agent,
-        asset_profile=plan.asset_profile,
-        options=html_assets.AssetDownloadOptions(
-            headers=plan.image_headers,
-            asset_download_concurrency=1,
-            provider_name="arxiv",
-            runtime_context=plan.runtime_context,
-        ),
-    )
-    retry_assets = assets_for_network_retry(
-        fallback_assets,
-        initial_result.get("asset_failures") or [],
-        policy=ARXIV_ASSET_RETRY_POLICY,
-    )
-    if not retry_assets:
-        return {
-            "assets": [
-                *list(source_result.get("assets") or []),
-                *list(initial_result.get("assets") or []),
-            ],
-            "asset_failures": list(initial_result.get("asset_failures") or []),
-        }
-
-    retry_result = html_assets.download_assets(
-        html_assets.FIGURE_KIND,
-        transport,
-        article_id=plan.article_id,
-        assets=retry_assets,
-        output_dir=plan.output_dir,
-        user_agent=plan.user_agent,
-        asset_profile=plan.asset_profile,
-        options=html_assets.AssetDownloadOptions(
-            headers=plan.image_headers,
-            asset_download_concurrency=1,
-            provider_name="arxiv",
-            runtime_context=plan.runtime_context,
-        ),
-    )
-    return {
-        "assets": [
-            *list(source_result.get("assets") or []),
-            *merge_asset_retry_results(
-                initial_result.get("assets") or [],
-                retry_result.get("assets") or [],
-                policy=ARXIV_ASSET_RETRY_POLICY,
+    def position(outcome):
+        return next(
+            (
+                index
+                for index, asset in enumerate(plan.extracted_assets)
+                if _arxiv_asset_matches_failure(asset, outcome)
             ),
-        ],
-        "asset_failures": merge_asset_failures(
-            initial_result.get("asset_failures") or [],
-            retry_result.get("asset_failures") or [],
+            len(plan.extracted_assets),
+        )
+
+    remote = sorted([*objects, *fallback], key=position)
+    if remote:
+        downloaded = download(remote)
+        retry = assets_for_network_retry(
+            fallback,
+            downloaded["asset_failures"],
             policy=ARXIV_ASSET_RETRY_POLICY,
-            retried_assets=retry_assets,
-        ),
-    }
+        )
+        if retry:
+            retried = download(retry)
+            downloaded = {
+                "assets": merge_asset_retry_results(
+                    downloaded["assets"],
+                    retried["assets"],
+                    policy=ARXIV_ASSET_RETRY_POLICY,
+                ),
+                "asset_failures": merge_asset_failures(
+                    downloaded["asset_failures"],
+                    retried["asset_failures"],
+                    policy=ARXIV_ASSET_RETRY_POLICY,
+                    retried_assets=retry,
+                ),
+            }
+        for key, records in downloaded.items():
+            for record in records:
+                original = next(
+                    (
+                        failure
+                        for failure in source_failures
+                        if _arxiv_asset_matches_failure(record, failure)
+                    ),
+                    None,
+                )
+                if original is None:
+                    continue
+                record["recovery_attempts"] = [
+                    *original.get("recovery_attempts", []),
+                    {
+                        "stage": "arxiv_source",
+                        "reason": original["reason"],
+                        "source_url": original["source_url"],
+                    },
+                    *record.get("recovery_attempts", []),
+                ]
+                if timing := record.get("asset_timing"):
+                    for phase, elapsed in (original.get("asset_timing") or {}).items():
+                        if phase.endswith("_ms"):
+                            timing[phase] = round(timing.get(phase, 0) + elapsed, 3)
+            result[key].extend(records)
+    for outcomes in result.values():
+        outcomes.sort(key=position)
+    return result

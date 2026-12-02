@@ -847,7 +847,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         supplement_missing_link=find_ieee_missing_link,
         supplement_ignore_tracking_query=True,
         click_supplements=True,
-        browser_first_preview=True,
         annotate_preview=annotate_ieee_preview,
         retry_policy=IEEE_ASSET_RETRY_POLICY,
         exact_retry_identity=True,

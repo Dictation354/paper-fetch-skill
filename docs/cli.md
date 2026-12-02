@@ -25,6 +25,8 @@ paper-fetch resolve --query "paper title"
 paper-fetch check --query-file queries.txt --batch-concurrency 4
 ```
 
+批量 `resolve` 和 `check` 的 `--batch-concurrency` 可设为 1–16，默认 4。
+
 ## 主输出
 
 fetch 默认为 temporary_read。完整 Markdown、逐篇 schema-v3 manifest、回执、章节和图片索引及必要诊断保存至独立系统临时目录。目录在命令退出后保留，由用户或系统清理。显式 --output-dir、资产范围和格式优先。
@@ -67,7 +69,9 @@ paper-fetch fetch --query-file queries.txt --output-dir ./papers --batch-concurr
   --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
 ```
 
-UTF-8 文本每行一个查询。支持 1–8 个执行名额，默认 1。按规范 DOI 去重抓取，所有输入仍有独立 index/query 和 manifest。逐篇回执按完成顺序输出，最终 `--batch-results`（默认 `output-dir/batch-results.jsonl`）按输入顺序原子保存 schema-v3 记录。每批使用独立的汇总和 stdout 文件。汇总路径已存在时，传入新的 `--batch-results` 路径，或显式传入 `--overwrite` 覆盖。批量不支持 `--output` 或单篇 `--manifest`。有未满足目标的项即返回非零。
+UTF-8 文本每行一个查询。`fetch --batch-concurrency` 可设为 1–16，默认 1。同一 provider 的并发篇数取批次设置与 provider 限额的较小值。该限额通常为 8 篇，含必需浏览器路线的 provider 和 Wiley 各限 1 篇。
+
+按规范 DOI 去重抓取，所有输入仍有独立 index/query 和 manifest。逐篇回执按完成顺序输出，最终 `--batch-results`（默认 `output-dir/batch-results.jsonl`）按输入顺序原子保存 schema-v3 记录。每批使用独立的汇总和 stdout 文件。汇总路径已存在时，传入新的 `--batch-results` 路径，或显式传入 `--overwrite` 覆盖。批量不支持 `--output` 或单篇 `--manifest`。有未满足目标的项即返回非零。
 
 跨目录抓取 DOI 列表时，新建批次目录并先查询可复用的已验收全文。保留命中的回执，只抓取 `not_found` 项。只要有一个未命中，`lookup` 就会返回 1，仍会输出所有查询结果。
 

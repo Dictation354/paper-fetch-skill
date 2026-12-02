@@ -31,9 +31,8 @@ def abstract_html(
 
 def replay_client(responses, env):
     http = Mock(spec=HttpTransport)
-    http.request.side_effect = http.stream_to_file.side_effect = AssertionError(
-        "Unexpected ordinary arXiv HTTP request"
-    )
+    http.stream_to_file.side_effect = responses.stream_to_file
+    http.request.side_effect = AssertionError("Unexpected ordinary arXiv HTTP request")
     client = ArxivClient(http, env)
 
     def read(url, **kwargs):

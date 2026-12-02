@@ -316,14 +316,14 @@ def test_runtime_environment_does_not_appear_in_default_repr(tmp_path):
 
 
 def test_ieee_original_index_is_reused_invalidated_and_exact():
-    from paper_fetch.providers._ieee_asset_recovery import _IeeePreviewWarmImageFetcher
+    from paper_fetch.providers._ieee_asset_recovery import _IeeeArticleImageFetcher
 
     page = mock.Mock()
     first = "https://ieeexplore.ieee.org/first.gif"
     second = "https://ieeexplore.ieee.org/second.gif"
     entries = [{"url": url, "href": url, "figure": True} for url in (first, second)]
     page.locator.return_value.evaluate_all.return_value = entries
-    fetcher = _IeeePreviewWarmImageFetcher(mock.Mock())
+    fetcher = _IeeeArticleImageFetcher(mock.Mock())
     assert fetcher._article_original_entry(page, 1, first)["url"] == first
     assert fetcher._article_original_entry(page, 1, second)["url"] == second
     assert page.locator.return_value.evaluate_all.call_count == 1

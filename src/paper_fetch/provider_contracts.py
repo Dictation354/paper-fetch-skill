@@ -156,7 +156,7 @@ class ProviderSpec:
         effective_batch_concurrency = self.batch_concurrency
         if effective_batch_concurrency is None:
             effective_batch_concurrency = (
-                1 if any(route.browser_required for route in self.routes) else 2
+                1 if any(route.browser_required for route in self.routes) else 8
             )
             object.__setattr__(self, "batch_concurrency", effective_batch_concurrency)
         if isinstance(effective_batch_concurrency, bool) or not (

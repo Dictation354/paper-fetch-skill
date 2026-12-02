@@ -1235,7 +1235,6 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                 output_dir,
                 asset_profile=asset_profile,
                 context=context,
-                body_fetch_policy="browser_only",
                 assets=_elsevier_html.extract_assets(
                     raw_payload.content.body.decode("utf-8", errors="replace"),
                     raw_payload.content.source_url,

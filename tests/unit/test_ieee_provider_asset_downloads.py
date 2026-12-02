@@ -173,23 +173,17 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
         )
         self.assertEqual(page.polls, 2)
 
-    def test_ieee_large_browser_recovery_warms_preview_before_full_size(self) -> None:
+    def test_ieee_large_browser_recovery_fetches_only_original(self) -> None:
         preview_url = "https://ieeexplore.ieee.org/figure-small.png"
         large_url = "https://ieeexplore.ieee.org/figure-large.png"
         calls: list[str] = []
-        preview_warmed = False
 
         class BrowserFetcher:
             browser_backend = "scrapling"
             requires_caller_thread = True
 
             def __call__(self, url, _asset):
-                nonlocal preview_warmed
                 calls.append(url)
-                if url == preview_url:
-                    preview_warmed = True
-                if url == large_url and not preview_warmed:
-                    return None
                 return {
                     "status_code": 200,
                     "headers": {"content-type": "image/png"},
@@ -204,7 +198,7 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
             def close(self):
                 return None
 
-        fetcher = _ieee_asset_recovery._IeeePreviewWarmImageFetcher(
+        fetcher = _ieee_asset_recovery._IeeeArticleImageFetcher(
             _ieee_asset_recovery._MemoizedImageDocumentFetcher(BrowserFetcher())
         )
         transport = mock.Mock()
@@ -240,7 +234,7 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
                 ),
             )
 
-        self.assertEqual(calls, [preview_url, large_url])
+        self.assertEqual(calls, [large_url])
         self.assertEqual(result["asset_failures"], [])
         self.assertEqual(len(result["assets"]), 1)
         self.assertEqual(result["assets"][0]["download_tier"], "full_size")
@@ -249,52 +243,7 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
             ["direct", "browser"],
         )
 
-    def test_ieee_preview_warm_occurs_once_for_thirteen_large_assets(self) -> None:
-        calls: list[str] = []
-
-        class BrowserFetcher:
-            browser_backend = "scrapling"
-            requires_caller_thread = True
-
-            def __call__(self, url, _asset):
-                calls.append(url)
-                return {
-                    "status_code": 200,
-                    "headers": {"content-type": "image/png"},
-                    "body": png_header(640, 480),
-                    "url": url,
-                }
-
-            def failure_for(self, _url):
-                return None
-
-            def close(self):
-                return None
-
-        fetcher = _ieee_asset_recovery._IeeePreviewWarmImageFetcher(
-            _ieee_asset_recovery._MemoizedImageDocumentFetcher(BrowserFetcher())
-        )
-        for index in range(13):
-            preview_url = f"https://ieeexplore.ieee.org/figure-{index}-small.png"
-            large_url = f"https://ieeexplore.ieee.org/figure-{index}-large.png"
-            self.assertIsNotNone(
-                fetcher(
-                    large_url,
-                    {
-                        "url": preview_url,
-                        "preview_url": preview_url,
-                        "full_size_url": large_url,
-                    },
-                )
-            )
-
-        self.assertEqual(len(calls), 14)
-        self.assertEqual(
-            [url for url in calls if "-small.png" in url],
-            ["https://ieeexplore.ieee.org/figure-0-small.png"],
-        )
-
-    def test_ieee_large_failure_reuses_warmed_preview_with_full_recovery_trace(
+    def test_ieee_preview_http_failure_recovers_with_full_trace(
         self,
     ) -> None:
         preview_url = "https://ieeexplore.ieee.org/figure-small.png"
@@ -330,7 +279,7 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
             def close(self):
                 return None
 
-        image_fetcher = _ieee_asset_recovery._IeeePreviewWarmImageFetcher(
+        image_fetcher = _ieee_asset_recovery._IeeeArticleImageFetcher(
             _ieee_asset_recovery._MemoizedImageDocumentFetcher(BrowserFetcher())
         )
         transport = mock.Mock()
@@ -384,7 +333,11 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
                 deps=browser_workflow_deps(),
             )
 
-        self.assertEqual(calls, [preview_url, large_url])
+        self.assertEqual(
+            [call.args[1] for call in transport.request.call_args_list],
+            [large_url, preview_url],
+        )
+        self.assertEqual(calls, [large_url, preview_url])
         self.assertEqual(result.failures, [])
         self.assertEqual(len(result.body_results), 1)
         downloaded = result.body_results[0]
@@ -393,7 +346,7 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
         self.assertEqual(downloaded["final_fetcher"], "scrapling")
         self.assertEqual(
             [attempt["stage"] for attempt in downloaded["recovery_attempts"]],
-            ["direct", "browser", "preview_fallback"],
+            ["direct", "browser", "direct", "browser", "preview_fallback"],
         )
         self.assertEqual(downloaded["recovery_attempts"][0]["status"], 403)
         self.assertEqual(downloaded["recovery_attempts"][1]["status"], 403)
@@ -868,7 +821,7 @@ class IeeeArticleOriginalTests(unittest.TestCase):
         )
         session.bind(manager=None, context=context, page=page)
         wrapped = mock.Mock(browser_backend="scrapling", requires_caller_thread=True)
-        fetcher = _ieee_asset_recovery._IeeePreviewWarmImageFetcher(wrapped, session)
+        fetcher = _ieee_asset_recovery._IeeeArticleImageFetcher(wrapped, session)
         original = "https://ieeexplore.ieee.org/mediastore/fig-large.gif"
         preview = original.replace("large", "small")
         for figure in (True, False, True):
@@ -893,7 +846,7 @@ class IeeeArticleOriginalTests(unittest.TestCase):
                 predicate = context.expect_event.call_args.kwargs["predicate"]
                 self.assertTrue(predicate(response))
                 self.assertFalse(predicate(mock.Mock(url=original + "other")))
-        self.assertEqual(wrapped.call_args_list, [mock.call(preview, {"url": preview})])
+        wrapped.assert_not_called()
         page.goto.assert_not_called()
         page.expect_popup.return_value.__enter__.return_value.value.close.assert_called_once()
         self.assertTrue(session.preserve_seed_page)
@@ -932,7 +885,7 @@ class IeeeArticleOriginalTests(unittest.TestCase):
                     requires_caller_thread=True,
                 )
                 wrapped.failure_for.return_value = {"reason": "non_image_response"}
-                fetcher = _ieee_asset_recovery._IeeePreviewWarmImageFetcher(
+                fetcher = _ieee_asset_recovery._IeeeArticleImageFetcher(
                     wrapped, session
                 )
                 self.assertIsNone(

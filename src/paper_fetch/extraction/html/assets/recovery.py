@@ -161,15 +161,8 @@ def fetch_document_fallback(
         response = (
             AssetFetchResponse.from_mapping(raw_response) if raw_response else None
         )
-    except RequestCancelledError:
+    except (RequestCancelledError, AssetBudgetExceeded):
         raise
-    except AssetBudgetExceeded:
-        if (
-            request_context is not None
-            and request_context.fetch_policy == "browser_only"
-        ):
-            raise
-        return None
     except Exception:
         return None
     if not response:
@@ -200,6 +193,17 @@ def fetch_document_fallback(
     )
 
 
+def _direct_failure_entry(diagnostic: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "stage": "direct",
+        **{
+            key: diagnostic[key]
+            for key in ("status", "content_type", "reason", "error_category")
+            if diagnostic.get(key) not in (None, "")
+        },
+    }
+
+
 def with_browser_recovery_diagnostics(
     response: AssetFetchResponse,
     direct_attempt: AssetDownloadAttempt | None,
@@ -215,17 +219,7 @@ def with_browser_recovery_diagnostics(
     backend = normalize_text(recovered.browser_backend)
     final_fetcher = backend or "selected_browser"
     recovered.final_fetcher = final_fetcher
-    direct_entry = {
-        key: value
-        for key, value in {
-            "stage": "direct",
-            "status": direct_diagnostic.get("status"),
-            "content_type": direct_diagnostic.get("content_type"),
-            "reason": direct_diagnostic.get("reason"),
-            "error_category": direct_diagnostic.get("error_category"),
-        }.items()
-        if value not in (None, "")
-    }
+    direct_entry = _direct_failure_entry(direct_diagnostic)
     browser_entry = {
         key: value
         for key, value in {
@@ -536,8 +530,17 @@ def recover_failed_candidate(
     full_size_url: str,
     recovery_allowed: bool,
 ) -> CandidateRecoveryResult:
-    if not recovery_allowed:
+    if not recovery_allowed or document_fetcher is None:
+        if (
+            kind.name == "figure"
+            and request_context.fetch_policy == "direct_then_browser"
+            and last_attempt.failure is not None
+        ):
+            diagnostic = last_attempt.failure.diagnostic
+            diagnostic["final_fetcher"] = "direct_http"
+            diagnostic["recovery_attempts"] = [_direct_failure_entry(diagnostic)]
         return CandidateRecoveryResult(attempt=last_attempt)
+    started = time.monotonic()
     try:
         response = fetch_document_fallback(
             kind,
@@ -554,6 +557,37 @@ def recover_failed_candidate(
         )
     if response is None:
         fetch_failure = document_fetch_failure(document_fetcher, candidate.url)
+        if (
+            kind.name == "figure"
+            and document_fetcher is not None
+            and last_attempt.failure is not None
+        ):
+            failure = last_attempt.failure
+            direct_entry = _direct_failure_entry(failure.diagnostic)
+            backend = getattr(document_fetcher, "browser_backend", "")
+            backend = (
+                backend if isinstance(backend, str) and backend else "selected_browser"
+            )
+            failure.timing["browser_recovery"] = time.monotonic() - started
+            attempts = list(fetch_failure.get("recovery_attempts") or [])
+            if not attempts or attempts[-1].get("stage") != "browser":
+                attempts.append(
+                    {
+                        "stage": "browser",
+                        "reason": fetch_failure.get("reason") or "image_fetch_error",
+                        "final_fetcher": backend,
+                        **(
+                            {"status": fetch_failure["status"]}
+                            if fetch_failure.get("status")
+                            else {}
+                        ),
+                    }
+                )
+            fetch_failure = {
+                **fetch_failure,
+                "final_fetcher": backend,
+                "recovery_attempts": [direct_entry, *attempts],
+            }
         if fetch_failure and last_attempt.failure is not None:
             # Browser fetchers commonly report sparse fields. Do not erase the
             # direct response status or MIME with their empty placeholders,

@@ -121,7 +121,7 @@ class ProviderCatalogTests(unittest.TestCase):
                 self.assertEqual(policy.timeout_seconds, 20)
                 self.assertEqual(
                     policy.asset_concurrency_cap,
-                    {"arxiv": 1, "iop": 2, "wiley": 1}.get(spec.name, 4),
+                    4,
                 )
                 if spec.name in browser_recovery_without_direct_retries:
                     self.assertEqual(policy.transient_retries, 0)

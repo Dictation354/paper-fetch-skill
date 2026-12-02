@@ -7,6 +7,7 @@ import io
 import math
 import os
 import re
+import time
 import urllib.parse
 import uuid
 from collections.abc import Mapping, Sequence
@@ -18,6 +19,8 @@ from ..arxiv_id import canonical_arxiv_abs_url
 from ..asset_budget import AssetBudget, AssetBudgetExceeded, AssetReservation
 from ..common_patterns import EXTENDED_DATA_FIGURE_LABEL
 from ..extraction.html import assets as html_assets
+from ..extraction.html.assets.state import empty_asset_timing
+from ..extraction.html.assets.streaming import AssetStreamTransport
 from ..extraction.html.shared import source_selector
 from ..extraction.image_payloads import (
     image_dimensions_from_bytes,
@@ -33,11 +36,13 @@ from ..http import (
     RequestFailure,
     provider_request_policy,
 )
+from ..http.headers import header_value
 from ..markdown.images import render_markdown_image
 from ..models.markdown import iter_markdown_images
 from ..runtime import RuntimeContext
 from ..utils import empty_asset_results, normalize_text, sanitize_filename
-from ._arxiv_html import BeautifulSoup, Tag
+from ._arxiv_browser import ArxivBrowser
+from ._arxiv_html import BeautifulSoup, Tag, _looks_like_html
 from ._arxiv_parsing import ARXIV_HTML_PARSER
 from ._arxiv_references import _is_arxiv_inline_figure_container
 from ._arxiv_source_archive import (
@@ -668,7 +673,7 @@ def _admit_arxiv_source_placeholders(
 
 
 def _stage_arxiv_source_archive(
-    transport: HttpTransport,
+    transport: AssetStreamTransport,
     source_archive_url: str,
     source_staging: Path,
     *,
@@ -684,7 +689,7 @@ def _stage_arxiv_source_archive(
             max_compressed_response_bytes=asset_budget.max_bytes_per_asset,
         ),
     )
-    transport.stream_to_file(
+    response = transport.stream_to_file(
         "GET",
         source_archive_url,
         source_staging,
@@ -697,6 +702,14 @@ def _stage_arxiv_source_archive(
         ),
     )
     reservation.reconcile_actual()
+    content_type = header_value(response.get("headers"), "content-type")
+    if _looks_like_html(content_type, response.get("body_preview") or b""):
+        raise RequestFailure(
+            200,
+            "arXiv e-print returned HTML",
+            headers=response.get("headers"),
+            url=source_archive_url,
+        )
 
 
 def download_arxiv_source_figure_assets(
@@ -711,6 +724,7 @@ def download_arxiv_source_figure_assets(
     runtime_context: RuntimeContext | None = None,
     placeholders: Sequence[Mapping[str, Any]] | None = None,
     admit_placeholders: bool = True,
+    browser: ArxivBrowser | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     if output_dir is None:
         return empty_asset_results()
@@ -742,63 +756,97 @@ def download_arxiv_source_figure_assets(
     asset_dir = output_dir / f"{sanitize_filename(article_id)}_assets"
     asset_dir.mkdir(parents=True, exist_ok=True)
     source_staging = asset_dir / f".paper-fetch-arxiv-{uuid.uuid4().hex}.part"
-    files: dict[str, _ArxivSourceMember] = {}
-    archive_reservation: AssetReservation | None = None
+
+    def read_source(
+        source_transport: AssetStreamTransport,
+    ) -> dict[str, _ArxivSourceMember]:
+        active_budget.raise_if_cancelled()
+        with active_budget.reserve_transient() as archive_reservation:
+            archive_reservation.register_staging(source_staging)
+            _stage_arxiv_source_archive(
+                source_transport,
+                source_archive_url,
+                source_staging,
+                user_agent=user_agent,
+                asset_budget=active_budget,
+                reservation=archive_reservation,
+            )
+            return _read_arxiv_source_files_from_path(
+                source_staging, staging_dir=asset_dir, asset_budget=active_budget
+            )
+
+    fetcher = "direct_http"
+    attempts: list[dict[str, Any]] = []
+    timing = empty_asset_timing(status="saved")
+    started = time.monotonic()
+
+    def record_source_attempt(records, *, status):
+        for record in records:
+            record.update(
+                final_fetcher=fetcher, asset_timing={**timing, "status": status}
+            )
+            if attempts:
+                record["recovery_attempts"] = list(attempts)
+            if fetcher != "direct_http":
+                record["browser_backend"] = fetcher
+
     try:
-        archive_reservation = active_budget.reserve_transient()
-        archive_reservation.register_staging(source_staging)
-        _stage_arxiv_source_archive(
-            transport,
-            source_archive_url,
-            source_staging,
-            user_agent=user_agent,
-            asset_budget=active_budget,
-            reservation=archive_reservation,
-        )
-        files = _read_arxiv_source_files_from_path(
-            source_staging,
-            staging_dir=asset_dir,
-            asset_budget=active_budget,
-        )
-    except (AssetBudgetExceeded, RequestFailure) as exc:
-        _cleanup_arxiv_source_members(files)
-        return {
-            "assets": [],
-            "asset_failures": [
-                _arxiv_source_asset_failure(
-                    asset,
-                    source_archive_url,
-                    reason=(
-                        exc.reason_code
-                        if isinstance(exc, AssetBudgetExceeded)
-                        else normalize_text(str(getattr(exc, "reason_code", "") or ""))
-                        or "arxiv_source_fetch_failed"
-                    ),
-                    message=str(exc),
+        try:
+            files = read_source(transport)
+        except RequestFailure as exc:
+            if browser is None or not html_assets.browser_asset_recovery_allowed(
+                status=exc.status_code,
+                content_type=header_value(exc.headers, "content-type"),
+                reason=str(exc),
+                error_category=str(exc.error_category or ""),
+            ):
+                raise
+            attempts.append(
+                {"stage": "direct", "status": exc.status_code, "reason": str(exc)}
+            )
+            fetcher = browser.config.backend
+            recovery_started = time.monotonic()
+            try:
+                files = read_source(browser)
+            finally:
+                timing["browser_recovery_ms"] = round(
+                    (time.monotonic() - recovery_started) * 1000, 3
                 )
-                for asset in active_placeholders
-            ]
-            + rejected,
-        }
-    finally:
-        if archive_reservation is not None:
-            archive_reservation.rollback()
-        source_staging.unlink(missing_ok=True)
+            attempts.append(
+                {"stage": "browser", "reason": "recovered", "final_fetcher": fetcher}
+            )
+    except (AssetBudgetExceeded, RequestFailure) as exc:
+        attempts.append(
+            {
+                "stage": "browser" if attempts else "direct",
+                "reason": str(exc),
+                "final_fetcher": fetcher,
+            }
+        )
+        failures = [
+            _arxiv_source_asset_failure(
+                asset,
+                source_archive_url,
+                reason=exc.reason_code or "arxiv_source_fetch_failed",
+                message=str(exc),
+            )
+            for asset in active_placeholders
+        ]
+        timing["total_ms"] = round((time.monotonic() - started) * 1000, 3)
+        record_source_attempt(failures, status="failed")
+        return {"assets": [], "asset_failures": [*failures, *rejected]}
+    timing["total_ms"] = round((time.monotonic() - started) * 1000, 3)
     source_figures = _extract_arxiv_source_figure_references(files)
     if not source_figures:
         _cleanup_arxiv_source_members(files)
-        return {
-            "assets": [],
-            "asset_failures": [
-                _arxiv_source_asset_failure(
-                    asset,
-                    source_archive_url,
-                    reason="arxiv_source_figures_not_found",
-                )
-                for asset in active_placeholders
-            ]
-            + rejected,
-        }
+        missing = [
+            _arxiv_source_asset_failure(
+                asset, source_archive_url, reason="arxiv_source_figures_not_found"
+            )
+            for asset in active_placeholders
+        ]
+        record_source_attempt(missing, status="failed")
+        return {"assets": [], "asset_failures": [*missing, *rejected]}
     referenced_member_ids = {
         id(member)
         for figure in source_figures
@@ -990,6 +1038,8 @@ def download_arxiv_source_figure_assets(
             )
     finally:
         _cleanup_arxiv_source_members(files)
+    record_source_attempt(downloaded_assets, status="saved")
+    record_source_attempt(asset_failures, status="failed")
     return {
         "assets": downloaded_assets,
         "asset_failures": [*asset_failures, *rejected],

@@ -91,7 +91,9 @@ def annotate_wiley_preview(
                 or ""
             )
         )
-        attempts: list[dict[str, Any]] = list(outcome.get("recovery_attempts") or [])
+        attempts: list[dict[str, Any]] = list(
+            (browser_failure or {}).get("recovery_attempts") or []
+        )
         if browser_failure is not None:
             attempts.append(
                 _attempt_from_failure(
@@ -100,6 +102,7 @@ def annotate_wiley_preview(
                     browser_backend=browser_backend,
                 )
             )
+        attempts.extend(outcome.get("recovery_attempts") or [])
         if recovered:
             outcome["download_tier"] = "preview"
             outcome["preview_accepted"] = False

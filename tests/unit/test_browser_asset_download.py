@@ -1028,7 +1028,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             [{"kind": "supplementary", "download_url": "supplement.pdf"}],
         )
 
-    def test_direct_then_browser_probes_first_and_shares_host_circuit_on_caller_thread(
+    def test_each_ieee_image_attempts_http_before_caller_thread_recovery(
         self,
     ) -> None:
         figure_url = "https://example.test/figure.png"
@@ -1132,36 +1132,18 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
 
         self.assertTrue(all(tid != main_thread_id for tid in http_threads))
         self.assertEqual(browser_threads, [main_thread_id, main_thread_id])
-        self.assertEqual(
-            len([url for url in http_urls if url.startswith("https://example.test/")]),
-            1,
-        )
-        self.assertIn(direct_url, http_urls)
-        self.assertEqual(set(image_fetcher.calls), {figure_url, second_url})
+        self.assertCountEqual(http_urls, [figure_url, second_url, direct_url])
+        self.assertEqual(image_fetcher.calls, [figure_url, second_url])
         self.assertEqual(result.failures, [])
         self.assertEqual(
             [item["download_url"] for item in result.body_results],
             [figure_url, second_url, direct_url],
         )
-        probed = next(
-            item
-            for item in result.body_results
-            if item["download_url"] in {figure_url, second_url}
-            and item["asset_route"]["probe"]
-        )
-        reused = next(
-            item
-            for item in result.body_results
-            if item["download_url"] in {figure_url, second_url}
-            and not item["asset_route"]["probe"]
-        )
-        self.assertEqual(
-            [attempt["stage"] for attempt in probed["recovery_attempts"]],
-            ["direct", "browser"],
-        )
-        self.assertEqual(
-            reused["asset_route"]["reason"], "verified_browser_recovery_reused"
-        )
+        for recovered in result.body_results[:2]:
+            self.assertEqual(
+                [a["stage"] for a in recovered["recovery_attempts"]],
+                ["direct", "browser"],
+            )
         self.assertEqual(result.body_results[2]["final_fetcher"], "direct_http")
         image_fetcher.close.assert_called_once()
 

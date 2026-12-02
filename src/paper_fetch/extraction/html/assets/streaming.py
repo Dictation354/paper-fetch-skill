@@ -8,7 +8,7 @@ from collections.abc import Callable, Mapping
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal
+from typing import Any, Literal, Protocol
 
 from ....asset_budget import AssetBudget, AssetBudgetExceeded
 from ....http import (
@@ -16,7 +16,6 @@ from ....http import (
     DEFAULT_TRANSIENT_RETRIES,
     HttpRequestPolicy,
     HttpStreamOptions,
-    HttpTransport,
     RequestCancelledError,
     RequestFailure,
     is_retryable_network_error,
@@ -36,8 +35,18 @@ from ._kind import AssetDownloadKind
 from .requester import cookie_header_for_url as _cookie_header_for_url
 from .state import AssetBinaryPayload, AssetFetchResponse
 
-if TYPE_CHECKING:
-    pass
+
+class AssetStreamTransport(Protocol):
+    def stream_to_file(
+        self,
+        method: str,
+        url: str,
+        destination: Path,
+        *,
+        headers: Mapping[str, str] | None = None,
+        options: HttpStreamOptions,
+    ) -> dict[str, Any]: ...
+
 
 AssetFetchPolicy = Literal["browser_first", "direct_then_browser", "browser_only"]
 
@@ -181,7 +190,7 @@ def _cancellable_retry_sleep(
 
 def stream_asset_candidate(
     kind: AssetDownloadKind,
-    transport: HttpTransport,
+    transport: AssetStreamTransport,
     candidate_url: str,
     *,
     request_headers: Mapping[str, str],
@@ -339,7 +348,7 @@ def stream_asset_candidate(
 
 def request_asset_candidate(
     kind: AssetDownloadKind,
-    transport: HttpTransport,
+    transport: AssetStreamTransport,
     candidate_url: str,
     *,
     request_context: AssetRequestContext,

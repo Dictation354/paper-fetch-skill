@@ -14,6 +14,7 @@ from bs4 import BeautifulSoup
 
 from ..arxiv_id import (
     arxiv_id_from_query,
+    arxiv_id_from_url,
     canonical_arxiv_abs_url,
     canonical_arxiv_doi,
     canonical_arxiv_html_url,
@@ -146,8 +147,15 @@ class ArxivClient(ProviderClient):
                 build_provider_status_check(
                     route.name,
                     OK if status.available else status.status,
-                    f"arXiv {route.kind} via the platform browser.",
-                    details={"mode": route.name, "transport": "browser"},
+                    "arXiv body assets via HTTP with browser recovery; ancillary files via the browser."
+                    if route.kind == "assets"
+                    else f"arXiv {route.kind} via the platform browser.",
+                    details={
+                        "mode": route.name,
+                        "transport": "direct_then_browser"
+                        if route.kind == "assets"
+                        else "browser",
+                    },
                 )
             )
         return status
@@ -596,6 +604,8 @@ class ArxivClient(ProviderClient):
         arxiv_id = normalize_arxiv_id(
             str((merged_metadata or {}).get("arxiv_id") or "")
         ) or _arxiv_id_from_metadata_or_doi(doi, merged_metadata or {})
+        if not re.search(r"v\d+$", arxiv_id):
+            arxiv_id = arxiv_id_from_url(content.source_url) or arxiv_id
         article_id = arxiv_id or normalize_text(doi) or raw_payload.content.source_url
         article_html = bytes(
             content.body if content is not None else raw_payload.content.body or b""
@@ -603,7 +613,7 @@ class ArxivClient(ProviderClient):
         browser = self.browser(context, arxiv_id)
         result = (
             download_arxiv_html_figure_assets(
-                browser,
+                self.transport,
                 ArxivHtmlAssetDownloadPlan(
                     arxiv_id=arxiv_id,
                     article_id=article_id,
@@ -621,17 +631,12 @@ class ArxivClient(ProviderClient):
                     asset_profile=asset_profile,
                     runtime_context=context,
                     image_headers=self._image_headers(),
+                    browser=browser,
                 ),
             )
             if route_kind == "html"
             else empty_asset_results()
         )
-        for item in result["assets"]:
-            if item.get("path") and item.get("source_kind") != "arxiv_inline_svg":
-                item.update(
-                    browser_backend=browser.config.backend,
-                    final_fetcher=browser.config.backend,
-                )
         ancillary = content.diagnostics.get("arxiv_ancillary") if content else None
         if asset_profile == "all" and ancillary is not None:
             supplementary = self.download_ancillary_files(

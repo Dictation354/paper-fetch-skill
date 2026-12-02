@@ -5,7 +5,7 @@ from unittest.mock import Mock
 import pytest
 
 from paper_fetch.providers import _tandf_html
-from paper_fetch.providers._ieee_asset_recovery import _IeeePreviewWarmImageFetcher
+from paper_fetch.providers._ieee_asset_recovery import _IeeeArticleImageFetcher
 from tests.support.offline_chromium import prepared_browser
 
 pytestmark = pytest.mark.usefixtures("chromium_policy")
@@ -20,7 +20,7 @@ def test_ieee_index_follows_navigation_and_exact_original_urls(monkeypatch):
             "**/*", lambda route: route.fulfill(body=html, content_type="text/html")
         )
         page.goto("https://ieeexplore.ieee.org/document/example")
-        fetcher = _IeeePreviewWarmImageFetcher(Mock())
+        fetcher = _IeeeArticleImageFetcher(Mock())
         first = "https://ieeexplore.ieee.org/first.gif"
         assert fetcher._article_original_entry(page, 0, first)["figure"] is False
         assert fetcher._article_original_entry(page, 0, first + "?other") is None

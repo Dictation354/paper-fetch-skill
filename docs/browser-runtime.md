@@ -62,7 +62,7 @@ provider preparation 前的快照，之后重新捕获以保留展开的引用�
 PNAS 正文使用浏览器 DOM；就绪采样覆盖 `p` 和 `[role="paragraph"]`，从选中正文
 容器的 `textContent` 生成指纹，避免布局变化重置稳定性判断。仍要求两次相同指纹、
 750ms 观察间隔和 8 秒就绪预算。每次 PNAS DOM 探测由所属线程使用剩余预算发起限时调用。
-正文图片先直连，失败后复用同主机恢复决策；浏览器恢复
+正文图片先并发直连。该轮直连结束后，浏览器按原图顺序逐张恢复符合条件的失败项，
 优先通过同会话 `context_get` 携带 cookie 和文章 Referer 收取原始字节，成功即返回，
 失败才进入原有页面请求与图片恢复路径，同一轮不重复 context request。原图候选、
 并发上限和验收保持不变。侧栏统计请求拦截不构成性能保证。项目尚未接入 PMC
@@ -110,7 +110,7 @@ Cookie、Authorization、storage-state 或原始失败 HTML。
 - IEEE 浏览器恢复复用已就绪的文章页，按原图 URL 匹配文章入口并提前监听响应。
   图片点击站内查看器；普通表格链接用浏览器原生新标签动作打开，取得原始图像字节后
   关闭临时标签。逐资产串行操作，保留文章页和原有预览降级、失败报告及质量验收。
-- 共享图片、附件和 PDF 下载默认先按 URL 走 hostname pool 的 direct stream；Wiley 正文资产
+- 共享图片、附件和 PDF 下载默认先按 URL 走 hostname pool 的 direct stream；Wiley 正文资产的浏览器恢复
   使用 provider 专用的同会话串行导航，详见 [provider 说明](providers.md#wiley-正文资产)。direct
   401/403 最多进入一次真正的 browser-byte recovery；同一 URL/同一会话状态只执行一次 direct 尝试。恢复可使用 browser `response.body()`、page-context
   `arrayBuffer()`、已加载图像 canvas、`bodyB64`、download/file bytes 或 PDF viewer

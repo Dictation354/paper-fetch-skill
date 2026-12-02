@@ -1,7 +1,6 @@
 """IOP download owner: parallel HTTP and browser operations on its caller thread."""
 
 import threading
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -10,7 +9,6 @@ import pytest
 
 from paper_fetch.asset_budget import AssetBudget
 from paper_fetch.http import RequestCancelledError, RequestFailure
-from paper_fetch.providers.browser_workflow import asset_download as download_owner
 from paper_fetch.providers.browser_workflow.asset_download import (
     BrowserAssetDownloadPlan,
     BrowserAssetRecoveryContext,
@@ -25,12 +23,12 @@ from tests.support._paper_fetch_support import RecordingTransport, http_response
 @pytest.mark.parametrize(
     "mode", ["http", "recover", "multihost", "browser_failure", "cancel"]
 )
-def test_iop_overlaps_first_two_downloads_and_recovers_on_owner(
-    tmp_path, mode, monkeypatch
-):
+def test_iop_completes_four_way_http_before_serial_browser_recovery(tmp_path, mode):
     owner = threading.get_ident()
-    barrier = threading.Barrier(2, timeout=5)
-    first_started = threading.Event()
+    barrier = threading.Barrier(4, timeout=5)
+    active = 0
+    peak = 0
+    finished = []
     browser_active = threading.Event()
     cancelled = threading.Event()
     calls = []
@@ -38,38 +36,41 @@ def test_iop_overlaps_first_two_downloads_and_recovers_on_owner(
     lock = threading.Lock()
     image = png_header(640, 480)
 
-    class AuditedExecutor(ThreadPoolExecutor):
-        def submit(self, *args, **kwargs):
-            assert not browser_active.is_set(), (
-                "new HTTP task submitted during browser recovery"
-            )
-            return super().submit(*args, **kwargs)
-
-    monkeypatch.setattr(download_owner, "ThreadPoolExecutor", AuditedExecutor)
-    urls = [f"https://cdn.example.test/figure{n}_hr.png" for n in range(4)]
+    urls = [f"https://cdn.example.test/figure{n}_hr.png" for n in range(5)]
     if mode == "multihost":
         urls[2] = "https://other.example.test/figure2_hr.png"
 
     class Transport(RecordingTransport):
         def request(self, method, url, **kwargs):
+            nonlocal active, peak
             assert threading.get_ident() != owner
             with lock:
+                active += 1
+                peak = max(peak, active)
                 calls.append(url)
-            if url == urls[0]:
-                first_started.set()
-                barrier.wait()
-            elif url == urls[1]:
-                assert first_started.wait(5)
-                barrier.wait()
-            if mode == "cancel" and url == urls[0]:
-                cancelled.set()
-                raise RequestCancelledError("cancelled")
-            if mode != "http" and url in urls[:2]:
-                raise RequestFailure(403, "Forbidden", url=url)
-            return http_response(url, body=image, content_type="image/png")
+                if url == urls[4]:
+                    assert finished
+            try:
+                if url in urls[:4]:
+                    barrier.wait()
+                if mode == "cancel":
+                    cancelled.set()
+                    raise RequestCancelledError("cancelled")
+                if mode != "http" and url in urls[:2]:
+                    raise RequestFailure(403, "Forbidden", url=url)
+                return http_response(url, body=image, content_type="image/png")
+            finally:
+                with lock:
+                    active -= 1
+                    finished.append(url)
 
     def fetch_image(url, _asset):
         assert threading.get_ident() == owner
+        assert sorted(finished) == sorted(urls)
+        assert not browser_active.is_set()
+        assert len(list(tmp_path.rglob("*.png"))) == len(urls) - 2 + (
+            len(browser_calls) if mode != "browser_failure" else 0
+        )
         browser_active.set()
         try:
             browser_calls.append(url)
@@ -142,6 +143,9 @@ def test_iop_overlaps_first_two_downloads_and_recovers_on_owner(
             assert context.asset_budget.cancelled
         else:
             result = run()
+            assert peak == 4
+            assert sorted(calls) == sorted(urls)
+            assert browser_calls == ([] if mode == "http" else urls[:2])
             if mode == "browser_failure":
                 assert len(result.failures) == 2
                 assert all(
@@ -149,12 +153,12 @@ def test_iop_overlaps_first_two_downloads_and_recovers_on_owner(
                     == ["direct", "browser"]
                     for failure in result.failures
                 )
-                assert len(result.body_results) == 2
+                assert len(result.body_results) == 3
                 assert set(calls) == set(urls)
             else:
                 assert not result.failures
                 assert [a["source_ref"] for a in result.body_results] == [
-                    f"f{n}" for n in range(4)
+                    f"f{n}" for n in range(5)
                 ]
                 for asset in result.body_results:
                     assert Path(asset["path"]).read_bytes() == image
@@ -162,10 +166,6 @@ def test_iop_overlaps_first_two_downloads_and_recovers_on_owner(
                 if mode == "http":
                     assert set(calls) == set(urls) and not browser_calls
                 else:
-                    assert set(calls) == set(
-                        urls[:2] + ([urls[2]] if mode == "multihost" else [])
-                    )
-                    assert urls[3] in browser_calls
                     assert (
                         result.body_results[0]["recovery_attempts"][0]["stage"]
                         == "direct"
@@ -251,3 +251,92 @@ def test_iop_scheduler_respects_budget_and_route_caps(tmp_path, max_files):
             for failure in result.failures
         )
     assert budget.snapshot()["reserved_files"] == 0
+
+
+@pytest.mark.parametrize("concurrency", [1, 4])
+@pytest.mark.parametrize("second_original_status", [403, 404])
+def test_next_candidate_round_uses_http_pool_after_serial_recovery(
+    tmp_path, concurrency, second_original_status
+):
+    from paper_fetch.extraction.html.assets import (
+        FIGURE_KIND,
+        AssetDownloadOptions,
+        download_assets,
+    )
+
+    owner = threading.get_ident()
+    events = []
+    image = png_header(640, 480)
+    figures = [
+        {
+            "kind": "figure",
+            "full_size_url": f"https://cdn.example.test/full-{n}.png",
+            "preview_url": f"https://cdn.example.test/preview-{n}.png",
+            "heading": f"Figure {n}",
+        }
+        for n in range(2)
+    ]
+    # The higher setting must overlap requests within each candidate round.
+    barrier = threading.Barrier(min(concurrency, len(figures)), timeout=5)
+
+    class Transport(RecordingTransport):
+        def request(self, method, url, **kwargs):
+            assert threading.get_ident() != owner
+            events.append(("http", url))
+            barrier.wait()
+            if url == figures[0]["preview_url"]:
+                return http_response(url, body=image, content_type="image/png")
+            status = (
+                second_original_status if url == figures[1]["full_size_url"] else 403
+            )
+            raise RequestFailure(status, f"HTTP {status}", url=url)
+
+    def browser(url, asset):
+        assert threading.get_ident() == owner
+        events.append(("browser", url))
+        if url == asset["preview_url"]:
+            return http_response(url, body=image, content_type="image/png")
+        return None
+
+    result = download_assets(
+        FIGURE_KIND,
+        Transport({}),
+        article_id="10.1088/example",
+        assets=figures,
+        output_dir=tmp_path,
+        user_agent="test",
+        asset_profile="body",
+        options=AssetDownloadOptions(
+            fetch_policy="direct_then_browser",
+            batch_browser_recovery=True,
+            image_document_fetcher=browser,
+            asset_download_concurrency=concurrency,
+        ),
+    )
+    assert not result["asset_failures"]
+    original_browsers = [figures[0]["full_size_url"]]
+    if second_original_status == 403:
+        original_browsers.append(figures[1]["full_size_url"])
+    assert sorted(events[:2]) == sorted(("http", f["full_size_url"]) for f in figures)
+    start_preview = 2 + len(original_browsers)
+    assert events[2:start_preview] == [("browser", url) for url in original_browsers]
+    assert sorted(events[start_preview:-1]) == sorted(
+        ("http", f["preview_url"]) for f in figures
+    )
+    assert events[-1] == ("browser", figures[1]["preview_url"])
+    for index, figure in enumerate(figures):
+        saved = result["assets"][index]
+        assert saved["download_tier"] == "preview"
+        attempts = ["direct"]
+        if figure["full_size_url"] in original_browsers:
+            attempts.append("browser")
+        if index == 1:
+            attempts.extend(["direct", "browser"])
+        assert [attempt["stage"] for attempt in saved["recovery_attempts"]] == attempts
+        assert saved["final_fetcher"] == (
+            "direct_http" if index == 0 else "selected_browser"
+        )
+        if index == 0:
+            assert "browser_backend" not in saved
+        assert saved["asset_timing"]["browser_recovery_ms"] > 0
+        assert Path(saved["path"]).read_bytes() == image

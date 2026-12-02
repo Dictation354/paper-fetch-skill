@@ -12,7 +12,7 @@ from paper_fetch.extraction.html.assets import (
     AssetDownloadOptions,
     download_assets,
 )
-from paper_fetch.http import RequestCancelledError
+from paper_fetch.http import RequestCancelledError, RequestFailure
 from paper_fetch.providers._wiley_page_assets import WileyPageAssetFetcher, asset_urls
 from paper_fetch.providers.browser_runtime.types import BrowserWarmResult
 from tests.support.transport import configure_stream_transport
@@ -258,7 +258,7 @@ def test_browser_only_propagates_cancellation(tmp_path):
 
 
 @pytest.mark.parametrize("profile", ["none", "body"])
-def test_wiley_default_policy_has_no_direct_probe_figure_page_or_refresh(
+def test_wiley_small_formula_and_figure_use_http_without_page_navigation(
     tmp_path, monkeypatch, profile
 ):
     from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
@@ -269,6 +269,12 @@ def test_wiley_default_policy_has_no_direct_probe_figure_page_or_refresh(
 
     transport = Mock()
     configure_stream_transport(transport)
+    transport.request.side_effect = lambda method, url, **kw: {
+        "status_code": 200,
+        "url": url,
+        "body": WEBP_1X1 if url.endswith("/math.png") else png_bytes(8, 3),
+        "headers": {"content-type": "image/png"},
+    }
     client = WileyClient(transport, {})
     runtime = SimpleNamespace(headless=True, user_agent="test")
     assets = [figure(ROOT, 1), formula(ROOT + "/math.png")]
@@ -311,7 +317,7 @@ def test_wiley_default_policy_has_no_direct_probe_figure_page_or_refresh(
         result = client.download_related_assets(
             "10.1111/test", {}, raw, tmp_path, asset_profile=profile, context=context
         )
-    transport.request.assert_not_called()
+    assert transport.request.call_count == (0 if profile == "none" else 2)
     refresh.assert_not_called()
     figure_page.assert_not_called()
     if profile == "none":
@@ -320,12 +326,23 @@ def test_wiley_default_policy_has_no_direct_probe_figure_page_or_refresh(
     else:
         factory.assert_called_once()
         request = factory.call_args.kwargs
-        assert request["attempt_body_assets"][0]["kind"] == "formula"
+        assert request["attempt_body_assets"] == assets
         assert (
             request["browser_context_seed_getter"]()["browser_cookies"][0]["name"]
             == "seed"
         )
-        assert result["asset_failures"]
+        assert not result["asset_failures"]
+        small = result["assets"][1]
+        assert (
+            small["kind"],
+            small["width"],
+            small["height"],
+            small["final_fetcher"],
+        ) == ("formula", 1, 1, "direct_http")
+        assert small["content_type"] == "image/webp"
+        assert Path(small["path"]).suffix == ".webp"
+        assert Path(small["path"]).read_bytes() == WEBP_1X1
+        factory.return_value.assert_not_called()
         factory.return_value.close.assert_called_once()
 
 
@@ -362,6 +379,7 @@ def test_wiley_preview_fallback_remains_degraded_even_for_large_preview(tmp_path
     fetcher = Mock(side_effect=response)
     transport = Mock()
     configure_stream_transport(transport)
+    transport.request.side_effect = RequestFailure(403, "Forbidden")
     refresh = Mock(
         return_value=BrowserWarmResult(
             seed={}, changed=False, accepted=False, status=None, reason="unavailable"
@@ -374,7 +392,7 @@ def test_wiley_preview_fallback_remains_degraded_even_for_large_preview(tmp_path
             asset_profile="body",
             body_assets=[asset],
             supplementary_assets=[],
-            fetch_policy="browser_only",
+            fetch_policy="direct_then_browser",
             figure_page_discovery=False,
         ),
         BrowserAssetRecoveryContext(
@@ -394,9 +412,12 @@ def test_wiley_preview_fallback_remains_degraded_even_for_large_preview(tmp_path
     preview = result["assets"][0]
     assert preview["download_tier"] == "preview"
     assert not preview_asset_is_accepted(preview)
-    assert preview["recovery_attempts"][0] == {"stage": "full_size", "status": 403}
+    assert {"stage": "full_size", "status": 403} in preview["recovery_attempts"]
     assert preview["recovery_attempts"][-1]["stage"] == "preview_fallback"
-    transport.request.assert_not_called()
+    assert [c.args[1] for c in transport.request.call_args_list] == [
+        asset["full_size_url"],
+        asset["preview_url"],
+    ]
     refresh.assert_not_called()
 
 

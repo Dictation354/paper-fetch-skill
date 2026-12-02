@@ -198,7 +198,7 @@ resolve DOI / landing URL
 - IEEE HTML cleanup 只声明 Xplore REST fragment 或站点专属增量，例如 `accesstype`、`select` / `textarea`、`.zoom-container`、`.document-actions`、`button[data-docId]` 和 `javascript:` action 链接；`script` / `style` / `noscript` / `iframe` / `button` / `input` 等通用 chrome 继续由默认站点规则和 browser workflow 负责。
 - IEEE `tex-math` / `disp-formula` 会复用共享公式规则输出 LaTeX，不应退化成 `[Formula unavailable]`；如果仍然缺公式，`article.quality.semantic_losses.formula_missing_count` 会反映 Markdown 中的缺失占位数量。
 - IEEE `ref-type="bibr"` 数字引用会进入共享 citation sentinel/normalize 链路，清理后不应遗留 `,,`、`(e.g., and)` 这类标点残留。
-- 动态 HTML 中 IEEE `figure-full` / `figure-full table` 块里的 `/mediastore/IEEE/content/media/...` 正文图片和表格图片会先按 Xplore 域名绝对化，作为内联图片锚定在首次 caption 位置，并统一用 `https://ieeexplore.ieee.org/document/{article_number}/` 作为 seed 与 mediastore `Referer` 下载正文资产；full-size direct 候选遇到 `401/403`、HTML challenge 或可恢复网络错误后，图片、表格、multimedia 和 supplementary browser fetcher 会串行复用同一论文页 context/page，等待 HTTP 202 验证完成并取得最新 cookie 后从页面内发起请求，且不会把共享 page 导航到资产 URL。seed readiness 只接受文章号匹配的 `#article`，仅看到对应 `/rest/document/` resource 不算就绪，可见 challenge 继续 fail closed。首次 large 图片恢复会在同一页面先加载该资产的 preview，成功载荷保留在 memoization 中，然后立即请求 large；后续 large 复用已预热页面且不重复 preview 预热。browser full-size 仍失败时才使用缓存或同页取得的 preview。已内联图表通过 `render_state=inline` 避免在尾部 Figures / Tables 附录重复追加。`/assets/img/icon.support.gif` 这类 Xplore UI / 占位图标会在 HTML 清洗和资产列表中被过滤，不作为论文资产下载。
+- 动态 HTML 中 IEEE `figure-full` / `figure-full table` 块里的 `/mediastore/IEEE/content/media/...` 正文图片和表格图片会先按 Xplore 域名绝对化，作为内联图片锚定在首次 caption 位置，并统一用 `https://ieeexplore.ieee.org/document/{article_number}/` 作为 seed 与 mediastore `Referer` 下载正文资产；full-size direct 候选遇到 `401/403`、HTML challenge 或可恢复网络错误后，图片、表格、multimedia 和 supplementary browser fetcher 会串行复用同一论文页 context/page，等待 HTTP 202 验证完成并取得最新 cookie 后从页面内发起请求，且不会把共享 page 导航到资产 URL。seed readiness 只接受文章号匹配的 `#article`，仅看到对应 `/rest/document/` resource 不算就绪，可见 challenge 继续 fail closed。原图恢复失败后，才按 HTTP 优先、浏览器串行恢复的顺序下载预览图。已内联图表通过 `render_state=inline` 避免在尾部 Figures / Tables 附录重复追加。`/assets/img/icon.support.gif` 这类 Xplore UI / 占位图标会在 HTML 清洗和资产列表中被过滤，不作为论文资产下载。
 - IEEE 依据 Xplore 源对象的 ID、父容器和图注绑定图片。独立的图或表即使使用同一个 mediastore URL 也分别保留；同一对象的图片被重复识别为通用公式时，按源容器保留其图或表角色。
 - IEEE landing metadata 中的 Index Terms / Author Keywords / IEEE Keywords 会合并到 `metadata.keywords`；references 优先从 IEEE `/rest/document/{article_number}/references` 的可见 citation text 构建。已知 `referenceCount` 时持续分页到该数量，未知数量时以空页、短页或无新增记录终止，且整个分页循环服从调用 timeout 形成的 wall-clock deadline；不按固定页数截断。该 route 成功返回非空 references 时会完全覆盖 Crossref / metadata fallback，不追加未匹配的 DOI-only 或 title-only 条目；只有该 route 不可用或返回空 references 时才保留 fallback references。
 - 动态 HTML 中的正文图片、表格图片和公式节点按普通 `asset_profile=body|all` 语义接入；`asset_profile=all` 会额外下载明确 Supplementary / Supporting Material / Multimedia 附件区域中的文件，或 landing metadata 明确暴露 `sections.multimedia=true` 后从 `/rest/document/{article_number}/multimedia` payload 识别出的文件，且不局限于图片 content-type；普通正文里的 `data` / `dataset` / `code` / `media` 链接不会仅凭文本或后缀被归类为 supplementary。
@@ -332,8 +332,8 @@ resolve
   - 不做额外 fast HTML preflight，避免低成功率路径增加固定开销。
   - selected-browser HTML 正文首轮使用快速路径，不额外阻断 image/font/media；尚未确认正文付费墙的 challenge、访问拦截、摘要页或正文抽取不足可回退到保守等待参数。
   - 当前 Wiley 页头中的 `Institutional login` 仍是通用 access-gate 信号；只有 `.article-section__content` 等正文 DOM 已达到稳定实质正文阈值时，selected-browser 才把这类导航文本交给后续正文感知验收，而不在前 1,000 字符摘要阶段提前判为 paywall。HTTP 402/404、摘要重定向以及 challenge/验证码继续早期 fail closed。Wiley 主文档 401/403 则只在正文 selector 连续两次稳定、citation meta/canonical/`.epub-doi` 中的 DOI 与请求精确匹配，且没有明确 no-access 或 Wiley datalayer 阻断时，才暂时不以状态本身拒绝该候选；后续 Markdown 与全文 availability 仍必须通过，结果和 trace 保留真实 401/403。正文未达到阈值时不享受该否决，现有付费墙文本以及下游 Wiley datalayer 的 `item_access=no`、`format_viewed=abstract` 等信号仍可拒绝。
-  - Wiley 正文图片与公式位图借用同出版社 context，并通过资产阶段自有的同一 page 串行导航候选 URL，等待 `commit` 后同时核对原始图片响应及对应 DOM 图片加载证据；真实 MIME 决定文件扩展名。公式位图要求自然宽高大于零，正文 figure 继续使用现有尺寸和质量验收。
-  - Wiley `kind=figure` 优先获取出版社提供的原图候选；原图失败后仅在同一逻辑资产剩余预算内导航现有预览候选，保留原图失败证据并标记 `preview_fallback`、`download_tier=preview`、`preview_accepted=false`，由统一 acceptance 报告质量降级。
+  - Wiley 正文图片与公式位图先通过 HTTP 下载。符合恢复条件的失败项借用同出版社 context，并通过资产阶段自有的同一 page 串行导航候选 URL，等待 `commit` 后同时核对原始图片响应及对应 DOM 图片加载证据；真实 MIME 决定文件扩展名。公式位图要求自然宽高大于零，正文 figure 继续使用现有尺寸和质量验收。
+  - Wiley `kind=figure` 优先获取出版社提供的原图候选；原图失败后对现有预览候选先尝试 HTTP，浏览器恢复沿用同一逻辑资产的剩余导航预算，保留原图失败证据并标记 `preview_fallback`、`download_tier=preview`、`preview_accepted=false`，由统一 acceptance 报告质量降级。
   - Atypon/Wiley figure label 只从显式 label、figure DOM id、图片 URL basename 或 caption 起始 `Figure N` 推断；caption 正文里的 `Figure N` 交叉引用不能覆盖当前图号。
   - `WILEY_TDM_CLIENT_TOKEN` 是官方 TDM API PDF lane；缺失时仍可继续尝试 browser PDF/ePDF，配置后会在 browser PDF/ePDF fallback 失败或 browser runtime 不可用时继续尝试 TDM PDF。TDM URL template 声明在 `ProviderSpec.api_url_templates`，provider 只负责填充 DOI。
   - Atypon 默认 PDF/ePDF 路径模板只在 `provider_catalog.ATYPON_DEFAULT_PDF_PATH_TEMPLATES` 维护；Wiley 在此基础上追加 `pdfdirect` / `wol1` 专属模板。
@@ -515,20 +515,20 @@ CLI、Python API 当前默认值如下：
 
 - `wiley` / `science` / `pnas` / `annualreviews` / `royalsocietypublishing` / `acs` / `iop` / `aip` / `mdpi` / `tandf` 的 selected-browser HTML 成功路径支持正文图、表和公式图片资产；Royal Society Publishing HTML 路线保留 Silverchair `div.fig-section` figure caption；IOP 从 `_online`/`_lr` 标准图链接派生 `_hr` 高分辨率候选，资产下载合约按 best-effort 记录。T&F 的动态表格只使用当前页面提供的同源 CSV action 或已加载的同页 payload。
 - 这些 browser-backed provider 以 selected-browser context 为 HTML 主链路；普通 HTTP 直连不是 HTML 主路径。
-- PNAS 正文图片不降级下载 preview；其余支持 preview 的 provider 优先 full-size/original，全部失败后才尝试 preview，preview 也通过同一个 seeded browser context 下载。已发现原图但访问失败时写入 `official_full_size_access_restricted`；官方页面/清单没有暴露原图时写入 `official_full_size_not_exposed`，两者都随 asset provenance 进入 cache/CLI/live JSON，preview 不会被误标为 full-size。
-- AMS 走 selected-browser HTML；正文资产复用已加载正文页的浏览器上下文，失败时再按共享 browser asset recovery 顺序回退。
+- PNAS 正文图片不降级下载 preview；其余支持 preview 的 provider 优先 full-size/original，全部失败后才尝试 preview，preview 也先走 HTTP，符合恢复条件时复用同一个 seeded browser context。已发现原图但访问失败时写入 `official_full_size_access_restricted`；官方页面/清单没有暴露原图时写入 `official_full_size_not_exposed`，两者都随 asset provenance 进入 cache/CLI/live JSON，preview 不会被误标为 full-size。
+- AMS 走 selected-browser HTML；正文图片先通过 HTTP 下载，恢复时复用已加载正文页的浏览器上下文。
 - T&F 的图片导航回退在响应 `commit` 后读取并验证原始图片字节，避免 Firefox 图片文档未发出 `DOMContentLoaded` 时每图等待 10 秒并转为 canvas 导出；其它 provider 的导航策略、资产候选和访问约束不变。
 - `ams` 的正文 figure 和 image-only table 会在原 DOM 位置渲染图片块；正文已消费的 figure / table 资产不会再追加到尾部附录。
 - `ams` 的正文 figure 下载候选优先来自 `Download Figure` EPS/TIFF；转换后的 PNG 是 Markdown 使用的本地图片，原始源文件保存在同一资产目录并通过 `original_source_path` / `conversion_source_format` / `conversion_output_format` 记录。
 - `ams` 表格没有真实 HTML table 时，以 `Table N.`、保留 inline 语义的 caption 和 full-size 表格图片作为可读降级。
 - `ams` MathJax 渲染层只作为公式转换输入或 fallback 来源，不应和 LaTeX / MathML 结果重复出现在正文里；display equation label 只来自源站明确编号，不为无编号公式合成。
-- arXiv 源图、caption 原位展示与 official HTML 回退见[全文主路径](#3-provider-全文主路径)；direct 图片请求使用图片友好的 `Accept`，并发上限为 `min(PAPER_FETCH_ASSET_DOWNLOAD_CONCURRENCY, 2)`，网络异常只重试一次，不重试 404 或非图片 payload。
+- arXiv 源图、caption 原位展示与 official HTML 回退见[全文主路径](#3-provider-全文主路径)；direct 图片请求使用图片友好的 `Accept`，并发上限为 `min(PAPER_FETCH_ASSET_DOWNLOAD_CONCURRENCY, 4)`，每秒最多发起一次请求，网络异常只重试一次，不重试 404 或非图片 payload。
 - preview 是否接受以结构化 `preview_accepted` 为准，既可来自尺寸门槛，也可来自 provider 明确的质量策略；不能只看 tier 或尺寸自行推断。
 - `preview_accepted` 作为公开 asset 字段保留到 cache/CLI；资产摘要把 preview 拆为 `accepted_preview` 与 `fallback_preview`，并强制二者之和等于兼容字段 `preview`。只有 accepted preview 且没有其它 issue 时，asset acceptance 仍为 complete。
 - `issue_codes` 是 golden review、acceptance、manifest 与 CLI 的唯一稳定资产分类来源：真实下载失败使用 `asset_download_failure`，fallback/conversion 保真损失使用 `asset_fidelity_degraded`，占位证据使用 `asset_placeholder_suspected`，明确请求归档但终态只有远端链接使用 `asset_remote_only`。普通 warning 文案和 preview 总数不参与机器分类。
 - 小图标和占位图仍会作为 preview fallback 失败或降级信号。
 - IEEE dynamic HTML 成功路径从 cleaned `#article` fragment 抽取正文图、表和公式资产。
-- IEEE 正文资产按去 query/fragment 且归一 `-small/-large/-full/-thumb/-thumbnail/-preview` 后缀的 mediastore path 建立首选 identity，再回退 anchor 与 kind+label。direct 与 browser recovery 共用该 identity，恢复结果覆盖原逻辑记录的本地路径/尺寸/tier/provenance，保留原 caption/anchor/顺序，最终 body identity 必须唯一。探测批次、后续下载及重试结果的合并也使用该 identity；相同占位标题或 caption 不会合并不同图片，也不会清除另一图片的失败记录。
+- IEEE 正文资产按去 query/fragment 且归一 `-small/-large/-full/-thumb/-thumbnail/-preview` 后缀的 mediastore path 建立首选 identity，再回退 anchor 与 kind+label。direct 与 browser recovery 共用该 identity，恢复结果覆盖原逻辑记录的本地路径/尺寸/tier/provenance，保留原 caption/anchor/顺序，最终 body identity 必须唯一。原图、预览及重试结果的合并也使用该 identity；相同占位标题或 caption 不会合并不同图片，也不会清除另一图片的失败记录。
 - IEEE `asset_profile=all` 会额外下载明确附件区域或 landing multimedia payload。
 - Copernicus XML 成功路径会从 JATS/XML 抽取正文图、表、公式和明确 supplementary links；同一 figure 的 `graphic` / `inline-graphic` alternatives 按 original/full/high/large 与 preview/thumb/small/low 标记排序，最高质量官方 `graphic` 进入 `full_size_url`，只有预览时明确记录未暴露原图。
 - AIP 在进入共享 asset extractor 前提升最大宽度的官方 Silverchair `srcset` rendition；Taylor & Francis 在清理页面脚本前，按正文 figure ID 关联同页 `tandf.tfviewerdata.figures` 的官方大图 URL，保留预览链接并优先下载大图；只暴露 `/cms/asset/` accepted preview 时保留当前分辨率，并记录 `official_full_size_not_exposed`。
@@ -544,9 +544,9 @@ CLI、Python API 当前默认值如下：
 
 #### Wiley 正文资产
 
-- `wiley` HTML 正文图片使用受管浏览器同会话串行导航：资产阶段借用当前 `RuntimeContext` 的同出版社 context，只创建一个自有 page；首次使用时合入正文 seed cookies，后续保留浏览器更新后的 cookies。公式优先，各组保持正文顺序；每个逻辑资产最多 30 秒，导航、验证等待和候选回退共享预算，并受总请求期限、取消信号与共享资产预算约束。每候选只主动导航一次，不刷新或探测独立 figure 页面。导航前注册监听，按当前请求及重定向链归属捕获原始响应，同时确认对应 DOM 图片已加载；导航等待异常但图片证据有效时仍可接受。只保存原始字节，不追加 HTTP 下载、截图、转码或 canvas 重绘。普通单图失败继续复用会话；完成、取消或总预算终止时在所属线程解绑监听并释放响应缓存和自有页面，借用的 context 由 `RuntimeContext` 统一关闭。`asset_profile=none` 不启动资产浏览器；补充文件与 PDF 路径不变。
+- `wiley` HTML 正文图片优先使用 HTTP。浏览器恢复使用同一会话串行导航。资产阶段借用当前 `RuntimeContext` 的同出版社 context，只创建一个自有 page；首次使用时合入正文 seed cookies，后续保留浏览器更新后的 cookies。按原图顺序逐张恢复；每个逻辑资产最多 30 秒，导航、验证等待和候选回退共享预算，并受总请求期限、取消信号与共享资产预算约束。每候选只主动导航一次，不刷新或探测独立 figure 页面。导航前注册监听，按当前请求及重定向链归属捕获原始响应，同时确认对应 DOM 图片已加载；导航等待异常但图片证据有效时仍可接受。只保存原始字节，不追加 HTTP 下载、截图、转码或 canvas 重绘。普通单图失败继续复用会话；完成、取消或总预算终止时在所属线程解绑监听并释放响应缓存和自有页面，借用的 context 由 `RuntimeContext` 统一关闭。`asset_profile=none` 不启动资产浏览器；补充文件与 PDF 路径不变。
 - HTTP 重定向后 Firefox 的 `currentSrc` 可能仍为初始地址；只接受已确认的初始/最终 URL，且页面地址须匹配最终响应。共享预算耗尽前尚未导航的候选记录 `candidate_not_navigated`，preview 回退保留原图失败和降级诊断。
-- Wiley 已发现的公式图片 URL 全部进入串行归档，包括正文已由 MathJax 排版的公式；正文仍优先输出 MathML/LaTeX。公式正文位置与位图归档分别验收，专项公式通过不能代替整篇资产完整度与统一 acceptance。
+- Wiley 已发现的公式图片 URL 与正文图共用 HTTP 下载队列，包括正文已由 MathJax 排版的公式；正文仍优先输出 MathML/LaTeX。公式正文位置与位图归档分别验收，专项公式通过不能代替整篇资产完整度与统一 acceptance。
 - Wiley 图片失败响应保留 `response_diagnostic`：白名单响应头（含 `cf-mitigated`、`cf-ray`）、正文长度/SHA-256 及固定挑战特征；不保存 Cookie、原始正文或脚本。声明正文超过 64 KiB 时跳过读取，其余正文扫描至多 64 KiB，读取仍受共享资产预算约束。初始 `403 / cf-mitigated: challenge` 是中间证据，等待浏览器自然验证和重新请求；成功时通过 `recovery_attempts` 保存挑战到成功的时间线并清除候选终态失败。30 秒后仍是挑战则报告 `cloudflare_challenge` 并继续下一资产；不自动点击人工验证控件。单独 403 或 Cloudflare server/ray 标记不证明挑战。
 
 #### Supplementary 范围与命名
@@ -570,10 +570,8 @@ CLI、Python API 当前默认值如下：
 #### 资产调度与资源边界
 
 - 通用 HTML figure 与 supplementary 复用现有 assets 状态机。默认 worker 上限由 `PAPER_FETCH_ASSET_DOWNLOAD_CONCURRENCY` 控制，为 `4`、最小 `1`；各 route 可进一步收紧。正文资源 direct 单次超时为 `20` 秒。有效并发取配置值、单篇资产预算和路线上限的最小值，同主机请求还受 HTTP 主机限额约束。
-- Springer/Nature（正文和 Extended Data 图共用）、Copernicus、PLOS、Frontiers、Oxford Academic 的独立 HTTP 资产上限为 4。Elsevier XML 的 `object_assets` 首轮直链上限为 4，失败对象单路重试；ScienceDirect HTML 资产走浏览器。
-- Science、PNAS、AMS、MDPI、Royal Society Publishing、Annual Reviews、ACS、AIP、Taylor & Francis、RSC 和 IEEE 的正文图、表图和公式图最多并发 4 个 HTTP 请求。同源首件探测决定后续路线，需要浏览器恢复时由页面所在线程串行执行。附件沿用各自的直链或点击下载策略。IOP 使用双路 HTTP，Wiley 使用单页串行导航，arXiv 维持双路和请求间隔。
-- 每篇、每个 host 的首资源作为 direct probe，同源并发请求等待结论；direct 超时/拒绝且 browser byte recovery 成功后，剩余同源资源才复用该 browser 路线。决策不跨论文或 `RuntimeContext` 持久化。Wiley 专用串行导航见 [Wiley 正文资产](#wiley-正文资产)，IOP 的并发例外见 [IOP](#iop)。
-- HTTP 可并行，browser-backed 操作在所属调用线程串行；文件写入、命名和诊断合并保持顺序。浏览器 context、profile 与关闭归属见 [runtime](browser-runtime.md)。
+- Springer/Nature（正文和 Extended Data 图共用）、Copernicus、PLOS、Frontiers、Oxford Academic 的独立 HTTP 资产上限为 4。Elsevier XML 的 `object_assets` 首轮直链上限为 4，失败对象单路重试；ScienceDirect HTML 使用页面提供的 CDN 图片链接。
+- 全部 15 个浏览器正文来源的整篇抓取与 `fetch-assets` 共用图片下载策略。每篇最多同时发起 4 个 HTTP 请求，包括同主机的首批正文图、表格图片和公式位图。HTTP 成功即落盘；本轮 HTTP 结束后，符合恢复条件的失败项按原图顺序交给浏览器所属线程逐张处理。预览候选也先走 HTTP，附件沿用各来源的下载策略。
 - 资产共享同一篇论文的预算、取消和原子提交边界；终态按输入资产顺序返回。`parse_cache` / `session_cache` 的归属与复用见[架构](architecture/overview.md#8-runtime--artifact--cache-边界)。
 
 ### 资产去重与诊断
@@ -815,7 +813,7 @@ Springer direct HTML / direct HTTP PDF 路线没有额外必填 publisher env：
 <a id="arxiv"></a>
 ### arXiv
 
-arXiv 的摘要页、HTML、PDF、e-print、图片、附件目录与文件均使用项目的平台浏览器。`provider_status()` 返回实际运行时状态及 `browser_abstract`、`browser_html`、`browser_pdf`、`source_assets` 路由能力。
+arXiv 通过平台浏览器读取摘要页、HTML、PDF、附件目录与附件文件。同版本 e-print 源码包先经 HTTP 流式下载，需要浏览器恢复时先清理部分文件并释放预算。独立 HTML 图片共享最多 4 路 HTTP 和串行浏览器恢复；两种传输遵守 `source_assets` 每秒一次的请求间隔。`provider_status()` 返回实际运行时状态及 `browser_abstract`、`browser_html`、`browser_pdf`、`source_assets` 路由能力。
 
 - 资产默认为 `body`。仅在选择 `all` 且允许落盘时，复用本次读取的摘要页发现附件。
 - 从摘要页 Ancillary files 区域进入 `/src/{版本化ID}/anc`，按详情页完整列表下载同论文、同版本的官方 `a.anc-file-name` 链接；支持 `.nb`、`.m`、PDF 和嵌套路径，按规范化 URL 去重并保留来源路径。本地文件沿用安全文件名与重名处理，不按远端目录建树。
@@ -832,7 +830,7 @@ IEEE direct landing/REST HTML/PDF/资产与 selected-browser recovery 路线当�
 - IEEE selected-browser landing 最长等待 15 秒，确认页面已出现 `xplGlobal.document.metadata` 后解析论文元数据；landing 可以没有 `#article`；确认同篇正文付费墙时保留当前摘要并停止，其他无正文页面继续既有 REST HTML、浏览器正文和 PDF 回退。preflight 与正式 selected-browser HTML recovery 继续要求匹配文章号的 `#article` 正文。导航最初返回 HTTP 202 或先出现 `/rest/document/` 请求都不会提前判定全文成功；超时后按最终页面证据分类。
 - selected-browser HTML recovery 会同时等待当前文章号的 `/rest/document/{article_number}/` 响应和页面 DOM `#article`。REST 候选只有在状态为 2xx（或运行时未提供状态）、content type 为 HTML/XML（或未提供）、正文包含 `#article` 且文章号匹配时才可用；所有已捕获候选都会按新到旧检查，因此较新的 shell/error 或其它文章响应不会覆盖较早的有效全文。
 - readiness 窗口内 REST 未就绪但 DOM 已出现 `#article` 时直接使用 DOM；若只收到无效 REST，则分类为可重试的 `browser_rest_wait_timeout`，完全没有有效 REST/DOM 时分类为 `browser_article_not_ready`。已知 challenge/access 页面仍优先保留原 block 分类。`artifact_mode=all` 时会通过共享 page diagnostics 保存脱敏后的无效 REST 与 DOM 证据。
-- IEEE 资产共享页使用同样的 15 秒 seed readiness 窗口：必须出现包含当前文章号的 `#article` 才能开始 large 恢复，performance resource 中仅出现 `/rest/document/{article_number}/` 不会提前放行。首次 large 恢复前只预热一次对应 preview；最终资产通过可选的 `browser_backend`、`final_fetcher` 和 `recovery_attempts` 保留 direct 失败、browser large 恢复以及必要时的 preview fallback。
+- IEEE 资产共享页使用同样的 15 秒 seed readiness 窗口：必须出现包含当前文章号的 `#article` 才能开始 large 恢复，performance resource 中仅出现 `/rest/document/{article_number}/` 不会提前放行。最终资产通过可选的 `browser_backend`、`final_fetcher` 和 `recovery_attempts` 保留 direct 失败、browser large 恢复以及必要时的 preview fallback。
 - IEEE 原图恢复按 URL 匹配已就绪文章页的实际链接，提前监听原始图像响应；图片点击站内查看器，普通表格链接用原生新标签动作打开并在取回后关闭。同一文章文档一次建立全部原图链接索引，主框架导航或共享页导航代数变化后失效，目标缺失时重新读取；精确匹配完整 URL，继续在所属线程逐资产串行操作并保留文章页，入口失败记入 `recovery_attempts` 后继续既有恢复路径。
 - IEEE multimedia discovery 在同一 `RuntimeContext` 内按文章号和脱敏后的规范 URL memoize；重复 URL 或仅签名参数轮换不会重复请求，成功的 direct/browser discovery 可被后续资产阶段复用，签名原文不进入 memo key。
 - 页面自身的 REST 子请求保持正常放行；DOM-only 验证可以不消费 REST response body，但不能通过网络拦截制造不符合真实页面行为的失败。IEEE block-page 检测只扫描去除 `script/style/svg/noscript/template` 后的可见文本，因此内联脚本中的 `captcha` 不会覆盖已经就绪的真实 `#article`；可见 challenge/access 文案仍会被拒绝。
@@ -891,7 +889,7 @@ Wiley、AMS 等 provider 的显式 profile 变量由[浏览器后端说明](brow
 - publisher 返回的 AWS 签名附件 URL 仅用于即时下载，不持久化；附件按 `source_ref + 脱敏 URL` 去重，最终资产和失败诊断会脱敏 `X-Amz-*`、`Signature`、`AWSAccessKeyId` 参数。独立 Radware/hCaptcha 页面仍 fail closed，HTML/PDF 成功 source 分别是 `iop_html` / `iop_pdf`。
 - 当前没有注册 IOP TDM XML/API route；provider status 只汇总实际可执行的 metadata、`iop_html`、`iop_pdf` 与 supplementary 能力，不会因不存在的占位 route 被降为 partial。
 
-- 正文图片的 HTTP 下载按配置、资产预算和 route 上限启动，最多并发 2，不等待首图完整下载完成才启动后续图片。HTTP 工作线程不调用浏览器；主线程消费完成结果并执行符合既有条件的浏览器恢复，恢复期间暂停提交新任务，已在途 HTTP 可继续完成。浏览器恢复成功后，同 host 待处理资产沿用已验证路线，其它 host 继续 HTTP；保留输入顺序、逐资产排队计时、失败来源、preview 与文件验收。其他 provider 维持首图探测策略。
+- IOP 正文图片使用共享调度器，同主机最多并发 4 个 HTTP 请求。每轮 HTTP 完成后按原图顺序串行恢复符合条件的失败项。
 
 <a id="royalsocietypublishing"></a>
 

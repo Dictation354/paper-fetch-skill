@@ -177,16 +177,18 @@ paper-fetch lookup --doi "10.1038/s41586-026-10265-5" --output-dir ./papers
 # 仅探测可用性（不下载正文）
 paper-fetch check --query-file ./queries.txt --batch-concurrency 4
 
-# 批量抓取与归档（1–8 并发，单篇失败不阻塞其余条目，按输入顺序原子写出 batch-results.jsonl）
+# 批量抓取与归档（单篇失败不阻塞其余条目，按输入顺序原子写出 batch-results.jsonl）
 mkdir -p ./papers
 batch_dir=$(mktemp -d ./papers/batch.XXXXXX)
 paper-fetch fetch \
   --preset archive \
   --query-file ./queries.txt \
   --output-dir ./papers \
-  --batch-concurrency 4 \
+  --batch-concurrency 16 \
   --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
 ```
+
+批量 `fetch`、`resolve` 和 `check` 均支持 `--batch-concurrency 1–16`。`fetch` 默认每次 1 篇，`resolve` 和 `check` 默认 4 篇。批量抓取时，同一 provider 通常最多并发 8 篇，含必需浏览器路线的 provider 和 Wiley 每次各抓取 1 篇。
 
 ### 4. 独立获取补充材料
 

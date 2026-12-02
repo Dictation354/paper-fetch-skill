@@ -72,7 +72,7 @@ articleNumber => {
 """
 
 
-class _IeeePreviewWarmImageFetcher:
+class _IeeeArticleImageFetcher:
     """Recover originals through IEEE's article links in the shared session."""
 
     def __init__(
@@ -85,8 +85,7 @@ class _IeeePreviewWarmImageFetcher:
         self._fetcher = fetcher
         self.browser_backend = fetcher.browser_backend
         self.requires_caller_thread = fetcher.requires_caller_thread
-        self._warm_lock = threading.Lock()
-        self._preview_warm_attempted = False
+        self._lock = threading.Lock()
         self._shared_page_session = shared_page_session
         self._article_session = article_session
         self._article_url = article_url
@@ -104,29 +103,13 @@ class _IeeePreviewWarmImageFetcher:
         preview_url = normalize_text(
             str(asset.get("preview_url") or asset.get("url") or "")
         )
-        with self._warm_lock:
+        with self._lock:
             original = bool(normalized_url and normalized_url != preview_url)
             timings = self._asset_timings[normalized_url] = {}
             ready_session = self._ready_article_session()
-            if original and ready_session is not None:
+            if original:
                 original_payload = self._fetch_article_original(
-                    normalized_url, ready_session, timings
-                )
-                if original_payload is not None:
-                    return original_payload
-            if (
-                not self._preview_warm_attempted
-                and preview_url
-                and normalized_url
-                and preview_url != normalized_url
-            ):
-                self._preview_warm_attempted = True
-                started = time.monotonic()
-                self._fetcher(preview_url, asset)
-                timings["preview_warmup"] = time.monotonic() - started
-            if original and ready_session is None:
-                original_payload = self._fetch_article_original(
-                    normalized_url, self._shared_page_session, timings
+                    normalized_url, ready_session or self._shared_page_session, timings
                 )
                 if original_payload is not None:
                     return original_payload
@@ -555,7 +538,7 @@ def download_ieee_assets_with_browser(
             )
         )
         memoized_fetcher.browser_backend = browser_runtime_config.backend
-        return _IeeePreviewWarmImageFetcher(
+        return _IeeeArticleImageFetcher(
             memoized_fetcher,
             shared_page_session,
             runtime_article_page_session(runtime_context, "ieee"),
@@ -634,9 +617,14 @@ def annotate_ieee_preview(
             )
         )
         attempts: list[dict[str, Any]] = []
-        if direct_failure is not None:
+        full_attempts = (browser_failure or direct_failure or {}).get(
+            "recovery_attempts"
+        )
+        if full_attempts:
+            attempts.extend(full_attempts)
+        elif direct_failure is not None:
             attempts.append(_attempt_from_failure("direct", direct_failure))
-        if browser_failure is not None:
+        if browser_failure is not None and not full_attempts:
             attempts.append(
                 _attempt_from_failure(
                     "browser",
@@ -644,6 +632,7 @@ def annotate_ieee_preview(
                     browser_backend=browser_backend,
                 )
             )
+        attempts.extend(outcome.get("recovery_attempts") or [])
         if recovered:
             final_fetcher = normalize_text(
                 str(

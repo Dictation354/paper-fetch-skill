@@ -30,7 +30,6 @@ from ..http import (
     diagnostic_url_payload,
     provider_request_policy,
 )
-from ..models import AssetProfile
 from ..pdf_limits import pdf_max_bytes
 from ..provider_catalog import provider_api_url_template
 from ..publisher_identity import normalize_doi
@@ -92,7 +91,7 @@ WILEY_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
     "wiley",
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_wiley_html.extract_authors,
-    policy=browser_workflow.BrowserWorkflowPolicy(),
+    policy=browser_workflow.BrowserWorkflowPolicy(figure_page_discovery=False),
 )
 _NAVIGATION_TIMEOUT_TTL_SECONDS = 60
 
@@ -227,26 +226,6 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
                 "Wiley TDM API URL template is not declared in provider catalog.",
             )
         return template.format(doi=urllib.parse.quote(doi, safe=""))
-
-    def download_related_assets(
-        self,
-        doi,
-        metadata,
-        raw_payload,
-        output_dir,
-        *,
-        asset_profile: AssetProfile = "all",
-        context: RuntimeContext | None = None,
-    ) -> dict[str, list[dict[str, Any]]]:
-        return self._download_browser_backed_related_assets(
-            doi,
-            metadata,
-            raw_payload,
-            output_dir,
-            asset_profile=asset_profile,
-            context=context,
-            body_fetch_policy="browser_only",
-        )
 
     def _browser_asset_image_fetcher(self, context: RuntimeContext, **request):
         from ._wiley_page_assets import WileyPageAssetFetcher
@@ -717,7 +696,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         click_supplements=True,
         retry_supplementary=False,
         annotate_preview=annotate_wiley_preview,
-        annotate_browser_only_previews=True,
         preview_uses_merged_failures=True,
         small_formula_images=True,
         target_match_kinds=("figure",),

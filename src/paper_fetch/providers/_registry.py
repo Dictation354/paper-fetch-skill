@@ -65,21 +65,6 @@ class BrowserPagePolicy:
     document_matches: Callable[[str, str, str, str], bool] | None = None
 
 
-class BodyAssetScheduler(Protocol):
-    def __call__(
-        self,
-        assets: list[dict[str, Any]],
-        *,
-        deps: Any,
-        transport: Any,
-        common_kwargs: Mapping[str, Any],
-        options: Any,
-        image_document_fetcher: Any,
-        configured_concurrency: int | None,
-        merge_results: Callable[..., Any],
-    ) -> tuple[Mapping[str, Any], list[dict[str, Any]], list[dict[str, Any]]]: ...
-
-
 class PreviewAssetAnnotator(Protocol):
     def __call__(
         self,
@@ -110,11 +95,8 @@ class BrowserAssetPolicy:
     figure_page_wait_seconds: float = 2
     figure_page_requires_caller_thread: bool = False
     retry_supplementary: bool = True
-    body_scheduler: BodyAssetScheduler | None = None
     annotate_preview: PreviewAssetAnnotator | None = None
-    annotate_browser_only_previews: bool = False
     preview_uses_merged_failures: bool = False
-    browser_first_preview: bool = False
     retry_policy: AssetRetryPolicy | None = None
     exact_retry_identity: bool = False
     small_formula_images: bool = False

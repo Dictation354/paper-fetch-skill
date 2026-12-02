@@ -26,6 +26,7 @@ from ....provider_catalog import (
 )
 from ....reason_codes import ASSET_CANCELLED, ASSET_FILE_LIMIT_EXCEEDED
 from ....utils import empty_asset_results, normalize_text, sanitize_filename
+from ...image_payloads import image_mime_type_from_bytes
 from ._kind import (
     FIGURE_KIND,
     SUPPLEMENTARY_KIND,
@@ -155,6 +156,7 @@ class AssetDownloadOptions:
     artifact_store: Any | None = None
     runtime_context: Any | None = None
     host_recovery_circuit: AssetHostRecoveryCircuit | None = None
+    batch_browser_recovery: bool = False
     during_direct_workers: Callable[[], None] | None = None
     _fallback_candidate_builder: Callable[..., list[str]] | None = None
 
@@ -234,6 +236,36 @@ def _iter_staged_candidates(
             yield next_index, url
 
 
+def _next_candidate_round(
+    kind: AssetDownloadKind,
+    asset: Mapping[str, Any],
+    candidate_urls: list[str],
+    index: int,
+    options: AssetResolutionOptions,
+    loop_state: CandidateResolutionLoopState,
+) -> AssetDownloadResolution:
+    assert loop_state.last_attempt is not None
+    failure = loop_state.last_attempt.failure
+    assert failure is not None
+
+    def resolve_next() -> AssetDownloadResolution:
+        outcome = _resolve_candidate_loop(
+            kind,
+            asset,
+            initial_candidates=candidate_urls,
+            start_index=index,
+            options=options,
+            loop_state=loop_state,
+        )
+        return _finish_candidate_loop(outcome, loop_state, None, None, 0.0)
+
+    return AssetDownloadResolution(
+        asset=dict(asset),
+        failure=failure,
+        next_direct=resolve_next,
+    )
+
+
 def _resolve_candidate_loop(
     kind: AssetDownloadKind,
     asset: Mapping[str, Any],
@@ -285,6 +317,19 @@ def _resolve_candidate_loop(
         loop_state=loop_state,
         materialized_candidates=materialized_candidates,
     ):
+        if (
+            candidate_index > start_index
+            and options.defer_browser_to_caller_thread
+            and options.host_recovery_circuit is None
+        ):
+            return _next_candidate_round(
+                kind,
+                asset,
+                materialized_candidates,
+                candidate_index,
+                options,
+                loop_state,
+            )
         candidate = AssetDownloadCandidate(candidate_url)
         parsed = urllib.parse.urlparse(candidate_url)
         if parsed.scheme not in {"http", "https"}:
@@ -345,10 +390,11 @@ def _resolve_candidate_loop(
             if (
                 options.defer_browser_to_caller_thread
                 and recovery_allowed
-                and should_use_document_fetcher_for_candidate(
-                    kind,
-                    candidate_url,
-                    document_fetcher,
+                and (
+                    options.host_recovery_circuit is None
+                    or should_use_document_fetcher_for_candidate(
+                        kind, candidate_url, document_fetcher
+                    )
                 )
             ):
                 return _DeferredCandidatePause(
@@ -379,6 +425,20 @@ def _resolve_candidate_loop(
             body = b""
         content_type = header_value(response.get("headers"), "content-type")
         block_reason = kind.response_block_reason(content_type, bytes(body))
+        if request_context.provider_name == "wiley" and kind.name == "figure":
+            image_type = image_mime_type_from_bytes(body)
+            if image_type and response.get("dimensions"):
+                if image_type != content_type:
+                    headers = {
+                        key: value
+                        for key, value in (response.get("headers") or {}).items()
+                        if key.lower() != "content-type"
+                    }
+                    response["headers"] = {**headers, "content-type": image_type}
+            elif not block_reason:
+                block_reason = (
+                    "Wiley image has no measurable dimensions or image signature."
+                )
         if block_reason:
             rollback_response_reservation(response)
             failed_attempt = blocked_response_attempt(
@@ -397,10 +457,11 @@ def _resolve_candidate_loop(
             if (
                 options.defer_browser_to_caller_thread
                 and recovery_allowed
-                and should_use_document_fetcher_for_candidate(
-                    kind,
-                    candidate_url,
-                    document_fetcher,
+                and (
+                    options.host_recovery_circuit is None
+                    or should_use_document_fetcher_for_candidate(
+                        kind, candidate_url, document_fetcher
+                    )
                 )
             ):
                 return _DeferredCandidatePause(
@@ -714,16 +775,23 @@ def resolve_asset_download(
             circuit.abandon(decision)
         raise
 
+    return _finish_candidate_loop(
+        outcome, loop_state, circuit, decision, candidate_seconds
+    )
+
+
+def _finish_candidate_loop(
+    outcome: AssetDownloadResolution | _DeferredCandidatePause,
+    loop_state: CandidateResolutionLoopState,
+    circuit: AssetHostRecoveryCircuit | None,
+    decision: AssetHostRouteDecision | None,
+    candidate_seconds: float,
+) -> AssetDownloadResolution:
     if isinstance(outcome, _DeferredCandidatePause):
         if circuit is not None and decision is not None:
             circuit.defer_to_browser(decision)
-        direct_timing = (
-            dict(outcome.direct_attempt.failure.timing)
-            if outcome.direct_attempt.failure is not None
-            else {}
-        )
         return AssetDownloadResolution(
-            asset=dict(asset),
+            asset=dict(loop_state.asset),
             preview_url=loop_state.preview_url,
             full_size_url=loop_state.full_size_url,
             deferred_browser=AssetDeferredBrowserWork(
@@ -734,7 +802,6 @@ def resolve_asset_download(
                 decision=decision,
                 conversion_degraded=outcome.conversion_degraded,
                 full_size_access_failed=outcome.full_size_access_failed,
-                timing=direct_timing,
             ),
         )
 
@@ -809,16 +876,22 @@ def _resume_deferred_browser_resolution(
             )
             resolved = loop_state.apply(recovery, current_candidate)
             if resolved is None:
+                next_index = deferred.candidate_index + 1
+                if circuit is None and next_index < len(candidate_urls):
+                    return _next_candidate_round(
+                        kind, asset, candidate_urls, next_index, options, loop_state
+                    )
                 outcome = _resolve_candidate_loop(
                     kind,
                     asset,
                     initial_candidates=candidate_urls,
-                    start_index=deferred.candidate_index + 1,
+                    start_index=next_index,
                     options=caller_options,
                     loop_state=loop_state,
                 )
-                assert isinstance(outcome, AssetDownloadResolution)
-                resolved = outcome
+                return _finish_candidate_loop(
+                    outcome, loop_state, circuit, decision, candidate_seconds
+                )
             return _finalize_circuit_route_diagnostics(
                 resolved,
                 circuit=circuit,
@@ -1029,13 +1102,19 @@ def download_assets(
             if kind.file_document_fetcher_kind == "image"
             else active_options.file_document_fetcher
         )
-    caller_thread_browser = requires_caller_thread(active_document_fetcher)
+    caller_thread_browser = requires_caller_thread(active_document_fetcher) or (
+        active_options.batch_browser_recovery and active_document_fetcher is not None
+    )
     two_stage_caller_thread_recovery = (
         caller_thread_browser and active_options.fetch_policy == "direct_then_browser"
     )
 
     active_host_recovery_circuit = active_options.host_recovery_circuit
-    if active_host_recovery_circuit is None and active_document_fetcher is not None:
+    if (
+        not active_options.batch_browser_recovery
+        and active_host_recovery_circuit is None
+        and active_document_fetcher is not None
+    ):
         cache_key = (
             "asset_download",
             "host_recovery",
@@ -1204,6 +1283,22 @@ def download_assets(
         for source_index in source_indices[index]:
             report_assets(source_index, succeeded)
 
+    if active_options.batch_browser_recovery and figure_page_fetcher is not None:
+        # Figure-page navigation belongs to the browser owner. Resolve only
+        # these candidates here; direct image transfers still run in the pool.
+        page_candidates = {
+            id(asset): candidate_url_resolver(asset)
+            for asset in representatives
+            if asset.get("figure_page_url")
+        }
+        resolution_options = replace(
+            resolution_options,
+            candidate_url_resolver=lambda asset: (
+                page_candidates[id(asset)]
+                if id(asset) in page_candidates
+                else candidate_url_resolver(asset)
+            ),
+        )
     collected = resolve_and_collect_downloads_as_completed(
         representatives,
         completion_callback=report_group,
@@ -1232,7 +1327,7 @@ def download_assets(
         force_worker_thread=(
             kind.name == "figure"
             and active_document_fetcher is not None
-            and not caller_thread_browser
+            and (not caller_thread_browser or active_options.batch_browser_recovery)
         ),
         saver=lambda resolved: save_asset_resolution(
             kind,

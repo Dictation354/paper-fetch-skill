@@ -252,9 +252,9 @@ def _attach_response_diagnostics(
             ),
             {},
         )
-        if browser_attempt.get("browser_backend"):
+        if not final_fetcher and browser_attempt.get("browser_backend"):
             download["browser_backend"] = browser_attempt["browser_backend"]
-        if browser_attempt.get("final_fetcher"):
+        if not final_fetcher and browser_attempt.get("final_fetcher"):
             download["final_fetcher"] = browser_attempt["final_fetcher"]
 
     if response.route_diagnostics:

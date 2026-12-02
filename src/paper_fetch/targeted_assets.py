@@ -177,6 +177,10 @@ def discover_content_images(
             from .providers._springer_assets import extract_html_assets
 
             assets = extract_html_assets(html, content.source_url, asset_profile="body")
+        elif provider == "elsevier":
+            from .providers._elsevier_html import extract_assets
+
+            assets = extract_assets(html, content.source_url, asset_profile="body")
         elif client is not None and hasattr(
             client, "_download_browser_backed_related_assets"
         ):
@@ -550,9 +554,6 @@ def _download_selected(
             asset_profile="body",
             context=runtime,
             assets=selected,
-            body_fetch_policy="browser_only"
-            if state.provider in {"elsevier", "wiley"}
-            else None,
         )
     if (
         state.provider

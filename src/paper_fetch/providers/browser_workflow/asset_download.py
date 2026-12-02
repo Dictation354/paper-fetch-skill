@@ -21,7 +21,6 @@ from ...extraction.html.assets import (
     browser_asset_recovery_allowed,
     extract_scoped_html_assets,
 )
-from ...extraction.html.assets.state import AssetHostRecoveryCircuit
 from ...http import RequestCancelledError
 from ...models import AssetProfile
 from ...provider_catalog import compile_route_execution_policy_for_kind
@@ -41,10 +40,6 @@ from .assets import (
 )
 from .profile import DEFAULT_BROWSER_WORKFLOW_POLICY
 from .shared import BrowserWorkflowDeps
-
-_OVERLAPPED_ASSET_PROVIDERS = frozenset(
-    {"pnas", "annualreviews", "science", "aip", "ams", "acs"}
-)
 
 
 @dataclass(frozen=True)
@@ -255,20 +250,19 @@ def download_browser_backed_related_assets(
             deps=deps,
         )
     assets = [*result.body_results, *result.supplementary_results]
-    if recovery.provider in _OVERLAPPED_ASSET_PROVIDERS and plan.supplementary_assets:
-        policy = browser_asset_policy(recovery.provider)
-        key = (policy.retry_policy or BROWSER_WORKFLOW_ASSET_RETRY_POLICY).key_fn
-        source_order: dict[tuple[Any, ...], int] = {}
-        for index, asset in enumerate([*plan.body_assets, *plan.supplementary_assets]):
-            source_order.setdefault(key(asset), index)
+    policy = browser_asset_policy(recovery.provider)
+    key = (policy.retry_policy or BROWSER_WORKFLOW_ASSET_RETRY_POLICY).key_fn
+    source_order: dict[tuple[Any, ...], int] = {}
+    for index, asset in enumerate([*plan.body_assets, *plan.supplementary_assets]):
+        source_order.setdefault(key(asset), index)
 
-        def position(asset: Mapping[str, Any]) -> int:
-            return source_order.get(
-                key(asset), len(plan.body_assets) + len(plan.supplementary_assets)
-            )
+    def position(asset: Mapping[str, Any]) -> int:
+        return source_order.get(
+            key(asset), len(plan.body_assets) + len(plan.supplementary_assets)
+        )
 
-        assets.sort(key=position)
-        result.failures.sort(key=position)
+    assets.sort(key=position)
+    result.failures.sort(key=position)
     return {"assets": assets, "asset_failures": result.failures}
 
 
@@ -315,7 +309,11 @@ def _tier_candidate_builder(
                 or ""
             )
         )
-        if not preview_url or preview_url == full_size_url:
+        if (
+            not preview_url
+            or preview_url == full_size_url
+            or candidates == [preview_url]
+        ):
             return [] if preview else candidates
         if preview:
             return [candidate for candidate in candidates if candidate == preview_url]
@@ -380,42 +378,6 @@ def _matching_failure(
         ),
         None,
     )
-
-
-def _annotate_split_browser_recovery(
-    result: Mapping[str, Any], direct_failures: list[dict[str, Any]]
-) -> dict[str, list[dict[str, Any]]]:
-    """Attach split direct/browser recovery diagnostics for custom body schedulers."""
-
-    assets = [dict(asset) for asset in list(result.get("assets") or [])]
-    for asset in assets:
-        direct_failure = _matching_failure(asset, direct_failures)
-        if direct_failure is None:
-            continue
-        browser_backend = normalize_text(str(asset.get("browser_backend") or ""))
-        final_fetcher = normalize_text(
-            str(asset.get("final_fetcher") or browser_backend or "selected_browser")
-        )
-        asset["recovery_attempts"] = [
-            _attempt_from_failure("direct", direct_failure),
-            {
-                key: value
-                for key, value in {
-                    "stage": "browser",
-                    "browser_backend": browser_backend or None,
-                    "content_type": asset.get("content_type"),
-                    "reason": "recovered",
-                    "final_fetcher": final_fetcher,
-                }.items()
-                if value not in (None, "")
-            },
-        ]
-    return {
-        "assets": assets,
-        "asset_failures": [
-            dict(failure) for failure in list(result.get("asset_failures") or [])
-        ],
-    }
 
 
 def _asset_profile_from_plan_profile(profile: Any) -> AssetProfile:
@@ -548,6 +510,18 @@ def _download_body_assets(
         return empty_asset_results()
 
     body_assets = attempt_body_assets
+    if recovery.provider == "elsevier":
+        # ScienceDirect supplies the chosen CDN URL as the primary image,
+        # including in saved selections that predate an explicit full-size URL.
+        body_assets = [
+            {
+                **asset,
+                "download_url": asset.get("download_url")
+                or asset.get("full_size_url")
+                or asset.get("url"),
+            }
+            for asset in body_assets
+        ]
     active_figure_page_fetcher = figure_page_fetcher
     if (
         figure_page_browser_requires_caller_thread
@@ -588,27 +562,14 @@ def _download_body_assets(
         provider_name=recovery.provider,
         route_name="assets" if recovery.provider == "elsevier" else None,
         runtime_context=recovery.runtime_context,
-        host_recovery_circuit=AssetHostRecoveryCircuit(),
+        batch_browser_recovery=True,
         during_direct_workers=attempt_settings.get("during_direct_workers"),
     )
-    if policy.body_scheduler is not None and common_options.asset_budget is None:
-        common_options = replace(
-            common_options,
-            asset_budget=current_asset_budget()
-            or AssetBudget(
-                route_concurrency_cap=compile_route_execution_policy_for_kind(
-                    recovery.provider, "assets"
-                ).asset_concurrency_cap
-            ),
-        )
-
     configured_concurrency = attempt_settings.get("asset_download_concurrency")
     transport = attempt_settings.get("transport")
 
-    if plan.fetch_policy != "direct_then_browser" or (
-        policy.body_scheduler is None and policy.annotate_preview is None
-    ):
-        result = deps.download_assets(
+    if policy.annotate_preview is None:
+        return deps.download_assets(
             FIGURE_KIND,
             transport,
             assets=body_assets,
@@ -621,66 +582,46 @@ def _download_body_assets(
             ),
             **common_kwargs,
         )
-        if (
-            policy.annotate_browser_only_previews
-            and plan.fetch_policy == "browser_only"
-            and policy.annotate_preview is not None
-        ):
-            for asset in result.get("assets", []):
-                if (
-                    asset.get("kind") == "figure"
-                    and asset.get("download_tier") == "preview"
-                ):
-                    annotated = policy.annotate_preview(
-                        {"assets": [asset]},
-                        direct_failures=[],
-                        browser_failures=[],
-                    )
-                    asset.update(annotated["assets"][0])
-        return result
-
     merge_results = partial(_merge_download_attempt_results, provider=recovery.provider)
     full_candidate_builder = _tier_candidate_builder(
         base_candidate_builder, preview=False
     )
-    if policy.body_scheduler is not None:
-        merged_result, eligible_failures, browser_failures = policy.body_scheduler(
-            body_assets,
-            deps=deps,
-            transport=transport,
-            common_kwargs=common_kwargs,
-            options=replace(common_options, candidate_builder=full_candidate_builder),
+    merged_result = deps.download_assets(
+        FIGURE_KIND,
+        transport,
+        assets=body_assets,
+        options=replace(
+            common_options,
+            candidate_builder=full_candidate_builder,
             image_document_fetcher=image_document_fetcher,
-            configured_concurrency=configured_concurrency,
-            merge_results=merge_results,
-        )
-    else:
-        merged_result = deps.download_assets(
-            FIGURE_KIND,
-            transport,
-            assets=body_assets,
-            options=replace(
-                common_options,
-                candidate_builder=full_candidate_builder,
-                image_document_fetcher=image_document_fetcher,
-                asset_download_concurrency=configured_concurrency,
-                fetch_policy="direct_then_browser",
-            ),
-            **common_kwargs,
-        )
-        full_failures = [
-            dict(failure) for failure in list(merged_result.get("asset_failures") or [])
-        ]
-        eligible_failures = [
-            failure
-            for failure in full_failures
-            if _asset_failure_allows_browser_recovery(failure)
-        ]
-        browser_failures = (
-            full_failures
-            if policy.preview_uses_merged_failures
-            else (eligible_failures if image_document_fetcher is not None else [])
-        )
+            asset_download_concurrency=configured_concurrency,
+            fetch_policy="direct_then_browser",
+        ),
+        **common_kwargs,
+    )
+    if recovery.provider == "wiley":
+        for saved in merged_result["assets"]:
+            if (
+                saved.get("kind") == "figure"
+                and saved.get("download_tier") == "preview"
+            ):
+                annotated = policy.annotate_preview(
+                    {"assets": [saved]}, direct_failures=[], browser_failures=[]
+                )
+                saved.update(annotated["assets"][0])
+    full_failures = [
+        dict(failure) for failure in list(merged_result.get("asset_failures") or [])
+    ]
+    eligible_failures = [
+        failure
+        for failure in full_failures
+        if _asset_failure_allows_browser_recovery(failure)
+    ]
+    browser_failures = (
+        full_failures
+        if policy.preview_uses_merged_failures
+        else (eligible_failures if image_document_fetcher is not None else [])
+    )
 
     if not plan.preview_fallback:
         return merged_result
@@ -710,26 +651,25 @@ def _download_body_assets(
             ),
             image_document_fetcher=image_document_fetcher,
             asset_download_concurrency=configured_concurrency,
-            fetch_policy=(
-                "browser_first"
-                if policy.browser_first_preview
-                and image_document_fetcher is not None
-                and browser_failures
-                else "direct_then_browser"
-            ),
+            fetch_policy="direct_then_browser",
         ),
         **common_kwargs,
     )
-    if policy.annotate_preview is not None:
-        preview_result = policy.annotate_preview(
-            preview_result,
-            direct_failures=eligible_failures,
-            browser_failures=(
-                list(merged_result.get("asset_failures") or [])
-                if policy.preview_uses_merged_failures
-                else browser_failures
-            ),
-        )
+    for record in [*preview_result["assets"], *preview_result["asset_failures"]]:
+        original = _matching_failure(record, full_failures)
+        if original and (timing := record.get("asset_timing")):
+            for phase, elapsed in (original.get("asset_timing") or {}).items():
+                if phase.endswith("_ms"):
+                    timing[phase] = round(timing.get(phase, 0) + elapsed, 3)
+    preview_result = policy.annotate_preview(
+        preview_result,
+        direct_failures=full_failures,
+        browser_failures=(
+            list(merged_result.get("asset_failures") or [])
+            if policy.preview_uses_merged_failures
+            else browser_failures
+        ),
+    )
     return merge_results(merged_result, preview_result)
 
 
@@ -864,10 +804,13 @@ def _run_browser_asset_download_attempt(
     )
     serial_browser_assets = bool(
         attempt_settings.get("serial_browser_assets")
-        or policy.body_scheduler is not None
-        or _requires_caller_thread(image_document_fetcher)
+        or image_document_fetcher is not None
         or _requires_caller_thread(file_document_fetcher)
-        or figure_page_browser_requires_caller_thread
+        or (
+            recovery.runtime is not None
+            and plan.figure_page_discovery
+            and any(asset.get("figure_page_url") for asset in attempt_body_assets)
+        )
     )
     run_body = partial(
         _download_body_assets,
@@ -905,7 +848,6 @@ def _run_browser_asset_download_attempt(
         and recovery.provider
         in {"pnas", "annualreviews", "science", "aip", "ams", "acs"}
         and policy.click_supplements
-        and policy.body_scheduler is None
         and plan.fetch_policy == "direct_then_browser"
         and attempt_body_assets
         and attempt_supplementary_assets

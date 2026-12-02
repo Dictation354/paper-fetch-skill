@@ -313,7 +313,7 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
 <a id="rule-browser-primary-image-download-path"></a>
 ### 浏览器工作流图片下载必须使用浏览器上下文或浏览器等价请求头
 
-- browser workflow 的正文 figure / table / formula 下载须保留文章会话与请求上下文，具体 direct-first 或 browser-only 路线由 provider 决定，见 [资产获取](providers.md#provider-htmlxml-资产语义)。会话和线程归属见 [浏览器运行时](browser-runtime.md)；preview 是否允许由 provider 策略决定。Atypon/AMS 的 `Blank.svg` / `Blank.png` 只表示待加载占位，不能作为成功资产；候选与最终 `source_url` 必须指向真实图片响应。
+- browser workflow 的正文 figure / table / formula 下载须保留文章会话与请求上下文，按单篇并发直连，符合恢复条件的失败项由浏览器串行处理，见 [资产获取](providers.md#provider-htmlxml-资产语义)。会话和线程归属见 [浏览器运行时](browser-runtime.md)；preview 是否允许由 provider 策略决定。Atypon/AMS 的 `Blank.svg` / `Blank.png` 只表示待加载占位，不能作为成功资产；候选与最终 `source_url` 必须指向真实图片响应。
 - 代表性 HTML / XML：
   - [`../tests/fixtures/golden_criteria/10.1073_pnas.2309123120/original.html`](../tests/fixtures/golden_criteria/10.1073_pnas.2309123120/original.html)
 - 边界说明：

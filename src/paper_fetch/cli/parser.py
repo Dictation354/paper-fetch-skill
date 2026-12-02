@@ -15,6 +15,7 @@ from ..models.schema import AssetProfile, MaxTokensMode
 from ..provider_catalog import browser_preflight_provider_names
 from ..publisher_identity import DOI_PATTERN, SICI_DOI_PATTERN, normalize_doi
 from ..version import package_version
+from ..workflow.batch_runner import MAX_BATCH_WORKERS, MIN_BATCH_WORKERS
 from .commands import (
     AuthCommand,
     BatchFetchCommand,
@@ -37,6 +38,11 @@ from .commands import (
     UpdateCommand,
 )
 
+_BATCH_CONCURRENCY_HELP = (
+    "Maximum concurrent papers for --query-file "
+    f"({MIN_BATCH_WORKERS}-{MAX_BATCH_WORKERS}, default %(default)s)."
+)
+
 
 def parse_max_tokens(value: str) -> MaxTokensMode:
     normalized = value.strip().lower()
@@ -54,16 +60,16 @@ def parse_max_tokens(value: str) -> MaxTokensMode:
 
 
 def parse_batch_concurrency(value: str) -> int:
+    message = (
+        f"batch-concurrency must be an integer from {MIN_BATCH_WORKERS} "
+        f"to {MAX_BATCH_WORKERS}."
+    )
     try:
         parsed = int(value)
     except ValueError as exc:
-        raise argparse.ArgumentTypeError(
-            "batch-concurrency must be an integer from 1 to 8."
-        ) from exc
-    if not 1 <= parsed <= 8:
-        raise argparse.ArgumentTypeError(
-            "batch-concurrency must be an integer from 1 to 8."
-        )
+        raise argparse.ArgumentTypeError(message) from exc
+    if not MIN_BATCH_WORKERS <= parsed <= MAX_BATCH_WORKERS:
+        raise argparse.ArgumentTypeError(message)
     return parsed
 
 
@@ -159,7 +165,7 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
         "--batch-concurrency",
         type=parse_batch_concurrency,
         default=1,
-        help="Maximum concurrent fetches for --query-file batch mode (1-8; default: 1).",
+        help=_BATCH_CONCURRENCY_HELP,
     )
     parser.add_argument(
         "--batch-results",
@@ -446,7 +452,10 @@ def _build_parser_bundle() -> tuple[
         queries.add_argument("--query")
         queries.add_argument("--query-file")
         resolution_parser.add_argument(
-            "--batch-concurrency", type=parse_batch_concurrency, default=4
+            "--batch-concurrency",
+            type=parse_batch_concurrency,
+            default=4,
+            help=_BATCH_CONCURRENCY_HELP,
         )
         resolution_parser.add_argument(
             "--progress", choices=("auto", "text", "jsonl", "none"), default="none"

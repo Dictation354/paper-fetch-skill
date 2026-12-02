@@ -336,6 +336,7 @@ class AssetDownloadResolution:
     provenance: tuple[str, ...] = ()
     reservation: AssetReservation | None = None
     deferred_browser: AssetDeferredBrowserWork | None = None
+    next_direct: Callable[[], AssetDownloadResolution] | None = None
 
     def __post_init__(self) -> None:
         if self.response is not None:
@@ -492,29 +493,36 @@ class _AssetCollectionState:
     asset_budget: AssetBudget
     route_concurrency_cap: int | None
     outcomes: list[tuple[str, dict[str, Any]] | None]
-    queued_at_by_id: dict[int, float]
+    queued_at: float
+    next_direct: dict[int, Callable[[], AssetDownloadResolution]] = field(
+        default_factory=dict
+    )
     completion_callback: Callable[[int, bool], None] | None = None
     caller_thread_resolver: (
         Callable[[AssetDownloadResolution], AssetDownloadResolution | None] | None
     ) = None
+    prior_candidates: dict[int, AssetDownloadFailure] = field(default_factory=dict)
     deferred_items: list[tuple[int, AssetDownloadResolution]] = field(
         default_factory=list
     )
 
-    def resolve(self, item: Any) -> AssetDownloadResolution | None:
-        queued_at = self.queued_at_by_id.get(id(item), time.monotonic())
+    def resolve(self, index: int, item: Any) -> AssetDownloadResolution | None:
         with self.asset_budget.worker_slot(
             route_concurrency_cap=self.route_concurrency_cap
         ):
             resolver_started_at = time.monotonic()
-            resolved = self.resolver(item)
+            continuation = self.next_direct.get(index)
+            resolved = continuation() if continuation else self.resolver(item)
             return _timed_resolution(
                 resolved,
-                queued_at=queued_at,
-                queue_seconds=resolver_started_at - queued_at,
+                queued_at=self.queued_at,
+                queue_seconds=resolver_started_at - self.queued_at
+                if not continuation
+                else 0.0,
             )
 
     def consume(self, index: int, resolved: AssetDownloadResolution | None) -> None:
+        self.next_direct.pop(index, None)
         if (
             resolved is not None
             and resolved.deferred_browser is not None
@@ -525,6 +533,37 @@ class _AssetCollectionState:
                 return
             self.deferred_items.append((index, resolved))
             return
+        if resolved is not None:
+            prior = self.prior_candidates.pop(index, None)
+            if prior is not None:
+                attempts = prior.diagnostic.get("recovery_attempts", [])
+                if resolved.response is not None:
+                    response = resolved.response
+                    response.recovery_attempts = [
+                        *attempts,
+                        *response.recovery_attempts,
+                    ]
+                    response.timing = _merge_phase_timings(
+                        prior.timing, response.timing
+                    )
+                elif resolved.failure is not None:
+                    failure = resolved.failure
+                    failure.diagnostic["recovery_attempts"] = [
+                        *attempts,
+                        *failure.diagnostic.get("recovery_attempts", []),
+                    ]
+                    resolved = replace(
+                        resolved,
+                        failure=replace(
+                            failure,
+                            timing=_merge_phase_timings(prior.timing, failure.timing),
+                        ),
+                    )
+            if resolved.next_direct is not None:
+                assert resolved.failure is not None
+                self.next_direct[index] = resolved.next_direct
+                self.prior_candidates[index] = resolved.failure
+                return
         self._consume(index, resolved)
         outcome = self.outcomes[index]
         if outcome is not None and self.completion_callback is not None:
@@ -651,15 +690,15 @@ def _resolve_deferred_browser_items_on_caller_thread(
 
 def _resolve_asset_collection_serially(
     state: _AssetCollectionState,
-    work_items: Sequence[Any],
+    work_items: Sequence[tuple[int, Any]],
 ) -> None:
     try:
-        for index, item in enumerate(work_items):
+        for index, item in work_items:
             if state.asset_budget.cancelled:
                 if state.asset_budget.internally_cancelled:
                     break
                 state.asset_budget.raise_if_cancelled()
-            state.consume(index, state.resolve(item))
+            state.consume(index, state.resolve(index, item))
     except BaseException:
         state.asset_budget.cancel(
             ASSET_CANCELLED,
@@ -671,15 +710,27 @@ def _resolve_asset_collection_serially(
 
 def _resolve_asset_collection_in_parallel(
     state: _AssetCollectionState,
-    work_items: Sequence[Any],
+    work_items: Sequence[tuple[int, Any]],
     *,
     max_workers: int,
     during_workers: Callable[[], None] | None = None,
 ) -> None:
+    save_lock = threading.Lock()
+
+    def resolve(index, item):
+        resolved = state.resolve(index, item)
+        if during_workers is not None:
+            # The owner may be occupied by a supplementary download. Publish
+            # completed HTTP files now, serializing naming and result updates.
+            with save_lock:
+                state.consume(index, resolved)
+            return None
+        return resolved
+
     executor = ThreadPoolExecutor(max_workers=max_workers)
     futures = {
-        executor.submit(copy_context().run, state.resolve, item): index
-        for index, item in enumerate(work_items)
+        executor.submit(copy_context().run, resolve, index, item): index
+        for index, item in work_items
     }
     try:
         if during_workers is not None:
@@ -694,7 +745,8 @@ def _resolve_asset_collection_in_parallel(
                 if exc.fatal and state.asset_budget.internally_cancelled:
                     continue
                 raise
-            state.consume(index, resolved)
+            if during_workers is None:
+                state.consume(index, resolved)
             if not state.asset_budget.cancelled:
                 continue
             if not state.asset_budget.internally_cancelled:
@@ -757,23 +809,26 @@ def resolve_and_collect_downloads_as_completed(
         asset_budget=asset_budget,
         route_concurrency_cap=route_concurrency_cap,
         outcomes=outcomes,
-        queued_at_by_id={id(item): queued_at for item in work_items},
+        queued_at=queued_at,
         completion_callback=completion_callback,
         caller_thread_resolver=caller_thread_resolver,
     )
 
-    if max_workers <= 1 and not force_worker_thread and during_workers is None:
-        _resolve_asset_collection_serially(state, work_items)
-    else:
-        _resolve_asset_collection_in_parallel(
-            state,
-            work_items,
-            max_workers=max_workers,
-            during_workers=during_workers,
-        )
-
-    if state.deferred_items and not asset_budget.internally_cancelled:
+    pending = list(enumerate(work_items))
+    while pending:
+        if max_workers <= 1 and not force_worker_thread and during_workers is None:
+            _resolve_asset_collection_serially(state, pending)
+        else:
+            _resolve_asset_collection_in_parallel(
+                state, pending, max_workers=max_workers, during_workers=during_workers
+            )
+        during_workers = None
+        if asset_budget.internally_cancelled:
+            break
         _resolve_deferred_browser_items_on_caller_thread(state)
+        if asset_budget.internally_cancelled:
+            break
+        pending = [(index, work_items[index]) for index in sorted(state.next_direct)]
 
     if asset_budget.internally_cancelled:
         diagnostic = asset_budget.diagnostic
@@ -786,14 +841,13 @@ def resolve_and_collect_downloads_as_completed(
                 if terminal_failure_factory is not None
                 else {"reason": reason, **diagnostic}
             )
-            queued = state.queued_at_by_id.get(id(item), queued_at)
             outcomes[index] = (
                 "failure",
                 _finalize_asset_timing(
                     failure,
                     status="failed",
-                    timings={"queue": max(0.0, time.monotonic() - queued)},
-                    started_at=queued,
+                    timings={"queue": max(0.0, time.monotonic() - queued_at)},
+                    started_at=queued_at,
                 ),
             )
 

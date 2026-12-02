@@ -171,7 +171,10 @@ class AtyponBrowserWorkflowProviderAssetFailureTests(
             result["asset_failures"][0]["title_snippet"], "Just a moment..."
         )
         self.assertEqual(result["asset_failures"][0]["reason"], "cloudflare_challenge")
-        self.assertNotIn("recovery_attempts", result["asset_failures"][0])
+        self.assertEqual(
+            [a["stage"] for a in result["asset_failures"][0]["recovery_attempts"]][-2:],
+            ["direct", "browser"],
+        )
 
     def test_shared_browser_image_fetcher_records_cloudflare_challenge_without_recovery(
         self,

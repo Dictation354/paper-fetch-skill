@@ -8,6 +8,7 @@ import pytest
 
 from paper_fetch.http import RequestCancelledError
 from paper_fetch.reason_codes import ERROR, RATE_LIMITED
+from paper_fetch.workflow.batch_routing import provider_lane_limit
 from paper_fetch.workflow.batch_runner import (
     BatchCallbackFailure,
     BatchFailure,
@@ -92,6 +93,44 @@ def test_batch_runner_enforces_global_and_per_lane_worker_limits() -> None:
     assert all(item.status is BatchItemStatus.SUCCEEDED for item in result.results)
     assert max_active == 3
     assert lane_max == Counter({"b": 2, "a": 1})
+
+
+@pytest.mark.parametrize(
+    ("providers", "batch_limit", "expected_peak"),
+    [
+        (["springer"], 16, 8),
+        (["springer", "copernicus", "plos"], 16, 16),
+        (["springer"], 3, 3),
+        (["science"], 16, 1),
+        (["wiley"], 16, 1),
+    ],
+)
+def test_fetch_scheduler_respects_provider_and_batch_limits(
+    providers: list[str], batch_limit: int, expected_peak: int
+) -> None:
+    first_wave = threading.Barrier(expected_peak)
+    in_flight: list[int] = []
+
+    def worker(index: int) -> int:
+        if index < expected_peak:
+            first_wave.wait(timeout=5)
+        return index
+
+    def record_progress(snapshot: BatchProgress[int, int]) -> None:
+        # The completed item has already been removed from the in-flight count.
+        in_flight.append(snapshot.in_flight + 1)
+
+    result = run_batch(
+        range(24),
+        worker,
+        max_workers=batch_limit,
+        lane_key=lambda index: providers[index % len(providers)],
+        lane_limits=lambda lane: provider_lane_limit(lane, global_limit=batch_limit),
+        progress_callback=record_progress,
+    )
+
+    assert [item.value for item in result.results] == list(range(24))
+    assert max(in_flight) == expected_peak
 
 
 def test_rate_limit_blocks_only_its_lane_and_records_retry_after_cooldown() -> None:
@@ -350,7 +389,7 @@ def test_worker_exception_and_stop_predicate_have_structured_terminal_states() -
     assert not_scheduled.failure.details is failure
 
 
-@pytest.mark.parametrize("workers", [0, 9, True])
+@pytest.mark.parametrize("workers", [0, 17, True])
 def test_batch_runner_rejects_worker_limits_outside_public_range(
     workers: int,
 ) -> None:

@@ -14,6 +14,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+import pytest
+
 from paper_fetch import cli as paper_fetch_cli
 from paper_fetch import service as paper_fetch
 from paper_fetch.browser_preflight import BrowserPreflightResult
@@ -2422,28 +2424,6 @@ class CliTests(unittest.TestCase):
             )
             self.assertIn("query file did not contain any queries", stderr.getvalue())
 
-    def test_main_rejects_batch_concurrency_out_of_range(self) -> None:
-        stdout = io.StringIO()
-        stderr = io.StringIO()
-
-        with (
-            contextlib.redirect_stdout(stdout),
-            contextlib.redirect_stderr(stderr),
-            self.assertRaises(SystemExit) as raised,
-        ):
-            paper_fetch_cli.main(
-                ["fetch", "--query", "10.1000/a", "--batch-concurrency", "9"]
-            )
-
-        self.assertEqual(raised.exception.code, 2)
-        self.assertTrue(
-            all(
-                json.loads(line)["contract"] == "paper-fetch/receipt"
-                for line in stdout.getvalue().splitlines()
-            )
-        )
-        self.assertIn("batch-concurrency", stderr.getvalue())
-
     def test_main_batch_writes_markdown_files_and_results_jsonl(self) -> None:
         captured: list[dict[str, object]] = []
         resolved_queries: list[str] = []
@@ -3099,6 +3079,38 @@ def test_cli_read_and_archive_presets_preserve_explicit_output_and_asset_options
     assert seen[-1]["render"].max_tokens == 100
 
 
+@pytest.mark.parametrize(
+    ("name", "default"), [("fetch", 1), ("resolve", 4), ("check", 4)]
+)
+def test_batch_concurrency_default_and_maximum(name, default, tmp_path):
+    query_file = tmp_path / "queries.txt"
+    query_file.write_text("10.1000/a\n", encoding="utf-8")
+    argv = [name, "--query-file", str(query_file)]
+    for flags, expected in [([], default), (["--batch-concurrency", "16"], 16)]:
+        command = parser.parse_cli_command([*argv, *flags])
+        assert isinstance(
+            command, (commands.BatchFetchCommand, commands.ResolutionCommand)
+        )
+        assert command.batch_concurrency == expected
+
+
+@pytest.mark.parametrize("name", ["fetch", "resolve", "check"])
+@pytest.mark.parametrize("value", ["0", "17"])
+def test_main_rejects_batch_concurrency_out_of_range(name, value, capsys):
+    with pytest.raises(SystemExit) as raised:
+        paper_fetch_cli.main(
+            [name, "--query", "10.1000/a", "--batch-concurrency", value]
+        )
+
+    assert raised.value.code == 2
+    output = capsys.readouterr()
+    assert all(
+        json.loads(line)["contract"] == "paper-fetch/receipt"
+        for line in output.out.splitlines()
+    )
+    assert "batch-concurrency must be an integer from 1 to 16" in output.err
+
+
 def test_cli_material_archive_and_explicit_overrides():
     for flags, expected in [
         ([], ("all", "markdown-assets")),
@@ -3133,7 +3145,7 @@ def test_doctor_catalog_is_shared_and_suggests_only_unique_provider_ids(capsys):
         if route["kind"] == "assets"
     }
     assert caps["elsevier", "object_assets"] == 4
-    assert caps["elsevier", "assets"] == 1
+    assert caps["elsevier", "assets"] == 4
     assert caps["springer", "assets"] == caps["science", "assets"] == 4
     with unittest.TestCase().assertRaises(SystemExit):
         paper_fetch_cli.main(["doctor", "--provider", "nature"])

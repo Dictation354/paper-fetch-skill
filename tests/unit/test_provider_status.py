@@ -114,7 +114,10 @@ class ProviderStatusTests(unittest.TestCase):
             self.assertEqual(
                 checks[name].status, "ok" if result.available else result.status
             )
-            self.assertEqual(checks[name].details["transport"], "browser")
+            self.assertEqual(
+                checks[name].details["transport"],
+                "direct_then_browser" if name == "source_assets" else "browser",
+            )
 
     def test_wiley_browser_runtime_ready_with_camoufox(self) -> None:
         with mock.patch.object(

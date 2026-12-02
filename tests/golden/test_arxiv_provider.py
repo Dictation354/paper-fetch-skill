@@ -1458,6 +1458,7 @@ class ArxivProviderTests(unittest.TestCase):
                                 "heading": item.get("heading", "Figure"),
                                 "caption": item.get("caption", ""),
                                 "reason": "arxiv_source_figure_not_matched",
+                                "source_url": f"https://arxiv.org/e-print/{arxiv_id}",
                             }
                             for item in extracted_assets
                         ],
@@ -1492,22 +1493,24 @@ class ArxivProviderTests(unittest.TestCase):
 
         self.assertEqual(
             result["assets"],
+            [initial_download, retry_download],
+        )
+        source_attempt = {
+            "stage": "arxiv_source",
+            "reason": "arxiv_source_figure_not_matched",
+            "source_url": f"https://arxiv.org/e-print/{arxiv_id}",
+        }
+        self.assertEqual(
+            result["asset_failures"],
             [
-                {**asset, "browser_backend": "replay", "final_fetcher": "replay"}
-                for asset in (initial_download, retry_download)
+                {**failure, "recovery_attempts": [source_attempt]}
+                for failure in (non_retryable_failure, non_image_failure)
             ],
         )
-        self.assertEqual(
-            result["asset_failures"], [non_retryable_failure, non_image_failure]
-        )
-        self.assertEqual(
-            downloader.call_args_list[0].kwargs["options"].asset_download_concurrency,
-            1,
-        )
-        self.assertEqual(
-            downloader.call_args_list[1].kwargs["options"].asset_download_concurrency,
-            1,
-        )
+        for call in downloader.call_args_list:
+            self.assertEqual(call.kwargs["options"].asset_download_concurrency, 8)
+            self.assertEqual(call.kwargs["options"].route_name, "source_assets")
+            self.assertIs(call.args[1], client.transport)
         retried_request = downloader.call_args_list[1].kwargs["assets"]
         self.assertEqual(len(retried_request), 1)
         self.assertEqual(retried_request[0]["url"], retried_asset["url"])
@@ -1607,6 +1610,7 @@ class ArxivProviderTests(unittest.TestCase):
             self.assertEqual(len(result.article.assets), 1)
             asset = result.article.assets[0]
             self.assertEqual(asset.download_tier, "arxiv_source")
+            self.assertEqual(asset.final_fetcher, "direct_http")
             self.assertEqual(asset.source_path, "fig_1_tau_picture.png")
             self.assertTrue(asset.path and Path(asset.path).is_file())
             self.assertEqual(Path(asset.path).read_bytes(), original_image)
@@ -1651,15 +1655,37 @@ class ArxivProviderTests(unittest.TestCase):
             extracted_assets=[preview],
         )
 
-        with tempfile.TemporaryDirectory() as tmpdir:
+        def interrupted_stream(method, url, path, *, options, **kwargs):
+            self.assertEqual(url, source_url)
+            options.on_chunk(5)
+            path.write_bytes(b"short")
+            raise RequestFailure(
+                None, "connection reset", error_category="connection_reset"
+            )
+
+        client.transport.stream_to_file.side_effect = interrupted_stream
+        with (
+            tempfile.TemporaryDirectory() as tmpdir,
+            paper_fetch.RuntimeContext(env={}) as context,
+        ):
+            browser = client.browser.return_value
+
+            def recover(method, url, path, **kwargs):
+                self.assertFalse(path.exists())
+                self.assertEqual(context.asset_budget.snapshot()["reserved_bytes"], 0)
+                return transport.stream_to_file(method, url, path, **kwargs)
+
+            browser.stream_to_file = recover
             result = client.download_related_assets(
                 metadata["doi"],
                 metadata,
                 raw_payload,
                 Path(tmpdir),
                 asset_profile="body",
+                context=context,
             )
 
+            self.assertFalse(list(Path(tmpdir).rglob("*.part")))
             self.assertEqual(
                 Path(result["assets"][0]["path"]).read_bytes(), original_image
             )
@@ -1667,6 +1693,12 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertEqual(result["asset_failures"], [])
         self.assertEqual(len(result["assets"]), 1)
         self.assertEqual(result["assets"][0]["download_tier"], "arxiv_source")
+        recovered = result["assets"][0]
+        self.assertEqual(recovered["final_fetcher"], "replay")
+        self.assertEqual(
+            [a["stage"] for a in recovered["recovery_attempts"]], ["direct", "browser"]
+        )
+        self.assertGreater(recovered["asset_timing"]["browser_recovery_ms"], 0)
         self.assertEqual(result["assets"][0]["source_path"], "fig_1_tau_picture.png")
         requested_urls = [call["url"] for call in transport.calls]
         self.assertIn(source_url, requested_urls)
