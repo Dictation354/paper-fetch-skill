@@ -296,9 +296,9 @@ def validate_contract(
             "browser.native_engine must match browser_runtime_policy on darwin"
         )
     pinned = {
-        Requirement("scrapling[fetchers]==0.5.1"),
+        Requirement("scrapling[fetchers]==0.5.2"),
         Requirement("patchright==1.64.4"),
-        Requirement("playwright==1.65.2"),
+        Requirement("playwright==1.65.3"),
     }
     try:
         declared = {

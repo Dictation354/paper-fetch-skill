@@ -16,14 +16,14 @@ BYPARR_MANIFEST_PATH = (
 CHROMIUM_PROFILE_SUBDIRECTORY = "chromium"
 
 CHROMIUM_PACKAGE_PINS = {
-    "scrapling": "0.5.1",
+    "scrapling": "0.5.2",
     "patchright": "1.64.4",
-    "playwright": "1.65.2",
+    "playwright": "1.65.3",
 }
 BYPARR_PACKAGE_PINS = {
-    "invisible-playwright": "0.59.0",
-    "invisible-core": "69.82.0",
-    "playwright": "1.65.2",
+    "invisible-playwright": "0.61.0",
+    "invisible-core": "71.85.0",
+    "playwright": "1.65.3",
 }
 
 

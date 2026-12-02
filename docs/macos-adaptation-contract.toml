@@ -60,7 +60,7 @@ supplement_direct_result = "wait_in_same_tab_until_final_response_or_download"
 supplement_attempt_seconds = 300
 shutdown_grace_seconds = 5
 forced_cleanup_scope = "owned_process_groups"
-python_requirements = ["scrapling[fetchers]==0.5.1", "patchright==1.64.4", "playwright==1.65.2"]
+python_requirements = ["scrapling[fetchers]==0.5.2", "patchright==1.64.4", "playwright==1.65.3"]
 
 [release]
 installer_manifest = "installer/manifest.json"

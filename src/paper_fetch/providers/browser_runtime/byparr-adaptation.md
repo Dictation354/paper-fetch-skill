@@ -6,10 +6,10 @@ The verified component retains the complete upstream source and LICENSE. Its
 `.dockerignore` symlink is materialized from the in-archive `.gitignore`.
 
 The component and private pure-Python dependencies remain SHA-256 locked.
-InvisiblePlaywright 0.59.0 and its required invisible-core 69.82.0 are installed
+InvisiblePlaywright 0.61.0 and its required invisible-core 71.85.0 are installed
 with the browser/full extra. The core's release seal verifies its Firefox engine.
 Linux and Windows x86_64 use Invisible's native Python protocol transport.
-Host Playwright 1.65.2 provides the HTTP request lane.
+Host Playwright 1.65.3 provides the HTTP request lane.
 
 The adapter uses the pinned upstream `src/challenge.py`: locator-based widget
 measurement and bounded polling replace the old ClickSolver/closed-shadow addon.

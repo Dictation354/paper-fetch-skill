@@ -94,7 +94,7 @@ def test_invisible_profile_and_downloads(local_responses, tmp_path, monkeypatch)
     assert component.is_relative_to(Path(cache))
     capabilities = static_browser_capabilities(env, provider="pnas")
     assert capabilities["selected_backend"] == "byparr"
-    assert capabilities["invisible-playwright"]["version"] == "0.59.0"
+    assert capabilities["invisible-playwright"]["version"] == "0.61.0"
     assert capabilities["browser_runtime"]["details"]["engine"] == "invisible"
     assert capabilities["browser_runtime"]["details"]["component_installed"] is True
     assert capabilities["browser_runtime"]["details"]["profile_dir"] == str(profile)

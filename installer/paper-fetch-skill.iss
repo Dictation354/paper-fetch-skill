@@ -7,7 +7,7 @@
 #endif
 
 #ifndef AppVersion
-#define AppVersion "8.4.0"
+#define AppVersion "8.4.1"
 #endif
 
 #ifndef OutputDir
@@ -39,6 +39,7 @@ ChangesEnvironment=yes
 UninstallDisplayName=Paper Fetch Skill
 
 [Files]
+Source: "repair-legacy-codex-reader.ps1"; Flags: dontcopy
 Source: "vendor\uninsis\i386\UninsIS.dll"; Flags: dontcopy
 Source: "vendor\uninsis\LICENSE"; DestDir: "{app}\licenses"; DestName: "UninsIS-LGPL-3.0.txt"; Flags: ignoreversion
 Source: "vendor\uninsis\NOTICE.md"; DestDir: "{app}\licenses"; DestName: "UninsIS-NOTICE.md"; Flags: ignoreversion
@@ -328,6 +329,8 @@ end;
 function RunOldUninstaller: String;
 var
   ResultCode: DWORD;
+  RepairExitCode: Integer;
+  OldAppDir, HelperPath, Params: String;
 begin
   Result := '';
   if DLLIsISPackageInstalled(
@@ -336,6 +339,26 @@ begin
     DWORD(IsAdminInstallMode())
   ) <> 1 then
     exit;
+
+  if not RegQueryStringValue(HKA, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#AppGUID}_is1',
+    'Inno Setup: App Path', OldAppDir) or (OldAppDir = '') then
+  begin
+    Result := 'Could not locate the registered installation before uninstall.';
+    exit;
+  end;
+  HelperPath := AddBackslash(OldAppDir) + 'scripts\windows-installer-helper.ps1';
+  if FileExists(HelperPath) then
+  begin
+    ExtractTemporaryFile('repair-legacy-codex-reader.ps1');
+    Params := '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' +
+      ExpandConstant('{tmp}\repair-legacy-codex-reader.ps1') + '" -HelperPath "' + HelperPath + '"';
+    if not Exec('powershell.exe', Params, '', SW_HIDE, ewWaitUntilTerminated, RepairExitCode)
+      or (RepairExitCode <> 0) then
+    begin
+      Result := 'Could not prepare the existing uninstall helper to read Codex configuration as UTF-8: ' + HelperPath;
+      exit;
+    end;
+  end;
 
   Log('Uninstalling the existing Paper Fetch Skill package with UninsIS.dll.');
   ResultCode := DLLUninstallISPackage(

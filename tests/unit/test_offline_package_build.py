@@ -326,7 +326,7 @@ class OfflinePackageBuildTests(unittest.TestCase):
         self.assertIn("mcp_config.json", script)
         self.assertIn("activate-offline.sh executed shell code", script)
         self.assertIn("MATHML_TO_LATEX_NODE_BIN", script)
-        self.assertIn('texmath --version 2>&1)" = "Version 0.13.3"', script)
+        self.assertIn('texmath --version 2>&1)" = "Version 0.13.3.5"', script)
         self.assertIn(r"\frac{x_{1}}{\sqrt{y + 1}}", script)
         self.assertIn(r"\sum\limits_{i}^{n}x^{i}", script)
         self.assertIn("PYTHONUTF8", script)

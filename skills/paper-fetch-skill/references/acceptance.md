@@ -8,6 +8,8 @@
 
 区分 fulltext、abstract_only、metadata_only、unavailable。降级全文仍可能满足任务，保留影响当前回答的来源、语义损失或失败原因。请求的格式、资产范围不代表已经交付；正文截断标记与 reader 输出截断是不同的事实。
 
+紧凑回执中 `acceptance.has_fulltext=false` 且有 `body_path` 时，文件仍可能包含已核实的公开段落或附录。回答局部问题时，可读取并引用其中与问题相关的段落，说明证据来自哪一节。统计时该篇仍按非全文计。
+
 ## 探测核对与报告
 
 check 结果只说明探测时的可用性信号，不表示已获取或阅读正文。按输入 index/query 关联论文身份。

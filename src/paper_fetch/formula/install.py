@@ -22,7 +22,7 @@ from .paths import (
     default_user_formula_tools_dir,
 )
 
-TEXMATH_VERSION = "0.13.3"
+TEXMATH_VERSION = "0.13.3.5"
 _TEXMATH_VERSION_PATTERN = re.compile(r"(?m)^Version ([0-9]+(?:\.[0-9]+)+)\s*$")
 _CABAL_UPDATE_ATTEMPTS = 3
 MINIMUM_NODE_VERSION = (22, 12, 0)

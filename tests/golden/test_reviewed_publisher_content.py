@@ -15,7 +15,7 @@ from bs4 import BeautifulSoup
 
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset
-from tests.support.canonical_content import source_reference_text
+from tests.support.canonical_content import source_reference_text, source_xml_soup
 from tests.support.replay import build_article_from_fixture
 from tests.support.reviewed_publisher_content import _words
 
@@ -195,11 +195,12 @@ def test_real_jats_supplements_retain_source_identity_without_claiming_download(
         if doi.startswith("10.3389/"):
             import json
 
-            original = BeautifulSoup(
-                golden_criteria_asset(doi, "original.xml").read_bytes(), "xml"
+            original = source_xml_soup(
+                golden_criteria_asset(doi, "original.xml").read_bytes()
             )
             record = original.find("supplementary-material", id="SM1")
-            assert record["href"] == asset.heading and record.find("label") is None
+            source_href = record["xlink:href"]
+            assert source_href == asset.heading and record.find("label") is None
             official = json.loads(
                 golden_criteria_asset(
                     doi, "acquisition/supplemental-data.json"
@@ -209,7 +210,7 @@ def test_real_jats_supplements_retain_source_identity_without_claiming_download(
             markdown = article.to_ai_markdown(
                 include_refs="all", asset_profile="all", max_tokens="full_text"
             )
-            assert markdown.count(f"[{record['href']}](") == 1
+            assert markdown.count(f"[{source_href}](") == 1
         else:
             assert href in asset.original_url
 

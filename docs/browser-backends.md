@@ -4,10 +4,10 @@
 
 | 平台 | 后端 | 默认原生 profile |
 | --- | --- | --- |
-| Linux 和 Windows x86_64 | Byparr 3.1.1 + InvisiblePlaywright 0.59.0、invisible-core 69.82.0 | `publisher-browser-profiles/<provider>/` |
-| macOS Intel、Apple Silicon，以及 Linux 和 Windows ARM64 | Scrapling 0.5.1 + Patchright 1.64.4 Chromium | `publisher-browser-profiles/<provider>/chromium/` |
+| Linux 和 Windows x86_64 | Byparr 3.1.1 + InvisiblePlaywright 0.61.0、invisible-core 71.85.0 | `publisher-browser-profiles/<provider>/` |
+| macOS Intel、Apple Silicon，以及 Linux 和 Windows ARM64 | Scrapling 0.5.2 + Patchright 1.64.4 Chromium | `publisher-browser-profiles/<provider>/chromium/` |
 
-`browser` 和 `full` 安装当前平台的依赖，两种后端均使用 Playwright 1.65.2。Chromium 快照保留在 `feat/Scrapling`，历史 Byparr 和 Camoufox 实现保留在 `feat/byparr`。
+`browser` 和 `full` 安装当前平台的依赖，两种后端均使用 Playwright 1.65.3。Chromium 快照保留在 `feat/Scrapling`，历史 Byparr 和 Camoufox 实现保留在 `feat/byparr`。
 
 ## Scrapling Chromium
 

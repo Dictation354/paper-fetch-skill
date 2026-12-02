@@ -35,9 +35,9 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
     staging = tmp_path / "staging"
     site_packages = staging / "runtime" / "Lib" / "site-packages"
     _install_fake_distribution(site_packages, "paper-fetch-skill", "5.6.0")
-    _install_fake_distribution(site_packages, "invisible-playwright", "0.59.0")
-    _install_fake_distribution(site_packages, "invisible-core", "69.82.0")
-    _install_fake_distribution(site_packages, "playwright", "1.65.2")
+    _install_fake_distribution(site_packages, "invisible-playwright", "0.61.0")
+    _install_fake_distribution(site_packages, "invisible-core", "71.85.0")
+    _install_fake_distribution(site_packages, "playwright", "1.65.3")
     component = staging / "runtime/browser-components/byparr"
     component.mkdir(parents=True)
     (component / "component-manifest.json").write_bytes(
@@ -91,9 +91,9 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
                         "backend": "byparr",
                         "engine": "invisible",
                         "package_versions": {
-                            "invisible-playwright": "0.59.0",
-                            "invisible-core": "69.82.0",
-                            "playwright": "1.65.2",
+                            "invisible-playwright": "0.61.0",
+                            "invisible-core": "71.85.0",
+                            "playwright": "1.65.3",
                         },
                     },
                 },
@@ -159,9 +159,9 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
     assert {
         (item["name"], item["version"]) for item in dependency["python_packages"]
     } == {
-        ("invisible-playwright", "0.59.0"),
-        ("invisible-core", "69.82.0"),
-        ("playwright", "1.65.2"),
+        ("invisible-playwright", "0.61.0"),
+        ("invisible-core", "71.85.0"),
+        ("playwright", "1.65.3"),
         ("paper-fetch-skill", "5.6.0"),
     }
     assert {item["name"] for item in dependency["node_packages"]} == {
@@ -177,13 +177,13 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
         "engine": "invisible",
         "invisible_playwright_python_package": {
             "name": "invisible-playwright",
-            "version": "0.59.0",
+            "version": "0.61.0",
         },
         "invisible_core_python_package": {
             "name": "invisible-core",
-            "version": "69.82.0",
+            "version": "71.85.0",
         },
-        "playwright_python_package": {"name": "playwright", "version": "1.65.2"},
+        "playwright_python_package": {"name": "playwright", "version": "1.65.3"},
         "browser_binary": "not_bundled",
     }
     (component,) = dependency["browser_components"]

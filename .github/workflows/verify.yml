@@ -84,7 +84,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.formula-haskell.outputs.cabal-store }}
-          key: cabal-${{ runner.os }}-${{ runner.arch }}-ghc-9.14.1-texmath-0.13.3
+          key: cabal-${{ runner.os }}-${{ runner.arch }}-ghc-9.14.1-texmath-0.13.3.5
       - name: Prepare both real formula backends
         run: |
           PYTHONPATH=src uv run python - <<'PY'
@@ -97,6 +97,7 @@ jobs:
           PY
       - name: Prepare pinned Byparr and Invisible for local browser contracts
         run: |
+          export INVISIBLE_PLAYWRIGHT_CACHE_DIR="$RUNNER_TEMP/invisible-cache"
           mkdir -p "$RUNNER_TEMP/byparr-setup"
           printf 'PAPER_FETCH_BROWSER_COMPONENT_CACHE="%s"\n' "$RUNNER_TEMP/byparr-tests" > "$RUNNER_TEMP/byparr-setup/offline.env"
           PYTHONPATH=src uv run python -m paper_fetch.offline_setup \
@@ -104,6 +105,7 @@ jobs:
             --non-interactive --result "$RUNNER_TEMP/byparr-setup.txt"
           grep -F "Browser preparation: ready" "$RUNNER_TEMP/byparr-setup.txt"
           echo "PAPER_FETCH_TEST_BYPARR_CACHE=$RUNNER_TEMP/byparr-tests" >> "$GITHUB_ENV"
+          echo "INVISIBLE_PLAYWRIGHT_CACHE_DIR=$INVISIBLE_PLAYWRIGHT_CACHE_DIR" >> "$GITHUB_ENV"
       - run: PYTHONPATH=src uv run python -m pytest tests/integration -q
         env:
           PAPER_FETCH_FORMULA_TOOLS_DIR: ${{ github.workspace }}/.formula-tools
@@ -225,7 +227,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.formula-haskell.outputs.cabal-store }}
-          key: cabal-macOS-ARM64-ghc-9.14.1-texmath-0.13.3
+          key: cabal-macOS-ARM64-ghc-9.14.1-texmath-0.13.3.5
       - name: Build native macOS arm64 offline package
         env:
           PYTHON_BIN: .venv/bin/python

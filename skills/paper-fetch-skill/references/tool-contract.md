@@ -38,6 +38,8 @@ CLI 入口为 `paper-fetch`，命令包括 fetch、lookup、resolve、check、fe
 
 `fetch-assets --manifest PATH` 与 `--query` 互斥。选择器为重复 `--asset-id`、重复 `--asset-url` 或 `--kind {formula,figure,table}` 三者之一。命令从 v3 manifest 复用论文身份和图片索引。
 
+指定一幅图时，使用原 manifest 对应图片索引中的 `asset_id`。同一 URL 可对应多个独立图件，`--asset-url` 按来源顺序返回全部匹配项。逐项核对下载结果，按各自的 `asset_id` 关联图注和正文位置。
+
 Skill 调用 `fetch-assets` 时显式传 `--compact`。stdout 的单行 JSON 包括 `schema_version=1`、`contract=paper-fetch/asset-receipt`、`doi`、`status`、`results` 和 `details_path`。成功项包含 `status=ok`、`asset_id` 和绝对 `path`，有 `body_positions` 时还包含 `kind` 和去重、升序的 `lines`。失败项包含 `status=failed`、`asset_id` 或未匹配的 `selector`，以及 `reason`。命令级错误提供脱敏的 `status` 和简短 `reason`，`results` 为空。普通调用直接输出详细 JSON。
 
 `details_path` 指向同次调用原子保存的脱敏明细，含图注和逐项诊断。`formula`、`figure`、`table` 的完整 `body_positions` 见 `images.json` 和下载明细，`line`、`column` 均从 1 开始。明细随显式输出目录或本次保留的临时目录存放。明细写入失败时该字段为 `null`，stderr 给出提示，仍按回执交付实际下载结果。

@@ -58,9 +58,10 @@ assert not (root / "runtime/python313.dll").exists()
 node = root / "runtime/node/node.exe"
 node_pin = json.loads((root / "installer/manifest.json").read_text())["embedded_runtimes"]["windows_node_x86_64"]
 assert subprocess.check_output([str(node), "--version"], text=True).strip() == "v" + node_pin["version"]
-config = tomllib.loads((Path(os.environ["USERPROFILE"]) / ".codex/config.toml").read_text())
+config = tomllib.loads((Path(os.environ["USERPROFILE"]) / ".codex/config.toml").read_text(encoding="utf-8"))
 assert config["user_lifecycle_sentinel"] == "preserve"
-assert "paper-fetch" not in config.get("mcp_servers", {})
+assert config["projects"][r"C:\多平台数据汇总"] == {"trust_level": "trusted"}
+assert config["mcp_servers"] == {"unrelated": {"command": "keep-me"}}
 agy_path = Path(os.environ["ANTIGRAVITY_HOME"]) / "mcp_config.json"
 if agy_path.exists():
     antigravity = json.loads(agy_path.read_text())
@@ -208,6 +209,7 @@ $installRoot = Join-Path $testRoot "install"
 $fakeProfile = Join-Path $testRoot "profile"
 $fakeAntigravity = Join-Path $testRoot "antigravity"
 $originalUserProfile = $env:USERPROFILE
+$originalCodexHome = $env:CODEX_HOME
 $originalBrowserCache = $env:INVISIBLE_PLAYWRIGHT_CACHE_DIR
 $browserCache = Join-Path $testRoot "invisible-cache"
 $originalAntigravityHome = $env:ANTIGRAVITY_HOME
@@ -216,6 +218,7 @@ $originalUserPath = [Environment]::GetEnvironmentVariable("Path", "User")
 try {
     New-Item -ItemType Directory -Force -Path $fakeProfile, $fakeAntigravity | Out-Null
     $env:USERPROFILE = $fakeProfile
+    $env:CODEX_HOME = Join-Path $fakeProfile ".codex"
     $env:INVISIBLE_PLAYWRIGHT_CACHE_DIR = $browserCache
     $env:ANTIGRAVITY_HOME = $fakeAntigravity
 
@@ -230,7 +233,15 @@ try {
     New-Item -ItemType Directory -Force -Path $legacyCodexSkill | Out-Null
     Set-Content -LiteralPath (Join-Path $legacyCodexSkill "SKILL.md") -Value "legacy"
     $codexConfig = Join-Path $fakeProfile ".codex/config.toml"
-    Set-Content -LiteralPath $codexConfig -Encoding UTF8 -Value 'user_lifecycle_sentinel = "preserve"'
+    $configFixture = @'
+user_lifecycle_sentinel = "preserve"
+[mcp_servers.unrelated]
+command = "keep-me"
+[projects.'C:\多平台数据汇总']
+trust_level = "trusted"
+'@
+    $utf8 = [Text.UTF8Encoding]::new($false)
+    [IO.File]::WriteAllText($codexConfig, $configFixture, $utf8)
     Write-Host "==> Silent fresh install of final cp314 EXE"
     Invoke-NativeChecked -FilePath $SetupPath -Arguments $installArguments
     $browserResults = Join-Path $installRoot "browser-setup-results.txt"
@@ -263,6 +274,15 @@ try {
         Invoke-NativeChecked -FilePath (Join-Path $installRoot "runtime/python.exe") -Arguments @(
             "-c", "import sys; assert sys.version_info[:2] == (3, 13)"
         )
+        # Exercise the upgrade reader independently of the legacy install-time writer.
+        $legacyRegistration = @'
+
+[mcp_servers.paper-fetch]
+command = "old-runtime"
+[mcp_servers.paper-fetch.env]
+PYTHONUTF8 = "1"
+'@
+        [IO.File]::WriteAllText($codexConfig, $configFixture + $legacyRegistration, $utf8)
     }
 
     $offlineEnv = Join-Path $installRoot "offline.env"
@@ -367,6 +387,7 @@ try {
     [Environment]::SetEnvironmentVariable("Path", $originalUserPath, "User")
     $env:INVISIBLE_PLAYWRIGHT_CACHE_DIR = $originalBrowserCache
     $env:USERPROFILE = $originalUserProfile
+    $env:CODEX_HOME = $originalCodexHome
     $env:ANTIGRAVITY_HOME = $originalAntigravityHome
     if ($testRoot.StartsWith(
         [System.IO.Path]::GetFullPath($env:RUNNER_TEMP),

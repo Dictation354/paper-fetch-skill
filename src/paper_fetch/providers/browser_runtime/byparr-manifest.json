@@ -8,7 +8,7 @@
   },
   "license": "GPL-3.0-only",
   "shared_packages": [
-    "playwright==1.65.2",
+    "playwright==1.65.3",
     "pydantic>=2,<3",
     "httpx>=0.28,<1",
     "anyio",
@@ -17,8 +17,8 @@
     "urllib3",
     "typing-extensions",
     "typing-inspection",
-    "invisible-playwright==0.59.0",
-    "invisible-core==69.82.0"
+    "invisible-playwright==0.61.0",
+    "invisible-core==71.85.0"
   ],
   "packages": [
     {
@@ -128,16 +128,16 @@
     },
     {
       "name": "charset-normalizer",
-      "version": "3.5.2",
+      "version": "3.5.3",
       "platforms": [
         "win32",
         "linux"
       ],
       "artifacts": [
         {
-          "filename": "charset_normalizer-3.5.2-py3-none-any.whl",
-          "url": "https://files.pythonhosted.org/packages/fc/ad/d07d7862a62ffa6d79d68074d14823243dd235a77c45262acbf6adeb28bf/charset_normalizer-3.5.2-py3-none-any.whl",
-          "sha256": "b6b751274acb69d77b3323d6b7dbaa3c7fdfc1eb829b7eb61d262f32e1af9685"
+          "filename": "charset_normalizer-3.5.3-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/d2/0d/07ab8eb9b7015274353eac2add4067bde1ab1b51912bbae505392905eedd/charset_normalizer-3.5.3-py3-none-any.whl",
+          "sha256": "96e268b0cbda016ac519513294fcd17032264085b600abaac58b93049477e132"
         }
       ]
     },
@@ -147,12 +147,12 @@
         "win32",
         "linux"
       ],
-      "version": "1.45.2",
+      "version": "1.45.3",
       "artifacts": [
         {
-          "filename": "opentelemetry_api-1.45.2-py3-none-any.whl",
-          "url": "https://files.pythonhosted.org/packages/a9/2d/610db864d7513158cebb8f36cc88e67e73bd6c7aa1905ef18d89e1281c81/opentelemetry_api-1.45.2-py3-none-any.whl",
-          "sha256": "2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34"
+          "filename": "opentelemetry_api-1.45.3-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/47/20/9cae605f31522831fdda12161c543b011295177d5179dcf48b3f3d89913c/opentelemetry_api-1.45.3-py3-none-any.whl",
+          "sha256": "7b9fcabfdfda5167446caa86641f085915fc1eb7ea9cbd23038c861f6a3c02bf"
         }
       ]
     }

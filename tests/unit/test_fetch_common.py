@@ -113,7 +113,7 @@ class FetchCommonTests(unittest.TestCase):
             ]
             self.assertEqual(
                 [str(Requirement(r).specifier) for r in scrapling_requirements],
-                ["==0.5.1"],
+                ["==0.5.2"],
             )
             self.assertIsNotNone(Requirement(scrapling_requirements[0]).marker)
 
@@ -126,7 +126,7 @@ class FetchCommonTests(unittest.TestCase):
         locked_version = Version(scrapling_packages[0]["version"])
         self.assertIn(
             locked_version,
-            Requirement("scrapling==0.5.1").specifier,
+            Requirement("scrapling==0.5.2").specifier,
         )
 
         project_package = next(
@@ -146,7 +146,7 @@ class FetchCommonTests(unittest.TestCase):
             self.assertEqual(len(scrapling_edges), 1)
             self.assertEqual(
                 scrapling_edges[0].get("specifier"),
-                "==0.5.1",
+                "==0.5.2",
             )
 
     def test_pdf_extras_require_coordinated_pymupdf_2_line(self) -> None:
@@ -187,11 +187,11 @@ class FetchCommonTests(unittest.TestCase):
         )
 
         pinned_versions = {
-            "scrapling": "0.5.1",
+            "scrapling": "0.5.2",
             "patchright": "1.64.4",
-            "playwright": "1.65.2",
-            "invisible-playwright": "0.59.0",
-            "invisible-core": "69.82.0",
+            "playwright": "1.65.3",
+            "invisible-playwright": "0.61.0",
+            "invisible-core": "71.85.0",
         }
         for dependency in dependencies:
             requirement = Requirement(dependency)
