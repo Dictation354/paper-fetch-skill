@@ -8,13 +8,13 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
-- Update Playwright to 1.65.3, InvisiblePlaywright to 0.61.0 with invisible-core 71.85.0, and Scrapling to 0.5.2. Update the native formula converter texmath to 0.13.3.5 and the HTML/XML parser lxml to 6.2.1.
-
 ## 8.4.1 - 2026-12-02
 
 - Fix missing or misplaced figure and table content in HTML and XML full text. Text between figure panels stays in place, tables retain their captions and notes, and figure and table citations in PLOS articles keep their original link targets.
 - Preserve multiple citations under a single reference number in Science articles. Show each ORCID link once alongside its author.
 - Advance the extraction revision to 33 so earlier cached extractions can be refreshed on fetch.
+- Fix a Windows upgrade issue that could corrupt Chinese project paths in the Codex configuration and prevent Codex from starting.
+- Update Playwright to 1.65.3, InvisiblePlaywright to 0.61.0 with invisible-core 71.85.0, and Scrapling to 0.5.2. Update the native formula converter texmath to 0.13.3.5 and the HTML/XML parser lxml to 6.2.1.
 
 ## 8.4.0 - 2026-12-02
 

@@ -8,13 +8,13 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
-- Playwright 升至 1.65.3，InvisiblePlaywright 升至 0.61.0 并配套使用 invisible-core 71.85.0，Scrapling 升至 0.5.2。原生公式转换器 texmath 升至 0.13.3.5，HTML/XML 解析器 lxml 升至 6.2.1。
-
 ## 8.4.1 - 2026-12-02
 
 - 修复 HTML 和 XML 全文中图表内容遗漏或错位的问题。分图之间的说明文字保留在原位，表格保留对应的题注和表注，PLOS 正文中的图表引用保留原链接目标。
 - Science 参考文献保留同一编号下的多条引文。作者信息中的 ORCID 链接随对应作者显示一次。
 - 提取修订号升至 33，重新抓取时可刷新旧版缓存。
+- 修复 Windows 从旧版升级时可能损坏 Codex 中文项目路径、导致 Codex 无法启动的问题。
+- Playwright 升至 1.65.3，InvisiblePlaywright 升至 0.61.0 并配套使用 invisible-core 71.85.0，Scrapling 升至 0.5.2。原生公式转换器 texmath 升至 0.13.3.5，HTML/XML 解析器 lxml 升至 6.2.1。
 
 ## 8.4.0 - 2026-12-02
 
