@@ -60,7 +60,7 @@ def test_node_archive_stages_only_executable_license_and_provenance(tmp_path, ta
         staging / "runtime/node/LICENSE"
     ).read_bytes() == b"Node and third-party licenses"
     assert not (staging / "runtime/node/include").exists()
-    assert record["version"] == "26.13.0"
+    assert record["version"] == pin["version"]
     assert record["actual_sha256"] == record["expected_sha256"] == pin["sha256"]
     assert (
         json.loads((staging / "runtime/node/node-runtime.json").read_text()) == record
