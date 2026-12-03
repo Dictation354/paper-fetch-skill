@@ -109,8 +109,8 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
 
         self.assertIn("## 1 INTRODUCTION", markdown)
         self.assertIn("### Abbreviations", markdown)
-        self.assertRegex(markdown, r"\| AI\s+\| artificial intelligence\s+\|")
-        self.assertRegex(markdown, r"\| LLM\s+\| large language model\s+\|")
+        self.assertIn("- **AI** artificial intelligence\n", markdown)
+        self.assertIn("- **LLM** large language model\n", markdown)
         self.assertIn(
             "**Table 1.** AI-SaMD approved as a medical device in the field of oncology in Japan (as of May 2024).",
             markdown,

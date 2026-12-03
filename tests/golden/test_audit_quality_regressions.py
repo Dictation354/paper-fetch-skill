@@ -294,6 +294,7 @@ def test_copernicus_pdf_identity_accepts_publisher_title_markup(
     fixture = golden_corpus_fixture_for_doi(doi)
     body = fixture.raw_path.read_bytes()
     results = []
+    monkeypatch.setenv(_pdf_common.PDF_MARKDOWN_CACHE_SIZE_ENV_VAR, "0")
     monkeypatch.setattr(
         _pdf_common,
         "render_pdf_markdown_result",

@@ -105,6 +105,12 @@ def test_correspondence_with_a_different_footnote_id_is_retained(tmp_path):
     "doi,card_selector,link_selector,name_selector",
     [
         (
+            "10.1175/jamc-d-24-0048.1",
+            "#mainContent .type-index-card:has(h1) .component-content-contributors .contributor-details",
+            ":scope > a.orcid[href]",
+            ".contributor-details-pop-up-name",
+        ),
+        (
             "10.1111/gcb.16414",
             ".article-citation .author-info",
             ".sm-account a:has(.icon-orcid)",

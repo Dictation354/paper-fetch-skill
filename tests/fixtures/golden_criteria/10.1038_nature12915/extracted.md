@@ -8,10 +8,12 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11082
+token_estimate: 11105
 ---
 
 # A two-fold increase of carbon cycle sensitivity to tropical temperature variations
+
+This article has been [updated](https://www.nature.com/articles/nature12915#change-history)
 
 ## Abstract
 
@@ -271,7 +273,7 @@ Global warming and increasing drought conditions are thought likely to reduce th
 
 19. Smith, T. M., Reynolds, R. W., Peterson, T. C. & Lawrimore, J. Improvements to NOAA’s historical merged land–ocean surface temperature analysis (1880–2006). *J. Clim.* **21**, 2283–2296 (2008)
 
-20. Schneider, U. et al. GPCC’s new land surface precipitation climatology based on quality-controlled in situ data and its role in quantifying the global water cycle. *Theor. Appl. Climatol.*. http://dx.doi.org/10.1007/s00704-013-0860-x (2013)
+20. Schneider, U. et al. GPCC’s new land surface precipitation climatology based on quality-controlled in situ data and its role in quantifying the global water cycle. *Theor. Appl. Climatol.*. [http://dx.doi.org/10.1007/s00704-013-0860-x](https://doi.org/10.1007/s00704-013-0860-x) (2013)
 
 21. Sheffield, J., Goteti, G. & Wood, E. F. Development of a 50-year high-resolution global dataset of meteorological forcings for land surface modeling. *J. Clim.* **19**, 3088–3111 (2006)
 

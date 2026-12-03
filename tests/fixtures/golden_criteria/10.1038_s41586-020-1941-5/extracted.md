@@ -83,7 +83,7 @@ The authors declare no competing interests.
 
 ## References (9 total, showing 9)
 
-1. Evaristo, J. & McDonnell, J. J. Global analysis of streamflow response to forest management. *Nature* **570**, 455–461 (2019); Addendum *Nature* https://doi.org/10.1038/s41586-019-1586-4 (2019); Author Correction *Nature* https://doi.org/10.1038/s41586-019-1588-2 (2019); Retraction *Nature* https://doi.org/10.1038/s41586-020-1945-1 (2020).
+1. Evaristo, J. & McDonnell, J. J. Global analysis of streamflow response to forest management. *Nature* **570**, 455–461 (2019); Addendum *Nature* [https://doi.org/10.1038/s41586-019-1586-4](https://doi.org/10.1038/s41586-019-1586-4) (2019); Author Correction *Nature* [https://doi.org/10.1038/s41586-019-1588-2](https://doi.org/10.1038/s41586-019-1588-2) (2019); Retraction *Nature* [https://doi.org/10.1038/s41586-020-1945-1](https://doi.org/10.1038/s41586-020-1945-1) (2020).
 
 2. Bosch, J. M. & Hewlett, J. D. A review of catchment experiments to determine the effect of vegetation changes on water yield and evapotranspiration. *J. Hydrol*. **55**, 3–23 (1982). https://doi.org/10.1016/0022-1694(82)90117-2
 

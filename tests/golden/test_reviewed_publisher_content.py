@@ -226,7 +226,9 @@ def test_real_plos_supporting_files_preserve_all_18_identities():
         assert asset.source_href == f"info:doi/{doi}.s{number:03d}"
         assert asset.original_url == f"https://doi.org/{doi}.s{number:03d}"
         assert _words(node.find("label").get_text()) == _words(asset.heading)
-        assert _words(node.get_text(" ", strip=True)) == _words(asset.caption)
+        assert _words(node.find("caption").get_text(" ", strip=True)) == _words(
+            asset.caption
+        )
         assert asset.section == "supplementary"
         assert asset.path is None
     assert (

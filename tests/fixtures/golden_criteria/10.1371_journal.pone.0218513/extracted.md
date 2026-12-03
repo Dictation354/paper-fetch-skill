@@ -8,10 +8,16 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7000
+token_estimate: 7394
 ---
 
 # Relationship between loss of desiccation tolerance and programmed cell death (PCD) in mung bean (*Vigna radiata*) seeds
+
+## Running title
+
+Loss of desiccation tolerance and programmed cell death (PCD) in mungbean
+
+Xiangrong Tian: [ORCID 0000-0002-0046-7415](http://orcid.org/0000-0002-0046-7415)
 
 ## Author contributions
 
@@ -36,6 +42,26 @@ Xuanming Liu: Conceptualization, Investigation, Writing – review & editing
 ## Author contributions
 
 Songquan Song: Formal analysis, Investigation, Writing – review & editing
+
+## Affiliations
+
+Xiangrong Tian, Sidi Li, Wei Huang: 1 Hunan Provincial University Key Laboratory of Plant Resources Protection and Utilization of Wuling Mountain Area, Jishou University, Jishou, Hunan, China
+
+Xiangrong Tian, Songquan Song: 2 Hunan Provincial Key Laboratory of Medicinal Plants and Plant Medicine, Huaihua University, Huaihua, Hunan, China
+
+Xiangrong Tian, Xuanming Liu: 3 College of Biology, Hunan University, Changsha, Hunan, China
+
+Qing Zeng: 4 Southern China Botanical Garden, Chinese Academy of Sciences, Guangzhou, Guangdong, China
+
+Songquan Song: 5 Institute of Plant Research, Chinese Academy of Sciences, Beijing, China
+
+## Editors
+
+Sujit Kumar Bhutia: Editor
+
+## Affiliations
+
+Sujit Kumar Bhutia: National Institute of Technology, Rourkela, INDIA
 
 ## Competing interests
 
@@ -127,7 +153,7 @@ Data were expressed as the means ± SDs. Statistical analysis of the data for th
 
 Evans blue staining is a method for the rapid identification of cell death in which the dead cells are dyed blue. A clear increase in cell death in the mung bean hypocotyl due to dehydration was observed in a timely manner. The upper cortex of dehydrated mung bean hypocotyl was markedly colored after 3 h of preimbibition, the cortex and pith of hypocotyl were obviously stained after 6 h of preimbibition, and the meristem of hypocotyl showed obvious coloration after preimbibition for 18 h and 24 h (Fig 1 and S1 Supporting Information). The results of TTC staining (surviving cells are dyed red) indicated that with the increase in imbibition time, the base color of meristem gradually deepened, and the darkest color in the meristem was found at 18–24 h imbibition (Fig 2 and S2 Supporting Information).
 
-**Fig 1**
+**[Fig 1](https://doi.org/10.1371/journal.pone.0218513.g001)**
 
 Evans blue staining of mung bean hypocotyls in different preimbibition and dehydration states.
 
@@ -135,7 +161,7 @@ A, C, E, G and I represent the longitudinal section of the hypocotyl at 0, 3, 6,
 
 ![Figure 1](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0218513.g001)
 
-**Fig 2**
+**[Fig 2](https://doi.org/10.1371/journal.pone.0218513.g002)**
 
 TTC staining of mung bean hypocotyls in different preimbibition and dehydration states.
 
@@ -149,7 +175,7 @@ The above staining results (Figs 1 and 2) clearly suggest that the late stage of
 
 The tissue cell morphology of mung bean hypocotyl stained with toluidine blue O at different preimbibition periods with/without dehydration treatment is presented in Fig 3 and S3 Supporting Information. For various periods (except at 3 h) without dehydration treatment, the cell morphology was full and intact, the nucleus and cytoplasm were clear, and the cell staining in all components except the nucleus was light. After 24 h of dehydration, morphological changes in cells, such as cell shrinkage and nucleus elongation, appeared in accordance with the increasing time of preimbibition, indicating that the morphological changes to cells in the late stage of imbibition are consistent with the morphological characteristics of cell death.
 
-**Fig 3**
+**[Fig 3](https://doi.org/10.1371/journal.pone.0218513.g003)**
 
 Toluidine blue staining of mung bean hypocotyls in different preimbibition and dehydration states.
 
@@ -161,7 +187,7 @@ A, C, E and G show the transverse sections of the hypocotyl with 3, 6, 18 and 24
 
 The ultrastructures of the cell morphology of mung bean hypocotyls at different preimbibition periods with/without dehydration treatment are shown in Figs 4–6 and S4–S6 Supporting Information. During normal imbibition, the cell morphology of the hypocotyl tissue was plump, the cytoplasm and nucleus were distinct, the cell size and the ratio of nucleus to cytoplasm were stable, and the number of vacuoles increased with time. However, after 24 h of dehydration, the cell morphology, nucleus morphology and mitochondrial morphology of the meristem changed gradually with the time of imbibition. The cytoplasmic membrane boundary of hypocotyl meristem cells with 24 h of preimbibition is absent while the nuclear membrane disappeared, the nucleus became indistinct, and the outer mold of the mitochondria was destroyed, which conformed to the basic characteristics of PCD. The mitochondrial morphological changes occurred earlier than the nuclear morphological changes. Therefore, the results suggest that apoptosis in the mitochondria may induce PCD.
 
-**Fig 4**
+**[Fig 4](https://doi.org/10.1371/journal.pone.0218513.g004)**
 
 Subcellular structure of meristematic cells from mung bean hypocotyls in different preimbibition and dehydration states.
 
@@ -169,7 +195,7 @@ A, C, E, G and I show meristematic cells of the hypocotyl with 0, 3, 6, 18 and 2
 
 ![Figure 4](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0218513.g004)
 
-**Fig 5**
+**[Fig 5](https://doi.org/10.1371/journal.pone.0218513.g005)**
 
 Ultrastructure of meristematic cell nuclei in different preimbibition and dehydration states.
 
@@ -177,7 +203,7 @@ A, C, E, G and I show meristematic cell nuclei of the hypocotyl with 0, 3, 6, 18
 
 ![Figure 5](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0218513.g005)
 
-**Fig 6**
+**[Fig 6](https://doi.org/10.1371/journal.pone.0218513.g006)**
 
 Ultrastructure of meristematic cell mitochondria in different preimbibition and dehydration states.
 
@@ -199,7 +225,7 @@ TUNEL-labeled cells can be stained yellow, yellow-green and brown-yellow. During
 
 In normal imbibition, the number of nucleosomes in unit cell numbers is 0.033–0.037 U/g DW with no significant change. When the preimbibition duration reached 18–24 h, with the prolongation of imbibition time after dehydration, the number of nucleosomes increased gradually. The number of nucleosomes imbibed for 18–24 h reached 0.077–0.080 U/g DW, which was approximately 2 times the amount in nonimbibition conditions (Fig 7 and S9 Supporting Information).
 
-**Fig 7**
+**[Fig 7](https://doi.org/10.1371/journal.pone.0218513.g007)**
 
 ELISA quantity of nucleosomes from mung bean hypocotyls in different preimbibition and dehydration states.
 
@@ -211,7 +237,7 @@ ELISA quantity of nucleosomes from mung bean hypocotyls in different preimbibiti
 
 Compared with normal imbibition, dehydration at the middle and late stages of preimbibition (6–24 h) significantly increased the total nuclease activity, which showed that the total nuclease activity at 24 h (4.313±0.074 U/g DW) was approximately 2.7 times higher than that at 6 h (1.568±0.007 U/g DW). In terms of comparisons of total nuclease activity and nucleosome content changes, the obvious magnitude of the change indicated that the site of total nuclease cleavage was not confined to the junction of nucleosomes, which also confirmed the results of DNA electrophoresis (Fig 8 and S9 Supporting Information).
 
-**Fig 8**
+**[Fig 8](https://doi.org/10.1371/journal.pone.0218513.g008)**
 
 Activity of total nuclease from mung bean hypocotyls in different preimbibition and dehydration states.
 
@@ -223,7 +249,7 @@ Activity of total nuclease from mung bean hypocotyls in different preimbibition 
 
 After dehydration, the activity of caspase-3 and caspase-9 increased significantly with the prolongation of imbibition time, especially during the middle and late preimbibition period (6–24 h) (Figs 9 and 10 and S10 Supporting Information).
 
-**Fig 9**
+**[Fig 9](https://doi.org/10.1371/journal.pone.0218513.g009)**
 
 Activity of caspase-3 in mung bean hypocotyls in different preimbibition and dehydration states.
 
@@ -231,7 +257,7 @@ Activity of caspase-3 in mung bean hypocotyls in different preimbibition and deh
 
 ![Figure 9](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0218513.g009)
 
-**Fig 10**
+**[Fig 10](https://doi.org/10.1371/journal.pone.0218513.g010)**
 
 Activity of caspase-9 in mung bean hypocotyls in different preimbibition and dehydration states.
 
@@ -246,7 +272,7 @@ The protoplast staining of normal imbibed hypocotyls was red, indicating low mit
 1. Regardless of the degree of imbibition and water content, the protoplast particles migrated from the upper quadrant to the lower quadrant in flow cytometry analysis; that is, dehydration could lead to a change in mitochondrial membrane potential.
 2. With the increase in hydration, the proportions and degree of downward migration of protoplast particles increased significantly. After 18 h of preimbibition, there were almost no protoplast particles in situ in the upper quadrant.
 
-**Fig 11**
+**[Fig 11](https://doi.org/10.1371/journal.pone.0218513.g011)**
 
 JC-1 staining of protoplasts from mung bean hypocotyls in different preimbibition and dehydration states.
 
@@ -258,7 +284,7 @@ A, D, G, J and M show the positive control of preimbibed protoplasts 3, 6, 18 an
 
 During normal imbibition, cytochrome C distributes steadily in mitochondria and does not leak into the cytoplasm. The effect of dehydration on the distribution of cytochrome C was obvious, especially the increase of cytoplasmic staining in the hypocotyl tissue after 18 h and 24 h preimbibition, which indicates that dehydration would lead to the release of cytochrome C into the cytoplasm (Fig 12 and S13 Supporting Information). This is consistent with the timing of mitochondrial membrane potential reversal.
 
-**Fig 12**
+**[Fig 12](https://doi.org/10.1371/journal.pone.0218513.g012)**
 
 Fluorescent in situ localization of cytochrome C from mung bean hypocotyls in different preimbibition and dehydration states.
 
@@ -270,7 +296,7 @@ A, C, E and G show hypocotyl tissue at 3, 6, 18 and 24 h of preimbibition, respe
 
 In the normal imbibition process, the cytoplasmic Ca<sup>2+</sup> concentration increased slightly first and then decreased. In the early and middle stages of preimbibition (3–6 h), dehydration significantly increased the cytoplasmic Ca<sup>2+</sup> concentration of protoplasts to 1.25–1.5 μmol/L, which was 5–7 times higher than that of resting cytoplasmic Ca<sup>2+</sup> in animal cells, but there was no significant difference between the middle and late stages of preimbibition. The change in cytoplasmic Ca<sup>2+</sup> concentration preceded PCD events, such as mitochondrial membrane potential reversal and cytochrome C release (Fig 13 and S14 Supporting Information).
 
-**Fig 13**
+**[Fig 13](https://doi.org/10.1371/journal.pone.0218513.g013)**
 
 Concentration of cytoplasmic Ca<sup>2+</sup> in mung bean hypocotyl tissue in different preimbibition and dehydration states.
 

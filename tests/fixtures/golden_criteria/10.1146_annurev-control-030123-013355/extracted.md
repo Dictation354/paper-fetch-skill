@@ -302,23 +302,23 @@ Once the hardware for generic shape change is developed, several key questions a
 
 This review aimed to outline the state-of-the-art techniques for robot-agnostic shape sensing and stretchable computation. We hope it serves as a valuable resource for the development of GSCRs that can efficiently adapt their morphology and behavioral control policies to meet diverse tasks and environmental challenges.
 
-## Summary Points
+## SUMMARY POINTS
 
 1. A significant gap exists between today's shape-changing robots and the envisioned general shape-changing robots (GSCRs).
 2. Robot-agnostic stretchable shape sensing and stretchable computation are crucial components that will enable closed-loop control for future GSCRs.
 3. Advancements in stretchable electronics and interfacial science are likely to mature current examples of soft, stretchable shape sensing and onboard computation.
 
-## Future Issues
+## FUTURE ISSUES
 
 1. Addressing the key challenges we outlined in this work will be pivotal for achieving closed-loop shape control in soft robots, marking a significant step forward for the field.
 2. Improving the stretchability and resolution of shape-sensing arrays is necessary to capture dynamic and complex shapes.
 3. Advancements in interfacing between soft and rigid materials (e.g., soft traces and rigid integrated circuits) are essential for the successful implementation of stretchable electronics in general shape-changing robots.
 
-## Disclosure Statement
+## disclosure statement
 
 S.J.W. and R.K.-B. are listed as inventors on US continuation-in-part application 18/148,500, which claims priority to US patent application 17/357,060, on which R.K.-B. is also an inventor. This patent application protects stretchable circuit technology that is related to the content reviewed here.
 
-## Acknowledgments
+## acknowledgments
 
 This work and S.J.W. were supported by a NASA Space Technology Graduate Research Opportunities (NSTGRO) fellowship (80NSSC22K1188).
 

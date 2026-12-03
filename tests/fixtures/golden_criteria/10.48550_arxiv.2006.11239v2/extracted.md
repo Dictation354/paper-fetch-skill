@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15774
+token_estimate: 15794
 ---
 
 # Denoising Diffusion Probabilistic Models
@@ -175,7 +175,7 @@ To summarize, we can train the reverse process mean function approximator ${\bol
 
 **Algorithm 1.** Training
 
-1: repeat
+1: **repeat**
 
 2: $\mathbf{x}_{0}\sim q(\mathbf{x}_{0})$
 
@@ -187,21 +187,21 @@ To summarize, we can train the reverse process mean function approximator ${\bol
 
 6: $\hskip 18.49988pt\nabla_{\theta}\left\|{\boldsymbol{\epsilon}}-{\boldsymbol{\epsilon}}_{\theta}(\sqrt{\bar{\alpha}_{t}}\mathbf{x}_{0}+\sqrt{1-\bar{\alpha}_{t}}{\boldsymbol{\epsilon}},t)\right\|^{2}$
 
-7: until converged
+7: **until** converged
 
 **Algorithm 2.** Sampling
 
 1: $\mathbf{x}_{T}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$
 
-2: for $t=T,\dotsc,1$ do
+2: **for** $t=T,\dotsc,1$ **do**
 
 3: $\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ if $t>1$, else $\mathbf{z}=\mathbf{0}$
 
 4: $\mathbf{x}_{t-1}=\frac{1}{\sqrt{\alpha_{t}}}\left(\mathbf{x}_{t}-\frac{1-\alpha_{t}}{\sqrt{1-\bar{\alpha}_{t}}}{\boldsymbol{\epsilon}}_{\theta}(\mathbf{x}_{t},t)\right)+\sigma_{t}\mathbf{z}$
 
-5: end for
+5: **end** **for**
 
-6: return $\mathbf{x}_{0}$
+6: **return** $\mathbf{x}_{0}$
 
 ### 3.3 Data scaling, reverse process decoder, and $L_{0}$
 
@@ -297,7 +297,7 @@ In [Table 2](https://arxiv.org/html/2006.11239v2#S4.T2), we show the sample qual
 
 [Table 1](https://arxiv.org/html/2006.11239v2#S4.T1) also shows the codelengths of our CIFAR10 models. The gap between train and test is at most 0.03 bits per dimension, which is comparable to the gaps reported with other likelihood-based models and indicates that our diffusion model is not overfitting (see [Appendix D](https://arxiv.org/html/2006.11239v2#A4) for nearest neighbor visualizations). Still, while our lossless codelengths are better than the large estimates reported for energy based models and score matching using annealed importance sampling \[[11](https://arxiv.org/html/2006.11239v2#bib.bib11)\], they are not competitive with other types of likelihood-based generative models \[[7](https://arxiv.org/html/2006.11239v2#bib.bib7)\].
 
-Since our samples are nonetheless of high quality, we conclude that diffusion models have an inductive bias that makes them excellent lossy compressors. Treating the variational bound terms $L_{1}+\cdots+L_{T}$ as rate and $L_{0}$ as distortion, our CIFAR10 model with the highest quality samples has a rate of 1.78 bits/dim and a distortion of 1.97 bits/dim, which amounts to a root mean squared error of 0.95 on a scale from 0 to 255. More than half of the lossless codelength describes imperceptible distortions.
+Since our samples are nonetheless of high quality, we conclude that diffusion models have an inductive bias that makes them excellent lossy compressors. Treating the variational bound terms $L_{1}+\cdots+L_{T}$ as rate and $L_{0}$ as distortion, our CIFAR10 model with the highest quality samples has a rate of **1.78** bits/dim and a distortion of **1.97** bits/dim, which amounts to a root mean squared error of 0.95 on a scale from 0 to 255. More than half of the lossless codelength describes imperceptible distortions.
 
 #### Progressive lossy compression
 
@@ -307,11 +307,11 @@ We can probe further into the rate-distortion behavior of our model by introduci
 
 1: Send $\mathbf{x}_{T}\sim q(\mathbf{x}_{T}|\mathbf{x}_{0})$ using $p(\mathbf{x}_{T})$
 
-2: for $t=T-1,\dotsc,2,1$ do
+2: **for** $t=T-1,\dotsc,2,1$ **do**
 
 3: Send $\mathbf{x}_{t}\sim q(\mathbf{x}_{t}|\mathbf{x}_{t+1},\mathbf{x}_{0})$ using $p_{\theta}(\mathbf{x}_{t}|\mathbf{x}_{t+1})$
 
-4: end for
+4: **end** **for**
 
 5: Send $\mathbf{x}_{0}$ using $p_{\theta}(\mathbf{x}_{0}|\mathbf{x}_{1})$
 
@@ -319,13 +319,13 @@ We can probe further into the rate-distortion behavior of our model by introduci
 
 1: Receive $\mathbf{x}_{T}$ using $p(\mathbf{x}_{T})$
 
-2: for $t=T-1,\dotsc,1,0$ do
+2: **for** $t=T-1,\dotsc,1,0$ **do**
 
 3: Receive $\mathbf{x}_{t}$ using $p_{\theta}(\mathbf{x}_{t}|\mathbf{x}_{t+1})$
 
-4: end for
+4: **end** **for**
 
-5: return $\mathbf{x}_{0}$
+5: **return** $\mathbf{x}_{0}$
 
 When applied to $\mathbf{x}_{0}\sim q(\mathbf{x}_{0})$, [Algorithms 3](https://arxiv.org/html/2006.11239v2#alg3) and [4](https://arxiv.org/html/2006.11239v2#alg4) transmit $\mathbf{x}_{T},\dotsc,\mathbf{x}_{0}$ in sequence using a total expected codelength equal to [Eq. 5](https://arxiv.org/html/2006.11239v2#S2.E5). The receiver, at any time $t$, has the partial information $\mathbf{x}_{t}$ fully available and can progressively estimate:
 
@@ -405,7 +405,7 @@ This work was supported by ONR PECASE and the NSF Graduate Research Fellowship u
 
 #### LSUN
 
-FID scores for LSUN datasets are included in [Table 3](https://arxiv.org/html/2006.11239v2#Ax1.T3). Scores marked with <sup>∗</sup> are reported by StyleGAN2 as baselines, and other scores are reported by their respective authors.
+FID scores for LSUN datasets are included in [Table 3](https://arxiv.org/html/2006.11239v2#Ax1.T3). Scores marked with <sup><em>∗</em></sup> are reported by StyleGAN2 as baselines, and other scores are reported by their respective authors.
 
 **Table 3.** FID scores for LSUN $256\times 256$ datasets
 

@@ -317,6 +317,38 @@ def test_rsc_abstract_headings_notes_and_formulas_keep_source_content(doi):
             assert re.search(rf"\s{re.escape(start)}\b", reference.raw)
 
 
+def test_rsc_table_note_keeps_linked_continuation_with_its_table(tmp_path):
+    doi = "10.1039/c4sc02365j"
+    fixture = golden_corpus_fixture_for_doi(doi)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    first, second = source.select(".table-wrap .table-wrap-foot .fn")[:2]
+    first_text = first.p.get_text(strip=True)
+    second_marker = second.select_one(".fn-label").get_text(strip=True)
+    original_start = next(second.p.strings)
+    prefix, remainder = original_start.split(" of ", 1)
+    original_start.replace_with("of " + remainder)
+    second.p.insert_before(prefix + " ")
+    supplement = source.select_one(".widget-ArticleDataSupplements .dataSuppLink a")
+    href = urljoin(fixture.source_url, supplement["href"])
+    label = supplement.get_text(" ", strip=True)
+    continuation = source.new_tag("p")
+    assert supplement.select_one(":scope > div.caption > div.title")
+    continuation.append(deepcopy(supplement))
+    first.append(continuation)
+
+    client = _replay_client(tmp_path, fixture.sample, str(source))
+    article = client.fetch_result(doi, {"doi": doi}, None, asset_profile="body").article
+    markdown = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")
+    following_marker = f"<sup><em>{second_marker}</em></sup>"
+    note = markdown[markdown.index(first_text) : markdown.index(following_marker)]
+    assert note.startswith(first_text + "\n\n")
+    assert note.count(f"[{label}]({href})") == 1
+    assert markdown.count(first_text) == 1
+    assert markdown.index(following_marker) < markdown.index(
+        prefix, markdown.index(first_text)
+    )
+
+
 def test_rsc_pdf_replay_validates_bytes_identity_and_converter_passthrough(
     tmp_path,
 ) -> None:
@@ -456,3 +488,57 @@ def test_current_and_historical_rsc_sections_and_bibliography_match_source(
                 if a.find_parent(class_="citation-links") is None:
                     assert urljoin(fixture.source_url, a["href"]) in observed.raw
         assert "Open figure viewer" not in markdown and "Google Scholar" not in markdown
+
+
+def test_paired_rsc_figure_keeps_viewer_only_caption_paragraph(tmp_path):
+    fixture = golden_corpus_fixture_for_doi("10.1039/c4sc02365j")
+    soup = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    figure = soup.select_one(".fig-section[data-id]:has(.fig-label)")
+    viewer = soup.find(class_="fig-modal", attrs={"content-id": figure["data-id"]})
+    caption = figure.select_one(".fig-caption")
+    alternate = viewer.select_one(".fig-caption")
+    assert alternate == caption
+    original = next(t.strip() for t in caption.strings if len(t.strip()) > 30)
+    note = soup.new_tag("p")
+    note.string = "The inset shows the precursor used for this reaction."
+    alternate.insert(0, note)
+    client = _replay_client(tmp_path, fixture.sample, str(soup))
+    article = client.fetch_result(
+        fixture.doi, {"doi": fixture.doi}, None, asset_profile="body"
+    ).article
+    rendered = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")
+    assert rendered.count(original) == rendered.count(note.string) == 1
+    assert rendered.index(note.string) < rendered.index(original)
+    (asset,) = [
+        a
+        for a in article.assets
+        if a.kind == "figure" and original in (a.caption or "")
+    ]
+    assert asset.caption.index(note.string) < asset.caption.index(original)
+
+
+def test_reference_search_controls_keep_independent_bibliographic_link(tmp_path):
+    fixture = golden_corpus_fixture_for_doi(DOI)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    entry = source.select_one(".js-splitview-ref-list .ref:has(.crossref-doi)")
+    panel = entry.select_one(".citation-links")
+    control = panel.select_one(".crossref-doi > a")
+    journal = entry.select_one(".source").get_text(strip=True)
+    source_link = source.new_tag("a", href="/datasets/replication")
+    source_link.string = "Replication data"
+    control.insert_after(source_link)
+    control.insert_after(" See also ")
+    client = _replay_client(tmp_path, fixture.sample, str(source))
+    article = client.fetch_result(DOI, {"doi": DOI}, None, asset_profile="body").article
+    doi = urlsplit(control["href"]).path.lstrip("/")
+    reference = next(ref for ref in article.references if ref.doi == doi)
+    url = urljoin(fixture.source_url, source_link["href"])
+    assert (
+        reference.raw.index(journal)
+        < reference.raw.index("See also")
+        < reference.raw.index(url)
+    )
+    rendered = article.to_ai_markdown(include_refs="all", max_tokens="full_text")
+    assert rendered.count(url) == 1
+    assert control.get_text(strip=True) not in reference.raw
+    assert "Google Scholar" not in rendered

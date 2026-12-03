@@ -8,10 +8,162 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 65933
+token_estimate: 67844
 ---
 
 # Scenario setup and forcing data for impact model evaluation and impact attribution within the third round of the Inter-Sectoral Impact Model Intercomparison Project (ISIMIP3a)
+
+## Alternative title
+
+Scenario setup and forcing data for impact model evaluation and impact attribution
+
+Jan Volkholz: [ORCID 0000-0002-2533-3739](https://orcid.org/0000-0002-2533-3739)
+
+Jacob Schewe: [ORCID 0000-0001-9455-4159](https://orcid.org/0000-0001-9455-4159)
+
+Matthias Mengel: [ORCID 0000-0001-6724-9685](https://orcid.org/0000-0001-6724-9685)
+
+María del Rocío Rivas López: [ORCID 0000-0002-4893-5214](https://orcid.org/0000-0002-4893-5214)
+
+Christopher P. O. Reyer: [ORCID 0000-0003-1067-1492](https://orcid.org/0000-0003-1067-1492)
+
+Johanna T. Malle: [ORCID 0000-0002-6185-6449](https://orcid.org/0000-0002-6185-6449)
+
+Simon Treu: [ORCID 0000-0002-7001-5983](https://orcid.org/0000-0002-7001-5983)
+
+Tyler D. Eddy: [ORCID 0000-0002-2833-9407](https://orcid.org/0000-0002-2833-9407)
+
+Kelly Ortega-Cisneros: [ORCID 0000-0003-2511-5448](https://orcid.org/0000-0003-2511-5448)
+
+Ryan Heneghan: [ORCID 0000-0001-7626-1248](https://orcid.org/0000-0001-7626-1248)
+
+Olivier Maury: [ORCID 0000-0002-7999-9982](https://orcid.org/0000-0002-7999-9982)
+
+Thomas Vogt: [ORCID 0000-0002-2135-4436](https://orcid.org/0000-0002-2135-4436)
+
+Inga J. Sauer: [ORCID 0000-0002-9302-2131](https://orcid.org/0000-0002-9302-2131)
+
+Johannes Koch: [ORCID 0000-0003-2920-8086](https://orcid.org/0000-0003-2920-8086)
+
+Inne Vanderkelen: [ORCID 0000-0002-8673-1933](https://orcid.org/0000-0002-8673-1933)
+
+Christoph Müller: [ORCID 0000-0002-9491-3550](https://orcid.org/0000-0002-9491-3550)
+
+Sam Rabin: [ORCID 0000-0003-4095-1129](https://orcid.org/0000-0003-4095-1129)
+
+Iliusi D. Vega del Valle: [ORCID 0000-0001-6902-2257](https://orcid.org/0000-0001-6902-2257)
+
+Sarah Chadburn: [ORCID 0000-0003-1320-315X](https://orcid.org/0000-0003-1320-315X)
+
+Eleanor Burke: [ORCID 0000-0002-2158-141X](https://orcid.org/0000-0002-2158-141X)
+
+Noah Smith: [ORCID 0000-0001-9302-4391](https://orcid.org/0000-0001-9302-4391)
+
+Jinfeng Chang: [ORCID 0000-0003-4463-7778](https://orcid.org/0000-0003-4463-7778)
+
+Stijn Hantson: [ORCID 0000-0003-4607-9204](https://orcid.org/0000-0003-4607-9204)
+
+Chantelle Burton: [ORCID 0000-0003-0201-5727](https://orcid.org/0000-0003-0201-5727)
+
+Anne Gädeke: [ORCID 0000-0003-0514-2908](https://orcid.org/0000-0003-0514-2908)
+
+Fang Li: [ORCID 0000-0002-3686-2257](https://orcid.org/0000-0002-3686-2257)
+
+Simon N. Gosling: [ORCID 0000-0001-5973-6862](https://orcid.org/0000-0001-5973-6862)
+
+Hannes Müller Schmied: [ORCID 0000-0001-5330-9923](https://orcid.org/0000-0001-5330-9923)
+
+Jida Wang: [ORCID 0000-0003-3548-8918](https://orcid.org/0000-0003-3548-8918)
+
+Rafael Marcé: [ORCID 0000-0002-7416-4652](https://orcid.org/0000-0002-7416-4652)
+
+Don Pierson: [ORCID 0000-0001-6230-0146](https://orcid.org/0000-0001-6230-0146)
+
+Wim Thiery: [ORCID 0000-0002-5183-6145](https://orcid.org/0000-0002-5183-6145)
+
+Daniel Mercado-Bettín: [ORCID 0000-0003-4572-3029](https://orcid.org/0000-0003-4572-3029)
+
+Robert Ladwig: [ORCID 0000-0001-8443-1999](https://orcid.org/0000-0001-8443-1999)
+
+Ana Isabel Ayala-Zamora: [ORCID 0000-0003-3986-5100](https://orcid.org/0000-0003-3986-5100)
+
+Matthew Forrest: [ORCID 0000-0003-1858-3489](https://orcid.org/0000-0003-1858-3489)
+
+Michel Bechtold: [ORCID 0000-0002-8042-9792](https://orcid.org/0000-0002-8042-9792)
+
+## Affiliations
+
+Katja Frieler, Jan Volkholz, Stefan Lange, Jacob Schewe, Matthias Mengel, María del Rocío Rivas López, Christian Otto, Christopher P. O. Reyer, Simon Treu, Christoph Menz, Matthias Büchner, Thomas Vogt, Inga J. Sauer, Johannes Koch, Jonas Jägermeyr, Christoph Müller, Jochen Klar, Iliusi D. Vega del Valle, Anne Gädeke, Fred Hattermann: 1 Potsdam Institute for Climate Impact Research, 14473 Potsdam, Germany
+
+Dirk Nikolaus Karger, Johanna T. Malle: 2 Swiss Federal Research Institute WSL, Zürcherstrasse 111, 8903 Birmensdorf, Switzerland
+
+Julia L. Blanchard, Camilla Novaglio, Yannick Rousseau, Reg A. Watson: 3 Institute for Marine and Antarctic Studies, University of Tasmania, Hobart, Tasmania, Australia
+
+Cheryl S. Harrison: 4 Department of Ocean and Coastal Science and Center for Computation and Technology, Louisiana State University, Baton Rouge, Louisiana, USA
+
+Colleen M. Petrik: 5 Scripps Institution of Oceanography, University of California San Diego, CA, USA
+
+Tyler D. Eddy: 6 Centre for Fisheries Ecosystems Research, Fisheries & Marine Institute, Memorial University, St. John's, NL, Canada
+
+Kelly Ortega-Cisneros: 7 Department of Biological Sciences, University of Cape Town, Rondebosch, Cape Town, 7701, South Africa
+
+Charles Stock: 8 NOAA/OAR/Geophysical Fluid Dynamics Laboratory, Princeton, NJ, USA
+
+Xiao Liu: 9 SAIC@NOAA/NWS/NCEP Environmental Modeling Center, 5830 University Research Court, College Park, MD 20740, USA
+
+Ryan Heneghan: 10 School of Mathematical Sciences, Queensland University of Technology, Brisbane, QLD, Australia
+
+Derek Tittensor: 11 Department of Biology, Dalhousie University, Halifax, Nova Scotia, B3H 4R2, Canada
+
+Olivier Maury: 12 Institute for Research for Development, UMR 248 MARBEC, Montpellier, France
+
+Tingting Wang, Fubao Sun: 13 Key Laboratory of Water Cycle and Related Land Surface Processes, Institute of Geographic Sciences and Natural Resources Research, Chinese Academy of Sciences, Beijing 100101, China
+
+Inga J. Sauer: 14 Institute for Environmental Decisions, ETH Zurich, Zurich, Switzerland
+
+Inne Vanderkelen, Wim Thiery: 15 Department of Hydrology and Hydraulic Engineering, Vrije Universiteit Brussel, Brussels, Belgium
+
+Inne Vanderkelen: 16 Wyss Academy for Nature, University of Bern, Bern, Switzerland
+
+Inne Vanderkelen: 17 Climate and Environmental Physics and Oeschger Center for Climate Change Research, University of Bern, Bern, Switzerland
+
+Jonas Jägermeyr: 18 NASA Goddard Institute for Space Studies, New York, NY 10025, USA
+
+Jonas Jägermeyr: 19 Climate School, Columbia University, New York, NY 10025, USA
+
+Sam Rabin: 20 Climate and Global Dynamics Laboratory National Center for Atmospheric Research Boulder, CO 80302, USA
+
+Gitta Lasslop, Hannes Müller Schmied, Thomas Hickler, Matthew Forrest: 21 Senckenberg Leibniz Biodiversity and Climate Research Centre (SBiK-F), Frankfurt am Main, Germany
+
+Sarah Chadburn, Noah Smith: 22 Department of Mathematics, University of Exeter, Exeter, UK
+
+Eleanor Burke, Chantelle Burton: 23 Met Office Hadley Centre, Fitzroy Road, Exeter, UK
+
+Angela Gallego-Sala: 24 Geography Department, University of Exeter, Exeter, UK
+
+Jinfeng Chang: 25 College of Environmental and Resource Sciences, Zhejiang University, Hangzhou, China
+
+Stijn Hantson: 26 Faculty of Natural Sciences, Universidad del Rosario, Bogotá, Colombia
+
+Fang Li: 27 International Center for Climate and Environment Sciences, Institute of Atmospheric Physics, Chinese Academy of Sciences, Beijing, China
+
+Simon N. Gosling: 28 School of Geography, University of Nottingham, Nottingham, UK
+
+Hannes Müller Schmied: 29 Institute of Physical Geography, Goethe University Frankfurt, Frankfurt am Main, Germany
+
+Jida Wang: 30 Department of Geography and Geospatial Sciences, Kansas State University, Manhattan, Kansas, USA
+
+Fangfang Yao: 31 Environmental Resilience Institute, University of Virginia, Charlottesville, Virginia 22903, USA
+
+Rafael Marcé, Daniel Mercado-Bettín: 32 Catalan Institute for Water Research (ICRA), 17003 Girona, Spain
+
+Rafael Marcé: 33 ICRA, Universitat de Girona, Girona, Spain
+
+Don Pierson, Ana Isabel Ayala-Zamora: 34 Department of Ecology and Genetics, Limnology, Uppsala University, Norbyvägen 18 D, 752 36 Uppsala, Sweden
+
+Robert Ladwig: 35 Center for Limnology, University of Wisconsin-Madison, Madison, Wisconsin 53706, USA
+
+Michel Bechtold: 36 KU Leuven, Department of Earth and Environmental Sciences, Leuven, Belgium
 
 ## Correspondence
 

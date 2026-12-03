@@ -361,9 +361,19 @@ def test_saved_plos_xml_tables_appear_once_and_reference_names_keep_spacing():
             source, source_url="https://journals.plos.org/article/file?id=" + doi
         )
         assert extracted is not None
+        rendered = BeautifulSoup(
+            MarkdownIt("commonmark").render(extracted.markdown_text), "lxml"
+        )
         for table in soup.select("table-wrap"):
             label = table.find("label").get_text(" ", strip=True)
-            assert extracted.markdown_text.splitlines().count(label) == 1
+            matching = [
+                p for p in rendered.select("p") if p.get_text(strip=True) == label
+            ]
+            assert len(matching) == 1
+            object_doi = table.select_one(
+                ":scope > object-id[pub-id-type=doi]"
+            ).get_text(strip=True)
+            assert matching[0].a["href"] == f"https://doi.org/{object_doi}"
         for original, reference in zip(
             soup.select("ref-list > ref"), extracted.references, strict=True
         ):

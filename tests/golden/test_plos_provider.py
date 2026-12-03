@@ -496,7 +496,6 @@ def test_plos_xml_sections_author_notes_and_glossary_match_captured_sources():
         assert len(
             [section for section in article.sections if section.kind == "abstract"]
         ) == len(meta.findall("abstract"))
-        visible = visible_markdown(markdown)
         positions = {node: i for i, node in enumerate(root.iter())}
         front_sections = [
             section
@@ -504,25 +503,41 @@ def test_plos_xml_sections_author_notes_and_glossary_match_captured_sources():
             if section.source_selector
             and section.source_selector.startswith("./front/")
         ]
-        front_order = [positions[root.find(s.source_selector)] for s in front_sections]
+        origins = [root.find(s.source_selector) for s in front_sections]
+        expected_editors = {
+            role: f"{person.findtext('name/given-names')} {person.findtext('name/surname')}: {role.text}"
+            for person in meta.findall("contrib-group/contrib[@contrib-type='editor']")
+            for role in person.findall("role")
+        }
+        assert [
+            (origin, section.text)
+            for section, origin in zip(front_sections, origins, strict=True)
+            if section.kind == "front_matter" and section.heading == "Editors"
+        ] == list(expected_editors.items())
+        for text in expected_editors.values():
+            assert markdown.count(text) == 1
+            assert text.rsplit(": ", 1)[0] not in restored.metadata.authors
+        front_order = [positions[node] for node in origins]
         assert front_order == sorted(front_order)
         assert restored.sections[: len(front_sections)] == front_sections
+        notes = [
+            n for n in meta.findall("author-notes/*") if n.tag in {"fn", "corresp"}
+        ]
+        assert [node for node in origins if node in notes] == notes
         offset = 0
-        for section in front_sections:
-            heading = f"\n{'#' * section.level} {section.heading}\n"
-            offset = markdown.index(heading, offset) + len(heading)
+        for section, original in zip(front_sections, origins, strict=True):
+            marker = (
+                f"\n{'#' * section.level} {section.heading}\n"
+                if section.heading
+                else section.text
+            )
+            if original in notes:
+                assert section.kind == "back_matter" and section.heading
+                expected = " ".join("".join(original.itertext()).split())
+                assert visible_markdown(section.text) == expected
+                marker += "\n" + section.text
+            offset = markdown.index(marker, offset) + len(marker)
         assert len(article.references) == len(root.findall("./back/ref-list/ref"))
-        for index, note in enumerate(meta.findall("author-notes/corresp"), 1):
-            correspondences = [
-                sec
-                for sec in restored.sections
-                if sec.source_selector
-                and sec.source_selector.endswith(f"/author-notes[1]/corresp[{index}]")
-            ]
-            assert len(correspondences) == 1
-            for email in note.iter("email"):
-                assert email.text in visible_markdown(correspondences[0].text)
-                assert email.text in visible
         # The locator must resolve each titled source section; titles alone are
         # ambiguous for repeated subsection names.
         for sec in restored.sections:
@@ -561,3 +576,131 @@ def test_plos_xml_sections_author_notes_and_glossary_match_captured_sources():
             assert index.source_selector and root.find(index.source_selector).get(
                 "id"
             ) == supplement.get("id")
+
+
+def test_companion_synopsis_and_mixed_attachment_caption_keep_their_owners(tmp_path):
+    import xml.etree.ElementTree as ET
+
+    from bs4 import BeautifulSoup
+    from markdown_it import MarkdownIt
+
+    from paper_fetch.models.codec import article_from_payload
+
+    xlink = "{http://www.w3.org/1999/xlink}"
+    fixture = golden_corpus_fixture_for_doi(PDF_FALLBACK_DOI)
+    root = ET.fromstring(fixture.raw_path.read_bytes())
+    meta = root.find("front/article-meta")
+    relation = meta.find("related-article")
+    companion = relation.findtext("article-title")
+    target = relation.get(xlink + "href").removeprefix("info:doi/")
+    title = " ".join("".join(meta.find("title-group/article-title").itertext()).split())
+    attachment = root.find(".//supplementary-material")
+    source_caption = attachment.find("caption")
+    crosslink = "https://example.org/caption-reading"
+    license_url = "https://example.org/terms-for-figure"
+
+    for layout in ("original", "caption_with_attachment", "caption_only"):
+        current = fixture
+        if layout == "caption_with_attachment":
+            meta.remove(relation)
+            meta.insert(0, relation)
+            source_caption.text = "Independent caption prefix."
+            note = ET.fromstring(
+                f'<wrapper>Before <ext-link href="{crosslink}">the cited study</ext-link>.'
+                "<p>Additional observation.</p>After the observation.</wrapper>"
+            )
+            source_caption.append(note)
+            credit = ET.Element("attrib")
+            credit.text = "Credit to the data curator."
+            attachment.insert(list(attachment).index(source_caption), credit)
+            description = ET.SubElement(attachment, "long-desc")
+            description.text = "Full description of the measurement."
+            permissions = ET.SubElement(attachment, "permissions")
+            permissions.append(
+                ET.fromstring(
+                    f'<license-p>Published under the <ext-link href="{license_url}">'
+                    "terms for this figure</ext-link>.</license-p>"
+                )
+            )
+        if layout == "caption_only":
+            del attachment.attrib[xlink + "href"]
+        if layout != "original":
+            path = tmp_path / "mixed-caption.xml"
+            path.write_bytes(ET.tostring(root))
+            current = replace(
+                fixture,
+                sample=dict(
+                    fixture.sample,
+                    baseline_input=dict(
+                        fixture.baseline_input,
+                        path=str(path),
+                        route_kind="xml",
+                        source_url=fixture.source_url,
+                    ),
+                ),
+            )
+        article = article_from_payload(build_article_from_fixture(current).to_dict())
+        assert visible_markdown(article.metadata.title) == title
+        assert {
+            "kind": relation.get("related-article-type"),
+            "doi": target,
+            "source": "jats:related-article",
+        } in article.metadata.relations
+        (section,) = [
+            s for s in article.sections if s.heading == relation.get(xlink + "title")
+        ]
+        assert (
+            section.kind == "front_matter"
+            and root.find(section.source_selector) is relation
+        )
+        assert section.text == f"[{companion}](https://doi.org/{target})"
+        output = article.to_ai_markdown(
+            asset_profile="all", include_refs="none", max_tokens="full_text"
+        )
+        doc = BeautifulSoup(
+            MarkdownIt("commonmark", {"html": True}).render(output), "lxml"
+        )
+        assert [
+            a.get_text() for a in doc.find_all("a", href=f"https://doi.org/{target}")
+        ] == [companion]
+        if layout != "original":
+            assert all(
+                {crosslink, license_url}.isdisjoint({a.url, a.original_url})
+                for a in article.assets
+            )
+            (owner,) = [
+                s
+                for s in article.sections
+                if s.source_selector and root.find(s.source_selector) is attachment
+            ]
+            assert owner.kind == "supplementary"
+            expected = " ".join(
+                [source_caption.text]
+                + [
+                    " ".join("".join(child.itertext()).split())
+                    for child in source_caption
+                    if child is not note
+                ]
+                + ["Before the cited study.", note.findtext("p"), note.find("p").tail]
+            )
+            if layout == "caption_with_attachment":
+                (asset,) = [
+                    a for a in article.assets if a.anchor_key == attachment.get("id")
+                ]
+                assert visible_markdown(asset.caption) == expected
+            full_description = " ".join(
+                (
+                    credit.text,
+                    expected,
+                    description.text,
+                    "".join(permissions.itertext()),
+                )
+            )
+            assert full_description in visible_markdown(owner.text)
+            assert visible_markdown(output).count(full_description) == 1
+            assert [a.get_text() for a in doc.find_all("a", href=license_url)] == [
+                "terms for this figure"
+            ]
+            assert [a.get_text() for a in doc.find_all("a", href=crosslink)] == [
+                "the cited study"
+            ]

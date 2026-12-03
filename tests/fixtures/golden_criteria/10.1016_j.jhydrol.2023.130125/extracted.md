@@ -6,10 +6,20 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16110
+token_estimate: 16164
 ---
 
 # An evaluation of the response of vegetation greenness, moisture, fluorescence, and temperature-based remote sensing indicators to drought stress
+
+## Article category
+
+Research papers
+
+Hao Sun: [ORCID 0000-0002-6315-4838](https://orcid.org/0000-0002-6315-4838)
+
+## Affiliations
+
+College of Geoscience and Surveying Engineering, China University of Mining and Technology-Beijing, Beijing 100083, China
 
 ## Correspondence
 

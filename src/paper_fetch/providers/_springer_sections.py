@@ -60,7 +60,8 @@ def mark_article_sources(article: Tag) -> None:
             summary["data-paper-fetch-section-kind"] = "back_matter"
             article.append(summary.extract())
     for relation in article.select(
-        ".c-article-header .c-status-message > p:has(> a.relation-link[data-track-action='view linked article'])"
+        ".c-article-header .c-status-message > p:has(> a.relation-link[data-track-action='view linked article'], "
+        "> a[href='#change-history'])"
     ):
         relation["data-paper-fetch-section-kind"] = "front_matter"
     # Keep addresses from the original tree when table pages are hydrated,
@@ -301,6 +302,80 @@ _OPEN_ACCESS_NOTICES = {
 }
 
 
+def _remove_bibliographic_fields(article: Tag) -> None:
+    # Remove the transferred fields and the share widget's own controls.
+    # Their lists and wrappers can also contain independent article notes.
+    for panel in article.select("#article-info-section > #article-info-content"):
+        doi = panel.select_one(
+            "[data-test=publication-history] abbr[title='Digital Object Identifier'] ~ .c-bibliographic-information__value"
+        )
+        doi_url = doi.get_text(strip=True) if doi else ""
+        for citation in panel.select(
+            ".c-bibliographic-information__column > p.c-bibliographic-information__citation"
+        ):
+            if (
+                doi_url
+                and citation.get_text(strip=True).endswith(doi_url)
+                and not citation.select_one(":not(i, b)")
+            ):
+                citation.decompose()
+        for heading in panel.select(
+            "h3.c-article__sub-heading:has(+ ul.c-article-subject-list)"
+        ):
+            if heading.string == "Keywords" and heading.find_next_sibling(
+                "ul"
+            ).select_one("a[data-track-action='view keyword']"):
+                heading.decompose()
+        for field in panel.select(
+            ".c-bibliographic-information__column > :is(a[data-test=crossmark], h3#citeas), "
+            ".c-bibliographic-information__download-citation a[data-test=citation-link], "
+            "ul.c-article-subject-list > li.c-article-subject-list__subject a[data-track-action='view keyword'], "
+            "[data-component=share-box] .c-article-share-box :is("
+            "h3:has(+ p.c-article-share-box__description), .c-article-share-box__description, "
+            "button[data-track-action], .c-article-share-box__no-sharelink-info, "
+            ".c-article-share-box__only-read-input, .c-article-share-box__additional-info)"
+        ):
+            field.decompose()
+        for value in panel.select(
+            "ul[data-test=publication-history] > li.c-bibliographic-information__list-item > p > "
+            "span.u-hide + span.c-bibliographic-information__value"
+        ):
+            # A date/DOI field consists of a label, a hidden colon and its
+            # value. Preserve any continuation after the published value.
+            separator = value.find_previous_sibling("span")
+            label = separator.previous_sibling
+            field = None
+            if isinstance(label, NavigableString) and label.strip() in {
+                "Received",
+                "Revised",
+                "Accepted",
+                "Published",
+                "Version of record",
+                "Issue date",
+            }:
+                field = value.find("time", datetime=True, recursive=False)
+            elif (
+                isinstance(label, Tag)
+                and label.name == "abbr"
+                and label.get("title") == "Digital Object Identifier"
+                and value.string
+                and re.fullmatch(r"https?://doi\.org/10\.\S+", value.string.strip())
+            ):
+                field = value.string
+            if field is not None:
+                label.extract()
+                separator.decompose()
+                field.extract()
+        owner = panel.parent
+        heading = owner.select_one(":scope > h2#article-info")
+        if (
+            heading
+            and owner.get_text(strip=True) == heading.get_text(strip=True)
+            and not owner.select_one("img, table, figure, math, a[href]")
+        ):
+            heading.decompose()
+
+
 def prepare_article_scope(article: Tag) -> Tag:
     """Remove identified publisher components while the original DOM addresses exist."""
     scope = article.select_one(".c-article-body, [data-test='article-body']") or article
@@ -363,12 +438,12 @@ def prepare_article_scope(article: Tag) -> Tag:
         "#rightslink-section > #rightslink, "
         "#rightslink-content p.c-article-rights > a[data-track-action='view rights and permissions'], "
         "#editorial-summary button.c-article-editorial-summary__button, "
-        "#article-info-section > #article-info, #article-info-section > #article-info-content, "
         "#author-information-content #author-notes.u-visually-hidden, "
         "#author-information-content [data-test='author-info'] > .c-article__sub-heading, "
         "#author-information-content .c-article-authors-search"
     ):
         node.decompose()
+    _remove_bibliographic_fields(article)
     if scope is article:
         for node in article.select(":scope > header > h1, :scope > h1"):
             node.decompose()
@@ -413,20 +488,22 @@ def article_content_roots(article: Tag, scope: Tag) -> list[Tag]:
     )
     root_ids = {id(scope)}
     branch = scope
+    content = (
+        "p, section, figure, blockquote, ol, ul, table, .c-article-box, "
+        ".c-article-corrections__container, .c-article-references__container"
+    )
     while branch is not column and branch is not article:
         for siblings in (branch.find_previous_siblings(), branch.find_next_siblings()):
             for node in siblings:
                 if node.css.match(outside):
                     break
+                if node.name in {"script", "style", "template", "hr"}:
+                    continue
                 if not (
-                    node.name
-                    in {"p", "section", "figure", "blockquote", "ol", "ul", "table"}
-                    or node.css.match(
-                        ".c-article-box, .c-article-corrections__container, .c-article-references__container"
-                    )
+                    node.css.match(content)
                     or (
                         node.name == "div"
-                        and node.select_one("p, section, figure, blockquote, table")
+                        and node.select_one(content)
                         and not node.select_one(outside)
                     )
                 ):
@@ -696,9 +773,28 @@ def extract_structured_sections(
         "[data-paper-fetch-figure], .c-article-section__figure-description, figcaption, .c-article-table"
     ):
         node["data-paper-fetch-nonprose"] = "1"
-    ordered_sections: list[Section] = []
+    author_sections = []
+    root_ids = {id(root) for root in roots}
+    for item in article.select(
+        ".c-article-header [data-test=authors-list] > li:has(> [data-test=author-name])"
+        ":has(a.js-orcid[href])"
+    ):
+        if any(id(parent) in root_ids for parent in item.parents):
+            continue
+        name = item.select_one(":scope > [data-test=author-name]")
+        links = item.select("a.js-orcid[href]")
+        author_sections.append(
+            Section(
+                name.get_text(" ", strip=True),
+                3,
+                "front_matter",
+                "\n\n".join(render_clean_text_from_html(link) for link in links),
+                _source_selector(item),
+            )
+        )
+    ordered_sections: list[Section] = list(author_sections)
     abstracts: list[dict[str, Any]] = []
-    body_sections = []
+    body_sections = list(author_sections)
     main_sections: list[Section] = []
     for region, kind, source in regions:
         blocks = _sections(

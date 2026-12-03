@@ -8,10 +8,14 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13640
+token_estimate: 13660
 ---
 
 # Stagnated Development of Home Language Vocabulary in Japanese–Chinese Bilingual Children at Risk for Autism Spectrum Disorder
+
+### Mikimasa Omori
+
+[ORCID: orcid.org/0009-0000-2068-0320](https://orcid.org/0009-0000-2068-0320)
 
 ## Abstract
 
@@ -238,38 +242,38 @@ This manuscript is part of the first author’s master’s thesis, which was ori
 
 ## References (18 total, showing 18)
 
-- Altman, C., Harel, E., Meir, N., Iluz-Cohen, P., Walters, J., & Armon-Lotem, S. (2022). Using a monolingual screening test for assessing bilingual children. *Clinical Linguistics & Phonetics*, *36*(11), 1132–1152. https://doi.org/10.1080/02699206.2021.2000644
+- Altman, C., Harel, E., Meir, N., Iluz-Cohen, P., Walters, J., & Armon-Lotem, S. (2022). Using a monolingual screening test for assessing bilingual children. *Clinical Linguistics & Phonetics*, *36*(11), 1132–1152. [https://doi.org/10.1080/02699206.2021.2000644](https://doi.org/10.1080/02699206.2021.2000644)
 
-- Cohen, S. R., Miguel, J., & Trejos, J. (2023). ASD diagnosis and treatment experiences among Mexican heritage families. *Journal of Autism and Developmental Disorders*, *53*, 1017–1033. https://doi.org/10.1007/s10803-022-05512-3
+- Cohen, S. R., Miguel, J., & Trejos, J. (2023). ASD diagnosis and treatment experiences among Mexican heritage families. *Journal of Autism and Developmental Disorders*, *53*, 1017–1033. [https://doi.org/10.1007/s10803-022-05512-3](https://doi.org/10.1007/s10803-022-05512-3)
 
-- Fujigo, E., Ishida, S., & Nozawa, J. (2024). Hoikujoni Okeru Gaikokusekino Tokubetsu needs-ji Heno Taiouno Kadaito Kufuu \[Challenges and support for foreign children with special needs in nursery schools\]. *Journal of Social Welfare Management*, *4*, 4–16. https://doi.org/10.50965/jasmjournal.4.0\_4
+- Fujigo, E., Ishida, S., & Nozawa, J. (2024). Hoikujoni Okeru Gaikokusekino Tokubetsu needs-ji Heno Taiouno Kadaito Kufuu \[Challenges and support for foreign children with special needs in nursery schools\]. *Journal of Social Welfare Management*, *4*, 4–16. [https://doi.org/10.50965/jasmjournal.4.0\_4](https://doi.org/10.50965/jasmjournal.4.0_4)
 
-- Grasso, S., Nambu, S., & Willoughby, L. (2025). Multilingual parents’ Language development concerns in the early years. *Journal of Multilingual and Multicultural Development*, 1–16. https://doi.org/10.1080/01434632.2024.2445681
+- Grasso, S., Nambu, S., & Willoughby, L. (2025). Multilingual parents’ Language development concerns in the early years. *Journal of Multilingual and Multicultural Development*, 1–16. [https://doi.org/10.1080/01434632.2024.2445681](https://doi.org/10.1080/01434632.2024.2445681)
 
-- Ito, H., Tani, I., Yukihiro, R., Adachi, J., Hara, K., Ogasawara, M., Inoue, M., Kamio, Y., Nakamura, K., Uchiyama, T., Ichikawa, H., Sugiyama, T., Hagiwara, T., & Tsujii, M. (2012). Validation of an interview-based rating scale developed in Japan for pervasive developmental disorders. *Research in Autism Spectrum Disorders*, *6*(4), 1265–1272. https://doi.org/10.1016/j.rasd.2012.04.002
+- Ito, H., Tani, I., Yukihiro, R., Adachi, J., Hara, K., Ogasawara, M., Inoue, M., Kamio, Y., Nakamura, K., Uchiyama, T., Ichikawa, H., Sugiyama, T., Hagiwara, T., & Tsujii, M. (2012). Validation of an interview-based rating scale developed in Japan for pervasive developmental disorders. *Research in Autism Spectrum Disorders*, *6*(4), 1265–1272. [https://doi.org/10.1016/j.rasd.2012.04.002](https://doi.org/10.1016/j.rasd.2012.04.002)
 
-- Kamio, Y., Inada, N., Koyama, T., Inokuchi, E., Tsuchiya, K., & Kuroda, M. (2014). Effectiveness of using the modified checklist for autism in toddlers in two-stage screening of autism spectrum disorder at the 18-month health check-up in Japan. *Journal of Autism and Developmental Disorders*, *44*, 194–203. https://doi.org/10.1007/s10803-013-1864-1
+- Kamio, Y., Inada, N., Koyama, T., Inokuchi, E., Tsuchiya, K., & Kuroda, M. (2014). Effectiveness of using the modified checklist for autism in toddlers in two-stage screening of autism spectrum disorder at the 18-month health check-up in Japan. *Journal of Autism and Developmental Disorders*, *44*, 194–203. [https://doi.org/10.1007/s10803-013-1864-1](https://doi.org/10.1007/s10803-013-1864-1)
 
-- Kanno, Y., & Varghese, M. M. (2010). Immigrant and refugee ESL students’ challenges to accessing four-year college education: From language policy to educational policy. *Journal of Language, Identity, and Education, 9*, 310-328. https://doi.org/10.1080/15348458.2010.517693
+- Kanno, Y., & Varghese, M. M. (2010). Immigrant and refugee ESL students’ challenges to accessing four-year college education: From language policy to educational policy. *Journal of Language, Identity, and Education, 9*, 310-328. [https://doi.org/10.1080/15348458.2010.517693](https://doi.org/10.1080/15348458.2010.517693)
 
-- Liao, H. F., Yao, G., Chien, C. C., Cheng, L. Y., & Hsieh, W. S. (2014). Likelihood ratios of multiple cutoff points of the Taipei City developmental checklist for Preschoolers, 2nd version. *Journal of the Formosan Medical Association*, *113*(3), 179–186. https://doi.org/10.1016/j.jfma.2011.10.005
+- Liao, H. F., Yao, G., Chien, C. C., Cheng, L. Y., & Hsieh, W. S. (2014). Likelihood ratios of multiple cutoff points of the Taipei City developmental checklist for Preschoolers, 2nd version. *Journal of the Formosan Medical Association*, *113*(3), 179–186. [https://doi.org/10.1016/j.jfma.2011.10.005](https://doi.org/10.1016/j.jfma.2011.10.005)
 
-- Ministry of Education, Culture, Sports, Science and Technology. (2024). *Reiwa 5 nendo nihongo shidouga hitsuyouna jidou seitono ukeirejoukyoutouni kansuru chousakekka kekkano gaiyou \[Summary of the results of the 2023 survey on the acceptance of students requiring Japanese-language instruction\]*. https://www.mext.go.jp/content/20240808-mxt\_kyokoku-000007294\_03.pdf
+- Ministry of Education, Culture, Sports, Science and Technology. (2024). *Reiwa 5 nendo nihongo shidouga hitsuyouna jidou seitono ukeirejoukyoutouni kansuru chousakekka kekkano gaiyou \[Summary of the results of the 2023 survey on the acceptance of students requiring Japanese-language instruction\]*. [https://www.mext.go.jp/content/20240808-mxt\_kyokoku-000007294\_03.pdf](https://www.mext.go.jp/content/20240808-mxt_kyokoku-000007294_03.pdf)
 
-- Montanari, S., Simon-Cereijido, G., Bai, J., & Subrahmanyam, K. (2024). Heritage Language development in Spanish–English-speaking preschoolers: Influences on growth and challenges in the first year of English-only instruction. *Journal of Child Language*, 1–27. https://doi.org/10.1017/S030500092400045X
+- Montanari, S., Simon-Cereijido, G., Bai, J., & Subrahmanyam, K. (2024). Heritage Language development in Spanish–English-speaking preschoolers: Influences on growth and challenges in the first year of English-only instruction. *Journal of Child Language*, 1–27. [https://doi.org/10.1017/S030500092400045X](https://doi.org/10.1017/S030500092400045X)
 
-- Ogura, T. (2007). Nihonno Kodomono Shokino Goihattatsu \[Early lexical development in Japanese children\]. *Journal of the Linguistic Society of Japan*, *132*, 29–53. https://doi.org/10.11435/gengo.132.0\_29
+- Ogura, T. (2007). Nihonno Kodomono Shokino Goihattatsu \[Early lexical development in Japanese children\]. *Journal of the Linguistic Society of Japan*, *132*, 29–53. [https://doi.org/10.11435/gengo.132.0\_29](https://doi.org/10.11435/gengo.132.0_29)
 
-- Okumura, Y., & Kobayashi, T. (2019). Nihongo late-talker Ni Okeru Hyoushutsugoino category Kouseino Kentou \[Vocabulary characteristics in Japanese children who are late talkers\]. *The Japan Journal of Logopedics and Phoniatrics*, *60*, 205–213. https://doi.org/10.5112/jjlp.60.205
+- Okumura, Y., & Kobayashi, T. (2019). Nihongo late-talker Ni Okeru Hyoushutsugoino category Kouseino Kentou \[Vocabulary characteristics in Japanese children who are late talkers\]. *The Japan Journal of Logopedics and Phoniatrics*, *60*, 205–213. [https://doi.org/10.5112/jjlp.60.205](https://doi.org/10.5112/jjlp.60.205)
 
-- Su, Y. E., Xie, Q. Q., & Yao, H. H. (2024). Expressive Language variation, growth and predictors in Mandarin-exposed young children with autism spectrum disorder. *Language and Health*, *2*(1), 39–46. https://doi.org/10.1016/j.laheal.2024.03.001
+- Su, Y. E., Xie, Q. Q., & Yao, H. H. (2024). Expressive Language variation, growth and predictors in Mandarin-exposed young children with autism spectrum disorder. *Language and Health*, *2*(1), 39–46. [https://doi.org/10.1016/j.laheal.2024.03.001](https://doi.org/10.1016/j.laheal.2024.03.001)
 
-- Sun, X., Zhang, K., Marks, R. A., Nickerson, N., Eggleston, R. L., Yu, C. L., & Kovelman, I. (2022). What’s in a word? Cross-linguistic influences on Spanish–English and Chinese–English bilingual children’s word reading development. *Child Development*, *93*(1), 84–100. https://doi.org/10.1111/cdev.13666
+- Sun, X., Zhang, K., Marks, R. A., Nickerson, N., Eggleston, R. L., Yu, C. L., & Kovelman, I. (2022). What’s in a word? Cross-linguistic influences on Spanish–English and Chinese–English bilingual children’s word reading development. *Child Development*, *93*(1), 84–100. [https://doi.org/10.1111/cdev.13666](https://doi.org/10.1111/cdev.13666)
 
-- Suzuki, Y., Moriyama, M., Gomi, M., & Mochida, E. (2018). Hattatsu Shougaiwo Yuusuru Gaikokujin Shouniheno Hokenshiniyoru soukihakken・shiento Sono konnan–Oyano Kokusekiniyoru Hikaku \[The early detections, support activities and the associated difficulties faced by public health nurses in treating foreign children with developmental disorders in japan: The comparison of parents’ nationalities\]. *Japanese Journal of Public Health Nursing*, *7*, 72–79. https://doi.org/10.15078/jjphn.7.2\_72
+- Suzuki, Y., Moriyama, M., Gomi, M., & Mochida, E. (2018). Hattatsu Shougaiwo Yuusuru Gaikokujin Shouniheno Hokenshiniyoru soukihakken・shiento Sono konnan–Oyano Kokusekiniyoru Hikaku \[The early detections, support activities and the associated difficulties faced by public health nurses in treating foreign children with developmental disorders in japan: The comparison of parents’ nationalities\]. *Japanese Journal of Public Health Nursing*, *7*, 72–79. [https://doi.org/10.15078/jjphn.7.2\_72](https://doi.org/10.15078/jjphn.7.2_72)
 
-- Verbeek, L., Kleemans, T., Vissers, C. T., Segers, E., & Verhoeven, L. (2024). Individual variation in bilingual vocabulary in preschoolers with developmental Language disorder. *Research in Developmental Disabilities*, *147*, 104695. https://doi.org/10.1016/j.ridd.2024.104695
+- Verbeek, L., Kleemans, T., Vissers, C. T., Segers, E., & Verhoeven, L. (2024). Individual variation in bilingual vocabulary in preschoolers with developmental Language disorder. *Research in Developmental Disabilities*, *147*, 104695. [https://doi.org/10.1016/j.ridd.2024.104695](https://doi.org/10.1016/j.ridd.2024.104695)
 
 - Watamaki, T., & Ogura, T. (2004). *Nihongo-ban Makkāsā nyūyōji Gengo Hattatsu Shitsumonshi go to Bunpou Tebiki \[Technical manual of the Japanese MacArthur communicative development inventory: Word and grammar\]*. Kyoto International Social Welfare Exchange Center.
 
-- Wiefferink, K., van Beugen, C., Sleeswijk, W., B., & Gerrits, E. (2020). Children with Language delay referred to Dutch speech and hearing centres: Caseload characteristics. *International Journal of Language & Communication Disorders*, *55*(4), 573–582. https://doi.org/10.1111/1460-6984.12540
+- Wiefferink, K., van Beugen, C., Sleeswijk, W., B., & Gerrits, E. (2020). Children with Language delay referred to Dutch speech and hearing centres: Caseload characteristics. *International Journal of Language & Communication Disorders*, *55*(4), 573–582. [https://doi.org/10.1111/1460-6984.12540](https://doi.org/10.1111/1460-6984.12540)

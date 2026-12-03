@@ -193,6 +193,7 @@ class HtmlAvailabilityTests(unittest.TestCase):
             {
                 "doi": "10.1111/gcb.15322",
                 "raw_phrase": "research funding",
+                "retained": True,
                 "provider": "wiley",
                 "source_url": "https://onlinelibrary.wiley.com/doi/full/10.1111/gcb.15322",
                 "extractor": "wiley",
@@ -200,6 +201,7 @@ class HtmlAvailabilityTests(unittest.TestCase):
             {
                 "doi": "10.1126/sciadv.abg9690",
                 "raw_phrase": "statement of competing interests",
+                "retained": False,
                 "provider": "science",
                 "source_url": "https://www.science.org/doi/10.1126/sciadv.abg9690",
                 "extractor": "science",
@@ -224,7 +226,9 @@ class HtmlAvailabilityTests(unittest.TestCase):
                     noise_profile=case["provider"],
                 )
 
-                self.assertNotIn(case["raw_phrase"], markdown.casefold())
+                self.assertEqual(
+                    case["raw_phrase"] in markdown.casefold(), case["retained"]
+                )
                 self.assertNotIn(case["raw_phrase"], metrics["text"].casefold())
 
         nature_html = golden_criteria_asset(

@@ -37,7 +37,10 @@ REFERENCE_CONTENT_SELECTORS = (
     ".reference",
     "p",
 )
-SPRINGER_REFERENCE_CONTROLS = ".c-article-references__links a[href]"
+SPRINGER_REFERENCE_CONTROLS = (
+    ".c-article-references__links > a[href][data-track='click_references']"
+    "[data-track-action][aria-label]"
+)
 REFERENCE_NOISE_SELECTORS = (
     SPRINGER_REFERENCE_CONTROLS,
     ".citation-links",
@@ -72,6 +75,23 @@ REFERENCE_CONTENT_CLASS_TOKENS = frozenset(
         "reference",
     }
 )
+
+
+def citation_meta_fields(value: str) -> list[tuple[str, str]]:
+    """Silverchair citation_reference stores ordered, repeatable key=value fields."""
+    value = value.strip().removesuffix(";")
+    # A plain citation may itself contain an equals sign, for example in a URL.
+    if not re.match(r"(?:citation_\w+|author|title|journal|year|doi)\s*=", value, re.I):
+        return []
+    next_key = r"citation_\w+" if value.lower().startswith("citation_") else r"[\w-]+"
+    fields = []
+    for part in re.split(rf";\s*(?={next_key}\s*=)", value, flags=re.I):
+        key, separator, text = part.partition("=")
+        if separator and text.strip():
+            fields.append(
+                (key.strip().lower().removeprefix("citation_"), normalize_text(text))
+            )
+    return fields
 
 
 def _normalized_label(value: Any) -> str:

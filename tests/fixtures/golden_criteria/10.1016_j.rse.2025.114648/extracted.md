@@ -6,10 +6,24 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14695
+token_estimate: 14889
 ---
 
 # Seasonality of vegetation greenness in Southeast Asia unveiled by geostationary satellite observations
+
+## Affiliations
+
+Jiaqi Tian, Xiangzhong Luo, Liyao Yu, Diane Tan Ting Ng a Department of Geography, National University of Singapore, Singapore
+
+Xiangzhong Luo b Center for Nature-based Climate Solutions, Department of Biological Sciences, National University of Singapore, Singapore
+
+Weile Wang c NASA Ames Research Center, Moffett Field, CA, USA
+
+Kazuhito Ichii d Center for Environmental Remote Sensing (CEReS), Chiba University, 1-33, Yayoi-cho, Inage-ku, Chiba 263-8522, Japan
+
+Yao Zhang e Sino-French Institute for Earth System Science, College of Urban and Environmental Sciences, Peking University, Beijing 100101, China
+
+Xiaoyang Zhang f Geospatial Sciences Center of Excellence, Department of Geography and Geospatial Sciences, South Dakota State University, Brookings, SD 57007, USA
 
 ## Correspondence
 

@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import replace
+from urllib.parse import urljoin
 
 import pytest
 from bs4 import BeautifulSoup
@@ -225,7 +226,9 @@ def test_arxiv_author_notes_pair_each_name_with_its_source_superscript():
     cursor = 0
     for mark in doc.select(".ltx_authors .ltx_personname > sup"):
         name = _words(str(mark.previous_sibling))
-        field = name + "<sup>" + mark.get_text(strip=True) + "</sup>"
+        italic = mark.select_one(":scope > .ltx_font_italic")
+        assert italic is not None and italic.get_text() == mark.get_text()
+        field = name + "<sup><em>" + italic.get_text(strip=True) + "</em></sup>"
         cursor = section.text.index(field, cursor) + len(field)
     assert section.text in _render(article)
 
@@ -525,6 +528,10 @@ def test_wrapped_source_list_items_keep_siblings_and_continuation(
     variant = _render(_variant(fixture, doc, tmp_path))
     assert variant == original
 
+    for item in items[2:]:
+        wrapper.append(item.extract())
+    assert _render(_variant(fixture, doc, tmp_path)) == original
+
     continuation = doc.new_tag("p")
     continuation.string = "Measurements continued between these two entries."
     items[1].insert_before(continuation)
@@ -685,3 +692,369 @@ def test_science_mixed_entries_and_multiple_citations_follow_their_number(tmp_pa
         assert markdown.count(third_text) == copies
         assert markdown.count(second_text) == (mode == "all")
         assert markdown.count(primary.raw) == (mode != "none")
+
+
+def test_tandf_one_column_algorithm_keeps_its_source_header():
+    from markdown_it import MarkdownIt
+
+    fixture, doc = _source("10.1080/08839514.2024.2375110")
+    table = doc.select_one("table[data-paper-fetch-hydrated-table=ut0001]")
+    heading = table.select_one("thead th").get_text(strip=True)
+    steps = [
+        cell.get_text(" ", strip=True).split()[0] for cell in table.select("tbody td")
+    ]
+    assert steps == ["(1)", "(2)", "(3)", "(4)"]
+    article = article_from_payload(build_article_from_fixture(fixture).to_dict())
+    [section] = [s for s in article.sections if heading in s.text]
+    for text in (section.text, _render(article)):
+        page = BeautifulSoup(MarkdownIt().enable("table").render(text), "lxml")
+        [header] = [h for h in page.select("th") if h.get_text(strip=True) == heading]
+        cells = header.find_parent("table").select("tbody td")
+        assert [c.get_text(" ", strip=True).split()[0] for c in cells] == steps
+
+
+def test_headerless_irregular_html_table_keeps_each_surviving_cell(tmp_path):
+    fixture, doc = _source("10.1080/08839514.2024.2375110")
+    table = doc.select_one("table[data-paper-fetch-hydrated-table=t0001]")
+    # An in-page table takes precedence over the hydrated viewer copy.
+    del table["data-paper-fetch-hydrated-table"]
+    table.thead.decompose()
+    table.select("tbody tr")[-1].find_all("td")[-1].decompose()
+    rows = [
+        "; ".join(c.get_text(" ", strip=True) for c in tr.find_all("td"))
+        for tr in table.select("tbody tr")
+    ]
+    assert len(rows) > 1
+    article = _variant(fixture, doc, tmp_path)
+    expected = "\n".join("- " + row for row in rows)
+    assert sum(expected in s.text for s in article.sections) == 1
+    assert _render(article).count(expected) == 1
+
+
+@pytest.mark.parametrize(
+    "doi", ["10.1371/journal.pone.0263725", "10.1016/j.agrformet.2024.109975"]
+)
+def test_xml_tables_keep_header_cells_without_data_rows(doi, tmp_path):
+    fixture = golden_corpus_fixture_for_doi(doi)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "xml")
+    table = source.select_one("table")
+    header = table.select_one("thead")
+    expected = [cell.get_text(" ", strip=True) for cell in header.select("th, entry")]
+    assert len(expected) > 1 and all(expected)
+    table.select_one("tbody").decompose()
+    article = _variant(fixture, source, tmp_path)
+    [section] = [s for s in article.sections if all(t in s.text for t in expected)]
+    for text in (section.text, _render(article)):
+        assert any(
+            all(t in line for t in expected)
+            for line in text.splitlines()
+            if line.lstrip().startswith("|")
+        )
+
+
+@pytest.mark.parametrize("ragged", [False, True], ids=["grid", "irregular"])
+def test_plos_first_data_row_can_equal_the_column_names(tmp_path, ragged):
+    from copy import deepcopy
+
+    fixture = golden_corpus_fixture_for_doi("10.1371/journal.pone.0263725")
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "xml")
+    table = source.select_one("table")
+    header = table.select_one("thead tr")
+    expected = [c.get_text(strip=True) for c in header.select("th")]
+    copy = deepcopy(header)
+    for cell in copy.select("th"):
+        cell.name = "td"
+    table.select_one("tbody tr").insert_before(copy)
+    if ragged:
+        table.select("tbody tr")[-1].select("td")[-1].decompose()
+    article = _variant(fixture, source, tmp_path)
+    [section] = [s for s in article.sections if all(t in s.text for t in expected)]
+    for text in (section.text, _render(article)):
+        if ragged:
+            row = "- " + "; ".join(f"{label}: {label}" for label in expected)
+            assert text.count(row) == 1
+        else:
+            rows = [
+                [cell.strip() for cell in line.strip().strip("|").split("|")]
+                for line in text.splitlines()
+                if line.lstrip().startswith("|")
+            ]
+            assert rows.count(expected) == 2
+
+
+def test_rsc_ungrouped_row_between_header_and_body_keeps_its_cells(tmp_path):
+    fixture, source = _source("10.1039/c4sc02365j")
+    table = source.select(".table-overflow > table")[1]
+    rows = table.select("tbody tr")
+    assert len(rows) >= 2 and table.select_one("[colspan], img")
+    # Move an existing row out of tbody without changing its source order.
+    row = rows[0].extract()
+    table.tbody.insert_before(row)
+    expected = [
+        c.get_text(" ", strip=True) for c in row.find_all("td", recursive=False)
+    ]
+    assert any(expected)
+    article = _variant(fixture, source, tmp_path)
+    for text in (_render(article), "\n".join(s.text for s in article.sections)):
+        page = BeautifulSoup(text, "lxml")
+        grids = [
+            grid
+            for grid in page.select("table")
+            if grid.select_one(":scope > thead + tr + tbody")
+        ]
+        assert len(grids) == 1
+        actual = grids[0].select(":scope > tr > td")
+        assert [c.get_text(" ", strip=True) for c in actual] == expected
+
+
+@pytest.mark.parametrize("doi", ["10.1063/5.0188905", "10.1098/rsos.150470"])
+def test_citation_metadata_fallback_keeps_source_fields_and_numbers(doi, tmp_path):
+    fixture, source = _source(doi)
+    panel = source.select_one(".ref-list")
+    assert panel.select(".ref")
+    metas = source.select('meta[name="citation_reference"]')
+    assert metas
+    # Both archives supply the visible list as well as the fallback records.
+    # Empty the panel and one metadata slot to exercise the numbered fallback.
+    panel.clear()
+    metas[1]["content"] = ""
+    article = _variant(fixture, source, tmp_path)
+    assert len(article.references) == len(metas) - 1
+    markdown = _render(article, refs="all")
+    for number, (meta, ref) in enumerate(
+        zip([metas[0], *metas[2:]], article.references, strict=True)
+    ):
+        index = 1 if number == 0 else number + 2
+        assert ref.raw.startswith(f"{index}. ")
+        fields = [
+            (key, _words(value))
+            for key, value in re.findall(
+                r"(citation_\w+)\s*=\s*(.*?)(?=;\s*citation_\w+\s*=|;?$)",
+                meta["content"].strip(),
+            )
+        ]
+        if not fields:
+            assert _words(ref.raw) == f"{index}. " + _words(meta["content"])
+            assert ref.raw in markdown
+            continue
+        titles = [value for key, value in fields if key == "citation_title"]
+        if titles:
+            assert _words(ref.title) == titles[0]
+        raw = _words(ref.raw)
+        position = 0
+        for key, value in fields:
+            if value and key != "citation_doi":
+                position = raw.index(value, position) + len(value)
+        assert ref.raw in markdown
+
+
+@pytest.mark.parametrize(
+    "doi,selector",
+    [
+        ("10.1080/15481603.2026.2667034", ".hlFld-Abstract table.listgroup"),
+        ("10.1080/17538947.2022.2137254", "table.listgroup"),
+    ],
+)
+def test_tandf_list_tables_keep_caption_and_explanation(doi, selector, tmp_path):
+    fixture, source = _source(doi)
+    table = source.select_one(selector)
+    rows = table.select("tr")
+    entries = [
+        _compact(row.select_one("td + td").get_text(" ", strip=True)) for row in rows
+    ]
+    caption = source.new_tag("caption")
+    caption.string = "Conditions for these measurements."
+    table.insert(0, caption)
+    # The first layout has a single-cell continuation. In the lettered layout
+    # a link wraps the bold title, and the label remains outside that link.
+    link = None
+    if table.find_parent(class_="hlFld-Abstract"):
+        continuation = source.new_tag("tr")
+        cell = source.new_tag("td", colspan="2")
+        continuation.append(cell)
+        rows[-1].insert_after(continuation)
+    else:
+        title = table.select_one("td + td p b")
+        link = source.new_tag("a", href="/data/vegetation-records")
+        title.wrap(link)
+        cell = source.new_tag("p")
+        table.insert_after(cell)
+    cell.string = "Measurements continued after the listed conditions."
+    article = _variant(fixture, source, tmp_path)
+    [section] = [s for s in article.sections if caption.string in s.text]
+    for text in (section.text, _render(article)):
+        visible = _compact(visible_markdown(text))
+        start, end = _compact(caption.string), _compact(cell.string)
+        assert visible.count(start) == visible.count(end) == 1
+        between = visible.split(start, 1)[1].split(end, 1)[0]
+        assert all(between.count(value) == 1 for value in entries)
+        positions = [between.index(value) for value in entries]
+        assert positions == sorted(positions)
+        if link is not None:
+            from markdown_it import MarkdownIt
+
+            rendered = BeautifulSoup(MarkdownIt().render(text), "lxml")
+            [anchor] = rendered.find_all(
+                "a", href=urljoin(fixture.source_url, link["href"])
+            )
+            assert anchor.strong.get_text(strip=True) == link.get_text(strip=True)
+            assert anchor.get_text(strip=True) == link.get_text(strip=True)
+            assert anchor.find_parent("li").get_text(" ", strip=True).startswith("a) ")
+
+
+def test_royal_keyword_panel_keeps_research_notes_beside_moved_terms(tmp_path):
+    fixture, source = _source("10.1098/rsos.150470")
+    group = source.select_one(".widget-SolrResourceMetadata .content-metadata-keywords")
+    terms = group.select("a.content-metadata--item")
+    note = source.new_tag("p")
+    note.append("The authors also used the ")
+    link = source.new_tag("a", href="/data/field-records")
+    link.string = "field records"
+    note.append(link)
+    terms[0].insert_after(note)
+    article = _variant(fixture, source, tmp_path)
+    assert article.metadata.keywords == [a.get_text(strip=True) for a in terms]
+    [section] = [
+        s for s in article.sections if note.get_text() in visible_markdown(s.text)
+    ]
+    assert section.kind == "front_matter"
+    assert (
+        _render(article).count(f"]({urljoin(fixture.source_url, link['href'])})") == 1
+    )
+
+
+@pytest.mark.parametrize(
+    "doi,paragraphs,control,wrapper_class",
+    [
+        (
+            "10.1063/5.0129134",
+            ".article-section-wrapper > p",
+            "a.download-slide",
+            "recommendations",
+        ),
+        (
+            "10.1021/acsomega.4c03987",
+            ".article-section-wrapper > p",
+            "a.download-slide",
+            "article-tools",
+        ),
+        (
+            "10.1093/beheco/arag047",
+            ".widget-ArticleFulltext p.chapter-para",
+            "a.download-slide",
+            "toolbar-wrap",
+        ),
+        (
+            "10.1080/17538947.2022.2137254",
+            ".NLM_sec > p",
+            "button.show-full-size",
+            "recommendations",
+        ),
+    ],
+)
+def test_publisher_control_classes_on_body_wrappers_preserve_source_prose(
+    doi, paragraphs, control, wrapper_class, tmp_path
+):
+    fixture, source = _source(doi)
+    first, second = source.select(paragraphs)[:2]
+    sentences = [
+        _words(next(t for t in p.strings if len(t.strip()) > 75))
+        for p in (first, second)
+    ]
+    viewer_action = _words(source.select_one(control).get_text(" ", strip=True))
+    wrapper = source.new_tag("div", attrs={"class": wrapper_class})
+    first.wrap(wrapper)
+    for article in (
+        build_article_from_fixture(fixture),
+        _variant(fixture, source, tmp_path),
+    ):
+        text = visible_markdown(_render(article))
+        assert viewer_action not in text
+        assert all(text.count(sentence) == 1 for sentence in sentences)
+        assert text.index(sentences[0]) < text.index(sentences[1])
+
+
+@pytest.mark.parametrize(
+    "doi",
+    [
+        "10.1021/acsomega.2c02828",
+        "10.1021/acsomega.3c06992",
+        "10.1021/acsomega.4c03987",
+        "10.1021/jacs.6c10062",
+        "10.1039/c4sc02365j",
+        "10.1039/d5gc03562g",
+        "10.1039/d5mh02051d",
+        "10.1039/d5sc03855c",
+    ],
+)
+def test_graphical_abstract_asset_and_inline_image_share_the_source_section(doi):
+    from paper_fetch.models.markdown import iter_markdown_images
+
+    fixture, source = _source(doi)
+    owner = source.select_one(".graphical-abstract")
+    label = owner.select_one(".graphical-abstract-label").get_text(strip=True)
+    image = owner.select_one(".fig-graphic img, .fig-section img")
+    expected = urljoin(fixture.source_url, image.get("data-src") or image["src"])
+    article = article_from_payload(build_article_from_fixture(fixture).to_dict())
+    (asset,) = [
+        a for a in article.assets if a.kind == "figure" and a.section == "abstract"
+    ]
+    assert expected in {asset.url, asset.source_url, asset.source_href}
+    assert any(a.kind == "figure" and a.section == "body" for a in article.assets)
+    (section,) = [
+        s for s in article.sections if s.kind == "abstract" and s.heading == label
+    ]
+    (inline,) = list(iter_markdown_images(section.text))
+    candidates = {
+        expected,
+        asset.path,
+        asset.download_url,
+        asset.url,
+        asset.original_url,
+    }
+    assert inline.url in candidates
+    assert sum(i.url in candidates for i in iter_markdown_images(_render(article))) == 1
+
+
+@pytest.mark.parametrize(
+    "doi,paragraphs,list_tag,classes,bibliography",
+    [
+        (
+            "10.1063/5.0129134",
+            "[id='81943805-content'] > p, [id='81943807-content'] > p",
+            "ol",
+            ["references"],
+            ".ref-list .ref",
+        ),
+        (
+            "10.1080/15481603.2026.2667034",
+            "#s0002-s2004 > p",
+            "ul",
+            ["references", "numeric-ordered-list"],
+            "#references-Section1 ul.references > li",
+        ),
+    ],
+)
+def test_reference_list_classes_on_main_text_keep_the_source_paragraphs(
+    doi, paragraphs, list_tag, classes, bibliography, tmp_path
+):
+    fixture, doc = _source(doi)
+    selected = [p for p in doc.select(paragraphs) if not p.find(True)]
+    assert len(selected) == 2
+    expected = [_words(p.get_text()) for p in selected]
+    reference_count = len(doc.select(bibliography))
+    assert reference_count > 1
+    for paragraph in selected:
+        item = paragraph.wrap(doc.new_tag("li"))
+        item.wrap(doc.new_tag(list_tag, attrs={"class": classes}))
+    article = _variant(fixture, doc, tmp_path)
+    assert len(article.references) == reference_count
+    for include_refs in ("all", "none"):
+        text = visible_markdown(_render(article, include_refs))
+        assert all(text.count(value) == 1 for value in expected)
+        assert text.index(expected[0]) < text.index(expected[1])
+    for value in expected:
+        assert any(
+            s.kind == "body" and value in visible_markdown(s.text)
+            for s in article.sections
+        )

@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9919
+token_estimate: 9940
 ---
 
 # The Kubo-Thermalization Correspondence
@@ -81,7 +81,7 @@ Quantum thermalization describes how interacting quantum systems relax toward th
 
 ![Figure 1](https://arxiv.org/html/2605.06666v1/Fig1.png)
 
-**Figure 1.** Kubo-Thermalization correspondence for a driven spin coupled to a thermal bath. (a) A spin-1/2 particle is immersed in a thermal bath at temperature $T$, and an external spin-flip term drives the quantum dynamics for a duration $t$ with a weak Rabi frequency $\Omega_{0}$. (b) (Top) Dynamical evolution of the magnetization $\mathcal{M}$ after initializing the spin in $\ket{\downarrow}$ and turning on a weak spin-flip field. (Bottom left) The short-time transition spectroscopy $R(\Delta)$, defined as the transition rate versus detuning, and $\Delta_{\text{p}}$ is its peak position. (Bottom right) The long-time steady-state magnetization $\mathcal{M}_{\infty}(\Delta)$, characterized by its zero crossing $\Delta_{0}$ (defined as $\mathcal{M}_{\infty}(\Delta_{0})=0$). Our central result, Eq. ([2](https://arxiv.org/html/2605.06666v1#S0.E2)), is a rigorous functional relation $\Delta_{0}=\mathcal{F}[R(\Delta)]$ that connects $\Delta_{0}$ to the spectrum $R(\Delta)$.
+**Figure 1.** **Kubo-Thermalization correspondence for a driven spin coupled to a thermal bath.** (**a**) A spin-1/2 particle is immersed in a thermal bath at temperature $T$, and an external spin-flip term drives the quantum dynamics for a duration $t$ with a weak Rabi frequency $\Omega_{0}$. (**b**) (Top) Dynamical evolution of the magnetization $\mathcal{M}$ after initializing the spin in $\ket{\downarrow}$ and turning on a weak spin-flip field. (Bottom left) The short-time transition spectroscopy $R(\Delta)$, defined as the transition rate versus detuning, and $\Delta_{\text{p}}$ is its peak position. (Bottom right) The long-time steady-state magnetization $\mathcal{M}_{\infty}(\Delta)$, characterized by its zero crossing $\Delta_{0}$ (defined as $\mathcal{M}_{\infty}(\Delta_{0})=0$). Our central result, Eq. ([2](https://arxiv.org/html/2605.06666v1#S0.E2)), is a rigorous functional relation $\Delta_{0}=\mathcal{F}[R(\Delta)]$ that connects $\Delta_{0}$ to the spectrum $R(\Delta)$.
 
 Determining the quantum dynamics of strongly correlated many-body systems is notoriously difficult: there is no universal route from the full, exponentially large Hilbert-space description to a compact, predictive theory. When such systems are driven weakly, however, Kubo’s linear-response framework and Fermi’s Golden Rule (FGR) \[[4](https://arxiv.org/html/2605.06666v1#bib.bib4), [5](https://arxiv.org/html/2605.06666v1#bib.bib5)\] provide a powerful simplification at short times: dynamical observables reduce to correlation functions evaluated on the initial equilibrium state. This viewpoint underpins much of modern spectroscopy, including ARPES \[[9](https://arxiv.org/html/2605.06666v1#bib.bib9), [10](https://arxiv.org/html/2605.06666v1#bib.bib10)\], neutron scattering \[[11](https://arxiv.org/html/2605.06666v1#bib.bib11)\], and Raman spectroscopy \[[12](https://arxiv.org/html/2605.06666v1#bib.bib12)\].
 
@@ -115,11 +115,11 @@ We call Eq. ([2](https://arxiv.org/html/2605.06666v1#S0.E2)) the *Kubo-Thermaliz
 
 ![Figure 2](https://arxiv.org/html/2605.06666v1/Fig2.png)
 
-**Figure 2.** Experimental platform and the Kubo-Thermalization correspondence on the BCS side. (a) (Left) Dilute spin-1/2 particles (blue spheres) consisting of <sup>6</sup>Li atoms interact with a bath composed of atoms prepared in a third state $\ket{\text{B}}$ (red spheres). The system is confined in a cylindrical optical box trap, in the presence of both a static tunable magnetic field $B_{0}$ and a radio-frequency (rf) field. (Middle) *In situ* optical density image of the spin-1/2 particles. (Right) Schematic of the level structure, showing that the bath atoms are unaffected by the rf drive that connects $\ket{\downarrow}$ and $\ket{\uparrow}$. (b) Interaction strengths between two spin states and the bath atoms ($k_{\text{F}}a_{\uparrow\text{B}}$ and $k_{\text{F}}a_{\downarrow\text{B}}$) as a function of $B_{0}$. The BCS and BEC regimes correspond to $a_{\uparrow\text{B}}<0$ and $a_{\uparrow\text{B}}>0$, respectively. (c) (Top) Linear-response spectrum $R_{\downarrow}(\Delta)$ (solid blue circles) measured at $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx-0.5$ \[indicated by the purple arrow in (b)\] with $\hbar\Omega_{0}\approx 0.017E_{\mathrm{F}}$ and $t=4\,\mathrm{ms}$ ($\Omega_{0}t\approx 2.5$). (Bottom) Steady-state magnetization $\mathcal{M}_{\infty}(\Delta)$ at the same magnetic field with $\hbar\Omega_{0}\approx 0.09E_{\mathrm{F}}$; in practice, $t=20\,\mathrm{ms}$ so that $\Omega_{0}t\approx 62$. The red solid line is Eq. ([1](https://arxiv.org/html/2605.06666v1#S0.E1)). The vertical red band and blue band mark the positions and uncertainties of $\Delta_{0}$ and $\Delta_{\text{p}}$, respectively.
+**Figure 2.** **Experimental platform and the Kubo-Thermalization correspondence on the BCS side.** (**a**) (Left) Dilute spin-1/2 particles (blue spheres) consisting of <sup>6</sup>Li atoms interact with a bath composed of atoms prepared in a third state $\ket{\text{B}}$ (red spheres). The system is confined in a cylindrical optical box trap, in the presence of both a static tunable magnetic field $B_{0}$ and a radio-frequency (rf) field. (Middle) *In situ* optical density image of the spin-1/2 particles. (Right) Schematic of the level structure, showing that the bath atoms are unaffected by the rf drive that connects $\ket{\downarrow}$ and $\ket{\uparrow}$. (**b**) Interaction strengths between two spin states and the bath atoms ($k_{\text{F}}a_{\uparrow\text{B}}$ and $k_{\text{F}}a_{\downarrow\text{B}}$) as a function of $B_{0}$. The BCS and BEC regimes correspond to $a_{\uparrow\text{B}}<0$ and $a_{\uparrow\text{B}}>0$, respectively. (**c**) (Top) Linear-response spectrum $R_{\downarrow}(\Delta)$ (solid blue circles) measured at $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx-0.5$ \[indicated by the purple arrow in (b)\] with $\hbar\Omega_{0}\approx 0.017E_{\mathrm{F}}$ and $t=4\,\mathrm{ms}$ ($\Omega_{0}t\approx 2.5$). (Bottom) Steady-state magnetization $\mathcal{M}_{\infty}(\Delta)$ at the same magnetic field with $\hbar\Omega_{0}\approx 0.09E_{\mathrm{F}}$; in practice, $t=20\,\mathrm{ms}$ so that $\Omega_{0}t\approx 62$. The red solid line is Eq. ([1](https://arxiv.org/html/2605.06666v1#S0.E1)). The vertical red band and blue band mark the positions and uncertainties of $\Delta_{0}$ and $\Delta_{\text{p}}$, respectively.
 
 ![Figure 3](acquisition/asset-evidence-2026-09-18/304e08a60c7619a117.svg)
 
-**Figure 3.** Testing the Kubo-Thermalization correspondence across the BCS-BEC crossover. (a) $R_{\downarrow}(\Delta)$ (blue circles, top), measured with $\hbar\Omega_{0}\approx 0.028E_{\mathrm{F}}$ and $t=4\,\mathrm{ms}$ ($\Omega_{0}t\approx 4$) and the steady-state magnetization $\mathcal{M}_{\infty}(\Delta)$ (red circles, bottom), measured with $\hbar\Omega_{0}\approx 0.27E_{\mathrm{F}}$ and $t=20\,\mathrm{ms}$ ($\Omega_{0}t\approx 195$). Both measurements are performed at $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx 0.5$. The vertical red and blue bands indicate the values and uncertainties of $\Delta_{0}$ and $\Delta_{\text{p}}$, respectively, and the red solid curve corresponds to Eq. ([1](https://arxiv.org/html/2605.06666v1#S0.E1)). (b) Difference $\Delta_{\text{p}}-\Delta_{0}$ versus the full width at half maximum $\Gamma$. The black dashed line represents a power-law fit in $\log$-$\log$ scale (see text). (c) Examples of linear-response spectra $R_{\downarrow}(\Delta)$ (filled circles) and $R_{\uparrow}(\Delta)$ (open diamonds) on the BCS side ($1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx-0.5$, in purple) and on the BEC side ($1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx 0.5$, in blue); note that the spectra on the BEC side are multiplied by $2$ for clarity. (d) $\Delta_{0}$ versus $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})$ (the binding energy $-\epsilon_{\mathrm{b}}$ is removed, see text). Red circles represent experimentally determined $\Delta_{0}$ directly from $\mathcal{M}_{\infty}$, while black squares show the predicted $\Delta_{0}$ computed from the symmetrized Kubo-Thermalization relation (see text) using the experimentally measured $R_{\uparrow}(\Delta)$ and $R_{\downarrow}(\Delta)$ as inputs.
+**Figure 3.** **Testing the Kubo-Thermalization correspondence across the BCS-BEC crossover.** (**a**) $R_{\downarrow}(\Delta)$ (blue circles, top), measured with $\hbar\Omega_{0}\approx 0.028E_{\mathrm{F}}$ and $t=4\,\mathrm{ms}$ ($\Omega_{0}t\approx 4$) and the steady-state magnetization $\mathcal{M}_{\infty}(\Delta)$ (red circles, bottom), measured with $\hbar\Omega_{0}\approx 0.27E_{\mathrm{F}}$ and $t=20\,\mathrm{ms}$ ($\Omega_{0}t\approx 195$). Both measurements are performed at $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx 0.5$. The vertical red and blue bands indicate the values and uncertainties of $\Delta_{0}$ and $\Delta_{\text{p}}$, respectively, and the red solid curve corresponds to Eq. ([1](https://arxiv.org/html/2605.06666v1#S0.E1)). (**b**) Difference $\Delta_{\text{p}}-\Delta_{0}$ versus the full width at half maximum $\Gamma$. The black dashed line represents a power-law fit in $\log$-$\log$ scale (see text). (**c**) Examples of linear-response spectra $R_{\downarrow}(\Delta)$ (filled circles) and $R_{\uparrow}(\Delta)$ (open diamonds) on the BCS side ($1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx-0.5$, in purple) and on the BEC side ($1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx 0.5$, in blue); note that the spectra on the BEC side are multiplied by $2$ for clarity. (**d**) $\Delta_{0}$ versus $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})$ (the binding energy $-\epsilon_{\mathrm{b}}$ is removed, see text). Red circles represent experimentally determined $\Delta_{0}$ directly from $\mathcal{M}_{\infty}$, while black squares show the predicted $\Delta_{0}$ computed from the symmetrized Kubo-Thermalization relation (see text) using the experimentally measured $R_{\uparrow}(\Delta)$ and $R_{\downarrow}(\Delta)$ as inputs.
 
 We explore the correspondence experimentally in an ultracold-atom platform: a spatially uniform gas of <sup>6</sup>Li atoms confined in an optical box trap \[[17](https://arxiv.org/html/2605.06666v1#bib.bib17), [13](https://arxiv.org/html/2605.06666v1#bib.bib13), [8](https://arxiv.org/html/2605.06666v1#bib.bib8)\] (Fig. [2](https://arxiv.org/html/2605.06666v1#S0.F2)a). The spin is encoded in two internal states of <sup>6</sup>Li, denoted $\ket{\uparrow}$ and $\ket{\downarrow}$, while the bath consists of atoms in a third state $\ket{\mathrm{B}}$. To realize the individual-spin scenario, we prepare highly imbalanced mixtures with spin fraction $x\equiv n_{\downarrow}^{(0)}/n_{\mathrm{B}}\ll 1$, where $n_{\downarrow}^{(0)}$ and $n_{\mathrm{B}}$ are the initial densities of spins and bath atoms. In practice, $x\lesssim 0.15$, making spin–spin interactions negligible and the back-action of the spins on the bath weak. The bath Fermi energy is $E_{\mathrm{F}}\approx 2\pi\hbar\times 6\,\mathrm{kHz}$, corresponding to a Fermi time $\tau_{\mathrm{F}}\equiv\hbar/E_{\mathrm{F}}\approx 25\,\mathrm{\mu s}$; the temperature of the bath is $T=0.25(2)\,T_{\mathrm{F}}$ with $T_{\mathrm{F}}=E_{\mathrm{F}}/k_{\mathrm{B}}$, and $k_{\mathrm{B}}$ is Boltzmann’s constant (see *Methods*).
 
@@ -139,7 +139,7 @@ In Fig. [3](https://arxiv.org/html/2605.06666v1#S0.F3)c, we show representative 
 
 ![Figure 4](https://arxiv.org/html/2605.06666v1/Fig4.png)
 
-**Figure 4.** The Kubo-Thermalization correspondence for the metastable (repulsive) branch. (a) Intensity map of $R_{\downarrow}(\Delta)$ across different interaction strengths $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})$. (b) Top panel: Linear-response spectrum $R_{\downarrow}(\Delta)$ (blue circles), measured with $\hbar\Omega_{0}\approx 0.003E_{\text{F}}$ and $t=12\,\mathrm{ms}$ ($\Omega_{0}t\approx 1.4$). Lower panel: steady-state magnetization $\mathcal{M}_{\infty}(\Delta)$ (red circles) measured with $\hbar\Omega_{0}\approx 0.27E_{\mathrm{F}}$ and $t=200\,\mathrm{ms}$ ($\Omega_{0}t\approx 1950$). Both measurements are performed at $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx 4.2$, shown for detunings near the repulsive polaron energy. Vertical red and blue bands mark the values and uncertainties of $\Delta_{0}$ and $\Delta_{\text{p}}$, respectively. (c) Deviation $\Delta_{\text{p}}-\Delta_{0}$ for the repulsive branch in the regime $1/(k_{\text{F}}a_{\uparrow\text{B}})\gg 1$. The gray horizontal line indicates $0$. Inset: Lifetime $\tau$ of the repulsive branch.
+**Figure 4.** **The Kubo-Thermalization correspondence for the metastable (repulsive) branch.** (**a**) Intensity map of $R_{\downarrow}(\Delta)$ across different interaction strengths $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})$. (**b**) Top panel: Linear-response spectrum $R_{\downarrow}(\Delta)$ (blue circles), measured with $\hbar\Omega_{0}\approx 0.003E_{\text{F}}$ and $t=12\,\mathrm{ms}$ ($\Omega_{0}t\approx 1.4$). Lower panel: steady-state magnetization $\mathcal{M}_{\infty}(\Delta)$ (red circles) measured with $\hbar\Omega_{0}\approx 0.27E_{\mathrm{F}}$ and $t=200\,\mathrm{ms}$ ($\Omega_{0}t\approx 1950$). Both measurements are performed at $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx 4.2$, shown for detunings near the repulsive polaron energy. Vertical red and blue bands mark the values and uncertainties of $\Delta_{0}$ and $\Delta_{\text{p}}$, respectively. (**c**) Deviation $\Delta_{\text{p}}-\Delta_{0}$ for the repulsive branch in the regime $1/(k_{\text{F}}a_{\uparrow\text{B}})\gg 1$. The gray horizontal line indicates $0$. Inset: Lifetime $\tau$ of the repulsive branch.
 
 Finally, we show that the Kubo-Thermalization correspondence remains valid on a metastable branch. To this end, we focus on the regime $1/(k_{\mathrm{F}}a_{\uparrow\mathrm{B}})\gg 1$, where a weakly repulsive Fermi polaron can be long-lived despite lying above the Feshbach-molecule ground state \[[22](https://arxiv.org/html/2605.06666v1#bib.bib22), [23](https://arxiv.org/html/2605.06666v1#bib.bib23)\]. In this limit the spectrum exhibits two branches (Fig. [4](https://arxiv.org/html/2605.06666v1#S0.F4)a): a metastable repulsive-polaron feature at $\Delta>0$ (highlighted by the rectangle) and an attractive molecular feature at $\Delta<0$. In the regime explored here, $R_{\downarrow}$ is sharply peaked at the repulsive-polaron energy so that we expect $\Delta_{0}\approx\Delta_{\text{p}}$. In Fig. [4](https://arxiv.org/html/2605.06666v1#S0.F4)b, we compare $R_{\downarrow}(\Delta)$ (blue circles) and $\mathcal{M}_{\infty}(\Delta)$ (red circles) near the repulsive-polaron energy for $1/(k_{\mathrm{F}}a_{\uparrow\mathrm{B}})\approx 4.2$. The extracted $\Delta_{0}$ coincides with $\Delta_{\mathrm{p}}$, consistent with the correspondence.
 
@@ -147,13 +147,13 @@ This measurement is delicate because it must satisfy competing constraints: inte
 
 In summary, this work has uncovered a fundamental and rigorous correspondence between short- and long-time many-body quantum dynamics. We established this result experimentally using tunable ultracold fermions over a wide range of interactions. Because this correspondence is general, it could find applications in other systems such as NMR \[[25](https://arxiv.org/html/2605.06666v1#bib.bib25)\], trapped ions \[[26](https://arxiv.org/html/2605.06666v1#bib.bib26)\], and Rydberg atom arrays \[[27](https://arxiv.org/html/2605.06666v1#bib.bib27)\], where similar quantum spin dynamics take place, thereby opening a new pathway to understanding quantum thermalization and its universal signatures in non-equilibrium dynamics.
 
-Acknowledgment. We thank Franklin Vivanco for contributions in the early stages of this project. We thank Xiaoling Cui, Qi Gu, and Tiangang Zhou for helpful discussions, and Nathan Apfel for comments on the manuscript. N.N. acknowledges support from the ARO (Grant No. W911NF-25-1-0285), the AFOSR (Grant No. FA9550-23-1-0605), the David and Lucile Packard Foundation, and the Alfred P. Sloan Foundation. H.Z. acknowledges support from the National Key Research and Development Program of China (Grant No. 2023YFA1406702), and the National Natural Science Foundation of China (Grant Nos. 12488301 and U23A6004). P.Z. acknowledges support from the National Natural Science Foundation of China (Grant Nos. 12374477), and the Shanghai Rising-Star Program (Grant No. 24QA2700300).
+**Acknowledgment.** We thank Franklin Vivanco for contributions in the early stages of this project. We thank Xiaoling Cui, Qi Gu, and Tiangang Zhou for helpful discussions, and Nathan Apfel for comments on the manuscript. N.N. acknowledges support from the ARO (Grant No. W911NF-25-1-0285), the AFOSR (Grant No. FA9550-23-1-0605), the David and Lucile Packard Foundation, and the Alfred P. Sloan Foundation. H.Z. acknowledges support from the National Key Research and Development Program of China (Grant No. 2023YFA1406702), and the National Natural Science Foundation of China (Grant Nos. 12488301 and U23A6004). P.Z. acknowledges support from the National Natural Science Foundation of China (Grant Nos. 12374477), and the Shanghai Rising-Star Program (Grant No. 24QA2700300).
 
 ## I Methods
 
 ### I.1 Preparation of highly imbalanced uniform Fermi gases
 
-We prepare an incoherent mixture of the first and third lowest Zeeman sublevels of <sup>6</sup>Li, denoted $\ket{\uparrow}$ and $\ket{\text{B}}$, in a red-detuned optical dipole trap. The impurity spin-$1/2$ states are encoded in the internal states $\ket{\uparrow}\equiv\ket{F=1/2,m_{F}=+1/2}$ and $\ket{\downarrow}\equiv\ket{F=1/2,m_{F}=-1/2}$, while the bath atoms occupy the state $\ket{\text{B}}\equiv\ket{F=3/2,m_{F}=-3/2}$ (the labels $\ket{F,m_{F}}$ refer to the corresponding states in the low-field basis). Following procedures similar to Ref. \[[8](https://arxiv.org/html/2605.06666v1#bib.bib8)\], we prepare a highly imbalanced mixture in a cylindrical optical box trap, with initial impurity fraction $x=n_{\downarrow}^{(0)}/n_{\text{B}}\lesssim 0.15$, at a magnetic field of $B\approx 700\,\mathrm{G}$. At this field, the impurity–bath interaction is weak for $\ket{\downarrow}$, with $k_{\mathrm{F}}a_{\downarrow\text{B}}\approx 0.2$. The gas is held for 400 ms to equilibrate, after which the magnetic field is ramped to its final value $B_{0}$ and the system is allowed to equilibrate for an additional 1 s before applying the rf drive. To initialize impurities in the $\ket{\uparrow}$ state, we apply a resonant 12 $\mu$s rf $\pi$ pulse at 700 G (where $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx-0.5$) to transfer all impurities from $\ket{\downarrow}$ to $\ket{\uparrow}$, and then repeat the same sequence.
+We prepare an incoherent mixture of the first and third lowest Zeeman sublevels of <sup><em>6</em></sup>Li, denoted $\ket{\uparrow}$ and $\ket{\text{B}}$, in a red-detuned optical dipole trap. The impurity spin-$1/2$ states are encoded in the internal states $\ket{\uparrow}\equiv\ket{F=1/2,m_{F}=+1/2}$ and $\ket{\downarrow}\equiv\ket{F=1/2,m_{F}=-1/2}$, while the bath atoms occupy the state $\ket{\text{B}}\equiv\ket{F=3/2,m_{F}=-3/2}$ (the labels $\ket{F,m_{F}}$ refer to the corresponding states in the low-field basis). Following procedures similar to Ref. \[[8](https://arxiv.org/html/2605.06666v1#bib.bib8)\], we prepare a highly imbalanced mixture in a cylindrical optical box trap, with initial impurity fraction $x=n_{\downarrow}^{(0)}/n_{\text{B}}\lesssim 0.15$, at a magnetic field of $B\approx 700\,\mathrm{G}$. At this field, the impurity–bath interaction is weak for $\ket{\downarrow}$, with $k_{\mathrm{F}}a_{\downarrow\text{B}}\approx 0.2$. The gas is held for 400 ms to equilibrate, after which the magnetic field is ramped to its final value $B_{0}$ and the system is allowed to equilibrate for an additional 1 s before applying the rf drive. To initialize impurities in the $\ket{\uparrow}$ state, we apply a resonant 12 $\mu$s rf $\pi$ pulse at 700 G (where $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})\approx-0.5$) to transfer all impurities from $\ket{\downarrow}$ to $\ket{\uparrow}$, and then repeat the same sequence.
 
 ### I.2 Measurement of $\Delta_{\text{p}}-\Delta_{0}$ versus interaction strength
 
@@ -161,7 +161,7 @@ In Extended Data Fig. [1](https://arxiv.org/html/2605.06666v1#S1.F1), we show $\
 
 ![Extended Data Figure 1](acquisition/asset-evidence-2026-09-18/c5298cae817829fb50.svg)
 
-**Extended Data Fig. 1:** Difference $\Delta_{\text{p}}-\Delta_{0}$ as a function of $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})$. Inset: $\hbar\Gamma/E_{\text{F}}$ extracted from a Lorentzian fit to $R_{\downarrow}(\Delta)$ versus $1/(k_{\text{F}}a_{\uparrow\text{B}})$.
+**Extended Data Fig. 1:** **Difference $\Delta_{\text{p}}-\Delta_{0}$ as a function of $1/(k_{\mathrm{F}}a_{\uparrow\text{B}})$.** Inset: $\hbar\Gamma/E_{\text{F}}$ extracted from a Lorentzian fit to $R_{\downarrow}(\Delta)$ versus $1/(k_{\text{F}}a_{\uparrow\text{B}})$.
 
 ### I.3 Measurement of $\chi$
 
@@ -169,7 +169,7 @@ In Extended Data Fig. [2](https://arxiv.org/html/2605.06666v1#S1.F2), we show th
 
 ![Extended Data Figure 2](acquisition/asset-evidence-2026-09-18/375d0c8eb3f6832ba6.svg)
 
-**Extended Data Fig. 2:** Verification of thermalization. Susceptibility $\chi\equiv(\partial\mathcal{M}_{\infty}/\partial(\hbar\Delta))|_{\Delta=\Delta_{0}}$ as a function of $1/(k_{\text{F}}a_{\uparrow\text{B}})$. The gray band is determined from the bath temperature $T/T_{\mathrm{F}}=0.25(2)$ (which is measured by time of flight of the bath component).
+**Extended Data Fig. 2:** **Verification of thermalization.** Susceptibility $\chi\equiv(\partial\mathcal{M}_{\infty}/\partial(\hbar\Delta))|_{\Delta=\Delta_{0}}$ as a function of $1/(k_{\text{F}}a_{\uparrow\text{B}})$. The gray band is determined from the bath temperature $T/T_{\mathrm{F}}=0.25(2)$ (which is measured by time of flight of the bath component).
 
 ### I.4 Derivation of the Kubo-Thermalization correspondence
 
@@ -330,60 +330,60 @@ Given its general nature, it is likely that the Kubo-Thermalization corresponden
 
 ## References (29 total, showing 29)
 
-- \[1\] Linden, N., Popescu, S., Short, A. J., Winter, A., Quantum mechanical evolution towards thermal equilibrium, Phys. Rev. E 79, 061103 (2009).
+- \[1\] Linden, N., Popescu, S., Short, A. J., Winter, A., Quantum mechanical evolution towards thermal equilibrium, *Phys. Rev. E* **79**, 061103 (2009).
 
-- \[2\] Nandkishore, R., Huse, D. A., Many-body localization and thermalization in quantum statistical mechanics, Annu. Rev. Condens. Matter Phys. 6, 15–38 (2015).
+- \[2\] Nandkishore, R., Huse, D. A., Many-body localization and thermalization in quantum statistical mechanics, *Annu. Rev. Condens. Matter Phys.* **6**, 15–38 (2015).
 
-- \[3\] Eisert, J., Friesdorf, M., Gogolin, C., Quantum many-body systems out of equilibrium, Nature Phys. 11, 124–130 (2015).
+- \[3\] Eisert, J., Friesdorf, M., Gogolin, C., Quantum many-body systems out of equilibrium, *Nature Phys.* **11**, 124–130 (2015).
 
-- \[4\] Fermi, E., Nuclear physics: a course given by Enrico Fermi at the University of Chicago (University of Chicago Press, 1950).
+- \[4\] Fermi, E., *Nuclear physics: a course given by Enrico Fermi at the University of Chicago* (University of Chicago Press, 1950).
 
-- \[5\] Kubo, R., Statistical-mechanical theory of irreversible processes. I. General theory and simple applications to magnetic and conduction problems, J. Phys. Soc. Jpn. 12, 570–586 (1957).
+- \[5\] Kubo, R., Statistical-mechanical theory of irreversible processes. I. General theory and simple applications to magnetic and conduction problems, *J. Phys. Soc. Jpn.* **12**, 570–586 (1957).
 
-- \[6\] Hu, H., Wang, J., Liu, X.-J., Theory of the Spectral Function of Fermi Polarons at Finite Temperature, Phys. Rev. Lett. 133, 083403 (2024).
+- \[6\] Hu, H., Wang, J., Liu, X.-J., Theory of the Spectral Function of Fermi Polarons at Finite Temperature, *Phys. Rev. Lett.* **133**, 083403 (2024).
 
-- \[7\] Mulkerin, B. C., Levinsen, J., Parish, M. M., Rabi oscillations and magnetization of a mobile spin-1/2 impurity in a Fermi sea, Phys. Rev. A 109, 023302 (2024).
+- \[7\] Mulkerin, B. C., Levinsen, J., Parish, M. M., Rabi oscillations and magnetization of a mobile spin-1/2 impurity in a Fermi sea, *Phys. Rev. A* **109**, 023302 (2024).
 
-- \[8\] Vivanco, F. J., et al., The strongly driven Fermi polaron, Nature Phys. 21, 564–569 (2025).
+- \[8\] Vivanco, F. J., *et al.*, The strongly driven Fermi polaron, *Nature Phys.* **21**, 564–569 (2025).
 
-- \[9\] Damascelli, A., Hussain, Z., Shen, Z.-X., Angle-resolved photoemission studies of the cuprate superconductors, Rev. Mod. Phys. 75, 473–541 (2003).
+- \[9\] Damascelli, A., Hussain, Z., Shen, Z.-X., Angle-resolved photoemission studies of the cuprate superconductors, *Rev. Mod. Phys.* **75**, 473–541 (2003).
 
-- \[10\] Boschini, F., Zonno, M., Damascelli, A., Time-resolved ARPES studies of quantum materials, Rev. Mod. Phys. 96, 015003 (2024).
+- \[10\] Boschini, F., Zonno, M., Damascelli, A., Time-resolved ARPES studies of quantum materials, *Rev. Mod. Phys.* **96**, 015003 (2024).
 
-- \[11\] Furrer, A., Mesot, J. F., Strässle, T., Neutron scattering in condensed matter physics, vol. 4 (World Scientific Publishing Company, 2009).
+- \[11\] Furrer, A., Mesot, J. F., Strässle, T., *Neutron scattering in condensed matter physics*, vol. 4 (World Scientific Publishing Company, 2009).
 
-- \[12\] Devereaux, T. P., Hackl, R., Inelastic light scattering from correlated electrons, Rev. Mod. Phys. 79, 175–233 (2007).
+- \[12\] Devereaux, T. P., Hackl, R., Inelastic light scattering from correlated electrons, *Rev. Mod. Phys.* **79**, 175–233 (2007).
 
-- \[13\] Navon, N., Smith, R. P., Hadzibabic, Z., Quantum gases in optical boxes, Nature Phys. 17, 1334–1341 (2021).
+- \[13\] Navon, N., Smith, R. P., Hadzibabic, Z., Quantum gases in optical boxes, *Nature Phys.* **17**, 1334–1341 (2021).
 
-- \[14\] Vale, C. J., Zwierlein, M., Spectroscopic probes of quantum gases, Nature Phys. 17, 1305–1315 (2021).
+- \[14\] Vale, C. J., Zwierlein, M., Spectroscopic probes of quantum gases, *Nature Phys.* **17**, 1305–1315 (2021).
 
-- \[15\] Leggett, A. J., et al., Dynamics of the dissipative two-state system, Rev. Mod. Phys. 59, 1 (1987).
+- \[15\] Leggett, A. J., *et al.*, Dynamics of the dissipative two-state system, *Rev. Mod. Phys.* **59**, 1 (1987).
 
-- \[16\] Chen, J., et al., Emergence of Fermi’s Golden Rule in the Probing of a Quantum Many-Body System, arXiv:2502.14867 (2025).
+- \[16\] Chen, J., *et al.*, Emergence of Fermi’s Golden Rule in the Probing of a Quantum Many-Body System, *arXiv:2502.14867* (2025).
 
-- \[17\] Mukherjee, B., et al., Homogeneous atomic Fermi gases, Phys. Rev. Lett. 118, 123401 (2017).
+- \[17\] Mukherjee, B., *et al.*, Homogeneous atomic Fermi gases, *Phys. Rev. Lett.* **118**, 123401 (2017).
 
-- \[18\] Chin, C., Grimm, R., Julienne, P., Tiesinga, E., Feshbach resonances in ultracold gases, Rev. Mod. Phys. 82, 1225–1286 (2010).
+- \[18\] Chin, C., Grimm, R., Julienne, P., Tiesinga, E., Feshbach resonances in ultracold gases, *Rev. Mod. Phys.* **82**, 1225–1286 (2010).
 
-- \[19\] Chevy, F., Mora, C., Ultra-cold polarized Fermi gases, Rep. Prog. Phys. 73, 112401 (2010).
+- \[19\] Chevy, F., Mora, C., Ultra-cold polarized Fermi gases, *Rep. Prog. Phys.* **73**, 112401 (2010).
 
-- \[20\] Massignan, P., Zaccanti, M., Bruun, G. M., Polarons, dressed molecules and itinerant ferromagnetism in ultracold Fermi gases, Rep. Prog. Phys. 77, 034401 (2014).
+- \[20\] Massignan, P., Zaccanti, M., Bruun, G. M., Polarons, dressed molecules and itinerant ferromagnetism in ultracold Fermi gases, *Rep. Prog. Phys.* **77**, 034401 (2014).
 
 - \[21\] We use a stronger drive to reach the steady state more rapidly (while still satisfying $\hbar\Omega_{0}\ll E_{\mathrm{F}}$) in order to minimize atom loss in the three-component mixture \[[24](https://arxiv.org/html/2605.06666v1#bib.bib24)\]. For all the data shown, the total impurity loss remains below $10\%$. We further verify that the extracted $\Delta_{0}$ is independent of the drive strength $\Omega_{0}$ over the explored parameter range.
 
-- \[22\] Cui, X., Zhai, H., Stability of a fully magnetized ferromagnetic state in repulsively interacting ultracold Fermi gases, Phys. Rev. A 81, 041602 (2010).
+- \[22\] Cui, X., Zhai, H., Stability of a fully magnetized ferromagnetic state in repulsively interacting ultracold Fermi gases, *Phys. Rev. A* **81**, 041602 (2010).
 
-- \[23\] Scazza, F., Zaccanti, M., Massignan, P., Parish, M. M., Levinsen, J., Repulsive Fermi and Bose polarons in quantum gases, Atoms 10, 55 (2022).
+- \[23\] Scazza, F., Zaccanti, M., Massignan, P., Parish, M. M., Levinsen, J., Repulsive Fermi and Bose polarons in quantum gases, *Atoms* **10**, 55 (2022).
 
-- \[24\] Schumacher, G. L., et al., Observation of anomalous decay of a polarized three-component Fermi gas, Nature Comm. 17, 174 (2026).
+- \[24\] Schumacher, G. L., *et al.*, Observation of anomalous decay of a polarized three-component Fermi gas, *Nature Comm.* **17**, 174 (2026).
 
-- \[25\] Du, J., Shi, F., Kong, X., Jelezko, F., Wrachtrup, J., Single-molecule scale magnetic resonance spectroscopy using quantum diamond sensors, Rev. Mod. Phys. 96, 025001 (2024).
+- \[25\] Du, J., Shi, F., Kong, X., Jelezko, F., Wrachtrup, J., Single-molecule scale magnetic resonance spectroscopy using quantum diamond sensors, *Rev. Mod. Phys.* **96**, 025001 (2024).
 
-- \[26\] Monroe, C., et al., Programmable quantum simulations of spin systems with trapped ions, Rev. Mod. Phys. 93, 025001 (2021).
+- \[26\] Monroe, C., *et al.*, Programmable quantum simulations of spin systems with trapped ions, *Rev. Mod. Phys.* **93**, 025001 (2021).
 
-- \[27\] Browaeys, A., Lahaye, T., Many-body physics with individually controlled Rydberg atoms, Nature Phys. 16, 132–142 (2020).
+- \[27\] Browaeys, A., Lahaye, T., Many-body physics with individually controlled Rydberg atoms, *Nature Phys.* **16**, 132–142 (2020).
 
-- \[28\] Knap, M., Abanin, D. A., Demler, E., Dissipative Dynamics of a Driven Quantum Spin Coupled to a Bath of Ultracold Fermions, Phys. Rev. Lett. 111, 265302 (2013).
+- \[28\] Knap, M., Abanin, D. A., Demler, E., Dissipative Dynamics of a Driven Quantum Spin Coupled to a Bath of Ultracold Fermions, *Phys. Rev. Lett.* **111**, 265302 (2013).
 
-- \[29\] Liu, W. E., Shi, Z.-Y., Levinsen, J., Parish, M. M., Radio-frequency response and contact of impurities in a quantum gas, Phys. Rev. Lett. 125, 065301 (2020).
+- \[29\] Liu, W. E., Shi, Z.-Y., Levinsen, J., Parish, M. M., Radio-frequency response and contact of impurities in a quantum gas, *Phys. Rev. Lett.* **125**, 065301 (2020).

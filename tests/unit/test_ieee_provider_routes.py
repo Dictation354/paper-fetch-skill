@@ -72,6 +72,16 @@ def _reference_page(start: int, count: int = 30) -> list[dict[str, object]]:
     ]
 
 
+def test_reference_and_landing_titles_keep_comparisons_and_inline_text():
+    title = "Samples with x < 1 and y > 2 in CO<sub>2</sub>"
+    record = _ieee_metadata._references_from_ieee_reference_payload(
+        {"references": [{"title": title, "text": title}]}
+    )[0]
+    landing = _ieee_metadata._merge_ieee_metadata({}, {"title": title}, "")
+    assert landing["title"] == record["title"] == "Samples with x < 1 and y > 2 in CO2"
+    assert record["raw"] == "Samples with x < 1 and y &gt; 2 in CO<sub>2</sub>"
+
+
 def test_ieee_reference_pagination_continues_past_twentieth_page() -> None:
     transport = _PagedReferenceTransport(lambda start: _reference_page(start))
 

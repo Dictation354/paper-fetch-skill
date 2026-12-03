@@ -85,7 +85,7 @@ def _prepare_objects(scope, soup, source_url, losses):
     from urllib.parse import urljoin
 
     from ..markdown.images import render_markdown_image
-    from ._ams_dom import _ams_full_image_src, _ams_gallery_href, _ams_inline_image
+    from ._ams_dom import _ams_inline_image
     from .atypon_browser_workflow.formulas import _normalize_display_formula_blocks
 
     _normalize_display_formula_blocks(scope, losses)
@@ -105,22 +105,16 @@ def _prepare_objects(scope, soup, source_url, losses):
             label = re.sub(r"^Fig\.\s*", "Figure ", label, flags=re.I)
         if image:
             target = (
-                _ams_gallery_href(obj)
-                or _ams_full_image_src(obj)
+                image.get("data-full-size")
                 or image.get("data-image-src")
                 or image.get("data-src")
                 or image.get("src")
             )
             if target:
+                url = urljoin(source_url, target)
                 block = soup.new_tag("div", attrs={"data-paper-fetch-markdown": "1"})
-                block.string = render_markdown_image(
-                    kind, label or kind.title(), urljoin(source_url, target)
-                )
+                block.string = render_markdown_image(kind, label or kind.title(), url)
                 image.replace_with(block)
-                for viewer in obj.select(
-                    ".image-wrapper > [data-popover], pf-box.figure-popover, pf-box.table-popover"
-                ):
-                    viewer.decompose()
         if label_node:
             label_node.name = "div"
             if label:
@@ -159,7 +153,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         HtmlQualityAssessor,
         require_source_html_fulltext,
     )
-    from ._ams_dom import _normalize_ams_dom, prepare_source_images
+    from ._ams_dom import _normalize_ams_dom, prepare_source_images, take_ams_keywords
     from ._html_section_markdown import (
         mark_source_selectors,
         render_source_sections,
@@ -181,10 +175,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         if id(n) in chosen and not any(id(p) in chosen for p in n.parents)
     ]
     references: list[dict[str, str | None]] = []
-    keywords = [
-        n.get_text(" ", strip=True)
-        for n in scope.select("#articleBody > .keywords > a")
-    ]
+    keywords = take_ams_keywords(scope, source_url)
     evidence: list[Section] = []
     sections = affiliation_sections(soup, source_url)
     losses = SemanticLosses()
@@ -237,7 +228,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
                     p.decompose()
         references.extend(take_references(root, source_url=source_url))
         prepare_source_images(root, source_url)
-        _normalize_ams_dom(root, source_sections=True)
+        _normalize_ams_dom(root, source_sections=True, source_url=source_url)
         _prepare_objects(root, soup, source_url, losses)
         sections.extend(
             render_source_sections(

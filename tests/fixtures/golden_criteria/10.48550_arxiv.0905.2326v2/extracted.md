@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 5785
+token_estimate: 5804
 ---
 
 # The Ultraviolet Behavior of ${{\cal N}=8}$ Supergravity at Four Loops
@@ -17,9 +17,9 @@ UCLA/09/TEP/09/47 SLAC–PUB–13608
 
 ## Author notes
 
-Z. Bern<sup>a</sup>, J. J. Carrasco<sup>a</sup>, L. J. Dixon<sup>b</sup>, H. Johansson<sup>a</sup>, and R. Roiban<sup>c</sup>:
+Z. Bern<sup><em>a</em></sup>, J. J. Carrasco<sup><em>a</em></sup>, L. J. Dixon<sup><em>b</em></sup>, H. Johansson<sup><em>a</em></sup>, and R. Roiban<sup><em>c</em></sup>:
 
-Affiliation: <sup>a</sup>Department of Physics and Astronomy, UCLA, Los Angeles, CA 90095-1547, USA <sup>b</sup>SLAC National Accelerator Laboratory, Stanford University, Stanford, CA 94309, USA <sup>c</sup>Department of Physics, Pennsylvania State University, University Park, PA 16802, USA
+Affiliation: <sup><em>a</em></sup>Department of Physics and Astronomy, UCLA, Los Angeles, CA 90095-1547, USA <sup><em>b</em></sup>SLAC National Accelerator Laboratory, Stanford University, Stanford, CA 94309, USA <sup><em>c</em></sup>Department of Physics, Pennsylvania State University, University Park, PA 16802, USA
 
 ## Abstract
 
@@ -27,7 +27,7 @@ We describe the construction of the complete four-loop four-particle amplitude o
 
 PACS: 04.65.+e, 11.15.Bt, 11.25.Db, 12.60.Jv
 
-An often-expressed sentiment is that point-like quantum field theories based on Einstein’s theory of General Relativity, including supersymmetric extensions thereof, are quantum mechanically inconsistent, due to either a proliferation of divergences associated with the dimensionful nature of Newton’s constant, or absence of unitarity. A series of recent computations has challenged this widely held belief. In particular, the three-loop four-graviton amplitude \[[1](https://arxiv.org/html/0905.2326v2#bib.bib1), [2](https://arxiv.org/html/0905.2326v2#bib.bib2)\] in ${{\cal N}=8}$ supergravity \[[3](https://arxiv.org/html/0905.2326v2#bib.bib3)\] exposes cancellations beyond those needed for ultraviolet (UV) finiteness at that order. Novel cancellations occur already in this theory \[[4](https://arxiv.org/html/0905.2326v2#bib.bib4), [5](https://arxiv.org/html/0905.2326v2#bib.bib5)\] at one loop, related \[[6](https://arxiv.org/html/0905.2326v2#bib.bib6), [7](https://arxiv.org/html/0905.2326v2#bib.bib7)\] to the remarkably good behavior of gravity tree amplitudes under large complex deformations of external momenta \[[8](https://arxiv.org/html/0905.2326v2#bib.bib8), [7](https://arxiv.org/html/0905.2326v2#bib.bib7)\], and to the unordered nature of gravity amplitudes \[[5](https://arxiv.org/html/0905.2326v2#bib.bib5)\]. The modern unitarity method \[[9](https://arxiv.org/html/0905.2326v2#bib.bib9)\] implies that extensive UV cancellations occur to all loop orders \[[10](https://arxiv.org/html/0905.2326v2#bib.bib10)\], for a class of terms obtained by isolating one-loop sub-amplitudes via generalized unitarity \[[11](https://arxiv.org/html/0905.2326v2#bib.bib11)\], leading to the proposal \[[6](https://arxiv.org/html/0905.2326v2#bib.bib6)\] that the multiloop UV cancellations trace back to the tree-level behavior. These surprising cancellations point to the possible perturbative UV finiteness of the theory.
+An often-expressed sentiment is that point-like quantum field theories based on Einstein’s theory of General Relativity, including supersymmetric extensions thereof, are quantum mechanically inconsistent, due to either a proliferation of divergences associated with the dimensionful nature of Newton’s constant, or absence of unitarity. A series of recent computations has challenged this widely held belief. In particular, the three-loop four-graviton amplitude \[[1](https://arxiv.org/html/0905.2326v2#bib.bib1), [2](https://arxiv.org/html/0905.2326v2#bib.bib2)\] in ${{\cal N}=8}$ supergravity \[[3](https://arxiv.org/html/0905.2326v2#bib.bib3)\] exposes cancellations beyond those needed for ultraviolet (UV) finiteness at that order. Novel cancellations occur already in this theory \[[4](https://arxiv.org/html/0905.2326v2#bib.bib4), [5](https://arxiv.org/html/0905.2326v2#bib.bib5)\] at one loop, related \[[6](https://arxiv.org/html/0905.2326v2#bib.bib6), [7](https://arxiv.org/html/0905.2326v2#bib.bib7)\] to the remarkably good behavior of gravity tree amplitudes under large complex deformations of external momenta \[[8](https://arxiv.org/html/0905.2326v2#bib.bib8), [7](https://arxiv.org/html/0905.2326v2#bib.bib7)\], and to the unordered nature of gravity amplitudes \[[5](https://arxiv.org/html/0905.2326v2#bib.bib5)\]. The modern unitarity method \[[9](https://arxiv.org/html/0905.2326v2#bib.bib9)\] implies that extensive UV cancellations occur to *all* loop orders \[[10](https://arxiv.org/html/0905.2326v2#bib.bib10)\], for a class of terms obtained by isolating one-loop sub-amplitudes via generalized unitarity \[[11](https://arxiv.org/html/0905.2326v2#bib.bib11)\], leading to the proposal \[[6](https://arxiv.org/html/0905.2326v2#bib.bib6)\] that the multiloop UV cancellations trace back to the tree-level behavior. These surprising cancellations point to the possible perturbative UV finiteness of the theory.
 
 Interestingly, M theory and string theory have also been used to argue both in favor of the finiteness of ${{\cal N}=8}$ supergravity \[[12](https://arxiv.org/html/0905.2326v2#bib.bib12)\], and that divergences are delayed through nine loops \[[13](https://arxiv.org/html/0905.2326v2#bib.bib13), [14](https://arxiv.org/html/0905.2326v2#bib.bib14)\]; issues involving the decoupling of certain massive states \[[15](https://arxiv.org/html/0905.2326v2#bib.bib15)\] remain in either case. The non-compact $E_{7(7)}$ duality symmetry of ${{\cal N}=8}$ supergravity \[[3](https://arxiv.org/html/0905.2326v2#bib.bib3), [16](https://arxiv.org/html/0905.2326v2#bib.bib16)\] may also play a role \[[7](https://arxiv.org/html/0905.2326v2#bib.bib7), [17](https://arxiv.org/html/0905.2326v2#bib.bib17)\], though this remains to be demonstrated. A mechanism rendering a point-like theory of quantum gravity ultraviolet finite would be novel and should have a profound impact on our understanding of gravity.
 
@@ -87,7 +87,7 @@ The KLT relations are valid in arbitrary dimensions. Thus, if the ${{\cal N}=4}$
 
 **Figure 3.** Evaluating these 11 cuts, along with 15 two-particle reducible cuts, suffices to uniquely determine the four-loop four-point amplitude. Each blob denotes a tree amplitude.
 
-Following the method of maximal cuts \[[28](https://arxiv.org/html/0905.2326v2#bib.bib28), [2](https://arxiv.org/html/0905.2326v2#bib.bib2)\], we first fix those coefficients of the $\widetilde{N}_{i}(l_{j},k_{j})$ that contribute when the number of cut propagators is maximal—13 in this case. We then consider cuts with 12 cut lines, fixing the coefficients that appear in terms proportional to single inverse propagators $l_{n}^{2}$ (i.e., contact terms). We continue this procedure down to nine cut lines, considering, in total, $2\,906$ distinct cuts. At this point, the resulting expression is complete, which we demonstrate using a set of 26 cuts, sufficient to completely determine any four-loop four-point amplitude in any massless theory. The 11 cuts that cannot be straightforwardly verified using lower-loop four-point amplitudes in two-particle cuts are shown in fig. [3](https://arxiv.org/html/0905.2326v2#S0.F3).
+Following the method of maximal cuts \[[28](https://arxiv.org/html/0905.2326v2#bib.bib28), [2](https://arxiv.org/html/0905.2326v2#bib.bib2)\], we first fix those coefficients of the $\widetilde{N}_{i}(l_{j},k_{j})$ that contribute when the number of cut propagators is maximal—13 in this case. We then consider cuts with 12 cut lines, fixing the coefficients that appear in terms proportional to single inverse propagators $l_{n}^{2}$ (*i.e.*, contact terms). We continue this procedure down to nine cut lines, considering, in total, $2\,906$ distinct cuts. At this point, the resulting expression is complete, which we demonstrate using a set of 26 cuts, sufficient to completely determine any four-loop four-point amplitude in any massless theory. The 11 cuts that cannot be straightforwardly verified using lower-loop four-point amplitudes in two-particle cuts are shown in fig. [3](https://arxiv.org/html/0905.2326v2#S0.F3).
 
 The UV properties of the amplitude are determined by the numerator polynomials $N_{i}$. We decompose them into expressions $N_{i}^{(m)}$ containing all terms with $m$ powers of loop momenta (and ${12-m}$ powers in the external momenta),
 
@@ -182,62 +182,62 @@ We thank Sergio Ferrara, Paul Howe, Harald Ita, David Kosower and Kelly Stelle f
 
 ## References (30 total, showing 30)
 
-- \[1\] Z. Bern, J. J. Carrasco, L. J. Dixon, H. Johansson, D. A. Kosower and R. Roiban, Phys. Rev. Lett. 98, 161303 (2007) \[hep-th/0702112\].
+- \[1\] Z. Bern, J. J. Carrasco, L. J. Dixon, H. Johansson, D. A. Kosower and R. Roiban, Phys. Rev. Lett. **98**, 161303 (2007) \[hep-th/0702112\].
 
-- \[2\] Z. Bern, J. J. M. Carrasco, L. J. Dixon, H. Johansson and R. Roiban, Phys. Rev. D 78, 105019 (2008) \[0808.4112 \[hep-th\]\].
+- \[2\] Z. Bern, J. J. M. Carrasco, L. J. Dixon, H. Johansson and R. Roiban, Phys. Rev. D **78**, 105019 (2008) \[0808.4112 \[hep-th\]\].
 
-- \[3\] E. Cremmer and B. Julia, Phys. Lett. B 80, 48 (1978); Nucl. Phys. B 159, 141 (1979).
+- \[3\] E. Cremmer and B. Julia, Phys. Lett. B **80**, 48 (1978); Nucl. Phys. B **159**, 141 (1979).
 
-- \[4\] Z. Bern, L. J. Dixon, M. Perelstein and J. S. Rozowsky, Nucl. Phys. B 546, 423 (1999) \[hep-th/9811140\]; Z. Bern, N. E. J. Bjerrum-Bohr and D. C. Dunbar, JHEP 0505, 056 (2005) \[hep-th/0501137\]; N. E. J. Bjerrum-Bohr, D. C. Dunbar, H. Ita, W. B. Perkins and K. Risager, JHEP 0612, 072 (2006) \[hep-th/0610043\].
+- \[4\] Z. Bern, L. J. Dixon, M. Perelstein and J. S. Rozowsky, Nucl. Phys. B **546**, 423 (1999) \[hep-th/9811140\]; Z. Bern, N. E. J. Bjerrum-Bohr and D. C. Dunbar, JHEP **0505**, 056 (2005) \[hep-th/0501137\]; N. E. J. Bjerrum-Bohr, D. C. Dunbar, H. Ita, W. B. Perkins and K. Risager, JHEP **0612**, 072 (2006) \[hep-th/0610043\].
 
-- \[5\] N. E. J. Bjerrum-Bohr and P. Vanhove, JHEP 0810, 006 (2008) \[0805.3682 \[hep-th\]\]; 0806.1726 \[hep-th\]; S. Badger, N. E. J. Bjerrum-Bohr and P. Vanhove, JHEP 0902, 038 (2009) \[0811.3405 \[hep-th\]\].
+- \[5\] N. E. J. Bjerrum-Bohr and P. Vanhove, JHEP **0810**, 006 (2008) \[0805.3682 \[hep-th\]\]; 0806.1726 \[hep-th\]; S. Badger, N. E. J. Bjerrum-Bohr and P. Vanhove, JHEP **0902**, 038 (2009) \[0811.3405 \[hep-th\]\].
 
-- \[6\] Z. Bern, J. J. Carrasco, D. Forde, H. Ita and H. Johansson, Phys. Rev. D 77, 025010 (2008) \[0707.1035 \[hep-th\]\].
+- \[6\] Z. Bern, J. J. Carrasco, D. Forde, H. Ita and H. Johansson, Phys. Rev. D **77**, 025010 (2008) \[0707.1035 \[hep-th\]\].
 
 - \[7\] N. Arkani-Hamed, F. Cachazo and J. Kaplan, 0808.1446 \[hep-th\].
 
-- \[8\] P. Benincasa, C. Boucher-Veronneau and F. Cachazo, JHEP 0711, 057 (2007) \[hep-th/0702032\]; N. Arkani-Hamed and J. Kaplan, JHEP 0804, 076 (2008) \[0801.2385 \[hep-th\]\]; A. Hall, Phys. Rev. D 77, 124004 (2008) \[0803.0215 \[hep-th\]\].
+- \[8\] P. Benincasa, C. Boucher-Veronneau and F. Cachazo, JHEP **0711**, 057 (2007) \[hep-th/0702032\]; N. Arkani-Hamed and J. Kaplan, JHEP **0804**, 076 (2008) \[0801.2385 \[hep-th\]\]; A. Hall, Phys. Rev. D **77**, 124004 (2008) \[0803.0215 \[hep-th\]\].
 
-- \[9\] Z. Bern, L. J. Dixon, D. C. Dunbar and D. A. Kosower, Nucl. Phys. B 425, 217 (1994) \[hep-ph/9403226\]; Nucl. Phys. B 435, 59 (1995) \[hep-ph/9409265\].
+- \[9\] Z. Bern, L. J. Dixon, D. C. Dunbar and D. A. Kosower, Nucl. Phys. B **425**, 217 (1994) \[hep-ph/9403226\]; Nucl. Phys. B **435**, 59 (1995) \[hep-ph/9409265\].
 
-- \[10\] Z. Bern, L. J. Dixon and R. Roiban, Phys. Lett. B 644, 265 (2007) \[hep-th/0611086\].
+- \[10\] Z. Bern, L. J. Dixon and R. Roiban, Phys. Lett. B **644**, 265 (2007) \[hep-th/0611086\].
 
-- \[11\] Z. Bern, L. J. Dixon and D. A. Kosower, Nucl. Phys. B 513, 3 (1998) \[hep-ph/9708239\]; JHEP 0408, 012 (2004) \[hep-ph/0404293\]; R. Britto, F. Cachazo and B. Feng, Nucl. Phys. B 725, 275 (2005) \[hep-th/0412103\].
+- \[11\] Z. Bern, L. J. Dixon and D. A. Kosower, Nucl. Phys. B **513**, 3 (1998) \[hep-ph/9708239\]; JHEP **0408**, 012 (2004) \[hep-ph/0404293\]; R. Britto, F. Cachazo and B. Feng, Nucl. Phys. B **725**, 275 (2005) \[hep-th/0412103\].
 
-- \[12\] G. Chalmers, hep-th/0008162; M. B. Green, J. G. Russo and P. Vanhove, JHEP 0702, 099 (2007) \[hep-th/0610299\].
+- \[12\] G. Chalmers, hep-th/0008162; M. B. Green, J. G. Russo and P. Vanhove, JHEP **0702**, 099 (2007) \[hep-th/0610299\].
 
-- \[13\] N. Berkovits, Phys. Rev. Lett. 98, 211601 (2007) \[hep-th/0609006\].
+- \[13\] N. Berkovits, Phys. Rev. Lett. **98**, 211601 (2007) \[hep-th/0609006\].
 
-- \[14\] M. B. Green, J. G. Russo and P. Vanhove, Phys. Rev. Lett. 98, 131602 (2007) \[hep-th/0611273\].
+- \[14\] M. B. Green, J. G. Russo and P. Vanhove, Phys. Rev. Lett. **98**, 131602 (2007) \[hep-th/0611273\].
 
-- \[15\] M. B. Green, H. Ooguri and J. H. Schwarz, Phys. Rev. Lett. 99, 041601 (2007) \[0704.0777 \[hep-th\]\].
+- \[15\] M. B. Green, H. Ooguri and J. H. Schwarz, Phys. Rev. Lett. **99**, 041601 (2007) \[0704.0777 \[hep-th\]\].
 
-- \[16\] L. Brink, S. S. Kim and P. Ramond, JHEP 0806, 034 (2008) \[0801.2993 \[hep-th\]\]; R. Kallosh and M. Soroush, Nucl. Phys. B 801, 25 (2008) \[0802.4106 \[hep-th\]\].
+- \[16\] L. Brink, S. S. Kim and P. Ramond, JHEP **0806**, 034 (2008) \[0801.2993 \[hep-th\]\]; R. Kallosh and M. Soroush, Nucl. Phys. B **801**, 25 (2008) \[0802.4106 \[hep-th\]\].
 
 - \[17\] R. Kallosh, 0903.4630 \[hep-th\].
 
-- \[18\] M. T. Grisaru, Phys. Lett. B 66, 75 (1977); E. T. Tomboulis, Phys. Lett. B 67, 417 (1977); S. Deser, J. H. Kay and K. S. Stelle, Phys. Rev. Lett. 38, 527 (1977); S. Ferrara and B. Zumino, Nucl. Phys. B 134, 301 (1978); P. S. Howe and K. S. Stelle, Int. J. Mod. Phys. A 4, 1871 (1989); N. Marcus and A. Sagnotti, Nucl. Phys. B 256, 77 (1985).
+- \[18\] M. T. Grisaru, Phys. Lett. B **66**, 75 (1977); E. T. Tomboulis, Phys. Lett. B **67**, 417 (1977); S. Deser, J. H. Kay and K. S. Stelle, Phys. Rev. Lett. **38**, 527 (1977); S. Ferrara and B. Zumino, Nucl. Phys. B **134**, 301 (1978); P. S. Howe and K. S. Stelle, Int. J. Mod. Phys. A **4**, 1871 (1989); N. Marcus and A. Sagnotti, Nucl. Phys. B **256**, 77 (1985).
 
-- \[19\] G. Bossard, P. S. Howe and K. S. Stelle, Gen. Rel. Grav. 41, 919 (2009) \[0901.4661 \[hep-th\]\].
+- \[19\] G. Bossard, P. S. Howe and K. S. Stelle, Gen. Rel. Grav. **41**, 919 (2009) \[0901.4661 \[hep-th\]\].
 
-- \[20\] Z. Bern, L. J. Dixon, D. C. Dunbar, M. Perelstein and J. S. Rozowsky, Nucl. Phys. B 530, 401 (1998) \[hep-th/9802162\].
+- \[20\] Z. Bern, L. J. Dixon, D. C. Dunbar, M. Perelstein and J. S. Rozowsky, Nucl. Phys. B **530**, 401 (1998) \[hep-th/9802162\].
 
-- \[21\] M. T. Grisaru and W. Siegel, Nucl. Phys. B 201, 292 (1982) \[Erratum-ibid. B 206, 496 (1982)\].
+- \[21\] M. T. Grisaru and W. Siegel, Nucl. Phys. B **201**, 292 (1982) \[Erratum-ibid. B **206**, 496 (1982)\].
 
-- \[22\] P. S. Howe and K. S. Stelle, Phys. Lett. B 554, 190 (2003) \[hep-th/0211279\].
+- \[22\] P. S. Howe and K. S. Stelle, Phys. Lett. B **554**, 190 (2003) \[hep-th/0211279\].
 
 - \[23\] aux/\* in the source of the arXiv version of this manuscript. \[0905.2326\].
 
-- \[24\] Z. Bern, M. Czakon, L. J. Dixon, D. A. Kosower and V. A. Smirnov, Phys. Rev. D 75, 085010 (2007) \[hep-th/0610248\].
+- \[24\] Z. Bern, M. Czakon, L. J. Dixon, D. A. Kosower and V. A. Smirnov, Phys. Rev. D **75**, 085010 (2007) \[hep-th/0610248\].
 
 - \[25\] Z. Bern, J. J. M. Carrasco, L. Dixon, H. Johansson and R. Roiban, in preparation.
 
-- \[26\] H. Kawai, D. C. Lewellen and S.-H. H. Tye, Nucl. Phys. B 269, 1 (1986).
+- \[26\] H. Kawai, D. C. Lewellen and S.-H. H. Tye, Nucl. Phys. B **269**, 1 (1986).
 
-- \[27\] Z. Bern, J. J. M. Carrasco and H. Johansson, Phys. Rev. D 78, 085011 (2008) \[0805.3993 \[hep-ph\]\].
+- \[27\] Z. Bern, J. J. M. Carrasco and H. Johansson, Phys. Rev. D **78**, 085011 (2008) \[0805.3993 \[hep-ph\]\].
 
-- \[28\] Z. Bern, J. J. M. Carrasco, H. Johansson and D. A. Kosower, Phys. Rev. D 76, 125020 (2007) \[0705.1864 \[hep-th\]\].
+- \[28\] Z. Bern, J. J. M. Carrasco, H. Johansson and D. A. Kosower, Phys. Rev. D **76**, 125020 (2007) \[0705.1864 \[hep-th\]\].
 
-- \[29\] A. A. Vladimirov, Theor. Math. Phys. 43, 417 (1980) \[Teor. Mat. Fiz. 43, 210 (1980)\]; N. Marcus and A. Sagnotti, Nuovo Cim. A 87, 1 (1985).
+- \[29\] A. A. Vladimirov, Theor. Math. Phys. **43**, 417 (1980) \[Teor. Mat. Fiz. **43**, 210 (1980)\]; N. Marcus and A. Sagnotti, Nuovo Cim. A **87**, 1 (1985).
 
-- \[30\] F. V. Tkachov, Phys. Lett. B 100, 65 (1981); K. G. Chetyrkin and F. V. Tkachov, Nucl. Phys. B 192, 159 (1981).
+- \[30\] F. V. Tkachov, Phys. Lett. B **100**, 65 (1981); K. G. Chetyrkin and F. V. Tkachov, Nucl. Phys. B **192**, 159 (1981).

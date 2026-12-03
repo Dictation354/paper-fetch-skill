@@ -8,10 +8,38 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 24790
+token_estimate: 25198
 ---
 
 # Variation in Effects of Non-Hodgkin Lymphoma Risk Factors According to the Human Leukocyte Antigen (*HLA*)*-DRB1\*01:01* Allele and Ancestral Haplotype 8.1
+
+## Running title
+
+Joint Associations with *HLA* in NHL Etiology
+
+## Affiliations
+
+Sophia S. Wang, Yani Lu, Leslie Bernstein: 1 Division of Cancer Etiology, Department of Population Sciences, Beckman Research Institute and City of Hope, Duarte, California, United States of America
+
+Nathaniel Rothman, Stephen J. Chanock, Lindsay M. Morton, Patricia Hartge: 2 Division of Cancer Epidemiology and Genetics, National Cancer Institute, National Institutes of Health (NIH), United States Department of Human Health Services (DHHS), Rockville, Maryland, United States of America
+
+Amr M. Abdou: 3 Department of Microbiology and Immunology, National Research Center, Cairo, Egypt
+
+James R. Cerhan: 4 Division of Epidemiology, College of Medicine, Mayo Clinic, Rochester, Minnesota, United States of America
+
+Anneclaire De Roos, Scott Davis: 5 Fred Hutchinson Cancer Research Center, University of Washington, Seattle, Washington, United States of America
+
+Richard K. Severson: 6 Department of Family Medicine and Public Health Sciences, Karmanos Cancer Institute, Wayne State University, Detroit, Michigan, United States of America
+
+Wendy Cozen: 7 Norris Comprehensive Cancer Center, University of Southern California, Los Angeles, California, United States of America
+
+## Editors
+
+Franca Fraternali: Editor
+
+## Affiliations
+
+Franca Fraternali: Kings College, London, United Kingdom
 
 ## Correspondence
 
@@ -71,7 +99,7 @@ alpha-Chlordane and PCB180 were measured from a subset of cases and controls fro
 
 Among controls, we calculated odds ratios (OR) and 95% confidence intervals (95% CI) for each risk factor with the dichotomized genotype, comparing the presence of a variant allele or haplotype with the absence of the allele or haplotype (Tables 1 and 2) using unconditional logistic regression. For ordinal risk factors with at least three values, we calculated the P-trend for a linear model.
 
-Table 1
+[Table 1](https://doi.org/10.1371/journal.pone.0026949.t001)
 
 Risk factor distribution (demographics and family/medical history) by *HLA-DRB1\*01:01* and AH 8.1 (*HLA-A\*01-B\*08-DR\*03-TNF-308A*) among controls in the NCI-SEER NHL multicenter case-control study (adjusted for age, education, sex, race, study center).
 
@@ -124,7 +152,7 @@ Risk factor distribution (demographics and family/medical history) by *HLA-DRB1\
 
 Abbreviations: AH 8.1: ancestral haplotype 8.1 (*HLA-A\*01-B\*08-DR\*03-TNF-308A*); HLA: human leukocyte antigen; NC:not calculated due to n<5 in cell; NCI-SEER: National Cancer Institute Surveillance, Epidemiology & End Results; TNF: tumor necrosis factor.
 
-Table 2
+[Table 2](https://doi.org/10.1371/journal.pone.0026949.t002)
 
 Risk factor distribution (anthropometrics, sunlight and environmental exposures) by *HLA-DRB1\*01:01* and AH 8.1 (*HLA-A\*01-B\*08-DR\*03-TNF-308A*) among controls in the NCI-SEER NHL multicenter case-control study (adjusted for age, education, sex, race, study center).
 
@@ -197,7 +225,7 @@ Among control participants, there was a two-fold association between those with 
 
 ### Effects stratified by HLA-DRB1\*01:01 (Tables 3 and 4)
 
-Table 3
+[Table 3](https://doi.org/10.1371/journal.pone.0026949.t003)
 
 Association (OR and 95% CI) for NHL, DLBCL, and follicular lymphoma for NHL-relevant risk factors (family/medical history and anthropometrics/diet), by *HLA-DRB1\*01:01* allele status and adjusted for age, education, sex, race, and study center.
 
@@ -244,7 +272,7 @@ Association (OR and 95% CI) for NHL, DLBCL, and follicular lymphoma for NHL-rele
 | <0.97                        | 131                          | 1.00 (reference)             | 33                    | 1.00 (reference)      |             | 41                 | 1.00 (reference)     | 10                  | 1.00 (reference)    |           | 32                      | 1.00 (reference)         | 12                       | 1.00 (reference)         |                |
 | ≥0.97                        | 67                           | **0.52 (0.35–0.77)**         | 20                    | 0.64 (0.34–1.20)      | 0.52        | 17                 | **0.46 (0.24–0.86)** | 6                   | 0.72 (0.25–2.10)    | 0.45      | 17                      | **0.52 (0.27–1.00)**     | 12                       | 1.10 (0.46–2.63)         | 0.15           |
 
-Table 4
+[Table 4](https://doi.org/10.1371/journal.pone.0026949.t004)
 
 Association (OR and 95% CI) for NHL, DLBCL, and follicular lymphoma for NHL-relevant risk factors (sunlight, environmental exposures), by *HLA-DRB1\*01:01* allele status and adjusted for age, education, sex, race, and study center.
 
@@ -285,7 +313,7 @@ For NHL, statistically significant interactions (p = 0.02) were observed bet
 
 ### Effects stratified by AH 8.1 (Tables 5 and 6)
 
-Table 5
+[Table 5](https://doi.org/10.1371/journal.pone.0026949.t005)
 
 Association (OR and 95% CI) for NHL, DLBCL, and follicular lymphoma for NHL-relevant risk factors (family/medical history and anthropometrics/diet), by AH 8.1 status (adjusted for age, education, sex, race, and study center).
 
@@ -332,7 +360,7 @@ Association (OR and 95% CI) for NHL, DLBCL, and follicular lymphoma for NHL-rele
 | <0.97                        | 130                          | 1.00 (reference)             | 27                    | 1.00 (reference)      |             | 39                 | 1.00 (reference)    | 11                  | 1.00 (reference)     |           | 35                      | 1.00 (reference)         | 7                        | 1.00 (reference)         |                |
 | ≥0.97                        | 72                           | **0.56 (0.38–0.84)**         | 11                    | **0.41 (0.19–0.89)**  | 0.43        | 18                 | 0.49 (0.26–0.93)    | 4                   | NC                   | NC        | 24                      | 0.69 (0.38–1.25)         | 2                        | NC                       | NC             |
 
-Table 6
+[Table 6](https://doi.org/10.1371/journal.pone.0026949.t006)
 
 Association (OR and 95% CI) for NHL, DLBCL, and follicular lymphoma for NHL-relevant risk factors (sunlight, environmental exposures), by AH 8.1 status (adjusted for age, education, sex, race, and study center).
 

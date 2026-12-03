@@ -210,6 +210,12 @@ def test_iop_archives_preserve_author_records_and_object_owners():
         )
         cards = source.select("#nav-dropdown-authors dt.author-list__name")
         front = [s for s in article.sections if s.kind == "front_matter"]
+        notices = source.select(".article-head > .linked-articles > p:has(a[href])")
+        assert [
+            source.select_one(section.source_selector)
+            for section in front[: len(notices)]
+        ] == notices
+        front = front[len(notices) :]
         assert [s.heading for s in front] == [
             n.get_text(" ", strip=True) for n in cards
         ]
@@ -340,3 +346,70 @@ def test_iop_research_list_in_references_named_section_stays_in_body(tmp_path):
             assert output.count(wording) == 1
             cursor = output.index(wording, cursor) + len(wording)
         assert "Please wait… references are loading." not in output
+
+
+def test_iop_header_correction_relation_precedes_the_article():
+    from urllib.parse import urljoin
+
+    from bs4 import BeautifulSoup
+
+    from tests.support.markdown_presentation import visible_markdown
+
+    fixture = golden_corpus_fixture_for_doi("10.1088/1748-9326/ab7d02")
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    notice = source.select_one("#page-content .article-head > .linked-articles > p")
+    article = build_article_from_fixture(fixture)
+    target = urljoin(fixture.source_url, notice.a["href"])
+    (retained,) = [s for s in article.sections if target in s.text]
+    assert (
+        retained.kind == "front_matter"
+        and source.select_one(retained.source_selector) is notice
+    )
+    assert visible_markdown(retained.text) == notice.get_text(" ", strip=True)
+    markdown = article.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    assert markdown.count(target) == 1
+    assert markdown.index(target) < markdown.index("## Abstract")
+    for control in source.select(".linked-articles--issue-nav a.linked-articles__btn"):
+        assert control.get_text(" ", strip=True) not in markdown
+
+
+def test_license_panel_retains_independent_notes_in_both_archives(tmp_path):
+    from bs4 import BeautifulSoup
+
+    from tests.golden_corpus import build_article_from_fixture as replay
+
+    for doi in (IOP_SAMPLE_DOI, IOP_PDF_FALLBACK_DOI):
+        fixture = golden_corpus_fixture_for_doi(doi)
+        source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+        panels = source.select(".article-content > .wd-jnl-art-license")
+        first = panels[0].select_one(".media-body > p")
+        license_link = first.select_one("a.webref")
+        last = panels[-1].select_one(".media-body")
+        original = build_article_from_fixture(fixture)
+        assert license_link.get_text(strip=True) not in original.to_ai_markdown(
+            max_tokens="full_text"
+        )
+
+        note = source.new_tag("a", href="https://example.org/observation-terms")
+        note.string = "The archived observations use a separate agreement."
+        first.append(note)
+        following = source.new_tag("p")
+        following.string = "The authors retain the corresponding maps."
+        last.append(following)
+        path = tmp_path / "article.html"
+        path.write_text(str(source))
+        binding = dict(fixture.baseline_input, path=str(path))
+        article = replay(
+            replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+        )
+        output = article.to_ai_markdown(max_tokens="full_text")
+        for field in (note.string, following.string):
+            assert output.count(field) == 1
+            assert any(
+                field in s.text for s in article.sections if s.kind == "back_matter"
+            )
+        assert output.index(note.string) < output.index(following.string)
+        assert f"]({note['href']})" in output
+        assert license_link.get_text(strip=True) not in output

@@ -6,10 +6,16 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10614
+token_estimate: 10688
 ---
 
 # Climate warming-induced phenology changes dominate vegetation productivity in Northern Hemisphere ecosystems
+
+## Affiliations
+
+Chaoya Dang, Zhenfeng Shao, Qingwei Zhuang, Gui Cheng, Jiaxin Qian a The State Key Laboratory of Information Engineering in Surveying, Mapping and Remote Sensing, Wuhan University, Wuhan 430079, China
+
+Xiao Huang b Department of Geosciences, University of Arkansas, Fayetteville, AR 72701, USA
 
 ## Correspondence
 

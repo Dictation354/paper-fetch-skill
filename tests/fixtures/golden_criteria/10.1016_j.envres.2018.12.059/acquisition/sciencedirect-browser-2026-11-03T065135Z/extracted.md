@@ -1,5 +1,23 @@
 # New approach to identifying proper thresholds for a heat warning system using health risk increments
 
+## Affiliations
+
+Yu-Ting Cheng, Shih-Chun Candice Lung a Research Center for Environmental Changes, Academia Sinica, Taipei 115, Taiwan
+
+Shih-Chun Candice Lung b Department of Atmospheric Sciences, National Taiwan University, Taipei, Taiwan
+
+Shih-Chun Candice Lung c Institute of Environmental Health, National Taiwan University, Taipei, Taiwan
+
+Jing-Shiang Hwang d Institute of Statistical Science, Academia Sinica, Taipei, Taiwan
+
+## Correspondence
+
+Shih-Chun Candice Lung ⁎ Correspondence to: Research Center for Environmental Changes, Academia Sinica, No. 128, Section 2, Academia Rd, Nangang, Taipei 11529, Taiwan.
+
+## Correspondence
+
+Jing-Shiang Hwang ⁎⁎ Corresponding author.
+
 ## Highlights
 
 <a id="elsevier-ab0015"></a>

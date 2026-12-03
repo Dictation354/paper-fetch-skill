@@ -84,8 +84,15 @@ def extract_authors(html_text: str) -> list[str]:
 
 
 def _normalize_lists(container: Tag) -> None:
+    def is_list(node: Tag) -> bool:
+        return node.name in {"ol", "ul"} or node.get("role") == "list"
+
     for listing in container.select('[role="list"]'):
-        items = listing.find_all(attrs={"role": "listitem"}, recursive=False)
+        items = [
+            item
+            for item in listing.select('[role="listitem"]')
+            if item.find_parent(is_list) is listing
+        ]
         labels = [item.find(class_="label", recursive=False) for item in items]
         ordered = bool(items) and all(
             label and re.fullmatch(r"\(?\d+[.)]?", label.get_text(strip=True))
@@ -107,9 +114,12 @@ BODY = (
     '#bodymatter, [property="articleBody"], .article__body, [data-extent="bodymatter"]'
 )
 SUPPLEMENTS = "#supplementary-materials, .core-supplementary-materials, .widget-ArticleDataSupplements"
+ARTICLE_INFORMATION = (
+    "#tab-information .core-article-notes, #tab-information .core-classifications"
+)
 ZONES = {
     "abstract": '#abstracts, section[role="doc-abstract"], section.abstract, #abstract',
-    "back_matter": '#backmatter, #acknowledgments, #acknowledgements, [role="doc-acknowledgments"], #bibliography, [role="doc-bibliography"], #tab-contributors .core-authors-notes, #tab-contributors .core-conflict, #tab-contributors .author-notes, #tab-contributors .core-authors [property=author] .content > .affiliations, #tab-information .core-article-notes, header .core-editor-notes, [data-type="appendix"]',
+    "back_matter": f'#backmatter, #acknowledgments, #acknowledgements, [role="doc-acknowledgments"], #bibliography, [role="doc-bibliography"], #tab-contributors .core-authors-notes, #tab-contributors .core-conflict, #tab-contributors .author-notes, #tab-contributors .core-authors [property=author] .content > .affiliations, {ARTICLE_INFORMATION}, header .core-editor-notes, [data-type="appendix"]',
     "data_availability": "#data-availability, .core-data-availability, .data-availability",
     "code_availability": "#code-availability, .code-availability",
     "supplementary": SUPPLEMENTS,
@@ -147,7 +157,7 @@ def _content_roots(article):
         for r in roots
         if not r.find_parent(class_="core-collateral")
         or r.find_parent(id="tab-contributors")
-        or r.css.match("#tab-information .core-article-notes")
+        or r.css.match(ARTICLE_INFORMATION)
     ]
 
 

@@ -6,10 +6,12 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14482
+token_estimate: 14489
 ---
 
 # Effectiveness Evaluation of Financing Platform Operation of Buildings Energy Saving Transformation Using ANP-Fuzzy in China: An Empirical Study
+
+Wanzhen Qiao<sup>\*</sup>
 
 School of Economics and Management, Tianjin Chengjian University, Tianjin 300384, China
 

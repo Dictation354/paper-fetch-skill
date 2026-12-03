@@ -12,12 +12,14 @@ from ..extraction.html.parsing import choose_parser
 from ._html_references import (
     SPRINGER_REFERENCE_CONTROLS,
     _candidate_reference_nodes,
+    _clean_reference_text,
     _reference_content_node,
-    _reference_content_text,
     _reference_doi,
     _reference_label,
     _reference_year,
 )
+from ._html_section_markdown import render_retained_text_from_html
+from ._reference_doi import reference_doi
 from ._springer_authors import extract_authors
 from ._springer_sections import (
     article_content_roots,
@@ -39,37 +41,38 @@ def _extract_references(reference_soup: Tag, source_url: str) -> list[dict]:
             ".c-article-references > li, :scope:is(ol,ul) > li, :scope > :is(ol,ul) > li"
         )
     references = []
-    seen = set()
     consumed_lists = {}
     for index, item in enumerate(items, start=1):
         content = _reference_content_node(item)
-        raw = _reference_content_text(content)
+        doi = _reference_doi(item, include_text=False)
+        for control in item.select(SPRINGER_REFERENCE_CONTROLS):
+            control.decompose()
+        raw = _clean_reference_text(
+            render_retained_text_from_html(content, source_url=source_url)
+        )
         if not raw:
             continue
         label = _reference_label(item, fallback_index=index)
-        if label is None or (label, raw) not in seen:
-            references.append(
-                {
-                    "label": label,
-                    "raw": raw,
-                    "doi": _reference_doi(item),
-                    "year": _reference_year(item, raw),
-                }
-            )
-            seen.add((label, raw))
+        references.append(
+            {
+                "label": label,
+                "raw": raw,
+                "doi": doi or reference_doi(raw),
+                "year": _reference_year(item, raw),
+            }
+        )
         if item.name == "li" and item.parent.name in {"ol", "ul"}:
             consumed_lists[id(item.parent)] = item.parent
         content.decompose()
-        if content is not item:
-            for control in item.select(SPRINGER_REFERENCE_CONTROLS):
-                control.decompose()
-            if item.name == "li":
-                item.unwrap()
+        if content is not item and item.name == "li":
+            item.unwrap()
     # Once citation items are delivered separately, residual notes can be
     # direct children of the list. Keep those nodes in their source order.
     for listing in consumed_lists.values():
         listing.name = "div"
-    for control in reference_soup.select(".c-article-references__download a[href]"):
+    for control in reference_soup.select(
+        ".c-article-references__download > a[data-track-action='download citation references'][href]"
+    ):
         control.decompose()
     return references
 

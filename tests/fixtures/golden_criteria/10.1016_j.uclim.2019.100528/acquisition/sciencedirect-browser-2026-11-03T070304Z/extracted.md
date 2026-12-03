@@ -1,5 +1,13 @@
 # A methodological assessment of extreme heat mortality modeling and heat vulnerability mapping in Dallas, Texas
 
+## Affiliations
+
+School of City & Regional Planning, Georgia Institute of Technology, Atlanta, GA, United States of America
+
+## Correspondence
+
+Evan Mallen ⁎ Corresponding author.
+
 ## Highlights
 
 <a id="elsevier-ab0010"></a>

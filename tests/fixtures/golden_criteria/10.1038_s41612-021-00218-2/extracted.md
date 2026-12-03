@@ -8,10 +8,22 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15347
+token_estimate: 15406
 ---
 
 # Northern Hemisphere drought risk in a warming climate
+
+### Daniel F. Balting
+
+[ORCID: orcid.org/0000-0001-9767-9256](https://orcid.org/0000-0001-9767-9256)
+
+### Amir AghaKouchak
+
+[ORCID: orcid.org/0000-0003-4689-8357](https://orcid.org/0000-0003-4689-8357)
+
+### Monica Ionita
+
+[ORCID: orcid.org/0000-0001-8240-4380](https://orcid.org/0000-0001-8240-4380)
 
 ## Abstract
 
@@ -346,7 +358,7 @@ The authors declare no competing interests.
 
 33. Cook, B. I. et al. Twenty-first century drought projections in the CMIP6 forcing scenarios. *Earths Future* **8**, e2019EF001461 (2020). https://doi.org/10.1029/2019ef001461
 
-34. IPCC. Climate Change 2013-The Physical Science Basis: Working Group I Contribution to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change. (Cambridge University Press, 2013). https://doi.org/10.1017/CBO9781107415324.
+34. IPCC. Climate Change 2013-The Physical Science Basis: Working Group I Contribution to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change. (Cambridge University Press, 2013). [https://doi.org/10.1017/CBO9781107415324](https://doi.org/10.1017/CBO9781107415324).
 
 35. Zhao, T. & Dai, A. The magnitude and causes of global drought changes in the twenty-first century under a low–moderate emissions scenario. *J. Clim.* **28**, 4490–4512 (2015). https://doi.org/10.1175/jcli-d-14-00363.1
 
@@ -386,34 +398,34 @@ The authors declare no competing interests.
 
 53. Haile, G. G. et al. Projected impacts of climate change on drought patterns over East Africa. *Earths Future* **8**, e2020EF001502 (2020). https://doi.org/10.1029/2020ef001502
 
-54. Mudelsee, M. Statistical analysis of climate extremes. (Cambridge University Press, 2020). https://doi.org/10.1017/9781139519441.
+54. Mudelsee, M. Statistical analysis of climate extremes. (Cambridge University Press, 2020). [https://doi.org/10.1017/9781139519441](https://doi.org/10.1017/9781139519441).
 
 55. Brooks, M. M. & Marron, J. S. Asymptotic optimality of the least-squares cross-validation bandwidth for kernel estimates of intensity functions. *Stoch. Process. Their Appl.* **38**, 157–165 (1991). https://doi.org/10.1016/0304-4149(91)90076-o
 
-56. Cox, D. R. & Lewis, P. A. W. The statistical analysis of series of events. (Springer Netherlands, 1966). https://doi.org/10.1007/978-94-011-7801-3.
+56. Cox, D. R. & Lewis, P. A. W. The statistical analysis of series of events. (Springer Netherlands, 1966). [https://doi.org/10.1007/978-94-011-7801-3](https://doi.org/10.1007/978-94-011-7801-3).
 
-57. Dix, M. et al. CSIRO-ARCCSS ACCESS-CM2 model output prepared for CMIP6 CMIP. (2019) https://doi.org/10.22033/ESGF/CMIP6.2281.
+57. Dix, M. et al. CSIRO-ARCCSS ACCESS-CM2 model output prepared for CMIP6 CMIP. (2019) [https://doi.org/10.22033/ESGF/CMIP6.2281](https://doi.org/10.22033/ESGF/CMIP6.2281).
 
-58. Ziehn, T. et al. CSIRO ACCESS-ESM1.5 model output prepared for CMIP6 CMIP. (2019) https://doi.org/10.22033/ESGF/CMIP6.2288.
+58. Ziehn, T. et al. CSIRO ACCESS-ESM1.5 model output prepared for CMIP6 CMIP. (2019) [https://doi.org/10.22033/ESGF/CMIP6.2288](https://doi.org/10.22033/ESGF/CMIP6.2288).
 
-59. Semmler, T. et al. AWI AWI-CM1.1MR model output prepared for CMIP6 CMIP. (2018) https://doi.org/10.22033/ESGF/CMIP6.359.
+59. Semmler, T. et al. AWI AWI-CM1.1MR model output prepared for CMIP6 CMIP. (2018) [https://doi.org/10.22033/ESGF/CMIP6.359](https://doi.org/10.22033/ESGF/CMIP6.359).
 
-60. EC-Earth Consortium (EC-Earth). EC-Earth-Consortium EC-Earth3 model output prepared for CMIP6 CMIP. (2019) https://doi.org/10.22033/ESGF/CMIP6.181.
+60. EC-Earth Consortium (EC-Earth). EC-Earth-Consortium EC-Earth3 model output prepared for CMIP6 CMIP. (2019) [https://doi.org/10.22033/ESGF/CMIP6.181](https://doi.org/10.22033/ESGF/CMIP6.181).
 
-61. EC-Earth Consortium (EC-Earth). EC-Earth-Consortium EC-Earth3-Veg model output prepared for CMIP6 CMIP. (2019) https://doi.org/10.22033/ESGF/CMIP6.642.
+61. EC-Earth Consortium (EC-Earth). EC-Earth-Consortium EC-Earth3-Veg model output prepared for CMIP6 CMIP. (2019) [https://doi.org/10.22033/ESGF/CMIP6.642](https://doi.org/10.22033/ESGF/CMIP6.642).
 
-62. Volodin, E. et al. INM INM-CM4-8 model output prepared for CMIP6 CMIP. (2019) https://doi.org/10.22033/ESGF/CMIP6.1422.
+62. Volodin, E. et al. INM INM-CM4-8 model output prepared for CMIP6 CMIP. (2019) [https://doi.org/10.22033/ESGF/CMIP6.1422](https://doi.org/10.22033/ESGF/CMIP6.1422).
 
-63. Volodin, E. et al. INM INM-CM5-0 model output prepared for CMIP6 CMIP. (2019) https://doi.org/10.22033/ESGF/CMIP6.1423.
+63. Volodin, E. et al. INM INM-CM5-0 model output prepared for CMIP6 CMIP. (2019) [https://doi.org/10.22033/ESGF/CMIP6.1423](https://doi.org/10.22033/ESGF/CMIP6.1423).
 
-64. Boucher, O., Denvil, S., Caubel, A. & Foujols, M. A. IPSL IPSL-CM6A-LR model output prepared for CMIP6 CMIP. (2018) https://doi.org/10.22033/ESGF/CMIP6.1534.
+64. Boucher, O., Denvil, S., Caubel, A. & Foujols, M. A. IPSL IPSL-CM6A-LR model output prepared for CMIP6 CMIP. (2018) [https://doi.org/10.22033/ESGF/CMIP6.1534](https://doi.org/10.22033/ESGF/CMIP6.1534).
 
-65. Tatebe, H. & Watanabe, M. MIROC MIROC6 model output prepared for CMIP6 CMIP. (2018) https://doi.org/10.22033/ESGF/CMIP6.881.
+65. Tatebe, H. & Watanabe, M. MIROC MIROC6 model output prepared for CMIP6 CMIP. (2018) [https://doi.org/10.22033/ESGF/CMIP6.881](https://doi.org/10.22033/ESGF/CMIP6.881).
 
-66. Jungclaus, J. et al. MPI-M MPIESM1.2-HR model output prepared for CMIP6 CMIP. (2019) https://doi.org/10.22033/ESGF/CMIP6.741.
+66. Jungclaus, J. et al. MPI-M MPIESM1.2-HR model output prepared for CMIP6 CMIP. (2019) [https://doi.org/10.22033/ESGF/CMIP6.741](https://doi.org/10.22033/ESGF/CMIP6.741).
 
-67. Wieners, K.-H. et al. MPI-M MPIESM1.2-LR model output prepared for CMIP6 CMIP. (2019) https://doi.org/10.22033/ESGF/CMIP6.742.
+67. Wieners, K.-H. et al. MPI-M MPIESM1.2-LR model output prepared for CMIP6 CMIP. (2019) [https://doi.org/10.22033/ESGF/CMIP6.742](https://doi.org/10.22033/ESGF/CMIP6.742).
 
-68. Yukimoto, S. et al. MRI MRI-ESM2.0 model output prepared for CMIP6 CMIP. (2019) https://doi.org/10.22033/ESGF/CMIP6.621.
+68. Yukimoto, S. et al. MRI MRI-ESM2.0 model output prepared for CMIP6 CMIP. (2019) [https://doi.org/10.22033/ESGF/CMIP6.621](https://doi.org/10.22033/ESGF/CMIP6.621).
 
-69. Schulzweida, U. CDO User Guide. (2019) https://doi.org/10.5281/ZENODO.3539275.
+69. Schulzweida, U. CDO User Guide. (2019) [https://doi.org/10.5281/ZENODO.3539275](https://doi.org/10.5281/ZENODO.3539275).

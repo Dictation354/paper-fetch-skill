@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11849
+token_estimate: 11885
 ---
 
 # Amazon deforestation causes strong regional warming
@@ -165,6 +165,11 @@ The authors declare no competing interest.
 Appendix 01 (PDF)
 
 [pnas.2309123120.sapp.pdf, PDF (1.28 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2309123120/suppl_file/pnas.2309123120.sapp.pdf)
+
+#### Classifications
+
+1. [Physical Sciences](https://www.pnas.org/topic/phys-sci)
+2. [Earth, Atmospheric, and Planetary Sciences](https://www.pnas.org/topic/earth-sci)
 
 #### Notes
 

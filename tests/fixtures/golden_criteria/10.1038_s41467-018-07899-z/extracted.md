@@ -8,10 +8,14 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16388
+token_estimate: 16408
 ---
 
 # A quasi-integral controller for adaptation of genetic modules to variable ribosome demand
+
+### Yili Qian
+
+[ORCID: orcid.org/0000-0002-1097-0401](https://orcid.org/0000-0002-1097-0401)
 
 ## Abstract
 
@@ -331,7 +335,7 @@ The authors declare no competing interests.
 
 31. Ang, J. & McMillen, D. R. Physical constraints on biological integral control design for homeostasis and sensory adaptation. *Biophys. J.* **104**, 505–515 (2013). https://doi.org/10.1016/j.bpj.2012.12.015
 
-32. Olsman, N. et al. Hard limits and performance tradeoffs in a class of sequestration feedback systems. *bioRxiv* (2017). Preprint at: https://www.biorxiv.org/content/early/2018/09/26/222042.
+32. Olsman, N. et al. Hard limits and performance tradeoffs in a class of sequestration feedback systems. *bioRxiv* (2017). Preprint at: [https://www.biorxiv.org/content/early/2018/09/26/222042](https://www.biorxiv.org/content/early/2018/09/26/222042).
 
 33. Purnick, P. E. M. & Weiss, R. The second wave of synthetic biology: from modules to systems. *Nat. Rev. Mol. Cell Biol.* **10**, 410–422 (2009). https://doi.org/10.1038/nrm2698
 
@@ -361,7 +365,7 @@ The authors declare no competing interests.
 
 46. Briat, C., Gupta, A. & Khammash, M. Antithetic proportional-integral feedback for reduced variance and improved control performance of stochastic reaction networks. *J. R. Soc. Interface* **15**, 20180079 (2018). https://doi.org/10.1098/rsif.2018.0079
 
-47. Lillacci, G., Aoki, S. K., Schweingruber, D. & Khammash, M. A synthetic integral feedback controller for robust tunable regulation in bacteria. *bioRxiv* (2017). Preprint at: https://www.biorxiv.org/content/early/2017/08/01/170951.
+47. Lillacci, G., Aoki, S. K., Schweingruber, D. & Khammash, M. A synthetic integral feedback controller for robust tunable regulation in bacteria. *bioRxiv* (2017). Preprint at: [https://www.biorxiv.org/content/early/2017/08/01/170951](https://www.biorxiv.org/content/early/2017/08/01/170951).
 
 48. Hsiao, V., de los Santos, E. L. C., Whitaker, W. R., Dueber, J. E. & Murray, R. M. Design and implementation of a biomolecular concentration tracker. *ACS Synth. Biol.* 4, (150–161 (2015).
 

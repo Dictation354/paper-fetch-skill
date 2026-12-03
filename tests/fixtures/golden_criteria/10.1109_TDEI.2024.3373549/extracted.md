@@ -8,12 +8,12 @@ source: "ieee_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10799
+token_estimate: 10811
 ---
 
 # Nonlinear Traits of Leakage Current and Dynamic Actions of Surface Discharges on Ice-Covered Insulators Under DC Voltages
 
-**Abstract.** In order to improve the technology for predicting flashover risks of ice-covered insulators, this article delves into the nonlinear characteristics of leakage current (LC) and the phase changes of arcing discharges. The dynamic relationship between them is analyzed quantitatively. The dc ice flashover experiment is conducted in the CIGELE artificial climate room. The dynamic characteristics of arcs during the dc ice flashover process were studied. The chaos of the LC time series is examined by estimating the maximum Lyapunov exponent ( ${L}_{\text {max}}$ ) using embedded space theory and the phase space reconstruction method. An analysis of the dynamic behavior of LC is conducted using recurrent plot (RP) technology, leading to the development of an index to quantify the regularity of the LC. A quantitative analysis of the cooperative relationship between the LC and arc length, as extracted through image processing, is performed, confirming the regular patterns of LC variation. The findings indicate that variations in the LC and arc length are effective in distinguishing between the three stages of ice flashover. ${L}_{\text {max}}$ exceeds zero at all stages, indicating the chaotic nature of the LC, which is most pronounced during the early phase of the second stage. RP technology provides a clear, dynamic visualization of icing insulator discharge behavior through graphic texture transformation. The nonlinear indexes, RR and DET, of LC, demonstrate an increase alongside the development of arc discharge, indicating a growth of the regular and deterministic components of the discharge. Additionally, there is a synchronous increase in the LC and arc length, with a clear correlation exhibited during the four arc extension periods (T1–T4). As the flashover approaches, the degree of fitting between them increases significantly.
+**Abstract.** In order to improve the technology for predicting flashover risks of ice-covered insulators, this article delves into the nonlinear characteristics of leakage current (LC) and the phase changes of arcing discharges. The dynamic relationship between them is analyzed quantitatively. The dc ice flashover experiment is conducted in the CIGELE artificial climate room. The dynamic characteristics of arcs during the dc ice flashover process were studied. The chaos of the LC time series is examined by estimating the maximum Lyapunov exponent (${L}_{\text {max}}$) using embedded space theory and the phase space reconstruction method. An analysis of the dynamic behavior of LC is conducted using recurrent plot (RP) technology, leading to the development of an index to quantify the regularity of the LC. A quantitative analysis of the cooperative relationship between the LC and arc length, as extracted through image processing, is performed, confirming the regular patterns of LC variation. The findings indicate that variations in the LC and arc length are effective in distinguishing between the three stages of ice flashover. ${L}_{\text {max}}$ exceeds zero at all stages, indicating the chaotic nature of the LC, which is most pronounced during the early phase of the second stage. RP technology provides a clear, dynamic visualization of icing insulator discharge behavior through graphic texture transformation. The nonlinear indexes, RR and DET, of LC, demonstrate an increase alongside the development of arc discharge, indicating a growth of the regular and deterministic components of the discharge. Additionally, there is a synchronous increase in the LC and arc length, with a clear correlation exhibited during the four arc extension periods (T1–T4). As the flashover approaches, the degree of fitting between them increases significantly.
 
 ## I. Introduction
 
@@ -67,8 +67,8 @@ At stage III, the electric field intensity at the arc head significantly increas
 
 Based on several flashover experiments, it is found that the discharge process of ice-covered insulators under positive dc voltage is, as shown in Fig. 4. First, the discharge mode is corona discharge, then the partial discharge arc appears between the steel foot strong field and the icicle of No.5 insulator, and develops to the grounding end \[Fig. 4(a)\], and then the arc appears between the icicle of the No.1 shed and the ice layer of the No.2 shed and spreads to the shed No.3 insulator. The joule thermal effect of current and arc heating causes the ice layer to melt, the air gap voltage to rise, and arc discharge to occur at the grounding end \[Fig. 4(b) and 4(c)\]. Then, the main discharge channel is formed from the ice layer of shed No.4 insulator to the surface of shed No.5 insulator icicle. There are many discharge channels in the development of the arc foot on the ice surface, and there are many branches near the contact point of the ice surface. At the same time, influenced by factors such as thermal buoyancy, electrostatic force, and collision ionization, the arc appears to have elongation, attenuation, bending, and floating, as shown in Fig. 4(g). When the arc column of the arc deviates greatly, the energy provided by the power supply for the arc plasma will be lower than the heat loss of the arc column, which will lead to a decrease in the temperature of the arc plasma and the conductivity of the arc column, and the equilibrium state of arc discharge cannot be maintained. At this time, the arc channel will be extinguished \[Fig. 4(g)–(i)\], or a new discharge path will be formed, which will lead to the arc attenuation. Through experiments, two ways of arc attenuation were found.
 
-- When the arc develops to the grounding end of the ice-covered insulator, the arc column gradually approaches the ice surface of the shed, and when it is about to touch the ice surface, a new bright white filamentary arc is generated and extends to the ice surface. The arc discharge channel between the original contact point and the new contact point quickly darkens until it disappears, and the radius of the arc column of the new discharge channel between the new contact point and the arc root is almost unchanged, and the brightness is improved \[Fig. 4(e)–(f)\]. Because the new discharge path connects the ice surface with the arc column, it is called “contact attenuation.”
-- With the development of the arc, the local arc between the sheds in the middle of the series insulator and the grounding terminal will be seriously deviated due to the influence of thermal buoyancy in the area with low plasma density. Several flashover experiments show that the new discharge path always forms at the arc column near the arc root and develops toward the arc column near the arc foot \[Fig. 4(j) and (k)\], the arc column is bridged, the original arc is transferred to the new path, the channel is enlarged, and the brightness becomes brighter \[Fig. 4(l)\]. The new path shortens the original arc column, and at this time, the arc development matches the power supply energy. During the attenuation process, the position of the arc root and arc foot basically remains unchanged, and the arc does not touch the ice surface, so it is called “noncontact attenuation.”
+1) When the arc develops to the grounding end of the ice-covered insulator, the arc column gradually approaches the ice surface of the shed, and when it is about to touch the ice surface, a new bright white filamentary arc is generated and extends to the ice surface. The arc discharge channel between the original contact point and the new contact point quickly darkens until it disappears, and the radius of the arc column of the new discharge channel between the new contact point and the arc root is almost unchanged, and the brightness is improved \[Fig. 4(e)–(f)\]. Because the new discharge path connects the ice surface with the arc column, it is called “contact attenuation.”
+2) With the development of the arc, the local arc between the sheds in the middle of the series insulator and the grounding terminal will be seriously deviated due to the influence of thermal buoyancy in the area with low plasma density. Several flashover experiments show that the new discharge path always forms at the arc column near the arc root and develops toward the arc column near the arc foot \[Fig. 4(j) and (k)\], the arc column is bridged, the original arc is transferred to the new path, the channel is enlarged, and the brightness becomes brighter \[Fig. 4(l)\]. The new path shortens the original arc column, and at this time, the arc development matches the power supply energy. During the attenuation process, the position of the arc root and arc foot basically remains unchanged, and the arc does not touch the ice surface, so it is called “noncontact attenuation.”
 
 ![Figure 4](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/94/10543207/10459335/liu4abcdefghijkl-3373549-large.gif)
 
@@ -99,51 +99,51 @@ The magnitude of the Lyapunov exponent indicates the exponential rate of converg
 
 This article employs a small data quantity method to calculate the maximum Lyapunov exponent ($L_{\mathrm {max}}$) of chaotic time series<sup>13</sup>. Compared to the traditional Wolf method<sup>14</sup>, it does not require the calculation of the entire Lyapunov exponent spectrum of the time series. It only needs to determine the chaotic nature based on whether $L_{\mathrm {max}}$ is greater than 0. The small data quantity method, therefore, has higher computational efficiency and accuracy. The calculation steps are as follows.
 
-- *Calculating Time Delay* $\tau$ *and Embedding Dimension m:* The time delay of the chaotic time series LC is $\tau$, and the embedding dimension is *m*. According to the time-domain characteristics of LC, Takens’ embedding theorem is applied to reconstruct its time series. According to Takens’ phase space reconstruction theory<sup>15</sup>, the reconstructed phase space of the time series LC is represented by the points $X_{i}$
-  $$
-  \begin{align*}&\hspace {-.5pc} X_{i} =\left ({x_{i},x_{i+\tau },\ldots,x_{i+(m-1)\tau } }\right),\quad X_{i} \in R^{m} \\&\hspace {-2pc} (i=1,2, \ldots,M). \tag{2}\end{align*}
-  $$
-  Among them, *N* represents the size of the dataset, where $N=M+(m-1)\tau$. The C-C **method** is used to determine the value of $\tau$ and *m*. The steps are as follows.
+1) *Calculating Time Delay* $\tau$ *and Embedding Dimension m:* The time delay of the chaotic time series LC is $\tau$, and the embedding dimension is *m*. According to the time-domain characteristics of LC, Takens’ embedding theorem is applied to reconstruct its time series. According to Takens’ phase space reconstruction theory<sup>15</sup>, the reconstructed phase space of the time series LC is represented by the points $X_{i}$
+   $$
+   \begin{align*}&\hspace {-.5pc} X_{i} =\left ({x_{i},x_{i+\tau },\ldots,x_{i+(m-1)\tau } }\right),\quad X_{i} \in R^{m} \\&\hspace {-2pc} (i=1,2, \ldots,M). \tag{2}\end{align*}
+   $$
+   Among them, *N* represents the size of the dataset, where $N=M+(m-1)\tau$. The C-C **method** is used to determine the value of $\tau$ and *m*. The steps are as follows.
 
-  - a) First, define the correlation integral of the embedded time series:
-    $$
-    \begin{align*}&\hspace {-.5pc} C(m,N,r,t)\!=\!\frac {2}{M(M-1)}\!\sum _{I\le i\le j\le M} \theta (r-d_{ij}) \\&\hspace {-4pc} r >0 \tag{3}\end{align*}
-    $$
-    where, $d_{ij} =\| {X_{i} -X_{j}} \|$, when $x < 0$, $\theta (x)=0$. When $x\ge 0$, $\theta (x)=1$. Vectors in phase space that are less than *r* apart (the distance between $X_{i}$) are referred to as correlation vectors. The proportion of these correlation vectors among all $M(M-1)$ possible pairs is defined as the correlation integral $C(m, N, r, t)$. The study of the C-C algorithm is related to the function *S*
-    $$
-    \begin{equation*} S(m,N,r,t)=C(m,N,r,t)-C^{m}(1,N,r,t). \,\, \tag{4}\end{equation*}
-    $$
-  - b) To select the appropriate $\tau$, the time series is divided into *t* subsequences
-    $$
-    \begin{align*} S(m,N,r,t)=&\frac {1}{t}\sum _{s=1}^{t} \left \{{\vphantom {\left.{-\,C_{s}^{m} (1,N/t,r,t) }\right \}} C_{s} (m,N/t,r,t)}\right. \\&\qquad \quad \left.{-\,C_{s}^{m} (1,N/t,r,t) }\right \}\quad \tag{5}\end{align*}
-    $$
-    when $N\to \infty$
-    $$
-    \begin{align*} S(m,r,t)=\frac {1}{t}\sum _{s=1}^{t} {\left \{{{C_{s} (m,r,t)-C_{s}^{m} (1,r,t)} }\right \}}. \tag{6}\end{align*}
-    $$
-    when processing actual sequences, the zero crossing points of $S(m, r, t)$ or the time corresponding to the smallest difference in ${S(m, r, t)}$ for different radii are selected as local maximum time intervals. The difference between the maximum and minimum values of *r* is defined as
-    $$
-    \begin{align*}&\hspace {-.5pc} \Delta S(m,t)=\max \left \{{{S(m,r_{j},t,N)} }\right \} \\&\hspace {-4pc} -\min \left \{{ {S(m,r_{j},t,N)} }\right \}. \tag{7}\end{align*}
-    $$
-  - c) According to the statistical conclusion, let *m* = 2, 3, 4, 5, $r_{j} ={i\sigma }/{2}$, $i= 1, 2, 3, 4$. The formula is as follows:
-    $$
-    \begin{align*} \overline S (t)&=\frac {1}{16}\sum _{m=2}^{5} {\sum _{j=1}^{4} {S(m,r_{j},t)}} \tag{8}\\ \Delta \overline S (t)&=\frac {1}{4}\sum _{m=2}^{5} {\Delta S(m,t)} \tag{9}\\ S_{\textrm {cor}} (t)&=\Delta \overline S (t)+\left |{ {\overline S (t)} }\right |. \tag{10}\end{align*}
-    $$
-    Fig. 6 shows three corresponding curves for [(8)–(10)](https://ieeexplore.ieee.org/rest/document/10459335/?logAccess=true#deqn8-deqn10). Taking the LC data of the third stage under positive voltage as an example, the time $\tau$ = 14 s corresponding to the first zero point of $\overline S (t)$ or the first local minimum point of $\Delta \overline S (t)$ is the appropriate delay time. The minimum value point of $S_{cor} (t)$, $\tau _{w}$ = 28 s, is the selected time window value, from $\tau _{w} =(m-1)\tau$, which we can obtain ${m}$ = 3. Similarly, for the first and second stages under +75 kV, the respective values of t are 15 and 10 s, and the values of *m* are 3 and 4.
-- *Reconstruct the Phase Space:* Reconstruct the phase space based on $\tau$ and $m\{X_{j},\, j= 1,2\ldots,M\}$.
-- *Find the Nearest Neighbor Point:* Find the nearest neighbor point $X_{\hat {j}}$ for each point $X_{j}$ in the phase space and impose a constraint on transient separation, i.e.,
-  $$
-  \begin{equation*} d_{j} (0)=\min \left \|{ {X_{j} -X_{\hat {j}}} }\right \|,\quad \left |{ {j-\hat {j}} }\right |>T. \tag{11}\end{equation*}
-  $$
-- *Calculate the Distance Between the Neighboring Points:* For each point $X_{j}$ in the phase space, calculate the distance between the pair of neighboring points after the <em>i</em>th discrete time step as
-  $$
-  \begin{align*}&\hspace {-.5pc} d(j)=\left |{ {X_{j+i} -X_{\hat {j}+i}} }\right | \\&\hspace {-2pc} i=1,2,\ldots,\min \left ({M-j,M-\hat {j}}\right). \tag{12}\end{align*}
-  $$
-- <em>Calculate the Value of lnd<sub><em>j</em></sub>(i):</em> For each *i*, calculate the average value of $\ln d_{j}(i)$ for all *j* as $y(i)$
-  $$
-  \begin{equation*} y(i)=\frac {1}{ph}\sum _{j=1}^{p} {\ln d_{j} (i)}. \tag{13}\end{equation*}
-  $$
-  In [(13)](https://ieeexplore.ieee.org/rest/document/10459335/?logAccess=true#deqn13), *p* represents the number of nonzero $\ln d_{j}(i)$. A regression line is fit using the least squares method, and the slope of this line represents the $L_{\mathrm {max}}$. Fig. 7 illustrates that in each stage of the icing flashover process, $L_{\mathrm {max}}$ exceeds 0, implying that the LC time series of the icing insulator flashover process exhibits chaotic behavior and can be analyzed using chaos analysis. Fig. 7 demonstrates a decreasing trend of $L_{\mathrm {max}}$ from the first to the second stage, followed by an increasing trend from the second to the third stage. This variation indicates that the second stage exhibits the most pronounced chaotic characteristics of surface discharge on the icing insulator, primarily due to the prevalence of corona discharge; however, as LC increases, a transient and unstable occurrence of local arc discharge emerges, thereby intensifying the nonlinearity of the LC time series.
+   - a) First, define the correlation integral of the embedded time series:
+     $$
+     \begin{align*}&\hspace {-.5pc} C(m,N,r,t)\!=\!\frac {2}{M(M-1)}\!\sum _{I\le i\le j\le M} \theta (r-d_{ij}) \\&\hspace {-4pc} r >0 \tag{3}\end{align*}
+     $$
+     where, $d_{ij} =\| {X_{i} -X_{j}} \|$, when $x < 0$, $\theta (x)=0$. When $x\ge 0$, $\theta (x)=1$. Vectors in phase space that are less than *r* apart (the distance between $X_{i}$) are referred to as correlation vectors. The proportion of these correlation vectors among all $M(M-1)$ possible pairs is defined as the correlation integral $C(m, N, r, t)$. The study of the C-C algorithm is related to the function *S*
+     $$
+     \begin{equation*} S(m,N,r,t)=C(m,N,r,t)-C^{m}(1,N,r,t). \,\, \tag{4}\end{equation*}
+     $$
+   - b) To select the appropriate $\tau$, the time series is divided into *t* subsequences
+     $$
+     \begin{align*} S(m,N,r,t)=&\frac {1}{t}\sum _{s=1}^{t} \left \{{\vphantom {\left.{-\,C_{s}^{m} (1,N/t,r,t) }\right \}} C_{s} (m,N/t,r,t)}\right. \\&\qquad \quad \left.{-\,C_{s}^{m} (1,N/t,r,t) }\right \}\quad \tag{5}\end{align*}
+     $$
+     when $N\to \infty$
+     $$
+     \begin{align*} S(m,r,t)=\frac {1}{t}\sum _{s=1}^{t} {\left \{{{C_{s} (m,r,t)-C_{s}^{m} (1,r,t)} }\right \}}. \tag{6}\end{align*}
+     $$
+     when processing actual sequences, the zero crossing points of $S(m, r, t)$ or the time corresponding to the smallest difference in ${S(m, r, t)}$ for different radii are selected as local maximum time intervals. The difference between the maximum and minimum values of *r* is defined as
+     $$
+     \begin{align*}&\hspace {-.5pc} \Delta S(m,t)=\max \left \{{{S(m,r_{j},t,N)} }\right \} \\&\hspace {-4pc} -\min \left \{{ {S(m,r_{j},t,N)} }\right \}. \tag{7}\end{align*}
+     $$
+   - c) According to the statistical conclusion, let *m* = 2, 3, 4, 5, $r_{j} ={i\sigma }/{2}$, $i= 1, 2, 3, 4$. The formula is as follows:
+     $$
+     \begin{align*} \overline S (t)&=\frac {1}{16}\sum _{m=2}^{5} {\sum _{j=1}^{4} {S(m,r_{j},t)}} \tag{8}\\ \Delta \overline S (t)&=\frac {1}{4}\sum _{m=2}^{5} {\Delta S(m,t)} \tag{9}\\ S_{\textrm {cor}} (t)&=\Delta \overline S (t)+\left |{ {\overline S (t)} }\right |. \tag{10}\end{align*}
+     $$
+     Fig. 6 shows three corresponding curves for [(8)–(10)](https://ieeexplore.ieee.org/rest/document/10459335/?logAccess=true#deqn8-deqn10). Taking the LC data of the third stage under positive voltage as an example, the time $\tau$ = 14 s corresponding to the first zero point of $\overline S (t)$ or the first local minimum point of $\Delta \overline S (t)$ is the appropriate delay time. The minimum value point of $S_{cor} (t)$, $\tau _{w}$ = 28 s, is the selected time window value, from $\tau _{w} =(m-1)\tau$, which we can obtain ${m}$ = 3. Similarly, for the first and second stages under +75 kV, the respective values of t are 15 and 10 s, and the values of *m* are 3 and 4.
+2) *Reconstruct the Phase Space:* Reconstruct the phase space based on $\tau$ and $m\{X_{j},\, j= 1,2\ldots,M\}$.
+3) *Find the Nearest Neighbor Point:* Find the nearest neighbor point $X_{\hat {j}}$ for each point $X_{j}$ in the phase space and impose a constraint on transient separation, i.e.,
+   $$
+   \begin{equation*} d_{j} (0)=\min \left \|{ {X_{j} -X_{\hat {j}}} }\right \|,\quad \left |{ {j-\hat {j}} }\right |>T. \tag{11}\end{equation*}
+   $$
+4) *Calculate the Distance Between the Neighboring Points:* For each point $X_{j}$ in the phase space, calculate the distance between the pair of neighboring points after the <em>i</em>th discrete time step as
+   $$
+   \begin{align*}&\hspace {-.5pc} d(j)=\left |{ {X_{j+i} -X_{\hat {j}+i}} }\right | \\&\hspace {-2pc} i=1,2,\ldots,\min \left ({M-j,M-\hat {j}}\right). \tag{12}\end{align*}
+   $$
+5) <em>Calculate the Value of lnd<sub><em>j</em></sub>(i):</em> For each *i*, calculate the average value of $\ln d_{j}(i)$ for all *j* as $y(i)$
+   $$
+   \begin{equation*} y(i)=\frac {1}{ph}\sum _{j=1}^{p} {\ln d_{j} (i)}. \tag{13}\end{equation*}
+   $$
+   In [(13)](https://ieeexplore.ieee.org/rest/document/10459335/?logAccess=true#deqn13), *p* represents the number of nonzero $\ln d_{j}(i)$. A regression line is fit using the least squares method, and the slope of this line represents the $L_{\mathrm {max}}$. Fig. 7 illustrates that in each stage of the icing flashover process, $L_{\mathrm {max}}$ exceeds 0, implying that the LC time series of the icing insulator flashover process exhibits chaotic behavior and can be analyzed using chaos analysis. Fig. 7 demonstrates a decreasing trend of $L_{\mathrm {max}}$ from the first to the second stage, followed by an increasing trend from the second to the third stage. This variation indicates that the second stage exhibits the most pronounced chaotic characteristics of surface discharge on the icing insulator, primarily due to the prevalence of corona discharge; however, as LC increases, a transient and unstable occurrence of local arc discharge emerges, thereby intensifying the nonlinearity of the LC time series.
 
 ![Figure 6](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/94/10543207/10459335/liu6-3373549-large.gif)
 
@@ -210,10 +210,10 @@ Then, the relationship between the two in time intervals T1–T4 was fit with a 
 
 Laboratory icing flashover experiments were performed under dc voltage to investigate the surface flashover characteristics of outdoor high-voltage direct current insulators during extreme icing conditions. The dynamic characteristics of LC and arcs during various stages of the dc ice flashover process were studied. According to the experimental phenomena, the dynamic discharge characteristics and differences under different polarity dc voltages are summarized in detail. By using the embedding space theory and phase space reconstruction method, this study confirms the presence of chaos in LC and analyzes its nonlinear characteristics through RP technology. The coordinated analysis of LC and arc feature quantities verifies the change in LC regularity. The main conclusions are as follows.
 
-- Modifications in LC and arc length when exposed to dc voltages prove to be efficacious in discerning the three stages of arc development. Under negative dc voltage in stage II, there are more discharge activities, and the frequency of arc appearance and development is greater than that under positive dc voltage. In addition, the generation and development process of an iced insulator arc under positive and negative dc voltages are quite different, and the new discharge path is generated in the opposite direction under different polarity dc voltages.
-- The estimated maximum Lyapunov exponent ($L_{\mathrm {max}}$) under dc voltage is greater than 0, indicating that LC has chaotic characteristics. Since the main discharge mode during the early stage of stage II is corona discharge accompanied by short and unstable arc discharge, $L_{\mathrm {max}}$ is the smallest, showing the most obvious surface discharge chaotic characteristics.
-- The nonlinear changes of LC can be intuitively revealed by RP technology in the form of graphs, reflecting the dynamic behavior of icing insulator arc discharge. The nonlinear indicators RR and DET of LC increase continuously with the development of arc discharge, indicating that the regularity and DET of its discharge are increasing.
-- Both LC and arc circumference synchronously increase and have a significant correlation during the four arc extension periods of T1–T4. When LC is low, the fitting effect of the two is poor. As the flashover approaches, the fitting degree of the two increases significantly.
+1) Modifications in LC and arc length when exposed to dc voltages prove to be efficacious in discerning the three stages of arc development. Under negative dc voltage in stage II, there are more discharge activities, and the frequency of arc appearance and development is greater than that under positive dc voltage. In addition, the generation and development process of an iced insulator arc under positive and negative dc voltages are quite different, and the new discharge path is generated in the opposite direction under different polarity dc voltages.
+2) The estimated maximum Lyapunov exponent ($L_{\mathrm {max}}$) under dc voltage is greater than 0, indicating that LC has chaotic characteristics. Since the main discharge mode during the early stage of stage II is corona discharge accompanied by short and unstable arc discharge, $L_{\mathrm {max}}$ is the smallest, showing the most obvious surface discharge chaotic characteristics.
+3) The nonlinear changes of LC can be intuitively revealed by RP technology in the form of graphs, reflecting the dynamic behavior of icing insulator arc discharge. The nonlinear indicators RR and DET of LC increase continuously with the development of arc discharge, indicating that the regularity and DET of its discharge are increasing.
+4) Both LC and arc circumference synchronously increase and have a significant correlation during the four arc extension periods of T1–T4. When LC is low, the fitting effect of the two is poor. As the flashover approaches, the fitting degree of the two increases significantly.
 
 ## Funding
 
@@ -221,46 +221,46 @@ National Natural Science Foundation of China (NSFC) 51677128 and 52077119
 
 ## References (22 total, showing 22)
 
-1. Y. Hu, “DC flashover performance of ice-covered insulators under complex ambient conditions,” IET Gener. Trans. Distrib. , vol. 10, no. 10, pp. 2504–2511, Jul. 2016, doi: 10.1049/iet-gtd.2015.146. https://doi.org/10.1049/iet-gtd.2015.1463
+1. Y. Hu, “DC flashover performance of ice-covered insulators under complex ambient conditions,” *IET Gener. Trans. Distrib.*, vol. 10, no. 10, pp. 2504–2511, Jul. 2016, doi: 10.1049/iet-gtd.2015.146. https://doi.org/10.1049/iet-gtd.2015.1463
 
-2. C. Zong, Y. Hu, X. Jiang, R. Xian, Z. Liu, and J. Sun, “AC flashover characteristics and arc development process of glaze ice-covered insulators in natural environment,” Int. J. Electr. Power Energy Syst. , vol. 135, Feb. 2022, Art. no. 107559, doi: 10.1016/j.ijepes.2021.107559.
+2. C. Zong, Y. Hu, X. Jiang, R. Xian, Z. Liu, and J. Sun, “AC flashover characteristics and arc development process of glaze ice-covered insulators in natural environment,” *Int. J. Electr. Power Energy Syst.*, vol. 135, Feb. 2022, Art. no. 107559, doi: 10.1016/j.ijepes.2021.107559.
 
-3. C. Fan, “Novel DC flashover model for predicting flashover voltage of the iced insulators,” High Voltage , vol. 6, no. 1, pp. 149–159, Feb. 2021, doi: 10.1049/hve.2020.0005.
+3. C. Fan, “Novel DC flashover model for predicting flashover voltage of the iced insulators,” *High Voltage*, vol. 6, no. 1, pp. 149–159, Feb. 2021, doi: 10.1049/hve.2020.0005.
 
-4. Y. Liu, M. Farzaneh, and B. X. Du, “Using chaotic features of leakage current for monitoring dynamic behavior of surface discharges on an ice-covered insulator,” IEEE Trans. Dielectr. Electr. Insul. , vol. 24, no. 4, pp. 2607–2615, Sep. 2017, doi: 10.1109/TDEI.2017.006062.
+4. Y. Liu, M. Farzaneh, and B. X. Du, “Using chaotic features of leakage current for monitoring dynamic behavior of surface discharges on an ice-covered insulator,” *IEEE Trans. Dielectr. Electr. Insul.*, vol. 24, no. 4, pp. 2607–2615, Sep. 2017, doi: 10.1109/TDEI.2017.006062.
 
-5. F. Meghnefi, C. Volat, and M. Farzaneh, “Temporal and frequency analysis of the leakage current of a station post insulator during ice accretion,” IEEE Trans. Dielectr. Electr. Insul. , vol. 14, no. 6, pp. 1381–1389, Dec. 2007, doi: 10.1109/TDEI.2007.4401220.
+5. F. Meghnefi, C. Volat, and M. Farzaneh, “Temporal and frequency analysis of the leakage current of a station post insulator during ice accretion,” *IEEE Trans. Dielectr. Electr. Insul.*, vol. 14, no. 6, pp. 1381–1389, Dec. 2007, doi: 10.1109/TDEI.2007.4401220.
 
-6. C. Fang, “Mapping relation of leakage currents of polluted insulators and discharge arc area,” Frontiers Energy Res. , vol. 9, Nov. 2021, Art. no. 777230, doi: 10.3389/fenrg.2021.777230.
+6. C. Fang, “Mapping relation of leakage currents of polluted insulators and discharge arc area,” *Frontiers Energy Res.*, vol. 9, Nov. 2021, Art. no. 777230, doi: 10.3389/fenrg.2021.777230.
 
-7. C. Li, “Coordinating analysis of leakage current and arc development for icing flashover prediction of HVDC outdoor insulators,” in Proc. 4th Int. Conf Dielectrics , Palermo, Italy, Jul. 2022, pp. 142–145. https://doi.org/10.1109/icd53806.2022.9863542
+7. C. Li, “Coordinating analysis of leakage current and arc development for icing flashover prediction of HVDC outdoor insulators,” in *Proc. 4th Int. Conf Dielectrics*, Palermo, Italy, Jul. 2022, pp. 142–145. https://doi.org/10.1109/icd53806.2022.9863542
 
-8. M. Farzaneh, “Insulator flashover under icing conditions,” IEEE Trans. Dielectr. Electr. Insul. , vol. 21, no. 5, pp. 1997–2011, Oct. 2014, doi: 10.1109/TDEI.2014.004598.
+8. M. Farzaneh, “Insulator flashover under icing conditions,” *IEEE Trans. Dielectr. Electr. Insul.*, vol. 21, no. 5, pp. 1997–2011, Oct. 2014, doi: 10.1109/TDEI.2014.004598.
 
-9. L. Shu, “Three-dimensional electric field simulation and flashover path analysis of ice-covered suspension insulators,” High Voltage , vol. 5, no. 3, pp. 327–333, Jun. 2020, doi: 10.1049/hve.2019.0095.
+9. L. Shu, “Three-dimensional electric field simulation and flashover path analysis of ice-covered suspension insulators,” *High Voltage*, vol. 5, no. 3, pp. 327–333, Jun. 2020, doi: 10.1049/hve.2019.0095.
 
-10. Y. Liu, M. Farzaneh, and B. X. Du, “Nonlinear characteristics of leakage current for flashover monitoring of ice-covered suspension insulators,” IEEE Trans. Dielectr. Electr. Insul. , vol. 23, no. 3, pp. 1242–1250, Jun. 2016, doi: 10.1109/TDEI.2015.005396.
+10. Y. Liu, M. Farzaneh, and B. X. Du, “Nonlinear characteristics of leakage current for flashover monitoring of ice-covered suspension insulators,” *IEEE Trans. Dielectr. Electr. Insul.*, vol. 23, no. 3, pp. 1242–1250, Jun. 2016, doi: 10.1109/TDEI.2015.005396.
 
-11. Y. Kim, K. K. Min, J. Yu, D. Kwon, and B.-G. Park, “Lamination method for improved polarization-leakage current relation in HfO2-based metal/ferroelectric/insulator/semiconductor structure,” Semicond. Sci. Technol. , vol. 37, no. 4, Feb. 2022, Art. no. 045001, doi: 10.1088/1361-6641/ac4edd.
+11. Y. Kim, K. K. Min, J. Yu, D. Kwon, and B.-G. Park, “Lamination method for improved polarization-leakage current relation in HfO2-based metal/ferroelectric/insulator/semiconductor structure,” *Semicond. Sci. Technol.*, vol. 37, no. 4, Feb. 2022, Art. no. 045001, doi: 10.1088/1361-6641/ac4edd.
 
-12. O. E. Gouda, M. M. F. Darwish, K. Mahmoud, M. Lehtonen, and T. M. Elkhodragy, “Pollution severity monitoring of high voltage transmission line insulators using wireless device based on leakage current bursts,” IEEE Access , vol. 10, pp. 53713–53723, 2022, doi: 10.1109/ACCESS.2022.3175515.
+12. O. E. Gouda, M. M. F. Darwish, K. Mahmoud, M. Lehtonen, and T. M. Elkhodragy, “Pollution severity monitoring of high voltage transmission line insulators using wireless device based on leakage current bursts,” *IEEE Access*, vol. 10, pp. 53713–53723, 2022, doi: 10.1109/ACCESS.2022.3175515.
 
-13. H. Ren, T. Takada, H. Uehara, S. Iwata, and Q. Li, “Research on charge accumulation characteristics by PEA method and Q(t) method,” IEEE Trans. Instrum. Meas. , vol. 70, pp. 1–9, 2021, doi: 10.1109/TIM.2021.3055288.
+13. H. Ren, T. Takada, H. Uehara, S. Iwata, and Q. Li, “Research on charge accumulation characteristics by PEA method and Q(t) method,” *IEEE Trans. Instrum. Meas.*, vol. 70, pp. 1–9, 2021, doi: 10.1109/TIM.2021.3055288.
 
-14. G. Lu and P. Zhang, “A novel leakage-current-based online insulation monitoring strategy for converter transformers using common-mode and differential-mode harmonics in VSC system,” IEEE Trans. Ind. Electron. , vol. 68, no. 2, pp. 1636–1645, Feb. 2021, doi: 10.1109/TIE.2020.2972447.
+14. G. Lu and P. Zhang, “A novel leakage-current-based online insulation monitoring strategy for converter transformers using common-mode and differential-mode harmonics in VSC system,” *IEEE Trans. Ind. Electron.*, vol. 68, no. 2, pp. 1636–1645, Feb. 2021, doi: 10.1109/TIE.2020.2972447.
 
-15. M. Khodsuz, M. Mirzaie, and S. Seyyedbarzegar, “Metal oxide surge arrester condition monitoring based on analysis of leakage current components,” Int. J. Electr. Power Energy Syst. , vol. 66, pp. 188–193, Mar. 2015, doi: 10.1016/j.ijepes.2014.10.052.
+15. M. Khodsuz, M. Mirzaie, and S. Seyyedbarzegar, “Metal oxide surge arrester condition monitoring based on analysis of leakage current components,” *Int. J. Electr. Power Energy Syst.*, vol. 66, pp. 188–193, Mar. 2015, doi: 10.1016/j.ijepes.2014.10.052.
 
-16. A. Wolf, J. B. Swift, H. L. Swinney, and J. A. Vastano, “Determining Lyapunov exponents from a time series,” Phys. D, Nonlinear Phenomena , vol. 16, no. 3, pp. 285–317, Jul. 1985, doi: 10.1016/0167-2789(85)90011-9.
+16. A. Wolf, J. B. Swift, H. L. Swinney, and J. A. Vastano, “Determining Lyapunov exponents from a time series,” *Phys. D, Nonlinear Phenomena*, vol. 16, no. 3, pp. 285–317, Jul. 1985, doi: 10.1016/0167-2789(85)90011-9.
 
-17. M. T. Rosenstein, J. J. Collins, and C. J. De Luca, “A practical method for calculating largest Lyapunov exponents from small data sets,” Phys. D, Nonlinear Phenomena , vol. 65, nos. 1–2, pp. 117–134, May 1993, doi: 10.1016/0167-2789(93)90009-P.
+17. M. T. Rosenstein, J. J. Collins, and C. J. De Luca, “A practical method for calculating largest Lyapunov exponents from small data sets,” *Phys. D, Nonlinear Phenomena*, vol. 65, nos. 1–2, pp. 117–134, May 1993, doi: 10.1016/0167-2789(93)90009-P.
 
-18. T. Floris, “Detecting strange attractors in turbulence,” in Dynamical Systems and Turbulence . Berlin, Germany : Springer, Jan. 2006, pp. 366–381.
+18. T. Floris, “Detecting strange attractors in turbulence,” in *Dynamical Systems and Turbulence*. Berlin, Germany : Springer, Jan. 2006, pp. 366–381.
 
-19. B. Du and H. Liu, “The application of recurrence plot in DC tracking test of gamma-ray irradiated polycarbonate,” IEEE Trans. Dielectr. Electr. Insul. , vol. 16, no. 1, pp. 17–23, Feb. 2009, doi: 10.1109/TDEI.2009.4784547.
+19. B. Du and H. Liu, “The application of recurrence plot in DC tracking test of gamma-ray irradiated polycarbonate,” *IEEE Trans. Dielectr. Electr. Insul.*, vol. 16, no. 1, pp. 17–23, Feb. 2009, doi: 10.1109/TDEI.2009.4784547.
 
-20. C. D. Nguyen, S. J. Wilson, and S. Crozier, “Automated quantification of the synchrogram by recurrence plot analysis,” IEEE Trans. Biomed. Eng. , vol. 59, no. 4, pp. 946–955, Apr. 2012, doi: 10.1109/TBME.2011.2179937.
+20. C. D. Nguyen, S. J. Wilson, and S. Crozier, “Automated quantification of the synchrogram by recurrence plot analysis,” *IEEE Trans. Biomed. Eng.*, vol. 59, no. 4, pp. 946–955, Apr. 2012, doi: 10.1109/TBME.2011.2179937.
 
-21. B. Du, Y. Liu, H. Liu, and Y. Yang, “Recurrent plot analysis of leakage current for monitoring outdoor insulator performance,” IEEE Trans. Dielectr. Electr. Insul. , vol. 16, no. 1, pp. 139–146, Feb. 2009, doi: 10.1109/TDEI.2009.4784561.
+21. B. Du, Y. Liu, H. Liu, and Y. Yang, “Recurrent plot analysis of leakage current for monitoring outdoor insulator performance,” *IEEE Trans. Dielectr. Electr. Insul.*, vol. 16, no. 1, pp. 139–146, Feb. 2009, doi: 10.1109/TDEI.2009.4784561.
 
-22. B. X. Du and D. S. Dong, “Recurrence plot analysis of discharge currents in tracking tests of gamma-ray irradiated polymers,” IEEE Trans. Dielectr. Electr. Insul. , vol. 15, no. 4, pp. 974–981, Aug. 2008, doi: 10.1109/TDEI.2008.4591218.
+22. B. X. Du and D. S. Dong, “Recurrence plot analysis of discharge currents in tracking tests of gamma-ray irradiated polymers,” *IEEE Trans. Dielectr. Electr. Insul.*, vol. 15, no. 4, pp. 974–981, Aug. 2008, doi: 10.1109/TDEI.2008.4591218.

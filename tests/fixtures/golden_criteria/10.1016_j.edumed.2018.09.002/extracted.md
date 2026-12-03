@@ -6,14 +6,26 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 4905
+token_estimate: 5004
 ---
 
 # Simulación de la cesárea *perimortem*, más allá del «saber qué»
 
+## Article category
+
+ORIGINAL
+
 ## Translated title
 
 Simulation of the peri-mortem caesarean; beyond the «know-how»
+
+## Affiliations
+
+Jorge Norvey Alvarez Ríos a Grupo de Investigación Cognición y Educación, Universidad Autónoma de Manizales, Manizales, Colombia
+
+Juan Felipe Valencia Ríos b Área Perioperatoria, Servicios Especiales de Salud (SES) Hospital de Caldas, Manizales, Colombia
+
+Laura Alarcón Hernández c Grupo de Investigación Biomedicina, Fundación Universitaria Autónoma de las Américas, Pereira, Colombia
 
 ## Correspondence
 

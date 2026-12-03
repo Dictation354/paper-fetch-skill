@@ -8,10 +8,22 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11906
+token_estimate: 12018
 ---
 
 # On the use of routine airborne observations for evaluation and monitoring of satellite observations of thermodynamic profiles
+
+## Alternative title
+
+Airborne observations for satellite profile evaluation
+
+Thomas August: [ORCID 0000-0002-2995-4778](https://orcid.org/0000-0002-2995-4778)
+
+## Affiliations
+
+Timothy J. Wagner, Ralph A. Petersen: 1 Cooperative Institute for Meteorological Satellite Studies (CIMSS), Space Science and Engineering Center (SSEC), University of Wisconsin – Madison, Madison, Wisconsin 53706, United States of America
+
+Thomas August, Tim Hultberg: 2 EUMETSAT, 64295 Darmstadt, Germany
 
 ## Correspondence
 

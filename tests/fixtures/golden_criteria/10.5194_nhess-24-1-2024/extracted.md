@@ -8,10 +8,30 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10610
+token_estimate: 10795
 ---
 
 # Slope Unit Maker (SUMak): an efficient and parameter-free algorithm for delineating slope units to improve landslide modeling
+
+## Alternative title
+
+Slope Unit Maker (SUMak)
+
+Benjamin B. Mirus: [ORCID 0000-0001-5550-014X](https://orcid.org/0000-0001-5550-014X)
+
+Kate E. Allstadt: [ORCID 0000-0003-4977-5248](https://orcid.org/0000-0003-4977-5248)
+
+Matthew M. Crawford: [ORCID 0000-0002-8674-8532](https://orcid.org/0000-0002-8674-8532)
+
+## Affiliations
+
+Jacob B. Woodard, Benjamin B. Mirus, Kate E. Allstadt: 1 U.S. Geological Survey, Geologic Hazards Science Center, Golden, CO, USA
+
+Nathan J. Wood: 2 U.S. Geological Survey, Western Geographic Science Center, Portland, OR, USA
+
+Benjamin A. Leshchinsky: 3 Department of Forest Engineering, Resources and Management, Oregon State University, Corvallis, OR, USA
+
+Matthew M. Crawford: 4 Kentucky Geological Survey, University of Kentucky, Lexington, KY, USA
 
 ## Correspondence
 

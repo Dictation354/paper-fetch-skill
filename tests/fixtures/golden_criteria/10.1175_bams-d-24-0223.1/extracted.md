@@ -6,12 +6,14 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12486
+token_estimate: 12506
 ---
 
 # What Makes a Successful Community Model for Research and Operations? Lessons Learned from WAVEWATCH III®
 
 **Hendrik L. Tolman** Office of Science and Technology Integration, National Weather Service, National Oceanographic and Oceanic Administration, Silver Spring, Maryland
+
+[https://orcid.org/0000-0003-4922-4921](https://orcid.org/0000-0003-4922-4921)
 
 ## Abstract
 

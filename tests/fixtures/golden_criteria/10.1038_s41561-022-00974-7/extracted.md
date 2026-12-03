@@ -8,10 +8,34 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11614
+token_estimate: 11732
 ---
 
 # Springtime arctic ozone depletion forces northern hemisphere climate anomalies
+
+### Marina Friedel
+
+[ORCID: orcid.org/0000-0001-7739-4691](https://orcid.org/0000-0001-7739-4691)
+
+### Gabriel Chiodo
+
+[ORCID: orcid.org/0000-0002-8079-6314](https://orcid.org/0000-0002-8079-6314)
+
+### Andrea Stenke
+
+[ORCID: orcid.org/0000-0002-5916-4013](https://orcid.org/0000-0002-5916-4013)
+
+### Daniela I. V. Domeisen
+
+[ORCID: orcid.org/0000-0002-1463-929X](https://orcid.org/0000-0002-1463-929X)
+
+### Stephan Fueglistaler
+
+[ORCID: orcid.org/0000-0002-0419-440X](https://orcid.org/0000-0002-0419-440X)
+
+### Julien G. Anet
+
+[ORCID: orcid.org/0000-0002-2949-1363](https://orcid.org/0000-0002-2949-1363)
 
 ## Abstract
 
@@ -279,7 +303,7 @@ Supplementary Figs. 1–10, Tables 1 and 2 and discussion.
 
 6. Bandoro, J., Solomon, S., Donohoe, A., Thompson, D. W. J. & Santer, B. D. Influences of the Antarctic ozone hole on Southern Hemispheric summer climate change. *J. Clim.* **27**, 6245–6264 (2014). https://doi.org/10.1175/jcli-d-13-00698.1
 
-7. Dennison, F., Mcdonald, A. & Morgenstern, O. The effect of ozone depletion on the Southern Annular Mode and stratosphere–troposphere coupling. *J. Geophys. Res. Atmos*. https://doi.org/10.1002/2014JD023009 (2015).
+7. Dennison, F., Mcdonald, A. & Morgenstern, O. The effect of ozone depletion on the Southern Annular Mode and stratosphere–troposphere coupling. *J. Geophys. Res. Atmos*. [https://doi.org/10.1002/2014JD023009](https://doi.org/10.1002/2014JD023009) (2015).
 
 8. Thompson, D. et al. Signatures of the Antarctic ozone hole in Southern Hemisphere surface climate change. *Nat. Geosci.* **4**, 741–749 (2011). https://doi.org/10.1038/ngeo1296
 
@@ -297,7 +321,7 @@ Supplementary Figs. 1–10, Tables 1 and 2 and discussion.
 
 15. Stone, K. A., Solomon, S., Kinnison, D. E., Baggett, C. F. & Barnes, E. A. Prediction of Northern Hemisphere regional surface temperatures using stratospheric ozone information. *J. Geophys. Res. Atmos.* **124**, 5922–5933 (2019). https://doi.org/10.1029/2018jd029626
 
-16. Monge-Sanz, B. M. et al. A stratospheric prognostic ozone for seamless Earth system models: performance, impacts and future. *Atmos. Chem. Phys*. https://doi.org/10.5194/acp-22-4277-2022 (2022).
+16. Monge-Sanz, B. M. et al. A stratospheric prognostic ozone for seamless Earth system models: performance, impacts and future. *Atmos. Chem. Phys*. [https://doi.org/10.5194/acp-22-4277-2022](https://doi.org/10.5194/acp-22-4277-2022) (2022).
 
 17. Ayarzagüena, B. & Serrano, E. Monthly characterization of the tropospheric circulation over the Euro-Atlantic area in relation with the timing of stratospheric final warmings. *J. Clim.* **22**, 6313–6324 (2009). https://doi.org/10.1175/2009jcli2913.1
 
@@ -315,7 +339,7 @@ Supplementary Figs. 1–10, Tables 1 and 2 and discussion.
 
 24. Cionni, I. et al. Ozone database in support of CMIP5 simulations: results and corresponding radiative forcing. *Atmos. Chem. Phys.* **11**, 11267–11292 (2011). https://doi.org/10.5194/acp-11-11267-2011
 
-25. McCormack, J. P., Nathan, T. R. & Cordero, E. C. The effect of zonally asymmetric ozone heating on the Northern Hemisphere winter polar stratosphere. *Geophys. Res. Lett*. https://doi.org/10.1029/2010GL045937 (2011).
+25. McCormack, J. P., Nathan, T. R. & Cordero, E. C. The effect of zonally asymmetric ozone heating on the Northern Hemisphere winter polar stratosphere. *Geophys. Res. Lett*. [https://doi.org/10.1029/2010GL045937](https://doi.org/10.1029/2010GL045937) (2011).
 
 26. Zhang, J. et al. The Influence of zonally asymmetric stratospheric ozone changes on the Arctic polar vortex shift. *J. Clim.* **33**, 4641–4658 (2020). https://doi.org/10.1175/jcli-d-19-0647.1
 
@@ -337,7 +361,7 @@ Supplementary Figs. 1–10, Tables 1 and 2 and discussion.
 
 35. Kuroda, Y. & Kodera, K. Variability of the polar-night jet in the Northern and Southern Hemispheres. *J. Geophys. Res. Atmos.* **106**, 20703–20713 (2001). https://doi.org/10.1029/2001jd900226
 
-36. Kuroda, Y. & Kodera, K. Role of the Polar-night Jet Oscillation on the formation of the Arctic Oscillation in the Northern Hemisphere winter. *J. Geophys. Res. Atmos*. (2004). https://doi.org/10.1029/2003JD004123 (2004).
+36. Kuroda, Y. & Kodera, K. Role of the Polar-night Jet Oscillation on the formation of the Arctic Oscillation in the Northern Hemisphere winter. *J. Geophys. Res. Atmos*. (2004). [https://doi.org/10.1029/2003JD004123](https://doi.org/10.1029/2003JD004123) (2004).
 
 37. Runde, T., Dameris, M., Garny, H. & Kinnison, D. E. Classification of stratospheric extreme events according to their downward propagation to the troposphere. *Geophys. Res. Lett.* **43**, 6665–6672 (2016). https://doi.org/10.1002/2016gl069569
 
@@ -345,7 +369,7 @@ Supplementary Figs. 1–10, Tables 1 and 2 and discussion.
 
 39. Lin, P. et al. Dependence of model-simulated response to ozone depletion on stratospheric polar vortex climatology. *Geophys. Res. Lett.* **44**, 6391–6398 (2017). https://doi.org/10.1002/2017gl073862
 
-40. Butler, A. et al. in *Sub-seasonal to Seasonal Prediction* (eds Robertson, A. W. & Vitart, F.) 223–241 (Elsevier, 2019); https://doi.org/10.1016/B978-0-12-811714-9.00011-5
+40. Butler, A. et al. in *Sub-seasonal to Seasonal Prediction* (eds Robertson, A. W. & Vitart, F.) 223–241 (Elsevier, 2019); [https://doi.org/10.1016/B978-0-12-811714-9.00011-5](https://doi.org/10.1016/B978-0-12-811714-9.00011-5)
 
 41. Nie, Y. et al. Stratospheric initial conditions provide seasonal predictability of the North Atlantic and Arctic Oscillations. *Environ. Res. Lett.* **14**, 034006 (2019). https://doi.org/10.1088/1748-9326/ab0385
 
@@ -371,7 +395,7 @@ Supplementary Figs. 1–10, Tables 1 and 2 and discussion.
 
 52. Rieder, H. E., Chiodo, G., Fritzer, J., Wienerroither, C. & Polvani, L. M. Is interactive ozone chemistry important to represent polar cap stratospheric temperature variability in Earth-system models? *Environ. Res. Lett.* **14**, 044026 (2019). https://doi.org/10.1088/1748-9326/ab07ff
 
-53. Kinnison, D. E. et al. Sensitivity of chemical tracers to meteorological parameters in the MOZART-3 chemical transport model. *J. Geophys. Res. Atmos*. https://doi.org/10.1029/2006JD007879 (2007).
+53. Kinnison, D. E. et al. Sensitivity of chemical tracers to meteorological parameters in the MOZART-3 chemical transport model. *J. Geophys. Res. Atmos*. [https://doi.org/10.1029/2006JD007879](https://doi.org/10.1029/2006JD007879) (2007).
 
 54. Smith, K. L., Neely, R. R., Marsh, D. R. & Polvani, L. M. The Specified Chemistry Whole Atmosphere Community Climate Model (SC-WACCM). *J. Adv. Model. Earth Syst.* **6**, 883–901 (2014). https://doi.org/10.1002/2014ms000346
 
@@ -379,11 +403,11 @@ Supplementary Figs. 1–10, Tables 1 and 2 and discussion.
 
 56. Stenke, A. et al. The SOCOL version 3.0 chemistry–climate model: description, evaluation, and implications from an advanced transport algorithm. *Geosci. Model Dev.* **6**, 1407–1427 (2013). https://doi.org/10.5194/gmd-6-1407-2013
 
-57. Brönnimann, S., Annis, J. L., Vogler, C. & Jones, P. D. Reconstructing the quasi-biennial oscillation back to the early 1900s. *Geophys. Res. Lett*. https://doi.org/10.1029/2007GL031354 (2007).
+57. Brönnimann, S., Annis, J. L., Vogler, C. & Jones, P. D. Reconstructing the quasi-biennial oscillation back to the early 1900s. *Geophys. Res. Lett*. [https://doi.org/10.1029/2007GL031354](https://doi.org/10.1029/2007GL031354) (2007).
 
 58. Meinshausen, M. et al. The RCP greenhouse gas concentrations and their extensions from 1765 to 2300. *Climatic Change* **109**, 213–241 (2011).
 
-59. Waugh, D. W. et al. Effect of zonal asymmetries in stratospheric ozone on simulated Southern Hemisphere climate trends. *Geophys. Res. Lett*. https://doi.org/10.1029/2009GL040419 (2009).
+59. Waugh, D. W. et al. Effect of zonal asymmetries in stratospheric ozone on simulated Southern Hemisphere climate trends. *Geophys. Res. Lett*. [https://doi.org/10.1029/2009GL040419](https://doi.org/10.1029/2009GL040419) (2009).
 
 60. Baldwin, M. P. & Thompson, D. W. A critical comparison of stratosphere–troposphere coupling indices. *Q. J. R. Meteorol. Soc.* **135**, 1661–1672 (2009). https://doi.org/10.1002/qj.479
 
@@ -391,10 +415,10 @@ Supplementary Figs. 1–10, Tables 1 and 2 and discussion.
 
 62. Calvo, N., Garcia, R. R. & Kinnison, D. E. Revisiting Southern Hemisphere polar stratospheric temperature trends in WACCM: the role of dynamical forcing. *Geophys. Res. Lett.* **44**, 3402–3410 (2017). https://doi.org/10.1002/2017gl072792
 
-63. Garcia, R. R., Kinnison, D. E. & Marsh, D. R. “World avoided” simulations with the Whole Atmosphere Community Climate Model. J. Geophys. Res. Atmos. https://doi.org/10.1029/2012JD018430 (2012).
+63. Garcia, R. R., Kinnison, D. E. & Marsh, D. R. “World avoided” simulations with the Whole Atmosphere Community Climate Model. J. Geophys. Res. Atmos. [https://doi.org/10.1029/2012JD018430](https://doi.org/10.1029/2012JD018430) (2012).
 
 64. Butler, A. H. & Gerber, E. P. Optimizing the definition of a sudden stratospheric warming. *J. Clim.* **31**, 2337–2344 (2018). https://doi.org/10.1175/jcli-d-17-0648.1
 
-65. Friedel, M. & Chiodo, G. Model results for “Robust effect of springtime Arctic ozone depletion on surface climate”. *ETH Zürich* https://doi.org/10.3929/ethz-b-000527155 (2022).
+65. Friedel, M. & Chiodo, G. Model results for “Robust effect of springtime Arctic ozone depletion on surface climate”. *ETH Zürich* [https://doi.org/10.3929/ethz-b-000527155](https://doi.org/10.3929/ethz-b-000527155) (2022).
 
-66. Friedel, M. & Chiodo, G. Model results for “Robust effect of springtime Arctic ozone depletion on surface climate”, part 2. Data for SOCOL-MPIOM. *ETH Zürich* https://doi.org/10.3929/ethz-b-000546039 (2022).
+66. Friedel, M. & Chiodo, G. Model results for “Robust effect of springtime Arctic ozone depletion on surface climate”, part 2. Data for SOCOL-MPIOM. *ETH Zürich* [https://doi.org/10.3929/ethz-b-000546039](https://doi.org/10.3929/ethz-b-000546039) (2022).

@@ -785,3 +785,105 @@ def test_inline_table_grid_and_notes_follow_the_complete_object(
         visible = visible_markdown(text)
         # The source caption follows the newly inserted independent paragraph.
         assert visible.index("Observations after") < visible.index(title)
+
+
+@pytest.mark.parametrize("historical", [False, True], ids=["current", "legacy"])
+def test_keyword_links_preserve_formula_spelling_and_neighboring_text(
+    tmp_path, historical
+):
+    from dataclasses import replace
+
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import build_article_from_fixture
+    from tests.support.markdown_presentation import visible_markdown
+
+    fixture = golden_corpus_fixture_for_doi(MDPI_STRUCTURE_DOI)
+    path = (
+        fixture.expected_path.parent / "original.html"
+        if historical
+        else fixture.raw_path
+    )
+    source = BeautifulSoup(path.read_bytes(), "lxml")
+    group = source.select_one("#html-keywords > .html-gwd-group")
+    terms = [a.get_text().strip() for a in group.select(":scope > a")]
+    assert terms[1] == "CO2 separation"
+    note = source.new_tag("p")
+    link = source.new_tag("a", href="https://example.org/measurement")
+    link.string = "measurement protocol"
+    note.extend(["This term follows the ", link, "."])
+    group.select(":scope > a")[1].insert_after(note)
+    path = tmp_path / "article.html"
+    path.write_text(str(source))
+    binding = dict(fixture.baseline_input, path=str(path))
+    variant = replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+
+    model = article_from_payload(build_article_from_fixture(variant).to_dict())
+    assert model.metadata.keywords == terms
+    [retained] = [s for s in model.sections if link["href"] in s.text]
+    assert retained.kind == "front_matter"
+    rendered = model.to_ai_markdown(max_tokens="full_text")
+    assert rendered.count(link["href"]) == 1
+    visible = visible_markdown(rendered)
+    text = note.get_text()
+    assert visible.count(text) == 1
+    assert (
+        visible.index("Abstract")
+        < visible.index(text)
+        < visible.index("1. Introduction")
+    )
+
+
+@pytest.mark.parametrize("historical", [False, True], ids=["current", "legacy"])
+def test_byline_retains_author_affiliation_markers_and_contact_links(historical):
+    from dataclasses import replace
+
+    from bs4 import BeautifulSoup
+    from markdown_it import MarkdownIt
+
+    from tests.golden_corpus import build_article_from_fixture
+
+    fixture = golden_corpus_fixture_for_doi("10.3390/s23010001")
+    if historical:
+        path = fixture.expected_path.parent / "original.html"
+        binding = dict(fixture.baseline_input, path=str(path))
+        fixture = replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    owners = source.select(
+        ".art-authors > .inlineblock"
+        if historical
+        else "#article-layout [data-testid=article-author] [itemprop=author]"
+    )
+    assert len(owners) == 4
+    article = build_article_from_fixture(fixture)
+    final = article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+    at = []
+    for owner in owners:
+        name = owner.select_one(
+            ":scope > .profile-card-drop, :scope > [itemprop=name]"
+        ).get_text(strip=True)
+        marker = owner.find("sup", recursive=False).get_text(strip=True)
+        (row,) = [
+            s for s in article.sections if s.kind == "front_matter" and name in s.text
+        ]
+        assert source.select_one(row.source_selector) is owner
+        rendered_row = BeautifulSoup(
+            MarkdownIt("commonmark", {"html": True}).render(row.text), "lxml"
+        )
+        assert rendered_row.sup.get_text(strip=True) == marker
+        for link in owner.select(":scope > a[href]"):
+            target = f"]({link['href']})"
+            assert row.text.count(target) == final.count(target) == 1
+        assert final.count(row.text) == 1
+        at.append(final.index(row.text))
+    assert at == sorted(at)
+    affiliation = source.select_one(
+        ".art-affiliations .affiliation-name, [data-testid=article-affiliation] .m-rich-text"
+    )
+    assert (
+        at[-1]
+        < final.index(affiliation.get_text(strip=True))
+        < final.index("## Abstract")
+    )
+    assert "SciProfiles" not in final

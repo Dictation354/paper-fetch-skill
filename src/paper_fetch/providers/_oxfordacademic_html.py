@@ -45,18 +45,13 @@ from ._silverchair_authors import author_card_sections
 from ._silverchair_tables import reconcile_table_viewers
 
 OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS = (
-    "#Toolbar",
-    ".toolbar-wrap",
-    ".toolbar-outer-wrap",
-    ".toolbar-inner-wrap",
+    "ul#Toolbar",
+    ".toolbar-outer-wrap > .toolbar-search",
     "#getCitation",
     ".js-citation-modal",
     "#ShareDrop",
-    ".article-metadata-panel",
-    ".article-tools",
     ".article-view-links",
     ".ref-list .citation-links",
-    ".content-metadata",
     ".fig .fig-view-orig, figure .fig-view-orig, .table-wrap .fig-view-orig",
     ".info-card-author",
     ".info-card-search",
@@ -77,7 +72,6 @@ OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS = (
     ".widget-items > .copyright-statement",
     ".widget-items > .license",
     "nav",
-    ".toolbar",
     ".widget-ArticleTools",
 )
 OXFORDACADEMIC_SITE_RULE_OVERRIDES: dict[str, Any] = {

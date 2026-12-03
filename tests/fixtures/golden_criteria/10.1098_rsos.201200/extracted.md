@@ -8,7 +8,7 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9542
+token_estimate: 9674
 ---
 
 # Adaptation of the carbamoyl-phosphate synthetase enzyme in an extremophile fish
@@ -48,6 +48,8 @@ Electronic supplementary material is available online at [https://doi.org/10.608
 ## Abstract
 
 Tetrapods and fish have adapted distinct carbamoyl-phosphate synthase (CPS) enzymes to initiate the ornithine urea cycle during the detoxification of nitrogenous wastes. We report evidence that in the ureotelic subgenus of extremophile fish *Oreochromis Alcolapia*, CPS III has undergone convergent evolution and adapted its substrate affinity to ammonia, which is typical of terrestrial vertebrate CPS I. Unusually, unlike in other vertebrates, the expression of CPS III in *Alcolapia* is localized to the skeletal muscle and is activated in the myogenic lineage during early embryonic development with expression remaining in mature fish. We propose that adaptation in *Alcolapia* included both convergent evolution of CPS function to that of terrestrial vertebrates, as well as changes in development mechanisms redirecting *CPS III* gene expression to the skeletal muscle.
+
+**Subjects:** [biochemistry](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=biochemistry), [biology](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=biology), [cross-disciplinary sciences](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=cross-disciplinary+sciences), [developmental biology](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=developmental+biology), [evolution](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=evolution)
 
 ## 1 Introduction
 

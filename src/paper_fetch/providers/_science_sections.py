@@ -180,12 +180,18 @@ def _prepare_scopes(scope: Tag, soup: BeautifulSoup) -> None:
         if node.parent:
             node.decompose()
     for related in scope.select('[data-core-wrapper="content"] > .related'):
-        # Corrections have an explicit relation, distinct from related Perspectives.
+        related["data-paper-fetch-section-kind"] = "back_matter"
+        related.attrs.pop("role", None)
+        for listing in related.select(":scope > div[role=list]"):
+            listing.attrs.pop("role", None)
         for item in related.select(".related-item.has-correction"):
             item["data-paper-fetch-section-kind"] = "back_matter"
-            item.extract()
-            related.insert_before(item)
-        related.decompose()
+        for control in related.select(
+            ".related-item.has-eletter > .related-item__heading:has(a[href$='#elettersSection']), "
+            ".card[role=listitem] > .card-related, "
+            ".card > .card-related__wrapper[role=list] > .card-related[role=listitem]"
+        ):
+            control.decompose()
     for item in scope.select(".core-supplementary-material .core-link a[download]"):
         label = item.select_one(":scope > .core-text") or item
         if label.get_text(strip=True).casefold() == "download" and item["download"]:

@@ -1,5 +1,7 @@
 """Original PNAS research-article DOM and final source-backed sections."""
 
+from urllib.parse import urljoin
+
 from bs4 import BeautifulSoup
 
 from paper_fetch.models.codec import article_from_payload
@@ -20,6 +22,19 @@ def test_pnas_contributor_notes_supplement_and_alert_in_final_output():
         k.get_text(" ", strip=True)
         for k in source.select("#tab-information [property=keywords] li")
     ]
+    classifications = source.select_one("#tab-information .core-classifications")
+    [section] = [
+        s
+        for s in article.sections
+        if s.heading == classifications.h4.get_text(strip=True)
+    ]
+    assert section.kind == "back_matter"
+    entries = [
+        f"{i}. [{link.get_text(strip=True)}]({urljoin(fixture.source_url, link['href'])})"
+        for i, link in enumerate(classifications.select("ol > li > a"), 1)
+    ]
+    assert len(entries) == 4 and section.text.splitlines() == entries
+    assert md.count(section.text) == 1
     notes = source.select_one("#tab-contributors .core-authors-notes [role=paragraph]")
     email = notes.a["href"]
     assert [s.kind for s in article.sections if email in s.text] == ["back_matter"]

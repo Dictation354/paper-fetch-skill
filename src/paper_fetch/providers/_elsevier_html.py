@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from copy import deepcopy
 from dataclasses import asdict
 from itertools import pairwise
@@ -27,7 +28,9 @@ from ..quality.html_availability import (
     HtmlQualityAssessor,
     availability_failure_message,
 )
+from ..quality.html_signals import DatalayerSchema, load_provider_datalayer
 from ..utils import dedupe_authors, normalize_text
+from ._article_markdown_elsevier_document import author_group_note
 from ._elsevier_navigation import anchor_id, anchor_markup, finalize_markdown
 from ._elsevier_xml_rules import (
     combine_elsevier_section_title,
@@ -52,11 +55,108 @@ REFERENCE_ITEMS = (
     "#references .references > li, .References .bib-reference, "
     ".references .bib-reference, #bibliography .bib-reference"
 )
-NOISE_SELECTOR = (
-    "nav, .RecommendedArticles, .recommended-articles, .related-content, "
-    ".reading-assistant, .ReaderAssistant, .PdfEmbed, .issue-navigation, "
-    ".body-area > aside, article > aside, style, noscript"
+_ARTICLE_CONTENT = (
+    ":is(#body, #abstracts, .abstracts, .Tail, .tail, #references, #bibliography)"
 )
+NOISE_SELECTOR = (
+    "style, noscript, "
+    f"nav:not({_ARTICLE_CONTENT}, :has(#body, #abstracts)), "
+    ":is(.RecommendedArticles, .recommended-articles, .related-content, "
+    ".reading-assistant, .ReaderAssistant, .PdfEmbed)"
+    f":not({_ARTICLE_CONTENT}, {_ARTICLE_CONTENT} *, :has(#body, #abstracts))"
+)
+_AUTHOR_STATE = DatalayerSchema(
+    provider="elsevier",
+    pattern=re.compile(r"^\s*window\.__PRELOADED_STATE__\s*="),
+    fields={
+        "doi": (("article", "doi"),),
+        "pii": (("article", "pii"),),
+        "groups": (("authors", "content"),),
+    },
+    required_fields=("groups",),
+)
+
+
+def _author_state_element(entry, allowed_fields=None):
+    """Read the XOCS fields used by the visible author panel."""
+    if not isinstance(entry, dict) or not isinstance(name := entry.get("#name"), str):
+        return None
+    if allowed_fields is not None and name not in allowed_fields:
+        return None
+    node = ET.Element(name)
+    attrs = entry.get("$")
+    if isinstance(attrs, dict):
+        for key in ("id", "refid", "orcid"):
+            if isinstance(value := attrs.get(key), str):
+                node.set(key, value)
+    if isinstance(value := entry.get("_"), str):
+        node.text = value
+    fields = {
+        "author": {
+            "given-name",
+            "surname",
+            "suffix",
+            "indexed-name",
+            "collaboration",
+            "cross-ref",
+        },
+        "affiliation": {"label", "textfn", "source-text"},
+        "correspondence": {"label", "text"},
+    }.get(name)
+    parts = entry.get("$$")
+    if isinstance(parts, list):
+        for part in parts:
+            child = _author_state_element(part, fields)
+            if child is None:
+                continue
+            if child.tag != "__text__":
+                node.append(child)
+            elif len(node):
+                node[-1].tail = (node[-1].tail or "") + (child.text or "")
+            else:
+                node.text = (node.text or "") + (child.text or "")
+    return node
+
+
+def _author_panel_sections(soup, doi, source_url):
+    pii = extract_elsevier_pii_from_url(source_url)
+    if not doi or not pii:
+        return []
+    for script in soup.find_all("script", string=_AUTHOR_STATE.pattern):
+        state = load_provider_datalayer(script.string, _AUTHOR_STATE)
+        if (
+            state is None
+            or not isinstance(state.value("doi"), str)
+            or normalize_doi(state.value("doi")) != normalize_doi(doi)
+            or state.value("pii") != pii
+            or not isinstance(state.value("groups"), list)
+        ):
+            continue
+        sections = []
+        for index, data in enumerate(state.value("groups")):
+            if not isinstance(data, dict) or data.get("#name") != "author-group":
+                continue
+            entries = data.get("$$")
+            if not isinstance(entries, list):
+                continue
+            group = ET.Element("author-group")
+            notes = []
+            for position, entry in enumerate(entries):
+                node = _author_state_element(
+                    entry, {"author", "affiliation", "correspondence"}
+                )
+                if node is None:
+                    continue
+                group.append(node)
+                if node.tag != "author" or node.get("orcid"):
+                    notes.append((position, node))
+            for position, node in notes:
+                heading, text = author_group_note(group, node)
+                if text:
+                    selector = f"window.__PRELOADED_STATE__.authors.content[{index}].$$[{position}]"
+                    sections.append(Section(heading, 2, "front_matter", text, selector))
+        return sections
+    return []
 
 
 def main_document_matches(
@@ -229,6 +329,14 @@ def _prepare_dom(soup, source_url, losses=None):
         }:
             script.decompose()
     prepare_source_images(soup, source_url)
+    for control in soup.select(
+        '.body-area > ul.issue-navigation[data-aa-region="issue-navigation"] '
+        "> li > a[href]:has(> svg.icon-navigate-left, > svg.icon-navigate-right)"
+    ):
+        item = control.parent
+        control.decompose()
+        if not item.get_text(strip=True) and not item.find():
+            item.decompose()
     for node in list(soup.select(NOISE_SELECTOR)):
         node.decompose()
     for node in soup.select(
@@ -290,26 +398,32 @@ def _prepare_dom(soup, source_url, losses=None):
             or node.select_one("figure, .figure, table, .e-component") is not None
         ):
             continue
-        if (
-            node.select_one(".formula, math, tex-math, script[type^='math/'], img")
-            is None
-        ):
-            continue
-        formula = node.select_one(".formula") or node
-        label = formula.select_one(".label") or node.select_one(":scope > .label")
-        if label is not None:
-            formula["data-equation-label"] = normalize_text(
-                label.get_text(" ", strip=True)
-            )
-        else:
-            formula["data-no-equation-label"] = "true"
-        replacement = _display_formula_replacement(formula, soup, losses)
-        if replacement is None:
-            continue
-        for target in node.select("[id]") + [node]:
-            if target.get("id"):
-                replacement.insert(0, anchor_markup(target["id"]))
-        node.replace_with(replacement)
+        formulas = _top_nodes(
+            node,
+            ".formula, .math:has(math, mjx-container), [data-paper-fetch-mathml], "
+            "mjx-container, math, tex-math, script[type^='math/'], img",
+        )
+        for formula in formulas:
+            # Work on a copy so an unconverted representation and its label
+            # stay in place. The converter reads TeX scripts and images as children.
+            source = soup.new_tag("span")
+            source.append(deepcopy(formula))
+            label = formula.select_one(".label")
+            if label is not None:
+                source["data-equation-label"] = normalize_text(
+                    label.get_text(" ", strip=True)
+                )
+            else:
+                source["data-no-equation-label"] = "true"
+            replacement = _display_formula_replacement(source, soup, losses)
+            if replacement is None:
+                continue
+            for target in formula.select("[id]") + [formula]:
+                if target.get("id"):
+                    replacement.insert(0, anchor_markup(target["id"]))
+            formula.replace_with(replacement)
+        if formulas:
+            node.name = "div"
 
 
 def _raw_node(soup, markdown, *, inline=False):
@@ -461,35 +575,45 @@ def _prepare_figures(container, soup):
             link.append(label)
 
 
-def _article_notes(soup):
-    lines: list[str] = []
-    for note in _article_scope(soup).select(
-        "#footnotes > .footnote, .footnotes > dl.footnote"
+def _take_article_notes(soup):
+    sections = []
+    for group in _top_nodes(
+        _article_scope(soup),
+        "#footnotes:has(> .footnote), .footnotes:has(> dl.footnote)",
     ):
-        if note.find_parent(class_="tables") is not None:
+        if group.find_parent("table") or group.find_parent(class_="tables"):
             continue
-        label = note.select_one(".footnote-label")
-        detail = note.select_one(".footnote-detail")
-        if detail is None:
-            continue
-        content: list[str] = []
-        render_container_markdown(
-            detail, content, level=3, render_table_cell=render_source_table_cell
-        )
-        text = "\n".join(content).strip()
-        if text:
-            lines.extend(
-                [
-                    (
-                        normalize_text(label.get_text(" ", strip=True)) + " "
-                        if label
-                        else ""
-                    )
-                    + text,
-                    "",
-                ]
+        selector = source_selector(group)
+        for label in group.select(":scope > .footnote > .footnote-label"):
+            detail = label.find_next_sibling()
+            if detail is None or "footnote-detail" not in detail.get("class", []):
+                continue
+            content: list[str] = []
+            render_container_markdown(
+                detail,
+                content,
+                level=3,
+                retained=True,
+                render_table_cell=render_source_table_cell,
             )
-    return lines
+            text = "\n".join(content).strip()
+            if text:
+                prefix = normalize_text(label.get_text(" ", strip=True))
+                label.replace_with(
+                    _raw_node(soup, (prefix + " " if prefix else "") + text)
+                )
+                detail.decompose()
+        lines: list[str] = []
+        render_container_markdown(
+            group.extract(),
+            lines,
+            level=3,
+            retained=True,
+            render_table_cell=render_source_table_cell,
+        )
+        if text := "\n".join(lines).strip():
+            sections.append(Section("Article notes", 2, "back_matter", text, selector))
+    return sections
 
 
 def _article_scope(soup):
@@ -517,7 +641,12 @@ def _content_nodes(soup):
         "#abstracts, .abstracts, #body, .Tail, .tail, #references, #bibliography"
     )
     for sibling in body.parent.find_all(recursive=False) if body else ():
+        if sibling.name == "aside" and not scope.css.match(".body-area, article"):
+            # The page itself can be the fallback scope for an unwrapped
+            # #body. A page sidebar has no established article owner there.
+            continue
         if sibling.name not in {
+            "aside",
             "section",
             "div",
             "p",
@@ -528,7 +657,7 @@ def _content_nodes(soup):
             "table",
         }:
             continue
-        if sibling.get("id") == "footnotes" or set(sibling.get("class", [])) & {
+        if set(sibling.get("class", [])) & {
             "author-group",
         }:
             continue
@@ -713,6 +842,7 @@ def extract_markdown(html_text: str, source_url: str, *, metadata=None):
     page_metadata = parse_html_metadata(html_text, source_url)
     title = extract_title(soup, page_metadata=page_metadata, metadata=metadata)
     authors = extract_authors(html_text)
+    author_notes = _author_panel_sections(soup, page_metadata.get("doi"), source_url)
     refs = _references(soup)
     keywords = []
     scope = _article_scope(soup)
@@ -739,6 +869,7 @@ def extract_markdown(html_text: str, source_url: str, *, metadata=None):
             node.decompose()
     losses = SemanticLosses()
     _prepare_dom(soup, source_url, losses)
+    notes = _take_article_notes(soup)
     container = BeautifulSoup("<article></article>", choose_parser()).article
     for node in scope.select(".Appendices, .appendices"):
         node["data-paper-fetch-section-kind"] = "back_matter"
@@ -839,29 +970,26 @@ def extract_markdown(html_text: str, source_url: str, *, metadata=None):
     sections = render_source_sections(
         container, render_table_cell=render_source_table_cell, evidence=evidence
     )
-    for translated in reversed(soup.select("h1.content-title > .article-alt-title")):
+    sections[:0] = author_notes
+    for field in reversed(
+        soup.select(
+            "h1.content-title > .article-dochead, h1.content-title > .article-alt-title"
+        )
+    ):
         sections.insert(
             0,
             Section(
-                "Translated title",
+                "Article category"
+                if "article-dochead" in field.get("class", [])
+                else "Translated title",
                 2,
                 "front_matter",
-                render_html_inline_node(translated, render_text_styles=True),
-                source_selector(translated),
-                translated.get("lang"),
+                render_html_inline_node(field, render_text_styles=True),
+                source_selector(field),
+                field.get("lang"),
             ),
         )
-    notes = _article_notes(soup)
-    if notes:
-        sections.append(
-            Section(
-                "Article notes",
-                2,
-                "back_matter",
-                "\n".join(notes).strip(),
-                "#footnotes",
-            )
-        )
+    sections.extend(notes)
     abstract_sections = [
         dict(asdict(s), order=i) for i, s in enumerate(sections) if s.kind == "abstract"
     ]

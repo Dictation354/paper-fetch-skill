@@ -8,10 +8,30 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11020
+token_estimate: 11242
 ---
 
 # Uncoiling Mechanics of Escherichia coli Type I Fimbriae Are Optimized for Catch Bonds
+
+## Running title
+
+Fimbriae Uncoiling and Catch Bonds
+
+## Affiliations
+
+Manu Forero, Viola Vogel: 1 Department of Materials, Laboratory for Biologically Oriented Materials, ETH Zurich, Zurich, Switzerland
+
+Olga Yakovenko, Wendy E Thomas: 2 Department of Bioengineering, University of Washington, Seattle, Washington, United States of America
+
+Evgeni V Sokurenko: 3 Department of Microbiology, University of Washington, Seattle, Washington, United States of America
+
+## Editors
+
+Chaitan Khosla: Academic Editor
+
+## Affiliations
+
+Chaitan Khosla: Stanford University, United States of America
 
 ## Author contributions
 
@@ -24,6 +44,10 @@ MF, EVS, WET, and VV conceived and designed the experiments. OY performed the fl
 ## Competing interests
 
 The authors have declared that no competing interests exist.
+
+## Synopsis
+
+[Bacterial Fimbriae Designed to Stay with the Flow](https://doi.org/10.1371/journal.pbio.0040314)
 
 ## Abstract
 
@@ -51,7 +75,7 @@ We used an atomic force microscope (AFM) to pull on type I fimbriae to show elon
 
 The cantilever of an AFM functionalized with monomannose (1M) or trimannose (3M) was brought into contact with surface-immobilized bacteria by applying a pushing force of 50–200 pN. Subsequently the cantilever base was retracted at a constant velocity of 2 μm/s by using the closed-loop mode of the AFM to ensure a constant velocity (Figure 1A). During retraction, the force on the cantilever tip was measured to obtain a force/extension curve (Figures 1B and 2) of type I pili. These force/extension curves present three different force regions before breaking. Closer to the bacterium, the force increases with the separation between the AFM tip and the bacterium. This is followed by a region of a few micrometers in length for which the force remains essentially constant with increasing separation (constant-force region) (Figure 1B). Finally, there is a section in which force increases nonlinearly with separation until the interaction between the AFM tip and the bacterium breaks. Addition of 4% α-methylmannoside to the buffer reduced by 85% the number of all types of adhesive events observed between the functionalized AFM tip and fimbriae. Thus, the connection between the mannosylated AFM cantilever and bacteria is specific and occurs via the fimbrial tip–associated FimH proteins.
 
-**Figure 1**
+**[Figure 1](https://doi.org/10.1371/journal.pbio.0040298.g001)**
 
 Force Measurements on Type I Fimbriae of E. coli
 
@@ -61,7 +85,7 @@ Force Measurements on Type I Fimbriae of E. coli
 
 ![Figure 1](https://journals.plos.org/plosbiology/article/figure/image?size=large&id=10.1371/journal.pbio.0040298.g001)
 
-**Figure 2**
+**[Figure 2](https://doi.org/10.1371/journal.pbio.0040298.g002)**
 
 Force/Extension Curves of Fimbriae
 
@@ -81,7 +105,7 @@ The shapes of the force/extension curves and the constant-force regions are inde
 
 Although the initial length of fimbriae cannot be measured accurately from our force/extension diagrams, electron microscopy from multiple bacterial cells of this recombinant strain revealed that the fimbrial length is typically between 0.3 and 1.5 μm (0.7 μm on average), as generally known for type I fimbriae. Two- to 10-fold stretching is consistent with the expected 7-fold extension ratio calculated from the contribution of a single subunit (0.7 nm from \[9\]) and the expected length of FimA from homology with the pilin domain of FimH (5.7 nm) (Figure 3A). Similar extension curves for E. coli P-fimbriae were also attributed to unraveling of the fimbrial quaternary structure \[13,14\]. Alternate explanations for the constant-force/extension region appear to be inconsistent with the data. Purely elastic stretching should show a linear increase in force with distance, rather than a constant force with a sudden increase in force after a particular distance. Purely entropic stretching, such as that for unraveled proteins, would require a near-zero force at short extensions. It is also unlikely that the FimA subunits are unfolding their tertiary structure, which is known to resist denaturants and even boiling. Finally, fimbrial unraveling could be seen with purified fimbriae adsorbed to a plastic surface (unpublished data), arguing against a polymerization–depolymerization mechanism attributed to the length change of type IV fimbriae \[15\]. The pulling of the purified fimbriae was not studied here in detail because the point of attachment to the surface changes as the fimbria peels off the surface, significantly changing the pulling angle and hence changing the actual force applied to the fimbria over the course of the pull.
 
-**Figure 3**
+**[Figure 3](https://doi.org/10.1371/journal.pbio.0040298.g003)**
 
 Discrete Coiling and Uncoiling Events of a Single Fimbria
 
@@ -97,7 +121,7 @@ To verify that the individual structural events underlying fimbrial extension ar
 
 A particular feature of Figure 3 is that after a change of 30 pN in force, the extension velocity changes by only approximately 20 nm/s, and this velocity is much slower than that in Figures 1B and 2, 2 μm/s. To understand what forces cause the fimbria to coil or uncoil, and how fast, we recorded the force at the constant-force region for pulling speeds from +2 μm/s (elongation) to −1 μm/s (contraction). For the contraction studies, the direction of fimbrial pulling was reversed in the middle of a pull as in Figure 2B, and the force was measured. The data in Figure 4A show a steep decrease in coiling velocity with force at low forces, a stable region between approximately 25 and 60 pN, and a gradual increase of the uncoiling velocity at higher forces. (The independent variable is set on the vertical axis for clarity with respect to the model below.) Different bacteria showed very similar curves. We also confirmed these data by maintaining a constant force and measuring the coiling or uncoiling velocities (Figure S1). Therefore, fimbriae uncoil significantly above 60 pN, coil below 25 pN, and are fairly stable in a plateau region in between.
 
-**Figure 4**
+**[Figure 4](https://doi.org/10.1371/journal.pbio.0040298.g004)**
 
 Comparison between the Uncoiling/Coiling Forces of the Fimbrial Shaft versus the Lifetime of the FimH–Mannose Bond
 
@@ -107,7 +131,7 @@ Comparison between the Uncoiling/Coiling Forces of the Fimbrial Shaft versus the
 
 ![Figure 4](https://journals.plos.org/plosbiology/article/figure/image?size=large&id=10.1371/journal.pbio.0040298.g004)
 
-**Figure 5**
+**[Figure 5](https://doi.org/10.1371/journal.pbio.0040298.g005)**
 
 FimH–1M Bond Lifetimes in a Flow Chamber
 

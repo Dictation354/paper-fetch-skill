@@ -1,5 +1,13 @@
 # Sentinel-1 for offshore wind energy application
 
+## Affiliations
+
+Technical University of Denmark, Department of Wind and Energy Systems, Frederiksborgvej 399, 4000 Roskilde, Denmark
+
+## Correspondence
+
+C.B. Hasager ⁎ Corresponding author.
+
 ## Highlights
 
 <a id="elsevier-ab0010"></a>

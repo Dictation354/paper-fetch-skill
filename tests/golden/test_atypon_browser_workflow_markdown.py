@@ -243,7 +243,10 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
     def test_wiley_real_fixture_does_not_count_research_funding_as_body(self) -> None:
         fixture_path = golden_criteria_asset("10.1111/gcb.15322", "original.html")
         html = fixture_path.read_text(encoding="utf-8", errors="ignore")
-        self.assertIn("research funding", html.casefold())
+        panel = BeautifulSoup(html, "lxml").select_one(
+            "#pane-pcw-details section.research-funding"
+        )
+        title = panel.h3.get_text(strip=True)
 
         markdown, info = self._extract_fixture_markdown(
             fixture_path,
@@ -258,8 +261,14 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
             noise_profile="wiley",
         )
 
-        self.assertNotIn("research funding", markdown.casefold())
-        self.assertNotIn("research funding", metrics["text"].casefold())
+        self.assertIn(f"### {title}", markdown)
+        self.assertNotIn(title.casefold(), metrics["text"].casefold())
+        rendered = "".join(visible_markdown(markdown).split())
+        body = "".join(metrics["text"].split())
+        for item in panel.select("li"):
+            entry = "".join(item.get_text().split())
+            self.assertIn(entry, rendered)
+            self.assertNotIn(entry, body)
 
     def test_science_real_fixture_does_not_leak_competing_interests_modal(self) -> None:
         fixture_path = golden_criteria_asset("10.1126/sciadv.abg9690", "original.html")

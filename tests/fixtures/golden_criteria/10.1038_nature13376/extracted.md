@@ -240,7 +240,7 @@ Land and ocean take up around half of the annual anthropogenic carbon emissions,
 
 20. Woodward, F. I., Lomas, M. R. & Quaife, T. Global responses of terrestrial productivity to contemporary climatic oscillations. *Phil. Trans. R. Soc. Lond. B* **363**, 2779–2785 (2008) https://doi.org/10.1098/rstb.2008.0017
 
-21. Boening, C. Willis, J. K. Landerer, F. W., Nerem, R. S. & Fasullo, J. The 2011 La Niña: so strong, the oceans fell. *Geophys. Res. Lett.* **39** http://dx.doi.org/10.1029/2012GL053055 (2012)
+21. Boening, C. Willis, J. K. Landerer, F. W., Nerem, R. S. & Fasullo, J. The 2011 La Niña: so strong, the oceans fell. *Geophys. Res. Lett.* **39** [http://dx.doi.org/10.1029/2012GL053055](https://doi.org/10.1029/2012GL053055) (2012)
 
 22. Donohue, R. J., McVicar, T. R. & Roderick, M. L. Climate-related trends in Australian vegetation cover as inferred from satellite observations, 1981–2006. *Glob. Change Biol.* **15**, 1025–1039 (2009) https://doi.org/10.1111/j.1365-2486.2008.01746.x
 
@@ -262,7 +262,7 @@ Land and ocean take up around half of the annual anthropogenic carbon emissions,
 
 31. Chapin, F. S. et al. Reconciling carbon-cycle concepts, terminology, and methods. *Ecosystems* **9**, 1041–1050 (2006)
 
-32. Zaehle, S., Sitch, S., Smith, B. & Hattermann, F. Effects of parameter uncertainty on the modeling of terrestrial biosphere dynamics. *Glob. Biogeochem. Cycles* **19** GB3020 http://dx.doi.org/10.1029/2004GB002395 (2005)
+32. Zaehle, S., Sitch, S., Smith, B. & Hattermann, F. Effects of parameter uncertainty on the modeling of terrestrial biosphere dynamics. *Glob. Biogeochem. Cycles* **19** GB3020 [http://dx.doi.org/10.1029/2004GB002395](https://doi.org/10.1029/2004GB002395) (2005)
 
 33. Poulter, B., Frank, D., Hodson, E. L., Lischke, H. & Zimmermann, N. E. Impacts of land cover and climate data selection on understanding terrestrial carbon dynamics and the CO2 airborne fraction. *Biogeosciences* **8**, 2027–2036 (2011) https://doi.org/10.5194/bg-8-2027-2011
 

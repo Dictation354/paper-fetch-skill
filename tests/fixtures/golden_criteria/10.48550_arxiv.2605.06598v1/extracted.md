@@ -57,7 +57,7 @@ August 24, 2026
 
 ## Abstract
 
-In the early stages of development, Drosophila melanogaster embryos possess very fast and well-coordinated cell cycles. In the cell cycle, CDK activity is essentially regulated by binding CDK and CycB to form an active complex and by phosphorylating CDK via CDC25 and dephosphorylating it via Wee1. We develop a mathematical model for the embryonic cell cycle which is biochemically sound and which can be rigorously analysed after a model reduction. We show that there exists a region in the parameter space where the model describes oscillations. We then focus on the role of two parameters: the CycB synthesis and the activation coefficient of APC. Our main biological hypothesis is that the first one is responsible for the period lengthening over the first 14 cycles which can be experimentally observed and this hypothesis is supported by numerical simulations of our model: if the CycB synthesis is made time-dependent with a prescribed dynamics, then our simulations show qualitatively a very similar behavior to experimental data reported in the literature.
+In the early stages of development, *Drosophila melanogaster* embryos possess very fast and well-coordinated cell cycles. In the cell cycle, CDK activity is essentially regulated by binding CDK and CycB to form an active complex and by phosphorylating CDK via CDC25 and dephosphorylating it via Wee1. We develop a mathematical model for the embryonic cell cycle which is biochemically sound and which can be rigorously analysed after a model reduction. We show that there exists a region in the parameter space where the model describes oscillations. We then focus on the role of two parameters: the CycB synthesis and the activation coefficient of APC. Our main biological hypothesis is that the first one is responsible for the period lengthening over the first 14 cycles which can be experimentally observed and this hypothesis is supported by numerical simulations of our model: if the CycB synthesis is made time-dependent with a prescribed dynamics, then our simulations show qualitatively a very similar behavior to experimental data reported in the literature.
 
 ## 1 Introduction
 
@@ -188,9 +188,9 @@ As our reduced model ([5](https://arxiv.org/html/2605.06598v1#S3.E5)) still depe
 
 We begin the mathematical analysis of the final reduced system ([5](https://arxiv.org/html/2605.06598v1#S3.E5)) by searching for biologically relevant steady states.
 
-###### Proposition 1.
+###### **Proposition 1**.
 
-For any parameter vector $\theta\in\mathbbm{R}^{9}$ and for any integer values of the Hill coefficients $n_{1},n_{2},n_{3}\in\mathbbm{N}$, the reduced system ([5](https://arxiv.org/html/2605.06598v1#S3.E5)) possesses at least one positive steady state $\left(\hat{z}_{2},\hat{z}_{3},\hat{z}_{4}\right)\in\mathbbm{R}_{+}^{3}$.
+*For any parameter vector $\theta\in\mathbbm{R}^{9}$ and for any integer values of the Hill coefficients $n_{1},n_{2},n_{3}\in\mathbbm{N}$, the reduced system ([5](https://arxiv.org/html/2605.06598v1#S3.E5)) possesses at least one positive steady state $\left(\hat{z}_{2},\hat{z}_{3},\hat{z}_{4}\right)\in\mathbbm{R}_{+}^{3}$.*
 
 ###### Proof.
 
@@ -266,7 +266,7 @@ We computed the roots of the polynomial ([7](https://arxiv.org/html/2605.06598v1
 | $0.002$ | $0.040$ | $0.014352$    | $0.11405$     | $0.6601$      |
 | $0.002$ | $0.500$ | $0.25766$     | $0.20983$     | $0.005989$    |
 
-###### Remark 2.
+###### *Remark 2*.
 
 Using advanced algorithms from real algebraic geometry ([Basu et al., 2006](https://arxiv.org/html/2605.06598v1#bib.bib2)) like cylindrical algebraic decompositions, one can in principle determine for fixed Hill coefficients a semi-algebraic description of the parameter region $\Theta\subseteq\mathbbm{R}^{9}$ in which the polynomial equation ([7](https://arxiv.org/html/2605.06598v1#S4.E7)) possesses exactly one real root in the interval $(0,1)$. However, given the rather large number of parameters and the potentially high degree of the polynomial, this appears unfeasible in practice.
 

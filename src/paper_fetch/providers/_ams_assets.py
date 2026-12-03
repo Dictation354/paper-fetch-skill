@@ -160,20 +160,31 @@ def _extract_ams_figure_assets(html_text: str, source_url: str) -> list[dict[str
     for figure in soup.find_all("figure"):
         owner = figure.find_parent(class_="figure")
         dom_id = figure.get("id") or (owner.get("id") if owner else "")
-        for viewer in figure.select(
-            ".image-wrapper > [data-popover], pf-box.figure-popover"
-        ):
-            viewer.decompose()
-        for asset in extract_figure_assets(str(figure), source_url):
+        extracted = extract_figure_assets(str(figure), source_url)
+        primary = _ams_inline_image(figure)
+        primary_url = (
+            _absolute_url(
+                source_url,
+                primary.get("data-full-size")
+                or primary.get("data-src")
+                or primary.get("src"),
+            )
+            if primary
+            else ""
+        )
+        for asset in extracted:
             if dom_id:
-                asset["dom_id"] = asset["anchor_key"] = str(dom_id)
-            for attribute, field in (
-                ("data-ams-download-url", "download_url"),
-                ("data-ams-source-format", "source_asset_format"),
-                ("data-ams-source-filename", "source_filename"),
-            ):
-                if figure.has_attr(attribute):
-                    asset[field] = str(figure[attribute])
+                asset["dom_id"] = str(dom_id)
+                if len(extracted) == 1:
+                    asset["anchor_key"] = str(dom_id)
+            if len(extracted) == 1 or asset["url"] == primary_url:
+                for attribute, field in (
+                    ("data-ams-download-url", "download_url"),
+                    ("data-ams-source-format", "source_asset_format"),
+                    ("data-ams-source-filename", "source_filename"),
+                ):
+                    if figure.has_attr(attribute):
+                        asset[field] = str(figure[attribute])
             figures.append(asset)
     return figures
 
@@ -255,7 +266,7 @@ def scoped_asset_extractor(
     soup = BeautifulSoup(body_html_text, choose_parser())
     source = soup.select_one(".container-fulltext-display") or soup
     _bind_figure_downloads(source, source_url)
-    _normalize_ams_dom(source)
+    _normalize_ams_dom(source, source_url=source_url)
     normalized_body_html = str(source)
     table_assets = _extract_ams_table_assets(normalized_body_html, source_url)
     body = BeautifulSoup(normalized_body_html, choose_parser())

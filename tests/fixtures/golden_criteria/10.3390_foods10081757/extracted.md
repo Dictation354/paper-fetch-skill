@@ -6,10 +6,22 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10753
+token_estimate: 10796
 ---
 
 # Impact of Ultra-High-Pressure Homogenization of Buttermilk for the Production of Yogurt
+
+Louise Krebs<sup>1,2</sup>
+
+Amélie Bérubé<sup>1</sup>
+
+Jean Iung<sup>1</sup>
+
+Alice Marciniak<sup>1</sup>
+
+Sylvie L. Turgeon<sup>1</sup>
+
+Guillaume Brisson<sup>1,\*</sup>
 
 <sup>1</sup>
 

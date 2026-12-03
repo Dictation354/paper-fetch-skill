@@ -360,7 +360,7 @@ def test_acs_probe_status_uses_browser_runtime_requirements() -> None:
 def test_acs_structured_scopes_keep_source_siblings_and_linked_objects():
     body = """<p>Direct research paragraph.</p>
     <section id="one"><h2>Article views</h2>
-    <div class="research-articleMetrics"><p>Download Citation appears in the source.</p></div>
+    <div class="article-tools"><p>Download Citation appears in the source.</p></div>
     <div class="article-tools"><button>Download Citation control</button></div>
     <section id="a"><h3>References</h3><p>Repeated research finding.</p></section>
     <section id="b"><h3>References</h3><p>Repeated research finding.</p></section>

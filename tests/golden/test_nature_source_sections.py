@@ -2,9 +2,11 @@
 
 from copy import deepcopy
 from pathlib import Path
+from urllib.parse import urljoin
 
 import pytest
 from bs4 import BeautifulSoup
+from markdown_it import MarkdownIt
 
 from tests.golden_corpus import (
     golden_corpus_fixture_for_doi,
@@ -14,10 +16,86 @@ from tests.golden_criteria import golden_criteria_asset
 from tests.support._paper_fetch_support import http_response
 from tests.support.markdown_presentation import visible_markdown
 from tests.support.replay import build_article_from_fixture
+from tests.support.springer_table_pages import captured_table_pages
 
 
 def _visible_key(text):
     return "".join(text.split())
+
+
+@pytest.mark.parametrize(
+    "doi",
+    [
+        "10.1038/nature12915",
+        "10.1007/s13158-025-00473-x",
+        "10.1038/s43247-024-01885-8",
+    ],
+)
+def test_citation_links_keep_source_label_and_destination(doi):
+    fixture = golden_corpus_fixture_for_doi(doi)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    entries = source.select(".c-article-references__item")
+    article = build_article_from_fixture(fixture)
+    full = article.to_ai_markdown(include_refs="all", max_tokens="full_text")
+    references = full.split("\n## References (", 1)[1]
+    parser = MarkdownIt("commonmark")
+
+    def links(node):
+        return [
+            (a.get_text(strip=True), urljoin(fixture.source_url, a["href"]))
+            for a in node.select("a[href]")
+        ]
+
+    expected = []
+    for entry, reference in zip(entries, article.references, strict=True):
+        original = links(entry.select_one(".c-article-references__text"))
+        assert (
+            links(BeautifulSoup(parser.renderInline(reference.raw), "lxml")) == original
+        )
+        expected.extend(original)
+    assert (
+        expected and links(BeautifulSoup(parser.render(references), "lxml")) == expected
+    )
+
+
+@pytest.mark.parametrize("doi", ["10.1038/nature12915", "10.1007/s13158-025-00473-x"])
+def test_bibliography_retains_citation_fields_and_notes_among_search_controls(doi):
+    fixture = golden_corpus_fixture_for_doi(doi)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    item = source.select_one(".c-article-references__item")
+    item["data-counter"] = "1"
+    repeated = deepcopy(item)
+    repeated.select_one(".c-article-references__text")["id"] = "second-source-record"
+    item.insert_after(repeated)
+    journal = item.select_one(".c-article-references__text i")
+    journal_text = journal.get_text(strip=True)
+    journal.wrap(source.new_tag("span", attrs={"aria-hidden": "true"}))
+    panel = item.select_one(".c-article-references__links")
+    control = panel.select_one("a[data-track-action='google scholar reference']")
+    link = source.new_tag("a", href="https://example.org/field-records")
+    link.string = "Field records for the cited work"
+    control.insert_before(link)
+    download = source.select_one(".c-article-references__download > a")
+    archive = source.new_tag("a", href="https://example.org/bibliography-notes")
+    archive.string = "Bibliographic annotations"
+    download.insert_after(archive)
+    responses = captured_table_pages(fixture)
+    responses[fixture.source_url] = http_response(
+        fixture.source_url, str(source).encode(), "text/html"
+    )
+    article, _ = replay_springer_direct_html(fixture, responses)
+    rendered = article.to_ai_markdown(include_refs="all", max_tokens="full_text")
+    assert f"*{journal_text}*" in article.references[0].raw
+    assert article.references[0] == article.references[1]
+    assert rendered.count(article.references[0].raw) == 2
+    for note in [link, archive]:
+        assert rendered.count(note["href"]) == 1
+        assert (
+            next(s for s in article.sections if note["href"] in s.text).kind
+            == "back_matter"
+        )
+    assert rendered.index(link["href"]) < rendered.index(archive["href"])
+    assert control["href"] not in rendered and download["href"] not in rendered
 
 
 @pytest.mark.parametrize(
@@ -421,3 +499,182 @@ def test_correction_header_preserves_link_to_original_work():
     expected = " ".join(link.parent.get_text().split())
     assert visible_markdown(relation.text) == expected
     assert article.to_ai_markdown(max_tokens="full_text").count(relation.text) == 1
+
+
+def test_update_notice_points_to_the_published_change_history():
+    fixture = golden_corpus_fixture_for_doi("10.1038/nature12915")
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    link = source.select_one(
+        ".c-article-header .c-status-message a[href='#change-history']"
+    )
+    target = source.select_one(link["href"])
+    expected = " ".join(link.parent.get_text().split())
+    article = build_article_from_fixture(fixture)
+    notice = next(s for s in article.sections if visible_markdown(s.text) == expected)
+    assert notice.kind == "front_matter"
+    assert source.select_one(notice.source_selector) is link.parent
+    assert f"[{link.string}]({fixture.source_url}{link['href']})" in notice.text
+    markdown = article.to_ai_markdown(max_tokens="full_text")
+    assert markdown.count(notice.text) == 1
+    assert markdown.index(notice.text) < markdown.index(
+        "## " + target.get_text(strip=True)
+    )
+
+
+@pytest.mark.parametrize("in_sidebar", [False, True])
+def test_table_page_keeps_verified_image_inside_its_table(in_sidebar):
+    fixture = golden_corpus_fixture_for_doi("10.1038/nature13376")
+    pages = captured_table_pages(fixture)
+    url = fixture.source_url + "/tables/1"
+    source = BeautifulSoup(pages[url]["body"], "lxml")
+    image = source.select_one(".c-article-table-container .c-article-table-image img")
+    expected_url = urljoin(url, image["src"])
+    label = "Extended Data Table 1"
+    assert label in source.h1.get_text(" ", strip=True)
+    image.parent["id"] = "soil-metrics"
+    if in_sidebar:
+        source.aside.append(image.parent.extract())
+    pages[url]["body"] = str(source).encode()
+    article, _ = replay_springer_direct_html(fixture, pages)
+    matches = [
+        a
+        for a in article.assets
+        if a.kind == "table" and a.original_url == expected_url
+    ]
+    full = article.to_ai_markdown(max_tokens="full_text", asset_profile="all")
+    if in_sidebar:
+        assert not matches and f"![{label}]" not in full
+    else:
+        assert [a.heading for a in matches] == [label]
+        rendered = f"![{label}]({matches[0].path or expected_url})"
+        assert full.count(rendered) == 1
+        assert any(
+            s.kind == "supplementary" and rendered in s.text for s in article.sections
+        )
+
+
+@pytest.mark.parametrize("doi", ["10.1038/nature12915", "10.1007/s13158-025-00473-x"])
+def test_independent_material_in_bibliographic_panel(doi):
+    fixture = golden_corpus_fixture_for_doi(doi)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    citation = source.select_one(
+        "#article-info-content .c-bibliographic-information__citation"
+    )
+    download = citation.find_next_sibling("p").a
+    share = source.select_one("#article-info-content .c-article-share-box h3")
+    note = source.new_tag("p")
+    note.string = "The authors deposited a separately annotated edition of the record."
+    citation.insert_after(note)
+    panel = source.select_one("#article-info-content")
+    link = source.new_tag("a", href="https://example.org/annotated-edition")
+    link.string = "Read the annotated edition"
+    panel.append(link)
+    dated_note = "The archive records a second round of field measurements."
+    date = panel.select_one("[data-test=publication-history] time")
+    date.insert_after(dated_note)
+    extra = "The two cohorts used different inclusion criteria."
+    keywords = panel.select(
+        "ul.c-article-subject-list a[data-track-action='view keyword']"
+    )
+    if keywords:
+        item = source.new_tag("li")
+        item.string = extra
+        keywords[0].find_parent("ul").append(item)
+        citation.append(" This edition includes a revised vocabulary inventory.")
+    article, _ = replay_springer_direct_html(
+        fixture,
+        {
+            fixture.source_url: http_response(
+                fixture.source_url, str(source).encode(), "text/html"
+            )
+        },
+    )
+    full = article.to_ai_markdown(max_tokens="full_text")
+    section = next(s for s in article.sections if note.string in s.text)
+    assert section.kind == "back_matter"
+    assert section.heading == panel.parent.h2.get_text(strip=True)
+    expected = [note.string, dated_note]
+    if keywords:
+        expected.insert(0, citation.contents[-1].strip())
+        assert article.metadata.keywords == [a.get_text(strip=True) for a in keywords]
+        expected.append(extra)
+    expected.append(link["href"])
+    offsets = [section.text.index(value) for value in expected]
+    assert offsets == sorted(offsets)
+    assert all(full.count(value) == 1 for value in expected)
+    assert (
+        download.get_text(strip=True) not in full
+        and share.get_text(strip=True) not in full
+    )
+
+
+def test_caption_keeps_research_link_with_same_label_as_slide_control():
+    fixture = golden_corpus_fixture_for_doi("10.1038/nature12915")
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    control = source.select_one(
+        "figure .c-article-section__figure-description > p > a[data-track-action='supplementary material anchor']"
+    )
+    assert source.find(id=control["href"].split("#")[1]).select_one(
+        "a[data-track-context='PowerPoint slides']"
+    )
+    link = source.new_tag("a", href="https://example.org/archived-slide")
+    link.string = control.get_text(strip=True)
+    paragraph = source.new_tag("p")
+    paragraph.append(link)
+    control.parent.insert_after(paragraph)
+    viewer = control.find_parent("figure").select_one(
+        ".c-article-section__figure-link a[data-track-action='view figure']"
+    )
+    viewer.append(" with annotated transects")
+    article, _ = replay_springer_direct_html(
+        fixture,
+        {
+            fixture.source_url: http_response(
+                fixture.source_url, str(source).encode(), "text/html"
+            )
+        },
+    )
+    full = article.to_ai_markdown(max_tokens="full_text")
+    assert full.count(f"[{link.string}]({link['href']})") == 1
+    assert control["href"] not in full
+    assert full.count(viewer.get_text(" ", strip=True)) == 1
+    sections = [s for s in article.sections if link["href"] in s.text]
+    assert len(sections) == 1 and sections[0].kind == "body"
+    assert sections[0].text.index("Mauna Loa Observatory") < sections[0].text.index(
+        link["href"]
+    )
+
+
+@pytest.mark.parametrize(
+    "doi", ["10.1038/s41467-022-30729-2", "10.1007/s13158-025-00473-x"]
+)
+def test_springer_author_list_retains_identifiers_under_their_own_names(doi):
+    fixture = golden_corpus_fixture_for_doi(doi)
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    expected = [
+        (
+            item.select_one("[data-test=author-name]").get_text(" ", strip=True),
+            item,
+            link,
+        )
+        for item in source.select(".c-article-header [data-test=authors-list] > li")
+        for link in item.select("a.js-orcid[href]")
+    ]
+    assert expected
+    article = build_article_from_fixture(fixture)
+    sections = [
+        s
+        for s in article.sections
+        if s.kind == "front_matter" and "orcid.org" in s.text
+    ]
+    markdown = article.to_ai_markdown(max_tokens="full_text")
+    previous = 0
+    for (name, item, link), section in zip(expected, sections, strict=True):
+        assert (
+            section.heading == name
+            and source.select_one(section.source_selector) is item
+        )
+        assert link.get_text(" ", strip=True) == visible_markdown(section.text)
+        target = link["href"]
+        assert markdown.count(target) == 1
+        previous = markdown.index(target, previous) + len(target)

@@ -8,10 +8,11 @@ from typing import Any
 
 from bs4 import BeautifulSoup, Tag
 
+from ...models import normalize_markdown_text
 from ._runtime import (
     clean_markdown,
     extract_article_markdown,
-    extract_article_markdown_from_cleaned_html,
+    render_retained_html_markdown,
 )
 from .language import collect_html_abstract_blocks
 from .parsing import choose_parser
@@ -41,7 +42,10 @@ class HtmlMarkdownRenderer:
 
         soup = BeautifulSoup(str(html_text or ""), choose_parser())
         prepare_retained_object_links(soup, source_url)
-        raw_markdown = self._render_raw(str(soup), source_url)
+        if self.cleaned_html and self.renderer is None:
+            raw_markdown = render_retained_html_markdown(soup.body or soup, source_url)
+        else:
+            raw_markdown = self._render_raw(str(soup), source_url)
         raw_markdown = resolve_retained_object_links(
             raw_markdown,
             source_url,
@@ -51,6 +55,9 @@ class HtmlMarkdownRenderer:
             raw_markdown,
             noise_profile=self.noise_profile,
             postprocessors=self.postprocessors,
+            # The built-in raw extractor already cleaned its trafilatura result
+            # or rendered the retained DOM when the backend returned no text.
+            retained=self.cleaned_html or self.renderer is None,
         )
 
     def _render_raw(self, html_text: str, source_url: str) -> str:
@@ -61,10 +68,6 @@ class HtmlMarkdownRenderer:
             kwargs["trafilatura_backend"] = self.trafilatura_backend
         if self.noise_profile is not None:
             kwargs["noise_profile"] = self.noise_profile
-        if self.cleaned_html:
-            return extract_article_markdown_from_cleaned_html(
-                html_text, source_url, **kwargs
-            )
         return extract_article_markdown(html_text, source_url, **kwargs)
 
 
@@ -73,8 +76,13 @@ def clean_rendered_markdown(
     *,
     noise_profile: str | None = None,
     postprocessors: tuple[MarkdownPostprocessor, ...] = (),
+    retained: bool = False,
 ) -> str:
-    cleaned = clean_markdown(str(markdown_text or ""), noise_profile=noise_profile)
+    cleaned = (
+        normalize_markdown_text(markdown_text)
+        if retained
+        else clean_markdown(str(markdown_text or ""), noise_profile=noise_profile)
+    )
     for postprocess in postprocessors:
         cleaned = str(postprocess(cleaned) or "")
     return cleaned

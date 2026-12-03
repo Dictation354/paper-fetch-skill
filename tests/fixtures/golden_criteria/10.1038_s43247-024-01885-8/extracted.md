@@ -8,10 +8,22 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12688
+token_estimate: 12747
 ---
 
 # Embedding machine-learnt sub-grid variability improves climate model precipitation patterns
+
+### Daniel Giles
+
+[ORCID: orcid.org/0000-0002-3668-1851](https://orcid.org/0000-0002-3668-1851)
+
+### James Briant
+
+[ORCID: orcid.org/0000-0002-7329-3161](https://orcid.org/0000-0002-7329-3161)
+
+### Cyril J. Morcrette
+
+[ORCID: orcid.org/0000-0002-4240-8472](https://orcid.org/0000-0002-4240-8472)
 
 ## Abstract
 
@@ -312,7 +324,7 @@ The authors declare no competing interests.
 
 26. Walters, D. N. et al. The met office unified model global atmosphere 3.0/3.1 and JULES Global Land 3.0/3.1 configurations. *Geosci. Model Dev.* **4**, 919–941 (2011). https://doi.org/10.5194/gmd-4-919-2011
 
-27. Morcrette, C. J. et al. Scale-aware parameterization of cloud fraction and condensate for a global atmospheric model machine-learnt from coarse-grained kilometer-scale simulations. *ESS Open Arch.* (2024). https://doi.org/10.22541/essoar.172462453.32373495/v1.
+27. Morcrette, C. J. et al. Scale-aware parameterization of cloud fraction and condensate for a global atmospheric model machine-learnt from coarse-grained kilometer-scale simulations. *ESS Open Arch.* (2024). [https://doi.org/10.22541/essoar.172462453.32373495/v1](https://doi.org/10.22541/essoar.172462453.32373495/v1).
 
 28. Molteni, F. Atmospheric simulations using a GCM with simplified physical parametrizations. I: model climatology and variability in multi-decadal experiments. *Clim. Dyn.* **20**, 175–191 (2003).
 
@@ -346,7 +358,7 @@ The authors declare no competing interests.
 
 43. Walters, D. N. et al. The met office unified model global atmosphere 7.0 and JULES global land 7.0 configurations. *Geosci. Model Dev.* **12**, 1909–1963 (2019). https://doi.org/10.5194/gmd-12-1909-2019
 
-44. Daub, E., Strickson, O. & Barlow, N. Multi-output Gaussian process emulator https://github.com/alan-turing-institute/mogp-emulator (2022).
+44. Daub, E., Strickson, O. & Barlow, N. Multi-output Gaussian process emulator [https://github.com/alan-turing-institute/mogp-emulator](https://github.com/alan-turing-institute/mogp-emulator) (2022).
 
 45. Rasmussen, C. E. & Williams, C. K. I. *Gaussian Processes for Machine Learning (Adaptive Computation and Machine Learning)* (The MIT Press, 2005).
 

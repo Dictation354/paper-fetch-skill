@@ -6,10 +6,20 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11069
+token_estimate: 11250
 ---
 
 # Land-atmosphere feedback exacerbated the mega heatwave and drought over the Yangtze River Basin of China during summer 2022
+
+## Affiliations
+
+Xiao Chen, Yu Song, Ju Liang, Na Huang, Kang Jiang, Riping Gao, Jingyu Men, Pengshuai Bi, Fangxiao Zhang, Zhanrui Huang, Binxiang Huang, Zhihua Pan a College of Resources and Environmental Sciences, China Agricultural University, Beijing 100193, China
+
+Xiao Chen, Jialin Wang, Yu Song, Ju Liang, Na Huang, Kang Jiang, Riping Gao, Jingyu Men, Pengshuai Bi, Fangxiao Zhang, Zhanrui Huang, Binxiang Huang, Zhihua Pan b CMA-CAU Jointly Laboratory of Agriculture Addressing Climate Change, Beijing 100193, China
+
+Jialin Wang c Haidian District Meteorological Bureau, Beijing Meteorological service, Beijing 108000, China
+
+Feifei Pan d Department of Geography and the Environment, University of North Texas, Denton, TX 76203, USA
 
 ## Correspondence
 

@@ -72,6 +72,10 @@ def structured_article_roots(
     """An article template may be recognized even when its main body is absent."""
     if not is_springer_nature_url(source_url):
         return None
+    return springer_article_roots(soup)
+
+
+def springer_article_roots(soup: Tag) -> tuple[Tag, Tag | None] | None:
     candidates = soup.select(
         "article:not(article article, .c-article-recommendations-card, "
         ".recommended:has(> a[data-track-action='view recommended article']))"

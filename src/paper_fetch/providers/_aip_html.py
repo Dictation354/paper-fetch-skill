@@ -37,6 +37,7 @@ from ._html_references import (
     _reference_doi,
     _reference_label,
     _reference_year,
+    citation_meta_fields,
 )
 from ._html_section_markdown import (
     mark_source_selectors,
@@ -57,18 +58,15 @@ from .atypon_browser_workflow.formulas import (
 )
 
 AIP_JSONLD_ARTICLE_TYPES = frozenset({"article", "scholarlyarticle"})
-AIP_REFERENCE_META_SPLIT = re.compile(r"\s*;\s*")
-AIP_REFERENCE_FIELD_RE = re.compile(r"citation_([a-z_]+)=([^;]+)")
 AIP_REFERENCE_DOI_RE = re.compile(DOI_CORE_PATTERN, flags=re.IGNORECASE)
 AIP_REFERENCE_YEAR_RE = re.compile(r"\b((?:18|19|20)\d{2})\b")
 
 # SITE_UI_COPY_REGRESSION_MARKER: AIP article tools and Silverchair action controls.
 # STRUCTURAL_UI_COPY_HOOK: controls are removed only inside an identified AIP article.
 AIP_CONTROLS = (
-    "#sr-fig-viewer-action, #sr-table-viewer-action, .article-metrics, .article-tools, "
-    ".articleTool, .article-toolbar, .article-nav, .articleNav, .article-navigation, "
-    ".citationTools, .download-citation, .relatedContent, .recommendations, .rightsLink, "
-    ".share-tools, .toc-widget, .widget-ArticleFulltext .pdf-notice, .widget-FirstPagePreview, "
+    "#sr-fig-viewer-action, #sr-table-viewer-action, "
+    "nav.article-navigation, article > div.article-navigation:not(:has(*)), "
+    ".widget-ArticleFulltext .pdf-notice, .widget-FirstPagePreview, "
     "#articlefulltext_figshare > iframe, #articlefulltext_figshare figshare-widget, "
     ".permissionstatement-section-wrapper > .copyright, .permissionstatement-section-wrapper > .license, "
     ".fig-orig > a.fig-view-orig, .fig-orig > a.download-slide, .fig-modal > .close-reveal-modal, "
@@ -97,50 +95,20 @@ def extract_authors(html_text: str) -> list[str]:
     return _AUTHOR_PIPELINE(html_text)
 
 
-def _meta_content_values(html_text: str, name: str) -> list[str]:
-    soup = BeautifulSoup(html_text, choose_parser())
-    values: list[str] = []
-    for node in soup.find_all("meta"):
-        if not isinstance(node, Tag):
-            continue
-        node_name = normalize_text(str(node.get("name") or "")).lower()
-        if node_name != name:
-            continue
-        content = normalize_text(str(node.get("content") or ""))
-        if content:
-            values.append(content)
-    return values
-
-
 def _reference_from_citation_meta(
     value: str, *, index: int
 ) -> dict[str, str | None] | None:
-    fields: dict[str, list[str]] = {}
-    for part in AIP_REFERENCE_META_SPLIT.split(value):
-        match = AIP_REFERENCE_FIELD_RE.match(part.strip())
-        if match is None:
-            continue
-        key = match.group(1)
-        fields.setdefault(key, []).append(normalize_text(match.group(2)))
-    if not fields:
-        return None
-
-    authors = fields.get("author") or []
-    journal = fields.get("journal_title") or fields.get("title") or []
-    year_values = fields.get("year") or []
-    volume_values = fields.get("volume") or []
-    page_values = fields.get("pages") or []
-    doi_values = fields.get("doi") or []
-    year = year_values[0] if year_values else None
-    volume = volume_values[0] if volume_values else None
-    pages = page_values[0] if page_values else None
-    doi = doi_values[0] if doi_values else None
-    raw_parts = [", ".join(authors), *(journal[:1]), year, volume, pages]
-    raw = normalize_text(
-        ", ".join(str(part) for part in raw_parts if part and normalize_text(part))
+    fields = citation_meta_fields(value)
+    first: dict[str, str] = {}
+    for key, field in fields:
+        first.setdefault(key, field)
+    raw = ", ".join(field for key, field in fields if key != "doi") or normalize_text(
+        value
     )
     if not raw:
-        raw = normalize_text(value)
+        return None
+    doi = first.get("doi")
+    year = first.get("year")
     if doi is None:
         doi_match = AIP_REFERENCE_DOI_RE.search(value)
         doi = normalize_text(doi_match.group(0)) if doi_match else None
@@ -150,6 +118,7 @@ def _reference_from_citation_meta(
     return {
         "label": f"{index}.",
         "raw": raw,
+        **({"title": first["title"]} if "title" in first else {}),
         "doi": doi,
         "year": year,
     }
@@ -166,9 +135,13 @@ def _remove_viewer_copies(root: Tag, source_url: str) -> None:
     reconcile_table_viewers(root, source_url)
 
 
-def _extract_references(root: Tag, html_text: str, source_url: str):
+def _extract_references(root: Tag, soup: BeautifulSoup, source_url: str):
     references: list[dict[str, str | None]] = []
-    for item in root.select(".ref-list .ref, ol.references > li"):
+    for item in root.select(
+        ".ref-list .ref, :is(.ref-list, [role=doc-bibliography]) ol.references > li, "
+        ".backreferences-title + ol.references > li, "
+        "ol.references > li:has(.mixed-citation, .citation, .ref-body)"
+    ):
         citation = item.select_one(".mixed-citation, .citation, .ref-body") or item
         doi = _reference_doi(citation)
         _remove_controls(citation, ".citation-links, .refLink-parent")
@@ -200,10 +173,9 @@ def _extract_references(root: Tag, html_text: str, source_url: str):
         return references
     return [
         ref
-        for i, value in enumerate(
-            _meta_content_values(html_text, "citation_reference"), 1
-        )
-        if (ref := _reference_from_citation_meta(value, index=i)) is not None
+        for i, meta in enumerate(soup.select('meta[name="citation_reference" i]'), 1)
+        if (ref := _reference_from_citation_meta(str(meta.get("content", "")), index=i))
+        is not None
     ]
 
 
@@ -441,7 +413,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         asset_profile="all",
         supplementary_html_text=asset_supplement,
     )
-    references = _extract_references(body, html_text, source_url)
+    references = _extract_references(body, soup, source_url)
     keywords: list[str] = []
     for topics in body.select(
         ".article-metadata-taxonomies > .content-metadata:has(> .article-metadata-taxonomies-title)"

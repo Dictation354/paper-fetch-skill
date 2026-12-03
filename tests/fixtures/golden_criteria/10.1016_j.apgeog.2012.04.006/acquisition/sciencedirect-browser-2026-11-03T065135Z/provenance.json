@@ -320,8 +320,8 @@
     },
     {
       "path": "tests/fixtures/golden_criteria/10.1016_j.apgeog.2012.04.006/acquisition/sciencedirect-browser-2026-11-03T065135Z/extracted.md",
-      "size": 72763,
-      "sha256": "7501588e9b7ee819b7c4c343f399ececab9973f812a4181ccfdc5824da2acf6d"
+      "size": 73159,
+      "sha256": "28d5f92c8c839c487757a9c0e9c20db6f8c7c513053aa3f618a5c08b8dd800aa"
     },
     {
       "path": "tests/fixtures/golden_criteria/10.1016_j.apgeog.2012.04.006/acquisition/sciencedirect-browser-2026-11-03T065135Z/article.md",

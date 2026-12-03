@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 3969
+token_estimate: 4006
 ---
 
 # Amazon deforestation implications in local/regional climate change
@@ -45,6 +45,11 @@ P.A. wrote the paper.
 ### Competing interests
 
 The author declares no competing interest.
+
+#### Classifications
+
+1. [Physical Sciences](https://www.pnas.org/topic/phys-sci)
+2. [Earth, Atmospheric, and Planetary Sciences](https://www.pnas.org/topic/earth-sci)
 
 #### Notes
 

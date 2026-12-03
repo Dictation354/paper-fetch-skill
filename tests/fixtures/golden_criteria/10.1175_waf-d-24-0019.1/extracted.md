@@ -6,12 +6,14 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18514
+token_estimate: 18534
 ---
 
 # A Bayesian Framework for the Probabilistic Interpretation of Radar Observations and Severe Hailstorm Reports
 
 **Isabelle C. Greco** Climate Change Research Centre, University of New South Wales, Sydney, New South Wales, Australia Australian Research Council Centre of Excellence for Climate Extremes, Sydney, New South Wales, Australia
+
+[https://orcid.org/0000-0003-1604-6639](https://orcid.org/0000-0003-1604-6639)
 
 **Steven C. Sherwood** Climate Change Research Centre, University of New South Wales, Sydney, New South Wales, Australia Australian Research Council Centre of Excellence for Climate Extremes, Sydney, New South Wales, Australia
 

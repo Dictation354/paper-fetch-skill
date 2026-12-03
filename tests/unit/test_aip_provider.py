@@ -248,7 +248,7 @@ def test_article_controls_title_badges_and_reference_metadata_are_scoped():
       <div class="article-navigation">Article Navigation Download Citation</div>
       <div class="article-metadata-taxonomies"><div class="content-metadata"><strong class="article-metadata-taxonomies-title">Topics</strong><a href="/taxonomies/topic">Topic X</a></div></div>
       <section property="articleBody"><h2>Topics</h2>
-      <p class="my-article-metrics-table">Download Citation</p>
+      <p class="article-metrics">Download Citation</p>
       <p>The article investigates how research on article metrics has changed over three decades of scientific publishing.</p></section>
       </article></body></html>"""
     md, payload = AipClient(None, {}).extract_markdown(

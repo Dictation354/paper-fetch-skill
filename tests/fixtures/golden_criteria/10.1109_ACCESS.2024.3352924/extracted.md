@@ -333,122 +333,122 @@ European Union’s Horizon 2020 research and innovation programme and from Croat
 
 ## References (60 total, showing 60)
 
-1. A. Boroumand, S. Ghose, Y. Kim, R. Ausavarungnirun, E. Shiu, R. Thakur, D. Kim, A. Kuusela, A. Knies, P. Ranganathan, and O. Mutlu, “Google workloads for consumer devices: Mitigating data movement bottlenecks,” in Proc. ASPLOS . New York, NY, USA : ACM, 2018. https://doi.org/10.1145/3296957.3173177
+1. A. Boroumand, S. Ghose, Y. Kim, R. Ausavarungnirun, E. Shiu, R. Thakur, D. Kim, A. Kuusela, A. Knies, P. Ranganathan, and O. Mutlu, “Google workloads for consumer devices: Mitigating data movement bottlenecks,” in *Proc. ASPLOS*. New York, NY, USA : ACM, 2018. https://doi.org/10.1145/3296957.3173177
 
-2. S. Aga, S. Jeloka, A. Subramaniyan, S. Narayanasamy, D. Blaauw, and R. Das, “Compute caches,” in Proc. IEEE Int. Symp. High Perform. Comput. Archit. (HPCA) , Feb. 2017, pp. 481–492. https://doi.org/10.1109/hpca.2017.21
+2. S. Aga, S. Jeloka, A. Subramaniyan, S. Narayanasamy, D. Blaauw, and R. Das, “Compute caches,” in *Proc. IEEE Int. Symp. High Perform. Comput. Archit. (HPCA)*, Feb. 2017, pp. 481–492. https://doi.org/10.1109/hpca.2017.21
 
-3. W. A. Wulf and S. A. McKee, “Hitting the memory wall: Implications of the obvious,” ACM SIGARCH Comput. Archit. News , vol. 23, no. 1, pp. 20–24, Mar. 1995. https://doi.org/10.1145/216585.216588
+3. W. A. Wulf and S. A. McKee, “Hitting the memory wall: Implications of the obvious,” *ACM SIGARCH Comput. Archit. News*, vol. 23, no. 1, pp. 20–24, Mar. 1995. https://doi.org/10.1145/216585.216588
 
-4. J. Vieira, R. P. Duarte, and H. C. Neto, “KNN-STUFF: KNN STreaming unit for Fpgas,” IEEE Access , vol. 7, pp. 170864–170877, 2019. https://doi.org/10.1109/access.2019.2955864
+4. J. Vieira, R. P. Duarte, and H. C. Neto, “KNN-STUFF: KNN STreaming unit for Fpgas,” *IEEE Access*, vol. 7, pp. 170864–170877, 2019. https://doi.org/10.1109/access.2019.2955864
 
-5. S. Feng, X. He, K.-Y. Chen, L. Ke, X. Zhang, D. Blaauw, T. Mudge, and R. Dreslinski, “MeNDA: A near-memory multi-way merge solution for sparse transposition and dataflows,” in Proc. 49th Annu. Int. Symp. Comput. Archit. , Jun. 2022, pp. 245–258. https://doi.org/10.1145/3470496.3527432
+5. S. Feng, X. He, K.-Y. Chen, L. Ke, X. Zhang, D. Blaauw, T. Mudge, and R. Dreslinski, “MeNDA: A near-memory multi-way merge solution for sparse transposition and dataflows,” in *Proc. 49th Annu. Int. Symp. Comput. Archit.*, Jun. 2022, pp. 245–258. https://doi.org/10.1145/3470496.3527432
 
-6. W. Huangfu, K. T. Malladi, A. Chang, and Y. Xie, “BEACON: Scalable near-data-processing accelerators for genome analysis near memory pool with the CXL support,” in Proc. 55th IEEE/ACM Int. Symp. Microarchitecture (MICRO) , Oct. 2022, pp. 727–743. https://doi.org/10.1109/micro56248.2022.00057
+6. W. Huangfu, K. T. Malladi, A. Chang, and Y. Xie, “BEACON: Scalable near-data-processing accelerators for genome analysis near memory pool with the CXL support,” in *Proc. 55th IEEE/ACM Int. Symp. Microarchitecture (MICRO)*, Oct. 2022, pp. 727–743. https://doi.org/10.1109/micro56248.2022.00057
 
-7. J. D. Ferreira, G. Falcao, J. Gómez-Luna, M. Alser, L. Orosa, M. Sadrosadati, J. S. Kim, G. F. Oliveira, T. Shahroodi, A. Nori, and O. Mutlu, “PLUTo: Enabling massively parallel computation in DRAM via lookup tables,” in Proc. 55th IEEE/ACM Int. Symp. Microarchitecture (MICRO) , Oct. 2022, pp. 900–919. https://doi.org/10.1109/micro56248.2022.00067
+7. J. D. Ferreira, G. Falcao, J. Gómez-Luna, M. Alser, L. Orosa, M. Sadrosadati, J. S. Kim, G. F. Oliveira, T. Shahroodi, A. Nori, and O. Mutlu, “PLUTo: Enabling massively parallel computation in DRAM via lookup tables,” in *Proc. 55th IEEE/ACM Int. Symp. Microarchitecture (MICRO)*, Oct. 2022, pp. 900–919. https://doi.org/10.1109/micro56248.2022.00067
 
-8. J. H. Kim, S. Kang, S. Lee, H. Kim, Y. Ro, S. Lee, D. Wang, J. Choi, J. So, Y. Cho, J.-H. Song, J. Cho, K. Sohn, and N. S. Kim, “Aquabolt-XL HBM2-PIM, LPDDR5-PIM with in-memory processing, and AXDIMM with acceleration buffer,” IEEE Micro , vol. 42, no. 3, pp. 20–30, Apr. 2022. https://doi.org/10.1109/mm.2022.3164651
+8. J. H. Kim, S. Kang, S. Lee, H. Kim, Y. Ro, S. Lee, D. Wang, J. Choi, J. So, Y. Cho, J.-H. Song, J. Cho, K. Sohn, and N. S. Kim, “Aquabolt-XL HBM2-PIM, LPDDR5-PIM with in-memory processing, and AXDIMM with acceleration buffer,” *IEEE Micro*, vol. 42, no. 3, pp. 20–30, Apr. 2022. https://doi.org/10.1109/mm.2022.3164651
 
-9. G. Dai, Z. Zhu, T. Fu, C. Wei, B. Wang, X. Li, Y. Xie, H. Yang, and Y. Wang, “DIMMining: Pruning-efficient and parallel graph mining on near-memory-computing,” in Proc. 49th Annu. Int. Symp. Comput. Archit . New York, NY, USA : ACM, Jun. 2022, pp. 130–145. https://doi.org/10.1145/3470496.3527388
+9. G. Dai, Z. Zhu, T. Fu, C. Wei, B. Wang, X. Li, Y. Xie, H. Yang, and Y. Wang, “DIMMining: Pruning-efficient and parallel graph mining on near-memory-computing,” in *Proc. 49th Annu. Int. Symp. Comput. Archit*. New York, NY, USA : ACM, Jun. 2022, pp. 130–145. https://doi.org/10.1145/3470496.3527388
 
-10. S. Kvatinsky, D. Belousov, S. Liman, G. Satat, N. Wald, E. G. Friedman, A. Kolodny, and U. C. Weiser, “MAGIC—Memristor-aided logic,” IEEE Trans. Circuits Syst. II, Exp. Briefs , vol. 61, no. 11, pp. 895–899, Nov. 2014. https://doi.org/10.1109/tcsii.2014.2357292
+10. S. Kvatinsky, D. Belousov, S. Liman, G. Satat, N. Wald, E. G. Friedman, A. Kolodny, and U. C. Weiser, “MAGIC—Memristor-aided logic,” *IEEE Trans. Circuits Syst. II, Exp. Briefs*, vol. 61, no. 11, pp. 895–899, Nov. 2014. https://doi.org/10.1109/tcsii.2014.2357292
 
-11. V. Seshadri, K. Hsieh, A. Boroum, D. Lee, M. A. Kozuch, O. Mutlu, P. B. Gibbons, and T. C. Mowry, “Fast bulk bitwise AND and OR in DRAM,” IEEE Comput. Archit. Lett. , vol. 14, no. 2, pp. 127–131, Jul. 2015. https://doi.org/10.1109/lca.2015.2434872
+11. V. Seshadri, K. Hsieh, A. Boroum, D. Lee, M. A. Kozuch, O. Mutlu, P. B. Gibbons, and T. C. Mowry, “Fast bulk bitwise AND and OR in DRAM,” *IEEE Comput. Archit. Lett.*, vol. 14, no. 2, pp. 127–131, Jul. 2015. https://doi.org/10.1109/lca.2015.2434872
 
-12. C. Eckert, X. Wang, J. Wang, A. Subramaniyan, R. Iyer, D. Sylvester, D. Blaaauw, and R. Das, “Neural cache: Bit-serial in-cache acceleration of deep neural networks,” in Proc. ACM/IEEE 45th Annu. Int. Symp. Comput. Archit. (ISCA) , Jun. 2018, pp. 383–396. https://doi.org/10.1109/isca.2018.00040
+12. C. Eckert, X. Wang, J. Wang, A. Subramaniyan, R. Iyer, D. Sylvester, D. Blaaauw, and R. Das, “Neural cache: Bit-serial in-cache acceleration of deep neural networks,” in *Proc. ACM/IEEE 45th Annu. Int. Symp. Comput. Archit. (ISCA)*, Jun. 2018, pp. 383–396. https://doi.org/10.1109/isca.2018.00040
 
-13. S. Angizi and D. Fan, “ReDRAM: A reconfigurable processing-in-DRAM platform for accelerating bulk bit-wise operations,” in Proc. IEEE/ACM Int. Conf. Comput.-Aided Design (ICCAD) , Nov. 2019, pp. 1–8. https://doi.org/10.1109/iccad45719.2019.8942101
+13. S. Angizi and D. Fan, “ReDRAM: A reconfigurable processing-in-DRAM platform for accelerating bulk bit-wise operations,” in *Proc. IEEE/ACM Int. Conf. Comput.-Aided Design (ICCAD)*, Nov. 2019, pp. 1–8. https://doi.org/10.1109/iccad45719.2019.8942101
 
-14. A. Subramaniyan, J. Wang, R. M. E. Balasubramanian, D. Blaauw, D. Sylvester, and R. Das, “Cache automaton,” in Proc. 50th Annu. IEEE/ACM Int. Symp. Microarchitecture (MICRO) , Oct. 2017, pp. 259–272.
+14. A. Subramaniyan, J. Wang, R. M. E. Balasubramanian, D. Blaauw, D. Sylvester, and R. Das, “Cache automaton,” in *Proc. 50th Annu. IEEE/ACM Int. Symp. Microarchitecture (MICRO)*, Oct. 2017, pp. 259–272.
 
-15. H.-W. Hu, “ICE: An intelligent cognition engine with 3D NAND-based in-memory computing for vector similarity search acceleration,” in Proc. 55th IEEE/ACM Int. Symp. Microarchitecture (MICRO) , Oct. 2022, pp. 763–783. https://doi.org/10.1109/micro56248.2022.00058
+15. H.-W. Hu, “ICE: An intelligent cognition engine with 3D NAND-based in-memory computing for vector similarity search acceleration,” in *Proc. 55th IEEE/ACM Int. Symp. Microarchitecture (MICRO)*, Oct. 2022, pp. 763–783. https://doi.org/10.1109/micro56248.2022.00058
 
-16. B. Li, P. Gu, Y. Shan, Y. Wang, Y. Chen, and H. Yang, “RRAM-based analog approximate computing,” IEEE Trans. Comput.-Aided Design Integr. Circuits Syst. , vol. 34, no. 12, pp. 1905–1917, Dec. 2015. https://doi.org/10.1109/tcad.2015.2445741
+16. B. Li, P. Gu, Y. Shan, Y. Wang, Y. Chen, and H. Yang, “RRAM-based analog approximate computing,” *IEEE Trans. Comput.-Aided Design Integr. Circuits Syst.*, vol. 34, no. 12, pp. 1905–1917, Dec. 2015. https://doi.org/10.1109/tcad.2015.2445741
 
-17. A. Yazdanbakhsh, A. Moradifirouzabadi, Z. Li, and M. Kang, “Sparse attention acceleration with synergistic in-memory pruning and on-chip recomputation,” in Proc. 55th IEEE/ACM Int. Symp. Microarchitecture (MICRO) , Oct. 2022, pp. 744–762. https://doi.org/10.1109/micro56248.2022.00059
+17. A. Yazdanbakhsh, A. Moradifirouzabadi, Z. Li, and M. Kang, “Sparse attention acceleration with synergistic in-memory pruning and on-chip recomputation,” in *Proc. 55th IEEE/ACM Int. Symp. Microarchitecture (MICRO)*, Oct. 2022, pp. 744–762. https://doi.org/10.1109/micro56248.2022.00059
 
-18. Z. Dong, X. Ji, C. S. Lai, and D. Qi, “Design and implementation of a flexible neuromorphic computing system for affective communication via memristive circuits,” IEEE Commun. Mag. , vol. 61, no. 1, pp. 74–80, Jan. 2023. https://doi.org/10.1109/mcom.001.2200272
+18. Z. Dong, X. Ji, C. S. Lai, and D. Qi, “Design and implementation of a flexible neuromorphic computing system for affective communication via memristive circuits,” *IEEE Commun. Mag.*, vol. 61, no. 1, pp. 74–80, Jan. 2023. https://doi.org/10.1109/mcom.001.2200272
 
-19. X. Ji, Z. Dong, C. S. Lai, and D. Qi, “A brain-inspired in-memory computing system for neuronal communication via memristive circuits,” IEEE Commun. Mag. , vol. 60, no. 1, pp. 100–106, Jan. 2022. https://doi.org/10.1109/mcom.001.21664
+19. X. Ji, Z. Dong, C. S. Lai, and D. Qi, “A brain-inspired in-memory computing system for neuronal communication via memristive circuits,” *IEEE Commun. Mag.*, vol. 60, no. 1, pp. 100–106, Jan. 2022. https://doi.org/10.1109/mcom.001.21664
 
-20. Z. Dong, C. Li, D. Qi, L. Luo, and S. Duan, “Multiple memristor circuit parametric fault diagnosis using feedback-control doublet generator,” IEEE Access , vol. 4, pp. 2604–2614, 2016. https://doi.org/10.1109/access.2016.2566928
+20. Z. Dong, C. Li, D. Qi, L. Luo, and S. Duan, “Multiple memristor circuit parametric fault diagnosis using feedback-control doublet generator,” *IEEE Access*, vol. 4, pp. 2604–2614, 2016. https://doi.org/10.1109/access.2016.2566928
 
-21. X. Ji, C. S. Lai, G. Zhou, Z. Dong, D. Qi, and L. L. Lai, “A flexible memristor model with electronic resistive switching memory behavior and its application in spiking neural network,” IEEE Trans. Nanobiosci. , vol. 22, no. 1, pp. 52–62, Jan. 2023. https://doi.org/10.1109/tnb.2022.3152228
+21. X. Ji, C. S. Lai, G. Zhou, Z. Dong, D. Qi, and L. L. Lai, “A flexible memristor model with electronic resistive switching memory behavior and its application in spiking neural network,” *IEEE Trans. Nanobiosci.*, vol. 22, no. 1, pp. 52–62, Jan. 2023. https://doi.org/10.1109/tnb.2022.3152228
 
-22. X. Ji, D. Qi, Z. Dong, C. S. Lai, G. Zhou, and X. Hu, “TSSM: Three-state switchable memristor model based on Ag/TiO x nanobelt/Ti configuration,” Int. J. Bifurcation Chaos , vol. 31, no. 7, pp. 2130020:1–2130020:18, Jun. 2021. https://doi.org/10.1142/s0218127421300202
+22. X. Ji, D. Qi, Z. Dong, C. S. Lai, G. Zhou, and X. Hu, “TSSM: Three-state switchable memristor model based on Ag/TiO x nanobelt/Ti configuration,” *Int. J. Bifurcation Chaos*, vol. 31, no. 7, pp. 2130020:1–2130020:18, Jun. 2021. https://doi.org/10.1142/s0218127421300202
 
-23. A. Shafiee, A. Nag, N. Muralimanohar, R. Balasubramonian, J. P. Strachan, M. Hu, R. S. Williams, and V. Srikumar, “ISAAC: A convolutional neural network accelerator with in-situ analog arithmetic in crossbars,” in Proc. ACM/IEEE 43rd Annu. Int. Symp. Comput. Archit. (ISCA) , Jun. 2016, pp. 14–26. https://doi.org/10.1109/isca.2016.12
+23. A. Shafiee, A. Nag, N. Muralimanohar, R. Balasubramonian, J. P. Strachan, M. Hu, R. S. Williams, and V. Srikumar, “ISAAC: A convolutional neural network accelerator with in-situ analog arithmetic in crossbars,” in *Proc. ACM/IEEE 43rd Annu. Int. Symp. Comput. Archit. (ISCA)*, Jun. 2016, pp. 14–26. https://doi.org/10.1109/isca.2016.12
 
-24. P. Pouyan, E. Amat, S. Hamdioui, and A. Rubio, “RRAM variability and its mitigation schemes,” in Proc. 26th Int. Workshop Power Timing Modelling, Optim. Simulation (PATMOS) , Sep. 2016, pp. 141–146. https://doi.org/10.1109/patmos.2016.7833679
+24. P. Pouyan, E. Amat, S. Hamdioui, and A. Rubio, “RRAM variability and its mitigation schemes,” in *Proc. 26th Int. Workshop Power Timing Modelling, Optim. Simulation (PATMOS)*, Sep. 2016, pp. 141–146. https://doi.org/10.1109/patmos.2016.7833679
 
-25. J. Vieira, E. Giacomin, Y. M. Qureshi, M. Zapater, X. Tang, S. Kvatinsky, D. Atienza, and Pi.-E. Gaillardon, “Accelerating inference on binary neural networks with digital RRAM processing,” in VLSI-SoC: New Technology Enabler (IFIP Advances in Information and Communication Technology). Cham, Switzerland : Springer, 2019. https://doi.org/10.1007/978-3-030-53273-4_12
+25. J. Vieira, E. Giacomin, Y. M. Qureshi, M. Zapater, X. Tang, S. Kvatinsky, D. Atienza, and Pi.-E. Gaillardon, “Accelerating inference on binary neural networks with digital RRAM processing,” in *VLSI-SoC: New Technology Enabler* (IFIP Advances in Information and Communication Technology). Cham, Switzerland : Springer, 2019. https://doi.org/10.1007/978-3-030-53273-4_12
 
-26. H. Mao, M. Alser, M. Sadrosadati, C. Firtina, A. Baranwal, D. S. Cali, A. Manglik, N. A. Alserr, and O. Mutlu, “GenPIP: In-memory acceleration of genome analysis via tight integration of basecalling and read mapping,” in Proc. 55th IEEE/ACM Int. Symp. Microarchitecture (MICRO) , Oct. 2022, pp. 710–726. https://doi.org/10.1109/micro56248.2022.00056
+26. H. Mao, M. Alser, M. Sadrosadati, C. Firtina, A. Baranwal, D. S. Cali, A. Manglik, N. A. Alserr, and O. Mutlu, “GenPIP: In-memory acceleration of genome analysis via tight integration of basecalling and read mapping,” in *Proc. 55th IEEE/ACM Int. Symp. Microarchitecture (MICRO)*, Oct. 2022, pp. 710–726. https://doi.org/10.1109/micro56248.2022.00056
 
-27. J. Vieira, N. Roma, P. Tomás, P. Ienne, and G. Falcao, “Exploiting compute caches for memory bound vector operations,” in Proc. 30th Int. Symp. Comput. Archit. High Perform. Comput. (SBAC-PAD) , Sep. 2018, pp. 197–200. https://doi.org/10.1109/cahpc.2018.8645905
+27. J. Vieira, N. Roma, P. Tomás, P. Ienne, and G. Falcao, “Exploiting compute caches for memory bound vector operations,” in *Proc. 30th Int. Symp. Comput. Archit. High Perform. Comput. (SBAC-PAD)*, Sep. 2018, pp. 197–200. https://doi.org/10.1109/cahpc.2018.8645905
 
-28. J. Vieira, N. Roma, G. Falcao, and P. Tomás, “Processing convolutional neural networks on cache,” in Proc. IEEE Int. Conf. Acoust., Speech Signal Process. (ICASSP) , May 2020, pp. 1658–1662. https://doi.org/10.1109/icassp40776.2020.9054326
+28. J. Vieira, N. Roma, G. Falcao, and P. Tomás, “Processing convolutional neural networks on cache,” in *Proc. IEEE Int. Conf. Acoust., Speech Signal Process. (ICASSP)*, May 2020, pp. 1658–1662. https://doi.org/10.1109/icassp40776.2020.9054326
 
-29. J. Vieira, N. Roma, G. Falcao, and P. Tomás, “A compute cache system for signal processing applications,” J. Signal Process. Syst. , vol. 93, no. 10, pp. 1173–1186, Oct. 2021. https://doi.org/10.1007/s11265-020-01626-y
+29. J. Vieira, N. Roma, G. Falcao, and P. Tomás, “A compute cache system for signal processing applications,” *J. Signal Process. Syst.*, vol. 93, no. 10, pp. 1173–1186, Oct. 2021. https://doi.org/10.1007/s11265-020-01626-y
 
-30. M. Zhou, W. Xu, J. Kang, and T. Rosing, “TransPIM: A memory-based acceleration via software-hardware co-design for transformer,” in Proc. IEEE Int. Symp. High-Perform. Comput. Archit. (HPCA) , Apr. 2022, pp. 1071–1085. https://doi.org/10.1109/hpca53966.2022.00082
+30. M. Zhou, W. Xu, J. Kang, and T. Rosing, “TransPIM: A memory-based acceleration via software-hardware co-design for transformer,” in *Proc. IEEE Int. Symp. High-Perform. Comput. Archit. (HPCA)*, Apr. 2022, pp. 1071–1085. https://doi.org/10.1109/hpca53966.2022.00082
 
-31. A. R. Alarneldeen and D. A. Wood, “Variability in architectural simulations of multi-threaded workloads,” in Proc. 9th Int. Symp. High-Perform. Comput. Archit. (HPCA) , Feb. 2003, pp. 7–18. https://doi.org/10.1109/hpca.2003.1183520
+31. A. R. Alarneldeen and D. A. Wood, “Variability in architectural simulations of multi-threaded workloads,” in *Proc. 9th Int. Symp. High-Perform. Comput. Archit. (HPCA)*, Feb. 2003, pp. 7–18. https://doi.org/10.1109/hpca.2003.1183520
 
-32. M. Herget, F. S. Saadatmand, M. Bor, I. G. Alonso, T. Stefanov, B. Akesson, and A. D. Pimentel, “Design space exploration for distributed cyber-physical systems: State-of-the-art, challenges, and directions,” in Proc. 25th Euromicro Conf. Digit. Syst. Design (DSD) , Aug. 2022, pp. 632–640. https://doi.org/10.1109/dsd57027.2022.00090
+32. M. Herget, F. S. Saadatmand, M. Bor, I. G. Alonso, T. Stefanov, B. Akesson, and A. D. Pimentel, “Design space exploration for distributed cyber-physical systems: State-of-the-art, challenges, and directions,” in *Proc. 25th Euromicro Conf. Digit. Syst. Design (DSD)*, Aug. 2022, pp. 632–640. https://doi.org/10.1109/dsd57027.2022.00090
 
-33. A. Devic, S. B. Rai, A. Sivasubramaniam, A. Akel, S. Eilert, and J. Eno, “To PIM or not for emerging general purpose processing in DDR memory systems,” in Proc. 49th Annu. Int. Symp. Comput. Archit . New York, NY, USA : ACM, Jun. 2022, pp. 231–234. https://doi.org/10.1145/3470496.3527431
+33. A. Devic, S. B. Rai, A. Sivasubramaniam, A. Akel, S. Eilert, and J. Eno, “To PIM or not for emerging general purpose processing in DDR memory systems,” in *Proc. 49th Annu. Int. Symp. Comput. Archit*. New York, NY, USA : ACM, Jun. 2022, pp. 231–234. https://doi.org/10.1145/3470496.3527431
 
-34. G. Falcão and J. D. Ferreira, “To PiM or not to PiM,” Commun. ACM , vol. 66, no. 6, pp. 48–55, 2023. https://doi.org/10.1145/3589995
+34. G. Falcão and J. D. Ferreira, “To PiM or not to PiM,” *Commun. ACM*, vol. 66, no. 6, pp. 48–55, 2023. https://doi.org/10.1145/3589995
 
-35. S. Ghose, K. Hsieh, A. Boroumand, R. Ausavarungnirun, and O. Mutlu, “Enabling the adoption of processing-in-memory: Challenges, mechanisms, future research directions,” 2018, arXiv:1802.00320 .
+35. S. Ghose, K. Hsieh, A. Boroumand, R. Ausavarungnirun, and O. Mutlu, “Enabling the adoption of processing-in-memory: Challenges, mechanisms, future research directions,” 2018, *arXiv:1802.00320*.
 
-36. B. Peccerillo, M. Mannino, A. Mondelli, and S. Bartolini, “A survey on hardware accelerators: Taxonomy, trends, challenges, and perspectives,” J. Syst. Archit. , vol. 129, Aug. 2022, Art. no. 102561. https://doi.org/10.1016/j.sysarc.2022.102561
+36. B. Peccerillo, M. Mannino, A. Mondelli, and S. Bartolini, “A survey on hardware accelerators: Taxonomy, trends, challenges, and perspectives,” *J. Syst. Archit.*, vol. 129, Aug. 2022, Art. no. 102561. https://doi.org/10.1016/j.sysarc.2022.102561
 
-37. G. Mariani, G. Palermo, V. Zaccaria, and C. Silvano, “OSCAR: An optimization methodology exploiting spatial correlation in multicore design spaces,” IEEE Trans. Comput.-Aided Design Integr. Circuits Syst. , vol. 31, no. 5, pp. 740–753, May 2012. https://doi.org/10.1109/tcad.2011.2177457
+37. G. Mariani, G. Palermo, V. Zaccaria, and C. Silvano, “OSCAR: An optimization methodology exploiting spatial correlation in multicore design spaces,” *IEEE Trans. Comput.-Aided Design Integr. Circuits Syst.*, vol. 31, no. 5, pp. 740–753, May 2012. https://doi.org/10.1109/tcad.2011.2177457
 
-38. G. Mariani, G. Palermo, V. Zaccaria, and C. Silvano, “Design-space exploration and runtime resource management for multicores,” ACM Trans. Embedded Comput. Syst. , vol. 13, no. 2, pp. 1–27, Sep. 2013. https://doi.org/10.1145/2514641.2514647
+38. G. Mariani, G. Palermo, V. Zaccaria, and C. Silvano, “Design-space exploration and runtime resource management for multicores,” *ACM Trans. Embedded Comput. Syst.*, vol. 13, no. 2, pp. 1–27, Sep. 2013. https://doi.org/10.1145/2514641.2514647
 
-39. R. Jongerius, A. Anghel, G. Dittmann, G. Mariani, E. Vermij, and H. Corporaal, “Analytic multi-core processor model for fast design-space exploration,” IEEE Trans. Comput. , vol. 67, no. 6, pp. 755–770, Jun. 2018. https://doi.org/10.1109/tc.2017.2780239
+39. R. Jongerius, A. Anghel, G. Dittmann, G. Mariani, E. Vermij, and H. Corporaal, “Analytic multi-core processor model for fast design-space exploration,” *IEEE Trans. Comput.*, vol. 67, no. 6, pp. 755–770, Jun. 2018. https://doi.org/10.1109/tc.2017.2780239
 
-40. G. Singh, J. Gómez-Luna, G. Mariani, G. F. Oliveira, S. Corda, S. Stuijk, O. Mutlu, and H. Corporaal, “NAPEL: Near-memory computing application performance prediction via ensemble learning,” in Proc. 56th ACM/IEEE Design Autom. Conf. (DAC) , Jun. 2019, pp. 1–6.
+40. G. Singh, J. Gómez-Luna, G. Mariani, G. F. Oliveira, S. Corda, S. Stuijk, O. Mutlu, and H. Corporaal, “NAPEL: Near-memory computing application performance prediction via ensemble learning,” in *Proc. 56th ACM/IEEE Design Autom. Conf. (DAC)*, Jun. 2019, pp. 1–6.
 
-41. D. Fujiki, S. Mahlke, and R. Das, “Duality cache for data parallel acceleration,” in Proc. ACM/IEEE 46th Annu. Int. Symp. Comput. Archit. (ISCA) , Jun. 2019, pp. 1–14.
+41. D. Fujiki, S. Mahlke, and R. Das, “Duality cache for data parallel acceleration,” in *Proc. ACM/IEEE 46th Annu. Int. Symp. Comput. Archit. (ISCA)*, Jun. 2019, pp. 1–14.
 
-42. Y. M. Qureshi, W. A. Simon, M. Zapater, D. Atienza, and K. Olcoz, “Gem5-X: A gem5-based system level simulation framework to optimize many-core platforms,” in Proc. Spring Simulation Conf. (SpringSim) , Apr. 2019, pp. 1–12. https://doi.org/10.23919/springsim.2019.8732862
+42. Y. M. Qureshi, W. A. Simon, M. Zapater, D. Atienza, and K. Olcoz, “Gem5-X: A gem5-based system level simulation framework to optimize many-core platforms,” in *Proc. Spring Simulation Conf. (SpringSim)*, Apr. 2019, pp. 1–12. https://doi.org/10.23919/springsim.2019.8732862
 
-43. N. L. Binkert, B. M. Beckmann, G. Black, S. K. Reinhardt, A. G. Saidi, A. Basu, J. Hestness, D. Hower, T. Krishna, S. Sardashti, R. Sen, K. Sewell, M. S. B. Altaf, N. Vaish, M. D. Hill, and D. A. Wood, “The gem5 simulator,” SIGARCH Comput. Archit. News , vol. 39, no. 2, pp. 1–7, Aug. 2011. https://doi.org/10.1145/2024716.2024718
+43. N. L. Binkert, B. M. Beckmann, G. Black, S. K. Reinhardt, A. G. Saidi, A. Basu, J. Hestness, D. Hower, T. Krishna, S. Sardashti, R. Sen, K. Sewell, M. S. B. Altaf, N. Vaish, M. D. Hill, and D. A. Wood, “The gem5 simulator,” *SIGARCH Comput. Archit. News*, vol. 39, no. 2, pp. 1–7, Aug. 2011. https://doi.org/10.1145/2024716.2024718
 
-44. J. Vieira, N. Roma, G. Falcao, and P. Tomás, “Gem5-ndp: Near-data processing architecture simulation from low level caches to DRAM,” in Proc. IEEE 34th Int. Symp. Comput. Archit. High Perform. Comput. (SBAC-PAD) , Nov. 2022, pp. 41–50. https://doi.org/10.1109/sbac-pad55451.2022.00015
+44. J. Vieira, N. Roma, G. Falcao, and P. Tomás, “Gem5-ndp: Near-data processing architecture simulation from low level caches to DRAM,” in *Proc. IEEE 34th Int. Symp. Comput. Archit. High Perform. Comput. (SBAC-PAD)*, Nov. 2022, pp. 41–50. https://doi.org/10.1109/sbac-pad55451.2022.00015
 
-45. J. Vieira, N. Roma, G. Falcao, and P. Tomás, “Gem5-accel: A pre-RTL simulation toolchain for accelerator architecture validation,” IEEE Comput. Archit. Lett. , vol. 23, no. 1, pp. 1–4, Jan. 2024. https://doi.org/10.1109/lca.2023.3329443
+45. J. Vieira, N. Roma, G. Falcao, and P. Tomás, “Gem5-accel: A pre-RTL simulation toolchain for accelerator architecture validation,” *IEEE Comput. Archit. Lett.*, vol. 23, no. 1, pp. 1–4, Jan. 2024. https://doi.org/10.1109/lca.2023.3329443
 
-46. P. Das and H. K. Kapoor, “Towards near-data processing of compare operations in 3D-stacked memory,” in Proc. Great Lakes Symp. VLSI . New York, NY, USA : ACM, May 2018, pp. 245–248. https://doi.org/10.1145/3194554.3194578
+46. P. Das and H. K. Kapoor, “Towards near-data processing of compare operations in 3D-stacked memory,” in *Proc. Great Lakes Symp. VLSI*. New York, NY, USA : ACM, May 2018, pp. 245–248. https://doi.org/10.1145/3194554.3194578
 
-47. Z. Wang, C. Liu, and T. Nowatzki, “Infinity stream: Enabling transparent and automated in-memory computing,” IEEE Comput. Archit. Lett. , vol. 21, no. 2, pp. 85–88, Jul. 2022. https://doi.org/10.1109/lca.2022.3203064
+47. Z. Wang, C. Liu, and T. Nowatzki, “Infinity stream: Enabling transparent and automated in-memory computing,” *IEEE Comput. Archit. Lett.*, vol. 21, no. 2, pp. 85–88, Jul. 2022. https://doi.org/10.1109/lca.2022.3203064
 
-48. Z. Wang, J. Weng, S. Liu, and T. Nowatzki, “Near-stream computing: General and transparent near-cache acceleration,” in Proc. IEEE Int. Symp. High-Perform. Comput. Archit. (HPCA) , Apr. 2022, pp. 331–345. https://doi.org/10.1109/hpca53966.2022.00032
+48. Z. Wang, J. Weng, S. Liu, and T. Nowatzki, “Near-stream computing: General and transparent near-cache acceleration,” in *Proc. IEEE Int. Symp. High-Perform. Comput. Archit. (HPCA)*, Apr. 2022, pp. 331–345. https://doi.org/10.1109/hpca53966.2022.00032
 
-49. H. Genc, S. Kim, A. Amid, A. Haj-Ali, V. Iyer, P. Prakash, J. Zhao, D. Grubb, H. Liew, H. Mao, A. Ou, C. Schmidt, S. Steffl, J. Wright, I. Stoica, J. Ragan-Kelley, K. Asanovic, B. Nikolic, and Y. S. Shao, “Gemmini: Enabling systematic deep-learning architecture evaluation via full-stack integration,” in Proc. 58th ACM/IEEE Design Autom. Conf. (DAC) , Dec. 2021, pp. 769–774. https://doi.org/10.1109/dac18074.2021.9586216
+49. H. Genc, S. Kim, A. Amid, A. Haj-Ali, V. Iyer, P. Prakash, J. Zhao, D. Grubb, H. Liew, H. Mao, A. Ou, C. Schmidt, S. Steffl, J. Wright, I. Stoica, J. Ragan-Kelley, K. Asanovic, B. Nikolic, and Y. S. Shao, “Gemmini: Enabling systematic deep-learning architecture evaluation via full-stack integration,” in *Proc. 58th ACM/IEEE Design Autom. Conf. (DAC)*, Dec. 2021, pp. 769–774. https://doi.org/10.1109/dac18074.2021.9586216
 
-50. S. Li, J. H. Ahn, R. D. Strong, J. B. Brockman, D. M. Tullsen, and N. P. Jouppi, “McPAT: An integrated power, area, and timing modeling framework for multicore and manycore architectures,” in Proc. 42nd Annu. IEEE/ACM Int. Symp. Microarchitecture (MICRO) , Dec. 2009, pp. 469–480.
+50. S. Li, J. H. Ahn, R. D. Strong, J. B. Brockman, D. M. Tullsen, and N. P. Jouppi, “McPAT: An integrated power, area, and timing modeling framework for multicore and manycore architectures,” in *Proc. 42nd Annu. IEEE/ACM Int. Symp. Microarchitecture (MICRO)*, Dec. 2009, pp. 469–480.
 
-51. S. J. E. Wilton and N. P. Jouppi, “CACTI: An enhanced cache access and cycle time model,” IEEE J. Solid-State Circuits , vol. 31, no. 5, pp. 677–688, May 1996. https://doi.org/10.1109/4.509850
+51. S. J. E. Wilton and N. P. Jouppi, “CACTI: An enhanced cache access and cycle time model,” *IEEE J. Solid-State Circuits*, vol. 31, no. 5, pp. 677–688, May 1996. https://doi.org/10.1109/4.509850
 
-52. J. Redmon. ( 2013–2016 ). Darknet: Open Source Neural Networks in C . [Online]. Available: https://pjreddie.com/darknet/
+52. J. Redmon. ( 2013–2016 ). *Darknet: Open Source Neural Networks in C*. \[Online\]. Available: https://pjreddie.com/darknet/
 
-53. E. Lockerman, A. Feldmann, M. Bakhshalipour, A. Stanescu, S. Gupta, D. Sanchez, and N. Beckmann, “Livia: Data-centric computing throughout the memory hierarchy,” in Proc. 25th Int. Conf. Architectural Support Program. Lang. Operating Syst . New York, NY, USA : ACM, Mar. 2020, pp. 417–433. https://doi.org/10.1145/3373376.3378497
+53. E. Lockerman, A. Feldmann, M. Bakhshalipour, A. Stanescu, S. Gupta, D. Sanchez, and N. Beckmann, “Livia: Data-centric computing throughout the memory hierarchy,” in *Proc. 25th Int. Conf. Architectural Support Program. Lang. Operating Syst*. New York, NY, USA : ACM, Mar. 2020, pp. 417–433. https://doi.org/10.1145/3373376.3378497
 
-54. S. Mosanu, M. N. Sakib, T. Tracy, E. Cukurtas, A. Ahmed, P. Ivanov, S. Khan, K. Skadron, and M. Stan, “PiMulator: A fast and flexible processing-in-memory emulation platform,” in Proc. Design, Autom. Test Eur. Conf. Exhib. (DATE) , Mar. 2022, pp. 1473–1478. https://doi.org/10.23919/date54114.2022.9774614
+54. S. Mosanu, M. N. Sakib, T. Tracy, E. Cukurtas, A. Ahmed, P. Ivanov, S. Khan, K. Skadron, and M. Stan, “PiMulator: A fast and flexible processing-in-memory emulation platform,” in *Proc. Design, Autom. Test Eur. Conf. Exhib. (DATE)*, Mar. 2022, pp. 1473–1478. https://doi.org/10.23919/date54114.2022.9774614
 
-55. W. A. Simon, Y. M. Qureshi, A. Levisse, M. Zapater, and D. Atienza, “BLADE: A BitLine accelerator for devices on the edge,” in Proc. Great Lakes Symp. VLSI . New York, NY, USA : ACM, May 2019, pp. 207–212. https://doi.org/10.1145/3299874.3317979
+55. W. A. Simon, Y. M. Qureshi, A. Levisse, M. Zapater, and D. Atienza, “BLADE: A BitLine accelerator for devices on the edge,” in *Proc. Great Lakes Symp. VLSI*. New York, NY, USA : ACM, May 2019, pp. 207–212. https://doi.org/10.1145/3299874.3317979
 
-56. D. Sanchez and C. Kozyrakis, “ZSim: Fast and accurate microarchitectural simulation of thousand-core systems,” in Proc. 40th Annu. Int. Symp. Comput. Archit . New York, NY, USA : ACM, Jun. 2013, pp. 475–486. https://doi.org/10.1145/2485922.2485963
+56. D. Sanchez and C. Kozyrakis, “ZSim: Fast and accurate microarchitectural simulation of thousand-core systems,” in *Proc. 40th Annu. Int. Symp. Comput. Archit*. New York, NY, USA : ACM, Jun. 2013, pp. 475–486. https://doi.org/10.1145/2485922.2485963
 
-57. Y. Kim, W. Yang, and O. Mutlu, “Ramulator: A fast and extensible DRAM simulator,” IEEE Comput. Archit. Lett. , vol. 15, no. 1, pp. 45–49, Jan. 2016. https://doi.org/10.1109/lca.2015.2414456
+57. Y. Kim, W. Yang, and O. Mutlu, “Ramulator: A fast and extensible DRAM simulator,” *IEEE Comput. Archit. Lett.*, vol. 15, no. 1, pp. 45–49, Jan. 2016. https://doi.org/10.1109/lca.2015.2414456
 
-58. C. Yu, S. Liu, and S. Khan, “MultiPIM: A detailed and configurable multi-stack processing-in-memory simulator,” IEEE Comput. Archit. Lett. , vol. 20, no. 1, pp. 54–57, Jan. 2021. https://doi.org/10.1109/lca.2021.3061905
+58. C. Yu, S. Liu, and S. Khan, “MultiPIM: A detailed and configurable multi-stack processing-in-memory simulator,” *IEEE Comput. Archit. Lett.*, vol. 20, no. 1, pp. 54–57, Jan. 2021. https://doi.org/10.1109/lca.2021.3061905
 
-59. Y. S. Shao, S. L. Xi, V. Srinivasan, G.-Y. Wei, and D. Brooks, “Co-designing accelerators and SoC interfaces using gem5-Aladdin,” in Proc. 49th Annu. IEEE/ACM Int. Symp. Microarchitecture (MICRO) , Oct. 2016, pp. 1–12. https://doi.org/10.1109/micro.2016.7783751
+59. Y. S. Shao, S. L. Xi, V. Srinivasan, G.-Y. Wei, and D. Brooks, “Co-designing accelerators and SoC interfaces using gem5-Aladdin,” in *Proc. 49th Annu. IEEE/ACM Int. Symp. Microarchitecture (MICRO)*, Oct. 2016, pp. 1–12. https://doi.org/10.1109/micro.2016.7783751
 
-60. S. Rogers, J. Slycord, M. Baharani, and H. Tabkhi, “Gem5-SALAM: A system architecture for LLVM-based accelerator modeling,” in Proc. 53rd Annu. IEEE/ACM Int. Symp. Microarchitecture (MICRO) , Oct. 2020, pp. 471–482. https://doi.org/10.1109/micro50266.2020.00047
+60. S. Rogers, J. Slycord, M. Baharani, and H. Tabkhi, “Gem5-SALAM: A system architecture for LLVM-based accelerator modeling,” in *Proc. 53rd Annu. IEEE/ACM Int. Symp. Microarchitecture (MICRO)*, Oct. 2020, pp. 471–482. https://doi.org/10.1109/micro50266.2020.00047

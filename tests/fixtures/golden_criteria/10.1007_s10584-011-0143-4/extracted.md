@@ -276,7 +276,7 @@ Correspondence to [Walter W. Immerzeel](mailto:w.immerzeel@futurewater.nl).
 
 - Aerts J, Droogers P (2004) Climate change in contrasting river basins: adaptation strategies for water, food, and environment. CABI, Cambridge https://doi.org/10.1079/9780851998350.0000
 
-- Ageta Y, Higuchi K (1984) Estimation of mass balance components of a summer-accumulation type glacier in the Nepal Himalaya. *Geografiska Annaler. Series A, Physical Geography*, 66(3), p.249. Available at: http://www.jstor.org/stable/520698?origin=crossref.
+- Ageta Y, Higuchi K (1984) Estimation of mass balance components of a summer-accumulation type glacier in the Nepal Himalaya. *Geografiska Annaler. Series A, Physical Geography*, 66(3), p.249. Available at: [http://www.jstor.org/stable/520698?origin=crossref](http://www.jstor.org/stable/520698?origin=crossref).
 
 - Barnett TP, Adam JC, Lettenmaier DP (2005) Potential impacts of a warming climate on water availability in snow-dominated regions. Nature 438(17):303–309 https://doi.org/10.1038/nature04141
 
@@ -348,6 +348,6 @@ Correspondence to [Walter W. Immerzeel](mailto:w.immerzeel@futurewater.nl).
 
 - Weertman J (1957) On the sliding of glaciers. J Glaciol 3:33–38
 
-- Zemp M, Hoelzle M, Haeberli W (2009) Six decades of glacier mass-balance observations: a review of the worldwide monitoring network. *Annals of Glaciology*, 50(50), pp 101–111. Available at: http://openurl.ingenta.com/content/xref?genre=article&issn=0260-3055&volume=50&issue=50&spage=101
+- Zemp M, Hoelzle M, Haeberli W (2009) Six decades of glacier mass-balance observations: a review of the worldwide monitoring network. *Annals of Glaciology*, 50(50), pp 101–111. Available at: [http://openurl.ingenta.com/content/xref?genre=article&issn=0260-3055&volume=50&issue=50&spage=101](http://openurl.ingenta.com/content/xref?genre=article&issn=0260-3055&volume=50&issue=50&spage=101)
 
 - Zhang Y, Liu S, Ding Y (2006) Observed degree-day factors and their spatial variation on glaciers in western China. Ann Glaciol 43(1):301–306 https://doi.org/10.3189/172756406781811952

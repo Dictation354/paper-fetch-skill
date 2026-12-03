@@ -286,6 +286,30 @@ def _prepare_source_objects(scope, source_url, losses):
     _normalize_display_formula_blocks(scope, losses)
     _normalize_inline_math_nodes(scope, losses)
     _normalize_inline_formula_image_nodes(scope, losses)
+    # Wiley lays out paired glossary items in a table with a row heading in
+    # every row. Preserve the first definition as a peer of the following ones.
+    for pairs in scope.select(".list-paired > table > tbody:only-of-type"):
+        rows = pairs.find_all("tr", recursive=False)
+        if not rows or not all(
+            row.select_one(":scope > th:first-child > li:only-child")
+            and row.select_one(":scope > td:nth-child(2):last-child > li:only-child")
+            for row in rows
+        ):
+            continue
+        # Retain a caption or explanation beside the paired rows.
+        pairs.parent["data-paper-fetch-nonprose"] = "1"
+        pairs.parent.name = "div"
+        pairs.name = "ul"
+        for row in rows:
+            row.name = "li"
+            for cell in row.find_all(["th", "td"], recursive=False):
+                for item in cell.find_all("li", recursive=False):
+                    item.unwrap()
+                if cell.name == "th":
+                    cell.name = "strong"
+                    cell.insert_after(" ")
+                else:
+                    cell.name = "span"
     for node in scope.select("figure.figure"):
         # The linked picture and the two viewer actions are presentation
         # of one figure. Caption descendants and adjacent nodes stay in place.
@@ -530,10 +554,18 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
 
     losses = SemanticLosses()
     _prepare_source_objects(scope, source_url, losses)
+    owner = scope.find_parent("article") or scope
+    funding_panels = owner.select(
+        "#pane-pcw-details .info-tab-wrapper > section.research-funding"
+    )
+    for panel in funding_panels:
+        panel["data-paper-fetch-section-kind"] = "back_matter"
     evidence: list[Section] = []
     sections = render_source_sections(scope, source_url=source_url, evidence=evidence)
-    owner = scope.find_parent("article") or scope
     sections[:0] = _author_card_sections(owner, source_url, sections)
+    for panel in funding_panels:
+        if not any(parent is scope for parent in panel.parents):
+            sections.extend(render_source_sections(panel, source_url=source_url))
     markdown, payload = source_section_payload(sections, title=title)
     quality_metadata = dict(metadata or {})
     if payload["abstract_text"]:

@@ -298,6 +298,7 @@ def test_body_siblings_and_notes_in_reference_lists_reach_delivery(doi):
         <p>The laboratory repeated the measurements.</p></section>
         <p id="nearby">Replicates were paired.</p>
         <div class="c-article-box"><div><p>Box observation about variation.</p></div></div>
+        <hr><div><ol><li>Calibration preceded measurement.</li><li>Measurements preceded analysis.</li></ol></div>
         <aside><section data-title="Other article"><p>Sidebar recommendation.</p></section></aside>
     """,
         "html.parser",
@@ -354,7 +355,9 @@ def test_body_siblings_and_notes_in_reference_lists_reach_delivery(doi):
                 opening.string
             )
         positions = [output.index(opening.string)]
-        for p in source.select("#workflow > p, #nearby, #nearby + .c-article-box p"):
+        for p in source.select(
+            "#workflow > p, #nearby, #nearby + .c-article-box p, #nearby ~ hr + div li"
+        ):
             text = p.get_text()
             assert output.count(text) == 1
             positions.append(output.index(text))

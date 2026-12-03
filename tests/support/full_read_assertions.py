@@ -42,12 +42,6 @@ def assert_source_list_items(body, rendered):
     checked = 0
     for source in sources:
         ordered = source.name == "ol" or "html-order" in source.get("class", [])
-        supplied = any(
-            n.get("data-list-item-label")
-            for n in source.find_all("li", recursive=False)
-        )
-        if supplied:
-            ordered = False
         if source.name == "table":
             items = [
                 row for row in source.select("tr") if row.find_parent("table") is source
@@ -73,9 +67,15 @@ def assert_source_list_items(body, rendered):
         else:
             items = source.find_all("li", recursive=False)
         for item in items:
+            item_ordered = ordered
+            explicit_label = item.get("data-list-item-label")
+            if explicit_label:
+                item_ordered = source.name == "ol" and bool(
+                    re.fullmatch(r"\d+[.)]?", explicit_label)
+                )
             if "label-provided" in source.get("class", []):
                 label = item.select_one(":scope > span.mr-1")
-                ordered = label is not None and bool(
+                item_ordered = label is not None and bool(
                     re.fullmatch(r"\d+[.)]", label.get_text(strip=True))
                 )
             text = next(
@@ -103,18 +103,24 @@ def assert_source_list_items(body, rendered):
                 n
                 for n in actual
                 if id(n) not in used
-                and n.parent.name == ("ol" if ordered else "ul")
+                and n.parent.name == ("ol" if item_ordered else "ul")
                 and bool(n.find_parent("li")) == nested
                 and anchor in _words(n.get_text())
             ]
             assert matches, (
                 source.name,
-                "ordered" if ordered else "unordered",
+                "ordered" if item_ordered else "unordered",
                 text[:180],
             )
-            explicit_label = item.get("data-list-item-label")
-            if explicit_label and not re.fullmatch(r"\(?\d+[.)]?", explicit_label):
-                assert matches[0].get_text(strip=True).startswith(explicit_label)
+            if explicit_label:
+                if item_ordered:
+                    matched = matches[0]
+                    number = int(matched.parent.get("start", 1)) + len(
+                        matched.find_previous_siblings("li")
+                    )
+                    assert number == int(explicit_label.rstrip(".)"))
+                else:
+                    assert matches[0].get_text(strip=True).startswith(explicit_label)
             cursor = 0
             actual_item = _words(matches[0].get_text())
             for run in item.strings:

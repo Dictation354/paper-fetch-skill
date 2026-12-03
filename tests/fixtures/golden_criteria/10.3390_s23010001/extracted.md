@@ -6,10 +6,18 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 28450
+token_estimate: 28477
 ---
 
 # A Review of Data-Driven Approaches and Techniques for Fault Detection and Diagnosis in HVAC Systems
+
+Iva Matetić<sup>1</sup>
+
+Ivan Štajduhar<sup>1,2</sup>
+
+Igor Wolf<sup>1</sup>
+
+Sandi Ljubic<sup>1,2,\*</sup>
 
 <sup>1</sup>
 

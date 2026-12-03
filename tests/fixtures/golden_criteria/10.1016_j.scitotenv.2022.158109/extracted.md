@@ -6,10 +6,16 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9136
+token_estimate: 9238
 ---
 
 # Land-atmosphere coupling speeds up flash drought onset
+
+## Affiliations
+
+Key Laboratory of Hydrometeorological Disaster Mechanism and Warning of Ministry of Water Resources, Collaborative Innovation Center on Forecast and Evaluation of Meteorological Disasters, Nanjing University of Information Science and Technology, Nanjing 210044, Jiangsu, China
+
+School of Hydrology and Water Resources, Nanjing University of Information Science and Technology, Nanjing 210044, Jiangsu, China
 
 ## Correspondence
 

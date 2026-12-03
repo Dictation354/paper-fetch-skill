@@ -1,5 +1,23 @@
 # Optimal representation of spring phenology on photosynthetic productivity across the northern hemisphere forests
 
+## Affiliations
+
+Jing Fang, Feng Liu a CAS Key Laboratory of Aquatic Botany and Watershed Ecology, Wuhan Botanical Garden, Chinese Academy of Sciences, Wuhan 430074, China
+
+Jing Fang, Feng Liu b Center of Plant Ecology, Core Botanical Gardens, Chinese Academy of Sciences, Wuhan 430074, China
+
+Herman H. Shugart c Department of Environmental Sciences, University of Virginia, Charlottesville, VA 22904, USA
+
+Leibin Wang d College of Resources and Environment Science, Hebei Normal University, Shijiazhuang, Hebei 050024, China
+
+James A. Lutz e Department of Wildland Resources, Utah State University, 5230 Old Main Hill, Logan, Utah, USA
+
+Xiaodong Yan f State Key Laboratory of Earth Surface Processes and Resource Ecology, Beijing Normal University, Beijing 100875, China
+
+## Correspondence
+
+Feng Liu ⁎ Corresponding author at: CAS Key Laboratory of Aquatic Botany and Watershed Ecology, Wuhan Botanical Garden, Chinese Academy of Sciences, Wuhan 430074, China.
+
 ## Highlights
 
 <a id="elsevier-abs0001"></a>

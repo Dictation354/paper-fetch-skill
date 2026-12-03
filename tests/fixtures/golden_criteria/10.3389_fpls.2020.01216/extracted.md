@@ -8,10 +8,18 @@ source: "frontiers_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13954
+token_estimate: 14095
 ---
 
 # Concurrent Increases in Leaf Temperature With Light Accelerate Photosynthetic Induction in Tropical Tree Seedlings
+
+## Affiliations
+
+Hui-Xing Kang, Yan-Hong Tang: <sup>1</sup> Institute of Ecology, College of Urban and Environmental Sciences and Key Laboratory for Earth Surface Processes of Ministry of Education, Peking University, Beijing, China
+
+Xin-Guang Zhu: <sup>2</sup> Center of Excellence for Molecular Plant Sciences and State Key Laboratory of Plant Molecular Genetics, Chinese Academy of Sciences, Shanghai, China
+
+Wataru Yamori: <sup>3</sup> Institute for Sustainable Agro-Ecosystem Services, Graduate School of Agricultural and Life Sciences, The University of Tokyo, Tokyo, Japan
 
 ## Author notes
 

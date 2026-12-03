@@ -272,15 +272,11 @@ def source_reference_doi(fixture, node):
 
 def source_reference_text(fixture, node):
     original = deepcopy(node)
-    external_urls = list(
-        dict.fromkeys(
-            str(a["href"])
-            for a in original.select(
-                ".ltx_bib_external[href], .ltx_bib_external a[href]"
-            )
-            if str(a["href"]).startswith(("https://", "http://"))
-        )
-    )
+    if fixture.provider == "arxiv":
+        for links in original.select(".ltx_bibblock > .ltx_bib_links"):
+            label = links.previous_sibling
+            if isinstance(label, str) and label.strip() == "External Links:":
+                label.extract()
     for etal in original.select("etal"):
         if not etal.get_text(strip=True):
             etal.string = "et al."
@@ -304,7 +300,7 @@ def source_reference_text(fixture, node):
         "label, .label, .citation-label, .citation-links, .extra-links, .ref-links, "
         ".external-links, .crossref-doi, .adsDoiReference, .xslopenurl, a.google-scholar, "
         "a.cross-ref, .js-references, a.externallink, a.js-externallink, .getFTR, "
-        ".refLink-parent, .ltx_bib_links"
+        ".refLink-parent, .ltx_bib_cited"
     ):
         noise.decompose()
     for tag in original.select(".ltx_tag"):
@@ -314,13 +310,6 @@ def source_reference_text(fixture, node):
     # than concatenating the alternative encodings into duplicate content.
     for math in original.select("math[alttext]"):
         math.replace_with(math["alttext"])
-    for block in list(original.select(".ltx_bibblock")):
-        if (
-            block.get_text(" ", strip=True)
-            .lower()
-            .startswith(("cited by", "external links"))
-        ):
-            block.decompose()
     for anchor in list(original.select("a")):
         if anchor.get_text(" ", strip=True) == "Green Version":
             anchor.decompose()
@@ -331,9 +320,6 @@ def source_reference_text(fixture, node):
     text = original.get_text(" ", strip=True)
     if fixture.provider == "tandf" and str(original.get("id", "")).startswith("FN"):
         text = re.sub(r"^\d+\s+", "", text)
-    for url in external_urls:
-        if url not in text:
-            text += " " + url
     return text
 
 
@@ -567,12 +553,11 @@ def source_prose_blocks(fixture, soup):
             value = re.sub(r"\b[Rr]efs?\.\s*$", "", str(string)).strip()
             if is_heading:
                 value = re.sub(r"^\d+(?:\.\d+)*\.?\s+", "", value)
-                if fixture.provider == "annualreviews":
-                    value = {
-                        "abstract": "Abstract",
-                        "summary points": "Summary Points",
-                        "future issues": "Future Issues",
-                    }.get(value.casefold(), value)
+                if (
+                    fixture.provider == "annualreviews"
+                    and value.casefold() == "abstract"
+                ):
+                    value = "Abstract"
                 if value.casefold() == "online methods":
                     value = "Methods"
             if (

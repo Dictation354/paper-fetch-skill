@@ -6,10 +6,14 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15218
+token_estimate: 15246
 ---
 
 # Patterns and Trends in Northern Hemisphere River Ice Phenology from 2000 to 2021
+
+## Affiliations
+
+School of Environmental Science and Engineering, Southern University of Science and Technology, Shenzhen, China
 
 ## Correspondence
 

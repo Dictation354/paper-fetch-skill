@@ -8,7 +8,7 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12613
+token_estimate: 12699
 ---
 
 # Hepatitis C virus modelled as an indirectly transmitted infection highlights the centrality of injection drug equipment in disease dynamics
@@ -46,6 +46,8 @@ Electronic supplementary material is available online at [https://doi.org/10.608
 ## Abstract
 
 The hepatitis C virus (HCV) epidemic often occurs through the persistence of injection drug use. Mathematical models have been useful in understanding various aspects of the HCV epidemic, and especially, the importance of new treatment measures. Until now, however, few models have attempted to understand HCV in terms of an interaction between the various actors in an HCV outbreak—hosts, viruses and the needle injection equipment. In this study, we apply perspectives from the ecology of infectious diseases to model the transmission of HCV among a population of injection drug users. The products of our model suggest that modelling HCV as an indirectly transmitted infection—where the injection equipment serves as an environmental reservoir for infection—facilitates a more nuanced understanding of disease dynamics, by animating the underappreciated actors and interactions that frame disease. This lens may allow us to understand how certain public health interventions (e.g. needle exchange programmes) influence HCV epidemics. Lastly, we argue that this model is of particular importance in the light of the modern opioid epidemic, which has already been associated with outbreaks of viral diseases.
+
+**Subjects:** [biomathematics](https://royalsocietypublishing.org/rsif/search-results?f_Subjects=biomathematics), [cross-disciplinary sciences](https://royalsocietypublishing.org/rsif/search-results?f_Subjects=cross-disciplinary+sciences), [systems biology](https://royalsocietypublishing.org/rsif/search-results?f_Subjects=systems+biology)
 
 ## 1 Introduction
 

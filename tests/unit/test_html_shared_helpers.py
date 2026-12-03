@@ -1567,18 +1567,15 @@ class SharedHtmlHelperTests(unittest.TestCase):
         self.assertIn("# Fallback Article", markdown)
         self.assertIn("Fallback body text remains readable.", markdown)
 
-    def test_orcid_href_pattern_is_module_constant_used_by_pruning(self) -> None:
-        self.assertIsNotNone(
-            html_runtime.ORCID_HREF_PATTERN.search("https://orcid.org/0000")
-        )
+    def test_pruning_keeps_orcid_in_an_article_paragraph(self) -> None:
         soup = BeautifulSoup(
-            '<article><p>Body</p><a href="https://orcid.org/0000">ORCID</a></article>',
+            '<article><p>Registry: <a href="https://orcid.org/0000">ORCID</a>.</p></article>',
             "html.parser",
         )
 
         html_runtime.prune_html_tree(soup)
 
-        self.assertNotIn("orcid.org", str(soup))
+        self.assertEqual(soup.p.a["href"], "https://orcid.org/0000")
 
     def test_prune_html_tree_ignores_semantic_attributes_for_noise_tokens(self) -> None:
         soup = BeautifulSoup(
@@ -1594,9 +1591,10 @@ class SharedHtmlHelperTests(unittest.TestCase):
                   <p>Current and additional default probability values.</p>
                 </figure>
               </div>
-              <div class="related-articles" id="recommended-reading">
+              <div role="navigation" class="related-articles" id="recommended-reading">
                 <p>Recommended articles</p>
               </div>
+              <aside hidden id="shared-metrics"><p>Recommended articles</p></aside>
             </article>
             """,
             "html.parser",
@@ -1606,6 +1604,9 @@ class SharedHtmlHelperTests(unittest.TestCase):
 
         self.assertIsNotNone(soup.find(id="figure-2"))
         self.assertIsNone(soup.find(id="recommended-reading"))
+        self.assertEqual(
+            soup.find(id="shared-metrics").p.string, "Recommended articles"
+        )
 
     def test_extract_html_section_hints_reads_structural_data_availability(
         self,

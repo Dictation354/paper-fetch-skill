@@ -8,7 +8,7 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13843
+token_estimate: 14044
 ---
 
 # Topics in the mathematical design of materials
@@ -60,6 +60,8 @@ One contribution of 10 to a theme issue ‘Topics in mathematical design of comp
 We present a perspective on several current research directions relevant to the mathematical design of new materials. We discuss: (i) design problems for phase-transforming and shape-morphing materials, (ii) epitaxy as an approach of central importance in the design of advanced semiconductor materials, (iii) selected design problems in soft matter, (iv) mathematical problems in magnetic materials, (v) some open problems in liquid crystals and soft materials and (vi) mathematical problems on liquid crystal colloids. The presentation combines topics from soft and hard condensed matter, with specific focus on those design themes where mathematical approaches could possibly lead to exciting progress.
 
 This article is part of the theme issue ‘Topics in mathematical design of complex materials’.
+
+**Subjects:** [applied mathematics](https://royalsocietypublishing.org/rsta/search-results?f_Subjects=applied+mathematics), [computer modelling and simulation](https://royalsocietypublishing.org/rsta/search-results?f_Subjects=computer+modelling+and+simulation), [computer science](https://royalsocietypublishing.org/rsta/search-results?f_Subjects=computer+science), [engineering and technology](https://royalsocietypublishing.org/rsta/search-results?f_Subjects=engineering+and+technology), [materials science](https://royalsocietypublishing.org/rsta/search-results?f_Subjects=materials+science), [mathematics](https://royalsocietypublishing.org/rsta/search-results?f_Subjects=mathematics), [mechanical engineering](https://royalsocietypublishing.org/rsta/search-results?f_Subjects=mechanical+engineering)
 
 ## 1 Introduction
 

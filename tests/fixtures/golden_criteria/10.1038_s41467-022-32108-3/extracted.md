@@ -8,10 +8,26 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15486
+token_estimate: 15565
 ---
 
 # Thermal adaptation best explains Bergmann’s and Allen’s Rules across ecologically diverse shorebirds
+
+### Alexandra McQueen
+
+[ORCID: orcid.org/0000-0002-2375-963X](https://orcid.org/0000-0002-2375-963X)
+
+### Marcel Klaassen
+
+[ORCID: orcid.org/0000-0003-3907-9599](https://orcid.org/0000-0003-3907-9599)
+
+### Glenn J. Tattersall
+
+[ORCID: orcid.org/0000-0002-6591-6760](https://orcid.org/0000-0002-6591-6760)
+
+### Matthew R. E. Symonds
+
+[ORCID: orcid.org/0000-0002-9785-6045](https://orcid.org/0000-0002-9785-6045)
 
 ## Abstract
 
@@ -414,7 +430,7 @@ The authors declare no competing interests.
 
 101. Schliep, K. Phangorn: phylogenetic analysis in R. *Bioinformatics* **27**, 592–593 (2011). https://doi.org/10.1093/bioinformatics/btq706
 
-102. McQueen, A et al. Data from: thermal adaptation best explains Bergmann’s and Allen’s rule across ecologically diverse shorebirds. *Dryad Dataset*. https://doi.org/10.5061/dryad.xsj3tx9j5.
+102. McQueen, A et al. Data from: thermal adaptation best explains Bergmann’s and Allen’s rule across ecologically diverse shorebirds. *Dryad Dataset*. [https://doi.org/10.5061/dryad.xsj3tx9j5](https://doi.org/10.5061/dryad.xsj3tx9j5).
 
 103. Tattersall, G. J., Andrade, D. V. & Abe, A. S. Heat exchange from the toucan bill reveals a controllable vascular thermal radiator. *Science* **325**, 468–470 (2009). https://doi.org/10.1126/science.1175553
 

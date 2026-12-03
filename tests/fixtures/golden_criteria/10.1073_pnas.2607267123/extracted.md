@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 2369
+token_estimate: 2402
 ---
 
 # Reconfigurable hydrogel interfaces for soft brain electrodes
@@ -37,6 +37,11 @@ Z.L. and S.W. wrote the paper.
 ### Competing interests
 
 The authors declare no competing interest.
+
+#### Classifications
+
+1. [Physical Sciences](https://www.pnas.org/topic/phys-sci)
+2. [Applied Physical Sciences](https://www.pnas.org/topic/app-phys)
 
 #### Notes
 

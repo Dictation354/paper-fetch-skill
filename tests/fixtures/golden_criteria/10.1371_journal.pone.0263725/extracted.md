@@ -8,14 +8,32 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8852
+token_estimate: 8980
 ---
 
 # Social media usage to share information in communication journals: An analysis of social media activity and article citations
 
+## Running title
+
+Social media usage to share information
+
+Yasemin Özkent: [ORCID 0000-0002-8617-8429](https://orcid.org/0000-0002-8617-8429)
+
 ## Author contributions
 
 Yasemin Özkent: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Software, Supervision, Validation, Visualization, Writing – original draft, Writing – review & editing
+
+## Affiliations
+
+Yasemin Özkent: Department of Radio Television and Cinema, Selcuk University, Konya, Turkey
+
+## Editors
+
+Marcelo Hermes-Lima: Editor
+
+## Affiliations
+
+Marcelo Hermes-Lima: Universidade de Brasilia, BRAZIL
 
 ## Competing interests
 
@@ -73,7 +91,7 @@ Q index: The journals’ rank in each specific category is separated into quarti
 
 These Journals “Political Communication (Q1, IF: 4.339)”, “Journal of Advertising (Q1, IF: 6.302)”, “Journal of Communication (Q1, IF: 4.846)”, Big Data and Society (Q1, IF: 4.577), Applied Linguistics (Q1, IF: 4.286), Communication Methods and Measures (Q1, IF: 5.281), New Media and Society (Q1, IF: 4.577), Human Communication Research (Q1, IF: 3.540), Public Opinion Quarterly (Q1, IF: 2.494), and Digital Journalism (Q1, IF: 4.476) were included in this present study (Table 1).
 
-Table 1
+[Table 1](https://doi.org/10.1371/journal.pone.0263725.t001)
 
 The characteristics of journals.
 
@@ -102,7 +120,7 @@ The findings of the articles (title, doi number, article type) were recorded. In
 
 Seven hundred and eleven articles were published in the top ten communication-based journals in 2018. After the exclusion criteria were applied, 572 articles were included for analysis. A total of 570 articles (99.7%) were cited at least once on GS, and 518 articles (90.6%) were cited at least once on WoS. The total cumulative number of citations for all the articles was 21,242 for GS and 5,874 for WoS. The number value of citations ranged from 0 to 868 on GS, and 0–235 on WoS. The median number of citations was 19 citations (interquartile range (IQR): 0–868 citations) for GS, and five citations (IQR: 0–235 citations) for WoS (Table 2).
 
-Table 2
+[Table 2](https://doi.org/10.1371/journal.pone.0263725.t002)
 
 The number of citations, mentions of Twitter and other platforms on the articles journal basis.
 
@@ -128,7 +146,7 @@ The median citation value of articles on GS was 21 citations (IQR: 0–868) for 
 
 The tweeted articles were cited more often than those with no tweets on both platforms (for GS: Mann-Whitney U: 10107, Z: -6.022, p< 0.001; for WoS: Mann-Whitney U: 10547, Z: -5.699, p< 0.001, respectively). This observation was also similar for the other platforms (for GS: Mann-Whitney U: 6493, Z: -5.875, p< 0.001; for WoS: Mann-Whitney U: 6735.5, Z: -5.671, p< 0.001, respectively) (Table 3).
 
-Table 3
+[Table 3](https://doi.org/10.1371/journal.pone.0263725.t003)
 
 The articles with exposure social media were related to the higher citation rates.
 
@@ -145,7 +163,7 @@ GS: Google Scholar; WoS: Web of Science; SoMe: Social Media.
 
 It was observed that a significant correlation between the number of Twitter posts and the number of citations in GS (r = 0.44, p<0.001) and in WoS (r = 0.50, P<0.001). Similarly, there was also a positive correlation between the number of mentions on all platforms and the number of citations in GS (r = 0.83, p<0.001) and WoS (r = 0.71, p<0.001) (Fig 1).
 
-**Fig 1**
+**[Fig 1](https://doi.org/10.1371/journal.pone.0263725.g001)**
 
 The correlation between citation of articles, and metric value and Twitter posts.
 

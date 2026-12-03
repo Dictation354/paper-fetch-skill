@@ -13,9 +13,7 @@ from ...section_vocab import MARKDOWN_ABSTRACT_HEADINGS
 from ...utils import normalize_text
 from ..citation_anchors import looks_like_reference_href
 from ..section_hints import (
-    SECTION_HINT_KINDS as HTML_SECTION_HINT_KINDS,
-)
-from ..section_hints import (
+    SECTION_HINT_KINDS,
     coerce_section_hint_dicts,
     match_next_section_hint,
 )
@@ -26,6 +24,12 @@ from .ui_tokens import (
     RELATED_CONTENT_CHROME_TOKENS,
 )
 
+HTML_SECTION_HINT_KINDS = SECTION_HINT_KINDS | {
+    "abstract",
+    "lead",
+    "front_matter",
+    "back_matter",
+}
 HTML_BLOCK_TAGS = frozenset(
     {
         "address",
@@ -509,11 +513,11 @@ def section_hint_kind_for_category(category: str) -> str | None:
 
 
 def category_for_section_hint_kind(kind: str) -> str:
-    if kind == "data_availability":
-        return "data_availability"
-    if kind == "code_availability":
-        return "code_availability"
-    if kind == "references":
+    if kind in {"abstract", "data_availability", "code_availability"}:
+        return kind
+    if kind in {"lead", "front_matter"}:
+        return "front_matter"
+    if kind in {"references", "back_matter", "supplementary"}:
         return "references_or_back_matter"
     return "body_heading"
 

@@ -121,15 +121,7 @@ def _normalize_section_headings(container: Tag) -> None:
         title = divider.select_one(":scope > .tl-main-part.title")
         if title is not None:
             title.name = "h2"
-            display = short_text(title)
-            if display.casefold() in {
-                "summary points",
-                "future issues",
-                "disclosure statement",
-                "acknowledgments",
-            }:
-                title.string = display.title()
-            if not display:
+            if not title.contents:
                 title.decompose()
         # In the full-text template this articleSection contains only the
         # divider and its navigation. Its heading introduces its parent's prose.

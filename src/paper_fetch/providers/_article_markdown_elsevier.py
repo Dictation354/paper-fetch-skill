@@ -6,7 +6,7 @@ import re
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
-from itertools import pairwise
+from itertools import groupby, pairwise
 from pathlib import Path
 from typing import Any
 
@@ -65,23 +65,6 @@ def resolve_elsevier_asset_link(
     if asset and asset.get("source_url"):
         return normalize_text(str(asset["source_url"]))
     return ""
-
-
-def classify_elsevier_display_block(element: ET.Element) -> str:
-    if first_descendant(element, "figure") is not None:
-        return "figure"
-    if first_descendant(element, "table") is not None:
-        return "table"
-    if first_descendant(element, "e-component") is not None:
-        return "supplementary"
-    if first_descendant(element, "formula") is not None:
-        return "formula"
-    if (
-        first_descendant(element, "math") is not None
-        or first_descendant(element, "tex-math") is not None
-    ):
-        return "formula"
-    return "ignore"
 
 
 def figure_reference_token(heading: str) -> str | None:
@@ -205,23 +188,6 @@ def extract_elsevier_display_figure_refs(element: ET.Element) -> list[str]:
     return refs
 
 
-def extract_elsevier_display_table_refs(element: ET.Element) -> list[str]:
-    refs: list[str] = []
-    seen: set[str] = set()
-    for node in element.iter():
-        if not isinstance(node.tag, str) or xml_local_name(node.tag) != "table":
-            continue
-        for key in {
-            resolve_elsevier_table_key(node),
-            normalize_text(node.get("id")),
-            resolve_elsevier_table_locator(node),
-        }:
-            if key and key not in seen:
-                refs.append(key)
-                seen.add(key)
-    return refs
-
-
 def _render_elsevier_formula_result(
     element: ET.Element,
     formula_image_lookup: Mapping[str, str] | None,
@@ -241,46 +207,42 @@ def _render_elsevier_formula_result(
 def render_elsevier_display_block(
     element: ET.Element,
     *,
-    figure_lookup: Mapping[str, Mapping[str, str]],
-    used_figure_keys: set[str],
-    table_lookup: Mapping[str, Mapping[str, Any]],
-    used_table_keys: set[str],
+    heading_level: int,
     formula_image_lookup: Mapping[str, str] | None = None,
     formula_renders: list[FormulaRenderResult] | None = None,
-    inside_appendix: bool = False,
+    **objects: Any,
 ) -> list[str]:
-    display_kind = classify_elsevier_display_block(element)
-    if display_kind == "figure":
-        figure_refs = extract_elsevier_display_figure_refs(element)
-        lines: list[str] = []
-        for figure_ref in figure_refs:
-            add_elsevier_figure_once(
-                lines,
-                figure_lookup.get(figure_ref),
-                used_figure_keys,
-                inside_appendix=inside_appendix,
+    blocks = {
+        node
+        for node in element.iter()
+        if node is not element
+        and xml_local_name(node.tag)
+        in ELSEVIER_BLOCK_LOCAL_NAMES | {"math", "tex-math"}
+    }
+
+    anchor = element.get("data-elsevier-anchor")
+    lines = [anchor, ""] if anchor else []
+    for piece in split_xml_inline_blocks(element, blocks):
+        if piece in blocks and xml_local_name(piece.tag) in {"math", "tex-math"}:
+            result = _render_elsevier_formula_result(piece, formula_image_lookup)
+            if formula_renders is not None and result.lines:
+                formula_renders.append(result)
+            lines.extend(result.lines)
+        elif piece in blocks:
+            lines.extend(
+                _render_elsevier_block(
+                    piece,
+                    heading_level=heading_level,
+                    formula_image_lookup=formula_image_lookup,
+                    formula_renders=formula_renders,
+                    **objects,
+                )
             )
-        return lines
-    if display_kind == "table":
-        table_refs = extract_elsevier_display_table_refs(element)
-        table_lines: list[str] = []
-        for table_ref in table_refs:
-            add_elsevier_table_once(
-                table_lines,
-                table_lookup.get(table_ref),
-                used_table_keys,
-                inside_appendix=inside_appendix,
-            )
-        return table_lines
-    if display_kind == "supplementary":
-        return []
-    if display_kind == "formula":
-        result = _render_elsevier_formula_result(element, formula_image_lookup)
-        if formula_renders is not None and result.lines:
-            formula_renders.append(result)
-        lines = list(result.lines)
-        return lines
-    return []
+        else:
+            text = render_inline_text(piece)
+            if text:
+                lines.extend([text, ""])
+    return lines
 
 
 def render_elsevier_source_sections(
@@ -399,8 +361,12 @@ def render_elsevier_source_sections(
                     )
                 )
 
+        if node.text and node.text.strip():
+            lines.extend([node.text.strip(), ""])
         for child in node:
             visit(child)
+            if child.tail and child.tail.strip():
+                lines.extend([child.tail.strip(), ""])
         flush()
 
     if parent is not None:
@@ -448,41 +414,58 @@ def _render_elsevier_block(
     used_table_entries = used_table_keys
 
     def render_list_block(node: ET.Element) -> list[str]:
-        items = [item for item in node if xml_local_name(item.tag) == "list-item"]
-        ordered = bool(items) and all(
-            re.fullmatch(r"\d+[.)]?", child_text(item, "label")) for item in items
+        items = set(node.iterfind(".//{*}list-item"))
+        pieces = split_xml_inline_blocks(node, items)
+        content = (
+            piece
+            for piece in pieces
+            if piece in items or len(piece) or (piece.text or "").strip()
         )
-        rendered = []
-        for item in items:
-            content = "\n".join(
-                render_elsevier_blocks(
-                    item,
-                    heading_level=heading_level,
-                    figure_lookup=lookup,
-                    figure_entries=entries,
-                    used_figure_keys=used_keys,
-                    table_lookup=table_entries,
-                    used_table_keys=used_table_entries,
-                    formula_image_lookup=formula_image_lookup,
-                    formula_renders=formula_renders,
-                    inside_appendix=inside_appendix,
-                )
-            ).strip()
-            label = child_text(item, "label")
-            rendered.append(
-                (
+        objects: dict[str, Any] = dict(
+            figure_lookup=lookup,
+            figure_entries=entries,
+            used_figure_keys=used_keys,
+            table_lookup=table_entries,
+            used_table_keys=used_table_entries,
+            formula_image_lookup=formula_image_lookup,
+            formula_renders=formula_renders,
+            inside_appendix=inside_appendix,
+        )
+        result = []
+        for is_items, group in groupby(content, items.__contains__):
+            if not is_items:
+                for piece in group:
+                    # Preserve list-owned prose and displays around the items.
+                    piece.tag = "para"
+                    result.extend(
+                        _render_elsevier_block(
+                            piece, heading_level=heading_level, **objects
+                        )
+                    )
+                continue
+            source_items = list(group)
+            labels = [child_text(item, "label") for item in source_items]
+            ordered = all(re.fullmatch(r"\d+[.)]?", label) for label in labels)
+            rendered = []
+            for item, label in zip(source_items, labels, strict=True):
+                body = "\n".join(
+                    render_elsevier_blocks(item, heading_level=heading_level, **objects)
+                ).strip()
+                prefix = (
                     label + " "
                     if label and not ordered and label not in {"•", "–", "-", "▪"}
                     else ""
                 )
-                + content
+                rendered.append(prefix + body)
+            result.extend(
+                render_list(
+                    MarkdownList(items=rendered, ordered=ordered),
+                    markers=[label.rstrip(").") + "." for label in labels]
+                    if ordered
+                    else None,
+                )
             )
-        return render_list(
-            MarkdownList(items=rendered, ordered=ordered),
-            markers=[child_text(item, "label").rstrip(").") + "." for item in items]
-            if ordered
-            else None,
-        )
+        return result
 
     local_name = xml_local_name(child.tag)
     rule = get_elsevier_element_rule(local_name)
@@ -550,6 +533,7 @@ def _render_elsevier_block(
                 lines.extend(
                     render_elsevier_display_block(
                         nested,
+                        heading_level=heading_level,
                         figure_lookup=lookup,
                         used_figure_keys=used_keys,
                         table_lookup=table_entries,
@@ -585,6 +569,7 @@ def _render_elsevier_block(
         lines.extend(
             render_elsevier_display_block(
                 child,
+                heading_level=heading_level,
                 figure_lookup=lookup,
                 used_figure_keys=used_keys,
                 table_lookup=table_entries,
@@ -707,7 +692,9 @@ def elsevier_table_registry(
         caption = render_inline_text(first_child(table, "caption"))
         footnotes = extract_elsevier_table_footnotes(table)
         table_results = render_elsevier_table_results(table)
-        rendered_groups = [result for result in table_results if result.rows]
+        rendered_groups = [
+            result for result in table_results if result.rows or any(result.headers)
+        ]
         asset = table_assets.get(locator) or table_assets.get(table_id)
         link = resolve_elsevier_asset_link(markdown_path, asset)
 

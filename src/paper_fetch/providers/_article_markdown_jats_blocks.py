@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import urllib.parse
 import xml.etree.ElementTree as ET
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from copy import deepcopy
 from dataclasses import dataclass, replace
 from typing import Any
 
-from ..extraction.markdown_render import MarkdownList, render_list
 from ..extraction.table_grid import (
     TableConversionReason,
     TableConversionStatus,
@@ -316,7 +315,9 @@ def _table_entry(
                     xref.set("data-paper-fetch-markdown", "1")
                     xref.text = f"[{label_text}]({source_url.split('#')[0]}#{target})"
         render_results = _render_structured_table_groups(table)
-        rendered_groups = [result for result in render_results if result.rows]
+        rendered_groups = [
+            result for result in render_results if result.rows or any(result.headers)
+        ]
         lossy = any(result.layout_degraded for result in rendered_groups)
     else:
         render_results = []
@@ -414,6 +415,15 @@ def _table_entry(
     return None
 
 
+_SUPPLEMENTARY_DESCRIPTIONS = {
+    "caption",
+    "attrib",
+    "permissions",
+    "long-desc",
+    "alt-text",
+}
+
+
 def _supplementary_entries(root: ET.Element, source_url: str) -> list[dict[str, Any]]:
     entries: list[dict[str, Any]] = []
     handled: set[ET.Element] = set()
@@ -425,7 +435,7 @@ def _supplementary_entries(root: ET.Element, source_url: str) -> list[dict[str, 
             "supplementary-material",
         }:
             continue
-        text = normalize_text(render_inline_text(node))
+        text = normalize_text(render_inline_text(node, source_url=source_url))
         base_title = (
             child_text(node, "label")
             or normalize_text(
@@ -433,6 +443,19 @@ def _supplementary_entries(root: ET.Element, source_url: str) -> list[dict[str, 
             )
             or text
             or "Supplementary material"
+        )
+        captions = iter_children(node, "caption")
+        description_nodes = {
+            part
+            for child in iter_children(node)
+            if xml_local_name(child.tag) in _SUPPLEMENTARY_DESCRIPTIONS
+            for part in child.iter()
+        }
+        caption_text = "\n\n".join(
+            fragment
+            for caption in captions
+            for part in _object_text_nodes(caption)
+            if (fragment := render_inline_text(part, source_url=source_url))
         )
         link_nodes = [
             candidate
@@ -447,6 +470,7 @@ def _supplementary_entries(root: ET.Element, source_url: str) -> list[dict[str, 
                 "supplementary-material",
             }
             and _href(candidate)
+            and candidate not in description_nodes
         ]
         if _href(node) and node not in link_nodes:
             link_nodes.insert(0, node)
@@ -468,7 +492,7 @@ def _supplementary_entries(root: ET.Element, source_url: str) -> list[dict[str, 
                 "key": key,
                 "anchor_key": key,
                 "heading": title,
-                "caption": text if text and text != title else "",
+                "caption": caption_text or (text if text != title else ""),
                 "section": "supplementary",
                 "link": url,
                 "original_url": url,
@@ -481,39 +505,30 @@ def _supplementary_entries(root: ET.Element, source_url: str) -> list[dict[str, 
     return entries
 
 
-def _render_list(
-    node: ET.Element,
-    *,
-    ordered: bool,
-    render_item: Callable[[ET.Element], list[str]] | None = None,
-) -> list[str]:
-    items = [
-        (
-            "\n".join(render_item(item)).strip()
-            if render_item
-            else " ".join(_render_paragraph_texts(item))
-        )
-        or render_inline_text(item)
-        for item in iter_children(node, "list-item")
-    ]
-    if node.get("list-type") == "simple":
-        return [line for item in items if item for line in (item, "")]
-    return render_list(MarkdownList(items=items, ordered=ordered))
-
-
 def _render_supplementary_materials(node: ET.Element, source_url: str) -> list[str]:
+    entries = _supplementary_entries(node, source_url)
+    # An attachment's caption is its own field. Other descriptions belong to
+    # the same object and retain their XML positions in the delivered section.
+    descriptions: list[str] = []
+    if first_child(node, "caption") is not None or not entries:
+        children = {
+            child
+            for child in iter_children(node)
+            if xml_local_name(child.tag) in _SUPPLEMENTARY_DESCRIPTIONS | {"label"}
+        }
+        for part in split_xml_inline_blocks(node, children):
+            if entries and part in children and xml_local_name(part.tag) == "label":
+                continue
+            descriptions.extend(
+                fragment
+                for block in _object_text_nodes(part)
+                if (fragment := render_inline_text(block, source_url=source_url))
+            )
     bullets: list[str] = []
-    for entry in _supplementary_entries(node, source_url):
+    for entry in entries:
         link = normalize_text(str(entry.get("link") or entry.get("url") or ""))
         heading = normalize_text(str(entry.get("heading") or "Supplementary material"))
-        caption_node = first_child(node, "caption")
-        if caption_node is not None:
-            caption = "\n\n".join(
-                render_inline_text(part, source_url=source_url)
-                for part in iter_children(caption_node)
-            ) or render_inline_text(caption_node, source_url=source_url)
-        else:
-            caption = normalize_text(str(entry.get("caption") or ""))
+        caption = "" if descriptions else entry["caption"]
         if link:
             bullet = f"- [{heading}]({link})"
         else:
@@ -521,4 +536,10 @@ def _render_supplementary_materials(node: ET.Element, source_url: str) -> list[s
         if caption and caption != heading:
             bullet = f"{bullet}: {caption}"
         bullets.append(bullet)
+    if descriptions:
+        text = "\n\n".join(descriptions)
+        if len(bullets) == 1:
+            bullets[0] += ": " + text
+        else:
+            bullets.extend(["", text])
     return ["## Supplementary Materials", "", *bullets, ""] if bullets else []

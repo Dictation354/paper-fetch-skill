@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 23726
+token_estimate: 23790
 ---
 
 # Probability of Quota Violations in Divisor Apportionment Methods with Nonzero Allocations
@@ -25,9 +25,9 @@ Applying this framework to the five classical divisor methods, we derive exact p
 
 Let $n$ be the number of states with populations $p_{i}\in\mathbb{R}_{>0}$ for $1\leq i\leq n$. To avoid ties, assume no two states have the same populations. Let $M\geq n$ be the number of seats to apportion.
 
-A divisor method is an algorithmic procedure to distribute the $M$ seats by dividing populations by a strictly increasing divisor function, $\delta:\mathbb{R}_{\geq 0}\to\mathbb{R}_{\geq 0}$.
+A *divisor method* is an algorithmic procedure to distribute the $M$ seats by dividing populations by a strictly increasing *divisor function*, $\delta:\mathbb{R}_{\geq 0}\to\mathbb{R}_{\geq 0}$.
 
-Given populations $(p_{1},\dots,p_{n})$ and a divisor function $\delta$, an apportionment $A(p_{1},\dots,p_{n})=(a_{1},\dots,a_{n})$, is calculated as follows:
+Given populations $(p_{1},\dots,p_{n})$ and a divisor function $\delta$, an *apportionment* $A(p_{1},\dots,p_{n})=(a_{1},\dots,a_{n})$, is calculated as follows:
 
 1. Assign each state zero seats (or one seat if $\delta(0)=0$).
 2. Calculate each state’s priority value $\frac{p_{i}}{\delta(r_{i})}$, where $r_{i}$ is the current number of seats assigned to state $i$.
@@ -44,17 +44,17 @@ The five “workable methods” most commonly used are defined by the following 
 | Huntington-Hill | $\delta(s)=\sqrt{s(s+1)}$         |
 | Dean            | $\delta(s)=\dfrac{2s(s+1)}{2s+1}$ |
 
-A state’s standard quota $q_{i}$ is the number of seats proportional to its population. This generally non-integer number is defined by $q_{i}=\frac{p_{i}}{SD}$, where $SD=\frac{P}{M}$ is the standard divisor, defined to be the total population $P=\sum_{i=1}^{n}p_{i}$ divided by the number of seats $M$. Ideally, each state should be apportioned its standard quota. However, as the standard quota is rarely an integer, a state should instead receive its *upper quota*, $\lceil q_{i}\rceil$, or its *lower quota*, $\lfloor q_{i}\rfloor$. With this in mind, define the following notion of unfair apportionment:
+A state’s *standard quota* $q_{i}$ is the number of seats proportional to its population. This generally non-integer number is defined by $q_{i}=\frac{p_{i}}{SD}$, where $SD=\frac{P}{M}$ is the *standard divisor*, defined to be the total population $P=\sum_{i=1}^{n}p_{i}$ divided by the number of seats $M$. Ideally, each state should be apportioned its standard quota. However, as the standard quota is rarely an integer, a state should instead receive its *upper quota*, $\lceil q_{i}\rceil$, or its *lower quota*, $\lfloor q_{i}\rfloor$. With this in mind, define the following notion of unfair apportionment:
 
 A *quota violation* occurs whenever a state is assigned more seats than its upper quota or fewer seats than its lower quota. That is, $a_{i}>\lceil q_{i}\rceil$ or $a_{i}<\lfloor q_{i}\rfloor$ for some state $i$. In particular, a *lower quota violation* occurs when $a_{i}<\lfloor q_{i}\rfloor$, and an *upper quota violation* occurs when $a_{i}>\lceil q_{i}\rceil$.
 
-By the *Balinski-Young Impossibility Theorem* ([Balinski and Young, 2001](https://arxiv.org/html/2605.06556v1#bib.bib2)), all apportionment methods have either quota violations or other unfair occurrences called paradoxes. Specifically, the previously defined divisor methods are without paradoxes but all are known to violate quota.
+By the *Balinski-Young Impossibility Theorem* ([Balinski and Young, 2001](https://arxiv.org/html/2605.06556v1#bib.bib2)), all apportionment methods have either quota violations or other unfair occurrences called *paradoxes*. Specifically, the previously defined divisor methods are without paradoxes but all are known to violate quota.
 
 ### 1.2 Nonzero Allocation Constraints
 
 In many applications, such as the apportionment of legislative representatives, it is undesirable for an apportionment method to assign zero representatives to any state. To ensure $a_{i}\geq 1$, methods like Jefferson and Webster are modified such that $\delta(0)=0$. This modification can introduce additional quota violations not present in the unconstrained method where a small state receives a seat it would not have earned based purely on its priority value.
 
-###### Definition 1.1.
+###### **Definition 1.1**.
 
 For ordered populations $p_{1},\dots,p_{n}$; $M$ seats; and a divisor method $A$ that guarantees nonzero allocations, define the *modified method* $\tilde{A}$ as follows:
 
@@ -64,7 +64,7 @@ For ordered populations $p_{1},\dots,p_{n}$; $M$ seats; and a divisor method $A$
 
 Note the order of the steps is important here. The modified method enforces a guaranteed seat for state one and applies the divisor method on the remaining $M-1$ seats.
 
-###### Definition 1.2.
+###### **Definition 1.2**.
 
 Let $A$ be a divisor method that guarantees nonzero allocations on $M$ seats and suppose the populations are ordered such that $p_{1}<\cdots<p_{n}$. The apportionment $A(p_{1},\dots,p_{n})$ exhibits a *quota violation caused by nonzero allocations* if the following conditions hold:
 
@@ -80,7 +80,7 @@ The motivation behind these definitions is to check if the smallest state has a 
 
 The paper introduces a statistic $\tau$ which is useful for studying quota violations caused by nonzero allocations in the three state case.
 
-###### Definition [4.1](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem1).
+###### **Definition** [4.1](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem1).
 
 Let $(1,x,y)$, $1<x<y$, be the associated reduced population vector for a three state distribution ($p_{1},p_{2},p_{3}$). Define the $\tau$ statistic as follows:
 
@@ -90,11 +90,11 @@ $$
 \end{aligned}
 $$
 
-###### Lemma [4.3](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem3).
+###### **Lemma** [4.3](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem3).
 
 The statistic $\tau$ parametrizes a family of population distributions dependent on $x$. Specifically, this is the set of reduced population vectors associated with a fixed $\tau$: $\{(1,x,y(x,\tau))\mid x\in\mathbb{R},x>1\}$, where $y$ is a linear function of $x$.
 
-###### Theorem [4.6](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem6).
+###### **Theorem** [4.6](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem6).
 
 (Asymptotic Apportionment) Let $(1,x,y(x,\tau))$ be a reduced population vector associated with a fixed $\tau$, and let $A$ be a divisor method that guarantees nonzero allocations on $M$ seats. Then, for all but finitely many $\tau\in(-\frac{1}{3},\frac{1}{3})$:
 
@@ -106,7 +106,7 @@ $$
 
 where $\tilde{A}$ is defined as apportioning the remaining $M-1$ seats among states 2 and 3 according to the divisor method $A$ (see definition [1.1](https://arxiv.org/html/2605.06556v1#S1.Thmtheorem1)).
 
-###### Theorem [4.7](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem7).
+###### **Theorem** [4.7](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem7).
 
 (Asymptotic Quota Stabilization for Nonexceptional $\tau$) Let $\mathcal{E}$ be the exceptional set of finite $\tau\in(-\frac{1}{3},\frac{1}{3})$ such that Theorem [4.6](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem6) fails. Fix $\tau\notin\mathcal{E}$. Then there exists some $x_{\tau}$ such that for all $x\geq x_{\tau}$, $A(1,x,y(x,\tau))$ is always a lower quota violation caused by nonzero allocation or never a violation, with this behavior determined by $\tau$.
 
@@ -115,7 +115,7 @@ Specifically, let state $i\in\{2,3\}$ be the state that receives the last seat w
 1. If $A(\tilde{q}_{2},\tilde{q}_{3})$ assigns state $i$ its lower quota $\lfloor\tilde{q}_{i}\rfloor$, then for all $x\geq x_{\tau}$, the apportionment $A(1,x,y(x,\tau))$ is a lower quota violation caused by nonzero allocations, with state $i$ receiving $\lfloor\tilde{q}_{i}\rfloor-1$ seats.
 2. If $A(\tilde{q}_{2},\tilde{q}_{3})$ assigns state $i$ its upper quota $\lceil\tilde{q}_{i}\rceil$, then for all $x\geq x_{\tau}$, the apportionment $A(1,x,y(x,\tau))$ is not a quota violation.
 
-###### Theorem [5.12](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem12).
+###### **Theorem** [5.12](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem12).
 
 Let $A$ be a divisor method with divisor function $\delta$ that guarantees nonzero allocations on M seats and $n=3$ states. Then, under the asymptotic uniform distribution on reduced population vectors $(1,x,y)$, with $1<x<y$, the probability of a quota violation is the same as the probability of a quota violation caused by states guaranteed nonzero allocations and is calculated by:
 
@@ -141,11 +141,11 @@ D(k)=\frac{(M-k)\delta(k-1)-k\,\delta(M-k-1)}{\delta(k-1)+\delta(M-k-1)}.
 \end{aligned}
 $$
 
-###### Theorem [5.16](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem16).
+###### **Theorem** [5.16](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem16).
 
 Under the asymptotic uniform distribution for vectors $(1,x,y)$ with $1<x<y$, we have as $M\to\infty$ that the probability of a quota violation caused by nonzero allocations converges to $2\ln(2)-1\approx 0.386292$ in the Adams method, to $0$ in the modified Jefferson method, and to $\ln(2)-\frac{1}{2}\approx 0.193147$ in the Huntington-Hill, Webster, and Dean methods.
 
-###### Theorem [5.22](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem22).
+###### **Theorem** [5.22](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem22).
 
 Let $M$ be the total number of seats, and let $A$ be the Modified Jefferson, Modified Webster, Dean, or Huntington-Hill method with divisor function $\delta$. Let $(1,x,y)$ be a reduced population vector with $1<x<y$, drawn from a probability distribution with joint density $f(x,y)$.
 
@@ -194,39 +194,39 @@ $$
 
 We assume $M\geq n$ and no ties in priority values. The following are simple lemmas and known results:
 
-###### Lemma 3.1.
+###### **Lemma 3.1**.
 
-([Balinski and Young, 2001](https://arxiv.org/html/2605.06556v1#bib.bib2)) Divisor methods satisfy neutrality and proportionality: they are invariant under permutation of the states and under positive scaling of all populations.
+*(*[Balinski and Young, 2001](https://arxiv.org/html/2605.06556v1#bib.bib2)*)* *Divisor methods satisfy neutrality and proportionality: they are invariant under permutation of the states and under positive scaling of all populations.*
 
 Therefore, we may analyze just the standard quotas $(q_{1},\dots,q_{n})$ or the *reduced population vectors* $\left(1,\frac{p_{2}}{p_{1}},\dots,\frac{p_{n}}{p_{1}}\right)$.
 
-###### Theorem 3.2.
+###### **Theorem 3.2**.
 
-([Balinski and Young, 2001](https://arxiv.org/html/2605.06556v1#bib.bib2)) No single divisor-method apportionment can simultaneously contain both an upper and a lower quota violation.
+*(*[Balinski and Young, 2001](https://arxiv.org/html/2605.06556v1#bib.bib2)*)* *No single divisor-method apportionment can simultaneously contain both an upper and a lower quota violation.*
 
-###### Theorem 3.3.
+###### **Theorem 3.3**.
 
-([Balinski and Young, 2001](https://arxiv.org/html/2605.06556v1#bib.bib2)) When $n=2$, no quota violations occur in any divisor method.
+*(*[Balinski and Young, 2001](https://arxiv.org/html/2605.06556v1#bib.bib2)*)* *When $n=2$, no quota violations occur in any divisor method.*
 
 This paper builds off of the authors’ prior work. A main result is listed here for convenience which will be used later in the paper.
 
-###### Theorem 3.4.
+###### **Theorem 3.4**.
 
-([Wunder and Cutrone, 2026](https://arxiv.org/html/2605.06556v1#bib.bib1)) (Lower Quota Violation Criteria Test) Let $A$ be Adams’s, Dean’s, or the Huntington-Hill method, with divisor function $\delta(s)$. Order the populations such that $p_{1}<p_{2}<p_{3}$ and calculate the standard quotas $q_{i}$. Then the apportionment $A(p_{1},p_{2},p_{3})$ on $M$ seats has a lower quota violation if and only if all three of the following statements are true:
+*(*[Wunder and Cutrone, 2026](https://arxiv.org/html/2605.06556v1#bib.bib1)*)* *(Lower Quota Violation Criteria Test) Let $A$ be Adams’s, Dean’s, or the Huntington-Hill method, with divisor function $\delta(s)$. Order the populations such that $p_{1}<p_{2}<p_{3}$ and calculate the standard quotas $q_{i}$. Then the apportionment $A(p_{1},p_{2},p_{3})$ on $M$ seats has a lower quota violation if and only if all three of the following statements are true:*
 
 1. $q_{3}\delta(\lfloor q_{1}\rfloor)<q_{1}\delta(\lfloor q_{3}\rfloor-1)$
 2. $q_{3}\delta(\lfloor q_{2}\rfloor)<q_{2}\delta(\lfloor q_{3}\rfloor-1)$
-3. $\lceil q_{1}\rceil+\lceil q_{2}\rceil+\lfloor q_{3}\rfloor=M+1$ (equivalently for $q_{1},q_{2}\notin\mathbb{Z}$, $\lfloor q_{1}\rfloor+\lfloor q_{2}\rfloor+\lfloor q_{3}\rfloor=M-1)$.
+3. $\lceil q_{1}\rceil+\lceil q_{2}\rceil+\lfloor q_{3}\rfloor=M+1$ *(equivalently for* $q_{1},q_{2}\notin\mathbb{Z}$, $\lfloor q_{1}\rfloor+\lfloor q_{2}\rfloor+\lfloor q_{3}\rfloor=M-1)$.
 
-###### Remark 3.5.
+###### **Remark 3.5**.
 
 By repeating the arguments used in ([Wunder and Cutrone, 2026](https://arxiv.org/html/2605.06556v1#bib.bib1)), the above test still holds for modified Webster’s and modified Jefferson’s methods.
 
 An immediate extension of Theorem 5.5 in ([Wunder and Cutrone, 2026](https://arxiv.org/html/2605.06556v1#bib.bib1)) is:
 
-###### Theorem 3.6.
+###### **Theorem 3.6**.
 
-Let $A$ be a divisor method with divisor function $\delta$ satisfying $\delta(0)=0$ and $\dfrac{x+1}{\delta(\lfloor x\rfloor)}$ is a decreasing function for $x\in[1,\infty)$. Then, if $A(q_{1},q_{2},q_{3})$ produces a quota violation with $q_{1}<q_{2}<q_{3}$, $A(q_{1},q_{2},q_{3})=(\lceil q_{1}\rceil,\lceil q_{2}\rceil,\lfloor q_{3}\rfloor-1)$. In particular, this holds for Huntington-Hill’s, Adams’, Dean’s, modified Jefferson’s, and modified Webster’s methods.
+*Let $A$ be a divisor method with divisor function $\delta$ satisfying $\delta(0)=0$ and $\dfrac{x+1}{\delta(\lfloor x\rfloor)}$ is a decreasing function for $x\in[1,\infty)$. Then, if $A(q_{1},q_{2},q_{3})$ produces a quota violation with $q_{1}<q_{2}<q_{3}$, $A(q_{1},q_{2},q_{3})=(\lceil q_{1}\rceil,\lceil q_{2}\rceil,\lfloor q_{3}\rfloor-1)$. In particular, this holds for Huntington-Hill’s, Adams’, Dean’s, modified Jefferson’s, and modified Webster’s methods.*
 
 ## 4 Asymptotic Quota Stabilization via the $\tau$-Statistic
 
@@ -234,7 +234,7 @@ This section introduces a new statistic, $\tau$, which is useful for studying qu
 
 ### 4.1 Defining Relative Skewness for $n=3$ States
 
-###### Definition 4.1.
+###### **Definition 4.1**.
 
 Let $(1,x,y)$, $1<x<y$, be the associated reduced population vector for a three state distribution ($p_{1},p_{2},p_{3}$). Define the $\tau$ statistic as follows:
 
@@ -244,9 +244,9 @@ $$
 \end{aligned}
 $$
 
-###### Lemma 4.2.
+###### **Lemma 4.2**.
 
-The statistic $\tau$ is preserved under scaling: $\tau(1,x,y)=\tau(\lambda,\lambda x,\lambda y)$ for $\lambda\in\mathbb{R}_{>0}$. As such, $\tau$ can be calculated for any three state distribution, not just reduced population vectors.
+*The statistic $\tau$ is preserved under scaling: $\tau(1,x,y)=\tau(\lambda,\lambda x,\lambda y)$ for $\lambda\in\mathbb{R}_{>0}$. As such, $\tau$ can be calculated for any three state distribution, not just reduced population vectors.*
 
 ###### Proof.
 
@@ -258,9 +258,9 @@ $$
 
 ∎
 
-###### Lemma 4.3.
+###### **Lemma 4.3**.
 
-The statistic $\tau$ parametrizes a family of population distributions dependent on $x$. Specifically, this is the set of reduced population vectors associated with a fixed $\tau$: $\{(1,x,y(x,\tau))\mid x\in\mathbb{R},x>1\}$, where $y$ is a linear function of $x$.
+*The statistic $\tau$ parametrizes a family of population distributions dependent on $x$. Specifically, this is the set of reduced population vectors associated with a fixed $\tau$: $\{(1,x,y(x,\tau))\mid x\in\mathbb{R},x>1\}$, where $y$ is a linear function of $x$.*
 
 ###### Proof.
 
@@ -290,9 +290,9 @@ The last lemma allows us to not think of reduced population vectors $(1,x,y)$ as
 
 ### 4.2 Properties and Bounds
 
-###### Lemma 4.4.
+###### **Lemma 4.4**.
 
-For any three state distribution with reduced population $(1,x,y)$, with $1<x<y$, the statistic $\tau$ satisfies the strict inequality $|\tau|<\frac{1}{3}$.
+*For any three state distribution with reduced population $(1,x,y)$, with $1<x<y$, the statistic $\tau$ satisfies the strict inequality $|\tau|<\frac{1}{3}$.*
 
 ###### Proof.
 
@@ -308,7 +308,7 @@ To show the lower bound for $\tau$, start with the simplified expression $\tau=\
 
 ∎
 
-###### Remark 4.5.
+###### **Remark 4.5**.
 
 The value of $\tau$ effectively measures the relative position of the median $x$ between the minimum and the maximum values. When $\tau$ is close to its upper bound of $\frac{1}{3}$, $x$ is as small as possible (close to 1.) This represents a right-skewed population distribution. Similarly, when $\tau$ is close to its lower bound of $-\frac{1}{3}$, $x$ is as large as possible (close to $y$), and represents a left-skewed population vector. When $\tau=0$, the mean and median are equal, and from the formula for $y$ in terms of $x$ and $\tau$, $y=2x-1$. Equivalently, $x=\frac{1+y}{2}$, the average of 1 and $y$.
 
@@ -318,9 +318,9 @@ The initial space of population vectors is three-dimensional: $(p_{1},p_{2},p_{3
 
 Since the reduced population vector $(1,x,y(x,\tau))$ depends continuously on $x$ (and on $\tau$), the next theorem will show the limiting behavior as $x\to\infty$ is determined entirely by taking the limit of the vector of standard quotas, except possibly at the finitely many $\tau$-values where priority values become equal.
 
-###### Theorem 4.6.
+###### **Theorem 4.6**.
 
-(Asymptotic Apportionment) Let $(1,x,y(x,\tau))$ be a reduced population vector associated with a fixed $\tau$, and let $A$ be a divisor method that guarantees nonzero allocations on $M$ seats. Then, for all but finitely many $\tau\in(-\frac{1}{3},\frac{1}{3})$:
+*(Asymptotic Apportionment) Let $(1,x,y(x,\tau))$ be a reduced population vector associated with a fixed $\tau$, and let $A$ be a divisor method that guarantees nonzero allocations on $M$ seats. Then, for all but finitely many $\tau\in(-\frac{1}{3},\frac{1}{3})$:*
 
 $$
 \begin{aligned}
@@ -328,7 +328,7 @@ $$
 \end{aligned}
 $$
 
-where $\tilde{A}$ is defined as apportioning the remaining $M-1$ seats among states 2 and 3 according to the divisor method $A$ (see definition [1.1](https://arxiv.org/html/2605.06556v1#S1.Thmtheorem1)).
+*where $\tilde{A}$ is defined as apportioning the remaining $M-1$ seats among states 2 and 3 according to the divisor method $A$ (see definition [1.1](https://arxiv.org/html/2605.06556v1#S1.Thmtheorem1)).*
 
 ###### Proof.
 
@@ -372,14 +372,14 @@ $$
 
 For $\tau\not\in\mathcal{E}$, both $\tilde{q}_{2}$ and $\tilde{q}_{3}$ are nonintegral limit points of the standard quotas $q_{2}(x)$ and $q_{3}(x)$. As such, their integer parts must stabilize. Consequently, the asymptotic quota behavior of the full three-state apportionment is determined entirely by which of states 2 or 3 receives the final seat from $\tilde{A}.$ The following theorem formalizes this stabilization and shows that, beyond a finite threshold, quota compliance or violation is completely determined by $\tau$.
 
-###### Theorem 4.7.
+###### **Theorem 4.7**.
 
-(Asymptotic Quota Stabilization for Nonexceptional $\tau$) Let $\mathcal{E}$ be the exceptional set of finite $\tau\in(-\frac{1}{3},\frac{1}{3})$ such that Theorem [4.6](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem6) fails. Fix $\tau\notin\mathcal{E}$. Then there exists some $x_{\tau}$ such that for all $x\geq x_{\tau}$, $A(1,x,y(x,\tau))$ is always a lower quota violation caused by nonzero allocation or always not a violation, with this behavior determined by $\tau$.
+*(Asymptotic Quota Stabilization for Nonexceptional $\tau$) Let $\mathcal{E}$ be the exceptional set of finite $\tau\in(-\frac{1}{3},\frac{1}{3})$ such that Theorem [4.6](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem6) fails. Fix $\tau\notin\mathcal{E}$. Then there exists some $x_{\tau}$ such that for all $x\geq x_{\tau}$, $A(1,x,y(x,\tau))$ is always a lower quota violation caused by nonzero allocation or always not a violation, with this behavior determined by $\tau$.*
 
-Specifically, let state $i\in\{2,3\}$ be the state that receives the last seat when apportioning $M$ seats among only states $2$ and $3$ from $A(\tilde{q}_{2},\tilde{q}_{3})$. Then:
+*Specifically, let state $i\in\{2,3\}$ be the state that receives the last seat when apportioning $M$ seats among only states $2$ and $3$ from $A(\tilde{q}_{2},\tilde{q}_{3})$. Then:*
 
-1. If $A(\tilde{q}_{2},\tilde{q}_{3})$ assigns state $i$ its lower quota $\lfloor\tilde{q}_{i}\rfloor$, then for all $x\geq x_{\tau}$, the apportionment $A(1,x,y(x,\tau))$ is a lower quota violation caused by nonzero allocations, with state $i$ receiving $\lfloor\tilde{q}_{i}\rfloor-1$ seats.
-2. If $A(\tilde{q}_{2},\tilde{q}_{3})$ assigns state $i$ its upper quota $\lceil\tilde{q}_{i}\rceil$, then for all $x\geq x_{\tau}$, the apportionment $A(1,x,y(x,\tau))$ is not a quota violation.
+1. *If* $A(\tilde{q}_{2},\tilde{q}_{3})$ *assigns state* $i$ *its lower quota* $\lfloor\tilde{q}_{i}\rfloor$, *then for all* $x\geq x_{\tau}$, *the apportionment* $A(1,x,y(x,\tau))$ *is a lower quota violation caused by nonzero allocations, with state* $i$ *receiving* $\lfloor\tilde{q}_{i}\rfloor-1$ *seats.*
+2. *If* $A(\tilde{q}_{2},\tilde{q}_{3})$ *assigns state* $i$ *its upper quota* $\lceil\tilde{q}_{i}\rceil$, *then for all* $x\geq x_{\tau}$, *the apportionment* $A(1,x,y(x,\tau))$ *is not a quota violation.*
 
 ###### Proof.
 
@@ -436,13 +436,13 @@ Because the limiting quotas $(\tilde{q}_{2},\tilde{q}_{3})$ are functions of $\t
 
 This theorem then motivates the following definitions:
 
-###### Definition 4.8.
+###### **Definition 4.8**.
 
-A value $\tau\notin\mathcal{E}$ is said to be ultimately-violatory if for $x\geq x_{\tau}$, $A(1,x,y(\tau,x))$ produces a quota violation. Otherwise $\tau$ is said to be ultimately non-violatory or ultimately quota compliant.
+A value $\tau\notin\mathcal{E}$ is said to be *ultimately-violatory* if for $x\geq x_{\tau}$, $A(1,x,y(\tau,x))$ produces a quota violation. Otherwise $\tau$ is said to be *ultimately non-violatory* or *ultimately quota compliant*.
 
 Additionally, note the structure of $x_{\tau}$:
 
-###### Remark 4.9.
+###### **Remark 4.9**.
 
 The $\tau$-interval $(-\frac{1}{3},\frac{1}{3})$ can be decomposed into finitely many intervals such that on each interval, $x_{\tau}$ is locally represented in the form $x_{\tau}=\frac{a}{b+c\tau}+\frac{d\tau}{b+c\tau}+e$ for $a,b,c,d,e\in\mathbb{R}$ and denominators not identically $0$. This is proven later in Theorem [5.20](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem20).
 
@@ -452,7 +452,7 @@ For three states, the statistic $\tau$ parametrizes one-dimensional families of 
 
 This idea may be generalized to $n$ states, resulting in a similar theory which is presented briefly here. Note that proofs in this section are omitted due to similarity with the three state case.
 
-###### Definition 4.10.
+###### **Definition 4.10**.
 
 Given a reduced population vector $(1,x,y_{1}\dots,y_{n-2})$, define $\mathbf{τ}$ vector as:
 
@@ -462,13 +462,13 @@ $$
 \end{aligned}
 $$
 
-###### Lemma 4.11.
+###### **Lemma 4.11**.
 
-The vector ${\mathbf{τ}} = {(\tau_{1},\mathrm{…},\tau_{n - 2})}$ satisfies $-\frac{1}{3}<\tau_{1}<\dots<\tau_{n-2}<\frac{1}{3}$ under the ordering $(1<x<y_{1}<\ldots<y_{n-2})$.
+*The vector ${\mathbf{τ}} = {(\tau_{1},\mathrm{…},\tau_{n - 2})}$ satisfies $-\frac{1}{3}<\tau_{1}<\dots<\tau_{n-2}<\frac{1}{3}$ under the ordering $(1<x<y_{1}<\ldots<y_{n-2})$.*
 
-###### Lemma 4.12.
+###### **Lemma 4.12**.
 
-Given ${\mathbf{τ}} = {(\tau_{1},\mathrm{…},\tau_{n - 2})}$, $\mathbf{τ}$ parameterize a family of population vectors
+*Given ${\mathbf{τ}} = {(\tau_{1},\mathrm{…},\tau_{n - 2})}$, $\mathbf{τ}$ parameterize a family of population vectors*
 
 $$
 \begin{aligned}
@@ -476,9 +476,9 @@ $$
 \end{aligned}
 $$
 
-###### Theorem 4.13.
+###### **Theorem 4.13**.
 
-(Asymptotic Apportionment) Let $(1,x,y_{1}(x,\tau_{1}),\ldots,y_{n-2}(x,\tau_{n-2}))$ be a reduced population vector with ${\mathbf{τ}} = {(\tau_{1},\mathrm{…},\tau_{n - 2})}$. Let $A$ be a divisor method that guarantees nonzero allocations on $M$ seats. Then for almost every $\mathbf{τ}$ satisfying $-\tfrac{1}{3}<\tau_{1}<\cdots<\tau_{n-2}<\tfrac{1}{3},$
+*(Asymptotic Apportionment) Let $(1,x,y_{1}(x,\tau_{1}),\ldots,y_{n-2}(x,\tau_{n-2}))$ be a reduced population vector with ${\mathbf{τ}} = {(\tau_{1},\mathrm{…},\tau_{n - 2})}$. Let $A$ be a divisor method that guarantees nonzero allocations on $M$ seats. Then for almost every $\mathbf{τ}$ satisfying $-\tfrac{1}{3}<\tau_{1}<\cdots<\tau_{n-2}<\tfrac{1}{3},$*
 
 $$
 \begin{aligned}
@@ -486,7 +486,7 @@ $$
 \end{aligned}
 $$
 
-The limiting quotas are
+*The limiting quotas are*
 
 $$
 \begin{aligned}
@@ -494,11 +494,11 @@ $$
 \end{aligned}
 $$
 
-where $P(x)=1+x+y_{1}(x,\tau_{1})+\cdots+y_{n-2}(x,\tau_{n-2}).$
+*where $P(x)=1+x+y_{1}(x,\tau_{1})+\cdots+y_{n-2}(x,\tau_{n-2}).$*
 
-###### Theorem 4.14.
+###### **Theorem 4.14**.
 
-(Asymptotic Quota Stabilization) Let $\mathbf{τ}$ be a nonexceptional parameter vector for which Theorem [4.13](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem13) holds. Then there exists $x_{\mathbf{τ}}$ such that for all $x \geq x_{\mathbf{τ}}$
+*(Asymptotic Quota Stabilization) Let $\mathbf{τ}$ be a nonexceptional parameter vector for which Theorem [4.13](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem13) holds. Then there exists $x_{\mathbf{τ}}$ such that for all $x \geq x_{\mathbf{τ}}$*
 
 $$
 \begin{aligned}
@@ -506,13 +506,13 @@ A(1,x,y_{1}(x,\tau_{1}),\dots,y_{n-2}(x,\tau_{n-2}))=\tilde{A}_{1}(\tilde{q}_{2}
 \end{aligned}
 $$
 
-Consequently the quota behavior stabilizes: for sufficiently large $x$, the apportionment is always either quota compliant, a quota violation caused by nonzero allocation, a quota violation worsened by nonzero allocation, or an upper quota violation. Moreover, this behavior depends only on $\mathbf{τ}$. If $A(\tilde{q}_{2},\dots,\tilde{q}_{n})=(\tilde{a}_{2},\dots,\tilde{a}_{n})$ is the apportionment of $M$ seats among states $2,\dots,n$ and state $i$ receive the last seat then:
+*Consequently the quota behavior stabilizes: for sufficiently large $x$, the apportionment is always either quota compliant, a quota violation caused by nonzero allocation, a quota violation worsened by nonzero allocation, or an upper quota violation. Moreover, this behavior depends only on $\mathbf{τ}$. If $A(\tilde{q}_{2},\dots,\tilde{q}_{n})=(\tilde{a}_{2},\dots,\tilde{a}_{n})$ is the apportionment of $M$ seats among states $2,\dots,n$ and state $i$ receive the last seat then:*
 
-1. If $A(\tilde{q}_{2},\dots,\tilde{q}_{n})$ is not a quota violation and $\tilde{a}_{i}=\lfloor\tilde{q}_{i}\rfloor$, then the asymptotic apportionment is a quota violation caused by nonzero allocation.
-2. If $A(\tilde{q}_{2},\dots,\tilde{q}_{n})$ is not a quota violation and $\tilde{a}_{i}=\lceil\tilde{q}_{i}\rceil$, then the asymptotic apportionment is not a quota violation.
-3. If $A(\tilde{q}_{2},\dots,\tilde{q}_{n})$ is an upper quota violation where state $i$ is the only state assigned more than its upper quota and $\tilde{a}_{i}=\lceil\tilde{q}_{i}\rceil+1$, then the asymptotic apportionment is not a quota violation.
-4. If $A(\tilde{q}_{2},\dots,\tilde{q}_{n})$ is an upper quota violation and case (3) does not apply, then the asymptotic apportionment is an upper quota violation.
-5. If $A(\tilde{q}_{2},\dots,\tilde{q}_{n})$ is a lower quota violation, then the asymptotic apportionment is a quota violation worsened by nonzero allocation.
+1. *If* $A(\tilde{q}_{2},\dots,\tilde{q}_{n})$ *is not a quota violation and* $\tilde{a}_{i}=\lfloor\tilde{q}_{i}\rfloor$, *then the asymptotic apportionment is a quota violation caused by nonzero allocation.*
+2. *If* $A(\tilde{q}_{2},\dots,\tilde{q}_{n})$ *is not a quota violation and* $\tilde{a}_{i}=\lceil\tilde{q}_{i}\rceil$, *then the asymptotic apportionment is not a quota violation.*
+3. *If* $A(\tilde{q}_{2},\dots,\tilde{q}_{n})$ *is an upper quota violation where state* $i$ *is the only state assigned more than its upper quota and* $\tilde{a}_{i}=\lceil\tilde{q}_{i}\rceil+1$, *then the asymptotic apportionment is not a quota violation.*
+4. *If* $A(\tilde{q}_{2},\dots,\tilde{q}_{n})$ *is an upper quota violation and case (3) does not apply, then the asymptotic apportionment is an upper quota violation.*
+5. *If* $A(\tilde{q}_{2},\dots,\tilde{q}_{n})$ *is a lower quota violation, then the asymptotic apportionment is a quota violation worsened by nonzero allocation.*
 
 ## 5 Probability of Quota Violations Caused by Nonzero Allocation in Three States
 
@@ -532,9 +532,9 @@ $$
 
 where $P_{h}(E)$ is the probability of $E$ under a uniform distribution on $\{(1,x,y)\mid 1<x<y<h\}$.
 
-###### Lemma 5.1.
+###### **Lemma 5.1**.
 
-Under the asymptotic uniform distribution defined above on reduced population vectors $\{(1,x,y)\mid 1<x<y\}$, the parameter $\tau$ is a uniform random variable on $\left(-\frac{1}{3},\frac{1}{3}\right)$.
+*Under the asymptotic uniform distribution defined above on reduced population vectors $\{(1,x,y)\mid 1<x<y\}$, the parameter $\tau$ is a uniform random variable on $\left(-\frac{1}{3},\frac{1}{3}\right)$.*
 
 ###### Proof.
 
@@ -570,9 +570,9 @@ The last equality follows since both the numerator and the denominator are quadr
 
 The uniform distribution of $\tau$ obtained above is not merely an result of the specific area normalization on the wedge $\{1<x<y\}$. In fact, the above calculation reveals that the distributional behavior of $\tau$ depends primarily on the asymptotic distribution of the ratio $x/y$. The following proposition makes this precise.
 
-###### Proposition 5.2 (Robustness of the Uniform Distribution of $\tau$).
+###### **Proposition 5.2** (Robustness of the Uniform Distribution of $\tau$).
 
-Suppose reduced population vectors are sampled for which $u=\frac{x}{y}$ is asymptotically uniformly distributed on $(0,1)$ and $y\to\infty$ in density. Then the induced distribution $\tau=\frac{1-2x+y}{3y}$ converges to the uniform distribution on $\left(-\frac{1}{3},\frac{1}{3}\right)$.
+*Suppose reduced population vectors are sampled for which $u=\frac{x}{y}$ is asymptotically uniformly distributed on $(0,1)$ and $y\to\infty$ in density. Then the induced distribution $\tau=\frac{1-2x+y}{3y}$ converges to the uniform distribution on $\left(-\frac{1}{3},\frac{1}{3}\right)$.*
 
 ###### Proof.
 
@@ -580,9 +580,9 @@ Writing $x=uy$, we have $\tau=\frac{1-2uy+y}{3y}=\frac{1}{3y}+\frac{1-2u}{3}.$ A
 
 Having established that $\tau$ is uniformly distributed on $\left(-\tfrac{1}{3},\tfrac{1}{3}\right)$, we now relate the behavior of quota violations to the distribution of $\tau$. The following lemma shows that the problem reduces to identifying which values of $\tau$ are ultimately violatory.
 
-###### Theorem 5.3 (Quota Violations Under the Asymptotic Uniform Distribution).
+###### **Theorem 5.3** (Quota Violations Under the Asymptotic Uniform Distribution).
 
-Under the asymptotic uniform distribution on reduced population vectors $(1,x,y)$ with $1<x<y$ the following are equivalent:
+*Under the asymptotic uniform distribution on reduced population vectors $(1,x,y)$ with $1<x<y$ the following are equivalent:*
 
 - $P(A(1,x,y)\text{ is a quota violation}).$
 - $P(A(1,x,y)\text{ is a quota violation caused by nonzero allocations)}.$
@@ -676,9 +676,9 @@ By Theorem [4.7](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem7), a value of
 
 Write $\tilde{q}_{3}=\lfloor\tilde{q}_{3}\rfloor+d$ for $d\in[0,1)$. The occurrence of a lower quota violation is determined by the apportionment of the final seat as $d\to 1^{-}$. Specifically, by comparing the priority values that determine if the last seat is assigned to the state at $\lfloor\tilde{q}_{2}\rfloor$ or $\lceil\tilde{q}_{2}\rceil$, then we can determine exactly when a lower quota violation occurs in $A$. When $A$ assigns the final seat to the first state, if the seat is removed from either the floor of $\tilde{q}_{2}$ or $\tilde{q}_{3}$ then a lower quota violation will occur. If the last seat is removed for the first state from either the ceiling of $\tilde{q}_{2}$ or $\tilde{q}_{2}$, then no lower quota violation will occur.
 
-###### Lemma 5.4.
+###### **Lemma 5.4**.
 
-Using the notation from above, when $\tilde{q}_{3}=\lfloor\tilde{q}_{3}\rfloor$ (or equivalently when $d=0$), there is lower quota violation in $\tilde{A}(M-\tilde{q}_{3},\tilde{q}_{3})$.
+*Using the notation from above, when $\tilde{q}_{3}=\lfloor\tilde{q}_{3}\rfloor$ (or equivalently when $d=0$), there is lower quota violation in $\tilde{A}(M-\tilde{q}_{3},\tilde{q}_{3})$.*
 
 ###### Proof.
 
@@ -686,9 +686,9 @@ Suppose $d=0$. Then $\tilde{q}_{3}=\lfloor\tilde{q}_{3}\rfloor$ is an integer. S
 
 Therefore, in the corresponding three–state apportionment, state 1 must receive one seat, and one seat must be removed from either state 2 or state 3. Because $\tilde{q}_{2}$ and $\tilde{q}_{3}$ are integers, removing one seat from either state forces that state to receive strictly fewer seats than its lower quota. Therefore a lower quota violation occurs in $\tilde{A}(M-\tilde{q}_{3},\tilde{q}_{3})$. ∎
 
-###### Lemma 5.5.
+###### **Lemma 5.5**.
 
-Let $\tilde{q}_{3}=\lfloor\tilde{q}_{3}\rfloor+d$, for $d\in[0,1)$. There exist numbers
+*Let $\tilde{q}_{3}=\lfloor\tilde{q}_{3}\rfloor+d$, for $d\in[0,1)$. There exist numbers*
 
 $$
 \begin{aligned}
@@ -696,7 +696,7 @@ $$
 \end{aligned}
 $$
 
-such that $[0,1)$ decomposes into three intervals
+*such that $[0,1)$ decomposes into three intervals*
 
 $$
 \begin{aligned}
@@ -704,10 +704,10 @@ I_{1}=[0,d^{*}),\qquad I_{2}=[d^{*},d^{**}),\qquad I_{3}=[d^{**},1),
 \end{aligned}
 $$
 
-with the following properties:
+*with the following properties:*
 
-1. For $d\in I_{1}$, a lower quota violation occurs in $\tilde{A}(M-\tilde{q}_{3},\tilde{q}_{3})$.
-2. For $d\in I_{2}\cup I_{3}$, no lower quota violation occurs in $\tilde{A}(M-\tilde{q}_{3},\tilde{q}_{3})$.
+1. *For* $d\in I_{1}$, *a lower quota violation occurs in* $\tilde{A}(M-\tilde{q}_{3},\tilde{q}_{3})$.
+2. *For* $d\in I_{2}\cup I_{3}$, *no lower quota violation occurs in* $\tilde{A}(M-\tilde{q}_{3},\tilde{q}_{3})$.
 
 ###### Proof.
 
@@ -727,11 +727,11 @@ We summarize the results of this lemma with the below table:
 | $I_{2}=[d^{*},d^{**})$ | $\lceil\tilde{q}_{2}\rceil$   | $\lfloor\tilde{q}_{3}\rfloor$ | $a_{2}$       | No                     |
 | $I_{3}=[d^{**},1)$     | $\lfloor\tilde{q}_{2}\rfloor$ | $\lceil\tilde{q}_{3}\rceil$   | $a_{3}$       | No                     |
 
-###### Remark 5.6.
+###### **Remark 5.6**.
 
 It may occur that $d^{*}=0$, in which case $I_{1}=\emptyset$. It may also occur that $d^{**}=1$, in which case $I_{3}=\emptyset$.
 
-###### Remark 5.7.
+###### **Remark 5.7**.
 
 By Theorem [3.6](https://arxiv.org/html/2605.06556v1#S3.Thmtheorem6), there is no value of $d\in(0,1)$ for which the final seat is assigned to state 2 while $a_{2}=\lfloor\tilde{q}_{2}\rfloor$.
 
@@ -741,7 +741,7 @@ In summary, for each fixed $\tilde{q}_{3}$, a lower quota violation occurs if an
 
 To find the interval length ending at $d^{*}$, a function is required that determines $d^{*}$ given $\lfloor\tilde{q}_{3}\rfloor$.
 
-###### Definition/Lemma 5.8.
+###### **Definition/Lemma 5.8**.
 
 There exists a function $D(x)$ that calculates $d^{*}$.
 
@@ -775,13 +775,13 @@ $$
 
 ∎
 
-###### Remark 5.9.
+###### **Remark 5.9**.
 
 Note, while $D(k)$ is defined for any $k\in\mathbb{R}$ where $\delta(k)$ is defined and the denominator is not zero, we will only need it for positive integers $k$. In addition, $D(k)$ can output negative values. $d^{*}$ will only be defined by $D(k)$ when $D(k)\in[0,1).$ If $D(k)<0,I_{1}=\emptyset.$
 
-###### Lemma 5.10.
+###### **Lemma 5.10**.
 
-Suppose $k=\left\lfloor\frac{M}{2}\right\rfloor$. If $M$ is even, then $d^{*}=0$ and $I_{1}=\{0\}$. If $M$ is odd, then $d^{*}<0$ and $I_{1}=\emptyset$. In either case, $\mathrm{len}(I_{1})=0$.
+<em>Suppose $k=\left\lfloor\frac{M}{2}\right\rfloor$. If $M$ is even, then $d^{*}=0$ and $I_{1}=\{0\}$. If $M$ is odd, then $d^{*}<0$ and $I_{1}=\emptyset$. In either case, $\mathrm{len}(I_{1})=0$.</em>
 
 ###### Proof.
 
@@ -822,15 +822,15 @@ A direct substitution of the divisor functions yields:
 
 Thus $D(k)\leq 0$ for all five workable methods, with equality occurring only for Jefferson. As such, $d^{*}\leq 0$. Since admissible $d\in[0,1)$, it follows that $I_{1}=[0,d^{*})=\emptyset$ for $d^{*}\leq 0$ and therefore $\mathrm{len}(I_{1})=0$. ∎
 
-###### Remark 5.11.
+###### **Remark 5.11**.
 
 If $\left\lfloor\tilde{q}_{2}\right\rfloor=M$, then the associated lower-violation interval $I_{1}$ has length zero since $D(M)=0$. If $k<\lceil\frac{M}{2}\rceil$, then $D(k)<0$ and $I_{1}=\emptyset.$ Thus, when searching for quota violations, it suffices to consider $\left\lfloor\tilde{q}_{2}\right\rfloor\in[\left\lceil\frac{M}{2}\right\rceil,\,M-1]$.
 
 We are now ready to prove the main result of this section:
 
-###### Theorem 5.12.
+###### **Theorem 5.12**.
 
-Let $A$ be a divisor method with divisor function $\delta$ that guarantees nonzero allocations on M seats and $n=3$ states. Then, under the asymptotic uniform distribution on reduced population vectors $(1,x,y)$, with $1<x<y$, the probability of a quota violation is the same as the probability of a quota violation caused by states guaranteed nonzero allocations and is calculated by:
+*Let $A$ be a divisor method with divisor function $\delta$ that guarantees nonzero allocations on M seats and $n=3$ states. Then, under the asymptotic uniform distribution on reduced population vectors $(1,x,y)$, with $1<x<y$, the probability of a quota violation is the same as the probability of a quota violation caused by states guaranteed nonzero allocations and is calculated by:*
 
 $$
 \begin{aligned}
@@ -838,7 +838,7 @@ P(A(1,x,y)\text{ has a q.v.})=\sum_{k=\lceil M/2\rceil}^{M-1}M\left(\frac{1}{k}-
 \end{aligned}
 $$
 
-where $k$ indexes the integer values of $\lfloor\tilde{q}_{3}\rfloor$, where
+*where $k$ indexes the integer values of $\lfloor\tilde{q}_{3}\rfloor$, where*
 
 $$
 \begin{aligned}
@@ -846,7 +846,7 @@ $$
 \end{aligned}
 $$
 
-and
+*and*
 
 $$
 \begin{aligned}
@@ -892,9 +892,9 @@ $$
 
 This formula has a nice closed form for the Modified Jefferson’s method:
 
-###### Corollary 5.12.1.
+###### **Corollary 5.12.1**.
 
-Let $A$ be the Modified Jefferson method with divisor function
+*Let $A$ be the Modified Jefferson method with divisor function*
 
 $$
 \begin{aligned}
@@ -903,7 +903,7 @@ s+1&s\geq 1.\end{cases}
 \end{aligned}
 $$
 
-Then, under the asymptotic uniform distribution on reduced population vectors $(1,x,y)$ with $1<x<y$, the probability of a quota violation caused by nonzero allocations is exactly
+*Then, under the asymptotic uniform distribution on reduced population vectors $(1,x,y)$ with $1<x<y$, the probability of a quota violation caused by nonzero allocations is exactly*
 
 $$
 \begin{aligned}
@@ -967,14 +967,14 @@ which confirms the value stated in Section 5.4 and agrees with $\lim_{M\to\infty
 
 We would now like to lift this result from the reduced population vector $(1,x,y)$ to the original population vector $(p_{1},p_{2},p_{3})$. Apportionments are proportional, so events like lower quota violations are invariant under scaling, but probabilities are not unless the sampling model is scale invariant. A natural choice then is to sample $(p_{1},p_{2},p_{3})$ from a scale-invariant distribution, e.g. as i.i.d. continuous variables with density depending only on their ratios. Proposition [5.2](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem2) gives the assumption needed: that $\frac{p_{2}}{p_{3}}$ be uniform on $(0,1)$. Then $\tau$ will be uniform on $(-\frac{1}{3},\frac{1}{3})$ and we can lift the probability formulas. Without these assumptions on $(p_{1},p_{2},p_{3})$, the probability results from the prior theorem may no longer apply. We formalize this in the following.
 
-###### Corollary 5.12.2.
+###### **Corollary 5.12.2**.
 
-Let $(p_{1},p_{2},p_{3})$ be a random population vector with $p_{1}<p_{2}<p_{3}$, and define $x=\frac{p_{2}}{p_{1}}$, $y=\frac{p_{3}}{p_{1}}$. Assume that the induced ratios satisfy the hypotheses of Proposition [5.2](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem2); namely, that $u=\frac{x}{y}=\frac{p_{2}}{p_{3}}$ is asymptotically uniformly distributed on $(0,1)$ and $y\to\infty$ in density.
+*Let $(p_{1},p_{2},p_{3})$ be a random population vector with $p_{1}<p_{2}<p_{3}$, and define $x=\frac{p_{2}}{p_{1}}$, $y=\frac{p_{3}}{p_{1}}$. Assume that the induced ratios satisfy the hypotheses of Proposition [5.2](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem2); namely, that $u=\frac{x}{y}=\frac{p_{2}}{p_{3}}$ is asymptotically uniformly distributed on $(0,1)$ and $y\to\infty$ in density.*
 
-Let $A$ be a divisor method that guarantees nonzero allocations, and let $\tau$ be as in Definition [4.1](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem1). Then:
+*Let $A$ be a divisor method that guarantees nonzero allocations, and let $\tau$ be as in Definition [4.1](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem1). Then:*
 
-1. $\tau\sim\mathrm{Unif}\!\left(-\frac{1}{3},\frac{1}{3}\right)$ asymptotically.
-2. The probability that $A(p_{1},p_{2},p_{3})$ exhibits a lower quota violation caused by nonzero allocations satisfies
+1. $\tau\sim\mathrm{Unif}\!\left(-\frac{1}{3},\frac{1}{3}\right)$ *asymptotically.*
+2. *The probability that* $A(p_{1},p_{2},p_{3})$ *exhibits a lower quota violation caused by nonzero allocations satisfies*
 
    $$
    \begin{aligned}
@@ -982,7 +982,7 @@ Let $A$ be a divisor method that guarantees nonzero allocations, and let $\tau$ 
    \end{aligned}
    $$
 
-In particular, this probability coincides with that obtained under the asymptotic uniform distribution on reduced population vectors $(1,x,y)$.
+*In particular, this probability coincides with that obtained under the asymptotic uniform distribution on reduced population vectors $(1,x,y)$.*
 
 ###### Proof.
 
@@ -1013,7 +1013,7 @@ Several patterns emerge:
 3. Adams method exhibits limiting behavior quickly near 0.386. This value turns out to be exactly $2\ln(2)-1\approx 0.386294$ as shown in the next section.
 4. The Webster, Huntington-Hill, and Dean’s method all exhibit limiting behavior, with limiting values near $0.193$. This limit will turn out to be $\ln(2)-\tfrac{1}{2}\approx 0.193147$ as shown in the next section.
 
-###### Remark 5.13.
+###### **Remark 5.13**.
 
 The probabilities in Table [1](https://arxiv.org/html/2605.06556v1#S5.T1) for the Modified Webster method admit a particularly clean interpretation. By Theorem 4.5(b) of ([Wunder and Cutrone, 2026](https://arxiv.org/html/2605.06556v1#bib.bib1)), Webster’s method is the unique divisor method for which no quota violations occur in the three-state case when there are no allocation constraints. Therefore, every quota violation appearing in Table [1](https://arxiv.org/html/2605.06556v1#S5.T1) for Modified Webster is entirely attributable to the nonzero allocation constraint. In this sense, Modified Webster isolates the effect of the constraint most cleanly among the five workable methods: its unmodified violation probability is exactly zero, making the values in Table [1](https://arxiv.org/html/2605.06556v1#S5.T1) a pure measure of the constraint’s impact. By contrast, the Adams, Dean, and Huntington-Hill methods have nonzero unconstrained violation probabilities for $n=3$ states, so their entries reflect a combination of the method’s inherent tendency to violate quota and the additional effect of the nonzero allocation constraint.
 
@@ -1031,9 +1031,9 @@ $$
 
 Next, we analyze Adams Method as $M\to\infty$.
 
-###### Theorem 5.14 (Limiting Probability for Adams Method).
+###### **Theorem 5.14** (Limiting Probability for Adams Method).
 
-Let $A$ be the Adams apportionment method with divisor function $\delta(x)=x$ and let $M$ denote the total number of seats. Then, under the asymptotic uniform distribution on reduced population vectors $(1,x,y)$ with $1<x<y$, the probability of a quota violation converges as $M\to\infty$ to
+*Let $A$ be the Adams apportionment method with divisor function $\delta(x)=x$ and let $M$ denote the total number of seats. Then, under the asymptotic uniform distribution on reduced population vectors $(1,x,y)$ with $1<x<y$, the probability of a quota violation converges as $M\to\infty$ to*
 
 $$
 \begin{aligned}
@@ -1041,7 +1041,7 @@ P_{\infty}^{\text{ADAMS}}=\lim_{M\to\infty}\sum_{k=\lceil M/2\rceil}^{M-1}M\Bigg
 \end{aligned}
 $$
 
-where
+*where*
 
 $$
 \begin{aligned}
@@ -1107,9 +1107,9 @@ $$
 
 The next result identifies a common asymptotic behavior for a broad class of divisor methods whose divisor functions differ from linear growth by a bounded perturbation. In particular, the theorem shows that the limiting probability of a quota violation depends only on the first-order structure of the divisor function, leading to a common limit shared by several classical methods.
 
-###### Theorem 5.15 (Limiting Probability for Asymptotically Linear Divisor Methods).
+###### **Theorem 5.15** (Limiting Probability for Asymptotically Linear Divisor Methods).
 
-Let $A$ be a divisor method with divisor function satisfying
+*Let $A$ be a divisor method with divisor function satisfying*
 
 $$
 \begin{aligned}
@@ -1117,7 +1117,7 @@ $$
 \end{aligned}
 $$
 
-Let
+*Let*
 
 $$
 \begin{aligned}
@@ -1125,7 +1125,7 @@ P_{M}=\sum_{k=\lceil M/2\rceil}^{M-1}M\left(\frac{1}{k}-\frac{1}{k+D(k)}\right),
 \end{aligned}
 $$
 
-where
+*where*
 
 $$
 \begin{aligned}
@@ -1133,7 +1133,7 @@ D(k)=\frac{(M-k)\delta(k-1)-k\,\delta(M-k-1)}{\delta(k-1)+\delta(M-k-1)}.
 \end{aligned}
 $$
 
-Then
+*Then*
 
 $$
 \begin{aligned}
@@ -1141,7 +1141,7 @@ $$
 \end{aligned}
 $$
 
-In particular, this holds for the Huntington-Hill, Modified Webster, and Dean method.
+*In particular, this holds for the Huntington-Hill, Modified Webster, and Dean method.*
 
 ###### Proof.
 
@@ -1207,9 +1207,9 @@ $$
 
 Summarizing the results of this section:
 
-###### Theorem 5.16.
+###### **Theorem 5.16**.
 
-Under the asymptotic uniform distribution for vectors $(1,x,y)$ with $1<x<y$, we have as $M\to\infty$ that the probability of a quota violation caused by nonzero allocations converges to $2\ln(2)-1\approx 0.386294$ in the Adams method, to $0$ in the Modified Jefferson method, and to $\ln(2)-\frac{1}{2}\approx 0.1932$ in the Huntington-Hill, Modified Webster, and Dean methods.
+*Under the asymptotic uniform distribution for vectors $(1,x,y)$ with $1<x<y$, we have as $M\to\infty$ that the probability of a quota violation caused by nonzero allocations converges to $2\ln(2)-1\approx 0.386294$ in the Adams method, to $0$ in the Modified Jefferson method, and to $\ln(2)-\frac{1}{2}\approx 0.1932$ in the Huntington-Hill, Modified Webster, and Dean methods.*
 
 ### 5.5 Probability of Quota Violations along $\tau$-Lines
 
@@ -1247,7 +1247,7 @@ $$
 
 Next, determine $y_{\tau}^{F}$, the smallest value of $y$ such that the floor stabilization conditions hold along the $\tau$-line.
 
-###### Definition/Lemma 5.17 (Guaranteed-Seat Threshold).
+###### **Definition/Lemma 5.17** (Guaranteed-Seat Threshold).
 
 Fix $\tau\in(-\tfrac{1}{3},\tfrac{1}{3})$. There exists a constant $y_{\tau}^{F}>0$ such that for all $y>y_{\tau}^{F}$, the floors of the standard quotas of the distribution $(1,x(y,\tau),y)$ stabilize:
 
@@ -1361,9 +1361,9 @@ $$
 
 Note by definition and construction, $y_{\tau}^{F}\leq y_{\tau}$ since $y_{\tau}$ imposes more conditions. For a fixed $\tau$, the constant $y_{\tau}^{F}$ identifies the smallest reduced population of the largest state along the $\tau$-line for which the floors of all standard quotas stabilize. When $y>y_{\tau}^{F}$, the guaranteed seat for state 1 could create an apportionment in such a way that state 3 receives fewer seats than its lower quota, producing a quota violation. This observation motivates the following lemma.
 
-###### Lemma 5.18.
+###### **Lemma 5.18**.
 
-Let $\tau$ be ultimately violatory. If $y>y_{\tau}^{F}$, then the apportionment $\tilde{A}_{1}(1,x(y,\tau),y)$ produces a quota violation caused by the guaranteed seat of state 1. Equivalently, if $\tau$ is ultimately violatory $y_{\tau}^{F}=y_{\tau}$
+*Let $\tau$ be ultimately violatory. If $y>y_{\tau}^{F}$, then the apportionment $\tilde{A}_{1}(1,x(y,\tau),y)$ produces a quota violation caused by the guaranteed seat of state 1. Equivalently, if $\tau$ is ultimately violatory $y_{\tau}^{F}=y_{\tau}$*
 
 ###### Proof.
 
@@ -1377,7 +1377,7 @@ $$
 
 Since state 1 is guaranteed a seat, by Theorem [3.6](https://arxiv.org/html/2605.06556v1#S3.Thmtheorem6) the only possible apportionments are either $(1,\lfloor\tilde{q}_{2}\rfloor,\lfloor\tilde{q}_{3}\rfloor)$ or $(1,\lfloor\tilde{q}_{2}\rfloor+1,\lfloor\tilde{q}_{3}\rfloor-1)$. Since $\tau$ is ultimately violatory, the final apportionment must be $(1,\lfloor\tilde{q}_{2}\rfloor+1,\lfloor\tilde{q}_{3}\rfloor-1)$. This means that either the apportionment where $y>y_{\tau}^{F}$ is either always $(1,\lfloor\tilde{q}_{2}\rfloor+1,\lfloor\tilde{q}_{3}\rfloor-1)$, in which case, the Lemma is proved, or is the first apportionment and becomes $(1,\lfloor\tilde{q}_{2}\rfloor+1,\lfloor\tilde{q}_{3}\rfloor-1)$. However, this latter scenario violates population monotonicity on the third state. ∎
 
-###### Definition/Lemma 5.19 (Non-Violatory Threshold).
+###### **Definition/Lemma 5.19** (Non-Violatory Threshold).
 
 Fix $\tau\in(-\frac{1}{3},\frac{1}{3})$ that is ultimately non-violatory. There exists a constant $y_{\tau}>0$ such that for all $y>y_{\tau}$, the apportionment $\tilde{A}_{1}(\tilde{q}_{2},\tilde{q}_{3})$ stabilizes without producing a quota violation.
 
@@ -1431,15 +1431,15 @@ $$
 
 To summarize the above results, for $y\in(y_{\tau}^{F},y_{\tau})$, the guaranteed seat of state 1 forces one of the other states below its lower quota, producing a temporary quota violation. This violation disappears once $y>y_{\tau}$, consistent with the distribution being ultimately non-violatory. This gives the following:
 
-###### Corollary 5.19.1.
+###### **Corollary 5.19.1**.
 
-For distributions that are ultimately non-violatory, if $y\in(y_{\tau}^{F},\,y_{\tau})$, then the guaranteed seat of state one temporarily causes a quota violation in the apportionment.
+*For distributions that are ultimately non-violatory, if $y\in(y_{\tau}^{F},\,y_{\tau})$, then the guaranteed seat of state one temporarily causes a quota violation in the apportionment.*
 
 Additionally, the preceding results allow a characterization of the structure of $x_{\tau}$:
 
-###### Theorem 5.20.
+###### **Theorem 5.20**.
 
-(Local structure of $x_{\tau})$ The $\tau$-interval $(-\frac{1}{3},\frac{1}{3})$ can be decomposed into finitely many intervals such that on each interval, $x_{\tau}$ is locally represented in the form $x_{\tau}=\frac{a}{b+c\tau}+\frac{d\tau}{b+c\tau}+e$ for $a,b,c,d,e\in\mathbb{R}$ and denominators not identically $0$.
+*(Local structure of $x_{\tau})$ The $\tau$-interval $(-\frac{1}{3},\frac{1}{3})$ can be decomposed into finitely many intervals such that on each interval, $x_{\tau}$ is locally represented in the form $x_{\tau}=\frac{a}{b+c\tau}+\frac{d\tau}{b+c\tau}+e$ for $a,b,c,d,e\in\mathbb{R}$ and denominators not identically $0$.*
 
 ###### Proof.
 
@@ -1457,9 +1457,9 @@ when $\tau$ is ultimately violatory. For $\tau$ ultimately non violatory, the sa
 
 Next, look at $y$ values less than $y_{\tau}^{F}$ and determine the behavior of any possible quota violations.
 
-###### Lemma 5.21.
+###### **Lemma 5.21**.
 
-If $y<y_{\tau}^{F}$, then no quota violations occur that are caused by the guaranteed seat of state 1 in Huntington-Hill, Modified Jefferson, Dean, and Modified Webster methods.
+*If $y<y_{\tau}^{F}$, then no quota violations occur that are caused by the guaranteed seat of state 1 in Huntington-Hill, Modified Jefferson, Dean, and Modified Webster methods.*
 
 ###### Proof.
 
@@ -1469,7 +1469,7 @@ Recall $y_{i}(\tau)$ from Definition/Lemma [5.17](https://arxiv.org/html/2605.06
 
 The proof proceeds by considering two cases, $\tau\leq 0$ and $\tau>0$, due to monotonicity of the quota $q_{2}(y)$ depending on the sign of $\tau$.
 
-Case 1: $\tau\leq 0$. Suppose a quota violation exists. By Lemma [3.6](https://arxiv.org/html/2605.06556v1#S3.Thmtheorem6), the floors of the quotas would have the form
+**Case 1: $\tau\leq 0$**. Suppose a quota violation exists. By Lemma [3.6](https://arxiv.org/html/2605.06556v1#S3.Thmtheorem6), the floors of the quotas would have the form
 
 $$
 \begin{aligned}
@@ -1479,7 +1479,7 @@ $$
 
 But for $\tau\leq 0$, $q_{1}$ and $q_{2}$ are non-decreasing towards their limits $\tilde{q}_{2},\tilde{q}_{3}$. Hence, such floors cannot occur, so no violation exists.
 
-Case 2: $\tau>0$. First, note that we may assume $y_{(2,+)}\leq\max(y_{2},y_{1})$, as otherwise there would exist $y$ such that the quotas at $y$ satisfy $(\lfloor q_{1}\rfloor,\lfloor q_{2}\rfloor,\lfloor q_{3}\rfloor)=(0,\lfloor\tilde{q}_{2}\rfloor+s,\lfloor q_{3}\rfloor)$ where $s>0$. But then $\sum\lfloor q_{i}\rfloor\geq M$ and therefore there cannot be a quota violation by Theorem [3.4](https://arxiv.org/html/2605.06556v1#S3.Thmtheorem4).
+**Case 2: $\tau>0$**. First, note that we may assume $y_{(2,+)}\leq\max(y_{2},y_{1})$, as otherwise there would exist $y$ such that the quotas at $y$ satisfy $(\lfloor q_{1}\rfloor,\lfloor q_{2}\rfloor,\lfloor q_{3}\rfloor)=(0,\lfloor\tilde{q}_{2}\rfloor+s,\lfloor q_{3}\rfloor)$ where $s>0$. But then $\sum\lfloor q_{i}\rfloor\geq M$ and therefore there cannot be a quota violation by Theorem [3.4](https://arxiv.org/html/2605.06556v1#S3.Thmtheorem4).
 
 Given $y_{1}(\tau)<y<y_{\tau}^{F}$, it therefore suffices to check two intervals: $y_{1}\leq y\leq y_{(2,+)}$ and $y_{(2,+)}\leq y\leq y_{3}$.
 
@@ -1499,11 +1499,11 @@ Combing the two intervals, we conclude for $\tau>0$ no quota violations caused b
 
 Summarizing the above results gives the following:
 
-###### Theorem 5.22 (Quota Violation Probability).
+###### **Theorem 5.22** (Quota Violation Probability).
 
-Let $M$ be the total number of seats, and let $A$ be the Modified Jefferson, Modified Webster, Dean, or Huntington-Hill method with divisor function $\delta$. Let $(1,x,y)$ be a reduced population vector with $1<x<y$, drawn from a probability distribution with joint density $f(x,y)$.
+*Let $M$ be the total number of seats, and let $A$ be the Modified Jefferson, Modified Webster, Dean, or Huntington-Hill method with divisor function $\delta$. Let $(1,x,y)$ be a reduced population vector with $1<x<y$, drawn from a probability distribution with joint density $f(x,y)$.*
 
-For each $\tau\in\left(-\frac{1}{3},\frac{1}{3}\right)$, the $\tau$-line parametrization in $x$ is
+*For each $\tau\in\left(-\frac{1}{3},\frac{1}{3}\right)$, the $\tau$-line parametrization in $x$ is*
 
 $$
 \begin{aligned}
@@ -1511,7 +1511,7 @@ x=x(y,\tau):=\frac{1}{2}y-\frac{3}{2}\tau y+\frac{1}{2},
 \end{aligned}
 $$
 
-Let the set of ultimately violatory $\tau$ values be
+*Let the set of ultimately violatory $\tau$ values be*
 
 $$
 \begin{aligned}
@@ -1519,7 +1519,7 @@ V=\bigcup_{k=\lfloor M/2\rfloor+1}^{M-1}\left(1-\frac{2M}{3k},\,1-\frac{2M}{3\bi
 \end{aligned}
 $$
 
-where
+*where*
 
 $$
 \begin{aligned}
@@ -1527,7 +1527,7 @@ D(k)=\frac{(M-k)\delta(k-1)-k\,\delta(M-k-1)}{\delta(k-1)+\delta(M-k-1)}.
 \end{aligned}
 $$
 
-For each $\tau$, let $y^{F}_{\tau}$ denote the floor-stabilization threshold and $y_{\tau}$ the agreement with asymptotic apportionment threshold defined in Lemma [5.17](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem17). Define
+*For each $\tau$, let $y^{F}_{\tau}$ denote the floor-stabilization threshold and $y_{\tau}$ the agreement with asymptotic apportionment threshold defined in Lemma [5.17](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem17). Define*
 
 $$
 \begin{aligned}
@@ -1536,7 +1536,7 @@ y_{\tau}&\text{if }\tau\notin V.\end{cases}
 \end{aligned}
 $$
 
-Then the probability of a quota violation caused by a guaranteed seat is
+*Then the probability of a quota violation caused by a guaranteed seat is*
 
 $$
 \begin{aligned}
@@ -1577,7 +1577,7 @@ $$
 
 Since the union of these intervals over all $\tau$ covers exactly the set of population vectors for which the guaranteed seat of state 1 causes a quota violation (temporarily or ultimately), the integral of $f(x,y)$ computes the total probability. ∎
 
-###### Remark 5.23.
+###### **Remark 5.23**.
 
 Lemma [5.21](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem21) does not hold for the Adams method. A counterexample is the population vector $(1,6.25,115)$ which produces a quota violation caused by nonzero allocations, but $y=115<y_{\tau}^{F}=570$. Consequently, the prior Theorem [5.22](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem22) can, in general, provide only a lower bound on the probability of a quota violation caused by nonzero allocations when applied to the Adams method.
 
@@ -1587,20 +1587,20 @@ For clarity, the following is a list of relevant notation used in the paper.
 
 **Table 2.** Threshold notation summary for the $\tau$-stabilization framework.
 
-| **Symbol**                          | **Description**                                                              | **Defined in**                                                         |
-| ----------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Thresholds in $x$-parametrization:  |                                                                              |                                                                        |
-| $x_{\tau}^{A}$                      | Apportionment equals limiting value $\tilde{A}(\tilde{q}_{2},\tilde{q}_{3})$ | Theorem [4.7](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem7)      |
-| $x_{\tau}^{F}$                      | Quota floors stabilize at $\lfloor\tilde{q}_{i}\rfloor$                      | Theorem [4.7](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem7)      |
-| $x_{\tau}$                          | $\max\{x_{\tau}^{A},x_{\tau}^{F}\}$: full stabilization                      | Theorem [4.7](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem7)      |
-| Thresholds in $y$-parametrization:  |                                                                              |                                                                        |
-| $y_{\tau}^{F}$                      | Floor stabilization in $y$; equals $y(x_{\tau}^{F},\tau)$                    | Def./Lemma [5.17](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem17) |
-| $y_{\tau}$                          | $\max\{y_{\tau}^{F},y_{\tau}^{*}\}$: non-violatory threshold                 | Def./Lemma [5.19](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem19) |
-| $y_{\tau}^{\max}$                   | Upper integration limit ($\infty$ if $\tau\in V$, else $y_{\tau}$)           | Theorem [5.22](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem22)    |
-| Limiting quotas and violation sets: |                                                                              |                                                                        |
-| $\tilde{q}_{2},\tilde{q}_{3}$       | $\lim_{x\to\infty}q_{2}(x),q_{3}(x)$ along $\tau$-line                       | Page 9                                                                 |
-| $V$                                 | Set of ultimately violatory $\tau$ values                                    | Theorem [5.22](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem22)    |
-| $D(k)$                              | Length of violation interval for $\lfloor\tilde{q}_{3}\rfloor=k$             | Def./Lemma [5.8](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem8)   |
+| **Symbol**                            | **Description**                                                              | **Defined in**                                                         |
+| ------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| *Thresholds in $x$-parametrization:*  |                                                                              |                                                                        |
+| $x_{\tau}^{A}$                        | Apportionment equals limiting value $\tilde{A}(\tilde{q}_{2},\tilde{q}_{3})$ | Theorem [4.7](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem7)      |
+| $x_{\tau}^{F}$                        | Quota floors stabilize at $\lfloor\tilde{q}_{i}\rfloor$                      | Theorem [4.7](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem7)      |
+| $x_{\tau}$                            | $\max\{x_{\tau}^{A},x_{\tau}^{F}\}$: full stabilization                      | Theorem [4.7](https://arxiv.org/html/2605.06556v1#S4.Thmtheorem7)      |
+| *Thresholds in $y$-parametrization:*  |                                                                              |                                                                        |
+| $y_{\tau}^{F}$                        | Floor stabilization in $y$; equals $y(x_{\tau}^{F},\tau)$                    | Def./Lemma [5.17](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem17) |
+| $y_{\tau}$                            | $\max\{y_{\tau}^{F},y_{\tau}^{*}\}$: non-violatory threshold                 | Def./Lemma [5.19](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem19) |
+| $y_{\tau}^{\max}$                     | Upper integration limit ($\infty$ if $\tau\in V$, else $y_{\tau}$)           | Theorem [5.22](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem22)    |
+| *Limiting quotas and violation sets:* |                                                                              |                                                                        |
+| $\tilde{q}_{2},\tilde{q}_{3}$         | $\lim_{x\to\infty}q_{2}(x),q_{3}(x)$ along $\tau$-line                       | Page 9                                                                 |
+| $V$                                   | Set of ultimately violatory $\tau$ values                                    | Theorem [5.22](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem22)    |
+| $D(k)$                                | Length of violation interval for $\lfloor\tilde{q}_{3}\rfloor=k$             | Def./Lemma [5.8](https://arxiv.org/html/2605.06556v1#S5.Thmtheorem8)   |
 
 ## 6 Conclusion
 
@@ -1677,28 +1677,28 @@ For the case $(p_{1},p_{2},p_{3})$ are IID and $p_{i}\sim\exp(1)$, we compare a 
 
 ## References (13 total, showing 13)
 
-- Balinski and Young (1974) M. L. Balinski and H. P. Young On huntington methods of apportionment. SIAM Journal on Applied Mathematics 27 (4), pp. 606–610. [https://dx.doi.org/10.1137/0127061](https://dx.doi.org/10.1137/0127061) [https://www.jstor.org/stable/2100756](https://www.jstor.org/stable/2100756)
+- Balinski and Young (1974) M. L. Balinski and H. P. Young On huntington methods of apportionment. SIAM Journal on Applied Mathematics 27 (4), pp. 606–610. [Document](https://dx.doi.org/10.1137/0127061), [Link](https://www.jstor.org/stable/2100756)
 
-- Balinski and Young (2001) M. L. Balinski and H. P. Young Fair representation: meeting the ideal of one man, one vote. 2 edition, Brookings Institution Press, Washington, DC. [https://www.jstor.org/stable/10.7864/j.ctvcb59f6](https://www.jstor.org/stable/10.7864/j.ctvcb59f6)
+- Balinski and Young (2001) M. L. Balinski and H. P. Young Fair representation: meeting the ideal of one man, one vote. 2 edition, Brookings Institution Press, Washington, DC. ISBN 978-0-8157-0111-4, [Link](https://www.jstor.org/stable/10.7864/j.ctvcb59f6)
 
-- Drton and Schwingenschlögl (2005) M. Drton and U. Schwingenschlögl Asymptotic seat bias formulas. Metrika: International Journal for Theoretical and Applied Statistics 62 (1), pp. 23–31. [https://dx.doi.org/10.1007/s001840400352](https://dx.doi.org/10.1007/s001840400352) [https://link.springer.com/article/10.1007/s001840400352](https://link.springer.com/article/10.1007/s001840400352)
+- Drton and Schwingenschlögl (2005) M. Drton and U. Schwingenschlögl Asymptotic seat bias formulas. Metrika: International Journal for Theoretical and Applied Statistics 62 (1), pp. 23–31. [Document](https://dx.doi.org/10.1007/s001840400352), [Link](https://link.springer.com/article/10.1007/s001840400352)
 
-- El-Helaly (2019) S. El-Helaly The mathematics of voting and apportionment: an introduction. Birkhäuser / Springer, Cham, Switzerland. [https://dx.doi.org/10.1007/978-3-030-14768-6](https://dx.doi.org/10.1007/978-3-030-14768-6) [https://link.springer.com/book/10.1007/978-3-030-14768-6](https://link.springer.com/book/10.1007/978-3-030-14768-6)
+- El-Helaly (2019) S. El-Helaly The mathematics of voting and apportionment: an introduction. Birkhäuser / Springer, Cham, Switzerland. ISBN 9783030147679, [Document](https://dx.doi.org/10.1007/978-3-030-14768-6), [Link](https://link.springer.com/book/10.1007/978-3-030-14768-6)
 
-- Gehrlein and Lepelley (2017) W. V. Gehrlein and D. Lepelley Elections, voting rules and paradoxical outcomes. Studies in Choice and Welfare, Springer International Publishing, Cham, Switzerland. [https://link.springer.com/book/10.1007/978-3-319-64659-6](https://link.springer.com/book/10.1007/978-3-319-64659-6) [https://dx.doi.org/10.1007/978-3-319-64659-6](https://dx.doi.org/10.1007/978-3-319-64659-6)
+- Gehrlein and Lepelley (2017) W. V. Gehrlein and D. Lepelley Elections, voting rules and paradoxical outcomes. Studies in Choice and Welfare, Springer International Publishing, Cham, Switzerland. ISBN 978-3-319-64658-9, [Link](https://link.springer.com/book/10.1007/978-3-319-64659-6), [Document](https://dx.doi.org/10.1007/978-3-319-64659-6)
 
-- Hodge and Klima (2018) J. K. Hodge and R. E. Klima The mathematics of voting and elections: a hands-on approach. 2 edition, Mathematical World, Vol. 30, American Mathematical Society, Providence, RI. [https://dx.doi.org/10.1090/mawrld/030](https://dx.doi.org/10.1090/mawrld/030) [https://bookstore.ams.org/mawrld-30](https://bookstore.ams.org/mawrld-30)
+- Hodge and Klima (2018) J. K. Hodge and R. E. Klima The mathematics of voting and elections: a hands-on approach. 2 edition, Mathematical World, Vol. 30, American Mathematical Society, Providence, RI. ISBN 978-1-4704-4287-3, [Document](https://dx.doi.org/10.1090/mawrld/030), [Link](https://bookstore.ams.org/mawrld-30)
 
-- Huntington (1921a) E. V. Huntington A new method of apportionment of representatives. Quarterly Publications of the American Statistical Association 17 (133), pp. 859–870. [https://dx.doi.org/10.1080/01621459.1921.10502491](https://dx.doi.org/10.1080/01621459.1921.10502491) [https://www.jstor.org/stable/2965187](https://www.jstor.org/stable/2965187)
+- Huntington (1921a) E. V. Huntington A new method of apportionment of representatives. Quarterly Publications of the American Statistical Association 17 (133), pp. 859–870. [Document](https://dx.doi.org/10.1080/01621459.1921.10502491), [Link](https://www.jstor.org/stable/2965187)
 
-- Huntington (1921b) E. V. Huntington The mathematical theory of the apportionment of representatives. Proceedings of the National Academy of Sciences 7 (4), pp. 123–127. [https://dx.doi.org/10.1073/pnas.7.4.123](https://dx.doi.org/10.1073/pnas.7.4.123) [https://www.jstor.org/stable/84087](https://www.jstor.org/stable/84087)
+- Huntington (1921b) E. V. Huntington The mathematical theory of the apportionment of representatives. Proceedings of the National Academy of Sciences 7 (4), pp. 123–127. [Document](https://dx.doi.org/10.1073/pnas.7.4.123), [Link](https://www.jstor.org/stable/84087)
 
-- Ichimori (2012) T. Ichimori Relaxed divisor methods and their seat biases. Journal of the Operations Research Society of Japan 55 (1), pp. 63–72. [https://dx.doi.org/10.15807/jorsj.55.63](https://dx.doi.org/10.15807/jorsj.55.63) [https://www.jstage.jst.go.jp/article/jorsj/55/1/55_KJ00008017545/_article/-char/ja/](https://www.jstage.jst.go.jp/article/jorsj/55/1/55_KJ00008017545/_article/-char/ja/)
+- Ichimori (2012) T. Ichimori Relaxed divisor methods and their seat biases. Journal of the Operations Research Society of Japan 55 (1), pp. 63–72. [Document](https://dx.doi.org/10.15807/jorsj.55.63), [Link](https://www.jstage.jst.go.jp/article/jorsj/55/1/55_KJ00008017545/_article/-char/ja/)
 
-- Pandit and Cutrone (2025) V. Pandit and J. Cutrone Evaluating fairness of voting systems: simulating violations of arrow’s conditions. Theory and Decision, pp. 1–21. [https://dx.doi.org/10.1007/s11238-025-10104-5](https://dx.doi.org/10.1007/s11238-025-10104-5) [https://doi.org/10.1007/s11238-025-10104-5](https://doi.org/10.1007/s11238-025-10104-5)
+- Pandit and Cutrone (2025) V. Pandit and J. Cutrone Evaluating fairness of voting systems: simulating violations of arrow’s conditions. Theory and Decision, pp. 1–21. [Document](https://dx.doi.org/10.1007/s11238-025-10104-5), [Link](https://doi.org/10.1007/s11238-025-10104-5)
 
-- Schuster et al. (2003) K. Schuster, F. Pukelsheim, M. Drton, and N. R. Draper Seat biases of apportionment methods for proportional representation. Electoral Studies 22 (4), pp. 651–676. [https://dx.doi.org/10.1016/S0261-3794%2802%2900027-6](https://dx.doi.org/10.1016/S0261-3794%2802%2900027-6)
+- Schuster et al. (2003) K. Schuster, F. Pukelsheim, M. Drton, and N. R. Draper Seat biases of apportionment methods for proportional representation. Electoral Studies 22 (4), pp. 651–676. [Document](https://dx.doi.org/10.1016/S0261-3794%2802%2900027-6)
 
-- Schwingenschlögl and Drton (2004) U. Schwingenschlögl and M. Drton Seat allocation distributions and seat biases of stationary apportionment methods for proportional representation. Metrika: International Journal for Theoretical and Applied Statistics 60 (2), pp. 191–202. [https://dx.doi.org/10.1007/s001840400347](https://dx.doi.org/10.1007/s001840400347) [https://link.springer.com/article/10.1007/s001840400347](https://link.springer.com/article/10.1007/s001840400347)
+- Schwingenschlögl and Drton (2004) U. Schwingenschlögl and M. Drton Seat allocation distributions and seat biases of stationary apportionment methods for proportional representation. Metrika: International Journal for Theoretical and Applied Statistics 60 (2), pp. 191–202. [Document](https://dx.doi.org/10.1007/s001840400347), [Link](https://link.springer.com/article/10.1007/s001840400347)
 
-- Wunder and Cutrone (2026) T. C. Wunder and J. Cutrone Quantifying the balinski-young theorem: structure and probability of quota violations in divisor methods for three states (preprint). [https://arxiv.org/abs/2505.09100](https://arxiv.org/abs/2505.09100)
+- Wunder and Cutrone (2026) T. C. Wunder and J. Cutrone Quantifying the balinski-young theorem: structure and probability of quota violations in divisor methods for three states (preprint). 2505.09100, [Link](https://arxiv.org/abs/2505.09100)

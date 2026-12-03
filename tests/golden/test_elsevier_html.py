@@ -295,6 +295,7 @@ def test_saved_extraction_snapshots_match_their_existing_render_paths(article):
 def test_final_acquisition_routes_preserve_statements_abstracts_keywords_and_dois(
     article, tmp_path, subtests
 ):
+    from paper_fetch.models.codec import article_from_payload
     from tests.support.elsevier_routes import replay_route
 
     doi, source, xml, _, html_extraction, html, url = article
@@ -321,11 +322,28 @@ def test_final_acquisition_routes_preserve_statements_abstracts_keywords_and_doi
     }
     for route, result in results.items():
         assert result.article.source == f"elsevier_{route}"
+        restored = article_from_payload(result.article.to_dict())
+        categories = (
+            source.select("h1.content-title > .article-dochead")
+            if route == "html"
+            else xml.select("article > head > dochead")
+        )
+        sections = [s for s in restored.sections if s.heading == "Article category"]
+        assert [s.text for s in sections] == [
+            n.get_text(strip=True) for n in categories
+        ]
+        for section in sections:
+            assert section.kind == "front_matter" and section.source_selector
+            assert (
+                rendered[route].count(f"## Article category\n\n{section.text}\n") == 1
+            )
+        if route == "html":
+            _assert_sciencedirect_author_notes(
+                source, doi, url, restored.sections, rendered[route]
+            )
         if route == "xml":
-            from paper_fetch.models.codec import article_from_payload
             from tests.support.markdown_presentation import visible_markdown
 
-            restored = article_from_payload(result.article.to_dict())
             notes = [
                 s
                 for s in restored.sections
@@ -361,9 +379,6 @@ def test_final_acquisition_routes_preserve_statements_abstracts_keywords_and_doi
                                 in section.text
                             )
         if doi == "10.1016/j.edumed.2018.09.002":
-            from paper_fetch.models.codec import article_from_payload
-
-            restored = article_from_payload(result.article.to_dict())
             node = (
                 source.select_one("h1 .article-alt-title")
                 if route == "html"
@@ -584,6 +599,13 @@ def test_research_content_sharing_sciencedirect_control_classes(tmp_path):
     text = paragraph.span.find(string=True).strip()
     paragraph["class"].append("keywords-section")
     paragraph.span["class"] = ["keyword"]
+    paragraph.wrap(source.new_tag("div", attrs={"class": "related-content"}))
+    source.select_one("#body").parent.wrap(
+        source.new_tag("div", attrs={"class": "RecommendedArticles"})
+    )
+    related_title = source.select_one(
+        ".related-content-area .related-article-card a [title]"
+    ).get_text(strip=True)
     cell = next(
         c
         for c in source.select("#body td")
@@ -614,6 +636,7 @@ def test_research_content_sharing_sciencedirect_control_classes(tmp_path):
     )
     assert article.metadata.keywords == keywords
     assert md.count(text) == 1
+    assert related_title not in md
     table_row = next(
         line
         for line in md.splitlines()
@@ -651,3 +674,290 @@ def test_archived_sciencedirect_articles_take_their_doi_from_the_bound_page():
             assert identity["doi"] == identity["expected_doi"] == observed
             checked += 1
     assert checked == 13
+
+
+def _assert_sciencedirect_author_notes(source, doi, url, sections, markdown):
+    from tests.support.markdown_presentation import visible_markdown
+
+    script = source.find(
+        "script", string=re.compile(r"^\s*window\.__PRELOADED_STATE__ =")
+    )
+    state, _ = json.JSONDecoder().raw_decode(script.string.partition(" = ")[2])
+    assert state["article"]["doi"].casefold() == doi.casefold()
+    assert state["article"]["pii"] in url
+
+    def text(node):
+        return node.get("_", "") + "".join(text(c) for c in node.get("$$", []))
+
+    def field(node, tag):
+        return next((text(c) for c in node.get("$$", []) if c["#name"] == tag), "")
+
+    expected = []
+    for gi, group in enumerate(state["authors"]["content"]):
+        for index, note in enumerate(group["$$"]):
+            path = f"window.__PRELOADED_STATE__.authors.content[{gi}].$$[{index}]"
+            if note["#name"] == "author" and (
+                identifier := note.get("$", {}).get("orcid")
+            ):
+                person = " ".join(
+                    filter(
+                        None,
+                        (field(note, k) for k in ("given-name", "surname", "suffix")),
+                    )
+                )
+                expected.append((path, f"{person}: ORCID {identifier}"))
+                assert markdown.count(f"](https://orcid.org/{identifier})") == 1
+                continue
+            if note["#name"] not in {"correspondence", "affiliation"}:
+                continue
+            target = note["$"]["id"]
+            people = []
+            for author in group["$$"]:
+                if author["#name"] == "author" and any(
+                    child["#name"] == "cross-ref"
+                    and target in child["$"]["refid"].split()
+                    for child in author["$$"]
+                ):
+                    people.append(
+                        " ".join(
+                            filter(
+                                None,
+                                (
+                                    field(author, k)
+                                    for k in ("given-name", "surname", "suffix")
+                                ),
+                            )
+                        )
+                    )
+            address = field(note, "textfn") or field(note, "text")
+            assert address
+            value = " ".join(
+                filter(None, (", ".join(people), field(note, "label"), address))
+            )
+            expected.append((path, " ".join(value.split())))
+    panel = [
+        s
+        for s in sections
+        if str(s.source_selector).startswith("window.__PRELOADED_STATE__")
+    ]
+    assert expected and all(s.kind == "front_matter" for s in panel)
+    assert [(s.source_selector, visible_markdown(s.text)) for s in panel] == expected
+    cursor = 0
+    for section in panel:
+        cursor = markdown.index(section.text, cursor) + len(section.text)
+
+
+@pytest.mark.parametrize("change", ["unrelated-field", "groups-type", "doi", "pii"])
+def test_author_panel_edits_do_not_disrupt_sciencedirect_body(change):
+    doi = "10.1016/j.ecolind.2024.112140"
+    path = golden_criteria_asset(doi, "sciencedirect.html")
+    url = json.loads(path.with_name("provenance.json").read_text())["final_url"]
+    soup = BeautifulSoup(path.read_text(), "lxml")
+    tag = soup.find("script", string=re.compile(r"^\s*window\.__PRELOADED_STATE__ ="))
+    assignment, _, payload = tag.string.partition(" = ")
+    state, _ = json.JSONDecoder().raw_decode(payload)
+    groups = state["authors"]["content"]
+    address = next(
+        f["_"]
+        for note in groups[0]["$$"]
+        if note["#name"] == "affiliation"
+        for f in note["$$"]
+        if f["#name"] == "textfn"
+    )
+    if change == "unrelated-field":
+        groups[0]["$$"][0]["$$"].insert(0, {"_": {"unrecognized": 1}})
+    elif change == "groups-type":
+        state["authors"]["content"] = {"unrecognized": 1}
+    else:
+        state["article"][change] = "unrelated-article"
+    tag.string = assignment + " = " + json.dumps(state) + ";"
+    markdown, result = _elsevier_html.extract_markdown(
+        str(soup), url, metadata={"doi": doi}
+    )
+    assert (address in markdown) == (change == "unrelated-field")
+    assert (
+        any(
+            str(s["source_selector"]).startswith("window.__PRELOADED_STATE__")
+            for s in result["body_sections"]
+        )
+    ) == (change == "unrelated-field")
+    paragraph = soup.select_one("#body #p0025")
+    original_text = [str(t) for t in paragraph.stripped_strings if len(t.split()) >= 8]
+    actual = _words(markdown)
+    assert original_text and all(_words(text) in actual for text in original_text)
+
+
+@pytest.mark.parametrize("route", ["xml", "html"])
+def test_mixed_display_preserves_source_equation_and_each_surrounding_note(
+    route, tmp_path
+):
+    from xml.etree import ElementTree as ET
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.elsevier_routes import replay_route
+
+    doi = "10.1016/j.agrformet.2024.109975"
+    path = golden_criteria_asset(doi, "sciencedirect.html")
+    source = BeautifulSoup(path.read_text(), "lxml")
+    url = json.loads(path.with_name("provenance.json").read_text())["final_url"]
+    xml = ET.fromstring(golden_criteria_asset(doi, "original.xml").read_bytes())
+    before, after = (
+        "Source annotation before the equation.",
+        "Source annotation after the equation.",
+    )
+    if route == "html":
+        formula = source.select_one("#para0019 .display > .formula")
+        label = formula.select_one(":scope > .label").get_text(strip=True)
+        formula.insert_before(before)
+        formula.insert_after(after)
+    else:
+        display = next(
+            d
+            for d in xml.iterfind(".//{*}display")
+            if d.find("{*}formula/{*}label") is not None
+        )
+        formula = display.find("{*}formula")
+        label = formula.findtext("{*}label")
+        display.text = before
+        formula.tail = after
+    assert label == "(26)"
+    for bare in (False, True):
+        if bare and route == "html":
+            formula.unwrap()
+        elif bare:
+            display.remove(formula)
+            display.extend(formula)
+            display[-1].tail = after
+        result = replay_route(
+            route=route,
+            metadata={
+                "doi": doi,
+                "title": source.h1.get_text(strip=True),
+                "landing_page_url": url,
+            },
+            html_text=str(source),
+            xml_body=ET.tostring(xml),
+            output_dir=tmp_path / ("bare" if bare else "wrapped"),
+        )
+        article = article_from_payload(result.article.to_dict())
+        owner = next(s for s in article.sections if before in s.text)
+        assert owner.kind == "body" and after in owner.text
+        final = article.to_ai_markdown(
+            asset_profile="all", include_refs="all", max_tokens="full_text"
+        )
+        for output in (owner.text, final):
+            assert output.count(before) == output.count(after) == 1
+            between = output.split(before, 1)[1].split(after, 1)[0]
+            assert between.count(label) == 1
+            equation = re.search(r"\$\$\s*([^$]+)\s*\$\$", between)
+            assert equation and r"\sum" in equation[1] and "crit" in equation[1]
+
+
+def test_issue_navigation_preserves_its_adjacent_article_note(tmp_path):
+    from tests.support.elsevier_routes import replay_route
+
+    doi = "10.1016/j.envres.2018.12.059"
+    path = golden_criteria_asset(doi, "sciencedirect.html")
+    source = BeautifulSoup(path.read_text(), "lxml")
+    url = json.loads(path.with_name("provenance.json").read_text())["final_url"]
+    navigation = source.select_one(
+        '.body-area > ul.issue-navigation[data-aa-region="issue-navigation"]'
+    )
+    controls = [
+        a.get_text(" ", strip=True) for a in navigation.select(":scope > li > a")
+    ]
+    assert len(controls) == 2
+    note = source.new_tag("li")
+    note.string = "Study note next to the issue links."
+    navigation.append(note)
+    aside = source.new_tag("aside")
+    para = source.new_tag("p", attrs={"class": "issue-navigation"})
+    para.string = "Article annotation in its own aside."
+    aside.append(para)
+    navigation.insert_after(aside)
+    sidebar = source.select_one(".body-area ~ .related-content-area")
+    sidebar_note = source.new_tag("aside")
+    sidebar_note.string = "Recommendation from a different article."
+    sidebar.append(sidebar_note)
+    article = replay_route(
+        route="html",
+        metadata={
+            "doi": doi,
+            "title": source.h1.get_text(strip=True),
+            "landing_page_url": url,
+        },
+        html_text=str(source),
+        xml_body=golden_criteria_asset(doi, "original.xml").read_bytes(),
+        output_dir=tmp_path,
+    ).article
+    final = article.to_ai_markdown(
+        asset_profile="all", include_refs="all", max_tokens="full_text"
+    )
+    assert final.count(note.string) == final.count(para.string) == 1
+    assert final.index(note.string) < final.index(para.string)
+    assert sidebar_note.string not in final
+    assert not any(text in final for text in controls)
+
+
+@pytest.mark.parametrize("route", ["html", "xml"])
+def test_article_footnotes_preserve_neighboring_paragraphs(route, tmp_path):
+    from xml.etree import ElementTree as ET
+
+    from markdown_it import MarkdownIt
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.elsevier_routes import replay_route
+
+    doi = "10.1016/j.uclim.2019.100528"
+    path = golden_criteria_asset(doi, "sciencedirect.html")
+    html = BeautifulSoup(path.read_bytes(), "lxml")
+    xml = ET.fromstring(golden_criteria_asset(doi, "original.xml").read_bytes())
+    url = json.loads(path.with_name("provenance.json").read_text())["final_url"]
+    before, after = "Site visit before the move.", "Observations after the move."
+    if route == "html":
+        detail = html.select_one("#footnotes > dl.footnote > dd.footnote-detail")
+        original = detail.get_text(strip=True)
+        lead = html.new_tag("p")
+        lead.string = before
+        detail.parent.insert_before(lead)
+        follow = html.new_tag("p")
+        follow.string = after
+        detail.insert_after(follow)
+    else:
+        note = xml.find(".//{*}author-group/{*}footnote")
+        paragraph = note.find("{*}note-para")
+        original = "".join(paragraph.itertext()).strip()
+        group = ET.Element("wrapper")
+        note.insert(list(note).index(paragraph), group)
+        note.remove(paragraph)
+        group.text = before
+        group.append(paragraph)
+        ET.SubElement(group, paragraph.tag).text = after
+    result = replay_route(
+        route=route,
+        metadata={
+            "doi": doi,
+            "title": html.h1.get_text(strip=True),
+            "landing_page_url": url,
+        },
+        html_text=str(html),
+        xml_body=ET.tostring(xml),
+        output_dir=tmp_path,
+    )
+    article = article_from_payload(result.article.to_dict())
+    note = next(s for s in article.sections if original in s.text)
+    assert note.heading == "Article notes" and note.kind == "back_matter"
+    final = article.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    doc = BeautifulSoup(MarkdownIt("commonmark", {"html": True}).render(final), "lxml")
+    heading = doc.find("h2", string="Article notes")
+    paragraphs = [
+        p.get_text(" ", strip=True) for p in heading.find_next_siblings("p", limit=3)
+    ]
+    assert paragraphs == (
+        [before, "1 " + original, after]
+        if route == "html"
+        else ["1 " + before, original, after]
+    )
+    assert all(final.count(text) == 1 for text in (before, original, after))

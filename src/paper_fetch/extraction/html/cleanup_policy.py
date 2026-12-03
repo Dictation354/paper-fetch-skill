@@ -9,7 +9,6 @@ from typing import Any, Literal
 from ...models import normalize_text
 from .availability_policy import AvailabilityContainerRules
 from .semantics import (
-    MARKDOWN_AUXILIARY_HEADINGS,
     looks_like_reference_anchor,
     node_identity_text,
 )
@@ -22,15 +21,11 @@ from .ui_tokens import DOWNLOAD_PDF_LABEL
 
 HTML_DROP_SELECTORS = (
     "nav",
-    "aside",
-    "form",
+    '[role="navigation"]',
     "button",
     "input",
     "select",
     "textarea",
-    "dialog",
-    '[aria-hidden="true"]',
-    "[hidden]",
 )
 HTML_EXACT_NOISE_TEXTS = frozenset(
     {
@@ -85,7 +80,6 @@ MARKDOWN_PREFIX_NOISE_TEXTS = HTML_PREFIX_NOISE_TEXTS + (
     *MARKDOWN_ACCESS_NOISE_LABELS,
 )
 MARKDOWN_SHORT_NOISE_TOKENS = MARKDOWN_SHORT_ACCESS_GATE_TOKENS
-MARKDOWN_CHROME_SECTION_HEADINGS = MARKDOWN_AUXILIARY_HEADINGS - {"abbreviations"}
 MARKDOWN_PROMO_MAX_WORDS = 16
 MARKDOWN_PROMO_INTRO_PREFIXES = ("to ",)
 MARKDOWN_PROMO_TERMINAL_CHARS = ",.:;!?([{)]}"
@@ -264,6 +258,13 @@ def classify_dom_cleanup_node(
     if matched_selector:
         return CleanupDecision("drop", f"{stage}_selector")
 
+    # Text and attribute hints can refine a known action control. Neither
+    # identifies article prose, an object or its ancestors as page chrome.
+    if element.get("role") != "button" and not (
+        element.name == "a"
+        and str(element.get("href") or "").lower().startswith("javascript:")
+    ):
+        return KEEP_CLEANUP_DECISION
     element_name = _element_name(element)
     normalized_text = normalize_text(
         text if text is not None else _element_text(element)

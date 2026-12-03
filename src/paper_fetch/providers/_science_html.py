@@ -32,7 +32,6 @@ from ._html_authors import (
 )
 from ._html_references import (
     NUMBERED_BIBLIOGRAPHY_SELECTORS,
-    REFERENCE_NOISE_SELECTORS,
     _reference_doi,
     _reference_label,
     _reference_year,
@@ -51,13 +50,11 @@ SCIENCE_IGNORED_AUTHOR_TEXT = {
 }
 
 
-_REFERENCE_REGIONS = (
-    "#bibliography, [role='doc-bibliography'], .ref-list, "
-    "section[data-title='References'], section[data-title='References and Notes'], "
-    "section.article-section__references"
-)
+_REFERENCE_REGIONS = "#bibliography, [role='doc-bibliography'], .ref-list, section.article-section__references"
 _REFERENCE_ENTRIES = (
-    f":is({_REFERENCE_REGIONS}) :is({', '.join(NUMBERED_BIBLIOGRAPHY_SELECTORS)})"
+    f":is({_REFERENCE_REGIONS}) :is({', '.join(NUMBERED_BIBLIOGRAPHY_SELECTORS)}), "
+    ":is(section[data-title='References'], section[data-title='References and Notes']) "
+    ":is(li[data-bib-id], li.ref, li:has(.mixed-citation, .ref-content, .citation-content))"
 )
 _REFERENCE_CONTROLS = ".external-links, .to-citation__wrapper, .citation-links"
 
@@ -84,9 +81,7 @@ def _citation_contents(entry: Tag) -> list[Tag]:
 
 def _citation_text(content: Tag, source_url: str) -> str:
     clone = deepcopy(content)
-    for control in clone.select(
-        ", ".join((*REFERENCE_NOISE_SELECTORS, _REFERENCE_CONTROLS))
-    ):
+    for control in clone.select(_REFERENCE_CONTROLS):
         if control.parent:
             control.decompose()
     return render_retained_text_from_html(clone, source_url=source_url)

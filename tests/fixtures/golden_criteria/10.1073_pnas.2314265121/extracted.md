@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8957
+token_estimate: 8994
 ---
 
 # Weaker land-atmosphere coupling in global storm-resolving simulation
@@ -136,6 +136,11 @@ The authors declare no competing interest.
 Appendix 01 (PDF)
 
 [pnas.2314265121.sapp.pdf, PDF (7.60 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2314265121/suppl_file/pnas.2314265121.sapp.pdf)
+
+#### Classifications
+
+1. [Physical Sciences](https://www.pnas.org/topic/phys-sci)
+2. [Earth, Atmospheric, and Planetary Sciences](https://www.pnas.org/topic/earth-sci)
 
 #### Notes
 

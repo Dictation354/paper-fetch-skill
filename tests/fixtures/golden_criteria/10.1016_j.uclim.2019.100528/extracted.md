@@ -6,10 +6,14 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10832
+token_estimate: 10859
 ---
 
 # A methodological assessment of extreme heat mortality modeling and heat vulnerability mapping in Dallas, Texas
+
+## Affiliations
+
+School of City & Regional Planning, Georgia Institute of Technology, Atlanta, GA, United States of America
 
 ## Correspondence
 

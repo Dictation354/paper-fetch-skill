@@ -22,7 +22,6 @@ from ..utils import normalize_text
 from ._html_section_markdown import render_source_sections, source_section_payload
 from ._mdpi_authors import extract_authors
 from ._mdpi_dom import _extract_title, _mdpi_image_url, article_dom
-from ._mdpi_references import extract_keywords
 
 
 def _inject_mdpi_inline_figure_sources(container: Tag, source_url: str) -> None:
@@ -51,7 +50,7 @@ def extract_markdown(
 ) -> tuple[str, dict[str, Any]]:
     soup = BeautifulSoup(html_text, choose_parser())
     title = _extract_title(soup, metadata)
-    article, references = article_dom(soup, source_url)
+    article, references, keywords = article_dom(soup, source_url)
     _inject_mdpi_inline_figure_sources(article, source_url)
     evidence: list[Section] = []
     sections = render_source_sections(article, source_url=source_url, evidence=evidence)
@@ -78,7 +77,7 @@ def extract_markdown(
         container_text_length=length,
         availability_diagnostics=diagnostics.to_dict(),
         extracted_authors=extract_authors(html_text),
-        keywords=extract_keywords(html_text),
+        keywords=keywords,
         references=references,
     )
     require_source_html_fulltext(diagnostics, markdown, payload)

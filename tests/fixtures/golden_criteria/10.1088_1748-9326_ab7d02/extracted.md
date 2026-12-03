@@ -6,10 +6,12 @@ source: "iop_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7065
+token_estimate: 7099
 ---
 
 # Quantifying the role of internal variability in the temperature we expect to observe in the coming decades
+
+This article is corrected by [2020 *Environ. Res. Lett.* **15** 109502](https://iopscience.iop.org/article/10.1088/1748-9326/aba86a)
 
 ### Nicola Maher
 

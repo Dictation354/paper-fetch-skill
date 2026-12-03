@@ -138,7 +138,8 @@ def table_rows(
     table: Tag, *, render_inline_text: RenderInlineTextFn = render_table_inline_text
 ) -> list[list[dict[str, Any]]]:
     rows: list[list[dict[str, Any]]] = []
-    for row in table.find_all("tr"):
+    source_rows = [table] if table.name == "tr" else table.find_all("tr")
+    for row in source_rows:
         if not isinstance(row, Tag):
             continue
         cells = [
@@ -341,10 +342,13 @@ def render_table_markdown(
             return rendered
 
         lines.append("<table>")
-        for group in table.find_all(["thead", "tbody", "tfoot"], recursive=False):
-            lines.extend([f"<{group.name}>", *render_rows(group), f"</{group.name}>"])
-        if not table.find(["thead", "tbody", "tfoot"], recursive=False):
-            lines.extend(render_rows(table))
+        for child in table.find_all(recursive=False):
+            if child.name in {"thead", "tbody", "tfoot"}:
+                lines.extend(
+                    [f"<{child.name}>", *render_rows(child), f"</{child.name}>"]
+                )
+            else:
+                lines.extend(render_rows(child))
         lines.append("</table>")
         return "\n".join(lines)
     rows = table_rows(table, render_inline_text=render_inline_text)
@@ -359,10 +363,7 @@ def render_table_markdown(
         rows,
         use_thead=not lifted_spanners,
     )
-    if not headers:
-        return "\n".join(lines).rstrip()
-
-    if is_simple:
+    if is_simple and headers:
         header_row = [header for header in headers]
         body_rows: list[list[str]] = []
         for row in data_rows:

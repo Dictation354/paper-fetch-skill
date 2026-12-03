@@ -432,6 +432,55 @@ def _arxiv_math_markdown(node: Any) -> str:
     return render_inline_latex_markdown(latex)
 
 
+def _aligned_equation_row(row: Tag) -> tuple[str, list[str]] | None:
+    cells = []
+    labels = []
+    for cell in row.contents:
+        if not isinstance(cell, Tag):
+            if cell.strip():
+                return None
+            continue
+        if cell.name not in {"td", "th"}:
+            return None
+        values = []
+        for child in cell.contents:
+            if not isinstance(child, Tag):
+                if child.strip():
+                    return None
+                continue
+            if child.css.match("span.mathjax-tex"):
+                values.append(normalize_latex(child.get_text("", strip=False)))
+            elif (
+                cell.css.match(".ltx_eqn_eqno")
+                and child.css.match("span.ltx_tag")
+                and not child.find(True)
+            ):
+                labels.append(child.get_text(strip=True).strip("()"))
+            else:
+                return None
+        if values:
+            cells.append(" ".join(values))
+    return (" & ".join(cells), labels) if cells else None
+
+
+def _replace_equation_rows(rows: list[tuple[Tag, str, list[str]]]) -> None:
+    latex = (
+        r"\begin{aligned}"
+        + "\n"
+        + (r" \\" + "\n").join(text for _, text, _ in rows)
+        + "\n"
+        + r"\end{aligned}"
+    )
+    labels = [label for _, _, numbers in rows for label in numbers]
+    if labels:
+        latex += r"\tag{" + ", ".join(labels) + "}"
+    block = Tag(name="div", attrs={"data-paper-fetch-markdown": "1"})
+    block.string = "$$\n" + latex + "\n$$"
+    rows[0][0].insert_before(block)
+    for row, _, _ in rows:
+        row.decompose()
+
+
 def _normalize_official_html_latexml_math_nodes(article: Any) -> int:
     if not isinstance(article, Tag):
         return 0
@@ -455,45 +504,25 @@ def _normalize_official_html_latexml_math_nodes(article: Any) -> int:
     for table in list(article.select("table.ltx_eqn_table")):
         if table.find_parent("table", class_="ltx_eqn_table") is not None:
             continue
-        groups = table.find_all("tbody", recursive=False) or [table]
-        fragments = []
+        groups = table.find_all(["thead", "tbody", "tfoot"], recursive=False) or [table]
         for group in groups:
             rows = []
-            labels = []
-            for row in group.find_all("tr"):
-                if row.find_parent("table") is not table:
+            for node in list(group.contents):
+                if not isinstance(node, Tag) and not node.strip():
                     continue
-                cells = []
-                for cell in row.find_all(["td", "th"], recursive=False):
-                    if "ltx_eqn_eqno" in cell.get("class", []):
-                        label = cell.get_text("", strip=True).strip("()")
-                        if label:
-                            labels.append(label)
+                if isinstance(node, Tag) and node.name == "tr":
+                    equation = _aligned_equation_row(node)
+                    if equation is not None:
+                        # Render the equation layout as ordinary blocks, so
+                        # captions and intertext stay at their source positions.
+                        table.name = group.name = "div"
+                        rows.append((node, *equation))
                         continue
-                    values = [
-                        normalize_latex(n.get_text("", strip=False))
-                        for n in cell.select("span.mathjax-tex")
-                    ]
-                    if values:
-                        cells.append(" ".join(values))
-                if cells:
-                    rows.append(" & ".join(cells))
+                if rows:
+                    _replace_equation_rows(rows)
+                    rows = []
             if rows:
-                latex = (
-                    r"\begin{aligned}"
-                    + "\n"
-                    + (r" \\" + "\n").join(rows)
-                    + "\n"
-                    + r"\end{aligned}"
-                )
-                if labels:
-                    latex += r"\tag{" + ", ".join(labels) + "}"
-                fragments.append("$$\n" + latex + "\n$$")
-        if fragments:
-            block = BeautifulSoup("", ARXIV_HTML_PARSER).new_tag("div")
-            block["data-paper-fetch-markdown"] = "1"
-            block.string = "\n\n".join(fragments)
-            table.replace_with(block)
+                _replace_equation_rows(rows)
     return normalized_count
 
 

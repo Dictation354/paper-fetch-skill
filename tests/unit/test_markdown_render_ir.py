@@ -79,6 +79,7 @@ class MarkdownRenderIrTests(unittest.TestCase):
                 "",
                 "| A   | B   |",
                 "| --- | --- |",
+                "| A   | B   |",
                 "| 1   | 2   |",
                 "",
                 "Footnote.",

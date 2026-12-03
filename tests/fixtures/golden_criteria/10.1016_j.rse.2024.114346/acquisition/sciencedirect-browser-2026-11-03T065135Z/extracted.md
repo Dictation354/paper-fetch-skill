@@ -1,5 +1,13 @@
 # Patterns and Trends in Northern Hemisphere River Ice Phenology from 2000 to 2021
 
+## Affiliations
+
+School of Environmental Science and Engineering, Southern University of Science and Technology, Shenzhen, China
+
+## Correspondence
+
+Lian Feng ⁎ Corresponding author.
+
 ## Highlights
 
 <a id="elsevier-ab0010"></a>

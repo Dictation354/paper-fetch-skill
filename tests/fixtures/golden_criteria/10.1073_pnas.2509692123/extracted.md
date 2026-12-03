@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17546
+token_estimate: 17574
 ---
 
 # A discrete serotonergic circuit involved in the generation of tinnitus behavior
@@ -150,6 +150,11 @@ Appendix 01 (PDF)
 Dataset S01 (XLSX)
 
 [pnas.2509692123.sd01.xlsx, XLSX (96.71 KB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2509692123/suppl_file/pnas.2509692123.sd01.xlsx)
+
+#### Classifications
+
+1. [Biological Sciences](https://www.pnas.org/topic/bio-sci)
+2. [Neuroscience](https://www.pnas.org/topic/neuro)
 
 #### Notes
 

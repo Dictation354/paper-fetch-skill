@@ -8,10 +8,14 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18124
+token_estimate: 18344
 ---
 
 # Efficient implementation of the linear layer of block ciphers with large MDS matrices based on a new lookup table technique
+
+## Running title
+
+Linear layer of block ciphers with large MDS matrices
 
 ## Author contributions
 
@@ -21,9 +25,27 @@ Tran Thi Luong: Data curation, Methodology, Resources, Writing – original draf
 
 Nguyen Van Long: Validation, Visualization, Writing – review & editing
 
+Bay Vo: [ORCID 0000-0002-2723-1138](https://orcid.org/0000-0002-2723-1138)
+
 ## Author contributions
 
 Bay Vo: Conceptualization, Validation, Writing – review & editing
+
+## Affiliations
+
+Tran Thi Luong: 1 Academy of Cryptography Techniques, Hanoi, Vietnam
+
+Nguyen Van Long: 2 Institute of Cryptographic Science and Technology, Hanoi, Vietnam
+
+Bay Vo: 3 Faculty of Information Technology, HUTECH University, Ho Chi Minh City, Vietnam
+
+## Editors
+
+Vincent Omollo Nyangaresi: Editor
+
+## Affiliations
+
+Vincent Omollo Nyangaresi: Jaramogi Oginga Odinga University of Science and Technology, KENYA
 
 ## Competing interests
 
@@ -88,7 +110,7 @@ In \[23, 32, 42\], the authors all used the technique of lookup tables, but no o
 
 The common characteristic of the works \[22–25, 32, 42–44, 46, 47\] is that they implement the lookup table method for software using the full linear matrix (referred to as the conventional lookup table technique) of these ciphers, thus not saving memory storage. Moreover, these implementations only apply to small linear layers with sizes less than or equal to 128 bits. Table 1 shows the lookup table size, corresponding memory space, and related parameters for the linear matrix when applying the full matrix lookup table implementation in these documents.
 
-Table 1
+[Table 1](https://doi.org/10.1371/journal.pone.0304873.t001)
 
 Implementation parameters based on lookup tables for linear matrices in \[[22](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref022)–[25](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref025), [32](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref032), [42](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref042)–[44](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref044), [46](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref046), [47](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref047)\].
 
@@ -391,7 +413,7 @@ In this section, we analyze and compare the complexity of pre-calculated lookup 
 
 For an *m*×*m* linear matrix *M* with elements over *GF*(2<sup>*n*</sup>), where *n* = 8 and *m* = 2<sup>*l*</sup>, *l*≥4 (here only matrices of large sizes are considered as the proposed method is only efficient for large sizes). Then if the register size of the underlying platform is *h* bits (*h* = 8, 16, 32, 64), a comparison table of general implementation parameters when using the proposed lookup table method and conventional lookup table is presented in Table 2.
 
-Table 2
+[Table 2](https://doi.org/10.1371/journal.pone.0304873.t002)
 
 Comparison of general implementation parameters using the proposed lookup table method and conventional lookup table method.
 
@@ -402,7 +424,7 @@ Comparison of general implementation parameters using the proposed lookup table 
 
 Table 3 describes the complexity of the new implementation technique using lookup tables compared with the conventional lookup table techniques used in \[22–25, 32, 42–44, 46, 47\] for matrices of size *m* (*m* = 4, 8,16, 32, 64) over *GF*(2<sup>*n*</sup>).
 
-Table 3
+[Table 3](https://doi.org/10.1371/journal.pone.0304873.t003)
 
 Comparison of the parameters of the implementation using the proposed lookup tables and ones in \[[22](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref022)–[25](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref025), [32](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref032), [42](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref042)–[44](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref044), [46](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref046), [47](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref047)\].
 
@@ -443,7 +465,7 @@ As the linear layer size increases, for example to 256 and 512 bits, we can use 
 
 Table 4 indicates the lookup table size (KB) with corresponding parameters. Table 5 shows a number of lookup tables with corresponding parameters.
 
-Table 4
+[Table 4](https://doi.org/10.1371/journal.pone.0304873.t004)
 
 Lookup table size (KB) with corresponding parameters for *n* = 8, m = 2<sup>*l*</sup>.
 
@@ -452,7 +474,7 @@ Lookup table size (KB) with corresponding parameters for *n* = 8, m = 2<sup>*l*<
 | *h* = 32 | one per eight of number of columns | 16     | 32      | 64       | 128      |
 | *h* = 64 | Half the number of columns         | 32     | 64      | 128      | 256      |
 
-Table 5
+[Table 5](https://doi.org/10.1371/journal.pone.0304873.t005)
 
 Number of lookup tables with corresponding parameters for *n* = 8.
 
@@ -465,13 +487,13 @@ We can understand flexibility here as being able to implement software implement
 
 We illustrate with Fig 1 to depict between lookup table size and matrix size (in Kbytes) and Fig 2 to show the number of lookup tables for various implementation types.
 
-**Fig 1**
+**[Fig 1](https://doi.org/10.1371/journal.pone.0304873.g001)**
 
 Correlation between matrix size and lookup table size (in Kbytes).
 
 ![Figure 1](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0304873.g001)
 
-**Fig 2**
+**[Fig 2](https://doi.org/10.1371/journal.pone.0304873.g002)**
 
 Number of lookup tables for various implementation types.
 
@@ -493,9 +515,7 @@ In this article, we propose a new lookup table technique to reduce the storage m
 
 ## Supporting information
 
-- [S1 File](https://doi.org/10.1371/journal.pone.0304873.s001):
-
-(ZIP)
+- [S1 File](https://doi.org/10.1371/journal.pone.0304873.s001): (ZIP)
 
 ## References (47 total, showing 47)
 

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import html as html_lib
 import json
 import re
 import time
@@ -20,8 +19,9 @@ from ..publication_dates import publication_date
 from ..publisher_identity import normalize_doi
 from ..reason_codes import PDF_FALLBACK
 from ..tracing import fulltext_event
-from ..utils import dedupe_authors, normalize_text, strip_html_tags
+from ..utils import dedupe_authors, normalize_text
 from ._html_authors import AuthorExtractionPipeline, AuthorStep
+from ._html_section_markdown import render_clean_text_from_html
 from ._ieee_url import (
     IEEE_REFERENCES_URL_TEMPLATE,
     _article_number_from_metadata,
@@ -333,6 +333,22 @@ def _reference_doi_from_ieee_reference(item: Mapping[str, Any]) -> str:
     return ""
 
 
+def _ieee_inline_metadata(fragment: str) -> str:
+    # Xplore can open <italic> and close </i> in the same landing abstract.
+    fragment = re.sub(r"<(/?)italic(?=[\s>])", r"<\1i", fragment, flags=re.I)
+    soup = BeautifulSoup(fragment, "html.parser")
+    for uri in soup.find_all("uri"):
+        target = uri.get("xlink:href") or uri.get_text(strip=True)
+        if target.startswith(("https://", "http://")):
+            uri.name = "a"
+            uri["href"] = target
+    return render_clean_text_from_html(soup)
+
+
+def _ieee_title_text(fragment: str) -> str:
+    return normalize_text(BeautifulSoup(fragment, "html.parser").get_text())
+
+
 def _references_from_ieee_reference_payload(
     payload: Mapping[str, Any],
 ) -> list[dict[str, str | None]]:
@@ -343,9 +359,7 @@ def _references_from_ieee_reference_payload(
     for index, item in enumerate(raw_references, start=1):
         if not isinstance(item, Mapping):
             continue
-        raw_text = normalize_text(
-            html_lib.unescape(strip_html_tags(str(item.get("text") or "")) or "")
-        )
+        raw_text = _ieee_inline_metadata(str(item.get("text") or ""))
         if not raw_text:
             continue
         label = normalize_text(str(item.get("order") or index))
@@ -354,12 +368,7 @@ def _references_from_ieee_reference_payload(
                 "label": label or None,
                 "raw": raw_text,
                 "doi": _reference_doi_from_ieee_reference(item) or None,
-                "title": normalize_text(
-                    html_lib.unescape(
-                        strip_html_tags(str(item.get("title") or "")) or ""
-                    )
-                )
-                or None,
+                "title": _ieee_title_text(str(item.get("title") or "")) or None,
             }
         )
     return references
@@ -381,16 +390,14 @@ def _merge_ieee_metadata(
     if base_layer.get("doi"):
         base_layer["doi"] = normalize_doi(str(base_layer.get("doi") or "")) or None
     base_layer.pop("authors", None)
-    title = strip_html_tags(
+    title = _ieee_title_text(
         _first_metadata_text(
             landing_metadata, "formulaStrippedArticleTitle", "displayDocTitle", "title"
         )
     ) or normalize_text(str(base_layer.get("title") or ""))
     raw_abstract = _first_metadata_text(landing_metadata, "abstract")
     abstract = (
-        BeautifulSoup(raw_abstract, "html.parser").get_text()
-        if "<" in raw_abstract
-        else raw_abstract
+        _ieee_inline_metadata(raw_abstract) if "<" in raw_abstract else raw_abstract
     ) or normalize_text(str(base_layer.get("abstract") or ""))
     landing_authors = _AUTHOR_PIPELINE(_author_pipeline_json(landing_metadata))
     base_authors = [

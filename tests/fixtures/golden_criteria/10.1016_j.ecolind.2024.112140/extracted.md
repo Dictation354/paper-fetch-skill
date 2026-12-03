@@ -6,10 +6,32 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12093
+token_estimate: 12320
 ---
 
 # The variability in sensitivity of vegetation greenness to climate change across Eurasia
+
+## Article category
+
+Original Articles
+
+Zhipeng Wang: [ORCID 0000-0002-1975-7834](https://orcid.org/0000-0002-1975-7834)
+
+Jianshuang Wu: [ORCID 0000-0002-6768-8255](https://orcid.org/0000-0002-6768-8255)
+
+Ben Chen: [ORCID 0000-0002-8525-8523](https://orcid.org/0000-0002-8525-8523)
+
+## Affiliations
+
+Zhipeng Wang a Hebei Key Laboratory of Intelligent Water Conservancy, School of Water Conservancy and Hydropower, Hebei University of Engineering, Handan 056038, China
+
+Jianshuang Wu, Minyahel Tilahun, Ben Chen b Institute of Environment and Sustainable Development in Agriculture, Chinese Academy of Agricultural Sciences, Beijing 100081, China
+
+Meng Li c School of Geographic Sciences, Nantong University, Nantong 226019, China
+
+Yanan Cao d School of Earth Science and Engineering, Hebei University of Engineering, Handan 056038, China
+
+Minyahel Tilahun e College of Agriculture and Natural Resources, Wolkite University, Wolkite 07, Ethiopia
 
 ## Correspondence
 

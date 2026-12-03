@@ -1,5 +1,19 @@
 # Assessing the impact of drought-land cover change on global vegetation greenness and productivity
 
+## Affiliations
+
+Jinlong Chen, Zhenfeng Shao, Qingwei Zhuang, Chaoya Dang, Qing Ding a State Key Laboratory of Information Engineering in Surveying, Mapping and Remote Sensing, Wuhan University, Wuhan 430072, China
+
+Xiao Huang b Department of Geosciences, University of Arkansas, Fayetteville, AR 72701, USA
+
+Bowen Cai c School of Remote Sensing and Information Engineering, Wuhan University, Wuhan 430072, China
+
+Xueke Zheng d School of Surveying and Land Information Engineering, Henan Polytechnic University, Jiaozuo 454003, China
+
+## Correspondence
+
+Zhenfeng Shao ⁎ Corresponding author.
+
 ## Highlights
 
 <a id="elsevier-ab0015"></a>

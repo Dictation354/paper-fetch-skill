@@ -65,7 +65,7 @@ ACS_JSONLD_ARTICLE_TYPES = frozenset({"article", "scholarlyarticle", "newsarticl
 # SITE_UI_COPY_REGRESSION_MARKER: ACS Publications controls within article roots.
 # STRUCTURAL_UI_COPY_HOOK: Only publishers' dedicated UI components are removed.
 ARTICLE_CONTROLS = (
-    ".articleMetrics, .article-tools, .citationTools, "
+    ".article-tools > button, "
     ".article_content-leftRail, .article_content-rightRail, .articleCitedByDropzone, "
     ".TermsAndConditionsDropzone3, #sr-fig-viewer-action, .widget-FirstPagePreview, "
     "nav, [role=navigation], .articleHeaderHistoryDropzone, "
@@ -589,6 +589,8 @@ def scoped_asset_extractor(
             _figure_assets_from_soup_node(owner, soup, source_url), 1
         ):
             asset["anchor_key"] = f"acs:figure:{owner_id}:{i}"
+            if owner.find_parent(class_="graphical-abstract") is not None:
+                asset["section"] = "abstract"
             if images and (src := images[int(asset["asset_order"])].get("src")):
                 asset["source_href"] = str(src)
                 asset["source_page_url"] = source_url

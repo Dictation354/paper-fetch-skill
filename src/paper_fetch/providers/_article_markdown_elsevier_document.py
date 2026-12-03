@@ -24,6 +24,8 @@ from ._article_markdown_common import (
     iter_descendants,
     normalize_text,
     render_inline_text,
+    render_orcid,
+    split_xml_inline_blocks,
     xml_conversion_diagnostics,
     xml_local_name,
 )
@@ -72,6 +74,53 @@ def _extract_author_name(author_node: ET.Element) -> str:
     if indexed_name:
         return indexed_name
     return normalize_text(child_text(author_node, "collaboration"))
+
+
+def author_group_note(group: ET.Element, node: ET.Element) -> tuple[str, str]:
+    """Read the display note and its explicit author references in one group."""
+    name = xml_local_name(node.tag)
+    if name == "author":
+        identifier = render_orcid(node.get("orcid", ""))
+        return (
+            "",
+            f"{_extract_author_name(node)}: {identifier}" if identifier else "",
+        )
+    if name == "affiliation":
+        siblings = list(group)
+        position = siblings.index(node)
+        heading = (
+            ""
+            if position and xml_local_name(siblings[position - 1].tag) == name
+            else "Affiliations"
+        )
+        # textfn is the display address; sa:affiliation and source-text
+        # are alternate representations of that address.
+        detail = render_inline_text(first_child(node, "textfn"))
+        if not detail:
+            detail = render_inline_text(first_child(node, "source-text"))
+    else:
+        heading = "Correspondence"
+        detail = render_inline_text(first_child(node, "text"))
+    detail = detail or render_inline_text(node, skip_local_names={"label"})
+    authors_for_note = [
+        _extract_author_name(author)
+        for author in iter_children(group, "author")
+        if any(
+            node.get("id") in ref.get("refid", "").split()
+            for ref in iter_descendants(author, "cross-ref")
+        )
+    ]
+    text = " ".join(
+        filter(
+            None,
+            (
+                ", ".join(authors_for_note),
+                child_text(node, "label"),
+                detail,
+            ),
+        )
+    )
+    return heading, text
 
 
 def extract_article_authors(root: ET.Element) -> list[str]:
@@ -360,7 +409,7 @@ def build_article_structure(
     else:
         root = xml_root
     root = deepcopy(root)
-    from ._elsevier_navigation import prepare_xml_navigation
+    from ._elsevier_navigation import anchor_markup, prepare_xml_navigation
 
     prepare_xml_navigation(root)
 
@@ -404,34 +453,17 @@ def build_article_structure(
     head = first_descendant(root, "head")
     for node in head.iter() if head is not None else ():
         name = xml_local_name(node.tag)
-        if name == "alt-title" and parents[node] is head:
+        if name == "dochead" and parents[node] is head:
+            heading, text = "Article category", render_inline_text(node)
+        elif name == "alt-title" and parents[node] is head:
             heading, text = "Translated title", render_inline_text(node)
         elif name == "miscellaneous" and parents[node] is head:
             heading, text = "Article notes", render_inline_text(node)
         elif (
-            name == "correspondence"
+            name in {"correspondence", "affiliation", "author"}
             and xml_local_name(parents[node].tag) == "author-group"
         ):
-            heading = "Correspondence"
-            authors_for_note = [
-                _extract_author_name(author)
-                for author in iter_children(parents[node], "author")
-                if any(
-                    node.get("id") in ref.get("refid", "").split()
-                    for ref in iter_descendants(author, "cross-ref")
-                )
-            ]
-            text = " ".join(
-                filter(
-                    None,
-                    (
-                        ", ".join(authors_for_note),
-                        child_text(node, "label"),
-                        render_inline_text(first_child(node, "text"))
-                        or render_inline_text(node, skip_local_names={"label"}),
-                    ),
-                )
-            )
+            heading, text = author_group_note(parents[node], node)
         else:
             continue
         if text:
@@ -551,7 +583,16 @@ def build_article_structure(
         if ancestor is not None:
             continue
         label = child_text(note, "label")
-        text = render_inline_text(note, skip_local_names={"label"})
+        paragraphs = set(iter_descendants(note, "note-para"))
+        text = "\n\n".join(
+            part
+            for block in split_xml_inline_blocks(note, paragraphs)
+            if (part := render_inline_text(block, skip_local_names={"label"}))
+        )
+        if note.get("id"):
+            anchor = anchor_markup(note.attrib["id"])
+            if text.startswith(anchor + "\n\n"):
+                text = anchor + " " + text[len(anchor) + 2 :]
         if text:
             body_sections.append(
                 Section(

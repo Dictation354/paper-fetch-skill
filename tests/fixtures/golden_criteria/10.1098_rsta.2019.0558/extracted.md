@@ -8,7 +8,7 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18808
+token_estimate: 18961
 ---
 
 # Creation and application of virtual patient cohorts of heart models
@@ -92,6 +92,8 @@ One contribution of 16 to a theme issue ‘[Uncertainty quantification in cardia
 Patient-specific cardiac models are now being used to guide therapies. The increased use of patient-specific cardiac simulations in clinical care will give rise to the development of virtual cohorts of cardiac models. These cohorts will allow cardiac simulations to capture and quantify inter-patient variability. However, the development of virtual cohorts of cardiac models will require the transformation of cardiac modelling from small numbers of bespoke models to robust and rapid workflows that can create large numbers of models. In this review, we describe the state of the art in virtual cohorts of cardiac models, the process of creating virtual cohorts of cardiac models, and how to generate the individual cohort member models, followed by a discussion of the potential and future applications of virtual cohorts of cardiac models.
 
 This article is part of the theme issue ‘Uncertainty quantification in cardiac and cardiovascular modelling and simulation’.
+
+**Subjects:** [biomedical engineering](https://royalsocietypublishing.org/rsta/search-results?f_Subjects=biomedical+engineering), [computational biology](https://royalsocietypublishing.org/rsta/search-results?f_Subjects=computational+biology), [computer modelling and simulation](https://royalsocietypublishing.org/rsta/search-results?f_Subjects=computer+modelling+and+simulation), [computer science](https://royalsocietypublishing.org/rsta/search-results?f_Subjects=computer+science), [engineering and technology](https://royalsocietypublishing.org/rsta/search-results?f_Subjects=engineering+and+technology)
 
 ## 1 Introduction
 

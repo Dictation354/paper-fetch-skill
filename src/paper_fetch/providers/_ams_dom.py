@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 
@@ -524,7 +524,21 @@ def _normalize_ams_inline_markup_nodes(container: Any) -> None:
         node.replace_with(replacement)
 
 
-def _normalize_ams_asset_nodes(container: Any) -> None:
+def _remove_ams_popover_rendition(obj: Tag, source_url: str, target: str) -> None:
+    url = urljoin(source_url, target)
+    for viewer in obj.select(
+        ".image-wrapper > [data-popover], pf-box.figure-popover, pf-box.table-popover"
+    ):
+        viewer.name = "div"
+        for rendition in viewer.select("img"):
+            src = rendition.get("data-image-src") or rendition.get("src")
+            if src and urljoin(source_url, src) == url:
+                rendition.decompose()
+            elif src:
+                rendition["src"] = urljoin(source_url, src)
+
+
+def _normalize_ams_asset_nodes(container: Any, source_url: str) -> None:
     if not isinstance(container, Tag):
         return
     nodes: list[Tag] = []
@@ -556,6 +570,7 @@ def _normalize_ams_asset_nodes(container: Any) -> None:
                 inline_image["data-src"] = lazy_src
             if full_size_href:
                 inline_image["data-full-size"] = full_size_href
+                _remove_ams_popover_rendition(node, source_url, full_size_href)
         for image in node.find_all("img"):
             if not isinstance(image, Tag):
                 continue
@@ -575,7 +590,35 @@ def _drop_ams_chrome(container: Any) -> None:
         node.decompose()
 
 
-def _normalize_ams_dom(container: Any, *, source_sections: bool = False) -> None:
+def take_ams_keywords(container: Tag, source_url: str) -> list[str]:
+    terms = []
+    for panel in container.select("#articleBody > .keywords"):
+        panel["data-paper-fetch-section-kind"] = "front_matter"
+        for term in panel.select(":scope > a[href]"):
+            destination = urlsplit(urljoin(source_url, str(term["href"])))
+            if (
+                destination.netloc != urlsplit(source_url).netloc
+                or destination.path != "/search"
+                or not parse_qs(destination.query).get("q")
+            ):
+                continue
+            terms.append(normalize_text(term.get_text()))
+            separator = term.next_sibling
+            if isinstance(separator, NavigableString) and separator.strip() in {
+                ";",
+                ",",
+            }:
+                separator.extract()
+            term.decompose()
+        label = panel.select_one(":scope > #keywordsLabel")
+        if label is not None and label.get_text(strip=True) == "Keywords:":
+            label.decompose()
+    return terms
+
+
+def _normalize_ams_dom(
+    container: Any, *, source_sections: bool = False, source_url: str = ""
+) -> None:
     for paragraph in container.select("div.p"):
         paragraph["role"] = "paragraph"
     for paragraph in container.select("p"):
@@ -586,18 +629,6 @@ def _normalize_ams_dom(container: Any, *, source_sections: bool = False) -> None
                 raw = Tag(name="span", attrs={"data-paper-fetch-markdown": "1"})
                 raw.string = "&emsp;" * len(prefix[1])
                 first.replace_with(raw, str(first)[len(prefix[1]) :])
-    for keywords in container.select("#articleBody > .keywords"):
-        for field in keywords.select(":scope > #keywordsLabel, :scope > a"):
-            field.decompose()
-        for separator in list(keywords.children):
-            if isinstance(separator, NavigableString) and str(separator).strip() in {
-                "",
-                ";",
-                ",",
-            }:
-                separator.extract()
-        if not keywords.contents:
-            keywords.decompose()
     # In appendix algorithms the publisher uses one <p> per physical line,
     # including the continuation of the same max-set condition.
     for paragraph in list(container.select("app p")):
@@ -628,26 +659,19 @@ def _normalize_ams_dom(container: Any, *, source_sections: bool = False) -> None
     _normalize_ams_table_captions(container)
     _normalize_ams_footnotes(container)
     _normalize_ams_inline_markup_nodes(container)
-    _normalize_ams_asset_nodes(container)
+    _normalize_ams_asset_nodes(container, source_url)
     _drop_ams_chrome(container)
 
 
 def _ams_gallery_href(node: Any) -> str:
     if not isinstance(node, Tag):
         return ""
-    for anchor in node.find_all("a", href=True):
+    for anchor in node.select(
+        "a.gallery-link[href], a[href][title='View in gallery' i], "
+        "a[href][aria-label='View in gallery' i]"
+    ):
         href = normalize_text(str(anchor.get("href") or ""))
-        if not href or href.startswith("#"):
-            continue
-        hint_blob = " ".join(
-            normalize_text(str(value or "")).lower()
-            for value in (
-                anchor.get_text(" ", strip=True),
-                anchor.get("title"),
-                anchor.get("aria-label"),
-            )
-        )
-        if "/full-" in href.lower() or "view in gallery" in hint_blob:
+        if href and not href.startswith("#"):
             return href
     return ""
 

@@ -30,6 +30,74 @@ REVIEW_IDS = (
 )
 
 
+@pytest.mark.parametrize(
+    "source_asset,separator",
+    [
+        ("original.html", " "),
+        ("acquisition/primary-refresh-2026-11-29/original.html", ", "),
+    ],
+)
+def test_author_affiliation_keeps_institution_and_country_fields(
+    source_asset, separator
+):
+    from tests.golden_criteria import golden_criteria_asset
+    from tests.support.arxiv_graphic_replay import arxiv_html_payload
+
+    arxiv_id = "2605.06667v1"
+    raw = golden_criteria_asset("10.48550/arxiv." + arxiv_id, source_asset).read_bytes()
+    source = BeautifulSoup(raw, "lxml")
+    article, rendered = graphic_article(
+        *arxiv_html_payload(arxiv_id, f"https://arxiv.org/html/{arxiv_id}", raw)
+    )
+    authors = source.select(".ltx_authors .ltx_creator")
+    notes = [s for s in article.sections if s.heading == "Author notes"]
+    assert len(authors) == 9
+    for author, note in zip(authors, notes, strict=True):
+        name = author.select_one(".ltx_personname").get_text(strip=True)
+        institution = author.select_one(".ltx_affiliation_institution").get_text(
+            strip=True
+        )
+        country = author.select_one(".ltx_affiliation_country").get_text(strip=True)
+        assert note.text.startswith(name + ":")
+        assert note.text.endswith(institution + separator + country)
+        assert rendered.count(note.text) == 1
+
+
+def test_latexml_emphasis_preserves_text_and_stops_at_the_source_font_reset():
+    from markdown_it import MarkdownIt
+
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import build_article_from_fixture
+
+    fixture = golden_corpus_fixture_for_doi("10.48550/arxiv.2605.06556v1")
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    model = build_article_from_fixture(fixture)
+    rendered = BeautifulSoup(
+        MarkdownIt().render(model.to_ai_markdown(max_tokens="full_text")), "lxml"
+    )
+    definitions = source.select("#S1\\.SS1\\.p2 p > span.ltx_font_italic")
+    assert [n.get_text() for n in definitions] == ["divisor method", "divisor function"]
+    paragraph = next(
+        p for p in rendered.select("p") if p.find("em", string="divisor method")
+    )
+    assert [n.get_text() for n in paragraph.select("em", limit=len(definitions))] == [
+        n.get_text() for n in definitions
+    ]
+    cases = [
+        n
+        for n in source.select("p > span.ltx_font_bold:has(.ltx_font_medium)")
+        if n.get_text(strip=True).startswith("Case")
+    ]
+    assert len(cases) == 2
+    for case in cases:
+        intro = case.find(string=True).strip()
+        result = next(
+            n for n in rendered.select("strong") if n.get_text().startswith(intro)
+        )
+        continuation = case.select_one(".ltx_font_medium").get_text().split()[:3]
+        assert str(result.next_sibling).split()[:3] == continuation
+
+
 @pytest.mark.parametrize("arxiv_id", REVIEW_IDS)
 def test_source_download_aliases_preserve_original_raster_occurrences(arxiv_id):
     soup = BeautifulSoup(graphic_source(arxiv_id).read_bytes(), "lxml")
@@ -135,6 +203,34 @@ def test_ddpm_algorithms_keep_their_source_sections_and_order():
     assert not any("$" in code.get_text() for code in rendered.select("pre code"))
 
 
+def test_algorithm_keeps_notes_between_its_marked_lines():
+    from tests.support.arxiv_graphic_replay import arxiv_html_payload
+    from tests.support.markdown_presentation import visible_markdown
+
+    arxiv_id = "2006.11239v2"
+    source = BeautifulSoup(graphic_source(arxiv_id).read_bytes(), "lxml")
+    listing = source.find(id="alg1").select_one(".ltx_listing")
+    first, second = listing.select(".ltx_listingline")[:2]
+    note = source.new_tag("p")
+    note.string = "Record the sampled noise before the next training step."
+    first.insert_after(note)
+    second.wrap(source.new_tag("div"))
+    client, extracted, payload = arxiv_html_payload(
+        arxiv_id, f"https://arxiv.org/html/{arxiv_id}", str(source).encode()
+    )
+    _, markdown = graphic_article(client, extracted, payload)
+    algorithm = visible_markdown(
+        markdown.split("**Algorithm 1.", 1)[1].split("**Algorithm 2.", 1)[0]
+    )
+    assert algorithm.count(note.string) == 1
+    assert algorithm.index(first.get_text(" ", strip=True)) < algorithm.index(
+        note.string
+    )
+    assert algorithm.index(note.string) < algorithm.index(
+        second.select_one(".ltx_tag_listingline").get_text(strip=True)
+    )
+
+
 @pytest.mark.parametrize(
     "arxiv_id,node_ids",
     [
@@ -174,3 +270,76 @@ def test_seven_reviewed_figures_match_source_members_by_identity(arxiv_id, node_
             ][1]
             is None
         )
+
+
+def test_bibliography_link_panel_preserves_identifiers_and_adjacent_note(tmp_path):
+    from dataclasses import replace
+
+    from markdown_it import MarkdownIt
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
+    )
+    from tests.support.markdown_presentation import visible_markdown
+
+    fixture = golden_corpus_fixture_for_doi("10.48550/arxiv.2605.06556v1")
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    items = source.select("article .ltx_bibitem")
+    fields = [
+        (i, field.get_text(strip=True))
+        for i, item in enumerate(items)
+        for field in item.select(".ltx_bib_links > .isbn")
+    ]
+    assert len(fields) == 4
+    index, isbn = fields[0]
+    panel = items[index].select_one(".ltx_bib_links")
+    target = panel.find("a", href=True)["href"]
+
+    def verify(sample, appended="", icons=()):
+        model = article_from_payload(build_article_from_fixture(sample).to_dict())
+        markdown = model.to_ai_markdown(include_refs="all", max_tokens="full_text")
+        for i, value in fields:
+            assert model.references[i].raw.count(value) == markdown.count(value) == 1
+        raw = model.references[index].raw
+        assert raw.index(isbn) < raw.index(target)
+        assert "External Links:" not in raw and "Cited by:" not in raw
+        if appended:
+            assert raw.index(target) < raw.index(appended)
+            assert visible_markdown(markdown).count(appended) == 1
+        for item, href, label in icons:
+            for text in (model.references[item].raw, markdown):
+                output = BeautifulSoup(MarkdownIt().render(text), "lxml")
+                anchors = output.find_all("a", href=href)
+                assert any(a.get_text(strip=True) == label for a in anchors)
+
+    verify(fixture)
+    icons = []
+    for (i, _), name in zip(fields[:3], ("aria", "image", "unlabelled"), strict=True):
+        link = items[i].select_one(".ltx_bib_links a.ltx_bib_external[href]")
+        link.clear()
+        href = link["href"]
+        if name == "aria":
+            label = "Revised edition"
+            link["aria-label"] = label
+            link.append(source.new_tag("svg"))
+        elif name == "image":
+            label = "Publication record"
+            link.append(source.new_tag("img", src="record.png", alt=label))
+        else:
+            label = href
+            link.append(source.new_tag("svg"))
+        icons.append((i, href, label))
+    note = source.new_tag("i")
+    note.string = "Identifier verified against the revised edition."
+    panel.append(" ")
+    panel.append(note)
+    path = tmp_path / "article.html"
+    path.write_text(str(source))
+    binding = dict(fixture.baseline_input, path=str(path))
+    verify(
+        replace(fixture, sample=dict(fixture.sample, baseline_input=binding)),
+        str(note.string),
+        icons,
+    )

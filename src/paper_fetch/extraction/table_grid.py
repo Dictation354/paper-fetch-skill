@@ -246,27 +246,19 @@ def flatten_header_rows(rows: Sequence[Sequence[TableCell]]) -> tuple[str, ...]:
 
     if not rows:
         return ()
-    normalized_rows = list(rows)
-    if len(normalized_rows) > 1:
-        first_texts = [_header_text(cell.text) for cell in normalized_rows[0]]
-        next_texts = [_header_text(cell.text) for cell in normalized_rows[1]]
-        if (
-            first_texts
-            and all(first_texts)
-            and len(set(first_texts)) == 1
-            and any(next_texts)
-        ):
-            normalized_rows = normalized_rows[1:]
-    width = len(normalized_rows[0])
+    width = len(rows[0])
     headers: list[str] = []
     for column_index in range(width):
         parts: list[str] = []
-        for row in normalized_rows:
+        previous_cell = None
+        for row in rows:
             if column_index >= len(row):
                 return ()
-            text = _header_text(row[column_index].text)
-            if text and (not parts or parts[-1] != text):
+            cell = row[column_index]
+            text = _header_text(cell.text)
+            if text and cell is not previous_cell:
                 parts.append(text)
+            previous_cell = cell
         headers.append(" / ".join(parts))
     return tuple(headers)
 
@@ -346,7 +338,8 @@ def normalize_table(
     full_width_groups = {
         index
         for index, row in enumerate(rows)
-        if len(row.cells) == 1
+        if width > 1
+        and len(row.cells) == 1
         and row.cells[0].rowspan == 1
         and row.cells[0].column_start in {None, 0}
         and row.cells[0].colspan >= width

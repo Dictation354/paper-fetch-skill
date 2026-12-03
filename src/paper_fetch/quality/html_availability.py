@@ -24,6 +24,7 @@ from ..extraction.html.signals import (
 )
 from ..models import classify_article_content, filtered_body_sections
 from ..models.schema import Section
+from ..providers.html_springer_nature import springer_article_roots
 from ..reason_codes import (
     ABSTRACT_ONLY,
     ACCESS_PAGE_URL,
@@ -523,6 +524,19 @@ def _assess_html_input(
     resolved_container_text_length = assessment.container_text_length
     resolved_container_evidence = assessment.container_evidence
     structure_soup = _resolve_structure_soup(assessment, page_soup)
+    confirmed_sections = assessment.confirmed_body_sections
+    # Check the unmodified reading column when a standalone caller supplies
+    # the whole page without the publisher's source roles.
+    empty_springer_main = False
+    if (
+        confirmed_sections is None
+        and not assessment.section_hints
+        and assessment.provider == "springer"
+        and structure_soup is page_soup
+        and structure_soup is not None
+    ):
+        roots = springer_article_roots(structure_soup)
+        empty_springer_main = bool(roots and roots[1] and roots[1].css.match(":empty"))
     analyzed_html = structure_soup is not None
     if structure_soup is not None:
         reusing_page_soup = structure_soup is page_soup
@@ -568,16 +582,19 @@ def _assess_html_input(
         or (structure.substantive_article_container and not synthetic_page_wrapper)
         or structure.substantive_body_container
     )
-    if assessment.confirmed_body_sections is None:
+    abstract = normalize_text(assessment.metadata.get("abstract"))
+    if confirmed_sections is None:
         metrics = body_metrics(
             assessment.markdown_text,
             assessment.metadata,
             section_hints=assessment.section_hints,
         )
-    else:
-        sections = assessment.confirmed_body_sections
+        if empty_springer_main and not structure.body_paragraph_count:
+            confirmed_sections = []
+            abstract = metrics["abstract_text"]
+    if confirmed_sections is not None:
+        sections = confirmed_sections
         paragraphs = [p for s in sections for p in s.text.split("\n\n") if p.strip()]
-        abstract = normalize_text(assessment.metadata.get("abstract"))
         metrics = _body_metrics_from_blocks(
             {
                 "body_text": "\n\n".join(paragraphs),

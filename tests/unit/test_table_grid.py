@@ -177,6 +177,18 @@ def test_full_width_groups_are_normalized_without_layout_degradation() -> None:
     assert not normalized.layout_degraded
 
 
+def test_equal_source_header_cells_are_distinct_from_a_rowspan() -> None:
+    table = _normalized_xml_table(
+        """<table><thead>
+        <tr><th>Stage</th><th>Stage</th><th rowspan="2">Stage</th></tr>
+        <tr><th>Stage</th><th>Time</th></tr>
+        </thead><tbody><tr><td>A</td><td>5</td><td>B</td></tr></tbody></table>"""
+    )
+
+    assert table.headers == ("Stage / Stage", "Stage / Time", "Stage")
+    assert table.rows == (("A", "5", "B"),)
+
+
 def test_overlapping_named_columns_fall_back_without_dropping_cell_text() -> None:
     normalized = _normalized_xml_table(
         """

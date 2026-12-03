@@ -8,7 +8,7 @@ from dataclasses import asdict, replace
 from typing import Any
 from urllib.parse import quote, unquote, urljoin, urlparse
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..extraction.html._metadata import parse_html_metadata, raw_html_meta_values
 from ..extraction.html.assets.figures import _figure_assets_from_soup_node
@@ -91,7 +91,7 @@ IOP_EXTRACTION_CLEANUP_SELECTORS = (
     ".article-abstract > #articleId.hide",
     ".article-abstract > .export-options",
     ".linked-articles--issue-nav",
-    ".wd-jnl-art-license",
+    ".article-content > .wd-jnl-art-license > img.jnl-art-license__logo",
     ".references .article-references__title > button.reveal-trigger.article-references[aria-controls='references-wrapper']",
     "#references-wrapper > .loading-icon",
     ".panzoom-container > .zoom-tools",
@@ -561,7 +561,14 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
             )
         )
     evidence: list[Section] = []
-    sections = _author_sections(soup, source_url)
+    sections = []
+    for notice in soup.select(
+        "#page-content .article-head > .linked-articles:not(.linked-articles--issue-nav) > p:has(a[href])"
+    ):
+        sections.extend(
+            render_source_sections(notice, kind="front_matter", source_url=source_url)
+        )
+    sections.extend(_author_sections(soup, source_url))
     sections.extend(
         render_source_sections(
             column,
@@ -948,6 +955,37 @@ def _remove_iop_figure_download_controls(container: Tag) -> None:
 
 def _remove_iop_article_chrome(container: Tag) -> None:
     _remove_iop_figure_download_controls(container)
+    attribution = (
+        "Any further distribution of this work must maintain attribution to the author(s) "
+        "and the title of the work, journal citation and DOI."
+    )
+    for panel in container.select(".article-content > .wd-jnl-art-license"):
+        panel["data-paper-fetch-section-kind"] = "back_matter"
+        for p in panel.select(":scope > .media-body > p"):
+            if p.string and p.string.parent is p and p.string.strip() == attribution:
+                p.string.extract()
+                continue
+            link = p.select_one(":scope > a.webref[href]")
+            if link is None:
+                continue
+            before, after = link.previous_sibling, link.next_sibling
+            if (
+                isinstance(before, NavigableString)
+                and before.strip()
+                == "Original content from this work may be used under the terms of the"
+                and re.fullmatch(
+                    r"https?://creativecommons\.org/licenses/by/[34]\.0/", link["href"]
+                )
+                and re.fullmatch(
+                    r"Creative Commons Attribution [34]\.0 licen[cs]e",
+                    link.get_text(strip=True),
+                )
+                and isinstance(after, NavigableString)
+                and after.startswith(".")
+            ):
+                before.extract()
+                link.decompose()
+                after.replace_with(after[1:].removeprefix(" " + attribution))
     for node in container.select(", ".join(IOP_EXTRACTION_CLEANUP_SELECTORS)):
         if node.parent is not None:
             node.decompose()

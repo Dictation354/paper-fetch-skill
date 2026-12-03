@@ -8,7 +8,7 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 20163
+token_estimate: 20290
 ---
 
 # First report of <i>Plesiochelys etalloni</i> and <i>Tropidemys langii</i> from the Late Jurassic of the UK and the palaeobiogeography of plesiochelyid turtles
@@ -32,6 +32,8 @@ Sandra D. Chapman
 ## Abstract
 
 Plesiochelyidae is a clade of relatively large coastal marine turtles that inhabited the shallow epicontinental seas that covered western Europe during the Late Jurassic. Although the group has been reported from many deposits, the material is rarely identified at the species level. Here, we describe historical plesiochelyid material from the Kimmeridge Clay Formation of England and compare it with contemporaneous localities from the continent. An isolated basicranium is referred to the plesiochelyid *Plesiochelys etalloni* based notably on the presence of a fully ossified pila prootica. This specimen represents the largest individual known so far for this species and is characterized by remarkably robust features. It is, however, uncertain whether this represents an ontogenetic trend towards robustness in this species, some kind of specific variation (temporal, geographical or sexual), or an abnormal condition of this particular specimen. Four other specimens from the Kimmeridge Clay are referred to the plesiochelyid *Tropidemys langii*. This contradicts a recent study that failed to identify this species in this formation. This is the first time, to the best of our knowledge, that the presence of *Plesiochelys etalloni* and *Tropidemys langii* is confirmed outside the Swiss and French Jura Mountains. Our results indicate that some plesiochelyids had a wide palaeobiogeographic distribution during the Kimmeridgian.
+
+**Subjects:** [biology](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=biology), [earth sciences](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=earth+sciences), [evolution](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=evolution), [palaeontology](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=palaeontology), [taxonomy and systematics](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=taxonomy+and+systematics)
 
 ## 1. Introduction
 

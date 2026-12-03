@@ -6,12 +6,14 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16335
+token_estimate: 16355
 ---
 
 # Lightning and Radar Measures of Mixed-Phase Updraft Variability in Tracked Storms during the TRACER Field Campaign in Houston, Texas
 
 **Eric C. Bruning** Texas Tech University, Lubbock, Texas
+
+[https://orcid.org/0000-0003-1959-442X](https://orcid.org/0000-0003-1959-442X)
 
 **Kelcy N. Brunner** Texas Tech University, Lubbock, Texas
 

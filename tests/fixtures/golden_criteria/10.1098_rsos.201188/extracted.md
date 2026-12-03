@@ -8,7 +8,7 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15655
+token_estimate: 15784
 ---
 
 # Learning agents in Black–Scholes financial markets
@@ -36,6 +36,8 @@ Georgios Piliouras
 ## Abstract
 
 Black–Scholes (BS) is a remarkable quotation model for European option pricing in financial markets. Option prices are calculated using an analytical formula whose main inputs are strike (at which price to exercise) and volatility. The BS framework assumes that volatility remains constant across all strikes; however, in practice, it varies. How do traders come to learn these parameters? We introduce natural agent-based models, in which traders update their beliefs about the true implied volatility based on the opinions of other agents. We prove exponentially fast convergence of these opinion dynamics, using techniques from control theory and leader-follower models, thus providing a resolution between theory and market practices. We allow for two different models, one with feedback and one with an unknown leader.
+
+**Subjects:** [complexity](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=complexity), [mathematical finance](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=mathematical+finance), [mathematical modelling](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=mathematical+modelling), [mathematics](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=mathematics), [physics](https://royalsocietypublishing.org/rsos/search-results?f_Subjects=physics)
 
 ## 1 Introduction
 

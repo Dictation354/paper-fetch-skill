@@ -2,6 +2,7 @@
 
 from urllib.parse import urljoin
 
+import pytest
 from bs4 import BeautifulSoup
 
 from tests.golden_corpus import golden_corpus_fixture_for_doi
@@ -109,3 +110,98 @@ def test_joint_contribution_note_identifies_authors_from_its_own_references():
         visible_markdown(article.to_ai_markdown(max_tokens="full_text")).count(expected)
         == 1
     )
+
+
+@pytest.mark.parametrize(
+    "doi,selector",
+    [
+        ("10.1126/science.ady3136", ".card[role=listitem] > .card-related"),
+        (
+            "10.1126/science.aeg3511",
+            ".card-related__wrapper > .card-related[role=listitem]",
+        ),
+    ],
+)
+def test_related_panel_preserves_adjacent_research_notes(tmp_path, doi, selector):
+    from dataclasses import replace
+
+    from tests.golden_corpus import build_article_from_fixture as replay
+
+    fixture = golden_corpus_fixture_for_doi(doi)
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    card = source.select_one(f'[data-core-wrapper="content"] > .related {selector}')
+    suggested = card.select_one(".card-title a").get_text(" ", strip=True)
+    eletter = source.select_one(".related-item.has-eletter .related-item__heading")
+    original = build_article_from_fixture(fixture)
+    original_md = visible_markdown(original.to_ai_markdown(max_tokens="full_text"))
+    assert (
+        suggested not in original_md
+        and eletter.get_text(" ", strip=True) not in original_md
+    )
+
+    notes = [
+        "The calibration table accompanies this update.",
+        "Only the second series was revised.",
+    ]
+    for insert, value in zip(
+        (card.insert_before, card.insert_after), notes, strict=True
+    ):
+        paragraph = source.new_tag("p")
+        paragraph.string = value
+        insert(paragraph)
+    path = tmp_path / "original.html"
+    path.write_text(str(source))
+    binding = dict(fixture.baseline_input, path=str(path))
+    article = replay(
+        replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+    )
+    (retained,) = [s for s in article.sections if notes[0] in s.text]
+    assert retained.kind == "back_matter" and notes[1] in retained.text
+    md = visible_markdown(article.to_ai_markdown(max_tokens="full_text"))
+    assert md.count(notes[0]) == md.count(notes[1]) == 1
+    assert md.index(notes[0]) < md.index(notes[1])
+    assert suggested not in md and eletter.get_text(" ", strip=True) not in md
+
+
+def test_named_references_section_keeps_numbered_research_paragraphs(tmp_path):
+    from dataclasses import replace
+
+    from tests.golden_corpus import build_article_from_fixture as replay
+
+    fixture = golden_corpus_fixture_for_doi("10.1126/sciadv.abj3309")
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    owner = source.select_one("#sec-2-2")
+    paragraphs = owner.select(':scope > [role="paragraph"]')
+    expected = [" ".join(p.get_text().split()) for p in paragraphs]
+    assert len(expected) == 2
+    canonical = build_article_from_fixture(fixture)
+    assert canonical.references
+    owner["data-title"] = "References"
+    owner.h3.string = "References"
+    for p in paragraphs:
+        p.name = "p"
+        p.wrap(source.new_tag("li")).wrap(source.new_tag("ol"))
+    path = tmp_path / "original.html"
+    path.write_text(str(source))
+    article = replay(
+        replace(
+            fixture,
+            sample=dict(
+                fixture.sample,
+                baseline_input=dict(fixture.baseline_input, path=str(path)),
+            ),
+        )
+    )
+    assert article.references == canonical.references
+    for item in expected:
+        assert any(
+            item in visible_markdown(s.text)
+            for s in article.sections
+            if s.kind == "body"
+        )
+    for references in ("none", "all"):
+        visible = visible_markdown(
+            article.to_ai_markdown(include_refs=references, max_tokens="full_text")
+        )
+        assert all(visible.count(item) == 1 for item in expected)
+        assert visible.index(expected[0]) < visible.index(expected[1])

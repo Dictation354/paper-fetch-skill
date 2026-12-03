@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18000
+token_estimate: 18027
 ---
 
 # Dryland sensitivity to climate change and variability using nonlinear dynamics
@@ -136,6 +136,11 @@ The authors declare no competing interest.
 Appendix 01 (PDF)
 
 [pnas.2305050120.sapp.pdf, PDF (1.59 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2305050120/suppl_file/pnas.2305050120.sapp.pdf)
+
+#### Classifications
+
+1. [Biological Sciences](https://www.pnas.org/topic/bio-sci)
+2. [Ecology](https://www.pnas.org/topic/eco)
 
 #### Notes
 

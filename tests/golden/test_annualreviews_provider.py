@@ -111,6 +111,38 @@ def test_markdown_contract_structure_fixture() -> None:
     assert "Download as PowerPoint" not in markdown
 
 
+def test_section_divider_titles_keep_source_case_and_order():
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import build_article_from_fixture
+
+    fixture = golden_corpus_fixture_for_doi(HTML_DOI)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    titles = [
+        title.get_text(" ", strip=True)
+        for title in source.select(
+            "#itemFullTextId .sectionDivider > .tl-main-part.title"
+        )
+        if title.get_text(" ", strip=True).casefold()
+        in {
+            "summary points",
+            "future issues",
+            "disclosure statement",
+            "acknowledgments",
+        }
+    ]
+    assert len(titles) == 4
+    article = build_article_from_fixture(fixture)
+    assert [
+        section.heading for section in article.sections if section.heading in titles
+    ] == titles
+    markdown = article.to_ai_markdown(max_tokens="full_text")
+    assert [
+        line[3:]
+        for line in markdown.splitlines()
+        if line.startswith("## ") and line[3:] in titles
+    ] == titles
+
+
 def test_markdown_contract_table_fixture() -> None:
     # markdown-review: purpose=table doi=10.1146/annurev-control-030123-013355
     markdown = _render_markdown_for_fixture(HTML_DOI)

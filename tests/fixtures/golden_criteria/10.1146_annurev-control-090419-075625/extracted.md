@@ -455,11 +455,11 @@ Throughout the learning-based MPC techniques discussed in this review, general c
 
 Learning-based MPC has been demonstrated to result in competitive high-performance control systems and has the potential to reduce modeling and engineering effort in controller design. Recent successes and growing interest should motivate the further development of a systematic body of theory, advanced methodologies, and computational methods that can establish learning-based MPC as a powerful tool, bringing the large potential of learning into safety-critical control applications.
 
-## Disclosure Statement
+## disclosure statement
 
 The authors are not aware of any affiliations, memberships, funding, or financial holdings that might be perceived as affecting the objectivity of this review.
 
-## Acknowledgments
+## acknowledgments
 
 The authors would like to acknowledge support from the Swiss National Science Foundation under grant number PP00P2\_157601/1.
 

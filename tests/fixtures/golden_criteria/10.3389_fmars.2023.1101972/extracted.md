@@ -8,10 +8,14 @@ source: "frontiers_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9933
+token_estimate: 9954
 ---
 
 # Ocean acidification and warming modify stimulatory benthos effects on sediment functioning: An experimental study on two ecosystem engineers
+
+## Affiliations
+
+Biology Department, Marine Biology Research Group, Ghent University, Gent, Belgium
 
 ## Author notes
 

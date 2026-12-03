@@ -8,10 +8,46 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9977
+token_estimate: 10400
 ---
 
 # A merged continental planetary boundary layer height dataset based on high-resolution radiosonde measurements, ERA5 reanalysis, and GLDAS
+
+## Alternative title
+
+A merged continental planetary boundary layer height dataset
+
+Jianping Guo: [ORCID 0000-0001-8530-8976](https://orcid.org/0000-0001-8530-8976)
+
+Tianmeng Chen: [ORCID 0000-0002-1564-7013](https://orcid.org/0000-0002-1564-7013)
+
+Kaixu Bai: [ORCID 0000-0002-6529-712X](https://orcid.org/0000-0002-6529-712X)
+
+Jason B. Cohen: [ORCID 0000-0002-9889-8175](https://orcid.org/0000-0002-9889-8175)
+
+## Affiliations
+
+Jianping Guo, Tianmeng Chen, Yuping Sun, Ning Li, Jingyan Wu, Jian Li, Panmao Zhai: 1 State Key Laboratory of Severe Weather, Chinese Academy of Meteorological Sciences, Beijing 100081, China
+
+Jian Zhang: 2 Hubei Subsurface Multi-scale Imaging Key Laboratory, Institute of Geophysics and Geomatics, China University of Geosciences, Wuhan 430074, China
+
+Kaixu Bai: 3 Key Laboratory of Geographic Information Science (Ministry of Education), School of Geographic Sciences, East China Normal University, Shanghai 200241, China
+
+Jia Shao: 4 College of Informatics, Huazhong Agricultural University, Wuhan 430070, China
+
+Rui Li: 5 Ministry of Education Key Laboratory for Earth System Modeling, Department of Earth System Science, Tsinghua University, Beijing 100084, China
+
+Qiyun Guo: 6 Meteorological Observation Center, China Meteorological Administration, Beijing 100081, China
+
+Jason B. Cohen: 7 School of Environment and Spatial Informatics, China University of Mining and Technology, Xuzhou, China
+
+Xiaofeng Xu: 8 China Meteorological Administration, Beijing 100081, China
+
+Fei Hu: 9 State Key Laboratory of Atmospheric Boundary Layer Physics and Atmospheric Chemistry, Institute of Atmospheric Physics, Beijing 100029, China
+
+## Author notes
+
+Jianping Guo, Jia Shao: These authors contributed equally to this work.
 
 ## Correspondence
 

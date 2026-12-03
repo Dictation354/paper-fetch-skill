@@ -109,22 +109,35 @@ def keyword_groups(panel: Tag) -> list[Tag]:
     ]
 
 
-def extract_keywords(html_text: str) -> list[str]:
-    soup = BeautifulSoup(html_text, choose_parser())
+def take_keywords(container: Tag) -> list[str]:
     keywords: list[str] = []
-    for panel in soup.select("#html-keywords"):
+    for panel in container.select("#html-keywords"):
         for group in keyword_groups(panel):
-            for label in group.select("#html-keywords-title"):
+            for label in group.select(":scope > #html-keywords-title"):
                 label.decompose()
-            if links := group.find_all("a"):
-                extend_unique(
-                    keywords, [node.get_text(" ", strip=True) for node in links]
-                )
-            else:
-                text = normalize_text(group.get_text(" ", strip=True))
+            links = group.select(
+                ":scope > a.html-keywords-link, :scope > a[href^='/search?q=']"
+            )
+            if links:
+                for link in links:
+                    extend_unique(keywords, [normalize_text(link.get_text())])
+                    link.decompose()
+                for separator in list(group.children):
+                    if (
+                        isinstance(separator, NavigableString)
+                        and separator.strip() == ";"
+                    ):
+                        separator.extract()
+            elif group.find(True) is None:
+                text = normalize_text(group.get_text())
                 text = re.sub(r"^Keywords\s*:?\s*", "", text, flags=re.IGNORECASE)
                 extend_unique(keywords, re.split(r"\s*;\s*", text))
+                group.clear()
     return keywords
+
+
+def extract_keywords(html_text: str) -> list[str]:
+    return take_keywords(BeautifulSoup(html_text, choose_parser()))
 
 
 __all__ = [

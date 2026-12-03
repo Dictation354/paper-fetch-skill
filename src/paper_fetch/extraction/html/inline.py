@@ -255,6 +255,10 @@ def html_inline_tokens(
         ]
         ambiguous = (
             "![" in body
+            or (
+                "*" in body
+                and any("*" in tex for tex in protect_markdown_math(body)[1].values())
+            )
             or _node_name(node.parent) in {"em", "i", "strong", "b"}
             or node.find(["em", "i", "strong", "b"]) is not None
             or any(

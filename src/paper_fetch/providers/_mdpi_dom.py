@@ -40,7 +40,7 @@ from ._html_section_markdown import (
     render_retained_text_from_html,
     source_selector,
 )
-from ._mdpi_references import keyword_groups
+from ._mdpi_references import take_keywords
 
 MDPI_NOISE_PROFILE = "mdpi"
 
@@ -423,18 +423,16 @@ def _mark_article_regions(container: Tag) -> None:
     for node in container.select(", ".join(_ABSTRACT_SELECTORS)):
         node["data-paper-fetch-section-kind"] = "abstract"
     for panel in container.select("#html-keywords"):
-        for group in keyword_groups(panel):
-            group.decompose()
-        if panel.parent is not None:
-            panel["data-paper-fetch-section-kind"] = "front_matter"
-            for label in panel.select(".html-gwd-group > #html-keywords-title"):
-                label.name = "span"
+        panel["data-paper-fetch-section-kind"] = "front_matter"
+        for label in panel.select(".html-gwd-group > #html-keywords-title"):
+            label.name = "span"
     mark_source_selectors(container)
 
 
 def article_dom(
     soup: BeautifulSoup, source_url: str
-) -> tuple[Tag, list[dict[str, str | None]]]:
+) -> tuple[Tag, list[dict[str, str | None]], list[str]]:
+    from ._mdpi_authors import append_author_details
     from ._mdpi_references import extract_references
 
     container = _select_article_container(soup)
@@ -463,6 +461,7 @@ def article_dom(
         )
         if _href_fragment(str(link["href"])) in popup_ids
     ]
+    keywords = take_keywords(container)
     prepare_retained_object_links(soup, source_url, aliases=aliases)
     if not source_url:
         for link in container.select('a[href^="#"]'):
@@ -482,6 +481,7 @@ def article_dom(
     legacy_body = container.select_one(".html-body")
     article = soup.new_tag("article")
     article["data-paper-fetch-source"] = source_selector(container)
+    append_author_details(article, soup, container)
     affiliation = soup.select_one('[data-testid="article-affiliations-section"]')
     if affiliation:
         _complete_collapsed_affiliations(soup, affiliation)
@@ -508,7 +508,7 @@ def article_dom(
     staging = BeautifulSoup("", choose_parser())
     staging.append(article)
     _normalize_mdpi_dom(article)
-    return article, refs
+    return article, refs, keywords
 
 
 def _append_mdpi_external_viewers(

@@ -8,10 +8,18 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13814
+token_estimate: 13854
 ---
 
 # Hydrological drought forecasts using precipitation data depend on catchment properties and human activities
+
+### Samuel Jonson Sutanto
+
+[ORCID: orcid.org/0000-0003-4903-6445](https://orcid.org/0000-0003-4903-6445)
+
+### Inge de Graaf
+
+[ORCID: orcid.org/0000-0001-7748-868X](https://orcid.org/0000-0001-7748-868X)
 
 ## Abstract
 
@@ -194,7 +202,7 @@ The authors declare no competing interests.
 
 ## References (72 total, showing 72)
 
-1. Georgi, B. et al. Urban adaptation to climate change in europe: Challenges and opportunities for cities together with supportive national and european policies. *Tech. Rep. EEA* http://www.eea.europa.eu/publications/urban-adaptation-to-climate-change (2012).
+1. Georgi, B. et al. Urban adaptation to climate change in europe: Challenges and opportunities for cities together with supportive national and european policies. *Tech. Rep. EEA* [http://www.eea.europa.eu/publications/urban-adaptation-to-climate-change](http://www.eea.europa.eu/publications/urban-adaptation-to-climate-change) (2012).
 
 2. Van Loon, A. F. & Laaha, G. Hydrological drought severity explained by climate and catchment characteristics. *J. Hydrol.* **526**, 3–14 (2015). https://doi.org/10.1016/j.jhydrol.2014.10.059
 
@@ -282,7 +290,7 @@ The authors declare no competing interests.
 
 44. Du, Y., Clemenzi, I. & Pechlivanidis, I. G. Hydrological regimes explain the seasonal predictability of streamflow extremes. *Environ. Res. Lett.* **18**, 094060 (2023). https://doi.org/10.1088/1748-9326/acf678
 
-45. WMO. Standardized precipitation index user guide. *WMO Rep. 1090, 24pp* https://library.wmo.int/records/item/39629-standardized-precipitation-index-user-guide (2012).
+45. WMO. Standardized precipitation index user guide. *WMO Rep. 1090, 24pp* [https://library.wmo.int/records/item/39629-standardized-precipitation-index-user-guide](https://library.wmo.int/records/item/39629-standardized-precipitation-index-user-guide) (2012).
 
 46. Bachmair, S., Kohn, I. & Stahl, K. Exploring the link between drought indicators and impacts. *Nat. Hazards Earth Syst. Sci.* **15**, 1381–1397 (2015). https://doi.org/10.5194/nhess-15-1381-2015
 
@@ -298,7 +306,7 @@ The authors declare no competing interests.
 
 52. Johnson, S. J. et al. Seas5: the new ecmwf seasonal forecast system. *Geosci. Model Dev.* **12**, 1087–1117 (2019). https://doi.org/10.5194/gmd-12-1087-2019
 
-53. Hersbach, H. et al. Global reanalysis: goodbye era-interim, hello era5. *ECMWF Newsletter No. 159* https://doi.org/10.21957/vf291hehd7 (2019).
+53. Hersbach, H. et al. Global reanalysis: goodbye era-interim, hello era5. *ECMWF Newsletter No. 159* [https://doi.org/10.21957/vf291hehd7](https://doi.org/10.21957/vf291hehd7) (2019).
 
 54. Wanders, N. et al. Development and evaluation of a pan-european multimodel seasonal hydrological forecasting system. *J. Hydrometeorol.* **20**, 99–115 (2019). https://doi.org/10.1175/jhm-d-18-0040.1
 
@@ -312,7 +320,7 @@ The authors declare no competing interests.
 
 59. Lavers, D. A., Simmons, A., Vamborg, F. & Rodwell, M. J. An evaluation of era5 precipitation for climate monitoring. *Q. J. R. Meteorol. Soc.* **148**, 3152–3165 (2022). https://doi.org/10.1002/qj.4351
 
-60. Stockdale, T., Johnson, S., Ferranti, L., Balmaseda, M. & Briceag, S. Ecmwf’s new long-range forecasting system seas5. *ECMWF Newsletter No. 154* https://doi.org/10.21957/tsb6n1 (2018).
+60. Stockdale, T., Johnson, S., Ferranti, L., Balmaseda, M. & Briceag, S. Ecmwf’s new long-range forecasting system seas5. *ECMWF Newsletter No. 154* [https://doi.org/10.21957/tsb6n1](https://doi.org/10.21957/tsb6n1) (2018).
 
 61. Pappenberger, F., Thielen, J. & del Medico, M. The impact of weather forecast improvements on large scale hydrology: analysing a decade of forecasts of the european flood alert system. *Hydrol. Process.* **25**, 1091–1113 (2011). https://doi.org/10.1002/hyp.7772
 

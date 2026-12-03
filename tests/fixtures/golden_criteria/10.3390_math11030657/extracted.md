@@ -6,10 +6,20 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 19772
+token_estimate: 19801
 ---
 
 # Are State-Owned Enterprises Really Ineffective? An Empirical Study Based on Stochastic Frontier Analysis
+
+Chao Liu<sup>1</sup>
+
+Jiaye Lu<sup>1</sup>
+
+Ding Li<sup>2,\*</sup>
+
+Mengyao Jia<sup>1</sup>
+
+Kunru Han<sup>1</sup>
 
 <sup>1</sup>
 

@@ -8,10 +8,26 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11816
+token_estimate: 12076
 ---
 
 # Figure Text Extraction in Biomedical Literature
+
+## Running title
+
+FigTExT: Figure Text Extraction Tool
+
+## Affiliations
+
+Daehyun Kim, Hong Yu: Department of Health Science, University of Wisconsin-Milwaukee, Milwaukee, Wisconsin, United States of America
+
+## Editors
+
+Vladimir N. Uversky: Editor
+
+## Affiliations
+
+Vladimir N. Uversky: University of South Florida College of Medicine, United States of America
 
 ## Correspondence
 
@@ -51,7 +67,7 @@ Most approaches to figure mining focus on extracting localization features from 
 
 Biomedical figure text, that is, text appearing in biomedical figures is important for understanding the meaning of figures. However, few approaches have been developed for extracting text from figures. Figure 1 shows representative examples of biomedical figure text, including biomedical named entities (e.g., tissue, species, chemical, and gene or protein names) and function descriptions (e.g., “DNA binding domain”). Such examples show the potential value that figure text has for biomedical figure mining but also suggest some of the challenges of such work, which will be discussed below.
 
-**Figure 1**
+**[Figure 1](https://doi.org/10.1371/journal.pone.0015338.g001)**
 
 Examples of figure text in figures.
 
@@ -69,7 +85,7 @@ In this study, we first evaluated the performance of an off-the-shelf OCR tool. 
 
 As shown in Figure 2, FigTExT has three components: *image preprocessing*, *character recognition*, and *text correction*. *Image preprocessing* enhances not only text region detection by improving image contrast and determining the gray level of figure texts, but also image quality by up-sampling. FigTExT adapts an off-the-shelf OCR tool on the improved text localization for *character recognition*. For *text correction*, FigTExT first corrects misrecognized characters using a figure-specific lexicon and then refines the corrected result to filter out some spurious corrections.
 
-**Figure 2**
+**[Figure 2](https://doi.org/10.1371/journal.pone.0015338.g002)**
 
 FigTExT (Figure Text Extraction Tool).
 
@@ -85,7 +101,7 @@ Text localization detects text regions in images. In this study, we adapted Gato
 
 We developed the contrast stretching transformation \[25\] as shown in Figure 3(a) to enhance the contrast of figure texts. However, the transformation can enhance the contrast of both non-text regions and text regions, and as a result, may lead to false localizations. For this work, our strategy was to enhance only the contrast of text regions and ignore non-text regions. Since we found that the gray-level of black text in our figure data (256 gray-level images) was usually lower than 10, and that of the white text was higher than 230, we modified the contrast-stretching transformation by setting a<sub>1</sub> = 10 and a<sub>2</sub> = 230 to lower and raise the gray-level of black text and white text, respectively, while preserving the contrast of non-text regions, as shown in Figure 3(b).
 
-**Figure 3**
+**[Figure 3](https://doi.org/10.1371/journal.pone.0015338.g003)**
 
 Contrast enhancement using modified contrast stretching transformation.
 
@@ -105,7 +121,7 @@ To determine the gray-level of figure texts, we computed the average gray-level 
 
 Once the contrast was enhanced and the gray-level of the figure texts was determined, we adapted Gatos et al.'s approach to first obtain the binary image (Figure 4(b)) of the input image (Figure 4(a)) and then extract foreground objects (Figure 4(c)) according to the gray-level of the figure texts. Rather than identifying regions of foreground objects as others have done \[17\], \[19\], we extracted strong edges of foreground objects and then identified a set of connected components. This approach is motivated by the fact that figure text usually has a high contrast with its background due to the contrast stretching transformation in Figure 3(b). To detect character regions, we first applied geometrical constraints (e.g., size and aspect ratio of a character) to remove non-text regions. We then merged adjacent characters into the same text region with a morphological technique (Figure 4(d)). We first evaluated the performance of the text localization prior to applying it for FigTExT. To this end, we manually extracted 2,856 original text regions from 73 figure images randomly selected from the open-access articles deposited in PubMed Central. We then counted the number of correctly detected text regions (*N<sub>c</sub>*), the number of incorrectly detected text regions (*N<sub>f</sub>*), and the number of missed text regions (*N<sub>m</sub>*). Recall is computed as *N<sub>c</sub>*/(*N<sub>c</sub>*+*N<sub>m</sub>*); precision as *N<sub>c</sub>*/(*N<sub>c</sub>*+*N<sub>f</sub>*) and F1-score as the harmonic mean of recall and precision. Our evaluation results showed that our figure text localization attained approximately 84% precision, 98% recall, and 90% F1-score.
 
-**Figure 4**
+**[Figure 4](https://doi.org/10.1371/journal.pone.0015338.g004)**
 
 Figure text localization.
 
@@ -143,7 +159,7 @@ Lexicon-based approaches require the identification of a specific lexicon (or wo
 
 ED measures the minimum number of edit operations (i.e., insertion, deletion, or substitution of a single character) required to transform one word into another word: the lower an ED, the higher the similarity between two words. Figure 5 shows an example in which we applied ED to compute the number of edit operations between the recognized word, *w*="antlsnze”, and its candidates, *c<sub>i</sub>*="antisense” and *c<sub>j</sub>*="antiserum.” Three edit operations (i.e., two substitutions and one insertion) are required to transform “antlsnze” to “antisense,” while five edit operations (i.e., four substitutions and one insertion) are required to transform “antlsnze” to “antiserum.” Therefore, according to ED, “antisense” has a higher similarity than “antiserum” to the recognized form “antlsnze” and is thus more likely to be the original form.
 
-**Figure 5**
+**[Figure 5](https://doi.org/10.1371/journal.pone.0015338.g005)**
 
 Example of edit distance (i.e., *Levenshtein* distance).
 
@@ -155,7 +171,7 @@ LCS identifies the longest subsequence common to a set of words. A subsequence i
 
 Similar to LCS, MSA also identifies regions of similarity between a word and a set of words. In contrast to LCS, however, it provides a gap penalty as well as match and mismatch scores to contribute to the overall score of alignments with a higher MSA score indicating a greater degree of similarity between the words. In this study, we assigned a positive match score (2), a negative mismatch score (−1), and a negative gap penalty (−2). Figure 6 shows an example in which MSA was used to compute the similarity of *w* with respect to *c<sub>i</sub>* and *c<sub>j</sub>* in Figure 5. As shown in Figure 6, there were 6 matching characters, 2 mismatched characters, and 1 gap between *w* and *c<sub>i</sub>*; thus, MSA provides a value of 8. On the other hand, there were 4 matching characters, 4 mismatched characters, and 1 gap between *w* and *c<sub>j</sub>*; thus, MSA provides a value of only 2. Therefore, similar to ED and LCS, MSA selects “antisense” as the original form misrecognized by OCR as “antlsnze.”
 
-**Figure 6**
+**[Figure 6](https://doi.org/10.1371/journal.pone.0015338.g006)**
 
 Example of multiple sequence alignment.
 
@@ -207,7 +223,7 @@ Figure text incorporates both word characters and other symbols. To simplify the
 
 As shown in Table 1, using the OCR tool alone attained only 36.6% precision, 19.3% recall, and 25.3% F1-score for figure text extraction. When text localization was applied prior to the application of the OCR tool, the performance was only slightly improved; this may be due to the fact that figure texts in the localized text regions were still of too poor a quality to be correctly recognized by the OCR tool. In contrast, when image up-sampling was applied prior to the application of the OCR tool, the performance improved, attaining 37.3% precision, 31.1% recall, and 33.9% F1-score, which was, respectively, 0.7%, 11.8%, and 8.6% (absolute value) higher than the performance of the OCR tool alone. Interestingly, when we integrated both text localization and image up-sampling – we applied text localization first and then added image up-sampling – both recall and F1-score values further increased by 24.8% and 10.8%, respectively (absolute value), attaining the final scores of 37.2% precision, 55.9% recall, and 44.7% F1-score, which is, respectively, 0.6%, 36.6%, and 19.4% (absolute value) higher than the results of applying the OCR tool alone.
 
-Table 1
+[Table 1](https://doi.org/10.1371/journal.pone.0015338.t001)
 
 Results of text localization and up-sampling prior to the application of the OCR tool.
 
@@ -224,7 +240,7 @@ We evaluated text correction on three similarity metrics: ED, LCS and MSA, as we
 
 As shown in Table 2, of all four figure-specific lexicons, ED outperformed both LCS and MSA, and MSA outperformed LCS. With figure captions, for example, the performances of ED, LCS, and MSA were 48.2%, 27.4%, and 38.1% F1-score, respectively.
 
-Table 2
+[Table 2](https://doi.org/10.1371/journal.pone.0015338.t002)
 
 Performance of FigTExT for four figure-specific lexicons.
 
@@ -238,7 +254,7 @@ Of the four types of lexicons, caption+associated text outperformed all three ot
 
 As described earlier, we developed methods in text correction refinement to prevent inaccurate out-of-lexicon text correction. As shown in Table 3, the refinement approaches increased the performance of LCS and MSA. On the other hand, the performance of ED decreased, although it still outperformed LCS and MSA. Similar to the results shown in Table 2, caption+associated text remained as the best performing lexicon.
 
-Table 3
+[Table 3](https://doi.org/10.1371/journal.pone.0015338.t003)
 
 Performance of FigTExT for four figure-specific lexicons with refinement.
 
@@ -252,7 +268,7 @@ Performance of FigTExT for four figure-specific lexicons with refinement.
 
 We evaluated whether the performance of FigTExT related to word length. Figure 7(a) plots character accuracy as a function of word length. The plot is based on the best system (ED+caption+associated text) in Table 3 because it has the highest recall. As shown in Figure 7(a), the overall character accuracy of the baseline system (i.e., No correction in Figure 7(a)) was 79.2% and its variance 0.9%. The results show that FigTeXT's performance does not depend on word length. ED attained 81.7% overall character accuracy, which is 2.5% higher than the baseline system. In contrast to ED, LCS and MSA attained 75.5% and 78.8% overall character accuracies, which is 3.7% and 0.4% lower, respectively, than the baseline system.
 
-**Figure 7**
+**[Figure 7](https://doi.org/10.1371/journal.pone.0015338.g007)**
 
 Performance of FigTExT in terms of character and term accuracies.
 
@@ -266,7 +282,7 @@ Figure 7(b) shows the word accuracy (in contrast to character accuracy) of FigTE
 
 Table 4 shows the results of inter-rater agreement on identifying important figure texts. The pairwise agreement of the three annotators A, B, and C showed a kappa value of 0.911, 0.936 and 0.563 for *A* and *B*, *B* and *C,* and *A* and *C,* respectively. The lower agreement between *A* and *C* was due to *C* selecting much more important figure texts.
 
-Table 4
+[Table 4](https://doi.org/10.1371/journal.pone.0015338.t004)
 
 Inter-rater agreement and its kappa value on important figure text (95% confidence).
 
@@ -278,7 +294,7 @@ Inter-rater agreement and its kappa value on important figure text (95% confiden
 
 With the best FigTExT system (ED+caption+associated text) as shown in Table 2, we evaluated the system on important figure texts. As shown in Table 5, the joint *A* and *B* data led to the highest number of figure texts comparing to other pairs. However, its precision, recall, and F1-score presented the lowest values. In contrast, the joint *A* and *C* text sets resulted in the lowest number of figure texts and resulted in the best performance: an F1-score of 77%. The three domain experts annotated a combined set of 757 important figure texts, for which FigTExT performed with 73.0% precision, 62.0% recall and 67.1% F1-score. We found that 69.2% of the 757 important figure texts appeared in the lexicon (caption+associated text), the percentage of which is significantly higher than the 34.8% of all figure texts that appear in the lexicon.
 
-Table 5
+[Table 5](https://doi.org/10.1371/journal.pone.0015338.t005)
 
 Performance of FigTExT on the important figure texts identified by annotators.
 
@@ -311,7 +327,7 @@ We analyzed sources of errors when figure texts appeared in the full-text. Using
 
 <strong>8) Non-Standard Font Type.</strong> Typically, the off-the-shelf OCR tool that we used in this study can recognize such standard font types as Arial, Century, and Times New Roman. However, we found that authors often use non-standard font type (e.g., outlined) to emphasize their results (e.g. Figure 9(e)). Although text localization can detect these non-standard font-type character regions, the OCR tool cannot always deal with them properly.
 
-**Figure 8**
+**[Figure 8](https://doi.org/10.1371/journal.pone.0015338.g008)**
 
 Reasons that figure text do not appear in the lexicons.
 
@@ -319,7 +335,7 @@ Reasons that figure text do not appear in the lexicons.
 
 ![Figure 8](body_assets/pone.0015338.g008.png)
 
-**Figure 9**
+**[Figure 9](https://doi.org/10.1371/journal.pone.0015338.g009)**
 
 Additional reasons for OCR errors.
 

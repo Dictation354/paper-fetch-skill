@@ -231,7 +231,7 @@ Beyond changing worldviews and agreeing to do something lies actually transformi
 
 Designing and encouraging such virtuous tipping points would mark a profound transition for Earth as a system, namely the emergence of teleological feedback, involving conscious foresight and planning right up to the global level within the system. This would no doubt take the Earth system on a new trajectory, and it might even alter its eventual fate. As things stand, about a billion years hence, the biosphere is forecast to collapse. As the sun steadily brightens, rock-weathering vegetation that currently cools the planet by removing CO<sub>2</sub> will eventually start to overheat and a runaway positive feedback will be set in motion ([181](https://www.annualreviews.org/content/journals/10.1146/annurev-environ-102511-084654#right-ref-B181)). However, if some intelligent life forms remain that far into the future, they may use their understanding of feedback dynamics to delay this ultimate environmental tipping point.
 
-## Summary Points
+## SUMMARY POINTS
 
 1. Environmental tipping points are ubiquitous, occurring in a variety of systems across a range of spatial and temporal scales and involving many environmental processes.
 2. Tipping points share common underlying mathematical properties in the categories of bifurcation, noise-induced, and rate-dependent tipping points.
@@ -241,7 +241,7 @@ Designing and encouraging such virtuous tipping points would mark a profound tra
 6. Some environmental tipping points present opportunities to restore degraded environmental systems or create preferred states of environmental systems.
 7. Virtuous tipping points in human systems and their coupling to environmental systems need to be identified and encouraged to trigger a transition to sustainability.
 
-## Future Issues
+## FUTURE ISSUES
 
 1. Tipping points need to be more carefully defined, categorized, and consistently discussed in the academic literature and at the interface between science, society, and policy.
 2. The ubiquity of rate-dependent environmental tipping points should be explored, together with the scope for identifying their early warning signals.
@@ -252,11 +252,11 @@ Designing and encouraging such virtuous tipping points would mark a profound tra
 7. A structural assessment of the potential for future global tipping should be made that considers the network of interactions between key elements of the Earth system.
 8. The potential for future tipping of the ocean into an anoxic event deserves careful evaluation as this has received little attention relative to the danger it could pose.
 
-## Disclosure Statement
+## disclosure statement
 
 The author is not aware of any affiliations, memberships, funding, or financial holdings that might be perceived as affecting the objectivity of this review.
 
-## Acknowledgments
+## ACKNOWLEDGMENTS
 
 ### acknowledgments
 

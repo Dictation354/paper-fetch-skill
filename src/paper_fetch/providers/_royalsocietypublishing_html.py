@@ -15,7 +15,6 @@ from bs4 import BeautifulSoup, Tag
 from ..extraction.html._metadata import (
     merge_html_metadata,
     parse_html_metadata,
-    raw_html_meta_values,
 )
 from ..extraction.html.assets import extract_scoped_html_assets
 from ..extraction.html.assets.silverchair import (
@@ -37,7 +36,7 @@ from ..formula.validation import capture_formula_diagnostics, formula_document
 from ..models import AssetProfile, Section, SemanticLosses
 from ..publisher_identity import extract_doi, normalize_doi
 from ..utils import normalize_text
-from ._html_references import _reference_doi
+from ._html_references import _reference_doi, citation_meta_fields
 from ._html_section_markdown import (
     mark_source_selectors,
     render_clean_text_from_html,
@@ -61,8 +60,6 @@ ARTICLE_BODY_SELECTORS = (
 ROYAL_SOCIETY_EXTRACTION_CLEANUP_SELECTORS = (
     "#sr-fig-viewer-action",
     "#sr-table-viewer-action",
-    ".widget-SolrResourceMetadata .content-metadata-keywords",
-    ".widget-SolrResourceMetadata .content-metadata-subjects",
     ".permissionstatement-section-wrapper > .copyright",
     ".permissionstatement-section-wrapper > .license",
     ".figshare-wrapper > iframe",
@@ -79,7 +76,6 @@ ROYAL_SOCIETY_SUPPLEMENTARY_TEXT_TOKENS = (
     "supplementary data",
     "supplementary material",
 )
-_REFERENCE_FIELD_PATTERN = re.compile(r"\s*([^=;]+)\s*=\s*([^;]*)")
 _ROYAL_FIGURE_BASENAME_RE = re.compile(
     r"^(?:m_)?([a-z0-9._-]+f\d+[a-z]?)(?:\.[a-z0-9]+)?$",
     flags=re.IGNORECASE,
@@ -232,44 +228,23 @@ def _resolve_section_links(soup: Tag, source_url: str) -> None:
 
 
 def _parse_citation_reference(value: str) -> dict[str, Any] | None:
-    fields: dict[str, list[str]] = {}
-    for match in _REFERENCE_FIELD_PATTERN.finditer(value):
-        key = normalize_text(match.group(1)).lower()
-        field_value = normalize_text(match.group(2))
-        if key and field_value:
-            fields.setdefault(key, []).append(field_value)
+    fields = citation_meta_fields(value)
     if not fields:
         raw = normalize_text(value)
         return {"raw": raw} if raw else None
 
-    title = (fields.get("citation_title") or fields.get("title") or [""])[0]
-    journal = (fields.get("citation_journal_title") or fields.get("journal") or [""])[0]
-    year = (fields.get("citation_year") or fields.get("year") or [""])[0]
-    doi = normalize_doi(
-        (fields.get("citation_doi") or fields.get("doi") or [""])[0]
-    ) or extract_doi(value)
-    authors = fields.get("citation_author") or fields.get("author") or []
-    parts: list[str] = []
-    if authors:
-        parts.append(", ".join(authors))
-    if title:
-        parts.append(title)
-    if journal:
-        parts.append(journal)
-    if year:
-        parts.append(year)
+    first: dict[str, str] = {}
+    for key, text in fields:
+        first.setdefault(key, text)
+    doi = normalize_doi(first.get("doi") or "") or extract_doi(value)
+    parts = [text for key, text in fields if key != "doi"]
     if doi:
         parts.append(f"doi:{doi}")
-    raw = ". ".join(part for part in parts if part)
-    if not raw:
-        raw = normalize_text(value)
-    if not raw:
-        return None
     return {
-        "raw": raw,
-        "title": title or None,
-        "year": year or None,
-        "doi": doi or None,
+        "raw": ". ".join(parts) or normalize_text(value),
+        "title": first.get("title"),
+        "year": first.get("year"),
+        "doi": doi,
     }
 
 
@@ -280,15 +255,12 @@ def _number_reference(reference: Mapping[str, Any], index: int | str) -> dict[st
     return numbered
 
 
-def citation_references_from_metadata(
-    metadata: Mapping[str, Any],
-) -> list[dict[str, Any]]:
-    references: list[dict[str, Any]] = []
-    for value in raw_html_meta_values(metadata, "citation_reference"):
-        reference = _parse_citation_reference(value)
-        if reference is None:
-            continue
-        references.append(_number_reference(reference, len(references) + 1))
+def _citation_meta_references(soup: BeautifulSoup) -> list[dict[str, Any]]:
+    references = []
+    for index, meta in enumerate(soup.select('meta[name="citation_reference" i]'), 1):
+        reference = _parse_citation_reference(str(meta.get("content", "")))
+        if reference is not None:
+            references.append(_number_reference(reference, index))
     return references
 
 
@@ -351,7 +323,8 @@ def _merge_metadata_with_parsed_html(
     base_metadata: Mapping[str, Any] | None,
     html_metadata: Mapping[str, Any],
     *,
-    references: list[dict[str, Any]] | None = None,
+    references: list[dict[str, Any]],
+    soup: BeautifulSoup,
 ) -> dict[str, Any]:
     merged = merge_html_metadata(base_metadata, html_metadata)
     html_title = normalize_text(str(html_metadata.get("title") or ""))
@@ -361,7 +334,7 @@ def _merge_metadata_with_parsed_html(
         merged["title"] = html_title
     if not references and merged.get("references"):
         return dict(merged)
-    references = references or citation_references_from_metadata(merged)
+    references = references or _citation_meta_references(soup)
     if references:
         merged_payload: dict[str, Any] = dict(merged)
         merged_payload["references"] = references
@@ -558,6 +531,7 @@ def extract_markdown(
         metadata,
         parse_html_metadata(html_text, source_url),
         references=html_references_from_ref_list_soup(body, source_url) if body else [],
+        soup=soup,
     )
     if body is None:
         return RoyalSocietyHtmlExtraction("", "", merged, [], [], [], [], [])
@@ -590,6 +564,19 @@ def extract_markdown(
         n.get_text(" ", strip=True)
         for n in body.select(".content-metadata-keywords a.content-metadata--item")
     ]
+    for group in body.select(".widget-SolrResourceMetadata .content-metadata-keywords"):
+        group["data-paper-fetch-section-kind"] = "front_matter"
+        terms = group.select(":scope > a.content-metadata--item")
+        for term in terms:
+            separator = term.find_next_sibling()
+            if separator and separator.name == "span" and separator.string == ",":
+                separator.decompose()
+            term.decompose()
+        label = group.select_one(":scope > .content-metadata-keywords-title")
+        if terms and label and label.get_text(strip=True).casefold() == "keywords:":
+            label.decompose()
+    for group in body.select(".widget-SolrResourceMetadata .content-metadata-subjects"):
+        group["data-paper-fetch-section-kind"] = "front_matter"
     if keywords:
         merged["keywords"] = keywords
     for ref in body.select(".ref-list .ref"):

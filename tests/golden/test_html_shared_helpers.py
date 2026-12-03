@@ -256,3 +256,31 @@ class SharedHtmlHelperTests(unittest.TestCase):
             )
         )
         self.assertFalse(any("Fig1_HTML" in asset["url"] for asset in assets))
+
+
+def test_shared_renderer_keeps_open_access_note_with_its_source_heading():
+    from paper_fetch.extraction.html.renderer import (
+        render_html_markdown,
+        render_provider_html_fragment,
+    )
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+
+    fixture = golden_corpus_fixture_for_doi("10.1007/s10584-011-0143-4")
+    doc = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    acknowledgments = doc.select_one("#Ack1-content")
+    heading = acknowledgments.h3
+    note = heading.find_next_sibling("p").get_text(strip=True)
+    navigation = doc.select_one('nav[aria-label="breadcrumbs"]')
+    assert heading.get_text(strip=True) == "Open Access"
+    assert note and navigation
+    # Exercise the shared fragment and raw-DOM fallback with the archived nodes.
+    selected = render_provider_html_fragment(str(acknowledgments), fixture.source_url)
+    raw = render_html_markdown(
+        f"<article>{navigation}{acknowledgments}</article>",
+        fixture.source_url,
+        trafilatura_backend=None,
+    )
+    for text in (selected.markdown_text, raw):
+        assert text.count("### Open Access\n\n" + note) == 1
+        assert text.index(acknowledgments.p.a["href"]) < text.index(note)
+        assert navigation.a.get_text(strip=True) not in text.splitlines()

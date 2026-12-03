@@ -358,3 +358,74 @@ def test_wiley_preview_returns_source_sections_after_pdf_fails(tmp_path):
     assert expected in article.to_ai_markdown(
         asset_profile="all", include_refs="all", max_tokens="full_text"
     )
+
+
+def test_wiley_paired_glossary_keeps_the_first_term_as_a_definition(tmp_path):
+    from bs4 import BeautifulSoup
+
+    from tests.golden_corpus import build_article_from_fixture as replay
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import build_article_from_fixture
+
+    fixture = golden_corpus_fixture_for_doi("10.1111/cas.16395")
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    glossary = source.select_one(".list-paired")
+    rows = [
+        (row.th.get_text(strip=True), row.td.get_text(strip=True))
+        for row in glossary.select(":scope > table > tbody > tr")
+    ]
+    assert len(rows) == 21
+    article = build_article_from_fixture(fixture)
+    title = glossary.find_previous_sibling("h3")
+    section = next(
+        s for s in article.sections if s.heading == title.get_text(strip=True)
+    )
+    assert source.select_one(section.source_selector) is title
+    expected = [f"- **{term}** {definition}" for term, definition in rows]
+    assert section.text.splitlines() == expected
+    markdown = article.to_ai_markdown(max_tokens="full_text")
+    assert markdown.count("\n".join(expected)) == 1
+
+    caption = source.new_tag("caption")
+    caption.string = "Terminology follows the study protocol."
+    glossary.table.insert(0, caption)
+    path = tmp_path / "original.html"
+    path.write_text(str(source))
+    binding = dict(fixture.baseline_input, path=str(path))
+    variant = replay(
+        replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+    )
+    rendered = variant.to_ai_markdown(max_tokens="full_text")
+    assert rendered.count(caption.string) == 1
+    assert rendered.index(caption.string) < rendered.index("\n".join(expected))
+
+
+def test_wiley_article_details_retain_the_funders_and_grants():
+    from bs4 import BeautifulSoup
+
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
+    )
+    from tests.support.markdown_presentation import visible_markdown
+
+    canonical = golden_corpus_fixture_for_doi("10.1111/gcb.16561")
+    path = golden_criteria_asset(canonical.doi, "original.html")
+    binding = dict(canonical.baseline_input, path=str(path))
+    fixture = replace(canonical, sample=dict(canonical.sample, baseline_input=binding))
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    panel = source.select_one("#pane-pcw-details section.research-funding")
+    entries = [
+        li.get_text(" ", strip=True) for li in panel.ul.find_all("li", recursive=False)
+    ]
+    assert len(entries) > 1 and panel.select_one(".fundingNumber")
+    article = build_article_from_fixture(fixture)
+    heading = panel.h3.get_text(strip=True)
+    (section,) = [s for s in article.sections if s.heading == heading]
+    assert source.select_one(section.source_selector) is panel.h3
+    assert section.kind == "back_matter"
+    content = "".join(visible_markdown(section.text).split())
+    assert content == "".join("".join(entries).split())
+    markdown = article.to_ai_markdown(max_tokens="full_text")
+    assert markdown.count(section.text) == 1
+    assert panel.find_next_sibling("section").h3.get_text(strip=True) not in markdown

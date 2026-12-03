@@ -8,7 +8,7 @@ source: "ieee_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9221
+token_estimate: 9230
 ---
 
 # Conceptualizing the Sample Mean: Insights for Computer Engineering Students in the Learning Process
@@ -91,59 +91,59 @@ For example, the question with the poorest correct response rate of the self-tes
 
 The results of the interviews will be presented in four subheadings, each covering components of the APOS framework. For each subheading, pertinent excerpts will be provided. A full review has taken place, though only some key points are being displayed here.
 
-- *Action:* It is reassuring to note that all seven students interviewed had progressed from an *action* conception to, at minimum, a *process* conception regarding the sample mean. The *action* cognitive development was demonstrated through their ability to calculate and describe the *process* of finding the confidence interval. All students demonstrated an *action* conception by correctly applying the procedures or formulas. Some examples of students’ explanations about their calculations of a confidence interval are given below:
+1) *Action:* It is reassuring to note that all seven students interviewed had progressed from an *action* conception to, at minimum, a *process* conception regarding the sample mean. The *action* cognitive development was demonstrated through their ability to calculate and describe the *process* of finding the confidence interval. All students demonstrated an *action* conception by correctly applying the procedures or formulas. Some examples of students’ explanations about their calculations of a confidence interval are given below:
 
-  *\[S1\]: By taking the mean of the sample with 100 observations, I added the standard error and subtracted it. Thus, I could calculate the confidence interval.*
+   *\[S1\]: By taking the mean of the sample with 100 observations, I added the standard error and subtracted it. Thus, I could calculate the confidence interval.*
 
-  *\[S2\]: Now this is simple, the midpoint is the mean and then* $\cdots$ *Well, what we do is make this an interval by plus and minus the sample standard deviation divided by the square root of the sample size.*
+   *\[S2\]: Now this is simple, the midpoint is the mean and then* $\cdots$ *Well, what we do is make this an interval by plus and minus the sample standard deviation divided by the square root of the sample size.*
 
-  One student confused the sample mean with a single observation and provided the definition of the mean of a single sample. This is consistent with the previous findings of<sup>9</sup> and<sup>10</sup>. When asked what the probabilistic distribution of the sample mean was, the student gave a more suitable answer.
+   One student confused the sample mean with a single observation and provided the definition of the mean of a single sample. This is consistent with the previous findings of<sup>9</sup> and<sup>10</sup>. When asked what the probabilistic distribution of the sample mean was, the student gave a more suitable answer.
 
-  *\[S7\]: Then (pauses), it is the same, we do not add the values for our sample, we are going to add the other things… They were X’s and we add them together and divide them by sample size… Oh no, that is not the sample size. We aren’t talking about a sample. Well, they are then the umm… the number of the X’s we have.*
+   *\[S7\]: Then (pauses), it is the same, we do not add the values for our sample, we are going to add the other things… They were X’s and we add them together and divide them by sample size… Oh no, that is not the sample size. We aren’t talking about a sample. Well, they are then the umm… the number of the X’s we have.*
 
-  When the students were asked to calculate the expectation of the sample mean for a given random sample of size $n (X_{i}\sim N(\mu,\sigma ^{2}))$, they were able to correctly compute and explain the procedure for computing the expected value of the sample mean. Some excerpts are given as follows:
-  $$
-  \begin{align*} E\left ({\overline {X}}\right)=&E\left ({\frac {1}{n}(X_{1} + X_{2} + \ldots + X_{n})}\right) \tag{1}\\=&\frac {1}{n}E\left ({X_{1} + X_{2} +\cdots +X_{n}}\right) \\=&\frac {1}{n}\left ({E(X_{1}) + E(X_{2}) + \ldots + E(X_{n})}\right) \\=&\frac {1}{n}\left ({\mu + \mu + \cdots + \mu }\right)=\frac {n\mu }{n} = \mu.\tag{2}\end{align*}
-  $$
+   When the students were asked to calculate the expectation of the sample mean for a given random sample of size $n (X_{i}\sim N(\mu,\sigma ^{2}))$, they were able to correctly compute and explain the procedure for computing the expected value of the sample mean. Some excerpts are given as follows:
+   $$
+   \begin{align*} E\left ({\overline {X}}\right)=&E\left ({\frac {1}{n}(X_{1} + X_{2} + \ldots + X_{n})}\right) \tag{1}\\=&\frac {1}{n}E\left ({X_{1} + X_{2} +\cdots +X_{n}}\right) \\=&\frac {1}{n}\left ({E(X_{1}) + E(X_{2}) + \ldots + E(X_{n})}\right) \\=&\frac {1}{n}\left ({\mu + \mu + \cdots + \mu }\right)=\frac {n\mu }{n} = \mu.\tag{2}\end{align*}
+   $$
 
-  *\[S1\]: Here, these (means [(1)](https://ieeexplore.ieee.org/rest/document/10496257/?logAccess=true#deqn1-deqn2) and [(2)](https://ieeexplore.ieee.org/rest/document/10496257/?logAccess=true#deqn1-deqn2)) can be written. The rest is, to sum up, and divide by n, we have n pieces of* $\mu$.
+   *\[S1\]: Here, these (means [(1)](https://ieeexplore.ieee.org/rest/document/10496257/?logAccess=true#deqn1-deqn2) and [(2)](https://ieeexplore.ieee.org/rest/document/10496257/?logAccess=true#deqn1-deqn2)) can be written. The rest is, to sum up, and divide by n, we have n pieces of* $\mu$.
 
-  *\[S6\]: Well all the expectations of* $X_{1},X_{2},\ldots,X_{n}$ *are the same, so as far as we can write this (means [(1)](https://ieeexplore.ieee.org/rest/document/10496257/?logAccess=true#deqn1-deqn2)) step then we see there are n of the same expectations. Also, we learned that this* $\overline {X}$ *is unbiased. Expectation is linear so we can write it [(2)](https://ieeexplore.ieee.org/rest/document/10496257/?logAccess=true#deqn1-deqn2).*
-- *Process:* Among the cohort of seven students who actively engaged in the interview process, it is noteworthy that four of them had distinctly achieved a process conceptualization of the sample mean. The ensuing excerpts, derived from interviews conducted with Students 3 and 4, offer exemplifications of their proficient grasp of the probability distribution of the sample mean. When asked what “the probability distribution of the sample mean” is, students showed a *process* concept understanding.
+   *\[S6\]: Well all the expectations of* $X_{1},X_{2},\ldots,X_{n}$ *are the same, so as far as we can write this (means [(1)](https://ieeexplore.ieee.org/rest/document/10496257/?logAccess=true#deqn1-deqn2)) step then we see there are n of the same expectations. Also, we learned that this* $\overline {X}$ *is unbiased. Expectation is linear so we can write it [(2)](https://ieeexplore.ieee.org/rest/document/10496257/?logAccess=true#deqn1-deqn2).*
+2) *Process:* Among the cohort of seven students who actively engaged in the interview process, it is noteworthy that four of them had distinctly achieved a process conceptualization of the sample mean. The ensuing excerpts, derived from interviews conducted with Students 3 and 4, offer exemplifications of their proficient grasp of the probability distribution of the sample mean. When asked what “the probability distribution of the sample mean” is, students showed a *process* concept understanding.
 
-  *\[S3\]: It’s the distribution of values of a lot of samples. But they are (taken) from the same population.*
+   *\[S3\]: It’s the distribution of values of a lot of samples. But they are (taken) from the same population.*
 
-  *\[S4\]: I think it was* $\cdots$ *The mean of all samples that we can take from the same population. The means of the samples are all different but the (probability) distribution shows the same mean of the population.*
+   *\[S4\]: I think it was* $\cdots$ *The mean of all samples that we can take from the same population. The means of the samples are all different but the (probability) distribution shows the same mean of the population.*
 
-  The definitions provided above suggest a *process* conception of the probability distribution of the sample mean, as the definition is within the control of the students. However, when asked what the characteristics of the sample mean are, the students consistently responded by describing its value. When asked about the shape or variability of this distribution, their responses revealed a dependence on the mean value and an evident uncertainty concerning the shape or the variation.
+   The definitions provided above suggest a *process* conception of the probability distribution of the sample mean, as the definition is within the control of the students. However, when asked what the characteristics of the sample mean are, the students consistently responded by describing its value. When asked about the shape or variability of this distribution, their responses revealed a dependence on the mean value and an evident uncertainty concerning the shape or the variation.
 
-  *\[S3\]: As I said, we collect many samples and we get the same mean as that of the population value which is mu. It has the shape of, umm* $\cdots$ *the population* $\cdots$ *umm I think. I.. will now make a guess, I think we use the same variance basically with the population too. Maybe divided with the sample size.*
+   *\[S3\]: As I said, we collect many samples and we get the same mean as that of the population value which is mu. It has the shape of, umm* $\cdots$ *the population* $\cdots$ *umm I think. I.. will now make a guess, I think we use the same variance basically with the population too. Maybe divided with the sample size.*
 
-  *\[S5\]: Yes I remember that the shape is always (a) normal (distribution). We always get the normal (distribution) histogram. Because* $\cdots$ *well I do not remember why* $\cdots$ *The dispersion is, well that does not matter, I guess* $\cdots$ *We estimate from the sample variance.*
+   *\[S5\]: Yes I remember that the shape is always (a) normal (distribution). We always get the normal (distribution) histogram. Because* $\cdots$ *well I do not remember why* $\cdots$ *The dispersion is, well that does not matter, I guess* $\cdots$ *We estimate from the sample variance.*
 
-  For these students, their understanding of the sample mean does not include the notion that it is roughly normally distributed or that its standard deviation (known as the standard error) decreases as the sample size increases. Their conception is not an *object* with properties, rather they only have a *process* conception.
+   For these students, their understanding of the sample mean does not include the notion that it is roughly normally distributed or that its standard deviation (known as the standard error) decreases as the sample size increases. Their conception is not an *object* with properties, rather they only have a *process* conception.
 
-  The interviews showed a consistent confusion between prediction intervals and confidence intervals, consistent with the prior research<sup>9, 10</sup>. Confidence intervals provide an estimate of the mean value of a response variable based on given values of predictor variables, whereas prediction intervals estimate the value of a response variable for a single new observation based on the predictor variables. Prediction intervals resemble confidence intervals but the width of a prediction interval is larger than that of a confidence interval by definition.
+   The interviews showed a consistent confusion between prediction intervals and confidence intervals, consistent with the prior research<sup>9, 10</sup>. Confidence intervals provide an estimate of the mean value of a response variable based on given values of predictor variables, whereas prediction intervals estimate the value of a response variable for a single new observation based on the predictor variables. Prediction intervals resemble confidence intervals but the width of a prediction interval is larger than that of a confidence interval by definition.
 
-  *\[S7\]: This confidence interval means that we are 95% sure of the value will take place in this interval, if we repeated the experiment 100 times 95 will give the asked value in this range.*
+   *\[S7\]: This confidence interval means that we are 95% sure of the value will take place in this interval, if we repeated the experiment 100 times 95 will give the asked value in this range.*
 
-  *\[S4\]: Well, here there are these values (means lower and upper bounds of the 95% confidence interval) and we are 95% certain that we will see that next time our value will be between these.*
+   *\[S4\]: Well, here there are these values (means lower and upper bounds of the 95% confidence interval) and we are 95% certain that we will see that next time our value will be between these.*
 
-  When asked whether a future observation or the population parameter was being predicted, student 4 showed greater clarity in their thought process.
+   When asked whether a future observation or the population parameter was being predicted, student 4 showed greater clarity in their thought process.
 
-  *\[S4\]: It would make sense to predict but I guess here we do not, we collected samples (pauses), or did we? No, we have only one sample. Umm* $\cdots$ *Let me think. We want to see the population value, do not we? So we cannot make predictions for the future. Fine, then I would say we know by 95% confidence that the population mean will be in this interval.*
-- *Object:* Within the sample of seven interviewed students, the presence of just one individual who had already developed an object conception is encouraging, especially considering the acknowledged challenges associated with encapsulating processes as objects, as underscored in previous research<sup>17</sup>. The *object* conception of an interviewee is particularly noteworthy in light of the potential inclination of individuals with strong mathematical aptitude toward naturally embracing this conceptual framework, as indicated in previous studies<sup>14, 18</sup>. When asked about the connections between the distribution of the sample mean and the formula used to compute the confidence interval, the student said:
+   *\[S4\]: It would make sense to predict but I guess here we do not, we collected samples (pauses), or did we? No, we have only one sample. Umm* $\cdots$ *Let me think. We want to see the population value, do not we? So we cannot make predictions for the future. Fine, then I would say we know by 95% confidence that the population mean will be in this interval.*
+3) *Object:* Within the sample of seven interviewed students, the presence of just one individual who had already developed an object conception is encouraging, especially considering the acknowledged challenges associated with encapsulating processes as objects, as underscored in previous research<sup>17</sup>. The *object* conception of an interviewee is particularly noteworthy in light of the potential inclination of individuals with strong mathematical aptitude toward naturally embracing this conceptual framework, as indicated in previous studies<sup>14, 18</sup>. When asked about the connections between the distribution of the sample mean and the formula used to compute the confidence interval, the student said:
 
-  *\[S6\]: Well, we have this mid-point, right?.. This is a starting point and we add some error bars* $\cdots$ *Or subtract, of course. These are, umm* $\cdots$ *They come from the standardization of these bars. We can use the standard normal values because the shape is normal.*
+   *\[S6\]: Well, we have this mid-point, right?.. This is a starting point and we add some error bars* $\cdots$ *Or subtract, of course. These are, umm* $\cdots$ *They come from the standardization of these bars. We can use the standard normal values because the shape is normal.*
 
-  While this is clearly an *object* conception, following the interview the student was unable to satisfactorily explain how the square root of the sample size in the confidence interval formula was linked to the sample mean as a linear function.
+   While this is clearly an *object* conception, following the interview the student was unable to satisfactorily explain how the square root of the sample size in the confidence interval formula was linked to the sample mean as a linear function.
 
-  *\[S6\]: There is a square root in the formula that is because we must divide with the standard deviation. I remember that comes from our distribution, that was in the video…. “Why do we have the square root in the formula?” Yeah, that’s because we have to take the square root of the variance, the* $\sigma ^{2}$ *becomes* $\sigma$. *It is simply the variance of the distribution.*
+   *\[S6\]: There is a square root in the formula that is because we must divide with the standard deviation. I remember that comes from our distribution, that was in the video…. “Why do we have the square root in the formula?” Yeah, that’s because we have to take the square root of the variance, the* $\sigma ^{2}$ *becomes* $\sigma$. *It is simply the variance of the distribution.*
 
-  This student has a robust understanding of the distribution of the sample mean, as demonstrated by their ability to apply the linearity of the expectation (see the excerpt in *Action*). However, when this concept is used in another context they are unable to connect the underlying concepts and properties which would enable them to take into account the population variance and incorporate sample size into the formula of the confidence intervals. The student’s understanding of the concepts is not yet organized, limiting their ability to recognize why the sample mean has a square root in the formula outside of the context. The inability to use cognitive *objects* and internal processes related to the concept, suggests that the student has not yet developed a robust *schema* of the topic.
-- *Schema:* The attainment of a coherent schema poses a significant challenge, as indicated by prior research (e.g.,<sup>23</sup>), and the outcomes of the present study are in concordance with this inherent difficulty. Nonetheless, one student exhibited notable progress toward this perspective, coming close to suggesting that the sample mean was unbiased. This observation prompted a more detailed investigation into the potential existence of alternative estimators, and the subsequent response is elucidated in the following section:
+   This student has a robust understanding of the distribution of the sample mean, as demonstrated by their ability to apply the linearity of the expectation (see the excerpt in *Action*). However, when this concept is used in another context they are unable to connect the underlying concepts and properties which would enable them to take into account the population variance and incorporate sample size into the formula of the confidence intervals. The student’s understanding of the concepts is not yet organized, limiting their ability to recognize why the sample mean has a square root in the formula outside of the context. The inability to use cognitive *objects* and internal processes related to the concept, suggests that the student has not yet developed a robust *schema* of the topic.
+4) *Schema:* The attainment of a coherent schema poses a significant challenge, as indicated by prior research (e.g.,<sup>23</sup>), and the outcomes of the present study are in concordance with this inherent difficulty. Nonetheless, one student exhibited notable progress toward this perspective, coming close to suggesting that the sample mean was unbiased. This observation prompted a more detailed investigation into the potential existence of alternative estimators, and the subsequent response is elucidated in the following section:
 
-  *\[S6\]: You mean of* $X_{1}$ *to* $X_{n}$? *Well, in fact we can but… umm I do not know if we really can. I am more into computers and this is different umm… abstract. Why would we take another estimator? The sample mean does the job for us.*
+   *\[S6\]: You mean of* $X_{1}$ *to* $X_{n}$? *Well, in fact we can but… umm I do not know if we really can. I am more into computers and this is different umm… abstract. Why would we take another estimator? The sample mean does the job for us.*
 
 ## IV. Conclusion
 
@@ -202,58 +202,58 @@ An inherent limitation of the study is that the data was only gathered after the
 
 *The Survey Questions:*
 
-- What is the probability distribution of the sample mean?
-- Name three connections between the distribution of the sample mean and the formula used to compute the confidence interval.
-- How does the sample size affect the sampling distribution of the sample mean?
-- What is the difference between the standard deviation of the population and the standard error of the sample mean?
-- Why is there a square root of the sample size in the confidence interval formula?
-- How does the shape of the probability distribution of the sample mean change as the sample size increases?
-- What is the difference between prediction and confidence intervals?
+1) What is the probability distribution of the sample mean?
+2) Name three connections between the distribution of the sample mean and the formula used to compute the confidence interval.
+3) How does the sample size affect the sampling distribution of the sample mean?
+4) What is the difference between the standard deviation of the population and the standard error of the sample mean?
+5) Why is there a square root of the sample size in the confidence interval formula?
+6) How does the shape of the probability distribution of the sample mean change as the sample size increases?
+7) What is the difference between prediction and confidence intervals?
 
 ## References (23 total, showing 23)
 
-1. C. Andersson and D. Logofatu, “Deployment of a blended learning module in statistics for engineering and computer science students,” in Proc. IEEE Glob. Eng. Educ. Conf. , 2017, pp. 542–546, doi: 10.1109/EDUCON.2017.7942899.
+1. C. Andersson and D. Logofatu, “Deployment of a blended learning module in statistics for engineering and computer science students,” in *Proc. IEEE Glob. Eng. Educ. Conf.*, 2017, pp. 542–546, doi: 10.1109/EDUCON.2017.7942899.
 
-2. C. Andersson and D. Logofatu, “A blended learning module in statistics for computer science and engineering students revisited,” Int. J. Eng. Pedagogy ,vol.7, no. 4, pp. 66–77, 2017. https://doi.org/10.3991/ijep.v7i4.7441
+2. C. Andersson and D. Logofatu, “A blended learning module in statistics for computer science and engineering students revisited,” *Int. J. Eng. Pedagogy*,vol.7, no. 4, pp. 66–77, 2017. https://doi.org/10.3991/ijep.v7i4.7441
 
-3. L. Saldanha and P. Thompson, “Conceptions of sample and their relationship to statistical inference,” Educ. Studies Math. , vol. 51, no. 3, pp. 257–270, 2002. https://doi.org/10.1023/a:1023692604014
+3. L. Saldanha and P. Thompson, “Conceptions of sample and their relationship to statistical inference,” *Educ. Studies Math.*, vol. 51, no. 3, pp. 257–270, 2002. https://doi.org/10.1023/a:1023692604014
 
-4. M. H. Smith, “A sample/population size activity: Is it the sample size of the sample as a fraction of the population that matters?,” J. Stat. Educ. , vol. 12, no. 2, pp. 1–11, 2004. https://doi.org/10.1080/10691898.2004.11910735
+4. M. H. Smith, “A sample/population size activity: Is it the sample size of the sample as a fraction of the population that matters?,” *J. Stat. Educ.*, vol. 12, no. 2, pp. 1–11, 2004. https://doi.org/10.1080/10691898.2004.11910735
 
-5. K. Lipson, “The role of the sampling distribution in understanding statistical inference,” Math. Educ. Res. J. , vol.15, pp. 270–287, Dec. 2003. https://doi.org/10.1007/bf03217383
+5. K. Lipson, “The role of the sampling distribution in understanding statistical inference,” *Math. Educ. Res. J.*, vol.15, pp. 270–287, Dec. 2003. https://doi.org/10.1007/bf03217383
 
-6. D. Ben-Zvi and J. Garfield, “Statistical literacy, reasoning, and thinking: Goals, definitions, and challenges,” in The Challenge of Developing Statistical Literacy, Reasoning and Thinking , D. Ben-Zvi and J. Garfield, Eds. Dordrecht, The Netherlands : Springer, 2004, pp. 3–15. [Online]. Available: https://doi.org/10.1007/1-4020-2278-6_1
+6. D. Ben-Zvi and J. Garfield, “Statistical literacy, reasoning, and thinking: Goals, definitions, and challenges,” in *The Challenge of Developing Statistical Literacy, Reasoning and Thinking*, D. Ben-Zvi and J. Garfield, Eds. Dordrecht, The Netherlands : Springer, 2004, pp. 3–15. \[Online\]. Available: https://doi.org/10.1007/1-4020-2278-6\_1
 
-7. D. Ben-Zvi and J. Garfield Eds., The Challenge of Developing Statistical Literacy, Reasoning and Thinking . Dordrecht, The Netherlands : Kluwer Acad. Publ., 2004, pp. 3–16.
+7. D. Ben-Zvi and J. Garfield Eds., *The Challenge of Developing Statistical Literacy, Reasoning and Thinking*. Dordrecht, The Netherlands : Kluwer Acad. Publ., 2004, pp. 3–16.
 
-8. J. B. Garfield, D. Ben-Zvi, B. Chance, E. Medina, C. Roseth, and A. Zieffler, “Learning to reason about samples and sampling distributions,” in Developing Students’ Statistical Reasoning: Connecting Research and Teaching Practice . Dordrecht, The Netherlands : Springer, 2008, pp. 235–259. [Online]. Available: https://doi.org/10.1007/978-1-4020-8383-9_12
+8. J. B. Garfield, D. Ben-Zvi, B. Chance, E. Medina, C. Roseth, and A. Zieffler, “Learning to reason about samples and sampling distributions,” in *Developing Students’ Statistical Reasoning: Connecting Research and Teaching Practice*. Dordrecht, The Netherlands : Springer, 2008, pp. 235–259. \[Online\]. Available: https://doi.org/10.1007/978-1-4020-8383-9\_12
 
-9. G. Cumming, J. Williams, and F. Fidler, “Replication and researchers’ understanding of confidence intervals and standard error bars,” Understand. Stat. , vol. 3, no. 4, pp. 299–311, 2004. https://doi.org/10.1207/s15328031us0304_5
+9. G. Cumming, J. Williams, and F. Fidler, “Replication and researchers’ understanding of confidence intervals and standard error bars,” *Understand. Stat.*, vol. 3, no. 4, pp. 299–311, 2004. https://doi.org/10.1207/s15328031us0304_5
 
-10. G. Cumming and R. Maillardet, “Confidence intervals and replication: Where will the next mean fall?,” Psychol. Methods , vol. 11, no. 3, pp. 217–227, 2006. https://doi.org/10.1037/1082-989x.11.3.217
+10. G. Cumming and R. Maillardet, “Confidence intervals and replication: Where will the next mean fall?,” *Psychol. Methods*, vol. 11, no. 3, pp. 217–227, 2006. https://doi.org/10.1037/1082-989x.11.3.217
 
-11. C. Batanero, L. M. Tauber, and V. Sánchez, “Students’ reasoning about the normal distribution,” in The Challenge of Developing Statistical Literacy, Reasoning and Thinking , D. Ben-Zvi and J. Garfield, Eds. Dordrecht, The Netherlands : Springer, 2004, pp. 257–276. [Online]. Available: https://doi.org/10.1007/1-4020-2278-6_11
+11. C. Batanero, L. M. Tauber, and V. Sánchez, “Students’ reasoning about the normal distribution,” in *The Challenge of Developing Statistical Literacy, Reasoning and Thinking*, D. Ben-Zvi and J. Garfield, Eds. Dordrecht, The Netherlands : Springer, 2004, pp. 257–276. \[Online\]. Available: https://doi.org/10.1007/1-4020-2278-6\_11
 
-12. K. M. Bower, “Some misconceptions about the normal distribution,” in Proc. Am. Soc. Qual., Six Sigma Forum , 2003, pp. 1–4.
+12. K. M. Bower, “Some misconceptions about the normal distribution,” in *Proc. Am. Soc. Qual., Six Sigma Forum*, 2003, pp. 1–4.
 
-13. E. Dubinsky and M. A. Mcdonald, “APOS: A constructivist theory of learning in undergraduate mathematics education research,” in The Teaching and Learning of Mathematics at University Level (New ICMI Study Series), D. Holton, M. Artigue, U. Kirchgräber, J. Hillel, M. Niss, and A. Schoenfeld, Eds., vol. 7, Dordrecht, The Netherlands : Springer, 2001. https://doi.org/10.1007/0-306-47231-7_25
+13. E. Dubinsky and M. A. Mcdonald, “APOS: A constructivist theory of learning in undergraduate mathematics education research,” in *The Teaching and Learning of Mathematics at University Level* (New ICMI Study Series), D. Holton, M. Artigue, U. Kirchgräber, J. Hillel, M. Niss, and A. Schoenfeld, Eds., vol. 7, Dordrecht, The Netherlands : Springer, 2001. https://doi.org/10.1007/0-306-47231-7_25
 
-14. D. Mathews and J. Clark, Successful Students’ Conceptions of Mean, Standard Deviation and the Central Limit Theorem . Washington, DC, USA : Unpubl. paper, 2003.
+14. D. Mathews and J. Clark, *Successful Students’ Conceptions of Mean, Standard Deviation and the Central Limit Theorem*. Washington, DC, USA : Unpubl. paper, 2003.
 
-15. S. Bansilal, “Using an APOS framework to understand teachers’ responses to questions on the normal distribution,” Stat. Educ. Res. J. , vol. 13, no. 2, pp. 42–57, 2014. https://doi.org/10.52041/serj.v13i2.279
+15. S. Bansilal, “Using an APOS framework to understand teachers’ responses to questions on the normal distribution,” *Stat. Educ. Res. J.*, vol. 13, no. 2, pp. 42–57, 2014. https://doi.org/10.52041/serj.v13i2.279
 
-16. Y. Xie, “Least squares estimation” instructional design based upon APOS depict: Laying mathematical representation and transformation bridge,” Math. Teach. Res. J. , vol. 9, no. 304, pp. 38–48, 2017.
+16. Y. Xie, “Least squares estimation” instructional design based upon APOS depict: Laying mathematical representation and transformation bridge,” *Math. Teach. Res. J.*, vol. 9, no. 304, pp. 38–48, 2017.
 
-17. A. Sfard, “On the dual nature of mathematical conceptions,” Educ. Stud. Math. , vol. 22, pp. 1–36, Feb. 1991. https://doi.org/10.1007/bf00302715
+17. A. Sfard, “On the dual nature of mathematical conceptions,” *Educ. Stud. Math.*, vol. 22, pp. 1–36, Feb. 1991. https://doi.org/10.1007/bf00302715
 
-18. D. Breidenbach, E. Dubinsky, J. Hawks, and D. Nichols, “Development of the process conception of function,” Educ. Stud. Math. , vol. 23, no. 3, pp. 247–285, 1992. https://doi.org/10.1007/bf02309532
+18. D. Breidenbach, E. Dubinsky, J. Hawks, and D. Nichols, “Development of the process conception of function,” *Educ. Stud. Math.*, vol. 23, no. 3, pp. 247–285, 1992. https://doi.org/10.1007/bf02309532
 
-19. K. Antonis, T. Daradoumis, S. Papadakis, and C. Simos, “Evaluation of the effectiveness of a Web-based learning design for adult computer science courses,” IEEE Trans. Educ. , vol. 54, no. 3, pp. 374–380, Aug. 2011, doi: 10.1109/TE.2010.2060263.
+19. K. Antonis, T. Daradoumis, S. Papadakis, and C. Simos, “Evaluation of the effectiveness of a Web-based learning design for adult computer science courses,” *IEEE Trans. Educ.*, vol. 54, no. 3, pp. 374–380, Aug. 2011, doi: 10.1109/TE.2010.2060263.
 
-20. K. Marquardt and L. Happe, “Saving bees with computer science: A way to spark enthusiasm and interest through interdisciplinary online courses,” in Proc. 28th ACM Conf. Innov. Technol. Comput. Sci. Educ. , 2023, pp. 145–151, doi: 10.1145/3587102.3588835.
+20. K. Marquardt and L. Happe, “Saving bees with computer science: A way to spark enthusiasm and interest through interdisciplinary online courses,” in *Proc. 28th ACM Conf. Innov. Technol. Comput. Sci. Educ.*, 2023, pp. 145–151, doi: 10.1145/3587102.3588835.
 
-21. A. E. C., Sotos, S. Vanhoof, W. Van den Noortgate, and P. Onghena, “Students’ misconceptions of statistical inference: A review of the empirical evidence from research on statistics education,” Educ. Res. Rev. , vol. 2, no. 2, pp. 98–113, 2007. https://doi.org/10.1016/j.edurev.2007.04.001
+21. A. E. C., Sotos, S. Vanhoof, W. Van den Noortgate, and P. Onghena, “Students’ misconceptions of statistical inference: A review of the empirical evidence from research on statistics education,” *Educ. Res. Rev.*, vol. 2, no. 2, pp. 98–113, 2007. https://doi.org/10.1016/j.edurev.2007.04.001
 
-22. I. Arnon, J. Cottrill, E. Dubinsky, and A. Oktac, “Mental structures and mechanisms: APOS theory and the construction of mathematical knowledge,” in APOS Theory , S. R. Fuentes, M. Trigueros, and K. Weller, Eds. New York, NY, USA : Springer, 2014, pp. 17–26. [Online]. Available: https://doi.org/10.1007/978-1-4614-7966-6_3
+22. I. Arnon, J. Cottrill, E. Dubinsky, and A. Oktac, “Mental structures and mechanisms: APOS theory and the construction of mathematical knowledge,” in *APOS Theory*, S. R. Fuentes, M. Trigueros, and K. Weller, Eds. New York, NY, USA : Springer, 2014, pp. 17–26. \[Online\]. Available: https://doi.org/10.1007/978-1-4614-7966-6\_3
 
-23. H. Salgado and M. Trigueros, “Teaching eigenvalues and eigenvectors using models and APOS Theory,” J. Math. Behav. , vol. 39, pp. 100–120, Sep. 2015. https://doi.org/10.1016/j.jmathb.2015.06.005
+23. H. Salgado and M. Trigueros, “Teaching eigenvalues and eigenvectors using models and APOS Theory,” *J. Math. Behav.*, vol. 39, pp. 100–120, Sep. 2015. https://doi.org/10.1016/j.jmathb.2015.06.005

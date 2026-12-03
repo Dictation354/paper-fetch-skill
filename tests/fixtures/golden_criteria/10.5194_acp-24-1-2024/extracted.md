@@ -8,10 +8,34 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 24682
+token_estimate: 24983
 ---
 
 # Seasonal variations in photooxidant formation and light absorption in aqueous extracts of ambient particles
+
+## Alternative title
+
+Seasonal variations in photooxidant formation and light absorption
+
+Keith J. Bein: [ORCID 0000-0002-4865-2951](https://orcid.org/0000-0002-4865-2951)
+
+Qi Zhang: [ORCID 0000-0002-5203-8778](https://orcid.org/0000-0002-5203-8778)
+
+Cort Anastasio: [ORCID 0000-0002-3020-7024](https://orcid.org/0000-0002-3020-7024)
+
+## Affiliations
+
+Lan Ma, Reed Worland, Laura Heinlein, Chrystal Guzman, Cort Anastasio: 1 Department of Land, Air and Water Resources, University of California, Davis, One Shields Avenue, Davis, CA 95616-8627, USA
+
+Wenqing Jiang, Christopher Niedek, Qi Zhang: 2 Department of Environmental Toxicology, University of California, Davis, One Shields Avenue, Davis, CA 95616-8627, USA
+
+Keith J. Bein: 3 Center for Health and the Environment, University of California, Davis, One Shields Avenue, Davis, CA 95616-8627, USA
+
+Lan Ma: a now at: SGS-CSTC Standards Technical Services Co. Ltd., Hangzhou Branch, Hangzhou, Zhejiang Province, 310052, China
+
+Reed Worland: b now at: Department of Chemistry, University of Washington, 1410 Northeast Campus Parkway, Seattle, WA 98195, USA
+
+Chrystal Guzman: c now at: Department of Pharmacology, University of Washington, 1410 Northeast Campus Parkway, Seattle, WA 98195, USA
 
 ## Correspondence
 

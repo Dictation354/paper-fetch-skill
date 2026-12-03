@@ -1091,6 +1091,26 @@ class HtmlAvailabilityTests(unittest.TestCase):
         self.assertEqual(metrics["char_count"], 0)
         self.assertEqual(metrics["body_block_count"], 0)
 
+    def test_body_metrics_follow_declared_roles_and_resume_at_body_heading(self):
+        sections = [
+            ("Author", "front_matter", "ORCID and affiliation."),
+            ("Opening", "lead", "A short standfirst."),
+            ("Summary", "abstract", "The abstract of this paper."),
+            ("Funding", "body", "We evaluated the impact of funding."),
+            ("Protocol", "supplementary", "The archived questionnaires."),
+            ("Editor", "back_matter", "An independent editorial note."),
+            ("Closing", "body", "We retained the final research observations."),
+        ]
+        markdown = "\n\n".join(f"## {h}\n\n{text}" for h, _, text in sections)
+        hints = [dict(heading=h, kind=kind) for h, kind, _ in sections]
+        metrics = body_metrics(markdown, {}, section_hints=hints)
+        self.assertEqual(
+            metrics["text"],
+            "\n\n".join(
+                f"## {h}\n\n{text}" for h, kind, text in sections if kind == "body"
+            ),
+        )
+
     def test_assess_plain_text_excludes_nonliteral_data_availability_when_section_hints_are_present(
         self,
     ) -> None:

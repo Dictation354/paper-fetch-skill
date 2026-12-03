@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12365
+token_estimate: 12429
 ---
 
 # The importance of internal climate variability in climate impact projections
@@ -190,6 +190,13 @@ We thank the editor and two anonymous reviewers for their constructive comments 
 Appendix 01 (PDF)
 
 [pnas.2208095119.sapp.pdf, PDF (28.51 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2208095119/suppl_file/pnas.2208095119.sapp.pdf)
+
+#### Classifications
+
+1. [Physical Sciences](https://www.pnas.org/topic/phys-sci)
+2. [Environmental Sciences](https://www.pnas.org/topic/env-sci-soc)
+3. [Social Science](https://www.pnas.org/topic/soc-sci)
+4. [Environmental Sciences](https://www.pnas.org/topic/env-sci-phys)
 
 #### Notes
 

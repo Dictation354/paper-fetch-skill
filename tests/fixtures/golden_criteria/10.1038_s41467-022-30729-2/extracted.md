@@ -8,10 +8,70 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18576
+token_estimate: 18872
 ---
 
 # The timing of unprecedented hydrological drought under climate change
+
+### Yusuke Satoh
+
+[ORCID: orcid.org/0000-0001-6419-7330](https://orcid.org/0000-0001-6419-7330)
+
+### Kei Yoshimura
+
+[ORCID: orcid.org/0000-0002-5761-1561](https://orcid.org/0000-0002-5761-1561)
+
+### Yadu Pokhrel
+
+[ORCID: orcid.org/0000-0002-1367-216X](https://orcid.org/0000-0002-1367-216X)
+
+### Hyungjun Kim
+
+[ORCID: orcid.org/0000-0003-1083-8416](https://orcid.org/0000-0003-1083-8416)
+
+### Hideo Shiogama
+
+[ORCID: orcid.org/0000-0001-5476-2148](https://orcid.org/0000-0001-5476-2148)
+
+### Tokuta Yokohata
+
+[ORCID: orcid.org/0000-0001-7346-7988](https://orcid.org/0000-0001-7346-7988)
+
+### Naota Hanasaki
+
+[ORCID: orcid.org/0000-0002-5092-7563](https://orcid.org/0000-0002-5092-7563)
+
+### Yoshihide Wada
+
+[ORCID: orcid.org/0000-0003-4770-2539](https://orcid.org/0000-0003-4770-2539)
+
+### Peter Burek
+
+[ORCID: orcid.org/0000-0001-6390-8487](https://orcid.org/0000-0001-6390-8487)
+
+### Edward Byers
+
+[ORCID: orcid.org/0000-0003-0349-5742](https://orcid.org/0000-0003-0349-5742)
+
+### Hannes Müller Schmied
+
+[ORCID: orcid.org/0000-0001-5330-9923](https://orcid.org/0000-0001-5330-9923)
+
+### Dieter Gerten
+
+[ORCID: orcid.org/0000-0002-6214-6991](https://orcid.org/0000-0002-6214-6991)
+
+### Sebastian Ostberg
+
+[ORCID: orcid.org/0000-0002-2368-7015](https://orcid.org/0000-0002-2368-7015)
+
+### Simon Newland Gosling
+
+[ORCID: orcid.org/0000-0001-5973-6862](https://orcid.org/0000-0001-5973-6862)
+
+### Taikan Oki
+
+[ORCID: orcid.org/0000-0003-4067-4678](https://orcid.org/0000-0003-4067-4678)
 
 ## Abstract
 
@@ -225,7 +285,7 @@ The authors declare no competing interests.
 
 1. Padrón, R. S. et al. Observed changes in dry-season water availability attributed to human-induced climate change. *Nat. Geosci.* **13**, 477–481 (2020). https://doi.org/10.1038/s41561-020-0594-1
 
-2. Takeshima, A. et al. Global aridity changes due to differences in surface energy and water balance between 1.5 °C and 2 °C warming. *Environ. Res. Lett*. (2020). https://doi.org/10.1088/1758-5090/0/0/000000
+2. Takeshima, A. et al. Global aridity changes due to differences in surface energy and water balance between 1.5 °C and 2 °C warming. *Environ. Res. Lett*. (2020). [https://doi.org/10.1088/1758-5090/0/0/000000](https://doi.org/10.1088/1758-5090/0/0/000000)
 
 3. Madakumbura, G. D. et al. Event-to-event intensification of the hydrologic cycle from 1.5 °C to a 2 °C warmer world. *Sci. Rep.* **9**, 1–7 (2019). https://doi.org/10.1038/s41598-019-39936-2
 
@@ -409,4 +469,4 @@ The authors declare no competing interests.
 
 93. Williams, A. P. et al. Contribution of anthropogenic warming to California drought during 2012–2014. *Geophys. Res. Lett.* **42**, 6819–6828 (2015). https://doi.org/10.1002/2015gl064924
 
-94. Satoh, Y. The timing of consecutive emergence of unprecedented hydrological drought under climate change, yusuke61/tfe\_scripts: tfe\_scripts. (2022). https://doi.org/10.5281/zenodo.6488507
+94. Satoh, Y. The timing of consecutive emergence of unprecedented hydrological drought under climate change, yusuke61/tfe\_scripts: tfe\_scripts. (2022). [https://doi.org/10.5281/zenodo.6488507](https://doi.org/10.5281/zenodo.6488507)

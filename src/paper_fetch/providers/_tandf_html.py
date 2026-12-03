@@ -66,22 +66,8 @@ TANDF_JSONLD_ARTICLE_TYPES = frozenset({"article", "scholarlyarticle"})
 # owned by the provider cleanup policy and locked by provider fixture tests.
 # STRUCTURAL_UI_COPY_HOOK: cleanup applies only inside T&F article HTML.
 TANDF_DOM_CHROME_SELECTORS = (
-    ".article-metrics",
-    ".articleMetrics",
-    ".article-tools",
-    ".articleTool",
-    ".article-toolbar",
-    ".article-navigation",
-    ".ArticleMetrics",
-    ".citation-tools",
-    ".citationTools",
-    ".download-citation",
-    ".relatedContent",
-    ".recommendations",
-    ".rightsLink",
-    ".share-tools",
-    ".toc-widget",
-    ".sticky-nav",
+    "aside.article-metrics",
+    ".modal-content-body > h3.download-citation",
     "[data-module-name='relatedArticles']",
     "script",
     "style",
@@ -692,8 +678,10 @@ def _normalize_tandf_subitem_headings(container: Tag) -> None:
         if len(rows) != 1:
             continue
         cells = rows[0].find_all("td", recursive=False)
-        if len(cells) != 2 or not re.fullmatch(
-            r"[a-z]\)", normalize_text(cells[0].text)
+        if (
+            len(cells) != 2
+            or cells[0].find(True)
+            or not re.fullmatch(r"[a-z]\)", normalize_text(cells[0].text))
         ):
             continue
         heading = cells[1].find(["b", "strong"])
@@ -704,7 +692,11 @@ def _normalize_tandf_subitem_headings(container: Tag) -> None:
         if any(
             child is not heading
             and heading not in child.parents
-            and not (isinstance(child, Tag) and child in heading.parents)
+            and not (
+                isinstance(child, Tag)
+                and child.name == "p"
+                and child in heading.parents
+            )
             and (isinstance(child, Tag) or str(child).strip())
             for child in cells[1].descendants
         ):
@@ -713,7 +705,8 @@ def _normalize_tandf_subitem_headings(container: Tag) -> None:
         paragraph.b.append(normalize_text(cells[0].text) + " ")
         for child in list(heading.contents):
             paragraph.b.append(child.extract())
-        table.replace_with(paragraph)
+        rows[0].replace_with(paragraph)
+        table.name = "div"
     for paragraph in container.find_all("p"):
         bolds = paragraph.find_all(["b", "strong"], recursive=False)
         if len(bolds) == 2 and re.fullmatch(r"[a-z]\)", normalize_text(bolds[0].text)):
@@ -752,29 +745,34 @@ def tandf_before_block_normalization(container: Any) -> None:
         rows = [
             row for row in table.find_all("tr") if row.find_parent("table") is table
         ]
-        labels = [row.find(["td", "th"]).get_text(strip=True) for row in rows]
-        ordered = bool(labels) and all(
-            re.fullmatch(r"\(?\d+[.)]?", label) for label in labels
-        )
-        wrapper = factory.new_tag("ol" if ordered else "ul")
-        for row, label in zip(rows, labels, strict=True):
+        items = []
+        for row in rows:
             cells = row.find_all(["td", "th"], recursive=False)
-            item = factory.new_tag("li")
+            if len(cells) < 2 or cells[0].find(True):
+                row.name = "div"
+                for cell in cells:
+                    cell.name = "div"
+                continue
+            items.append((row, cells, cells[0].get_text(strip=True)))
+        ordered = bool(items) and all(
+            re.fullmatch(r"\(?\d+[.)]?", label) for _, _, label in items
+        )
+        table.name = "ol" if ordered else "ul"
+        for row, cells, label in items:
+            row.name = "li"
             if ordered:
                 match = re.search(r"\d+", label)
                 assert match is not None
-                item["value"] = match[0]
+                row["value"] = match[0]
             elif label not in {"•", "–", "-", "▪", ""}:
-                item["data-list-item-label"] = label
+                row["data-list-item-label"] = label
+            cells[0].decompose()
             for cell in cells[1:]:
-                for child in list(cell.contents):
-                    item.append(child.extract())
-            wrapper.append(item)
-        table.replace_with(wrapper)
-        if wrapper.find_parent(class_="hlFld-Abstract") is not None:
+                cell.unwrap()
+        if table.find_parent(class_="hlFld-Abstract") is not None:
             block = factory.new_tag("p", attrs={"data-paper-fetch-markdown": "1"})
-            block.string = "\n".join(_render_html_list(wrapper, level=2))
-            wrapper.replace_with(block)
+            block.string = "\n".join(_render_html_list(table, level=2, retained=True))
+            table.replace_with(block)
     _normalize_tandf_reference_controls(container)
     _decompose_matching(container)
     _normalize_tandf_formula_containers(container)
@@ -1171,7 +1169,9 @@ def _references(root: Tag, source_url: str) -> list[dict[str, str | None]]:
     references = []
     for index, node in enumerate(
         root.select(
-            "ul.references.numeric-ordered-list > li, #references-Section1 .summation-section > div[id^=FN]"
+            "#references-Section1 ul.references.numeric-ordered-list > li, "
+            "ul.references.numeric-ordered-list > li:has(.citation_source-journal, .getFTR[data-target]), "
+            "#references-Section1 .summation-section > div[id^=FN]"
         ),
         1,
     ):

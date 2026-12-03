@@ -6,10 +6,26 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10094
+token_estimate: 10152
 ---
 
 # Homogenous UV/Periodate Process for the Treatment of Acid Orange 10 Polluted Water
+
+Maroua Nessaibia<sup>1</sup>
+
+Houria Ghodbane<sup>2</sup>
+
+Hana Ferkous<sup>3,4</sup>
+
+Slimane Merouani<sup>5</sup>
+
+Manawwer Alam<sup>6</sup>
+
+Marco Balsamo<sup>7</sup>
+
+Yacine Benguerba<sup>8</sup>
+
+Alessandro Erto<sup>9,\*</sup>
 
 <sup>1</sup>
 

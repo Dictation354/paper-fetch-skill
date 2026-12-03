@@ -8,10 +8,26 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9058
+token_estimate: 9130
 ---
 
 # A Generalized Simplest Equation Method and Its Application to the Boussinesq-Burgers Equation
+
+## Running title
+
+A Generalized Simplest Equation Method
+
+## Affiliations
+
+Bilige Sudao, Xiaomin Wang: College of Sciences, Inner Mongolia University of Technology, Hohhot, Inner Mongolia, PR China
+
+## Editors
+
+Vanesa Magar: Academic Editor
+
+## Affiliations
+
+Vanesa Magar: Centro de Investigacion Cientifica y Educacion Superior de Ensenada, MEXICO
 
 ## Competing interests
 

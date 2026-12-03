@@ -8,10 +8,18 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14203
+token_estimate: 14242
 ---
 
 # Assessment of rock glaciers and their water storage in Guokalariju, Tibetan Plateau
+
+## Alternative title
+
+Assessment of rock glaciers and their water storage in Guokalariju
+
+## Affiliations
+
+College of Urban and Environmental Sciences, Peking University, Beijing, 100871, China
 
 ## Correspondence
 

@@ -8,10 +8,48 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17951
+token_estimate: 18385
 ---
 
 # Water cycle changes in Czechia: a multi-source water budget perspective
+
+## Alternative title
+
+Water cycle changes in Czechia: a multi-source water budget perspective
+
+Mijael Rodrigo Vargas Godoy: [ORCID 0000-0002-1828-9266](https://orcid.org/0000-0002-1828-9266)
+
+Yannis Markonis: [ORCID 0000-0003-0144-8969](https://orcid.org/0000-0003-0144-8969)
+
+Oldrich Rakovec: [ORCID 0000-0003-2451-3305](https://orcid.org/0000-0003-2451-3305)
+
+Michal Jenicek: [ORCID 0000-0002-1103-0403](https://orcid.org/0000-0002-1103-0403)
+
+Rajani Kumar Pradhan: [ORCID 0000-0002-4091-4267](https://orcid.org/0000-0002-4091-4267)
+
+Zuzana Bešťáková: [ORCID 0000-0002-3046-0628](https://orcid.org/0000-0002-3046-0628)
+
+Roman Juras: [ORCID 0000-0002-8499-8271](https://orcid.org/0000-0002-8499-8271)
+
+Simon Michael Papalexiou: [ORCID 0000-0001-5633-0154](https://orcid.org/0000-0001-5633-0154)
+
+Martin Hanel: [ORCID 0000-0001-8317-6711](https://orcid.org/0000-0001-8317-6711)
+
+## Affiliations
+
+Mijael Rodrigo Vargas Godoy, Yannis Markonis, Oldrich Rakovec, Riya Dutta, Rajani Kumar Pradhan, Zuzana Bešťáková, Jan Kyselý, Roman Juras, Simon Michael Papalexiou, Martin Hanel: 1 Faculty of Environmental Sciences, Czech University of Life Sciences Prague, Prague, Czechia
+
+Oldrich Rakovec: 2 UFZ-Helmholtz Centre for Environmental Research, Leipzig, Germany
+
+Michal Jenicek: 3 Department of Physical Geography and Geoecology, Charles University, Prague, Czechia
+
+Jan Kyselý: 4 Institute of Atmospheric Physics, Czech Academy of Sciences, Prague, Czechia
+
+Simon Michael Papalexiou: 5 Department of Civil Engineering, University of Calgary, Calgary, Canada
+
+Simon Michael Papalexiou: 6 Global Institute for Water Security, University of Saskatchewan, Saskatoon, Canada
+
+Riya Dutta: 7 Department of Environmental Science and Engineering, IIT (ISM) Dhanbad, Dhanbad-826004, India
 
 ## Correspondence
 

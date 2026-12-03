@@ -95,22 +95,25 @@ def _springer_original(doi):
     metadata = _springer_dom.parse_html_metadata(html, record["requested_url"])
     assert metadata["doi"] == doi
     extraction = _springer_markdown.extract_html_payload(html, record["requested_url"])
-    return record, html, metadata, extraction["markdown_text"]
+    return record, html, metadata, extraction
 
 
 @pytest.mark.parametrize("entrypoint", ["raw", "prepared"])
 def test_current_springer_early_article_notice_requests_pdf_fallback(entrypoint):
-    record, html, metadata, markdown = _springer_original("10.1038/s41419-026-09210-1")
+    record, html, metadata, extraction = _springer_original(
+        "10.1038/s41419-026-09210-1"
+    )
     soup = BeautifulSoup(html, "lxml")
     notice = soup.select_one(".c-status-message")
     assert "This version is subject to further edits" in notice.get_text(
         " ", strip=True
     )
     assert not soup.select_one(".main-content").get_text(" ", strip=True)
-    assert "## Abstract" in markdown
-    assert "## Results" not in markdown
+    assert "## Abstract" in extraction["markdown_text"]
+    assert "## Results" not in extraction["markdown_text"]
+    assert extraction["confirmed_body_sections"] == []
     diagnostics = assess_html_fulltext_availability(
-        markdown,
+        extraction["markdown_text"],
         metadata,
         provider="springer",
         html_text=html,
@@ -118,6 +121,8 @@ def test_current_springer_early_article_notice_requests_pdf_fallback(entrypoint)
         final_url=record["requested_url"],
     )
     assert not diagnostics.accepted
+    assert diagnostics.content_kind == "abstract_only"
+    assert diagnostics.body_metrics["word_count"] == 0
     assert "post_abstract_body_run" not in diagnostics.strong_positive_signals
     pdf_link = soup.select_one('meta[name="citation_pdf_url"]')["content"]
     transport = FixtureHtmlTransport(
@@ -159,8 +164,50 @@ def test_current_springer_early_article_notice_requests_pdf_fallback(entrypoint)
     }
 
 
+def test_early_article_with_adjacent_results_retains_html_fulltext():
+    doi = "10.1038/s41419-026-09210-1"
+    record, body = _record(doi, SPRINGER_CAPTURE)
+    url = record["requested_url"]
+    source = BeautifulSoup(body.decode(), "lxml")
+    main = source.select_one(".c-article-body > .main-content")
+    assert main.css.match(":empty") and source.select_one(
+        "[data-test=authors-list] a.js-orcid"
+    )
+    results = source.new_tag("section", attrs={"data-title": "Results"})
+    heading = source.new_tag("h2", id="study-findings")
+    heading.string = "Results"
+    paragraph = source.new_tag("p")
+    paragraph.string = (
+        "We compared the estimated abundances from all samples with the same "
+        "observations in the control group and calculated the mean difference."
+    )
+    results.extend([heading, paragraph])
+    main.insert_after(results)
+    html = str(source)
+    metadata = _springer_dom.parse_html_metadata(html, url)
+    metadata["landing_page_url"] = url
+    transport = FixtureHtmlTransport({url: _response(record, html.encode())})
+    client = springer_provider.SpringerClient(transport, {})
+    with RuntimeContext(env={}, transport=transport) as context:
+        raw = client.fetch_raw_fulltext(doi, metadata, context=context)
+        article = client.to_article_model(metadata, raw, context=context)
+    assert raw.content.route_kind == "html"
+    (section,) = [s for s in article.sections if s.source_selector == "#study-findings"]
+    assert section.kind == "body" and section.text == paragraph.string
+    assert article.to_ai_markdown(max_tokens="full_text").count(paragraph.string) == 1
+    diagnostics = assess_html_fulltext_availability(
+        raw.content.markdown_text,
+        metadata,
+        provider="springer",
+        html_text=html,
+        final_url=url,
+    )
+    assert diagnostics.accepted and diagnostics.body_metrics["body_paragraph_count"] > 0
+
+
 def test_original_2018_nature_unsectioned_blocks_keep_source_order():
-    _, html, _, markdown = _springer_original("10.1038/s41556-018-0103-6")
+    _, html, _, extraction = _springer_original("10.1038/s41556-018-0103-6")
+    markdown = extraction["markdown_text"]
     soup = BeautifulSoup(html, "lxml")
     main = soup.select_one(".main-content")
     blocks = main.find_all("div", recursive=False)
@@ -181,7 +228,8 @@ def test_original_2018_nature_unsectioned_blocks_keep_source_order():
     "doi", ["10.1038/s41467-019-11472-7", "10.1038/s41467-018-07899-z"]
 )
 def test_original_old_nature_body_and_availability_follow_source_order(doi):
-    _, html, _, markdown = _springer_original(doi)
+    _, html, _, extraction = _springer_original(doi)
+    markdown = extraction["markdown_text"]
     soup = BeautifulSoup(html, "lxml")
     main = soup.select_one(".main-content")
     assert main.find("section", recursive=False) is not None

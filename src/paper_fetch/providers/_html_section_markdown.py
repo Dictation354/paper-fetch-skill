@@ -13,7 +13,6 @@ from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 
 from ..common_patterns import HEADING_TAG_PATTERN, INLINE_WHITESPACE_PATTERN
 from ..extraction.html._runtime import (
-    HTML_BLOCK_TAGS,
     HTML_DROP_TAGS,
     should_drop_html_element,
 )
@@ -25,7 +24,7 @@ from ..extraction.html.inline import (
     render_inline_tokens,
 )
 from ..extraction.html.language import html_node_language_hint
-from ..extraction.html.semantics import normalize_section_title
+from ..extraction.html.semantics import HTML_BLOCK_TAGS, normalize_section_title
 from ..extraction.html.shared import source_selector
 from ..extraction.html.tables import render_table_inline_text
 from ..extraction.markdown_render.figures import (
@@ -650,6 +649,10 @@ def _render_html_list(
             and not re.fullmatch(r"\d+[.)]?", source_label)
         ):
             explicit = source_label
+        if ordered and (decimal := re.fullmatch(r"(\d{1,9})([.)]?)", explicit)):
+            number = int(decimal[1])
+            supplied_marker = decimal[1] + (decimal[2] or ".")
+            explicit = ""
         marker = supplied_marker or (f"{number}." if ordered and not explicit else "-")
         blocks = [
             line for block in blocks for line in (block.splitlines() if block else [""])
@@ -665,9 +668,9 @@ def _render_html_list(
                 if ordered and not explicit
                 else UNORDERED_LIST_PREFIX_PATTERN.sub("", first)
             )
-        if explicit and (
-            explicit_source_label or not re.fullmatch(r"\d+[.)]?", explicit)
-        ):
+        if explicit:
+            # A literal "1)" inside a bullet would start a second CommonMark list.
+            explicit = re.sub(r"^(\d{1,9})([.)])$", r"\1\\\2", explicit)
             first = explicit + " " + first
         lines.append(f"{marker} {first}")
         indent = " " * (len(marker) + 1)

@@ -46,6 +46,28 @@ def test_render_provider_html_fragment_returns_markdown_and_sidecars() -> None:
     assert any(item["heading"] == "Abstract" for item in rendered.abstract_sections)
 
 
+def test_selected_fragment_preserves_prose_with_action_labels_and_unknown_wrappers():
+    fragment = (
+        '<section id="shared-metrics"><header><h2>Permissions</h2></header>'
+        "<p>Opening observation (ref.).</p><aside hidden><p>Learn more</p></aside>"
+        '<p><span id="navigation-error">Closing</span> observation.</p></section>'
+    )
+    rendered = render_provider_html_fragment(fragment, "https://example.test/article")
+    expected = [
+        "## Permissions",
+        "Opening observation (ref.).",
+        "Learn more",
+        "Closing observation.",
+    ]
+    assert rendered.markdown_text.split("\n\n") == expected
+    fallback = render_html_markdown(
+        f"<article>{fragment}</article>",
+        "https://example.test/article",
+        trafilatura_backend=None,
+    )
+    assert fallback.split("\n\n") == expected
+
+
 def test_render_html_markdown_preserves_inline_latex() -> None:
     trafilatura = pytest.importorskip("trafilatura")
     html = (

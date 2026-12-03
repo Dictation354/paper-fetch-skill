@@ -126,10 +126,11 @@ def test_unclassified_body_sibling_declarations_keep_order_once(suffix, heading)
     <section id="{suffix}-before"><h2>{heading}</h2><p>Earlier statement.</p></section>
     <div id="body"><section><h2>Results</h2><p>{"Scientific observations explain the measurement process. " * 35}</p></section></div>
     <div id="{suffix}-after"><h2>Later statement</h2><div><p>Access the observations here.</p></div></div>
-    <aside><h2>Recommendation</h2><p>Excluded recommendation.</p></aside>
+    <aside><h2>Recommendation</h2><p>Repeat measurements after calibration.</p></aside>
     <div class="reading-assistant"><h2>Assistant</h2><p>Excluded assistant.</p></div>
     <nav><h2>Navigation</h2><p>Excluded navigation.</p></nav>
-    </div></article>'''
+    </div><div class="related-content-area"><aside><h2>Recommendation</h2>
+    <p>Excluded recommendation.</p></aside></div></article>'''
     markdown, _ = html.extract_markdown(source, URL, metadata={"doi": DOI})
     assert (
         markdown.index("Earlier statement.")
@@ -137,6 +138,7 @@ def test_unclassified_body_sibling_declarations_keep_order_once(suffix, heading)
         < markdown.index("Access the observations here.")
     )
     assert markdown.count("Access the observations here.") == 1
+    assert markdown.count("Repeat measurements after calibration.") == 1
     assert "Excluded" not in markdown
 
 
@@ -263,13 +265,13 @@ def test_list_label_first_paragraph_and_nested_blocks(label):
     lines = []
     render_container_markdown(soup.div, lines, level=2)
     markdown = normalize_markdown_text("\n".join(lines))
-    assert markdown.startswith(
-        "- " + (label + " " if label != "•" else "") + "Dividing observations."
-    )
     assert "•" not in markdown
     tree = markdown_tree(markdown)
     items = tree.children[0].children
     assert len(items) == 2
+    assert inline_text(items[0].children[0]) == (
+        (label + " " if label != "•" else "") + "Dividing observations."
+    )
     assert "A separate paragraph." in inline_text(items[0])
     assert "Original caption." in inline_text(items[0])
     assert "Nested observation." in inline_text(items[0])

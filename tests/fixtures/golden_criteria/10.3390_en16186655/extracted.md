@@ -6,10 +6,18 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 21420
+token_estimate: 21453
 ---
 
 # LESS Spark Ignition Engine: An Innovative Alternative to the Crankshaft Mechanism
+
+Vasileios Georgitzikis<sup>1</sup>
+
+Dionisis Pettas<sup>2</sup>
+
+Konstantinos Loukas<sup>2</sup>
+
+Georgios Mavropoulos<sup>3,\*</sup>
 
 <sup>1</sup>
 

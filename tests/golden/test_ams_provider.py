@@ -764,3 +764,104 @@ def test_author_affiliations_keep_popup_owner_and_exclude_search_controls():
     assert previous < output.index("## Abstract")
     assert "Search for other papers by" not in output
     assert "scholar.google.com/scholar?" not in output
+
+
+def test_ams_full_size_popovers_keep_object_notes_and_links(tmp_path):
+    from dataclasses import replace
+
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.markdown import iter_markdown_images
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
+    )
+
+    fixture = golden_corpus_fixture_for_doi("10.1175/bams-d-24-0270.1")
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    cases = []
+    for kind, selector in (("figure", "figure"), ("table", ".tableWrap")):
+        owner = source.select_one(f"#articleBody {selector}")
+        popovers = owner.select(".image-wrapper > [data-popover], pf-box")
+        assert len(popovers) == 2
+        urls = {urljoin(fixture.source_url, v.img["data-image-src"]) for v in popovers}
+        [image_url] = urls
+        notes = []
+        for i, popover in enumerate(popovers, 1):
+            title = f"Additional {kind} observation {i}."
+            link = source.new_tag(
+                "a", href=f"https://example.org/full-observations/{kind}/{i}"
+            )
+            link.string = title
+            p = source.new_tag("p")
+            p.append(link)
+            popover.append(p)
+            notes.append((title, link["href"]))
+        cases.append((image_url, notes))
+        if kind == "figure":
+            extra_image = urljoin(image_url, "additional-panel.jpg")
+            popovers[0].append(
+                source.new_tag("img", src=extra_image, alt="Additional panel")
+            )
+
+    path = tmp_path / "variant.html"
+    path.write_text(str(source))
+    binding = dict(fixture.baseline_input, path=str(path))
+    variant = replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+    model = article_from_payload(build_article_from_fixture(variant).to_dict())
+    markdown = model.to_ai_markdown(max_tokens="full_text", asset_profile="body")
+    assets = _ams_assets.scoped_asset_extractor(
+        str(source), fixture.source_url, asset_profile="body"
+    )
+    [extra] = [a for a in assets if a["url"] == extra_image]
+    assert "download_url" not in extra
+    [primary] = [a for a in assets if a["url"] == cases[0][0]]
+    assert primary["download_url"].endswith("-f1.tif")
+    assert (
+        sum(image.url == extra_image for image in iter_markdown_images(markdown)) == 1
+    )
+    for url, notes in cases:
+        [section] = [s for s in model.sections if notes[0][0] in s.text]
+        assert section.kind == "body"
+        assert (
+            sum(image.url == url for image in iter_markdown_images(section.text)) == 1
+        )
+        cursor = section.text.index(url)
+        for title, href in notes:
+            assert section.text.count(title) == markdown.count(title) == 1
+            assert markdown.count(f"]({href})") == 1
+            cursor = section.text.index(title, cursor) + len(title)
+
+
+def test_keyword_panel_retains_linked_research_note(tmp_path):
+    from dataclasses import replace
+
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
+    )
+
+    fixture = golden_corpus_fixture_for_doi(AMS_DOI)
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    group = source.select_one("#articleBody > .keywords")
+    expected = [a.get_text(strip=True) for a in group.select(":scope > a")]
+    target = "https://example.org/fire-weather-glossary"
+    note = source.new_tag("a", href=target)
+    note.string = "Definitions for the regional indices"
+    group.append(note)
+    path = tmp_path / "original.html"
+    path.write_text(str(source))
+    article = build_article_from_fixture(
+        replace(
+            fixture,
+            sample=dict(
+                fixture.sample,
+                baseline_input=dict(fixture.baseline_input, path=str(path)),
+            ),
+        )
+    )
+    assert article.metadata.keywords == expected
+    (retained,) = [s for s in article.sections if target in s.text]
+    assert retained.kind == "front_matter"
+    text = article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+    assert text.count(f"[{note.string}]({target})") == 1
+    assert text.index(target) < text.index("## 1. Introduction")

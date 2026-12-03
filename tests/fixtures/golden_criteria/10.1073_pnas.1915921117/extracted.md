@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11752
+token_estimate: 11789
 ---
 
 # Global snow drought hot spots and characteristics
@@ -162,6 +162,11 @@ This work was partially supported by the National Science Foundation (NSF) Earth
 Appendix (PDF)
 
 [pnas.1915921117.sapp.pdf, PDF (15.65 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.1915921117/suppl_file/pnas.1915921117.sapp.pdf)
+
+#### Classifications
+
+1. [Physical Sciences](https://www.pnas.org/topic/phys-sci)
+2. [Earth, Atmospheric, and Planetary Sciences](https://www.pnas.org/topic/earth-sci)
 
 #### Notes
 

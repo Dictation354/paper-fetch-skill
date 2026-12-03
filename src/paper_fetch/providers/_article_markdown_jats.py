@@ -5,11 +5,13 @@ from __future__ import annotations
 import calendar
 import re
 import xml.etree.ElementTree as ET
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field, replace
+from itertools import groupby, takewhile
 from typing import Any
 
+from ..extraction.markdown_render import MarkdownList, render_list
 from ..formula.validation import formula_document
 from ..models import Section, SemanticLosses
 from ..models.render import render_section
@@ -22,6 +24,7 @@ from ..reason_codes import (
 from ..utils import dedupe_authors, normalize_text
 from ..xml_security import XmlParseFailure, parse_xml
 from ._article_markdown_common import (
+    XLINK_TITLE,
     _normalize_xml_character_data,
     child_text,
     first_child,
@@ -33,6 +36,7 @@ from ._article_markdown_common import (
     normalize_lines,
     render_figure_block,
     render_inline_text,
+    render_orcid,
     render_table_block,
     split_xml_inline_blocks,
     xml_conversion_diagnostics,
@@ -46,13 +50,13 @@ from ._article_markdown_jats_blocks import (
     _heading_text,
     _href,
     _object_text_nodes,
-    _render_list,
     _render_paragraph_texts,
     _render_supplementary_materials,
     _representation_key,
     _supplementary_entries,
     _table_entry,
     _table_grid,
+    _urljoin,
 )
 from ._article_markdown_math import FormulaRenderResult, render_display_formula_result
 
@@ -256,7 +260,10 @@ def extract_jats_metadata(
     base = dict(base_metadata or {})
     article_meta = _article_meta(root)
     journal_meta = _journal_meta(root)
-    title = _text_from_first_descendant(article_meta, "article-title")
+    title_group = first_child(article_meta, "title-group")
+    title = _text_from_first_descendant(title_group, "article-title") or normalize_text(
+        render_inline_text(first_child(article_meta, "article-title"))
+    )
     response_doi = normalize_doi(_article_id(article_meta, "doi"))
     doi = response_doi or normalize_doi(str(base.get("doi") or ""))
     journal_title = _text_from_first_descendant(journal_meta, "journal-title")
@@ -283,11 +290,15 @@ def extract_jats_metadata(
                 *[
                     {
                         "kind": node.get("related-article-type") or "unspecified",
-                        "doi": _href(node),
+                        "doi": normalize_doi(_href(node).removeprefix("info:doi/")),
                         "source": "jats:related-article",
                     }
                     for node in iter_descendants(article_meta, "related-article")
-                    if node.get("ext-link-type") == "doi" and _href(node)
+                    if _href(node)
+                    and (
+                        node.get("ext-link-type") == "doi"
+                        or _href(node).startswith("info:doi/")
+                    )
                 ],
             ],
             "authors": extract_jats_authors(root) or list(base.get("authors") or []),
@@ -351,14 +362,27 @@ def _render_jats_object(
     captions = []
     notes = []
     lines = []
+    doi_node = next(
+        (
+            node
+            for node in iter_children(owner, "object-id")
+            if node.get("pub-id-type") == "doi"
+        ),
+        None,
+    )
+    object_doi = normalize_doi(doi_node.text) if doi_node is not None else ""
     children = [owner] if kind == "table" else _source_children(owner)
     for child in children:
         name = xml_local_name(child.tag)
         if name == "object-id":
+            if child is doi_node and object_doi and first_child(owner, "label") is None:
+                lines.extend([f"[{object_doi}](https://doi.org/{object_doi})", ""])
             continue
         if name == "label":
             label = render_inline_text(child, source_url=source_url)
             if label:
+                if object_doi:
+                    label = f"[{label}](https://doi.org/{object_doi})"
                 lines.extend([f"**{label}**" if kind == "fig" else label, ""])
         elif child in figures:
             panel = figures[child]
@@ -467,8 +491,9 @@ def _append_embedded_block(
             _render_list(
                 node,
                 ordered=list_type in {"order", "ordered", "decimal"},
-                render_item=lambda item: _render_blocks(
-                    item,
+                source_url=source_url,
+                render_contents=lambda item: _render_blocks(
+                    _source_children(item),
                     heading_level=2,
                     source_url=source_url,
                     assets=assets,
@@ -564,8 +589,55 @@ def _render_paragraph_block(
     return lines
 
 
+def _render_list(
+    node: ET.Element,
+    *,
+    ordered: bool,
+    source_url: str,
+    render_contents: Callable[[ET.Element], list[str]],
+) -> list[str]:
+    def children(parent: ET.Element) -> Iterator[ET.Element]:
+        for child in _source_children(parent):
+            if (
+                xml_local_name(child.tag) != "list-item"
+                and first_descendant(child, "list-item") is not None
+            ):
+                yield from children(child)
+            else:
+                yield child
+
+    lines = []
+    for is_items, group in groupby(
+        children(node), lambda n: xml_local_name(n.tag) == "list-item"
+    ):
+        if not is_items:
+            for child in group:
+                lines.extend(render_contents(child))
+            continue
+        items = []
+        has_labels = False
+        for item in group:
+            label = render_inline_text(
+                first_child(item, "label"), source_url=source_url
+            )
+            if label:
+                has_labels = True
+                label = re.sub(r"^(\d{1,9})([.)])$", r"\1\\\2", label)
+            content = "\n".join(render_contents(item)).strip()
+            items.append(" ".join(filter(None, (label, content))))
+        if node.get("list-type") == "simple":
+            lines.extend(line for item in items if item for line in (item, ""))
+        else:
+            lines.extend(
+                render_list(
+                    MarkdownList(items=items, ordered=ordered and not has_labels)
+                )
+            )
+    return lines
+
+
 def _render_blocks(
-    parent: ET.Element | None,
+    children: Iterable[ET.Element],
     *,
     heading_level: int,
     source_url: str,
@@ -573,12 +645,9 @@ def _render_blocks(
     table_entries: list[dict[str, Any]],
     formula_renders: list[FormulaRenderResult],
 ) -> list[str]:
-    if parent is None:
-        return []
-
     lines: list[str] = []
     code_parts: list[str] = []
-    for child in iter_children(parent):
+    for child in children:
         code = _pure_code_paragraph(child)
         if code is not None:
             code_parts.append(code)
@@ -591,7 +660,7 @@ def _render_blocks(
             continue
         if local_name == "disp-quote":
             quote = _render_blocks(
-                child,
+                _source_children(child),
                 heading_level=heading_level,
                 source_url=source_url,
                 assets=assets,
@@ -615,7 +684,7 @@ def _render_blocks(
             continue
         if local_name == "sec":
             child_lines = _render_blocks(
-                child,
+                _source_children(child),
                 heading_level=heading_level + 1,
                 source_url=source_url,
                 assets=assets,
@@ -656,8 +725,9 @@ def _render_blocks(
                 _render_list(
                     child,
                     ordered=list_type in {"order", "ordered", "decimal"},
-                    render_item=lambda item: _render_blocks(
-                        item,
+                    source_url=source_url,
+                    render_contents=lambda item: _render_blocks(
+                        _source_children(item),
                         heading_level=heading_level,
                         source_url=source_url,
                         assets=assets,
@@ -670,7 +740,7 @@ def _render_blocks(
         if local_name in {"notes", "ack", "app"}:
             heading = normalize_text(child_text(child, "title")) or _note_heading(child)
             child_lines = _render_blocks(
-                child,
+                _source_children(child),
                 heading_level=heading_level + 1,
                 source_url=source_url,
                 assets=assets,
@@ -683,7 +753,7 @@ def _render_blocks(
             continue
         lines.extend(
             _render_blocks(
-                child,
+                _source_children(child),
                 heading_level=heading_level,
                 source_url=source_url,
                 assets=assets,
@@ -715,20 +785,31 @@ def _front_sections(
     root: ET.Element,
     source_url: str,
     *,
-    render_abstract: Callable[[ET.Element], str],
+    render_front_blocks: Callable[[ET.Element], str],
 ) -> list[Section]:
     meta = _article_meta(root)
     sections: list[Section] = []
+    affiliation_names: dict[str, list[str]] = {}
+    for contributor in iter_descendants(meta, "contrib"):
+        person = _extract_contrib_name(contributor)
+        if person:
+            targets = contributor.get("rid", "").split()
+            for xref in iter_children(contributor, "xref"):
+                if xref.get("ref-type") == "aff":
+                    targets.extend(xref.get("rid", "").split())
+            for target in dict.fromkeys(targets):
+                affiliation_names.setdefault(target, []).append(person)
 
     def visit(parent: ET.Element, path: str) -> None:
         counts: dict[str, int] = {}
-        for child in iter_children(parent):
+        siblings = iter_children(parent)
+        for index, child in enumerate(siblings):
             name = xml_local_name(child.tag)
             counts[name] = counts.get(name, 0) + 1
             address = f"{path}/{name}[{counts[name]}]"
             heading, text = "", ""
             if parent is meta and name in {"abstract", "trans-abstract"}:
-                text = render_abstract(child) or render_inline_text(
+                text = render_front_blocks(child) or render_inline_text(
                     child,
                     skip_local_names={"title"},
                     source_url=source_url,
@@ -746,6 +827,29 @@ def _front_sections(
                         )
                     )
                 continue
+            if name == "aff" and (
+                parent is meta or xml_local_name(parent.tag) == "contrib-group"
+            ):
+                label = child_text(child, "label")
+                address_text = render_inline_text(
+                    child, skip_local_names={"label"}, source_url=source_url
+                )
+                text = " ".join(part for part in (label, address_text) if part)
+                if text:
+                    names = affiliation_names.get(child.get("id", ""), [])
+                    sections.append(
+                        Section(
+                            ""
+                            if index
+                            and xml_local_name(siblings[index - 1].tag) == "aff"
+                            else "Affiliations",
+                            2,
+                            "front_matter",
+                            f"{', '.join(names)}: {text}" if names else text,
+                            address,
+                        )
+                    )
+                continue
             if xml_local_name(parent.tag) == "author-notes" and name in {
                 "fn",
                 "corresp",
@@ -758,19 +862,113 @@ def _front_sections(
                         "conflict": "Competing interests",
                     }.get(child.get("fn-type", ""), "Author notes")
                 )
-                text = "\n\n".join(
-                    _render_paragraph_texts(child)
-                ) or render_inline_text(child, source_url=source_url)
-            elif name == "contrib" and child.get("contrib-type") == "author":
-                roles = [
-                    render_inline_text(role) for role in iter_children(child, "role")
-                ]
-                author = _extract_contrib_name(child)
-                if author and roles:
-                    heading, text = (
-                        "Author contributions",
-                        author + ": " + ", ".join(roles),
+                text = render_front_blocks(child) or render_inline_text(
+                    child, source_url=source_url
+                )
+            elif (
+                name == "author-comment"
+                and xml_local_name(parent.tag) == "contrib-group"
+            ):
+                text = render_front_blocks(child)
+                if child.get("content-type") == "econtrib":
+                    people = [
+                        _extract_contrib_name(person)
+                        for person in iter_children(parent, "contrib")
+                        if person.get("equal-contrib") == "yes"
+                    ]
+                    if people and text:
+                        text = f"{', '.join(people)}: {text}"
+                if text:
+                    sections.append(
+                        Section("Author notes", 2, "front_matter", text, address)
                     )
+                continue
+            elif (
+                name == "role"
+                and xml_local_name(parent.tag) == "contrib"
+                and parent.get("contrib-type") == "editor"
+            ):
+                person = _extract_contrib_name(parent)
+                role = render_inline_text(child, source_url=source_url)
+                if role:
+                    sections.append(
+                        Section(
+                            "Editors",
+                            2,
+                            "front_matter",
+                            f"{person}: {role}" if person else role,
+                            address,
+                        )
+                    )
+                continue
+            elif (
+                xml_local_name(parent.tag) == "contrib"
+                and parent.get("contrib-type") == "author"
+            ):
+                author = _extract_contrib_name(parent)
+                if name == "role" and (
+                    not index or xml_local_name(siblings[index - 1].tag) != "role"
+                ):
+                    roles = takewhile(
+                        lambda n: xml_local_name(n.tag) == "role", siblings[index:]
+                    )
+                    heading = "Author contributions"
+                    text = (
+                        author
+                        + ": "
+                        + ", ".join(render_inline_text(role) for role in roles)
+                    )
+                elif name == "ext-link" or (
+                    name == "contrib-id" and child.get("contrib-id-type") == "orcid"
+                ):
+                    value = _href(child) or normalize_text("".join(child.itertext()))
+                    if name == "ext-link" and not value.startswith(
+                        ("https://orcid.org/", "http://orcid.org/")
+                    ):
+                        continue
+                    identifier = render_orcid(value)
+                    if identifier:
+                        sections.append(
+                            Section(
+                                "",
+                                2,
+                                "front_matter",
+                                f"{author}: {identifier}",
+                                address,
+                            )
+                        )
+            elif name == "alt-title" and xml_local_name(parent.tag) == "title-group":
+                heading = (
+                    "Running title"
+                    if child.get("alt-title-type") == "running-head"
+                    else "Alternative title"
+                )
+                text = render_inline_text(child, source_url=source_url)
+                if text:
+                    sections.append(Section(heading, 2, "front_matter", text, address))
+                continue
+            elif parent is meta and name == "related-article":
+                title = render_inline_text(child, source_url=source_url)
+                if title:
+                    href = _href(child)
+                    if href:
+                        url = (
+                            "https://doi.org/" + normalize_doi(href)
+                            if child.get("ext-link-type") == "doi"
+                            and href.startswith("10.")
+                            else _urljoin(source_url, href)
+                        )
+                        title = f"[{title}]({url})"
+                    sections.append(
+                        Section(
+                            child.get(XLINK_TITLE) or "Related article",
+                            2,
+                            "front_matter",
+                            title,
+                            address,
+                        )
+                    )
+                continue
             elif parent is meta and name == "contract-sponsor":
                 heading = "Funding"
                 text = " ".join(
@@ -885,11 +1083,11 @@ def extract_jats_references(
         paragraphs = []
         for part in parts:
             nodes = (
-                list(iter_children(part, "p"))
+                _object_text_nodes(part)
                 if xml_local_name(part.tag) == "note"
-                else []
+                else (part,)
             )
-            for node in nodes or [part]:
+            for node in nodes:
                 text = render_inline_text(
                     node,
                     source_url=source_url,
@@ -935,15 +1133,18 @@ _SECTION_TYPES = {
 }
 
 
-def _main_paragraph_text(node: ET.Element) -> str:
+def _main_paragraph_parts(node: ET.Element) -> tuple[str, list[ET.Element]]:
     """Only narrative character data contributes to the JATS main-body threshold."""
     parts: list[str] = []
+    lists: list[ET.Element] = []
 
     def visit(parent: ET.Element) -> None:
         parts.append(parent.text or "")
         for child in iter_children(parent):
             name = xml_local_name(child.tag)
-            if (
+            if name == "list":
+                lists.append(child)
+            elif (
                 name not in JATS_BLOCK_LOCAL_NAMES
                 and name
                 not in {
@@ -960,21 +1161,29 @@ def _main_paragraph_text(node: ET.Element) -> str:
             parts.append(child.tail or "")
 
     visit(node)
-    return normalize_text("".join(parts))
+    return normalize_text("".join(parts)), lists
 
 
-def _narrative_paragraphs(node: ET.Element) -> Iterator[ET.Element]:
-    for child in iter_children(node):
-        name = xml_local_name(child.tag)
-        if name == "p":
-            yield child
-        elif name not in {
+def _narrative_paragraphs(node: ET.Element) -> Iterator[str]:
+    if xml_local_name(node.tag) == "p":
+        text, embedded_lists = _main_paragraph_parts(node)
+        if text:
+            yield text
+        for listing in embedded_lists:
+            yield from _narrative_paragraphs(listing)
+        return
+    for child in _source_children(node):
+        if xml_local_name(child.tag) not in {
             "fig",
             "table",
             "table-wrap",
             "disp-formula",
             "supplementary-material",
             "fn",
+            "title",
+            "label",
+            "term",
+            "attrib",
         }:
             yield from _narrative_paragraphs(child)
 
@@ -1017,10 +1226,10 @@ def _source_sections(
     table_entries: list[dict[str, Any]],
     formula_renders: list[FormulaRenderResult],
 ) -> tuple[list[Section], list[dict[str, Any]], list[str], int]:
-    def block_text(node: ET.Element, depth: int) -> str:
+    def block_text(children: Iterable[ET.Element], depth: int) -> str:
         return normalize_lines(
             _render_blocks(
-                node,
+                children,
                 heading_level=depth,
                 source_url=source_url,
                 assets=assets,
@@ -1034,7 +1243,11 @@ def _source_sections(
     body_paragraphs: list[str] = []
     body_section_count = 0
     for order, section in enumerate(
-        _front_sections(root, source_url, render_abstract=lambda n: block_text(n, 3))
+        _front_sections(
+            root,
+            source_url,
+            render_front_blocks=lambda n: block_text(_source_children(n), 3),
+        )
     ):
         if section.kind == "abstract":
             abstracts.append(dict(asdict(section), order=order))
@@ -1043,7 +1256,7 @@ def _source_sections(
 
     def walk(node: ET.Element, current: Section, path: str, depth: int) -> None:
         nonlocal body_section_count
-        run = ET.Element("blocks")
+        run: list[ET.Element] = []
 
         def flush() -> None:
             nonlocal current
@@ -1141,19 +1354,13 @@ def _source_sections(
                     "disp-formula",
                 }:
                     run.append(child)
-                    if current.kind == "body":
-                        paragraphs = (
-                            [child]
-                            if name == "p"
-                            else _narrative_paragraphs(child)
-                            if name in {"list", "disp-quote", "def-list"}
-                            else []
-                        )
-                        body_paragraphs.extend(
-                            text
-                            for p in paragraphs
-                            if (text := _main_paragraph_text(p))
-                        )
+                    if current.kind == "body" and name in {
+                        "p",
+                        "list",
+                        "disp-quote",
+                        "def-list",
+                    }:
+                        body_paragraphs.extend(_narrative_paragraphs(child))
                 else:
                     visit(child, child_path)
 

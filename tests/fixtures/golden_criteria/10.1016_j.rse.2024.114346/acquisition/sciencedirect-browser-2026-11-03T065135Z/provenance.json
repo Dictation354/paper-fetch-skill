@@ -320,8 +320,8 @@
     },
     {
       "path": "tests/fixtures/golden_criteria/10.1016_j.rse.2024.114346/acquisition/sciencedirect-browser-2026-11-03T065135Z/extracted.md",
-      "size": 83048,
-      "sha256": "48ab24f47322019af4957c8740753d29f96ae70ed17d9c333f80374e07699c58"
+      "size": 83504,
+      "sha256": "2c2d79e0e8dcd283614b0a534e7d485364dccc25c6c5124b7245efcdf54f03b8"
     },
     {
       "path": "tests/fixtures/golden_criteria/10.1016_j.rse.2024.114346/acquisition/sciencedirect-browser-2026-11-03T065135Z/article.md",

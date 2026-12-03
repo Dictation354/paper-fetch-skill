@@ -8,10 +8,18 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 20038
+token_estimate: 20077
 ---
 
 # Encoded and non-genetic protein variants expand the human functional proteome
+
+### Vyacheslav Tretyachenko
+
+[ORCID: orcid.org/0000-0001-9421-4664](https://orcid.org/0000-0001-9421-4664)
+
+### Yitzhak Pilpel
+
+[ORCID: orcid.org/0000-0003-3200-9344](https://orcid.org/0000-0003-3200-9344)
 
 ## Abstract
 
@@ -416,7 +424,7 @@ Supplementary Tables 1–18.
 
 36. Landerer, C., Scheremetjew, M., Moon, H., Hersemann, L. & Toth-Petroczy, A. deTELpy: Python package for high-throughput detection of amino acid substitutions in mass spectrometry datasets. *Bioinformatics* **40**, btae424 (2024). https://doi.org/10.1093/bioinformatics/btae424
 
-37. Keil, B. *Specificity of Proteolysis* https://doi.org/10.1007/978-3-642-48380-6 (Springer, 1992).
+37. Keil, B. *Specificity of Proteolysis* [https://doi.org/10.1007/978-3-642-48380-6](https://doi.org/10.1007/978-3-642-48380-6) (Springer, 1992).
 
 38. Tsour, S. et al. Alternate RNA decoding results in stable and abundant proteins in mammals. *Nature* **656**, 506–515 (2026). https://doi.org/10.1038/s41586-026-10678-2
 

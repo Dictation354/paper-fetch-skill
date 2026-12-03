@@ -4093,10 +4093,18 @@
         "reason": "Minimal XML snippets."
       }
     },
+    "tests/golden/test_xml_affiliations.py": {
+      "default": {
+        "kind": "content",
+        "scope": "Original JATS and Elsevier XML affiliations, contributor associations and final paragraph order.",
+        "primary": ["source"],
+        "auxiliary": ["snapshot"]
+      }
+    },
     "tests/golden/test_jats_object_contents.py": {
       "default": {
         "kind": "content",
-        "scope": "Original PLOS references inside figures and tables; same-article JATS caption, panel, formula and annotation variants.",
+        "scope": "Original PLOS references inside figures and tables; same-article JATS caption, panel, formula, annotation and mixed abstract, quote and list-item variants.",
         "primary": [
           "source"
         ],
@@ -4652,7 +4660,7 @@
     "tests/golden/test_elsevier_html.py": {
       "default": {
         "kind": "content",
-        "scope": "All 15 paired ScienceDirect HTML/XML captures: source authors, heading/paragraph order, references, figure captions, table cells, original MathML structures, supplementary and bilingual abstract scopes. Both final routes also check source section numbering, sequential reference display, structural Highlights removal and CommonMark list/image/caption/sibling ownership.",
+        "scope": "All 15 paired ScienceDirect HTML/XML captures: source authors, HTML author-panel addresses and correspondence, heading/paragraph order, references, figure captions, table cells, original MathML structures, supplementary and bilingual abstract scopes. Both final routes also check source section numbering, sequential reference display, Highlights and CommonMark list/image/caption/sibling ownership. Same-article author-panel variants check article identity and partial data.",
         "primary": [
           "source"
         ],

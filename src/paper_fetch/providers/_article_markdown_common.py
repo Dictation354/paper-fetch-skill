@@ -61,6 +61,7 @@ __all__ = [
     "render_figure_block",
     "render_image_table_block",
     "render_inline_text",
+    "render_orcid",
     "render_structured_table_block",
     "render_table_block",
     "split_xml_inline_blocks",
@@ -184,6 +185,16 @@ def join_xml_inline_parts(parts: list[str]) -> str:
             text += " "
         text += part
     return text
+
+
+def render_orcid(value: str) -> str:
+    match = re.fullmatch(
+        r"(?:https?://orcid\.org/)?(\d{4}-\d{4}-\d{4}-\d{3}[\dX])", value
+    )
+    if not match:
+        return ""
+    url = value if value.startswith("http") else f"https://orcid.org/{value}"
+    return f"[ORCID {match[1]}]({url})"
 
 
 def render_inline_text(

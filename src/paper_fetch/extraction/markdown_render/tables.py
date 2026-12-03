@@ -36,20 +36,11 @@ def _row_texts(value: Any) -> list[list[str]]:
     return rows
 
 
-def _same_row(left: list[str], right: list[str]) -> bool:
-    if len(left) != len(right):
-        return False
-    return [normalize_text(cell) for cell in left] == [
-        normalize_text(cell) for cell in right
-    ]
-
-
 def _table_matrix(table: MarkdownTable) -> list[list[str]]:
     headers = _cell_texts(table.headers)
     rows = _row_texts(table.rows)
     if headers:
-        body_rows = rows[1:] if rows and _same_row(headers, rows[0]) else rows
-        return [headers, *body_rows]
+        return [headers, *rows]
     return rows
 
 
@@ -130,7 +121,7 @@ def render_image_table_block(entry: Mapping[str, Any]) -> list[str]:
 
 
 def render_structured_table_block(entry: Mapping[str, Any]) -> list[str]:
-    if entry.get("rows"):
+    if entry.get("rows") or any(entry.get("headers") or ()):
         table = table_from_entry(entry)
         return _insert_prefix_rows(
             render_table(table),
@@ -150,8 +141,6 @@ def _render_structured_list_rows(
     headers: list[str],
     rows: list[list[str]],
 ) -> list[str]:
-    if headers and rows and _same_row(headers, rows[0]):
-        rows = rows[1:]
     lines: list[str] = []
     rendered_row = False
     for row in rows:

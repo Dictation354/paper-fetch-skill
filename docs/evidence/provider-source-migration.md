@@ -62,11 +62,69 @@
 
 真实 HTML、XML、API 捕获用于核对已发表内容和网站组件。构造变体用于验证同词正文、嵌套续段、对象复用和混合容器等具体触发条件。表内按家列出的数量各有口径，书目、图件、文本片段和子断言分别计数。历史摘要及 PDF 提示页只用于核对当时公开的信息、访问判断与回退。此次验收采用本地存档和离线重放，覆盖范围以表内列出的模板为准。
 
+## 提取修订 35 的复核
+
+本次核查覆盖注册表中 20 个全文来源的 181 份当前 HTML/XML 主输入（148 份 HTML、33 份 XML）。另对照了 15 份与 Elsevier XML 配对的 ScienceDirect 页面，以及 10 份包含独立资助页签的 Wiley 历史原件。Crossref 仅提供元数据。
+
+| 来源 | 原件中确认的差异 | 同篇变体核对的边界 |
+| --- | --- | --- |
+| PLOS、Frontiers、Copernicus、Elsevier | 保留原件中的单位及可直接关联的署名。ScienceDirect 读取与当前 DOI、PII 匹配的作者面板中的单位与通讯注记。 | JATS 摘要、引述与列表中，块前后的连续文字按源序交付。ScienceDirect 面板缺损时，已确认的正文仍可交付。[XML 单位](../../tests/golden/test_xml_affiliations.py) · [JATS 混合内容](../../tests/golden/test_jats_object_contents.py) · [ScienceDirect](../../tests/golden/test_elsevier_html.py) |
+| Springer/Nature、AMS、Wiley、IOP | 16 份 Springer/Nature 原件的 82 个 ORCID、7 篇 AMS 的署名链接、Wiley 历史页签的 28 条资助记录以及 IOP 页头的勘误关系。Wiley 的 21 对缩写按原件保留同级归属。 | 缩写区外围的说明保留在原位。[Springer/Nature](../../tests/golden/test_nature_source_sections.py) · [AMS](../../tests/golden/test_publisher_author_cards.py) · [Wiley](../../tests/golden/test_wiley_provider.py) · [IOP](../../tests/golden/test_iop_provider.py) |
+| T&F、RSC、Science | T&F 算法表恢复单列表头，四个算法步骤仍在原有数据行。RSC 的 12 条原始表注和 Science 的 14 份当前原件用于对照原有输出。 | 仅有表头的 XML 表、无表头的缺格 HTML 表、与表头同文的数据行、独立表行、带链接的表注续段，以及两套 Science 推荐卡旁的研究说明。[表格](../../tests/golden/test_publisher_source_fidelity.py) · [RSC](../../tests/golden/test_rsc_provider.py) · [Science](../../tests/golden/test_science_source_sections.py) |
+
+Springer 的一份早期预览原件只有摘要、署名与空主栏。原始抓取和预处理入口均保留 PDF 回退；独立全文判定也将该页归为仅有摘要。Wiley 原件中的资助记录随文交付，主文统计采用来源明确标注的章节角色。[预览页与 PDF 回退](../../tests/golden/test_requested_template_evidence.py) · [Wiley 主文统计](../../tests/golden/test_html_availability.py)
+
+其余来源为 ACS、AIP、Annual Reviews、arXiv、IEEE、MDPI、Oxford Academic、PNAS 与 Royal Society Publishing。核对各自已存档正文区域和对象后，本轮未确认需要另行修复的提取问题。
+
+## 提取修订 36 的复核
+
+本轮从 20 个全文来源的 181 份当前原件出发，另核对 ScienceDirect 的配对 HTML 和受影响的历史模板。下表区分原件中的实际遗漏和为检验误删条件构造的同篇变体。
+
+| 来源 | 原件回放与边界核对 |
+| --- | --- |
+| Springer/Nature | 对照 26 份当前 HTML 的文章段落、图注和链接。Nature 的 `nature12915` 恢复了页头指向本篇修订记录的说明，唯一基线变化为该行和 token 估计。两种研究模板和新闻主栏的同篇变体覆盖相邻列表，图注变体保留与幻灯片控件同名的研究链接，书目信息面板变体保留引用记录、出版日期和关键词项中的独立注记。`nature13376` 表页仍能交付带研究变量 ID 的原表图，将同一图片移入原页面侧栏时会排除。[图注与表页](../../tests/golden/test_nature_source_sections.py) · [主栏相邻内容](../../tests/golden/test_springerlink_source_sections.py) |
+| PLOS、Frontiers、Copernicus、Elsevier | 检查了 33 份当前 XML 以及 15 份配对的 ScienceDirect HTML。PLOS 有 8 个页眉短题名、3 条署名 ORCID，Copernicus 有 8 个备用题名、57 条署名 ORCID 和两段共同贡献说明，Elsevier 两篇 XML 及同篇 HTML 有 4 条署名 ORCID。18 份 XML 和两份配对 HTML 的 Markdown 差异逐项与来源核实。ScienceDirect 以原始公式和导航组件构造变体，核对公式、标签及相邻说明的输出位置。其文章栏内的旁注随文交付，相邻的推荐栏按页面结构排除。[署名和短题名](../../tests/golden/test_xml_affiliations.py) · [ScienceDirect](../../tests/golden/test_elsevier_html.py) |
+| PNAS、Royal Society、AIP、T&F | 与来源栏目逐项对照，13 篇 PNAS 有 30 个文章分类项，7 篇 Royal Society 有 34 个学科项。20 份 Markdown 差异仅含对应的分类链接与 token 计数。AIP、Royal Society 另用原件中的书目元数据核对书目列表缺失时的回退。T&F 两篇原件输出一致，配对变体核对列表表题、独立行、标号、包裹强调小标题的链接和相邻文字。[PNAS](../../tests/golden/test_pnas_source_sections.py) · [Royal Society](../../tests/golden/test_royalsocietypublishing_provider.py) · [回退与列表变体](../../tests/golden/test_publisher_source_fidelity.py) |
+| arXiv、AMS、MDPI | arXiv 的 4 篇存档中，外链面板实际包含 139 个没有链接的书目字段。6 份变动基线中的 188 条书目按原件核对字段顺序、可见标签和跳转目标，同篇变体另核对只有图标的书目外链。AMS 同篇图、表弹窗变体核对 4 条说明与链接，MDPI 以当前和历史关键词面板核对来源拼写、科学格式及相邻研究说明。[arXiv](../../tests/golden/test_arxiv_review_regressions.py) · [AMS](../../tests/golden/test_ams_provider.py) · [MDPI](../../tests/golden/test_mdpi_provider.py) |
+
+ACS、Annual Reviews、Oxford Academic、Science、Wiley、IEEE、IOP 和 RSC 的受查模板在本轮未发现新的可复现遗漏。Frontiers 的两份原件沿共享 JATS 入口复核，输出无变化。Crossref 提供元数据。
+
+对全部 181 份当前输出另筛查重复出现的短行和常见操作文案，回查原件中的归属，保留实际存在的利益冲突、出版说明、引用及研究中使用的同词措辞。
+
+## 提取修订 37 的复核
+
+按 20 个全文提取器的 181 份当前 HTML/XML 主样本分组复查，并对照配对的 ScienceDirect HTML 和有差异的历史模板。表中“变体”表示在同篇存档的目标节点做局部改动。
+
+| 来源 | 原始存档 | 同篇变体 |
+| --- | --- | --- |
+| PLOS、Elsevier | 8 份 PLOS XML 恢复编辑署名，1 篇的 16 个列表项目段落补入正文可用性证据。4 篇 Elsevier 的 XML 与 HTML 均有明确的文章类别。 | 核对列表包装、显式项目标号、脚注中的多段说明及链接。PLOS、Frontiers、Copernicus 用同篇变体核对书目注释中直接段落、包裹段落、首尾文字和链接的顺序。[XML](../../tests/golden/test_plos_provider.py) · [双路线](../../tests/golden/test_elsevier_html.py) |
+| ACS、AIP、Oxford、RSC、T&F | 4 篇 ACS 和 4 篇 RSC 的图文摘要图片在模型中改归摘要，原位图片各出现一次。核对 Oxford 的 7 份工具栏原件。 | 保留与工具栏同类名的正文及相邻文字。RSC 图窗独有的说明随原图保留，共同图注只出现一次。[工具栏](../../tests/golden/test_publisher_source_fidelity.py) · [图窗](../../tests/golden/test_rsc_provider.py) |
+| MDPI、Science、PNAS、AMS、IOP | 8 篇新版 MDPI 存档恢复 36 处署名上标，4 篇历史存档恢复 10 个署名 ORCID 链接。 | 核对 Science 同名正文节的有序列表、PNAS 全部条目多一层包装时的编号、AMS 关键词栏内的独立研究链接，以及 IOP 两种许可组件中的独立附注。[署名](../../tests/golden/test_mdpi_provider.py) · [Science](../../tests/golden/test_science_source_sections.py) · [IOP](../../tests/golden/test_iop_provider.py) |
+| IEEE | 按 7 篇的 233 条原始书目逐条核对最终编号、文字和局部强调。网页摘要以来源中的小标题、公式及代码地址核对最终模型和 Markdown。[参考文献与摘要](../../tests/golden/test_acquired_ieee_inputs.py) | |
+| arXiv | 核对 13 篇 LaTeXML 存档中的字形边界。GAN 论文算法内的两条独立方程恢复陈列位置。 | DDPM 算法行间的说明保留在原来的两步之间。对 549 张原始公式表核对行、列与编号，另在一份存档的公式 (9) 和 (10) 之间插入解释段，验证它与相邻三条公式的顺序。[算法与正文](../../tests/golden/test_arxiv_review_regressions.py) |
+
+修订 37 的本地验证中，unit 通过 3362 项，integration 通过 445 项、按配置跳过 9 项。Golden 全量运行通过 4611 项、跳过 12 项，另有 4 项仍按旧的纯文本格式断言。对照原件中的局部强调和上标，更新这 4 项断言后复跑通过。Golden 的 52952 个子断言全部通过。
+
+## 提取修订 38 的复核
+
+本轮检查覆盖 20 个全文提取器的 181 份 HTML/XML 主样本，另核对 17 份 ScienceDirect HTML 捕获和有差异的历史模板。以下分列存档中实际发生的遗漏与同篇变体触发的风险。
+
+| 来源 | 存档对照与同篇变体验证 |
+| --- | --- |
+| IEEE | 四份 REST 正文的十进制编号曾丢失。按原文逐项核对 31 个步骤，以及其下的字母子项、续段和公式。 [编号与嵌套列表](../../tests/golden/test_acquired_ieee_inputs.py) |
+| PLOS、Frontiers、Copernicus、Elsevier | PLOS 七篇原件中的 60 个独立图表 DOI 现随原对象交付，一篇文章的配套 Synopsis 恢复题名和链接。另在四篇 PLOS 原件中逐项核对 24 个附件的编号与题注。同篇变体验证附件署名、许可与题注链接的归属，以及 Elsevier 列表包装、ScienceDirect 正文与界面共用类名的情况。 [PLOS](../../tests/golden/test_plos_provider.py) · [ScienceDirect](../../tests/golden/test_elsevier_html.py) |
+| Annual Reviews、AIP、T&F | 五篇 Annual Reviews 原件恢复 13 个标题的原始大小写。AIP 与 T&F 各用同篇变体，将书目类名赋给正文列表，核对关闭和开启参考文献时两段正文的次数、顺序与书目条数。 [标题](../../tests/golden/test_annualreviews_provider.py) · [书目边界](../../tests/golden/test_publisher_source_fidelity.py) |
+| Springer/Nature | 22 篇存档含有 1248 条正式书目，其中 16 篇的 70 条记录原有 72 个链接。逐条核对交付 Markdown 中的链接文字、地址、顺序和所属条目；其中 3 个链接的显示地址与目标不同。同篇变体另核对检索面板内的说明与链接。 [原始书目链接](../../tests/golden/test_nature_source_sections.py) · [SpringerLink 模板](../../tests/golden/test_springerlink_source_sections.py) |
+| arXiv、RSC | ActCam 历史存档的 9 处署名恢复机构与国家之间的边界，另核对同篇新版的显式标点。四份 RSC 存档标定书目数据库控件，同篇变体验证其间的研究链接。 [署名](../../tests/golden/test_arxiv_review_regressions.py) · [书目链接](../../tests/golden/test_rsc_provider.py) |
+| 通用 HTML | 从 SpringerLink 原件取出致谢中的 Open Access 说明与面包屑导航，分别回放选定片段和通用 DOM 回退。变体另核对含操作词的独立段、折叠旁注与同名属性。 [原始节点](../../tests/golden/test_html_shared_helpers.py) · [片段变体](../../tests/unit/test_html_renderer.py) |
+
+完整 unit 通过 3363 项，integration 通过 445 项、按配置跳过 9 项。全量 golden 首次跑完时 4638 项通过，12 项按配置跳过。另两项旧断言分别要求表标签是纯文本、附件题注包含编号。依原始 XML 改为核对标签、链接及对应字段后，两项均通过。最终针对 JATS 及其出版社来源的 446 项回放全部通过，含 6692 个子断言。
+
 ## 集成验证
 
-| 验证 | 提取修订 33 的本地回放结果 |
-| --- | --- |
-| Unit | 3371 项通过，416 个子断言通过 |
-| Integration | 440 项通过，7 项按配置跳过，2495 个子断言通过 |
-| Golden | 4477 项通过，12 项按配置跳过，52952 个子断言通过 |
-| 静态检查 | Ruff 检查及 1150 个文件的格式检查、361 个源文件的 mypy 检查和 `git diff --check` 均通过 |
+| 验证 | 提取修订 33 的本地回放结果 | 提取修订 35 的本地回放结果 | 提取修订 36 的本地回放结果 |
+| --- | --- | --- | --- |
+| Unit | 3371 项通过，416 个子断言通过 | 3360 项通过，416 个子断言通过 | 3360 项通过，416 个子断言通过 |
+| Integration | 440 项通过，7 项按配置跳过，2495 个子断言通过 | 445 项通过，9 项按配置跳过，2495 个子断言通过 | 445 项通过，9 项按配置跳过，2495 个子断言通过 |
+| Golden | 4477 项通过，12 项按配置跳过，52952 个子断言通过 | 全量回放 4532 项通过，12 项按配置跳过，52952 个子断言通过。回放启动后补入的 Springer 同篇变体在对应模块复跑时通过，合计 4533 项通过 | 4584 项通过，12 项按配置跳过，52952 个子断言通过 |
+| 静态检查 | Ruff 检查及 1150 个文件的格式检查、361 个源文件的 mypy 检查和 `git diff --check` 均通过 | Ruff 检查及 1182 个文件的格式检查、360 个源文件的 mypy 检查和 `git diff --check` 均通过 | Ruff 检查及 1182 个文件的格式检查、360 个源文件的 mypy 检查和 `git diff --check` 均通过 |

@@ -8,10 +8,62 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14213
+token_estimate: 14470
 ---
 
 # Global ecological predictors of the soil priming effect
+
+### Asmeret Asefaw Berhe
+
+[ORCID: orcid.org/0000-0002-6986-7943](https://orcid.org/0000-0002-6986-7943)
+
+### Nick A. Cutler
+
+[ORCID: orcid.org/0000-0003-1746-7769](https://orcid.org/0000-0003-1746-7769)
+
+### Antonio Gallardo
+
+[ORCID: orcid.org/0000-0002-2674-4265](https://orcid.org/0000-0002-2674-4265)
+
+### Stephen C. Hart
+
+[ORCID: orcid.org/0000-0002-9023-6943](https://orcid.org/0000-0002-9023-6943)
+
+### Patrick E. Hayes
+
+[ORCID: orcid.org/0000-0001-7554-4588](https://orcid.org/0000-0001-7554-4588)
+
+### Nico Jehmlich
+
+[ORCID: orcid.org/0000-0002-5638-6868](https://orcid.org/0000-0002-5638-6868)
+
+### Hans Lambers
+
+[ORCID: orcid.org/0000-0002-4118-2272](https://orcid.org/0000-0002-4118-2272)
+
+### Sigrid Neuhauser
+
+[ORCID: orcid.org/0000-0003-0305-1615](https://orcid.org/0000-0003-0305-1615)
+
+### Fernanda Santos
+
+[ORCID: orcid.org/0000-0001-9155-5623](https://orcid.org/0000-0001-9155-5623)
+
+### Christina Siebe
+
+[ORCID: orcid.org/0000-0002-2636-6778](https://orcid.org/0000-0002-2636-6778)
+
+### Mark A. Williams
+
+[ORCID: orcid.org/0000-0002-4766-9399](https://orcid.org/0000-0002-4766-9399)
+
+### José Luis Moreno
+
+[ORCID: orcid.org/0000-0002-6063-7156](https://orcid.org/0000-0002-6063-7156)
+
+### Manuel Delgado-Baquerizo
+
+[ORCID: orcid.org/0000-0002-6499-576X](https://orcid.org/0000-0002-6499-576X)
 
 ## Abstract
 
@@ -238,7 +290,7 @@ The authors declare no conflict of interest.
 
 2. Xu, X., Thornton, P. E. & Post, W. M. A global analysis of soil microbial biomass carbon, nitrogen and phosphorus in terrestrial ecosystems. *Glob. Ecol. Biogeogr.* **22**, 737–749 (2013). https://doi.org/10.1111/geb.12029
 
-3. Allison, S. D., Wallenstein, M. D. & Bradford, M. A. Soil-carbon response to warming dependent on microbial physiology. *Nat. Geosci.* **3**, 336 https://www.nature.com/articles/ngeo846 (2010). https://doi.org/10.1038/ngeo846
+3. Allison, S. D., Wallenstein, M. D. & Bradford, M. A. Soil-carbon response to warming dependent on microbial physiology. *Nat. Geosci.* **3**, 336 [https://www.nature.com/articles/ngeo846](https://www.nature.com/articles/ngeo846) (2010). https://doi.org/10.1038/ngeo846
 
 4. Singh, B. K., Bardgett, R. D., Smith, P. & Reay, D. S. Microorganisms and climate change: terrestrial feedbacks and mitigation options. *Nat. Rev. Microbiol.* **8**, 779 (2010). https://doi.org/10.1038/nrmicro2439
 
@@ -332,9 +384,9 @@ The authors declare no conflict of interest.
 
 49. López-Mondéjar, R. et al. Decomposer food web in a deciduous forest shows high share of generalist microorganisms and importance of microbial biomass recycling. *ISME J.* **12**, 1768–1778 (2018). https://doi.org/10.1038/s41396-018-0084-2
 
-50. Morrissey, E. M. et al. Bacterial carbon use plasticity, phylogenetic diversity and the priming of soil organic matter. ISME J **11**, 1890–1899 https://www.nature.com/articles/ismej201743#supplementary-information (2017). https://doi.org/10.1038/ismej.2017.43
+50. Morrissey, E. M. et al. Bacterial carbon use plasticity, phylogenetic diversity and the priming of soil organic matter. ISME J **11**, 1890–1899 [https://www.nature.com/articles/ismej201743#supplementary-information](https://www.nature.com/articles/ismej201743#supplementary-information) (2017). https://doi.org/10.1038/ismej.2017.43
 
-51. Carini, P. et al. Relic DNA is abundant in soil and obscures estimates of soil microbial diversity. *Nat. Microbiol*. **2**, 16242 https://www.nature.com/articles/nmicrobiol2016242#supplementary-information (2016).
+51. Carini, P. et al. Relic DNA is abundant in soil and obscures estimates of soil microbial diversity. *Nat. Microbiol*. **2**, 16242 [https://www.nature.com/articles/nmicrobiol2016242#supplementary-information](https://www.nature.com/articles/nmicrobiol2016242#supplementary-information) (2016).
 
 52. Brabcová, V., Nováková, M., Davidová, A. & Baldrian, P. Dead fungal mycelium in forest soil represents a decomposition hotspot and a habitat for a specific microbial community. *New Phytol.* **210**, 1369–1381 (2016). https://doi.org/10.1111/nph.13849
 
@@ -348,7 +400,7 @@ The authors declare no conflict of interest.
 
 57. Vitousek, P. M. & Howarth, R. W. Nitrogen limitation on land and in the sea–How can it occur. *Biogeochemistry* **13**, 87–115 (1991).
 
-58. Delgado-Baquerizo, M. et al. Changes in belowground biodiversity during ecosystem development. *Proc. Natl Acal. Sci. USA*, 201818400, https://doi.org/10.1073/pnas.1818400116 (2019).
+58. Delgado-Baquerizo, M. et al. Changes in belowground biodiversity during ecosystem development. *Proc. Natl Acal. Sci. USA*, 201818400, [https://doi.org/10.1073/pnas.1818400116](https://doi.org/10.1073/pnas.1818400116) (2019).
 
 59. Maestre, F. T. et al. Plant species richness and ecosystem multifunctionality in global drylands. *Science* **335**, 214–218 (2012). https://doi.org/10.1126/science.1215442
 
@@ -388,6 +440,6 @@ The authors declare no conflict of interest.
 
 77. Edgar, R. C. Search and clustering orders of magnitude faster than BLAST. *Bioinformatics* **26**, 2460–2461 (2010). https://doi.org/10.1093/bioinformatics/btq461
 
-78. Edgar, R. C. UNOISE2: improved error-correction for Illumina 16S and ITS amplicon sequencing. *bioRxiv*, https://doi.org/10.1101/081257 (2016).
+78. Edgar, R. C. UNOISE2: improved error-correction for Illumina 16S and ITS amplicon sequencing. *bioRxiv*, [https://doi.org/10.1101/081257](https://doi.org/10.1101/081257) (2016).
 
 79. Kreyling, J. et al. To replicate, or not to replicate–that is the question: how to tackle nonlinear responses in ecological experiments. *Ecol. Lett.* **21**, 1629–1638 (2018). https://doi.org/10.1111/ele.13134

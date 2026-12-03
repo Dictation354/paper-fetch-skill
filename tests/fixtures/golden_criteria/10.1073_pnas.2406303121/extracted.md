@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16185
+token_estimate: 16242
 ---
 
 # The kinetics of SARS-CoV-2 infection based on a human challenge study
@@ -209,6 +209,13 @@ The authors declare no competing interest.
 Appendix 01 (PDF)
 
 [pnas.2406303121.sapp.pdf, PDF (5.24 MB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2406303121/suppl_file/pnas.2406303121.sapp.pdf)
+
+#### Classifications
+
+1. [Biological Sciences](https://www.pnas.org/topic/bio-sci)
+2. [Medical Sciences](https://www.pnas.org/topic/med-sci)
+3. [Physical Sciences](https://www.pnas.org/topic/phys-sci)
+4. [Physics](https://www.pnas.org/topic/phys)
 
 #### Notes
 

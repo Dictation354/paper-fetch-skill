@@ -92,6 +92,12 @@ def affiliation_sections(soup: Tag, source_url: str) -> list[Section]:
             text = render_retained_text_from_html(field, source_url=source_url)
             if text:
                 fields.append(text)
+        owner = card.find_parent(class_="contributor-details")
+        if owner is not None:
+            for link in owner.select(":scope > a.orcid[href]"):
+                fields.append(
+                    render_retained_text_from_html(link, source_url=source_url)
+                )
         if fields:
             author = render_retained_text_from_html(name, source_url=source_url)
             sections.append(

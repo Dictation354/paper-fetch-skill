@@ -282,6 +282,11 @@ def test_html_inline_runs_and_emphasis_stay_together():
         render_inline_text(ET.fromstring("<p><bold>Title.</bold>Text</p>"))
         == "<strong>Title.</strong>Text"
     )
+    formula = BeautifulSoup(
+        '<em>Choose <span data-paper-fetch-markdown="1">$x^{*}$</span> here.</em>',
+        "html.parser",
+    )
+    assert render_html_inline_node(formula.em) == "<em>Choose $x^{*}$ here.</em>"
 
 
 def test_science_model_continuations_merge_source_span_once():

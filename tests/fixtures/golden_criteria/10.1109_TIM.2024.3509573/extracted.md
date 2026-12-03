@@ -8,12 +8,12 @@ source: "ieee_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15052
+token_estimate: 15064
 ---
 
 # Skeleton-Based Few-Shot Action Recognition via Fine-Grained Information Capture and Adaptive Metric Aggregation
 
-**Abstract.** Recognizing novel actions based on a few labeled skeleton sequence samples is a promising field. Existing works primarily focus on global representations of similar actions and designing novel metric functions. This approach overlooks fine-grained and unique characteristics within samples, which are crucial for distinguishing subtle differences between actions. Moreover, as the field advances, designing increasingly complex metric functions yields diminishing returns in performance improvements. To address these issues, we propose the fine-grained information capture and adaptive metric aggregation (FICAMA) framework for skeleton-based few-shot action recognition (FSAR). This framework enhances the self-information of support samples to facilitate the capture of fine-grained representations. The combination of fine-grained representations and coarse-grained global representations contributes to better action matching. We then employ the skeletal motion fusion module to spatially combine coarse-grained and fine-grained representations within samples and introduce temporal context information through positional encoding. In addition, we design an adaptive multimetric distance aggregation module (AMA) capable of simultaneously utilizing multiple metric functions to aggregate the results of different metric functions in a task-adaptive manner and achieve high-precision skeleton sequence matching. Experiments on the NTU RGB+D 120 and Kinetics datasets demonstrate the effectiveness of our approach. Code is available at https://github.com/jinjinggu00/FICAMA.
+**Abstract.** Recognizing novel actions based on a few labeled skeleton sequence samples is a promising field. Existing works primarily focus on global representations of similar actions and designing novel metric functions. This approach overlooks fine-grained and unique characteristics within samples, which are crucial for distinguishing subtle differences between actions. Moreover, as the field advances, designing increasingly complex metric functions yields diminishing returns in performance improvements. To address these issues, we propose the fine-grained information capture and adaptive metric aggregation (FICAMA) framework for skeleton-based few-shot action recognition (FSAR). This framework enhances the self-information of support samples to facilitate the capture of fine-grained representations. The combination of fine-grained representations and coarse-grained global representations contributes to better action matching. We then employ the skeletal motion fusion module to spatially combine coarse-grained and fine-grained representations within samples and introduce temporal context information through positional encoding. In addition, we design an adaptive multimetric distance aggregation module (AMA) capable of simultaneously utilizing multiple metric functions to aggregate the results of different metric functions in a task-adaptive manner and achieve high-precision skeleton sequence matching. Experiments on the NTU RGB+D 120 and Kinetics datasets demonstrate the effectiveness of our approach. Code is available at [https://github.com/jinjinggu00/FICAMA](https://github.com/jinjinggu00/FICAMA).
 
 ## I. Introduction
 
@@ -25,9 +25,9 @@ To address the aforementioned issues, we propose a novel framework called fine-g
 
 We evaluate our proposed method under different splits on two large-scale public datasets: NTU RGB+D 120<sup>16</sup> and Kinetics<sup>17</sup>. Our method demonstrates robust performance across diverse datasets and settings, surpassing suboptimal approaches by margins ranging from 0.22% to 1.15% in various evaluation scenarios. The main contributions of this work can be summarized as follows.
 
-- We propose the FICAMA framework for skeleton-based FSAR, which encourages the model to capture fine-grained representations and adaptively aggregates multiple metric functions.
-- We introduce two novel components: the GRS and the SFM. GRS enhances the model’s ability to capture fine-grained and unique representations within samples, while SFM integrates these representations with global features, significantly improving spatiotemporal representation. This innovative approach addresses the limitations of previous methods that primarily focused on global representations.
-- We design the AMA that adaptively aggregates multiple metric functions to leverage their complementary strengths. In addition, we conduct comprehensive ablation studies on various basic and complex metric functions, providing valuable insights for future research in metric function design for FSAR.
+1) We propose the FICAMA framework for skeleton-based FSAR, which encourages the model to capture fine-grained representations and adaptively aggregates multiple metric functions.
+2) We introduce two novel components: the GRS and the SFM. GRS enhances the model’s ability to capture fine-grained and unique representations within samples, while SFM integrates these representations with global features, significantly improving spatiotemporal representation. This innovative approach addresses the limitations of previous methods that primarily focused on global representations.
+3) We design the AMA that adaptively aggregates multiple metric functions to leverage their complementary strengths. In addition, we conduct comprehensive ablation studies on various basic and complex metric functions, providing valuable insights for future research in metric function design for FSAR.
 
 ## II. Related Work
 
@@ -57,10 +57,10 @@ where *y* and *n* represent the predicted label and true label of ${G}^{q}$, res
 
 Fig. 1 shows the overall framework of FICAMA.
 
-- The backbone adopts ST-GCN<sup>35</sup>, a spatial-domain-based graph convolutional spatiotemporal network model that effectively captures the spatiotemporal features of human actions. For advanced alternatives, HD-GCN<sup>36</sup>, CTR-GCN<sup>1</sup>, and ST-GCn++<sup>2</sup> can be used. However, to ensure fair comparisons with published works<sup>13, 37, 38</sup>, ST-GCN remains the choice in this study.
-- GRS increases the self-information of support set samples, encouraging the model to capture fine-grained and unique information within the samples. This ensures that the class prototypes contain both typical patterns and coarse-grained information of actions, as well as fine-grained and unique information from different samples, enhancing robustness to variations.
-- SFM performs spatiotemporal fusion for each sample, ensuring that the information introduced by GRS is more coordinated and uniform in space and time. It fuses different joints in space and integrates different aspects of joint motion, then mixes frames, and further clarifies the temporal relationships in actions using relative positional encoding.
-- AMA dynamically aggregates the results of multiple metric functions in a task-adaptive manner. It measures the reliability of metric functions using the difference between the minimum and second-minimum values in the results of different metric functions. Higher weights are assigned to more reliable metric functions, and a softmax function is used to smooth the weights of different functions for better aggregation of multiple results.
+1) The backbone adopts ST-GCN<sup>35</sup>, a spatial-domain-based graph convolutional spatiotemporal network model that effectively captures the spatiotemporal features of human actions. For advanced alternatives, HD-GCN<sup>36</sup>, CTR-GCN<sup>1</sup>, and ST-GCn++<sup>2</sup> can be used. However, to ensure fair comparisons with published works<sup>13, 37, 38</sup>, ST-GCN remains the choice in this study.
+2) GRS increases the self-information of support set samples, encouraging the model to capture fine-grained and unique information within the samples. This ensures that the class prototypes contain both typical patterns and coarse-grained information of actions, as well as fine-grained and unique information from different samples, enhancing robustness to variations.
+3) SFM performs spatiotemporal fusion for each sample, ensuring that the information introduced by GRS is more coordinated and uniform in space and time. It fuses different joints in space and integrates different aspects of joint motion, then mixes frames, and further clarifies the temporal relationships in actions using relative positional encoding.
+4) AMA dynamically aggregates the results of multiple metric functions in a task-adaptive manner. It measures the reliability of metric functions using the difference between the minimum and second-minimum values in the results of different metric functions. Higher weights are assigned to more reliable metric functions, and a softmax function is used to smooth the weights of different functions for better aggregation of multiple results.
 
 ![Figure 1](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/19/10764799/10772041/gu1-3509573-large.gif)
 
@@ -259,94 +259,94 @@ Major Science and Technology Special Project in Yunnan Province of China 202302A
 
 ## References (46 total, showing 46)
 
-1. Y. Chen, Z. Zhang, C. Yuan, B. Li, Y. Deng, and W. Hu, “Channel-wise topology refinement graph convolution for skeleton-based action recognition,” in Proc. IEEE/CVF Int. Conf. Comput. Vis. , Oct. 2021, pp. 13359–13368. https://doi.org/10.1109/iccv48922.2021.01311
+1. Y. Chen, Z. Zhang, C. Yuan, B. Li, Y. Deng, and W. Hu, “Channel-wise topology refinement graph convolution for skeleton-based action recognition,” in *Proc. IEEE/CVF Int. Conf. Comput. Vis.*, Oct. 2021, pp. 13359–13368. https://doi.org/10.1109/iccv48922.2021.01311
 
-2. H. Duan, J. Wang, K. Chen, and D. Lin, “PYSKL: Towards good practices for skeleton action recognition,” in Proc. ACM Int. Conf. Multimedia (ACMMM) , 2022, pp. 7351–7354. https://doi.org/10.1145/3503161.3548546
+2. H. Duan, J. Wang, K. Chen, and D. Lin, “PYSKL: Towards good practices for skeleton action recognition,” in *Proc. ACM Int. Conf. Multimedia (ACMMM)*, 2022, pp. 7351–7354. https://doi.org/10.1145/3503161.3548546
 
-3. R. Liu, Y. Liu, W. Xin, Q. Miao, and L. Li, “Action jitter killer: Joint noise optimization cascade for skeleton-based action recognition,” IEEE Trans. Instrum. Meas. , vol. 73, pp. 1–14, 2024. https://doi.org/10.1109/tim.2024.3370958
+3. R. Liu, Y. Liu, W. Xin, Q. Miao, and L. Li, “Action jitter killer: Joint noise optimization cascade for skeleton-based action recognition,” *IEEE Trans. Instrum. Meas.*, vol. 73, pp. 1–14, 2024. https://doi.org/10.1109/tim.2024.3370958
 
-4. A. Sabater, L. Santos, J. Santos-Victor, A. Bernardino, L. Montesano, and A. C. Murillo, “One-shot action recognition in challenging therapy scenarios,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. Workshops (CVPRW) , Jun. 2021, pp. 2777–2785. https://doi.org/10.1109/cvprw53098.2021.00312
+4. A. Sabater, L. Santos, J. Santos-Victor, A. Bernardino, L. Montesano, and A. C. Murillo, “One-shot action recognition in challenging therapy scenarios,” in *Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. Workshops (CVPRW)*, Jun. 2021, pp. 2777–2785. https://doi.org/10.1109/cvprw53098.2021.00312
 
-5. M. Deyzel and R. P. Theart, “One-shot skeleton-based action recognition on strength and conditioning exercises,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. Workshops (CVPRW) , Jun. 2023, pp. 5169–5178. https://doi.org/10.1109/cvprw59228.2023.00545
+5. M. Deyzel and R. P. Theart, “One-shot skeleton-based action recognition on strength and conditioning exercises,” in *Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. Workshops (CVPRW)*, Jun. 2023, pp. 5169–5178. https://doi.org/10.1109/cvprw59228.2023.00545
 
-6. F. Xu, F. Xu, J. Xie, C.-M. Pun, H. Lu, and H. Gao, “Action recognition framework in traffic scene for autonomous driving system,” IEEE Trans. Intell. Transp. Syst. , vol. 23, no. 11, pp. 22301–22311, Nov. 2021. https://doi.org/10.1109/tits.2021.3135251
+6. F. Xu, F. Xu, J. Xie, C.-M. Pun, H. Lu, and H. Gao, “Action recognition framework in traffic scene for autonomous driving system,” *IEEE Trans. Intell. Transp. Syst.*, vol. 23, no. 11, pp. 22301–22311, Nov. 2021. https://doi.org/10.1109/tits.2021.3135251
 
-7. X. Wang, “CLIP-guided prototype modulating for few-shot action recognition,” Int. J. Comput. Vis. , vol. 132, no. 6, pp. 1899–1912, Jun. 2023. https://doi.org/10.1007/s11263-023-01917-4
+7. X. Wang, “CLIP-guided prototype modulating for few-shot action recognition,” *Int. J. Comput. Vis.*, vol. 132, no. 6, pp. 1899–1912, Jun. 2023. https://doi.org/10.1007/s11263-023-01917-4
 
-8. R. Jin, X. Wang, G. Wang, Y. Lu, H.-M. Hu, and H. Wang, “Embedding adaptation network with transformer for few-shot action recognition,” in Proc. Asian Conf. Mach. Learn. , 2023, pp. 515–530.
+8. R. Jin, X. Wang, G. Wang, Y. Lu, H.-M. Hu, and H. Wang, “Embedding adaptation network with transformer for few-shot action recognition,” in *Proc. Asian Conf. Mach. Learn.*, 2023, pp. 515–530.
 
-9. Y. Huang, L. Yang, and Y. Sato, “Compound prototype matching for few-shot action recognition,” in Proc. 17th Eur. Conf. Comput. Vis. (ECCV) , Oct. 2022, pp. 351–368. https://doi.org/10.1007/978-3-031-19772-7_21
+9. Y. Huang, L. Yang, and Y. Sato, “Compound prototype matching for few-shot action recognition,” in *Proc. 17th Eur. Conf. Comput. Vis. (ECCV)*, Oct. 2022, pp. 351–368. https://doi.org/10.1007/978-3-031-19772-7_21
 
-10. X. Liu, S. Zhou, L. Wang, and G. Hua, “Parallel attention interaction network for few-shot skeleton-based action recognition,” in Proc. IEEE/CVF Int. Conf. Comput. Vis. , Oct. 2023, pp. 1379–1388. https://doi.org/10.1109/iccv51070.2023.00133
+10. X. Liu, S. Zhou, L. Wang, and G. Hua, “Parallel attention interaction network for few-shot skeleton-based action recognition,” in *Proc. IEEE/CVF Int. Conf. Comput. Vis.*, Oct. 2023, pp. 1379–1388. https://doi.org/10.1109/iccv51070.2023.00133
 
-11. J. Snell, K. Swersky, and R. Zemel, “Prototypical networks for few-shot learning,” in Proc. Adv. Neural Inf. Process. Syst. , 2017, pp. 4080–4090. https://doi.org/10.5555/3294996.3295163
+11. J. Snell, K. Swersky, and R. Zemel, “Prototypical networks for few-shot learning,” in *Proc. Adv. Neural Inf. Process. Syst.*, 2017, pp. 4080–4090. https://doi.org/10.5555/3294996.3295163
 
-12. Q. Chen, L. Chen, Q. Li, J. Shi, D. Wang, and C. Shen, “Metric learning-based few-shot adversarial domain adaptation: A cross-machine diagnosis method for ball screws of industrial robots,” IEEE Trans. Instrum. Meas. , vol. 73, pp. 1–10, 2024. https://doi.org/10.1109/tim.2024.3403183
+12. Q. Chen, L. Chen, Q. Li, J. Shi, D. Wang, and C. Shen, “Metric learning-based few-shot adversarial domain adaptation: A cross-machine diagnosis method for ball screws of industrial robots,” *IEEE Trans. Instrum. Meas.*, vol. 73, pp. 1–10, 2024. https://doi.org/10.1109/tim.2024.3403183
 
-13. N. Ma, “Learning spatial-preserved skeleton representations for few-shot action recognition,” in Proc. Eur. Conf. Comput. Vis. , 2022, pp. 174–191. https://doi.org/10.1007/978-3-031-19772-7_11
+13. N. Ma, “Learning spatial-preserved skeleton representations for few-shot action recognition,” in *Proc. Eur. Conf. Comput. Vis.*, 2022, pp. 174–191. https://doi.org/10.1007/978-3-031-19772-7_11
 
-14. K. Cao, J. Ji, Z. Cao, C.-Y. Chang, and J. C. Niebles, “Few-shot video classification via temporal alignment,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR) , Jun. 2020, pp. 10618–10627. https://doi.org/10.1109/cvpr42600.2020.01063
+14. K. Cao, J. Ji, Z. Cao, C.-Y. Chang, and J. C. Niebles, “Few-shot video classification via temporal alignment,” in *Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)*, Jun. 2020, pp. 10618–10627. https://doi.org/10.1109/cvpr42600.2020.01063
 
-15. X. Wang, “Hybrid relation guided set matching for few-shot action recognition,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR) , Jun. 2022, pp. 19948–19957. https://doi.org/10.1109/cvpr52688.2022.01932
+15. X. Wang, “Hybrid relation guided set matching for few-shot action recognition,” in *Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)*, Jun. 2022, pp. 19948–19957. https://doi.org/10.1109/cvpr52688.2022.01932
 
-16. J. Liu, A. Shahroudy, M. Perez, G. Wang, L.-Y. Duan, and A. C. Kot, “NTU RGB+ 120: A large-scale benchmark for 3D human activity understanding,” IEEE Trans. Pattern Anal. Mach. Intell. , vol. 42, no. 10, pp. 2684–2701, Oct. 2020. https://doi.org/10.1109/tpami.2019.2916873
+16. J. Liu, A. Shahroudy, M. Perez, G. Wang, L.-Y. Duan, and A. C. Kot, “NTU RGB+ 120: A large-scale benchmark for 3D human activity understanding,” *IEEE Trans. Pattern Anal. Mach. Intell.*, vol. 42, no. 10, pp. 2684–2701, Oct. 2020. https://doi.org/10.1109/tpami.2019.2916873
 
-17. J. Carreira and A. Zisserman, “Quo vadis, action recognition? A new model and the kinetics dataset,” in Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR) , Jul. 2017, pp. 6299–6308. https://doi.org/10.1109/cvpr.2017.502
+17. J. Carreira and A. Zisserman, “Quo vadis, action recognition? A new model and the kinetics dataset,” in *Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)*, Jul. 2017, pp. 6299–6308. https://doi.org/10.1109/cvpr.2017.502
 
-18. Y. Wanyan, X. Yang, C. Chen, and C. Xu, “Active exploration of multimodal complementarity for few-shot action recognition,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR) , Jun. 2023, pp. 6492–6502. https://doi.org/10.1109/cvpr52729.2023.00628
+18. Y. Wanyan, X. Yang, C. Chen, and C. Xu, “Active exploration of multimodal complementarity for few-shot action recognition,” in *Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)*, Jun. 2023, pp. 6492–6502. https://doi.org/10.1109/cvpr52729.2023.00628
 
-19. Y. Tang, B. Béjar, and R. Vidal, “Semantic-aware video representation for few-shot action recognition,” in Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV) , Jan. 2024, pp. 6458–6468. https://doi.org/10.1109/wacv57701.2024.00633
+19. Y. Tang, B. Béjar, and R. Vidal, “Semantic-aware video representation for few-shot action recognition,” in *Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV)*, Jan. 2024, pp. 6458–6468. https://doi.org/10.1109/wacv57701.2024.00633
 
-20. X. Liu, H. Zhang, H. Pirsiavash, and X. Liu, “MASTAF: A model-agnostic spatio-temporal attention fusion network for few-shot video classification,” in Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV) , Jan. 2023, pp. 2508–2517. https://doi.org/10.1109/wacv56688.2023.00254
+20. X. Liu, H. Zhang, H. Pirsiavash, and X. Liu, “MASTAF: A model-agnostic spatio-temporal attention fusion network for few-shot video classification,” in *Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV)*, Jan. 2023, pp. 2508–2517. https://doi.org/10.1109/wacv56688.2023.00254
 
-21. X. Wang, Y. Yan, H.-M. Hu, B. Li, and H. Wang, “Cross-modal contrastive learning network for few-shot action recognition,” IEEE Trans. Image Process. , vol. 33, pp. 1257–1271, 2024. https://doi.org/10.1109/tip.2024.3354104
+21. X. Wang, Y. Yan, H.-M. Hu, B. Li, and H. Wang, “Cross-modal contrastive learning network for few-shot action recognition,” *IEEE Trans. Image Process.*, vol. 33, pp. 1257–1271, 2024. https://doi.org/10.1109/tip.2024.3354104
 
-22. C. Li, J. Zhang, S. Wu, X. Jin, and S. Shan, “Hierarchical compositional representations for few-shot action recognition,” Comput. Vis. Image Understand. , vol. 240, Mar. 2024, Art. no. 103911. https://doi.org/10.1016/j.cviu.2023.103911
+22. C. Li, J. Zhang, S. Wu, X. Jin, and S. Shan, “Hierarchical compositional representations for few-shot action recognition,” *Comput. Vis. Image Understand.*, vol. 240, Mar. 2024, Art. no. 103911. https://doi.org/10.1016/j.cviu.2023.103911
 
-23. L. Wang, J. Liu, L. Zheng, T. Gedeon, and P. Koniusz, “Meet JEANIE: A similarity measure for 3D skeleton sequences via temporal-viewpoint alignment,” Int. J. Comput. Vis. , vol. 132, no. 9, pp. 4091–4122, Sep. 2024. https://doi.org/10.1007/s11263-024-02070-2
+23. L. Wang, J. Liu, L. Zheng, T. Gedeon, and P. Koniusz, “Meet JEANIE: A similarity measure for 3D skeleton sequences via temporal-viewpoint alignment,” *Int. J. Comput. Vis.*, vol. 132, no. 9, pp. 4091–4122, Sep. 2024. https://doi.org/10.1007/s11263-024-02070-2
 
-24. J. Lee, M. Sim, and H.-J. Choi, “MMTS: Multimodal teacher–student learning for one-shot human action recognition,” in Proc. IEEE Int. Conf. Big Data Smart Comput. (BigComp) , Feb. 2023, pp. 235–242. https://doi.org/10.1109/bigcomp57234.2023.00045
+24. J. Lee, M. Sim, and H.-J. Choi, “MMTS: Multimodal teacher–student learning for one-shot human action recognition,” in *Proc. IEEE Int. Conf. Big Data Smart Comput. (BigComp)*, Feb. 2023, pp. 235–242. https://doi.org/10.1109/bigcomp57234.2023.00045
 
-25. S. Yang, J. Liu, S. Lu, E. M. Hwa, and A. C. Kot, “One-shot action recognition via multi-scale spatial–temporal skeleton matching,” IEEE Trans. Pattern Anal. Mach. Intell. , vol. 46, no. 7, pp. 5149–5156, Jul. 2024. https://doi.org/10.1109/tpami.2024.3363831
+25. S. Yang, J. Liu, S. Lu, E. M. Hwa, and A. C. Kot, “One-shot action recognition via multi-scale spatial–temporal skeleton matching,” *IEEE Trans. Pattern Anal. Mach. Intell.*, vol. 46, no. 7, pp. 5149–5156, Jul. 2024. https://doi.org/10.1109/tpami.2024.3363831
 
-26. X. Li, J. Lu, X. Chen, and X. Zhang, “Spatial–temporal adaptive metric learning network for one-shot skeleton-based action recognition,” IEEE Signal Process. Lett. , vol. 31, pp. 321–325, 2024. https://doi.org/10.1109/lsp.2024.3351070
+26. X. Li, J. Lu, X. Chen, and X. Zhang, “Spatial–temporal adaptive metric learning network for one-shot skeleton-based action recognition,” *IEEE Signal Process. Lett.*, vol. 31, pp. 321–325, 2024. https://doi.org/10.1109/lsp.2024.3351070
 
-27. T. Chen, “Part-aware prototypical graph network for one-shot skeleton-based action recognition,” in Proc. IEEE 17th Int. Conf. Autom. Face Gesture Recognit. , Jan. 2023, pp. 1–8. https://doi.org/10.1109/fg57933.2023.10042671
+27. T. Chen, “Part-aware prototypical graph network for one-shot skeleton-based action recognition,” in *Proc. IEEE 17th Int. Conf. Autom. Face Gesture Recognit.*, Jan. 2023, pp. 1–8. https://doi.org/10.1109/fg57933.2023.10042671
 
-28. M. Deyzel and R. P. Theart, “One-shot skeleton-based action recognition on strength and conditioning exercises,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. , 2023, pp. 5168–5177. https://doi.org/10.1109/cvprw59228.2023.00545
+28. M. Deyzel and R. P. Theart, “One-shot skeleton-based action recognition on strength and conditioning exercises,” in *Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit.*, 2023, pp. 5168–5177. https://doi.org/10.1109/cvprw59228.2023.00545
 
-29. K. Peng, A. Roitberg, K. Yang, J. Zhang, and R. Stiefelhagen, “Delving deep into one-shot skeleton-based action recognition with diverse occlusions,” IEEE Trans. Multimedia , vol. 25, pp. 1489–1504, 2023. https://doi.org/10.1109/tmm.2023.3235300
+29. K. Peng, A. Roitberg, K. Yang, J. Zhang, and R. Stiefelhagen, “Delving deep into one-shot skeleton-based action recognition with diverse occlusions,” *IEEE Trans. Multimedia*, vol. 25, pp. 1489–1504, 2023. https://doi.org/10.1109/tmm.2023.3235300
 
-30. A. Zhu, Q. Ke, M. Gong, and J. Bailey, “Adaptive local-component-aware graph convolutional network for one-shot skeleton-based action recognition,” in Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV) , Jan. 2023, pp. 6038–6047. https://doi.org/10.1109/wacv56688.2023.00598
+30. A. Zhu, Q. Ke, M. Gong, and J. Bailey, “Adaptive local-component-aware graph convolutional network for one-shot skeleton-based action recognition,” in *Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV)*, Jan. 2023, pp. 6038–6047. https://doi.org/10.1109/wacv56688.2023.00598
 
-31. Z. Li, X. Gong, R. Song, P. Duan, J. Liu, and W. Zhang, “SMAM: Self and mutual adaptive matching for skeleton-based few-shot action recognition,” IEEE Trans. Image Process. , vol. 32, pp. 392–402, 2022. https://doi.org/10.1109/tip.2022.3226410
+31. Z. Li, X. Gong, R. Song, P. Duan, J. Liu, and W. Zhang, “SMAM: Self and mutual adaptive matching for skeleton-based few-shot action recognition,” *IEEE Trans. Image Process.*, vol. 32, pp. 392–402, 2022. https://doi.org/10.1109/tip.2022.3226410
 
-32. L. Xie, Y. Yang, Z. Fu, and S. M. Naqvi, “One-shot medical action recognition with a cross-attention mechanism and dynamic time warping,” in Proc. IEEE Int. Conf. Acoust., Speech Signal Process. (ICASSP) , Jun. 2023, pp. 1–5. https://doi.org/10.1109/icassp49357.2023.10097186
+32. L. Xie, Y. Yang, Z. Fu, and S. M. Naqvi, “One-shot medical action recognition with a cross-attention mechanism and dynamic time warping,” in *Proc. IEEE Int. Conf. Acoust., Speech Signal Process. (ICASSP)*, Jun. 2023, pp. 1–5. https://doi.org/10.1109/icassp49357.2023.10097186
 
-33. R. Memmesheimer, S. Haring, N. Theisen, and D. Paulus, “Skeleton-DML: Deep metric learning for skeleton-based one-shot action recognition,” in Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis. , Jan. 2022, pp. 3702–3710. https://doi.org/10.1109/wacv51458.2022.00091
+33. R. Memmesheimer, S. Haring, N. Theisen, and D. Paulus, “Skeleton-DML: Deep metric learning for skeleton-based one-shot action recognition,” in *Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis.*, Jan. 2022, pp. 3702–3710. https://doi.org/10.1109/wacv51458.2022.00091
 
-34. I. Tolstikhin, “MLP-mixer: An all-MLP architecture for vision,” in Proc. Adv. Neural Inf. Process. Syst. , vol. 34, 2021, pp. 24261–24272.
+34. I. Tolstikhin, “MLP-mixer: An all-MLP architecture for vision,” in *Proc. Adv. Neural Inf. Process. Syst.*, vol. 34, 2021, pp. 24261–24272.
 
-35. S. Yan, Y. Xiong, and D. Lin, “Spatial temporal graph convolutional networks for skeleton-based action recognition,” in Proc. AAAI Conf. Artif. Intell. , vol. 32, 2018, pp. 7444–7452. https://doi.org/10.1609/aaai.v32i1.12328
+35. S. Yan, Y. Xiong, and D. Lin, “Spatial temporal graph convolutional networks for skeleton-based action recognition,” in *Proc. AAAI Conf. Artif. Intell.*, vol. 32, 2018, pp. 7444–7452. https://doi.org/10.1609/aaai.v32i1.12328
 
-36. J. Lee, M. Lee, D. Lee, and S. Lee, “Hierarchically decomposed graph convolutional networks for skeleton-based action recognition,” in Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV) , Oct. 2023, pp. 10410–10419. https://doi.org/10.1109/iccv51070.2023.00958
+36. J. Lee, M. Lee, D. Lee, and S. Lee, “Hierarchically decomposed graph convolutional networks for skeleton-based action recognition,” in *Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)*, Oct. 2023, pp. 10410–10419. https://doi.org/10.1109/iccv51070.2023.00958
 
-37. M. Guo, E. Chou, D.-A. Huang, S. Song, S. Yeung, and L. Fei-Fei, “Neural graph matching networks for fewshot 3D action recognition,” in Proc. Eur. Conf. Comput. Vis. , 2018, pp. 673–689. https://doi.org/10.1007/978-3-030-01246-5_40
+37. M. Guo, E. Chou, D.-A. Huang, S. Song, S. Yeung, and L. Fei-Fei, “Neural graph matching networks for fewshot 3D action recognition,” in *Proc. Eur. Conf. Comput. Vis.*, 2018, pp. 673–689. https://doi.org/10.1007/978-3-030-01246-5_40
 
-38. L. Zhao and L. Akoglu, “Pairnorm: Tackling oversmoothing in GNNs,” in Proc. 8th Int. Conf. Learn. Represent. , 2020, pp. 1–17.
+38. L. Zhao and L. Akoglu, “Pairnorm: Tackling oversmoothing in GNNs,” in *Proc. 8th Int. Conf. Learn. Represent.*, 2020, pp. 1–17.
 
-39. Z. Cao, T. Simon, S.-E. Wei, and Y. Sheikh, “Realtime multi-person 2D pose estimation using part affinity fields,” in Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR) , Jul. 2017, pp. 7291–7299. https://doi.org/10.1109/cvpr.2017.143
+39. Z. Cao, T. Simon, S.-E. Wei, and Y. Sheikh, “Realtime multi-person 2D pose estimation using part affinity fields,” in *Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)*, Jul. 2017, pp. 7291–7299. https://doi.org/10.1109/cvpr.2017.143
 
-40. A. Paszke, S. Gross, F. Massa, A. Lerer, and Bradbury, “Pytorch: An imperative style, high-performance deep learning library,” in Proc. Adv. Neural Inf. Process. Syst. , vol. 32, 2019, pp. 8024–8035. https://doi.org/10.5555/3454287.3455008
+40. A. Paszke, S. Gross, F. Massa, A. Lerer, and Bradbury, “Pytorch: An imperative style, high-performance deep learning library,” in *Proc. Adv. Neural Inf. Process. Syst.*, vol. 32, 2019, pp. 8024–8035. https://doi.org/10.5555/3454287.3455008
 
-41. L. Zhu and Y. Yang, “Compound memory networks for few-shot video classification,” in Proc. Eur. Conf. Comput. Vis. , 2018, pp. 782–797. https://doi.org/10.1007/978-3-030-01234-2_46
+41. L. Zhu and Y. Yang, “Compound memory networks for few-shot video classification,” in *Proc. Eur. Conf. Comput. Vis.*, 2018, pp. 782–797. https://doi.org/10.1007/978-3-030-01234-2_46
 
-42. M. Cuturi and M. Blondel, “Soft-DTW: A differentiable loss function for time-series,” in Proc. 34th Int. Conf. Mach. Learn. , 2017, pp. 894–903.
+42. M. Cuturi and M. Blondel, “Soft-DTW: A differentiable loss function for time-series,” in *Proc. 34th Int. Conf. Mach. Learn.*, 2017, pp. 894–903.
 
-43. Y. Rong, W. Huang, T. Xu, and J. Huang, “Dropedge: Towards deep graph convolutional networks on node classification,” in Proc. Int. Conf. Learn. Represent. , 2019, pp. 2818–2829.
+43. Y. Rong, W. Huang, T. Xu, and J. Huang, “Dropedge: Towards deep graph convolutional networks on node classification,” in *Proc. Int. Conf. Learn. Represent.*, 2019, pp. 2818–2829.
 
-44. A. Vaswani, “Attention is all you need,” in Proc. Adv. Neural Inf. Process. Syst. , vol. 30, 2017, pp. 6000–6010. https://doi.org/10.48550/arxiv.1706.03762
+44. A. Vaswani, “Attention is all you need,” in *Proc. Adv. Neural Inf. Process. Syst.*, vol. 30, 2017, pp. 6000–6010. https://doi.org/10.48550/arxiv.1706.03762
 
-45. J. Su, M. Ahmed, Y. Lu, S. Pan, W. Bo, and Y. Liu, “RoFormer: Enhanced transformer with rotary position embedding,” Neurocomputing , vol. 568, Feb. 2024, Art. no. 127063. https://doi.org/10.1016/j.neucom.2023.127063
+45. J. Su, M. Ahmed, Y. Lu, S. Pan, W. Bo, and Y. Liu, “RoFormer: Enhanced transformer with rotary position embedding,” *Neurocomputing*, vol. 568, Feb. 2024, Art. no. 127063. https://doi.org/10.1016/j.neucom.2023.127063
 
-46. J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, “BERT: Pre-training of deep bidirectional transformers for language understanding,” in Proc. Conf. North Amer. Chapter Assoc. Comput. Linguistics, Hum. Lang. Technol. , Jun. 2019, pp. 4171–4186. https://doi.org/10.48550/arxiv.1810.04805
+46. J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, “BERT: Pre-training of deep bidirectional transformers for language understanding,” in *Proc. Conf. North Amer. Chapter Assoc. Comput. Linguistics, Hum. Lang. Technol.*, Jun. 2019, pp. 4171–4186. https://doi.org/10.48550/arxiv.1810.04805

@@ -8,10 +8,18 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7441
+token_estimate: 7480
 ---
 
 # Intracellular thermometry uncovers spontaneous thermogenesis and associated thermal signaling
+
+### Kohki Okabe
+
+[ORCID: orcid.org/0000-0001-7627-7370](https://orcid.org/0000-0001-7627-7370)
+
+### Seiichi Uchiyama
+
+[ORCID: orcid.org/0000-0003-4463-1034](https://orcid.org/0000-0003-4463-1034)
 
 ## Abstract
 
@@ -215,7 +223,7 @@ The authors declare no competing interests.
 
 44. Senthivinayagam, S. et al. Adaptive thermogenesis in brown adipose tissue involves activation of pannexin-1 channels. *Mol. Metab.* **44**, 101130 (2021).
 
-45. Oo, S. M. et al. Selenoprotein P-mediated reductive stress impairs cold-induced thermogenesis in brown fat. *Prepr. Res. Sq.* https://doi.org/10.21203/rs.3.rs-155060/v1 (2021).
+45. Oo, S. M. et al. Selenoprotein P-mediated reductive stress impairs cold-induced thermogenesis in brown fat. *Prepr. Res. Sq.* [https://doi.org/10.21203/rs.3.rs-155060/v1](https://doi.org/10.21203/rs.3.rs-155060/v1) (2021).
 
 46. Kang, R. et al. Possible association between body temperature and B-type natriuretic peptide in patients with cardiovascular diseases. *J. Card. Fail.* **27**, 75–82 (2021).
 

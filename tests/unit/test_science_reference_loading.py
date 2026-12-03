@@ -234,6 +234,7 @@ def test_cancellation_is_checked_before_browser_read(browser_boundary):
     "body, missing",
     [
         ("Study seventy one", []),
+        ('<span aria-hidden="true">Study seventy one</span>', []),
         ("", ["R71"]),
         ('<a class="citation-links">Crossref</a>', ["R71"]),
     ],

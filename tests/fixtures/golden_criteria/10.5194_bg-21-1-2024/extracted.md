@@ -8,10 +8,26 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9730
+token_estimate: 9859
 ---
 
 # Soil priming effects and involved microbial community along salt gradients
+
+## Alternative title
+
+Soil priming effects and involved microbial community along salt gradients
+
+## Affiliations
+
+Haoli Zhang, Doudou Chang, Kaiyong Wang: 1 Agricultural College, Shihezi University, Shihezi 832003, China
+
+Haoli Zhang, Chunmei Meng: 2 College of Land Science and Technology, China Agriculture University, Yuanmingyuan West Road, Beijing 100193, China
+
+Zhifeng Zhu: 3 China National Seed Group Co., Ltd, Yazhou Bay Science and Technology City, Sanya 572000, China
+
+## Author notes
+
+Haoli Zhang, Doudou Chang: These authors contributed equally to this work.
 
 ## Correspondence
 

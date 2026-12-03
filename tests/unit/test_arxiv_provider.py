@@ -525,7 +525,8 @@ def test_source_sections_preserve_scopes_repetition_and_bibliography_controls():
     ] == [("Summary", "en"), ("Summary", "de")]
     assert md.count("Same.") == 3
     assert md.count("Repeated caption.") == 2 and md.count("/chart.png)") == 2
-    assert "Lookup" not in md and "Jump to citations" not in md
+    assert md.count("[Lookup](https://arxiv.org/finder)") == 2
+    assert "Jump to citations" not in md
     assert (
         md.count("Cited by research on download metrics.") == 2
         and md.count("Adjacent evidence.") == 2

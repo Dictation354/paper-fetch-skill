@@ -6,10 +6,26 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11026
+token_estimate: 11187
 ---
 
 # The interactions between hydrological drought evolution and precipitation-streamflow relationship
+
+## Article category
+
+Research papers
+
+## Affiliations
+
+Jiefeng Wu, Xing Yuan a School of Hydrology and Water Resources, Nanjing University of Information Science and Technology, Nanjing, Jiangsu, China
+
+Xiaohong Chen b Center for Water Resources and Environment, Sun Yat-sen University, Guangzhou, China
+
+Huaxia Yao c Dorset Environmental Science Center, Ontario Ministry of Environment, Conservation and Parks, 1026 Bellwood Acres Road, Dorset, ON P0A 1E0, Canada
+
+Yunxia Zhao, Amir AghaKouchak d Department of Civil and Environmental Engineering, University of California, Irvine, USA
+
+Amir AghaKouchak e Department of Earth System Science, University of California, Irvine, USA
 
 ## Correspondence
 

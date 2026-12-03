@@ -30,7 +30,7 @@ def test_toolbar_removed_before_nested_list_rendering_and_prose_retained():
       <li>Cite<div id="getCitation"><p>Citation popup</p></div></li></ul></div>
       <div class="js-citation-modal">Detached citation popup</div>
       <ul id="ShareDrop"><li>Share popup</li></ul>
-      <h2>Results</h2><p>Share PDF results and Cite evidence.</p>
+      <h2>Results</h2><div class="toolbar-wrap"><p>Share PDF results and Cite evidence.</p></div>
       </article>""")
     assert result.markdown_text == "## Results\n\nShare PDF results and Cite evidence."
 

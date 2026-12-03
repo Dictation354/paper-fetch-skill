@@ -839,7 +839,7 @@ def test_caption_formula_cannot_consume_the_next_springer_figure():
     <h2>Results</h2><figure><img src="https://example.test/Fig1.png" alt="Figure 1">
     <figcaption>Figure 1. First result.</figcaption>
     <div class="c-article-section__figure-description"><p>Estimate <img src="https://example.test/IEq1.jpg"> remains positive.</p>
-    <p><a href="/slide">PowerPoint slide</a></p></div></figure>
+    <p><a data-track-action="supplementary material anchor" href="#MOESM1">PowerPoint slide</a></p></div></figure>
     <figure><img src="https://example.test/Fig2.png" alt="Figure 2"><figcaption>Figure 2. Second result.</figcaption></figure>
     </section></div></div></article>
     """

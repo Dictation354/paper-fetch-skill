@@ -106,9 +106,25 @@ def test_legacy_replay_json_yaml_h1_use_original_title(
         assert [
             soup.select_one(s.source_selector) for s in supplemental
         ] == extended.select("h2, h3")
-        assert len(article.sections) == 1 + len(source_headings) + 1 + len(
-            retained
-        ) + len(extended.select("h2, h3"))
+        notices = soup.select(
+            ".c-article-header .c-status-message > p:has(a[href='#change-history'])"
+        )
+        front = [s for s in article.sections if s.kind == "front_matter"]
+        assert (
+            len(notices) == 1
+            and [soup.select_one(s.source_selector) for s in front] == notices
+        )
+        assert (
+            article.sections[0] == front[0] and article.sections[1].kind == "abstract"
+        )
+        assert len(article.sections) == (
+            len(notices)
+            + 1
+            + len(source_headings)
+            + 1
+            + len(retained)
+            + len(extended.select("h2, h3"))
+        )
 
 
 def test_plos_scientific_identifier_survives_source_to_yaml_and_rendered_title():

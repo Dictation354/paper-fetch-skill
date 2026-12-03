@@ -966,3 +966,50 @@ def test_xml_reference_authors_and_source_links_follow_archived_nodes(suffix, su
             assert ref.raw in modes["all"]
             assert (ref.raw in modes["top1"]) == (i == 0)
             assert ref.raw not in modes["none"]
+
+
+def test_wrapped_elsevier_list_items_keep_their_sibling_text_and_source_order(tmp_path):
+    from dataclasses import replace
+
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
+    )
+    from tests.support.markdown_presentation import visible_markdown
+
+    fixture = golden_corpus_fixture_for_doi("10.1016/j.agrformet.2024.109975")
+    root = ET.fromstring(fixture.raw_path.read_bytes())
+    listing = root.find(".//{*}body//{*}list")
+    items = listing.findall("{*}list-item")
+    assert len(items) == 5
+    expected = [
+        " ".join("".join(item.find("{*}para").itertext()).split()) for item in items
+    ]
+    wrapper = ET.SubElement(listing, "wrapper")
+    for item in items:
+        listing.remove(item)
+        wrapper.append(item)
+    listing.text = "Conditions for these estimates."
+    wrapper.tail = "End of the estimates."
+    path = tmp_path / "wrapped-list.xml"
+    path.write_bytes(ET.tostring(root))
+    binding = dict(
+        fixture.baseline_input,
+        path=str(path),
+        route_kind="xml",
+        source_url=fixture.source_url,
+    )
+    article = build_article_from_fixture(
+        replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+    )
+    (owner,) = [s for s in article.sections if listing.text in s.text]
+    assert owner.kind == "body"
+    final = article.to_ai_markdown(
+        asset_profile="none", include_refs="none", max_tokens="full_text"
+    )
+    for text in (owner.text, final):
+        visible = visible_markdown(text)
+        pos = 0
+        for marker in [listing.text, *expected, wrapper.tail]:
+            assert visible.count(marker) == 1
+            pos = visible.index(marker, pos) + len(marker)

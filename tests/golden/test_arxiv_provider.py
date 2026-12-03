@@ -766,7 +766,7 @@ class ArxivProviderTests(unittest.TestCase):
                 "| $c_{1}=0.002$",
             ),
             "2605.06667v1": (
-                "**Table 1.** Joint camera and character control.",
+                "**Table 1.** **Joint camera and character control.**",
                 "| Uni3C",
             ),
         }
@@ -852,7 +852,7 @@ class ArxivProviderTests(unittest.TestCase):
             canonical_arxiv_html_url("2605.06667v1"),
             metadata=_metadata("2605.06667v1"),
         )
-        self.assertIn("- Zero-shot joint control.", extraction.markdown_text)
+        self.assertIn("- **Zero-shot joint control.**", extraction.markdown_text)
 
     def test_html_route_inlines_single_official_html_figure_without_trailing_figures(
         self,
@@ -945,13 +945,13 @@ class ArxivProviderTests(unittest.TestCase):
             assets_by_basename["diff_scenes_2.jpg"]["heading"], "Figure 12"
         )
         self.assertEqual(assets_by_basename["x10.png"]["heading"], "Figure 13")
-        self.assertIn("**Figure 10.** Different cameras.", extraction.markdown_text)
+        self.assertIn("**Figure 10.** **Different cameras.**", extraction.markdown_text)
         self.assertIn(
-            "**Figure 12.** Different scenes and different cameras.",
+            "**Figure 12.** **Different scenes and different cameras.**",
             extraction.markdown_text,
         )
         self.assertIn(
-            "**Figure 13.** Multi-character results.", extraction.markdown_text
+            "**Figure 13.** **Multi-character results.**", extraction.markdown_text
         )
 
     def test_html_route_keeps_all_images_from_shared_caption_figures(self) -> None:
@@ -1189,7 +1189,10 @@ class ArxivProviderTests(unittest.TestCase):
             markdown.index("**Figure 5.**"),
         )
         self.assertEqual(
-            markdown.count("Overview. ActCam enables zero-shot joint control"), 1
+            visible_markdown(markdown).count(
+                "Overview. ActCam enables zero-shot joint control"
+            ),
+            1,
         )
         self.assertEqual(markdown.count("Effect of $N_{D}$ on VBench score"), 1)
         self.assertNotIn("N D N_{D}", markdown)
@@ -1219,7 +1222,7 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertFalse(
             any("$" in code.get_text() for code in rendered.select("pre code"))
         )
-        self.assertIn("Input: Number of experts", markdown)
+        self.assertIn("**Input:** Number of experts", markdown)
         self.assertIn("return", markdown)
         diagnostics = extraction.diagnostics["extraction"]
         self.assertEqual(diagnostics["listing_block_rendered_count"], 1)
@@ -1246,7 +1249,7 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertTrue(all(section.kind == "body" for section in metrics_sections))
         self.assertTrue(metrics_hints)
         self.assertTrue(all(hint["kind"] == "body" for hint in metrics_hints))
-        self.assertIn("**Table 1.** Joint camera and character control.", markdown)
+        self.assertIn("**Table 1.** **Joint camera and character control.**", markdown)
         self.assertIn("| Uni3C", markdown)
         self.assertIn("| **ActCam (Ours)**", markdown)
 
@@ -2377,3 +2380,60 @@ def test_registered_article_frontmatter_order_and_bibliography_controls():
         )
         not in md.split("## Abstract", 1)[0]
     )
+
+
+def test_arxiv_equation_group_preserves_explanatory_row_between_numbered_formulas(
+    tmp_path,
+):
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
+    )
+
+    fixture = golden_corpus_fixture_for_doi("10.48550/arxiv.2605.06665v1")
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    table = source.find("table", id="A7.EGx1")
+    before = table.find_previous("p").get_text(strip=True)
+    after = next(table.find_next("p").strings).strip()
+    equations = []
+    for row in table.select("tr"):
+        cells = [m["alttext"] for m in row.select("td math")]
+        label = row.select_one(".ltx_eqn_eqno").get_text(strip=True).strip("()")
+        equations.append(
+            r"\begin{aligned}"
+            + "\n"
+            + " & ".join(cells)
+            + "\n"
+            + r"\end{aligned}\tag{"
+            + label
+            + "}"
+        )
+    assert len(equations) == 3
+    explanation = source.new_tag("p")
+    explanation.string = "The next equality expands the layer average."
+    note = source.new_tag("tr")
+    cell = source.new_tag("td", colspan="4")
+    cell.append(explanation)
+    note.append(cell)
+    table.tbody.tr.insert_after(note)
+    path = tmp_path / "original.html"
+    path.write_text(str(source))
+    binding = dict(fixture.baseline_input, path=str(path))
+    variant = replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+    for sample in (fixture, variant):
+        article = article_from_payload(build_article_from_fixture(sample).to_dict())
+        output = article.to_ai_markdown(
+            include_refs="all", asset_profile="all", max_tokens="full_text"
+        )
+        expected = [before, *equations, after]
+        if sample is variant:
+            expected.insert(2, explanation.string)
+        else:
+            assert explanation.string not in output
+        cursor = 0
+        for text in expected:
+            assert output.count(text) == 1
+            cursor = output.index(text, cursor) + len(text)

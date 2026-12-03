@@ -9,13 +9,11 @@ import logging
 import re
 from collections.abc import Mapping
 from email.message import Message
-from html.parser import HTMLParser
 from typing import Any
 
 from bs4 import BeautifulSoup, Tag
 
 from ...extraction.html.cleanup_policy import (
-    MARKDOWN_CHROME_SECTION_HEADINGS,
     CleanupPolicy,
     classify_dom_cleanup_node,
     classify_markdown_cleanup_line,
@@ -30,7 +28,6 @@ from ...extraction.html.html_tags import HTML_DROP_TAGS
 from ...extraction.html.parsing import choose_parser
 from ...extraction.html.section_scan import SectionScanState
 from ...extraction.html.semantics import (
-    HTML_BLOCK_TAGS,
     coerce_html_section_hints,
     markdown_heading_category,
     match_next_html_section_hint,
@@ -126,95 +123,12 @@ FRONT_MATTER_BYLINE_CONNECTORS = {
 }
 FRONT_MATTER_BYLINE_MAX_LENGTH = 96
 FRONT_MATTER_BYLINE_MAX_WORDS = 10
-TEXT_EXTRACTION_BLOCK_TAGS = frozenset(
-    tag
-    for tag in ("p", "div", "section", "article", "li", "ul", "ol", "table", "tr")
-    if tag in HTML_BLOCK_TAGS
-)
 _USE_MODULE_TRAFILATURA = object()
 
 
 @functools.lru_cache(maxsize=32)
 def html_cleanup_rules(noise_profile: str | None = None) -> CleanupPolicy:
     return cleanup_policy_for_profile(normalize_noise_profile(noise_profile))
-
-
-class _FallbackMarkdownParser(HTMLParser):
-    BLOCK_TAGS = TEXT_EXTRACTION_BLOCK_TAGS
-    HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
-
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.lines: list[str] = []
-        self._current: list[str] = []
-        self._heading_level = 0
-        self._skip_depth = 0
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        lowered_tag = tag.lower()
-        attributes = {key.lower(): (value or "") for key, value in attrs}
-        if lowered_tag in {"script", "style", "nav", "footer", "header"}:
-            self._skip_depth += 1
-            return
-        if self._skip_depth:
-            return
-        class_attr = attributes.get("class", "").lower()
-        id_attr = attributes.get("id", "").lower()
-        skip_attr_tokens: tuple[str, ...] = (
-            "cookie",
-            "nav",
-            "footer",
-            "share",
-            "signin",
-        )
-        if lowered_tag not in self.HEADING_TAGS:
-            skip_attr_tokens = (*skip_attr_tokens, "header")
-        if any(token in f"{class_attr} {id_attr}" for token in skip_attr_tokens):
-            self._skip_depth += 1
-            return
-        if lowered_tag in self.HEADING_TAGS:
-            self._flush()
-            self._heading_level = int(lowered_tag[1])
-        elif lowered_tag == "br":
-            self._current.append("\n")
-        elif lowered_tag in self.BLOCK_TAGS:
-            self._flush()
-
-    def handle_endtag(self, tag: str) -> None:
-        lowered_tag = tag.lower()
-        if (
-            lowered_tag in {"script", "style", "nav", "footer", "header"}
-            and self._skip_depth
-        ):
-            self._skip_depth -= 1
-            return
-        if self._skip_depth:
-            if lowered_tag in {"div", "section", "article"}:
-                self._skip_depth = max(0, self._skip_depth - 1)
-            return
-        if lowered_tag in self.HEADING_TAGS:
-            self._flush()
-            self._heading_level = 0
-        elif lowered_tag in self.BLOCK_TAGS:
-            self._flush()
-
-    def handle_data(self, data: str) -> None:
-        if self._skip_depth:
-            return
-        if data.strip():
-            self._current.append(data)
-
-    def _flush(self) -> None:
-        text = normalize_text("".join(self._current))
-        if not text:
-            self._current = []
-            return
-        if self._heading_level:
-            self.lines.append(f"{'#' * self._heading_level} {text}")
-        else:
-            self.lines.append(text)
-        self.lines.append("")
-        self._current = []
 
 
 def _normalized_encoding(value: str | bytes | None) -> str | None:
@@ -337,12 +251,18 @@ def prune_html_tree(
     for selector in rules.extraction_cleanup_selectors:
         for element in root.select(selector):
             element.decompose()
-    for element in list(root.find_all(href=ORCID_HREF_PATTERN)):
-        element.decompose()
     if not classify_elements:
+        for element in root.select(
+            'aside, form, dialog, [hidden], [aria-hidden="true"]'
+        ):
+            element.decompose()
+        for element in root.find_all(href=ORCID_HREF_PATTERN):
+            element.decompose()
         return
     for element in list(root.find_all(True)):
-        if should_drop_html_element(element, noise_profile=noise_profile, rules=rules):
+        if element.parent is not None and should_drop_html_element(
+            element, noise_profile=noise_profile, rules=rules
+        ):
             element.decompose()
 
 
@@ -408,7 +328,6 @@ def extract_article_markdown_from_cleaned_html(
     noise_profile: str | None = None,
     raw_html: str | None = None,
 ) -> str:
-    del source_url
     active_noise_profile = normalize_noise_profile(noise_profile)
     active_trafilatura = (
         _module_trafilatura_backend()
@@ -444,40 +363,30 @@ def extract_article_markdown_from_cleaned_html(
                 if cleaned:
                     return cleaned
 
-    parser = _FallbackMarkdownParser()
-    parser.feed(cleaned_html)
-    parser.close()
-    return clean_markdown("\n".join(parser.lines), noise_profile=active_noise_profile)
+    soup = BeautifulSoup(cleaned_html, choose_parser())
+    return render_retained_html_markdown(soup.body or soup, source_url)
 
 
-def _strip_markdown_chrome_sections(markdown_text: str) -> str:
+def render_retained_html_markdown(root: Tag, source_url: str) -> str:
+    from ...providers._html_section_markdown import render_source_sections
+
     lines: list[str] = []
-    skip_level: int | None = None
-    for raw_line in markdown_text.splitlines():
-        heading_info = parse_markdown_heading(raw_line)
-        if heading_info is not None:
-            level, heading = heading_info
-            if skip_level is not None and level <= skip_level:
-                skip_level = None
-            normalized_heading = normalize_text(heading).lower().strip(" :")
-            if normalized_heading in MARKDOWN_CHROME_SECTION_HEADINGS:
-                skip_level = level
-                continue
-        if skip_level is not None:
-            continue
-        lines.append(raw_line)
-    return "\n".join(lines)
+    for section in render_source_sections(root, source_url=source_url):
+        if section.heading:
+            lines.append(f"{'#' * section.level} {section.heading}")
+        if section.text:
+            lines.append(section.text)
+    return normalize_markdown_text("\n\n".join(lines))
 
 
 def clean_markdown(markdown_text: str, *, noise_profile: str | None = None) -> str:
     markdown_text, protected = protect_markdown_math(markdown_text)
     cleanup_rules = html_cleanup_rules(noise_profile)
-    markdown_text = _strip_markdown_chrome_sections(markdown_text)
     cleaned_lines: list[str] = []
     for raw_line in markdown_text.splitlines():
-        line = re.sub(r"\(\s*refs?\.\s*\)", "", raw_line, flags=re.IGNORECASE).rstrip()
+        line = raw_line.rstrip()
         decision = classify_markdown_cleanup_line(line, policy=cleanup_rules)
-        if decision.action == "drop":
+        if decision.action == "drop" and parse_markdown_heading(line) is None:
             continue
         cleaned_lines.append(line)
     cleaned = "\n".join(cleaned_lines)

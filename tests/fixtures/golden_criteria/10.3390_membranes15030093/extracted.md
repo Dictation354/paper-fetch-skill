@@ -6,10 +6,24 @@ source: "mdpi_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12234
+token_estimate: 12278
 ---
 
 # Simulation of Carbon Dioxide Absorption in a Hollow Fiber Membrane Contactor Under Non-Isothermal Conditions
+
+Youkang Jin<sup>1,2</sup>
+
+Lei Wang<sup>3</sup>
+
+Jinpeng Bi<sup>1,2</sup>
+
+Wei Zhao<sup>1,2</sup>
+
+Hui Zhang<sup>1,2</sup>
+
+Yuexia Lv<sup>1,2,\*</sup>
+
+Xi Chen<sup>1,2</sup>
 
 <sup>1</sup>
 

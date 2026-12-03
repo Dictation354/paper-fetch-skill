@@ -194,11 +194,11 @@ Although tumorigenesis in certain cancers appears to be driven by a single cance
 
 Following the initiation of targeted therapies, some cancer cells find a way to generate drug-resistant mutations to survive, expand quickly, and eventually lead to recurrence. Resistance usually involves secondary mutations within the targeted protein or compensatory changes within the targeted pathway that bypass the drug-mediated inhibition. For example, imatinib-treated GISTs are likely to generate a secondary mutation in exon 17 of KIT and become resistant to imatinib ([70](https://www.annualreviews.org/content/journals/10.1146/annurev-med-120811-171056#right-ref-B70)). Anti-EGFR-treated colorectal cancers tend to develop resistant KRAS mutations ([32](https://www.annualreviews.org/content/journals/10.1146/annurev-med-120811-171056#right-ref-B32), [64](https://www.annualreviews.org/content/journals/10.1146/annurev-med-120811-171056#right-ref-B64)). These scenarios prompted researchers to consider combining therapies: Colorectal cancers may be sensitive to treatment combined with an MEK inhibitor ([79](https://www.annualreviews.org/content/journals/10.1146/annurev-med-120811-171056#right-ref-B79)), and GISTs can be treated more effectively by combining imatinib with another TKI that responds to KIT exon 17 mutations ([71](https://www.annualreviews.org/content/journals/10.1146/annurev-med-120811-171056#right-ref-B71), [73](https://www.annualreviews.org/content/journals/10.1146/annurev-med-120811-171056#right-ref-B73), [75](https://www.annualreviews.org/content/journals/10.1146/annurev-med-120811-171056#right-ref-B75)). More recently, researchers have proposed new treatment options that combine targeted therapy and immunotherapy in cancer treatment ([80](https://www.annualreviews.org/content/journals/10.1146/annurev-med-120811-171056#right-ref-B80)). Targeted approaches inhibit essential molecular pathways that are required for tumor growth and survival; by contrast, immunotherapy aims to stimulate a host immune response that effectuates long-lived tumor destruction. Analysis of the strengths and weaknesses of targeted therapy and immunotherapy suggests that the two approaches may have complementary roles in cancer treatment and that combined therapy could prove synergistic and lead to more effective treatments ([80](https://www.annualreviews.org/content/journals/10.1146/annurev-med-120811-171056#right-ref-B80)).
 
-## Disclosure Statement
+## disclosure statement
 
 The authors are not aware of any affiliations, memberships, funding, or financial holdings that might be perceived as affecting the objectivity of this review.
 
-## Acknowledgments
+## ACKNOWLEDGMENTS
 
 ### acknowledgments
 

@@ -24,6 +24,7 @@ from ._html_section_markdown import (
     INLINE_FIGURE_ALT_ATTR,
     INLINE_FIGURE_SRC_ATTR,
     render_clean_text_from_html,
+    render_container_markdown,
 )
 from ._reference_doi import reference_doi_match as _reference_doi_match
 
@@ -89,6 +90,18 @@ def _clean_arxiv_reference_node(node: Any) -> Any:
     for selector in _arxiv_ar5iv_selectors("reference_noise"):
         for match in clone.select(selector):
             match.decompose()
+    for link in clone.select(
+        ".ltx_bib_links a[href], a.ltx_bib_external[href], .ltx_bib_external a[href]"
+    ):
+        if not link.get_text(strip=True):
+            image = link.select_one("img[alt]")
+            label = (
+                link.get("aria-label")
+                or (image.get("alt") if image else None)
+                or link.get("title")
+                or link["href"]
+            )
+            link.append(" " + str(label))
     return clone
 
 
@@ -105,22 +118,9 @@ def _arxiv_reference_text(node: Any) -> str:
         return ""
     from ..markdown.citations import normalize_inline_citation_markdown
 
-    text = _normalize_reference_text(
+    return _normalize_reference_text(
         normalize_inline_citation_markdown(render_clean_text_from_html(clone))
     )
-    urls = list(
-        dict.fromkeys(
-            str(link["href"])
-            for link in node.select(
-                ".ltx_bib_external[href], .ltx_bib_external a[href]"
-            )
-            if str(link["href"]).startswith(("https://", "http://"))
-        )
-    )
-    for url in urls:
-        if url not in text:
-            text += f" [{url}]({url})"
-    return text
 
 
 def _candidate_arxiv_bibitems(root: Any) -> list[Any]:
@@ -223,7 +223,7 @@ def _render_arxiv_table_cell(node: Any) -> str:
     from ..markdown.images import render_markdown_image
 
     cell = copy.deepcopy(node)
-    for bold in cell.select(".ltx_font_bold"):
+    for bold in cell.select(".ltx_font_bold:not(.ltx_text)"):
         bold.name = "strong"
     for image in cell.find_all("img"):
         url = str(image.get(INLINE_FIGURE_SRC_ATTR) or image.get("src") or "")
@@ -253,39 +253,18 @@ def _render_arxiv_table_block(node: Any) -> tuple[str, bool, bool]:
     )
 
 
-def _clean_arxiv_listing_line_node(line_node: Any) -> Any:
-    if not isinstance(line_node, Tag):
-        return None
-    clone = copy.deepcopy(line_node)
-    if not isinstance(clone, Tag):
-        return None
-    for selector in _arxiv_ar5iv_selectors("listing_noise"):
-        for node in clone.select(selector):
-            node.decompose()
-    return clone
-
-
-def _render_arxiv_listing_lines(listing_node: Any) -> list[str]:
-    if not isinstance(listing_node, Tag):
-        return []
-    lines: list[str] = []
-    for line_node in _arxiv_select(listing_node, "listing_lines"):
-        clone = _clean_arxiv_listing_line_node(line_node)
-        text = render_clean_text_from_html(clone) if clone is not None else ""
-        text = normalize_text(text.replace("\n", " "))
-        if text:
-            lines.append(text)
-    if lines:
-        return lines
-    text = normalize_text(render_clean_text_from_html(listing_node).replace("\n", "\n"))
-    return [line for line in text.splitlines() if normalize_text(line)]
-
-
 def _render_arxiv_listing_block(node: Any) -> tuple[str, bool]:
     if not isinstance(node, Tag):
         return "", False
-    code_lines = _render_arxiv_listing_lines(node)
-    return normalize_markdown_text("\n\n".join(code_lines)), bool(code_lines)
+    listing = copy.deepcopy(node)
+    for line in listing.select(".ltx_listingline"):
+        for marker in _arxiv_select(line, "listing_noise"):
+            marker.decompose()
+        line.name = "div"
+    lines: list[str] = []
+    render_container_markdown(listing, lines, level=2, retained=True)
+    markdown = normalize_markdown_text("\n".join(lines))
+    return markdown, bool(markdown)
 
 
 def _prepare_arxiv_semantic_blocks(article: Any, soup: Any) -> ArxivSemanticPreparation:

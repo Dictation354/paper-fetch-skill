@@ -60,7 +60,6 @@ _ARXIV_AR5IV_SELECTORS: Mapping[str, tuple[str, ...]] = {
     "reference_noise": (
         *_ARXIV_BASE_CHROME_SELECTORS,
         ".ltx_bib_cited",
-        ".ltx_bib_links",
     ),
     "reference_title": (".ltx_bib_title",),
     "algorithm_listing": ("div.ltx_listing",),
@@ -70,7 +69,6 @@ _ARXIV_AR5IV_SELECTORS: Mapping[str, tuple[str, ...]] = {
     "note_markers": (".ltx_note_mark", ".ltx_tag_note"),
     "note_content": (".ltx_note_content",),
     "listing_noise": (".ltx_rule", ".ltx_linenumber"),
-    "listing_lines": (".ltx_listingline",),
     "article_chrome": (
         *_ARXIV_BASE_CHROME_SELECTORS,
         "nav",
@@ -171,6 +169,33 @@ def _looks_like_html(content_type: str | None, body: bytes) -> bool:
 
 def _markdown_word_count(markdown_text: str) -> int:
     return len(_WORD_PATTERN.findall(normalize_text(markdown_text)))
+
+
+def _prepare_arxiv_text_styles(article: Tag) -> None:
+    def style_run(node: Tag, tag: str, reset: str) -> None:
+        # A caption can reset its font weight immediately after the figure label.
+        run = None
+        for child in list(node.contents):
+            if isinstance(child, Tag) and reset in child.get("class", []):
+                run = None
+            elif isinstance(child, Tag) and child.find(class_=reset):
+                style_run(child, tag, reset)
+                run = None
+            elif run is None:
+                run = Tag(name=tag)
+                child.wrap(run)
+            else:
+                run.append(child.extract())
+
+    for font, reset, tag in (
+        ("ltx_font_bold", "ltx_font_medium", "strong"),
+        ("ltx_font_italic", "ltx_font_upright", "em"),
+    ):
+        for node in article.select(f".ltx_text.{font}"):
+            if node.name == "span" and not node.find(class_=reset):
+                node.name = tag
+            elif node.name != tag:
+                style_run(node, tag, reset)
 
 
 def _prepare_article_figures(
@@ -409,6 +434,11 @@ def _extract_arxiv_html_markdown(
             or note
         )
         outer.insert_before(wrapper)
+        for country in note.select(
+            ".ltx_role_affiliation > .ltx_affiliation_institution + .ltx_affiliation_country"
+        ):
+            if isinstance(country.previous_sibling, Tag):
+                country.insert_before(" ")
         for field in note.select(".ltx_contact"):
             field.name = "p"
         wrapper.extend(list(note.contents))
@@ -429,6 +459,7 @@ def _extract_arxiv_html_markdown(
         owner.insert_before(block)
         block.append(name.extract())
     prepare_arxiv_graphics(article, source_url)
+    _prepare_arxiv_text_styles(article)
     noise_diagnostics = _clean_official_html_latexml_noise(article)
     extracted_references = _extract_arxiv_html_references(article)
     for item in _arxiv_select(article, "bibliography_items"):

@@ -121,29 +121,13 @@ SPRINGER_TABLE_IMAGE_ROOT_SELECTORS = (
 # SITE_UI_COPY_REGRESSION_MARKER: site-owned Springer/Nature table-page chrome;
 # rerun Springer table image fixture tests when these tokens change.
 # STRUCTURAL_UI_COPY_HOOK: used only to constrain table-image discovery context.
-SPRINGER_TABLE_IMAGE_CHROME_NODE_NAMES = frozenset({"header", "nav", "footer", "aside"})
-SPRINGER_TABLE_IMAGE_CHROME_CONTEXT_TOKENS = (
-    "account",
-    "advert",
-    "breadcrumb",
-    "c-ad",
-    "citation",
-    "cookie",
-    "footer",
-    "gpt",
-    "header",
-    "identity",
-    "journal-header",
-    "login",
-    "logo",
-    "menu",
-    "metrics",
-    "newsletter",
-    "recommend",
-    "related",
-    "search",
-    "share",
-    "social",
+SPRINGER_TABLE_IMAGE_CHROME_SELECTOR = (
+    "header, nav, footer, aside, [role=banner], [role=navigation], [role=contentinfo], "
+    ".c-header__logo, .c-footer__link, .div-gpt-ad.advert, .c-site-messages__banner-large"
+)
+SPRINGER_TABLE_IMAGE_CONTEXT_SELECTOR = (
+    "table, .table-container, #table-container, .c-article-table, .c-article-table-container, .c-article-table-image, "
+    "[data-container-section=table], [data-track-component=table]"
 )
 SPRINGER_TABLE_IMAGE_REJECT_URL_TOKENS = (
     "/favicons/",
@@ -273,14 +257,17 @@ def strip_figure_controls(node: Tag) -> None:
     for link in node.select(
         ".c-article-section__figure-link a[data-track-action='view figure'], a[data-track-action='view figure'][data-test=article-link]"
     ):
-        link.decompose()
+        label = link.get_text(" ", strip=True).casefold()
+        if label == SPRINGER_FULL_SIZE_IMAGE_LABEL and not link.select_one("img, math"):
+            link.decompose()
     for link in node.select(
-        ".c-article-section__figure-description > p > a:only-child"
+        ".c-article-section__figure-description > p > a[data-track-action='supplementary material anchor'][href]:only-child"
     ):
+        label = link.get_text(strip=True)
         if (
-            link.get_text(strip=True)
-            == link.parent.get_text(strip=True)
-            == "PowerPoint slide"
+            label == "PowerPoint slide"
+            and link.parent.get_text(strip=True) == label
+            and not link.select_one("img, math")
         ):
             link.decompose()
 
@@ -289,21 +276,6 @@ def _clean_springer_asset_caption(node: Tag) -> str:
     caption = deepcopy(node)
     strip_figure_controls(caption)
     return normalize_text(caption.get_text(" ", strip=True))
-
-
-def _springer_node_context_text(node: Any) -> str:
-    if not isinstance(node, Tag):
-        return ""
-    attrs = getattr(node, "attrs", None) or {}
-    parts = [normalize_text(getattr(node, "name", "") or "")]
-    for key in ("id", "data-test"):
-        parts.append(normalize_text(str(attrs.get(key) or "")))
-    class_values = attrs.get("class")
-    if isinstance(class_values, (list, tuple, set)):
-        parts.extend(normalize_text(str(item)) for item in class_values)
-    else:
-        parts.append(normalize_text(str(class_values or "")))
-    return " ".join(part.lower() for part in parts if part)
 
 
 def _springer_section_title_key(node: Any) -> str:
@@ -598,52 +570,6 @@ def _springer_table_image_url_is_chrome(url: str) -> bool:
     return any(token in blob for token in SPRINGER_TABLE_IMAGE_REJECT_URL_TOKENS)
 
 
-def _springer_node_is_table_image_chrome(node: Any) -> bool:
-    current = node
-    while isinstance(current, Tag):
-        name = normalize_text(getattr(current, "name", "")).lower()
-        if name in SPRINGER_TABLE_IMAGE_CHROME_NODE_NAMES:
-            return True
-        context_text = _springer_node_context_text(current)
-        if any(
-            token in context_text
-            for token in SPRINGER_TABLE_IMAGE_CHROME_CONTEXT_TOKENS
-        ):
-            return True
-        current = (
-            current.parent
-            if isinstance(getattr(current, "parent", None), Tag)
-            else None
-        )
-    return False
-
-
-def _springer_node_is_table_content_context(node: Any) -> bool:
-    current = node
-    while isinstance(current, Tag):
-        context_text = _springer_node_context_text(current)
-        data_container_section = normalize_text(
-            str(current.get("data-container-section") or "")
-        ).lower()
-        data_track_component = normalize_text(
-            str(current.get("data-track-component") or "")
-        ).lower()
-        if (
-            current.name == "table"
-            or "c-article-table" in context_text
-            or "table-container" in context_text
-            or data_container_section == "table"
-            or data_track_component == "table"
-        ):
-            return True
-        current = (
-            current.parent
-            if isinstance(getattr(current, "parent", None), Tag)
-            else None
-        )
-    return False
-
-
 def _springer_table_image_roots(soup: BeautifulSoup) -> list[Tag]:
     roots: list[Tag] = []
     seen: set[int] = set()
@@ -714,9 +640,17 @@ def _springer_table_image_candidate_score(
 ) -> int:
     if not SPRINGER_TABLE_IMAGE_EXTENSION_PATTERN.search(url):
         return -1
-    if _springer_table_image_url_is_chrome(url):
+    lineage = (node, *node.parents) if node is not None else ()
+    if any(
+        element.css.match(SPRINGER_TABLE_IMAGE_CHROME_SELECTOR) for element in lineage
+    ):
         return -1
-    if node is not None and _springer_node_is_table_image_chrome(node):
+    is_table_context = any(
+        element.css.match(SPRINGER_TABLE_IMAGE_CONTEXT_SELECTOR) for element in lineage
+    )
+    if not (
+        is_table_context and verified_legacy_table_image
+    ) and _springer_table_image_url_is_chrome(url):
         return -1
 
     candidate_number = _springer_table_image_number_from_url(url)
@@ -726,9 +660,6 @@ def _springer_table_image_candidate_score(
     number_matches = _springer_table_image_url_has_expected_number(url, table_number)
     has_table_semantics = _springer_table_image_url_has_table_semantics(url)
     is_esm_mediaobject = _springer_table_image_url_is_springer_esm_mediaobject(url)
-    is_table_context = node is not None and _springer_node_is_table_content_context(
-        node
-    )
     if not (
         number_matches
         or (is_esm_mediaobject and has_table_semantics)

@@ -6,7 +6,7 @@ source: "pnas"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13693
+token_estimate: 13719
 ---
 
 # A large net carbon loss attributed to anthropogenic and natural disturbances in the Amazon Arc of Deforestation
@@ -186,6 +186,11 @@ The authors declare no competing interest.
 Appendix 01 (PDF)
 
 [pnas.2310157121.sapp.pdf, PDF (816.08 KB)](https://www.pnas.org/doi/suppl/10.1073/pnas.2310157121/suppl_file/pnas.2310157121.sapp.pdf)
+
+#### Classifications
+
+1. [Biological Sciences](https://www.pnas.org/topic/bio-sci)
+2. [Ecology](https://www.pnas.org/topic/eco)
 
 #### Notes
 

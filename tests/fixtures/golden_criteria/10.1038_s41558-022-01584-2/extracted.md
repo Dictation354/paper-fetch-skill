@@ -8,10 +8,58 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14975
+token_estimate: 15212
 ---
 
 # Widespread spring phenology effects on drought recovery of Northern Hemisphere ecosystems
+
+### Yang Li
+
+[ORCID: orcid.org/0000-0002-6463-6441](https://orcid.org/0000-0002-6463-6441)
+
+### Christopher R. Schwalm
+
+[ORCID: orcid.org/0000-0002-5035-5681](https://orcid.org/0000-0002-5035-5681)
+
+### Pierre Gentine
+
+[ORCID: orcid.org/0000-0002-0845-8345](https://orcid.org/0000-0002-0845-8345)
+
+### William K. Smith
+
+[ORCID: orcid.org/0000-0002-5785-6489](https://orcid.org/0000-0002-5785-6489)
+
+### Philippe Ciais
+
+[ORCID: orcid.org/0000-0001-8560-4943](https://orcid.org/0000-0001-8560-4943)
+
+### Antonio Gazol
+
+[ORCID: orcid.org/0000-0001-5902-9543](https://orcid.org/0000-0001-5902-9543)
+
+### Steven A. Kannenberg
+
+[ORCID: orcid.org/0000-0002-4097-9140](https://orcid.org/0000-0002-4097-9140)
+
+### Anping Chen
+
+[ORCID: orcid.org/0000-0003-2085-3863](https://orcid.org/0000-0003-2085-3863)
+
+### Shilong Piao
+
+[ORCID: orcid.org/0000-0001-8057-2292](https://orcid.org/0000-0001-8057-2292)
+
+### Hongyan Liu
+
+[ORCID: orcid.org/0000-0002-6721-4439](https://orcid.org/0000-0002-6721-4439)
+
+### Deliang Chen
+
+[ORCID: orcid.org/0000-0003-0288-5618](https://orcid.org/0000-0003-0288-5618)
+
+### Xiuchen Wu
+
+[ORCID: orcid.org/0000-0003-0396-7439](https://orcid.org/0000-0003-0396-7439)
 
 ## Abstract
 
@@ -451,7 +499,7 @@ Drought sensitivity and response lag in the climate space.
 
 59. Vicente-Serrano, S. M., Begueria, S. & Lopez-Moreno, J. I. A multiscalar drought index sensitive to global warming: the standardized precipitation evapotranspiration index. *J. Clim.* **23**, 1696–1718 (2010). https://doi.org/10.1175/2009jcli2909.1
 
-60. Wieder, W. R. et al. *Regridded Harmonized World Soil Database v1.2* (ORNL DAAC, 2014); https://doi.org/10.3334/ORNLDAAC/1247
+60. Wieder, W. R. et al. *Regridded Harmonized World Soil Database v1.2* (ORNL DAAC, 2014); [https://doi.org/10.3334/ORNLDAAC/1247](https://doi.org/10.3334/ORNLDAAC/1247)
 
 61. Kottek, M. et al. World map of the Koppen–Geiger climate classification updated. *Meteorol. Z.* **15**, 259–263 (2006). https://doi.org/10.1127/0941-2948/2006/0130
 
@@ -469,4 +517,4 @@ Drought sensitivity and response lag in the climate space.
 
 68. Breiman, L. Random forests. *Mach. Learn.* **45**, 5–32 (2001). https://doi.org/10.1023/a:1010933404324
 
-69. Li, Y. Code for ‘Widespread spring phenology effects on drought recovery of Northern Hemisphere ecosystems’. *GitHub* https://github.com/leeyang1991/phenology-effects-on-drought-recovery (2022).
+69. Li, Y. Code for ‘Widespread spring phenology effects on drought recovery of Northern Hemisphere ecosystems’. *GitHub* [https://github.com/leeyang1991/phenology-effects-on-drought-recovery](https://github.com/leeyang1991/phenology-effects-on-drought-recovery) (2022).

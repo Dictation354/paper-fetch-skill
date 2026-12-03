@@ -6,12 +6,14 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 5493
+token_estimate: 5513
 ---
 
 # Integrating High-Resolution Modeling with Diverse Field Campaign Observations through an Open Science Summer School
 
 **Maxwell A. Grover** Argonne National Laboratory, Lemont, Illinois;
+
+[https://orcid.org/0000-0002-0370-8974](https://orcid.org/0000-0002-0370-8974)
 
 **Scott Collis** Argonne National Laboratory, Lemont, Illinois; Northwestern University, Evanston, Illinois;
 

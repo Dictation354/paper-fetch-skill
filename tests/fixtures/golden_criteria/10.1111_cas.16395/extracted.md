@@ -6,7 +6,7 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12990
+token_estimate: 12754
 ---
 
 # Current status and future direction of cancer research using artificial intelligence for clinical application
@@ -113,28 +113,27 @@ The expectations for artificial intelligence (AI) technology have increased cons
 
 ### Abbreviations
 
-| AI     | artificial intelligence                                             |
-| ------ | ------------------------------------------------------------------- |
-| CAD    | computer-aided diagnosis                                            |
-| CNN    | convolutional neural network                                        |
-| EAU    | European association of urology                                     |
-| FDA    | food and drug administration                                        |
-| GAN    | generative adversarial networks                                     |
-| GPT    | generative pre-trained transformer                                  |
-| GPU    | graphics processing unit                                            |
-| HN     | head and neck                                                       |
-| IDATEN | improvement design within approval for timely evaluation and notice |
-| ILSVRC | ImageNet large-scale visual recognition challenge                   |
-| LLM    | large language model                                                |
-| LMM    | large multimodal model                                              |
-| MTB    | Molecular Tumor Board                                               |
-| NLP    | natural language processing                                         |
-| POC    | proof of concept                                                    |
-| SaMD   | software as a medical device                                        |
-| SPECT  | single-photon emission computed tomography                          |
-| SVM    | support vector machine                                              |
-| USMLE  | US medical licensing examination                                    |
-| XAI    | explainable AI                                                      |
+- **AI** artificial intelligence
+- **CAD** computer-aided diagnosis
+- **CNN** convolutional neural network
+- **EAU** European association of urology
+- **FDA** food and drug administration
+- **GAN** generative adversarial networks
+- **GPT** generative pre-trained transformer
+- **GPU** graphics processing unit
+- **HN** head and neck
+- **IDATEN** improvement design within approval for timely evaluation and notice
+- **ILSVRC** ImageNet large-scale visual recognition challenge
+- **LLM** large language model
+- **LMM** large multimodal model
+- **MTB** Molecular Tumor Board
+- **NLP** natural language processing
+- **POC** proof of concept
+- **SaMD** software as a medical device
+- **SPECT** single-photon emission computed tomography
+- **SVM** support vector machine
+- **USMLE** US medical licensing examination
+- **XAI** explainable AI
 
 ## 1 INTRODUCTION
 

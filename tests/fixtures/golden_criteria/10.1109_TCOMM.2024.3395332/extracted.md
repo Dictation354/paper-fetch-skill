@@ -8,12 +8,12 @@ source: "ieee_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 21381
+token_estimate: 21382
 ---
 
 # An Optimal Two-Step Decoding for PSK-Modulated Noisy Index Coding
 
-**Abstract.** This paper studies noisy index coding problems over broadcast channels. The codewords from a chosen binary index code of length N are mapped to a $2^{N}$ -PSK constellation before being transmitted over an AWGN channel. The receivers follow the two-step decoding process of first estimating the PSK symbol using a maximum-likelihood decoder and then performing index code decoding. After estimating the PSK symbol, there is, in general, more than one decoding strategy at a receiver, i.e., more than one linear combination of index-coded bits along with a subset of side information bits, that can be used to estimate the requested message. Thomas et al. in [“Single Uniprior Index Coding With Min-Max Probability of Error Over Fading Channels,” IEEE Transactions on Vehicular Technology, pp. 6050-6059, July 2017] showed that for binary-modulated index code transmissions, minimizing the number of transmissions used to decode a requested message is equivalent to reducing the probability of error. This paper shows that this is no longer true while employing multi-level modulations. Further, we consider the side information available to each receiver also to be noisy and derive an expression for the probability that a requested message bit is estimated erroneously at a receiver. We also show that the criterion for choosing a decoding strategy that gives the best probability of error performance at a receiver changes with the signal-to-noise ratio at which the side information is broadcast. Hence, for a given index coding problem and a chosen index code, we give an algorithm to select the best decoding strategy for the receivers. The above results are shown to be valid over fading channels also.
+**Abstract.** This paper studies noisy index coding problems over broadcast channels. The codewords from a chosen binary index code of length N are mapped to a $2^{N}$-PSK constellation before being transmitted over an AWGN channel. The receivers follow the two-step decoding process of first estimating the PSK symbol using a maximum-likelihood decoder and then performing index code decoding. After estimating the PSK symbol, there is, in general, more than one decoding strategy at a receiver, i.e., more than one linear combination of index-coded bits along with a subset of side information bits, that can be used to estimate the requested message. Thomas et al. in \[“Single Uniprior Index Coding With Min-Max Probability of Error Over Fading Channels,” IEEE Transactions on Vehicular Technology, pp. 6050-6059, July 2017\] showed that for binary-modulated index code transmissions, minimizing the number of transmissions used to decode a requested message is equivalent to reducing the probability of error. This paper shows that this is no longer true while employing multi-level modulations. Further, we consider the side information available to each receiver also to be noisy and derive an expression for the probability that a requested message bit is estimated erroneously at a receiver. We also show that the criterion for choosing a decoding strategy that gives the best probability of error performance at a receiver changes with the signal-to-noise ratio at which the side information is broadcast. Hence, for a given index coding problem and a chosen index code, we give an algorithm to select the best decoding strategy for the receivers. The above results are shown to be valid over fading channels also.
 
 ## I. Introduction
 
@@ -52,8 +52,8 @@ Consider a setting in which a central server with access to a library $\mathcal 
 
 This is followed by each receiver demanding a subset of the messages not already in its possession. Let the receiver $R_{i}$ demand the subset $W_{i} \subseteq \mathcal {X} \setminus K_{i}$. We consider that $|W_{i}| = 1$, $\forall i \in [n]$ since, if a receiver requests more than one message, then that receiver can be split into several virtual receivers, each demanding one message and with the same side information set as that of the original receiver. For this ICP, an index code of length $N$ consists of the following:
 
-- an encoding scheme, $\mathcal {E}\colon \mathcal {X} \rightarrow \mathbb {F}_{2}^{N}$, and
-- $n$ decoding functions, $\{{\mathcal {D}}^{i}\}_{i \in [n]}$, ${\mathcal {D}}^{i} \colon \mathbb {F}_{2}^{N} \times \mathbb {F}_{2}^{|K_{i}|} \rightarrow \mathbb {F}_{2}^{|W_{i}|}$ s.t., for $\mathbf {x} \in \mathbb {F}_{2}^{n}$, ${\mathcal {D}}^{i}(\mathcal {E }(\mathbf {x}),K_{i}) = W_{i}$.
+1) an encoding scheme, $\mathcal {E}\colon \mathcal {X} \rightarrow \mathbb {F}_{2}^{N}$, and
+2) $n$ decoding functions, $\{{\mathcal {D}}^{i}\}_{i \in [n]}$, ${\mathcal {D}}^{i} \colon \mathbb {F}_{2}^{N} \times \mathbb {F}_{2}^{|K_{i}|} \rightarrow \mathbb {F}_{2}^{|W_{i}|}$ s.t., for $\mathbf {x} \in \mathbb {F}_{2}^{n}$, ${\mathcal {D}}^{i}(\mathcal {E }(\mathbf {x}),K_{i}) = W_{i}$.
 
 When $\mathcal {E}$ is linear, then the encoding scheme is said to be linear and can be represented by the generator matrix **L** of dimensions $n \times N$ where $N$ is the length of the index code. The index-coded bit tuple is given by $\mathbf {y}=\mathbf {xL}$ over $\mathbb {F}_{2}$.
 
@@ -515,34 +515,34 @@ J. C. Bose National Fellowship to B. Sundar Rajan
 
 ## References (16 total, showing 16)
 
-1. Y. Birk and T. Kol, “Informed-source coding-on-demand (ISCOD) over broadcast channels,” in Proc. IEEE Conf. Comput. Commun. , San Francisco, CA, USA, Mar. 1998, pp. 1257–1264. https://doi.org/10.1109/infcom.1998.662940
+1. Y. Birk and T. Kol, “Informed-source coding-on-demand (ISCOD) over broadcast channels,” in *Proc. IEEE Conf. Comput. Commun.*, San Francisco, CA, USA, Mar. 1998, pp. 1257–1264. https://doi.org/10.1109/infcom.1998.662940
 
-2. L. Ong and C. K. Ho, “Optimal index codes for a class of multicast networks with receiver side information,” in Proc. IEEE Int. Conf. Commun. (ICC) , Jun. 2012, pp. 2213–2218. https://doi.org/10.1109/icc.2012.6363722
+2. L. Ong and C. K. Ho, “Optimal index codes for a class of multicast networks with receiver side information,” in *Proc. IEEE Int. Conf. Commun. (ICC)*, Jun. 2012, pp. 2213–2218. https://doi.org/10.1109/icc.2012.6363722
 
-3. M. A. Maddah-Ali and U. Niesen, “Fundamental limits of caching,” IEEE Trans. Inf. Theory , vol. 60, no. 5, pp. 2856–2867, May 2014. https://doi.org/10.1109/tit.2014.2306938
+3. M. A. Maddah-Ali and U. Niesen, “Fundamental limits of caching,” *IEEE Trans. Inf. Theory*, vol. 60, no. 5, pp. 2856–2867, May 2014. https://doi.org/10.1109/tit.2014.2306938
 
-4. S. Li, M. A. Maddah-Ali, Q. Yu, and A. S. Avestimehr, “A fundamental tradeoff between computation and communication in distributed computing,” IEEE Trans. Inf. Theory , vol. 64, no. 1, pp. 109–128, Jan. 2018. https://doi.org/10.1109/tit.2017.2756959
+4. S. Li, M. A. Maddah-Ali, Q. Yu, and A. S. Avestimehr, “A fundamental tradeoff between computation and communication in distributed computing,” *IEEE Trans. Inf. Theory*, vol. 64, no. 1, pp. 109–128, Jan. 2018. https://doi.org/10.1109/tit.2017.2756959
 
-5. Z. Bar-Yossef, Y. Birk, T. S. Jayram, and T. Kol, “Index coding with side information,” IEEE Trans. Inf. Theory , vol. 57, no. 3, pp. 1479–1494, Mar. 2011. https://doi.org/10.1109/tit.2010.2103753
+5. Z. Bar-Yossef, Y. Birk, T. S. Jayram, and T. Kol, “Index coding with side information,” *IEEE Trans. Inf. Theory*, vol. 57, no. 3, pp. 1479–1494, Mar. 2011. https://doi.org/10.1109/tit.2010.2103753
 
-6. L. Natarajan, Y. Hong, and E. Viterbo, “Index codes for the Gaussian broadcast channel using quadrature amplitude modulation,” IEEE Commun. Lett. , vol. 19, no. 8, pp. 1291–1294, Aug. 2015. https://doi.org/10.1109/lcomm.2015.2439268
+6. L. Natarajan, Y. Hong, and E. Viterbo, “Index codes for the Gaussian broadcast channel using quadrature amplitude modulation,” *IEEE Commun. Lett.*, vol. 19, no. 8, pp. 1291–1294, Aug. 2015. https://doi.org/10.1109/lcomm.2015.2439268
 
-7. A. Thomas, K. Radhakumar, C. Attada, and B. S. Rajan, “Single uniprior index coding with min–max probability of error over fading channels,” IEEE Trans. Veh. Technol. , vol. 66, no. 7, pp. 6050–6059, Jul. 2017. https://doi.org/10.1109/tvt.2016.2631538
+7. A. Thomas, K. Radhakumar, C. Attada, and B. S. Rajan, “Single uniprior index coding with min–max probability of error over fading channels,” *IEEE Trans. Veh. Technol.*, vol. 66, no. 7, pp. 6050–6059, Jul. 2017. https://doi.org/10.1109/tvt.2016.2631538
 
-8. A. A. Mahesh and B. S. Rajan, “Index coded PSK modulation,” in Proc. 47th Annu. IEEE Wireless Commun. Netw. , Apr. 2016, pp. 1890–1896. https://doi.org/10.1109/wcnc.2016.7565029
+8. A. A. Mahesh and B. S. Rajan, “Index coded PSK modulation,” in *Proc. 47th Annu. IEEE Wireless Commun. Netw.*, Apr. 2016, pp. 1890–1896. https://doi.org/10.1109/wcnc.2016.7565029
 
-9. D. U. Sudhakaran and B. S. Rajan, “Index coded PSK modulation for prioritized receivers,” IEEE Trans. Veh. Technol. , vol. 66, no. 12, pp. 11151–11165, Dec. 2017. https://doi.org/10.1109/tvt.2017.2737141
+9. D. U. Sudhakaran and B. S. Rajan, “Index coded PSK modulation for prioritized receivers,” *IEEE Trans. Veh. Technol.*, vol. 66, no. 12, pp. 11151–11165, Dec. 2017. https://doi.org/10.1109/tvt.2017.2737141
 
-10. A. A. Mahesh, A. Chhetri, and B. S. Rajan, “Role of index codes in noisy broadcasting with side information and index coded QAM for prioritized receivers,” IEEE Trans. Commun. , vol. 71, no. 7, pp. 3889–3904, Jul. 2023. https://doi.org/10.1109/tcomm.2023.3274144
+10. A. A. Mahesh, A. Chhetri, and B. S. Rajan, “Role of index codes in noisy broadcasting with side information and index coded QAM for prioritized receivers,” *IEEE Trans. Commun.*, vol. 71, no. 7, pp. 3889–3904, Jul. 2023. https://doi.org/10.1109/tcomm.2023.3274144
 
-11. J.-W. Kim and J.-S. No, “Index coding with erroneous side information,” IEEE Trans. Inf. Theory , vol. 63, no. 12, pp. 7687–7697, Dec. 2017. https://doi.org/10.1109/tit.2017.2756663
+11. J.-W. Kim and J.-S. No, “Index coding with erroneous side information,” *IEEE Trans. Inf. Theory*, vol. 63, no. 12, pp. 7687–7697, Dec. 2017. https://doi.org/10.1109/tit.2017.2756663
 
-12. S. Ghosh and L. Natarajan, “On linear codes for broadcasting with noisy side information,” in Proc. 24th Nat. Conf. Commun. (NCC) , Hyderabad, India, Feb. 2018, pp. 1–6. https://doi.org/10.1109/ncc.2018.8600160
+12. S. Ghosh and L. Natarajan, “On linear codes for broadcasting with noisy side information,” in *Proc. 24th Nat. Conf. Commun. (NCC)*, Hyderabad, India, Feb. 2018, pp. 1–6. https://doi.org/10.1109/ncc.2018.8600160
 
-13. S. Ghosh and L. Natarajan, “Linear codes for broadcasting with noisy side information,” IEEE Trans. Inf. Theory , vol. 65, no. 7, pp. 4207–4226, Jul. 2019. https://doi.org/10.1109/tit.2019.2893617
+13. S. Ghosh and L. Natarajan, “Linear codes for broadcasting with noisy side information,” *IEEE Trans. Inf. Theory*, vol. 65, no. 7, pp. 4207–4226, Jul. 2019. https://doi.org/10.1109/tit.2019.2893617
 
-14. C. Arunachala, V. K. Gangwar, and B. S. Rajan, “Linear codes for broadcasting with noisy side-information and different error thresholds,” in Proc. IEEE Global Commun. Conf. (GLOBECOM) , Waikoloa, HI, USA, Dec. 2019, pp. 1–6. https://doi.org/10.1109/globecom38437.2019.9013222
+14. C. Arunachala, V. K. Gangwar, and B. S. Rajan, “Linear codes for broadcasting with noisy side-information and different error thresholds,” in *Proc. IEEE Global Commun. Conf. (GLOBECOM)*, Waikoloa, HI, USA, Dec. 2019, pp. 1–6. https://doi.org/10.1109/globecom38437.2019.9013222
 
-15. A. E. Tom and B. S. Rajan, “Index coded PSK modulation with rotated constellation for prioritized receivers,” in Proc. IEEE 95th Veh. Technol. Conf. , Helsinki, Finland, Jun. 2022, pp. 1–6. https://doi.org/10.1109/vtc2022-spring54318.2022.9860774
+15. A. E. Tom and B. S. Rajan, “Index coded PSK modulation with rotated constellation for prioritized receivers,” in *Proc. IEEE 95th Veh. Technol. Conf.*, Helsinki, Finland, Jun. 2022, pp. 1–6. https://doi.org/10.1109/vtc2022-spring54318.2022.9860774
 
-16. M. K. Simon and M. S. Alouini, Digital Communication Over Fading Channels . Hoboken, NJ, USA : Wiley, 2005. https://doi.org/10.1002/0471200697
+16. M. K. Simon and M. S. Alouini, *Digital Communication Over Fading Channels*. Hoboken, NJ, USA : Wiley, 2005. https://doi.org/10.1002/0471200697

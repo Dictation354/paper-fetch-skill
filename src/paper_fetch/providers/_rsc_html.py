@@ -18,6 +18,7 @@ from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.signals import HtmlExtractionFailure
 from ..extraction.html.tables import render_table_markdown
+from ..extraction.html.viewers import merge_viewer_children
 from ..markdown.images import render_markdown_image
 from ..models import AssetProfile, Section
 from ..publisher_identity import extract_doi, extract_doi_from_url, normalize_doi
@@ -128,12 +129,13 @@ def _prepare_objects(body: Tag, source_url: str) -> None:
             for inner in nested.select(":scope > figure"):
                 inner.unwrap()
         for selector in [":scope > .fig-label", ":scope > .fig-caption"]:
-            original = original_figure.select_one(selector)
-            for duplicate in modal.select(selector):
-                if original and render_retained_text_from_html(
-                    duplicate, source_url=source_url
-                ) == render_retained_text_from_html(original, source_url=source_url):
-                    duplicate.decompose()
+            primary, alternate = (
+                original_figure.select(selector),
+                modal.select(selector),
+            )
+            if len(primary) == len(alternate) == 1:
+                merge_viewer_children(primary[0], alternate[0])
+                alternate[0].decompose()
         paths = {
             str(image.get("path-from-xml") or _content_image_url(image, source_url))
             for image in original_figure.select(":scope > .graphic-wrap img")
@@ -158,6 +160,13 @@ def _prepare_links(soup: BeautifulSoup, source_url: str) -> None:
     for link in soup.select(f"{SUPPLEMENT_SELECTOR} .dataSuppLink a[href]"):
         link["data-paper-fetch-href"] = link["href"]
         link["data-paper-fetch-source"] = source_selector(link)
+    for caption in soup.select(
+        f"{SUPPLEMENT_SELECTOR} .dataSuppLink a[href] > div.caption, "
+        ".table-wrap-foot .fn a[href] > div.caption"
+    ):
+        caption.name = "span"
+        for title in caption.select(":scope > div.title"):
+            title.name = "span"
     prepare_retained_object_links(soup, source_url)
 
 
@@ -204,6 +213,8 @@ def extract_scoped_assets(
                 images[index] if index < len(images) else figure
             )
             asset["render_state"] = "inline"
+            if figure.find_parent(class_="graphical-abstract") is not None:
+                asset["section"] = "abstract"
             if asset.get("full_size_url"):
                 asset["original_url"] = asset["full_size_url"]
             assets.append(asset)
@@ -274,6 +285,7 @@ def _replace_with_markdown(body: BeautifulSoup, node: Tag, markdown: str) -> Non
 
 def _render_tables(body: Tag, soup: BeautifulSoup, source_url: str) -> None:
     for wrapper in body.select(".table-wrap"):
+        wrapper["data-paper-fetch-nonprose"] = "1"
         table = wrapper.select_one(".table-overflow > table")
         if table is None:
             continue
@@ -295,10 +307,15 @@ def _render_tables(body: Tag, soup: BeautifulSoup, source_url: str) -> None:
         for node in [label, caption]:
             if node is not None:
                 node.decompose()
-        for note in wrapper.select(".table-wrap-foot .fn"):
-            _replace_with_markdown(
-                soup, note, render_html_inline_node(note, render_text_styles=True)
+        # Keep the source note in place so its links and paragraphs use the
+        # ordinary section renderer. Silverchair puts the marker beside its text.
+        for marker in wrapper.select(".table-wrap-foot .fn > .fn-label"):
+            paragraph = next(
+                (n for n in marker.next_siblings if isinstance(n, Tag) or n.strip()),
+                None,
             )
+            if isinstance(paragraph, Tag) and paragraph.name == "p":
+                paragraph.insert(0, marker.extract())
 
 
 def _render_display_formulas(body: Tag, soup: BeautifulSoup, source_url: str) -> None:
@@ -346,8 +363,18 @@ def _extract_references(body: Tag, source_url: str) -> list[dict[str, Any]]:
             continue
         label = entry.select_one(":scope > .ref-content > .label")
         doi = _reference_doi(citation)
-        for ctl in citation.select(".citation-links"):
-            ctl.decompose()
+        for link in citation.select(
+            ".citation-links > :is(.google-scholar-ref-link, .crossref-doi, "
+            ".adsDoiReference, .ref-web-of-science, .pub-id) > a[href]"
+        ):
+            if link.get_text(strip=True) in {
+                "Google Scholar",
+                "Crossref",
+                "Search ADS",
+                "Web of Science",
+                "PubMed",
+            }:
+                link.decompose()
         for note in citation.select(":scope > .ref-note"):
             note.insert_before(" ")
             note.insert_after(" ")
@@ -582,8 +609,6 @@ def extract_markdown(
                 and f"/{mime[1].lower()}/" in urlsplit(link["href"]).path.lower()
             ):
                 after.extract()
-            for block in link.select("div"):
-                block.name = "span"
         sections.extend(
             render_source_sections(
                 supplements, kind="supplementary", source_url=source_url

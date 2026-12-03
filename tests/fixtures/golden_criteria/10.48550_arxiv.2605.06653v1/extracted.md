@@ -23,7 +23,7 @@ Affiliation: Department of Physics, Virginia Tech, Blacksburg, VA 24061, USA
 
 We propose a SymTFT interpretation of ensemble averaging in low-dimensional holography. The central operation is to keep fixed both the SymTFT and the physical boundary condition, while averaging over topological boundary conditions at the other end of the SymTFT slab. Each such boundary condition gives an absolute completion of the same relative theory, so the ensemble is interpreted as an average over topological completions rather than over arbitrary local dynamics. We formulate this construction in terms of cap functionals and their natural groupoid or Haar-type measures, and illustrate it in two examples. In the closed-string sector of the Marolf–Maxfield model, topological boundary conditions are labelled by finite sets, and the groupoid sum reproduces the Poisson/Bell-polynomial moments. In the Narain case, compact topological boundary conditions of an $\mathbb{R}$-valued BF SymTFT are identified with maximal isotropic subgroups, so that topological-boundary averaging becomes the usual Narain moduli average with Zamolodchikov measure. We also discuss possible extensions to JT gravity, random matrix theory, Virasoro T(Q)FT, and 3D gravity.
 
-## 1 Introduction
+## **1** **Introduction**
 
 A striking lesson from recent developments in low-dimensional holography is that a gravitational path integral need not compute the partition function of a single boundary theory. When the bulk sum includes Euclidean wormholes connecting several asymptotic boundaries, the result generally fails to factorize:
 
@@ -137,13 +137,13 @@ Before presenting the organization of the paper, let us briefly mention some clo
 
 The paper is organized as follows. In Section [2](https://arxiv.org/html/2605.06653v1#S2) we formulate the general construction of averaging over topological boundary conditions, including the finite groupoid measure and its continuous Haar-measure analogue. In Section [3](https://arxiv.org/html/2605.06653v1#S3) we apply this framework to the closed-string sector of the Marolf–Maxfield model and reproduce the Poisson/Bell-polynomial moments. In Section [4](https://arxiv.org/html/2605.06653v1#S4) we study the compact boson and higher-rank Narain theories using $\mathbb{R}$-valued BF SymTFTs, and show that Narain moduli averaging is topological-boundary averaging. Section [5](https://arxiv.org/html/2605.06653v1#S5) discusses possible extensions to JT gravity, random matrix theory, Virasoro TQFT, and 3D gravity.
 
-## 2 Averaging over Topological Boundary Conditions as Summing over Topologies
+## **2** **Averaging over Topological Boundary Conditions as Summing over Topologies**
 
 In this section we formulate the basic operation that will be used throughout the paper. The point is simple. In a functorial topological field theory, a bordism from a manifold $M$ to the empty set defines a linear functional on the Hilbert space assigned to $M$. Thus, after applying the TFT functor, a sum over fillings of $M$ becomes a sum over cap functionals. In a SymTFT, there is a distinguished class of such caps: those produced by topological boundary conditions. We will use this observation to define a SymTFT-controlled version of ensemble averaging.
 
 The discussion in this section is not meant to define the most general holographic ensemble. Instead, we are just isolating a more restrictive construction. We keep fixed a relative theory, namely a fixed SymTFT together with a fixed physical boundary condition, and we vary only the topological boundary condition used to cap the SymTFT slab. The resulting average is an average over topological completions of a fixed relative theory.
 
-### 2.1 Caps and topological boundary conditions
+### **2.1** **Caps and topological boundary conditions**
 
 We start with a simple observation. In a $(d+1)$-dimensional topological field theory, a filling of a $d$-manifold $M$ is not merely seen as a geometry by itself, but as a linear functional on the state space associated to $M$ \[[14](https://arxiv.org/html/2605.06653v1#bib.bib132)\]. Let $\mathfrak{T}$ be a $(d+1)$-dimensional TFT. It assigns to a closed $d$-manifold $M$ a vector space
 
@@ -295,7 +295,7 @@ Note that we by no means claim that every ensemble in holography arises this way
 
 It remains to specify how the different caps should be weighted. For a finite SymTFT, the natural object is not a set but a groupoid: topological boundary conditions can have automorphisms, and equivalent boundary conditions should not be counted independently. The corresponding average is therefore a groupoid sum over isomorphism classes of topological boundary conditions, in the same spirit as the groupoid-cardinality factors that appear in sums over fields or bordisms. The same principle applies to discrete, possibly infinite, families whenever the sum is well-defined. For a continuous SymTFT, this counting problem is replaced by a measure problem. The space of Lagrangian boundary data should be equipped with a measure invariant under the natural duality action of the SymTFT. We now turn to this question.
 
-### 2.2 Weights and measures on the space of topological boundary conditions
+### **2.2** **Weights and measures on the space of topological boundary conditions**
 
 Let us specify weights in the sum over topological caps. If the weights depended on the spacetime $M$, or on the sources $J$, then the resulting object would not be an ensemble average in the usual sense. It would instead be a separate prescription for each observable. An ensemble measure should be chosen once and for all on the space of caps, and the same measure should then be used for all boundary manifolds and all insertions.
 
@@ -391,11 +391,11 @@ $$
 
 Thus the familiar factor $1/|\operatorname{Aut}(L)|$ is the discrete version of the same principle.
 
-## 3 A SymTFT Realization of the Marolf–Maxfield Topological Ensemble
+## **3** **A SymTFT Realization of the Marolf–Maxfield Topological Ensemble**
 
 In this section we explain, in a deliberately minimal setting, how the closed-string sector ensemble of Marolf–Maxfield \[[105](https://arxiv.org/html/2605.06653v1#bib.bib57)\] can be reproduced as a sum over topological boundary conditions of a fixed SymTFT. By the closed-string sector we mean the part of the model without end-of-the-world branes. We use the corresponding topological-boundary-condition formalism and show that the sum over topological boundary conditions reproduces the normalized Bell-polynomial moments of the Marolf–Maxfield model. We leave the open-string sector, including end-of-the-world branes, for future work.
 
-### 3.1 The closed-string sector of Marolf–Maxfield
+### **3.1** **The closed-string sector of Marolf–Maxfield**
 
 We begin by recalling the general baby-universe interpretation of ensemble averaging, and then specialize it to the closed-string sector of the Marolf–Maxfield topological model \[[105](https://arxiv.org/html/2605.06653v1#bib.bib57)\]. This review is slightly longer than what is strictly needed for the computation, but it will be useful for explaining what the SymTFT construction in the next subsection is supposed to reproduce.
 
@@ -523,7 +523,7 @@ $$
 
 The non-factorizing Marolf–Maxfield answer [(3.10)](https://arxiv.org/html/2605.06653v1#S3.E10) is obtained only after averaging over the $d$-sectors with the Poisson weights [(3.13)](https://arxiv.org/html/2605.06653v1#S3.E13).
 
-### 3.2 SymTFT approach to Marolf–Maxfield ensemble
+### **3.2** **SymTFT approach to Marolf–Maxfield ensemble**
 
 We now give a SymTFT realization of the closed-string sector ensemble averaging problem reviewed above. The model does not enjoy a nice Lagrangian description such as BF or Chern–Simons theory. The fixed parent object we use is instead a discrete, stacky, groupoid-completed 2D SymTFT analogue, which we denote by $\mathfrak{S}_{\mathrm{Fin}}$. It is not the ordinary TFT associated with one chosen finite set. Rather, it is a single parent object whose admissible topological boundary conditions, to be summed over below, are labelled by finite sets. Since the closed-string sector of Marolf–Maxfield has only one asymptotic boundary observable $Z$, the topological data needed to reproduce their result is very small and explicit.
 
@@ -903,7 +903,7 @@ This is the wormhole contribution in the Marolf–Maxfield model, reproduced in 
 
 We close this section by pointing out that a careful treatment of Marolf–Maxfield model via summing over TFT bordisms is discussed in \[[15](https://arxiv.org/html/2605.06653v1#bib.bib64)\]. It would be interesting to build an explicit correspondence between that treatment with the SymTFT perspective in this section, which we leave it as a future work.
 
-## 4 A SymTFT Realization of Averaging over Narain Moduli
+## **4** **A SymTFT Realization of Averaging over Narain Moduli**
 
 We now turn from the discrete example of the previous section to a genuinely continuous example. The guiding principle is the same as before. We keep fixed a relative theory, or equivalently a fixed SymTFT together with a fixed physical boundary condition, and we vary the topological boundary condition used to cap the SymTFT slab. The difference is that the relevant topological boundary conditions now form a continuous space rather than a finite groupoid. Thus the groupoid sum of Section [3](https://arxiv.org/html/2605.06653v1#S3) is replaced by an integral over a space of topological boundary conditions
 
@@ -1008,7 +1008,7 @@ This is the continuous SymTFT analogue of the discrete SymTFT average in Section
 
 There are also boundary/infinity points of the space of Lagrangian subgroups. Physically these correspond to partial decompactification limits, i.e., noncompact bosons and their noncompact winding-mode duals. The compact Narain average is obtained by integrating over the compact Narain space of Lagrangian boundaries [(4.10)](https://arxiv.org/html/2605.06653v1#S4.E10). The role of the noncompact point is particularly visible for $c=1$, where the formal average diverges. We now discuss this rank-one case in detail.
 
-### 4.1 $c=1$
+### **4.1** $c=1$
 
 For $c=1$, the SymTFT action [(4.1)](https://arxiv.org/html/2605.06653v1#S4.E1) reduces to the $\mathbb{R}$-valued BF theory \[[6](https://arxiv.org/html/2605.06653v1#bib.bib5)\]
 
@@ -1613,7 +1613,7 @@ The rank-one average therefore has no normalized probabilistic interpretation. F
 
 This example is nevertheless useful because it makes the general mechanism explicit. The compact-boson radius is not inserted as a coupling in the local physical boundary condition, nor in the boundary Hamiltonian [(4.23)](https://arxiv.org/html/2605.06653v1#S4.E23). It is supplied by the choice of a topological boundary condition $L_{R}$ of the fixed $\mathbb{R}$-valued BF SymTFT. Averaging over radii is therefore identified with integrating over topological boundary conditions of the SymTFT, where the duality quotient and the integral measure both enjoy a SymTFT interpretation. For higher Narain rank, the same construction leads to the Narain moduli space reproduced by the space topological boundary conditions, and the invariant integral measure becomes the Haar-induced measure on the Narain quotient by dualities.
 
-### 4.2 $c>1$
+### **4.2** $c>1$
 
 We now pass from the rank-one compact boson to higher-rank Narain theories \[[104](https://arxiv.org/html/2605.06653v1#bib.bib58), [2](https://arxiv.org/html/2605.06653v1#bib.bib59)\]. Throughout this subsection, $c$ denotes the rank of the Narain lattice, equivalently the dimension of the target torus $T^{c}$, i.e., $c_{\mathrm{L}}=c_{\mathrm{R}}=c$. We use the $\mathbb{R}$-valued BF SymTFT introduced at the beginning of this section, with action
 
@@ -2516,11 +2516,11 @@ The measure in this statement is the Haar-induced measure on the Narain quotient
 
 This completes the higher-rank version of the $c=1$ dictionary. The fixed physical boundary condition supplies the current algebra, oscillator descendants, and Hamiltonian. The compact topological boundary condition $L$ supplies the even self-dual charge lattice, hence the current-algebra primary spectrum. Averaging over Narain CFTs is therefore realized as averaging over compact topological boundary conditions of a fixed $\mathbb{R}$-valued BF SymTFT.
 
-## 5 Toward JT Gravity and 3D Gravity
+## **5** **Toward JT Gravity and 3D Gravity**
 
 In this paper we have studied low-dimensional ensemble averaging holography from the perspective of SymTFTs. The central idea is that the physical boundary condition is held fixed, while the topological boundary condition is varied. In the closed Marolf–Maxfield model this becomes a groupoid sum over finite-set caps, whereas in the Narain example it becomes an integral over (compact) topological boundary conditions of an $\mathbb{R}$-valued BF SymTFT. These two examples suggest that some familiar holographic ensemble averages can be reinterpreted as averages over topological completions of a fixed relative theory. It would be interesting to understand how far this interpretation extends beyond the topological and abelian examples discussed above.
 
-### 5.1 Toward JT Gravity and Random Matrix Theory
+### **5.1** **Toward JT Gravity and Random Matrix Theory**
 
 A natural next example is JT gravity and its relation to random matrix theory \[[121](https://arxiv.org/html/2605.06653v1#bib.bib55), [124](https://arxiv.org/html/2605.06653v1#bib.bib56)\]. Although JT gravity is usually presented as a metric-dilaton theory, it also has a first-order BF-theory formulation \[[30](https://arxiv.org/html/2605.06653v1#bib.bib67), [84](https://arxiv.org/html/2605.06653v1#bib.bib68)\]. In its simplest bosonic form, one may write schematically<sup>12</sup>
 
@@ -2584,7 +2584,7 @@ Different choices of additional topological data, such as orientation reversal, 
 
 We emphasize that the above perspective should be regarded as a very sloppy proposal. The main missing ingredients are a precise classification of topological boundary conditions for the noncompact $SL(2,\mathbb{R})$ BF theory relevant to JT gravity, and a derivation of the measure on this space that reproduces the matrix-model eigenvalue measure and spectral curve. Nevertheless, the analogy with Section [3](https://arxiv.org/html/2605.06653v1#S3) suggests a useful organizing principle.
 
-### 5.2 Toward Virasoro TFT and 3D Gravity
+### **5.2** **Toward Virasoro TFT and 3D Gravity**
 
 Another natural direction is pure 3D gravity with negative cosmological constant. Recent work suggests that the fixed-topology path integral of pure $\mathrm{AdS}_{3}$ gravity can be reformulated in terms of a topological theory built from the quantization of Teichmüller space, usually called Virasoro T(Q)FT \[[42](https://arxiv.org/html/2605.06653v1#bib.bib69), [43](https://arxiv.org/html/2605.06653v1#bib.bib70)\]. In particular, for suitable quasi-local boundary conditions, fixed-length amplitudes can be written as Virasoro T(Q)FT amplitude-squared, while fixed-angle amplitudes are naturally related to Conformal Turaev–Viro theory \[[76](https://arxiv.org/html/2605.06653v1#bib.bib76)\]. More precisely, Virasoro T(Q)FT should be regarded as a chiral building block. The gravitational answer is obtained by combining a left-moving and a right-moving copy, schematically
 
@@ -2718,268 +2718,268 @@ Acknowledgement The author thanks Scott Collier, Max Hübner, Patrick Jefferson,
 
 ## References (133 total, showing 133)
 
-- \[1\] L. S. Abrams (1996) Two-dimensional topological quantum field theories and Frobenius algebras. J. Knot Theor. Ramifications 5, pp. 569–587. [https://dx.doi.org/10.1142/S0218216596000333](https://dx.doi.org/10.1142/S0218216596000333)
+- \[1\] L. S. Abrams (1996) Two-dimensional topological quantum field theories and Frobenius algebras. J. Knot Theor. Ramifications 5, pp. 569–587. [Document](https://dx.doi.org/10.1142/S0218216596000333)
 
-- \[2\] N. Afkhami-Jeddi, H. Cohn, T. Hartman, and A. Tajdini (2021) Free partition functions and an averaged holographic duality. JHEP 01, pp. 130. [https://dx.doi.org/10.1007/JHEP01%282021%29130](https://dx.doi.org/10.1007/JHEP01%282021%29130)
+- \[2\] N. Afkhami-Jeddi, H. Cohn, T. Hartman, and A. Tajdini (2021) Free partition functions and an averaged holographic duality. JHEP 01, pp. 130. 2006.04839, [Document](https://dx.doi.org/10.1007/JHEP01%282021%29130)
 
-- \[3\] O. Aharony, A. Dymarsky, and A. D. Shapere (2024) Holographic description of Narain CFTs and their code-based ensembles. JHEP 05, pp. 343. [https://dx.doi.org/10.1007/JHEP05%282024%29343](https://dx.doi.org/10.1007/JHEP05%282024%29343)
+- \[3\] O. Aharony, A. Dymarsky, and A. D. Shapere (2024) Holographic description of Narain CFTs and their code-based ensembles. JHEP 05, pp. 343. 2310.06012, [Document](https://dx.doi.org/10.1007/JHEP05%282024%29343)
 
-- \[4\] T. Anous, A. Belin, J. de Boer, and D. Liska (2022) OPE statistics from higher-point crossing. JHEP 06, pp. 102. [https://dx.doi.org/10.1007/JHEP06%282022%29102](https://dx.doi.org/10.1007/JHEP06%282022%29102)
+- \[4\] T. Anous, A. Belin, J. de Boer, and D. Liska (2022) OPE statistics from higher-point crossing. JHEP 06, pp. 102. 2112.09143, [Document](https://dx.doi.org/10.1007/JHEP06%282022%29102)
 
-- \[5\] A. Antinucci, F. Benini, C. Copetti, G. Galati, and G. Rizi (2022) The holography of non-invertible self-duality symmetries.
+- \[5\] A. Antinucci, F. Benini, C. Copetti, G. Galati, and G. Rizi (2022) The holography of non-invertible self-duality symmetries. 2210.09146
 
-- \[6\] A. Antinucci and F. Benini (2025) Anomalies and gauging of U(1) symmetries. Phys. Rev. B 111 (2), pp. 024110. [https://dx.doi.org/10.1103/PhysRevB.111.024110](https://dx.doi.org/10.1103/PhysRevB.111.024110)
+- \[6\] A. Antinucci and F. Benini (2025) Anomalies and gauging of U(1) symmetries. Phys. Rev. B 111 (2), pp. 024110. 2401.10165, [Document](https://dx.doi.org/10.1103/PhysRevB.111.024110)
 
-- \[7\] F. Apruzzi, F. Bedogna, and N. Dondi (2024) SymTh for non-finite symmetries.
+- \[7\] F. Apruzzi, F. Bedogna, and N. Dondi (2024) SymTh for non-finite symmetries. 2402.14813
 
-- \[8\] F. Apruzzi, F. Bedogna, and S. Mancani (2025) SymTFT construction of gapless exotic-foliated dual models.
+- \[8\] F. Apruzzi, F. Bedogna, and S. Mancani (2025) SymTFT construction of gapless exotic-foliated dual models. 2504.11449
 
-- \[9\] F. Apruzzi, F. Bonetti, I. García Etxebarria, S. S. Hosseini, and S. Schafer-Nameki (2021) Symmetry TFTs from String Theory.
+- \[9\] F. Apruzzi, F. Bonetti, I. García Etxebarria, S. S. Hosseini, and S. Schafer-Nameki (2021) Symmetry TFTs from String Theory. 2112.02092
 
-- \[10\] F. Apruzzi, N. Dondi, I. García Etxebarria, H. T. Lam, and S. Schafer-Nameki (2025) Symmetry TFTs for Continuous Spacetime Symmetries.
+- \[10\] F. Apruzzi, N. Dondi, I. García Etxebarria, H. T. Lam, and S. Schafer-Nameki (2025) Symmetry TFTs for Continuous Spacetime Symmetries. 2509.07965
 
-- \[11\] R. Argurio, F. Benini, M. Bertolini, G. Galati, and P. Niro (2024) On the symmetry TFT of Yang-Mills-Chern-Simons theory. JHEP 07, pp. 130. [https://dx.doi.org/10.1007/JHEP07%282024%29130](https://dx.doi.org/10.1007/JHEP07%282024%29130)
+- \[11\] R. Argurio, F. Benini, M. Bertolini, G. Galati, and P. Niro (2024) On the symmetry TFT of Yang-Mills-Chern-Simons theory. JHEP 07, pp. 130. 2404.06601, [Document](https://dx.doi.org/10.1007/JHEP07%282024%29130)
 
-- \[12\] M. Ashwinkumar, M. Dodelson, A. Kidambi, J. M. Leedom, and M. Yamazaki (2021) Chern-Simons invariants from ensemble averages. JHEP 08, pp. 044. [https://dx.doi.org/10.1007/JHEP08%282021%29044](https://dx.doi.org/10.1007/JHEP08%282021%29044)
+- \[12\] M. Ashwinkumar, M. Dodelson, A. Kidambi, J. M. Leedom, and M. Yamazaki (2021) Chern-Simons invariants from ensemble averages. JHEP 08, pp. 044. 2104.14710, [Document](https://dx.doi.org/10.1007/JHEP08%282021%29044)
 
-- \[13\] M. Ashwinkumar, A. Kidambi, J. M. Leedom, and M. Yamazaki (2025) Generalized Narain theories $\mathfrak{decoded}$: $\mathfrak{d}$iscussions on $\mathfrak{E}$isenstein series, $\mathfrak{c}$haracteristics, $\mathfrak{o}$rbifolds, $\mathfrak{d}$iscriminants & $\mathfrak{e}$nsembles in any $\mathfrak{d}$imension. Adv. Theor. Math. Phys. 29 (1), pp. 1–55. [https://dx.doi.org/10.4310/atmp.250524025221](https://dx.doi.org/10.4310/atmp.250524025221)
+- \[13\] M. Ashwinkumar, A. Kidambi, J. M. Leedom, and M. Yamazaki (2025) Generalized Narain theories $\mathfrak{decoded}$: $\mathfrak{d}$iscussions on $\mathfrak{E}$isenstein series, $\mathfrak{c}$haracteristics, $\mathfrak{o}$rbifolds, $\mathfrak{d}$iscriminants & $\mathfrak{e}$nsembles in any $\mathfrak{d}$imension. Adv. Theor. Math. Phys. 29 (1), pp. 1–55. 2311.00699, [Document](https://dx.doi.org/10.4310/atmp.250524025221)
 
-- \[14\] M. Atiyah (1989) Topological quantum field theories. Inst. Hautes Etudes Sci. Publ. Math. 68, pp. 175–186. [https://dx.doi.org/10.1007/BF02698547](https://dx.doi.org/10.1007/BF02698547)
+- \[14\] M. Atiyah (1989) Topological quantum field theories. Inst. Hautes Etudes Sci. Publ. Math. 68, pp. 175–186. [Document](https://dx.doi.org/10.1007/BF02698547)
 
-- \[15\] A. Banerjee and G. W. Moore (2022) Comments on summing over bordisms in TQFT. JHEP 09, pp. 171. [https://dx.doi.org/10.1007/JHEP09%282022%29171](https://dx.doi.org/10.1007/JHEP09%282022%29171)
+- \[15\] A. Banerjee and G. W. Moore (2022) Comments on summing over bordisms in TQFT. JHEP 09, pp. 171. 2201.00903, [Document](https://dx.doi.org/10.1007/JHEP09%282022%29171)
 
-- \[16\] N. Bao, L. Hung, Y. Jiang, and Z. Liu (2024) QG from SymQRG: AdS${}_{3}$/CFT${}_{2}$ Correspondence as Topological Symmetry-Preserving Quantum RG Flow.
+- \[16\] N. Bao, L. Hung, Y. Jiang, and Z. Liu (2024) QG from SymQRG: AdS${}_{3}$/CFT${}_{2}$ Correspondence as Topological Symmetry-Preserving Quantum RG Flow. 2412.12045
 
-- \[17\] A. Barbar, A. Dymarsky, and A. D. Shapere (2025) Global Symmetries, Code Ensembles, and Sums over Geometries. Phys. Rev. Lett. 134 (15), pp. 151603. [https://dx.doi.org/10.1103/PhysRevLett.134.151603](https://dx.doi.org/10.1103/PhysRevLett.134.151603)
+- \[17\] A. Barbar, A. Dymarsky, and A. D. Shapere (2025) Global Symmetries, Code Ensembles, and Sums over Geometries. Phys. Rev. Lett. 134 (15), pp. 151603. 2310.13044, [Document](https://dx.doi.org/10.1103/PhysRevLett.134.151603)
 
-- \[18\] A. Barbar (2025) Automorphism-weighted ensembles from TQFT gravity.
+- \[18\] A. Barbar (2025) Automorphism-weighted ensembles from TQFT gravity. 2511.04311
 
-- \[19\] J. W. Barrett and B. W. Westbury (1996) Invariants of piecewise linear three manifolds. Trans. Am. Math. Soc. 348, pp. 3997–4022. [https://dx.doi.org/10.1090/S0002-9947-96-01660-1](https://dx.doi.org/10.1090/S0002-9947-96-01660-1)
+- \[19\] J. W. Barrett and B. W. Westbury (1996) Invariants of piecewise linear three manifolds. Trans. Am. Math. Soc. 348, pp. 3997–4022. hep-th/9311155, [Document](https://dx.doi.org/10.1090/S0002-9947-96-01660-1)
 
-- \[20\] F. Baume, J. J. Heckman, M. Hübner, E. Torres, A. P. Turner, and X. Yu (2023) SymTrees and Multi-Sector QFTs.
+- \[20\] F. Baume, J. J. Heckman, M. Hübner, E. Torres, A. P. Turner, and X. Yu (2023) SymTrees and Multi-Sector QFTs. 2310.12980
 
-- \[21\] A. Belin, J. de Boer, D. L. Jafferis, P. Nayak, and J. Sonner (2024) Approximate CFTs and random tensor models. JHEP 09, pp. 163. [https://dx.doi.org/10.1007/JHEP09%282024%29163](https://dx.doi.org/10.1007/JHEP09%282024%29163)
+- \[21\] A. Belin, J. de Boer, D. L. Jafferis, P. Nayak, and J. Sonner (2024) Approximate CFTs and random tensor models. JHEP 09, pp. 163. 2308.03829, [Document](https://dx.doi.org/10.1007/JHEP09%282024%29163)
 
-- \[22\] A. Belin, J. de Boer, and D. Liska (2022) Non-Gaussianities in the statistical distribution of heavy OPE coefficients and wormholes. JHEP 06, pp. 116. [https://dx.doi.org/10.1007/JHEP06%282022%29116](https://dx.doi.org/10.1007/JHEP06%282022%29116)
+- \[22\] A. Belin, J. de Boer, and D. Liska (2022) Non-Gaussianities in the statistical distribution of heavy OPE coefficients and wormholes. JHEP 06, pp. 116. 2110.14649, [Document](https://dx.doi.org/10.1007/JHEP06%282022%29116)
 
-- \[23\] A. Belin and J. de Boer (2021) Random statistics of OPE coefficients and Euclidean wormholes. Class. Quant. Grav. 38 (16), pp. 164001. [https://dx.doi.org/10.1088/1361-6382/ac1082](https://dx.doi.org/10.1088/1361-6382/ac1082)
+- \[23\] A. Belin and J. de Boer (2021) Random statistics of OPE coefficients and Euclidean wormholes. Class. Quant. Grav. 38 (16), pp. 164001. 2006.05499, [Document](https://dx.doi.org/10.1088/1361-6382/ac1082)
 
-- \[24\] F. Benini, C. Copetti, and L. Di Pietro (2023) Factorization and global symmetries in holography. SciPost Phys. 14 (2), pp. 019. [https://dx.doi.org/10.21468/SciPostPhys.14.2.019](https://dx.doi.org/10.21468/SciPostPhys.14.2.019)
+- \[24\] F. Benini, C. Copetti, and L. Di Pietro (2023) Factorization and global symmetries in holography. SciPost Phys. 14 (2), pp. 019. 2203.09537, [Document](https://dx.doi.org/10.21468/SciPostPhys.14.2.019)
 
-- \[25\] N. Benjamin, C. A. Keller, H. Ooguri, and I. G. Zadeh (2022) Narain to Narnia. Commun. Math. Phys. 390 (1), pp. 425–470. [https://dx.doi.org/10.1007/s00220-021-04211-x](https://dx.doi.org/10.1007/s00220-021-04211-x)
+- \[25\] N. Benjamin, C. A. Keller, H. Ooguri, and I. G. Zadeh (2022) Narain to Narnia. Commun. Math. Phys. 390 (1), pp. 425–470. 2103.15826, [Document](https://dx.doi.org/10.1007/s00220-021-04211-x)
 
-- \[26\] O. Bergman, J. J. Heckman, M. Hübner, D. Migliorati, X. Yu, and H. Y. Zhang (2026) On the SymTFTs of Finite Non-Abelian Symmetries.
+- \[26\] O. Bergman, J. J. Heckman, M. Hübner, D. Migliorati, X. Yu, and H. Y. Zhang (2026) On the SymTFTs of Finite Non-Abelian Symmetries. 2603.12323
 
-- \[27\] L. Bhardwaj, C. Copetti, D. Pajer, and S. Schafer-Nameki (2025) Boundary SymTFT. SciPost Phys. 19 (2), pp. 061. [https://dx.doi.org/10.21468/SciPostPhys.19.2.061](https://dx.doi.org/10.21468/SciPostPhys.19.2.061)
+- \[27\] L. Bhardwaj, C. Copetti, D. Pajer, and S. Schafer-Nameki (2025) Boundary SymTFT. SciPost Phys. 19 (2), pp. 061. 2409.02166, [Document](https://dx.doi.org/10.21468/SciPostPhys.19.2.061)
 
-- \[28\] A. Blommaert, L. V. Iliesiu, and J. Kruthoff (2022) Gravity factorized. JHEP 09, pp. 080. [https://dx.doi.org/10.1007/JHEP09%282022%29080](https://dx.doi.org/10.1007/JHEP09%282022%29080)
+- \[28\] A. Blommaert, L. V. Iliesiu, and J. Kruthoff (2022) Gravity factorized. JHEP 09, pp. 080. 2111.07863, [Document](https://dx.doi.org/10.1007/JHEP09%282022%29080)
 
-- \[29\] A. Blommaert and J. Kruthoff (2022) Gravity without averaging. SciPost Phys. 12 (2), pp. 073. [https://dx.doi.org/10.21468/SciPostPhys.12.2.073](https://dx.doi.org/10.21468/SciPostPhys.12.2.073)
+- \[29\] A. Blommaert and J. Kruthoff (2022) Gravity without averaging. SciPost Phys. 12 (2), pp. 073. 2107.02178, [Document](https://dx.doi.org/10.21468/SciPostPhys.12.2.073)
 
-- \[30\] A. Blommaert, T. G. Mertens, and H. Verschelde (2019) Fine Structure of Jackiw-Teitelboim Quantum Gravity. JHEP 09, pp. 066. [https://dx.doi.org/10.1007/JHEP09%282019%29066](https://dx.doi.org/10.1007/JHEP09%282019%29066)
+- \[30\] A. Blommaert, T. G. Mertens, and H. Verschelde (2019) Fine Structure of Jackiw-Teitelboim Quantum Gravity. JHEP 09, pp. 066. 1812.00918, [Document](https://dx.doi.org/10.1007/JHEP09%282019%29066)
 
-- \[31\] A. Blommaert (2022) Dissecting the ensemble in JT gravity. JHEP 09, pp. 075. [https://dx.doi.org/10.1007/JHEP09%282022%29075](https://dx.doi.org/10.1007/JHEP09%282022%29075)
+- \[31\] A. Blommaert (2022) Dissecting the ensemble in JT gravity. JHEP 09, pp. 075. 2006.13971, [Document](https://dx.doi.org/10.1007/JHEP09%282022%29075)
 
-- \[32\] F. Bonetti, M. Del Zotto, and R. Minasian (2024) SymTFTs for Continuous non-Abelian Symmetries.
+- \[32\] F. Bonetti, M. Del Zotto, and R. Minasian (2024) SymTFTs for Continuous non-Abelian Symmetries. 2402.12347
 
-- \[33\] J. Boruch, G. Di Ubaldo, F. M. Haehl, E. Perlmutter, and M. Rozali (2025) Modular-Invariant Random Matrix Theory and AdS3 Wormholes. Phys. Rev. Lett. 135 (12), pp. 121602. [https://dx.doi.org/10.1103/4hhn-c6mp](https://dx.doi.org/10.1103/4hhn-c6mp)
+- \[33\] J. Boruch, G. Di Ubaldo, F. M. Haehl, E. Perlmutter, and M. Rozali (2025) Modular-Invariant Random Matrix Theory and AdS3 Wormholes. Phys. Rev. Lett. 135 (12), pp. 121602. 2503.00101, [Document](https://dx.doi.org/10.1103/4hhn-c6mp)
 
-- \[34\] R. Bousso and E. Wildenhain (2020) Gravity/ensemble duality. Phys. Rev. D 102 (6), pp. 066005. [https://dx.doi.org/10.1103/PhysRevD.102.066005](https://dx.doi.org/10.1103/PhysRevD.102.066005)
+- \[34\] R. Bousso and E. Wildenhain (2020) Gravity/ensemble duality. Phys. Rev. D 102 (6), pp. 066005. 2006.16289, [Document](https://dx.doi.org/10.1103/PhysRevD.102.066005)
 
-- \[35\] T. D. Brennan and Z. Sun (2024) A SymTFT for continuous symmetries. JHEP 12, pp. 100. [https://dx.doi.org/10.1007/JHEP12%282024%29100](https://dx.doi.org/10.1007/JHEP12%282024%29100)
+- \[35\] T. D. Brennan and Z. Sun (2024) A SymTFT for continuous symmetries. JHEP 12, pp. 100. 2401.06128, [Document](https://dx.doi.org/10.1007/JHEP12%282024%29100)
 
-- \[36\] J. Chandra, S. Collier, T. Hartman, and A. Maloney (2022) Semiclassical 3D gravity as an average of large-c CFTs. JHEP 12, pp. 069. [https://dx.doi.org/10.1007/JHEP12%282022%29069](https://dx.doi.org/10.1007/JHEP12%282022%29069)
+- \[36\] J. Chandra, S. Collier, T. Hartman, and A. Maloney (2022) Semiclassical 3D gravity as an average of large-c CFTs. JHEP 12, pp. 069. 2203.06511, [Document](https://dx.doi.org/10.1007/JHEP12%282022%29069)
 
-- \[37\] L. Chen, L. Hung, Y. Jiang, and B. Lao (2025) Deriving the non-perturbative gravitational dual of quantum Liouville theory from BCFT operator algebra. SciPost Phys. 19 (6), pp. 163. [https://dx.doi.org/10.21468/SciPostPhys.19.6.163](https://dx.doi.org/10.21468/SciPostPhys.19.6.163)
+- \[37\] L. Chen, L. Hung, Y. Jiang, and B. Lao (2025) Deriving the non-perturbative gravitational dual of quantum Liouville theory from BCFT operator algebra. SciPost Phys. 19 (6), pp. 163. 2403.03179, [Document](https://dx.doi.org/10.21468/SciPostPhys.19.6.163)
 
-- \[38\] L. Chen, K. Ji, H. Zhang, C. Shen, R. Wang, X. Zeng, and L. Hung (2024) CFTD from TQFTD+1 via Holographic Tensor Network, and Precision Discretization of CFT2. Phys. Rev. X 14 (4), pp. 041033. [https://dx.doi.org/10.1103/PhysRevX.14.041033](https://dx.doi.org/10.1103/PhysRevX.14.041033)
+- \[38\] L. Chen, K. Ji, H. Zhang, C. Shen, R. Wang, X. Zeng, and L. Hung (2024) CFTD from TQFTD+1 via Holographic Tensor Network, and Precision Discretization of CFT2. Phys. Rev. X 14 (4), pp. 041033. 2210.12127, [Document](https://dx.doi.org/10.1103/PhysRevX.14.041033)
 
-- \[39\] G. Cheng, L. Chen, Z. Gu, and L. Hung (2025) Precision Reconstruction of Rational Conformal Field Theory from Exact Fixed-Point Tensor Network. Phys. Rev. X 15 (1), pp. 011073. [https://dx.doi.org/10.1103/PhysRevX.15.011073](https://dx.doi.org/10.1103/PhysRevX.15.011073)
+- \[39\] G. Cheng, L. Chen, Z. Gu, and L. Hung (2025) Precision Reconstruction of Rational Conformal Field Theory from Exact Fixed-Point Tensor Network. Phys. Rev. X 15 (1), pp. 011073. 2311.18005, [Document](https://dx.doi.org/10.1103/PhysRevX.15.011073)
 
-- \[40\] S. R. Coleman (1988) Black holes as red herrings: Topological fluctuations and the loss of quantum coherence. Nucl. Phys. B 307, pp. 867–882. [https://dx.doi.org/10.1016/0550-3213%2888%2990110-1](https://dx.doi.org/10.1016/0550-3213%2888%2990110-1)
+- \[40\] S. R. Coleman (1988) Black holes as red herrings: Topological fluctuations and the loss of quantum coherence. Nucl. Phys. B 307, pp. 867–882. [Document](https://dx.doi.org/10.1016/0550-3213%2888%2990110-1)
 
-- \[41\] S. Collier, L. Eberhardt, B. Mühlmann, and V. A. Rodriguez (2024) The Virasoro minimal string. SciPost Phys. 16 (2), pp. 057. [https://dx.doi.org/10.21468/SciPostPhys.16.2.057](https://dx.doi.org/10.21468/SciPostPhys.16.2.057)
+- \[41\] S. Collier, L. Eberhardt, B. Mühlmann, and V. A. Rodriguez (2024) The Virasoro minimal string. SciPost Phys. 16 (2), pp. 057. 2309.10846, [Document](https://dx.doi.org/10.21468/SciPostPhys.16.2.057)
 
-- \[42\] S. Collier, L. Eberhardt, and M. Zhang (2023) Solving 3d gravity with Virasoro TQFT. SciPost Phys. 15 (4), pp. 151. [https://dx.doi.org/10.21468/SciPostPhys.15.4.151](https://dx.doi.org/10.21468/SciPostPhys.15.4.151)
+- \[42\] S. Collier, L. Eberhardt, and M. Zhang (2023) Solving 3d gravity with Virasoro TQFT. SciPost Phys. 15 (4), pp. 151. 2304.13650, [Document](https://dx.doi.org/10.21468/SciPostPhys.15.4.151)
 
-- \[43\] S. Collier, L. Eberhardt, and M. Zhang (2024) 3d gravity from Virasoro TQFT: Holography, wormholes and knots. SciPost Phys. 17, pp. 134. [https://dx.doi.org/10.21468/SciPostPhys.17.5.134](https://dx.doi.org/10.21468/SciPostPhys.17.5.134)
+- \[43\] S. Collier, L. Eberhardt, and M. Zhang (2024) 3d gravity from Virasoro TQFT: Holography, wormholes and knots. SciPost Phys. 17, pp. 134. 2401.13900, [Document](https://dx.doi.org/10.21468/SciPostPhys.17.5.134)
 
-- \[44\] S. Collier and A. Maloney (2022) Wormholes and spectral statistics in the Narain ensemble. JHEP 03, pp. 004. [https://dx.doi.org/10.1007/JHEP03%282022%29004](https://dx.doi.org/10.1007/JHEP03%282022%29004)
+- \[44\] S. Collier and A. Maloney (2022) Wormholes and spectral statistics in the Narain ensemble. JHEP 03, pp. 004. 2106.12760, [Document](https://dx.doi.org/10.1007/JHEP03%282022%29004)
 
-- \[45\] C. Cordova, N. Holfester, and K. Ohmori (2025) Representation theory of solitons. JHEP 06, pp. 001. [https://dx.doi.org/10.1007/JHEP06%282025%29001](https://dx.doi.org/10.1007/JHEP06%282025%29001)
+- \[45\] C. Cordova, N. Holfester, and K. Ohmori (2025) Representation theory of solitons. JHEP 06, pp. 001. 2408.11045, [Document](https://dx.doi.org/10.1007/JHEP06%282025%29001)
 
-- \[46\] J. Cotler and K. Jensen (2020) AdS${}_{3}$ wormholes from a modular bootstrap. JHEP 11, pp. 058. [https://dx.doi.org/10.1007/JHEP11%282020%29058](https://dx.doi.org/10.1007/JHEP11%282020%29058)
+- \[46\] J. Cotler and K. Jensen (2020) AdS${}_{3}$ wormholes from a modular bootstrap. JHEP 11, pp. 058. 2007.15653, [Document](https://dx.doi.org/10.1007/JHEP11%282020%29058)
 
-- \[47\] J. Cotler and K. Jensen (2021) AdS${}_{3}$ gravity and random CFT. JHEP 04, pp. 033. [https://dx.doi.org/10.1007/JHEP04%282021%29033](https://dx.doi.org/10.1007/JHEP04%282021%29033)
+- \[47\] J. Cotler and K. Jensen (2021) AdS${}_{3}$ gravity and random CFT. JHEP 04, pp. 033. 2006.08648, [Document](https://dx.doi.org/10.1007/JHEP04%282021%29033)
 
-- \[48\] M. Cvetič, R. Donagi, J. J. Heckman, M. Hübner, and E. Torres (2025) Cornering relative symmetry theories. Phys. Rev. D 111 (8), pp. 085026. [https://dx.doi.org/10.1103/PhysRevD.111.085026](https://dx.doi.org/10.1103/PhysRevD.111.085026)
+- \[48\] M. Cvetič, R. Donagi, J. J. Heckman, M. Hübner, and E. Torres (2025) Cornering relative symmetry theories. Phys. Rev. D 111 (8), pp. 085026. 2408.12600, [Document](https://dx.doi.org/10.1103/PhysRevD.111.085026)
 
-- \[49\] S. Datta, S. Duary, P. Kraus, P. Maity, and A. Maloney (2022) Adding flavor to the Narain ensemble. JHEP 05, pp. 090. [https://dx.doi.org/10.1007/JHEP05%282022%29090](https://dx.doi.org/10.1007/JHEP05%282022%29090)
+- \[49\] S. Datta, S. Duary, P. Kraus, P. Maity, and A. Maloney (2022) Adding flavor to the Narain ensemble. JHEP 05, pp. 090. 2102.12509, [Document](https://dx.doi.org/10.1007/JHEP05%282022%29090)
 
-- \[50\] J. de Boer, D. Liska, B. Post, and M. Sasieta (2024) A principle of maximum ignorance for semiclassical gravity. JHEP 2024, pp. 003. [https://dx.doi.org/10.1007/JHEP02%282024%29003](https://dx.doi.org/10.1007/JHEP02%282024%29003)
+- \[50\] J. de Boer, D. Liska, B. Post, and M. Sasieta (2024) A principle of maximum ignorance for semiclassical gravity. JHEP 2024, pp. 003. 2311.08132, [Document](https://dx.doi.org/10.1007/JHEP02%282024%29003)
 
-- \[51\] J. de Boer, D. Liska, and B. Post (2024) Multiboundary wormholes and OPE statistics. JHEP 10, pp. 207. [https://dx.doi.org/10.1007/JHEP10%282024%29207](https://dx.doi.org/10.1007/JHEP10%282024%29207)
+- \[51\] J. de Boer, D. Liska, and B. Post (2024) Multiboundary wormholes and OPE statistics. JHEP 10, pp. 207. 2405.13111, [Document](https://dx.doi.org/10.1007/JHEP10%282024%29207)
 
-- \[52\] M. Del Zotto, S. N. Meynet, and R. Moscrop (2024) Remarks on geometric engineering, symmetry TFTs and anomalies. JHEP 07, pp. 220. [https://dx.doi.org/10.1007/JHEP07%282024%29220](https://dx.doi.org/10.1007/JHEP07%282024%29220)
+- \[52\] M. Del Zotto, S. N. Meynet, and R. Moscrop (2024) Remarks on geometric engineering, symmetry TFTs and anomalies. JHEP 07, pp. 220. 2402.18646, [Document](https://dx.doi.org/10.1007/JHEP07%282024%29220)
 
-- \[53\] G. Di Ubaldo and E. Perlmutter (2023) AdS${}_{3}$/RMT${}_{2}$ duality. JHEP 12, pp. 179. [https://dx.doi.org/10.1007/JHEP12%282023%29179](https://dx.doi.org/10.1007/JHEP12%282023%29179)
+- \[53\] G. Di Ubaldo and E. Perlmutter (2023) AdS${}_{3}$/RMT${}_{2}$ duality. JHEP 12, pp. 179. 2307.03707, [Document](https://dx.doi.org/10.1007/JHEP12%282023%29179)
 
-- \[54\] G. Di Ubaldo and E. Perlmutter (2024) AdS3 Pure Gravity and Stringy Unitarity. Phys. Rev. Lett. 132 (4), pp. 041602. [https://dx.doi.org/10.1103/PhysRevLett.132.041602](https://dx.doi.org/10.1103/PhysRevLett.132.041602)
+- \[54\] G. Di Ubaldo and E. Perlmutter (2024) AdS3 Pure Gravity and Stringy Unitarity. Phys. Rev. Lett. 132 (4), pp. 041602. 2308.01787, [Document](https://dx.doi.org/10.1103/PhysRevLett.132.041602)
 
-- \[55\] A. Dymarsky, J. Henriksson, and B. McPeak (2026) Holographic duality from Howe duality: Chern-Simons gravity as an ensemble of code CFTs. JHEP 02, pp. 257. [https://dx.doi.org/10.1007/JHEP02%282026%29257](https://dx.doi.org/10.1007/JHEP02%282026%29257)
+- \[55\] A. Dymarsky, J. Henriksson, and B. McPeak (2026) Holographic duality from Howe duality: Chern-Simons gravity as an ensemble of code CFTs. JHEP 02, pp. 257. 2504.08724, [Document](https://dx.doi.org/10.1007/JHEP02%282026%29257)
 
-- \[56\] A. Dymarsky and A. Shapere (2021) Comments on the holographic description of Narain theories. JHEP 10, pp. 197. [https://dx.doi.org/10.1007/JHEP10%282021%29197](https://dx.doi.org/10.1007/JHEP10%282021%29197)
+- \[56\] A. Dymarsky and A. Shapere (2021) Comments on the holographic description of Narain theories. JHEP 10, pp. 197. 2012.15830, [Document](https://dx.doi.org/10.1007/JHEP10%282021%29197)
 
-- \[57\] A. Dymarsky and A. Shapere (2025) TQFT gravity and ensemble holography. JHEP 02, pp. 091. [https://dx.doi.org/10.1007/JHEP02%282025%29091](https://dx.doi.org/10.1007/JHEP02%282025%29091)
+- \[57\] A. Dymarsky and A. Shapere (2025) TQFT gravity and ensemble holography. JHEP 02, pp. 091. 2405.20366, [Document](https://dx.doi.org/10.1007/JHEP02%282025%29091)
 
-- \[58\] L. Eberhardt (2023) Notes on crossing transformations of Virasoro conformal blocks.
+- \[58\] L. Eberhardt (2023) Notes on crossing transformations of Virasoro conformal blocks. 2309.11540
 
-- \[59\] J. Ellegaard Andersen and R. Kashaev (2014) A TQFT from Quantum Teichmüller Theory. Commun. Math. Phys. 330, pp. 887–934. [https://dx.doi.org/10.1007/s00220-014-2073-2](https://dx.doi.org/10.1007/s00220-014-2073-2)
+- \[59\] J. Ellegaard Andersen and R. Kashaev (2014) A TQFT from Quantum Teichmüller Theory. Commun. Math. Phys. 330, pp. 887–934. 1109.6295, [Document](https://dx.doi.org/10.1007/s00220-014-2073-2)
 
-- \[60\] S. Forste, H. Jockers, J. Kames-King, A. Kanargias, and I. G. Zadeh (2024) Ensemble averages of $\mathbb{Z}$${}_{2}$ orbifold classes of Narain CFTs. JHEP 05, pp. 240. [https://dx.doi.org/10.1007/JHEP05%282024%29240](https://dx.doi.org/10.1007/JHEP05%282024%29240)
+- \[60\] S. Forste, H. Jockers, J. Kames-King, A. Kanargias, and I. G. Zadeh (2024) Ensemble averages of $\mathbb{Z}$${}_{2}$ orbifold classes of Narain CFTs. JHEP 05, pp. 240. 2403.02976, [Document](https://dx.doi.org/10.1007/JHEP05%282024%29240)
 
-- \[61\] S. Franco and X. Yu (2024) Generalized symmetries in 2D from string theory: SymTFTs, intrinsic relativeness, and anomalies of non-invertible symmetries. JHEP 11, pp. 004. [https://dx.doi.org/10.1007/JHEP11%282024%29004](https://dx.doi.org/10.1007/JHEP11%282024%29004)
+- \[61\] S. Franco and X. Yu (2024) Generalized symmetries in 2D from string theory: SymTFTs, intrinsic relativeness, and anomalies of non-invertible symmetries. JHEP 11, pp. 004. 2404.19761, [Document](https://dx.doi.org/10.1007/JHEP11%282024%29004)
 
-- \[62\] D. S. Freed, G. W. Moore, and C. Teleman (2022) Topological symmetry in quantum field theory.
+- \[62\] D. S. Freed, G. W. Moore, and C. Teleman (2022) Topological symmetry in quantum field theory. 2209.07471
 
-- \[63\] D. S. Freed and C. Teleman (2014) Relative quantum field theory. Commun. Math. Phys. 326, pp. 459–476. [https://dx.doi.org/10.1007/s00220-013-1880-1](https://dx.doi.org/10.1007/s00220-013-1880-1)
+- \[63\] D. S. Freed and C. Teleman (2014) Relative quantum field theory. Commun. Math. Phys. 326, pp. 459–476. 1212.1692, [Document](https://dx.doi.org/10.1007/s00220-013-1880-1)
 
-- \[64\] D. S. Freed and C. Teleman (2022) Topological dualities in the Ising model. Geom. Topol. 26, pp. 1907–1984. [https://dx.doi.org/10.2140/gt.2022.26.1907](https://dx.doi.org/10.2140/gt.2022.26.1907)
+- \[64\] D. S. Freed and C. Teleman (2022) Topological dualities in the Ising model. Geom. Topol. 26, pp. 1907–1984. [Document](https://dx.doi.org/10.2140/gt.2022.26.1907), 1806.00008
 
-- \[65\] D. S. Freed (2024) Introduction to topological symmetry in QFT.. Proc. Symp. Pure Math. 107, pp. 93–106. [https://dx.doi.org/10.1090/pspum/107/01946](https://dx.doi.org/10.1090/pspum/107/01946)
+- \[65\] D. S. Freed (2024) Introduction to topological symmetry in QFT.. Proc. Symp. Pure Math. 107, pp. 93–106. 2212.00195, [Document](https://dx.doi.org/10.1090/pspum/107/01946)
 
-- \[66\] J. Fuchs, I. Runkel, and C. Schweigert (2002) TFT construction of RCFT correlators 1. Partition functions. Nucl. Phys. B 646, pp. 353–497. [https://dx.doi.org/10.1016/S0550-3213%2802%2900744-7](https://dx.doi.org/10.1016/S0550-3213%2802%2900744-7)
+- \[66\] J. Fuchs, I. Runkel, and C. Schweigert (2002) TFT construction of RCFT correlators 1. Partition functions. Nucl. Phys. B 646, pp. 353–497. hep-th/0204148, [Document](https://dx.doi.org/10.1016/S0550-3213%2802%2900744-7)
 
-- \[67\] J. Fuchs, C. Schweigert, and A. Valentino (2013) Bicategories for boundary conditions and for surface defects in 3-d TFT. Commun. Math. Phys. 321, pp. 543–575. [https://dx.doi.org/10.1007/s00220-013-1723-0](https://dx.doi.org/10.1007/s00220-013-1723-0)
+- \[67\] J. Fuchs, C. Schweigert, and A. Valentino (2013) Bicategories for boundary conditions and for surface defects in 3-d TFT. Commun. Math. Phys. 321, pp. 543–575. 1203.4568, [Document](https://dx.doi.org/10.1007/s00220-013-1723-0)
 
-- \[68\] F. Gagliano and I. García Etxebarria (2024) SymTFTs for $U(1)$ symmetries from descent.
+- \[68\] F. Gagliano and I. García Etxebarria (2024) SymTFTs for $U(1)$ symmetries from descent. 2411.15126
 
-- \[69\] D. Gaiotto, A. Kapustin, N. Seiberg, and B. Willett (2015) Generalized Global Symmetries. JHEP 02, pp. 172. [https://dx.doi.org/10.1007/JHEP02%282015%29172](https://dx.doi.org/10.1007/JHEP02%282015%29172)
+- \[69\] D. Gaiotto, A. Kapustin, N. Seiberg, and B. Willett (2015) Generalized Global Symmetries. JHEP 02, pp. 172. 1412.5148, [Document](https://dx.doi.org/10.1007/JHEP02%282015%29172)
 
-- \[70\] D. Gaiotto and J. Kulp (2021) Orbifold groupoids. JHEP 02, pp. 132. [https://dx.doi.org/10.1007/JHEP02%282021%29132](https://dx.doi.org/10.1007/JHEP02%282021%29132)
+- \[70\] D. Gaiotto and J. Kulp (2021) Orbifold groupoids. JHEP 02, pp. 132. 2008.05960, [Document](https://dx.doi.org/10.1007/JHEP02%282021%29132)
 
-- \[71\] P. Gao, D. L. Jafferis, and D. K. Kolchmeyer (2022) An effective matrix model for dynamical end of the world branes in Jackiw-Teitelboim gravity. JHEP 01, pp. 038. [https://dx.doi.org/10.1007/JHEP01%282022%29038](https://dx.doi.org/10.1007/JHEP01%282022%29038)
+- \[71\] P. Gao, D. L. Jafferis, and D. K. Kolchmeyer (2022) An effective matrix model for dynamical end of the world branes in Jackiw-Teitelboim gravity. JHEP 01, pp. 038. 2104.01184, [Document](https://dx.doi.org/10.1007/JHEP01%282022%29038)
 
-- \[72\] S. B. Giddings and A. Strominger (1988) Loss of incoherence and determination of coupling constants in quantum gravity. Nucl. Phys. B 307, pp. 854–866. [https://dx.doi.org/10.1016/0550-3213%2888%2990109-5](https://dx.doi.org/10.1016/0550-3213%2888%2990109-5)
+- \[72\] S. B. Giddings and A. Strominger (1988) Loss of incoherence and determination of coupling constants in quantum gravity. Nucl. Phys. B 307, pp. 854–866. [Document](https://dx.doi.org/10.1016/0550-3213%2888%2990109-5)
 
-- \[73\] S. B. Giddings and A. Strominger (1989) Baby Universes, Third Quantization and the Cosmological Constant. Nucl. Phys. B 321, pp. 481–508. [https://dx.doi.org/10.1016/0550-3213%2889%2990353-2](https://dx.doi.org/10.1016/0550-3213%2889%2990353-2)
+- \[73\] S. B. Giddings and A. Strominger (1989) Baby Universes, Third Quantization and the Cosmological Constant. Nucl. Phys. B 321, pp. 481–508. [Document](https://dx.doi.org/10.1016/0550-3213%2889%2990353-2)
 
-- \[74\] S. Gukov, P. Hsin, and D. Pei (2021) Generalized global symmetries of $T[M]$ theories. Part I. JHEP 04, pp. 232. [https://dx.doi.org/10.1007/JHEP04%282021%29232](https://dx.doi.org/10.1007/JHEP04%282021%29232)
+- \[74\] S. Gukov, P. Hsin, and D. Pei (2021) Generalized global symmetries of $T[M]$ theories. Part I. JHEP 04, pp. 232. 2010.15890, [Document](https://dx.doi.org/10.1007/JHEP04%282021%29232)
 
-- \[75\] A. Haar (1933) Der massbegriff in der theorie der kontinuierlichen gruppen. Annals of Mathematics 34 (1), pp. 147–169. [http://www.jstor.org/stable/1968346](http://www.jstor.org/stable/1968346)
+- \[75\] A. Haar (1933) Der massbegriff in der theorie der kontinuierlichen gruppen. Annals of Mathematics 34 (1), pp. 147–169. ISSN 0003486X, 19398980, [Link](http://www.jstor.org/stable/1968346)
 
-- \[76\] T. Hartman (2025) Triangulating quantum gravity in AdS${}_{3}$.
+- \[76\] T. Hartman (2025) Triangulating quantum gravity in AdS${}_{3}$. 2507.12696
 
-- \[77\] J. J. Heckman, M. Hübner, and C. Murdia (2025) Symmetry Theories, Wigner’s Function, Compactification, and Holography.
+- \[77\] J. J. Heckman, M. Hübner, and C. Murdia (2025) Symmetry Theories, Wigner’s Function, Compactification, and Holography. 2505.23887
 
-- \[78\] J. J. Heckman and M. Hübner (2025) Celestial Topology, Symmetry Theories, and Evidence for a NonSUSY D3-Brane CFT. Fortsch. Phys. 73 (4), pp. 2400270. [https://dx.doi.org/10.1002/prop.202400270](https://dx.doi.org/10.1002/prop.202400270)
+- \[78\] J. J. Heckman and M. Hübner (2025) Celestial Topology, Symmetry Theories, and Evidence for a NonSUSY D3-Brane CFT. Fortsch. Phys. 73 (4), pp. 2400270. 2406.08485, [Document](https://dx.doi.org/10.1002/prop.202400270)
 
-- \[79\] J. J. Heckman and L. Tizzano (2018) 6D Fractional Quantum Hall Effect. JHEP 05, pp. 120. [https://dx.doi.org/10.1007/JHEP05%282018%29120](https://dx.doi.org/10.1007/JHEP05%282018%29120)
+- \[79\] J. J. Heckman and L. Tizzano (2018) 6D Fractional Quantum Hall Effect. JHEP 05, pp. 120. 1708.02250, [Document](https://dx.doi.org/10.1007/JHEP05%282018%29120)
 
-- \[80\] J. J. Heckman, A. P. Turner, and X. Yu (2022) Disorder averaging and its UV discontents. Phys. Rev. D 105 (8), pp. 086021. [https://dx.doi.org/10.1103/PhysRevD.105.086021](https://dx.doi.org/10.1103/PhysRevD.105.086021)
+- \[80\] J. J. Heckman, A. P. Turner, and X. Yu (2022) Disorder averaging and its UV discontents. Phys. Rev. D 105 (8), pp. 086021. 2111.06404, [Document](https://dx.doi.org/10.1103/PhysRevD.105.086021)
 
-- \[81\] J. Henriksson and B. McPeak (2023) Averaging over codes and an SU(2) modular bootstrap. JHEP 11, pp. 035. [https://dx.doi.org/10.1007/JHEP11%282023%29035](https://dx.doi.org/10.1007/JHEP11%282023%29035)
+- \[81\] J. Henriksson and B. McPeak (2023) Averaging over codes and an SU(2) modular bootstrap. JHEP 11, pp. 035. 2208.14457, [Document](https://dx.doi.org/10.1007/JHEP11%282023%29035)
 
-- \[82\] S. Hernández-Cuenca (2025) Wormholes and factorization in exact effective theory. JHEP 05, pp. 024. [https://dx.doi.org/10.1007/JHEP05%282025%29024](https://dx.doi.org/10.1007/JHEP05%282025%29024)
+- \[82\] S. Hernández-Cuenca (2025) Wormholes and factorization in exact effective theory. JHEP 05, pp. 024. 2404.10035, [Document](https://dx.doi.org/10.1007/JHEP05%282025%29024)
 
-- \[83\] L. Hung, Y. Jiang, and B. Lao (2025) Universal Structures and Emergent Geometry from Large-$c$ BCFT Ensemble.
+- \[83\] L. Hung, Y. Jiang, and B. Lao (2025) Universal Structures and Emergent Geometry from Large-$c$ BCFT Ensemble. 2504.21660
 
-- \[84\] L. V. Iliesiu, S. S. Pufu, H. Verlinde, and Y. Wang (2019) An exact quantization of Jackiw-Teitelboim gravity. JHEP 11, pp. 091. [https://dx.doi.org/10.1007/JHEP11%282019%29091](https://dx.doi.org/10.1007/JHEP11%282019%29091)
+- \[84\] L. V. Iliesiu, S. S. Pufu, H. Verlinde, and Y. Wang (2019) An exact quantization of Jackiw-Teitelboim gravity. JHEP 11, pp. 091. 1905.02726, [Document](https://dx.doi.org/10.1007/JHEP11%282019%29091)
 
-- \[85\] D. L. Jafferis, L. Rozenberg, and D. Wang (2025) Open-closed 3d gravity as a random ensemble. JHEP 10, pp. 228. [https://dx.doi.org/10.1007/JHEP10%282025%29228](https://dx.doi.org/10.1007/JHEP10%282025%29228)
+- \[85\] D. L. Jafferis, L. Rozenberg, and D. Wang (2025) Open-closed 3d gravity as a random ensemble. JHEP 10, pp. 228. 2506.19817, [Document](https://dx.doi.org/10.1007/JHEP10%282025%29228)
 
-- \[86\] D. L. Jafferis, L. Rozenberg, and G. Wong (2025) 3d gravity as a random ensemble. JHEP 02, pp. 208. [https://dx.doi.org/10.1007/JHEP02%282025%29208](https://dx.doi.org/10.1007/JHEP02%282025%29208)
+- \[86\] D. L. Jafferis, L. Rozenberg, and G. Wong (2025) 3d gravity as a random ensemble. JHEP 02, pp. 208. 2407.02649, [Document](https://dx.doi.org/10.1007/JHEP02%282025%29208)
 
-- \[87\] D. L. Jafferis, D. K. Kolchmeyer, B. Mukhametzhanov, and J. Sonner (2023) Jackiw-Teitelboim gravity with matter, generalized eigenstate thermalization hypothesis, and random matrices. Phys. Rev. D 108 (6), pp. 066015. [https://dx.doi.org/10.1103/PhysRevD.108.066015](https://dx.doi.org/10.1103/PhysRevD.108.066015)
+- \[87\] D. L. Jafferis, D. K. Kolchmeyer, B. Mukhametzhanov, and J. Sonner (2023) Jackiw-Teitelboim gravity with matter, generalized eigenstate thermalization hypothesis, and random matrices. Phys. Rev. D 108 (6), pp. 066015. 2209.02131, [Document](https://dx.doi.org/10.1103/PhysRevD.108.066015)
 
-- \[88\] Q. Jia, R. Luo, J. Tian, Y. Wang, and Y. Zhang (2025) Symmetry Topological Field Theory for Flavor Symmetry.
+- \[88\] Q. Jia, R. Luo, J. Tian, Y. Wang, and Y. Zhang (2025) Symmetry Topological Field Theory for Flavor Symmetry. 2503.04546
 
-- \[89\] C. V. Johnson (2021) Quantum Gravity Microstates from Fredholm Determinants. Phys. Rev. Lett. 127 (18), pp. 181602. [https://dx.doi.org/10.1103/PhysRevLett.127.181602](https://dx.doi.org/10.1103/PhysRevLett.127.181602)
+- \[89\] C. V. Johnson (2021) Quantum Gravity Microstates from Fredholm Determinants. Phys. Rev. Lett. 127 (18), pp. 181602. 2106.09048, [Document](https://dx.doi.org/10.1103/PhysRevLett.127.181602)
 
-- \[90\] A. K. Jr. and B. Balsam (2010) Turaev-viro invariants as an extended tqft.
+- \[90\] A. K. Jr. and B. Balsam (2010) Turaev-viro invariants as an extended tqft. 1004.1533
 
-- \[91\] J. Kaidi, K. Ohmori, and Y. Zheng (2022) Symmetry TFTs for Non-Invertible Defects.
+- \[91\] J. Kaidi, K. Ohmori, and Y. Zheng (2022) Symmetry TFTs for Non-Invertible Defects. 2209.11062
 
-- \[92\] J. Kames-King, A. Kanargias, B. Knighton, and M. Usatyuk (2024) The lion, the witch, and the wormhole: ensemble averaging the symmetric product orbifold. JHEP 07, pp. 236. [https://dx.doi.org/10.1007/JHEP07%282024%29236](https://dx.doi.org/10.1007/JHEP07%282024%29236)
+- \[92\] J. Kames-King, A. Kanargias, B. Knighton, and M. Usatyuk (2024) The lion, the witch, and the wormhole: ensemble averaging the symmetric product orbifold. JHEP 07, pp. 236. 2306.07321, [Document](https://dx.doi.org/10.1007/JHEP07%282024%29236)
 
-- \[93\] A. Kapustin and N. Saulina (2010) Surface operators in 3d Topological Field Theory and 2d Rational Conformal Field Theory. pp. 175–198.
+- \[93\] A. Kapustin and N. Saulina (2010) Surface operators in 3d Topological Field Theory and 2d Rational Conformal Field Theory. pp. 175–198. 1012.0911
 
-- \[94\] A. Kapustin and N. Saulina (2011) Topological boundary conditions in abelian Chern-Simons theory. Nucl. Phys. B 845, pp. 393–435. [https://dx.doi.org/10.1016/j.nuclphysb.2010.12.017](https://dx.doi.org/10.1016/j.nuclphysb.2010.12.017)
+- \[94\] A. Kapustin and N. Saulina (2011) Topological boundary conditions in abelian Chern-Simons theory. Nucl. Phys. B 845, pp. 393–435. 1008.0654, [Document](https://dx.doi.org/10.1016/j.nuclphysb.2010.12.017)
 
-- \[95\] C. A. Keller and A. Maloney (2015) Poincare Series, 3D Gravity and CFT Spectroscopy. JHEP 02, pp. 080. [https://dx.doi.org/10.1007/JHEP02%282015%29080](https://dx.doi.org/10.1007/JHEP02%282015%29080)
+- \[95\] C. A. Keller and A. Maloney (2015) Poincare Series, 3D Gravity and CFT Spectroscopy. JHEP 02, pp. 080. 1407.6008, [Document](https://dx.doi.org/10.1007/JHEP02%282015%29080)
 
-- \[96\] A. Kitaev and L. Kong (2012) Models for Gapped Boundaries and Domain Walls. Commun. Math. Phys. 313 (2), pp. 351–373. [https://dx.doi.org/10.1007/s00220-012-1500-5](https://dx.doi.org/10.1007/s00220-012-1500-5)
+- \[96\] A. Kitaev and L. Kong (2012) Models for Gapped Boundaries and Domain Walls. Commun. Math. Phys. 313 (2), pp. 351–373. 1104.5047, [Document](https://dx.doi.org/10.1007/s00220-012-1500-5)
 
 - \[97\] J. Kock (2003) Frobenius algebras and 2-d topological quantum field theories. London Mathematical Society Student Texts, Cambridge University Press.
 
-- \[98\] L. Kong, T. Lan, X. Wen, Z. Zhang, and H. Zheng (2020) Algebraic higher symmetry and categorical symmetry – a holographic and entanglement view of symmetry. Phys. Rev. Res. 2 (4), pp. 043086. [https://dx.doi.org/10.1103/PhysRevResearch.2.043086](https://dx.doi.org/10.1103/PhysRevResearch.2.043086)
+- \[98\] L. Kong, T. Lan, X. Wen, Z. Zhang, and H. Zheng (2020) Algebraic higher symmetry and categorical symmetry – a holographic and entanglement view of symmetry. Phys. Rev. Res. 2 (4), pp. 043086. 2005.14178, [Document](https://dx.doi.org/10.1103/PhysRevResearch.2.043086)
 
-- \[99\] L. Kong, X. Wen, and H. Zheng (2017) Boundary-bulk relation in topological orders. Nucl. Phys. B 922, pp. 62–76. [https://dx.doi.org/10.1016/j.nuclphysb.2017.06.023](https://dx.doi.org/10.1016/j.nuclphysb.2017.06.023)
+- \[99\] L. Kong, X. Wen, and H. Zheng (2017) Boundary-bulk relation in topological orders. Nucl. Phys. B 922, pp. 62–76. 1702.00673, [Document](https://dx.doi.org/10.1016/j.nuclphysb.2017.06.023)
 
-- \[100\] L. Kong and X. Wen (2014) Braided fusion categories, gravitational anomalies, and the mathematical framework for topological orders in any dimensions.
+- \[100\] L. Kong and X. Wen (2014) Braided fusion categories, gravitational anomalies, and the mathematical framework for topological orders in any dimensions. 1405.5858
 
-- \[101\] C. Lawrie, X. Yu, and H. Y. Zhang (2024) Intermediate defect groups, polarization pairs, and noninvertible duality defects. Phys. Rev. D 109 (2), pp. 026005. [https://dx.doi.org/10.1103/PhysRevD.109.026005](https://dx.doi.org/10.1103/PhysRevD.109.026005)
+- \[101\] C. Lawrie, X. Yu, and H. Y. Zhang (2024) Intermediate defect groups, polarization pairs, and noninvertible duality defects. Phys. Rev. D 109 (2), pp. 026005. 2306.11783, [Document](https://dx.doi.org/10.1103/PhysRevD.109.026005)
 
-- \[102\] R. Luo, Y. Wang, and Z. Bi (2025) Topological Holography for Mixed-State Phases and Phase Transitions.
+- \[102\] R. Luo, Y. Wang, and Z. Bi (2025) Topological Holography for Mixed-State Phases and Phase Transitions. 2507.06218
 
-- \[103\] A. Maloney and E. Witten (2010) Quantum Gravity Partition Functions in Three Dimensions. JHEP 02, pp. 029. [https://dx.doi.org/10.1007/JHEP02%282010%29029](https://dx.doi.org/10.1007/JHEP02%282010%29029)
+- \[103\] A. Maloney and E. Witten (2010) Quantum Gravity Partition Functions in Three Dimensions. JHEP 02, pp. 029. 0712.0155, [Document](https://dx.doi.org/10.1007/JHEP02%282010%29029)
 
-- \[104\] A. Maloney and E. Witten (2020) Averaging over Narain moduli space. JHEP 10, pp. 187. [https://dx.doi.org/10.1007/JHEP10%282020%29187](https://dx.doi.org/10.1007/JHEP10%282020%29187)
+- \[104\] A. Maloney and E. Witten (2020) Averaging over Narain moduli space. JHEP 10, pp. 187. 2006.04855, [Document](https://dx.doi.org/10.1007/JHEP10%282020%29187)
 
-- \[105\] D. Marolf and H. Maxfield (2020) Transcending the ensemble: baby universes, spacetime wormholes, and the order and disorder of black hole information. JHEP 08, pp. 044. [https://dx.doi.org/10.1007/JHEP08%282020%29044](https://dx.doi.org/10.1007/JHEP08%282020%29044)
+- \[105\] D. Marolf and H. Maxfield (2020) Transcending the ensemble: baby universes, spacetime wormholes, and the order and disorder of black hole information. JHEP 08, pp. 044. 2002.08950, [Document](https://dx.doi.org/10.1007/JHEP08%282020%29044)
 
-- \[106\] H. Maxfield and G. J. Turiaci (2021) The path integral of 3D gravity near extremality; or, JT gravity with defects as a matrix integral. JHEP 01, pp. 118. [https://dx.doi.org/10.1007/JHEP01%282021%29118](https://dx.doi.org/10.1007/JHEP01%282021%29118)
+- \[106\] H. Maxfield and G. J. Turiaci (2021) The path integral of 3D gravity near extremality; or, JT gravity with defects as a matrix integral. JHEP 01, pp. 118. 2006.11317, [Document](https://dx.doi.org/10.1007/JHEP01%282021%29118)
 
-- \[107\] L. Menger (2022) Introduction to 2-dimensional Topological Quantum Field Theory.
+- \[107\] L. Menger (2022) Introduction to 2-dimensional Topological Quantum Field Theory. 2206.12448
 
-- \[108\] V. Meruliya, S. Mukhi, and P. Singh (2021) Poincaré Series, 3d Gravity and Averages of Rational CFT. JHEP 04, pp. 267. [https://dx.doi.org/10.1007/JHEP04%282021%29267](https://dx.doi.org/10.1007/JHEP04%282021%29267)
+- \[108\] V. Meruliya, S. Mukhi, and P. Singh (2021) Poincaré Series, 3d Gravity and Averages of Rational CFT. JHEP 04, pp. 267. 2102.03136, [Document](https://dx.doi.org/10.1007/JHEP04%282021%29267)
 
-- \[109\] V. Meruliya and S. Mukhi (2021) AdS${}_{3}$ gravity and RCFT ensembles with multiple invariants. JHEP 08, pp. 098. [https://dx.doi.org/10.1007/JHEP08%282021%29098](https://dx.doi.org/10.1007/JHEP08%282021%29098)
+- \[109\] V. Meruliya and S. Mukhi (2021) AdS${}_{3}$ gravity and RCFT ensembles with multiple invariants. JHEP 08, pp. 098. 2104.10178, [Document](https://dx.doi.org/10.1007/JHEP08%282021%29098)
 
-- \[110\] B. Mukhametzhanov (2022) Half-wormholes in SYK with one time point. SciPost Phys. 12 (1), pp. 029. [https://dx.doi.org/10.21468/SciPostPhys.12.1.029](https://dx.doi.org/10.21468/SciPostPhys.12.1.029)
+- \[110\] B. Mukhametzhanov (2022) Half-wormholes in SYK with one time point. SciPost Phys. 12 (1), pp. 029. 2105.08207, [Document](https://dx.doi.org/10.21468/SciPostPhys.12.1.029)
 
-- \[111\] K. S. Narain, M. H. Sarmadi, and E. Witten (1987) A Note on Toroidal Compactification of Heterotic String Theory. Nucl. Phys. B 279, pp. 369–379. [https://dx.doi.org/10.1016/0550-3213%2887%2990001-0](https://dx.doi.org/10.1016/0550-3213%2887%2990001-0)
+- \[111\] K. S. Narain, M. H. Sarmadi, and E. Witten (1987) A Note on Toroidal Compactification of Heterotic String Theory. Nucl. Phys. B 279, pp. 369–379. [Document](https://dx.doi.org/10.1016/0550-3213%2887%2990001-0)
 
-- \[112\] K. S. Narain (1986) New Heterotic String Theories in Uncompactified Dimensions $<$ 10. Phys. Lett. B 169, pp. 41–46. [https://dx.doi.org/10.1016/0370-2693%2886%2990682-9](https://dx.doi.org/10.1016/0370-2693%2886%2990682-9)
+- \[112\] K. S. Narain (1986) New Heterotic String Theories in Uncompactified Dimensions $<$ 10. Phys. Lett. B 169, pp. 41–46. [Document](https://dx.doi.org/10.1016/0370-2693%2886%2990682-9)
 
-- \[113\] I. Nidaiev and J. Teschner (2013) On the relation between the modular double of $U_{q}(sl(2,R))$ and the quantum Teichmueller theory.
+- \[113\] I. Nidaiev and J. Teschner (2013) On the relation between the modular double of $U_{q}(sl(2,R))$ and the quantum Teichmueller theory. 1302.3454
 
-- \[114\] S. D. Pace, Ö. M. Aksoy, and H. T. Lam (2026) Spacetime symmetry-enriched SymTFT: From LSM anomalies to modulated symmetries and beyond. SciPost Phys. 20 (1), pp. 007. [https://dx.doi.org/10.21468/SciPostPhys.20.1.007](https://dx.doi.org/10.21468/SciPostPhys.20.1.007)
+- \[114\] S. D. Pace, Ö. M. Aksoy, and H. T. Lam (2026) Spacetime symmetry-enriched SymTFT: From LSM anomalies to modulated symmetries and beyond. SciPost Phys. 20 (1), pp. 007. 2507.02036, [Document](https://dx.doi.org/10.21468/SciPostPhys.20.1.007)
 
-- \[115\] C. Peng, J. Tian, and J. Yu (2021) Baby universes, ensemble averages and factorizations with matters.
+- \[115\] C. Peng, J. Tian, and J. Yu (2021) Baby universes, ensemble averages and factorizations with matters. 2111.14856
 
-- \[116\] A. Perez-Lona, D. Robbins, E. Sharpe, T. Vandermeulen, and X. Yu (2024) Notes on gauging noninvertible symmetries. Part I. Multiplicity-free cases. JHEP 02, pp. 154. [https://dx.doi.org/10.1007/JHEP02%282024%29154](https://dx.doi.org/10.1007/JHEP02%282024%29154)
+- \[116\] A. Perez-Lona, D. Robbins, E. Sharpe, T. Vandermeulen, and X. Yu (2024) Notes on gauging noninvertible symmetries. Part I. Multiplicity-free cases. JHEP 02, pp. 154. 2311.16230, [Document](https://dx.doi.org/10.1007/JHEP02%282024%29154)
 
-- \[117\] B. Ponsot and J. Teschner (2001) Clebsch-Gordan and Racah-Wigner coefficients for a continuous series of representations of U(q)(sl(2,R)). Commun. Math. Phys. 224, pp. 613–655. [https://dx.doi.org/10.1007/PL00005590](https://dx.doi.org/10.1007/PL00005590)
+- \[117\] B. Ponsot and J. Teschner (2001) Clebsch-Gordan and Racah-Wigner coefficients for a continuous series of representations of U(q)(sl(2,R)). Commun. Math. Phys. 224, pp. 613–655. math/0007097, [Document](https://dx.doi.org/10.1007/PL00005590)
 
-- \[118\] J. Raeymaekers and P. Rossi (2024) Wormholes and surface defects in rational ensemble holography. JHEP 01, pp. 104. [https://dx.doi.org/10.1007/JHEP01%282024%29104](https://dx.doi.org/10.1007/JHEP01%282024%29104)
+- \[118\] J. Raeymaekers and P. Rossi (2024) Wormholes and surface defects in rational ensemble holography. JHEP 01, pp. 104. 2312.02276, [Document](https://dx.doi.org/10.1007/JHEP01%282024%29104)
 
-- \[119\] N. Reshetikhin and V. G. Turaev (1991) Invariants of three manifolds via link polynomials and quantum groups. Invent. Math. 103, pp. 547–597. [https://dx.doi.org/10.1007/BF01239527](https://dx.doi.org/10.1007/BF01239527)
+- \[119\] N. Reshetikhin and V. G. Turaev (1991) Invariants of three manifolds via link polynomials and quantum groups. Invent. Math. 103, pp. 547–597. [Document](https://dx.doi.org/10.1007/BF01239527)
 
-- \[120\] P. Saad, S. H. Shenker, D. Stanford, and S. Yao (2024) Wormholes without averaging. JHEP 09, pp. 133. [https://dx.doi.org/10.1007/JHEP09%282024%29133](https://dx.doi.org/10.1007/JHEP09%282024%29133)
+- \[120\] P. Saad, S. H. Shenker, D. Stanford, and S. Yao (2024) Wormholes without averaging. JHEP 09, pp. 133. 2103.16754, [Document](https://dx.doi.org/10.1007/JHEP09%282024%29133)
 
-- \[121\] P. Saad, S. H. Shenker, and D. Stanford (2019) JT gravity as a matrix integral.
+- \[121\] P. Saad, S. H. Shenker, and D. Stanford (2019) JT gravity as a matrix integral. 1903.11115
 
-- \[122\] P. Saad, S. H. Shenker, and S. Yao (2024) Comments on wormholes and factorization. JHEP 10, pp. 076. [https://dx.doi.org/10.1007/JHEP10%282024%29076](https://dx.doi.org/10.1007/JHEP10%282024%29076)
+- \[122\] P. Saad, S. H. Shenker, and S. Yao (2024) Comments on wormholes and factorization. JHEP 10, pp. 076. 2107.13130, [Document](https://dx.doi.org/10.1007/JHEP10%282024%29076)
 
-- \[123\] A. Sharma and A. A. Voronov (2017) Categorification of Dijkgraaf–Witten theory. Adv. Theor. Math. Phys. 21, pp. 1023–1061. [https://dx.doi.org/10.4310/ATMP.2017.v21.n4.a5](https://dx.doi.org/10.4310/ATMP.2017.v21.n4.a5)
+- \[123\] A. Sharma and A. A. Voronov (2017) Categorification of Dijkgraaf–Witten theory. Adv. Theor. Math. Phys. 21, pp. 1023–1061. 1511.00295, [Document](https://dx.doi.org/10.4310/ATMP.2017.v21.n4.a5)
 
-- \[124\] D. Stanford and E. Witten (2020) JT gravity and the ensembles of random matrix theory. Adv. Theor. Math. Phys. 24 (6), pp. 1475–1680. [https://dx.doi.org/10.4310/ATMP.2020.v24.n6.a4](https://dx.doi.org/10.4310/ATMP.2020.v24.n6.a4)
+- \[124\] D. Stanford and E. Witten (2020) JT gravity and the ensembles of random matrix theory. Adv. Theor. Math. Phys. 24 (6), pp. 1475–1680. 1907.03363, [Document](https://dx.doi.org/10.4310/ATMP.2020.v24.n6.a4)
 
-- \[125\] J. Teschner and G. Vartanov (2014) 6j symbols for the modular double, quantum hyperbolic geometry, and supersymmetric gauge theories. Lett. Math. Phys. 104, pp. 527–551. [https://dx.doi.org/10.1007/s11005-014-0684-3](https://dx.doi.org/10.1007/s11005-014-0684-3)
+- \[125\] J. Teschner and G. Vartanov (2014) 6j symbols for the modular double, quantum hyperbolic geometry, and supersymmetric gauge theories. Lett. Math. Phys. 104, pp. 527–551. 1202.4698, [Document](https://dx.doi.org/10.1007/s11005-014-0684-3)
 
-- \[126\] E. Torres and X. Yu (2025) SymTFT Entanglement and Holographic (Non)-Factorization.
+- \[126\] E. Torres and X. Yu (2025) SymTFT Entanglement and Holographic (Non)-Factorization. 2510.06319
 
-- \[127\] V. G. Turaev and O. Y. Viro (1992) State sum invariants of 3 manifolds and quantum 6j symbols. Topology 31, pp. 865–902. [https://dx.doi.org/10.1016/0040-9383%2892%2990015-A](https://dx.doi.org/10.1016/0040-9383%2892%2990015-A)
+- \[127\] V. G. Turaev and O. Y. Viro (1992) State sum invariants of 3 manifolds and quantum 6j symbols. Topology 31, pp. 865–902. [Document](https://dx.doi.org/10.1016/0040-9383%2892%2990015-A)
 
-- \[128\] H. Verlinde (2021) Deconstructing the Wormhole: Factorization, Entanglement and Decoherence.
+- \[128\] H. Verlinde (2021) Deconstructing the Wormhole: Factorization, Entanglement and Decoherence. 2105.02142
 
-- \[129\] E. Witten (1998) AdS / CFT correspondence and topological field theory. JHEP 12, pp. 012. [https://dx.doi.org/10.1088/1126-6708/1998/12/012](https://dx.doi.org/10.1088/1126-6708/1998/12/012)
+- \[129\] E. Witten (1998) AdS / CFT correspondence and topological field theory. JHEP 12, pp. 012. hep-th/9812012, [Document](https://dx.doi.org/10.1088/1126-6708/1998/12/012)
 
-- \[130\] E. Witten (2020) Matrix Models and Deformations of JT Gravity. Proc. Roy. Soc. Lond. A 476 (2244), pp. 20200582. [https://dx.doi.org/10.1098/rspa.2020.0582](https://dx.doi.org/10.1098/rspa.2020.0582)
+- \[130\] E. Witten (2020) Matrix Models and Deformations of JT Gravity. Proc. Roy. Soc. Lond. A 476 (2244), pp. 20200582. 2006.13414, [Document](https://dx.doi.org/10.1098/rspa.2020.0582)
 
-- \[131\] X. Yu (2023) Non-invertible Symmetries in 2D from Type IIB String Theory.
+- \[131\] X. Yu (2023) Non-invertible Symmetries in 2D from Type IIB String Theory. 2310.15339
 
-- \[132\] X. Yu (2025) Gauging in parameter space: A top-down perspective. Phys. Rev. D 112 (2), pp. 025020. [https://dx.doi.org/10.1103/638n-qwnm](https://dx.doi.org/10.1103/638n-qwnm)
+- \[132\] X. Yu (2025) Gauging in parameter space: A top-down perspective. Phys. Rev. D 112 (2), pp. 025020. 2411.14997, [Document](https://dx.doi.org/10.1103/638n-qwnm)
 
 - \[133\] A. B. Zamolodchikov (1986) Irreversibility of the Flux of the Renormalization Group in a 2D Field Theory. JETP Lett. 43, pp. 730–732.

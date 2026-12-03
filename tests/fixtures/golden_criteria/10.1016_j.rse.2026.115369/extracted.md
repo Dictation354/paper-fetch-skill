@@ -6,10 +6,14 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 32379
+token_estimate: 32409
 ---
 
 # Sentinel-1 for offshore wind energy application
+
+## Affiliations
+
+Technical University of Denmark, Department of Wind and Energy Systems, Frederiksborgvej 399, 4000 Roskilde, Denmark
 
 ## Correspondence
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
@@ -324,14 +324,35 @@ def test_silverchair_source_regions_survive_model_roundtrip(subtests):
             )
             front = [s for s in restored.sections if s.kind == "front_matter"]
             if notes:
-                visible = scientific_text_key(" ".join(s.text for s in front))
+                before_abstract = restored.sections[
+                    : next(
+                        i
+                        for i, s in enumerate(restored.sections)
+                        if s.kind == "abstract"
+                    )
+                ]
+                visible = scientific_text_key(
+                    " ".join(
+                        s.text for s in before_abstract if s.kind == "front_matter"
+                    )
+                )
                 for note in notes:
                     assert scientific_text_key(note.get_text()) in visible
                     for link in note.select('a[href^="mailto:"]'):
                         assert any(link["href"] in s.text for s in front)
-                assert max(restored.sections.index(s) for s in front) < next(
-                    i for i, s in enumerate(restored.sections) if s.kind == "abstract"
-                )
+            subjects = body.select_one(
+                ".widget-SolrResourceMetadata .content-metadata-subjects"
+            )
+            label = subjects.strong.get_text(strip=True)
+            expected = f"**{label}** " + ", ".join(
+                f"[{link.get_text(strip=True)}]({urljoin(fixture.source_url, link['href'])})"
+                for link in subjects.select(":scope > a")
+            )
+            [panel] = [s for s in front if s.text == expected]
+            assert output.count(expected) == 1
+            assert restored.sections.index(panel) < next(
+                i for i, s in enumerate(restored.sections) if s.kind == "body"
+            )
             assert restored.metadata.keywords == [
                 n.get_text(" ", strip=True)
                 for n in body.select(

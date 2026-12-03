@@ -1,5 +1,15 @@
 # Developing an applied extreme heat vulnerability index utilizing socioeconomic and environmental data
 
+## Affiliations
+
+Daniel P. Johnson, Austin Stanforth, Vijay Lulla a Indiana University Institute for Research on Social Issues, 425 University Boulevard, Cavanaugh Hall 207C, Indianapolis, IN 46202, USA
+
+George Luber b Centers for Disease Control and Prevention, National Center for Environmental Health, USA
+
+## Correspondence
+
+Daniel P. Johnson ∗ Corresponding author. Tel.: +1 317 274 1128.
+
 ## Abstract
 
 <a id="elsevier-aep-abstract-id2"></a>

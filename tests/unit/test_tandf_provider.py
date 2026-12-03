@@ -630,7 +630,7 @@ def test_source_roles_locations_and_duplicate_objects_survive_roundtrip(body_cla
       <div><div class="NLM_sec"><h3>Permissions</h3><p>{sentence}</p>{figure}</div></div>
       <div class="NLM_sec"><h3>Permissions</h3><blockquote><p>A second source heading and quote.</p></blockquote>{figure}</div>
       <section class="data-availability"><h3>Data</h3><p>Download the measurements here.</p></section>
-      <div><p class="research-article-metrics">{sentence}</p></div></div></div>
+      <div><p class="article-metrics">{sentence}</p></div></div></div>
     <div id="references-Section1"><h3>Bibliographic scope</h3><p>Proceedings were included.</p><h2>References</h2><ul class="references numeric-ordered-list">
       <li>Download Citation (2023). <a href="/paper">Open access.</a>
       <div class="extra-links"><a href="/action/tools">Search the library</a></div></li></ul>

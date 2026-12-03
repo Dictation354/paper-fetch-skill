@@ -9,6 +9,7 @@ from urllib.parse import urljoin
 import pymupdf
 import pytest
 from bs4 import BeautifulSoup
+from markdown_it import MarkdownIt
 
 from paper_fetch.extraction.html.assets import (
     FIGURE_KIND,
@@ -129,8 +130,14 @@ def test_original_reference_pages_overlap_and_preserve_every_entry(expected_coun
     assert [row["label"] for row in actual] == [str(i) for i in range(1, 61)]
     for row in actual:
         original = expected[row["label"]]
-        text = BeautifulSoup(original["text"], "html.parser").get_text(" ")
-        assert row["raw"] == " ".join(html.unescape(text).split())
+        source = BeautifulSoup(original["text"], "html.parser")
+        rendered = BeautifulSoup(MarkdownIt().render(row["raw"]), "lxml")
+        assert " ".join(rendered.get_text().split()) == " ".join(
+            source.get_text().split()
+        )
+        assert [n.get_text() for n in rendered.select("em")] == [
+            n.get_text() for n in source.select("em")
+        ]
         title = BeautifulSoup(original["title"], "html.parser").get_text(" ")
         assert row["title"] == " ".join(html.unescape(title).split())
         link = original.get("links", {}).get("crossRefLink")
@@ -190,6 +197,66 @@ def test_captured_stamp_pdf_current_provider_and_final_article():
         build_envelope(article), asset_profile="none", doi=DOI, expected_doi=DOI
     )
     assert acceptance.overall == "degraded"
+
+
+@pytest.mark.parametrize(
+    "doi", ["10.1109/TBME.2024.3434477", "10.1109/TIM.2024.3509573"]
+)
+def test_landing_abstract_keeps_its_inline_fields_in_the_article(doi):
+    import re
+
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.providers._ieee_metadata import _parse_landing_metadata
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import build_article_from_fixture
+
+    raw = _parse_landing_metadata(
+        golden_criteria_asset(doi, "landing.html").read_text()
+    )["abstract"]
+    article = article_from_payload(
+        build_article_from_fixture(golden_corpus_fixture_for_doi(doi)).to_dict()
+    )
+    output = article.to_ai_markdown(max_tokens="full_text")
+    for value in (
+        article.metadata.abstract,
+        output.split("**Abstract.**", 1)[1].split("\n\n", 1)[0],
+    ):
+        rendered = BeautifulSoup(MarkdownIt().render(value.strip()), "lxml")
+        assert " ".join(rendered.get_text().split()) == " ".join(
+            BeautifulSoup(raw, "html.parser").get_text().split()
+        )
+        if "<italic" in raw:
+            headings = re.findall(r"<italic\b[^>]*>([^<]+)</i>", raw)
+            assert len(headings) == 5
+            assert [n.get_text() for n in rendered.select("em")] == headings
+        else:
+            uri = BeautifulSoup(raw, "html.parser").uri.get_text()
+            assert rendered.find("a", href=uri).get_text() == uri
+
+
+@pytest.mark.parametrize(
+    "doi",
+    [
+        "10.1109/TCOMM.2024.3395332",
+        "10.1109/TDEI.2024.3373549",
+        "10.1109/TE.2024.3376795",
+        "10.1109/TIM.2024.3509573",
+    ],
+)
+def test_rest_numbered_steps_keep_their_labels_and_nested_items(doi):
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.full_read_assertions import assert_source_list_items
+    from tests.support.replay import build_article_from_fixture
+
+    fixture = golden_corpus_fixture_for_doi(doi)
+    source = BeautifulSoup(fixture.raw_path.read_text().split("?>", 1)[-1], "lxml")
+    body = source.select_one("#article")
+    assert body.select("ol > li[data-list-item-label]")
+    output = build_article_from_fixture(fixture).to_ai_markdown(max_tokens="full_text")
+    rendered = BeautifulSoup(
+        MarkdownIt("commonmark", {"html": True}).render(output), "lxml"
+    )
+    assert_source_list_items(body, rendered)
 
 
 def test_scripted_figure_link_preserves_the_source_image_and_caption(tmp_path):
