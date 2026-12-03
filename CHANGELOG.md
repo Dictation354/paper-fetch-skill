@@ -8,6 +8,12 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.3 - 2026-12-03
+
+- Preserve text and links around equations, algorithm steps, nested lists, and figures in HTML and XML articles. Keep table headers, irregular rows, and notes with their tables.
+- Keep author identifiers and affiliations with the corresponding authors, and preserve reference labels, links, and notes in the bibliography. Advance the extraction revision to 38 so subsequent fetches can refresh older cached articles.
+- Update the Node.js runtime bundled with offline installers to 26.14.0 and the Windows libvips image tool to 8.19.0.
+
 ## 8.4.2 - 2026-12-02
 
 - Verify arXiv paper versions on the official abstract page in the browser, then retrieve the matching HTML. Fetch the PDF when HTML is missing or incomplete. Prefer figures from the matching source archive and download official ancillary files when `all` is selected.
