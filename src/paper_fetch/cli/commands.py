@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Protocol
+from uuid import UUID
 
 from ..artifacts import ArtifactMode
 from ..models.schema import AssetProfile, MaxTokensMode, OutputMode, RenderOptions
@@ -106,6 +107,7 @@ class BatchFetchCommand:
     options: FetchExecutionOptions = FetchExecutionOptions()
     batch_concurrency: int = 1
     batch_results: str | None = None
+    resume_run: UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)

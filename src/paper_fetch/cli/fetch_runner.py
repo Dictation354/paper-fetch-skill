@@ -31,6 +31,7 @@ from ..capability_scope import (
     capability_scopes_for_query,
 )
 from ..config import build_runtime_env, resolve_cli_download_dir
+from ..delivery.batch_resume import load_resumable_record
 from ..delivery.fetch_cache import FetchCache
 from ..delivery.receipts import run_receipt_directory, target_satisfied
 from ..delivery.requests import FetchPaperRequest
@@ -41,6 +42,8 @@ from ..manifest import (
     DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
     ManifestBuilderDependencies,
     ManifestRecord,
+    ManifestResumeSource,
+    build_manifest_request_fingerprint,
 )
 from ..manifest_writer import (
     deterministic_manifest_record_id,
@@ -92,8 +95,10 @@ from .manifest_io import (
     _build_cli_manifest_record,
     _error_payload,
     _formatted_output_filename,
+    _manifest_request_parameters,
     _same_output_path,
     _validate_single_manifest_target,
+    _write_cli_receipt,
     _write_single_failure_manifest,
     exit_code_for_batch_results,
     prepare_output_dir,
@@ -631,10 +636,11 @@ def run_batch_fetch(
     plan = options.output_plan
     queries = list(command.queries)
     deps = manifest_deps or DEFAULT_MANIFEST_BUILDER_DEPENDENCIES
+    active_run_id = run_id or deps.uuid_factory()
     requested_results_path = (
         Path(command.batch_results)
         if command.batch_results
-        else output_dir / "batch-results.jsonl"
+        else output_dir / f"batch-results.{active_run_id}.jsonl"
     )
     effective_tool_version = tool_version or package_version()
     overwrite = plan.overwrite
@@ -644,7 +650,6 @@ def run_batch_fetch(
             "pass a new --batch-results path or rerun with --overwrite"
         )
 
-    active_run_id = run_id or deps.uuid_factory()
     progress = FetchProgress(
         options.progress,
         active_run_id,
@@ -652,10 +657,9 @@ def run_batch_fetch(
         receipt_dir=run_receipt_directory(output_dir, active_run_id)
         if plan.deliver_files
         else None,
+        batch=True,
     )
     controlled = options.control_stdin
-    if controlled:
-        progress.start_control()
     items = [
         CliBatchItem(
             index=index,
@@ -668,7 +672,22 @@ def run_batch_fetch(
     records: dict[int, ManifestRecord] = {}
     records_lock = threading.Lock()
     cancel_event = progress.cancel_all
+    pause_event = progress.pause_event
+    assert pause_event is not None
+    profile_queue_seconds = 0.0
+    browser_execution_seconds = 0.0
+    slot_queue_seconds = 0.0
     duplicates_by_owner: dict[int, tuple[CliBatchItem, ...]] = {}
+
+    def observe_browser_timing(data: Mapping[str, Any]) -> None:
+        nonlocal profile_queue_seconds, browser_execution_seconds, slot_queue_seconds
+        with records_lock:
+            if data.get("stage") in {"executing_browser", "profile_wait_finished"}:
+                profile_queue_seconds += data["queue_seconds"]
+                slot_queue_seconds += data.get("slot_queue_seconds", 0.0)
+            elif data.get("stage") == "browser_finished":
+                browser_execution_seconds += data["execution_seconds"]
+
     with (
         RuntimeContext(
             env=runtime_env,
@@ -691,11 +710,12 @@ def run_batch_fetch(
                 item_context.wiley_navigation_timeouts = navigation_timeouts
 
         for item in items:
-            item_contexts[item.index].progress_callback = (
-                lambda event, data, index=item.index: progress.emit(
-                    event, index, **data
-                )
-            )
+
+            def report_identity(event, data, index=item.index):
+                observe_browser_timing(data)
+                progress.emit(event, index, **data)
+
+            item_contexts[item.index].progress_callback = report_identity
 
         def close_active_contexts() -> None:
             session.close()
@@ -704,7 +724,67 @@ def run_batch_fetch(
             session.fence()
 
         try:
-            with _cooperative_batch_cancel(cancel_event, close_active_contexts):
+            with _cooperative_batch_cancel(
+                cancel_event, close_active_contexts, pause_event=pause_event
+            ):
+                progress.start()
+                if controlled:
+                    progress.start_control()
+
+                if command.resume_run is not None:
+                    parameters = _manifest_request_parameters(
+                        options, output_dir=output_dir
+                    )
+                    for item in items:
+                        if cancel_event.is_set() or pause_event.is_set():
+                            break
+                        previous = load_resumable_record(
+                            output_dir,
+                            command.resume_run,
+                            item.index,
+                            build_manifest_request_fingerprint(
+                                {"query": item.query, "parameters": parameters}
+                            ),
+                            deps,
+                        )
+                        if previous is None:
+                            continue
+                        with progress.lock:
+                            if progress.is_cancelled(item.index):
+                                continue
+                            completed_at = deps.clock()
+                            record = previous.model_copy(
+                                update={
+                                    "tool_version": effective_tool_version,
+                                    "run_id": active_run_id,
+                                    "record_id": deterministic_manifest_record_id(
+                                        active_run_id,
+                                        index=item.index,
+                                        attempt=item.attempt,
+                                    ),
+                                    "attempt": item.attempt,
+                                    "started_at": completed_at,
+                                    "completed_at": completed_at,
+                                    "resumed_from": ManifestResumeSource(
+                                        run_id=previous.run_id,
+                                        record_id=previous.record_id,
+                                    ),
+                                }
+                            )
+                            _write_cli_receipt(
+                                record,
+                                run_receipt_directory(output_dir, active_run_id)
+                                / str(item.index),
+                            )
+
+                            def retained(
+                                _cancelled: bool, record: ManifestRecord = record
+                            ) -> ManifestRecord:
+                                return record
+
+                            records[item.index] = progress.complete(
+                                item.index, retained
+                            )
 
                 def on_identity_completion(
                     event: BatchCompletionEvent[CliBatchItem, CliBatchItem],
@@ -736,8 +816,9 @@ def run_batch_fetch(
                     )
                     records[cancelled_item.index] = record
 
+                identity_queued_at = time.monotonic()
                 prepared_lanes = session.resolve_all(
-                    items,
+                    [item for item in items if item.index not in records],
                     lambda item: _resolve_cli_batch_item_lane(
                         item,
                         context=item_contexts[item.index],
@@ -745,6 +826,7 @@ def run_batch_fetch(
                     max_workers=command.batch_concurrency,
                     completion_callback=on_identity_completion,
                     cancel_event=cancel_event,
+                    pause_event=pause_event,
                     item_cancel_check=(
                         (lambda item: progress.is_cancelled(item.index))
                         if controlled
@@ -761,6 +843,8 @@ def run_batch_fetch(
 
                 auth_failures: dict[Path, Exception] = {}
                 for owner in scheduled_items:
+                    if pause_event.is_set() or cancel_event.is_set():
+                        break
                     if owner.lane_key != "ams":
                         continue
                     active_context = item_contexts[owner.index]
@@ -802,6 +886,7 @@ def run_batch_fetch(
                         data: Mapping[str, Any],
                         indexes: tuple[int, ...] = indexes,
                     ) -> None:
+                        observe_browser_timing(data)
                         for index in indexes:
                             if not progress.is_cancelled(index):
                                 progress.emit(event, index, **data)
@@ -846,6 +931,7 @@ def run_batch_fetch(
                         with records_lock:
                             records[fanout_item.index] = record
 
+                fetch_queued_at = time.monotonic()
                 run_result = run_batch(
                     scheduled_items,
                     lambda item: _run_batch_item(
@@ -865,6 +951,7 @@ def run_batch_fetch(
                     completion_callback=on_completion,
                     result_classifier=_classify_batch_outcome,
                     cancel_event=cancel_event,
+                    pause_event=pause_event,
                     item_cancel_check=(
                         (lambda item: item_contexts[item.index].cancelled)
                         if controlled
@@ -898,6 +985,26 @@ def run_batch_fetch(
             f"refusing to overwrite existing batch results: {requested_results_path}; "
             "pass a new --batch-results path or rerun with --overwrite"
         ) from exc
+    fanout_indexes = {
+        item.index for duplicates in duplicates_by_owner.values() for item in duplicates
+    }
+    scheduler_queue_seconds = sum(
+        result.submitted_at - queued_at
+        for batch, queued_at in (
+            (prepared_lanes, identity_queued_at),
+            (run_result, fetch_queued_at),
+        )
+        for result in batch.results
+        if result.submitted_at is not None and result.item.index not in fanout_indexes
+    )
+    progress.emit(
+        "run_finished",
+        0,
+        scheduler_queue_seconds=scheduler_queue_seconds + slot_queue_seconds,
+        profile_queue_seconds=profile_queue_seconds,
+        browser_execution_seconds=browser_execution_seconds,
+        batch_results_path=str(requested_results_path.resolve()),
+    )
     return exit_code_for_batch_results(ordered_records)
 
 
@@ -942,6 +1049,7 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
             if options.output_plan.deliver_files
             else None,
         )
+        progress.start()
         if options.control_stdin:
             progress.start_control()
         with RuntimeContext(

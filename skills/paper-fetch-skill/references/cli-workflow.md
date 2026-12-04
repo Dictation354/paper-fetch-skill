@@ -100,7 +100,7 @@ for r in lookup:
         )
 ```
 
-逐篇 manifest 和 `receipt.json` 随每个输入的终态保存。重复 DOI 复用抓取并逐项映射。stdout 回执按完成顺序写入本批的 `receipts.jsonl`，最终 manifest 汇总按输入顺序写入本批的 `batch-results.jsonl`。汇总路径冲突时传入新的 `--batch-results` 路径，或显式用 `--overwrite` 覆盖。跨目录先用 `lookup --query-file` 查询已验收全文，保留命中回执，再抓取 `not_found` 项。
+逐篇 manifest 和 `receipt.json` 随每个输入的终态保存。重复 DOI 复用抓取并逐项映射。示例把 stdout 回执按完成顺序写入本批的 `receipts.jsonl`，最终 manifest 汇总按输入顺序原子写入指定的 `batch-results.jsonl`。省略 `--batch-results` 时使用 `<output-dir>/batch-results.<run_id>.jsonl`。汇总路径冲突时传入新路径或显式用 `--overwrite` 覆盖。跨目录先用 `lookup --query-file` 查询已验收全文，保留命中回执，再抓取 `not_found` 项。
 
 统计紧凑回执时用 `target_satisfied` 计算目标满足数，用 `acceptance.has_fulltext` 计算全文数。使用最终 manifest 汇总时，全文字段为 `acceptance.content.has_fulltext`。
 
@@ -114,12 +114,16 @@ for r in lookup:
 
 自动抓取显式传 `--progress text`，即使 stderr 接入管道也显示进度。`executing_browser` 显示排队耗时，`browser_finished` 同时显示排队和执行耗时。Wiley TDM 和 Copernicus 直连 PDF 的下载、转换耗时及转换缓存状态见逐篇诊断。`--progress jsonl` 将 protocol 1 事件写入 stderr。`--control-stdin` 需同时启用 JSONL 进度，取消命令详见 CLI 契约。正常 profile 等待没有排队超时。
 
-宿主有硬超时时，将批量命令的 `--progress text` 改为 `--progress jsonl --control-stdin`，保持 stdin 打开并从 stderr 的 `run_started` 事件取得 `run_id`。在硬超时前把下面的命令作为单行 JSON 写入子进程 stdin 并刷新。可将 `index` 换成单篇序号。
+宿主有硬超时时，将批量命令的 `--progress text` 改为 `--progress jsonl --control-stdin`，从 stderr 的 `run_started` 取得 `run_id`。在硬超时前把暂停命令作为单行 JSON 写入子进程 stdin 并刷新，给在途请求留出落盘时间。
 
 ```json
-{"protocol_version":1,"run_id":"<run_id>","command":"cancel","index":null}
+{"protocol_version":1,"run_id":"<run_id>","command":"pause","index":null}
 ```
 
-让子进程完成取消落盘。用 `<output-dir>/.paper-fetch-results/<run_id>/<index>/receipt.json` 读取各项已写入的回执。使用文本进度时，`receipts=…` 会给出运行目录。
+收到 `pause_response` 的 `pausing` 后可关闭 stdin。未派发项写入 `aborted` 回执，原因码为 `batch_paused`。用 `<output-dir>/.paper-fetch-results/<run_id>/<index>/receipt.json` 读取已落盘项。Linux 和 macOS 也可向批量进程发 `SIGUSR1` 暂停。要取消整个批次或单篇，发送 `cancel` 并使用 `index: null` 或对应序号。显式取消及 `SIGINT`、`SIGTERM` 可以中断在途请求。
+
+续跑时保留原查询文件的顺序、原输出目录和抓取参数，追加 `--resume-run <run_id>`。符合原请求且文件校验通过的项直接复用，并以 `resumed_from` 关联旧记录。续跑使用新批次 ID。损坏、缺失和请求不匹配的项照常获取，同名主文件沿用 `--overwrite` 规则。
+
+批次汇总写入后，`run_finished` 给出汇总文件路径及累计的调度等待、profile 等待和浏览器执行秒数。Science 等待 profile 时仍占一个 provider 名额，其他 provider 可使用释放的全局槽。
 
 读取输出被截断时，根据实际返回范围续读。

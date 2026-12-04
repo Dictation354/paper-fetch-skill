@@ -18,6 +18,7 @@ from ..models import (
     Quality,
     SemanticLosses,
 )
+from ..models.schema import SupplementaryDiscoveryStatus
 from ..provider_catalog import (
     acquisition_matches_provider_route,
     compile_route_execution_policy,
@@ -187,6 +188,7 @@ class AssetAcceptanceSummary(_AcceptanceModel):
     requested: bool
     profile: AcceptanceAssetProfile = "unknown"
     audited: bool = False
+    discovery_status: SupplementaryDiscoveryStatus | None = None
     expected: int | None = Field(default=None, ge=0)
     discovered: int = Field(default=0, ge=0)
     attempted: int = Field(default=0, ge=0)
@@ -1057,7 +1059,7 @@ def _evaluate_supplementary_acceptance(
     codes = tuple(
         dict.fromkeys(
             str(item.get("reason") or "asset_download_failure")
-            for item in result.asset_failures
+            for item in [*result.asset_failures, *result.discovery_failures]
         )
     )
     identity = _identity_facet(
@@ -1089,6 +1091,7 @@ def _evaluate_supplementary_acceptance(
         requested=True,
         profile="all",
         audited=result.discovery_complete,
+        discovery_status=result.discovery_status,
         expected=len(result.assets) if result.discovery_complete else None,
         discovered=len(result.assets),
         attempted=min(len(result.assets), local + failed),

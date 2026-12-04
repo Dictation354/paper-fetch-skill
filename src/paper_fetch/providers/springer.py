@@ -8,7 +8,7 @@ import urllib.parse
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from time import perf_counter
+from time import monotonic, perf_counter
 from typing import Any, cast
 
 from bs4 import BeautifulSoup, Tag
@@ -225,6 +225,11 @@ def _raise_for_springer_paywall(html_text, **kwargs):
     if isinstance(html_text, bytes):
         html_text = html_text.decode("utf-8", errors="replace")
     return raise_for_paywall(_springer_dom.access_check_html(html_text), **kwargs)
+
+
+def springer_cookie_error(url: str) -> bool:
+    query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+    return "cookies_not_supported" in query.get("error", [])
 
 
 def _springer_html_failure_code(reason: str | None) -> str:
@@ -799,68 +804,65 @@ class SpringerClient(ProviderClient):
         landing_url: str,
         *,
         context: RuntimeContext,
+        discovery_deadline: float | None = None,
     ) -> tuple[Mapping[str, Any], str]:
-        context.initialize_deadline(DEFAULT_FULLTEXT_TIMEOUT_SECONDS)
-        # Production constructs the concrete transport. Test/plugin transports
-        # subclass it to retain the existing deterministic request seam.
-        if type(self.transport) is not HttpTransport:
-            try:
-                response, request_url = fetch_landing_response(
-                    landing_url,
-                    transport=self.transport,
-                    headers=self._headers(),
-                    timeout=max(
-                        1,
-                        int(
-                            math.ceil(
-                                context.remaining_seconds(
-                                    DEFAULT_FULLTEXT_TIMEOUT_SECONDS
-                                )
-                            )
-                        ),
-                    ),
-                    max_redirects=5,
-                    retry_on_transient=True,
-                )
-                return response, landing_response_url(response, request_url)
-            except RequestFailure as exc:
-                _raise_for_springer_paywall(
-                    exc.body, source_url=str(exc.url or landing_url), provider=self.name
-                )
-                raise map_request_failure(exc) from exc
+        if discovery_deadline is None:
+            context.initialize_deadline(DEFAULT_FULLTEXT_TIMEOUT_SECONDS)
         try:
             for attempt in range(2):
-                timeout = max(
-                    1,
-                    int(
-                        math.ceil(
-                            context.remaining_seconds(DEFAULT_FULLTEXT_TIMEOUT_SECONDS)
+                remaining = context.remaining_seconds(
+                    DEFAULT_FULLTEXT_TIMEOUT_SECONDS
+                    if discovery_deadline is None
+                    else discovery_deadline - monotonic()
+                )
+                timeout = max(1, math.ceil(remaining))
+                # Explicitly injected transports retain the deterministic request seam.
+                if type(self.transport) is not HttpTransport:
+                    response, request_url = fetch_landing_response(
+                        landing_url,
+                        transport=self.transport,
+                        headers=self._headers(),
+                        timeout=timeout,
+                        max_redirects=5,
+                        retry_on_transient=True,
+                    )
+                else:
+                    opener = build_cookie_seeded_opener(
+                        [],
+                        headers=self._headers(),
+                        timeout=timeout,
+                        cancel_check=context.cancel_check,
+                        force=True,
+                    )
+                    if opener is None:  # pragma: no cover - force=True is invariant.
+                        raise RuntimeError(
+                            "Springer cookie-aware opener was not created."
                         )
-                    ),
-                )
-                opener = build_cookie_seeded_opener(
-                    [],
-                    headers=self._headers(),
-                    timeout=timeout,
-                    cancel_check=context.cancel_check,
-                    force=True,
-                )
-                if opener is None:  # pragma: no cover - force=True is invariant.
-                    raise RuntimeError("Springer cookie-aware opener was not created.")
-                response = request_with_opener(
-                    opener,
-                    landing_url,
-                    headers=self._headers(),
-                    timeout=timeout,
-                    failure_label="Springer landing page",
-                    cancel_check=context.cancel_check,
-                )
-                final_url = landing_response_url(response, landing_url)
-                query = urllib.parse.parse_qs(urllib.parse.urlsplit(final_url).query)
-                if attempt == 1 or "cookies_not_supported" not in query.get(
-                    "error", []
+                    response = request_with_opener(
+                        opener,
+                        landing_url,
+                        headers=self._headers(),
+                        timeout=timeout,
+                        failure_label="Springer landing page",
+                        cancel_check=context.cancel_check,
+                    )
+                    request_url = landing_url
+                final_url = landing_response_url(response, request_url)
+                if (
+                    attempt == 1
+                    or not springer_cookie_error(final_url)
+                    or (
+                        discovery_deadline is None
+                        and type(self.transport) is not HttpTransport
+                    )
+                    or (
+                        discovery_deadline is not None
+                        and monotonic() >= discovery_deadline
+                    )
                 ):
                     return response, final_url
+                if discovery_deadline is not None:
+                    continue
                 _raise_for_springer_paywall(
                     _springer_dom.decode_html(
                         response["body"],
@@ -876,9 +878,13 @@ class SpringerClient(ProviderClient):
                 "Springer direct HTML retrieval exhausted the request deadline.",
             ) from exc
         except RequestFailure as exc:
+            if discovery_deadline is not None:
+                raise
             _raise_for_springer_paywall(
                 exc.body, source_url=str(exc.url or landing_url), provider=self.name
             )
+            if type(self.transport) is not HttpTransport:
+                raise map_request_failure(exc) from exc
             raise map_request_failure(
                 exc, provider=self.name, stage="fulltext"
             ).with_updates(route="direct_html") from exc

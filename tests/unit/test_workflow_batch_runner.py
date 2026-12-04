@@ -56,6 +56,33 @@ def test_batch_runner_keeps_ordered_results_and_separate_completion_events() -> 
     assert [item[:2] for item in progress] == [(1, 1), (2, 2), (3, 3)]
 
 
+def test_pause_preserves_a_lane_cooldown_and_stops_other_dispatches() -> None:
+    pause = threading.Event()
+
+    def worker(lane: str) -> str:
+        pause.set()
+        return lane
+
+    result = run_batch(
+        ["science", "science", "springer"],
+        worker,
+        lane_key=lambda lane: lane,
+        pause_event=pause,
+        result_classifier=lambda _: BatchFailure(
+            RATE_LIMITED, "Rate limited", retry_after_seconds=7, rate_limited=True
+        ),
+    )
+    owner, cooled, paused = result.results
+    assert result.stopped and not result.cancelled
+    assert owner.was_submitted
+    assert owner.status == BatchItemStatus.RATE_LIMITED
+    assert not cooled.was_submitted and cooled.failure is not None
+    assert cooled.failure.reason_code == RATE_LIMITED
+    assert cooled.failure.retry_after_seconds == 7
+    assert not paused.was_submitted and paused.failure is not None
+    assert paused.failure.reason_code == "batch_paused"
+
+
 def test_batch_runner_enforces_global_and_per_lane_worker_limits() -> None:
     active = 0
     max_active = 0

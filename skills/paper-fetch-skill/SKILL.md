@@ -55,8 +55,8 @@ paper-fetch fetch --progress text --target supplementary --query DOI --output-di
 ## 参数与边界
 
 - 尊重用户明确的来源、路径、资产范围及覆盖授权。默认预设只补全未指定选项。
-- 建库从逐篇回执或最终 `batch-results.jsonl` 读取，按 DOI、已验证规范 URL、最后按 manifest 路径识别论文，保留实际获取状态。普通目录扫描排除 `.paper-fetch-results`，避免重复计入正文快照。
-- 同一任务的同出版社 DOI 一起交给 `--query-file`，由批内调度安排名额。宿主有硬超时时，用 `--progress jsonl --control-stdin` 在超时前发出协作取消，再用 `run_id` 打开已落盘的回执。命令见[进度与取消](references/cli-workflow.md#进度与取消)。
+- 建库从逐篇回执或最终批次 JSONL 读取，按 DOI、已验证规范 URL、最后按 manifest 路径识别论文，保留实际获取状态。普通目录扫描排除 `.paper-fetch-results`，避免重复计入正文快照。
+- 同一任务的同出版社 DOI 一起交给 `--query-file`，由批内调度安排名额。宿主有硬超时时，用 `--progress jsonl --control-stdin` 提前暂停派发，让在途项完成落盘。用原清单和原输出目录传 `--resume-run <run_id>` 续跑。命令见[进度与取消](references/cli-workflow.md#进度与取消)。
 - 仅解析用 `paper-fetch resolve --query ...`；仅探测用 `paper-fetch check --query ...`，都支持 query-file；探测不自动升级为抓取。
 - 依据 `target_satisfied`、acceptance 和实际文件判断交付，`status` 只表示任务生命周期。依据 acceptance 判断全文、摘要、元数据及降级。全文降级结果仍可成功；仅摘要、元数据或失败退出码为 1，保留文件回执；参数错误为 2。
 - AMS 联网正文、附件和补图必须先有 `paper-fetch auth ams` 成功且原生 profile 重开验证通过的状态。交互 CLI 缺少状态时先认证再继续；非交互及 `--control-stdin` 返回 `auth_required`。兼容缓存和已有本地文件可直接复用；resolve/check 不自动认证。

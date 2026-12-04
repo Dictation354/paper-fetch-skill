@@ -6,6 +6,7 @@ import argparse
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal, cast
+from uuid import UUID
 
 from ..artifacts import ArtifactMode
 from ..auth import browser_auth_provider_names
@@ -147,7 +148,7 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
         "--control-stdin",
         action="store_true",
         default=False,
-        help="Read cooperative cancellation commands from stdin (requires --progress jsonl).",
+        help="Read cooperative pause and cancellation commands from stdin (requires --progress jsonl).",
     )
     parser.add_argument(
         "--preset",
@@ -188,7 +189,13 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--batch-results",
         default=None,
-        help="JSONL summary path for --query-file batch mode. Defaults to <output-dir>/batch-results.jsonl.",
+        help="JSONL summary path for --query-file batch mode. Defaults to <output-dir>/batch-results.<run_id>.jsonl.",
+    )
+    parser.add_argument(
+        "--resume-run",
+        type=UUID,
+        metavar="UUID",
+        help="Reuse verified results of this run from the same --output-dir in batch mode.",
     )
     parser.add_argument(
         "--manifest",
@@ -634,6 +641,10 @@ def resolve_fetch_options(
         )
     if not batch_mode and ns.batch_results:
         raise CliUsageError("--batch-results requires --query-file.", command="fetch")
+    if ns.resume_run is not None and (not batch_mode or output_dir is None):
+        raise CliUsageError(
+            "--resume-run requires --query-file and --output-dir.", command="fetch"
+        )
 
     primary_output_to_output_dir = batch_mode or not output_is_explicit
     save_output_copy = (
@@ -702,6 +713,7 @@ def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
                 options=options,
                 batch_concurrency=int(ns.batch_concurrency),
                 batch_results=ns.batch_results,
+                resume_run=ns.resume_run,
             )
         assert ns.query is not None
         return SingleFetchCommand(

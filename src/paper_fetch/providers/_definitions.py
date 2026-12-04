@@ -1175,7 +1175,7 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             official=True,
             domains=("tandfonline.com", "www.tandfonline.com"),
             domain_suffixes=("tandfonline.com",),
-            doi_prefixes=("10.1080/",),
+            doi_prefixes=("10.1080/", "10.3402/tellusb."),
             publisher_aliases=(
                 "taylor & francis",
                 "taylor & francis group",

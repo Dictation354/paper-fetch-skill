@@ -198,6 +198,11 @@ class ManifestOutputArtifact(_ManifestModel):
         return self
 
 
+class ManifestResumeSource(_ManifestModel):
+    run_id: UUID
+    record_id: UUID
+
+
 class ManifestRecord(_ManifestModel):
     """One versioned fetch result record."""
 
@@ -217,6 +222,7 @@ class ManifestRecord(_ManifestModel):
     warnings: tuple[str, ...]
     error: ManifestError | None
     output_artifacts: tuple[ManifestOutputArtifact, ...]
+    resumed_from: ManifestResumeSource | None = None
 
     @model_validator(mode="after")
     def validate_derived_fields(self) -> ManifestRecord:
@@ -485,6 +491,9 @@ def build_manifest_record(
             reason=(
                 "No supplementary materials were found after complete discovery."
                 if acceptance.fetch.code == "no_result"
+                else envelope.supplementary.discovery_failures[0]["message"]
+                if envelope.supplementary is not None
+                and envelope.supplementary.discovery_failures
                 else "Supplementary acquisition failed; see individual material failures."
             ),
         )

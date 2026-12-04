@@ -4939,6 +4939,13 @@
         "reason": "最小片段和边界 mock 验证当前迁移行为。"
       }
     },
+    "tests/integration/test_cli_batch_resume.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Real CLI batch signals, JSONL control, Science profile lease and verified resume",
+        "reason": "真实子进程和文件锁验证调度及交付，采集使用可控响应。"
+      }
+    },
     "tests/integration/test_cli_receipts.py": {
       "default": {
         "kind": "mechanism",

@@ -41,7 +41,7 @@ provider 能力、API 约束、路由和 waterfall 的文档说明集中在本�
 | `acs` | 依赖 Crossref routing | `selected-browser Silverchair HTML -> browser-seeded publisher PDF/ePDF with browser-navigation direct PDF preflight -> provider-managed abstract_only` | HTML 路线支持 `none` / `body` / `all`，识别当前 `.article-body` / `.widget-ArticleFulltext`、`.fig.fig-section`、`.ref-list` 和 `.widget-ArticleDataSupplements`；PDF/ePDF fallback 在 `body/all` 且允许落盘时提取 PDF 图片到 `<doi>_assets/` | 中 | ACS 通过 `10.1021/` DOI、用户指定的 `www.acs.org` 域和实际文章 host `pubs.acs.org` 路由，公开 source 为 `acs` |
 | `iop` | Crossref routing | selected-browser article HTML -> browser-seeded IOP PDF -> provider-managed abstract_only -> metadata fallback | HTML body figures plus two-stage supplementary downloads; PDF fallback assets | 中 | IOP uses 10.1088/ routing; Radware/hCaptcha pages are rejected; public sources only `iop_html` / `iop_pdf`; no IOP XML/TDM route is registered |
 | `aip` | 依赖 Crossref routing | `selected-browser AIP article HTML -> browser-seeded AIP PDF -> provider-managed abstract_only -> metadata fallback` | HTML 路线支持 `none` / `body` / `all`，优先最大宽度的官方 Silverchair `srcset` rendition；PDF fallback 在 `body/all` 且允许落盘时提取 PDF 图片到 `<doi>_assets/` | 中 | AIP 通过 `10.1063/` DOI 和 `pubs.aip.org` 路由；HTML 成功公开 `aip_html`，PDF fallback 公开 `aip_pdf`；官方未暴露原图时保留预览并给出机器原因 |
-| `tandf` | Crossref merge + `tandfonline.com`/`10.1080/` routing | `selected-browser Taylor & Francis article HTML -> browser-seeded PDF -> provider-managed abstract_only -> metadata fallback` | HTML supports `none` / `body` / `all`; official CMS preview remains auditable when no original is exposed; PDF fallback is text-first | 中 | HTML success publishes `tandf_html`, PDF fallback publishes `tandf_pdf`; no XML/TDM route |
+| `tandf` | Crossref merge + `tandfonline.com` / `10.1080/` / `10.3402/tellusb.` routing | `selected-browser Taylor & Francis article HTML -> browser-seeded PDF -> provider-managed abstract_only -> metadata fallback` | HTML supports `none` / `body` / `all`; official CMS preview remains auditable when no original is exposed; PDF fallback is text-first | 中 | HTML success publishes `tandf_html`, PDF fallback publishes `tandf_pdf`; no XML/TDM route |
 
 说明：
 
@@ -324,6 +324,7 @@ resolve
   - 优先抓取 publisher landing HTML，不足正文时再走 direct HTTP PDF。
   - 优先使用 merged metadata 中的 `landing_page_url`，缺失时回退 DOI 解析。
   - 对外 provider/source 保持 `springer`、`springer_html`、`springer_pdf` 不变；内部先用 `springer_site_family_profile()` 将 route 分类为 `nature`、`springerlink` 或 `bmc`，并把 family 写入 diagnostics，避免三类站点逻辑继续以隐式条件混合。
+  - 独立附件任务复用正文入口的 cookie-aware HTTP 请求。在附件发现预算内遇到 `cookies_not_supported` 时重试一次，仍无法核验同篇附件区时沿用浏览器回退。未核验成功时记 `discovery_status=incomplete`，已核对身份和文章归属的材料继续交付。官方附件区经核实只有现有规则排除的同行评审文件时记 `peer_review_only`。
   - HTML 成功时公开 `source="springer_html"`；PDF fallback 成功时公开 `source="springer_pdf"`。
   - Nature Extended Data Table / Figure 归入 supplementary scope：`body` 不为扩展表抓取表格页或生成缺失占位符，`all` 才补全并下载扩展表图；展示图表编号不必等于 URL 页面序号。老版 `Figa_ESM` 表图须匹配表格页标题、论文回链、图片中的论文 DOI 和表格内容容器。表格图片保留图片形式及对应 Markdown 引用，扩展图复用已发现图片 URL 与现有图片下载流程；已发现而未取得的扩展资产保留来源和结构化失败证据，进入统一验收。
   - Nature/Springer 的 `Client Challenge` 与 `_fs-ch-` 壳页按 access boundary fail closed，不会生成 provisional abstract/metadata article；若 direct PDF 也不可用，最终保留 `no_access`。
@@ -926,7 +927,7 @@ Wiley、AMS 等 provider 的显式 profile 变量由[浏览器后端说明](brow
 <a id="tandf"></a>
 ### Taylor & Francis Online
 
-- routing: 通过 `10.1080/` DOI prefix、`tandfonline.com` domain suffix，以及 Taylor & Francis / Informa UK Limited publisher alias 命中；`taylorfrancis.com` 图书站不会仅凭相似名称误路由。
+- 路由识别 `10.1080/`、Tellus B 历史 DOI 前缀 `10.3402/tellusb.`、`tandfonline.com` 域名后缀及 Taylor & Francis / Informa UK Limited 出版者别名。历史 DOI 规则只覆盖 Tellus B。Crossref 的原始 DOI 和出版者随元数据保留，全文使用现有 HTML、PDF 回退和身份验收。
 - waterfall: selected-browser 依次尝试同站 landing、`/doi/full/{doi}`、`/doi/abs/{doi}` 与 `/doi/{doi}`；完整正文不可用时尝试 browser-seeded `/doi/epdf/{doi}` / `/doi/pdf/{doi}`，再进入 provider-managed `abstract_only`，最后 metadata fallback。challenge、登录或购买页面没有正文时 fail closed；已经稳定出现实质正文时，页面中残留的 Cloudflare script 不单独否定正文。
 - table rendering: T&F 动态 table viewer 不把数据直接放在初始 DOM。正文 readiness 通过后，provider hook 将当前文章页明确给出的 `/action/downloadTable?...downloadType=CSV` 同源链接按每批 24 表处理，批内固定并发 4、每表 2 秒，并持续到全部已发现表完成或页面准备总 deadline 到期；控件属性每批一次读取，结果按输入顺序每批一次注入 DOM，保留逐项失败统计。失败表继续分批读取页面已加载的 `tandf.tfviewerdata.tables` 同页 payload，不产生跨站请求。deadline 中断会标记 `timed_out/truncated` 并记录未完成数；两条路径都保留每表字符、1000 行和 100 列上限。离线 replay 会复用捕获页中的全部同页 payload 恢复 `rowspan` / `colspan` 与表格脚注，再交给共享表格归一化器生成多级 Markdown 表头。失败只写 trace，不尝试绕过访问控制。
 - asset_profile: 默认 `body` 保留并可下载正文 figures；文章正文范围内由 `tandfonline.com/cms/asset/` 提供的官方 figure rendition 明确标记为 accepted preview，使 500×175 这类真实宽图不因共享宽高阈值误报保真度降级；`all` 额外接受当前文章范围内的官方 `/action/downloadSupplement` 附件。共享下载器支持 T&F 常见的 DOC/DOCX supplementary；`none` 不下载资产。成功归档的正文图片改写为本地路径。PDF fallback 在 `body/all` 且允许落盘时继续复用共享 PDF 图片提取。

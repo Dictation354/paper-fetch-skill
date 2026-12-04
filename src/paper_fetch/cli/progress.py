@@ -1,4 +1,4 @@
-"""CLI progress reporting and cooperative cancellation channels."""
+"""CLI progress reporting and cooperative pause and cancellation channels."""
 
 from __future__ import annotations
 
@@ -22,13 +22,20 @@ class FetchProgress:
     """CLI JSONL/text events and the opt-in stdin control channel (protocol 1)."""
 
     def __init__(
-        self, mode: str, run_id: UUID, count: int, *, receipt_dir: Path | None = None
+        self,
+        mode: str,
+        run_id: UUID,
+        count: int,
+        *,
+        receipt_dir: Path | None = None,
+        batch: bool = False,
     ) -> None:
         self.mode = (
             ("text" if sys.stderr.isatty() else "none") if mode == "auto" else mode
         )
         self.run_id = str(run_id)
         self.cancel_all = threading.Event()
+        self.pause_event = threading.Event() if batch else None
         self.cancelled: set[int] = set()
         self.terminal: dict[int, ManifestRecord] = {}
         self.count = count
@@ -37,8 +44,10 @@ class FetchProgress:
         self.lock = threading.RLock()
         self.last_assets: dict[int, float] = {}
         self.receipt_dir = receipt_dir
-        self.emit("run_started", 0, total=count)
-        for index in range(1, count + 1):
+
+    def start(self) -> None:
+        self.emit("run_started", 0, total=self.count)
+        for index in range(1, self.count + 1):
             self.emit("stage", index, stage="queued")
 
     def emit(self, event: str, index: int, **data: Any) -> None:
@@ -97,6 +106,12 @@ class FetchProgress:
                             detail += f" queue={data['queue_seconds']:.3f}s"
                         if "execution_seconds" in data:
                             detail += f" execution={data['execution_seconds']:.3f}s"
+                    if event == "run_finished":
+                        detail += (
+                            f" scheduler={data['scheduler_queue_seconds']:.3f}s"
+                            f" profile={data['profile_queue_seconds']:.3f}s"
+                            f" browser={data['browser_execution_seconds']:.3f}s"
+                        )
                 print(
                     f"[{index}/{self.count}] {detail}",
                     file=sys.stderr,
@@ -129,23 +144,35 @@ class FetchProgress:
                 self.emit("cancel_response", 0, status="invalid_command")
                 return
             index = value.get("index")
+            command = value.get("command")
+            pause = command == "pause"
+            response = "pause_response" if pause else "cancel_response"
             if (
                 type(value.get("protocol_version")) is not int
                 or value.get("protocol_version") != 1
                 or "index" not in value
-                or value.get("command") != "cancel"
+                or command not in ("cancel", "pause")
+                or (pause and (index is not None or self.pause_event is None))
                 or (
                     index is not None
                     and (type(index) is not int or not 1 <= index <= self.count)
                 )
             ):
-                self.emit("cancel_response", 0, status="invalid_command")
+                self.emit(response, 0, status="invalid_command")
                 return
             if value.get("run_id") != self.run_id:
-                self.emit("cancel_response", index or 0, status="stale_run")
+                self.emit(response, index or 0, status="stale_run")
                 return
             if index in self.terminal or len(self.terminal) == self.count:
-                self.emit("cancel_response", index or 0, status="already_finished")
+                self.emit(response, index or 0, status="already_finished")
+                return
+            if pause:
+                assert self.pause_event is not None
+                if self.cancel_all.is_set():
+                    self.emit(response, 0, status="cancelling")
+                else:
+                    self.pause_event.set()
+                    self.emit(response, 0, status="pausing")
                 return
             if index is None:
                 self.cancel_all.set()
@@ -170,7 +197,9 @@ class FetchProgress:
             pass
         finally:
             with self.lock:
-                if len(self.terminal) != self.count:
+                if len(self.terminal) != self.count and not (
+                    self.pause_event is not None and self.pause_event.is_set()
+                ):
                     self.cancel_all.set()
 
     def start_control(self) -> None:
@@ -183,6 +212,8 @@ class FetchProgress:
 def _cooperative_batch_cancel(
     cancel_event: threading.Event,
     close_active_contexts: Callable[[], None],
+    *,
+    pause_event: threading.Event | None = None,
 ) -> Iterator[None]:
     if threading.current_thread() is not threading.main_thread() or not hasattr(
         signal, "SIGINT"
@@ -193,9 +224,19 @@ def _cooperative_batch_cancel(
     signals = [signal.SIGINT]
     if hasattr(signal, "SIGTERM"):
         signals.append(signal.SIGTERM)
+    pause_signal = (
+        getattr(signal, "SIGUSR1", None)
+        if pause_event is not None and sys.platform in {"linux", "darwin"}
+        else None
+    )
+    if pause_signal is not None:
+        signals.append(pause_signal)
     previous_handlers = {number: signal.getsignal(number) for number in signals}
 
-    def handle_interrupt(_signum: int, _frame: Any) -> None:
+    def handle_interrupt(signum: int, _frame: Any) -> None:
+        if signum == pause_signal and pause_event is not None:
+            pause_event.set()
+            return
         if cancel_event.is_set():
             close_active_contexts()
             raise KeyboardInterrupt

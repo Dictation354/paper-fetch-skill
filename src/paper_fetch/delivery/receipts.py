@@ -418,6 +418,7 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
                     name: error.get(name)
                     for name in (
                         "status",
+                        "code",
                         "reason",
                         "provider",
                         "route",
@@ -426,7 +427,8 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
                         "error_category",
                         "retryable",
                     )
-                    if name != "error_category" or error.get(name) is not None
+                    if name not in {"code", "error_category"}
+                    or error.get(name) is not None
                 }
             )
             if error is not None
@@ -452,6 +454,11 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
         ),
         "body_path": str(Path(body.path).expanduser().resolve()) if body else None,
         "manifest_path": str(manifest.resolve()),
+        **(
+            {"resumed_from": record.resumed_from.model_dump(mode="json")}
+            if record.resumed_from is not None
+            else {}
+        ),
         "diagnostic_paths": paths("diagnostic"),
         "image_index_path": next(iter(paths("image_index")), None),
         "section_index_path": (

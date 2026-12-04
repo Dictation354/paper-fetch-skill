@@ -396,6 +396,19 @@ def _build_cli_manifest_record(
         trace = None
         candidate_count = 0
         artifacts = _manifest_output_artifacts(options, result)
+        if plan.deliver_files:
+            local_paths = (
+                (asset.path for asset in envelope.article.assets)
+                if envelope.article is not None
+                else (asset.get("path") for asset in envelope.supplementary.assets)
+                if envelope.supplementary is not None
+                else ()
+            )
+            artifacts += tuple(
+                ManifestOutputArtifactSpec(path=str(path), kind="local_asset")
+                for path in local_paths
+                if path
+            )
     else:
         envelope = None
         if error_payload is not None:
@@ -487,18 +500,28 @@ def _build_cli_manifest_record(
     if requested_manifest:
         _write_single_cli_manifest(requested_manifest, record, overwrite=plan.overwrite)
     if delivery_dir is not None:
-        path = delivery_dir / "manifest.json"
-        write_manifest_record(path, record, overwrite=True)
-        receipt_line = (
-            json.dumps(receipt_from_record(record, path), ensure_ascii=False) + "\n"
+        _write_cli_receipt(
+            record,
+            delivery_dir,
+            emit=not (plan.output_is_explicit and plan.output == "-"),
         )
-        ArtifactStore.from_download_dir(delivery_dir).write_text_file(
-            delivery_dir / "receipt.json", receipt_line
-        )
-        if not (plan.output_is_explicit and plan.output == "-"):
-            sys.stdout.write(receipt_line)
-            sys.stdout.flush()
     return record
+
+
+def _write_cli_receipt(
+    record: ManifestRecord, delivery_dir: Path, *, emit: bool = True
+) -> None:
+    path = delivery_dir / "manifest.json"
+    write_manifest_record(path, record, overwrite=True)
+    receipt_line = (
+        json.dumps(receipt_from_record(record, path), ensure_ascii=False) + "\n"
+    )
+    ArtifactStore.from_download_dir(delivery_dir).write_text_file(
+        delivery_dir / "receipt.json", receipt_line
+    )
+    if emit:
+        sys.stdout.write(receipt_line)
+        sys.stdout.flush()
 
 
 def _write_single_cli_manifest(
@@ -553,6 +576,7 @@ def _write_single_failure_manifest(
             if command.options.output_plan.deliver_files
             else None,
         )
+        progress.start()
     with progress.lock:
         if progress.is_cancelled(1):
             error = RequestCancelledError("Request cancelled.")

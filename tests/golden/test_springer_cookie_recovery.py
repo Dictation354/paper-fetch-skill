@@ -1,10 +1,25 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
+import pytest
+from bs4 import BeautifulSoup
+
+from paper_fetch import cli, service
+from paper_fetch.cli import fetch_runner
+from paper_fetch.delivery.acceptance_payloads import compact_acceptance_payload
 from paper_fetch.http import HttpTransport
-from paper_fetch.providers import springer
+from paper_fetch.manifest import parse_manifest_record
+from paper_fetch.models.codec import envelope_from_payload
+from paper_fetch.providers import springer, supplementary
+from paper_fetch.providers.base import ProviderFailure
+from paper_fetch.providers.browser_runtime import BrowserRuntimeFailure
+from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.runtime import RuntimeContext
+from paper_fetch.workflow import supplementary as supplementary_workflow
 from tests.golden_criteria import golden_criteria_asset
 
 BRIEFING_DOI = "10.1038/s41561-022-00983-6"
@@ -80,3 +95,173 @@ def test_springer_cookie_recovery_stays_on_html_and_preserves_article_type() -> 
     assert article.metadata.article_type == "Research Briefing"
     assert "empty_authors" not in article.quality.flags
     pdf_fallback.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("scenario", "discovery_status", "expected_assets"),
+    [
+        ("archived", "complete", 1),
+        ("peer_review", "peer_review_only", 0),
+        ("empty", "empty", 0),
+        ("retry", "complete", 1),
+        ("verified_cookie_section", "complete", 1),
+        ("browser_recovery", "complete", 1),
+        ("missing_scope", "incomplete", 0),
+        ("verified_link", "incomplete", 1),
+    ],
+)
+def test_springer_supplementary_cli_discovery_replays_official_scope(
+    scenario, discovery_status, expected_assets, monkeypatch, capsys, tmp_path
+):
+    doi = "10.1038/s43247-024-01295-w"
+    url = f"https://www.nature.com/articles/{doi}"
+    cookie_url = f"{url}?error=cookies_not_supported&code=fixture-cookie-token"
+    archived = golden_criteria_asset(doi, "original.html").read_bytes()
+    soup = BeautifulSoup(archived, "lxml")
+    peer = soup.select_one(
+        '[data-test="supp-info-link"][data-track-label="peer review file"]'
+    )
+    material = soup.select_one(
+        '[data-test="supp-info-link"][data-track-label="supplementary information"]'
+    )
+    assert peer is not None and material is not None
+    peer_url = str(peer["href"])
+    assert peer_url.endswith("43247_2024_1295_MOESM1_ESM.pdf")
+    material_url = str(material["href"])
+    assert material_url.endswith("43247_2024_1295_MOESM2_ESM.pdf")
+    title = soup.select_one('meta[name="citation_title"]')["content"]
+    metadata = {"doi": doi, "title": title, "landing_page_url": url}
+    # The variants change only the captured source's attachment region.
+    if scenario in {
+        "peer_review",
+        "empty",
+        "missing_scope",
+        "verified_link",
+        "browser_recovery",
+    }:
+        if scenario in {"peer_review", "empty"}:
+            material.find_parent(class_="c-article-supplementary__item").decompose()
+            if scenario == "empty":
+                peer.find_parent(class_="c-article-supplementary__item").decompose()
+        else:
+            if scenario == "verified_link":
+                # Keep the original attachment control under the article as a
+                # standalone link while removing the surrounding official inventory.
+                soup.select_one("article").append(material.extract())
+            elif scenario == "missing_scope":
+                soup.body.append(material.extract())
+            soup.select_one('[data-test="supplementary-info"]').find_parent(
+                "section"
+            ).decompose()
+        variant = str(soup).encode()
+    else:
+        variant = archived
+
+    retry = scenario in {
+        "retry",
+        "verified_cookie_section",
+        "browser_recovery",
+        "missing_scope",
+        "verified_link",
+    }
+    first = _response(url=cookie_url, body=variant)
+    final = _response(
+        url=cookie_url if retry and scenario != "retry" else url,
+        body=variant,
+    )
+    opener = mock.Mock(return_value=object())
+    request = mock.Mock(side_effect=[first, final] if retry else [final])
+    monkeypatch.setattr(springer, "build_cookie_seeded_opener", opener)
+    monkeypatch.setattr(springer, "request_with_opener", request)
+
+    browser = mock.Mock(
+        return_value=SimpleNamespace(
+            final_url=url,
+            html=archived.decode(),
+            response_status=200,
+            response_headers={"content-type": "text/html"},
+            browser_context_seed={},
+        ),
+        side_effect=None
+        if scenario == "browser_recovery"
+        else BrowserRuntimeFailure("not_configured", "Browser unavailable in replay.")
+        if scenario == "missing_scope"
+        else ProviderFailure("no_access", "Browser unavailable in replay."),
+    )
+    monkeypatch.setattr(supplementary, "_fetch_browser_index", browser)
+
+    def resolver(query, **_):
+        return ResolvedQuery(
+            query=query, query_kind="doi", doi=doi, provider_hint="springer"
+        )
+
+    monkeypatch.setattr(service, "resolve_paper", resolver)
+    monkeypatch.setattr(fetch_runner, "resolve_paper", resolver)
+    monkeypatch.setattr(
+        supplementary_workflow,
+        "fetch_metadata_for_resolved_query",
+        lambda *args, **kwargs: (metadata, "springer", []),
+    )
+
+    assert cli.main(
+        [
+            "fetch",
+            "--query",
+            doi,
+            "--target",
+            "supplementary",
+            "--asset-profile",
+            "none",
+            "--format",
+            "json",
+            "--output-dir",
+            str(tmp_path),
+        ]
+    ) == (0 if expected_assets else 1)
+    receipt = json.loads(capsys.readouterr().out)
+    manifest = parse_manifest_record(
+        json.loads(Path(receipt["manifest_path"]).read_text())
+    )
+    assert manifest.acceptance.asset.discovery_status == discovery_status
+    assert (
+        receipt["acceptance"]["asset_summary"]["discovery_status"] == discovery_status
+    )
+    assert manifest.acceptance.asset.discovered == expected_assets
+    assert manifest.acceptance.asset.local == manifest.acceptance.asset.failed == 0
+    assert manifest.acceptance.asset.audited is (discovery_status != "incomplete")
+    assert receipt["acquisition"]["fallback_used"] is (scenario == "browser_recovery")
+    assert receipt["acquisition"]["transport"] == (
+        "browser" if scenario == "browser_recovery" else "http"
+    )
+    if discovery_status in {"empty", "peer_review_only"}:
+        assert receipt["error"]["status"] == "no_result"
+    if discovery_status == "incomplete":
+        assert "cookies_not_supported" in receipt["failure_codes"]
+    assert opener.call_count == request.call_count == (2 if retry else 1)
+    assert all(0 < call.kwargs["timeout"] <= 20 for call in request.call_args_list)
+    assert browser.call_count == int(
+        scenario in {"browser_recovery", "missing_scope", "verified_link"}
+    )
+
+    output = json.loads(Path(receipt["output_paths"][0]).read_text())
+    assert (
+        envelope_from_payload(output).to_dict()["supplementary"]
+        == output["supplementary"]
+    )
+    assert "fixture-cookie-token" not in json.dumps(output["supplementary"])
+    assert [asset["url"] for asset in output["supplementary"]["assets"]] == (
+        [material_url] if expected_assets else []
+    )
+    index = Path(receipt["body_path"]).read_text()
+    assert (material_url in index) is bool(expected_assets)
+    assert peer_url not in index
+    del output["supplementary"]["discovery_status"]
+    assert envelope_from_payload(output).supplementary.discovery_status is None
+    old_manifest = manifest.model_dump(mode="json")
+    del old_manifest["acceptance"]["asset"]["discovery_status"]
+    old_record = parse_manifest_record(old_manifest)
+    assert old_record.acceptance.asset.discovery_status is None
+    assert (
+        "discovery_status"
+        not in compact_acceptance_payload(old_record.acceptance)["asset_summary"]
+    )

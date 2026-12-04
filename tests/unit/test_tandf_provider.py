@@ -42,7 +42,7 @@ def test_tandf_provider_bundle_declares_routes_sources_and_browser_runtime() -> 
     assert bundle.catalog == catalog
     assert catalog.domains == ("tandfonline.com", "www.tandfonline.com")
     assert catalog.domain_suffixes == ("tandfonline.com",)
-    assert catalog.doi_prefixes == ("10.1080/",)
+    assert catalog.doi_prefixes == ("10.1080/", "10.3402/tellusb.")
     assert provider_base_domains("tandf") == ("www.tandfonline.com",)
     assert any(
         route.browser_required or route.browser_optional for route in catalog.routes
@@ -54,6 +54,18 @@ def test_tandf_provider_bundle_declares_routes_sources_and_browser_runtime() -> 
     assert SOURCE_PROVIDER_MAP["tandf_pdf"] == "tandf"
     assert bundle.sources == ("tandf_html", "tandf_pdf")
     assert bundle.html_rules is not None
+
+
+@pytest.mark.parametrize(
+    ("doi", "provider"),
+    [
+        ("10.3402/tellusb.v65i0.19994", "tandf"),
+        ("10.3402/tellusa.v65i0.19951", None),
+        ("10.3402/gha.v6i0.22815", None),
+    ],
+)
+def test_legacy_tellus_b_doi_match_is_scoped_to_the_journal(doi, provider):
+    assert publisher_identity.infer_provider_from_doi(doi) == provider
 
 
 def test_tandf_builtin_auth_and_preflight_target_use_verified_open_article() -> None:

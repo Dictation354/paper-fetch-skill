@@ -35,7 +35,7 @@ fetch 默认为 temporary_read。完整 Markdown、逐篇 schema-v3 manifest、�
 
 回执独立契约为 `paper-fetch/receipt`、`schema_version=2`，顶层保留便捷字段 index/query、identity/doi、status、target_satisfied、error、acceptance（七分面状态、has_fulltext/has_abstract、token_estimate 与 asset_summary）、content_kind、source/acquisition、body_path、section_index_path、manifest_path、diagnostic_paths、image_index_path、output_paths、truncated/truncation_reason 及 fallback_codes/warning_codes/failure_codes。请求资产时，`asset_summary` 包含 `requested`、`profile`、`discovered`、`local`、`full_size`、`failed`、`not_archived` 和 `issue_codes`。路径均为绝对路径。
 
-`status` 保持任务生命周期含义；`target_satisfied` 直接复用退出码使用的目标满足判断。`error` 无异常为 null，有异常时投影 status、reason、provider、route、stage、http_status、retryable 并脱敏。顶层原因码稳定去重并包含资产验收 issue/failure codes，例如 `asset_not_archived`。
+`status` 表示任务生命周期，`target_satisfied` 与退出码共用目标满足判断。`error` 无异常时为 null，有异常时投影 status、reason、provider、route、stage、http_status、retryable 及可用的 code，并脱敏。顶层原因码包含去重后的资产验收 issue/failure codes。
 
 完整 trace 和验收细节保存在 manifest 与诊断文件。完整正文落盘后，常规 `diagnostics.json` 保留 `body_path`、正文计数和验收信号。`--artifact-mode all` 同时保留脱敏后的 `body_metrics.text` 和 `body_metrics.abstract_text`。取得全文（包括降级全文）退出 0；仅摘要、元数据或失败退出 1，保留结果；参数错误退出 2。Springer 的受限交付可在同一 Markdown 中包含已核实的公开段落或附录。回执的 `acceptance.has_fulltext` 仍为 `false`，退出码为 1。正文截断标记不表示本地 reader 已读取的范围。
 
@@ -45,7 +45,7 @@ fetch 默认为 temporary_read。完整 Markdown、逐篇 schema-v3 manifest、�
 
 每个输入进入终态时，在 `.paper-fetch-results/<run_id>/<index>/` 先保存可用的正文产物与独立 manifest，再原子写入 `receipt.json`。成功、失败和协作取消均有回执。文件与 stdout 使用同一份 v2 JSON。显式 `--output -` 时，回执仍落盘，stdout 交付所选格式的正文。`--manifest PATH` 可额外写指定文件。
 
-建库以逐篇回执或最终 `batch-results.jsonl` 为入口，依次按 DOI、已验证且唯一的规范 URL、manifest 路径识别记录，并保留实际获取状态。普通目录扫描排除 `.paper-fetch-results`，避免重复计入正文快照。
+建库以逐篇回执或最终批次 JSONL 为入口，依次按 DOI、已验证且唯一的规范 URL、manifest 路径识别记录，并保留实际获取状态。普通目录扫描排除 `.paper-fetch-results`，避免重复计入正文快照。
 
 无需整批完成即可恢复身份、正文、章节与图片索引及诊断路径。manifest schema v3 由 `paper_fetch.manifest` 统一生成（打包 JSON Schema 为 `manifest-record-v3.schema.json`），顶层包含 run_id、record_id、index、attempt、request、request_fingerprint、record_status、acceptance（schema v3）、trace、warnings、error 和 output_artifacts；原始 query 与请求参数从 `record.request` 读取，身份、DOI、来源、acquisition、语义损失、资产摘要和原因码统一从 `record.acceptance` 读取，不在顶层重复镜像。
 
@@ -71,7 +71,16 @@ paper-fetch fetch --query-file queries.txt --output-dir ./papers --batch-concurr
 
 单篇用一次 `fetch --query`，可直接传 DOI。多篇用 `--query-file`，UTF-8 文本每行一个查询。`fetch --batch-concurrency` 可设为 1–16，默认 1。同一 provider 的并发篇数取批次设置与 provider 限额的较小值。该限额通常为 8 篇，含必需浏览器路线的 provider 和 Wiley 各限 1 篇。
 
-按规范 DOI 去重抓取，所有输入仍有独立 index/query 和 manifest。逐篇回执按完成顺序输出，最终 `--batch-results`（默认 `output-dir/batch-results.jsonl`）按输入顺序原子保存 schema-v3 记录。每批使用独立的汇总和 stdout 文件。汇总路径已存在时，传入新的 `--batch-results` 路径，或显式传入 `--overwrite` 覆盖。批量不支持 `--output` 或单篇 `--manifest`。有未满足目标的项即返回非零。
+按规范 DOI 去重抓取，每个输入有独立的 index、query 和 manifest。逐篇回执按完成顺序输出，最终汇总按输入顺序原子保存 schema-v3 记录。默认路径是 `<output-dir>/batch-results.<run_id>.jsonl`。可用 `--batch-results` 指定路径，已存在时需传入新路径或显式使用 `--overwrite`。有未满足目标的项时退出 1。批量入口使用输出目录和汇总路径，单篇的 `--output` 与 `--manifest` 仅适用于单篇。
+
+用原查询文件、原输出目录和原抓取参数续跑一批。可按需调整并发和进度选项。
+
+```bash
+paper-fetch fetch --query-file queries.txt --output-dir ./papers --resume-run "$previous_run_id" \
+  --batch-concurrency 4 --progress jsonl
+```
+
+续跑按原索引和请求指纹读取旧批次的逐篇 manifest。达到目标、满足原请求资产要求的项，需通过正文、章节和图片索引、主输出及本地资产的校验才会复用。新 manifest 的 `output_artifacts` 为本地资产记录大小和 SHA-256，旧 manifest 可使用已有审计哈希。其余项照常获取，已有同名主文件时沿用 `--overwrite` 规则。续跑使用新 `run_id`，为复用项生成新回执和 manifest，用 `resumed_from` 记录旧 `run_id` 和 `record_id`。路径直接引用已校验的文件。
 
 跨目录抓取 DOI 列表时，新建批次目录并先查询可复用的已验收全文。保留命中的回执，只抓取 `not_found` 项。只要有一个未命中，`lookup` 就会返回 1，仍会输出所有查询结果。
 
@@ -150,6 +159,8 @@ paper-fetch fetch --target supplementary --query DOI --reuse-manifest /path/to/m
 
 独立获取附件、Source Data、Extended Data 或媒体。仅 `--target supplementary` 默认下载附件，三个抓取预设均使用 `asset_profile=all`、`artifact_mode=markdown-assets`，显式参数优先。随正文取材料用 `--asset-profile all`。显式 `--asset-profile none` 或 `--artifact-mode none` 仅保留发现结果。通过 acceptance.asset_summary 的 local、not_archived、failed 及实际文件，区分仅发现链接、部分下载、完整下载。附件任务根据其统一验收结果判断退出状态。
 
+独立附件任务在 v3 manifest 的 `acceptance.asset` 和 v2 回执的 `acceptance.asset_summary` 中可提供 `discovery_status`。`complete` 表示完成发现且有合格材料，`empty` 表示确认无附件，`peer_review_only` 表示官方附件区只有规则排除的同行评审文件，`incomplete` 表示发现未能完成。旧 manifest 和旧缓存缺字段时按未知处理。`empty` 和 `peer_review_only` 的获取结果为 `no_result`。
+
 ## 主输出与 Artifact
 
 --artifact-mode none 不保留 provider artifact 或下载图片，但仍交付正文、manifest、图片索引与诊断。markdown-assets 保存 Markdown 与所选资产、必要 PDF 来源；all 另保留 provider 原始数据。--asset-profile none/body/all 选择下载范围。--require-local-body-assets 与 --require-full-size-body-assets 将本地归档或原图要求纳入验收；后者隐含前者。PDF 转换输出不清洗、不修复。
@@ -163,9 +174,12 @@ paper-fetch fetch --target supplementary --query DOI --reuse-manifest /path/to/m
 ```json
 {"protocol_version":1,"run_id":"<run_id>","command":"cancel","index":1}
 {"protocol_version":1,"run_id":"<run_id>","command":"cancel","index":null}
+{"protocol_version":1,"run_id":"<run_id>","command":"pause","index":null}
 ```
 
-宿主有硬超时时，使用 `--progress jsonl --control-stdin` 启动可交互的子进程，在 `run_started` 中取得 `run_id`。提前发送全批取消命令（`index: null`），让子进程有时间写入回执。此示例在 90 秒时发出取消，stdout 写入该批的独立文件。
+批量 `pause` 停止派发新的身份解析和抓取，在途请求按正常流程完成并落盘。收到 `pause_response` 的 `pausing` 后可关闭 stdin。Linux 和 macOS 的批量进程也接受 `SIGUSR1` 暂停。未派发项写入 `aborted`，原因码为 `batch_paused`。显式 `cancel`、`SIGINT`、`SIGTERM` 仍取消任务。未暂停时提前关闭控制 stdin 也会取消。
+
+宿主有硬超时时，使用 `--progress jsonl --control-stdin` 启动子进程，在 `run_started` 中取得 `run_id`。以下示例在 90 秒时暂停派发，并给在途请求留出落盘时间。stdout 写入本批的独立文件。
 
 ```python
 import json
@@ -202,14 +216,14 @@ with (
     ) as child,
 ):
 
-    def cancel(run_id):
+    def pause(run_id):
         with suppress(BrokenPipeError, ValueError):
             child.stdin.write(
                 json.dumps(
                     {
                         "protocol_version": 1,
                         "run_id": run_id,
-                        "command": "cancel",
+                        "command": "pause",
                         "index": None,
                     }
                 )
@@ -225,7 +239,7 @@ with (
             if event.get("type") == "run_started":
                 run_id = event["run_id"]
                 print("run_id", run_id, flush=True)
-                timer = Timer(90, cancel, args=(run_id,))
+                timer = Timer(90, pause, args=(run_id,))
                 timer.start()
     if timer is not None:
         timer.cancel()
@@ -238,6 +252,8 @@ if run_id is not None:
 ```
 
 文本进度在运行开始时显示一次回执目录，逐篇终态显示状态、验收与正文范围。排队状态为 `waiting_profile`。`executing_browser` 显示排队秒数，`browser_finished` 同时显示排队和执行秒数。诊断记录 `profile_queue_seconds` 和 `browser_execution_seconds`。等待无超时，等待与执行期间均可取消。context 由所属线程关闭后释放锁。
+
+Science 等待浏览器 profile 时保留 provider 名额并释放全局执行槽。后续 Science 请求留在调度队列，其他 provider 可继续执行。批次汇总原子写入后，stderr 的 `run_finished` 事件给出 `batch_results_path`、`scheduler_queue_seconds`、`profile_queue_seconds` 和 `browser_execution_seconds`。三个耗时分别累计调度等待、profile 等待和浏览器执行秒数。已派发请求计入统计，重复 DOI 的回执共用一次抓取计时。
 
 manifest 的 `trace` 以 `duration_ms` 记录 resolver 和 Crossref 元数据的耗时。Springer 另记录 `springer_html_http` 主页面请求、`springer_html_parse` 响应解码及元数据解析，以及 `springer_html_extract` 本地正文提取的耗时。
 

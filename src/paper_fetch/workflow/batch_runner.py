@@ -340,6 +340,7 @@ class BatchRunner(Generic[ItemT, ResultT]):
         progress_callback: ProgressCallback[ItemT, ResultT] | None = None,
         stop_predicate: StopPredicate[ItemT, ResultT] | None = None,
         cancel_event: threading.Event | None = None,
+        pause_event: threading.Event | None = None,
         item_cancel_check: Callable[[ItemT], bool] | None = None,
         clock: Callable[[], float] = time.monotonic,
         failure_classifier: FailureClassifier = _default_failure_classifier,
@@ -361,6 +362,7 @@ class BatchRunner(Generic[ItemT, ResultT]):
         self._progress_callback = progress_callback
         self._stop_predicate = stop_predicate
         self._cancel_event = cancel_event or threading.Event()
+        self._pause_event = pause_event or threading.Event()
         self._item_cancel_check = item_cancel_check
         self._clock = clock
         self._failure_classifier = failure_classifier
@@ -535,15 +537,20 @@ class BatchRunner(Generic[ItemT, ResultT]):
                 )
 
         def find_eligible_position() -> int | None:
-            if cancellation_requested() or stopped_by is not None:
+            if (
+                cancellation_requested()
+                or self._pause_event.is_set()
+                or stopped_by is not None
+            ):
                 return None
             for position, index in enumerate(remaining):
                 key = lane_keys[index]
                 if key in lane_cooldowns:
                     continue
-                if lane_in_flight[key] - slots.waiting_by_lane[
-                    key
-                ] < _effective_lane_limit(
+                # Science profile waiters release a global slot but keep their
+                # provider position until their request finishes.
+                waiting = 0 if key == "science" else slots.waiting_by_lane[key]
+                if lane_in_flight[key] - waiting < _effective_lane_limit(
                     self._lane_limits,
                     key,
                     max_workers=self._max_workers,
@@ -712,7 +719,7 @@ class BatchRunner(Generic[ItemT, ResultT]):
         for index in remaining:
             key = lane_keys[index]
             cooldown = lane_cooldowns.get(key)
-            if cancellation_observed:
+            if cancellation_requested():
                 failure = BatchFailure(
                     reason_code="request_cancelled",
                     message="Item was not scheduled because the batch was cancelled.",
@@ -728,6 +735,11 @@ class BatchRunner(Generic[ItemT, ResultT]):
                     retry_after_seconds=cooldown.retry_after_seconds,
                     rate_limited=True,
                     details=cooldown,
+                )
+            elif self._pause_event.is_set():
+                failure = BatchFailure(
+                    reason_code="batch_paused",
+                    message="Item was not scheduled because the batch was paused.",
                 )
             else:
                 stopped_failure = stopped_by.failure if stopped_by is not None else None
@@ -765,7 +777,7 @@ class BatchRunner(Generic[ItemT, ResultT]):
             completion_events=tuple(completion_events),
             lane_cooldowns=dict(lane_cooldowns),
             callback_failures=tuple(callback_failures),
-            stopped=stopped_by is not None,
+            stopped=stopped_by is not None or self._pause_event.is_set(),
             cancelled=cancellation_observed,
         )
 
@@ -781,6 +793,7 @@ def run_batch(
     progress_callback: ProgressCallback[ItemT, ResultT] | None = None,
     stop_predicate: StopPredicate[ItemT, ResultT] | None = None,
     cancel_event: threading.Event | None = None,
+    pause_event: threading.Event | None = None,
     item_cancel_check: Callable[[ItemT], bool] | None = None,
     clock: Callable[[], float] = time.monotonic,
     failure_classifier: FailureClassifier = _default_failure_classifier,
@@ -800,6 +813,7 @@ def run_batch(
         progress_callback=progress_callback,
         stop_predicate=stop_predicate,
         cancel_event=cancel_event,
+        pause_event=pause_event,
         item_cancel_check=item_cancel_check,
         clock=clock,
         failure_classifier=failure_classifier,

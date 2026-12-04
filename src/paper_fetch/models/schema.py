@@ -65,6 +65,9 @@ OutputMode = Literal["article", "markdown", "metadata"]
 
 
 AssetProfile = Literal["none", "body", "all"]
+SupplementaryDiscoveryStatus = Literal[
+    "complete", "empty", "peer_review_only", "incomplete"
+]
 
 
 AssetLogicalKind = Literal[
@@ -402,6 +405,8 @@ class SupplementaryResult:
     discovery_complete: bool = False
     identity_verified: bool = False
     source_urls: list[str] = field(default_factory=list)
+    discovery_status: SupplementaryDiscoveryStatus | None = None
+    discovery_failures: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def status(self) -> str:
@@ -420,7 +425,7 @@ class SupplementaryResult:
             next(
                 (
                     item.get("reason")
-                    for item in self.asset_failures
+                    for item in [*self.asset_failures, *self.discovery_failures]
                     if item.get("reason")
                 ),
                 "error",

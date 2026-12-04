@@ -2515,7 +2515,7 @@ class CliTests(unittest.TestCase):
 
             result_lines = [
                 json.loads(line)
-                for line in (output_dir / "batch-results.jsonl")
+                for line in next(output_dir.glob("batch-results.*.jsonl"))
                 .read_text(encoding="utf-8")
                 .splitlines()
             ]
@@ -2611,7 +2611,7 @@ class CliTests(unittest.TestCase):
             )
             result_lines = [
                 json.loads(line)
-                for line in (output_dir / "batch-results.jsonl")
+                for line in next(output_dir.glob("batch-results.*.jsonl"))
                 .read_text(encoding="utf-8")
                 .splitlines()
             ]
@@ -2844,7 +2844,9 @@ class CliTests(unittest.TestCase):
                 )
 
             record = json.loads(
-                (output_dir / "batch-results.jsonl").read_text(encoding="utf-8")
+                next(output_dir.glob("batch-results.*.jsonl")).read_text(
+                    encoding="utf-8"
+                )
             )
 
         self.assertEqual(exit_code, 1)

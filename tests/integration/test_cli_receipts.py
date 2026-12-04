@@ -408,7 +408,7 @@ def test_batch_manifest_is_readable_before_completion_and_after_cancel(tmp_path)
         assert manifest.is_file() and Path(first["body_path"]).is_file()
         summary = [
             json.loads(line)
-            for line in (tmp_path / "papers/batch-results.jsonl")
+            for line in next((tmp_path / "papers").glob("batch-results.*.jsonl"))
             .read_text()
             .splitlines()
         ]

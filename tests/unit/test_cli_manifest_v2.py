@@ -1265,7 +1265,9 @@ def test_batch_duplicate_cancellation_preserves_other_dependants(
     assert len(fetched) == 1
     records = [
         json.loads(line)
-        for line in (tmp_path / "batch-results.jsonl").read_text().splitlines()
+        for line in next(tmp_path.glob("batch-results.*.jsonl"))
+        .read_text()
+        .splitlines()
     ]
     assert [record["record_status"] for record in records] == [
         "aborted" if index in cancel_indexes else "completed" for index in (1, 2)
@@ -1296,7 +1298,7 @@ def test_batch_progress_reports_out_of_order_before_final_manifest(
     def emit(progress, event, index, **data):
         original_emit(progress, event, index, **data)
         if event == "terminal" and index == 2:
-            assert not (tmp_path / "batch-results.jsonl").exists()
+            assert not list(tmp_path.glob("batch-results.*.jsonl"))
             second_finished.set()
 
     def fetch(query, context, **_kwargs):
@@ -1332,7 +1334,9 @@ def test_batch_progress_reports_out_of_order_before_final_manifest(
     assert [event["index"] for event in terminals] == [2, 1]
     records = [
         json.loads(line)
-        for line in (tmp_path / "batch-results.jsonl").read_text().splitlines()
+        for line in next(tmp_path.glob("batch-results.*.jsonl"))
+        .read_text()
+        .splitlines()
     ]
     assert [event["record"] for event in reversed(terminals)] == records
 
@@ -1453,7 +1457,9 @@ def test_cancellation_during_identity_closes_browser_on_owning_worker(
     )
     records = [
         json.loads(line)
-        for line in (tmp_path / "batch-results.jsonl").read_text().splitlines()
+        for line in next(tmp_path.glob("batch-results.*.jsonl"))
+        .read_text()
+        .splitlines()
     ]
     assert [record["record_status"] for record in records] == ["aborted", "completed"]
     assert owners == closed
@@ -1491,6 +1497,8 @@ def test_control_eof_cancels_every_input_without_fetching(
     assert len([event for event in events if event["type"] == "terminal"]) == 2
     records = [
         json.loads(line)
-        for line in (tmp_path / "batch-results.jsonl").read_text().splitlines()
+        for line in next(tmp_path.glob("batch-results.*.jsonl"))
+        .read_text()
+        .splitlines()
     ]
     assert all(record["record_status"] == "aborted" for record in records)

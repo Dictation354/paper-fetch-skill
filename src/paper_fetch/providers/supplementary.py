@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
+from time import monotonic
 from typing import Any
 
 from bs4 import BeautifulSoup
@@ -31,7 +32,8 @@ from ..extraction.html.signals import (
     summarize_html,
 )
 from ..failure import FailureDiagnostics
-from ..http import RequestFailure
+from ..http import DEFAULT_TIMEOUT_SECONDS, RequestFailure
+from ..http.cache import redact_url_for_diagnostics
 from ..http.headers import header_value
 from ..models.schema import SupplementaryResult
 from ..provider_catalog import (
@@ -112,14 +114,21 @@ def _html_assets(client, html_text, source_url, context):
 
     discovery_failures = []
     if client.name == "springer":
-        assets = springer_assets(html_text, source_url, asset_profile="all")
+        _, assets = split_body_and_supplementary_assets(
+            springer_assets(html_text, source_url, asset_profile="all")
+        )
         if not assets:
             from ._springer_assets import _springer_asset_is_peer_review
+            from .html_springer_nature import structured_article_roots
 
+            roots = structured_article_roots(
+                BeautifulSoup(html_text, choose_parser()), source_url
+            )
+            scope = str(roots[0]) if roots else html_text
             assets = [
                 asset
                 for asset in extract_supplementary_assets(
-                    _semantic_scope(html_text),
+                    _semantic_scope(scope),
                     source_url,
                     noise_profile="springer_nature",
                 )
@@ -498,6 +507,153 @@ def _ieee_index(client, doi, metadata, context):
     )
 
 
+def _springer_attachment_scope(html_text: str, source_url: str):
+    from ._springer_assets import _springer_asset_is_peer_review
+    from ._springer_sections import article_asset_sections
+    from .html_springer_nature import structured_article_roots
+
+    roots = structured_article_roots(
+        BeautifulSoup(html_text, choose_parser()), source_url
+    )
+    if roots is None:
+        return None, False, False
+    article, _ = roots
+    supplementary, source_data = article_asset_sections([article])
+    official_sections = [*supplementary, *source_data]
+    labels = [
+        asset["heading"]
+        for section in official_sections
+        for asset in extract_supplementary_assets(
+            str(section), source_url, noise_profile="springer_nature"
+        )
+    ]
+    labels.extend(
+        str(link.get("data-track-label") or link.get_text(" ", strip=True))
+        for section in official_sections
+        for link in section.select(
+            "a[data-test='supp-info-link'][href], .c-article-supplementary__title a[href]"
+        )
+    )
+    peer_review_only = bool(labels) and all(
+        _springer_asset_is_peer_review(label) for label in labels
+    )
+    return article, bool(official_sections), peer_review_only
+
+
+def _springer_index(client, doi, metadata, context, url):
+    from .browser_runtime import BrowserRuntimeFailure
+    from .springer import springer_cookie_error
+
+    def browser_landing():
+        result = _fetch_browser_index(client, doi, metadata, context, [url])
+        return build_landing_html_result(
+            {
+                "url": result.final_url,
+                "body": result.html.encode(),
+                "status_code": result.response_status,
+                "headers": result.response_headers,
+            },
+            current_url=url,
+            decoder=decode_html,
+            metadata_parser=parse_html_metadata,
+        ), dict(result.browser_context_seed or {})
+
+    def inspect(result, browser_seed, *, recovering_cookie=False):
+        cookie_error = springer_cookie_error(result.final_url)
+        source_url = (
+            redact_url_for_diagnostics(result.final_url)
+            if cookie_error
+            else result.final_url
+        )
+        verified = True
+        try:
+            _verify_landing(client, metadata, result)
+        except ProviderFailure:
+            if not cookie_error:
+                raise
+            verified = False
+
+        article, has_section, peer_review_only = (
+            _springer_attachment_scope(result.html_text, source_url)
+            if verified
+            else (None, False, False)
+        )
+        assets, failures = [], []
+        if verified and (not cookie_error or article is not None):
+            scope = str(article) if cookie_error else result.html_text
+            assets, failures = _html_assets(client, scope, source_url, context)
+        if (cookie_error or recovering_cookie) and not has_section:
+            failures.append(
+                {
+                    "kind": "supplementary",
+                    "reason": "cookies_not_supported",
+                    "message": "Springer attachment discovery could not verify the article's supplementary section after the cookie retry.",
+                }
+            )
+        status = (
+            "incomplete"
+            if failures
+            else "complete"
+            if assets
+            else "peer_review_only"
+            if peer_review_only
+            else "empty"
+        )
+        return RawFulltextPayload(
+            provider=client.name,
+            content=ProviderContent(
+                route_kind="html",
+                source_url=source_url,
+                content_type="text/html",
+                body=result.html_text.encode(),
+                merged_metadata=metadata,
+                extracted_assets=assets,
+                diagnostics={
+                    "supplementary_discovery_failures": failures,
+                    "supplementary_discovery_status": status,
+                    "supplementary_identity_verified": verified,
+                    "supplementary_browser_used": browser_seed is not None,
+                },
+                browser_context_seed=browser_seed or {},
+            ),
+        )
+
+    try:
+        response, final_url = client._fetch_html_response(
+            url,
+            context=context,
+            discovery_deadline=monotonic() + DEFAULT_TIMEOUT_SECONDS,
+        )
+    except RequestFailure as exc:
+        if exc.status_code not in {401, 403, 429}:
+            raise
+        return inspect(*browser_landing())
+
+    result = build_landing_html_result(
+        response,
+        current_url=final_url,
+        decoder=decode_html,
+        metadata_parser=parse_html_metadata,
+    )
+    raw = inspect(result, None)
+    if not raw.content.diagnostics["supplementary_discovery_failures"]:
+        return raw
+    try:
+        recovered = inspect(*browser_landing(), recovering_cookie=True)
+    except (ProviderFailure, BrowserRuntimeFailure):
+        return raw
+    if not recovered.content.diagnostics["supplementary_identity_verified"]:
+        return raw
+    if raw.content.extracted_assets:
+        recovered.content.extracted_assets = merge_assets_by_identity(
+            [*raw.content.extracted_assets, *recovered.content.extracted_assets]
+        )
+        recovered.content.diagnostics["supplementary_identity_verified"] = True
+        if not recovered.content.diagnostics["supplementary_discovery_failures"]:
+            recovered.content.diagnostics["supplementary_discovery_status"] = "complete"
+    return recovered
+
+
 def _http_index(client, doi, metadata, context):
     if client.name == "ieee":
         return _ieee_index(client, doi, metadata, context)
@@ -505,35 +661,34 @@ def _http_index(client, doi, metadata, context):
         url = client._resolve_landing_url(doi, metadata)
     else:
         url = str(metadata.get("landing_page_url") or f"https://doi.org/{doi}")
-    browser_seed = {}
-    try:
-        result = fetch_landing_html(
-            url,
-            transport=client.transport,
-            headers={"User-Agent": client.user_agent, "Accept": "text/html"},
-            retry_on_transient=True,
-        )
-    except RequestFailure as exc:
-        if client.name != "springer" or exc.status_code not in {
-            401,
-            403,
-            429,
-        }:
-            raise
-        browser_result = _fetch_browser_index(client, doi, metadata, context, [url])
-        browser_seed = dict(browser_result.browser_context_seed or {})
-        result = build_landing_html_result(
-            {
-                "url": browser_result.final_url,
-                "body": browser_result.html.encode(),
-                "status_code": browser_result.response_status,
-                "headers": browser_result.response_headers,
-            },
-            current_url=url,
-            decoder=decode_html,
-            metadata_parser=parse_html_metadata,
-        )
+    if client.name == "springer":
+        return _springer_index(client, doi, metadata, context, url)
+    result = fetch_landing_html(
+        url,
+        transport=client.transport,
+        headers={"User-Agent": client.user_agent, "Accept": "text/html"},
+        retry_on_transient=True,
+    )
 
+    _verify_landing(client, metadata, result)
+    assets, discovery_failures = _html_assets(
+        client, result.html_text, result.final_url, context
+    )
+    return RawFulltextPayload(
+        provider=client.name,
+        content=ProviderContent(
+            route_kind="html",
+            source_url=result.final_url,
+            content_type="text/html",
+            body=result.html_text.encode(),
+            merged_metadata=metadata,
+            extracted_assets=assets,
+            diagnostics={"supplementary_discovery_failures": discovery_failures},
+        ),
+    )
+
+
+def _verify_landing(client, metadata, result):
     blocked = detect_html_block(
         "",
         summarize_html(result.html_text),
@@ -554,24 +709,10 @@ def _http_index(client, doi, metadata, context):
             ),
         )
     _verify_identity(metadata, result.metadata)
-    assets, discovery_failures = _html_assets(
-        client, result.html_text, result.final_url, context
-    )
-    return RawFulltextPayload(
-        provider=client.name,
-        content=ProviderContent(
-            route_kind="html",
-            source_url=result.final_url,
-            content_type="text/html",
-            body=result.html_text.encode(),
-            merged_metadata=metadata,
-            extracted_assets=assets,
-            diagnostics={
-                "supplementary_discovery_failures": discovery_failures,
-            },
-            browser_context_seed=browser_seed,
-        ),
-    )
+
+
+def _inventory_status(assets, failures):
+    return "incomplete" if failures else "complete" if assets else "empty"
 
 
 def fetch_provider_supplementary(
@@ -613,6 +754,7 @@ def fetch_provider_supplementary(
             assets=assets,
             asset_failures=discovery["asset_failures"],
             discovery_complete=not discovery["asset_failures"],
+            discovery_status=_inventory_status(assets, discovery["asset_failures"]),
             identity_verified=not discovery["asset_failures"],
             source_urls=[
                 source_url,
@@ -673,21 +815,34 @@ def fetch_provider_supplementary(
         )
         result = SupplementaryResult(
             assets=assets,
-            asset_failures=discovery_failures,
+            asset_failures=discovery_failures if client.name != "springer" else [],
+            discovery_failures=discovery_failures if client.name == "springer" else [],
             discovery_complete=not discovery_failures,
-            identity_verified=True,
+            discovery_status=raw.content.diagnostics.get(
+                "supplementary_discovery_status",
+                _inventory_status(assets, discovery_failures),
+            ),
+            identity_verified=raw.content.diagnostics.get(
+                "supplementary_identity_verified", True
+            ),
             source_urls=[
                 raw.content.source_url,
                 *raw.content.diagnostics.get("supplementary_index_urls", []),
             ],
+        )
+        springer_browser_used = raw.content.diagnostics.get(
+            "supplementary_browser_used", False
         )
         acquisition = AcquisitionProvenance(
             provider=client.name,
             route="supplementary",
             representation=raw.content.route_kind,
             transport="browser"
-            if browser_index_client or raw.content.browser_context_seed
+            if browser_index_client
+            or springer_browser_used
+            or raw.content.browser_context_seed
             else "http",
+            fallback_used=springer_browser_used,
         )
     if output_dir is None or context.asset_profile == "none":
         result.assets = [

@@ -228,31 +228,48 @@ class PublisherProfileManager:
             self.runtime_context.report_progress(
                 "stage", stage="waiting_profile", profile=str(self.path)
             )
-        with profile_wait(
-            self.runtime_context.raise_if_cancelled
-            if self.runtime_context is not None
-            else None
-        ):
-            while True:
-                if self.runtime_context is not None:
-                    self.runtime_context.raise_if_cancelled()
-                else:
-                    cancelled = request_cancel_check.get()
-                    if cancelled is not None and cancelled():
-                        raise RequestCancelledError(
-                            "Request cancelled while waiting for profile."
-                        )
+        acquired_at = None
+        try:
+            with profile_wait(
+                self.runtime_context.raise_if_cancelled
+                if self.runtime_context is not None
+                else None
+            ):
                 try:
-                    self.lock.acquire(timeout=0)
-                    break
-                except FileLockTimeout:
-                    time.sleep(0.05)
-        waited = time.monotonic() - started
+                    while True:
+                        if self.runtime_context is not None:
+                            self.runtime_context.raise_if_cancelled()
+                        else:
+                            cancelled = request_cancel_check.get()
+                            if cancelled is not None and cancelled():
+                                raise RequestCancelledError(
+                                    "Request cancelled while waiting for profile."
+                                )
+                        try:
+                            self.lock.acquire(timeout=0)
+                            break
+                        except FileLockTimeout:
+                            time.sleep(0.05)
+                finally:
+                    acquired_at = time.monotonic()
+        except BaseException:
+            if self.runtime_context is not None and acquired_at is not None:
+                self.runtime_context.report_progress(
+                    "stage",
+                    stage="profile_wait_finished",
+                    queue_seconds=acquired_at - started,
+                    slot_queue_seconds=time.monotonic() - acquired_at,
+                )
+            raise
+        assert acquired_at is not None
+        waited = acquired_at - started
         self.diagnostics["profile_queue_seconds"] = waited
         self.execution_started_at = time.monotonic()
         if self.runtime_context is not None:
             if self.runtime_context.browser_deadline_monotonic is not None:
-                self.runtime_context.browser_deadline_monotonic += waited
+                self.runtime_context.browser_deadline_monotonic += (
+                    self.execution_started_at - started
+                )
             self.runtime_context.start_browser_budget(
                 (self.config.browser_budget_ms or self.config.timeout_ms) / 1000
             )
@@ -261,6 +278,7 @@ class PublisherProfileManager:
                 stage="executing_browser",
                 profile=str(self.path),
                 queue_seconds=waited,
+                slot_queue_seconds=self.execution_started_at - acquired_at,
             )
 
     def new_context(self) -> Any:

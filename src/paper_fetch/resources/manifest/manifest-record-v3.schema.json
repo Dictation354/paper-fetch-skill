@@ -83,6 +83,24 @@
           "title": "Discovered",
           "type": "integer"
         },
+        "discovery_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "complete",
+                "empty",
+                "peer_review_only",
+                "incomplete"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Discovery Status"
+        },
         "expected": {
           "anyOf": [
             {
@@ -647,6 +665,26 @@
       "title": "ManifestRequest",
       "type": "object"
     },
+    "ManifestResumeSource": {
+      "properties": {
+        "record_id": {
+          "format": "uuid",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "record_id"
+      ],
+      "title": "ManifestResumeSource",
+      "type": "object"
+    },
     "ManifestTraceEvent": {
       "description": "Pydantic wire representation of the canonical TraceEvent.",
       "properties": {
@@ -1075,6 +1113,17 @@
       "pattern": "^[0-9a-f]{64}$",
       "title": "Request Fingerprint",
       "type": "string"
+    },
+    "resumed_from": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ManifestResumeSource"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "run_id": {
       "format": "uuid",

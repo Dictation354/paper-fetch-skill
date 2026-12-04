@@ -207,7 +207,9 @@ def test_cli_empty_single_and_batch_return_nonzero_with_empty_lists(
         )
         != 0
     )
-    record = json.loads((batch / "batch-results.jsonl").read_text().splitlines()[0])
+    record = json.loads(
+        next(batch.glob("batch-results.*.jsonl")).read_text().splitlines()[0]
+    )
     assert record["acceptance"]["fetch"]["code"] == "no_result"
 
 

@@ -38,6 +38,11 @@ def compact_acceptance_payload(
             {
                 "requested": True,
                 "profile": asset.profile,
+                **(
+                    {"discovery_status": asset.discovery_status}
+                    if asset.discovery_status is not None
+                    else {}
+                ),
                 "discovered": asset.discovered,
                 "local": asset.local,
                 "full_size": asset.full_size,

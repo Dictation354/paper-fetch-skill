@@ -227,4 +227,9 @@ def model_to_payload(
     if isinstance(model, FetchEnvelope) and payload["article"] is not None:
         for key in ("quality", "acquisition", "trace", "diagnostics"):
             payload["article"].pop(key)
+    if isinstance(model, FetchEnvelope) and (supplementary := payload["supplementary"]):
+        if not supplementary["discovery_failures"]:
+            del supplementary["discovery_failures"]
+        if supplementary["discovery_status"] is None:
+            del supplementary["discovery_status"]
     return payload

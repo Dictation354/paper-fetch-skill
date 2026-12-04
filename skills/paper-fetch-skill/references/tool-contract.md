@@ -16,7 +16,9 @@ CLI 入口为 `paper-fetch`，命令包括 fetch、lookup、resolve、check、fe
 
 回执不携带正文、完整 trace 或浏览器凭证。完整验收报告与 trace 在逐篇 schema-v3 manifest（`request` 与 `acceptance`）及诊断文件中。`--manifest` 额外写指定路径；默认 manifest 仍独立保留。批量最终汇总按输入顺序保存。
 
-建库以回执或最终 `batch-results.jsonl` 为入口，按 DOI、经验证且唯一的规范 URL、最后按 manifest 路径识别记录；保留实际获取状态。普通目录扫描排除 `.paper-fetch-results` 内部快照，不能把 `body.md` 计作另一篇论文。
+建库以回执或最终批次 JSONL 为入口，按 DOI、经验证且唯一的规范 URL、最后按 manifest 路径识别记录，并保留实际获取状态。目录扫描排除 `.paper-fetch-results` 内部快照。
+
+独立附件任务的 v2 回执可在 `acceptance.asset_summary.discovery_status` 报告 `complete`、`empty`、`peer_review_only` 或 `incomplete`。对应 v3 manifest 字段为 `acceptance.asset.discovery_status`。旧记录缺字段时发现情况未知。用 `local`、`failed` 和实际路径核对下载结果。
 
 `body_path=null` 表示没有交付 Markdown 文件；以实际路径和验收判断结果，不依据请求推断交付。根据本地 reader 实际返回范围续读。
 
