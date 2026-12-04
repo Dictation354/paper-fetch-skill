@@ -8,9 +8,11 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
-- The Innovation 通过官方 HTML 接口获取全文。批量阅读按 DOI 复用已验收正文。抓取和查找的紧凑回执给出公式替代表达数与缺失数。
+## 8.4.4 - 2026-12-04
 
+- The Innovation 通过官方 HTML 接口获取全文。批量阅读按 DOI 复用已验收正文。抓取和查找的紧凑回执给出公式替代表达数与缺失数。
 - ESS Open Archive 按版本通过浏览器获取正文 PDF。附件可用 `--reuse-manifest` 校验并续传。`fetch` 拒绝重复的 `--query`，Springer 响应中断时保留连接错误分类。
+- 提取修订号升至 39，重新抓取时可刷新旧版全文缓存。
 
 ## 8.4.3 - 2026-12-03
 
