@@ -79,6 +79,7 @@ class FetchExecutionOptions:
     progress: ProgressMode = "auto"
     control_stdin: bool = False
     output_plan: FetchOutputPlan = FetchOutputPlan()
+    reuse_manifest: Path | None = None
 
     def render_options(self) -> RenderOptions:
         return RenderOptions(

@@ -40,6 +40,7 @@ from ..context import browser_context
 from ..preparation import PreparationBudget
 from ..profile import profile_path
 from ..types import (
+    DEFAULT_BROWSER_FULLTEXT_TIMEOUT_MS,
     DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS,
     BrowserFetchedHtml,
     BrowserRuntimeConfig,
@@ -159,6 +160,11 @@ class ByparrBackend:
                 env,
                 BROWSER_TIMEOUT_MS_ENV_VAR,
                 default=DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS,
+            ),
+            fulltext_timeout_ms=parse_positive_int_env(
+                env,
+                BROWSER_TIMEOUT_MS_ENV_VAR,
+                default=DEFAULT_BROWSER_FULLTEXT_TIMEOUT_MS,
             ),
             binary_path=binary_path,
             profile_dir=profile_dir,

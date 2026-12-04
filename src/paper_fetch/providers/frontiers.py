@@ -50,6 +50,7 @@ from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
 from ..reason_codes import NO_RESULT, OK, PDF_FALLBACK
 from ..runtime import RuntimeContext
+from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..tracing import download_event, fulltext_event
 from ..utils import empty_asset_results, extend_unique, normalize_text
 from ..xml_security import XmlParseFailure, parse_xml
@@ -603,7 +604,7 @@ class FrontiersClient(ProviderClient):
                 landing_url,
                 transport=self.transport,
                 headers=self._landing_headers(),
-                timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+                timeout=DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
                 retry_on_transient=True,
                 max_redirects=self.landing_max_redirects,
             )
@@ -1075,7 +1076,7 @@ class FrontiersClient(ProviderClient):
                 "GET",
                 api_url,
                 headers={"Accept": "application/json", "User-Agent": self.user_agent},
-                timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+                timeout=DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
             )
             status = int(response.get("status_code") or 200)
             if status >= 400:

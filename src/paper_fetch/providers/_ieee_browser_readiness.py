@@ -10,6 +10,7 @@ from ..extraction.html.signals import detect_html_block, summarize_visible_html
 from ..http import redact_url_for_diagnostics
 from ..http.headers import header_value
 from ..page_diagnostics import PageDiagnosticRequest, capture_page_diagnostic
+from ..quality.access_boundary import raise_for_paywall
 from ..reason_codes import ERROR
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
@@ -277,10 +278,22 @@ def _unready_browser_failure(
     for payload_source, candidate_html, status in block_candidates:
         if not candidate_html:
             continue
+        raise_for_paywall(
+            candidate_html,
+            metadata=failure_context.landing_attempt.merged_metadata,
+            source_url=(
+                failure_context.rest_url
+                if payload_source == "rest_response"
+                else failure_context.final_url
+            ),
+            provider=failure_context.provider_name,
+            context=failure_context.runtime_context,
+        )
         detected = detect_html_block(
             page_title if payload_source == "document_dom" else "",
             summarize_visible_html(candidate_html),
             status,
+            include_paywall_text=False,
             html_text=candidate_html,
             response_headers=(
                 failure_context.navigation_headers

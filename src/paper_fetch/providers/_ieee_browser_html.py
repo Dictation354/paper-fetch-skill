@@ -9,7 +9,7 @@ from typing import Any
 from ..extraction.html.signals import detect_html_block, summarize_visible_html
 from ..failure import FailureDiagnostics
 from ..http import RequestCancelledError, redact_url_for_diagnostics
-from ..quality.access_boundary import propagate_paywall
+from ..quality.access_boundary import propagate_paywall, raise_for_paywall
 from ..reason_codes import ERROR, NO_RESULT
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
@@ -43,11 +43,11 @@ from .browser_runtime import (
     merge_browser_context_seeds,
 )
 from .browser_runtime.navigation import navigate_page
+from .browser_runtime.types import DEFAULT_BROWSER_FULLTEXT_TIMEOUT_MS
 from .browser_workflow.fetchers.context import runtime_article_page_session
 from .browser_workflow.shared import BROWSER_HTML_BLOCKED_RESOURCE_TYPES
 
-IEEE_BROWSER_HTML_NAVIGATION_TIMEOUT_MS = 60000
-IEEE_BROWSER_HTML_REST_WAIT_TIMEOUT_MS = 15000
+IEEE_BROWSER_HTML_REST_WAIT_TIMEOUT_MS = DEFAULT_BROWSER_FULLTEXT_TIMEOUT_MS
 IEEE_BROWSER_HTML_POLL_INTERVAL_MS = 250
 
 
@@ -181,9 +181,7 @@ def fetch_ieee_browser_html_payload(
                 page,
                 document_url,
                 wait_until="domcontentloaded",
-                timeout=_remaining_timeout_ms(
-                    context, IEEE_BROWSER_HTML_NAVIGATION_TIMEOUT_MS
-                ),
+                timeout=_remaining_timeout_ms(context, runtime_config.timeout_ms),
             )
         except PlaywrightTimeoutError:
             navigation_response = None
@@ -196,7 +194,10 @@ def fetch_ieee_browser_html_payload(
         navigation_headers = _playwright_response_headers(navigation_response)
 
         rest_wait_deadline = time.monotonic() + (
-            _remaining_timeout_ms(context, IEEE_BROWSER_HTML_REST_WAIT_TIMEOUT_MS)
+            _remaining_timeout_ms(
+                context,
+                min(runtime_config.timeout_ms, IEEE_BROWSER_HTML_REST_WAIT_TIMEOUT_MS),
+            )
             / 1000.0
         )
         rest_selection = _capture_rest_html(rest_responses, rest_url, article_number)
@@ -220,6 +221,13 @@ def fetch_ieee_browser_html_payload(
 
         captured_rest_html = rest_selection.selected
         if captured_rest_html is not None:
+            raise_for_paywall(
+                _page_content(page),
+                metadata=landing_attempt.merged_metadata,
+                source_url=browser_final_url,
+                provider=provider_name,
+                context=context,
+            )
             source_url = captured_rest_html.source_url
             response_headers = captured_rest_html.headers
             html_text = captured_rest_html.html_text
@@ -264,18 +272,27 @@ def fetch_ieee_browser_html_payload(
                         "article_number": article_number,
                     },
                 )
+        raise_for_paywall(
+            html_text,
+            metadata=landing_attempt.merged_metadata,
+            source_url=source_url,
+            provider=provider_name,
+            context=context,
+        )
         title = _page_title(page)
         html_summary = summarize_visible_html(html_text)
         detected = detect_html_block(
             title,
             html_summary,
             response_status,
+            include_paywall_text=False,
         )
         if detected is not None:
             detected = detect_html_block(
                 title,
                 html_summary,
                 response_status,
+                include_paywall_text=False,
                 html_text=html_text,
                 response_headers=response_headers,
             )

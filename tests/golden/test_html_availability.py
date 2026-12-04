@@ -300,9 +300,9 @@ class HtmlAvailabilityTests(unittest.TestCase):
                 self.assertEqual(diagnostics.reason, "abstract_only")
                 self.assertIn("check access", diagnostics.blocking_fallback_signals)
                 self.assertIn(
-                    "access this article", diagnostics.blocking_fallback_signals
+                    "this is a preview of subscription content",
+                    diagnostics.blocking_fallback_signals,
                 )
-                self.assertIn("buy now", diagnostics.blocking_fallback_signals)
                 self.assertFalse(
                     ancillary_headings
                     & {

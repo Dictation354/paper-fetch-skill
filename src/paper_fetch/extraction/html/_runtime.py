@@ -34,7 +34,7 @@ from ...extraction.html.semantics import (
     parse_markdown_heading,
 )
 from ...extraction.html.signals import (
-    contains_access_gate_text,
+    standalone_access_notice,
 )
 from ...formula.validation import formula_document
 from ...markdown.math import protect_markdown_math, restore_markdown_math
@@ -432,11 +432,11 @@ def _looks_like_access_block(
     if not lowered:
         return False
     cleanup_rules = rules or html_cleanup_rules()
-    if contains_access_gate_text(lowered):
+    if standalone_access_notice(lowered):
         return True
     if any(prefix in lowered for prefix in cleanup_rules.markdown_prefix_texts):
         return True
-    return any(token in lowered for token in cleanup_rules.markdown_short_tokens)
+    return lowered.rstrip(".") in cleanup_rules.markdown_short_tokens
 
 
 def _looks_like_promo_block(

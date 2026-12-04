@@ -15,12 +15,23 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import unquote, urlsplit
 
 from bs4 import BeautifulSoup
+from soupsieve import match
 
 from ..failure import FailureDiagnostics
 from ..providers._errors import ProviderFailure
 from ..publisher_identity import extract_doi_from_url, normalize_doi
 from ..utils import normalize_text
 from ..xml_security import parse_xml
+from ._access_dom import (
+    ABSTRACT_SELECTOR,
+    DENIAL_WIDGET_SELECTOR,
+    DENIED_ACCESS_VALUES,
+    HIDDEN_SELECTOR,
+    access_text_evidence,
+    article_access_values,
+    iter_access_gates,
+    iter_article_access_markers,
+)
 from .html_signals import evaluate_datalayer_blocking_signals
 
 if TYPE_CHECKING:
@@ -42,24 +53,6 @@ def use_html_analysis_context(context: RuntimeContext):
         _HTML_ANALYSIS_CONTEXT.reset(token)
 
 
-_DENIAL = re.compile(
-    r"you (?:do not|don't) (?:currently )?have access(?: to (?:this|the) (?:article|content))?"
-    r"|not (?:registered by an institution with a subscription to this article|entitled to (?:access |view )?(?:the |this )?(?:full.?text|article))"
-    r"|this is a preview of subscription content"
-    r"|(?:purchase|rent|buy) (?:access to )?this article"
-    r"|subscribe to (?:continue|read (?:the |this )?(?:full |complete )?article)"
-    r"|(?:sign|log) in to (?:read|access|view) (?:the |this )?(?:full.?text|article)"
-    r"|access to (?:the |this )?(?:full.?text|article) (?:is |has been )?(?:denied|restricted)",
-    re.I,
-)
-_GATE_SELECTORS = (
-    "#no-access-message, #accessDenialWidget, .access-denial, .access-denied, "
-    ".article-access, .paywall, #paywall, [data-test='paywall'], "
-    ".access-options"
-)
-_HIDDEN = re.compile(r"(?:display\s*:\s*none|visibility\s*:\s*hidden)", re.I)
-
-
 def confirmed_paywall(value: Any) -> bool:
     if not isinstance(value, Mapping):
         diagnostics = getattr(value, "diagnostics", None)
@@ -76,40 +69,25 @@ def confirmed_paywall(value: Any) -> bool:
 
 def _visible_soup(html: str) -> BeautifulSoup:
     soup = BeautifulSoup(html, "html.parser")
-    for node in list(soup.find_all(True)):
-        if node.attrs is None:
-            continue
-        if (
-            node.name
-            in {"script", "style", "template", "noscript", "header", "footer", "aside"}
-            or (
-                node.name == "nav"
-                and "article-navigation-bar" not in node.get("class", [])
-            )
-            or (
-                "modal" in node.get("class", [])
-                and "show" not in node.get("class", [])
-                and node.get("aria-modal") != "true"
-            )
-            or node.has_attr("hidden")
-            or bool({"hidden", "d-none", "is-hidden"} & set(node.get("class", [])))
-            or node.get("aria-hidden") == "true"
-            or (
-                str(node.get("id") or "").startswith("core-collateral-")
-                and node.get("data-active-pane") == "false"
-            )
-            or _HIDDEN.search(str(node.get("style") or ""))
+    for node in soup.select(
+        HIDDEN_SELECTOR + ", script, style, header, footer, aside, "
+        "nav:not(.article-navigation-bar), figure, figcaption, table, "
+        ".references, #references, .ref-list, .bibliography, .recommended, "
+        ".recommendations, .related, .related-articles, [data-title='References'], "
+        ".c-article-references, .c-article-supplementary__item, .snippet-text, "
+        ".Footer, .Footer-bottom, [id*='supplement' i], [class*='supplement' i], "
+        "[data-title='Acknowledgements'], #author-information-section, #article-info-section, "
+        ".citation-details, .articleMetadata"
+    ):
+        if node.attrs is not None:
+            node.decompose()
+    for node in soup.select("[style]"):
+        if node.attrs is not None and re.search(
+            r"(?:display\s*:\s*none|visibility\s*:\s*hidden)",
+            str(node.get("style")),
+            re.I,
         ):
             node.decompose()
-    for node in soup.select(
-        "figure, figcaption, .references, #references, .ref-list, .bibliography, "
-        ".recommended, .recommendations, .related, .related-articles, .supplementary-material, "
-        "[data-title='References'], .c-article-references, .c-article-supplementary__item, .u-hide, "
-        "[data-title='Acknowledgements'], #author-information-section, #article-info-section, "
-        ".citation-details, .articleMetadata, [id*='supplement'], [class*='supplement'], "
-        "[id*='Supplement'], [class*='Supplement'], .snippet-text, .Footer, .Footer-bottom"
-    ):
-        node.decompose()
     return soup
 
 
@@ -235,83 +213,44 @@ def _html_paywall_diagnostics(
     if rules.paywall_remove_selectors:
         for node in visible.select(rules.paywall_remove_selectors):
             node.decompose()
-    abstract = visible.select_one(
-        "#abstract, #abstracts, [role='doc-abstract'], .abstract, .abstractSection, .abstractInFull, .abstractInHTML, .hlFld-Abstract, .article-abstract, [data-title='Abstract'], #Abs1, .c-article-section__content[id^='Abs']"
-    )
+    abstract = visible.select_one(ABSTRACT_SELECTOR)
     if rules.paywall_abstract_selector:
         abstract = visible.select_one(rules.paywall_abstract_selector) or abstract
     if abstract is not None:
         received["abstract"] = normalize_text(abstract.get_text(" ", strip=True))
+    article_doi = expected_doi or observed_doi or url_doi
     for node in visible.select("[data-doi], [data-article-doi]"):
         if node.attrs is None:
             continue
         other_doi = normalize_doi(
-            str(node.get("data-doi") or node.get("data-article-doi") or "")
+            str(node.get("data-article-doi") or node.get("data-doi") or "")
         )
-        if other_doi and other_doi != (expected_doi or observed_doi or url_doi):
+        if other_doi and other_doi != article_doi:
             node.decompose()
-    for node in visible.select(
-        "#abstract, #abstracts, [role='doc-abstract'], .abstract, .abstractSection, .abstractInFull, .abstractInHTML, .hlFld-Abstract, .article-abstract, [data-title='Abstract'], [id^='Abs']"
-    ):
-        node.decompose()
-    gates = list(visible.select(_GATE_SELECTORS))
-    if rules.paywall_gate_selectors:
-        gates.extend(
-            node
-            for node in visible.select(rules.paywall_gate_selectors)
-            if not rules.paywall_gate_text
-            or normalize_text(node.get_text(" ", strip=True)) == rules.paywall_gate_text
-        )
-    # Only a short notice can establish denial; research prose and references
-    # mentioning paywalls cannot establish the reader's entitlement.
-    matches = [
-        (node, match)
-        for node in visible.find_all(["p", "div", "section", "span", "h2"])
-        if len(text := normalize_text(node.get_text(" ", strip=True))) <= 1200
-        if (match := _DENIAL.search(text))
-        if match.start() == 0
-        or node in gates
-        or any(parent in gates for parent in node.parents)
-    ]
-    gate_pattern = (
-        r"purchase options|buy online access|sign in\s+or purchase|get access"
-    )
-    if rules.paywall_gate_pattern:
-        gate_pattern += "|" + rules.paywall_gate_pattern
-    for gate in gates:
-        if match := re.search(
-            gate_pattern,
-            gate.get_text(" ", strip=True),
-            re.I,
-        ):
-            matches.append((gate, match))
+    for node in visible.select(ABSTRACT_SELECTOR):
+        if node.attrs is not None:
+            node.decompose()
 
+    gates = list(iter_access_gates(soup, article_doi, rules.paywall_gate_selectors))
+    matches = [
+        evidence
+        for evidence in access_text_evidence(soup, article_doi, rules)
+        if evidence.in_gate or evidence.standalone
+    ]
+    denial_markers = [
+        node
+        for node in iter_article_access_markers(soup, article_doi)
+        if match(DENIAL_WIDGET_SELECTOR, node)
+        or article_access_values(node) & DENIED_ACCESS_VALUES
+    ]
     signal_set = rules.datalayer_signal_set
-    signal_html = (
-        "\n".join(
-            str(script)
-            for script in soup.find_all("script")
-            if not any(
-                parent.name in {"template", "noscript"}
-                or parent.has_attr("hidden")
-                or parent.get("aria-hidden") == "true"
-                or _HIDDEN.search(str(parent.get("style") or ""))
-                or bool(
-                    {"hidden", "d-none", "is-hidden"} & set(parent.get("class", []))
-                )
-                for parent in [script, *script.parents]
-            )
-        )
-        if signal_set is not None
-        else ""
-    )
     entitlement_signals = (
-        set(evaluate_datalayer_blocking_signals(signal_html, signal_set))
+        set(evaluate_datalayer_blocking_signals(soup, signal_set, doi=article_doi))
         & set(rules.paywall_entitlement_signals)
         if signal_set is not None
         else set()
     )
-    if not matches and not entitlement_signals:
+    if not matches and not entitlement_signals and not denial_markers:
         return {}
     # A readable body outweighs peripheral purchasing prompts. Hidden body
     # remnants have already been excluded above.
@@ -327,22 +266,35 @@ def _html_paywall_diagnostics(
         body = visible.select_one(".article-content, article, main")
     if body is None:
         body = visible
-    paragraph_nodes = body.select(rules.paywall_paragraph_selector)
+    visible_gates = {
+        id(node)
+        for node in iter_access_gates(
+            visible, article_doi, rules.paywall_gate_selectors
+        )
+    }
     paragraphs = [
         normalize_text(node.get_text(" ", strip=True))
-        for node in paragraph_nodes
-        if not _DENIAL.search(normalize_text(node.get_text(" ", strip=True)))
-        and not any(parent in gates for parent in node.parents)
+        for node in body.select(rules.paywall_paragraph_selector)
+        if not any(id(parent) in visible_gates for parent in (node, *node.parents))
     ]
     readable = sum(len(text) for text in paragraphs if len(text) >= 100) >= 600
+    evidence_nodes = {id(evidence.node) for evidence in matches}
     blocking_overlay = any(
-        node.get("aria-modal") == "true" or "overlay" in " ".join(node.get("class", []))
+        (node.get("aria-modal") == "true" or "overlay" in node.get("class", []))
+        and (
+            id(node) in evidence_nodes
+            or any(id(child) in evidence_nodes for child in node.find_all(True))
+        )
         for node in gates
-        if node.attrs is not None
     )
-    if readable and not blocking_overlay:
+    if readable and not blocking_overlay and not denial_markers:
         return {}
-    basis = matches[0][1].group(0) if matches else sorted(entitlement_signals)[0]
+    if matches:
+        basis = matches[0].basis
+    elif denial_markers:
+        basis = "article_access_denied"
+    else:
+        basis = sorted(entitlement_signals)[0]
     received["doi"] = expected_doi or observed_doi or url_doi
     received["landing_page_url"] = source_url
     return {
@@ -383,7 +335,7 @@ def raise_for_paywall(
         provider=provider,
         context=context,
     )
-    if diagnostics:
+    if confirmed_paywall(diagnostics):
         raise paywall_failure(diagnostics, body=body)
 
 

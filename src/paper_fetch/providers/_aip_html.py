@@ -378,6 +378,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
             soup.title.get_text(strip=True) if soup.title else "",
             soup.get_text(" ", strip=True),
             None,
+            include_paywall_text=False,
             html_text=html_text,
         )
         if block:

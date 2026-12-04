@@ -17,7 +17,6 @@ from ..section_hints import (
     coerce_section_hint_dicts,
     match_next_section_hint,
 )
-from .signals import contains_access_gate_text
 from .ui_tokens import (
     CITATION_TOOL_CHROME_TOKENS,
     COMMON_NOISE_TOKENS,
@@ -406,8 +405,6 @@ def heading_category(node_name: str, text: str, *, title: str | None = None) -> 
         return "body_heading"
     if title and normalized == normalize_heading(title):
         return "front_matter"
-    if contains_access_gate_text(normalized):
-        return "ancillary"
     if normalized in ABSTRACT_HEADINGS or normalized.startswith("abstract"):
         return "abstract"
     if any(normalized.startswith(token) for token in DATA_AVAILABILITY_HEADINGS):
@@ -645,7 +642,6 @@ def classify_html_paragraph(
     in_auxiliary: bool = False,
     looks_like_front_matter_paragraph: Callable[[str], bool] | None = None,
     is_substantial_prose: Callable[[str], bool] | None = None,
-    looks_like_access_gate_text: Callable[[str], bool] | None = None,
 ) -> str:
     if in_back_matter:
         return "references_or_back_matter"
@@ -669,9 +665,6 @@ def classify_html_paragraph(
         "ancillary",
     }:
         return identity_kind
-    lowered = normalize_text(text).lower()
-    if looks_like_access_gate_text is not None and looks_like_access_gate_text(lowered):
-        return "ancillary"
     if (
         looks_like_front_matter_paragraph is not None
         and looks_like_front_matter_paragraph(text)

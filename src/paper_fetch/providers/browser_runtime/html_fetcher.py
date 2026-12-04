@@ -47,7 +47,7 @@ from ..browser_workflow.fetchers.context import (
     runtime_article_page_session,
 )
 from .context import open_browser_context
-from .navigation import navigate_page, settle_page_navigation
+from .navigation import call_browser_operation, navigate_page, settle_page_navigation
 from .readiness import wait_for_browser_html_readiness
 from .seed import (
     browser_context_seed_from_mapping,
@@ -173,11 +173,13 @@ def _build_session_context_seed(
     final_url: str,
     configured_user_agent: str,
     backend_name: str,
+    deadline: float = float("inf"),
 ) -> dict[str, Any]:
     seed = browser_context_seed_from_session(
         browser_context,
         final_url=final_url,
-        user_agent=configured_user_agent or browser_page_user_agent(page),
+        user_agent=configured_user_agent
+        or browser_page_user_agent(page, deadline=deadline),
         backend=backend_name,
     )
     return merge_browser_context_seeds(
@@ -199,14 +201,25 @@ def _navigate_browser_page(page: Any, *, url: str, timeout_ms: int) -> Any:
 
 
 def _main_context_html_snapshot(
-    page: Any, *, runtime_context: RuntimeContext | None = None
+    page: Any,
+    *,
+    runtime_context: RuntimeContext | None = None,
+    deadline: float = float("inf"),
 ) -> tuple[str, str, str] | None:
     """Capture one document synchronously, falling back on a navigation race."""
     if runtime_context is not None:
         runtime_context.raise_if_cancelled()
     try:
         before_url = str(page.url or "")
-        raw = page.evaluate(_MAIN_CONTEXT_HTML_SNAPSHOT_SCRIPT)
+        raw = call_browser_operation(
+            page,
+            "evaluate",
+            _MAIN_CONTEXT_HTML_SNAPSHOT_SCRIPT,
+            deadline=deadline,
+            cancel_check=runtime_context.raise_if_cancelled
+            if runtime_context
+            else None,
+        )
         if runtime_context is not None:
             runtime_context.raise_if_cancelled()
         if not isinstance(raw, Mapping):
@@ -749,16 +762,26 @@ def _capture_browser_html(
     use_main_context_snapshot: bool,
     runtime_context: RuntimeContext | None,
     candidate_url: str,
+    deadline: float,
 ) -> tuple[str, str, str]:
     snapshot = (
-        _main_context_html_snapshot(page, runtime_context=runtime_context)
+        _main_context_html_snapshot(
+            page, runtime_context=runtime_context, deadline=deadline
+        )
         if use_main_context_snapshot
         else None
     )
     if snapshot is not None:
         return snapshot
     final_url = normalize_text(str(getattr(page, "url", "") or "")) or candidate_url
-    return str(page.content() or ""), normalize_text(str(page.title() or "")), final_url
+    cancel_check = runtime_context.raise_if_cancelled if runtime_context else None
+    content = call_browser_operation(
+        page, "content", deadline=deadline, cancel_check=cancel_check
+    )
+    title = call_browser_operation(
+        page, "title", deadline=deadline, cancel_check=cancel_check
+    )
+    return str(content or ""), normalize_text(str(title or "")), final_url
 
 
 def _complete_lightweight_seed_candidate(
@@ -809,6 +832,7 @@ def _complete_lightweight_seed_candidate(
         title,
         summary,
         status,
+        include_paywall_text=False,
         html_text=html,
         response_headers=headers,
     )
@@ -916,36 +940,50 @@ def _complete_full_html_candidate(
         and body_readiness.ready
     )
     settle_page_navigation(page, timeout_ms=max(1, remaining_timeout_ms()))
+    deadline = time.monotonic() + remaining_timeout_ms() / 1000
+    access_document = None
     if not supplementary_index:
-        snapshot = (
-            _main_context_html_snapshot(page, runtime_context=runtime_context)
-            if use_main_context_snapshot
-            else None
-        )
+        if use_main_context_snapshot:
+            access_document = _main_context_html_snapshot(
+                page, runtime_context=runtime_context, deadline=deadline
+            )
+        if access_document is None:
+            cancel_check = (
+                runtime_context.raise_if_cancelled if runtime_context else None
+            )
+            content = call_browser_operation(
+                page, "content", deadline=deadline, cancel_check=cancel_check
+            )
+            access_document = (
+                str(content or ""),
+                "",
+                str(getattr(page, "url", "") or normalized_url),
+            )
         raise_for_paywall(
-            snapshot[0] if snapshot is not None else str(page.content() or ""),
+            access_document[0],
             metadata={"doi": config.doi},
-            source_url=(
-                snapshot[2]
-                if snapshot is not None
-                else str(getattr(page, "url", "") or normalized_url)
-            ),
+            source_url=access_document[2],
             provider=publisher,
             context=runtime_context,
         )
-    _prepare_provider_browser_page(
-        page,
-        publisher=publisher,
-        timeout_ms=remaining_timeout_ms(),
-        candidate_trace=candidate_trace,
-        runtime_context=runtime_context,
-    )
-    html, title, final_url = _capture_browser_html(
-        page,
-        use_main_context_snapshot=use_main_context_snapshot,
-        runtime_context=runtime_context,
-        candidate_url=normalized_url,
-    )
+    remaining_ms = remaining_timeout_ms()
+    if access_document is not None and remaining_ms <= 0:
+        html, title, final_url = access_document
+    else:
+        _prepare_provider_browser_page(
+            page,
+            publisher=publisher,
+            timeout_ms=remaining_ms,
+            candidate_trace=candidate_trace,
+            runtime_context=runtime_context,
+        )
+        html, title, final_url = _capture_browser_html(
+            page,
+            use_main_context_snapshot=use_main_context_snapshot,
+            runtime_context=runtime_context,
+            candidate_url=normalized_url,
+            deadline=deadline,
+        )
     if not title and normalize_text(publisher).lower() != "ieee":
         title = extract_page_title(BeautifulSoup(html, choose_parser())) or ""
     response = owned_tracker.select_response(
@@ -965,6 +1003,7 @@ def _complete_full_html_candidate(
         headers=headers,
         document_requests=document_request_diagnostics,
         html=html,
+        deadline=deadline,
     )
     summary = _browser_html_summary(publisher, html)
     context_seed = _build_session_context_seed(
@@ -973,6 +1012,7 @@ def _complete_full_html_candidate(
         final_url=final_url,
         configured_user_agent=configured_user_agent,
         backend_name=backend_name,
+        deadline=deadline,
     )
     if context_seed.get("browser_cookies") or context_seed.get("browser_user_agent"):
         latest_browser_context_seed = context_seed
@@ -1043,7 +1083,7 @@ def _complete_full_html_candidate(
         summary,
         status_for_block_detection,
         substantive_body_ready=substantive_body_ready,
-        include_paywall_text=not supplementary_index,
+        include_paywall_text=False,
         html_text="" if required_selector_ready else html,
         response_headers={} if required_selector_ready else headers,
     )
@@ -1228,7 +1268,9 @@ def fetch_browser_html(
     last_failure: BrowserRuntimeFailure | None = None
     latest_browser_context_seed: Mapping[str, Any] | None = None
     caller_timeout_ms = (
-        config.timeout_ms if max_timeout_ms is None else max(1, max_timeout_ms)
+        config.timeout_ms
+        if max_timeout_ms is None
+        else min(config.timeout_ms, max(1, max_timeout_ms))
     )
     timeout_ms = _browser_route_timeout_ms(
         publisher,

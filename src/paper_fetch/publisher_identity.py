@@ -306,9 +306,15 @@ def infer_provider_from_url(url: str | None) -> str | None:
 
     if not url:
         return None
-    hostname = (urllib.parse.urlparse(url).hostname or "").lower()
+    parsed = urllib.parse.urlparse(url)
+    hostname = (parsed.hostname or "").lower()
     for spec in identity_ordered_provider_specs():
         if provider_domain_matches(spec.name, hostname):
+            if spec.name == "innovation":
+                # This publisher also links articles served by Elsevier.
+                path_doi = extract_doi(_path_text_from_parsed_url(parsed))
+                if infer_provider_from_doi(path_doi) == "elsevier":
+                    return "elsevier"
             return spec.name
     return None
 
@@ -328,6 +334,14 @@ def _ordered_provider_signals(
             signals.append((provider, "publisher"))
     if provider := infer_provider_from_doi(doi):
         signals.append((provider, "doi"))
+        if provider == "elsevier":
+            # The Innovation also publishes Elsevier-assigned journal DOIs.
+            signals = [item for item in signals if item[0] != "innovation"]
+    if any(
+        provider == "essoar" and signal in {"doi", "domain"}
+        for provider, signal in signals
+    ):
+        signals = [item for item in signals if item != ("wiley", "publisher")]
     return signals
 
 

@@ -244,6 +244,11 @@ def _provider_identity_conflicts(
         if _prefix_overlaps(left_prefix, right_prefix)
     )
 
+    # ESS preprints have a more specific namespace within Wiley's legacy registrant.
+    if {left.name, right.name} == {"essoar", "wiley"}:
+        conflicts.discard("doi_prefix:10.1002/essoar|10.1002/")
+        conflicts.discard("doi_prefix:10.1002/|10.1002/essoar")
+
     left_exact = tuple(
         token for value in left.domains if (token := _identity_token(value))
     )

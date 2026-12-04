@@ -34,6 +34,7 @@ from ..config import build_runtime_env, resolve_cli_download_dir
 from ..delivery.fetch_cache import FetchCache
 from ..delivery.receipts import run_receipt_directory, target_satisfied
 from ..delivery.requests import FetchPaperRequest
+from ..delivery.supplementary_reuse import SupplementaryArchive
 from ..http import RequestCancelledError
 from ..http.transport import request_cancel_check
 from ..manifest import (
@@ -75,6 +76,7 @@ from ..workflow.rendering import (
 from ..workflow.routing import resolve_query_with_session_cache
 from .commands import (
     BatchFetchCommand,
+    CliUsageError,
     FetchExecutionOptions,
     OutputDirectoryError,
     OutputOverwriteRequired,
@@ -216,6 +218,9 @@ def _load_cli_fetch_cache(
         max_tokens=options.max_tokens,
         prefer_cache=options.prefer_cache,
     )
+    if options.reuse_manifest:
+        # Discover the current inventory even when the preset enables whole-result caching.
+        return cache_request, None
     cache_key = ("cli", "fetch-cache", cache_request.model_dump_json())
     prepared = context.get_session_cache(cache_key)
     if prepared is not None:
@@ -913,6 +918,12 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
     """Execute a validated single-paper CLI fetch command."""
 
     options = command.options
+    archive = None
+    if options.reuse_manifest:
+        try:
+            archive = SupplementaryArchive.load(options.reuse_manifest, command.query)
+        except (OSError, ValueError) as exc:
+            raise CliUsageError(f"--reuse-manifest: {exc}", command="fetch") from exc
     manifest_deps = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES
     manifest_run_id = manifest_deps.uuid_factory()
     manifest_tool_version = package_version()
@@ -941,6 +952,12 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
             cancel_check=lambda: progress.is_cancelled(1),
             progress_callback=lambda event, data: progress.emit(event, 1, **data),
         ) as context:
+            if archive is not None:
+                context.set_session_cache(
+                    ("supplementary-reuse", expected_doi_from_query(command.query)),
+                    archive,
+                    copy_value=False,
+                )
             with _cooperative_batch_cancel(progress.cancel_all, context.close):
                 result = run_single_fetch(
                     options,

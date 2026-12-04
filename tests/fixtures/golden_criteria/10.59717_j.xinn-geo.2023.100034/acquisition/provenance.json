@@ -1,0 +1,32 @@
+{
+  "records": [
+    {
+      "doi": "10.59717/j.xinn-geo.2023.100034",
+      "provider": "innovation",
+      "method": "GET",
+      "requested_url": "https://www.the-innovation.org/article/doi/10.59717/j.xinn-geo.2023.100034",
+      "final_url": "https://www.the-innovation.org/article/doi/10.59717/j.xinn-geo.2023.100034",
+      "status_code": 200,
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-12-03T14:08:16.408267+00:00",
+      "transport": "HttpTransport",
+      "body_file": "landing.html",
+      "size": 140556,
+      "sha256": "baa8bffa5ea3861d71445a6c9945ae2f8fb1a1cf8e6dd52327050a978ac789d3"
+    },
+    {
+      "doi": "10.59717/j.xinn-geo.2023.100034",
+      "provider": "innovation",
+      "method": "POST",
+      "requested_url": "https://www.the-innovation.org/data/article/html-content?articleId=65601d4a1fbb55000b0a0f5b",
+      "final_url": "https://www.the-innovation.org/data/article/html-content?articleId=65601d4a1fbb55000b0a0f5b",
+      "status_code": 200,
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-12-03T14:08:16.506140+00:00",
+      "transport": "HttpTransport",
+      "body_file": "response.json",
+      "size": 60050,
+      "sha256": "843ce71b3df4739a8b33c119dcc1135c73d33712304f0ea3231ed481e0481d92"
+    }
+  ]
+}

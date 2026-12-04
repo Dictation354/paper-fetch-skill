@@ -19,14 +19,7 @@ paper-fetch fetch --progress text --query "10.1186/1471-2105-11-421"
 
 需要跨会话保留新结果时，用 `--preset cacheable_read` 并通过 `--output-dir` 指定任务输出目录。交接时记录论文身份、验收范围、`body_path`、`section_index_path`、`manifest_path`、`image_index_path`，以及已下载图片的 asset ID 和实际路径。
 
-批量抓取时，在 `dois.txt` 中每行写一个 DOI。跨目录复用已有全文时，先用 `lookup --query-file` 和多个 `--output-dir` 查找已验收全文，只将缺项交给 `fetch`。每批创建独立的汇总与 stdout 回执路径。
-
-```bash
-mkdir -p ./papers
-batch_dir=$(mktemp -d ./papers/batch.XXXXXX)
-paper-fetch fetch --query-file dois.txt --batch-concurrency 4 --output-dir ./papers \
-  --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
-```
+单篇 `fetch` 只传一次 `--query`。批量先抓取，再分派阅读。发起任务汇总各子任务的 DOI，在共用结果目录执行一次 `lookup --query-file dois.txt --output-dir ./papers`。退出码 1 时继续处理逐项回执，保留命中，单列 `invalid_doi`。仅当有 `not_found` 时执行一次 `fetch --query-file missing.txt`，批内规范化与去重由调度器负责。最后按 DOI 把同一个已验收的 `body_path` 交给各阅读任务。可直接运行[批量分派示例](references/cli-workflow.md#批量)。
 
 通过 `identity` 和 `error` 核对身份与失败原因。紧凑回执按 `target_satisfied` 统计目标满足数，按 `acceptance.has_fulltext` 统计全文。最终 manifest 按 `acceptance.content.has_fulltext` 统计全文。默认紧凑回执 `paper-fetch/receipt` 在顶层提供 `body_path`、`section_index_path` 和 `image_index_path`。直接用这些字段定位文件，完整产物清单见逐篇 manifest 的 `output_artifacts`。默认正文及索引保存在独立系统临时目录，命令退出后仍可读取。Nature 文章的无标题引言可从 `Main` 起读。
 
@@ -37,6 +30,8 @@ paper-fetch fetch --query-file dois.txt --batch-concurrency 4 --output-dir ./pap
 3. 打开 `body_path`，从方法章的 `start_line` 读到上述末行（含）。即使父标题后紧接 `2.1`，这个范围也包含各子节的方法正文。
 
 依据读取工具**实际交付**的行、字符和截断信息续读，不能把请求的范围当成已读范围。区分取得全文与已阅读的内容。局部问题只需读取相关证据。核对公式定义、符号或图内数值时实际查看表达或图片，图注与链接不能替代原图。
+
+回执的 `acceptance.formula_fallback_count` 表示使用替代表达的公式数，`formula_missing_count` 表示缺失公式数。需要查看公式图时，按正文位置选取图片索引里已有的 `asset_id`。
 
 只缺图片时，从已有 `image_index_path` 定位缺失项。图片有 `body_positions` 时，可按已读正文的行范围筛选，再用原 manifest 补取对应的 `asset_id`。可以一次传入多个 ID。
 
@@ -52,6 +47,8 @@ paper-fetch fetch-assets --compact --manifest /absolute/path/manifest.json \
 ```bash
 paper-fetch fetch --progress text --target supplementary --query DOI --output-dir ./papers
 ```
+
+续传同一 DOI 的附件时，给上面的命令加 `--reuse-manifest <上次的单篇 manifest 路径>`。工具重新核对来源清单，复用 SHA-256 校验通过的本地文件，只下载缺项。
 
 仅 `--target supplementary` 默认下载附件。随普通正文一起下载附件时用 `--asset-profile all`。显式 `--asset-profile none` 或 `--artifact-mode none` 仅保留发现结果。按[材料交接](references/reading-handoff.md)读取实际落盘文件，区分仅发现链接、部分下载和完整下载。
 

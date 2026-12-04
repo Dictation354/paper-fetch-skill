@@ -1,6 +1,38 @@
 {
   "$schema": "../../../quality/fixture-manifest.schema.json",
   "samples": {
+    "10.1038_s41467-021-21079-6": {
+      "doi": "10.1038/s41467-021-21079-6",
+      "publisher": "springer",
+      "source_url": "https://www.nature.com/articles/s41467-021-21079-6",
+      "title": "C-STABILITY an innovative modeling framework to leverage the continuous representation of organic matter",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "nature_body_access_text",
+      "assets": {
+        "acquisition/access-2026-12-04/original.html": "tests/fixtures/golden_criteria/10.1038_s41467-021-21079-6/acquisition/access-2026-12-04/original.html"
+      },
+      "asset_origins": {
+        "acquisition/access-2026-12-04/original.html": "real_replay"
+      }
+    },
+    "10.1038_s41586-024-08252-9": {
+      "doi": "10.1038/s41586-024-08252-9",
+      "publisher": "springer",
+      "source_url": "https://www.nature.com/articles/s41586-024-08252-9",
+      "title": "Probabilistic weather forecasting with machine learning",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "nature_body_access_text",
+      "assets": {
+        "acquisition/access-2026-12-04/original.html": "tests/fixtures/golden_criteria/10.1038_s41586-024-08252-9/acquisition/access-2026-12-04/original.html"
+      },
+      "asset_origins": {
+        "acquisition/access-2026-12-04/original.html": "real_replay"
+      }
+    },
     "10.48550_arxiv.1406.2661v1": {
       "doi": "10.48550/arxiv.1406.2661v1",
       "publisher": "arxiv",
@@ -31035,6 +31067,44 @@
         "captured_at_utc": "2026-11-29T07:44:17.356482+00:00",
         "evidence": "tests/fixtures/golden_criteria/10.1038_s41467-026-79394-9/acquisition/provenance.json",
         "title": "Modulating FCC/HCP phase boundaries in inverse Co@BOx catalysts via crystal-phase-ratio variation for propane oxidative dehydrogenation"
+      }
+    },
+    "10.59717_j.xinn-geo.2023.100034": {
+      "doi": "10.59717/j.xinn-geo.2023.100034",
+      "publisher": "innovation",
+      "source_url": "https://www.the-innovation.org/article/doi/10.59717/j.xinn-geo.2023.100034",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "purpose": "DOI landing page with unloaded #FullText and official html-content POST response",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "assets": {
+        "landing.html": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2023.100034/landing.html",
+        "response.json": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2023.100034/response.json",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2023.100034/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.59717_j.xinn-energy.2025.100120": {
+      "doi": "10.59717/j.xinn-energy.2025.100120",
+      "publisher": "innovation",
+      "source_url": "https://www.the-innovation.org/article/doi/10.59717/j.xinn-energy.2025.100120",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "purpose": "DOI landing page with unloaded #FullText and official html-content POST response",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "assets": {
+        "landing.html": "tests/fixtures/golden_criteria/10.59717_j.xinn-energy.2025.100120/landing.html",
+        "response.json": "tests/fixtures/golden_criteria/10.59717_j.xinn-energy.2025.100120/response.json",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.59717_j.xinn-energy.2025.100120/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
       }
     }
   },

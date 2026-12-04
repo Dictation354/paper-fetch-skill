@@ -678,3 +678,87 @@ def test_springer_author_list_retains_identifiers_under_their_own_names(doi):
         target = link["href"]
         assert markdown.count(target) == 1
         previous = markdown.index(target, previous) + len(target)
+
+
+@pytest.mark.parametrize(
+    "suffix,source_selector,heading,passage",
+    [
+        (
+            "s41467-021-21079-6",
+            "#figure-1-desc > p",
+            "Introduction",
+            "Polymerization is used to define how living microbes get access to "
+            "substrate uptake. A continuous distribution reports the polymerization "
+            "level of the C substrate of each biochemical class",
+        ),
+        (
+            "s41586-024-08252-9",
+            "#Sec14-content > p",
+            "ENS initialization and evaluation times",
+            "we validate this approach on 2018 data in which we did get access to "
+            "ENS 06/18 UTC initializations, showing that this lead time interpolation "
+            "overestimates the performance of ENS, in particular at short lead times.",
+        ),
+    ],
+)
+def test_research_access_phrase_keeps_nature_direct_html(
+    suffix, source_selector, heading, passage
+):
+    from paper_fetch.providers.springer import SpringerClient
+    from paper_fetch.runtime import RuntimeContext
+    from tests.support._paper_fetch_support import FixtureHtmlTransport
+
+    doi = f"10.1038/{suffix}"
+    url = f"https://www.nature.com/articles/{suffix}"
+    body = golden_criteria_asset(
+        doi, "acquisition/access-2026-12-04/original.html"
+    ).read_bytes()
+    source = BeautifulSoup(body, "lxml")
+    paragraph = next(
+        node for node in source.select(source_selector) if "get access" in node.text
+    )
+    assert passage in paragraph.get_text()
+    transport = FixtureHtmlTransport({url: http_response(url, body, "text/html")})
+    metadata = {"doi": doi, "landing_page_url": url}
+    client = SpringerClient(transport, {})
+    with RuntimeContext(env={}, asset_profile="none", transport=transport) as context:
+        result = client.fetch_result(doi, metadata, None, context=context)
+
+    assert result.content.route_name == "direct_html"
+    assert result.content.diagnostics["availability_diagnostics"]["accepted"]
+    assert result.article.doi == doi
+    assert result.content.diagnostics["identity"]["observed_doi"] == doi
+    assert result.article.quality.has_fulltext
+    section = next(
+        item
+        for item in result.article.sections
+        if item.heading == heading and "get access" in item.text
+    )
+    assert passage in visible_markdown(section.text)
+    rendered = result.article.to_ai_markdown(include_refs="all", max_tokens="full_text")
+    assert passage in visible_markdown(rendered)
+
+
+def test_nature_subscription_capture_stops_before_pdf_fallback():
+    from paper_fetch.providers.base import ProviderFailure
+    from paper_fetch.providers.springer import SpringerClient
+    from paper_fetch.quality.access_boundary import confirmed_paywall
+    from paper_fetch.runtime import RuntimeContext
+    from tests.support._paper_fetch_support import FixtureHtmlTransport
+
+    doi = "10.1038/s41586-026-11124-z"
+    url = "https://www.nature.com/articles/s41586-026-11124-z"
+    body = golden_criteria_asset(
+        doi, "acquisition/subscription-2026-09-15/response-001.bin"
+    ).read_bytes()
+    source = BeautifulSoup(body, "lxml")
+    assert source.select_one(".c-article-access-provider")
+    transport = FixtureHtmlTransport({url: http_response(url, body, "text/html")})
+    client = SpringerClient(transport, {})
+    with RuntimeContext(env={}, asset_profile="none", transport=transport) as context:
+        with pytest.raises(ProviderFailure) as failure:
+            client.fetch_raw_fulltext(
+                doi, {"doi": doi, "landing_page_url": url}, context=context
+            )
+    assert confirmed_paywall(failure.value)
+    assert [call["url"] for call in transport.calls] == [url]

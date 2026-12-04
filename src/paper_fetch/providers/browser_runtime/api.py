@@ -43,12 +43,17 @@ from .preparation import (
 )
 from .profile import PublisherProfileManager, profile_path
 from .types import (
+    DEFAULT_BROWSER_FULLTEXT_TIMEOUT_MS,
+    BrowserFetchedHtml,
+    BrowserRuntimeConfig,
+    BrowserWarmResult,
+)
+from .types import (
     DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS as DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS,
 )
 from .types import (
     DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS as DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS,
 )
-from .types import BrowserFetchedHtml, BrowserRuntimeConfig, BrowserWarmResult
 
 
 def load_runtime_config(
@@ -93,6 +98,11 @@ def load_runtime_config(
             env,
             BROWSER_TIMEOUT_MS_ENV_VAR,
             default=DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS,
+        ),
+        fulltext_timeout_ms=parse_positive_int_env(
+            env,
+            BROWSER_TIMEOUT_MS_ENV_VAR,
+            default=DEFAULT_BROWSER_FULLTEXT_TIMEOUT_MS,
         ),
         binary_path=str(path) if path is not None else None,
         profile_dir=profile_dir,

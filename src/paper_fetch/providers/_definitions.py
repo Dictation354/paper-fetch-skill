@@ -13,7 +13,6 @@ from ..provider_contracts import (
     ProviderRouteSpec,
     ProviderSpec,
 )
-from ..timeouts import DEFAULT_FULLTEXT_TIMEOUT_SECONDS
 from ._ieee_routes import IEEE_ROUTES
 from ._registry import (
     _default_bundle_route_source,
@@ -160,7 +159,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                     name="xml_api",
                     source="elsevier_xml",
                     kind="xml",
-                    timeout_seconds=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
                 ),
                 ProviderRouteSpec(
                     name="browser_html",
@@ -177,7 +175,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                     source="elsevier_pdf",
                     kind="pdf",
                     requires_pdf_conversion=True,
-                    timeout_seconds=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
                 ),
                 ProviderRouteSpec(
                     name="browser_pdf",
@@ -314,7 +311,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                     auth_supported=True,
                     requires_playwright=True,
                     concurrency=1,
-                    timeout_seconds=120,
                 ),
                 ProviderRouteSpec(
                     name="tdm_pdf",
@@ -330,7 +326,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                     requires_playwright=True,
                     requires_pdf_conversion=True,
                     concurrency=1,
-                    timeout_seconds=120,
                 ),
                 ProviderRouteSpec(
                     name="assets",
@@ -907,7 +902,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 ProviderRouteSpec(
                     name="direct_html",
                     kind="html",
-                    timeout_seconds=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
                 ),
                 ProviderRouteSpec(
                     name="direct_pdf",
@@ -1027,7 +1021,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                     browser_preflight=True,
                     auth_supported=True,
                     requires_playwright=True,
-                    timeout_seconds=120,
                     concurrency=1,
                     acceptance_policy="provider_html_body",
                 ),
@@ -1040,7 +1033,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                     auth_supported=True,
                     requires_playwright=True,
                     requires_pdf_conversion=True,
-                    timeout_seconds=120,
                     concurrency=1,
                     acceptance_policy="validated_pdf",
                 ),
@@ -1291,6 +1283,68 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         targets=("paper", "supplementary"),
         sources=("rsc_html", "rsc_pdf"),
         rules_name="rsc",
+    ),
+    ProviderDefinition(
+        catalog=ProviderSpec(
+            name="essoar",
+            display_name="ESS Open Archive",
+            official=True,
+            domains=("essopenarchive.org",),
+            base_domains=("essopenarchive.org",),
+            doi_prefixes=("10.22541/essoar.", "10.1002/essoar."),
+            publisher_aliases=(),
+            asset_default="none",
+            probe_capability="routing_signal",
+            provider_managed_abstract_only=False,
+            status_order=21,
+            html_capable=False,
+            landing_path_templates=("/doi/full/{doi}",),
+            pdf_path_templates=("/doi/pdf/{doi}",),
+            routes=(
+                ProviderRouteSpec(
+                    name="browser_landing",
+                    kind="metadata",
+                    browser_required=True,
+                    concurrency=1,
+                    requires_playwright=True,
+                ),
+                ProviderRouteSpec(
+                    name="browser_pdf",
+                    kind="pdf",
+                    source="essoar_pdf",
+                    browser_required=True,
+                    concurrency=1,
+                    requires_playwright=True,
+                    requires_pdf_conversion=True,
+                ),
+            ),
+        ),
+        implementation="paper_fetch.providers.essoar:PROVIDER_BUNDLE",
+        sources=("essoar_pdf",),
+        rules_name="essoar",
+    ),
+    ProviderDefinition(
+        catalog=ProviderSpec(
+            name="innovation",
+            display_name="The Innovation",
+            official=True,
+            domains=("the-innovation.org", "www.the-innovation.org"),
+            base_domains=("www.the-innovation.org",),
+            doi_prefixes=("10.59717/j.xinn-",),
+            publisher_aliases=(),
+            asset_default="body",
+            probe_capability="routing_signal",
+            provider_managed_abstract_only=True,
+            status_order=22,
+            html_path_templates=("/article/doi/{doi}",),
+            routes=(
+                ProviderRouteSpec(name="official_html", kind="html"),
+                ProviderRouteSpec(name="assets", kind="assets", concurrency=4),
+            ),
+        ),
+        implementation="paper_fetch.providers.innovation:PROVIDER_BUNDLE",
+        sources=("innovation_html",),
+        rules_name="innovation",
     ),
 )
 

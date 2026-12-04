@@ -19,6 +19,7 @@ from ....http import (
     RequestFailure,
     SafeRemoteUrlPolicy,
     classify_network_error,
+    is_retryable_network_error,
 )
 from ....http.cache import redact_url_for_cache
 from ....models import normalize_text
@@ -150,7 +151,16 @@ def _read_bounded(
         if cancel_check is not None and cancel_check():
             raise RequestCancelledError("Request cancelled.")
         requested = min(_READ_CHUNK_BYTES, max_response_bytes - total + 1)
-        chunk = response.read(requested)
+        try:
+            chunk = response.read(requested)
+        except http.client.IncompleteRead as exc:
+            raise RequestFailure(
+                None,
+                f"{exc} while reading {redact_url_for_cache(url)}",
+                url=redact_url_for_cache(url),
+                error_category=classify_network_error(exc),
+                retryable=is_retryable_network_error(exc),
+            ) from exc
         if not chunk:
             break
         chunks.append(chunk)

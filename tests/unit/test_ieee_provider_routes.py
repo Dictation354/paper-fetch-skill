@@ -342,7 +342,14 @@ class IeeeProviderRouteTests(unittest.TestCase):
             }
         )
         client = IeeeClient(transport, {})
-        runtime = mock.Mock(backend="scrapling")
+        runtime = browser_runtime.BrowserRuntimeConfig(
+            provider="ieee",
+            doi=doi,
+            artifact_dir=Path("/tmp/ieee-landing"),
+            headless=True,
+            user_agent=None,
+            fulltext_timeout_ms=240_000,
+        )
         browser_result = browser_runtime.BrowserFetchedHtml(
             source_url=landing_url,
             final_url=landing_url,
@@ -382,6 +389,8 @@ class IeeeProviderRouteTests(unittest.TestCase):
         mocked_load.assert_called_once()
         mocked_browser.assert_called_once()
         browser_kwargs = mocked_browser.call_args.kwargs
+        assert browser_kwargs["config"].timeout_ms == 120_000
+        assert browser_kwargs["config"].browser_budget_ms == 240_000
         self.assertEqual(
             browser_kwargs["wait_seconds"],
             _ieee_landing.IEEE_LANDING_BROWSER_READINESS_WAIT_SECONDS,

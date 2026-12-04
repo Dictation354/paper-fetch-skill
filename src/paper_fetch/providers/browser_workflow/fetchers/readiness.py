@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import inspect
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
@@ -230,7 +231,13 @@ def wait_for_atypon_body_dom_ready(
     started_at = time.monotonic()
     operation_deadline = started_at + timeout_budget_seconds
     previous_ready_fingerprint = ""
-    owner_sync = getattr(page, "_sync", None) if normalized_provider == "pnas" else None
+    owner_sync = (
+        getattr(page, "_sync", None)
+        if inspect.iscoroutinefunction(
+            getattr(getattr(page, "_impl_obj", None), "evaluate", None)
+        )
+        else None
+    )
     wait_for_timeout = getattr(page, "wait_for_timeout", None)
     probe_args = {
         "selectors": list(selectors),
@@ -247,17 +254,14 @@ def wait_for_atypon_body_dom_ready(
         if callable(cancel_check):
             cancel_check()
         try:
-            if normalized_provider == "pnas":
-                payload = call_browser_operation(
-                    page,
-                    "evaluate",
-                    _BODY_READY_SCRIPT,
-                    probe_args,
-                    deadline=operation_deadline,
-                    cancel_check=cancel_check,
-                )
-            else:
-                payload = evaluate(_BODY_READY_SCRIPT, probe_args)
+            payload = call_browser_operation(
+                page,
+                "evaluate",
+                _BODY_READY_SCRIPT,
+                probe_args,
+                deadline=operation_deadline,
+                cancel_check=cancel_check,
+            )
         except RequestCancelledError:
             raise
         except Exception:
@@ -269,7 +273,7 @@ def wait_for_atypon_body_dom_ready(
             elapsed_ms=elapsed_ms,
         )
         last_result = current
-        if normalized_provider == "pnas" and time.monotonic() >= operation_deadline:
+        if time.monotonic() >= operation_deadline:
             return replace(current, ready=False)
         if current.blocking_reason:
             return current

@@ -15,7 +15,11 @@ from ...reason_codes import NOT_SUPPORTED
 from ...runtime import RuntimeContext
 from .._elsevier_html import browser_pdf_candidates as elsevier_pdf_extractor
 from ..base import ProviderFailure, RawFulltextPayload
-from ..browser_runtime.types import BrowserRuntimeConfig, BrowserRuntimeFailure
+from ..browser_runtime.types import (
+    BrowserRuntimeConfig,
+    BrowserRuntimeFailure,
+    fulltext_browser_config,
+)
 from . import html_extraction as _html_extraction
 from .profile import BrowserWorkflowBootstrapResult
 from .shared import (
@@ -129,6 +133,8 @@ def bootstrap_browser_workflow(
                 provider=client.name,
                 doi=normalized_doi,
             )
+
+        result.runtime = fulltext_browser_config(result.runtime)
         deps.ensure_runtime_ready(result.runtime)
     except ProviderFailure as exc:
         if not allow_runtime_failure:

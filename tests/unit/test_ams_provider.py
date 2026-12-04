@@ -161,7 +161,10 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             provider="ams",
             doi=AMS_DOI,
         )
-        mocked_ensure_runtime.assert_called_once_with(runtime)
+        assert (
+            mocked_ensure_runtime.call_args.args[0].browser_budget_ms
+            == runtime.timeout_ms
+        )
         mocked_browser_html.assert_called_once()
         self.assertEqual(
             list(mocked_browser_html.call_args.args[0]),

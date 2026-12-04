@@ -135,8 +135,8 @@ class ArxivClient(ProviderClient):
         self.env = dict(env)
         self.user_agent = build_publisher_user_agent(env)
 
-    def browser(self, context, arxiv_id):
-        return ArxivBrowser(context, arxiv_id)
+    def browser(self, context, arxiv_id, *, fulltext=False):
+        return ArxivBrowser(context, arxiv_id, fulltext=fulltext)
 
     def probe_status(self) -> ProviderStatusResult:
         from .browser_runtime.api import probe_runtime_status
@@ -382,7 +382,7 @@ class ArxivClient(ProviderClient):
                 return self.fetch_raw_fulltext(doi, metadata, context=owned)
         derived_metadata = self._ensure_derived_metadata(doi, metadata)
         arxiv_id = str(derived_metadata.get("arxiv_id") or "")
-        browser = self.browser(context, arxiv_id)
+        browser = self.browser(context, arxiv_id, fulltext=True)
         started = time.monotonic()
         metadata_warnings = []
         ancillary = None

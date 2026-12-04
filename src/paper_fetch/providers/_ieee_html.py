@@ -16,6 +16,7 @@ from ..markdown.citations import normalize_inline_citation_markdown
 from ..markdown.images import render_markdown_image
 from ..models import Section
 from ..models.markdown import normalize_markdown_text
+from ..publisher_identity import normalize_doi
 from ..reason_codes import NO_RESULT
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
@@ -38,7 +39,7 @@ from ._ieee_asset_identity import (
 from ._ieee_asset_identity import (
     reconcile_ieee_downloaded_assets as reconcile_ieee_downloaded_assets,
 )
-from ._ieee_block_page import _looks_like_ieee_block_page, isolate_ieee_access_text
+from ._ieee_block_page import _looks_like_ieee_block_page
 from ._ieee_metadata import IeeeLandingAttempt
 from ._ieee_supplementary import (
     IEEE_SUPPLEMENTARY_SCOPE,
@@ -62,7 +63,6 @@ IEEE_SECTION_MARKER_PATTERN = re.compile(
 @dataclass(frozen=True)
 class IeeeHtmlExtraction:
     html_text: str
-    access_html: str
     markdown_text: str
     section_hints: list[dict[str, Any]]
     abstract_sections: list[dict[str, Any]]
@@ -441,7 +441,12 @@ def _extract_ieee_html(
     metadata: Mapping[str, Any],
     context: RuntimeContext | None = None,
 ) -> IeeeHtmlExtraction:
-    if _looks_like_ieee_block_page(html_text, context=context, source_url=source_url):
+    if _looks_like_ieee_block_page(
+        html_text,
+        context=context,
+        source_url=source_url,
+        doi=normalize_doi(str(metadata.get("doi") or "")),
+    ):
         raise ProviderFailure(
             NO_RESULT,
             "IEEE dynamic HTML endpoint returned an access, challenge, or unable page.",
@@ -548,10 +553,8 @@ def _extract_ieee_html(
         _extract_ieee_body_media_assets(asset_html, source_url),
         source_url,
     )
-    isolate_ieee_access_text(article)
     return IeeeHtmlExtraction(
         html_text=cleaned_html,
-        access_html=str(article),
         markdown_text=markdown_text,
         section_hints=payload["section_hints"],
         abstract_sections=payload["abstract_sections"],

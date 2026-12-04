@@ -279,6 +279,7 @@ def save_reading_artifacts(
     envelope: Any = None,
     error: Any = None,
     artifact_mode: str = "none",
+    output_dir: Path | None = None,
 ) -> list[ManifestOutputArtifactSpec]:
     store = ArtifactStore.from_download_dir(directory)
     directory.mkdir(parents=True, exist_ok=True)
@@ -325,6 +326,13 @@ def save_reading_artifacts(
         artifacts.append(
             ManifestOutputArtifactSpec(path=str(index.resolve()), kind="image_index")
         )
+    from .supplementary_reuse import supplementary_file_details
+
+    files = (
+        supplementary_file_details(envelope, output_dir or directory)
+        if envelope is not None
+        else []
+    )
     supplementary_clicks = (
         _supplementary_click_diagnostics(envelope) if envelope is not None else []
     )
@@ -335,6 +343,7 @@ def save_reading_artifacts(
                 **({"body_path": str(body.resolve())} if markdown else {}),
                 "diagnostics": {
                     **envelope.diagnostics,
+                    **({"supplementary_files": files} if files else {}),
                     **(
                         {"supplementary_clicks": supplementary_clicks}
                         if supplementary_clicks
@@ -414,8 +423,10 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
                         "route",
                         "stage",
                         "http_status",
+                        "error_category",
                         "retryable",
                     )
+                    if name != "error_category" or error.get(name) is not None
                 }
             )
             if error is not None

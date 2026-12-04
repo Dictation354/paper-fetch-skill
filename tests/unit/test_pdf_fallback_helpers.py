@@ -474,7 +474,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
         page.goto.assert_any_call(
             pdf_url,
             wait_until="domcontentloaded",
-            timeout=60000,
+            timeout=120000,
         )
 
     def test_extract_pdf_candidate_urls_from_html_finds_iframe_pdf_sources(
@@ -1635,7 +1635,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 )
 
         self.assertEqual(result, expected)
-        request_api.get.assert_called_once_with(pdf_url, timeout=60000)
+        request_api.get.assert_called_once_with(pdf_url, timeout=240000)
         convert.assert_called_once()
 
 

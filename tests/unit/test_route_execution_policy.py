@@ -24,17 +24,21 @@ from paper_fetch.http import (
 )
 from paper_fetch.http.provider_policy import provider_request_policy
 from paper_fetch.provider_catalog import (
+    PROVIDER_CATALOG,
     compile_route_execution_policy,
     effective_route_asset_scope,
 )
 from paper_fetch.providers import _arxiv_assets, _pdf_fallback
-from paper_fetch.providers.browser_runtime import html_fetcher
+from paper_fetch.providers.browser_runtime import api, html_fetcher
+from paper_fetch.providers.browser_runtime.profile import PublisherProfileManager
 from paper_fetch.providers.browser_runtime.types import (
     BrowserRuntimeConfig,
     BrowserRuntimeFailure,
+    fulltext_browser_config,
 )
 from paper_fetch.providers.oxfordacademic import OxfordAcademicClient
 from paper_fetch.providers.plos import PlosClient, _fetch_plos_redirected_response
+from paper_fetch.runtime import RuntimeContext
 from tests.support.transport import configure_stream_transport
 
 
@@ -103,6 +107,17 @@ def test_compiler_unifies_hosts_and_runtime_route_fields() -> None:
     assert arxiv.qps == 1
     assert arxiv.minimum_interval_seconds == 1.0
     assert arxiv.retry_on_transient is True
+
+
+def test_every_fulltext_route_compiles_to_240_seconds() -> None:
+    for provider, spec in PROVIDER_CATALOG.items():
+        for route in spec.routes:
+            if route.kind in {"html", "xml", "pdf"}:
+                policy = compile_route_execution_policy(provider, route.name)
+                assert route.timeout_seconds == policy.timeout_seconds == 240, (
+                    provider,
+                    route.name,
+                )
 
 
 def test_provider_request_policy_projects_http_execution_fields() -> None:
@@ -298,6 +313,61 @@ def test_browser_runtime_caps_deadline_from_compiled_route_policy(
     assert captured.value.details["trace"]["timeout_budget_ms"] == 7_000
 
 
+@pytest.mark.parametrize("backend", ["byparr", "scrapling"])
+@pytest.mark.parametrize("configured_ms", [None, 35_000, 9_000])
+def test_fast_html_uses_only_part_of_fulltext_profile_budget(
+    tmp_path, monkeypatch, backend, configured_ms
+):
+    monkeypatch.setattr(api, "selected_backend", lambda *a, **k: backend)
+    env = {"PAPER_FETCH_BROWSER_PROFILE_DIR": str(tmp_path / "profile")}
+    if configured_ms is not None:
+        env["PAPER_FETCH_BROWSER_TIMEOUT_MS"] = str(configured_ms)
+    base_config = api.load_runtime_config(
+        env, provider="science", doi="10.1126/example"
+    )
+    assert base_config.timeout_ms == (configured_ms or 120_000)
+    config = fulltext_browser_config(base_config)
+    total_ms = configured_ms or 240_000
+    assert config.timeout_ms == total_ms
+
+    clock = _FakeClock()
+    monkeypatch.setattr(html_fetcher.time, "monotonic", clock.monotonic)
+    fast_ms = min(15_000, total_ms)
+    elapsed_ms = min(fast_ms, 12_000) if fast_ms > 9_000 else 5_000
+    operations = []
+
+    def open_profile(launch_config, *, runtime_context):
+        operations.append(launch_config.timeout_ms)
+        if len(operations) == 1:
+            manager = PublisherProfileManager(
+                launch_config, runtime_context=runtime_context
+            )
+            manager._acquire()
+            manager.lock.release()
+            clock.sleep(elapsed_ms / 1000)
+        raise BrowserRuntimeFailure("browser_navigation_timeout", "Controlled timeout")
+
+    monkeypatch.setattr(html_fetcher, "open_browser_context", open_profile)
+    url = "https://www.science.org/doi/full/10.1126/example"
+    with RuntimeContext(env=env, asset_profile="none") as context:
+        with pytest.raises(BrowserRuntimeFailure, match="Controlled timeout"):
+            html_fetcher.fetch_browser_html(
+                [url],
+                publisher="science",
+                config=config,
+                max_timeout_ms=15_000,
+                runtime_context=context,
+            )
+        assert context.browser_deadline_monotonic == total_ms / 1000
+        assert context.browser_remaining_seconds() == (total_ms - elapsed_ms) / 1000
+        with pytest.raises(BrowserRuntimeFailure, match="Controlled timeout"):
+            html_fetcher.fetch_browser_html(
+                [url], publisher="science", config=config, runtime_context=context
+            )
+
+    assert operations == [fast_ms, total_ms - elapsed_ms]
+
+
 def test_pdf_strategy_uses_compiled_timeout_without_catalog_host_authorization() -> (
     None
 ):
@@ -355,7 +425,7 @@ def test_pdf_direct_provider_compiles_non_authorizing_route_policy() -> None:
     assert result.pdf_bytes == expected.pdf_bytes
     policy = transport.request.call_args.kwargs["request_policy"]
     compiled = compile_route_execution_policy("iop", "browser_pdf")
-    assert policy.timeout_seconds == 90
+    assert policy.timeout_seconds == compiled.timeout_seconds == 240
     assert policy.allowed_hosts is None
     assert policy.transient_retries == compiled.transient_retries
 
@@ -404,7 +474,7 @@ def test_oxford_pdf_request_consumes_exact_compiled_policy() -> None:
     compiled = compile_route_execution_policy("oxfordacademic", "direct_pdf")
     assert "timeout" not in kwargs
     assert "retry_on_transient" not in kwargs
-    assert kwargs["request_policy"].timeout_seconds == compiled.timeout_seconds == 120
+    assert kwargs["request_policy"].timeout_seconds == compiled.timeout_seconds == 240
     assert kwargs["request_policy"].allowed_hosts is None
     assert kwargs["request_policy"].transient_retries == compiled.transient_retries
 
@@ -428,7 +498,7 @@ def test_oxford_html_request_consumes_exact_compiled_policy() -> None:
     compiled = compile_route_execution_policy("oxfordacademic", "direct_html")
     assert "timeout" not in kwargs
     assert "retry_on_transient" not in kwargs
-    assert kwargs["request_policy"].timeout_seconds == compiled.timeout_seconds == 90
+    assert kwargs["request_policy"].timeout_seconds == compiled.timeout_seconds == 240
     assert kwargs["request_policy"].allowed_hosts is None
 
 

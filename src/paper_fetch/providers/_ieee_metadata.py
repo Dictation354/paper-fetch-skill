@@ -11,13 +11,13 @@ from typing import TYPE_CHECKING, Any
 
 from bs4 import BeautifulSoup
 
-from ..http import DEFAULT_FULLTEXT_TIMEOUT_SECONDS
 from ..metadata.types import MetadataMergeRule, merge_metadata_layers
 from ..models import Section, SourceKind, article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..publication_dates import publication_date
 from ..publisher_identity import normalize_doi
 from ..reason_codes import PDF_FALLBACK
+from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..tracing import fulltext_event
 from ..utils import dedupe_authors, normalize_text
 from ._html_authors import AuthorExtractionPipeline, AuthorStep
@@ -477,7 +477,7 @@ def fetch_ieee_reference_metadata(
     article_number: str,
     *,
     headers: Mapping[str, str],
-    timeout: float = DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+    timeout: float = DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
     decode_body: Callable[[bytes], str],
     expected_count: int = 0,
 ) -> list[dict[str, str | None]]:

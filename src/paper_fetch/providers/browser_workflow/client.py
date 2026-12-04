@@ -49,6 +49,7 @@ from ..base import (
     RawFulltextPayload,
 )
 from ..browser_runtime import merge_browser_context_seeds
+from ..browser_runtime.types import fulltext_browser_config
 from .article import (
     _finalize_abstract_only_provider_article,
     browser_workflow_article_from_payload,
@@ -212,10 +213,10 @@ class BrowserWorkflowClient(ProviderClient):
         html_failure_reason = ABSTRACT_ONLY
         html_failure_message = f"{self.name} HTML route only exposed abstract-level content after markdown extraction."
         recovery_warning = f"{self.name} HTML route only exposed abstract-level content after markdown extraction; attempting PDF fallback."
-        runtime = self.deps.load_runtime_config(
-            self.env,
-            provider=self.name,
-            doi=normalized_doi,
+        runtime = fulltext_browser_config(
+            self.deps.load_runtime_config(
+                self.env, provider=self.name, doi=normalized_doi
+            )
         )
         self.deps.ensure_runtime_ready(runtime)
         return self.deps.fetch_seeded_browser_pdf_payload(

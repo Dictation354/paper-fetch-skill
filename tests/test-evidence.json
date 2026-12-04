@@ -1,6 +1,59 @@
 {
   "version": 2,
   "modules": {
+    "tests/unit/test_html_access_source_context.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Article access evidence ownership, visibility, executable script and route path contracts.",
+        "reason": "Minimal DOM and URL variants exercise individual access decisions."
+      }
+    },
+    "tests/golden/test_html_access_source_context.py": {
+      "default": {
+        "kind": "content",
+        "scope": "Unmodified AMS, Wiley and Annual Reviews publisher responses through article retrieval.",
+        "primary": [
+          "source"
+        ]
+      },
+      "overrides": {
+        "test_authored_access_words_keep_html_route_and_source_order": {
+          "kind": "mechanism",
+          "scope": "Access wording at source-owned positions in five publisher HTML variants.",
+          "reason": "The inserted text isolates the trigger inside existing publisher structures."
+        }
+      }
+    },
+    "tests/unit/test_innovation_provider.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Official HTML identity, access and inline math contracts.",
+        "reason": "Minimal landing and endpoint responses isolate the HTTP and rendering decisions."
+      }
+    },
+    "tests/golden/test_innovation_html_replay.py": {
+      "default": {
+        "kind": "content",
+        "scope": "Two complete publisher responses, loaded versus unloaded article scope, source order, object ownership, model round trip and reading indexes.",
+        "primary": [
+          "source"
+        ]
+      }
+    },
+    "tests/integration/test_cli_archive_recovery.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Batch receipts, manifest-backed attachment reuse and interrupted Springer response diagnostics.",
+        "reason": "Exercises CLI delivery on disk with deterministic publisher and network boundaries."
+      }
+    },
+    "tests/unit/test_essoar.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "ESS preprint routing, version identity and the landing-to-PDF browser handoff.",
+        "reason": "Minimal landing metadata and browser boundary doubles exercise route selection."
+      }
+    },
     "tests/unit/test_source_object_ownership.py": {
       "default": {
         "kind": "mechanism",

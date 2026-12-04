@@ -62,7 +62,11 @@ from .browser_runtime.navigation import (
     refetch_browser_response,
 )
 from .browser_runtime.seed import filter_browser_cookies_for_url
-from .browser_runtime.types import BrowserRuntimeConfig, BrowserRuntimeFailure
+from .browser_runtime.types import (
+    BrowserRuntimeConfig,
+    BrowserRuntimeFailure,
+    fulltext_browser_config,
+)
 
 PdfBytesTransport: TypeAlias = Literal["http", "browser_response", "browser_download"]
 
@@ -722,11 +726,13 @@ def _refetch_pdf_with_browser_request(
     try:
         timeout_ms = (
             _remaining_pdf_timeout_seconds(
-                request.runtime, request.deadline_monotonic, maximum=60
+                request.runtime,
+                request.deadline_monotonic,
+                maximum=request.timeout_seconds,
             )
             * 1000
             if request.deadline_monotonic is not None
-            else 60000
+            else int(request.timeout_seconds * 1000)
         )
         response = context_get(
             page.context, normalized_final, timeout=timeout_ms, page=page
@@ -982,7 +988,9 @@ def _pdf_browser_session(run: _BrowserPdfRun) -> Iterator[_BrowserPdfSession]:
             None, run.deadline, maximum=run.budget_seconds
         )
         launch_config = replace(
-            run.browser_config, timeout_ms=max(1, int(remaining_seconds * 1000))
+            run.browser_config,
+            timeout_ms=max(1, int(remaining_seconds * 1000)),
+            browser_budget_ms=int(run.budget_seconds * 1000),
         )
         manager, browser_context = _open_pdf_browser_context(
             launch_config, runtime=run.runtime
@@ -1254,7 +1262,9 @@ def _recover_pdf_after_download_timeout(
     if response is None:
         try:
             retry_timeout = (
-                _remaining_pdf_timeout_seconds(run.runtime, run.deadline, maximum=60)
+                _remaining_pdf_timeout_seconds(
+                    run.runtime, run.deadline, maximum=run.budget_seconds
+                )
                 * 1000
             )
             response = navigate_page(
@@ -1399,6 +1409,7 @@ def fetch_pdf_with_browser(
 ) -> PdfFetchResult:
     if request.runtime is not None:
         request.runtime.raise_if_cancelled()
+    browser_config = fulltext_browser_config(browser_config)
     route_request = _prepare_pdf_browser_route_request(
         request,
         browser_config=browser_config,
@@ -1455,7 +1466,9 @@ def fetch_pdf_with_browser(
             try:
                 goto_timeout_ms = (
                     _remaining_pdf_timeout_seconds(
-                        active_run.runtime, active_run.deadline, maximum=60
+                        active_run.runtime,
+                        active_run.deadline,
+                        maximum=active_run.budget_seconds,
                     )
                     * 1000
                 )

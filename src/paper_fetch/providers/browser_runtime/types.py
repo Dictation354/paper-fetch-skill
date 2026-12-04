@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, TypedDict
 
+from ...timeouts import DEFAULT_FULLTEXT_TIMEOUT_SECONDS
+
 DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS = 120000
+DEFAULT_BROWSER_FULLTEXT_TIMEOUT_MS = DEFAULT_FULLTEXT_TIMEOUT_SECONDS * 1000
 DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS = 8
 
 
@@ -26,6 +29,18 @@ class BrowserRuntimeConfig:
     browser_cache_dir: Path | None = None
     component_cache_dir: Path | None = None
     browser_budget_ms: int | None = None
+    fulltext_timeout_ms: int | None = None
+
+
+def fulltext_browser_config(config: BrowserRuntimeConfig) -> BrowserRuntimeConfig:
+    # The navigation attempt can be shorter than the budget started at profile admission.
+    if not isinstance(config, BrowserRuntimeConfig):
+        return config
+    timeout_ms = min(
+        config.fulltext_timeout_ms or config.timeout_ms,
+        DEFAULT_BROWSER_FULLTEXT_TIMEOUT_MS,
+    )
+    return replace(config, timeout_ms=timeout_ms, browser_budget_ms=timeout_ms)
 
 
 @dataclass(frozen=True)

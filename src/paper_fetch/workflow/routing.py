@@ -24,6 +24,8 @@ from ..providers.protocols import MetadataProvider
 from ..publisher_identity import (
     ProviderIdentityCandidate,
     _ordered_provider_signals,
+    extract_doi_from_url,
+    infer_provider_from_url,
     normalize_doi,
     ordered_provider_candidate_evidence,
     ordered_provider_candidates,
@@ -274,6 +276,14 @@ def landing_page_citation_pdf_probe_with_session_cache(
     context: RuntimeContext,
 ) -> LandingPageCitationPdfProbeResult:
     def fetch_probe() -> LandingPageCitationPdfProbeResult:
+        if infer_provider_from_url(landing_url) == "essoar" and (
+            doi := extract_doi_from_url(landing_url)
+        ):
+            from ..providers.essoar import EssoarClient
+
+            client = cast(EssoarClient, context.get_clients()["essoar"])
+            _, _, title, pdf = client.read_landing(doi, context, stage="landing_probe")
+            return LandingPageCitationPdfProbeResult(True, title or "", [pdf])
         version = arxiv_id_from_url(landing_url)
         if version:
             metadata = (
@@ -481,7 +491,9 @@ def probe_has_fulltext(
             executor.submit(
                 copy_context().run, fetch_landing_probe, initial_landing_url
             )
-            if initial_landing_url and not arxiv_id_from_url(initial_landing_url)
+            if initial_landing_url
+            and not arxiv_id_from_url(initial_landing_url)
+            and infer_provider_from_url(initial_landing_url) != "essoar"
             else None
         )
 

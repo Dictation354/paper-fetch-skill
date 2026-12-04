@@ -71,7 +71,8 @@ def build_ieee_browser_payload(
     diagnostics = HtmlQualityAssessor("ieee").assess(
         extraction.markdown_text,
         landing_attempt.merged_metadata,
-        html_text=extraction.access_html,
+        html_text=source.html_text,
+        structure_html_text=extraction.html_text,
         title=str(landing_attempt.merged_metadata.get("title") or ""),
         requested_url=source.requested_url,
         final_url=source.source_url,

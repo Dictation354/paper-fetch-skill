@@ -31,6 +31,8 @@ def compact_acceptance_payload(
         "provenance": report.provenance.status.value,
         "has_fulltext": report.content.has_fulltext,
         "has_abstract": report.content.has_abstract,
+        "formula_fallback_count": report.content.semantic_losses.formula_fallback_count,
+        "formula_missing_count": report.content.semantic_losses.formula_missing_count,
         "token_estimate": report.content.token_estimate,
         "asset_summary": (
             {

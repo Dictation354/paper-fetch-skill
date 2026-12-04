@@ -29,7 +29,6 @@ from ..extraction.image_payloads import (
     payload_mime_type_from_path,
 )
 from ..http import (
-    DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
     HttpRequestPolicy,
     HttpStreamOptions,
     HttpTransport,
@@ -40,6 +39,7 @@ from ..http.headers import header_value
 from ..markdown.images import render_markdown_image
 from ..models.markdown import iter_markdown_images
 from ..runtime import RuntimeContext
+from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..utils import empty_asset_results, normalize_text, sanitize_filename
 from ._arxiv_browser import ArxivBrowser
 from ._arxiv_html import BeautifulSoup, Tag, _looks_like_html
@@ -104,7 +104,7 @@ def discover_arxiv_ancillary_assets(
             "GET",
             url,
             headers={"Accept": "text/html", "User-Agent": user_agent},
-            timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+            timeout=DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
             request_policy=provider_request_policy("arxiv", "source_assets"),
         )
         final_url = urllib.parse.urljoin(url, str(response.get("url") or url))

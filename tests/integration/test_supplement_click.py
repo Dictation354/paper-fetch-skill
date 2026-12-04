@@ -1091,7 +1091,10 @@ def test_platform_attachment_control(click_browser, local_responses, monkeypatch
             context.close()
 
 
-def test_pnas_readiness_deadline_bounds_a_stalled_renderer(click_browser, monkeypatch):
+@pytest.mark.parametrize("provider", ["pnas", "science"])
+def test_readiness_deadline_bounds_a_stalled_renderer(
+    click_browser, monkeypatch, provider
+):
     from paper_fetch.providers.browser_workflow.fetchers.readiness import (
         wait_for_atypon_body_dom_ready,
     )
@@ -1107,7 +1110,7 @@ def test_pnas_readiness_deadline_bounds_a_stalled_renderer(click_browser, monkey
             cancelled.set()
 
     monkeypatch.setattr(page._impl_obj, "evaluate", stalled_evaluation)
-    result = wait_for_atypon_body_dom_ready(page, "pnas", timeout_seconds=0.35)
+    result = wait_for_atypon_body_dom_ready(page, provider, timeout_seconds=0.35)
     assert result.attempted and not result.ready
     assert 300 <= result.elapsed_ms < 2000
     # Process the async cancellation before inspecting it.

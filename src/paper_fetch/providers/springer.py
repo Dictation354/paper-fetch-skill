@@ -53,6 +53,7 @@ from ..http import (
     DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
     PDF_MIME_TYPE,
     HttpTransport,
+    RequestErrorCategory,
     RequestFailure,
 )
 from ..markdown.images import render_markdown_image
@@ -85,6 +86,7 @@ from ..reason_codes import (
     REDIRECTED_TO_ABSTRACT,
 )
 from ..runtime import RuntimeContext
+from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..tracing import (
     TraceContext,
     TraceEvent,
@@ -877,7 +879,9 @@ class SpringerClient(ProviderClient):
             _raise_for_springer_paywall(
                 exc.body, source_url=str(exc.url or landing_url), provider=self.name
             )
-            raise map_request_failure(exc) from exc
+            raise map_request_failure(
+                exc, provider=self.name, stage="fulltext"
+            ).with_updates(route="direct_html") from exc
 
     def _render_table_page_markdown(
         self,
@@ -1299,7 +1303,7 @@ class SpringerClient(ProviderClient):
                 "User-Agent": self.user_agent,
                 "Referer": attempt.response_url,
             },
-            timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+            timeout=DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
             seed_urls=[attempt.response_url] if attempt.response_url else None,
             asset_profile=effective_asset_profile,
             asset_output_dir=pdf_asset_output_dir(
@@ -1734,6 +1738,8 @@ class SpringerClient(ProviderClient):
                 provider="springer",
                 route="html",
                 http_status=html_failure.diagnostics.http_status,
+                error_category=html_failure.diagnostics.error_category,
+                retryable=html_failure.diagnostics.retryable,
                 target=details.get("diagnostic_path"),
             ),
         )
@@ -1743,6 +1749,8 @@ class SpringerClient(ProviderClient):
                 code=html_failure_event.code,
                 message=html_failure_event.message,
                 http_status=html_failure_event.http_status,
+                error_category=html_failure_event.error_category,
+                retryable=html_failure_event.retryable,
                 target=html_failure_event.target,
             )
             if (event.stage, event.component, event.outcome)
@@ -1923,9 +1931,16 @@ class SpringerClient(ProviderClient):
                         ],
                     ),
                 )
-            raise combine_provider_failures(
-                [("html", html_failure), ("pdf", exc)]
-            ) from exc
+            combined = combine_provider_failures([("html", html_failure), ("pdf", exc)])
+            if (
+                exc.code == NO_RESULT
+                and html_failure.diagnostics.error_category
+                == RequestErrorCategory.CONNECTION_CLOSED
+            ):
+                combined = combined.with_updates(
+                    code=html_failure.code, diagnostics=html_failure.diagnostics
+                )
+            raise combined from exc
 
         recovered_payload.trace = merge_trace(
             html_failure.trace,
@@ -2198,7 +2213,10 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
         heading=ProviderHeadingRules(normalizations={"online methods": "Methods"}),
         availability=AvailabilityPolicy(
-            paywall_gate_selectors=".c-article-paywall, .c-article-access-provider",
+            paywall_gate_selectors=(
+                ".c-article-paywall, .c-article-access-provider, "
+                ".c-notes:has(.c-preview-message__link)"
+            ),
             name="springer_nature",
             overrides=SPRINGER_AVAILABILITY_OVERRIDES,
         ),

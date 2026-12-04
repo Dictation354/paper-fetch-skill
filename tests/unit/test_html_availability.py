@@ -754,7 +754,10 @@ class HtmlAvailabilityTests(unittest.TestCase):
         self.assertFalse(diagnostics.accepted)
         self.assertEqual(diagnostics.content_kind, "abstract_only")
         self.assertEqual(diagnostics.reason, "abstract_only")
-        self.assertIn("access the full article", diagnostics.blocking_fallback_signals)
+        self.assertIn(
+            "view all access options to continue reading this article",
+            diagnostics.blocking_fallback_signals,
+        )
 
     def test_assess_html_fulltext_rejects_references_only_page(self) -> None:
         diagnostics = assess_html_fulltext_availability(

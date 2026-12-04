@@ -68,16 +68,16 @@
     },
     {
       "name": "fastapi",
-      "version": "0.165.0",
+      "version": "0.165.1",
       "platforms": [
         "win32",
         "linux"
       ],
       "artifacts": [
         {
-          "filename": "fastapi-0.165.0-py3-none-any.whl",
-          "url": "https://files.pythonhosted.org/packages/c4/c1/3b74c030262a1b38b1fee180f80b4007bbc11c9ac12028cb18c7bcecaec9/fastapi-0.165.0-py3-none-any.whl",
-          "sha256": "896f48462042bb4f162147eb8fac7e858753dc1f486765709baf105d70e4fc5b"
+          "filename": "fastapi-0.165.1-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/5f/f7/7b5ee0a6b83e48196f2b7c7f407c917dbaa5996f37e91aa29e4c0f258fe7/fastapi-0.165.1-py3-none-any.whl",
+          "sha256": "67064692e45839910709f7d39e1ebaafcc7af022e3b2e1d3a80eea6baceb3c8b"
         }
       ]
     },

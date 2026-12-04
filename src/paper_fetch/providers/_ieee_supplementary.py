@@ -26,11 +26,12 @@ from ..extraction.html.assets.supplementary import (
     has_supplementary_file_suffix,
 )
 from ..extraction.html.parsing import choose_parser
-from ..http import DEFAULT_FULLTEXT_TIMEOUT_SECONDS, RequestFailure
+from ..http import RequestFailure
 from ..http.headers import header_value
 from ..models import AssetProfile
 from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
+from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..utils import empty_asset_results, normalize_text, strip_html_tags
 from ._html_section_markdown import source_selector
 from ._ieee_asset_memo import (
@@ -186,7 +187,7 @@ def fetch_ieee_multimedia_assets(
     *,
     multimedia_url: str,
     headers: Mapping[str, str],
-    timeout: float = DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+    timeout: float = DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
     runtime_context: RuntimeContext | None = None,
     strict: bool = False,
 ) -> list[dict[str, str]]:

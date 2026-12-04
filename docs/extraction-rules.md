@@ -213,10 +213,25 @@
   - HTML 接受条件是“可信 container scope + 实质正文证据 + 无 blocking signal”。真实 `article`、有内容的显式 body container，或包含上述实质子容器的 page-level root 才属于可信 scope；空 `fulltext` ID/class 只是 marker，不能与页面其它位置的推荐卡片拼成正文证据。
   - `main` / `body` 的页面总字数、段落数、heading 数和重复 UI 数量不能独立证明全文。provider 把选中节点包装成合成 `<article>` 时必须传递原始 selector/scope，并在 diagnostics 的 body metrics 中保留 `container_scope`、`container_scope_trusted`、`container_selector` 与 `container_synthetic`。
   - Most Read、Most Cited、Recommended 和 Related 等 auxiliary section 后的卡片不计入正文；重复这些 UI 不能把拒绝翻成接受，把相同 UI 附加到真实正文也不能把接受翻成拒绝。
-  - Publisher 私有的 availability override（例如 Science perspective、Elsevier canonical abstract URL、Springer preview wall vs body run、Springer/Nature article-in-press notice）必须通过 provider `AvailabilityPolicy` / `ProviderHtmlRules.availability` 注册；access-gate 文案统一来自 `paper_fetch.extraction.html.signals.ACCESS_GATE_LABELS` / `ACCESS_GATE_PATTERNS`，Markdown 降噪只引用 `MARKDOWN_ACCESS_NOISE_LABELS`，不得在 provider 后处理或 runtime 中复制。
+  - Publisher 私有的 availability override 通过 provider `AvailabilityPolicy` / `ProviderHtmlRules.availability` 注册。浏览器、IEEE 正文入口与最终验收从原始 HTML 读取访问证据。可见的门禁、登录或购买控件和独立完整的拒绝提示参与判定。论文标题、摘要、正文、图表说明、引用及数据声明保留原措辞和位置。访问词本身不构成拒绝。
+  - DOM 拒绝标记须可见、归属当前论文，访问属性按明确的值判定。Science、PNAS、Wiley 只从页面的有效出版社脚本读取访问数据。隐藏模板、论文内代码示例和明确归属其他 DOI 的记录不参与判定。摘要及访问路线由 URL 路径识别，查询参数、锚点和 DOI 后缀不参与路线匹配。
+  - 正文充分性继续使用原有阈值和来源结构。可见遮挡门禁可以在 DOM 仍包含正文时确认阻断。一旦确认同篇限制，停止继续请求全文或附件。仅摘要或证据不足沿用既有降级路径。
+  - 提取修订号 39 随新抓取重新验收，已有归档继续可读。
   - Springer/Nature 的 `We are providing an unedited version of this manuscript` 只是 Article-in-Press 访问提示；没有真实 `post_abstract_body_run` 时必须作为 blocking fallback signal，触发 provider 内部 PDF fallback，不能用这段提示撑起 HTML fulltext 判定。
   - Nature 的 `We’re sharing this article early` 页面若仅有摘要与补充材料说明，Springer 内部判为 abstract-only 并进入官方正文 PDF fallback。明确的 `data-test="access-message"` 同篇机构全文授权可以排除残留的 `institution-access-preview` 提示；没有明确授权时保留访问限制。真实回放见 [`test_completed_fulltext_baselines.py`](../tests/golden/test_completed_fulltext_baselines.py)。
   - Springer 的准备／PDF 恢复路径必须保留已有 HTML 失败的具体诊断：`springer_html` trace 携带诊断失败码（例如 `abstract_only`）、说明和 HTTP 状态；有落盘诊断时以 `target` 关联其路径。PDF 成功后仍保留该事件及 `content.diagnostics.html_failure`，供最终失败原因与降级验收使用。
+
+#### HTML 访问证据回放
+
+| 证据 | DOI 与来源位置 | 触发信号 | 验收 |
+| --- | --- | --- | --- |
+| 原样回放 | `10.1038/s41467-021-21079-6` 的 `#figure-1-desc` 和 `10.1038/s41586-024-08252-9` 的 `#Sec14-content` | 图注和 Methods 段落中的 `get access` | Springer 直接交付 HTML 全文，两处保留原文与章节归属。 |
+| 原样回放 | `10.1111/gcb.16998` 的 Wiley 2026-11-29 存档，聊天面板 `.empty-message` | `Institutional access does not support permanent conversation storage` 使共享验收误拒正文 | 交付 HTML 全文。相同界面触发还出现在 `10.1111/cas.16395`、`10.1111/gcb.15322`、`10.1111/gcb.16011`、`10.1111/gcb.16386`、`10.1111/gcb.16414`、`10.1111/gcb.16455`、`10.1111/gcb.16745` 的登记全文。 |
+| 原样回放 | `10.1175/jpo-d-24-0098.1` 的 `#articleBody` 数据声明 | 作者用 `get access` 说明如何取得现场数据 | 交付 HTML 全文，在数据声明保留该句和原顺序。 |
+| 原样回放 | `10.1146/annurev-med-120811-171056` 的隐藏 `.c-purchase__type-description` | 购买弹窗中的 `Sign in to access` | 保留已加载的 `#itemFullTextId` 正文，经 HTML 交付全文。 |
+| 最小变体 | Science `10.1126/science.aeg3511` 图注，PNAS `10.1073/pnas.2309123120` Methods，Wiley `10.1111/gcb.16998`、IOP `10.1088/2058-9565/ac3460`、Taylor & Francis `10.1080/17538947.2022.2137254` 引言 | 在原有选区插入带 `get access` 的科研陈述 | 五家均交付 HTML 全文，保留注入句的原文和次序。 |
+
+回放断言覆盖入口、最终模型和 Markdown。真实订阅页、仅摘要响应及带正文的可见遮挡门禁由对应测试核对终止和降级路径。[原样与变体](../tests/golden/test_html_access_source_context.py) · [Nature 原样回放](../tests/golden/test_nature_source_sections.py) · [真实订阅响应](../tests/golden/test_subscription_response_contracts.py) · [浏览器回放](../tests/integration/test_main_context_html_snapshot.py)
 
 <a id="rule-provider-owned-authors"></a>
 ### Provider 自有作者与摘要信号必须进入最终文章元数据

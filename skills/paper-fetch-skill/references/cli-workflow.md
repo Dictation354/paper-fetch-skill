@@ -20,13 +20,50 @@ paper-fetch fetch --progress text --query "10.1186/1471-2105-11-421"
 
 ## 批量
 
-同一任务的同出版社 DOI 放入同一个 UTF-8 查询文件，每行一个查询，由批内调度安排名额。
+将所有阅读任务的 DOI 汇总到 UTF-8 的 `tasks.tsv`，每行依次为任务名、制表符、DOI。一篇论文可列给多个任务。由发起任务在共用的 `./papers` 执行下面的示例，stdout 每行交付一个阅读任务和正文路径。
 
-```bash
-mkdir -p ./papers
-batch_dir=$(mktemp -d ./papers/batch.XXXXXX)
-paper-fetch fetch --progress text --query-file queries.txt --batch-concurrency 4 \
-  --output-dir ./papers --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
+```python
+import json
+import subprocess
+from pathlib import Path
+from tempfile import mkdtemp
+
+papers = Path("papers")
+papers.mkdir(exist_ok=True)
+batch = Path(mkdtemp(prefix="batch.", dir=papers))
+tasks = [line.split("\t", 1) for line in Path("tasks.tsv").read_text(encoding="utf-8").splitlines()]
+queries = batch / "dois.txt"
+queries.write_text("".join(doi + "\n" for task, doi in tasks), encoding="utf-8")
+
+def run(command, query_file, output, *options):
+    args = ["paper-fetch", command, "--query-file", query_file, "--output-dir", papers, *options]
+    with output.open("w", encoding="utf-8") as stream:
+        result = subprocess.run(args, stdout=stream)
+    # lookup 部分未命中或含无效 DOI 时退出 1，fetch 部分失败时也保留逐项回执。
+    if result.returncode not in (0, 1):
+        result.check_returncode()
+    return [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
+
+lookup = run("lookup", queries, batch / "lookup.jsonl")
+missing = batch / "missing.txt"
+missing.write_text("".join(r["doi"] + "\n" for r in lookup if r["status"] == "not_found"), encoding="utf-8")
+with (batch / "invalid_doi.jsonl").open("w", encoding="utf-8") as stream:
+    for r in lookup:
+        if r["status"] == "invalid_doi":
+            print(json.dumps(r, ensure_ascii=False), file=stream)
+
+receipts = list(lookup)
+if missing.stat().st_size:
+    receipts += run("fetch", missing, batch / "receipts.jsonl",
+                    "--batch-concurrency", "4", "--batch-results", batch / "batch-results.jsonl")
+paths = {}
+for r in receipts:
+    if r.get("target_satisfied") and r["acceptance"]["has_fulltext"] and not r["truncated"]:
+        paths.setdefault(r["doi"], r["body_path"])
+for r in lookup:
+    if r["doi"] in paths:
+        task = tasks[r["index"] - 1][0]
+        print(json.dumps({"task": task, "doi": r["doi"], "body_path": paths[r["doi"]]}, ensure_ascii=False))
 ```
 
 逐篇 manifest 和 `receipt.json` 随每个输入的终态保存。重复 DOI 复用抓取并逐项映射。stdout 回执按完成顺序写入本批的 `receipts.jsonl`，最终 manifest 汇总按输入顺序写入本批的 `batch-results.jsonl`。汇总路径冲突时传入新的 `--batch-results` 路径，或显式用 `--overwrite` 覆盖。跨目录先用 `lookup --query-file` 查询已验收全文，保留命中回执，再抓取 `not_found` 项。

@@ -101,11 +101,12 @@ paper-fetch-install-image-tools     # 可选：检测/配置 Ghostscript 与 lib
 
 ## 支持的出版社与数据源
 
-运行时内置 **20 个内容 Provider** 及通用身份解析层（可通过 `paper-fetch doctor --catalog` 查看实时目录，详细路由 waterfall 与环境变量见 [`docs/providers.md`](docs/providers.md)）：
+运行时内置 **21 个内容 Provider** 及通用身份解析层（可通过 `paper-fetch doctor --catalog` 查看实时目录，详细路由 waterfall 与环境变量见 [`docs/providers.md`](docs/providers.md)）：
 
 | 类别 | 支持的 Provider | 获取主路径与说明 |
 | --- | --- | --- |
 | 开放获取直连（无需浏览器） | `plos`、`frontiers`、`copernicus` | 优先使用官方 HTML 或 JATS/NLM XML，不可用时回退直连 PDF |
+| ESS Open Archive 浏览器 PDF | `essoar` | 在官方落地页核对 DOI 和版本，通过同一浏览器会话获取正文 PDF |
 | arXiv 全链路浏览器 | `arxiv` | 从官方摘要页核对版本，读取 HTML 或备用 PDF，按预设获取源码原图、正文图片及同版本附件 |
 | API / 直连与浏览器协同 | `elsevier`、`springer`、`oxfordacademic`、`ieee` | `elsevier`（ScienceDirect）支持官方 XML/PDF API 与浏览器双路线；`springer`（含 Nature / SpringerLink / BMC）与 `oxfordacademic` 走直连 HTML/PDF；`ieee` 先走直连/REST，受阻时切换受管浏览器 |
 | 受管浏览器优先 | `wiley`、`science`、`pnas`、`acs`、`rsc`、`iop`、`aip`、`tandf`、`royalsocietypublishing`、`annualreviews`、`mdpi`、`ams` | 优先捕获经就绪校验的出版社 HTML，失败时回退同会话浏览器 PDF/ePDF（`wiley` 另支持 TDM API PDF；`ams` 联网前需先完成一次 `paper-fetch auth ams` 验证） |
@@ -272,7 +273,7 @@ paper-fetch auth wiley
 
 - [`docs/cli.md`](docs/cli.md)：CLI 命令、回执/manifest 契约、批量抓取、补图与错误码。
 - [`docs/deployment.md`](docs/deployment.md)：离线安装包、源码部署、配置文件、Skill 接入与升级卸载。
-- [`docs/providers.md`](docs/providers.md)：20 个内容 provider 的路由、能力矩阵、环境变量与缓存语义。
+- [`docs/providers.md`](docs/providers.md)：21 个内容 provider 的路由、能力矩阵、环境变量与缓存语义。
 - [`docs/browser-runtime.md`](docs/browser-runtime.md) / [`docs/browser-backends.md`](docs/browser-backends.md)：平台浏览器运行时、原生登录态目录与预检边界。
 - [`docs/README.md`](docs/README.md)：完整文档导航与事实来源索引。
 - [`docs/architecture/overview.md`](docs/architecture/overview.md) / [`docs/adding-a-provider.md`](docs/adding-a-provider.md)：架构边界与新增 provider 开发指南。

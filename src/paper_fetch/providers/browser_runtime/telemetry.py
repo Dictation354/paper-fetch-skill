@@ -13,6 +13,7 @@ from ..browser_workflow.fetchers.context import (
     _browser_response_headers,
     _browser_response_status,
 )
+from .navigation import call_browser_operation
 
 MAX_BROWSER_DIAGNOSTIC_EVENTS = 8
 MAX_BROWSER_DIAGNOSTIC_TEXT_CHARS = 500
@@ -40,9 +41,11 @@ _MAIN_DOCUMENT_NAVIGATION_DIAGNOSTIC_SCRIPT = """
 """
 
 
-def browser_page_user_agent(page: Any) -> str | None:
+def browser_page_user_agent(page: Any, *, deadline: float = float("inf")) -> str | None:
     try:
-        user_agent = page.evaluate("() => navigator.userAgent")
+        user_agent = call_browser_operation(
+            page, "evaluate", "() => navigator.userAgent", deadline=deadline
+        )
     except Exception:
         return None
     normalized = str(user_agent or "").strip()
@@ -269,9 +272,16 @@ def _remove_page_diagnostic_listeners(
             remove(event, callback)
 
 
-def _main_document_navigation_diagnostic(page: Any) -> dict[str, Any]:
+def _main_document_navigation_diagnostic(
+    page: Any, *, deadline: float = float("inf")
+) -> dict[str, Any]:
     try:
-        raw = page.evaluate(_MAIN_DOCUMENT_NAVIGATION_DIAGNOSTIC_SCRIPT)
+        raw = call_browser_operation(
+            page,
+            "evaluate",
+            _MAIN_DOCUMENT_NAVIGATION_DIAGNOSTIC_SCRIPT,
+            deadline=deadline,
+        )
     except Exception as exc:
         return {
             "available": False,
@@ -337,6 +347,7 @@ def _main_document_response_diagnostic(
     headers: Mapping[str, str],
     document_requests: Mapping[int, tuple[Mapping[str, Any], float]],
     captured_html_bytes: int | None = None,
+    deadline: float = float("inf"),
 ) -> dict[str, Any]:
     response_url = normalize_text(
         str(_diagnostic_event_attr(response, "url") or "")
@@ -353,7 +364,9 @@ def _main_document_response_diagnostic(
             "chunked" in normalize_text(headers.get("transfer-encoding")).lower()
         ),
         "captured_html_bytes": captured_html_bytes,
-        "navigation_timing": _main_document_navigation_diagnostic(page),
+        "navigation_timing": _main_document_navigation_diagnostic(
+            page, deadline=deadline
+        ),
     }
     request = _diagnostic_event_attr(response, "request")
     tracked = document_requests.get(id(request)) if request is not None else None
@@ -389,6 +402,7 @@ def _record_candidate_document_diagnostics(
     headers: Mapping[str, Any],
     document_requests: Mapping[int, tuple[Mapping[str, Any], float]],
     html: str,
+    deadline: float = float("inf"),
 ) -> None:
     candidate_trace["status"] = status
     final = diagnostic_url_payload(final_url)
@@ -402,6 +416,7 @@ def _record_candidate_document_diagnostics(
         headers=headers,
         document_requests=document_requests,
         captured_html_bytes=len(html.encode("utf-8")),
+        deadline=deadline,
     )
 
 

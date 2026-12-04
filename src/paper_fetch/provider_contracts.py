@@ -8,6 +8,7 @@ from typing import Literal
 
 from .acquisition import AcquisitionTransport
 from .metadata.types import ProviderMetadata
+from .timeouts import DEFAULT_FULLTEXT_TIMEOUT_SECONDS
 
 AssetDefault = Literal["none", "body", "all"]
 MetadataProbeShortCircuit = Callable[[str], ProviderMetadata | None]
@@ -265,9 +266,11 @@ class RouteExecutionPolicy:
 
 
 def _default_route_timeout(route: ProviderRouteSpec) -> int:
+    if route.kind in {"html", "xml", "pdf"}:
+        return DEFAULT_FULLTEXT_TIMEOUT_SECONDS
     if route.browser_required or route.browser_optional:
         return 120
-    return 120 if route.kind == "pdf" else 20
+    return 20
 
 
 def _default_route_acceptance(kind: ProviderRouteKind) -> str:

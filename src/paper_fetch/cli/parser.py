@@ -123,6 +123,17 @@ def _doctor_provider(value: str) -> str:
     )
 
 
+class _SingleFetchQuery(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if option_string == "--doi":
+            parser.error("use fetch --query <DOI> to fetch a paper by DOI")
+        if getattr(namespace, self.dest, None) is not None:
+            parser.error(
+                "fetch accepts --query once; use --query-file for multiple papers"
+            )
+        setattr(namespace, self.dest, values)
+
+
 def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
     """Register fetch flags directly on the fetch subparser."""
 
@@ -153,8 +164,15 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
     query_group = parser.add_mutually_exclusive_group()
     query_group.add_argument(
         "--query",
+        action=_SingleFetchQuery,
         default=None,
         help="DOI, paper landing URL, or title query",
+    )
+    parser.add_argument("--doi", action=_SingleFetchQuery, help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--reuse-manifest",
+        type=Path,
+        help="Reuse verified supplementary files from a previous manifest for the same DOI.",
     )
     query_group.add_argument(
         "--query-file",
@@ -588,6 +606,22 @@ def resolve_fetch_options(
     output_dir = Path(ns.output_dir) if ns.output_dir else None
     batch_mode = ns.query_file is not None
 
+    if ns.reuse_manifest and (
+        target != "supplementary"
+        or batch_mode
+        or not ns.query
+        or not (
+            DOI_PATTERN.fullmatch(normalize_doi(ns.query))
+            or SICI_DOI_PATTERN.fullmatch(normalize_doi(ns.query))
+        )
+        or artifact_mode == "none"
+        or asset_profile == "none"
+    ):
+        raise CliUsageError(
+            "--reuse-manifest requires --target supplementary --query <DOI> with downloads enabled.",
+            command="fetch",
+        )
+
     if batch_mode and output_is_explicit:
         raise CliUsageError(
             "--output cannot be used with --query-file; batch mode writes one primary output per query under --output-dir.",
@@ -639,6 +673,7 @@ def resolve_fetch_options(
         preset=preset,
         target=target,
         prefer_cache=prefer_cache,
+        reuse_manifest=ns.reuse_manifest,
         artifact_mode=artifact_mode,
         asset_profile=asset_profile,
         include_refs=include_refs,

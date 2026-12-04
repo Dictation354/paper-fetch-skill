@@ -74,6 +74,7 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         contract["browser"]["python_requirements"] = ["scrapling>=0.5.2"]
         contract["browser"]["controller_lifetime"] = "marker"
         contract["browser"]["article_page_handoff"] = "shared"
+        contract["browser"]["fulltext_default_seconds"] = 120
         contract["browser"]["supplement_direct_result"] = "first_response"
         contract["browser"]["supplement_attempt_seconds"] = 60
         contract["browser"]["shutdown_grace_seconds"] = 60
@@ -95,6 +96,7 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         )
         self.assertIn("browser.supplement_direct_result must be", diagnostic)
         self.assertIn("browser.supplement_attempt_seconds must be 300", diagnostic)
+        self.assertIn("browser.fulltext_default_seconds must be 240", diagnostic)
         self.assertIn("browser.shutdown_grace_seconds must be 5", diagnostic)
         self.assertIn(
             "browser.forced_cleanup_scope must be 'owned_process_groups'", diagnostic

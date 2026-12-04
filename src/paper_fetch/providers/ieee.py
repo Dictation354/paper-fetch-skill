@@ -49,6 +49,7 @@ from ..reason_codes import (
     PDF_FALLBACK,
 )
 from ..runtime import RuntimeContext
+from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..tracing import TraceEvent, download_event, fulltext_event
 from ..utils import normalize_text
 from . import _ieee_browser_html as ieee_browser_html
@@ -103,6 +104,7 @@ from .base import (
 from .base import (
     RawFulltextPayload as _RawFulltextPayload,
 )
+from .browser_runtime.types import fulltext_browser_config
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["ieee"]
 
@@ -215,7 +217,7 @@ class IeeeClient(ProviderClient):
             self.transport,
             article_number,
             headers=self._rest_headers(document_url),
-            timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+            timeout=DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
             decode_body=decode_html,
             expected_count=expected_count,
         )
@@ -231,7 +233,7 @@ class IeeeClient(ProviderClient):
             landing_attempt,
             multimedia_url=self._multimedia_url(landing_attempt.article_number),
             headers=self._multimedia_headers(document_url),
-            timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+            timeout=DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
         )
 
     def _html_extraction_assets_with_landing_payloads(
@@ -319,7 +321,8 @@ class IeeeClient(ProviderClient):
         diagnostics = HtmlQualityAssessor("ieee").assess(
             extraction.markdown_text,
             landing_attempt.merged_metadata,
-            html_text=extraction.access_html,
+            html_text=html_text,
+            structure_html_text=extraction.html_text,
             title=str(landing_attempt.merged_metadata.get("title") or ""),
             requested_url=rest_url,
             final_url=response_url,
@@ -388,7 +391,7 @@ class IeeeClient(ProviderClient):
             rest_url=self._rest_url(article_number),
             direct_html_failure=direct_html_failure,
             context=context,
-            runtime_config=runtime_config,
+            runtime_config=fulltext_browser_config(runtime_config),
             extraction_assets=self._html_extraction_assets_with_landing_payloads,
         )
 

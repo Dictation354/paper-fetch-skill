@@ -222,9 +222,9 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
                 f"https://doi.org/{PNAS_SAMPLE.doi}",
             ],
         )
-        self.assertIs(
-            mocked_browser.call_args.kwargs["config"], mocked_runtime.return_value
-        )
+        config = mocked_browser.call_args.kwargs["config"]
+        self.assertEqual(config.timeout_ms, mocked_runtime.return_value.timeout_ms)
+        self.assertEqual(config.browser_budget_ms, config.timeout_ms)
         self.assertIsNotNone(raw_payload.content)
         assert raw_payload.content is not None
         self.assertEqual(raw_payload.content.route_kind, "html")

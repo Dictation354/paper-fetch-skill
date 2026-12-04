@@ -24,6 +24,8 @@ SourceKind = Literal[
     "springer_html",
     "springer_pdf",
     "wiley_browser",
+    "essoar_pdf",
+    "innovation_html",
     "science",
     "pnas",
     "mdpi_html",
@@ -97,7 +99,7 @@ QualityConfidence = Literal["high", "medium", "low"]
 
 TRUNCATION_WARNING = "Output truncated to satisfy token budget."
 # Increment when extraction changes invalidate previously cached articles.
-EXTRACTION_REVISION = 38
+EXTRACTION_REVISION = 39
 
 
 @dataclass

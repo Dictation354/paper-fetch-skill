@@ -114,7 +114,7 @@ def test_ready_html_snapshot_keeps_delayed_body_math_and_prepared_references(
 
     monkeypatch.setattr(fetcher, "_main_context_html_snapshot", record_snapshot)
     with mock.patch.object(
-        page, "content", side_effect=AssertionError("utility capture used")
+        page._impl_obj, "content", side_effect=AssertionError("utility capture used")
     ):
         result = fetcher.fetch_browser_html(
             [url],
@@ -162,19 +162,23 @@ def test_snapshot_navigation_race_falls_back_to_current_native_document(
         fetcher, "open_browser_context", lambda *_a, **_k: (None, context)
     )
     monkeypatch.setattr(context, "new_page", lambda: page)
-    evaluate = page.evaluate
+    evaluate = page._impl_obj.evaluate
     captures = []
 
-    def navigating_evaluate(script, *args):
-        result = evaluate(script, *args)
+    async def navigating_evaluate(script, *args):
+        result = await evaluate(script, *args)
         if script == fetcher._MAIN_CONTEXT_HTML_SNAPSHOT_SCRIPT:
             captures.append(result)
             if len(captures) == 2:
-                page.goto("https://www.pnas.org/second")
+                await page._impl_obj.goto(
+                    "https://www.pnas.org/second", None, "load", None
+                )
         return result
 
-    monkeypatch.setattr(page, "evaluate", navigating_evaluate)
-    with mock.patch.object(page, "content", wraps=page.content) as native:
+    monkeypatch.setattr(page._impl_obj, "evaluate", navigating_evaluate)
+    with mock.patch.object(
+        page._impl_obj, "content", wraps=page._impl_obj.content
+    ) as native:
         result = fetcher.fetch_browser_html(
             ["https://www.pnas.org/first"],
             publisher="pnas",
@@ -275,3 +279,53 @@ def test_snapshot_cancellation_after_evaluate_propagates(browser_page):
             fetcher._main_context_html_snapshot(
                 CancellingPage(), runtime_context=runtime
             )
+
+
+@pytest.mark.browser
+def test_article_summary_access_words_do_not_block_before_body_readiness(
+    browser_page, monkeypatch, tmp_path
+):
+    from paper_fetch.providers.browser_runtime.types import BrowserHtmlFetchOptions
+    from paper_fetch.quality.html_availability import assess_html_fulltext_availability
+
+    context, page = browser_page
+    doi = "10.1000/example"
+    url = f"https://www.pnas.org/doi/full/{doi}?return=/doi/abs/{doi}"
+    html = f'''<!DOCTYPE html><meta name="citation_doi" content="{doi}">
+    <title>How readers get access to study data</title>
+    <article><section class="abstract"><p>We studied how people check access.</p></section>
+    <section id="bodymatter" property="articleBody"><h2>Results</h2>
+    <p>Readers could get access to our data during the study. Each participant
+    reported when they could first see the measurements.</p></section></article>'''
+    context.route(
+        "**/*", lambda route: route.fulfill(body=html, content_type="text/html")
+    )
+    monkeypatch.setattr(
+        fetcher, "open_browser_context", lambda *_a, **_k: (None, context)
+    )
+    monkeypatch.setattr(context, "new_page", lambda: page)
+    result = fetcher.fetch_browser_html(
+        [url],
+        publisher="pnas",
+        config=BrowserRuntimeConfig(
+            provider="pnas",
+            doi=doi,
+            artifact_dir=tmp_path,
+            headless=True,
+            user_agent=None,
+        ),
+        readiness=BrowserHtmlReadiness(wait_for_article_body=True),
+        options=BrowserHtmlFetchOptions(readiness_budget_seconds=0.05),
+    )
+
+    (candidate,) = result.diagnostics["browser_runtime_trace"]["candidates"]
+    assert not candidate.get("dom_readiness_ready")
+    assert result.final_url == url
+    diagnostics = assess_html_fulltext_availability(
+        "",
+        {"doi": doi},
+        provider="pnas",
+        html_text=result.html,
+        final_url=result.final_url,
+    )
+    assert diagnostics.accepted

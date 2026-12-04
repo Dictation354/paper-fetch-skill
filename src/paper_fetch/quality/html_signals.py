@@ -10,7 +10,11 @@ from re import Pattern
 from types import MappingProxyType
 from typing import Any
 
+from bs4 import BeautifulSoup
+
+from ..publisher_identity import extract_doi_from_url, normalize_doi
 from ..utils import normalize_text
+from ._access_dom import article_route_path, iter_access_nodes, observed_article_doi
 
 
 def _attr_markers(name: str, value: str) -> tuple[str, str]:
@@ -225,6 +229,8 @@ AAAS_DATALAYER_SCHEMA = DatalayerSchema(
     "science",
     AAAS_DATALAYER_PATTERN,
     {
+        "doi": (("page", "pageInfo", "DOI"), ("page", "pageInfo", "doi")),
+        "page_url": (("page", "pageInfo", "pageURL"),),
         "page_type": (("page", "pageInfo", "pageType"),),
         "view_type": (("page", "pageInfo", "viewType"),),
         "article_type": (("page", "pageInfo", "articleType"),),
@@ -237,6 +243,8 @@ PNAS_DATALAYER_SCHEMA = DatalayerSchema(
     "pnas",
     PNAS_DATALAYER_PATTERN,
     {
+        "doi": (("page", "pageInfo", "DOI"), ("page", "pageInfo", "doi")),
+        "page_url": (("page", "pageInfo", "pageURL"),),
         "access_type": (("page", "attributes", "accessType"),),
         "free_access": (("page", "attributes", "freeAccess"),),
         "user_access": (("user", "access"),),
@@ -247,6 +255,8 @@ WILEY_DATALAYER_SCHEMA = DatalayerSchema(
     "wiley",
     WILEY_DATALAYER_PATTERN,
     {
+        "doi": (("content", "item", "doi"), ("content", "item", "DOI")),
+        "page_url": (("page", "url"),),
         "item_access": (("content", "item", "access"),),
         "format_viewed": (
             ("content", "item", "format-viewed"),
@@ -349,8 +359,14 @@ AMS_TEXT_MARKER_SIGNAL_SET = TextMarkerSignalSet(
 )
 IEEE_TEXT_MARKER_SIGNAL_SET = TextMarkerSignalSet(
     blocking_rules=(
-        TextMarkerRule("institutional sign in", "ieee_access_or_challenge_page"),
-        TextMarkerRule("purchase access", "ieee_access_or_challenge_page"),
+        TextMarkerRule(
+            "institutional sign in",
+            "ieee_access_or_challenge_page",
+            access_gate_context=True,
+        ),
+        TextMarkerRule(
+            "purchase access", "ieee_access_or_challenge_page", access_gate_context=True
+        ),
     ),
     strong_rules=(
         TextMarkerRule('div class="section', "ieee_section_nodes"),
@@ -477,19 +493,21 @@ def _evaluate_datalayer_rules(
 
 
 def evaluate_datalayer_blocking_signals(
-    html_text: str, signal_set: DatalayerSignalSet
+    html: str | BeautifulSoup, signal_set: DatalayerSignalSet, *, doi: str = ""
 ) -> list[str]:
-    datalayer = load_provider_datalayer(html_text, signal_set.schema)
+    datalayer = load_provider_datalayer(html, signal_set.schema, doi=doi)
     if datalayer is None:
         return []
     return _evaluate_datalayer_rules(datalayer, signal_set.blocking_rules)
 
 
 def evaluate_datalayer_positive_signals(
-    html_text: str, signal_set: DatalayerSignalSet
+    html: str | BeautifulSoup, signal_set: DatalayerSignalSet, *, doi: str = ""
 ) -> tuple[list[str], list[str], list[str]]:
-    strong, soft, abstract_only = default_positive_signals(html_text)
-    datalayer = load_provider_datalayer(html_text, signal_set.schema)
+    strong: list[str] = []
+    soft: list[str] = []
+    abstract_only: list[str] = []
+    datalayer = load_provider_datalayer(html, signal_set.schema, doi=doi)
     if datalayer is None:
         return strong, soft, abstract_only
     strong.extend(_evaluate_datalayer_rules(datalayer, signal_set.strong_rules))
@@ -505,7 +523,9 @@ def evaluate_datalayer_positive_signals(
     return dedupe_signals(strong), dedupe_signals(soft), dedupe_signals(abstract_only)
 
 
-def _matches_text_marker_rule(lowered: str, rule: TextMarkerRule) -> bool:
+def _matches_text_marker_rule(
+    lowered: str, rule: TextMarkerRule, access_text: str | None
+) -> bool:
     matched = _datalayer_rule_value(rule.substring) in lowered
     if rule.contains:
         matched = matched and all(
@@ -519,22 +539,30 @@ def _matches_text_marker_rule(lowered: str, rule: TextMarkerRule) -> bool:
         from ..extraction.html.signals import ACCESS_GATE_PATTERNS
 
         matched = matched and rule.substring in ACCESS_GATE_PATTERNS
+        if access_text is not None:
+            matched = matched and rule.substring in access_text
     return not matched if rule.negate else matched
 
 
 def _evaluate_text_marker_rules(
-    html_text: str, rules: tuple[TextMarkerRule, ...]
+    html_text: str, rules: tuple[TextMarkerRule, ...], *, access_text: str | None = None
 ) -> list[str]:
     lowered = normalize_text(html_text).lower()
     return dedupe_signals(
-        [rule.token for rule in rules if _matches_text_marker_rule(lowered, rule)]
+        [
+            rule.token
+            for rule in rules
+            if _matches_text_marker_rule(lowered, rule, access_text)
+        ]
     )
 
 
 def evaluate_text_marker_blocking_signals(
-    html_text: str, signal_set: TextMarkerSignalSet
+    html_text: str, signal_set: TextMarkerSignalSet, *, access_text: str | None = None
 ) -> list[str]:
-    return _evaluate_text_marker_rules(html_text, signal_set.blocking_rules)
+    return _evaluate_text_marker_rules(
+        html_text, signal_set.blocking_rules, access_text=access_text
+    )
 
 
 def evaluate_text_marker_positive_signals(
@@ -561,7 +589,7 @@ def apply_availability_overrides(
             str((getattr(canonical_node, "attrs", None) or {}).get("href") or "")
         )
         if (
-            canonical_url_rule.substring in canonical_url
+            article_route_path(canonical_url).startswith(canonical_url_rule.substring)
             and state.abstract_only_hints is not None
             and state.blocking_fallback_signals is not None
         ):
@@ -607,9 +635,9 @@ def looks_like_abstract_redirect(
 ) -> bool:
     if not requested_url or not final_url:
         return False
-    requested = requested_url.lower()
-    final = final_url.lower()
-    return "/doi/full/" in requested and "/doi/abs/" in final and requested != final
+    requested = article_route_path(requested_url)
+    final = article_route_path(final_url)
+    return requested == "/doi/full/" and final == "/doi/abs/"
 
 
 def _schema_field_is_present(
@@ -643,15 +671,74 @@ def _json_payload_after_match(
     return payload if isinstance(payload, Mapping) else None
 
 
-def load_provider_datalayer(
-    html_text: str, schema: DatalayerSchema
+_JAVASCRIPT_TYPES = frozenset(
+    {
+        "",
+        "module",
+        "text/javascript",
+        "application/javascript",
+        "text/ecmascript",
+        "application/ecmascript",
+    }
+)
+
+
+# Publisher analytics use inline JavaScript. Skip matching assignment-shaped
+# text inside JavaScript strings, template literals and comments.
+_JS_NON_CODE = re.compile(
+    r"""//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`""",
+    re.DOTALL,
+)
+
+
+def _load_datalayer_payload(
+    text: str, schema: DatalayerSchema, *, doi: str = ""
 ) -> ProviderDatalayer | None:
-    for match in schema.pattern.finditer(html_text):
-        payload = _json_payload_after_match(html_text, match)
-        if payload is None:
+    non_code = (
+        _JS_NON_CODE.finditer(text)
+        if schema.provider in DATALAYER_SCHEMAS
+        else iter(())
+    )
+    skipped = next(non_code, None)
+    for match in schema.pattern.finditer(text):
+        while skipped is not None and skipped.end() <= match.start():
+            skipped = next(non_code, None)
+        if skipped is not None and skipped.start() <= match.start():
             continue
-        if _payload_matches_schema(payload, schema):
-            return ProviderDatalayer(schema, payload)
+        payload = _json_payload_after_match(text, match)
+        if payload is None or not _payload_matches_schema(payload, schema):
+            continue
+        result = ProviderDatalayer(schema, payload)
+        owner = normalize_doi(extract_doi_from_url(result.text("page_url")))
+        declared = normalize_doi(result.text("doi"))
+        if doi and any(value and value != doi for value in (owner, declared)):
+            continue
+        return result
+    return None
+
+
+def load_provider_datalayer(
+    html: str | BeautifulSoup, schema: DatalayerSchema, *, doi: str = ""
+) -> ProviderDatalayer | None:
+    if schema.provider not in DATALAYER_SCHEMAS:
+        # Other schemas receive source text from their provider's script selector.
+        return _load_datalayer_payload(str(html), schema)
+    if isinstance(html, str) and not schema.pattern.search(html):
+        return None
+    from ..extraction.html.parsing import choose_parser
+
+    soup = BeautifulSoup(html, choose_parser()) if isinstance(html, str) else html
+    doi = doi or observed_article_doi(soup)
+    for script in iter_access_nodes(
+        soup,
+        "script:not([src])",
+        doi,
+        exclude="article, [itemprop='articleBody'], #bodymatter, .article-body, pre, code, blockquote",
+    ):
+        if str(script.get("type") or "").strip().lower() not in _JAVASCRIPT_TYPES:
+            continue
+        if result := _load_datalayer_payload(script.string or "", schema, doi=doi):
+            return result
     return None
 
 

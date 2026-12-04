@@ -4,23 +4,26 @@ from __future__ import annotations
 
 import urllib.parse
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any
 
 from ..extraction.html.assets import browser_asset_recovery_allowed
 from ..extraction.html.landing import LandingRedirectLimitExceeded, fetch_landing_html
 from ..extraction.html.signals import detect_html_block, summarize_html
 from ..failure import FailureDiagnostics
-from ..http import DEFAULT_FULLTEXT_TIMEOUT_SECONDS, HttpRequestPolicy, RequestFailure
+from ..http import HttpRequestPolicy, RequestFailure
 from ..http.headers import header_value
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall, raise_for_paywall
 from ..reason_codes import ERROR, NO_RESULT, NOT_SUPPORTED
 from ..runtime import RuntimeContext
+from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..utils import choose_public_landing_page_url, normalize_text
 from . import _ieee_metadata as ieee_metadata
 from . import _ieee_url as ieee_url
 from . import browser_runtime
 from .base import ProviderFailure, map_request_failure
+from .browser_runtime.types import fulltext_browser_config
 
 MAX_IEEE_LANDING_REDIRECTS = 8
 IEEE_LANDING_BROWSER_READINESS_WAIT_SECONDS = 15
@@ -62,7 +65,7 @@ def fetch_ieee_landing_attempt(
             landing_url,
             transport=client.transport,
             headers=client._landing_headers(),
-            timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+            timeout=DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
             max_redirects=MAX_IEEE_LANDING_REDIRECTS,
             raise_on_redirect_limit=True,
             retry_on_transient=True,
@@ -81,6 +84,7 @@ def fetch_ieee_landing_attempt(
             "",
             summarize_html(landing_fetch.html_text),
             landing_fetch.status_code,
+            include_paywall_text=False,
             html_text=landing_fetch.html_text,
             response_headers=landing_fetch.headers,
         )
@@ -170,7 +174,10 @@ def fetch_ieee_landing_attempt(
         browser_result = browser_runtime.fetch_html_with_browser(
             [landing_url],
             publisher=client.name,
-            config=runtime_config,
+            config=replace(
+                fulltext_browser_config(runtime_config),
+                timeout_ms=runtime_config.timeout_ms,
+            ),
             runtime_context=runtime_context,
             readiness=browser_runtime.BrowserHtmlReadiness(
                 wait_for_article_body=False,

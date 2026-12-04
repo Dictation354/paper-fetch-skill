@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import warnings
 from collections.abc import Mapping
 from typing import Any
@@ -121,6 +122,7 @@ ACCESS_GATE_PATTERNS = (
     "purchase access",
     "purchase digital access to this article",
     "institutional access",
+    "institutional sign in",
     "log in to your account",
     "login to your account",
     "subscribe to continue",
@@ -140,6 +142,39 @@ ACCESS_GATE_PATTERNS = (
     ACCESS_GATE_INSTITUTIONAL_LOGIN_LABEL,
     SPRINGER_PREVIEW_PHRASE,
 )
+ARTICLE_ACCESS_DENIAL = re.compile(
+    r"you (?:do not|don't) (?:currently )?have access(?: to (?:this|the) (?:article|content))?"
+    r"|not (?:registered by an institution with a subscription to this article|entitled to (?:access |view )?(?:the |this )?(?:full.?text|article))"
+    r"|this is a preview of subscription content"
+    r"|(?:purchase|rent|buy) (?:access to )?this article"
+    r"|subscribe to (?:continue|read (?:the |this )?(?:full |complete )?article)"
+    r"|(?:sign|log) in to (?:read|access|view) (?:the |this )?(?:full.?text|article)"
+    r"|access to (?:the |this )?(?:full.?text|article) (?:is |has been )?(?:denied|restricted)",
+    re.I,
+)
+
+_STANDALONE_ACCESS_NOTICE = re.compile(
+    rf"(?:{ARTICLE_ACCESS_DENIAL.pattern}"
+    r"|access denied"
+    r"|(?:view all access options|purchase access) to continue reading this article"
+    r"|(?:sign|log) in to access the full text"
+    r"|purchase digital access to this article"
+    r"|this is a preview of subscription content, (?:log in via an institution to check access|access via your institution)"
+    r"|purchase this article to access the full text"
+    r"|the computer you are using is not registered by an institution with a subscription to this article"
+    r"(?:\. please choose one of the options below)?)"
+    r"[.!]?",
+    re.I,
+)
+
+
+def standalone_access_notice(text: str) -> str | None:
+    normalized = normalize_text(text)
+    if _STANDALONE_ACCESS_NOTICE.fullmatch(normalized):
+        return normalized.lower().rstrip(".!")
+    return None
+
+
 NOT_FOUND_PATTERNS = (
     "doi not found",
     "page not found",

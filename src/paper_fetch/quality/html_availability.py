@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from bs4 import BeautifulSoup, Tag
+from soupsieve import match
 
 from ..extraction.html._runtime import (
     _body_metrics_from_blocks,
@@ -21,10 +22,12 @@ from ..extraction.html.signals import (
     HtmlExtractionFailure,
     detect_html_access_signals,
     html_failure_message,
+    matched_access_gate_patterns,
 )
 from ..models import classify_article_content, filtered_body_sections
 from ..models.schema import Section
 from ..providers.html_springer_nature import springer_article_roots
+from ..publisher_identity import normalize_doi
 from ..reason_codes import (
     ABSTRACT_ONLY,
     ACCESS_PAGE_URL,
@@ -43,6 +46,16 @@ from ..reason_codes import (
     WT_ABSTRACT_PAGE_TYPE,
 )
 from ..utils import normalize_text
+from ._access_dom import (
+    ABSTRACT_ACCESS_VALUES,
+    DENIAL_WIDGET_SELECTOR,
+    DENIED_ACCESS_VALUES,
+    access_text_evidence,
+    article_access_values,
+    iter_article_access_markers,
+    observed_article_doi,
+    url_article_location,
+)
 from ._container_cleanup import (
     HTML_CONTAINER_BODY_SELECTORS,
     HTML_CONTAINER_BROWSER_WORKFLOW_FALLBACK_TAGS,
@@ -160,6 +173,8 @@ class _PageHtmlSignals:
     provider_soft_signals: list[str] = field(default_factory=list)
     provider_abstract_hints: list[str] = field(default_factory=list)
     provider_blocking_signals: list[str] = field(default_factory=list)
+    access_text_signals: list[str] = field(default_factory=list)
+    independent_access_notices: list[str] = field(default_factory=list)
     dom_hard_negative_signals: list[str] = field(default_factory=list)
     dom_abstract_only_hints: list[str] = field(default_factory=list)
     dom_blocking_fallback_signals: list[str] = field(default_factory=list)
@@ -216,13 +231,13 @@ def require_source_html_fulltext(
 
 
 def _evaluate_provider_positive_policy_signals(
-    provider: str | None, html_text: str
+    provider: str | None, html_text: str, soup: BeautifulSoup, doi: str
 ) -> tuple[list[str], list[str], list[str]]:
     policy = availability_rules_for_provider(provider)
     strong, soft, abstract_only = default_positive_signals(html_text)
     if policy.datalayer_signal_set is not None:
         d_strong, d_soft, d_abstract = evaluate_datalayer_positive_signals(
-            html_text, policy.datalayer_signal_set
+            soup, policy.datalayer_signal_set, doi=doi
         )
         strong.extend(d_strong)
         soft.extend(d_soft)
@@ -242,18 +257,25 @@ def _evaluate_provider_positive_policy_signals(
 
 
 def _evaluate_provider_blocking_policy_signals(
-    provider: str | None, html_text: str, *, soup: BeautifulSoup
+    provider: str | None,
+    html_text: str,
+    *,
+    soup: BeautifulSoup,
+    doi: str,
+    access_text: str,
 ) -> list[str]:
     policy = availability_rules_for_provider(provider)
     signals: list[str] = []
     if policy.datalayer_signal_set is not None:
         signals.extend(
-            evaluate_datalayer_blocking_signals(html_text, policy.datalayer_signal_set)
+            evaluate_datalayer_blocking_signals(
+                soup, policy.datalayer_signal_set, doi=doi
+            )
         )
     if policy.text_marker_signal_set is not None:
         signals.extend(
             evaluate_text_marker_blocking_signals(
-                html_text, policy.text_marker_signal_set
+                html_text, policy.text_marker_signal_set, access_text=access_text
             )
         )
     if policy.overrides is not None and policy.overrides.empty_shell_rules:
@@ -274,37 +296,22 @@ def _dom_access_hints(
     *,
     final_url: str | None,
     metadata: Mapping[str, Any],
+    doi: str,
 ) -> tuple[list[str], list[str], list[str]]:
     hard_negative_signals: list[str] = []
     abstract_only_hints: list[str] = []
     blocking_fallback_signals: list[str] = []
-    if soup.select_one(".accessDenialWidget"):
-        hard_negative_signals.append(PUBLISHER_PAYWALL)
-        blocking_fallback_signals.append(PUBLISHER_PAYWALL)
     if final_url_looks_like_access_page(final_url):
         abstract_only_hints.append(ACCESS_PAGE_URL)
         blocking_fallback_signals.append(ACCESS_PAGE_URL)
-    for node in soup.select("[data-article-access], [data-article-access-type]"):
-        attrs = getattr(node, "attrs", None) or {}
-        access_value = normalize_text(
-            str(attrs.get("data-article-access") or "")
-        ).lower()
-        access_type = normalize_text(
-            str(attrs.get("data-article-access-type") or "")
-        ).lower()
-        joined = " ".join(value for value in (access_value, access_type) if value)
-        if access_value == "no":
+    for node in iter_article_access_markers(soup, doi):
+        values = article_access_values(node)
+        if normalize_text(node.get("data-article-access")).lower() == "no":
             blocking_fallback_signals.append(DATA_ARTICLE_ACCESS_NO)
-        if any(
-            token in joined
-            for token in {"abstract", "summary", "preview", "teaser", "limited"}
-        ):
+        if values & ABSTRACT_ACCESS_VALUES:
             abstract_only_hints.append(DATA_ARTICLE_ACCESS_ABSTRACT)
             blocking_fallback_signals.append(DATA_ARTICLE_ACCESS_ABSTRACT)
-        if any(
-            token in joined
-            for token in {"denied", "subscription", "restricted", "paywall"}
-        ):
+        if values & DENIED_ACCESS_VALUES or match(DENIAL_WIDGET_SELECTOR, node):
             hard_negative_signals.append(PUBLISHER_PAYWALL)
             blocking_fallback_signals.append(PUBLISHER_PAYWALL)
     wt_node = soup.select_one("meta[name='WT.z_cg_type']")
@@ -318,30 +325,15 @@ def _dom_access_hints(
     citation_abstract_url = normalize_text(
         str(metadata.get(CITATION_ABSTRACT_HTML_URL) or "")
     )
-    citation_fulltext_url = normalize_text(
-        str(metadata.get("citation_fulltext_html_url") or "")
-    )
-    normalized_final_url = normalize_text(final_url or "")
     if citation_abstract_url:
         abstract_only_hints.append(CITATION_ABSTRACT_HTML_URL)
-        if normalized_final_url and normalized_final_url == citation_abstract_url:
+        if final_url and url_article_location(final_url) == url_article_location(
+            citation_abstract_url
+        ):
             abstract_only_hints.append(FINAL_URL_MATCHES_CITATION_ABSTRACT_HTML_URL)
             blocking_fallback_signals.append(
                 FINAL_URL_MATCHES_CITATION_ABSTRACT_HTML_URL
             )
-    if (
-        citation_fulltext_url
-        and normalized_final_url
-        and normalized_final_url == citation_fulltext_url
-    ):
-        hard_negative_signals = [
-            signal for signal in hard_negative_signals if signal != PUBLISHER_PAYWALL
-        ]
-        blocking_fallback_signals = [
-            signal
-            for signal in blocking_fallback_signals
-            if signal != PUBLISHER_PAYWALL
-        ]
     return (
         dedupe_signals(hard_negative_signals),
         dedupe_signals(abstract_only_hints),
@@ -365,16 +357,44 @@ def _collect_page_html_signals(
     page_text = normalize_text(" ".join(page_soup.stripped_strings))
     article_type = extract_article_type(assessment.metadata, soup=page_soup)
     figure_count = _count_figures_from_soup(page_soup)
+    source_url = assessment.final_url or assessment.requested_url or ""
+    doi = normalize_doi(assessment.metadata.get("doi")) or observed_article_doi(
+        page_soup, source_url
+    )
+    rules = availability_rules_for_provider(assessment.provider)
+    evidence = access_text_evidence(page_soup, doi, rules)
+    access_labels = dedupe_signals(
+        [
+            marker
+            for hit in evidence
+            for marker in (matched_access_gate_patterns(hit.basis) or [hit.basis])
+        ]
+    )
+    independent_notices = dedupe_signals(
+        [
+            marker
+            for hit in evidence
+            if hit.standalone
+            for marker in (matched_access_gate_patterns(hit.basis) or [hit.basis])
+        ]
+    )
     provider_strong, provider_soft, provider_abstract = (
-        _evaluate_provider_positive_policy_signals(assessment.provider, html_text)
+        _evaluate_provider_positive_policy_signals(
+            assessment.provider, html_text, page_soup, doi
+        )
     )
     provider_blocking = _evaluate_provider_blocking_policy_signals(
-        assessment.provider, html_text, soup=page_soup
+        assessment.provider,
+        html_text,
+        soup=page_soup,
+        doi=doi,
+        access_text=" ".join(access_labels),
     )
     dom_hard, dom_abstract, dom_blocking = _dom_access_hints(
         page_soup,
         final_url=assessment.final_url,
         metadata=assessment.metadata,
+        doi=doi,
     )
     return _PageHtmlSignals(
         page_text=page_text,
@@ -384,6 +404,8 @@ def _collect_page_html_signals(
         provider_soft_signals=provider_soft,
         provider_abstract_hints=provider_abstract,
         provider_blocking_signals=provider_blocking,
+        access_text_signals=access_labels,
+        independent_access_notices=independent_notices,
         dom_hard_negative_signals=dom_hard,
         dom_abstract_only_hints=dom_abstract,
         dom_blocking_fallback_signals=dom_blocking,
@@ -509,14 +531,17 @@ def _assess_html_input(
         assessment.requested_url
         and looks_like_abstract_redirect(assessment.requested_url, assessment.final_url)
     )
+    # IEEE examines challenge evidence at its REST/browser source entry. Its
+    # loaded article fragment can coexist with dormant outer challenge scripts.
+    ieee_body = assessment.provider == "ieee" and assessment.confirmed_body_sections
     hard_negative_signals = detect_html_access_signals(
         normalized_title or "",
-        page_signals.page_text,
+        "" if ieee_body else page_signals.page_text,
         assessment.response_status,
         redirected_to_abstract=redirected_to_abstract,
         include_paywall_text=False,
         explicit_no_access=bool(assessment.metadata.get("explicit_no_access")),
-        html_text=assessment.html_text or "",
+        html_text="" if ieee_body else assessment.html_text or "",
     )
 
     structure = StructuredBodyAnalysis()
@@ -548,7 +573,6 @@ def _assess_html_input(
                 metadata=assessment.metadata,
                 final_url=assessment.final_url,
                 article_type=page_signals.article_type if reusing_page_soup else None,
-                page_text=page_signals.page_text if reusing_page_soup else None,
             ),
             select_container_fn=select_best_container,
             clean_container_fn=clean_container,
@@ -667,8 +691,6 @@ def _assess_html_input(
         soft_positive_signals.append("has_figures")
     if structure.narrative_article_type:
         soft_positive_signals.append("narrative_article_type")
-    if structure.paywall_text_outside_body_ignored:
-        soft_positive_signals.append("paywall_text_outside_body_ignored")
 
     if assessment.html_text:
         strong_positive_signals.extend(page_signals.provider_strong_signals)
@@ -682,14 +704,11 @@ def _assess_html_input(
         blocking_fallback_signals.extend(page_signals.dom_blocking_fallback_signals)
         blocking_fallback_signals.extend(structure.provider_blocking_fallback_signals)
 
-    blocking_fallback_signals.extend(structure.access_gate_markers)
-    if (
-        not blocking_fallback_signals
-        and not body_ok
-        and structure.paywall_gate_detected
-    ):
-        hard_negative_signals.append(PUBLISHER_PAYWALL)
-        blocking_fallback_signals.append(PUBLISHER_PAYWALL)
+    blocking_fallback_signals.extend(
+        page_signals.independent_access_notices
+        if body_ok
+        else page_signals.access_text_signals
+    )
     if not body_ok and not metrics["char_count"] and abstract_only_hints:
         metrics["abstract_only_hints"] = dedupe_signals(abstract_only_hints)
 

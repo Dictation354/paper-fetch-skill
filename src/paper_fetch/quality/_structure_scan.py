@@ -28,10 +28,10 @@ from ..extraction.html.semantics import (
     normalize_heading,
 )
 from ..extraction.html.signals import (
-    contains_access_gate_text,
-    matched_access_gate_patterns,
+    standalone_access_notice,
 )
 from ..utils import normalize_text
+from ._access_dom import article_route_path
 from ._container_cleanup import (
     HtmlContainerEvidence,
     clean_availability_container,
@@ -78,13 +78,8 @@ _ENABLED_SCAN_STATES: frozenset[SectionStateName] = frozenset(
         "auxiliary",
     }
 )
-_ACCESS_PAGE_URL_TOKENS = (
-    "/abstract",
-    "/summary",
-    "/doi/abs/",
-    "/article/access",
-    "/access",
-    "/article-abstract",
+_ACCESS_PAGE_PATH = re.compile(
+    r"/(?:abstract|summary|access|article-abstract)(?:/|$)|/doi/abs(?:/|$)"
 )
 _FRONT_MATTER_PARAGRAPH_TOKENS = (
     "published",
@@ -107,14 +102,10 @@ class StructuredBodyAnalysis:
     substantive_body_container: bool = False
     post_abstract_body_run: bool = False
     narrative_article_type: bool = False
-    paywall_text_outside_body_ignored: bool = False
     body_run_paragraph_count: int = 0
     body_run_char_count: int = 0
     body_paragraph_count: int = 0
     body_candidate_text: str = ""
-    paywall_gate_detected: bool = False
-    page_has_paywall_text: bool = False
-    container_has_paywall_text: bool = False
     access_gate_markers: list[str] = field(default_factory=list)
     provider_hard_negative_signals: list[str] = field(default_factory=list)
     provider_abstract_only_hints: list[str] = field(default_factory=list)
@@ -129,7 +120,6 @@ class DomStructureScanInput:
     metadata: Mapping[str, Any] | None = None
     final_url: str | None = None
     article_type: str | None = None
-    page_text: str | None = None
 
 
 @dataclass(frozen=True)
@@ -194,10 +184,7 @@ def is_narrative_article_type(article_type: str | None) -> bool:
 
 
 def final_url_looks_like_access_page(final_url: str | None) -> bool:
-    normalized = normalize_text(final_url or "").lower()
-    if not normalized:
-        return False
-    return any(token in normalized for token in _ACCESS_PAGE_URL_TOKENS)
+    return bool(_ACCESS_PAGE_PATH.search(article_route_path(final_url)))
 
 
 def _looks_like_front_matter_paragraph(text: str, *, title: str | None = None) -> bool:
@@ -295,9 +282,8 @@ class _SectionStructureScanner:
         self._body_chunks: list[str] = []
 
     def record_gate_markers(self, text: str) -> None:
-        markers = matched_access_gate_patterns(text)
-        if markers:
-            self.analysis.access_gate_markers.extend(markers)
+        if notice := standalone_access_notice(text):
+            self.analysis.access_gate_markers.append(notice)
 
     def matches_document_title(self, heading_text: str) -> bool:
         if (
@@ -354,11 +340,6 @@ def scan_dom_structure(
     analysis = StructuredBodyAnalysis(
         narrative_article_type=is_narrative_article_type(resolved_article_type)
     )
-    page_text = (
-        scan_input.page_text
-        if scan_input.page_text is not None
-        else normalize_text(" ".join(soup.stripped_strings))
-    )
     container = select_container_fn(soup, provider)
     if container is None:
         _apply_availability_override_policy(
@@ -378,10 +359,6 @@ def scan_dom_structure(
         container
     )
     analysis.explicit_body_container = analysis.substantive_body_container
-    container_text = normalize_text(container.get_text(" ", strip=True))
-    analysis.page_has_paywall_text = contains_access_gate_text(page_text)
-    analysis.container_has_paywall_text = contains_access_gate_text(container_text)
-
     scanner = _SectionStructureScanner(analysis=analysis, title=title)
     for block in iter_html_blocks(container):
         kind = block["kind"]
@@ -391,7 +368,6 @@ def scan_dom_structure(
 
         node = block["node"]
         text = block["text"]
-        scanner.record_gate_markers(text)
         if kind == "heading":
             if scanner.matches_document_title(text):
                 continue
@@ -415,20 +391,10 @@ def scan_dom_structure(
                     _looks_like_front_matter_paragraph(value, title=title)
                 ),
                 is_substantial_prose=is_substantial_prose,
-                looks_like_access_gate_text=contains_access_gate_text,
             )
             scanner.advance(text, category, is_heading=False)
 
     scanner.finalize()
-    analysis.paywall_text_outside_body_ignored = (
-        analysis.page_has_paywall_text
-        and not analysis.container_has_paywall_text
-        and analysis.body_paragraph_count > 0
-    )
-    analysis.paywall_gate_detected = analysis.body_paragraph_count == 0 and (
-        analysis.container_has_paywall_text
-        or final_url_looks_like_access_page(scan_input.final_url)
-    )
     _apply_availability_override_policy(
         provider=provider,
         soup=soup,
@@ -454,7 +420,7 @@ def _classify_markdown_paragraph(
         return "data_availability"
     if state.in_abstract:
         return "abstract"
-    if state.in_auxiliary or contains_access_gate_text(block):
+    if state.in_auxiliary:
         return "ancillary"
     if is_substantial_prose(block) and not _looks_like_front_matter_paragraph(
         block, title=title

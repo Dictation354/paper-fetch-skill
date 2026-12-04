@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import time
 from contextlib import contextmanager
+from dataclasses import replace
 from io import BytesIO
 from urllib.parse import urljoin, urlsplit
 
@@ -16,6 +17,7 @@ from .base import ProviderFailure
 from .browser_runtime.api import load_runtime_config
 from .browser_runtime.context import browser_context
 from .browser_runtime.navigation import call_browser_operation, navigate_page
+from .browser_runtime.types import fulltext_browser_config
 
 # Use a renderer stream so large e-prints never have to cross Playwright's
 # protocol as a single response. Closing the page aborts any pending read.
@@ -36,9 +38,16 @@ _READ_CHUNK = """async () => {
 
 
 class ArxivBrowser:
-    def __init__(self, context, arxiv_id):
+    def __init__(self, context, arxiv_id, *, fulltext=False):
         self.runtime = context
         self.config = load_runtime_config(context.env, provider="arxiv", doi=arxiv_id)
+        if fulltext:
+            self.config = replace(
+                self.config,
+                browser_budget_ms=fulltext_browser_config(
+                    self.config
+                ).browser_budget_ms,
+            )
 
     def _pace(self, route):
         policy = provider_request_policy("arxiv", route)
@@ -49,10 +58,10 @@ class ArxivBrowser:
         return policy.timeout_seconds
 
     @contextmanager
-    def _page(self, url):
+    def _page(self, url, *, config):
         self.runtime.raise_if_cancelled()
         try:
-            with browser_context(self.config, runtime_context=self.runtime) as session:
+            with browser_context(config, runtime_context=self.runtime) as session:
                 page = session.context.new_page()
                 try:
                     yield page
@@ -72,11 +81,15 @@ class ArxivBrowser:
 
     def read_page(self, url):
         path = urlsplit(url).path
-        timeout_ms = self.config.timeout_ms
+        config = self.config
+        timeout_ms = config.timeout_ms
         if path.startswith(("/abs/", "/src/")):
             route = "browser_abstract" if path.startswith("/abs/") else "source_assets"
             timeout_ms = min(timeout_ms, self._pace(route) * 1000)
-        with self._page(url) as page:
+        else:
+            config = fulltext_browser_config(config)
+            timeout_ms = config.timeout_ms
+        with self._page(url, config=config) as page:
             # HTML objects and iframes can initiate file transfers just like images.
             # Fetch body assets separately under the selected profile and byte budget.
             page.route(
@@ -117,8 +130,8 @@ class ArxivBrowser:
                 status_code=response.status,
             )
 
-    def _file(self, url, output, *, headers, timeout, limit, options=None):
-        with self._page(url) as page:
+    def _file(self, url, output, *, headers, timeout, limit, config, options=None):
+        with self._page(url, config=config) as page:
             # A local empty document at the file's origin permits renderer fetch
             # without navigating a PDF viewer or executing an ancillary HTML file.
             origin_page = urljoin(url, "/.paper-fetch-download")
@@ -128,9 +141,9 @@ class ArxivBrowser:
                     content_type="text/html", body="<html></html>"
                 ),
             )
-            page.goto(origin_page, wait_until="commit", timeout=self.config.timeout_ms)
+            page.goto(origin_page, wait_until="commit", timeout=config.timeout_ms)
             deadline = time.monotonic() + min(
-                timeout or self.config.timeout_ms / 1000, self.config.timeout_ms / 1000
+                timeout or config.timeout_ms / 1000, config.timeout_ms / 1000
             )
 
             def evaluate(script, argument=None):
@@ -190,6 +203,7 @@ class ArxivBrowser:
                 headers={"Accept": "application/pdf"},
                 timeout=None,
                 limit=limit,
+                config=fulltext_browser_config(self.config),
             )
             return {**result, "body": output.getvalue()}
 
@@ -204,6 +218,7 @@ class ArxivBrowser:
                     headers=headers,
                     timeout=options.timeout or timeout,
                     limit=limit,
+                    config=self.config,
                     options=options,
                 )
             except BaseException:

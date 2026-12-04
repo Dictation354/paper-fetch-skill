@@ -706,7 +706,16 @@ def fetch_provider_supplementary(
     if not assets:
         return result, acquisition
     context.raise_if_cancelled()
-    if browser_index_client:
+    discovered = assets
+    reused = []
+    archive = context.get_session_cache(
+        ("supplementary-reuse", doi.lower()), copy_value=False
+    )
+    if archive is not None:
+        assets, reused = archive.select(assets, output_dir, context.artifact_store)
+    if not assets:
+        downloaded: Mapping[str, Any] = {"assets": [], "asset_failures": []}
+    elif browser_index_client:
         assert raw is not None
         browser_assets: list[Mapping[str, Any]] = list(assets)
         downloaded = client._download_browser_backed_related_assets(
@@ -772,11 +781,12 @@ def fetch_provider_supplementary(
         )
     # Preserve every discovered item, including individual download failures.
     local_by_key = {
-        html_asset_identity_key(asset): asset for asset in downloaded.get("assets", [])
+        html_asset_identity_key(asset): asset
+        for asset in [*reused, *downloaded.get("assets", [])]
     }
     result.assets = [
         {**asset, **local_by_key.get(html_asset_identity_key(asset), {})}
-        for asset in assets
+        for asset in discovered
     ]
     result.asset_failures.extend(downloaded.get("asset_failures", []))
     if client.name == "iop":

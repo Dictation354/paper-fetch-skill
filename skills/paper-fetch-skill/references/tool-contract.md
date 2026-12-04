@@ -8,7 +8,7 @@ CLI 入口为 `paper-fetch`，命令包括 fetch、lookup、resolve、check、fe
 
 - 原始 `index/query`、规范 `identity/doi`、生命周期 `status` 和与退出码判断一致的 `target_satisfied`。
 - `error`：无异常为 null；有异常时含 status、reason、provider、route、stage、http_status、retryable，沿用脱敏。
-- `acceptance` 七分面摘要、`content_kind`、`source/acquisition`。
+- `acceptance` 七分面摘要、`content_kind`、`source/acquisition`。其中 `acceptance.formula_fallback_count` 和 `acceptance.formula_missing_count` 分别为最终验收中使用替代表达和缺失的公式数。
 - 绝对 `body_path`、`section_index_path`、`manifest_path`、`diagnostic_paths`、`image_index_path`、`output_paths`。
 - `truncated` 与 `fallback_codes/warning_codes/failure_codes`。
 
@@ -24,7 +24,7 @@ CLI 入口为 `paper-fetch`，命令包括 fetch、lookup、resolve、check、fe
 
 ## 已有正文查找
 
-`lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 只读查找未截断的验收全文。按完成时间从新到旧核对正文与章节索引快照，同一时间按目录传入顺序。单篇命中返回原回执，未命中返回含 DOI 的 `status=not_found` 对象。
+`lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 只读查找未截断的验收全文。按完成时间从新到旧核对正文与章节索引快照，同一时间按目录传入顺序。单篇命中从最终 manifest 投影同格式回执，未命中返回含 DOI 的 `status=not_found` 对象。
 
 批量按输入顺序返回 JSONL，每条带 `index`。`lookup --query-file` 各项的 `index` 始终为该 DOI 在查询文件中的行号，从 1 开始。无效输入返回 `status=invalid_doi`、原 `query` 和 `doi=null`，有效 DOI 未命中时返回 `status=not_found` 和规范 DOI。全部命中退出 0，任一项未命中或 DOI 无效退出 1，命令参数错误退出 2。
 

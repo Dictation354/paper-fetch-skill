@@ -48,6 +48,11 @@ browser profile 的正文策略是内部配置，不改变 CLI schema。provider
 readiness 和允许的资源阻断；具体获取顺序与例外见[provider 指南](providers.md)。
 媒体阻断只作用于相应页面，不扩展到其他 provider 或任意 XHR/fetch。
 
+Byparr 和 Chromium 的正文路线默认可用 240 秒，首次取得 profile 锁时开始计时。
+快速 HTML 探测用较短的单次时限，后续正文尝试使用剩余预算。显式设置较短的
+`PAPER_FETCH_BROWSER_TIMEOUT_MS` 时按该值计时。正文就绪且通过验收后立即返回。
+认证、元数据、附件下载和独立探测各按其时限执行。
+
 PNAS、Science、Wiley 在正文连续两次指纹一致（观察间隔 750ms）后，通过 owner 线程
 内的一次同步 `page.evaluate` 捕获含 doctype 的 HTML、标题和最终 URL。权限检查使用
 provider preparation 前的快照，之后重新捕获以保留展开的引用。捕获异常、导航切换或

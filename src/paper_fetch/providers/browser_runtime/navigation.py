@@ -57,6 +57,13 @@ def call_browser_operation(target, method, *args, deadline, cancel_check=None):
     if not callable(sync) or not inspect.iscoroutinefunction(async_method):
         return getattr(target, method)(*args)
 
+    # Match the generated facade defaults. Invisible's content() has no
+    # shadow-DOM argument, while Playwright and Patchright pass None.
+    if method == "content" and not args and inspect.signature(async_method).parameters:
+        args = (None,)
+    elif method == "evaluate" and len(args) == 1:
+        args = (*args, None)
+
     async def wait():
         task = asyncio.create_task(async_method(*args))
         try:

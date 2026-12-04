@@ -1,3 +1,4 @@
-"""Timeout defaults shared by static route definitions and HTTP execution."""
+"""Timeout defaults shared by route definitions and transport execution."""
 
-DEFAULT_FULLTEXT_TIMEOUT_SECONDS = 90
+DEFAULT_FULLTEXT_TIMEOUT_SECONDS = 240
+DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS = 90

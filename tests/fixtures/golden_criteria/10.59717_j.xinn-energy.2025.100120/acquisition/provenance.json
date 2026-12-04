@@ -1,0 +1,32 @@
+{
+  "records": [
+    {
+      "doi": "10.59717/j.xinn-energy.2025.100120",
+      "provider": "innovation",
+      "method": "GET",
+      "requested_url": "https://www.the-innovation.org/article/doi/10.59717/j.xinn-energy.2025.100120",
+      "final_url": "https://www.the-innovation.org/article/doi/10.59717/j.xinn-energy.2025.100120",
+      "status_code": 200,
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-12-03T14:08:16.071605+00:00",
+      "transport": "HttpTransport",
+      "body_file": "landing.html",
+      "size": 73934,
+      "sha256": "a98d9e1ea17a3f84a72fcc044ad70b5b9d3235a176992a0c0cadcfcf7445d882"
+    },
+    {
+      "doi": "10.59717/j.xinn-energy.2025.100120",
+      "provider": "innovation",
+      "method": "POST",
+      "requested_url": "https://www.the-innovation.org/data/article/html-content?articleId=68db919eeaedd90f41222d34",
+      "final_url": "https://www.the-innovation.org/data/article/html-content?articleId=68db919eeaedd90f41222d34",
+      "status_code": 200,
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-12-03T14:08:16.124510+00:00",
+      "transport": "HttpTransport",
+      "body_file": "response.json",
+      "size": 12941,
+      "sha256": "7da30b85152218b62e20f2a02cee55ff372734c2d2601ba76b3fab92a0bb9b12"
+    }
+  ]
+}

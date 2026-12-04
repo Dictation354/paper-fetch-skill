@@ -69,7 +69,7 @@ paper-fetch fetch --query-file queries.txt --output-dir ./papers --batch-concurr
   --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
 ```
 
-UTF-8 文本每行一个查询。`fetch --batch-concurrency` 可设为 1–16，默认 1。同一 provider 的并发篇数取批次设置与 provider 限额的较小值。该限额通常为 8 篇，含必需浏览器路线的 provider 和 Wiley 各限 1 篇。
+单篇用一次 `fetch --query`，可直接传 DOI。多篇用 `--query-file`，UTF-8 文本每行一个查询。`fetch --batch-concurrency` 可设为 1–16，默认 1。同一 provider 的并发篇数取批次设置与 provider 限额的较小值。该限额通常为 8 篇，含必需浏览器路线的 provider 和 Wiley 各限 1 篇。
 
 按规范 DOI 去重抓取，所有输入仍有独立 index/query 和 manifest。逐篇回执按完成顺序输出，最终 `--batch-results`（默认 `output-dir/batch-results.jsonl`）按输入顺序原子保存 schema-v3 记录。每批使用独立的汇总和 stdout 文件。汇总路径已存在时，传入新的 `--batch-results` 路径，或显式传入 `--overwrite` 覆盖。批量不支持 `--output` 或单篇 `--manifest`。有未满足目标的项即返回非零。
 
@@ -79,7 +79,7 @@ UTF-8 文本每行一个查询。`fetch --batch-concurrency` 可设为 1–16，
 mkdir -p ./papers
 batch_dir=$(mktemp -d ./papers/batch.XXXXXX)
 paper-fetch lookup --query-file queries.txt --output-dir ./papers \
-  --output-dir ./previous-papers > "$batch_dir/lookup.jsonl"
+  --output-dir ./previous-papers > "$batch_dir/lookup.jsonl" || { rc=$?; [ "$rc" -eq 1 ] || exit "$rc"; }
 python3 -c 'import json, sys
 for row in map(json.loads, sys.stdin):
     if row["status"] == "not_found":
@@ -89,6 +89,10 @@ if [ -s "$batch_dir/missing.txt" ]; then
     --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
 fi
 ```
+
+多任务共用同一批结果时，按 DOI 分派验收通过的 `body_path`，并单列无效输入。参见[完整分派示例](../skills/paper-fetch-skill/references/cli-workflow.md#批量)。
+
+单篇、批量 stdout 和 `lookup` 的 v2 紧凑回执均从最终 manifest 的 `acceptance.content.semantic_losses` 投影两个计数。`acceptance.formula_fallback_count` 表示使用替代表达的公式数，`acceptance.formula_missing_count` 表示缺失公式数。旧 v3 manifest 中缺省的计数按零读回。查看公式图时，在 `image_index_path` 中按正文的 `body_positions` 选择已有 `asset_id`。
 
 紧凑回执分别按 `target_satisfied` 和 `acceptance.has_fulltext` 统计目标满足数与全文数。最终 manifest 的全文字段是 `acceptance.content.has_fulltext`。
 
@@ -139,7 +143,10 @@ paper-fetch fetch-assets --query DOI --asset-url https://example.org/figure.png
 
 ```bash
 paper-fetch fetch --target supplementary --preset archive --query DOI --output-dir ./papers
+paper-fetch fetch --target supplementary --query DOI --reuse-manifest /path/to/manifest.json --output-dir ./resumed
 ```
+
+续传时，`--reuse-manifest` 接受同 DOI 的单篇附件 manifest，或已审计全部资产的正文 manifest。工具重新发现当前附件清单，按文件核对 SHA-256，只下载缺失、损坏或无校验记录的项。跨目录时将核验通过的文件复制到新输出目录。若在原目录更新已有 Markdown，按现有覆盖规则显式传入 `--overwrite`。
 
 独立获取附件、Source Data、Extended Data 或媒体。仅 `--target supplementary` 默认下载附件，三个抓取预设均使用 `asset_profile=all`、`artifact_mode=markdown-assets`，显式参数优先。随正文取材料用 `--asset-profile all`。显式 `--asset-profile none` 或 `--artifact-mode none` 仅保留发现结果。通过 acceptance.asset_summary 的 local、not_archived、failed 及实际文件，区分仅发现链接、部分下载、完整下载。附件任务根据其统一验收结果判断退出状态。
 
@@ -236,7 +243,9 @@ manifest 的 `trace` 以 `duration_ms` 记录 resolver 和 Crossref 元数据的
 
 Wiley TDM 和 Copernicus 直连 PDF 在逐篇 `diagnostics.json` 的 `diagnostics.pdf_fallback` 中记录 `download_ms`、`conversion_ms` 和 `pdf_markdown_cache.status`。下载耗时累计实际 HTTP 调用及重定向，转换耗时对应转换器调用。命中转换缓存时 `conversion_ms` 为 0。
 
-Copernicus 从正文获取开始使用 120 秒的 HTTP 总预算。PDF 下载超时的 trace 记录 `pdf_fallback_timeout`，该事件的 `duration_ms` 为 PDF 下载阶段的累计耗时。配有 TDM 凭据的 Wiley 无资产正文批次，在同一 profile、同一首选主机确认导航超时后的 60 秒内优先尝试 TDM，允许回退时继续浏览器路线。
+正文 HTML、XML、全文 API 和 PDF 回退默认使用 240 秒超时，取得并验收正文后立即返回。各出版社继续沿用原有的 HTML 与 PDF 预算共享方式。浏览器可用 `PAPER_FETCH_BROWSER_TIMEOUT_MS` 设置更短的超时。元数据、认证、附件下载和独立探测各有自己的时限。
+
+Copernicus 的 HTML、XML 和 PDF 共用 240 秒的 HTTP 总预算。PDF 下载超时的 trace 记录 `pdf_fallback_timeout`，该事件的 `duration_ms` 为 PDF 下载阶段的累计耗时。配有 TDM 凭据的 Wiley 无资产正文批次，在同一 profile、同一首选主机确认导航超时后的 60 秒内优先尝试 TDM，允许回退时继续浏览器路线。
 
 ## Browser 登录态
 

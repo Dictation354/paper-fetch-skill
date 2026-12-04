@@ -65,6 +65,17 @@ def golden_criteria_fixture(doi: str, filename: str) -> str:
 
 
 PROVIDER_BENCHMARK_SAMPLES: dict[str, ProviderBenchmarkSample] = {
+    "innovation": ProviderBenchmarkSample(
+        provider="innovation",
+        doi="10.59717/j.xinn-geo.2023.100034",
+        year=2023,
+        title="Lagged effect of the Pacific Decadal Oscillation on decadal variation in global land precipitation",
+        landing_url="https://www.the-innovation.org/article/doi/10.59717/j.xinn-geo.2023.100034",
+        accepted_sources=("innovation_html",),
+        accepted_live_events_groups=(
+            (trace_event("fulltext", "innovation_html", "ok"),),
+        ),
+    ),
     "elsevier": ProviderBenchmarkSample(
         provider="elsevier",
         doi="10.1016/j.rse.2025.114648",
@@ -293,6 +304,17 @@ PROVIDER_BENCHMARK_SAMPLES: dict[str, ProviderBenchmarkSample] = {
             "10.1371/journal.pone.0263725", "original.xml"
         ),
         fixture_kind="xml",
+    ),
+    "essoar": ProviderBenchmarkSample(
+        provider="essoar",
+        doi="10.22541/essoar.176808203.32286610/v1",
+        year=2026,
+        title="A Diagnostic Framework for Hot Temperature Trends over Midlatitude Land",
+        landing_url="https://essopenarchive.org/doi/full/10.22541/essoar.176808203.32286610/v1",
+        accepted_sources=("essoar_pdf",),
+        accepted_live_events_groups=(
+            (trace_event("fulltext", "essoar_pdf_fallback", "ok"),),
+        ),
     ),
     "frontiers": ProviderBenchmarkSample(
         provider="frontiers",

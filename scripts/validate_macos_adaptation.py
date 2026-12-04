@@ -271,6 +271,9 @@ def validate_contract(
         "profile_subdirectory": policy.CHROMIUM_PROFILE_SUBDIRECTORY,
         "controller_lifetime": "private_pipe",
         "article_page_handoff": "request_owner_thread",
+        "fulltext_default_seconds": runpy.run_path(
+            str(repo_root / "src" / "paper_fetch" / "timeouts.py")
+        )["DEFAULT_FULLTEXT_TIMEOUT_SECONDS"],
         "supplement_navigation": "same_context_new_page",
         "supplement_direct_result": "wait_in_same_tab_until_final_response_or_download",
         "supplement_attempt_seconds": 300,

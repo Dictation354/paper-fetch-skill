@@ -8,6 +8,10 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+- Fetch The Innovation full text from its official HTML endpoint. Batch reading tasks share verified results by DOI. Compact fetch and lookup receipts report formula fallback and missing counts.
+
+- Fetch versioned ESS Open Archive preprints through the browser PDF route. Supplementary fetches can resume verified files with `--reuse-manifest`. Reject repeated `fetch --query` arguments and retain diagnostics for interrupted Springer responses.
+
 ## 8.4.3 - 2026-12-03
 
 - Preserve text and links around equations, algorithm steps, nested lists, and figures in HTML and XML articles. Keep table headers, irregular rows, and notes with their tables.

@@ -417,3 +417,118 @@ def test_batch_manifest_is_readable_before_completion_and_after_cancel(tmp_path)
         if process.poll() is None:
             process.kill()
             process.communicate(timeout=5)
+
+
+def test_documented_shared_reading_batch_and_formula_receipts(
+    tmp_path, monkeypatch, capsys
+):
+    """Run the published example against real CLI processes with synthetic acquisition."""
+    workflow = (
+        REPO_ROOT / "skills/paper-fetch-skill/references/cli-workflow.md"
+    ).read_text()
+    example = (
+        workflow.split("## 批量\n", 1)[1]
+        .split("```python\n", 1)[1]
+        .split("\n```", 1)[0]
+    )
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "papers").mkdir()
+    script = tmp_path / "cli.py"
+    script.write_text(
+        textwrap.dedent("""\
+        from pathlib import Path
+        from paper_fetch import cli
+        from paper_fetch.cli import fetch_runner
+        from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
+
+        def fetch(query, **kwargs):
+            with Path("acquired.txt").open("a") as out:
+                print(query, file=out)
+            env = sample_envelope(modes={"article", "markdown"}, doi=query)
+            losses = env.quality.semantic_losses
+            if query.endswith("fallback"):
+                losses.formula_fallback_count = 3
+            if query.endswith("missing"):
+                losses.formula_missing_count = 2
+            return env
+
+        fetch_runner.build_runtime_env = lambda: {}
+        fetch_runner.fetch_paper = fetch
+        fetch_runner.resolve_paper = lambda query, **kw: sample_resolved_query(query)
+        raise SystemExit(cli.main())
+    """)
+    )
+    run_cli = subprocess.run
+    commands = []
+
+    def run(args, **kwargs):
+        assert args[0] == "paper-fetch"
+        commands.append(args[1])
+        return run_cli(
+            [sys.executable, str(script), *args[1:]],
+            env={
+                **os.environ,
+                "PYTHONPATH": os.pathsep.join(map(str, (REPO_ROOT / "src", REPO_ROOT))),
+            },
+            timeout=30,
+            **kwargs,
+        )
+
+    dois = ["10.1000/fallback", "10.1000/missing", "10.1000/zero"]
+    counts = dict(zip(dois, [(3, 0), (0, 2), (0, 0)], strict=True))
+
+    def verify(receipt):
+        record = json.loads(Path(receipt["manifest_path"]).read_text())
+        canonical = record["acceptance"]["content"]["semantic_losses"]
+        fields = ("formula_fallback_count", "formula_missing_count")
+        for facet in (canonical, receipt["acceptance"]):
+            assert tuple(facet[key] for key in fields) == counts[receipt["doi"]]
+        assert record["schema_version"] == 3 and receipt["schema_version"] == 2
+
+    # Verify each single-fetch receipt separately; only the fallback paper seeds the shared directory.
+    for doi in dois:
+        directory = "papers" if doi == dois[0] else "single-" + doi.split("/")[1]
+        proc = run(
+            ["paper-fetch", "fetch", "--query", doi, "--output-dir", directory],
+            capture_output=True,
+            check=True,
+        )
+        verify(json.loads(proc.stdout))
+    (tmp_path / "acquired.txt").write_text("")
+    (tmp_path / "tasks.tsv").write_text(
+        "alice\t10.1000/FALLBACK\nbob\t10.1000/missing\ncarol\t10.1000/MISSING\n"
+        "dave\t10.1000/zero\neve\tbad-doi\n"
+    )
+    commands.clear()
+    monkeypatch.setattr(subprocess, "run", run)
+    exec(example, {})
+    assigned = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert commands == ["lookup", "fetch"]
+    assert sorted(Path("acquired.txt").read_text().splitlines()) == sorted(dois[1:])
+    assert [row["task"] for row in assigned] == ["alice", "bob", "carol", "dave"]
+    assert assigned[1]["body_path"] == assigned[2]["body_path"]
+    assert all(Path(row["body_path"]).is_file() for row in assigned)
+    (batch,) = Path("papers").glob("batch.*")
+    assert json.loads((batch / "invalid_doi.jsonl").read_text())["query"] == "bad-doi"
+    for receipt in map(json.loads, (batch / "receipts.jsonl").read_text().splitlines()):
+        verify(receipt)
+        if receipt["doi"] == dois[-1]:
+            # Old v3 manifests can omit the semantic loss counters entirely.
+            path = Path(receipt["manifest_path"])
+            record = json.loads(path.read_text())
+            del record["acceptance"]["content"]["semantic_losses"]
+            path.write_text(json.dumps(record))
+    commands.clear()
+    Path("tasks.tsv").write_text(
+        Path("tasks.tsv").read_text().replace("eve\tbad-doi\n", "")
+    )
+    exec(example, {})
+    assert commands == ["lookup"]
+    for row in map(json.loads, capsys.readouterr().out.splitlines()):
+        assert Path(row["body_path"]).is_file()
+    (second,) = set(Path("papers").glob("batch.*")) - {batch}
+    for hit in map(json.loads, (second / "lookup.jsonl").read_text().splitlines()):
+        assert (
+            hit["acceptance"]["formula_fallback_count"],
+            hit["acceptance"]["formula_missing_count"],
+        ) == counts[hit["doi"]]
