@@ -8,6 +8,12 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.5 - 2026-12-04
+
+- Pause batch fetches while in-flight requests finish writing their results. Resume with `--resume-run` to reuse verified results and fetch the remaining items. Each run gets its own default batch results file.
+- Report the batch results path and scheduler, browser profile, and browser execution timings in JSONL progress. Waiting for the Science browser profile frees a scheduler slot for other providers.
+- Retry Springer supplementary discovery after cookie errors and distinguish incomplete discovery, confirmed absence, and peer-review-only attachments. Route historical Tellus B DOIs to Taylor & Francis.
+
 ## 8.4.4 - 2026-12-04
 
 - Fetch The Innovation full text from its official HTML endpoint. Batch reading tasks share verified results by DOI. Compact fetch and lookup receipts report formula fallback and missing counts.
