@@ -1339,8 +1339,8 @@ def fetch_browser_html(
         launch_config = (
             replace(config, timeout_ms=max(1, remaining_timeout_ms()))
             # A shared profile starts the request's browser budget at admission.
-            # Its subsequent attachment clicks need the configured budget;
-            # the fast HTML attempt still uses local_deadline below.
+            # Keep the configured budget for subsequent attachment clicks.
+            # The HTML operation uses its own local_deadline below.
             if not (
                 runtime_context is not None and runtime_context.asset_profile == "all"
             )

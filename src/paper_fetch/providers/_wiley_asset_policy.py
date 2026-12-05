@@ -8,6 +8,7 @@ from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 from ..utils import normalize_text
+from .browser_runtime.types import BROWSER_BODY_READINESS_SECONDS
 from .browser_workflow.asset_download import _attempt_from_failure, _matching_failure
 from .browser_workflow.fetchers.readiness import wait_for_atypon_body_dom_ready
 
@@ -31,7 +32,9 @@ def _wiley_link(
             return visible
     link = supporting.locator(", ".join(selectors)).first
     readiness = wait_for_atypon_body_dom_ready(
-        page, "wiley", timeout_seconds=remaining_ms() / 1000.0
+        page,
+        "wiley",
+        timeout_seconds=min(BROWSER_BODY_READINESS_SECONDS, remaining_ms() / 1000),
     )
     if not readiness.ready:
         raise ValueError("article_not_ready")

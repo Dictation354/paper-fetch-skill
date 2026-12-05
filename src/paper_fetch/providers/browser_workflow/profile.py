@@ -44,8 +44,7 @@ class BrowserWorkflowBootstrapResult:
 class BrowserWorkflowPolicy:
     """Group provider-specific browser behavior outside the catalog contract."""
 
-    fast_html_attempt: bool = True
-    html_readiness_budget_seconds: float | None = None
+    supplementary_index_wait_seconds: float | None = None
     blocked_resource_types: frozenset[str] | tuple[str, ...] = frozenset()
     empty_script_response_urls: frozenset[str] | tuple[str, ...] = frozenset()
     persistent_storage_state: bool = True

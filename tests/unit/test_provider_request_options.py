@@ -17,7 +17,7 @@ from paper_fetch.http import (
     DEFAULT_TIMEOUT_SECONDS,
     RequestFailure,
 )
-from paper_fetch.providers import browser_runtime, browser_workflow
+from paper_fetch.providers import browser_runtime
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_workflow import fetchers as browser_fetchers
 from paper_fetch.providers.browser_workflow.fetchers import context as fetcher_context
@@ -388,9 +388,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         self.assertEqual(payload.content.route_kind, "html")
         self.assertEqual(payload.content.content_type, "text/html")
 
-    def test_browser_workflow_fast_path_uses_conservative_fallback_after_challenge(
-        self,
-    ) -> None:
+    def test_browser_workflow_starts_with_normal_wiley_budget(self) -> None:
         doi = "10.1002/ece3.9361"
         runtime = browser_runtime.BrowserRuntimeConfig(
             provider="wiley",
@@ -399,26 +397,18 @@ class ProviderRequestOptionsTests(unittest.TestCase):
             headless=True,
             user_agent="paper-fetch-test/1",
         )
-        fallback_html = browser_runtime.BrowserFetchedHtml(
+        article_html = browser_runtime.BrowserFetchedHtml(
             source_url="https://onlinelibrary.wiley.com/doi/full/10.1002/ece3.9361",
             final_url="https://onlinelibrary.wiley.com/doi/full/10.1002/ece3.9361",
-            html="<html><article>Fallback full text</article></html>",
+            html="<html><article>Article full text</article></html>",
             response_status=200,
             response_headers={"content-type": "text/html"},
             title="Example Wiley Article",
-            summary="Fallback full text",
+            summary="Article full text",
             browser_context_seed={},
         )
 
-        mocked_fetch = mock.Mock(
-            side_effect=[
-                browser_runtime.BrowserRuntimeFailure(
-                    "cloudflare_challenge",
-                    "Encountered a challenge page.",
-                ),
-                fallback_html,
-            ]
-        )
+        mocked_fetch = mock.Mock(return_value=article_html)
         deps = browser_workflow_deps(
             load_runtime_config=mock.Mock(return_value=runtime),
             ensure_runtime_ready=mock.Mock(),
@@ -439,23 +429,13 @@ class ProviderRequestOptionsTests(unittest.TestCase):
             },
         )
 
-        self.assertEqual(mocked_fetch.call_count, 2)
-        self.assertEqual(mocked_fetch.call_args_list[0].kwargs["wait_seconds"], 0)
-        self.assertLessEqual(
-            mocked_fetch.call_args_list[0].kwargs["max_timeout_ms"],
-            15000,
-        )
-        self.assertIs(mocked_fetch.call_args_list[0].kwargs["disable_media"], True)
-        self.assertEqual(mocked_fetch.call_args_list[1].kwargs["wait_seconds"], 8)
-        self.assertGreater(
-            mocked_fetch.call_args_list[1].kwargs["max_timeout_ms"],
-            100000,
-        )
-        self.assertLessEqual(
-            mocked_fetch.call_args_list[1].kwargs["max_timeout_ms"],
-            runtime.timeout_ms,
-        )
-        self.assertIs(mocked_fetch.call_args_list[1].kwargs["disable_media"], False)
+        mocked_fetch.assert_called_once()
+        kwargs = mocked_fetch.call_args.kwargs
+        self.assertEqual(kwargs["wait_seconds"], 8)
+        self.assertEqual(kwargs["max_timeout_ms"], runtime.timeout_ms)
+        self.assertFalse(kwargs.get("disable_media", False))
+        self.assertIsNone(kwargs["options"].blocked_resource_types)
+        self.assertEqual(kwargs["options"].readiness_budget_seconds, 60.0)
         self.assertIsNotNone(payload.content)
         assert payload.content is not None
         self.assertEqual(payload.content.fetcher, "scrapling")
@@ -469,136 +449,6 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                 ]
             ),
         )
-
-    def test_browser_workflow_preserves_fast_access_gate_when_retry_times_out(
-        self,
-    ) -> None:
-        doi = "10.1002/ece3.9361"
-        landing_url = f"https://onlinelibrary.wiley.com/doi/full/{doi}"
-        runtime = browser_runtime.BrowserRuntimeConfig(
-            provider="wiley",
-            doi=doi,
-            artifact_dir=Path("/tmp/artifacts"),
-            headless=True,
-            user_agent="paper-fetch-test/1",
-        )
-        fast_failure = browser_runtime.BrowserRuntimeFailure(
-            "cloudflare_challenge",
-            "Encountered a challenge page.",
-            browser_context_seed={"browser_final_url": landing_url},
-            details={"diagnostic_path": "/tmp/fast-challenge.json"},
-        )
-        retry_failure = browser_runtime.BrowserRuntimeFailure(
-            "browser_connect_timeout",
-            "Browser retry exhausted the shared request deadline.",
-            browser_context_seed={"browser_user_agent": "retry-agent"},
-        )
-        mocked_fetch = mock.Mock(side_effect=[fast_failure, retry_failure])
-        client = WileyClient(transport=None, env={})
-        context = RuntimeContext(env={})
-        try:
-            with self.assertRaises(browser_runtime.BrowserRuntimeFailure) as raised:
-                browser_workflow._fetch_browser_html_payload_with_fast_path(
-                    client,
-                    [landing_url],
-                    runtime=runtime,
-                    metadata={
-                        "doi": doi,
-                        "title": "Example Wiley Article",
-                        "landing_page_url": landing_url,
-                    },
-                    context=context,
-                    html_fetcher=mocked_fetch,
-                )
-        finally:
-            context.close()
-
-        self.assertIs(raised.exception, fast_failure)
-        self.assertEqual(raised.exception.kind, "cloudflare_challenge")
-        self.assertEqual(
-            raised.exception.details["diagnostic_path"],
-            "/tmp/fast-challenge.json",
-        )
-        self.assertEqual(
-            raised.exception.details["retry_failure"]["failure_code"],
-            "browser_connect_timeout",
-        )
-        self.assertEqual(
-            [item["attempt"] for item in raised.exception.details["html_attempts"]],
-            [1, 2],
-        )
-        self.assertEqual(
-            raised.exception.browser_context_seed["browser_user_agent"],
-            "retry-agent",
-        )
-
-    def test_browser_workflow_fast_path_falls_back_after_insufficient_body(
-        self,
-    ) -> None:
-        doi = "10.1002/ece3.9361"
-        runtime = browser_runtime.BrowserRuntimeConfig(
-            provider="wiley",
-            doi=doi,
-            artifact_dir=Path("/tmp/artifacts"),
-            headless=True,
-            user_agent="paper-fetch-test/1",
-        )
-        fast_html = browser_runtime.BrowserFetchedHtml(
-            source_url="https://onlinelibrary.wiley.com/doi/full/10.1002/ece3.9361",
-            final_url="https://onlinelibrary.wiley.com/doi/full/10.1002/ece3.9361",
-            html="<html><article>Abstract only</article></html>",
-            response_status=200,
-            response_headers={"content-type": "text/html"},
-            title="Example Wiley Article",
-            summary="Abstract only",
-            browser_context_seed={},
-        )
-        fallback_html = browser_runtime.BrowserFetchedHtml(
-            source_url="https://onlinelibrary.wiley.com/doi/full/10.1002/ece3.9361",
-            final_url="https://onlinelibrary.wiley.com/doi/full/10.1002/ece3.9361",
-            html="<html><article>Fallback full text</article></html>",
-            response_status=200,
-            response_headers={"content-type": "text/html"},
-            title="Example Wiley Article",
-            summary="Fallback full text",
-            browser_context_seed={},
-        )
-
-        mocked_fetch = mock.Mock(side_effect=[fast_html, fallback_html])
-        deps = browser_workflow_deps(
-            load_runtime_config=mock.Mock(return_value=runtime),
-            ensure_runtime_ready=mock.Mock(),
-            fetch_html_with_browser=mocked_fetch,
-            extract_atypon_browser_workflow_markdown=mock.Mock(
-                side_effect=[
-                    browser_workflow.HtmlExtractionFailure(
-                        "insufficient_body",
-                        "HTML extraction did not produce enough article body text.",
-                    ),
-                    (
-                        "# Example Wiley Article\n\n## Results\n\n"
-                        + ("Body text " * 120),
-                        {"title": "Example"},
-                    ),
-                ]
-            ),
-        )
-        client = WileyClient(transport=None, env={}, deps=deps)
-        payload = client.fetch_raw_fulltext(
-            doi,
-            {
-                "doi": doi,
-                "landing_page_url": "https://onlinelibrary.wiley.com/doi/full/10.1002/ece3.9361",
-            },
-        )
-
-        self.assertEqual(mocked_fetch.call_count, 2)
-        self.assertIs(mocked_fetch.call_args_list[0].kwargs["disable_media"], True)
-        self.assertIs(mocked_fetch.call_args_list[1].kwargs["disable_media"], False)
-        self.assertIsNotNone(payload.content)
-        assert payload.content is not None
-        self.assertEqual(payload.content.fetcher, "scrapling")
-        self.assertEqual(payload.content.content_type, "text/html")
 
     def test_html_asset_download_prefers_direct_full_size_url_before_preview(
         self,

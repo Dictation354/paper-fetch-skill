@@ -10,7 +10,7 @@ from ..browser_workflow.fetchers.readiness import (
     BodyDomReadinessResult,
     wait_for_atypon_body_dom_ready,
 )
-from .types import BrowserHtmlReadiness
+from .types import BROWSER_BODY_READINESS_SECONDS, BrowserHtmlReadiness
 
 if TYPE_CHECKING:
     from ...runtime import RuntimeContext
@@ -39,7 +39,6 @@ def _wait_for_article_body_readiness(
     page: Any,
     *,
     publisher: str,
-    wait_seconds: int,
     timeout_ms: int,
     request_started: float,
     runtime_context: RuntimeContext | None,
@@ -53,11 +52,11 @@ def _wait_for_article_body_readiness(
         (float(timeout_ms) / 1000.0) - (time.monotonic() - request_started),
     )
     readiness_started = time.monotonic()
-    body_timeout_seconds = (
-        min(readiness_timeout_seconds, remaining_timeout_seconds)
-        if readiness_timeout_seconds is not None
-        else min(max(float(wait_seconds), 20.0), remaining_timeout_seconds)
+    body_timeout_seconds = min(
+        BROWSER_BODY_READINESS_SECONDS, remaining_timeout_seconds
     )
+    if readiness_timeout_seconds is not None:
+        body_timeout_seconds = min(body_timeout_seconds, readiness_timeout_seconds)
     readiness_kwargs: dict[str, Any] = {}
     if runtime_context is not None:
         readiness_kwargs["cancel_check"] = runtime_context.raise_if_cancelled
@@ -120,19 +119,25 @@ def _wait_for_selector_readiness(
     if runtime_context is not None:
         runtime_context.raise_if_cancelled()
     remaining_timeout_ms = max(
-        1,
+        0,
         int(
             ((float(timeout_ms) / 1000.0) - (time.monotonic() - request_started)) * 1000
         ),
     )
     selector_budget_ms = (
-        max(1, int(readiness_timeout_seconds * 1000))
+        min(
+            int(BROWSER_BODY_READINESS_SECONDS * 1000),
+            int(readiness_timeout_seconds * 1000),
+        )
         if readiness_timeout_seconds is not None
         else max(1, int(wait_seconds) * 1000)
     )
     selector_timeout_ms = min(selector_budget_ms, remaining_timeout_ms)
     selector_started = time.monotonic()
+    candidate_trace["selector_readiness_ready"] = False
     try:
+        if selector_timeout_ms <= 0:
+            return
         if selector_text:
             page.wait_for_function(
                 _SELECTOR_TEXT_READINESS_SCRIPT,
@@ -153,16 +158,17 @@ def _wait_for_selector_readiness(
         candidate_trace["selector_readiness_error_type"] = type(exc).__name__
     else:
         candidate_trace["selector_readiness_ready"] = True
-    candidate_trace["selector_readiness_attempted"] = True
-    candidate_trace["selector_readiness_required"] = bool(require_selector)
-    candidate_trace["selector_readiness_expected_text"] = selector_text or None
-    candidate_trace["selector_readiness_seconds"] = round(
-        time.monotonic() - selector_started,
-        3,
-    )
-    candidate_trace["dom_readiness_result"] = (
-        "ready" if candidate_trace.get("selector_readiness_ready") else "timeout"
-    )
+    finally:
+        candidate_trace["selector_readiness_attempted"] = selector_timeout_ms > 0
+        candidate_trace["selector_readiness_required"] = bool(require_selector)
+        candidate_trace["selector_readiness_expected_text"] = selector_text or None
+        candidate_trace["selector_readiness_seconds"] = round(
+            time.monotonic() - selector_started,
+            3,
+        )
+        candidate_trace["dom_readiness_result"] = (
+            "ready" if candidate_trace["selector_readiness_ready"] else "timeout"
+        )
 
 
 def _wait_for_fixed_delay(
@@ -220,7 +226,6 @@ def wait_for_browser_html_readiness(
         body_readiness = _wait_for_article_body_readiness(
             page,
             publisher=publisher,
-            wait_seconds=wait_seconds,
             timeout_ms=timeout_ms,
             request_started=request_started,
             runtime_context=runtime_context,
@@ -254,7 +259,9 @@ def wait_for_browser_html_readiness(
             request_started=request_started,
             runtime_context=runtime_context,
             candidate_trace=candidate_trace,
-            readiness_timeout_seconds=readiness_timeout_seconds,
+            readiness_timeout_seconds=(
+                None if readiness.wait_for_article_body else readiness_timeout_seconds
+            ),
         )
     if wait_seconds > 0:
         readiness_elapsed = max(

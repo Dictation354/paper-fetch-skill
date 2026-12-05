@@ -50,7 +50,6 @@ _PROFILE = browser_workflow.make_browser_profile(
             r':text-matches("\\S")'
         ),
     ),
-    policy=browser_workflow.BrowserWorkflowPolicy(fast_html_attempt=False),
     scoped_asset_extractor=_rsc_html.extract_scoped_assets,
 )
 

@@ -169,7 +169,7 @@ def test_wiley_body_readiness_requires_two_identical_ready_fingerprints(
     ),
     [
         (AIP_BROWSER_PROFILE, ".widget-ArticleFulltext", 57.0, 120.0, True, 57.75),
-        (AIP_BROWSER_PROFILE, ".widget-ArticleFulltext", 100.0, 120.0, False, 90.0),
+        (AIP_BROWSER_PROFILE, ".widget-ArticleFulltext", 61.0, 120.0, False, 60.0),
         (AIP_BROWSER_PROFILE, ".widget-ArticleFulltext", 57.0, 30.0, False, 30.0),
         (SCIENCE_BROWSER_PROFILE, "#bodymatter", 39.0, 120.0, True, 39.75),
         (SCIENCE_BROWSER_PROFILE, "#bodymatter", 61.0, 120.0, False, 60.0),
@@ -213,10 +213,43 @@ def test_provider_readiness_waits_for_slow_body_within_remaining_budget(
         request_started=0.0,
         runtime_context=None,
         candidate_trace=trace,
-        readiness_timeout_seconds=profile.policy.html_readiness_budget_seconds,
     )
 
     assert result.ready is expected_ready
     assert clock[0] - 10.0 == expected_elapsed
     assert trace["dom_readiness_result"] == ("ready" if expected_ready else "timeout")
     assert trace["dom_readiness_seconds"] == expected_elapsed
+
+
+@pytest.mark.parametrize(
+    ("request_remaining_ms", "selector_timeout_ms"),
+    [(120_000, 60_000), (19_000, 19_000)],
+)
+def test_rsc_body_selector_uses_readiness_limit_or_shorter_request_deadline(
+    monkeypatch, request_remaining_ms, selector_timeout_ms
+):
+    from unittest import mock
+
+    from paper_fetch.providers.rsc import RscClient
+
+    profile = RscClient(None, {}).require_profile()
+    page = mock.Mock()
+    monkeypatch.setattr(readiness.time, "monotonic", lambda: 10.0)
+    trace = {}
+    wait_for_browser_html_readiness(
+        page,
+        publisher=profile.name,
+        readiness=profile.html_readiness,
+        wait_seconds=8,
+        timeout_ms=request_remaining_ms + 10_000,
+        request_started=0.0,
+        runtime_context=None,
+        candidate_trace=trace,
+        readiness_timeout_seconds=60.0,
+    )
+
+    page.wait_for_selector.assert_called_once_with(
+        profile.html_readiness.selector, state="attached", timeout=selector_timeout_ms
+    )
+    page.wait_for_timeout.assert_not_called()
+    assert trace["dom_readiness_result"] == "ready"

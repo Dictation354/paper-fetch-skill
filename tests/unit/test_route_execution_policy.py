@@ -314,7 +314,7 @@ def test_browser_runtime_caps_deadline_from_compiled_route_policy(
 
 
 @pytest.mark.parametrize("configured_ms", [None, 35_000, 9_000])
-def test_fast_html_uses_only_part_of_fulltext_profile_budget(
+def test_fulltext_profile_budget_is_shared_by_browser_calls(
     tmp_path, monkeypatch, configured_ms
 ):
     env = {"PAPER_FETCH_BROWSER_PROFILE_DIR": str(tmp_path / "profile")}
@@ -330,8 +330,7 @@ def test_fast_html_uses_only_part_of_fulltext_profile_budget(
 
     clock = _FakeClock()
     monkeypatch.setattr(html_fetcher.time, "monotonic", clock.monotonic)
-    fast_ms = min(15_000, total_ms)
-    elapsed_ms = min(fast_ms, 12_000) if fast_ms > 9_000 else 5_000
+    elapsed_ms = min(total_ms // 2, 12_000)
     operations = []
 
     def open_profile(launch_config, *, runtime_context):
@@ -353,7 +352,6 @@ def test_fast_html_uses_only_part_of_fulltext_profile_budget(
                 [url],
                 publisher="science",
                 config=config,
-                max_timeout_ms=15_000,
                 runtime_context=context,
             )
         assert context.browser_deadline_monotonic == total_ms / 1000
@@ -363,7 +361,7 @@ def test_fast_html_uses_only_part_of_fulltext_profile_budget(
                 [url], publisher="science", config=config, runtime_context=context
             )
 
-    assert operations == [fast_ms, total_ms - elapsed_ms]
+    assert operations == [total_ms, total_ms - elapsed_ms]
 
 
 def test_pdf_strategy_uses_compiled_timeout_without_catalog_host_authorization() -> (

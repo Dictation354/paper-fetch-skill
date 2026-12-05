@@ -905,7 +905,10 @@ def test_click_failure_keeps_original_target_and_never_requests_directly():
     fetcher._context.request.get.assert_not_called()
 
 
-def test_wiley_panel_re_resolves_control_after_redraw():
+@pytest.mark.parametrize(
+    ("remaining_ms", "readiness_seconds"), [(2_000, 2.0), (300_000, 60.0)]
+)
+def test_wiley_panel_re_resolves_control_after_redraw(remaining_ms, readiness_seconds):
     from types import SimpleNamespace
 
     from paper_fetch.providers import _wiley_asset_policy as wiley_asset_policy
@@ -920,15 +923,24 @@ def test_wiley_panel_re_resolves_control_after_redraw():
         wiley_asset_policy,
         "wait_for_atypon_body_dom_ready",
         return_value=SimpleNamespace(ready=True),
-    ):
+    ) as wait_for_body:
         assert (
             wiley_asset_policy._wiley_link(
-                page, ["https://example.test/si.zip"], lambda: 2000, lambda _: None
+                page,
+                ["https://example.test/si.zip"],
+                lambda: remaining_ms,
+                lambda _: None,
             )
             is link
         )
+    wait_for_body.assert_called_once_with(
+        page, "wiley", timeout_seconds=readiness_seconds
+    )
     assert control.click.call_count == 2
-    assert all(call.kwargs["timeout"] <= 2000 for call in control.click.call_args_list)
+    assert all(
+        call.kwargs["timeout"] <= min(5000, remaining_ms)
+        for call in control.click.call_args_list
+    )
 
 
 @pytest.mark.parametrize(

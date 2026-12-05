@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from paper_fetch.extraction.html.html_tags import HTML_DROP_TAGS
 from paper_fetch.providers import (
     _ieee_block_page,
@@ -1552,3 +1554,39 @@ class IeeeProviderRouteTests(unittest.TestCase):
             diagnostics["browser_html_failure"]["message"],
             "Browser HTML did not expose #article.",
         )
+
+
+@pytest.mark.parametrize(("request_seconds", "wait_seconds"), [(120, 60), (17, 17)])
+def test_ieee_browser_body_wait_obeys_limit_and_request_deadline(
+    monkeypatch, request_seconds, wait_seconds
+):
+    doi = "10.1109/TIM.2024.3509573"
+    article_number = "10772041"
+    page = _FakeIeeeBrowserPage(
+        f"https://ieeexplore.ieee.org/document/{article_number}/"
+    )
+    clock = [0.0]
+
+    def wait(milliseconds):
+        clock[0] += milliseconds / 1000
+
+    page.wait_for_timeout = wait
+    monkeypatch.setattr(_ieee_browser_html.time, "monotonic", lambda: clock[0])
+    client = IeeeClient(RecordingTransport({}), {})
+    with RuntimeContext(env={}, browser_deadline_monotonic=request_seconds) as runtime:
+        monkeypatch.setattr(
+            runtime,
+            "new_browser_context_for_runtime_config",
+            lambda config: _FakeIeeeBrowserContext(page),
+        )
+        with pytest.raises(ieee_provider.ProviderFailure) as error:
+            client._fetch_browser_html_payload(
+                _browser_landing_attempt(doi, article_number),
+                direct_html_failure=ieee_provider.ProviderFailure(
+                    "no_access", "Forced direct failure."
+                ),
+                context=runtime,
+            )
+
+    assert error.value.diagnostics.stage == "dom_readiness"
+    assert clock[0] == wait_seconds

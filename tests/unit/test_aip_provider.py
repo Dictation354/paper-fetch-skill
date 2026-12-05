@@ -188,8 +188,6 @@ def test_aip_browser_client_profile_and_author_fallback() -> None:
     ]
     assert not client.profile.policy.empty_script_response_urls
     assert not client.profile.policy.blocked_resource_types
-    assert not client.profile.policy.fast_html_attempt
-    assert client.profile.policy.html_readiness_budget_seconds == 90.0
     assert client.profile.policy.persistent_storage_state
 
 

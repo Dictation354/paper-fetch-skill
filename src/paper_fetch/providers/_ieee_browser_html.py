@@ -43,11 +43,11 @@ from .browser_runtime import (
     merge_browser_context_seeds,
 )
 from .browser_runtime.navigation import navigate_page
-from .browser_runtime.types import DEFAULT_BROWSER_FULLTEXT_TIMEOUT_MS
+from .browser_runtime.types import BROWSER_BODY_READINESS_SECONDS
 from .browser_workflow.fetchers.context import runtime_article_page_session
 from .browser_workflow.shared import BROWSER_HTML_BLOCKED_RESOURCE_TYPES
 
-IEEE_BROWSER_HTML_REST_WAIT_TIMEOUT_MS = DEFAULT_BROWSER_FULLTEXT_TIMEOUT_MS
+IEEE_BROWSER_HTML_REST_WAIT_TIMEOUT_MS = int(BROWSER_BODY_READINESS_SECONDS * 1000)
 IEEE_BROWSER_HTML_POLL_INTERVAL_MS = 250
 
 

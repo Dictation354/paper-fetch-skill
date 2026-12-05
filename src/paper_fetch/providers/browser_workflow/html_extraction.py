@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import logging
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -31,14 +30,8 @@ from ...quality.access_boundary import (
     use_html_analysis_context,
 )
 from ...reason_codes import (
-    ABSTRACT_ONLY,
-    AWS_WAF_CHALLENGE,
-    CLOUDFLARE_CHALLENGE,
     EMPTY_ARTICLE_SHELL,
     INSUFFICIENT_BODY,
-    PUBLISHER_ACCESS_DENIED,
-    PUBLISHER_PAYWALL,
-    REDIRECTED_TO_ABSTRACT,
     STRUCTURED_ARTICLE_NOT_FULLTEXT,
     STRUCTURED_MISSING_BODY_SECTIONS,
 )
@@ -58,47 +51,18 @@ from ..browser_runtime import (
     BrowserRuntimeFailure,
     merge_browser_context_seeds,
 )
-from ..browser_runtime.api import (
+from ..browser_runtime.api import fetch_html_with_browser
+from ..browser_runtime.types import (
+    BROWSER_BODY_READINESS_SECONDS,
     DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS,
-    fetch_html_with_browser,
 )
 from .fetchers.context import runtime_article_page_session
 from .shared import normalize_browser_url
 
-logger = logging.getLogger("paper_fetch.providers.browser_workflow")
-
 if TYPE_CHECKING:
     from .client import BrowserWorkflowClient
 
-_FAST_BROWSER_HTML_TIMEOUT_MS = 15000
-_FAST_BROWSER_HTML_WAIT_SECONDS = 0
-_FAST_BROWSER_HTML_RETRY_KINDS = {
-    AWS_WAF_CHALLENGE,
-    CLOUDFLARE_CHALLENGE,
-    PUBLISHER_ACCESS_DENIED,
-    PUBLISHER_PAYWALL,
-    REDIRECTED_TO_ABSTRACT,
-    ABSTRACT_ONLY,
-    INSUFFICIENT_BODY,
-    STRUCTURED_ARTICLE_NOT_FULLTEXT,
-    STRUCTURED_MISSING_BODY_SECTIONS,
-}
-_FAST_BROWSER_ACCESS_FAILURE_KINDS = {
-    AWS_WAF_CHALLENGE,
-    CLOUDFLARE_CHALLENGE,
-    PUBLISHER_ACCESS_DENIED,
-    PUBLISHER_PAYWALL,
-    REDIRECTED_TO_ABSTRACT,
-    ABSTRACT_ONLY,
-}
-_FAST_BROWSER_RETRY_TIMEOUT_KINDS = {
-    "timeout",
-    "pool_timeout",
-    "browser_connect_timeout",
-    "browser_navigation_timeout",
-    "browser_rest_wait_timeout",
-}
-_INCOMPLETE_HTML_CANDIDATE_REORDER_KINDS = {
+_INCOMPLETE_HTML_CANDIDATE_FAILURES = {
     EMPTY_ARTICLE_SHELL,
     INSUFFICIENT_BODY,
     STRUCTURED_ARTICLE_NOT_FULLTEXT,
@@ -106,14 +70,6 @@ _INCOMPLETE_HTML_CANDIDATE_REORDER_KINDS = {
     "article_container_not_found",
 }
 _HTTP_ACCESS_STATUS_REVIEW_KEY = "http_access_status_review"
-
-
-@dataclass(frozen=True)
-class BrowserHtmlFetchPolicy:
-    disable_media: bool = False
-    wait_seconds: int = DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS
-    max_timeout_ms: int | None = None
-    attempt: int = 1
 
 
 @dataclass(frozen=True)
@@ -270,22 +226,23 @@ def _browser_page_state(
     }
 
 
+def _incomplete_html_candidates(
+    html_candidates: Sequence[str], html_result: BrowserFetchedHtml
+) -> list[str]:
+    source = normalize_browser_url(html_result.source_url)
+    for index, candidate in enumerate(html_candidates):
+        if normalize_browser_url(candidate) == source:
+            return list(html_candidates[index + 1 :])
+    return []
+
+
 def _empty_shell_retry_decision(
     *,
-    policy: BrowserHtmlFetchPolicy,
-    html_candidates: list[str],
-    html_result: BrowserFetchedHtml,
+    attempt: int,
+    remaining_candidates: Sequence[str],
     page_state: Mapping[str, Any],
     prior_attempts: Sequence[Mapping[str, Any]],
 ) -> dict[str, Any]:
-    failed_source = normalize_text(html_result.source_url)
-    remaining_candidates = [
-        candidate
-        for candidate in html_candidates
-        if normalize_text(candidate) and normalize_text(candidate) != failed_source
-    ]
-    candidate_changed = bool(remaining_candidates)
-    profile_changed = bool(policy.attempt == 1 and policy.disable_media)
     previous_state = next(
         (
             item.get("page_state")
@@ -298,27 +255,18 @@ def _empty_shell_retry_decision(
         isinstance(previous_state, Mapping)
         and previous_state.get("page_sha256") == page_state.get("page_sha256")
     )
-    retry = bool(
-        policy.attempt == 1
-        and not identical_page_state
-        and (candidate_changed or profile_changed)
-    )
-    if identical_page_state:
-        reason = "identical_page"
-    elif policy.attempt != 1:
-        reason = "state_change_retry_limit_reached"
-    elif candidate_changed:
-        reason = "candidate_url_changed"
-    elif profile_changed:
-        reason = "browser_fetch_profile_changed"
-    else:
-        reason = "unchanged_route_and_profile"
     decision: dict[str, Any] = {
-        "retry": retry,
-        "reason": reason,
-        "attempt": policy.attempt,
-        "candidate_changed": candidate_changed,
-        "profile_changed": profile_changed,
+        "retry": bool(remaining_candidates),
+        "reason": (
+            "candidate_url_changed"
+            if remaining_candidates
+            else "identical_page"
+            if identical_page_state
+            else "unchanged_route_and_profile"
+        ),
+        "attempt": attempt,
+        "candidate_changed": bool(remaining_candidates),
+        "profile_changed": False,
         "identical_page_state": identical_page_state,
     }
     if remaining_candidates:
@@ -436,22 +384,18 @@ def _fetch_browser_html_payload(
     context: RuntimeContext,
     warnings: list[str] | None = None,
     html_fetcher: Callable[..., BrowserFetchedHtml] = fetch_html_with_browser,
-    policy: BrowserHtmlFetchPolicy | None = None,
     browser_context_seed: Mapping[str, Any] | None = None,
     prior_state: BrowserHtmlPriorAttemptState | None = None,
     record_partial: Callable[[RawFulltextPayload], None] | None = None,
 ) -> tuple[BrowserFetchedHtml, RawFulltextPayload]:
-    policy = policy or BrowserHtmlFetchPolicy()
     prior_state = prior_state or BrowserHtmlPriorAttemptState()
+    attempt_history = [dict(item) for item in prior_state.attempts]
+    attempt = len(attempt_history) + 1
     configured_timeout_ms = max(1, int(runtime.timeout_ms))
-    operation_cap_ms = min(
-        configured_timeout_ms,
-        policy.max_timeout_ms
-        if policy.max_timeout_ms is not None
-        else configured_timeout_ms,
-    )
     try:
-        operation_timeout_ms = context.browser_remaining_timeout_ms(operation_cap_ms)
+        operation_timeout_ms = context.browser_remaining_timeout_ms(
+            configured_timeout_ms
+        )
     except TimeoutError as exc:
         raise BrowserRuntimeFailure(
             "browser_connect_timeout",
@@ -459,6 +403,19 @@ def _fetch_browser_html_payload(
             details={
                 "timeout_budget_ms": configured_timeout_ms,
                 "remaining_ms": 0,
+                "html_attempts": [
+                    *attempt_history,
+                    {
+                        "attempt": attempt,
+                        "result": "browser_failure",
+                        "failure_code": "browser_connect_timeout",
+                    },
+                ],
+                **(
+                    {"trace": prior_state.browser_trace}
+                    if prior_state.browser_trace
+                    else {}
+                ),
             },
         ) from exc
     operation_started_at = time.monotonic()
@@ -466,14 +423,13 @@ def _fetch_browser_html_payload(
     fetch_kwargs: dict[str, Any] = {
         "publisher": client.name,
         "config": runtime,
-        "wait_seconds": policy.wait_seconds,
+        "wait_seconds": DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS,
         "max_timeout_ms": operation_timeout_ms,
-        "disable_media": policy.disable_media,
         "runtime_context": context,
         "options": BrowserHtmlFetchOptions(
             blocked_resource_types=profile.policy.blocked_resource_types or None,
             empty_script_response_urls=profile.policy.empty_script_response_urls,
-            readiness_budget_seconds=profile.policy.html_readiness_budget_seconds,
+            readiness_budget_seconds=BROWSER_BODY_READINESS_SECONDS,
             retain_article_page=(
                 context.asset_profile == "all"
                 and getattr(context.artifact_store, "asset_download_dir", None)
@@ -486,7 +442,6 @@ def _fetch_browser_html_payload(
         fetch_kwargs["readiness"] = profile.html_readiness
     if browser_context_seed and browser_context_seed.get("browser_cookies"):
         fetch_kwargs["browser_context_seed"] = browser_context_seed
-    attempt_history = [dict(item) for item in prior_state.attempts]
     try:
         html_result = html_fetcher(
             html_candidates,
@@ -504,7 +459,7 @@ def _fetch_browser_html_payload(
             )
         attempt_history.append(
             {
-                "attempt": policy.attempt,
+                "attempt": attempt,
                 "result": "browser_failure",
                 "failure_code": exc.kind,
             }
@@ -544,7 +499,7 @@ def _fetch_browser_html_payload(
         ),
     }
     attempt_record: dict[str, Any] = {
-        "attempt": policy.attempt,
+        "attempt": attempt,
         "result": "html_received",
         "response_status": html_result.response_status,
         "final_url": diagnostic_url_payload(html_result.final_url),
@@ -578,11 +533,23 @@ def _fetch_browser_html_payload(
             accepted=False,
             reason=exc.reason,
         )
+        remaining_candidates = _remaining_review_candidates(
+            client.name,
+            html_candidates,
+            html_result,
+        )
+        if (
+            not remaining_candidates
+            and profile.policy.retry_incomplete_html_candidates
+            and exc.reason in _INCOMPLETE_HTML_CANDIDATE_FAILURES
+        ):
+            remaining_candidates = _incomplete_html_candidates(
+                html_candidates, html_result
+            )
         retry_decision = (
             _empty_shell_retry_decision(
-                policy=policy,
-                html_candidates=html_candidates,
-                html_result=html_result,
+                attempt=attempt,
+                remaining_candidates=remaining_candidates,
                 page_state=page_state,
                 prior_attempts=attempt_history,
             )
@@ -601,7 +568,7 @@ def _fetch_browser_html_payload(
             PageDiagnosticRequest(
                 provider=client.name,
                 route="html",
-                attempt=policy.attempt,
+                attempt=attempt,
                 failure_code=exc.reason,
                 stage="html_extraction",
                 html_text=html_result.html,
@@ -632,34 +599,26 @@ def _fetch_browser_html_payload(
                     warnings=warnings,
                 )
             )
-        remaining_candidates = _remaining_review_candidates(
-            client.name,
-            html_candidates,
-            html_result,
-        )
         if remaining_candidates:
             attempt_record["candidate_continuation"] = True
-            page_details["html_attempts"] = [*attempt_history, attempt_record]
-            if policy.max_timeout_ms is None:
-                return _fetch_browser_html_payload(
-                    client,
-                    remaining_candidates,
-                    runtime=runtime,
-                    metadata=metadata,
-                    context=context,
-                    warnings=warnings,
-                    html_fetcher=html_fetcher,
-                    policy=policy,
-                    record_partial=record_partial,
-                    browser_context_seed=merge_browser_context_seeds(
-                        browser_context_seed,
-                        html_result.browser_context_seed,
-                    ),
-                    prior_state=BrowserHtmlPriorAttemptState(
-                        attempts=tuple(page_details["html_attempts"]),
-                        browser_trace=_browser_runtime_trace(html_result.diagnostics),
-                    ),
-                )
+            return _fetch_browser_html_payload(
+                client,
+                remaining_candidates,
+                runtime=runtime,
+                metadata=metadata,
+                context=context,
+                warnings=warnings,
+                html_fetcher=html_fetcher,
+                record_partial=record_partial,
+                browser_context_seed=merge_browser_context_seeds(
+                    browser_context_seed,
+                    html_result.browser_context_seed,
+                ),
+                prior_state=BrowserHtmlPriorAttemptState(
+                    attempts=tuple(page_details["html_attempts"]),
+                    browser_trace=_browser_runtime_trace(html_result.diagnostics),
+                ),
+            )
         raise
     html_result = _finalize_http_access_status_review(
         html_result,
@@ -674,16 +633,12 @@ def _fetch_browser_html_payload(
     result_diagnostics["html_attempts"] = [*attempt_history, attempt_record]
     html_result = replace(html_result, diagnostics=result_diagnostics)
     storage_warnings: list[str] = []
-    fetcher_attr = getattr(html_fetcher, "paper_fetch_html_fetcher_name", None)
-    fetcher_name = runtime.backend
-    if isinstance(fetcher_attr, str) and normalize_text(fetcher_attr).endswith("_fast"):
-        fetcher_name = f"{runtime.backend}_fast"
     payload = _browser_workflow_html_payload(
         client,
         html_result,
         markdown_text=markdown_text,
         extraction=extraction,
-        fetcher=fetcher_name,
+        fetcher=runtime.backend,
         warnings=[*list(warnings or []), *storage_warnings],
     )
     article_session = runtime_article_page_session(context, client.name)
@@ -699,249 +654,11 @@ def _fetch_browser_html_payload(
     return html_result, payload
 
 
-def _should_retry_fast_browser_failure(exc: Exception) -> bool:
-    if isinstance(exc, BrowserRuntimeFailure):
-        return exc.kind in _FAST_BROWSER_HTML_RETRY_KINDS
-    if isinstance(exc, HtmlExtractionFailure):
-        return True
-    return False
-
-
-def _browser_failure_kind(exc: Exception) -> str:
-    return normalize_text(
-        str(getattr(exc, "kind", None) or getattr(exc, "reason", None) or "")
-    ).lower()
-
-
-def _preserve_fast_access_failure_after_retry_timeout(
-    fast_failure: BrowserRuntimeFailure | HtmlExtractionFailure,
-    retry_failure: BrowserRuntimeFailure | HtmlExtractionFailure,
-) -> bool:
-    """Keep a stable access-boundary result when its retry exhausts the budget."""
-
-    if _browser_failure_kind(fast_failure) not in _FAST_BROWSER_ACCESS_FAILURE_KINDS:
-        return False
-    if _browser_failure_kind(retry_failure) not in _FAST_BROWSER_RETRY_TIMEOUT_KINDS:
-        return False
-
-    fast_details = dict(getattr(fast_failure, "details", None) or {})
-    retry_details = dict(getattr(retry_failure, "details", None) or {})
-    retry_attempts = retry_details.get("html_attempts")
-    if isinstance(retry_attempts, list):
-        fast_details["html_attempts"] = [
-            dict(item) for item in retry_attempts if isinstance(item, Mapping)
-        ]
-    fast_details["retry_failure"] = {
-        "failure_code": _browser_failure_kind(retry_failure),
-        "message": normalize_text(
-            str(getattr(retry_failure, "message", None) or retry_failure)
-        ),
-    }
-    fast_failure.details = fast_details
-
-    if isinstance(fast_failure, BrowserRuntimeFailure):
-        fast_failure.browser_context_seed = {
-            key: value
-            for key, value in merge_browser_context_seeds(
-                fast_failure.browser_context_seed,
-                getattr(retry_failure, "browser_context_seed", None),
-            ).items()
-            if value is not None
-        }
-    return True
-
-
-def _retry_candidates_after_fast_failure(
-    client: BrowserWorkflowClient,
-    html_candidates: list[str],
-    fast_failure: BrowserRuntimeFailure | HtmlExtractionFailure | None,
-) -> list[str]:
-    candidates = list(html_candidates)
-    failure_kind = _browser_failure_kind(fast_failure) if fast_failure else ""
-    retry_incomplete = client.require_profile().policy.retry_incomplete_html_candidates
-    html_result = getattr(fast_failure, "html_result", None)
-    if isinstance(html_result, BrowserFetchedHtml):
-        remaining_review_candidates = _remaining_review_candidates(
-            client.name,
-            candidates,
-            html_result,
-        )
-        if remaining_review_candidates:
-            return remaining_review_candidates
-    if (
-        not isinstance(fast_failure, HtmlExtractionFailure)
-        or (
-            failure_kind != EMPTY_ARTICLE_SHELL
-            and (
-                not retry_incomplete
-                or failure_kind not in _INCOMPLETE_HTML_CANDIDATE_REORDER_KINDS
-            )
-        )
-        or len(candidates) < 2
-    ):
-        return candidates
-    failed_source = normalize_text(str(getattr(html_result, "source_url", "") or ""))
-    if not failed_source:
-        return candidates
-    for index, candidate in enumerate(candidates):
-        if normalize_text(candidate) == failed_source:
-            return [*candidates[:index], *candidates[index + 1 :], candidate]
-    return candidates
-
-
-def _fetch_browser_html_payload_with_fast_path(
-    client: BrowserWorkflowClient,
-    html_candidates: list[str],
-    *,
-    runtime,
-    metadata: ProviderMetadata,
-    context: RuntimeContext,
-    warnings: list[str] | None = None,
-    html_fetcher: Callable[..., BrowserFetchedHtml] = fetch_html_with_browser,
-    record_partial: Callable[[RawFulltextPayload], None] | None = None,
-) -> tuple[BrowserFetchedHtml, RawFulltextPayload]:
-    profile = client.require_profile()
-    if not profile.policy.fast_html_attempt:
-        return _fetch_browser_html_payload(
-            client,
-            html_candidates,
-            runtime=runtime,
-            metadata=metadata,
-            context=context,
-            warnings=warnings,
-            html_fetcher=html_fetcher,
-            record_partial=record_partial,
-            policy=BrowserHtmlFetchPolicy(attempt=1),
-        )
-    retry_seed: dict[str, Any] = {}
-    prior_attempts: list[Mapping[str, Any]] = []
-    prior_browser_trace: dict[str, Any] = {}
-    fast_failure: BrowserRuntimeFailure | HtmlExtractionFailure | None = None
-    try:
-        return _fetch_browser_html_payload(
-            client,
-            html_candidates,
-            runtime=runtime,
-            metadata=metadata,
-            context=context,
-            warnings=warnings,
-            html_fetcher=html_fetcher,
-            record_partial=record_partial,
-            policy=BrowserHtmlFetchPolicy(
-                disable_media=True,
-                wait_seconds=_FAST_BROWSER_HTML_WAIT_SECONDS,
-                max_timeout_ms=_FAST_BROWSER_HTML_TIMEOUT_MS,
-                attempt=1,
-            ),
-        )
-    except (BrowserRuntimeFailure, HtmlExtractionFailure) as exc:
-        propagate_paywall(exc)
-        # The article can commit while Scrapling is still settling navigation.
-        # Use the remaining browser budget to obtain assets from the HTML.
-        retry_committed_document = (
-            context.asset_profile in {"body", "all"}
-            and isinstance(exc, BrowserRuntimeFailure)
-            and exc.kind == "browser_connect_timeout"
-            and any(
-                candidate.get("navigation_timed_out")
-                and candidate.get("navigation_response_status") == 200
-                for candidate in exc.details.get("trace", {}).get("candidates", ())
-            )
-        )
-        if not retry_committed_document and not _should_retry_fast_browser_failure(exc):
-            raise
-        fast_failure = exc
-        if isinstance(exc, BrowserRuntimeFailure):
-            retry_seed = dict(exc.browser_context_seed)
-            failure_details = dict(exc.details or {})
-            trace_value = failure_details.get("trace")
-            if isinstance(trace_value, Mapping):
-                prior_browser_trace = dict(trace_value)
-        else:
-            extraction_html_result = getattr(exc, "html_result", None)
-            retry_seed = dict(
-                getattr(extraction_html_result, "browser_context_seed", None) or {}
-            )
-            failure_details = dict(getattr(exc, "details", None) or {})
-            if isinstance(extraction_html_result, BrowserFetchedHtml):
-                prior_browser_trace = _browser_runtime_trace(
-                    extraction_html_result.diagnostics
-                )
-        recorded_attempts = failure_details.get("html_attempts")
-        if isinstance(recorded_attempts, list):
-            prior_attempts = [
-                dict(item) for item in recorded_attempts if isinstance(item, Mapping)
-            ]
-        if not prior_attempts:
-            prior_attempts = [
-                {
-                    "attempt": 1,
-                    "result": "failure",
-                    "failure_code": getattr(exc, "kind", None)
-                    or getattr(exc, "reason", None)
-                    or exc.__class__.__name__,
-                }
-            ]
-        retry_decision = failure_details.get("retry_decision")
-        if (
-            _browser_failure_kind(exc) == EMPTY_ARTICLE_SHELL
-            and isinstance(retry_decision, Mapping)
-            and not bool(retry_decision.get("retry"))
-        ):
-            raise
-        logger.debug(
-            "browser_workflow_fast_browser_path provider=%s action=fallback reason=%s message=%s",
-            client.name,
-            getattr(exc, "kind", None)
-            or getattr(exc, "reason", None)
-            or exc.__class__.__name__,
-            getattr(exc, "message", None) or normalize_text(str(exc)),
-        )
-
-    retry_candidates = _retry_candidates_after_fast_failure(
-        client,
-        html_candidates,
-        fast_failure,
-    )
-    try:
-        return _fetch_browser_html_payload(
-            client,
-            retry_candidates,
-            runtime=runtime,
-            metadata=metadata,
-            context=context,
-            warnings=warnings,
-            html_fetcher=html_fetcher,
-            record_partial=record_partial,
-            policy=BrowserHtmlFetchPolicy(attempt=2),
-            browser_context_seed=retry_seed,
-            prior_state=BrowserHtmlPriorAttemptState(
-                attempts=tuple(prior_attempts),
-                browser_trace=prior_browser_trace,
-            ),
-        )
-    except (BrowserRuntimeFailure, HtmlExtractionFailure) as retry_failure:
-        propagate_paywall(retry_failure)
-        if (
-            fast_failure is not None
-            and _preserve_fast_access_failure_after_retry_timeout(
-                fast_failure,
-                retry_failure,
-            )
-        ):
-            raise fast_failure from retry_failure
-        raise
-
-
 __all__ = [
-    "_FAST_BROWSER_HTML_RETRY_KINDS",
-    "_FAST_BROWSER_HTML_TIMEOUT_MS",
-    "_FAST_BROWSER_HTML_WAIT_SECONDS",
     "_browser_workflow_html_payload",
     "_cached_browser_workflow_assets",
     "_cached_browser_workflow_markdown",
     "_fetch_browser_html_payload",
-    "_fetch_browser_html_payload_with_fast_path",
     "extract_atypon_browser_workflow_markdown",
     "extract_browser_workflow_asset_html_scopes",
     "rewrite_inline_figure_links",

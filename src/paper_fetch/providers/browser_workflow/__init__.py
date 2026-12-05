@@ -40,10 +40,6 @@ _EXPORTS: dict[str, tuple[str, str]] = {
         ".fetchers",
         "_build_shared_browser_image_fetcher",
     ),
-    "_fetch_browser_html_payload_with_fast_path": (
-        ".bootstrap",
-        "_fetch_browser_html_payload_with_fast_path",
-    ),
     "bootstrap_browser_workflow": (".bootstrap", "bootstrap_browser_workflow"),
     "browser_workflow_article_from_payload": (
         ".article",

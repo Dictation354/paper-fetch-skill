@@ -35,9 +35,8 @@ PNAS_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
     fallback_author_extractor=_pnas_html.extract_authors,
     html_readiness=BrowserHtmlReadiness(wait_for_article_body=True),
     policy=browser_workflow.BrowserWorkflowPolicy(
-        fast_html_attempt=False,
         preview_fallback=False,
-        html_readiness_budget_seconds=8.0,
+        supplementary_index_wait_seconds=8.0,
         blocked_resource_types=("image", "font", "media"),
     ),
 )

@@ -273,11 +273,11 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
 
         mocked_runtime.assert_called_once()
         mocked_browser.assert_called_once()
-        self.assertFalse(mocked_browser.call_args.kwargs["disable_media"])
+        self.assertFalse(mocked_browser.call_args.kwargs.get("disable_media", False))
         self.assertEqual(mocked_browser.call_args.kwargs["wait_seconds"], 8)
         self.assertEqual(
             mocked_browser.call_args.kwargs["options"].readiness_budget_seconds,
-            8.0,
+            60.0,
         )
         self.assertIsNotNone(raw_payload.content)
         assert raw_payload.content is not None

@@ -65,19 +65,6 @@ def _fetch_browser_html_payload(
     return _html_extraction._fetch_browser_html_payload(*args, **kwargs)
 
 
-def _fetch_browser_html_payload_with_fast_path(
-    *args,
-    deps: BrowserWorkflowDeps | None = None,
-    **kwargs,
-):
-    deps = deps or default_browser_workflow_deps()
-    kwargs.setdefault(
-        "html_fetcher",
-        deps.fetch_html_with_browser,
-    )
-    return _html_extraction._fetch_browser_html_payload_with_fast_path(*args, **kwargs)
-
-
 def bootstrap_browser_workflow(
     client: BrowserWorkflowClient,
     doi: str,
@@ -148,7 +135,7 @@ def bootstrap_browser_workflow(
         result.partial_html_payload = payload
 
     try:
-        html_result, html_payload = _fetch_browser_html_payload_with_fast_path(
+        html_result, html_payload = _fetch_browser_html_payload(
             client,
             html_candidates,
             runtime=result.runtime,

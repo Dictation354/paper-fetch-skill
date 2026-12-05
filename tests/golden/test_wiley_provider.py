@@ -276,6 +276,10 @@ def test_wiley_confirmed_403_extraction_failure_continues_next_candidate(
     second_candidates = html_fetch.call_args_list[1].args[0]
     assert first_candidates[0] == landing_url
     assert second_candidates == first_candidates[1:]
+    assert all(
+        call.kwargs["options"].readiness_budget_seconds == 60.0
+        for call in html_fetch.call_args_list
+    )
     diagnostics = raw_payload.content.diagnostics
     candidates = diagnostics["browser_runtime_trace"]["candidates"]
     assert [candidate["status"] for candidate in candidates] == [403, 200]
@@ -289,6 +293,7 @@ def test_wiley_confirmed_403_extraction_failure_continues_next_candidate(
         "extraction_failure",
         "success",
     ]
+    assert [attempt["attempt"] for attempt in attempts] == [1, 2]
     assert attempts[0]["candidate_continuation"] is True
     pdf_fetch.assert_not_called()
 

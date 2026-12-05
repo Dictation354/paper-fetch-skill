@@ -1160,7 +1160,7 @@ def test_exact_script_response_policy_fulfills_only_matching_script(
     assert trace["blocked_request_count"] == 0
 
 
-@pytest.mark.parametrize(("publisher", "budget"), [("pnas", 8.0), ("aip", 90.0)])
+@pytest.mark.parametrize(("publisher", "budget"), [("pnas", 60.0), ("aip", 60.0)])
 def test_body_readiness_uses_bounded_budget_and_keeps_final_html(
     monkeypatch, tmp_path, publisher, budget
 ) -> None:
@@ -1207,9 +1207,7 @@ def test_body_readiness_uses_bounded_budget_and_keeps_final_html(
     assert candidate["dom_readiness_result"] == "timeout"
 
 
-def test_unconfigured_science_fast_policy_keeps_legacy_media_only_blocking(
-    monkeypatch, tmp_path
-) -> None:
+def test_explicit_media_blocking_without_resource_policy(monkeypatch, tmp_path) -> None:
     context = _Context()
     config = BrowserRuntimeConfig(
         provider="science",
@@ -1847,7 +1845,6 @@ def test_aip_normal_load_does_not_register_routes(monkeypatch, tmp_path):
             user_agent=None,
         ),
         wait_seconds=0,
-        disable_media=profile.policy.fast_html_attempt,
         readiness=BrowserHtmlReadiness(wait_for_article_body=False),
         options=browser_runtime.BrowserHtmlFetchOptions(
             blocked_resource_types=profile.policy.blocked_resource_types or None,

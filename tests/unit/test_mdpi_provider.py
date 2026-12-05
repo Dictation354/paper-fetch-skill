@@ -242,8 +242,19 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
         self.assertEqual(_payload_route(raw_payload), "html")
         self.assertEqual(article.source, "mdpi_html")
 
-    def test_mdpi_empty_intermediate_candidate_retries_next_html_before_pdf(
-        self,
+    def test_mdpi_empty_shell_advances_to_next_html_candidate(self) -> None:
+        self._assert_mdpi_incomplete_candidate_advances(
+            "<html><head><title>Loading</title></head></html>", "empty_article_shell"
+        )
+
+    def test_mdpi_insufficient_body_advances_to_next_html_candidate(self) -> None:
+        self._assert_mdpi_incomplete_candidate_advances(
+            "<article id='article-contents'><h2>Results</h2><p>Short body.</p></article>",
+            "insufficient_body",
+        )
+
+    def _assert_mdpi_incomplete_candidate_advances(
+        self, initial_html: str, failure_code: str
     ) -> None:
         client = MdpiClient(transport=None, env={})
         resolver_url = f"https://doi.org/{MDPI_STRUCTURE_DOI}"
@@ -254,7 +265,7 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
                     browser_runtime.BrowserFetchedHtml(
                         source_url=MDPI_LANDING_URL,
                         final_url=MDPI_LANDING_URL,
-                        html="<html><head><title>Loading</title></head></html>",
+                        html=initial_html,
                         response_status=200,
                         response_headers={"content-type": "text/html"},
                         title="Loading",
@@ -277,25 +288,12 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
                     ),
                 ]
             )
-            mocked_extractor = mock.Mock(
-                side_effect=[
-                    HtmlExtractionFailure(
-                        "article_container_not_found",
-                        "The delayed MDPI body is not ready.",
-                    ),
-                    (
-                        f"# {MDPI_TITLE}\n\n## Results\n\n" + ("Body text " * 120),
-                        {"title": MDPI_TITLE},
-                    ),
-                ]
-            )
             mocked_pdf = mock.Mock()
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mocked_html,
-                extract_atypon_browser_workflow_markdown=mocked_extractor,
                 fetch_pdf_with_browser=mocked_pdf,
             )
 
@@ -311,8 +309,16 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
         )
         self.assertEqual(
             mocked_html.call_args_list[1].args[0],
-            [resolver_url, MDPI_LANDING_URL],
+            [resolver_url],
         )
+        for call in mocked_html.call_args_list:
+            self.assertEqual(call.kwargs["options"].readiness_budget_seconds, 60.0)
+        assert raw_payload.content is not None
+        attempts = raw_payload.content.diagnostics["html_attempts"]
+        self.assertEqual([item["attempt"] for item in attempts], [1, 2])
+        self.assertEqual(attempts[0]["failure_code"], failure_code)
+        self.assertTrue(attempts[0]["candidate_continuation"])
+        self.assertEqual(attempts[1]["result"], "success")
         mocked_pdf.assert_not_called()
         self.assertEqual(_payload_route(raw_payload), "html")
 

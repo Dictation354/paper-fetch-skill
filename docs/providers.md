@@ -331,8 +331,6 @@ resolve
   - 使用 provider 自管 HTML + 官方 API PDF + publisher PDF/ePDF waterfall。
   - 公式资产提取复用 Wiley 图片预处理：将紧邻 fallback 的官方 `data-altimg` 绑定到原生 MathML 或唯一的 MathJax MathML；存在 `location` 时要求图片文件名一致。资产发现优先使用该官方地址，避免相对 `graphic/...` 先被选中后按文件名去重丢弃正确地址；正文仍优先转换结构化公式。
   - 固定顺序是 `selected-browser HTML -> browser-seeded publisher PDF/ePDF -> Wiley TDM API PDF -> abstract-only / metadata-only`。
-  - 不做额外 fast HTML preflight，避免低成功率路径增加固定开销。
-  - selected-browser HTML 正文首轮使用快速路径，不额外阻断 image/font/media；尚未确认正文付费墙的 challenge、访问拦截、摘要页或正文抽取不足可回退到保守等待参数。
   - 当前 Wiley 页头中的 `Institutional login` 仍是通用 access-gate 信号；只有 `.article-section__content` 等正文 DOM 已达到稳定实质正文阈值时，selected-browser 才把这类导航文本交给后续正文感知验收，而不在前 1,000 字符摘要阶段提前判为 paywall。HTTP 402/404、摘要重定向以及 challenge/验证码继续早期 fail closed。Wiley 主文档 401/403 则只在正文 selector 连续两次稳定、citation meta/canonical/`.epub-doi` 中的 DOI 与请求精确匹配，且没有明确 no-access 或 Wiley datalayer 阻断时，才暂时不以状态本身拒绝该候选；后续 Markdown 与全文 availability 仍必须通过，结果和 trace 保留真实 401/403。正文未达到阈值时不享受该否决，现有付费墙文本以及下游 Wiley datalayer 的 `item_access=no`、`format_viewed=abstract` 等信号仍可拒绝。
   - Wiley 正文图片与公式位图先通过 HTTP 下载。符合恢复条件的失败项借用同出版社 context，并通过资产阶段自有的同一 page 串行导航候选 URL，等待 `commit` 后同时核对原始图片响应及对应 DOM 图片加载证据；真实 MIME 决定文件扩展名。公式位图要求自然宽高大于零，正文 figure 继续使用现有尺寸和质量验收。
   - Wiley `kind=figure` 优先获取出版社提供的原图候选；原图失败后对现有预览候选先尝试 HTTP，浏览器恢复沿用同一逻辑资产的剩余导航预算，保留原图失败证据并标记 `preview_fallback`、`download_tier=preview`、`preview_accepted=false`，由统一 acceptance 报告质量降级。
@@ -343,8 +341,6 @@ resolve
 - `science`
   - 固定顺序是 `selected-browser HTML -> browser-seeded publisher PDF/ePDF -> abstract-only / metadata-only`。
   - 与 `wiley` 的 HTML / browser PDF/ePDF 路径共享同一套浏览器工作流基座。
-  - 不做额外 fast HTML preflight，避免低成功率路径增加固定开销。
-  - selected-browser HTML 正文首轮使用同一快速路径，并在 challenge、访问拦截、摘要页或正文抽取不足时保守重试。
   - 如果落到 AAAS 的 `Check access` / paywall 页面，应优先解读为 `institution not entitled / no access`，而不是 generic HTML fallback 缺失。
   - Atypon boxed text（如 `Box 1`）在 HTML 归一化时作为普通正文块保留；figure label 只来自 caption / label 起始结构，不能从 boxed text 正文里的 `Fig. N` 交叉引用推断，避免错误注入重复 figure 图片。
   - Atypon 默认 PDF/ePDF 路径模板只在 `provider_catalog.ATYPON_DEFAULT_PDF_PATH_TEMPLATES` 维护；Science 仅追加自己的 download query 模板。
@@ -555,7 +551,7 @@ CLI、Python API 当前默认值如下：
 
 - `wiley` / `science` / `pnas` / `ams` / `annualreviews` / `acs` / `iop` / `aip` / `mdpi` / `tandf` 的 `asset_profile=all` 会把可识别 supplementary 作为独立文件附件下载。Annual Reviews 从原始 `#supplementary_data` 接受官方 `/deliver/fulltext/` PDF / MPG 直链，且 `itemId` 必须匹配父论文 DOI；IOP 只把文章页的同 DOI `/data[N]` 当索引，并从索引明确的 `SM数字` 或 `supp数字` 链接下载真实附件。
 - 这条链路不因 supplementary 失败重新下载已成功的正文 figure。
-- `wiley` supplementary 只从 `Supporting Information` 区块抽取，直达失败后在文章浏览器会话内点击下载：正文就绪后按需展开目标面板，每轮最多等待 5 秒确认链接可见；仍折叠时重新定位控件，最多点击 3 次，已展开时不重复点击。链接首次可见后立即通过页面 DOM 激活该链接，不执行试点击或等待布局稳定，避免面板在动画期间重新隐藏导致下载停滞；仍使用浏览器下载事件和对应响应取得文件与元信息。点击与保存共用本次点击的 300 秒时限；缺失链接、面板未就绪、验证页或下载超时保留诊断，不改回 API 文件请求或刷新会话后重复点击。
+- `wiley` supplementary 只从 `Supporting Information` 区块抽取，直达失败后在文章浏览器会话内点击下载。点击前正文就绪检查最多等待 60 秒，并受本次点击的剩余时间约束。正文就绪后按需展开目标面板，每轮最多等待 5 秒确认链接可见；仍折叠时重新定位控件，最多点击 3 次，已展开时不重复点击。链接首次可见后立即通过页面 DOM 激活该链接，不执行试点击或等待布局稳定，避免面板在动画期间重新隐藏导致下载停滞；仍使用浏览器下载事件和对应响应取得文件与元信息。点击与保存共用本次点击的 300 秒时限；缺失链接、面板未就绪、验证页或下载超时保留诊断，不改回 API 文件请求或刷新会话后重复点击。
 - `wiley` 只接受 `/action/downloadSupplement`、结构化 supplementary link 属性或 `sup-*` supporting file 链接。
 - 正文 `<figure>` 里的 `/cms/asset/...fig-*.jpg|png|webp` 只保留为 figure 资产。
 - `downloadSupplement` query 中的 `file`、`filename`、`attachment`、`download` 优先作为真实文件名。
@@ -831,9 +827,9 @@ IEEE direct landing/REST HTML/PDF/资产与 selected-browser recovery 路线当�
 - 不需要 IEEE API key
 - 是否能拿到全文仍取决于 IEEE Xplore 当前对操作者运行环境的合法访问上下文，以及 endpoint/browser route 是否返回真实 full-text HTML 或 PDF
 - IEEE selected-browser landing 最长等待 15 秒，确认页面已出现 `xplGlobal.document.metadata` 后解析论文元数据；landing 可以没有 `#article`；确认同篇正文付费墙时保留当前摘要并停止，其他无正文页面继续既有 REST HTML、浏览器正文和 PDF 回退。preflight 与正式 selected-browser HTML recovery 继续要求匹配文章号的 `#article` 正文。导航最初返回 HTTP 202 或先出现 `/rest/document/` 请求都不会提前判定全文成功；超时后按最终页面证据分类。
-- selected-browser HTML recovery 会同时等待当前文章号的 `/rest/document/{article_number}/` 响应和页面 DOM `#article`。REST 候选只有在状态为 2xx（或运行时未提供状态）、content type 为 HTML/XML（或未提供）、正文包含 `#article` 且文章号匹配时才可用；所有已捕获候选都会按新到旧检查，因此较新的 shell/error 或其它文章响应不会覆盖较早的有效全文。
+- selected-browser HTML recovery 最多等待 60 秒，受请求剩余时间约束，同时检查当前文章号的 `/rest/document/{article_number}/` 响应和页面 DOM `#article`。REST 候选只有在状态为 2xx（或运行时未提供状态）、content type 为 HTML/XML（或未提供）、正文包含 `#article` 且文章号匹配时才可用；所有已捕获候选都会按新到旧检查，因此较新的 shell/error 或其它文章响应不会覆盖较早的有效全文。
 - readiness 窗口内 REST 未就绪但 DOM 已出现 `#article` 时直接使用 DOM；若只收到无效 REST，则分类为可重试的 `browser_rest_wait_timeout`，完全没有有效 REST/DOM 时分类为 `browser_article_not_ready`。已知 challenge/access 页面仍优先保留原 block 分类。`artifact_mode=all` 时会通过共享 page diagnostics 保存脱敏后的无效 REST 与 DOM 证据。
-- IEEE 资产共享页使用同样的 15 秒 seed readiness 窗口：必须出现包含当前文章号的 `#article` 才能开始 large 恢复，performance resource 中仅出现 `/rest/document/{article_number}/` 不会提前放行。最终资产通过可选的 `browser_backend`、`final_fetcher` 和 `recovery_attempts` 保留 direct 失败、browser large 恢复以及必要时的 preview fallback。
+- IEEE 资产共享页使用 15 秒 seed readiness 窗口：必须出现包含当前文章号的 `#article` 才能开始 large 恢复，performance resource 中仅出现 `/rest/document/{article_number}/` 不会提前放行。最终资产通过可选的 `browser_backend`、`final_fetcher` 和 `recovery_attempts` 保留 direct 失败、browser large 恢复以及必要时的 preview fallback。
 - IEEE 原图恢复按 URL 匹配已就绪文章页的实际链接，提前监听原始图像响应；图片点击站内查看器，普通表格链接用原生新标签动作打开并在取回后关闭。同一文章文档一次建立全部原图链接索引，主框架导航或共享页导航代数变化后失效，目标缺失时重新读取；精确匹配完整 URL，继续在所属线程逐资产串行操作并保留文章页，入口失败记入 `recovery_attempts` 后继续既有恢复路径。
 - IEEE multimedia discovery 在同一 `RuntimeContext` 内按文章号和脱敏后的规范 URL memoize；重复 URL 或仅签名参数轮换不会重复请求，成功的 direct/browser discovery 可被后续资产阶段复用，签名原文不进入 memo key。
 - 页面自身的 REST 子请求保持正常放行；DOM-only 验证可以不消费 REST response body，但不能通过网络拦截制造不符合真实页面行为的失败。IEEE block-page 检测只扫描去除 `script/style/svg/noscript/template` 后的可见文本，因此内联脚本中的 `captcha` 不会覆盖已经就绪的真实 `#article`；可见 challenge/access 文案仍会被拒绝。
@@ -860,16 +856,16 @@ Wiley、AMS 等 provider 的显式 profile 变量由[浏览器后端说明](brow
 
 #### Browser HTML readiness
 
+- 浏览器 HTML 正文直接按常规预算抓取。正文 DOM、RSC 正文选择器和 IEEE 正文 REST/DOM 的就绪上限统一为 60 秒，并受请求剩余时间约束。正文就绪后立即继续。已确认的同篇正文付费墙直接结束；其他适用情况沿用现有 PDF 回退。
 - `wiley` / `science` / `pnas` / `ams` / `annualreviews` / `royalsocietypublishing` / `acs` / `iop` / `aip` / `mdpi` / `tandf` 的 browser HTML fetch 会先等待 provider 正文 DOM 命中并连续两次轮询稳定，再执行 pre-extraction challenge / paywall 判定。
-- PNAS 是明确例外于通用 fast attempt 的单次完整导航：候选固定按 `/doi/full/{doi}`、`/doi/{doi}`、DOI resolver 排序；正文 readiness 保留现有 `#bodymatter` 及其 `[property='articleBody']` / `[data-extent='bodymatter']` 候选，段落统计覆盖 `p` 和 `[role="paragraph"]`，指纹取选中容器的 `textContent`；正文达到阈值并连续两次指纹一致（750ms 间隔）才就绪，布局变化不会重置稳定性判断。外部导航与等待分别记入 `navigation_seconds`、`dom_readiness_seconds`，本地 HTML 抽取另记 `html_parse_seconds`。每个候选的 readiness 预算配置为 8 秒，并受整体请求剩余预算约束；前一候选耗尽 readiness 不会跳过下一候选的正文等待。但同步浏览器调用不能被预算检查打断，实际耗时可能超出；超时后继续检查最后 HTML，不跳过 block detection 或抽取。
-- AIP 直接进入正常 HTML attempt，正文 readiness 最长等待 90 秒，并受请求剩余总预算限制；正文连续两次轮询稳定后提前结束等待。仅当最终页面为 `pubs.aip.org/crawlprevention/governor` 且标题或可见正文同时出现 `Validate User` / `not a robot` / `不是机器人` 证据时，立即结束正文轮询，记录 readiness `blocked` 与 `cloudflare_challenge`，沿用页面诊断和候选处理；headed/headless 规则相同。短暂的 `Just a moment…` 和单独 HTTP 403 仍继续等待。超时后保留 readiness timeout 诊断并验收最后 HTML，后续 PDF 路线继续使用剩余预算；同步浏览器调用可能使实际耗时超出预算。不启用媒体拦截或 Adzerk/Crossmark 空脚本替换，统一使用 AIP 独立原生持久目录和同 context。
+- PNAS 候选固定按 `/doi/full/{doi}`、`/doi/{doi}`、DOI resolver 排序；正文 readiness 保留现有 `#bodymatter` 及其 `[property='articleBody']` / `[data-extent='bodymatter']` 候选，段落统计覆盖 `p` 和 `[role="paragraph"]`，指纹取选中容器的 `textContent`；正文达到阈值并连续两次指纹一致（750ms 间隔）才就绪，布局变化不会重置稳定性判断。外部导航与等待分别记入 `navigation_seconds`、`dom_readiness_seconds`，本地 HTML 抽取另记 `html_parse_seconds`。每个候选独立计算 60 秒 readiness 上限，并受整体请求剩余预算约束；前一候选耗尽 readiness 不会跳过下一候选的正文等待。但同步浏览器调用不能被预算检查打断，实际耗时可能超出；超时后继续检查最后 HTML，不跳过 block detection 或抽取。
+- AIP 仅当最终页面为 `pubs.aip.org/crawlprevention/governor` 且标题或可见正文同时出现 `Validate User` / `not a robot` / `不是机器人` 证据时，立即结束正文轮询，记录 readiness `blocked` 与 `cloudflare_challenge`，沿用页面诊断和候选处理；headed/headless 规则相同。短暂的 `Just a moment…` 和单独 HTTP 403 仍继续等待。超时后保留 readiness timeout 诊断并验收最后 HTML，后续 PDF 路线继续使用剩余预算；同步浏览器调用可能使实际耗时超出预算。不启用媒体拦截或 Adzerk/Crossmark 空脚本替换，统一使用 AIP 独立原生持久目录和同 context。
 - Wiley 优先尝试已验证的 `/doi/{doi}`。导航返回 401/403 时继续执行有界正文 readiness 和 DOI/阻断信号复核；未确认的候选保持 fail closed 并继续下一 URL，已确认候选还须通过 Markdown/全文 availability，且始终保留真实 HTTP 状态。Science 正文导航阻断 image/font/media。
 - Science 与 PNAS 的最终状态取自当前候选中最新、已完成且与当前 URL、出版社域名和目标 DOI 匹配的主框架导航响应；初始响应保留在 trace 中，iframe、未完成或无关响应不能覆盖文章状态。
-- Science 直接进入单次正常 HTML attempt。每个候选的正文就绪预算为 60 秒，受请求剩余时间约束，正文连续两次轮询稳定后立即继续。随后使用请求剩余预算等待引用并展开 bibliography 的可见引用控件，引用完整时立即返回；预算耗尽后仍缺正文引用目标时记录 `reference_targets_missing` 和缺失 ID，统一 acceptance 为降级，不能将前几条引用当作完整书目。完成条件按实际引用目标 ID 及当前候选列表中非空、可抽取的引用文本判断，ID 先到、空节点或仅含链接工具的节点不算完成，也不按列表长度推断编号。每轮合并读取引用与控件状态，未变化的引用片段复用已有文本判定，已选候选不会因序列化丢失祖先而被二次筛选；diagnostics 保留节点数并追加可抽取数、空引用 ID、缺失目标和准备预算。
+- Science 正文就绪后使用请求剩余预算等待引用并展开 bibliography 的可见引用控件，引用完整时立即返回；预算耗尽后仍缺正文引用目标时记录 `reference_targets_missing` 和缺失 ID，统一 acceptance 为降级，不能将前几条引用当作完整书目。完成条件按实际引用目标 ID 及当前候选列表中非空、可抽取的引用文本判断，ID 先到、空节点或仅含链接工具的节点不算完成，也不按列表长度推断编号。每轮合并读取引用与控件状态，未变化的引用片段复用已有文本判定，已选候选不会因序列化丢失祖先而被二次筛选；diagnostics 保留节点数并追加可抽取数、空引用 ID、缺失目标和准备预算。
 - Royal Society 的 Silverchair `.widget-ArticleFulltext .article-body`、`.widget-ArticleFulltext`、`.article-body` 与 `.article-content` 用于正文 readiness 判定，正文出现后即可继续。
-- 快速 HTML attempt 已确认同篇正文付费墙时直接停止；其他 challenge/access-boundary 失败在保守重试随后耗尽共享 deadline 时，最终保留首个稳定 reason code，并把重试 timeout 与两轮 attempt 写入 diagnostics；不会用后续超时覆盖可执行的 `auth`/entitlement 结论。
-- browser HTML fast path 失败后的正常重试复用首轮内存 `BrowserContextSeed` 中与目标 provider 匹配的 cookies，并复用原生 profile；诊断保留两轮状态、HTTP status、DOM readiness 和脱敏页面形态。
-- ACS 当前 readiness selector 是 `.article-body` 与 `.widget-ArticleFulltext`。HTTP 200、题名正确但无正文的页面仍为 `empty_article_shell`；相同 route/profile/storage/page SHA 的空壳立即停止重复尝试，仅候选或会话状态变化才允许重试。
+- Wiley 401/403 候选未通过正文验收时继续下一 URL。MDPI 抽取遇到空壳或正文不足时同样继续后续候选。续抓沿用原生 profile 并合并可用的 `BrowserContextSeed`。诊断保留抓取顺序、各次结果、HTTP 状态和正文就绪记录。
+- ACS 当前 readiness selector 是 `.article-body` 与 `.widget-ArticleFulltext`。HTTP 200、题名正确但无正文的页面仍为 `empty_article_shell`。
 - 如果稳定正文 DOM 已出现，即使页面 shell 仍残留 Cloudflare / challenge 文案，也会继续进入 Markdown 抽取和 availability 判定；技术性 challenge 沿用恢复流程；确认正文付费墙后立即停止，隐藏正文不会触发 PDF 恢复。
 
 #### Browser 导航策略

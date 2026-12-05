@@ -284,14 +284,6 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
         assert pnas_readiness is not None
         self.assertTrue(pnas_readiness.wait_for_article_body)
         self.assertIsNone(pnas_readiness.selector)
-        self.assertFalse(
-            PnasClient(None, {}).require_profile().policy.fast_html_attempt
-        )
-        self.assertEqual(
-            PnasClient(None, {}).require_profile().policy.html_readiness_budget_seconds,
-            8.0,
-        )
-
         mdpi_readiness = MdpiClient(None, {}).require_profile().html_readiness
         self.assertIsNotNone(mdpi_readiness)
         assert mdpi_readiness is not None

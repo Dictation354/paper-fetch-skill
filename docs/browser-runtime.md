@@ -47,10 +47,11 @@ browser profile 的正文策略是内部配置，不改变 CLI schema。provider
 readiness 和允许的资源阻断；具体获取顺序与例外见[provider 指南](providers.md)。
 媒体阻断只作用于相应页面，不扩展到其他 provider 或任意 XHR/fetch。
 
-Chromium 的正文路线默认可用 240 秒，首次取得 profile 锁时开始计时。
-快速 HTML 探测用较短的单次时限，后续正文尝试使用剩余预算。资产请求若在主文档返回 HTTP 200 后耗尽快速导航预算，使用剩余正文预算重试 HTML。显式设置较短的
-`PAPER_FETCH_BROWSER_TIMEOUT_MS` 时按该值计时。正文就绪且通过验收后立即返回。
-认证、元数据、附件下载和独立探测各按其时限执行。
+Chromium 的常规正文路线默认可用 240 秒，首次取得 profile 锁时开始计时。显式设置较短的
+`PAPER_FETCH_BROWSER_TIMEOUT_MS` 时按该值计时。正文 DOM、RSC 正文选择器和 IEEE 正文
+REST/DOM 共享 60 秒就绪上限，实际等待取此上限与请求剩余时间中的较短值。就绪后立即
+继续验收。导航、认证、元数据和独立附件索引各按其时限执行。Wiley 点击附件前检查正文
+是否就绪时，也最多使用点击尝试剩余时间中的 60 秒。
 
 PNAS、Science、Wiley 在正文连续两次指纹一致（观察间隔 750ms）后，通过 owner 线程
 内的一次同步 `page.evaluate` 捕获含 doctype 的 HTML、标题和最终 URL。权限检查使用
@@ -65,7 +66,8 @@ provider preparation 前的快照，之后重新捕获以保留展开的引用�
 
 PNAS 正文使用浏览器 DOM；就绪采样覆盖 `p` 和 `[role="paragraph"]`，从选中正文
 容器的 `textContent` 生成指纹，避免布局变化重置稳定性判断。仍要求两次相同指纹、
-750ms 观察间隔和 8 秒就绪预算。每次 PNAS DOM 探测由所属线程使用剩余预算发起限时调用。
+750ms 观察间隔。每个候选独立计算 60 秒就绪上限，并受请求剩余时间约束。
+每次 PNAS DOM 探测由所属线程使用剩余预算发起限时调用。
 正文图片先并发直连。该轮直连结束后，浏览器按原图顺序逐张恢复符合条件的失败项，
 优先通过同会话 `context_get` 携带 cookie 和文章 Referer 收取原始字节，成功即返回，
 失败才进入原有页面请求与图片恢复路径，同一轮不重复 context request。原图候选、

@@ -60,7 +60,7 @@ def test_aip_terminal_readiness_records_block_instead_of_timeout():
         request_started=readiness.time.monotonic(),
         runtime_context=None,
         candidate_trace=trace,
-        readiness_timeout_seconds=90,
+        readiness_timeout_seconds=60,
     )
     assert result.blocking_reason == "cloudflare_challenge"
     assert trace["dom_readiness_result"] == "blocked"
@@ -74,7 +74,7 @@ def test_transient_challenge_can_become_ready():
         {"ready": True, "fingerprint": "body"},
         {"ready": True, "fingerprint": "body"},
     ]
-    result = readiness.wait_for_atypon_body_dom_ready(page, "aip", timeout_seconds=90)
+    result = readiness.wait_for_atypon_body_dom_ready(page, "aip", timeout_seconds=60)
     assert result.ready and result.blocking_reason is None
     assert page.wait_for_timeout.call_count == 2
 
@@ -85,7 +85,7 @@ def test_readiness_propagates_cancellation():
         readiness.wait_for_atypon_body_dom_ready(
             page,
             "aip",
-            timeout_seconds=90,
+            timeout_seconds=60,
             cancel_check=mock.Mock(side_effect=RequestCancelledError("cancelled")),
         )
     page.evaluate.assert_not_called()
@@ -357,72 +357,6 @@ def test_tandf_batch_application_preserves_per_item_failures():
     page.evaluate.assert_called_once_with(
         _tandf_html._TANDF_INJECT_TABLE_BATCH_SCRIPT, payloads
     )
-
-
-def test_science_uses_one_normal_attempt_without_fast_timeout(monkeypatch):
-    from paper_fetch.providers.browser_workflow import html_extraction
-    from paper_fetch.providers.science import ScienceClient
-
-    operation = mock.Mock(return_value=("html", "payload"))
-    monkeypatch.setattr(html_extraction, "_fetch_browser_html_payload", operation)
-    client = ScienceClient(None, {})
-    with RuntimeContext(env={}) as context:
-        result = html_extraction._fetch_browser_html_payload_with_fast_path(
-            client,
-            ["https://www.science.org/doi/full/example"],
-            runtime=mock.Mock(),
-            metadata={},
-            context=context,
-        )
-    assert result == ("html", "payload")
-    operation.assert_called_once()
-    policy = operation.call_args.kwargs["policy"]
-    assert policy.attempt == 1 and policy.max_timeout_ms is None
-
-
-@pytest.mark.parametrize(
-    ("asset_profile", "response_status", "retry"),
-    [("body", 200, True), ("none", 200, False), ("body", 403, False)],
-)
-def test_browser_assets_retry_after_document_navigation_times_out(
-    monkeypatch, asset_profile, response_status, retry
-):
-    from paper_fetch.providers.browser_runtime import BrowserRuntimeFailure
-    from paper_fetch.providers.browser_workflow import html_extraction
-    from paper_fetch.providers.wiley import WileyClient
-
-    failure = BrowserRuntimeFailure(
-        "browser_connect_timeout",
-        "The fast browser attempt exhausted its deadline.",
-        details={
-            "trace": {
-                "candidates": [
-                    {
-                        "navigation_timed_out": True,
-                        "navigation_response_status": response_status,
-                    }
-                ]
-            }
-        },
-    )
-    operation = mock.Mock(side_effect=[failure, ("html", "payload")])
-    monkeypatch.setattr(html_extraction, "_fetch_browser_html_payload", operation)
-    with RuntimeContext(env={}, asset_profile=asset_profile) as context:
-        args = (WileyClient(None, {}), ["https://onlinelibrary.wiley.com/doi/example"])
-        kwargs = {"runtime": mock.Mock(), "metadata": {}, "context": context}
-        if retry:
-            assert html_extraction._fetch_browser_html_payload_with_fast_path(
-                *args, **kwargs
-            ) == ("html", "payload")
-            policy = operation.call_args.kwargs["policy"]
-            assert policy.attempt == 2 and policy.max_timeout_ms is None
-        else:
-            with pytest.raises(BrowserRuntimeFailure) as error:
-                html_extraction._fetch_browser_html_payload_with_fast_path(
-                    *args, **kwargs
-                )
-            assert error.value is failure
-            operation.assert_called_once()
 
 
 def test_annualreviews_assets_reuse_the_cleaned_body(monkeypatch):
