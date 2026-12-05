@@ -1185,7 +1185,7 @@ Taylor & Francis 的相邻 `.NLM_disp-formula-image`／`.NLM_disp-formula` 属�
 - Oxford Academic 的 Abstract 标题和下载幻灯片控件不构成摘要内容；ACS 图像式表格计入正文资产发现和严格本地验收。ACS 表图使用所属表格标签区分身份；同为通用 `Graphic` alt 的不同表图不能在下载结果合并时互相覆盖。
 - Science 在浏览器中展开可见参考文献控件；仍缺正文引用目标时输出 `reference_targets_missing` 及缺失列表，统一验收降级。
 - Science 已加载的 `.biblioentry` 书目保留引用正文及其相邻外部 DOI 链接。IOP `citation_reference` 的会议名称和学位授予机构与其余书目字段一并保留。
-- IEEE 直接 stamp 路线未取得 PDF 时，可从同篇官方文章页点击可见 PDF 链接，捕获同篇 stamp/getPDF 的文档或下载响应（含 popup）；direct PDF 的 HTTP 502 允许进入该恢复路径。Byparr 已匹配的 PDF 响应若在读取字节时丢失，可在响应所属页面重取同源 PDF。继续执行既有大小、身份和权限验收，保留 HTML 失败及 PDF 降级来源。
+- IEEE 直接 stamp 路线未取得 PDF 时，可从同篇官方文章页点击可见 PDF 链接，捕获同篇 stamp/getPDF 的文档或下载响应（含 popup）；direct PDF 的 HTTP 502 允许进入该恢复路径。已匹配的 PDF 响应若在读取字节时丢失，Chromium 可在同一浏览器上下文以原始 Referer 重取该 GET。继续执行既有大小、身份和权限验收，保留 HTML 失败及 PDF 降级来源。
 - arXiv HTML 作者列表短于官方摘要页列表时保留摘要页 的完整有序列表；长度相同仍优先 HTML，不拼接不同拼写以免重复作者。
 - Royal Society、T&F、ACS 等 browser-workflow HTML 题名的源换行作为空白归一为单行 H1；ACS HTML 小节标题同样不因源换行拆成普通段落。此行为只作用于 HTML 路线，不改写 PDF 转换器输出。
 

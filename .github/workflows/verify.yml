@@ -96,17 +96,9 @@ jobs:
           assert ensure_texmath(target), "texmath installation failed"
           assert ensure_mathml_to_latex(target, install_node=True), "Node formula backend installation failed"
           PY
-      - name: Prepare pinned Byparr and Invisible for local browser contracts
+      - name: Prepare pinned Chromium for local browser contracts
         run: |
-          export INVISIBLE_PLAYWRIGHT_CACHE_DIR="$RUNNER_TEMP/invisible-cache"
-          mkdir -p "$RUNNER_TEMP/byparr-setup"
-          printf 'PAPER_FETCH_BROWSER_COMPONENT_CACHE="%s"\n' "$RUNNER_TEMP/byparr-tests" > "$RUNNER_TEMP/byparr-setup/offline.env"
-          PYTHONPATH=src uv run python -m paper_fetch.offline_setup \
-            --install-root "$RUNNER_TEMP/byparr-setup" --prepare-browsers \
-            --non-interactive --result "$RUNNER_TEMP/byparr-setup.txt"
-          grep -F "Browser preparation: ready" "$RUNNER_TEMP/byparr-setup.txt"
-          echo "PAPER_FETCH_TEST_BYPARR_CACHE=$RUNNER_TEMP/byparr-tests" >> "$GITHUB_ENV"
-          echo "INVISIBLE_PLAYWRIGHT_CACHE_DIR=$INVISIBLE_PLAYWRIGHT_CACHE_DIR" >> "$GITHUB_ENV"
+          uv run python -m patchright install --with-deps --no-shell chromium
       - run: PYTHONPATH=src uv run python -m pytest tests/integration -q
         env:
           PAPER_FETCH_FORMULA_TOOLS_DIR: ${{ github.workspace }}/.formula-tools
@@ -157,7 +149,7 @@ jobs:
             if [ "$install_kind" = "full" ]; then
               "$smoke_python" -c "import fitz, lxml, pymupdf4llm, trafilatura; from paper_fetch.providers.browser_runtime.api import verify_runtime_package_installation; verify_runtime_package_installation()"
             else
-              "$smoke_python" -c "import importlib.util; assert all(importlib.util.find_spec(name) is None for name in ('fitz', 'invisible_core', 'invisible_playwright', 'lxml', 'patchright', 'playwright', 'scrapling', 'pymupdf4llm', 'trafilatura'))"
+              "$smoke_python" -c "import importlib.util; assert all(importlib.util.find_spec(name) is None for name in ('fitz', 'lxml', 'patchright', 'playwright', 'scrapling', 'pymupdf4llm', 'trafilatura'))"
             fi
           done
 

@@ -12,53 +12,42 @@ from paper_fetch.providers.browser_runtime.types import (
     BrowserRuntimeFailure,
 )
 
-pytestmark = pytest.mark.native_browser_policy
-
 
 @pytest.mark.parametrize(
-    "system,machine,backend",
+    "system,machine",
     [
-        ("linux", "x86_64", "byparr"),
-        ("win32", "AMD64", "byparr"),
-        ("darwin", "arm64", "scrapling"),
-        ("darwin", "x86_64", "scrapling"),
-        ("linux", "aarch64", "scrapling"),
+        ("linux", "x86_64"),
+        ("win32", "AMD64"),
+        ("darwin", "arm64"),
+        ("darwin", "x86_64"),
+        ("linux", "aarch64"),
     ],
 )
-def test_platform_policy_ignores_removed_selectors(
-    monkeypatch, system, machine, backend
-):
+def test_platform_policy_ignores_removed_selectors(monkeypatch, system, machine):
     monkeypatch.setattr(policy, "sys", SimpleNamespace(platform=system))
     monkeypatch.setattr(policy, "platform", SimpleNamespace(machine=lambda: machine))
-    assert policy.selected_backend({}, provider="pnas") == backend
-    assert policy.engine_name() == ("invisible" if backend == "byparr" else "chromium")
+    assert policy.selected_backend({}, provider="pnas") == "scrapling"
+    assert policy.engine_name() == "chromium"
     assert (
         policy.selected_backend(
             {"PAPER_FETCH_PNAS_BROWSER_BACKEND": "scrapling"}, provider="wiley"
         )
-        == backend
+        == "scrapling"
     )
     assert (
         policy.selected_backend(
             {"PAPER_FETCH_PNAS_BROWSER_BACKEND": "chromium"}, provider="pnas"
         )
-        == backend
+        == "scrapling"
     )
 
 
-@pytest.mark.parametrize(
-    "system,backend", [("linux", "byparr"), ("darwin", "scrapling")]
-)
-def test_configuration_uses_native_profile(tmp_path, monkeypatch, system, backend):
-    monkeypatch.setattr(policy, "sys", SimpleNamespace(platform=system))
-    monkeypatch.setattr(policy, "platform", SimpleNamespace(machine=lambda: "x86_64"))
+def test_configuration_uses_native_profile(tmp_path):
     config = load_runtime_config(
         {"PAPER_FETCH_BROWSER_PROFILE_DIR": str(tmp_path)}, provider="pnas", doi="test"
     )
-    assert config.backend == backend
-    assert config.profile_dir == (
-        tmp_path / "chromium" if backend == "scrapling" else tmp_path
-    )
+    assert config.backend == "scrapling"
+    assert config.profile_dir == tmp_path / "chromium"
 
 
 def test_solver_error_survives_candidate_deadline():
@@ -76,11 +65,7 @@ def test_solver_error_survives_candidate_deadline():
     assert failure.message == "Cloudflare denied the request"
 
 
-@pytest.mark.parametrize(
-    "backend,mode",
-    [("byparr", "direct_then_click"), ("scrapling", "direct_then_click")],
-)
-def test_pnas_attachment_mode_uses_its_actual_backend(tmp_path, backend, mode):
+def test_pnas_attachment_mode(tmp_path):
     from paper_fetch.providers.pnas import PnasClient
 
     client = PnasClient(object(), {})
@@ -95,7 +80,6 @@ def test_pnas_attachment_mode_uses_its_actual_backend(tmp_path, backend, mode):
         tmp_path,
         True,
         None,
-        backend=backend,
     )
     client._browser_asset_file_fetcher(
         object(),
@@ -106,6 +90,6 @@ def test_pnas_attachment_mode_uses_its_actual_backend(tmp_path, backend, mode):
         browser_user_agent=None,
         headless=True,
     )
-    assert captured[0]["browser_options"].file_fetch_mode == mode
+    assert captured[0]["browser_options"].file_fetch_mode == "direct_then_click"
     assert captured[0]["browser_options"].runtime_config is config
     assert captured[0]["use_runtime_shared_browser"] is True

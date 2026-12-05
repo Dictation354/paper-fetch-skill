@@ -32,7 +32,6 @@ from ..base import (
     provider_status_check_from_failure,
 )
 from . import paths
-from .backends.byparr import DEFAULT_BYPARR_BACKEND
 from .preparation import (
     BROWSER_PACKAGE_PINS,
     browser_cache_dir,
@@ -59,10 +58,6 @@ from .types import (
 def load_runtime_config(
     env: Mapping[str, str], *, provider: str, doi: str
 ) -> BrowserRuntimeConfig:
-    if selected_backend(env, provider=provider) == "byparr":
-        return DEFAULT_BYPARR_BACKEND.load_runtime_config(
-            env, provider=provider, doi=doi
-        )
     binary = str(env.get(BROWSER_BINARY_PATH_ENV_VAR, "")).strip()
     path = Path(binary).expanduser().resolve() if binary else None
     if path is not None and (not path.is_file() or not os.access(path, os.X_OK)):
@@ -112,10 +107,7 @@ def load_runtime_config(
 
 
 def ensure_runtime_ready(config: BrowserRuntimeConfig) -> None:
-    if config.backend == "byparr":
-        DEFAULT_BYPARR_BACKEND.ensure_runtime_ready(config)
-    else:
-        verify_package_installation()
+    verify_package_installation()
 
 
 def verify_runtime_package_installation() -> None:
@@ -134,8 +126,6 @@ def create_runtime_manager(
 def prepare_runtime(
     config: BrowserRuntimeConfig, *, runtime_context: Any = None
 ) -> Path:
-    if config.backend == "byparr":
-        return DEFAULT_BYPARR_BACKEND.prepare(config, runtime_context=runtime_context)
     return prepare_chromium(config, runtime_context=runtime_context)
 
 
@@ -148,10 +138,6 @@ def probe_runtime_status(
 ) -> ProviderStatusResult:
     checks = []
     backend = selected_backend(env, provider=provider)
-    if backend == "byparr":
-        return DEFAULT_BYPARR_BACKEND.probe_runtime_status(
-            env, provider=provider, doi=doi, deep=deep
-        )
     engine = engine_name(backend)
     versions = package_versions()
     package_ready = versions == BROWSER_PACKAGE_PINS
@@ -279,10 +265,6 @@ def fetch_html_with_browser(
     config: BrowserRuntimeConfig,
     **kwargs: Any,
 ) -> BrowserFetchedHtml:
-    if config.backend == "byparr":
-        return DEFAULT_BYPARR_BACKEND.fetch_html(
-            candidate_urls, publisher=publisher, config=config, **kwargs
-        )
     from .html_fetcher import fetch_browser_html
 
     return fetch_browser_html(
@@ -299,15 +281,6 @@ def warm_browser_context(
     runtime_context: Any | None = None,
     lightweight: bool = False,
 ) -> BrowserWarmResult:
-    if config.backend == "byparr":
-        return DEFAULT_BYPARR_BACKEND.warm_context(
-            candidate_urls,
-            publisher=publisher,
-            config=config,
-            browser_context_seed=browser_context_seed,
-            runtime_context=runtime_context,
-            lightweight=lightweight,
-        )
     from .html_fetcher import warm_browser_html_context
 
     return warm_browser_html_context(

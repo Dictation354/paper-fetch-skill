@@ -55,11 +55,9 @@ Changelog = "https://github.com/Dictation354/paper-fetch-skill/blob/main/CHANGEL
 browser = [
   "httpx>=0.28,<1",
   "lxml>=6,<7",
-  "invisible-core==71.85.0; (sys_platform == 'linux' or sys_platform == 'win32') and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'amd64')",
-  "invisible-playwright==0.61.0; (sys_platform == 'linux' or sys_platform == 'win32') and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'amd64')",
-  "patchright==1.64.4; (sys_platform != 'linux' and sys_platform != 'win32') or (platform_machine != 'x86_64' and platform_machine != 'AMD64' and platform_machine != 'amd64')",
+  "patchright==1.64.4",
   "playwright==1.65.3",
-  "scrapling[fetchers]==0.5.2; (sys_platform != 'linux' and sys_platform != 'win32') or (platform_machine != 'x86_64' and platform_machine != 'AMD64' and platform_machine != 'amd64')",
+  "scrapling[fetchers]==0.5.2",
   "trafilatura>=2.4,<3",
 ]
 pdf = [
@@ -95,7 +93,6 @@ include = ["paper_fetch*"]
 exclude = ["paper_fetch.resources.formula.node_modules*"]
 
 [tool.setuptools.package-data]
-"paper_fetch.providers.browser_runtime" = ["byparr-*.json", "byparr-*.lock", "byparr-*.md"]
 "paper_fetch.resources.arxiv" = ["*.json"]
 "paper_fetch.resources.formula" = ["*.json", "*.mjs"]
 "paper_fetch.resources.journal_routes" = ["*.json"]

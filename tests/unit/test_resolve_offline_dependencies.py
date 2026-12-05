@@ -244,14 +244,6 @@ def test_resolve_downloads_full_runtime_extra(
             destination.mkdir(parents=True, exist_ok=True)
             (destination / project_wheel).write_bytes(b"project")
             return
-        if "install" in command:
-            assert "--no-index" in command
-            return
-        if "-c" in command:
-            component = Path(command[-1])
-            component.mkdir(parents=True)
-            (component / "ready.json").write_bytes(b"component")
-            return
         destination = Path(command[command.index("--dest") + 1])
         destination.mkdir(parents=True, exist_ok=True)
         if destination.name == "support-wheels":
@@ -288,11 +280,5 @@ def test_resolve_downloads_full_runtime_extra(
     assert runtime_download[-1].endswith(f"{project_wheel}[full]")
 
     fragment = json.loads((tmp_path / "snapshot/fragment.json").read_text())
-    if (
-        fragment["target"]["platform"] in {"linux", "windows"}
-        and fragment["target"]["arch"] == "x86_64"
-    ):
-        assert set(fragment["browser_components"]) == {"ready.json"}
-    else:
-        assert fragment["browser_components"] == {}
-        assert not any("-c" in command or "install" in command for command in commands)
+    assert "browser_components" not in fragment
+    assert not any("-c" in command or "install" in command for command in commands)

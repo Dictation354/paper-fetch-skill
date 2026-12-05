@@ -92,7 +92,6 @@ _NETWORK_TIMEOUT_REASON_CODES = frozenset(
         "pool_timeout",
         "browser_connect_timeout",
         "browser_navigation_timeout",
-        "byparr_timeout",
         "scrapling_timeout",
         "browser_rest_wait_timeout",
     }
@@ -360,17 +359,8 @@ def static_browser_capabilities(
         "live_checked": False,
         "publisher_page_checked": False,
         "playwright": package_capability("playwright"),
-        **(
-            {
-                "invisible-playwright": package_capability("invisible-playwright"),
-                "invisible-core": package_capability("invisible-core"),
-            }
-            if selected_backend == "byparr"
-            else {
-                "patchright": package_capability("patchright"),
-                "scrapling": package_capability("scrapling"),
-            }
-        ),
+        "patchright": package_capability("patchright"),
+        "scrapling": package_capability("scrapling"),
         "browser_runtime": {
             "backend": selected_backend,
             "status": runtime_status,

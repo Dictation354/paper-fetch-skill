@@ -607,30 +607,15 @@ def generate_evidence(
             / "src/paper_fetch/browser_runtime_policy.py"
         )
     )
-    target_platform, target_arch, _ = target.split("-")
-    platform_id = {"windows": "win32", "macos": "darwin"}.get(
-        target_platform, target_platform
-    )
-    backend = policy["platform_backend"](platform_id, target_arch)
-    pins = policy["browser_package_pins"](backend)
-    engine = policy["engine_name"](backend)
+    pins = policy["browser_package_pins"]()
+    backend = policy["selected_backend"]({}, provider="")
+    engine = policy["engine_name"]()
     browser_packages = {
-        name: next(
-            (
-                p
-                for p in python_packages
-                if p["name"].casefold().replace("_", "-") == name
-            ),
-            None,
-        )
-        for name in policy["CHROMIUM_PACKAGE_PINS"] | policy["BYPARR_PACKAGE_PINS"]
+        package["name"].lower(): package
+        for package in python_packages
+        if package["name"].lower() in pins
     }
-
-    versions = {
-        name: package["version"]
-        for name, package in browser_packages.items()
-        if package is not None
-    }
+    versions = {name: package["version"] for name, package in browser_packages.items()}
     staged_browser = offline_manifest.get("components", {}).get("browser")
     if staged_browser is not None and (
         versions != pins
@@ -639,31 +624,7 @@ def generate_evidence(
         or staged_browser["engine"] != engine
     ):
         raise ValueError(
-            "Staged browser package versions or backend do not match the target policy"
-        )
-    component_root = staging / "runtime/browser-components/byparr"
-    browser_components = []
-    if (backend == "byparr") != component_root.is_dir():
-        raise ValueError(
-            f"Byparr component directory disagrees with selected backend {backend}"
-        )
-    if component_root.is_dir():
-        component_manifest = json.loads(
-            (component_root / "component-manifest.json").read_text()
-        )
-        files = _relative_regular_files(component_root)
-        browser_components.append(
-            {
-                "name": "Byparr",
-                "version": component_manifest["version"],
-                "license": component_manifest["license"],
-                "commit": component_manifest["commit"],
-                "path": component_root.relative_to(staging).as_posix(),
-                "content_sha256": _tree_digest(staging, files),
-                "source": component_manifest["source"],
-                "packages": component_manifest["packages"],
-                "file_count": len(files),
-            }
+            "Staged browser package versions or backend do not match runtime policy"
         )
 
     dependency_manifest = {
@@ -674,7 +635,6 @@ def generate_evidence(
         "python_packages": python_packages,
         "node_packages": node_packages,
         "node_runtime": node_runtime,
-        "browser_components": browser_components,
         "native_components": native_components,
         "setup_components": setup_components,
         "browser": {
@@ -720,39 +680,6 @@ def generate_evidence(
         setup_components=setup_components,
         python_packages=python_packages,
     )
-    for component in browser_components:
-        sbom.setdefault("components", []).append(
-            {
-                "type": "application",
-                "bom-ref": "paper-fetch:browser:byparr",
-                "licenses": [{"license": {"id": component["license"]}}],
-                "externalReferences": [
-                    {"type": "distribution", "url": component["source"]["url"]}
-                ],
-                "name": component["name"],
-                "version": component["version"],
-                "hashes": [{"alg": "SHA-256", "content": component["content_sha256"]}],
-                "properties": _component_properties(
-                    component["path"], "browser-component"
-                ),
-            }
-        )
-        for package in component["packages"]:
-            if platform_id not in package["platforms"]:
-                continue
-            sbom["components"].append(
-                {
-                    "type": "library",
-                    "bom-ref": f"paper-fetch:byparr:{package['name']}",
-                    "name": package["name"],
-                    "version": package["version"],
-                    "purl": f"pkg:pypi/{package['name']}@{package['version']}",
-                    "properties": _component_properties(
-                        component["path"] + "/lib", "private-python"
-                    ),
-                }
-            )
-    offline_manifest["browser_components"] = browser_components
     _validate_sbom(sbom)
     sbom_path = output_dir / SBOM_NAME
     _write_json_atomic(sbom_path, sbom)

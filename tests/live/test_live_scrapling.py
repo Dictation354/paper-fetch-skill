@@ -134,17 +134,10 @@ def test_scrapling_navigation_via_cli(tmp_path, provider, doi):
     assert receipt["target_satisfied"] is True
     assert receipt["acceptance"]["has_fulltext"] is True
     assert Path(receipt["body_path"]).is_file()
-    from paper_fetch.browser_runtime_policy import selected_backend
-
-    backend = selected_backend(env, provider=provider)
     assert any(
-        (node.get("browser_backend") == "byparr" and node.get("operations"))
-        if backend == "byparr"
-        else (
-            node.get("browser_backend") == "scrapling"
-            and node.get("chromium_version")
-            and node.get("headless") is True
-        )
+        node.get("browser_backend") == "scrapling"
+        and node.get("chromium_version")
+        and node.get("headless") is True
         for node in nodes
     )
     if provider == "pnas":

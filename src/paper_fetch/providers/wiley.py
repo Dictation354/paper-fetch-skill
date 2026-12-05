@@ -310,7 +310,7 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
                     runtime_config = self.deps.load_runtime_config(
                         self.env, provider=self.name, doi=normalized_doi
                     )
-                if runtime_config is not None and runtime_config.backend == "scrapling":
+                if runtime_config is not None:
                     timeout_key = (profile_path(runtime_config), host)
                     tdm_first = timeouts.get(timeout_key, 0.0) > time.monotonic()
 

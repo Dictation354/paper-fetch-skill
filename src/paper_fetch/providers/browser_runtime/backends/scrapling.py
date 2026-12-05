@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from ....browser_runtime_policy import CHROMIUM_EXECUTABLE_ENV
 from ....http import RequestCancelledError
 from ....logging_utils import redact_log_value
 from ....utils import sanitize_filename
@@ -61,9 +62,7 @@ class ScraplingManager:
         self.diagnostics.update(doi=self.config.doi, navigations=[])
 
     def _budget(self, timeout_ms: float) -> PreparationBudget:
-        return PreparationBudget(
-            timeout_ms / 1000, self.runtime_context, backend="scrapling"
-        )
+        return PreparationBudget(timeout_ms / 1000, self.runtime_context)
 
     def new_context(self) -> Any:
         self._check_owner()
@@ -91,10 +90,12 @@ class ScraplingManager:
                 {
                     "profile": str(self.native_profile),
                     "headless": self.config.headless,
-                    "executable_path": str(executable),
                     "timeout_ms": max(1, int(budget.remaining() * 1000)),
                 },
-                dict(os.environ),
+                {
+                    **os.environ,
+                    CHROMIUM_EXECUTABLE_ENV: str(executable.resolve(strict=True)),
+                },
             )
             ready = root / "ready.json"
             self._wait_for(ready, budget)

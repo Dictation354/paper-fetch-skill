@@ -532,8 +532,8 @@ function Write-ManifestAndChecksums {
             image_tools = "image-tools"
             browser = [ordered]@{
                 python_package = "runtime/Lib/site-packages"
-                backend = "byparr"
-                engine = "invisible"
+                backend = "scrapling"
+                engine = "chromium"
                 package_versions = $browserVersions
                 browser_binary = "not_bundled"
             }
@@ -685,7 +685,6 @@ Build-ProjectWheelhouse
 $buildPython = New-BuildVenv
 Add-EmbeddedPythonRuntime $staging
 Install-EmbeddedPythonPackages $staging
-Invoke-Native $buildPython (Join-Path $RepoDir "scripts/build_browser_components.py") --destination (Join-Path $staging "runtime/browser-components/byparr")
 Invoke-Native $PythonBin (Join-Path $RepoDir "scripts/build_node_runtime.py") --staging $staging --target windows_node_x86_64 --manifest $InstallerManifestPath --cache-dir (Join-Path $BuildDir "node-archives")
 Add-FormulaTools -Staging $staging -BuildPython $buildPython
 Add-ImageTools -Staging $staging -BuildPython $buildPython

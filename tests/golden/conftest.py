@@ -7,7 +7,7 @@ from tests.support.formula_runtime import captured_formula_environment
 
 
 @pytest.fixture(autouse=True)
-def prepared_formula_tools(chromium_policy):
+def prepared_formula_tools():
     with formula_runtime_env(captured_formula_environment()):
         yield
 

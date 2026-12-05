@@ -45,7 +45,6 @@ from ...browser_runtime.navigation import (
     call_browser_operation,
     managed_action,
     navigate_page,
-    navigator_for,
     refetch_browser_response,
 )
 from ...browser_runtime.preparation import attachment_deadline
@@ -290,10 +289,6 @@ def capture_browser_attachment(
     latest_response = None
     response = None
     pending_response = None
-    detached_response = None
-    byparr = (
-        getattr(getattr(fetcher, "_browser_config", None), "backend", None) == "byparr"
-    )
     control_filename = ""
     finished = set()
     downloads = []
@@ -762,11 +757,7 @@ def capture_browser_attachment(
                 else:
                     assert response is not None
                     final_url = str(response.url)
-                    if (
-                        response is detached_response
-                        or "attachment"
-                        in headers.get("content-disposition", "").lower()
-                    ):
+                    if "attachment" in headers.get("content-disposition", "").lower():
                         # Wait for the download event within the existing deadline.
                         page.wait_for_timeout(min(50, remaining_ms()))
                         continue
@@ -774,7 +765,7 @@ def capture_browser_attachment(
                     mime_type = (
                         headers.get("content-type", "").split(";", 1)[0].strip().lower()
                     )
-                    if not byparr and mime_type == "text/plain" and status == 200:
+                    if mime_type == "text/plain" and status == 200:
                         # Chromium can transcode a binary file served as text.
                         with refetch_browser_response(
                             context, response, timeout_ms=remaining_ms()
@@ -795,24 +786,11 @@ def capture_browser_attachment(
                                 deadline=deadline,
                                 cancel_check=remaining_ms,
                             )
-                        except Exception as exc:
+                        except Exception:
                             if direct_target and response is not latest_response:
                                 remaining_ms()
                                 continue
-                            if (
-                                not byparr
-                                or getattr(
-                                    navigator_for(page), "_invisible_session", None
-                                )
-                                is None
-                                or not response.request.is_navigation_request()
-                                or "Network.getResponseBody: ERROR: cannot find session"
-                                not in str(exc)
-                            ):
-                                raise
-                            # The opener can receive the download after its popup detaches.
-                            detached_response = response
-                            continue
+                            raise
                 remaining_ms()
                 if (
                     direct_target

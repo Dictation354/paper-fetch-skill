@@ -5,10 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import inspect
-import re
 import time
-
-from .byparr_adapter import supported_challenge
 
 
 def navigator_for(page):
@@ -57,9 +54,8 @@ def call_browser_operation(target, method, *args, deadline, cancel_check=None):
     if not callable(sync) or not inspect.iscoroutinefunction(async_method):
         return getattr(target, method)(*args)
 
-    # Match the generated facade defaults. Invisible's content() has no
-    # shadow-DOM argument, while Playwright and Patchright pass None.
-    if method == "content" and not args and inspect.signature(async_method).parameters:
+    # Match the generated Playwright facade defaults.
+    if method == "content" and not args:
         args = (None,)
     elif method == "evaluate" and len(args) == 1:
         args = (*args, None)
@@ -85,15 +81,10 @@ def call_browser_operation(target, method, *args, deadline, cancel_check=None):
     return sync(wait())
 
 
-def _challenge_payload(navigator, *, body=b"", headers=None, title=""):
+def _challenge_payload(*, body=b"", headers=None):
     html = (
         body.decode("utf-8", errors="replace") if isinstance(body, bytes) else str(body)
     )
-    if navigator.diagnostics.get("backend") == "byparr":
-        if not title:
-            match = re.search(r"<title\b[^>]*>(.*?)</title>", html, re.I | re.S)
-            title = match[1] if match else ""
-        return supported_challenge(title=title, html=html, headers=headers)
     if (headers or {}).get("cf-mitigated", "").lower() == "challenge":
         return True
     from scrapling.engines._browsers._base import StealthySessionMixin
@@ -125,12 +116,7 @@ def context_get(
 ):
     deadline = time.monotonic() + timeout / 1000
     navigator = getattr(context, "__dict__", {}).get("_paper_fetch_navigator")
-    get = (
-        navigator.context_request_get
-        if navigator is not None
-        and getattr(navigator, "_invisible_session", None) is not None
-        else context.request.get
-    )
+    get = context.request.get
     response = get(url, timeout=timeout, **kwargs)
     if navigator is None or not recover_challenge:
         return response
@@ -140,9 +126,9 @@ def context_get(
         and (headers or {}).get("cf-mitigated", "").lower() != "challenge"
     ):
         return response
-    if _challenge_payload(
-        navigator, body=response.body(), headers=headers
-    ) and _recover(context, url, deadline=deadline, page=page):
+    if _challenge_payload(body=response.body(), headers=headers) and _recover(
+        context, url, deadline=deadline, page=page
+    ):
         remaining = int((deadline - time.monotonic()) * 1000)
         if remaining > 0:
             response = get(url, timeout=remaining, **kwargs)
@@ -176,9 +162,7 @@ def recover_get_result(page, url, result, *, deadline):
     if not isinstance(result, dict) or navigator is None:
         return False
     if not _challenge_payload(
-        navigator,
         body=result.get("bodySnippet", result.get("text", "")),
-        title=result.get("title", ""),
         headers=result.get("headers"),
     ):
         return False

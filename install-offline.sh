@@ -139,7 +139,7 @@ Environment:
   PAPER_FETCH_OFFLINE_PYTHON_BIN Select Python unless --python is supplied.
   PAPER_FETCH_BROWSER_HEADLESS Set to false for a headful managed browser runtime.
 
-Browser preparation runs by default and may download the pinned platform browser engine.
+Browser preparation runs by default and may download the pinned Chromium build.
 Optional Ghostscript/libvips installs default to No.
 EOF
 }
@@ -1536,9 +1536,9 @@ main() {
   echo "Install directory: $INSTALL_ROOT"
   echo "Python interpreter: $PYTHON_BIN"
   echo "Open a new shell, or activate the current one with: source $INSTALL_ROOT/activate-offline.sh"
-  echo "Default browser backend: $("$(runtime_python_bin)" -c 'from paper_fetch.browser_runtime_policy import browser_label; print(browser_label())') (headless: $(browser_headless_value))"
+  echo "Default browser backend: Scrapling Chromium (headless: $(browser_headless_value))"
   browser_preparation_summary
-  echo "Browser preparation runs by default and may download the pinned platform browser engine."
+  echo "Browser preparation runs by default and may download the pinned Chromium build."
   echo "--skip-browser-prepare skips installation preparation only; runtime automatic preparation remains enabled."
   echo "Restart Codex, Claude Code, and the Antigravity CLI so they rescan skills."
   echo "Elsevier setup: request a key at https://dev.elsevier.com/, then add ELSEVIER_API_KEY=\"...\" to $OFFLINE_ENV_FILE before fetching Elsevier papers."

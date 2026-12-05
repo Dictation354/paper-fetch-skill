@@ -836,7 +836,19 @@ def _fetch_browser_html_payload_with_fast_path(
         )
     except (BrowserRuntimeFailure, HtmlExtractionFailure) as exc:
         propagate_paywall(exc)
-        if not _should_retry_fast_browser_failure(exc):
+        # The article can commit while Scrapling is still settling navigation.
+        # Use the remaining browser budget to obtain assets from the HTML.
+        retry_committed_document = (
+            context.asset_profile in {"body", "all"}
+            and isinstance(exc, BrowserRuntimeFailure)
+            and exc.kind == "browser_connect_timeout"
+            and any(
+                candidate.get("navigation_timed_out")
+                and candidate.get("navigation_response_status") == 200
+                for candidate in exc.details.get("trace", {}).get("candidates", ())
+            )
+        )
+        if not retry_committed_document and not _should_retry_fast_browser_failure(exc):
             raise
         fast_failure = exc
         if isinstance(exc, BrowserRuntimeFailure):

@@ -52,7 +52,6 @@ def fetch_seeded_browser_pdf_payload(
         browser_only = False
     http_only = (
         provider == "science"
-        and runtime.backend == "scrapling"
         and html_failure_reason == BROWSER_PROFILE_EXTERNAL_OCCUPANCY
     )
     context_warmer = active_deps.warm_browser_context

@@ -10,15 +10,13 @@ from tests.support._paper_fetch_support import fulltext_pdf_bytes
 from tests.support.local_http import local_responses as local_responses
 from tests.support.offline_chromium import prepared_browser
 
-pytestmark = pytest.mark.usefixtures("chromium_policy")
-
 
 @pytest.mark.browser
 @pytest.mark.parametrize(
     "case",
     [
         "pdf",
-        "byparr_pdf",
+        "lost_body_pdf",
         "not_pdf",
         "wrong_identity",
         "direct_pdf",
@@ -31,8 +29,8 @@ pytestmark = pytest.mark.usefixtures("chromium_policy")
 def test_ieee_stamp_captures_subframe_response_without_download(
     tmp_path, monkeypatch, case, local_responses
 ):
-    byparr = case.startswith("byparr_")
-    case = case.removeprefix("byparr_")
+    lost_body = case.startswith("lost_body_")
+    case = case.removeprefix("lost_body_")
     doi = "10.1109/MPER.1985.5526567"
     landing_path = "/document/5526567/"
     stamp_path = "/stamp/stamp.jsp?arnumber=5526567"
@@ -85,7 +83,7 @@ def test_ieee_stamp_captures_subframe_response_without_download(
         origin + path for path in (landing_path, stamp_path, target_path)
     ]
 
-    if byparr:
+    if lost_body:
         navigate_stamp_pdf = _pdf_fallback.navigate_stamp_pdf
 
         def navigate_with_lost_body(*args, **kwargs):
@@ -145,7 +143,6 @@ def test_ieee_stamp_captures_subframe_response_without_download(
             artifact_dir=tmp_path,
             headless=True,
             user_agent=None,
-            backend="byparr" if byparr else "scrapling",
         )
         kwargs = dict(
             artifact_dir=tmp_path,
@@ -178,7 +175,7 @@ def test_ieee_stamp_captures_subframe_response_without_download(
                     else "ieee_stamp_direct"
                 )
             assert result.diagnostics["identity"]["status"] == "match"
-            if byparr:
+            if lost_body:
                 assert result.diagnostics["browser_pdf_refetched"] is True
             assert list(tmp_path.glob("*.pdf"))
         else:
@@ -213,5 +210,3 @@ def test_ieee_stamp_captures_subframe_response_without_download(
             "article_warm=1" in headers.get("cookie", "") for headers in target_requests
         )
         assert target_requests[0]["referer"] == target_requests[1]["referer"]
-        if byparr:
-            assert target_requests[-1]["sec-fetch-mode"] == "same-origin"

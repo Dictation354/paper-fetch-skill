@@ -5,7 +5,6 @@ from __future__ import annotations
 import contextlib
 import errno
 import hashlib
-import importlib
 import json
 import os
 import threading
@@ -21,7 +20,6 @@ from ...http import RequestCancelledError
 from ...http.transport import request_cancel_check
 from ...reason_codes import BROWSER_PROFILE_EXTERNAL_OCCUPANCY
 from .backends.scrapling import ScraplingManager
-from .byparr_manager import ByparrManager
 from .paths import _atomic_write_json, default_provider_user_data_dir
 from .types import BrowserRuntimeConfig, BrowserRuntimeFailure
 
@@ -46,7 +44,6 @@ def browser_launch_key(config: BrowserRuntimeConfig) -> tuple[Any, ...]:
         config.headless,
         config.binary_path,
         config.browser_cache_dir,
-        config.component_cache_dir,
         config.user_agent,
     )
 
@@ -67,19 +64,9 @@ def _metadata(path: Path) -> dict[str, Any]:
         ) from exc
 
 
-def _native_stamp(path: Path, backend: str | None = None) -> str:
+def _native_stamp(path: Path) -> str:
     """Detect native state changes made outside the context that produced a summary."""
     facts = []
-    backend = backend or selected_backend({}, provider="")
-    firefox = (
-        "cookies.sqlite",
-        "cookies.sqlite-wal",
-        "storage.sqlite",
-        "storage",
-        "webappsstore.sqlite",
-        "sessionstore.jsonlz4",
-        "sessionstore-backups",
-    )
     chromium = (
         "Default/Cookies",
         "Default/Cookies-journal",
@@ -88,7 +75,7 @@ def _native_stamp(path: Path, backend: str | None = None) -> str:
         "Default/Local Storage",
         "Default/IndexedDB",
     )
-    for name in firefox if backend == "byparr" else chromium:
+    for name in chromium:
         root = path / name
         candidates = [root, *root.rglob("*")] if root.is_dir() else [root]
         for candidate in candidates:
@@ -102,33 +89,7 @@ def _native_stamp(path: Path, backend: str | None = None) -> str:
     return hashlib.sha256(json.dumps(sorted(facts)).encode()).hexdigest()
 
 
-def _firefox_profile_occupied(path: Path) -> bool:
-    """Probe the native OS lock without unlinking Firefox's persistent lock files."""
-    filename = path / ("parent.lock" if os.name == "nt" else ".parentlock")
-    if not filename.exists():
-        return False
-    try:
-        with filename.open("r+b") as handle:
-            if os.name == "nt":
-                msvcrt = importlib.import_module("msvcrt")
-                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
-            else:
-                import fcntl
-
-                fcntl.lockf(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-                fcntl.lockf(handle.fileno(), fcntl.LOCK_UN)
-    except OSError as exc:
-        if exc.errno in {errno.EACCES, errno.EAGAIN, errno.EPERM}:
-            return True
-        raise
-    return False
-
-
-def _native_profile_occupied(path: Path, backend: str) -> bool:
-    if backend == "byparr":
-        return _firefox_profile_occupied(path)
-
+def _native_profile_occupied(path: Path) -> bool:
     """Check Chromium's singleton ownership without modifying native locks."""
     if os.name == "nt":
         try:
@@ -166,7 +127,7 @@ def profile_backend_matches(
         return False
     # Older summaries already recorded the backend-specific native file stamp.
     if recorded is None or require_current_stamp:
-        return data.get("native_stamp") == _native_stamp(path, backend)
+        return data.get("native_stamp") == _native_stamp(path)
     return True
 
 
@@ -186,7 +147,7 @@ def trusted_profile_digest(
     try:
         if not locked:
             lock.acquire(timeout=0)
-        if not locked and _native_profile_occupied(path, backend):
+        if not locked and _native_profile_occupied(path):
             return None
         data = _metadata(path)
         if data.get("provider") != provider or not data.get("state_sha256"):
@@ -214,7 +175,7 @@ class PublisherProfileManager:
         self.runtime_context = runtime_context
         self.owner_thread = threading.get_ident()
         self.lock = FileLock(str(self.path / PROFILE_LOCK_FILENAME), thread_local=False)
-        self.manager: ScraplingManager | ByparrManager | None = None
+        self.manager: ScraplingManager | None = None
         self.context: Any = None
         self.execution_started_at: float | None = None
         self.metadata: dict[str, Any] = {}
@@ -325,21 +286,16 @@ class PublisherProfileManager:
             ):
                 self.metadata.pop("state_sha256", None)
                 self.metadata.pop("auth", None)
-            if _native_profile_occupied(self.path, backend):
-                engine = "Firefox" if backend == "byparr" else "Chromium"
+            if _native_profile_occupied(self.path):
                 raise BrowserRuntimeFailure(
                     BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
-                    f"Native {engine} profile is externally occupied (or has a native lock): {self.path}",
+                    f"Native Chromium profile is externally occupied (or has a native lock): {self.path}",
                 )
             self.diagnostics["native_profile_reopened"] = self.metadata.get(
                 "native_initialized",
                 any(
                     (self.path / name).exists()
-                    for name in (
-                        ("prefs.js", "cookies.sqlite", "storage", "compatibility.ini")
-                        if backend == "byparr"
-                        else ("Local State", "Default/Preferences")
-                    )
+                    for name in ("Local State", "Default/Preferences")
                 ),
             )
             self.metadata.setdefault(
@@ -347,8 +303,7 @@ class PublisherProfileManager:
             )
             self.metadata.update(provider=self.config.provider, backend=backend)
             _atomic_write_json(self.path / METADATA_FILENAME, self.metadata)
-            manager_type = ByparrManager if backend == "byparr" else ScraplingManager
-            self.manager = manager_type(
+            self.manager = ScraplingManager(
                 self.config,
                 runtime_context=self.runtime_context,
                 native_profile=self.path,
@@ -409,9 +364,7 @@ class PublisherProfileManager:
                 json.dumps(state, sort_keys=True, separators=(",", ":")).encode()
             ).hexdigest()
             self.metadata["state_sha256"] = digest
-            self.metadata["native_stamp"] = _native_stamp(
-                self.path, self.config.backend
-            )
+            self.metadata["native_stamp"] = _native_stamp(self.path)
             _atomic_write_json(self.path / METADATA_FILENAME, self.metadata)
         except Exception:
             digest = None
@@ -490,9 +443,7 @@ class PublisherProfileManager:
                 if self.manager is not None:
                     self.manager.close()
             if self.context is not None:
-                self.metadata["native_stamp"] = _native_stamp(
-                    self.path, self.config.backend
-                )
+                self.metadata["native_stamp"] = _native_stamp(self.path)
                 _atomic_write_json(self.path / METADATA_FILENAME, self.metadata)
         finally:
             try:

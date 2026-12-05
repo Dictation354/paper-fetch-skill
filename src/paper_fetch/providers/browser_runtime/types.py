@@ -27,7 +27,6 @@ class BrowserRuntimeConfig:
     user_data_dir: Path | None = None
     backend: str = "scrapling"
     browser_cache_dir: Path | None = None
-    component_cache_dir: Path | None = None
     browser_budget_ms: int | None = None
     fulltext_timeout_ms: int | None = None
 

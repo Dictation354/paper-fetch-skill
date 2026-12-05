@@ -25,7 +25,7 @@ from paper_fetch.providers.browser_runtime.types import (
 )
 from paper_fetch.runtime import RuntimeContext
 
-pytestmark = [pytest.mark.browser, pytest.mark.usefixtures("chromium_policy")]
+pytestmark = [pytest.mark.browser]
 
 DOI = "10.1016/local-chromium"
 

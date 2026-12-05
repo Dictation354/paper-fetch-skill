@@ -19,8 +19,6 @@ from paper_fetch.providers.browser_runtime import (
 from paper_fetch.runtime import RuntimeContext
 from tests.support.offline_chromium import prepared_browser
 
-pytestmark = pytest.mark.usefixtures("chromium_policy")
-
 
 @pytest.fixture
 def browser_page(monkeypatch):

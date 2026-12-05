@@ -82,8 +82,6 @@ if handoff:
     fetch_runner._BATCH_BROWSER_HANDOFF_PROVIDERS |= {'science'}
 chromium = root / 'chromium-executable'
 if chromium.exists():
-    from paper_fetch import browser_runtime_policy
-    browser_runtime_policy.platform_backend = lambda *_: "scrapling"
     original_open = PublisherProfileManager.new_context
     def count_open(self):
         if self.context is None:
@@ -91,7 +89,7 @@ if chromium.exists():
         return original_open(self)
     PublisherProfileManager.new_context = count_open
 elif handoff:
-    profile.ByparrManager = profile.ScraplingManager = Native
+    profile.ScraplingManager = Native
 
 def wait_for_release(context):
     until = time.monotonic() + 15

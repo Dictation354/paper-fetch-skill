@@ -9,8 +9,6 @@ from scripts.validate_macos_adaptation import locked_extra_requirements
 
 from paper_fetch import browser_runtime_policy as policy
 
-pytestmark = pytest.mark.native_browser_policy
-
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -43,18 +41,12 @@ def test_supported_platforms_use_pinned_browser_packages(
     monkeypatch.setattr(policy, "sys", SimpleNamespace(platform=system))
     monkeypatch.setattr(policy, "platform", SimpleNamespace(machine=lambda: machine))
     assert policy.supported_platform()
-    byparr = system in {"linux", "win32"} and machine.lower() in {"x86_64", "amd64"}
-    assert policy.selected_backend({}, provider="pnas") == (
-        "byparr" if byparr else "scrapling"
-    )
-    assert policy.engine_name() == ("invisible" if byparr else "chromium")
+    assert policy.selected_backend({}, provider="pnas") == "scrapling"
+    assert policy.engine_name() == "chromium"
     pins = policy.browser_package_pins()
-    assert pins.keys() == active.keys() & (
-        policy.BYPARR_PACKAGE_PINS.keys() | policy.CHROMIUM_PACKAGE_PINS.keys()
-    )
+    assert set(pins) <= active.keys()
+    assert {"camoufox", "invisible-playwright", "invisible-core"}.isdisjoint(active)
     for name, version in pins.items():
         assert str(active[name].specifier) == f"=={version}"
-    assert active["playwright"].marker is None
-    if not byparr:
-        assert active["scrapling"].extras == {"fetchers"}
-    assert "camoufox" not in active
+        assert active[name].marker is None
+    assert active["scrapling"].extras == {"fetchers"}

@@ -269,6 +269,7 @@ def validate_contract(
     )
     for key, expected in {
         "profile_subdirectory": policy.CHROMIUM_PROFILE_SUBDIRECTORY,
+        "executable_env": policy.CHROMIUM_EXECUTABLE_ENV,
         "controller_lifetime": "private_pipe",
         "article_page_handoff": "request_owner_thread",
         "headless_batch_context_handoff": "two_serial_requests_owner_thread",
@@ -286,7 +287,7 @@ def validate_contract(
     for key in ("system_chrome_required", "runtime_bundle_built_in"):
         if browser.get(key) is not False:
             errors.append(f"browser.{key} must be false")
-    expected_backend = policy.platform_backend("darwin", "arm64")
+    expected_backend = policy.selected_backend({}, provider="pnas")
     if browser.get("default_backend") != expected_backend:
         errors.append(f"browser.default_backend must be {expected_backend}")
     original_sys = policy.sys
@@ -294,20 +295,14 @@ def validate_contract(
     try:
         policy.sys = SimpleNamespace(platform="darwin")
         darwin_engines = set()
-        darwin_backends = set()
         darwin_supported = True
         for machine in ("arm64", "aarch64", "x86_64"):
             policy.platform = SimpleNamespace(machine=lambda m=machine: m)
-            darwin_backends.add(policy.selected_backend({}, provider="pnas"))
             darwin_engines.add(policy.engine_name())
             darwin_supported = darwin_supported and bool(policy.supported_platform())
     finally:
         policy.sys = original_sys
         policy.platform = original_platform
-    if darwin_backends != {expected_backend}:
-        errors.append(
-            "browser.default_backend must match browser_runtime_policy on darwin"
-        )
     if not darwin_supported or darwin_engines != {browser.get("native_engine")}:
         errors.append(
             "browser.native_engine must match browser_runtime_policy on darwin"

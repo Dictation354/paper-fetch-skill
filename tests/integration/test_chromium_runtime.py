@@ -29,7 +29,7 @@ from paper_fetch.providers.browser_runtime.types import (
 from paper_fetch.runtime import RuntimeContext
 from tests.support.local_http import local_responses as local_responses
 
-pytestmark = [pytest.mark.browser, pytest.mark.usefixtures("chromium_policy")]
+pytestmark = [pytest.mark.browser]
 
 
 @pytest.fixture
@@ -147,7 +147,6 @@ import sys
 import time
 from dataclasses import replace
 from pathlib import Path
-from paper_fetch import browser_runtime_policy
 from paper_fetch.providers.browser_runtime.api import load_runtime_config
 from paper_fetch.providers.browser_runtime.backends.scrapling import ScraplingManager
 from paper_fetch.providers.browser_runtime.context import open_browser_context
@@ -155,7 +154,6 @@ from paper_fetch.providers.browser_runtime.navigation import navigate_page
 
 phase, directory, url, executable = sys.argv[1:]
 root = Path(directory)
-browser_runtime_policy.platform_backend = lambda *_: "scrapling"
 config = load_runtime_config({
     "PAPER_FETCH_BROWSER_BINARY_PATH": executable,
     "XDG_DATA_HOME": directory,
@@ -192,6 +190,40 @@ def _process_running(pid):
         check=False,
     ).stdout.strip()
     return bool(status and not status.startswith("Z"))
+
+
+@pytest.mark.skipif(os.name == "nt", reason="uses a POSIX executable wrapper")
+def test_custom_chromium_executable_is_used(tmp_path, monkeypatch):
+    from shlex import quote
+
+    from paper_fetch.providers.browser_runtime.api import load_runtime_config
+    from tests.support.offline_chromium import prepared_executable
+
+    executable = prepared_executable()
+    marker = tmp_path / "custom executable called"
+    wrapper = tmp_path / "custom-browser"
+    wrapper.write_text(
+        f'#!/bin/sh\ntouch {quote(str(marker))}\nexec {quote(str(executable))} "$@"\n',
+        encoding="utf-8",
+    )
+    wrapper.chmod(0o700)
+    cache = tmp_path / "isolated-cache"
+    monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", str(cache))
+    monkeypatch.setenv("SCRAPLING_EXECUTABLE_PATH", str(tmp_path / "wrong executable"))
+    config = load_runtime_config(
+        {
+            "PAPER_FETCH_BROWSER_BINARY_PATH": str(wrapper),
+            "PAPER_FETCH_BROWSER_PROFILE_DIR": str(tmp_path / "profile"),
+        },
+        provider="pnas",
+        doi="probe://browser/custom-executable",
+    )
+    with browser_context(config) as session:
+        page = session.context.new_page()
+        page.goto("data:text/html,<title>Custom Chromium</title>")
+        assert page.title() == "Custom Chromium"
+    assert marker.is_file()
+    assert not cache.exists()
 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX controller lifetime pipe")

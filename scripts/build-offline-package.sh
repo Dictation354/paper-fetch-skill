@@ -645,7 +645,7 @@ EOF
   printf '\n%s\n\n' "$install_line" >> "$staging/README.offline.md"
 
   cat >> "$staging/README.offline.md" <<'EOF'
-Linux x86_64 browser routes use Byparr with Invisible. macOS browser routes use Scrapling Chromium. Both include pinned Playwright wheels.
+All browser routes use Scrapling Chromium with pinned Scrapling, Patchright and Playwright wheels.
 Preparation downloads Patchright's Chromium revision and reuses the same cache on first use.
 See `browser-setup-results.txt`, or rerun the shared preparation command above.
 Set `PAPER_FETCH_BROWSER_HEADLESS=false` only when running with a display-capable session.
@@ -730,7 +730,7 @@ write_manifest_and_checksums() {
   )"
 
   log "Writing manifest and checksums"
-  PYTHONPATH="$staging/runtime/site-packages" "$PYTHON_BIN" - "$staging" "$version" "$git_revision" "$target_platform" "$target_arch" "$python_tag" "$minimum_os_version" "$INSTALLER_MANIFEST_FILE" "$skill_bundle_json" "$BROWSER_PACKAGE_VERSIONS" <<'PY'
+  "$PYTHON_BIN" - "$staging" "$version" "$git_revision" "$target_platform" "$target_arch" "$python_tag" "$minimum_os_version" "$INSTALLER_MANIFEST_FILE" "$skill_bundle_json" "$BROWSER_PACKAGE_VERSIONS" <<'PY'
 from __future__ import annotations
 
 from importlib.metadata import distributions
@@ -750,9 +750,6 @@ minimum_os_version = sys.argv[7] or None
 installer_manifest = json.loads(Path(sys.argv[8]).read_text(encoding="utf-8"))
 skill_bundle = json.loads(sys.argv[9])
 resolved_browser_versions = json.loads(sys.argv[10])
-from paper_fetch.browser_runtime_policy import engine_name, selected_backend
-
-backend = selected_backend({}, provider="")
 site_packages = staging / "runtime" / "site-packages"
 installed_packages = sorted(path.name for path in site_packages.glob("*.dist-info"))
 installed = {str(d.metadata["Name"]).lower().replace("_", "-"): d.version
@@ -761,8 +758,8 @@ if any(installed.get(name) != version for name, version in resolved_browser_vers
     raise SystemExit("Offline manifest browser versions differ from installed packages")
 browser_component = {
     "python_package": "runtime/site-packages",
-    "backend": backend,
-    "engine": engine_name(backend),
+    "backend": "scrapling",
+    "engine": "chromium",
     "package_versions": resolved_browser_versions,
     "browser_binary": "not_bundled",
 }
@@ -995,10 +992,6 @@ main() {
 
   copy_runtime_assets "$staging"
   build_project_runtime "$staging" "$package_name"
-  if [ "$target_platform" = "linux" ] && [ "$target_arch" = "x86_64" ]; then
-    PYTHONPATH="$staging/runtime/site-packages" "$PYTHON_BIN" "$REPO_DIR/scripts/build_browser_components.py" \
-      --destination "$staging/runtime/browser-components/byparr" >/dev/null
-  fi
   "$PYTHON_BIN" "$REPO_DIR/scripts/build_node_runtime.py" \
     --staging "$staging" --target "${target_platform}_node_${target_arch}" \
     --manifest "$INSTALLER_MANIFEST_FILE" --cache-dir "$BUILD_DIR/node-archives"

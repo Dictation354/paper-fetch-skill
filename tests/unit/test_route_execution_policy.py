@@ -313,12 +313,10 @@ def test_browser_runtime_caps_deadline_from_compiled_route_policy(
     assert captured.value.details["trace"]["timeout_budget_ms"] == 7_000
 
 
-@pytest.mark.parametrize("backend", ["byparr", "scrapling"])
 @pytest.mark.parametrize("configured_ms", [None, 35_000, 9_000])
 def test_fast_html_uses_only_part_of_fulltext_profile_budget(
-    tmp_path, monkeypatch, backend, configured_ms
+    tmp_path, monkeypatch, configured_ms
 ):
-    monkeypatch.setattr(api, "selected_backend", lambda *a, **k: backend)
     env = {"PAPER_FETCH_BROWSER_PROFILE_DIR": str(tmp_path / "profile")}
     if configured_ms is not None:
         env["PAPER_FETCH_BROWSER_TIMEOUT_MS"] = str(configured_ms)

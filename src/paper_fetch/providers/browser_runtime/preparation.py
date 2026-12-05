@@ -14,12 +14,11 @@ from concurrent.futures import Future
 from contextvars import ContextVar
 from importlib import metadata
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any
 
 from filelock import FileLock, Timeout
 
 from ...browser_runtime_policy import CHROMIUM_PACKAGE_PINS as BROWSER_PACKAGE_PINS
-from ...browser_runtime_policy import browser_package_pins, selected_backend
 from ...browser_runtime_policy import package_versions as installed_package_versions
 from ...config import BROWSER_BINARY_PATH_ENV_VAR
 from ...http import RequestCancelledError
@@ -31,7 +30,7 @@ from .types import BrowserRuntimeConfig, BrowserRuntimeFailure
 
 
 def package_versions(site_packages: str | Path | None = None) -> dict[str, str]:
-    return installed_package_versions(site_packages, backend="scrapling")
+    return installed_package_versions(site_packages)
 
 
 # A file transfer starts its own clock after article discovery.
@@ -45,14 +44,11 @@ class PreparationBudget:
         self,
         seconds: float,
         runtime_context: Any = None,
-        *,
-        backend: Literal["byparr", "scrapling"],
     ):
         self.deadline = time.monotonic() + seconds
         self.attachment_deadline = attachment_deadline.get()
         self.context = runtime_context
         self.cancel_check = preparation_cancel_check.get()
-        self._backend = backend
 
     def remaining(self) -> float:
         if self.context is not None:
@@ -61,10 +57,7 @@ class PreparationBudget:
             self.cancel_check()
             cancelled = request_cancel_check.get()
             if cancelled is not None and cancelled():
-                browser = "Byparr" if self._backend == "byparr" else "Chromium"
-                raise RequestCancelledError(
-                    f"{browser} preparation or access cancelled."
-                )
+                raise RequestCancelledError("Chromium preparation or access cancelled.")
         remaining = self.deadline - time.monotonic()
         if self.attachment_deadline is not None:
             remaining = min(remaining, self.attachment_deadline - time.monotonic())
@@ -74,10 +67,8 @@ class PreparationBudget:
             )
         if remaining <= 0:
             raise BrowserRuntimeFailure(
-                f"{self._backend}_timeout",
-                "Byparr browser preparation/access deadline exhausted."
-                if self._backend == "byparr"
-                else "Chromium preparation or access deadline exhausted.",
+                "scrapling_timeout",
+                "Chromium preparation or access deadline exhausted.",
             )
         return remaining
 
@@ -147,15 +138,10 @@ class FetchBrowserPreparation:
     def prepare(self, env: Mapping[str, str], cancel_check: Callable[[], None]) -> None:
         from .api import load_runtime_config, prepare_runtime
 
-        backend = selected_backend(env, provider="pnas")
         if (
-            backend == "byparr"
-            or not str(env.get(BROWSER_BINARY_PATH_ENV_VAR, "")).strip()
-        ) and (
-            installed_package_versions(backend="byparr")
-            if backend == "byparr"
-            else package_versions()
-        ) == browser_package_pins(backend):
+            not str(env.get(BROWSER_BINARY_PATH_ENV_VAR, "")).strip()
+            and package_versions() == BROWSER_PACKAGE_PINS
+        ):
             config = load_runtime_config(
                 env, provider="pnas", doi="probe://browser/prepare"
             )
@@ -247,9 +233,7 @@ def prepare_chromium(
     verify_package_installation()
     if config.binary_path:
         return Path(config.binary_path)
-    budget = budget or PreparationBudget(
-        config.timeout_ms / 1000, runtime_context, backend="scrapling"
-    )
+    budget = budget or PreparationBudget(config.timeout_ms / 1000, runtime_context)
     env = runtime_context.env if runtime_context is not None else os.environ
     cache = config.browser_cache_dir or browser_cache_dir(env)
 

@@ -1446,11 +1446,13 @@ def fetch_browser_html(
                     )
                 except BrowserRuntimeFailure as exc:
                     if (
-                        publisher == "wiley"
-                        and exc.kind == "scrapling_timeout"
+                        exc.kind == "scrapling_timeout"
                         and exc.details.get("stage") == "navigation"
                     ):
                         candidate_trace["navigation_timed_out"] = True
+                        candidate_trace["navigation_response_status"] = exc.details.get(
+                            "scrapling", {}
+                        ).get("response_status")
                     raise
                 finally:
                     navigator = getattr(browser_context, "__dict__", {}).get(
@@ -1535,13 +1537,11 @@ def fetch_browser_html(
                 if isinstance(exc, BrowserRuntimeFailure):
                     candidate_failure = exc
                     candidate_failure.details.setdefault("browser_runtime_trace", trace)
-                    if publisher == "wiley" and backend_name == "scrapling":
+                    if publisher == "wiley":
                         candidate_failure.details.setdefault("trace", trace)
                     candidate_failure.details.setdefault(
                         "stage",
-                        "byparr_navigation"
-                        if backend_name == "byparr"
-                        else "navigation",
+                        "navigation",
                     )
                 else:
                     candidate_failure = BrowserRuntimeFailure(

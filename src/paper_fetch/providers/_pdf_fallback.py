@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import base64
 import contextlib
 import math
 import os
@@ -53,10 +52,8 @@ from ._pdf_common import (
     pdf_fetch_result_from_bytes,
     pdf_max_bytes,
 )
-from .browser_runtime.byparr_invisible import HttpResponse
 from .browser_runtime.context import open_browser_context
 from .browser_runtime.navigation import (
-    call_browser_operation,
     context_get,
     navigate_page,
     refetch_browser_response,
@@ -842,12 +839,8 @@ def _download_to_pdf_result(
         download_path.unlink(missing_ok=True)
 
 
-def _playwright_pdf_error_types(backend: str) -> tuple[Any, Any]:
+def _playwright_pdf_error_types() -> tuple[Any, Any]:
     try:
-        if backend == "byparr":
-            from invisible_playwright.sync_api import Error, TimeoutError
-
-            return Error, TimeoutError
         from playwright.sync_api import (
             Error as PlaywrightError,
         )
@@ -1036,80 +1029,6 @@ def _pdf_browser_session(run: _BrowserPdfRun) -> Iterator[_BrowserPdfSession]:
                 manager.close()
 
 
-def _refetch_ieee_pdf_in_page(
-    response: Any,
-    *,
-    timeout_ms: int,
-    cancel_check: Callable[[], None] | None,
-) -> HttpResponse:
-    """Recover a matched PDF GET when Byparr loses the viewer's response body."""
-    if response.status != 200 or response.request.method != "GET":
-        raise ValueError("Only a complete browser GET can be read again.")
-    url = response.url
-    referer = response.request.header_value("referer")
-    maximum = pdf_max_bytes()
-    fetched = call_browser_operation(
-        response.frame.page,
-        "evaluate",
-        """
-        async ([url, referer, maximum, timeoutMs]) => {
-            const response = await fetch(url, {
-                mode: 'same-origin',
-                credentials: 'same-origin',
-                redirect: 'error',
-                referrer: referer || undefined,
-                signal: AbortSignal.timeout(timeoutMs),
-            });
-            const headers = Object.fromEntries(response.headers);
-            const declared = Number(headers['content-length']);
-            if (response.status !== 200) return {status: response.status};
-            if (declared > maximum) return {overLimit: declared};
-            const reader = response.body.getReader();
-            const chunks = [];
-            let size = 0;
-            for (;;) {
-                const {done, value} = await reader.read();
-                if (done) break;
-                size += value.length;
-                if (size > maximum) {
-                    await reader.cancel();
-                    return {overLimit: size};
-                }
-                chunks.push(value);
-            }
-            const bytes = new Uint8Array(size);
-            let offset = 0;
-            for (const chunk of chunks) {
-                bytes.set(chunk, offset);
-                offset += chunk.length;
-            }
-            return {status: response.status, headers, body: bytes.toBase64()};
-        }
-        """,
-        [url, referer, maximum, timeout_ms],
-        deadline=time.monotonic() + timeout_ms / 1000,
-        cancel_check=cancel_check,
-    )
-    if fetched.get("overLimit"):
-        _enforce_pdf_byte_limit(
-            fetched["overLimit"],
-            maximum,
-            message="Browser PDF response exceeded the configured PDF limit.",
-            source_url=url,
-            final_url=url,
-        )
-    status = fetched["status"]
-    if status != 200:
-        raise PdfFetchFailure(
-            "pdf_download_failed",
-            f"Browser response refetch returned HTTP {status}.",
-            details={"status": status, "final_url": redact_url_for_diagnostics(url)},
-        )
-    return HttpResponse(
-        status, fetched["headers"], url, base64.b64decode(fetched["body"])
-    )
-
-
 def _try_ieee_stamp_pdf_hook(
     run: _BrowserPdfRun,
     page: Any,
@@ -1164,20 +1083,10 @@ def _try_ieee_stamp_pdf_hook(
                 )
                 * 1000
             )
-            if run.browser_config.backend == "byparr":
-                refreshed = _refetch_ieee_pdf_in_page(
-                    iframe_response,
-                    timeout_ms=timeout_ms,
-                    cancel_check=run.runtime.raise_if_cancelled
-                    if run.runtime
-                    else None,
-                )
+            with refetch_browser_response(
+                page.context, iframe_response, timeout_ms=timeout_ms
+            ) as refreshed:
                 result = read_result(refreshed)
-            else:
-                with refetch_browser_response(
-                    page.context, iframe_response, timeout_ms=timeout_ms
-                ) as refreshed:
-                    result = read_result(refreshed)
             diagnostics["browser_pdf_refetched"] = True
         if result is not None:
             enriched = replace(
@@ -1452,9 +1361,7 @@ def fetch_pdf_with_browser(
         raise last_failure
 
     run = run.with_deadline(time.monotonic() + budget_seconds)
-    playwright_error, playwright_timeout_error = _playwright_pdf_error_types(
-        run.browser_config.backend
-    )
+    playwright_error, playwright_timeout_error = _playwright_pdf_error_types()
 
     with _pdf_browser_session(run) as session:
         active_run, page = session.run, session.page

@@ -8,8 +8,6 @@ from pathlib import Path
 
 from scripts.generate_offline_evidence import generate_evidence
 
-from paper_fetch.browser_runtime_policy import BYPARR_MANIFEST_PATH
-
 
 def _install_fake_distribution(site_packages: Path, name: str, version: str) -> None:
     package_name = name.replace("-", "_")
@@ -35,15 +33,9 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
     staging = tmp_path / "staging"
     site_packages = staging / "runtime" / "Lib" / "site-packages"
     _install_fake_distribution(site_packages, "paper-fetch-skill", "5.6.0")
-    _install_fake_distribution(site_packages, "invisible-playwright", "0.61.0")
-    _install_fake_distribution(site_packages, "invisible-core", "71.85.0")
+    _install_fake_distribution(site_packages, "scrapling", "0.5.2")
+    _install_fake_distribution(site_packages, "patchright", "1.64.4")
     _install_fake_distribution(site_packages, "playwright", "1.65.3")
-    component = staging / "runtime/browser-components/byparr"
-    component.mkdir(parents=True)
-    (component / "component-manifest.json").write_bytes(
-        BYPARR_MANIFEST_PATH.read_bytes()
-    )
-    (component / "ADAPTATION.md").write_text("Test adaptation")
 
     formula_package = staging / "formula-tools" / "node_modules" / "mathml-to-latex"
     formula_package.mkdir(parents=True)
@@ -85,18 +77,6 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
         json.dumps(
             {
                 "schema_version": 3,
-                "components": {
-                    "node_runtime": node_runtime,
-                    "browser": {
-                        "backend": "byparr",
-                        "engine": "invisible",
-                        "package_versions": {
-                            "invisible-playwright": "0.61.0",
-                            "invisible-core": "71.85.0",
-                            "playwright": "1.65.3",
-                        },
-                    },
-                },
                 "target": {
                     "platform": "windows",
                     "arch": "x86_64",
@@ -109,6 +89,18 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
                         "url": "https://www.python.org/ftp/python/3.14.10/python-3.14.10-embed-amd64.zip",
                         "expected_sha256": expected,
                         "actual_sha256": expected,
+                    },
+                },
+                "components": {
+                    "node_runtime": node_runtime,
+                    "browser": {
+                        "backend": "scrapling",
+                        "engine": "chromium",
+                        "package_versions": {
+                            "scrapling": "0.5.2",
+                            "patchright": "1.64.4",
+                            "playwright": "1.65.3",
+                        },
                     },
                 },
                 "setup_components": {
@@ -159,8 +151,8 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
     assert {
         (item["name"], item["version"]) for item in dependency["python_packages"]
     } == {
-        ("invisible-playwright", "0.61.0"),
-        ("invisible-core", "71.85.0"),
+        ("scrapling", "0.5.2"),
+        ("patchright", "1.64.4"),
         ("playwright", "1.65.3"),
         ("paper-fetch-skill", "5.6.0"),
     }
@@ -173,23 +165,13 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
         "texmath.exe",
     }
     assert dependency["browser"] == {
-        "backend": "byparr",
-        "engine": "invisible",
-        "invisible_playwright_python_package": {
-            "name": "invisible-playwright",
-            "version": "0.61.0",
-        },
-        "invisible_core_python_package": {
-            "name": "invisible-core",
-            "version": "71.85.0",
-        },
+        "backend": "scrapling",
+        "engine": "chromium",
+        "scrapling_python_package": {"name": "scrapling", "version": "0.5.2"},
+        "patchright_python_package": {"name": "patchright", "version": "1.64.4"},
         "playwright_python_package": {"name": "playwright", "version": "1.65.3"},
         "browser_binary": "not_bundled",
     }
-    (component,) = dependency["browser_components"]
-    assert component["version"] == "3.1.1"
-    assert component["path"] == "runtime/browser-components/byparr"
-    assert len(component["content_sha256"]) == 64
     assert dependency["node_runtime"]["version"] == "26.13.0"
     assert dependency["node_runtime"]["actual_sha256"] == "e" * 64
     assert dependency["node_runtime"]["runtime_executable_sha256"] == _sha256(
@@ -226,11 +208,10 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
     sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
     assert sbom["specVersion"] == "1.6"
     component_names = {component["name"] for component in sbom["components"]}
-    assert {"scrapling", "patchright"}.isdisjoint(component_names)
+    assert {"invisible-playwright", "invisible-core"}.isdisjoint(component_names)
     assert {
-        "invisible-playwright",
-        "invisible-core",
-        "Byparr",
+        "scrapling",
+        "patchright",
         "playwright",
         "paper-fetch-skill",
         "mathml-to-latex",

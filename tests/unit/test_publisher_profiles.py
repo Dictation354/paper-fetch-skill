@@ -83,16 +83,14 @@ def test_directory_override_is_canonical_and_cannot_cross_publishers(config, tmp
 def test_native_locks_are_preserved_and_reported(config, monkeypatch):
     path = profile.profile_path(config)
     path.mkdir(parents=True)
-    native_lock = path / "parent.lock"
+    native_lock = path / "SingletonLock"
     native_lock.touch()
-    monkeypatch.setattr(profile, "_native_profile_occupied", lambda path, backend: True)
+    monkeypatch.setattr(profile, "_native_profile_occupied", lambda path: True)
     with pytest.raises(BrowserRuntimeFailure) as error:
         open_browser_context(config)
     assert error.value.kind == "browser_profile_external_occupancy"
     assert native_lock.exists()
-    monkeypatch.setattr(
-        profile, "_native_profile_occupied", lambda path, backend: False
-    )
+    monkeypatch.setattr(profile, "_native_profile_occupied", lambda path: False)
     manager, _ = open_browser_context(config)
     manager.close()
 

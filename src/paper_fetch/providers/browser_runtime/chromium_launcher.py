@@ -174,7 +174,6 @@ async def _serve(root: Path, settings: dict) -> None:
             "--remote-debugging-port=0",
         ],
         additional_args={
-            "executable_path": settings["executable_path"],
             "accept_downloads": True,
             "ignore_https_errors": False,
             "permissions": [],

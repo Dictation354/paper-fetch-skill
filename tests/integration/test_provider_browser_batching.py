@@ -8,8 +8,6 @@ from paper_fetch.providers import _tandf_html
 from paper_fetch.providers._ieee_asset_recovery import _IeeeArticleImageFetcher
 from tests.support.offline_chromium import prepared_browser
 
-pytestmark = pytest.mark.usefixtures("chromium_policy")
-
 
 @pytest.mark.browser
 def test_ieee_index_follows_navigation_and_exact_original_urls(monkeypatch):
@@ -86,8 +84,6 @@ def test_wiley_runtime_original_binds_only_its_own_mathml(monkeypatch):
 
     with prepared_browser(monkeypatch, main_world_eval=True) as browser:
         page = browser.new_page()
-        # The Byparr context identifies Camoufox for reads of page-owned MathJax.
-        page.context._paper_fetch_navigator = Mock(diagnostics={"engine": "camoufox"})
         page.set_content(
             '<article><mjx-container id="a"></mjx-container><mjx-container id="b"></mjx-container></article><script>window.MathJax={startup:{document:{getMathItemsWithin:()=>[{typesetRoot:document.querySelector("#a"),math:"<math><mi>x</mi></math>"},{typesetRoot:document.querySelector("#b"),math:"x+1"}]}}}</script>'
         )

@@ -19,7 +19,7 @@ from paper_fetch.providers.browser_runtime.api import probe_runtime_status
 from paper_fetch.runtime import RuntimeContext
 from tests.support.arxiv_browser_replay import abstract_html
 
-pytestmark = [pytest.mark.browser, pytest.mark.native_browser_policy]
+pytestmark = [pytest.mark.browser]
 
 
 @pytest.fixture

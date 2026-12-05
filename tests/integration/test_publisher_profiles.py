@@ -24,8 +24,6 @@ from paper_fetch.providers.browser_runtime.types import BrowserRuntimeFailure
 from paper_fetch.runtime import RuntimeContext
 from tests.support.publisher_profiles import NativeProfileDouble
 
-pytestmark = pytest.mark.usefixtures("chromium_policy")
-
 
 @pytest.fixture
 def config(tmp_path):
@@ -61,7 +59,7 @@ def test_same_directory_threads_queue_and_different_publishers_do_not(
             replace(
                 config,
                 provider="aip",
-                user_data_dir=config.user_data_dir.parent / "aip-camoufox",
+                user_data_dir=config.user_data_dir.parent / "aip-chromium",
             )
         )
         other.close()

@@ -267,7 +267,7 @@ Copernicus 的 HTML、XML 和 PDF 共用 240 秒的 HTTP 总预算。PDF 下载�
 
 ## Browser 登录态
 
-Linux 和 Windows x86_64 的浏览器路线使用 Byparr + Invisible，macOS 和 ARM64 使用 Scrapling Chromium。运行 `paper-fetch doctor --catalog` 查看当前环境的配置。
+浏览器路线使用 Scrapling Chromium。运行 `paper-fetch doctor --catalog` 查看当前环境的配置。
 
 所有浏览器路线使用配置解析后的实际 profile 路径作为资源键，展开用户目录、解析符号链接并按平台规范化大小写。不同 profile 可并行，同 profile 在批内与跨进程排队。等待者让出执行名额，不阻塞其他空闲 profile；HTTP/API 不申请 profile 资源，出版社限流独立保留。页面预算在取得锁后建立，同一请求内重用、页面重试及 fallback 共用剩余预算；HTTP 时限独立。
 

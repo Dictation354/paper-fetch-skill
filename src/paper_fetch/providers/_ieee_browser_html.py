@@ -101,7 +101,7 @@ def fetch_ieee_browser_html_payload(
     runtime_config: BrowserRuntimeConfig,
     extraction_assets: IeeeAssetExtractor,
 ) -> RawFulltextPayload:
-    PlaywrightTimeoutError = _playwright_timeout_error(runtime_config)
+    PlaywrightTimeoutError = _playwright_timeout_error()
     payload_request = IeeeBrowserPayloadRequest(
         provider_name=provider_name,
         landing_attempt=landing_attempt,

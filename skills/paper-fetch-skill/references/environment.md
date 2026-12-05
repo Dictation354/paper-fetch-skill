@@ -2,7 +2,7 @@
 
 优先使用已有 CLI 和用户指定配置。入口发现见 [CLI 工作流](cli-workflow.md#入口发现)。配置位置通常为 `~/.config/paper-fetch/.env`；`PAPER_FETCH_ENV_FILE` 可指定现有环境文件。
 
-Linux 和 Windows x86_64 使用 Byparr + Invisible，认证、预检和抓取共用历史 Firefox 目录 `publisher-browser-profiles/<provider>/`。macOS 和 ARM64 使用 Scrapling Chromium，profile 位于该目录下的 `chromium/`。
+当前源码使用 Scrapling Chromium。认证、预检和抓取共用 `publisher-browser-profiles/<provider>/chromium/`。
 
 普通抓取按需准备浏览器 runtime，同批共享准备结果。浏览器任务按展开用户目录、解析符号链接及平台大小写规范化后的实际 profile 路径协调；纯 HTTP/API 请求不申请该资源。队列可取消且无超时，页面预算在取得使用权后建立，重试和 fallback 共用剩余预算。
 

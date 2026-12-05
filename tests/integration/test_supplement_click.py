@@ -38,7 +38,7 @@ from tests.support.local_http import local_responses as local_responses
 from tests.support.offline_chromium import prepared_browser
 from tests.support.transport import configure_stream_transport
 
-pytestmark = [pytest.mark.browser, pytest.mark.usefixtures("chromium_policy")]
+pytestmark = [pytest.mark.browser]
 
 
 @pytest.fixture(autouse=True)

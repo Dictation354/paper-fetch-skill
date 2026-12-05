@@ -15,8 +15,6 @@ from paper_fetch.providers.browser_runtime import (
 )
 from tests.support.offline_chromium import prepared_browser
 
-pytestmark = pytest.mark.usefixtures("chromium_policy")
-
 
 @pytest.mark.browser
 @pytest.mark.parametrize("scenario", ["replacement", "next_candidate", "denied"])

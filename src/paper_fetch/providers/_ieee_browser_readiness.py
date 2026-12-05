@@ -21,14 +21,9 @@ from .base import ProviderFailure
 from .browser_runtime import BrowserRuntimeConfig, BrowserRuntimeFailure
 
 
-def _playwright_timeout_error(runtime_config: BrowserRuntimeConfig) -> type[Exception]:
+def _playwright_timeout_error() -> type[Exception]:
     try:
-        if runtime_config.backend == "byparr":
-            from invisible_playwright.sync_api import (
-                TimeoutError as PlaywrightTimeoutError,
-            )
-        else:
-            from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+        from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
     except Exception as exc:  # pragma: no cover - missing dependency deployment
         raise ProviderFailure(
             ERROR,

@@ -72,6 +72,7 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         contract["browser"]["system_chrome_required"] = True
         contract["browser"]["runtime_bundle_built_in"] = True
         contract["browser"]["python_requirements"] = ["scrapling>=0.5.2"]
+        contract["browser"]["executable_env"] = "PLAYWRIGHT_BROWSERS_PATH"
         contract["browser"]["controller_lifetime"] = "marker"
         contract["browser"]["article_page_handoff"] = "shared"
         contract["browser"]["headless_batch_context_handoff"] = "shared"
@@ -91,6 +92,9 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         self.assertIn("browser.python_requirements must match the pinned", diagnostic)
         self.assertIn("browser.system_chrome_required must be false", diagnostic)
         self.assertIn("browser.runtime_bundle_built_in must be false", diagnostic)
+        self.assertIn(
+            "browser.executable_env must be 'SCRAPLING_EXECUTABLE_PATH'", diagnostic
+        )
         self.assertIn("browser.controller_lifetime must be 'private_pipe'", diagnostic)
         self.assertIn(
             "browser.article_page_handoff must be 'request_owner_thread'", diagnostic

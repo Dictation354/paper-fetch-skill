@@ -16,8 +16,6 @@ from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow import supplementary
 from tests.support.supplementary import DOI, html_page
 
-pytestmark = pytest.mark.usefixtures("chromium_policy")
-
 
 @pytest.fixture
 def supplementary_server(monkeypatch, request):

@@ -1,4 +1,4 @@
-"""Real Camoufox contracts for Wiley's serial image navigation."""
+"""Real Chromium contracts for Wiley's serial image navigation."""
 
 from pathlib import Path
 from unittest.mock import Mock
@@ -16,9 +16,6 @@ from paper_fetch.runtime import RuntimeContext
 from tests.support.offline_chromium import prepared_browser
 from tests.support.transport import configure_stream_transport
 from tests.support.wiley_page_assets import figure, formula, png_bytes
-
-pytestmark = pytest.mark.usefixtures("chromium_policy")
-
 
 ROOT = "https://example.test"
 ARTICLE = ROOT + "/article"

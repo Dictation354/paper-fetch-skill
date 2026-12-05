@@ -388,7 +388,6 @@ class BrowserWorkflowClient(ProviderClient):
                 occupied = (
                     self.name == "science"
                     and bootstrap.runtime is not None
-                    and bootstrap.runtime.backend == "scrapling"
                     and bootstrap.html_failure_reason
                     == BROWSER_PROFILE_EXTERNAL_OCCUPANCY
                 )
@@ -649,7 +648,6 @@ class BrowserWorkflowClient(ProviderClient):
                 context=context,
             )
             self.deps.ensure_runtime_ready(runtime)
-        scrapling_backend = runtime is not None
         asset_download_concurrency = resolve_asset_download_concurrency(context.env)
         recovery = BrowserAssetRecoveryContext(
             runtime=runtime,
@@ -674,7 +672,7 @@ class BrowserWorkflowClient(ProviderClient):
             "transport": self.transport,
             "asset_download_concurrency": asset_download_concurrency,
             "figure_page_fetcher_factory": _MemoizedFigurePageFetcher,
-            "serial_browser_assets": scrapling_backend,
+            "serial_browser_assets": runtime is not None,
         }
         image_fetcher_factory = (
             (lambda **_request: None)

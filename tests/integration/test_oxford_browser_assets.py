@@ -24,7 +24,6 @@ SUPPLEMENT = b"PK\x03\x04Oxford replay attachment"
 
 
 @pytest.mark.browser
-@pytest.mark.usefixtures("chromium_policy")
 def test_oxford_browser_asset_recovery_follows_only_official_hops(tmp_path):
     env = {
         "PAPER_FETCH_BROWSER_BINARY_PATH": str(prepared_executable()),
