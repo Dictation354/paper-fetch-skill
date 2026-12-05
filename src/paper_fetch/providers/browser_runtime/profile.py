@@ -38,6 +38,19 @@ def profile_path(config: BrowserRuntimeConfig) -> Path:
     return Path(os.path.normcase(str(Path(path).expanduser().resolve())))
 
 
+def browser_launch_key(config: BrowserRuntimeConfig) -> tuple[Any, ...]:
+    return (
+        config.provider,
+        config.backend,
+        profile_path(config),
+        config.headless,
+        config.binary_path,
+        config.browser_cache_dir,
+        config.component_cache_dir,
+        config.user_agent,
+    )
+
+
 def _metadata(path: Path) -> dict[str, Any]:
     file = path / METADATA_FILENAME
     if not file.exists():
@@ -414,6 +427,59 @@ class PublisherProfileManager:
             )
         return digest
 
+    def detach_request(self) -> None:
+        """Retain the native profile lease after finishing the item's pages."""
+        self._assert_owner()
+        self.refresh()
+        # Keep Firefox running while all pages that saw this item are closed.
+        blank = self.context.new_page()
+        for page in self.context.pages:
+            if page is not blank:
+                page.close()
+        self._finish_execution()
+        self.runtime_context = None
+        assert self.manager is not None
+        self.manager.runtime_context = None
+
+    def attach_request(
+        self, config: BrowserRuntimeConfig, runtime_context: Any
+    ) -> None:
+        self._assert_owner()
+        self.config = config
+        self.runtime_context = runtime_context
+        assert self.manager is not None
+        self.manager.config = config
+        self.manager.runtime_context = runtime_context
+        self.diagnostics.update(profile_queue_seconds=0.0, context_reused=True)
+        self.diagnostics.pop("browser_execution_seconds", None)
+        self.manager.reset_request_diagnostics()
+        self.execution_started_at = time.monotonic()
+        runtime_context.start_browser_budget(
+            (config.browser_budget_ms or config.timeout_ms) / 1000
+        )
+        runtime_context.report_progress(
+            "stage",
+            stage="executing_browser",
+            profile=str(self.path),
+            queue_seconds=0.0,
+            slot_queue_seconds=0.0,
+            context_reused=True,
+        )
+
+    def _finish_execution(self) -> None:
+        if self.execution_started_at is None:
+            return
+        elapsed = time.monotonic() - self.execution_started_at
+        self.diagnostics["browser_execution_seconds"] = elapsed
+        if self.runtime_context is not None:
+            self.runtime_context.report_progress(
+                "stage",
+                stage="browser_finished",
+                execution_seconds=elapsed,
+                queue_seconds=self.diagnostics.get("profile_queue_seconds", 0),
+            )
+        self.execution_started_at = None
+
     def close(self) -> None:
         self._assert_owner()
         try:
@@ -430,19 +496,7 @@ class PublisherProfileManager:
                 _atomic_write_json(self.path / METADATA_FILENAME, self.metadata)
         finally:
             try:
-                if self.execution_started_at is not None:
-                    elapsed = time.monotonic() - self.execution_started_at
-                    self.diagnostics["browser_execution_seconds"] = elapsed
-                    if self.runtime_context is not None:
-                        self.runtime_context.report_progress(
-                            "stage",
-                            stage="browser_finished",
-                            execution_seconds=elapsed,
-                            queue_seconds=self.diagnostics.get(
-                                "profile_queue_seconds", 0
-                            ),
-                        )
-                    self.execution_started_at = None
+                self._finish_execution()
             finally:
                 self.manager = None
                 self.context = None

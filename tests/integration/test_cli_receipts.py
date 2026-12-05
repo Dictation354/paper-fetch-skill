@@ -160,6 +160,19 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(
     assert receipt["doi"] == doi and receipt["index"] == 5
     assert json.loads(Path(receipt["manifest_path"]).read_text())["schema_version"] == 3
 
+    from paper_fetch.delivery import lookup as lookup_delivery
+
+    original_parse = lookup_delivery.parse_manifest_record
+    validated = []
+
+    def parse_candidate(data):
+        validated.append(data["acceptance"]["identity"]["doi"])
+        return original_parse(data)
+
+    monkeypatch.setattr(lookup_delivery, "parse_manifest_record", parse_candidate)
+    assert lookup_delivery.lookup_receipt(doi, (project,)) == receipt
+    assert validated == [doi]
+
     queries = tmp_path / "queries.txt"
     command = [
         sys.executable,

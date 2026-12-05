@@ -271,6 +271,7 @@ def validate_contract(
         "profile_subdirectory": policy.CHROMIUM_PROFILE_SUBDIRECTORY,
         "controller_lifetime": "private_pipe",
         "article_page_handoff": "request_owner_thread",
+        "headless_batch_context_handoff": "two_serial_requests_owner_thread",
         "fulltext_default_seconds": runpy.run_path(
             str(repo_root / "src" / "paper_fetch" / "timeouts.py")
         )["DEFAULT_FULLTEXT_TIMEOUT_SECONDS"],

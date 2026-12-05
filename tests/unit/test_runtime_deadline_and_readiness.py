@@ -9,6 +9,7 @@ from paper_fetch.providers.browser_runtime.readiness import (
 )
 from paper_fetch.providers.browser_runtime.types import BrowserHtmlReadiness
 from paper_fetch.providers.browser_workflow.fetchers import readiness
+from paper_fetch.providers.science import SCIENCE_BROWSER_PROFILE
 from paper_fetch.runtime import RuntimeContext
 
 
@@ -158,15 +159,31 @@ def test_wiley_body_readiness_requires_two_identical_ready_fingerprints(
 
 
 @pytest.mark.parametrize(
-    ("body_at", "request_budget", "expected_ready", "expected_elapsed"),
+    (
+        "profile",
+        "selector",
+        "body_at",
+        "request_budget",
+        "expected_ready",
+        "expected_elapsed",
+    ),
     [
-        (57.0, 120.0, True, 57.75),
-        (100.0, 120.0, False, 90.0),
-        (57.0, 30.0, False, 30.0),
+        (AIP_BROWSER_PROFILE, ".widget-ArticleFulltext", 57.0, 120.0, True, 57.75),
+        (AIP_BROWSER_PROFILE, ".widget-ArticleFulltext", 100.0, 120.0, False, 90.0),
+        (AIP_BROWSER_PROFILE, ".widget-ArticleFulltext", 57.0, 30.0, False, 30.0),
+        (SCIENCE_BROWSER_PROFILE, "#bodymatter", 39.0, 120.0, True, 39.75),
+        (SCIENCE_BROWSER_PROFILE, "#bodymatter", 61.0, 120.0, False, 60.0),
+        (SCIENCE_BROWSER_PROFILE, "#bodymatter", 39.0, 30.0, False, 30.0),
     ],
 )
-def test_aip_readiness_waits_for_slow_body_within_remaining_budget(
-    monkeypatch, body_at, request_budget, expected_ready, expected_elapsed
+def test_provider_readiness_waits_for_slow_body_within_remaining_budget(
+    monkeypatch,
+    profile,
+    selector,
+    body_at,
+    request_budget,
+    expected_ready,
+    expected_elapsed,
 ) -> None:
     clock = [10.0]
 
@@ -175,7 +192,7 @@ def test_aip_readiness_waits_for_slow_body_within_remaining_budget(
             ready = clock[0] - 10.0 >= body_at
             return {
                 "ready": ready,
-                "selector": ".widget-ArticleFulltext" if ready else None,
+                "selector": selector if ready else None,
                 "textLength": 4200 if ready else 0,
                 "paragraphCount": 4 if ready else 0,
                 "headingCount": 1 if ready else 0,
@@ -189,14 +206,14 @@ def test_aip_readiness_waits_for_slow_body_within_remaining_budget(
     trace = {}
     result = wait_for_browser_html_readiness(
         Page(),
-        publisher="aip",
+        publisher=profile.name,
         readiness=BrowserHtmlReadiness(wait_for_article_body=True),
         wait_seconds=8,
         timeout_ms=int((request_budget + 10.0) * 1000),
         request_started=0.0,
         runtime_context=None,
         candidate_trace=trace,
-        readiness_timeout_seconds=AIP_BROWSER_PROFILE.policy.html_readiness_budget_seconds,
+        readiness_timeout_seconds=profile.policy.html_readiness_budget_seconds,
     )
 
     assert result.ready is expected_ready

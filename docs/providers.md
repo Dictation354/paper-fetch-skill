@@ -211,8 +211,7 @@ resolve DOI / landing URL
 `oxfordacademic` 按 Oxford Academic 的 DOI prefix/domain 路由，使用直接 HTTP 获取文章 HTML，主文不足时尝试 PDF。PDF 回退失败后仍可交付已确认的摘要、章节和书目并报告非全文。此路线不要求浏览器或 publisher API key。HTML/PDF 成功分别公开
 `oxfordacademic_html` / `oxfordacademic_pdf`。
 
-HTML 资产复用共享 Silverchair 下载器：`none` 不下载，`body` 下载正文 figure/formula，
-`all` 再包含明确 supplementary；direct-first 下载校验响应后将成功链接改写为本地路径。
+HTML 资产复用共享 Silverchair 下载器。`none` 不下载，`body` 下载正文图件和公式，`all` 再包含已识别的附件。随正文抓取时先直连，符合回退条件的官方候选才会由所属线程通过浏览器请求。每次浏览器重定向都须通过 `academic.oup.com` 和 `oup.silverchair-cdn.com` 域名检查，签名参数完整保留。明确拒绝和限流沿用现有失败处理，下载结果通过资产预算、文件类型和对象归属校验后改写为本地路径。
 `.dataSuppLink` 附件区排除正文 PDF 和非 HTTP(S) 导航；正文对同一 CDN 文件的引用按忽略签名的文件身份匹配附件栏条目，下载仍使用完整 URL。附件栏中的独立源记录各自保留。PDF 使用稳定 article-pdf 候选，只接受已验证 PDF；
 `body|all` 且允许落盘时导出 PDF 正文图片。
 
@@ -562,6 +561,7 @@ CLI、Python API 当前默认值如下：
 - `downloadSupplement` query 中的 `file`、`filename`、`attachment`、`download` 优先作为真实文件名。
 - 布尔型 `download=true` 不作为文件名。
 - AIP 本站 `/article-supplement/.../zip/...` 提供 `.zip` 文件名提示；Taylor & Francis 从已识别的 `downloadSupplement` URL 的 `file` 参数提供文件名提示。均复用现有安全命名与落盘逻辑。
+- Taylor & Francis 按原始页面的附件控件锚点合并正文记录与下载结果。多个控件共用一个 URL 时各自保留记录。
 - AMS 补充范围包含正文明确引用的本篇 `/supplemental/.../{article}.xml/...` 附件，并在下载前按 URL 合并重复引用。
 - `science` / `pnas` supplementary 只从真实 supplementary / supporting section 子树抽取。
 - `science` / `pnas` 只保留 publisher `/doi/suppl/.../suppl_file/...` 附件。
@@ -865,7 +865,7 @@ Wiley、AMS 等 provider 的显式 profile 变量由[浏览器后端说明](brow
 - AIP 直接进入正常 HTML attempt，正文 readiness 最长等待 90 秒，并受请求剩余总预算限制；正文连续两次轮询稳定后提前结束等待。仅当最终页面为 `pubs.aip.org/crawlprevention/governor` 且标题或可见正文同时出现 `Validate User` / `not a robot` / `不是机器人` 证据时，立即结束正文轮询，记录 readiness `blocked` 与 `cloudflare_challenge`，沿用页面诊断和候选处理；headed/headless 规则相同。短暂的 `Just a moment…` 和单独 HTTP 403 仍继续等待。超时后保留 readiness timeout 诊断并验收最后 HTML，后续 PDF 路线继续使用剩余预算；同步浏览器调用可能使实际耗时超出预算。不启用媒体拦截或 Adzerk/Crossmark 空脚本替换，统一使用 AIP 独立原生持久目录和同 context。
 - Wiley 优先尝试已验证的 `/doi/{doi}`。导航返回 401/403 时继续执行有界正文 readiness 和 DOI/阻断信号复核；未确认的候选保持 fail closed 并继续下一 URL，已确认候选还须通过 Markdown/全文 availability，且始终保留真实 HTTP 状态。Science 正文导航阻断 image/font/media。
 - Science 与 PNAS 的最终状态取自当前候选中最新、已完成且与当前 URL、出版社域名和目标 DOI 匹配的主框架导航响应；初始响应保留在 trace 中，iframe、未完成或无关响应不能覆盖文章状态。
-- Science 直接进入单次正常 HTML attempt。使用请求剩余预算等待引用并展开 bibliography 的可见引用控件，引用完整时立即返回；预算耗尽后仍缺正文引用目标时记录 `reference_targets_missing` 和缺失 ID，统一 acceptance 为降级，不能将前几条引用当作完整书目。 完成条件按实际引用目标 ID 及当前候选列表中非空、可抽取的引用文本判断，ID 先到、空节点或仅含链接工具的节点不算完成，也不按列表长度推断编号。每轮合并读取引用与控件状态，未变化的引用片段复用已有文本判定，已选候选不会因序列化丢失祖先而被二次筛选；diagnostics 保留节点数并追加可抽取数、空引用 ID、缺失目标和准备预算。
+- Science 直接进入单次正常 HTML attempt。每个候选的正文就绪预算为 60 秒，受请求剩余时间约束，正文连续两次轮询稳定后立即继续。随后使用请求剩余预算等待引用并展开 bibliography 的可见引用控件，引用完整时立即返回；预算耗尽后仍缺正文引用目标时记录 `reference_targets_missing` 和缺失 ID，统一 acceptance 为降级，不能将前几条引用当作完整书目。完成条件按实际引用目标 ID 及当前候选列表中非空、可抽取的引用文本判断，ID 先到、空节点或仅含链接工具的节点不算完成，也不按列表长度推断编号。每轮合并读取引用与控件状态，未变化的引用片段复用已有文本判定，已选候选不会因序列化丢失祖先而被二次筛选；diagnostics 保留节点数并追加可抽取数、空引用 ID、缺失目标和准备预算。
 - Royal Society 的 Silverchair `.widget-ArticleFulltext .article-body`、`.widget-ArticleFulltext`、`.article-body` 与 `.article-content` 用于正文 readiness 判定，正文出现后即可继续。
 - 快速 HTML attempt 已确认同篇正文付费墙时直接停止；其他 challenge/access-boundary 失败在保守重试随后耗尽共享 deadline 时，最终保留首个稳定 reason code，并把重试 timeout 与两轮 attempt 写入 diagnostics；不会用后续超时覆盖可执行的 `auth`/entitlement 结论。
 - browser HTML fast path 失败后的正常重试复用首轮内存 `BrowserContextSeed` 中与目标 provider 匹配的 cookies，并复用原生 profile；诊断保留两轮状态、HTTP status、DOM readiness 和脱敏页面形态。

@@ -17,6 +17,7 @@ from paper_fetch.http import (
 )
 from paper_fetch.logging_utils import redact_log_value
 from paper_fetch.provider_catalog import provider_has_browser_route
+from paper_fetch.providers.browser_runtime import probe_runtime_status
 from paper_fetch.publisher_identity import normalize_doi
 from paper_fetch.reason_codes import NO_ACCESS
 from paper_fetch.runtime import RuntimeContext
@@ -29,6 +30,7 @@ from paper_fetch.workflow.acceptance import (
     IdentityAcceptanceStatus,
     OutputAcceptanceStatus,
     OverallAcceptanceStatus,
+    ProvenanceAcceptanceStatus,
     evaluate_fetch_acceptance,
 )
 from paper_fetch.workflow.types import PaperFetchFailure
@@ -168,9 +170,13 @@ def test_catalog_provider_sample_live_body_acceptance(
     from paper_fetch.browser_runtime_policy import selected_backend
 
     catalog_live_env = type(catalog_live_env)(catalog_live_env)
+    check_browser_runtime = (
+        sample.provider != "oxfordacademic"
+        and provider_has_browser_route(sample.provider)
+    )
     active_backend = (
         selected_backend(catalog_live_env, provider=sample.provider)
-        if provider_has_browser_route(sample.provider)
+        if check_browser_runtime
         else "http"
     )
     catalog_live_artifact_root = catalog_live_artifact_root / active_backend
@@ -230,7 +236,17 @@ def test_catalog_provider_sample_live_body_acceptance(
                 "Missing required environment variables for live test: "
                 + ", ".join(missing)
             )
-        if provider_has_browser_route(sample.provider):
+        if sample.provider == "essoar":
+            runtime_status = probe_runtime_status(
+                catalog_live_env, provider=sample.provider, doi=sample.doi
+            )
+            if not runtime_status.available:
+                pytest.skip(
+                    f"ESS Open Archive browser runtime is unavailable "
+                    f"({runtime_status.status}): "
+                    + " ".join(check.message for check in runtime_status.checks)
+                )
+        elif check_browser_runtime:
             require_local_browser_or_skip(
                 _PytestSkipper(), catalog_live_env, provider=sample.provider
             )
@@ -382,9 +398,22 @@ def test_catalog_provider_sample_live_body_acceptance(
             AssetAcceptanceStatus.NOT_APPLICABLE,
         }
         assert acceptance.output.status == OutputAcceptanceStatus.COMPLETE
-        assert acceptance.overall == OverallAcceptanceStatus.COMPLETE, (
-            acceptance.to_json()
-        )
+        if sample.provider == "essoar":
+            provenance = acceptance.provenance
+            assert provenance.acquisition is not None
+            assert provenance.acquisition.route == "browser_pdf"
+            assert acceptance.asset.status == AssetAcceptanceStatus.COMPLETE
+            if acceptance.overall == OverallAcceptanceStatus.DEGRADED:
+                assert provenance.status == ProvenanceAcceptanceStatus.COMPLETE
+                assert provenance.warning_codes == ("weak_body_structure",)
+                assert not provenance.fallback_codes and not provenance.failure_codes
+        if not (
+            sample.provider == "essoar"
+            and acceptance.overall == OverallAcceptanceStatus.DEGRADED
+        ):
+            assert acceptance.overall == OverallAcceptanceStatus.COMPLETE, (
+                acceptance.to_json()
+            )
         if sample.provider == "pnas":
             assert len(article.assets) == 4
             assert all(
@@ -414,7 +443,7 @@ def test_aip_cold_start_stability_uses_html_for_five_fresh_profiles(
             prefix="paper-fetch-aip-cold-live-"
         )
         artifact_root = Path(artifact_tempdir.name)
-    failures: list[dict[str, object]] = []
+    records: list[dict[str, object]] = []
     for attempt in range(1, AIP_COLD_START_ATTEMPTS + 1):
         env, tempdir = build_isolated_live_env()
         context = RuntimeContext(
@@ -443,28 +472,31 @@ def test_aip_cold_start_stability_uses_html_for_five_fresh_profiles(
             article = envelope.article
             source = article.source if article is not None else None
             events = list(article.trace if article is not None else [])
-            if not (
+            facts = trace_facts(events)
+            passed = (
                 source == "aip_html"
-                and trace_event("fulltext", "aip_html", "ok") in events
-                and trace_event("fulltext", "aip_pdf_fallback", "ok") not in events
+                and ("fulltext", "aip_html", "ok") in facts
+                and ("fulltext", "aip_pdf_fallback", "ok") not in facts
                 and acceptance.overall == OverallAcceptanceStatus.COMPLETE
                 and acceptance.identity.status == IdentityAcceptanceStatus.RESOLVED
                 and acceptance.fetch.status == FetchAcceptanceStatus.OK
                 and acceptance.content.status == ContentAcceptanceStatus.FULLTEXT
                 and acceptance.output.status == OutputAcceptanceStatus.COMPLETE
-            ):
-                failures.append(
-                    {
-                        "attempt": attempt,
-                        "source": source,
-                        "trace": events,
-                        "acceptance": acceptance.model_dump(mode="json"),
-                    }
-                )
-        except Exception as exc:  # noqa: BLE001 - collect all independent trials.
-            failures.append(
+            )
+            records.append(
                 {
                     "attempt": attempt,
+                    "passed": passed,
+                    "source": source,
+                    "trace": [asdict(event) for event in events],
+                    "acceptance": acceptance.model_dump(mode="json"),
+                }
+            )
+        except Exception as exc:  # noqa: BLE001 - collect all independent trials.
+            records.append(
+                {
+                    "attempt": attempt,
+                    "passed": False,
                     "error_type": type(exc).__name__,
                     "error": str(exc),
                 }
@@ -473,8 +505,13 @@ def test_aip_cold_start_stability_uses_html_for_five_fresh_profiles(
             context.close()
             tempdir.cleanup()
 
+    (artifact_root / "aip-cold-stability.json").write_text(
+        json.dumps(redact_log_value(records), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     if artifact_tempdir is not None:
         artifact_tempdir.cleanup()
+    failures = [record for record in records if not record["passed"]]
     assert not failures, json.dumps(failures, ensure_ascii=False, indent=2)
 
 

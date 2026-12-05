@@ -818,20 +818,25 @@ def test_nature_body_all_scope_downloads_and_missing_evidence(tmp_path):
             )
 
 
-def test_article_fallback_replaces_only_inline_table_title(monkeypatch):
+def test_article_fallback_replaces_only_inline_table_title():
     from paper_fetch.providers._springer_markdown import extract_html_payload
 
     url = "https://www.nature.com/articles/example"
     html = """<article><section><h2>Results</h2><div class="c-article-table"><figure>
     <figcaption class="c-article-table__figcaption">Table 1. Calibration<p>Independent table note.</p></figcaption>
-    <a data-test="table-link" href="/tables/1">Full size table</a></figure></div></section></article>"""
-    client = springer_provider.SpringerClient(FakeTransport({}), {})
-
-    def render(url, **kwargs):
-        assert kwargs["fallback_caption"] == "Calibration"
-        return "**Table 1.** Calibration\n\n| Value |\n| --- |\n| 12 |", None, None
-
-    monkeypatch.setattr(client, "_render_table_page_markdown", render)
+    <a data-test="table-link" href="/articles/example/tables/1">Full size table</a></figure></div></section></article>"""
+    table_url = f"{url}/tables/1"
+    transport = FakeTransport(
+        {
+            table_url: {
+                "url": table_url,
+                "status_code": 200,
+                "headers": {},
+                "body": b"<table><tr><th>Value</th></tr><tr><td>12</td></tr></table>",
+            }
+        }
+    )
+    client = springer_provider.SpringerClient(transport, {})
     with RuntimeContext(env={}, transport=client.transport) as context:
         prepared, _, _ = client._prepare_html_with_inline_tables(
             html, url, context=context
@@ -842,4 +847,4 @@ def test_article_fallback_replaces_only_inline_table_title(monkeypatch):
             output.count("Calibration") == output.count("Independent table note.") == 1
         )
         assert output.index("Calibration") < output.index("Independent table note.")
-    assert "| 12 |" in output
+    assert any(line.strip("| ").strip() == "12" for line in output.splitlines())

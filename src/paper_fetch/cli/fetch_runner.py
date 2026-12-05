@@ -51,6 +51,8 @@ from ..manifest_writer import (
 )
 from ..models.schema import FetchEnvelope
 from ..providers.base import ProviderFailure
+from ..providers.browser_runtime.api import load_runtime_config
+from ..providers.browser_runtime.profile import browser_launch_key
 from ..reason_codes import ERROR, RATE_LIMITED
 from ..runtime import RuntimeContext
 from ..service import FetchStrategy, PaperFetchFailure, fetch_paper, resolve_paper
@@ -68,6 +70,7 @@ from ..workflow.batch_runner import (
     BatchFailure,
     BatchItemResult,
     BatchItemStatus,
+    reserve_batch_peer,
     run_batch,
 )
 from ..workflow.batch_session import BatchExecutionSession
@@ -107,6 +110,24 @@ from .manifest_io import (
     write_output,
 )
 from .progress import FetchProgress, _cooperative_batch_cancel
+
+# Providers that passed the per-source session and delivery comparison.
+_BATCH_BROWSER_HANDOFF_PROVIDERS = frozenset(
+    {
+        "aip",
+        "ams",
+        "annualreviews",
+        "arxiv",
+        "elsevier",
+        "essoar",
+        "ieee",
+        "iop",
+        "mdpi",
+        "pnas",
+        "tandf",
+        "wiley",
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -251,6 +272,7 @@ def run_single_fetch(
     transport: Any = None,
     cancel_check: Callable[[], bool] | None = None,
     context: RuntimeContext | None = None,
+    before_delivery: Callable[[FetchEnvelope], None] | None = None,
 ) -> SingleFetchResult:
     """Run one complete fetch/output transaction in one runtime context."""
 
@@ -275,6 +297,7 @@ def run_single_fetch(
                 transport=transport,
                 cancel_check=cancel_check,
                 context=active_context,
+                before_delivery=before_delivery,
             )
     finally:
         request_cancel_check.reset(token)
@@ -291,6 +314,7 @@ def _run_single_fetch_with_context(
     transport: Any = None,
     cancel_check: Callable[[], bool] | None = None,
     context: RuntimeContext,
+    before_delivery: Callable[[FetchEnvelope], None] | None = None,
 ) -> SingleFetchResult:
     del runtime_env, transport, cancel_check
     plan = options.output_plan
@@ -327,6 +351,8 @@ def _run_single_fetch_with_context(
             context=context,
         )
         context.raise_if_cancelled()
+        if before_delivery is not None:
+            before_delivery(envelope)
         if options.prefer_cache and not cache_hit:
             FetchCache(
                 output_dir,
@@ -477,6 +503,8 @@ def _run_batch_item(
     runtime_env: Mapping[str, str],
     context: RuntimeContext,
     deps: ManifestBuilderDependencies,
+    before_delivery: Callable[[FetchEnvelope], None] | None = None,
+    handoff: Callable[[], None] | None = None,
 ) -> CliFetchOutcome:
     started_at = deps.clock()
     try:
@@ -487,7 +515,10 @@ def _run_batch_item(
             output_dir=output_dir,
             runtime_env=runtime_env,
             context=context,
+            before_delivery=before_delivery,
         )
+        if handoff is not None:
+            handoff()
     except Exception as exc:  # noqa: BLE001 - every batch input gets a terminal record.
         return CliFetchOutcome(
             started_at=started_at,
@@ -931,17 +962,72 @@ def run_batch_fetch(
                         with records_lock:
                             records[fanout_item.index] = record
 
-                fetch_queued_at = time.monotonic()
-                run_result = run_batch(
-                    scheduled_items,
-                    lambda item: _run_batch_item(
+                browser_keys = {}
+                if options.target == "paper" and options.artifact_mode != "all":
+                    for item in scheduled_items:
+                        if (
+                            item.lane_key not in _BATCH_BROWSER_HANDOFF_PROVIDERS
+                            or not item.canonical_doi
+                        ):
+                            continue
+                        try:
+                            config = load_runtime_config(
+                                runtime_env,
+                                provider=item.lane_key,
+                                doi=item.canonical_doi,
+                            )
+                        except ProviderFailure:
+                            continue
+                        if config.headless:
+                            browser_keys[item.index] = browser_launch_key(config)
+
+                def fetch_item(item: CliBatchItem) -> CliFetchOutcome:
+                    context = item_contexts[item.index]
+                    launch_key = browser_keys.get(item.index)
+                    reserve = reserve_batch_peer.get()
+                    peer: int | None = None
+
+                    def before_delivery(envelope: FetchEnvelope) -> None:
+                        nonlocal peer
+                        if (
+                            reserve is not None
+                            and envelope.quality.has_fulltext
+                            and launch_key is not None
+                            and context._browser_sessions.can_handoff(launch_key)
+                        ):
+                            peer = reserve(False)
+                        if peer is None:
+                            context.close_browser()
+
+                    def handoff() -> None:
+                        if (
+                            peer is not None
+                            and reserve is not None
+                            and not context.cancelled
+                            and reserve(True) == peer
+                        ):
+                            next_index = scheduled_items[peer].index
+                            context._browser_sessions.handoff(
+                                context, item_contexts[next_index]
+                            )
+
+                    return _run_batch_item(
                         item,
                         options=options,
                         output_dir=output_dir,
                         runtime_env=runtime_env,
-                        context=item_contexts[item.index],
+                        context=context,
                         deps=deps,
-                    ),
+                        before_delivery=before_delivery
+                        if launch_key is not None
+                        else None,
+                        handoff=handoff if launch_key is not None else None,
+                    )
+
+                fetch_queued_at = time.monotonic()
+                run_result = run_batch(
+                    scheduled_items,
+                    fetch_item,
                     max_workers=command.batch_concurrency,
                     lane_key=lambda item: item.lane_key,
                     lane_limits=lambda lane: provider_lane_limit(
@@ -952,6 +1038,7 @@ def run_batch_fetch(
                     result_classifier=_classify_batch_outcome,
                     cancel_event=cancel_event,
                     pause_event=pause_event,
+                    pair_key=lambda item: browser_keys.get(item.index),
                     item_cancel_check=(
                         (lambda item: item_contexts[item.index].cancelled)
                         if controlled

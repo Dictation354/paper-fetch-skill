@@ -73,6 +73,8 @@ paper-fetch fetch --query-file queries.txt --output-dir ./papers --batch-concurr
 
 按规范 DOI 去重抓取，每个输入有独立的 index、query 和 manifest。逐篇回执按完成顺序输出，最终汇总按输入顺序原子保存 schema-v3 记录。默认路径是 `<output-dir>/batch-results.<run_id>.jsonl`。可用 `--batch-results` 指定路径，已存在时需传入新路径或显式使用 `--overwrite`。有未满足目标的项时退出 1。批量入口使用输出目录和汇总路径，单篇的 `--output` 与 `--manifest` 仅适用于单篇。
 
+`fetch --query-file --target paper` 的无头浏览器会话按来源启用复用。首篇取得全文且实际打开原生浏览器后，可将相同 provider、profile、后端和启动配置的下一篇交给同一线程。每组最多两篇，覆盖正文、辅助导航及 `--asset-profile all` 所请求的随文资产。每篇使用独立页面、预算、缓存和诊断。第二篇交付前释放 profile 锁。有头抓取和 `--artifact-mode all` 使用逐篇会话。来源和验收结果见 [Desk 对照表](evidence/batch-browser-handoff.md)。
+
 用原查询文件、原输出目录和原抓取参数续跑一批。可按需调整并发和进度选项。
 
 ```bash
@@ -253,7 +255,7 @@ if run_id is not None:
 
 文本进度在运行开始时显示一次回执目录，逐篇终态显示状态、验收与正文范围。排队状态为 `waiting_profile`。`executing_browser` 显示排队秒数，`browser_finished` 同时显示排队和执行秒数。诊断记录 `profile_queue_seconds` 和 `browser_execution_seconds`。等待无超时，等待与执行期间均可取消。context 由所属线程关闭后释放锁。
 
-Science 等待浏览器 profile 时保留 provider 名额并释放全局执行槽。后续 Science 请求留在调度队列，其他 provider 可继续执行。批次汇总原子写入后，stderr 的 `run_finished` 事件给出 `batch_results_path`、`scheduler_queue_seconds`、`profile_queue_seconds` 和 `browser_execution_seconds`。三个耗时分别累计调度等待、profile 等待和浏览器执行秒数。已派发请求计入统计，重复 DOI 的回执共用一次抓取计时。
+等待浏览器 profile 的请求保留本 provider 名额并释放全局执行槽，其他 provider 可继续执行。IEEE 与 Oxford Academic 的批量论文并发上限为 1，单篇资产下载沿用各自的并发配置。批次汇总原子写入后，stderr 的 `run_finished` 事件给出 `batch_results_path`、`scheduler_queue_seconds`、`profile_queue_seconds` 和 `browser_execution_seconds`。三个耗时分别累计调度等待、profile 等待和浏览器执行秒数。已派发请求计入统计，重复 DOI 的回执共用一次抓取计时。
 
 manifest 的 `trace` 以 `duration_ms` 记录 resolver 和 Crossref 元数据的耗时。Springer 另记录 `springer_html_http` 主页面请求、`springer_html_parse` 响应解码及元数据解析，以及 `springer_html_extract` 本地正文提取的耗时。
 

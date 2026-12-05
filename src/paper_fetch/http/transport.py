@@ -459,6 +459,19 @@ class HttpTransport:
             )
         return semaphore
 
+    @contextlib.contextmanager
+    def host_slot(self, url: str) -> Iterator[None]:
+        """Share the transport's host limit with a cookie-aware request."""
+        slot = self._host_slot(url)
+        if slot is None:
+            yield
+            return
+        slot.acquire()
+        try:
+            yield
+        finally:
+            slot.release()
+
     @staticmethod
     def _enforce_response_limit(
         response: Mapping[str, Any],

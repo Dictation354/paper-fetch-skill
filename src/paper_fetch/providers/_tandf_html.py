@@ -1242,6 +1242,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
             "Taylor & Francis article container is missing.",
         )
     root = body.find_parent("article") or body
+    _mark_tandf_supplementary_sources(root)
     if heading := soup.select_one("h1 > .NLM_article-title.hlFld-title"):
         for badge in heading.select(".open_science_badges"):
             badge.decompose()
@@ -1467,6 +1468,7 @@ def _body_assets(root: Tag, source_url: str) -> list[dict[str, Any]]:
 
 
 def extract_asset_html_scopes(body: Tag, *, source_url: str) -> tuple[str, str]:
+    _mark_tandf_supplementary_sources(body)
     for node in body.select(".figureView, .NLM_disp-formula, .NLM_disp-formula-image"):
         node["data-paper-fetch-source"] = source_selector(node)
     prepare_source_images(body, source_url)
@@ -1478,6 +1480,11 @@ def extract_asset_html_scopes(body: Tag, *, source_url: str) -> tuple[str, str]:
     for node in list(body.select(".supplemental-material-container")):
         node.decompose()
     return str(body), supplementary_html
+
+
+def _mark_tandf_supplementary_sources(root: Tag) -> None:
+    for anchor in root.select(".supplemental-material-container a[href]"):
+        anchor["data-paper-fetch-source"] = source_selector(anchor)
 
 
 def _extract_tandf_supplementary_assets(

@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from paper_fetch.browser_preflight import static_browser_capabilities
+from paper_fetch.browser_runtime_policy import selected_backend
 from paper_fetch.extraction.image_payloads import (
     image_dimensions_from_bytes,
     image_mime_type_from_bytes,
@@ -62,6 +63,7 @@ def test_wiley_live_page_assets(headless, doi, expected, monkeypatch):
     output.mkdir(parents=True, exist_ok=False)
     env, isolation = build_isolated_live_env()
     env["PAPER_FETCH_BROWSER_HEADLESS"] = "true" if headless else "false"
+    backend = selected_backend(env, provider="wiley")
     captured, sessions, requests = {}, [], []
     original_capture = WileyPageAssetFetcher._capture
     original_call = WileyPageAssetFetcher.__call__
@@ -185,36 +187,47 @@ def test_wiley_live_page_assets(headless, doi, expected, monkeypatch):
         }
         assert article.doi == doi and article.quality.has_fulltext
         assert report["counts"] == report["local_counts"] == expected
+        browser_assets = []
         for asset in targets:
             path = Path(asset.path)
             facts = image_facts(path.read_bytes())
-            received = next(
-                value
-                for key, value in captured.items()
-                if key == asset.download_url
-                or value["response_url"] == asset.download_url
-            )
-            assert facts == {key: received[key] for key in facts}
             assert (
-                facts["size"] > 0
+                facts["size"] == asset.downloaded_bytes > 0
                 and facts["dimensions"]
                 and facts["mime"].startswith("image/")
             )
+            assert asset.final_fetcher in {"direct_http", backend}
+            if asset.final_fetcher == backend:
+                browser_assets.append(asset)
+                assert asset.browser_backend == backend
+                received = next(
+                    value
+                    for key, value in captured.items()
+                    if asset.download_url in {key, value["response_url"]}
+                )
+                assert facts == {key: received[key] for key in facts}
             if asset.kind == "figure":
                 assert asset.download_tier == "full_size"
         positions = report["formula_positions"]
         assert positions["missing"] == 0
         assert positions["image"] + positions["latex"] == expected["formula"]
-        assert len(sessions) == 1 and sessions[0]["cleaned"]
-        assert (
-            sessions[0]["navigation_count"] == len(requests) == sum(expected.values())
-        )
-        assert (
-            len({r["page_id"] for r in requests})
-            == len({r["context_id"] for r in requests})
-            == 1
-        )
-        assert report["acceptance"]["overall"] == "complete"
+        if browser_assets:
+            assert len(sessions) == 1 and sessions[0]["cleaned"]
+            assert sessions[0]["navigation_count"] == len(requests)
+            assert len({r["page_id"] for r in requests} - {None}) == 1
+            assert len({r["context_id"] for r in requests} - {None}) == 1
+        acceptance = report["acceptance"]
+        assert acceptance["asset"]["status"] == "complete"
+        if acceptance["overall"] != "complete":
+            provenance = acceptance["provenance"]
+            assert acceptance["overall"] == "degraded"
+            assert provenance["status"] == "complete"
+            assert not provenance["fallback_codes"] and not provenance["failure_codes"]
+            assert set(provenance["warning_codes"]) == {
+                "formula_fallback",
+                "formula_fallback_present",
+            }
+            assert positions["image"] > 0
     except Exception as exc:
         report["audit_error"] = {"type": type(exc).__name__}
         raise

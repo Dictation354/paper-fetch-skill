@@ -30,7 +30,7 @@ PNAS、Annual Reviews、Science、AIP、AMS 和 ACS 可在附件串行点击期�
 正文图片。附件占用一个已有资产并发名额，图片的浏览器恢复仍在所属线程执行。
 有效并发为 1 时顺序执行。
 
-`BrowserSessions` 负责 manager 创建/复用、profile 冲突、出版社切换、诊断与关闭；`RuntimeContext` 保留取消、提交屏障、transport 和请求缓存。batch child 各自拥有会话 owner，只共享 transport。关闭先释放所属线程的缓存页面与 manager，再清理请求缓存，最后关闭自有 transport；其他线程的会话及关闭中的 manager 仍保留句柄，外层关闭只 fence 提交，等待 worker 收敛。
+`BrowserSessions` 负责 manager 的创建、复用、profile 冲突、出版社切换、诊断与关闭。`RuntimeContext` 保留取消、提交屏障、transport 和请求缓存。无头正文批次的正文、辅助导航和随文资产共用本篇的原生 context。通过逐来源验收的 provider 可在同一线程把 context 和 profile 锁交给同一 provider 的下一篇。首篇须取得全文并实际打开原生 context，队列中的下一篇须匹配实际 profile、后端及启动配置。首篇交付过程成功后确认第二篇派发，关闭首篇页面和监听器。第二篇独立记录导航并启动浏览器预算，在交付前释放锁。有头抓取和 `--artifact-mode all` 逐篇关闭。暂停阻止继续派发，取消封锁提交，浏览器始终由原线程关闭。默认名单和 Desk 实测见 [逐来源验收](evidence/batch-browser-handoff.md)。
 
 bundle 的 `BrowserAssetPolicy` 显式声明附件点击和 figure page 能力、调度与 preview hooks；`BrowserPagePolicy` 承担页面复核。共享执行代码按能力调用 provider adapter，保持既有候选顺序、并发和重试。单个 HTML 候选执行与文档诊断收集分别封装，页面准备回调统一接收取消入口。
 

@@ -471,6 +471,7 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         catalog=ProviderSpec(
             name="ieee",
             display_name="IEEE",
+            batch_concurrency=1,
             official=True,
             domains=("ieeexplore.ieee.org",),
             doi_prefixes=("10.1109/",),
@@ -878,6 +879,7 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         catalog=ProviderSpec(
             name="oxfordacademic",
             display_name="Oxford Academic",
+            batch_concurrency=1,
             official=True,
             domains=("academic.oup.com",),
             doi_prefixes=("10.1093/",),
@@ -914,6 +916,8 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                     timeout_seconds=20,
                     concurrency=4,
                     transient_retries=2,
+                    browser_optional=True,
+                    requires_playwright=True,
                 ),
             ),
         ),

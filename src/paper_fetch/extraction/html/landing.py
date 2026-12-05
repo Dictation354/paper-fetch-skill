@@ -83,7 +83,7 @@ def fetch_landing_response(
     *,
     transport: HttpTransport,
     headers: Mapping[str, str] | None = None,
-    timeout: int = DEFAULT_TIMEOUT_SECONDS,
+    timeout: float = DEFAULT_TIMEOUT_SECONDS,
     retry_on_transient: bool = True,
     max_redirects: int = 0,
     raise_on_redirect_limit: bool = False,

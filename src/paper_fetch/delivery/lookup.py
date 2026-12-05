@@ -60,14 +60,19 @@ def lookup_receipts(
     candidates = []
     for root in roots:
         for path, data in _manifest_files(root):
-            record = _accepted_record(data)
+            acceptance = data.get("acceptance")
+            identity = (
+                acceptance.get("identity") if isinstance(acceptance, dict) else None
+            )
+            raw_doi = identity.get("doi") if isinstance(identity, dict) else None
             if (
-                record is None
-                or (doi := normalize_doi(record.acceptance.identity.doi))
-                not in unresolved
+                not isinstance(raw_doi, str)
+                or (doi := normalize_doi(raw_doi)) not in unresolved
             ):
                 continue
-            candidates.append((record, doi, path, root))
+            record = _accepted_record(data)
+            if record is not None:
+                candidates.append((record, doi, path, root))
     results = {}
     for record, doi, path, root in sorted(
         candidates, key=lambda item: item[0].completed_at, reverse=True

@@ -29,6 +29,7 @@ SCIENCE_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
     policy=browser_workflow.BrowserWorkflowPolicy(
         fast_html_attempt=False,
         blocked_resource_types=("image", "font", "media"),
+        html_readiness_budget_seconds=60.0,
     ),
 )
 

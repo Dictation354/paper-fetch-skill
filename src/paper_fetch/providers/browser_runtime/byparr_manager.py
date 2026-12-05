@@ -46,12 +46,17 @@ class ByparrManager:
         self.work_dir: Path | None = None
         self.diagnostics: dict[str, Any] = {
             "provider": config.provider,
+            "doi": config.doi,
             "backend": "byparr",
             "engine": "invisible",
             "context_reused": False,
+            "navigation_count": 0,
         }
         self.owner_thread = threading.get_ident()
         self._sync_operations: list[Any] = []
+
+    def reset_request_diagnostics(self) -> None:
+        self.diagnostics.update(doi=self.config.doi, navigation_count=0)
 
     def _check_owner(self):
         if threading.get_ident() != self.owner_thread:

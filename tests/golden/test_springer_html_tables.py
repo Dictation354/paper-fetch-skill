@@ -257,11 +257,46 @@ class SpringerHtmlTableTests(unittest.TestCase):
         self.assertIn("SGI-1 / SPI-12", markdown)
         self.assertIn("**0.539**", markdown)
         self.assertIn("**0.579**", markdown)
+        note = "Values in bold indicate the highest correlation for each region."
+        self.assertIn(note, markdown)
         self.assertNotIn("View all journals", markdown)
         self.assertLess(
             markdown.index("catchment properties and human activities"),
             markdown.index("**Table 1.**"),
         )
+        self.assertLess(markdown.index("**0.579**"), markdown.index(note))
+        self.assertLess(markdown.index(note), markdown.index("## Discussion"))
+
+    def test_springerlink_real_inline_table_keeps_its_position_in_the_article(self):
+        transport = FakeTransport(
+            {
+                url: {
+                    "headers": {"content-type": "text/html; charset=utf-8"},
+                    "body": fixture.read_bytes(),
+                    "url": url,
+                    "status_code": 200,
+                }
+                for url, fixture in (
+                    (SPRINGER_CLASSIC_LANDING_URL, SPRINGER_CLASSIC_ARTICLE_FIXTURE),
+                    (SPRINGER_CLASSIC_TABLE_URL, SPRINGER_CLASSIC_TABLE_FIXTURE),
+                )
+            }
+        )
+        client = springer_provider.SpringerClient(transport=transport, env={})
+        metadata = {
+            "doi": SPRINGER_CLASSIC_DOI,
+            "title": SPRINGER_CLASSIC_TITLE,
+            "landing_page_url": SPRINGER_CLASSIC_LANDING_URL,
+            "fulltext_links": [],
+        }
+        raw = client.fetch_raw_fulltext(SPRINGER_CLASSIC_DOI, metadata)
+        assert raw.content is not None
+        article = client.to_article_model(metadata, raw)
+        markdown = article.to_ai_markdown()
+        caption = "**Table 1.** Model parameters"
+        self.assertIn("Equilibrium shear stress", markdown)
+        self.assertLess(markdown.index("## 2 Study area"), markdown.index(caption))
+        self.assertLess(markdown.index(caption), markdown.index("Results and discussion"))
 
     def test_springer_html_keeps_article_success_when_inline_table_page_has_no_table(
         self,

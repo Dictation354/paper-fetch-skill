@@ -1,12 +1,18 @@
 from __future__ import annotations
 
 import re
+from copy import deepcopy
 from dataclasses import replace
+from io import BytesIO
 from pathlib import Path
+from urllib.parse import urljoin
+from zipfile import ZipFile
 
 import pytest
 from bs4 import BeautifulSoup, NavigableString, Tag
 
+from paper_fetch.models import FetchEnvelope
+from paper_fetch.models.codec import article_from_payload
 from paper_fetch.providers import _tandf_html
 from paper_fetch.providers._atypon_browser_workflow_profiles import (
     publisher_profile,
@@ -17,7 +23,10 @@ from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
 )
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.tandf import TandfClient
+from paper_fetch.runtime import RuntimeContext
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
+from tests.support._paper_fetch_support import RecordingTransport, http_response
 from tests.support.markdown_presentation import visible_markdown
 from tests.support.test_evidence import evidence_cache as cache
 
@@ -294,6 +303,115 @@ def test_markdown_contract_supplementary_fixture() -> None:
     assert "Supplemental data for this article can be accessed" in markdown
     assert "Download Citation" not in markdown
     assert "Article Metrics" not in markdown
+
+
+@pytest.mark.parametrize(
+    "repeated_control", [False, True], ids=["archive", "shared-url"]
+)
+def test_tandf_downloads_merge_by_original_supplement_control(
+    monkeypatch, tmp_path, repeated_control
+):
+    url = f"https://www.tandfonline.com/doi/full/{STRUCTURE_DOI}"
+    html = _fixture_path(STRUCTURE_DOI).read_text(encoding="utf-8")
+    source = BeautifulSoup(html, "lxml")
+    region = "#supplemental-material-section"
+    selector = f"{region} > div:nth-of-type(2) > a:nth-of-type(1)"
+    control = source.select_one(selector)
+    assert control is source.select_one(
+        f'{region} a[href^="/action/downloadSupplement"]'
+    )
+    supplement_url = urljoin(url, control["href"])
+    filename = "tgrs_a_2667034_sm1980.docx"
+    expected = [(selector, "supplementary materials round2")]
+    if repeated_control:
+        box = deepcopy(control.parent)
+        box.find(["h3", "h4"], recursive=False).string = "Second source control"
+        control.parent.insert_after(box)
+        expected.append(
+            (
+                f"{region} > div:nth-of-type(3) > a:nth-of-type(1)",
+                "Second source control",
+            )
+        )
+        html = str(source)
+
+    # The archived HTML is the identity oracle. The download response is a
+    # minimal DOCX stand-in, paired with the article's archived figure bytes.
+    document = BytesIO()
+    with ZipFile(document, "w") as package:
+        package.writestr("word/document.xml", "<document/>")
+    responses = {
+        ("GET", supplement_url): http_response(
+            supplement_url,
+            document.getvalue(),
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
+    }
+    _, extraction = _extract_fixture(STRUCTURE_DOI)
+    for figure in extraction["extracted_assets"]:
+        if figure["kind"] == "figure":
+            figure_url = figure["full_size_url"]
+            body = _fixture_path(
+                STRUCTURE_DOI, f"body_assets/{figure_url.rsplit('/', 1)[-1]}"
+            ).read_bytes()
+            responses["GET", figure_url] = http_response(figure_url, body, "image/jpeg")
+    transport = RecordingTransport(responses)
+    client = TandfClient(transport, {})
+    monkeypatch.setattr(client, "_direct_http_asset_mode", lambda _: True)
+    payload = RawFulltextPayload(
+        provider="tandf",
+        content=ProviderContent(
+            route_kind="html",
+            route_name="browser_html",
+            source_url=url,
+            content_type="text/html",
+            body=html.encode(),
+        ),
+        trace=[trace_event("fulltext", "tandf_html", "ok")],
+    )
+    monkeypatch.setattr(client, "fetch_raw_fulltext", lambda *a, **kw: payload)
+    with RuntimeContext(env={}, transport=transport, download_dir=tmp_path) as context:
+        result = client.fetch_result(
+            STRUCTURE_DOI,
+            {"doi": STRUCTURE_DOI, "landing_page_url": url},
+            tmp_path,
+            asset_profile="all",
+            context=context,
+        )
+
+    article = article_from_payload(result.article.to_dict())
+    assert article is not None
+    supplements = [asset for asset in article.assets if asset.kind == "supplementary"]
+    assert [(asset.anchor_key, asset.heading) for asset in supplements] == expected
+    expected_filenames = {filename}
+    if repeated_control:
+        expected_filenames.add("tgrs_a_2667034_sm1980_2.docx")
+    assert {Path(asset.path).name for asset in supplements} == expected_filenames
+    for asset in supplements:
+        assert asset.source_href == supplement_url
+        assert asset.caption == "supplementary materials round2."
+        assert Path(asset.path).read_bytes() == document.getvalue()
+    assert not article.quality.asset_failures
+    markdown = article.to_ai_markdown(
+        asset_profile="all", include_refs="all", max_tokens="full_text"
+    )
+    if not repeated_control:
+        assert supplement_url not in markdown
+    for path in {asset.path for asset in supplements}:
+        assert f"]({path})" in markdown
+    acceptance = evaluate_fetch_acceptance(
+        FetchEnvelope(
+            doi=STRUCTURE_DOI,
+            source=article.source,
+            article=article,
+            markdown=markdown,
+            trace=article.trace,
+        ),
+        asset_profile="all",
+        expected_doi=STRUCTURE_DOI,
+    )
+    assert acceptance.asset.status == "complete", acceptance.asset
+    assert acceptance.asset.local == acceptance.asset.discovered == 9 + len(expected)
 
 
 def test_markdown_contract_references_fixture() -> None:

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import threading
-from collections import Counter
 from contextlib import contextmanager
 from contextvars import ContextVar
 
@@ -18,12 +17,10 @@ class ExecutionSlots:
         self.lock = threading.Lock()
         self.waiting = 0
         self.local = threading.local()
-        self.waiting_by_lane: Counter[object] = Counter()
 
-    def run(self, worker, item, lane=None):
+    def run(self, worker, item):
         self.permits.acquire()
         self.local.held = True
-        self.local.lane = lane
         token = current_slots.set(self)
         try:
             return worker(item)
@@ -36,7 +33,6 @@ class ExecutionSlots:
     def suspend(self, cancel_check=None):
         with self.lock:
             self.waiting += 1
-            self.waiting_by_lane[self.local.lane] += 1
         self.permits.release()
         self.local.held = False
         try:
@@ -50,7 +46,6 @@ class ExecutionSlots:
             finally:
                 with self.lock:
                     self.waiting -= 1
-                    self.waiting_by_lane[self.local.lane] -= 1
 
 
 @contextmanager

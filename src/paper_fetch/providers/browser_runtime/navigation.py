@@ -120,7 +120,9 @@ def _recover(context, url, *, deadline, page=None):
         recovery.close()
 
 
-def context_get(context, url, *, timeout=30000, page=None, **kwargs):
+def context_get(
+    context, url, *, timeout=30000, page=None, recover_challenge=True, **kwargs
+):
     deadline = time.monotonic() + timeout / 1000
     navigator = getattr(context, "__dict__", {}).get("_paper_fetch_navigator")
     get = (
@@ -130,7 +132,7 @@ def context_get(context, url, *, timeout=30000, page=None, **kwargs):
         else context.request.get
     )
     response = get(url, timeout=timeout, **kwargs)
-    if navigator is None:
+    if navigator is None or not recover_challenge:
         return response
     headers = response.headers
     if (

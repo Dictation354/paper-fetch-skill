@@ -16,21 +16,82 @@ from filelock import FileLock
 
 from paper_fetch.providers.browser_runtime.profile import PROFILE_LOCK_FILENAME
 from tests.paths import REPO_ROOT
+from tests.support.offline_chromium import prepared_executable
 
 _CHILD = """
 import hashlib
 import sys
+import threading
 import time
+from dataclasses import replace
 from pathlib import Path
 
 from paper_fetch import cli
 from paper_fetch.cli import fetch_runner
 from paper_fetch.models.schema import Asset, AssetDiagnostic
+from paper_fetch.providers.browser_runtime import profile
+from paper_fetch.providers.browser_runtime.api import load_runtime_config
+from paper_fetch.providers.browser_runtime.navigation import navigate_page
 from paper_fetch.providers.browser_runtime.profile import PublisherProfileManager
 from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
 from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
 
 root = Path(sys.argv[1])
+histories = []
+
+def browser_event(event, doi):
+    with (root / 'browser-events').open('a') as log:
+        print(event, doi, threading.get_ident(), file=log)
+
+class Native:
+    def __init__(self, config, *, runtime_context, native_profile):
+        self.config = config
+        self.runtime_context = runtime_context
+        self.pages = []
+        self.diagnostics = {}
+        self.owner = threading.get_ident()
+        self.context = self
+        browser_event('launch', config.doi)
+
+    def new_context(self):
+        return self
+
+    def storage_state(self):
+        return {"cookies": [], "origins": []}
+
+    def reset_request_diagnostics(self):
+        self.diagnostics.update(doi=self.config.doi, navigation_count=0, navigations=[])
+
+    def new_page(self):
+        from types import SimpleNamespace
+        assert threading.get_ident() == self.owner
+        query = self.config.doi
+        def close():
+            browser_event('page-closed', query)
+            self.pages.remove(page)
+        page = SimpleNamespace(close=close)
+        self.pages = [*self.pages, page]
+        return page
+
+    def close(self):
+        assert threading.get_ident() == self.owner
+        browser_event('close', self.config.doi)
+
+handoff = (root / 'handoff').exists()
+if handoff:
+    fetch_runner._BATCH_BROWSER_HANDOFF_PROVIDERS |= {'science'}
+chromium = root / 'chromium-executable'
+if chromium.exists():
+    from paper_fetch import browser_runtime_policy
+    browser_runtime_policy.platform_backend = lambda *_: "scrapling"
+    original_open = PublisherProfileManager.new_context
+    def count_open(self):
+        if self.context is None:
+            browser_event('launch', self.config.doi)
+        return original_open(self)
+    PublisherProfileManager.new_context = count_open
+elif handoff:
+    profile.ByparrManager = profile.ScraplingManager = Native
 
 def wait_for_release(context):
     until = time.monotonic() + 15
@@ -51,10 +112,45 @@ def fetch(query, *, context, modes, **kwargs):
     context.report_progress('stage', stage='fixture_fetching')
     if query.endswith('/held'):
         wait_for_release(context)
-    if query.startswith('10.1126/'):
+    if handoff and query.startswith(('10.1126/', '10.1109/')):
+        provider = 'science' if query.startswith('10.1126/') else 'ieee'
+        config = load_runtime_config(context.env, provider=provider, doi=query)
+        if query.endswith('/different-profile'):
+            config = replace(config, profile_dir=root / 'other-profile')
+        native = context.new_browser_context_for_runtime_config(config)
+        assert context.browser_deadline_monotonic is not None
+        page = native.new_page()
+        if chromium.exists():
+            initial = context.browser_profile_diagnostics(native)
+            assert initial['doi'] == query and initial['navigations'] == []
+            navigate_page(page, f'data:text/html,<title>{query}</title>', timeout_ms=5000)
+            context.refresh_browser_profiles()
+            history = context.browser_profile_diagnostics(native)['navigations']
+            assert len(history) == 1 and query in history[0]['url']
+            assert all(len(previous) == 1 and query not in previous[0]['url']
+                       for previous in histories)
+            histories.append(history)
+        else:
+            assert native.runtime_context is context
+            initial = context.browser_profile_diagnostics(native)
+            assert initial.get('navigation_count', 0) == 0
+            native.diagnostics['navigation_count'] = 1
+        browser_event('fetch', query)
+        if query.endswith(('/fail', '/handoff-pause')) and not (root / 'release').exists():
+            report = context.progress_callback
+            def hold_delivery(event, data):
+                report(event, data)
+                if data.get("stage") == "writing":
+                    if query.endswith('/fail'):
+                        raise ValueError('fixture delivery failure')
+                    wait_for_release(context)
+            context.progress_callback = hold_delivery
+    elif query.startswith(('10.1126/', '10.1109/', '10.1093/')):
+        provider = {'10.1126': 'science', '10.1109': 'ieee', '10.1093': 'oxfordacademic'}
         manager = PublisherProfileManager(
             BrowserRuntimeConfig(
-                provider='science', doi=query, artifact_dir=root, profile_dir=root / 'profile',
+                provider=provider[query.split('/')[0]], doi=query,
+                artifact_dir=root, profile_dir=root / 'profile',
                 headless=True, user_agent=None,
             ),
             runtime_context=context,
@@ -78,7 +174,15 @@ def fetch(query, *, context, modes, **kwargs):
 
 fetch_runner.resolve_paper = resolve
 fetch_runner.fetch_paper = fetch
-fetch_runner.build_runtime_env = lambda: {}
+def fixture_env():
+    env = {"PAPER_FETCH_BROWSER_PROFILE_DIR": str(root / 'profile')} if handoff else {}
+    if chromium.exists():
+        env.update(PAPER_FETCH_BROWSER_BINARY_PATH=chromium.read_text())
+    if (root / 'headed').exists():
+        env.update(PAPER_FETCH_BROWSER_HEADLESS='false')
+    return env
+
+fetch_runner.build_runtime_env = fixture_env
 raise SystemExit(cli.main(sys.argv[2:]))
 """
 
@@ -190,6 +294,146 @@ def _control(child, run_id, command):
     child.stdin.flush()
 
 
+@pytest.mark.parametrize(
+    "mode", ["pair", "diagnostics", "headed", "pause", "cancel", "failure"]
+)
+def test_science_browser_pair_has_per_item_pages_and_owner_cleanup(tmp_path, mode):
+    (tmp_path / "handoff").touch()
+    first = "10.1126/" + {
+        "pause": "handoff-pause",
+        "cancel": "handoff-pause",
+        "failure": "fail",
+    }.get(mode, "one")
+    second, third = "10.1126/two", "10.1126/three"
+    (tmp_path / "queries").write_text(f"{first}\n{second}\n{third}\n")
+    flags = ["--batch-concurrency", "3", "--asset-profile", "all"]
+    if mode == "diagnostics":
+        flags.extend(("--artifact-mode", "all"))
+    if mode == "headed":
+        (tmp_path / "headed").touch()
+    if mode in {"pause", "cancel"}:
+        flags.append("--control-stdin")
+    with _batch_process(tmp_path, *flags) as (child, events, wait_for, completed):
+        if mode in {"pause", "cancel"}:
+            run = wait_for(type="run_started")["run_id"]
+            wait_for(stage="writing", index=1)
+            _control(child, run, mode)
+            wait_for(
+                type=f"{mode}_response",
+                status={"pause": "pausing", "cancel": "cancelling"}[mode],
+            )
+            (tmp_path / "release").touch()
+        records, receipts = completed(int(mode in {"pause", "cancel", "failure"}))
+    actions = [
+        line.split() for line in (tmp_path / "browser-events").read_text().splitlines()
+    ]
+    launches = [doi for action, doi, _ in actions if action == "launch"]
+    assert (
+        launches
+        == {
+            "pair": [first, third],
+            "diagnostics": [first, second, third],
+            "headed": [first, second, third],
+            "pause": [first],
+            "cancel": [first],
+            "failure": [first, second],
+        }[mode]
+    )
+    if mode == "pair":
+        position = {(action, doi): i for i, (action, doi, _) in enumerate(actions)}
+        assert position["page-closed", first] < position["fetch", second]
+        assert (
+            actions[position["fetch", first]][2]
+            == actions[position["fetch", second]][2]
+        )
+        assert ("close", second) in position
+        finished = next(
+            i
+            for i, e in enumerate(events)
+            if e.get("stage") == "browser_finished" and e["index"] == 2
+        )
+        writing = next(
+            i
+            for i, e in enumerate(events)
+            if e.get("stage") == "writing" and e["index"] == 2
+        )
+        assert finished < writing
+    if mode == "pause":
+        assert [r["record_status"] for r in records] == [
+            "completed",
+            "aborted",
+            "aborted",
+        ]
+        assert actions[-1][:2] == ["close", first]
+        with _batch_process(tmp_path, "--resume-run", run, *flags) as (
+            _,
+            _,
+            _,
+            completed,
+        ):
+            _, resumed = completed(0)
+        assert resumed[1]["body_path"] == receipts[1]["body_path"]
+        assert (tmp_path / "fetches").read_text().splitlines() == [first, second, third]
+    if mode == "cancel":
+        assert all(record["error"]["code"] == "request_cancelled" for record in records)
+    with FileLock(str(tmp_path / "profile" / PROFILE_LOCK_FILENAME)).acquire(timeout=0):
+        pass
+
+
+@pytest.mark.browser
+def test_native_chromium_batch_handoff_closes_and_isolates_navigation(tmp_path):
+    (tmp_path / "handoff").touch()
+    (tmp_path / "chromium-executable").write_text(str(prepared_executable()))
+    first, second = "10.1109/one", "10.1109/two"
+    (tmp_path / "queries").write_text(f"{first}\n{second}\n")
+    with _batch_process(tmp_path) as (_, events, _, completed):
+        completed(0)
+    actions = (tmp_path / "browser-events").read_text().splitlines()
+    assert [line.split()[1] for line in actions if line.startswith("launch ")] == [
+        first
+    ]
+    assert [line.split()[1] for line in actions if line.startswith("fetch ")] == [
+        first,
+        second,
+    ]
+    assert sum(event.get("stage") == "browser_finished" for event in events) == 2
+    lock = tmp_path / "profile" / "chromium" / PROFILE_LOCK_FILENAME
+    with FileLock(str(lock)).acquire(timeout=0):
+        pass
+
+
+def test_browser_batch_cache_hits_do_not_open_a_session(tmp_path):
+    (tmp_path / "handoff").touch()
+    (tmp_path / "queries").write_text("10.1126/one\n10.1126/two\n")
+    arguments = ("--prefer-cache", "--overwrite")
+    with _batch_process(tmp_path, *arguments) as (_, _, _, completed):
+        completed(0)
+    for name in ("fetches", "browser-events"):
+        (tmp_path / name).unlink()
+    with _batch_process(tmp_path, *arguments) as (_, _, _, completed):
+        completed(0)
+    assert not (tmp_path / "fetches").exists()
+    assert not (tmp_path / "browser-events").exists()
+
+
+def test_changed_profile_closes_inherited_context_before_opening_a_new_one(tmp_path):
+    (tmp_path / "handoff").touch()
+    first, second = "10.1109/one", "10.1109/different-profile"
+    (tmp_path / "queries").write_text(f"{first}\n{second}\n")
+    with _batch_process(tmp_path) as (_, _, _, completed):
+        completed(0)
+    actions = [
+        line.split() for line in (tmp_path / "browser-events").read_text().splitlines()
+    ]
+    closed = next(i for i, row in enumerate(actions) if row[:2] == ["close", first])
+    launched = next(i for i, row in enumerate(actions) if row[:2] == ["launch", second])
+    assert closed < launched
+    assert actions[closed][2] == actions[launched][2]
+    for name in ("profile", "other-profile"):
+        with FileLock(str(tmp_path / name / PROFILE_LOCK_FILENAME)).acquire(timeout=0):
+            pass
+
+
 @pytest.mark.parametrize("mode", ["stdin", "signal", "cancel", "identity"])
 def test_batch_pause_drains_dispatched_work_and_keeps_original_order(tmp_path, mode):
     if mode == "signal" and sys.platform not in {"linux", "darwin"}:
@@ -256,11 +500,12 @@ def test_batch_pause_drains_dispatched_work_and_keeps_original_order(tmp_path, m
             }
 
 
-def test_science_waits_in_its_lane_and_yields_the_global_slot(tmp_path):
-    science = ["10.1126/science.first", "10.1126/science.second"]
+@pytest.mark.parametrize("prefix", ["10.1126", "10.1109", "10.1093"])
+def test_waiting_profile_retains_provider_slot_and_yields_global_slot(tmp_path, prefix):
+    same_provider = [f"{prefix}/first", f"{prefix}/second"]
     other = "10.1111/other"
     (tmp_path / "queries").write_text(
-        "\n".join([science[0], science[0], science[1], other])
+        "\n".join([same_provider[0], same_provider[0], same_provider[1], other])
     )
     profile = tmp_path / "profile"
     profile.mkdir()
@@ -268,28 +513,28 @@ def test_science_waits_in_its_lane_and_yields_the_global_slot(tmp_path):
         with FileLock(str(profile / PROFILE_LOCK_FILENAME)):
             wait_for(stage="waiting_profile", index=1)
             wait_for(type="terminal", index=4)
-            # The second Science input has a free global slot and is still queued.
+            # The second input has a free global slot and is still queued.
             time.sleep(0.15)
             assert not any(
                 e.get("stage") == "fixture_fetching" and e.get("index") == 3
                 for e in events
             )
             assert (tmp_path / "fetches").read_text().splitlines() == [
-                science[0],
+                same_provider[0],
                 other,
             ]
         records, receipts = completed(0)
     assert [record["request"]["query"] for record in records] == [
-        science[0],
-        science[0],
-        science[1],
+        same_provider[0],
+        same_provider[0],
+        same_provider[1],
         other,
     ]
     assert all(receipt["target_satisfied"] for receipt in receipts.values())
     assert (tmp_path / "fetches").read_text().splitlines() == [
-        science[0],
+        same_provider[0],
         other,
-        science[1],
+        same_provider[1],
     ]
 
     finished = events[-1]

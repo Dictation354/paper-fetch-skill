@@ -4648,6 +4648,12 @@
         "reason": "Small provider snippets and boundary mocks; no claim about publisher full-text completeness."
       }
     },
+    "tests/integration/test_springer_table_concurrency.py": {
+      "default": {
+        "kind": "infrastructure",
+        "scope": "Independent Springer table pages, shared HTTP admission and ordered rendering over controlled local HTTP."
+      }
+    },
     "tests/integration/test_supplementary.py": {
       "default": {
         "kind": "infrastructure",
@@ -4942,8 +4948,15 @@
     "tests/integration/test_cli_batch_resume.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "Real CLI batch signals, JSONL control, Science profile lease and verified resume",
-        "reason": "真实子进程和文件锁验证调度及交付，采集使用可控响应。"
+        "scope": "CLI 批次控制、原生浏览器交接、逐篇交付和续跑。",
+        "reason": "真实 CLI 子进程、Chromium 和文件锁验证可控调度及交付。"
+      }
+    },
+    "tests/integration/test_oxford_browser_assets.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Oxford Academic 正文图件与附件的直连和浏览器回退。",
+        "reason": "真实 Chromium 与本地 HTTP 回放验证签名、重定向、拒绝及限流。"
       }
     },
     "tests/integration/test_cli_receipts.py": {

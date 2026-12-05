@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -21,6 +22,8 @@ from ..extraction.html.assets import (
     html_asset_identity_key,
     split_body_and_supplementary_assets,
 )
+from ..extraction.html.assets.dom import supplementary_response_block_reason
+from ..extraction.html.assets.streaming import browser_asset_request
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.landing import REDIRECT_STATUS_CODES, fetch_landing_html
 from ..extraction.html.provider_rules import (
@@ -28,11 +31,14 @@ from ..extraction.html.provider_rules import (
     ProviderCleanupRules,
     ProviderHtmlRules,
 )
+from ..extraction.html.shared import html_title_snippet
 from ..http import (
+    DEFAULT_SAFE_REMOTE_URL_POLICY,
     PDF_MIME_TYPE,
     HttpRequestPolicy,
     HttpTransport,
     RequestFailure,
+    SafeRemoteUrlPolicy,
 )
 from ..http.headers import header_value
 from ..http.provider_policy import provider_request_policy
@@ -86,8 +92,132 @@ from .base import (
     map_request_failure,
     summarize_capability_status,
 )
+from .browser_runtime.api import load_runtime_config
+from .browser_runtime.context import open_browser_context
+from .browser_runtime.navigation import context_get
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["oxfordacademic"]
+_ASSET_HOSTS = ("academic.oup.com", "oup.silverchair-cdn.com")
+
+
+def _oxford_asset_recovery_allowed(
+    status: int | None, headers: Mapping[str, Any] | None, body: bytes
+) -> bool:
+    if status == 401 or header_value(headers, "www-authenticate"):
+        return False
+    prefix = body[:8192].lower()
+    if b"<code>accessdenied</code>" in prefix or prefix.strip() in {
+        b"access denied",
+        b"forbidden",
+    }:
+        return False
+    if status == 403 and html_title_snippet(prefix).strip() in {
+        "forbidden",
+        "403 forbidden",
+    }:
+        return False
+    return (
+        supplementary_response_block_reason(
+            header_value(headers, "content-type"), prefix
+        )
+        != "login_or_access_html"
+    )
+
+
+class _OxfordBrowserAssetFetcher:
+    """Fetch an extracted URL in the publisher's native browser session."""
+
+    requires_caller_thread = True
+
+    def __init__(
+        self, context: RuntimeContext, doi: str, url_policy: SafeRemoteUrlPolicy
+    ) -> None:
+        self.context = context
+        self.doi = doi
+        self.url_policy = url_policy
+        self.browser_backend = ""
+        self.failures: dict[str, dict[str, Any]] = {}
+
+    def failure_for(self, source_url: str) -> dict[str, Any] | None:
+        return self.failures.get(source_url)
+
+    def __call__(self, source_url: str, _asset: Mapping[str, Any]):
+        self.failures.pop(source_url, None)
+        try:
+            return self._fetch(source_url)
+        except RequestFailure as exc:
+            self.failures[source_url] = {
+                "reason": str(exc),
+                "status": exc.status_code,
+                "browser_backend": self.browser_backend,
+                "error_category": str(exc.error_category or ""),
+            }
+            return None
+
+    def _fetch(self, source_url: str) -> dict[str, Any]:
+        url = self.url_policy.validate(source_url, allowed_hosts=_ASSET_HOSTS).url
+        config = load_runtime_config(
+            self.context.env or {}, provider="oxfordacademic", doi=self.doi
+        )
+        self.browser_backend = config.backend
+        _, browser = open_browser_context(config, runtime_context=self.context)
+        request = browser_asset_request.get()
+        assert request is not None
+        deadline = time.monotonic() + 20
+        for _ in range(OxfordAcademicClient.landing_max_redirects + 1):
+            remaining_ms = int((deadline - time.monotonic()) * 1000)
+            if remaining_ms <= 0:
+                raise TimeoutError("Oxford Academic browser asset deadline exceeded.")
+            response = context_get(
+                browser,
+                url,
+                headers={"Referer": "https://academic.oup.com/"},
+                max_redirects=0,
+                recover_challenge=False,
+                timeout=self.context.browser_remaining_timeout_ms(
+                    self.context.remaining_timeout_ms(remaining_ms)
+                ),
+            )
+            try:
+                status = response.status
+                headers = response.headers
+                location = header_value(headers, "location")
+                if status in REDIRECT_STATUS_CODES and location:
+                    url = self.url_policy.validate(
+                        urljoin(url, location),
+                        previous_url=url,
+                        allowed_hosts=_ASSET_HOSTS,
+                    ).url
+                    continue
+                if status != 200:
+                    raise RequestFailure(
+                        status, f"Oxford Academic browser asset HTTP {status}"
+                    )
+                with request.asset_budget.reserve() as reservation:
+                    length = header_value(headers, "content-length")
+                    reservation.declare_content_length(
+                        int(length) if length.isdecimal() else None
+                    )
+                    body = response.body()
+                    reservation.consume(len(body))
+                self.context.raise_if_cancelled()
+                if not _oxford_asset_recovery_allowed(status, headers, body):
+                    raise RequestFailure(
+                        status, "Oxford Academic browser asset access denied"
+                    )
+                return {
+                    "status_code": status,
+                    "headers": headers,
+                    "body": body,
+                    "url": url,
+                }
+            finally:
+                dispose = getattr(response, "dispose", None)
+                if dispose is not None:
+                    dispose()
+        raise RequestFailure(
+            None, "Oxford Academic browser asset redirect limit exceeded"
+        )
 
 
 @dataclass(frozen=True)
@@ -748,9 +878,18 @@ class OxfordAcademicClient(ProviderClient):
         asset_profile: AssetProfile = "all",
         context: RuntimeContext | None = None,
     ) -> dict[str, list[dict[str, Any]]]:
-        context = self._runtime_context(context, output_dir=output_dir)
         if output_dir is None or asset_profile == "none":
             return empty_asset_results()
+        if context is None:
+            with self._runtime_context(None, output_dir=output_dir) as owned:
+                return self.download_related_assets(
+                    doi,
+                    metadata,
+                    raw_payload,
+                    output_dir,
+                    asset_profile=asset_profile,
+                    context=owned,
+                )
         content = raw_payload.content
         route = normalize_text(
             content.route_kind if content is not None else ""
@@ -781,6 +920,22 @@ class OxfordAcademicClient(ProviderClient):
             or raw_payload.content.source_url
         )
         concurrency = resolve_asset_download_concurrency(context.env)
+        options = AssetDownloadOptions(
+            headers=self._asset_headers(),
+            asset_download_concurrency=concurrency,
+            fetch_policy="direct_then_browser",
+            document_fetcher=_OxfordBrowserAssetFetcher(
+                context,
+                doi,
+                getattr(
+                    self.transport, "remote_url_policy", DEFAULT_SAFE_REMOTE_URL_POLICY
+                ),
+            ),
+            browser_recovery_filter=_oxford_asset_recovery_allowed,
+            batch_browser_recovery=True,
+            provider_name=self.name,
+            runtime_context=context,
+        )
         body_result = (
             download_assets(
                 FIGURE_KIND,
@@ -790,13 +945,7 @@ class OxfordAcademicClient(ProviderClient):
                 output_dir=output_dir,
                 user_agent=self.user_agent,
                 asset_profile=asset_profile,
-                options=AssetDownloadOptions(
-                    headers=self._asset_headers(),
-                    asset_download_concurrency=concurrency,
-                    fetch_policy="direct_then_browser",
-                    provider_name="oxfordacademic",
-                    runtime_context=context,
-                ),
+                options=options,
             )
             if body_images
             else empty_asset_results()
@@ -825,13 +974,7 @@ class OxfordAcademicClient(ProviderClient):
                 output_dir=output_dir,
                 user_agent=self.user_agent,
                 asset_profile=asset_profile,
-                options=AssetDownloadOptions(
-                    headers=self._asset_headers(),
-                    asset_download_concurrency=concurrency,
-                    fetch_policy="direct_then_browser",
-                    provider_name="oxfordacademic",
-                    runtime_context=context,
-                ),
+                options=options,
             )
             if supplementary_assets and asset_profile == "all"
             else empty_asset_results()

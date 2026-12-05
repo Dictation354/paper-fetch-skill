@@ -74,6 +74,7 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         contract["browser"]["python_requirements"] = ["scrapling>=0.5.2"]
         contract["browser"]["controller_lifetime"] = "marker"
         contract["browser"]["article_page_handoff"] = "shared"
+        contract["browser"]["headless_batch_context_handoff"] = "shared"
         contract["browser"]["fulltext_default_seconds"] = 120
         contract["browser"]["supplement_direct_result"] = "first_response"
         contract["browser"]["supplement_attempt_seconds"] = 60
@@ -93,6 +94,10 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         self.assertIn("browser.controller_lifetime must be 'private_pipe'", diagnostic)
         self.assertIn(
             "browser.article_page_handoff must be 'request_owner_thread'", diagnostic
+        )
+        self.assertIn(
+            "browser.headless_batch_context_handoff must be 'two_serial_requests_owner_thread'",
+            diagnostic,
         )
         self.assertIn("browser.supplement_direct_result must be", diagnostic)
         self.assertIn("browser.supplement_attempt_seconds must be 300", diagnostic)

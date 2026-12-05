@@ -6,6 +6,9 @@ import math
 import re
 import urllib.parse
 from collections.abc import Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
+from contextvars import copy_context
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from time import monotonic, perf_counter
@@ -56,6 +59,7 @@ from ..http import (
     RequestErrorCategory,
     RequestFailure,
 )
+from ..http.transport import request_cancel_check, request_timeout_limit
 from ..markdown.images import render_markdown_image
 from ..metadata.types import ProviderMetadata
 from ..models import AssetProfile, article_from_markdown, metadata_only_article
@@ -663,21 +667,38 @@ def _springer_degraded_table_placeholder(
 
 
 def _springer_inline_table_nodes(soup: Tag) -> list[Tag]:
-    nodes: list[Tag] = []
-    seen: set[int] = set()
-    for selector in SPRINGER_INLINE_TABLE_SELECTORS:
-        try:
-            matches = soup.select(selector)
-            if soup.css.match(selector):
-                matches.insert(0, soup)
-        except Exception:
-            continue
-        for match in matches:
-            if not isinstance(match, Tag) or id(match) in seen:
-                continue
-            seen.add(id(match))
-            nodes.append(match)
+    selector = ", ".join(SPRINGER_INLINE_TABLE_SELECTORS)
+    nodes = list(soup.select(selector))
+    if soup.css.match(selector):
+        nodes.insert(0, soup)
     return nodes
+
+
+def _springer_table_article(url: str) -> tuple[str, str]:
+    page = urllib.parse.urlsplit(url)
+    path = urllib.parse.unquote(page.path.rsplit("/tables/", 1)[0]).rstrip("/")
+    host = page.netloc.lower()
+    if host in {"nature.com", "www.nature.com"}:
+        host = "www.nature.com"
+        path = path.replace("/articles/10.1038/", "/articles/", 1)
+    return host, path
+
+
+def _springer_inline_table_url(node: Tag, source_url: str) -> str:
+    article = _springer_table_article(source_url)
+    for selector in SPRINGER_TABLE_LINK_SELECTORS:
+        for link in node.select(selector):
+            href = str(link.get("href") or "").strip()
+            url, _fragment = urllib.parse.urldefrag(
+                urllib.parse.urljoin(source_url, href)
+            )
+            if (
+                urllib.parse.urlsplit(url).scheme in {"http", "https"}
+                and _springer_table_article(url) == article
+                and _springer_table_page_number(url)
+            ):
+                return url
+    return ""
 
 
 class SpringerClient(ProviderClient):
@@ -805,6 +826,7 @@ class SpringerClient(ProviderClient):
         *,
         context: RuntimeContext,
         discovery_deadline: float | None = None,
+        table_page: bool = False,
     ) -> tuple[Mapping[str, Any], str]:
         if discovery_deadline is None:
             context.initialize_deadline(DEFAULT_FULLTEXT_TIMEOUT_SECONDS)
@@ -815,7 +837,9 @@ class SpringerClient(ProviderClient):
                     if discovery_deadline is None
                     else discovery_deadline - monotonic()
                 )
-                timeout = max(1, math.ceil(remaining))
+                if table_page and remaining <= 0:
+                    raise TimeoutError
+                timeout = remaining if table_page else max(1, math.ceil(remaining))
                 # Explicitly injected transports retain the deterministic request seam.
                 if type(self.transport) is not HttpTransport:
                     response, request_url = fetch_landing_response(
@@ -838,14 +862,25 @@ class SpringerClient(ProviderClient):
                         raise RuntimeError(
                             "Springer cookie-aware opener was not created."
                         )
-                    response = request_with_opener(
-                        opener,
-                        landing_url,
-                        headers=self._headers(),
-                        timeout=timeout,
-                        failure_label="Springer landing page",
-                        cancel_check=context.cancel_check,
-                    )
+                    with (
+                        self.transport.host_slot(landing_url)
+                        if table_page
+                        else nullcontext()
+                    ):
+                        if table_page:
+                            timeout = context.remaining_seconds(
+                                DEFAULT_FULLTEXT_TIMEOUT_SECONDS
+                            )
+                            if timeout <= 0:
+                                raise TimeoutError
+                        response = request_with_opener(
+                            opener,
+                            landing_url,
+                            headers=self._headers(),
+                            timeout=timeout,
+                            failure_label="Springer landing page",
+                            cancel_check=context.cancel_check,
+                        )
                     request_url = landing_url
                 final_url = landing_response_url(response, request_url)
                 if (
@@ -889,38 +924,38 @@ class SpringerClient(ProviderClient):
                 exc, provider=self.name, stage="fulltext"
             ).with_updates(route="direct_html") from exc
 
+    def _fetch_table_page(
+        self, table_url: str, context: RuntimeContext
+    ) -> tuple[tuple[Mapping[str, Any], str] | ProviderFailure, TraceEvent]:
+        started = perf_counter()
+        cancel_token = request_cancel_check.set(context.cancel_check)
+        timeout_token = request_timeout_limit.set(context.remaining_seconds)
+        try:
+            try:
+                result = self._fetch_html_response(
+                    table_url, context=context, table_page=True
+                )
+            except ProviderFailure as exc:
+                return exc, _springer_html_timing(
+                    "springer_table_page", started, "fail"
+                )
+            return result, _springer_html_timing("springer_table_page", started, "ok")
+        finally:
+            request_timeout_limit.reset(timeout_token)
+            request_cancel_check.reset(cancel_token)
+
     def _render_table_page_markdown(
         self,
         table_url: str,
         *,
-        context: RuntimeContext,
         fallback_label: str,
         fallback_caption: str,
         allow_image_asset: bool,
-        table_responses: dict[str, tuple[Any, str]],
-        trace: list[TraceEvent] | None = None,
+        fetched: tuple[Mapping[str, Any], str] | ProviderFailure,
     ) -> tuple[str, str | None, dict[str, Any] | None]:
-        try:
-            cached_response = table_responses.get(table_url)
-            if cached_response is None:
-                started = perf_counter()
-                response, response_url = self._fetch_html_response(
-                    table_url, context=context
-                )
-                if trace is not None:
-                    trace.append(
-                        _springer_html_timing("springer_table_page", started, "ok")
-                    )
-                table_responses[table_url] = (response, response_url)
-            else:
-                response, response_url = cached_response
-        except ProviderFailure as exc:
-            if trace is not None:
-                trace.append(
-                    _springer_html_timing("springer_table_page", started, "fail")
-                )
-            propagate_paywall(exc)
-            reason = f"Springer inline table supplement for {fallback_label} could not be fetched ({exc.code}: {exc.message})."
+        if isinstance(fetched, ProviderFailure):
+            propagate_paywall(fetched)
+            reason = f"Springer inline table supplement for {fallback_label} could not be fetched ({fetched.code}: {fetched.message})."
             return (
                 _springer_degraded_table_placeholder(
                     fallback_label, reason, fallback_caption, table_url
@@ -928,6 +963,7 @@ class SpringerClient(ProviderClient):
                 reason,
                 None,
             )
+        response, response_url = fetched
 
         if allow_image_asset and _springer_looks_like_image_response(
             response, response_url
@@ -951,6 +987,19 @@ class SpringerClient(ProviderClient):
         _raise_for_springer_paywall(
             table_html, source_url=response_url, provider=self.name
         )
+        if _springer_table_article(response_url) != _springer_table_article(
+            table_url
+        ) or _springer_table_page_number(response_url) != _springer_table_page_number(
+            table_url
+        ):
+            reason = f"Springer inline table supplement for {fallback_label} did not return the requested table page."
+            return (
+                _springer_degraded_table_placeholder(
+                    fallback_label, reason, fallback_caption, table_url
+                ),
+                reason,
+                None,
+            )
         soup = BeautifulSoup(table_html, choose_parser())
         from ..extraction.html.object_links import prepare_retained_object_links
 
@@ -1029,7 +1078,6 @@ class SpringerClient(ProviderClient):
         asset_profile: AssetProfile = "all",
         trace: list[TraceEvent] | None = None,
     ) -> tuple[str, list[str], list[dict[str, Any]]]:
-        table_responses: dict[str, tuple[Any, str]] = {}
         soup = BeautifulSoup(html_text, choose_parser())
         roots = _springer_dom.structured_article_roots(soup, source_url)
         if roots is None:
@@ -1043,6 +1091,7 @@ class SpringerClient(ProviderClient):
         supplementary_sections, source_data_sections = article_asset_sections(
             content_roots
         )
+        tables: list[tuple[Tag, str, bool, str, str]] = []
         for node in (
             n for root in content_roots for n in _springer_inline_table_nodes(root)
         ):
@@ -1058,87 +1107,116 @@ class SpringerClient(ProviderClient):
                 # main-content, so mark it for the provider renderer as well.
                 node["data-paper-fetch-table-mention"] = "true"
                 continue
-            caption = _springer_table_caption(node, label)
-            table_url = ""
-            for selector in SPRINGER_TABLE_LINK_SELECTORS:
-                link = node.select_one(selector)
-                if isinstance(link, Tag):
-                    table_url = urllib.parse.urljoin(
-                        source_url, str(link.get("href") or "").strip()
-                    )
-                    if table_url:
-                        break
             if node.find("table") is not None:
                 continue
-            if not table_url:
-                warning = f"Springer inline table supplement for {label} was skipped because no table page link was found."
-                warnings.append(warning)
-                if supplementary:
-                    table_assets.append(
-                        {
-                            "kind": "table",
-                            "section": "supplementary",
-                            "heading": _springer_table_label_heading(label),
-                            "caption": caption,
-                            "source_url": source_url,
-                        }
-                    )
-                continue
-
-            allow_image_fallback = _springer_allows_extended_data_table_image_fallback(
-                label, table_url
-            )
-            rendered_page_markdown, page_warning, asset = (
-                self._render_table_page_markdown(
-                    table_url,
-                    context=context,
-                    fallback_label=label,
-                    fallback_caption=caption,
-                    allow_image_asset=allow_image_fallback,
-                    table_responses=table_responses,
-                    trace=trace,
+            caption = _springer_table_caption(node, label)
+            tables.append(
+                (
+                    node,
+                    label,
+                    supplementary,
+                    caption,
+                    _springer_inline_table_url(node, source_url),
                 )
             )
-            if page_warning:
-                warnings.append(page_warning)
-                if supplementary and asset is None:
-                    table_assets.append(
-                        {
-                            "kind": "table",
-                            "section": "supplementary",
-                            "heading": _springer_table_label_heading(label),
-                            "caption": caption,
-                            "source_url": table_url,
-                            "figure_page_url": table_url,
-                        }
-                    )
 
-            if asset is not None:
-                asset["render_state"] = "inline"
+        table_urls = iter(dict.fromkeys(url for _, _, _, _, url in tables if url))
+        parsed_urls: set[str] = set()
+        executor = ThreadPoolExecutor(max_workers=2)
+        fetched_pages = {}
+
+        def schedule_next() -> None:
+            if (url := next(table_urls, None)) is not None:
+                fetched_pages[url] = executor.submit(
+                    copy_context().run, self._fetch_table_page, url, context
+                )
+
+        try:
+            context.initialize_deadline(DEFAULT_FULLTEXT_TIMEOUT_SECONDS)
+            schedule_next()
+            schedule_next()
+            for node, label, supplementary, caption, table_url in tables:
+                if not table_url:
+                    warning = f"Springer inline table supplement for {label} was skipped because no table page link was found."
+                    warnings.append(warning)
+                    if supplementary:
+                        table_assets.append(
+                            {
+                                "kind": "table",
+                                "section": "supplementary",
+                                "heading": _springer_table_label_heading(label),
+                                "caption": caption,
+                                "source_url": source_url,
+                            }
+                        )
+                    continue
+
+                allow_image_fallback = (
+                    _springer_allows_extended_data_table_image_fallback(
+                        label, table_url
+                    )
+                )
+                context.raise_if_cancelled()
+                fetched, timing = fetched_pages[table_url].result()
+                first_use = table_url not in parsed_urls
+                if first_use and trace is not None:
+                    trace.append(timing)
+                rendered_page_markdown, page_warning, asset = (
+                    self._render_table_page_markdown(
+                        table_url,
+                        fallback_label=label,
+                        fallback_caption=caption,
+                        allow_image_asset=allow_image_fallback,
+                        fetched=fetched,
+                    )
+                )
+                if first_use:
+                    parsed_urls.add(table_url)
+                    schedule_next()
+                if page_warning:
+                    warnings.append(page_warning)
+                    if supplementary and asset is None:
+                        table_assets.append(
+                            {
+                                "kind": "table",
+                                "section": "supplementary",
+                                "heading": _springer_table_label_heading(label),
+                                "caption": caption,
+                                "source_url": table_url,
+                                "figure_page_url": table_url,
+                            }
+                        )
+
+                if asset is not None:
+                    asset["render_state"] = "inline"
+                    if supplementary:
+                        asset["section"] = "supplementary"
+                    table_assets.append(asset)
+                block = soup.new_tag("p")
+                block.string = rendered_page_markdown
+                block["data-paper-fetch-markdown"] = "1"
                 if supplementary:
-                    asset["section"] = "supplementary"
-                table_assets.append(asset)
-            block = soup.new_tag("p")
-            block.string = rendered_page_markdown
-            block["data-paper-fetch-markdown"] = "1"
-            if supplementary:
-                block["data-paper-fetch-supplementary"] = "1"
-                if _springer_extended_data_table_number(label):
-                    block["data-paper-fetch-table-mention"] = "true"
-                    block["data-paper-fetch-source"] = node["data-paper-fetch-source"]
-            # Only the object caption and its viewer control are replaced.
-            # Independent notes and scientific siblings stay in DOM order.
-            caption_node = node.select_one(
-                "[data-test='table-caption'], [data-paper-fetch-table-caption]"
-            ) or node.select_one("figcaption")
-            if caption_node and (wrapper := caption_node.find_parent("figcaption")):
-                wrapper.name = "div"
-            if caption_node:
-                caption_node.replace_with(block)
-            else:
-                node.insert(0, block)
-            for control in node.select("a[data-test='table-link']"):
-                control.decompose()
+                    block["data-paper-fetch-supplementary"] = "1"
+                    if _springer_extended_data_table_number(label):
+                        block["data-paper-fetch-table-mention"] = "true"
+                        block["data-paper-fetch-source"] = node[
+                            "data-paper-fetch-source"
+                        ]
+                # Only the object caption and its viewer control are replaced.
+                # Independent notes and scientific siblings stay in DOM order.
+                caption_node = node.select_one(
+                    "[data-test='table-caption'], [data-paper-fetch-table-caption]"
+                ) or node.select_one("figcaption")
+                if caption_node and (wrapper := caption_node.find_parent("figcaption")):
+                    wrapper.name = "div"
+                if caption_node:
+                    caption_node.replace_with(block)
+                else:
+                    node.insert(0, block)
+                for control in node.select("a[data-test='table-link']"):
+                    control.decompose()
+        finally:
+            executor.shutdown(cancel_futures=True)
 
         return str(soup), warnings, table_assets
 

@@ -115,6 +115,9 @@ def _converted_figure_response(
     )
 
 
+BrowserRecoveryFilter = Callable[[int | None, Mapping[str, Any] | None, bytes], bool]
+
+
 @dataclass(frozen=True)
 class AssetResolutionOptions:
     """Dependencies and runtime state for resolving one HTML asset."""
@@ -128,6 +131,7 @@ class AssetResolutionOptions:
     )
     host_recovery_circuit: AssetHostRecoveryCircuit | None = None
     defer_browser_to_caller_thread: bool = False
+    browser_recovery_filter: BrowserRecoveryFilter | None = None
 
 
 @dataclass(frozen=True)
@@ -157,6 +161,7 @@ class AssetDownloadOptions:
     runtime_context: Any | None = None
     host_recovery_circuit: AssetHostRecoveryCircuit | None = None
     batch_browser_recovery: bool = False
+    browser_recovery_filter: BrowserRecoveryFilter | None = None
     during_direct_workers: Callable[[], None] | None = None
     _fallback_candidate_builder: Callable[..., list[str]] | None = None
 
@@ -387,6 +392,10 @@ def _resolve_candidate_loop(
                 reason=str(exc),
                 error_category=str(getattr(exc, "error_category", "") or ""),
             )
+            if recovery_allowed and options.browser_recovery_filter is not None:
+                recovery_allowed = options.browser_recovery_filter(
+                    exc.status_code, exc.headers, bytes(exc.body or b"")
+                )
             if (
                 options.defer_browser_to_caller_thread
                 and recovery_allowed
@@ -454,6 +463,10 @@ def _resolve_candidate_loop(
                 content_type=content_type,
                 reason=block_reason,
             )
+            if recovery_allowed and options.browser_recovery_filter is not None:
+                recovery_allowed = options.browser_recovery_filter(
+                    response.get("status_code"), response.get("headers"), bytes(body)
+                )
             if (
                 options.defer_browser_to_caller_thread
                 and recovery_allowed
@@ -1250,6 +1263,7 @@ def download_assets(
         ),
         host_recovery_circuit=active_host_recovery_circuit,
         defer_browser_to_caller_thread=two_stage_caller_thread_recovery,
+        browser_recovery_filter=active_options.browser_recovery_filter,
     )
 
     effective_concurrency = (

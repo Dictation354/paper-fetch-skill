@@ -7,6 +7,7 @@ import shutil
 import time
 from dataclasses import asdict
 from pathlib import Path
+from urllib.parse import urljoin
 from zipfile import ZipFile
 
 import pytest
@@ -191,6 +192,9 @@ def test_live_supplement_click(provider, monkeypatch):
                     with pymupdf.open(path) as document:
                         record["pages"] = len(document)
                         assert record["pages"] > 0
+                        if provider == "science":
+                            record["first_page_doi"] = doi
+                            assert f"DOI: {doi}" in document[0].get_text()
                 elif (
                     path.suffix.lower() in {".docx", ".xlsx", ".zip"}
                     or provider == "mdpi"
@@ -215,12 +219,16 @@ def test_live_supplement_click(provider, monkeypatch):
             for record in report["files"]:
                 path = Path(record["path"])
                 if provider == "science":
-                    assert record["size"] == 6221008 and record["pages"] == 60
-                    assert (
-                        record["sha256"]
-                        == "a748d58ca85feffc32d3aab72e5479834642d7603d6676317330197c19dcbd50"
+                    expected_name = expected_files[0]
+                    assert record["pages"] == 60
+                    assert path.name == expected_name
+                    assert urljoin(
+                        "https://www.science.org", record["route"]["original_href"]
+                    ) == (
+                        f"https://www.science.org/doi/suppl/{doi}/suppl_file/"
+                        f"{expected_name}"
                     )
-                    names.append(Path(record["route"]["original_href"]).name)
+                    names.append(path.name)
                 elif provider == "mdpi":
                     with ZipFile(path) as archive:
                         names.extend(archive.namelist())

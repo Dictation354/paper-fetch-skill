@@ -7,6 +7,7 @@ import unittest
 from hashlib import sha256
 from pathlib import Path
 
+from paper_fetch.browser_runtime_policy import selected_backend
 from paper_fetch.http import HttpTransport
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.service import FetchStrategy, fetch_paper
@@ -56,7 +57,7 @@ class LiveIeeeProtectedAssetTests(unittest.TestCase):
         if cls.runtime_env_tempdir is not None:
             cls.runtime_env_tempdir.cleanup()
 
-    def test_scrapling_recovers_known_large_gif_to_local_markdown(self) -> None:
+    def test_selected_backend_recovers_known_large_gif_to_local_markdown(self) -> None:
         artifact_root = _ieee_live_artifact_root()
         output_dir = Path(
             tempfile.mkdtemp(prefix="run-", dir=str(artifact_root.resolve()))
@@ -123,9 +124,10 @@ class LiveIeeeProtectedAssetTests(unittest.TestCase):
             self.assertGreater(len(payload), 10)
             self.assertGreater(int.from_bytes(payload[6:8], "little"), 0)
             self.assertGreater(int.from_bytes(payload[8:10], "little"), 0)
-            self.assertIn(asset.final_fetcher, {"direct_http", "scrapling"})
-            if asset.final_fetcher == "scrapling":
-                self.assertEqual(asset.browser_backend, "scrapling")
+            backend = selected_backend(self.env, provider="ieee")
+            self.assertIn(asset.final_fetcher, {"direct_http", backend})
+            if asset.final_fetcher == backend:
+                self.assertEqual(asset.browser_backend, backend)
                 self.assertEqual(
                     [attempt.get("stage") for attempt in asset.recovery_attempts],
                     ["direct", "browser"],

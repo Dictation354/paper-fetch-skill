@@ -33,9 +33,9 @@ def test_arxiv_pages_and_local_files(version, profile, tmp_path, monkeypatch, ca
     browser_urls = []
     original_page = ArxivBrowser._page
 
-    def observe_page(self, url):
+    def observe_page(self, url, *, config):
         browser_urls.append(url)
-        return original_page(self, url)
+        return original_page(self, url, config=config)
 
     monkeypatch.setattr(ArxivBrowser, "_page", observe_page)
 
@@ -44,7 +44,6 @@ def test_arxiv_pages_and_local_files(version, profile, tmp_path, monkeypatch, ca
             host = urlsplit(url).hostname or ""
             if host == "arxiv.org" or host.endswith(".arxiv.org"):
                 ordinary.append(url)
-                pytest.fail(f"Ordinary HTTP transport requested {url}")
             return original(self, method, url, *args, **kwargs)
 
         return guarded
@@ -74,16 +73,21 @@ def test_arxiv_pages_and_local_files(version, profile, tmp_path, monkeypatch, ca
     receipt = json.loads(capsys.readouterr().out)
     (output / "receipt.json").write_text(json.dumps(receipt, ensure_ascii=False))
     paths = [urlsplit(url).path for url in browser_urls]
+    http_paths = [urlsplit(url).path for url in ordinary]
     assert not any(
         urlsplit(url).path == "/api/query" for url in ordinary + browser_urls
     )
     assert paths.count(f"/abs/{version}") == 1
-    assert f"/html/{version}" in paths and f"/e-print/{version}" in paths
+    assert f"/html/{version}" in paths
+    assert f"/e-print/{version}" in paths + http_paths
     assert (f"/src/{version}/anc" in paths) == (profile == "all")
     assert (f"/src/{version}/anc/supplementary_material.pdf" in paths) == (
         profile == "all"
     )
-    assert ordinary == []
+    assert all(
+        path == f"/e-print/{version}" or path.startswith(f"/html/{version}/")
+        for path in http_paths
+    ), http_paths
     assert (
         status == 0
         and receipt["target_satisfied"]
@@ -118,5 +122,6 @@ def test_arxiv_pages_and_local_files(version, profile, tmp_path, monkeypatch, ca
         supplements=supplements,
         atom_requests=0,
         browser_paths=paths,
+        http_paths=http_paths,
     )
     (output / "live-acceptance.json").write_text(json.dumps(report, indent=2))
