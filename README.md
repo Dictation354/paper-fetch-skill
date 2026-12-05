@@ -34,9 +34,9 @@ Paper Fetch 将论文身份解析、provider 路由、官方结构化全文与 P
 
 | 分支 | 浏览器实现 |
 | --- | --- |
-| [`main`](https://github.com/Dictation354/paper-fetch-skill/tree/main) | 开发主线 |
-| [`feat/Scrapling`](https://github.com/Dictation354/paper-fetch-skill/tree/feat/Scrapling) | 统一使用 Scrapling Chromium 的分支 |
-| [`feat/byparr`](https://github.com/Dictation354/paper-fetch-skill/tree/feat/byparr) | 保留切换前的 Byparr 与 Camoufox 实现 |
+| [`main`](https://github.com/Dictation354/paper-fetch-skill/tree/main) | 开发主线，统一使用 Scrapling Chromium |
+| [`feat/Scrapling`](https://github.com/Dictation354/paper-fetch-skill/tree/feat/Scrapling) | 保留合入主线的 Scrapling Chromium 实现 |
+| [`feat/byparr`](https://github.com/Dictation354/paper-fetch-skill/tree/feat/byparr) | 保留切换前按平台使用 Byparr + Invisible 或 Scrapling Chromium 的实现，以及早期 Byparr + Camoufox 的提交 |
 | [`feat/FlareSolverr`](https://github.com/Dictation354/paper-fetch-skill/tree/feat/FlareSolverr) | 保留旧版 FlareSolverr 实现 |
 
 下文的稳定版安装包与 `paper-fetch update` 使用已发布的 Release。浏览器行为以对应版本为准，例如 `v8.2.2` 使用 Byparr。平台依赖与原生登录态目录见 [浏览器后端](docs/browser-backends.md)。
