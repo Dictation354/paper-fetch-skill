@@ -296,7 +296,9 @@ class SpringerHtmlTableTests(unittest.TestCase):
         caption = "**Table 1.** Model parameters"
         self.assertIn("Equilibrium shear stress", markdown)
         self.assertLess(markdown.index("## 2 Study area"), markdown.index(caption))
-        self.assertLess(markdown.index(caption), markdown.index("Results and discussion"))
+        self.assertLess(
+            markdown.index(caption), markdown.index("Results and discussion")
+        )
 
     def test_springer_html_keeps_article_success_when_inline_table_page_has_no_table(
         self,

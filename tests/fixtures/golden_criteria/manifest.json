@@ -1241,6 +1241,16 @@
         "acquisition_route": "direct_html",
         "captured_at_utc": "2026-11-29T06:50:58.495530+00:00",
         "evidence": "tests/fixtures/golden_criteria/10.1007_s13158-025-00473-x/acquisition/provenance.json"
+      },
+      "historical_baseline_input": {
+        "path": "tests/fixtures/golden_criteria/10.1007_s13158-025-00473-x/bilingual.html",
+        "source_url": "https://link.springer.com/article/10.1007/s13158-025-00473-x",
+        "sha256": "d0d769fb69f9b1c86343eda44d25ce82e6be9eb2425883256e25d5bc57caa37d",
+        "route_kind": "html",
+        "content_type": "text/html",
+        "acquisition_route": "direct_html",
+        "captured_at_utc": "2026-09-17T10:58:47.658460+00:00",
+        "evidence": "tests/fixtures/golden_criteria/10.1007_s13158-025-00473-x/acquisition/provenance.json"
       }
     },
     "10.1016_S1575-1813(18)30261-4": {

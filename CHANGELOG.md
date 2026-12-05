@@ -8,6 +8,12 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.6 - 2026-12-05
+
+- Use Scrapling Chromium on all supported platforms. Full-text HTML candidates share a readiness budget, and fetching continues with the remaining candidates when an HTML result fails full-text assessment.
+- Fetch verified same-article Springer table pages concurrently. Historical replays use the captured final response URL to verify table note placement and paragraph order within cells.
+- Update `filelock` to 4.3.3 and `pyee` to 14.0.0 on Python 3.12 and newer. Advance the extraction revision to 40 so subsequent fetches can refresh older cached articles.
+
 ## 8.4.5 - 2026-12-04
 
 - Pause batch fetches while in-flight requests finish writing their results. Resume with `--resume-run` to reuse verified results and fetch the remaining items. Each run gets its own default batch results file.

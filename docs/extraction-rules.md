@@ -21,7 +21,7 @@
 - 完整性验收的预期取自原始来源的受影响区域。正文逐段核对最终 Markdown 的可见内容、出现次数及顺序，元数据逐项核对最终模型字段，图表等对象核对其所属章节和关联链接。用包含目标内容的输出范围及全文预算验收。用户选择的参考文献、资产范围及 token 预算另按输出策略核对。
 - 新增或恢复材料时，同时核对章节角色和是否计入主文。模型中保留导语、正式勘误、作者注记或附录的来源位置与归属，最终输出按约定位置呈现。主文计数和全文充分性只使用相应模板认定的主文证据。`has_fulltext` 用于核验全文可用性，段落覆盖以原文逐段比对为准。
 - 章节去重须确认两个输出重复呈现了同一份源内容。不同源节点的同文或同名章节按原位置分别保留。子节之后的父节续段可以和前段共用 `source_selector`，两段在输出中仍分处子节前后。验收时把定位回查到原始文档，核对所属章节、次数和相对位置。
-- Nature 研究模板、新闻主栏及 `link.springer.com` 的 `article#main → .c-article-body` 模板按原始标题 ID 或 DOM 路径生成章节。多语摘要按来源顺序组装，单个摘要的语言随 `Section.language` 序列化；旧数据缺少该字段时读作 `None`，语言字段不参与 Markdown 排版及充分性判断。编号标题、同名子节和子节后的父节续段保留各自位置。参考文献由独立书目通路交付，原容器内的独立说明按来源位置保留。提取修订号为 38，已有旧修订的缓存成品在下次请求时重新提取。
+- Nature 研究模板、新闻主栏及 `link.springer.com` 的 `article#main → .c-article-body` 模板按原始标题 ID 或 DOM 路径生成章节。多语摘要按来源顺序组装，单个摘要的语言随 `Section.language` 序列化；旧数据缺少该字段时读作 `None`，语言字段不参与 Markdown 排版及充分性判断。编号标题、同名子节和子节后的父节续段保留各自位置。参考文献由独立书目通路交付，原容器内的独立说明按来源位置保留。
 - 作者卡片中的单位和贡献按姓名保存，包括 PNAS、Science 的折叠单位与 Wiley 非通讯作者的字段。Oxford 编辑信息面板的职务和姓名作为文章后置信息保留。Annual Reviews 同语摘要预览仅在确认为同一份摘要时合并。
 - 对已配对的 ACS、AIP 和 Royal Society 图窗，原图已有的图注只呈现一次，弹窗独有的有序段落及说明随原图交付。Springer 权利面板中的独立研究说明保留，开放许可标签和标准权限申请控件仅在其模板边界内移除。
 - IOP 的书目移交核对来源的书目面板或条目标记。ScienceDirect 正文中的关键词面板、表内屏幕阅读器标签和图注下载链接按具体控件识别。Elsevier 的 HTML/XML 书目保留上下标与斜体，XML 段内的普通包装保留陈列公式前后正文。
@@ -216,7 +216,7 @@
   - Publisher 私有的 availability override 通过 provider `AvailabilityPolicy` / `ProviderHtmlRules.availability` 注册。浏览器、IEEE 正文入口与最终验收从原始 HTML 读取访问证据。可见的门禁、登录或购买控件和独立完整的拒绝提示参与判定。论文标题、摘要、正文、图表说明、引用及数据声明保留原措辞和位置。访问词本身不构成拒绝。
   - DOM 拒绝标记须可见、归属当前论文，访问属性按明确的值判定。Science、PNAS、Wiley 只从页面的有效出版社脚本读取访问数据。隐藏模板、论文内代码示例和明确归属其他 DOI 的记录不参与判定。摘要及访问路线由 URL 路径识别，查询参数、锚点和 DOI 后缀不参与路线匹配。
   - 正文充分性继续使用原有阈值和来源结构。可见遮挡门禁可以在 DOM 仍包含正文时确认阻断。一旦确认同篇限制，停止继续请求全文或附件。仅摘要或证据不足沿用既有降级路径。
-  - 提取修订号 39 随新抓取重新验收，已有归档继续可读。
+  - 提取修订号 40 随新抓取重新验收，已有归档继续可读。
   - Springer/Nature 的 `We are providing an unedited version of this manuscript` 只是 Article-in-Press 访问提示；没有真实 `post_abstract_body_run` 时必须作为 blocking fallback signal，触发 provider 内部 PDF fallback，不能用这段提示撑起 HTML fulltext 判定。
   - Nature 的 `We’re sharing this article early` 页面若仅有摘要与补充材料说明，Springer 内部判为 abstract-only 并进入官方正文 PDF fallback。明确的 `data-test="access-message"` 同篇机构全文授权可以排除残留的 `institution-access-preview` 提示；没有明确授权时保留访问限制。真实回放见 [`test_completed_fulltext_baselines.py`](../tests/golden/test_completed_fulltext_baselines.py)。
   - Springer 的准备／PDF 恢复路径必须保留已有 HTML 失败的具体诊断：`springer_html` trace 携带诊断失败码（例如 `abstract_only`）、说明和 HTTP 状态；有落盘诊断时以 `target` 关联其路径。PDF 成功后仍保留该事件及 `content.diagnostics.html_failure`，供最终失败原因与降级验收使用。
