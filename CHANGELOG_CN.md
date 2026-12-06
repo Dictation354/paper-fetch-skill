@@ -12,6 +12,7 @@
 
 - AMS 正文先用当前浏览器 profile 抓取。站点要求认证时，交互式抓取在同一 profile 中完成认证和重开验证，再重试一次。非交互抓取返回 `auth_required`。
 - Linux 和 Windows x86_64 的 AMS 抓取恢复使用 Byparr。对应平台的浏览器可选依赖和离线安装包包含 InvisiblePlaywright 和 Invisible Core。
+- 修复 macOS 上重新打开 Chromium profile 时，展开原生锁的文件系统别名导致 socket 路径过长的问题。
 - 完善批量抓取控制和回执。认证期间让出全局执行槽，控制 stdin 提前关闭时报告取消事件，缺少书目证据时在回执中保留输入 DOI 和来源 trace。
 
 ## 8.4.6 - 2026-12-05

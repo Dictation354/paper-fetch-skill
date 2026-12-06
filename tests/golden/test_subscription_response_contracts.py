@@ -1,5 +1,6 @@
 """Fixed DOI + response access expectations, through current provider boundaries."""
 
+from contextlib import nullcontext
 from types import SimpleNamespace
 from unittest import mock
 
@@ -7,6 +8,7 @@ import pytest
 
 from paper_fetch.providers import browser_runtime, royalsocietypublishing
 from paper_fetch.quality.access_boundary import html_paywall_diagnostics
+from paper_fetch.service import PaperFetchFailure
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from tests.support._browser_workflow_deps import install_browser_workflow_deps
 from tests.support._paper_fetch_support import RecordingTransport
@@ -84,12 +86,28 @@ def test_captured_response_has_independent_access_expectation(
     fixture = SimpleNamespace(
         doi=doi, provider=provider, source_url=record["final_url"]
     )
-    envelope = _fetch_through_service(
-        client, fixture, metadata, output_dir=tmp_path, asset_profile="all"
+    expected_failure = (
+        pytest.raises(PaperFetchFailure) if provider == "ams" else nullcontext()
     )
+    with expected_failure as auth_error:
+        envelope = _fetch_through_service(
+            client, fixture, metadata, output_dir=tmp_path, asset_profile="all"
+        )
     html.assert_called_once()
     forbidden.assert_not_called()
     assert transport.calls == []  # Includes REST, TDM and reference pagination.
+    if auth_error is not None:
+        failure = auth_error.value
+        assert failure.status == "auth_required"
+        assert failure.doi == doi.lower()
+        details = failure.diagnostics.details
+        assert details["auth_url"] == record["final_url"]
+        assert details["challenge_reason"] == "publisher_paywall"
+        assert (
+            details["site_failure"]["confirmed_article_paywall"]
+            == diagnostics["confirmed_article_paywall"]
+        )
+        return
     article = envelope.article
     assert article.doi == doi.lower()
     assert not article.quality.has_fulltext

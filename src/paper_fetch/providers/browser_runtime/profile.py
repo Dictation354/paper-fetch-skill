@@ -146,9 +146,15 @@ def _native_profile_occupied(path: Path, backend: str) -> bool:
     if not native_socket.exists():
         return False
     try:
+        # Chromium can bind through a shorter macOS filesystem alias.
+        target = (
+            native_socket.parent / native_socket.readlink()
+            if native_socket.is_symlink()
+            else native_socket
+        )
         with socket.socket(socket.AF_UNIX) as connection:
             connection.settimeout(0.1)
-            connection.connect(str(native_socket.resolve()))
+            connection.connect(str(target))
         return True
     except (FileNotFoundError, ConnectionRefusedError):
         return False

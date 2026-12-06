@@ -416,6 +416,7 @@ def test_native_profile_restores_persistent_credentials_in_fresh_owned_chromium(
                     "value": "local-test",
                     "domain": "www.pnas.org",
                     "path": "/",
+                    "expires": time.time() + 3600,
                     "secure": True,
                 }
             ]

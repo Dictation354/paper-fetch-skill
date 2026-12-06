@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import os
+import socket
 from dataclasses import replace
 from types import SimpleNamespace
+from unittest import mock
 
 import pytest
 
@@ -150,6 +153,23 @@ def test_native_locks_are_preserved_and_reported(config, monkeypatch):
     )
     manager, _ = open_browser_context(config)
     manager.close()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="requires POSIX Chromium socket locks")
+def test_chromium_native_lock_connects_through_its_socket_alias(tmp_path, monkeypatch):
+    socket_dir = tmp_path / ("chromium-socket-directory-" * 4)
+    socket_dir.mkdir()
+    (socket_dir / "socket").touch()
+    alias = tmp_path / "short"
+    alias.symlink_to(socket_dir, target_is_directory=True)
+    (tmp_path / "SingletonSocket").symlink_to(alias / "socket")
+    connection = mock.MagicMock()
+    monkeypatch.setattr(socket, "socket", connection)
+
+    assert profile._native_profile_occupied(tmp_path, "scrapling")
+    connection.return_value.__enter__.return_value.connect.assert_called_once_with(
+        str(alias / "socket")
+    )
 
 
 def test_native_summary_changes_cache_scope_and_unavailable_disables_cache(config):
