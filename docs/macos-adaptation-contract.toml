@@ -52,6 +52,7 @@ profile_subdirectory = "chromium"
 executable_env = "SCRAPLING_EXECUTABLE_PATH"
 native_engine = "chromium"
 default_backend = "scrapling"
+ams_backend = "scrapling"
 system_chrome_required = false
 runtime_bundle_built_in = false
 controller_lifetime = "private_pipe"

@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
+from paper_fetch import browser_runtime_policy
+from paper_fetch.browser_runtime_policy import selected_backend
 from paper_fetch.capability_scope import (
     UNCACHEABLE_CAPABILITY_SCOPE,
     capability_scope_from_runtime_context,
+    capability_scopes_for_query,
 )
 from paper_fetch.provider_catalog import (
     ordered_provider_specs,
@@ -44,14 +48,20 @@ def test_every_browser_provider_opens_persistent_directory(
     tmp_path, monkeypatch, provider
 ):
     monkeypatch.setattr(profile, "ScraplingManager", NativeProfileDouble)
+    monkeypatch.setattr(profile, "ByparrManager", NativeProfileDouble)
     config = load_runtime_config(
         {"XDG_DATA_HOME": str(tmp_path)}, provider=provider, doi="test"
     )
     with RuntimeContext(env={}) as runtime:
         manager, context = open_browser_context(config, runtime_context=runtime)
         assert manager is None
-        assert profile.profile_path(config).name == "chromium"
-        assert profile.profile_path(config).parent.name == provider
+        assert config.backend == selected_backend({}, provider=provider)
+        path = profile.profile_path(config)
+        if config.backend == "byparr":
+            assert path.name == "ams"
+        else:
+            assert path.name == "chromium"
+            assert path.parent.name == provider
         assert profile.profile_path(config).is_dir()
         assert not context.closed
     assert context.closed
@@ -70,6 +80,51 @@ def test_borrowed_stages_and_export_disabled_keep_context_alive(config):
     assert not (profile.profile_path(config) / "storage-state.json").exists()
 
 
+def test_mixed_batch_handoff_and_cache_use_backend_and_directory(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        browser_runtime_policy, "sys", SimpleNamespace(platform="linux")
+    )
+    monkeypatch.setattr(
+        browser_runtime_policy, "platform", SimpleNamespace(machine=lambda: "x86_64")
+    )
+    monkeypatch.setattr(profile, "ScraplingManager", NativeProfileDouble)
+    monkeypatch.setattr(profile, "ByparrManager", NativeProfileDouble)
+    env = {"PAPER_FETCH_BROWSER_PROFILE_DIR": str(tmp_path / "profile")}
+    ams = load_runtime_config(env, provider="ams", doi="10.1175/test")
+    pnas = load_runtime_config(env, provider="pnas", doi="10.1073/test")
+    other_profile = replace(ams, profile_dir=tmp_path / "other")
+
+    with RuntimeContext(env=env) as first, RuntimeContext(env=env) as second:
+        ams_context = first.new_browser_context_for_runtime_config(ams)
+        ams_scope = capability_scope_from_runtime_context(first)
+        sessions = first._browser_sessions
+        assert not sessions.can_handoff(profile.browser_launch_key(pnas))
+        assert not sessions.can_handoff(profile.browser_launch_key(other_profile))
+        assert sessions.can_handoff(profile.browser_launch_key(ams))
+        sessions.handoff(first, second)
+        assert second.new_browser_context_for_runtime_config(ams) is ams_context
+        assert capability_scope_from_runtime_context(second) == ams_scope
+
+    with RuntimeContext(env=env) as next_publisher:
+        chromium_context = next_publisher.new_browser_context_for_runtime_config(pnas)
+        pnas_scope = capability_scope_from_runtime_context(next_publisher)
+        assert chromium_context is not ams_context
+        assert ams_context.closed
+
+    assert ams_scope != pnas_scope
+    assert capability_scopes_for_query(env, ams.doi)[0] == ams_scope
+    assert capability_scopes_for_query(env, pnas.doi)[0] == pnas_scope
+    chromium_ams = replace(
+        ams, backend="scrapling", profile_dir=profile.profile_path(pnas)
+    )
+    assert (
+        profile.trusted_profile_digest(
+            profile.profile_path(chromium_ams), "ams", backend="scrapling"
+        )
+        is None
+    )
+
+
 def test_directory_override_is_canonical_and_cannot_cross_publishers(config, tmp_path):
     config = replace(config, profile_dir=tmp_path / "custom" / ".." / "shared")
     manager, context = open_browser_context(config)
@@ -85,12 +140,14 @@ def test_native_locks_are_preserved_and_reported(config, monkeypatch):
     path.mkdir(parents=True)
     native_lock = path / "SingletonLock"
     native_lock.touch()
-    monkeypatch.setattr(profile, "_native_profile_occupied", lambda path: True)
+    monkeypatch.setattr(profile, "_native_profile_occupied", lambda path, backend: True)
     with pytest.raises(BrowserRuntimeFailure) as error:
         open_browser_context(config)
     assert error.value.kind == "browser_profile_external_occupancy"
     assert native_lock.exists()
-    monkeypatch.setattr(profile, "_native_profile_occupied", lambda path: False)
+    monkeypatch.setattr(
+        profile, "_native_profile_occupied", lambda path, backend: False
+    )
     manager, _ = open_browser_context(config)
     manager.close()
 

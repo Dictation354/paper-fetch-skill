@@ -55,6 +55,8 @@ Changelog = "https://github.com/Dictation354/paper-fetch-skill/blob/main/CHANGEL
 browser = [
   "httpx>=0.28,<1",
   "lxml>=6,<7",
+  "invisible-core==71.85.0; (sys_platform == 'linux' or sys_platform == 'win32') and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'amd64')",
+  "invisible-playwright==0.61.0; (sys_platform == 'linux' or sys_platform == 'win32') and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'amd64')",
   "patchright==1.64.4",
   "playwright==1.65.3",
   "scrapling[fetchers]==0.5.2",

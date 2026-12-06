@@ -1,6 +1,6 @@
 # Browser runtime ownership
 
-当前源码在受支持的平台使用受管 Scrapling Chromium，由 `paper_fetch.providers.browser_runtime` 管理线程、context、状态目录与资源释放。旧实现分别保留在 `feat/byparr` 和 `feat/FlareSolverr`，稳定版安装包使用其 Release 标签对应的实现。分支用途和状态目录见[浏览器后端](browser-backends.md)，安装方式见[部署指南](deployment.md#浏览器安装与准备)。
+`paper_fetch.providers.browser_runtime` 按出版社和平台选择引擎，并管理线程、context、状态目录与资源释放。Linux 和 Windows x86_64 的 AMS 使用 Byparr；其余浏览器路线使用受管 Scrapling Chromium。目录和安装方式见[浏览器后端](browser-backends.md)及[部署指南](deployment.md#浏览器安装与准备)。
 
 ## 依赖方向
 
@@ -12,6 +12,7 @@ browser_runtime facade (api / html_fetcher / readiness / telemetry) + BrowserRun
 RuntimeContext.new_browser_context_for_runtime_config → BrowserSessions（请求独立、线程归属）
         ↓
 PublisherProfileManager → ScraplingManager → AsyncStealthySession (Chromium)
+                        → ByparrManager → InvisiblePlaywright (AMS)
 ```
 
 浏览器 HTML 导航与原子 DOM 快照、就绪探测和页面遥测分别归位在 `providers.browser_runtime.{html_fetcher,readiness,telemetry}`。`RuntimeContext` 仅保留委托给 `BrowserSessions` 的会话方法。provider 只读取显式 `BrowserRuntimeConfig`，不探测 backend、不持有全局 browser，也不直接导入引擎私有实现。缺少 `browser` extra 时，静态状态返回结构化缺失依赖；core import 和非 browser provider 仍可正常工作。
@@ -39,6 +40,7 @@ bundle 的 `BrowserAssetPolicy` 显式声明附件点击和 figure page 能力�
 元数据损坏和等待超时明确报错，不删除引擎原生锁或回退临时会话。
 
 受管子进程启动 Chromium，调用线程经本机 CDP 拿到同一上下文。POSIX launcher 从私有管道获知控制进程退出，启动、空闲或导航期间均可进入关闭流程。5 秒后仍未关闭时，launcher 只回收本次启动的进程组。Windows 由 Job Object 清理所属进程。profile 状态刷新异常时，仍会在释放目录锁前关闭浏览器。配置项见[浏览器后端](browser-backends.md#选择与配置)。
+Byparr 由调用线程直接持有 Invisible 的原生持久上下文。Firefox 原生占用锁与项目的目录租约共同保护 AMS profile，浏览器关闭后才释放目录租约。
 启动进度与错误写 stderr；CLI stdout 默认只承载逐篇 JSON 回执。
 
 ## HTML 策略与资源阻断
@@ -156,7 +158,7 @@ CLI 和 Python API 入口只建立准备作用域，首次使用后端才准备�
 
 `doctor`/`provider_status`、解析和帮助命令保持静态、只读；`fetch`、`auth` 和
 `browser-preflight` 在首次实际启动前准备 runtime。预检随后执行 live 页面访问与可选
-原生 profile 更新。受支持的 Cloudflare interstitial 可在原预算内自动处理；登录、
+原生 profile 更新。Chromium 沿用其现有 Cloudflare interstitial 处理。Byparr 返回页面或下载的原始阻塞结果，由 `auth ams` 人工处理。登录、
 付费、entitlement 与不支持的 challenge 仍遵守访问边界，详见
 [Scrapling Chromium](browser-backends.md#scrapling-chromium)。
 
@@ -169,4 +171,4 @@ IEEE preflight 不以初始 HTTP 202 或 `/rest/document/` 请求作为终态：
 
 ### AMS 认证前置
 
-AMS 正文、附件发现／下载及定向补图联网前检查 provider 归属、原生状态摘要及人工认证重开验证标记。仅有目录、Cookie 或普通抓取状态不够；正常 Cookie 更新可刷新当前摘要，无需与初次认证摘要一致。认证标记存放于 Chromium profile。CLI 在身份与缓存判断后，在交互终端先认证再继续；批量调度线程按实际 profile 集中认证，跨 CLI 用独立认证锁协调并在取得锁后复查，等待可取消。不预持后续抓取的 profile 租约。非交互及 control-stdin 返回 auth_required，提示写 stderr；Python 入口只报告要求。失败与取消不经 fallback 继续 AMS 获取，也不转换成元数据成功。兼容缓存及已存在的本地文件可复用；resolve/check 不自动认证。portable 检查不替代原生 macos-15 gate。
+AMS 正文、附件发现／下载及定向补图联网前检查 provider 归属、原生状态摘要及人工认证重开验证标记。正常 Cookie 更新可刷新当前摘要，无需与初次认证摘要一致。认证标记存放于所选引擎的 profile。CLI 交互终端先认证再继续；批量调度线程按实际 profile 集中认证，跨 CLI 用独立认证锁协调并在取得锁后复查，等待可取消。非交互及 control-stdin 返回 `auth_required`，缺少 Byparr 运行时依赖时返回 `not_configured`。失败与取消沿用 AMS 回执。兼容缓存及已存在的本地文件可复用。原生 macOS 由 `macos-15` gate 验证。

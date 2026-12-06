@@ -52,7 +52,7 @@ python -m pip install "paper-fetch-skill[browser]"
 python -m pip install "paper-fetch-skill[full]"
 ```
 
-`full` 同时包含 PDF 能力。各平台离线包内置 Scrapling 0.5.2、Patchright 1.64.4 和 Playwright 1.65.3。准备时调用 `patchright install --no-shell chromium`，使用 `PLAYWRIGHT_BROWSERS_PATH` 或平台默认缓存。`PAPER_FETCH_BROWSER_BINARY_PATH` 可指定兼容的 Chromium 可执行文件。
+`full` 同时包含 PDF 能力。各平台离线包内置 Scrapling 0.5.2、Patchright 1.64.4 和 Playwright 1.65.3。Linux 和 Windows x86_64 离线包还内置 `invisible-playwright==0.61.0` 和 `invisible-core==71.85.0`，供 AMS 的 Byparr 后端使用。Chromium 准备调用 `patchright install --no-shell chromium`，使用 `PLAYWRIGHT_BROWSERS_PATH` 或平台默认缓存。`PAPER_FETCH_BROWSER_BINARY_PATH` 可指定兼容的 Chromium 可执行文件。
 
 在线 `--lite`、POSIX `--skip-browser-prepare` 或 Windows `/SKIPBROWSERPREPARE` 可跳过安装时的准备。进入受限网络前，在联网环境运行以下命令，也可用于准备失败后的重试。
 
@@ -60,7 +60,7 @@ python -m pip install "paper-fetch-skill[full]"
 python -m paper_fetch.offline_setup --install-root <install-dir> --env-file <config.env> --prepare-browsers
 ```
 
-`--non-interactive` 允许用户级下载。Debian/Ubuntu 缺共享库时显示 APT 指引，交互模式经确认后安装。安装器用临时 profile 打开 `about:blank` 验证所选引擎启动，结果写入 `browser-setup-results.txt`。失败或取消保留核心安装。
+`--non-interactive` 允许用户级下载。Debian/Ubuntu 缺共享库时显示 APT 指引，交互模式经确认后安装。`--prepare-browsers` 在 Linux 和 Windows x86_64 分别准备并验证 Chromium 和 Byparr，在 macOS 和 ARM 准备 Chromium。安装器为每个引擎使用临时 profile 打开 `about:blank`，结果写入 `browser-setup-results.txt`。失败或取消保留核心安装。
 
 Chromium profile 位于各 provider 状态目录下的 `chromium/`，可用 `paper-fetch auth <provider>` 登录。
 
@@ -86,9 +86,9 @@ paper-fetch-skill-windows-x86_64-setup.exe
 
 #### 锁定依赖与更新
 
-`browser` 与 `full` 在各受支持的平台安装相同的 [Scrapling Chromium 依赖](browser-backends.md)。Linux arm64 通过在线安装使用。
+`browser` 与 `full` 依据平台安装[浏览器依赖](browser-backends.md)。Linux arm64 通过在线安装使用 Chromium。
 
-`uv.lock` 固定开发和 CI 版本。离线构建核对目标 wheelhouse 和实际安装的包，`offline-manifest.json` 的 `components.browser` 记录实际包版本、后端、引擎和浏览器可执行文件的分发状态。
+`uv.lock` 固定开发和 CI 版本。离线构建核对目标 wheelhouse 和实际安装的包，`offline-manifest.json` 的 `components.browser.package_versions` 记录随包分发的浏览器 Python 包，`components.browser.provider_backends.ams` 记录 AMS 后端。浏览器可执行文件由准备流程下载。
 SBOM 与依赖快照从实际目标安装生成。quality job 在其它静态门禁之前通过独立的 `Check lockfile freshness` 步骤执行 `uv lock --check`，项目版本、依赖声明或 lock metadata 的陈旧状态会直接令 CI 失败；后续 `uv sync --frozen` 只消费已验证的锁文件，不会在常规运行中重新选择版本。Dependabot 每周为 pip、npm 和 GitHub Actions 更新创建可跟进的 PR；普通 PR 继续由 `verify.yml` 对锁定依赖执行全 extras 漏洞审计。离线 wheelhouse/hash manifest 继续负责跨平台离线资产，不替代开发锁文件。
 
 PDF 的 `pdf/full` extras 协调使用 `PyMuPDF>=2,<3` 与 `pymupdf4llm>=2,<3`，
@@ -285,7 +285,7 @@ scripts/verify-offline-package.sh dist/paper-fetch-skill-offline-macos-arm64-cp3
 上面的验证路径按实际构建出的 `cp311`、`cp312`、`cp313` 或 `cp314` 包名替换。
 
 POSIX verifier 在临时 HOME 中检查解包、精确 checksum/inventory、runtime-only 布局、
-CLI/skill、配置、公式与图片工具、升级和卸载。macOS 额外验证 quarantine、原生
+CLI/skill、配置、公式与图片工具、升级和卸载。启用浏览器验证时，Linux x86_64 检查 Chromium 和 Byparr 的首次准备与缓存复用。macOS 额外验证 quarantine、原生
 arm64 Mach-O 依赖闭包与签名、独立 Node 和原包 Playwright Node 启动及 Zsh 集成；Linux/WSL 不替代这些证据。
 这不等同于完全断网的浏览器启动验证。
 
@@ -293,7 +293,7 @@ Windows offline job 对最终 EXE 执行原生安装、CLI/doctor/provider statu
 再验证覆盖升级、用户内容保留、卸载完成与残留树。Inno/HKCU 和实际安装状态必须由
 原生 Windows 提供证据。
 
-Windows 原生 lifecycle gate 验证 cp314 全新安装后，校验并安装 v7.4.2 的 cp313 基线安装器，再升级至 cp314，核对用户配置、downloads、可选工具、独立 Node 路径和非受管内容保留，同时验证 Chromium 首次启动和缓存复用，并继续验证 cp314 覆盖升级与卸载。基线 URL 和 SHA-256 固定在 `.github/workflows/offline.yml`；本地可通过 `scripts/verify-windows-installer-lifecycle.ps1 -PreviousSetupPath <已校验的旧安装器>` 复用同一验证。
+Windows 原生 lifecycle gate 验证 cp314 全新安装，以及 Chromium 和 Byparr 的首次准备和缓存复用。随后校验并安装 v7.4.2 的 cp313 基线安装器，再升级至 cp314，核对用户配置、downloads、可选工具、独立 Node 路径和非受管内容保留，并继续验证 cp314 覆盖升级与卸载。基线 URL 和 SHA-256 固定在 `.github/workflows/offline.yml`；本地可通过 `scripts/verify-windows-installer-lifecycle.ps1 -PreviousSetupPath <已校验的旧安装器>` 复用同一验证。
 
 只需要复核 Windows 安装器时，可手动触发 `Offline packages` workflow，并在运行记录中只重跑 Windows job。
 

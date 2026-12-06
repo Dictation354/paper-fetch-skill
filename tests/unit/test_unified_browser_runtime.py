@@ -1,4 +1,4 @@
-"""Selection/state contracts and the private solver boundary, without browsers."""
+"""Browser backend and native profile selection contracts."""
 
 from types import SimpleNamespace
 
@@ -29,7 +29,7 @@ PROVIDERS = [
         ("linux", "aarch64"),
     ],
 )
-def test_all_providers_share_backend_but_keep_state_binding(
+def test_platform_and_provider_select_backend_and_native_profile(
     monkeypatch, tmp_path, provider, system, machine
 ):
     monkeypatch.setattr(policy, "sys", SimpleNamespace(platform=system))
@@ -41,9 +41,15 @@ def test_all_providers_share_backend_but_keep_state_binding(
         provider=provider,
         doi="test",
     )
-    assert config.backend == "scrapling"
-    assert config.user_data_dir.name == "chromium"
-    profile = config.user_data_dir.parent
+    byparr = provider == "ams" and (system, machine) in {
+        ("linux", "x86_64"),
+        ("win32", "AMD64"),
+    }
+    assert config.backend == ("byparr" if byparr else "scrapling")
+    profile = config.user_data_dir
+    if not byparr:
+        assert profile.name == "chromium"
+        profile = profile.parent
     assert profile.name == provider
     assert profile.parent.name == "publisher-browser-profiles"
 
@@ -59,6 +65,7 @@ def test_native_overrides_stay_bound_without_migration(tmp_path, provider):
         provider=provider,
         doi="test",
     )
-    assert config.profile_dir == tmp_path / "profile" / "chromium"
-    assert config.user_data_dir == tmp_path / "data" / "chromium"
+    expected_suffix = "chromium" if config.backend == "scrapling" else ""
+    assert config.profile_dir == tmp_path / "profile" / expected_suffix
+    assert config.user_data_dir == tmp_path / "data" / expected_suffix
     assert not list(tmp_path.iterdir())

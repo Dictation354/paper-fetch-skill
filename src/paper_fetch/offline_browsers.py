@@ -6,13 +6,22 @@ import shlex
 import sys
 import tempfile
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from . import offline_setup as wizard
+from .browser_runtime_policy import selected_backend
 
 if TYPE_CHECKING:
     from .offline_setup import Setup
+
+
+def preparation_targets(setup: Setup) -> dict[str, str]:
+    targets = {"Chromium": "pnas"}
+    if selected_backend(setup.env, provider="ams") == "byparr":
+        targets["Byparr"] = "ams"
+    return targets
 
 
 def prepare(setup: Setup, *, interactive: bool) -> None:
@@ -62,27 +71,40 @@ def prepare(setup: Setup, *, interactive: bool) -> None:
                     "Browser libraries", "ready", "System dependencies rechecked"
                 )
 
-    setup.step("Chromium", lambda: prepare_browser(setup))
+    for name, provider in preparation_targets(setup).items():
+        setup.step(name, partial(prepare_browser, setup, name=name, provider=provider))
 
 
-def prepare_browser(setup: Setup) -> None:
-    from .providers.browser_runtime.api import load_runtime_config, prepare_runtime
-    from .providers.browser_runtime.context import browser_context
-
-    setup.report(
-        "Chromium", "preparing", "Using the Chromium revision pinned by Patchright"
+def prepare_browser(setup: Setup, *, name: str, provider: str) -> None:
+    from .browser_runtime_policy import browser_label
+    from .providers.browser_runtime.api import (
+        create_runtime_manager,
+        load_runtime_config,
+        prepare_runtime,
     )
+    from .runtime import RuntimeContext
+
     config = load_runtime_config(
-        setup.env, provider="pnas", doi="probe://browser/installation"
+        setup.env, provider=provider, doi="probe://browser/installation"
     )
+    label = browser_label(config.backend)
+    setup.report(name, "preparing", f"Preparing the pinned {label} executable")
     executable = prepare_runtime(replace(config, timeout_ms=600_000))
-    with tempfile.TemporaryDirectory(prefix="paper-fetch-chromium-check-") as directory:
-        with browser_context(
-            replace(config, profile_dir=Path(directory), headless=True)
-        ) as session:
-            page = session.context.new_page()
+    local_env = {**setup.env, "BROWSER_TIMEZONE": "UTC", "BROWSER_LOCALE": "en-US"}
+    with tempfile.TemporaryDirectory(prefix="paper-fetch-browser-check-") as directory:
+        manager = create_runtime_manager(
+            replace(
+                config,
+                profile_dir=Path(directory),
+                headless=True,
+                binary_path=str(executable),
+            ),
+            runtime_context=RuntimeContext(env=local_env),
+        )
+        try:
+            context = manager.new_context()
+            page = context.new_page()
             page.goto("about:blank")
-            version = session.context.browser.version
-    setup.report(
-        "Chromium", "ready", f"Scrapling Chromium {version} launched: {executable}"
-    )
+        finally:
+            manager.close()
+    setup.report(name, "ready", f"{label} launched: {executable}")

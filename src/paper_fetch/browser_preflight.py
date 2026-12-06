@@ -93,6 +93,7 @@ _NETWORK_TIMEOUT_REASON_CODES = frozenset(
         "browser_connect_timeout",
         "browser_navigation_timeout",
         "scrapling_timeout",
+        "byparr_timeout",
         "browser_rest_wait_timeout",
     }
 )
@@ -298,6 +299,12 @@ def static_browser_capabilities(
     version_details = dependency_details.get("package_versions")
     versions = version_details if isinstance(version_details, Mapping) else {}
     selected_backend = choose_backend(env, provider=provider_key)
+    if selected_backend == "byparr":
+        from .browser_runtime_policy import package_versions
+
+        chromium_versions = package_versions(backend="scrapling")
+        package_states = dict(package_states) | dict.fromkeys(chromium_versions, True)
+        versions = dict(versions) | chromium_versions
 
     def package_capability(package: str) -> dict[str, object]:
         available = (
@@ -356,6 +363,7 @@ def static_browser_capabilities(
         "diagnostic_scope": "static_configuration_and_local_dependencies",
         "provider_context": provider_key,
         "selected_backend": selected_backend,
+        "provider_backends": {"ams": choose_backend(env, provider="ams")},
         "live_checked": False,
         "publisher_page_checked": False,
         "playwright": package_capability("playwright"),

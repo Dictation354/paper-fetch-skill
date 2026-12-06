@@ -87,5 +87,8 @@ class NativeProfileDouble:
         (self.path / "prefs.js").touch()
         return self.context
 
+    def reset_request_diagnostics(self):
+        self.diagnostics.clear()
+
     def close(self):
         self.context.close()

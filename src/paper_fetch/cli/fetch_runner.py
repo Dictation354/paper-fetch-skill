@@ -53,7 +53,7 @@ from ..models.schema import FetchEnvelope
 from ..providers.base import ProviderFailure
 from ..providers.browser_runtime.api import load_runtime_config
 from ..providers.browser_runtime.profile import browser_launch_key
-from ..reason_codes import ERROR, RATE_LIMITED
+from ..reason_codes import AUTH_REQUIRED, ERROR, RATE_LIMITED
 from ..runtime import RuntimeContext
 from ..service import FetchStrategy, PaperFetchFailure, fetch_paper, resolve_paper
 from ..version import package_version
@@ -179,10 +179,12 @@ def _ensure_cli_ams_auth(
     options: SupportsControlStdin, context: RuntimeContext
 ) -> None:
     context.raise_if_cancelled()
-    if has_verified_ams_profile(context.env or {}):
-        return
-    if options.control_stdin or not sys.stdin.isatty():
+    try:
         require_ams_auth(context.env or {}, provider="ams")
+    except ProviderFailure as exc:
+        if exc.code != AUTH_REQUIRED or options.control_stdin or not sys.stdin.isatty():
+            raise
+    else:
         return
     with (
         profile_wait(context.raise_if_cancelled),

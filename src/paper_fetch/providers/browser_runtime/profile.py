@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import errno
 import hashlib
+import importlib
 import json
 import os
 import threading
@@ -19,6 +20,8 @@ from ...browser_runtime_policy import selected_backend
 from ...http import RequestCancelledError
 from ...http.transport import request_cancel_check
 from ...reason_codes import BROWSER_PROFILE_EXTERNAL_OCCUPANCY
+from ..base import ProviderFailure
+from .backends.byparr import ByparrManager
 from .backends.scrapling import ScraplingManager
 from .paths import _atomic_write_json, default_provider_user_data_dir
 from .types import BrowserRuntimeConfig, BrowserRuntimeFailure
@@ -64,9 +67,19 @@ def _metadata(path: Path) -> dict[str, Any]:
         ) from exc
 
 
-def _native_stamp(path: Path) -> str:
+def _native_stamp(path: Path, backend: str | None = None) -> str:
     """Detect native state changes made outside the context that produced a summary."""
     facts = []
+    backend = backend or selected_backend({}, provider="")
+    firefox = (
+        "cookies.sqlite",
+        "cookies.sqlite-wal",
+        "storage.sqlite",
+        "storage",
+        "webappsstore.sqlite",
+        "sessionstore.jsonlz4",
+        "sessionstore-backups",
+    )
     chromium = (
         "Default/Cookies",
         "Default/Cookies-journal",
@@ -75,7 +88,7 @@ def _native_stamp(path: Path) -> str:
         "Default/Local Storage",
         "Default/IndexedDB",
     )
-    for name in chromium:
+    for name in firefox if backend == "byparr" else chromium:
         root = path / name
         candidates = [root, *root.rglob("*")] if root.is_dir() else [root]
         for candidate in candidates:
@@ -89,8 +102,34 @@ def _native_stamp(path: Path) -> str:
     return hashlib.sha256(json.dumps(sorted(facts)).encode()).hexdigest()
 
 
-def _native_profile_occupied(path: Path) -> bool:
-    """Check Chromium's singleton ownership without modifying native locks."""
+def _firefox_profile_occupied(path: Path) -> bool:
+    """Probe the native OS lock without unlinking Firefox's persistent lock files."""
+    filename = path / ("parent.lock" if os.name == "nt" else ".parentlock")
+    if not filename.exists():
+        return False
+    try:
+        with filename.open("r+b") as handle:
+            if os.name == "nt":
+                msvcrt = importlib.import_module("msvcrt")
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.lockf(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                fcntl.lockf(handle.fileno(), fcntl.LOCK_UN)
+    except OSError as exc:
+        if exc.errno in {errno.EACCES, errno.EAGAIN, errno.EPERM}:
+            return True
+        raise
+    return False
+
+
+def _native_profile_occupied(path: Path, backend: str) -> bool:
+    """Check the engine's native lock without modifying it."""
+    if backend == "byparr":
+        return _firefox_profile_occupied(path)
+
     if os.name == "nt":
         try:
             with (path / "lockfile").open("r+b"):
@@ -127,7 +166,7 @@ def profile_backend_matches(
         return False
     # Older summaries already recorded the backend-specific native file stamp.
     if recorded is None or require_current_stamp:
-        return data.get("native_stamp") == _native_stamp(path)
+        return data.get("native_stamp") == _native_stamp(path, backend)
     return True
 
 
@@ -147,7 +186,7 @@ def trusted_profile_digest(
     try:
         if not locked:
             lock.acquire(timeout=0)
-        if not locked and _native_profile_occupied(path):
+        if not locked and _native_profile_occupied(path, backend):
             return None
         data = _metadata(path)
         if data.get("provider") != provider or not data.get("state_sha256"):
@@ -175,7 +214,7 @@ class PublisherProfileManager:
         self.runtime_context = runtime_context
         self.owner_thread = threading.get_ident()
         self.lock = FileLock(str(self.path / PROFILE_LOCK_FILENAME), thread_local=False)
-        self.manager: ScraplingManager | None = None
+        self.manager: ScraplingManager | ByparrManager | None = None
         self.context: Any = None
         self.execution_started_at: float | None = None
         self.metadata: dict[str, Any] = {}
@@ -286,16 +325,21 @@ class PublisherProfileManager:
             ):
                 self.metadata.pop("state_sha256", None)
                 self.metadata.pop("auth", None)
-            if _native_profile_occupied(self.path):
+            if _native_profile_occupied(self.path, backend):
+                engine = "Firefox" if backend == "byparr" else "Chromium"
                 raise BrowserRuntimeFailure(
                     BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
-                    f"Native Chromium profile is externally occupied (or has a native lock): {self.path}",
+                    f"Native {engine} profile is externally occupied (or has a native lock): {self.path}",
                 )
             self.diagnostics["native_profile_reopened"] = self.metadata.get(
                 "native_initialized",
                 any(
                     (self.path / name).exists()
-                    for name in ("Local State", "Default/Preferences")
+                    for name in (
+                        ("prefs.js", "cookies.sqlite", "storage", "compatibility.ini")
+                        if backend == "byparr"
+                        else ("Local State", "Default/Preferences")
+                    )
                 ),
             )
             self.metadata.setdefault(
@@ -303,7 +347,8 @@ class PublisherProfileManager:
             )
             self.metadata.update(provider=self.config.provider, backend=backend)
             _atomic_write_json(self.path / METADATA_FILENAME, self.metadata)
-            self.manager = ScraplingManager(
+            manager_type = ByparrManager if backend == "byparr" else ScraplingManager
+            self.manager = manager_type(
                 self.config,
                 runtime_context=self.runtime_context,
                 native_profile=self.path,
@@ -311,7 +356,9 @@ class PublisherProfileManager:
             try:
                 self.context = self.manager.new_context()
             except Exception as exc:
-                if isinstance(exc, (BrowserRuntimeFailure, RequestCancelledError)):
+                if isinstance(
+                    exc, (BrowserRuntimeFailure, ProviderFailure, RequestCancelledError)
+                ):
                     raise
                 raise BrowserRuntimeFailure(
                     "browser_profile_load_failed",
@@ -364,7 +411,9 @@ class PublisherProfileManager:
                 json.dumps(state, sort_keys=True, separators=(",", ":")).encode()
             ).hexdigest()
             self.metadata["state_sha256"] = digest
-            self.metadata["native_stamp"] = _native_stamp(self.path)
+            self.metadata["native_stamp"] = _native_stamp(
+                self.path, self.config.backend
+            )
             _atomic_write_json(self.path / METADATA_FILENAME, self.metadata)
         except Exception:
             digest = None
@@ -384,7 +433,7 @@ class PublisherProfileManager:
         """Retain the native profile lease after finishing the item's pages."""
         self._assert_owner()
         self.refresh()
-        # Keep Firefox running while all pages that saw this item are closed.
+        # Keep the native context open while closing this item's pages.
         blank = self.context.new_page()
         for page in self.context.pages:
             if page is not blank:
@@ -443,7 +492,9 @@ class PublisherProfileManager:
                 if self.manager is not None:
                     self.manager.close()
             if self.context is not None:
-                self.metadata["native_stamp"] = _native_stamp(self.path)
+                self.metadata["native_stamp"] = _native_stamp(
+                    self.path, self.config.backend
+                )
                 _atomic_write_json(self.path / METADATA_FILENAME, self.metadata)
         finally:
             try:

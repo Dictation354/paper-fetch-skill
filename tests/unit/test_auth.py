@@ -123,6 +123,7 @@ def _install_fake_browser_manager(monkeypatch) -> type[_FakeAuthBrowserManager]:
     from paper_fetch.providers.browser_runtime import profile
 
     monkeypatch.setattr(profile, "ScraplingManager", FakeManager)
+    monkeypatch.setattr(profile, "ByparrManager", FakeManager)
     return FakeManager
 
 
@@ -291,8 +292,12 @@ def test_auth_replays_same_native_profile_without_json(provider, monkeypatch, tm
         provider=provider, confirm=lambda _: None
     )
     assert result.verified
-    assert result.profile_dir.name == "chromium"
-    assert result.profile_dir.parent.name == provider
+    profile_root = (
+        tmp_path / "xdg" / "paper-fetch" / "publisher-browser-profiles" / provider
+    )
+    if auth.selected_backend({}, provider=provider) == "scrapling":
+        profile_root /= "chromium"
+    assert result.profile_dir == profile_root
     assert len(managers.instances) == 2
     assert (
         managers.instances[0].profile_dir

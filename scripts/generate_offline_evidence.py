@@ -610,10 +610,20 @@ def generate_evidence(
     pins = policy["browser_package_pins"]()
     backend = policy["selected_backend"]({}, provider="")
     engine = policy["engine_name"]()
+    target_platform, target_arch, _ = target.split("-", 2)
+    target_system = {"macos": "darwin", "windows": "win32"}.get(
+        target_platform, target_platform
+    )
+    ams_backend = policy["platform_backend"](target_system, target_arch, provider="ams")
+    provider_backends = {"ams": ams_backend}
+    pins = pins | policy["browser_package_pins"](ams_backend)
+    known_browser_packages = (
+        policy["CHROMIUM_PACKAGE_PINS"] | policy["BYPARR_PACKAGE_PINS"]
+    )
     browser_packages = {
-        package["name"].lower(): package
+        name: package
         for package in python_packages
-        if package["name"].lower() in pins
+        if (name := package["name"].lower().replace("_", "-")) in known_browser_packages
     }
     versions = {name: package["version"] for name, package in browser_packages.items()}
     staged_browser = offline_manifest.get("components", {}).get("browser")
@@ -622,6 +632,7 @@ def generate_evidence(
         or staged_browser["package_versions"] != versions
         or staged_browser["backend"] != backend
         or staged_browser["engine"] != engine
+        or staged_browser["provider_backends"] != provider_backends
     ):
         raise ValueError(
             "Staged browser package versions or backend do not match runtime policy"
@@ -640,6 +651,7 @@ def generate_evidence(
         "browser": {
             "backend": backend,
             "engine": engine,
+            "provider_backends": provider_backends,
             **{
                 name.replace("-", "_") + "_python_package": {
                     "name": package["name"],

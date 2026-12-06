@@ -730,7 +730,7 @@ write_manifest_and_checksums() {
   )"
 
   log "Writing manifest and checksums"
-  "$PYTHON_BIN" - "$staging" "$version" "$git_revision" "$target_platform" "$target_arch" "$python_tag" "$minimum_os_version" "$INSTALLER_MANIFEST_FILE" "$skill_bundle_json" "$BROWSER_PACKAGE_VERSIONS" <<'PY'
+  PYTHONPATH="$staging/runtime/site-packages" "$PYTHON_BIN" - "$staging" "$version" "$git_revision" "$target_platform" "$target_arch" "$python_tag" "$minimum_os_version" "$INSTALLER_MANIFEST_FILE" "$skill_bundle_json" "$BROWSER_PACKAGE_VERSIONS" <<'PY'
 from __future__ import annotations
 
 from importlib.metadata import distributions
@@ -739,6 +739,7 @@ import os
 from pathlib import Path
 import sys
 from datetime import UTC, datetime
+from paper_fetch.browser_runtime_policy import selected_backend
 
 staging = Path(sys.argv[1])
 version = sys.argv[2]
@@ -760,6 +761,7 @@ browser_component = {
     "python_package": "runtime/site-packages",
     "backend": "scrapling",
     "engine": "chromium",
+    "provider_backends": {"ams": selected_backend({}, provider="ams")},
     "package_versions": resolved_browser_versions,
     "browser_binary": "not_bundled",
 }

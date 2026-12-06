@@ -368,10 +368,21 @@ def test_auth_reopens_same_native_profile(native_config, monkeypatch, provider):
     ):
         pytest.skip("headed auth requires a local display")
     from paper_fetch import auth
+    from paper_fetch.browser_runtime_policy import selected_backend
     from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
     from paper_fetch.providers.browser_runtime.preparation import browser_cache_dir
 
-    original = profile.ScraplingManager.new_context
+    manager = profile.ScraplingManager
+    if selected_backend({}, provider=provider) == "byparr":
+        from invisible_core.download import engine_status
+
+        if not engine_status()[0]:
+            pytest.skip("requires a prepared Invisible executable")
+        monkeypatch.setenv("BROWSER_TIMEZONE", "UTC")
+        monkeypatch.setenv("BROWSER_LOCALE", "en-US")
+        manager = profile.ByparrManager
+
+    original = manager.new_context
     launches = []
     target = auth.AUTH_TARGETS[provider]
 
@@ -387,7 +398,7 @@ def test_auth_reopens_same_native_profile(native_config, monkeypatch, provider):
         )
         return context
 
-    monkeypatch.setattr(profile.ScraplingManager, "new_context", routed_context)
+    monkeypatch.setattr(manager, "new_context", routed_context)
     env = {
         BROWSER_PROFILE_DIR_ENV_VAR: str(profile.profile_path(native_config).parent),
         "PLAYWRIGHT_BROWSERS_PATH": str(browser_cache_dir(os.environ)),

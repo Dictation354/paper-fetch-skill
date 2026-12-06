@@ -25,22 +25,24 @@ def navigate_page(
 
 
 def settle_page_navigation(page, *, timeout_ms):
-    navigator = navigator_for(page)
-    if navigator is not None:
-        navigator.settle(page, timeout_ms=timeout_ms)
+    settle = getattr(navigator_for(page), "settle", None)
+    if settle is not None:
+        settle(page, timeout_ms=timeout_ms)
 
 
 @contextlib.contextmanager
 def managed_action(page, *, timeout_ms, mode="file"):
-    navigator = navigator_for(page)
-    if navigator is None:
+    action = getattr(navigator_for(page), "action", None)
+    if action is None:
         yield
     else:
-        with navigator.action(page, timeout_ms=timeout_ms, mode=mode):
+        with action(page, timeout_ms=timeout_ms, mode=mode):
             yield
 
 
-def call_browser_operation(target, method, *args, deadline, cancel_check=None):
+def call_browser_operation(
+    target, method, *args, deadline, cancel_check=None, **kwargs
+):
     """Bound a Playwright call on its thread even when the renderer stalls."""
     if cancel_check is not None:
         cancel_check()
@@ -52,16 +54,16 @@ def call_browser_operation(target, method, *args, deadline, cancel_check=None):
     async_method = getattr(getattr(target, "_impl_obj", None), method, None)
     sync = getattr(target, "_sync", None)
     if not callable(sync) or not inspect.iscoroutinefunction(async_method):
-        return getattr(target, method)(*args)
+        return getattr(target, method)(*args, **kwargs)
 
     # Match the generated Playwright facade defaults.
-    if method == "content" and not args:
+    if method == "content" and not args and inspect.signature(async_method).parameters:
         args = (None,)
     elif method == "evaluate" and len(args) == 1:
         args = (*args, None)
 
     async def wait():
-        task = asyncio.create_task(async_method(*args))
+        task = asyncio.create_task(async_method(*args, **kwargs))
         try:
             while True:
                 if cancel_check is not None:
@@ -116,6 +118,8 @@ def context_get(
 ):
     deadline = time.monotonic() + timeout / 1000
     navigator = getattr(context, "__dict__", {}).get("_paper_fetch_navigator")
+    if getattr(navigator, "context_request_get", None) is not None:
+        return navigator.context_request_get(url, timeout=timeout, **kwargs)
     get = context.request.get
     response = get(url, timeout=timeout, **kwargs)
     if navigator is None or not recover_challenge:
@@ -141,11 +145,13 @@ def refetch_browser_response(context, response, *, timeout_ms):
     if response.status != 200 or response.request.method != "GET":
         raise ValueError("Only a complete browser GET can be read again.")
     referer = response.request.header_value("referer")
-    refreshed = context.request.get(
+    refreshed = context_get(
+        context,
         response.url,
         headers={"Referer": referer} if referer else {},
         timeout=timeout_ms,
         max_redirects=0,
+        recover_challenge=False,
     )
     try:
         if refreshed.status != 200:
@@ -159,7 +165,11 @@ def refetch_browser_response(context, response, *, timeout_ms):
 
 def recover_get_result(page, url, result, *, deadline):
     navigator = navigator_for(page)
-    if not isinstance(result, dict) or navigator is None:
+    if (
+        not isinstance(result, dict)
+        or navigator is None
+        or getattr(navigator, "context_request_get", None) is not None
+    ):
         return False
     if not _challenge_payload(
         body=result.get("bodySnippet", result.get("text", "")),

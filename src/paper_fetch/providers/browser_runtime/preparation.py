@@ -30,7 +30,7 @@ from .types import BrowserRuntimeConfig, BrowserRuntimeFailure
 
 
 def package_versions(site_packages: str | Path | None = None) -> dict[str, str]:
-    return installed_package_versions(site_packages)
+    return installed_package_versions(site_packages, backend="scrapling")
 
 
 # A file transfer starts its own clock after article discovery.
@@ -44,11 +44,14 @@ class PreparationBudget:
         self,
         seconds: float,
         runtime_context: Any = None,
+        *,
+        backend: str = "scrapling",
     ):
         self.deadline = time.monotonic() + seconds
         self.attachment_deadline = attachment_deadline.get()
         self.context = runtime_context
         self.cancel_check = preparation_cancel_check.get()
+        self.backend = backend
 
     def remaining(self) -> float:
         if self.context is not None:
@@ -57,7 +60,7 @@ class PreparationBudget:
             self.cancel_check()
             cancelled = request_cancel_check.get()
             if cancelled is not None and cancelled():
-                raise RequestCancelledError("Chromium preparation or access cancelled.")
+                raise RequestCancelledError("Browser preparation or access cancelled.")
         remaining = self.deadline - time.monotonic()
         if self.attachment_deadline is not None:
             remaining = min(remaining, self.attachment_deadline - time.monotonic())
@@ -67,8 +70,10 @@ class PreparationBudget:
             )
         if remaining <= 0:
             raise BrowserRuntimeFailure(
-                "scrapling_timeout",
-                "Chromium preparation or access deadline exhausted.",
+                f"{self.backend}_timeout",
+                "Browser preparation or access deadline exhausted."
+                if self.backend == "byparr"
+                else "Chromium preparation or access deadline exhausted.",
             )
         return remaining
 

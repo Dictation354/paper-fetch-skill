@@ -534,6 +534,7 @@ function Write-ManifestAndChecksums {
                 python_package = "runtime/Lib/site-packages"
                 backend = "scrapling"
                 engine = "chromium"
+                provider_backends = @{ ams = "byparr" }
                 package_versions = $browserVersions
                 browser_binary = "not_bundled"
             }

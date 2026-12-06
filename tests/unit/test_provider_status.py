@@ -193,7 +193,6 @@ class ProviderStatusTests(unittest.TestCase):
             "pnas",
             "acs",
             "aip",
-            "ams",
             "royalsocietypublishing",
         ):
             with (
@@ -216,20 +215,30 @@ class ProviderStatusTests(unittest.TestCase):
                 self.assertEqual(checks["playwright_dependency"].status, "ok")
 
     def test_ams_status_reports_browser_runtime_requirement(self) -> None:
-        with mock.patch.object(
-            browser_api,
-            "package_versions",
-            return_value=CHROMIUM_PACKAGES_READY,
-        ) as dependency:
-            result = AmsClient(DummyTransport(), dict(CAMOUFOX_ENV)).probe_status()
-        checks = {check.name: check for check in result.checks}
-
-        self.assertEqual(result.status, "ready")
-        self.assertTrue(result.available)
-        self.assertEqual(result.missing_env, [])
-        self.assertEqual(checks["runtime_env"].status, "ok")
-        self.assertEqual(checks["playwright_dependency"].status, "ok")
-        dependency.assert_called_once()
+        for versions, status in (
+            (browser_api.BYPARR_PACKAGE_PINS, "ready"),
+            ({}, "not_configured"),
+        ):
+            with (
+                self.subTest(status=status),
+                mock.patch.object(
+                    browser_api, "selected_backend", return_value="byparr"
+                ),
+                mock.patch.object(
+                    browser_api, "installed_package_versions", return_value=versions
+                ),
+                mock.patch.object(browser_api.byparr, "verify_packages"),
+                mock.patch.object(
+                    browser_api.byparr,
+                    "inspect_executable",
+                    return_value=(config.Path("/test/firefox"), "firefox-71", True),
+                ),
+            ):
+                result = AmsClient(DummyTransport(), dict(CAMOUFOX_ENV)).probe_status()
+            checks = {check.name: check for check in result.checks}
+            self.assertEqual(result.status, status)
+            self.assertEqual(checks["browser_runtime"].details["backend"], "byparr")
+            self.assertEqual(checks["browser_runtime"].details["engine"], "invisible")
 
     def test_browser_workflow_providers_missing_camoufox_are_not_configured(
         self,
@@ -239,7 +248,6 @@ class ProviderStatusTests(unittest.TestCase):
             "pnas",
             "acs",
             "aip",
-            "ams",
             "royalsocietypublishing",
         ):
             with (

@@ -36,6 +36,8 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
     _install_fake_distribution(site_packages, "scrapling", "0.5.2")
     _install_fake_distribution(site_packages, "patchright", "1.64.4")
     _install_fake_distribution(site_packages, "playwright", "1.65.3")
+    _install_fake_distribution(site_packages, "invisible-core", "71.85.0")
+    _install_fake_distribution(site_packages, "invisible-playwright", "0.61.0")
 
     formula_package = staging / "formula-tools" / "node_modules" / "mathml-to-latex"
     formula_package.mkdir(parents=True)
@@ -96,10 +98,13 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
                     "browser": {
                         "backend": "scrapling",
                         "engine": "chromium",
+                        "provider_backends": {"ams": "byparr"},
                         "package_versions": {
                             "scrapling": "0.5.2",
                             "patchright": "1.64.4",
                             "playwright": "1.65.3",
+                            "invisible-core": "71.85.0",
+                            "invisible-playwright": "0.61.0",
                         },
                     },
                 },
@@ -154,6 +159,8 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
         ("scrapling", "0.5.2"),
         ("patchright", "1.64.4"),
         ("playwright", "1.65.3"),
+        ("invisible-core", "71.85.0"),
+        ("invisible-playwright", "0.61.0"),
         ("paper-fetch-skill", "5.6.0"),
     }
     assert {item["name"] for item in dependency["node_packages"]} == {
@@ -167,9 +174,18 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
     assert dependency["browser"] == {
         "backend": "scrapling",
         "engine": "chromium",
+        "provider_backends": {"ams": "byparr"},
         "scrapling_python_package": {"name": "scrapling", "version": "0.5.2"},
         "patchright_python_package": {"name": "patchright", "version": "1.64.4"},
         "playwright_python_package": {"name": "playwright", "version": "1.65.3"},
+        "invisible_core_python_package": {
+            "name": "invisible-core",
+            "version": "71.85.0",
+        },
+        "invisible_playwright_python_package": {
+            "name": "invisible-playwright",
+            "version": "0.61.0",
+        },
         "browser_binary": "not_bundled",
     }
     assert dependency["node_runtime"]["version"] == "26.13.0"
@@ -208,11 +224,12 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
     sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
     assert sbom["specVersion"] == "1.6"
     component_names = {component["name"] for component in sbom["components"]}
-    assert {"invisible-playwright", "invisible-core"}.isdisjoint(component_names)
     assert {
         "scrapling",
         "patchright",
         "playwright",
+        "invisible-playwright",
+        "invisible-core",
         "paper-fetch-skill",
         "mathml-to-latex",
         "playwright-core",

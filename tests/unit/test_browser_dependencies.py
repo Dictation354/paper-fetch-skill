@@ -44,8 +44,24 @@ def test_supported_platforms_use_pinned_browser_packages(
     assert policy.selected_backend({}, provider="pnas") == "scrapling"
     assert policy.engine_name() == "chromium"
     pins = policy.browser_package_pins()
+    byparr = system in {"linux", "win32"} and machine.lower() in {"x86_64", "amd64"}
+    assert policy.selected_backend({}, provider="ams") == (
+        "byparr" if byparr else "scrapling"
+    )
     assert set(pins) <= active.keys()
-    assert {"camoufox", "invisible-playwright", "invisible-core"}.isdisjoint(active)
+    assert "camoufox" not in active
+    invisible_pins = {
+        name: version
+        for name, version in policy.BYPARR_PACKAGE_PINS.items()
+        if name not in pins
+    }
+    assert set(invisible_pins) & active.keys() == (
+        set(invisible_pins) if byparr else set()
+    )
+    if byparr:
+        for name, version in invisible_pins.items():
+            assert str(active[name].specifier) == f"=={version}"
+            assert active[name].marker is not None
     for name, version in pins.items():
         assert str(active[name].specifier) == f"=={version}"
         assert active[name].marker is None

@@ -177,7 +177,14 @@ def has_verified_ams_profile(env: Mapping[str, str]) -> bool:
 
 def require_ams_auth(env: Mapping[str, str], *, provider: str) -> None:
     """Python acquisition boundaries report requirements without opening a window."""
-    if provider == "ams" and not has_verified_ams_profile(env):
+    if provider != "ams":
+        return
+    runtime = load_runtime_config(
+        env, provider=provider, doi=AUTH_TARGETS[provider].doi
+    )
+    if runtime.backend == "byparr":
+        ensure_runtime_ready(runtime)
+    if not has_verified_ams_profile(env):
         raise ProviderFailure(
             AUTH_REQUIRED,
             "AMS requires a verified native profile; run `paper-fetch auth ams`.",

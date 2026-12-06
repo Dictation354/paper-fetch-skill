@@ -17,15 +17,29 @@ CHROMIUM_PACKAGE_PINS = {
     "patchright": "1.64.4",
     "playwright": "1.65.3",
 }
+BYPARR_PACKAGE_PINS = {
+    "invisible-core": "71.85.0",
+    "invisible-playwright": "0.61.0",
+    "playwright": CHROMIUM_PACKAGE_PINS["playwright"],
+}
 
 
 def selected_backend(env: Mapping[str, str], *, provider: str) -> str:
-    del env, provider
+    return platform_backend(sys.platform, platform.machine(), provider=provider)
+
+
+def platform_backend(system: str, machine: str, *, provider: str) -> str:
+    if (
+        provider == "ams"
+        and system in {"linux", "win32"}
+        and machine.lower() in {"amd64", "x86_64"}
+    ):
+        return "byparr"
     return "scrapling"
 
 
 def engine_name(backend: str | None = None) -> str:
-    return "chromium"
+    return "invisible" if backend == "byparr" else "chromium"
 
 
 def supported_platform() -> bool:
@@ -36,12 +50,16 @@ def supported_platform() -> bool:
     ) or (sys.platform == "darwin" and machine in {"x86_64", "arm64", "aarch64"})
 
 
-def browser_package_pins() -> dict[str, str]:
+def browser_package_pins(backend: str | None = None) -> dict[str, str]:
+    if backend == "byparr":
+        return BYPARR_PACKAGE_PINS
     return CHROMIUM_PACKAGE_PINS
 
 
-def package_versions(site_packages: str | Path | None = None) -> dict[str, str]:
-    pins = browser_package_pins()
+def package_versions(
+    site_packages: str | Path | None = None, *, backend: str | None = None
+) -> dict[str, str]:
+    pins = browser_package_pins(backend)
     if site_packages is not None:
         return {
             name: distribution.version
@@ -58,15 +76,17 @@ def package_versions(site_packages: str | Path | None = None) -> dict[str, str]:
 def verify_browser_package_versions(
     site_packages: str | Path | None = None,
 ) -> dict[str, str]:
-    backend = selected_backend({}, provider="")
     pins = browser_package_pins()
     versions = package_versions(site_packages)
+    if selected_backend({}, provider="ams") == "byparr":
+        pins = pins | BYPARR_PACKAGE_PINS
+        versions = versions | package_versions(site_packages, backend="byparr")
     if versions != pins:
         raise RuntimeError(
-            f"Expected pinned {backend} packages {pins}; found {versions}."
+            f"Expected pinned browser packages {pins}; found {versions}."
         )
     return versions
 
 
 def browser_label(backend: str | None = None) -> str:
-    return "Scrapling Chromium"
+    return "Byparr (Invisible)" if backend == "byparr" else "Scrapling Chromium"

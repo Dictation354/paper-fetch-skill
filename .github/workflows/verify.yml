@@ -96,9 +96,10 @@ jobs:
           assert ensure_texmath(target), "texmath installation failed"
           assert ensure_mathml_to_latex(target, install_node=True), "Node formula backend installation failed"
           PY
-      - name: Prepare pinned Chromium for local browser contracts
+      - name: Prepare pinned browsers for local browser contracts
         run: |
           uv run python -m patchright install --with-deps --no-shell chromium
+          uv run python -c 'from invisible_playwright import ensure_binary; ensure_binary()'
       - run: PYTHONPATH=src uv run python -m pytest tests/integration -q
         env:
           PAPER_FETCH_FORMULA_TOOLS_DIR: ${{ github.workspace }}/.formula-tools

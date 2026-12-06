@@ -4688,6 +4688,13 @@
         "reason": "最小片段及边界 mock；不代表 PNAS 实站验收。"
       }
     },
+    "tests/integration/test_byparr_runtime.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "AMS 通过真实 Byparr 原生会话访问本地 HTTP 页面，保留附件字节与阻塞回应。",
+        "reason": "浏览器和本地 HTTP 合约。"
+      }
+    },
     "tests/integration/test_chromium_runtime.py": {
       "default": {
         "kind": "mechanism",

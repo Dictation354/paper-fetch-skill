@@ -295,10 +295,12 @@ def validate_contract(
     try:
         policy.sys = SimpleNamespace(platform="darwin")
         darwin_engines = set()
+        darwin_ams_backends = set()
         darwin_supported = True
         for machine in ("arm64", "aarch64", "x86_64"):
             policy.platform = SimpleNamespace(machine=lambda m=machine: m)
             darwin_engines.add(policy.engine_name())
+            darwin_ams_backends.add(policy.selected_backend({}, provider="ams"))
             darwin_supported = darwin_supported and bool(policy.supported_platform())
     finally:
         policy.sys = original_sys
@@ -307,6 +309,8 @@ def validate_contract(
         errors.append(
             "browser.native_engine must match browser_runtime_policy on darwin"
         )
+    if darwin_ams_backends != {browser.get("ams_backend")}:
+        errors.append("browser.ams_backend must match browser_runtime_policy on darwin")
     pinned = {
         Requirement("scrapling[fetchers]==0.5.2"),
         Requirement("patchright==1.64.4"),

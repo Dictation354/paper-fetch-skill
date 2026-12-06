@@ -40,6 +40,7 @@ from ...reason_codes import (
 from ...utils import normalize_text
 from .._atypon_browser_workflow_profiles import publisher_profile
 from .._registry import BrowserPagePolicy, provider_bundle
+from ..base import ProviderFailure
 from ..browser_workflow.fetchers.context import (
     _browser_response_headers,
     _browser_response_status,
@@ -478,7 +479,7 @@ def _open_browser_html_context(
         trace["runtime_page_reused"] = reused
         trace["browser_connect_seconds"] = round(time.monotonic() - connect_started, 3)
         return manager, browser_context, page
-    except (BrowserRuntimeFailure, RequestCancelledError):
+    except (BrowserRuntimeFailure, ProviderFailure, RequestCancelledError):
         if not reused:
             _safe_close(manager)
         raise

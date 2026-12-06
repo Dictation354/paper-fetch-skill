@@ -71,6 +71,9 @@ from paper_fetch.providers.browser_runtime.api import probe_runtime_status
 result = probe_runtime_status(os.environ, provider="pnas")
 assert result.available, result
 assert next(check for check in result.checks if check.name == "browser_runtime").details["backend"] == "scrapling"
+result = probe_runtime_status(os.environ, provider="ams")
+assert result.available, result
+assert next(check for check in result.checks if check.name == "browser_runtime").details["backend"] == "byparr"
 '@
     Invoke-NativeChecked -FilePath $runtime -Arguments @("-X", "utf8", "-c", $runtimeCheck, $InstallRoot)
 
@@ -211,6 +214,7 @@ $fakeAntigravity = Join-Path $testRoot "antigravity"
 $originalUserProfile = $env:USERPROFILE
 $originalCodexHome = $env:CODEX_HOME
 $originalBrowserCache = $env:PLAYWRIGHT_BROWSERS_PATH
+$originalInvisibleCache = $env:INVISIBLE_PLAYWRIGHT_CACHE_DIR
 $browserCache = Join-Path $testRoot "chromium-cache"
 $originalAntigravityHome = $env:ANTIGRAVITY_HOME
 $originalUserPath = [Environment]::GetEnvironmentVariable("Path", "User")
@@ -220,6 +224,7 @@ try {
     $env:USERPROFILE = $fakeProfile
     $env:CODEX_HOME = Join-Path $fakeProfile ".codex"
     $env:PLAYWRIGHT_BROWSERS_PATH = $browserCache
+    $env:INVISIBLE_PLAYWRIGHT_CACHE_DIR = Join-Path $testRoot "invisible-cache"
     $env:ANTIGRAVITY_HOME = $fakeAntigravity
 
     $installArguments = @(
@@ -246,7 +251,7 @@ trust_level = "trusted"
     Invoke-NativeChecked -FilePath $SetupPath -Arguments $installArguments
     $browserResults = Join-Path $installRoot "browser-setup-results.txt"
     if (-not (Select-String -LiteralPath $browserResults -SimpleMatch "Browser preparation: ready" -Quiet)) {
-        throw "Silent fresh install did not launch Scrapling Chromium."
+        throw "Silent fresh install did not prepare both Chromium and Byparr."
     }
     $markers = @(Get-ChildItem -LiteralPath $browserCache -Recurse -Filter INSTALLATION_COMPLETE)
     if (-not ($markers | Where-Object { $_.Directory.Name -match '^chromium-\d+$' })) {
@@ -254,6 +259,9 @@ trust_level = "trusted"
     }
     $firstMarkers = @($markers | ForEach-Object { "$($_.FullName)|$($_.LastWriteTimeUtc.Ticks)" })
     $installedRuntime = Join-Path $installRoot "runtime/python.exe"
+    $invisibleStamp = 'from invisible_core.download import engine_status, cache_dir_for_seal; assert engine_status()[0], engine_status(); print(cache_dir_for_seal().stat().st_mtime_ns)'
+    $firstInvisibleStamp = & $installedRuntime -c $invisibleStamp
+    if ($LASTEXITCODE -ne 0) { throw "Silent install did not populate the pinned Invisible cache." }
     Invoke-NativeChecked -FilePath $installedRuntime -Arguments @(
         "-m", "paper_fetch.offline_setup", "--install-root", $installRoot,
         "--non-interactive", "--prepare-browsers", "--result", $browserResults
@@ -263,6 +271,10 @@ trust_level = "trusted"
     if ((Compare-Object $firstMarkers $reusedMarkers) -or
         -not (Select-String -LiteralPath $browserResults -SimpleMatch "Browser preparation: ready" -Quiet)) {
         throw "Installed runtime did not reuse the prepared Chromium cache."
+    }
+    $reusedInvisibleStamp = & $installedRuntime -c $invisibleStamp
+    if ($LASTEXITCODE -ne 0 -or $firstInvisibleStamp -ne $reusedInvisibleStamp) {
+        throw "Installed runtime did not reuse the prepared Invisible cache."
     }
     Invoke-InstalledSmoke -InstallRoot $installRoot
     if ($PreviousSetupPath) {
@@ -389,6 +401,7 @@ PYTHONUTF8 = "1"
 } finally {
     [Environment]::SetEnvironmentVariable("Path", $originalUserPath, "User")
     $env:PLAYWRIGHT_BROWSERS_PATH = $originalBrowserCache
+    $env:INVISIBLE_PLAYWRIGHT_CACHE_DIR = $originalInvisibleCache
     $env:USERPROFILE = $originalUserProfile
     $env:CODEX_HOME = $originalCodexHome
     $env:ANTIGRAVITY_HOME = $originalAntigravityHome

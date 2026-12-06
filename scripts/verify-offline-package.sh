@@ -740,8 +740,9 @@ from paper_fetch.providers.browser_runtime.api import verify_runtime_package_ins
 PY
 
 if [ "$VERIFY_CHROMIUM" = "1" ]; then
-  log "Verifying first Chromium preparation and cache reuse from the installed runtime"
+  log "Verifying browser preparation and cache reuse from the installed runtime"
   CHROMIUM_CACHE="$TMP_ROOT/chromium-cache"
+  export INVISIBLE_PLAYWRIGHT_CACHE_DIR="$TMP_ROOT/invisible-cache"
   for attempt in 1 2; do
     PLAYWRIGHT_BROWSERS_PATH="$CHROMIUM_CACHE" "$RUNTIME_PYTHON" -m paper_fetch.offline_setup \
       --install-root "$INSTALL_ROOT" --prepare-browsers --non-interactive \
@@ -751,12 +752,20 @@ if [ "$VERIFY_CHROMIUM" = "1" ]; then
 import sys
 from pathlib import Path
 
+from paper_fetch.browser_runtime_policy import selected_backend
+
 cache = Path(sys.argv[1])
 markers = sorted(cache.glob("*/INSTALLATION_COMPLETE"))
 assert any(marker.parent.name.startswith("chromium-") for marker in markers)
 assert not list(cache.glob("chromium_headless_shell-*"))
 for marker in markers:
     print(marker, marker.stat().st_mtime_ns)
+if selected_backend({}, provider="ams") == "byparr":
+    from invisible_core.download import cache_dir_for_seal, engine_status
+
+    assert engine_status()[0], engine_status()
+    directory = cache_dir_for_seal()
+    print(directory, directory.stat().st_mtime_ns)
 PYTHON
   done
   cmp "$TMP_ROOT/chromium-cache-1.txt" "$TMP_ROOT/chromium-cache-2.txt"

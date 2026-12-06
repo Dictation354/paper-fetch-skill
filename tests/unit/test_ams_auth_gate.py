@@ -1,13 +1,21 @@
 """AMS authentication requirements at acquisition and CLI boundaries."""
 
+import hashlib
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
 
-from paper_fetch import auth, cli, targeted_assets
+from paper_fetch import (
+    auth,
+    browser_preflight,
+    browser_runtime_policy,
+    cli,
+    targeted_assets,
+)
 from paper_fetch.cli import commands, fetch_runner
 from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
 from paper_fetch.delivery.fetch_cache import FetchCache
@@ -15,7 +23,10 @@ from paper_fetch.failure import FailureDiagnostics
 from paper_fetch.http import RequestCancelledError
 from paper_fetch.providers.ams import AmsClient
 from paper_fetch.providers.base import ProviderFailure
-from paper_fetch.providers.browser_runtime.profile import METADATA_FILENAME
+from paper_fetch.providers.browser_runtime.profile import (
+    METADATA_FILENAME,
+    trusted_profile_digest,
+)
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
@@ -63,6 +74,72 @@ def test_requires_auth_marker_and_native_summary(environment, state):
         assert error.value.code == "auth_required"
     else:
         auth.require_ams_auth(environment, provider="ams")
+
+
+def test_legacy_byparr_record_and_preflight_use_the_same_ams_profile(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(
+        browser_runtime_policy, "sys", SimpleNamespace(platform="linux")
+    )
+    monkeypatch.setattr(
+        browser_runtime_policy, "platform", SimpleNamespace(machine=lambda: "x86_64")
+    )
+    monkeypatch.setattr(auth, "ensure_runtime_ready", Mock())
+    env = {"XDG_DATA_HOME": str(tmp_path)}
+    profile = tmp_path / "paper-fetch" / "publisher-browser-profiles" / "ams"
+    assert auth.ams_profile_path(env) == profile
+    write_verified_ams_profile(profile)
+    cookies = profile / "cookies.sqlite"
+    cookies.write_bytes(b"native profile state")
+    stat = cookies.stat()
+    file = profile / METADATA_FILENAME
+    old_record = json.loads(file.read_text())
+    old_record.pop("backend")
+    old_record["native_stamp"] = hashlib.sha256(
+        json.dumps([("cookies.sqlite", stat.st_size, stat.st_mtime_ns)]).encode()
+    ).hexdigest()
+    file.write_text(json.dumps(old_record))
+    auth.require_ams_auth(env, provider="ams")
+    assert trusted_profile_digest(profile, "ams") == old_record["state_sha256"]
+
+    path = {"value": None}
+    preflight = browser_preflight._preflight_deps(env, storage_path=path)
+    config = preflight.load_runtime_config(env, provider="ams", doi=DOI)
+    assert config.backend == "byparr"
+    assert path["value"] == auth.ams_profile_path(env)
+
+    cookies.write_bytes(b"changed native profile")
+    assert not auth.has_verified_ams_profile(env)
+    assert trusted_profile_digest(profile, "ams") is None
+
+
+def test_missing_byparr_dependency_precedes_ams_auth(environment, monkeypatch):
+    from paper_fetch.providers.browser_runtime.backends import byparr
+
+    monkeypatch.setattr(
+        browser_runtime_policy, "sys", SimpleNamespace(platform="linux")
+    )
+    monkeypatch.setattr(
+        browser_runtime_policy, "platform", SimpleNamespace(machine=lambda: "x86_64")
+    )
+    monkeypatch.setattr(byparr, "package_versions", lambda **kwargs: {})
+    with pytest.raises(ProviderFailure) as caught:
+        auth.require_ams_auth(environment, provider="ams")
+    assert caught.value.code == "not_configured"
+    with RuntimeContext(env=environment) as runtime:
+        with pytest.raises(PaperFetchFailure) as receipt:
+            _try_official_provider(
+                doi=DOI,
+                metadata={"doi": DOI},
+                provider_name="ams",
+                strategy=FetchStrategy(allow_metadata_only_fallback=True),
+                artifact_store=runtime.artifact_store,
+                context=runtime,
+                clients={"ams": AmsClient(Mock(), environment)},
+                outputs=_ProviderAttemptOutputs(),
+            )
+    assert receipt.value.status == "not_configured"
 
 
 @pytest.mark.parametrize(

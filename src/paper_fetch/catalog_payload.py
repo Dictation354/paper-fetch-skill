@@ -116,6 +116,7 @@ def provider_catalog_payload() -> dict[str, Any]:
         "source_provider_map": source_provider_map,
         "browser_runtime": {
             "backend": selected_backend(build_runtime_env(), provider="pnas"),
+            "provider_backends": {"ams": selected_backend({}, provider="ams")},
             "required_versions": browser_package_pins(),
             "package_versions": package_versions(),
             "platform_engine": engine_name(),

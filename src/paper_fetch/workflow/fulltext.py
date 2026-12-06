@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..artifacts import ArtifactStore
+from ..browser_runtime_policy import selected_backend
 from ..failure import FailureDiagnostics
 from ..http import RequestFailure
 from ..logging_utils import emit_structured_log
@@ -426,7 +427,13 @@ def _try_official_provider(
             exc = exc.with_updates(
                 provider=exc.diagnostics.provider or provider_name, stage="fulltext"
             )
-        if provider_name == "ams" and exc.code == AUTH_REQUIRED:
+        if provider_name == "ams" and (
+            exc.code == AUTH_REQUIRED
+            or (
+                exc.code == NOT_CONFIGURED
+                and selected_backend(context.env or {}, provider="ams") == "byparr"
+            )
+        ):
             raise PaperFetchFailure.from_provider_failure(exc) from error
         if (
             provider_name == "science"

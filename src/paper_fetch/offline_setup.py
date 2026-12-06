@@ -615,11 +615,16 @@ def main(argv=None) -> int:
         if args.request:
             args.request.unlink(missing_ok=True)
     if args.prepare_browsers:
+        from .offline_browsers import preparation_targets
+
         if any(
             name in setup.results for name in ("Browsers", "Optional configuration")
         ):
             state = "not ready"
-        elif setup.results.get("Chromium", (None, ""))[0] == "ready":
+        elif all(
+            setup.results.get(name, (None, ""))[0] == "ready"
+            for name in preparation_targets(setup)
+        ):
             state = "ready"
         else:
             state = "not ready"

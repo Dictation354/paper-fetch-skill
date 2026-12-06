@@ -11,9 +11,14 @@ from pathlib import Path
 from typing import Any
 
 from ...browser_runtime_policy import (
+    BYPARR_PACKAGE_PINS,
+    browser_label,
     engine_name,
     selected_backend,
     verify_browser_package_versions,
+)
+from ...browser_runtime_policy import (
+    package_versions as installed_package_versions,
 )
 from ...config import (
     BROWSER_BINARY_PATH_ENV_VAR,
@@ -32,6 +37,7 @@ from ..base import (
     provider_status_check_from_failure,
 )
 from . import paths
+from .backends import byparr
 from .preparation import (
     BROWSER_PACKAGE_PINS,
     browser_cache_dir,
@@ -58,19 +64,26 @@ from .types import (
 def load_runtime_config(
     env: Mapping[str, str], *, provider: str, doi: str
 ) -> BrowserRuntimeConfig:
-    binary = str(env.get(BROWSER_BINARY_PATH_ENV_VAR, "")).strip()
+    backend = selected_backend(env, provider=provider)
+    binary = (
+        str(env.get(BROWSER_BINARY_PATH_ENV_VAR, "")).strip()
+        if backend == "scrapling"
+        else ""
+    )
     path = Path(binary).expanduser().resolve() if binary else None
     if path is not None and (not path.is_file() or not os.access(path, os.X_OK)):
         raise ProviderFailure(
             NOT_CONFIGURED,
             f"{BROWSER_BINARY_PATH_ENV_VAR} is not an executable file: {path}",
         )
-    profile_dir = paths.configured_profile_dir(env)
-    user_data_dir = paths.configured_user_data_dir(env)
+    profile_dir = paths.configured_profile_dir(env, backend=backend)
+    user_data_dir = paths.configured_user_data_dir(env, backend=backend)
     if profile_dir is None and user_data_dir is None:
-        user_data_dir = paths.default_provider_user_data_dir(env, provider=provider)
+        user_data_dir = paths.default_provider_user_data_dir(
+            env, provider=provider, backend=backend
+        )
     cache = None
-    if path is None:
+    if path is None and backend == "scrapling":
         try:
             cache = browser_cache_dir(env)
         except Exception as exc:
@@ -102,11 +115,15 @@ def load_runtime_config(
         binary_path=str(path) if path is not None else None,
         profile_dir=profile_dir,
         user_data_dir=user_data_dir,
+        backend=backend,
         browser_cache_dir=cache,
     )
 
 
 def ensure_runtime_ready(config: BrowserRuntimeConfig) -> None:
+    if config.backend == "byparr":
+        byparr.verify_packages()
+        return
     verify_package_installation()
 
 
@@ -126,6 +143,8 @@ def create_runtime_manager(
 def prepare_runtime(
     config: BrowserRuntimeConfig, *, runtime_context: Any = None
 ) -> Path:
+    if config.backend == "byparr":
+        return byparr.prepare_executable(config)
     return prepare_chromium(config, runtime_context=runtime_context)
 
 
@@ -139,14 +158,20 @@ def probe_runtime_status(
     checks = []
     backend = selected_backend(env, provider=provider)
     engine = engine_name(backend)
-    versions = package_versions()
-    package_ready = versions == BROWSER_PACKAGE_PINS
+    label = browser_label(backend)
+    if backend == "byparr":
+        pins = BYPARR_PACKAGE_PINS
+        versions = installed_package_versions(backend=backend)
+    else:
+        pins = BROWSER_PACKAGE_PINS
+        versions = package_versions()
+    package_ready = versions == pins
     details = {
         "backend": backend,
         "engine": engine,
-        "packages": {name: name in versions for name in BROWSER_PACKAGE_PINS},
+        "packages": {name: name in versions for name in pins},
         "package_versions": versions,
-        "required_versions": BROWSER_PACKAGE_PINS,
+        "required_versions": pins,
         "package_ready": package_ready,
     }
     config = None
@@ -155,7 +180,11 @@ def probe_runtime_status(
     try:
         config = load_runtime_config(env, provider=provider, doi=doi)
         path, version, installed = config.binary_path, None, bool(config.binary_path)
-        if config.browser_cache_dir is not None and package_ready:
+        if backend == "byparr" and package_ready:
+            byparr.verify_packages()
+            executable, version, installed = byparr.inspect_executable()
+            path = str(executable)
+        elif config.browser_cache_dir is not None and package_ready:
             executable, version, installed = inspect_chromium(config.browser_cache_dir)
             path = str(executable)
         available = package_ready and installed
@@ -180,9 +209,9 @@ def probe_runtime_status(
             build_provider_status_check(
                 "runtime_env",
                 OK if available else NOT_CONFIGURED,
-                "Scrapling Chromium is configured."
+                f"{label} is configured."
                 if available
-                else "Scrapling Chromium dependencies or executable are missing.",
+                else f"{label} dependencies or executable are missing.",
                 details=runtime_details,
             )
         )
@@ -204,9 +233,9 @@ def probe_runtime_status(
             build_provider_status_check(
                 "browser_runtime",
                 OK if available else NOT_CONFIGURED,
-                "Chromium executable is installed."
+                f"{engine.capitalize()} executable is installed."
                 if available
-                else "First browser use prepares the Patchright Chromium executable when the Python packages are installed.",
+                else f"First browser use prepares the {('Patchright Chromium' if backend == 'scrapling' else 'Invisible')} executable when the Python packages are installed.",
                 details=runtime_details,
             ),
         ]
@@ -214,7 +243,7 @@ def probe_runtime_status(
     if deep and config is not None and available:
         started = time.monotonic()
         with tempfile.TemporaryDirectory(
-            prefix="paper-fetch-chromium-probe-"
+            prefix=f"paper-fetch-{engine}-probe-"
         ) as directory:
             manager = create_runtime_manager(
                 replace(config, profile_dir=Path(directory), headless=True)
@@ -224,7 +253,7 @@ def probe_runtime_status(
                 check = build_provider_status_check(
                     "browser_context",
                     OK,
-                    "Scrapling Chromium context opened.",
+                    f"{label} context opened.",
                     details={
                         **manager.diagnostics,
                         "duration_seconds": round(time.monotonic() - started, 3),

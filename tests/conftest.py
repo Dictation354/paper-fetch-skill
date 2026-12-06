@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from platformdirs import user_data_path
+from platformdirs import user_cache_dir, user_data_path
 
 from tests._environment import (
     PRESERVED_FORMULA_TOOLS_DIR_ENV_VAR,
@@ -103,6 +103,11 @@ def pytest_configure(config: pytest.Config) -> None:
     os.environ.setdefault(
         "PLAYWRIGHT_BROWSERS_PATH", str(browser_cache_dir(os.environ))
     )
+    os.environ.setdefault(
+        "INVISIBLE_PLAYWRIGHT_ENGINE_DIR",
+        os.environ.get("INVISIBLE_PLAYWRIGHT_CACHE_DIR")
+        or user_cache_dir("invisible-playwright"),
+    )
     os.environ["XDG_CACHE_HOME"] = str(isolated_root / "xdg-cache-home")
     os.environ["TEXMATH_BIN"] = str(isolated_root / "unavailable-texmath")
     os.environ["MATHML_TO_LATEX_NODE_BIN"] = str(isolated_root / "unavailable-node")
@@ -175,6 +180,7 @@ def _paper_fetch_test_safety(request, monkeypatch):
     layer_policy.UNIT_NODE = request.node.nodeid
     from paper_fetch.providers import _pdf_common
     from paper_fetch.providers.browser_runtime import html_fetcher
+    from paper_fetch.providers.browser_runtime.backends.byparr import ByparrManager
     from paper_fetch.providers.browser_runtime.backends.scrapling import (
         ScraplingManager,
     )
@@ -184,6 +190,7 @@ def _paper_fetch_test_safety(request, monkeypatch):
 
     monkeypatch.setattr(html_fetcher, "open_browser_context", blocked)
     monkeypatch.setattr(ScraplingManager, "new_context", blocked)
+    monkeypatch.setattr(ByparrManager, "new_context", blocked)
     original = _pdf_common._call_pdf_renderer_with_tessdata_retry
 
     def guarded_renderer(renderer, *args, **kwargs):
