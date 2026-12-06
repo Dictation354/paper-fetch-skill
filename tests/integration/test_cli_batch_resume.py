@@ -28,13 +28,19 @@ from pathlib import Path
 
 from paper_fetch import cli
 from paper_fetch.cli import fetch_runner
+from paper_fetch.failure import FailureDiagnostics
+from paper_fetch.http import RequestCancelledError
+from paper_fetch.http.transport import request_cancel_check
 from paper_fetch.models.schema import Asset, AssetDiagnostic
+from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.providers.browser_runtime import profile
 from paper_fetch.providers.browser_runtime.api import load_runtime_config
 from paper_fetch.providers.browser_runtime.navigation import navigate_page
 from paper_fetch.providers.browser_runtime.profile import PublisherProfileManager
 from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
+from paper_fetch.workflow.execution_slots import current_slots, profile_wait
 from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
+from tests.support.publisher_profiles import write_verified_ams_profile
 
 root = Path(sys.argv[1])
 histories = []
@@ -105,6 +111,9 @@ def resolve(query, *, context, **kwargs):
     return sample_resolved_query(query)
 
 def fetch(query, *, context, modes, **kwargs):
+    auth_completed_at = root / "auth-completed-at"
+    if query.startswith("10.1175/") and auth_completed_at.exists():
+        assert context.request_started_at >= float(auth_completed_at.read_text())
     with (root / 'fetches').open('a') as log:
         log.write(query + '\\n')
     context.report_progress('stage', stage='fixture_fetching')
@@ -172,8 +181,12 @@ def fetch(query, *, context, modes, **kwargs):
 
 fetch_runner.resolve_paper = resolve
 fetch_runner.fetch_paper = fetch
+ams_auth = root / 'ams-auth'
+
 def fixture_env():
     env = {"PAPER_FETCH_BROWSER_PROFILE_DIR": str(root / 'profile')} if handoff else {}
+    if ams_auth.exists():
+        env["PAPER_FETCH_BROWSER_PROFILE_DIR"] = str(root / "ams-profile")
     if chromium.exists():
         env.update(PAPER_FETCH_BROWSER_BINARY_PATH=chromium.read_text())
     if (root / 'headed').exists():
@@ -181,12 +194,53 @@ def fixture_env():
     return env
 
 fetch_runner.build_runtime_env = fixture_env
+if ams_auth.exists():
+    auth_mode = ams_auth.read_text()
+    sys.stdin.isatty = lambda: auth_mode != "unattended"
+    if auth_mode == "verified":
+        write_verified_ams_profile(fetch_runner.ams_profile_path(fixture_env()))
+
+    def load_cache(self, request, **kwargs):
+        if request.query == "10.1175/cached":
+            return sample_envelope(modes=set(request.modes), doi=request.query)
+        return None
+
+    def authenticate(*, provider, env, confirm):
+        config = load_runtime_config(env, provider=provider, doi="10.1175/first")
+        manager = PublisherProfileManager(config)
+        try:
+            manager._acquire()
+            with profile_wait():
+                assert current_slots.get().waiting == 1
+            with (root / "auth-attempts").open("a") as log:
+                print(provider, file=log)
+            print("fixture AMS waiting for confirmation", file=sys.stderr, flush=True)
+            until = time.monotonic() + 15
+            while not (root / "release").exists():
+                if request_cancel_check.get()():
+                    raise RequestCancelledError("Fixture AMS auth cancelled.")
+                assert time.monotonic() < until
+                time.sleep(0.01)
+            if auth_mode == "cancelled":
+                raise RequestCancelledError("Fixture AMS auth cancelled.")
+            if auth_mode == "failed":
+                raise ProviderFailure(
+                    "auth_replay_failed", "Fixture AMS replay failed.",
+                    diagnostics=FailureDiagnostics(provider="ams", stage="auth_manual_check"),
+                )
+            write_verified_ams_profile(manager.path)
+            (root / "auth-completed-at").write_text(str(time.monotonic()))
+        finally:
+            manager.close()
+
+    fetch_runner.FetchCache.load_fetch_envelope = load_cache
+    fetch_runner.authenticate_provider_profile = authenticate
 raise SystemExit(cli.main(sys.argv[2:]))
 """
 
 
 @contextmanager
-def _batch_process(root, *args):
+def _batch_process(root, *args, stdin=subprocess.PIPE):
     output_dir = root / "papers"
     log_path = root / "stdout"
     with (
@@ -212,7 +266,7 @@ def _batch_process(root, *args):
                 **os.environ,
                 "PYTHONPATH": os.pathsep.join(map(str, (REPO_ROOT / "src", REPO_ROOT))),
             },
-            stdin=subprocess.PIPE,
+            stdin=stdin,
             stdout=stdout,
             stderr=subprocess.PIPE,
             text=True,
@@ -467,6 +521,7 @@ def test_batch_pause_drains_dispatched_work_and_keeps_original_order(tmp_path, m
         records, receipts = completed(1)
 
     assert [record["request"]["query"] for record in records] == text.splitlines()
+    assert not any(event.get("type") == "control_closed" for event in events)
     completed_count = 0 if mode in {"cancel", "identity"} else 2
     for index, record in enumerate(records, 1):
         receipt = receipts[index]
@@ -496,6 +551,119 @@ def test_batch_pause_drains_dispatched_work_and_keeps_original_order(tmp_path, m
                 "run_id": run,
                 "record_id": records[index - 1]["record_id"],
             }
+
+
+@pytest.mark.parametrize(
+    "mode", ["closed_at_start", "closed_in_flight", "explicit_cancel"]
+)
+def test_batch_control_reports_early_close_and_keeps_completed_receipts(tmp_path, mode):
+    queries = (
+        ["blocked title", "10.1111/held"]
+        if mode == "closed_at_start"
+        else ["10.1111/first", "10.1111/held", "10.1111/third"]
+    )
+    (tmp_path / "queries").write_text("\n".join(queries))
+    stdin = subprocess.DEVNULL if mode == "closed_at_start" else subprocess.PIPE
+    with _batch_process(tmp_path, "--control-stdin", stdin=stdin) as (
+        child,
+        events,
+        wait_for,
+        completed,
+    ):
+        run_id = wait_for(type="run_started")["run_id"]
+        if child.stdin is not None:
+            wait_for(type="terminal", index=1)
+            wait_for(type="stage", stage="fixture_fetching", index=2)
+            if mode == "explicit_cancel":
+                _control(child, run_id, "cancel")
+                wait_for(type="cancel_response", status="cancelling")
+            child.stdin.close()
+        _, receipts = completed(1)
+
+    closed_events = [event for event in events if event.get("type") == "control_closed"]
+    if mode == "explicit_cancel":
+        assert not closed_events
+    else:
+        [closed] = closed_events
+        assert (closed["index"], closed["status"], closed["run_id"]) == (
+            0,
+            "cancelling",
+            run_id,
+        )
+    done = 0 if mode == "closed_at_start" else 1
+    for index, receipt in receipts.items():
+        if index <= done:
+            assert receipt["target_satisfied"] and Path(receipt["body_path"]).is_file()
+        else:
+            assert receipt["error"]["code"] == "request_cancelled"
+            assert receipt["status"] == "aborted"
+    if done:
+        (tmp_path / "release").touch()
+        with _batch_process(tmp_path, "--resume-run", run_id) as (_, _, _, completed):
+            _, resumed = completed(0)
+        assert resumed[1]["body_path"] == receipts[1]["body_path"]
+        assert resumed[1]["resumed_from"]["run_id"] == run_id
+
+
+@pytest.mark.parametrize(
+    "mode, expected_status",
+    [
+        ("success", None),
+        ("failed", "auth_replay_failed"),
+        ("cancelled", "aborted"),
+        ("unattended", "auth_required"),
+        ("verified", None),
+    ],
+)
+def test_batch_ams_auth_releases_global_slot_and_respects_cache(
+    tmp_path, mode, expected_status
+):
+    (tmp_path / "ams-auth").write_text(mode)
+    queries = ["10.1175/first", "10.1175/second", "10.1175/cached", "10.1111/other"]
+    (tmp_path / "queries").write_text("\n".join(queries))
+    interactive = mode in {"success", "failed", "cancelled"}
+    with _batch_process(tmp_path, "--batch-concurrency", "1") as (
+        child,
+        events,
+        wait_for,
+        completed,
+    ):
+        if interactive:
+            wait_for(stage="authenticating", index=1)
+            wait_for(message="fixture AMS waiting for confirmation\n")
+            terminal = wait_for(type="terminal", index=4)
+            assert terminal["record"]["acceptance"]["content"]["has_fulltext"]
+            receipt = (
+                tmp_path
+                / "papers"
+                / ".paper-fetch-results"
+                / terminal["run_id"]
+                / "4"
+                / "receipt.json"
+            )
+            assert json.loads(receipt.read_text())["target_satisfied"]
+            assert not any(
+                event.get("type") == "terminal" and event["index"] in {1, 2}
+                for event in events
+            )
+            assert child.poll() is None
+            (tmp_path / "release").touch()
+        _, receipts = completed(int(expected_status is not None))
+
+    attempts = tmp_path / "auth-attempts"
+    if interactive:
+        assert attempts.read_text().splitlines() == ["ams"]
+    else:
+        assert not attempts.exists()
+    fetched = (tmp_path / "fetches").read_text().splitlines()
+    assert "10.1175/cached" not in fetched
+    assert receipts[3]["target_satisfied"] and receipts[4]["target_satisfied"]
+    for index in (1, 2):
+        if expected_status is None:
+            assert receipts[index]["target_satisfied"]
+        else:
+            assert receipts[index]["error"]["status"] == expected_status
+            assert queries[index - 1] not in fetched
 
 
 @pytest.mark.parametrize("prefix", ["10.1126", "10.1109", "10.1093"])

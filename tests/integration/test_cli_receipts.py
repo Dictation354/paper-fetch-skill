@@ -13,6 +13,69 @@ import pytest
 from tests.paths import REPO_ROOT
 
 
+@pytest.mark.parametrize("has_crossref_record", [False, True])
+def test_fetch_receipt_requires_bibliographic_evidence_for_metadata_fallback(
+    tmp_path, monkeypatch, capsys, has_crossref_record
+):
+    from paper_fetch import cli, runtime
+    from paper_fetch.cli import fetch_runner
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+
+    doi = "10.5194/wcd-2-873-2021"
+    crossref = "https://api.crossref.org/works/10.5194%2Fwcd-2-873-2021"
+    publisher = "https://wcd.copernicus.org/articles/2/873/2021/"
+    responses = {}
+    if has_crossref_record:
+        responses[crossref] = http_response(
+            crossref,
+            json.dumps(
+                {"message": {"DOI": doi, "title": ["Confirmed title"]}}
+            ).encode(),
+            "application/json",
+        )
+    transport = FixtureHtmlTransport(responses)
+    monkeypatch.setattr(transport, "close", lambda: None)
+    monkeypatch.setattr(
+        runtime, "build_http_transport_for_context", lambda *a, **k: transport
+    )
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
+
+    assert cli.main(["fetch", "--query", doi, "--output-dir", str(tmp_path)]) == 1
+    receipt = json.loads(capsys.readouterr().out)
+    manifest = json.loads(Path(receipt["manifest_path"]).read_text())
+    assert not receipt["target_satisfied"]
+    assert not receipt["acceptance"]["has_fulltext"]
+    assert receipt["identity"]["expected_doi"] == doi
+    assert {call["url"] for call in transport.calls} >= {
+        crossref,
+        publisher,
+        publisher + "wcd-2-873-2021.xml",
+        publisher + "wcd-2-873-2021.pdf",
+    }
+    if has_crossref_record:
+        assert receipt["identity"]["status"] == "resolved"
+        assert receipt["identity"]["title"] == "Confirmed title"
+        assert receipt["content_kind"] == "metadata_only"
+        assert receipt["acquisition"]["provider"] == "crossref"
+        assert Path(receipt["body_path"]).is_file()
+    else:
+        assert receipt["identity"]["status"] == "unavailable"
+        assert receipt["doi"] is None and receipt["acquisition"] is None
+        assert receipt["body_path"] is None
+        assert receipt["error"]["status"] == "no_result"
+        code = "bibliographic_identity_unverified"
+        assert receipt["error"]["error_category"] == code
+        assert code in receipt["failure_codes"]
+        assert manifest["acceptance"]["identity"]["codes"] == [code]
+        assert any(
+            event["component"] == "crossref" and event["http_status"] == 404
+            for event in manifest["trace"]
+        )
+        assert any(
+            event["component"] == "copernicus_pdf" for event in manifest["trace"]
+        )
+
+
 def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
     tmp_path, monkeypatch, capsys
 ):

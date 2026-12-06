@@ -2,7 +2,6 @@
 
 import json
 import sys
-import threading
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -278,15 +277,16 @@ def test_batch_cache_hits_need_no_auth(cli_boundary, monkeypatch, capsys, tmp_pa
 
 
 @pytest.mark.parametrize("auth_success", [True, False, "cancel"])
-def test_batch_authenticates_once_on_scheduler_and_keeps_other_entries(
+def test_batch_authenticates_once_and_keeps_other_entries(
     cli_boundary, environment, monkeypatch, capsys, tmp_path, auth_success
 ):
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
-    threads = []
 
     def authenticate(**kwargs):
-        threads.append(threading.get_ident())
-        assert cli_boundary.call_count == 0
+        assert all(
+            not call.args[0].startswith("10.1175/")
+            for call in cli_boundary.call_args_list
+        )
         if auth_success == "cancel":
             raise auth.AuthCancelledError(
                 "Authentication cancelled", provider="ams", stage="auth_manual_check"
@@ -301,7 +301,8 @@ def test_batch_authenticates_once_on_scheduler_and_keeps_other_entries(
             )
         write_verified_ams_profile(auth.ams_profile_path(kwargs["env"]))
 
-    monkeypatch.setattr(fetch_runner, "authenticate_provider_profile", authenticate)
+    auth_boundary = Mock(side_effect=authenticate)
+    monkeypatch.setattr(fetch_runner, "authenticate_provider_profile", auth_boundary)
     queries = tmp_path / "queries.txt"
     queries.write_text(f"{DOI}\n10.1175/second\n10.1016/other\n")
     assert cli.main(
@@ -316,7 +317,7 @@ def test_batch_authenticates_once_on_scheduler_and_keeps_other_entries(
         ]
     ) == int(auth_success is not True)
     receipts = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
-    assert threads == [threading.get_ident()]
+    auth_boundary.assert_called_once()
     assert len(receipts) == 3
     assert cli_boundary.call_count == (3 if auth_success is True else 1)
     if auth_success is not True:

@@ -41,6 +41,7 @@ from ..reason_codes import (
     IDENTITY_MISMATCH,
     METADATA_ONLY,
     NO_ACCESS,
+    NO_RESULT,
     NOT_CONFIGURED,
     PDF_FALLBACK,
     RATE_LIMITED,
@@ -53,6 +54,7 @@ from ..tracing import (
     fallback_event,
     fulltext_event,
     merge_trace,
+    metadata_event,
     resolve_event,
     route_event,
 )
@@ -550,6 +552,16 @@ def _fallback_to_metadata_only(
             raise PaperFetchFailure.from_provider_failure(provider_failure)
         raise PaperFetchFailure(
             ERROR, "Full text was not available and metadata-only fallback is disabled."
+        )
+    if metadata_event("resolution_only") in events and not safe_text(resolved.title):
+        raise PaperFetchFailure(
+            NO_RESULT,
+            "Full text was unavailable and no source confirmed the paper's bibliographic identity.",
+            warnings=warnings,
+            trace=merge_trace(events, trace),
+            diagnostics=FailureDiagnostics(
+                stage="identity", error_category="bibliographic_identity_unverified"
+            ),
         )
     warnings.append(
         "Full text was not available; returning metadata and abstract only."

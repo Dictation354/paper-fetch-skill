@@ -125,7 +125,8 @@ class ServiceRuntimeTests(unittest.TestCase):
                             events=[trace_event("fulltext", "science_html", "ok")],
                         ),
                         article_factory=lambda metadata, raw_payload, **kwargs: (
-                            captured_metadata.append(dict(metadata)) or sample_article()
+                            captured_metadata.append(dict(metadata))
+                            or sample_article(doi=resolved.doi)
                         ),
                     )
                 },
@@ -273,7 +274,7 @@ class ServiceRuntimeTests(unittest.TestCase):
                                 + ("Body text " * 80),
                                 events=[trace_event("fulltext", "science_html", "ok")],
                             ),
-                            article=sample_article(),
+                            article=sample_article(doi=resolved.doi),
                             related_asset_factory=lambda _doi, _metadata, _payload, output_dir, **_kwargs: (
                                 asset_output_dirs.append(output_dir)
                                 or {"assets": [], "asset_failures": []}

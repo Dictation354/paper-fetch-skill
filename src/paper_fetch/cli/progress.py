@@ -197,10 +197,13 @@ class FetchProgress:
             pass
         finally:
             with self.lock:
-                if len(self.terminal) != self.count and not (
-                    self.pause_event is not None and self.pause_event.is_set()
+                if (
+                    len(self.terminal) != self.count
+                    and not self.cancel_all.is_set()
+                    and not (self.pause_event is not None and self.pause_event.is_set())
                 ):
                     self.cancel_all.set()
+                    self.emit("control_closed", 0, status="cancelling")
 
     def start_control(self) -> None:
         threading.Thread(

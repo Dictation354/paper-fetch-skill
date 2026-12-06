@@ -20,7 +20,7 @@ paper-fetch fetch --progress text --query "10.1186/1471-2105-11-421"
 
 ## 批量
 
-将所有阅读任务的 DOI 汇总到 UTF-8 的 `tasks.tsv`，每行依次为任务名、制表符、DOI。一篇论文可列给多个任务。由发起任务在共用的 `./papers` 执行下面的示例，stdout 每行交付一个阅读任务和正文路径。
+将所有阅读任务的 DOI 汇总到 UTF-8 的 `tasks.tsv`，每行依次为任务名、制表符、DOI。一篇论文可列给多个任务。由发起任务在共用的 `./papers` 执行下面的无人值守示例，stdout 每行交付一个阅读任务的正文、索引和 manifest 路径。
 
 ```python
 import json
@@ -50,7 +50,7 @@ def run(command, query_file, output, *options):
         *options,
     ]
     with output.open("w", encoding="utf-8") as stream:
-        result = subprocess.run(args, stdout=stream)
+        result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=stream)
     # lookup 部分未命中或含无效 DOI 时退出 1，fetch 部分失败时也保留逐项回执。
     if result.returncode not in (0, 1):
         result.check_returncode()
@@ -61,8 +61,9 @@ def run(command, query_file, output, *options):
 
 lookup = run("lookup", queries, batch / "lookup.jsonl")
 missing = batch / "missing.txt"
+missing_dois = dict.fromkeys(r["doi"] for r in lookup if r["status"] == "not_found")
 missing.write_text(
-    "".join(r["doi"] + "\n" for r in lookup if r["status"] == "not_found"),
+    "".join(doi + "\n" for doi in missing_dois),
     encoding="utf-8",
 )
 with (batch / "invalid_doi.jsonl").open("w", encoding="utf-8") as stream:
@@ -76,25 +77,41 @@ if missing.stat().st_size:
         "fetch",
         missing,
         batch / "receipts.jsonl",
+        "--preset",
+        "cacheable_read",
+        "--progress",
+        "text",
         "--batch-concurrency",
         "4",
         "--batch-results",
         batch / "batch-results.jsonl",
     )
-paths = {}
+deliveries = {}
 for r in receipts:
     if (
         r.get("target_satisfied")
         and r["acceptance"]["has_fulltext"]
         and not r["truncated"]
+        and r["body_path"]
     ):
-        paths.setdefault(r["doi"], r["body_path"])
+        deliveries.setdefault(
+            r["doi"],
+            {
+                field: r[field]
+                for field in (
+                    "body_path",
+                    "section_index_path",
+                    "image_index_path",
+                    "manifest_path",
+                )
+            },
+        )
 for r in lookup:
-    if r["doi"] in paths:
+    if r["doi"] in deliveries:
         task = tasks[r["index"] - 1][0]
         print(
             json.dumps(
-                {"task": task, "doi": r["doi"], "body_path": paths[r["doi"]]},
+                {"task": task, "doi": r["doi"], **deliveries[r["doi"]]},
                 ensure_ascii=False,
             )
         )
@@ -114,7 +131,7 @@ for r in lookup:
 
 自动抓取显式传 `--progress text`，即使 stderr 接入管道也显示进度。`executing_browser` 显示排队耗时，`browser_finished` 同时显示排队和执行耗时。Wiley TDM 和 Copernicus 直连 PDF 的下载、转换耗时及转换缓存状态见逐篇诊断。`--progress jsonl` 将 protocol 1 事件写入 stderr。`--control-stdin` 需同时启用 JSONL 进度，取消命令详见 CLI 契约。正常 profile 等待没有排队超时。
 
-宿主有硬超时时，将批量命令的 `--progress text` 改为 `--progress jsonl --control-stdin`，从 stderr 的 `run_started` 取得 `run_id`。在硬超时前把暂停命令作为单行 JSON 写入子进程 stdin 并刷新，给在途请求留出落盘时间。
+宿主可维持子进程 stdin 管道时，可用 `--progress jsonl --control-stdin` 处理硬超时。将 stdin 接至 `subprocess.PIPE` 并保持开启，从 stderr 的 `run_started` 取得 `run_id`。在硬超时前写入一行暂停命令并刷新。若控制输入先关闭，stderr 会发出 `control_closed`，抓取随即取消。
 
 ```json
 {"protocol_version":1,"run_id":"<run_id>","command":"pause","index":null}

@@ -31,6 +31,10 @@ class ExecutionSlots:
 
     @contextmanager
     def suspend(self, cancel_check=None):
+        # Authentication can acquire the native profile while already suspended.
+        if not getattr(self.local, "held", False):
+            yield
+            return
         with self.lock:
             self.waiting += 1
         self.permits.release()

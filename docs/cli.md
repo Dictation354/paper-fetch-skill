@@ -39,6 +39,8 @@ fetch 默认为 temporary_read。完整 Markdown、逐篇 schema-v3 manifest、�
 
 完整 trace 和验收细节保存在 manifest 与诊断文件。完整正文落盘后，常规 `diagnostics.json` 保留 `body_path`、正文计数和验收信号。`--artifact-mode all` 同时保留脱敏后的 `body_metrics.text` 和 `body_metrics.abstract_text`。取得全文（包括降级全文）退出 0；仅摘要、元数据或失败退出 1，保留结果；参数错误退出 2。Springer 的受限交付可在同一 Markdown 中包含已核实的公开段落或附录。回执的 `acceptance.has_fulltext` 仍为 `false`，退出码为 1。正文截断标记不表示本地 reader 已读取的范围。
 
+正文抓取尝试后仍无法取得书目证据时，元数据回退路径返回 `error.status=no_result` 和 `error.error_category=bibliographic_identity_unverified`。输入中的 DOI 保留在 `identity.expected_doi`，`identity.status` 为 `unavailable`，`acquisition` 为 `null`。来源尝试保留在逐篇 manifest 的 `trace` 中。
+
 按 `section_index_path` 打开 `sections.json`，其中 `sections` 每项含 `title`、`level`、`start_line`、`end_line` 和 `subtree_end_line`。行号对应正文快照 `body.md`，从 1 开始，两端包含；已完成的全文结果统一提供经校验的 `body_path` 与 `section_index_path`。直属内容读到 `end_line`，含子节的整章读到 `subtree_end_line`。旧索引以之后首个同级或更高级标题的前一行作为整章末行，找不到时读到文末。Nature 的无标题引言可从 `Main` 起读。
 
 ## 单篇 manifest
@@ -179,9 +181,9 @@ paper-fetch fetch --target supplementary --query DOI --reuse-manifest /path/to/m
 {"protocol_version":1,"run_id":"<run_id>","command":"pause","index":null}
 ```
 
-批量 `pause` 停止派发新的身份解析和抓取，在途请求按正常流程完成并落盘。收到 `pause_response` 的 `pausing` 后可关闭 stdin。Linux 和 macOS 的批量进程也接受 `SIGUSR1` 暂停。未派发项写入 `aborted`，原因码为 `batch_paused`。显式 `cancel`、`SIGINT`、`SIGTERM` 仍取消任务。未暂停时提前关闭控制 stdin 也会取消。
+批量 `pause` 停止派发新的身份解析和抓取，在途请求按正常流程完成并落盘。收到 `pause_response` 的 `pausing` 后可关闭 stdin。Linux 和 macOS 的批量进程也接受 `SIGUSR1` 暂停。未派发项写入 `aborted`，原因码为 `batch_paused`。显式 `cancel`、`SIGINT`、`SIGTERM` 仍取消任务。运行中提前关闭控制 stdin 会触发一次 `type=control_closed`、`index=0`、`status=cancelling` 事件，受影响的项仍以 `request_cancelled` 写入终态回执。
 
-宿主有硬超时时，使用 `--progress jsonl --control-stdin` 启动子进程，在 `run_started` 中取得 `run_id`。以下示例在 90 秒时暂停派发，并给在途请求留出落盘时间。stdout 写入本批的独立文件。
+普通无人值守调用使用 `--progress text` 并关闭交互输入。宿主能保持子进程 stdin 管道开启时，可用 `--progress jsonl --control-stdin` 处理硬超时。以下示例从 `run_started` 取得 `run_id`，在 90 秒时暂停派发，并给在途请求留出落盘时间。stdout 写入本批的独立文件。
 
 ```python
 import json
@@ -277,7 +279,7 @@ Science 遇到占用时仍尝试独立 HTTP PDF 路线。该路线也失败时�
 
 AMS 正文、补充材料发现／下载和定向补图的联网入口必须有 `paper-fetch auth ams` 成功且同一原生 profile 重开验证通过的已保存状态。只有目录、Cookie 或普通抓取状态不能通过；正常 Cookie 更新不要求当前摘要与最初认证摘要相同。已有认证标记无需迁移。
 
-CLI 在确认身份及缓存未命中后检查；交互终端先认证再继续，无交互终端及 `--control-stdin` 返回 `auth_required`（统一验收 action_required）。认证提示只写 stderr；批量由调度线程按实际 profile 集中认证，多个 CLI 按同一路径协调，等待可取消，取得协调权后重新检查。认证复用原有浏览器生命周期，不预持后续抓取租约。失败或取消停止对应 AMS 获取并保留原始阶段和原因，其他批量项继续；Python 接口只报告认证要求。兼容缓存及已有本地图片可直接复用；resolve/check 不自动打开认证窗口。
+CLI 在确认身份及缓存未命中后检查。交互终端先认证再继续，无交互终端及 `--control-stdin` 返回 `auth_required`（统一验收 `action_required`）。认证提示只写 stderr。批量认证在 AMS 执行通道内进行，认证期间让出全局执行槽，其他出版社可继续抓取并落盘。多个 CLI 按实际 profile 路径协调，取得协调权后重新检查。同一批次中该 profile 的认证失败保留原始阶段和原因，供后续未命中缓存的 AMS 项复用。兼容缓存及本地图片可直接复用。Python 接口只报告认证要求，`resolve` 和 `check` 保持原有探测范围。
 
 ## 静态诊断、真实预检与人工认证
 

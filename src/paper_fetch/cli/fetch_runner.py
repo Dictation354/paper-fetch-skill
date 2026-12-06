@@ -74,6 +74,7 @@ from ..workflow.batch_runner import (
     run_batch,
 )
 from ..workflow.batch_session import BatchExecutionSession
+from ..workflow.execution_slots import profile_wait
 from ..workflow.pipeline import FetchPipeline, FetchPipelineRequest
 from ..workflow.rendering import rewrite_markdown_asset_links
 from ..workflow.rendering import (
@@ -182,7 +183,11 @@ def _ensure_cli_ams_auth(
         return
     if options.control_stdin or not sys.stdin.isatty():
         require_ams_auth(context.env or {}, provider="ams")
-    with ams_auth_coordination(context.env or {}, cancel=context.raise_if_cancelled):
+        return
+    with (
+        profile_wait(context.raise_if_cancelled),
+        ams_auth_coordination(context.env or {}, cancel=context.raise_if_cancelled),
+    ):
         # Another CLI may have completed authentication while we waited.
         if has_verified_ams_profile(context.env or {}):
             return
@@ -324,11 +329,6 @@ def _run_single_fetch_with_context(
     render_options = options.render_options()
     overwrite = plan.overwrite
     try:
-        preflight_error = context.get_session_cache(
-            ("cli", "auth-error", query), copy_value=False
-        )
-        if preflight_error is not None:
-            raise preflight_error
         cache_request, envelope = _load_cli_fetch_cache(
             options, query=query, output_dir=output_dir, context=context
         )
@@ -503,11 +503,31 @@ def _run_batch_item(
     runtime_env: Mapping[str, str],
     context: RuntimeContext,
     deps: ManifestBuilderDependencies,
+    auth_failures: dict[Path, Exception],
     before_delivery: Callable[[FetchEnvelope], None] | None = None,
     handoff: Callable[[], None] | None = None,
 ) -> CliFetchOutcome:
     started_at = deps.clock()
+    token = request_cancel_check.set(context.cancel_check)
     try:
+        if item.lane_key == "ams":
+            context.raise_if_cancelled()
+            _, cached = _load_cli_fetch_cache(
+                options, query=item.query, output_dir=output_dir, context=context
+            )
+            if cached is None:
+                path = ams_profile_path(context.env or {})
+                if (failure := auth_failures.get(path)) is not None:
+                    raise failure
+                try:
+                    _ensure_cli_ams_auth(options, context)
+                except Exception as exc:
+                    if not isinstance(exc, RequestCancelledError) or isinstance(
+                        exc, AuthCancelledError
+                    ):
+                        auth_failures[path] = exc
+                    raise
+            context.set_session_cache(("cli", "auth-checked", item.query), True)
         context.reset_request_deadline()
         result = run_single_fetch(
             options,
@@ -538,6 +558,7 @@ def _run_batch_item(
             ),
         )
     finally:
+        request_cancel_check.reset(token)
         context.close()
 
 
@@ -872,40 +893,8 @@ def run_batch_fetch(
                 ]
                 scheduled_items, duplicates_by_owner = session.group(logical_items)
 
+                # The AMS lane serializes access to this batch's profile failures.
                 auth_failures: dict[Path, Exception] = {}
-                for owner in scheduled_items:
-                    if pause_event.is_set() or cancel_event.is_set():
-                        break
-                    if owner.lane_key != "ams":
-                        continue
-                    active_context = item_contexts[owner.index]
-                    try:
-                        _, cached = _load_cli_fetch_cache(
-                            options,
-                            query=owner.query,
-                            output_dir=output_dir,
-                            context=active_context,
-                        )
-                        if cached is None:
-                            path = ams_profile_path(active_context.env or {})
-                            if path in auth_failures:
-                                raise auth_failures[path]
-                            try:
-                                _ensure_cli_ams_auth(options, active_context)
-                            except RequestCancelledError as exc:
-                                if isinstance(exc, AuthCancelledError):
-                                    auth_failures[path] = exc
-                                raise
-                            except Exception as exc:
-                                auth_failures[path] = exc
-                                raise
-                        active_context.set_session_cache(
-                            ("cli", "auth-checked", owner.query), True
-                        )
-                    except Exception as exc:
-                        active_context.set_session_cache(
-                            ("cli", "auth-error", owner.query), exc, copy_value=False
-                        )
 
                 for owner in scheduled_items:
                     group = fanout_batch_items(owner, duplicates_by_owner)
@@ -1018,6 +1007,7 @@ def run_batch_fetch(
                         runtime_env=runtime_env,
                         context=context,
                         deps=deps,
+                        auth_failures=auth_failures,
                         before_delivery=before_delivery
                         if launch_key is not None
                         else None,
