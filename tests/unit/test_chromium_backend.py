@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import threading
 from types import SimpleNamespace
 from unittest import mock
@@ -16,11 +17,12 @@ from paper_fetch.config import (
 )
 from paper_fetch.providers import browser_runtime
 from paper_fetch.providers.browser_runtime import (
-    context as browser_runtime_context,
-)
-from paper_fetch.providers.browser_runtime import (
+    chromium_launcher,
     html_fetcher,
     telemetry,
+)
+from paper_fetch.providers.browser_runtime import (
+    context as browser_runtime_context,
 )
 from paper_fetch.providers.browser_runtime import (
     readiness as browser_readiness,
@@ -31,6 +33,54 @@ from paper_fetch.providers.browser_runtime.types import (
 )
 from paper_fetch.runtime import RuntimeContext
 from tests.support.chromium_backend import _Context, _Page, _Response
+
+
+def test_launcher_reads_reloaded_document_after_navigation_interruption(monkeypatch):
+    from patchright.async_api import Error
+
+    page = SimpleNamespace(
+        goto=mock.AsyncMock(
+            return_value=SimpleNamespace(
+                status=403, headers={"content-type": "text/html"}
+            )
+        ),
+        wait_for_load_state=mock.AsyncMock(),
+        content=mock.AsyncMock(
+            side_effect=[
+                Error(
+                    "Page.content: Unable to retrieve content because the page is navigating and changing the content."
+                ),
+                "<article>Reloaded document</article>",
+            ]
+        ),
+    )
+    session = SimpleNamespace(
+        context=object(), _detect_cloudflare=mock.Mock(return_value=False)
+    )
+    monkeypatch.setattr(
+        chromium_launcher, "_target_page", mock.AsyncMock(return_value=page)
+    )
+
+    asyncio.run(
+        chromium_launcher._execute(
+            session,
+            {
+                "command": "navigate",
+                "target_id": "page",
+                "timeout_ms": 5000,
+                "url": "https://example.test/article",
+                "options": {"wait_until": "commit"},
+                "mode": "html",
+            },
+            {},
+        )
+    )
+
+    page.goto.assert_awaited_once()
+    assert page.wait_for_load_state.await_count == 2
+    session._detect_cloudflare.assert_called_once_with(
+        "<article>Reloaded document</article>"
+    )
 
 
 def test_chromium_config_uses_generic_settings_and_separate_profile(tmp_path) -> None:

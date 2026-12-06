@@ -107,7 +107,15 @@ async def _execute(session: Any, payload: dict, record: dict) -> None:
             return
         await page.wait_for_load_state("domcontentloaded", timeout=timeout)
 
-    if session._detect_cloudflare(await page.content()) or (
+    try:
+        html = await page.content()
+    except Error as exc:
+        if "Unable to retrieve content because the page is navigating" not in str(exc):
+            raise
+        await page.wait_for_load_state("domcontentloaded", timeout=timeout)
+        html = await page.content()
+
+    if session._detect_cloudflare(html) or (
         response is not None and response.headers.get("cf-mitigated") == "challenge"
     ):
         record["stage"] = "cloudflare_challenge"

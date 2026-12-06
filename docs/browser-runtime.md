@@ -40,7 +40,7 @@ bundle 的 `BrowserAssetPolicy` 显式声明附件点击和 figure page 能力�
 元数据损坏和等待超时明确报错，不删除引擎原生锁或回退临时会话。
 
 受管子进程启动 Chromium，调用线程经本机 CDP 拿到同一上下文。POSIX launcher 从私有管道获知控制进程退出，启动、空闲或导航期间均可进入关闭流程。5 秒后仍未关闭时，launcher 只回收本次启动的进程组。Windows 由 Job Object 清理所属进程。profile 状态刷新异常时，仍会在释放目录锁前关闭浏览器。配置项见[浏览器后端](browser-backends.md#选择与配置)。
-macOS 检查 Chromium 原生占用锁时保留 `SingletonSocket` 指向的短路径，避免展开文件系统别名后超出 Unix socket 路径长度限制。
+macOS 检查 Chromium 原生占用锁时保留 `SingletonSocket` 指向的短路径，避免展开文件系统别名后超出 Unix socket 路径长度限制。Chromium 在页面自动重载打断内容读取时，在同一个页面等待 DOM 加载后再读取一次，沿用当前操作的超时预算。
 Byparr 由调用线程直接持有 Invisible 的原生持久上下文。Firefox 原生占用锁与项目的目录租约共同保护 AMS profile，浏览器关闭后才释放目录租约。
 启动进度与错误写 stderr；CLI stdout 默认只承载逐篇 JSON 回执。
 
