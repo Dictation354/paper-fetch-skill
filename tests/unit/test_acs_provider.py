@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from unittest import mock
 
 import pytest
@@ -344,10 +345,17 @@ def test_acs_silverchair_missing_original_retains_preview_and_viewer_reference()
 
 
 def test_acs_probe_status_uses_browser_runtime_requirements() -> None:
-    with mock.patch.object(
-        browser_api,
-        "package_versions",
-        return_value=browser_api.BROWSER_PACKAGE_PINS,
+    with (
+        mock.patch.object(
+            browser_api,
+            "package_versions",
+            return_value=browser_api.BROWSER_PACKAGE_PINS,
+        ),
+        mock.patch.object(
+            browser_api,
+            "inspect_chromium",
+            return_value=(Path("/test/chrome"), "151", True),
+        ),
     ):
         result = AcsClient(transport=None, env={}).probe_status()
 
