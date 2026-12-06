@@ -11,6 +11,7 @@ from paper_fetch.cli import fetch_runner
 from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
 from paper_fetch.delivery.fetch_cache import FetchCache
 from paper_fetch.delivery.requests import FetchPaperRequest
+from paper_fetch.failure import FailureDiagnostics
 from paper_fetch.http import HttpTransport, RequestFailure
 from paper_fetch.models import FetchEnvelope, SupplementaryResult
 from paper_fetch.providers import supplementary as provider_supplementary
@@ -127,7 +128,14 @@ def test_cli_url_reports_auth_required(
 ):
     _, request, authenticate = boundaries
     monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
-    fetch = Mock(side_effect=AssertionError("must stop before acquisition"))
+    fetch = Mock(
+        side_effect=PaperFetchFailure(
+            "auth_required",
+            "AMS login required",
+            doi=DOI,
+            diagnostics=FailureDiagnostics(provider="ams", stage="fulltext"),
+        )
+    )
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     assert (
         cli.main(
@@ -137,10 +145,12 @@ def test_cli_url_reports_auth_required(
     )
     receipt = json.loads(capsys.readouterr().out)
     assert receipt["error"]["status"] == "auth_required"
-    assert receipt["error"]["stage"] == "auth_preflight"
+    assert receipt["error"]["stage"] == (
+        "fulltext" if target == "paper" else "auth_preflight"
+    )
     request.assert_not_called()
     authenticate.assert_not_called()
-    fetch.assert_not_called()
+    assert fetch.call_count == int(target == "paper")
 
 
 def test_interactive_url_authentication_and_batch_deduplication(
@@ -156,7 +166,15 @@ def test_interactive_url_authentication_and_batch_deduplication(
         resolved = service.resolve_paper(query, context=context)
         assert resolved.doi == DOI
         assert resolved.landing_url == URL
-        assert auth.has_verified_ams_profile(env)
+        if not auth.has_verified_ams_profile(env):
+            raise PaperFetchFailure(
+                "auth_required",
+                "AMS login required",
+                doi=DOI,
+                diagnostics=FailureDiagnostics(
+                    provider="ams", stage="fulltext", details={"auth_url": URL}
+                ),
+            )
         return sample_envelope(modes=kwargs["modes"], doi=resolved.doi)
 
     fetch = Mock(side_effect=acquire)
@@ -181,13 +199,13 @@ def test_interactive_url_authentication_and_batch_deduplication(
     assert all(receipt["target_satisfied"] for receipt in receipts)
     assert [receipt["query"] for receipt in receipts] == [URL, DOI]
     authenticate.assert_called_once()
-    fetch.assert_called_once()
+    assert [call.args[0] for call in fetch.call_args_list] == [URL, URL]
     request.assert_not_called()
 
 
 @pytest.mark.parametrize("target", ["paper", "supplementary"])
 @pytest.mark.parametrize("verified", [False, True])
-def test_python_url_uses_real_resolver_and_ams_gate(
+def test_python_url_uses_real_resolver_and_target_auth_policy(
     boundaries, monkeypatch, tmp_path, target, verified
 ):
     env, request, _ = boundaries
@@ -217,8 +235,11 @@ def test_python_url_uses_real_resolver_and_ams_gate(
                 context=runtime,
                 strategy=FetchStrategy(allow_metadata_only_fallback=False),
             )
-    assert error.value.status == ("no_access" if verified else "auth_required")
-    if verified:
+    reaches_acquisition = verified or target == "paper"
+    assert error.value.status == (
+        "no_access" if reaches_acquisition else "auth_required"
+    )
+    if reaches_acquisition:
         acquisition.assert_called_once()
         offset = 0 if target == "paper" else 1
         assert acquisition.call_args.args[offset] == DOI

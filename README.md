@@ -252,7 +252,7 @@ Paper Fetch 不绕过付费墙、订阅授权或反爬验证码。实际可获�
 
 - **官方 API 凭据**：Elsevier XML/PDF API 路线使用从 <https://dev.elsevier.com/> 申请的 `ELSEVIER_API_KEY`（ScienceDirect 浏览器路线独立使用浏览器访问状态，API key 不赋予浏览器权限）；Wiley 可选配置 `WILEY_TDM_CLIENT_TOKEN` 启用官方 TDM PDF 通道。
 - **受管浏览器运行时**：当前源码使用受管 Scrapling Chromium。认证、预检与抓取共用 Chromium 原生持久目录。安装器默认准备 Chromium，跳过、离线预置与重试命令见 [部署指南](docs/deployment.md#浏览器安装与准备)。
-- **AMS 认证要求**：AMS 正文、补充材料与定向补图的联网请求要求已完成一次 `paper-fetch auth ams` 验证（交互式 CLI 缺少状态时会引导认证后继续，非交互环境返回 `auth_required`）。
+- **AMS 正文抓取**：直接使用现有浏览器 profile，首次运行会创建新 profile。站点要求登录或验证时，交互式 CLI 打开认证窗口，成功后重试一次。独立补充材料与定向补图仍要求已验证的 profile。
 - **静态诊断、预检与人工认证**：`doctor` 仅做本地无网络检查；`browser-preflight` 会实际启动浏览器访问页面（建议用 `--provider` 指定目标出版社，省略时将串行预检全部浏览器 provider）；需要建立或更新机构登录态时运行 `auth`：
 
 ```bash

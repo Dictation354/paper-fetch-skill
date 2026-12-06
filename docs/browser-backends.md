@@ -18,7 +18,7 @@ Byparr 使用 Invisible 的原生 Firefox 持久上下文。引擎按锁定版�
 
 正文 HTML、浏览器 PDF、图片、附件、认证和预检通过同一运行时入口。Byparr 使用用户数据目录下的 `publisher-browser-profiles/ams/`，Chromium 使用 `publisher-browser-profiles/<provider>/chromium/`。指定 `PAPER_FETCH_BROWSER_PROFILE_DIR`、`PAPER_FETCH_BROWSER_USER_DATA_DIR` 或预检的 `--profile-dir` 时，Byparr 直接使用该目录，Chromium 使用其 `chromium/` 子目录。目录由 provider 独占，批次会话与私有缓存按实际后端和目录隔离，私有缓存还校验可信状态摘要。
 
-可用 `paper-fetch auth <provider>` 在所选引擎的原生 profile 中登录并验证重开。AMS 会复用通过现有校验的旧认证记录，缺少有效记录时返回 `auth_required`，缺少运行时依赖时返回 `not_configured`。抓取默认无头，认证使用有头窗口。
+可用 `paper-fetch auth <provider>` 在所选引擎的原生 profile 中登录并验证重开。AMS 正文直接使用现有 profile，首次使用时创建。站点要求登录或验证时，交互抓取会认证后重试一次，非交互抓取返回 `auth_required`。缺少 Byparr 运行时依赖时返回 `not_configured`。抓取默认无头，认证使用有头窗口。
 
 ## 准备与预检
 

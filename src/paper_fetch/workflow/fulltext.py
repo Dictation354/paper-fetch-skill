@@ -434,7 +434,7 @@ def _try_official_provider(
                 and selected_backend(context.env or {}, provider="ams") == "byparr"
             )
         ):
-            raise PaperFetchFailure.from_provider_failure(exc) from error
+            raise PaperFetchFailure.from_provider_failure(exc, doi=doi) from error
         if (
             provider_name == "science"
             and exc.diagnostics.error_category == BROWSER_PROFILE_EXTERNAL_OCCUPANCY

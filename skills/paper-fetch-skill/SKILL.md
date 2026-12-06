@@ -59,7 +59,7 @@ paper-fetch fetch --progress text --target supplementary --query DOI --output-di
 - 无人值守 shell 调用使用 `--progress text`，在 Unix 上可用 `</dev/null` 关闭交互输入。宿主可保持子进程 stdin 管道开启并发送暂停命令时，使用 `--progress jsonl --control-stdin`。收到暂停确认后再关闭管道，让在途项完成落盘。用原清单和原输出目录传 `--resume-run <run_id>` 续跑。命令见[进度与取消](references/cli-workflow.md#进度与取消)。
 - 仅解析用 `paper-fetch resolve --query ...`；仅探测用 `paper-fetch check --query ...`，都支持 query-file；探测不自动升级为抓取。
 - 依据 `target_satisfied`、acceptance 和实际文件判断交付，`status` 只表示任务生命周期。依据 acceptance 判断全文、摘要、元数据及降级。全文降级结果仍可成功；仅摘要、元数据或失败退出码为 1，保留文件回执；参数错误为 2。
-- AMS 联网正文、附件和补图必须先有 `paper-fetch auth ams` 成功且原生 profile 重开验证通过的状态。交互 CLI 缺少状态时先认证再继续；非交互及 `--control-stdin` 返回 `auth_required`。兼容缓存和已有本地文件可直接复用；resolve/check 不自动认证。
+- AMS 正文抓取直接使用现有 profile，首次使用时创建。遇到站点登录或验证要求时，交互 CLI 认证后重试一次，非交互及 `--control-stdin` 返回 `auth_required`。独立获取补充材料或定向补图仍要求已验证的 profile。兼容缓存和已有本地文件可直接复用。`resolve` 和 `check` 不自动认证。
 - 浏览器任务按实际 profile 目录排队，等待可取消且不消耗页面预算。返回 challenge/auth_required 时按[环境说明](references/environment.md)处理人工认证，遵守登录、验证码、付费墙及访问权限。
 - PDF 正文以现有转换器输出为边界，不清洗或修复内容。
 - 最终回答对应实际阅读的证据、用户要求与影响结论的降级，不追加固定审计或额外验证流程。

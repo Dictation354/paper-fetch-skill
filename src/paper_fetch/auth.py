@@ -151,28 +151,33 @@ def ams_profile_path(env: Mapping[str, str]) -> Path:
     return profile_path(_runtime_with_auth_profile(runtime, env=env, provider="ams"))
 
 
-def has_verified_ams_profile(env: Mapping[str, str]) -> bool:
+def verified_ams_auth_digest(env: Mapping[str, str]) -> str | None:
     try:
         path = ams_profile_path(env)
         data = _metadata(path)
         if not profile_backend_matches(
             data, path, selected_backend(env, provider="ams")
         ):
-            return False
+            return None
     except (OSError, BrowserRuntimeFailure):
-        return False
+        return None
     auth = data.get("auth")
     # Fetches refresh the current summary as cookies change. The auth digest is
     # evidence of the successful reopen, not a pin on the current cookie values.
-    return bool(
+    if (
         data.get("provider") == "ams"
         and data.get("native_initialized")
         and data.get("state_sha256")
         and isinstance(auth, dict)
         and auth.get("native_profile_verified") is True
         and auth.get("state_replay_verified") is True
-        and auth.get("state_sha256")
-    )
+    ):
+        return normalize_text(str(auth.get("state_sha256") or "")) or None
+    return None
+
+
+def has_verified_ams_profile(env: Mapping[str, str]) -> bool:
+    return verified_ams_auth_digest(env) is not None
 
 
 def require_ams_auth(env: Mapping[str, str], *, provider: str) -> None:

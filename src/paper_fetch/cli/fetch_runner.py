@@ -1,4 +1,4 @@
-"""Single and batch paper fetch runners and interactive AMS auth gate."""
+"""Single and batch paper fetch runners and interactive AMS authentication."""
 
 from __future__ import annotations
 
@@ -23,8 +23,8 @@ from ..auth import (
     ams_auth_coordination,
     ams_profile_path,
     authenticate_provider_profile,
-    has_verified_ams_profile,
     require_ams_auth,
+    verified_ams_auth_digest,
 )
 from ..capability_scope import (
     capability_scope_from_runtime_context,
@@ -176,41 +176,73 @@ def _confirm_auth_on_stderr(prompt: str, context: RuntimeContext) -> None:
 
 
 def _ensure_cli_ams_auth(
-    options: SupportsControlStdin, context: RuntimeContext
+    options: SupportsControlStdin,
+    context: RuntimeContext,
+    *,
+    site_failure: PaperFetchFailure | None = None,
+    auth_failures: dict[Path, Exception] | None = None,
 ) -> None:
     context.raise_if_cancelled()
-    try:
-        require_ams_auth(context.env or {}, provider="ams")
-    except ProviderFailure as exc:
-        if exc.code != AUTH_REQUIRED or options.control_stdin or not sys.stdin.isatty():
-            raise
+    env = context.env or {}
+    interactive = not options.control_stdin and sys.stdin.isatty()
+    previous_digest = None
+    if site_failure is None:
+        try:
+            require_ams_auth(env, provider="ams")
+        except ProviderFailure as exc:
+            if exc.code != AUTH_REQUIRED or not interactive:
+                raise
+        else:
+            return
     else:
-        return
+        if not interactive:
+            raise site_failure
+        previous_digest = verified_ams_auth_digest(env)
+        # Authentication reopens this directory in a headed browser.
+        context.close_browser_for_current_thread()
+    path = ams_profile_path(env)
     with (
         profile_wait(context.raise_if_cancelled),
-        ams_auth_coordination(context.env or {}, cancel=context.raise_if_cancelled),
+        ams_auth_coordination(env, cancel=context.raise_if_cancelled),
     ):
-        # Another CLI may have completed authentication while we waited.
-        if has_verified_ams_profile(context.env or {}):
+        # A marker from before the block cannot establish that access is restored.
+        current_digest = verified_ams_auth_digest(env)
+        if current_digest and current_digest != previous_digest:
             return
+        if (
+            auth_failures is not None
+            and (failure := auth_failures.get(path)) is not None
+        ):
+            raise failure
         context.report_progress("stage", stage="authenticating")
-        sys.stderr.write("AMS requires authentication before acquisition.\n")
+        sys.stderr.write("AMS requires authentication to continue acquisition.\n")
+        auth_url = (
+            site_failure.diagnostics.details.get("auth_url") if site_failure else None
+        )
         try:
             authenticate_provider_profile(
                 provider="ams",
                 env=context.env,
                 confirm=lambda prompt: _confirm_auth_on_stderr(prompt, context),
+                target_url=auth_url,
             )
-        except (KeyboardInterrupt, RequestCancelledError) as exc:
-            if isinstance(exc, AuthCancelledError):
+            context.raise_if_cancelled()
+            require_ams_auth(env, provider="ams")
+        except (KeyboardInterrupt, RequestCancelledError, ProviderFailure) as exc:
+            failure = exc
+            if isinstance(
+                exc, (KeyboardInterrupt, RequestCancelledError)
+            ) and not isinstance(exc, AuthCancelledError):
+                failure = AuthCancelledError(
+                    str(exc) or "AMS authentication cancelled.",
+                    provider="ams",
+                    stage="auth_manual_check",
+                )
+            if auth_failures is not None:
+                auth_failures[path] = failure
+            if failure is exc:
                 raise
-            raise AuthCancelledError(
-                str(exc) or "AMS authentication cancelled.",
-                provider="ams",
-                stage="auth_manual_check",
-            ) from exc
-        context.raise_if_cancelled()
-        require_ams_auth(context.env or {}, provider="ams")
+            raise failure from exc
 
 
 def _ensure_cli_query_auth(
@@ -280,6 +312,7 @@ def run_single_fetch(
     cancel_check: Callable[[], bool] | None = None,
     context: RuntimeContext | None = None,
     before_delivery: Callable[[FetchEnvelope], None] | None = None,
+    auth_failures: dict[Path, Exception] | None = None,
 ) -> SingleFetchResult:
     """Run one complete fetch/output transaction in one runtime context."""
 
@@ -305,6 +338,7 @@ def run_single_fetch(
                 cancel_check=cancel_check,
                 context=active_context,
                 before_delivery=before_delivery,
+                auth_failures=auth_failures,
             )
     finally:
         request_cancel_check.reset(token)
@@ -322,6 +356,7 @@ def _run_single_fetch_with_context(
     cancel_check: Callable[[], bool] | None = None,
     context: RuntimeContext,
     before_delivery: Callable[[FetchEnvelope], None] | None = None,
+    auth_failures: dict[Path, Exception] | None = None,
 ) -> SingleFetchResult:
     del runtime_env, transport, cancel_check
     plan = options.output_plan
@@ -334,11 +369,12 @@ def _run_single_fetch_with_context(
         cache_request, envelope = _load_cli_fetch_cache(
             options, query=query, output_dir=output_dir, context=context
         )
-        if envelope is None:
+        if envelope is None and options.target == "supplementary":
             _ensure_cli_query_auth(options, query=query, context=context)
         cache_hit = envelope is not None
-        envelope = envelope or FetchPipeline(fetch_paper).run(
-            FetchPipelineRequest(
+        if envelope is None:
+            pipeline = FetchPipeline(fetch_paper)
+            request = FetchPipelineRequest(
                 query=query,
                 target=options.target,
                 modes=modes,
@@ -349,9 +385,22 @@ def _run_single_fetch_with_context(
                     require_full_size_body_assets=options.require_full_size_body_assets,
                 ),
                 render=render_options,
-            ),
-            context=context,
-        )
+            )
+            try:
+                envelope = pipeline.run(request, context=context)
+            except PaperFetchFailure as exc:
+                if (
+                    options.target != "paper"
+                    or exc.status != AUTH_REQUIRED
+                    or exc.diagnostics.provider != "ams"
+                ):
+                    raise
+                _ensure_cli_ams_auth(
+                    options, context, site_failure=exc, auth_failures=auth_failures
+                )
+                context.reset_request_deadline()
+                context.browser_deadline_monotonic = None
+                envelope = pipeline.run(request, context=context)
         context.raise_if_cancelled()
         if before_delivery is not None:
             before_delivery(envelope)
@@ -512,7 +561,7 @@ def _run_batch_item(
     started_at = deps.clock()
     token = request_cancel_check.set(context.cancel_check)
     try:
-        if item.lane_key == "ams":
+        if item.lane_key == "ams" and options.target == "supplementary":
             context.raise_if_cancelled()
             _, cached = _load_cli_fetch_cache(
                 options, query=item.query, output_dir=output_dir, context=context
@@ -538,6 +587,7 @@ def _run_batch_item(
             runtime_env=runtime_env,
             context=context,
             before_delivery=before_delivery,
+            auth_failures=auth_failures,
         )
         if handoff is not None:
             handoff()

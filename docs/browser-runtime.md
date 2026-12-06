@@ -169,6 +169,8 @@ IEEE preflight 不以初始 HTTP 202 或 `/rest/document/` 请求作为终态：
 
 离线包独立打包官方 Node.js 26.14.0，`PLAYWRIGHT_NODEJS_PATH` 默认指向 POSIX 的 `runtime/node/bin/node` 或 Windows 的 `runtime/node/node.exe`，供各平台的 Playwright 与 Patchright 使用。`MATHML_TO_LATEX_NODE_BIN` 使用同一路径。显式环境覆盖继续生效，Playwright 包内原始文件保留。pyee 锁定为 13.0.1。
 
-### AMS 认证前置
+### AMS 正文抓取与认证
 
-AMS 正文、附件发现／下载及定向补图联网前检查 provider 归属、原生状态摘要及人工认证重开验证标记。正常 Cookie 更新可刷新当前摘要，无需与初次认证摘要一致。认证标记存放于所选引擎的 profile。CLI 交互终端先认证再继续；批量调度线程按实际 profile 集中认证，跨 CLI 用独立认证锁协调并在取得锁后复查，等待可取消。非交互及 control-stdin 返回 `auth_required`，缺少 Byparr 运行时依赖时返回 `not_configured`。失败与取消沿用 AMS 回执。兼容缓存及已存在的本地文件可复用。原生 macOS 由 `macos-15` gate 验证。
+AMS 正文及随正文下载的资产使用同一原生 profile，首次抓取会创建目录。正文遇到登录或验证要求时，交互 CLI 先释放当前浏览器占用，再在同一 profile 认证。重开验证通过后重新获取正文一次。批次和跨进程认证按实际 profile 路径协调，等待可取消。非交互、`--control-stdin` 和 Python 入口报告 `auth_required`。缺少 Byparr 运行时依赖时返回 `not_configured`。
+
+独立的附件发现／下载和定向补图联网前检查 provider 归属、原生状态摘要及认证重开验证标记。正常 Cookie 更新可刷新当前摘要。认证标记存放于所选引擎的 profile。兼容缓存及已存在的本地文件可复用。

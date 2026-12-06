@@ -13,12 +13,23 @@ from ..extraction.html.provider_rules import (
     ProviderFormulaRules,
     ProviderHtmlRules,
 )
+from ..http import diagnostic_url_payload
+from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+from ..provider_catalog import provider_domain_matches
 from ..publisher_identity import normalize_doi
+from ..quality.access_boundary import confirmed_paywall
 from ..quality.html_signals import AMS_TEXT_MARKER_SIGNAL_SET
+from ..reason_codes import (
+    AUTH_REQUIRED,
+    NO_ACCESS,
+    NO_RESULT,
+    PUBLISHER_PAYWALL,
+)
 from ..utils import extend_unique, normalize_text
 from . import _ams_authors, browser_workflow
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, ProviderBundle
+from .base import ProviderFailure
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["ams"]
 
@@ -85,26 +96,64 @@ class AmsClient(browser_workflow.BrowserWorkflowClient):
     profile = AMS_BROWSER_PROFILE
 
     def fetch_raw_fulltext(self, doi, metadata, *, context=None):
-        from ..auth import require_ams_auth
+        try:
+            payload = super().fetch_raw_fulltext(doi, metadata, context=context)
+        except ProviderFailure as exc:
+            self._raise_for_site_auth(doi, metadata, exc)
+            raise
+        extraction = payload.content.diagnostics.get("extraction") or {}
+        if QUALITY_FLAG_RETAINED_SOURCE_SECTIONS in extraction.get("quality_flags", []):
+            self._raise_for_site_auth(
+                doi,
+                metadata,
+                ProviderFailure(
+                    NO_RESULT, "AMS returned only public sections.", trace=payload.trace
+                ),
+            )
+        return payload
 
-        require_ams_auth(self.env, provider=self.name)
-        return super().fetch_raw_fulltext(doi, metadata, context=context)
-
-    def _download_browser_backed_related_assets(
-        self, doi, metadata, raw_payload, output_dir, *, asset_profile="all", **kwargs
-    ):
-        from ..auth import require_ams_auth
-
-        if output_dir is not None and asset_profile != "none":
-            require_ams_auth(self.env, provider=self.name)
-        return super()._download_browser_backed_related_assets(
-            doi,
-            metadata,
-            raw_payload,
-            output_dir,
-            asset_profile=asset_profile,
-            **kwargs,
+    def _raise_for_site_auth(self, doi, metadata, failure: ProviderFailure) -> None:
+        reason = (
+            PUBLISHER_PAYWALL
+            if confirmed_paywall(failure)
+            else next(
+                (
+                    code
+                    for code in (failure.code, *(event.code for event in failure.trace))
+                    if self._html_failure_code(code) == NO_ACCESS
+                ),
+                None,
+            )
         )
+        if reason is None:
+            return
+        landing_url = str(metadata.get("landing_page_url") or "")
+        parsed_url = urllib.parse.urlparse(landing_url)
+        if (
+            parsed_url.scheme in {"http", "https"}
+            and parsed_url.hostname
+            and provider_domain_matches(self.name, parsed_url.hostname)
+            and not _ams_pdf_candidate_urls_from_landing_url(
+                landing_url, derive_from_article_url=False
+            )
+        ):
+            auth_url = diagnostic_url_payload(landing_url)["url"]
+        else:
+            auth_url = f"https://doi.org/{urllib.parse.quote(doi, safe='/')}"
+        details = dict(failure.diagnostics.details)
+        details.pop("received_html", None)
+        raise failure.with_updates(
+            code=AUTH_REQUIRED,
+            message=f"AMS requires authentication ({reason}); run `paper-fetch auth ams`.",
+            provider=self.name,
+            stage=failure.diagnostics.stage or "fulltext",
+            retryable=False,
+            details={
+                "auth_url": auth_url,
+                "challenge_reason": reason,
+                "site_failure": details,
+            },
+        ) from failure
 
     def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
         candidates: list[str] = []

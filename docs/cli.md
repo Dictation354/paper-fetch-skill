@@ -269,7 +269,7 @@ Copernicus 的 HTML、XML 和 PDF 共用 240 秒的 HTTP 总预算。PDF 下载�
 
 ## Browser 登录态
 
-浏览器路线使用 Scrapling Chromium。运行 `paper-fetch doctor --catalog` 查看当前环境的配置。
+Linux 和 Windows x86_64 上的 AMS 使用 Byparr，其余浏览器路线使用 Scrapling Chromium。运行 `paper-fetch doctor --catalog` 查看当前环境的配置。
 
 所有浏览器路线使用配置解析后的实际 profile 路径作为资源键，展开用户目录、解析符号链接并按平台规范化大小写。不同 profile 可并行，同 profile 在批内与跨进程排队。等待者让出执行名额，不阻塞其他空闲 profile；HTTP/API 不申请 profile 资源，出版社限流独立保留。页面预算在取得锁后建立，同一请求内重用、页面重试及 fallback 共用剩余预算；HTTP 时限独立。
 
@@ -277,9 +277,9 @@ Copernicus 的 HTML、XML 和 PDF 共用 240 秒的 HTTP 总预算。PDF 下载�
 
 Science 遇到占用时仍尝试独立 HTTP PDF 路线。该路线也失败时，回执保留已解析 DOI 与 `browser_profile_external_occupancy`，对应 manifest 保留抓取 trace。
 
-AMS 正文、补充材料发现／下载和定向补图的联网入口必须有 `paper-fetch auth ams` 成功且同一原生 profile 重开验证通过的已保存状态。只有目录、Cookie 或普通抓取状态不能通过；正常 Cookie 更新不要求当前摘要与最初认证摘要相同。已有认证标记无需迁移。
+AMS 正文抓取直接使用现有 profile，目录不存在时由浏览器创建。遇到站点登录或验证要求时，交互终端在同一 profile 认证，经重开验证后重试一次。非交互终端、`--control-stdin` 和 Python 入口返回 `auth_required`（统一验收 `action_required`）。认证提示只写 stderr。批量认证在 AMS 执行通道内进行，认证期间让出全局执行槽。跨 CLI 按实际 profile 路径协调，取得协调权后复查是否已有新的认证结果。同一批次中该 profile 的认证失败保留原始阶段和原因，供后续仍被站点阻断的 AMS 项复用。
 
-CLI 在确认身份及缓存未命中后检查。交互终端先认证再继续，无交互终端及 `--control-stdin` 返回 `auth_required`（统一验收 `action_required`）。认证提示只写 stderr。批量认证在 AMS 执行通道内进行，认证期间让出全局执行槽，其他出版社可继续抓取并落盘。多个 CLI 按实际 profile 路径协调，取得协调权后重新检查。同一批次中该 profile 的认证失败保留原始阶段和原因，供后续未命中缓存的 AMS 项复用。兼容缓存及本地图片可直接复用。Python 接口只报告认证要求，`resolve` 和 `check` 保持原有探测范围。
+独立的补充材料发现／下载和定向补图仍在联网前要求 `paper-fetch auth ams` 成功且同一原生 profile 重开验证通过。兼容缓存及本地图片可直接复用。`resolve` 和 `check` 保持原有探测范围。
 
 ## 静态诊断、真实预检与人工认证
 

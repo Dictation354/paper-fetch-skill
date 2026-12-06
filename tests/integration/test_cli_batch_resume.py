@@ -26,7 +26,7 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
-from paper_fetch import cli
+from paper_fetch import auth, cli
 from paper_fetch.cli import fetch_runner
 from paper_fetch.failure import FailureDiagnostics
 from paper_fetch.http import RequestCancelledError
@@ -38,6 +38,7 @@ from paper_fetch.providers.browser_runtime.api import load_runtime_config
 from paper_fetch.providers.browser_runtime.navigation import navigate_page
 from paper_fetch.providers.browser_runtime.profile import PublisherProfileManager
 from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
+from paper_fetch.service import PaperFetchFailure
 from paper_fetch.workflow.execution_slots import current_slots, profile_wait
 from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
 from tests.support.publisher_profiles import write_verified_ams_profile
@@ -117,6 +118,12 @@ def fetch(query, *, context, modes, **kwargs):
     with (root / 'fetches').open('a') as log:
         log.write(query + '\\n')
     context.report_progress('stage', stage='fixture_fetching')
+    if (root / 'ams-auth').exists() and query in {'10.1175/first', '10.1175/second'}:
+        if not auth.has_verified_ams_profile(context.env):
+            raise PaperFetchFailure(
+                'auth_required', 'Fixture AMS login required.', doi=query,
+                diagnostics=FailureDiagnostics(provider='ams', stage='fulltext'),
+            )
     if query.endswith('/held'):
         wait_for_release(context)
     if handoff and query.startswith(('10.1126/', '10.1109/')):
@@ -205,7 +212,7 @@ if ams_auth.exists():
             return sample_envelope(modes=set(request.modes), doi=request.query)
         return None
 
-    def authenticate(*, provider, env, confirm):
+    def authenticate(*, provider, env, confirm, target_url):
         config = load_runtime_config(env, provider=provider, doi="10.1175/first")
         manager = PublisherProfileManager(config)
         try:
@@ -663,7 +670,9 @@ def test_batch_ams_auth_releases_global_slot_and_respects_cache(
             assert receipts[index]["target_satisfied"]
         else:
             assert receipts[index]["error"]["status"] == expected_status
-            assert queries[index - 1] not in fetched
+        assert fetched.count(queries[index - 1]) == (
+            2 if index == 1 and mode == "success" else 1
+        )
 
 
 @pytest.mark.parametrize("prefix", ["10.1126", "10.1109", "10.1093"])
