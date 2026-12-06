@@ -8,6 +8,12 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.7 - 2026-12-06
+
+- Try AMS full text with the current browser profile before prompting for authentication. When the site requires authentication, interactive fetches verify the same profile and retry once. Non-interactive fetches report `auth_required`.
+- Restore Byparr for AMS on Linux and Windows x86_64. The browser extra and offline installers for those platforms include InvisiblePlaywright and Invisible Core.
+- Improve batch fetch control and receipts. Authentication releases a global execution slot, early closure of control stdin emits a cancellation event, and missing bibliographic evidence preserves the input DOI and source trace in the receipt.
+
 ## 8.4.6 - 2026-12-05
 
 - Use Scrapling Chromium on all supported platforms. Full-text HTML candidates share a readiness budget, and fetching continues with the remaining candidates when an HTML result fails full-text assessment.

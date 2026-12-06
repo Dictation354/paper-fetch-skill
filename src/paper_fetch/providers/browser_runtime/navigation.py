@@ -118,8 +118,9 @@ def context_get(
 ):
     deadline = time.monotonic() + timeout / 1000
     navigator = getattr(context, "__dict__", {}).get("_paper_fetch_navigator")
-    if getattr(navigator, "context_request_get", None) is not None:
-        return navigator.context_request_get(url, timeout=timeout, **kwargs)
+    context_request_get = getattr(navigator, "context_request_get", None)
+    if context_request_get is not None:
+        return context_request_get(url, timeout=timeout, **kwargs)
     get = context.request.get
     response = get(url, timeout=timeout, **kwargs)
     if navigator is None or not recover_challenge:

@@ -107,7 +107,7 @@ class ByparrManager:
         self.owner_thread = threading.get_ident()
         self.session: Any = None
         self.context: Any = None
-        self.diagnostics = {
+        self.diagnostics: dict[str, Any] = {
             "provider": config.provider,
             "backend": config.backend,
             "engine": "invisible",

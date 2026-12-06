@@ -8,6 +8,12 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.7 - 2026-12-06
+
+- AMS 正文先用当前浏览器 profile 抓取。站点要求认证时，交互式抓取在同一 profile 中完成认证和重开验证，再重试一次。非交互抓取返回 `auth_required`。
+- Linux 和 Windows x86_64 的 AMS 抓取恢复使用 Byparr。对应平台的浏览器可选依赖和离线安装包包含 InvisiblePlaywright 和 Invisible Core。
+- 完善批量抓取控制和回执。认证期间让出全局执行槽，控制 stdin 提前关闭时报告取消事件，缺少书目证据时在回执中保留输入 DOI 和来源 trace。
+
 ## 8.4.6 - 2026-12-05
 
 - 各受支持的平台统一使用 Scrapling Chromium。正文 HTML 候选共用就绪等待预算，正文判定未通过时继续尝试剩余候选。

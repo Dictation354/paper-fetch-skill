@@ -18,7 +18,12 @@ def test_invalid_platform_executable_reports_not_ready_preserving_core(tmp_path)
     config = tmp_path / "offline.env"
     config.write_text(f'PAPER_FETCH_BROWSER_BINARY_PATH="{tmp_path / "missing"}"\n')
     result_file = tmp_path / "result.txt"
-    env = {**os.environ, "PAPER_FETCH_BROWSER_BINARY_PATH": str(tmp_path / "missing")}
+    env = {
+        **os.environ,
+        "PAPER_FETCH_BROWSER_BINARY_PATH": str(tmp_path / "missing"),
+        # Keep the invalid Chromium path check independent of Byparr provisioning.
+        "INVISIBLE_SEAL_FILE": str(tmp_path / "missing-seal.json"),
+    }
     result = subprocess.run(
         [
             sys.executable,

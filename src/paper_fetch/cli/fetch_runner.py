@@ -229,20 +229,21 @@ def _ensure_cli_ams_auth(
             context.raise_if_cancelled()
             require_ams_auth(env, provider="ams")
         except (KeyboardInterrupt, RequestCancelledError, ProviderFailure) as exc:
-            failure = exc
-            if isinstance(
+            if isinstance(exc, AuthCancelledError) or not isinstance(
                 exc, (KeyboardInterrupt, RequestCancelledError)
-            ) and not isinstance(exc, AuthCancelledError):
-                failure = AuthCancelledError(
+            ):
+                auth_failure = exc
+            else:
+                auth_failure = AuthCancelledError(
                     str(exc) or "AMS authentication cancelled.",
                     provider="ams",
                     stage="auth_manual_check",
                 )
             if auth_failures is not None:
-                auth_failures[path] = failure
-            if failure is exc:
+                auth_failures[path] = auth_failure
+            if auth_failure is exc:
                 raise
-            raise failure from exc
+            raise auth_failure from exc
 
 
 def _ensure_cli_query_auth(
