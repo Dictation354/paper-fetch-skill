@@ -99,7 +99,7 @@ class ManagedProcess:
             elif os.name != "nt":
                 # The group can still contain a browser/driver after the leader exits.
                 for group in self.groups | {self.process.pid}:
-                    with contextlib.suppress(ProcessLookupError):
+                    with contextlib.suppress(ProcessLookupError, PermissionError):
                         os.killpg(group, signal.SIGKILL)
             elif self.process.poll() is None:
                 self.process.kill()

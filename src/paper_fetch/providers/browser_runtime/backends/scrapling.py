@@ -9,7 +9,9 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
+from urllib.parse import urldefrag
 
 from ....browser_runtime_policy import CHROMIUM_EXECUTABLE_ENV
 from ....http import RequestCancelledError
@@ -209,7 +211,7 @@ class ScraplingManager:
 
     def _operation(
         self, page: Any, budget: PreparationBudget, operation: dict, record: dict
-    ) -> None:
+    ) -> dict[str, Any] | None:
         assert self.work_dir is not None
         self._check_owner()
         root = Path(self.work_dir.name)
@@ -233,6 +235,7 @@ class ScraplingManager:
         try:
             self._wait_for(result, budget, page)
             payload = json.loads(result.read_text(encoding="utf-8"))
+            navigation_response = payload.pop("navigation_response", None)
             if payload.get("stage") == "cdp_target" and "error" not in payload:
                 payload.pop("stage")
             record.update(payload)
@@ -244,6 +247,7 @@ class ScraplingManager:
                 )
                 raise BrowserRuntimeFailure(kind, payload["error"])
             page.wait_for_timeout(1)  # Drain already queued network events.
+            return navigation_response
         except BaseException as exc:
             if not result.exists():
                 (root / f"{name}.cancel").touch()
@@ -279,7 +283,7 @@ class ScraplingManager:
 
         page.on("response", observe)
         try:
-            self._operation(
+            navigation_response = self._operation(
                 page,
                 self._budget(timeout_ms),
                 {"command": "navigate", "url": url, "mode": mode, "options": kwargs},
@@ -287,7 +291,17 @@ class ScraplingManager:
             )
         finally:
             page.remove_listener("response", observe)
-        return responses[-1] if responses else None
+        if responses:
+            return responses[-1]
+        if navigation_response is None:
+            return None
+        response_url = navigation_response["url"]
+        if urldefrag(response_url).url != urldefrag(page.url).url:
+            return None
+        record.update(
+            response_status=navigation_response["status"], final_url=response_url
+        )
+        return SimpleNamespace(**navigation_response)
 
     def settle(self, page: Any, *, timeout_ms: int) -> None:
         if page.is_closed() or page.url == "about:blank":

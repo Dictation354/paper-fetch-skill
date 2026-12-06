@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import threading
 from types import SimpleNamespace
 from unittest import mock
@@ -19,6 +20,7 @@ from paper_fetch.providers import browser_runtime
 from paper_fetch.providers.browser_runtime import (
     chromium_launcher,
     html_fetcher,
+    managed_process,
     telemetry,
 )
 from paper_fetch.providers.browser_runtime import (
@@ -27,6 +29,7 @@ from paper_fetch.providers.browser_runtime import (
 from paper_fetch.providers.browser_runtime import (
     readiness as browser_readiness,
 )
+from paper_fetch.providers.browser_runtime.backends.scrapling import ScraplingManager
 from paper_fetch.providers.browser_runtime.types import (
     BrowserHtmlReadiness,
     BrowserRuntimeConfig,
@@ -41,7 +44,9 @@ def test_launcher_reads_reloaded_document_after_navigation_interruption(monkeypa
     page = SimpleNamespace(
         goto=mock.AsyncMock(
             return_value=SimpleNamespace(
-                status=403, headers={"content-type": "text/html"}
+                url="https://example.test/article",
+                status=403,
+                headers={"content-type": "text/html"},
             )
         ),
         wait_for_load_state=mock.AsyncMock(),
@@ -61,6 +66,7 @@ def test_launcher_reads_reloaded_document_after_navigation_interruption(monkeypa
         chromium_launcher, "_target_page", mock.AsyncMock(return_value=page)
     )
 
+    record = {}
     asyncio.run(
         chromium_launcher._execute(
             session,
@@ -72,7 +78,7 @@ def test_launcher_reads_reloaded_document_after_navigation_interruption(monkeypa
                 "options": {"wait_until": "commit"},
                 "mode": "html",
             },
-            {},
+            record,
         )
     )
 
@@ -81,6 +87,55 @@ def test_launcher_reads_reloaded_document_after_navigation_interruption(monkeypa
     session._detect_cloudflare.assert_called_once_with(
         "<article>Reloaded document</article>"
     )
+    assert record["navigation_response"]["status"] == 403
+
+
+def test_chromium_uses_launcher_response_when_cdp_callback_is_missing(
+    tmp_path, monkeypatch
+):
+    url = "https://example.test/article"
+    config = BrowserRuntimeConfig(
+        provider="elsevier",
+        doi="test",
+        artifact_dir=tmp_path,
+        headless=True,
+        user_agent=None,
+    )
+    manager = ScraplingManager(config, native_profile=tmp_path)
+    snapshot = {"url": url, "status": 200, "headers": {"content-type": "text/html"}}
+    monkeypatch.setattr(manager, "_operation", mock.Mock(return_value=snapshot))
+    page = mock.Mock(url=url)
+
+    response = manager.navigate(page, url, timeout_ms=5000)
+
+    assert response.status == 200
+    assert response.headers["content-type"] == "text/html"
+    assert manager.diagnostics["navigations"][-1]["response_status"] == 200
+
+
+@pytest.mark.skipif(os.name == "nt", reason="requires POSIX browser process groups")
+def test_chromium_reaps_launcher_when_a_process_group_refuses_signal(
+    tmp_path, monkeypatch
+):
+    manager = managed_process.ManagedProcess.__new__(managed_process.ManagedProcess)
+    manager.root = tmp_path
+    manager.job = None
+    manager.lifetime_pipe = None
+    manager.groups = {101}
+    manager.process = mock.Mock(pid=102, **{"poll.return_value": 0})
+    monkeypatch.setattr(manager, "track_process_groups", mock.Mock())
+
+    def signal_group(group, _signal):
+        if group == 101:
+            raise PermissionError
+
+    kill_group = mock.Mock(side_effect=signal_group)
+    monkeypatch.setattr(managed_process.os, "killpg", kill_group)
+
+    manager.close(graceful=True)
+
+    assert {call.args[0] for call in kill_group.call_args_list} == {101, 102}
+    manager.process.wait.assert_called_once_with(timeout=5)
 
 
 def test_chromium_config_uses_generic_settings_and_separate_profile(tmp_path) -> None:

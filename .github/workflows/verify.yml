@@ -194,7 +194,8 @@ jobs:
           grep -F "Browser preparation: ready" "$RUNNER_TEMP/chromium-setup.txt"
       - name: Verify native Scrapling Chromium sessions and publisher profile reopen
         env:
-          PYTEST_XDIST_AUTO_NUM_WORKERS: "2"
+          # Lifecycle cases already run concurrent Chromium processes on this runner.
+          PYTEST_XDIST_AUTO_NUM_WORKERS: "1"
         run: >-
           PYTHONPATH=src uv run python -m pytest -q
           tests/integration/test_chromium_runtime.py

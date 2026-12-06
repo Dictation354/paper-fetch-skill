@@ -56,7 +56,7 @@ def _watch_controller(fd: int, shutdown: threading.Event) -> None:
             groups.update(descendant_process_groups(pid, timeout=min(1, remaining)))
     time.sleep(max(0.0, deadline - time.monotonic()))
     for group in groups - {pid}:
-        with contextlib.suppress(ProcessLookupError):
+        with contextlib.suppress(ProcessLookupError, PermissionError):
             os.killpg(group, signal.SIGKILL)
     if os.getpgrp() == pid:
         os.killpg(pid, signal.SIGKILL)
@@ -97,6 +97,12 @@ async def _execute(session: Any, payload: dict, record: dict) -> None:
         if response is None:
             return
         headers = response.headers
+        if payload["mode"] == "html":
+            record["navigation_response"] = {
+                "url": response.url,
+                "status": response.status,
+                "headers": headers,
+            }
         if "html" not in headers.get("content-type", "").lower() and not headers.get(
             "cf-mitigated"
         ):

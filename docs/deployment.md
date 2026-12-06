@@ -99,7 +99,7 @@ HTML 提取依赖 trafilatura `>=2.4,<3`，开发锁定 2.4.0。
 2.4.0 保留 `$...$` 行内公式及表格锚点。普通方括号在 Markdown 源文中可转义，
 表格引用的可见文本按 CommonMark 渲染结果验收。
 
-原生 macOS 门禁验证受管 Chromium 的启动、页面响应、持久 profile 重开和清理。Linux 与 macOS 发布矩阵从各自的安装包验证安装后的引擎首次准备、启动和缓存复用。Windows 在原生安装生命周期门禁执行对应检查。
+原生 macOS 门禁验证受管 Chromium 的启动、页面响应、持久 profile 重开和清理。浏览器生命周期用例使用一个 pytest worker，每个用例按需启动多个 Chromium 进程。Linux 与 macOS 发布矩阵从各自的安装包验证安装后的引擎首次准备、启动和缓存复用。Windows 在原生安装生命周期门禁执行对应检查。
 
 版本以 `pyproject.toml` 的 `[project].version` 为准，CLI 和 User-Agent 从元数据派生。
 `scripts/sync_version.py --write` 同步 Inno `AppVersion`；`--check` 验证安装器及人工维护的

@@ -12,7 +12,7 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 - Try AMS full text with the current browser profile before prompting for authentication. When the site requires authentication, interactive fetches verify the same profile and retry once. Non-interactive fetches report `auth_required`.
 - Restore Byparr for AMS on Linux and Windows x86_64. The browser extra and offline installers for those platforms include InvisiblePlaywright and Invisible Core.
-- Fix reopening a Chromium profile on macOS when its native lock uses a shorter socket path. Keep the current page when a reload interrupts Chromium's first content read.
+- Fix Chromium profile reopen and process cleanup on macOS. Keep the current page through an automatic reload and preserve the HTTP status when the caller misses the response event.
 - Improve batch fetch control and receipts. Authentication releases a global execution slot, early closure of control stdin emits a cancellation event, and missing bibliographic evidence preserves the input DOI and source trace in the receipt.
 
 ## 8.4.6 - 2026-12-05
