@@ -107,7 +107,7 @@ class FetchCommonTests(unittest.TestCase):
         (scrapling,) = [
             req for value in browser if (req := Requirement(value)).name == "scrapling"
         ]
-        self.assertEqual(str(scrapling.specifier), "==0.5.2")
+        self.assertEqual(str(scrapling.specifier), "==0.5.3")
         self.assertEqual(scrapling.extras, {"fetchers"})
         self.assertIsNone(scrapling.marker)
 
@@ -120,7 +120,7 @@ class FetchCommonTests(unittest.TestCase):
         locked_version = Version(scrapling_packages[0]["version"])
         self.assertIn(
             locked_version,
-            Requirement("scrapling==0.5.2").specifier,
+            Requirement("scrapling==0.5.3").specifier,
         )
 
         project_package = next(
@@ -165,9 +165,9 @@ class FetchCommonTests(unittest.TestCase):
         )
 
         pinned_versions = {
-            "invisible-core": "71.85.0",
-            "invisible-playwright": "0.61.0",
-            "scrapling": "0.5.2",
+            "invisible-core": "72.86.0",
+            "invisible-playwright": "0.62.0",
+            "scrapling": "0.5.3",
             "patchright": "1.64.4",
             "playwright": "1.65.3",
         }

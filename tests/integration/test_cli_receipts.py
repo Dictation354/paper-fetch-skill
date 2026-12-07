@@ -386,9 +386,9 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(
     assert json.loads(process.stdout) == {**first, "index": 1}
 
 
-def _auth_process(script, path):
+def _auth_process(script, path, *args):
     return subprocess.Popen(
-        [sys.executable, "-u", "-c", textwrap.dedent(script), str(path)],
+        [sys.executable, "-u", "-c", textwrap.dedent(script), str(path), *args],
         cwd=REPO_ROOT,
         env={
             **os.environ,
@@ -475,14 +475,16 @@ def test_cli_auth_wait_can_be_cancelled_without_fetching(tmp_path, waiting_for_h
         from paper_fetch.http import RequestCancelledError
         from paper_fetch.runtime import RuntimeContext
         sys.stdin.isatty = lambda: True
+        deadline = None if sys.argv[2] == "True" else time.monotonic() + 0.2
         def authenticate(**kwargs):
+            global deadline
+            deadline = time.monotonic() + 0.2
             kwargs['confirm']('Complete authentication here.\\n')
             raise AssertionError('cancelled authentication must not continue')
         fetch_runner.authenticate_provider_profile = authenticate
-        started = time.monotonic()
         with RuntimeContext(
             env={BROWSER_PROFILE_DIR_ENV_VAR: sys.argv[1]},
-            cancel_check=lambda: time.monotonic() - started > 0.2,
+            cancel_check=lambda: deadline is not None and time.monotonic() > deadline,
         ) as runtime:
             try:
                 fetch_runner._ensure_cli_ams_auth(SimpleNamespace(control_stdin=False), runtime)
@@ -492,7 +494,7 @@ def test_cli_auth_wait_can_be_cancelled_without_fetching(tmp_path, waiting_for_h
                 raise AssertionError('expected cancellation')
     """
     with coordination:
-        process = _auth_process(script, profile)
+        process = _auth_process(script, profile, str(waiting_for_human))
         try:
             # Keep stdin open so cancellation, rather than EOF, ends the prompt.
             assert process.stdout.readline().strip() == "cancelled"

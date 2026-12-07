@@ -33,10 +33,14 @@ def test_ams_native_byparr_navigation_download_and_block(
 ):
     if selected_backend({}, provider="ams") != "byparr":
         pytest.skip("AMS uses Chromium on this platform")
+    from invisible_core import _security_state
     from invisible_core.download import engine_status
 
     if not engine_status()[0]:
         pytest.skip("requires a prepared Invisible executable")
+
+    # The local HTTP server needs no Firefox certificate data from Mozilla.
+    monkeypatch.setattr(_security_state, "ensure_security_state", lambda **_: None)
 
     attachment = b"%PDF-1.7\nOriginal local attachment bytes\n%%EOF"
     blocked = (

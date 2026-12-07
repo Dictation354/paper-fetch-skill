@@ -8,6 +8,11 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.9 - 2026-12-07
+
+- Scrapling 升至 0.5.3，AMS 的 Byparr 依赖升至 InvisiblePlaywright 0.62.0 和 Invisible Core 72.86.0。若曾为旧版 InvisiblePlaywright 设置 `INVPW_TRUE_HEADLESS`，请取消设置。
+- 更新锁定的 `regex` 和公式工具的 `glob` 依赖。
+
 ## 8.4.8 - 2026-12-07
 
 - 批量抓取支持 `fetch --reuse-from DIR`，可从历史结果目录复用已验收的全文，并抓取剩余论文。回执和清单记录来源清单路径。

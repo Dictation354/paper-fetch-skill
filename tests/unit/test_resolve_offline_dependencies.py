@@ -254,7 +254,7 @@ def test_resolve_downloads_full_runtime_extra(
             (destination / "wheel-0.46.1-py3-none-any.whl").write_bytes(b"wheel")
         else:
             (destination / project_wheel).write_bytes(b"project")
-            (destination / "scrapling-0.5.2-py3-none-any.whl").write_bytes(b"scrapling")
+            (destination / "scrapling-0.5.3-py3-none-any.whl").write_bytes(b"scrapling")
 
     monkeypatch.setattr(module, "_run", fake_run)
     target = f"{module._host_platform()}-{module._host_arch()}-{module._python_tag()}"

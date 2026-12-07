@@ -71,7 +71,7 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         contract["browser"]["default_backend"] = "other"
         contract["browser"]["system_chrome_required"] = True
         contract["browser"]["runtime_bundle_built_in"] = True
-        contract["browser"]["python_requirements"] = ["scrapling>=0.5.2"]
+        contract["browser"]["python_requirements"] = ["scrapling>=0.5.3"]
         contract["browser"]["executable_env"] = "PLAYWRIGHT_BROWSERS_PATH"
         contract["browser"]["controller_lifetime"] = "marker"
         contract["browser"]["article_page_handoff"] = "shared"

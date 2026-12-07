@@ -8,6 +8,11 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.9 - 2026-12-07
+
+- Update Scrapling to 0.5.3 and the AMS Byparr dependencies to InvisiblePlaywright 0.62.0 and Invisible Core 72.86.0. Unset `INVPW_TRUE_HEADLESS` if it was set for an older InvisiblePlaywright version.
+- Update the locked `regex` and formula-tool `glob` dependencies.
+
 ## 8.4.8 - 2026-12-07
 
 - Use `fetch --reuse-from DIR` to reuse verified full text from prior results directories in a batch and fetch the remaining papers. Receipts and manifests link to the source manifest.

@@ -13,13 +13,13 @@ CHROMIUM_PROFILE_SUBDIRECTORY = "chromium"
 CHROMIUM_EXECUTABLE_ENV = "SCRAPLING_EXECUTABLE_PATH"
 
 CHROMIUM_PACKAGE_PINS = {
-    "scrapling": "0.5.2",
+    "scrapling": "0.5.3",
     "patchright": "1.64.4",
     "playwright": "1.65.3",
 }
 BYPARR_PACKAGE_PINS = {
-    "invisible-core": "71.85.0",
-    "invisible-playwright": "0.61.0",
+    "invisible-core": "72.86.0",
+    "invisible-playwright": "0.62.0",
     "playwright": CHROMIUM_PACKAGE_PINS["playwright"],
 }
 

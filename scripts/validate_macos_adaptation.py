@@ -312,7 +312,7 @@ def validate_contract(
     if darwin_ams_backends != {browser.get("ams_backend")}:
         errors.append("browser.ams_backend must match browser_runtime_policy on darwin")
     pinned = {
-        Requirement("scrapling[fetchers]==0.5.2"),
+        Requirement("scrapling[fetchers]==0.5.3"),
         Requirement("patchright==1.64.4"),
         Requirement("playwright==1.65.3"),
     }
