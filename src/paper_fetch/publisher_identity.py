@@ -14,6 +14,7 @@ from typing import Any
 
 from rapidfuzz.fuzz import ratio
 
+from .arxiv_id import arxiv_base_id, arxiv_id_from_doi
 from .normalize_journal_name import normalize_journal_name
 from .rsc_url import is_rsc_journal_url, rsc_legacy_doi
 from .utils import normalize_text
@@ -99,6 +100,16 @@ def normalize_doi(doi: str | None) -> str:
         return ""
     value = _clean_doi_value(doi)
     return _idutils_normalized_doi(value) or value
+
+
+def doi_matches_expected(expected: str, observed: str) -> bool:
+    """Match normalized DOIs, allowing a version only for an unversioned arXiv request."""
+    if expected == observed:
+        return True
+    expected_id = arxiv_id_from_doi(expected)
+    return bool(
+        expected_id and expected_id == arxiv_base_id(arxiv_id_from_doi(observed))
+    )
 
 
 def extract_doi(text: str | None) -> str | None:

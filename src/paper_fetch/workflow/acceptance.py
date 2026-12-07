@@ -24,7 +24,7 @@ from ..provider_catalog import (
     compile_route_execution_policy,
     provider_for_source,
 )
-from ..publisher_identity import normalize_doi
+from ..publisher_identity import doi_matches_expected, normalize_doi
 from ..quality.assets import (
     asset_has_remote_link,
     build_asset_quality_summary,
@@ -355,7 +355,7 @@ def _identity_facet(
         elif failure_code == "identity_mismatch" or (
             normalized_expected_doi
             and resolved_doi
-            and resolved_doi != normalized_expected_doi
+            and not doi_matches_expected(normalized_expected_doi, resolved_doi)
         ):
             status = IdentityAcceptanceStatus.MISMATCH
         elif resolved_doi or has_verified_landing_identity:

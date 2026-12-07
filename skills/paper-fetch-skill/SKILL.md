@@ -9,7 +9,7 @@ description: "获取、下载或核验指定论文全文或补充材料，或探
 
 ## 核心流程
 
-多个阅读任务共用一个结果目录时，由发起方先汇总 DOI。用 `paper-fetch lookup --query-file dois.txt --output-dir ./papers` 批量复用正文。退出码 1 时继续处理逐项回执，单列 `invalid_doi`，只把 `not_found` 写入缺项清单。有缺项时执行一次 `paper-fetch fetch --preset cacheable_read --query-file missing.txt --output-dir ./papers --progress text`。将验收通过的正文与索引按 DOI 分派，同一 DOI 共用一份正文。[批量分派示例](references/cli-workflow.md#批量)可直接用于无人值守任务。
+多个阅读任务共用结果目录时，由发起方汇总 DOI，一次执行 `paper-fetch fetch --preset cacheable_read --query-file dois.txt --output-dir ./papers --reuse-from ./papers --progress text`。可重复传入 `--reuse-from` 加入历史目录。命中已验收的全文直接引用原正文和章节索引，缺项在同一批次抓取。按回执的 `index` 将验收通过的正文和索引分派给各任务，重复 DOI 仍逐项返回。[批量分派示例](references/cli-workflow.md#批量)可直接用于无人值守任务。
 
 有可读文件、回执、manifest 或交接记录时，核对论文身份和验收范围，直接复用满足要求的文件。正文回执中的 `body_path` 指向可读正文。只有 DOI 或链接且需要正文时，直接抓取。Unix 离线安装若未将命令加入 PATH，可用 `~/.local/bin/paper-fetch` 调用下例。
 
@@ -56,7 +56,7 @@ paper-fetch fetch --progress text --target supplementary --query DOI --output-di
 
 - 尊重用户明确的来源、路径、资产范围及覆盖授权。默认预设只补全未指定选项。
 - 建库从逐篇回执或最终批次 JSONL 读取，按 DOI、已验证规范 URL、最后按 manifest 路径识别论文，保留实际获取状态。普通目录扫描排除 `.paper-fetch-results`，避免重复计入正文快照。
-- 无人值守 shell 调用使用 `--progress text`，在 Unix 上可用 `</dev/null` 关闭交互输入。宿主可保持子进程 stdin 管道开启并发送暂停命令时，使用 `--progress jsonl --control-stdin`。收到暂停确认后再关闭管道，让在途项完成落盘。用原清单和原输出目录传 `--resume-run <run_id>` 续跑。命令见[进度与取消](references/cli-workflow.md#进度与取消)。
+- 无人值守 shell 调用使用 `--progress text`，在 Unix 上可用 `</dev/null` 关闭交互输入。宿主可保持子进程 stdin 管道开启并发送暂停命令时，使用 `--progress jsonl --control-stdin`。收到暂停确认后再关闭管道，让在途项完成落盘。用原清单、原输出目录及原 `--reuse-from` 目录传 `--resume-run <run_id>` 续跑。命令见[进度与取消](references/cli-workflow.md#进度与取消)。
 - 仅解析用 `paper-fetch resolve --query ...`；仅探测用 `paper-fetch check --query ...`，都支持 query-file；探测不自动升级为抓取。
 - 依据 `target_satisfied`、acceptance 和实际文件判断交付，`status` 只表示任务生命周期。依据 acceptance 判断全文、摘要、元数据及降级。全文降级结果仍可成功；仅摘要、元数据或失败退出码为 1，保留文件回执；参数错误为 2。
 - AMS 正文抓取直接使用现有 profile，首次使用时创建。遇到站点登录或验证要求时，交互 CLI 认证后重试一次，非交互及 `--control-stdin` 返回 `auth_required`。独立获取补充材料或定向补图仍要求已验证的 profile。兼容缓存和已有本地文件可直接复用。`resolve` 和 `check` 不自动认证。

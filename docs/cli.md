@@ -58,7 +58,7 @@ paper-fetch lookup --doi DOI --output-dir ./papers --output-dir ./archive
 paper-fetch lookup --query-file dois.txt --output-dir ./papers
 ```
 
-`lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 只读扫描各指定目录的 `.paper-fetch-results` 下逐篇 schema-v3 manifest。按完成时间从新到旧检查验收通过且未截断的全文，同一时间优先选择先传入的目录。核验 `body.md` 与 `sections.json` 的大小和哈希，损坏或缺失时继续检查下一条。命中返回 v2 `paper-fetch/receipt`。
+`lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 只读扫描各指定目录的 `.paper-fetch-results` 下逐篇 schema-v3 manifest。按完成时间从新到旧检查验收通过且未截断的全文，同一时间优先选择先传入的目录。核验 `body.md` 与 `sections.json` 的大小和哈希，损坏或缺失时继续检查下一条。命中返回 v2 `paper-fetch/receipt`。无版本 arXiv DOI 可匹配同编号的已验收版本，回执保留实际版本。显式 `vN` 必须精确匹配。旧的 `action_required` 结果需重新通过验收才能复用。
 
 单篇输出一个 JSON 对象。批量读取 UTF-8 文件中的 DOI，每行一个，跳过空行和 `#` 注释，按输入顺序输出 JSONL。`lookup --query-file` 各项的 `index` 始终为该 DOI 在查询文件中的行号，从 1 开始。无可用结果时返回 `status=not_found` 和 `doi`，批量中的无效 DOI 返回 `status=invalid_doi`。全部命中退出 0，任一项未命中或批量 DOI 无效退出 1，参数错误退出 2。
 
@@ -86,24 +86,15 @@ paper-fetch fetch --query-file queries.txt --output-dir ./papers --resume-run "$
 
 续跑按原索引和请求指纹读取旧批次的逐篇 manifest。达到目标、满足原请求资产要求的项，需通过正文、章节和图片索引、主输出及本地资产的校验才会复用。新 manifest 的 `output_artifacts` 为本地资产记录大小和 SHA-256，旧 manifest 可使用已有审计哈希。其余项照常获取，已有同名主文件时沿用 `--overwrite` 规则。续跑使用新 `run_id`，为复用项生成新回执和 manifest，用 `resumed_from` 记录旧 `run_id` 和 `record_id`。路径直接引用已校验的文件。
 
-跨目录抓取 DOI 列表时，新建批次目录并先查询可复用的已验收全文。保留命中的回执，只抓取 `not_found` 项。只要有一个未命中，`lookup` 就会返回 1，仍会输出所有查询结果。
+跨目录抓取时，用一次批量 `fetch` 核验历史结果并抓取缺项。
 
 ```bash
-mkdir -p ./papers
-batch_dir=$(mktemp -d ./papers/batch.XXXXXX)
-paper-fetch lookup --query-file queries.txt --output-dir ./papers \
-  --output-dir ./previous-papers > "$batch_dir/lookup.jsonl" || { rc=$?; [ "$rc" -eq 1 ] || exit "$rc"; }
-python3 -c 'import json, sys
-for row in map(json.loads, sys.stdin):
-    if row["status"] == "not_found":
-        print(row["doi"])' < "$batch_dir/lookup.jsonl" > "$batch_dir/missing.txt"
-if [ -s "$batch_dir/missing.txt" ]; then
-  paper-fetch fetch --query-file "$batch_dir/missing.txt" --output-dir ./papers --batch-concurrency 4 \
-    --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
-fi
+paper-fetch fetch --preset cacheable_read --query-file queries.txt --output-dir ./papers \
+  --reuse-from ./papers --reuse-from ./previous-papers --batch-concurrency 4 \
+  --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
 ```
 
-多任务共用同一批结果时，按 DOI 分派验收通过的 `body_path`，并单列无效输入。参见[完整分派示例](../skills/paper-fetch-skill/references/cli-workflow.md#批量)。
+`--reuse-from DIR` 可重复使用，适用于完整 Markdown 阅读和匹配的参考文献设置。批次派发前扫描指定目录，沿用 `lookup` 的身份、全文验收和哈希校验。命中项写入本次 manifest、回执和汇总，并通过 `body_path`、`section_index_path` 引用历史文件。两种记录都用 `reused_from_manifest` 指向来源清单，补图时可用该清单定位历史图片索引。续跑优先校验原批次产物，传入原 `--reuse-from` 目录后再校验其余项的历史全文。按回执的 `index` 分派每个输入。[完整分派示例](../skills/paper-fetch-skill/references/cli-workflow.md#批量)。
 
 单篇、批量 stdout 和 `lookup` 的 v2 紧凑回执均从最终 manifest 的 `acceptance.content.semantic_losses` 投影两个计数。`acceptance.formula_fallback_count` 表示使用替代表达的公式数，`acceptance.formula_missing_count` 表示缺失公式数。旧 v3 manifest 中缺省的计数按零读回。查看公式图时，在 `image_index_path` 中按正文的 `body_positions` 选择已有 `asset_id`。
 
@@ -166,6 +157,8 @@ paper-fetch fetch --target supplementary --query DOI --reuse-manifest /path/to/m
 独立附件任务在 v3 manifest 的 `acceptance.asset` 和 v2 回执的 `acceptance.asset_summary` 中可提供 `discovery_status`。`complete` 表示完成发现且有合格材料，`empty` 表示确认无附件，`peer_review_only` 表示官方附件区只有规则排除的同行评审文件，`incomplete` 表示发现未能完成。旧 manifest 和旧缓存缺字段时按未知处理。`empty` 和 `peer_review_only` 的获取结果为 `no_result`。
 
 ## 主输出与 Artifact
+
+抓取后若同名主输出存在且内容不同，默认保留原文件并退出 1，回执的 `error.status` 为 `output_conflict`。`body_path`、`section_index_path` 和 `diagnostic_paths` 指向本次保存的新快照。确认覆盖时可使用 `--overwrite`。
 
 --artifact-mode none 不保留 provider artifact 或下载图片，但仍交付正文、manifest、图片索引与诊断。markdown-assets 保存 Markdown 与所选资产、必要 PDF 来源；all 另保留 provider 原始数据。--asset-profile none/body/all 选择下载范围。--require-local-body-assets 与 --require-full-size-body-assets 将本地归档或原图要求纳入验收；后者隐含前者。PDF 转换输出不清洗、不修复。
 
@@ -255,9 +248,9 @@ if run_id is not None:
         print(receipt["index"], receipt["target_satisfied"])
 ```
 
-文本进度在运行开始时显示一次回执目录，逐篇终态显示状态、验收与正文范围。排队状态为 `waiting_profile`。`executing_browser` 显示排队秒数，`browser_finished` 同时显示排队和执行秒数。诊断记录 `profile_queue_seconds` 和 `browser_execution_seconds`。等待无超时，等待与执行期间均可取消。context 由所属线程关闭后释放锁。
+文本进度在运行开始时显示一次回执目录，逐篇终态显示状态、验收与正文范围。排队状态为 `waiting_profile`。`executing_browser` 显示排队秒数，`browser_finished` 显示排队、执行和已就绪 context 的启动秒数。诊断记录 `profile_queue_seconds`、`browser_startup_seconds` 和 `browser_execution_seconds`。等待无超时，等待与执行期间均可取消。context 由所属线程关闭后释放锁。
 
-等待浏览器 profile 的请求保留本 provider 名额并释放全局执行槽，其他 provider 可继续执行。IEEE 与 Oxford Academic 的批量论文并发上限为 1，单篇资产下载沿用各自的并发配置。批次汇总原子写入后，stderr 的 `run_finished` 事件给出 `batch_results_path`、`scheduler_queue_seconds`、`profile_queue_seconds` 和 `browser_execution_seconds`。三个耗时分别累计调度等待、profile 等待和浏览器执行秒数。已派发请求计入统计，重复 DOI 的回执共用一次抓取计时。
+等待浏览器 profile 的请求保留本 provider 名额并释放全局执行槽，其他 provider 可继续执行。IEEE 与 Oxford Academic 的批量论文并发上限为 1，单篇资产下载沿用各自的并发配置。批次汇总原子写入后，stderr 的 `run_finished` 事件给出 `batch_results_path`、`scheduler_queue_seconds`、`profile_queue_seconds`、`browser_startup_seconds` 和 `browser_execution_seconds`。浏览器启动耗时从取得 profile 锁和执行槽后计至 context 就绪，跨篇交接计零。浏览器执行总耗时包含启动。已派发请求计入统计，重复 DOI 的回执共用一次抓取计时。
 
 manifest 的 `trace` 以 `duration_ms` 记录 resolver 和 Crossref 元数据的耗时。Springer 另记录 `springer_html_http` 主页面请求、`springer_html_parse` 响应解码及元数据解析，以及 `springer_html_extract` 本地正文提取的耗时。
 

@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import replace
 from typing import Any, Protocol, TypeVar, cast
 
+from ..arxiv_id import arxiv_id_from_query, canonical_arxiv_doi
 from ..provider_catalog import provider_batch_concurrency, provider_names
 from ..publisher_identity import (
     extract_doi,
@@ -41,9 +42,9 @@ _BatchRoutingItemT = TypeVar("_BatchRoutingItemT", bound=_BatchRoutingItem)
 
 
 def expected_doi_from_query(query: str) -> str | None:
-    """Return a normalized DOI only when the original query carries one."""
+    """Return the normalized DOI for a DOI-bearing query or arXiv identifier."""
 
-    return (
+    return canonical_arxiv_doi(arxiv_id_from_query(query)) or (
         normalize_doi(extract_doi_from_url(query) or extract_doi(query) or "") or None
     )
 
@@ -54,8 +55,7 @@ def initial_provider_lane(query: str) -> str:
     provider = infer_provider_from_url(query)
     if provider:
         return provider
-    doi = extract_doi_from_url(query) or extract_doi(query)
-    return infer_provider_from_doi(doi) or GENERIC_BATCH_LANE
+    return infer_provider_from_doi(expected_doi_from_query(query)) or GENERIC_BATCH_LANE
 
 
 def provider_lane_from_resolved(resolved: object) -> str | None:

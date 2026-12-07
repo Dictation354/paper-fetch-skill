@@ -62,6 +62,10 @@ def arxiv_id_from_doi(doi: str | None) -> str:
     return normalize_arxiv_id(candidate)
 
 
+def arxiv_base_id(arxiv_id: str) -> str:
+    return re.sub(r"v\d+$", "", arxiv_id.lower())
+
+
 def arxiv_id_from_url(url: str | None) -> str:
     candidate = normalize_text(url)
     if not candidate:

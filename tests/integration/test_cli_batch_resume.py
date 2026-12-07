@@ -106,6 +106,8 @@ def wait_for_release(context):
         time.sleep(0.01)
 
 def resolve(query, *, context, **kwargs):
+    with (root / 'resolves').open('a') as log:
+        log.write(query + '\\n')
     if query == 'blocked title':
         context.report_progress('stage', stage='fixture_resolving')
         wait_for_release(context)
@@ -338,19 +340,97 @@ def _batch_process(root, *args, stdin=subprocess.PIPE):
             reader.join(timeout=5)
 
 
-def _control(child, run_id, command):
+def _control(child, run_id, command, index=None):
     child.stdin.write(
         json.dumps(
             {
                 "protocol_version": 1,
                 "run_id": run_id,
                 "command": command,
-                "index": None,
+                "index": index,
             }
         )
         + "\n"
     )
     child.stdin.flush()
+
+
+def test_batch_reuses_verified_history_before_dispatch_and_rechecks_on_resume(tmp_path):
+    historical = "10.1000/historical"
+    damaged = "10.1000/damaged"
+    fallback = "10.1000/other-archive"
+    held = "10.1000/held"
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    (archive / "queries").write_text(f"{historical}\n{damaged}\n")
+    with _batch_process(archive) as (_, _, _, completed):
+        _, history = completed(0)
+    body = Path(history[2]["body_path"])
+    body.write_bytes(b"!" + body.read_bytes()[1:])
+    other_archive = tmp_path / "other-archive"
+    other_archive.mkdir()
+    (other_archive / "queries").write_text(f"{fallback}\n")
+    with _batch_process(other_archive) as (_, _, _, completed):
+        _, other_history = completed(0)
+
+    queries = [damaged, historical, held, historical, fallback]
+    (tmp_path / "queries").write_text("\n".join(queries))
+    options = (
+        "--reuse-from",
+        str(archive / "papers"),
+        "--reuse-from",
+        str(other_archive / "papers"),
+    )
+    with _batch_process(tmp_path, *options, "--control-stdin") as (
+        child,
+        _,
+        wait_for,
+        completed,
+    ):
+        event = wait_for(stage="fixture_fetching", index=3)
+        run_id = event["run_id"]
+        _control(child, run_id, "cancel", index=2)
+        wait_for(type="cancel_response", index=2, status="already_finished")
+        _control(child, run_id, "cancel", index=3)
+        records, receipts = completed(1)
+    assert (tmp_path / "fetches").read_text().splitlines() == [damaged, held]
+    assert (tmp_path / "resolves").read_text().splitlines() == [damaged, held]
+    for index, source in ((2, history[1]), (4, history[1]), (5, other_history[1])):
+        receipt = receipts[index]
+        assert receipt["target_satisfied"] and receipt["query"] == queries[index - 1]
+        assert receipt["reused_from_manifest"] == source["manifest_path"]
+        assert receipt["identity"]["expected_doi"] == queries[index - 1]
+        assert receipt["body_path"] == source["body_path"]
+        assert receipt["section_index_path"] == source["section_index_path"]
+        manifest = Path(receipt["manifest_path"])
+        assert set(path.name for path in manifest.parent.iterdir()) == {
+            "manifest.json",
+            "receipt.json",
+        }
+        assert json.loads(manifest.read_text()) == records[index - 1]
+    assert receipts[3]["error"]["code"] == "request_cancelled"
+
+    sections = Path(history[1]["section_index_path"])
+    sections.write_bytes(b"!" + sections.read_bytes()[1:])
+    (tmp_path / "release").touch()
+    with _batch_process(tmp_path, *options, "--resume-run", run_id) as (
+        _,
+        _,
+        _,
+        completed,
+    ):
+        resumed_records, resumed = completed(0)
+    assert [record["request"]["query"] for record in resumed_records] == queries
+    assert resumed[1]["resumed_from"]["run_id"] == run_id
+    assert resumed[5]["reused_from_manifest"] == other_history[1]["manifest_path"]
+    assert resumed[2]["body_path"] != history[1]["body_path"]
+    assert resumed[2]["output_paths"] == resumed[4]["output_paths"]
+    assert (tmp_path / "fetches").read_text().splitlines() == [
+        damaged,
+        held,
+        historical,
+        held,
+    ]
 
 
 @pytest.mark.parametrize(
@@ -447,6 +527,11 @@ def test_native_chromium_batch_handoff_closes_and_isolates_navigation(tmp_path):
     (tmp_path / "queries").write_text(f"{first}\n{second}\n")
     with _batch_process(tmp_path) as (_, events, _, completed):
         completed(0)
+    browser = [event for event in events if event.get("stage") == "browser_finished"]
+    first_startup = browser[0]["browser_startup_seconds"]
+    assert 0 < first_startup < browser[0]["execution_seconds"]
+    assert browser[1]["browser_startup_seconds"] == browser[1]["queue_seconds"] == 0
+    assert events[-1]["browser_startup_seconds"] == first_startup
     actions = (tmp_path / "browser-events").read_text().splitlines()
     assert [line.split()[1] for line in actions if line.startswith("launch ")] == [
         first
@@ -778,8 +863,16 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
         _,
         completed,
     ):
-        no_overwrite, _ = completed(1)
+        no_overwrite, conflict_receipts = completed(1)
     assert no_overwrite[5]["record_status"] == "failed"
+    conflict = conflict_receipts[6]
+    assert conflict["error"]["status"] == "output_conflict"
+    assert not conflict["target_satisfied"] and conflict["acceptance"]["has_fulltext"]
+    assert (
+        Path(conflict["body_path"]).read_bytes()
+        == Path(receipts[6]["body_path"]).read_bytes()
+    )
+    assert Path(conflict["section_index_path"]).is_file()
     assert Path(receipts[6]["output_paths"][0]).read_bytes().startswith(b"!")
     # The offline fetch repairs the fixture asset even if the later main-file
     # write is refused. Damage it again to exercise the next resume independently.

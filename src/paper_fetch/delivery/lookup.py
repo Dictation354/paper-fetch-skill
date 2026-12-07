@@ -7,10 +7,11 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
+from ..arxiv_id import arxiv_base_id, arxiv_id_from_doi, canonical_arxiv_doi
 from ..manifest import ArtifactVerificationStatus, ManifestRecord, parse_manifest_record
 from ..models import TRUNCATION_WARNING
-from ..publisher_identity import normalize_doi
-from ..workflow.acceptance import OverallAcceptanceStatus
+from ..publisher_identity import doi_matches_expected, normalize_doi
+from ..workflow.acceptance import IdentityAcceptanceStatus, OverallAcceptanceStatus
 from ._scoped_fs import read_scoped_file
 from .receipts import (
     reading_body_artifact,
@@ -38,19 +39,22 @@ def _accepted_record(data: dict[str, Any]) -> ManifestRecord | None:
     except ValueError:
         return None
     if (
-        record.acceptance.target == "paper"
+        record.reused_from_manifest is None
+        and record.acceptance.target == "paper"
+        and record.acceptance.identity.status == IdentityAcceptanceStatus.RESOLVED
         and record.acceptance.overall
         in {OverallAcceptanceStatus.COMPLETE, OverallAcceptanceStatus.DEGRADED}
         and record.acceptance.content.has_fulltext
+        and record.error is None
         and TRUNCATION_WARNING not in record.warnings
     ):
         return record
     return None
 
 
-def lookup_receipts(
-    dois: Sequence[str], output_dirs: Sequence[Path]
-) -> dict[str, dict[str, Any]]:
+def find_verified_reading_records(
+    dois: Sequence[str], output_dirs: Sequence[Path], *, include_refs: str | None = None
+) -> dict[str, tuple[ManifestRecord, Path]]:
     unresolved = set(dois)
     if not unresolved:
         return {}
@@ -65,19 +69,37 @@ def lookup_receipts(
                 acceptance.get("identity") if isinstance(acceptance, dict) else None
             )
             raw_doi = identity.get("doi") if isinstance(identity, dict) else None
-            if (
-                not isinstance(raw_doi, str)
-                or (doi := normalize_doi(raw_doi)) not in unresolved
-            ):
+            if not isinstance(raw_doi, str):
+                continue
+            doi = normalize_doi(raw_doi)
+            base_doi = canonical_arxiv_doi(arxiv_base_id(arxiv_id_from_doi(doi)))
+            matches = {
+                query
+                for query in (doi, base_doi)
+                if query in unresolved and doi_matches_expected(query, doi)
+            }
+            if not matches:
                 continue
             record = _accepted_record(data)
-            if record is not None:
-                candidates.append((record, doi, path, root))
+            if record is None:
+                continue
+            expected = record.acceptance.identity.expected_doi
+            if expected and not doi_matches_expected(normalize_doi(expected), doi):
+                continue
+            if include_refs is not None:
+                render = record.request.parameters.get("render")
+                if (
+                    not isinstance(render, dict)
+                    or render.get("include_refs") != include_refs
+                ):
+                    continue
+            candidates.append((record, matches, path, root))
     results = {}
-    for record, doi, path, root in sorted(
+    for record, matches, path, root in sorted(
         candidates, key=lambda item: item[0].completed_at, reverse=True
     ):
-        if doi not in unresolved:
+        matches = matches & unresolved
+        if not matches:
             continue
         body = reading_body_artifact(record)
         sections = section_index_artifact(record)
@@ -98,10 +120,22 @@ def lookup_receipts(
             )
             is not None
         ):
-            results[doi] = receipt_from_record(record, path)
-            unresolved.remove(doi)
+            for query in matches:
+                results[query] = (record, path)
+            unresolved.difference_update(matches)
 
     return results
+
+
+def lookup_receipts(
+    dois: Sequence[str], output_dirs: Sequence[Path]
+) -> dict[str, dict[str, Any]]:
+    return {
+        doi: receipt_from_record(record, path)
+        for doi, (record, path) in find_verified_reading_records(
+            dois, output_dirs
+        ).items()
+    }
 
 
 def lookup_receipt(doi: str, output_dirs: Sequence[Path]) -> dict[str, Any] | None:

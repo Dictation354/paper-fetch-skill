@@ -11,6 +11,7 @@ CLI 入口为 `paper-fetch`，命令包括 fetch、lookup、resolve、check、fe
 - `acceptance` 七分面摘要、`content_kind`、`source/acquisition`。其中 `acceptance.formula_fallback_count` 和 `acceptance.formula_missing_count` 分别为最终验收中使用替代表达和缺失的公式数。
 - 绝对 `body_path`、`section_index_path`、`manifest_path`、`diagnostic_paths`、`image_index_path`、`output_paths`。
 - `truncated` 与 `fallback_codes/warning_codes/failure_codes`。
+- 历史正文命中时，`reused_from_manifest` 指向来源清单，正文和章节索引路径指向已校验的历史快照。
 
 原因码稳定去重并包含资产验收的 issue/failure codes，例如 `asset_not_archived`。
 
@@ -26,13 +27,13 @@ CLI 入口为 `paper-fetch`，命令包括 fetch、lookup、resolve、check、fe
 
 ## 已有正文查找
 
-`lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 只读查找未截断的验收全文。按完成时间从新到旧核对正文与章节索引快照，同一时间按目录传入顺序。单篇命中从最终 manifest 投影同格式回执，未命中返回含 DOI 的 `status=not_found` 对象。
+`lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 只读查找未截断的验收全文。按完成时间从新到旧核对正文与章节索引快照，同一时间按目录传入顺序。单篇命中从最终 manifest 投影同格式回执，未命中返回含 DOI 的 `status=not_found` 对象。无版本 arXiv DOI 匹配同编号的已验收版本，回执保留实际版本。显式版本要求精确匹配。
 
 批量按输入顺序返回 JSONL，每条带 `index`。`lookup --query-file` 各项的 `index` 始终为该 DOI 在查询文件中的行号，从 1 开始。无效输入返回 `status=invalid_doi`、原 `query` 和 `doi=null`，有效 DOI 未命中时返回 `status=not_found` 和规范 DOI。全部命中退出 0，任一项未命中或 DOI 无效退出 1，命令参数错误退出 2。
 
 ## 正文导出
 
-单篇 `--output -` 按 `--format markdown|json|both` 输出正文；批量不支持 --output。默认目录为保留的临时目录；显式 --output-dir 优先。`--artifact-mode none|markdown-assets|all` 控制 provider 原始文件及资产，不阻止正文、manifest 与诊断交付。
+单篇 `--output -` 按 `--format markdown|json|both` 输出正文；批量不支持 --output。默认目录为保留的临时目录；显式 --output-dir 优先。`--artifact-mode none|markdown-assets|all` 控制 provider 原始文件及资产。抓取后遇到内容不同的同名输出，未授权覆盖时回执返回 `error.status=output_conflict`、`target_satisfied=false`，并提供本次正文、章节索引和诊断路径。
 
 ## 补图与探测
 

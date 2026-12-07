@@ -198,6 +198,13 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
         help="Reuse verified results of this run from the same --output-dir in batch mode.",
     )
     parser.add_argument(
+        "--reuse-from",
+        type=Path,
+        action="append",
+        metavar="DIR",
+        help="Reuse verified full Markdown from a prior results directory in batch mode. Repeat for more directories.",
+    )
+    parser.add_argument(
         "--manifest",
         default=None,
         help=(
@@ -645,6 +652,27 @@ def resolve_fetch_options(
         raise CliUsageError(
             "--resume-run requires --query-file and --output-dir.", command="fetch"
         )
+    if ns.reuse_from:
+        if (
+            not batch_mode
+            or target != "paper"
+            or output_format != "markdown"
+            or max_tokens != "full_text"
+            or asset_profile != "none"
+            or artifact_mode != "none"
+            or ns.save_markdown
+            or ns.require_local_body_assets
+            or ns.require_full_size_body_assets
+        ):
+            raise CliUsageError(
+                "--reuse-from requires --query-file and full Markdown reading without extra artifacts or asset downloads.",
+                command="fetch",
+            )
+        if any(
+            path.expanduser().exists() and not path.expanduser().is_dir()
+            for path in ns.reuse_from
+        ):
+            raise CliUsageError("--reuse-from must name a directory.", command="fetch")
 
     primary_output_to_output_dir = batch_mode or not output_is_explicit
     save_output_copy = (
@@ -714,6 +742,7 @@ def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
                 batch_concurrency=int(ns.batch_concurrency),
                 batch_results=ns.batch_results,
                 resume_run=ns.resume_run,
+                reuse_from=tuple(ns.reuse_from or ()),
             )
         assert ns.query is not None
         return SingleFetchCommand(

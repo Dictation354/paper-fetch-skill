@@ -106,10 +106,13 @@ class FetchProgress:
                             detail += f" queue={data['queue_seconds']:.3f}s"
                         if "execution_seconds" in data:
                             detail += f" execution={data['execution_seconds']:.3f}s"
+                        if "browser_startup_seconds" in data:
+                            detail += f" startup={data['browser_startup_seconds']:.3f}s"
                     if event == "run_finished":
                         detail += (
                             f" scheduler={data['scheduler_queue_seconds']:.3f}s"
                             f" profile={data['profile_queue_seconds']:.3f}s"
+                            f" startup={data['browser_startup_seconds']:.3f}s"
                             f" browser={data['browser_execution_seconds']:.3f}s"
                         )
                 print(

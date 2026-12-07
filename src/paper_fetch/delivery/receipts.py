@@ -23,6 +23,7 @@ from ..models import TRUNCATION_WARNING, FetchEnvelope, RenderOptions
 from ..models.markdown import iter_markdown_images, source_image_matches
 from ..redaction import is_sensitive_configuration_name, redact_text_for_diagnostics
 from ..targeted_assets import asset_urls, context_from_envelope
+from ..workflow.acceptance import IdentityAcceptanceStatus
 from ..workflow.rendering import relative_asset_link, rewrite_markdown_asset_links
 from .acceptance_payloads import compact_acceptance_payload
 
@@ -341,6 +342,7 @@ def save_reading_artifacts(
         public_diagnostics(
             {
                 **({"body_path": str(body.resolve())} if markdown else {}),
+                **({"error": error} if error is not None else {}),
                 "diagnostics": {
                     **envelope.diagnostics,
                     **({"supplementary_files": files} if files else {}),
@@ -455,6 +457,11 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
         "body_path": str(Path(body.path).expanduser().resolve()) if body else None,
         "manifest_path": str(manifest.resolve()),
         **(
+            {"reused_from_manifest": record.reused_from_manifest}
+            if record.reused_from_manifest is not None
+            else {}
+        ),
+        **(
             {"resumed_from": record.resumed_from.model_dump(mode="json")}
             if record.resumed_from is not None
             else {}
@@ -476,7 +483,10 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
 
 
 def target_satisfied(record: ManifestRecord) -> bool:
-    if record.error is not None:
+    if (
+        record.error is not None
+        or record.acceptance.identity.status == IdentityAcceptanceStatus.MISMATCH
+    ):
         return False
     if record.acceptance.target == "supplementary":
         return record.acceptance.fetch.status.value == "ok"

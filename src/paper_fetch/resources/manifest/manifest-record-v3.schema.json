@@ -1125,6 +1125,18 @@
       ],
       "default": null
     },
+    "reused_from_manifest": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reused From Manifest"
+    },
     "run_id": {
       "format": "uuid",
       "title": "Run Id",

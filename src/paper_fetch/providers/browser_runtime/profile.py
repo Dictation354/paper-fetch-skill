@@ -375,6 +375,10 @@ class PublisherProfileManager:
                         "provider": self.config.provider,
                     },
                 ) from exc
+            assert self.execution_started_at is not None
+            self.diagnostics["browser_startup_seconds"] = (
+                time.monotonic() - self.execution_started_at
+            )
             self.diagnostics["native_profile_loaded"] = True
             self.metadata["native_initialized"] = True
             self.refresh()
@@ -458,7 +462,9 @@ class PublisherProfileManager:
         assert self.manager is not None
         self.manager.config = config
         self.manager.runtime_context = runtime_context
-        self.diagnostics.update(profile_queue_seconds=0.0, context_reused=True)
+        self.diagnostics.update(
+            profile_queue_seconds=0.0, browser_startup_seconds=0.0, context_reused=True
+        )
         self.diagnostics.pop("browser_execution_seconds", None)
         self.manager.reset_request_diagnostics()
         self.execution_started_at = time.monotonic()
@@ -485,6 +491,15 @@ class PublisherProfileManager:
                 stage="browser_finished",
                 execution_seconds=elapsed,
                 queue_seconds=self.diagnostics.get("profile_queue_seconds", 0),
+                **(
+                    {
+                        "browser_startup_seconds": self.diagnostics[
+                            "browser_startup_seconds"
+                        ]
+                    }
+                    if "browser_startup_seconds" in self.diagnostics
+                    else {}
+                ),
             )
         self.execution_started_at = None
 

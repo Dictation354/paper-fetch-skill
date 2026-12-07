@@ -42,6 +42,10 @@ class OutputOverwriteRequired(OutputDirectoryError):
     """Raised when replacing an existing final artifact needs permission."""
 
 
+class FetchOutputConflict(OutputOverwriteRequired):
+    """A fetched result could not be written over an existing artifact."""
+
+
 class SupportsControlStdin(Protocol):
     """Protocol for execution options carrying cooperative stdin control mode."""
 
@@ -108,6 +112,7 @@ class BatchFetchCommand:
     batch_concurrency: int = 1
     batch_results: str | None = None
     resume_run: UUID | None = None
+    reuse_from: tuple[Path, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

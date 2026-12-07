@@ -40,7 +40,12 @@ def _http_article(prepare):
 def test_cli_batch_prepares_before_scheduling_and_children_inherit(
     prepare, monkeypatch, tmp_path
 ):
-    monkeypatch.setattr(service, "fetch_article", lambda *_a, **_kw: sample_article())
+    def fetch_article(query, **_kwargs):
+        article = sample_article()
+        article.doi = query
+        return article
+
+    monkeypatch.setattr(service, "fetch_article", fetch_article)
 
     def resolve(item, **_kwargs):
         return item

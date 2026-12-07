@@ -1,5 +1,6 @@
 """Reading paths survive CLI processes and completed batch items survive cancellation."""
 
+import hashlib
 import json
 import os
 import signal
@@ -74,6 +75,105 @@ def test_fetch_receipt_requires_bibliographic_evidence_for_metadata_fallback(
         assert any(
             event["component"] == "copernicus_pdf" for event in manifest["trace"]
         )
+
+
+def test_arxiv_version_acceptance_and_legacy_lookup(tmp_path, monkeypatch, capsys):
+    from paper_fetch import cli
+    from paper_fetch.cli import fetch_runner
+    from tests.support.fetch_fixtures import sample_envelope
+
+    base = "10.48550/arxiv.2401.00001"
+    v1, v2 = f"{base}v1", f"{base}v2"
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
+    monkeypatch.setattr(
+        fetch_runner,
+        "fetch_paper",
+        lambda *a, **k: sample_envelope(modes=set(k["modes"]), doi=v1),
+    )
+
+    def invoke(mode, query, expected_exit):
+        flag = "--query" if mode == "fetch" else "--doi"
+        assert (
+            cli.main([mode, flag, query, "--output-dir", str(tmp_path)])
+            == expected_exit
+        )
+        return json.loads(capsys.readouterr().out)
+
+    receipt = invoke("fetch", "https://arxiv.org/abs/2401.00001", 0)
+    assert receipt["target_satisfied"] and receipt["doi"] == v1
+    assert receipt["identity"]["expected_doi"] == base
+    mismatch = invoke("fetch", v2, 1)
+    assert (
+        not mismatch["target_satisfied"]
+        and mismatch["identity"]["status"] == "mismatch"
+    )
+    assert mismatch["acceptance"]["has_fulltext"] and mismatch["doi"] == v1
+    manifest_path = Path(receipt["manifest_path"])
+    legacy = json.loads(manifest_path.read_text())
+    legacy.pop("reused_from_manifest")
+    manifest_path.write_text(json.dumps(legacy))
+    assert invoke("lookup", base, 0)["doi"] == v1
+    assert invoke("lookup", v1, 0)["manifest_path"] == receipt["manifest_path"]
+    assert invoke("lookup", v2, 1)["status"] == "not_found"
+    legacy["acceptance"]["overall"] = "action_required"
+    legacy["acceptance"]["identity"].update(
+        status="mismatch", codes=["identity_mismatch"]
+    )
+    manifest_path.write_text(json.dumps(legacy))
+    assert invoke("lookup", base, 1)["status"] == "not_found"
+
+
+def test_single_output_conflict_retains_original_and_new_snapshot(
+    tmp_path, monkeypatch, capsys
+):
+    from paper_fetch import cli
+    from paper_fetch.cli import fetch_runner
+    from tests.support.fetch_fixtures import sample_envelope
+
+    doi = "10.1000/example"
+    primary = tmp_path / "paper.md"
+    previous = b"# Existing paper\n"
+    primary.write_bytes(previous)
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
+    monkeypatch.setattr(
+        fetch_runner,
+        "fetch_paper",
+        lambda *a, **k: sample_envelope(modes=set(k["modes"]), doi=doi),
+    )
+    args = [
+        "fetch",
+        "--query",
+        doi,
+        "--output-dir",
+        str(tmp_path),
+        "--output",
+        str(primary),
+    ]
+    assert cli.main(args) == 1
+    captured = capsys.readouterr()
+    receipt = json.loads(captured.out)
+    assert (
+        receipt["error"]["status"]
+        == json.loads(captured.err)["status"]
+        == "output_conflict"
+    )
+    assert not receipt["target_satisfied"] and receipt["acceptance"]["has_fulltext"]
+    assert receipt["acceptance"]["output"] == "missing"
+    assert (
+        hashlib.sha256(primary.read_bytes()).hexdigest()
+        == hashlib.sha256(previous).hexdigest()
+    )
+    body = Path(receipt["body_path"])
+    assert "Example body." in body.read_text()
+    assert Path(receipt["section_index_path"]).parent == body.parent
+    diagnostics = json.loads(Path(receipt["diagnostic_paths"][0]).read_text())
+    assert diagnostics["error"]["status"] == "output_conflict"
+    manifest = json.loads(Path(receipt["manifest_path"]).read_text())
+    assert manifest["record_status"] == "failed"
+    assert manifest["acceptance"]["fetch"]["status"] == "ok"
+    assert cli.main([*args, "--overwrite"]) == 0
+    assert json.loads(capsys.readouterr().out)["target_satisfied"]
+    assert primary.read_bytes() == body.read_bytes()
 
 
 def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
@@ -515,11 +615,14 @@ def test_documented_shared_reading_batch_and_formula_receipts(
         from pathlib import Path
         from paper_fetch import cli
         from paper_fetch.cli import fetch_runner
+        from paper_fetch.service import PaperFetchFailure
         from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
 
         def fetch(query, **kwargs):
             with Path("acquired.txt").open("a") as out:
                 print(query, file=out)
+            if query == "10.1000/unavailable":
+                raise PaperFetchFailure("no_result", "Fixture paper unavailable.", doi=query)
             env = sample_envelope(modes={"article", "markdown"}, doi=query)
             losses = env.quality.semantic_losses
             if query.endswith("fallback"):
@@ -573,20 +676,28 @@ def test_documented_shared_reading_batch_and_formula_receipts(
     (tmp_path / "acquired.txt").write_text("")
     (tmp_path / "tasks.tsv").write_text(
         "alice\t10.1000/FALLBACK\nbob\t10.1000/missing\ncarol\t10.1000/MISSING\n"
-        "dave\t10.1000/zero\neve\tbad-doi\n"
+        "dave\t10.1000/zero\neve\t10.1000/unavailable\n"
     )
     commands.clear()
     monkeypatch.setattr(subprocess, "run", run)
     exec(example, {})
     assigned = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
-    assert commands == ["lookup", "fetch"]
-    assert sorted(Path("acquired.txt").read_text().splitlines()) == sorted(dois[1:])
-    assert [row["task"] for row in assigned] == ["alice", "bob", "carol", "dave"]
-    assert assigned[1]["body_path"] == assigned[2]["body_path"]
-    assert all(Path(row["body_path"]).is_file() for row in assigned)
+    assert commands == ["fetch"]
+    assert sorted(Path("acquired.txt").read_text().splitlines()) == sorted(
+        [*dois[1:], "10.1000/unavailable"]
+    )
+    assert [row["task"] for row in assigned] == ["alice", "bob", "carol", "dave", "eve"]
+    assert assigned[0]["reused_from_manifest"]
+    assert assigned[1]["output_paths"] == assigned[2]["output_paths"]
+    assert all(Path(row["body_path"]).is_file() for row in assigned[:4])
+    assert (
+        assigned[4]["error"]["status"] == "no_result"
+        and not assigned[4]["target_satisfied"]
+    )
     (batch,) = Path("papers").glob("batch.*")
-    assert json.loads((batch / "invalid_doi.jsonl").read_text())["query"] == "bad-doi"
     for receipt in map(json.loads, (batch / "receipts.jsonl").read_text().splitlines()):
+        if not receipt["target_satisfied"]:
+            continue
         verify(receipt)
         if receipt["doi"] == dois[-1]:
             # Old v3 manifests can omit the semantic loss counters entirely.
@@ -596,14 +707,16 @@ def test_documented_shared_reading_batch_and_formula_receipts(
             path.write_text(json.dumps(record))
     commands.clear()
     Path("tasks.tsv").write_text(
-        Path("tasks.tsv").read_text().replace("eve\tbad-doi\n", "")
+        Path("tasks.tsv").read_text().replace("eve\t10.1000/unavailable\n", "")
     )
     exec(example, {})
-    assert commands == ["lookup"]
-    for row in map(json.loads, capsys.readouterr().out.splitlines()):
-        assert Path(row["body_path"]).is_file()
+    assert commands == ["fetch"]
+    reassigned = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert all(Path(row["body_path"]).is_file() for row in reassigned)
+    assert reassigned[1]["body_path"] == reassigned[2]["body_path"]
     (second,) = set(Path("papers").glob("batch.*")) - {batch}
-    for hit in map(json.loads, (second / "lookup.jsonl").read_text().splitlines()):
+    for hit in map(json.loads, (second / "receipts.jsonl").read_text().splitlines()):
+        assert hit["reused_from_manifest"]
         assert (
             hit["acceptance"]["formula_fallback_count"],
             hit["acceptance"]["formula_missing_count"],

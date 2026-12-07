@@ -33,6 +33,7 @@ from ..capability_scope import (
 from ..config import build_runtime_env, resolve_cli_download_dir
 from ..delivery.batch_resume import load_resumable_record
 from ..delivery.fetch_cache import FetchCache
+from ..delivery.lookup import find_verified_reading_records
 from ..delivery.receipts import run_receipt_directory, target_satisfied
 from ..delivery.requests import FetchPaperRequest
 from ..delivery.supplementary_reuse import SupplementaryArchive
@@ -42,6 +43,7 @@ from ..manifest import (
     DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
     ManifestBuilderDependencies,
     ManifestRecord,
+    ManifestRequest,
     ManifestResumeSource,
     build_manifest_request_fingerprint,
 )
@@ -85,6 +87,7 @@ from .commands import (
     BatchFetchCommand,
     CliUsageError,
     FetchExecutionOptions,
+    FetchOutputConflict,
     OutputDirectoryError,
     OutputOverwriteRequired,
     SingleFetchCommand,
@@ -365,55 +368,56 @@ def _run_single_fetch_with_context(
     if plan.deliver_files:
         modes.update({"article", "markdown"})
     render_options = options.render_options()
-    overwrite = plan.overwrite
-    try:
-        cache_request, envelope = _load_cli_fetch_cache(
-            options, query=query, output_dir=output_dir, context=context
+    cache_request, envelope = _load_cli_fetch_cache(
+        options, query=query, output_dir=output_dir, context=context
+    )
+    if envelope is None and options.target == "supplementary":
+        _ensure_cli_query_auth(options, query=query, context=context)
+    cache_hit = envelope is not None
+    if envelope is None:
+        pipeline = FetchPipeline(fetch_paper)
+        request = FetchPipelineRequest(
+            query=query,
+            target=options.target,
+            modes=modes,
+            strategy=FetchStrategy(
+                allow_metadata_only_fallback=True,
+                asset_profile=options.asset_profile,
+                require_local_body_assets=options.require_local_body_assets,
+                require_full_size_body_assets=options.require_full_size_body_assets,
+            ),
+            render=render_options,
         )
-        if envelope is None and options.target == "supplementary":
-            _ensure_cli_query_auth(options, query=query, context=context)
-        cache_hit = envelope is not None
-        if envelope is None:
-            pipeline = FetchPipeline(fetch_paper)
-            request = FetchPipelineRequest(
-                query=query,
-                target=options.target,
-                modes=modes,
-                strategy=FetchStrategy(
-                    allow_metadata_only_fallback=True,
-                    asset_profile=options.asset_profile,
-                    require_local_body_assets=options.require_local_body_assets,
-                    require_full_size_body_assets=options.require_full_size_body_assets,
-                ),
-                render=render_options,
+        try:
+            envelope = pipeline.run(request, context=context)
+        except PaperFetchFailure as exc:
+            if (
+                options.target != "paper"
+                or exc.status != AUTH_REQUIRED
+                or exc.diagnostics.provider != "ams"
+            ):
+                raise
+            _ensure_cli_ams_auth(
+                options, context, site_failure=exc, auth_failures=auth_failures
             )
-            try:
-                envelope = pipeline.run(request, context=context)
-            except PaperFetchFailure as exc:
-                if (
-                    options.target != "paper"
-                    or exc.status != AUTH_REQUIRED
-                    or exc.diagnostics.provider != "ams"
-                ):
-                    raise
-                _ensure_cli_ams_auth(
-                    options, context, site_failure=exc, auth_failures=auth_failures
-                )
-                context.reset_request_deadline()
-                context.browser_deadline_monotonic = None
-                envelope = pipeline.run(request, context=context)
-        context.raise_if_cancelled()
-        if before_delivery is not None:
-            before_delivery(envelope)
-        if options.prefer_cache and not cache_hit:
-            FetchCache(
-                output_dir,
-                credential_scope=capability_scope_from_runtime_context(context),
-            ).write_fetch_envelope(
-                envelope, cache_request, commit_guard=context.commit_guard
-            )
-        context.report_progress("stage", stage="writing")
-        saved_markdown_path = None
+            context.reset_request_deadline()
+            context.browser_deadline_monotonic = None
+            envelope = pipeline.run(request, context=context)
+    context.raise_if_cancelled()
+    if before_delivery is not None:
+        before_delivery(envelope)
+    if options.prefer_cache and not cache_hit:
+        FetchCache(
+            output_dir,
+            credential_scope=capability_scope_from_runtime_context(context),
+        ).write_fetch_envelope(
+            envelope, cache_request, commit_guard=context.commit_guard
+        )
+    context.report_progress("stage", stage="writing")
+
+    saved_markdown_path = output_path = None
+    conflict = None
+    try:
         if plan.save_markdown_to_disk:
             context.raise_if_cancelled()
             saved_markdown_path = save_markdown_to_disk_for_target(
@@ -421,110 +425,69 @@ def _run_single_fetch_with_context(
                 output_dir=output_dir,
                 render=render_options,
                 request_label="--save-markdown",
-                overwrite=overwrite,
+                overwrite=plan.overwrite,
                 commit_guard=context.commit_guard,
             )
-    except FileExistsError as exc:
-        raise OutputOverwriteRequired(
-            f"{exc}; rerun with --overwrite after reviewing the existing output"
-        ) from exc
 
-    context.raise_if_cancelled()
-    if plan.primary_output_to_output_dir:
-        target = output_dir / _formatted_output_filename(
-            envelope,
-            output_format=plan.output_format,
-            fallback_query=query,
-        )
-        if plan.output_format == "markdown" and _same_output_path(
-            saved_markdown_path, target
-        ):
-            primary_output_path = target
-        else:
-            try:
-                primary_output_path = save_formatted_output_copy(
-                    envelope,
-                    output_dir=output_dir,
-                    output_format=plan.output_format,
-                    render=render_options,
-                    overwrite=overwrite,
-                    fallback_query=query,
-                    commit_guard=context.commit_guard,
-                )
-            except FileExistsError as exc:
-                raise OutputOverwriteRequired(
-                    f"{exc}; rerun with --overwrite after reviewing the existing output"
-                ) from exc
-        return SingleFetchResult(
-            envelope=envelope,
-            output_path=primary_output_path,
-            saved_markdown_path=saved_markdown_path,
-        )
-
-    markdown_override = (
-        rewrite_markdown_asset_links(
-            envelope.markdown or "",
-            envelope,
-            target_path=Path(plan.output),
-            render=render_options,
-        )
-        if plan.output != "-" and plan.output_format in {"markdown", "both"}
-        else None
-    )
-    serialized = serialize_envelope(
-        envelope,
-        output_format=plan.output_format,
-        markdown_override=markdown_override,
-    )
-    output_path: Path | None = None
-    if plan.save_output_copy:
-        target = output_dir / _formatted_output_filename(
-            envelope,
-            output_format=plan.output_format,
-            fallback_query=query,
-        )
-        if plan.output_format == "markdown" and _same_output_path(
-            saved_markdown_path, target
-        ):
-            output_path = target
-        else:
-            try:
+        context.raise_if_cancelled()
+        if plan.primary_output_to_output_dir or plan.save_output_copy:
+            target = output_dir / _formatted_output_filename(
+                envelope, output_format=plan.output_format, fallback_query=query
+            )
+            if plan.output_format == "markdown" and _same_output_path(
+                saved_markdown_path, target
+            ):
+                output_path = target
+            else:
                 output_path = save_formatted_output_copy(
                     envelope,
                     output_dir=output_dir,
                     output_format=plan.output_format,
                     render=render_options,
-                    overwrite=overwrite,
+                    overwrite=plan.overwrite,
                     fallback_query=query,
                     commit_guard=context.commit_guard,
                 )
-            except FileExistsError as exc:
-                raise OutputOverwriteRequired(
-                    f"{exc}; rerun with --overwrite after reviewing the existing output"
-                ) from exc
-    explicit_target = Path(plan.output)
-    if not (
-        plan.output != "-"
-        and plan.output_format == "markdown"
-        and _same_output_path(saved_markdown_path, explicit_target)
-    ):
-        try:
-            write_output(
-                serialized,
-                plan.output,
-                overwrite=overwrite,
-                commit_guard=context.commit_guard,
-            )
-        except FileExistsError as exc:
-            raise OutputOverwriteRequired(
-                f"{exc}; rerun with --overwrite after reviewing the existing output"
-            ) from exc
-    if plan.output != "-":
-        output_path = explicit_target
+
+        if not plan.primary_output_to_output_dir:
+            explicit_target = Path(plan.output)
+            if not (
+                plan.output != "-"
+                and plan.output_format == "markdown"
+                and _same_output_path(saved_markdown_path, explicit_target)
+            ):
+                markdown_override = (
+                    rewrite_markdown_asset_links(
+                        envelope.markdown or "",
+                        envelope,
+                        target_path=explicit_target,
+                        render=render_options,
+                    )
+                    if plan.output != "-" and plan.output_format in {"markdown", "both"}
+                    else None
+                )
+                serialized = serialize_envelope(
+                    envelope,
+                    output_format=plan.output_format,
+                    markdown_override=markdown_override,
+                )
+                write_output(
+                    serialized,
+                    plan.output,
+                    overwrite=plan.overwrite,
+                    commit_guard=context.commit_guard,
+                )
+            if plan.output != "-":
+                output_path = explicit_target
+    except FileExistsError as exc:
+        conflict = FetchOutputConflict(
+            f"{exc}; rerun with --overwrite after reviewing the existing output"
+        )
     return SingleFetchResult(
         envelope=envelope,
         output_path=output_path,
         saved_markdown_path=saved_markdown_path,
+        conflict=conflict,
     )
 
 
@@ -590,7 +553,7 @@ def _run_batch_item(
             before_delivery=before_delivery,
             auth_failures=auth_failures,
         )
-        if handoff is not None:
+        if handoff is not None and result.conflict is None:
             handoff()
     except Exception as exc:  # noqa: BLE001 - every batch input gets a terminal record.
         return CliFetchOutcome(
@@ -606,6 +569,7 @@ def _run_batch_item(
             started_at=started_at,
             completed_at=deps.clock(),
             result=result,
+            error=result.conflict,
             diagnostic_artifacts=tuple(
                 dict(entry) for entry in context.diagnostic_artifacts
             ),
@@ -781,17 +745,20 @@ def run_batch_fetch(
     assert pause_event is not None
     profile_queue_seconds = 0.0
     browser_execution_seconds = 0.0
+    browser_startup_seconds = 0.0
     slot_queue_seconds = 0.0
     duplicates_by_owner: dict[int, tuple[CliBatchItem, ...]] = {}
 
     def observe_browser_timing(data: Mapping[str, Any]) -> None:
         nonlocal profile_queue_seconds, browser_execution_seconds, slot_queue_seconds
+        nonlocal browser_startup_seconds
         with records_lock:
             if data.get("stage") in {"executing_browser", "profile_wait_finished"}:
                 profile_queue_seconds += data["queue_seconds"]
                 slot_queue_seconds += data.get("slot_queue_seconds", 0.0)
             elif data.get("stage") == "browser_finished":
                 browser_execution_seconds += data["execution_seconds"]
+                browser_startup_seconds += data.get("browser_startup_seconds", 0.0)
 
     with (
         RuntimeContext(
@@ -836,10 +803,43 @@ def run_batch_fetch(
                 if controlled:
                     progress.start_control()
 
+                parameters = _manifest_request_parameters(
+                    options, output_dir=output_dir
+                )
+
+                def complete_existing(
+                    item: CliBatchItem, previous: ManifestRecord, **updates: Any
+                ) -> None:
+                    with progress.lock:
+                        if progress.is_cancelled(item.index) or pause_event.is_set():
+                            return
+                        completed_at = deps.clock()
+                        record = previous.model_copy(
+                            update={
+                                "tool_version": effective_tool_version,
+                                "run_id": active_run_id,
+                                "record_id": deterministic_manifest_record_id(
+                                    active_run_id,
+                                    index=item.index,
+                                    attempt=item.attempt,
+                                ),
+                                "index": item.index,
+                                "attempt": item.attempt,
+                                "started_at": completed_at,
+                                "completed_at": completed_at,
+                                **updates,
+                            }
+                        )
+                        _write_cli_receipt(
+                            record,
+                            run_receipt_directory(output_dir, active_run_id)
+                            / str(item.index),
+                        )
+                        records[item.index] = progress.complete(
+                            item.index, lambda _: record
+                        )
+
                 if command.resume_run is not None:
-                    parameters = _manifest_request_parameters(
-                        options, output_dir=output_dir
-                    )
                     for item in items:
                         if cancel_event.is_set() or pause_event.is_set():
                             break
@@ -852,44 +852,68 @@ def run_batch_fetch(
                             ),
                             deps,
                         )
-                        if previous is None:
+                        if previous is not None:
+                            complete_existing(
+                                item,
+                                previous,
+                                resumed_from=ManifestResumeSource(
+                                    run_id=previous.run_id, record_id=previous.record_id
+                                ),
+                            )
+
+                if command.reuse_from and not pause_event.is_set():
+                    eligible = [
+                        item
+                        for item in items
+                        if item.index not in records
+                        and item.canonical_doi is not None
+                        and not progress.is_cancelled(item.index)
+                    ]
+                    historical = find_verified_reading_records(
+                        [
+                            item.canonical_doi
+                            for item in eligible
+                            if item.canonical_doi is not None
+                        ],
+                        command.reuse_from,
+                        include_refs=options.include_refs,
+                    )
+                    for item in eligible:
+                        hit = (
+                            historical.get(item.canonical_doi)
+                            if item.canonical_doi
+                            else None
+                        )
+                        if hit is None:
                             continue
-                        with progress.lock:
-                            if progress.is_cancelled(item.index):
-                                continue
-                            completed_at = deps.clock()
-                            record = previous.model_copy(
+                        previous, source_manifest = hit
+                        request = ManifestRequest(
+                            query=item.query, parameters=parameters
+                        )
+                        acceptance = previous.acceptance
+                        complete_existing(
+                            item,
+                            previous,
+                            request=request,
+                            request_fingerprint=build_manifest_request_fingerprint(
+                                request
+                            ),
+                            acceptance=acceptance.model_copy(
                                 update={
-                                    "tool_version": effective_tool_version,
-                                    "run_id": active_run_id,
-                                    "record_id": deterministic_manifest_record_id(
-                                        active_run_id,
-                                        index=item.index,
-                                        attempt=item.attempt,
-                                    ),
-                                    "attempt": item.attempt,
-                                    "started_at": completed_at,
-                                    "completed_at": completed_at,
-                                    "resumed_from": ManifestResumeSource(
-                                        run_id=previous.run_id,
-                                        record_id=previous.record_id,
+                                    "identity": acceptance.identity.model_copy(
+                                        update={"expected_doi": item.canonical_doi}
                                     ),
                                 }
-                            )
-                            _write_cli_receipt(
-                                record,
-                                run_receipt_directory(output_dir, active_run_id)
-                                / str(item.index),
-                            )
-
-                            def retained(
-                                _cancelled: bool, record: ManifestRecord = record
-                            ) -> ManifestRecord:
-                                return record
-
-                            records[item.index] = progress.complete(
-                                item.index, retained
-                            )
+                            ),
+                            output_artifacts=tuple(
+                                artifact
+                                for artifact in previous.output_artifacts
+                                if artifact.kind
+                                in {"reading_markdown", "section_index"}
+                            ),
+                            resumed_from=None,
+                            reused_from_manifest=str(source_manifest),
+                        )
 
                 def on_identity_completion(
                     event: BatchCompletionEvent[CliBatchItem, CliBatchItem],
@@ -1133,6 +1157,7 @@ def run_batch_fetch(
         scheduler_queue_seconds=scheduler_queue_seconds + slot_queue_seconds,
         profile_queue_seconds=profile_queue_seconds,
         browser_execution_seconds=browser_execution_seconds,
+        browser_startup_seconds=browser_startup_seconds,
         batch_results_path=str(requested_results_path.resolve()),
     )
     return exit_code_for_batch_results(ordered_records)
@@ -1207,7 +1232,7 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
         with progress.lock:
             if progress.is_cancelled(1):
                 raise RequestCancelledError("Request cancelled.")
-            if command.manifest:
+            if command.manifest and result.conflict is None:
                 _validate_single_manifest_target(command.manifest, result)
             record = _build_cli_manifest_record(
                 CliManifestBuildContext(
@@ -1224,9 +1249,15 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
                     completed_at=manifest_deps.clock(),
                 ),
                 result=result,
-                requested_manifest=command.manifest,
+                requested_manifest=command.manifest
+                if result.conflict is None
+                else None,
             )
             progress.complete(1, lambda _cancelled: record)
+        if result.conflict is not None:
+            sys.stderr.write(
+                json.dumps(_error_payload(result.conflict), ensure_ascii=False) + "\n"
+            )
         if (
             result.envelope.target == "supplementary"
             and result.envelope.supplementary is not None

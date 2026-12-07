@@ -15,6 +15,7 @@ from ..manifest import (
     parse_manifest_record,
     snapshot_output_artifact,
 )
+from ..workflow.acceptance import OverallAcceptanceStatus
 from ._scoped_fs import _scoped_file, read_scoped_file
 from .receipts import run_receipt_directory, target_satisfied
 
@@ -122,6 +123,8 @@ def load_resumable_record(
             record.run_id != run_id
             or record.index != index
             or record.request_fingerprint != fingerprint
+            or record.reused_from_manifest is not None
+            or record.acceptance.overall == OverallAcceptanceStatus.ACTION_REQUIRED
             or not target_satisfied(record)
         ):
             return None

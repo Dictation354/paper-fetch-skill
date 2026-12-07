@@ -24,6 +24,7 @@ from pydantic import (
 )
 
 from .models import AssetProfile, FetchEnvelope
+from .reason_codes import OUTPUT_CONFLICT
 from .tracing import TraceEvent
 from .utils import normalize_text
 from .workflow.acceptance import (
@@ -31,6 +32,8 @@ from .workflow.acceptance import (
     AssetAcceptanceSummary,
     FetchAcceptanceReport,
     FetchAcceptanceStatus,
+    OutputAcceptanceStatus,
+    OverallAcceptanceStatus,
     evaluate_fetch_acceptance,
 )
 
@@ -223,6 +226,7 @@ class ManifestRecord(_ManifestModel):
     error: ManifestError | None
     output_artifacts: tuple[ManifestOutputArtifact, ...]
     resumed_from: ManifestResumeSource | None = None
+    reused_from_manifest: str | None = None
 
     @model_validator(mode="after")
     def validate_derived_fields(self) -> ManifestRecord:
@@ -242,7 +246,10 @@ class ManifestRecord(_ManifestModel):
                 raise ValueError(
                     "failed/aborted records require their structured error"
                 )
-            if fetch_completed:
+            if fetch_completed and not (
+                self.record_status == ManifestRecordStatus.FAILED
+                and self.error.status == OUTPUT_CONFLICT
+            ):
                 raise ValueError("failed/aborted records cannot have completed fetch")
 
         return self
@@ -417,8 +424,6 @@ def build_manifest_record(
 ) -> ManifestRecord:
     """Build one immutable record without writing any file or manifest."""
 
-    if envelope is not None and error is not None:
-        raise ValueError("envelope and error are mutually exclusive")
     if envelope is None and error is None:
         raise ValueError("a completed envelope or structured error is required")
     if aborted and envelope is not None:
@@ -435,7 +440,20 @@ def build_manifest_record(
         if error is not None
         else None
     )
-    failure_code = _failure_code(manifest_error) if manifest_error is not None else None
+    output_conflict = (
+        envelope is not None
+        and manifest_error is not None
+        and manifest_error.status == OUTPUT_CONFLICT
+    )
+    if envelope is not None and manifest_error is not None and not output_conflict:
+        raise ValueError(
+            "envelope and error are mutually exclusive except for an output conflict"
+        )
+    failure_code = (
+        _failure_code(manifest_error)
+        if manifest_error is not None and not output_conflict
+        else None
+    )
     strategy_parameters = request.parameters.get("strategy")
     strategy_parameters = (
         strategy_parameters if isinstance(strategy_parameters, Mapping) else {}
@@ -480,7 +498,25 @@ def build_manifest_record(
         )
         for spec in output_artifacts
     )
-    if (
+    if output_conflict:
+        record_status = ManifestRecordStatus.FAILED
+        output_status = (
+            OutputAcceptanceStatus.PARTIAL
+            if any(
+                spec.kind.startswith("primary_") or spec.kind == "saved_markdown"
+                for spec in artifacts
+            )
+            else OutputAcceptanceStatus.MISSING
+        )
+        acceptance = acceptance.model_copy(
+            update={
+                "overall": OverallAcceptanceStatus.FAILED,
+                "output": acceptance.output.model_copy(
+                    update={"status": output_status}
+                ),
+            }
+        )
+    elif (
         envelope is not None
         and envelope.target == "supplementary"
         and acceptance.fetch.status != FetchAcceptanceStatus.OK

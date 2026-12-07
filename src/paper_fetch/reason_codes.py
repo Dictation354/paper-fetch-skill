@@ -8,6 +8,7 @@ NOT_CONFIGURED = "not_configured"
 NOT_SUPPORTED = "not_supported"
 RATE_LIMITED = "rate_limited"
 ERROR = "error"
+OUTPUT_CONFLICT = "output_conflict"
 ASSET_BYTES_PER_ASSET_EXCEEDED = "asset_bytes_per_asset_exceeded"
 ASSET_BYTES_TOTAL_EXCEEDED = "asset_bytes_total_exceeded"
 ASSET_CANCELLED = "asset_cancelled"
@@ -116,6 +117,7 @@ __all__ = [
     "OFFICIAL_FULL_SIZE_ACCESS_RESTRICTED",
     "OFFICIAL_FULL_SIZE_NOT_EXPOSED",
     "OK",
+    "OUTPUT_CONFLICT",
     "PARTIAL",
     "PDF_FALLBACK",
     "PUBLISHER_ACCESS_DENIED",

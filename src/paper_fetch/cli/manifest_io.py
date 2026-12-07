@@ -32,7 +32,7 @@ from ..manifest_writer import write_manifest_record
 from ..models.schema import FetchEnvelope, RenderOptions
 from ..providers.base import ProviderFailure
 from ..publication_dates import citation_date
-from ..reason_codes import ERROR
+from ..reason_codes import ERROR, OUTPUT_CONFLICT
 from ..service import PaperFetchFailure
 from ..utils import _extract_year, format_paper_stem, normalize_text
 from ..workflow.batch_routing import expected_doi_from_query
@@ -42,6 +42,7 @@ from ..workflow.rendering import (
 )
 from .commands import (
     FetchExecutionOptions,
+    FetchOutputConflict,
     ManifestTargetConflict,
     ManifestWriteError,
     OutputDirectoryError,
@@ -59,6 +60,7 @@ class SingleFetchResult:
     envelope: FetchEnvelope
     output_path: Path | None = None
     saved_markdown_path: Path | None = None
+    conflict: FetchOutputConflict | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -250,6 +252,8 @@ def save_formatted_output_copy(
 
 
 def _error_payload(error: Exception) -> dict[str, Any]:
+    if isinstance(error, FetchOutputConflict):
+        return {"status": OUTPUT_CONFLICT, "reason": str(error), "stage": "writing"}
     if isinstance(error, PaperFetchFailure):
         return {
             "status": error.status,
@@ -391,7 +395,7 @@ def _build_cli_manifest_record(
     plan = options.output_plan
     if result is not None:
         envelope = result.envelope
-        manifest_error = None
+        manifest_error = _error_payload(result.conflict) if result.conflict else None
         warnings: Sequence[str] | None = None
         trace = None
         candidate_count = 0
