@@ -8,6 +8,13 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.8 - 2026-12-07
+
+- Use `fetch --reuse-from DIR` to reuse verified full text from prior results directories in a batch and fetch the remaining papers. Receipts and manifests link to the source manifest.
+- Match unversioned arXiv DOIs to verified results for the same paper and return the actual version. Explicit version queries still require an exact match.
+- Preserve existing output files when newly fetched content differs. The `output_conflict` receipt links to the new snapshot. Use `--overwrite` to replace the existing files.
+- Report browser startup time in per-paper diagnostics and batch progress.
+
 ## 8.4.7 - 2026-12-06
 
 - Try AMS full text with the current browser profile before prompting for authentication. When the site requires authentication, interactive fetches verify the same profile and retry once. Non-interactive fetches report `auth_required`.
