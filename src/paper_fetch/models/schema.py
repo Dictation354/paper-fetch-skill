@@ -407,6 +407,9 @@ class SupplementaryResult:
     source_urls: list[str] = field(default_factory=list)
     discovery_status: SupplementaryDiscoveryStatus | None = None
     discovery_failures: list[dict[str, Any]] = field(default_factory=list)
+    operation: Literal["index", "download"] | None = None
+    transfers: list[dict[str, Any]] = field(default_factory=list)
+    discovery_ms: float | None = None
 
     @property
     def status(self) -> str:

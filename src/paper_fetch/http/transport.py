@@ -67,6 +67,17 @@ request_cancel_check: ContextVar[Callable[[], bool] | None] = ContextVar(
 request_timeout_limit: ContextVar[Callable[[], float] | None] = ContextVar(
     "paper_fetch_request_timeout_limit", default=None
 )
+buffered_read_progress: ContextVar[
+    tuple[
+        Callable[[Mapping[str, str]], None],
+        Callable[[int], None],
+    ]
+    | None
+] = ContextVar("paper_fetch_buffered_read_progress", default=None)
+
+buffered_retry_control: ContextVar[
+    tuple[Callable[[], bool], Callable[[RetryDecision], None]] | None
+] = ContextVar("paper_fetch_buffered_retry_control", default=None)
 
 DEFAULT_TIMEOUT_SECONDS = 20
 DEFAULT_POOL_NUM_POOLS = 16
@@ -259,6 +270,9 @@ class HttpStreamOptions:
     request_policy: HttpRequestPolicy | None = None
     on_content_length: Callable[[int | None], None] | None = None
     on_chunk: Callable[[int], None] | None = None
+    validate_response: Callable[[int, Mapping[str, str]], None] | None = None
+    claim_rate_retry: Callable[[], bool] | None = None
+    on_retry: Callable[[RetryDecision], None] | None = None
     on_response_headers: Callable[[str, Any], None] | None = None
     request_headers_provider: (
         Callable[[str, Mapping[str, str]], Mapping[str, str]] | None
@@ -824,7 +838,12 @@ class HttpTransport:
             yield
 
     def _read_response_body(
-        self, response: Any, limit: int, *, timeout: float
+        self,
+        response: Any,
+        limit: int,
+        *,
+        timeout: float,
+        on_chunk: Callable[[int], None] | None = None,
     ) -> bytes:
         if not isinstance(response, urllib3.HTTPResponse):
             return self._read_response_chunk(response, limit, timeout=timeout)
@@ -836,6 +855,8 @@ class HttpTransport:
             if not chunk:
                 break
             body.extend(chunk)
+            if on_chunk is not None:
+                on_chunk(len(chunk))
         return bytes(body)
 
     def _apply_retry_decision(
@@ -859,6 +880,7 @@ class HttpTransport:
         retry_state: RetryState,
         started_at: float,
         attempt: int,
+        on_retry: Callable[[RetryDecision], None] | None,
     ) -> None:
         is_timeout = isinstance(exc, TimeoutError) and not isinstance(
             exc, urllib3.exceptions.HTTPError | urllib.error.URLError
@@ -871,6 +893,8 @@ class HttpTransport:
             attempt=attempt,
             is_timeout=is_timeout,
         )
+        if on_retry is not None:
+            on_retry(decision)
         self._apply_retry_decision(
             decision,
             cooldown_key=config.cooldown_key,
@@ -884,8 +908,11 @@ class HttpTransport:
         error_body_mode: Literal["bounded", "preview"],
         retry_body_errors: bool,
         on_success: Callable[[_AttemptSuccessContext], _T],
+        claim_rate_retry: Callable[[], bool] | None = None,
+        on_retry: Callable[[RetryDecision], None] | None = None,
     ) -> _T:
         retry_state = config.build_retry_state()
+        retry_state.claim_rate_retry = claim_rate_retry
         attempt = 0
         redacted_url = redact_url_for_cache(config.url)
 
@@ -931,6 +958,7 @@ class HttpTransport:
                             retry_state=retry_state,
                             started_at=request_started_at,
                             attempt=attempt,
+                            on_retry=on_retry,
                         )
                         continue
                     except (BadStatusLine, InvalidURL) as exc:
@@ -990,6 +1018,8 @@ class HttpTransport:
                             started_at=request_started_at,
                             attempt=attempt,
                         )
+                        if on_retry is not None:
+                            on_retry(decision)
                         self._apply_retry_decision(
                             decision,
                             cooldown_key=config.cooldown_key,
@@ -1034,6 +1064,7 @@ class HttpTransport:
                             retry_state=retry_state,
                             started_at=request_started_at,
                             attempt=attempt,
+                            on_retry=on_retry,
                         )
                         continue
                 finally:
@@ -1081,11 +1112,17 @@ class HttpTransport:
                 max_response_bytes=config.response_limit,
                 url=str(cached_response.get("url") or config.url),
             )
+            if (progress := buffered_read_progress.get()) is not None:
+                progress[0](cached_response["headers"])
+                progress[1](len(cached_response["body"]))
             return cached_response
         self._check_cancelled()
 
         def consume_buffered(ctx: _AttemptSuccessContext) -> dict[str, Any]:
             response = ctx.pool_result.response
+            progress = buffered_read_progress.get()
+            if progress is not None:
+                progress[0](ctx.headers_map)
             payload = read_bounded_response_body(
                 response,
                 status_code=ctx.status_code,
@@ -1094,7 +1131,10 @@ class HttpTransport:
                 max_response_bytes=config.response_limit,
                 max_compressed_response_bytes=config.compressed_response_limit,
                 read_body=lambda limit: self._read_response_body(
-                    response, limit, timeout=config.timeout
+                    response,
+                    limit,
+                    timeout=config.timeout,
+                    on_chunk=progress[1] if progress is not None else None,
                 ),
             )
             set_cookie_values = list(_header_values(response.headers, "set-cookie"))
@@ -1121,11 +1161,14 @@ class HttpTransport:
                 }
             return response_payload
 
+        retries = buffered_retry_control.get()
         return self._execute_scheduled_request(
             config,
             error_body_mode="bounded",
             retry_body_errors=True,
             on_success=consume_buffered,
+            claim_rate_retry=retries[0] if retries is not None else None,
+            on_retry=retries[1] if retries is not None else None,
         )
 
     def stream_to_file(
@@ -1156,6 +1199,8 @@ class HttpTransport:
 
         def consume_stream(ctx: _AttemptSuccessContext) -> dict[str, Any]:
             response = ctx.pool_result.response
+            if options.validate_response is not None:
+                options.validate_response(ctx.status_code, ctx.headers_map)
             stats = stream_bounded_response_to_file(
                 destination,
                 request_url=config.url,
@@ -1196,6 +1241,8 @@ class HttpTransport:
             error_body_mode="preview",
             retry_body_errors=False,
             on_success=consume_stream,
+            claim_rate_retry=options.claim_rate_retry,
+            on_retry=options.on_retry,
         )
 
 

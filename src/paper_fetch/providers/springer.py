@@ -9,10 +9,10 @@ from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from contextvars import copy_context
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from time import monotonic, perf_counter
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 from bs4 import BeautifulSoup, Tag
 
@@ -23,6 +23,7 @@ from ..common_patterns import (
 )
 from ..config import build_publisher_user_agent
 from ..extraction.html.assets import html_asset_identity_key
+from ..extraction.html.assets.identity import html_asset_is_supplementary
 from ..extraction.html.assets.requester import (
     build_cookie_seeded_opener,
     request_with_opener,
@@ -58,13 +59,14 @@ from ..http import (
     HttpTransport,
     RequestErrorCategory,
     RequestFailure,
+    redact_url_for_diagnostics,
 )
 from ..http.transport import request_cancel_check, request_timeout_limit
 from ..markdown.images import render_markdown_image
 from ..metadata.types import ProviderMetadata
 from ..models import AssetProfile, article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
-from ..models.schema import Section
+from ..models.schema import Section, SupplementaryResult
 from ..page_diagnostics import PageDiagnosticRequest, capture_page_diagnostic
 from ..publisher_identity import normalize_doi, validate_extracted_identity
 from ..quality.access_boundary import propagate_paywall, raise_for_paywall
@@ -120,6 +122,7 @@ from ._pdf_common import (
     pdf_asset_output_dir,
     pdf_asset_profile_from_context,
     pdf_fetch_result_assets,
+    pdf_fetch_result_timings,
     pdf_fetch_result_warnings,
 )
 from ._pdf_fallback import PdfFallbackStrategy, PdfFetchFailure, fetch_pdf_over_http
@@ -149,6 +152,11 @@ from .base import (
     combine_provider_failures,
     map_request_failure,
     summarize_capability_status,
+)
+from .supplementary import (
+    finalize_supplementary_archive,
+    inspect_springer_landing,
+    supplementary_result_from_index,
 )
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["springer"]
@@ -214,6 +222,7 @@ class SpringerHtmlAttempt:
     asset_source_data_html: str = ""
     identity_evidence: dict[str, str | None] = field(default_factory=dict)
     trace: list[TraceEvent] = field(default_factory=list)
+    landing: LandingHtmlFetchResult | None = None
 
 
 @dataclass(frozen=True)
@@ -407,6 +416,7 @@ def _springer_html_payload_from_attempt(
     trace_events: list[TraceEvent],
     reason: str,
     extracted_assets: list[dict[str, Any]] | None = None,
+    supplementary: SupplementaryResult | None = None,
 ) -> RawFulltextPayload:
     content_type = _springer_response_content_type(attempt.response) or "text/html"
     return build_provider_payload(
@@ -419,7 +429,14 @@ def _springer_html_payload_from_attempt(
         markdown_text=attempt.markdown_text,
         body_sections=attempt.body_sections,
         merged_metadata=attempt.merged_metadata,
-        diagnostics=_springer_extraction_diagnostics_payload(attempt),
+        diagnostics={
+            **_springer_extraction_diagnostics_payload(attempt),
+            **(
+                {"springer_supplementary": asdict(supplementary)}
+                if supplementary is not None
+                else {}
+            ),
+        },
         reason=reason,
         extracted_assets=extracted_assets,
         warnings=list(attempt.warnings),
@@ -1360,6 +1377,7 @@ class SpringerClient(ProviderClient):
             asset_source_data_html=asset_source_data_html,
             identity_evidence=evidence,
             trace=trace,
+            landing=landing,
         )
 
     def _fetch_pdf_payload_from_html_attempt(
@@ -1402,6 +1420,18 @@ class SpringerClient(ProviderClient):
             context=context,
             fetcher=fetch_pdf_over_http,
         ).fetch(pdf_candidates)
+        supplementary = (
+            self._supplementary_from_attempt(attempt, context)
+            if effective_asset_profile == "all" and context is not None
+            else None
+        )
+        timings = pdf_fetch_result_timings(pdf_result)
+        pdf_diagnostics = getattr(pdf_result, "diagnostics", None)
+        if (
+            isinstance(pdf_diagnostics, Mapping)
+            and "candidate_transfers" in pdf_diagnostics
+        ):
+            timings["candidate_transfers"] = pdf_diagnostics["candidate_transfers"]
         return build_provider_payload(
             provider="springer",
             route_kind=PDF_FALLBACK,
@@ -1412,6 +1442,12 @@ class SpringerClient(ProviderClient):
             markdown_text=pdf_result.markdown_text,
             merged_metadata=attempt.merged_metadata,
             diagnostics={
+                "pdf_timings": timings,
+                **(
+                    {"springer_supplementary": asdict(supplementary)}
+                    if supplementary is not None
+                    else {}
+                ),
                 "site_family": attempt.site_family,
                 "route_profile": {
                     "provider": "springer",
@@ -1435,6 +1471,75 @@ class SpringerClient(ProviderClient):
             ],
         )
 
+    def _supplementary_from_attempt(
+        self,
+        attempt: SpringerHtmlAttempt,
+        context: RuntimeContext,
+        *,
+        html_assets: Sequence[Mapping[str, Any]] | None = None,
+    ) -> SupplementaryResult:
+        context.raise_if_cancelled()
+        started = perf_counter()
+        context.report_progress("stage", stage="supplementary_discovery")
+        assert context.artifact_store is not None
+        operation: Literal["index", "download"] = (
+            "download" if context.artifact_store.asset_download_dir else "index"
+        )
+        try:
+            if attempt.landing is None:
+                raise ProviderFailure(
+                    NO_RESULT,
+                    "No Springer landing page was available for material discovery.",
+                )
+            index = inspect_springer_landing(
+                self,
+                {**attempt.merged_metadata, "doi": attempt.normalized_doi},
+                attempt.landing,
+                context,
+            )
+            result = supplementary_result_from_index(index)
+
+            if html_assets is not None:
+                # Use the prepared HTML's validated visual assets alongside the
+                # publisher's file controls in their discovered order.
+                visual_assets = {
+                    html_asset_identity_key(asset): {
+                        **asset,
+                        "source_page_url": attempt.response_url,
+                    }
+                    for asset in html_assets
+                    if asset.get("kind") != "supplementary"
+                    and html_asset_is_supplementary(asset)
+                }
+                materials = []
+                for asset in result.assets:
+                    if asset.get("kind") == "supplementary":
+                        materials.append(asset)
+                    elif visual := visual_assets.pop(
+                        html_asset_identity_key(asset), None
+                    ):
+                        materials.append(visual)
+                result.assets = [*materials, *visual_assets.values()]
+                if result.discovery_complete:
+                    if result.assets:
+                        result.discovery_status = "complete"
+                    elif result.discovery_status == "complete":
+                        result.discovery_status = "empty"
+            if result.discovery_status == "empty" and html_assets is None:
+                # An abstract-only page can omit the material inventory.
+                result.discovery_complete = False
+                result.discovery_status = "incomplete"
+        except ProviderFailure as exc:
+            result = SupplementaryResult(
+                discovery_status="incomplete",
+                discovery_failures=[{"reason": exc.code, "message": exc.message}],
+                source_urls=[redact_url_for_diagnostics(attempt.response_url)],
+            )
+        result.operation = operation
+        result.discovery_ms = round((perf_counter() - started) * 1000, 3)
+        finalize_supplementary_archive(result, {})
+        return result
+
     def download_related_assets(
         self,
         doi: str,
@@ -1449,16 +1554,24 @@ class SpringerClient(ProviderClient):
         if output_dir is None or asset_profile == "none":
             return empty_asset_results()
         content = raw_payload.content
-        if (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            == PDF_FALLBACK
-        ):
-            return empty_asset_results()
-        article_assets = _filter_springer_assets_for_profile(
-            list(content.extracted_assets if content is not None else []),
-            asset_profile=asset_profile,
+        pdf = content.route_kind == PDF_FALLBACK
+        inventory = content.diagnostics.get("springer_supplementary")
+        supplementary = (
+            SupplementaryResult(**inventory)
+            if inventory is not None and asset_profile == "all"
+            else None
         )
-        if not article_assets:
+        if pdf and supplementary is None:
+            return empty_asset_results()
+        article_assets = (
+            []
+            if pdf
+            else _filter_springer_assets_for_profile(
+                list(content.extracted_assets if content is not None else []),
+                asset_profile=asset_profile,
+            )
+        )
+        if not article_assets and not pdf:
             html_text = _decoded_springer_html(
                 context,
                 content.body,
@@ -1483,6 +1596,13 @@ class SpringerClient(ProviderClient):
                 ),
                 asset_profile=asset_profile,
             )
+        if supplementary is not None:
+            existing = {html_asset_identity_key(asset) for asset in article_assets}
+            article_assets.extend(
+                asset
+                for asset in supplementary.assets
+                if html_asset_identity_key(asset) not in existing
+            )
         if not article_assets:
             return empty_asset_results()
         merged_metadata = (
@@ -1497,7 +1617,7 @@ class SpringerClient(ProviderClient):
             or normalize_text(str(metadata.get("title") or ""))
             or raw_payload.content.source_url
         )
-        return _springer_assets.download_assets_for_springer(
+        result = _springer_assets.download_assets_for_springer(
             self.transport,
             article_id=article_id,
             assets=article_assets,
@@ -1505,6 +1625,31 @@ class SpringerClient(ProviderClient):
             user_agent=self.user_agent,
             asset_profile=asset_profile,
             runtime_context=context,
+            **(
+                {"transfer_diagnostics": supplementary.transfers}
+                if supplementary is not None
+                else {}
+            ),
+        )
+        if supplementary is not None:
+            material_results = (
+                {
+                    key: [
+                        item
+                        for item in result[key]
+                        if html_asset_is_supplementary(item)
+                    ]
+                    for key in ("assets", "asset_failures")
+                }
+                if not pdf
+                else result
+            )
+            finalize_supplementary_archive(supplementary, material_results)
+            content.diagnostics["springer_supplementary"] = asdict(supplementary)
+        return (
+            result
+            if not pdf
+            else {"assets": [], "asset_failures": result["asset_failures"]}
         )
 
     def fetch_raw_fulltext(
@@ -1568,6 +1713,11 @@ class SpringerClient(ProviderClient):
                     trace_events=[fulltext_event("springer", "ok", route="html")],
                     reason="Downloaded full text from the Springer landing page HTML.",
                     extracted_assets=extracted_assets,
+                    supplementary=self._supplementary_from_attempt(
+                        attempt, runtime_context, html_assets=extracted_assets
+                    )
+                    if asset_profile == "all"
+                    else None,
                 )
             raise ProviderFailure(
                 _springer_html_failure_code(attempt.diagnostics.reason),
@@ -1613,6 +1763,9 @@ class SpringerClient(ProviderClient):
                     _springer_fulltext_failure_message(
                         html_message=html_failure.message,
                         pdf_message=exc.message,
+                    ),
+                    diagnostics=FailureDiagnostics(
+                        provider="springer", route="direct_pdf", details=exc.details
                     ),
                 ) from exc
 
@@ -1715,6 +1868,11 @@ class SpringerClient(ProviderClient):
                     trace_events=[fulltext_event("springer", "ok", route="html")],
                     reason="Downloaded full text from the Springer landing page HTML.",
                     extracted_assets=extracted_assets,
+                    supplementary=self._supplementary_from_attempt(
+                        attempt, context, html_assets=extracted_assets
+                    )
+                    if asset_profile == "all"
+                    else None,
                 )
                 provisional_article = self.to_article_model(
                     metadata,
@@ -1932,6 +2090,9 @@ class SpringerClient(ProviderClient):
                         html_message=html_failure.message,
                         pdf_message=exc.message,
                     ),
+                    diagnostics=FailureDiagnostics(
+                        provider="springer", route="direct_pdf", details=exc.details
+                    ),
                     trace=[
                         trace_event(
                             "fulltext",
@@ -1958,6 +2119,7 @@ class SpringerClient(ProviderClient):
                 missing_env=failure.missing_env,
                 warnings=state.warnings,
                 trace=state.events,
+                diagnostics=failure.diagnostics,
             )
 
         html_events = list(html_failure.trace)
@@ -1988,6 +2150,10 @@ class SpringerClient(ProviderClient):
             extend_unique(warnings, [exc.message])
             if prepared.provisional_article is not None:
                 provisional_article = prepared.provisional_article
+                if exc.diagnostics.details:
+                    provisional_article.diagnostics["pdf_failure"] = (
+                        exc.diagnostics.details
+                    )
                 if provisional_article.quality.content_kind == ABSTRACT_ONLY:
                     provisional_article = _finalize_springer_abstract_only_article(
                         provisional_article,
@@ -2050,6 +2216,19 @@ class SpringerClient(ProviderClient):
             provisional_article is None
             or provisional_article.quality.content_kind == FULLTEXT
         )
+
+    def finalize_fetch_result_article(
+        self,
+        article,
+        *,
+        raw_payload,
+        provisional_article=None,
+        finalize_warnings=None,
+    ):
+        for key in ("springer_supplementary", "pdf_timings"):
+            if key in raw_payload.content.diagnostics:
+                article.diagnostics[key] = raw_payload.content.diagnostics[key]
+        return article
 
     def asset_download_failure_warning(
         self, exc: ProviderFailure | RequestFailure | OSError
@@ -2270,8 +2449,9 @@ class SpringerClient(ProviderClient):
         return ProviderArtifacts(
             assets=[*list(artifacts.assets), *pdf_assets],
             asset_failures=list(artifacts.asset_failures),
-            allow_related_assets=False,
-            text_only=not pdf_assets,
+            allow_related_assets="springer_supplementary" in content.diagnostics,
+            text_only=not pdf_assets
+            and "springer_supplementary" not in content.diagnostics,
             skip_trace=[download_event("springer_assets_skipped_text_only")]
             if not pdf_assets
             else [],

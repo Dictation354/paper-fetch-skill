@@ -14,6 +14,7 @@ from uuid import uuid4
 from ....asset_budget import AssetBudget, AssetBudgetExceeded, current_asset_budget
 from ....http import HttpTransport, RequestFailure
 from ....http.headers import header_value
+from ....http.ranges import RangeDownloads
 from ....image_tools import (
     ImageConversionFailure,
     convert_source_image_path_to_png,
@@ -151,6 +152,8 @@ class AssetDownloadOptions:
     image_document_fetcher: ImageDocumentFetcher | None = None
     file_document_fetcher: FileDocumentFetcher | None = None
     asset_download_concurrency: int | None = None
+    range_downloads: RangeDownloads | None = None
+    transfer_diagnostics: list[dict[str, Any]] | None = None
     fetch_policy: AssetFetchPolicy = "browser_first"
     asset_budget: AssetBudget | None = None
     route_concurrency_cap: int | None = None
@@ -1249,6 +1252,12 @@ def download_assets(
         provider_name=provider_name,
         route_name=asset_route_name,
         path_converter=_active_path_converter,
+        range_downloads=active_options.range_downloads,
+        transfer_report=runtime_context.report_progress
+        if runtime_context is not None
+        and active_options.transfer_diagnostics is not None
+        else None,
+        transfer_diagnostics=active_options.transfer_diagnostics,
     )
     resolution_options = AssetResolutionOptions(
         transport=transport,
@@ -1294,6 +1303,8 @@ def download_assets(
         source_indices[index].append(i)
 
     def report_group(index, succeeded):
+        if active_options.range_downloads is not None:
+            active_options.range_downloads.file_finished()
         for source_index in source_indices[index]:
             report_assets(source_index, succeeded)
 

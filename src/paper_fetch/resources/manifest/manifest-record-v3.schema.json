@@ -215,6 +215,17 @@
         },
         "status": {
           "$ref": "#/$defs/AssetAcceptanceStatus"
+        },
+        "supplementary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SupplementaryAcceptance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -1056,6 +1067,68 @@
         }
       },
       "title": "SemanticLosses",
+      "type": "object"
+    },
+    "SupplementaryAcceptance": {
+      "properties": {
+        "discovered": {
+          "minimum": 0,
+          "title": "Discovered",
+          "type": "integer"
+        },
+        "discovery_complete": {
+          "title": "Discovery Complete",
+          "type": "boolean"
+        },
+        "discovery_status": {
+          "enum": [
+            "complete",
+            "empty",
+            "peer_review_only",
+            "incomplete"
+          ],
+          "title": "Discovery Status",
+          "type": "string"
+        },
+        "failed": {
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "identity_verified": {
+          "title": "Identity Verified",
+          "type": "boolean"
+        },
+        "local": {
+          "minimum": 0,
+          "title": "Local",
+          "type": "integer"
+        },
+        "not_archived": {
+          "minimum": 0,
+          "title": "Not Archived",
+          "type": "integer"
+        },
+        "operation": {
+          "enum": [
+            "index",
+            "download"
+          ],
+          "title": "Operation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "discovery_status",
+        "discovery_complete",
+        "identity_verified",
+        "discovered",
+        "local",
+        "failed",
+        "not_archived"
+      ],
+      "title": "SupplementaryAcceptance",
       "type": "object"
     }
   },

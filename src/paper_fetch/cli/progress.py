@@ -81,6 +81,14 @@ class FetchProgress:
                         f"{c['kind']} {c['completed']}/{c['total'] if c['total'] is not None else '?'} (failed {c['failed']})"
                         for c in counts
                     )
+                elif event == "transfer":
+                    total = (
+                        data["bytes_total"] if data["bytes_total"] is not None else "?"
+                    )
+                    detail = (
+                        f"{data['stage']} {data['url']} "
+                        f"{data['bytes_downloaded']}/{total} bytes ({data['status']})"
+                    )
                 elif event == "terminal":
                     record = data["record"]
                     acceptance = record["acceptance"]

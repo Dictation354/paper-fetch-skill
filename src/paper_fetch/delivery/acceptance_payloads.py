@@ -48,6 +48,11 @@ def compact_acceptance_payload(
                 "full_size": asset.full_size,
                 "failed": asset.failed,
                 "not_archived": asset.not_archived,
+                **(
+                    {"supplementary": asset.supplementary.model_dump(mode="json")}
+                    if asset.supplementary is not None
+                    else {}
+                ),
                 "issue_codes": list(asset.issue_codes),
             }
             if asset.requested

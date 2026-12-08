@@ -6,15 +6,18 @@ import contextlib
 import math
 import os
 import shutil
+import tempfile
 import time
 import urllib.parse
 import uuid
 from collections.abc import Callable, Iterator, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Literal, TypeAlias
 
 from ..artifacts import ArtifactStore
+from ..config import resolve_asset_download_concurrency
 from ..extraction.html.assets.requester import (
     cookie_header_for_url as _cookie_header_for_url,
 )
@@ -22,10 +25,13 @@ from ..extraction.html.shared import html_text_snippet, html_title_snippet
 from ..extraction.html.signals import detect_html_block, summarize_html
 from ..http import (
     DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+    DEFAULT_TRANSIENT_RETRIES,
     PDF_ACCEPT_HEADER,
     HttpRequestPolicy,
+    HttpStreamOptions,
     HttpTransport,
     RequestCancelledError,
+    RequestErrorCategory,
     RequestFailure,
     diagnostic_url_payload,
     provider_request_policy,
@@ -33,6 +39,14 @@ from ..http import (
     redact_url_for_diagnostics,
 )
 from ..http.headers import header_value
+from ..http.ranges import RangeDownloads, TransferProgress
+from ..http.transport import (
+    DEFAULT_RATE_LIMIT_RETRIES,
+    buffered_read_progress,
+    buffered_retry_control,
+    request_cancel_check,
+    request_timeout_limit,
+)
 from ..provider_catalog import compile_route_execution_policy_for_kind
 from ..quality.access_boundary import (
     propagate_paywall,
@@ -1495,6 +1509,79 @@ def fetch_pdf_with_browser(
     raise last_failure
 
 
+def _springer_pdf_response(
+    transport: HttpTransport,
+    url: str,
+    *,
+    headers: Mapping[str, str],
+    policy: HttpRequestPolicy,
+    deadline: float,
+    maximum_bytes: int,
+    context: RuntimeContext,
+    progress: TransferProgress,
+) -> dict[str, Any]:
+    concurrency = resolve_asset_download_concurrency(context.env)
+    timeout_token = request_timeout_limit.set(
+        lambda: min(deadline - time.monotonic(), context.remaining_seconds())
+    )
+    parent_cancel = request_cancel_check.get()
+    cancel_token = request_cancel_check.set(
+        lambda: context.cancelled or bool(parent_cancel and parent_cancel())
+    )
+    try:
+        if concurrency > 1 and isinstance(transport, HttpTransport):
+
+            def check_size(size: int | None) -> None:
+                if size is not None and size > maximum_bytes:
+                    raise RequestFailure(
+                        200,
+                        "PDF response exceeded the configured PDF limit.",
+                        url=redact_url_for_diagnostics(url),
+                        error_category=RequestErrorCategory.RESPONSE_TOO_LARGE,
+                    )
+
+            with (
+                ThreadPoolExecutor(max_workers=concurrency) as executor,
+                tempfile.TemporaryDirectory(
+                    prefix="paper-fetch-pdf-range-"
+                ) as directory,
+            ):
+                destination = Path(directory) / "article.pdf"
+                ranged = RangeDownloads(executor, concurrency).try_ranges(
+                    transport,
+                    url,
+                    destination,
+                    headers=headers,
+                    options=HttpStreamOptions(
+                        request_policy=policy, on_content_length=check_size
+                    ),
+                    progress=progress,
+                )
+                if ranged is not None:
+                    return {**ranged, "body": destination.read_bytes()}
+        progress_token = buffered_read_progress.set((progress.headers, progress.chunk))
+        retry_token = buffered_retry_control.set(
+            (progress.claim_rate_retry, progress.retry)
+        )
+        try:
+            return transport.request(
+                "GET",
+                url,
+                headers=headers,
+                timeout=policy.timeout_seconds,
+                retry_on_transient=True,
+                request_policy=replace(
+                    policy, transient_retries=progress.transient_retries_left
+                ),
+            )
+        finally:
+            buffered_retry_control.reset(retry_token)
+            buffered_read_progress.reset(progress_token)
+    finally:
+        request_cancel_check.reset(cancel_token)
+        request_timeout_limit.reset(timeout_token)
+
+
 def fetch_pdf_over_http(
     transport: HttpTransport,
     candidate_urls: list[str],
@@ -1528,6 +1615,8 @@ def fetch_pdf_over_http(
     last_failure: PdfFetchFailure | None = None
     timeout_details: Mapping[str, Any] | None = None
     download_ns = 0
+    candidate_transfers: list[dict[str, Any]] = []
+    springer = request.provider_name == "springer" and context is not None
 
     for attempt_index, url in enumerate(candidate_urls):
         try:
@@ -1548,16 +1637,54 @@ def fetch_pdf_over_http(
             max_compressed_response_bytes=maximum_pdf_bytes,
         )
         download_started_at = time.perf_counter_ns()
+        progress = None
         try:
-            response = transport.request(
-                "GET",
-                url,
-                headers=per_request_headers,
-                timeout=active_timeout,
-                retry_on_transient=True,
-                request_policy=request_policy,
-            )
+            if springer:
+                assert context is not None
+                context.report_progress("stage", stage="pdf_download")
+                progress = TransferProgress(
+                    url,
+                    "pdf_download",
+                    context.report_progress,
+                    rate_retries=(
+                        request_policy.rate_limit_retries
+                        if request_policy.rate_limit_retries is not None
+                        else DEFAULT_RATE_LIMIT_RETRIES
+                    ),
+                    transient_retries=(
+                        request_policy.transient_retries
+                        if request_policy.transient_retries is not None
+                        else DEFAULT_TRANSIENT_RETRIES
+                    ),
+                )
+                candidate_transfers.append(progress.diagnostics)
+                response = _springer_pdf_response(
+                    transport,
+                    url,
+                    headers=per_request_headers,
+                    policy=request_policy,
+                    deadline=request_deadline,
+                    maximum_bytes=maximum_pdf_bytes,
+                    context=context,
+                    progress=progress,
+                )
+            else:
+                response = transport.request(
+                    "GET",
+                    url,
+                    headers=per_request_headers,
+                    timeout=active_timeout,
+                    retry_on_transient=True,
+                    request_policy=request_policy,
+                )
         except RequestFailure as exc:
+            if progress is not None:
+                progress.diagnostics.update(
+                    http_status=exc.status_code,
+                    error_category=str(exc.error_category),
+                    final_url=redact_url_for_diagnostics(str(exc.url or url)),
+                )
+                progress.finish("failed")
             download_ns += time.perf_counter_ns() - download_started_at
             error_url = str(exc.url or url)
             raise_for_api_entitlement(
@@ -1583,7 +1710,7 @@ def fetch_pdf_over_http(
             _write_pdf_failure_html(
                 artifact_dir, exc.body, context=context, attempt_index=attempt_index
             )
-            failure_details = details or {"source_url": url}
+            failure_details = details or {"source_url": redact_url_for_diagnostics(url)}
             if time.monotonic() >= request_deadline:
                 timeout_details = failure_details
                 break
@@ -1595,6 +1722,8 @@ def fetch_pdf_over_http(
             continue
 
         download_ns += time.perf_counter_ns() - download_started_at
+        if progress is not None:
+            progress.finish("downloaded")
         try:
             _remaining_pdf_timeout_seconds(context, request_deadline, maximum=timeout)
         except PdfFetchFailure as exc:
@@ -1602,6 +1731,10 @@ def fetch_pdf_over_http(
             break
 
         final_url = str(response.get("url") or url)
+        if springer:
+            # Nature's cookie error parameters can vary on otherwise identical PDFs.
+            # Keep them out of the image filenames and durable source URL.
+            final_url = redact_url_for_diagnostics(final_url)
         raw_body = response.get("body") or b""
         body_bytes = bytes(raw_body) if isinstance(raw_body, bytes | bytearray) else b""
         response_headers = response.get("headers") or {}
@@ -1623,6 +1756,8 @@ def fetch_pdf_over_http(
         if not isinstance(raw_body, bytes | bytearray) or not looks_like_pdf_payload(
             content_type, body_bytes, final_url
         ):
+            if progress is not None:
+                progress.diagnostics["validation"] = "downloaded_file_not_pdf"
             _write_pdf_failure_html(
                 artifact_dir, body_bytes, context=context, attempt_index=attempt_index
             )
@@ -1639,7 +1774,11 @@ def fetch_pdf_over_http(
             )
             continue
 
+        conversion_started_at = time.perf_counter()
         try:
+            if springer:
+                assert context is not None
+                context.report_progress("stage", stage="pdf_conversion")
             result = _finalize_pdf_bytes_result(
                 pdf_bytes=body_bytes,
                 bytes_transport="http",
@@ -1658,26 +1797,43 @@ def fetch_pdf_over_http(
                 budget_seconds=timeout,
                 started_at=request_started_at,
                 deadline=request_deadline,
-                extra={"download_ms": round(download_ns / 1_000_000, 3)},
+                extra={
+                    "download_ms": round(download_ns / 1_000_000, 3),
+                    **(
+                        {"candidate_transfers": candidate_transfers} if springer else {}
+                    ),
+                },
             )
         except PdfFetchFailure as exc:
             propagate_paywall(exc)
+            if progress is not None:
+                progress.diagnostics.update(
+                    validation=exc.kind,
+                    conversion_ms=round(
+                        (time.perf_counter() - conversion_started_at) * 1000, 3
+                    ),
+                )
             if time.monotonic() >= request_deadline:
                 timeout_details = exc.details
                 break
             last_failure = exc
             continue
 
+    download_facts: dict[str, Any] = {"download_ms": round(download_ns / 1_000_000, 3)}
+    if springer:
+        download_facts["candidate_transfers"] = candidate_transfers
     if timeout_details is not None:
         raise _pdf_timeout_failure(
             timeout,
             request_started_at,
-            {**timeout_details, "download_ms": round(download_ns / 1_000_000, 3)},
+            {**timeout_details, **download_facts},
         )
     if last_failure is None:
         raise PdfFetchFailure(
             "empty_pdf_attempts", "No PDF fallback candidates were attempted."
         )
+    if springer:
+        last_failure.details.update(download_facts)
     raise last_failure
 
 

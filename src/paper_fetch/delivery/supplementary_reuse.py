@@ -51,7 +51,7 @@ def _article_files(assets, diagnostics):
 
 
 def supplementary_file_details(envelope, root):
-    if envelope.article:
+    if envelope.supplementary is None and envelope.article:
         summary = envelope.article.quality.asset_summary
         if summary.audited and summary.profile == "all":
             return _article_files(

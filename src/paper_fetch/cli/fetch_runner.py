@@ -286,6 +286,13 @@ def _load_cli_fetch_cache(
         include_refs=options.include_refs,
         max_tokens=options.max_tokens,
         prefer_cache=options.prefer_cache,
+        supplementary_operation=(
+            "index"
+            if options.artifact_mode == "none" or options.asset_profile == "none"
+            else "download"
+        )
+        if options.target == "supplementary" or options.asset_profile == "all"
+        else None,
     )
     if options.reuse_manifest:
         # Discover the current inventory even when the preset enables whole-result caching.
@@ -1258,12 +1265,6 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
             sys.stderr.write(
                 json.dumps(_error_payload(result.conflict), ensure_ascii=False) + "\n"
             )
-        if (
-            result.envelope.target == "supplementary"
-            and result.envelope.supplementary is not None
-            and result.envelope.supplementary.status not in {"complete", "degraded"}
-        ):
-            return 1
         return int(not target_satisfied(record))
     except Exception as exc:
         if output_dir is not None:

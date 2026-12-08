@@ -83,6 +83,11 @@ def request_cache_payload(request: FetchPaperRequest) -> dict[str, Any]:
         "strategy": request.strategy.cache_request_payload(),
         "include_refs": request.include_refs,
         "max_tokens": request.max_tokens,
+        **(
+            {"supplementary_operation": request.supplementary_operation}
+            if request.supplementary_operation is not None
+            else {}
+        ),
     }
 
 
@@ -151,6 +156,12 @@ def cached_request_matches(
         return False
     if cached_request.get("include_refs") != request.include_refs:
         return False
+    if (
+        cached_request.get("supplementary_operation") is not None
+        and request.supplementary_operation is not None
+        and cached_request["supplementary_operation"] != request.supplementary_operation
+    ):
+        return False
     max_tokens = cached_request.get("max_tokens")
     if isinstance(max_tokens, bool):
         return False
@@ -190,7 +201,6 @@ def cached_payload_satisfies_request(
             isinstance(materials, Mapping)
             and materials.get("discovery_complete")
             and materials.get("identity_verified")
-            and not materials.get("asset_failures")
             and (
                 "markdown" not in request.requested_modes()
                 or payload.get("markdown") is not None
@@ -253,23 +263,25 @@ def cached_envelope_satisfies_request(
 
     if request.target == "supplementary":
         result = envelope.supplementary
+        if result is None:
+            return False
+        operation = request.independent_material_operation()
+        if result.operation is not None and result.operation != operation:
+            return False
         try:
             acceptance = evaluate_fetch_acceptance(
                 envelope,
                 asset_profile="all",
                 requested_outputs=request.requested_modes(),
                 expected_doi=normalized_expected_doi,
+                supplementary_operation=operation,
             )
         except (ValueError, AssertionError):
             return False
         return bool(
             acceptance.provenance.status == ProvenanceAcceptanceStatus.COMPLETE
             and acceptance.output.status == OutputAcceptanceStatus.COMPLETE
-            and result
-            and result.discovery_complete
-            and result.identity_verified
-            and not result.asset_failures
-            and all(asset.get("path") for asset in result.assets)
+            and acceptance.supplementary_goal_satisfied(operation)
         )
     requested_modes = request.requested_modes()
     if "markdown" in requested_modes and not normalize_text(envelope.markdown):
@@ -315,6 +327,7 @@ def cached_envelope_satisfies_request(
         and acceptance.fetch.status == FetchAcceptanceStatus.OK
         and acceptance.output.status == OutputAcceptanceStatus.COMPLETE
         and acceptance.provenance.status == ProvenanceAcceptanceStatus.COMPLETE
+        and acceptance.supplementary_goal_satisfied(request.supplementary_operation)
     )
 
 
@@ -337,9 +350,7 @@ def _asset_integrity(
 def cached_envelope_assets_are_scoped(
     envelope: FetchEnvelope, download_dir: Path
 ) -> bool:
-    if envelope.target == "supplementary":
-        if envelope.supplementary is None:
-            return False
+    if envelope.supplementary is not None:
         for material in envelope.supplementary.assets:
             if not material.get("path"):
                 continue
@@ -352,7 +363,8 @@ def cached_envelope_assets_are_scoped(
             if opened is None:
                 return False
             material["path"] = str(opened[0])
-        return True
+    elif envelope.target == "supplementary":
+        return False
     article = envelope.article
     if article is None:
         return True
@@ -527,6 +539,21 @@ class FetchCache:
         ):
             return None
 
+        if request.target == "supplementary" and envelope.supplementary is not None:
+            envelope.supplementary.operation = request.independent_material_operation()
+        if (
+            is_pdf_article(envelope)
+            and envelope.article is not None
+            and envelope.article.assets
+        ):
+            from ..targeted_assets import context_from_envelope
+
+            images = context_from_envelope(envelope)
+            envelope.diagnostics.update(
+                image_index=images.assets,
+                image_source_url=images.source_url,
+                image_discovery_complete=images.discovery_complete,
+            )
         requested_modes = request.requested_modes()
         if "article" not in requested_modes:
             envelope.article = None

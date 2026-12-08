@@ -8,7 +8,8 @@ from collections.abc import Callable, Mapping
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, cast
+from urllib.parse import urlsplit
 
 from ....asset_budget import AssetBudget, AssetBudgetExceeded
 from ....http import (
@@ -16,6 +17,7 @@ from ....http import (
     DEFAULT_TRANSIENT_RETRIES,
     HttpRequestPolicy,
     HttpStreamOptions,
+    HttpTransport,
     RequestCancelledError,
     RequestFailure,
     is_retryable_network_error,
@@ -24,6 +26,7 @@ from ....http import (
     request_cancel_check,
 )
 from ....http.headers import header_value
+from ....http.ranges import RangeDownloads, TransferProgress
 from ....image_tools import convert_source_image_path_to_png
 from ....reason_codes import (
     ASSET_BYTES_PER_ASSET_EXCEEDED,
@@ -82,6 +85,10 @@ class AssetRequestContext:
     provider_name: str | None = None
     route_name: str | None = None
     path_converter: Callable[..., Any] = convert_source_image_path_to_png
+    range_downloads: RangeDownloads | None = None
+    transfer_report: Callable[..., None] | None = None
+    transfer_diagnostics: list[dict[str, Any]] | None = None
+    source_data: bool = False
 
     def for_asset(
         self,
@@ -89,9 +96,13 @@ class AssetRequestContext:
         asset: Mapping[str, Any],
     ) -> AssetRequestContext:
         output_subdir = kind.output_subdir(asset)
-        if output_subdir is None:
-            return self
-        return replace(self, staging_dir=self.staging_dir / output_subdir)
+        return replace(
+            self,
+            staging_dir=self.staging_dir / output_subdir
+            if output_subdir
+            else self.staging_dir,
+            source_data=asset.get("asset_kind") == "source_data",
+        )
 
 
 # Document fetchers share a two-argument protocol, including provider wrappers.
@@ -223,6 +234,19 @@ def stream_asset_candidate(
         if request_policy.retry_on_transient
         else 1
     )
+    progress = (
+        TransferProgress(
+            candidate_url,
+            "supplementary_download",
+            request_context.transfer_report,
+            rate_retries=request_policy.rate_limit_retries or 0,
+            transient_retries=max_stream_attempts - 1,
+        )
+        if request_context.transfer_report is not None
+        else None
+    )
+    if progress is not None and request_context.transfer_diagnostics is not None:
+        request_context.transfer_diagnostics.append(progress.diagnostics)
     for stream_attempt in range(max_stream_attempts):
         reservation = request_context.asset_budget.reserve()
         staging_path = unique_asset_staging_path(request_context.staging_dir)
@@ -231,24 +255,71 @@ def stream_asset_candidate(
         attempt_phase = (
             "direct_first_attempt" if stream_attempt == 0 else "direct_retry_attempt"
         )
+
+        def declare(size: int | None, reservation=reservation) -> None:
+            reservation.declare_content_length(size)
+            if progress is not None:
+                progress.start(size)
+
+        def consume(size: int, reservation=reservation) -> None:
+            reservation.consume(size)
+            if progress is not None:
+                progress.chunk(size)
+
+        options = HttpStreamOptions(
+            # Partial-body retries receive a fresh staging path and reservation.
+            retry_on_transient=False,
+            transient_retries=0,
+            request_policy=request_policy,
+            unlimited_stream_bytes=request_context.asset_budget.max_bytes_per_asset
+            is None,
+            on_content_length=declare,
+            on_chunk=consume,
+            claim_rate_retry=progress.claim_rate_retry
+            if progress is not None
+            else None,
+            on_retry=progress.retry if progress is not None else None,
+        )
         try:
-            raw_response = transport.stream_to_file(
-                "GET",
-                candidate_url,
-                staging_path,
-                headers=request_headers,
-                options=HttpStreamOptions(
-                    # Transient retries live in this layer so partial-body retries
-                    # receive a fresh exclusive staging path and reservation.
-                    retry_on_transient=False,
-                    transient_retries=0,
-                    request_policy=request_policy,
-                    unlimited_stream_bytes=request_context.asset_budget.max_bytes_per_asset
-                    is None,
-                    on_content_length=reservation.declare_content_length,
-                    on_chunk=reservation.consume,
-                ),
-            )
+            ranges = request_context.range_downloads
+            if ranges is not None:
+                assert progress is not None
+                raw_response = (
+                    ranges.try_ranges(
+                        cast(HttpTransport, transport),
+                        candidate_url,
+                        staging_path,
+                        headers=request_headers,
+                        options=replace(
+                            options,
+                            on_content_length=reservation.declare_content_length,
+                            on_chunk=reservation.consume,
+                        ),
+                        progress=progress,
+                    )
+                    if request_context.source_data
+                    or urlsplit(candidate_url).path.lower().endswith(".pdf")
+                    else None
+                )
+                if raw_response is None:
+                    reservation.reconcile_actual()
+                    raw_response = ranges.single(
+                        transport,
+                        candidate_url,
+                        staging_path,
+                        headers=request_headers,
+                        options=options,
+                    )
+            else:
+                raw_response = transport.stream_to_file(
+                    "GET",
+                    candidate_url,
+                    staging_path,
+                    headers=request_headers,
+                    options=options,
+                )
+            if progress is not None:
+                progress.finish("downloaded")
             if aip_figure:
                 attempt_timings[attempt_phase] = (
                     attempt_timings.get(attempt_phase, 0) + time.monotonic() - started
@@ -305,6 +376,8 @@ def stream_asset_candidate(
             return streamed
         except AssetBudgetExceeded:
             reservation.rollback()
+            if progress is not None:
+                progress.finish("failed")
             raise
         except RequestFailure as exc:
             reservation.rollback()
@@ -332,15 +405,28 @@ def stream_asset_candidate(
             retryable = is_retryable_network_error(exc) or is_transient_http_status(
                 exc.status_code
             )
-            if stream_attempt + 1 < max_stream_attempts and retryable:
+            delay = None
+            if progress is not None:
+                delay = progress.transient_retry(
+                    exc, backoff=request_policy.transient_backoff_base_seconds
+                )
+            elif stream_attempt + 1 < max_stream_attempts and retryable:
+                delay = request_policy.transient_backoff_base_seconds * (
+                    2**stream_attempt
+                )
+            if delay is not None:
                 retry_wait_seconds += _cancellable_retry_sleep(
-                    request_policy.transient_backoff_base_seconds * (2**stream_attempt),
+                    delay,
                     asset_budget=request_context.asset_budget,
                 )
                 continue
+            if progress is not None:
+                progress.finish("failed")
             raise
         except BaseException:
             reservation.rollback()
+            if progress is not None:
+                progress.finish("interrupted")
             raise
     assert last_failure is not None
     raise last_failure

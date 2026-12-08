@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
@@ -97,6 +97,7 @@ class RetryState:
     max_rate_limit_wait_seconds: int
     body_access_provider: str | None = None
     transient_attempts_made: int = 0
+    claim_rate_retry: Callable[[], bool] | None = None
 
     def decide_network_error(
         self,
@@ -206,6 +207,7 @@ class RetryState:
             )
             and rate_limit_wait_seconds is not None
             and rate_limit_wait_seconds <= self.max_rate_limit_wait_seconds
+            and (self.claim_rate_retry is None or self.claim_rate_retry())
         ):
             emit_structured_log(
                 logger,

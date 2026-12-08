@@ -18,7 +18,7 @@ from ..models import (
     Quality,
     SemanticLosses,
 )
-from ..models.schema import SupplementaryDiscoveryStatus
+from ..models.schema import SupplementaryDiscoveryStatus, SupplementaryResult
 from ..provider_catalog import (
     acquisition_matches_provider_route,
     compile_route_execution_policy,
@@ -182,6 +182,28 @@ class BodyAssetCounts(_AcceptanceModel):
         )
 
 
+class SupplementaryAcceptance(_AcceptanceModel):
+    operation: Literal["index", "download"]
+    discovery_status: SupplementaryDiscoveryStatus
+    discovery_complete: bool
+    identity_verified: bool
+    discovered: int = Field(ge=0)
+    local: int = Field(ge=0)
+    failed: int = Field(ge=0)
+    not_archived: int = Field(ge=0)
+
+    def satisfies(self, *, allow_empty: bool) -> bool:
+        return (
+            self.identity_verified
+            and self.discovery_complete
+            and (allow_empty or self.discovered > 0)
+            and (
+                self.operation == "index"
+                or (self.failed == 0 and self.not_archived == 0)
+            )
+        )
+
+
 class AssetAcceptanceSummary(_AcceptanceModel):
     """Structured asset facts accepted by the evaluator and asset audits."""
 
@@ -189,6 +211,9 @@ class AssetAcceptanceSummary(_AcceptanceModel):
     profile: AcceptanceAssetProfile = "unknown"
     audited: bool = False
     discovery_status: SupplementaryDiscoveryStatus | None = None
+    supplementary: SupplementaryAcceptance | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     expected: int | None = Field(default=None, ge=0)
     discovered: int = Field(default=0, ge=0)
     attempted: int = Field(default=0, ge=0)
@@ -261,6 +286,42 @@ class FetchAcceptanceReport(_AcceptanceModel):
 
     def to_json(self) -> str:
         return self.model_dump_json(indent=2)
+
+    def supplementary_goal_satisfied(
+        self, operation: Literal["index", "download"] | None = None
+    ) -> bool:
+        attached = self.target == "paper"
+        if attached and not (
+            self.asset.profile == "all"
+            and provider_for_source(self.provenance.source) == "springer"
+        ):
+            return True
+        summary = self.asset.supplementary
+        if summary is not None:
+            return (
+                (operation is None or summary.operation == operation)
+                and summary.satisfies(allow_empty=attached)
+                and (
+                    not attached
+                    or (
+                        self.asset.local_body_assets_satisfied
+                        and self.asset.full_size_body_assets_satisfied
+                    )
+                )
+            )
+        # Legacy independent records carry discovery and archive facts directly.
+        return bool(
+            not attached
+            and self.identity.status == IdentityAcceptanceStatus.RESOLVED
+            and self.asset.audited
+            and self.asset.discovered
+            and (
+                operation == "index"
+                or (
+                    self.asset.failed == 0 and self.asset.local == self.asset.discovered
+                )
+            )
+        )
 
 
 _ACTION_REQUIRED_CODES = frozenset(
@@ -952,6 +1013,7 @@ def evaluate_fetch_acceptance(
     canonical_landing_url: str | None = None,
     canonical_landing_verified: bool = False,
     canonical_landing_unique: bool = False,
+    supplementary_operation: Literal["index", "download"] | None = None,
 ) -> FetchAcceptanceReport:
     """Evaluate immutable fetch facts without network or provider work."""
 
@@ -965,8 +1027,14 @@ def evaluate_fetch_acceptance(
     if target == "supplementary":
         if envelope is not None:
             return _evaluate_supplementary_acceptance(
-                envelope, expected_doi=expected_doi, requested_outputs=requested_outputs
+                envelope,
+                expected_doi=expected_doi,
+                requested_outputs=requested_outputs,
+                operation=supplementary_operation,
             )
+        supplementary_operation = supplementary_operation or (
+            "index" if asset_profile == "none" else "download"
+        )
         asset_profile = "all"
         require_local_body_assets = require_full_size_body_assets = False
         if requested_outputs is not None:
@@ -1013,6 +1081,27 @@ def evaluate_fetch_acceptance(
         else _content_facet(envelope, quality)
     )
     asset = _asset_facet(summary, fetch_ok=fetch.status == FetchAcceptanceStatus.OK)
+    if target == "supplementary" or (
+        envelope is not None
+        and envelope.supplementary is not None
+        and summary.profile == "all"
+        and provider_for_source(resolved_source) == "springer"
+    ):
+        materials = _summarize_supplementary(
+            envelope.supplementary if envelope is not None else None,
+            supplementary_operation,
+        )
+        asset = asset.model_copy(
+            update={
+                "supplementary": materials,
+                **(
+                    {"status": AssetAcceptanceStatus.DEGRADED}
+                    if not materials.satisfies(allow_empty=True)
+                    and fetch.status == FetchAcceptanceStatus.OK
+                    else {}
+                ),
+            }
+        )
     output = _output_facet(envelope, requested_outputs)
     provenance = _provenance_facet(
         source=resolved_source,
@@ -1045,17 +1134,44 @@ def evaluate_fetch_acceptance(
     )
 
 
+def _summarize_supplementary(
+    result: SupplementaryResult | None, operation: Literal["index", "download"] | None
+) -> SupplementaryAcceptance:
+    if result is None:
+        result = SupplementaryResult()
+    local = sum(bool(asset.get("path")) for asset in result.assets)
+    return SupplementaryAcceptance(
+        operation=operation or result.operation or "download",
+        discovery_status=result.discovery_status
+        or (
+            ("complete" if result.assets else "empty")
+            if result.discovery_complete
+            else "incomplete"
+        ),
+        discovery_complete=result.discovery_complete,
+        identity_verified=result.identity_verified,
+        discovered=len(result.assets),
+        local=local,
+        failed=len(result.asset_failures),
+        not_archived=len(result.assets) - local,
+    )
+
+
 def _evaluate_supplementary_acceptance(
     envelope: FetchEnvelope,
     *,
     expected_doi: str | None,
     requested_outputs: Collection[AcceptanceOutputKind | str] | None,
+    operation: Literal["index", "download"] | None,
 ) -> FetchAcceptanceReport:
     result = envelope.supplementary
     assert result is not None
-    local = sum(bool(asset.get("path")) for asset in result.assets)
-    failed = len(result.asset_failures)
-    unarchived = sum(not asset.get("path") for asset in result.assets)
+    materials = _summarize_supplementary(result, operation)
+    local, failed, unarchived = (
+        materials.local,
+        materials.failed,
+        materials.not_archived,
+    )
     codes = tuple(
         dict.fromkeys(
             str(item.get("reason") or "asset_download_failure")
@@ -1078,11 +1194,12 @@ def _evaluate_supplementary_acceptance(
     )
     status = result.status
     completed = status in {"complete", "degraded"}
+    satisfied = materials.satisfies(allow_empty=False)
     asset_status = (
         AssetAcceptanceStatus.NOT_APPLICABLE
         if status == "no_result"
         else AssetAcceptanceStatus.COMPLETE
-        if status == "complete"
+        if satisfied
         else AssetAcceptanceStatus.DEGRADED
         if completed
         else AssetAcceptanceStatus.FAILED
@@ -1092,6 +1209,7 @@ def _evaluate_supplementary_acceptance(
         profile="all",
         audited=result.discovery_complete,
         discovery_status=result.discovery_status,
+        supplementary=materials,
         expected=len(result.assets) if result.discovery_complete else None,
         discovered=len(result.assets),
         attempted=min(len(result.assets), local + failed),
@@ -1101,7 +1219,10 @@ def _evaluate_supplementary_acceptance(
         remote_only_count=unarchived,
         failure_codes=codes,
         issue_codes=_normalized_codes(
-            [*codes, "asset_not_archived" if unarchived else None]
+            [
+                *codes,
+                "asset_not_archived" if unarchived else None,
+            ]
         ),
         status=asset_status,
     )
@@ -1131,7 +1252,7 @@ def _evaluate_supplementary_acceptance(
         else OverallAcceptanceStatus.FAILED
         if not completed or missing
         else OverallAcceptanceStatus.COMPLETE
-        if status == "complete" and provenance_complete
+        if satisfied and provenance_complete
         else OverallAcceptanceStatus.DEGRADED
     )
     return FetchAcceptanceReport(

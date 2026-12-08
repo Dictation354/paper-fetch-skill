@@ -401,12 +401,19 @@ def _build_cli_manifest_record(
         candidate_count = 0
         artifacts = _manifest_output_artifacts(options, result)
         if plan.deliver_files:
-            local_paths = (
-                (asset.path for asset in envelope.article.assets)
-                if envelope.article is not None
-                else (asset.get("path") for asset in envelope.supplementary.assets)
-                if envelope.supplementary is not None
-                else ()
+            local_paths = dict.fromkeys(
+                [
+                    *(
+                        (asset.path for asset in envelope.article.assets)
+                        if envelope.article
+                        else ()
+                    ),
+                    *(
+                        (asset.get("path") for asset in envelope.supplementary.assets)
+                        if envelope.supplementary
+                        else ()
+                    ),
+                ]
             )
             artifacts += tuple(
                 ManifestOutputArtifactSpec(path=str(path), kind="local_asset")

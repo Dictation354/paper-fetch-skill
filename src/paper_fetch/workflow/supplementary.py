@@ -138,12 +138,15 @@ def fetch_supplementary(query, *, strategy, context, modes, resolve_paper_fn):
         if client is None:
             continue
         try:
+            output_dir = (
+                context.artifact_store.asset_download_dir
+                if strategy.asset_profile != "none"
+                else None
+            )
             result, acquisition = client.fetch_supplementary(
                 doi,
                 metadata,
-                context.artifact_store.asset_download_dir
-                if strategy.asset_profile != "none"
-                else None,
+                output_dir,
                 context=context,
             )
         except ProviderFailure as exc:
@@ -161,6 +164,7 @@ def fetch_supplementary(query, *, strategy, context, modes, resolve_paper_fn):
             if exc.code != NOT_SUPPORTED:
                 raise failure(exc, provider=name) from exc
             continue
+        result.operation = "download" if output_dir is not None else "index"
         trace.append(trace_event("supplementary", name, "success", code=result.status))
         context.fetch_trace = trace
         return FetchEnvelope(

@@ -117,6 +117,16 @@ class ManifestRequest(_ManifestModel):
     query: str
     parameters: dict[str, JsonValue] = Field(default_factory=dict)
 
+    @property
+    def supplementary_operation(self) -> Literal["index", "download"] | None:
+        artifact_mode = self.parameters.get("artifact_mode")
+        strategy = self.parameters.get("strategy")
+        if artifact_mode == "none" or (
+            isinstance(strategy, Mapping) and strategy.get("asset_profile") == "none"
+        ):
+            return "index"
+        return "download" if artifact_mode else None
+
     @field_validator("query")
     @classmethod
     def validate_query(cls, value: str) -> str:
@@ -487,6 +497,7 @@ def build_manifest_record(
         expected_doi=expected_doi,
         title=title,
         source=source or getattr(supplementary_error, "provider", None),
+        supplementary_operation=request.supplementary_operation,
     )
     effective_started_at = started_at or deps.clock()
     effective_completed_at = completed_at or deps.clock()

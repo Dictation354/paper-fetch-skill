@@ -136,3 +136,148 @@ def test_early_release_retains_public_sections_after_pdf_failure(monkeypatch):
     assert link["href"] in restored.to_ai_markdown(
         asset_profile="all", max_tokens="full_text"
     )
+
+
+@pytest.mark.parametrize("abstract_variant", [False, True])
+def test_materials_keep_article_scope_through_html_and_pdf_delivery(
+    abstract_variant, tmp_path
+):
+    import json
+    from pathlib import Path
+    from urllib.parse import urljoin
+
+    from paper_fetch.delivery.receipts import save_reading_artifacts
+    from paper_fetch.manifest import build_manifest_record
+    from paper_fetch.models import RenderOptions
+    from paper_fetch.models.codec import envelope_from_payload
+    from paper_fetch.targeted_assets import (
+        context_from_envelope,
+        context_from_manifest,
+        fetch_selected_assets,
+    )
+    from paper_fetch.workflow.rendering import build_fetch_envelope
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.golden_criteria import golden_criteria_asset
+    from tests.support._paper_fetch_support import http_response
+
+    doi = "10.1038/s43247-024-01295-w"
+    fixture = golden_corpus_fixture_for_doi(doi)
+    url = fixture.source_url
+    html = golden_criteria_asset(doi, "original.html").read_bytes()
+    soup = BeautifulSoup(html, "lxml")
+    controls = soup.select("article [data-test='supp-info-link']")
+    assert [control["data-track-label"] for control in controls] == [
+        "peer review file",
+        "supplementary information",
+    ]
+    expected = [
+        urljoin(url, control["href"])
+        for control in controls
+        if control["data-track-label"] == "supplementary information"
+    ]
+    record, original_pdf = _record(doi, "original.pdf")
+    pdf_url = record["requested_url"]
+    pdf_response = _response(record, original_pdf)
+    pdf_response["url"] = pdf_url + "?error=cookies_not_supported&code=fixture-state"
+    attachment_bytes = b"%PDF-1.4\nAttachment delivery test body\n"
+    if abstract_variant:
+        # Change only the accepted body region of the captured landing page.
+        soup.select_one("article .main-content").clear()
+        html = str(soup).encode()
+    transport = FixtureHtmlTransport(
+        {
+            url: http_response(url, html, "text/html"),
+            pdf_url: pdf_response,
+            expected[0]: http_response(
+                expected[0], attachment_bytes, "application/pdf"
+            ),
+        }
+    )
+    metadata = {
+        "doi": doi,
+        "title": fixture.title,
+        "landing_page_url": url,
+        "fulltext_links": [{"url": pdf_url, "content_type": "application/pdf"}],
+    }
+    client = SpringerClient(transport, {})
+    # The archived HTML verifies the controls. The attachment response is synthetic.
+    with RuntimeContext(
+        env={},
+        transport=transport,
+        artifact_mode="markdown-assets" if abstract_variant else "none",
+        download_dir=tmp_path,
+    ) as context:
+        result = client.fetch_result(
+            doi,
+            metadata,
+            tmp_path,
+            asset_profile="all",
+            artifact_store=context.artifact_store,
+            context=context,
+        )
+
+    assert result.content.route_kind == ("pdf_fallback" if abstract_variant else "html")
+    envelope = build_fetch_envelope(
+        result.article,
+        modes={"article", "markdown"},
+        render=RenderOptions(asset_profile="all"),
+    )
+    restored = envelope_from_payload(envelope.to_dict())
+    materials = restored.supplementary
+    assert materials.discovery_complete and materials.identity_verified
+    assert [asset["url"] for asset in materials.assets] == expected
+    assert [asset["source_page_url"] for asset in materials.assets] == [url]
+    assert materials.operation == ("download" if abstract_variant else "index")
+    assert restored.markdown == envelope.markdown
+    artifacts = save_reading_artifacts(tmp_path / "reading", envelope=restored)
+    paths = {item.kind: Path(item.path) for item in artifacts}
+    index = paths["supplementary_index"].read_text()
+    assert expected[0] in index and controls[0]["href"] not in index
+    if not abstract_variant:
+        assert all(not asset.get("path") for asset in materials.assets)
+        return
+
+    assert restored.article.sections[0].text == result.content.markdown_text
+    assert result.content.source_url == pdf_url
+    assert result.content.markdown_text in restored.markdown
+    assert Path(materials.assets[0]["path"]).read_bytes() == attachment_bytes
+    assert expected[0] not in restored.markdown
+    images = json.loads(paths["image_index"].read_text())["assets"]
+    assert len(images) == len(result.article.assets) > 1
+    assert len({image["asset_id"] for image in images}) == len(images)
+    body_lines = paths["reading_markdown"].read_text().splitlines()
+    for image in images:
+        assert image["source_url"] == result.content.source_url
+        for position in image["body_positions"]:
+            assert body_lines[position["line"] - 1][
+                position["column"] - 1 :
+            ].startswith("![")
+    cached_payload = envelope.to_dict()
+    cached_payload["diagnostics"]["image_index"] = images[:1]
+    cached = envelope_from_payload(cached_payload)
+    assert [image["asset_id"] for image in context_from_envelope(cached).assets] == [
+        image["asset_id"] for image in images
+    ]
+    manifest = build_manifest_record(
+        tool_version="test",
+        index=1,
+        attempt=1,
+        query=doi,
+        request_parameters={"strategy": {"asset_profile": "all"}},
+        envelope=restored,
+        asset_profile="all",
+        output_artifacts=artifacts,
+    )
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(manifest.model_dump_json())
+    selected = images[-1]
+    fetched = fetch_selected_assets(
+        context_from_manifest(manifest_path),
+        asset_ids=[selected["asset_id"]],
+        output_dir=str(tmp_path / "selected"),
+        before_network=lambda: pytest.fail("Indexed local PNG needed network access"),
+    )
+    assert (
+        Path(fetched["results"][0]["path"]).read_bytes()
+        == Path(selected["path"]).read_bytes()
+    )

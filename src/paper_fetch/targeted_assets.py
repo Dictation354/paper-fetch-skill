@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
 
+from .acquisition import is_pdf_article
 from .artifacts import ArtifactStore
 from .config import resolve_asset_download_concurrency
 from .extraction.html import decode_html
@@ -48,7 +49,10 @@ def asset_urls(asset: Mapping[str, Any]) -> set[str]:
 
 
 def image_index(
-    assets: Sequence[Mapping[str, Any]], *, article_identity: str = ""
+    assets: Sequence[Mapping[str, Any]],
+    *,
+    article_identity: str = "",
+    pdf: bool = False,
 ) -> list[dict[str, Any]]:
     """Index source objects and attach uniquely identifiable model/file records."""
     result: list[dict[str, Any]] = []
@@ -62,11 +66,13 @@ def image_index(
         if not asset.get("url") and asset.get("link"):
             asset["url"] = asset["link"]
         kind = str(asset.get("kind") or asset.get("asset_type") or "").lower()
-        urls = asset_urls(asset)
+        urls = {str(asset["url"])} if pdf and asset.get("url") else asset_urls(asset)
         if kind not in IMAGE_KINDS or (not urls and not asset.get("path")):
             continue
         asset["kind"] = kind
-        anchor = asset.get("anchor_key") or asset.get("key")
+        anchor = (
+            asset.get("url") if pdf else asset.get("anchor_key") or asset.get("key")
+        )
         index = keyed.get((kind, anchor)) if anchor else None
         if not anchor:
             candidates = [by_url[kind, url] for url in urls if (kind, url) in by_url]
@@ -83,9 +89,8 @@ def image_index(
             digest = json.dumps(
                 [article_identity, kind, identity], ensure_ascii=False
             ).encode()
-            asset.setdefault(
-                "asset_id", "img_" + hashlib.sha256(digest).hexdigest()[:20]
-            )
+            if pdf or not asset.get("asset_id"):
+                asset["asset_id"] = "img_" + hashlib.sha256(digest).hexdigest()[:20]
             result.append(asset)
         else:
             existing = result[index]
@@ -152,7 +157,7 @@ class AssetContext:
 
 def _representation(content: ProviderContent) -> str | None:
     if content.route_kind == "pdf_fallback" or "pdf" in content.content_type:
-        return None
+        return "pdf"
     if "html" in content.content_type or content.route_kind == "html":
         return "html"
     if "xml" in content.content_type or content.route_kind == "xml":
@@ -200,7 +205,9 @@ def discover_content_images(
             )
             assets.sort(key=lambda item: int(item.get("source_order", len(html))))
     indexed = image_index(
-        assets, article_identity=article_identity or content.source_url
+        assets,
+        article_identity=article_identity or content.source_url,
+        pdf=_representation(content) == "pdf",
     )
     if provider == "science":
         extraction = content.diagnostics.get("extraction") or {}
@@ -350,12 +357,15 @@ def capture_asset_context(
         )
     except (HtmlExtractionFailure, XmlParseFailure):
         assets = image_index(
-            content.extracted_assets, article_identity=article.doi or content.source_url
+            content.extracted_assets,
+            article_identity=article.doi or content.source_url,
+            pdf=_representation(content) == "pdf",
         )
         complete = False
     assets = image_index(
         [*assets, *(asdict(asset) for asset in article.assets)],
         article_identity=article.doi or content.source_url,
+        pdf=_representation(content) == "pdf",
     )
     state = AssetContext(
         doi=article.doi,
@@ -382,6 +392,7 @@ def context_from_envelope(envelope: Any) -> AssetContext:
 
     metadata = envelope.article.metadata if envelope.article else envelope.metadata
     details = asdict(metadata) if metadata else {}
+    pdf = is_pdf_article(envelope.article or envelope)
     assets = image_index(
         [
             *envelope.diagnostics.get("image_index", []),
@@ -393,6 +404,7 @@ def context_from_envelope(envelope: Any) -> AssetContext:
         ],
         article_identity=envelope.doi
         or envelope.diagnostics.get("image_source_url", ""),
+        pdf=pdf,
     )
     return AssetContext(
         doi=envelope.doi,
@@ -400,11 +412,16 @@ def context_from_envelope(envelope: Any) -> AssetContext:
         or provider_for_source(envelope.source)
         or envelope.source,
         source_url=envelope.diagnostics.get("image_source_url")
+        or (assets[0].get("source_url") if pdf and assets else None)
         or details.get("landing_page_url")
         or "",
         metadata=details,
+        route_kind="pdf" if pdf else "html",
         assets=assets,
-        discovery_complete=bool(envelope.diagnostics.get("image_discovery_complete")),
+        discovery_complete=bool(
+            envelope.diagnostics.get("image_discovery_complete")
+            or (pdf and envelope.article and envelope.article.assets)
+        ),
     )
 
 

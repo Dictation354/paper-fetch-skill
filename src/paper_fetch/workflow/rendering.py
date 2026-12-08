@@ -21,6 +21,7 @@ from ..models.markdown import (
     replace_markdown_image_url,
     replace_markdown_images,
 )
+from ..models.schema import SupplementaryResult
 from ..publication_dates import citation_date
 from ..reason_codes import FULLTEXT, METADATA_ONLY
 from ..tracing import (
@@ -466,13 +467,18 @@ def build_fetch_envelope(
         else None
     )
     metadata = article.metadata if "metadata" in modes else None
+    diagnostics = dict(article.diagnostics)
+    inventory = diagnostics.pop("springer_supplementary", None)
     envelope = FetchEnvelope(
         doi=article.doi,
         source=public_source_for_article(article),
         acquisition=article.acquisition,
         trace=list(trace or article.trace),
         quality=article.quality,
-        diagnostics=dict(article.diagnostics),
+        diagnostics=diagnostics,
+        supplementary=SupplementaryResult(**inventory)
+        if inventory is not None
+        else None,
         article=article if "article" in modes else None,
         markdown=markdown,
         metadata=metadata,

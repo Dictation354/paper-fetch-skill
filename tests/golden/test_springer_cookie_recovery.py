@@ -217,7 +217,7 @@ def test_springer_supplementary_cli_discovery_replays_official_scope(
             "--output-dir",
             str(tmp_path),
         ]
-    ) == (0 if expected_assets else 1)
+    ) == (0 if discovery_status == "complete" and expected_assets else 1)
     receipt = json.loads(capsys.readouterr().out)
     manifest = parse_manifest_record(
         json.loads(Path(receipt["manifest_path"]).read_text())

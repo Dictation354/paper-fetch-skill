@@ -4654,6 +4654,12 @@
         "scope": "Independent Springer table pages, shared HTTP admission and ordered rendering over controlled local HTTP."
       }
     },
+    "tests/integration/test_springer_range_download.py": {
+      "default": {
+        "kind": "infrastructure",
+        "scope": "Springer attachment ranges, request limits, byte integrity, single-connection fallback and cancellation over controlled local HTTP."
+      }
+    },
     "tests/integration/test_supplementary.py": {
       "default": {
         "kind": "infrastructure",

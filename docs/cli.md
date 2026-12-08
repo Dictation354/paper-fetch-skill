@@ -37,7 +37,7 @@ fetch 默认为 temporary_read。完整 Markdown、逐篇 schema-v3 manifest、�
 
 `status` 表示任务生命周期，`target_satisfied` 与退出码共用目标满足判断。`error` 无异常时为 null，有异常时投影 status、reason、provider、route、stage、http_status、retryable 及可用的 code，并脱敏。顶层原因码包含去重后的资产验收 issue/failure codes。
 
-完整 trace 和验收细节保存在 manifest 与诊断文件。完整正文落盘后，常规 `diagnostics.json` 保留 `body_path`、正文计数和验收信号。`--artifact-mode all` 同时保留脱敏后的 `body_metrics.text` 和 `body_metrics.abstract_text`。取得全文（包括降级全文）退出 0；仅摘要、元数据或失败退出 1，保留结果；参数错误退出 2。Springer 的受限交付可在同一 Markdown 中包含已核实的公开段落或附录。回执的 `acceptance.has_fulltext` 仍为 `false`，退出码为 1。正文截断标记不表示本地 reader 已读取的范围。
+完整 trace 和验收细节保存在 manifest 与诊断文件。完整正文落盘后，常规 `diagnostics.json` 保留 `body_path`、正文计数和验收信号。`--artifact-mode all` 同时保留脱敏后的 `body_metrics.text` 和 `body_metrics.abstract_text`。默认正文目标取得全文（包括降级全文）时退出 0。Springer 使用 `--asset-profile all` 时，退出 0 还需要随文材料通过验收。仅摘要、元数据或失败退出 1，并保留结果。参数错误退出 2。Springer 的受限交付可在同一 Markdown 中包含已核实的公开段落或附录，此时 `acceptance.has_fulltext` 为 `false`。正文截断标记不表示本地 reader 已读取的范围。
 
 正文抓取尝试后仍无法取得书目证据时，元数据回退路径返回 `error.status=no_result` 和 `error.error_category=bibliographic_identity_unverified`。输入中的 DOI 保留在 `identity.expected_doi`，`identity.status` 为 `unavailable`，`acquisition` 为 `null`。来源尝试保留在逐篇 manifest 的 `trace` 中。
 
@@ -152,7 +152,9 @@ paper-fetch fetch --target supplementary --query DOI --reuse-manifest /path/to/m
 
 续传时，`--reuse-manifest` 接受同 DOI 的单篇附件 manifest，或已审计全部资产的正文 manifest。工具重新发现当前附件清单，按文件核对 SHA-256，只下载缺失、损坏或无校验记录的项。跨目录时将核验通过的文件复制到新输出目录。若在原目录更新已有 Markdown，按现有覆盖规则显式传入 `--overwrite`。
 
-独立获取附件、Source Data、Extended Data 或媒体。仅 `--target supplementary` 默认下载附件，三个抓取预设均使用 `asset_profile=all`、`artifact_mode=markdown-assets`，显式参数优先。随正文取材料用 `--asset-profile all`。显式 `--asset-profile none` 或 `--artifact-mode none` 仅保留发现结果。通过 acceptance.asset_summary 的 local、not_archived、failed 及实际文件，区分仅发现链接、部分下载、完整下载。附件任务根据其统一验收结果判断退出状态。
+独立获取附件、Source Data、Extended Data 或媒体。仅 `--target supplementary` 默认下载附件，三个抓取预设均使用 `asset_profile=all`、`artifact_mode=markdown-assets`，显式参数优先。随正文取材料用 `--asset-profile all`。独立附件任务可用 `--asset-profile none` 或 `--artifact-mode none` 仅索引。回执的 `acceptance.asset_summary.supplementary` 提供 `operation`（`index` 或 `download`）、发现状态和已落盘、失败、未归档数量。独立索引完成同篇发现且有材料时退出 0。下载需要完整归档才退出 0，部分归档仍交付文件和清单。
+
+Springer 正文使用 `--asset-profile all` 时同时验收正文和随文材料。可信空清单可满足随文材料目标。回退到正文 PDF 时复用已取得的同篇 HTML 发现材料，回执的 `supplementary_index_path` 指向独立清单。PDF 提取的 PNG 可从 `image_index_path` 查看各自的 `asset_id` 和正文行号，再用原 manifest 定向获取。
 
 独立附件任务在 v3 manifest 的 `acceptance.asset` 和 v2 回执的 `acceptance.asset_summary` 中可提供 `discovery_status`。`complete` 表示完成发现且有合格材料，`empty` 表示确认无附件，`peer_review_only` 表示官方附件区只有规则排除的同行评审文件，`incomplete` 表示发现未能完成。旧 manifest 和旧缓存缺字段时按未知处理。`empty` 和 `peer_review_only` 的获取结果为 `no_result`。
 
@@ -167,6 +169,8 @@ paper-fetch fetch --target supplementary --query DOI --reuse-manifest /path/to/m
 `resolve` 和 `check` 当前仅解析 `--progress {auto,text,jsonl,none}`，stdout 始终为 JSONL。`check` 的探测遇到 HTTP 或网络失败时，`probe_failures` 记录 `provider`、`stage`、`http_status`、`error_category` 和 `retryable`。
 
 `fetch --progress {auto,text,jsonl,none}` 将进度写到 stderr。JSONL 进度的 `protocol_version=1`，以 `run_id/index` 标识事件。`--control-stdin` 要求 `--progress jsonl`，stdin 逐行接收 JSON 命令。
+
+Springer 的 `pdf_download`、`pdf_conversion` 和 `supplementary_discovery` 阶段会在 stderr 显示。PDF 和附件传输的 JSONL `transfer` 事件包含脱敏 URL、`bytes_downloaded`、`bytes_total` 和传输状态。诊断保留候选 URL、分段、重试及下载和转换耗时。
 
 ```json
 {"protocol_version":1,"run_id":"<run_id>","command":"cancel","index":1}

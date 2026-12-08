@@ -12,7 +12,6 @@ from string import ascii_letters, digits
 from typing import Any
 from uuid import UUID
 
-from ..acquisition import is_pdf_article
 from ..artifacts import ArtifactStore
 from ..manifest import (
     ManifestOutputArtifact,
@@ -308,7 +307,7 @@ def save_reading_artifacts(
     if envelope is not None:
         state = context_from_envelope(envelope)
         assets = state.assets
-        if markdown and not is_pdf_article(envelope.article):
+        if markdown:
             assets = _image_body_positions(assets, markdown, body=body)
         # These descriptors are sufficient for selective downloads; never persist browser seeds.
         index = store.write_json_file(
@@ -327,6 +326,19 @@ def save_reading_artifacts(
         artifacts.append(
             ManifestOutputArtifactSpec(path=str(index.resolve()), kind="image_index")
         )
+        if envelope.target == "paper" and envelope.supplementary is not None:
+            from ..workflow.supplementary import render_supplementary_index
+
+            materials = store.write_text_file(
+                directory / "supplementary.md",
+                render_supplementary_index(envelope.supplementary),
+            )
+            artifacts.append(
+                ManifestOutputArtifactSpec(
+                    path=str(materials.resolve()),
+                    kind="supplementary_index",
+                )
+            )
     from .supplementary_reuse import supplementary_file_details
 
     files = (
@@ -337,6 +349,14 @@ def save_reading_artifacts(
     supplementary_clicks = (
         _supplementary_click_diagnostics(envelope) if envelope is not None else []
     )
+    material_failures = (
+        [
+            *envelope.supplementary.discovery_failures,
+            *envelope.supplementary.asset_failures,
+        ]
+        if envelope is not None and envelope.supplementary is not None
+        else []
+    )
     diagnostics = store.write_json_file(
         directory / "diagnostics.json",
         public_diagnostics(
@@ -346,6 +366,25 @@ def save_reading_artifacts(
                 "diagnostics": {
                     **envelope.diagnostics,
                     **({"supplementary_files": files} if files else {}),
+                    **(
+                        {"supplementary_failures": material_failures}
+                        if material_failures
+                        else {}
+                    ),
+                    **(
+                        {
+                            "supplementary_discovery_ms": envelope.supplementary.discovery_ms
+                        }
+                        if envelope.supplementary is not None
+                        and envelope.supplementary.discovery_ms is not None
+                        else {}
+                    ),
+                    **(
+                        {"supplementary_transfers": envelope.supplementary.transfers}
+                        if envelope.supplementary is not None
+                        and envelope.supplementary.transfers
+                        else {}
+                    ),
                     **(
                         {"supplementary_clicks": supplementary_clicks}
                         if supplementary_clicks
@@ -468,6 +507,11 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
         ),
         "diagnostic_paths": paths("diagnostic"),
         "image_index_path": next(iter(paths("image_index")), None),
+        **(
+            {"supplementary_index_path": material_paths[0]}
+            if (material_paths := list(paths("supplementary_index")))
+            else {}
+        ),
         "section_index_path": (
             str(Path(sections.path).expanduser().resolve()) if sections else None
         ),
@@ -488,9 +532,14 @@ def target_satisfied(record: ManifestRecord) -> bool:
         or record.acceptance.identity.status == IdentityAcceptanceStatus.MISMATCH
     ):
         return False
-    if record.acceptance.target == "supplementary":
-        return record.acceptance.fetch.status.value == "ok"
-    return record.acceptance.content.has_fulltext
+    acceptance = record.acceptance
+    if not acceptance.supplementary_goal_satisfied(
+        record.request.supplementary_operation
+    ):
+        return False
+    if acceptance.target == "supplementary":
+        return acceptance.fetch.status.value == "ok"
+    return acceptance.content.has_fulltext
 
 
 __all__ = [

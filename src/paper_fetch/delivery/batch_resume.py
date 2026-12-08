@@ -136,18 +136,6 @@ def load_resumable_record(
             or not asset.full_size_body_assets_satisfied
         ):
             return None
-        if record.acceptance.target == "supplementary":
-            # A downloadable inventory is reusable once discovery was audited
-            # and the files requested by the original run were delivered.
-            strategy = parameters["strategy"]
-            assert isinstance(strategy, dict)
-            if not asset.audited or (
-                parameters["artifact_mode"] != "none"
-                and strategy["asset_profile"] != "none"
-                and (asset.failed or asset.local != asset.discovered)
-            ):
-                return None
-
         required = {
             "reading_markdown",
             "section_index",
@@ -156,6 +144,8 @@ def load_resumable_record(
         }
         if parameters["save_markdown"]:
             required.add("saved_markdown")
+        if record.acceptance.target == "paper" and asset.supplementary is not None:
+            required.add("supplementary_index")
         kinds = {artifact.kind for artifact in record.output_artifacts}
         if not required <= kinds:
             return None

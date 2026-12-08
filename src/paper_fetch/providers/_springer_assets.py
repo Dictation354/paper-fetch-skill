@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 import urllib.parse
 from collections.abc import Mapping
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
+from pathlib import Path
 from typing import Any
 
 from bs4 import BeautifulSoup, Tag
@@ -35,6 +39,8 @@ from ..extraction.html.parsing import choose_parser
 from ..extraction.html.semantics import normalize_section_title
 from ..extraction.html.shared import ordered_image_scope, source_selector
 from ..http.headers import header_value
+from ..http.ranges import RangeDownloads
+from ..http.transport import HttpTransport
 from ..utils import normalize_text
 from ._html_asset_engine import (
     HtmlAssetExtractionPolicy,
@@ -622,6 +628,7 @@ def download_assets_for_springer(
     user_agent: str,
     asset_profile="all",
     runtime_context: Any | None = None,
+    transfer_diagnostics: list[dict[str, Any]] | None = None,
 ):
     asset_download_concurrency = resolve_asset_download_concurrency(
         getattr(runtime_context, "env", None)
@@ -666,20 +673,58 @@ def download_assets_for_springer(
             runtime_context=runtime_context,
         ),
     )
-    supplementary_result = download_assets(
-        SUPPLEMENTARY_KIND,
-        transport,
-        article_id=article_id,
-        assets=supplementary_assets,
-        output_dir=output_dir,
-        user_agent=user_agent,
-        asset_profile=asset_profile,
-        options=AssetDownloadOptions(
-            asset_download_concurrency=asset_download_concurrency,
-            provider_name="springer",
-            runtime_context=runtime_context,
-        ),
+    concurrency = (
+        runtime_context.asset_budget.effective_concurrency(asset_download_concurrency)
+        if runtime_context is not None
+        else asset_download_concurrency
     )
+    with (
+        ThreadPoolExecutor(max_workers=concurrency)
+        if supplementary_assets
+        and concurrency > 1
+        and isinstance(transport, HttpTransport)
+        and runtime_context is not None
+        else nullcontext()
+    ) as executor:
+        supplementary_result = download_assets(
+            SUPPLEMENTARY_KIND,
+            transport,
+            article_id=article_id,
+            assets=supplementary_assets,
+            output_dir=output_dir,
+            user_agent=user_agent,
+            asset_profile=asset_profile,
+            options=AssetDownloadOptions(
+                asset_download_concurrency=asset_download_concurrency,
+                provider_name="springer",
+                runtime_context=runtime_context,
+                range_downloads=RangeDownloads(
+                    executor, concurrency, parallel_files=len(supplementary_assets)
+                )
+                if executor
+                else None,
+                transfer_diagnostics=transfer_diagnostics
+                if transfer_diagnostics is not None
+                else [],
+            ),
+        )
+    if transfer_diagnostics is not None:
+        verified = []
+        for asset in supplementary_result["assets"]:
+            try:
+                with Path(asset["path"]).open("rb") as stream:
+                    asset["sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
+            except OSError:
+                supplementary_result["asset_failures"].append(
+                    SUPPLEMENTARY_KIND.failure_template(
+                        asset,
+                        asset["download_url"],
+                        reason="The local supplementary file could not be verified.",
+                    )
+                )
+            else:
+                verified.append(asset)
+        supplementary_result["assets"] = verified
     return {
         "assets": [
             *list(body_result.get("assets") or []),

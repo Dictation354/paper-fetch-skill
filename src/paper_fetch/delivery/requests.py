@@ -41,6 +41,12 @@ class FetchPaperRequest(BaseModel):
     max_tokens: int | Literal["full_text"] = "full_text"
     prefer_cache: bool = False
     save_markdown: bool = False
+    supplementary_operation: Literal["index", "download"] | None = None
+
+    def independent_material_operation(self) -> Literal["index", "download"]:
+        return self.supplementary_operation or (
+            "index" if self.strategy.asset_profile == "none" else "download"
+        )
 
     def requested_modes(self) -> set[str]:
         modes = set(self.modes)

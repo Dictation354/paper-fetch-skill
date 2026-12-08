@@ -238,6 +238,35 @@ def test_target_cache_isolation_has_explicit_request_target():
     )
 
 
+def test_legacy_index_cache_is_reusable_for_index_without_an_archive(tmp_path):
+    result = envelope([{"url": URL + "/support.csv"}])
+    cache = FetchCache(tmp_path)
+    legacy_request = FetchPaperRequest(
+        query=DOI,
+        target="supplementary",
+        prefer_cache=True,
+    )
+    cache.write_fetch_envelope(result, legacy_request)
+    with RuntimeContext(env={}) as context:
+        resolver = mock.Mock(side_effect=AssertionError)
+        index = cache.load_fetch_envelope(
+            legacy_request.model_copy(update={"supplementary_operation": "index"}),
+            resolve_paper_fn=resolver,
+            context=context,
+        )
+        assert index.supplementary.operation == "index"
+        assert (
+            cache.load_fetch_envelope(
+                legacy_request.model_copy(
+                    update={"supplementary_operation": "download"}
+                ),
+                resolve_paper_fn=resolver,
+                context=context,
+            )
+            is None
+        )
+
+
 def test_arxiv_ancillary_is_independent_of_html_pdf_and_source_archive():
     from tests.support.arxiv_browser_replay import replay_client
 

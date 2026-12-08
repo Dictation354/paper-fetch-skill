@@ -38,6 +38,16 @@ def supplementary_server(monkeypatch, request):
                 body, content_type = b"a,b\n1,2\n", "text/csv"
             elif self.path == "/empty":
                 body, content_type = html_page(doi, links="").encode(), "text/html"
+            elif self.path == "/partial":
+                body = html_page(
+                    doi,
+                    links=links
+                    + '<section id="supplementary-material"><a href="/missing.csv">Supplementary data 2</a></section>',
+                ).encode()
+                content_type = "text/html"
+            elif self.path == "/missing.csv":
+                self.send_error(404)
+                return
             else:
                 body, content_type = html_page(doi, links=links).encode(), "text/html"
             self.send_response(200)
@@ -139,6 +149,10 @@ def test_cli_single_downloads_only_material_and_writes_index(
     receipt = json.loads(capsys.readouterr().out)
     assert receipt["target_satisfied"] and receipt["error"] is None
     assert receipt["acceptance"]["asset"] == "complete"
+    assert (
+        receipt["acceptance"]["asset_summary"]["supplementary"]["operation"]
+        == "download"
+    )
     outputs = list(tmp_path.glob("*_supplementary.json"))
     assert len(outputs) == 1
     payload = json.loads(outputs[0].read_text())
@@ -292,8 +306,51 @@ def test_cli_explicit_download_restrictions_preserve_links(
         ]
     )
     receipt = json.loads(capsys.readouterr().out)
-    assert code == int(not receipt["target_satisfied"])
+    assert code == 0 and receipt["target_satisfied"]
+    assert (
+        receipt["acceptance"]["asset_summary"]["supplementary"]["operation"] == "index"
+    )
     assert receipt["error"] is None
     assert receipt["acceptance"]["asset_summary"]["not_archived"] == 1
     assert "asset_not_archived" in receipt["warning_codes"]
     assert calls == ["/article"]
+
+
+def test_cli_partial_download_preserves_files_and_index(
+    supplementary_server, tmp_path, capsys
+):
+    metadata, calls = supplementary_server
+    metadata["landing_page_url"] = metadata["landing_page_url"].replace(
+        "/article", "/partial"
+    )
+    assert (
+        cli.main(
+            [
+                "fetch",
+                "--query",
+                metadata["doi"],
+                "--target",
+                "supplementary",
+                "--output-dir",
+                str(tmp_path),
+                "--format",
+                "json",
+            ]
+        )
+        == 1
+    )
+    receipt = json.loads(capsys.readouterr().out)
+    assert not receipt["target_satisfied"]
+    summary = receipt["acceptance"]["asset_summary"]["supplementary"]
+    assert (summary["operation"], summary["discovery_status"]) == (
+        "download",
+        "complete",
+    )
+    assert (summary["local"], summary["failed"], summary["not_archived"]) == (1, 1, 1)
+    payload = json.loads(Path(receipt["output_paths"][0]).read_text())
+    assert (
+        Path(payload["supplementary"]["assets"][0]["path"]).read_bytes()
+        == b"a,b\n1,2\n"
+    )
+    assert "/missing.csv" in Path(receipt["body_path"]).read_text()
+    assert sorted(calls) == ["/missing.csv", "/partial", "/support.csv"]

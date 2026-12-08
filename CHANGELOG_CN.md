@@ -8,6 +8,12 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.10 - 2026-12-08
+
+- Springer 和 Nature 的附件可并行下载。符合条件的 Springer 正文 PDF、补充 PDF 和 Source Data 支持并行分段传输。服务端无法提供一致的文件版本时，回退到单连接下载。
+- 显示 Springer 下载进度，在诊断中记录分段、重试以及 PDF 下载和转换耗时。
+- 回执和清单区分补充材料索引与下载。Springer 正文使用 `--asset-profile all` 时同时验收随文材料的归档情况。正文回退到 PDF 时可复用已核实文章页发现的材料，并在图片索引中列出本地提取的图片。
+
 ## 8.4.9 - 2026-12-07
 
 - Scrapling 升至 0.5.3，AMS 的 Byparr 依赖升至 InvisiblePlaywright 0.62.0 和 Invisible Core 72.86.0。若曾为旧版 InvisiblePlaywright 设置 `INVPW_TRUE_HEADLESS`，请取消设置。

@@ -569,6 +569,7 @@ CLI、Python API 当前默认值如下：
 #### 资产调度与资源边界
 
 - 通用 HTML figure 与 supplementary 复用现有 assets 状态机。默认 worker 上限由 `PAPER_FETCH_ASSET_DOWNLOAD_CONCURRENCY` 控制，为 `4`、最小 `1`；各 route 可进一步收紧。正文资源 direct 单次超时为 `20` 秒。有效并发取配置值、单篇资产预算和路线上限的最小值，同主机请求还受 HTTP 主机限额约束。
+- Springer 正文 PDF、补充 PDF 和 Source Data 在 HEAD 确认至少 4 MiB、支持字节范围且提供强 ETag 时可分段传输。附件批次的普通 GET 与 Range GET 共用并发额度。版本变化或拒绝字节范围时使用单连接下载。`PAPER_FETCH_ASSET_DOWNLOAD_CONCURRENCY=1` 直接使用单连接路径。
 - Springer/Nature（正文和 Extended Data 图共用）、Copernicus、PLOS、Frontiers、Oxford Academic 的独立 HTTP 资产上限为 4。Elsevier XML 的 `object_assets` 首轮直链上限为 4，失败对象单路重试；ScienceDirect HTML 使用页面提供的 CDN 图片链接。
 - 全部 15 个浏览器正文来源的整篇抓取与 `fetch-assets` 共用图片下载策略。每篇最多同时发起 4 个 HTTP 请求，包括同主机的首批正文图、表格图片和公式位图。HTTP 成功即落盘；本轮 HTTP 结束后，符合恢复条件的失败项按原图顺序交给浏览器所属线程逐张处理。预览候选也先走 HTTP，附件沿用各来源的下载策略。
 - 资产共享同一篇论文的预算、取消和原子提交边界；终态按输入资产顺序返回。`parse_cache` / `session_cache` 的归属与复用见[架构](architecture/overview.md#8-runtime--artifact--cache-边界)。

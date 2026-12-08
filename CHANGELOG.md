@@ -8,6 +8,12 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.10 - 2026-12-08
+
+- Download Springer and Nature attachments concurrently. Eligible Springer full-text PDFs, supplementary PDFs, and Source Data files can use concurrent byte ranges, with single-connection fallback when the server cannot serve a consistent file version.
+- Report Springer download progress and record byte ranges, retries, and PDF download and conversion times in diagnostics.
+- Distinguish supplementary indexing from downloading in receipts and manifests. Springer full-text fetches with `--asset-profile all` also verify that the accompanying materials were archived. PDF fallback can reuse materials discovered on the verified article page and exposes locally extracted images in the image index.
+
 ## 8.4.9 - 2026-12-07
 
 - Update Scrapling to 0.5.3 and the AMS Byparr dependencies to InvisiblePlaywright 0.62.0 and Invisible Core 72.86.0. Unset `INVPW_TRUE_HEADLESS` if it was set for an older InvisiblePlaywright version.
