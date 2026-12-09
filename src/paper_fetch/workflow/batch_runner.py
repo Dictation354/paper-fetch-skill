@@ -10,8 +10,8 @@ import threading
 import time
 from collections import Counter
 from collections.abc import Awaitable, Callable, Hashable, Mapping, Sequence
-from concurrent.futures import Future, ThreadPoolExecutor
-from contextvars import ContextVar, copy_context
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Generic, TypeVar, cast
@@ -22,10 +22,6 @@ from ..reason_codes import ERROR, RATE_LIMITED
 ItemT = TypeVar("ItemT")
 ResultT = TypeVar("ResultT")
 LaneKey = Hashable
-# The first request may look ahead before delivery and confirm only after it.
-reserve_batch_peer: ContextVar[Callable[[bool], int | None] | None] = ContextVar(
-    "reserve_batch_peer", default=None
-)
 
 MIN_BATCH_WORKERS = 1
 MAX_BATCH_WORKERS = 16
@@ -345,7 +341,6 @@ class BatchRunner(Generic[ItemT, ResultT]):
         stop_predicate: StopPredicate[ItemT, ResultT] | None = None,
         cancel_event: threading.Event | None = None,
         pause_event: threading.Event | None = None,
-        pair_key: Callable[[ItemT], Hashable | None] | None = None,
         item_cancel_check: Callable[[ItemT], bool] | None = None,
         clock: Callable[[], float] = time.monotonic,
         failure_classifier: FailureClassifier = _default_failure_classifier,
@@ -368,7 +363,6 @@ class BatchRunner(Generic[ItemT, ResultT]):
         self._stop_predicate = stop_predicate
         self._cancel_event = cancel_event or threading.Event()
         self._pause_event = pause_event or threading.Event()
-        self._pair_key = pair_key
         self._item_cancel_check = item_cancel_check
         self._clock = clock
         self._failure_classifier = failure_classifier
@@ -412,9 +406,6 @@ class BatchRunner(Generic[ItemT, ResultT]):
 
         item_values = tuple(items)
         lane_keys = tuple(self._lane_key(item) for item in item_values)
-        pair_keys = tuple(
-            self._pair_key(item) if self._pair_key else None for item in item_values
-        )
         for key in lane_keys:
             hash(key)
 
@@ -592,82 +583,6 @@ class BatchRunner(Generic[ItemT, ResultT]):
                     )
                 )
 
-        def run_pair(
-            first: int, key: LaneKey, first_result: asyncio.Future[ResultT]
-        ) -> None:
-            peer: tuple[int, asyncio.Future[ResultT]] | None = None
-
-            reserved: int | None = None
-
-            def reserve(confirm: bool) -> int | None:
-                reply: Future[int | None] = Future()
-
-                def select() -> None:
-                    nonlocal peer, reserved
-                    if (
-                        cancellation_requested()
-                        or self._pause_event.is_set()
-                        or stopped_by is not None
-                        or key in lane_cooldowns
-                    ):
-                        reply.set_result(None)
-                        return
-                    second = next(
-                        (
-                            index
-                            for index in remaining
-                            if lane_keys[index] == key
-                            and (
-                                self._item_cancel_check is None
-                                or not self._item_cancel_check(item_values[index])
-                            )
-                        ),
-                        None,
-                    )
-                    if (
-                        second is None
-                        or pair_keys[second] != pair_keys[first]
-                        or (confirm and second != reserved)
-                    ):
-                        reply.set_result(None)
-                        return
-                    if not confirm:
-                        reserved = second
-                        reply.set_result(second)
-                        return
-                    remaining.remove(second)
-                    result: asyncio.Future[ResultT] = loop.create_future()
-                    pending[result] = (second, key, self._clock())
-                    lane_in_flight[key] += 1
-                    peer = second, result
-                    reply.set_result(second)
-
-                loop.call_soon_threadsafe(select)
-                return reply.result()
-
-            def execute(index: int, result: asyncio.Future[ResultT]) -> None:
-                def settle(value=None, error=None) -> None:
-                    if not result.done():
-                        if error is None:
-                            result.set_result(value)
-                        else:
-                            result.set_exception(error)
-
-                try:
-                    value = self._worker(item_values[index])
-                except BaseException as exc:
-                    loop.call_soon_threadsafe(settle, None, exc)
-                else:
-                    loop.call_soon_threadsafe(settle, value)
-
-            token = reserve_batch_peer.set(reserve)
-            try:
-                execute(first, first_result)
-            finally:
-                reserve_batch_peer.reset(token)
-                if peer is not None:
-                    execute(*peer)
-
         def fill_available_slots() -> None:
             while len(pending) - slots.waiting < self._max_workers:
                 position = find_eligible_position()
@@ -677,22 +592,13 @@ class BatchRunner(Generic[ItemT, ResultT]):
                 key = lane_keys[index]
                 submitted_at = self._clock()
                 worker_context = copy_context()
-                if pair_keys[index] is not None:
-                    future = loop.create_future()
-                    executor.submit(
-                        worker_context.run,
-                        slots.run,
-                        lambda args: run_pair(*args),
-                        (index, key, future),
-                    )
-                else:
-                    future = loop.run_in_executor(
-                        executor,
-                        worker_context.run,
-                        slots.run,
-                        self._worker,
-                        item_values[index],
-                    )
+                future = loop.run_in_executor(
+                    executor,
+                    worker_context.run,
+                    slots.run,
+                    self._worker,
+                    item_values[index],
+                )
                 pending[future] = (index, key, submitted_at)
                 lane_in_flight[key] += 1
 
@@ -887,7 +793,6 @@ def run_batch(
     stop_predicate: StopPredicate[ItemT, ResultT] | None = None,
     cancel_event: threading.Event | None = None,
     pause_event: threading.Event | None = None,
-    pair_key: Callable[[ItemT], Hashable | None] | None = None,
     item_cancel_check: Callable[[ItemT], bool] | None = None,
     clock: Callable[[], float] = time.monotonic,
     failure_classifier: FailureClassifier = _default_failure_classifier,
@@ -908,7 +813,6 @@ def run_batch(
         stop_predicate=stop_predicate,
         cancel_event=cancel_event,
         pause_event=pause_event,
-        pair_key=pair_key,
         item_cancel_check=item_cancel_check,
         clock=clock,
         failure_classifier=failure_classifier,

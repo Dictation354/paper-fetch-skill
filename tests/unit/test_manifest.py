@@ -310,6 +310,10 @@ def test_unicode_round_trip_additive_compatibility_and_stable_fingerprint() -> N
     assert parse_manifest_record(payload) == record
     payload["future_additive_field"] = {"v3_reader": True}
     assert parse_manifest_record(payload) == record
+    payload["reused_from_manifest"] = "/archive/manifest.json"
+    assert (
+        parse_manifest_record(payload).reused_from_manifest == "/archive/manifest.json"
+    )
 
     reordered = {
         "query": record.request.query,

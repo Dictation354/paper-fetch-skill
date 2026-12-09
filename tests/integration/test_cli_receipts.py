@@ -667,6 +667,7 @@ def test_documented_shared_reading_batch_and_formula_receipts(
         assert record["schema_version"] == 3 and receipt["schema_version"] == 2
 
     # Verify each single-fetch receipt separately; only the fallback paper seeds the shared directory.
+    historical = None
     for doi in dois:
         directory = "papers" if doi == dois[0] else "single-" + doi.split("/")[1]
         proc = run(
@@ -674,7 +675,10 @@ def test_documented_shared_reading_batch_and_formula_receipts(
             capture_output=True,
             check=True,
         )
-        verify(json.loads(proc.stdout))
+        receipt = json.loads(proc.stdout)
+        verify(receipt)
+        if doi == dois[0]:
+            historical = receipt
     (tmp_path / "acquired.txt").write_text("")
     (tmp_path / "tasks.tsv").write_text(
         "alice\t10.1000/FALLBACK\nbob\t10.1000/missing\ncarol\t10.1000/MISSING\n"
@@ -684,12 +688,15 @@ def test_documented_shared_reading_batch_and_formula_receipts(
     monkeypatch.setattr(subprocess, "run", run)
     exec(example, {})
     assigned = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
-    assert commands == ["fetch"]
+    assert commands == ["lookup", "fetch"]
     assert sorted(Path("acquired.txt").read_text().splitlines()) == sorted(
         [*dois[1:], "10.1000/unavailable"]
     )
     assert [row["task"] for row in assigned] == ["alice", "bob", "carol", "dave", "eve"]
-    assert assigned[0]["reused_from_manifest"]
+    assert historical is not None
+    for key in ("body_path", "section_index_path", "manifest_path", "image_index_path"):
+        assert assigned[0][key] == historical[key]
+    assert all("reused_from_manifest" not in item for item in assigned)
     assert assigned[1]["output_paths"] == assigned[2]["output_paths"]
     assert all(Path(row["body_path"]).is_file() for row in assigned[:4])
     assert (
@@ -697,7 +704,9 @@ def test_documented_shared_reading_batch_and_formula_receipts(
         and not assigned[4]["target_satisfied"]
     )
     (batch,) = Path("papers").glob("batch.*")
-    for receipt in map(json.loads, (batch / "receipts.jsonl").read_text().splitlines()):
+    for receipt in map(
+        json.loads, (batch / "fetch-receipts.jsonl").read_text().splitlines()
+    ):
         if not receipt["target_satisfied"]:
             continue
         verify(receipt)
@@ -712,13 +721,13 @@ def test_documented_shared_reading_batch_and_formula_receipts(
         Path("tasks.tsv").read_text().replace("eve\t10.1000/unavailable\n", "")
     )
     exec(example, {})
-    assert commands == ["fetch"]
+    assert commands == ["lookup"]
     reassigned = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
     assert all(Path(row["body_path"]).is_file() for row in reassigned)
     assert reassigned[1]["body_path"] == reassigned[2]["body_path"]
     (second,) = set(Path("papers").glob("batch.*")) - {batch}
-    for hit in map(json.loads, (second / "receipts.jsonl").read_text().splitlines()):
-        assert hit["reused_from_manifest"]
+    assert not (second / "fetch-receipts.jsonl").exists()
+    for hit in reassigned:
         assert (
             hit["acceptance"]["formula_fallback_count"],
             hit["acceptance"]["formula_missing_count"],

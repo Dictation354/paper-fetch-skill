@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import re
+import time
 import urllib.parse
 from collections import Counter
+from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import asdict
 from functools import partial
@@ -40,6 +42,49 @@ from ._html_authors import (
 from ._reference_doi import reference_doi
 from .browser_workflow.mathjax import prepare_browser_page as prepare_browser_page
 from .browser_workflow.mathjax import restore_runtime_mathml
+
+_DETAILS_PANE = '#pane-pcw-details[role="tabpanel"]'
+_EMPTY_DETAILS = f"{_DETAILS_PANE}.empty:has(> div.contentTab:only-child:empty)"
+_DETAILS_TAB = (
+    'a.details-tab[role="tab"][href="#pane-pcw-details"]'
+    '[aria-controls="pane-pcw-details"]:visible'
+)
+
+
+def complete_article(
+    page: Any, *, deadline: float, cancel_check: Callable[[], None] | None = None
+) -> str:
+    """Load the article's lazy Information panel when its placeholder is present."""
+    from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+
+    from .browser_runtime.navigation import call_browser_operation
+
+    deadline = min(deadline, time.monotonic() + 3)
+    operation = {"deadline": deadline, "cancel_check": cancel_check}
+    try:
+        if not call_browser_operation(
+            page.locator(_EMPTY_DETAILS), "count", **operation
+        ):
+            return "no_placeholder"
+        tab = page.locator(_DETAILS_TAB)
+        if not call_browser_operation(tab, "count", **operation):
+            return "no_visible_tab"
+        remaining_ms = int((deadline - time.monotonic()) * 1000)
+        if remaining_ms <= 0:
+            return "timed_out"
+        tab.first.click(timeout=remaining_ms)
+        call_browser_operation(
+            page.locator(f"{_DETAILS_PANE} > section.info-tab-wrapper"),
+            "wait_for",
+            state="attached",
+            timeout=max(1, int((deadline - time.monotonic()) * 1000)),
+            **operation,
+        )
+    except (TimeoutError, PlaywrightTimeoutError):
+        if cancel_check is not None:
+            cancel_check()
+        return "timed_out"
+    return "loaded"
 
 
 def prepare_source_images(container: Any, source_url: str) -> None:

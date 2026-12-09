@@ -366,23 +366,5 @@ def test_retained_partial_is_article_scoped_on_envelope_readback(abstract, kind)
     assert restored.quality.content_kind == kind and not restored.quality.has_fulltext
     assert restored.article.sections == article.sections
     assert restored.article.to_ai_markdown(max_tokens="full_text") == envelope.markdown
-    from paper_fetch.delivery.fetch_cache import cached_payload_satisfies_request
-    from paper_fetch.delivery.requests import FetchPaperRequest
-
-    strict = FetchPaperRequest(
-        query=article.doi, strategy={"allow_metadata_only_fallback": False}
-    )
-    assert not cached_payload_satisfies_request(payload, strict)
-    assert not cached_payload_satisfies_request(
-        {
-            **payload,
-            "quality": {
-                **payload["quality"],
-                "content_kind": "fulltext",
-                "has_fulltext": True,
-            },
-        },
-        FetchPaperRequest(query=article.doi),
-    )
     payload["quality"]["flags"].remove(QUALITY_FLAG_RETAINED_SOURCE_SECTIONS)
     assert envelope_from_payload(payload).quality.has_fulltext

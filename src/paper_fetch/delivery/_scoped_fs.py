@@ -1,30 +1,11 @@
-"""Scope-bounded regular file reads and per-DOI sidecar file locks."""
+"""Scope-bounded regular file reads."""
 
 from __future__ import annotations
 
 import hashlib
 import os
 import stat
-from hashlib import sha1
 from pathlib import Path
-
-from filelock import FileLock
-
-LOCK_DIRNAME = ".paper-fetch-locks"
-
-
-def cache_lock_dir(download_dir: Path) -> Path:
-    return download_dir / LOCK_DIRNAME
-
-
-def fetch_envelope_lock_path(download_dir: Path, doi: str) -> Path:
-    digest = sha1(str(doi or "").encode("utf-8", errors="ignore")).hexdigest()[:16]
-    return cache_lock_dir(download_dir) / f"fetch-envelope-{digest}.lock"
-
-
-def cache_file_lock(path: Path) -> FileLock:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    return FileLock(str(path))
 
 
 def _scoped_file(download_dir: Path, path_text: str) -> Path | None:
@@ -125,10 +106,6 @@ def read_scoped_file(
 
 
 __all__ = [
-    "LOCK_DIRNAME",
     "_scoped_file",
-    "cache_file_lock",
-    "cache_lock_dir",
-    "fetch_envelope_lock_path",
     "read_scoped_file",
 ]

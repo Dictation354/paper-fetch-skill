@@ -9,8 +9,6 @@ import pytest
 from paper_fetch import auth, cli, publisher_identity, service
 from paper_fetch.cli import fetch_runner
 from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
-from paper_fetch.delivery.fetch_cache import FetchCache
-from paper_fetch.delivery.requests import FetchPaperRequest
 from paper_fetch.failure import FailureDiagnostics
 from paper_fetch.http import HttpTransport, RequestFailure
 from paper_fetch.models import FetchEnvelope, SupplementaryResult
@@ -246,26 +244,6 @@ def test_python_url_uses_real_resolver_and_target_auth_policy(
         assert acquisition.call_args.args[offset + 1]["landing_page_url"] == URL
     else:
         acquisition.assert_not_called()
-    request.assert_not_called()
-
-
-def test_url_cache_reuses_doi_entry_without_auth(boundaries, tmp_path):
-    env, request, authenticate = boundaries
-    cache = FetchCache(tmp_path)
-    cached_request = FetchPaperRequest(query=DOI, prefer_cache=True)
-    cache.write_fetch_envelope(
-        sample_envelope(modes={"markdown"}, doi=DOI), cached_request
-    )
-    with RuntimeContext(env=env, download_dir=tmp_path) as runtime:
-        loaded = cache.load_fetch_envelope(
-            cached_request.model_copy(update={"query": URL}),
-            resolve_paper_fn=service.resolve_paper,
-            context=runtime,
-        )
-    assert loaded is not None and loaded.doi == DOI
-    assert loaded.markdown == "# Example Article\n\nExample body.\n"
-    assert not auth.has_verified_ams_profile(env)
-    authenticate.assert_not_called()
     request.assert_not_called()
 
 

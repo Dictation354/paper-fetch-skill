@@ -74,7 +74,6 @@ class FetchExecutionOptions:
 
     preset: PresetName = "temporary_read"
     target: FetchTarget = "paper"
-    prefer_cache: bool = False
     artifact_mode: ArtifactMode = "none"
     asset_profile: AssetProfile = "none"
     include_refs: IncludeRefsMode = "all"
@@ -112,7 +111,6 @@ class BatchFetchCommand:
     batch_concurrency: int = 1
     batch_results: str | None = None
     resume_run: UUID | None = None
-    reuse_from: tuple[Path, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

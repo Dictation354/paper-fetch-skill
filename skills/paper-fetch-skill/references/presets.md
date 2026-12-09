@@ -8,15 +8,15 @@
 paper-fetch fetch --progress text --query DOI
 ```
 
-默认 `temporary_read`，正文在独立临时目录，退出后保留，无持久缓存及正文图片下载。
+默认 `temporary_read`，正文在独立临时目录，退出后保留，默认跳过正文图片下载。
 
-## 2 可缓存阅读
+## 2 持久目录阅读
 
 ```bash
 paper-fetch fetch --progress text --preset cacheable_read --query DOI --output-dir ./papers
 ```
 
-抓取流程在所选输出目录保存 v8 单文件指纹缓存（`<doi>.<request_fingerprint>.fetch-envelope.json`），读取时先精确匹配指纹再扫描同 DOI 超集变体，核验身份、请求语义、credential scope 与本地资产文件。
+`cacheable_read` 是兼容预设，默认输出目录与 `archive` 相同。通过 `lookup` 查找已验收的全文交付。
 
 ## 3 单篇本地归档
 
@@ -24,7 +24,7 @@ paper-fetch fetch --progress text --preset cacheable_read --query DOI --output-d
 paper-fetch fetch --progress text --preset archive --query DOI --output-dir ./papers
 ```
 
-需要图片时显式加 `--asset-profile body`；同时要补充材料用 all。只要附件时用 `--target supplementary`：三个抓取预设均默认 `asset_profile=all`、`artifact_mode=markdown-assets`；显式参数优先，`--asset-profile none` 或 `--artifact-mode none` 禁止下载，保留索引与验收。缓存选择和输出目录仍按各预设规则。
+需要正文图片时加 `--asset-profile body`，同时获取补充材料时用 `all`。单独获取附件时用 `--target supplementary`。三个抓取预设均为该目标默认设置 `asset_profile=all` 和 `artifact_mode=markdown-assets`。显式参数优先。`--asset-profile none` 或 `--artifact-mode none` 仅交付索引和验收。输出目录按预设规则选择。
 
 ## 4 批量可读性分诊
 

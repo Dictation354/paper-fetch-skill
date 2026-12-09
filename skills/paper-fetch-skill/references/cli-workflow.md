@@ -38,41 +38,44 @@ tasks = [
 queries = batch / "dois.txt"
 queries.write_text("".join(doi + "\n" for task, doi in tasks), encoding="utf-8")
 
+lookup = subprocess.run(
+    ["paper-fetch", "lookup", "--query-file", queries, "--output-dir", papers],
+    stdin=subprocess.DEVNULL,
+    stdout=subprocess.PIPE,
+    encoding="utf-8",
+)
+if lookup.returncode not in (0, 1):
+    lookup.check_returncode()
+results = {item["index"]: item for item in map(json.loads, lookup.stdout.splitlines())}
 
-receipts = batch / "receipts.jsonl"
-with receipts.open("w", encoding="utf-8") as stream:
-    result = subprocess.run(
-        [
-            "paper-fetch",
-            "fetch",
-            "--preset",
-            "cacheable_read",
-            "--query-file",
-            queries,
-            "--output-dir",
-            papers,
-            "--reuse-from",
-            papers,
-            "--progress",
-            "text",
-            "--batch-concurrency",
-            "4",
-            "--batch-results",
-            batch / "batch-results.jsonl",
-        ],
-        stdin=subprocess.DEVNULL,
-        stdout=stream,
+missing = [index for index, receipt in results.items() if receipt["status"] == "not_found"]
+if missing:
+    missing_queries = batch / "missing.txt"
+    missing_queries.write_text(
+        "".join(tasks[index - 1][1] + "\n" for index in missing), encoding="utf-8"
     )
-if result.returncode not in (0, 1):
-    result.check_returncode()
+    receipts = batch / "fetch-receipts.jsonl"
+    with receipts.open("w", encoding="utf-8") as stream:
+        fetch = subprocess.run(
+            [
+                "paper-fetch", "fetch", "--query-file", missing_queries,
+                "--output-dir", papers, "--progress", "text", "--batch-concurrency", "4",
+                "--batch-results", batch / "batch-results.jsonl",
+            ],
+            stdin=subprocess.DEVNULL,
+            stdout=stream,
+        )
+    if fetch.returncode not in (0, 1):
+        fetch.check_returncode()
+    for receipt in map(json.loads, receipts.read_text(encoding="utf-8").splitlines()):
+        index = missing[receipt["index"] - 1]
+        results[index] = {**receipt, "index": index}
 
-results = map(json.loads, receipts.read_text(encoding="utf-8").splitlines())
-for receipt in sorted(results, key=lambda item: item["index"]):
-    task = tasks[receipt["index"] - 1][0]
-    print(json.dumps({"task": task, **receipt}, ensure_ascii=False))
+for index, (task, _) in enumerate(tasks, 1):
+    print(json.dumps({"task": task, **results[index]}, ensure_ascii=False))
 ```
 
-逐篇 manifest 和 `receipt.json` 随每个输入的终态保存。重复 DOI 复用抓取并逐项映射。示例把 stdout 回执按完成顺序写入本批的 `receipts.jsonl`，最终 manifest 汇总按输入顺序原子写入指定的 `batch-results.jsonl`。省略 `--batch-results` 时使用 `<output-dir>/batch-results.<run_id>.jsonl`。汇总路径冲突时传入新路径或显式用 `--overwrite` 覆盖。可重复传入 `--reuse-from DIR` 加入历史目录。回执的 `reused_from_manifest` 指向历史清单，可从该清单定位历史图片索引并定向补图。分派阅读时依据 `target_satisfied`、`truncated` 和实际文件判断正文是否可用。
+命中项直接使用 `lookup` 返回的路径。可重复传入 `--output-dir` 搜索多个历史目录。缺项通过新批次抓取，按缺项文件的序号映射回原任务。新的逐篇 manifest 和 `receipt.json` 随抓取终态保存。重复 DOI 只抓取一次，回执逐项交付。抓取回执按完成顺序写入 `fetch-receipts.jsonl`，抓取汇总按缺项文件的输入顺序保存。分派阅读时依据 `target_satisfied`、`truncated` 和实际文件。按对应回执的 `manifest_path` 定向补图。
 
 统计紧凑回执时用 `target_satisfied` 计算目标满足数，用 `acceptance.has_fulltext` 计算全文数。使用最终 manifest 汇总时，全文字段为 `acceptance.content.has_fulltext`。
 
@@ -94,8 +97,8 @@ for receipt in sorted(results, key=lambda item: item["index"]):
 
 收到 `pause_response` 的 `pausing` 后可关闭 stdin。未派发项写入 `aborted` 回执，原因码为 `batch_paused`。用 `<output-dir>/.paper-fetch-results/<run_id>/<index>/receipt.json` 读取已落盘项。Linux 和 macOS 也可向批量进程发 `SIGUSR1` 暂停。要取消整个批次或单篇，发送 `cancel` 并使用 `index: null` 或对应序号。显式取消及 `SIGINT`、`SIGTERM` 可以中断在途请求。
 
-续跑时保留原查询文件的顺序、原输出目录和抓取参数，追加 `--resume-run <run_id>`。符合原请求且文件校验通过的项直接复用，并以 `resumed_from` 关联旧记录。续跑使用新批次 ID。传入原 `--reuse-from` 目录后，剩余项先重新核验历史全文，再抓取缺项。同名主文件沿用 `--overwrite` 规则。
+续跑时保留原查询文件的顺序、原输出目录和抓取参数，追加 `--resume-run <run_id>`。符合原请求且文件校验通过的项直接复用，并以 `resumed_from` 关联旧记录。续跑使用新批次 ID。其余项进入抓取流程。同名主文件沿用 `--overwrite` 规则。
 
-批次汇总写入后，`run_finished` 给出汇总文件路径及累计的调度等待、profile 等待、浏览器启动和浏览器执行秒数。浏览器从取得 profile 锁和执行槽计时至 context 就绪，跨篇交接启动计零。Science 等待 profile 时仍占一个 provider 名额，其他 provider 可使用释放的全局槽。
+批次汇总写入后，`run_finished` 给出汇总文件路径及累计的调度等待、profile 等待、浏览器启动和浏览器执行秒数。浏览器从取得 profile 锁和执行槽计时至 context 就绪。Science 等待 profile 时仍占一个 provider 名额，其他 provider 可使用释放的全局槽。
 
 读取输出被截断时，根据实际返回范围续读。

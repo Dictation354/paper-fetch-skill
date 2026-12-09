@@ -686,6 +686,7 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
 
 PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
+        complete_article=_wiley_html.complete_article,
         review_http_status=_wiley_http_access_status_review,
         remaining_review_candidates=_remaining_wiley_review_candidates,
     ),

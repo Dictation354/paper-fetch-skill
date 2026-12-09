@@ -3,18 +3,11 @@ from __future__ import annotations
 import os
 import socket
 from dataclasses import replace
-from types import SimpleNamespace
 from unittest import mock
 
 import pytest
 
-from paper_fetch import browser_runtime_policy
 from paper_fetch.browser_runtime_policy import selected_backend
-from paper_fetch.capability_scope import (
-    UNCACHEABLE_CAPABILITY_SCOPE,
-    capability_scope_from_runtime_context,
-    capability_scopes_for_query,
-)
 from paper_fetch.provider_catalog import (
     ordered_provider_specs,
     provider_has_browser_route,
@@ -83,51 +76,6 @@ def test_borrowed_stages_and_export_disabled_keep_context_alive(config):
     assert not (profile.profile_path(config) / "storage-state.json").exists()
 
 
-def test_mixed_batch_handoff_and_cache_use_backend_and_directory(tmp_path, monkeypatch):
-    monkeypatch.setattr(
-        browser_runtime_policy, "sys", SimpleNamespace(platform="linux")
-    )
-    monkeypatch.setattr(
-        browser_runtime_policy, "platform", SimpleNamespace(machine=lambda: "x86_64")
-    )
-    monkeypatch.setattr(profile, "ScraplingManager", NativeProfileDouble)
-    monkeypatch.setattr(profile, "ByparrManager", NativeProfileDouble)
-    env = {"PAPER_FETCH_BROWSER_PROFILE_DIR": str(tmp_path / "profile")}
-    ams = load_runtime_config(env, provider="ams", doi="10.1175/test")
-    pnas = load_runtime_config(env, provider="pnas", doi="10.1073/test")
-    other_profile = replace(ams, profile_dir=tmp_path / "other")
-
-    with RuntimeContext(env=env) as first, RuntimeContext(env=env) as second:
-        ams_context = first.new_browser_context_for_runtime_config(ams)
-        ams_scope = capability_scope_from_runtime_context(first)
-        sessions = first._browser_sessions
-        assert not sessions.can_handoff(profile.browser_launch_key(pnas))
-        assert not sessions.can_handoff(profile.browser_launch_key(other_profile))
-        assert sessions.can_handoff(profile.browser_launch_key(ams))
-        sessions.handoff(first, second)
-        assert second.new_browser_context_for_runtime_config(ams) is ams_context
-        assert capability_scope_from_runtime_context(second) == ams_scope
-
-    with RuntimeContext(env=env) as next_publisher:
-        chromium_context = next_publisher.new_browser_context_for_runtime_config(pnas)
-        pnas_scope = capability_scope_from_runtime_context(next_publisher)
-        assert chromium_context is not ams_context
-        assert ams_context.closed
-
-    assert ams_scope != pnas_scope
-    assert capability_scopes_for_query(env, ams.doi)[0] == ams_scope
-    assert capability_scopes_for_query(env, pnas.doi)[0] == pnas_scope
-    chromium_ams = replace(
-        ams, backend="scrapling", profile_dir=profile.profile_path(pnas)
-    )
-    assert (
-        profile.trusted_profile_digest(
-            profile.profile_path(chromium_ams), "ams", backend="scrapling"
-        )
-        is None
-    )
-
-
 def test_directory_override_is_canonical_and_cannot_cross_publishers(config, tmp_path):
     config = replace(config, profile_dir=tmp_path / "custom" / ".." / "shared")
     manager, context = open_browser_context(config)
@@ -172,33 +120,18 @@ def test_chromium_native_lock_connects_through_its_socket_alias(tmp_path, monkey
     )
 
 
-def test_native_summary_changes_cache_scope_and_unavailable_disables_cache(config):
-    with RuntimeContext(
-        env={"XDG_DATA_HOME": str(profile.profile_path(config).parents[3])}
-    ) as runtime:
-        _, context = open_browser_context(config, runtime_context=runtime)
-        first = capability_scope_from_runtime_context(runtime)
-        context.add_cookies(
+def test_native_summary_changes_with_state_and_is_cleared_when_unavailable(config):
+    with browser_context(config) as session:
+        first = session.manager.refresh()
+        assert first
+        session.context.add_cookies(
             [{"name": "sid", "value": "private", "domain": ".pnas.org", "path": "/"}]
         )
-        second = capability_scope_from_runtime_context(runtime)
-        assert first != second
-        context.storage_state = lambda: None
-        assert (
-            capability_scope_from_runtime_context(runtime)
-            == UNCACHEABLE_CAPABILITY_SCOPE
-        )
-    assert profile.trusted_profile_digest(profile.profile_path(config), "pnas") is None
-
-
-def test_idle_native_state_change_invalidates_summary(config):
-    manager, _ = open_browser_context(config)
-    manager.close()
-    path = profile.profile_path(config)
-    assert profile.trusted_profile_digest(path, "pnas")
-    (path / "Default").mkdir(exist_ok=True)
-    (path / "Default/Cookies").write_bytes(b"external update")
-    assert profile.trusted_profile_digest(path, "pnas") is None
+        second = session.manager.refresh()
+        assert second and second != first
+        session.context.storage_state = lambda: None
+        assert session.manager.refresh() is None
+    assert "state_sha256" not in profile._metadata(profile.profile_path(config))
 
 
 def test_provider_switch_releases_previous_profile_before_acquiring_next(config):
@@ -287,7 +220,7 @@ def test_native_profile_does_not_require_optional_json_snapshot_to_exist(
     )
     manager, _ = open_browser_context(runtime_config)
     manager.close()
-    assert profile.trusted_profile_digest(path, "wiley")
+    assert profile._metadata(path)["state_sha256"]
 
 
 def test_native_profiles_ignore_old_json_files(config):

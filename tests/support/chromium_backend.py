@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from unittest import mock
 
 
@@ -38,6 +39,9 @@ class _Page:
 
     def evaluate(self, _script: str):
         return "Mozilla/5.0 Firefox/152.0"
+
+    def locator(self, _selector: str):
+        return SimpleNamespace(count=lambda: 0)
 
     def close(self) -> None:
         pass

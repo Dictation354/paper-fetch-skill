@@ -7,16 +7,9 @@ from unittest import mock
 
 from paper_fetch import cli
 from paper_fetch.cli import fetch_runner
-from paper_fetch.delivery.fetch_cache import (
-    FetchCache,
-    envelope_from_payload,
-    payload_from_envelope,
-    request_cache_payload,
-)
-from paper_fetch.delivery.requests import FetchPaperRequest
 from paper_fetch.manifest import ManifestRecord, build_manifest_record
 from paper_fetch.models import AssetQualitySummary, SemanticLosses
-from paper_fetch.runtime import RuntimeContext
+from paper_fetch.models.codec import envelope_from_payload
 from paper_fetch.tracing import TraceContext, trace_event
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from tests.support.fetch_fixtures import sample_resolved_query
@@ -72,43 +65,36 @@ def _contract_envelope():
     return envelope
 
 
-def test_cli_cache_and_manifest_adapters_share_acceptance_contract(
+def test_cli_and_manifest_adapters_share_acceptance_contract(
     tmp_path: Path,
 ) -> None:
-    request = FetchPaperRequest.model_validate(
-        {
-            "query": "10.1000/acceptance",
-            "modes": ["article", "markdown"],
-            "strategy": {"asset_profile": "body"},
-            "prefer_cache": True,
-        }
-    )
-    requested_outputs = request.requested_modes()
+    query = "10.1000/acceptance"
+    requested_outputs = {"article", "markdown"}
     expected = evaluate_fetch_acceptance(
         _contract_envelope(),
         asset_profile="body",
         requested_outputs=requested_outputs,
-        expected_doi=request.query,
+        expected_doi=query,
     )
 
-    wire_payload = payload_from_envelope(_contract_envelope(), request)
+    wire_payload = _contract_envelope().to_dict()
     wire_report = evaluate_fetch_acceptance(
         envelope_from_payload(wire_payload),
         asset_profile="body",
         requested_outputs=requested_outputs,
-        expected_doi=request.query,
+        expected_doi=query,
     )
 
     manifest_record = build_manifest_record(
         tool_version="3.1.0",
         index=1,
         attempt=1,
-        query=request.query,
-        request_parameters=request_cache_payload(request),
+        query=query,
+        request_parameters={"modes": sorted(requested_outputs)},
         asset_profile="body",
         envelope=_contract_envelope(),
         requested_outputs=requested_outputs,
-        expected_doi=request.query,
+        expected_doi=query,
     )
 
     cli_output = tmp_path / "cli-output.json"
@@ -118,7 +104,7 @@ def test_cli_cache_and_manifest_adapters_share_acceptance_contract(
         mock.patch.object(
             fetch_runner,
             "resolve_paper",
-            return_value=sample_resolved_query(request.query),
+            return_value=sample_resolved_query(query),
         ),
         mock.patch.object(
             fetch_runner, "fetch_paper", return_value=_contract_envelope()
@@ -130,7 +116,7 @@ def test_cli_cache_and_manifest_adapters_share_acceptance_contract(
             [
                 "fetch",
                 "--query",
-                request.query,
+                query,
                 "--format",
                 "both",
                 "--output",
@@ -149,28 +135,10 @@ def test_cli_cache_and_manifest_adapters_share_acceptance_contract(
         cli_manifest.read_text(encoding="utf-8")
     )
 
-    cache_dir = tmp_path / "cache"
-    cache = FetchCache(cache_dir)
-    cache.write_fetch_envelope(_contract_envelope(), request)
-    with RuntimeContext(env={}, download_dir=cache_dir) as context:
-        cached_envelope = cache.load_fetch_envelope(
-            request,
-            resolve_paper_fn=mock.Mock(),
-            context=context,
-        )
-    assert cached_envelope is not None
-    cached_report = evaluate_fetch_acceptance(
-        cached_envelope,
-        asset_profile="body",
-        requested_outputs=requested_outputs,
-        expected_doi=request.query,
-    )
-
     assert exit_code == 0
     assert wire_report == expected
     assert manifest_record.acceptance == expected
     assert cli_record.acceptance == expected
-    assert cached_report == expected
     assert tuple(wire_payload["quality"]["asset_summary"]["issue_codes"]) == (
         "asset_download_failure",
         "asset_placeholder_suspected",

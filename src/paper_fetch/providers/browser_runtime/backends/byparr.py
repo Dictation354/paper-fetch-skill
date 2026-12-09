@@ -109,12 +109,13 @@ class ByparrManager:
         self.context: Any = None
         self.diagnostics: dict[str, Any] = {
             "provider": config.provider,
+            "doi": config.doi,
             "backend": config.backend,
             "engine": "invisible",
             "headless": config.headless,
             "context_reused": False,
+            "navigations": [],
         }
-        self.reset_request_diagnostics()
 
     def _check_owner(self) -> None:
         if threading.get_ident() != self.owner_thread:
@@ -124,9 +125,6 @@ class ByparrManager:
         return PreparationBudget(
             timeout_ms / 1000, self.runtime_context, backend="byparr"
         )
-
-    def reset_request_diagnostics(self) -> None:
-        self.diagnostics.update(doi=self.config.doi, navigations=[])
 
     def new_context(self) -> Any:
         self._check_owner()

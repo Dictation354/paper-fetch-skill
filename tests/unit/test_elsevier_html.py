@@ -99,17 +99,6 @@ def test_article_scope_authors_captions_references_and_asset_profiles():
     assert sum(asset["kind"] == "supplementary" for asset in all_assets) == 1
 
 
-def test_unsupported_elsevier_keeps_api_cache_capability(monkeypatch):
-    from paper_fetch import capability_scope
-
-    monkeypatch.setattr(capability_scope, "supported_platform", lambda: False)
-    scopes = capability_scope.capability_scopes_for_query(
-        {"ELSEVIER_API_KEY": "key"}, DOI
-    )
-    assert len(scopes) == 2 and scopes[0].startswith("credential:")
-    assert scopes[1] == "public"
-
-
 def test_pdf_fallback_uses_resolved_pii_after_page_download_links():
     source = f'<meta name="citation_doi" content="{DOI}"><a href="{URL}/pdf">PDF</a>'
     candidates = html.browser_pdf_candidates(source, URL, expected_doi=DOI)

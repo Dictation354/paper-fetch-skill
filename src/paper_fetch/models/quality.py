@@ -784,7 +784,6 @@ def apply_quality_assessment(
     semantic_losses: SemanticLosses | Mapping[str, Any] | None = None,
     extra_flags: Sequence[str] | None = None,
     allow_downgrade_from_diagnostics: bool = False,
-    cached_with_current_revision: bool = False,
     recompute_tokens: bool = True,
 ) -> ArticleModel:
     losses = coerce_semantic_losses(semantic_losses)
@@ -818,8 +817,6 @@ def apply_quality_assessment(
         flags.append(QUALITY_FLAG_FORMULA_FALLBACK_PRESENT)
     if losses.formula_missing_count > 0:
         flags.append(QUALITY_FLAG_FORMULA_MISSING_PRESENT)
-    if cached_with_current_revision:
-        flags.append(QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION)
 
     article.quality.flags = _dedupe_strings(flags)
     if (

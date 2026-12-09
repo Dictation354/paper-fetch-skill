@@ -353,7 +353,6 @@ class CliTests(unittest.TestCase):
         self.assertEqual(args.asset_profile, "all")
         self.assertIsNone(args.format)
         self.assertIsNone(args.output)
-        self.assertIsNone(args.prefer_cache)
 
         command = parser.parse_cli_command(argv)
         self.assertIsInstance(command, commands.SingleFetchCommand)
@@ -1048,7 +1047,7 @@ class CliTests(unittest.TestCase):
                 contextlib.redirect_stderr(stderr),
             ):
                 exit_code = paper_fetch_cli.main(
-                    ["fetch", "--query", "10.1016/test", "--prefer-cache"]
+                    ["fetch", "--query", "10.1016/test", "--preset", "archive"]
                 )
 
             self.assertEqual(exit_code, 0)
@@ -1270,7 +1269,8 @@ class CliTests(unittest.TestCase):
                 "--query",
                 "10.1016/test",
                 "--save-markdown",
-                "--prefer-cache",
+                "--preset",
+                "cacheable_read",
             ]
             try:
                 with (

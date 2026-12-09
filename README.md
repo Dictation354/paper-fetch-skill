@@ -132,11 +132,13 @@ paper-fetch-install-image-tools     # 可选：检测/配置 Ghostscript 与 lib
 
 `fetch` 的 `--preset` 仅补全未显式传入的参数，显式命令行选项始终优先（完整矩阵见 [`presets.md`](skills/paper-fetch-skill/references/presets.md) 与 [`docs/cli.md`](docs/cli.md)）：
 
-- **`temporary_read`（`fetch` 默认）**：将完整正文、回执、章节与图片索引及诊断保存到独立的系统临时目录（退出后保留），不读写持久缓存、不下载正文图片，适合一次性阅读。
-- **`cacheable_read`**：配合 `--output-dir`，优先复用目录内合格的 v8 指纹缓存并保存新结果，默认仍不下载图片，适合同一项目内跨会话阅读。
-- **`archive`**：配合 `--output-dir` 本地归档并启用缓存复用；需保存正文图表时加 `--asset-profile body`，连同补充材料一起归档用 `--asset-profile all`。
+- **`temporary_read`（`fetch` 默认）**：将完整正文、回执、章节与图片索引及诊断保存到独立的系统临时目录（退出后保留），默认跳过正文图片下载，适合一次性阅读。
+- **`cacheable_read`**：兼容预设，使用与 `archive` 相同的默认输出目录。
+- **`archive`**：将新结果保存到持久目录。需要正文图表时加 `--asset-profile body`，连同补充材料一起归档用 `--asset-profile all`。
 - **批量可读性分诊**：使用 `paper-fetch check --query-file ...` 预先筛选一批条目的全文可用性。
 - **批量本地归档**：使用 `paper-fetch fetch --preset archive --query-file ... --output-dir ...` 批量抓取，显式为每批指定独立的 `--batch-results` 与 stdout 文件。
+
+查找已归档全文时使用 `paper-fetch lookup --doi DOI --output-dir ./papers`。
 
 ## 常用命令示例
 

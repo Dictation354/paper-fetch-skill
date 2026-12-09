@@ -29,7 +29,7 @@ paper-fetch check --query-file queries.txt --batch-concurrency 4
 
 ## 主输出
 
-fetch 默认为 temporary_read。完整 Markdown、逐篇 schema-v3 manifest、回执、章节和图片索引及必要诊断保存至独立系统临时目录。目录在命令退出后保留，由用户或系统清理。显式 --output-dir、资产范围和格式优先。
+fetch 默认为 temporary_read。完整 Markdown、逐篇 schema-v3 manifest、回执、章节和图片索引及必要诊断保存至独立系统临时目录。使用 `lookup` 查看已交付全文。目录在命令退出后保留，由用户或系统清理。显式 --output-dir、资产范围和格式优先。
 
 单篇 `--output -` 按 --format 输出正文；显式文件 --output 则保存正文并返回 JSON 回执。--format 为 markdown、json 或 both；文件输出同时保存可供阅读的 Markdown。--include-refs 默认为 all；--max-tokens 默认为 full_text，可显式指定数值。未显式 --output 时，在输出目录生成安全命名的主文件。
 
@@ -75,7 +75,7 @@ paper-fetch fetch --query-file queries.txt --output-dir ./papers --batch-concurr
 
 按规范 DOI 去重抓取，每个输入有独立的 index、query 和 manifest。逐篇回执按完成顺序输出，最终汇总按输入顺序原子保存 schema-v3 记录。默认路径是 `<output-dir>/batch-results.<run_id>.jsonl`。可用 `--batch-results` 指定路径，已存在时需传入新路径或显式使用 `--overwrite`。有未满足目标的项时退出 1。批量入口使用输出目录和汇总路径，单篇的 `--output` 与 `--manifest` 仅适用于单篇。
 
-`fetch --query-file --target paper` 的无头浏览器会话按来源启用复用。首篇取得全文且实际打开原生浏览器后，可将相同 provider、profile、后端和启动配置的下一篇交给同一线程。每组最多两篇，覆盖正文、辅助导航及 `--asset-profile all` 所请求的随文资产。每篇使用独立页面、预算、缓存和诊断。第二篇交付前释放 profile 锁。有头抓取和 `--artifact-mode all` 使用逐篇会话。来源和验收结果见 [Desk 对照表](evidence/batch-browser-handoff.md)。
+每篇论文在所属线程关闭浏览器并释放 profile 锁。正文、辅助导航和随文资产共用本篇的会话及预算。下一篇启动自己的 context，并读取其出版社 profile 中保存的登录态。
 
 用原查询文件、原输出目录和原抓取参数续跑一批。可按需调整并发和进度选项。
 
@@ -86,15 +86,7 @@ paper-fetch fetch --query-file queries.txt --output-dir ./papers --resume-run "$
 
 续跑按原索引和请求指纹读取旧批次的逐篇 manifest。达到目标、满足原请求资产要求的项，需通过正文、章节和图片索引、主输出及本地资产的校验才会复用。新 manifest 的 `output_artifacts` 为本地资产记录大小和 SHA-256，旧 manifest 可使用已有审计哈希。其余项照常获取，已有同名主文件时沿用 `--overwrite` 规则。续跑使用新 `run_id`，为复用项生成新回执和 manifest，用 `resumed_from` 记录旧 `run_id` 和 `record_id`。路径直接引用已校验的文件。
 
-跨目录抓取时，用一次批量 `fetch` 核验历史结果并抓取缺项。
-
-```bash
-paper-fetch fetch --preset cacheable_read --query-file queries.txt --output-dir ./papers \
-  --reuse-from ./papers --reuse-from ./previous-papers --batch-concurrency 4 \
-  --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
-```
-
-`--reuse-from DIR` 可重复使用，适用于完整 Markdown 阅读和匹配的参考文献设置。批次派发前扫描指定目录，沿用 `lookup` 的身份、全文验收和哈希校验。命中项写入本次 manifest、回执和汇总，并通过 `body_path`、`section_index_path` 引用历史文件。两种记录都用 `reused_from_manifest` 指向来源清单，补图时可用该清单定位历史图片索引。续跑优先校验原批次产物，传入原 `--reuse-from` 目录后再校验其余项的历史全文。按回执的 `index` 分派每个输入。[完整分派示例](../skills/paper-fetch-skill/references/cli-workflow.md#批量)。
+在多个历史目录中查找时，先用 `lookup --query-file` 并重复指定 `--output-dir`。直接使用命中回执中的正文和索引，按 `index` 将缺项写入新的查询文件，再用 `fetch --query-file` 抓取。查看历史正文中的图片时，用命中回执里的 `manifest_path` 和 `image_index_path` 定位。[批量分派示例](../skills/paper-fetch-skill/references/cli-workflow.md#批量)。
 
 单篇、批量 stdout 和 `lookup` 的 v2 紧凑回执均从最终 manifest 的 `acceptance.content.semantic_losses` 投影两个计数。`acceptance.formula_fallback_count` 表示使用替代表达的公式数，`acceptance.formula_missing_count` 表示缺失公式数。旧 v3 manifest 中缺省的计数按零读回。查看公式图时，在 `image_index_path` 中按正文的 `body_positions` 选择已有 `asset_id`。
 
@@ -118,9 +110,9 @@ PY
 
 ## 任务预设
 
-- temporary_read：默认临时文件，无持久缓存，无正文图片下载。
-- cacheable_read：在所选输出目录复用合格缓存，并保存新结果。
-- archive：归档到所选输出目录，复用合格缓存；显式选择 body/all 下载图片或材料。
+- `temporary_read` 默认写入独立临时目录，正文图片按需下载。
+- `archive` 将新结果写入持久目录，可显式选择 `body` 或 `all` 归档图片或材料。
+- `cacheable_read` 是兼容预设，使用与 `archive` 相同的默认输出目录。
 
 独立 check 对应可读性分诊；query-file 与 archive 组合对应批量归档。预设只填未指定选项。
 
@@ -254,7 +246,7 @@ if run_id is not None:
 
 文本进度在运行开始时显示一次回执目录，逐篇终态显示状态、验收与正文范围。排队状态为 `waiting_profile`。`executing_browser` 显示排队秒数，`browser_finished` 显示排队、执行和已就绪 context 的启动秒数。诊断记录 `profile_queue_seconds`、`browser_startup_seconds` 和 `browser_execution_seconds`。等待无超时，等待与执行期间均可取消。context 由所属线程关闭后释放锁。
 
-等待浏览器 profile 的请求保留本 provider 名额并释放全局执行槽，其他 provider 可继续执行。IEEE 与 Oxford Academic 的批量论文并发上限为 1，单篇资产下载沿用各自的并发配置。批次汇总原子写入后，stderr 的 `run_finished` 事件给出 `batch_results_path`、`scheduler_queue_seconds`、`profile_queue_seconds`、`browser_startup_seconds` 和 `browser_execution_seconds`。浏览器启动耗时从取得 profile 锁和执行槽后计至 context 就绪，跨篇交接计零。浏览器执行总耗时包含启动。已派发请求计入统计，重复 DOI 的回执共用一次抓取计时。
+等待浏览器 profile 的请求保留本 provider 名额并释放全局执行槽，其他 provider 可继续执行。IEEE 与 Oxford Academic 的批量论文并发上限为 1，单篇资产下载沿用各自的并发配置。批次汇总原子写入后，stderr 的 `run_finished` 事件给出 `batch_results_path`、`scheduler_queue_seconds`、`profile_queue_seconds`、`browser_startup_seconds` 和 `browser_execution_seconds`。浏览器启动耗时从取得 profile 锁和执行槽后计至 context 就绪。浏览器执行总耗时包含启动。已派发请求计入统计，重复 DOI 的回执共用一次抓取计时。
 
 manifest 的 `trace` 以 `duration_ms` 记录 resolver 和 Crossref 元数据的耗时。Springer 另记录 `springer_html_http` 主页面请求、`springer_html_parse` 响应解码及元数据解析，以及 `springer_html_extract` 本地正文提取的耗时。
 
@@ -276,7 +268,7 @@ Science 遇到占用时仍尝试独立 HTTP PDF 路线。该路线也失败时�
 
 AMS 正文抓取直接使用现有 profile，目录不存在时由浏览器创建。遇到站点登录或验证要求时，交互终端在同一 profile 认证，经重开验证后重试一次。非交互终端、`--control-stdin` 和 Python 入口返回 `auth_required`（统一验收 `action_required`）。认证提示只写 stderr。批量认证在 AMS 执行通道内进行，认证期间让出全局执行槽。跨 CLI 按实际 profile 路径协调，取得协调权后复查是否已有新的认证结果。同一批次中该 profile 的认证失败保留原始阶段和原因，供后续仍被站点阻断的 AMS 项复用。
 
-独立的补充材料发现／下载和定向补图仍在联网前要求 `paper-fetch auth ams` 成功且同一原生 profile 重开验证通过。兼容缓存及本地图片可直接复用。`resolve` 和 `check` 保持原有探测范围。
+独立的补充材料发现／下载和定向补图仍在联网前要求 `paper-fetch auth ams` 成功且同一原生 profile 重开验证通过。已验证的本地图片可直接复用。`resolve` 和 `check` 保持原有探测范围。
 
 ## 静态诊断、真实预检与人工认证
 
@@ -294,4 +286,4 @@ doctor 不联网；browser-preflight 实际检查浏览器路线；auth 打开�
 
 ## 默认目录
 
-临时阅读使用独立系统临时目录；`--output-dir` 优先。缓存/归档流程沿用配置中的 `PAPER_FETCH_DOWNLOAD_DIR` 或用户数据目录，以 v8 单文件指纹 sidecar（`<doi>.<request_fingerprint>.fetch-envelope.json`）保存缓存，先精确匹配请求指纹再扫描同 DOI 超集变体，按身份、请求语义、credential scope 与本地文件核验，不维护独立缓存索引文件。
+临时阅读使用独立系统临时目录。`archive` 和 `cacheable_read` 使用 `PAPER_FETCH_DOWNLOAD_DIR` 或用户数据目录。`--output-dir` 优先。新版 `fetch` 获取正文并交付逐篇产物。历史正文通过 `lookup` 从 v3 manifest 验证读取。

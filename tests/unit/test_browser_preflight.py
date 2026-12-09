@@ -258,6 +258,9 @@ def test_wiley_preflight_accepts_leading_login_navigation_after_body_readiness(
         def evaluate(self, _script):
             return "Mozilla/5.0 Firefox/152.0"
 
+        def locator(self, _selector):
+            return SimpleNamespace(count=lambda: 0)
+
         def close(self):
             return None
 

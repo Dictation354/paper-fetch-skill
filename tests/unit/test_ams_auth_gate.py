@@ -19,7 +19,6 @@ from paper_fetch import (
 )
 from paper_fetch.cli import commands, fetch_runner
 from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
-from paper_fetch.delivery.fetch_cache import FetchCache
 from paper_fetch.failure import FailureDiagnostics
 from paper_fetch.http import RequestCancelledError
 from paper_fetch.models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
@@ -32,7 +31,6 @@ from paper_fetch.providers.base import (
 )
 from paper_fetch.providers.browser_runtime.profile import (
     METADATA_FILENAME,
-    trusted_profile_digest,
 )
 from paper_fetch.providers.browser_workflow.profile import (
     BrowserWorkflowBootstrapResult,
@@ -112,7 +110,6 @@ def test_legacy_byparr_record_and_preflight_use_the_same_ams_profile(
     ).hexdigest()
     file.write_text(json.dumps(old_record))
     auth.require_ams_auth(env, provider="ams")
-    assert trusted_profile_digest(profile, "ams") == old_record["state_sha256"]
 
     path = {"value": None}
     preflight = browser_preflight._preflight_deps(env, storage_path=path)
@@ -122,7 +119,6 @@ def test_legacy_byparr_record_and_preflight_use_the_same_ams_profile(
 
     cookies.write_bytes(b"changed native profile")
     assert not auth.has_verified_ams_profile(env)
-    assert trusted_profile_digest(profile, "ams") is None
 
 
 def test_missing_byparr_dependency_precedes_ams_auth(environment, monkeypatch):
@@ -432,67 +428,6 @@ def test_failed_or_cancelled_auth_stops_acquisition(
         assert receipt["error"]["stage"] == "auth_profile_reopen"
         assert receipt["error"]["reason"] == "Reopen failed"
     cli_boundary.assert_called_once()
-
-
-def test_cache_hit_bypasses_resolution_and_auth(
-    cli_boundary, monkeypatch, capsys, tmp_path
-):
-    cached = sample_envelope(modes={"article", "markdown"}, doi=DOI)
-    monkeypatch.setattr(FetchCache, "load_fetch_envelope", lambda *a, **kw: cached)
-    monkeypatch.setattr(
-        fetch_runner,
-        "resolve_paper",
-        Mock(side_effect=AssertionError("must reuse cache")),
-    )
-    monkeypatch.setattr(
-        fetch_runner,
-        "authenticate_provider_profile",
-        Mock(side_effect=AssertionError("must reuse cache")),
-    )
-    assert (
-        cli.main(
-            ["fetch", "--query", DOI, "--prefer-cache", "--output-dir", str(tmp_path)]
-        )
-        == 0
-    )
-    assert json.loads(capsys.readouterr().out)["target_satisfied"]
-    cli_boundary.assert_not_called()
-
-
-def test_batch_cache_hits_need_no_auth(cli_boundary, monkeypatch, capsys, tmp_path):
-    monkeypatch.setattr(
-        FetchCache,
-        "load_fetch_envelope",
-        lambda self, request, **kw: sample_envelope(
-            modes=request.requested_modes(),
-            doi=request.query,
-        ),
-    )
-    authenticate = Mock(
-        side_effect=AssertionError("cached batch must not authenticate")
-    )
-    monkeypatch.setattr(fetch_runner, "authenticate_provider_profile", authenticate)
-    queries = tmp_path / "queries.txt"
-    queries.write_text(f"{DOI}\n10.1175/second\n")
-    assert (
-        cli.main(
-            [
-                "fetch",
-                "--query-file",
-                str(queries),
-                "--prefer-cache",
-                "--output-dir",
-                str(tmp_path / "papers"),
-            ]
-        )
-        == 0
-    )
-    assert all(
-        json.loads(line)["target_satisfied"]
-        for line in capsys.readouterr().out.splitlines()
-    )
-    authenticate.assert_not_called()
-    cli_boundary.assert_not_called()
 
 
 @pytest.mark.parametrize("auth_success", [True, False, "cancel"])

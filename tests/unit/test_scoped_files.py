@@ -6,11 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from paper_fetch.delivery._scoped_fs import (
-    cache_file_lock,
-    fetch_envelope_lock_path,
-    read_scoped_file,
-)
+from paper_fetch.delivery._scoped_fs import read_scoped_file
 
 
 class ScopedFilesystemTests(unittest.TestCase):
@@ -104,13 +100,6 @@ class ScopedFilesystemTests(unittest.TestCase):
             except OSError:
                 self.skipTest("filesystem does not support symlinks")
             self.assertIsNone(read_scoped_file(download_dir, str(linked)))
-
-    def test_fetch_envelope_lock_creates_lock_file_in_scoped_lock_dir(self) -> None:
-        with tempfile.TemporaryDirectory() as tmpdir:
-            download_dir = Path(tmpdir)
-            lock_path = fetch_envelope_lock_path(download_dir, "10.1000/example")
-            with cache_file_lock(lock_path):
-                self.assertTrue(lock_path.parent.is_dir())
 
 
 if __name__ == "__main__":

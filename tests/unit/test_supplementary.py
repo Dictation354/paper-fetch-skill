@@ -5,16 +5,8 @@ from unittest import mock
 import pytest
 
 from paper_fetch import service
-from paper_fetch.delivery.fetch_cache import (
-    FetchCache,
-    cache_request_fingerprint,
-    cached_payload_satisfies_request,
-    cached_request_matches,
-    envelope_from_payload,
-    request_cache_payload,
-)
-from paper_fetch.delivery.requests import FetchPaperRequest
 from paper_fetch.models import RenderOptions
+from paper_fetch.models.codec import envelope_from_payload
 from paper_fetch.providers.base import ProviderClient, ProviderFailure
 from paper_fetch.providers.browser_runtime import BrowserFetchedHtml
 from paper_fetch.providers.browser_workflow.shared import default_browser_workflow_deps
@@ -173,7 +165,7 @@ def test_supplementary_acceptance(
         assert "asset_not_archived" in report.provenance.warning_codes
 
 
-def test_index_save_and_cache_round_trip(tmp_path):
+def test_index_save_and_serialization_round_trip(tmp_path):
     asset = tmp_path / "support.csv"
     asset.write_text("a,b\n1,2\n")
     result = envelope(
@@ -194,77 +186,6 @@ def test_index_save_and_cache_round_trip(tmp_path):
     assert "S1" in saved.read_text()
     loaded = envelope_from_payload(result.to_dict())
     assert loaded.supplementary == result.supplementary
-    cache = FetchCache(tmp_path)
-    request = FetchPaperRequest(query=DOI, target="supplementary", prefer_cache=True)
-    cache.write_fetch_envelope(result, request)
-    with RuntimeContext(env={}) as context:
-        assert cache.load_fetch_envelope(
-            request,
-            resolve_paper_fn=mock.Mock(side_effect=AssertionError),
-            context=context,
-        ).supplementary.assets[0]["path"] == str(asset)
-        assert (
-            cache.load_fetch_envelope(
-                FetchPaperRequest(query=DOI, prefer_cache=True),
-                resolve_paper_fn=mock.Mock(side_effect=AssertionError),
-                context=context,
-            )
-            is None
-        )
-        asset.unlink()
-        assert (
-            cache.load_fetch_envelope(
-                request,
-                resolve_paper_fn=mock.Mock(side_effect=AssertionError),
-                context=context,
-            )
-            is None
-        )
-
-
-def test_target_cache_isolation_has_explicit_request_target():
-    paper = FetchPaperRequest(query=DOI)
-    supplementary = FetchPaperRequest(query=DOI, target="supplementary")
-    payload = request_cache_payload(paper)
-    assert payload["target"] == "paper"
-    assert cache_request_fingerprint(DOI, payload) != cache_request_fingerprint(
-        DOI, request_cache_payload(supplementary)
-    )
-    assert not cached_request_matches(payload, supplementary)
-    assert not cached_request_matches(request_cache_payload(supplementary), paper)
-    assert not cached_payload_satisfies_request(envelope().to_dict(), paper)
-    assert not cached_payload_satisfies_request(
-        envelope(complete=False).to_dict(), supplementary
-    )
-
-
-def test_legacy_index_cache_is_reusable_for_index_without_an_archive(tmp_path):
-    result = envelope([{"url": URL + "/support.csv"}])
-    cache = FetchCache(tmp_path)
-    legacy_request = FetchPaperRequest(
-        query=DOI,
-        target="supplementary",
-        prefer_cache=True,
-    )
-    cache.write_fetch_envelope(result, legacy_request)
-    with RuntimeContext(env={}) as context:
-        resolver = mock.Mock(side_effect=AssertionError)
-        index = cache.load_fetch_envelope(
-            legacy_request.model_copy(update={"supplementary_operation": "index"}),
-            resolve_paper_fn=resolver,
-            context=context,
-        )
-        assert index.supplementary.operation == "index"
-        assert (
-            cache.load_fetch_envelope(
-                legacy_request.model_copy(
-                    update={"supplementary_operation": "download"}
-                ),
-                resolve_paper_fn=resolver,
-                context=context,
-            )
-            is None
-        )
 
 
 def test_arxiv_ancillary_is_independent_of_html_pdf_and_source_archive():

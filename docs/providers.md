@@ -331,6 +331,7 @@ resolve
   - 使用 provider 自管 HTML + 官方 API PDF + publisher PDF/ePDF waterfall。
   - 公式资产提取复用 Wiley 图片预处理：将紧邻 fallback 的官方 `data-altimg` 绑定到原生 MathML 或唯一的 MathJax MathML；存在 `location` 时要求图片文件名一致。资产发现优先使用该官方地址，避免相对 `graphic/...` 先被选中后按文件名去重丢弃正确地址；正文仍优先转换结构化公式。
   - 固定顺序是 `selected-browser HTML -> browser-seeded publisher PDF/ePDF -> Wiley TDM API PDF -> abstract-only / metadata-only`。
+  - 正文就绪并通过访问检查后，若 Information 面板仍为空占位且对应标签可见，点击一次。点击和等待详情容器共用最多 3 秒，受抓取剩余时间限制。超时交付已取得的正文。面板中的 Research funding 由现有提取器归入文末。
   - 当前 Wiley 页头中的 `Institutional login` 仍是通用 access-gate 信号；只有 `.article-section__content` 等正文 DOM 已达到稳定实质正文阈值时，selected-browser 才把这类导航文本交给后续正文感知验收，而不在前 1,000 字符摘要阶段提前判为 paywall。HTTP 402/404、摘要重定向以及 challenge/验证码继续早期 fail closed。Wiley 主文档 401/403 则只在正文 selector 连续两次稳定、citation meta/canonical/`.epub-doi` 中的 DOI 与请求精确匹配，且没有明确 no-access 或 Wiley datalayer 阻断时，才暂时不以状态本身拒绝该候选；后续 Markdown 与全文 availability 仍必须通过，结果和 trace 保留真实 401/403。正文未达到阈值时不享受该否决，现有付费墙文本以及下游 Wiley datalayer 的 `item_access=no`、`format_viewed=abstract` 等信号仍可拒绝。
   - Wiley 正文图片与公式位图先通过 HTTP 下载。符合恢复条件的失败项借用同出版社 context，并通过资产阶段自有的同一 page 串行导航候选 URL，等待 `commit` 后同时核对原始图片响应及对应 DOM 图片加载证据；真实 MIME 决定文件扩展名。公式位图要求自然宽高大于零，正文 figure 继续使用现有尺寸和质量验收。
   - Wiley `kind=figure` 优先获取出版社提供的原图候选；原图失败后对现有预览候选先尝试 HTTP，浏览器恢复沿用同一逻辑资产的剩余导航预算，保留原图失败证据并标记 `preview_fallback`、`download_tier=preview`、`preview_accepted=false`，由统一 acceptance 报告质量降级。
@@ -605,12 +606,9 @@ CLI、Python API 当前默认值如下：
 - `max_tokens="full_text"` 时，默认等价于 `all`
 - `max_tokens=<整数>` 时，默认等价于 `top10`
 
-提取修订号由 `paper_fetch.models.schema.EXTRACTION_REVISION` 管理；旧修订 sidecar
-不能作为当前请求复用，既有文件不会被主动删除。
+## 文件交付
 
-## 文件交付与缓存
-
-普通 CLI 抓取默认 temporary_read，独立临时目录交付全文与逐篇 manifest，stdout 返回简短回执，无正文图片下载和持久缓存。显式格式、目录及资产参数优先；细节见 [CLI](cli.md)。缓存沿用身份、文件与 credential scope 核验，新索引使用通用名称，旧索引仅兼容读取。
+默认 `temporary_read` 将正文、逐篇 manifest 和索引保存到独立临时目录，stdout 返回回执。显式格式、目录和资产参数优先。通过 `lookup` 读取已验收的全文交付。[CLI 使用说明](cli.md)。
 
 ## 公开输出里最重要的字段
 
@@ -686,7 +684,7 @@ PAPER_FETCH_ENV_FILE=/path/to/.env
 #### `PAPER_FETCH_DOWNLOAD_DIR`
 
 - 覆盖默认下载目录。
-- cacheable_read/archive 或 --prefer-cache 使用它作为默认输出与缓存目录；temporary_read 仍使用独立系统临时目录。
+- `archive` 和 `cacheable_read` 默认使用该目录。`temporary_read` 使用独立系统临时目录。
 - 显式 --output-dir 优先，目录同时承接主输出与所选资产。
 
 #### `XDG_DATA_HOME`
@@ -929,7 +927,7 @@ Wiley、AMS 等 provider 的显式 profile 变量由[浏览器后端说明](brow
 - table rendering: T&F 动态 table viewer 不把数据直接放在初始 DOM。正文 readiness 通过后，provider hook 将当前文章页明确给出的 `/action/downloadTable?...downloadType=CSV` 同源链接按每批 24 表处理，批内固定并发 4、每表 2 秒，并持续到全部已发现表完成或页面准备总 deadline 到期；控件属性每批一次读取，结果按输入顺序每批一次注入 DOM，保留逐项失败统计。失败表继续分批读取页面已加载的 `tandf.tfviewerdata.tables` 同页 payload，不产生跨站请求。deadline 中断会标记 `timed_out/truncated` 并记录未完成数；两条路径都保留每表字符、1000 行和 100 列上限。离线 replay 会复用捕获页中的全部同页 payload 恢复 `rowspan` / `colspan` 与表格脚注，再交给共享表格归一化器生成多级 Markdown 表头。失败只写 trace，不尝试绕过访问控制。
 - asset_profile: 默认 `body` 保留并可下载正文 figures；文章正文范围内由 `tandfonline.com/cms/asset/` 提供的官方 figure rendition 明确标记为 accepted preview，使 500×175 这类真实宽图不因共享宽高阈值误报保真度降级；`all` 额外接受当前文章范围内的官方 `/action/downloadSupplement` 附件。共享下载器支持 T&F 常见的 DOC/DOCX supplementary；`none` 不下载资产。成功归档的正文图片改写为本地路径。PDF fallback 在 `body/all` 且允许落盘时继续复用共享 PDF 图片提取。
 - extraction: provider-owned cleanup 保留多语言摘要、正文层级、MathML 公式、hydrated Markdown tables、figure captions、Supplemental material、Funding、Additional information / Notes on contributors 和编号 references，移除 article tools、metrics、related-content、modal/viewer 与 citation chrome。当前文章 `#infos-holder` 中位于正文容器外的 funding statement 与 contributor biographies 会并回正文；贡献者姓名以加粗标签保留，使 biography 归属 `Notes on contributors`，而不被通用 section parser 拆成孤立的空父标题。对源页中误标为 inline 的复杂 `mtable` 公式以及重复/缺失的 MathML 闭合符，provider hook 会先做有界结构修复，再复用共享 MathML→LaTeX 转换器，避免矩阵退化为数字串或粘连后续正文；原文同一段落内重复的句子按实际次数输出。
-- formula rendering: HTML 公式分类由共享 `formula_rules.py` 按完整 class token、语义属性及最近公式容器判断；明确的行内标记优先于外层块容器，公式交叉引用保留原文文字。Wiley 的带编号 `div.inline-equation` 在 provider hook 中映射为块公式。T&F 只删除与公式引用 `data-rid` 匹配且紧邻引用的隐藏预览，保留唯一的隐藏数学表示；`.disp_formula_label_div` 映射为 `Equation n.`，布局表格中的字母子项合并为加粗标题。转换时记录公式缺失和图片/文本回退，并经现有 `semantic_losses` 传入统一验收。修订号不匹配的 sidecar 按缓存规则重新提取。
+- HTML 公式分类由共享 `formula_rules.py` 按完整 class token、语义属性及最近公式容器判断。明确的行内标记优先于外层块容器，公式交叉引用保留原文文字。Wiley 的带编号 `div.inline-equation` 在 provider hook 中映射为块公式。T&F 只删除与公式引用 `data-rid` 匹配且紧邻引用的隐藏预览，保留唯一的隐藏数学表示。`.disp_formula_label_div` 映射为 `Equation n.`，布局表格中的字母子项合并为加粗标题。转换时记录公式缺失和图片/文本回退，并经现有 `semantic_losses` 传入统一验收。
 - status: 需要受管 browser runtime，不需要 provider API credential；机构订阅只复用操作者已有 browser state，不验证 license，也不注册 XML/TDM route。HTML/PDF 成功 source 分别为 `tandf_html` / `tandf_pdf`。
 
 ## 运行时护栏

@@ -1,1 +1,1 @@
-"""Delivery, receipt, and sidecar cache primitives."""
+"""Delivery and receipt primitives."""

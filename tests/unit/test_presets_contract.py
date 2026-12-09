@@ -9,7 +9,6 @@ def test_presets_fill_only_omitted_cli_options():
         options = command.options
         assert options.asset_profile == "none" and options.artifact_mode == "none"
         assert options.max_tokens == "full_text" and options.include_refs == "all"
-        assert options.prefer_cache == (preset != "temporary_read")
     raw = [
         "fetch",
         "--query",
@@ -51,4 +50,3 @@ def test_supplementary_presets_default_to_downloads_and_preserve_explicit_option
             assert isinstance(command, commands.SingleFetchCommand)
             options = command.options
             assert (options.asset_profile, options.artifact_mode) == expected
-            assert options.prefer_cache == (preset != "temporary_read")

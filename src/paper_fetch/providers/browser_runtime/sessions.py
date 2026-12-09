@@ -28,22 +28,12 @@ class BrowserSessions:
         """Borrow the publisher's thread-affine persistent context."""
         del context_kwargs
         from .api import create_runtime_manager
-        from .profile import browser_launch_key, profile_path
+        from .profile import profile_path
 
         path = profile_path(config)
         key = (threading.get_ident(), bool(config.headless), str(path))
         with self.lock:
             manager = self.managers.get(key)
-            if (
-                manager is not None
-                and getattr(manager, "runtime_context", runtime_context) is None
-            ):
-                if browser_launch_key(manager.config) != browser_launch_key(config):
-                    self.close_browser_for_current_thread(runtime_context)
-                    manager = None
-                else:
-                    runtime_context.raise_if_cancelled()
-                    manager.attach_request(config, runtime_context)
             if manager is not None and manager.config.provider != config.provider:
                 raise BrowserRuntimeFailure(
                     "browser_profile_provider_conflict",
@@ -82,34 +72,6 @@ class BrowserSessions:
             if manager.context is context:
                 return dict(manager.diagnostics)
         return {}
-
-    def can_handoff(self, launch_key: tuple[Any, ...]) -> bool:
-        from .profile import browser_launch_key
-
-        with self.lock:
-            if len(self.managers) != 1:
-                return False
-            ((key, manager),) = self.managers.items()
-            return (
-                key[0] == threading.get_ident()
-                and manager.context is not None
-                and browser_launch_key(manager.config) == launch_key
-            )
-
-    def handoff(self, source: RuntimeContext, target: RuntimeContext) -> None:
-        """Move a lease between item runtimes while its owner is still active."""
-        with self.lock:
-            ((key, manager),) = self.managers.items()
-        self._close_cached_pages(source, manager)
-        try:
-            manager.detach_request()
-        except Exception:
-            self.close_browser_for_current_thread(source)
-            return
-        with self.lock, target._browser_sessions.lock:
-            if target.cancelled or target._closed:
-                return
-            target._browser_sessions.managers[key] = self.managers.pop(key)
 
     def close_browser(self, runtime_context: RuntimeContext) -> None:
         """Close browser managers owned by this runtime context."""

@@ -7276,6 +7276,17 @@
       },
       "fixture_family": "scenario"
     },
+    "scenario_legacy_fetch_envelope": {
+      "doi": "10.1000/historical",
+      "publisher": "generic",
+      "source_url": "scenario://legacy_fetch_envelope",
+      "origin_kind": "contract_scenario",
+      "usage_kind": "infrastructure",
+      "assets": {
+        "v8_fetch_envelope": "tests/fixtures/golden_criteria/_scenarios/legacy_fetch_envelope/10.1000_historical.9797f5fa5418184a8e2d23fce601e29167336faf9b9242c34bbb5e1f2c656300.fetch-envelope.json"
+      },
+      "fixture_family": "scenario"
+    },
     "scenario_asset_download_diagnostics": {
       "doi": "scenario:asset_download_diagnostics",
       "publisher": "mcp",

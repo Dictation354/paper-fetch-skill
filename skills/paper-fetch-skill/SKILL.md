@@ -9,7 +9,7 @@ description: "获取、下载或核验指定论文全文或补充材料，或探
 
 ## 核心流程
 
-多个阅读任务共用结果目录时，由发起方汇总 DOI，一次执行 `paper-fetch fetch --preset cacheable_read --query-file dois.txt --output-dir ./papers --reuse-from ./papers --progress text`。可重复传入 `--reuse-from` 加入历史目录。命中已验收的全文直接引用原正文和章节索引，缺项在同一批次抓取。按回执的 `index` 将验收通过的正文和索引分派给各任务，重复 DOI 仍逐项返回。[批量分派示例](references/cli-workflow.md#批量)可直接用于无人值守任务。
+多个阅读任务共用结果目录时，汇总 DOI 后先用 `paper-fetch lookup --query-file dois.txt --output-dir ./papers`。命中时使用回执中的已验证正文和章节索引，其余 DOI 用 `fetch --query-file` 抓取。按输入索引分派，重复 DOI 仍逐项返回。[批量分派示例](references/cli-workflow.md#批量)。
 
 有可读文件、回执、manifest 或交接记录时，核对论文身份和验收范围，直接复用满足要求的文件。正文回执中的 `body_path` 指向可读正文。只有 DOI 或链接且需要正文时，直接抓取。Unix 离线安装若未将命令加入 PATH，可用 `~/.local/bin/paper-fetch` 调用下例。
 
@@ -19,7 +19,7 @@ paper-fetch fetch --progress text --query "10.1186/1471-2105-11-421"
 
 已知历史结果目录时，用 `paper-fetch lookup --doi <DOI> --output-dir <DIR>` 查单篇。单篇 `fetch` 使用一次 `--query`。查询可重复传入 `--output-dir`。若要核对新版提取器是否补回遗漏，用当前版本重新执行 `fetch` 并读取新回执的 `body_path`。只需解析论文身份时，用 `paper-fetch resolve --query <QUERY>`。
 
-需要跨会话保留新结果时，用 `--preset cacheable_read` 并通过 `--output-dir` 指定任务输出目录。交接时记录论文身份、验收范围、`body_path`、`section_index_path`、`manifest_path`、`image_index_path`，以及已下载图片的 asset ID 和实际路径。
+需要跨会话保留新结果时，用 `--preset archive` 并通过 `--output-dir` 指定任务输出目录。交接时记录论文身份、验收范围、`body_path`、`section_index_path`、`manifest_path`、`image_index_path`，以及已下载图片的 asset ID 和实际路径。
 
 通过 `identity` 和 `error` 核对身份与失败原因。紧凑回执按 `target_satisfied` 统计目标满足数，按 `acceptance.has_fulltext` 统计全文。最终 manifest 按 `acceptance.content.has_fulltext` 统计全文。默认紧凑回执 `paper-fetch/receipt` 在顶层提供 `body_path`、`section_index_path` 和 `image_index_path`。直接用这些字段定位文件，完整产物清单见逐篇 manifest 的 `output_artifacts`。默认正文及索引保存在独立系统临时目录，命令退出后仍可读取。Nature 文章的无标题引言可从 `Main` 起读。
 
@@ -56,7 +56,7 @@ paper-fetch fetch --progress text --target supplementary --query DOI --output-di
 
 - 尊重用户明确的来源、路径、资产范围及覆盖授权。默认预设只补全未指定选项。
 - 建库从逐篇回执或最终批次 JSONL 读取，按 DOI、已验证规范 URL、最后按 manifest 路径识别论文，保留实际获取状态。普通目录扫描排除 `.paper-fetch-results`，避免重复计入正文快照。
-- 无人值守 shell 调用使用 `--progress text`，在 Unix 上可用 `</dev/null` 关闭交互输入。宿主可保持子进程 stdin 管道开启并发送暂停命令时，使用 `--progress jsonl --control-stdin`。收到暂停确认后再关闭管道，让在途项完成落盘。用原清单、原输出目录及原 `--reuse-from` 目录传 `--resume-run <run_id>` 续跑。命令见[进度与取消](references/cli-workflow.md#进度与取消)。
+- 无人值守 shell 调用使用 `--progress text`，在 Unix 上可用 `</dev/null` 关闭交互输入。宿主可保持子进程 stdin 管道开启并发送暂停命令时，使用 `--progress jsonl --control-stdin`。收到暂停确认后再关闭管道，让在途项完成落盘。用原清单、原输出目录和原抓取参数传 `--resume-run <run_id>` 续跑。命令见[进度与取消](references/cli-workflow.md#进度与取消)。
 - 仅解析用 `paper-fetch resolve --query ...`；仅探测用 `paper-fetch check --query ...`，都支持 query-file；探测不自动升级为抓取。
 - 依据 `target_satisfied`、acceptance 和实际文件判断交付，`status` 只表示任务生命周期。依据 acceptance 判断全文、摘要、元数据及降级。全文降级结果仍可成功；仅摘要、元数据或失败退出码为 1，保留文件回执；参数错误为 2。
 - AMS 正文抓取直接使用现有 profile，首次使用时创建。遇到站点登录或验证要求时，交互 CLI 认证后重试一次，非交互及 `--control-stdin` 返回 `auth_required`。独立获取补充材料或定向补图仍要求已验证的 profile。兼容缓存和已有本地文件可直接复用。`resolve` 和 `check` 不自动认证。

@@ -58,11 +58,6 @@ class ScraplingManager:
         if threading.get_ident() != self.owner_thread:
             raise RuntimeError("Chromium must be used on its owning thread.")
 
-    def reset_request_diagnostics(self) -> None:
-        self.active_navigation.clear()
-        self.active_actions.clear()
-        self.diagnostics.update(doi=self.config.doi, navigations=[])
-
     def _budget(self, timeout_ms: float) -> PreparationBudget:
         return PreparationBudget(timeout_ms / 1000, self.runtime_context)
 

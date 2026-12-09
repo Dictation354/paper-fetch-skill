@@ -126,7 +126,6 @@ class RuntimeContext:
     session_cache: dict[tuple[Hashable, ...], Any] = field(default_factory=dict)
     fetch_trace: list[Any] = field(default_factory=list)
     diagnostic_artifacts: list[dict[str, Any]] = field(default_factory=list)
-    capability_uses: list[dict[str, Any]] = field(default_factory=list)
     request_started_at: float = field(default_factory=time.monotonic)
     deadline_monotonic: float | None = None
     browser_deadline_monotonic: float | None = None
@@ -141,9 +140,6 @@ class RuntimeContext:
         default_factory=dict, init=False, repr=False
     )
     _session_cache_lock: threading.RLock = field(
-        default_factory=threading.RLock, init=False, repr=False
-    )
-    _capability_uses_lock: threading.RLock = field(
         default_factory=threading.RLock, init=False, repr=False
     )
     _clients_lock: threading.RLock = field(
@@ -296,45 +292,6 @@ class RuntimeContext:
         """Fence a commit or expensive stage against cooperative cancellation."""
 
         self._commit_guard()
-
-    def record_browser_state_capability_use(
-        self,
-        *,
-        provider: str,
-        backend: str,
-        profile_dir: Path | str,
-        content_sha256: str | None = None,
-    ) -> None:
-        """Record the actual native profile and its current context summary."""
-
-        from .capability_scope import BrowserStateCapabilityUse
-
-        use = BrowserStateCapabilityUse(
-            provider=provider,
-            backend=backend,
-            profile_dir=str(Path(profile_dir).expanduser().resolve()),
-            content_sha256=content_sha256,
-        )
-        record = {
-            "provider": use.provider,
-            "backend": use.backend,
-            "profile_dir": use.profile_dir,
-            "content_sha256": (str(content_sha256 or "").strip() or use.content_sha256),
-            "used": True,
-        }
-        with self._capability_uses_lock:
-            self.capability_uses[:] = [
-                item
-                for item in self.capability_uses
-                if (item.get("provider"), item.get("profile_dir"))
-                != (record["provider"], record["profile_dir"])
-            ]
-            self.capability_uses.append(record)
-
-    def browser_state_capability_uses(self) -> tuple[dict[str, Any], ...]:
-        self.refresh_browser_profiles()
-        with self._capability_uses_lock:
-            return tuple(copy.deepcopy(self.capability_uses))
 
     def start_browser_budget(self, timeout_seconds: float) -> float:
         if self.browser_deadline_monotonic is None:

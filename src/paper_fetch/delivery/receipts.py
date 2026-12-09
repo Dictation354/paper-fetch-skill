@@ -496,11 +496,6 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
         "body_path": str(Path(body.path).expanduser().resolve()) if body else None,
         "manifest_path": str(manifest.resolve()),
         **(
-            {"reused_from_manifest": record.reused_from_manifest}
-            if record.reused_from_manifest is not None
-            else {}
-        ),
-        **(
             {"resumed_from": record.resumed_from.model_dump(mode="json")}
             if record.resumed_from is not None
             else {}

@@ -52,8 +52,8 @@ def _accepted_record(data: dict[str, Any]) -> ManifestRecord | None:
     return None
 
 
-def find_verified_reading_records(
-    dois: Sequence[str], output_dirs: Sequence[Path], *, include_refs: str | None = None
+def _find_verified_reading_records(
+    dois: Sequence[str], output_dirs: Sequence[Path]
 ) -> dict[str, tuple[ManifestRecord, Path]]:
     unresolved = set(dois)
     if not unresolved:
@@ -86,13 +86,6 @@ def find_verified_reading_records(
             expected = record.acceptance.identity.expected_doi
             if expected and not doi_matches_expected(normalize_doi(expected), doi):
                 continue
-            if include_refs is not None:
-                render = record.request.parameters.get("render")
-                if (
-                    not isinstance(render, dict)
-                    or render.get("include_refs") != include_refs
-                ):
-                    continue
             candidates.append((record, matches, path, root))
     results = {}
     for record, matches, path, root in sorted(
@@ -132,7 +125,7 @@ def lookup_receipts(
 ) -> dict[str, dict[str, Any]]:
     return {
         doi: receipt_from_record(record, path)
-        for doi, (record, path) in find_verified_reading_records(
+        for doi, (record, path) in _find_verified_reading_records(
             dois, output_dirs
         ).items()
     }

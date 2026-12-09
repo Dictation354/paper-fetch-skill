@@ -198,7 +198,6 @@ def test_open_context_delegates_native_profile_without_injecting_json(tmp_path) 
     browser_context = object()
     runtime = SimpleNamespace(
         new_browser_context_for_runtime_config=mock.Mock(return_value=browser_context),
-        record_browser_state_capability_use=mock.Mock(),
     )
 
     manager, opened = browser_runtime_context.open_browser_context(
@@ -210,33 +209,9 @@ def test_open_context_delegates_native_profile_without_injecting_json(tmp_path) 
     runtime.new_browser_context_for_runtime_config.assert_called_once_with(
         config,
     )
-    runtime.record_browser_state_capability_use.assert_not_called()
 
 
-def test_open_context_failure_does_not_record_storage_state_use(tmp_path) -> None:
-    state = tmp_path / "storage-state.json"
-    state.write_text('{"cookies":[],"origins":[]}', encoding="utf-8")
-    config = BrowserRuntimeConfig(
-        provider="wiley",
-        doi="10.1002/example",
-        artifact_dir=tmp_path,
-        headless=True,
-        user_agent=None,
-    )
-    runtime = SimpleNamespace(
-        new_browser_context_for_runtime_config=mock.Mock(
-            side_effect=RuntimeError("context failed")
-        ),
-        record_browser_state_capability_use=mock.Mock(),
-    )
-
-    with pytest.raises(RuntimeError, match="context failed"):
-        browser_runtime_context.open_browser_context(config, runtime_context=runtime)
-
-    runtime.record_browser_state_capability_use.assert_not_called()
-
-
-def test_open_wiley_context_without_storage_state_has_no_state_capability_use(
+def test_open_wiley_context_creates_no_storage_state_file(
     tmp_path,
 ) -> None:
     config = BrowserRuntimeConfig(
@@ -251,7 +226,6 @@ def test_open_wiley_context_without_storage_state_has_no_state_capability_use(
     browser_context = object()
     runtime = SimpleNamespace(
         new_browser_context_for_runtime_config=mock.Mock(return_value=browser_context),
-        record_browser_state_capability_use=mock.Mock(),
     )
 
     manager, opened = browser_runtime_context.open_browser_context(
@@ -263,7 +237,6 @@ def test_open_wiley_context_without_storage_state_has_no_state_capability_use(
     runtime.new_browser_context_for_runtime_config.assert_called_once_with(
         config,
     )
-    runtime.record_browser_state_capability_use.assert_not_called()
     assert not list(tmp_path.rglob("storage-state.json"))
 
 

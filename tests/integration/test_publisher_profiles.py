@@ -328,7 +328,7 @@ def test_native_cookie_localstorage_survive_restart_and_all_entrypoints_borrow(
             for cookie in context.cookies()
         )
         page.close()
-    assert profile.trusted_profile_digest(profile.profile_path(config), "pnas")
+    assert profile._metadata(profile.profile_path(config))["state_sha256"]
 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX Chromium singleton socket")

@@ -75,7 +75,7 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         contract["browser"]["executable_env"] = "PLAYWRIGHT_BROWSERS_PATH"
         contract["browser"]["controller_lifetime"] = "marker"
         contract["browser"]["article_page_handoff"] = "shared"
-        contract["browser"]["headless_batch_context_handoff"] = "shared"
+        contract["browser"]["batch_context_lifetime"] = "shared"
         contract["browser"]["fulltext_default_seconds"] = 120
         contract["browser"]["supplement_direct_result"] = "first_response"
         contract["browser"]["supplement_attempt_seconds"] = 60
@@ -100,7 +100,7 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
             "browser.article_page_handoff must be 'request_owner_thread'", diagnostic
         )
         self.assertIn(
-            "browser.headless_batch_context_handoff must be 'two_serial_requests_owner_thread'",
+            "browser.batch_context_lifetime must be 'per_request_owner_thread'",
             diagnostic,
         )
         self.assertIn("browser.supplement_direct_result must be", diagnostic)

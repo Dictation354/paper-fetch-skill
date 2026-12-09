@@ -236,7 +236,7 @@ class ManifestRecord(_ManifestModel):
     error: ManifestError | None
     output_artifacts: tuple[ManifestOutputArtifact, ...]
     resumed_from: ManifestResumeSource | None = None
-    reused_from_manifest: str | None = None
+    reused_from_manifest: str | None = None  # Historical v3 alias records.
 
     @model_validator(mode="after")
     def validate_derived_fields(self) -> ManifestRecord:

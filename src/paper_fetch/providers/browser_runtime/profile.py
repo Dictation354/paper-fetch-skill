@@ -39,18 +39,6 @@ def profile_path(config: BrowserRuntimeConfig) -> Path:
     return Path(os.path.normcase(str(Path(path).expanduser().resolve())))
 
 
-def browser_launch_key(config: BrowserRuntimeConfig) -> tuple[Any, ...]:
-    return (
-        config.provider,
-        config.backend,
-        profile_path(config),
-        config.headless,
-        config.binary_path,
-        config.browser_cache_dir,
-        config.user_agent,
-    )
-
-
 def _metadata(path: Path) -> dict[str, Any]:
     file = path / METADATA_FILENAME
     if not file.exists():
@@ -164,49 +152,14 @@ def profile_backend_matches(
     data: dict[str, Any],
     path: Path,
     backend: str,
-    *,
-    require_current_stamp: bool = False,
 ) -> bool:
     recorded = data.get("backend")
     if recorded is not None and recorded != backend:
         return False
     # Older summaries already recorded the backend-specific native file stamp.
-    if recorded is None or require_current_stamp:
+    if recorded is None:
         return data.get("native_stamp") == _native_stamp(path, backend)
     return True
-
-
-def trusted_profile_digest(
-    path: Path,
-    provider: str,
-    *,
-    backend: str | None = None,
-    locked: bool = False,
-) -> str | None:
-    """Read only an idle, unchanged profile summary, or our own locked profile."""
-    backend = backend or selected_backend({}, provider=provider)
-    path = path.expanduser().resolve()
-    if not path.is_dir():
-        return None
-    lock = FileLock(str(path / PROFILE_LOCK_FILENAME), thread_local=False)
-    try:
-        if not locked:
-            lock.acquire(timeout=0)
-        if not locked and _native_profile_occupied(path, backend):
-            return None
-        data = _metadata(path)
-        if data.get("provider") != provider or not data.get("state_sha256"):
-            return None
-        if not profile_backend_matches(
-            data, path, backend, require_current_stamp=not locked
-        ):
-            return None
-        return str(data["state_sha256"])
-    except (FileLockTimeout, OSError, BrowserRuntimeFailure):
-        return None
-    finally:
-        if not locked and lock.is_locked:
-            lock.release()
 
 
 class PublisherProfileManager:
@@ -409,7 +362,7 @@ class PublisherProfileManager:
                 or not isinstance(state.get("origins"), list)
             ):
                 raise ValueError("context did not expose a storage-state summary")
-            # Canonical ordering avoids cache churn from cookie enumeration order.
+            # Canonical ordering keeps the digest stable across enumeration order.
             state = dict(state)
             state["cookies"] = sorted(
                 state["cookies"], key=lambda item: json.dumps(item, sort_keys=True)
@@ -430,55 +383,7 @@ class PublisherProfileManager:
             self.metadata.pop("state_sha256", None)
             with contextlib.suppress(OSError):
                 _atomic_write_json(self.path / METADATA_FILENAME, self.metadata)
-        if self.runtime_context is not None:
-            self.runtime_context.record_browser_state_capability_use(
-                provider=self.config.provider,
-                backend=self.config.backend,
-                profile_dir=self.path,
-                content_sha256=digest,
-            )
         return digest
-
-    def detach_request(self) -> None:
-        """Retain the native profile lease after finishing the item's pages."""
-        self._assert_owner()
-        self.refresh()
-        # Keep the native context open while closing this item's pages.
-        blank = self.context.new_page()
-        for page in self.context.pages:
-            if page is not blank:
-                page.close()
-        self._finish_execution()
-        self.runtime_context = None
-        assert self.manager is not None
-        self.manager.runtime_context = None
-
-    def attach_request(
-        self, config: BrowserRuntimeConfig, runtime_context: Any
-    ) -> None:
-        self._assert_owner()
-        self.config = config
-        self.runtime_context = runtime_context
-        assert self.manager is not None
-        self.manager.config = config
-        self.manager.runtime_context = runtime_context
-        self.diagnostics.update(
-            profile_queue_seconds=0.0, browser_startup_seconds=0.0, context_reused=True
-        )
-        self.diagnostics.pop("browser_execution_seconds", None)
-        self.manager.reset_request_diagnostics()
-        self.execution_started_at = time.monotonic()
-        runtime_context.start_browser_budget(
-            (config.browser_budget_ms or config.timeout_ms) / 1000
-        )
-        runtime_context.report_progress(
-            "stage",
-            stage="executing_browser",
-            profile=str(self.path),
-            queue_seconds=0.0,
-            slot_queue_seconds=0.0,
-            context_reused=True,
-        )
 
     def _finish_execution(self) -> None:
         if self.execution_started_at is None:

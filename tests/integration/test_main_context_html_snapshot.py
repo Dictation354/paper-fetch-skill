@@ -7,7 +7,11 @@ from unittest import mock
 import pytest
 
 from paper_fetch.http import RequestCancelledError
-from paper_fetch.providers.base import ProviderFailure
+from paper_fetch.providers.base import (
+    ProviderContent,
+    ProviderFailure,
+    RawFulltextPayload,
+)
 from paper_fetch.providers.browser_runtime import (
     BrowserHtmlReadiness,
     BrowserRuntimeConfig,
@@ -16,6 +20,7 @@ from paper_fetch.providers.browser_runtime import (
 from paper_fetch.providers.browser_runtime import (
     html_fetcher as fetcher,
 )
+from paper_fetch.providers.wiley import WileyClient
 from paper_fetch.runtime import RuntimeContext
 from tests.support.offline_chromium import prepared_browser
 
@@ -136,6 +141,130 @@ def test_ready_html_snapshot_keeps_delayed_body_math_and_prepared_references(
         assert 'id="R2"' not in snapshots[0][0]
         assert 'id="R2"' in result.html and "Prepared second study." in result.html
         assert not trace["provider_page_preparation"]["missing_reference_targets"]
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(
+    "scenario, completion, clicks, funding",
+    [
+        ("lazy", "loaded", 1, True),
+        ("loaded", "no_placeholder", 0, True),
+        ("missing_tab", "no_visible_tab", 0, False),
+        ("hidden_tab", "no_visible_tab", 0, False),
+        ("no_funding", "loaded", 1, False),
+        ("timeout", "timed_out", 1, False),
+        ("short_budget", "timed_out", 1, False),
+        ("cancel", None, 1, False),
+    ],
+)
+def test_wiley_information_is_completed_before_the_rendered_snapshot(
+    browser_page, monkeypatch, tmp_path, scenario, completion, clicks, funding
+):
+    context, page = browser_page
+    # The placeholder, tab relationship and detail subtree are from the
+    # captured Wiley DOM and Information response for this DOI.
+    doi = "10.1029/2026ef008515"
+    url = f"https://agupubs.onlinelibrary.wiley.com/doi/full/{doi}"
+    funders = """<section class="funding-information research-funding">
+      <h3 class="info-header">Research funding</h3><ul class="unordered-list">
+      <li>Cooperative Institute for Research in Environmental Sciences. Grant Number:
+      <span class="fundingNumber">NA22OAR4320151</span></li>
+      <li>NOAA Earth Radiation Budget</li></ul></section>"""
+    details = '<section class="info-tab-wrapper"><section class="details"><h3>Details</h3></section>'
+    details += (funders if scenario != "no_funding" else "") + "</section>"
+    pane_class = "" if scenario == "loaded" else ' class="empty"'
+    pane_content = details if scenario == "loaded" else '<div class="contentTab"></div>'
+    tab = ""
+    if scenario != "missing_tab":
+        hidden = " hidden" if scenario == "hidden_tab" else ""
+        tab = (
+            '<a id="pane-pcw-detailscon" role="tab" class="details-tab"'
+            ' href="#pane-pcw-details" aria-controls="pane-pcw-details"'
+            f'{hidden} onclick="loadDetails(event)"><h2>Information</h2></a>'
+        )
+    action = ""
+    if scenario in {"lazy", "no_funding"}:
+        action = f"setTimeout(() => pane.innerHTML = {json.dumps(details)}, 150);"
+    elif scenario == "cancel":
+        action = "setTimeout(() => console.log('cancel'), 150);"
+    html = (
+        f'<!DOCTYPE html><title>Loaded article</title><meta name="citation_doi" content="{doi}">'
+        '<article><div class="article__body"><div class="article-section__full">'
+        + _article("wiley")
+        + '<section class="article-section__content"><h2 class="article-section__title">'
+        "Acknowledgments</h2><p>Existing acknowledgment.</p></section>"
+        "</div></div>"
+        + tab
+        + f'<div id="pane-pcw-details" role="tabpanel"{pane_class}>{pane_content}</div>'
+        '<script>function loadDetails(event) { event.preventDefault(); console.log("clicked");'
+        'const pane = document.querySelector("#pane-pcw-details");'
+        + action
+        + "}</script></article>"
+    )
+    context.route(
+        "**/*", lambda route: route.fulfill(body=html, content_type="text/html")
+    )
+    monkeypatch.setattr(
+        fetcher, "open_browser_context", lambda *_a, **_k: (None, context)
+    )
+    monkeypatch.setattr(context, "new_page", lambda: page)
+    messages = []
+    page.on("console", lambda message: messages.append(message.text))
+    with RuntimeContext(env={}, cancel_check=lambda: "cancel" in messages) as runtime:
+        options = dict(
+            publisher="wiley",
+            config=BrowserRuntimeConfig(
+                provider="wiley",
+                doi=doi,
+                artifact_dir=tmp_path,
+                headless=True,
+                user_agent=None,
+            ),
+            readiness=BrowserHtmlReadiness(wait_for_article_body=True),
+            runtime_context=runtime,
+            max_timeout_ms=3000 if scenario == "short_budget" else 15000,
+        )
+        if scenario == "cancel":
+            with pytest.raises(RequestCancelledError):
+                fetcher.fetch_browser_html([url], **options)
+            assert messages.count("clicked") == clicks
+            return
+        result = fetcher.fetch_browser_html([url], **options)
+    assert messages.count("clicked") == clicks
+    trace = result.diagnostics["browser_runtime_trace"]["candidates"][0]
+    assert trace["article_completion"] == completion
+    assert trace["provider_page_preparation"]["mathjax_original_mathml"] == 0
+    article = WileyClient(None, {}).to_article_model(
+        {"title": "Loaded article", "doi": doi},
+        RawFulltextPayload(
+            provider="wiley",
+            content=ProviderContent(
+                route_kind="html",
+                route_name="browser_html",
+                source_url=result.final_url,
+                content_type="text/html",
+                body=result.html.encode(),
+            ),
+        ),
+    )
+    markdown = article.to_ai_markdown(max_tokens="full_text")
+    assert "Research evidence." in markdown, article.warnings
+    assert markdown.index("Results") < markdown.index("Acknowledgments")
+    sections = [s for s in article.sections if s.heading == "Research funding"]
+    assert markdown.count("### Research funding") == int(funding)
+    if funding:
+        (section,) = sections
+        assert section.kind == "back_matter"
+        assert markdown.index("Acknowledgments") < markdown.index("Research funding")
+        assert (
+            markdown.index(
+                "Cooperative Institute for Research in Environmental Sciences"
+            )
+            < markdown.index("NA22OAR4320151")
+            < markdown.index("NOAA Earth Radiation Budget")
+        )
+    else:
+        assert not sections
 
 
 @pytest.mark.browser

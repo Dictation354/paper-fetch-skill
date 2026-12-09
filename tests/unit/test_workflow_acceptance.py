@@ -8,11 +8,6 @@ from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
 import paper_fetch.provider_catalog as provider_catalog_module
-from paper_fetch.delivery.fetch_cache import (
-    envelope_from_payload,
-    payload_from_envelope,
-)
-from paper_fetch.delivery.requests import FetchPaperRequest
 from paper_fetch.models import (
     QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION,
     AcquisitionProvenance,
@@ -21,6 +16,7 @@ from paper_fetch.models import (
     AssetQualitySummary,
     SemanticLosses,
 )
+from paper_fetch.models.codec import envelope_from_payload
 from paper_fetch.reason_codes import METADATA_ONLY, NO_ACCESS, RATE_LIMITED
 from paper_fetch.tracing import TraceContext, trace_event
 from paper_fetch.workflow.acceptance import (
@@ -942,25 +938,17 @@ def test_same_envelope_has_identical_acceptance_after_existing_payload_adapters(
     envelope.quality.asset_summary = audited_assets
     assert envelope.article is not None
     envelope.article.quality.asset_summary = audited_assets
-    request = FetchPaperRequest.model_validate(
-        {
-            "query": "10.1000/acceptance",
-            "modes": ["article", "markdown", "metadata"],
-            "strategy": {"asset_profile": "body"},
-        }
-    )
-    payload = payload_from_envelope(envelope, request)
-    round_tripped = envelope_from_payload(payload)
-
+    requested_outputs = {"article", "markdown", "metadata"}
+    round_tripped = envelope_from_payload(envelope.to_dict())
     direct = evaluate_fetch_acceptance(
         envelope,
         asset_profile="body",
-        requested_outputs=request.requested_modes(),
+        requested_outputs=requested_outputs,
     )
     adapted = evaluate_fetch_acceptance(
         round_tripped,
         asset_profile="body",
-        requested_outputs=request.requested_modes(),
+        requested_outputs=requested_outputs,
     )
 
     assert round_tripped.quality.asset_summary == audited_assets

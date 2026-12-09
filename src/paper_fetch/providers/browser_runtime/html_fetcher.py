@@ -978,13 +978,34 @@ def _complete_full_html_candidate(
             candidate_trace=candidate_trace,
             runtime_context=runtime_context,
         )
-        html, title, final_url = _capture_browser_html(
-            page,
-            use_main_context_snapshot=use_main_context_snapshot,
-            runtime_context=runtime_context,
-            candidate_url=normalized_url,
-            deadline=deadline,
-        )
+        complete_article = page_policy.complete_article
+        article_completion = None
+        if (
+            complete_article is not None
+            and access_document is not None
+            and body_readiness is not None
+            and body_readiness.ready
+        ):
+            article_completion = complete_article(
+                page,
+                deadline=deadline,
+                cancel_check=runtime_context.raise_if_cancelled
+                if runtime_context
+                else None,
+            )
+            candidate_trace["article_completion"] = article_completion
+        try:
+            html, title, final_url = _capture_browser_html(
+                page,
+                use_main_context_snapshot=use_main_context_snapshot,
+                runtime_context=runtime_context,
+                candidate_url=normalized_url,
+                deadline=deadline,
+            )
+        except TimeoutError:
+            if article_completion != "timed_out" or access_document is None:
+                raise
+            html, title, final_url = access_document
     if not title and normalize_text(publisher).lower() != "ieee":
         title = extract_page_title(BeautifulSoup(html, choose_parser())) or ""
     response = owned_tracker.select_response(

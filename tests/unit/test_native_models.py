@@ -1,19 +1,13 @@
 from __future__ import annotations
 
-import json
-from unittest import mock
-
 import pytest
 
-from paper_fetch.delivery.fetch_cache import FetchCache
-from paper_fetch.delivery.requests import FetchPaperRequest
 from paper_fetch.models import FetchEnvelope
 from paper_fetch.models.codec import (
     article_from_payload,
     envelope_from_payload,
     trace_from_payload,
 )
-from paper_fetch.runtime import RuntimeContext
 from paper_fetch.tracing import TraceContext, trace_event
 from tests.support.fetch_fixtures import sample_envelope
 
@@ -48,25 +42,3 @@ def test_removed_model_projections_and_string_trace_are_rejected():
         envelope_from_payload({**value, "has_fulltext": True})
     with pytest.raises(ValueError):
         envelope_from_payload({**value, "source_trail": []})
-
-
-def test_old_cache_versions_are_ignored_and_bytes_preserved(tmp_path):
-    envelope = sample_envelope(modes={"markdown"})
-    cache = FetchCache(tmp_path)
-    request = FetchPaperRequest(query=envelope.doi or "", prefer_cache=True)
-    cache.write_fetch_envelope(envelope, request)
-    for path in tmp_path.glob("*.fetch-envelope.json"):
-        value = json.loads(path.read_text(encoding="utf-8"))
-        value["version"] = 7
-        path.write_text(json.dumps(value), encoding="utf-8")
-    before = {
-        path: path.read_bytes() for path in tmp_path.glob("*.fetch-envelope.json")
-    }
-    with RuntimeContext(env={}, download_dir=tmp_path) as context:
-        loaded = cache.load_fetch_envelope(
-            request,
-            resolve_paper_fn=mock.Mock(),
-            context=context,
-        )
-    assert loaded is None
-    assert all(path.read_bytes() == value for path, value in before.items())

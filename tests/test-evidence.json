@@ -64,7 +64,7 @@
     "tests/unit/test_ams_url_identity.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "Modern AMS URL identity, resolver fast path, auth handoff, batch deduplication and compatible cache lookup.",
+        "scope": "Modern AMS URL identity, resolver fast path, auth handoff and batch deduplication.",
         "reason": "Exercises URL contracts and boundary mocks without full-paper source inputs."
       }
     },
@@ -411,10 +411,10 @@
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
-    "tests/unit/test_cache_index_semantics.py": {
+    "tests/unit/test_scoped_files.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "cache index semantics",
+        "scope": "Scope-bounded reads, path aliases and integrity checks for retained artifacts.",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
@@ -422,13 +422,6 @@
       "default": {
         "kind": "mechanism",
         "scope": "Chromium backend",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
-      }
-    },
-    "tests/unit/test_capability_scope.py": {
-      "default": {
-        "kind": "mechanism",
-        "scope": "capability scope",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
@@ -511,10 +504,10 @@
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
-    "tests/unit/test_fetch_cache_variant_selection.py": {
+    "tests/unit/test_source_payload_roundtrip.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "fetch cache variant selection",
+        "scope": "Source section order, language, continuation and bibliography group ownership through model round trips.",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
@@ -4630,7 +4623,7 @@
     "tests/integration/test_main_context_html_snapshot.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "PNAS/Science/Wiley owner-thread snapshots, delayed DOM, preparation recapture, navigation and cancellation in offline Chromium",
+        "scope": "PNAS、Science 与 Wiley 的离线 Chromium 快照，覆盖正文就绪、Wiley 详情补载、导航和取消。",
         "reason": "真实浏览器验证最小分页/懒加载与缺失报告契约，不声明线上可用性。"
       }
     },
@@ -4644,7 +4637,7 @@
     "tests/unit/test_supplementary.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "Supplementary task parameters, abstract/paywall index, scoped assets, identity, acceptance and cache boundary mocks.",
+        "scope": "Supplementary task parameters, abstract/paywall index, scoped assets, identity and acceptance.",
         "reason": "Small provider snippets and boundary mocks; no claim about publisher full-text completeness."
       }
     },
@@ -4903,24 +4896,17 @@
         "scope": "platform browser dependency matrix and selected-engine boundaries"
       }
     },
-    "tests/unit/test_delivery_cache_compact.py": {
+    "tests/unit/test_compact_acceptance_payload.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "delivery cache compact",
+        "scope": "Compact CLI acceptance projection for unrequested assets.",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
-    "tests/unit/test_delivery_logging_inline_images.py": {
+    "tests/unit/test_model_payload.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "delivery logging inline images",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
-      }
-    },
-    "tests/unit/test_delivery_payload_cache.py": {
-      "default": {
-        "kind": "mechanism",
-        "scope": "delivery payload cache",
+        "scope": "Article and envelope codec round trips for trace ownership and asset diagnostics.",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
@@ -4928,13 +4914,6 @@
       "default": {
         "kind": "infrastructure",
         "scope": "delivery provider catalog"
-      }
-    },
-    "tests/unit/test_delivery_content_delivery.py": {
-      "default": {
-        "kind": "mechanism",
-        "scope": "MCP content snapshot pagination, lifecycle, alias sharing and presentation contracts",
-        "reason": "Synthetic text and mocked fetch boundaries isolate delivery from provider acquisition."
       }
     },
     "tests/unit/test_cli_delivery.py": {
@@ -4954,7 +4933,7 @@
     "tests/integration/test_cli_batch_resume.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "CLI 批次控制、原生浏览器交接、逐篇交付和续跑。",
+        "scope": "CLI 批次控制、原生浏览器逐篇关闭、历史文件校验和续跑。",
         "reason": "真实 CLI 子进程、Chromium 和文件锁验证可控调度及交付。"
       }
     },
@@ -4996,7 +4975,7 @@
     "tests/unit/test_ams_auth_gate.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "AMS verified profile gate, CLI authentication handoff, cache reuse and batch failure contracts.",
+        "scope": "AMS verified profile gate, CLI authentication and batch failure contracts.",
         "reason": "最小状态摘要与边界 mock 验证认证前置，不证明远端访问或出版社内容完整性。"
       }
     },

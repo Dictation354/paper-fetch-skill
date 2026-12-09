@@ -29,9 +29,9 @@
 - HTML 在已确认的内容区内按 DOM 顺序生成 `Section`，嵌套区退出时恢复父节。组件之外的同词标题或段落继续保留。模型组装直接读取章节和摘要的原始位置、语言、角色及定位。15 家的 122 份 HTML 输入回放中，2831 个篇内章节定位均在相应原件查回。另从正文及对应弹窗对照完整图注文案，ACS 25 对、AIP 13 对、Royal Society 20 对和 RSC 29 对文字一致。[HTML 渲染](../../src/paper_fetch/providers/_html_section_markdown.py)
 - 已注册的 Atypon 提取器使用各自的文章栏和资产范围。原先按标题或任意属性子串猜测附件区的公共选择器，以及只供旧 Markdown 清洗使用的 provider 回调，已从生产分派中移除。
 - JATS 原文中的前置声明和多份摘要、正文、后置材料依次进入模型。正文充分性只使用主文段落，附件、图注、脚注和书目有各自的输出路径。三家使用同一实际入口，旧的扁平 JATS Markdown 路径已删除。[JATS 提取](../../src/paper_fetch/providers/_article_markdown_jats.py)
-- 有来源定位的父节前后续段可以共用同一定位。Wiley 的双语同文摘要、续段与同词正文已通过磁盘缓存写入、读回和最终 Markdown 核对。提取修订号更至 27，使新请求重新生成旧版缓存的成品。[缓存往返测试](../../tests/unit/test_fetch_cache_variant_selection.py)
+- 有来源定位的父节前后续段可以共用同一定位。Wiley 的双语同文摘要、续段与同词正文已通过磁盘缓存写入、读回和最终 Markdown 核对。提取修订号更至 27，使新请求重新生成旧版缓存的成品。[序列化往返测试](../../tests/unit/test_source_payload_roundtrip.py)
 
-- 书目分组的引言存入该组首条的可选 `Reference.group_intro`。引言与题名、年份、DOI 分开，引用输出选择或预算选中这一条时才在其前面单独呈现。旧数据缺少字段时读为空，未使用分组的条目序列化时省略该字段。磁盘缓存往返覆盖全部、前一条及不输出参考文献三种选择。[缓存测试](../../tests/unit/test_fetch_cache_variant_selection.py)
+- 书目分组的引言存入该组首条的可选 `Reference.group_intro`。引言与题名、年份、DOI 分开，引用输出选择或预算选中这一条时才在其前面单独呈现。旧数据缺少字段时读为空，未使用分组的条目序列化时省略该字段。磁盘缓存往返覆盖全部、前一条及不输出参考文献三种选择。[序列化往返测试](../../tests/unit/test_source_payload_roundtrip.py)
 - 结构化图注和独立面板按源位置保留，包括相同 URL、相同图注，以及研究中提到的“full size image”。正文图件通过同一来源对象关联更新的签名，在模型中保留提取时的链接和实际下载地址。行内公式优先用完整 URL 匹配，同一下载入口的不同查询参数可以对应不同文件。附件的来源 ID 参与下载回填，同一下载页上的独立附件均可渲染。[图注边界](../../tests/unit/test_html_shared_helpers.py) · [附件回填](../../tests/unit/test_plos_asset_identity_assembly.py) · [历史签名与实物回放](../../tests/golden/test_historical_signed_assets.py)
 
 ## 已核对的结构边界

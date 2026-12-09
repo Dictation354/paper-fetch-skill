@@ -59,6 +59,7 @@ class ProviderRenderPolicy:
 class BrowserPagePolicy:
     empty_request: Callable[[str], bool] | None = None
     readiness_per_candidate: bool = False
+    complete_article: Callable[..., str] | None = None
     review_http_status: Callable[..., dict[str, Any] | None] | None = None
     remaining_review_candidates: Callable[..., list[str]] | None = None
     document_hosts: tuple[str, ...] = ()

@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -15,6 +16,7 @@ import pytest
 from filelock import FileLock
 
 from paper_fetch.providers.browser_runtime.profile import PROFILE_LOCK_FILENAME
+from tests.golden_criteria import golden_criteria_sample
 from tests.paths import REPO_ROOT
 from tests.support.offline_chromium import prepared_executable
 
@@ -23,7 +25,6 @@ import hashlib
 import sys
 import threading
 import time
-from dataclasses import replace
 from pathlib import Path
 
 from paper_fetch import auth, cli
@@ -66,9 +67,6 @@ class Native:
     def storage_state(self):
         return {"cookies": [], "origins": []}
 
-    def reset_request_diagnostics(self):
-        self.diagnostics.update(doi=self.config.doi, navigation_count=0, navigations=[])
-
     def new_page(self):
         from types import SimpleNamespace
         assert threading.get_ident() == self.owner
@@ -82,11 +80,11 @@ class Native:
 
     def close(self):
         assert threading.get_ident() == self.owner
+        for page in self.pages[:]:
+            page.close()
         browser_event('close', self.config.doi)
 
-handoff = (root / 'handoff').exists()
-if handoff:
-    fetch_runner._BATCH_BROWSER_HANDOFF_PROVIDERS |= {'science'}
+open_browser = (root / 'open-browser').exists()
 chromium = root / 'chromium-executable'
 if chromium.exists():
     original_open = PublisherProfileManager.new_context
@@ -94,8 +92,15 @@ if chromium.exists():
         if self.context is None:
             browser_event('launch', self.config.doi)
         return original_open(self)
+    original_close = PublisherProfileManager.close
+    def count_close(self):
+        had_context = self.context is not None
+        original_close(self)
+        if had_context:
+            browser_event('close', self.config.doi)
     PublisherProfileManager.new_context = count_open
-elif handoff:
+    PublisherProfileManager.close = count_close
+elif open_browser:
     profile.ScraplingManager = Native
 
 def wait_for_release(context):
@@ -128,11 +133,9 @@ def fetch(query, *, context, modes, **kwargs):
             )
     if query.endswith('/held'):
         wait_for_release(context)
-    if handoff and query.startswith(('10.1126/', '10.1109/')):
+    if open_browser and query.startswith(('10.1126/', '10.1109/')):
         provider = 'science' if query.startswith('10.1126/') else 'ieee'
         config = load_runtime_config(context.env, provider=provider, doi=query)
-        if query.endswith('/different-profile'):
-            config = replace(config, profile_dir=root / 'other-profile')
         native = context.new_browser_context_for_runtime_config(config)
         assert context.browser_deadline_monotonic is not None
         page = native.new_page()
@@ -151,8 +154,9 @@ def fetch(query, *, context, modes, **kwargs):
             initial = context.browser_profile_diagnostics(native)
             assert initial.get('navigation_count', 0) == 0
             native.diagnostics['navigation_count'] = 1
+        assert context.new_browser_context_for_runtime_config(config) is native
         browser_event('fetch', query)
-        if query.endswith(('/fail', '/handoff-pause')) and not (root / 'release').exists():
+        if query.endswith(('/fail', '/delivery-pause')) and not (root / 'release').exists():
             report = context.progress_callback
             def hold_delivery(event, data):
                 report(event, data)
@@ -193,13 +197,11 @@ fetch_runner.fetch_paper = fetch
 ams_auth = root / 'ams-auth'
 
 def fixture_env():
-    env = {"PAPER_FETCH_BROWSER_PROFILE_DIR": str(root / 'profile')} if handoff else {}
+    env = {"PAPER_FETCH_BROWSER_PROFILE_DIR": str(root / 'profile')} if open_browser else {}
     if ams_auth.exists():
         env["PAPER_FETCH_BROWSER_PROFILE_DIR"] = str(root / "ams-profile")
     if chromium.exists():
         env.update(PAPER_FETCH_BROWSER_BINARY_PATH=chromium.read_text())
-    if (root / 'headed').exists():
-        env.update(PAPER_FETCH_BROWSER_HEADLESS='false')
     return env
 
 fetch_runner.build_runtime_env = fixture_env
@@ -208,11 +210,6 @@ if ams_auth.exists():
     sys.stdin.isatty = lambda: auth_mode != "unattended"
     if auth_mode == "verified":
         write_verified_ams_profile(fetch_runner.ams_profile_path(fixture_env()))
-
-    def load_cache(self, request, **kwargs):
-        if request.query == "10.1175/cached":
-            return sample_envelope(modes=set(request.modes), doi=request.query)
-        return None
 
     def authenticate(*, provider, env, confirm, target_url):
         config = load_runtime_config(env, provider=provider, doi="10.1175/first")
@@ -242,7 +239,6 @@ if ams_auth.exists():
         finally:
             manager.close()
 
-    fetch_runner.FetchCache.load_fetch_envelope = load_cache
     fetch_runner.authenticate_provider_profile = authenticate
 raise SystemExit(cli.main(sys.argv[2:]))
 """
@@ -355,104 +351,70 @@ def _control(child, run_id, command, index=None):
     child.stdin.flush()
 
 
-def test_batch_reuses_verified_history_before_dispatch_and_rechecks_on_resume(tmp_path):
-    historical = "10.1000/historical"
-    damaged = "10.1000/damaged"
-    fallback = "10.1000/other-archive"
-    held = "10.1000/held"
-    archive = tmp_path / "archive"
-    archive.mkdir()
-    (archive / "queries").write_text(f"{historical}\n{damaged}\n")
-    with _batch_process(archive) as (_, _, _, completed):
-        _, history = completed(0)
-    body = Path(history[2]["body_path"])
-    body.write_bytes(b"!" + body.read_bytes()[1:])
-    other_archive = tmp_path / "other-archive"
-    other_archive.mkdir()
-    (other_archive / "queries").write_text(f"{fallback}\n")
-    with _batch_process(other_archive) as (_, _, _, completed):
-        _, other_history = completed(0)
-
-    queries = [damaged, historical, held, historical, fallback]
-    (tmp_path / "queries").write_text("\n".join(queries))
-    options = (
-        "--reuse-from",
-        str(archive / "papers"),
-        "--reuse-from",
-        str(other_archive / "papers"),
+def test_lookup_verifies_historical_files_and_fetch_ignores_legacy_envelope(tmp_path):
+    historical, damaged = "10.1000/historical", "10.1000/damaged"
+    (tmp_path / "queries").write_text(f"{historical}\n{damaged}\n")
+    papers = tmp_path / "papers"
+    papers.mkdir()
+    fixture = (
+        REPO_ROOT
+        / golden_criteria_sample("scenario_legacy_fetch_envelope")["assets"][
+            "v8_fetch_envelope"
+        ]
     )
-    with _batch_process(tmp_path, *options, "--control-stdin") as (
-        child,
-        _,
-        wait_for,
-        completed,
-    ):
-        event = wait_for(stage="fixture_fetching", index=3)
-        run_id = event["run_id"]
-        _control(child, run_id, "cancel", index=2)
-        wait_for(type="cancel_response", index=2, status="already_finished")
-        _control(child, run_id, "cancel", index=3)
-        records, receipts = completed(1)
-    assert (tmp_path / "fetches").read_text().splitlines() == [damaged, held]
-    assert (tmp_path / "resolves").read_text().splitlines() == [damaged, held]
-    for index, source in ((2, history[1]), (4, history[1]), (5, other_history[1])):
-        receipt = receipts[index]
-        assert receipt["target_satisfied"] and receipt["query"] == queries[index - 1]
-        assert receipt["reused_from_manifest"] == source["manifest_path"]
-        assert receipt["identity"]["expected_doi"] == queries[index - 1]
-        assert receipt["body_path"] == source["body_path"]
-        assert receipt["section_index_path"] == source["section_index_path"]
-        manifest = Path(receipt["manifest_path"])
-        assert set(path.name for path in manifest.parent.iterdir()) == {
-            "manifest.json",
-            "receipt.json",
-        }
-        assert json.loads(manifest.read_text()) == records[index - 1]
-    assert receipts[3]["error"]["code"] == "request_cancelled"
+    sidecar = papers / fixture.name
+    shutil.copyfile(fixture, sidecar)
+    with _batch_process(tmp_path, "--preset", "cacheable_read") as (_, _, _, completed):
+        _, receipts = completed(0)
+    assert (tmp_path / "fetches").read_text().splitlines() == [historical, damaged]
+    assert list(papers.rglob("*.fetch-envelope.json")) == [sidecar]
+    assert sidecar.read_bytes() == fixture.read_bytes()
+    assert all("reused_from_manifest" not in receipt for receipt in receipts.values())
+    assert "Legacy-only cached text." not in Path(receipts[1]["body_path"]).read_text()
 
-    sections = Path(history[1]["section_index_path"])
+    sections = Path(receipts[2]["section_index_path"])
     sections.write_bytes(b"!" + sections.read_bytes()[1:])
-    (tmp_path / "release").touch()
-    with _batch_process(tmp_path, *options, "--resume-run", run_id) as (
-        _,
-        _,
-        _,
-        completed,
-    ):
-        resumed_records, resumed = completed(0)
-    assert [record["request"]["query"] for record in resumed_records] == queries
-    assert resumed[1]["resumed_from"]["run_id"] == run_id
-    assert resumed[5]["reused_from_manifest"] == other_history[1]["manifest_path"]
-    assert resumed[2]["body_path"] != history[1]["body_path"]
-    assert resumed[2]["output_paths"] == resumed[4]["output_paths"]
-    assert (tmp_path / "fetches").read_text().splitlines() == [
-        damaged,
-        held,
-        historical,
-        held,
-    ]
+    lookup = subprocess.run(
+        [
+            sys.executable,
+            "-u",
+            "-c",
+            _CHILD,
+            str(tmp_path),
+            "lookup",
+            "--query-file",
+            str(tmp_path / "queries"),
+            "--output-dir",
+            str(papers),
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert lookup.returncode == 1, lookup.stderr
+    hit, miss = map(json.loads, lookup.stdout.splitlines())
+    for key in ("body_path", "section_index_path", "manifest_path", "image_index_path"):
+        assert hit[key] == receipts[1][key]
+    assert hit["index"] == 1 and hit["target_satisfied"]
+    assert miss["index"] == 2 and miss["status"] == "not_found"
+    assert (tmp_path / "fetches").read_text().splitlines() == [historical, damaged]
 
 
-@pytest.mark.parametrize(
-    "mode", ["pair", "diagnostics", "headed", "pause", "cancel", "failure"]
-)
-def test_science_browser_pair_has_per_item_pages_and_owner_cleanup(tmp_path, mode):
-    (tmp_path / "handoff").touch()
+@pytest.mark.parametrize("mode", ["headless", "pause", "cancel", "failure"])
+def test_science_browser_closes_on_request_owner_after_each_item(tmp_path, mode):
+    (tmp_path / "open-browser").touch()
     first = "10.1126/" + {
-        "pause": "handoff-pause",
-        "cancel": "handoff-pause",
+        "pause": "delivery-pause",
+        "cancel": "delivery-pause",
         "failure": "fail",
     }.get(mode, "one")
     second, third = "10.1126/two", "10.1126/three"
     (tmp_path / "queries").write_text(f"{first}\n{second}\n{third}\n")
     flags = ["--batch-concurrency", "3", "--asset-profile", "all"]
-    if mode == "diagnostics":
-        flags.extend(("--artifact-mode", "all"))
-    if mode == "headed":
-        (tmp_path / "headed").touch()
     if mode in {"pause", "cancel"}:
         flags.append("--control-stdin")
-    with _batch_process(tmp_path, *flags) as (child, events, wait_for, completed):
+    with _batch_process(tmp_path, *flags) as (child, _, wait_for, completed):
         if mode in {"pause", "cancel"}:
             run = wait_for(type="run_started")["run_id"]
             wait_for(stage="writing", index=1)
@@ -470,33 +432,18 @@ def test_science_browser_pair_has_per_item_pages_and_owner_cleanup(tmp_path, mod
     assert (
         launches
         == {
-            "pair": [first, third],
-            "diagnostics": [first, second, third],
-            "headed": [first, second, third],
+            "headless": [first, second, third],
             "pause": [first],
             "cancel": [first],
-            "failure": [first, second],
+            "failure": [first, second, third],
         }[mode]
     )
-    if mode == "pair":
-        position = {(action, doi): i for i, (action, doi, _) in enumerate(actions)}
-        assert position["page-closed", first] < position["fetch", second]
-        assert (
-            actions[position["fetch", first]][2]
-            == actions[position["fetch", second]][2]
-        )
-        assert ("close", second) in position
-        finished = next(
-            i
-            for i, e in enumerate(events)
-            if e.get("stage") == "browser_finished" and e["index"] == 2
-        )
-        writing = next(
-            i
-            for i, e in enumerate(events)
-            if e.get("stage") == "writing" and e["index"] == 2
-        )
-        assert finished < writing
+    owners = [(doi, thread) for event, doi, thread in actions if event == "launch"]
+    assert actions == [
+        [event, doi, owner]
+        for doi, owner in owners
+        for event in ("launch", "fetch", "page-closed", "close")
+    ]
     if mode == "pause":
         assert [r["record_status"] for r in records] == [
             "completed",
@@ -520,62 +467,45 @@ def test_science_browser_pair_has_per_item_pages_and_owner_cleanup(tmp_path, mod
 
 
 @pytest.mark.browser
-def test_native_chromium_batch_handoff_closes_and_isolates_navigation(tmp_path):
-    (tmp_path / "handoff").touch()
+def test_native_chromium_closes_each_request_on_its_owner_thread(tmp_path):
+    (tmp_path / "open-browser").touch()
     (tmp_path / "chromium-executable").write_text(str(prepared_executable()))
     first, second = "10.1109/one", "10.1109/two"
     (tmp_path / "queries").write_text(f"{first}\n{second}\n")
-    with _batch_process(tmp_path) as (_, events, _, completed):
-        completed(0)
+    with _batch_process(tmp_path, "--batch-concurrency", "2") as (
+        _,
+        events,
+        _,
+        completed,
+    ):
+        records, receipts = completed(0)
     browser = [event for event in events if event.get("stage") == "browser_finished"]
-    first_startup = browser[0]["browser_startup_seconds"]
-    assert 0 < first_startup < browser[0]["execution_seconds"]
-    assert browser[1]["browser_startup_seconds"] == browser[1]["queue_seconds"] == 0
-    assert events[-1]["browser_startup_seconds"] == first_startup
-    actions = (tmp_path / "browser-events").read_text().splitlines()
-    assert [line.split()[1] for line in actions if line.startswith("launch ")] == [
-        first
-    ]
-    assert [line.split()[1] for line in actions if line.startswith("fetch ")] == [
-        first,
-        second,
-    ]
-    assert sum(event.get("stage") == "browser_finished" for event in events) == 2
-    lock = tmp_path / "profile" / "chromium" / PROFILE_LOCK_FILENAME
-    with FileLock(str(lock)).acquire(timeout=0):
-        pass
-
-
-def test_browser_batch_cache_hits_do_not_open_a_session(tmp_path):
-    (tmp_path / "handoff").touch()
-    (tmp_path / "queries").write_text("10.1126/one\n10.1126/two\n")
-    arguments = ("--prefer-cache", "--overwrite")
-    with _batch_process(tmp_path, *arguments) as (_, _, _, completed):
-        completed(0)
-    for name in ("fetches", "browser-events"):
-        (tmp_path / name).unlink()
-    with _batch_process(tmp_path, *arguments) as (_, _, _, completed):
-        completed(0)
-    assert not (tmp_path / "fetches").exists()
-    assert not (tmp_path / "browser-events").exists()
-
-
-def test_changed_profile_closes_inherited_context_before_opening_a_new_one(tmp_path):
-    (tmp_path / "handoff").touch()
-    first, second = "10.1109/one", "10.1109/different-profile"
-    (tmp_path / "queries").write_text(f"{first}\n{second}\n")
-    with _batch_process(tmp_path) as (_, _, _, completed):
-        completed(0)
+    assert [event["index"] for event in browser] == [1, 2]
+    for event in browser:
+        assert 0 < event["browser_startup_seconds"] < event["execution_seconds"]
+    assert events[-1]["browser_startup_seconds"] == pytest.approx(
+        sum(event["browser_startup_seconds"] for event in browser)
+    )
     actions = [
         line.split() for line in (tmp_path / "browser-events").read_text().splitlines()
     ]
-    closed = next(i for i, row in enumerate(actions) if row[:2] == ["close", first])
-    launched = next(i for i, row in enumerate(actions) if row[:2] == ["launch", second])
-    assert closed < launched
-    assert actions[closed][2] == actions[launched][2]
-    for name in ("profile", "other-profile"):
-        with FileLock(str(tmp_path / name / PROFILE_LOCK_FILENAME)).acquire(timeout=0):
-            pass
+    assert [action[:2] for action in actions] == [
+        [event, doi]
+        for doi in (first, second)
+        for event in ("launch", "fetch", "close")
+    ]
+    assert actions[0][2] == actions[1][2] == actions[2][2]
+    assert actions[3][2] == actions[4][2] == actions[5][2]
+    for index, doi in enumerate((first, second), 1):
+        receipt = receipts[index]
+        assert receipt["doi"] == doi and receipt["target_satisfied"]
+        assert (
+            json.loads(Path(receipt["manifest_path"]).read_text()) == records[index - 1]
+        )
+    assert receipts[1]["manifest_path"] != receipts[2]["manifest_path"]
+    lock = tmp_path / "profile" / "chromium" / PROFILE_LOCK_FILENAME
+    with FileLock(str(lock)).acquire(timeout=0):
+        pass
 
 
 @pytest.mark.parametrize("mode", ["stdin", "signal", "cancel", "identity"])
@@ -707,11 +637,9 @@ def test_batch_control_reports_early_close_and_keeps_completed_receipts(tmp_path
         ("verified", None),
     ],
 )
-def test_batch_ams_auth_releases_global_slot_and_respects_cache(
-    tmp_path, mode, expected_status
-):
+def test_batch_ams_auth_releases_global_slot(tmp_path, mode, expected_status):
     (tmp_path / "ams-auth").write_text(mode)
-    queries = ["10.1175/first", "10.1175/second", "10.1175/cached", "10.1111/other"]
+    queries = ["10.1175/first", "10.1175/second", "10.1111/other"]
     (tmp_path / "queries").write_text("\n".join(queries))
     interactive = mode in {"success", "failed", "cancelled"}
     with _batch_process(tmp_path, "--batch-concurrency", "1") as (
@@ -723,14 +651,14 @@ def test_batch_ams_auth_releases_global_slot_and_respects_cache(
         if interactive:
             wait_for(stage="authenticating", index=1)
             wait_for(message="fixture AMS waiting for confirmation\n")
-            terminal = wait_for(type="terminal", index=4)
+            terminal = wait_for(type="terminal", index=3)
             assert terminal["record"]["acceptance"]["content"]["has_fulltext"]
             receipt = (
                 tmp_path
                 / "papers"
                 / ".paper-fetch-results"
                 / terminal["run_id"]
-                / "4"
+                / "3"
                 / "receipt.json"
             )
             assert json.loads(receipt.read_text())["target_satisfied"]
@@ -748,8 +676,7 @@ def test_batch_ams_auth_releases_global_slot_and_respects_cache(
     else:
         assert not attempts.exists()
     fetched = (tmp_path / "fetches").read_text().splitlines()
-    assert "10.1175/cached" not in fetched
-    assert receipts[3]["target_satisfied"] and receipts[4]["target_satisfied"]
+    assert receipts[3]["target_satisfied"]
     for index in (1, 2):
         if expected_status is None:
             assert receipts[index]["target_satisfied"]

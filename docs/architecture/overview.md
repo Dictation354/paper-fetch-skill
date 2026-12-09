@@ -17,9 +17,9 @@
 
 不负责 provider 选择与正文抓取策略。
 
-### 2. 文件交付与缓存层
+### 2. 文件交付与本地查找
 
-`src/paper_fetch/delivery/` 包含 `requests.py`（抓取请求模型）、`acceptance_payloads.py`（紧凑验收投影）、`receipts.py`（版本化 CLI 回执、章节与图片索引及脱敏诊断快照）、`lookup.py`（按 DOI 只读检索已验收全文并校验 `body.md` 与 `sections.json` 快照）、`fetch_cache.py`（v8 单文件指纹 sidecar 缓存与超集变体复用）及 `_scoped_fs.py`（目录边界文件读取与缓存锁）。每篇原子保存 schema-v3 manifest 后立即输出回执，批量最终汇总仍按输入顺序；缓存不维护独立索引文件或旧缓存巡检模块。
+`src/paper_fetch/delivery/` 提供紧凑验收、逐篇回执和索引、目录内文件校验、`lookup`、批次续跑与附件续传。每篇原子保存 schema-v3 manifest 后输出回执，批量最终汇总按输入顺序保存。
 
 ### 3. Skill 层
 
@@ -64,7 +64,7 @@
 
 #### 统一抓取验收模型
 
-`paper_fetch.workflow.acceptance` 是 CLI、cache 和 manifest 唯一可复用的抓取验收语义。`evaluate_fetch_acceptance()` 是纯函数：它只消费 `FetchEnvelope` / 结构化失败 code、请求的 `asset_profile`、请求输出集合和可选的 `AssetAcceptanceSummary`，不联网、不访问或写入文件，也不重新运行 provider 质量判断。文件存在性、hash、MIME 等 I/O 事实由外层 adapter 收集后再以结构化事实传入；验收层不解析 warning 文案。
+`paper_fetch.workflow.acceptance` 提供 CLI 与 manifest 共用的抓取验收语义。`evaluate_fetch_acceptance()` 是纯函数，只消费 `FetchEnvelope` / 结构化失败 code、请求的 `asset_profile`、请求输出集合和可选的 `AssetAcceptanceSummary`，不联网、不访问或写入文件，也不重新运行 provider 质量判断。文件存在性、hash、MIME 等 I/O 事实由外层 adapter 收集后再以结构化事实传入。验收层不解析 warning 文案。
 
 `FetchAcceptanceReport` 固定包含七个分面：
 
@@ -150,12 +150,12 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 | `markdown-normalization` | `paper_fetch.models.markdown`、provider postprocess、`extraction.html._runtime` / `renderer` | Markdown 块边界、空白、行内语义和去重。 |
 | `references-rendering` | `providers._html_references`、`_article_markdown_elsevier_document`、`paper_fetch.markdown.citations` | 参考文献抽取与渲染。 |
 | `final-rendering` | `paper_fetch.models.render`、`ArticleModel.to_ai_markdown`、`paper_fetch.delivery.requests` | 最终 Markdown / CLI payload 输出。 |
-| `artifact-storage` | `paper_fetch.artifacts.ArtifactStore`、`paper_fetch.delivery.fetch_cache` | 原始 payload、publisher HTML、下载资产和 fetch-envelope sidecar 落盘。 |
+| `artifact-storage` | `paper_fetch.artifacts.ArtifactStore`、`paper_fetch.delivery` | 保存 provider payload、HTML、下载资产和逐篇交付文件。 |
 
 核心约束：
 
 - `resolve/query.py` 不 import `providers.*`；HTML parsing / markdown extraction 不通过 provider 模块向上泄漏。
-- 通用 HTML-to-Markdown 由 `paper_fetch.extraction.html.renderer` 编排，接收 HTML fragment、noise profile、renderer/postprocess hook 和 sidecar 策略。已识别的 Nature 研究页、Nature 新闻主栏与 SpringerLink 研究页由 `providers._springer_sections` 在来源 DOM 中确定范围和角色，复用 `providers._html_section_markdown` 的块遍历生成 `Section`。`ProviderContent.body_sections` 将结果交给 builder。空序列表示已检查且无非摘要章节，`None` 表示使用 Markdown 推断章节。Nature 新闻页的正式勘误随文末交付，SpringerLink 预览的附录和声明可随摘要交付。全文充分性只评估选定的主文。
+- 通用 HTML-to-Markdown 由 `paper_fetch.extraction.html.renderer` 编排，接收 HTML fragment、noise profile、renderer/postprocess hook 和资源策略。已识别的 Nature 研究页、Nature 新闻主栏与 SpringerLink 研究页由 `providers._springer_sections` 在来源 DOM 中确定范围和角色，复用 `providers._html_section_markdown` 的块遍历生成 `Section`。`ProviderContent.body_sections` 将结果交给 builder。空序列表示已检查且无非摘要章节，`None` 表示使用 Markdown 推断章节。Nature 新闻页的正式勘误随文末交付，SpringerLink 预览的附录和声明可随摘要交付。全文充分性只评估选定的主文。
 - 已确认的文章 DOM 通过 provider 的结构化入口按源序生成章节。浏览器路线沿用 `ProviderContent.body_sections` 或同一 extraction payload 的 `body_sections`。JATS 直接从 front、body、back 生成同一模型。摘要块用 `order` 表达在全篇中的位置，`language` 传递到序列化模型。相同的 `source_selector` 可出现在嵌套子节前后的父节续段。正文证据单独传入充分性检查。分组书目的可选 `Reference.group_intro` 只随该组首条引用编解码，在书目中独立成段。各路线验证范围见[来源迁移记录](../evidence/provider-source-migration.md)。
 - provider-neutral 的 access signals、section semantics、language filtering 固定在 `extraction.html.signals` / `semantics` / `language`；landing fetch helper 是 provider-neutral。
 - table 展开、formula 默认 token/selector、inline TeX 渲染、citation cleanup / numeric payload 等通用能力位于各自 canonical owner；publisher-specific class/selector/pattern 必须通过 `ProviderHtmlRules` 与调用方 `noise_profile` 注入，不进入通用默认规则。
@@ -185,37 +185,13 @@ provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 
 `RuntimeContext` 是单次抓取的运行时 owner。根 context 拥有并关闭 transport，batch child 借用线程安全 transport 与不可变 env，独立持有 clients、session、CookieJar、预算、trace、timing、diagnostics、缓存和提交屏障。同名 client 并发只构造一次，工厂失败由占位 client 隔离。`BatchExecutionSession` 管理 child 所有权、规范 DOI 分组、representative 结果复制及取消屏障；去重仅限当前批次，每个输入仍有终态。
 
 - `parse_cache` 按内容摘要、parser 与配置缓存派生结构；同 key supplier 原子执行一次，可变结果返回副本。`session_cache` 复用 resolution、metadata 与 landing probe 结果；缓存只存在于当前 context，不共享可变 DOM。
-- browser provider 经 `browser_runtime` facade（`api`、`html_fetcher`、`readiness`、`telemetry`）使用受管 Scrapling Chromium。同出版社各阶段复用 context，每阶段管理自己的 page；浏览器对象绑定所属线程，由每个请求独立的 `BrowserSessions` 管理 manager 创建、profile 冲突、复用、诊断和出版社切换。关闭时先在所属线程释放关联页面与 manager，再清理 parse/session cache，最后关闭自有 transport；存在其他线程会话或正在关闭的 manager 时保留句柄并 fence 提交，等待 worker 收敛。`RuntimeContext` 的浏览器会话方法统一委托给该 `BrowserSessions` owner。成功、失败与协作取消共用关闭路径，详见 [浏览器 runtime](../browser-runtime.md)。
+- browser provider 经 `browser_runtime` facade（`api`、`html_fetcher`、`readiness`、`telemetry`）使用受管 Scrapling Chromium。同出版社各阶段复用 context，每阶段管理自己的 page。浏览器对象绑定所属线程，由每个请求独立的 `BrowserSessions` 管理 manager 创建、profile 冲突、复用、诊断和出版社切换。每篇抓取结束后先在所属线程释放关联页面、manager 和 profile 锁，再清理 parse/session cache，最后关闭自有 transport。存在其他线程会话或正在关闭的 manager 时保留句柄并 fence 提交，等待 worker 收敛。`RuntimeContext` 的浏览器会话方法统一委托给该 `BrowserSessions` owner。成功、失败与协作取消共用关闭路径，详见 [浏览器 runtime](../browser-runtime.md)。
 - 异步取消先设置 cooperative event 与 commit fence，再等待有界 grace；重复取消不会跳过等待。未调度、重复输入及已运行 child 都会幂等关闭。
 - `RuntimeContext.asset_budget` 是同篇所有二进制资产的共享边界；默认单文件与累计字节数均无上限，每图最多 64,000,000 像素，worker 还受 route cap 限制。HTTP/browser mapping 在获取边界转换为 `AssetFetchResponse`，其 `AssetBinaryPayload` 显式持有内存字节或暂存路径、字节数和 reservation；原始转换资源与 timing 通过类型字段传递。attempt/resolution 共用资源所有权，失败回滚原始与转换资源，发布成功才 commit；对外资产字典保持原格式。具体资产候选与调度见 [provider 指南](../providers.md#资产调度与资源边界)。
-- `ArtifactStore` / `DownloadPolicy` 管理 provider payload、Markdown、资产、诊断和 cache JSON。所有 writer 使用目标 path lock、同目录唯一 staging、flush/fsync 与原子 replace；取消 fence 与最终 replace 在同一临界区线性化。`overwrite=false` 时相同字节幂等，不同字节冲突；显式 overwrite 允许原子替换。
+- `ArtifactStore` / `DownloadPolicy` 管理 provider payload、Markdown、资产和诊断。所有 writer 使用目标 path lock、同目录唯一 staging、flush/fsync 与原子 replace。取消 fence 与最终 replace 在同一临界区线性化。`overwrite=false` 时相同字节幂等，不同字节冲突。显式 overwrite 允许原子替换。
 - `artifact_mode=all` 下失败页面保留隐私清洗后的 HTML 与诊断 JSON，manifest 对其记录 size/hash；不自动保存原始失败 HTML 或截图。逐资产 timing 属于资产结果，请求墙钟由调用方观察。
 
-`FetchCache` 拥有 CLI fetch-envelope sidecar 的单文件指纹缓存与超集复用，`models.codec` 负责结构编码/解码并保持 wire shape；两者均不修复 PDF。当前 sidecar version 为 `8`，仅写入单文件 `<doi>.<request_fingerprint>.fetch-envelope.json`，不维护独立缓存索引文件或无指纹双写。读取时先检查当前可读 credential scope 的精确指纹路径，再扫描同 DOI 前缀的候选 sidecar（按修改时间从新到旧），先经轻量头部（`version=8`、`extraction_revision`、`credential_scope`、`request_fingerprint` 与 `cached_request_matches()`）过滤，再反序列化校验 PDF 渲染修订、目录内资产完整性与统一验收。旧版本或损坏 sidecar 直接视为未命中并重新抓取，既有 Markdown 不删除。
-
-`CapabilityScopeBuilder` 统一构造 credential scope。browser state 只在成功注入 context 后记录实际 use，绑定 provider、backend、canonical 路径及最终内容摘要；空配置不制造 private scope，状态后续消失也不降为 public。缓存读取仅允许当前私有 scope 自身与 public 单向回退；public 与不同 private scope 不能横向读取。
-
-本地转换工具复用有界的探测、公式与 PDF 渲染缓存；缓存只减少重复调用，不改变转换输出。PDF 文本透传边界见 [PDF 规则](../extraction-rules.md#rule-pdf-conversion-boundary)。
-
-### 9. Transport 层
-
-入口：`src/paper_fetch/http/`（`transport.py`、`rate_limit.py`、`body.py`、`cache.py`、`retry.py`、`url_policy.py`、`errors.py`）
-
-- HTTP 请求、连接复用与同 host 有界并发、进程内短 TTL GET 缓存、响应体大小限制、有限短重试、协作式取消检查
-
-`HttpTransport` 保持 public request options、structured logs、cancel checks、`Retry-After` 最大等待和 `RequestFailure` 形状；瞬时错误与 429 retry policy 由 `retry.py`（基于 `urllib3.util.Retry`）表达，连接池由 `PoolManager(num_pools, maxsize, block=True)` 配置并按 hostname 复用。`SafeRemoteUrlPolicy` 在每个 redirect hop 检查 HTTP(S)、标准端口、无 userinfo、无 HTTPS 降级以及全部 DNS 答案均为公网地址，然后由共享 pool 按原 hostname 连接。跨 origin redirect 始终剥离 Authorization/Cookie/Proxy-Authorization/Referer；额外敏感 header 和 host allowlist 只有调用方显式放入 request policy 时才生效。`ResponseMemoryCache` 仅在当前进程内按请求 key、TTL、条数和总字节上限复用，不写磁盘、不做 conditional 304、reconcile 或 prune。
-
-`RequestRateGate`（`http/rate_limit.py`）统一管理每主机并发信号量、`Retry-After` 冷却与跨 worker 原子 QPS 时隙预留；服务端 `Retry-After` 与既有 minimum interval 总是取更晚 deadline。arXiv browser_abstract 与 source_assets route 分别使用独立 scope，在同一共享 transport 上各自至少间隔一秒，浏览器文件在持有 profile 的线程串行读取，batch child context 共享该 transport 但不共享可变请求状态。
-
-Fulltext provider identity evidence 保留 domain、publisher、DOI 的一致与冲突事实。DOI prefix 或两个独立信号一致才属于 strong；只有 strong provider 的 `NO_ACCESS` 能终止 provider waterfall，weak access boundary 会保留 diagnostics 后继续严格 identity-checked candidate。Acceptance 不用 title 证明 DOI-less identity；只有 DOI，或同时声明 URL、verified、unique 的 canonical landing fact，才会得到 `identity=resolved`。
-
-两种平台引擎的 navigation、redirect、子资源与 service worker 使用浏览器原生行为；项目不安装 BrowserContext-wide URL/DNS interceptor，也不把带 cookie 或 storage state 的 context 绑定到单一 origin。Provider image/font/media 优化只在 page scope 按资源类型生效。Browser 资产恢复可以直接返回 browser-owned image/file/PDF bytes，再进入统一预算与 staging。
-
-日志由 `logging_utils` 输出并脱敏，CLI 进度写 stderr；stdout 保留给简短文件回执或显式正文导出。完整 trace 在逐篇 manifest 与本地诊断文件中。
-
-### 10. CI / 回归验证边界
-
-运行时 registry、公开入口与行为测试验证架构边界，不把私有模块布局或文档措辞当作契约。测试分层、命令与证据台账见 [测试说明](../../tests/README.md)，CI 与发布平台门禁见 [部署指南](../deployment.md#ci--github-actions)。
+`models.codec` 提供结构化结果的编码和解码。`lookup` 通过逐篇 v3 manifest 校验 DOI、全文验收、正文和章节索引的哈希。旧 v3 manifest 中的历史正文引用字段仍可解析。显式续跑和附件续传分别校验各自引用的产物。
 
 ## 端到端业务流程
 
@@ -225,7 +201,7 @@ service facade
 -> workflow.metadata (uses workflow.routing for route signals and probes)
 -> workflow.fulltext
 -> workflow.rendering
--> CLI / delivery / cache
+-> CLI / delivery
 ```
 
 ### 1. resolve
@@ -271,9 +247,9 @@ metadata fallback 的 `quality.has_fulltext=false`，结构化 trace 包含
 逐 provider 例外见
 [回退语义](../providers.md#4-abstract-only--metadata-only-fallback)。
 
-### 6. render / envelope / cache / CLI 暴露
+### 6. render / envelope / CLI 暴露
 
-拿到最终 `ArticleModel` 后，workflow.rendering 构造 `FetchEnvelope`，对外结果含 `trace: list[TraceEvent]`。质量状态只由 `Quality` 实例持有；有 article 时 `FetchEnvelope.quality` 与 `ArticleModel.quality` 引用同一实例，质量字段统一通过 quality 访问。随后 `ArtifactStore` 已处理 provider payload / HTML copy / asset 诊断；CLI adapter 决定是否写 Markdown、overwrite 和相对资源链接改写；delivery 拥有缓存复用、credential scope、逐篇 manifest 与图片索引。正文获取通过 `FetchPipeline` 在显式 context 中调用 service。
+拿到最终 `ArticleModel` 后，workflow.rendering 构造 `FetchEnvelope`，对外结果含 `trace: list[TraceEvent]`。质量状态由 `Quality` 实例持有。有 article 时 `FetchEnvelope.quality` 与 `ArticleModel.quality` 引用同一实例，质量字段统一通过 quality 访问。随后 `ArtifactStore` 已处理 provider payload / HTML copy / asset 诊断。CLI adapter 决定是否写 Markdown、overwrite 和相对资源链接改写。delivery 管理逐篇 manifest、回执、章节和图片索引，并提供已交付结果的查找和续传。正文获取通过 `FetchPipeline` 在显式 context 中调用 service。
 
 ## 数据契约与角色边界
 
@@ -289,7 +265,7 @@ metadata fallback 的 `quality.has_fulltext=false`，结构化 trace 包含
 
 固定返回形状的公开抓取结果。始终承载 doi、source、acquisition、quality、trace。按 modes 决定 article、markdown、metadata；完整 envelope 只序列化一份 quality、acquisition 和 trace，article 仅保存内容字段。独立 ArticleModel 仍包含自身完整质量与来源。无法从 provider 原点确认 acquisition 时保持 null，不做启发式补全。
 
-`FetchEnvelope.to_dict()` 输出 JSON-safe 业务载荷，外层由 FetchCache v8 sidecar（`version=8`）或 CLI JSON 导出承载；缓存匹配与头部校验规则见 [Runtime / Artifact / Cache 边界](#8-runtime--artifact--cache-边界)。旧版本 sidecar 直接视为未命中，不迁移或删除。失败时 `status` 是粗粒度状态，细粒度失败原因放在 `code` / `error_category`，HTTP 与限流细节放在 `http_status` / `retry_after_seconds`。
+`FetchEnvelope.to_dict()` 输出 JSON-safe 业务载荷供 CLI JSON 导出。失败时 `status` 是粗粒度状态，细粒度失败原因放在 `code` / `error_category`，HTTP 与限流细节放在 `http_status` / `retry_after_seconds`。
 
 ### `ArticleModel`
 
@@ -320,7 +296,7 @@ CLI live 预检入口复用 `paper_fetch.browser_preflight.run_browser_provider_
 - **`warnings`** 常见内容：abstract-only / metadata-only 降级、HTML / provider fallback 提示、资产部分下载失败、preview 资产可接受降级或不可接受 fallback、表格版式降级 / 语义丢失、公式 fallback / missing、token 截断。
 - **`trace`** 使用结构化 TraceEvent，stage 包括 resolve、route、metadata、fulltext、fallback、download。
 - **`token_estimate_breakdown`** 拆成 `abstract` / `body` / `refs`，帮 host 决定是否截断、哪段最占预算、是否改 metadata-only / summary-first。
-- **缓存**：复用归入 fetch 流程，按请求模式、strategy、include_refs、max_tokens、提取修订、身份、文件与 credential scope 匹配；不暴露本地读取或导航命令。
+- 历史正文通过显式 `lookup` 查找已验收且文件校验通过的交付。HTTP、解析和 PDF 转换缓存各自负责对应阶段。
 
 ## 扩展点：新增能力时应改哪一层
 

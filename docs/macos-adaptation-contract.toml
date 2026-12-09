@@ -58,7 +58,7 @@ runtime_bundle_built_in = false
 controller_lifetime = "private_pipe"
 # Native profile occupancy checks preserve the path alias from Chromium's SingletonSocket link.
 article_page_handoff = "request_owner_thread"
-headless_batch_context_handoff = "two_serial_requests_owner_thread"
+batch_context_lifetime = "per_request_owner_thread"
 fulltext_default_seconds = 240
 supplement_navigation = "same_context_new_page"
 supplement_direct_result = "wait_in_same_tab_until_final_response_or_download"

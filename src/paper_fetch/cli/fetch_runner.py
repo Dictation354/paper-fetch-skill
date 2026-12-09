@@ -26,16 +26,9 @@ from ..auth import (
     require_ams_auth,
     verified_ams_auth_digest,
 )
-from ..capability_scope import (
-    capability_scope_from_runtime_context,
-    capability_scopes_for_query,
-)
 from ..config import build_runtime_env, resolve_cli_download_dir
 from ..delivery.batch_resume import load_resumable_record
-from ..delivery.fetch_cache import FetchCache
-from ..delivery.lookup import find_verified_reading_records
 from ..delivery.receipts import run_receipt_directory, target_satisfied
-from ..delivery.requests import FetchPaperRequest
 from ..delivery.supplementary_reuse import SupplementaryArchive
 from ..http import RequestCancelledError
 from ..http.transport import request_cancel_check
@@ -43,7 +36,6 @@ from ..manifest import (
     DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
     ManifestBuilderDependencies,
     ManifestRecord,
-    ManifestRequest,
     ManifestResumeSource,
     build_manifest_request_fingerprint,
 )
@@ -51,10 +43,7 @@ from ..manifest_writer import (
     deterministic_manifest_record_id,
     serialize_manifest_record,
 )
-from ..models.schema import FetchEnvelope
 from ..providers.base import ProviderFailure
-from ..providers.browser_runtime.api import load_runtime_config
-from ..providers.browser_runtime.profile import browser_launch_key
 from ..reason_codes import AUTH_REQUIRED, ERROR, RATE_LIMITED
 from ..runtime import RuntimeContext
 from ..service import FetchStrategy, PaperFetchFailure, fetch_paper, resolve_paper
@@ -72,7 +61,6 @@ from ..workflow.batch_runner import (
     BatchFailure,
     BatchItemResult,
     BatchItemStatus,
-    reserve_batch_peer,
     run_batch,
 )
 from ..workflow.batch_session import BatchExecutionSession
@@ -114,24 +102,6 @@ from .manifest_io import (
     write_output,
 )
 from .progress import FetchProgress, _cooperative_batch_cancel
-
-# Providers that passed the per-source session and delivery comparison.
-_BATCH_BROWSER_HANDOFF_PROVIDERS = frozenset(
-    {
-        "aip",
-        "ams",
-        "annualreviews",
-        "arxiv",
-        "elsevier",
-        "essoar",
-        "ieee",
-        "iop",
-        "mdpi",
-        "pnas",
-        "tandf",
-        "wiley",
-    }
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -264,55 +234,6 @@ def _ensure_cli_query_auth(
     context.set_session_cache(("cli", "auth-checked", query), True)
 
 
-def _load_cli_fetch_cache(
-    options: FetchExecutionOptions,
-    *,
-    query: str,
-    output_dir: Path,
-    context: RuntimeContext,
-) -> tuple[FetchPaperRequest, FetchEnvelope | None]:
-    modes = compute_output_modes(options.output_plan)
-    if options.output_plan.deliver_files:
-        modes.update({"article", "markdown"})
-    cache_request = FetchPaperRequest(
-        query=query,
-        target=options.target,
-        modes=sorted(modes),
-        strategy={
-            "asset_profile": options.asset_profile,
-            "require_local_body_assets": options.require_local_body_assets,
-            "require_full_size_body_assets": options.require_full_size_body_assets,
-        },
-        include_refs=options.include_refs,
-        max_tokens=options.max_tokens,
-        prefer_cache=options.prefer_cache,
-        supplementary_operation=(
-            "index"
-            if options.artifact_mode == "none" or options.asset_profile == "none"
-            else "download"
-        )
-        if options.target == "supplementary" or options.asset_profile == "all"
-        else None,
-    )
-    if options.reuse_manifest:
-        # Discover the current inventory even when the preset enables whole-result caching.
-        return cache_request, None
-    cache_key = ("cli", "fetch-cache", cache_request.model_dump_json())
-    prepared = context.get_session_cache(cache_key)
-    if prepared is not None:
-        return prepared
-    scopes = capability_scopes_for_query(context.env, query)
-    cache = FetchCache(
-        output_dir, credential_scope=scopes[0], read_credential_scopes=scopes
-    )
-    envelope = cache.load_fetch_envelope(
-        cache_request, resolve_paper_fn=resolve_paper, context=context
-    )
-    prepared = (cache_request, envelope)
-    context.set_session_cache(cache_key, prepared)
-    return prepared
-
-
 def run_single_fetch(
     options: FetchExecutionOptions,
     *,
@@ -322,7 +243,6 @@ def run_single_fetch(
     transport: Any = None,
     cancel_check: Callable[[], bool] | None = None,
     context: RuntimeContext | None = None,
-    before_delivery: Callable[[FetchEnvelope], None] | None = None,
     auth_failures: dict[Path, Exception] | None = None,
 ) -> SingleFetchResult:
     """Run one complete fetch/output transaction in one runtime context."""
@@ -344,11 +264,7 @@ def run_single_fetch(
                 options,
                 query=query,
                 output_dir=output_dir,
-                runtime_env=runtime_env,
-                transport=transport,
-                cancel_check=cancel_check,
                 context=active_context,
-                before_delivery=before_delivery,
                 auth_failures=auth_failures,
             )
     finally:
@@ -362,64 +278,45 @@ def _run_single_fetch_with_context(
     *,
     query: str,
     output_dir: Path,
-    runtime_env: Mapping[str, str],
-    transport: Any = None,
-    cancel_check: Callable[[], bool] | None = None,
     context: RuntimeContext,
-    before_delivery: Callable[[FetchEnvelope], None] | None = None,
     auth_failures: dict[Path, Exception] | None = None,
 ) -> SingleFetchResult:
-    del runtime_env, transport, cancel_check
     plan = options.output_plan
     modes = compute_output_modes(plan)
     if plan.deliver_files:
         modes.update({"article", "markdown"})
     render_options = options.render_options()
-    cache_request, envelope = _load_cli_fetch_cache(
-        options, query=query, output_dir=output_dir, context=context
-    )
-    if envelope is None and options.target == "supplementary":
+    if options.target == "supplementary":
         _ensure_cli_query_auth(options, query=query, context=context)
-    cache_hit = envelope is not None
-    if envelope is None:
-        pipeline = FetchPipeline(fetch_paper)
-        request = FetchPipelineRequest(
-            query=query,
-            target=options.target,
-            modes=modes,
-            strategy=FetchStrategy(
-                allow_metadata_only_fallback=True,
-                asset_profile=options.asset_profile,
-                require_local_body_assets=options.require_local_body_assets,
-                require_full_size_body_assets=options.require_full_size_body_assets,
-            ),
-            render=render_options,
+    pipeline = FetchPipeline(fetch_paper)
+    request = FetchPipelineRequest(
+        query=query,
+        target=options.target,
+        modes=modes,
+        strategy=FetchStrategy(
+            allow_metadata_only_fallback=True,
+            asset_profile=options.asset_profile,
+            require_local_body_assets=options.require_local_body_assets,
+            require_full_size_body_assets=options.require_full_size_body_assets,
+        ),
+        render=render_options,
+    )
+    try:
+        envelope = pipeline.run(request, context=context)
+    except PaperFetchFailure as exc:
+        if (
+            options.target != "paper"
+            or exc.status != AUTH_REQUIRED
+            or exc.diagnostics.provider != "ams"
+        ):
+            raise
+        _ensure_cli_ams_auth(
+            options, context, site_failure=exc, auth_failures=auth_failures
         )
-        try:
-            envelope = pipeline.run(request, context=context)
-        except PaperFetchFailure as exc:
-            if (
-                options.target != "paper"
-                or exc.status != AUTH_REQUIRED
-                or exc.diagnostics.provider != "ams"
-            ):
-                raise
-            _ensure_cli_ams_auth(
-                options, context, site_failure=exc, auth_failures=auth_failures
-            )
-            context.reset_request_deadline()
-            context.browser_deadline_monotonic = None
-            envelope = pipeline.run(request, context=context)
+        context.reset_request_deadline()
+        context.browser_deadline_monotonic = None
+        envelope = pipeline.run(request, context=context)
     context.raise_if_cancelled()
-    if before_delivery is not None:
-        before_delivery(envelope)
-    if options.prefer_cache and not cache_hit:
-        FetchCache(
-            output_dir,
-            credential_scope=capability_scope_from_runtime_context(context),
-        ).write_fetch_envelope(
-            envelope, cache_request, commit_guard=context.commit_guard
-        )
     context.report_progress("stage", stage="writing")
 
     saved_markdown_path = output_path = None
@@ -526,29 +423,23 @@ def _run_batch_item(
     context: RuntimeContext,
     deps: ManifestBuilderDependencies,
     auth_failures: dict[Path, Exception],
-    before_delivery: Callable[[FetchEnvelope], None] | None = None,
-    handoff: Callable[[], None] | None = None,
 ) -> CliFetchOutcome:
     started_at = deps.clock()
     token = request_cancel_check.set(context.cancel_check)
     try:
         if item.lane_key == "ams" and options.target == "supplementary":
             context.raise_if_cancelled()
-            _, cached = _load_cli_fetch_cache(
-                options, query=item.query, output_dir=output_dir, context=context
-            )
-            if cached is None:
-                path = ams_profile_path(context.env or {})
-                if (failure := auth_failures.get(path)) is not None:
-                    raise failure
-                try:
-                    _ensure_cli_ams_auth(options, context)
-                except Exception as exc:
-                    if not isinstance(exc, RequestCancelledError) or isinstance(
-                        exc, AuthCancelledError
-                    ):
-                        auth_failures[path] = exc
-                    raise
+            path = ams_profile_path(context.env or {})
+            if (failure := auth_failures.get(path)) is not None:
+                raise failure
+            try:
+                _ensure_cli_ams_auth(options, context)
+            except Exception as exc:
+                if not isinstance(exc, RequestCancelledError) or isinstance(
+                    exc, AuthCancelledError
+                ):
+                    auth_failures[path] = exc
+                raise
             context.set_session_cache(("cli", "auth-checked", item.query), True)
         context.reset_request_deadline()
         result = run_single_fetch(
@@ -557,11 +448,8 @@ def _run_batch_item(
             output_dir=output_dir,
             runtime_env=runtime_env,
             context=context,
-            before_delivery=before_delivery,
             auth_failures=auth_failures,
         )
-        if handoff is not None and result.conflict is None:
-            handoff()
     except Exception as exc:  # noqa: BLE001 - every batch input gets a terminal record.
         return CliFetchOutcome(
             started_at=started_at,
@@ -814,8 +702,8 @@ def run_batch_fetch(
                     options, output_dir=output_dir
                 )
 
-                def complete_existing(
-                    item: CliBatchItem, previous: ManifestRecord, **updates: Any
+                def complete_resumed(
+                    item: CliBatchItem, previous: ManifestRecord
                 ) -> None:
                     with progress.lock:
                         if progress.is_cancelled(item.index) or pause_event.is_set():
@@ -834,7 +722,9 @@ def run_batch_fetch(
                                 "attempt": item.attempt,
                                 "started_at": completed_at,
                                 "completed_at": completed_at,
-                                **updates,
+                                "resumed_from": ManifestResumeSource(
+                                    run_id=previous.run_id, record_id=previous.record_id
+                                ),
                             }
                         )
                         _write_cli_receipt(
@@ -860,67 +750,7 @@ def run_batch_fetch(
                             deps,
                         )
                         if previous is not None:
-                            complete_existing(
-                                item,
-                                previous,
-                                resumed_from=ManifestResumeSource(
-                                    run_id=previous.run_id, record_id=previous.record_id
-                                ),
-                            )
-
-                if command.reuse_from and not pause_event.is_set():
-                    eligible = [
-                        item
-                        for item in items
-                        if item.index not in records
-                        and item.canonical_doi is not None
-                        and not progress.is_cancelled(item.index)
-                    ]
-                    historical = find_verified_reading_records(
-                        [
-                            item.canonical_doi
-                            for item in eligible
-                            if item.canonical_doi is not None
-                        ],
-                        command.reuse_from,
-                        include_refs=options.include_refs,
-                    )
-                    for item in eligible:
-                        hit = (
-                            historical.get(item.canonical_doi)
-                            if item.canonical_doi
-                            else None
-                        )
-                        if hit is None:
-                            continue
-                        previous, source_manifest = hit
-                        request = ManifestRequest(
-                            query=item.query, parameters=parameters
-                        )
-                        acceptance = previous.acceptance
-                        complete_existing(
-                            item,
-                            previous,
-                            request=request,
-                            request_fingerprint=build_manifest_request_fingerprint(
-                                request
-                            ),
-                            acceptance=acceptance.model_copy(
-                                update={
-                                    "identity": acceptance.identity.model_copy(
-                                        update={"expected_doi": item.canonical_doi}
-                                    ),
-                                }
-                            ),
-                            output_artifacts=tuple(
-                                artifact
-                                for artifact in previous.output_artifacts
-                                if artifact.kind
-                                in {"reading_markdown", "section_index"}
-                            ),
-                            resumed_from=None,
-                            reused_from_manifest=str(source_manifest),
-                        )
+                            complete_resumed(item, previous)
 
                 def on_identity_completion(
                     event: BatchCompletionEvent[CliBatchItem, CliBatchItem],
@@ -1035,73 +865,18 @@ def run_batch_fetch(
                         with records_lock:
                             records[fanout_item.index] = record
 
-                browser_keys = {}
-                if options.target == "paper" and options.artifact_mode != "all":
-                    for item in scheduled_items:
-                        if (
-                            item.lane_key not in _BATCH_BROWSER_HANDOFF_PROVIDERS
-                            or not item.canonical_doi
-                        ):
-                            continue
-                        try:
-                            config = load_runtime_config(
-                                runtime_env,
-                                provider=item.lane_key,
-                                doi=item.canonical_doi,
-                            )
-                        except ProviderFailure:
-                            continue
-                        if config.headless:
-                            browser_keys[item.index] = browser_launch_key(config)
-
-                def fetch_item(item: CliBatchItem) -> CliFetchOutcome:
-                    context = item_contexts[item.index]
-                    launch_key = browser_keys.get(item.index)
-                    reserve = reserve_batch_peer.get()
-                    peer: int | None = None
-
-                    def before_delivery(envelope: FetchEnvelope) -> None:
-                        nonlocal peer
-                        if (
-                            reserve is not None
-                            and envelope.quality.has_fulltext
-                            and launch_key is not None
-                            and context._browser_sessions.can_handoff(launch_key)
-                        ):
-                            peer = reserve(False)
-                        if peer is None:
-                            context.close_browser()
-
-                    def handoff() -> None:
-                        if (
-                            peer is not None
-                            and reserve is not None
-                            and not context.cancelled
-                            and reserve(True) == peer
-                        ):
-                            next_index = scheduled_items[peer].index
-                            context._browser_sessions.handoff(
-                                context, item_contexts[next_index]
-                            )
-
-                    return _run_batch_item(
+                fetch_queued_at = time.monotonic()
+                run_result = run_batch(
+                    scheduled_items,
+                    lambda item: _run_batch_item(
                         item,
                         options=options,
                         output_dir=output_dir,
                         runtime_env=runtime_env,
-                        context=context,
+                        context=item_contexts[item.index],
                         deps=deps,
                         auth_failures=auth_failures,
-                        before_delivery=before_delivery
-                        if launch_key is not None
-                        else None,
-                        handoff=handoff if launch_key is not None else None,
-                    )
-
-                fetch_queued_at = time.monotonic()
-                run_result = run_batch(
-                    scheduled_items,
-                    fetch_item,
+                    ),
                     max_workers=command.batch_concurrency,
                     lane_key=lambda item: item.lane_key,
                     lane_limits=lambda lane: provider_lane_limit(
@@ -1112,7 +887,6 @@ def run_batch_fetch(
                     result_classifier=_classify_batch_outcome,
                     cancel_event=cancel_event,
                     pause_event=pause_event,
-                    pair_key=lambda item: browser_keys.get(item.index),
                     item_cancel_check=(
                         (lambda item: item_contexts[item.index].cancelled)
                         if controlled
@@ -1176,7 +950,7 @@ def _resolve_fetch_output_dir(
     configured = options.output_plan.output_dir
     if configured is not None:
         base_dir = configured
-    elif options.prefer_cache:
+    elif options.preset in {"cacheable_read", "archive"}:
         base_dir = resolve_cli_download_dir(runtime_env)
     else:
         base_dir = Path(tempfile.mkdtemp(prefix="paper-fetch-read-"))

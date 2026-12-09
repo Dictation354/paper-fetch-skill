@@ -80,10 +80,6 @@ class DownloadPolicy:
         return self.artifact_mode == "all" and self.download_dir is not None
 
     @property
-    def allows_structured_sidecars(self) -> bool:
-        return self.artifact_mode == "all"
-
-    @property
     def allows_provider_html(self) -> bool:
         return self.artifact_mode == "all" and self.download_dir is not None
 
@@ -244,10 +240,6 @@ class ArtifactStore:
     @property
     def allows_auxiliary_artifacts(self) -> bool:
         return self.policy.allows_auxiliary_artifacts
-
-    @property
-    def allows_structured_sidecars(self) -> bool:
-        return self.policy.allows_structured_sidecars
 
     def write_text_file(
         self,
