@@ -517,6 +517,9 @@ print("|".join((version, implementation, tag, machine, soabi, abi_flags, gil_dis
     cp311|cp312|cp313|cp314) ;;
     *) die "Offline bundles require standard GIL CPython 3.11, 3.12, 3.13, or 3.14; detected $version ($tag) at $PYTHON_BIN. Use --python <matching-interpreter>." ;;
   esac
+  case "$version" in
+    3.11.[0-4]) die "Offline bundles require CPython 3.11.5 or newer; detected $version at $PYTHON_BIN. Use --python <matching-interpreter>." ;;
+  esac
   [ "$tag" = "$manifest_tag" ] || die "bundle requires CPython $manifest_tag; detected Python $version ($tag) at $PYTHON_BIN. Use --python <matching-interpreter>."
   [ "$interpreter_arch" = "$HOST_ARCH" ] \
     || die "bundle requires Python interpreter architecture $HOST_ARCH; detected $interpreter_arch Python $version at $PYTHON_BIN. Use --python <matching-interpreter>."

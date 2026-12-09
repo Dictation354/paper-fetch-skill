@@ -5,7 +5,7 @@
 - 提交时除非明确说明，不要触发 GitHub CI。
 
 ## Local Environment
-- 本地开发环境位于仓库根目录 `.venv/`，由 conda 管理；使用 Python 3.14，当前为 3.14.10。`.venv/conda-meta/pinned` 中保持 `python 3.14.*` 约束。
+- 本地开发环境位于仓库根目录 `.venv/`，由 conda 管理；使用 Python 3.14，当前为 3.14.11。`.venv/conda-meta/pinned` 中保持 `python 3.14.*` 约束。
 - 激活使用 `conda activate "$PWD/.venv"`；也可直接调用 `.venv/bin/python`。不要使用 conda base 或 PATH 中的其他 Python 执行项目命令。
 - 本地环境的创建、重建与 Python 版本管理使用 conda；不要使用 `uv run`、`uv sync` 或 `uv venv` 接管 `.venv`。`uv pip` 安装依赖时必须显式指定 `--python .venv/bin/python`。
 - 开发依赖包含 `dev` 和 `full`，按现有 `uv.lock` 恢复；项目使用可编辑安装：

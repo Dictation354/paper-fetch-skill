@@ -48,7 +48,9 @@ if lookup.returncode not in (0, 1):
     lookup.check_returncode()
 results = {item["index"]: item for item in map(json.loads, lookup.stdout.splitlines())}
 
-missing = [index for index, receipt in results.items() if receipt["status"] == "not_found"]
+missing = [
+    index for index, receipt in results.items() if receipt["status"] == "not_found"
+]
 if missing:
     missing_queries = batch / "missing.txt"
     missing_queries.write_text(
@@ -58,9 +60,18 @@ if missing:
     with receipts.open("w", encoding="utf-8") as stream:
         fetch = subprocess.run(
             [
-                "paper-fetch", "fetch", "--query-file", missing_queries,
-                "--output-dir", papers, "--progress", "text", "--batch-concurrency", "4",
-                "--batch-results", batch / "batch-results.jsonl",
+                "paper-fetch",
+                "fetch",
+                "--query-file",
+                missing_queries,
+                "--output-dir",
+                papers,
+                "--progress",
+                "text",
+                "--batch-concurrency",
+                "4",
+                "--batch-results",
+                batch / "batch-results.jsonl",
             ],
             stdin=subprocess.DEVNULL,
             stdout=stream,

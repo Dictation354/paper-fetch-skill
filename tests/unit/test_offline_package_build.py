@@ -386,14 +386,14 @@ class OfflinePackageBuildTests(unittest.TestCase):
         )
         runtime = manifest["embedded_runtimes"]["windows_cpython_x86_64"]
 
-        self.assertEqual(runtime["version"], "3.14.10")
+        self.assertEqual(runtime["version"], "3.14.11")
         self.assertEqual(
             runtime["url"],
-            "https://www.python.org/ftp/python/3.14.10/python-3.14.10-embed-amd64.zip",
+            "https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip",
         )
         self.assertEqual(
             runtime["sha256"],
-            "90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159",
+            "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964",
         )
         self.assertNotIn("[string]$EmbeddedPythonVersion", script)
         digest_check = script.index("CPython embeddable archive SHA-256 mismatch")

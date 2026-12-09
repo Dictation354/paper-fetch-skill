@@ -22,7 +22,7 @@ usage() {
 Usage:
   scripts/build-offline-package.sh [--output-dir <path>] [--package-name <name>]
 
-Builds a CPython 3.11-3.14 offline runtime package containing:
+Builds an offline runtime package for CPython 3.11.5+ through 3.14 containing:
   - preinstalled Python runtime under runtime/site-packages
   - command wrappers under bin/
   - private Python launcher under runtime/paper-fetch-python
@@ -62,7 +62,7 @@ detect_python_tag() {
 import sys
 import sysconfig
 
-if sys.implementation.name != "cpython":
+if sys.implementation.name != "cpython" or sys.version_info < (3, 11, 5):
     raise SystemExit(1)
 if sys.abiflags or sysconfig.get_config_var("Py_GIL_DISABLED"):
     raise SystemExit(1)
@@ -124,7 +124,7 @@ check_target() {
     *) die "Unsupported offline package target: $platform/$arch." ;;
   esac
   python_tag="$(detect_python_tag)" \
-    || die "Offline package build requires a standard GIL CPython 3.11, 3.12, 3.13, or 3.14 ABI."
+    || die "Offline package build requires standard GIL CPython 3.11.5 or newer through 3.14."
   is_supported_python_tag "$python_tag" \
     || die "Offline package build requires standard CPython 3.11, 3.12, 3.13, or 3.14; detected $python_tag."
   python_arch="$(detect_python_arch)" \

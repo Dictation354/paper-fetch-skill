@@ -8,6 +8,13 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.11 - 2026-12-09
+
+- Use `lookup` to verify and reuse previously delivered full text. `fetch` now retrieves new results and removes `--prefer-cache` and `--reuse-from`. Batch `--resume-run` still reuses verified results from the original run.
+- Open and close a browser context for each paper while retaining sign-in state in the publisher profile. Load Wiley's article information panel when needed to include funding details in the full text.
+- Require Python 3.11.5 or newer so all supported Python versions resolve to the patched Soup Sieve 4.1.4. Apply the same minimum to POSIX offline builds and installations.
+- Update the locked Python packages `curl-cffi`, `filelock`, `platformdirs`, and `regex`, and the formula-tool packages `brace-expansion`, `glob`, and `minimatch`. Upgrade the Windows embedded runtime to CPython 3.14.11 x64.
+
 ## 8.4.10 - 2026-12-08
 
 - Download Springer and Nature attachments concurrently. Eligible Springer full-text PDFs, supplementary PDFs, and Source Data files can use concurrent byte ranges, with single-connection fallback when the server cannot serve a consistent file version.

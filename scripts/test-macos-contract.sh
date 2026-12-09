@@ -94,8 +94,8 @@ if executable.suffix.lower() == ".exe" or str(environment).startswith("/mnt/"):
     raise SystemExit(
         f"Use a native Linux Python/virtual environment outside /mnt: {environment}"
     )
-if sys.version_info < (3, 11):
-    raise SystemExit("Python 3.11+ is required")'
+if sys.version_info < (3, 11, 5):
+    raise SystemExit("Python 3.11.5+ is required")'
 
 if is_wsl; then
   log "Detected WSL development environment"

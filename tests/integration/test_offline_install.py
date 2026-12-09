@@ -2506,6 +2506,27 @@ def test_explicit_python_command_mismatch_does_not_install(tmp_path):
     assert not destination.exists()
 
 
+@pytest.mark.parametrize(("version", "exit_code"), [("3.11.4", 1), ("3.11.5", 0)])
+def test_cp311_installer_enforces_minimum_patch_version(tmp_path, version, exit_code):
+    harness = OfflineInstallTests()
+    bundle, fake_bin, home = harness._create_bundle(tmp_path, python_version=version)
+    destination = tmp_path / "installed"
+
+    result = harness._run_installer(
+        bundle,
+        fake_bin,
+        home,
+        "--non-interactive",
+        "--skip-browser-prepare",
+        install_dir=destination,
+    )
+
+    assert result.returncode == exit_code, result.stderr
+    assert destination.exists() == (exit_code == 0)
+    if exit_code:
+        assert "require CPython 3.11.5 or newer" in result.stderr
+
+
 def test_non_executable_python_does_not_install(tmp_path):
     harness = OfflineInstallTests()
     bundle, fake_bin, home = harness._create_bundle(tmp_path)

@@ -3,13 +3,14 @@ contract_id = "paper-fetch/macos"
 platform = "macos"
 
 [support.online]
-python_spec = ">=3.11"
+python_spec = ">=3.11.5"
 
 [support.offline]
 status = "supported"
 minimum_os_version = "15.0"
 architectures = ["arm64"]
 python_implementation = "CPython"
+# The host interpreter must also meet support.online.python_spec.
 python_versions = ["3.11", "3.12", "3.13", "3.14"]
 runner = "macos-15"
 python_default = "python3 on PATH"

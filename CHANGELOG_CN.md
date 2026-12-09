@@ -8,6 +8,13 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.11 - 2026-12-09
+
+- 通过 `lookup` 校验并复用已交付的全文。`fetch` 获取新结果，并移除 `--prefer-cache` 和 `--reuse-from`。批量 `--resume-run` 仍可复用原批次中通过校验的结果。
+- 每篇论文独立打开和关闭浏览器 context，登录态保存在各出版社的 profile 中。Wiley 按需加载文章信息面板，将资助信息纳入全文。
+- 将 Python 最低版本提高到 3.11.5，使所有受支持版本都使用已修复的 Soup Sieve 4.1.4。POSIX 离线构建和安装采用相同的最低版本。
+- 更新锁定的 Python 依赖 `curl-cffi`、`filelock`、`platformdirs`、`regex`，以及公式工具依赖 `brace-expansion`、`glob`、`minimatch`。Windows 内置运行时升级到 CPython 3.14.11 x64。
+
 ## 8.4.10 - 2026-12-08
 
 - Springer 和 Nature 的附件可并行下载。符合条件的 Springer 正文 PDF、补充 PDF 和 Source Data 支持并行分段传输。服务端无法提供一致的文件版本时，回退到单连接下载。

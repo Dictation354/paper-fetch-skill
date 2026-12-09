@@ -22,6 +22,7 @@ from paper_fetch.providers.browser_runtime.context import (
 )
 from paper_fetch.providers.browser_runtime.types import BrowserRuntimeFailure
 from paper_fetch.runtime import RuntimeContext
+from tests.support.offline_byparr import prepare_offline_byparr
 from tests.support.publisher_profiles import NativeProfileDouble
 
 
@@ -374,10 +375,7 @@ def test_auth_reopens_same_native_profile(native_config, monkeypatch, provider):
 
     manager = profile.ScraplingManager
     if selected_backend({}, provider=provider) == "byparr":
-        from invisible_core.download import engine_status
-
-        if not engine_status()[0]:
-            pytest.skip("requires a prepared Invisible executable")
+        prepare_offline_byparr(monkeypatch)
         monkeypatch.setenv("BROWSER_TIMEZONE", "UTC")
         monkeypatch.setenv("BROWSER_LOCALE", "en-US")
         manager = profile.ByparrManager

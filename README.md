@@ -49,6 +49,8 @@ Paper Fetch 将论文身份解析、provider 路由、官方结构化全文与 P
 - **Linux x86_64**：`paper-fetch-skill-offline-linux-x86_64-cp311..cp314.sh`（需与本机标准 GIL CPython 3.11–3.14 版本匹配）
 - **macOS 15+ Apple Silicon**：`paper-fetch-skill-offline-macos-arm64-cp311..cp314.tar.gz`（需与本机原生 arm64 CPython 3.11–3.14 版本匹配）
 
+Linux 和 macOS 的 `cp311` 包要求 CPython 3.11.5 或更新的 3.11 补丁版本。
+
 安装示例（Linux / macOS 请将 `cp312` 替换为本机对应的 Python 版本）：
 
 ```powershell
@@ -73,7 +75,7 @@ Linux / macOS 离线安装会创建受管的 `~/.local/bin/paper-fetch` 启动�
 
 **升级官方安装**：当最新正式 Release 提供当前平台安装包时，直接运行 `paper-fetch update`。Linux / macOS 自动校验并升级；Windows 下载校验后打开安装向导并预选当前安装目录；已是最新版时直接退出。
 
-### 2. 源码安装与手动接入（Python ≥ 3.11）
+### 2. 源码安装与手动接入（Python ≥ 3.11.5）
 
 在源码 checkout 中准备完整本地运行环境（含 `.venv`、`full` 依赖、配置骨架、受管浏览器准备及公式/图片转换后端），推荐使用顶层一键脚本：
 

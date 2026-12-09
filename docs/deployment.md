@@ -220,12 +220,12 @@ Windows 正式卸载默认保留可选工具，交互窗口提供默认关闭的
 
 离线安装约束：
 
-- Linux / macOS 必须使用标准 GIL CPython，版本、`SOABI` 和架构均须与包名及 `offline-manifest.json` 目标完全匹配；例如 macOS `cp313` arm64 包只能用原生 arm64 CPython `3.13.x` 运行，Rosetta x86_64 Python、free-threaded/debug ABI 会在写入前拒绝
+- Linux / macOS 必须使用标准 GIL CPython，版本、`SOABI` 和架构均须与包名及 `offline-manifest.json` 目标完全匹配。`cp311` 包要求 CPython 3.11.5 或更新的 3.11 补丁版本。macOS `cp313` arm64 包要求原生 arm64 CPython `3.13.x`。安装器会在写入前拒绝 Rosetta x86_64 Python 和 free-threaded/debug ABI
 - Linux / macOS 安装器会校验 `offline-manifest.json` 的 `target.platform` 和 `target.arch`；macOS 离线包只支持 arm64
 - macOS manifest 额外声明 `target.minimum_os_version = "15.0"`；安装器通过系统版本检查确认目标机满足最低版本，并在 shell、skill 和用户配置写入前完成所有平台、ABI、checksum 与整个 bundle 的递归 quarantine 预检
 - Linux 离线安装默认使用 `/usr/bin/python3`，不受 PATH 中 Miniforge、Conda 或 virtualenv 的优先级影响；macOS 默认仍使用 PATH 中的 `python3`。可通过 `--python /path/to/python3.14` 或 `--python=/path/to/python3.14` 自选解释器，也接受命令名和相对路径。安装时选择顺序为 `--python` → `PAPER_FETCH_OFFLINE_PYTHON_BIN` → 平台默认值；例如 `bash paper-fetch-skill-offline-linux-x86_64-cp314.sh --python /usr/bin/python3.14`。所选解释器必须匹配包的 ABI，缺失或不匹配时安装停止，可用 `--python` 指定兼容解释器
 - Linux / macOS 安装时把选中解释器的绝对路径写入 `runtime/python-bin`，并在安装结果中显示；后续 `runtime/paper-fetch-python` 私有 launcher 和 CLI wrapper 都复用该解释器。运行时仍允许 `PAPER_FETCH_OFFLINE_PYTHON_BIN` 显式覆盖绑定；`paper-fetch update` 沿用当前解释器。离线包包含 Python 依赖，不包含独立解释器；`bin/` 不暴露通用 `python` wrapper
-- Windows 安装器固定使用包内 CPython 3.14.10 x64 embeddable runtime；版本、python.org URL 与官方 SHA-256 `90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159` 均来自 `installer/manifest.json`，构建器在解压前校验，目标机不需要预装 Python
+- Windows 安装器内置 CPython 3.14.11 x64。构建器按 `installer/manifest.json` 中的版本和 python.org URL 下载，并在解压前校验官方 SHA-256 `52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964`。目标机无需预装 Python
 - Linux 构建阶段用临时 wheelhouse 把项目和依赖安装进 `runtime/site-packages`，然后只把安装后的 runtime、`bin/` 启动器、公式工具和 skill 放进自解压 `.sh` payload；目标机安装阶段不运行 pip，不包含源码树、`dist/` 或 `wheelhouse/`
 - browser/full 的 Python 依赖随离线 runtime 分发；当前平台浏览器 binary 和所需模型由[准备流程](#浏览器安装与准备)管理。离线使用需提前预置；现有安装验证不覆盖完全断网的浏览器启动。
 - Linux `.sh` payload 不包含仓库源码快照和 `tests/` 目录；离线安装目标是运行已打包工具，不在目标机执行项目测试
@@ -257,7 +257,7 @@ Windows 构建在 PowerShell 中执行：
 
 公式 workspace 要求 Node ≥22.12.0；在线安装遇到旧版本会提示升级，并保留核心安装。已有 workspace 按 `package-lock.json` 核对全部依赖版本，传递依赖变更时重新执行 `npm ci`。
 
-**平台构建范围。** 构建解释器必须是标准 GIL CPython，架构须与宿主目标一致。正式发布的 Linux x86_64 `cp311`、`cp312`、`cp313` 离线包在 Ubuntu 24.04（glibc 2.39）上解析依赖、构建和验证，安装时须使用对应 ABI 的 CPython。macOS 构建只接受 Darwin arm64，并把最低 deployment target 固定为 15.0；Linux / WSL 交叉构建不能充当发布证据。Windows 构建必须在 CPython 3.14 x64 上运行，并按 manifest 下载和校验官方 CPython 3.14.10 embeddable x64 runtime。
+**平台构建范围。** 构建解释器必须是标准 GIL CPython，架构须与宿主目标一致。`cp311` 构建要求至少使用 CPython 3.11.5。正式发布的 Linux x86_64 `cp311`、`cp312`、`cp313` 离线包在 Ubuntu 24.04（glibc 2.39）上解析依赖、构建和验证，安装时须使用对应 ABI 的 CPython。macOS 构建只接受 Darwin arm64，并把最低 deployment target 固定为 15.0；Linux / WSL 交叉构建不能充当发布证据。Windows 构建必须在 CPython 3.14 x64 上运行，并按 manifest 下载和校验官方 CPython 3.14.11 embeddable x64 runtime。
 
 **Payload 所有权。** Linux 产物是 shell stub 与压缩 payload 组成的单文件 `.sh` 安装器，macOS 产物是 `.tar.gz` bundle；两者都把项目和依赖安装进 `runtime/site-packages`，预编译 bytecode，并写入私有 launcher 与 paper-fetch 命令启动器。`bin/` 不包含通用 `python` wrapper，payload 不携带源码树或 wheelhouse。离线构建只从 repo-local 可重定位 runtime 暂存 Ghostscript/libvips；macOS 还会实体化 texmath、收集非系统动态库、重写 Mach-O install name 并执行 ad-hoc codesign。Windows 把 Python 包安装进 `runtime/Lib/site-packages`，Inno Setup 安装器只包含 embedded runtime、命令启动器、静态 skill、formula tools、image-tools、installer manifest、Windows helper 和离线元数据；安装后不携带顶层 `src/`、`tests/`、`.github/`、`wheelhouse/`、`dist/` 或 `pyproject.toml`。
 

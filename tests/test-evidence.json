@@ -4676,7 +4676,7 @@
     "tests/integration/test_publisher_profiles.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "真实离线 Chromium 跨重启状态、会话借用和真实线程/进程目录锁。",
+        "scope": "本地 Chromium 跨重启状态、会话借用和真实线程/进程目录锁。认证重开使用真实浏览器及受控页面，Byparr 的 GeoIP 查询和证书数据准备使用边界 mock。",
         "reason": "验证本地浏览器与目录锁机制，不证明远端出版社全文可用性。"
       }
     },
