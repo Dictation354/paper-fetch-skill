@@ -33,6 +33,18 @@ fetch 默认为 temporary_read。完整 Markdown、逐篇 schema-v3 manifest、�
 
 单篇 `--output -` 按 --format 输出正文；显式文件 --output 则保存正文并返回 JSON 回执。--format 为 markdown、json 或 both；文件输出同时保存可供阅读的 Markdown。--include-refs 默认为 all；--max-tokens 默认为 full_text，可显式指定数值。未显式 --output 时，在输出目录生成安全命名的主文件。
 
+### 持久目录归档
+
+指定 `--output-dir` 或使用 `cacheable_read`、`archive` 预设时，单篇和批量正文均先抓取。新结果为完整全文时直接交付。新结果降级、仅有摘要或元数据，或抓取失败时，同一目录中更高等级的历史全文可回退交付。同级采用本次结果，同级历史候选按原始获取时间排序。
+
+历史候选需匹配已确认的 DOI、格式、渲染和资产范围，并通过正文、索引、主文件和本地资产的大小与 SHA-256 校验。要求另存 Markdown 或启用正文资产验收时，候选也需满足相应条件。旧 v3 manifest 沿用已有文件和审计哈希。缺失、损坏或主文件已被新版替换的候选会被跳过。
+
+同名主文件可在文件锁内自动原子更新，条件是同 DOI 的历史 manifest 证明文件归属且当前字节与记录一致。手工改动、身份不明或校验失败的文件沿用冲突处理，显式 `--overwrite` 可授权覆盖。摘要或元数据遇到已有主文件时单独落盘。新抓的随文资产保存在本次逐篇结果目录，历史正文继续引用其原有资产。单篇显式 `--output` 导出本次抓取结果。
+
+历史回退视为交付成功，退出 0。回执的正文、索引、验收与产物路径对应历史全文。v2 回执和 v3 manifest 的可选 `archive_fallback` 保存来源 manifest、run/record ID、原始获取时间、本次 `attempt.json` 的路径、本次内容状态和验收等级，以及结构化错误。通过 `attempt.json` 可定位本次抓取结果及诊断。
+
+### 回执
+
 回执独立契约为 `paper-fetch/receipt`、`schema_version=2`，顶层保留便捷字段 index/query、identity/doi、status、target_satisfied、error、acceptance（七分面状态、has_fulltext/has_abstract、token_estimate 与 asset_summary）、content_kind、source/acquisition、body_path、section_index_path、manifest_path、diagnostic_paths、image_index_path、output_paths、truncated/truncation_reason 及 fallback_codes/warning_codes/failure_codes。请求资产时，`asset_summary` 包含 `requested`、`profile`、`discovered`、`local`、`full_size`、`failed`、`not_archived` 和 `issue_codes`。路径均为绝对路径。
 
 `status` 表示任务生命周期，`target_satisfied` 与退出码共用目标满足判断。`error` 无异常时为 null，有异常时投影 status、reason、provider、route、stage、http_status、retryable 及可用的 code，并脱敏。顶层原因码包含去重后的资产验收 issue/failure codes。
@@ -58,7 +70,7 @@ paper-fetch lookup --doi DOI --output-dir ./papers --output-dir ./archive
 paper-fetch lookup --query-file dois.txt --output-dir ./papers
 ```
 
-`lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 只读扫描各指定目录的 `.paper-fetch-results` 下逐篇 schema-v3 manifest。按完成时间从新到旧检查验收通过且未截断的全文，同一时间优先选择先传入的目录。核验 `body.md` 与 `sections.json` 的大小和哈希，损坏或缺失时继续检查下一条。命中返回 v2 `paper-fetch/receipt`。无版本 arXiv DOI 可匹配同编号的已验收版本，回执保留实际版本。显式 `vN` 必须精确匹配。旧的 `action_required` 结果需重新通过验收才能复用。
+`lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 只读扫描各指定目录的 `.paper-fetch-results` 下逐篇 schema-v3 manifest。按原始获取时间从新到旧检查验收通过且未截断的全文，同一时间优先选择先传入的目录。历史回退和续跑复用不改变正文的获取时间。核验 `body.md` 与 `sections.json` 的大小和哈希，损坏或缺失时继续检查下一条。命中返回 v2 `paper-fetch/receipt`。无版本 arXiv DOI 可匹配同编号的已验收版本，回执保留实际版本。显式 `vN` 必须精确匹配。旧的 `action_required` 结果需重新通过验收才能复用。
 
 单篇输出一个 JSON 对象。批量读取 UTF-8 文件中的 DOI，每行一个，跳过空行和 `#` 注释，按输入顺序输出 JSONL。`lookup --query-file` 各项的 `index` 始终为该 DOI 在查询文件中的行号，从 1 开始。无可用结果时返回 `status=not_found` 和 `doi`，批量中的无效 DOI 返回 `status=invalid_doi`。全部命中退出 0，任一项未命中或批量 DOI 无效退出 1，参数错误退出 2。
 
@@ -84,9 +96,9 @@ paper-fetch fetch --query-file queries.txt --output-dir ./papers --resume-run "$
   --batch-concurrency 4 --progress jsonl
 ```
 
-续跑按原索引和请求指纹读取旧批次的逐篇 manifest。达到目标、满足原请求资产要求的项，需通过正文、章节和图片索引、主输出及本地资产的校验才会复用。新 manifest 的 `output_artifacts` 为本地资产记录大小和 SHA-256，旧 manifest 可使用已有审计哈希。其余项照常获取，已有同名主文件时沿用 `--overwrite` 规则。续跑使用新 `run_id`，为复用项生成新回执和 manifest，用 `resumed_from` 记录旧 `run_id` 和 `record_id`。路径直接引用已校验的文件。
+续跑按原索引和请求指纹读取旧批次的逐篇 manifest。达到目标且满足原请求资产要求的项（含历史回退交付），需通过正文、章节和图片索引、主输出及本地资产的校验才会复用。新 manifest 的 `output_artifacts` 为本地资产记录大小和 SHA-256，旧 manifest 可使用已有审计哈希。其余项按持久目录归档规则重新抓取。续跑使用新 `run_id`，为复用项生成新回执和 manifest，用 `resumed_from` 记录旧 `run_id` 和 `record_id`。路径直接引用已校验的文件。
 
-在多个历史目录中查找时，先用 `lookup --query-file` 并重复指定 `--output-dir`。直接使用命中回执中的正文和索引，按 `index` 将缺项写入新的查询文件，再用 `fetch --query-file` 抓取。查看历史正文中的图片时，用命中回执里的 `manifest_path` 和 `image_index_path` 定位。[批量分派示例](../skills/paper-fetch-skill/references/cli-workflow.md#批量)。
+跨多个输出目录查找历史正文可在 `lookup --query-file` 中重复指定 `--output-dir`。
 
 单篇、批量 stdout 和 `lookup` 的 v2 紧凑回执均从最终 manifest 的 `acceptance.content.semantic_losses` 投影两个计数。`acceptance.formula_fallback_count` 表示使用替代表达的公式数，`acceptance.formula_missing_count` 表示缺失公式数。旧 v3 manifest 中缺省的计数按零读回。查看公式图时，在 `image_index_path` 中按正文的 `body_positions` 选择已有 `asset_id`。
 

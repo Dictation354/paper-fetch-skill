@@ -42,4 +42,4 @@ paper-fetch check --query-file queries.txt --batch-concurrency 4
 
 probe 不承担正文下载或 provider HEAD/OPTIONS 深度探测。新增证据保持 metadata 级成本，不为追求与 fetch 一致而复制完整 waterfall。
 
-完整流程见 [架构](overview.md)，配置与回退见 [provider 说明](../providers.md)，探测核对与报告见 [acceptance](../../skills/paper-fetch-skill/references/acceptance.md#探测核对与报告)。
+完整流程见 [架构](overview.md)，配置与回退见 [provider 说明](../providers.md)。

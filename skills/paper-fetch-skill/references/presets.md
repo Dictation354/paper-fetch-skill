@@ -1,46 +1,13 @@
 # 任务预设
 
-预设仅补全未显式传入的选项。普通正文默认完整 references 和 `full_text`，资产范围为 none。
+预设补全未显式传入的选项。
 
-## 1 临时阅读
+| 用途 | CLI | 默认交付 |
+| --- | --- | --- |
+| 临时阅读 | `fetch --preset temporary_read --query DOI` | 独立临时目录，命令退出后保留 |
+| 持久目录阅读 | `fetch --preset cacheable_read --query DOI` | 与 `archive` 共用默认持久目录 |
+| 单篇归档 | `fetch --preset archive --query DOI --output-dir DIR` | 单篇正文和逐篇产物 |
+| 批量可用性探测 | `check --query-file PATH` | 按输入逐项返回身份和可用性信号 |
+| 批量归档 | `fetch --preset archive --query-file PATH --output-dir DIR` | 逐项正文、回执和有序汇总 |
 
-```bash
-paper-fetch fetch --progress text --query DOI
-```
-
-默认 `temporary_read`，正文在独立临时目录，退出后保留，默认跳过正文图片下载。
-
-## 2 持久目录阅读
-
-```bash
-paper-fetch fetch --progress text --preset cacheable_read --query DOI --output-dir ./papers
-```
-
-`cacheable_read` 是兼容预设，默认输出目录与 `archive` 相同。通过 `lookup` 查找已验收的全文交付。
-
-## 3 单篇本地归档
-
-```bash
-paper-fetch fetch --progress text --preset archive --query DOI --output-dir ./papers
-```
-
-需要正文图片时加 `--asset-profile body`，同时获取补充材料时用 `all`。单独获取附件时用 `--target supplementary`。三个抓取预设均为该目标默认设置 `asset_profile=all` 和 `artifact_mode=markdown-assets`。显式参数优先。`--asset-profile none` 或 `--artifact-mode none` 仅交付索引和验收。输出目录按预设规则选择。
-
-## 4 批量可读性分诊
-
-```bash
-paper-fetch check --query-file queries.txt --batch-concurrency 4
-```
-
-仅探测可用性，不抓取全文；每条结果保留 index/query 和解析身份。
-
-## 5 批量本地归档
-
-```bash
-mkdir -p ./papers
-batch_dir=$(mktemp -d ./papers/batch.XXXXXX)
-paper-fetch fetch --progress text --preset archive --query-file queries.txt --output-dir ./papers \
-  --batch-concurrency 4 --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
-```
-
-每项有独立 manifest 和 `receipt.json`。最终汇总按输入顺序生成，有未满足目标的项返回非零。
+普通正文默认 `--include-refs all --max-tokens full_text --asset-profile none --artifact-mode none`。单独获取附件时，`--target supplementary` 默认 `--asset-profile all --artifact-mode markdown-assets`。附件使用 `--asset-profile none` 或 `--artifact-mode none` 时交付索引。随正文获取附件的资产范围为 `--asset-profile all`。

@@ -217,15 +217,15 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
         "--output",
         default=None,
         help=(
-            "Explicit body destination; use - for body stdout. Otherwise stdout contains JSON receipts."
+            "Export this fetch to the given file or use - for body stdout. File output emits a JSON receipt."
         ),
     )
     parser.add_argument(
         "--output-dir",
         default=None,
         help=(
-            "Directory for the default formatted output when --output is omitted, plus Markdown, "
-            "PDF fallback sources, and assets. Defaults to a retained system temporary directory."
+            "Persistent directory for results and assets. Paper fetches without --output try a fresh "
+            "fetch before falling back to a verified, higher-grade delivery in this directory."
         ),
     )
     parser.add_argument(

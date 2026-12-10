@@ -15,6 +15,7 @@ from typing import Any
 from uuid import UUID
 
 from ..artifacts import ArtifactStore
+from ..delivery.lookup import original_acquisition_time
 from ..delivery.receipts import (
     receipt_from_record,
     run_receipt_directory,
@@ -23,6 +24,7 @@ from ..delivery.receipts import (
 )
 from ..http import RequestCancelledError
 from ..manifest import (
+    ManifestArchiveFallback,
     ManifestBuilderDependencies,
     ManifestOutputArtifactSpec,
     ManifestRecord,
@@ -61,6 +63,8 @@ class SingleFetchResult:
     output_path: Path | None = None
     saved_markdown_path: Path | None = None
     conflict: FetchOutputConflict | None = None
+    output_hashes: Mapping[Path, str] | None = None
+    archive_source: tuple[ManifestRecord, Path] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -221,6 +225,7 @@ def save_formatted_output_copy(
     overwrite: bool = True,
     fallback_query: str | None = None,
     commit_guard: Callable[[], None] | None = None,
+    write_text: Callable[..., Path] | None = None,
 ) -> Path:
     target = output_dir / _formatted_output_filename(
         envelope,
@@ -240,14 +245,19 @@ def save_formatted_output_copy(
     serialized = serialize_envelope(
         envelope, output_format=output_format, markdown_override=markdown_override
     )
-    return ArtifactStore.from_download_dir(
-        output_dir,
-        commit_guard=commit_guard,
-    ).write_text_file(
+    writer = (
+        write_text
+        or ArtifactStore.from_download_dir(
+            output_dir,
+            commit_guard=commit_guard,
+        ).write_text_file
+    )
+    return writer(
         target,
         serialized,
         encoding="utf-8",
         overwrite=overwrite,
+        commit_guard=commit_guard,
     )
 
 
@@ -345,6 +355,7 @@ def _manifest_output_artifacts(
     result: SingleFetchResult,
 ) -> tuple[ManifestOutputArtifactSpec, ...]:
     artifacts: list[ManifestOutputArtifactSpec] = []
+    hashes = result.output_hashes or {}
     if result.output_path is not None:
         artifacts.append(
             ManifestOutputArtifactSpec(
@@ -354,6 +365,7 @@ def _manifest_output_artifacts(
                     "json": "primary_json",
                     "both": "primary_both",
                 }[options.output_plan.output_format],
+                expected_sha256=hashes.get(result.output_path),
             )
         )
     if result.saved_markdown_path is not None:
@@ -361,6 +373,7 @@ def _manifest_output_artifacts(
             ManifestOutputArtifactSpec(
                 path=str(result.saved_markdown_path),
                 kind="saved_markdown",
+                expected_sha256=hashes.get(result.saved_markdown_path),
             )
         )
     for diagnostic in result.envelope.diagnostic_artifacts:
@@ -388,12 +401,14 @@ def _build_cli_manifest_record(
     diagnostic_artifacts: Sequence[Mapping[str, Any]] = (),
     aborted: bool = False,
     requested_manifest: str | None = None,
+    archive_source: tuple[ManifestRecord, Path] | None = None,
 ) -> ManifestRecord:
     """Adapt CLI attempt facts to the sole PF-004 record builder."""
 
     options = context.options
     plan = options.output_plan
     if result is not None:
+        archive_source = result.archive_source
         envelope = result.envelope
         manifest_error = _error_payload(result.conflict) if result.conflict else None
         warnings: Sequence[str] | None = None
@@ -508,6 +523,31 @@ def _build_cli_manifest_record(
         completed_at=attempt.completed_at,
         deps=context.deps,
     )
+    if archive_source is not None:
+        assert delivery_dir is not None
+        source, source_manifest = archive_source
+        attempt_manifest = delivery_dir / "attempt.json"
+        write_manifest_record(attempt_manifest, record)
+        record = record.model_copy(
+            update={
+                "record_status": source.record_status,
+                "acceptance": source.acceptance,
+                "trace": source.trace,
+                "warnings": source.warnings,
+                "error": None,
+                "output_artifacts": source.output_artifacts,
+                "archive_fallback": ManifestArchiveFallback(
+                    source_manifest_path=str(source_manifest),
+                    source_run_id=source.run_id,
+                    source_record_id=source.record_id,
+                    acquired_at=original_acquisition_time(source),
+                    attempt_manifest_path=str(attempt_manifest),
+                    attempt_content_kind=record.acceptance.content.status,
+                    attempt_overall=record.acceptance.overall,
+                    attempt_error=record.error,
+                ),
+            }
+        )
     if requested_manifest:
         _write_single_cli_manifest(requested_manifest, record, overwrite=plan.overwrite)
     if delivery_dir is not None:
@@ -576,7 +616,9 @@ def _write_single_failure_manifest(
     started_at: datetime,
     deps: ManifestBuilderDependencies,
     progress: FetchProgress | None = None,
-) -> None:
+    archive_source: tuple[ManifestRecord, Path] | None = None,
+    diagnostic_artifacts: Sequence[Mapping[str, Any]] = (),
+) -> ManifestRecord:
     if progress is None:
         output_dir = Path(tempfile.mkdtemp(prefix="paper-fetch-failure-"))
         progress = FetchProgress(
@@ -591,6 +633,7 @@ def _write_single_failure_manifest(
     with progress.lock:
         if progress.is_cancelled(1):
             error = RequestCancelledError("Request cancelled.")
+            archive_source = None
         record = _build_cli_manifest_record(
             CliManifestBuildContext(
                 options=command.options,
@@ -607,6 +650,8 @@ def _write_single_failure_manifest(
             ),
             error=error,
             aborted=isinstance(error, RequestCancelledError),
+            archive_source=archive_source,
+            diagnostic_artifacts=diagnostic_artifacts,
         )
         if command.manifest and not isinstance(
             error, (ManifestWriteError, ManifestTargetConflict, OutputOverwriteRequired)
@@ -617,6 +662,7 @@ def _write_single_failure_manifest(
                 overwrite=command.options.output_plan.overwrite,
             )
         progress.complete(1, lambda _cancelled: record)
+    return record
 
 
 def exit_code_for_batch_results(results: Sequence[ManifestRecord]) -> int:

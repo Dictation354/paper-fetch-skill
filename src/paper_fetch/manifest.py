@@ -30,6 +30,7 @@ from .utils import normalize_text
 from .workflow.acceptance import (
     AcceptanceOutputKind,
     AssetAcceptanceSummary,
+    ContentAcceptanceStatus,
     FetchAcceptanceReport,
     FetchAcceptanceStatus,
     OutputAcceptanceStatus,
@@ -178,6 +179,7 @@ class ManifestOutputArtifactSpec(_ManifestModel):
     route: str | None = None
     failure_code: str | None = None
     completed_at: AwareDatetime | None = None
+    expected_sha256: str | None = None
 
     @field_validator("path", mode="before")
     @classmethod
@@ -216,6 +218,17 @@ class ManifestResumeSource(_ManifestModel):
     record_id: UUID
 
 
+class ManifestArchiveFallback(_ManifestModel):
+    source_manifest_path: str
+    source_run_id: UUID
+    source_record_id: UUID
+    acquired_at: AwareDatetime
+    attempt_manifest_path: str
+    attempt_content_kind: ContentAcceptanceStatus
+    attempt_overall: OverallAcceptanceStatus
+    attempt_error: ManifestError | None
+
+
 class ManifestRecord(_ManifestModel):
     """One versioned fetch result record."""
 
@@ -237,6 +250,9 @@ class ManifestRecord(_ManifestModel):
     output_artifacts: tuple[ManifestOutputArtifact, ...]
     resumed_from: ManifestResumeSource | None = None
     reused_from_manifest: str | None = None  # Historical v3 alias records.
+    archive_fallback: ManifestArchiveFallback | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def validate_derived_fields(self) -> ManifestRecord:
@@ -400,7 +416,11 @@ def snapshot_output_artifact(
         sha256=sha256,
         mtime=mtime,
         completed_at=artifact_completed_at,
-        verification_status=ArtifactVerificationStatus.VERIFIED,
+        verification_status=(
+            ArtifactVerificationStatus.VERIFIED
+            if spec.expected_sha256 is None or spec.expected_sha256 == sha256
+            else ArtifactVerificationStatus.UNREADABLE
+        ),
     )
 
 

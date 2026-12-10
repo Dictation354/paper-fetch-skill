@@ -3614,6 +3614,15 @@
         ]
       }
     },
+    "tests/golden/test_wiley_abstract_readiness.py": {
+      "default": {
+        "kind": "content",
+        "scope": "Wiley 原始摘要和同 DOI 全文经 Chromium 回放，验证就绪分类与正文或 PDF 交付。",
+        "primary": [
+          "source"
+        ]
+      }
+    },
     "tests/golden/test_wiley_appendix.py": {
       "default": {
         "kind": "content",
@@ -4928,6 +4937,13 @@
         "kind": "mechanism",
         "scope": "CLI file receipts, profile admission and legacy migration contracts",
         "reason": "最小片段和边界 mock 验证当前迁移行为。"
+      }
+    },
+    "tests/integration/test_cli_archive.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "CLI 单篇和批量归档的版本选择、文件归属、失败回退、资产隔离和续跑。",
+        "reason": "到达 CLI 正常入口，使用合成抓取结果和实际文件验证交付契约。"
       }
     },
     "tests/integration/test_cli_batch_resume.py": {

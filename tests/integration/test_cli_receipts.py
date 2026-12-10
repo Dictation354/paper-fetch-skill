@@ -597,20 +597,7 @@ def test_batch_manifest_is_readable_before_completion_and_after_cancel(tmp_path)
             process.communicate(timeout=5)
 
 
-def test_documented_shared_reading_batch_and_formula_receipts(
-    tmp_path, monkeypatch, capsys
-):
-    """Run the published example against real CLI processes with synthetic acquisition."""
-    workflow = (
-        REPO_ROOT / "skills/paper-fetch-skill/references/cli-workflow.md"
-    ).read_text()
-    example = (
-        workflow.split("## 批量\n", 1)[1]
-        .split("```python\n", 1)[1]
-        .split("\n```", 1)[0]
-    )
-    monkeypatch.chdir(tmp_path)
-    (tmp_path / "papers").mkdir()
+def test_lookup_and_batch_preserve_formula_receipts(tmp_path):
     script = tmp_path / "cli.py"
     script.write_text(
         textwrap.dedent("""\
@@ -639,21 +626,21 @@ def test_documented_shared_reading_batch_and_formula_receipts(
         raise SystemExit(cli.main())
     """)
     )
-    run_cli = subprocess.run
-    commands = []
 
-    def run(args, **kwargs):
-        assert args[0] == "paper-fetch"
-        commands.append(args[1])
-        return run_cli(
-            [sys.executable, str(script), *args[1:]],
+    def run(*args, code=0):
+        proc = subprocess.run(
+            [sys.executable, str(script), *args],
+            cwd=tmp_path,
             env={
                 **os.environ,
                 "PYTHONPATH": os.pathsep.join(map(str, (REPO_ROOT / "src", REPO_ROOT))),
             },
+            capture_output=True,
+            text=True,
             timeout=30,
-            **kwargs,
         )
+        assert proc.returncode == code, proc.stderr
+        return [json.loads(line) for line in proc.stdout.splitlines()]
 
     dois = ["10.1000/fallback", "10.1000/missing", "10.1000/zero"]
     counts = dict(zip(dois, [(3, 0), (0, 2), (0, 0)], strict=True))
@@ -666,68 +653,52 @@ def test_documented_shared_reading_batch_and_formula_receipts(
             assert tuple(facet[key] for key in fields) == counts[receipt["doi"]]
         assert record["schema_version"] == 3 and receipt["schema_version"] == 2
 
-    # Verify each single-fetch receipt separately; only the fallback paper seeds the shared directory.
     historical = None
     for doi in dois:
         directory = "papers" if doi == dois[0] else "single-" + doi.split("/")[1]
-        proc = run(
-            ["paper-fetch", "fetch", "--query", doi, "--output-dir", directory],
-            capture_output=True,
-            check=True,
-        )
-        receipt = json.loads(proc.stdout)
+        [receipt] = run("fetch", "--query", doi, "--output-dir", directory)
         verify(receipt)
         if doi == dois[0]:
             historical = receipt
+
+    [hit] = run("lookup", "--doi", dois[0], "--output-dir", "papers")
+    assert hit == historical
     (tmp_path / "acquired.txt").write_text("")
-    (tmp_path / "tasks.tsv").write_text(
-        "alice\t10.1000/FALLBACK\nbob\t10.1000/missing\ncarol\t10.1000/MISSING\n"
-        "dave\t10.1000/zero\neve\t10.1000/unavailable\n"
+    queries = tmp_path / "queries.txt"
+    queries.write_text(
+        "10.1000/missing\n10.1000/MISSING\n10.1000/zero\n10.1000/unavailable\n"
     )
-    commands.clear()
-    monkeypatch.setattr(subprocess, "run", run)
-    exec(example, {})
-    assigned = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
-    assert commands == ["lookup", "fetch"]
-    assert sorted(Path("acquired.txt").read_text().splitlines()) == sorted(
-        [*dois[1:], "10.1000/unavailable"]
-    )
-    assert [row["task"] for row in assigned] == ["alice", "bob", "carol", "dave", "eve"]
-    assert historical is not None
-    for key in ("body_path", "section_index_path", "manifest_path", "image_index_path"):
-        assert assigned[0][key] == historical[key]
-    assert all("reused_from_manifest" not in item for item in assigned)
-    assert assigned[1]["output_paths"] == assigned[2]["output_paths"]
-    assert all(Path(row["body_path"]).is_file() for row in assigned[:4])
-    assert (
-        assigned[4]["error"]["status"] == "no_result"
-        and not assigned[4]["target_satisfied"]
-    )
-    (batch,) = Path("papers").glob("batch.*")
-    for receipt in map(
-        json.loads, (batch / "fetch-receipts.jsonl").read_text().splitlines()
-    ):
-        if not receipt["target_satisfied"]:
-            continue
+    receipts = {
+        item["index"]: item
+        for item in run(
+            "fetch", "--query-file", str(queries), "--output-dir", "papers", code=1
+        )
+    }
+    assert sorted((tmp_path / "acquired.txt").read_text().splitlines()) == [
+        "10.1000/missing",
+        "10.1000/unavailable",
+        "10.1000/zero",
+    ]
+    assert receipts[1]["output_paths"] == receipts[2]["output_paths"]
+    assert receipts[4]["error"]["status"] == "no_result"
+    assert not receipts[4]["target_satisfied"]
+    for index in (1, 2, 3):
+        receipt = receipts[index]
+        assert Path(receipt["body_path"]).is_file()
         verify(receipt)
-        if receipt["doi"] == dois[-1]:
-            # Old v3 manifests can omit the semantic loss counters entirely.
-            path = Path(receipt["manifest_path"])
-            record = json.loads(path.read_text())
-            del record["acceptance"]["content"]["semantic_losses"]
-            path.write_text(json.dumps(record))
-    commands.clear()
-    Path("tasks.tsv").write_text(
-        Path("tasks.tsv").read_text().replace("eve\t10.1000/unavailable\n", "")
-    )
-    exec(example, {})
-    assert commands == ["lookup"]
-    reassigned = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
-    assert all(Path(row["body_path"]).is_file() for row in reassigned)
-    assert reassigned[1]["body_path"] == reassigned[2]["body_path"]
-    (second,) = set(Path("papers").glob("batch.*")) - {batch}
-    assert not (second / "fetch-receipts.jsonl").exists()
-    for hit in reassigned:
+
+    # Old v3 manifests can omit the semantic loss counters entirely.
+    path = Path(receipts[3]["manifest_path"])
+    record = json.loads(path.read_text())
+    del record["acceptance"]["content"]["semantic_losses"]
+    path.write_text(json.dumps(record))
+
+    queries.write_text("\n".join([dois[0], dois[1], dois[1], dois[2]]))
+    hits = run("lookup", "--query-file", str(queries), "--output-dir", "papers")
+    assert [hit["doi"] for hit in hits] == [dois[0], dois[1], dois[1], dois[2]]
+    assert hits[1]["body_path"] == hits[2]["body_path"]
+    for hit in hits:
+        assert Path(hit["body_path"]).is_file()
         assert (
             hit["acceptance"]["formula_fallback_count"],
             hit["acceptance"]["formula_missing_count"],

@@ -129,11 +129,56 @@ def load_resumable_record(
         ):
             return None
 
+        return verify_record_outputs(root, record, record.request.parameters, deps)
+    except ValueError:
+        return None
+
+
+def verify_artifact(
+    root: Path,
+    artifact: ManifestOutputArtifact,
+    deps: ManifestBuilderDependencies,
+) -> Path | None:
+    if artifact.verification_status != ArtifactVerificationStatus.VERIFIED:
+        return None
+    try:
+        path = _scoped_file(root, artifact.path)
+        if (
+            path is not None
+            and path.stat().st_size == artifact.size
+            and deps.sha256(path) == artifact.sha256
+        ):
+            return path
+    except OSError:
+        pass
+    return None
+
+
+def verify_record_outputs(
+    root: Path,
+    record: ManifestRecord,
+    parameters: dict,
+    deps: ManifestBuilderDependencies,
+) -> ManifestRecord | None:
+    try:
         asset = record.acceptance.asset
-        parameters = record.request.parameters
+        strategy = parameters["strategy"]
         if (
             not asset.local_body_assets_satisfied
             or not asset.full_size_body_assets_satisfied
+            or (
+                asset.requested
+                and (
+                    (
+                        strategy.get("require_local_body_assets")
+                        and not asset.body_assets.all_local
+                    )
+                    or (
+                        strategy.get("require_full_size_body_assets")
+                        and not asset.body_assets.all_full_size
+                    )
+                )
+            )
         ):
             return None
         required = {
@@ -147,27 +192,20 @@ def load_resumable_record(
         if record.acceptance.target == "paper" and asset.supplementary is not None:
             required.add("supplementary_index")
         kinds = {artifact.kind for artifact in record.output_artifacts}
-        if not required <= kinds:
+        if not required <= kinds or any(
+            verify_artifact(root, artifact, deps) is None
+            for artifact in record.output_artifacts
+            if artifact.kind in required | {"local_asset"}
+        ):
             return None
-        for artifact in record.output_artifacts:
-            if artifact.kind not in required | {"local_asset"}:
-                continue
-            path = _scoped_file(root, artifact.path)
-            if (
-                path is None
-                or artifact.verification_status != ArtifactVerificationStatus.VERIFIED
-                or path.stat().st_size != artifact.size
-                or deps.sha256(path) != artifact.sha256
-            ):
-                return None
-
-        if asset.local and "local_asset" not in kinds:
+        if "local_asset" not in kinds:
             snapshots = _legacy_asset_snapshots(root, record, deps)
             if snapshots is None:
                 return None
-            return record.model_copy(
-                update={"output_artifacts": (*record.output_artifacts, *snapshots)}
-            )
+            if snapshots:
+                return record.model_copy(
+                    update={"output_artifacts": (*record.output_artifacts, *snapshots)}
+                )
         if (
             sum(artifact.kind == "local_asset" for artifact in record.output_artifacts)
             < asset.local

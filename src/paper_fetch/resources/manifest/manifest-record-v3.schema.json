@@ -529,6 +529,61 @@
       "type": "string"
     },
     "JsonValue": {},
+    "ManifestArchiveFallback": {
+      "properties": {
+        "acquired_at": {
+          "format": "date-time",
+          "title": "Acquired At",
+          "type": "string"
+        },
+        "attempt_content_kind": {
+          "$ref": "#/$defs/ContentAcceptanceStatus"
+        },
+        "attempt_error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ManifestError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attempt_manifest_path": {
+          "title": "Attempt Manifest Path",
+          "type": "string"
+        },
+        "attempt_overall": {
+          "$ref": "#/$defs/OverallAcceptanceStatus"
+        },
+        "source_manifest_path": {
+          "title": "Source Manifest Path",
+          "type": "string"
+        },
+        "source_record_id": {
+          "format": "uuid",
+          "title": "Source Record Id",
+          "type": "string"
+        },
+        "source_run_id": {
+          "format": "uuid",
+          "title": "Source Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_manifest_path",
+        "source_run_id",
+        "source_record_id",
+        "acquired_at",
+        "attempt_manifest_path",
+        "attempt_content_kind",
+        "attempt_overall",
+        "attempt_error"
+      ],
+      "title": "ManifestArchiveFallback",
+      "type": "object"
+    },
     "ManifestError": {
       "additionalProperties": true,
       "description": "Structured failure with transport-specific additive facts preserved.",
@@ -1138,6 +1193,17 @@
   "properties": {
     "acceptance": {
       "$ref": "#/$defs/FetchAcceptanceReport"
+    },
+    "archive_fallback": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ManifestArchiveFallback"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "attempt": {
       "minimum": 1,

@@ -801,9 +801,7 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
     )
     assert Path(conflict["section_index_path"]).is_file()
     assert Path(receipts[6]["output_paths"][0]).read_bytes().startswith(b"!")
-    # The offline fetch repairs the fixture asset even if the later main-file
-    # write is refused. Damage it again to exercise the next resume independently.
-    Path(asset["path"]).write_bytes(b"!" + asset_bytes[1:])
+    assert Path(asset["path"]).read_bytes() == b"!" + asset_bytes[1:]
     (tmp_path / "fetches").unlink()
 
     with _batch_process(tmp_path, *args, "--resume-run", run_id, "--overwrite") as (
@@ -820,7 +818,12 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
     ] == [1, 2, 3]
     assert resumed[3]["image_index_path"] == receipts[3]["image_index_path"]
     assert any(a["kind"] == "local_asset" for a in records[2]["output_artifacts"])
-    assert Path(asset["path"]).read_bytes() == asset_bytes
+    replacement_asset = next(
+        item for item in records[6]["output_artifacts"] if item["kind"] == "local_asset"
+    )
+    assert replacement_asset["path"] != asset["path"]
+    assert Path(replacement_asset["path"]).read_bytes() == asset_bytes
+    assert Path(asset["path"]).read_bytes() == b"!" + asset_bytes[1:]
 
     (tmp_path / "fetches").unlink()
     with _batch_process(

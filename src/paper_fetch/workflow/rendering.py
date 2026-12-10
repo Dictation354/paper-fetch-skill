@@ -401,6 +401,7 @@ def save_markdown_to_disk(
     request_label: str = "save_markdown",
     overwrite: bool = True,
     commit_guard: Callable[[], None] | None = None,
+    write_text: Callable[..., Path] | None = None,
 ) -> Path | None:
     has_usable_fulltext = bool(
         (
@@ -427,7 +428,8 @@ def save_markdown_to_disk(
     target = output_dir / _markdown_filename(
         envelope, markdown_filename=markdown_filename
     )
-    ArtifactStore.from_download_dir(output_dir).write_text_file(
+    writer = write_text or ArtifactStore.from_download_dir(output_dir).write_text_file
+    writer(
         target,
         rewrite_markdown_asset_links(
             envelope.markdown or "", envelope, target_path=target, render=render

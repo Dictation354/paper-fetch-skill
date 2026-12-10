@@ -12,7 +12,9 @@ from typing import Any
 
 from ....http import RequestCancelledError
 from ....provider_catalog import provider_body_text_thresholds
+from ....publisher_identity import normalize_doi
 from ....utils import normalize_text
+from ..._wiley_readiness import WILEY_ABSTRACT_PROBE, wiley_abstract_fingerprint
 from ...browser_runtime.navigation import call_browser_operation
 
 ATYPON_BODY_READY_SELECTORS: Mapping[str, tuple[str, ...]] = {
@@ -86,8 +88,9 @@ ATYPON_BODY_READY_SELECTORS: Mapping[str, tuple[str, ...]] = {
 }
 
 _BODY_READY_POLL_INTERVAL_MS = 750
-_BODY_READY_SCRIPT = """
-({ selectors, minChars, provider }) => {
+_BODY_READY_SCRIPT = (
+    """
+({ selectors, minChars, provider, wileyDoi }) => {
   const normalize = (value) => (value || "").replace(/\\s+/g, " ").trim();
   if (provider === "aip" && location.hostname === "pubs.aip.org"
       && location.pathname.replace(/\\/$/, "") === "/crawlprevention/governor") {
@@ -97,6 +100,9 @@ _BODY_READY_SCRIPT = """
       return { ready: false, blockingReason: "cloudflare_challenge" };
     }
   }
+"""
+    + WILEY_ABSTRACT_PROBE
+    + """
   let best = null;
   for (const selector of selectors || []) {
     let nodes = [];
@@ -148,6 +154,7 @@ _BODY_READY_SCRIPT = """
   };
 }
 """
+)
 
 
 @dataclass(frozen=True)
@@ -162,6 +169,7 @@ class BodyDomReadinessResult:
     fingerprint: str = ""
     elapsed_ms: int = 0
     blocking_reason: str | None = None
+    abstract_only: bool = False
 
 
 def atypon_body_ready_selectors(provider: str | None) -> tuple[str, ...]:
@@ -214,6 +222,8 @@ def wait_for_atypon_body_dom_ready(
     timeout_seconds: float,
     poll_interval_ms: int = _BODY_READY_POLL_INTERVAL_MS,
     cancel_check: Any = None,
+    wiley_doi: str | None = None,
+    wiley_response_url: str | None = None,
 ) -> BodyDomReadinessResult:
     normalized_provider = normalize_text(provider).lower()
     selectors = atypon_body_ready_selectors(normalized_provider)
@@ -231,6 +241,7 @@ def wait_for_atypon_body_dom_ready(
     started_at = time.monotonic()
     operation_deadline = started_at + timeout_budget_seconds
     previous_ready_fingerprint = ""
+    previous_abstract_fingerprint = None
     owner_sync = (
         getattr(page, "_sync", None)
         if inspect.iscoroutinefunction(
@@ -244,6 +255,9 @@ def wait_for_atypon_body_dom_ready(
         "minChars": min_chars,
         "provider": normalized_provider,
     }
+    doi = normalize_doi(wiley_doi) if normalized_provider == "wiley" else ""
+    if doi:
+        probe_args["wileyDoi"] = doi
     last_result = BodyDomReadinessResult(
         attempted=True,
         ready=False,
@@ -277,6 +291,22 @@ def wait_for_atypon_body_dom_ready(
             return replace(current, ready=False)
         if current.blocking_reason:
             return current
+        abstract_evidence = (
+            payload.get("wileyAbstract") if isinstance(payload, Mapping) else None
+        )
+        abstract_fingerprint = (
+            wiley_abstract_fingerprint(
+                abstract_evidence, doi=doi, response_url=wiley_response_url
+            )
+            if doi and isinstance(abstract_evidence, dict)
+            else None
+        )
+        if (
+            abstract_fingerprint is not None
+            and abstract_fingerprint == previous_abstract_fingerprint
+        ):
+            return replace(current, abstract_only=True)
+        previous_abstract_fingerprint = abstract_fingerprint
         if current.ready and current.fingerprint:
             if current.fingerprint == previous_ready_fingerprint:
                 return current

@@ -331,6 +331,7 @@ resolve
   - 使用 provider 自管 HTML + 官方 API PDF + publisher PDF/ePDF waterfall。
   - 公式资产提取复用 Wiley 图片预处理：将紧邻 fallback 的官方 `data-altimg` 绑定到原生 MathML 或唯一的 MathJax MathML；存在 `location` 时要求图片文件名一致。资产发现优先使用该官方地址，避免相对 `graphic/...` 先被选中后按文件名去重丢弃正确地址；正文仍优先转换结构化公式。
   - 固定顺序是 `selected-browser HTML -> browser-seeded publisher PDF/ePDF -> Wiley TDM API PDF -> abstract-only / metadata-only`。
+  - Wiley 正文等待可识别 HTTP 200 的摘要视图。页面加载后，连续两次观察到同 DOI 的摘要结构、数据层 `access=no` 和摘要视图、指向同 DOI 的全文控件，且页面没有明确的正文结构时，结束正文轮询并记录 `dom_readiness_result=abstract_only`。现有提取、访问验收与 PDF 回退继续执行。证据不足时保留原等待预算。
   - 正文就绪并通过访问检查后，若 Information 面板仍为空占位且对应标签可见，点击一次。点击和等待详情容器共用最多 3 秒，受抓取剩余时间限制。超时交付已取得的正文。面板中的 Research funding 由现有提取器归入文末。
   - 当前 Wiley 页头中的 `Institutional login` 仍是通用 access-gate 信号；只有 `.article-section__content` 等正文 DOM 已达到稳定实质正文阈值时，selected-browser 才把这类导航文本交给后续正文感知验收，而不在前 1,000 字符摘要阶段提前判为 paywall。HTTP 402/404、摘要重定向以及 challenge/验证码继续早期 fail closed。Wiley 主文档 401/403 则只在正文 selector 连续两次稳定、citation meta/canonical/`.epub-doi` 中的 DOI 与请求精确匹配，且没有明确 no-access 或 Wiley datalayer 阻断时，才暂时不以状态本身拒绝该候选；后续 Markdown 与全文 availability 仍必须通过，结果和 trace 保留真实 401/403。正文未达到阈值时不享受该否决，现有付费墙文本以及下游 Wiley datalayer 的 `item_access=no`、`format_viewed=abstract` 等信号仍可拒绝。
   - Wiley 正文图片与公式位图先通过 HTTP 下载。符合恢复条件的失败项借用同出版社 context，并通过资产阶段自有的同一 page 串行导航候选 URL，等待 `commit` 后同时核对原始图片响应及对应 DOM 图片加载证据；真实 MIME 决定文件扩展名。公式位图要求自然宽高大于零，正文 figure 继续使用现有尺寸和质量验收。

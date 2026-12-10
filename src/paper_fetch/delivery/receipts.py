@@ -14,6 +14,7 @@ from uuid import UUID
 
 from ..artifacts import ArtifactStore
 from ..manifest import (
+    ManifestError,
     ManifestOutputArtifact,
     ManifestOutputArtifactSpec,
     ManifestRecord,
@@ -433,6 +434,29 @@ def section_index_artifact(record: ManifestRecord) -> ManifestOutputArtifact | N
     )
 
 
+def _receipt_error(error: ManifestError | None) -> dict[str, Any] | None:
+    if error is None:
+        return None
+    payload = error.model_dump(mode="json")
+    return public_diagnostics(
+        {
+            name: payload.get(name)
+            for name in (
+                "status",
+                "code",
+                "reason",
+                "provider",
+                "route",
+                "stage",
+                "http_status",
+                "error_category",
+                "retryable",
+            )
+            if name not in {"code", "error_category"} or payload.get(name) is not None
+        }
+    )
+
+
 def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any]:
     def paths(*kinds: str) -> list[str]:
         return [
@@ -444,7 +468,6 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
     body = reading_body_artifact(record)
     sections = section_index_artifact(record)
     truncated = TRUNCATION_WARNING in record.warnings
-    error = record.error.model_dump(mode="json") if record.error is not None else None
     provenance = record.acceptance.provenance
     return {
         "schema_version": CLI_RECEIPT_SCHEMA_VERSION,
@@ -453,28 +476,7 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
         "query": record.request.query,
         "status": record.record_status.value,
         "target_satisfied": target_satisfied(record),
-        "error": (
-            public_diagnostics(
-                {
-                    name: error.get(name)
-                    for name in (
-                        "status",
-                        "code",
-                        "reason",
-                        "provider",
-                        "route",
-                        "stage",
-                        "http_status",
-                        "error_category",
-                        "retryable",
-                    )
-                    if name not in {"code", "error_category"}
-                    or error.get(name) is not None
-                }
-            )
-            if error is not None
-            else None
-        ),
+        "error": _receipt_error(record.error),
         "identity": record.acceptance.identity.model_dump(
             mode="json",
             include={
@@ -495,6 +497,20 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
         ),
         "body_path": str(Path(body.path).expanduser().resolve()) if body else None,
         "manifest_path": str(manifest.resolve()),
+        **(
+            {
+                "archive_fallback": {
+                    **record.archive_fallback.model_dump(
+                        mode="json", exclude={"attempt_error"}
+                    ),
+                    "attempt_error": _receipt_error(
+                        record.archive_fallback.attempt_error
+                    ),
+                }
+            }
+            if record.archive_fallback is not None
+            else {}
+        ),
         **(
             {"resumed_from": record.resumed_from.model_dump(mode="json")}
             if record.resumed_from is not None

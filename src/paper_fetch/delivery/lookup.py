@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator, Sequence
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +41,7 @@ def _accepted_record(data: dict[str, Any]) -> ManifestRecord | None:
         return None
     if (
         record.reused_from_manifest is None
+        and record.archive_fallback is None
         and record.acceptance.target == "paper"
         and record.acceptance.identity.status == IdentityAcceptanceStatus.RESOLVED
         and record.acceptance.overall
@@ -52,6 +54,36 @@ def _accepted_record(data: dict[str, Any]) -> ManifestRecord | None:
     return None
 
 
+def reading_candidates(
+    dois: set[str], root: Path
+) -> Iterator[tuple[ManifestRecord, set[str], Path]]:
+    for path, data in _manifest_files(root):
+        acceptance = data.get("acceptance")
+        identity = acceptance.get("identity") if isinstance(acceptance, dict) else None
+        raw_doi = identity.get("doi") if isinstance(identity, dict) else None
+        if not isinstance(raw_doi, str):
+            continue
+        doi = normalize_doi(raw_doi)
+        base_doi = canonical_arxiv_doi(arxiv_base_id(arxiv_id_from_doi(doi)))
+        matches = {
+            query
+            for query in (doi, base_doi)
+            if query in dois and doi_matches_expected(query, doi)
+        }
+        if matches and (record := _accepted_record(data)) is not None:
+            expected = record.acceptance.identity.expected_doi
+            if not expected or doi_matches_expected(normalize_doi(expected), doi):
+                yield record, matches, path
+
+
+def original_acquisition_time(record: ManifestRecord) -> datetime:
+    if record.archive_fallback is not None:
+        return record.archive_fallback.acquired_at
+    if record.resumed_from is not None and (body := reading_body_artifact(record)):
+        return body.completed_at
+    return record.completed_at
+
+
 def _find_verified_reading_records(
     dois: Sequence[str], output_dirs: Sequence[Path]
 ) -> dict[str, tuple[ManifestRecord, Path]]:
@@ -61,35 +93,14 @@ def _find_verified_reading_records(
     roots = dict.fromkeys(
         directory.expanduser().absolute() for directory in output_dirs
     )
-    candidates = []
-    for root in roots:
-        for path, data in _manifest_files(root):
-            acceptance = data.get("acceptance")
-            identity = (
-                acceptance.get("identity") if isinstance(acceptance, dict) else None
-            )
-            raw_doi = identity.get("doi") if isinstance(identity, dict) else None
-            if not isinstance(raw_doi, str):
-                continue
-            doi = normalize_doi(raw_doi)
-            base_doi = canonical_arxiv_doi(arxiv_base_id(arxiv_id_from_doi(doi)))
-            matches = {
-                query
-                for query in (doi, base_doi)
-                if query in unresolved and doi_matches_expected(query, doi)
-            }
-            if not matches:
-                continue
-            record = _accepted_record(data)
-            if record is None:
-                continue
-            expected = record.acceptance.identity.expected_doi
-            if expected and not doi_matches_expected(normalize_doi(expected), doi):
-                continue
-            candidates.append((record, matches, path, root))
+    candidates = [
+        (original_acquisition_time(record), record, matches, path, root)
+        for root in roots
+        for record, matches, path in reading_candidates(unresolved, root)
+    ]
     results = {}
-    for record, matches, path, root in sorted(
-        candidates, key=lambda item: item[0].completed_at, reverse=True
+    for _, record, matches, path, root in sorted(
+        candidates, key=lambda item: item[0], reverse=True
     ):
         matches = matches & unresolved
         if not matches:

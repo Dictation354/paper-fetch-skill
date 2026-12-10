@@ -12,6 +12,7 @@ import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime
+from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,7 @@ from ..auth import (
     verified_ams_auth_digest,
 )
 from ..config import build_runtime_env, resolve_cli_download_dir
+from ..delivery.archive import find_archive_paper, owns_primary_file, paper_grade
 from ..delivery.batch_resume import load_resumable_record
 from ..delivery.receipts import run_receipt_directory, target_satisfied
 from ..delivery.supplementary_reuse import SupplementaryArchive
@@ -44,10 +46,12 @@ from ..manifest_writer import (
     serialize_manifest_record,
 )
 from ..providers.base import ProviderFailure
+from ..publisher_identity import doi_matches_expected, normalize_doi
 from ..reason_codes import AUTH_REQUIRED, ERROR, RATE_LIMITED
 from ..runtime import RuntimeContext
 from ..service import FetchStrategy, PaperFetchFailure, fetch_paper, resolve_paper
 from ..version import package_version
+from ..workflow.acceptance import IdentityAcceptanceStatus, evaluate_fetch_acceptance
 from ..workflow.batch_routing import (
     expected_doi_from_query,
     fanout_batch_items,
@@ -124,6 +128,49 @@ class CliFetchOutcome:
     result: SingleFetchResult | None = None
     error: Exception | None = None
     diagnostic_artifacts: tuple[dict[str, Any], ...] = ()
+    archive_source: tuple[ManifestRecord, Path] | None = None
+
+
+def _persistent_paper(options: FetchExecutionOptions) -> bool:
+    plan = options.output_plan
+    return (
+        options.target == "paper"
+        and plan.deliver_files
+        and (
+            plan.output_dir is not None
+            or options.preset in {"cacheable_read", "archive"}
+        )
+    )
+
+
+def _archive_after_fetch_failure(
+    options: FetchExecutionOptions,
+    output_dir: Path,
+    doi: str | None,
+    error: Exception,
+    deps: ManifestBuilderDependencies,
+) -> tuple[ManifestRecord, Path] | None:
+    if (
+        not _persistent_paper(options)
+        or options.output_plan.output_is_explicit
+        or not isinstance(error, (PaperFetchFailure, ProviderFailure))
+    ):
+        return None
+    status = error.status if isinstance(error, PaperFetchFailure) else error.code
+    observed = normalize_doi(error.doi) if isinstance(error, PaperFetchFailure) else ""
+    if (
+        status in {"identity_mismatch", "ambiguous", "request_cancelled"}
+        or (doi and observed and not doi_matches_expected(doi, observed))
+        or not (confirmed := observed or doi)
+    ):
+        return None
+    return find_archive_paper(
+        output_dir,
+        confirmed,
+        _manifest_request_parameters(options, output_dir=output_dir),
+        above_grade=0,
+        deps=deps,
+    )
 
 
 def _confirm_auth_on_stderr(prompt: str, context: RuntimeContext) -> None:
@@ -244,6 +291,8 @@ def run_single_fetch(
     cancel_check: Callable[[], bool] | None = None,
     context: RuntimeContext | None = None,
     auth_failures: dict[Path, Exception] | None = None,
+    delivery_dir: Path | None = None,
+    deps: ManifestBuilderDependencies = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
 ) -> SingleFetchResult:
     """Run one complete fetch/output transaction in one runtime context."""
 
@@ -260,12 +309,16 @@ def run_single_fetch(
     try:
         with active_context.fetch_browser_preparation():
             active_context.raise_if_cancelled()
+            if delivery_dir is not None and options.artifact_mode != "none":
+                delivery_dir.mkdir(parents=True, exist_ok=True)
             return _run_single_fetch_with_context(
                 options,
                 query=query,
                 output_dir=output_dir,
                 context=active_context,
                 auth_failures=auth_failures,
+                delivery_dir=delivery_dir,
+                deps=deps,
             )
     finally:
         request_cancel_check.reset(token)
@@ -280,6 +333,8 @@ def _run_single_fetch_with_context(
     output_dir: Path,
     context: RuntimeContext,
     auth_failures: dict[Path, Exception] | None = None,
+    delivery_dir: Path | None = None,
+    deps: ManifestBuilderDependencies = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
 ) -> SingleFetchResult:
     plan = options.output_plan
     modes = compute_output_modes(plan)
@@ -319,6 +374,75 @@ def _run_single_fetch_with_context(
     context.raise_if_cancelled()
     context.report_progress("stage", stage="writing")
 
+    archive_source = None
+    output_hashes: dict[Path, str] = {}
+    output_copy_dir = output_dir
+    write_text = None
+    if delivery_dir is not None and not plan.output_is_explicit:
+        acceptance = evaluate_fetch_acceptance(
+            envelope,
+            expected_doi=expected_doi_from_query(query),
+            asset_profile=options.asset_profile,
+            requested_outputs=compute_output_modes(plan),
+            require_local_body_assets=options.require_local_body_assets,
+            require_full_size_body_assets=options.require_full_size_body_assets,
+        )
+        doi = normalize_doi(acceptance.identity.doi)
+        grade = paper_grade(acceptance)
+        has_identity = (
+            doi and acceptance.identity.status == IdentityAcceptanceStatus.RESOLVED
+        )
+        if has_identity and grade < 2:
+            archive_source = find_archive_paper(
+                output_dir,
+                doi,
+                _manifest_request_parameters(options, output_dir=output_dir),
+                above_grade=grade,
+                deps=deps,
+            )
+        limited = not acceptance.content.has_fulltext
+        primary_name = _formatted_output_filename(
+            envelope, output_format=plan.output_format, fallback_query=query
+        )
+        if archive_source is not None:
+            output_copy_dir = delivery_dir / "attempt-output"
+
+        store = ArtifactStore.from_download_dir(output_copy_dir)
+
+        def write_archive_text(path: Path, body: str, **kwargs: Any) -> Path:
+            if not limited and has_identity and output_copy_dir == output_dir:
+                kwargs["replace_existing"] = lambda path: owns_primary_file(
+                    output_dir, path, doi, deps
+                )
+            if limited and output_copy_dir == output_dir:
+                # Preserve any published primary, including one written by a
+                # concurrent fetch after this request selected its destination.
+                kwargs["overwrite"] = False
+                try:
+                    if path.exists() or path.is_symlink():
+                        raise FileExistsError(path)
+                    written = store.write_text_file(path, body, **kwargs)
+                except FileExistsError:
+                    target = delivery_dir / "attempt-output" / primary_name
+                    rewritten = serialize_envelope(
+                        envelope,
+                        output_format=plan.output_format,
+                        markdown_override=rewrite_markdown_asset_links(
+                            envelope.markdown or "",
+                            envelope,
+                            target_path=target,
+                            render=render_options,
+                        ),
+                    )
+                    written = store.write_text_file(target, rewritten, **kwargs)
+                    body = rewritten
+            else:
+                written = store.write_text_file(path, body, **kwargs)
+            output_hashes[written] = sha256(body.encode("utf-8")).hexdigest()
+            return written
+
+        write_text = write_archive_text
+
     saved_markdown_path = output_path = None
     conflict = None
     try:
@@ -326,16 +450,17 @@ def _run_single_fetch_with_context(
             context.raise_if_cancelled()
             saved_markdown_path = save_markdown_to_disk_for_target(
                 envelope,
-                output_dir=output_dir,
+                output_dir=output_copy_dir,
                 render=render_options,
                 request_label="--save-markdown",
                 overwrite=plan.overwrite,
                 commit_guard=context.commit_guard,
+                write_text=write_text,
             )
 
         context.raise_if_cancelled()
         if plan.primary_output_to_output_dir or plan.save_output_copy:
-            target = output_dir / _formatted_output_filename(
+            target = output_copy_dir / _formatted_output_filename(
                 envelope, output_format=plan.output_format, fallback_query=query
             )
             if plan.output_format == "markdown" and _same_output_path(
@@ -345,12 +470,13 @@ def _run_single_fetch_with_context(
             else:
                 output_path = save_formatted_output_copy(
                     envelope,
-                    output_dir=output_dir,
+                    output_dir=output_copy_dir,
                     output_format=plan.output_format,
                     render=render_options,
                     overwrite=plan.overwrite,
                     fallback_query=query,
                     commit_guard=context.commit_guard,
+                    write_text=write_text,
                 )
 
         if not plan.primary_output_to_output_dir:
@@ -392,6 +518,8 @@ def _run_single_fetch_with_context(
         output_path=output_path,
         saved_markdown_path=saved_markdown_path,
         conflict=conflict,
+        output_hashes=output_hashes,
+        archive_source=archive_source if conflict is None else None,
     )
 
 
@@ -423,6 +551,7 @@ def _run_batch_item(
     context: RuntimeContext,
     deps: ManifestBuilderDependencies,
     auth_failures: dict[Path, Exception],
+    delivery_dir: Path | None,
 ) -> CliFetchOutcome:
     started_at = deps.clock()
     token = request_cancel_check.set(context.cancel_check)
@@ -449,12 +578,17 @@ def _run_batch_item(
             runtime_env=runtime_env,
             context=context,
             auth_failures=auth_failures,
+            delivery_dir=delivery_dir,
+            deps=deps,
         )
     except Exception as exc:  # noqa: BLE001 - every batch input gets a terminal record.
         return CliFetchOutcome(
             started_at=started_at,
             completed_at=deps.clock(),
             error=exc,
+            archive_source=_archive_after_fetch_failure(
+                options, output_dir, item.canonical_doi, exc, deps
+            ),
             diagnostic_artifacts=tuple(
                 dict(entry) for entry in context.diagnostic_artifacts
             ),
@@ -475,6 +609,8 @@ def _run_batch_item(
 
 
 def _classify_batch_outcome(outcome: CliFetchOutcome) -> BatchFailure | None:
+    if outcome.archive_source is not None:
+        return None
     error = outcome.error
     if error is None:
         envelope = outcome.result.envelope if outcome.result is not None else None
@@ -553,6 +689,7 @@ def _record_from_batch_result(
             result=outcome.result,
             error=outcome.error,
             diagnostic_artifacts=outcome.diagnostic_artifacts,
+            archive_source=outcome.archive_source,
             aborted=batch_result.status is BatchItemStatus.CANCELLED
             or isinstance(outcome.error, AuthCancelledError),
         )
@@ -643,6 +780,11 @@ def run_batch_fetch(
     browser_startup_seconds = 0.0
     slot_queue_seconds = 0.0
     duplicates_by_owner: dict[int, tuple[CliBatchItem, ...]] = {}
+    archive_run_dir = (
+        run_receipt_directory(output_dir, active_run_id)
+        if _persistent_paper(options)
+        else None
+    )
 
     def observe_browser_timing(data: Mapping[str, Any]) -> None:
         nonlocal profile_queue_seconds, browser_execution_seconds, slot_queue_seconds
@@ -669,6 +811,11 @@ def run_batch_fetch(
             items,
             asset_profile=options.asset_profile,
             cancelled=progress.is_cancelled,
+            download_dir_for_item=(
+                (lambda item: archive_run_dir / str(item.index))
+                if archive_run_dir is not None and options.artifact_mode != "none"
+                else None
+            ),
         )
         item_contexts = session.contexts
         if options.target == "paper" and options.asset_profile == "none":
@@ -876,6 +1023,9 @@ def run_batch_fetch(
                         context=item_contexts[item.index],
                         deps=deps,
                         auth_failures=auth_failures,
+                        delivery_dir=archive_run_dir / str(item.index)
+                        if archive_run_dir is not None
+                        else None,
                     ),
                     max_workers=command.batch_concurrency,
                     lane_key=lambda item: item.lane_key,
@@ -973,10 +1123,16 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
     manifest_started_at = manifest_deps.clock()
     progress: FetchProgress | None = None
     output_dir: Path | None = None
+    context: RuntimeContext | None = None
     try:
         runtime_env = build_runtime_env()
         output_dir = _resolve_fetch_output_dir(options, runtime_env)
         prepare_output_dir(output_dir)
+        delivery_dir = (
+            run_receipt_directory(output_dir, manifest_run_id) / "1"
+            if _persistent_paper(options)
+            else None
+        )
         progress = FetchProgress(
             options.progress,
             manifest_run_id,
@@ -990,7 +1146,11 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
             progress.start_control()
         with RuntimeContext(
             env=runtime_env,
-            download_dir=output_dir,
+            download_dir=(
+                delivery_dir
+                if delivery_dir is not None and options.artifact_mode != "none"
+                else output_dir
+            ),
             artifact_mode=options.artifact_mode,
             asset_profile=options.asset_profile,
             cancel_check=lambda: progress.is_cancelled(1),
@@ -1009,6 +1169,8 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
                     output_dir=output_dir,
                     runtime_env=runtime_env,
                     context=context,
+                    delivery_dir=delivery_dir,
+                    deps=manifest_deps,
                 )
         with progress.lock:
             if progress.is_cancelled(1):
@@ -1042,7 +1204,7 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
         return int(not target_satisfied(record))
     except Exception as exc:
         if output_dir is not None:
-            _write_single_failure_manifest(
+            record = _write_single_failure_manifest(
                 command,
                 exc,
                 output_dir=output_dir,
@@ -1051,7 +1213,17 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
                 started_at=manifest_started_at,
                 deps=manifest_deps,
                 progress=progress,
+                archive_source=_archive_after_fetch_failure(
+                    options,
+                    output_dir,
+                    expected_doi_from_query(command.query),
+                    exc,
+                    manifest_deps,
+                ),
+                diagnostic_artifacts=context.diagnostic_artifacts if context else (),
             )
+            if record.archive_fallback is not None:
+                return 0
         if isinstance(exc, (OutputDirectoryError, PaperFetchFailure, ProviderFailure)):
             sys.stderr.write(json.dumps(_error_payload(exc), ensure_ascii=False) + "\n")
             return 1

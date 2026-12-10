@@ -11,13 +11,10 @@ from markdown_it.token import Token
 
 REQUIRED_REFERENCE_FILES = frozenset(
     {
-        "acceptance.md",
         "cli-workflow.md",
         "environment.md",
-        "failure-handling.md",
         "presets.md",
         "tool-contract.md",
-        "workflow.md",
     }
 )
 

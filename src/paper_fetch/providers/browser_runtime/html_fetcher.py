@@ -920,6 +920,13 @@ def _complete_full_html_candidate(
         readiness_deadline = time.monotonic() + max(
             0.0, float(readiness_budget_seconds)
         )
+    wiley_readiness = {}
+    if publisher == "wiley" and not supplementary_index:
+        wiley_readiness["wiley_doi"] = config.doi
+        if _browser_response_status(response, zero_as_none=False) == 200:
+            wiley_readiness["wiley_response_url"] = _diagnostic_event_attr(
+                response, "url"
+            )
     body_readiness = wait_for_browser_html_readiness(
         page,
         publisher=publisher,
@@ -934,6 +941,7 @@ def _complete_full_html_candidate(
             if readiness_deadline is not None
             else None
         ),
+        **wiley_readiness,
     )
     use_main_context_snapshot = bool(
         normalize_text(publisher).lower() in _MAIN_CONTEXT_SNAPSHOT_PROVIDERS

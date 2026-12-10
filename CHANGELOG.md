@@ -8,6 +8,12 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.4.12 - 2026-12-10
+
+- Fetch fresh results for persistent output directories and deliver verified archived full text when a new attempt returns a lower-grade result or fails. Receipts and manifests link to both the archived source and the new attempt.
+- Update same-paper output files atomically when an existing manifest verifies their ownership and contents. Keep the original acquisition time when ranking archived results or reusing them on batch resume.
+- Recognize stable Wiley abstract-only pages earlier and continue through the existing PDF fallback. Streamline the Skill instructions for fetching and reading papers.
+
 ## 8.4.11 - 2026-12-09
 
 - Use `lookup` to verify and reuse previously delivered full text. `fetch` now retrieves new results and removes `--prefer-cache` and `--reuse-from`. Batch `--resume-run` still reuses verified results from the original run.

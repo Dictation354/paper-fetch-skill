@@ -6,6 +6,7 @@ import copy
 from collections.abc import Callable, Iterator
 from contextlib import suppress
 from dataclasses import replace
+from pathlib import Path
 from typing import Any, Generic, TypeVar
 
 from ..runtime import RuntimeContext
@@ -31,6 +32,7 @@ class BatchExecutionSession(Generic[Item]):
         *,
         asset_profile: str | None = None,
         cancelled: Callable[[int], bool] | None = None,
+        download_dir_for_item: Callable[[Item], Path] | None = None,
     ):
         self.root = root
         self.duplicates: dict[int, tuple[Item, ...]] = {}
@@ -41,6 +43,9 @@ class BatchExecutionSession(Generic[Item]):
 
         self.contexts = {
             item.index: root.new_request_context(
+                download_dir=download_dir_for_item(item)
+                if download_dir_for_item
+                else root.download_dir,
                 asset_profile=asset_profile,
                 cancel_check=cancellation(item)
                 if cancelled is not None

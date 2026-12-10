@@ -186,6 +186,7 @@ class ArtifactStore:
         *,
         overwrite: bool,
         commit_guard: Callable[[], None] | None,
+        replace_existing: Callable[[Path], bool] | None = None,
     ) -> Path:
         """Durably replace one path using a unique same-directory staging file."""
 
@@ -198,13 +199,14 @@ class ArtifactStore:
         with FileLock(str(lock_path)):
             if guard is not None:
                 guard()
-            if path.exists() and not overwrite:
+            if (path.exists() or path.is_symlink()) and not overwrite:
                 if self._matches_existing(path, body):
                     return path
-                raise FileExistsError(
-                    "refusing to overwrite existing artifact without explicit "
-                    f"permission because content differs: {path}"
-                )
+                if replace_existing is None or not replace_existing(path):
+                    raise FileExistsError(
+                        "refusing to overwrite existing artifact without explicit "
+                        f"permission because content differs: {path}"
+                    )
             descriptor, temporary_name = tempfile.mkstemp(
                 prefix=f".{path.name}.",
                 suffix=".part",
@@ -249,12 +251,14 @@ class ArtifactStore:
         encoding: str = "utf-8",
         overwrite: bool = True,
         commit_guard: Callable[[], None] | None = None,
+        replace_existing: Callable[[Path], bool] | None = None,
     ) -> Path:
         return self._write_bytes_atomic(
             path,
             text.encode(encoding),
             overwrite=overwrite,
             commit_guard=commit_guard,
+            replace_existing=replace_existing,
         )
 
     def write_bytes_file(

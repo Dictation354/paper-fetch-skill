@@ -158,6 +158,49 @@ def test_wiley_body_readiness_requires_two_identical_ready_fingerprints(
     assert clock[0] == 0.75
 
 
+@pytest.mark.parametrize("missing", ["response", "full_text", "consecutive"])
+def test_wiley_abstract_without_stable_owned_evidence_uses_budget(monkeypatch, missing):
+    clock = [0.0]
+    doi = "10.1111/gcb.16758"
+    url = f"https://onlinelibrary.wiley.com/doi/abs/{doi}"
+    control_doi = "10.1111/another" if missing == "full_text" else doi
+    evidence = {
+        "loaded": True,
+        "url": url,
+        "citationDoi": doi,
+        "fullTextLinks": [f"https://onlinelibrary.wiley.com/doi/full/{control_doi}"],
+        "scripts": f"""
+        <script>window.adobeDataLayer.push({{
+          "page": {{"tertiary-section": "abs"}},
+          "content": {{"item": {{
+            "doi": "{doi}", "access": "no", "format-viewed": "abstract"
+          }}}}
+        }});</script>
+        """,
+        "text": "Abstract text.",
+    }
+
+    class Page:
+        def evaluate(self, _script, _arguments):
+            if missing == "consecutive" and clock[0] == 0.75:
+                return {"ready": False}
+            return {"ready": False, "wileyAbstract": evidence}
+
+        def wait_for_timeout(self, milliseconds):
+            clock[0] += milliseconds / 1000.0
+
+    monkeypatch.setattr(readiness.time, "monotonic", lambda: clock[0])
+    result = readiness.wait_for_atypon_body_dom_ready(
+        Page(),
+        "wiley",
+        timeout_seconds=2.0,
+        wiley_doi=doi,
+        wiley_response_url=None if missing == "response" else url,
+    )
+    assert not result.ready and not result.abstract_only
+    assert clock[0] == 2.0
+
+
 @pytest.mark.parametrize(
     (
         "profile",

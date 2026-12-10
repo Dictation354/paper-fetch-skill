@@ -22,7 +22,6 @@ from tests.skill_bundle_links import (
 
 STATIC_SKILL_DIR = SKILL_DIR
 STATIC_SKILL_PATH = SKILL_DIR / "SKILL.md"
-STATIC_WORKFLOW_PATH = SKILL_DIR / "references" / "workflow.md"
 
 
 def write_fake_python(path: Path, log_path: Path) -> None:
@@ -122,11 +121,12 @@ class StaticSkillTests(unittest.TestCase):
         self.assertIsInstance(metadata["description"], str)
         self.assertTrue(metadata["description"].strip())
 
-    def test_workflow_reference_and_its_direct_links_exist(self) -> None:
-        self.assertTrue(STATIC_WORKFLOW_PATH.is_file())
+    def test_skill_references_and_direct_links_exist(self) -> None:
         for relative_path in sorted(REQUIRED_REFERENCE_FILES):
             with self.subTest(relative_path=relative_path):
-                self.assertTrue((STATIC_WORKFLOW_PATH.parent / relative_path).is_file())
+                self.assertTrue(
+                    (STATIC_SKILL_DIR / "references" / relative_path).is_file()
+                )
         self.assertEqual(skill_bundle_link_issues(STATIC_SKILL_DIR), [])
 
 
