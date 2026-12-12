@@ -19,6 +19,13 @@ from ..extraction.html.parsing import choose_parser
 from ..extraction.html.signals import HtmlExtractionFailure
 from ..extraction.html.tables import render_table_markdown
 from ..extraction.html.viewers import merge_viewer_children
+from ..extraction.markdown_render.sections import (
+    mark_source_selectors,
+    render_retained_text_from_html,
+    render_source_sections,
+    source_section_payload,
+    source_selector,
+)
 from ..markdown.images import render_markdown_image
 from ..models import AssetProfile, Section
 from ..publisher_identity import extract_doi, extract_doi_from_url, normalize_doi
@@ -29,13 +36,6 @@ from ..quality.html_availability import (
 from ..reason_codes import IDENTITY_MISMATCH
 from ..rsc_url import is_rsc_main_pdf, is_rsc_silverchair_article, rsc_legacy_doi
 from ._html_references import _clean_reference_text, _reference_doi, _reference_year
-from ._html_section_markdown import (
-    mark_source_selectors,
-    render_retained_text_from_html,
-    render_source_sections,
-    source_section_payload,
-    source_selector,
-)
 from ._silverchair_authors import author_card_sections
 from ._silverchair_tables import reconcile_table_viewers
 from .browser_runtime.types import BrowserFetchedHtml

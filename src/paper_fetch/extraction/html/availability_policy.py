@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -33,6 +33,12 @@ class AvailabilityContainerRules:
 
 
 @dataclass(frozen=True)
+class LandingIdentity:
+    metadata: Mapping[str, Any]
+    article_number_matches: bool
+
+
+@dataclass(frozen=True)
 class AvailabilityPolicy:
     """Provider-owned availability rules kept separate from cleanup policy."""
 
@@ -53,4 +59,7 @@ class AvailabilityPolicy:
     paywall_body_selector: str = ""
     paywall_paragraph_selector: str = "p"
     paywall_entitlement_signals: tuple[str, ...] = ()
+    landing_identity: Callable[[str, str, str], LandingIdentity] | None = None
+    trust_confirmed_sections: bool = False
+    empty_body_root: Callable[[Any], bool] | None = None
     paywall_hosts: tuple[str, ...] = ()

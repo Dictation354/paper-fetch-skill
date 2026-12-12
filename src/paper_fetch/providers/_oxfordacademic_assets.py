@@ -22,7 +22,7 @@ from ..extraction.html.formula_rules import (
     formula_image_url_from_node,
     looks_like_formula_image,
 )
-from ._html_section_markdown import source_selector
+from ..extraction.markdown_render.sections import source_selector
 
 
 def extract_inline_figures(body: Tag, source_url: str) -> list[dict[str, Any]]:

@@ -26,6 +26,7 @@ from ..extraction.html.assets.supplementary import (
     has_supplementary_file_suffix,
 )
 from ..extraction.html.parsing import choose_parser
+from ..extraction.markdown_render.sections import source_selector
 from ..http import RequestFailure
 from ..http.headers import header_value
 from ..models import AssetProfile
@@ -33,7 +34,6 @@ from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
 from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..utils import empty_asset_results, normalize_text, strip_html_tags
-from ._html_section_markdown import source_selector
 from ._ieee_asset_memo import (
     cache_ieee_multimedia_assets,
     cached_ieee_multimedia_assets,

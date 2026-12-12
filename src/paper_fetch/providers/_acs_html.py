@@ -26,6 +26,14 @@ from ..extraction.html.tables import (
     table_rows,
 )
 from ..extraction.html.viewers import merge_viewer_children
+from ..extraction.markdown_render.sections import (
+    mark_source_selectors,
+    render_retained_text_from_html,
+    render_source_sections,
+    render_source_table_cell,
+    source_section_payload,
+    source_selector,
+)
 from ..extraction.markdown_render.tables import render_grouped_table_block
 from ..extraction.table_grid import normalize_table
 from ..formula.validation import capture_formula_diagnostics
@@ -43,14 +51,6 @@ from ._html_authors import (
 )
 from ._html_references import _clean_reference_text as normalize_reference
 from ._html_references import _reference_doi, _reference_label, _reference_year
-from ._html_section_markdown import (
-    mark_source_selectors,
-    render_retained_text_from_html,
-    render_source_sections,
-    render_source_table_cell,
-    source_section_payload,
-    source_selector,
-)
 from ._silverchair_authors import author_card_sections
 from ._silverchair_tables import has_duplicate_viewer_grid, reconcile_table_viewers
 from .atypon_browser_workflow.asset_scopes import extract_supplementary_assets

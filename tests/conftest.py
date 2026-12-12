@@ -179,7 +179,7 @@ def _paper_fetch_test_safety(request, monkeypatch):
         return
     layer_policy.UNIT_NODE = request.node.nodeid
     from paper_fetch.providers import _pdf_common
-    from paper_fetch.providers.browser_runtime import html_fetcher
+    from paper_fetch.providers.browser_runtime import html_page
     from paper_fetch.providers.browser_runtime.backends.byparr import ByparrManager
     from paper_fetch.providers.browser_runtime.backends.scrapling import (
         ScraplingManager,
@@ -188,7 +188,7 @@ def _paper_fetch_test_safety(request, monkeypatch):
     def blocked(*args: Any, **kwargs: Any) -> None:
         layer_policy.reject("real browser runtime")
 
-    monkeypatch.setattr(html_fetcher, "open_browser_context", blocked)
+    monkeypatch.setattr(html_page, "open_browser_context", blocked)
     monkeypatch.setattr(ScraplingManager, "new_context", blocked)
     monkeypatch.setattr(ByparrManager, "new_context", blocked)
     original = _pdf_common._call_pdf_renderer_with_tessdata_retry

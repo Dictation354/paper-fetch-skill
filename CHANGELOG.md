@@ -8,6 +8,13 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.0 - 2026-12-12
+
+- When a title query has no unique match, search Crossref by title, merge candidates by DOI and return the five highest scores if ambiguity remains.
+- Batch fetching can schedule more work while writing the previous result. The archive index refreshes changed manifests incrementally. Failed deliveries no longer emit success receipts.
+- Asset receipts count accepted and fallback previews separately. Text progress for standalone supplementary tasks reports discovered, saved and failed files.
+- Update Playwright to 1.66.0 and the AMS browser backend on Linux and Windows x86_64 to invisible-playwright 0.63.1 and invisible-core 73.87.0.
+
 ## 8.4.12 - 2026-12-10
 
 - Fetch fresh results for persistent output directories and deliver verified archived full text when a new attempt returns a lower-grade result or fails. Receipts and manifests link to both the archived source and the new attempt.

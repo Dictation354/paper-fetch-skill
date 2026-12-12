@@ -18,6 +18,7 @@ from bs4 import BeautifulSoup
 from soupsieve import match
 
 from ..failure import FailureDiagnostics
+from ..provider_catalog import matches_article_api
 from ..providers._errors import ProviderFailure
 from ..publisher_identity import extract_doi_from_url, normalize_doi
 from ..utils import normalize_text
@@ -158,27 +159,22 @@ def _html_paywall_diagnostics(
         observed_doi = normalize_doi(
             extract_doi_from_meta({"citation_doi": meta.get("publication_doi", [])})
         )
-    ieee_metadata: dict[str, Any] = {}
-    if provider == "ieee":
-        from ..providers._ieee_metadata import _parse_landing_metadata
-
-        ieee_metadata = _parse_landing_metadata(html)
+    identity = (
+        rules.landing_identity(
+            html, source_url, str(metadata.get("article_number") or "")
+        )
+        if rules.landing_identity
+        else None
+    )
+    if identity:
         observed_doi = observed_doi or normalize_doi(
-            str(ieee_metadata.get("doi") or "")
+            str(identity.metadata.get("doi") or "")
         )
     expected_doi = normalize_doi(str(metadata.get("doi") or ""))
     url_doi = normalize_doi(extract_doi_from_url(unquote(source_url)))
     if expected_doi and observed_doi and expected_doi != observed_doi:
         return {}
-    article_number = str(metadata.get("article_number") or "")
-    number_matches = bool(
-        provider == "ieee"
-        and article_number
-        and re.search(
-            r"/(?:rest/)?document/" + re.escape(article_number) + r"(?:/|$|\?)",
-            source_url,
-        )
-    )
+    number_matches = identity and identity.article_number_matches
     if expected_doi:
         if expected_doi not in {observed_doi, url_doi} and not number_matches:
             return {}
@@ -190,11 +186,11 @@ def _html_paywall_diagnostics(
         for key in ("title", "abstract", "authors")
         if parsed_metadata.get(key)
     }
-    if provider == "ieee":
+    if identity:
         received.update(
             {
                 key: value
-                for key, value in ieee_metadata.items()
+                for key, value in identity.metadata.items()
                 if key in {"title", "abstract", "authors", "doi"} and value
             }
         )
@@ -374,15 +370,7 @@ def raise_for_api_entitlement(
 ) -> None:
     """Explicit official full-text API refusal, never a bare HTTP 401/403."""
     url = urlsplit(source_url)
-    official_article_api = (
-        provider == "elsevier"
-        and url.hostname == "api.elsevier.com"
-        and url.path.startswith("/content/article/")
-        or provider == "wiley"
-        and url.hostname == "api.wiley.com"
-        and url.path.startswith("/onlinelibrary/tdm/v1/articles/")
-    )
-    if not official_article_api:
+    if not matches_article_api(provider, url):
         return
     text = body.decode("utf-8", errors="replace") if isinstance(body, bytes) else body
     signals = [

@@ -19,7 +19,9 @@ from paper_fetch.config import (
 from paper_fetch.providers import browser_runtime
 from paper_fetch.providers.browser_runtime import (
     chromium_launcher,
+    html_candidate,
     html_fetcher,
+    html_page,
     managed_process,
     telemetry,
 )
@@ -295,7 +297,7 @@ def test_browser_candidate_uses_native_navigation_without_context_guard(
         user_agent=None,
     )
     open_context = mock.Mock(return_value=(None, context))
-    monkeypatch.setattr(html_fetcher, "open_browser_context", open_context)
+    monkeypatch.setattr(html_page, "open_browser_context", open_context)
 
     result = html_fetcher.fetch_browser_html(
         ["http://127.0.0.1:8080/internal"],
@@ -321,7 +323,7 @@ def test_chromium_html_retry_applies_provider_seed_before_page_creation(
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -384,7 +386,7 @@ def test_chromium_html_retry_rejects_invalid_seed_without_logging_cookie_value(
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -431,7 +433,7 @@ def test_chromium_html_navigation_uses_commit_and_keeps_images(
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -538,7 +540,7 @@ def test_main_document_diagnostics_distinguish_finished_response_from_loading_sh
             user_agent=None,
         )
         monkeypatch.setattr(
-            html_fetcher,
+            html_page,
             "open_browser_context",
             lambda *_args, **_kwargs: (None, context),
         )
@@ -680,7 +682,7 @@ def test_chromium_trace_does_not_report_unimported_json_as_used(
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -725,7 +727,7 @@ def test_wiley_body_readiness_defers_login_navigation_paywall_text(
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -795,7 +797,7 @@ def test_wiley_403_confirmed_body_and_identity_preserves_status(
         user_data_dir=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -962,7 +964,7 @@ def test_wiley_403_review_rejects_unconfirmed_candidate(
         )
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1022,7 +1024,7 @@ def test_wiley_403_failure_advances_to_next_candidate(monkeypatch, tmp_path) -> 
     )
     readiness = mock.Mock(return_value=_stable_wiley_readiness())
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1081,7 +1083,7 @@ def test_wiley_all_http_status_candidates_fail_with_reviews(
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1127,7 +1129,7 @@ def test_provider_resource_policy_blocks_only_configured_heavy_types(
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1181,7 +1183,7 @@ def test_exact_script_response_policy_fulfills_only_matching_script(
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1257,7 +1259,7 @@ def test_body_readiness_uses_bounded_budget_and_keeps_final_html(
         return SimpleNamespace(attempted=True, ready=False)
 
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1295,7 +1297,7 @@ def test_explicit_media_blocking_without_resource_policy(monkeypatch, tmp_path) 
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1327,7 +1329,7 @@ def test_figure_page_fetches_reuse_one_runtime_context_and_page(
 ) -> None:
     browser_context = _Context()
     open_context = mock.Mock(return_value=(None, browser_context))
-    monkeypatch.setattr(html_fetcher, "open_browser_context", open_context)
+    monkeypatch.setattr(html_page, "open_browser_context", open_context)
     config = BrowserRuntimeConfig(
         provider="royalsocietypublishing",
         doi="10.1098/example",
@@ -1394,12 +1396,12 @@ def test_chromium_provider_page_preparation_runs_before_html_capture(
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "publisher_profile",
         lambda _publisher: SimpleNamespace(prepare_browser_page=prepare_browser_page),
     )
@@ -1444,7 +1446,7 @@ def test_chromium_candidate_deadline_preserves_observed_access_boundary(
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1507,7 +1509,7 @@ def test_chromium_candidate_transport_failure_preserves_observed_access_boundary
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1599,7 +1601,7 @@ def test_lightweight_warm_rejects_unusable_navigation(
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1627,7 +1629,7 @@ def test_lightweight_warm_reports_no_cookie_change(monkeypatch, tmp_path) -> Non
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1658,7 +1660,7 @@ def test_chromium_figure_page_waits_for_image_selector_without_fixed_sleep(
     )
     readiness = mock.Mock()
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1706,7 +1708,7 @@ def test_chromium_figure_page_selector_timeout_is_best_effort(
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1743,7 +1745,7 @@ def test_chromium_figure_page_without_selector_uses_fixed_wait(
     )
     body_readiness = mock.Mock()
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1808,7 +1810,7 @@ def test_ieee_required_selector_waits_for_matching_article_number(
         user_agent=None,
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, context),
     )
@@ -1872,7 +1874,7 @@ def test_ieee_required_selector_preserves_aws_waf_timeout_diagnostic(
         artifact_mode="all",
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         lambda *_args, **_kwargs: (None, browser_context),
     )
@@ -1909,7 +1911,7 @@ def test_aip_normal_load_does_not_register_routes(monkeypatch, tmp_path):
 
     context = _Context()
     monkeypatch.setattr(
-        html_fetcher, "open_browser_context", lambda *a, **k: (None, context)
+        html_page, "open_browser_context", lambda *a, **k: (None, context)
     )
     profile = AIP_BROWSER_PROFILE
     html_fetcher.fetch_browser_html(
@@ -1939,7 +1941,7 @@ def test_pnas_sidebar_route_is_exact_and_provider_local(
 ):
     context = _Context()
     monkeypatch.setattr(
-        html_fetcher, "open_browser_context", lambda *a, **k: (None, context)
+        html_page, "open_browser_context", lambda *a, **k: (None, context)
     )
     result = html_fetcher.fetch_browser_html(
         ["https://www.pnas.org/doi/10.1073/example"],
@@ -2052,9 +2054,9 @@ def test_science_final_document_response_ownership(
             200, target, main=scenario != "iframe", finished=scenario != "unfinished"
         )
 
-    monkeypatch.setattr(html_fetcher, "wait_for_browser_html_readiness", readiness)
+    monkeypatch.setattr(html_candidate, "wait_for_browser_html_readiness", readiness)
     monkeypatch.setattr(
-        html_fetcher, "open_browser_context", lambda *a, **k: (None, context)
+        html_page, "open_browser_context", lambda *a, **k: (None, context)
     )
     if scenario == "isolation":
         page.title = lambda: "Just a moment..." if count == 1 else "Article"

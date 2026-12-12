@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from bs4 import BeautifulSoup
 
+from ..extraction.markdown_render.sections import render_clean_text_from_html
 from ..metadata.types import MetadataMergeRule, merge_metadata_layers
 from ..models import Section, SourceKind, article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
@@ -21,7 +22,6 @@ from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..tracing import fulltext_event
 from ..utils import dedupe_authors, normalize_text
 from ._html_authors import AuthorExtractionPipeline, AuthorStep
-from ._html_section_markdown import render_clean_text_from_html
 from ._ieee_url import (
     IEEE_REFERENCES_URL_TEMPLATE,
     _article_number_from_metadata,

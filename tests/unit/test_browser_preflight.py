@@ -19,6 +19,7 @@ from paper_fetch.providers.browser_runtime import (
     BrowserRuntimeConfig,
     BrowserRuntimeFailure,
     html_fetcher,
+    html_page,
 )
 from paper_fetch.providers.browser_runtime import (
     readiness as browser_readiness,
@@ -299,7 +300,7 @@ def test_wiley_preflight_accepts_leading_login_navigation_after_body_readiness(
             side_effect=html_fetcher.fetch_browser_html,
         ),
         mock.patch.object(
-            html_fetcher,
+            html_page,
             "open_browser_context",
             return_value=(None, context),
         ),

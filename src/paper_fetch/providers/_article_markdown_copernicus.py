@@ -64,7 +64,7 @@ def _misplaced_copernicus_body_blocks(
 
 def _restore_embedded_inline_html(root: ET.Element) -> None:
     """Copernicus encodes a second layer of inline HTML in XML character data."""
-    from ._html_section_markdown import render_clean_text_from_html
+    from ..extraction.markdown_render.sections import render_clean_text_from_html
 
     inline_tag = re.compile(r"</?(?:sub|sup|i|b|em|strong|br)\s*/?>", re.I)
 

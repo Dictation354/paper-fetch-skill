@@ -12,14 +12,18 @@
 入口：`src/paper_fetch/cli/`（`__init__.py`、`commands.py`、`parser.py`、`fetch_runner.py`、`manifest_io.py`、`progress.py`、`subcommands.py`）
 
 - 将命令行参数解析为强类型 `CliCommand`（单篇/批量 `fetch`、`lookup`、`resolve`/`check`、`fetch-assets`、`auth`、`browser-preflight`、`doctor`、`update`）与 `FetchOutputPlan`，组装 `FetchStrategy` 与 `RenderOptions`
-- 创建/关闭 `RuntimeContext`，通过 `FetchPipeline` 调用 service 层，并负责 CLI 输出、阅读快照与 Markdown 保存生命周期
-- 控制 stdout / stderr / 输出文件 / 退出码
+- 组装 `FetchPipeline`、交互认证和进度回调，管理根 `RuntimeContext` 的生命周期
+- 控制 stdout、stderr、信号与退出码
 
 不负责 provider 选择与正文抓取策略。
 
 ### 2. 文件交付与本地查找
 
 `src/paper_fetch/delivery/` 提供紧凑验收、逐篇回执和索引、目录内文件校验、`lookup`、批次续跑与附件续传。每篇原子保存 schema-v3 manifest 后输出回执，批量最终汇总按输入顺序保存。
+
+`delivery.contracts` 定义单篇和批量共用的执行选项与输出计划。`delivery.output` 选择主文件、保护已有全文并按目标路径重写资产链接。`delivery.manifest_io` 构建请求参数、阅读快照、尝试记录和回执，`delivery.batch` 负责续跑记录及最终 JSONL。CLI 保留原有导入入口。
+
+每批次按输出根目录持有一个内存 `ArchiveIndex`。首次查询扫描历史 manifest，此后每次查询仍枚举目录，按设备、inode、大小、纳秒级 mtime 和 ctime 更新变化的记录。新提交的 manifest 立即登记。DOI 和文件名只用于筛选候选，复用前仍核验请求及文件字节。覆盖主文件时在目标锁内重新读取归属记录并验证大小和 SHA-256。单篇和 `lookup` 不创建持久索引。
 
 ### 3. Skill 层
 
@@ -50,6 +54,10 @@
 - `rendering`：`FetchEnvelope`、结构化 trace 传递、最终结果组装
 - `pipeline`：在调用方提供的 `RuntimeContext` 中执行 CLI 真正共享的 service 调用
 
+`BatchExecutionSession` 持有批次内的身份解析、去重分组、派发、取消和耗时统计。根运行时共享 HTTP transport 与浏览器准备结果。批次通过 `new_request_context()` 显式传入进度回调和 Provider 状态，Wiley 维护导航超时键和失效条件，AMS 认证失败按 profile 隔离。每次请求独立管理 clients、缓存、预算、deadline、诊断、浏览器租约和提交屏障。
+
+完成回调按观察顺序向本批次的单线程执行器提交交付任务。恢复记录、身份解析取消和抓取完成共用 `FetchProgress.complete()`。进入交付时在锁内确定取消状态，锁外构建并写入记录，最后在锁内发布唯一终态。交付期间针对该项的取消响应推迟到终态之后，其他输入仍可取消，暂停仅阻止新派发。批次等待全部交付并检查异常后，才按输入顺序原子写入 JSONL。
+
 #### 增量 batch runner 与 provider lane
 
 `paper_fetch.workflow.batch_runner` 是面向 CLI 的共享批量调度状态机，新增批量入口必须复用它。单项 worker 仍按 resolution → metadata/routing → fulltext → rendering 的阶段顺序执行；runner 只在同一批的项之间提供受控并发，不把单篇抓取的阶段拆散或乱序。CLI 批量入口复用这一 runner；执行面 adapter 只负责把共享终态转换为各自的 response 或 manifest record。
@@ -65,6 +73,8 @@
 #### 统一抓取验收模型
 
 `paper_fetch.workflow.acceptance` 提供 CLI 与 manifest 共用的抓取验收语义。`evaluate_fetch_acceptance()` 是纯函数，只消费 `FetchEnvelope` / 结构化失败 code、请求的 `asset_profile`、请求输出集合和可选的 `AssetAcceptanceSummary`，不联网、不访问或写入文件，也不重新运行 provider 质量判断。文件存在性、hash、MIME 等 I/O 事实由外层 adapter 收集后再以结构化事实传入。验收层不解析 warning 文案。
+
+验收包将模型和旧记录解析放在 `models`，各分面分别由 `identity`、`content`、`assets`、`provenance` 和 `supplementary` 计算，`evaluate` 汇总结果。归档预判与最终交付使用相同的请求参数，最终 manifest 另含资产审计、实际输出和失败事实。
 
 `FetchAcceptanceReport` 固定包含七个分面：
 
@@ -146,7 +156,7 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 | `asset-validation` | `paper_fetch.extraction.image_payloads`、`extraction.html.assets`、`models.Quality` | 真实图片校验、尺寸阈值、preview acceptance 和失败诊断。 |
 | `asset-link-rewrite` | `paper_fetch.extraction.html.figure_links`、`extraction.html.object_links`、`workflow.rendering.rewrite_markdown_asset_links`、model asset link rewrite helpers | 远程 / 绝对资产链接改写为本地 Markdown 链接；按原 DOM 核验来源页对象链接。 |
 | `table-rendering` | `paper_fetch.extraction.table_grid`、`paper_fetch.extraction.xml_tables`、`paper_fetch.extraction.markdown_render.table_format`、HTML/provider adapters | provider-neutral cell/row IR、HTML/JATS/CALS 网格规范化、pipe-table/列表投影、降级和语义损失标记。 |
-| `formula-rendering` | `paper_fetch.extraction.markdown_render.formulas`、`paper_fetch.extraction.html.formula_rules`、`provider_rules`、`_article_markdown_math`、`paper_fetch.formula.convert` | MathML / LaTeX / 公式图片 fallback 渲染。 |
+| `formula-rendering` | `paper_fetch.extraction.markdown_render.formulas`、`paper_fetch.extraction.html.formula_rules`、`provider_rules`、`extraction.xml_formulas`、`extraction.mathml`、`markdown.math`、`paper_fetch.formula.convert` | MathML / LaTeX / 公式图片 fallback 渲染。 |
 | `markdown-normalization` | `paper_fetch.models.markdown`、provider postprocess、`extraction.html._runtime` / `renderer` | Markdown 块边界、空白、行内语义和去重。 |
 | `references-rendering` | `providers._html_references`、`_article_markdown_elsevier_document`、`paper_fetch.markdown.citations` | 参考文献抽取与渲染。 |
 | `final-rendering` | `paper_fetch.models.render`、`ArticleModel.to_ai_markdown`、`paper_fetch.delivery.requests` | 最终 Markdown / CLI payload 输出。 |
@@ -155,7 +165,8 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 核心约束：
 
 - `resolve/query.py` 不 import `providers.*`；HTML parsing / markdown extraction 不通过 provider 模块向上泄漏。
-- 通用 HTML-to-Markdown 由 `paper_fetch.extraction.html.renderer` 编排，接收 HTML fragment、noise profile、renderer/postprocess hook 和资源策略。已识别的 Nature 研究页、Nature 新闻主栏与 SpringerLink 研究页由 `providers._springer_sections` 在来源 DOM 中确定范围和角色，复用 `providers._html_section_markdown` 的块遍历生成 `Section`。`ProviderContent.body_sections` 将结果交给 builder。空序列表示已检查且无非摘要章节，`None` 表示使用 Markdown 推断章节。Nature 新闻页的正式勘误随文末交付，SpringerLink 预览的附录和声明可随摘要交付。全文充分性只评估选定的主文。
+- 共享章节遍历将子节点渲染回调传给 figure 渲染器。XML 遍历位于 `extraction.xml_nodes`，行内 token 和纯文本渲染位于 `markdown.inline_tokens`。共享渲染器不得反向导入 Provider 实现。
+- 通用 HTML-to-Markdown 由 `paper_fetch.extraction.html.renderer` 编排，接收 HTML fragment、noise profile、renderer/postprocess hook 和资源策略。已识别的 Nature 研究页、Nature 新闻主栏与 SpringerLink 研究页由 `providers._springer_sections` 在来源 DOM 中确定范围和角色，复用 `extraction.markdown_render.sections` 的块遍历生成 `Section`。`ProviderContent.body_sections` 将结果交给 builder。空序列表示已检查且无非摘要章节，`None` 表示使用 Markdown 推断章节。Nature 新闻页的正式勘误随文末交付，SpringerLink 预览的附录和声明可随摘要交付。全文充分性只评估选定的主文。
 - 已确认的文章 DOM 通过 provider 的结构化入口按源序生成章节。浏览器路线沿用 `ProviderContent.body_sections` 或同一 extraction payload 的 `body_sections`。JATS 直接从 front、body、back 生成同一模型。摘要块用 `order` 表达在全篇中的位置，`language` 传递到序列化模型。相同的 `source_selector` 可出现在嵌套子节前后的父节续段。正文证据单独传入充分性检查。分组书目的可选 `Reference.group_intro` 只随该组首条引用编解码，在书目中独立成段。各路线验证范围见[来源迁移记录](../evidence/provider-source-migration.md)。
 - provider-neutral 的 access signals、section semantics、language filtering 固定在 `extraction.html.signals` / `semantics` / `language`；landing fetch helper 是 provider-neutral。
 - table 展开、formula 默认 token/selector、inline TeX 渲染、citation cleanup / numeric payload 等通用能力位于各自 canonical owner；publisher-specific class/selector/pattern 必须通过 `ProviderHtmlRules` 与调用方 `noise_profile` 注入，不进入通用默认规则。

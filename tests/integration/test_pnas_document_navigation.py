@@ -12,6 +12,7 @@ from paper_fetch.providers.browser_runtime import (
     BrowserRuntimeConfig,
     BrowserRuntimeFailure,
     html_fetcher,
+    html_page,
 )
 from tests.support.offline_chromium import prepared_browser
 
@@ -62,7 +63,7 @@ def test_pnas_uses_completed_document_and_waits_for_each_candidate(
         context = browser.new_context()
         context.route("**/*", serve)
         monkeypatch.setattr(
-            html_fetcher,
+            html_page,
             "open_browser_context",
             lambda *args, **kwargs: (None, context),
         )

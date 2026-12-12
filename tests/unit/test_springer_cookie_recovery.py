@@ -3,7 +3,7 @@ from __future__ import annotations
 from unittest import mock
 
 from paper_fetch.http import HttpTransport
-from paper_fetch.providers import springer
+from paper_fetch.providers import _springer_html, springer
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.tracing import trace_event
 from tests.support._paper_fetch_support import fulltext_pdf_bytes
@@ -36,12 +36,12 @@ def test_springer_discards_cookie_error_session_and_retries_once() -> None:
     try:
         with (
             mock.patch.object(
-                springer,
+                _springer_html,
                 "build_cookie_seeded_opener",
                 side_effect=[first_opener, second_opener],
             ) as build_opener,
             mock.patch.object(
-                springer,
+                _springer_html,
                 "request_with_opener",
                 side_effect=[
                     _response(
@@ -75,12 +75,12 @@ def test_springer_second_cookie_error_stops_after_exactly_one_retry() -> None:
     try:
         with (
             mock.patch.object(
-                springer,
+                _springer_html,
                 "build_cookie_seeded_opener",
                 side_effect=[object(), object()],
             ) as build_opener,
             mock.patch.object(
-                springer,
+                _springer_html,
                 "request_with_opener",
                 side_effect=[
                     _response(
@@ -128,12 +128,12 @@ def test_springer_second_cookie_error_enters_existing_pdf_waterfall() -> None:
     try:
         with (
             mock.patch.object(
-                springer,
+                _springer_html,
                 "build_cookie_seeded_opener",
                 side_effect=[object(), object()],
             ),
             mock.patch.object(
-                springer,
+                _springer_html,
                 "request_with_opener",
                 side_effect=[
                     _response(url=preview_url, body=preview_html),
@@ -184,12 +184,12 @@ def test_springer_cookie_sessions_are_not_shared_between_fetches() -> None:
     try:
         with (
             mock.patch.object(
-                springer,
+                _springer_html,
                 "build_cookie_seeded_opener",
                 side_effect=[first_opener, second_opener],
             ) as build_opener,
             mock.patch.object(
-                springer,
+                _springer_html,
                 "request_with_opener",
                 side_effect=[
                     _response(url=BRIEFING_URL, body=BRIEFING_HTML),

@@ -10,6 +10,15 @@ from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html.signals import HtmlExtractionFailure
+from ..extraction.markdown_render.sections import (
+    contributor_card_fields,
+    link_contributor_footnotes,
+    mark_source_selectors,
+    render_retained_text_from_html,
+    render_source_sections,
+    source_section_payload,
+    source_selector,
+)
 from ..formula.validation import capture_formula_diagnostics
 from ..markdown.images import render_markdown_image
 from ..models import Section, SemanticLosses
@@ -33,15 +42,6 @@ from ._html_authors import (
     extract_property_authors,
 )
 from ._html_references import _reference_doi, _reference_label, _reference_year
-from ._html_section_markdown import (
-    contributor_card_fields,
-    link_contributor_footnotes,
-    mark_source_selectors,
-    render_retained_text_from_html,
-    render_source_sections,
-    source_section_payload,
-    source_selector,
-)
 from .atypon_browser_workflow.asset_scopes import extract_supplementary_assets
 from .atypon_browser_workflow.formulas import (
     _normalize_display_formula_blocks,

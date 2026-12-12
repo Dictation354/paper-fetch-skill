@@ -11,21 +11,21 @@ from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html.assets import extract_scoped_html_assets
 from ..extraction.html.parsing import choose_parser
-from ..extraction.markdown_render.formulas import render_inline_latex_markdown
+from ..extraction.markdown_render.sections import (
+    mark_source_selectors,
+    render_source_sections,
+    source_section_payload,
+    source_selector,
+)
 from ..markdown.citations import normalize_inline_citation_markdown
 from ..markdown.images import render_markdown_image
+from ..markdown.math import render_inline_latex_markdown
 from ..models import Section
 from ..models.markdown import normalize_markdown_text
 from ..publisher_identity import normalize_doi
 from ..reason_codes import NO_RESULT
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
-from ._html_section_markdown import (
-    mark_source_selectors,
-    render_source_sections,
-    source_section_payload,
-    source_selector,
-)
 from ._ieee_asset_identity import (
     IEEE_ASSET_RETRY_POLICY as IEEE_ASSET_RETRY_POLICY,
 )

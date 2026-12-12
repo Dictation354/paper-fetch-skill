@@ -39,6 +39,10 @@ class EssoarClient(browser_workflow.BrowserWorkflowClient):
         ),
     )
 
+    def probe_landing(self, doi, context):
+        _, _, title, pdf = self.read_landing(doi, context, stage="landing_probe")
+        return title or "", pdf
+
     def read_landing(self, doi, context, *, stage="fulltext"):
         doi = normalize_doi(doi)
         url = "https://essopenarchive.org/doi/full/" + quote(doi, safe="/")

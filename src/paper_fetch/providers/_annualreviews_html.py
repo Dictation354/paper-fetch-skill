@@ -27,6 +27,13 @@ from ..extraction.markdown_render.figures import (
     INLINE_FIGURE_ALT_ATTR,
     INLINE_FIGURE_SRC_ATTR,
 )
+from ..extraction.markdown_render.sections import (
+    mark_source_selectors,
+    render_clean_text_from_html,
+    render_source_sections,
+    source_section_payload,
+    source_selector,
+)
 from ..extraction.markdown_render.tables import normalize_table_cell_text
 from ..models import AssetProfile, Section
 from ..publisher_identity import extract_doi, normalize_doi
@@ -35,13 +42,6 @@ from ..quality.html_availability import (
     require_source_html_fulltext,
 )
 from ..utils import normalize_text
-from ._html_section_markdown import (
-    mark_source_selectors,
-    render_clean_text_from_html,
-    render_source_sections,
-    source_section_payload,
-    source_selector,
-)
 
 # Article controls are identified in their source components.
 _UI = (

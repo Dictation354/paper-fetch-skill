@@ -7,6 +7,7 @@ from paper_fetch.providers.browser_runtime import (
     BrowserHtmlReadiness,
     BrowserRuntimeConfig,
     html_fetcher,
+    html_page,
 )
 from paper_fetch.providers.browser_workflow.fetchers.readiness import (
     _BODY_READY_SCRIPT,
@@ -146,7 +147,7 @@ def test_aip_terminal_challenge_saves_diagnostic_and_advances_candidate(
 
         context.route("**/*", route_page)
         monkeypatch.setattr(
-            html_fetcher,
+            html_page,
             "open_browser_context",
             lambda *_a, **_k: (None, context),
         )

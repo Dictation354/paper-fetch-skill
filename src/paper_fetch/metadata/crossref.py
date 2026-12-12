@@ -113,6 +113,7 @@ class CrossrefLookupClient:
         journal_title: str | None = None,
         doi_prefix: str | None = None,
         rows: int = 5,
+        title_only: bool = False,
     ) -> list[CrossrefMetadata]:
         normalized_title = article_title.strip()
         if not normalized_title:
@@ -122,12 +123,9 @@ class CrossrefLookupClient:
             )
 
         params = self.query_params()
-        params.update(
-            {
-                "rows": str(rows),
-                "query.bibliographic": normalized_title,
-            }
-        )
+        params["rows"] = str(rows)
+        query_key = "query.title" if title_only else "query.bibliographic"
+        params[query_key] = normalized_title
         if journal_title and journal_title.strip():
             params["query.container-title"] = journal_title.strip()
         if doi_prefix and doi_prefix.strip():

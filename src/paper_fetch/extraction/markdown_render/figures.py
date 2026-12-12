@@ -353,8 +353,9 @@ def append_inline_html_figure_image(
     lines.extend([render_markdown_image(kind, alt or "Figure", src), ""])
 
 
-def _render_retained_figure(node, lines, render_clean_text, render_table_cell):
-    from ...providers._html_section_markdown import render_container_markdown
+def _render_retained_figure(
+    node, lines, render_clean_text, render_table_cell, render_container_markdown
+):
     from ..html.formula_rules import looks_like_formula_image
 
     figure = deepcopy(node)
@@ -410,6 +411,7 @@ def render_html_figure_markdown(
     node: Any,
     lines: list[str],
     *,
+    render_container_markdown: Callable[..., None],
     render_clean_text: Callable[[Any], str],
     retained: bool = False,
     render_table_cell: Callable[[Any], str] | None = None,
@@ -418,15 +420,15 @@ def render_html_figure_markdown(
         return
 
     if retained:
-        _render_retained_figure(node, lines, render_clean_text, render_table_cell)
+        _render_retained_figure(
+            node, lines, render_clean_text, render_table_cell, render_container_markdown
+        )
         return
 
     if any(figure.get("id") for figure in node.find_all("figure")) or any(
         "PAPER_FETCH_TABLE_PLACEHOLDER" in raw.get_text()
         for raw in node.select("[data-paper-fetch-markdown]")
     ):
-        from ...providers._html_section_markdown import render_container_markdown
-
         render_container_markdown(node, lines, level=3, retained=retained)
         return
     kind = str(node.get("data-paper-fetch-object-kind") or "figure")

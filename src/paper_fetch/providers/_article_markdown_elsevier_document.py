@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from ..extraction.xml_formulas import FormulaRenderResult
 from ..formula.validation import formula_document
 from ..models import Reference, Section, SemanticLosses
 from ..publisher_identity import extract_doi, normalize_doi
@@ -37,7 +38,6 @@ from ._article_markdown_elsevier import (
     render_elsevier_blocks,
     render_elsevier_source_sections,
 )
-from ._article_markdown_math import FormulaRenderResult
 from ._elsevier_xml_rules import (
     ELSEVIER_DECLARATION_ELEMENTS,
     format_elsevier_reference,

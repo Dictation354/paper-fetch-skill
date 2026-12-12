@@ -293,8 +293,8 @@ def refine_selected_container(
 
 
 def _take_references(scope, source_url):
+    from ..extraction.markdown_render.sections import render_retained_text_from_html
     from ._html_references import _reference_doi, _reference_year
-    from ._html_section_markdown import render_retained_text_from_html
 
     references: list[dict[str, str | None]] = []
     for node in scope.select(".article-section__references li[data-bib-id]"):
@@ -318,8 +318,8 @@ def _take_references(scope, source_url):
 
 
 def _prepare_source_objects(scope, source_url, losses):
+    from ..extraction.markdown_render.sections import render_clean_text_from_html
     from ..markdown.images import render_markdown_image
-    from ._html_section_markdown import render_clean_text_from_html
     from .atypon_browser_workflow.formulas import (
         _normalize_display_formula_blocks,
         _normalize_inline_formula_image_nodes,
@@ -408,8 +408,8 @@ def _prepare_source_objects(scope, source_url, losses):
 
 
 def _author_card_sections(article, source_url, article_sections):
+    from ..extraction.markdown_render.sections import render_retained_text_from_html
     from ..models.schema import Section
-    from ._html_section_markdown import render_retained_text_from_html
 
     def credit_words(text: str) -> str:
         return " ".join(re.findall(r"\w+", text.casefold().replace("&", " and ")))
@@ -482,6 +482,11 @@ def _author_card_sections(article, source_url, article_sections):
 
 def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     from ..extraction.html.signals import HtmlExtractionFailure
+    from ..extraction.markdown_render.sections import (
+        mark_source_selectors,
+        render_source_sections,
+        source_section_payload,
+    )
     from ..formula.validation import capture_formula_diagnostics
     from ..models import SemanticLosses
     from ..models.schema import Section
@@ -489,11 +494,6 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         HtmlQualityAssessor,
         html_container_evidence,
         require_source_html_fulltext,
-    )
-    from ._html_section_markdown import (
-        mark_source_selectors,
-        render_source_sections,
-        source_section_payload,
     )
 
     scope = _content_scope(soup)

@@ -17,13 +17,13 @@ from ..extraction.markdown_render.figures import (
     INLINE_FIGURE_ALT_ATTR,
     INLINE_FIGURE_SRC_ATTR,
 )
-from ..models.render import render_section
-from ..models.schema import Section
-from ._html_section_markdown import (
+from ..extraction.markdown_render.sections import (
     render_clean_text_from_html,
     render_container_markdown,
     render_heading_text_from_html,
 )
+from ..models.render import render_section
+from ..models.schema import Section
 from ._springer_dom import (
     SPRINGER_EXTENDED_DATA_SECTION_TITLES,
     _springer_collect_asset_sections,

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import tempfile
 from collections.abc import Mapping
 from dataclasses import asdict
@@ -11,7 +12,7 @@ from typing import Any
 from ..browser_runtime_policy import selected_backend
 from ..config import build_browser_user_agent, build_publisher_user_agent
 from ..extraction.html import decode_html
-from ..extraction.html.availability_policy import AvailabilityPolicy
+from ..extraction.html.availability_policy import AvailabilityPolicy, LandingIdentity
 from ..extraction.html.provider_rules import (
     IEEE_ACCESS_BLOCK_TEXT_TOKENS,
     IEEE_AVAILABILITY_DROP_KEYWORDS,
@@ -63,6 +64,7 @@ from . import browser_runtime
 from ._definitions import PROVIDER_DEFINITIONS
 from ._ieee_asset_identity import IEEE_ASSET_RETRY_POLICY
 from ._ieee_asset_recovery import annotate_ieee_preview
+from ._ieee_metadata import _parse_landing_metadata
 from ._ieee_routes import landing_route_name
 from ._ieee_supplement_click import find_ieee_missing_link
 from ._payloads import (
@@ -845,6 +847,14 @@ class IeeeClient(ProviderClient):
         )
 
 
+def _landing_identity(html: str, url: str, number: str) -> LandingIdentity:
+    matches = bool(
+        number
+        and re.search(r"/(?:rest/)?document/" + re.escape(number) + r"(?:/|$|\?)", url)
+    )
+    return LandingIdentity(_parse_landing_metadata(html), matches)
+
+
 PROVIDER_BUNDLE = ProviderBundle(
     browser_asset_policy=BrowserAssetPolicy(
         supplement_missing_link=find_ieee_missing_link,
@@ -865,6 +875,8 @@ PROVIDER_BUNDLE = ProviderBundle(
             access_block_text_tokens=IEEE_ACCESS_BLOCK_TEXT_TOKENS,
         ),
         availability=AvailabilityPolicy(
+            landing_identity=_landing_identity,
+            trust_confirmed_sections=True,
             paywall_gate_selectors=".stats-document-banner-purchaseOrSignIn",
             name="ieee",
             site_rule_overrides=IEEE_SITE_RULE_OVERRIDES,

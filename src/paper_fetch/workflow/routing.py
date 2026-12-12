@@ -15,12 +15,13 @@ from ..extraction.html.landing import fetch_landing_html
 from ..http import HttpTransport, RequestFailure
 from ..metadata.types import ProviderMetadata
 from ..provider_catalog import (
+    has_dedicated_landing_probe,
     official_provider_names,
     provider_metadata_probe_short_circuit,
     provider_supports_metadata_api_probe,
 )
 from ..providers.base import ProviderFailure, map_request_failure
-from ..providers.protocols import MetadataProvider
+from ..providers.protocols import LandingProbeProvider, MetadataProvider
 from ..publisher_identity import (
     ProviderIdentityCandidate,
     _ordered_provider_signals,
@@ -276,14 +277,15 @@ def landing_page_citation_pdf_probe_with_session_cache(
     context: RuntimeContext,
 ) -> LandingPageCitationPdfProbeResult:
     def fetch_probe() -> LandingPageCitationPdfProbeResult:
-        if infer_provider_from_url(landing_url) == "essoar" and (
-            doi := extract_doi_from_url(landing_url)
+        provider = infer_provider_from_url(landing_url)
+        if (
+            provider
+            and has_dedicated_landing_probe(provider)
+            and (doi := extract_doi_from_url(landing_url))
         ):
-            from ..providers.essoar import EssoarClient
-
-            client = cast(EssoarClient, context.get_clients()["essoar"])
-            _, _, title, pdf = client.read_landing(doi, context, stage="landing_probe")
-            return LandingPageCitationPdfProbeResult(True, title or "", [pdf])
+            client = cast(LandingProbeProvider, context.get_clients()[provider])
+            title, pdf = client.probe_landing(doi, context)
+            return LandingPageCitationPdfProbeResult(True, title, [pdf])
         version = arxiv_id_from_url(landing_url)
         if version:
             metadata = (
@@ -493,7 +495,9 @@ def probe_has_fulltext(
             )
             if initial_landing_url
             and not arxiv_id_from_url(initial_landing_url)
-            and infer_provider_from_url(initial_landing_url) != "essoar"
+            and not has_dedicated_landing_probe(
+                infer_provider_from_url(initial_landing_url)
+            )
             else None
         )
 

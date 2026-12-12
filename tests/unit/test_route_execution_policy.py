@@ -28,8 +28,13 @@ from paper_fetch.provider_catalog import (
     compile_route_execution_policy,
     effective_route_asset_scope,
 )
-from paper_fetch.providers import _arxiv_assets, _pdf_fallback
-from paper_fetch.providers.browser_runtime import api, html_fetcher
+from paper_fetch.providers import (
+    _arxiv_assets,
+    _pdf_browser,
+    _pdf_fallback,
+    _pdf_response,
+)
+from paper_fetch.providers.browser_runtime import api, html_fetcher, html_page
 from paper_fetch.providers.browser_runtime.profile import PublisherProfileManager
 from paper_fetch.providers.browser_runtime.types import (
     BrowserRuntimeConfig,
@@ -281,7 +286,7 @@ def test_browser_runtime_caps_deadline_from_compiled_route_policy(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "compile_route_execution_policy_for_kind",
         lambda *_args, **_kwargs: SimpleNamespace(
             timeout_seconds=7,
@@ -289,7 +294,7 @@ def test_browser_runtime_caps_deadline_from_compiled_route_policy(
         ),
     )
     monkeypatch.setattr(
-        html_fetcher,
+        html_page,
         "open_browser_context",
         mock.Mock(side_effect=RuntimeError("controlled context failure")),
     )
@@ -344,7 +349,7 @@ def test_fulltext_profile_budget_is_shared_by_browser_calls(
             clock.sleep(elapsed_ms / 1000)
         raise BrowserRuntimeFailure("browser_navigation_timeout", "Controlled timeout")
 
-    monkeypatch.setattr(html_fetcher, "open_browser_context", open_profile)
+    monkeypatch.setattr(html_page, "open_browser_context", open_profile)
     url = "https://www.science.org/doi/full/10.1126/example"
     with RuntimeContext(env=env, asset_profile="none") as context:
         with pytest.raises(BrowserRuntimeFailure, match="Controlled timeout"):
@@ -408,7 +413,7 @@ def test_pdf_direct_provider_compiles_non_authorizing_route_policy() -> None:
     )
 
     with mock.patch.object(
-        _pdf_fallback,
+        _pdf_response,
         "pdf_fetch_result_from_bytes",
         return_value=expected,
     ):
@@ -438,7 +443,7 @@ def test_pdf_browser_route_context_binds_timeout_and_provider_without_catalog_ho
         user_agent=None,
         timeout_ms=999_000,
     )
-    monkeypatch.setattr(_pdf_fallback.time, "monotonic", lambda: 12.0)
+    monkeypatch.setattr(_pdf_browser.time, "monotonic", lambda: 12.0)
 
     prepared = _pdf_fallback._prepare_pdf_browser_route_request(
         _pdf_fallback.PdfRequestContext(),

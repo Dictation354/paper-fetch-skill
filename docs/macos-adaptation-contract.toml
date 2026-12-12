@@ -67,7 +67,7 @@ supplement_attempt_seconds = 300
 shutdown_grace_seconds = 5
 # A rejected signal does not interrupt the remaining owned process-group cleanup.
 forced_cleanup_scope = "owned_process_groups"
-python_requirements = ["scrapling[fetchers]==0.5.3", "patchright==1.64.4", "playwright==1.65.3"]
+python_requirements = ["scrapling[fetchers]==0.5.3", "patchright==1.64.4", "playwright==1.66.0"]
 
 [release]
 installer_manifest = "installer/manifest.json"

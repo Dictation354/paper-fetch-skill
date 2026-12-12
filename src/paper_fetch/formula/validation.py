@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from ..extraction.mathml import render_presentation_mathml
 from . import convert
 from .paths import formula_tools_subpaths
 
@@ -264,9 +265,7 @@ def select_formula_latex(
             else:
                 selected.validation_errors.append(f"{name}: {result.error}")
         if not selected.valid:
-            from ..providers._article_markdown_math import render_mathml_expression
-
-            expression = render_mathml_expression(prepared)
+            expression = render_presentation_mathml(prepared)
             if expression:
                 validation = session.validate(expression, display_mode)
                 if validation.valid:

@@ -9,7 +9,7 @@ import pytest
 from paper_fetch import cli
 from paper_fetch.cli import fetch_runner
 from paper_fetch.http import HttpTransport
-from paper_fetch.providers import _springer_assets, springer
+from paper_fetch.providers import _springer_assets, _springer_html, springer
 from paper_fetch.resolve.query import ResolvedQuery
 from tests.support._paper_fetch_support import RecordingTransport
 from tests.support.supplementary import DOI, META, URL, envelope, html_page
@@ -167,7 +167,9 @@ def test_interrupted_springer_read_reaches_cli_receipt_and_diagnostics(
     response = opener.open.return_value.__enter__.return_value
     response.geturl.return_value, response.status, response.headers = url, 200, {}
     response.read.side_effect = http.client.IncompleteRead(b"abc", 10)
-    monkeypatch.setattr(springer, "build_cookie_seeded_opener", lambda *a, **kw: opener)
+    monkeypatch.setattr(
+        _springer_html, "build_cookie_seeded_opener", lambda *a, **kw: opener
+    )
 
     client = springer.SpringerClient(HttpTransport(), {})
 

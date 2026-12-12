@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import pytest
 
-from paper_fetch.providers.browser_runtime import html_fetcher
+from paper_fetch.providers.browser_runtime import html_fetcher, html_page
 from paper_fetch.providers.browser_runtime.types import (
     BrowserRuntimeConfig,
     BrowserRuntimeFailure,
@@ -89,7 +89,7 @@ def test_wiley_readiness_replays_original_responses(
         browser_context = browser.new_context()
         browser_context.route("**/*", route_document)
         monkeypatch.setattr(
-            html_fetcher,
+            html_page,
             "open_browser_context",
             lambda *a, **k: (browser_context, browser_context),
         )

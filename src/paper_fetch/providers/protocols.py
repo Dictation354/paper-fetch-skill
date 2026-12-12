@@ -15,6 +15,10 @@ from .base import (
 )
 
 
+class LandingProbeProvider(Protocol):
+    def probe_landing(self, doi: str, context: RuntimeContext) -> tuple[str, str]: ...
+
+
 @runtime_checkable
 class MetadataProvider(Protocol):
     def fetch_metadata(self, query: Mapping[str, str | None]) -> ProviderMetadata: ...

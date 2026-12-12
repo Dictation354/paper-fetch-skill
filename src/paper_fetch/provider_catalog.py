@@ -49,7 +49,7 @@ from .provider_contracts import (
 from .provider_contracts import (
     _default_route_timeout as _default_route_timeout,
 )
-from .providers._definitions import BUILTIN_PROVIDER_DEFINITIONS
+from .providers._definitions import BUILTIN_PROVIDER_DEFINITIONS, PROVIDER_DEFINITIONS
 from .providers._registry import ProviderBundle, provider_bundle
 
 
@@ -663,6 +663,22 @@ def default_asset_profile_for_provider(provider_name: str | None) -> AssetDefaul
 def provider_for_source(source_name: str | None) -> str | None:
     normalized = str(source_name or "").strip().lower()
     return SOURCE_PROVIDER_MAP.get(normalized)
+
+
+def accepts_attached_supplementary(source: str | None) -> bool:
+    definition = PROVIDER_DEFINITIONS.get(provider_for_source(source) or "")
+    return bool(definition and definition.attached_supplementary)
+
+
+def has_dedicated_landing_probe(provider: str | None) -> bool:
+    definition = PROVIDER_DEFINITIONS.get(provider or "")
+    return bool(definition and definition.dedicated_landing_probe)
+
+
+def matches_article_api(provider: str, url: urllib.parse.SplitResult) -> bool:
+    definition = PROVIDER_DEFINITIONS.get(provider)
+    scope = definition.article_api if definition else None
+    return bool(scope and url.hostname == scope[0] and url.path.startswith(scope[1]))
 
 
 def provider_render_policy_for_source(source_name: str | None) -> Any | None:

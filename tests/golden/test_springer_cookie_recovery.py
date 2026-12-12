@@ -14,7 +14,7 @@ from paper_fetch.delivery.acceptance_payloads import compact_acceptance_payload
 from paper_fetch.http import HttpTransport
 from paper_fetch.manifest import parse_manifest_record
 from paper_fetch.models.codec import envelope_from_payload
-from paper_fetch.providers import springer, supplementary
+from paper_fetch.providers import _springer_html, springer, supplementary
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.providers.browser_runtime import BrowserRuntimeFailure
 from paper_fetch.resolve.query import ResolvedQuery
@@ -57,12 +57,12 @@ def test_springer_cookie_recovery_stays_on_html_and_preserves_article_type() -> 
     try:
         with (
             mock.patch.object(
-                springer,
+                _springer_html,
                 "build_cookie_seeded_opener",
                 return_value=object(),
             ),
             mock.patch.object(
-                springer,
+                _springer_html,
                 "request_with_opener",
                 return_value=_response(
                     url=BRIEFING_URL,
@@ -171,8 +171,8 @@ def test_springer_supplementary_cli_discovery_replays_official_scope(
     )
     opener = mock.Mock(return_value=object())
     request = mock.Mock(side_effect=[first, final] if retry else [final])
-    monkeypatch.setattr(springer, "build_cookie_seeded_opener", opener)
-    monkeypatch.setattr(springer, "request_with_opener", request)
+    monkeypatch.setattr(_springer_html, "build_cookie_seeded_opener", opener)
+    monkeypatch.setattr(_springer_html, "request_with_opener", request)
 
     browser = mock.Mock(
         return_value=SimpleNamespace(

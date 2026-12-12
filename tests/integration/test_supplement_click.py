@@ -26,6 +26,7 @@ from paper_fetch.extraction.html.assets import (
 from paper_fetch.http import RequestCancelledError
 from paper_fetch.provider_catalog import provider_names
 from paper_fetch.providers._registry import browser_asset_policy
+from paper_fetch.providers.browser_runtime import html_page
 from paper_fetch.providers.browser_workflow.fetchers import (
     BrowserDocumentFetcherOptions,
 )
@@ -659,7 +660,7 @@ def test_article_page_handoff_and_direct_worker_overlap(
     ).read_bytes()
     browser_context = click_browser.new_context()
     monkeypatch.setattr(
-        html_fetcher, "open_browser_context", lambda *a, **kw: (None, browser_context)
+        html_page, "open_browser_context", lambda *a, **kw: (None, browser_context)
     )
 
     def respond(path, _headers):

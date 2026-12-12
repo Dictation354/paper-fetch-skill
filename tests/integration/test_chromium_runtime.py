@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from paper_fetch.providers import _pdf_browser, _pdf_response
 from paper_fetch.providers.browser_runtime.api import fetch_html_with_browser
 from paper_fetch.providers.browser_runtime.chromium_launcher import (
     descendant_process_groups,
@@ -610,7 +611,6 @@ def test_elsevier_final_document_mathjax_and_current_pdf_share_context(
 def test_elsevier_pdf_route_downloads_in_owned_context_without_http_lane(
     prepared, monkeypatch, tmp_path
 ):
-    from paper_fetch.providers import _pdf_fallback as pdf
     from paper_fetch.providers._pdf_common import PdfFetchResult
     from paper_fetch.providers.browser_workflow.pdf_fallback import (
         fetch_seeded_browser_pdf_payload,
@@ -630,9 +630,9 @@ def test_elsevier_pdf_route_downloads_in_owned_context_without_http_lane(
             kwargs["source_url"], kwargs["final_url"], original, "Converter boundary"
         )
 
-    monkeypatch.setattr(pdf, "pdf_fetch_result_from_bytes", converted)
+    monkeypatch.setattr(_pdf_response, "pdf_fetch_result_from_bytes", converted)
     monkeypatch.setattr(
-        pdf,
+        _pdf_browser,
         "fetch_pdf_over_http",
         lambda *a, **k: pytest.fail(
             "Elsevier browser PDF must stay in its browser context"

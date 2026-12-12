@@ -52,7 +52,7 @@ python -m pip install "paper-fetch-skill[browser]"
 python -m pip install "paper-fetch-skill[full]"
 ```
 
-`full` 同时包含 PDF 能力。各平台离线包内置 Scrapling 0.5.3、Patchright 1.64.4 和 Playwright 1.65.3。Linux 和 Windows x86_64 离线包还内置 `invisible-playwright==0.62.0` 和 `invisible-core==72.86.0`，供 AMS 的 Byparr 后端使用。Chromium 准备调用 `patchright install --no-shell chromium`，使用 `PLAYWRIGHT_BROWSERS_PATH` 或平台默认缓存。`PAPER_FETCH_BROWSER_BINARY_PATH` 可指定兼容的 Chromium 可执行文件。
+`full` 同时包含 PDF 能力。各平台离线包内置 Scrapling 0.5.3、Patchright 1.64.4 和 Playwright 1.66.0。Linux 和 Windows x86_64 离线包还内置 `invisible-playwright==0.63.1` 和 `invisible-core==73.87.0`，供 AMS 的 Byparr 后端使用。Chromium 准备调用 `patchright install --no-shell chromium`，使用 `PLAYWRIGHT_BROWSERS_PATH` 或平台默认缓存。`PAPER_FETCH_BROWSER_BINARY_PATH` 可指定兼容的 Chromium 可执行文件。
 
 在线 `--lite`、POSIX `--skip-browser-prepare` 或 Windows `/SKIPBROWSERPREPARE` 可跳过安装时的准备。进入受限网络前，在联网环境运行以下命令，也可用于准备失败后的重试。
 

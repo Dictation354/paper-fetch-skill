@@ -21,9 +21,17 @@ from ..extraction.html.provider_rules import COMMON_ACCESS_BLOCK_TOKENS
 from ..extraction.html.signals import HtmlExtractionFailure
 from ..extraction.markdown_render.formulas import (
     html_formula_latex_from_node,
-    render_inline_latex_markdown,
+)
+from ..extraction.markdown_render.sections import (
+    mark_source_selectors,
+    render_clean_text_from_html,
+    render_source_sections,
+    render_source_table_cell,
+    source_section_payload,
+    source_selector,
 )
 from ..formula.validation import capture_formula_diagnostics
+from ..markdown.math import render_inline_latex_markdown
 from ..models import Section, SemanticLosses
 from ..provider_catalog import host_matches_domain
 from ..publisher_identity import normalize_doi
@@ -36,14 +44,6 @@ from ..utils import extend_unique, normalize_text
 from ._html_references import (
     _reference_doi,
     _reference_year,
-)
-from ._html_section_markdown import (
-    mark_source_selectors,
-    render_clean_text_from_html,
-    render_source_sections,
-    render_source_table_cell,
-    source_section_payload,
-    source_selector,
 )
 from .atypon_browser_workflow.formulas import (
     _normalize_display_formula_blocks,

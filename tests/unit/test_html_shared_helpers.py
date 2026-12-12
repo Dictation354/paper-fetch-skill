@@ -1098,7 +1098,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmpdir,
             mock.patch(
-                "paper_fetch.extraction.html.assets.download.convert_source_image_path_to_png",
+                "paper_fetch.extraction.html.assets.candidates.convert_source_image_path_to_png",
                 side_effect=lambda source, destination, **kwargs: (
                     destination.write_bytes(converted_body),
                     SourceImagePathConversion(
@@ -1182,7 +1182,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmpdir,
             mock.patch(
-                "paper_fetch.extraction.html.assets.download.convert_source_image_path_to_png",
+                "paper_fetch.extraction.html.assets.candidates.convert_source_image_path_to_png",
                 side_effect=ImageConversionFailure("missing ghostscript"),
             ) as converter,
         ):
@@ -1236,7 +1236,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmpdir,
             mock.patch(
-                "paper_fetch.extraction.html.assets.download.convert_source_image_path_to_png",
+                "paper_fetch.extraction.html.assets.candidates.convert_source_image_path_to_png",
                 side_effect=ImageConversionFailure(
                     "missing ghostscript",
                     reason_code="image_conversion_backend_missing",

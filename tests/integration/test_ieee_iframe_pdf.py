@@ -4,7 +4,7 @@ from unittest import mock
 
 import pytest
 
-from paper_fetch.providers import _ieee_pdf, _pdf_common, _pdf_fallback
+from paper_fetch.providers import _ieee_pdf, _pdf_browser, _pdf_common, _pdf_fallback
 from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
 from tests.support._paper_fetch_support import fulltext_pdf_bytes
 from tests.support.local_http import local_responses as local_responses
@@ -84,7 +84,7 @@ def test_ieee_stamp_captures_subframe_response_without_download(
     ]
 
     if lost_body:
-        navigate_stamp_pdf = _pdf_fallback.navigate_stamp_pdf
+        navigate_stamp_pdf = _pdf_browser.navigate_stamp_pdf
 
         def navigate_with_lost_body(*args, **kwargs):
             initial, response, download = navigate_stamp_pdf(*args, **kwargs)
@@ -99,9 +99,7 @@ def test_ieee_stamp_captures_subframe_response_without_download(
             )
             return initial, response, download
 
-        monkeypatch.setattr(
-            _pdf_fallback, "navigate_stamp_pdf", navigate_with_lost_body
-        )
+        monkeypatch.setattr(_pdf_browser, "navigate_stamp_pdf", navigate_with_lost_body)
 
     with prepared_browser() as browser:
         context = browser.new_context()
@@ -114,10 +112,10 @@ def test_ieee_stamp_captures_subframe_response_without_download(
         )
         monkeypatch.setattr(context, "new_page", lambda: page)
         monkeypatch.setattr(
-            _pdf_fallback, "_open_pdf_browser_context", lambda *a, **kw: (None, context)
+            _pdf_browser, "_open_pdf_browser_context", lambda *a, **kw: (None, context)
         )
         monkeypatch.setattr(
-            _pdf_fallback,
+            _pdf_browser,
             "fetch_pdf_over_http",
             mock.Mock(side_effect=_pdf_fallback.PdfFetchFailure("not_pdf", "wrapper")),
         )

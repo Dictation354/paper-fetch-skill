@@ -9,7 +9,6 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..artifacts import ArtifactStore
-from ..browser_runtime_policy import selected_backend
 from ..failure import FailureDiagnostics
 from ..http import RequestFailure
 from ..logging_utils import emit_structured_log
@@ -21,6 +20,7 @@ from ..provider_catalog import (
     provider_emits_html_managed_marker,
     provider_managed_abstract_only_names,
 )
+from ..providers._registry import provider_bundle
 from ..providers.base import (
     ProviderFailure,
     ProviderFetchResult,
@@ -35,8 +35,6 @@ from ..quality.access_boundary import (
 )
 from ..reason_codes import (
     ABSTRACT_ONLY,
-    AUTH_REQUIRED,
-    BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
     ERROR,
     FULLTEXT,
     IDENTITY_MISMATCH,
@@ -161,9 +159,7 @@ def _try_official_provider(
     clients: Mapping[str, object],
     outputs: _ProviderAttemptOutputs,
 ) -> ArticleModel | None:
-    warnings = outputs.warnings
     events = outputs.events
-    workflow_trace = outputs.trace
     if not doi or not provider_name or not is_official_provider(provider_name):
         return None
     if not provider_allowed(provider_name, strategy):
@@ -198,287 +194,343 @@ def _try_official_provider(
             asset_profile=resolved_asset_profile,
             context=context,
         )
-        if any(
-            event.code == CONFIRMED_PAYWALL for event in provider_result.article.trace
-        ):
-            if not strategy.allow_metadata_only_fallback:
-                raise PaperFetchFailure(
-                    NO_ACCESS,
-                    "The publisher restricts this article and metadata-only fallback is disabled.",
-                    diagnostics=FailureDiagnostics(
-                        provider=provider_name,
-                        retryable=False,
-                        details=dict(provider_result.content.diagnostics)
-                        if provider_result.content is not None
-                        else {},
-                    ),
-                )
-        observed_article = provider_result.article
-        identity = validate_extracted_identity(
-            {"doi": doi, "title": metadata.get("title")},
-            None,
-            {
-                "doi": observed_article.doi,
-                "title": observed_article.metadata.title,
-            },
+        _validate_provider_result(
+            provider_result, provider_name, doi, metadata, strategy
         )
-        if identity.mismatch:
-            raise ProviderFailure(
-                IDENTITY_MISMATCH,
-                identity.reason or "Provider article identity mismatch.",
+        _save_provider_result(
+            provider_result,
+            provider_name,
+            doi,
+            metadata,
+            artifact_store,
+            resolved_asset_profile,
+            outputs,
+        )
+        return _choose_provider_content(
+            provider_result, provider_name, strategy, attempt_started_at, outputs
+        )
+    except (ProviderFailure, RequestFailure) as error:
+        return _handle_provider_failure(
+            error,
+            provider_name,
+            doi,
+            metadata,
+            strategy,
+            artifact_store,
+            context,
+            attempt_started_at,
+            outputs,
+        )
+
+
+def _validate_provider_result(
+    provider_result: ProviderFetchResult,
+    provider_name: str,
+    doi: str,
+    metadata: Mapping[str, Any],
+    strategy: FetchStrategy,
+) -> None:
+    if any(event.code == CONFIRMED_PAYWALL for event in provider_result.article.trace):
+        if not strategy.allow_metadata_only_fallback:
+            raise PaperFetchFailure(
+                NO_ACCESS,
+                "The publisher restricts this article and metadata-only fallback is disabled.",
                 diagnostics=FailureDiagnostics(
                     provider=provider_name,
-                    route=safe_text(getattr(provider_result.content, "route_kind", ""))
-                    or None,
-                    details={"identity": identity.to_dict()},
+                    retryable=False,
+                    details=dict(provider_result.content.diagnostics)
+                    if provider_result.content is not None
+                    else {},
                 ),
             )
-        if provider_result.content is not None:
-            observed_article.diagnostics = {
-                **provider_result.content.diagnostics,
-                **{
-                    key: value
-                    for key, value in observed_article.diagnostics.items()
-                    if key
-                    in {
-                        "image_index",
-                        "image_discovery_complete",
-                        "image_source_url",
-                        "image_provider",
-                    }
-                },
-            }
-        workflow_trace[:] = merge_trace(workflow_trace, provider_result.trace)
-        extend_unique(warnings, provider_result.warnings)
-        download_warnings, download_trail = artifact_store.save_provider_payload(
+    observed_article = provider_result.article
+    identity = validate_extracted_identity(
+        {"doi": doi, "title": metadata.get("title")},
+        None,
+        {
+            "doi": observed_article.doi,
+            "title": observed_article.metadata.title,
+        },
+    )
+    if identity.mismatch:
+        raise ProviderFailure(
+            IDENTITY_MISMATCH,
+            identity.reason or "Provider article identity mismatch.",
+            diagnostics=FailureDiagnostics(
+                provider=provider_name,
+                route=safe_text(getattr(provider_result.content, "route_kind", ""))
+                or None,
+                details={"identity": identity.to_dict()},
+            ),
+        )
+    if provider_result.content is not None:
+        observed_article.diagnostics = {
+            **provider_result.content.diagnostics,
+            **{
+                key: value
+                for key, value in observed_article.diagnostics.items()
+                if key
+                in {
+                    "image_index",
+                    "image_discovery_complete",
+                    "image_source_url",
+                    "image_provider",
+                }
+            },
+        }
+
+
+def _save_provider_result(
+    provider_result: ProviderFetchResult,
+    provider_name: str,
+    doi: str,
+    metadata: Mapping[str, Any],
+    artifact_store: ArtifactStore,
+    resolved_asset_profile: AssetProfile,
+    outputs: _ProviderAttemptOutputs,
+) -> None:
+    warnings, events, workflow_trace = outputs.warnings, outputs.events, outputs.trace
+    workflow_trace[:] = merge_trace(workflow_trace, provider_result.trace)
+    extend_unique(warnings, provider_result.warnings)
+    download_warnings, download_trail = artifact_store.save_provider_payload(
+        provider_result.provider or provider_name,
+        content=provider_result.content,
+        doi=doi,
+        metadata=metadata,
+    )
+    extend_unique(warnings, download_warnings)
+    extend_trace(events, download_trail)
+    html_download_warnings, html_download_trail = (
+        artifact_store.save_provider_html_payload(
             provider_result.provider or provider_name,
             content=provider_result.content,
             doi=doi,
             metadata=metadata,
         )
-        extend_unique(warnings, download_warnings)
-        extend_trace(events, download_trail)
-        html_download_warnings, html_download_trail = (
-            artifact_store.save_provider_html_payload(
-                provider_result.provider or provider_name,
-                content=provider_result.content,
-                doi=doi,
-                metadata=metadata,
-            )
-        )
-        extend_unique(warnings, html_download_warnings)
-        extend_trace(events, html_download_trail)
-        artifact_store.apply_provider_artifacts(
-            provider_name=provider_name,
-            artifacts=provider_result.artifacts,
-            asset_profile=resolved_asset_profile,
-            warnings=warnings,
-            events=events,
-        )
-        article = provider_result.article
-        _apply_article_acquisition(
-            article,
-            provider_name=provider_result.provider or provider_name,
-            content=provider_result.content,
-            trace=workflow_trace,
-            events=events,
-        )
-        artifact_store.audit_article_assets(
-            article,
-            asset_profile=resolved_asset_profile,
-            asset_failures=provider_result.artifacts.asset_failures,
-            archive_enabled=(
-                artifact_store.asset_download_dir is not None
-                and provider_result.artifacts.allow_related_assets
-                and not provider_result.artifacts.text_only
-            ),
-        )
-        extend_trace(events, article.trace)
-        if any(event.code == CONFIRMED_PAYWALL for event in article.trace):
-            return finalize_article(
-                article,
-                warnings=warnings,
-                trace=merge_trace(events, workflow_trace),
-            )
-        elapsed_ms = round((time.monotonic() - attempt_started_at) * 1000, 3)
-        if article.quality.content_kind == FULLTEXT:
-            emit_structured_log(
-                logger,
-                logging.DEBUG,
-                "official_provider_result",
-                provider=provider_name,
-                url=provider_result.content.source_url
-                if provider_result.content is not None
-                else None,
-                status="success",
-                elapsed_ms=elapsed_ms,
-                attempt=1,
-            )
-            extend_trace(
-                events,
-                [fulltext_event(provider_name, "article_ok", duration_ms=elapsed_ms)],
-            )
-            return finalize_article(
-                article,
-                warnings=warnings,
-                trace=merge_trace(events, workflow_trace),
-            )
-        if QUALITY_FLAG_RETAINED_SOURCE_SECTIONS in article.quality.flags:
-            if strategy.allow_metadata_only_fallback:
-                return finalize_article(
-                    article,
-                    warnings=warnings,
-                    trace=merge_trace(events, workflow_trace),
-                )
-            return None
-        if article.quality.content_kind == ABSTRACT_ONLY:
-            emit_structured_log(
-                logger,
-                logging.DEBUG,
-                "official_provider_result",
-                provider=provider_name,
-                url=provider_result.content.source_url
-                if provider_result.content is not None
-                else None,
-                status=ABSTRACT_ONLY,
-                elapsed_ms=elapsed_ms,
-                attempt=1,
-            )
-            extend_trace(
-                events,
-                [fulltext_event(provider_name, ABSTRACT_ONLY, duration_ms=elapsed_ms)],
-            )
-            if provider_name in provider_managed_abstract_only_names():
-                warnings.append(
-                    "Official full text only contained abstract-level content; returning abstract-only provider result."
-                )
-                return finalize_article(
-                    article,
-                    warnings=warnings,
-                    trace=merge_trace(events, workflow_trace),
-                )
-            warnings.append(
-                "Official full text only contained abstract-level content; continuing to metadata-only fallback."
-            )
-        else:
-            content = provider_result.content
-            route = safe_text(getattr(content, "route_kind", "")).lower()
-            body = getattr(content, "body", b"") if content is not None else b""
-            if (
-                route == PDF_FALLBACK
-                and isinstance(body, (bytes, bytearray))
-                and bytes(body).startswith(b"%PDF-")
-            ):
-                warnings.append(
-                    "Official provider downloaded a PDF, but Markdown full text was not available; returning PDF-only provider result."
-                )
-                emit_structured_log(
-                    logger,
-                    logging.DEBUG,
-                    "official_provider_result",
-                    provider=provider_name,
-                    url=provider_result.content.source_url
-                    if provider_result.content is not None
-                    else None,
-                    status="pdf_only",
-                    elapsed_ms=elapsed_ms,
-                    attempt=1,
-                )
-                extend_trace(
-                    events,
-                    [
-                        fulltext_event(
-                            provider_name,
-                            "ok",
-                            route=PDF_FALLBACK,
-                            duration_ms=elapsed_ms,
-                        )
-                    ],
-                )
-                return finalize_article(
-                    article,
-                    warnings=warnings,
-                    trace=merge_trace(events, workflow_trace),
-                )
-            emit_structured_log(
-                logger,
-                logging.DEBUG,
-                "official_provider_result",
-                provider=provider_name,
-                url=provider_result.content.source_url
-                if provider_result.content is not None
-                else None,
-                status="not_usable",
-                elapsed_ms=elapsed_ms,
-                attempt=1,
-            )
-            extend_trace(
-                events,
-                [fulltext_event(provider_name, "not_usable", duration_ms=elapsed_ms)],
-            )
-        extend_unique(warnings, article.quality.warnings)
-    except (ProviderFailure, RequestFailure) as error:
-        exc = (
-            map_request_failure(error, provider=provider_name, stage="fulltext")
-            if isinstance(error, RequestFailure)
-            else error
-        )
-        if exc.diagnostics.error_category and not exc.diagnostics.stage:
-            exc = exc.with_updates(
-                provider=exc.diagnostics.provider or provider_name, stage="fulltext"
-            )
-        if provider_name == "ams" and (
-            exc.code == AUTH_REQUIRED
-            or (
-                exc.code == NOT_CONFIGURED
-                and selected_backend(context.env or {}, provider="ams") == "byparr"
-            )
-        ):
-            raise PaperFetchFailure.from_provider_failure(exc, doi=doi) from error
-        if (
-            provider_name == "science"
-            and exc.diagnostics.error_category == BROWSER_PROFILE_EXTERNAL_OCCUPANCY
-        ):
-            raise PaperFetchFailure.from_provider_failure(
-                exc.with_updates(
-                    trace=merge_trace(events, merge_trace(workflow_trace, exc.trace)),
-                    warnings=[*warnings, *exc.warnings],
-                ),
-                doi=doi,
-            ) from error
-        if confirmed_paywall(exc):
-            if not strategy.allow_metadata_only_fallback:
-                raise PaperFetchFailure.from_provider_failure(exc) from error
-            result = restricted_provider_result(
-                provider_name, {**metadata, "doi": doi}, exc
-            )
-            artifact_store.save_provider_html_payload(
-                provider_name, content=result.content, doi=doi, metadata=metadata
-            )
-            return finalize_article(
-                result.article,
-                warnings=[*warnings, *result.warnings],
-                trace=merge_trace(
-                    [*events, *result.article.trace],
-                    [*workflow_trace, *result.trace],
-                ),
-            )
-        outputs.failures.append(exc)
-        workflow_trace[:] = merge_trace(workflow_trace, exc.trace)
-        extend_unique(warnings, exc.warnings)
-        extend_trace(events, exc.trace)
+    )
+    extend_unique(warnings, html_download_warnings)
+    extend_trace(events, html_download_trail)
+    artifact_store.apply_provider_artifacts(
+        provider_name=provider_name,
+        artifacts=provider_result.artifacts,
+        asset_profile=resolved_asset_profile,
+        warnings=warnings,
+        events=events,
+    )
+    article = provider_result.article
+    _apply_article_acquisition(
+        article,
+        provider_name=provider_result.provider or provider_name,
+        content=provider_result.content,
+        trace=workflow_trace,
+        events=events,
+    )
+    artifact_store.audit_article_assets(
+        article,
+        asset_profile=resolved_asset_profile,
+        asset_failures=provider_result.artifacts.asset_failures,
+        archive_enabled=(
+            artifact_store.asset_download_dir is not None
+            and provider_result.artifacts.allow_related_assets
+            and not provider_result.artifacts.text_only
+        ),
+    )
+    extend_trace(events, article.trace)
+
+
+def _finish_provider_article(
+    article: ArticleModel, outputs: _ProviderAttemptOutputs
+) -> ArticleModel:
+    return finalize_article(
+        article,
+        warnings=outputs.warnings,
+        trace=merge_trace(outputs.events, outputs.trace),
+    )
+
+
+def _choose_provider_content(
+    provider_result: ProviderFetchResult,
+    provider_name: str,
+    strategy: FetchStrategy,
+    attempt_started_at: float,
+    outputs: _ProviderAttemptOutputs,
+) -> ArticleModel | None:
+    warnings, events = outputs.warnings, outputs.events
+    article = provider_result.article
+    if any(event.code == CONFIRMED_PAYWALL for event in article.trace):
+        return _finish_provider_article(article, outputs)
+    elapsed_ms = round((time.monotonic() - attempt_started_at) * 1000, 3)
+    if article.quality.content_kind == FULLTEXT:
         emit_structured_log(
             logger,
             logging.DEBUG,
             "official_provider_result",
             provider=provider_name,
-            url=safe_text(metadata.get("landing_page_url")) or None,
-            status=exc.code,
-            elapsed_ms=round((time.monotonic() - attempt_started_at) * 1000, 3),
+            url=provider_result.content.source_url
+            if provider_result.content is not None
+            else None,
+            status="success",
+            elapsed_ms=elapsed_ms,
             attempt=1,
         )
-        warnings.append(exc.message)
-        extend_trace(events, [events_for_failure("fulltext", provider_name, exc)])
+        extend_trace(
+            events,
+            [fulltext_event(provider_name, "article_ok", duration_ms=elapsed_ms)],
+        )
+        return _finish_provider_article(article, outputs)
+    if QUALITY_FLAG_RETAINED_SOURCE_SECTIONS in article.quality.flags:
+        if strategy.allow_metadata_only_fallback:
+            return _finish_provider_article(article, outputs)
+        return None
+    if article.quality.content_kind == ABSTRACT_ONLY:
+        emit_structured_log(
+            logger,
+            logging.DEBUG,
+            "official_provider_result",
+            provider=provider_name,
+            url=provider_result.content.source_url
+            if provider_result.content is not None
+            else None,
+            status=ABSTRACT_ONLY,
+            elapsed_ms=elapsed_ms,
+            attempt=1,
+        )
+        extend_trace(
+            events,
+            [fulltext_event(provider_name, ABSTRACT_ONLY, duration_ms=elapsed_ms)],
+        )
+        if provider_name in provider_managed_abstract_only_names():
+            warnings.append(
+                "Official full text only contained abstract-level content; returning abstract-only provider result."
+            )
+            return _finish_provider_article(article, outputs)
+        warnings.append(
+            "Official full text only contained abstract-level content; continuing to metadata-only fallback."
+        )
+    else:
+        content = provider_result.content
+        route = safe_text(getattr(content, "route_kind", "")).lower()
+        body = getattr(content, "body", b"") if content is not None else b""
+        if (
+            route == PDF_FALLBACK
+            and isinstance(body, (bytes, bytearray))
+            and bytes(body).startswith(b"%PDF-")
+        ):
+            warnings.append(
+                "Official provider downloaded a PDF, but Markdown full text was not available; returning PDF-only provider result."
+            )
+            emit_structured_log(
+                logger,
+                logging.DEBUG,
+                "official_provider_result",
+                provider=provider_name,
+                url=provider_result.content.source_url
+                if provider_result.content is not None
+                else None,
+                status="pdf_only",
+                elapsed_ms=elapsed_ms,
+                attempt=1,
+            )
+            extend_trace(
+                events,
+                [
+                    fulltext_event(
+                        provider_name,
+                        "ok",
+                        route=PDF_FALLBACK,
+                        duration_ms=elapsed_ms,
+                    )
+                ],
+            )
+            return _finish_provider_article(article, outputs)
+        emit_structured_log(
+            logger,
+            logging.DEBUG,
+            "official_provider_result",
+            provider=provider_name,
+            url=provider_result.content.source_url
+            if provider_result.content is not None
+            else None,
+            status="not_usable",
+            elapsed_ms=elapsed_ms,
+            attempt=1,
+        )
+        extend_trace(
+            events,
+            [fulltext_event(provider_name, "not_usable", duration_ms=elapsed_ms)],
+        )
+    extend_unique(warnings, article.quality.warnings)
+    return None
+
+
+def _handle_provider_failure(
+    error: ProviderFailure | RequestFailure,
+    provider_name: str,
+    doi: str,
+    metadata: Mapping[str, Any],
+    strategy: FetchStrategy,
+    artifact_store: ArtifactStore,
+    context: RuntimeContext,
+    attempt_started_at: float,
+    outputs: _ProviderAttemptOutputs,
+) -> ArticleModel | None:
+    warnings, events, workflow_trace = outputs.warnings, outputs.events, outputs.trace
+    exc = (
+        map_request_failure(error, provider=provider_name, stage="fulltext")
+        if isinstance(error, RequestFailure)
+        else error
+    )
+    if exc.diagnostics.error_category and not exc.diagnostics.stage:
+        exc = exc.with_updates(
+            provider=exc.diagnostics.provider or provider_name, stage="fulltext"
+        )
+    bundle = provider_bundle(provider_name)
+    if bundle.propagate_failure and bundle.propagate_failure(exc, context.env or {}):
+        raise PaperFetchFailure.from_provider_failure(exc, doi=doi) from error
+    if (
+        bundle.terminal_error_category
+        and exc.diagnostics.error_category == bundle.terminal_error_category
+    ):
+        raise PaperFetchFailure.from_provider_failure(
+            exc.with_updates(
+                trace=merge_trace(events, merge_trace(workflow_trace, exc.trace)),
+                warnings=[*warnings, *exc.warnings],
+            ),
+            doi=doi,
+        ) from error
+    if confirmed_paywall(exc):
+        if not strategy.allow_metadata_only_fallback:
+            raise PaperFetchFailure.from_provider_failure(exc) from error
+        result = restricted_provider_result(
+            provider_name, {**metadata, "doi": doi}, exc
+        )
+        artifact_store.save_provider_html_payload(
+            provider_name, content=result.content, doi=doi, metadata=metadata
+        )
+        return finalize_article(
+            result.article,
+            warnings=[*warnings, *result.warnings],
+            trace=merge_trace(
+                [*events, *result.article.trace],
+                [*workflow_trace, *result.trace],
+            ),
+        )
+    outputs.failures.append(exc)
+    workflow_trace[:] = merge_trace(workflow_trace, exc.trace)
+    extend_unique(warnings, exc.warnings)
+    extend_trace(events, exc.trace)
+    emit_structured_log(
+        logger,
+        logging.DEBUG,
+        "official_provider_result",
+        provider=provider_name,
+        url=safe_text(metadata.get("landing_page_url")) or None,
+        status=exc.code,
+        elapsed_ms=round((time.monotonic() - attempt_started_at) * 1000, 3),
+        attempt=1,
+    )
+    warnings.append(exc.message)
+    extend_trace(events, [events_for_failure("fulltext", provider_name, exc)])
     return None
 
 

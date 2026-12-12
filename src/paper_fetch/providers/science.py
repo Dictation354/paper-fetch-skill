@@ -14,6 +14,7 @@ from ..quality.html_signals import (
     SCIENCE_AVAILABILITY_OVERRIDES,
     SCIENCE_SIGNAL_SET,
 )
+from ..reason_codes import BROWSER_PROFILE_EXTERNAL_OCCUPANCY
 from . import _science_html, browser_workflow
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
@@ -39,6 +40,7 @@ class ScienceClient(browser_workflow.BrowserWorkflowClient):
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    terminal_error_category=BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
     browser_asset_policy=BrowserAssetPolicy(
         click_supplements=True,
         supplement_download_query_fallback=True,

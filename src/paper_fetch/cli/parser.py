@@ -443,6 +443,13 @@ def _build_parser_bundle() -> tuple[
     lookup_parser = subparsers_action.add_parser(
         "lookup",
         help="Find a retained, accepted full-text result by DOI in a project.",
+        description=(
+            "Only accepted full text with a retained manifest and verified body "
+            "and section index can match. A not_found result does not rule out "
+            "local copies. Check the project index and local files by DOI before "
+            "fetching again. For long-term storage, keep .paper-fetch-results "
+            "and associated files."
+        ),
     )
     lookup_queries = lookup_parser.add_mutually_exclusive_group(required=True)
     lookup_queries.add_argument("--doi", metavar="DOI", help="DOI of the paper.")

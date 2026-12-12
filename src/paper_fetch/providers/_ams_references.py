@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from ..extraction.markdown_render.sections import render_retained_text_from_html
 from ..utils import normalize_text
 from ._html_references import _reference_doi, _reference_label, _reference_year
-from ._html_section_markdown import render_retained_text_from_html
 from ._reference_doi import reference_doi
 
 _REFERENCE_REGION = ".refSection, section[role=doc-bibliography], #bibliography"

@@ -17,6 +17,15 @@ from ..extraction.html._metadata import merge_html_metadata, parse_html_metadata
 from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.tables import render_table_markdown
+from ..extraction.markdown_render.sections import (
+    mark_source_selectors,
+    render_clean_text_from_html,
+    render_heading_text_from_html,
+    render_source_sections,
+    render_source_table_cell,
+    source_section_payload,
+    source_selector,
+)
 from ..metadata.types import ReferenceMetadata
 from ..models import AssetProfile, Section
 from ..provider_catalog import host_matches_domain
@@ -26,15 +35,6 @@ from ._html_references import (
     _reference_doi,
     _reference_label,
     _reference_year,
-)
-from ._html_section_markdown import (
-    mark_source_selectors,
-    render_clean_text_from_html,
-    render_heading_text_from_html,
-    render_source_sections,
-    render_source_table_cell,
-    source_section_payload,
-    source_selector,
 )
 from ._oxfordacademic_assets import extract_formula_images, extract_inline_figures
 from ._pdf_candidates import (

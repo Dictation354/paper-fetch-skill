@@ -323,7 +323,7 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
         self.assertEqual(_payload_route(raw_payload), "html")
 
     @mock.patch(
-        "paper_fetch.providers.browser_runtime.html_fetcher.open_browser_context",
+        "paper_fetch.providers.browser_runtime.html_page.open_browser_context",
         side_effect=RuntimeError("Mock browser unavailable"),
     )
     def test_mdpi_pdf_fallback_uses_article_pdf_candidate(self, _browser) -> None:

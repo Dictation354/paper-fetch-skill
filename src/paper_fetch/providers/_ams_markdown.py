@@ -147,6 +147,11 @@ def _prepare_objects(scope, soup, source_url, losses):
 def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     from dataclasses import asdict
 
+    from ..extraction.markdown_render.sections import (
+        mark_source_selectors,
+        render_source_sections,
+        source_section_payload,
+    )
     from ..formula.validation import capture_formula_diagnostics
     from ..models import Section, SemanticLosses
     from ..quality.html_availability import (
@@ -154,11 +159,6 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         require_source_html_fulltext,
     )
     from ._ams_dom import _normalize_ams_dom, prepare_source_images, take_ams_keywords
-    from ._html_section_markdown import (
-        mark_source_selectors,
-        render_source_sections,
-        source_section_payload,
-    )
 
     display = soup.select_one(".container-fulltext-display")
     scope = display if display is not None else soup

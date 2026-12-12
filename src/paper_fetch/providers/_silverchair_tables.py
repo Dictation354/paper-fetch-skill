@@ -4,7 +4,7 @@ from copy import deepcopy
 
 from bs4 import Tag
 
-from ._html_section_markdown import render_retained_text_from_html
+from ..extraction.markdown_render.sections import render_retained_text_from_html
 
 
 def _table_cells(table: Tag) -> list[tuple]:

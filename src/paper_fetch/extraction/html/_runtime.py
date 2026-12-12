@@ -15,7 +15,6 @@ from bs4 import BeautifulSoup, Tag
 
 from ...extraction.html.cleanup_policy import (
     CleanupPolicy,
-    classify_dom_cleanup_node,
     classify_markdown_cleanup_line,
     count_words,
     looks_like_markdown_promo_line,
@@ -24,7 +23,7 @@ from ...extraction.html.front_matter import (
     ARTICLE_TYPE_FRONT_MATTER_PREFIXES,
     COMMON_FRONT_MATTER_LINE_PATTERNS,
 )
-from ...extraction.html.html_tags import HTML_DROP_TAGS
+from ...extraction.html.html_tags import HTML_DROP_TAGS as HTML_DROP_TAGS
 from ...extraction.html.parsing import choose_parser
 from ...extraction.html.section_scan import SectionScanState
 from ...extraction.html.semantics import (
@@ -42,11 +41,16 @@ from ...models import normalize_markdown_text, normalize_text
 from ...publisher_identity import extract_doi as extract_doi_from_text
 from ...publisher_identity import normalize_doi
 from .provider_rules import (
-    cleanup_policy_for_profile,
     front_matter_exact_texts_for_profile,
     front_matter_footer_prefixes,
     front_matter_publication_keywords_for_profile,
     normalize_noise_profile,
+)
+from .provider_rules import (
+    html_cleanup_rules as html_cleanup_rules,
+)
+from .provider_rules import (
+    should_drop_html_element as should_drop_html_element,
 )
 
 _TRAFILATURA_UNSET = object()
@@ -124,11 +128,6 @@ FRONT_MATTER_BYLINE_CONNECTORS = {
 FRONT_MATTER_BYLINE_MAX_LENGTH = 96
 FRONT_MATTER_BYLINE_MAX_WORDS = 10
 _USE_MODULE_TRAFILATURA = object()
-
-
-@functools.lru_cache(maxsize=32)
-def html_cleanup_rules(noise_profile: str | None = None) -> CleanupPolicy:
-    return cleanup_policy_for_profile(normalize_noise_profile(noise_profile))
 
 
 def _normalized_encoding(value: str | bytes | None) -> str | None:
@@ -266,23 +265,6 @@ def prune_html_tree(
             element.decompose()
 
 
-def should_drop_html_element(
-    element: Any,
-    *,
-    noise_profile: str | None = None,
-    rules: CleanupPolicy | None = None,
-) -> bool:
-    cleanup_rules = rules or html_cleanup_rules(noise_profile)
-    return (
-        classify_dom_cleanup_node(
-            element,
-            policy=cleanup_rules,
-            stage="extraction",
-        ).action
-        == "drop"
-    )
-
-
 def prepare_html_extraction_tree(
     html_text: str, *, noise_profile: str | None = None
 ) -> BeautifulSoup | Tag:
@@ -368,7 +350,7 @@ def extract_article_markdown_from_cleaned_html(
 
 
 def render_retained_html_markdown(root: Tag, source_url: str) -> str:
-    from ...providers._html_section_markdown import render_source_sections
+    from ..markdown_render.sections import render_source_sections
 
     lines: list[str] = []
     for section in render_source_sections(root, source_url=source_url):

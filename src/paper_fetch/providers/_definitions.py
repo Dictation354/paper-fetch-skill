@@ -33,6 +33,9 @@ class ProviderDefinition:
     rules_name: str = ""
     rules_aliases: tuple[str, ...] = ()
     noise_profile: str = "generic"
+    attached_supplementary: bool = False
+    dedicated_landing_probe: bool = False
+    article_api: tuple[str, str] | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(
@@ -200,6 +203,7 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             ),
         ),
         implementation="paper_fetch.providers.elsevier:PROVIDER_BUNDLE",
+        article_api=("api.elsevier.com", "/content/article/"),
         targets=("paper", "supplementary"),
         sources=("elsevier_xml", "elsevier_html", "elsevier_pdf"),
         rules_name="elsevier",
@@ -261,6 +265,7 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             ),
         ),
         implementation="paper_fetch.providers.springer:PROVIDER_BUNDLE",
+        attached_supplementary=True,
         targets=("paper", "supplementary"),
         sources=("springer_html", "springer_pdf"),
         rules_name="springer_nature",
@@ -339,6 +344,7 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             ),
         ),
         implementation="paper_fetch.providers.wiley:PROVIDER_BUNDLE",
+        article_api=("api.wiley.com", "/onlinelibrary/tdm/v1/articles/"),
         targets=("paper", "supplementary"),
         sources=("wiley_browser",),
         rules_name="wiley",
@@ -1324,6 +1330,7 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             ),
         ),
         implementation="paper_fetch.providers.essoar:PROVIDER_BUNDLE",
+        dedicated_landing_probe=True,
         sources=("essoar_pdf",),
         rules_name="essoar",
     ),

@@ -5,8 +5,11 @@ from copy import deepcopy
 
 from bs4 import Tag
 
+from ..extraction.markdown_render.sections import (
+    render_retained_text_from_html,
+    source_selector,
+)
 from ..models import Section
-from ._html_section_markdown import render_retained_text_from_html, source_selector
 
 
 def author_card_sections(page: Tag, source_url: str) -> list[Section]:

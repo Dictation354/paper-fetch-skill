@@ -10,8 +10,12 @@ from importlib import resources
 from typing import Any
 
 from ..extraction.html import assets as html_assets
-from ..extraction.markdown_render.formulas import render_inline_latex_markdown
+from ..extraction.markdown_render.sections import (
+    render_clean_text_from_html,
+    source_selector,
+)
 from ..formula.convert import normalize_latex
+from ..markdown.math import render_inline_latex_markdown
 from ..utils import dedupe_authors, normalize_text
 from ._arxiv_html import (
     BeautifulSoup,
@@ -24,7 +28,6 @@ from ._arxiv_html import (
 )
 from ._arxiv_parsing import ARXIV_HTML_PARSER
 from ._html_authors import AuthorExtractionPipeline, AuthorStep
-from ._html_section_markdown import render_clean_text_from_html, source_selector
 
 _ARXIV_AUTHOR_LABEL_PATTERN = re.compile(
     r"(?P<name>[^\d,;]+?)\s+(?:\d+(?:\s*,\s*\d+)*)\b"

@@ -809,34 +809,51 @@ def resolve_query(
             confidence=1.0,
         )
 
-    candidates = crossref.search_bibliographic_candidates(normalized_query, rows=5)
-    if not candidates:
+    candidates: list[CrossrefMetadata] = []
+    seen_dois: set[str] = set()
+    for title_only, rows in ((False, 5), (True, 20)):
+        if context is not None:
+            context.raise_if_cancelled()
+        try:
+            results = crossref.search_bibliographic_candidates(
+                normalized_query, rows=rows, title_only=title_only
+            )
+        except ProviderFailure:
+            if not candidates:
+                raise
+            break
+        for item in results:
+            doi = normalize_doi(item.get("doi"))
+            if doi and doi in seen_dois:
+                continue
+            seen_dois.add(doi)
+            candidates.append(item)
+        scored = score_candidates(request, candidates)
+        selected = select_formal_publication_candidate(scored)
+        if selected is not None or is_confident_top_candidate(scored):
+            top_one = selected or scored[0]
+            return ResolvedQuery(
+                query=normalized_query,
+                query_kind="title",
+                doi=normalize_doi(str(top_one.get("doi") or "")) or None,
+                landing_url=top_one.get("landing_page_url"),
+                provider_hint=top_one.get("provider_hint"),
+                confidence=top_one["score"],
+                title=top_one.get("title"),
+            )
+
+    if not scored:
         raise ProviderFailure(
             NO_RESULT, "Crossref returned no metadata results for the title query."
         )
-    scored = score_candidates(request, candidates)
     top_one = scored[0]
-    selected_candidate = select_formal_publication_candidate(scored)
-    if selected_candidate is not None or is_confident_top_candidate(scored):
-        top_one = selected_candidate or top_one
-        return ResolvedQuery(
-            query=normalized_query,
-            query_kind="title",
-            doi=normalize_doi(str(top_one.get("doi") or "")) or None,
-            landing_url=top_one.get("landing_page_url"),
-            provider_hint=top_one.get("provider_hint"),
-            confidence=top_one["score"],
-            candidates=[],
-            title=top_one.get("title"),
-        )
-
     return ResolvedQuery(
         query=normalized_query,
         query_kind="title",
         landing_url=top_one.get("landing_page_url"),
         provider_hint=top_one.get("provider_hint"),
         confidence=top_one["score"],
-        candidates=scored,
+        candidates=scored[:5],
         title=top_one.get("title"),
     )
 

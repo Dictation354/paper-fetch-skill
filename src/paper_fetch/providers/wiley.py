@@ -291,7 +291,11 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
         context: RuntimeContext | None = None,
     ) -> RawFulltextPayload:
         context = self._runtime_context(context)
-        timeouts = context.wiley_navigation_timeouts
+        timeouts = (
+            context.batch_providers.wiley_navigation_timeouts
+            if context.batch_providers
+            else None
+        )
         timeout_key = None
         runtime_config: BrowserRuntimeConfig | None = None
         tdm_first = False

@@ -14,6 +14,10 @@ from bs4 import BeautifulSoup, Tag
 from ..extraction.html.object_links import resolve_retained_object_links
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.tables import render_table_markdown
+from ..extraction.markdown_render.sections import (
+    render_retained_text_from_html,
+    source_selector,
+)
 from ..extraction.section_hints import normalize_section_hint_heading
 from ..quality.html_signals import (
     AAAS_DATALAYER_PATTERN,
@@ -36,7 +40,6 @@ from ._html_references import (
     _reference_label,
     _reference_year,
 )
-from ._html_section_markdown import render_retained_text_from_html, source_selector
 from ._science_sections import extract_source_markdown as extract_source_markdown
 from ._script_json import extract_assignment_json
 from .atypon_browser_workflow.asset_scopes import (

@@ -1,0 +1,401 @@
+"""Springer HTML."""
+
+from __future__ import annotations
+
+import math
+import urllib.parse
+from collections.abc import Mapping
+from contextlib import nullcontext
+from time import monotonic, perf_counter
+from typing import TYPE_CHECKING, Any
+
+from ..extraction.html.assets.requester import (
+    build_cookie_seeded_opener,
+    request_with_opener,
+)
+from ..extraction.html.landing import (
+    LandingHtmlFetchResult,
+    fetch_landing_response,
+    landing_response_url,
+)
+from ..extraction.html.signals import summarize_html
+from ..failure import FailureDiagnostics
+from ..http import (
+    DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+    HttpTransport,
+    RequestFailure,
+)
+from ..models import AssetProfile
+from ..page_diagnostics import PageDiagnosticRequest, capture_page_diagnostic
+from ..publisher_identity import normalize_doi, validate_extracted_identity
+from ..quality.access_boundary import raise_for_paywall
+from ..quality.html_availability import (
+    HtmlQualityAssessor,
+)
+from ..reason_codes import (
+    ERROR,
+    IDENTITY_MISMATCH,
+    NOT_SUPPORTED,
+)
+from ..runtime import RuntimeContext
+from ..tracing import (
+    TraceEvent,
+    merge_trace,
+    trace_event,
+)
+from ..utils import (
+    choose_public_landing_page_url,
+)
+from . import _springer_dom
+from ._springer_attempt import (
+    MARKDOWN_TEXT_KEY,
+    SpringerHtmlAttempt,
+    _cached_springer_html_payload,
+    _decoded_springer_html,
+    _raise_for_springer_paywall,
+    _springer_html_timing,
+    _springer_response_content_type,
+    springer_cookie_error,
+    springer_site_family_profile,
+)
+from .base import (
+    ProviderFailure,
+    map_request_failure,
+)
+
+if TYPE_CHECKING:
+    from .springer import SpringerClient
+
+
+def _headers(self) -> dict[str, str]:
+    return {
+        "Accept": "text/html,application/xhtml+xml",
+        "User-Agent": self.user_agent,
+    }
+
+
+def _html_failure_diagnostics(
+    self: SpringerClient,
+    attempt: SpringerHtmlAttempt,
+    *,
+    context: RuntimeContext,
+    failure_code: str,
+    stage: str,
+) -> FailureDiagnostics:
+    availability = (
+        attempt.diagnostics.to_dict() if attempt.diagnostics is not None else {}
+    )
+    status_value = attempt.response.get("status_code")
+    try:
+        response_status = int(status_value) if status_value is not None else None
+    except (TypeError, ValueError):
+        response_status = None
+    page = capture_page_diagnostic(
+        context,
+        PageDiagnosticRequest(
+            provider=self.name,
+            route="html",
+            attempt=1,
+            failure_code=failure_code,
+            stage=stage,
+            html_text=attempt.html_text,
+            doi=attempt.normalized_doi,
+            target_url=attempt.landing_url,
+            final_url=attempt.response_url,
+            backend="http_cookie_opener",
+            response_status=response_status,
+            title=str(attempt.merged_metadata.get("title") or ""),
+            summary=summarize_html(attempt.html_text),
+            details={"availability_diagnostics": availability},
+        ),
+    )
+    details: dict[str, Any] = {
+        "failure_code": failure_code,
+        "availability_diagnostics": availability,
+        "page_diagnostic": page,
+    }
+    if page.get("diagnostic_path"):
+        details["diagnostic_path"] = page["diagnostic_path"]
+    return FailureDiagnostics(
+        provider=self.name,
+        route="html",
+        stage=stage,
+        http_status=response_status,
+        details=details,
+    )
+
+
+def _fetch_html_landing(
+    self: SpringerClient,
+    landing_url: str,
+    *,
+    context: RuntimeContext,
+    trace: list[TraceEvent] | None = None,
+) -> LandingHtmlFetchResult:
+    started = perf_counter()
+    try:
+        response, final_url = self._fetch_html_response(landing_url, context=context)
+    except ProviderFailure as exc:
+        raise exc.with_updates(
+            trace=merge_trace(
+                exc.trace,
+                [_springer_html_timing("springer_html_http", started, "fail")],
+            )
+        ) from exc
+    if trace is not None:
+        trace.append(_springer_html_timing("springer_html_http", started, "ok"))
+
+    started = perf_counter()
+    html_text = _decoded_springer_html(
+        context,
+        response["body"],
+        final_url,
+        _springer_response_content_type(response) or "text/html",
+    )
+    metadata = _springer_dom.parse_html_metadata(html_text, final_url)
+    if trace is not None:
+        trace.append(_springer_html_timing("springer_html_parse", started, "ok"))
+    return LandingHtmlFetchResult(
+        response=response,
+        final_url=final_url,
+        html_text=html_text,
+        metadata=metadata,
+        status_code=int(response.get("status_code") or 0),
+        headers=response.get("headers") or {},
+    )
+
+
+def _fetch_html_response(
+    self: SpringerClient,
+    landing_url: str,
+    *,
+    context: RuntimeContext,
+    discovery_deadline: float | None = None,
+    table_page: bool = False,
+) -> tuple[Mapping[str, Any], str]:
+    if discovery_deadline is None:
+        context.initialize_deadline(DEFAULT_FULLTEXT_TIMEOUT_SECONDS)
+    try:
+        for attempt in range(2):
+            remaining = context.remaining_seconds(
+                DEFAULT_FULLTEXT_TIMEOUT_SECONDS
+                if discovery_deadline is None
+                else discovery_deadline - monotonic()
+            )
+            if table_page and remaining <= 0:
+                raise TimeoutError
+            timeout = remaining if table_page else max(1, math.ceil(remaining))
+            # Explicitly injected transports retain the deterministic request seam.
+            if type(self.transport) is not HttpTransport:
+                response, request_url = fetch_landing_response(
+                    landing_url,
+                    transport=self.transport,
+                    headers=self._headers(),
+                    timeout=timeout,
+                    max_redirects=5,
+                    retry_on_transient=True,
+                )
+            else:
+                opener = build_cookie_seeded_opener(
+                    [],
+                    headers=self._headers(),
+                    timeout=timeout,
+                    cancel_check=context.cancel_check,
+                    force=True,
+                )
+                if opener is None:  # pragma: no cover - force=True is invariant.
+                    raise RuntimeError("Springer cookie-aware opener was not created.")
+                with (
+                    self.transport.host_slot(landing_url)
+                    if table_page
+                    else nullcontext()
+                ):
+                    if table_page:
+                        timeout = context.remaining_seconds(
+                            DEFAULT_FULLTEXT_TIMEOUT_SECONDS
+                        )
+                        if timeout <= 0:
+                            raise TimeoutError
+                    response = request_with_opener(
+                        opener,
+                        landing_url,
+                        headers=self._headers(),
+                        timeout=timeout,
+                        failure_label="Springer landing page",
+                        cancel_check=context.cancel_check,
+                    )
+                request_url = landing_url
+            final_url = landing_response_url(response, request_url)
+            if (
+                attempt == 1
+                or not springer_cookie_error(final_url)
+                or (
+                    discovery_deadline is None
+                    and type(self.transport) is not HttpTransport
+                )
+                or (
+                    discovery_deadline is not None and monotonic() >= discovery_deadline
+                )
+            ):
+                return response, final_url
+            if discovery_deadline is not None:
+                continue
+            _raise_for_springer_paywall(
+                _springer_dom.decode_html(
+                    response["body"],
+                    content_type=_springer_response_content_type(response),
+                ),
+                source_url=final_url,
+                provider=self.name,
+            )
+        raise AssertionError("Springer landing retry did not return a response.")
+    except TimeoutError as exc:
+        raise ProviderFailure(
+            ERROR,
+            "Springer direct HTML retrieval exhausted the request deadline.",
+        ) from exc
+    except RequestFailure as exc:
+        if discovery_deadline is not None:
+            raise
+        _raise_for_springer_paywall(
+            exc.body, source_url=str(exc.url or landing_url), provider=self.name
+        )
+        if type(self.transport) is not HttpTransport:
+            raise map_request_failure(exc) from exc
+        raise map_request_failure(
+            exc, provider=self.name, stage="fulltext"
+        ).with_updates(route="direct_html") from exc
+
+
+def _prepare_html_attempt(
+    self: SpringerClient,
+    doi: str,
+    metadata: Mapping[str, Any],
+    *,
+    context: RuntimeContext,
+    asset_profile: AssetProfile = "all",
+) -> SpringerHtmlAttempt:
+    normalized_doi = normalize_doi(doi)
+    if not normalized_doi:
+        raise ProviderFailure(
+            NOT_SUPPORTED, "Springer direct HTML retrieval requires a DOI."
+        )
+
+    landing_url = (
+        choose_public_landing_page_url(
+            metadata.get("landing_page_url"),
+            f"https://doi.org/{urllib.parse.quote(normalized_doi, safe='')}",
+        )
+        or f"https://doi.org/{urllib.parse.quote(normalized_doi, safe='')}"
+    )
+    trace: list[TraceEvent] = []
+    landing = self._fetch_html_landing(landing_url, context=context, trace=trace)
+    response = landing.response
+    response_url = landing.final_url
+    html_text = landing.html_text
+    html_metadata = landing.metadata
+    evidence = {
+        "doi": html_metadata.get("doi"),
+        "title": html_metadata.get("title"),
+    }
+    expected_identity = {**metadata, "doi": normalized_doi}
+    identity = validate_extracted_identity(expected_identity, None, evidence)
+    if identity.mismatch:
+        raise ProviderFailure(
+            IDENTITY_MISMATCH,
+            identity.reason or "Springer HTML response identity mismatch.",
+            diagnostics=FailureDiagnostics(details={"identity": identity.to_dict()}),
+            trace=[
+                *trace,
+                trace_event("identity", self.name, "fail", code=IDENTITY_MISMATCH),
+            ],
+        )
+    access_html = _springer_dom.access_check_html(html_text)
+    try:
+        raise_for_paywall(
+            access_html,
+            metadata=expected_identity,
+            source_url=response_url,
+            provider=self.name,
+        )
+    except ProviderFailure as exc:
+        raise exc.with_updates(trace=merge_trace(trace, exc.trace)) from exc
+    merged_metadata = _springer_dom.merge_html_metadata(metadata, html_metadata)
+    if not merged_metadata.get("doi"):
+        merged_metadata["doi"] = normalized_doi
+    prepared_html, table_warnings, table_assets = self._prepare_html_with_inline_tables(
+        html_text,
+        response_url,
+        context=context,
+        asset_profile=asset_profile,
+        trace=trace,
+    )
+    started = perf_counter()
+    extraction_payload = _cached_springer_html_payload(
+        context,
+        prepared_html,
+        response_url,
+    )
+    asset_body_html, asset_supplementary_html, asset_source_data_html = (
+        extraction_payload.get("asset_scopes", ("", "", ""))
+    )
+    body_sections = extraction_payload.get("body_sections")
+    markdown_text = extraction_payload[MARKDOWN_TEXT_KEY]
+    abstract_sections = list(extraction_payload["abstract_sections"])
+    section_hints = list(extraction_payload["section_hints"])
+    body_markdown = extraction_payload.get("body_markdown")
+    assessment_metadata = merged_metadata
+    if abstract_sections:
+        assessment_metadata = {
+            **merged_metadata,
+            "abstract": abstract_sections[0]["text"],
+        }
+    diagnostics = HtmlQualityAssessor(self.name).assess(
+        markdown_text if body_markdown is None else body_markdown,
+        assessment_metadata,
+        structure_html_text=extraction_payload.get("body_html"),
+        confirmed_body_sections=extraction_payload.get("confirmed_body_sections"),
+        html_text=access_html,
+        title=str(merged_metadata.get("title") or ""),
+        requested_url=landing_url,
+        final_url=response_url,
+        response_status=int(response.get("status_code") or 0) or None,
+        section_hints=(
+            [hint for hint in section_hints if hint["kind"] == "body"]
+            if body_sections is not None
+            else section_hints
+        ),
+    )
+    if body_sections is not None:
+        title = str(merged_metadata.get("title") or "")
+        if title:
+            markdown_text = f"# {title}\n\n{markdown_text}".strip()
+    trace.append(_springer_html_timing("springer_html_extract", started, "ok"))
+    return SpringerHtmlAttempt(
+        normalized_doi=normalized_doi,
+        landing_url=landing_url,
+        response=response,
+        response_url=response_url,
+        html_text=html_text,
+        merged_metadata=dict(merged_metadata),
+        warnings=list(table_warnings),
+        markdown_text=markdown_text,
+        body_markdown=body_markdown,
+        body_sections=body_sections,
+        abstract_sections=abstract_sections,
+        section_hints=section_hints,
+        extracted_authors=list(extraction_payload.get("extracted_authors") or []),
+        extracted_references=list(extraction_payload.get("references") or []),
+        inline_table_assets=table_assets,
+        diagnostics=diagnostics,
+        site_family=springer_site_family_profile(
+            response_url,
+            normalized_doi,
+        ).name,
+        asset_body_html=asset_body_html,
+        asset_supplementary_html=asset_supplementary_html,
+        asset_source_data_html=asset_source_data_html,
+        identity_evidence=evidence,
+        trace=trace,
+        landing=landing,
+    )

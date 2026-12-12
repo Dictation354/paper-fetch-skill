@@ -117,7 +117,9 @@ def test_wiley_batch_tdm_preference_is_scoped_and_expires(monkeypatch, tmp_path)
         )
         with RuntimeContext(env=client.env, asset_profile=assets) as context:
             if in_batch:
-                context.wiley_navigation_timeouts = timeouts
+                from paper_fetch.runtime import BatchProviderState
+
+                context.batch_providers = BatchProviderState(timeouts)
             return client.fetch_raw_fulltext(
                 doi,
                 {"doi": doi, "landing_page_url": f"https://{host}/doi/full/{doi}"},

@@ -39,6 +39,10 @@ def _accepted_record(data: dict[str, Any]) -> ManifestRecord | None:
         record = parse_manifest_record(data)
     except ValueError:
         return None
+    return accepted_reading(record)
+
+
+def accepted_reading(record: ManifestRecord) -> ManifestRecord | None:
     if (
         record.reused_from_manifest is None
         and record.archive_fallback is None

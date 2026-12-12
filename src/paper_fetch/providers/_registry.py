@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from ..extraction.html.provider_rules import ProviderHtmlRules
     from ..http import HttpTransport
     from ._asset_retry import AssetRetryPolicy
-    from .base import ProviderClient
+    from .base import ProviderClient, ProviderFailure
 
 
 class ProviderClientFactory(Protocol):
@@ -126,6 +126,10 @@ class ProviderBundle:
     browser_page_policy: BrowserPagePolicy = BrowserPagePolicy()
     browser_asset_policy: BrowserAssetPolicy = BrowserAssetPolicy()
     browser_pdf_only: bool = False
+    propagate_failure: Callable[[ProviderFailure, Mapping[str, str]], bool] | None = (
+        None
+    )
+    terminal_error_category: str | None = None
 
     def __post_init__(self) -> None:
         if not self.catalog.name:

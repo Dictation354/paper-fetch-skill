@@ -9,6 +9,7 @@ import pytest
 
 from paper_fetch import cli, service
 from paper_fetch.cli import fetch_runner
+from paper_fetch.providers.browser_runtime import html_page as browser_page
 from paper_fetch.providers.oxfordacademic import OxfordAcademicClient
 from paper_fetch.providers.springer import SpringerClient
 from paper_fetch.resolve.query import ResolvedQuery
@@ -266,7 +267,7 @@ def test_browser_index_accepts_paywalled_abstract_without_body(monkeypatch, tmp_
 
         context.route("**/*", reply)
         monkeypatch.setattr(
-            browser_fetcher, "open_browser_context", lambda *_a, **_k: (None, context)
+            browser_page, "open_browser_context", lambda *_a, **_k: (None, context)
         )
         result = browser_fetcher.fetch_browser_html(
             [url],

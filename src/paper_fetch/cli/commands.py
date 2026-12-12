@@ -7,14 +7,24 @@ from pathlib import Path
 from typing import Literal, Protocol
 from uuid import UUID
 
-from ..artifacts import ArtifactMode
-from ..models.schema import AssetProfile, MaxTokensMode, OutputMode, RenderOptions
+from ..delivery.contracts import FetchExecutionOptions as FetchExecutionOptions
+from ..delivery.contracts import FetchOutputConflict as FetchOutputConflict
+from ..delivery.contracts import FetchOutputPlan as FetchOutputPlan
+from ..delivery.contracts import FetchTarget as FetchTarget
+from ..delivery.contracts import IncludeRefsMode as IncludeRefsMode
+from ..delivery.contracts import ManifestTargetConflict as ManifestTargetConflict
+from ..delivery.contracts import ManifestWriteError as ManifestWriteError
+from ..delivery.contracts import OutputDirectoryError as OutputDirectoryError
+from ..delivery.contracts import OutputFormat as OutputFormat
+from ..delivery.contracts import OutputOverwriteRequired as OutputOverwriteRequired
+from ..delivery.contracts import PresetName as PresetName
+from ..delivery.contracts import ProgressMode as ProgressMode
+from ..delivery.contracts import compute_output_modes as compute_output_modes
+from ..models.schema import AssetProfile as AssetProfile
+from ..models.schema import MaxTokensMode as MaxTokensMode
+from ..models.schema import OutputMode as OutputMode
+from ..models.schema import RenderOptions as RenderOptions
 
-FetchTarget = Literal["paper", "supplementary"]
-IncludeRefsMode = Literal["none", "top10", "all"]
-OutputFormat = Literal["markdown", "json", "both"]
-PresetName = Literal["temporary_read", "cacheable_read", "archive"]
-ProgressMode = Literal["auto", "text", "jsonl", "none"]
 ResolutionMode = Literal["resolve", "check"]
 
 
@@ -26,71 +36,11 @@ class CliUsageError(ValueError):
         self.command = command
 
 
-class OutputDirectoryError(Exception):
-    """Raised when the CLI output directory cannot be prepared."""
-
-
-class ManifestWriteError(OutputDirectoryError):
-    """Raised when an explicitly requested CLI manifest cannot be written."""
-
-
-class ManifestTargetConflict(OutputDirectoryError):
-    """Raised when a manifest would overwrite a recorded output artifact."""
-
-
-class OutputOverwriteRequired(OutputDirectoryError):
-    """Raised when replacing an existing final artifact needs permission."""
-
-
-class FetchOutputConflict(OutputOverwriteRequired):
-    """A fetched result could not be written over an existing artifact."""
-
-
 class SupportsControlStdin(Protocol):
     """Protocol for execution options carrying cooperative stdin control mode."""
 
     @property
     def control_stdin(self) -> bool: ...
-
-
-@dataclass(frozen=True, slots=True)
-class FetchOutputPlan:
-    """Resolved output destination and artifact writing flags for fetch."""
-
-    output_format: OutputFormat = "markdown"
-    output: str = "-"
-    output_is_explicit: bool = False
-    output_dir: Path | None = None
-    primary_output_to_output_dir: bool = False
-    save_output_copy: bool = False
-    save_markdown_to_disk: bool = False
-    deliver_files: bool = False
-    overwrite: bool = False
-
-
-@dataclass(frozen=True, slots=True)
-class FetchExecutionOptions:
-    """Resolved shared execution options for single and batch fetch commands."""
-
-    preset: PresetName = "temporary_read"
-    target: FetchTarget = "paper"
-    artifact_mode: ArtifactMode = "none"
-    asset_profile: AssetProfile = "none"
-    include_refs: IncludeRefsMode = "all"
-    max_tokens: MaxTokensMode = "full_text"
-    require_local_body_assets: bool = False
-    require_full_size_body_assets: bool = False
-    progress: ProgressMode = "auto"
-    control_stdin: bool = False
-    output_plan: FetchOutputPlan = FetchOutputPlan()
-    reuse_manifest: Path | None = None
-
-    def render_options(self) -> RenderOptions:
-        return RenderOptions(
-            include_refs=self.include_refs,
-            asset_profile=self.asset_profile,
-            max_tokens=self.max_tokens,
-        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -196,23 +146,3 @@ CliCommand = (
     | DoctorCommand
     | UpdateCommand
 )
-
-
-def compute_output_modes(plan: FetchOutputPlan) -> set[OutputMode]:
-    """Compute required pipeline output modes from the resolved output plan."""
-
-    modes: set[OutputMode] = (
-        {"markdown"} if plan.output_format == "markdown" else {"article"}
-    )
-    # Writing Markdown to a file or saving an extra Markdown copy needs the
-    # structured article payload so we can rewrite local asset links relative
-    # to the target path and decide whether full text was actually usable.
-    if plan.output_format == "markdown" and (
-        plan.output != "-" or plan.save_output_copy or plan.primary_output_to_output_dir
-    ):
-        modes.add("article")
-    if plan.output_format == "both" or plan.save_markdown_to_disk:
-        modes.add("markdown")
-    if plan.save_markdown_to_disk:
-        modes.add("article")
-    return modes

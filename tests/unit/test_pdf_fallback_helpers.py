@@ -11,9 +11,11 @@ from pathlib import Path
 from unittest import mock
 
 from paper_fetch.providers import (
+    _pdf_browser,
     _pdf_candidates,
     _pdf_common,
     _pdf_fallback,
+    _pdf_response,
     browser_runtime,
 )
 from paper_fetch.providers.browser_runtime.types import BrowserWarmResult
@@ -253,12 +255,12 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 with tempfile.TemporaryDirectory() as tmpdir:
                     with (
                         mock.patch.object(
-                            _pdf_fallback,
+                            _pdf_browser,
                             "_open_pdf_browser_context",
                             return_value=(manager, FakeContext()),
                         ),
                         mock.patch.object(
-                            _pdf_fallback,
+                            _pdf_browser,
                             "fetch_pdf_over_http",
                             side_effect=_pdf_common.PdfFetchFailure(
                                 "unsafe_url", "direct transport rejected URL"
@@ -288,12 +290,12 @@ class PdfFallbackHelperTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             with (
                 mock.patch.object(
-                    _pdf_fallback,
+                    _pdf_browser,
                     "fetch_pdf_over_http",
                     return_value=expected,
                 ) as mocked_http,
                 mock.patch.object(
-                    _pdf_fallback,
+                    _pdf_browser,
                     "_open_pdf_browser_context",
                     side_effect=AssertionError(
                         "seeded direct PDF should not launch browser"
@@ -387,7 +389,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
             context=types.SimpleNamespace(request=request_context)
         )
         with mock.patch.object(
-            _pdf_fallback,
+            _pdf_response,
             "pdf_fetch_result_from_bytes",
             return_value=expected,
         ) as mocked_from_bytes:
@@ -431,7 +433,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             with (
                 mock.patch.object(
-                    _pdf_fallback,
+                    _pdf_browser,
                     "fetch_pdf_over_http",
                     side_effect=[
                         _pdf_common.PdfFetchFailure(
@@ -440,7 +442,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                     ],
                 ) as mocked_direct,
                 mock.patch.object(
-                    _pdf_fallback,
+                    _pdf_browser,
                     "_open_pdf_browser_context",
                     return_value=(manager, browser_context),
                 ),
@@ -457,7 +459,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                             "path": "/",
                         }
                     ],
-                    browser_config=_pdf_fallback.BrowserRuntimeConfig(
+                    browser_config=_pdf_browser.BrowserRuntimeConfig(
                         provider="unit",
                         doi="10.0000/unit",
                         artifact_dir=Path(tmpdir),
@@ -580,7 +582,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
         )
 
         with mock.patch.object(
-            _pdf_fallback,
+            _pdf_response,
             "pdf_fetch_result_from_bytes",
             return_value=_pdf_common.PdfFetchResult(
                 source_url=second_url,
@@ -626,9 +628,9 @@ class PdfFallbackHelperTests(unittest.TestCase):
             return clock[0]
 
         with (
-            mock.patch.object(_pdf_fallback.time, "monotonic", side_effect=monotonic),
+            mock.patch.object(_pdf_browser.time, "monotonic", side_effect=monotonic),
             mock.patch.object(
-                _pdf_fallback,
+                _pdf_response,
                 "pdf_fetch_result_from_bytes",
                 return_value=_pdf_common.PdfFetchResult(
                     source_url=second_url,
@@ -670,7 +672,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
             return clock[0]
 
         with (
-            mock.patch.object(_pdf_fallback.time, "monotonic", side_effect=monotonic),
+            mock.patch.object(_pdf_browser.time, "monotonic", side_effect=monotonic),
             self.assertRaises(_pdf_common.PdfFetchFailure) as ctx,
         ):
             _pdf_fallback.fetch_pdf_over_http(
@@ -803,7 +805,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
         )
 
         with mock.patch.object(
-            _pdf_fallback,
+            _pdf_response,
             "pdf_fetch_result_from_bytes",
             side_effect=[
                 _pdf_common.PdfFetchFailure(
@@ -1415,7 +1417,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
         )
 
         with mock.patch.object(
-            _pdf_fallback,
+            _pdf_response,
             "pdf_fetch_result_from_bytes",
             side_effect=[
                 _pdf_common.PdfFetchFailure(
@@ -1458,7 +1460,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
             suggested_filename="article.pdf",
         )
         with mock.patch.object(
-            _pdf_fallback, "pdf_fetch_result_from_bytes", return_value=expected
+            _pdf_response, "pdf_fetch_result_from_bytes", return_value=expected
         ):
             result = _pdf_fallback.fetch_pdf_over_http(
                 transport,
@@ -1538,7 +1540,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 )
             )
             with (
-                mock.patch.object(_pdf_fallback, "pdf_max_bytes", return_value=4),
+                mock.patch.object(_pdf_response, "pdf_max_bytes", return_value=4),
                 self.assertRaisesRegex(
                     _pdf_fallback.PdfFetchFailure, "configured PDF limit"
                 ),
@@ -1567,7 +1569,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 )
             )
             with (
-                mock.patch.object(_pdf_fallback, "pdf_max_bytes", return_value=4),
+                mock.patch.object(_pdf_response, "pdf_max_bytes", return_value=4),
                 self.assertRaisesRegex(
                     _pdf_fallback.PdfFetchFailure, "configured PDF limit"
                 ),
@@ -1623,7 +1625,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 )
             )
             with mock.patch.object(
-                _pdf_fallback,
+                _pdf_response,
                 "pdf_fetch_result_from_bytes",
                 return_value=expected,
             ) as convert:
@@ -1649,7 +1651,7 @@ def test_pdf_byte_transport_is_recorded_at_the_branch_that_obtains_bytes(
         return object()
 
     monkeypatch.setattr(_pdf_common, "pdf_fetch_result_from_bytes", collect)
-    monkeypatch.setattr(_pdf_fallback, "pdf_fetch_result_from_bytes", collect)
+    monkeypatch.setattr(_pdf_response, "pdf_fetch_result_from_bytes", collect)
     _pdf_common.pdf_fetch_result_from_response(
         {
             "body": b"%PDF-1.7 minimal",

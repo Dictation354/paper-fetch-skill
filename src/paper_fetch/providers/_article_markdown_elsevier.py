@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from ..extraction.markdown_render import MarkdownList, render_list
+from ..extraction.xml_formulas import FormulaRenderResult, render_display_formula_result
 from ..models import Section
 from ..models.render import render_section
 from ._article_markdown_common import (
@@ -34,7 +35,6 @@ from ._article_markdown_elsevier_tables import (
     resolve_elsevier_table_locator,
     should_render_elsevier_table_entry,
 )
-from ._article_markdown_math import FormulaRenderResult, render_display_formula_result
 from ._elsevier_objects import (
     build_elsevier_object_index,
     elsevier_formula_locators,

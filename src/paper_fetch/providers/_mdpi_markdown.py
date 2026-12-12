@@ -13,13 +13,16 @@ from ..extraction.markdown_render.figures import (
     INLINE_FIGURE_ALT_ATTR,
     INLINE_FIGURE_SRC_ATTR,
 )
+from ..extraction.markdown_render.sections import (
+    render_source_sections,
+    source_section_payload,
+)
 from ..models import Section
 from ..quality.html_availability import (
     HtmlQualityAssessor,
     require_source_html_fulltext,
 )
 from ..utils import normalize_text
-from ._html_section_markdown import render_source_sections, source_section_payload
 from ._mdpi_authors import extract_authors
 from ._mdpi_dom import _extract_title, _mdpi_image_url, article_dom
 

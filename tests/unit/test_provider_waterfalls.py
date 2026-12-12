@@ -8,8 +8,11 @@ from unittest import mock
 
 from paper_fetch.http import RequestFailure
 from paper_fetch.providers import (
+    _elsevier_api,
+    _elsevier_xml,
     _pdf_common,
     _springer_authors,
+    _springer_html,
     browser_runtime,
     browser_workflow,
 )
@@ -282,7 +285,7 @@ class PublisherWaterfallTests(unittest.TestCase):
                     transport=transport, env={"ELSEVIER_API_KEY": "secret"}
                 )
                 with mock.patch.object(
-                    elsevier_provider,
+                    _elsevier_api,
                     "pdf_fetch_result_from_response",
                     return_value=mock.Mock(
                         final_url=f"https://api.elsevier.com/content/article/doi/{doi}?view=FULL",
@@ -1087,7 +1090,7 @@ class PublisherWaterfallTests(unittest.TestCase):
                 },
             ),
             mock.patch.object(
-                springer_provider.HtmlQualityAssessor,
+                _springer_html.HtmlQualityAssessor,
                 "assess",
                 return_value=mock.Mock(
                     accepted=True,
@@ -1746,9 +1749,9 @@ class PublisherWaterfallTests(unittest.TestCase):
         )
 
         with mock.patch.object(
-            elsevier_provider,
+            _elsevier_xml,
             "parse_xml",
-            wraps=elsevier_provider.parse_xml,
+            wraps=_elsevier_xml.parse_xml,
         ) as parse_xml:
             elsevier_provider.extract_elsevier_asset_references(
                 raw_payload.content.body,

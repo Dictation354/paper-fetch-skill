@@ -19,10 +19,13 @@ from ...extraction.html.formula_rules import (
 from ...formula.convert import normalize_latex
 from ...formula.validation import select_formula_latex
 from ...markdown.images import render_markdown_image
-from ...providers._article_markdown_math import (
-    render_external_mathml_expression,
+from ...markdown.math import (
+    render_inline_latex_markdown as render_inline_latex_markdown,
 )
 from ...utils import normalize_text
+from ..xml_formulas import (
+    render_external_mathml_expression,
+)
 from ._ir import MarkdownFormula
 
 
@@ -106,51 +109,6 @@ def normalize_tex_formula_text(value: str | None) -> str:
     )
     latex = normalize_latex(text)
     return f"{delimiter}{latex}{delimiter}" if delimiter and latex else latex
-
-
-def _is_delimited_inline_latex(value: str) -> bool:
-    text = str(value or "").strip()
-    delimiter_pairs = (
-        ("$$", "$$"),
-        (r"\(", r"\)"),
-        (r"\[", r"\]"),
-        ("$", "$"),
-    )
-    return any(
-        text.startswith(opener)
-        and text.endswith(closer)
-        and len(text) > len(opener) + len(closer)
-        for opener, closer in delimiter_pairs
-    )
-
-
-def render_inline_latex_markdown(value: str | None) -> str:
-    latex = str(value or "").strip()
-    if not latex:
-        return ""
-    if re.fullmatch(r"\\\$[0-9.,]+", latex):
-        return latex
-    minimum_width = 1
-    if _is_delimited_inline_latex(latex):
-        if not latex.startswith("$"):
-            return latex
-        # Accept already wrapped input, then select fences for its payload.
-        opener = re.match(r"\$+", latex)
-        assert opener is not None
-        fence = opener[0]
-        if latex.endswith(fence) and len(latex) > 2 * len(fence):
-            latex = latex[len(fence) : -len(fence)]
-            minimum_width = len(fence)
-    # remark-math matches dollar runs even inside TeX's \\$ or \\hbox{$…$}.
-    # Longer fences preserve the TeX verbatim and keep the formula inline.
-    width = max(
-        minimum_width,
-        max((len(m[0]) for m in re.finditer(r"\$+", latex)), default=0) + 1,
-    )
-    fence = "$" * width
-    # Keep a payload's edge dollar from merging with the outer dollar run.
-    padding = " " if latex.startswith("$") or latex.endswith("$") else ""
-    return f"{fence}{padding}{latex}{padding}{fence}"
 
 
 def html_formula_latex_from_node(node: Any) -> str:

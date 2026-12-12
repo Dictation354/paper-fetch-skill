@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
+from ..extraction.markdown_render.sections import render_retained_text_from_html
 from ._html_references import (
     SPRINGER_REFERENCE_CONTROLS,
     _candidate_reference_nodes,
@@ -18,7 +19,6 @@ from ._html_references import (
     _reference_label,
     _reference_year,
 )
-from ._html_section_markdown import render_retained_text_from_html
 from ._reference_doi import reference_doi
 from ._springer_authors import extract_authors
 from ._springer_sections import (

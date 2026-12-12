@@ -55,7 +55,7 @@ def test_cli_batch_prepares_before_scheduling_and_children_inherit(
         context.prepare_fetch_browser()
         return manifest_io.SingleFetchResult(result)
 
-    monkeypatch.setattr(fetch_runner, "_resolve_cli_batch_item_lane", resolve)
+    monkeypatch.setattr(fetch_runner, "resolve_batch_identity", resolve)
     monkeypatch.setattr(fetch_runner, "_run_single_fetch_with_context", fetch)
     command = commands.BatchFetchCommand(
         queries=("10.1000/one", "10.1000/two"),

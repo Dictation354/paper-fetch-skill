@@ -46,6 +46,8 @@ def compact_acceptance_payload(
                 "discovered": asset.discovered,
                 "local": asset.local,
                 "full_size": asset.full_size,
+                "accepted_preview": asset.accepted_preview,
+                "fallback_preview": asset.fallback_preview,
                 "failed": asset.failed,
                 "not_archived": asset.not_archived,
                 **(

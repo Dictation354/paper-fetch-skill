@@ -19,10 +19,16 @@ from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.provider_rules import ProviderHtmlRules
 from ..extraction.html.shared import ordered_image_scope
-from ..extraction.markdown_render.formulas import render_inline_latex_markdown
+from ..extraction.markdown_render.sections import (
+    render_retained_text_from_html,
+    render_source_sections,
+    render_source_table_cell,
+    source_section_payload,
+)
 from ..http import HttpRequestPolicy, HttpTransport, RequestFailure
 from ..http.json_payload import decode_json_object_response
 from ..http.provider_policy import provider_request_policy
+from ..markdown.math import render_inline_latex_markdown
 from ..metadata.types import ReferenceMetadata
 from ..models import Section, article_from_markdown
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
@@ -39,12 +45,6 @@ from ._definitions import PROVIDER_DEFINITIONS
 from ._html_asset_engine import (
     HtmlAssetExtractionPolicy,
     extract_scoped_assets_with_policy,
-)
-from ._html_section_markdown import (
-    render_retained_text_from_html,
-    render_source_sections,
-    render_source_table_cell,
-    source_section_payload,
 )
 from ._payloads import build_provider_payload
 from ._reference_doi import reference_doi

@@ -17,6 +17,14 @@ from ..extraction.html._metadata import parse_html_metadata
 from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.signals import HtmlExtractionFailure
+from ..extraction.markdown_render.sections import (
+    mark_source_selectors,
+    render_clean_text_from_html,
+    render_container_markdown,
+    render_source_sections,
+    render_source_table_cell,
+    source_selector,
+)
 from ..formula.validation import capture_formula_diagnostics, formula_document
 from ..markdown.images import render_markdown_image
 from ..models import Section, SemanticLosses
@@ -37,14 +45,6 @@ from ._elsevier_xml_rules import (
     format_elsevier_reference,
 )
 from ._html_references import _reference_doi, _reference_year
-from ._html_section_markdown import (
-    mark_source_selectors,
-    render_clean_text_from_html,
-    render_container_markdown,
-    render_source_sections,
-    render_source_table_cell,
-    source_selector,
-)
 from ._reference_doi import reference_doi
 from .browser_workflow.mathjax import prepare_browser_page as prepare_browser_page
 from .browser_workflow.mathjax import restore_runtime_mathml

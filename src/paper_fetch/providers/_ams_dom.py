@@ -18,14 +18,14 @@ from ..extraction.html.parsing import choose_parser
 from ..extraction.html.shared import soup_root as _soup_root
 from ..extraction.markdown_render.formulas import (
     html_formula_latex_from_node,
-    render_inline_latex_markdown,
 )
-from ..utils import normalize_text
-from ._ams_markdown import _normalize_ams_label_text
-from ._article_markdown_math import (
+from ..extraction.markdown_render.sections import source_selector
+from ..extraction.xml_formulas import (
     render_external_mathml_expression,
 )
-from ._html_section_markdown import source_selector
+from ..markdown.math import render_inline_latex_markdown
+from ..utils import normalize_text
+from ._ams_markdown import _normalize_ams_label_text
 
 # AMS Atypon XSL emits display equation ids as E1/E02/E2a and unnumbered
 # equation ids as UE1/UE02. Keep this provider-owned because it is DOM-source
@@ -270,7 +270,7 @@ def _ams_raw_inline_markdown_from_node(node: Any) -> str | None:
         return None
     name = normalize_text(node.name or "").lower()
     if name == "a" and node.get("href"):
-        from ._html_section_markdown import _raw_inline_markdown_from_node
+        from ..extraction.markdown_render.sections import _raw_inline_markdown_from_node
 
         return _raw_inline_markdown_from_node(node)
     if name == "inline-formula":
@@ -359,7 +359,7 @@ def _render_ams_inline_text(node: Any) -> str:
             raw_markdown_from_node=_ams_raw_inline_markdown_from_node,
         )
     except Exception:
-        from ._html_section_markdown import render_clean_text_from_html
+        from ..extraction.markdown_render.sections import render_clean_text_from_html
 
         text = render_clean_text_from_html(node, collapse_prose_line_breaks=True)
     return _normalize_ams_inline_text_spacing(text, source_node=node)

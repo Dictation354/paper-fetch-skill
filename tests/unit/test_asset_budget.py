@@ -25,6 +25,7 @@ from paper_fetch.extraction.html.assets import (
     FIGURE_KIND,
     SUPPLEMENTARY_KIND,
     AssetDownloadOptions,
+    candidates,
     download_assets,
 )
 from paper_fetch.extraction.html.assets import download as asset_download_module
@@ -35,7 +36,7 @@ from paper_fetch.extraction.html.assets.state import (
 from paper_fetch.http import HttpRequestPolicy, HttpStreamOptions, HttpTransport
 from paper_fetch.http.errors import RequestFailure
 from paper_fetch.image_tools import SourceImagePathConversion
-from paper_fetch.providers import _arxiv_assets
+from paper_fetch.providers import _arxiv_assets, _arxiv_source_archive
 from paper_fetch.reason_codes import (
     ASSET_BYTES_PER_ASSET_EXCEEDED,
     ASSET_BYTES_TOTAL_EXCEEDED,
@@ -635,7 +636,7 @@ def test_arxiv_gzip_expansion_uses_shared_budget_and_cleans_staging(
     budget = AssetBudget(max_files=4, max_bytes_per_asset=16, max_bytes_total=64)
 
     with pytest.raises(AssetBudgetExceeded) as raised:
-        _arxiv_assets._read_arxiv_source_files_from_path(
+        _arxiv_source_archive._read_arxiv_source_files_from_path(
             archive,
             staging_dir=tmp_path,
             asset_budget=budget,
@@ -649,11 +650,11 @@ def test_arxiv_gzip_expansion_uses_shared_budget_and_cleans_staging(
 def test_arxiv_member_actual_bytes_override_forged_declared_size(
     tmp_path: Path,
 ) -> None:
-    files: dict[str, _arxiv_assets._ArxivSourceMember] = {}
+    files: dict[str, _arxiv_source_archive._ArxivSourceMember] = {}
     budget = AssetBudget(max_files=4, max_bytes_per_asset=8, max_bytes_total=32)
 
     with pytest.raises(AssetBudgetExceeded) as raised:
-        _arxiv_assets._retain_arxiv_source_member(
+        _arxiv_source_archive._retain_arxiv_source_member(
             files,
             name="figure.bin",
             declared_size=1,
@@ -670,9 +671,9 @@ def test_arxiv_member_actual_bytes_override_forged_declared_size(
 def test_arxiv_member_cumulative_limit_stops_and_cleans_all_staging(
     tmp_path: Path,
 ) -> None:
-    files: dict[str, _arxiv_assets._ArxivSourceMember] = {}
+    files: dict[str, _arxiv_source_archive._ArxivSourceMember] = {}
     budget = AssetBudget(max_files=4, max_bytes_per_asset=8, max_bytes_total=10)
-    _arxiv_assets._retain_arxiv_source_member(
+    _arxiv_source_archive._retain_arxiv_source_member(
         files,
         name="one.bin",
         declared_size=None,
@@ -682,7 +683,7 @@ def test_arxiv_member_cumulative_limit_stops_and_cleans_all_staging(
     )
 
     with pytest.raises(AssetBudgetExceeded) as raised:
-        _arxiv_assets._retain_arxiv_source_member(
+        _arxiv_source_archive._retain_arxiv_source_member(
             files,
             name="two.bin",
             declared_size=None,
@@ -690,7 +691,7 @@ def test_arxiv_member_cumulative_limit_stops_and_cleans_all_staging(
             staging_dir=tmp_path,
             asset_budget=budget,
         )
-    _arxiv_assets._cleanup_arxiv_source_members(files)
+    _arxiv_source_archive._cleanup_arxiv_source_members(files)
 
     assert raised.value.reason_code == ASSET_BYTES_TOTAL_EXCEEDED
     assert not list(tmp_path.glob(".paper-fetch-arxiv-member-*.part"))
@@ -699,10 +700,10 @@ def test_arxiv_member_cumulative_limit_stops_and_cleans_all_staging(
 def test_arxiv_archive_member_count_uses_shared_file_limit(
     tmp_path: Path,
 ) -> None:
-    files: dict[str, _arxiv_assets._ArxivSourceMember] = {}
+    files: dict[str, _arxiv_source_archive._ArxivSourceMember] = {}
     budget = AssetBudget(max_files=2, max_bytes_per_asset=8, max_bytes_total=32)
     for name in ("one.bin", "two.bin"):
-        _arxiv_assets._retain_arxiv_source_member(
+        _arxiv_source_archive._retain_arxiv_source_member(
             files,
             name=name,
             declared_size=1,
@@ -712,7 +713,7 @@ def test_arxiv_archive_member_count_uses_shared_file_limit(
         )
 
     with pytest.raises(AssetBudgetExceeded) as raised:
-        _arxiv_assets._retain_arxiv_source_member(
+        _arxiv_source_archive._retain_arxiv_source_member(
             files,
             name="three.bin",
             declared_size=1,
@@ -720,7 +721,7 @@ def test_arxiv_archive_member_count_uses_shared_file_limit(
             staging_dir=tmp_path,
             asset_budget=budget,
         )
-    _arxiv_assets._cleanup_arxiv_source_members(files)
+    _arxiv_source_archive._cleanup_arxiv_source_members(files)
 
     assert raised.value.reason_code == ASSET_FILE_LIMIT_EXCEEDED
     assert budget.cancelled is True
@@ -739,7 +740,7 @@ def test_arxiv_archive_counts_duplicate_regular_members_before_deduplication(
     budget = AssetBudget(max_files=2, max_bytes_per_asset=64, max_bytes_total=128)
 
     with pytest.raises(AssetBudgetExceeded) as raised:
-        _arxiv_assets._read_arxiv_source_files_from_path(
+        _arxiv_source_archive._read_arxiv_source_files_from_path(
             archive_path,
             staging_dir=tmp_path,
             asset_budget=budget,
@@ -759,7 +760,7 @@ def test_arxiv_archive_keeps_independent_128_member_gate(tmp_path: Path) -> None
 
     budget = AssetBudget(max_bytes_per_asset=64, max_bytes_total=16_384)
     with pytest.raises(AssetBudgetExceeded) as raised:
-        _arxiv_assets._read_arxiv_source_files_from_path(
+        _arxiv_source_archive._read_arxiv_source_files_from_path(
             archive_path,
             staging_dir=tmp_path,
             asset_budget=budget,
@@ -1534,7 +1535,7 @@ def test_streamed_tiff_conversion_publishes_source_and_png_with_one_budget(
         )
 
     monkeypatch.setattr(
-        asset_download_module,
+        candidates,
         "convert_source_image_path_to_png",
         convert,
     )

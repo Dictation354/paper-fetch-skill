@@ -8,6 +8,7 @@ from functools import partial
 from bs4 import NavigableString, Tag
 
 from ..extraction.html.shared import short_text, source_selector
+from ..extraction.markdown_render.sections import render_retained_text_from_html
 from ..models import Section
 from ._html_authors import (
     ATYPON_AUTHOR_NOISE_TEXT,
@@ -17,7 +18,6 @@ from ._html_authors import (
     extract_property_authors,
     extract_selector_authors,
 )
-from ._html_section_markdown import render_retained_text_from_html
 
 
 def _extract_ams_property_authors(html_text: str) -> list[str]:

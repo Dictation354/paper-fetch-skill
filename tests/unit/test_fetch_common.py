@@ -165,11 +165,11 @@ class FetchCommonTests(unittest.TestCase):
         )
 
         pinned_versions = {
-            "invisible-core": "72.86.0",
-            "invisible-playwright": "0.62.0",
+            "invisible-core": "73.87.0",
+            "invisible-playwright": "0.63.1",
             "scrapling": "0.5.3",
             "patchright": "1.64.4",
-            "playwright": "1.65.3",
+            "playwright": "1.66.0",
         }
         for dependency in dependencies:
             requirement = Requirement(dependency)

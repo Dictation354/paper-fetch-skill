@@ -26,7 +26,6 @@ from ..extraction.html.signals import (
 )
 from ..models import classify_article_content, filtered_body_sections
 from ..models.schema import Section
-from ..providers.html_springer_nature import springer_article_roots
 from ..publisher_identity import normalize_doi
 from ..reason_codes import (
     ABSTRACT_ONLY,
@@ -531,17 +530,18 @@ def _assess_html_input(
         assessment.requested_url
         and looks_like_abstract_redirect(assessment.requested_url, assessment.final_url)
     )
-    # IEEE examines challenge evidence at its REST/browser source entry. Its
-    # loaded article fragment can coexist with dormant outer challenge scripts.
-    ieee_body = assessment.provider == "ieee" and assessment.confirmed_body_sections
+    policy = availability_rules_for_provider(assessment.provider)
+    trusted_body = (
+        policy.trust_confirmed_sections and assessment.confirmed_body_sections
+    )
     hard_negative_signals = detect_html_access_signals(
         normalized_title or "",
-        "" if ieee_body else page_signals.page_text,
+        "" if trusted_body else page_signals.page_text,
         assessment.response_status,
         redirected_to_abstract=redirected_to_abstract,
         include_paywall_text=False,
         explicit_no_access=bool(assessment.metadata.get("explicit_no_access")),
-        html_text="" if ieee_body else assessment.html_text or "",
+        html_text="" if trusted_body else assessment.html_text or "",
     )
 
     structure = StructuredBodyAnalysis()
@@ -552,16 +552,15 @@ def _assess_html_input(
     confirmed_sections = assessment.confirmed_body_sections
     # Check the unmodified reading column when a standalone caller supplies
     # the whole page without the publisher's source roles.
-    empty_springer_main = False
+    empty_main = False
     if (
         confirmed_sections is None
         and not assessment.section_hints
-        and assessment.provider == "springer"
+        and policy.empty_body_root is not None
         and structure_soup is page_soup
         and structure_soup is not None
     ):
-        roots = springer_article_roots(structure_soup)
-        empty_springer_main = bool(roots and roots[1] and roots[1].css.match(":empty"))
+        empty_main = policy.empty_body_root(structure_soup)
     analyzed_html = structure_soup is not None
     if structure_soup is not None:
         reusing_page_soup = structure_soup is page_soup
@@ -613,7 +612,7 @@ def _assess_html_input(
             assessment.metadata,
             section_hints=assessment.section_hints,
         )
-        if empty_springer_main and not structure.body_paragraph_count:
+        if empty_main and not structure.body_paragraph_count:
             confirmed_sections = []
             abstract = metrics["abstract_text"]
     if confirmed_sections is not None:

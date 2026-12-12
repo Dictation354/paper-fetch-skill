@@ -8,7 +8,7 @@ import pytest
 
 from paper_fetch import browser_runtime_policy as selection
 from paper_fetch.http import RequestFailure
-from paper_fetch.providers import elsevier
+from paper_fetch.providers import _elsevier_api, elsevier
 from paper_fetch.providers.base import (
     ProviderContent,
     ProviderFailure,
@@ -193,7 +193,7 @@ def test_first_page_api_pdf_is_rejected_before_conversion(monkeypatch):
         "headers": {"X-ELS-Status": "limited to first page"},
     }
     converter = Mock()
-    monkeypatch.setattr(elsevier, "pdf_fetch_result_from_response", converter)
+    monkeypatch.setattr(_elsevier_api, "pdf_fetch_result_from_response", converter)
     with pytest.raises(ProviderFailure, match="first page") as caught:
         client._fetch_official_pdf_payload(DOI)
     assert not confirmed_paywall(caught.value)

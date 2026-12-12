@@ -29,6 +29,7 @@ from paper_fetch.manifest import (
     parse_manifest_record,
 )
 from paper_fetch.models import AcquisitionProvenance, Asset, SemanticLosses
+from paper_fetch.providers import _pdf_browser
 from paper_fetch.providers import springer as springer_provider
 from paper_fetch.providers._asset_retry import merge_asset_retry_results
 from paper_fetch.providers.base import ProviderFailure
@@ -264,7 +265,9 @@ def test_single_default_writes_an_independent_manifest(tmp_path: Path) -> None:
             fetch_runner, "resolve_cli_download_dir", return_value=tmp_path
         ),
         mock.patch.object(fetch_runner, "fetch_paper", return_value=_envelope()),
-        mock.patch.object(manifest_io, "write_manifest_record") as write_manifest,
+        mock.patch(
+            "paper_fetch.delivery.manifest_io.write_manifest_record"
+        ) as write_manifest,
         redirect_stdout(io.StringIO()),
         redirect_stderr(io.StringIO()),
     ):
@@ -1022,7 +1025,7 @@ def test_science_occupancy_retains_resolved_identity_and_trace(
         fetch_html_with_browser=occupancy,
     )
     client = ScienceClient(transport=mock.Mock(), env=env, deps=deps)
-    monkeypatch.setattr(_pdf_fallback, "fetch_pdf_over_http", pdf)
+    monkeypatch.setattr(_pdf_browser, "fetch_pdf_over_http", pdf)
     monkeypatch.setattr(
         runtime_module.RuntimeContext, "get_clients", lambda self: {"science": client}
     )
@@ -1244,7 +1247,7 @@ def test_batch_duplicate_cancellation_preserves_other_dependants(
 
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     monkeypatch.setattr(
-        fetch_runner, "_resolve_cli_batch_item_lane", lambda item, **_kwargs: item
+        fetch_runner, "resolve_batch_identity", lambda item, **_kwargs: item
     )
     queries = tmp_path / "queries.txt"
     queries.write_text("10.1000/acceptance\n10.1000/acceptance\n")
@@ -1310,7 +1313,7 @@ def test_batch_progress_reports_out_of_order_before_final_manifest(
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     monkeypatch.setattr(FetchProgress, "emit", emit)
     monkeypatch.setattr(
-        fetch_runner, "_resolve_cli_batch_item_lane", lambda item, **_kwargs: item
+        fetch_runner, "resolve_batch_identity", lambda item, **_kwargs: item
     )
     queries = tmp_path / "queries.txt"
     queries.write_text("10.1000/first\n10.1000/second\n")
@@ -1502,3 +1505,187 @@ def test_control_eof_cancels_every_input_without_fetching(
         .splitlines()
     ]
     assert all(record["record_status"] == "aborted" for record in records)
+
+
+def test_archive_index_refreshes_only_changed_manifests(tmp_path, monkeypatch):
+    from paper_fetch.delivery import archive
+    from paper_fetch.manifest_writer import write_manifest_record
+
+    index = archive.ArchiveIndex(tmp_path)
+    record = _build_record(tmp_path, result=manifest_io.SingleFetchResult(_envelope()))
+    root = tmp_path / ".paper-fetch-results"
+    path = root / "one" / "1" / "manifest.json"
+    write_manifest_record(path, record)
+    read = mock.Mock(wraps=archive.read_scoped_file)
+    parse = mock.Mock(wraps=archive.parse_manifest_record)
+    monkeypatch.setattr(archive, "read_scoped_file", read)
+    monkeypatch.setattr(archive, "parse_manifest_record", parse)
+    assert read.call_count == 0
+    doi = "10.1000/acceptance"
+    assert index.candidates(doi=doi) == [(record, path)]
+    assert index.candidates(doi=doi) == [(record, path)]
+    assert not index.candidates(name="unknown.md")
+    assert read.call_count == parse.call_count == 1
+    second = root / "other" / "1" / "manifest.json"
+    write_manifest_record(second, record)
+    assert len(index.candidates(doi=doi)) == 2
+    payload = record.model_dump(mode="json")
+    version = "10.48550/arxiv.2401.12345v2"
+    payload["acceptance"]["identity"]["doi"] = version
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload))
+    tmp.replace(path)
+    assert index.candidates(doi=doi) == [(record, second)]
+    assert index.candidates(doi=version[:-2])[0][1] == path
+    assert index.candidates(doi=version)[0][1] == path
+    assert not index.candidates(doi=version[:-1] + "1")
+    assert read.call_count == parse.call_count == 3
+    second.unlink()
+    path.write_text("{")
+    assert not index.candidates(doi=doi)
+    assert not index.candidates(doi=version)
+    assert read.call_count == 4
+    write_manifest_record(path, record)
+    index.committed(path)
+    assert read.call_count == 5
+    assert index.candidates(doi=doi) == [(record, path)]
+    assert read.call_count == 5
+
+
+def test_delivery_allows_next_dispatch_and_control(tmp_path, monkeypatch, capsys):
+    from paper_fetch.delivery import manifest_io as delivery
+
+    writing = threading.Event()
+    release = threading.Event()
+    save = delivery._write_cli_receipt
+
+    def blocked(record, *args, **kwargs):
+        if record.index == 1:
+            writing.set()
+            assert release.wait(10)
+        save(record, *args, **kwargs)
+
+    def capture(progress):
+        nonlocal active
+        active = progress
+
+    active = None
+
+    def fetch(options, *, query, **kwargs):
+        if query.endswith("second"):
+            assert writing.wait(10)
+            try:
+                for index in (1, 2):
+                    active.control(
+                        dict(
+                            protocol_version=1,
+                            command="cancel",
+                            run_id=active.run_id,
+                            index=index,
+                        )
+                    )
+                assert active.is_cancelled(2)
+                active.control(
+                    dict(
+                        protocol_version=1,
+                        command="pause",
+                        run_id=active.run_id,
+                        index=None,
+                    )
+                )
+                assert active.pause_event.is_set()
+            finally:
+                release.set()
+        return manifest_io.SingleFetchResult(_envelope())
+
+    monkeypatch.setattr(FetchProgress, "start_control", capture)
+    monkeypatch.setattr(delivery, "_write_cli_receipt", blocked)
+    monkeypatch.setattr(fetch_runner, "run_single_fetch", fetch)
+    monkeypatch.setattr(
+        fetch_runner, "resolve_batch_identity", lambda item, **kwargs: item
+    )
+    command = _batch_command(
+        ["10.1000/first", "10.1000/second"],
+        options=commands.FetchExecutionOptions(
+            progress="jsonl",
+            control_stdin=True,
+            output_plan=commands.FetchOutputPlan(deliver_files=True),
+        ),
+    )
+    assert (
+        fetch_runner.run_batch_fetch(command, output_dir=tmp_path, runtime_env={}) == 1
+    )
+    events = [json.loads(line) for line in capsys.readouterr().err.splitlines()]
+    order = [
+        (e["type"], e["index"], e.get("status"))
+        for e in events
+        if e["type"] in ("terminal", "cancel_response", "pause_response")
+    ]
+    assert order == [
+        ("cancel_response", 2, "cancelling"),
+        ("pause_response", 0, "pausing"),
+        ("terminal", 1, None),
+        ("cancel_response", 1, "already_finished"),
+        ("terminal", 2, None),
+    ]
+    records = [
+        json.loads(line)
+        for line in next(tmp_path.glob("batch-results.*.jsonl"))
+        .read_text()
+        .splitlines()
+    ]
+    assert [r["record_status"] for r in records] == ["completed", "aborted"]
+
+
+def test_delivery_failure_never_publishes_success(tmp_path, monkeypatch, capsys):
+    from paper_fetch.delivery import manifest_io as delivery
+
+    monkeypatch.setattr(
+        delivery, "_write_cli_receipt", mock.Mock(side_effect=OSError("write failed"))
+    )
+    monkeypatch.setattr(
+        fetch_runner,
+        "run_single_fetch",
+        lambda *a, **kw: manifest_io.SingleFetchResult(_envelope()),
+    )
+    monkeypatch.setattr(
+        fetch_runner, "resolve_batch_identity", lambda item, **kwargs: item
+    )
+    command = _batch_command(
+        ["10.1000/acceptance"],
+        options=commands.FetchExecutionOptions(
+            progress="jsonl", output_plan=commands.FetchOutputPlan(deliver_files=True)
+        ),
+    )
+    with pytest.raises(commands.OutputDirectoryError, match="write failed"):
+        fetch_runner.run_batch_fetch(command, output_dir=tmp_path, runtime_env={})
+    assert not list(tmp_path.glob("batch-results.*.jsonl"))
+    assert all(
+        json.loads(line)["type"] != "terminal"
+        for line in capsys.readouterr().err.splitlines()
+    )
+
+
+def test_archive_owner_requires_current_manifest_and_matching_bytes(
+    tmp_path, monkeypatch
+):
+    from paper_fetch.delivery.archive import ArchiveIndex, owns_primary_file
+    from paper_fetch.manifest_writer import write_manifest_record
+
+    primary = tmp_path / "paper.md"
+    primary.write_text("original")
+    record = _build_record(
+        tmp_path, result=manifest_io.SingleFetchResult(_envelope(), output_path=primary)
+    )
+    path = tmp_path / ".paper-fetch-results" / "one" / "1" / "manifest.json"
+    write_manifest_record(path, record)
+    index = ArchiveIndex(tmp_path)
+    doi = "10.1000/acceptance"
+    assert owns_primary_file(tmp_path, primary, doi, _fixed_deps(), index)
+    primary.write_text("modified")
+    assert not owns_primary_file(tmp_path, primary, doi, _fixed_deps(), index)
+    primary.write_text("original")
+    stale = index.candidates(name=primary.name)
+    monkeypatch.setattr(index, "candidates", lambda **kw: stale)
+    path.unlink()
+    assert not owns_primary_file(tmp_path, primary, doi, _fixed_deps(), index)

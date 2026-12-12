@@ -35,9 +35,9 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
     _install_fake_distribution(site_packages, "paper-fetch-skill", "5.6.0")
     _install_fake_distribution(site_packages, "scrapling", "0.5.3")
     _install_fake_distribution(site_packages, "patchright", "1.64.4")
-    _install_fake_distribution(site_packages, "playwright", "1.65.3")
-    _install_fake_distribution(site_packages, "invisible-core", "72.86.0")
-    _install_fake_distribution(site_packages, "invisible-playwright", "0.62.0")
+    _install_fake_distribution(site_packages, "playwright", "1.66.0")
+    _install_fake_distribution(site_packages, "invisible-core", "73.87.0")
+    _install_fake_distribution(site_packages, "invisible-playwright", "0.63.1")
 
     formula_package = staging / "formula-tools" / "node_modules" / "mathml-to-latex"
     formula_package.mkdir(parents=True)
@@ -102,9 +102,9 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
                         "package_versions": {
                             "scrapling": "0.5.3",
                             "patchright": "1.64.4",
-                            "playwright": "1.65.3",
-                            "invisible-core": "72.86.0",
-                            "invisible-playwright": "0.62.0",
+                            "playwright": "1.66.0",
+                            "invisible-core": "73.87.0",
+                            "invisible-playwright": "0.63.1",
                         },
                     },
                 },
@@ -158,9 +158,9 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
     } == {
         ("scrapling", "0.5.3"),
         ("patchright", "1.64.4"),
-        ("playwright", "1.65.3"),
-        ("invisible-core", "72.86.0"),
-        ("invisible-playwright", "0.62.0"),
+        ("playwright", "1.66.0"),
+        ("invisible-core", "73.87.0"),
+        ("invisible-playwright", "0.63.1"),
         ("paper-fetch-skill", "5.6.0"),
     }
     assert {item["name"] for item in dependency["node_packages"]} == {
@@ -177,14 +177,14 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
         "provider_backends": {"ams": "byparr"},
         "scrapling_python_package": {"name": "scrapling", "version": "0.5.3"},
         "patchright_python_package": {"name": "patchright", "version": "1.64.4"},
-        "playwright_python_package": {"name": "playwright", "version": "1.65.3"},
+        "playwright_python_package": {"name": "playwright", "version": "1.66.0"},
         "invisible_core_python_package": {
             "name": "invisible-core",
-            "version": "72.86.0",
+            "version": "73.87.0",
         },
         "invisible_playwright_python_package": {
             "name": "invisible-playwright",
-            "version": "0.62.0",
+            "version": "0.63.1",
         },
         "browser_binary": "not_bundled",
     }

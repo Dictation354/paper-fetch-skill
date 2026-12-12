@@ -1,7 +1,7 @@
 from dataclasses import replace
 from unittest.mock import Mock
 
-from paper_fetch.providers import _pdf_fallback
+from paper_fetch.providers import _pdf_browser
 from paper_fetch.providers._pdf_common import PdfFetchResult
 from paper_fetch.providers.browser_runtime.types import BrowserRuntimeFailure
 from paper_fetch.providers.browser_workflow.shared import default_browser_workflow_deps
@@ -25,7 +25,7 @@ def test_occupied_profile_allows_independent_science_pdf(monkeypatch, tmp_path):
         warm_browser_context=warm,
     )
     download = Mock(return_value=PdfFetchResult(url, url, b"%PDF-1.7", f"DOI: {doi}"))
-    monkeypatch.setattr(_pdf_fallback, "fetch_pdf_over_http", download)
+    monkeypatch.setattr(_pdf_browser, "fetch_pdf_over_http", download)
     payload = ScienceClient(
         Mock(), {"XDG_DATA_HOME": str(tmp_path)}, deps=deps
     ).fetch_raw_fulltext(doi, {"doi": doi})

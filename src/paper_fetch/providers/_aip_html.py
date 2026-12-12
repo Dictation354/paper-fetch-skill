@@ -16,6 +16,14 @@ from ..extraction.html.assets.formulas import extract_formula_assets
 from ..extraction.html.assets.silverchair import promote_silverchair_srcset_originals
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.signals import HtmlExtractionFailure, detect_html_block
+from ..extraction.markdown_render.sections import (
+    mark_source_selectors,
+    render_retained_text_from_html,
+    render_source_sections,
+    render_source_table_cell,
+    source_section_payload,
+    source_selector,
+)
 from ..formula.validation import capture_formula_diagnostics
 from ..models import Section, SemanticLosses
 from ..models.markdown import normalize_markdown_text
@@ -38,14 +46,6 @@ from ._html_references import (
     _reference_label,
     _reference_year,
     citation_meta_fields,
-)
-from ._html_section_markdown import (
-    mark_source_selectors,
-    render_retained_text_from_html,
-    render_source_sections,
-    render_source_table_cell,
-    source_section_payload,
-    source_selector,
 )
 from ._silverchair_authors import author_card_sections
 from ._silverchair_figures import reconcile_figure_viewers

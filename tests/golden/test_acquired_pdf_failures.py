@@ -45,7 +45,7 @@ def test_captured_pdf_endpoint_failure_preserves_diagnostics(
     )
     with (
         mock.patch(
-            "paper_fetch.providers._pdf_fallback.pdf_fetch_result_from_bytes"
+            "paper_fetch.providers._pdf_response.pdf_fetch_result_from_bytes"
         ) as parser,
         pytest.raises(PdfFetchFailure) as caught,
     ):

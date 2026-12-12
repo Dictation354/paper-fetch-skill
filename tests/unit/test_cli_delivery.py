@@ -2,12 +2,14 @@
 
 import json
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 
 from paper_fetch import cli, service
 from paper_fetch.artifacts import ArtifactStore
 from paper_fetch.cli import fetch_runner
+from paper_fetch.cli.progress import FetchProgress
 from paper_fetch.models import (
     AssetDiagnostic,
     AssetQualitySummary,
@@ -61,8 +63,9 @@ def test_default_receipt_delivers_retained_full_body(isolated, capsys):
     )
 
 
+@pytest.mark.parametrize(("accepted", "fallback"), [(1, 0), (0, 1)])
 def test_receipt_v2_projects_compact_fields_across_lookup(
-    isolated, tmp_path, capsys, monkeypatch
+    isolated, tmp_path, capsys, monkeypatch, accepted, fallback
 ):
     envelope = _envelope()
     envelope.quality.asset_summary = AssetQualitySummary(
@@ -72,7 +75,8 @@ def test_receipt_v2_projects_compact_fields_across_lookup(
         discovered=2,
         attempted=2,
         local=1,
-        accepted_preview=1,
+        accepted_preview=accepted,
+        fallback_preview=fallback,
         not_archived=1,
         remote_link_count=1,
         remote_only_count=1,
@@ -122,12 +126,64 @@ def test_receipt_v2_projects_compact_fields_across_lookup(
         "discovered": 2,
         "local": 1,
         "full_size": 0,
+        "accepted_preview": accepted,
+        "fallback_preview": fallback,
         "failed": 0,
         "not_archived": 1,
         "issue_codes": ["local_body_assets_required", "full_size_body_assets_required"],
     }
+    manifest_path = Path(receipt["manifest_path"])
+    manifest = json.loads(manifest_path.read_text())
+    asset = manifest["acceptance"]["asset"]
+    for key in ("accepted_preview", "fallback_preview"):
+        assert asset[key] == receipt["acceptance"]["asset_summary"][key]
     assert cli.main(["lookup", "--doi", doi, *output]) == 0
     assert json.loads(capsys.readouterr().out) == receipt
+
+    for key in ("accepted_preview", "fallback_preview"):
+        del asset[key]
+    manifest_path.write_text(json.dumps(manifest))
+    assert cli.main(["lookup", "--doi", doi, *output]) == 0
+    summary = json.loads(capsys.readouterr().out)["acceptance"]["asset_summary"]
+    assert summary["accepted_preview"] == summary["fallback_preview"] == 0
+
+
+def test_lookup_ignores_plain_markdown(tmp_path, capsys):
+    doi = "10.1000/acceptance"
+    (tmp_path / "acceptance.md").write_text(f"---\ndoi: {doi}\n---\n# Article")
+    assert cli.main(["lookup", "--doi", doi, "--output-dir", str(tmp_path)]) == 1
+    assert json.loads(capsys.readouterr().out)["status"] == "not_found"
+
+
+@pytest.mark.parametrize(
+    ("operation", "discovered", "local", "failed", "suffix"),
+    [
+        ("download", 12, 12, 0, " assets=12/12"),
+        ("index", 12, 0, 0, " operation=index discovered=12"),
+        ("download", 12, 9, 3, " assets=9/12 failed=3: timeout"),
+        ("download", 0, 0, 0, ""),
+        (None, 0, 0, 0, ""),
+    ],
+)
+def test_supplementary_terminal_progress(
+    operation, discovered, local, failed, suffix, capsys
+):
+    asset = {}
+    if operation:
+        asset["supplementary"] = dict(
+            operation=operation, discovered=discovered, local=local, failed=failed
+        )
+    overall = "degraded" if failed else "complete"
+    record = {
+        "record_status": "completed",
+        "warnings": [],
+        "error": {"reason": "timeout"} if failed else None,
+        "acceptance": {"target": "supplementary", "overall": overall, "asset": asset},
+    }
+    FetchProgress("text", uuid4(), 1).emit("terminal", 1, record=record)
+    assert capsys.readouterr().err.strip() == (
+        f"[1/1] completed acceptance={overall} scope=supplementary{suffix}"
+    )
 
 
 def test_existing_extra_manifest_publishes_only_failure_receipt(

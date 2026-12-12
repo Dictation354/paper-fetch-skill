@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import functools
 import warnings
 from collections.abc import Iterator, Mapping
 from collections.abc import Mapping as MappingABC
@@ -19,6 +20,7 @@ from .cleanup_policy import (
     BROWSER_WORKFLOW_SHORT_TEXT_PATTERNS,
     HTML_NOISE_ATTR_TOKENS,
     CleanupPolicy,
+    classify_dom_cleanup_node,
 )
 from .html_tags import HTML_DROP_TAGS
 from .provider_keys import normalize_provider_key
@@ -579,3 +581,25 @@ __all__ = [
     "provider_supplementary_text_tokens",
     "require_provider_html_rules",
 ]
+
+
+@functools.lru_cache(maxsize=32)
+def html_cleanup_rules(noise_profile: str | None = None) -> CleanupPolicy:
+    return cleanup_policy_for_profile(normalize_noise_profile(noise_profile))
+
+
+def should_drop_html_element(
+    element: Any,
+    *,
+    noise_profile: str | None = None,
+    rules: CleanupPolicy | None = None,
+) -> bool:
+    cleanup_rules = rules or html_cleanup_rules(noise_profile)
+    return (
+        classify_dom_cleanup_node(
+            element,
+            policy=cleanup_rules,
+            stage="extraction",
+        ).action
+        == "drop"
+    )

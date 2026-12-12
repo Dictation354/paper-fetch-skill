@@ -7,13 +7,14 @@
 - `index`、`query`、`identity` 和 `doi` 对应请求和识别结果。
 - `status` 表示任务生命周期，`target_satisfied` 表示交付是否满足目标，`error` 给出结构化错误。
 - `acceptance` 表示各分面验收，含 `has_fulltext`、`has_abstract`、`asset_summary` 及两个公式计数 `formula_fallback_count` 和 `formula_missing_count`。内容范围见 `content_kind`。
+- 请求资产时，`acceptance.asset_summary` 中的 `full_size`、`accepted_preview`、`fallback_preview` 分别统计原图、符合验收要求的预览和降级预览。
 - `body_path`、`section_index_path`、`image_index_path`、`manifest_path`、`diagnostic_paths` 和 `output_paths` 指向实际产物。章节索引以 `start_line`、`end_line` 和 `subtree_end_line` 标记正文行号。图片索引包括 `asset_id`、来源、落盘路径及可用的 `body_positions`。
 - `source`、`acquisition`、`truncated` 及原因码标记来源、获取路线及交付限制。完整验收、trace 与产物 SHA-256 见逐篇 manifest。
 - `fetch-assets --compact` 返回 `paper-fetch/asset-receipt` v1，包含 DOI、状态、逐项结果 `results` 和 `details_path`。成功项有实际文件 `path`。
 
 ## 归档
 
-持久目录正文先抓取，再比较结果等级。完整全文优先于降级全文，同级采用本次结果。历史候选按 DOI、输出格式、渲染与资产范围筛选，校验正文、索引、主文件和本地资产的大小和 SHA-256，同级历史候选优先原始获取时间最新的一份。同名主文件可在同 DOI 的历史 manifest 证明文件归属且哈希一致时更新。手工更改、归属不明或校验失败的同名文件遵循覆盖冲突规则。摘要或元数据写入本次结果目录，保留已有主文件。显式 `--output` 导出本次结果。
+长期归档时保留 `.paper-fetch-results` 及关联文件。持久目录正文先抓取，再比较结果等级。完整全文优先于降级全文，同级采用本次结果。历史候选按 DOI、输出格式、渲染与资产范围筛选，校验正文、索引、主文件和本地资产的大小和 SHA-256，同级历史候选优先原始获取时间最新的一份。同名主文件可在同 DOI 的历史 manifest 证明文件归属且哈希一致时更新。手工更改、归属不明或校验失败的同名文件遵循覆盖冲突规则。摘要或元数据写入本次结果目录，保留已有主文件。显式 `--output` 导出本次结果。
 
 历史回退后的回执、索引和验收指向已校验的正文。v2 回执与 v3 manifest 的可选 `archive_fallback` 记录历史 manifest、原始获取时间及本次尝试的 manifest、内容等级和错误。`lookup` 按原始获取时间查找未截断的已交付全文。`--resume-run` 依据原请求指纹和文件校验复用已完成项，并用 `resumed_from` 记录来源。
 

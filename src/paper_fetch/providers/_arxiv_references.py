@@ -9,6 +9,12 @@ from typing import Any
 from bs4 import NavigableString
 
 from ..extraction.html.tables import render_table_markdown
+from ..extraction.markdown_render.sections import (
+    INLINE_FIGURE_ALT_ATTR,
+    INLINE_FIGURE_SRC_ATTR,
+    render_clean_text_from_html,
+    render_container_markdown,
+)
 from ..models.markdown import normalize_markdown_text
 from ..utils import normalize_text
 from ._arxiv_html import (
@@ -19,12 +25,6 @@ from ._arxiv_html import (
     _arxiv_node_has_class,
     _arxiv_select,
     _arxiv_select_one,
-)
-from ._html_section_markdown import (
-    INLINE_FIGURE_ALT_ATTR,
-    INLINE_FIGURE_SRC_ATTR,
-    render_clean_text_from_html,
-    render_container_markdown,
 )
 from ._reference_doi import reference_doi_match as _reference_doi_match
 

@@ -20,19 +20,19 @@ from ..extraction.markdown_render.tables import (
     render_table_block,
 )
 from ..extraction.table_grid import TableConversionStatus
-from ..markdown.math import protect_markdown_math, restore_markdown_math
-from ..utils import normalize_text
-from ._article_markdown_xml import (
+from ..extraction.xml_nodes import (
     child_text,
     first_child,
     first_descendant,
     normalize_compact_text,
     xml_local_name,
 )
+from ..markdown.math import protect_markdown_math, restore_markdown_math
+from ..utils import normalize_text
 
 if TYPE_CHECKING:
+    from ..extraction.xml_formulas import FormulaRenderResult
     from ..models import SemanticLosses
-    from ._article_markdown_math import FormulaRenderResult
 
 
 XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
@@ -207,7 +207,7 @@ def render_inline_text(
     if element is None:
         return ""
 
-    from ._article_markdown_math import (
+    from ..extraction.xml_formulas import (
         formula_inline_markdown,
         render_inline_formula_result,
         render_mathml_formula_result,

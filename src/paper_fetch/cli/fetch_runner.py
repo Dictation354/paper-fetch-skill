@@ -7,18 +7,14 @@ import os
 import select
 import sys
 import tempfile
-import threading
 import time
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, replace
-from datetime import datetime
-from hashlib import sha256
+from concurrent.futures import Future, ThreadPoolExecutor
 from importlib import import_module
 from pathlib import Path
 from typing import Any
 from uuid import UUID
 
-from ..artifacts import ArtifactStore
 from ..auth import (
     AuthCancelledError,
     ams_auth_coordination,
@@ -28,8 +24,16 @@ from ..auth import (
     verified_ams_auth_digest,
 )
 from ..config import build_runtime_env, resolve_cli_download_dir
-from ..delivery.archive import find_archive_paper, owns_primary_file, paper_grade
-from ..delivery.batch_resume import load_resumable_record
+from ..delivery.archive import (
+    ArchiveIndex,
+)
+from ..delivery.batch import CliFetchOutcome as CliFetchOutcome
+from ..delivery.batch import build_batch_record, publish_batch, resumable_record
+from ..delivery.output import (
+    _archive_after_fetch_failure,
+    _persistent_paper,
+    deliver_output,
+)
 from ..delivery.receipts import run_receipt_directory, target_satisfied
 from ..delivery.supplementary_reuse import SupplementaryArchive
 from ..http import RequestCancelledError
@@ -38,48 +42,30 @@ from ..manifest import (
     DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
     ManifestBuilderDependencies,
     ManifestRecord,
-    ManifestResumeSource,
-    build_manifest_request_fingerprint,
-)
-from ..manifest_writer import (
-    deterministic_manifest_record_id,
-    serialize_manifest_record,
 )
 from ..providers.base import ProviderFailure
-from ..publisher_identity import doi_matches_expected, normalize_doi
 from ..reason_codes import AUTH_REQUIRED, ERROR, RATE_LIMITED
 from ..runtime import RuntimeContext
 from ..service import FetchStrategy, PaperFetchFailure, fetch_paper, resolve_paper
 from ..version import package_version
-from ..workflow.acceptance import IdentityAcceptanceStatus, evaluate_fetch_acceptance
 from ..workflow.batch_routing import (
     expected_doi_from_query,
-    fanout_batch_items,
     initial_provider_lane,
     provider_lane_from_resolved,
-    provider_lane_limit,
-    resolve_batch_item_routing,
 )
 from ..workflow.batch_runner import (
-    BatchCompletionEvent,
     BatchFailure,
     BatchItemResult,
-    BatchItemStatus,
-    run_batch,
 )
-from ..workflow.batch_session import BatchExecutionSession
+from ..workflow.batch_session import BatchExecutionSession, resolve_batch_identity
+from ..workflow.batch_session import CliBatchItem as CliBatchItem
 from ..workflow.execution_slots import profile_wait
 from ..workflow.pipeline import FetchPipeline, FetchPipelineRequest
-from ..workflow.rendering import rewrite_markdown_asset_links
-from ..workflow.rendering import (
-    save_markdown_to_disk as save_markdown_to_disk_for_target,
-)
 from ..workflow.routing import resolve_query_with_session_cache
 from .commands import (
     BatchFetchCommand,
     CliUsageError,
     FetchExecutionOptions,
-    FetchOutputConflict,
     OutputDirectoryError,
     OutputOverwriteRequired,
     SingleFetchCommand,
@@ -90,87 +76,15 @@ from .manifest_io import (
     CliManifestAttempt,
     CliManifestBuildContext,
     SingleFetchResult,
-    _aborted_error_payload,
     _build_cli_manifest_record,
     _error_payload,
-    _formatted_output_filename,
-    _manifest_request_parameters,
-    _same_output_path,
     _validate_single_manifest_target,
-    _write_cli_receipt,
     _write_single_failure_manifest,
+    emit_receipt,
     exit_code_for_batch_results,
     prepare_output_dir,
-    save_formatted_output_copy,
-    serialize_envelope,
-    write_output,
 )
 from .progress import FetchProgress, _cooperative_batch_cancel
-
-
-@dataclass(frozen=True, slots=True)
-class CliBatchItem:
-    """One 1-based CLI input plus its statically inferred scheduling lane."""
-
-    index: int
-    query: str
-    lane_key: str
-    attempt: int = 1
-    canonical_doi: str | None = None
-
-
-@dataclass(frozen=True, slots=True)
-class CliFetchOutcome:
-    """Wall-clock attempt facts retained when a batch worker fails."""
-
-    started_at: datetime
-    completed_at: datetime
-    result: SingleFetchResult | None = None
-    error: Exception | None = None
-    diagnostic_artifacts: tuple[dict[str, Any], ...] = ()
-    archive_source: tuple[ManifestRecord, Path] | None = None
-
-
-def _persistent_paper(options: FetchExecutionOptions) -> bool:
-    plan = options.output_plan
-    return (
-        options.target == "paper"
-        and plan.deliver_files
-        and (
-            plan.output_dir is not None
-            or options.preset in {"cacheable_read", "archive"}
-        )
-    )
-
-
-def _archive_after_fetch_failure(
-    options: FetchExecutionOptions,
-    output_dir: Path,
-    doi: str | None,
-    error: Exception,
-    deps: ManifestBuilderDependencies,
-) -> tuple[ManifestRecord, Path] | None:
-    if (
-        not _persistent_paper(options)
-        or options.output_plan.output_is_explicit
-        or not isinstance(error, (PaperFetchFailure, ProviderFailure))
-    ):
-        return None
-    status = error.status if isinstance(error, PaperFetchFailure) else error.code
-    observed = normalize_doi(error.doi) if isinstance(error, PaperFetchFailure) else ""
-    if (
-        status in {"identity_mismatch", "ambiguous", "request_cancelled"}
-        or (doi and observed and not doi_matches_expected(doi, observed))
-        or not (confirmed := observed or doi)
-    ):
-        return None
-    return find_archive_paper(
-        output_dir,
-        confirmed,
-        _manifest_request_parameters(options, output_dir=output_dir),
-        above_grade=0,
-        deps=deps,
-    )
 
 
 def _confirm_auth_on_stderr(prompt: str, context: RuntimeContext) -> None:
@@ -292,6 +206,7 @@ def run_single_fetch(
     context: RuntimeContext | None = None,
     auth_failures: dict[Path, Exception] | None = None,
     delivery_dir: Path | None = None,
+    archive_index: ArchiveIndex | None = None,
     deps: ManifestBuilderDependencies = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
 ) -> SingleFetchResult:
     """Run one complete fetch/output transaction in one runtime context."""
@@ -318,6 +233,7 @@ def run_single_fetch(
                 context=active_context,
                 auth_failures=auth_failures,
                 delivery_dir=delivery_dir,
+                archive_index=archive_index,
                 deps=deps,
             )
     finally:
@@ -334,6 +250,7 @@ def _run_single_fetch_with_context(
     context: RuntimeContext,
     auth_failures: dict[Path, Exception] | None = None,
     delivery_dir: Path | None = None,
+    archive_index: ArchiveIndex | None = None,
     deps: ManifestBuilderDependencies = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
 ) -> SingleFetchResult:
     plan = options.output_plan
@@ -373,173 +290,17 @@ def _run_single_fetch_with_context(
         envelope = pipeline.run(request, context=context)
     context.raise_if_cancelled()
     context.report_progress("stage", stage="writing")
-
-    archive_source = None
-    output_hashes: dict[Path, str] = {}
-    output_copy_dir = output_dir
-    write_text = None
-    if delivery_dir is not None and not plan.output_is_explicit:
-        acceptance = evaluate_fetch_acceptance(
-            envelope,
-            expected_doi=expected_doi_from_query(query),
-            asset_profile=options.asset_profile,
-            requested_outputs=compute_output_modes(plan),
-            require_local_body_assets=options.require_local_body_assets,
-            require_full_size_body_assets=options.require_full_size_body_assets,
-        )
-        doi = normalize_doi(acceptance.identity.doi)
-        grade = paper_grade(acceptance)
-        has_identity = (
-            doi and acceptance.identity.status == IdentityAcceptanceStatus.RESOLVED
-        )
-        if has_identity and grade < 2:
-            archive_source = find_archive_paper(
-                output_dir,
-                doi,
-                _manifest_request_parameters(options, output_dir=output_dir),
-                above_grade=grade,
-                deps=deps,
-            )
-        limited = not acceptance.content.has_fulltext
-        primary_name = _formatted_output_filename(
-            envelope, output_format=plan.output_format, fallback_query=query
-        )
-        if archive_source is not None:
-            output_copy_dir = delivery_dir / "attempt-output"
-
-        store = ArtifactStore.from_download_dir(output_copy_dir)
-
-        def write_archive_text(path: Path, body: str, **kwargs: Any) -> Path:
-            if not limited and has_identity and output_copy_dir == output_dir:
-                kwargs["replace_existing"] = lambda path: owns_primary_file(
-                    output_dir, path, doi, deps
-                )
-            if limited and output_copy_dir == output_dir:
-                # Preserve any published primary, including one written by a
-                # concurrent fetch after this request selected its destination.
-                kwargs["overwrite"] = False
-                try:
-                    if path.exists() or path.is_symlink():
-                        raise FileExistsError(path)
-                    written = store.write_text_file(path, body, **kwargs)
-                except FileExistsError:
-                    target = delivery_dir / "attempt-output" / primary_name
-                    rewritten = serialize_envelope(
-                        envelope,
-                        output_format=plan.output_format,
-                        markdown_override=rewrite_markdown_asset_links(
-                            envelope.markdown or "",
-                            envelope,
-                            target_path=target,
-                            render=render_options,
-                        ),
-                    )
-                    written = store.write_text_file(target, rewritten, **kwargs)
-                    body = rewritten
-            else:
-                written = store.write_text_file(path, body, **kwargs)
-            output_hashes[written] = sha256(body.encode("utf-8")).hexdigest()
-            return written
-
-        write_text = write_archive_text
-
-    saved_markdown_path = output_path = None
-    conflict = None
-    try:
-        if plan.save_markdown_to_disk:
-            context.raise_if_cancelled()
-            saved_markdown_path = save_markdown_to_disk_for_target(
-                envelope,
-                output_dir=output_copy_dir,
-                render=render_options,
-                request_label="--save-markdown",
-                overwrite=plan.overwrite,
-                commit_guard=context.commit_guard,
-                write_text=write_text,
-            )
-
-        context.raise_if_cancelled()
-        if plan.primary_output_to_output_dir or plan.save_output_copy:
-            target = output_copy_dir / _formatted_output_filename(
-                envelope, output_format=plan.output_format, fallback_query=query
-            )
-            if plan.output_format == "markdown" and _same_output_path(
-                saved_markdown_path, target
-            ):
-                output_path = target
-            else:
-                output_path = save_formatted_output_copy(
-                    envelope,
-                    output_dir=output_copy_dir,
-                    output_format=plan.output_format,
-                    render=render_options,
-                    overwrite=plan.overwrite,
-                    fallback_query=query,
-                    commit_guard=context.commit_guard,
-                    write_text=write_text,
-                )
-
-        if not plan.primary_output_to_output_dir:
-            explicit_target = Path(plan.output)
-            if not (
-                plan.output != "-"
-                and plan.output_format == "markdown"
-                and _same_output_path(saved_markdown_path, explicit_target)
-            ):
-                markdown_override = (
-                    rewrite_markdown_asset_links(
-                        envelope.markdown or "",
-                        envelope,
-                        target_path=explicit_target,
-                        render=render_options,
-                    )
-                    if plan.output != "-" and plan.output_format in {"markdown", "both"}
-                    else None
-                )
-                serialized = serialize_envelope(
-                    envelope,
-                    output_format=plan.output_format,
-                    markdown_override=markdown_override,
-                )
-                write_output(
-                    serialized,
-                    plan.output,
-                    overwrite=plan.overwrite,
-                    commit_guard=context.commit_guard,
-                )
-            if plan.output != "-":
-                output_path = explicit_target
-    except FileExistsError as exc:
-        conflict = FetchOutputConflict(
-            f"{exc}; rerun with --overwrite after reviewing the existing output"
-        )
-    return SingleFetchResult(
-        envelope=envelope,
-        output_path=output_path,
-        saved_markdown_path=saved_markdown_path,
-        conflict=conflict,
-        output_hashes=output_hashes,
-        archive_source=archive_source if conflict is None else None,
+    return deliver_output(
+        options,
+        envelope,
+        emit=sys.stdout.write,
+        query=query,
+        output_dir=output_dir,
+        context=context,
+        delivery_dir=delivery_dir,
+        deps=deps,
+        archive_index=archive_index,
     )
-
-
-def _resolve_cli_batch_item_lane(
-    item: CliBatchItem,
-    *,
-    context: RuntimeContext,
-) -> CliBatchItem:
-    token = request_cancel_check.set(context.cancel_check)
-    try:
-        context.raise_if_cancelled()
-        context.report_progress("stage", stage="identity")
-        resolved = resolve_batch_item_routing(
-            item, context=context, resolver=resolve_paper
-        )
-        context.raise_if_cancelled()
-        return resolved
-    finally:
-        context.close_browser_for_current_thread()
-        request_cancel_check.reset(token)
 
 
 def _run_batch_item(
@@ -552,6 +313,7 @@ def _run_batch_item(
     deps: ManifestBuilderDependencies,
     auth_failures: dict[Path, Exception],
     delivery_dir: Path | None,
+    archive_index: ArchiveIndex,
 ) -> CliFetchOutcome:
     started_at = deps.clock()
     token = request_cancel_check.set(context.cancel_check)
@@ -579,6 +341,7 @@ def _run_batch_item(
             context=context,
             auth_failures=auth_failures,
             delivery_dir=delivery_dir,
+            archive_index=archive_index,
             deps=deps,
         )
     except Exception as exc:  # noqa: BLE001 - every batch input gets a terminal record.
@@ -587,7 +350,7 @@ def _run_batch_item(
             completed_at=deps.clock(),
             error=exc,
             archive_source=_archive_after_fetch_failure(
-                options, output_dir, item.canonical_doi, exc, deps
+                options, output_dir, item.canonical_doi, exc, deps, archive_index
             ),
             diagnostic_artifacts=tuple(
                 dict(entry) for entry in context.diagnostic_artifacts
@@ -655,75 +418,6 @@ def _classify_batch_outcome(outcome: CliFetchOutcome) -> BatchFailure | None:
     )
 
 
-def _record_from_batch_result(
-    options: FetchExecutionOptions,
-    batch_result: BatchItemResult[CliBatchItem, CliFetchOutcome],
-    *,
-    output_dir: Path,
-    run_id: UUID,
-    tool_version: str,
-    deps: ManifestBuilderDependencies,
-) -> ManifestRecord:
-    item = batch_result.item
-    outcome = batch_result.value
-    build_context = CliManifestBuildContext(
-        options=options,
-        output_dir=output_dir,
-        run_id=run_id,
-        tool_version=tool_version,
-        deps=deps,
-    )
-    if outcome is not None:
-        return _build_cli_manifest_record(
-            build_context,
-            CliManifestAttempt(
-                index=item.index,
-                query=item.query,
-                started_at=outcome.started_at,
-                completed_at=outcome.completed_at,
-                attempt=item.attempt,
-                record_id=deterministic_manifest_record_id(
-                    run_id, index=item.index, attempt=item.attempt
-                ),
-            ),
-            result=outcome.result,
-            error=outcome.error,
-            diagnostic_artifacts=outcome.diagnostic_artifacts,
-            archive_source=outcome.archive_source,
-            aborted=batch_result.status is BatchItemStatus.CANCELLED
-            or isinstance(outcome.error, AuthCancelledError),
-        )
-
-    completed_at = deps.clock()
-    failure = batch_result.failure
-    error_payload = _aborted_error_payload(
-        reason=(
-            failure.message
-            if failure is not None
-            else "Item was not scheduled by the batch runner."
-        ),
-        code=failure.reason_code if failure is not None else ERROR,
-        retry_after_seconds=(
-            failure.retry_after_seconds if failure is not None else None
-        ),
-    )
-    return _build_cli_manifest_record(
-        build_context,
-        CliManifestAttempt(
-            index=item.index,
-            query=item.query,
-            started_at=completed_at,
-            completed_at=completed_at,
-            attempt=item.attempt,
-            record_id=deterministic_manifest_record_id(
-                run_id, index=item.index, attempt=item.attempt
-            ),
-        ),
-        error_payload=error_payload,
-        aborted=True,
-    )
-
-
 def run_batch_fetch(
     command: BatchFetchCommand,
     *,
@@ -770,32 +464,15 @@ def run_batch_fetch(
         )
         for index, query in enumerate(queries, start=1)
     ]
-    records: dict[int, ManifestRecord] = {}
-    records_lock = threading.Lock()
+    archive_index = ArchiveIndex(output_dir)
     cancel_event = progress.cancel_all
     pause_event = progress.pause_event
     assert pause_event is not None
-    profile_queue_seconds = 0.0
-    browser_execution_seconds = 0.0
-    browser_startup_seconds = 0.0
-    slot_queue_seconds = 0.0
-    duplicates_by_owner: dict[int, tuple[CliBatchItem, ...]] = {}
     archive_run_dir = (
         run_receipt_directory(output_dir, active_run_id)
         if _persistent_paper(options)
         else None
     )
-
-    def observe_browser_timing(data: Mapping[str, Any]) -> None:
-        nonlocal profile_queue_seconds, browser_execution_seconds, slot_queue_seconds
-        nonlocal browser_startup_seconds
-        with records_lock:
-            if data.get("stage") in {"executing_browser", "profile_wait_finished"}:
-                profile_queue_seconds += data["queue_seconds"]
-                slot_queue_seconds += data.get("slot_queue_seconds", 0.0)
-            elif data.get("stage") == "browser_finished":
-                browser_execution_seconds += data["execution_seconds"]
-                browser_startup_seconds += data.get("browser_startup_seconds", 0.0)
 
     with (
         RuntimeContext(
@@ -811,284 +488,110 @@ def run_batch_fetch(
             items,
             asset_profile=options.asset_profile,
             cancelled=progress.is_cancelled,
+            report=progress.emit,
+            share_navigation=options.target == "paper"
+            and options.asset_profile == "none",
             download_dir_for_item=(
                 (lambda item: archive_run_dir / str(item.index))
                 if archive_run_dir is not None and options.artifact_mode != "none"
                 else None
             ),
         )
-        item_contexts = session.contexts
-        if options.target == "paper" and options.asset_profile == "none":
-            navigation_timeouts: dict[tuple[Path, str], float] = {}
-            for item_context in item_contexts.values():
-                item_context.wiley_navigation_timeouts = navigation_timeouts
-
-        for item in items:
-
-            def report_identity(event, data, index=item.index):
-                observe_browser_timing(data)
-                progress.emit(event, index, **data)
-
-            item_contexts[item.index].progress_callback = report_identity
-
-        def close_active_contexts() -> None:
-            session.close()
-
-        def fence_active_contexts() -> None:
-            session.fence()
-
+        pending: dict[int, Future[ManifestRecord]] = {}
         try:
-            with _cooperative_batch_cancel(
-                cancel_event, close_active_contexts, pause_event=pause_event
+            with (
+                _cooperative_batch_cancel(
+                    cancel_event, session.close, pause_event=pause_event
+                ),
+                ThreadPoolExecutor(
+                    max_workers=1, thread_name_prefix="paper-delivery"
+                ) as executor,
             ):
                 progress.start()
                 if controlled:
                     progress.start_control()
 
-                parameters = _manifest_request_parameters(
-                    options, output_dir=output_dir
+                delivery = CliManifestBuildContext(
+                    options,
+                    output_dir,
+                    active_run_id,
+                    effective_tool_version,
+                    deps,
+                    archive_index,
+                    emit_receipt,
                 )
 
-                def complete_resumed(
-                    item: CliBatchItem, previous: ManifestRecord
+                def submit(
+                    item: CliBatchItem,
+                    *,
+                    result: BatchItemResult[CliBatchItem, CliFetchOutcome]
+                    | None = None,
+                    previous: ManifestRecord | None = None,
                 ) -> None:
-                    with progress.lock:
-                        if progress.is_cancelled(item.index) or pause_event.is_set():
-                            return
-                        completed_at = deps.clock()
-                        record = previous.model_copy(
-                            update={
-                                "tool_version": effective_tool_version,
-                                "run_id": active_run_id,
-                                "record_id": deterministic_manifest_record_id(
-                                    active_run_id,
-                                    index=item.index,
-                                    attempt=item.attempt,
-                                ),
-                                "index": item.index,
-                                "attempt": item.attempt,
-                                "started_at": completed_at,
-                                "completed_at": completed_at,
-                                "resumed_from": ManifestResumeSource(
-                                    run_id=previous.run_id, record_id=previous.record_id
-                                ),
-                            }
+                    def build(cancelled: bool) -> ManifestRecord:
+                        return build_batch_record(
+                            delivery,
+                            item,
+                            cancelled=cancelled,
+                            result=result,
+                            previous=previous,
                         )
-                        _write_cli_receipt(
-                            record,
-                            run_receipt_directory(output_dir, active_run_id)
-                            / str(item.index),
-                        )
-                        records[item.index] = progress.complete(
-                            item.index, lambda _: record
-                        )
+
+                    pending[item.index] = executor.submit(
+                        progress.complete, item.index, build
+                    )
 
                 if command.resume_run is not None:
                     for item in items:
                         if cancel_event.is_set() or pause_event.is_set():
                             break
-                        previous = load_resumable_record(
-                            output_dir,
-                            command.resume_run,
-                            item.index,
-                            build_manifest_request_fingerprint(
-                                {"query": item.query, "parameters": parameters}
-                            ),
-                            deps,
-                        )
-                        if previous is not None:
-                            complete_resumed(item, previous)
+                        previous = resumable_record(delivery, command.resume_run, item)
+                        if previous is not None and not pause_event.is_set():
+                            submit(item, previous=previous)
 
-                def on_identity_completion(
-                    event: BatchCompletionEvent[CliBatchItem, CliBatchItem],
-                ) -> None:
-                    if event.result.status is not BatchItemStatus.CANCELLED:
-                        return
-                    cancelled_item = event.result.item
-                    cancelled_outcome = BatchItemResult[CliBatchItem, CliFetchOutcome](
-                        index=event.result.index,
-                        item=cancelled_item,
-                        lane_key=event.result.lane_key,
-                        status=BatchItemStatus.CANCELLED,
-                        value=None,
-                        failure=event.result.failure,
-                        error=event.result.error,
-                        submitted_at=event.result.submitted_at,
-                        finished_at=event.result.finished_at,
-                    )
-                    record = progress.complete(
-                        cancelled_item.index,
-                        lambda _cancelled: _record_from_batch_result(
-                            options,
-                            cancelled_outcome,
-                            output_dir=output_dir,
-                            run_id=active_run_id,
-                            tool_version=effective_tool_version,
-                            deps=deps,
-                        ),
-                    )
-                    records[cancelled_item.index] = record
-
-                identity_queued_at = time.monotonic()
-                prepared_lanes = session.resolve_all(
-                    [item for item in items if item.index not in records],
-                    lambda item: _resolve_cli_batch_item_lane(
+                stats = session.execute(
+                    [item for item in items if item.index not in pending],
+                    resolve=lambda item: resolve_batch_identity(
                         item,
-                        context=item_contexts[item.index],
+                        resolver=resolve_paper,
+                        context=session.contexts[item.index],
                     ),
-                    max_workers=command.batch_concurrency,
-                    completion_callback=on_identity_completion,
-                    cancel_event=cancel_event,
-                    pause_event=pause_event,
-                    item_cancel_check=(
-                        (lambda item: progress.is_cancelled(item.index))
-                        if controlled
-                        else None
-                    ),
-                    cancel_escalation_callback=fence_active_contexts,
-                )
-                logical_items = [
-                    result.value if result.value is not None else result.item
-                    for result in prepared_lanes.results
-                    if result.item.index not in records
-                ]
-                scheduled_items, duplicates_by_owner = session.group(logical_items)
-
-                # The AMS lane serializes access to this batch's profile failures.
-                auth_failures: dict[Path, Exception] = {}
-
-                for owner in scheduled_items:
-                    group = fanout_batch_items(owner, duplicates_by_owner)
-                    indexes = tuple(entry.index for entry in group)
-                    active_context = item_contexts[owner.index]
-
-                    def report(
-                        event: str,
-                        data: Mapping[str, Any],
-                        indexes: tuple[int, ...] = indexes,
-                    ) -> None:
-                        observe_browser_timing(data)
-                        for index in indexes:
-                            if not progress.is_cancelled(index):
-                                progress.emit(event, index, **data)
-
-                    active_context.progress_callback = report
-                    for index in indexes:
-                        progress.emit("stage", index, stage="queued")
-
-                def on_completion(
-                    event: BatchCompletionEvent[CliBatchItem, CliFetchOutcome],
-                ) -> None:
-                    for fanout_result in session.fanout(event.result):
-                        fanout_item = fanout_result.item
-
-                        def build(
-                            cancelled: bool,
-                            selected: BatchItemResult[
-                                CliBatchItem, CliFetchOutcome
-                            ] = fanout_result,
-                        ) -> ManifestRecord:
-                            if cancelled:
-                                selected = replace(
-                                    selected,
-                                    status=BatchItemStatus.CANCELLED,
-                                    value=None,
-                                    failure=BatchFailure(
-                                        reason_code="request_cancelled",
-                                        message="Request cancelled.",
-                                        cancelled=True,
-                                    ),
-                                )
-                            return _record_from_batch_result(
-                                options,
-                                selected,
-                                output_dir=output_dir,
-                                run_id=active_run_id,
-                                tool_version=effective_tool_version,
-                                deps=deps,
-                            )
-
-                        record = progress.complete(fanout_item.index, build)
-                        with records_lock:
-                            records[fanout_item.index] = record
-
-                fetch_queued_at = time.monotonic()
-                run_result = run_batch(
-                    scheduled_items,
-                    lambda item: _run_batch_item(
+                    fetch=lambda item: _run_batch_item(
                         item,
                         options=options,
                         output_dir=output_dir,
                         runtime_env=runtime_env,
-                        context=item_contexts[item.index],
+                        context=session.contexts[item.index],
                         deps=deps,
-                        auth_failures=auth_failures,
+                        auth_failures=session.auth_failures,
+                        archive_index=archive_index,
                         delivery_dir=archive_run_dir / str(item.index)
                         if archive_run_dir is not None
                         else None,
                     ),
+                    classify=_classify_batch_outcome,
+                    complete=lambda result: submit(result.item, result=result),
                     max_workers=command.batch_concurrency,
-                    lane_key=lambda item: item.lane_key,
-                    lane_limits=lambda lane: provider_lane_limit(
-                        lane,
-                        global_limit=command.batch_concurrency,
-                    ),
-                    completion_callback=on_completion,
-                    result_classifier=_classify_batch_outcome,
                     cancel_event=cancel_event,
                     pause_event=pause_event,
-                    item_cancel_check=(
-                        (lambda item: item_contexts[item.index].cancelled)
-                        if controlled
-                        else None
-                    ),
-                    cancel_escalation_callback=fence_active_contexts,
+                    controlled=controlled,
                 )
+                for index, future in pending.items():
+                    try:
+                        future.result()
+                    except Exception as exc:
+                        raise OutputDirectoryError(
+                            f"could not build complete batch results: index {index}: {exc}"
+                        ) from exc
         finally:
-            close_active_contexts()
-
-    if run_result.callback_failures:
-        details = "; ".join(
-            f"index {scheduled_items[failure.source_index].index}: {failure.message}"
-            for failure in run_result.callback_failures
-        )
-        raise OutputDirectoryError(f"could not build complete batch results: {details}")
-    if len(records) != len(queries):
-        raise OutputDirectoryError("batch runner did not produce one result per input")
-    ordered_records = [records[index] for index in sorted(records)]
-    body = "".join(
-        f"{serialize_manifest_record(record)}\n" for record in ordered_records
-    )
-    try:
-        ArtifactStore.from_download_dir(output_dir).write_text_file(
-            requested_results_path,
-            body,
-            overwrite=overwrite,
-        )
-    except FileExistsError as exc:
-        raise OutputOverwriteRequired(
-            f"refusing to overwrite existing batch results: {requested_results_path}; "
-            "pass a new --batch-results path or rerun with --overwrite"
-        ) from exc
-    fanout_indexes = {
-        item.index for duplicates in duplicates_by_owner.values() for item in duplicates
-    }
-    scheduler_queue_seconds = sum(
-        result.submitted_at - queued_at
-        for batch, queued_at in (
-            (prepared_lanes, identity_queued_at),
-            (run_result, fetch_queued_at),
-        )
-        for result in batch.results
-        if result.submitted_at is not None and result.item.index not in fanout_indexes
+            session.close()
+    ordered_records = publish_batch(
+        delivery, requested_results_path, progress.terminal, len(queries)
     )
     progress.emit(
         "run_finished",
         0,
-        scheduler_queue_seconds=scheduler_queue_seconds + slot_queue_seconds,
-        profile_queue_seconds=profile_queue_seconds,
-        browser_execution_seconds=browser_execution_seconds,
-        browser_startup_seconds=browser_startup_seconds,
+        **stats,
         batch_results_path=str(requested_results_path.resolve()),
     )
     return exit_code_for_batch_results(ordered_records)
@@ -1172,14 +675,16 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
                     delivery_dir=delivery_dir,
                     deps=manifest_deps,
                 )
-        with progress.lock:
-            if progress.is_cancelled(1):
+
+        def complete_single(cancelled: bool) -> ManifestRecord:
+            if cancelled:
                 raise RequestCancelledError("Request cancelled.")
             if command.manifest and result.conflict is None:
                 _validate_single_manifest_target(command.manifest, result)
-            record = _build_cli_manifest_record(
+            return _build_cli_manifest_record(
                 CliManifestBuildContext(
                     options=options,
+                    emit_receipt=emit_receipt,
                     output_dir=output_dir,
                     run_id=manifest_run_id,
                     tool_version=manifest_tool_version,
@@ -1196,7 +701,8 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
                 if result.conflict is None
                 else None,
             )
-            progress.complete(1, lambda _cancelled: record)
+
+        record = progress.complete(1, complete_single)
         if result.conflict is not None:
             sys.stderr.write(
                 json.dumps(_error_payload(result.conflict), ensure_ascii=False) + "\n"

@@ -15,6 +15,71 @@ from tests.golden_criteria import golden_criteria_scenario_asset
 from tests.support._paper_fetch_support import RecordingTransport
 from tests.support.transport import RecordedStreamTransport
 
+AMAZON_TITLE = "Critical transitions in the Amazon forest system"
+CROSSREF_WORKS = "https://api.crossref.org/works"
+
+
+def _works(*items):
+    return {
+        "status_code": 200,
+        "url": CROSSREF_WORKS,
+        "body": json.dumps({"message": {"items": items}}).encode(),
+    }
+
+
+@pytest.mark.parametrize("empty", [False, True])
+def test_second_title_search_recovers_amazon_paper(empty):
+    unrelated = {"DOI": "10.1000/a", "title": ["Other forest systems"]}
+    match = {"DOI": "10.1038/s41586-023-06970-0", "title": [AMAZON_TITLE]}
+    transport = RecordingTransport(
+        {
+            ("GET", CROSSREF_WORKS): [
+                _works() if empty else _works(unrelated),
+                _works(match, {**match, "DOI": match["DOI"].upper()}),
+            ]
+        }
+    )
+    result = resolve_query.resolve_query(AMAZON_TITLE, transport=transport)
+    assert result.doi == match["DOI"]
+    assert result.confidence == 1
+    first, second = [call["query"] for call in transport.calls]
+    assert first["query.bibliographic"] == second["query.title"] == AMAZON_TITLE
+    assert first["rows"] == "5" and second["rows"] == "20"
+    assert "query.bibliographic" not in second
+
+
+def test_second_title_search_keeps_first_record_and_best_five():
+    first = {"DOI": "10.1000/a", "title": ["Other forest systems"]}
+    matches = [
+        {"DOI": f"10.1000/{key}", "title": [AMAZON_TITLE], "container-title": ["J"]}
+        for key in "Abcdefg"
+    ]
+    transport = RecordingTransport(
+        {("GET", CROSSREF_WORKS): [_works(first), _works(*matches)]}
+    )
+    result = resolve_query.resolve_query(AMAZON_TITLE, transport=transport)
+    assert result.doi is None
+    assert [item["doi"] for item in result.candidates] == [
+        f"10.1000/{key}" for key in "bcdef"
+    ]
+
+
+def test_second_title_search_failure_and_cancellation():
+    first = _works({"DOI": "10.1000/a", "title": ["Other forest systems"]})
+
+    def resolve(response, error):
+        transport = RecordingTransport({("GET", CROSSREF_WORKS): [response, error]})
+        return resolve_query.resolve_query(AMAZON_TITLE, transport=transport)
+
+    result = resolve(first, RequestFailure(503, "unavailable"))
+    assert result.doi is None
+    assert [item["doi"] for item in result.candidates] == ["10.1000/a"]
+    with pytest.raises(ProviderFailure, match="unavailable") as exc:
+        resolve(_works(), RequestFailure(503, "unavailable"))
+    assert exc.value.diagnostics.http_status == 503
+    with pytest.raises(RequestCancelledError):
+        resolve(first, RequestCancelledError())
+
 
 @pytest.mark.parametrize(
     ("html_title", "title", "interstitial"),
@@ -608,6 +673,7 @@ class ResolveQueryTests(unittest.TestCase):
         self.assertEqual(result.query_kind, "title")
         self.assertEqual(result.doi, "10.1016/test")
         self.assertEqual(result.provider_hint, "elsevier")
+        self.assertEqual(len(transport.calls), 1)
         self.assertGreaterEqual(result.confidence, 0.9)
         self.assertEqual(result.candidates, [])
         self.assertEqual(

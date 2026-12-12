@@ -9,6 +9,7 @@ from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..extraction.html.signals import HtmlExtractionFailure
+from ..extraction.markdown_render.sections import source_selector
 from ..formula.validation import capture_formula_diagnostics
 from ..markdown.images import render_markdown_image
 from ..models import Section, SemanticLosses
@@ -17,7 +18,6 @@ from ..quality.html_availability import (
     HtmlQualityAssessor,
     require_source_html_fulltext,
 )
-from ._html_section_markdown import source_selector
 from .atypon_browser_workflow.formulas import (
     _normalize_display_formula_blocks,
     _normalize_inline_formula_image_nodes,
@@ -252,7 +252,7 @@ def _prepare_scopes(scope: Tag, soup: BeautifulSoup) -> None:
 
 
 def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
-    from ._html_section_markdown import (
+    from ..extraction.markdown_render.sections import (
         contributor_card_fields,
         link_contributor_footnotes,
         mark_source_selectors,

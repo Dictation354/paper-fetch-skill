@@ -9,9 +9,13 @@ from typing import Any
 from ..extraction.citation_anchors import looks_like_reference_href
 from ..utils import normalize_text
 from .inline_spacing import normalize_inline_sup_sub_tag_bodies
+from .inline_tokens import (
+    NUMERIC_CITATION_SENTINEL_PREFIX,
+    inline_markdown_tokens,
+    render_inline_tokens,
+)
 from .math import DOLLAR_MATH_MARKDOWN_PATTERN
 
-NUMERIC_CITATION_SENTINEL_PREFIX = "@@PF_CITE:"
 NUMERIC_CITATION_SENTINEL_PATTERN = re.compile(r"@@PF_CITE:(?P<payload>[^@\n]+)@@")
 INLINE_TOKEN_MARKER_PATTERN = re.compile(
     rf"{re.escape(NUMERIC_CITATION_SENTINEL_PREFIX)}|</?(?:sub|sup)\b|<br\s*/?>",
@@ -81,7 +85,6 @@ def _coalesce_sentinel_run(text: str) -> str:
 
 
 def _normalize_inline_token_lines(text: str) -> str:
-    from ..extraction.html.inline import inline_markdown_tokens, render_inline_tokens
 
     def normalize_part(part: str) -> str:
         lines = part.splitlines(keepends=True)

@@ -9,6 +9,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable, Iterator
+from concurrent.futures import Future
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -16,6 +17,24 @@ from uuid import UUID
 from ..manifest import ManifestRecord
 from ..manifest_writer import serialize_manifest_record
 from ..models import TRUNCATION_WARNING
+
+
+def _terminal_scope(acceptance: dict[str, Any]) -> str:
+    if acceptance.get("target") != "supplementary":
+        content = acceptance["content"]
+        if content["has_fulltext"]:
+            return "fulltext"
+        return "abstract_only" if content["has_abstract"] else "metadata_only"
+
+    materials = acceptance["asset"].get("supplementary")
+    if not materials or (not materials["discovered"] and not materials["failed"]):
+        return "supplementary"
+    if materials["operation"] == "index":
+        return f"supplementary operation=index discovered={materials['discovered']}"
+    scope = f"supplementary assets={materials['local']}/{materials['discovered']}"
+    if materials["failed"]:
+        scope += f" failed={materials['failed']}"
+    return scope
 
 
 class FetchProgress:
@@ -38,6 +57,8 @@ class FetchProgress:
         self.pause_event = threading.Event() if batch else None
         self.cancelled: set[int] = set()
         self.terminal: dict[int, ManifestRecord] = {}
+        self._delivering: dict[int, Future[ManifestRecord]] = {}
+        self._deferred: dict[int, int] = {}
         self.count = count
         # Control and completion must agree on exactly one terminal outcome.
         # The same lock keeps concurrent stderr events whole and flushed.
@@ -92,14 +113,7 @@ class FetchProgress:
                 elif event == "terminal":
                     record = data["record"]
                     acceptance = record["acceptance"]
-                    content = acceptance["content"]
-                    scope = (
-                        "fulltext"
-                        if content["has_fulltext"]
-                        else "abstract_only"
-                        if content["has_abstract"]
-                        else "metadata_only"
-                    )
+                    scope = _terminal_scope(acceptance)
                     detail = f"{record['record_status']} acceptance={acceptance['overall']} scope={scope}"
                     if TRUNCATION_WARNING in record["warnings"]:
                         detail += " truncated"
@@ -139,15 +153,29 @@ class FetchProgress:
         with self.lock:
             if index in self.terminal:
                 return self.terminal[index]
-            record = build(self.is_cancelled(index))
-            if index not in self.terminal:
-                self.terminal[index] = record
-                self.emit(
-                    "terminal",
-                    index,
-                    record=json.loads(serialize_manifest_record(record)),
-                )
-            return record
+            pending = self._delivering.get(index)
+            if pending is None:
+                future: Future[ManifestRecord] = Future()
+                self._delivering[index] = future
+                cancelled = self.is_cancelled(index)
+        if pending is not None:
+            return pending.result()
+        try:
+            record = build(cancelled)
+            payload = json.loads(serialize_manifest_record(record))
+        except BaseException as exc:
+            with self.lock:
+                del self._delivering[index]
+                future.set_exception(exc)
+            raise
+        with self.lock:
+            del self._delivering[index]
+            self.terminal[index] = record
+            future.set_result(record)
+            self.emit("terminal", index, record=payload)
+            for _ in range(self._deferred.pop(index, 0)):
+                self.emit("cancel_response", index, status="already_finished")
+        return record
 
     def control(self, value: object) -> None:
         with self.lock:
@@ -184,6 +212,9 @@ class FetchProgress:
                 else:
                     self.pause_event.set()
                     self.emit(response, 0, status="pausing")
+                return
+            if index in self._delivering:
+                self._deferred[index] = self._deferred.get(index, 0) + 1
                 return
             if index is None:
                 self.cancel_all.set()

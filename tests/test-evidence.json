@@ -1,6 +1,12 @@
 {
   "version": 2,
   "modules": {
+    "tests/unit/test_architecture.py": {
+      "default": {
+        "kind": "infrastructure",
+        "scope": "Static module dependencies and shared rendering cycles."
+      }
+    },
     "tests/unit/test_html_access_source_context.py": {
       "default": {
         "kind": "mechanism",

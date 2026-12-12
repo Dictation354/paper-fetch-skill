@@ -109,6 +109,13 @@ class SharedRuntimeResources:
 
 
 @dataclass
+class BatchProviderState:
+    wiley_navigation_timeouts: dict[tuple[Path, str], float] = field(
+        default_factory=dict
+    )
+
+
+@dataclass
 class RuntimeContext:
     """Holds runtime dependencies shared across service, workflow, and adapters."""
 
@@ -130,9 +137,7 @@ class RuntimeContext:
     deadline_monotonic: float | None = None
     browser_deadline_monotonic: float | None = None
     browser_execution_started_at: float | None = None
-    wiley_navigation_timeouts: dict[tuple[Path, str], float] | None = field(
-        default=None, init=False, repr=False
-    )
+    batch_providers: BatchProviderState | None = field(default=None, repr=False)
     _parse_cache_lock: threading.RLock = field(
         default_factory=threading.RLock, init=False, repr=False
     )
@@ -231,6 +236,8 @@ class RuntimeContext:
         artifact_mode: ArtifactMode | object = RUNTIME_UNSET,
         asset_profile: str | None = None,
         cancel_check: Callable[[], bool] | None | object = RUNTIME_UNSET,
+        progress_callback: Callable[[str, dict[str, Any]], None] | None = None,
+        batch_providers: BatchProviderState | None = None,
     ) -> RuntimeContext:
         """Create an item-local context while reusing the shared HTTP transport.
 
@@ -264,6 +271,8 @@ class RuntimeContext:
             artifact_mode=resolved_artifact_mode,
             asset_profile=asset_profile,
             cancel_check=resolved_cancel_check,
+            progress_callback=progress_callback,
+            batch_providers=batch_providers,
         )
         child._resources = self._resources
         child._inherited_fetch_browser_preparation = (

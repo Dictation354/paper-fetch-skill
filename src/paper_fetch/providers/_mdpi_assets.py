@@ -15,6 +15,7 @@ from ..extraction.html.assets import (
 )
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.signals import HtmlExtractionFailure
+from ..extraction.markdown_render.sections import source_selector
 from ..mdpi_url import is_mdpi_url
 from ..models.markdown import (
     image_reference_candidates,
@@ -22,7 +23,6 @@ from ..models.markdown import (
     iter_markdown_images,
 )
 from ..utils import extend_unique, normalize_text
-from ._html_section_markdown import source_selector
 from ._mdpi_dom import (
     MDPI_NOISE_PROFILE,
     _mark_article_regions,

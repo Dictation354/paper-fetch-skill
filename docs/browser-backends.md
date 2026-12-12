@@ -2,7 +2,7 @@
 
 Linux 和 Windows x86_64 上的 AMS 默认使用 Byparr。macOS 和 ARM 上的 AMS 以及其他出版社使用 Scrapling Chromium。稳定版安装包使用其 Release 标签对应的实现。
 
-`browser` 和 `full` 安装 Scrapling 0.5.3、Patchright 1.64.4 和 Playwright 1.65.3。Linux 和 Windows x86_64 同时安装 `invisible-playwright==0.62.0` 和 `invisible-core==72.86.0`。
+`browser` 和 `full` 安装 Scrapling 0.5.3、Patchright 1.64.4 和 Playwright 1.66.0。Linux 和 Windows x86_64 同时安装 `invisible-playwright==0.63.1` 和 `invisible-core==73.87.0`。
 
 ## Scrapling Chromium
 
@@ -10,7 +10,7 @@ Linux 和 Windows x86_64 上的 AMS 默认使用 Byparr。macOS 和 ARM 上的 A
 
 ## Byparr
 
-Byparr 使用 Invisible 的原生 Firefox 持久上下文。引擎按锁定版本准备，使用系统用户缓存或 `INVISIBLE_PLAYWRIGHT_CACHE_DIR`。可运行 `python -m invisible_playwright fetch` 预置引擎及 Firefox 证书数据。InvisiblePlaywright 0.62.0 已移除 `INVPW_TRUE_HEADLESS`，启动前需从环境中取消设置该变量。站点要求验证时，页面或下载仍按项目的阻塞规则处理，可通过 `paper-fetch auth ams` 在窗口中人工完成验证。
+Byparr 使用 Invisible 的原生 Firefox 持久上下文。引擎按锁定版本准备，使用系统用户缓存或 `INVISIBLE_PLAYWRIGHT_CACHE_DIR`。可运行 `python -m invisible_playwright fetch` 预置引擎及 Firefox 证书数据。InvisiblePlaywright 已移除 `INVPW_TRUE_HEADLESS`，启动前需从环境中取消设置该变量。站点要求验证时，页面或下载仍按项目的阻塞规则处理，可通过 `paper-fetch auth ams` 在窗口中人工完成验证。
 
 ## 选择与配置
 

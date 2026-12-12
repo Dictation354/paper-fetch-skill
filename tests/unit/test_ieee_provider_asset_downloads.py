@@ -5,7 +5,7 @@ from paper_fetch.providers import (
     _ieee_asset_recovery,
     _ieee_supplementary,
 )
-from paper_fetch.providers.browser_runtime import html_fetcher as _browser_html_fetcher
+from paper_fetch.providers.browser_runtime import html_page
 from paper_fetch.providers.browser_workflow.asset_download import (
     BrowserAssetDownloadPlan,
     BrowserAssetRecoveryContext,
@@ -675,7 +675,7 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
         )
 
     @mock.patch.object(
-        _browser_html_fetcher,
+        html_page,
         "open_browser_context",
         side_effect=RuntimeError("Mock browser unavailable"),
     )

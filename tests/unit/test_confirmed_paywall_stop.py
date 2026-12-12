@@ -14,6 +14,7 @@ from paper_fetch.providers.base import (
     ProviderFailure,
     RawFulltextPayload,
 )
+from paper_fetch.providers.browser_runtime import html_candidate, html_page
 from paper_fetch.providers.wiley import WileyClient
 from paper_fetch.quality.access_boundary import (
     CONFIRMED_PAYWALL,
@@ -394,11 +395,11 @@ def test_browser_candidate_loop_closes_page_before_preparation_or_next_url(tmp_p
     )
     with (
         mock.patch.object(
-            html_fetcher, "open_browser_context", return_value=(None, context)
+            html_page, "open_browser_context", return_value=(None, context)
         ),
-        mock.patch.object(html_fetcher, "wait_for_browser_html_readiness"),
+        mock.patch.object(html_candidate, "wait_for_browser_html_readiness"),
         mock.patch.object(
-            html_fetcher,
+            html_page,
             "_prepare_provider_browser_page",
             side_effect=AssertionError("Page expansion after gate"),
         ) as prepare,

@@ -29,15 +29,8 @@ from ..extraction.markdown_render.formulas import (
     normalize_tex_formula_text,
     render_html_formula_container,
     render_html_mathml_node,
-    render_inline_latex_markdown,
 )
-from ..formula.convert import normalize_latex
-from ..formula.validation import capture_formula_diagnostics, formula_document
-from ..models import AssetProfile, Section, SemanticLosses
-from ..publisher_identity import extract_doi, normalize_doi
-from ..utils import normalize_text
-from ._html_references import _reference_doi, citation_meta_fields
-from ._html_section_markdown import (
+from ..extraction.markdown_render.sections import (
     mark_source_selectors,
     render_clean_text_from_html,
     render_retained_text_from_html,
@@ -46,6 +39,13 @@ from ._html_section_markdown import (
     source_section_payload,
     source_selector,
 )
+from ..formula.convert import normalize_latex
+from ..formula.validation import capture_formula_diagnostics, formula_document
+from ..markdown.math import render_inline_latex_markdown
+from ..models import AssetProfile, Section, SemanticLosses
+from ..publisher_identity import extract_doi, normalize_doi
+from ..utils import normalize_text
+from ._html_references import _reference_doi, citation_meta_fields
 from ._silverchair_authors import author_card_sections
 from ._silverchair_figures import reconcile_figure_viewers
 from ._silverchair_tables import reconcile_table_viewers

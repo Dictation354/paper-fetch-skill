@@ -16,6 +16,13 @@ Provider 必须返回现有 typed payload，并让统一 acceptance 决定最终
 
 catalog 只加载固定清单的静态定义并检查冲突。runtime bundle 在 provider 首次使用时加载和缓存，registry 隔离选中实现的导入或 client 构造失败；`provider_bundle()`、模块的 `PROVIDER_BUNDLE` 和原 client 导入入口继续可用。`ProviderSpec` 只保存可描述的 catalog 事实，运行 callable 不进入 CLI provider catalog 或其它公开序列化 payload。
 
+专属行为由提供方声明，共享流程负责应用策略。
+
+- `ProviderDefinition` 的 `dedicated_landing_probe` 配合 `LandingProbeProvider.probe_landing()` 提供落地页标题和 PDF 地址。调度与会话缓存由 workflow 管理。
+- `article_api` 限定官方全文 API 的主机和路径前缀，`attached_supplementary` 标记全资产请求中需验收随文附件的来源。共享层判定访问权限并统一验收。
+- `AvailabilityPolicy` 可提供落地页身份信号、已确认正文的适用条件和正文根节点空缺证据。共享层继续核对请求身份、访问证据和正文结构。
+- `ProviderBundle.propagate_failure` 声明需立即上报的失败条件，`terminal_error_category` 声明需带上当前 trace 和 warnings 终止的错误类别。Provider 负责返回事实，`workflow.fulltext` 保持失败映射、内容优先级和 fallback 顺序。
+
 访问受限、challenge、正文不足、非 PDF wrapper 和身份不匹配必须 fail closed。敏感 header、cookie、token、带签名 URL 和本地凭据路径不得写入 fixture、artifact 或诊断文本。
 
 正文请求的 `HttpRequestPolicy.body_access_provider` 默认为 `None`，由既有请求策略编译器为 HTML/XML/PDF route 赋值；手写正文策略需显式设置。它在 HTTP 失败重试前启用访问检查，不从 cooldown 字符串推断 provider，资产及 metadata 请求保持默认。付费墙选择器与信号放在 provider 的 `AvailabilityPolicy`，检测只产生证据；受限结果由现有 provider 结果层组装。正文检测输入不变时复用检查，组装后新增 diagnostics 仍必须验证。

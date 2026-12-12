@@ -16,6 +16,7 @@ from paper_fetch.providers.browser_runtime import (
     BrowserHtmlReadiness,
     BrowserRuntimeConfig,
     BrowserRuntimeFailure,
+    html_page,
 )
 from paper_fetch.providers.browser_runtime import (
     html_fetcher as fetcher,
@@ -101,7 +102,7 @@ def test_ready_html_snapshot_keeps_delayed_body_math_and_prepared_references(
         "**/*", lambda route: route.fulfill(body=html, content_type="text/html")
     )
     monkeypatch.setattr(
-        fetcher, "open_browser_context", lambda *_a, **_k: (None, context)
+        html_page, "open_browser_context", lambda *_a, **_k: (None, context)
     )
     # Use the actual routed page, while allowing the fetcher to own its lifecycle.
     monkeypatch.setattr(context, "new_page", lambda: page)
@@ -115,7 +116,7 @@ def test_ready_html_snapshot_keeps_delayed_body_math_and_prepared_references(
         snapshots.append(result)
         return result
 
-    monkeypatch.setattr(fetcher, "_main_context_html_snapshot", record_snapshot)
+    monkeypatch.setattr(html_page, "_main_context_html_snapshot", record_snapshot)
     with mock.patch.object(
         page._impl_obj, "content", side_effect=AssertionError("utility capture used")
     ):
@@ -205,7 +206,7 @@ def test_wiley_information_is_completed_before_the_rendered_snapshot(
         "**/*", lambda route: route.fulfill(body=html, content_type="text/html")
     )
     monkeypatch.setattr(
-        fetcher, "open_browser_context", lambda *_a, **_k: (None, context)
+        html_page, "open_browser_context", lambda *_a, **_k: (None, context)
     )
     monkeypatch.setattr(context, "new_page", lambda: page)
     messages = []
@@ -286,7 +287,7 @@ def test_snapshot_navigation_race_falls_back_to_current_native_document(
         ),
     )
     monkeypatch.setattr(
-        fetcher, "open_browser_context", lambda *_a, **_k: (None, context)
+        html_page, "open_browser_context", lambda *_a, **_k: (None, context)
     )
     monkeypatch.setattr(context, "new_page", lambda: page)
     evaluate = page._impl_obj.evaluate
@@ -351,17 +352,17 @@ def test_ready_snapshot_preserves_access_boundaries(
         "**/*", lambda route: route.fulfill(body=html, content_type="text/html")
     )
     monkeypatch.setattr(
-        fetcher, "open_browser_context", lambda *_a, **_k: (None, context)
+        html_page, "open_browser_context", lambda *_a, **_k: (None, context)
     )
     monkeypatch.setattr(context, "new_page", lambda: page)
     with (
         mock.patch.object(
-            fetcher,
+            html_page,
             "_prepare_provider_browser_page",
             wraps=fetcher._prepare_provider_browser_page,
         ) as prepare,
         mock.patch.object(
-            fetcher,
+            html_page,
             "_main_context_html_snapshot",
             wraps=fetcher._main_context_html_snapshot,
         ) as capture,
@@ -428,7 +429,7 @@ def test_article_summary_access_words_do_not_block_before_body_readiness(
         "**/*", lambda route: route.fulfill(body=html, content_type="text/html")
     )
     monkeypatch.setattr(
-        fetcher, "open_browser_context", lambda *_a, **_k: (None, context)
+        html_page, "open_browser_context", lambda *_a, **_k: (None, context)
     )
     monkeypatch.setattr(context, "new_page", lambda: page)
     result = fetcher.fetch_browser_html(

@@ -314,7 +314,7 @@ def validate_contract(
     pinned = {
         Requirement("scrapling[fetchers]==0.5.3"),
         Requirement("patchright==1.64.4"),
-        Requirement("playwright==1.65.3"),
+        Requirement("playwright==1.66.0"),
     }
     try:
         declared = {

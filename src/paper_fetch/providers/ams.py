@@ -7,6 +7,7 @@ import urllib.parse
 from collections.abc import Mapping
 from typing import Any
 
+from ..browser_runtime_policy import selected_backend
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
     AMS_SITE_RULE_OVERRIDES,
@@ -23,6 +24,7 @@ from ..reason_codes import (
     AUTH_REQUIRED,
     NO_ACCESS,
     NO_RESULT,
+    NOT_CONFIGURED,
     PUBLISHER_PAYWALL,
 )
 from ..utils import extend_unique, normalize_text
@@ -181,7 +183,14 @@ class AmsClient(browser_workflow.BrowserWorkflowClient):
         return candidates
 
 
+def _propagate_failure(exc: ProviderFailure, env: Mapping[str, str]) -> bool:
+    return exc.code == AUTH_REQUIRED or (
+        exc.code == NOT_CONFIGURED and selected_backend(env, provider="ams") == "byparr"
+    )
+
+
 PROVIDER_BUNDLE = ProviderBundle(
+    propagate_failure=_propagate_failure,
     browser_asset_policy=BrowserAssetPolicy(click_supplements=True),
     client_factory=AmsClient,
     catalog=_PROVIDER_SPEC,

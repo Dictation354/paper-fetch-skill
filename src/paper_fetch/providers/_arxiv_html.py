@@ -13,15 +13,7 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup, Tag
 
 from ..common_patterns import WORD_TOKEN_PATTERN
-from ..formula.validation import formula_diagnostics, formula_document
-from ..metadata.types import ProviderMetadata
-from ..models import Section
-from ..models.markdown import normalize_markdown_text
-from ..quality.html_availability import assess_html_fulltext_availability
-from ..reason_codes import NO_RESULT
-from ..utils import normalize_text
-from ._arxiv_parsing import ARXIV_HTML_PARSER
-from ._html_section_markdown import (
+from ..extraction.markdown_render.sections import (
     INLINE_FIGURE_ALT_ATTR,
     INLINE_FIGURE_SRC_ATTR,
     mark_source_selectors,
@@ -31,6 +23,14 @@ from ._html_section_markdown import (
     source_section_payload,
     source_selector,
 )
+from ..formula.validation import formula_diagnostics, formula_document
+from ..metadata.types import ProviderMetadata
+from ..models import Section
+from ..models.markdown import normalize_markdown_text
+from ..quality.html_availability import assess_html_fulltext_availability
+from ..reason_codes import NO_RESULT
+from ..utils import normalize_text
+from ._arxiv_parsing import ARXIV_HTML_PARSER
 from .base import ProviderFailure
 
 MIN_HTML_MARKDOWN_WORDS = 500
