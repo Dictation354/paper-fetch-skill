@@ -238,8 +238,10 @@ def test_reference_numbers_are_shared_by_extraction_and_article_without_year_cou
 
 @pytest.mark.parametrize("label", ["(1)", "1.", "a)", "•"])
 def test_list_label_first_paragraph_and_nested_blocks(label):
+    from paper_fetch.extraction.markdown_render.sections import (
+        render_container_markdown,
+    )
     from paper_fetch.models.markdown import normalize_markdown_text
-    from paper_fetch.providers._html_section_markdown import render_container_markdown
     from tests.support.markdown_lists import ancestor, inline_text, markdown_tree
 
     soup = BeautifulSoup(

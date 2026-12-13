@@ -78,7 +78,7 @@ def test_scrapling_navigation_via_cli(tmp_path, provider, doi):
         command.extend(
             ["--require-local-body-assets", "--require-full-size-body-assets"]
         )
-    # The single-fetch CLI does not use the MCP result cache. A new subprocess,
+    # A new subprocess,
     # empty output directory and fresh provider state force actual acquisition.
     (output / "request.json").write_text(
         json.dumps(

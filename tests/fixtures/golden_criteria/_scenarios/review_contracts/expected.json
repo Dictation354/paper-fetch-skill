@@ -5635,8 +5635,8 @@
         "formulas": 3159,
         "inline": 3122,
         "display": 37,
-        "container_sha256": "5c52b48ed205908093a32bbbe789910ddd57e219800d02b45cfa1a49834fc4b7",
-        "baseline_sha256": "94f5d9d36877d11b62cc94c240681d4050648eec3371351a1495db9d7e2e474e"
+        "container_sha256": "7cec1e0cc62d231918f433f6dad59da1c0794ed62b91b6b1cd1748f5d92815c5",
+        "baseline_sha256": "c486569be42ba6a9988af87261de6b75798707f6c4fc19221a16157c53a02447"
       }
     },
     "10.48550_arxiv.2605.06556v1": {
@@ -5754,7 +5754,8 @@
         "formulas": 1252,
         "inline": 1123,
         "display": 129,
-        "container_sha256": "27379a33e8585b7958e5ea0c3f77d27379bc4984fe1b81bb8311350f7fcb6c31",
+        "container_sha256": "a8bce4fb5a13d6a57add146b83b42cc689a098b6059bdc7e5daad2e33028f207",
+        "baseline_container_sha256": "27379a33e8585b7958e5ea0c3f77d27379bc4984fe1b81bb8311350f7fcb6c31",
         "baseline_sha256": "b6e15019782700bf7711fadf89d8c329a3e376dfe06330642f1e54d3abf51cf0",
         "baseline_path": "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06556v1/derived/review-2026-10-22/extracted.md"
       }
@@ -5839,7 +5840,8 @@
         "formulas": 347,
         "inline": 327,
         "display": 20,
-        "container_sha256": "a8772b49fcc2607c3d1e408846c2763e1966186fd7806938cd001da0e022b504",
+        "container_sha256": "b1ba6f509edeb8b7e61e0e930b68cf98a3e627dd8d57ded743359ff4abf055b1",
+        "baseline_container_sha256": "a8772b49fcc2607c3d1e408846c2763e1966186fd7806938cd001da0e022b504",
         "baseline_sha256": "5743b9a57c6d08bbaeb442c04fa355caa37139dd07a3cf531a0e25bb83ccda68",
         "baseline_path": "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06598v1/derived/review-2026-10-22/extracted.md"
       }
@@ -6006,7 +6008,8 @@
         "formulas": 123,
         "inline": 117,
         "display": 6,
-        "container_sha256": "463c0d1d1e2f22e4b8dd4320f9501777c45b42d2ddb364bb4f512d91b1b97dc1",
+        "container_sha256": "da6c8722e15efd06596d922f02056d7a5a8ac07a368122b25751d9ec6a25f7c9",
+        "baseline_container_sha256": "463c0d1d1e2f22e4b8dd4320f9501777c45b42d2ddb364bb4f512d91b1b97dc1",
         "baseline_sha256": "8d046906c7ad0ac267c028066497dc3a9924e09cf276cc116523cd3d687c4e78",
         "baseline_path": "tests/fixtures/golden_criteria/10.48550_arxiv.2605.06667v1/derived/review-2026-10-22/extracted.md"
       }
@@ -6076,7 +6079,7 @@
         "inline": 105,
         "display": 10,
         "container_sha256": "6a0495ce110aee2c66d0d9f31df264ce884ee8b59941dc9c3dee52752befada0",
-        "baseline_sha256": "c9248891640254508e40f7240e2374758b728e32a1aedcd5a19b1d779323495b"
+        "baseline_sha256": "57726ff7afc67738eeddb7e036f8fc69841d0d9b90543af61a45a7adb9d369dd"
       }
     }
   },

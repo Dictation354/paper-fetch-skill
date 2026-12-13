@@ -26,7 +26,6 @@ from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_
 from tests.support._atypon_browser_workflow_provider_support import (
     AtyponBrowserWorkflowProviderTestCase,
     _payload_events,
-    _payload_route,
     _typed_raw_payload,
     fulltext_pdf_bytes,
 )
@@ -151,7 +150,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             raw_payload = client.fetch_raw_fulltext(AMS_DOI, self._metadata())
             article = client.to_article_model(self._metadata(), raw_payload)
 
-        self.assertEqual(_payload_route(raw_payload), "html")
+        self.assertEqual(raw_payload.content.route_kind, "html")
         self.assertEqual(raw_payload.content.fetcher, "scrapling")
         self.assertEqual(article.source, "ams_html")
         self.assertIn(
@@ -233,7 +232,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             "cloudflare_challenge",
         )
         self.assertIn(AMS_PDF_URL, mocked_pdf.call_args.kwargs["pdf_candidates"])
-        self.assertEqual(_payload_route(raw_payload), "pdf_fallback")
+        self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
         self.assertEqual(article.source, "ams_pdf")
         self.assertIn(
             trace_facts(trace_event("fulltext", "ams_pdf_fallback", "ok")),
@@ -328,7 +327,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
                 },
             )
 
-        self.assertEqual(_payload_route(raw_payload), "pdf_fallback")
+        self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
         self.assertEqual(raw_payload.content.source_url, citation_pdf_url)
         mocked_pdf.assert_called_once()
         self.assertEqual(

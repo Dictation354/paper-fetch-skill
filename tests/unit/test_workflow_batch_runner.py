@@ -13,8 +13,6 @@ from paper_fetch.workflow.batch_runner import (
     BatchCallbackFailure,
     BatchFailure,
     BatchItemStatus,
-    BatchProgress,
-    BatchRunner,
     run_batch,
 )
 
@@ -22,29 +20,22 @@ from paper_fetch.workflow.batch_runner import (
 def test_batch_runner_keeps_ordered_results_and_separate_completion_events() -> None:
     release_first = threading.Event()
     callback_items: list[str] = []
-    progress: list[tuple[int, int, str]] = []
 
     def worker(item: str) -> str:
         if item == "first":
             assert release_first.wait(timeout=5)
         return item.upper()
 
-    def on_completion(event) -> None:
+    async def on_completion(event) -> None:
         callback_items.append(event.result.item)
         if event.result.item == "third":
             release_first.set()
-
-    async def on_progress(snapshot: BatchProgress[str, str]) -> None:
-        progress.append(
-            (snapshot.terminal, snapshot.completed, snapshot.event.result.item)
-        )
 
     result = run_batch(
         ["first", "second", "third"],
         worker,
         max_workers=2,
         completion_callback=on_completion,
-        progress_callback=on_progress,
     )
 
     assert [item.item for item in result.results] == ["first", "second", "third"]
@@ -53,7 +44,7 @@ def test_batch_runner_keeps_ordered_results_and_separate_completion_events() -> 
     assert completion_items == callback_items
     assert completion_items[0] == "second"
     assert completion_items[-1] == "first"
-    assert [item[:2] for item in progress] == [(1, 1), (2, 2), (3, 3)]
+    assert [event.sequence for event in result.completion_events] == [1, 2, 3]
 
 
 def test_pause_preserves_a_lane_cooldown_and_stops_other_dispatches() -> None:
@@ -136,16 +127,19 @@ def test_fetch_scheduler_respects_provider_and_batch_limits(
     providers: list[str], batch_limit: int, expected_peak: int
 ) -> None:
     first_wave = threading.Barrier(expected_peak)
-    in_flight: list[int] = []
+    lock = threading.Lock()
+    active = peak = 0
 
     def worker(index: int) -> int:
+        nonlocal active, peak
+        with lock:
+            active += 1
+            peak = max(peak, active)
         if index < expected_peak:
             first_wave.wait(timeout=5)
+        with lock:
+            active -= 1
         return index
-
-    def record_progress(snapshot: BatchProgress[int, int]) -> None:
-        # The completed item has already been removed from the in-flight count.
-        in_flight.append(snapshot.in_flight + 1)
 
     result = run_batch(
         range(24),
@@ -153,11 +147,10 @@ def test_fetch_scheduler_respects_provider_and_batch_limits(
         max_workers=batch_limit,
         lane_key=lambda index: providers[index % len(providers)],
         lane_limits=lambda lane: provider_lane_limit(lane, global_limit=batch_limit),
-        progress_callback=record_progress,
     )
 
     assert [item.value for item in result.results] == list(range(24))
-    assert max(in_flight) == expected_peak
+    assert peak == expected_peak
 
 
 def test_rate_limit_blocks_only_its_lane_and_records_retry_after_cooldown() -> None:
@@ -351,25 +344,16 @@ def test_callback_failures_are_ordered_and_do_not_corrupt_terminal_results() -> 
         if event.result.index == 0:
             raise RuntimeError("completion callback failed")
 
-    async def on_progress(progress: BatchProgress[str, str]) -> None:
-        index = progress.event.result.index
-        callback_order.append(("progress", index))
-        if index == 1:
-            raise RuntimeError("progress callback failed")
-
     result = run_batch(
         ["first", "second"],
         str.upper,
         max_workers=1,
         completion_callback=on_completion,
-        progress_callback=on_progress,
     )
 
     assert callback_order == [
         ("completion", 0),
-        ("progress", 0),
         ("completion", 1),
-        ("progress", 1),
     ]
     assert [item.status for item in result.results] == [
         BatchItemStatus.SUCCEEDED,
@@ -381,39 +365,31 @@ def test_callback_failures_are_ordered_and_do_not_corrupt_terminal_results() -> 
             source_index=0,
             message="completion callback failed",
         ),
-        BatchCallbackFailure(
-            callback="progress",
-            source_index=1,
-            message="progress callback failed",
-        ),
     )
 
 
-def test_worker_exception_and_stop_predicate_have_structured_terminal_states() -> None:
+def test_worker_exception_preserves_failure_and_continues() -> None:
     def worker(item: str) -> str:
         if item == "broken":
             raise ValueError("worker exploded")
         return item
 
     result = run_batch(
-        ["broken", "must-not-start"],
+        ["broken", "following"],
         worker,
         max_workers=1,
-        stop_predicate=lambda item: item.status is BatchItemStatus.FAILED,
     )
 
-    failure, not_scheduled = result.results
-    assert result.stopped
+    failure, following = result.results
+    assert not result.stopped
     assert failure.status is BatchItemStatus.FAILED
     assert failure.failure == BatchFailure(
         reason_code=ERROR,
         message="worker exploded",
     )
     assert isinstance(failure.error, ValueError)
-    assert not_scheduled.status is BatchItemStatus.NOT_SCHEDULED
-    assert not_scheduled.failure is not None
-    assert not_scheduled.failure.reason_code == ERROR
-    assert not_scheduled.failure.details is failure
+    assert following.status is BatchItemStatus.SUCCEEDED
+    assert following.value == "following"
 
 
 @pytest.mark.parametrize("workers", [0, 17, True])
@@ -421,7 +397,7 @@ def test_batch_runner_rejects_worker_limits_outside_public_range(
     workers: int,
 ) -> None:
     with pytest.raises((TypeError, ValueError), match="max_workers"):
-        BatchRunner(lambda item: item, max_workers=workers)
+        run_batch([], lambda item: item, max_workers=workers)
 
 
 def test_item_cancel_does_not_cancel_batch_and_queued_item_never_runs():

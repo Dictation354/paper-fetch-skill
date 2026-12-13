@@ -2,10 +2,10 @@
 
 from bs4 import BeautifulSoup
 
+from paper_fetch.extraction.markdown_render.sections import render_container_markdown
 from paper_fetch.extraction.markdown_render.table_format import (
     escape_markdown_table_cell,
 )
-from paper_fetch.providers._html_section_markdown import render_container_markdown
 from paper_fetch.providers._ieee_html import _extract_ieee_html
 from paper_fetch.providers._iop_html import iop_before_inline_formula_normalization
 from paper_fetch.providers.html_springer_nature import prepare_nature_news_content

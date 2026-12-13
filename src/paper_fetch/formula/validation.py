@@ -209,7 +209,10 @@ def select_formula_latex(
 ) -> FormulaSelection:
     with formula_validation_session() as session:
         raw = convert.stringify_mathml(mathml)
-        key = (source_tex, raw, display_mode, node_id)
+        selection = convert.configured_backend(
+            convert._FORMULA_RUNTIME_ENV.get() or os.environ
+        )
+        key = (source_tex, raw, display_mode, node_id, selection)
         if key in session.selections:
             return session.selections[key]
         selected = FormulaSelection(
@@ -233,20 +236,7 @@ def select_formula_latex(
             selected.validation_errors.append("No unambiguous same-node MathML")
             return selected
         prepared = conversion_mathml(mathml)
-        env = dict(convert._FORMULA_RUNTIME_ENV.get() or os.environ)
-        backend = convert.resolve_backend(env=env)
-        strategy = convert.backend_strategy(backend)
-        # Preserve the configured order, including the default external fallback.
-        explicit = bool(env.get("MATHML_CONVERTER_BACKEND", "").strip())
-        backends = (
-            strategy.fallback_backends
-            if backend == convert.BACKEND_AUTO
-            else (
-                backend,
-                *(strategy.fallback_backends if not explicit else ()),
-            )
-        )
-        for name in backends:
+        for name in convert.backend_order(selection):
             result = convert.convert_mathml_element_to_latex(
                 prepared, display_mode=display_mode, backend=name
             )

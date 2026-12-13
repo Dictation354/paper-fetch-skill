@@ -27,10 +27,6 @@ from tests.support._paper_fetch_support import RecordingTransport
 from tests.support.trace import trace_facts
 
 
-def _payload_route(raw_payload: RawFulltextPayload) -> str | None:
-    return raw_payload.content.route_kind if raw_payload.content is not None else None
-
-
 def _payload_availability_diagnostics(
     raw_payload: RawFulltextPayload,
 ) -> dict[str, object]:
@@ -183,7 +179,7 @@ class PublisherWaterfallTests(unittest.TestCase):
             raw_payload = client.fetch_raw_fulltext(doi, metadata)
 
         mocked_pdf.assert_not_called()
-        self.assertEqual(_payload_route(raw_payload), "official")
+        self.assertEqual(raw_payload.content.route_kind, "official")
         self.assertEqual(raw_payload.content.source_url, f"{pii_url}?view=FULL")
         self.assertIn(
             trace_facts(trace_event("fulltext", "elsevier_xml", "fail")),

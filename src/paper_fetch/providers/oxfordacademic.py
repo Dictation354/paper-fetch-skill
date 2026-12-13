@@ -794,21 +794,12 @@ class OxfordAcademicClient(ProviderClient):
         content = self.ensure_html_markdown(
             raw_payload, metadata, context=self._runtime_context(context)
         ).content
-        route = normalize_text(
-            content.route_kind if content is not None else ""
-        ).lower()
+        route = normalize_text(content.route_kind).lower()
         source: SourceKind = (
             "oxfordacademic_pdf" if route == PDF_FALLBACK else "oxfordacademic_html"
         )
-        merged_metadata = dict(
-            (content.merged_metadata if content is not None else None)
-            or raw_payload.content.merged_metadata
-            or metadata
-            or {}
-        )
-        markdown_text = str(
-            (content.markdown_text if content is not None else "") or ""
-        )
+        merged_metadata = dict(content.merged_metadata or metadata or {})
+        markdown_text = str(content.markdown_text or "")
         if not markdown_text:
             return metadata_only_article(
                 source=source,
@@ -817,7 +808,7 @@ class OxfordAcademicClient(ProviderClient):
                 warnings=list(raw_payload.warnings),
                 trace=raw_payload.trace,
             )
-        diagnostics = dict(content.diagnostics if content is not None else {})
+        diagnostics = dict(content.diagnostics)
         extraction_candidate = diagnostics.get("extraction")
         extraction: Mapping[str, Any] = (
             extraction_candidate if isinstance(extraction_candidate, Mapping) else {}
@@ -891,13 +882,11 @@ class OxfordAcademicClient(ProviderClient):
                     context=owned,
                 )
         content = raw_payload.content
-        route = normalize_text(
-            content.route_kind if content is not None else ""
-        ).lower()
+        route = normalize_text(content.route_kind).lower()
         if route == PDF_FALLBACK:
             return empty_asset_results()
         extracted_assets = filter_assets_for_profile(
-            list(content.extracted_assets if content is not None else []),
+            list(content.extracted_assets),
             asset_profile=asset_profile,
         )
         if not extracted_assets:
@@ -913,11 +902,11 @@ class OxfordAcademicClient(ProviderClient):
             ).lower()
             in {"figure", "formula", "table"}
         ]
-        merged_metadata = content.merged_metadata if content is not None else None
+        merged_metadata = content.merged_metadata
         article_id = (
             normalize_doi(str((merged_metadata or {}).get("doi") or doi or ""))
             or normalize_text(str(metadata.get("title") or ""))
-            or raw_payload.content.source_url
+            or content.source_url
         )
         concurrency = resolve_asset_download_concurrency(context.env)
         options = AssetDownloadOptions(
@@ -998,13 +987,8 @@ class OxfordAcademicClient(ProviderClient):
         asset_failures: list[Mapping[str, Any]] | None = None,
     ) -> ProviderArtifacts:
         content = raw_payload.content
-        text_only = (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            == PDF_FALLBACK
-        )
-        pdf_assets = list(
-            content.extracted_assets if content is not None and text_only else []
-        )
+        text_only = normalize_text(content.route_kind).lower() == PDF_FALLBACK
+        pdf_assets = list(content.extracted_assets if text_only else [])
         return ProviderArtifacts(
             assets=[
                 dict(item) for item in [*pdf_assets, *list(downloaded_assets or [])]
@@ -1038,5 +1022,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             site_rule_overrides=oxford_html.OXFORDACADEMIC_SITE_RULE_OVERRIDES,
         ),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

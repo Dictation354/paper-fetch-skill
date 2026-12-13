@@ -104,7 +104,6 @@ class AuthCommand:
     provider: str
     url: str | None = None
     timeout_ms: int | None = None
-    browser_user_agent: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,7 +112,6 @@ class BrowserPreflightCommand:
 
     providers: tuple[str, ...] | None = None
     timeout_ms: int | None = None
-    browser_user_agent: str | None = None
     download_dir: Path | None = None
     artifact_mode: Literal["none", "all"] = "none"
 

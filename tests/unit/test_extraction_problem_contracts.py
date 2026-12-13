@@ -6,18 +6,18 @@ from bs4 import BeautifulSoup
 
 from paper_fetch.extraction.html.inline import render_html_inline_node
 from paper_fetch.extraction.markdown_render import MarkdownList, render_list
+from paper_fetch.extraction.markdown_render.sections import render_container_markdown
+from paper_fetch.extraction.xml_formulas import render_mathml_expression
 from paper_fetch.models.sections import section_kind_for_heading
 from paper_fetch.providers._ams_dom import _normalize_ams_dom
 from paper_fetch.providers._article_markdown_common import render_inline_text
 from paper_fetch.providers._article_markdown_copernicus import parse_copernicus_xml
 from paper_fetch.providers._article_markdown_elsevier import render_elsevier_blocks
-from paper_fetch.providers._article_markdown_math import render_mathml_expression
 from paper_fetch.providers._arxiv_authors import _normalize_official_html_latexml_notes
 from paper_fetch.providers._arxiv_graphics import (
     INLINE_SVG_PREFIX,
     prepare_arxiv_graphics,
 )
-from paper_fetch.providers._html_section_markdown import render_container_markdown
 from paper_fetch.providers._science_html import science_before_block_normalization
 from paper_fetch.providers._wiley_html import wiley_before_block_normalization
 

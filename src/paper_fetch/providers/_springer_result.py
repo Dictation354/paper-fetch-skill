@@ -88,31 +88,25 @@ def to_article_model(
 ):
     context = self._runtime_context(context)
     content = raw_payload.content
-    merged_metadata = (
-        content.merged_metadata
-        if content is not None
-        else raw_payload.content.merged_metadata
-    )
+    merged_metadata = content.merged_metadata
     article_metadata = (
         merged_metadata if isinstance(merged_metadata, Mapping) else metadata
     )
     doi = normalize_doi(article_metadata.get("doi") or metadata.get("doi"))
-    markdown_text = str((content.markdown_text if content is not None else "") or "")
-    route = normalize_text(content.route_kind if content is not None else "").lower()
+    markdown_text = str(content.markdown_text or "")
+    route = normalize_text(content.route_kind).lower()
     warnings = list(raw_payload.warnings)
     trace = list(raw_payload.trace or [fulltext_event("springer", "ok", route="html")])
-    extracted_assets = list(content.extracted_assets if content is not None else [])
+    extracted_assets = list(content.extracted_assets)
     assets = merge_asset_retry_results(
         extracted_assets,
         list(downloaded_assets or []),
         policy=SPRINGER_ASSET_RETRY_POLICY,
     )
-    extraction_payload = (
-        content.diagnostics.get("extraction") if content is not None else None
-    )
+    extraction_payload = content.diagnostics.get("extraction")
     if (
         not isinstance(extraction_payload, Mapping)
-        and "html" in normalize_text(raw_payload.content.content_type).lower()
+        and "html" in normalize_text(content.content_type).lower()
     ):
         html_text = _decoded_springer_html(
             context,
@@ -123,7 +117,7 @@ def to_article_model(
         extraction_payload = _cached_springer_html_payload(
             context,
             html_text,
-            raw_payload.content.source_url,
+            content.source_url,
         )
         if not markdown_text:
             markdown_text = str(extraction_payload.get(MARKDOWN_TEXT_KEY) or "").strip()
@@ -161,10 +155,7 @@ def to_article_model(
         else []
     )
     extracted_authors = _springer_authors.normalize_display_authors(extracted_authors)
-    if (
-        not extracted_authors
-        and "html" in normalize_text(raw_payload.content.content_type).lower()
-    ):
+    if not extracted_authors and "html" in normalize_text(content.content_type).lower():
         html_text = _decoded_springer_html(
             context,
             content.body,
@@ -219,8 +210,7 @@ def to_article_model(
             )
     availability_diagnostics = (
         dict(content.diagnostics.get("availability_diagnostics") or {})
-        if content is not None
-        and isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
+        if isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
         else None
     )
     retained_partial = bool(

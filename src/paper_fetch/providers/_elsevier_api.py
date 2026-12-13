@@ -304,51 +304,31 @@ def _official_payload_is_usable(
             or ""
         )
     )
-    if is_xml_content_type(raw_payload.content.content_type):
-        diagnostics = assess_structured_article_fulltext_availability(
-            article, title=title or None
-        )
-        if raw_payload.content is not None:
-            diagnostics_payload = dict(raw_payload.content.diagnostics)
-            diagnostics_payload["availability_diagnostics"] = diagnostics.to_dict()
-            if not diagnostics.accepted and (
-                article.references
-                or any(s.source_selector and s.text for s in article.sections)
-            ):
-                diagnostics_payload["retained_source_sections"] = True
-            raw_payload.content = replace(
-                raw_payload.content, diagnostics=diagnostics_payload
-            )
-        return diagnostics.accepted
-    if raw_payload.content.content_type.startswith("text/") and not is_xml_content_type(
-        raw_payload.content.content_type
-    ):
-        try:
-            markdown_text = raw_payload.content.body.decode("utf-8", errors="replace")
-        except Exception:
-            return False
+    content = raw_payload.content
+    is_xml = is_xml_content_type(content.content_type)
+    is_text = not is_xml and content.content_type.startswith("text/")
+    if is_text:
+        markdown_text = content.body.decode("utf-8", errors="replace")
         diagnostics = assess_plain_text_fulltext_availability(
             markdown_text, metadata, title=title or None
         )
-        if raw_payload.content is not None:
-            diagnostics_payload = dict(raw_payload.content.diagnostics)
-            diagnostics_payload["availability_diagnostics"] = diagnostics.to_dict()
-            raw_payload.content = replace(
-                raw_payload.content, diagnostics=diagnostics_payload
-            )
-        return diagnostics.accepted
-    if raw_payload.content is not None:
-        diagnostics_payload = dict(raw_payload.content.diagnostics)
-        diagnostics_payload["availability_diagnostics"] = (
-            assess_structured_article_fulltext_availability(
-                article,
-                title=title or None,
-            ).to_dict()
+    else:
+        diagnostics = assess_structured_article_fulltext_availability(
+            article, title=title or None
         )
-        raw_payload.content = replace(
-            raw_payload.content, diagnostics=diagnostics_payload
+    diagnostics_payload = dict(content.diagnostics)
+    diagnostics_payload["availability_diagnostics"] = diagnostics.to_dict()
+    if (
+        is_xml
+        and not diagnostics.accepted
+        and (
+            article.references
+            or any(s.source_selector and s.text for s in article.sections)
         )
-    return False
+    ):
+        diagnostics_payload["retained_source_sections"] = True
+    raw_payload.content = replace(content, diagnostics=diagnostics_payload)
+    return (is_xml or is_text) and diagnostics.accepted
 
 
 def fetch_metadata(

@@ -21,6 +21,7 @@ from ..models import AssetProfile
 from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
+from ._errors import ProviderContent
 from ._ieee_asset_memo import ieee_asset_key
 from ._ieee_metadata import IeeeLandingAttempt, _landing_metadata_has_multimedia_scope
 from ._ieee_url import IEEE_BASE_URL, IEEE_MULTIMEDIA_URL_TEMPLATE
@@ -365,7 +366,7 @@ def download_ieee_assets_with_browser(
     seed_urls: list[str],
     concurrency: int,
     user_agent: str,
-    content: Any,
+    content: ProviderContent,
     browser_runtime_config: BrowserRuntimeConfig,
     runtime_context: RuntimeContext | None,
     download_assets_fn: Callable[..., Any],
@@ -386,7 +387,7 @@ def download_ieee_assets_with_browser(
         runtime_context,
         shared_page_session,
     )
-    seed = dict(content.browser_context_seed if content.browser_context_seed else {})
+    seed = dict(content.browser_context_seed)
     discovery_failures: list[dict[str, Any]] = []
     if (
         asset_profile == "all"

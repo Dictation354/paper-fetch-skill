@@ -71,13 +71,6 @@ def _structured_latex_from_math_node(node: Tag, *, display_mode: bool) -> str:
     return ""
 
 
-def _latex_from_math_node(node: Tag, *, display_mode: bool) -> str:
-    expression = _structured_latex_from_math_node(node, display_mode=display_mode)
-    if expression:
-        return expression
-    return _short_text(node)
-
-
 def _formula_image_url_from_node(node: Tag) -> str:
     return formula_image_url_from_node(node, include_adjacent=True)
 

@@ -12,11 +12,10 @@ from typing import Any
 
 from filelock import FileLock, Timeout
 
-from .browser_runtime_policy import browser_label, selected_backend
+from .browser_runtime_policy import selected_backend
 from .config import (
     BROWSER_HEADLESS_ENV_VAR,
     BROWSER_TIMEOUT_MS_ENV_VAR,
-    BROWSER_USER_AGENT_ENV_VAR,
     build_runtime_env,
 )
 from .extraction.html.signals import detect_html_block, summarize_html
@@ -412,7 +411,6 @@ def authenticate_provider_profile(
     provider: str,
     target_url: str | None = None,
     timeout_ms: int | None = None,
-    browser_user_agent: str | None = None,
     confirm: Callable[[str], object] | None = input,
     env: Mapping[str, str] | None = None,
 ) -> AuthResult:
@@ -433,9 +431,6 @@ def authenticate_provider_profile(
     runtime_env[BROWSER_HEADLESS_ENV_VAR] = "0"
     if timeout_ms is not None:
         runtime_env[BROWSER_TIMEOUT_MS_ENV_VAR] = str(timeout_ms)
-    if browser_user_agent:
-        runtime_env[BROWSER_USER_AGENT_ENV_VAR] = browser_user_agent
-
     runtime = load_runtime_config(
         runtime_env,
         provider=provider_key,
@@ -455,11 +450,6 @@ def authenticate_provider_profile(
     substage = "browser_startup"
     try:
         ensure_runtime_ready(runtime)
-        if browser_user_agent:
-            raise ProviderFailure(
-                ERROR,
-                f"--browser-user-agent cannot be used with the {browser_label(runtime.backend)} runtime.",
-            )
         manager = PublisherProfileManager(runtime)
         context = manager.new_context()
         if provider_key == "ams":

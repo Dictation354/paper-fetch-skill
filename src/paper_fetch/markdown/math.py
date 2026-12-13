@@ -27,6 +27,11 @@ _CODE_OR_MATH = re.compile(
 )
 
 
+def is_inline_dollar_math(text: str) -> bool:
+    match = _CODE_OR_MATH.match(text)
+    return bool(match and match.end() == len(text) and match["math_dollars"])
+
+
 def protect_markdown_math(text: str) -> tuple[str, dict[str, str]]:
     protected: dict[str, str] = {}
 

@@ -21,6 +21,7 @@ from ..reason_codes import PDF_FALLBACK
 from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..tracing import fulltext_event
 from ..utils import dedupe_authors, normalize_text
+from ._errors import RawFulltextPayload
 from ._html_authors import AuthorExtractionPipeline, AuthorStep
 from ._ieee_url import (
     IEEE_REFERENCES_URL_TEMPLATE,
@@ -553,7 +554,7 @@ def _abstract_markdown(metadata: Mapping[str, Any]) -> str:
 
 def build_ieee_article_model(
     metadata: Mapping[str, Any],
-    raw_payload: Any,
+    raw_payload: RawFulltextPayload,
     *,
     downloaded_assets: list[Mapping[str, Any]] | None = None,
     asset_failures: list[Mapping[str, Any]] | None = None,
@@ -561,17 +562,13 @@ def build_ieee_article_model(
     from . import _ieee_html as ieee_html
 
     content = raw_payload.content
-    merged_metadata = (
-        content.merged_metadata
-        if content is not None
-        else raw_payload.content.merged_metadata
-    )
+    merged_metadata = content.merged_metadata
     article_metadata = (
         merged_metadata if isinstance(merged_metadata, Mapping) else metadata
     )
     doi = normalize_doi(str(article_metadata.get("doi") or metadata.get("doi") or ""))
-    route = normalize_text(content.route_kind if content is not None else "").lower()
-    markdown_text = str((content.markdown_text if content is not None else "") or "")
+    route = normalize_text(content.route_kind).lower()
+    markdown_text = str(content.markdown_text or "")
     if route != PDF_FALLBACK:
         markdown_text = markdown_text.strip()
     source: SourceKind = "ieee_pdf" if route == PDF_FALLBACK else "ieee_html"
@@ -595,9 +592,7 @@ def build_ieee_article_model(
             warnings=warnings,
             trace=trace,
         )
-    extraction_payload = (
-        content.diagnostics.get("extraction") if content is not None else None
-    )
+    extraction_payload = content.diagnostics.get("extraction")
     abstract_sections = (
         list(extraction_payload.get("abstract_sections") or [])
         if isinstance(extraction_payload, Mapping)
@@ -609,10 +604,7 @@ def build_ieee_article_model(
         else []
     )
     extracted_assets = ieee_html._dedupe_ieee_assets_by_priority(
-        [
-            dict(item)
-            for item in list(content.extracted_assets if content is not None else [])
-        ],
+        [dict(item) for item in list(content.extracted_assets)],
         merge_fields=ieee_html.IEEE_ASSET_URL_FIELDS,
     )
     downloaded_asset_results = ieee_html._dedupe_ieee_assets_by_priority(
@@ -628,11 +620,10 @@ def build_ieee_article_model(
     )
     availability_diagnostics = (
         dict(content.diagnostics.get("availability_diagnostics") or {})
-        if content is not None
-        and isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
+        if isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
         else None
     )
-    body_sections = content.body_sections if content is not None else None
+    body_sections = content.body_sections
     if (
         body_sections is None
         and isinstance(extraction_payload, Mapping)

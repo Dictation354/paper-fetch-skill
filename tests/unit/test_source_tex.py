@@ -9,14 +9,14 @@ from bs4 import BeautifulSoup
 from paper_fetch.extraction.markdown_render.formulas import (
     render_html_formula_container,
 )
-from paper_fetch.formula import convert
-from paper_fetch.models import article_from_markdown, normalize_markdown_text
-from paper_fetch.providers._article_markdown_common import render_inline_text
-from paper_fetch.providers._article_markdown_math import (
+from paper_fetch.extraction.markdown_render.sections import render_container_markdown
+from paper_fetch.extraction.xml_formulas import (
     render_display_formula_result,
     render_inline_formula_result,
 )
-from paper_fetch.providers._html_section_markdown import render_container_markdown
+from paper_fetch.formula import convert
+from paper_fetch.models import article_from_markdown, normalize_markdown_text
+from paper_fetch.providers._article_markdown_common import render_inline_text
 from paper_fetch.providers.atypon_browser_workflow.formulas import (
     _structured_latex_from_math_node,
 )

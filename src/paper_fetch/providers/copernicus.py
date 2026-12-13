@@ -754,13 +754,11 @@ class CopernicusClient(ProviderClient):
         if output_dir is None or asset_profile == "none":
             return empty_asset_results()
         content = raw_payload.content
-        route = normalize_text(
-            content.route_kind if content is not None else ""
-        ).lower()
+        route = normalize_text(content.route_kind).lower()
         if route == PDF_FALLBACK:
             return empty_asset_results()
         extracted_assets = filter_assets_for_profile(
-            list(content.extracted_assets if content is not None else []),
+            list(content.extracted_assets),
             asset_profile=asset_profile,
         )
         if not extracted_assets:
@@ -782,16 +780,12 @@ class CopernicusClient(ProviderClient):
                 )
             )
         ]
-        merged_metadata = (
-            content.merged_metadata
-            if content is not None
-            else raw_payload.content.merged_metadata
-        )
+        merged_metadata = content.merged_metadata
         article_id = (
             normalize_doi(str((merged_metadata or {}).get("doi") or doi or ""))
             or normalize_doi(doi)
             or normalize_text(str(metadata.get("title") or ""))
-            or raw_payload.content.source_url
+            or content.source_url
         )
         concurrency = resolve_asset_download_concurrency(context.env)
         route_cap = compile_route_execution_policy_for_kind(
@@ -895,20 +889,14 @@ class CopernicusClient(ProviderClient):
     ):
         del context
         content = raw_payload.content
-        merged_metadata = (
-            content.merged_metadata
-            if content is not None
-            else raw_payload.content.merged_metadata
-        )
+        merged_metadata = content.merged_metadata
         article_metadata = dict(
             merged_metadata if isinstance(merged_metadata, Mapping) else metadata
         )
         doi = normalize_doi(
             str(article_metadata.get("doi") or metadata.get("doi") or "")
         )
-        route = normalize_text(
-            content.route_kind if content is not None else ""
-        ).lower()
+        route = normalize_text(content.route_kind).lower()
         trace = list(
             raw_payload.trace or [fulltext_event(self.name, "ok", route="xml")]
         )
@@ -923,9 +911,7 @@ class CopernicusClient(ProviderClient):
             source = "copernicus_pdf"
 
         if route == "xml":
-            markdown_text = str(
-                (content.markdown_text if content is not None else "") or ""
-            )
+            markdown_text = str(content.markdown_text or "")
             if not markdown_text and content.body_sections is None:
                 warnings.append(
                     "Copernicus XML retrieval did not produce usable Markdown."
@@ -939,8 +925,7 @@ class CopernicusClient(ProviderClient):
                 )
             extraction_diagnostics = (
                 dict(content.diagnostics.get("extraction") or {})
-                if content is not None
-                and isinstance(content.diagnostics.get("extraction"), Mapping)
+                if isinstance(content.diagnostics.get("extraction"), Mapping)
                 else {}
             )
             references = extraction_diagnostics.get("references")
@@ -952,7 +937,7 @@ class CopernicusClient(ProviderClient):
             abstract_sections = extraction_diagnostics.get("abstract_sections")
             semantic_losses = extraction_diagnostics.get("semantic_losses")
             assets = merge_extracted_and_downloaded_assets(
-                list(content.extracted_assets if content is not None else []),
+                list(content.extracted_assets),
                 list(downloaded_assets or []),
             )
             article = article_from_markdown(
@@ -976,9 +961,7 @@ class CopernicusClient(ProviderClient):
                 article.quality.asset_failures = [dict(item) for item in asset_failures]
             return article
 
-        markdown_text = str(
-            (content.markdown_text if content is not None else "") or ""
-        )
+        markdown_text = str(content.markdown_text or "")
         if not markdown_text:
             warnings.append("Copernicus retrieval did not produce usable Markdown.")
             return metadata_only_article(
@@ -988,14 +971,13 @@ class CopernicusClient(ProviderClient):
                 warnings=warnings,
                 trace=trace,
             )
-        extracted_assets = list(content.extracted_assets if content is not None else [])
+        extracted_assets = list(content.extracted_assets)
         assets = merge_extracted_and_downloaded_assets(
             extracted_assets, list(downloaded_assets or [])
         )
         availability_diagnostics = (
             dict(content.diagnostics.get("availability_diagnostics") or {})
-            if content is not None
-            and isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
+            if isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
             else None
         )
         article = article_from_markdown(
@@ -1026,12 +1008,9 @@ class CopernicusClient(ProviderClient):
             asset_failures=asset_failures,
         )
         content = raw_payload.content
-        if (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            != PDF_FALLBACK
-        ):
+        if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
             return artifacts
-        pdf_assets = list(content.extracted_assets if content is not None else [])
+        pdf_assets = list(content.extracted_assets)
         return ProviderArtifacts(
             assets=[*list(artifacts.assets), *pdf_assets],
             asset_failures=list(artifacts.asset_failures),
@@ -1049,5 +1028,4 @@ __all__ = ["CopernicusClient", "ProviderContent", "RawFulltextPayload"]
 PROVIDER_BUNDLE = ProviderBundle(
     client_factory=CopernicusClient,
     catalog=_PROVIDER_DEFINITION.catalog,
-    sources=_PROVIDER_DEFINITION.sources,
 )

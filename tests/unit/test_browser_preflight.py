@@ -119,7 +119,7 @@ def test_static_browser_capabilities_never_claims_live_health(monkeypatch) -> No
     assert report["scrapling"]["available"] is True
 
 
-def test_browser_preflight_adds_provider_storage_path_for_camoufox(
+def test_browser_preflight_adds_provider_storage_path_for_chromium(
     tmp_path: Path,
 ) -> None:
     captured: dict[str, object] = {}
@@ -257,7 +257,7 @@ def test_wiley_preflight_accepts_leading_login_navigation_after_body_readiness(
             return "Open access article"
 
         def evaluate(self, _script):
-            return "Mozilla/5.0 Firefox/152.0"
+            return "Mozilla/5.0 Chrome/152.0"
 
         def locator(self, _selector):
             return SimpleNamespace(count=lambda: 0)
@@ -630,7 +630,7 @@ def test_browser_preflight_records_failure_and_continues(tmp_path: Path) -> None
         if publisher == "science":
             raise BrowserRuntimeFailure(
                 "browser_context_create_failed",
-                "Camoufox browser context creation failed.",
+                "Chromium browser context creation failed.",
                 details={
                     "browser_failure": {
                         "stage": "browser_context_create",

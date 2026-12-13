@@ -8,6 +8,15 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.2 - 2026-12-13
+
+- Check both full text and supplementary files with `fetch --asset-profile all` across the 20 providers that support standalone supplementary retrieval. Incomplete downloads keep the readable text and saved files and report failure in the receipt. Fix article identity checks for AIP attachments.
+- With `--reuse-existing`, reuse archived figures that pass identity, quality and file checks even when the whole paper cannot be reused. Download only missing figures and record each reused figure’s source in `images.json`.
+- Match title queries against Crossref metadata using the author’s surname and year when supplied. Discover AMS figures with `fetch-assets --query` in an authenticated browser.
+- Separate adjacent inline formulas in Markdown to avoid delimiter collisions. Keep default and explicitly selected MathML conversion backends in separate cache entries.
+- Use the browser’s native User-Agent for `auth` and `browser-preflight` and remove their `--browser-user-agent` option. Direct publisher requests still support `PAPER_FETCH_BROWSER_USER_AGENT`.
+- Remove `BatchRunner`, `BatchProgress`, `run_batch_async` and the `progress_callback` argument from `paper_fetch.workflow`. Use `run_batch` with `completion_callback` to receive per-item completion events.
+
 ## 8.5.1 - 2026-12-13
 
 - Add `fetch --reuse-existing` for single papers and batches. Reuse verified deliveries with matching DOIs and settings and report their source in `resumed_from`. Ordinary fetches still retrieve fresh results.

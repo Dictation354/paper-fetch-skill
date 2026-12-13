@@ -26,7 +26,7 @@
 
 ## 已验证的共享契约
 
-- HTML 在已确认的内容区内按 DOM 顺序生成 `Section`，嵌套区退出时恢复父节。组件之外的同词标题或段落继续保留。模型组装直接读取章节和摘要的原始位置、语言、角色及定位。15 家的 122 份 HTML 输入回放中，2831 个篇内章节定位均在相应原件查回。另从正文及对应弹窗对照完整图注文案，ACS 25 对、AIP 13 对、Royal Society 20 对和 RSC 29 对文字一致。[HTML 渲染](../../src/paper_fetch/providers/_html_section_markdown.py)
+- HTML 在已确认的内容区内按 DOM 顺序生成 `Section`，嵌套区退出时恢复父节。组件之外的同词标题或段落继续保留。模型组装直接读取章节和摘要的原始位置、语言、角色及定位。15 家的 122 份 HTML 输入回放中，2831 个篇内章节定位均在相应原件查回。另从正文及对应弹窗对照完整图注文案，ACS 25 对、AIP 13 对、Royal Society 20 对和 RSC 29 对文字一致。[HTML 渲染](../../src/paper_fetch/extraction/markdown_render/sections.py)
 - 已注册的 Atypon 提取器使用各自的文章栏和资产范围。原先按标题或任意属性子串猜测附件区的公共选择器，以及只供旧 Markdown 清洗使用的 provider 回调，已从生产分派中移除。
 - JATS 原文中的前置声明和多份摘要、正文、后置材料依次进入模型。正文充分性只使用主文段落，附件、图注、脚注和书目有各自的输出路径。三家使用同一实际入口，旧的扁平 JATS Markdown 路径已删除。[JATS 提取](../../src/paper_fetch/providers/_article_markdown_jats.py)
 - 有来源定位的父节前后续段可以共用同一定位。Wiley 的双语同文摘要、续段与同词正文已通过磁盘缓存写入、读回和最终 Markdown 核对。提取修订号更至 27，使新请求重新生成旧版缓存的成品。[序列化往返测试](../../tests/unit/test_source_payload_roundtrip.py)

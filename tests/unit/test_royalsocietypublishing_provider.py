@@ -129,7 +129,7 @@ def test_provider_bundle_round_trip() -> None:
     assert bundle.catalog.status_order == 11
     assert bundle.html_rules is not None
     assert bundle.html_rules.name == "royalsocietypublishing"
-    assert set(bundle.sources) == {
+    assert set(bundle.catalog.sources) == {
         "royalsocietypublishing_html",
         "royalsocietypublishing_pdf",
     }

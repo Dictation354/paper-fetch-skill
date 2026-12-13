@@ -122,19 +122,16 @@ class MdpiClient(browser_workflow.BrowserWorkflowClient):
         if output_dir is None or asset_profile == "none":
             return empty_asset_results()
         content = raw_payload.content
-        if (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            != "html"
-        ):
+        if normalize_text(content.route_kind).lower() != "html":
             return empty_asset_results()
 
         normalized_doi = normalize_doi(str(metadata.get("doi") or doi or ""))
         if not normalized_doi:
             return empty_asset_results()
-        html_text = raw_payload.content.body.decode("utf-8", errors="replace")
+        html_text = content.body.decode("utf-8", errors="replace")
         assets = _mdpi_assets.extract_scoped_html_assets(
             html_text,
-            raw_payload.content.source_url,
+            content.source_url,
             asset_profile=asset_profile,
         )
         if not assets:
@@ -169,7 +166,6 @@ PROVIDER_BUNDLE = ProviderBundle(
             site_rule_overrides=_mdpi_dom.MDPI_SITE_RULE_OVERRIDES,
         ),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
     render_policy=ProviderRenderPolicy(
         mark_inline_assets=_mdpi_assets.mark_inline_assets,
     ),

@@ -243,13 +243,11 @@ class IopClient(browser_workflow.BrowserWorkflowClient):
             ]
 
         content = raw_payload.content
-        browser_context_seed = (
-            dict(content.browser_context_seed or {}) if content is not None else {}
-        )
+        browser_context_seed = dict(content.browser_context_seed)
         seed_urls = [
             url
             for url in (
-                raw_payload.content.source_url,
+                content.source_url,
                 normalize_text(
                     str(browser_context_seed.get("browser_final_url") or "")
                 ),
@@ -282,7 +280,7 @@ class IopClient(browser_workflow.BrowserWorkflowClient):
                         {
                             "kind": "supplementary",
                             "section": "supplementary",
-                            "referer_url": raw_payload.content.source_url,
+                            "referer_url": content.source_url,
                         },
                     )
                 except BrowserRuntimeFailure as exc:
@@ -409,16 +407,13 @@ class IopClient(browser_workflow.BrowserWorkflowClient):
         if output_dir is None or asset_profile == "none":
             return empty_asset_results()
         content = raw_payload.content
-        if (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            != "html"
-        ):
+        if normalize_text(content.route_kind).lower() != "html":
             return empty_asset_results()
         normalized_doi = normalize_doi(str(metadata.get("doi") or doi or ""))
         if not normalized_doi:
             return empty_asset_results()
-        html_text = raw_payload.content.body.decode("utf-8", errors="replace")
-        extraction = raw_payload.content.diagnostics.get("extraction") or {}
+        html_text = content.body.decode("utf-8", errors="replace")
+        extraction = content.diagnostics.get("extraction") or {}
         if "extracted_assets" in extraction:
             assets = [
                 dict(asset)
@@ -428,7 +423,7 @@ class IopClient(browser_workflow.BrowserWorkflowClient):
         else:
             assets = _iop_html.extract_scoped_html_assets(
                 html_text,
-                raw_payload.content.source_url,
+                content.source_url,
                 asset_profile=asset_profile,
             )
         index_failures: list[dict[str, Any]] = []
@@ -437,7 +432,7 @@ class IopClient(browser_workflow.BrowserWorkflowClient):
         elif asset_profile == "all":
             index_urls = _iop_html.extract_supplementary_index_urls(
                 html_text,
-                raw_payload.content.source_url,
+                content.source_url,
                 doi=normalized_doi,
             )
             supplementary_assets, index_failures = (
@@ -518,5 +513,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             access_block_text_tokens=_iop_html.IOP_ACCESS_BLOCK_TEXT_TOKENS,
         ),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

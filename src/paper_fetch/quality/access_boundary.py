@@ -19,7 +19,7 @@ from soupsieve import match
 
 from ..failure import FailureDiagnostics
 from ..provider_catalog import matches_article_api
-from ..providers._errors import ProviderFailure
+from ..providers._errors import ProviderFailure, RawFulltextPayload
 from ..publisher_identity import extract_doi_from_url, normalize_doi
 from ..utils import normalize_text
 from ..xml_security import parse_xml
@@ -429,7 +429,7 @@ def raise_for_api_entitlement(
 
 
 def check_payload_paywall(
-    payload: Any,
+    payload: RawFulltextPayload,
     metadata: Mapping[str, Any],
     *,
     context: RuntimeContext | None = None,

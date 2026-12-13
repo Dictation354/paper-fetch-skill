@@ -822,10 +822,7 @@ class PlosClient(ProviderClient):
     ) -> bool:
         del provisional_article
         content = raw_payload.content
-        return (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            != PDF_FALLBACK
-        )
+        return normalize_text(content.route_kind).lower() != PDF_FALLBACK
 
     def download_related_assets(
         self,
@@ -841,13 +838,11 @@ class PlosClient(ProviderClient):
         if output_dir is None or asset_profile == "none":
             return empty_asset_results()
         content = raw_payload.content
-        route = normalize_text(
-            content.route_kind if content is not None else ""
-        ).lower()
+        route = normalize_text(content.route_kind).lower()
         if route == PDF_FALLBACK:
             return empty_asset_results()
         extracted_assets = filter_assets_for_profile(
-            list(content.extracted_assets if content is not None else []),
+            list(content.extracted_assets),
             asset_profile=asset_profile,
         )
         if not extracted_assets:
@@ -869,12 +864,12 @@ class PlosClient(ProviderClient):
                 )
             )
         ]
-        merged_metadata = content.merged_metadata if content is not None else None
+        merged_metadata = content.merged_metadata
         article_id = (
             normalize_doi(str((merged_metadata or {}).get("doi") or doi or ""))
             or normalize_doi(doi)
             or normalize_text(str(metadata.get("title") or ""))
-            or raw_payload.content.source_url
+            or content.source_url
         )
 
         body_result = (
@@ -973,20 +968,14 @@ class PlosClient(ProviderClient):
     ):
         del context
         content = raw_payload.content
-        merged_metadata = (
-            content.merged_metadata
-            if content is not None
-            else raw_payload.content.merged_metadata
-        )
+        merged_metadata = content.merged_metadata
         article_metadata = dict(
             merged_metadata if isinstance(merged_metadata, Mapping) else metadata
         )
         doi = normalize_doi(
             str(article_metadata.get("doi") or metadata.get("doi") or "")
         )
-        route = normalize_text(
-            content.route_kind if content is not None else ""
-        ).lower()
+        route = normalize_text(content.route_kind).lower()
         trace = list(
             raw_payload.trace or [fulltext_event(self.name, "ok", route="xml")]
         )
@@ -997,10 +986,8 @@ class PlosClient(ProviderClient):
             )
 
         source: SourceKind = "plos_pdf" if route == PDF_FALLBACK else "plos_xml"
-        markdown_text = str(
-            (content.markdown_text if content is not None else "") or ""
-        )
-        if not markdown_text and (content is None or content.body_sections is None):
+        markdown_text = str(content.markdown_text or "")
+        if not markdown_text and content.body_sections is None:
             warnings.append("PLOS retrieval did not produce usable Markdown.")
             return metadata_only_article(
                 source=source,
@@ -1010,11 +997,7 @@ class PlosClient(ProviderClient):
                 trace=trace,
             )
 
-        diagnostics = (
-            dict(content.diagnostics.get("extraction") or {})
-            if content is not None
-            else {}
-        )
+        diagnostics = dict(content.diagnostics.get("extraction") or {})
         references = diagnostics.get("references")
         if isinstance(references, list) and references:
             article_metadata["references"] = [
@@ -1023,7 +1006,7 @@ class PlosClient(ProviderClient):
         abstract_sections = diagnostics.get("abstract_sections")
         semantic_losses = diagnostics.get("semantic_losses")
         assets = merge_extracted_and_downloaded_assets(
-            list(content.extracted_assets if content is not None else []),
+            list(content.extracted_assets),
             list(downloaded_assets or []),
         )
         if route != PDF_FALLBACK:
@@ -1042,7 +1025,7 @@ class PlosClient(ProviderClient):
             metadata=article_metadata,
             doi=normalize_doi(str(article_metadata.get("doi") or doi)) or None,
             markdown_text=markdown_text,
-            body_sections=content.body_sections if content is not None else None,
+            body_sections=content.body_sections,
             quality_flags=diagnostics.get("quality_flags"),
             abstract_sections=abstract_sections
             if isinstance(abstract_sections, list)
@@ -1071,12 +1054,9 @@ class PlosClient(ProviderClient):
             asset_failures=asset_failures,
         )
         content = raw_payload.content
-        if (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            != PDF_FALLBACK
-        ):
+        if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
             return artifacts
-        pdf_assets = list(content.extracted_assets if content is not None else [])
+        pdf_assets = list(content.extracted_assets)
         return ProviderArtifacts(
             assets=[*list(artifacts.assets), *pdf_assets],
             asset_failures=list(artifacts.asset_failures),
@@ -1102,6 +1082,5 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
         availability=AvailabilityPolicy(name="plos"),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
     render_policy=ProviderRenderPolicy(rewrite_asset_links=_rewrite_plos_asset_links),
 )

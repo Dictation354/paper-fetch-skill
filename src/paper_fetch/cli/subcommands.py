@@ -349,7 +349,6 @@ def run_auth_command(command: AuthCommand) -> int:
                 provider=command.provider,
                 target_url=command.url,
                 timeout_ms=command.timeout_ms,
-                browser_user_agent=command.browser_user_agent,
                 env=runtime_env,
                 confirm=lambda prompt: _confirm_auth_on_stderr(prompt, context),
             )
@@ -431,7 +430,6 @@ def run_browser_preflight_command(command: BrowserPreflightCommand) -> int:
     results = run_browser_provider_preflight(
         providers=list(command.providers) if command.providers is not None else None,
         timeout_ms=command.timeout_ms,
-        browser_user_agent=command.browser_user_agent,
         runtime_options=BrowserPreflightRuntimeOptions(
             env=runtime_env,
             download_dir=command.download_dir,

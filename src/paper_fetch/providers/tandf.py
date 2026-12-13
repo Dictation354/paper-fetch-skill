@@ -80,5 +80,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             site_rule_overrides=_tandf_html.TANDF_SITE_RULE_OVERRIDES,
         ),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

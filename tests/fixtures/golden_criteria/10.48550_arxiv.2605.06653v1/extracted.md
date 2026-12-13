@@ -2836,7 +2836,7 @@ Acknowledgement The author thanks Scott Collier, Max Hübner, Patrick Jefferson,
 
 - \[59\] J. Ellegaard Andersen and R. Kashaev (2014) A TQFT from Quantum Teichmüller Theory. Commun. Math. Phys. 330, pp. 887–934. 1109.6295, [Document](https://dx.doi.org/10.1007/s00220-014-2073-2)
 
-- \[60\] S. Forste, H. Jockers, J. Kames-King, A. Kanargias, and I. G. Zadeh (2024) Ensemble averages of $\mathbb{Z}$${}_{2}$ orbifold classes of Narain CFTs. JHEP 05, pp. 240. 2403.02976, [Document](https://dx.doi.org/10.1007/JHEP05%282024%29240)
+- \[60\] S. Forste, H. Jockers, J. Kames-King, A. Kanargias, and I. G. Zadeh (2024) Ensemble averages of $\mathbb{Z}$ ${}_{2}$ orbifold classes of Narain CFTs. JHEP 05, pp. 240. 2403.02976, [Document](https://dx.doi.org/10.1007/JHEP05%282024%29240)
 
 - \[61\] S. Franco and X. Yu (2024) Generalized symmetries in 2D from string theory: SymTFTs, intrinsic relativeness, and anomalies of non-invertible symmetries. JHEP 11, pp. 004. 2404.19761, [Document](https://dx.doi.org/10.1007/JHEP11%282024%29004)
 

@@ -72,5 +72,4 @@ class CrossrefClient(ProviderClient):
 PROVIDER_BUNDLE = ProviderBundle(
     client_factory=CrossrefClient,
     catalog=_PROVIDER_DEFINITION.catalog,
-    sources=_PROVIDER_DEFINITION.sources,
 )

@@ -68,5 +68,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             publication_keywords=SCIENCE_FRONT_MATTER_PUBLICATION_KEYWORDS,
         ),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

@@ -365,11 +365,11 @@ def download_related_assets(
     if output_dir is None or asset_profile == "none":
         return empty_asset_results()
     content = raw_payload.content
-    route = normalize_text(content.route_kind if content is not None else "").lower()
+    route = normalize_text(content.route_kind).lower()
     if route == PDF_FALLBACK:
         return empty_asset_results()
     extracted_assets = filter_assets_for_profile(
-        list(content.extracted_assets if content is not None else []),
+        list(content.extracted_assets),
         asset_profile=asset_profile,
     )
     if not extracted_assets:
@@ -384,7 +384,7 @@ def download_related_assets(
         if normalize_text(str(item.get("kind") or item.get("asset_type") or "")).lower()
         in {"figure", "formula", "table"}
     ]
-    if discover_originals and body_image_assets and content is not None:
+    if discover_originals and body_image_assets:
         landing_metadata = content.merged_metadata or {}
         landing_url = normalize_text(
             str(
@@ -428,12 +428,12 @@ def download_related_assets(
                 ).lower()
                 in {"figure", "formula", "table"}
             ]
-    merged_metadata = content.merged_metadata if content is not None else None
+    merged_metadata = content.merged_metadata
     article_id = (
         normalize_doi(str((merged_metadata or {}).get("doi") or doi or ""))
         or normalize_doi(doi)
         or normalize_text(str(metadata.get("title") or ""))
-        or raw_payload.content.source_url
+        or content.source_url
     )
     concurrency = resolve_asset_download_concurrency(context.env)
     results: list[Mapping[str, Any]] = []
@@ -464,11 +464,10 @@ def download_related_assets(
             if inventory is not None
             else self._resolve_supplementary_urls(supplementary_assets, doi)
         )
-        if content is not None:
-            content = replace(
-                content, extracted_assets=[*body_assets, *supplementary_assets]
-            )
-            raw_payload.content = content
+        content = replace(
+            content, extracted_assets=[*body_assets, *supplementary_assets]
+        )
+        raw_payload.content = content
         downloadable = [
             dict(asset)
             for asset in supplementary_assets

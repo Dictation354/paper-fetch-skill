@@ -18,7 +18,6 @@ from paper_fetch.providers.science import ScienceClient
 from paper_fetch.providers.springer import SpringerClient
 from paper_fetch.providers.wiley import WILEY_TDM_CLIENT_TOKEN_ENV_VAR, WileyClient
 
-CAMOUFOX_ENV = {}
 CHROMIUM_PACKAGES_READY = browser_api.BROWSER_PACKAGE_PINS
 CHROMIUM_PACKAGES_MISSING = {}
 
@@ -119,13 +118,13 @@ class ProviderStatusTests(unittest.TestCase):
                 "direct_then_browser" if name == "source_assets" else "browser",
             )
 
-    def test_wiley_browser_runtime_ready_with_camoufox(self) -> None:
+    def test_wiley_browser_runtime_ready_with_chromium(self) -> None:
         with mock.patch.object(
             browser_api,
             "package_versions",
             return_value=CHROMIUM_PACKAGES_READY,
         ):
-            result = WileyClient(DummyTransport(), dict(CAMOUFOX_ENV)).probe_status()
+            result = WileyClient(DummyTransport(), {}).probe_status()
         checks = {check.name: check for check in result.checks}
 
         self.assertEqual(result.status, "ready")
@@ -135,7 +134,7 @@ class ProviderStatusTests(unittest.TestCase):
         self.assertEqual(checks["playwright_dependency"].status, "ok")
         self.assertEqual(checks["tdm_api_token"].status, "ok")
 
-    def test_wiley_missing_runtime_and_token_is_not_configured_when_camoufox_is_missing(
+    def test_wiley_missing_runtime_and_token_is_not_configured_when_chromium_is_missing(
         self,
     ) -> None:
         with mock.patch.object(
@@ -161,7 +160,7 @@ class ProviderStatusTests(unittest.TestCase):
         ):
             result = WileyClient(
                 DummyTransport(),
-                {**CAMOUFOX_ENV, WILEY_TDM_CLIENT_TOKEN_ENV_VAR: "secret"},
+                {WILEY_TDM_CLIENT_TOKEN_ENV_VAR: "secret"},
             ).probe_status()
         checks = {check.name: check for check in result.checks}
 
@@ -174,7 +173,7 @@ class ProviderStatusTests(unittest.TestCase):
     def test_wiley_status_is_ready_when_html_runtime_and_tdm_token_are_ready(
         self,
     ) -> None:
-        env = {**CAMOUFOX_ENV, WILEY_TDM_CLIENT_TOKEN_ENV_VAR: "secret"}
+        env = {WILEY_TDM_CLIENT_TOKEN_ENV_VAR: "secret"}
         with mock.patch.object(
             browser_api,
             "package_versions",
@@ -187,7 +186,7 @@ class ProviderStatusTests(unittest.TestCase):
         self.assertTrue(result.available)
         self.assertTrue(all(check.status == "ok" for check in checks.values()))
 
-    def test_browser_workflow_providers_are_ready_with_camoufox(self) -> None:
+    def test_browser_workflow_providers_are_ready_with_chromium(self) -> None:
         for provider in (
             "science",
             "pnas",
@@ -203,9 +202,7 @@ class ProviderStatusTests(unittest.TestCase):
                     return_value=CHROMIUM_PACKAGES_READY,
                 ),
             ):
-                result = self._browser_client(
-                    provider, dict(CAMOUFOX_ENV)
-                ).probe_status()
+                result = self._browser_client(provider, {}).probe_status()
                 checks = {check.name: check for check in result.checks}
 
                 self.assertEqual(result.status, "ready")
@@ -231,16 +228,16 @@ class ProviderStatusTests(unittest.TestCase):
                 mock.patch.object(
                     browser_api.byparr,
                     "inspect_executable",
-                    return_value=(config.Path("/test/firefox"), "firefox-71", True),
+                    return_value=(config.Path("/test/invisible"), "invisible-73", True),
                 ),
             ):
-                result = AmsClient(DummyTransport(), dict(CAMOUFOX_ENV)).probe_status()
+                result = AmsClient(DummyTransport(), {}).probe_status()
             checks = {check.name: check for check in result.checks}
             self.assertEqual(result.status, status)
             self.assertEqual(checks["browser_runtime"].details["backend"], "byparr")
             self.assertEqual(checks["browser_runtime"].details["engine"], "invisible")
 
-    def test_browser_workflow_providers_missing_camoufox_are_not_configured(
+    def test_browser_workflow_providers_missing_chromium_are_not_configured(
         self,
     ) -> None:
         for provider in (
@@ -267,12 +264,11 @@ class ProviderStatusTests(unittest.TestCase):
                     checks["playwright_dependency"].status, "not_configured"
                 )
 
-    def test_browser_workflow_provider_rejects_invalid_camoufox_binary_path(
+    def test_browser_workflow_provider_rejects_invalid_chromium_binary_path(
         self,
     ) -> None:
         env = {
-            **CAMOUFOX_ENV,
-            config.BROWSER_BINARY_PATH_ENV_VAR: "/definitely/missing/camoufox",
+            config.BROWSER_BINARY_PATH_ENV_VAR: "/definitely/missing/chromium",
         }
         with mock.patch.object(
             browser_api,
@@ -292,7 +288,6 @@ class ProviderStatusTests(unittest.TestCase):
         for provider in ("science", "pnas", "acs", "aip", "royalsocietypublishing"):
             with self.subTest(provider=provider):
                 env = {
-                    **CAMOUFOX_ENV,
                     "PAPER_FETCH_UNUSED_RATE_LIMIT_SECONDS": "60",
                 }
 
@@ -318,9 +313,7 @@ class ProviderStatusTests(unittest.TestCase):
                     return_value=CHROMIUM_PACKAGES_READY,
                 ),
             ):
-                result = self._browser_client(
-                    provider, dict(CAMOUFOX_ENV)
-                ).probe_status()
+                result = self._browser_client(provider, {}).probe_status()
 
                 self.assertEqual(result.status, "ready")
                 self.assertTrue(result.available)

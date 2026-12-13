@@ -530,16 +530,6 @@ def _should_drop_node_for_mode(
     return decision.action == "drop"
 
 
-def should_drop_availability_node(node: Tag, publisher: str | None) -> bool:
-    rules = availability_rules_for_provider(publisher).container_rules
-    return _should_drop_node_for_mode(node, rules, AVAILABILITY_CLEANUP_MODE)
-
-
-def should_drop_browser_workflow_node(node: Tag, publisher: str | None) -> bool:
-    rules = availability_rules_for_provider(publisher).container_rules
-    return _should_drop_node_for_mode(node, rules, BROWSER_WORKFLOW_CLEANUP_MODE)
-
-
 def should_drop_node(
     node: Tag,
     publisher: str | None,
@@ -573,12 +563,6 @@ def _clean_container_with_mode(
 
 def clean_availability_container(container: Tag, publisher: str | None) -> Tag:
     return _clean_container_with_mode(container, publisher, AVAILABILITY_CLEANUP_MODE)
-
-
-def clean_browser_workflow_container(container: Tag, publisher: str | None) -> Tag:
-    return _clean_container_with_mode(
-        container, publisher, BROWSER_WORKFLOW_CLEANUP_MODE
-    )
 
 
 def clean_container(

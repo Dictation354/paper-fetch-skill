@@ -808,10 +808,7 @@ class IeeeClient(ProviderClient):
         if (
             output_dir is not None
             and asset_profile != "none"
-            and normalize_text(
-                content.route_kind if content is not None else ""
-            ).lower()
-            == "html"
+            and normalize_text(content.route_kind).lower() == "html"
         ):
             browser_runtime_config = browser_runtime.load_runtime_config(
                 context.env or self.env,
@@ -867,12 +864,9 @@ class IeeeClient(ProviderClient):
             asset_failures=asset_failures,
         )
         content = raw_payload.content
-        if (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            != PDF_FALLBACK
-        ):
+        if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
             return artifacts
-        pdf_assets = list(content.extracted_assets if content is not None else [])
+        pdf_assets = list(content.extracted_assets)
         skip_trace = (
             [] if pdf_assets else [download_event("ieee_assets_skipped_text_only")]
         )
@@ -922,5 +916,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             overrides=IEEE_AVAILABILITY_OVERRIDES,
         ),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

@@ -223,19 +223,25 @@ def test_mathjax_review_locates_errors_and_isolates_document_macros(tmp_path):
     assert two["errors"][0]["column"] == 7
 
 
-def test_reader_renders_preserved_styles_code_symbols_and_links(tmp_path):
-    """Use LitRoot's installed plugins and its actual sanitizer schema."""
+def test_reader_renders_preserved_styles_code_symbols_and_links():
+    """Render the article with the selected LitRoot checkout's MarkdownReader."""
     reader = os.environ.get("PAPER_FETCH_REVIEW_READER_ROOT")
     if not reader or not shutil.which("node"):
         pytest.skip("requires the explicitly selected installed LitRoot reader")
     from xml.etree import ElementTree as ET
 
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.extraction.xml_formulas import render_mathml_expression
+    from paper_fetch.markdown.inline_tokens import (
+        RawMarkdownToken,
+        render_inline_tokens,
+    )
     from paper_fetch.providers._article_markdown_common import render_inline_text
-    from paper_fetch.providers._article_markdown_math import render_mathml_expression
 
     prose = render_inline_text(
         ET.fromstring(
-            '<p>para<bold>form</bold>aldehyde; <italic>A</italic><italic>B</italic>; Herb*MAP*YSD; CO<inf>2</inf>; <monospace>&lt;NA&gt;</monospace>; <ext-link href="https://example.org/data_file">data</ext-link>.</p>'
+            '<p>para<bold>form</bold>aldehyde; <italic>A</italic><italic>B</italic>; Herb*MAP*YSD; CO<inf>2</inf>; x<sup>3</sup>; <monospace>&lt;NA&gt;</monospace>; <ext-link href="https://example.org/data_file">data</ext-link>.</p>'
         )
     )
     formula = render_mathml_expression(
@@ -243,64 +249,58 @@ def test_reader_renders_preserved_styles_code_symbols_and_links(tmp_path):
             '<math><mi mathvariant="script">N</mi><mo>~</mo><mi>ln</mi><mfenced separators=""><mn>2</mn><mi>π</mi><mi>t</mi></mfenced></math>'
         )
     )
-    markdown = tmp_path / "source.md"
-    markdown.write_text(
-        prose + "\n\n$$\n" + formula + "\n$$\n\n```\n> x <- NA\n+ y\n```\n"
+    adjacent = render_inline_tokens([RawMarkdownToken("$x$"), RawMarkdownToken("$y$")])
+    markdown = (
+        f"{prose}\n\nAdjacent {adjacent}.\n\n"
+        '<span style="color:red" data-unsafe="yes">filtered</span>\n\n'
+        f"$$\n{formula}\n$$\n\n```\n> x <- NA\n+ y\n```\n"
     )
-    script = tmp_path / "reader.mjs"
-    script.write_text(r"""
-import {createRequire} from 'node:module';
-import {readFile} from 'node:fs/promises';
-import {resolve,dirname} from 'node:path';
-import {pathToFileURL} from 'node:url';
-const [reader,path] = process.argv.slice(2);
-const require = createRequire(resolve(reader,'package.json'));
-const paths = [dirname(require.resolve('react-markdown'))];
-const dep = async name => (await import(pathToFileURL(require.resolve(name,{paths})).href));
-const {unified} = await dep('unified');
-const [parse,gfm,math,rehype,raw,sanitize] = await Promise.all(['remark-parse','remark-gfm','remark-math','remark-rehype','rehype-raw','rehype-sanitize'].map(async name => (await dep(name)).default));
-const {defaultSchema} = await dep('rehype-sanitize');
-const {rehypeMathjax} = await import(pathToFileURL(resolve(reader,'src/shared/markdown-math.mjs')).href);
-const source = await readFile(resolve(reader,'src/renderer/src/MarkdownReader.tsx'),'utf8');
-if (!source.includes('rehypeRaw, [rehypeSanitize, sanitizeSchema], rehypeMathjax')) throw new Error('reader plugin order changed');
-const expression = source.match(/const sanitizeSchema = ([\s\S]*?)\nconst urlTransform/);
-if (!expression) throw new Error('reader sanitizer not found');
-const schema = new Function('defaultSchema','return ('+expression[1].trim()+')')(defaultSchema);
-const processor = unified().use(parse).use(gfm).use(math).use(rehype,{allowDangerousHtml:true}).use(raw).use(sanitize,schema).use(rehypeMathjax);
-const tree = await processor.run(processor.parse(await readFile(path,'utf8')));
-const nodes = [];
-const content = node => node.type === 'text' ? node.value : (node.children??[]).map(content).join('');
-function visit(node) {
- if (node.type==='element') nodes.push({tag:node.tagName,properties:node.properties,text:content(node)});
- for(const child of node.children??[])visit(child);
-}
-visit(tree);
-process.stdout.write(JSON.stringify(nodes));
-""")
+    script = """
+import { readFileSync } from 'node:fs'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { runnerImport } from 'vite'
+
+const { module: { MarkdownReader } } = await runnerImport('./src/renderer/src/MarkdownReader.tsx')
+const markdown = readFileSync(0, 'utf8')
+process.stdout.write(renderToStaticMarkup(createElement(MarkdownReader, {
+  projectId: 'review', paperId: 'sample', title: 'Sample', markdown
+})))
+"""
     completed = subprocess.run(
-        ["node", str(script), reader, str(markdown)],
+        ["node", "--input-type=module", "-e", script],
+        cwd=reader,
+        input=markdown,
         capture_output=True,
         text=True,
         timeout=30,
     )
     assert completed.returncode == 0, completed.stderr
-    nodes = json.loads(completed.stdout)
-    assert any(n["tag"] == "strong" and n["text"] == "form" for n in nodes)
-    assert [n["text"] for n in nodes if n["tag"] == "em"] == ["A", "B"]
+    article = BeautifulSoup(completed.stdout, "lxml").select_one(
+        "article.markdown-reader"
+    )
+    assert article is not None
+    assert article.find("strong", string="form")
+    assert [n.get_text() for n in article.select("em")] == ["A", "B"]
     assert any(
-        n["tag"] == "p" and "paraformaldehyde; AB; Herb*MAP*YSD;" in n["text"]
-        for n in nodes
+        "paraformaldehyde; AB; Herb*MAP*YSD;" in p.get_text()
+        for p in article.select("p")
     )
-    assert any(n["tag"] == "sub" and n["text"] == "2" for n in nodes)
-    assert any(
-        n["tag"] == "a" and n["properties"]["href"] == "https://example.org/data_file"
-        for n in nodes
+    assert article.find("sub", string="2")
+    assert article.find("sup", string="3")
+    assert article.find("a", href="https://example.org/data_file", string="data")
+    assert article.find("code", string="<NA>")
+    assert article.find("code", string="> x <- NA\n+ y\n")
+    span = article.find("span", string="filtered")
+    assert (
+        span is not None
+        and "style" not in span.attrs
+        and "data-unsafe" not in span.attrs
     )
-    assert any(n["tag"] == "code" and n["text"] == "<NA>" for n in nodes)
-    assert any(n["tag"] == "code" and n["text"] == "> x <- NA\n+ y\n" for n in nodes)
-    assert any(n["tag"] == "svg" for n in nodes)
-    assert any(n["tag"] == "path" for n in nodes)
-    assistive_math = [n["text"] for n in nodes if n["tag"] == "mjx-assistive-mml"]
-    assert assistive_math and all(
-        "∼" in text and "ln" in text and "," not in text for text in assistive_math
-    )
+    inline = article.select("p > mjx-container")
+    assert len(inline) == 2
+    assert [n.select_one("mjx-assistive-mml").get_text() for n in inline] == ["x", "y"]
+    display = article.select_one('mjx-container[display="true"]')
+    assert display.select_one("svg path")
+    text = display.select_one("mjx-assistive-mml").get_text()
+    assert "∼" in text and "ln" in text and "," not in text

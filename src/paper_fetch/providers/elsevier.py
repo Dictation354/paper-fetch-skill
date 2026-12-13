@@ -643,14 +643,8 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                 context=context,
             )
         content = raw_payload.content
-        route = normalize_text(
-            content.route_kind if content is not None else ""
-        ).lower()
-        merged_metadata = (
-            content.merged_metadata
-            if content is not None
-            else raw_payload.content.merged_metadata
-        )
+        route = normalize_text(content.route_kind).lower()
+        merged_metadata = content.merged_metadata
         article_metadata = (
             merged_metadata if isinstance(merged_metadata, Mapping) else metadata
         )
@@ -659,9 +653,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
         trace = list(raw_payload.trace)
 
         if route == PDF_FALLBACK:
-            markdown_text = str(
-                (content.markdown_text if content is not None else "") or ""
-            )
+            markdown_text = str(content.markdown_text or "")
             if not markdown_text:
                 warnings.append(
                     "Elsevier official PDF fallback did not produce usable Markdown."
@@ -681,7 +673,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                 metadata=article_metadata,
                 doi=doi or None,
                 markdown_text=markdown_text,
-                assets=list(content.extracted_assets if content is not None else []),
+                assets=list(content.extracted_assets),
                 warnings=warnings,
                 trace=trace,
             )
@@ -714,11 +706,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                 xml_root=xml_root,
             )
             if structure is not None:
-                completion = (
-                    content.diagnostics.get("reference_doi_completion", {})
-                    if content is not None
-                    else {}
-                )
+                completion = content.diagnostics.get("reference_doi_completion", {})
                 for match in completion.get("matches", []):
                     index = match["index"]
                     if 0 <= index < len(structure.references):
@@ -815,12 +803,10 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
             asset_failures=asset_failures,
         )
         content = raw_payload.content
-        route = normalize_text(
-            content.route_kind if content is not None else ""
-        ).lower()
+        route = normalize_text(content.route_kind).lower()
         if route != PDF_FALLBACK:
             return artifacts
-        pdf_assets = list(content.extracted_assets if content is not None else [])
+        pdf_assets = list(content.extracted_assets)
         return ProviderArtifacts(
             assets=[*list(artifacts.assets), *pdf_assets],
             asset_failures=list(artifacts.asset_failures),
@@ -854,5 +840,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             paywall_paragraph_selector="p, .para, div[id^='para'], div[id^='spara']",
         ),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

@@ -121,108 +121,63 @@ class FormulaConversionTests(unittest.TestCase):
             r"F_{crit} + x\_NDVI + s(s + 1)",
         )
 
-    def test_backend_registry_preserves_public_backend_groups(self) -> None:
+    def test_backend_order(self) -> None:
         self.assertEqual(
             formula_conversion.SUPPORTED_BACKENDS,
             {"auto", "texmath", "mathml-to-latex", "mml2tex"},
         )
-        self.assertEqual(
-            formula_conversion.AUTO_BACKENDS, ("texmath", "mathml-to-latex")
-        )
+        for selection in (None, "auto"):
+            self.assertEqual(
+                formula_conversion.backend_order(selection),
+                ("texmath", "mathml-to-latex"),
+            )
+        for selection in ("texmath", "mathml-to-latex", "mml2tex"):
+            self.assertEqual(formula_conversion.backend_order(selection), (selection,))
 
-    def test_backend_registry_rejects_removed_underscore_alias(self) -> None:
+    def test_backend_rejects_removed_underscore_alias(self) -> None:
         with self.assertRaisesRegex(ValueError, "Unsupported formula backend"):
-            formula_conversion.resolve_backend(backend="mathml_to_latex")
+            formula_conversion.backend_order("mathml_to_latex")
 
-    def test_auto_backend_uses_registry_order_without_texmath_default_fallback(
-        self,
-    ) -> None:
-        raw_mathml = (
-            '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>'
-        )
-        calls: list[str] = []
-        original_texmath = formula_conversion.convert_with_texmath
-        original_mathml = formula_conversion.convert_with_mathml_to_latex
-        try:
-            formula_conversion.convert_with_texmath = lambda *args, **kwargs: (
-                calls.append("texmath")
-                or formula_conversion.FormulaConversionResult(
-                    backend="texmath",
-                    status="failed",
-                    latex="",
-                    raw_mathml=raw_mathml,
-                    error="texmath missing",
-                    duration_ms=1,
-                    display_mode=False,
-                )
-            )
-            formula_conversion.convert_with_mathml_to_latex = lambda *args, **kwargs: (
-                calls.append("mathml-to-latex")
-                or formula_conversion.FormulaConversionResult(
-                    backend="mathml-to-latex",
-                    status="ok",
-                    latex="x",
-                    raw_mathml=raw_mathml,
-                    error=None,
-                    duration_ms=2,
-                    display_mode=False,
-                )
-            )
-
-            result = formula_conversion.convert_mathml_string(
-                raw_mathml,
-                display_mode=False,
-                env={},
-                backend="auto",
-            )
-        finally:
-            formula_conversion.convert_with_texmath = original_texmath
-            formula_conversion.convert_with_mathml_to_latex = original_mathml
-
-        self.assertEqual(calls, ["texmath", "mathml-to-latex"])
-        self.assertEqual(result.backend, "mathml-to-latex")
-        self.assertEqual(result.status, "ok")
-
-    def test_default_texmath_falls_back_to_mathml_to_latex(self) -> None:
-        raw_mathml = (
-            '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>'
-        )
-        original_texmath = formula_conversion.convert_with_texmath
-        original_mathml = formula_conversion.convert_with_mathml_to_latex
-        try:
-            formula_conversion.convert_with_texmath = lambda *args, **kwargs: (
-                formula_conversion.FormulaConversionResult(
-                    backend="texmath",
-                    status="failed",
-                    latex="",
-                    raw_mathml=raw_mathml,
-                    error="texmath missing",
-                    duration_ms=1,
-                    display_mode=False,
-                )
-            )
-            formula_conversion.convert_with_mathml_to_latex = lambda *args, **kwargs: (
-                formula_conversion.FormulaConversionResult(
-                    backend="mathml-to-latex",
-                    status="ok",
-                    latex="x",
-                    raw_mathml=raw_mathml,
-                    error=None,
-                    duration_ms=2,
-                    display_mode=False,
-                )
-            )
-
-            result = formula_conversion.convert_mathml_string(
-                raw_mathml, display_mode=False, env={}
-            )
-        finally:
-            formula_conversion.convert_with_texmath = original_texmath
-            formula_conversion.convert_with_mathml_to_latex = original_mathml
-
-        self.assertEqual(result.backend, "mathml-to-latex")
-        self.assertEqual(result.status, "ok")
-        self.assertEqual(result.latex, "x")
+    def test_default_and_explicit_texmath_cache_are_isolated(self) -> None:
+        raw = "<math><mi>x</mi></math>"
+        for order in ((None, "texmath"), ("texmath", None), ("auto", "texmath")):
+            formula_conversion.clear_conversion_cache()
+            with (
+                self.subTest(order=order),
+                mock.patch.object(
+                    formula_conversion,
+                    "convert_with_texmath",
+                    return_value=formula_conversion.FormulaConversionResult(
+                        "texmath", "failed", "", raw, "texmath missing", 1, False
+                    ),
+                ) as texmath,
+                mock.patch.object(
+                    formula_conversion,
+                    "convert_with_mathml_to_latex",
+                    return_value=formula_conversion.FormulaConversionResult(
+                        "mathml-to-latex", "ok", "x", raw, None, 2, False
+                    ),
+                ) as fallback,
+            ):
+                for backend in order * 2:
+                    result = formula_conversion.convert_mathml_string(
+                        raw,
+                        display_mode=False,
+                        backend=backend,
+                        env={"MATHML_CONVERSION_CACHE_SIZE": "10"},
+                    )
+                    if backend == "texmath":
+                        self.assertEqual(
+                            (result.backend, result.status, result.error),
+                            ("texmath", "failed", "texmath missing"),
+                        )
+                    else:
+                        self.assertEqual(
+                            (result.backend, result.status, result.latex),
+                            ("mathml-to-latex", "ok", "x"),
+                        )
+                self.assertEqual(texmath.call_count, 2)
+                self.assertEqual(fallback.call_count, 1)
 
     def test_conversion_cache_reuses_result_for_same_backend_payload_and_config(
         self,

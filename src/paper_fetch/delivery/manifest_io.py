@@ -412,26 +412,25 @@ def _build_cli_manifest_record(
         trace = None
         candidate_count = 0
         artifacts = _manifest_output_artifacts(options, result)
-        if plan.deliver_files:
-            local_paths = dict.fromkeys(
-                [
-                    *(
-                        (asset.path for asset in envelope.article.assets)
-                        if envelope.article
-                        else ()
-                    ),
-                    *(
-                        (asset.get("path") for asset in envelope.supplementary.assets)
-                        if envelope.supplementary
-                        else ()
-                    ),
-                ]
-            )
-            artifacts += tuple(
-                ManifestOutputArtifactSpec(path=str(path), kind="local_asset")
-                for path in local_paths
-                if path
-            )
+        local_paths = dict.fromkeys(
+            [
+                *(
+                    (asset.path for asset in envelope.article.assets)
+                    if envelope.article
+                    else ()
+                ),
+                *(
+                    (asset.get("path") for asset in envelope.supplementary.assets)
+                    if envelope.supplementary
+                    else ()
+                ),
+            ]
+        )
+        artifacts += tuple(
+            ManifestOutputArtifactSpec(path=str(path), kind="local_asset")
+            for path in local_paths
+            if path
+        )
     else:
         envelope = None
         if error_payload is not None:
@@ -479,21 +478,19 @@ def _build_cli_manifest_record(
             if str(item.get("path") or "").strip()
         )
 
-    delivery_dir: Path | None = None
-    if plan.deliver_files:
-        delivery_dir = run_receipt_directory(context.output_dir, context.run_id) / str(
-            attempt.index
-        )
-        artifacts = (
-            *artifacts,
-            *save_reading_artifacts(
-                delivery_dir,
-                envelope=envelope,
-                error=manifest_error,
-                artifact_mode=options.artifact_mode,
-                output_dir=context.output_dir,
-            ),
-        )
+    delivery_dir = run_receipt_directory(context.output_dir, context.run_id) / str(
+        attempt.index
+    )
+    artifacts = (
+        *artifacts,
+        *save_reading_artifacts(
+            delivery_dir,
+            envelope=envelope,
+            error=manifest_error,
+            artifact_mode=options.artifact_mode,
+            output_dir=context.output_dir,
+        ),
+    )
 
     record = build_manifest_record(
         tool_version=context.tool_version,
@@ -519,7 +516,6 @@ def _build_cli_manifest_record(
         deps=context.deps,
     )
     if archive_source is not None:
-        assert delivery_dir is not None
         source, source_manifest = archive_source
         attempt_manifest = delivery_dir / "attempt.json"
         write_manifest_record(attempt_manifest, record)
@@ -545,15 +541,14 @@ def _build_cli_manifest_record(
         )
     if requested_manifest:
         _write_single_cli_manifest(requested_manifest, record, overwrite=plan.overwrite)
-    if delivery_dir is not None:
-        _write_cli_receipt(
-            record,
-            delivery_dir,
-            archive_index=context.archive_index,
-            emit=None
-            if plan.output_is_explicit and plan.output == "-"
-            else context.emit_receipt,
-        )
+    _write_cli_receipt(
+        record,
+        delivery_dir,
+        archive_index=context.archive_index,
+        emit=None
+        if plan.output_is_explicit and plan.output == "-"
+        else context.emit_receipt,
+    )
     return record
 
 

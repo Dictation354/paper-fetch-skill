@@ -292,13 +292,9 @@ def run_provider_waterfall(
         if step.success_warning:
             _append_unique_text(payload_warnings, [step.success_warning])
         payload.warnings = payload_warnings
-        if payload.content is not None and not payload.content.route_name:
-            payload.content = replace(payload.content, route_name=route_name)
-        successful_route_name = (
-            payload.content.route_name
-            if payload.content is not None and payload.content.route_name
-            else route_name
-        )
+        successful_route_name = payload.content.route_name or route_name
+        if not payload.content.route_name:
+            payload.content = replace(payload.content, route_name=successful_route_name)
 
         events: list[TraceEvent] = []
         if step.success_events:

@@ -7,11 +7,11 @@ from markdown_it import MarkdownIt
 from paper_fetch.extraction.html.object_links import prepare_retained_object_links
 from paper_fetch.extraction.html.tables import render_table_inline_text
 from paper_fetch.extraction.markdown_render.formulas import render_inline_latex_markdown
-from paper_fetch.models import article_from_markdown
-from paper_fetch.providers._html_section_markdown import (
+from paper_fetch.extraction.markdown_render.sections import (
     render_clean_text_from_html,
     render_container_markdown,
 )
+from paper_fetch.models import article_from_markdown
 
 
 @pytest.mark.parametrize("identity", ["note-Z73", "custom.figure.241"])

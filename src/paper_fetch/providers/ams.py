@@ -210,5 +210,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             display_selectors=("div.formula",),
         ),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

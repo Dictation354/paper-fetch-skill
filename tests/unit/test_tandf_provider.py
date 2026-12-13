@@ -52,7 +52,7 @@ def test_tandf_provider_bundle_declares_routes_sources_and_browser_runtime() -> 
     assert default_asset_profile_for_provider("tandf") == "body"
     assert SOURCE_PROVIDER_MAP["tandf_html"] == "tandf"
     assert SOURCE_PROVIDER_MAP["tandf_pdf"] == "tandf"
-    assert bundle.sources == ("tandf_html", "tandf_pdf")
+    assert bundle.catalog.sources == ("tandf_html", "tandf_pdf")
     assert bundle.html_rules is not None
 
 

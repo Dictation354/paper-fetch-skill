@@ -723,5 +723,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             exact_texts=WILEY_FRONT_MATTER_EXACT_TEXTS,
         ),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

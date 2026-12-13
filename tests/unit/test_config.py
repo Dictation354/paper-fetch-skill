@@ -281,22 +281,13 @@ class ConfigTests(unittest.TestCase):
 
         self.assertEqual(resolved, Path("live-downloads"))
 
-    def test_cli_and_mcp_download_dirs_use_distinct_defaults(self) -> None:
-        with tempfile.TemporaryDirectory() as tmpdir:
-            env = {config.XDG_DATA_HOME_ENV_VAR: tmpdir}
-            expected = Path(tmpdir) / "paper-fetch" / "downloads"
-
-            self.assertEqual(config.resolve_cli_download_dir(env), expected)
-            self.assertEqual(config.resolve_cache_download_dir(env), expected)
-
-    def test_download_dir_env_var_overrides_both_adapter_defaults(self) -> None:
+    def test_download_dir_env_var_overrides_cli_default(self) -> None:
         env = {config.DOWNLOAD_DIR_ENV_VAR: "~/paper-fetch-downloads"}
         expected = Path("~/paper-fetch-downloads").expanduser()
 
         self.assertEqual(config.resolve_cli_download_dir(env), expected)
-        self.assertEqual(config.resolve_cache_download_dir(env), expected)
 
-    def test_camoufox_runtime_config_defaults_to_user_data_artifacts_without_browser_user_agent(
+    def test_chromium_runtime_config_defaults_to_user_data_artifacts_without_browser_user_agent(
         self,
     ) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -314,7 +305,7 @@ class ConfigTests(unittest.TestCase):
         self.assertIsNone(runtime_config.user_agent)
         self.assertIn("publisher-browser-artifacts", runtime_config.artifact_dir.parts)
 
-    def test_camoufox_runtime_config_defaults_to_provider_user_data_dir(
+    def test_chromium_runtime_config_defaults_to_provider_user_data_dir(
         self,
     ) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -344,7 +335,7 @@ class ConfigTests(unittest.TestCase):
         )
         self.assertNotEqual(science_runtime.user_data_dir, pnas_runtime.user_data_dir)
 
-    def test_camoufox_runtime_config_does_not_use_shared_tool_user_agent_for_browser(
+    def test_chromium_runtime_config_does_not_use_shared_tool_user_agent_for_browser(
         self,
     ) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -359,7 +350,7 @@ class ConfigTests(unittest.TestCase):
 
         self.assertIsNone(runtime_config.user_agent)
 
-    def test_camoufox_runtime_config_ignores_browser_user_agent_override(
+    def test_chromium_runtime_config_ignores_browser_user_agent_override(
         self,
     ) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -375,7 +366,7 @@ class ConfigTests(unittest.TestCase):
 
         self.assertIsNone(runtime_config.user_agent)
 
-    def test_camoufox_runtime_config_expands_env_overrides(self) -> None:
+    def test_chromium_runtime_config_expands_env_overrides(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             browser_binary = Path(tmpdir) / "chrome"
             browser_binary.write_text("#!/bin/sh\n", encoding="utf-8")
@@ -398,7 +389,7 @@ class ConfigTests(unittest.TestCase):
             str(runtime_config.artifact_dir).startswith(str(Path(tmpdir).expanduser()))
         )
 
-    def test_camoufox_runtime_config_rejects_invalid_binary_path(
+    def test_chromium_runtime_config_rejects_invalid_binary_path(
         self,
     ) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

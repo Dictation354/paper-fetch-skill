@@ -4,14 +4,13 @@ from __future__ import annotations
 
 import importlib
 from collections.abc import Callable, Iterable, Iterator, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from threading import RLock
 from typing import TYPE_CHECKING, Any, Protocol
 
 from ..normalize_journal_name import normalize_journal_name
 from ..provider_contracts import (
     MetadataProbeShortCircuit,
-    ProviderRouteSpec,
     ProviderSpec,
 )
 
@@ -121,7 +120,6 @@ class ProviderBundle:
     client_factory: ProviderClientFactory
     metadata_probe_short_circuit: MetadataProbeShortCircuit | None = None
     html_rules: ProviderHtmlRules | None = None
-    sources: tuple[str, ...] = ()
     render_policy: ProviderRenderPolicy | None = None
     browser_page_policy: BrowserPagePolicy = BrowserPagePolicy()
     browser_asset_policy: BrowserAssetPolicy = BrowserAssetPolicy()
@@ -142,8 +140,6 @@ class ProviderBundle:
             raise TypeError(
                 "Provider bundle metadata_probe_short_circuit must be callable."
             )
-        if not isinstance(self.sources, tuple):
-            raise TypeError("Provider bundle sources must be a tuple.")
         if self.render_policy is not None and not isinstance(
             self.render_policy,
             ProviderRenderPolicy,
@@ -159,53 +155,6 @@ class ProviderBundle:
                 raise ValueError(
                     "Provider bundle HTML rules must match the catalog provider name."
                 )
-        object.__setattr__(
-            self,
-            "catalog",
-            replace(
-                self.catalog,
-                routes=tuple(
-                    replace(
-                        route,
-                        source=route.source
-                        or _default_bundle_route_source(
-                            self.catalog.name,
-                            route,
-                            self.sources,
-                        ),
-                    )
-                    for route in self.catalog.routes
-                ),
-            ),
-        )
-
-
-def _default_bundle_route_source(
-    provider: str,
-    route: ProviderRouteSpec,
-    sources: tuple[str, ...],
-) -> str:
-    if route.kind == "metadata":
-        return sources[0] if provider == "crossref" and sources else route.name
-    suffix = {
-        "html": "_html",
-        "xml": "_xml",
-        "pdf": "_pdf",
-    }.get(route.kind)
-    if suffix is not None:
-        matching = next((source for source in sources if source.endswith(suffix)), None)
-        if matching is not None:
-            return matching
-    if route.kind == "assets":
-        xml_source = next(
-            (source for source in sources if source.endswith("_xml")),
-            None,
-        )
-        if xml_source is not None:
-            return xml_source
-    if sources:
-        return sources[0]
-    return route.name
 
 
 def _identity_token(value: str | None) -> str:
@@ -321,7 +270,7 @@ def validate_provider_bundles(bundles: Iterable[ProviderBundle]) -> None:
             raise ValueError("Provider bundle catalog name is required.")
         if name in seen:
             raise ValueError(f"Provider bundle declared more than once: {name}")
-        if len(bundle.sources) != len(set(bundle.sources)):
+        if len(bundle.catalog.sources) != len(set(bundle.catalog.sources)):
             raise ValueError(f"Provider source declared more than once: {name}")
         for existing_name, existing in seen.items():
             if existing.catalog.status_order == bundle.catalog.status_order:
@@ -335,7 +284,9 @@ def validate_provider_bundles(bundles: Iterable[ProviderBundle]) -> None:
                     f"{name} and {existing_name} both use "
                     f"{bundle.client_factory!r}."
                 )
-            duplicate_sources = set(bundle.sources) & set(existing.sources)
+            duplicate_sources = set(bundle.catalog.sources) & set(
+                existing.catalog.sources
+            )
             if duplicate_sources:
                 raise ValueError(
                     "Provider source conflict: "
@@ -371,10 +322,7 @@ def provider_bundle(name: str) -> ProviderBundle:
         if normalized not in _BUNDLE_CACHE:
             module_name, attribute = definition.implementation.split(":")
             bundle = getattr(importlib.import_module(module_name), attribute)
-            if (
-                bundle.catalog != definition.catalog
-                or bundle.sources != definition.sources
-            ):
+            if bundle.catalog is not definition.catalog:
                 raise ValueError(
                     f"Provider implementation disagrees with definition: {normalized}"
                 )

@@ -8,11 +8,13 @@
 
 ## Provider 实现
 
-先在 `providers._definitions.BUILTIN_PROVIDER_DEFINITIONS` 固定清单中添加不可变 `ProviderDefinition`，声明 `ProviderSpec`、sources、规则名/别名、noise profile 和 `module:PROVIDER_BUNDLE` 实现引用；静态定义不能导入 client、浏览器或提取实现。再添加 provider 模块与 client，从该定义读取 catalog/source/规则身份，并导出不可变 `PROVIDER_BUNDLE`，避免重复维护配置。bundle 的 `client_factory` 直接引用原 client 类或 typed callable，具体 HTML hooks、render policy 与浏览器行为留在实现中。复用现有 HTTP/browser/PDF/JATS/HTML/asset/acceptance owner。
+在 `providers._definitions.BUILTIN_PROVIDER_DEFINITIONS` 添加不可变的 `ProviderDefinition`，声明 `catalog`、HTML 规则名与别名、noise profile 和 `module:PROVIDER_BUNDLE` 实现引用。将来源元组 `sources` 和有序路由 `routes` 写入 `ProviderSpec`。优先复用适用的路由元组，特殊来源、主机和执行策略在对应路由显式声明。静态定义只依赖配置和契约类型。
+
+provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.catalog`。加载时会检查实例身份和 HTML 规则是否与定义一致。`client_factory` 直接引用原 client 类或 typed callable，具体 HTML hooks、render policy 与浏览器行为留在实现中。
 
 ### Provider contract
 
-Provider 必须返回现有 typed payload，并让统一 acceptance 决定最终结果。route/source trace 必须来自真实 acquisition；失败应使用现有 `ProviderFailure` 和 reason code。不要在 provider 内复制全局 retry、cache、browser、asset、acceptance 或 Markdown 渲染状态机。
+`RawFulltextPayload.content` 必须是 `ProviderContent`，构造器负责检查。组装后返回的 `ProviderFetchResult.content` 允许为空。最终结果由统一 acceptance 判定。route/source trace 必须来自真实 acquisition；失败应使用现有 `ProviderFailure` 和 reason code。不要在 provider 内复制全局 retry、cache、browser、asset、acceptance 或 Markdown 渲染状态机。
 
 catalog 只加载固定清单的静态定义并检查冲突。runtime bundle 在 provider 首次使用时加载和缓存，registry 隔离选中实现的导入或 client 构造失败；`provider_bundle()`、模块的 `PROVIDER_BUNDLE` 和原 client 导入入口继续可用。`ProviderSpec` 只保存可描述的 catalog 事实，运行 callable 不进入 CLI provider catalog 或其它公开序列化 payload。
 

@@ -146,10 +146,6 @@ def _typed_raw_payload(
     )
 
 
-def _payload_route(raw_payload: RawFulltextPayload) -> str | None:
-    return raw_payload.content.route_kind if raw_payload.content is not None else None
-
-
 def _payload_events(raw_payload: RawFulltextPayload) -> list[str]:
     return [
         trace_event(event.stage, event.component, event.outcome)

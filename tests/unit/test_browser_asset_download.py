@@ -771,7 +771,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         image_fetcher.close.assert_called_once()
         file_fetcher.close.assert_called_once()
 
-    def test_camoufox_http_assets_reuse_generated_firefox_user_agent(self) -> None:
+    def test_chromium_http_assets_reuse_generated_chromium_user_agent(self) -> None:
         plan = BrowserAssetDownloadPlan(
             article_id="10.5555/example",
             output_dir=Path("/tmp/browser-assets"),
@@ -790,7 +790,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             provider="annualreviews",
             user_agent="Chrome fallback",
             browser_context_seed={
-                "browser_user_agent": "Mozilla/5.0 Firefox/152.0",
+                "browser_user_agent": "Mozilla/5.0 Chrome/152.0",
                 "browser_final_url": "https://example.test/article",
             },
             browser_cookies=[],
@@ -809,7 +809,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
 
         self.assertEqual(
             download_assets.call_args.kwargs["user_agent"],
-            "Mozilla/5.0 Firefox/152.0",
+            "Mozilla/5.0 Chrome/152.0",
         )
 
     def test_run_browser_asset_download_attempt_parallelizes_body_and_supplementary(
@@ -1147,7 +1147,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         self.assertEqual(result.body_results[2]["final_fetcher"], "direct_http")
         image_fetcher.close.assert_called_once()
 
-    def test_annualreviews_figure_page_resolution_stays_on_camoufox_owner_thread(
+    def test_annualreviews_figure_page_resolution_stays_on_chromium_owner_thread(
         self,
     ) -> None:
         discovered_url = "https://example.test/original.jpg"

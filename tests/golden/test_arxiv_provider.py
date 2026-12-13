@@ -17,6 +17,7 @@ from paper_fetch.arxiv_id import (
     canonical_arxiv_pdf_url,
 )
 from paper_fetch.extraction.html import assets as html_assets
+from paper_fetch.extraction.markdown_render.sections import render_container_markdown
 from paper_fetch.http import RequestErrorCategory, RequestFailure
 from paper_fetch.models import article_from_markdown
 from paper_fetch.providers import (
@@ -24,7 +25,6 @@ from paper_fetch.providers import (
     _arxiv_assets,
     _arxiv_html,
 )
-from paper_fetch.providers._html_section_markdown import render_container_markdown
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.tracing import trace_event
 from tests.golden_criteria import (

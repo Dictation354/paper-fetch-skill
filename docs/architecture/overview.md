@@ -12,7 +12,7 @@
 入口：`src/paper_fetch/cli/`（`__init__.py`、`commands.py`、`parser.py`、`fetch_runner.py`、`manifest_io.py`、`progress.py`、`subcommands.py`）
 
 - 将命令行参数解析为强类型 `CliCommand`（单篇/批量 `fetch`、`lookup`、`resolve`/`check`、`fetch-assets`、`auth`、`browser-preflight`、`doctor`、`update`）与 `FetchOutputPlan`，组装 `FetchStrategy` 与 `RenderOptions`
-- 组装 `FetchPipeline`、交互认证和进度回调，管理根 `RuntimeContext` 的生命周期
+- 通过 `service.fetch_paper()` 抓取，处理交互认证和进度回调，管理根 `RuntimeContext` 的生命周期
 - 控制 stdout、stderr、信号与退出码
 
 不负责 provider 选择与正文抓取策略。
@@ -21,7 +21,7 @@
 
 `src/paper_fetch/delivery/` 提供紧凑验收、逐篇回执和索引、目录内文件校验、`lookup`、批次续跑与附件续传。每篇原子保存 schema-v3 manifest 后输出回执，批量最终汇总按输入顺序保存。
 
-`delivery.contracts` 定义单篇和批量共用的执行选项与输出计划。`delivery.output` 选择主文件、保护已有全文并按目标路径重写资产链接。`delivery.manifest_io` 构建请求参数、阅读快照、尝试记录和回执，`delivery.batch` 负责续跑记录及最终 JSONL。CLI 保留原有导入入口。
+`delivery.contracts` 定义单篇和批量共用的执行选项与输出计划。`delivery.output` 选择主文件、保护已有全文并按目标路径重写资产链接。`delivery.manifest_io` 构建请求参数、阅读快照、尝试记录和回执，`delivery.batch` 负责续跑记录及最终 JSONL。CLI 为文件交付同时获取 `article` 和 `markdown`。验收和请求指纹仍使用 `compute_output_modes()` 从用户输出计划推导的模式。
 
 每批次按输出根目录持有一个内存 `ArchiveIndex`。首次查询扫描历史 manifest，此后每次查询仍枚举目录，按设备、inode、大小、纳秒级 mtime 和 ctime 更新变化的记录。新提交的 manifest 立即登记。DOI 和文件名只用于筛选候选，复用前仍核验请求及文件字节。覆盖主文件时在目标锁内重新读取归属记录并验证大小和 SHA-256。单篇和 `lookup` 不创建持久索引。
 
@@ -52,7 +52,6 @@
 - `routing`：provider 候选、probe、fallback eligibility
 - `fulltext`：provider 主链与 abstract-only / metadata-only fallback，并通过 `ArtifactStore` 应用 artifact 写盘策略
 - `rendering`：`FetchEnvelope`、结构化 trace 传递、最终结果组装
-- `pipeline`：在调用方提供的 `RuntimeContext` 中执行 CLI 真正共享的 service 调用
 
 `BatchExecutionSession` 持有批次内的身份解析、去重分组、派发、取消和耗时统计。根运行时共享 HTTP transport 与浏览器准备结果。批次通过 `new_request_context()` 显式传入进度回调和 Provider 状态，Wiley 维护导航超时键和失效条件，AMS 认证失败按 profile 隔离。每次请求独立管理 clients、缓存、预算、deadline、诊断、浏览器租约和提交屏障。
 
@@ -60,13 +59,12 @@
 
 #### 增量 batch runner 与 provider lane
 
-`paper_fetch.workflow.batch_runner` 是面向 CLI 的共享批量调度状态机，新增批量入口必须复用它。单项 worker 仍按 resolution → metadata/routing → fulltext → rendering 的阶段顺序执行；runner 只在同一批的项之间提供受控并发，不把单篇抓取的阶段拆散或乱序。CLI 批量入口复用这一 runner；执行面 adapter 只负责把共享终态转换为各自的 response 或 manifest record。
+批量任务统一调用 `paper_fetch.workflow.batch_runner.run_batch()`。内部事件循环调度工作线程，每篇依次执行身份解析、元数据与路由、全文获取和渲染。
 
 - CLI 与 runner 共用批次并发范围 `1..16`。批量抓取按 provider 分配名额，实际并发篇数取批次设置与 provider 限额的较小值。没有必需浏览器路线的 provider 默认限 8 篇，含必需浏览器路线的 provider 默认限 1 篇，Wiley 显式限 1 篇。HTTP 同主机请求和单篇资产下载各自使用独立限额。runner 在每次完成后扫描未提交的输入，某个 lane 占满时可继续调度其他 lane。
 - lane key 由调用方在调度前提供。worker 通过结构化 failure/result classifier 报告既有 `rate_limited` reason code 和可选 `retry_after_seconds`；runner 不解析 warning 文案。观察到限流后，该 lane 在本次 run 内不提交新项，并用可注入的单调 clock 记录 `limited_at`、解析后的 cooldown 与 `cooldown_until`；其他 lane 继续运行。本模块不跨 run 学习或维护全局限流服务。
-- `BatchRunResult.results` 始终按输入 index 排列且每项只有一个终态；真实完成、worker 异常、协作式取消以及从未提交的项分别表示为 `succeeded`、`failed/rate_limited`、`cancelled` 和 `not_scheduled`。`completion_events` 与 completion/progress callback 独立保留终态被观察到的顺序，流式消费者不能把它误当输入顺序。
-- stop predicate 或 cancel event 只阻止新的增量提交；已在途 worker 依靠 `RuntimeContext.cancel_check` 协作退出。取消超过宽限期且仍有 pending worker 时，runner 只调用一次显式 escalation callback 关闭共享 browser manager，随后仍等待 worker 收敛。worker 已观察到的异常和取消、以及因 stop/cancel/lane cooldown 未调度的输入，都会生成结构化终态，避免批次尾部静默丢失。
-- 每个终态（包括 `not_scheduled`）依次触发一次 completion callback 和一次 progress callback；两者都可同步或异步。callback 是观察者：异常写入 `BatchRunResult.callback_failures`，不覆盖 item 终态，也不隐式改变停止策略；需要把 callback 失败升级为 run 失败的 adapter 必须显式检查该字段。callback 内设置 cancel event 会在下一次增量提交前生效。
+- `BatchRunResult.results` 按输入顺序排列，每项只有一个终态。`completion_events` 和完成回调按观察顺序记录成功、失败、限流、取消和未调度项。同步或异步完成回调的异常写入 `callback_failures`，保留原终态。CLI 进度由 `RuntimeContext` 和 `FetchProgress` 报告。
+- 暂停阻止新派发。逐项取消由队列和在途请求分别处理。整批取消后在途任务通过 `RuntimeContext.cancel_check` 协作退出，超过宽限期时调度器调用一次取消升级回调。完成回调设置的取消事件在下一次派发前生效。
 
 `RuntimeContext` 显式提供 env、transport、clients、下载目录、取消与 artifact store，以及当前抓取的 parse/session cache。公共 service 入口未收到 context 时自行创建并关闭；内部 workflow 要求显式传入。所有权见 [Runtime / Artifact / Cache 边界](#8-runtime--artifact--cache-边界)。
 
@@ -187,7 +185,7 @@ provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 
 
 `providers._result.assemble_provider_result()` 是 provider 结果的唯一组装 owner，复用 prepare、recovery、identity、artifact 与 finalize hooks。workflow 只选择 `fetch_result()` 能力；raw-only provider 经 `RawProviderAdapter` 接入同一事务，保留显式空资产参数、资产异常传播、PDF extracted assets 和原 warnings/trace 时序。主接口保留资产异常转 warning、provisional article 复用与 finalize。所有阶段使用同一个 context 和 artifact store，结束时恢复临时 asset profile 与 store。
 
-静态 provider 身份与能力由固定 `BUILTIN_PROVIDER_DEFINITIONS` 清单中的不可变 `ProviderDefinition` 持有：catalog、source、HTML 规则名/别名、noise profile 与实现引用只声明一次。catalog 导入只构造静态映射并验证 name、status order、source、身份、规则键和实现引用冲突，不加载 client、浏览器或提取实现。provider entry 从定义读取配置并继续导出 `PROVIDER_BUNDLE`；`provider_bundle()` 在首次使用时加锁加载、核对并缓存选中 bundle，client 工厂仍返回原 client 类型，导入和构造失败均由 `FailedProviderClient` 局部隔离。普通 client 选择和 HTML 规则查询先经静态索引定位 provider；显式全量 bundle 枚举仍可加载全部实现。顶层包的公开导出也按首次访问加载，保留 `__all__`、`dir()` 与类型提示。Crossref adapter 与 resolve 共同依赖 `paper_fetch.metadata.crossref.CrossrefLookupClient`。
+`BUILTIN_PROVIDER_DEFINITIONS` 中的 `ProviderDefinition` 与运行时 `ProviderBundle` 共享同一个不可变的 `ProviderSpec`。它在初始化时按 `sources` 补齐路由来源，并一次性确定路由顺序和默认策略。HTML 规则身份与实现引用由静态定义持有。catalog 导入只构造静态映射并验证 name、status order、source、身份、规则键和实现引用冲突，不加载 client、浏览器或提取实现。provider entry 从定义读取配置并继续导出 `PROVIDER_BUNDLE`；`provider_bundle()` 在首次使用时加锁加载、核对并缓存选中 bundle，client 工厂仍返回原 client 类型，导入和构造失败均由 `FailedProviderClient` 局部隔离。普通 client 选择和 HTML 规则查询先经静态索引定位 provider；显式全量 bundle 枚举仍可加载全部实现。顶层包的公开导出也按首次访问加载，保留 `__all__`、`dir()` 与类型提示。Crossref adapter 与 resolve 共同依赖 `paper_fetch.metadata.crossref.CrossrefLookupClient`。
 
 `compile_route_execution_policy()` 是 catalog 到 runtime 的唯一非授权执行策略边界。Catalog 合并并公开 exact/suffix/base、API/template/route host 供 routing 与诊断使用，但 `provider_request_policy()` 不把这些 host 或 catalog sensitive headers 自动接入 HTTP/PDF/body/supplementary allowlist；它投影 transport 实际读取的 timeout、transient/rate retry、QPS/minimum interval 与 rate-wait budget，并仅为 HTML/XML/PDF 正文 route 设置可选的 `body_access_provider`，供 HTTP 失败重试前检查同篇访问限制；资产与 metadata route 不启用该检查，也不从 cooldown 名称推断 provider。调用方显式提供的 `HttpRequestPolicy.allowed_hosts` / `SafeRemoteUrlPolicy.allowed_hosts` 仍逐跳 fail closed。minimum interval 通过每 scope 串行 start gate 执行；未显式提供 asset profile 时，compiled route 的 `asset_scope` 选择执行范围，acceptance owner 使用 compiled `acceptance_policy` 验证真实 representation。固定 catalog 的身份重叠直接拒绝，不保留未被内置 provider 使用的 priority/reason 豁免。
 
@@ -260,7 +258,7 @@ metadata fallback 的 `quality.has_fulltext=false`，结构化 trace 包含
 
 ### 6. render / envelope / CLI 暴露
 
-拿到最终 `ArticleModel` 后，workflow.rendering 构造 `FetchEnvelope`，对外结果含 `trace: list[TraceEvent]`。质量状态由 `Quality` 实例持有。有 article 时 `FetchEnvelope.quality` 与 `ArticleModel.quality` 引用同一实例，质量字段统一通过 quality 访问。随后 `ArtifactStore` 已处理 provider payload / HTML copy / asset 诊断。CLI adapter 决定是否写 Markdown、overwrite 和相对资源链接改写。delivery 管理逐篇 manifest、回执、章节和图片索引，并提供已交付结果的查找和续传。正文获取通过 `FetchPipeline` 在显式 context 中调用 service。
+拿到最终 `ArticleModel` 后，workflow.rendering 构造 `FetchEnvelope`，对外结果含 `trace: list[TraceEvent]`。质量状态由 `Quality` 实例持有。有 article 时 `FetchEnvelope.quality` 与 `ArticleModel.quality` 引用同一实例，质量字段统一通过 quality 访问。随后 `ArtifactStore` 已处理 provider payload / HTML copy / asset 诊断。CLI adapter 决定是否写 Markdown、overwrite 和相对资源链接改写。delivery 管理逐篇 manifest、回执、章节和图片索引，并提供已交付结果的查找和续传。
 
 ## 数据契约与角色边界
 

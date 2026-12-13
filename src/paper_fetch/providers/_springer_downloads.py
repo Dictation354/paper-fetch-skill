@@ -181,7 +181,7 @@ def download_related_assets(
         []
         if pdf
         else _filter_springer_assets_for_profile(
-            list(content.extracted_assets if content is not None else []),
+            list(content.extracted_assets),
             asset_profile=asset_profile,
         )
     )
@@ -196,14 +196,14 @@ def download_related_assets(
             _cached_springer_html_payload(
                 context,
                 html_text,
-                raw_payload.content.source_url,
+                content.source_url,
             )["asset_scopes"]
         )
         article_assets = _filter_springer_assets_for_profile(
             _cached_springer_scoped_assets(
                 context,
                 asset_body_html,
-                raw_payload.content.source_url,
+                content.source_url,
                 asset_profile="all",
                 supplementary_html_text=asset_supplementary_html,
                 source_data_html_text=asset_source_data_html,
@@ -219,17 +219,13 @@ def download_related_assets(
         )
     if not article_assets:
         return empty_asset_results()
-    merged_metadata = (
-        content.merged_metadata
-        if content is not None
-        else raw_payload.content.merged_metadata
-    )
+    merged_metadata = content.merged_metadata
     article_id = (
         normalize_doi(str((merged_metadata or {}).get("doi") or doi or ""))
         or normalize_doi(doi)
         or normalize_doi(str(metadata.get("doi") or ""))
         or normalize_text(str(metadata.get("title") or ""))
-        or raw_payload.content.source_url
+        or content.source_url
     )
     result = _springer_assets.download_assets_for_springer(
         self.transport,

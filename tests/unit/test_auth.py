@@ -179,22 +179,6 @@ def test_authenticate_provider_profile_url_override(monkeypatch, tmp_path) -> No
     assert result.final_url == target_url
 
 
-def test_authenticate_provider_profile_rejects_user_agent_for_camoufox(
-    monkeypatch, tmp_path
-) -> None:
-    _install_fake_browser_manager(monkeypatch)
-    _patch_auth_runtime(monkeypatch, tmp_path)
-
-    with pytest.raises(
-        ProviderFailure, match="cannot be used with the Scrapling Chromium runtime"
-    ):
-        auth.authenticate_provider_profile(
-            provider="wiley",
-            browser_user_agent="Mozilla/5.0 auth-test",
-            confirm=lambda _prompt: None,
-        )
-
-
 def test_authenticate_provider_profile_rejects_non_browser_provider() -> None:
     try:
         auth.authenticate_provider_profile(provider="arxiv", confirm=None)
@@ -216,7 +200,7 @@ def test_auth_page_left_on_sso_host_does_not_modify_old_state(
         / "xdg"
         / "paper-fetch"
         / "publisher-browser-profiles"
-        / "wiley-camoufox"
+        / "wiley"
         / "chromium"
         / "storage-state.json"
     )

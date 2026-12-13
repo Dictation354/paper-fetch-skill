@@ -112,11 +112,7 @@ class AnnualreviewsClient(browser_workflow.BrowserWorkflowClient):
     ):
         effective_metadata = dict(metadata)
         content = raw_payload.content
-        extraction = (
-            content.diagnostics.get("extraction")
-            if content is not None and isinstance(content.diagnostics, Mapping)
-            else None
-        )
+        extraction = content.diagnostics.get("extraction")
         title = (
             normalize_text(str(extraction.get("title") or ""))
             if isinstance(extraction, Mapping)
@@ -128,7 +124,7 @@ class AnnualreviewsClient(browser_workflow.BrowserWorkflowClient):
             not current_title or (doi and normalize_doi(current_title) == doi)
         ):
             effective_metadata["title"] = title
-        if content is not None and content.route_kind == "html":
+        if content.route_kind == "html":
             downloaded_assets = [
                 dict(asset, render_state="inline")
                 if asset.get("kind") == "figure"
@@ -157,19 +153,16 @@ class AnnualreviewsClient(browser_workflow.BrowserWorkflowClient):
         if output_dir is None or asset_profile == "none":
             return empty_asset_results()
         content = raw_payload.content
-        if (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            != "html"
-        ):
+        if normalize_text(content.route_kind).lower() != "html":
             return empty_asset_results()
 
         normalized_doi = normalize_doi(str(metadata.get("doi") or doi or ""))
         if not normalized_doi:
             return empty_asset_results()
-        html_text = raw_payload.content.body.decode("utf-8", errors="replace")
+        html_text = content.body.decode("utf-8", errors="replace")
         assets = _annualreviews_html.extract_scoped_html_assets(
             html_text,
-            raw_payload.content.source_url,
+            content.source_url,
             asset_profile=asset_profile,
         )
         if not assets:
@@ -206,5 +199,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             name="annualreviews",
         ),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

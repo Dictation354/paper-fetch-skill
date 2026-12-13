@@ -16,7 +16,6 @@ from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_
 from tests.support._atypon_browser_workflow_provider_support import (
     AssetTransport,
     AtyponBrowserWorkflowProviderTestCase,
-    _payload_route,
     _typed_raw_payload,
     png_header,
 )
@@ -239,7 +238,7 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
             [MDPI_LANDING_URL, f"https://doi.org/{MDPI_STRUCTURE_DOI}"],
         )
         self.assertNotIn(MDPI_XML_URL, attempted_html)
-        self.assertEqual(_payload_route(raw_payload), "html")
+        self.assertEqual(raw_payload.content.route_kind, "html")
         self.assertEqual(article.source, "mdpi_html")
 
     def test_mdpi_empty_shell_advances_to_next_html_candidate(self) -> None:
@@ -320,7 +319,7 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
         self.assertTrue(attempts[0]["candidate_continuation"])
         self.assertEqual(attempts[1]["result"], "success")
         mocked_pdf.assert_not_called()
-        self.assertEqual(_payload_route(raw_payload), "html")
+        self.assertEqual(raw_payload.content.route_kind, "html")
 
     @mock.patch(
         "paper_fetch.providers.browser_runtime.html_page.open_browser_context",
@@ -358,7 +357,7 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
             article = client.to_article_model(self._metadata(), raw_payload)
 
         self.assertIn(MDPI_PDF_URL, list(mocked_pdf.call_args.args[0]))
-        self.assertEqual(_payload_route(raw_payload), "pdf_fallback")
+        self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
         self.assertEqual(article.source, "mdpi_pdf")
 
     def test_mdpi_candidates_derive_article_url_from_known_doi(self) -> None:

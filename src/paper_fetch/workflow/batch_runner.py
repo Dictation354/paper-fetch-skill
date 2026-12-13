@@ -78,22 +78,6 @@ class BatchCompletionEvent(Generic[ItemT, ResultT]):
 
 
 @dataclass(frozen=True, slots=True)
-class BatchProgress(Generic[ItemT, ResultT]):
-    """Progress snapshot emitted after an item reaches a terminal state."""
-
-    total: int
-    terminal: int
-    completed: int
-    succeeded: int
-    failed: int
-    rate_limited: int
-    cancelled: int
-    not_scheduled: int
-    in_flight: int
-    event: BatchCompletionEvent[ItemT, ResultT]
-
-
-@dataclass(frozen=True, slots=True)
 class BatchLaneCooldown:
     """Rate-limit state recorded for a provider/resource lane."""
 
@@ -135,10 +119,8 @@ LaneLimit = int | Mapping[LaneKey, int] | Callable[[LaneKey], int]
 CompletionCallback = Callable[
     [BatchCompletionEvent[ItemT, ResultT]], Awaitable[None] | None
 ]
-ProgressCallback = Callable[[BatchProgress[ItemT, ResultT]], Awaitable[None] | None]
 FailureClassifier = Callable[[Exception], BatchFailure]
 ResultClassifier = Callable[[ResultT], BatchFailure | None]
-StopPredicate = Callable[[BatchItemResult[ItemT, ResultT]], bool]
 CancelEscalationCallback = Callable[[], None]
 
 
@@ -326,86 +308,50 @@ def _record_lane_cooldown(
         lane_cooldowns[result.lane_key] = candidate
 
 
-class BatchRunner(Generic[ItemT, ResultT]):
-    """Run a bounded batch with one incremental scheduling state machine."""
-
-    def __init__(
-        self,
-        worker: Callable[[ItemT], ResultT],
-        *,
-        max_workers: int = 1,
-        lane_key: Callable[[ItemT], LaneKey] | None = None,
-        lane_limits: LaneLimit | None = None,
-        completion_callback: CompletionCallback[ItemT, ResultT] | None = None,
-        progress_callback: ProgressCallback[ItemT, ResultT] | None = None,
-        stop_predicate: StopPredicate[ItemT, ResultT] | None = None,
-        cancel_event: threading.Event | None = None,
-        pause_event: threading.Event | None = None,
-        item_cancel_check: Callable[[ItemT], bool] | None = None,
-        clock: Callable[[], float] = time.monotonic,
-        failure_classifier: FailureClassifier = _default_failure_classifier,
-        result_classifier: ResultClassifier[ResultT] | None = None,
-        default_rate_limit_cooldown_seconds: float = (
-            DEFAULT_RATE_LIMIT_COOLDOWN_SECONDS
-        ),
-        cancel_poll_interval_seconds: float = 0.05,
-        cancel_grace_period_seconds: float = 10.0,
-        cancel_escalation_callback: CancelEscalationCallback | None = None,
-    ) -> None:
-        self._worker = worker
-        self._max_workers = _validate_worker_limit(max_workers, name="max_workers")
-        self._lane_key = lane_key or (lambda _item: None)
-        self._lane_limits = lane_limits
-        if isinstance(lane_limits, int):
-            _validate_worker_limit(lane_limits, name="lane_limits")
-        self._completion_callback = completion_callback
-        self._progress_callback = progress_callback
-        self._stop_predicate = stop_predicate
-        self._cancel_event = cancel_event or threading.Event()
-        self._pause_event = pause_event or threading.Event()
-        self._item_cancel_check = item_cancel_check
-        self._clock = clock
-        self._failure_classifier = failure_classifier
-        self._result_classifier = result_classifier
-        if (
-            not math.isfinite(default_rate_limit_cooldown_seconds)
-            or default_rate_limit_cooldown_seconds < 0
-        ):
-            raise ValueError(
-                "default_rate_limit_cooldown_seconds must be a finite, "
-                "non-negative number."
-            )
-        self._default_rate_limit_cooldown_seconds = float(
-            default_rate_limit_cooldown_seconds
+def run_batch(
+    items: Sequence[ItemT],
+    worker: Callable[[ItemT], ResultT],
+    *,
+    max_workers: int = 1,
+    lane_key: Callable[[ItemT], LaneKey] | None = None,
+    lane_limits: LaneLimit | None = None,
+    completion_callback: CompletionCallback[ItemT, ResultT] | None = None,
+    cancel_event: threading.Event | None = None,
+    pause_event: threading.Event | None = None,
+    item_cancel_check: Callable[[ItemT], bool] | None = None,
+    clock: Callable[[], float] = time.monotonic,
+    failure_classifier: FailureClassifier = _default_failure_classifier,
+    result_classifier: ResultClassifier[ResultT] | None = None,
+    default_rate_limit_cooldown_seconds: float = (DEFAULT_RATE_LIMIT_COOLDOWN_SECONDS),
+    cancel_grace_period_seconds: float = 10.0,
+    cancel_escalation_callback: CancelEscalationCallback | None = None,
+) -> BatchRunResult[ItemT, ResultT]:
+    """Run workers with bounded concurrency, preserving input and completion order."""
+    _validate_worker_limit(max_workers, name="max_workers")
+    if isinstance(lane_limits, int):
+        _validate_worker_limit(lane_limits, name="lane_limits")
+    if (
+        not math.isfinite(default_rate_limit_cooldown_seconds)
+        or default_rate_limit_cooldown_seconds < 0
+    ):
+        raise ValueError(
+            "default_rate_limit_cooldown_seconds must be a finite, non-negative number."
         )
-        if (
-            not math.isfinite(cancel_poll_interval_seconds)
-            or cancel_poll_interval_seconds <= 0
-        ):
-            raise ValueError(
-                "cancel_poll_interval_seconds must be a finite, positive number."
-            )
-        self._cancel_poll_interval_seconds = float(cancel_poll_interval_seconds)
-        if (
-            not math.isfinite(cancel_grace_period_seconds)
-            or cancel_grace_period_seconds < 0
-        ):
-            raise ValueError(
-                "cancel_grace_period_seconds must be a finite, non-negative number."
-            )
-        self._cancel_grace_period_seconds = float(cancel_grace_period_seconds)
-        self._cancel_escalation_callback = cancel_escalation_callback
+    if (
+        not math.isfinite(cancel_grace_period_seconds)
+        or cancel_grace_period_seconds < 0
+    ):
+        raise ValueError(
+            "cancel_grace_period_seconds must be a finite, non-negative number."
+        )
 
-    def run(self, items: Sequence[ItemT]) -> BatchRunResult[ItemT, ResultT]:
-        """Run synchronously; callers already in an event loop should use run_async."""
+    cancel = cancel_event or threading.Event()
+    pause = pause_event or threading.Event()
+    poll_interval = 0.05
 
-        return asyncio.run(self.run_async(items))
-
-    async def run_async(self, items: Sequence[ItemT]) -> BatchRunResult[ItemT, ResultT]:
-        """Run asynchronously while workers execute in a bounded thread pool."""
-
+    async def schedule() -> BatchRunResult[ItemT, ResultT]:
         item_values = tuple(items)
-        lane_keys = tuple(self._lane_key(item) for item in item_values)
+        lane_keys = tuple(lane_key(item) if lane_key else None for item in item_values)
         for key in lane_keys:
             hash(key)
 
@@ -414,99 +360,54 @@ class BatchRunner(Generic[ItemT, ResultT]):
         completion_events: list[BatchCompletionEvent[ItemT, ResultT]] = []
         callback_failures: list[BatchCallbackFailure] = []
         lane_cooldowns: dict[LaneKey, BatchLaneCooldown] = {}
-        status_counts: Counter[BatchItemStatus] = Counter()
         lane_in_flight: Counter[LaneKey] = Counter()
         remaining = list(range(total))
         pending: dict[asyncio.Future[ResultT], tuple[int, LaneKey, float]] = {}
-        stopped_by: BatchItemResult[ItemT, ResultT] | None = None
-        cancellation_observed = self._cancel_event.is_set()
-        cancellation_started_at = self._clock() if cancellation_observed else None
+        cancellation_observed = cancel.is_set()
+        cancellation_started_at = clock() if cancellation_observed else None
         cancellation_escalated = False
         cancellation_escalated_at: float | None = None
 
         loop = asyncio.get_running_loop()
         from .execution_slots import ExecutionSlots
 
-        slots = ExecutionSlots(self._max_workers)
+        slots = ExecutionSlots(max_workers)
         executor = ThreadPoolExecutor(
             max_workers=max(1, total),
             thread_name_prefix="paper-fetch-batch",
         )
         shutdown_wait = True
 
-        async def invoke_callback(
-            callback_name: str,
-            callback: Callable[[object], Awaitable[None] | None] | None,
-            argument: object,
-            *,
-            source_index: int,
-        ) -> None:
-            if callback is None:
-                return
-            try:
-                callback_result = callback(argument)
-                if inspect.isawaitable(callback_result):
-                    await cast(Awaitable[None], callback_result)
-            except Exception as error:
-                callback_failures.append(
-                    BatchCallbackFailure(
-                        callback=callback_name,
-                        source_index=source_index,
-                        message=str(error),
-                    )
-                )
-
         async def record_result(
             result: BatchItemResult[ItemT, ResultT],
         ) -> None:
             ordered_results[result.index] = result
-            status_counts[result.status] += 1
             event = BatchCompletionEvent(
                 sequence=len(completion_events) + 1,
                 result=result,
             )
             completion_events.append(event)
-            await invoke_callback(
-                "completion",
-                cast(
-                    Callable[[object], Awaitable[None] | None] | None,
-                    self._completion_callback,
-                ),
-                event,
-                source_index=result.index,
-            )
-            progress = BatchProgress(
-                total=total,
-                terminal=len(completion_events),
-                completed=sum(
-                    count
-                    for status, count in status_counts.items()
-                    if status is not BatchItemStatus.NOT_SCHEDULED
-                ),
-                succeeded=status_counts[BatchItemStatus.SUCCEEDED],
-                failed=status_counts[BatchItemStatus.FAILED],
-                rate_limited=status_counts[BatchItemStatus.RATE_LIMITED],
-                cancelled=status_counts[BatchItemStatus.CANCELLED],
-                not_scheduled=status_counts[BatchItemStatus.NOT_SCHEDULED],
-                in_flight=len(pending),
-                event=event,
-            )
-            await invoke_callback(
-                "progress",
-                cast(
-                    Callable[[object], Awaitable[None] | None] | None,
-                    self._progress_callback,
-                ),
-                progress,
-                source_index=result.index,
-            )
+            if completion_callback is None:
+                return
+            try:
+                callback_result = completion_callback(event)
+                if inspect.isawaitable(callback_result):
+                    await callback_result
+            except Exception as error:
+                callback_failures.append(
+                    BatchCallbackFailure(
+                        callback="completion",
+                        source_index=result.index,
+                        message=str(error),
+                    )
+                )
 
         def cancellation_requested() -> bool:
             nonlocal cancellation_observed, cancellation_started_at
-            if self._cancel_event.is_set():
+            if cancel.is_set():
                 cancellation_observed = True
                 if cancellation_started_at is None:
-                    cancellation_started_at = self._clock()
+                    cancellation_started_at = clock()
             return cancellation_observed
 
         def maybe_escalate_cancellation() -> None:
@@ -516,13 +417,12 @@ class BatchRunner(Generic[ItemT, ResultT]):
                 or cancellation_escalated
                 or not pending
                 or cancellation_started_at is None
-                or self._clock() - cancellation_started_at
-                < self._cancel_grace_period_seconds
+                or clock() - cancellation_started_at < cancel_grace_period_seconds
             ):
                 return
             cancellation_escalated = True
-            cancellation_escalated_at = self._clock()
-            callback = self._cancel_escalation_callback
+            cancellation_escalated_at = clock()
+            callback = cancel_escalation_callback
             if callback is None:
                 return
             try:
@@ -537,32 +437,26 @@ class BatchRunner(Generic[ItemT, ResultT]):
                 )
 
         def find_eligible_position() -> int | None:
-            if (
-                cancellation_requested()
-                or self._pause_event.is_set()
-                or stopped_by is not None
-            ):
+            if cancellation_requested() or pause.is_set():
                 return None
             for position, index in enumerate(remaining):
                 key = lane_keys[index]
                 if key in lane_cooldowns:
                     continue
                 # Profile waiters yield a global slot and retain their lane slot.
-                if self._lane_limits is None or lane_in_flight[
-                    key
-                ] < _effective_lane_limit(
-                    self._lane_limits,
+                if lane_limits is None or lane_in_flight[key] < _effective_lane_limit(
+                    lane_limits,
                     key,
-                    max_workers=self._max_workers,
+                    max_workers=max_workers,
                 ):
                     return position
             return None
 
         async def cancel_queued_items() -> None:
-            if self._item_cancel_check is None:
+            if item_cancel_check is None:
                 return
             for index in remaining[:]:
-                if not self._item_cancel_check(item_values[index]):
+                if not item_cancel_check(item_values[index]):
                     continue
                 remaining.remove(index)
                 await record_result(
@@ -579,24 +473,24 @@ class BatchRunner(Generic[ItemT, ResultT]):
                         ),
                         error=None,
                         submitted_at=None,
-                        finished_at=self._clock(),
+                        finished_at=clock(),
                     )
                 )
 
         def fill_available_slots() -> None:
-            while len(pending) - slots.waiting < self._max_workers:
+            while len(pending) - slots.waiting < max_workers:
                 position = find_eligible_position()
                 if position is None:
                     return
                 index = remaining.pop(position)
                 key = lane_keys[index]
-                submitted_at = self._clock()
+                submitted_at = clock()
                 worker_context = copy_context()
                 future = loop.run_in_executor(
                     executor,
                     worker_context.run,
                     slots.run,
-                    self._worker,
+                    worker,
                     item_values[index],
                 )
                 pending[future] = (index, key, submitted_at)
@@ -611,23 +505,23 @@ class BatchRunner(Generic[ItemT, ResultT]):
                 maybe_escalate_cancellation()
                 done, _ = await asyncio.wait(
                     pending,
-                    timeout=self._cancel_poll_interval_seconds,
+                    timeout=poll_interval,
                     return_when=asyncio.FIRST_COMPLETED,
                 )
                 if not done:
                     fill_available_slots()
-                    if self._item_cancel_check is None and _cancellation_isolation_due(
+                    if item_cancel_check is None and _cancellation_isolation_due(
                         escalated=cancellation_escalated,
                         escalated_at=cancellation_escalated_at,
-                        clock=self._clock,
-                        poll_interval_seconds=self._cancel_poll_interval_seconds,
+                        clock=clock,
+                        poll_interval_seconds=poll_interval,
                     ):
                         shutdown_wait = False
                         await _isolate_pending_workers(
                             pending,
                             lane_in_flight,
                             item_values,
-                            clock=self._clock,
+                            clock=clock,
                             record_result=record_result,
                         )
                     continue
@@ -635,7 +529,7 @@ class BatchRunner(Generic[ItemT, ResultT]):
                 for future in done:
                     index, key, submitted_at = pending.pop(future)
                     lane_in_flight[key] -= 1
-                    finished_at = self._clock()
+                    finished_at = clock()
                     value: ResultT | None = None
                     failure: BatchFailure | None = None
                     error: Exception | None = None
@@ -643,7 +537,7 @@ class BatchRunner(Generic[ItemT, ResultT]):
                         value = future.result()
                         status, failure = _classify_result(
                             value,
-                            self._result_classifier,
+                            result_classifier,
                         )
                     except asyncio.CancelledError:
                         status = BatchItemStatus.CANCELLED
@@ -654,7 +548,7 @@ class BatchRunner(Generic[ItemT, ResultT]):
                         )
                     except Exception as worker_error:
                         error = worker_error
-                        failure = self._failure_classifier(worker_error)
+                        failure = failure_classifier(worker_error)
                         status = _status_for_failure(failure)
 
                     result = BatchItemResult(
@@ -670,41 +564,26 @@ class BatchRunner(Generic[ItemT, ResultT]):
                     )
                     if (
                         status is BatchItemStatus.CANCELLED
-                        and self._item_cancel_check is None
+                        and item_cancel_check is None
                     ):
                         cancellation_observed = True
-                        self._cancel_event.set()
+                        cancel.set()
                     _record_lane_cooldown(
                         lane_cooldowns,
                         result,
-                        default_seconds=(self._default_rate_limit_cooldown_seconds),
+                        default_seconds=default_rate_limit_cooldown_seconds,
                     )
                     await record_result(result)
 
-                    if self._stop_predicate is not None and stopped_by is None:
-                        try:
-                            should_stop = self._stop_predicate(result)
-                        except Exception as predicate_error:
-                            callback_failures.append(
-                                BatchCallbackFailure(
-                                    callback="stop_predicate",
-                                    source_index=index,
-                                    message=str(predicate_error),
-                                )
-                            )
-                            should_stop = True
-                        if should_stop:
-                            stopped_by = result
-
-                if not cancellation_requested() and stopped_by is None:
+                if not cancellation_requested():
                     await cancel_queued_items()
                     fill_available_slots()
         except asyncio.CancelledError:
-            self._cancel_event.set()
+            cancel.set()
             shutdown_wait = await _settle_pending_after_task_cancellation(
                 pending,
-                grace_period_seconds=self._cancel_grace_period_seconds,
-                escalation_callback=self._cancel_escalation_callback,
+                grace_period_seconds=cancel_grace_period_seconds,
+                escalation_callback=cancel_escalation_callback,
                 already_escalated=cancellation_escalated,
             )
             raise
@@ -735,21 +614,10 @@ class BatchRunner(Generic[ItemT, ResultT]):
                     rate_limited=True,
                     details=cooldown,
                 )
-            elif self._pause_event.is_set():
+            else:
                 failure = BatchFailure(
                     reason_code="batch_paused",
                     message="Item was not scheduled because the batch was paused.",
-                )
-            else:
-                stopped_failure = stopped_by.failure if stopped_by is not None else None
-                failure = BatchFailure(
-                    reason_code=(
-                        stopped_failure.reason_code
-                        if stopped_failure is not None
-                        else ERROR
-                    ),
-                    message="Item was not scheduled because the stop predicate fired.",
-                    details=stopped_by,
                 )
             await record_result(
                 BatchItemResult(
@@ -761,7 +629,7 @@ class BatchRunner(Generic[ItemT, ResultT]):
                     failure=failure,
                     error=None,
                     submitted_at=None,
-                    finished_at=self._clock(),
+                    finished_at=clock(),
                 )
             )
 
@@ -776,91 +644,11 @@ class BatchRunner(Generic[ItemT, ResultT]):
             completion_events=tuple(completion_events),
             lane_cooldowns=dict(lane_cooldowns),
             callback_failures=tuple(callback_failures),
-            stopped=stopped_by is not None or self._pause_event.is_set(),
+            stopped=pause.is_set(),
             cancelled=cancellation_observed,
         )
 
-
-def run_batch(
-    items: Sequence[ItemT],
-    worker: Callable[[ItemT], ResultT],
-    *,
-    max_workers: int = 1,
-    lane_key: Callable[[ItemT], LaneKey] | None = None,
-    lane_limits: LaneLimit | None = None,
-    completion_callback: CompletionCallback[ItemT, ResultT] | None = None,
-    progress_callback: ProgressCallback[ItemT, ResultT] | None = None,
-    stop_predicate: StopPredicate[ItemT, ResultT] | None = None,
-    cancel_event: threading.Event | None = None,
-    pause_event: threading.Event | None = None,
-    item_cancel_check: Callable[[ItemT], bool] | None = None,
-    clock: Callable[[], float] = time.monotonic,
-    failure_classifier: FailureClassifier = _default_failure_classifier,
-    result_classifier: ResultClassifier[ResultT] | None = None,
-    default_rate_limit_cooldown_seconds: float = (DEFAULT_RATE_LIMIT_COOLDOWN_SECONDS),
-    cancel_grace_period_seconds: float = 10.0,
-    cancel_escalation_callback: CancelEscalationCallback | None = None,
-) -> BatchRunResult[ItemT, ResultT]:
-    """Convenience wrapper around :class:`BatchRunner.run`."""
-
-    return BatchRunner(
-        worker,
-        max_workers=max_workers,
-        lane_key=lane_key,
-        lane_limits=lane_limits,
-        completion_callback=completion_callback,
-        progress_callback=progress_callback,
-        stop_predicate=stop_predicate,
-        cancel_event=cancel_event,
-        pause_event=pause_event,
-        item_cancel_check=item_cancel_check,
-        clock=clock,
-        failure_classifier=failure_classifier,
-        result_classifier=result_classifier,
-        default_rate_limit_cooldown_seconds=(default_rate_limit_cooldown_seconds),
-        cancel_grace_period_seconds=cancel_grace_period_seconds,
-        cancel_escalation_callback=cancel_escalation_callback,
-    ).run(items)
-
-
-async def run_batch_async(
-    items: Sequence[ItemT],
-    worker: Callable[[ItemT], ResultT],
-    *,
-    max_workers: int = 1,
-    lane_key: Callable[[ItemT], LaneKey] | None = None,
-    lane_limits: LaneLimit | None = None,
-    completion_callback: CompletionCallback[ItemT, ResultT] | None = None,
-    progress_callback: ProgressCallback[ItemT, ResultT] | None = None,
-    stop_predicate: StopPredicate[ItemT, ResultT] | None = None,
-    cancel_event: threading.Event | None = None,
-    item_cancel_check: Callable[[ItemT], bool] | None = None,
-    clock: Callable[[], float] = time.monotonic,
-    failure_classifier: FailureClassifier = _default_failure_classifier,
-    result_classifier: ResultClassifier[ResultT] | None = None,
-    default_rate_limit_cooldown_seconds: float = (DEFAULT_RATE_LIMIT_COOLDOWN_SECONDS),
-    cancel_grace_period_seconds: float = 10.0,
-    cancel_escalation_callback: CancelEscalationCallback | None = None,
-) -> BatchRunResult[ItemT, ResultT]:
-    """Convenience wrapper around :class:`BatchRunner.run_async`."""
-
-    return await BatchRunner(
-        worker,
-        max_workers=max_workers,
-        lane_key=lane_key,
-        lane_limits=lane_limits,
-        completion_callback=completion_callback,
-        progress_callback=progress_callback,
-        stop_predicate=stop_predicate,
-        cancel_event=cancel_event,
-        item_cancel_check=item_cancel_check,
-        clock=clock,
-        failure_classifier=failure_classifier,
-        result_classifier=result_classifier,
-        default_rate_limit_cooldown_seconds=(default_rate_limit_cooldown_seconds),
-        cancel_grace_period_seconds=cancel_grace_period_seconds,
-        cancel_escalation_callback=cancel_escalation_callback,
-    ).run_async(items)
+    return asyncio.run(schedule())
 
 
 __all__ = [
@@ -873,10 +661,7 @@ __all__ = [
     "BatchItemResult",
     "BatchItemStatus",
     "BatchLaneCooldown",
-    "BatchProgress",
     "BatchRunResult",
-    "BatchRunner",
     "CancelEscalationCallback",
     "run_batch",
-    "run_batch_async",
 ]

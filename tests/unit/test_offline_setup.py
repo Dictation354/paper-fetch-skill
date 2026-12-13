@@ -584,7 +584,7 @@ def test_summary_keeps_latest_results_without_progress(setup, capsys):
     setup.report("libgtk-3.so.0", "missing")
     setup.report("libgtk-3.so.0", "installing")
     setup.report("libgtk-3.so.0", "ready")
-    setup.report("Camoufox", "preparing")
+    setup.report("Chromium", "preparing")
     progress = capsys.readouterr().out
     assert "checking" in progress and "missing" in progress and "preparing" in progress
     summary = setup.summary()

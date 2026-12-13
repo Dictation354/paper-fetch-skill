@@ -70,7 +70,7 @@ class HtmlCitationsTests(unittest.TestCase):
         )
 
     def test_section_and_atypon_citation_payloads_match_for_italic_ranges(self) -> None:
-        from paper_fetch.providers._html_section_markdown import (
+        from paper_fetch.extraction.markdown_render.sections import (
             render_clean_text_from_html,
         )
         from paper_fetch.providers.atypon_browser_workflow.normalization import (

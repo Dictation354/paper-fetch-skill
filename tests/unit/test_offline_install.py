@@ -102,12 +102,12 @@ class OfflineInstallTests(unittest.TestCase):
             (REPO_ROOT / "installer" / "manifest.json").read_text(encoding="utf-8")
         )
 
-        mcp_env_keys = manifest["runtime"]["env_keys"]
+        runtime_env_keys = manifest["runtime"]["env_keys"]
         self.assertEqual(manifest["schema_version"], 1)
         self.assertEqual(manifest["skill"], {"name": "paper-fetch-skill"})
         self.assertNotIn("env_sets", manifest)
-        self.assertIn("MATHML_TO_LATEX_NODE_BIN", mcp_env_keys)
-        self.assertIn("PAPER_FETCH_IMAGE_TOOLS_DIR", mcp_env_keys)
+        self.assertIn("MATHML_TO_LATEX_NODE_BIN", runtime_env_keys)
+        self.assertIn("PAPER_FETCH_IMAGE_TOOLS_DIR", runtime_env_keys)
         installer = LINUX_INSTALLER.read_text(encoding="utf-8")
         self.assertIn('SHELL_ENV_KEYS=("${RUNTIME_ENV_KEYS[@]}")', installer)
         self.assertIn('ACTIVATE_ENV_KEYS=("${RUNTIME_ENV_KEYS[@]}")', installer)

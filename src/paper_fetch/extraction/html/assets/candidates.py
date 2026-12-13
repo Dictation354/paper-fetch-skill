@@ -295,6 +295,52 @@ def _resolve_candidate_loop(
                 },
             ]
 
+    def recover_direct_failure(
+        candidate_index: int,
+        failed_attempt: AssetDownloadAttempt,
+        *,
+        status: int | None,
+        headers: Mapping[str, Any] | None,
+        body: bytes | bytearray,
+        recovery_allowed: bool,
+    ) -> AssetDownloadResolution | _DeferredCandidatePause | None:
+        candidate = failed_attempt.candidate
+        record_formula_candidates(failed_attempt)
+        if recovery_allowed and options.browser_recovery_filter is not None:
+            recovery_allowed = options.browser_recovery_filter(
+                status, headers, bytes(body)
+            )
+        if (
+            options.defer_browser_to_caller_thread
+            and recovery_allowed
+            and (
+                options.host_recovery_circuit is None
+                or should_use_document_fetcher_for_candidate(
+                    kind, candidate.url, document_fetcher
+                )
+            )
+        ):
+            return _DeferredCandidatePause(
+                candidate_urls=tuple(materialized_candidates),
+                candidate_index=candidate_index,
+                direct_attempt=failed_attempt,
+                conversion_degraded=loop_state.conversion_degraded,
+                full_size_access_failed=loop_state.full_size_access_failed,
+            )
+        recovery = recover_failed_candidate(
+            kind,
+            asset,
+            candidate,
+            transport=transport,
+            request_context=request_context,
+            document_fetcher=document_fetcher,
+            last_attempt=failed_attempt,
+            preview_url=loop_state.preview_url,
+            full_size_url=loop_state.full_size_url,
+            recovery_allowed=recovery_allowed,
+        )
+        return loop_state.apply(recovery, candidate)
+
     materialized_candidates = list(initial_candidates)
     for candidate_index, candidate_url in _iter_staged_candidates(
         kind,
@@ -371,48 +417,21 @@ def _resolve_candidate_loop(
             )
         except RequestFailure as exc:
             failed_attempt = request_failure_attempt(kind, asset, candidate, exc)
-            record_formula_candidates(failed_attempt)
-            recovery_allowed = browser_asset_recovery_allowed(
+            recovered = recover_direct_failure(
+                candidate_index,
+                failed_attempt,
                 status=exc.status_code,
-                content_type=header_value(exc.headers, "content-type"),
-                reason=str(exc),
-                error_category=str(getattr(exc, "error_category", "") or ""),
+                headers=exc.headers,
+                body=exc.body,
+                recovery_allowed=browser_asset_recovery_allowed(
+                    status=exc.status_code,
+                    content_type=header_value(exc.headers, "content-type"),
+                    reason=str(exc),
+                    error_category=str(exc.error_category or ""),
+                ),
             )
-            if recovery_allowed and options.browser_recovery_filter is not None:
-                recovery_allowed = options.browser_recovery_filter(
-                    exc.status_code, exc.headers, bytes(exc.body or b"")
-                )
-            if (
-                options.defer_browser_to_caller_thread
-                and recovery_allowed
-                and (
-                    options.host_recovery_circuit is None
-                    or should_use_document_fetcher_for_candidate(
-                        kind, candidate_url, document_fetcher
-                    )
-                )
-            ):
-                return _DeferredCandidatePause(
-                    candidate_urls=tuple(materialized_candidates),
-                    candidate_index=candidate_index,
-                    direct_attempt=failed_attempt,
-                    conversion_degraded=loop_state.conversion_degraded,
-                    full_size_access_failed=loop_state.full_size_access_failed,
-                )
-            recovery = recover_failed_candidate(
-                kind,
-                asset,
-                candidate,
-                transport=transport,
-                request_context=request_context,
-                document_fetcher=document_fetcher,
-                last_attempt=failed_attempt,
-                preview_url=loop_state.preview_url,
-                full_size_url=loop_state.full_size_url,
-                recovery_allowed=recovery_allowed,
-            )
-            if (resolved := loop_state.apply(recovery, candidate)) is not None:
-                return resolved
+            if recovered is not None:
+                return recovered
             continue
 
         body = response.get("body", b"")
@@ -444,47 +463,20 @@ def _resolve_candidate_loop(
                 candidate_url,
                 block_reason,
             )
-            record_formula_candidates(failed_attempt)
-            recovery_allowed = browser_asset_recovery_allowed(
-                status=int(response.get("status_code") or 0) or None,
-                content_type=content_type,
-                reason=block_reason,
+            recovered = recover_direct_failure(
+                candidate_index,
+                failed_attempt,
+                status=response.get("status_code"),
+                headers=response.get("headers"),
+                body=body,
+                recovery_allowed=browser_asset_recovery_allowed(
+                    status=int(response.get("status_code") or 0) or None,
+                    content_type=content_type,
+                    reason=block_reason,
+                ),
             )
-            if recovery_allowed and options.browser_recovery_filter is not None:
-                recovery_allowed = options.browser_recovery_filter(
-                    response.get("status_code"), response.get("headers"), bytes(body)
-                )
-            if (
-                options.defer_browser_to_caller_thread
-                and recovery_allowed
-                and (
-                    options.host_recovery_circuit is None
-                    or should_use_document_fetcher_for_candidate(
-                        kind, candidate_url, document_fetcher
-                    )
-                )
-            ):
-                return _DeferredCandidatePause(
-                    candidate_urls=tuple(materialized_candidates),
-                    candidate_index=candidate_index,
-                    direct_attempt=failed_attempt,
-                    conversion_degraded=loop_state.conversion_degraded,
-                    full_size_access_failed=loop_state.full_size_access_failed,
-                )
-            recovery = recover_failed_candidate(
-                kind,
-                asset,
-                candidate,
-                transport=transport,
-                request_context=request_context,
-                document_fetcher=document_fetcher,
-                last_attempt=failed_attempt,
-                preview_url=loop_state.preview_url,
-                full_size_url=loop_state.full_size_url,
-                recovery_allowed=recovery_allowed,
-            )
-            if (resolved := loop_state.apply(recovery, candidate)) is not None:
-                return resolved
+            if recovered is not None:
+                return recovered
             continue
 
         if (

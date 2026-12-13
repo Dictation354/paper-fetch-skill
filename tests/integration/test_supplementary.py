@@ -1,4 +1,4 @@
-"""CLI/MCP supplementary outputs with real HTTP, downloads and index files."""
+"""CLI supplementary outputs with real HTTP, downloads and index files."""
 
 import json
 import threading

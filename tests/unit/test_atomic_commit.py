@@ -10,7 +10,6 @@ import pytest
 from paper_fetch.artifacts import ArtifactStore
 from paper_fetch.http import RequestCancelledError
 from paper_fetch.runtime import RuntimeContext
-from paper_fetch.workflow.singleflight import RequestSingleFlight
 
 
 def test_same_path_thread_writers_commit_only_complete_payloads(
@@ -140,88 +139,3 @@ def test_runtime_fence_linearizes_before_final_replace(tmp_path: Path) -> None:
     assert isinstance(errors[0], RequestCancelledError)
     assert target.read_bytes() == b"previous"
     assert list(tmp_path.glob(f".{target.name}.*.part")) == []
-
-
-def test_singleflight_waiter_cancel_does_not_cancel_owner() -> None:
-    singleflight: RequestSingleFlight[dict[str, list[int]]] = RequestSingleFlight(
-        poll_interval_seconds=0.005
-    )
-    owner_started = threading.Event()
-    owner_release = threading.Event()
-    waiter_cancelled = threading.Event()
-    owner_calls = 0
-
-    def owner() -> dict[str, list[int]]:
-        nonlocal owner_calls
-        owner_calls += 1
-        owner_started.set()
-        assert owner_release.wait(timeout=2)
-        return {"values": [1]}
-
-    with ThreadPoolExecutor(max_workers=1) as executor:
-        owner_future = executor.submit(singleflight.run, "doi+fingerprint", owner)
-        assert owner_started.wait(timeout=2)
-        waiter_cancelled.set()
-        with pytest.raises(RequestCancelledError, match="in-flight DOI"):
-            singleflight.run(
-                "doi+fingerprint",
-                owner,
-                cancel_check=waiter_cancelled.is_set,
-            )
-        assert owner_future.done() is False
-        owner_release.set()
-        assert owner_future.result(timeout=2) == {"values": [1]}
-
-    assert owner_calls == 1
-
-
-def test_retained_singleflight_results_are_copied_for_fanout() -> None:
-    singleflight: RequestSingleFlight[dict[str, list[int]]] = RequestSingleFlight()
-    calls = 0
-
-    def owner() -> dict[str, list[int]]:
-        nonlocal calls
-        calls += 1
-        return {"values": [1]}
-
-    first = singleflight.run("doi", owner, retain_completed=True)
-    second = singleflight.run("doi", owner, retain_completed=True)
-    second["values"].append(2)
-
-    assert calls == 1
-    assert first == {"values": [1]}
-    assert second == {"values": [1, 2]}
-
-
-def test_singleflight_fails_closed_when_result_cannot_be_copied() -> None:
-    class Uncopyable:
-        def __deepcopy__(self, _memo):
-            raise TypeError("cannot copy")
-
-    singleflight: RequestSingleFlight[object] = RequestSingleFlight()
-    value = Uncopyable()
-
-    assert singleflight.run("doi", lambda: value, retain_completed=True) is value
-    with pytest.raises(RuntimeError, match="could not be copied safely"):
-        singleflight.run("doi", lambda: object(), retain_completed=True)
-
-
-def test_singleflight_waiter_never_reuses_uncopyable_exception() -> None:
-    class UncopyableError(Exception):
-        def __deepcopy__(self, _memo):
-            raise TypeError("cannot copy")
-
-    singleflight: RequestSingleFlight[object] = RequestSingleFlight()
-    error = UncopyableError("owner failed")
-
-    with pytest.raises(UncopyableError) as owner_failure:
-        singleflight.run(
-            "doi",
-            lambda: (_ for _ in ()).throw(error),
-            retain_completed=True,
-        )
-    with pytest.raises(RuntimeError, match="UncopyableError: owner failed") as waiter:
-        singleflight.run("doi", lambda: object(), retain_completed=True)
-
-    assert owner_failure.value is error
-    assert waiter.value is not error

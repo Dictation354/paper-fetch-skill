@@ -101,7 +101,7 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
             f"https://www.science.org/doi/epdf/{SCIENCE_SAMPLE.doi}",
             list(mocked_pdf.call_args.args[0]),
         )
-        self.assertEqual(_payload_route(raw_payload), "pdf_fallback")
+        self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
         self.assertTrue(raw_payload.content.needs_local_copy)
         self.assertEqual(article.source, "science")
         self.assertIn(
@@ -149,7 +149,7 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
             )
 
         mocked_pdf.assert_not_called()
-        self.assertEqual(_payload_route(raw_payload), "html")
+        self.assertEqual(raw_payload.content.route_kind, "html")
         self.assertEqual(article.source, "pnas")
         self.assertIn(
             trace_facts(trace_event("fulltext", "pnas_html", "ok")),
@@ -413,7 +413,7 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
         self.assertIn(
             "challenge", mocked_pdf.call_args.kwargs["html_failure_message"].lower()
         )
-        self.assertEqual(_payload_route(raw_payload), "pdf_fallback")
+        self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
         self.assertIn(
             trace_facts(trace_event("fulltext", "wiley_html", "fail")),
             trace_facts(_payload_events(raw_payload)),
@@ -560,7 +560,7 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
                 f"https://www.pnas.org/doi/pdf/{PNAS_SAMPLE.doi}",
             ],
         )
-        self.assertEqual(_payload_route(raw_payload), "pdf_fallback")
+        self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
         self.assertTrue(raw_payload.content.needs_local_copy)
         self.assertEqual(article.source, "pnas")
         self.assertIn(

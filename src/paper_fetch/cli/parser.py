@@ -335,10 +335,6 @@ def _add_auth_arguments(parser: argparse.ArgumentParser) -> None:
         default=None,
         help="Browser navigation timeout in milliseconds (default: runtime configuration).",
     )
-    parser.add_argument(
-        "--browser-user-agent",
-        help="Browser-only User-Agent override for this authentication run (default: runtime configuration).",
-    )
 
 
 def _add_browser_preflight_arguments(parser: argparse.ArgumentParser) -> None:
@@ -356,10 +352,6 @@ def _add_browser_preflight_arguments(parser: argparse.ArgumentParser) -> None:
         type=parse_positive_int_arg,
         default=None,
         help="Browser navigation timeout in milliseconds (default: runtime configuration).",
-    )
-    parser.add_argument(
-        "--browser-user-agent",
-        help="Browser-only User-Agent override for this preflight run (default: runtime configuration).",
     )
     parser.add_argument(
         "--download-dir",
@@ -533,10 +525,10 @@ def _build_parser_bundle() -> tuple[
 
     preflight_parser = subparsers_action.add_parser(
         "browser-preflight",
-        help="Live-check browser-backed providers and save usable storage state.",
+        help="Live-check browser-backed providers using native profiles.",
         description=(
-            "Serially open browser-backed provider sample pages, save provider "
-            "storage-state JSON on success, and report providers that need manual auth."
+            "Open provider sample pages in sequence using native browser profiles "
+            "and report providers that need manual authentication."
         ),
     )
     _add_browser_preflight_arguments(preflight_parser)
@@ -575,9 +567,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def resolve_fetch_options(
-    ns: argparse.Namespace, *, deliver_files: bool = True
-) -> FetchExecutionOptions:
+def resolve_fetch_options(ns: argparse.Namespace) -> FetchExecutionOptions:
     """Resolve preset defaults and explicit flags from a parsed fetch Namespace."""
 
     if ns.control_stdin and ns.progress != "jsonl":
@@ -694,7 +684,6 @@ def resolve_fetch_options(
         primary_output_to_output_dir=primary_output_to_output_dir,
         save_output_copy=save_output_copy,
         save_markdown_to_disk=save_markdown_to_disk,
-        deliver_files=deliver_files,
         overwrite=bool(ns.overwrite),
     )
     return FetchExecutionOptions(
@@ -722,7 +711,7 @@ def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
                 "one of the arguments --query --query-file is required",
                 command="fetch",
             )
-        options = resolve_fetch_options(ns, deliver_files=True)
+        options = resolve_fetch_options(ns)
         if ns.query_file is not None:
             queries = load_query_file(ns.query_file, command="fetch")
             return BatchFetchCommand(
@@ -793,14 +782,12 @@ def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
             provider=str(ns.provider),
             url=ns.url,
             timeout_ms=ns.timeout_ms,
-            browser_user_agent=ns.browser_user_agent,
         )
 
     if command_name == "browser-preflight":
         return BrowserPreflightCommand(
             providers=tuple(ns.provider) if ns.provider is not None else None,
             timeout_ms=ns.timeout_ms,
-            browser_user_agent=ns.browser_user_agent,
             download_dir=ns.download_dir,
             artifact_mode=cast(Literal["none", "all"], ns.artifact_mode),
         )

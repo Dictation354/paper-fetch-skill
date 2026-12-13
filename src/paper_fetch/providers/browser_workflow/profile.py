@@ -47,7 +47,6 @@ class BrowserWorkflowPolicy:
     supplementary_index_wait_seconds: float | None = None
     blocked_resource_types: frozenset[str] | tuple[str, ...] = frozenset()
     empty_script_response_urls: frozenset[str] | tuple[str, ...] = frozenset()
-    persistent_storage_state: bool = True
     retry_incomplete_html_candidates: bool = False
     direct_figure_page_fallback: bool = False
     figure_page_discovery: bool = True

@@ -17,7 +17,7 @@
 
 ## 文档职责与事实来源
 
-- provider 路由和能力由运行时 `ProviderBundle` / catalog 管理，用户语义集中在
+- provider 路由和能力由静态 `ProviderSpec` 声明，用户语义集中在
   [providers.md](providers.md)；文档不维护第二套规则注册表。
 - 提取与渲染约束集中在 [extraction-rules.md](extraction-rules.md)，代码 owner 和
   回归入口由源码与 provider-local 测试管理。[PDF 内容](extraction-rules.md#rule-pdf-conversion-boundary)只允许现有转换器输出透传。

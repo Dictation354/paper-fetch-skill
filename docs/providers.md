@@ -47,8 +47,8 @@ provider 能力、API 约束、路由和 waterfall 的文档说明集中在本�
 
 - 这张矩阵描述的是“当前代码里已经实现的 provider-owned waterfall”，不是“任意 DOI、任意运行环境都必然能拿到 publisher 全文”的承诺。
 - 尤其 `wiley` / `science` / `pnas` / `ams` / `annualreviews` / `acs` / `iop` / `aip` / `mdpi` / `tandf` 的浏览器与 PDF/ePDF 路径，仍受 publisher 访问权限、paywall/challenge 与远端站点行为影响。
-- Provider/source/domain/API/fallback marker、候选 URL 模板、HTML artifact 持久化、XML provider 推断与正文阈值的事实来源是 `paper_fetch.provider_catalog.ProviderSpec`。`SOURCE_PROVIDER_MAP` 登记实际 envelope / `ArticleModel.source` 值；例如 Springer HTML / PDF fallback 分别公开 `springer_html` / `springer_pdf`，二者都映射到 `springer` provider。
-- CLI 宿主不应从工具 description 或本文抽取名单；使用 `paper-fetch doctor --catalog --json`。该 JSON 直接从启动时构造的不可变 runtime `ProviderBundle`/catalog 投影，包含 provider/source、逐 route transport/timeout/concurrency/QPS/retry/acceptance/assets、status/preflight 能力和资产默认值；它不是本地就绪或远端可访证明。
+- Provider/source/domain/API/fallback marker、候选 URL 模板、HTML artifact 持久化、XML 路径模板与正文阈值的事实来源是 `paper_fetch.provider_catalog.ProviderSpec`。`SOURCE_PROVIDER_MAP` 登记实际 envelope / `ArticleModel.source` 值；例如 Springer HTML / PDF fallback 分别公开 `springer_html` / `springer_pdf`，二者都映射到 `springer` provider。
+- CLI 宿主不应从工具 description 或本文抽取名单；使用 `paper-fetch doctor --catalog --json`。该 JSON 直接从静态 `ProviderSpec` 清单 投影，包含 provider/source、逐 route transport/timeout/concurrency/QPS/retry/acceptance/assets、status/preflight 能力和资产默认值；它不是本地就绪或远端可访证明。
 - 浏览器 provider 共用当前平台的受管浏览器后端，并在同次抓取的同一出版社各阶段复用 context；状态模式、配置和线程所有权分别见 [浏览器后端](browser-backends.md)与 [runtime](browser-runtime.md)。
 - Science、Wiley、PNAS、IEEE、AMS、MDPI、Royal Society、Annual Reviews、ACS、IOP、AIP、Taylor & Francis、RSC、Elsevier 的浏览器附件链路使用 `direct_then_click`。在同一受管会话的新标签页打开已发现的附件 URL，直达失败后点击原文章页或附件目录中的控件一次。两种方式各有 300 秒，均须取得目标文件。IOP 目录 HTML 与 IEEE multimedia JSON 继续使用 `context_request` 做发现。
 - 点击下载支持下载事件与内联文件响应，只捕获当前控件目标及其重定向链；结束后恢复文章页、关闭本次 popup、移除监听器。Wiley 保留 supporting accordion 的重绘/展开处理，IOP 保留目录页与附件 ID，IEEE 通过 Media/Multimedia/Supplemental Items 标签、文件名或附件 DOI 定位已有附件控件，并限定同源文件路径的跟踪参数差异，Annual Reviews 打开 Supplemental Material 标签，MDPI 优先点击页面可见的既有文件链接，附件仅在 supplementary modal 中时先展开该模态框，并保留实际点击的原始链接以对应资产 URL。成功与失败均记录点击页、原始链接及最终地址，成功记录在资产 `recovery_attempts` 中保留点击关联证据；所有文件仍经共享验收、预算与原子落盘。
@@ -671,12 +671,12 @@ PAPER_FETCH_ENV_FILE=/path/to/.env
 
 - 自定义非浏览器 HTTP metadata/API 请求用 `User-Agent`。
 - 建议配置为稳定项目标识。
-- 不用于 publisher-facing HTML/PDF 直连，也不会传给 browser context；浏览器请求只使用显式 `PAPER_FETCH_BROWSER_USER_AGENT` 或底层浏览器默认 UA。
+- 此配置不影响出版社页面、PDF 直连或浏览器上下文。
 
 #### `PAPER_FETCH_BROWSER_USER_AGENT`
 
-- 覆盖 publisher-facing HTML/PDF 直连的 `User-Agent`；该变量只用于直连请求。
-- 未配置时，publisher direct HTTP 使用 `paper_fetch.config.DEFAULT_PUBLISHER_USER_AGENT`；浏览器使用引擎自身的 UA。
+- 指定出版社 HTML/PDF 直连的 `User-Agent`，也供部分资产请求使用。浏览器上下文始终使用引擎自己的 UA。
+- 未配置时，出版社直连请求使用 `paper_fetch.config.DEFAULT_PUBLISHER_USER_AGENT`。
 
 #### `CROSSREF_MAILTO`
 
@@ -707,9 +707,8 @@ PAPER_FETCH_ENV_FILE=/path/to/.env
 
 - 支持 `texmath`、`mathml-to-latex`、`mml2tex`、`auto`。
 - `legacy` 不是可用后端；配置该值会返回 backend 不可用错误，不应在新配置中使用。
-- 默认是 `texmath`；未显式指定时，如果 `texmath` 失败，会尝试 `mathml-to-latex` fallback。
-- 显式指定某个 backend 时，失败会按该 backend 返回，不会自动隐藏错误。
-- 内部后端清单由 registry 声明；`auto` 的运行时 fallback 顺序是 `texmath` → `mathml-to-latex`。`mml2tex` 只在显式选择时使用。
+- 默认和 `auto` 均按 `texmath` → `mathml-to-latex` 的顺序尝试。转换失败或 TeX 校验未通过时可以继续尝试下一候选。
+- 显式指定后端时仅使用该外部后端。`mml2tex` 只在显式选择时使用。默认转换和显式选择 `texmath` 分开缓存。
 
 #### `TEXMATH_BIN`
 

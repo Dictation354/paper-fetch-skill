@@ -151,6 +151,5 @@ PROVIDER_BUNDLE = ProviderBundle(
     catalog=_DEFINITION.catalog,
     client_factory=EssoarClient,
     html_rules=ProviderHtmlRules(name=_DEFINITION.rules_name),
-    sources=_DEFINITION.sources,
     browser_pdf_only=True,
 )

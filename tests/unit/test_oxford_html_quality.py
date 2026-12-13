@@ -8,12 +8,12 @@ from paper_fetch.extraction.markdown_render.formulas import (
     normalize_tex_formula_text,
     render_html_formula_container,
 )
-from paper_fetch.formula.convert import normalize_latex
-from paper_fetch.providers._html_section_markdown import (
+from paper_fetch.extraction.markdown_render.sections import (
     render_clean_text_from_html,
     render_container_markdown,
     render_figure_markdown,
 )
+from paper_fetch.formula.convert import normalize_latex
 from paper_fetch.providers._oxfordacademic_html import extract_markdown
 from tests.support.oxford_html import build_oxford_html_article
 

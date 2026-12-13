@@ -120,13 +120,12 @@ def test_fixed_catalog_conflicts_are_rejected(
     elif conflict_field == "client_factory":
         client_factory = existing.client_factory
     elif conflict_field == "sources":
-        sources = existing.sources
+        sources = existing.catalog.sources
     elif conflict_field == "domains":
         catalog = replace(catalog, domains=existing.catalog.domains)
     candidate = ProviderBundle(
-        catalog=catalog,
+        catalog=replace(catalog, sources=sources),
         client_factory=client_factory,
-        sources=sources,
     )
 
     with pytest.raises(ValueError, match=expected_message):
@@ -149,8 +148,8 @@ def test_fixed_catalog_rejects_duplicate_sources_within_bundle() -> None:
             doi_prefixes=(),
             domains=("duplicate-sources.example.test",),
             status_order=10_000,
+            sources=("duplicate_source", "duplicate_source"),
         ),
-        sources=("duplicate_source", "duplicate_source"),
     )
 
     with pytest.raises(ValueError, match="source declared more than once"):
@@ -164,5 +163,4 @@ def test_provider_bundle_rejects_non_callable_factory() -> None:
         ProviderBundle(
             catalog=existing.catalog,
             client_factory="paper_fetch.providers.elsevier:ElsevierClient",  # type: ignore[arg-type]
-            sources=existing.sources,
         )

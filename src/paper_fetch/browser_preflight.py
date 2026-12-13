@@ -12,7 +12,6 @@ from typing import Any, Literal
 
 from .artifacts import ArtifactMode
 from .auth import AUTH_TARGETS, AuthTarget
-from .browser_runtime_policy import browser_label
 from .browser_runtime_policy import selected_backend as choose_backend
 from .config import (
     BROWSER_TIMEOUT_MS_ENV_VAR,
@@ -21,6 +20,7 @@ from .config import (
 from .http import RequestCancelledError, diagnostic_url_payload
 from .page_diagnostics import PageDiagnosticRequest, capture_page_diagnostic
 from .provider_catalog import browser_preflight_provider_names
+from .providers._errors import RawFulltextPayload
 from .providers.base import ProviderFailure
 from .providers.browser_runtime import (
     BrowserHtmlReadiness,
@@ -249,17 +249,10 @@ def _runtime_env(
     env: Mapping[str, str] | None,
     *,
     timeout_ms: int | None,
-    browser_user_agent: str | None,
 ) -> dict[str, str]:
     runtime_env = build_runtime_env(env)
     if timeout_ms is not None:
         runtime_env[BROWSER_TIMEOUT_MS_ENV_VAR] = str(timeout_ms)
-    normalized_user_agent = normalize_text(browser_user_agent)
-    if normalized_user_agent:
-        raise ProviderFailure(
-            ERROR,
-            f"--browser-user-agent cannot be used with the {browser_label()} runtime.",
-        )
     return runtime_env
 
 
@@ -641,12 +634,8 @@ def _preflight_metadata(target: AuthTarget) -> dict[str, Any]:
     }
 
 
-def _preflight_title_from_payload(raw_payload: Any) -> str | None:
-    content = getattr(raw_payload, "content", None)
-    diagnostics = getattr(content, "diagnostics", None)
-    extraction = (
-        diagnostics.get("extraction") if isinstance(diagnostics, Mapping) else None
-    )
+def _preflight_title_from_payload(raw_payload: RawFulltextPayload) -> str | None:
+    extraction = raw_payload.content.diagnostics.get("extraction")
     if isinstance(extraction, Mapping):
         title = normalize_text(str(extraction.get("title") or ""))
         if title:
@@ -837,9 +826,7 @@ def preflight_browser_provider(
         final_url=normalize_text(raw_payload.content.source_url) or None,
         title=_preflight_title_from_payload(raw_payload),
         profile_dir=storage_path["value"],
-        diagnostics=dict(
-            getattr(getattr(raw_payload, "content", None), "diagnostics", {}) or {}
-        ),
+        diagnostics=dict(raw_payload.content.diagnostics),
     )
 
 
@@ -847,7 +834,6 @@ def run_browser_provider_preflight(
     *,
     providers: Iterable[str] | None = None,
     timeout_ms: int | None = None,
-    browser_user_agent: str | None = None,
     cancel_check: Callable[[], bool] | None = None,
     target_url: str | None = None,
     profile_dir: Path | None = None,
@@ -859,7 +845,6 @@ def run_browser_provider_preflight(
     runtime_env = _runtime_env(
         active_runtime_options.env,
         timeout_ms=timeout_ms,
-        browser_user_agent=browser_user_agent,
     )
     selected_providers = (
         _dedupe_providers(providers)

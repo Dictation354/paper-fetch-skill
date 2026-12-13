@@ -973,10 +973,9 @@ class SpringerClient(ProviderClient):
                 if event not in html_failure.trace
             ],
         )
-        if recovered_payload.content is not None:
-            recovered_payload.content.diagnostics["html_failure"] = dict(
-                html_failure.diagnostics.details
-            )
+        recovered_payload.content.diagnostics["html_failure"] = dict(
+            html_failure.diagnostics.details
+        )
         return PreparedFetchResultPayload(raw_payload=recovered_payload)
 
     def should_download_related_assets_for_result(
@@ -1042,12 +1041,9 @@ class SpringerClient(ProviderClient):
             asset_failures=asset_failures,
         )
         content = raw_payload.content
-        if (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            != PDF_FALLBACK
-        ):
+        if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
             return artifacts
-        pdf_assets = list(content.extracted_assets if content is not None else [])
+        pdf_assets = list(content.extracted_assets)
         return ProviderArtifacts(
             assets=[*list(artifacts.assets), *pdf_assets],
             asset_failures=list(artifacts.asset_failures),
@@ -1093,5 +1089,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             overrides=SPRINGER_AVAILABILITY_OVERRIDES,
         ),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

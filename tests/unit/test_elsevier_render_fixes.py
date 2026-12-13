@@ -5,14 +5,14 @@ import re
 import pytest
 from bs4 import BeautifulSoup
 
+from paper_fetch.extraction.markdown_render.sections import (
+    render_container_markdown,
+    render_source_table_cell,
+)
 from paper_fetch.models import SemanticLosses, article_from_markdown
 from paper_fetch.providers import _elsevier_html as html
 from paper_fetch.providers._elsevier_navigation import finalize_markdown
 from paper_fetch.providers._elsevier_xml_rules import format_elsevier_reference
-from paper_fetch.providers._html_section_markdown import (
-    render_container_markdown,
-    render_source_table_cell,
-)
 
 
 def render(source, *, navigation=False):

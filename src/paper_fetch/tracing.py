@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import hashlib
-import math
 import urllib.parse
-from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from collections.abc import Iterable
+from dataclasses import dataclass
 
 from .reason_codes import NOT_CONFIGURED, RATE_LIMITED
 from .utils import normalize_text
@@ -55,13 +54,6 @@ class TraceContext:
     started_at: float | None = None
     finished_at: float | None = None
     duration_ms: float | None = None
-
-
-@dataclass
-class _TraceAttemptBucket:
-    attempts: int = 0
-    failures: int = 0
-    durations_ms: list[float] = field(default_factory=list)
 
 
 def trace_event(
@@ -206,74 +198,3 @@ def acquisition_fallback_used(trace: Iterable[TraceEvent]) -> bool:
         or (event.stage == "fulltext" and event.outcome in failure_outcomes)
         for event in trace
     )
-
-
-def nearest_rank_percentile(
-    values: Iterable[float],
-    percentile: float,
-) -> float | None:
-    """Return a rounded nearest-rank percentile for non-empty samples."""
-
-    if not 0 < percentile <= 1:
-        raise ValueError("percentile must be in the interval (0, 1]")
-    samples = list(values)
-    if not samples:
-        return None
-    ordered = sorted(samples)
-    index = max(0, math.ceil(percentile * len(ordered)) - 1)
-    return round(ordered[index], 3)
-
-
-def summarize_trace_attempts(
-    trace: Iterable[TraceEvent | Mapping[str, object]],
-) -> dict[str, dict[str, object]]:
-    """Aggregate ordered attempt spans without collapsing repeated retries."""
-
-    buckets: dict[str, _TraceAttemptBucket] = {}
-    for raw_event in trace:
-        provider_value = (
-            raw_event.provider
-            if isinstance(raw_event, TraceEvent)
-            else raw_event.get("provider")
-        )
-        provider = normalize_text(
-            provider_value
-            if isinstance(provider_value, str | None)
-            else str(provider_value)
-        ).lower()
-        if not provider:
-            continue
-        outcome_value = (
-            raw_event.outcome
-            if isinstance(raw_event, TraceEvent)
-            else raw_event.get("outcome")
-        )
-        outcome = normalize_text(
-            outcome_value
-            if isinstance(outcome_value, str | None)
-            else str(outcome_value)
-        ).lower()
-        duration = (
-            raw_event.duration_ms
-            if isinstance(raw_event, TraceEvent)
-            else raw_event.get("duration_ms")
-        )
-        bucket = buckets.setdefault(provider, _TraceAttemptBucket())
-        bucket.attempts += 1
-        if outcome in {"fail", "error", "negative", "not_usable"}:
-            bucket.failures += 1
-        if isinstance(duration, int | float) and duration >= 0:
-            bucket.durations_ms.append(float(duration))
-
-    summaries: dict[str, dict[str, object]] = {}
-    for provider, bucket in buckets.items():
-        summaries[provider] = {
-            "attempts": bucket.attempts,
-            "failures": bucket.failures,
-            "failure_rate": (
-                round(bucket.failures / bucket.attempts, 6) if bucket.attempts else 0.0
-            ),
-            "p50_duration_ms": nearest_rank_percentile(bucket.durations_ms, 0.50),
-            "p95_duration_ms": nearest_rank_percentile(bucket.durations_ms, 0.95),
-        }
-    return summaries

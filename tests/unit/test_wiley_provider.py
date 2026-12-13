@@ -208,7 +208,7 @@ def test_wiley_browser_workflow_does_not_force_default_http_user_agent(
     assert captured["browser_user_agent"] is None
 
 
-def test_wiley_camoufox_workflow_ignores_explicit_browser_user_agent(
+def test_wiley_chromium_workflow_ignores_explicit_browser_user_agent(
     tmp_path: Path,
 ) -> None:
     captured: dict[str, object] = {}

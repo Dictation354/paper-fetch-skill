@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import urllib.parse
-import xml.etree.ElementTree as ET
 from collections.abc import Iterator, Sequence
 from collections.abc import Mapping as MappingABC
 from types import MappingProxyType
@@ -470,117 +469,6 @@ def provider_persists_provider_html(provider_name: str | None) -> bool:
     return bool(spec and spec.persist_provider_html)
 
 
-def _xml_identity_hints(
-    xml_root: ET.Element | None,
-) -> tuple[str, list[str]]:
-    if xml_root is None:
-        return "", []
-    doi = ""
-    publisher_values: list[str] = []
-    for node in xml_root.iter():
-        if not isinstance(node.tag, str):
-            continue
-        local_name = node.tag.rsplit("}", 1)[-1].lower()
-        text = " ".join("".join(node.itertext()).split())
-        if (
-            not doi
-            and local_name == "article-id"
-            and _normalize_catalog_token(node.get("pub-id-type")) == "doi"
-        ):
-            doi = _normalize_catalog_token(text)
-        elif local_name in {"publisher-name", "journal-title"} and text:
-            publisher_values.append(_normalize_catalog_token(text))
-    return doi, publisher_values
-
-
-def _provider_candidates_for_publisher_values(
-    values: list[str],
-) -> set[str]:
-    candidates: set[str] = set()
-    for spec in ordered_provider_specs():
-        aliases = {
-            _normalize_catalog_token(spec.display_name),
-            *(_normalize_catalog_token(alias) for alias in spec.publisher_aliases),
-        }
-        if any(
-            value
-            and any(
-                value == alias or alias in value or value in alias
-                for alias in aliases
-                if alias
-            )
-            for value in values
-        ):
-            candidates.add(spec.name)
-    return candidates
-
-
-def provider_for_xml_source(
-    root_tag: str | None,
-    xml_path: str | None,
-    *,
-    xml_root: ET.Element | None = None,
-    doi: str | None = None,
-    publisher: str | None = None,
-    journal: str | None = None,
-) -> str:
-    root_name = _normalize_catalog_token(root_tag)
-    lower_path = str(xml_path or "").lower()
-    specs = ordered_provider_specs()
-    path_candidates = {
-        spec.name
-        for spec in specs
-        if any(token and token.lower() in lower_path for token in spec.xml_file_tokens)
-    }
-    root_candidates = {
-        spec.name
-        for spec in specs
-        if root_name
-        and root_name in {_normalize_catalog_token(tag) for tag in spec.xml_root_tags}
-    }
-    extracted_doi, publisher_values = _xml_identity_hints(xml_root)
-    normalized_doi = _normalize_catalog_token(doi) or extracted_doi
-    doi_candidates = {
-        spec.name
-        for spec in specs
-        if normalized_doi
-        and any(
-            normalized_doi.startswith(_normalize_catalog_token(prefix))
-            for prefix in spec.doi_prefixes
-        )
-    }
-    publisher_values.extend(
-        value
-        for value in (
-            _normalize_catalog_token(publisher),
-            _normalize_catalog_token(journal),
-        )
-        if value
-    )
-    publisher_candidates = _provider_candidates_for_publisher_values(publisher_values)
-
-    strong_sets = [
-        candidates
-        for candidates in (doi_candidates, publisher_candidates)
-        if candidates
-    ]
-    if strong_sets:
-        compatible = set.intersection(*strong_sets)
-        if len(compatible) != 1:
-            return "unknown"
-        selected = next(iter(compatible))
-        if len(path_candidates) == 1 and selected not in path_candidates:
-            return "unknown"
-        if root_candidates and selected not in root_candidates:
-            return "unknown"
-        return selected
-    if len(path_candidates) == 1:
-        return next(iter(path_candidates))
-    if len(root_candidates) == 1:
-        return next(iter(root_candidates))
-    return "unknown"
-
-
 def provider_emits_html_managed_marker(provider_name: str | None) -> bool:
     spec = _provider_spec(provider_name)
     return bool(spec and spec.official and spec.emits_html_managed_marker)
@@ -723,7 +611,7 @@ SOURCE_PROVIDER_MAP: MappingABC[str, str] = MappingProxyType(
     {
         source: definition.catalog.name
         for definition in BUILTIN_PROVIDER_DEFINITIONS
-        for source in definition.sources
+        for source in definition.catalog.sources
     }
 )
 

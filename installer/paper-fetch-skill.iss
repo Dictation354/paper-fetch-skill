@@ -7,7 +7,7 @@
 #endif
 
 #ifndef AppVersion
-#define AppVersion "8.5.1"
+#define AppVersion "8.5.2"
 #endif
 
 #ifndef OutputDir

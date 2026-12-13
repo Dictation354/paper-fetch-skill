@@ -48,7 +48,7 @@ class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCa
             )
 
         mocked_pdf.assert_not_called()
-        self.assertEqual(_payload_route(raw_payload), "html")
+        self.assertEqual(raw_payload.content.route_kind, "html")
         self.assertEqual(article.source, "science")
         self.assertIn(
             trace_facts(trace_event("fulltext", "science_html", "ok")),

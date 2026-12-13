@@ -68,19 +68,20 @@ def test_archived_formula_fallbacks_match_persisted_latex_and_original_container
     )
 
     def formula_signature(row):
-        return [
-            (n["expression"], n["displayMode"], n["context"])
-            for n in row["formulaNodes"]
-        ]
+        return [(n["expression"], n["displayMode"]) for n in row["formulaNodes"]]
 
-    assert formula_signature(replay) == formula_signature(persisted)
-    containers = [(n["displayMode"], n["context"]) for n in replay["formulaNodes"]]
-    assert (
-        hashlib.sha256(
+    def container_sha256(row):
+        containers = [(n["displayMode"], n["context"]) for n in row["formulaNodes"]]
+        return hashlib.sha256(
             json.dumps(containers, separators=(",", ":")).encode()
         ).hexdigest()
-        == current["container_sha256"]
+
+    assert formula_signature(replay) == formula_signature(persisted)
+    # Some archives predate recovery of emphasis and strong from LaTeXML.
+    assert container_sha256(persisted) == current.get(
+        "baseline_container_sha256", current["container_sha256"]
     )
+    assert container_sha256(replay) == current["container_sha256"]
     diagnostics = article.quality.semantic_losses.formula_diagnostics
     fallbacks = [d for d in diagnostics if d["source_tex"] and d["backend"]]
     assert len(fallbacks) == expected["mathml_fallbacks"]

@@ -250,11 +250,6 @@ def resolve_cli_download_dir(env: Mapping[str, str] | None = None) -> Path:
     return preferred
 
 
-def resolve_cache_download_dir(env: Mapping[str, str] | None = None) -> Path:
-    configured = _configured_download_dir(env)
-    return configured or (resolve_user_data_dir(env) / "downloads")
-
-
 def parse_positive_int_env(
     env: Mapping[str, str],
     name: str,

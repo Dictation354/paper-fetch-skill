@@ -85,9 +85,7 @@ def _write_single_failure_manifest(
             command.options.progress,
             run_id,
             1,
-            receipt_dir=run_receipt_directory(output_dir, run_id)
-            if command.options.output_plan.deliver_files
-            else None,
+            receipt_dir=run_receipt_directory(output_dir, run_id),
         )
         progress.start()
 

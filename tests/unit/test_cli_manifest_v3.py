@@ -369,14 +369,14 @@ def test_failed_manifest_preserves_browser_runtime_stage_code_and_summary(
 ) -> None:
     error = ProviderFailure(
         BROWSER_CONTEXT_CREATE_FAILED,
-        "runtime_prepare: Camoufox exited. stderr: profile locked",
+        "runtime_prepare: Chromium exited. stderr: profile locked",
         trace=[
             trace_event(
                 "runtime_prepare",
                 "wiley_html",
                 "fail",
                 code=BROWSER_CONTEXT_CREATE_FAILED,
-                message="Camoufox stderr: profile locked",
+                message="Chromium stderr: profile locked",
             )
         ],
     )
@@ -388,7 +388,7 @@ def test_failed_manifest_preserves_browser_runtime_stage_code_and_summary(
     assert record.error.status == BROWSER_CONTEXT_CREATE_FAILED
     assert record.trace[0].stage == "runtime_prepare"
     assert record.trace[0].code == BROWSER_CONTEXT_CREATE_FAILED
-    assert record.trace[0].message == "Camoufox stderr: profile locked"
+    assert record.trace[0].message == "Chromium stderr: profile locked"
     assert BROWSER_CONTEXT_CREATE_FAILED in record.acceptance.provenance.failure_codes
 
 
@@ -402,7 +402,7 @@ def test_successful_pdf_fallback_keeps_html_browser_failure_degraded(
                 "wiley_html",
                 "fail",
                 code="browser_runtime_prepare_timeout",
-                message="Camoufox preparation timed out.",
+                message="Chromium preparation timed out.",
             ),
             trace_event("fulltext", "wiley_pdf_fallback", "ok"),
         ]
@@ -736,7 +736,18 @@ def test_batch_rate_limit_streams_one_terminal_record_per_input_and_aborts_lane(
         ManifestRecordStatus.ABORTED,
         ManifestRecordStatus.ABORTED,
     ]
-    assert all(not record.output_artifacts for record in records)
+    for record in records:
+        [diagnostic] = record.output_artifacts
+        assert diagnostic.kind == "diagnostic"
+        path = tmp_path / ".paper-fetch-results" / str(RUN_ID) / str(record.index)
+        assert Path(diagnostic.path) == path / "diagnostics.json"
+        details = json.loads(Path(diagnostic.path).read_text())
+        assert details["status"] == record.error.status
+        assert details["retry_after_seconds"] == 7
+        assert (
+            parse_manifest_record(json.loads((path / "manifest.json").read_text()))
+            == record
+        )
 
 
 def test_batch_rate_limit_keeps_an_unrelated_provider_lane_running(
@@ -1514,8 +1525,7 @@ def test_archive_index_refreshes_only_changed_manifests(tmp_path, monkeypatch):
     index = archive.ArchiveIndex(tmp_path)
     record = _build_record(tmp_path, result=manifest_io.SingleFetchResult(_envelope()))
     root = tmp_path / ".paper-fetch-results"
-    path = root / "one" / "1" / "manifest.json"
-    write_manifest_record(path, record)
+    path = root / str(record.run_id) / "1" / "manifest.json"
     read = mock.Mock(wraps=archive.read_scoped_file)
     parse = mock.Mock(wraps=archive.parse_manifest_record)
     monkeypatch.setattr(archive, "read_scoped_file", read)
@@ -1523,6 +1533,7 @@ def test_archive_index_refreshes_only_changed_manifests(tmp_path, monkeypatch):
     assert read.call_count == 0
     doi = "10.1000/acceptance"
     assert index.candidates(doi=doi) == [(record, path)]
+    assert read.call_count == parse.call_count == 1
     assert index.candidates(doi=doi) == [(record, path)]
     assert not index.candidates(name="unknown.md")
     assert read.call_count == parse.call_count == 1
@@ -1609,7 +1620,6 @@ def test_delivery_allows_next_dispatch_and_control(tmp_path, monkeypatch, capsys
         options=commands.FetchExecutionOptions(
             progress="jsonl",
             control_stdin=True,
-            output_plan=commands.FetchOutputPlan(deliver_files=True),
         ),
     )
     assert (
@@ -1653,9 +1663,7 @@ def test_delivery_failure_never_publishes_success(tmp_path, monkeypatch, capsys)
     )
     command = _batch_command(
         ["10.1000/acceptance"],
-        options=commands.FetchExecutionOptions(
-            progress="jsonl", output_plan=commands.FetchOutputPlan(deliver_files=True)
-        ),
+        options=commands.FetchExecutionOptions(progress="jsonl"),
     )
     with pytest.raises(commands.OutputDirectoryError, match="write failed"):
         fetch_runner.run_batch_fetch(command, output_dir=tmp_path, runtime_env={})
@@ -1670,15 +1678,15 @@ def test_archive_owner_requires_current_manifest_and_matching_bytes(
     tmp_path, monkeypatch
 ):
     from paper_fetch.delivery.archive import ArchiveIndex, owns_primary_file
-    from paper_fetch.manifest_writer import write_manifest_record
 
     primary = tmp_path / "paper.md"
     primary.write_text("original")
     record = _build_record(
         tmp_path, result=manifest_io.SingleFetchResult(_envelope(), output_path=primary)
     )
-    path = tmp_path / ".paper-fetch-results" / "one" / "1" / "manifest.json"
-    write_manifest_record(path, record)
+    path = (
+        tmp_path / ".paper-fetch-results" / str(record.run_id) / "1" / "manifest.json"
+    )
     index = ArchiveIndex(tmp_path)
     doi = "10.1000/acceptance"
     assert owns_primary_file(tmp_path, primary, doi, _fixed_deps(), index)

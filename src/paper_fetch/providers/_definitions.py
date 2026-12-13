@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from types import MappingProxyType
 
 from ..provider_contracts import (
@@ -15,7 +15,6 @@ from ..provider_contracts import (
 )
 from ._ieee_routes import IEEE_ROUTES
 from ._registry import (
-    _default_bundle_route_source,
     validate_provider_identity_conflicts,
 )
 
@@ -29,31 +28,11 @@ class ProviderDefinition:
     catalog: ProviderSpec
     implementation: str
     targets: tuple[str, ...] = ("paper",)
-    sources: tuple[str, ...] = ()
     rules_name: str = ""
     rules_aliases: tuple[str, ...] = ()
     noise_profile: str = "generic"
     dedicated_landing_probe: bool = False
     article_api: tuple[str, str] | None = None
-
-    def __post_init__(self) -> None:
-        object.__setattr__(
-            self,
-            "catalog",
-            replace(
-                self.catalog,
-                routes=tuple(
-                    replace(
-                        route,
-                        source=route.source
-                        or _default_bundle_route_source(
-                            self.catalog.name, route, self.sources
-                        ),
-                    )
-                    for route in self.catalog.routes
-                ),
-            ),
-        )
 
 
 def validate_provider_definitions(definitions: Iterable[ProviderDefinition]) -> None:
@@ -76,7 +55,7 @@ def validate_provider_definitions(definitions: Iterable[ProviderDefinition]) -> 
             raise ValueError(
                 f"Invalid provider implementation reference: {definition.implementation!r}"
             )
-        if len(definition.sources) != len(set(definition.sources)):
+        if len(spec.sources) != len(set(spec.sources)):
             raise ValueError(f"Provider source declared more than once: {spec.name}")
         for existing in seen:
             if spec.name == existing.catalog.name:
@@ -87,7 +66,7 @@ def validate_provider_definitions(definitions: Iterable[ProviderDefinition]) -> 
                 raise ValueError(f"Provider status_order conflict: {spec.name}")
             if definition.implementation == existing.implementation:
                 raise ValueError(f"Provider implementation conflict: {spec.name}")
-            if set(definition.sources) & set(existing.sources):
+            if set(spec.sources) & set(existing.catalog.sources):
                 raise ValueError(f"Provider source conflict: {spec.name}")
             validate_provider_identity_conflicts(spec, existing.catalog)
         for lookup, keys in (
@@ -111,6 +90,64 @@ def validate_provider_definitions(definitions: Iterable[ProviderDefinition]) -> 
         seen.append(definition)
 
 
+_METADATA = ProviderRouteSpec(name="metadata", kind="metadata")
+_DIRECT_PDF = ProviderRouteSpec(
+    name="direct_pdf", kind="pdf", requires_pdf_conversion=True
+)
+_BODY_ASSETS = ProviderRouteSpec(
+    name="assets", kind="assets", concurrency=4, asset_scope="body"
+)
+_BROWSER_ASSETS = ProviderRouteSpec(
+    name="assets",
+    kind="assets",
+    browser_optional=True,
+    requires_playwright=True,
+    timeout_seconds=20,
+    concurrency=4,
+    transient_retries=0,
+)
+_BROWSER_DOCUMENTS = (
+    ProviderRouteSpec(
+        name="browser_html",
+        kind="html",
+        browser_required=True,
+        browser_preflight=True,
+        auth_supported=True,
+        requires_playwright=True,
+        concurrency=1,
+    ),
+    ProviderRouteSpec(
+        name="browser_pdf",
+        kind="pdf",
+        browser_required=True,
+        browser_preflight=True,
+        auth_supported=True,
+        requires_playwright=True,
+        requires_pdf_conversion=True,
+        concurrency=1,
+    ),
+)
+_BROWSER_ROUTES = (_METADATA, *_BROWSER_DOCUMENTS, _BROWSER_ASSETS)
+_BROWSER_ROUTES_WITH_DIRECT_ASSETS = (_METADATA, *_BROWSER_DOCUMENTS, _BODY_ASSETS)
+_CROSSREF_BROWSER_ROUTES = (
+    ProviderRouteSpec(name="metadata", kind="metadata", source="crossref_metadata"),
+    *_BROWSER_DOCUMENTS,
+    _BROWSER_ASSETS,
+)
+_XML_ROUTES = (
+    _METADATA,
+    ProviderRouteSpec(name="xml", kind="xml"),
+    _DIRECT_PDF,
+    ProviderRouteSpec(
+        name="assets",
+        kind="assets",
+        timeout_seconds=20,
+        concurrency=4,
+        transient_retries=2,
+    ),
+)
+
+
 BUILTIN_PROVIDER_DEFINITIONS = (
     ProviderDefinition(
         catalog=ProviderSpec(
@@ -127,10 +164,10 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             html_capable=False,
             api_hosts=("api.crossref.org",),
             sensitive_headers=("cr-clickthrough-client-token",),
-            routes=(ProviderRouteSpec(name="metadata", kind="metadata"),),
+            sources=("crossref_meta",),
+            routes=(_METADATA,),
         ),
         implementation="paper_fetch.providers.crossref:PROVIDER_BUNDLE",
-        sources=("crossref_meta",),
     ),
     ProviderDefinition(
         catalog=ProviderSpec(
@@ -153,8 +190,7 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             status_order=1,
             api_hosts=("scopus.com", "www.scopus.com"),
             sensitive_headers=("x-els-apikey",),
-            xml_root_tags=("full-text-retrieval-response",),
-            xml_file_tokens=("elsevier", "10.1016"),
+            sources=("elsevier_xml", "elsevier_html", "elsevier_pdf"),
             routes=(
                 ProviderRouteSpec(name="metadata_api", kind="metadata"),
                 ProviderRouteSpec(
@@ -204,7 +240,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         implementation="paper_fetch.providers.elsevier:PROVIDER_BUNDLE",
         article_api=("api.elsevier.com", "/content/article/"),
         targets=("paper", "supplementary"),
-        sources=("elsevier_xml", "elsevier_html", "elsevier_pdf"),
         rules_name="elsevier",
         rules_aliases=(),
         noise_profile="generic",
@@ -240,10 +275,9 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 ),
             ),
             persist_provider_html=True,
-            xml_root_tags=("article",),
-            xml_file_tokens=("springer", "nature", "10.1038", "10.1007", "10.1186"),
+            sources=("springer_html", "springer_pdf"),
             routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
+                _METADATA,
                 ProviderRouteSpec(
                     name="direct_html",
                     kind="html",
@@ -255,17 +289,11 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                     requires_pdf_conversion=True,
                     concurrency=2,
                 ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    concurrency=4,
-                    asset_scope="body",
-                ),
+                _BODY_ASSETS,
             ),
         ),
         implementation="paper_fetch.providers.springer:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("springer_html", "springer_pdf"),
         rules_name="springer_nature",
         rules_aliases=("springer", "nature"),
         noise_profile="springer_nature",
@@ -304,8 +332,9 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sensitive_headers=("wiley-tdm-client-token",),
             env_requirements=(),
             batch_concurrency=1,
+            sources=("wiley_browser",),
             routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
+                _METADATA,
                 ProviderRouteSpec(
                     name="browser_html",
                     kind="html",
@@ -330,21 +359,12 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                     requires_pdf_conversion=True,
                     concurrency=1,
                 ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    browser_optional=True,
-                    requires_playwright=True,
-                    timeout_seconds=20,
-                    concurrency=4,
-                    transient_retries=0,
-                ),
+                _BROWSER_ASSETS,
             ),
         ),
         implementation="paper_fetch.providers.wiley:PROVIDER_BUNDLE",
         article_api=("api.wiley.com", "/onlinelibrary/tdm/v1/articles/"),
         targets=("paper", "supplementary"),
-        sources=("wiley_browser",),
         rules_name="wiley",
         rules_aliases=(),
         noise_profile="generic",
@@ -370,41 +390,11 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 *ATYPON_DEFAULT_PDF_PATH_TEMPLATES,
                 "/doi/pdf/{doi}?download=true",
             ),
-            routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
-                ProviderRouteSpec(
-                    name="browser_html",
-                    kind="html",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="browser_pdf",
-                    kind="pdf",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    requires_pdf_conversion=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    browser_optional=True,
-                    requires_playwright=True,
-                    timeout_seconds=20,
-                    concurrency=4,
-                    transient_retries=0,
-                ),
-            ),
+            sources=("science",),
+            routes=_BROWSER_ROUTES,
         ),
         implementation="paper_fetch.providers.science:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("science",),
         rules_name="science",
         rules_aliases=("aaas",),
         noise_profile="generic",
@@ -432,41 +422,11 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 "/doi/pdf/{doi}?download=true",
                 "/doi/pdf/{doi}",
             ),
-            routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
-                ProviderRouteSpec(
-                    name="browser_html",
-                    kind="html",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="browser_pdf",
-                    kind="pdf",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    requires_pdf_conversion=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    browser_optional=True,
-                    requires_playwright=True,
-                    timeout_seconds=20,
-                    concurrency=4,
-                    transient_retries=0,
-                ),
-            ),
+            sources=("pnas",),
+            routes=_BROWSER_ROUTES,
         ),
         implementation="paper_fetch.providers.pnas:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("pnas",),
         rules_name="pnas",
         rules_aliases=(),
         noise_profile="pnas",
@@ -487,11 +447,11 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             probe_capability="routing_signal",
             provider_managed_abstract_only=True,
             status_order=6,
+            sources=("ieee_html", "ieee_pdf"),
             routes=IEEE_ROUTES,
         ),
         implementation="paper_fetch.providers.ieee:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("ieee_html", "ieee_pdf"),
         rules_name="ieee",
         rules_aliases=(),
         noise_profile="ieee",
@@ -509,6 +469,7 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             provider_managed_abstract_only=False,
             status_order=7,
             persist_provider_html=True,
+            sources=("arxiv_html", "arxiv_pdf"),
             routes=(
                 ProviderRouteSpec(
                     name="browser_abstract",
@@ -550,7 +511,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         ),
         implementation="paper_fetch.providers.arxiv:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("arxiv_html", "arxiv_pdf"),
         rules_name="arxiv",
         rules_aliases=(),
         noise_profile="generic",
@@ -577,29 +537,12 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             pdf_path_templates=("/articles/{volume}/{page}/{year}/{suffix}.pdf",),
             emits_html_managed_marker=False,
             html_capable=False,
-            xml_root_tags=("article",),
-            xml_file_tokens=("copernicus", "10.5194"),
             body_text_thresholds=BodyTextThresholds(min_chars=500),
-            routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
-                ProviderRouteSpec(name="xml", kind="xml"),
-                ProviderRouteSpec(
-                    name="direct_pdf",
-                    kind="pdf",
-                    requires_pdf_conversion=True,
-                ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    timeout_seconds=20,
-                    concurrency=4,
-                    transient_retries=2,
-                ),
-            ),
+            sources=("copernicus_xml", "copernicus_pdf"),
+            routes=_XML_ROUTES,
         ),
         implementation="paper_fetch.providers.copernicus:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("copernicus_xml", "copernicus_pdf"),
     ),
     ProviderDefinition(
         catalog=ProviderSpec(
@@ -619,38 +562,11 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             status_order=9,
             base_domains=("journals.ametsoc.org",),
             crossref_pdf_position=0,
-            routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
-                ProviderRouteSpec(
-                    name="browser_html",
-                    kind="html",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="browser_pdf",
-                    kind="pdf",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    requires_pdf_conversion=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    concurrency=4,
-                    asset_scope="body",
-                ),
-            ),
+            sources=("ams_html", "ams_pdf"),
+            routes=_BROWSER_ROUTES_WITH_DIRECT_ASSETS,
         ),
         implementation="paper_fetch.providers.ams:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("ams_html", "ams_pdf"),
         rules_name="ams",
         rules_aliases=(),
         noise_profile="generic",
@@ -668,41 +584,11 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             provider_managed_abstract_only=False,
             status_order=10,
             base_domains=("www.mdpi.com",),
-            routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
-                ProviderRouteSpec(
-                    name="browser_html",
-                    kind="html",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="browser_pdf",
-                    kind="pdf",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    requires_pdf_conversion=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    browser_optional=True,
-                    requires_playwright=True,
-                    timeout_seconds=20,
-                    concurrency=4,
-                    transient_retries=0,
-                ),
-            ),
+            sources=("mdpi_html", "mdpi_pdf"),
+            routes=_BROWSER_ROUTES,
         ),
         implementation="paper_fetch.providers.mdpi:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("mdpi_html", "mdpi_pdf"),
         rules_name="mdpi",
         rules_aliases=(),
         noise_profile="mdpi",
@@ -723,41 +609,11 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             html_path_templates=("/doi/{doi}",),
             pdf_path_templates=("/doi/pdf/{doi}",),
             body_text_thresholds=BodyTextThresholds(min_chars=800),
-            routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
-                ProviderRouteSpec(
-                    name="browser_html",
-                    kind="html",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="browser_pdf",
-                    kind="pdf",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    requires_pdf_conversion=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    browser_optional=True,
-                    requires_playwright=True,
-                    timeout_seconds=20,
-                    concurrency=4,
-                    transient_retries=0,
-                ),
-            ),
+            sources=("royalsocietypublishing_html", "royalsocietypublishing_pdf"),
+            routes=_BROWSER_ROUTES,
         ),
         implementation="paper_fetch.providers.royalsocietypublishing:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("royalsocietypublishing_html", "royalsocietypublishing_pdf"),
         rules_name="royalsocietypublishing",
         rules_aliases=(),
         noise_profile="generic",
@@ -786,38 +642,11 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             pdf_path_templates=("/doi/pdf/{doi}",),
             crossref_pdf_position=0,
             body_text_thresholds=BodyTextThresholds(min_chars=1200),
-            routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
-                ProviderRouteSpec(
-                    name="browser_html",
-                    kind="html",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="browser_pdf",
-                    kind="pdf",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    requires_pdf_conversion=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    concurrency=4,
-                    asset_scope="body",
-                ),
-            ),
+            sources=("annualreviews_html", "annualreviews_pdf"),
+            routes=_BROWSER_ROUTES_WITH_DIRECT_ASSETS,
         ),
         implementation="paper_fetch.providers.annualreviews:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("annualreviews_html", "annualreviews_pdf"),
         rules_name="annualreviews",
         rules_aliases=(),
         noise_profile="annualreviews",
@@ -847,11 +676,10 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             ),
             emits_html_managed_marker=False,
             html_capable=False,
-            xml_root_tags=("article",),
-            xml_file_tokens=("10.1371", "plos"),
             body_text_thresholds=BodyTextThresholds(min_chars=1200),
+            sources=("plos_xml", "plos_pdf"),
             routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
+                _METADATA,
                 ProviderRouteSpec(
                     name="xml",
                     kind="xml",
@@ -874,7 +702,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         ),
         implementation="paper_fetch.providers.plos:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("plos_xml", "plos_pdf"),
         rules_name="plos",
         rules_aliases=(),
         noise_profile="generic",
@@ -903,17 +730,14 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 "/doi/epdf/{doi}",
             ),
             body_text_thresholds=BodyTextThresholds(min_chars=1200),
+            sources=("oxfordacademic_html", "oxfordacademic_pdf"),
             routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
+                _METADATA,
                 ProviderRouteSpec(
                     name="direct_html",
                     kind="html",
                 ),
-                ProviderRouteSpec(
-                    name="direct_pdf",
-                    kind="pdf",
-                    requires_pdf_conversion=True,
-                ),
+                _DIRECT_PDF,
                 ProviderRouteSpec(
                     name="assets",
                     kind="assets",
@@ -927,7 +751,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         ),
         implementation="paper_fetch.providers.oxfordacademic:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("oxfordacademic_html", "oxfordacademic_pdf"),
         rules_name="oxfordacademic",
         rules_aliases=(),
         noise_profile="oxfordacademic",
@@ -954,41 +777,11 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 *ATYPON_DEFAULT_PDF_PATH_TEMPLATES,
                 "/doi/pdf/{doi}?download=true",
             ),
-            routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
-                ProviderRouteSpec(
-                    name="browser_html",
-                    kind="html",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="browser_pdf",
-                    kind="pdf",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    requires_pdf_conversion=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    browser_optional=True,
-                    requires_playwright=True,
-                    timeout_seconds=20,
-                    concurrency=4,
-                    transient_retries=0,
-                ),
-            ),
+            sources=("acs",),
+            routes=_BROWSER_ROUTES,
         ),
         implementation="paper_fetch.providers.acs:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("acs",),
         rules_name="acs",
         rules_aliases=(),
         noise_profile="generic",
@@ -1014,50 +807,11 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             pdf_path_templates=("/article/{doi}/pdf",),
             crossref_pdf_position=0,
             body_text_thresholds=BodyTextThresholds(min_chars=1200),
-            routes=(
-                ProviderRouteSpec(
-                    name="metadata",
-                    kind="metadata",
-                    source="crossref_metadata",
-                    concurrency=2,
-                ),
-                ProviderRouteSpec(
-                    name="browser_html",
-                    kind="html",
-                    source="iop_html",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    concurrency=1,
-                    acceptance_policy="provider_html_body",
-                ),
-                ProviderRouteSpec(
-                    name="browser_pdf",
-                    kind="pdf",
-                    source="iop_pdf",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    requires_pdf_conversion=True,
-                    concurrency=1,
-                    acceptance_policy="validated_pdf",
-                ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    browser_optional=True,
-                    requires_playwright=True,
-                    timeout_seconds=20,
-                    concurrency=4,
-                    transient_retries=0,
-                ),
-            ),
+            sources=("iop_html", "iop_pdf"),
+            routes=_CROSSREF_BROWSER_ROUTES,
         ),
         implementation="paper_fetch.providers.iop:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("iop_html", "iop_pdf"),
         rules_name="iop",
         rules_aliases=(),
         noise_profile="iop",
@@ -1084,41 +838,11 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             pdf_path_templates=ATYPON_DEFAULT_PDF_PATH_TEMPLATES,
             crossref_pdf_position=0,
             body_text_thresholds=BodyTextThresholds(min_chars=1200),
-            routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
-                ProviderRouteSpec(
-                    name="browser_html",
-                    kind="html",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="browser_pdf",
-                    kind="pdf",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    requires_pdf_conversion=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    browser_optional=True,
-                    requires_playwright=True,
-                    timeout_seconds=20,
-                    concurrency=4,
-                    transient_retries=0,
-                ),
-            ),
+            sources=("aip_html", "aip_pdf"),
+            routes=_BROWSER_ROUTES,
         ),
         implementation="paper_fetch.providers.aip:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("aip_html", "aip_pdf"),
         rules_name="aip",
         rules_aliases=(),
         noise_profile="generic",
@@ -1149,29 +873,12 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             ),
             emits_html_managed_marker=False,
             html_capable=False,
-            xml_root_tags=("article",),
-            xml_file_tokens=("10.3389", "frontiers"),
             body_text_thresholds=BodyTextThresholds(min_chars=1200),
-            routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
-                ProviderRouteSpec(name="xml", kind="xml"),
-                ProviderRouteSpec(
-                    name="direct_pdf",
-                    kind="pdf",
-                    requires_pdf_conversion=True,
-                ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    timeout_seconds=20,
-                    concurrency=4,
-                    transient_retries=2,
-                ),
-            ),
+            sources=("frontiers_xml", "frontiers_pdf"),
+            routes=_XML_ROUTES,
         ),
         implementation="paper_fetch.providers.frontiers:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("frontiers_xml", "frontiers_pdf"),
         rules_name="frontiers",
         rules_aliases=(),
         noise_profile="generic",
@@ -1198,41 +905,11 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             pdf_path_templates=ATYPON_DEFAULT_PDF_PATH_TEMPLATES,
             crossref_pdf_position=0,
             body_text_thresholds=BodyTextThresholds(min_chars=1200),
-            routes=(
-                ProviderRouteSpec(name="metadata", kind="metadata"),
-                ProviderRouteSpec(
-                    name="browser_html",
-                    kind="html",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="browser_pdf",
-                    kind="pdf",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    requires_pdf_conversion=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    browser_optional=True,
-                    requires_playwright=True,
-                    timeout_seconds=20,
-                    concurrency=4,
-                    transient_retries=0,
-                ),
-            ),
+            sources=("tandf_html", "tandf_pdf"),
+            routes=_BROWSER_ROUTES,
         ),
         implementation="paper_fetch.providers.tandf:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("tandf_html", "tandf_pdf"),
         rules_name="tandf",
         rules_aliases=(),
         noise_profile="generic",
@@ -1253,43 +930,11 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             probe_capability="routing_signal",
             provider_managed_abstract_only=False,
             status_order=20,
-            routes=(
-                ProviderRouteSpec(
-                    name="metadata", kind="metadata", source="crossref_metadata"
-                ),
-                ProviderRouteSpec(
-                    name="browser_html",
-                    kind="html",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="browser_pdf",
-                    kind="pdf",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    requires_pdf_conversion=True,
-                    concurrency=1,
-                ),
-                ProviderRouteSpec(
-                    name="assets",
-                    kind="assets",
-                    browser_optional=True,
-                    requires_playwright=True,
-                    timeout_seconds=20,
-                    concurrency=4,
-                    transient_retries=0,
-                ),
-            ),
+            sources=("rsc_html", "rsc_pdf"),
+            routes=_CROSSREF_BROWSER_ROUTES,
         ),
         implementation="paper_fetch.providers.rsc:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
-        sources=("rsc_html", "rsc_pdf"),
         rules_name="rsc",
     ),
     ProviderDefinition(
@@ -1308,6 +953,7 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             html_capable=False,
             landing_path_templates=("/doi/full/{doi}",),
             pdf_path_templates=("/doi/pdf/{doi}",),
+            sources=("essoar_pdf",),
             routes=(
                 ProviderRouteSpec(
                     name="browser_landing",
@@ -1329,7 +975,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         ),
         implementation="paper_fetch.providers.essoar:PROVIDER_BUNDLE",
         dedicated_landing_probe=True,
-        sources=("essoar_pdf",),
         rules_name="essoar",
     ),
     ProviderDefinition(
@@ -1346,13 +991,13 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             provider_managed_abstract_only=True,
             status_order=22,
             html_path_templates=("/article/doi/{doi}",),
+            sources=("innovation_html",),
             routes=(
                 ProviderRouteSpec(name="official_html", kind="html"),
                 ProviderRouteSpec(name="assets", kind="assets", concurrency=4),
             ),
         ),
         implementation="paper_fetch.providers.innovation:PROVIDER_BUNDLE",
-        sources=("innovation_html",),
         rules_name="innovation",
     ),
 )

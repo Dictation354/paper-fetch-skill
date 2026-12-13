@@ -24,6 +24,11 @@ from paper_fetch.extraction.markdown_render.formulas import (
 from paper_fetch.extraction.markdown_render.table_format import (
     render_aligned_markdown_table,
 )
+from paper_fetch.markdown.inline_tokens import (
+    RawMarkdownToken,
+    TextToken,
+    render_inline_tokens,
+)
 
 
 @pytest.mark.parametrize(
@@ -40,6 +45,27 @@ from paper_fetch.extraction.markdown_render.table_format import (
 )
 def test_inline_formula_fences_preserve_internal_dollars(latex, expected):
     assert render_inline_latex_markdown(latex) == expected
+
+
+@pytest.mark.parametrize(
+    ("pieces", "expected"),
+    [
+        (("$x$", "$y$"), "$x$ $y$"),
+        (("$x$", " ", "$y$"), "$x$ $y$"),
+        (("$x$", "$y$", "$z$"), "$x$ $y$ $z$"),
+        (("$x$", r"$$\text{for $x>1$}$$", "$y$"), r"$x$ $$\text{for $x>1$}$$ $y$"),
+        (("$x$", "$$\ny\n$$", "$z$"), "$x$$$\ny\n$$$z$"),
+        (("$x$", "`$a$$b$`", "$y$"), "$x$`$a$$b$`$y$"),
+        ((r"\$75", "$x$", "$10"), r"\$75$x$$10"),
+        (("price$", "$x$"), "price$$x$"),
+    ],
+)
+def test_only_adjacent_inline_math_tokens_need_a_separator(pieces, expected):
+    assert render_inline_tokens([RawMarkdownToken(p) for p in pieces]) == expected
+
+
+def test_text_dollars_are_not_formula_tokens():
+    assert render_inline_tokens([TextToken("$x$"), RawMarkdownToken("$y$")]) == "$x$$y$"
 
 
 def test_formula_ir_uses_shared_inline_dollar_fences():

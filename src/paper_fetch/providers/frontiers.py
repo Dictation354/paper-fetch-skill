@@ -364,10 +364,7 @@ class FrontiersClient(ProviderClient):
     ) -> bool:
         del provisional_article
         content = raw_payload.content
-        return (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            != PDF_FALLBACK
-        )
+        return normalize_text(content.route_kind).lower() != PDF_FALLBACK
 
     def _resolve_supplementary_urls(
         self,
@@ -409,20 +406,14 @@ class FrontiersClient(ProviderClient):
     ):
         del context
         content = raw_payload.content
-        merged_metadata = (
-            content.merged_metadata
-            if content is not None
-            else raw_payload.content.merged_metadata
-        )
+        merged_metadata = content.merged_metadata
         article_metadata = dict(
             merged_metadata if isinstance(merged_metadata, Mapping) else metadata
         )
         doi = normalize_doi(
             str(article_metadata.get("doi") or metadata.get("doi") or "")
         )
-        route = normalize_text(
-            content.route_kind if content is not None else ""
-        ).lower()
+        route = normalize_text(content.route_kind).lower()
         trace = list(
             raw_payload.trace or [fulltext_event(self.name, "ok", route="xml")]
         )
@@ -435,9 +426,7 @@ class FrontiersClient(ProviderClient):
         source: SourceKind = (
             "frontiers_pdf" if route == PDF_FALLBACK else "frontiers_xml"
         )
-        markdown_text = str(
-            (content.markdown_text if content is not None else "") or ""
-        )
+        markdown_text = str(content.markdown_text or "")
         if not markdown_text and content.body_sections is None:
             warnings.append("Frontiers retrieval did not produce usable Markdown.")
             return metadata_only_article(
@@ -448,11 +437,7 @@ class FrontiersClient(ProviderClient):
                 trace=trace,
             )
 
-        diagnostics = (
-            dict(content.diagnostics.get("extraction") or {})
-            if content is not None
-            else {}
-        )
+        diagnostics = dict(content.diagnostics.get("extraction") or {})
         references = diagnostics.get("references")
         if isinstance(references, list) and references:
             article_metadata["references"] = [
@@ -461,7 +446,7 @@ class FrontiersClient(ProviderClient):
         abstract_sections = diagnostics.get("abstract_sections")
         semantic_losses = diagnostics.get("semantic_losses")
         assets = merge_extracted_and_downloaded_assets(
-            list(content.extracted_assets if content is not None else []),
+            list(content.extracted_assets),
             list(downloaded_assets or []),
         )
         article = article_from_markdown(
@@ -503,12 +488,9 @@ class FrontiersClient(ProviderClient):
             asset_failures=asset_failures,
         )
         content = raw_payload.content
-        if (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            != PDF_FALLBACK
-        ):
+        if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
             return artifacts
-        pdf_assets = list(content.extracted_assets if content is not None else [])
+        pdf_assets = list(content.extracted_assets)
         return ProviderArtifacts(
             assets=[*list(artifacts.assets), *pdf_assets],
             asset_failures=list(artifacts.asset_failures),
@@ -534,5 +516,4 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
         availability=AvailabilityPolicy(name="frontiers"),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

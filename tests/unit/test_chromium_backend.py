@@ -527,7 +527,7 @@ def test_main_document_diagnostics_distinguish_finished_response_from_loading_sh
         def evaluate(self, script: str, *_args):
             if script == telemetry._MAIN_DOCUMENT_NAVIGATION_DIAGNOSTIC_SCRIPT:
                 return self._navigation_timing
-            return "Mozilla/5.0 Firefox/152.0"
+            return "Mozilla/5.0 Chrome/152.0"
 
     def fetch_with_page(page: LifecyclePage, name: str):
         context = _Context()

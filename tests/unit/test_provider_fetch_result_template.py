@@ -33,18 +33,12 @@ def _payload(
     body = b"<html><body>Article</body></html>"
     return RawFulltextPayload(
         provider="template",
-        content=replace(
-            ProviderContent(
-                route_kind="html",
-                source_url=source_url,
-                content_type="text/html",
-                body=body,
-                markdown_text="# Template Article\n\n## Results\n\n"
-                + "Body text " * 80,
-            ),
+        content=ProviderContent(
+            route_kind="html",
             source_url=source_url,
             content_type="text/html",
             body=body,
+            markdown_text="# Template Article\n\n## Results\n\n" + "Body text " * 80,
         ),
         trace=list(
             [trace_event("fulltext", "template_html", "ok")]
@@ -365,7 +359,7 @@ class ProviderWaterfallRunnerTests(unittest.TestCase):
                 "template_html",
                 "fail",
                 code="browser_runtime_prepare_timeout",
-                message="Camoufox runtime preparation timed out.",
+                message="Chromium runtime preparation timed out.",
             )
         ]
 
@@ -390,7 +384,7 @@ class ProviderWaterfallRunnerTests(unittest.TestCase):
             == trace_event("fulltext", "template_html", "fail")
         )
         self.assertEqual(html_event.code, "browser_runtime_prepare_timeout")
-        self.assertEqual(html_event.message, "Camoufox runtime preparation timed out.")
+        self.assertEqual(html_event.message, "Chromium runtime preparation timed out.")
 
 
 class _TemplateClient(ProviderClient):
@@ -416,9 +410,7 @@ class _TemplateClient(ProviderClient):
             source="template",
             metadata=metadata,
             doi=str(metadata.get("doi") or "") or None,
-            markdown_text=raw_payload.content.markdown_text
-            if raw_payload.content is not None
-            else "",
+            markdown_text=raw_payload.content.markdown_text or "",
             warnings=list(raw_payload.warnings),
             trace=list(raw_payload.trace),
         )
@@ -442,6 +434,27 @@ class _TemplateClient(ProviderClient):
 
 
 class ProviderFetchResultTemplateTests(unittest.TestCase):
+    def test_disallowed_assets_skip_image_archive(self) -> None:
+        from unittest.mock import Mock
+
+        from paper_fetch.providers.base import ProviderArtifacts
+
+        client = _TemplateClient()
+        client.describe_artifacts = Mock(
+            return_value=ProviderArtifacts(allow_related_assets=False)
+        )
+        reuse = Mock()
+        with tempfile.TemporaryDirectory() as tmpdir, RuntimeContext(env={}) as context:
+            context.set_session_cache(("image-reuse",), reuse, copy_value=False)
+            client.fetch_result(
+                "10.5555/template",
+                {"doi": "10.5555/template", "title": "Template Article"},
+                Path(tmpdir),
+                asset_profile="body",
+                context=context,
+            )
+        reuse.prepare.assert_not_called()
+
     def test_base_fetch_result_returns_content_updated_by_asset_hook(self) -> None:
         final_markdown = "# Template Article\n\n## Results\n\nFinal body " * 80
 

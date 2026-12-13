@@ -5,12 +5,12 @@ from dataclasses import replace
 
 import pytest
 
+from paper_fetch.extraction.xml_formulas import render_mathml_expression
 from paper_fetch.formula.semantics import (
     mathml_space_latex,
     prepare_mathml_semantics,
     restore_mathml_spacing,
 )
-from paper_fetch.providers._article_markdown_math import render_mathml_expression
 
 
 @pytest.mark.parametrize(
@@ -132,7 +132,7 @@ def test_semantics_preprocessing_reuses_bounded_xml_rejection(raw, monkeypatch):
     def unexpected_backend(*args, **kwargs):
         pytest.fail("Rejected XML must not reach a backend")
 
-    monkeypatch.setattr(convert, "backend_strategy", unexpected_backend)
+    monkeypatch.setattr(convert, "convert_with_texmath", unexpected_backend)
     result = convert.convert_mathml_string(raw, display_mode=False, backend="texmath")
     assert result.status == "failed"
     assert result.raw_mathml == raw

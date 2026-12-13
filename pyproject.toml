@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "paper-fetch-skill"
-version = "8.5.1"
+version = "8.5.2"
 description = "AI-friendly paper fetch tooling"
 readme = "README.md"
 requires-python = ">=3.11.5"
@@ -40,7 +40,6 @@ dependencies = [
   "python-dotenv>=1.2,<2",
   "rapidfuzz>=3,<4",
   "pydantic>=2,<3",
-  "PyYAML>=6,<7",
   "urllib3>=2.2,<3",
 ]
 
@@ -53,7 +52,6 @@ Changelog = "https://github.com/Dictation354/paper-fetch-skill/blob/main/CHANGEL
 
 [project.optional-dependencies]
 browser = [
-  "httpx>=0.28,<1",
   "lxml>=6,<7",
   "invisible-core==73.87.0; (sys_platform == 'linux' or sys_platform == 'win32') and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'amd64')",
   "invisible-playwright==0.63.1; (sys_platform == 'linux' or sys_platform == 'win32') and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'amd64')",
@@ -68,6 +66,7 @@ pdf = [
 ]
 full = ["paper-fetch-skill[browser,pdf]"]
 dev = [
+  "PyYAML>=6,<7",
   "cyclonedx-bom>=7,<10",
   "jsonschema>=4,<5",
   "markdown-it-py>=3,<5",

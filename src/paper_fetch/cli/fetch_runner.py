@@ -48,6 +48,7 @@ from ..manifest import (
     ManifestBuilderDependencies,
     ManifestRecord,
 )
+from ..models import FetchEnvelope
 from ..providers.base import ProviderFailure
 from ..reason_codes import AUTH_REQUIRED, ERROR, RATE_LIMITED
 from ..runtime import RuntimeContext
@@ -65,7 +66,6 @@ from ..workflow.batch_runner import (
 from ..workflow.batch_session import BatchExecutionSession, resolve_batch_identity
 from ..workflow.batch_session import CliBatchItem as CliBatchItem
 from ..workflow.execution_slots import profile_wait
-from ..workflow.pipeline import FetchPipeline, FetchPipelineRequest
 from ..workflow.routing import resolve_query_with_session_cache
 from .commands import (
     BatchFetchCommand,
@@ -75,7 +75,6 @@ from .commands import (
     OutputOverwriteRequired,
     SingleFetchCommand,
     SupportsControlStdin,
-    compute_output_modes,
 )
 from .manifest_io import (
     CliManifestAttempt,
@@ -258,16 +257,13 @@ def _run_single_fetch_with_context(
     archive_index: ArchiveIndex | None = None,
     deps: ManifestBuilderDependencies = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
 ) -> SingleFetchResult:
-    plan = options.output_plan
-    modes = compute_output_modes(plan)
-    if plan.deliver_files:
-        modes.update({"article", "markdown"})
-    render_options = options.render_options()
     if options.target == "supplementary":
         _ensure_cli_query_auth(options, query=query, context=context)
     if (
         options.reuse_existing
         and options.target == "paper"
+        and options.asset_profile != "none"
+        and options.artifact_mode != "none"
         and delivery_dir is not None
     ):
         from ..delivery.image_reuse import ImageReuse
@@ -280,21 +276,26 @@ def _run_single_fetch_with_context(
             ),
             copy_value=False,
         )
-    pipeline = FetchPipeline(fetch_paper)
-    request = FetchPipelineRequest(
-        query=query,
-        target=options.target,
-        modes=modes,
-        strategy=FetchStrategy(
-            allow_metadata_only_fallback=True,
-            asset_profile=options.asset_profile,
-            require_local_body_assets=options.require_local_body_assets,
-            require_full_size_body_assets=options.require_full_size_body_assets,
-        ),
-        render=render_options,
+    strategy = FetchStrategy(
+        allow_metadata_only_fallback=True,
+        asset_profile=options.asset_profile,
+        require_local_body_assets=options.require_local_body_assets,
+        require_full_size_body_assets=options.require_full_size_body_assets,
     )
+    render = options.render_options()
+
+    def fetch() -> FetchEnvelope:
+        return fetch_paper(
+            query,
+            target=options.target,
+            modes={"article", "markdown"},
+            strategy=strategy,
+            render=render,
+            context=context,
+        )
+
     try:
-        envelope = pipeline.run(request, context=context)
+        envelope = fetch()
     except PaperFetchFailure as exc:
         if (
             options.target != "paper"
@@ -307,7 +308,7 @@ def _run_single_fetch_with_context(
         )
         context.reset_request_deadline()
         context.browser_deadline_monotonic = None
-        envelope = pipeline.run(request, context=context)
+        envelope = fetch()
     context.raise_if_cancelled()
     context.report_progress("stage", stage="writing")
     return deliver_output(
@@ -469,9 +470,7 @@ def run_batch_fetch(
         options.progress,
         active_run_id,
         len(queries),
-        receipt_dir=run_receipt_directory(output_dir, active_run_id)
-        if plan.deliver_files
-        else None,
+        receipt_dir=run_receipt_directory(output_dir, active_run_id),
         batch=True,
     )
     controlled = options.control_stdin
@@ -676,9 +675,7 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
             options.progress,
             manifest_run_id,
             1,
-            receipt_dir=run_receipt_directory(output_dir, manifest_run_id)
-            if options.output_plan.deliver_files
-            else None,
+            receipt_dir=run_receipt_directory(output_dir, manifest_run_id),
         )
         progress.start()
         plan = options.output_plan

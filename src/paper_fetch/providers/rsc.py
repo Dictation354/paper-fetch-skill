@@ -218,7 +218,6 @@ def _activate_supplement(page, link, remaining_ms):
 PROVIDER_BUNDLE = ProviderBundle(
     client_factory=RscClient,
     catalog=_DEFINITION.catalog,
-    sources=_DEFINITION.sources,
     browser_page_policy=BrowserPagePolicy(
         document_hosts=_DEFINITION.catalog.domains,
         remaining_review_candidates=_rsc_html.remaining_html_candidates,

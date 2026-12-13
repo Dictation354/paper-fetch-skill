@@ -52,6 +52,18 @@ def test_reuse_existing_requires_project_file_delivery(args):
         )
 
 
+@pytest.mark.parametrize("args", [["auth", "wiley"], ["browser-preflight"]])
+def test_browser_user_agent_option_removed(args, capsys):
+    with pytest.raises(SystemExit) as help_exit:
+        parser.parse_cli_command([*args, "--help"])
+    assert help_exit.value.code == 0
+    assert "--browser-user-agent" not in capsys.readouterr().out
+    with pytest.raises(SystemExit) as invalid:
+        parser.parse_cli_command([*args, "--browser-user-agent", "old"])
+    assert invalid.value.code == 2
+    assert "--browser-user-agent" in capsys.readouterr().err
+
+
 class CliTests(unittest.TestCase):
     def test_batch_jsonl_preserves_input_indices_after_out_of_order_completion(
         self,
@@ -238,7 +250,7 @@ class CliTests(unittest.TestCase):
                 "usage: paper-fetch browser-preflight",
                 "--provider {elsevier,wiley,science,pnas,ieee,arxiv,ams,mdpi",
                 "default: all browser-backed providers",
-                "save provider storage-state JSON on success",
+                "using native browser profiles",
             ),
             ("doctor",): (
                 "usage: paper-fetch doctor",
@@ -446,7 +458,7 @@ class CliTests(unittest.TestCase):
 
     def test_auth_ams_subcommand_invokes_generic_auth_helper(self) -> None:
         auth_result = SimpleNamespace(
-            profile_dir=Path("/tmp/ams-camoufox"),
+            profile_dir=Path("/tmp/ams"),
             verified=True,
             final_url="https://journals.ametsoc.org/view/example.xml",
         )
@@ -494,8 +506,6 @@ class CliTests(unittest.TestCase):
                 target_url,
                 "--timeout-ms",
                 "45000",
-                "--browser-user-agent",
-                "Mozilla/5.0 auth-test",
             ]
             try:
                 with (
@@ -515,7 +525,6 @@ class CliTests(unittest.TestCase):
             self.assertEqual(stderr.getvalue(), "")
             rendered = stdout.getvalue()
             self.assertIn("Wiley profile dir:", rendered)
-            self.assertIn("Wiley profile dir:", rendered)
             self.assertIn(
                 "Wiley native profile verified: True",
                 rendered,
@@ -525,7 +534,6 @@ class CliTests(unittest.TestCase):
             self.assertEqual(kwargs["provider"], "wiley")
             self.assertEqual(kwargs["target_url"], target_url)
             self.assertEqual(kwargs["timeout_ms"], 45000)
-            self.assertEqual(kwargs["browser_user_agent"], "Mozilla/5.0 auth-test")
 
     def test_auth_subcommand_reports_provider_failure(self) -> None:
         stdout = io.StringIO()
@@ -587,8 +595,6 @@ class CliTests(unittest.TestCase):
                 "wiley",
                 "--timeout-ms",
                 "45000",
-                "--browser-user-agent",
-                "Mozilla/5.0 preflight-test",
             ]
             try:
                 with (
@@ -613,7 +619,6 @@ class CliTests(unittest.TestCase):
             kwargs = run_preflight.call_args.kwargs
             self.assertEqual(kwargs["providers"], ["wiley"])
             self.assertEqual(kwargs["timeout_ms"], 45000)
-            self.assertEqual(kwargs["browser_user_agent"], "Mozilla/5.0 preflight-test")
 
     def test_browser_preflight_subcommand_reports_auth_hint_on_failure(self) -> None:
         preflight_result = BrowserPreflightResult(
@@ -658,7 +663,7 @@ class CliTests(unittest.TestCase):
             status="runtime_error",
             reason_code="browser_runtime_prepare_failed",
             stage="browser_runtime_prepare",
-            message="Camoufox runtime preparation failed.",
+            message="Chromium runtime preparation failed.",
             diagnostics={
                 "browser_failure": {
                     "stage": "browser_runtime_prepare",

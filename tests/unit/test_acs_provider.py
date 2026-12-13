@@ -69,7 +69,7 @@ def test_acs_provider_bundle_declares_routing_and_browser_workflow() -> None:
         route.browser_required or route.browser_optional for route in catalog.routes
     )
     assert default_asset_profile_for_provider("acs") == "body"
-    assert bundle.sources == ("acs",)
+    assert bundle.catalog.sources == ("acs",)
     assert bundle.html_rules is not None
 
 

@@ -10,8 +10,6 @@ from paper_fetch.providers.protocols import FulltextProvider
 from paper_fetch.tracing import (
     TraceContext,
     merge_trace,
-    nearest_rank_percentile,
-    summarize_trace_attempts,
     trace_event,
 )
 from paper_fetch.workflow import fulltext
@@ -24,7 +22,7 @@ def test_official_provider_structured_fallback_trace_reaches_article() -> None:
         "wiley_html",
         "fail",
         code="browser_runtime_prepare_timeout",
-        message="Camoufox runtime preparation timed out.",
+        message="Chromium runtime preparation timed out.",
     )
     article = ArticleModel(
         doi="10.1111/gcb.16414",
@@ -109,7 +107,7 @@ def test_official_provider_structures_exhausted_request_failure():
     assert failure.diagnostics.retryable is True
 
 
-def test_trace_attempts_preserve_retries_and_report_provider_percentiles() -> None:
+def test_trace_attempts_preserve_retries_and_sanitize_targets() -> None:
     attempts = [
         trace_event(
             "fulltext",
@@ -133,21 +131,12 @@ def test_trace_attempts_preserve_retries_and_report_provider_percentiles() -> No
     ]
 
     merged = merge_trace(attempts[:2], attempts[2:])
-    summary = summarize_trace_attempts(merged)
 
     assert [event.attempt_id for event in merged] == ["xml-1", "xml-2", "xml-3"]
     assert all(
         event.target == "https://www.frontiersin.org/article/xml" for event in merged
     )
     assert len({event.target_sha256 for event in merged}) == 3
-    assert summary["frontiers"] == {
-        "attempts": 3,
-        "failures": 2,
-        "failure_rate": 0.666667,
-        "p50_duration_ms": 20.0,
-        "p95_duration_ms": 100.0,
-    }
-    assert nearest_rank_percentile([100.0, 10.0, 20.0], 0.50) == 20.0
 
 
 def test_failure_trace_keeps_http_status_and_retryability_without_error_category():

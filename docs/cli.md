@@ -94,7 +94,7 @@ paper-fetch fetch --query-file dois.txt --output-dir ./papers --reuse-existing >
 
 `--reuse-existing` 仅用于指定 `--output-dir` 的正文任务，与 `--output`、`--manifest`、`--resume-run` 互斥。批量请求统一扫描一次归档。对可直接识别 DOI 的输入，选择请求参数相同、验收通过且未截断的原始交付，完整全文优先，同级优先最新。正文、索引、主文件和本地资产须通过文件校验。命中后跳过联网，生成本次 manifest 和回执，`resumed_from` 指向原始记录，正文和资产沿用原路径。无法直接确定 DOI、设置不同或校验失败时按普通抓取流程执行。需要刷新时省略 `--reuse-existing`。
 
-整篇未命中时，显式启用 `--reuse-existing` 的抓取可根据本次图片清单逐图复用。同目录的历史图须匹配 DOI 和版本、提供方、来源页面、图片身份和来源地址，并满足本次质量要求。核对索引、路径范围、大小和 SHA-256 后复制到新归档，仅下载缺项。仅因 `output_conflict` 失败的交付也可提供核验通过的图片。`images.json` 的逐图 `reused_from` 指向来源 manifest、资产 ID 和文件摘要，`failures` 保留本次失败原因及可用的响应状态。
+整篇未命中时，只有启用 `--reuse-existing`、请求正文图片并允许资产落盘，且 provider 确认需要下载资产后，才按本次图片清单查询历史图片。同目录的历史图须匹配 DOI 和版本、提供方、来源页面、图片身份和来源地址，并满足本次质量要求。核对索引、路径范围、大小和 SHA-256 后复制到新归档，仅下载缺项。仅因 `output_conflict` 失败的交付也可提供核验通过的图片。`images.json` 的逐图 `reused_from` 指向来源 manifest、资产 ID 和文件摘要，`failures` 保留本次失败原因及可用的响应状态。
 
 ## 批量抓取
 
@@ -320,7 +320,7 @@ paper-fetch browser-preflight --provider wiley
 paper-fetch auth wiley
 ```
 
-doctor 不联网；browser-preflight 实际检查浏览器路线；auth 打开人工认证。配置及安装见 [部署指南](deployment.md)，profile 细节见 [浏览器运行时](browser-runtime.md)。
+`doctor` 在本地检查配置。`browser-preflight` 实际访问样例页面，`auth` 打开浏览器进行人工认证。两者支持 `--timeout-ms`，使用浏览器原生 User-Agent。旧参数 `--browser-user-agent` 已移除，传入时退出码为 2。配置及安装见 [部署指南](deployment.md)，profile 细节见 [浏览器运行时](browser-runtime.md)。
 
 ## 更新官方安装包
 

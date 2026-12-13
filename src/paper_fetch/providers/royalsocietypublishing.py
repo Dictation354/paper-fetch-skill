@@ -156,11 +156,7 @@ class RoyalsocietypublishingClient(browser_workflow.BrowserWorkflowClient):
     ):
         effective_metadata = dict(metadata)
         content = raw_payload.content
-        extraction = (
-            content.diagnostics.get("extraction")
-            if content is not None and isinstance(content.diagnostics, Mapping)
-            else None
-        )
+        extraction = content.diagnostics.get("extraction")
         extracted_metadata = (
             extraction.get("metadata") if isinstance(extraction, Mapping) else None
         )
@@ -188,17 +184,10 @@ class RoyalsocietypublishingClient(browser_workflow.BrowserWorkflowClient):
         if output_dir is None or asset_profile == "none":
             return empty_asset_results()
         content = raw_payload.content
-        if (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            != "html"
-        ):
+        if normalize_text(content.route_kind).lower() != "html":
             return empty_asset_results()
 
-        extraction = (
-            content.diagnostics.get("extraction")
-            if content is not None and isinstance(content.diagnostics, Mapping)
-            else None
-        )
+        extraction = content.diagnostics.get("extraction")
         extracted_assets = (
             extraction.get("extracted_assets")
             if isinstance(extraction, Mapping)
@@ -246,5 +235,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             name="royalsocietypublishing",
         ),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

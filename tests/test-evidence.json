@@ -239,10 +239,10 @@
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
-    "tests/unit/test_atomic_commit_and_singleflight.py": {
+    "tests/unit/test_atomic_commit.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "atomic commit and singleflight",
+        "scope": "atomic commit and concurrent writes",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
@@ -444,10 +444,10 @@
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
-    "tests/unit/test_cli_manifest_v2.py": {
+    "tests/unit/test_cli_manifest_v3.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "cli manifest v2",
+        "scope": "cli manifest v3",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
@@ -528,13 +528,6 @@
       "default": {
         "kind": "mechanism",
         "scope": "fetch common",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
-      }
-    },
-    "tests/unit/test_fetch_pipeline.py": {
-      "default": {
-        "kind": "mechanism",
-        "scope": "fetch pipeline",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
@@ -1323,13 +1316,6 @@
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
-    "tests/unit/test_service.py": {
-      "default": {
-        "kind": "mechanism",
-        "scope": "Tests split into smaller focused modules.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
-      }
-    },
     "tests/unit/test_service_browser_workflow.py": {
       "default": {
         "kind": "mechanism",
@@ -1591,10 +1577,10 @@
         "scope": "artifact secret scan"
       }
     },
-    "tests/integration/test_atomic_commit_and_singleflight.py": {
+    "tests/integration/test_atomic_commit.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "atomic commit and singleflight",
+        "scope": "atomic commit and concurrent writes",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },

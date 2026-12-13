@@ -46,13 +46,8 @@ from .manifest_io import (
 
 def _persistent_paper(options: FetchExecutionOptions) -> bool:
     plan = options.output_plan
-    return (
-        options.target == "paper"
-        and plan.deliver_files
-        and (
-            plan.output_dir is not None
-            or options.preset in {"cacheable_read", "archive"}
-        )
+    return options.target == "paper" and (
+        plan.output_dir is not None or options.preset in {"cacheable_read", "archive"}
     )
 
 

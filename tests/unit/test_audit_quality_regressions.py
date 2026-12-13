@@ -98,20 +98,20 @@ def test_copernicus_empty_object_xrefs_use_only_identified_target_labels():
 def test_copernicus_heading_preserves_mathml_structure(monkeypatch):
     # Minimal structured formula uses the existing formula renderer boundary.
     xml = b"<article><body><sec><title>Formation of <inline-formula><math><msup><mi>O</mi><mn>2</mn></msup></math></inline-formula></title><p>Result.</p></sec></body></article>"
-    from paper_fetch.providers import _article_markdown_math as math
-    from paper_fetch.providers._article_markdown_math import FormulaRenderResult
+    from paper_fetch.extraction import xml_formulas as math
+    from paper_fetch.extraction.xml_formulas import FormulaRenderResult
 
     monkeypatch.setattr(
         math,
         "render_inline_formula_result",
         lambda *a, **kw: FormulaRenderResult(
-            expression="O^{2}", status="ok", method="mathml"
+            expression="O_{mock}^{2}", status="ok", method="mathml"
         ),
     )
     result = parse_copernicus_xml(
         xml, source_url="https://acp.copernicus.org/article.xml"
     )
-    assert "O^{2}" in result.markdown_text
+    assert "O_{mock}^{2}" in result.markdown_text
     assert "O2" not in result.markdown_text
 
 

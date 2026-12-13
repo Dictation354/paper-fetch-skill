@@ -36,7 +36,7 @@ def archive_fetch(tmp_path, monkeypatch, capsys):
         if kind == "abstract":
             envelope.quality.content_kind = "abstract_only"
             envelope.quality.has_fulltext = False
-        if context.asset_profile == "body":
+        if context.asset_profile == "body" and context.artifact_mode != "none":
             path = context.download_dir / "figure.png"
             path.write_bytes(png_bytes(width=320 + sum(text.encode()) % 120))
             envelope.article.assets.append(
@@ -88,6 +88,29 @@ def test_reuse_existing_keeps_query_and_rechecks_assets(archive_fetch):
     [repaired] = invoke(*args, "--asset-profile", "body")
     assert "resumed_from" not in repaired
     assert calls == [DOI, DOI, DOI]
+
+
+@pytest.mark.parametrize(
+    "extra", [(), ("--asset-profile", "body", "--artifact-mode", "none")]
+)
+def test_batch_misses_skip_image_archive_without_asset_downloads(
+    archive_fetch, tmp_path, monkeypatch, extra
+):
+    from unittest.mock import Mock
+
+    from paper_fetch.delivery import image_reuse
+
+    results, calls, invoke = archive_fetch
+    queries = tmp_path / "papers.txt"
+    for index in range(3):
+        results[f"10.1000/paper{index}"] = ("complete", "Body", f"Paper {index}")
+    queries.write_text("\n".join(results))
+    reuse = Mock(wraps=image_reuse.ImageReuse)
+    monkeypatch.setattr(image_reuse, "ImageReuse", reuse)
+    rows = invoke("fetch", "--query-file", str(queries), "--reuse-existing", *extra)
+    assert len(rows) == 3
+    assert sorted(calls) == sorted(results)
+    reuse.assert_not_called()
 
 
 def test_batch_reuses_archive_before_resolution_and_fetches_only_misses(

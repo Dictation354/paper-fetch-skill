@@ -24,7 +24,7 @@ from paper_fetch.providers.registry import FailedProviderClient, build_clients
 def test_definition_conflicts_fail_before_runtime_loading(field, message):
     first = PROVIDER_DEFINITIONS["springer"]
     second = PROVIDER_DEFINITIONS["wiley"]
-    if field in {"name", "status_order", "domains"}:
+    if field in {"name", "status_order", "domains", "sources"}:
         second = replace(
             second,
             catalog=replace(second.catalog, **{field: getattr(first.catalog, field)}),
@@ -45,7 +45,10 @@ def test_definition_rejects_malformed_implementation_and_duplicate_source():
             "implementation reference",
         ),
         (
-            replace(definition, sources=("same", "same")),
+            replace(
+                definition,
+                catalog=replace(definition.catalog, sources=("same", "same")),
+            ),
             "source declared more than once",
         ),
     ]:
@@ -69,3 +72,10 @@ def test_selected_import_failure_is_isolated(monkeypatch):
     )
     assert isinstance(clients["wiley"], FailedProviderClient)
     assert clients["crossref"].name == "crossref"
+
+
+def test_runtime_bundles_share_static_catalog():
+    from paper_fetch.providers._registry import provider_bundle
+
+    for name, definition in PROVIDER_DEFINITIONS.items():
+        assert provider_bundle(name).catalog is definition.catalog

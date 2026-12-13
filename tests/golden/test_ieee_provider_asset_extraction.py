@@ -63,11 +63,7 @@ class IeeeProviderAssetExtractionTests(unittest.TestCase):
 
         supplementary_assets = [
             item
-            for item in (
-                raw_payload.content.extracted_assets
-                if raw_payload.content is not None
-                else []
-            )
+            for item in raw_payload.content.extracted_assets
             if item.get("kind") == "supplementary"
         ]
         self.assertEqual(

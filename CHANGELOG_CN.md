@@ -8,6 +8,15 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.2 - 2026-12-13
+
+- 支持独立附件的 20 个来源在使用 `fetch --asset-profile all` 时同时验收正文和附件。附件不完整时保留可读正文和已下载文件，并在回执中报告失败。修复 AIP 附件的论文身份核对。
+- 使用 `--reuse-existing` 时，即使整篇归档未命中，也可复用身份、质量和文件校验均通过的历史图片，仅下载缺图。`images.json` 记录每张复用图片的来源。
+- 标题查询可结合作者姓氏和年份匹配 Crossref 元数据。AMS 支持通过 `fetch-assets --query` 在已授权的浏览器中发现图片。
+- 分隔 Markdown 中相邻的行内公式，避免定界符冲突。区分默认和显式指定的 MathML 转换后端缓存，避免不同设置互相影响。
+- `auth` 和 `browser-preflight` 使用浏览器原生 User-Agent，移除 `--browser-user-agent` 参数。出版社直连请求仍可通过 `PAPER_FETCH_BROWSER_USER_AGENT` 配置。
+- Python 模块 `paper_fetch.workflow` 移除 `BatchRunner`、`BatchProgress`、`run_batch_async` 和 `progress_callback` 参数。批量调用使用 `run_batch`，通过 `completion_callback` 接收逐项完成事件。
+
 ## 8.5.1 - 2026-12-13
 
 - 单篇和批量正文抓取新增 `--reuse-existing`。同 DOI、同设置的归档通过文件校验后可直接复用，回执通过 `resumed_from` 标明来源。默认流程仍会重新抓取。

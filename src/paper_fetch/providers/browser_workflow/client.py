@@ -125,8 +125,8 @@ class BrowserWorkflowClient(ProviderClient):
     def article_source_for_payload(self, raw_payload: RawFulltextPayload) -> str:
         content = raw_payload.content
         return self._article_source_for_route(
-            route_name=content.route_name if content is not None else None,
-            route_kind=content.route_kind if content is not None else None,
+            route_name=content.route_name,
+            route_kind=content.route_kind,
         )
 
     def _article_source_for_route(
@@ -205,7 +205,7 @@ class BrowserWorkflowClient(ProviderClient):
                 NOT_SUPPORTED, f"{self.name} PDF fallback requires a DOI."
             )
         content = raw_payload.content
-        if content is None or normalize_text(content.route_kind).lower() != "html":
+        if normalize_text(content.route_kind).lower() != "html":
             raise ProviderFailure(
                 NOT_SUPPORTED,
                 f"{self.name} PDF fallback recovery requires provider-owned HTML content.",
@@ -228,11 +228,11 @@ class BrowserWorkflowClient(ProviderClient):
             pdf_candidates=self.pdf_candidates(normalized_doi, metadata),
             html_candidates=self.html_candidates(normalized_doi, metadata),
             landing_page_url=str(
-                metadata.get("landing_page_url") or raw_payload.content.source_url or ""
+                metadata.get("landing_page_url") or content.source_url or ""
             )
             or None,
             user_agent=self.user_agent,
-            browser_context_seed=dict(content.browser_context_seed or {}),
+            browser_context_seed=dict(content.browser_context_seed),
             html_failure_reason=html_failure_reason,
             html_failure_message=html_failure_message,
             warnings=[*raw_payload.warnings, recovery_warning],
@@ -486,7 +486,7 @@ class BrowserWorkflowClient(ProviderClient):
         provider_metadata = cast(ProviderMetadata, metadata)
         raw_payload = prepared.raw_payload
         content = raw_payload.content
-        if content is None or normalize_text(content.route_kind).lower() != "html":
+        if normalize_text(content.route_kind).lower() != "html":
             return prepared
 
         provisional_article = self.to_article_model(
@@ -584,10 +584,7 @@ class BrowserWorkflowClient(ProviderClient):
         if output_dir is None or asset_profile == "none":
             return empty_asset_results()
         content = raw_payload.content
-        if (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            != "html"
-        ):
+        if normalize_text(content.route_kind).lower() != "html":
             return empty_asset_results()
 
         normalized_doi = normalize_doi(str(metadata.get("doi") or doi or ""))
@@ -601,10 +598,8 @@ class BrowserWorkflowClient(ProviderClient):
                 "asset_profile": asset_profile,
             }
             html_text = decode_html(
-                raw_payload.content.body,
-                content_type=content.content_type
-                if content is not None
-                else raw_payload.content.content_type,
+                content.body,
+                content_type=content.content_type,
             )
         else:
             plan_profile = {
@@ -618,7 +613,7 @@ class BrowserWorkflowClient(ProviderClient):
                 article_id=normalized_doi,
                 output_dir=Path(output_dir),
                 html_text=html_text,
-                source_url=raw_payload.content.source_url,
+                source_url=content.source_url,
                 profile=plan_profile,
                 deps=self.deps,
             )
@@ -634,9 +629,7 @@ class BrowserWorkflowClient(ProviderClient):
         if not plan.body_assets and not plan.supplementary_assets:
             return empty_asset_results()
 
-        raw_browser_context_seed = (
-            dict(content.browser_context_seed or {}) if content is not None else {}
-        )
+        raw_browser_context_seed = dict(content.browser_context_seed)
         direct_http_asset_mode = self._direct_http_asset_mode(raw_browser_context_seed)
         browser_context_seed = merge_browser_context_seeds(raw_browser_context_seed)
         if direct_http_asset_mode:
@@ -666,7 +659,7 @@ class BrowserWorkflowClient(ProviderClient):
             active_seed_urls=[
                 normalized
                 for normalized in (
-                    raw_payload.content.source_url,
+                    content.source_url,
                     normalize_text(
                         str(browser_context_seed.get("browser_final_url") or "")
                     ),
@@ -790,12 +783,9 @@ class BrowserWorkflowClient(ProviderClient):
             asset_failures=asset_failures,
         )
         content = raw_payload.content
-        if (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            != PDF_FALLBACK
-        ):
+        if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
             return artifacts
-        pdf_assets = list(content.extracted_assets if content is not None else [])
+        pdf_assets = list(content.extracted_assets)
         return ProviderArtifacts(
             assets=[*list(artifacts.assets), *pdf_assets],
             asset_failures=list(artifacts.asset_failures),

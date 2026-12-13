@@ -950,7 +950,7 @@ def test_wiley_panel_re_resolves_control_after_redraw(remaining_ms, readiness_se
         image_fetchers._ThreadLocalSharedBrowserImageDocumentFetcher,
     ],
 )
-def test_image_fetcher_memo_preserves_actual_camoufox_backend(factory):
+def test_image_fetcher_memo_preserves_actual_chromium_backend(factory):
     fetcher = factory(
         browser_context_seed_getter=lambda: {}, seed_urls_getter=lambda: []
     )

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import asdict
 from typing import Any, cast
 
@@ -60,14 +60,6 @@ def trace_from_payload(value: Any) -> list[TraceEvent]:
     ):
         raise ValueError("trace must be a list of structured TraceEvent objects")
     return [TraceEvent(**dict(entry)) for entry in value]
-
-
-def dedupe_quality_flags(values: Sequence[str] | None) -> list[str]:
-    return list(
-        dict.fromkeys(
-            normalize_text(item) for item in (values or []) if normalize_text(item)
-        )
-    )
 
 
 def _coerce_cached_int(value: Any) -> int | None:

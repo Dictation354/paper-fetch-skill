@@ -132,7 +132,7 @@ def test_aip_provider_bundle_declares_routing_sources_and_browser_runtime() -> N
     assert default_asset_profile_for_provider("aip") == "body"
     assert SOURCE_PROVIDER_MAP["aip_html"] == "aip"
     assert SOURCE_PROVIDER_MAP["aip_pdf"] == "aip"
-    assert bundle.sources == ("aip_html", "aip_pdf")
+    assert bundle.catalog.sources == ("aip_html", "aip_pdf")
     assert bundle.html_rules is not None
 
 
@@ -188,7 +188,6 @@ def test_aip_browser_client_profile_and_author_fallback() -> None:
     ]
     assert not client.profile.policy.empty_script_response_urls
     assert not client.profile.policy.blocked_resource_types
-    assert client.profile.policy.persistent_storage_state
 
 
 def test_aip_asset_extraction_prefers_largest_official_srcset_rendition() -> None:

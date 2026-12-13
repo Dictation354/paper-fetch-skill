@@ -267,7 +267,7 @@ def test_iop_provider_bundle_declares_routing_sources_and_browser_runtime() -> N
     assert default_asset_profile_for_provider("iop") == "body"
     assert SOURCE_PROVIDER_MAP["iop_html"] == "iop"
     assert SOURCE_PROVIDER_MAP["iop_pdf"] == "iop"
-    assert bundle.sources == ("iop_html", "iop_pdf")
+    assert bundle.catalog.sources == ("iop_html", "iop_pdf")
     assert bundle.html_rules is not None
     assert bundle.html_rules.availability.text_marker_signal_set is not None
 

@@ -131,19 +131,17 @@ def merge_provider_owned_authors(
     fallback_extractor: Callable[[str], list[str]] | None = None,
 ) -> dict[str, Any]:
     article_metadata = dict(metadata)
-    content = getattr(raw_payload, "content", None)
-    extraction = content.diagnostics.get("extraction") if content is not None else None
+    content = raw_payload.content
+    extraction = content.diagnostics.get("extraction")
     extracted_authors = _normalized_authors(
         extraction.get("extracted_authors") if isinstance(extraction, Mapping) else []
     )
     if (
         not extracted_authors
         and fallback_extractor is not None
-        and "html" in normalize_text(raw_payload.content.content_type).lower()
+        and "html" in normalize_text(content.content_type).lower()
     ):
-        html_text = bytes(raw_payload.content.body or b"").decode(
-            "utf-8", errors="replace"
-        )
+        html_text = content.body.decode("utf-8", errors="replace")
         extracted_authors = _normalized_authors(fallback_extractor(html_text))
     if not extracted_authors:
         return article_metadata
@@ -166,33 +164,28 @@ def browser_workflow_article_from_payload(
 ):
     context = client._runtime_context(context)
     content = raw_payload.content
-    markdown_text = str((content.markdown_text if content is not None else "") or "")
+    markdown_text = str(content.markdown_text or "")
     warnings = list(raw_payload.warnings)
     trace = list(raw_payload.trace)
     doi = normalize_doi(metadata.get("doi"))
     source = client.article_source_for_payload(raw_payload)
     source_kind = cast(SourceKind, source)
-    route = normalize_text(content.route_kind if content is not None else "").lower()
+    route = normalize_text(content.route_kind).lower()
     assets: list[Mapping[str, Any]] = (
-        list(content.extracted_assets if content is not None else [])
+        list(content.extracted_assets)
         if route == PDF_FALLBACK
         else list(downloaded_assets or [])
     )
-    content_type = str(raw_payload.content.content_type or "").lower()
+    content_type = content.content_type.lower()
 
     if not markdown_text and "html" in content_type:
-        html_text = (
-            bytes(raw_payload.content.body or b"")
-            .decode("utf-8", errors="replace")
-            .strip()
-        )
+        html_text = content.body.decode("utf-8", errors="replace").strip()
         if html_text:
             try:
                 markdown_text, extraction = _cached_browser_workflow_markdown(
                     client,
                     html_text,
-                    raw_payload.content.source_url
-                    or str(metadata.get("landing_page_url") or ""),
+                    content.source_url or str(metadata.get("landing_page_url") or ""),
                     metadata=metadata,
                     context=context,
                 )
@@ -202,34 +195,29 @@ def browser_workflow_article_from_payload(
                     f"{client.name} HTML content was not usable ({exc.message})."
                 )
             else:
-                diagnostics_payload = (
-                    dict(content.diagnostics) if content is not None else {}
-                )
+                diagnostics_payload = dict(content.diagnostics)
                 diagnostics_payload["extraction"] = extraction
                 diagnostics = extraction.get("availability_diagnostics")
                 if diagnostics is not None:
                     diagnostics_payload["availability_diagnostics"] = diagnostics
-                if content is not None:
-                    raw_payload.content = replace(
-                        content,
-                        markdown_text=markdown_text,
-                        diagnostics=diagnostics_payload,
-                    )
-                    content = raw_payload.content
+                raw_payload.content = replace(
+                    content,
+                    markdown_text=markdown_text,
+                    diagnostics=diagnostics_payload,
+                )
+                content = raw_payload.content
 
     # Older Elsevier HTML payloads stored the body separately to keep nested
     # abstract headings out of Markdown body parsing.
-    if client.name == "elsevier" and content is not None and "html" in content_type:
+    if client.name == "elsevier" and "html" in content_type:
         structured_extraction = content.diagnostics.get("extraction")
         if isinstance(structured_extraction, Mapping) and structured_extraction.get(
             "body_markdown"
         ):
             markdown_text = str(structured_extraction["body_markdown"])
 
-    structured = content.diagnostics.get("extraction") if content else None
-    body_sections = (
-        content.body_sections if content and "html" in content_type else None
-    )
+    structured = content.diagnostics.get("extraction")
+    body_sections = content.body_sections if "html" in content_type else None
     if (
         body_sections is None
         and "html" in content_type
@@ -248,13 +236,9 @@ def browser_workflow_article_from_payload(
             if any(map(html_asset_is_supplementary, downloaded_assets))
             else "body"
         )
-    if (
-        content
-        and asset_profile in {"body", "all"}
-        and (
-            body_sections is not None
-            or ("html" in content_type and client.name in {"wiley", "science", "pnas"})
-        )
+    if asset_profile in {"body", "all"} and (
+        body_sections is not None
+        or ("html" in content_type and client.name in {"wiley", "science", "pnas"})
     ):
         extracted_assets = content.extracted_assets or (
             structured.get("extracted_assets", [])
@@ -313,7 +297,7 @@ def browser_workflow_article_from_payload(
         )
 
     article_metadata = dict(metadata)
-    if route == PDF_FALLBACK and content is not None:
+    if route == PDF_FALLBACK:
         pdf_metadata = (content.diagnostics.get("pdf_fallback") or {}).get(
             "metadata"
         ) or {}
@@ -325,9 +309,7 @@ def browser_workflow_article_from_payload(
                 article_metadata["title"] = pdf_metadata["title"]
         if not article_metadata.get("authors") and pdf_metadata.get("authors"):
             article_metadata["authors"] = pdf_metadata["authors"]
-    extraction_payload = (
-        content.diagnostics.get("extraction") if content is not None else None
-    )
+    extraction_payload = content.diagnostics.get("extraction")
     _merge_extracted_title(article_metadata, extraction_payload, doi)
     if route != PDF_FALLBACK and article_metadata.get("title"):
         article_metadata["title"] = " ".join(str(article_metadata["title"]).split())
@@ -386,8 +368,7 @@ def browser_workflow_article_from_payload(
         article_metadata["keywords"] = keywords
     availability_diagnostics = (
         dict(content.diagnostics.get("availability_diagnostics") or {})
-        if content is not None
-        and isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
+        if isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
         else None
     )
 

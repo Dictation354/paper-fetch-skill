@@ -34,6 +34,7 @@ from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
 from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..utils import empty_asset_results, normalize_text, strip_html_tags
+from ._errors import RawFulltextPayload
 from ._ieee_asset_memo import (
     cache_ieee_multimedia_assets,
     cached_ieee_multimedia_assets,
@@ -345,7 +346,7 @@ def download_ieee_related_assets(
     transport: Any,
     doi: str,
     metadata: Mapping[str, Any],
-    raw_payload: Any,
+    raw_payload: RawFulltextPayload,
     output_dir: Path | None,
     *,
     user_agent: str,
@@ -357,14 +358,9 @@ def download_ieee_related_assets(
     if output_dir is None or asset_profile == "none":
         return empty_asset_results()
     content = raw_payload.content
-    if (
-        normalize_text(content.route_kind if content is not None else "").lower()
-        != "html"
-    ):
+    if normalize_text(content.route_kind).lower() != "html":
         return empty_asset_results()
-    extracted_assets = [
-        dict(item) for item in (content.extracted_assets if content is not None else [])
-    ]
+    extracted_assets = [dict(item) for item in content.extracted_assets]
     body_assets, supplementary_assets = split_body_and_supplementary_assets(
         extracted_assets
     )
@@ -375,28 +371,20 @@ def download_ieee_related_assets(
         in {"figure", "table", "formula"}
         and normalize_text(str(item.get("section") or "")).lower() != "supplementary"
     ]
-    merged_metadata = (
-        content.merged_metadata
-        if content is not None
-        else raw_payload.content.merged_metadata
-    )
+    merged_metadata = content.merged_metadata
     article_id = (
         normalize_doi(str((merged_metadata or {}).get("doi") or doi or ""))
         or normalize_doi(doi)
         or normalize_text(str(metadata.get("title") or ""))
-        or raw_payload.content.source_url
+        or content.source_url
     )
     landing_or_source_url = normalize_text(
-        str(
-            (merged_metadata or {}).get("landing_page_url")
-            or raw_payload.content.source_url
-            or ""
-        )
+        str((merged_metadata or {}).get("landing_page_url") or content.source_url or "")
     )
     article_number = (
         _article_number_from_metadata(merged_metadata)
         or _article_number_from_metadata(metadata)
-        or _article_number_from_url(raw_payload.content.source_url)
+        or _article_number_from_url(content.source_url)
         or _article_number_from_url(landing_or_source_url)
     )
     canonical_landing_url = (

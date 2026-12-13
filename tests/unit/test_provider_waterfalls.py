@@ -56,10 +56,6 @@ WILEY_SAMPLE = provider_benchmark_sample("wiley")
 WILEY_PDF_SAMPLE = WILEY_PDF_FALLBACK_SAMPLE
 
 
-def _payload_route(raw_payload: RawFulltextPayload) -> str | None:
-    return raw_payload.content.route_kind if raw_payload.content is not None else None
-
-
 def _payload_availability_diagnostics(
     raw_payload: RawFulltextPayload,
 ) -> dict[str, object]:
@@ -220,7 +216,7 @@ class PublisherWaterfallTests(unittest.TestCase):
             article = client.to_article_model(metadata, raw_payload)
 
         self.assertEqual(raw_payload.provider, "elsevier")
-        self.assertEqual(_payload_route(raw_payload), "pdf_fallback")
+        self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
         self.assertEqual(article.source, "elsevier_pdf")
         self.assertTrue(article.quality.has_fulltext)
         self.assertIn(
@@ -298,7 +294,7 @@ class PublisherWaterfallTests(unittest.TestCase):
                     raw_payload = client.fetch_raw_fulltext(doi, metadata)
                     article = client.to_article_model(metadata, raw_payload)
 
-                self.assertEqual(_payload_route(raw_payload), "pdf_fallback")
+                self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
                 self.assertIn(
                     trace_facts(trace_event("fulltext", "elsevier_xml", "fail")),
                     trace_facts(_payload_events(raw_payload)),
@@ -439,7 +435,7 @@ class PublisherWaterfallTests(unittest.TestCase):
             article = client.to_article_model(metadata, raw_payload)
 
         mocked_pdf.assert_not_called()
-        self.assertEqual(_payload_route(raw_payload), "html")
+        self.assertEqual(raw_payload.content.route_kind, "html")
         self.assertEqual(article.source, "springer_html")
         self.assertIn(
             trace_facts(trace_event("fulltext", "springer_html", "ok")),
@@ -704,7 +700,7 @@ class PublisherWaterfallTests(unittest.TestCase):
         mocked_pdf.assert_called_once()
         self.assertEqual(mocked_pdf.call_args.kwargs["headers"]["Referer"], landing_url)
         self.assertNotIn("seed_urls", mocked_pdf.call_args.kwargs)
-        self.assertEqual(_payload_route(raw_payload), "pdf_fallback")
+        self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
         self.assertTrue(raw_payload.content.needs_local_copy)
         self.assertEqual(article.source, "springer_pdf")
         self.assertIn(
@@ -1181,7 +1177,7 @@ class PublisherWaterfallTests(unittest.TestCase):
 
         mocked_api.assert_not_called()
         mocked_browser_pdf.assert_not_called()
-        self.assertEqual(_payload_route(raw_payload), "html")
+        self.assertEqual(raw_payload.content.route_kind, "html")
         self.assertEqual(article.source, "wiley_browser")
         self.assertIn(
             trace_facts(trace_event("fulltext", "wiley_html", "ok")),
@@ -1260,7 +1256,7 @@ class PublisherWaterfallTests(unittest.TestCase):
 
         mocked_browser_pdf.assert_not_called()
         mocked_api.assert_called_once()
-        self.assertEqual(_payload_route(raw_payload), "pdf_fallback")
+        self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
         self.assertEqual(
             raw_payload.content.diagnostics["pdf_fallback"],
             {
@@ -1366,7 +1362,7 @@ class PublisherWaterfallTests(unittest.TestCase):
         mocked_warm.assert_called_once()
         mocked_api.assert_not_called()
         mocked_browser_pdf.assert_called_once()
-        self.assertEqual(_payload_route(raw_payload), "pdf_fallback")
+        self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
         self.assertEqual(article.source, "wiley_browser")
         self.assertIn(
             trace_facts(trace_event("fulltext", "wiley_pdf_browser", "ok")),
@@ -1463,7 +1459,7 @@ class PublisherWaterfallTests(unittest.TestCase):
 
         mocked_browser_pdf.assert_called_once()
         mocked_api.assert_called_once()
-        self.assertEqual(_payload_route(raw_payload), "pdf_fallback")
+        self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
         self.assertEqual(article.source, "wiley_browser")
         self.assertIn(
             trace_facts(trace_event("fulltext", "wiley_pdf_api", "fail")),
@@ -1588,7 +1584,7 @@ class PublisherWaterfallTests(unittest.TestCase):
             article = client.to_article_model(metadata, raw_payload)
 
         mocked_api.assert_called_once()
-        self.assertEqual(_payload_route(raw_payload), "pdf_fallback")
+        self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
         self.assertEqual(article.source, "wiley_browser")
         self.assertIn(
             trace_facts(trace_event("fulltext", "wiley_pdf_api", "ok")),

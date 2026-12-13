@@ -109,14 +109,6 @@ def assemble_provider_result(
                 client, doi, metadata, raw_payload, asset_output_dir, context
             )
             assembled_content.diagnostics["attached_supplementary"] = asdict(materials)
-        reuse = context.get_session_cache(("image-reuse",), copy_value=False)
-        if reuse is not None:
-            reuse.prepare(
-                doi,
-                client.name,
-                prepared.provisional_article.source,
-                assembled_content.source_url,
-            )
         asset_attempted = False
         downloaded_assets: list[Mapping[str, Any]] = []
         asset_failures: list[Mapping[str, Any]] = []
@@ -139,6 +131,14 @@ def assemble_provider_result(
                 provisional_article=prepared.provisional_article,
             )
         ):
+            reuse = context.get_session_cache(("image-reuse",), copy_value=False)
+            if reuse is not None:
+                reuse.prepare(
+                    doi,
+                    client.name,
+                    prepared.provisional_article.source,
+                    assembled_content.source_url,
+                )
             asset_attempted = True
             try:
                 with (

@@ -52,14 +52,14 @@ from paper_fetch.extraction.markdown_render.figures import (
 from paper_fetch.extraction.markdown_render.figures import (
     is_html_figure_container,
 )
-from paper_fetch.http import HttpTransport
-from paper_fetch.image_tools import ImageConversionFailure, SourceImagePathConversion
-from paper_fetch.providers import _springer_assets
-from paper_fetch.providers._html_section_markdown import (
+from paper_fetch.extraction.markdown_render.sections import (
     render_clean_text_from_html,
     render_container_markdown,
     render_heading_text_from_html,
 )
+from paper_fetch.http import HttpTransport
+from paper_fetch.image_tools import ImageConversionFailure, SourceImagePathConversion
+from paper_fetch.providers import _springer_assets
 from paper_fetch.providers.atypon_browser_workflow import (
     asset_scopes as atypon_browser_workflow_asset_scopes,
 )
@@ -2388,7 +2388,7 @@ def test_reference_candidates_require_doi_and_preserve_sici(candidate, expected)
 
 
 def test_source_figure_preserves_caption_text_and_distinct_panels():
-    from paper_fetch.providers._html_section_markdown import render_source_sections
+    from paper_fetch.extraction.markdown_render.sections import render_source_sections
 
     text = "The full size image and PowerPoint slide were shown in alternating order."
     soup = BeautifulSoup(

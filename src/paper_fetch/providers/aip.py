@@ -119,5 +119,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             ),
         ),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

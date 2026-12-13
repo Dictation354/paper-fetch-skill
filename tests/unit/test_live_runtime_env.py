@@ -102,7 +102,7 @@ def test_catalog_acceptance_report_does_not_hide_unrecorded_provider() -> None:
     }
 
 
-def test_live_mcp_no_access_detection_requires_machine_readable_boundary() -> None:
+def test_live_no_access_detection_requires_machine_readable_boundary() -> None:
     assert _runtime_env.is_machine_readable_no_access({"status": "no_access"})
     assert _runtime_env.is_machine_readable_no_access(
         {

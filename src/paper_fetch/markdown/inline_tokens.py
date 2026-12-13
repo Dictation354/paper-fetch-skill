@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from .inline_spacing import normalize_inline_sup_sub_tag_bodies
-from .math import protect_markdown_math
+from .math import is_inline_dollar_math, protect_markdown_math
 
 NUMERIC_CITATION_SENTINEL_PREFIX = "@@PF_CITE:"
 InlineTextPolicy = Literal["body", "heading", "table_cell"]
@@ -286,14 +286,13 @@ def _needs_inserted_space(
         previous_token.text
     ):
         return right[:1].isalnum()
-    if (
+    # The rendered pieces may already be opaque math placeholders.
+    return (
         isinstance(previous_token, RawMarkdownToken)
         and isinstance(current_token, RawMarkdownToken)
-        and left.endswith("$")
-        and right.startswith("$")
-    ):
-        return True
-    return False
+        and is_inline_dollar_math(previous_token.text)
+        and is_inline_dollar_math(current_token.text)
+    )
 
 
 def _should_tighten_before_sup_sub(

@@ -589,23 +589,15 @@ class ArxivClient(ProviderClient):
         if output_dir is None or asset_profile == "none":
             return empty_asset_results()
         content = raw_payload.content
-        route_kind = normalize_text(
-            content.route_kind if content is not None else ""
-        ).lower()
-        merged_metadata = (
-            content.merged_metadata
-            if content is not None
-            else raw_payload.content.merged_metadata
-        )
+        route_kind = normalize_text(content.route_kind).lower()
+        merged_metadata = content.merged_metadata
         arxiv_id = normalize_arxiv_id(
             str((merged_metadata or {}).get("arxiv_id") or "")
         ) or _arxiv_id_from_metadata_or_doi(doi, merged_metadata or {})
         if not re.search(r"v\d+$", arxiv_id):
             arxiv_id = arxiv_id_from_url(content.source_url) or arxiv_id
-        article_id = arxiv_id or normalize_text(doi) or raw_payload.content.source_url
-        article_html = bytes(
-            content.body if content is not None else raw_payload.content.body or b""
-        ).decode("utf-8", errors="replace")
+        article_id = arxiv_id or normalize_text(doi) or content.source_url
+        article_html = content.body.decode("utf-8", errors="replace")
         browser = self.browser(context, arxiv_id)
         result = (
             download_arxiv_html_figure_assets(
@@ -614,14 +606,8 @@ class ArxivClient(ProviderClient):
                     arxiv_id=arxiv_id,
                     article_id=article_id,
                     article_html=article_html,
-                    source_url=normalize_text(
-                        content.source_url
-                        if content is not None
-                        else raw_payload.content.source_url
-                    ),
-                    extracted_assets=(
-                        content.extracted_assets if content is not None else []
-                    ),
+                    source_url=normalize_text(content.source_url),
+                    extracted_assets=content.extracted_assets,
                     output_dir=output_dir,
                     user_agent=self.user_agent,
                     asset_profile=asset_profile,
@@ -633,7 +619,7 @@ class ArxivClient(ProviderClient):
             if route_kind == "html"
             else empty_asset_results()
         )
-        ancillary = content.diagnostics.get("arxiv_ancillary") if content else None
+        ancillary = content.diagnostics.get("arxiv_ancillary")
         if asset_profile == "all" and ancillary is not None:
             supplementary = self.download_ancillary_files(
                 arxiv_id, ancillary["assets"], output_dir, context=context
@@ -657,11 +643,7 @@ class ArxivClient(ProviderClient):
     ):
         del context
         content = raw_payload.content
-        merged_metadata = (
-            content.merged_metadata
-            if content is not None
-            else raw_payload.content.merged_metadata
-        )
+        merged_metadata = content.merged_metadata
         article_metadata = dict(
             merged_metadata if isinstance(merged_metadata, Mapping) else metadata
         )
@@ -669,13 +651,9 @@ class ArxivClient(ProviderClient):
         doi = canonical_arxiv_doi(arxiv_id) or str(
             article_metadata.get("doi") or metadata.get("doi") or ""
         )
-        route = normalize_text(
-            content.route_kind if content is not None else ""
-        ).lower()
+        route = normalize_text(content.route_kind).lower()
         source: SourceKind = "arxiv_pdf" if route == PDF_FALLBACK else "arxiv_html"
-        markdown_text = str(
-            (content.markdown_text if content is not None else "") or ""
-        )
+        markdown_text = str(content.markdown_text or "")
         body_sections = content.body_sections
         if route != PDF_FALLBACK:
             extracted = content.diagnostics.get("extraction") or {}
@@ -705,16 +683,16 @@ class ArxivClient(ProviderClient):
                 markdown_text = inline_arxiv_source_assets_in_markdown(
                     markdown_text, downloaded_assets
                 )
-            body_urls = content.diagnostics.get("body_image_urls") if content else None
+            body_urls = content.diagnostics.get("body_image_urls")
             downloaded_assets = list(
                 reconcile_arxiv_body_assets(
                     markdown_text,
-                    content.extracted_assets if content is not None else [],
+                    content.extracted_assets,
                     downloaded_assets or [],
                     article_html=content.body.decode("utf-8", errors="replace")
-                    if content and body_urls is None
+                    if body_urls is None
                     else "",
-                    source_url=content.source_url if content else "",
+                    source_url=content.source_url,
                     body_image_urls=set(body_urls)
                     if isinstance(body_urls, list)
                     else None,
@@ -740,14 +718,12 @@ class ArxivClient(ProviderClient):
             )
         availability_diagnostics = (
             dict(content.diagnostics.get("availability_diagnostics") or {})
-            if content is not None
-            and isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
+            if isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
             else None
         )
         semantic_losses = (
             dict(content.diagnostics.get("semantic_losses") or {})
-            if content is not None
-            and isinstance(content.diagnostics.get("semantic_losses"), Mapping)
+            if isinstance(content.diagnostics.get("semantic_losses"), Mapping)
             else (
                 dict(availability_diagnostics.get("semantic_losses") or {})
                 if isinstance(availability_diagnostics, Mapping)
@@ -757,8 +733,7 @@ class ArxivClient(ProviderClient):
         )
         extraction_payload = (
             content.diagnostics.get("extraction")
-            if content is not None
-            and isinstance(content.diagnostics.get("extraction"), Mapping)
+            if isinstance(content.diagnostics.get("extraction"), Mapping)
             else {}
         )
         section_hints = (
@@ -782,7 +757,7 @@ class ArxivClient(ProviderClient):
                 dict(item)
                 for item in (
                     [
-                        *list(content.extracted_assets if content is not None else []),
+                        *list(content.extracted_assets),
                         *list(downloaded_assets or []),
                     ]
                     if route == PDF_FALLBACK
@@ -812,13 +787,10 @@ class ArxivClient(ProviderClient):
             asset_failures=asset_failures,
         )
         content = raw_payload.content
-        if (
-            normalize_text(content.route_kind if content is not None else "").lower()
-            != PDF_FALLBACK
-        ):
+        if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
             return artifacts
-        pdf_assets = list(content.extracted_assets if content is not None else [])
-        ancillary = content.diagnostics.get("arxiv_ancillary") if content else None
+        pdf_assets = list(content.extracted_assets)
+        ancillary = content.diagnostics.get("arxiv_ancillary")
         all_assets = [*list(artifacts.assets), *pdf_assets]
         return ProviderArtifacts(
             assets=all_assets,
@@ -844,5 +816,4 @@ PROVIDER_BUNDLE = ProviderBundle(
         name=_PROVIDER_DEFINITION.rules_name,
         availability=AvailabilityPolicy(name="arxiv"),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

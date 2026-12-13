@@ -6,6 +6,7 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
+from paper_fetch.extraction.markdown_render.sections import render_clean_text_from_html
 from paper_fetch.http import HttpTransport
 from paper_fetch.markdown.citations import normalize_inline_citation_markdown
 from paper_fetch.models import Section
@@ -18,7 +19,6 @@ from paper_fetch.providers import (
 from paper_fetch.providers import springer as springer_provider
 from paper_fetch.providers._asset_retry import merge_asset_retry_results
 from paper_fetch.providers._html_references import extract_numbered_references_from_html
-from paper_fetch.providers._html_section_markdown import render_clean_text_from_html
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.quality.html_availability import assess_html_fulltext_availability
 from paper_fetch.tracing import trace_event

@@ -18,7 +18,7 @@ from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 from copy import deepcopy
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -93,137 +93,8 @@ class FormulaConversionResult:
     display_mode: bool
 
 
-@dataclass(frozen=True, slots=True)
-class FormulaBackendStrategy:
-    name: str
-    converter_name: str | None = None
-    fallback_backends: tuple[str, ...] = ()
-    fallback_failure_labels: Mapping[str, str] = field(default_factory=dict)
-    unavailable_message: str | None = None
-    all_failed_message: str | None = None
-
-    def convert(
-        self,
-        raw_mathml: str,
-        *,
-        display_mode: bool,
-        env: Mapping[str, str],
-        explicitly_selected: bool,
-    ) -> FormulaConversionResult:
-        if self.unavailable_message:
-            raise RuntimeError(self.unavailable_message)
-        if self.converter_name:
-            return self._convert_with_primary_backend(
-                raw_mathml,
-                display_mode=display_mode,
-                env=env,
-                explicitly_selected=explicitly_selected,
-            )
-        return self._convert_with_fallback_order(
-            raw_mathml,
-            display_mode=display_mode,
-            env=env,
-        )
-
-    def _convert_with_primary_backend(
-        self,
-        raw_mathml: str,
-        *,
-        display_mode: bool,
-        env: Mapping[str, str],
-        explicitly_selected: bool,
-    ) -> FormulaConversionResult:
-        converter = globals()[self.converter_name or ""]
-        result = converter(raw_mathml, display_mode=display_mode, env=env)
-        if result.status == "ok" or explicitly_selected or not self.fallback_backends:
-            return result
-
-        failed_fallbacks: list[FormulaConversionResult] = []
-        for fallback_name in self.fallback_backends:
-            fallback = backend_strategy(fallback_name).convert(
-                raw_mathml,
-                display_mode=display_mode,
-                env=env,
-                explicitly_selected=True,
-            )
-            if fallback.status == "ok":
-                return fallback
-            failed_fallbacks.append(fallback)
-
-        return _completed_result(
-            backend=self.name,
-            raw_mathml=raw_mathml,
-            display_mode=display_mode,
-            started_at=time.monotonic(),
-            status="failed",
-            error=self._fallback_error(result, failed_fallbacks),
-        )
-
-    def _convert_with_fallback_order(
-        self,
-        raw_mathml: str,
-        *,
-        display_mode: bool,
-        env: Mapping[str, str],
-    ) -> FormulaConversionResult:
-        for candidate in self.fallback_backends:
-            result = convert_mathml_string(
-                raw_mathml, display_mode=display_mode, env=env, backend=candidate
-            )
-            if result.status == "ok":
-                return result
-        return _completed_result(
-            backend=self.name,
-            raw_mathml=raw_mathml,
-            display_mode=display_mode,
-            started_at=time.monotonic(),
-            status="failed",
-            error=self.all_failed_message or "All formula backends failed",
-        )
-
-    def _fallback_error(
-        self,
-        primary: FormulaConversionResult,
-        fallbacks: list[FormulaConversionResult],
-    ) -> str:
-        parts = [f"{self.name} failed: {primary.error}"]
-        for fallback in fallbacks:
-            label = self.fallback_failure_labels.get(
-                fallback.backend, f"{fallback.backend} fallback failed"
-            )
-            parts.append(f"{label}: {fallback.error}")
-        return "; ".join(parts)
-
-
-FORMULA_BACKEND_REGISTRY: dict[str, FormulaBackendStrategy] = {
-    BACKEND_AUTO: FormulaBackendStrategy(
-        name=BACKEND_AUTO,
-        fallback_backends=(BACKEND_TEXMATH, BACKEND_MATHML_TO_LATEX),
-        all_failed_message="All external formula backends failed",
-    ),
-    BACKEND_TEXMATH: FormulaBackendStrategy(
-        name=BACKEND_TEXMATH,
-        converter_name="convert_with_texmath",
-        fallback_backends=(BACKEND_MATHML_TO_LATEX,),
-        fallback_failure_labels={
-            BACKEND_MATHML_TO_LATEX: "mathml-to-latex fallback failed",
-        },
-    ),
-    BACKEND_MATHML_TO_LATEX: FormulaBackendStrategy(
-        name=BACKEND_MATHML_TO_LATEX,
-        converter_name="convert_with_mathml_to_latex",
-    ),
-    BACKEND_MML2TEX: FormulaBackendStrategy(
-        name=BACKEND_MML2TEX,
-        converter_name="convert_with_mml2tex",
-    ),
-}
-SUPPORTED_BACKENDS = set(FORMULA_BACKEND_REGISTRY)
-AUTO_BACKENDS = FORMULA_BACKEND_REGISTRY[BACKEND_AUTO].fallback_backends
-
-
-def backend_strategy(name: str) -> FormulaBackendStrategy:
-    return FORMULA_BACKEND_REGISTRY[resolve_backend(backend=name)]
+AUTO_BACKENDS = (BACKEND_TEXMATH, BACKEND_MATHML_TO_LATEX)
+SUPPORTED_BACKENDS = {BACKEND_AUTO, *AUTO_BACKENDS, BACKEND_MML2TEX}
 
 
 def _env_config_value(env: Mapping[str, str], name: str) -> str:
@@ -311,12 +182,12 @@ def _path_candidates_signature(
 def _formula_cache_key(
     *,
     backend: str,
+    backends: tuple[str, ...],
     raw_mathml: str,
     display_mode: bool,
     env: Mapping[str, str],
 ) -> tuple[object, ...]:
     config_names = (
-        "MATHML_CONVERTER_BACKEND",
         "PAPER_FETCH_FORMULA_TOOLS_DIR",
         "TEXMATH_BIN",
         "MATHML_TO_LATEX_NODE_BIN",
@@ -333,6 +204,7 @@ def _formula_cache_key(
     )
     return (
         backend,
+        backends,
         display_mode,
         raw_mathml,
         _env_signature(env, config_names),
@@ -411,21 +283,19 @@ def _normalize_mathml_latex(value: str | None) -> str:
     return normalize_latex(text)
 
 
-def resolve_backend(
-    env: Mapping[str, str] | None = None, backend: str | None = None
-) -> str:
-    selected = (
-        (
-            backend
-            or (env or os.environ).get("MATHML_CONVERTER_BACKEND")
-            or DEFAULT_BACKEND
-        )
-        .strip()
-        .lower()
-    )
-    if selected not in SUPPORTED_BACKENDS:
-        raise ValueError(f"Unsupported formula backend: {selected}")
-    return selected
+def configured_backend(
+    env: Mapping[str, str], backend: str | None = None
+) -> str | None:
+    selected = backend or env.get("MATHML_CONVERTER_BACKEND")
+    return selected.strip().lower() if selected else None
+
+
+def backend_order(backend: str | None) -> tuple[str, ...]:
+    if backend is None or backend == BACKEND_AUTO:
+        return AUTO_BACKENDS
+    if backend not in SUPPORTED_BACKENDS:
+        raise ValueError(f"Unsupported formula backend: {backend}")
+    return (backend,)
 
 
 def subprocess_env(overrides: Mapping[str, str] | None = None) -> Mapping[str, str]:
@@ -1071,12 +941,12 @@ def convert_mathml_string(
     backend: str | None = None,
 ) -> FormulaConversionResult:
     runtime_env = dict(env or _FORMULA_RUNTIME_ENV.get() or os.environ)
-    explicitly_selected = bool(
-        (backend or runtime_env.get("MATHML_CONVERTER_BACKEND") or "").strip()
-    )
-    selected_backend = resolve_backend(env=runtime_env, backend=backend)
+    selection = configured_backend(runtime_env, backend)
+    backends = backend_order(selection)
+    selected_backend = selection or DEFAULT_BACKEND
     cache_key = _formula_cache_key(
         backend=selected_backend,
+        backends=backends,
         raw_mathml=raw_mathml,
         display_mode=display_mode,
         env=runtime_env,
@@ -1091,8 +961,8 @@ def convert_mathml_string(
             raw_mathml,
             display_mode=display_mode,
             env=runtime_env,
-            backend=selected_backend,
-            explicitly_selected=explicitly_selected,
+            selected_backend=selected_backend,
+            backends=backends,
         ),
     )
 
@@ -1102,12 +972,9 @@ def _convert_mathml_string_uncached(
     *,
     display_mode: bool,
     env: Mapping[str, str],
-    backend: str,
-    explicitly_selected: bool,
+    selected_backend: str,
+    backends: tuple[str, ...],
 ) -> FormulaConversionResult:
-    runtime_env = dict(env)
-    selected_backend = resolve_backend(env=runtime_env, backend=backend)
-
     try:
         prepared, spaces = prepare_mathml_semantics(raw_mathml)
     except XmlParseFailure as exc:
@@ -1120,12 +987,29 @@ def _convert_mathml_string_uncached(
             duration_ms=0,
             display_mode=display_mode,
         )
-    result = backend_strategy(selected_backend).convert(
-        prepared,
-        display_mode=display_mode,
-        env=runtime_env,
-        explicitly_selected=explicitly_selected,
-    )
+    converters = {
+        BACKEND_TEXMATH: convert_with_texmath,
+        BACKEND_MATHML_TO_LATEX: convert_with_mathml_to_latex,
+        BACKEND_MML2TEX: convert_with_mml2tex,
+    }
+    failures: list[str] = []
+    for name in backends:
+        result = converters[name](prepared, display_mode=display_mode, env=env)
+        if result.status == "ok" or len(backends) == 1:
+            break
+        label = "fallback failed" if failures else "failed"
+        failures.append(f"{name} {label}: {result.error}")
+    else:
+        return _completed_result(
+            backend=selected_backend,
+            raw_mathml=raw_mathml,
+            display_mode=display_mode,
+            started_at=time.monotonic(),
+            status="failed",
+            error="All external formula backends failed"
+            if selected_backend == BACKEND_AUTO
+            else "; ".join(failures),
+        )
     result = replace(result, raw_mathml=raw_mathml)
     if result.status == "ok" and spaces:
         restored = restore_mathml_spacing(result.latex, spaces)
@@ -1149,8 +1033,12 @@ def convert_mathml_element_to_latex(
 ) -> FormulaConversionResult:
     raw_mathml = stringify_mathml(element)
     if not raw_mathml:
+        selection = configured_backend(
+            env or _FORMULA_RUNTIME_ENV.get() or os.environ, backend
+        )
+        backend_order(selection)
         return FormulaConversionResult(
-            backend=resolve_backend(env=env, backend=backend),
+            backend=selection or DEFAULT_BACKEND,
             status="failed",
             latex="",
             raw_mathml="",

@@ -352,5 +352,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             paywall_body_selector="#FullText",
         ),
     ),
-    sources=_DEFINITION.sources,
 )

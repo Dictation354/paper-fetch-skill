@@ -35,8 +35,6 @@ def test_build_provider_payload_populates_typed_content_and_trace() -> None:
     )
 
     assert payload.provider == "example"
-    assert payload.content.needs_local_copy
-    assert payload.content is not None
     assert payload.content.route_kind == "pdf_fallback"
     assert payload.content.needs_local_copy
     assert payload.content.markdown_text == "# Example"
@@ -77,7 +75,7 @@ def test_raw_payload_serializes_and_replaces_only_canonical_content() -> None:
     )
     assert replaced != payload
     assert replaced.content.source_url == "https://example.test/replaced"
-    assert replaced.content.source_url == "https://example.test/replaced"
+    assert payload.content.source_url == "https://example.test/article"
 
 
 def test_raw_payload_content_updates_use_immutable_replacement() -> None:

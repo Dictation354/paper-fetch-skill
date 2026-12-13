@@ -99,5 +99,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             datalayer_signal_set=PNAS_SIGNAL_SET,
         ),
     ),
-    sources=_PROVIDER_DEFINITION.sources,
 )

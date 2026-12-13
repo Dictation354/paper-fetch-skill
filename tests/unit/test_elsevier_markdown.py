@@ -7,15 +7,10 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import paper_fetch.providers.elsevier as elsevier_provider
+from paper_fetch.extraction import xml_formulas, xml_nodes
 from paper_fetch.models import article_from_structure
 from paper_fetch.providers import (
     _article_markdown_elsevier_document as elsevier_document,
-)
-from paper_fetch.providers import (
-    _article_markdown_math as article_markdown_math,
-)
-from paper_fetch.providers import (
-    _article_markdown_xml as article_markdown_xml,
 )
 from paper_fetch.providers import (
     _elsevier_objects as elsevier_objects,
@@ -47,20 +42,20 @@ def _assert_markdown_table_row(
 
 class ElsevierMarkdownTests(unittest.TestCase):
     def test_xml_name_matching_preserves_provider_specific_name_forms(self) -> None:
-        self.assertEqual(article_markdown_xml.xml_local_name("title"), "title")
+        self.assertEqual(xml_nodes.xml_local_name("title"), "title")
         self.assertEqual(
-            article_markdown_xml.xml_local_name("{urn:paper-fetch:test}title"),
+            xml_nodes.xml_local_name("{urn:paper-fetch:test}title"),
             "title",
         )
         self.assertEqual(
-            article_markdown_xml.xml_local_name("ce:title"),
+            xml_nodes.xml_local_name("ce:title"),
             "ce:title",
         )
 
         colon_only = ET.Element("root")
         colon_only.append(ET.Comment("non-element nodes must remain ignored"))
         ET.SubElement(colon_only, "ce:title").text = "Colon title"
-        self.assertIsNone(article_markdown_xml.first_child(colon_only, "title"))
+        self.assertIsNone(xml_nodes.first_child(colon_only, "title"))
 
         for style, prefix in (
             ("plain", ""),
@@ -98,7 +93,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
 
     def test_elsevier_document_module_remains_importable(self) -> None:
         self.assertTrue(callable(elsevier_document.build_article_structure))
-        self.assertTrue(callable(article_markdown_math.render_mathml_expression))
+        self.assertTrue(callable(xml_formulas.render_mathml_expression))
 
     def test_elsevier_cached_xml_root_is_reused_read_only(self) -> None:
         xml_body = b"""
@@ -370,7 +365,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
 """
         )
 
-        expression = article_markdown_math.render_mathml_expression(math_node)
+        expression = xml_formulas.render_mathml_expression(math_node)
 
         self.assertEqual(expression, r"{\mathrm{NDVI}_{d - w}}_{\mathrm{cli}}")
 

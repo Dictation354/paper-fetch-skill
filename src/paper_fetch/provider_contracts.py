@@ -141,8 +141,7 @@ class ProviderSpec:
     api_url_templates: tuple[tuple[str, str], ...] = ()
     sensitive_headers: tuple[str, ...] = ()
     persist_provider_html: bool = False
-    xml_root_tags: tuple[str, ...] = ()
-    xml_file_tokens: tuple[str, ...] = ()
+    sources: tuple[str, ...] = ()
     emits_html_managed_marker: bool = True
     html_capable: bool = True
     body_text_thresholds: BodyTextThresholds = DEFAULT_BODY_TEXT_THRESHOLDS
@@ -152,6 +151,8 @@ class ProviderSpec:
     browser_home_url: str = "about:blank"
 
     def __post_init__(self) -> None:
+        if not isinstance(self.sources, tuple):
+            raise TypeError("Provider sources must be a tuple.")
         if not self.routes:
             raise ValueError("Provider routes must be declared explicitly.")
         effective_batch_concurrency = self.batch_concurrency
@@ -173,6 +174,7 @@ class ProviderSpec:
             tuple(
                 replace(
                     route,
+                    source=route.source or self._default_route_source(route),
                     order=index if route.order is None else route.order,
                     hosts=route.hosts or self.domains,
                     asset_scope=route.asset_scope or self.asset_default,
@@ -222,6 +224,17 @@ class ProviderSpec:
                 "Providers that download body resources must declare an explicit "
                 "assets route."
             )
+
+    def _default_route_source(self, route: ProviderRouteSpec) -> str:
+        if not self.sources:
+            return route.name
+        if route.kind == "metadata":
+            return self.sources[0] if self.name == "crossref" else route.name
+        suffix = "_xml" if route.kind == "assets" else f"_{route.kind}"
+        return next(
+            (source for source in self.sources if source.endswith(suffix)),
+            self.sources[0],
+        )
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)

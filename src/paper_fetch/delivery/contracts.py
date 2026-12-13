@@ -47,7 +47,6 @@ class FetchOutputPlan:
     primary_output_to_output_dir: bool = False
     save_output_copy: bool = False
     save_markdown_to_disk: bool = False
-    deliver_files: bool = False
     overwrite: bool = False
 
 
@@ -78,7 +77,7 @@ class FetchExecutionOptions:
 
 
 def compute_output_modes(plan: FetchOutputPlan) -> set[OutputMode]:
-    """Compute required pipeline output modes from the resolved output plan."""
+    """Compute requested acceptance modes from the resolved output plan."""
 
     modes: set[OutputMode] = (
         {"markdown"} if plan.output_format == "markdown" else {"article"}
