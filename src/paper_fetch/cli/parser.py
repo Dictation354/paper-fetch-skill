@@ -165,6 +165,14 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument("--doi", action=_SingleFetchQuery, help=argparse.SUPPRESS)
     parser.add_argument(
+        "--reuse-existing",
+        action="store_true",
+        help=(
+            "For single or batch papers, reuse a verified delivery in --output-dir "
+            "when the DOI and output settings match. Fetch only missing items."
+        ),
+    )
+    parser.add_argument(
         "--reuse-manifest",
         type=Path,
         help="Reuse verified supplementary files from a previous manifest for the same DOI.",
@@ -195,7 +203,7 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
         "--manifest",
         default=None,
         help=(
-            "Additional single-paper schema-v2 manifest path. Every result also has an independent manifest; batch mode uses --batch-results."
+            "Additional single-paper schema-v3 manifest path. Every result also has an independent manifest; batch mode uses --batch-results."
         ),
     )
     parser.add_argument(
@@ -217,14 +225,15 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
         "--output",
         default=None,
         help=(
-            "Export this fetch to the given file or use - for body stdout. File output emits a JSON receipt."
+            "Export the paper in --format (default: markdown). Use - for body stdout. "
+            "To save the JSON receipt, omit --output and redirect stdout to receipt.json."
         ),
     )
     parser.add_argument(
         "--output-dir",
         default=None,
         help=(
-            "Persistent directory for results and assets. Paper fetches without --output try a fresh "
+            "Persistent directory for results and assets. By default, paper fetches without --output try a fresh "
             "fetch before falling back to a verified, higher-grade delivery in this directory."
         ),
     )
@@ -243,11 +252,8 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
         action="store_true",
         default=False,
         help=(
-            "Also write the rendered AI Markdown full text to disk (defaults to PAPER_FETCH_DOWNLOAD_DIR "
-            "or the user data downloads directory, "
-            "overridable via --output-dir). Only writes when full text was actually retrieved. "
-            "For Wiley the preferred Markdown route is provider-managed HTML; TDM or browser PDF/ePDF "
-            "fallbacks may be lower fidelity than Elsevier XML or publisher-managed HTML."
+            "Save a separate Markdown copy of the full text in the output directory. "
+            "Default file delivery already includes readable Markdown at body_path."
         ),
     )
     parser.add_argument(
@@ -435,7 +441,11 @@ def _build_parser_bundle() -> tuple[
             "Fetch AI-friendly full text for a paper by DOI, URL, or title. "
             "Browser routes use the managed backend for this platform."
         ),
-        epilog="See `paper-fetch doctor --catalog` for the browser catalog.",
+        epilog=(
+            "For a retained paper, run paper-fetch lookup --doi DOI --output-dir DIR first. "
+            "To fetch and save a receipt: paper-fetch fetch --query DOI --output-dir DIR > receipt.json. "
+            "See `paper-fetch doctor --catalog` for the browser catalog."
+        ),
     )
     _add_fetch_arguments(fetch_parser)
     subparsers["fetch"] = fetch_parser
@@ -608,6 +618,19 @@ def resolve_fetch_options(
     output_dir = Path(ns.output_dir) if ns.output_dir else None
     batch_mode = ns.query_file is not None
 
+    if ns.reuse_existing and (
+        target != "paper"
+        or output_dir is None
+        or output_is_explicit
+        or ns.manifest
+        or ns.resume_run is not None
+    ):
+        raise CliUsageError(
+            "--reuse-existing requires a paper fetch with --output-dir and cannot "
+            "be combined with --output, --manifest or --resume-run.",
+            command="fetch",
+        )
+
     if ns.reuse_manifest and (
         target != "supplementary"
         or batch_mode
@@ -678,6 +701,7 @@ def resolve_fetch_options(
         preset=preset,
         target=target,
         reuse_manifest=ns.reuse_manifest,
+        reuse_existing=ns.reuse_existing,
         artifact_mode=artifact_mode,
         asset_profile=asset_profile,
         include_refs=include_refs,

@@ -106,7 +106,11 @@ def deliver_output(
     output_hashes: dict[Path, str] = {}
     output_copy_dir = output_dir
     write_text = None
-    if delivery_dir is not None and not plan.output_is_explicit:
+    if delivery_dir is not None and (
+        not plan.output_is_explicit
+        or plan.save_markdown_to_disk
+        or plan.save_output_copy
+    ):
         acceptance = evaluate_fetch_acceptance(
             envelope,
             **acceptance_request(options, query),
@@ -116,7 +120,7 @@ def deliver_output(
         has_identity = (
             doi and acceptance.identity.status == IdentityAcceptanceStatus.RESOLVED
         )
-        if has_identity and grade < 2:
+        if not plan.output_is_explicit and has_identity and grade < 2:
             archive_source = find_archive_paper(
                 output_dir,
                 doi,
@@ -135,7 +139,18 @@ def deliver_output(
         store = ArtifactStore.from_download_dir(output_copy_dir)
 
         def write_archive_text(path: Path, body: str, **kwargs: Any) -> Path:
-            if not limited and has_identity and output_copy_dir == output_dir:
+            # An explicit export may point to the very same file as the archive copy.
+            explicit_target = (
+                plan.output_is_explicit
+                and plan.output != "-"
+                and _same_output_path(path, Path(plan.output))
+            )
+            if (
+                not limited
+                and has_identity
+                and output_copy_dir == output_dir
+                and not explicit_target
+            ):
                 kwargs["replace_existing"] = lambda path: owns_primary_file(
                     output_dir, path, doi, deps, archive_index
                 )

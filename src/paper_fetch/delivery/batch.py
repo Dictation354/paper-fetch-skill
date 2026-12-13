@@ -12,7 +12,7 @@ from ..artifacts import ArtifactStore
 from ..auth import (
     AuthCancelledError,
 )
-from ..delivery.receipts import run_receipt_directory
+from ..delivery.receipts import run_receipt_directory, target_satisfied
 from ..manifest import (
     ManifestRecord,
     ManifestResumeSource,
@@ -29,11 +29,13 @@ from ..workflow.batch_runner import (
     BatchItemStatus,
 )
 from ..workflow.batch_session import CliBatchItem
-from .batch_resume import load_resumable_record
+from .archive import paper_grade
+from .batch_resume import load_resumable_record, verify_record_outputs
 from .contracts import (
     OutputDirectoryError,
     OutputOverwriteRequired,
 )
+from .lookup import original_acquisition_time, reading_candidates
 from .manifest_io import (
     CliManifestAttempt,
     CliManifestBuildContext,
@@ -130,8 +132,12 @@ def resume_record(
 ) -> ManifestRecord:
     completed_at = context.deps.clock()
     active_run_id = context.run_id
+    # A retained DOI can be requested again via a URL or different casing.
+    request = previous.request.model_copy(update={"query": item.query})
     record = previous.model_copy(
         update={
+            "request": request,
+            "request_fingerprint": build_manifest_request_fingerprint(request),
             "tool_version": context.tool_version,
             "run_id": active_run_id,
             "record_id": deterministic_manifest_record_id(
@@ -155,6 +161,41 @@ def resume_record(
         emit=context.emit_receipt,
     )
     return record
+
+
+def reusable_papers(
+    context: CliManifestBuildContext, dois: set[str]
+) -> dict[str, ManifestRecord]:
+    """Check matching deliveries once per DOI before scheduling any network work."""
+    if not dois:
+        return {}
+    parameters = _manifest_request_parameters(
+        context.options, output_dir=context.output_dir
+    )
+    candidates = [
+        (record, matches)
+        for record, matches, _ in reading_candidates(dois, context.output_dir)
+        if record.resumed_from is None
+        and record.request.parameters == parameters
+        and target_satisfied(record)
+    ]
+    candidates.sort(
+        key=lambda pair: (
+            paper_grade(pair[0].acceptance),
+            original_acquisition_time(pair[0]),
+        ),
+        reverse=True,
+    )
+    results: dict[str, ManifestRecord] = {}
+    for record, matches in candidates:
+        missing = matches - results.keys()
+        if missing and (
+            verified := verify_record_outputs(
+                context.output_dir, record, parameters, context.deps
+            )
+        ):
+            results.update(dict.fromkeys(missing, verified))
+    return results
 
 
 def resumable_record(

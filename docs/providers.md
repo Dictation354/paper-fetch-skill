@@ -357,6 +357,7 @@ resolve
 - `ams`
   - 直接输入现代文章 URL 时，共享身份解析从文件名派生 `10.1175/` DOI，不请求 AMS 落地页。例如 `https://journals.ametsoc.org/view/journals/clim/35/18/JCLI-D-21-0790.1.xml` 解析为 `10.1175/jcli-d-21-0790.1`。仅接受 `journals.ametsoc.org` 及其子域的 `/view/journals/`、`/downloadpdf/journals/`、`/downloadpdf/view/journals/` 文章路径，支持卷期和 `aop/<文章编号>/<文章编号>`；AOP 目录编号须与文件名一致。文件名须为 `期刊代码-D-两位年份-数字稿号.数字版本.xml|pdf`，支持大小写和路径百分号编码。保留原始 query 与 landing URL（含查询参数和片段），显式完整 DOI 保持优先，旧 SICI URL 仍兼容。
   - 身份解析后可直接复用兼容缓存。`resolve` 和 `check` 不自动认证。
+  - 旧式卷期路径支持 `clim/jcli`、`atsc/jas`、`hydr/jhm`、`mwre/mwr`、`eint/ei` 对应的期刊与文件名前缀。保留可选年份和连字符，版本分隔符 `_` 还原为点。例如 `clim/20/20/jcli4288.1.xml` 对应 `10.1175/jcli4288.1`，`hydr/11/6/2010jhm1272_1.xml` 对应 `10.1175/2010jhm1272.1`。
   - 固定顺序是 `Crossref/DOI landing -> selected-browser HTML -> browser-seeded AMS PDF fallback -> abstract-only / metadata-only`。
   - HTML 主路径直接启动受管浏览器请求 Crossref / DOI landing 的 `journals.ametsoc.org/view/journals/.../*.xml` 页面，让站点正常执行 JavaScript 并静默完成 AWS WAF 验证；不先发 direct HTTP article 请求。
   - 正文直接复用已存在的原生 profile，首次使用时创建。站点要求登录或验证时，交互 CLI 在同一 profile 执行人工认证，经重开验证后重试一次，非交互与 Python 返回 `auth_required`。独立附件与定向补图仍要求联网前完成认证及重开验证。
@@ -365,7 +366,7 @@ resolve
   - HTML 正文通过 AMS HTML extractor 与质量门槛；正文不足时先尝试 browser-seeded PDF fallback，PDF 仍不可用时返回 provider failure 并交给上层 abstract-only / metadata fallback。
   - HTML extractor 优先保留 `#articleBody` / `.container-fulltext-display` 下完整正文，并清理下载按钮、citation、gallery 控件等页面 chrome。
   - AMS figure / image-only table 会回填到正文原始位置；无 HTML `<table>` 的 `.tableWrap` 降级为 `kind="table"` 图片资产，保留 caption 和 full-size 图片链接。
-  - AMS figure 会优先读取原始页面的 `Download Figure` 菜单；EPS/TIFF 源文件作为 `download_url` 放在网页 full-size JPG/PNG 前面，PowerPoint 下载项不作为图片资产。源图下载成功后用 Ghostscript/libvips 转成 PNG 保存，原始 EPS/TIFF 同时保留用于溯源；转换失败时继续尝试 full-size JPG/PNG。
+  - AMS figure 会优先读取原始页面的 `Download Figure` 菜单；EPS/TIFF 源文件作为 `download_url` 放在网页 full-size JPG/PNG 前面，PowerPoint 下载项不作为图片资产。源图下载成功后用 Ghostscript/libvips 转成 PNG 保存，原始 EPS/TIFF 同时保留用于溯源。TIFF 转换使用 `vips pngsave` 显式指定 PNG 编码，允许输出到 `.part` 临时文件。转换失败时继续尝试 full-size JPG/PNG。
   - AMS 虽然是 Atypon-hosted provider，但不使用 `ATYPON_DEFAULT_PDF_PATH_TEMPLATES` 的 `/doi/pdf` 路径；browser-seeded PDF fallback 只接受 AMS `downloadpdf` 或明确 PDF metadata URL，成功时发布 `ams_pdf`。
   - Atypon 共享 asset extractor 负责图、公式和补充材料；AMS 只在专用 `tableWrap` 补充步骤发出 image-only table，并按 URL 去掉 generic figure 重复项。
   - 已回填正文的 AMS figure / table 下载后会改写为本地图片链接，并从尾部 `Figures` / `Tables` 附录去重；共享 figure 链接注入不会把 `Table` / `Extended Data Table` / `Supplementary Table` 图片块按 figure 顺序 fallback 改写。

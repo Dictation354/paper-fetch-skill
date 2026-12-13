@@ -48,6 +48,29 @@ def test_modern_article_paths(route, extension, journal, article_id, issue):
 
 
 @pytest.mark.parametrize(
+    "path,slug",
+    [
+        ("view/journals/clim/20/20/jcli4288.1.xml", "jcli4288.1"),
+        ("view/journals/clim/18/5/jcli-3283.1.xml", "jcli-3283.1"),
+        ("view/journals/atsc/63/4/jas3691.1.xml", "jas3691.1"),
+        ("view/journals/mwre/136/12/2008mwr2528.1.xml", "2008mwr2528.1"),
+        ("view/journals/eint/17/14/2013ei000523.1.xml", "2013ei000523.1"),
+        ("view/journals/hydr/11/6/2010jhm1272_1.xml", "2010jhm1272.1"),
+        ("downloadpdf/view/journals/hydr/8/5/JHM614_1.pdf", "jhm614.1"),
+        ("downloadpdf/journals/clim/21/14/2007JCLI2110%2E1.xml?x=1", "2007jcli2110.1"),
+    ],
+)
+def test_legacy_article_identity_without_landing_request(path, slug):
+    url = f"https://journals.ametsoc.org/{path}"
+    transport = RecordingTransport({})
+    resolved = resolve_query(url, transport=transport, env={})
+    assert resolved.doi == expected_doi_from_query(url) == f"10.1175/{slug}"
+    assert resolved.provider_hint == "ams"
+    assert resolved.landing_url == url
+    assert transport.calls == []
+
+
+@pytest.mark.parametrize(
     "url",
     [
         URL,
@@ -74,6 +97,12 @@ def test_resolver_preserves_input_and_never_requests_405_landing(url):
 @pytest.mark.parametrize(
     "url",
     [
+        URL.replace("JCLI-D-21-0790.1", "jas3691.1"),
+        URL.replace("JCLI-D-21-0790.1", "figure4288.1"),
+        URL.replace("JCLI-D-21-0790.1", "jcli4288.1-f1"),
+        URL.replace("JCLI-D-21-0790.1", "jcli4288"),
+        URL.replace("JCLI-D-21-0790.1", "jcli4288.1").replace("/view/", "/doc/"),
+        URL.replace("JCLI-D-21-0790.1", "jcli4288.1").replace(".org/", ".org.test/"),
         URL.replace("journals.ametsoc.org", "ametsoc.org"),
         URL.replace("journals.ametsoc.org", "journals.ametsoc.org.example.com"),
         URL.replace("journals.ametsoc.org", "fakejournals.ametsoc.org"),

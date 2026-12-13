@@ -445,8 +445,10 @@ def _convert_eps_to_png(input_path: Path, output_path: Path) -> str:
 
 def _convert_tiff_to_png(input_path: Path, output_path: Path) -> str:
     binary = _vips_binary()
+    # Asset staging paths end in .part, so vips cannot infer the output format.
     _run(
-        [str(binary), "copy", str(input_path), str(output_path)], env=_tool_env(binary)
+        [str(binary), "pngsave", str(input_path), str(output_path)],
+        env=_tool_env(binary),
     )
     return "libvips"
 

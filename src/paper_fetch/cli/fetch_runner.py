@@ -28,7 +28,12 @@ from ..delivery.archive import (
     ArchiveIndex,
 )
 from ..delivery.batch import CliFetchOutcome as CliFetchOutcome
-from ..delivery.batch import build_batch_record, publish_batch, resumable_record
+from ..delivery.batch import (
+    build_batch_record,
+    publish_batch,
+    resumable_record,
+    reusable_papers,
+)
 from ..delivery.output import (
     _archive_after_fetch_failure,
     _persistent_paper,
@@ -541,11 +546,27 @@ def run_batch_fetch(
                         progress.complete, item.index, build
                     )
 
-                if command.resume_run is not None:
+                if command.resume_run is not None or options.reuse_existing:
+                    existing = (
+                        reusable_papers(
+                            delivery,
+                            {
+                                item.canonical_doi
+                                for item in items
+                                if item.canonical_doi
+                            },
+                        )
+                        if options.reuse_existing
+                        else {}
+                    )
                     for item in items:
                         if cancel_event.is_set() or pause_event.is_set():
                             break
-                        previous = resumable_record(delivery, command.resume_run, item)
+                        previous = (
+                            resumable_record(delivery, command.resume_run, item)
+                            if command.resume_run is not None
+                            else existing.get(item.canonical_doi or "")
+                        )
                         if previous is not None and not pause_event.is_set():
                             submit(item, previous=previous)
 
@@ -645,8 +666,46 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
             else None,
         )
         progress.start()
+        plan = options.output_plan
+        if (
+            plan.output_format == "markdown"
+            and Path(plan.output).suffix.lower() == ".json"
+        ):
+            message = (
+                "--output writes Markdown to this .json file. Use --format json for "
+                "article JSON. To save the receipt, omit --output and redirect stdout "
+                "to receipt.json."
+            )
+            if progress.mode == "jsonl":
+                progress.emit("warning", 1, message=message)
+            else:
+                sys.stderr.write(message + "\n")
         if options.control_stdin:
             progress.start_control()
+        delivery = CliManifestBuildContext(
+            options=options,
+            emit_receipt=emit_receipt,
+            output_dir=output_dir,
+            run_id=manifest_run_id,
+            tool_version=manifest_tool_version,
+            deps=manifest_deps,
+        )
+        if options.reuse_existing and (doi := expected_doi_from_query(command.query)):
+            previous = reusable_papers(delivery, {doi}).get(doi)
+            if previous is not None:
+                item = CliBatchItem(
+                    index=1,
+                    query=command.query,
+                    lane_key=initial_provider_lane(command.query),
+                    canonical_doi=doi,
+                )
+                record = progress.complete(
+                    1,
+                    lambda cancelled: build_batch_record(
+                        delivery, item, cancelled=cancelled, previous=previous
+                    ),
+                )
+                return int(not target_satisfied(record))
         with RuntimeContext(
             env=runtime_env,
             download_dir=(
@@ -682,14 +741,7 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
             if command.manifest and result.conflict is None:
                 _validate_single_manifest_target(command.manifest, result)
             return _build_cli_manifest_record(
-                CliManifestBuildContext(
-                    options=options,
-                    emit_receipt=emit_receipt,
-                    output_dir=output_dir,
-                    run_id=manifest_run_id,
-                    tool_version=manifest_tool_version,
-                    deps=manifest_deps,
-                ),
+                delivery,
                 CliManifestAttempt(
                     index=1,
                     query=command.query,

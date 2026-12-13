@@ -65,6 +65,122 @@ def archive_fetch(tmp_path, monkeypatch, capsys):
     return results, calls, invoke
 
 
+def test_reuse_existing_keeps_query_and_rechecks_assets(archive_fetch):
+    results, calls, invoke = archive_fetch
+    results[DOI] = ("complete", "First body", None)
+    args = ("fetch", "--query", DOI, "--reuse-existing")
+    [first] = invoke(*args)
+    [hit] = invoke("fetch", "--query", DOI.upper(), "--reuse-existing")
+    assert calls == [DOI]
+    assert hit["query"] == DOI.upper()
+    assert hit["body_path"] == first["body_path"]
+    assert hit["manifest_path"] != first["manifest_path"]
+    record = parse_manifest_record(json.loads(Path(hit["manifest_path"]).read_text()))
+    assert record.request.query == DOI.upper()
+    assert hit["resumed_from"]["run_id"] == Path(first["manifest_path"]).parents[1].name
+
+    results[DOI] = ("complete", "With figure", None)
+    [with_image] = invoke(*args, "--asset-profile", "body")
+    assert "resumed_from" not in with_image
+    [again] = invoke(*args, "--asset-profile", "body")
+    assert again["body_path"] == with_image["body_path"]
+    (Path(with_image["manifest_path"]).parent / "figure.png").write_bytes(b"broken")
+    [repaired] = invoke(*args, "--asset-profile", "body")
+    assert "resumed_from" not in repaired
+    assert calls == [DOI, DOI, DOI]
+
+
+def test_batch_reuses_archive_before_resolution_and_fetches_only_misses(
+    archive_fetch, tmp_path, monkeypatch
+):
+    results, calls, invoke = archive_fetch
+    other = "10.1000/other"
+    results[DOI] = ("complete", "Archived", None)
+    results[other] = ("complete", "Missing", "Other paper")
+    [old] = invoke("fetch", "--query", DOI)
+    resolved = []
+
+    def resolve(query, **kwargs):
+        resolved.append(query)
+        return sample_resolved_query(query)
+
+    monkeypatch.setattr(fetch_runner, "resolve_paper", resolve)
+    queries = tmp_path / "papers.txt"
+    queries.write_text(f"{DOI}\n{other}\n{DOI.upper()}\n{other}\n")
+    args = ("fetch", "--query-file", str(queries), "--reuse-existing")
+    rows = {row["index"]: row for row in invoke(*args)}
+    assert set(rows) == {1, 2, 3, 4}
+    assert rows[1]["body_path"] == rows[3]["body_path"] == old["body_path"]
+    assert rows[3]["query"] == DOI.upper()
+    assert all("resumed_from" not in rows[i] for i in (2, 4))
+    assert all("resumed_from" in row for row in invoke(*args))
+    assert calls == [DOI, other]
+    assert DOI not in resolved and DOI.upper() not in resolved
+
+
+def test_legacy_url_reuses_doi_delivery(archive_fetch):
+    results, calls, invoke = archive_fetch
+    doi = "10.1175/jcli4288.1"
+    url = "https://journals.ametsoc.org/view/journals/clim/20/20/jcli4288.1.xml"
+    results[doi] = ("complete", "Original paper", None)
+    [first] = invoke("fetch", "--query", doi)
+    [hit] = invoke("fetch", "--query", url, "--reuse-existing")
+    assert hit["query"] == url and hit["doi"] == doi
+    assert hit["body_path"] == first["body_path"]
+    assert calls == [doi]
+
+
+def test_json_extension_does_not_redirect_receipt(archive_fetch, tmp_path, capsys):
+    results, _, _ = archive_fetch
+    results[DOI] = ("complete", "Full text", None)
+    output = tmp_path / "od1_receipt.json"
+    args = [
+        "fetch",
+        "--query",
+        DOI,
+        "--output-dir",
+        str(tmp_path),
+        "--output",
+        str(output),
+    ]
+    assert cli.main(args) == 0
+    captured = capsys.readouterr()
+    assert "redirect stdout" in captured.err
+    assert json.loads(captured.out)["contract"] == "paper-fetch/receipt"
+    assert "Full text" in output.read_text()
+
+
+def test_explicit_export_updates_only_verified_separate_archive_copy(
+    archive_fetch, tmp_path
+):
+    results, _, invoke = archive_fetch
+    results[DOI] = ("complete", "First", None)
+    [first] = invoke("fetch", "--query", DOI)
+    primary = Path(first["output_paths"][0])
+    results[DOI] = ("complete", "With images", None)
+    args = (
+        "fetch",
+        "--query",
+        DOI,
+        "--asset-profile",
+        "body",
+        "--save-markdown",
+        "--output",
+    )
+    [same] = invoke(*args, str(primary), code=1)
+    assert same["error"]["status"] == "output_conflict"
+    assert "First" in primary.read_text()
+    exported = tmp_path / "export.md"
+    [receipt] = invoke(*args, str(exported))
+    assert receipt["target_satisfied"] and "archive_fallback" not in receipt
+    assert "With images" in primary.read_text() == exported.read_text()
+    assert "First" in Path(first["body_path"]).read_text()
+    primary.write_text("manual change")
+    [conflict] = invoke(*args, str(tmp_path / "another.md"), code=1)
+    assert conflict["error"]["status"] == "output_conflict"
+    assert primary.read_text() == "manual change"
+
+
 @pytest.mark.parametrize("kind", ["complete", "degraded"])
 def test_same_grade_refreshes_owned_primary(kind, archive_fetch):
     results, calls, invoke = archive_fetch

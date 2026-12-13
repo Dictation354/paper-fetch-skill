@@ -193,12 +193,13 @@ def verify_image(tool: str, binary: Path, env: dict[str, str]) -> None:
         with tool_environment(
             {**env, TOOL_KEYS[tool]: str(binary), "PAPER_FETCH_EPS_DPI": "72"}
         ):
-            result = convert_source_image_path_to_png(source, root / "result.png")
+            output_path = root / "result.part"
+            result = convert_source_image_path_to_png(source, output_path)
         if result is None:
             raise RuntimeError("Image conversion returned no result")
-        if not (root / "result.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+        if not output_path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
             raise RuntimeError("Image conversion did not produce a PNG")
-        output = pymupdf.Pixmap(str(root / "result.png"))
+        output = pymupdf.Pixmap(str(output_path))
         if (output.width, output.height) != (8, 8) or output.pixel(4, 4)[:3] != (
             255,
             0,

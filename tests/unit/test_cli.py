@@ -30,6 +30,28 @@ from tests.support._paper_fetch_support import build_envelope, sample_article
 from tests.support.trace import trace_facts
 
 
+@pytest.mark.parametrize(
+    "args",
+    [
+        [],
+        ["--output-dir", "papers", "--output", "paper.md"],
+        ["--output-dir", "papers", "--manifest", "extra.json"],
+        ["--output-dir", "papers", "--target", "supplementary"],
+        [
+            "--output-dir",
+            "papers",
+            "--resume-run",
+            "00000000-0000-0000-0000-000000000001",
+        ],
+    ],
+)
+def test_reuse_existing_requires_project_file_delivery(args):
+    with pytest.raises(commands.CliUsageError, match="--reuse-existing"):
+        parser.parse_cli_command(
+            ["fetch", "--query", "10.1000/paper", "--reuse-existing", *args]
+        )
+
+
 class CliTests(unittest.TestCase):
     def test_batch_jsonl_preserves_input_indices_after_out_of_order_completion(
         self,

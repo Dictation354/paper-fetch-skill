@@ -8,6 +8,14 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.1 - 2026-12-13
+
+- 单篇和批量正文抓取新增 `--reuse-existing`。同 DOI、同设置的归档通过文件校验后可直接复用，回执通过 `resumed_from` 标明来源。默认流程仍会重新抓取。
+- 修复 TIFF 源图写入临时文件时的 PNG 转换失败，避免 AMS 插图因文件扩展名回退到低分辨率图片。离线安装自检覆盖相同的临时文件格式。
+- 支持从 AMS 旧式卷期网址直接解析 DOI，覆盖带年份、连字符和下划线的文章编号。
+- 区分论文导出和 JSON 回执。向 `.json` 文件导出 Markdown 时给出提示，另存的归档副本可在验证归属和内容后独立更新。
+- Python 锁文件更新至 filelock 4.5.2、flatbuffers 26.12.11、playwright-blocker 1.2.0 和 soupsieve 4.1.5。公式工具的间接依赖更新至 rimraf 6.1.5、glob 15.0.3、path-scurry 4.1.1 和 minimatch 11.0.13。
+
 ## 8.5.0 - 2026-12-12
 
 - 标题查询无法确定唯一论文时，追加 Crossref 标题检索，合并候选并按 DOI 去重。仍有歧义时返回得分最高的五条。

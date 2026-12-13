@@ -67,6 +67,7 @@ class FetchExecutionOptions:
     control_stdin: bool = False
     output_plan: FetchOutputPlan = FetchOutputPlan()
     reuse_manifest: Path | None = None
+    reuse_existing: bool = False
 
     def render_options(self) -> RenderOptions:
         return RenderOptions(

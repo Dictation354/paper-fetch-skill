@@ -35,9 +35,16 @@ fetch 默认为 temporary_read。完整 Markdown、逐篇 schema-v3 manifest、�
 
 单篇 `--output -` 按 --format 输出正文；显式文件 --output 则保存正文并返回 JSON 回执。--format 为 markdown、json 或 both；文件输出同时保存可供阅读的 Markdown。--include-refs 默认为 all；--max-tokens 默认为 full_text，可显式指定数值。未显式 --output 时，在输出目录生成安全命名的主文件。
 
+保存 JSON 回执时直接重定向 stdout。`--output` 按 `--format` 导出论文，扩展名不会改变格式。向 `.json` 文件导出 Markdown 时，stderr 提示格式不匹配，`--progress jsonl` 下为 `warning` 事件。显式导出文件仍需遵循覆盖授权。另存到持久目录的 `--save-markdown` 副本若与显式导出路径不同，单独按下述归属规则更新。
+
+```bash
+paper-fetch fetch --query "$doi" --output-dir ./papers > receipt.json
+paper-fetch fetch --query "$doi" --format json --output article.json > receipt.json
+```
+
 ### 持久目录归档
 
-指定 `--output-dir` 或使用 `cacheable_read`、`archive` 预设时，单篇和批量正文均先抓取。新结果为完整全文时直接交付。新结果降级、仅有摘要或元数据，或抓取失败时，同一目录中更高等级的历史全文可回退交付。同级采用本次结果，同级历史候选按原始获取时间排序。
+指定 `--output-dir` 或使用 `cacheable_read`、`archive` 预设时，单篇和批量正文默认先抓取。新结果为完整全文时直接交付。新结果降级、仅有摘要或元数据，或抓取失败时，同一目录中更高等级的历史全文可回退交付。同级采用本次结果，同级历史候选按原始获取时间排序。
 
 历史候选需匹配已确认的 DOI、格式、渲染和资产范围，并通过正文、索引、主文件和本地资产的大小与 SHA-256 校验。要求另存 Markdown 或启用正文资产验收时，候选也需满足相应条件。旧 v3 manifest 沿用已有文件和审计哈希。缺失、损坏或主文件已被新版替换的候选会被跳过。
 
@@ -77,6 +84,15 @@ paper-fetch lookup --query-file dois.txt --output-dir ./papers
 `not_found` 仅表示没有通过校验的记录。重新抓取前先按 DOI 核对项目索引和本地文件。长期归档请保留 `.paper-fetch-results` 及关联文件。
 
 单篇输出一个 JSON 对象。批量读取 UTF-8 文件中的 DOI，每行一个，跳过空行和 `#` 注释，按输入顺序输出 JSONL。`lookup --query-file` 各项的 `index` 始终为该 DOI 在查询文件中的行号，从 1 开始。无可用结果时返回 `status=not_found` 和 `doi`，批量中的无效 DOI 返回 `status=invalid_doi`。全部命中退出 0，任一项未命中或批量 DOI 无效退出 1，参数错误退出 2。
+
+### 按相同设置补缺
+
+```bash
+paper-fetch fetch --query "$doi" --output-dir ./papers --reuse-existing > receipt.json
+paper-fetch fetch --query-file dois.txt --output-dir ./papers --reuse-existing > receipts.jsonl
+```
+
+`--reuse-existing` 仅用于指定 `--output-dir` 的正文任务，与 `--output`、`--manifest`、`--resume-run` 互斥。批量请求统一扫描一次归档。对可直接识别 DOI 的输入，选择请求参数相同、验收通过且未截断的原始交付，完整全文优先，同级优先最新。正文、索引、主文件和本地资产须通过文件校验。命中后跳过联网，生成本次 manifest 和回执，`resumed_from` 指向原始记录，正文和资产沿用原路径。无法直接确定 DOI、设置不同或校验失败时按普通抓取流程执行。需要刷新时省略 `--reuse-existing`。
 
 ## 批量抓取
 

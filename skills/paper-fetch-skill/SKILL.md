@@ -14,7 +14,17 @@ description: "获取、下载或核验指定论文全文或补充材料，或探
 | `resolve` / `check` | `--query QUERY` 或 `--query-file PATH`，分别解析身份、探测全文可用性 |
 | `fetch-assets` | `--manifest PATH` 或 `--query QUERY`，按 `--asset-id`、`--asset-url` 或 `--kind` 定向下载 |
 
-项目已有文献管理系统时，先按 DOI 检查项目索引和本地文献。用 `paper-fetch lookup --doi DOI --output-dir DIR` 查找保留了验收记录且正文和章节索引通过文件校验的全文。`not_found` 仍可能有本地副本，确认缺项后再抓取。长期归档请保留 `.paper-fetch-results` 及关联文件。
+## 项目中先复用，再补缺
+
+1. 仅读正文时先按 DOI 检查项目索引和本地文件。用 `paper-fetch lookup --doi DOI --output-dir DIR`，多篇用一次 `lookup --query-file dois.txt --output-dir DIR`。命中直接读 `body_path`，只把确认缺失的 `not_found` 项交给 `fetch`。缺几张图时用原 `manifest_path` 调用 `fetch-assets`。
+2. 按指定设置归档时，单篇和批量都优先用 `--reuse-existing`。同一批查询放在一个文件中。需要刷新时省略该参数。
+
+```bash
+paper-fetch fetch --query "$doi" --output-dir ./papers --reuse-existing > receipt.json
+paper-fetch fetch --query-file dois.txt --output-dir ./papers --reuse-existing > receipts.jsonl
+```
+
+**保存回执请重定向 stdout。** `--output FILE` 导出论文，默认写 Markdown，即使文件名是 `receipt.json` 也不会写入回执。阅读正文无需加 `--save-markdown`。长期归档请保留 `.paper-fetch-results` 及关联文件。
 
 | 实际任务 | 推荐的 `fetch` 参数 |
 | --- | --- |
@@ -27,7 +37,7 @@ description: "获取、下载或核验指定论文全文或补充材料，或探
 
 同一 DOI 同时需要正文和附件时，优先用 `--asset-profile all` 一次获取。需要独立目录、独立验收或补取附件时，再单独调用 `--target supplementary`。
 
-持久目录中的正文 `fetch` 先执行本次抓取。完整新结果优先，同级采用本次结果。更高等级的同 DOI 历史全文通过请求条件与文件校验后可回退交付。单篇显式 `--output` 导出本次结果。回退的历史来源和本次尝试见 `archive_fallback`。
+`--reuse-existing` 命中后用 `resumed_from` 标明来源。普通 `fetch` 先抓取，更高等级的历史全文通过校验后可回退交付，详见 `archive_fallback`。
 
 v2 回执的 `body_path`、`section_index_path`、`image_index_path` 和 `manifest_path` 指向落盘产物。验收范围见 `acceptance` 和 `content_kind`，交付成功见 `target_satisfied`。正文交付成功（含降级全文与历史回退）退出 0，仅摘要、元数据或失败退出 1，参数错误退出 2。
 

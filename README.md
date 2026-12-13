@@ -163,16 +163,18 @@ paper-fetch fetch --query "10.1186/1471-2105-11-421" --output -
 ### 2. 本地归档与已有全文复用
 
 ```bash
-# 归档单篇论文及正文图片，并写入可复用缓存
+# 优先复用已校验的同设置归档，缺失时抓取正文和插图
 paper-fetch fetch \
   --preset archive \
   --query "10.1038/s41586-026-10265-5" \
   --output-dir ./papers \
-  --asset-profile body
+  --asset-profile body --reuse-existing > receipt.json
 
 # 在一个或多个项目目录中按 DOI 查找已验收全文，命中直接返回 v2 回执，避免重复联网
 paper-fetch lookup --doi "10.1038/s41586-026-10265-5" --output-dir ./papers
 ```
+
+批量补缺用 `paper-fetch fetch --query-file dois.txt --output-dir ./papers --reuse-existing > receipts.jsonl`。需要刷新时省略 `--reuse-existing`。`--output` 导出论文，JSON 回执从 stdout 保存。
 
 ### 3. 批量探测与批量归档
 

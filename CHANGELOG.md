@@ -8,6 +8,14 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.1 - 2026-12-13
+
+- Add `fetch --reuse-existing` for single papers and batches. Reuse verified deliveries with matching DOIs and settings and report their source in `resumed_from`. Ordinary fetches still retrieve fresh results.
+- Specify PNG encoding when converting TIFF sources to staging files. This preserves full-resolution AMS figures. The offline image check now exercises the staging extension.
+- Resolve DOIs directly from older AMS volume and issue URLs, including article IDs with year prefixes, hyphens and underscores.
+- Clarify how to save JSON receipts and warn when exporting Markdown to a `.json` file. Update a separate archived Markdown copy independently after verifying ownership and content.
+- Refresh the Python lockfile to filelock 4.5.2, flatbuffers 26.12.11, playwright-blocker 1.2.0 and soupsieve 4.1.5. Update the formula tools’ transitive dependencies to rimraf 6.1.5, glob 15.0.3, path-scurry 4.1.1 and minimatch 11.0.13.
+
 ## 8.5.0 - 2026-12-12
 
 - When a title query has no unique match, search Crossref by title, merge candidates by DOI and return the five highest scores if ambiguity remains.

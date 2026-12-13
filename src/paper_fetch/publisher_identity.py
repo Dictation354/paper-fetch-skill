@@ -53,6 +53,18 @@ _AMS_ARTICLE_PATH_PATTERN = re.compile(
     r"(?P<article_id>[a-z][a-z0-9]*-d-[0-9]{2}-[0-9]+\.[0-9]+)\.(?:xml|pdf)",
     flags=re.IGNORECASE,
 )
+_AMS_LEGACY_ARTICLE_PATH_PATTERN = re.compile(
+    r"/(?:view|downloadpdf(?:/view)?)/journals/(?P<journal>[a-z]+)/[0-9]+/[0-9]+/"
+    r"(?P<article_id>(?:[0-9]{4})?(?P<code>[a-z]+)-?[0-9]+[._][0-9]+)\.(?:xml|pdf)",
+    flags=re.IGNORECASE,
+)
+_AMS_LEGACY_JOURNAL_CODES = {
+    "clim": "jcli",
+    "atsc": "jas",
+    "hydr": "jhm",
+    "mwre": "mwr",
+    "eint": "ei",
+}
 _NATURE_ARTICLE_PATH_PATTERN = re.compile(
     r"/articles/(s[0-9]{5}-[0-9]{3}-[0-9]{4,5}-[a-zA-Z0-9])"
 )
@@ -267,12 +279,21 @@ def extract_doi_from_url(url: str | None) -> str | None:
         return _strip_url_doi_route_suffixes(path_doi, provider) or path_doi
     hostname = (parsed.hostname or "").lower()
     if hostname == "journals.ametsoc.org" or hostname.endswith(".journals.ametsoc.org"):
-        match = _AMS_ARTICLE_PATH_PATTERN.fullmatch(_path_text_from_parsed_url(parsed))
+        path = _path_text_from_parsed_url(parsed)
+        match = _AMS_ARTICLE_PATH_PATTERN.fullmatch(path)
         if match:
             article_id = match.group("article_id").lower()
             aop_id = match.group("aop_id")
             if aop_id is None or aop_id.lower() == article_id:
                 return normalize_doi(f"10.1175/{article_id}")
+        legacy = _AMS_LEGACY_ARTICLE_PATH_PATTERN.fullmatch(path)
+        if (
+            legacy
+            and _AMS_LEGACY_JOURNAL_CODES.get(legacy.group("journal").lower())
+            == legacy.group("code").lower()
+        ):
+            article_id = legacy.group("article_id").replace("_", ".")
+            return normalize_doi(f"10.1175/{article_id}")
     return None
 
 

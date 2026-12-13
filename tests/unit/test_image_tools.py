@@ -382,6 +382,7 @@ class ImageToolsTests(unittest.TestCase):
         self.assertEqual(second.tool, "libvips")
         self.assertEqual(len(version_calls), 1)
         self.assertEqual(len(conversion_calls), 2)
+        self.assertEqual([call[1] for call in conversion_calls], ["pngsave", "pngsave"])
 
     def test_convert_source_image_path_never_materializes_source_or_output(
         self,
