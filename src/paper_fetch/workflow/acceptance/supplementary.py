@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Collection
+from pathlib import Path
 from typing import Literal
 
 from ...models import (
@@ -31,12 +32,32 @@ from .models import (
 from .provenance import _normalized_codes
 
 
+def _local_material(asset):
+    path = asset.get("path")
+    if not path:
+        return False
+    try:
+        file = Path(path)
+        size = file.stat().st_size
+        return (
+            file.is_file() and size > 0 and asset.get("downloaded_bytes", size) == size
+        )
+    except OSError:
+        return False
+
+
 def _summarize_supplementary(
-    result: SupplementaryResult | None, operation: Literal["index", "download"] | None
+    result: SupplementaryResult | None,
+    operation: Literal["index", "download"] | None,
+    *,
+    attached: bool = False,
 ) -> SupplementaryAcceptance:
     if result is None:
         result = SupplementaryResult()
-    local = sum(bool(asset.get("path")) for asset in result.assets)
+    local = sum(
+        _local_material(asset) if attached else bool(asset.get("path"))
+        for asset in result.assets
+    )
     return SupplementaryAcceptance(
         operation=operation or result.operation or "download",
         discovery_status=result.discovery_status

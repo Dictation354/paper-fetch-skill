@@ -155,6 +155,19 @@ def download_assets(
 
     asset_dir = output_dir / f"{sanitize_filename(article_id)}_assets"
     asset_dir.mkdir(parents=True, exist_ok=True)
+    restored = []
+    if kind.name == "figure" and runtime_context is not None and provider_name:
+        reuse = runtime_context.get_session_cache(("image-reuse",), copy_value=False)
+        if reuse is not None:
+            asset_items, restored = reuse.select(
+                provider_name,
+                article_id,
+                asset_items,
+                asset_dir,
+                runtime_context.artifact_store,
+            )
+            if not asset_items:
+                return {"assets": restored, "asset_failures": []}
     route_concurrency_cap = active_options.route_concurrency_cap
     if route_concurrency_cap is None and asset_execution_policy is not None:
         route_concurrency_cap = asset_execution_policy.asset_concurrency_cap
@@ -198,7 +211,7 @@ def download_assets(
         if is_admitted
     ]
     if not admitted_pairs:
-        return {"assets": [], "asset_failures": rejected_failures}
+        return {"assets": restored, "asset_failures": rejected_failures}
     asset_items = [pair[0] for pair in admitted_pairs]
     admitted_work_keys = [pair[1] for pair in admitted_pairs]
 
@@ -511,6 +524,7 @@ def download_assets(
                             copy.pop(key, None)
                     by_index[i] = copy
             collected[field] = [by_index[i] for i in sorted(by_index)]
+    collected["assets"].extend(restored)
     collected["asset_failures"].extend(rejected_failures)
     return collected
 

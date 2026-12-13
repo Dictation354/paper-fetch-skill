@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-from copy import deepcopy
 from dataclasses import asdict
 from functools import partial
 from typing import Any
@@ -13,7 +12,10 @@ from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html.assets.figures import _figure_assets_from_soup_node
 from ..extraction.html.assets.formulas import extract_formula_assets
-from ..extraction.html.assets.silverchair import promote_silverchair_srcset_originals
+from ..extraction.html.assets.silverchair import (
+    promote_silverchair_srcset_originals,
+    supplementary_file_controls,
+)
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.signals import HtmlExtractionFailure, detect_html_block
 from ..extraction.markdown_render.sections import (
@@ -295,16 +297,54 @@ def _mark_article_regions(root: Tag) -> None:
         zone["data-paper-fetch-section-kind"] = "supplementary"
 
 
+def _article_root(soup: BeautifulSoup) -> Tag | None:
+    return (
+        soup.select_one(".article-body")
+        or soup.select_one(ARTICLE_ROOTS)
+        or soup.select_one("article:not(figshare-widget article)")
+    )
+
+
+def _supplementary_controls(root: Tag) -> str:
+    controls = root.select(".widget-ArticleDataSupplements .dataSuppLink a[href]")
+    for anchor in controls:
+        anchor["data-paper-fetch-source"] = source_selector(anchor)
+    return "\n".join(
+        str(anchor)
+        for anchor in controls
+        if urlparse(str(anchor["href"])).scheme in {"", "https", "http"}
+    )
+
+
+def _supplementary_assets(controls: str, source_url: str) -> list[dict[str, str]]:
+    assets = extract_supplementary_assets(controls, source_url)
+    for asset in assets:
+        parsed = urlparse(asset["url"])
+        if parsed.hostname == "pubs.aip.org" and re.search(
+            r"/article-supplement/.+/zip/", parsed.path
+        ):
+            filename = parsed.path.rstrip("/").rsplit("/", 1)[-1]
+            asset["filename_hint"] = (
+                filename if filename.lower().endswith(".zip") else f"{filename}.zip"
+            )
+    return assets
+
+
+def extract_supplementary_index(html_text: str, source_url: str):
+    controls = _supplementary_controls(BeautifulSoup(html_text, choose_parser()))
+    return _supplementary_assets(
+        controls or supplementary_file_controls(html_text), source_url
+    )
+
+
 def extract_asset_html_scopes(root: Tag, *, source_url: str) -> tuple[str, str]:
+    supplements = _supplementary_controls(root)
     _remove_viewer_copies(root, source_url)
-    supplements = [
-        str(n) for n in root.select(".widget-ArticleDataSupplements .dataSuppLink")
-    ]
     _remove_controls(
         root,
         ".widget-ArticleDataSupplements, #articlefulltext_figshare figshare-widget",
     )
-    return str(root), "\n".join(supplements)
+    return str(root), supplements
 
 
 def scoped_asset_extractor(
@@ -314,10 +354,12 @@ def scoped_asset_extractor(
         return []
     if supplementary_html_text is None:
         page = BeautifulSoup(body_html_text, choose_parser())
-        if root := page.select_one(".article-body") or page.select_one(ARTICLE_ROOTS):
+        if root := _article_root(page):
             body_html_text, supplementary_html_text = extract_asset_html_scopes(
                 root, source_url=source_url
             )
+        else:
+            supplementary_html_text = _supplementary_controls(page) or body_html_text
     soup = BeautifulSoup(
         promote_silverchair_srcset_originals(body_html_text), choose_parser()
     )
@@ -344,35 +386,12 @@ def scoped_asset_extractor(
             assets.append(asset)
     assets.extend(extract_formula_assets(str(soup), source_url))
     if asset_profile == "all":
-        supplements = BeautifulSoup(
-            supplementary_html_text
-            if supplementary_html_text is not None
-            else body_html_text,
-            choose_parser(),
-        )
-        for anchor in supplements.select("a[href]"):
-            for asset in extract_supplementary_assets(str(anchor), source_url):
-                asset["anchor_key"] = source_selector(anchor)
-                parsed = urlparse(asset["url"])
-                if parsed.hostname == "pubs.aip.org" and re.search(
-                    r"/article-supplement/.+/zip/", parsed.path
-                ):
-                    filename = parsed.path.rstrip("/").rsplit("/", 1)[-1]
-                    asset["filename_hint"] = (
-                        filename
-                        if filename.lower().endswith(".zip")
-                        else f"{filename}.zip"
-                    )
-                assets.append(asset)
+        assets.extend(_supplementary_assets(supplementary_html_text, source_url))
     return assets
 
 
 def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
-    body = (
-        soup.select_one(".article-body")
-        or soup.select_one(ARTICLE_ROOTS)
-        or soup.select_one("article:not(figshare-widget article)")
-    )
+    body = _article_root(soup)
     if body is None:
         block = detect_html_block(
             soup.title.get_text(strip=True) if soup.title else "",
@@ -405,15 +424,8 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
                 render_source_sections(note, kind="front_matter", source_url=source_url)
             )
     _remove_viewer_copies(body, source_url)
-    asset_body, asset_supplement = extract_asset_html_scopes(
-        deepcopy(body), source_url=source_url
-    )
-    assets = scoped_asset_extractor(
-        asset_body,
-        source_url,
-        asset_profile="all",
-        supplementary_html_text=asset_supplement,
-    )
+    # The Markdown DOM already has resolved links. Read controls from the original page.
+    assets = scoped_asset_extractor(html_text, source_url, asset_profile="all")
     references = _extract_references(body, soup, source_url)
     keywords: list[str] = []
     for topics in body.select(

@@ -421,6 +421,10 @@ def browser_workflow_article_from_payload(
             client.name, content.route_name
         )
     article.quality.asset_failures = coerce_asset_failure_diagnostics(asset_failures)
+    if client.name == "ams" and route == "html" and asset_failures:
+        from .._ams_markdown import mark_unavailable_formulas
+
+        mark_unavailable_formulas(article, asset_failures)
     return article
 
 

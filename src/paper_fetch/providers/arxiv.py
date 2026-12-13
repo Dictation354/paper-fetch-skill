@@ -386,11 +386,7 @@ class ArxivClient(ProviderClient):
         started = time.monotonic()
         metadata_warnings = []
         ancillary = None
-        want_ancillary = (
-            context.asset_profile == "all"
-            and context.artifact_store is not None
-            and context.artifact_store.asset_download_dir is not None
-        )
+        want_ancillary = context.asset_profile == "all"
         try:
             abstract_metadata, abstract = self._read_abstract(browser, arxiv_id)
         except ProviderFailure as exc:
@@ -643,8 +639,11 @@ class ArxivClient(ProviderClient):
                 arxiv_id, ancillary["assets"], output_dir, context=context
             )
             result["assets"].extend(supplementary["assets"])
-            result["asset_failures"].extend(ancillary["asset_failures"])
             result["asset_failures"].extend(supplementary["asset_failures"])
+        if ancillary and (
+            asset_profile == "all" or "attached_supplementary" in content.diagnostics
+        ):
+            result["asset_failures"].extend(ancillary["asset_failures"])
         return result
 
     def to_article_model(

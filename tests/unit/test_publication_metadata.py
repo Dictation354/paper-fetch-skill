@@ -144,3 +144,36 @@ def test_same_title_original_and_correction_still_require_the_existing_margin():
     assert scored[0]["author_score"] == scored[1]["author_score"] == 0.5
     assert scored[0]["score"] - scored[1]["score"] < CONFIDENT_MARGIN_MIN
     assert [item["doi"] for item in scored] == [item["doi"] for item in candidates]
+
+
+@pytest.mark.parametrize("case", ["matched", "wrong_author", "wrong_year", "tie"])
+def test_mixed_title_requires_joint_evidence_and_existing_margin(monkeypatch, case):
+    from paper_fetch.resolve.query import resolve_query
+
+    title = "Wind increases leaf water use efficiency"
+    candidate = {
+        "doi": "10.1111/pce.12700",
+        "title": title,
+        "authors": ["Other"]
+        if case == "wrong_author"
+        else ["Stanislaus J. Schymanski"],
+        "publication_dates": [
+            {
+                "kind": "published_online",
+                "value": "2015" if case == "wrong_year" else "2016",
+                "source": "crossref",
+            }
+        ],
+    }
+    candidates = [candidate]
+    if case == "tie":
+        candidates.append({**candidate, "doi": "10.1111/pce.12701"})
+    monkeypatch.setattr(
+        CrossrefLookupClient,
+        "search_bibliographic_candidates",
+        lambda *a, **kw: candidates,
+    )
+    result = resolve_query(title + " Schymanski 2016")
+    assert result.doi == (candidate["doi"] if case == "matched" else None)
+    if case == "tie":
+        assert len(result.candidates) == 2

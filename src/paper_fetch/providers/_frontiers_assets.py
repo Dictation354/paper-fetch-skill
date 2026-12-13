@@ -458,8 +458,11 @@ def download_related_assets(
             )
         )
     if asset_profile == "all" and supplementary_assets:
-        supplementary_assets = self._resolve_supplementary_urls(
-            supplementary_assets, doi
+        inventory = content.diagnostics.get("attached_supplementary")
+        supplementary_assets = (
+            inventory["assets"]
+            if inventory is not None
+            else self._resolve_supplementary_urls(supplementary_assets, doi)
         )
         if content is not None:
             content = replace(

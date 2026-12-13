@@ -432,7 +432,9 @@ class IopClient(browser_workflow.BrowserWorkflowClient):
                 asset_profile=asset_profile,
             )
         index_failures: list[dict[str, Any]] = []
-        if asset_profile == "all":
+        if asset_profile == "all" and "attached_supplementary" in content.diagnostics:
+            assets.extend(content.diagnostics["attached_supplementary"]["assets"])
+        elif asset_profile == "all":
             index_urls = _iop_html.extract_supplementary_index_urls(
                 html_text,
                 raw_payload.content.source_url,

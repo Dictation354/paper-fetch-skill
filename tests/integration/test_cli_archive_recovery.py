@@ -245,9 +245,11 @@ def test_legacy_audited_paper_json_supplies_supplement_checksum(
                 str(tmp_path),
             ]
         )
-        == 0
+        == 1
     )
     receipt = json.loads(capsys.readouterr().out)
+    assert not receipt["target_satisfied"]
+    assert receipt["acceptance"]["has_fulltext"]
     manifest = Path(receipt["manifest_path"])
     record = json.loads(manifest.read_bytes())
     record["output_artifacts"] = [

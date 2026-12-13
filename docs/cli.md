@@ -25,7 +25,7 @@ paper-fetch resolve --query "paper title"
 paper-fetch check --query-file queries.txt --batch-concurrency 4
 ```
 
-标题解析先用 Crossref `query.bibliographic` 查询 5 条。没有唯一匹配时再用 `query.title` 查询最多 20 条，按规范化 DOI 去重并重新评分，仍有歧义时返回得分最高的 5 条。
+标题解析先用 Crossref `query.bibliographic` 查询 5 条。没有唯一匹配时再用 `query.title` 查询最多 20 条，按规范化 DOI 去重并重新评分，仍有歧义时返回得分最高的 5 条。对于 `Wind increases leaf water use efficiency Schymanski 2016` 这样的输入，候选元数据须同时印证题名、作者姓氏和年份才能按结构化信息评分。分差不足时仍返回候选。
 
 批量 `resolve` 和 `check` 的 `--batch-concurrency` 可设为 1–16，默认 4。
 
@@ -58,7 +58,7 @@ paper-fetch fetch --query "$doi" --format json --output article.json > receipt.j
 
 `status` 表示任务生命周期，`target_satisfied` 与退出码共用目标满足判断。`error` 无异常时为 null，有异常时投影 status、reason、provider、route、stage、http_status、retryable 及可用的 code，并脱敏。顶层原因码包含去重后的资产验收 issue/failure codes。
 
-完整 trace 和验收细节保存在 manifest 与诊断文件。完整正文落盘后，常规 `diagnostics.json` 保留 `body_path`、正文计数和验收信号。`--artifact-mode all` 同时保留脱敏后的 `body_metrics.text` 和 `body_metrics.abstract_text`。默认正文目标取得全文（包括降级全文）时退出 0。Springer 使用 `--asset-profile all` 时，退出 0 还需要随文材料通过验收。仅摘要、元数据或失败退出 1，并保留结果。参数错误退出 2。Springer 的受限交付可在同一 Markdown 中包含已核实的公开段落或附录，此时 `acceptance.has_fulltext` 为 `false`。正文截断标记不表示本地 reader 已读取的范围。
+完整 trace 和验收细节保存在 manifest 与诊断文件。完整正文落盘后，常规 `diagnostics.json` 保留 `body_path`、正文计数和验收信号。`--artifact-mode all` 同时保留脱敏后的 `body_metrics.text` 和 `body_metrics.abstract_text`。默认正文目标取得全文（包括降级全文）时退出 0。支持独立附件的来源使用 `--asset-profile all` 时，退出 0 还需要随文材料通过验收。仅摘要、元数据或失败退出 1，并保留结果。参数错误退出 2。Springer 的受限交付可在同一 Markdown 中包含已核实的公开段落或附录，此时 `acceptance.has_fulltext` 为 `false`。正文截断标记不表示本地 reader 已读取的范围。
 
 正文抓取尝试后仍无法取得书目证据时，元数据回退路径返回 `error.status=no_result` 和 `error.error_category=bibliographic_identity_unverified`。输入中的 DOI 保留在 `identity.expected_doi`，`identity.status` 为 `unavailable`，`acquisition` 为 `null`。来源尝试保留在逐篇 manifest 的 `trace` 中。
 
@@ -93,6 +93,8 @@ paper-fetch fetch --query-file dois.txt --output-dir ./papers --reuse-existing >
 ```
 
 `--reuse-existing` 仅用于指定 `--output-dir` 的正文任务，与 `--output`、`--manifest`、`--resume-run` 互斥。批量请求统一扫描一次归档。对可直接识别 DOI 的输入，选择请求参数相同、验收通过且未截断的原始交付，完整全文优先，同级优先最新。正文、索引、主文件和本地资产须通过文件校验。命中后跳过联网，生成本次 manifest 和回执，`resumed_from` 指向原始记录，正文和资产沿用原路径。无法直接确定 DOI、设置不同或校验失败时按普通抓取流程执行。需要刷新时省略 `--reuse-existing`。
+
+整篇未命中时，显式启用 `--reuse-existing` 的抓取可根据本次图片清单逐图复用。同目录的历史图须匹配 DOI 和版本、提供方、来源页面、图片身份和来源地址，并满足本次质量要求。核对索引、路径范围、大小和 SHA-256 后复制到新归档，仅下载缺项。仅因 `output_conflict` 失败的交付也可提供核验通过的图片。`images.json` 的逐图 `reused_from` 指向来源 manifest、资产 ID 和文件摘要，`failures` 保留本次失败原因及可用的响应状态。
 
 ## 批量抓取
 
@@ -157,6 +159,8 @@ paper-fetch fetch-assets --manifest /absolute/path/manifest.json --kind formula
 paper-fetch fetch-assets --query DOI --asset-url https://example.org/figure.png
 ```
 
+AMS 用 `fetch-assets --query` 时通过元数据定位官方 HTTPS 页面，在已授权浏览器中验证论文身份后发现图片。已有本地索引可直接用 `--manifest`。
+
 `--manifest` 与 `--query` 互斥。`--asset-id`、`--asset-url` 可重复，或使用 `--kind {formula,figure,table}`，三种选择器互斥。每个独立来源对象都有自己的稳定 ID，按论文身份、资产类型和来源键生成。同一 URL 可以对应多幅图。`--asset-id` 单选该对象，`--asset-url` 按来源顺序返回全部匹配对象，各项保留自己的图注、正文位置和下载结果。旧 manifest 中已有的 ID 仍可使用。`fetch-assets` 从 v3 manifest 恢复论文身份和已有图片索引。一次选择多图时，先复用本地文件，再将同篇缺图交给出版社下载器批量处理。默认文件保存在本次调用的系统临时目录，进程退出后仍可访问。用 `--output-dir` 指定存放位置。
 
 公式图、插图和表格图匹配到 `images.json` 中的资产后，该项带有 `body_positions`。每个 `{line, column}` 从 1 开始，指向落盘 Markdown 图片标记的起点。远程 URL 和改写后的本地链接均可匹配，重复出现时记录全部位置。按正文行范围选取已有 `asset_id`，再用原 manifest 补取。
@@ -178,7 +182,11 @@ paper-fetch fetch --target supplementary --query DOI --reuse-manifest /path/to/m
 
 独立获取附件、Source Data、Extended Data 或媒体。仅 `--target supplementary` 默认下载附件，三个抓取预设均使用 `asset_profile=all`、`artifact_mode=markdown-assets`，显式参数优先。随正文取材料用 `--asset-profile all`。独立附件任务可用 `--asset-profile none` 或 `--artifact-mode none` 仅索引。回执的 `acceptance.asset_summary.supplementary` 提供 `operation`（`index` 或 `download`）、发现状态和已落盘、失败、未归档数量。独立索引完成同篇发现且有材料时退出 0。下载需要完整归档才退出 0，部分归档仍交付文件和清单。
 
-Springer 正文使用 `--asset-profile all` 时同时验收正文和随文材料。可信空清单可满足随文材料目标。回退到正文 PDF 时复用已取得的同篇 HTML 发现材料，回执的 `supplementary_index_path` 指向独立清单。PDF 提取的 PNG 可从 `image_index_path` 查看各自的 `asset_id` 和正文行号，再用原 manifest 定向获取。
+支持独立附件的 [20 个来源](attached-supplementary.md) 在正文任务使用 `--asset-profile all` 时同时验收正文和随文材料。确认无附件或仅有排除的同行评议材料可通过。有附件时须完成同篇发现并归档全部文件。身份未确认、发现不完整、下载失败或文件缺失时，`target_satisfied=false`，退出 1，保留可读正文和已下载文件。显式 `--artifact-mode none` 仅验收发现。正文图片的额外严格要求仍由原选项控制。
+
+回执的 `supplementary_index_path` 指向 `supplementary.md`。随文验收见 `acceptance.asset_summary.supplementary`，对应 manifest 中的 `acceptance.asset.supplementary`。从 `diagnostic_paths` 找到 `diagnostics.json`，其中 `diagnostics.supplementary_files` 记录路径、来源地址哈希和文件 SHA-256，`diagnostics.supplementary_failures` 记录发现或下载失败。未提供随文验收字段的旧交付仍可用 `lookup` 读取，无法满足新的严格 `all` 请求或跳过相应批次项。
+
+Springer 回退到正文 PDF 时复用已取得的同篇 HTML 发现材料。PDF 提取的 PNG 可从 `image_index_path` 查看各自的 `asset_id` 和正文行号，再用原 manifest 定向获取。
 
 独立附件的文本进度显示 `scope=supplementary`。仅索引时显示发现数，下载时显示落盘数与发现数，有失败时另列失败数。
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 from typing import Any, cast
@@ -623,6 +624,13 @@ class BrowserWorkflowClient(ProviderClient):
             )
         except HtmlExtractionFailure:
             return empty_asset_results()
+        if asset_profile == "all" and "attached_supplementary" in content.diagnostics:
+            plan = replace(
+                plan,
+                supplementary_assets=content.diagnostics["attached_supplementary"][
+                    "assets"
+                ],
+            )
         if not plan.body_assets and not plan.supplementary_assets:
             return empty_asset_results()
 

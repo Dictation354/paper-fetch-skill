@@ -2354,7 +2354,8 @@ class CliTests(unittest.TestCase):
                 finally:
                     sys.argv = original_argv
 
-                self.assertEqual(exit_code, 0)
+                # The mock has no verified attachment inventory for strict all.
+                self.assertEqual(exit_code, int(asset_profile == "all"))
                 self.assertEqual(stderr.getvalue(), "")
                 self.assertEqual(captured["render"].asset_profile, asset_profile)
                 self.assertEqual(captured["strategy"].asset_profile, asset_profile)

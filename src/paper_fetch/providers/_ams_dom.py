@@ -9,7 +9,9 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..extraction.html.formula_rules import (
+    FORMULA_IMAGE_ATTRS,
     MATHML_SCRIPT_TYPES,
+    _candidate_urls,
     is_display_formula_node,
     mathml_element_from_html_node,
 )
@@ -60,20 +62,17 @@ AMS_INLINE_SKIP_ANCESTOR_TAGS = {"math", "script", "style", "table"}
 
 
 def prepare_source_images(container: Any, source_url: str) -> None:
-    """Resolve AMS table image renditions before their Markdown fallback forms."""
-    for node in container.select(".tableWrap img, .tableWrap a[href]"):
-        for attr in (
-            "src",
-            "data-src",
-            "data-image-src",
-            "data-full-size",
-            "data-fullsize",
-            "data-image-full",
-            "data-download-url",
-            "href",
-        ):
+    """Resolve image renditions before formula and object rendering."""
+    for node in container.select(
+        "img, .tableWrap a[href], .formula, inline-formula, .inline-formula"
+    ):
+        for attr in (*FORMULA_IMAGE_ATTRS, "href"):
             value = str(node.get(attr) or "")
-            if value.startswith("/view/"):
+            if value.startswith("/view/") or (
+                value
+                and not value.startswith("#")
+                and node.find_parent(class_="tableWrap") is None
+            ):
                 node[attr] = urljoin(source_url, value)
 
 
@@ -98,6 +97,16 @@ def _normalize_nested_sup_sub(container: Any) -> None:
 def _normalize_ams_formula_dom(container: Any) -> None:
     if not isinstance(container, Tag):
         return
+    for inline in container.select("inline-formula, .inline-formula"):
+        image = inline.find("img")
+        if image is not None and (latex := _render_ams_mathml_inline(inline)):
+            expression = inline.find("math")
+            if expression is not None:
+                image.decompose()
+            else:
+                replacement = Tag(name="span", attrs={"data-paper-fetch-markdown": "1"})
+                replacement.string = latex
+                image.replace_with(replacement)
     for node in list(container.select("div.formula")):
         if not isinstance(node, Tag):
             continue
@@ -526,13 +535,21 @@ def _normalize_ams_inline_markup_nodes(container: Any) -> None:
 
 def _remove_ams_popover_rendition(obj: Tag, source_url: str, target: str) -> None:
     url = urljoin(source_url, target)
+    aliases = {url}
+    # Some AMS popovers attach "/view" directly to the source filename.
+    # Only the same figure's explicit download can establish that alias.
+    for link in obj.select("li.download-figure a[download][href], a[download][href]"):
+        filename = str(link["download"])
+        direct = urljoin(source_url, link["href"])
+        if filename and urlsplit(direct).path.rsplit("/", 1)[-1] == filename:
+            aliases.update((direct, urljoin(source_url, "/view" + filename)))
     for viewer in obj.select(
         ".image-wrapper > [data-popover], pf-box.figure-popover, pf-box.table-popover"
     ):
         viewer.name = "div"
         for rendition in viewer.select("img"):
             src = rendition.get("data-image-src") or rendition.get("src")
-            if src and urljoin(source_url, src) == url:
+            if src and urljoin(source_url, src) in aliases:
                 rendition.decompose()
             elif src:
                 rendition["src"] = urljoin(source_url, src)
@@ -570,6 +587,7 @@ def _normalize_ams_asset_nodes(container: Any, source_url: str) -> None:
                 inline_image["data-src"] = lazy_src
             if full_size_href:
                 inline_image["data-full-size"] = full_size_href
+            if full_size_href or node.select_one("a[download][href]"):
                 _remove_ams_popover_rendition(node, source_url, full_size_href)
         for image in node.find_all("img"):
             if not isinstance(image, Tag):
@@ -652,8 +670,26 @@ def _normalize_ams_dom(
         for child in list(continuation.contents):
             paragraph.append(child.extract())
         continuation.decompose()
+    prepare_source_images(container, source_url)
     _normalize_nested_sup_sub(container)
     _normalize_ams_formula_dom(container)
+    for formula in container.select(
+        "inline-formula, .inline-formula, div.formula, .disp-formula"
+    ):
+        if html_formula_latex_from_node(formula) or formula.find("math"):
+            continue
+        for image in formula.select("img"):
+            urls = list(
+                dict.fromkeys(
+                    url
+                    for candidate in _candidate_urls(image)
+                    if urlsplit(url := urljoin(source_url, candidate)).scheme
+                    in {"http", "https"}
+                    and urlsplit(url).path != "/skin/site/img/Blank.svg"
+                )
+            )
+            if len(urls) > 1:
+                image["data-ams-formula-urls"] = " ".join(urls)
     if not source_sections:
         _normalize_ams_figure_captions(container)
     _normalize_ams_table_captions(container)

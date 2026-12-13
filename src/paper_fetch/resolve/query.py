@@ -809,6 +809,17 @@ def resolve_query(
             confidence=1.0,
         )
 
+    mixed = None
+    if not request.is_structured:
+        match = re.fullmatch(
+            r"(.+?)\s+([^\W\d_][^\W\d_'-]*(?:[-'][^\W\d_]+)*)\s+((?:19|20)\d{2})",
+            normalized_query,
+        )
+        if match:
+            mixed = StructuredResolveRequest(
+                title=match[1], authors=(match[2],), year=int(match[3])
+            )
+
     candidates: list[CrossrefMetadata] = []
     seen_dois: set[str] = set()
     for title_only, rows in ((False, 5), (True, 20)):
@@ -816,7 +827,9 @@ def resolve_query(
             context.raise_if_cancelled()
         try:
             results = crossref.search_bibliographic_candidates(
-                normalized_query, rows=rows, title_only=title_only
+                mixed.lookup_query if mixed and title_only else normalized_query,
+                rows=rows,
+                title_only=title_only,
             )
         except ProviderFailure:
             if not candidates:
@@ -830,6 +843,17 @@ def resolve_query(
             candidates.append(item)
         scored = score_candidates(request, candidates)
         selected = select_formal_publication_candidate(scored)
+        if mixed and scored:
+            ranked = score_candidates(mixed, candidates)
+            best = select_formal_publication_candidate(ranked) or ranked[0]
+            if (
+                best["title_score"] >= CONFIDENT_SCORE_MIN
+                and best["title_score"] > scored[0]["title_score"]
+            ):
+                if not best["author_score"] or best["year_score"] != 1:
+                    continue
+                scored = ranked
+                selected = select_formal_publication_candidate(scored)
         if selected is not None or is_confident_top_candidate(scored):
             top_one = selected or scored[0]
             return ResolvedQuery(

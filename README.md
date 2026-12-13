@@ -207,7 +207,7 @@ paper-fetch fetch \
   --output-dir ./papers
 ```
 
-只需要补充附件、Source Data、Extended Data 或多媒体时，使用 `--target supplementary`（默认启用 `asset_profile=all` 与 `artifact_mode=markdown-assets`），无需先取得正文，也不下载正文 PDF。随正文一并获取补充材料则保持默认 `--target paper` 并传 `--asset-profile all`，详见 [独立补充材料任务](docs/cli.md#独立补充材料任务)。
+只需要补充附件、Source Data、Extended Data 或多媒体时，使用 `--target supplementary`（默认启用 `asset_profile=all` 与 `artifact_mode=markdown-assets`），无需先取得正文，也不下载正文 PDF。随正文一并获取补充材料则保持默认 `--target paper` 并传 `--asset-profile all`，支持独立附件的来源需要同时通过随文验收。可从回执的 `supplementary_index_path` 查看清单，附件未齐时保留已有交付并退出 1。详见 [独立补充材料任务](docs/cli.md#独立补充材料任务)。
 
 > **实时进度与协作取消**：CLI 默认在终端 `stderr` 显示文本进度；可通过 `--progress text|jsonl|none` 显式控制，或使用 `--progress jsonl --control-stdin` 按 `run_id/index` 发起单篇/整批机器取消，详见 [`docs/cli.md`](docs/cli.md#实时进度与机器取消)。
 

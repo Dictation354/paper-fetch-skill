@@ -50,6 +50,9 @@ class IeeeLandingAttempt:
     acquisition_source: str = "direct_http"
     browser_context_seed: Mapping[str, Any] = field(default_factory=dict)
     diagnostics: Mapping[str, Any] = field(default_factory=dict)
+    supplementary_index: RawFulltextPayload | None = field(
+        default=None, repr=False, compare=False
+    )
     partial_html: list[RawFulltextPayload] = field(
         default_factory=list, repr=False, compare=False
     )

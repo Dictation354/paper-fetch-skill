@@ -35,9 +35,9 @@ paper-fetch fetch --query-file dois.txt --output-dir ./papers --reuse-existing >
 | 仅获取附件索引 | `--target supplementary --asset-profile none` |
 | 额外保存原始来源 | `--artifact-mode all` |
 
-同一 DOI 同时需要正文和附件时，优先用 `--asset-profile all` 一次获取。需要独立目录、独立验收或补取附件时，再单独调用 `--target supplementary`。
+同一 DOI 同时需要正文和附件时，优先用 `--asset-profile all` 一次获取。对支持独立附件的来源，分别读取 `acceptance.has_fulltext` 和 `acceptance.asset_summary.supplementary`，按 `supplementary_index_path` 查看清单。附件不齐时仍可保留正文，整项退出 1。需要独立目录、独立验收或补取附件时，再单独调用 `--target supplementary`。
 
-`--reuse-existing` 命中后用 `resumed_from` 标明来源。普通 `fetch` 先抓取，更高等级的历史全文通过校验后可回退交付，详见 `archive_fallback`。
+`--reuse-existing` 整篇命中后用 `resumed_from` 标明来源。未命中时还可核验同目录的历史图片，查看图片索引中的 `reused_from` 与 `failures`。普通 `fetch` 先抓取，更高等级的历史全文通过校验后可回退交付，详见 `archive_fallback`。
 
 v2 回执的 `body_path`、`section_index_path`、`image_index_path` 和 `manifest_path` 指向落盘产物。验收范围见 `acceptance` 和 `content_kind`，交付成功见 `target_satisfied`。正文交付成功（含降级全文与历史回退）退出 0，仅摘要、元数据或失败退出 1，参数错误退出 2。
 

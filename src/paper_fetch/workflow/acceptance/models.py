@@ -170,10 +170,15 @@ class SupplementaryAcceptance(_AcceptanceModel):
         return (
             self.identity_verified
             and self.discovery_complete
+            and self.discovery_status != "incomplete"
             and (allow_empty or self.discovered > 0)
             and (
                 self.operation == "index"
-                or (self.failed == 0 and self.not_archived == 0)
+                or (
+                    self.failed == 0
+                    and self.not_archived == 0
+                    and self.local == self.discovered
+                )
             )
         )
 

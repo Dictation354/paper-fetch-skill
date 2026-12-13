@@ -1,16 +1,19 @@
 from __future__ import annotations
 
 import re
+from io import BytesIO
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
+from zipfile import ZipFile
 
+import pytest
 from bs4 import BeautifulSoup
 
 from tests.golden_corpus import (
     build_article_from_fixture,
     golden_corpus_fixture_for_doi,
 )
-from tests.golden_criteria import golden_criteria_asset
+from tests.golden_criteria import golden_criteria_asset, golden_criteria_dir_for_doi
 from tests.support.reviewed_publisher_content import _words
 
 AIP_STRUCTURE_DOI = "10.1063/5.0129134"
@@ -20,6 +23,127 @@ AIP_STRUCTURE_LANDING = (
 )
 AIP_TABLE_FORMULA_DOI = "10.1063/5.0188905"
 REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.mark.parametrize(
+    "archive,success",
+    [
+        ("original.html", True),
+        ("acquisition/known-gaps-2026-09-16/000-browser_rendered_dom.html", True),
+        ("acquisition/primary-refresh-2026-11-29/original.html", True),
+        ("acquisition/primary-refresh-2026-11-29/original.html", False),
+    ],
+)
+def test_aip_supplement_download_merges_with_article_control(
+    archive, success, tmp_path, monkeypatch
+):
+    from paper_fetch.models.codec import envelope_from_payload
+    from paper_fetch.providers.aip import AipClient
+    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+    from paper_fetch.tracing import fulltext_event
+    from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+    from tests.support.reviewed_block_provider_paths import _fetch_through_service
+
+    fixture = golden_corpus_fixture_for_doi(AIP_STRUCTURE_DOI)
+    folder = golden_criteria_dir_for_doi(fixture.doi)
+    html = (folder / archive).read_text()
+    source = BeautifulSoup(html, "lxml")
+    (control,) = source.select(".widget-ArticleDataSupplements .dataSuppLink a[href]")
+    url = urljoin(fixture.source_url, control["href"])
+    responses = {}
+    for image in source.select(".fig-section .graphic-wrap img"):
+        preview = image["src"]
+        path = folder / "body_assets" / Path(urlsplit(preview).path).name
+        responses[preview] = http_response(preview, path.read_bytes(), "image/jpeg")
+    # Replay the original HTML and archived previews. Only the ZIP is synthetic.
+    if success:
+        data = BytesIO()
+        with ZipFile(data, "w") as package:
+            package.writestr("supplement.txt", b"simulated attachment\n" * 128)
+        responses[url] = http_response(url, data.getvalue(), "application/zip")
+    transport = FixtureHtmlTransport(responses)
+    client = AipClient(transport, {})
+    metadata = {
+        "doi": fixture.doi,
+        "title": fixture.title,
+        "landing_page_url": fixture.source_url,
+    }
+    text, extraction = client.extract_markdown(
+        html, fixture.source_url, metadata=metadata
+    )
+    (extracted,) = [
+        a for a in extraction["extracted_assets"] if a["kind"] == "supplementary"
+    ]
+    assert source.select_one(extracted["anchor_key"]) is control
+    assert extracted["source_href"] == control["href"]
+    raw = RawFulltextPayload(
+        provider="aip",
+        content=ProviderContent(
+            route_kind="html",
+            route_name="browser_html",
+            source_url=fixture.source_url,
+            content_type="text/html",
+            body=html.encode(),
+            markdown_text=text,
+            diagnostics={
+                "extraction": extraction,
+                "availability_diagnostics": extraction["availability_diagnostics"],
+            },
+        ),
+        trace=[fulltext_event("aip", "ok", route="html")],
+    )
+    monkeypatch.setattr(client, "fetch_raw_fulltext", lambda *a, **kw: raw)
+    monkeypatch.setattr(client, "_direct_http_asset_mode", lambda _: True)
+    result = _fetch_through_service(
+        client,
+        fixture,
+        metadata,
+        output_dir=tmp_path,
+        asset_profile="all",
+    )
+    envelope = envelope_from_payload(result.to_dict())
+    article = envelope.article
+    report = evaluate_fetch_acceptance(
+        envelope, asset_profile="all", expected_doi=fixture.doi
+    )
+    markdown = article.to_ai_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text"
+    )
+    assert len(article.assets) == 5
+    figures = [a for a in article.assets if a.kind == "figure"]
+    assert [a.anchor_key for a in figures] == [f"f{i}:image-1" for i in range(1, 5)]
+    for i, figure in enumerate(figures, 1):
+        assert markdown.count(f"![Figure {i}]({figure.path})") == 1
+    (asset,) = [a for a in article.assets if a.kind == "supplementary"]
+    (indexed,) = envelope.supplementary.assets
+    assert asset.anchor_key == indexed["anchor_key"] == extracted["anchor_key"]
+    assert asset.source_href == indexed["source_href"] == control["href"]
+    assert asset.original_url == url
+    assert sum(call["url"] == url for call in transport.calls) == 1
+    assert (
+        f"See the [supplementary material]({asset.path or url}) for Figs. S1–S4"
+        in markdown
+    )
+    if success:
+        path = Path(asset.path)
+        assert path.name == "125205_1_epaps.zip"
+        assert path.read_bytes() == data.getvalue()
+        label = control.get_text(" ", strip=True)
+        assert markdown.count(f"[{label}]({asset.path})") == 1
+        assert url not in markdown
+        assert not article.quality.asset_failures
+        assert report.asset.supplementary.failed == 0
+        assert report.asset.local == report.asset.discovered == 5
+        assert "missing_path" not in report.asset.failure_codes
+        assert report.overall == "complete", report
+    else:
+        assert not asset.path
+        (failure,) = article.quality.asset_failures
+        assert failure["status"] == 404 and failure["source_url"] == url
+        assert failure["anchor_key"] == asset.anchor_key
+        assert report.asset.supplementary.failed == 1
+        assert report.overall == "degraded"
 
 
 def test_real_aip_ion_pump_figure_identity_and_caption() -> None:

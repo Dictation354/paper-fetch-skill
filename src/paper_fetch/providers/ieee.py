@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import tempfile
 from collections.abc import Mapping
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -96,6 +96,7 @@ from ._waterfall import (
 from .base import (
     ProviderArtifacts,
     ProviderClient,
+    ProviderContent,
     ProviderFailure,
     ProviderStatusResult,
     build_provider_status_check,
@@ -227,6 +228,8 @@ class IeeeClient(ProviderClient):
     def _fetch_multimedia_assets(
         self, landing_attempt: ieee_metadata.IeeeLandingAttempt
     ) -> list[dict[str, str]]:
+        if landing_attempt.supplementary_index is not None:
+            return landing_attempt.supplementary_index.content.extracted_assets
         if not landing_attempt.article_number:
             return []
         document_url = self._document_url(landing_attempt.article_number)
@@ -594,6 +597,34 @@ class IeeeClient(ProviderClient):
         landing_attempt = self._fetch_landing_attempt(
             doi, metadata, context=runtime_context
         )
+        if runtime_context.asset_profile == "all":
+            from .supplementary import _ieee_index
+
+            try:
+                index = _ieee_index(
+                    self, doi, metadata, runtime_context, landing_attempt
+                )
+            except ProviderFailure as exc:
+                index = _RawFulltextPayload(
+                    provider=self.name,
+                    content=ProviderContent(
+                        route_kind="html",
+                        source_url=landing_attempt.response_url,
+                        content_type="text/html",
+                        body=b"",
+                        diagnostics={
+                            "supplementary_identity_verified": False,
+                            "supplementary_discovery_failures": [
+                                {
+                                    "kind": "supplementary",
+                                    "reason": exc.code,
+                                    "message": exc.message,
+                                }
+                            ],
+                        },
+                    ),
+                )
+            landing_attempt = replace(landing_attempt, supplementary_index=index)
         pdf_failure_diagnostics: dict[str, Any] | None = None
 
         def run_browser_html(state: ProviderWaterfallState) -> _RawFulltextPayload:
@@ -681,7 +712,7 @@ class IeeeClient(ProviderClient):
                 ],
             )
 
-        return run_provider_waterfall(
+        payload = run_provider_waterfall(
             [
                 ProviderWaterfallStep(
                     label="html",
@@ -735,6 +766,13 @@ class IeeeClient(ProviderClient):
             client=self,
             final_failure_factory=final_failure,
         )
+        if landing_attempt.supplementary_index is not None:
+            runtime_context.set_session_cache(
+                ("ieee-supplementary", doi),
+                landing_attempt.supplementary_index,
+                copy_value=False,
+            )
+        return payload
 
     def html_to_markdown(
         self,

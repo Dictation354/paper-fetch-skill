@@ -5,7 +5,7 @@ Unix 离线安装的默认入口为 `~/.local/bin/paper-fetch`。各命令的 `-
 ## 正文与材料
 
 - 保存回执用 `paper-fetch fetch --query DOI --output-dir DIR > receipt.json`。导出结构化论文用 `--format json --output article.json`。两种情况下 stdout 都是回执。
-- `fetch --reuse-existing --output-dir DIR` 适用于单篇或批量正文。可直接确定 DOI、请求设置相同且归档校验通过时跳过联网，否则正常抓取。需要重新下载时省略该选项。它与 `--output`、`--manifest`、`--resume-run` 互斥。
+- `fetch --reuse-existing --output-dir DIR` 适用于单篇或批量正文。可直接确定 DOI、请求设置相同且归档校验通过时跳过联网，未命中时按本次发现的图片核验同目录的历史文件，合格图片会复制到本次归档。需要重新下载时省略该选项。它与 `--output`、`--manifest`、`--resume-run` 互斥。
 - `fetch --query QUERY` 用于单篇。单篇 `--output FILE` 导出本次抓取并返回回执，`--output -` 将本次正文写到 stdout。`--format {markdown,json,both}` 选择主输出格式。
 - `--output-dir DIR` 指定持久目录。`--include-refs {none,top10,all}` 和 `--max-tokens {full_text,N}` 控制渲染。`--save-markdown` 另存 Markdown。`--overwrite` 授权覆盖有冲突的输出。
 - `--asset-profile {none,body,all}` 控制资产范围。`--artifact-mode {none,markdown-assets,all}` 控制随文资产及原始产物落盘。`--require-local-body-assets` 与 `--require-full-size-body-assets` 启用正文资产验收。

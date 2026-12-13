@@ -278,6 +278,23 @@ def _resolve_candidate_loop(
             full_size_url=loop_state.full_size_url,
         )
 
+    def record_formula_candidates(attempt):
+        if request_context.provider_name != "ams" or asset.get("kind") != "formula":
+            return
+        diagnostic = attempt.failure.diagnostic
+        diagnostic["formula_urls"] = asset.get("formula_urls") or [asset["url"]]
+        previous = loop_state.last_attempt
+        if previous and previous.failure:
+            prior = previous.failure.diagnostic
+            diagnostic["candidate_failures"] = [
+                *prior.get("candidate_failures", []),
+                {
+                    k: prior[k]
+                    for k in ("source_url", "reason", "status", "recovery_attempts")
+                    if k in prior
+                },
+            ]
+
     materialized_candidates = list(initial_candidates)
     for candidate_index, candidate_url in _iter_staged_candidates(
         kind,
@@ -354,6 +371,7 @@ def _resolve_candidate_loop(
             )
         except RequestFailure as exc:
             failed_attempt = request_failure_attempt(kind, asset, candidate, exc)
+            record_formula_candidates(failed_attempt)
             recovery_allowed = browser_asset_recovery_allowed(
                 status=exc.status_code,
                 content_type=header_value(exc.headers, "content-type"),
@@ -426,6 +444,7 @@ def _resolve_candidate_loop(
                 candidate_url,
                 block_reason,
             )
+            record_formula_candidates(failed_attempt)
             recovery_allowed = browser_asset_recovery_allowed(
                 status=int(response.get("status_code") or 0) or None,
                 content_type=content_type,

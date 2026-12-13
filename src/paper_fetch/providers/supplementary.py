@@ -1,4 +1,4 @@
-"""Supplementary-only acquisition, without body extraction or PDF fallback."""
+"""Publisher attachment inventories and downloads for both fetch targets."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
 from time import monotonic
-from typing import Any
+from typing import Any, Literal
 
 from bs4 import BeautifulSoup
 
@@ -140,17 +140,15 @@ def _html_assets(client, html_text, source_url, context):
         assets = _supplementary_assets(
             BeautifulSoup(html_text, choose_parser()), source_url
         )
-    elif client.name in {"aip", "acs", "royalsocietypublishing", "rsc"}:
-        from ..extraction.html.assets.silverchair import supplementary_file_controls
-        from ._aip_html import scoped_asset_extractor as aip_assets
+    elif client.name == "aip":
+        from ._aip_html import extract_supplementary_index
 
-        controls = supplementary_file_controls(html_text)
-        assets = (
-            aip_assets(
-                "", source_url, asset_profile="all", supplementary_html_text=controls
-            )
-            if client.name == "aip"
-            else extract_supplementary_assets(controls, source_url)
+        assets = extract_supplementary_index(html_text, source_url)
+    elif client.name in {"acs", "royalsocietypublishing", "rsc"}:
+        from ..extraction.html.assets.silverchair import supplementary_file_controls
+
+        assets = extract_supplementary_assets(
+            supplementary_file_controls(html_text), source_url
         )
     elif client.name == "tandf":
         from ._tandf_html import _extract_tandf_supplementary_assets
@@ -249,9 +247,8 @@ def _fetch_browser_index(
         deps = browser_runtime
         runtime = deps.load_runtime_config(client.env, provider=client.name, doi=doi)
         options = BrowserHtmlFetchOptions(supplementary_index=True)
-    deps.ensure_runtime_ready(runtime)
-
     try:
+        deps.ensure_runtime_ready(runtime)
         return deps.fetch_html_with_browser(
             candidates,
             publisher=client.name,
@@ -294,19 +291,30 @@ def _browser_index(client, doi, metadata, context, *, download=False):
             browser_context_seed=dict(result.browser_context_seed or {}),
         ),
     )
-    if client.name == "iop":
-        from ._iop_html import extract_supplementary_index_urls
-
-        urls = extract_supplementary_index_urls(result.html, result.final_url, doi=doi)
-        assets, failures = client._resolve_supplementary_data_assets(
-            doi, raw, urls, context=context
-        )
-        raw.content.diagnostics["supplementary_index_urls"] = urls
-    else:
-        assets, failures = _html_assets(client, result.html, result.final_url, context)
+    assets, failures = _page_materials(client, doi, raw, result.html, context)
     raw.content.extracted_assets.extend(assets)
     raw.content.diagnostics["supplementary_discovery_failures"] = failures
     return raw
+
+
+def _page_materials(client, doi, raw, html, context):
+    url = raw.content.source_url
+    if client.name == "iop":
+        from ._iop_html import extract_supplementary_index_urls
+
+        urls = extract_supplementary_index_urls(html, url, doi=doi)
+        raw.content.diagnostics["supplementary_index_urls"] = urls
+        return client._resolve_supplementary_data_assets(
+            doi, raw, urls, context=context
+        )
+    if client.name == "elsevier":
+        from ._elsevier_html import extract_assets
+
+        _, assets = split_body_and_supplementary_assets(
+            extract_assets(html, url, asset_profile="all")
+        )
+        return assets, []
+    return _html_assets(client, html, url, context)
 
 
 def _xml_candidates(client, doi, metadata):
@@ -330,6 +338,25 @@ def _xml_candidates(client, doi, metadata):
     if client.name == "elsevier":
         return [client._official_article_url(doi)]
     return []
+
+
+def _elsevier_materials(body, root):
+    from .elsevier import extract_elsevier_asset_references
+
+    return [
+        {
+            **ref,
+            "kind": "supplementary",
+            "section": "supplementary",
+            "heading": ref.get("filename_hint")
+            or ref.get("source_ref")
+            or "Supplementary Material",
+            "url": ref.get("source_url"),
+            "download_url": ref.get("source_url"),
+        }
+        for ref in extract_elsevier_asset_references(body, xml_root=root)
+        if ref.get("asset_type") == "supplementary"
+    ]
 
 
 def _xml_index(client, doi, metadata, context):
@@ -370,28 +397,13 @@ def _xml_index(client, doi, metadata, context):
         source_url = str(response.get("url") or url)
         observed = extract_jats_metadata(root, source_url=source_url)
         if client.name == "elsevier":
-            from .elsevier import extract_elsevier_asset_references
-
             # Elsevier XML uses dc:identifier, rather than the JATS article-id.
             observed = {}
             for node in root.iter():
                 if str(node.tag).endswith("}doi") or str(node.tag) == "doi":
                     observed["doi"] = normalize_text(node.text)
                     break
-            assets = [
-                {
-                    **ref,
-                    "kind": "supplementary",
-                    "section": "supplementary",
-                    "heading": ref.get("filename_hint")
-                    or ref.get("source_ref")
-                    or "Supplementary Material",
-                    "url": ref.get("source_url"),
-                    "download_url": ref.get("source_url"),
-                }
-                for ref in extract_elsevier_asset_references(body, xml_root=root)
-                if ref.get("asset_type") == "supplementary"
-            ]
+            assets = _elsevier_materials(body, root)
         else:
             assets = _supplementary_entries(root, source_url)
         _verify_identity(
@@ -428,11 +440,12 @@ def _xml_index(client, doi, metadata, context):
     return None
 
 
-def _ieee_index(client, doi, metadata, context):
+def _ieee_index(client, doi, metadata, context, attempt=None):
     from ._ieee_supplementary import fetch_ieee_multimedia_assets
     from ._ieee_url import _article_number_from_metadata, _article_number_from_url
 
-    attempt = client._fetch_landing_attempt(doi, metadata, context=context)
+    if attempt is None:
+        attempt = client._fetch_landing_attempt(doi, metadata, context=context)
     observed = parse_html_metadata(attempt.html_text, attempt.response_url)
     _verify_identity(
         metadata,
@@ -723,7 +736,9 @@ def _inventory_status(assets, failures):
     return "incomplete" if failures else "complete" if assets else "empty"
 
 
-def supplementary_result_from_index(raw: RawFulltextPayload) -> SupplementaryResult:
+def supplementary_result_from_index(
+    raw: RawFulltextPayload, *, attached: bool = False
+) -> SupplementaryResult:
     assets = merge_assets_by_identity(
         [
             {
@@ -737,10 +752,11 @@ def supplementary_result_from_index(raw: RawFulltextPayload) -> SupplementaryRes
     discovery_failures = raw.content.diagnostics.get(
         "supplementary_discovery_failures", []
     )
+    separate_discovery = attached or raw.provider == "springer"
     result = SupplementaryResult(
         assets=assets,
-        asset_failures=discovery_failures if raw.provider != "springer" else [],
-        discovery_failures=discovery_failures if raw.provider == "springer" else [],
+        asset_failures=[] if separate_discovery else discovery_failures,
+        discovery_failures=discovery_failures if separate_discovery else [],
         discovery_complete=not discovery_failures,
         discovery_status=raw.content.diagnostics.get(
             "supplementary_discovery_status",
@@ -778,6 +794,152 @@ def finalize_supplementary_archive(result, downloaded, *, reused=()):
     result.asset_failures.extend(downloaded.get("asset_failures", []))
 
 
+def _attached_index(client, doi, metadata, raw, context):
+    content = raw.content
+    url = content.source_url
+    failures = []
+    verified = content.diagnostics.get("identity", {}).get("status") == "match"
+    if client.name == "arxiv":
+        discovery = content.diagnostics["arxiv_ancillary"]
+        assets = discovery["assets"]
+        failures = discovery["asset_failures"]
+        verified = not failures
+        url = canonical_arxiv_abs_url(
+            arxiv_id_from_query(
+                str((content.merged_metadata or {}).get("arxiv_id") or doi)
+            )
+        )
+    elif "html" in content.content_type.lower():
+        html = decode_html(content.body, content_type=content.content_type)
+        observed = parse_html_metadata(html, url)
+        identity = validate_extracted_identity(metadata, {}, observed)
+        if identity.mismatch or (not verified and identity.status != "match"):
+            _verify_identity(metadata, observed)
+        verified = True
+        assets, failures = _page_materials(client, doi, raw, html, context)
+    else:
+        _, assets = split_body_and_supplementary_assets(content.extracted_assets)
+        if client.name == "elsevier":
+            from ._elsevier_xml import elsevier_xml_root_from_payload
+
+            root = elsevier_xml_root_from_payload(
+                content.body, context=context, source_url=url
+            )
+            assets = _elsevier_materials(content.body, root)
+        elif client.name == "plos":
+            from .plos import _normalize_plos_supplementary_assets
+
+            assets = _normalize_plos_supplementary_assets(assets)
+        elif client.name == "frontiers" and verified:
+            assets = client._resolve_supplementary_urls(assets, doi)
+            failures = [
+                {
+                    "kind": "supplementary",
+                    "reason": "supplementary_url_unresolved",
+                    "source_href": a.get("source_href"),
+                    "message": a.get("not_archived_reason"),
+                }
+                for a in assets
+                if a.get("archive_state") == "not_archived"
+            ]
+    if not verified and not failures:
+        failures = [{"kind": "supplementary", "reason": "identity_unverified"}]
+    return RawFulltextPayload(
+        provider=client.name,
+        content=replace(
+            content,
+            source_url=url,
+            extracted_assets=assets,
+            diagnostics={
+                "supplementary_identity_verified": verified,
+                "supplementary_discovery_failures": failures,
+                "supplementary_index_urls": content.diagnostics.get(
+                    "supplementary_index_urls", []
+                ),
+            },
+        ),
+    )
+
+
+def attached_supplementary(client, doi, metadata, raw, output_dir, context):
+    """Use the verified article and its provider-owned index before scheduling files."""
+    metadata = {**metadata, "doi": doi}
+    operation: Literal["download", "index"] = (
+        "download" if output_dir is not None else "index"
+    )
+    index = None
+    if client.name == "ieee":
+        index = context.get_session_cache(("ieee-supplementary", doi), copy_value=False)
+    try:
+        if (
+            "pdf" in raw.content.content_type.lower() and client.name != "arxiv"
+        ) or client.name == "springer":
+            result, _ = fetch_provider_supplementary(
+                client, doi, metadata, output_dir, context=context, index=index
+            )
+            return result
+        if index is None:
+            index = _attached_index(client, doi, metadata, raw, context)
+        result = supplementary_result_from_index(index, attached=True)
+        result.operation = operation
+        return result
+    except (
+        ProviderFailure,
+        RequestFailure,
+        HtmlExtractionFailure,
+        XmlParseFailure,
+    ) as exc:
+        return SupplementaryResult(
+            operation=operation,
+            discovery_status="incomplete",
+            discovery_failures=[
+                {
+                    "kind": "supplementary",
+                    "reason": getattr(exc, "code", None)
+                    or getattr(exc, "reason", None)
+                    or "supplementary_discovery_failed",
+                    "message": str(exc),
+                }
+            ],
+            source_urls=[raw.content.source_url],
+        )
+
+
+def finish_attached_supplementary(client, result, downloaded_assets, failures):
+    if client.name == "iop":
+        from .iop import _redact_iop_supplementary_urls
+
+        result.assets = _redact_iop_supplementary_urls(result.assets)
+        result.discovery_failures = _redact_iop_supplementary_urls(
+            result.discovery_failures
+        )
+    if result.operation == "download":
+        _, downloaded = split_body_and_supplementary_assets(downloaded_assets)
+        _, failed = split_body_and_supplementary_assets(failures)
+        finalize_supplementary_archive(
+            result,
+            {
+                "assets": downloaded,
+                "asset_failures": [
+                    f for f in failed if f not in result.discovery_failures
+                ],
+            },
+        )
+        failed_urls = {html_asset_identity_key(f) for f in result.asset_failures}
+        for asset in result.assets:
+            if (
+                not asset.get("path")
+                and html_asset_identity_key(asset) not in failed_urls
+            ):
+                result.asset_failures.append(
+                    {
+                        "kind": "supplementary",
+                        "reason": "asset_not_archived",
+                        "source_url": html_asset_identity_key(asset),
+                    }
+                )
+
+
 def fetch_provider_supplementary(
     client: Any,
     doi: str,
@@ -785,6 +947,7 @@ def fetch_provider_supplementary(
     output_dir: Path | None,
     *,
     context: RuntimeContext,
+    index: RawFulltextPayload | None = None,
 ):
     """Return materials and index provenance; never construct an ArticleModel."""
     from .browser_workflow.client import BrowserWorkflowClient
@@ -836,7 +999,7 @@ def fetch_provider_supplementary(
         try:
             if client.name == "springer":
                 context.report_progress("stage", stage="supplementary_discovery")
-            raw = (
+            raw = index or (
                 _browser_index(
                     client,
                     doi,
@@ -876,7 +1039,7 @@ def fetch_provider_supplementary(
         acquisition = AcquisitionProvenance(
             provider=client.name,
             route="supplementary",
-            representation=raw.content.route_kind,
+            representation="xml" if raw.content.route_kind == "xml" else "html",
             transport="browser"
             if browser_index_client
             or springer_browser_used

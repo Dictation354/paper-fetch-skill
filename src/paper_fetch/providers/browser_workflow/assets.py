@@ -214,6 +214,8 @@ def _browser_workflow_image_download_candidates(
     allow_preview: bool = True,
 ) -> list[str]:
     del user_agent
+    if asset.get("formula_urls"):
+        return list(asset["formula_urls"])
     download_url = normalize_text(str(asset.get("download_url") or ""))
     direct_full_size_url = normalize_text(str(asset.get("full_size_url") or ""))
     primary_url = normalize_text(str(asset.get("url") or ""))

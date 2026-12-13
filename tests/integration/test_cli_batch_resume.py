@@ -180,6 +180,12 @@ def fetch(query, *, context, modes, **kwargs):
         finally:
             manager.close()
     result = sample_envelope(modes=set(modes), doi=query)
+    if context.asset_profile == "all":
+        from paper_fetch.models.schema import SupplementaryResult
+        result.supplementary = SupplementaryResult(
+            operation="download", discovery_complete=True,
+            discovery_status="empty", identity_verified=True,
+        )
     if query.endswith(('/asset', '/legacy')):
         path = context.download_dir / (query.split('/')[-1] + '.png')
         data = b'delivered asset bytes'

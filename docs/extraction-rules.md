@@ -1138,6 +1138,8 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 
 共享 heading、inline whitespace、citation sentinel、DOI 与 formula 识别复用现有代码 owner；provider 只覆盖自身不同的语义。
 
+AMS 在正文 DOM 中解析行内和独立公式的相对图片地址。优先使用已有 MathML 或 LaTeX，图片下载后引用本地文件，未下载时保留绝对地址。仅在同一公式的全部图片候选均确认返回 404 或 410 且没有可用表达时输出 `[Formula unavailable]`，按公式对象累计 `formula_missing_count`，保留失败记录。超时、权限受限或未请求下载不计入确认缺失。弹出层中与同图下载文件对应的重复展示只算一幅，保留独立子图、图注和链接。
+
 Springer Classic 的非编号 author–year 文献列表按原顺序保留，不添加正文并不存在的编号；Springer 参考文献链接中的 `%2F` 在该 provider 内解码后识别 DOI。AMS 优先从可见 author–year 条目及其 DOI 链接提取引用，保留旧式含角括号的 DOI。图片形式的 Wiley 公式和 AMS 表格只保留资产身份，不声称 OCR 或结构化单元格还原。 Wiley 公式的 `/cms/asset/` 与 AMS 表格的 `/view/` 图片地址在 provider DOM 阶段按同篇 `source_url` 解析，再形成 Markdown fallback；preview/full 候选分别保留，远程 URL 不代表已下载，本地资产路径不参与解析。
 
 Springer、Wiley 及共享浏览器 PDF 回退在 HTML/PDF 双失败时保留底层 PDF 失败的精确原因 trace；最终内容分类与既有降级规则一致。

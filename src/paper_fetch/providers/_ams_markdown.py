@@ -81,6 +81,38 @@ def _normalize_ams_label_text(text: str, *, kind: str | None = None) -> str:
     return normalized
 
 
+def mark_unavailable_formulas(article, failures):
+    """Replace only rendered image fallbacks whose complete source set is gone."""
+    from ..models.quality import apply_quality_assessment
+
+    missing = set()
+    for failure in failures:
+        if failure.get("kind") != "formula":
+            continue
+        replies = [*failure.get("candidate_failures", []), failure]
+        urls = set(failure.get("formula_urls") or [failure.get("source_url")])
+        if urls == {r.get("source_url") for r in replies} and all(
+            attempt.get("status") in (404, 410)
+            for reply in replies
+            for attempt in [reply, *reply.get("recovery_attempts", [])]
+        ):
+            missing.update(urls)
+    if not missing:
+        return
+    count = 0
+    for section in article.sections:
+        for url in missing:
+            token = f"![Formula]({url})"
+            count += section.text.count(token)
+            section.text = section.text.replace(token, "[Formula unavailable]")
+    if count:
+        losses = article.quality.semantic_losses
+        losses.formula_missing_count += count
+        apply_quality_assessment(
+            article, semantic_losses=losses, extra_flags=article.quality.flags
+        )
+
+
 def _prepare_objects(scope, soup, source_url, losses):
     from urllib.parse import urljoin
 
@@ -158,11 +190,15 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         HtmlQualityAssessor,
         require_source_html_fulltext,
     )
-    from ._ams_dom import _normalize_ams_dom, prepare_source_images, take_ams_keywords
+    from ._ams_dom import _normalize_ams_dom, take_ams_keywords
 
     display = soup.select_one(".container-fulltext-display")
     scope = display if display is not None else soup
-    body = scope.select_one("#contentRoot") or scope.select_one("#articleBody")
+    body = (
+        scope.select_one("#contentRoot")
+        or scope.select_one("#articleBody")
+        or scope.select_one(".component-content-html")
+    )
     regions = scope.select(
         "section.abstract, section[role=doc-abstract], #abstracts, .abstractSection, .NLM_abstract, contributor-notes"
     )
@@ -227,7 +263,6 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
                 ):
                     p.decompose()
         references.extend(take_references(root, source_url=source_url))
-        prepare_source_images(root, source_url)
         _normalize_ams_dom(root, source_sections=True, source_url=source_url)
         _prepare_objects(root, soup, source_url, losses)
         sections.extend(

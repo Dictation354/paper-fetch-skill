@@ -470,7 +470,9 @@ def build_fetch_envelope(
     )
     metadata = article.metadata if "metadata" in modes else None
     diagnostics = dict(article.diagnostics)
-    inventory = diagnostics.pop("springer_supplementary", None)
+    inventory = diagnostics.pop("attached_supplementary", None)
+    if inventory is None:
+        inventory = diagnostics.pop("springer_supplementary", None)
     envelope = FetchEnvelope(
         doi=article.doi,
         source=public_source_for_article(article),

@@ -666,8 +666,7 @@ def provider_for_source(source_name: str | None) -> str | None:
 
 
 def accepts_attached_supplementary(source: str | None) -> bool:
-    definition = PROVIDER_DEFINITIONS.get(provider_for_source(source) or "")
-    return bool(definition and definition.attached_supplementary)
+    return provider_supports_supplementary(provider_for_source(source) or source or "")
 
 
 def has_dedicated_landing_probe(provider: str | None) -> bool:

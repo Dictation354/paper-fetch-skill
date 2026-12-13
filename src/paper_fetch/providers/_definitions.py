@@ -33,7 +33,6 @@ class ProviderDefinition:
     rules_name: str = ""
     rules_aliases: tuple[str, ...] = ()
     noise_profile: str = "generic"
-    attached_supplementary: bool = False
     dedicated_landing_probe: bool = False
     article_api: tuple[str, str] | None = None
 
@@ -265,7 +264,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             ),
         ),
         implementation="paper_fetch.providers.springer:PROVIDER_BUNDLE",
-        attached_supplementary=True,
         targets=("paper", "supplementary"),
         sources=("springer_html", "springer_pdf"),
         rules_name="springer_nature",

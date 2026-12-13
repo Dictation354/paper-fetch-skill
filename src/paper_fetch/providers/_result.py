@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from contextlib import nullcontext
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +12,7 @@ from ..artifacts import ArtifactStore
 from ..asset_budget import use_asset_budget
 from ..http import RequestFailure
 from ..models import AssetProfile
+from ..provider_catalog import provider_supports_supplementary
 from ..quality.access_boundary import check_payload_paywall, confirmed_paywall
 from ..runtime import RuntimeContext
 from ..tracing import download_event
@@ -95,6 +96,27 @@ def assemble_provider_result(
         )
         assembled_content = raw_payload.content
         artifact_policy = client.describe_artifacts(raw_payload)
+        materials = None
+        if (
+            asset_profile == "all"
+            and provider_supports_supplementary(client.name)
+            and "springer_supplementary" not in assembled_content.diagnostics
+            and prepared.provisional_article.quality.content_kind == "fulltext"
+        ):
+            from .supplementary import attached_supplementary
+
+            materials = attached_supplementary(
+                client, doi, metadata, raw_payload, asset_output_dir, context
+            )
+            assembled_content.diagnostics["attached_supplementary"] = asdict(materials)
+        reuse = context.get_session_cache(("image-reuse",), copy_value=False)
+        if reuse is not None:
+            reuse.prepare(
+                doi,
+                client.name,
+                prepared.provisional_article.source,
+                assembled_content.source_url,
+            )
         asset_attempted = False
         downloaded_assets: list[Mapping[str, Any]] = []
         asset_failures: list[Mapping[str, Any]] = []
@@ -129,7 +151,9 @@ def assemble_provider_result(
                         metadata,
                         raw_payload,
                         asset_output_dir,
-                        asset_profile=asset_profile,
+                        asset_profile="body"
+                        if materials is not None and not materials.identity_verified
+                        else asset_profile,
                         context=context,
                     )
                 downloaded_assets = list(asset_results.get("assets") or [])
@@ -166,6 +190,15 @@ def assemble_provider_result(
             provisional_article=prepared.provisional_article,
             finalize_warnings=prepared.finalize_warnings,
         )
+        if materials is not None:
+            from .supplementary import finish_attached_supplementary
+
+            finish_attached_supplementary(
+                client, materials, downloaded_assets, asset_failures
+            )
+            inventory = asdict(materials)
+            article.diagnostics["attached_supplementary"] = inventory
+            raw_payload.content.diagnostics["attached_supplementary"] = inventory
         artifacts = client.describe_artifacts(
             raw_payload,
             downloaded_assets=downloaded_assets,
@@ -179,6 +212,7 @@ def assemble_provider_result(
             provider=client.name,
             client=client,
             context=context,
+            asset_failures=asset_failures,
         )
         if not policy.snapshot_results_before_assets:
             warnings = list(raw_payload.warnings)

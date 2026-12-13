@@ -191,6 +191,35 @@ def verify_record_outputs(
             required.add("saved_markdown")
         if record.acceptance.target == "paper" and asset.supplementary is not None:
             required.add("supplementary_index")
+            if asset.supplementary.local:
+                diagnostics = next(
+                    (
+                        a
+                        for a in record.output_artifacts
+                        if a.kind == "diagnostic"
+                        and Path(a.path).name == "diagnostics.json"
+                    ),
+                    None,
+                )
+                if not diagnostics:
+                    return None
+                files = (
+                    _verified_json(root, diagnostics)
+                    .get("diagnostics", {})
+                    .get("supplementary_files", [])
+                )
+                local_hashes = {
+                    str(Path(a.path).absolute()): a.sha256
+                    for a in record.output_artifacts
+                    if a.kind == "local_asset"
+                }
+                if len(files) != asset.supplementary.local or any(
+                    not f.get("source_url_sha256")
+                    or not f.get("sha256")
+                    or local_hashes.get(f["path"]) != f["sha256"]
+                    for f in files
+                ):
+                    return None
         kinds = {artifact.kind for artifact in record.output_artifacts}
         if not required <= kinds or any(
             verify_artifact(root, artifact, deps) is None

@@ -192,7 +192,21 @@ def _extract_ams_figure_assets(html_text: str, source_url: str) -> list[dict[str
 def _extract_ams_formula_assets(
     html_text: str, source_url: str
 ) -> list[dict[str, str]]:
-    return extract_formula_assets(html_text, source_url, noise_profile="ams")
+    assets = extract_formula_assets(html_text, source_url, noise_profile="ams")
+    if "data-ams-formula-urls" in html_text:
+        from ..extraction.html.shared import source_selector
+
+        soup = BeautifulSoup(html_text, choose_parser())
+        candidates = {
+            source_selector(img): img["data-ams-formula-urls"].split()
+            for img in soup.select("img[data-ams-formula-urls]")
+        }
+        for asset in assets:
+            urls = candidates.get(asset["anchor_key"])
+            if urls and len(urls) > 1:
+                asset["preview_url"] = urls[-1]
+                asset["formula_urls"] = urls
+    return assets
 
 
 def _is_ams_article_supplement(url: str, source_url: str) -> bool:

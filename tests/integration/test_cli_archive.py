@@ -354,3 +354,198 @@ def test_batch_fallback_deduplicates_and_resume_rechecks_original_request(
         resumed[i]["archive_fallback"] == first[i]["archive_fallback"] for i in (1, 2)
     )
     assert "Pending body" in Path(resumed[3]["body_path"]).read_text()
+
+
+def test_pnas_per_image_reuse_after_export_conflict(
+    archive_fetch, monkeypatch, tmp_path
+):
+    from paper_fetch.extraction.html.assets import (
+        FIGURE_KIND,
+        AssetDownloadOptions,
+        download_assets,
+    )
+    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+    from paper_fetch.providers.pnas import PnasClient
+    from tests.support._paper_fetch_support import (
+        FixtureHtmlTransport,
+        build_envelope,
+        http_response,
+    )
+
+    _, _, invoke = archive_fetch
+    doi = "10.1073/pnas.2215278120"
+    page = f"https://www.pnas.org/doi/full/{doi}"
+    urls = [f"https://www.pnas.org/images/large/fig0{i}.png" for i in range(1, 5)]
+    transport = FixtureHtmlTransport({})
+    client = PnasClient(transport, {})
+
+    def fetch(query, *, context, **kwargs):
+        assets = [
+            dict(
+                kind="figure",
+                section="body",
+                anchor_key=f"#fig0{i}",
+                heading=f"Figure {i}",
+                url=url,
+                full_size_url=url,
+                original_url=url,
+            )
+            for i, url in enumerate(urls, 1)
+        ]
+        for i, url in enumerate(urls):
+            transport.responses[url] = http_response(
+                url, png_bytes(width=1200 + i), "image/png"
+            )
+        content = ProviderContent(
+            route_kind="html",
+            source_url=page,
+            content_type="text/html",
+            body=f'<meta name="citation_doi" content="{doi}"><article>Results</article>'.encode(),
+            merged_metadata={"response_doi": doi},
+            extracted_assets=assets,
+            markdown_text="# Article\n\n## Results\n\n"
+            + "The temperature depends on the humidity. " * 120,
+        )
+        monkeypatch.setattr(
+            client,
+            "fetch_raw_fulltext",
+            lambda *a, **kw: RawFulltextPayload("pnas", content),
+        )
+        monkeypatch.setattr(
+            client,
+            "download_related_assets",
+            lambda *a, **kw: download_assets(
+                FIGURE_KIND,
+                transport,
+                article_id=doi,
+                assets=assets,
+                output_dir=context.download_dir,
+                user_agent="offline",
+                options=AssetDownloadOptions(
+                    provider_name="pnas", runtime_context=context
+                ),
+            ),
+        )
+        result = client.fetch_result(
+            doi,
+            {"doi": doi, "title": "Article"},
+            context.download_dir,
+            asset_profile=context.asset_profile,
+            context=context,
+        )
+        return build_envelope(result.article)
+
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
+    query_file = tmp_path / "pnas.txt"
+    query_file.write_text(doi + "\n")
+    args = ("fetch", "--query-file", str(query_file), "--asset-profile", "all")
+    [first] = invoke("fetch", "--query", doi)
+    primary = Path(first["output_paths"][0])
+    primary.write_text("manual edit")
+    [conflict] = invoke("fetch", "--query", doi, "--asset-profile", "body", code=1)
+    assert conflict["error"]["status"] == "output_conflict"
+    old = json.loads(Path(conflict["image_index_path"]).read_text())["assets"]
+    assert len(old) == len(transport.calls) == 4
+    primary.unlink()
+    transport.calls.clear()
+    [recovered] = invoke(*args, "--reuse-existing")
+    assert not transport.calls
+    images = json.loads(Path(recovered["image_index_path"]).read_text())["assets"]
+    assert len(images) == 4
+    for image, prior in zip(images, old, strict=True):
+        assert image["reused_from"]["manifest_path"] == conflict["manifest_path"]
+        path = Path(image["path"])
+        assert path.is_relative_to(Path(recovered["manifest_path"]).parent)
+        assert path.read_bytes() == Path(prior["path"]).read_bytes()
+    for image in (old[0], images[0]):
+        path = Path(image["path"])
+        path.write_bytes(b"x" * path.stat().st_size)
+    urls[1] = urls[1].replace("fig02", "changed")
+    invoke(*args, "--reuse-existing")
+    assert sorted(c["url"] for c in transport.calls) == sorted(urls[:2])
+    transport.calls.clear()
+    invoke(*args)
+    assert sorted(c["url"] for c in transport.calls) == sorted(urls)
+
+
+def test_attached_materials_gate_and_resume(archive_fetch, tmp_path, monkeypatch):
+    from paper_fetch.models.schema import SupplementaryResult
+
+    _, calls, invoke = archive_fetch
+    state = "unverified"
+
+    def fetch(query, *, context, modes, **kwargs):
+        calls.append(query)
+        envelope = sample_envelope(modes=set(modes), doi=query)
+        envelope.quality.flags.clear()
+        complete = state not in {"unverified", "incomplete"}
+        materials = SupplementaryResult(
+            discovery_status=("empty" if state == "empty" else "complete")
+            if complete
+            else "incomplete",
+            discovery_complete=complete,
+            identity_verified=state != "unverified",
+            operation="index" if context.download_dir is None else "download",
+        )
+        if state in {"complete", "partial"}:
+            for i in range(2):
+                asset = dict(
+                    kind="supplementary",
+                    heading=f"SI {i}",
+                    section="supplementary",
+                    url=f"https://example.test/si{i}.txt",
+                )
+                if i and state == "partial":
+                    materials.asset_failures.append({**asset, "reason": "http_404"})
+                elif context.download_dir:
+                    path = context.download_dir / f"si{i}.txt"
+                    path.write_text(f"attachment {i}")
+                    asset["path"] = str(path)
+                materials.assets.append(asset)
+        envelope.supplementary = materials
+        return envelope
+
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
+    args = ("fetch", "--query", DOI, "--asset-profile", "all")
+    for state in ("unverified", "incomplete", "partial"):
+        [failed] = invoke(*args, code=1)
+        summary = failed["acceptance"]["asset_summary"]["supplementary"]
+        assert summary["identity_verified"] == (state != "unverified")
+        assert not failed["target_satisfied"] and Path(failed["body_path"]).is_file()
+        assert Path(failed["supplementary_index_path"]).is_file()
+    state = "empty"
+    [empty] = invoke(*args)
+    assert (
+        empty["acceptance"]["asset_summary"]["supplementary"]["discovery_status"]
+        == "empty"
+    )
+    state = "complete"
+    [indexed] = invoke(*args, "--artifact-mode", "none")
+    assert (
+        indexed["acceptance"]["asset_summary"]["supplementary"]["operation"] == "index"
+    )
+    queries = tmp_path / "dois.txt"
+    queries.write_text(DOI + "\n")
+    batch = ("fetch", "--query-file", str(queries), "--asset-profile", "all")
+    [success] = invoke(*batch)
+    assert success["acceptance"]["asset_summary"]["supplementary"]["local"] == 2
+    delivery = Path(success["manifest_path"]).parent
+    run = delivery.parent.name
+    calls.clear()
+    [resumed] = invoke(*batch, "--resume-run", run)
+    assert not calls and resumed["resumed_from"]["run_id"] == run
+    (delivery / "si1.txt").unlink()
+    invoke(*batch, "--resume-run", run)
+    assert calls == [DOI]
+
+
+def test_legacy_all_is_readable_but_cannot_supply_strict_all(archive_fetch):
+    results, calls, invoke = archive_fetch
+    results[DOI] = ("complete", "Old paper", None)
+    args = ("fetch", "--query", DOI, "--asset-profile", "all")
+    [legacy] = invoke(*args, code=1)
+    [reading] = invoke("lookup", "--doi", DOI)
+    assert reading["body_path"] == legacy["body_path"]
+    assert "supplementary" not in reading["acceptance"]["asset_summary"]
+    [retried] = invoke(*args, "--reuse-existing", code=1)
+    assert calls == [DOI, DOI] and "resumed_from" not in retried

@@ -457,6 +457,58 @@ def test_aip_download_related_assets_contract_marker(monkeypatch, tmp_path) -> N
     assert result["asset_failures"] == []
 
 
+def test_aip_supplementary_controls_keep_source_identity_and_order() -> None:
+    from paper_fetch.providers.supplementary import _html_assets
+
+    relative = "/adv/article-supplement/2820011/zip/first/"
+    absolute = "https://pubs.aip.org/adv/article-supplement/2820011/zip/second.zip"
+    html = f"""<article class="article-body"><h2>Results</h2>
+    <p>The measured current was stable throughout the experiment.
+    See the <a href="{relative}">supplementary material</a> for calibration data.</p>
+    <div class="widget-ArticleDataSupplements" id="files">
+      <div class="dataSuppLink"><a href="{relative}">Data</a></div>
+      <div class="dataSuppLink"><a href="{absolute}">Code</a></div>
+    </div>
+    <div id="articlefulltext_figshare"><figshare-widget>
+      <nav aria-label="Figshare"><a aria-label="Open in figshare" href="https://figshare.com/articles/1"></a>
+      <a aria-label="Download" href="https://figshare.com/files/2"></a></nav>
+    </figshare-widget></div></article>"""
+    client = AipClient(None, {})
+    markdown, fields = client.extract_markdown(html, AIP_STRUCTURE_LANDING, metadata={})
+    indexed, failures = _html_assets(client, html, AIP_STRUCTURE_LANDING, None)
+    assert not failures
+    assert fields["extracted_assets"] == indexed
+    assert [a["anchor_key"] for a in indexed] == [
+        f"#files > div:nth-of-type({i}) > a:nth-of-type(1)" for i in (1, 2)
+    ]
+    assert [a["source_href"] for a in indexed] == [relative, absolute]
+    assert [a["url"] for a in indexed] == ["https://pubs.aip.org" + relative, absolute]
+    assert [a["filename_hint"] for a in indexed] == ["first.zip", "second.zip"]
+    assert f"[supplementary material](https://pubs.aip.org{relative})" in markdown
+    assert "https://figshare.com/articles/1" in markdown
+    assert "https://figshare.com/files/2" in markdown
+    assert not _aip_html.scoped_asset_extractor(
+        html, AIP_STRUCTURE_LANDING, asset_profile="body"
+    )
+
+
+def test_aip_index_retains_standalone_files_on_abstract_pages() -> None:
+    from paper_fetch.providers.supplementary import _html_assets
+
+    links = [
+        "/adv/article-supplement/2820011/zip/data/",
+        "/doi/suppl/10.1063/5.0129134/suppl_file/data.pdf",
+    ]
+    html = '<section class="abstract">Abstract only</section>' + "".join(
+        f'<a href="{href}">Supplementary material</a>' for href in links
+    )
+    indexed, failures = _html_assets(
+        AipClient(None, {}), html, AIP_STRUCTURE_LANDING, None
+    )
+    assert not failures
+    assert [asset["source_href"] for asset in indexed] == links
+
+
 def test_aip_zip_attachment_filename_uses_endpoint_format() -> None:
     url = "https://pubs.aip.org/aip/adv/article-supplement/2820011/zip/125205_1_epaps"
     assets = _aip_html.scoped_asset_extractor(

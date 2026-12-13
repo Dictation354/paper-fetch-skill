@@ -440,3 +440,108 @@ def test_batch_matches_ids_and_only_unique_legacy_urls(monkeypatch, tmp_path):
         {"asset_id": "bad", "reason": "HTTP 404"}
     ]
     assert result["results"][4]["failures"] == []
+
+
+@pytest.mark.parametrize("observed", ["10.1175/jcli4288.1", "10.1175/other", ""])
+def test_ams_doi_uses_metadata_and_authorized_https_candidates(monkeypatch, observed):
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from paper_fetch import auth, service
+    from paper_fetch.providers.ams import AmsClient
+    from paper_fetch.providers.base import ProviderFailure
+    from paper_fetch.workflow import metadata
+    from tests.support._paper_fetch_support import FixtureHtmlTransport
+
+    doi = "10.1175/jcli4288.1"
+    url = "https://journals.ametsoc.org/view/journals/clim/20/20/jcli4288.1.xml"
+    transport = FixtureHtmlTransport({})
+    client = AmsClient(transport, {})
+    checks = []
+    monkeypatch.setattr(
+        auth, "require_ams_auth", lambda env, provider: checks.append(provider)
+    )
+    monkeypatch.setattr(
+        service,
+        "resolve_paper",
+        lambda *a, **kw: SimpleNamespace(
+            provider_hint="ams", doi=doi, landing_url=None, title=None
+        ),
+    )
+    monkeypatch.setattr(
+        metadata,
+        "fetch_metadata_for_resolved_query",
+        lambda *a, **kw: (
+            {"doi": doi, "landing_page_url": url.replace("https:", "http:")},
+            None,
+            [],
+        ),
+    )
+
+    def fetch(candidates, **kwargs):
+        assert checks == ["ams"] and candidates == [url]
+        return SimpleNamespace(
+            final_url=url,
+            response_status=200,
+            browser_context_seed={},
+            html=(
+                f'<meta name="citation_doi" content="{observed}">'
+                '<article id="articleBody"><figure id="f1"><img src="/view/f1.jpg" alt="Fig. 1."></figure></article>'
+            ),
+        )
+
+    client.deps = replace(
+        client.deps,
+        load_runtime_config=lambda *a, **kw: object(),
+        ensure_runtime_ready=lambda config: None,
+        fetch_html_with_browser=fetch,
+    )
+    with RuntimeContext(
+        env={}, transport=transport, clients={"ams": client}
+    ) as context:
+        if observed == doi:
+            state = assets.context_from_query(doi, context)
+            assert state.source_url == url
+            assert [a["url"] for a in state.assets] == [
+                "https://journals.ametsoc.org/view/f1.jpg"
+            ]
+        else:
+            with pytest.raises(ProviderFailure, match="identity|DOI|match"):
+                assets.context_from_query(doi, context)
+    assert not transport.calls
+
+
+def test_image_index_preserves_failures_by_object(tmp_path):
+    from paper_fetch.delivery.receipts import save_reading_artifacts
+    from tests.support._paper_fetch_support import build_envelope, sample_article
+
+    article = sample_article()
+    url = SOURCE + "/same.png"
+    reasons = ["timeout", "asset_file_limit_exceeded", "resource_missing"]
+    content = ProviderContent(
+        route_kind="html",
+        source_url=SOURCE,
+        content_type="text/html",
+        body=b"",
+        extracted_assets=[
+            dict(kind="figure", url=url, anchor_key=str(i)) for i in range(3)
+        ],
+    )
+    failures = [
+        dict(kind="figure", source_url=url, anchor_key=str(i), reason=reason)
+        for i, reason in enumerate(reasons)
+    ]
+    with RuntimeContext(env={}) as context:
+        assets.capture_asset_context(
+            article,
+            content,
+            provider="pnas",
+            client=None,
+            context=context,
+            asset_failures=failures,
+        )
+        save_reading_artifacts(
+            tmp_path, envelope=build_envelope(article), output_dir=tmp_path
+        )
+    entries = json.loads((tmp_path / "images.json").read_text())["assets"]
+    assert [a["failures"] for a in entries] == [[failure] for failure in failures]

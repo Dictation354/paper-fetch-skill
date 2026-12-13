@@ -5,6 +5,8 @@ import unittest
 from functools import cache
 from unittest import mock
 
+import pytest
+
 from paper_fetch.providers import (
     _ams_assets,
     _ams_authors,
@@ -459,7 +461,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
         )
 
         self.assertIn(
-            "![Formula](/view/journals/hydr/20/1/images/inline-jhm-d-18-0159_1-e1.gif)",
+            "![Formula](https://journals.ametsoc.org/view/journals/hydr/20/1/images/inline-jhm-d-18-0159_1-e1.gif)",
             markdown,
         )
         self.assertNotIn("![Formula](/skin/site/img/Blank.svg)", markdown)
@@ -787,3 +789,139 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_ams_fig_b2_popover_is_a_rendition_of_the_download_only():
+    # Minimal variant from the two archived figB2 descriptors.
+    filename = "KV-AMS-MWRV230032A004.tif"
+    html = f"""<figure id="figB2"><div class="image-wrapper">
+      <img src="inline-{filename}" alt="Fig. B2.">
+      <pf-box class="figure-popover"><img data-image-src="/view{filename}"></pf-box></div>
+      <div class="figure-text-wrapper"><figcaption>Fig. B2.</figcaption><p>Panel observations.</p>
+      <li class="download-figure"><a href="{filename}" download="{filename}">Download</a></li></div>
+      <a href="other.jpg"><img src="other.jpg" alt="Panel B"></a></figure>"""
+    assets = _ams_assets.scoped_asset_extractor(
+        html, AMS_LANDING_URL, asset_profile="body"
+    )
+    assert len(assets) == 2
+    assert (
+        assets[0]["download_url"] == AMS_LANDING_URL.rsplit("/", 1)[0] + "/" + filename
+    )
+    assert "Panel observations." in assets[0]["caption"]
+    assert assets[1]["url"].endswith("/other.jpg")
+    assert "download_url" not in assets[1]
+
+
+@pytest.mark.parametrize(
+    "scope", ['id="articleBody"', 'id="contentRoot"', 'class="component-content-html"']
+)
+def test_ams_formula_candidates_and_missing_objects_round_trip(tmp_path, scope):
+    from paper_fetch.extraction.html.assets import (
+        FIGURE_KIND,
+        AssetDownloadOptions,
+        download_assets,
+    )
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+    from paper_fetch.providers.browser_workflow.assets import (
+        _browser_workflow_image_download_candidates,
+    )
+    from paper_fetch.runtime import RuntimeContext
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+    from tests.support.wiley_page_assets import png_bytes
+
+    prose = (
+        "Atmospheric moisture transport and precipitation recycling were measured across all sites. "
+        * 9
+    )
+    html = f"""<article {scope}><section id="s1"><h2>1. Introduction</h2>
+    <p>{prose} Water <inline-formula><img src="/view/full-x-inf1.gif"></inline-formula>,
+    followed by <inline-formula><math><mi>T</mi></math><img src="/view/unused.gif"></inline-formula>.</p>
+    <div class="formula" id="E1"><img data-full-size="big-e1.gif" src="/view/inline-x-e1.gif"></div>
+    <p>Conclusion. {prose}</p></section></article>"""
+    transport = FixtureHtmlTransport({})
+    client = AmsClient(transport, {})
+    metadata = {"doi": AMS_DOI, "title": AMS_TITLE}
+    with RuntimeContext(env={}, transport=transport, asset_profile="body") as context:
+        raw = RawFulltextPayload(
+            "ams",
+            ProviderContent(
+                route_kind="html",
+                source_url=AMS_LANDING_URL,
+                content_type="text/html",
+                body=html.encode(),
+                merged_metadata=metadata,
+            ),
+        )
+        raw = client.ensure_html_markdown(raw, metadata, context=context)
+        assets = _ams_assets.scoped_asset_extractor(
+            html, AMS_LANDING_URL, asset_profile="body"
+        )
+        assert len(assets) == 2
+        inline, display = [a["url"] for a in assets]
+        assert inline == "https://journals.ametsoc.org/view/full-x-inf1.gif"
+        assert display == AMS_LANDING_URL.rsplit("/", 1)[0] + "/big-e1.gif"
+
+        def render(failures, local=None):
+            article = client.to_article_model(
+                metadata,
+                raw,
+                asset_failures=failures,
+                downloaded_assets=local,
+                context=context,
+            )
+            restored = article_from_payload(article.to_dict())
+            return restored.to_ai_markdown(
+                asset_profile="body", max_tokens="full_text"
+            ), restored.quality
+
+        md, quality = render([])
+        assert inline in md and display in md and "$T$" in md and "unused.gif" not in md
+        assert quality.semantic_losses.formula_missing_count == 0
+
+        def download():
+            return download_assets(
+                FIGURE_KIND,
+                transport,
+                article_id=AMS_DOI,
+                assets=assets,
+                output_dir=tmp_path,
+                user_agent="fixture",
+                asset_profile="body",
+                options=AssetDownloadOptions(
+                    runtime_context=context,
+                    provider_name="ams",
+                    candidate_builder=_browser_workflow_image_download_candidates,
+                ),
+            )
+
+        result = download()
+        failures = result["asset_failures"]
+        assert len(transport.calls) == 3 and len(failures) == 2
+        md, quality = render(failures)
+        assert (
+            md.count("[Formula unavailable]")
+            == quality.semantic_losses.formula_missing_count
+            == 2
+        )
+        assert "$T$" in md and len(quality.asset_failures) == 2
+        for status in (None, 403, 410):
+            first, second = failures
+            prior = {**second["candidate_failures"][0], "status": status}
+            md, quality = render(
+                [{**first, "status": status}, {**second, "candidate_failures": [prior]}]
+            )
+            assert quality.semantic_losses.formula_missing_count == (
+                2 if status == 410 else 0
+            )
+            if status != 410:
+                assert inline in md and display in md
+        for url in (inline, assets[1]["formula_urls"][1]):
+            transport.responses[url] = http_response(url, png_bytes(), "image/png")
+        result = download()
+        assert not result["asset_failures"], result["asset_failures"]
+        md, quality = render([], result["assets"])
+        assert len(result["assets"]) == 2
+        assert quality.semantic_losses.formula_missing_count == 0
+        assert all(a["path"] in md for a in result["assets"]), (result["assets"], md)
+        assert inline not in md and display not in md

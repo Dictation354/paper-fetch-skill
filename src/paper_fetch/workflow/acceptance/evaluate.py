@@ -185,6 +185,7 @@ def evaluate_fetch_acceptance(
         materials = _summarize_supplementary(
             envelope.supplementary if envelope is not None else None,
             supplementary_operation,
+            attached=target == "paper",
         )
         asset = asset.model_copy(
             update={

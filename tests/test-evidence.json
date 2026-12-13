@@ -2514,6 +2514,20 @@
         }
       }
     },
+    "tests/golden/test_attached_supplementary.py": {
+      "default": {
+        "kind": "content",
+        "scope": "随文附件原始页面、XML 和清单归属，模拟下载后核验交付。",
+        "primary": ["source"],
+        "auxiliary": ["snapshot", "asset"]
+      },
+      "overrides": {
+        "test_inventory_scope_follows_capabilities": {
+          "kind": "infrastructure",
+          "scope": "附件来源能力与离线回放范围一致"
+        }
+      }
+    },
     "tests/golden/test_collected_asset_files.py": {
       "default": {
         "kind": "content",

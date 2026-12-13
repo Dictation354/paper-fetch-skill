@@ -340,6 +340,7 @@ def capture_asset_context(
     provider: str,
     client: Any,
     context: RuntimeContext,
+    asset_failures: Sequence[Mapping[str, Any]] = (),
 ) -> None:
     if content is None or _representation(content) is None:
         return
@@ -367,6 +368,22 @@ def capture_asset_context(
         article_identity=article.doi or content.source_url,
         pdf=_representation(content) == "pdf",
     )
+    reuse = context.get_session_cache(("image-reuse",), copy_value=False)
+    for image in assets:
+        if reuse is not None and image.get("path") in reuse.reused:
+            image["reused_from"] = reuse.reused[image["path"]]
+        failures = [
+            failure
+            for failure in asset_failures or article.quality.asset_failures
+            if failure.get("kind") == image["kind"]
+            and (
+                failure["anchor_key"] == image.get("anchor_key")
+                if failure.get("anchor_key")
+                else asset_urls(failure) & asset_urls(image)
+            )
+        ]
+        if failures:
+            image["failures"] = failures
     state = AssetContext(
         doi=article.doi,
         provider=provider,
@@ -441,40 +458,92 @@ def _load_source(state: AssetContext, runtime: RuntimeContext) -> None:
     from .config import build_publisher_user_agent
 
     assert runtime.transport is not None
-    landing = fetch_landing_html(
-        state.source_url,
-        transport=runtime.transport,
-        max_redirects=5,
-        headers={"User-Agent": build_publisher_user_agent(runtime.env or {})},
-    )
-    html, source_url = landing.html_text, landing.final_url
-    observed_metadata = landing.metadata
-    if landing.status_code in {401, 403} or "challenge" in html[:10000].lower():
-        from .providers.browser_runtime import (
-            fetch_html_with_browser,
-            load_runtime_config,
-        )
+    if state.provider == "ams":
+        from urllib.parse import urlsplit
 
-        config = load_runtime_config(
-            runtime.env, provider=state.provider, doi=state.doi or ""
-        )
-        fetched = fetch_html_with_browser(
-            [state.source_url],
-            publisher=state.provider,
-            config=config,
-            browser_context_seed=state.browser_context_seed,
-            runtime_context=runtime,
-        )
-        html, source_url = fetched.html, fetched.final_url
         from .extraction.html._metadata import parse_html_metadata
+        from .provider_catalog import provider_domain_matches
+        from .providers.browser_runtime import BrowserRuntimeFailure
 
-        observed_metadata = parse_html_metadata(html, source_url)
-        state.browser_context_seed = dict(fetched.browser_context_seed)
-    elif landing.status_code >= 400:
-        raise ProviderFailure(
-            "asset_index_unavailable",
-            f"Source page returned HTTP {landing.status_code}.",
+        candidates = []
+        for url in client.html_candidates(state.doi, state.metadata):
+            parsed = urlsplit(url)
+            if parsed.scheme in {"https", "http"} and provider_domain_matches(
+                "ams", parsed.hostname or ""
+            ):
+                candidates.append(parsed._replace(scheme="https").geturl())
+            elif parsed.scheme == "https" and parsed.hostname == "doi.org":
+                candidates.append(url)
+        if not candidates:
+            raise ProviderFailure(
+                "asset_index_unavailable", "No HTTPS AMS article candidate."
+            )
+        config = client.deps.load_runtime_config(
+            client.env, provider="ams", doi=state.doi
         )
+        try:
+            client.deps.ensure_runtime_ready(config)
+            fetched = client.deps.fetch_html_with_browser(
+                candidates,
+                publisher="ams",
+                config=config,
+                browser_context_seed=state.browser_context_seed,
+                runtime_context=runtime,
+            )
+        except BrowserRuntimeFailure as exc:
+            raise ProviderFailure(exc.kind, exc.message) from exc
+        html, source_url = fetched.html, fetched.final_url
+        if fetched.response_status and fetched.response_status >= 400:
+            raise ProviderFailure(
+                "asset_index_unavailable",
+                f"Source page returned HTTP {fetched.response_status}.",
+            )
+        parsed = urlsplit(source_url)
+        if parsed.scheme != "https" or not provider_domain_matches(
+            "ams", parsed.hostname or ""
+        ):
+            raise ProviderFailure(
+                "asset_index_unavailable", "Expected an official HTTPS AMS page."
+            )
+        observed_metadata = parse_html_metadata(html, source_url)
+        state.browser_context_seed = dict(fetched.browser_context_seed or {})
+        content_type = "text/html"
+    else:
+        landing = fetch_landing_html(
+            state.source_url,
+            transport=runtime.transport,
+            max_redirects=5,
+            headers={"User-Agent": build_publisher_user_agent(runtime.env or {})},
+        )
+        html, source_url = landing.html_text, landing.final_url
+        observed_metadata = landing.metadata
+        if landing.status_code in {401, 403} or "challenge" in html[:10000].lower():
+            from .providers.browser_runtime import (
+                fetch_html_with_browser,
+                load_runtime_config,
+            )
+
+            config = load_runtime_config(
+                runtime.env, provider=state.provider, doi=state.doi or ""
+            )
+            fetched = fetch_html_with_browser(
+                [state.source_url],
+                publisher=state.provider,
+                config=config,
+                browser_context_seed=state.browser_context_seed,
+                runtime_context=runtime,
+            )
+            html, source_url = fetched.html, fetched.final_url
+            from .extraction.html._metadata import parse_html_metadata
+
+            observed_metadata = parse_html_metadata(html, source_url)
+            state.browser_context_seed = dict(fetched.browser_context_seed)
+        elif landing.status_code >= 400:
+            raise ProviderFailure(
+                "asset_index_unavailable",
+                f"Source page returned HTTP {landing.status_code}.",
+            )
+        content_type = str(landing.headers.get("content-type") or "text/html")
     raise_for_paywall(
         html,
         metadata={**state.metadata, "doi": state.doi},
@@ -489,7 +558,7 @@ def _load_source(state: AssetContext, runtime: RuntimeContext) -> None:
             "response_title": observed_metadata.get("title"),
         },
     )
-    if identity.mismatch:
+    if identity.mismatch or (state.provider == "ams" and identity.status != "match"):
         raise ProviderFailure(
             "identity_mismatch", identity.reason or "Source identity mismatch."
         )
@@ -497,7 +566,6 @@ def _load_source(state: AssetContext, runtime: RuntimeContext) -> None:
         raise ProviderFailure(
             "asset_index_unavailable", "PDF images must be read with the host reader."
         )
-    content_type = str(landing.headers.get("content-type") or "text/html")
     route_kind = (
         "xml" if "xml" in content_type and "html" not in content_type else "html"
     )
@@ -536,6 +604,17 @@ def context_from_query(query: str, runtime: RuntimeContext) -> AssetContext:
         or (f"https://doi.org/{resolved.doi}" if resolved.doi else ""),
         metadata={"title": resolved.title},
     )
+    if state.provider == "ams":
+        from .workflow.metadata import fetch_metadata_for_resolved_query
+        from .workflow.types import FetchStrategy
+
+        metadata, _, _ = fetch_metadata_for_resolved_query(
+            resolved,
+            clients=runtime.get_clients(),
+            strategy=FetchStrategy(),
+            context=runtime,
+        )
+        state.metadata.update(metadata)
     _load_source(state, runtime)
     return state
 

@@ -265,6 +265,21 @@ def _run_single_fetch_with_context(
     render_options = options.render_options()
     if options.target == "supplementary":
         _ensure_cli_query_auth(options, query=query, context=context)
+    if (
+        options.reuse_existing
+        and options.target == "paper"
+        and delivery_dir is not None
+    ):
+        from ..delivery.image_reuse import ImageReuse
+
+        context.set_session_cache(
+            ("image-reuse",),
+            ImageReuse(
+                archive_index or ArchiveIndex(output_dir),
+                options.require_full_size_body_assets,
+            ),
+            copy_value=False,
+        )
     pipeline = FetchPipeline(fetch_paper)
     request = FetchPipelineRequest(
         query=query,
